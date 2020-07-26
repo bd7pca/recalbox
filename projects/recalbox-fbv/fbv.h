@@ -21,7 +21,7 @@
 #define FH_ERROR_FILE 1		/* read/access error */
 #define FH_ERROR_FORMAT 2	/* file format error */
 
-void fb_display(unsigned char *rgbbuff, unsigned char * alpha, int x_size, int y_size, int x_pan, int y_pan, int x_offs, int y_offs);
+void fb_display(unsigned char *rgbbuff, unsigned char * alpha, int x_size, int y_size, int x_pan, int y_pan, int x_offs, int y_offs, int clear_before);
 void getCurrentRes(int *x, int *y);
 
 int fh_bmp_id(char *name);
