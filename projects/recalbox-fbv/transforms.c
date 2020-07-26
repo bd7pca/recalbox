@@ -26,15 +26,40 @@ unsigned char* simple_resize(unsigned char* orgin, int ox, int oy, int dx, int d
   assert(cr);
   unsigned char* l = cr;
 
+  // Get 16:16 floating point increment
+  double xStep = (double)ox / (double)dx;
+  int pfXStep = (int)(xStep * 65536.0);
+
   for (int j = 0; j < dy; j++, l += dx * 3)
   {
     unsigned char* p = orgin + (j * oy / dy * ox * 3);
-    for (int i = 0, k = 0; i < dx; i++, k += 3)
+    unsigned int ip = 0;
+    unsigned int* li = ((unsigned int*)l);
+    for (int i = dx >> 2; --i >= 0; )
     {
-      int ip = i * ox / dx * 3;
-      l[k] = p[ip];
-      l[k + 1] = p[ip + 1];
-      l[k + 2] = p[ip + 2];
+      unsigned int pip = (ip >> 16) * 3; ip += pfXStep;
+      unsigned p1 = p[pip] | (p[pip + 1] << 8) | (p[pip + 2] << 16);
+      pip = (ip >> 16) * 3; ip += pfXStep;
+      p1 |= (p[pip] << 24);
+      unsigned p2 = p[pip + 1] | (p[pip + 2] << 8);
+      pip = (ip >> 16) * 3; ip += pfXStep;
+      p2 |= (p[pip] << 16) | (p[pip + 1] << 24);
+      unsigned p3 = p[pip + 2];
+      pip = (ip >> 16) * 3; ip += pfXStep;
+      p3 |= (p[pip] << 8) | (p[pip + 1] << 16) | (p[pip + 2] << 24);
+      li[0] = p1;
+      li[1] = p2;
+      li[2] = p3;
+      li += 3;
+    }
+    unsigned char* lb = ((unsigned char*)li);
+    for (int i = dx & 3; --i >= 0; ip += pfXStep)
+    {
+      unsigned int pip = (ip >> 16) * 3;
+      lb[0] = p[pip];
+      lb[1] = p[pip + 1];
+      lb[2] = p[pip + 2];
+      lb += 3;
     }
   }
   return (cr);
