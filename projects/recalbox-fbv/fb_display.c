@@ -77,17 +77,18 @@ void set332map(int fh);
 
 void* convertRGB2FB(int fh, unsigned char* rgbbuff, unsigned long count, int bpp, int* cpp);
 
+void clearFB(int fh, unsigned int scr_xs, unsigned int scr_ys, int cpp);
+
 void blit2FB(int fh, void* fbbuff, unsigned char* alpha, unsigned int pic_xs, unsigned int pic_ys, unsigned int scr_xs,
              unsigned int scr_ys, unsigned int xp, unsigned int yp, unsigned int xoffs, unsigned int yoffs, int cpp);
 
 void fb_display(unsigned char* rgbbuff, unsigned char* alpha, int x_size, int y_size, int x_pan, int y_pan, int x_offs,
-                int y_offs)
+                int y_offs, int clear_before)
 {
   struct fb_var_screeninfo var;
   struct fb_fix_screeninfo fix;
   unsigned short* fbbuff = NULL;
   int fh = -1, bp = 0;
-  unsigned long x_stride;
 
   /* get the framebuffer device handle */
   fh = openFB(NULL);
@@ -96,7 +97,7 @@ void fb_display(unsigned char* rgbbuff, unsigned char* alpha, int x_size, int y_
   getVarScreenInfo(fh, &var);
   getFixScreenInfo(fh, &fix);
 
-  x_stride = (fix.line_length * 8) / var.bits_per_pixel;
+  unsigned long x_stride = (fix.line_length * 8) / var.bits_per_pixel;
 
   /* correct panning */
   if (x_pan > x_size - x_stride) x_pan = 0;
@@ -107,6 +108,10 @@ void fb_display(unsigned char* rgbbuff, unsigned char* alpha, int x_size, int y_
 
   /* blit buffer 2 fb */
   fbbuff = convertRGB2FB(fh, rgbbuff, x_size * y_size, var.bits_per_pixel, &bp);
+
+  if (clear_before)
+    clearFB(fh, x_stride, var.yres_virtual, bp);
+
   #if 0
   blit2FB(fh, fbbuff, alpha, x_size, y_size, x_stride, var.yres, x_pan, y_pan, x_offs, y_offs, bp);
   #else
@@ -225,6 +230,22 @@ void set332map(int fh)
 {
   make332map(&map332);
   set8map(fh, &map332);
+}
+
+void clearFB(int fh, unsigned int scr_xs, unsigned int scr_ys, int cpp)
+{
+  unsigned char* fb;
+  fb = mmap(NULL, scr_xs * scr_ys * cpp, PROT_WRITE | PROT_READ, MAP_SHARED, fh, 0);
+
+  if (fb == MAP_FAILED)
+  {
+    perror("mmap");
+    return;
+  }
+
+  memset(fb, 0, scr_xs * scr_ys * cpp);
+
+  munmap(fb, scr_xs * scr_ys * cpp);
 }
 
 void blit2FB(int fh, void* fbbuff, unsigned char* alpha, unsigned int pic_xs, unsigned int pic_ys, unsigned int scr_xs,
