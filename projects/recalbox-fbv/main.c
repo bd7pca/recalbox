@@ -503,7 +503,7 @@ int main(int argc, char **argv)
 		return(1);
 	}
 	
-	for(int c; (c = getopt_long_only(argc, argv, "hcauifks:er", long_options, NULL)) != EOF; )
+	for(int c; (c = getopt_long_only(argc, argv, "hcauifks:erl", long_options, NULL)) != EOF; )
 	{
 		switch(c)
 		{
