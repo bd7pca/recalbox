@@ -16,7 +16,7 @@
     along with this program; if not, write to the Free Software
     Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
 */
-#include <stdio.h>
+
 #include <stdlib.h>
 #include <assert.h>
 
@@ -88,94 +88,4 @@ unsigned char* color_average_resize(unsigned char* orgin, int ox, int oy, int dx
     }
   }
   return (cr);
-}
-
-unsigned char* rotate(unsigned char* i, int ox, int oy, int rot)
-{
-  unsigned char* n = (unsigned char*) malloc(ox * oy * 3), * p = NULL;
-  assert(n);
-
-  switch (rot)
-  {
-    case 1: /* 90 deg right */
-      p = n + (oy - 1) * 3;
-      for (int y = 0; y < oy; y++, p -= 3)
-      {
-        unsigned char* r = p;
-        for (int x = 0; x < ox; x++, r += oy * 3)
-        {
-          r[0] = *(i++);
-          r[1] = *(i++);
-          r[2] = *(i++);
-        }
-      }
-      break;
-    case 2: /* 180 deg */
-      i += ox * oy * 3;
-      p = n;
-      for (int y = ox * oy; y > 0; y--)
-      {
-        i -= 3;
-        p[0] = i[0];
-        p[1] = i[1];
-        p[2] = i[2];
-        p += 3;
-      }
-      break;
-    case 3: /* 90 deg left */
-      p = n;
-      for (int y = 0; y < oy; y++, p += 3)
-      {
-        unsigned char* r = p + ((ox * 3) * oy);
-        for (int x = 0; x < ox; x++)
-        {
-          r -= oy * 3;
-          r[0] = *(i++);
-          r[1] = *(i++);
-          r[2] = *(i++);
-        }
-      }
-      break;
-    default: break;
-  }
-  return (n);
-}
-
-unsigned char* alpha_rotate(unsigned char* i, int ox, int oy, int rot)
-{
-  unsigned char* n = (unsigned char*) malloc(ox * oy), * p = NULL;
-  assert(n);
-
-  switch (rot)
-  {
-    case 1: /* 90 deg right */
-      p = n + (oy - 1);
-      for (int y = 0; y < oy; y++, p--)
-      {
-        unsigned char* r = p;
-        for (int x = 0; x < ox; x++, r += oy)
-          *r = *(i++);
-      }
-      break;
-    case 2: /* 180 deg */
-      i += ox * oy;
-      p = n;
-      for (int y = ox * oy; y > 0; y--)
-        *(p++) = *(i--);
-      break;
-    case 3: /* 90 deg left */
-      p = n;
-      for (int y = 0; y < oy; y++, p++)
-      {
-        unsigned char* r = p + (ox * oy);
-        for (int x = 0; x < ox; x++)
-        {
-          r -= oy;
-          *r = *(i++);
-        }
-      }
-      break;
-    default: break;
-  }
-  return (n);
 }
