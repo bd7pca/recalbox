@@ -559,13 +559,13 @@ int main(int argc, char **argv)
 	signal(SIGTERM, sighandler);
 	signal(SIGABRT, sighandler);
 	
-	if(opt_hide_cursor)
+	/*if(opt_hide_cursor)
 	{
 		printf("\033[?25l");
 		fflush(stdout);
 	}
-	
-	setup_console(1);
+
+	setup_console(1);*/
 
 	do
   {
@@ -581,12 +581,13 @@ int main(int argc, char **argv)
     }
   } while(opt_loop != 0);
 
-	setup_console(0);
+	/*setup_console(0);
 
 	if(opt_hide_cursor)
 	{
 		printf("\033[?25h");
 		fflush(stdout);
-	}
+	}*/
+
 	return(0);	
 }
