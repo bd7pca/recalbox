@@ -41,7 +41,7 @@ static int opt_clear = 1,
 	   opt_ignore_aspect = 0,
      opt_loop = 0;
 
-void setup_console(int t)
+/*void setup_console(int t)
 {
 	struct termios our_termios;
 	static struct termios old_termios;
@@ -56,7 +56,7 @@ void setup_console(int t)
 	else
 		tcsetattr(0, TCSANOW, &old_termios);
 	
-}
+}*/
 
 static inline void do_rotate(struct image *i, int rot)
 {
@@ -296,11 +296,11 @@ identified:
 
 			x_pan = y_pan = 0;
 			refresh = 1; retransform = 0;
-			if(opt_clear)
+			/*if(opt_clear)
 			{
 				printf("\033[H\033[J");
 				fflush(stdout);
-			}
+			}*/
 			if(opt_image_info)
 				printf("fbv - The Framebuffer Viewer\n%s\n%d x %d\n", filename, x_size, y_size); 
 		}
@@ -332,99 +332,14 @@ identified:
 				break;
 			delay = 0;
 		}
-		
-		int c = getchar();
-		switch(c)
-		{
-			case EOF:
-			case 'q':
-				ret = 0;
-				goto done;
-			case ' ':
-			case 10:
-			case 13:
-      case '>':
-      case '.':
-				goto done;
-			case '<': case ',':
-				ret = -1;
-				goto done;
-			case 'r':
-				refresh = 1;
-				break;
-			case 'a': case 'D':
-				if(x_pan == 0) break;
-				x_pan -= i.width / PAN_STEPPING;
-				if(x_pan < 0) x_pan = 0;
-				refresh = 1;
-				break;
-			case 'd': case 'C':
-				if(x_offs) break;
-				if(x_pan >= (i.width - screen_width)) break;
-				x_pan += i.width / PAN_STEPPING;
-				if(x_pan > (i.width - screen_width)) x_pan = i.width - screen_width;
-				refresh = 1;
-				break;
-			case 'w': case 'A':
-				if(y_pan == 0) break;
-				y_pan -= i.height / PAN_STEPPING;
-				if(y_pan < 0) y_pan = 0;
-				refresh = 1;
-				break;
-			case 'x': case 'B':
-				if(y_offs) break;
-				if(y_pan >= (i.height - screen_height)) break;
-				y_pan += i.height / PAN_STEPPING;
-				if(y_pan > (i.height - screen_height)) y_pan = i.height - screen_height;
-				refresh = 1;
-				break;
-			case 'f': 
-				transform_stretch = !transform_stretch;
-				retransform = 1;
-				break;
-			case 'e':
-				transform_enlarge = !transform_enlarge;
-				retransform = 1;
-				break;
-			case 'k':
-				transform_cal = !transform_cal;
-				retransform = 1;
-				break;
-			case 'i':
-				transform_iaspect = !transform_iaspect;
-				retransform = 1;
-				break;
-			case 'p':
-				transform_cal = 0;
-				transform_iaspect = 0;
-				transform_enlarge = 0;
-				transform_stretch = 0;
-				retransform = 1;
-				break;
-			case 'n':
-				transform_rotation -= 1;
-				if(transform_rotation < 0)
-					transform_rotation += 4;
-				retransform = 1;
-				break;
-			case 'm':
-				transform_rotation += 1;
-				if(transform_rotation > 3)
-					transform_rotation -= 4;
-				retransform = 1;
-				break;
-		  default:
-		    break;
-		}
-		
 	}
 
 done:
-	if(opt_clear)
+	/*if(opt_clear)
 	{
 		printf("\033[H\033[J");
 		fflush(stdout);
-	}
+	}*/
 	
 error_mem:
 	free(image);
@@ -468,14 +383,14 @@ void help(char *name)
 
 void sighandler(int s)
 {
-	if(opt_hide_cursor)
+	/*if(opt_hide_cursor)
 	{
 		printf("\033[?25h");
 		fflush(stdout);
 	}
-	setup_console(0);
+	setup_console(0);*/
+
 	_exit(128 + s);
-	
 }
 
 int main(int argc, char **argv)
