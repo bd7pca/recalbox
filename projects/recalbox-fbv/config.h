@@ -1,4 +1,3 @@
-#define IDSTRING "fbv 1.0b, s-tech - recalbox extented"
 #define DEFAULT_FRAMEBUFFER "/dev/fb0"
 #define FBV_SUPPORT_GIF
 #define FBV_SUPPORT_JPEG
