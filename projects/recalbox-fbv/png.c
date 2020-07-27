@@ -106,13 +106,13 @@ int fh_png_load(char* name, unsigned char* buffer, unsigned char** alpha, int x,
       unsigned char* fbptr = buffer;
       aptr = alpha_buffer;
 
-      for (int i = 0; i < height; i++)
+      for (int i = 0; i < (int)height; i++)
       {
         unsigned char* trp = rp;
 
         png_read_rows(png_ptr, rptr, NULL, 1);
 
-        for (int n = 0; n < width; n++, fbptr += 3, trp += 4)
+        for (int n = 0; n < (int)width; n++, fbptr += 3, trp += 4)
         {
           memcpy(fbptr, trp, 3);
           *(aptr++) = trp[3];
@@ -126,7 +126,7 @@ int fh_png_load(char* name, unsigned char* buffer, unsigned char** alpha, int x,
     for (int pass = 0; pass < number_passes; pass++)
     {
       unsigned char* fbptr = buffer;
-      for (int i = 0; i < height; i++, fbptr += width * 3)
+      for (int i = 0; i < (int)height; i++, fbptr += width * 3)
       {
         rptr[0] = (png_bytep) fbptr;
         png_read_rows(png_ptr, rptr, NULL, 1);
