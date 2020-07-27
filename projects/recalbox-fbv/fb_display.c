@@ -21,12 +21,10 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <sys/types.h>
-#include <sys/stat.h>
 #include <fcntl.h>
 #include <unistd.h>
 #include <sys/ioctl.h>
 #include <sys/mman.h>
-#include <asm/types.h>
 #include <string.h>
 #include <errno.h>
 #include <linux/fb.h>
@@ -69,7 +67,7 @@ void closeFB(int fh);
 
 void getVarScreenInfo(int fh, struct fb_var_screeninfo* var);
 
-void setVarScreenInfo(int fh, struct fb_var_screeninfo* var);
+//void setVarScreenInfo(int fh, struct fb_var_screeninfo* var);
 
 void getFixScreenInfo(int fh, struct fb_fix_screeninfo* fix);
 
@@ -87,27 +85,26 @@ void fb_display(unsigned char* rgbbuff, unsigned char* alpha, int x_size, int y_
 {
   struct fb_var_screeninfo var;
   struct fb_fix_screeninfo fix;
-  unsigned short* fbbuff = NULL;
-  int fh = -1, bp = 0;
+  int bp = 0;
 
   /* get the framebuffer device handle */
-  fh = openFB(NULL);
+  int fh = openFB(NULL);
 
   /* read current video mode */
   getVarScreenInfo(fh, &var);
   getFixScreenInfo(fh, &fix);
 
-  unsigned long x_stride = (fix.line_length * 8) / var.bits_per_pixel;
+  int x_stride = (int)((fix.line_length * 8) / var.bits_per_pixel);
 
   /* correct panning */
   if (x_pan > x_size - x_stride) x_pan = 0;
-  if (y_pan > y_size - var.yres) y_pan = 0;
+  if (y_pan > y_size - (int)var.yres) y_pan = 0;
   /* correct offset */
   if (x_offs + x_size > x_stride) x_offs = 0;
-  if (y_offs + y_size > var.yres) y_offs = 0;
+  if (y_offs + y_size > (int)var.yres) y_offs = 0;
 
   /* blit buffer 2 fb */
-  fbbuff = convertRGB2FB(fh, rgbbuff, x_size * y_size, var.bits_per_pixel, &bp);
+  unsigned short* fbbuff = convertRGB2FB(fh, rgbbuff, x_size * y_size, var.bits_per_pixel, &bp);
 
   if (clear_before)
     clearFB(fh, x_stride, var.yres_virtual, bp);
@@ -127,8 +124,7 @@ void fb_display(unsigned char* rgbbuff, unsigned char* alpha, int x_size, int y_
 void getCurrentRes(int* x, int* y)
 {
   struct fb_var_screeninfo var;
-  int fh = -1;
-  fh = openFB(NULL);
+  int fh = openFB(NULL);
   getVarScreenInfo(fh, &var);
   *x = var.xres;
   *y = var.yres;
@@ -137,17 +133,15 @@ void getCurrentRes(int* x, int* y)
 
 int openFB(const char* name)
 {
-  int fh;
-  char* dev;
-
   if (name == NULL)
   {
-    dev = getenv("FRAMEBUFFER");
+    char* dev = getenv("FRAMEBUFFER");
     if (dev) name = dev;
     else name = DEFAULT_FRAMEBUFFER;
   }
 
-  if ((fh = open(name, O_RDWR)) == -1)
+  int fh = open(name, O_RDWR);
+  if (fh == -1)
   {
     fprintf(stderr, "open %s: %s\n", name, strerror(errno));
     exit(1);
@@ -169,14 +163,14 @@ void getVarScreenInfo(int fh, struct fb_var_screeninfo* var)
   }
 }
 
-void setVarScreenInfo(int fh, struct fb_var_screeninfo* var)
+/*void setVarScreenInfo(int fh, struct fb_var_screeninfo* var)
 {
   if (ioctl(fh, FBIOPUT_VSCREENINFO, var))
   {
     fprintf(stderr, "ioctl FBIOPUT_VSCREENINFO: %s\n", strerror(errno));
     exit(1);
   }
-}
+}*/
 
 void getFixScreenInfo(int fh, struct fb_fix_screeninfo* fix)
 {
@@ -189,18 +183,17 @@ void getFixScreenInfo(int fh, struct fb_fix_screeninfo* fix)
 
 void make332map(struct fb_cmap* map)
 {
-  int rs, gs, bs, i;
   int r = 8, g = 8, b = 4;
 
   map->red = red;
   map->green = green;
   map->blue = blue;
 
-  rs = 256 / (r - 1);
-  gs = 256 / (g - 1);
-  bs = 256 / (b - 1);
+  int rs = 256 / (r - 1);
+  int gs = 256 / (g - 1);
+  int bs = 256 / (b - 1);
 
-  for (i = 0; i < 256; i++)
+  for (int i = 0; i < 256; i++)
   {
     map->red[i] = (rs * ((i / (g * b)) % r)) * 255;
     map->green[i] = (gs * ((i / b) % g)) * 255;
@@ -234,8 +227,7 @@ void set332map(int fh)
 
 void clearFB(int fh, unsigned int scr_xs, unsigned int scr_ys, int cpp)
 {
-  unsigned char* fb;
-  fb = mmap(NULL, scr_xs * scr_ys * cpp, PROT_WRITE | PROT_READ, MAP_SHARED, fh, 0);
+  unsigned char* fb = mmap(NULL, scr_xs * scr_ys * cpp, PROT_WRITE | PROT_READ, MAP_SHARED, fh, 0);
 
   if (fb == MAP_FAILED)
   {
@@ -251,16 +243,10 @@ void clearFB(int fh, unsigned int scr_xs, unsigned int scr_ys, int cpp)
 void blit2FB(int fh, void* fbbuff, unsigned char* alpha, unsigned int pic_xs, unsigned int pic_ys, unsigned int scr_xs,
              unsigned int scr_ys, unsigned int xp, unsigned int yp, unsigned int xoffs, unsigned int yoffs, int cpp)
 {
-  int i, xc, yc;
-  unsigned char* fb;
+  int xc = (int)((pic_xs > scr_xs) ? scr_xs : pic_xs);
+  int yc = (int)((pic_ys > scr_ys) ? scr_ys : pic_ys);
 
-  unsigned char* fbptr;
-  unsigned char* imptr;
-
-  xc = (pic_xs > scr_xs) ? scr_xs : pic_xs;
-  yc = (pic_ys > scr_ys) ? scr_ys : pic_ys;
-
-  fb = mmap(NULL, scr_xs * scr_ys * cpp, PROT_WRITE | PROT_READ, MAP_SHARED, fh, 0);
+  unsigned char* fb = mmap(NULL, scr_xs * scr_ys * cpp, PROT_WRITE | PROT_READ, MAP_SHARED, fh, 0);
 
   if (fb == MAP_FAILED)
   {
@@ -274,24 +260,19 @@ void blit2FB(int fh, void* fbbuff, unsigned char* alpha, unsigned int pic_xs, un
     set332map(fh);
   }
 
-  fbptr = fb + (yoffs * scr_xs + xoffs) * cpp;
-  imptr = fbbuff + (yp * pic_xs + xp) * cpp;
+  unsigned char* fbptr = fb + (yoffs * scr_xs + xoffs) * cpp;
+  unsigned char* imptr = fbbuff + (yp * pic_xs + xp) * cpp;
 
   if (alpha)
   {
-    unsigned char* alphaptr;
-    int from, to, x;
+    unsigned char* alphaptr = alpha + (yp * pic_xs + xp);
 
-    alphaptr = alpha + (yp * pic_xs + xp);
-
-    for (i = 0; i < yc; i++, fbptr += scr_xs * cpp, imptr += pic_xs * cpp, alphaptr += pic_xs)
+    for (int i = 0; i < yc; i++, fbptr += scr_xs * cpp, imptr += pic_xs * cpp, alphaptr += pic_xs)
     {
-      for (x = 0; x < xc; x++)
+      for (int x = 0; x < xc; x++)
       {
-        int v;
-
-        from = to = -1;
-        for (v = x; v < xc; v++)
+        int from = -1, to = -1;
+        for (int v = x; v < xc; v++)
         {
           if (from == -1)
           {
@@ -317,7 +298,7 @@ void blit2FB(int fh, void* fbbuff, unsigned char* alpha, unsigned int pic_xs, un
     }
   }
   else
-    for (i = 0; i < yc; i++, fbptr += scr_xs * cpp, imptr += pic_xs * cpp)
+    for (int i = 0; i < yc; i++, fbptr += scr_xs * cpp, imptr += pic_xs * cpp)
       memcpy(fbptr, imptr, xc * cpp);
 
   if (cpp == 1)
@@ -348,7 +329,6 @@ inline static unsigned short make16color(unsigned char r, unsigned char g, unsig
 
 void* convertRGB2FB(int fh, unsigned char* rgbbuff, unsigned long count, int bpp, int* cpp)
 {
-  unsigned long i;
   void* fbbuff = NULL;
   u_int8_t* c_fbbuff = NULL;
   u_int16_t* s_fbbuff = NULL;
@@ -360,7 +340,7 @@ void* convertRGB2FB(int fh, unsigned char* rgbbuff, unsigned long count, int bpp
     {
       *cpp = 1;
       c_fbbuff = (unsigned char*) malloc(count * sizeof(unsigned char));
-      for (i = 0; i < count; i++)
+      for (unsigned long i = 0; i < count; i++)
         c_fbbuff[i] = make8color(rgbbuff[i * 3], rgbbuff[i * 3 + 1], rgbbuff[i * 3 + 2]);
       fbbuff = (void*) c_fbbuff;
       break;
@@ -373,10 +353,10 @@ void* convertRGB2FB(int fh, unsigned char* rgbbuff, unsigned long count, int bpp
       *cpp = 2;
       s_fbbuff = (unsigned short*) malloc(count * sizeof(unsigned short));
       if (is_bgr555 != 0)
-        for (i = 0; i < count; i++)
+        for (unsigned long i = 0; i < count; i++)
           s_fbbuff[i] = make15color_bgr(rgbbuff[i * 3], rgbbuff[i * 3 + 1], rgbbuff[i * 3 + 2]);
       else
-        for (i = 0; i < count; i++)
+        for (unsigned long i = 0; i < count; i++)
           s_fbbuff[i] = make15color(rgbbuff[i * 3], rgbbuff[i * 3 + 1], rgbbuff[i * 3 + 2]);
       fbbuff = (void*) s_fbbuff;
       break;
@@ -389,10 +369,10 @@ void* convertRGB2FB(int fh, unsigned char* rgbbuff, unsigned long count, int bpp
       *cpp = 2;
       s_fbbuff = (unsigned short*) malloc(count * sizeof(unsigned short));
       if (is_bgr555 != 0)
-        for (i = 0; i < count; i++)
+        for (unsigned long i = 0; i < count; i++)
           s_fbbuff[i] = make15color_bgr(rgbbuff[i * 3], rgbbuff[i * 3 + 1], rgbbuff[i * 3 + 2]);
       else
-        for (i = 0; i < count; i++)
+        for (unsigned long i = 0; i < count; i++)
           s_fbbuff[i] = make16color(rgbbuff[i * 3], rgbbuff[i * 3 + 1], rgbbuff[i * 3 + 2]);
       fbbuff = (void*) s_fbbuff;
       break;
@@ -401,7 +381,7 @@ void* convertRGB2FB(int fh, unsigned char* rgbbuff, unsigned long count, int bpp
     {
       *cpp = 3;
       c_fbbuff = (unsigned char *) malloc(count * 3 * sizeof(unsigned char));
-      for(i = 0; i < (3 * count); i += 3)
+      for(unsigned long i = 0; i < (3 * count); i += 3)
       {
         /* Big endian framebuffer. */
         c_fbbuff[i] = rgbbuff[i+2];
@@ -415,7 +395,7 @@ void* convertRGB2FB(int fh, unsigned char* rgbbuff, unsigned long count, int bpp
     {
       *cpp = 4;
       i_fbbuff = (unsigned int*) malloc(count * sizeof(unsigned int));
-      for (i = 0; i < count; i++)
+      for (unsigned long i = 0; i < count; i++)
         i_fbbuff[i] = ((rgbbuff[i * 3] << 16) & 0xFF0000) | ((rgbbuff[i * 3 + 1] << 8) & 0xFF00) |
                       (rgbbuff[i * 3 + 2] & 0xFF);
       fbbuff = (void*) i_fbbuff;
