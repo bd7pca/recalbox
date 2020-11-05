@@ -75,10 +75,9 @@ void set332map(int fh);
 
 void* convertRGB2FB(int fh, unsigned char* rgbbuff, unsigned long count, int bpp, int* cpp);
 
-void clearFB(int fh, unsigned int scr_xs, unsigned int scr_ys, int cpp);
-
 void blit2FB(int fh, void* fbbuff, unsigned char* alpha, unsigned int pic_xs, unsigned int pic_ys, unsigned int scr_xs,
-             unsigned int scr_ys, unsigned int xp, unsigned int yp, unsigned int xoffs, unsigned int yoffs, int cpp);
+             unsigned int scr_ys, unsigned int xp, unsigned int yp, unsigned int xoffs, unsigned int yoffs, int cpp,
+             int clear_before);
 
 void fb_display(unsigned char* rgbbuff, unsigned char* alpha, int x_size, int y_size, int x_pan, int y_pan, int x_offs,
                 int y_offs, int clear_before)
@@ -106,14 +105,11 @@ void fb_display(unsigned char* rgbbuff, unsigned char* alpha, int x_size, int y_
   /* blit buffer 2 fb */
   unsigned short* fbbuff = convertRGB2FB(fh, rgbbuff, x_size * y_size, var.bits_per_pixel, &bp);
 
-  if (clear_before)
-    clearFB(fh, x_stride, var.yres_virtual, bp);
-
   #if 0
   blit2FB(fh, fbbuff, alpha, x_size, y_size, x_stride, var.yres, x_pan, y_pan, x_offs, y_offs, bp);
   #else
   blit2FB(fh, fbbuff, alpha, x_size, y_size, x_stride, var.yres_virtual, x_pan, y_pan, x_offs, y_offs + var.yoffset,
-          bp);
+          bp, clear_before);
   #endif
   free(fbbuff);
 
@@ -225,30 +221,21 @@ void set332map(int fh)
   set8map(fh, &map332);
 }
 
-void clearFB(int fh, unsigned int scr_xs, unsigned int scr_ys, int cpp)
-{
-  unsigned char* fb = mmap(NULL, scr_xs * scr_ys * cpp, PROT_WRITE | PROT_READ, MAP_SHARED, fh, 0);
-
-  if (fb == MAP_FAILED)
-  {
-    perror("mmap");
-    return;
-  }
-
-  memset(fb, 0, scr_xs * scr_ys * cpp);
-
-  munmap(fb, scr_xs * scr_ys * cpp);
-}
-
 void blit2FB(int fh, void* fbbuff, unsigned char* alpha, unsigned int pic_xs, unsigned int pic_ys, unsigned int scr_xs,
-             unsigned int scr_ys, unsigned int xp, unsigned int yp, unsigned int xoffs, unsigned int yoffs, int cpp)
+             unsigned int scr_ys, unsigned int xp, unsigned int yp, unsigned int xoffs, unsigned int yoffs, int cpp, int clear_before)
 {
   int xc = (int)((pic_xs > scr_xs) ? scr_xs : pic_xs);
   int yc = (int)((pic_ys > scr_ys) ? scr_ys : pic_ys);
 
-  unsigned char* fb = mmap(NULL, scr_xs * scr_ys * cpp, PROT_WRITE | PROT_READ, MAP_SHARED, fh, 0);
+  unsigned char* fb = (unsigned char*)malloc(scr_xs * scr_ys * cpp);
+  if (clear_before != 0) memset(fb, 0, scr_xs * scr_ys * cpp);
+  else
+  {
+    read(fh, fb, scr_xs * scr_ys * cpp);
+    lseek(fh, 0, SEEK_SET);
+  }
 
-  if (fb == MAP_FAILED)
+  if (fb == NULL /*MAP_FAILED*/)
   {
     perror("mmap");
     return;
@@ -304,7 +291,10 @@ void blit2FB(int fh, void* fbbuff, unsigned char* alpha, unsigned int pic_xs, un
   if (cpp == 1)
     set8map(fh, &map_back);
 
-  munmap(fb, scr_xs * scr_ys * cpp);
+  if (write(fh, fb, scr_xs * scr_ys * cpp) != scr_xs * scr_ys * cpp)
+    perror("write");
+  lseek(fh, 0, SEEK_SET);
+  free(fb);
 }
 
 inline static unsigned char make8color(unsigned char r, unsigned char g, unsigned char b)
