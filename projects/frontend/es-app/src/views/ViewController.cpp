@@ -512,7 +512,13 @@ void ViewController::LaunchCheck(FileData* game, const Vector3f& cameraTarget, b
                                          ));
       return;
     }
-  } else {
+    else
+    {
+      mGameLinkedData.ConfigurableCrt().AutoConfigureHighResolution(game->System());
+    }
+  }
+  else
+  {
     mGameLinkedData.ConfigurableCrt().AutoConfigureHighResolution(game->System());
   }
   bool coreIsSoftpatching = game->System().Descriptor().IsSoftpatching(emulator.Emulator(), emulator.Core());
