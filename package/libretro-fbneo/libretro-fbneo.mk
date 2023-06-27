@@ -5,7 +5,7 @@
 ################################################################################
 
 # Commit version of 2023/03/04
-LIBRETRO_FBNEO_VERSION = aad581f27fbc0777dfd24be7536f8fd6facf857b
+LIBRETRO_FBNEO_VERSION = 3d1495688c2a1322b42a575e8c43a9cb589960f2
 LIBRETRO_FBNEO_SITE = $(call github,libretro,FBNeo,$(LIBRETRO_FBNEO_VERSION))
 LIBRETRO_FBNEO_LICENSE = COPYRIGHT
 LIBRETRO_FBNEO_LICENSE_FILES = LICENSE.md
