@@ -18,6 +18,8 @@ piranhao|Piranha (older)|clone|pacman/pacman.cpp|90|224|288|60.606060||puckman|g
 piranhah|Piranha (hack)|clone|pacman/pacman.cpp|90|224|288|60.606060||puckman|good|hack
 nmouse|Naughty Mouse (set 1)|parent|pacman/pacman.cpp|90|224|288|60.606060|||good|Amenip (Palcom Queen River)
 nmouseb|Naughty Mouse (set 2)|clone|pacman/pacman.cpp|90|224|288|60.606060||nmouse|good|Amenip Nova Games Ltd.
+woodpeck|Woodpecker (set 1)|parent|pacman/pacman.cpp|90|224|288|60.606060|||good|Amenip (Palcom Queen River)
+woodpeca|Woodpecker (set 2)|clone|pacman/pacman.cpp|90|224|288|60.606060||woodpeck|good|Amenip
 pacplus|Pac-Man Plus|parent|pacman/pacman.cpp|90|224|288|60.606060|||good|[Namco] (Midway license)
 mspacman|Ms. Pac-Man|parent|pacman/pacman.cpp|90|224|288|60.606060|||good|Midway
 mspacmnf|Ms. Pac-Man (speedup hack)|clone|pacman/pacman.cpp|90|224|288|60.606060||mspacman|good|hack
@@ -664,7 +666,9 @@ sheriff|Sheriff|parent|nintendo/n8080.cpp|270|224|256|60.000000|||good|Nintendo
 bandido|Bandido|clone|nintendo/n8080.cpp|270|224|256|60.000000||sheriff|good|Exidy
 helifire|HeliFire (set 1)|parent|nintendo/n8080.cpp|270|224|256|60.000000|||good|Nintendo
 helifira|HeliFire (set 2)|clone|nintendo/n8080.cpp|270|224|256|60.000000||helifire|good|Nintendo
-radarscp|Radar Scope|parent|nintendo/dkong.cpp|270|224|256|60.000000|||good|Nintendo
+radarscp|Radar Scope (TRS02, rev. D)|parent|nintendo/dkong.cpp|270|224|256|60.000000|||good|Nintendo
+radarscpc|Radar Scope (TRS02?, rev. C)|clone|nintendo/dkong.cpp|270|224|256|60.000000||radarscp|good|Nintendo
+radarscp1|Radar Scope (TRS01)|clone|nintendo/dkong.cpp|270|224|256|60.000000||radarscp|good|Nintendo
 dkong|Donkey Kong (US set 1)|parent|nintendo/dkong.cpp|270|224|256|60.000000|||good|Nintendo of America
 dkongpe|Donkey Kong - Pauline Edition|clone|nintendo/dkong.cpp|270|224|256|60.000000||dkong|good|hack
 dkongo|Donkey Kong (US set 2)|clone|nintendo/dkong.cpp|270|224|256|60.000000||dkong|good|Nintendo
@@ -681,15 +685,17 @@ dkngjnrb|Donkey Kong Junior (bootleg[Q])|clone|nintendo/dkong.cpp|270|224|256|60
 dkong3|Donkey Kong 3 (US)|parent|nintendo/dkong.cpp|270|224|256|60.000000|||good|Nintendo of America
 dkong3j|Donkey Kong 3 (Japan)|clone|nintendo/dkong.cpp|270|224|256|60.000000||dkong3|good|Nintendo
 dkong3b|Donkey Kong 3 (bootleg on Donkey Kong Jr. hardware)|clone|nintendo/dkong.cpp|270|224|256|60.000000||dkong3|good|bootleg
-mario|Mario Bros. (US)|parent|nintendo/mario.cpp|0|256|224|60.000000|||good|Nintendo of America
-mariojp|Mario Bros. (Japan)|clone|nintendo/mario.cpp|0|256|224|60.000000||mario|good|Nintendo
+mario|Mario Bros. (US, Revision G)|parent|nintendo/mario.cpp|0|256|224|60.000000|||good|Nintendo of America
+marioe|Mario Bros. (US, Revision E)|clone|nintendo/mario.cpp|0|256|224|60.000000||mario|good|Nintendo of America
+mariof|Mario Bros. (US, Revision F)|clone|nintendo/mario.cpp|0|256|224|60.000000||mario|good|Nintendo of America
+marioj|Mario Bros. (Japan, Revision C)|clone|nintendo/mario.cpp|0|256|224|60.000000||mario|good|Nintendo
 masao|Masao|clone|nintendo/mario.cpp|0|256|224|60.000000||mario|good|bootleg
 pestplce|Pest Place|clone|nintendo/dkong.cpp|0|256|224|60.000000||mario|good|bootleg
 spclforc|Special Forces|parent|nintendo/dkong.cpp|270|224|256|60.000000|||good|Senko Industries (Magic Eletronics Inc. licence)
 spcfrcii|Special Forces II|parent|nintendo/dkong.cpp|270|224|256|60.000000|||good|Senko Industries (Magic Eletronics Inc. licence)
 8ballact|Eight Ball Action (DK conversion)|parent|nintendo/dkong.cpp|270|224|256|60.000000|||good|Seatongrove Ltd (Magic Eletronics USA licence)
 8ballat2|Eight Ball Action (DKJr conversion)|clone|nintendo/dkong.cpp|270|224|256|60.000000||8ballact|good|Seatongrove Ltd (Magic Eletronics USA licence)
-shootgal|Shooting Gallery|parent|nintendo/dkong.cpp|0|256|224|60.000000|||preliminary|Seatongrove Ltd (Zaccaria licence)
+shootgal|Shooting Gallery|parent|nintendo/dkong.cpp|0|256|224|60.000000|||good|Seatongrove Ltd (Zaccaria licence)
 drakton|Drakton|parent|nintendo/dkong.cpp|270|224|256|60.000000|||preliminary|Epos Corporation
 strtheat|Street Heat - Cardinal Amusements|parent|nintendo/dkong.cpp|270|224|256|60.000000|||good|Epos Corporation
 hunchbkd|Hunchback (DK conversion)|clone|nintendo/dkong.cpp|270|224|256|60.000000|cvs|hunchbak|good|Century Electronics
@@ -1625,6 +1631,7 @@ tekipaki|Teki Paki|parent|toaplan/toaplan2.cpp|0|320|240|60.000000|||good|Toapla
 ghox|Ghox (spinner)|parent|toaplan/toaplan2.cpp|270|240|320|60.000000|||good|Toaplan
 ghoxj|Ghox (joystick)|clone|toaplan/toaplan2.cpp|270|240|320|60.000000||ghox|good|Toaplan
 dogyuun|Dogyuun|parent|toaplan/toaplan2.cpp|270|240|320|59.410645|||good|Toaplan
+dogyuunto|Dogyuun (8/25/1992 location test)|clone|toaplan/toaplan2.cpp|270|240|320|59.410645||dogyuun|good|Toaplan
 kbash|Knuckle Bash|parent|toaplan/toaplan2.cpp|0|320|240|60.000000|||good|Toaplan
 kbash2|Knuckle Bash 2|parent|toaplan/toaplan2.cpp|0|320|240|60.000000|||good|Toaplan
 truxton2|Truxton II - Tatsujin II - Tatsujin Oh (Japan)|parent|toaplan/toaplan2.cpp|270|240|320|59.410645|||good|Toaplan
@@ -1778,7 +1785,7 @@ topsecrt|Top Secret (Japan)|clone|capcom/bionicc.cpp|0|256|224|60.000000||bionic
 blktiger|Black Tiger|parent|capcom/blktiger.cpp|0|256|224|60.000000|||good|Capcom
 bktigerb|Black Tiger (bootleg)|clone|capcom/blktiger.cpp|0|256|224|60.000000||blktiger|good|bootleg
 blkdrgon|Black Dragon|clone|capcom/blktiger.cpp|0|256|224|60.000000||blktiger|good|Capcom
-blkdrgnb|Black Dragon (bootleg)|clone|capcom/blktiger.cpp|0|256|224|60.000000||blktiger|good|bootleg
+blkdrgonb|Black Dragon (bootleg)|clone|capcom/blktiger.cpp|0|256|224|60.000000||blktiger|good|bootleg
 sf1|Street Fighter (World)|parent|||384|224|60.000000|||good|Capcom
 sf1us|Street Fighter (US)|clone|||384|224|60.000000||sf1|good|Capcom
 sf1jp|Street Fighter (Japan)|clone|||384|224|60.000000||sf1|good|Capcom
@@ -1908,165 +1915,278 @@ megaman|Mega Man - The Power Battle (CPS1 Asia 951006)|parent|capcom/cps1.cpp|0|
 rockmanj|Rockman - The Power Battle (CPS1 Japan 950922)|clone|capcom/cps1.cpp|0|384|224|60.000000||megaman|good|Capcom
 gulunpa|Gulun.Pa! (Japan 931220 L Prototype)|parent|capcom/cps1.cpp|0|384|224|60.000000|||good|Capcom
 wofch|Tenchi wo Kurau II: Sekiheki no Tatakai (CPS Changer, Japan 921031)|parent|capcom/cps1.cpp|0|384|224|60.000000|||good|Capcom
-ssf2|Super Street Fighter 2: The New Challengers (World 930911)|parent|capcom/cps2.cpp|0|384|224|59.633331|||good|Capcom
-ssf2u|Super Street Fighter 2: The New Challengers (USA 930911)|clone|capcom/cps2.cpp|0|384|224|59.633331||ssf2|good|Capcom
-ssf2a|Super Street Fighter 2: The New Challengers (Asia 931005)|clone|capcom/cps2.cpp|0|384|224|59.633331||ssf2|good|Capcom
-ssf2ar1|Super Street Fighter 2: The New Challengers (Asia 930914)|clone|capcom/cps2.cpp|0|384|224|59.633331||ssf2|good|Capcom
-ssf2j|Super Street Fighter 2: The New Challengers (Japan 931005)|clone|capcom/cps2.cpp|0|384|224|59.633331||ssf2|good|Capcom
-ssf2jr1|Super Street Fighter 2: The New Challengers (Japan 930911)|clone|capcom/cps2.cpp|0|384|224|59.633331||ssf2|good|Capcom
-ssf2jr2|Super Street Fighter 2: The New Challengers (Japan 930910)|clone|capcom/cps2.cpp|0|384|224|59.633331||ssf2|good|Capcom
-ssf2tb|Super Street Fighter 2: The Tournament Battle (World 931119)|clone|capcom/cps2.cpp|0|384|224|59.633331||ssf2|preliminary|Capcom
-ssf2tbj|Super Street Fighter 2: The Tournament Battle (Japan 930910)|clone|capcom/cps2.cpp|0|384|224|59.633331||ssf2|preliminary|Capcom
+ssf2|Super Street Fighter II: The New Challengers (World 931005)|parent|capcom/cps2.cpp|0|384|224|59.633331|||good|Capcom
+ssf2r1|Super Street Fighter II: The New Challengers (World 930911)|clone|capcom/cps2.cpp|0|384|224|59.633331||ssf2|good|Capcom
+ssf2u|Super Street Fighter II: The New Challengers (USA 930911)|clone|capcom/cps2.cpp|0|384|224|59.633331||ssf2|good|Capcom
+ssf2us2|Super Street Fighter II: The New Challengers Super 2 (USA 930911)|clone|capcom/cps2.cpp|0|384|224|59.633331||ssf2|good|bootleg
+ssf2a|Super Street Fighter II: The New Challengers (Asia 931005)|clone|capcom/cps2.cpp|0|384|224|59.633331||ssf2|good|Capcom
+ssf2ar1|Super Street Fighter II: The New Challengers (Asia 930914)|clone|capcom/cps2.cpp|0|384|224|59.633331||ssf2|good|Capcom
+ssf2j|Super Street Fighter II: The New Challengers (Japan 931005)|clone|capcom/cps2.cpp|0|384|224|59.633331||ssf2|good|Capcom
+ssf2jr1|Super Street Fighter II: The New Challengers (Japan 930911)|clone|capcom/cps2.cpp|0|384|224|59.633331||ssf2|good|Capcom
+ssf2jr2|Super Street Fighter II: The New Challengers (Japan 930910)|clone|capcom/cps2.cpp|0|384|224|59.633331||ssf2|good|Capcom
+ssf2h|Super Street Fighter II: The New Challengers (Hispanic 930911)|clone|capcom/cps2.cpp|0|384|224|59.633331||ssf2|good|Capcom
+ssf2tb|Super Street Fighter II: The Tournament Battle (World 931119)|clone|capcom/cps2.cpp|0|384|224|59.633331||ssf2|good|Capcom
+ssf2tbr1|Super Street Fighter II: The Tournament Battle (World 930911)|clone|capcom/cps2.cpp|0|384|224|59.633331||ssf2|good|Capcom
+ssf2tbu|Super Street Fighter II: The Tournament Battle (USA 930911)|clone|capcom/cps2.cpp|0|384|224|59.633331||ssf2|good|Capcom
+ssf2tbj|Super Street Fighter II: The Tournament Battle (Japan 931005)|clone|capcom/cps2.cpp|0|384|224|59.633331||ssf2|good|Capcom
+ssf2tbj1|Super Street Fighter II: The Tournament Battle (Japan 930911)|clone|capcom/cps2.cpp|0|384|224|59.633331||ssf2|good|Capcom
+ssf2tba|Super Street Fighter II: The Tournament Battle (Asia 931005)|clone|capcom/cps2.cpp|0|384|224|59.633331||ssf2|good|Capcom
+ssf2tbh|Super Street Fighter II: The Tournament Battle (Hispanic 931005)|clone|capcom/cps2.cpp|0|384|224|59.633331||ssf2|good|Capcom
 ecofghtr|Eco Fighters (World 931203)|parent|capcom/cps2.cpp|0|384|224|59.633331|||good|Capcom
-ecofghta|Eco Fighters (Asia 931203)|clone|capcom/cps2.cpp|0|384|224|59.633331||ecofghtr|preliminary|Capcom
-uecology|Ultimate Ecology (Japan 931203)|clone|capcom/cps2.cpp|0|384|224|59.633331||ecofghtr|preliminary|Capcom
-ddtod|Dungeons and Dragons: Tower of Doom (Euro 940412)|parent|capcom/cps2.cpp|0|384|224|59.633331|||good|Capcom
-ddtodu|Dungeons and Dragons: Tower of Doom (USA 940125)|clone|capcom/cps2.cpp|0|384|224|59.633331||ddtod|good|Capcom
-ddtodur1|Dungeons and Dragons: Tower of Doom (USA 940113)|clone|capcom/cps2.cpp|0|384|224|59.633331||ddtod|good|Capcom
-ddtodj|Dungeons and Dragons: Tower of Doom (Japan 940113)|clone|capcom/cps2.cpp|0|384|224|59.633331||ddtod|good|Capcom
-ddtoda|Dungeons and Dragons: Tower of Doom (Asia 940113)|clone|capcom/cps2.cpp|0|384|224|59.633331||ddtod|preliminary|Capcom
-ddtodh|Dungeons and Dragons: Tower of Doom (Hispanic 940125)|clone|capcom/cps2.cpp|0|384|224|59.633331||ddtod|good|Capcom
-ssf2t|Super Street Fighter 2 Turbo (World 940223)|clone|capcom/cps2.cpp|0|384|224|59.633331||ssf2|good|Capcom
-ssf2tu|Super Street Fighter 2 Turbo (USA 940323)|clone|capcom/cps2.cpp|0|384|224|59.633331||ssf2|preliminary|Capcom
-ssf2tur1|Super Street Fighter 2 Turbo (USA 940223)|clone|capcom/cps2.cpp|0|384|224|59.633331||ssf2|good|Capcom
-ssf2ta|Super Street Fighter 2 Turbo (Asia 940223)|clone|capcom/cps2.cpp|0|384|224|59.633331||ssf2|good|Capcom
-ssf2xj|Super Street Fighter 2 X: Grand Master Challenge (Japan 940223)|clone|capcom/cps2.cpp|0|384|224|59.633331||ssf2|good|Capcom
+ecofghtru|Eco Fighters (USA 940215)|clone|capcom/cps2.cpp|0|384|224|59.633331||ecofghtr|good|Capcom
+ecofghtru1|Eco Fighters (USA 931203)|clone|capcom/cps2.cpp|0|384|224|59.633331||ecofghtr|good|Capcom
+uecology|Ultimate Ecology (Japan 931203)|clone|capcom/cps2.cpp|0|384|224|59.633331||ecofghtr|good|Capcom
+ecofghtra|Eco Fighters (Asia 931203)|clone|capcom/cps2.cpp|0|384|224|59.633331||ecofghtr|good|Capcom
+ecofghtrh|Eco Fighters (Hispanic 931203)|clone|capcom/cps2.cpp|0|384|224|59.633331||ecofghtr|good|Capcom
+ddtod|Dungeons & Dragons: Tower of Doom (Euro 940412)|parent|capcom/cps2.cpp|0|384|224|59.633331|||good|Capcom
+ddtodr1|Dungeons & Dragons: Tower of Doom (Euro 940113)|clone|capcom/cps2.cpp|0|384|224|59.633331||ddtod|good|Capcom
+ddtodu|Dungeons & Dragons: Tower of Doom (USA 940125)|clone|capcom/cps2.cpp|0|384|224|59.633331||ddtod|good|Capcom
+ddtodur1|Dungeons & Dragons: Tower of Doom (USA 940113)|clone|capcom/cps2.cpp|0|384|224|59.633331||ddtod|good|Capcom
+ddtodj|Dungeons & Dragons: Tower of Doom (Japan 940412)|clone|capcom/cps2.cpp|0|384|224|59.633331||ddtod|good|Capcom
+ddtodjr1|Dungeons & Dragons: Tower of Doom (Japan 940125)|clone|capcom/cps2.cpp|0|384|224|59.633331||ddtod|good|Capcom
+ddtodjr2|Dungeons & Dragons: Tower of Doom (Japan 940113)|clone|capcom/cps2.cpp|0|384|224|59.633331||ddtod|good|Capcom
+ddtoda|Dungeons & Dragons: Tower of Doom (Asia 940412)|clone|capcom/cps2.cpp|0|384|224|59.633331||ddtod|good|Capcom
+ddtodar1|Dungeons & Dragons: Tower of Doom (Asia 940113)|clone|capcom/cps2.cpp|0|384|224|59.633331||ddtod|good|Capcom
+ddtodh|Dungeons & Dragons: Tower of Doom (Hispanic 940412)|clone|capcom/cps2.cpp|0|384|224|59.633331||ddtod|good|Capcom
+ddtodhr1|Dungeons & Dragons: Tower of Doom (Hispanic 940125)|clone|capcom/cps2.cpp|0|384|224|59.633331||ddtod|good|Capcom
+ddtodhr2|Dungeons & Dragons: Tower of Doom (Hispanic 940113)|clone|capcom/cps2.cpp|0|384|224|59.633331||ddtod|good|Capcom
+ssf2t|Super Street Fighter II Turbo (World 940223)|parent|capcom/cps2.cpp|0|384|224|59.633331|||good|Capcom
+ssf2ta|Super Street Fighter II Turbo (Asia 940223)|clone|capcom/cps2.cpp|0|384|224|59.633331||ssf2t|good|Capcom
+ssf2th|Super Street Fighter II Turbo (Hispanic 940223)|clone|capcom/cps2.cpp|0|384|224|59.633331||ssf2t|good|Capcom
+ssf2tu|Super Street Fighter II Turbo (USA 940323)|clone|capcom/cps2.cpp|0|384|224|59.633331||ssf2t|good|Capcom
+ssf2tur1|Super Street Fighter II Turbo (USA 940223)|clone|capcom/cps2.cpp|0|384|224|59.633331||ssf2t|good|Capcom
+ssf2xj|Super Street Fighter II X: Grand Master Challenge (Japan 940311)|clone|capcom/cps2.cpp|0|384|224|59.633331||ssf2t|good|Capcom
+ssf2xjr1|Super Street Fighter II X: Grand Master Challenge (Japan 940223)|clone|capcom/cps2.cpp|0|384|224|59.633331||ssf2t|good|Capcom
+ssf2xjr1r|Super Street Fighter II X: Grand Master Challenge (Japan 940223 rent version)|clone|capcom/cps2.cpp|0|384|224|59.633331||ssf2t|good|Capcom
 avsp|Alien vs. Predator (Euro 940520)|parent|capcom/cps2.cpp|0|384|224|59.633331|||good|Capcom
 avspu|Alien vs. Predator (USA 940520)|clone|capcom/cps2.cpp|0|384|224|59.633331||avsp|good|Capcom
 avspj|Alien vs. Predator (Japan 940520)|clone|capcom/cps2.cpp|0|384|224|59.633331||avsp|good|Capcom
-avspa|Alien vs. Predator (Asia 940520)|clone|capcom/cps2.cpp|0|384|224|59.633331||avsp|preliminary|Capcom
+avspa|Alien vs. Predator (Asia 940520)|clone|capcom/cps2.cpp|0|384|224|59.633331||avsp|good|Capcom
+avsph|Alien vs. Predator (Hispanic 940520)|clone|capcom/cps2.cpp|0|384|224|59.633331||avsp|good|Capcom
 dstlk|Darkstalkers: The Night Warriors (Euro 940705)|parent|capcom/cps2.cpp|0|384|224|59.633331|||good|Capcom
 dstlku|Darkstalkers: The Night Warriors (USA 940818)|clone|capcom/cps2.cpp|0|384|224|59.633331||dstlk|good|Capcom
 dstlkur1|Darkstalkers: The Night Warriors (USA 940705)|clone|capcom/cps2.cpp|0|384|224|59.633331||dstlk|good|Capcom
 dstlka|Darkstalkers: The Night Warriors (Asia 940705)|clone|capcom/cps2.cpp|0|384|224|59.633331||dstlk|good|Capcom
+dstlkh|Darkstalkers: The Night Warriors (Hispanic 940818)|clone|capcom/cps2.cpp|0|384|224|59.633331||dstlk|good|Capcom
 vampj|Vampire: The Night Warriors (Japan 940705)|clone|capcom/cps2.cpp|0|384|224|59.633331||dstlk|good|Capcom
 vampja|Vampire: The Night Warriors (Japan 940705 alt)|clone|capcom/cps2.cpp|0|384|224|59.633331||dstlk|good|Capcom
 vampjr1|Vampire: The Night Warriors (Japan 940630)|clone|capcom/cps2.cpp|0|384|224|59.633331||dstlk|good|Capcom
 ringdest|Ring of Destruction: Slammasters II (Euro 940902)|parent|capcom/cps2.cpp|0|384|224|59.633331|||good|Capcom
+ringdesta|Ring of Destruction: Slammasters II (Asia 940831)|clone|capcom/cps2.cpp|0|384|224|59.633331||ringdest|good|Capcom
+ringdesth|Ring of Destruction: Slammasters II (Hispanic 940902)|clone|capcom/cps2.cpp|0|384|224|59.633331||ringdest|good|Capcom
+ringdestb|Ring of Destruction: Slammasters II (Brazil 940902)|clone|capcom/cps2.cpp|0|384|224|59.633331||ringdest|good|Capcom
 smbomb|Super Muscle Bomber: The International Blowout (Japan 940831)|clone|capcom/cps2.cpp|0|384|224|59.633331||ringdest|good|Capcom
 smbombr1|Super Muscle Bomber: The International Blowout (Japan 940808)|clone|capcom/cps2.cpp|0|384|224|59.633331||ringdest|good|Capcom
-armwar|Armored Warriors (Euro 941011)|parent|capcom/cps2.cpp|0|384|224|59.633331|||good|Capcom
+armwar|Armored Warriors (Euro 941024)|parent|capcom/cps2.cpp|0|384|224|59.633331|||good|Capcom
+armwarr1|Armored Warriors (Euro 941011)|clone|capcom/cps2.cpp|0|384|224|59.633331||armwar|good|Capcom
 armwaru|Armored Warriors (USA 941024)|clone|capcom/cps2.cpp|0|384|224|59.633331||armwar|good|Capcom
+armwaru1|Armored Warriors (USA 940920)|clone|capcom/cps2.cpp|0|384|224|59.633331||armwar|good|Capcom
+armwarb|Armored Warriors (Brazil 941024)|clone|capcom/cps2.cpp|0|384|224|59.633331||armwar|good|Capcom
 pgear|Powered Gear: Strategic Variant Armor Equipment (Japan 941024)|clone|capcom/cps2.cpp|0|384|224|59.633331||armwar|good|Capcom
 pgearr1|Powered Gear: Strategic Variant Armor Equipment (Japan 940916)|clone|capcom/cps2.cpp|0|384|224|59.633331||armwar|good|Capcom
-armwara|Armored Warriors (Asia 940920)|clone|capcom/cps2.cpp|0|384|224|59.633331||armwar|preliminary|Capcom
-xmcota|X-Men: Children of the Atom (Euro 950105)|parent|capcom/cps2.cpp|0|384|224|59.633331|||good|Capcom
+armwara|Armored Warriors (Asia 941024)|clone|capcom/cps2.cpp|0|384|224|59.633331||armwar|good|Capcom
+armwarar1|Armored Warriors (Asia 940920)|clone|capcom/cps2.cpp|0|384|224|59.633331||armwar|good|Capcom
+xmcota|X-Men: Children of the Atom (Euro 950331)|parent|capcom/cps2.cpp|0|384|224|59.633331|||good|Capcom
+xmcotar1|X-Men: Children of the Atom (Euro 950105)|clone|capcom/cps2.cpp|0|384|224|59.633331||xmcota|good|Capcom
 xmcotau|X-Men: Children of the Atom (USA 950105)|clone|capcom/cps2.cpp|0|384|224|59.633331||xmcota|good|Capcom
-xmcotah|X-Men: Children of the Atom (Hispanic 950331)|clone|capcom/cps2.cpp|0|384|224|59.633331||xmcota|preliminary|Capcom
-xmcotaj|X-Men: Children of the Atom (Japan 941219)|clone|capcom/cps2.cpp|0|384|224|59.633331||xmcota|good|Capcom
-xmcotaj1|X-Men: Children of the Atom (Japan 941217)|clone|capcom/cps2.cpp|0|384|224|59.633331||xmcota|good|Capcom
-xmcotaa|X-Men: Children of the Atom (Asia 941217)|clone|capcom/cps2.cpp|0|384|224|59.633331||xmcota|good|Capcom
+xmcotab|X-Men: Children of the Atom (Brazil 950331)|clone|capcom/cps2.cpp|0|384|224|59.633331||xmcota|good|Capcom
+xmcotah|X-Men: Children of the Atom (Hispanic 950331)|clone|capcom/cps2.cpp|0|384|224|59.633331||xmcota|good|Capcom
+xmcotahr1|X-Men: Children of the Atom (Hispanic 950105)|clone|capcom/cps2.cpp|0|384|224|59.633331||xmcota|good|Capcom
+xmcotaj|X-Men: Children of the Atom (Japan 950105)|clone|capcom/cps2.cpp|0|384|224|59.633331||xmcota|good|Capcom
+xmcotaj1|X-Men: Children of the Atom (Japan 941222)|clone|capcom/cps2.cpp|0|384|224|59.633331||xmcota|good|Capcom
+xmcotaj2|X-Men: Children of the Atom (Japan 941219)|clone|capcom/cps2.cpp|0|384|224|59.633331||xmcota|good|Capcom
+xmcotaj3|X-Men: Children of the Atom (Japan 941217)|clone|capcom/cps2.cpp|0|384|224|59.633331||xmcota|good|Capcom
 xmcotajr|X-Men: Children of the Atom (Japan 941208 rent version)|clone|capcom/cps2.cpp|0|384|224|59.633331||xmcota|good|Capcom
-nwarr|Night Warriors: Darkstalkers' Revenge (USA 950406)|parent|capcom/cps2.cpp|0|384|224|59.633331|||good|Capcom
-nwarrh|Night Warriors: Darkstalkers' Revenge (Hispanic 950403)|clone|capcom/cps2.cpp|0|384|224|59.633331||nwarr|preliminary|Capcom
-nwarrb|Night Warriors: Darkstalkers' Revenge (Brazil 950403)|clone|capcom/cps2.cpp|0|384|224|59.633331||nwarr|preliminary|Capcom
+xmcotaa|X-Men: Children of the Atom (Asia 950105)|clone|capcom/cps2.cpp|0|384|224|59.633331||xmcota|good|Capcom
+xmcotaar1|X-Men: Children of the Atom (Asia 941219)|clone|capcom/cps2.cpp|0|384|224|59.633331||xmcota|good|Capcom
+xmcotaar2|X-Men: Children of the Atom (Asia 941217)|clone|capcom/cps2.cpp|0|384|224|59.633331||xmcota|good|Capcom
+nwarr|Night Warriors: Darkstalkers' Revenge (Euro 950316)|parent|capcom/cps2.cpp|0|384|224|59.633331|||good|Capcom
+nwarru|Night Warriors: Darkstalkers' Revenge (USA 950406)|clone|capcom/cps2.cpp|0|384|224|59.633331||nwarr|good|Capcom
+nwarrh|Night Warriors: Darkstalkers' Revenge (Hispanic 950403)|clone|capcom/cps2.cpp|0|384|224|59.633331||nwarr|good|Capcom
+nwarrb|Night Warriors: Darkstalkers' Revenge (Brazil 950403)|clone|capcom/cps2.cpp|0|384|224|59.633331||nwarr|good|Capcom
+nwarra|Night Warriors: Darkstalkers' Revenge (Asia 950302)|clone|capcom/cps2.cpp|0|384|224|59.633331||nwarr|good|Capcom
 vhuntj|Vampire Hunter: Darkstalkers' Revenge (Japan 950316)|clone|capcom/cps2.cpp|0|384|224|59.633331||nwarr|good|Capcom
-vhuntjr1|Vampire Hunter: Darkstalkers' Revenge (Japan 950302)|clone|capcom/cps2.cpp|0|384|224|59.633331||nwarr|good|Capcom
-cybots|Cyberbots: Fullmetal Madness (USA 950424)|parent|capcom/cps2.cpp|0|384|224|59.633331|||good|Capcom
+vhuntjr1s|Vampire Hunter: Darkstalkers' Revenge (Japan 950307 stop version)|clone|capcom/cps2.cpp|0|384|224|59.633331||nwarr|good|Capcom
+vhuntjr1|Vampire Hunter: Darkstalkers' Revenge (Japan 950307)|clone|capcom/cps2.cpp|0|384|224|59.633331||nwarr|good|Capcom
+vhuntjr2|Vampire Hunter: Darkstalkers' Revenge (Japan 950302)|clone|capcom/cps2.cpp|0|384|224|59.633331||nwarr|good|Capcom
+cybots|Cyberbots: Fullmetal Madness (Euro 950424)|parent|capcom/cps2.cpp|0|384|224|59.633331|||good|Capcom
+cybotsu|Cyberbots: Fullmetal Madness (USA 950424)|clone|capcom/cps2.cpp|0|384|224|59.633331||cybots|good|Capcom
 cybotsj|Cyberbots: Fullmetal Madness (Japan 950420)|clone|capcom/cps2.cpp|0|384|224|59.633331||cybots|good|Capcom
 sfa|Street Fighter Alpha: Warriors' Dreams (Euro 950727)|parent|capcom/cps2.cpp|0|384|224|59.633331|||good|Capcom
 sfar1|Street Fighter Alpha: Warriors' Dreams (Euro 950718)|clone|capcom/cps2.cpp|0|384|224|59.633331||sfa|good|Capcom
-sfar2|Street Fighter Alpha: Warriors' Dreams (Euro 950605)|clone|capcom/cps2.cpp|0|384|224|59.633331||sfa|good|Capcom
+sfar2|Street Fighter Alpha: Warriors' Dreams (Euro 950627)|clone|capcom/cps2.cpp|0|384|224|59.633331||sfa|good|Capcom
+sfar3|Street Fighter Alpha: Warriors' Dreams (Euro 950605)|clone|capcom/cps2.cpp|0|384|224|59.633331||sfa|good|Capcom
 sfau|Street Fighter Alpha: Warriors' Dreams (USA 950627)|clone|capcom/cps2.cpp|0|384|224|59.633331||sfa|good|Capcom
+sfza|Street Fighter Zero (Asia 950627)|clone|capcom/cps2.cpp|0|384|224|59.633331||sfa|good|Capcom
+sfzar1|Street Fighter Zero (Asia 950605)|clone|capcom/cps2.cpp|0|384|224|59.633331||sfa|good|Capcom
 sfzj|Street Fighter Zero (Japan 950727)|clone|capcom/cps2.cpp|0|384|224|59.633331||sfa|good|Capcom
 sfzjr1|Street Fighter Zero (Japan 950627)|clone|capcom/cps2.cpp|0|384|224|59.633331||sfa|good|Capcom
 sfzjr2|Street Fighter Zero (Japan 950605)|clone|capcom/cps2.cpp|0|384|224|59.633331||sfa|good|Capcom
-sfzh|Street Fighter Zero (Hispanic 950627)|clone|capcom/cps2.cpp|0|384|224|59.633331||sfa|preliminary|Capcom
-sfzb|Street Fighter Zero (Brazil 951109)|clone|capcom/cps2.cpp|0|384|224|59.633331||sfa|preliminary|Capcom
-msh|Marvel Super Heroes (Euro 951024)|parent|capcom/cps2.cpp|0|384|224|59.633331|||preliminary|Capcom
+sfzh|Street Fighter Zero (Hispanic 950718)|clone|capcom/cps2.cpp|0|384|224|59.633331||sfa|good|Capcom
+sfzhr1|Street Fighter Zero (Hispanic 950627)|clone|capcom/cps2.cpp|0|384|224|59.633331||sfa|good|Capcom
+sfzb|Street Fighter Zero (Brazil 951109)|clone|capcom/cps2.cpp|0|384|224|59.633331||sfa|good|Capcom
+sfzbr1|Street Fighter Zero (Brazil 950727)|clone|capcom/cps2.cpp|0|384|224|59.633331||sfa|good|Capcom
+mmancp2u|Mega Man: The Power Battle (CPS2, USA 951006, SAMPLE Version)|clone|capcom/cps2.cpp|0|384|224|59.633331||megaman|good|Capcom
+mmancp2ur1|Mega Man: The Power Battle (CPS2, USA 950926, SAMPLE Version)|clone|capcom/cps2.cpp|0|384|224|59.633331||megaman|good|Capcom
+mmancp2ur2|Mega Man: The Power Battle (CPS2, USA 950925, SAMPLE Version)|clone|capcom/cps2.cpp|0|384|224|59.633331||megaman|good|Capcom
+rmancp2j|Rockman: The Power Battle (CPS2, Japan 950922)|clone|capcom/cps2.cpp|0|384|224|59.633331||megaman|good|Capcom
+msh|Marvel Super Heroes (Euro 951024)|parent|capcom/cps2.cpp|0|384|224|59.633331|||good|Capcom
 mshu|Marvel Super Heroes (USA 951024)|clone|capcom/cps2.cpp|0|384|224|59.633331||msh|good|Capcom
-mshj|Marvel Super Heroes (Japan 951024)|clone|capcom/cps2.cpp|0|384|224|59.633331||msh|good|Capcom
+mshj|Marvel Super Heroes (Japan 951117)|clone|capcom/cps2.cpp|0|384|224|59.633331||msh|good|Capcom
+mshjr1|Marvel Super Heroes (Japan 951024)|clone|capcom/cps2.cpp|0|384|224|59.633331||msh|good|Capcom
 msha|Marvel Super Heroes (Asia 951024)|clone|capcom/cps2.cpp|0|384|224|59.633331||msh|good|Capcom
 mshh|Marvel Super Heroes (Hispanic 951117)|clone|capcom/cps2.cpp|0|384|224|59.633331||msh|good|Capcom
-mshb|Marvel Super Heroes (Brazil 951117)|clone|capcom/cps2.cpp|0|384|224|59.633331||msh|preliminary|Capcom
-19xx|19XX: The War Against Destiny (USA 951207)|parent|capcom/cps2.cpp|270|224|384|59.633331|||good|Capcom
-19xxj|19XX: The War Against Destiny (Japan 951225)|clone|capcom/cps2.cpp|270|224|384|59.633331||19xx|preliminary|Capcom
-19xxjr1|19XX: The War Against Destiny (Japan 951207)|clone|capcom/cps2.cpp|270|224|384|59.633331||19xx|good|Capcom
-19xxa|19XX: The War Against Destiny (Asia 951207)|clone|capcom/cps2.cpp|270|224|384|59.633331||19xx|preliminary|Capcom
+mshb|Marvel Super Heroes (Brazil 951117)|clone|capcom/cps2.cpp|0|384|224|59.633331||msh|good|Capcom
+mshbr1|Marvel Super Heroes (Brazil 951024)|clone|capcom/cps2.cpp|0|384|224|59.633331||msh|good|Capcom
+19xx|19XX: The War Against Destiny (Euro 960104)|parent|capcom/cps2.cpp|270|224|384|59.633331|||good|Capcom
+19xxu|19XX: The War Against Destiny (USA 951207)|clone|capcom/cps2.cpp|270|224|384|59.633331||19xx|good|Capcom
+19xxa|19XX: The War Against Destiny (Asia 960104)|clone|capcom/cps2.cpp|270|224|384|59.633331||19xx|good|Capcom
+19xxar1|19XX: The War Against Destiny (Asia 951207)|clone|capcom/cps2.cpp|270|224|384|59.633331||19xx|good|Capcom
+19xxj|19XX: The War Against Destiny (Japan 960104, yellow case)|clone|capcom/cps2.cpp|270|224|384|59.633331||19xx|good|Capcom
+19xxjr1|19XX: The War Against Destiny (Japan 951225)|clone|capcom/cps2.cpp|270|224|384|59.633331||19xx|good|Capcom
+19xxjr2|19XX: The War Against Destiny (Japan 951207)|clone|capcom/cps2.cpp|270|224|384|59.633331||19xx|good|Capcom
 19xxh|19XX: The War Against Destiny (Hispanic 951218)|clone|capcom/cps2.cpp|270|224|384|59.633331||19xx|good|Capcom
-ddsom|Dungeons and Dragons: Shadow over Mystara (Euro 960619)|parent|capcom/cps2.cpp|0|384|224|59.633331|||good|Capcom
-ddsomr1|Dungeons and Dragons: Shadow over Mystara (Euro 960209)|clone|capcom/cps2.cpp|0|384|224|59.633331||ddsom|good|Capcom
-ddsomu|Dungeons and Dragons: Shadow over Mystara (USA 960619)|clone|capcom/cps2.cpp|0|384|224|59.633331||ddsom|good|Capcom
-ddsomur1|Dungeons and Dragons: Shadow over Mystara (USA 960209)|clone|capcom/cps2.cpp|0|384|224|59.633331||ddsom|good|Capcom
-ddsomjr1|Dungeons and Dragons: Shadow over Mystara (Japan 960206)|clone|capcom/cps2.cpp|0|384|224|59.633331||ddsom|good|Capcom
-ddsomj|Dungeons and Dragons: Shadow over Mystara (Japan 960619)|clone|capcom/cps2.cpp|0|384|224|59.633331||ddsom|good|Capcom
-ddsoma|Dungeons and Dragons: Shadow over Mystara (Asia 960619)|clone|capcom/cps2.cpp|0|384|224|59.633331||ddsom|good|Capcom
-sfa2|Street Fighter Alpha 2 (USA 960306)|parent|capcom/cps2.cpp|0|384|224|59.633331|||good|Capcom
-sfz2j|Street Fighter Zero 2 (Japan 960227)|clone|capcom/cps2.cpp|0|384|224|59.633331||sfa2|good|Capcom
+19xxb|19XX: The War Against Destiny (Brazil 951218)|clone|capcom/cps2.cpp|270|224|384|59.633331||19xx|good|Capcom
+ddsom|Dungeons & Dragons: Shadow over Mystara (Euro 960619)|parent|capcom/cps2.cpp|0|384|224|59.633331|||good|Capcom
+ddsomr1|Dungeons & Dragons: Shadow over Mystara (Euro 960223)|clone|capcom/cps2.cpp|0|384|224|59.633331||ddsom|good|Capcom
+ddsomr2|Dungeons & Dragons: Shadow over Mystara (Euro 960209)|clone|capcom/cps2.cpp|0|384|224|59.633331||ddsom|good|Capcom
+ddsomr3|Dungeons & Dragons: Shadow over Mystara (Euro 960208)|clone|capcom/cps2.cpp|0|384|224|59.633331||ddsom|good|Capcom
+ddsomu|Dungeons & Dragons: Shadow over Mystara (USA 960619)|clone|capcom/cps2.cpp|0|384|224|59.633331||ddsom|good|Capcom
+ddsomur1|Dungeons & Dragons: Shadow over Mystara (USA 960209)|clone|capcom/cps2.cpp|0|384|224|59.633331||ddsom|good|Capcom
+ddsomj|Dungeons & Dragons: Shadow over Mystara (Japan 960619)|clone|capcom/cps2.cpp|0|384|224|59.633331||ddsom|good|Capcom
+ddsomjr1|Dungeons & Dragons: Shadow over Mystara (Japan 960206)|clone|capcom/cps2.cpp|0|384|224|59.633331||ddsom|good|Capcom
+ddsomjr2|Dungeons & Dragons: Shadow over Mystara (Japan 960223)|clone|capcom/cps2.cpp|0|384|224|59.633331||ddsom|good|Capcom
+ddsoma|Dungeons & Dragons: Shadow over Mystara (Asia 960619)|clone|capcom/cps2.cpp|0|384|224|59.633331||ddsom|good|Capcom
+ddsomar1|Dungeons & Dragons: Shadow over Mystara (Asia 960208)|clone|capcom/cps2.cpp|0|384|224|59.633331||ddsom|good|Capcom
+ddsomh|Dungeons & Dragons: Shadow over Mystara (Hispanic 960223)|clone|capcom/cps2.cpp|0|384|224|59.633331||ddsom|good|Capcom
+ddsomb|Dungeons & Dragons: Shadow over Mystara (Brazil 960223)|clone|capcom/cps2.cpp|0|384|224|59.633331||ddsom|good|Capcom
+sfa2|Street Fighter Alpha 2 (Euro 960229)|parent|capcom/cps2.cpp|0|384|224|59.633331|||good|Capcom
+sfa2u|Street Fighter Alpha 2 (USA 960430)|clone|capcom/cps2.cpp|0|384|224|59.633331||sfa2|good|Capcom
+sfa2ur1|Street Fighter Alpha 2 (USA 960306)|clone|capcom/cps2.cpp|0|384|224|59.633331||sfa2|good|Capcom
+sfz2j|Street Fighter Zero 2 (Japan 960430)|clone|capcom/cps2.cpp|0|384|224|59.633331||sfa2|good|Capcom
+sfz2jr1|Street Fighter Zero 2 (Japan 960227)|clone|capcom/cps2.cpp|0|384|224|59.633331||sfa2|good|Capcom
 sfz2a|Street Fighter Zero 2 (Asia 960227)|clone|capcom/cps2.cpp|0|384|224|59.633331||sfa2|good|Capcom
-sfz2b|Street Fighter Zero 2 (Brazil 960531)|clone|capcom/cps2.cpp|0|384|224|59.633331||sfa2|preliminary|Capcom
-sfz2br1|Street Fighter Zero 2 (Brazil 960304)|clone|capcom/cps2.cpp|0|384|224|59.633331||sfa2|preliminary|Capcom
-spf2t|Super Puzzle Fighter 2 Turbo (USA 960620)|parent|capcom/cps2.cpp|0|384|224|59.633331|||good|Capcom
-spf2xj|Super Puzzle Fighter 2 X (Japan 960531)|clone|capcom/cps2.cpp|0|384|224|59.633331||spf2t|good|Capcom
-qndream|Quiz Nanairo Dreams: Nijiirochou no Kiseki (Japan 960826)|parent|capcom/cps2.cpp|0|384|224|59.633331|||good|Capcom
+sfz2b|Street Fighter Zero 2 (Brazil 960531)|clone|capcom/cps2.cpp|0|384|224|59.633331||sfa2|good|Capcom
+sfz2br1|Street Fighter Zero 2 (Brazil 960304)|clone|capcom/cps2.cpp|0|384|224|59.633331||sfa2|good|Capcom
+sfz2h|Street Fighter Zero 2 (Hispanic 960304)|clone|capcom/cps2.cpp|0|384|224|59.633331||sfa2|good|Capcom
+sfz2n|Street Fighter Zero 2 (Oceania 960229)|clone|capcom/cps2.cpp|0|384|224|59.633331||sfa2|good|Capcom
+sfz2al|Street Fighter Zero 2 Alpha (Asia 960826)|parent|capcom/cps2.cpp|0|384|224|59.633331|||good|Capcom
+sfz2alr1|Street Fighter Zero 2 Alpha (Asia 960805)|clone|capcom/cps2.cpp|0|384|224|59.633331||sfz2al|good|Capcom
+sfz2alj|Street Fighter Zero 2 Alpha (Japan 960805)|clone|capcom/cps2.cpp|0|384|224|59.633331||sfz2al|good|Capcom
+sfz2alh|Street Fighter Zero 2 Alpha (Hispanic 960813)|clone|capcom/cps2.cpp|0|384|224|59.633331||sfz2al|good|Capcom
+sfz2alb|Street Fighter Zero 2 Alpha (Brazil 960813)|clone|capcom/cps2.cpp|0|384|224|59.633331||sfz2al|good|Capcom
+spf2t|Super Puzzle Fighter II Turbo (Euro 960529)|parent|capcom/cps2.cpp|0|384|224|59.633331|||good|Capcom
+spf2tu|Super Puzzle Fighter II Turbo (USA 960620)|clone|capcom/cps2.cpp|0|384|224|59.633331||spf2t|good|Capcom
+spf2xj|Super Puzzle Fighter II X (Japan 960531)|clone|capcom/cps2.cpp|0|384|224|59.633331||spf2t|good|Capcom
+spf2ta|Super Puzzle Fighter II Turbo (Asia 960529)|clone|capcom/cps2.cpp|0|384|224|59.633331||spf2t|good|Capcom
+spf2th|Super Puzzle Fighter II Turbo (Hispanic 960531)|clone|capcom/cps2.cpp|0|384|224|59.633331||spf2t|good|Capcom
 megaman2|Mega Man 2: The Power Fighters (USA 960708)|parent|capcom/cps2.cpp|0|384|224|59.633331|||good|Capcom
-megamn2a|Mega Man 2: The Power Fighters (Asia 960708)|clone|capcom/cps2.cpp|0|384|224|59.633331||megaman2|preliminary|Capcom
-rckman2j|Rockman 2: The Power Fighters (Japan 960708)|clone|capcom/cps2.cpp|0|384|224|59.633331||megaman2|good|Capcom
-sfz2aj|Street Fighter Zero 2 Alpha (Japan 960805)|clone|capcom/cps2.cpp|0|384|224|59.633331||sfa2|good|Capcom
-sfz2ah|Street Fighter Zero 2 Alpha (Hispanic 960813)|clone|capcom/cps2.cpp|0|384|224|59.633331||sfa2|preliminary|Capcom
-sfz2ab|Street Fighter Zero 2 Alpha (Brazil 960813)|clone|capcom/cps2.cpp|0|384|224|59.633331||sfa2|preliminary|Capcom
-sfz2aa|Street Fighter Zero 2 Alpha (Asia 960826)|clone|capcom/cps2.cpp|0|384|224|59.633331||sfa2|good|Capcom
-xmvsf|X-Men Vs. Street Fighter (Euro 960910)|parent|capcom/cps2.cpp|0|384|224|59.633331|||good|Capcom
-xmvsfu|X-Men Vs. Street Fighter (USA 961023)|clone|capcom/cps2.cpp|0|384|224|59.633331||xmvsf|preliminary|Capcom
+megaman2a|Mega Man 2: The Power Fighters (Asia 960708)|clone|capcom/cps2.cpp|0|384|224|59.633331||megaman2|good|Capcom
+rockman2j|Rockman 2: The Power Fighters (Japan 960708)|clone|capcom/cps2.cpp|0|384|224|59.633331||megaman2|good|Capcom
+megaman2h|Mega Man 2: The Power Fighters (Hispanic 960712)|clone|capcom/cps2.cpp|0|384|224|59.633331||megaman2|good|Capcom
+qndream|Quiz Nanairo Dreams: Nijiirochou no Kiseki (Japan 96086)|parent|capcom/cps2.cpp|0|384|224|59.633331|||good|Capcom
+xmvsf|X-Men Vs. Street Fighter (Euro 961004)|parent|capcom/cps2.cpp|0|384|224|59.633331|||good|Capcom
+xmvsfr1|X-Men Vs. Street Fighter (Euro 960910)|clone|capcom/cps2.cpp|0|384|224|59.633331||xmvsf|good|Capcom
+xmvsfu|X-Men Vs. Street Fighter (USA 961023)|clone|capcom/cps2.cpp|0|384|224|59.633331||xmvsf|good|Capcom
 xmvsfur1|X-Men Vs. Street Fighter (USA 961004)|clone|capcom/cps2.cpp|0|384|224|59.633331||xmvsf|good|Capcom
-xmvsfj|X-Men Vs. Street Fighter (Japan 961004)|clone|capcom/cps2.cpp|0|384|224|59.633331||xmvsf|preliminary|Capcom
-xmvsfjr1|X-Men Vs. Street Fighter (Japan 960910)|clone|capcom/cps2.cpp|0|384|224|59.633331||xmvsf|preliminary|Capcom
-xmvsfjr2|X-Men Vs. Street Fighter (Japan 960909)|clone|capcom/cps2.cpp|0|384|224|59.633331||xmvsf|preliminary|Capcom
-xmvsfa|X-Men Vs. Street Fighter (Asia 961023)|clone|capcom/cps2.cpp|0|384|224|59.633331||xmvsf|preliminary|Capcom
-xmvsfh|X-Men Vs. Street Fighter (Hispanic 961004)|clone|capcom/cps2.cpp|0|384|224|59.633331||xmvsf|preliminary|Capcom
-xmvsfb|X-Men Vs. Street Fighter (Brazil 961023)|clone|capcom/cps2.cpp|0|384|224|59.633331||xmvsf|preliminary|Capcom
+xmvsfur2|X-Men Vs. Street Fighter (USA 960910)|clone|capcom/cps2.cpp|0|384|224|59.633331||xmvsf|good|Capcom
+xmvsfj|X-Men Vs. Street Fighter (Japan 961023)|clone|capcom/cps2.cpp|0|384|224|59.633331||xmvsf|good|Capcom
+xmvsfjr1|X-Men Vs. Street Fighter (Japan 961004)|clone|capcom/cps2.cpp|0|384|224|59.633331||xmvsf|good|Capcom
+xmvsfjr2|X-Men Vs. Street Fighter (Japan 960910)|clone|capcom/cps2.cpp|0|384|224|59.633331||xmvsf|good|Capcom
+xmvsfjr3|X-Men Vs. Street Fighter (Japan 960909)|clone|capcom/cps2.cpp|0|384|224|59.633331||xmvsf|good|Capcom
+xmvsfa|X-Men Vs. Street Fighter (Asia 961023)|clone|capcom/cps2.cpp|0|384|224|59.633331||xmvsf|good|Capcom
+xmvsfar1|X-Men Vs. Street Fighter (Asia 961004)|clone|capcom/cps2.cpp|0|384|224|59.633331||xmvsf|good|Capcom
+xmvsfar2|X-Men Vs. Street Fighter (Asia 960919)|clone|capcom/cps2.cpp|0|384|224|59.633331||xmvsf|good|Capcom
+xmvsfar3|X-Men Vs. Street Fighter (Asia 960910)|clone|capcom/cps2.cpp|0|384|224|59.633331||xmvsf|good|Capcom
+xmvsfh|X-Men Vs. Street Fighter (Hispanic 961004)|clone|capcom/cps2.cpp|0|384|224|59.633331||xmvsf|good|Capcom
+xmvsfb|X-Men Vs. Street Fighter (Brazil 961023)|clone|capcom/cps2.cpp|0|384|224|59.633331||xmvsf|good|Capcom
 batcir|Battle Circuit (Euro 970319)|parent|capcom/cps2.cpp|0|384|224|59.633331|||good|Capcom
+batcira|Battle Circuit (Asia 970319)|clone|capcom/cps2.cpp|0|384|224|59.633331||batcir|good|Capcom
 batcirj|Battle Circuit (Japan 970319)|clone|capcom/cps2.cpp|0|384|224|59.633331||batcir|good|Capcom
-batcira|Battle Circuit (Asia 970319)|clone|capcom/cps2.cpp|0|384|224|59.633331||batcir|preliminary|Capcom
 vsav|Vampire Savior: The Lord of Vampire (Euro 970519)|parent|capcom/cps2.cpp|0|384|224|59.633331|||good|Capcom
 vsavu|Vampire Savior: The Lord of Vampire (USA 970519)|clone|capcom/cps2.cpp|0|384|224|59.633331||vsav|good|Capcom
 vsavj|Vampire Savior: The Lord of Vampire (Japan 970519)|clone|capcom/cps2.cpp|0|384|224|59.633331||vsav|good|Capcom
 vsava|Vampire Savior: The Lord of Vampire (Asia 970519)|clone|capcom/cps2.cpp|0|384|224|59.633331||vsav|good|Capcom
-vsavh|Vampire Savior: The Lord of Vampire (Hispanic 970519)|clone|capcom/cps2.cpp|0|384|224|59.633331||vsav|preliminary|Capcom
-mshvsf|Marvel Super Heroes Vs. Street Fighter (USA 970827)|parent|capcom/cps2.cpp|0|384|224|59.633331|||good|Capcom
+vsavh|Vampire Savior: The Lord of Vampire (Hispanic 970519)|clone|capcom/cps2.cpp|0|384|224|59.633331||vsav|good|Capcom
+vsavb|Vampire Savior: The Lord of Vampire (Brazil 970519)|clone|capcom/cps2.cpp|0|384|224|59.633331||vsav|good|Capcom
+mshvsf|Marvel Super Heroes Vs. Street Fighter (Euro 970625)|parent|capcom/cps2.cpp|0|384|224|59.633331|||good|Capcom
+mshvsfu|Marvel Super Heroes Vs. Street Fighter (USA 970827)|clone|capcom/cps2.cpp|0|384|224|59.633331||mshvsf|good|Capcom
 mshvsfu1|Marvel Super Heroes Vs. Street Fighter (USA 970625)|clone|capcom/cps2.cpp|0|384|224|59.633331||mshvsf|good|Capcom
 mshvsfj|Marvel Super Heroes Vs. Street Fighter (Japan 970707)|clone|capcom/cps2.cpp|0|384|224|59.633331||mshvsf|good|Capcom
 mshvsfj1|Marvel Super Heroes Vs. Street Fighter (Japan 970702)|clone|capcom/cps2.cpp|0|384|224|59.633331||mshvsf|good|Capcom
-mshvsfj2|Marvel Super Heroes Vs. Street Fighter (Japan 970625)|clone|capcom/cps2.cpp|0|384|224|59.633331||mshvsf|preliminary|Capcom
-mshvsfh|Marvel Super Heroes Vs. Street Fighter (Hispanic 970625)|clone|capcom/cps2.cpp|0|384|224|59.633331||mshvsf|preliminary|Capcom
-mshvsfa|Marvel Super Heroes Vs. Street Fighter (Asia 970625)|clone|capcom/cps2.cpp|0|384|224|59.633331||mshvsf|preliminary|Capcom
-mshvsfa1|Marvel Super Heroes Vs. Street Fighter (Asia 970620)|clone|capcom/cps2.cpp|0|384|224|59.633331||mshvsf|preliminary|Capcom
-mshvsfb|Marvel Super Heroes Vs. Street Fighter (Brazil 970827)|clone|capcom/cps2.cpp|0|384|224|59.633331||mshvsf|preliminary|Capcom
-mshvsfb1|Marvel Super Heroes Vs. Street Fighter (Brazil 970625)|clone|capcom/cps2.cpp|0|384|224|59.633331||mshvsf|preliminary|Capcom
-csclub|Capcom Sports Club (Euro 970722)|parent|capcom/cps2.cpp|0|384|224|59.633331|||good|Capcom
-csclubj|Capcom Sports Club (Japan 970722)|clone|capcom/cps2.cpp|0|384|224|59.633331||csclub|good|Capcom
+mshvsfj2|Marvel Super Heroes Vs. Street Fighter (Japan 970625)|clone|capcom/cps2.cpp|0|384|224|59.633331||mshvsf|good|Capcom
+mshvsfh|Marvel Super Heroes Vs. Street Fighter (Hispanic 970625)|clone|capcom/cps2.cpp|0|384|224|59.633331||mshvsf|good|Capcom
+mshvsfa|Marvel Super Heroes Vs. Street Fighter (Asia 970625)|clone|capcom/cps2.cpp|0|384|224|59.633331||mshvsf|good|Capcom
+mshvsfa1|Marvel Super Heroes Vs. Street Fighter (Asia 970620)|clone|capcom/cps2.cpp|0|384|224|59.633331||mshvsf|good|Capcom
+mshvsfb|Marvel Super Heroes Vs. Street Fighter (Brazil 970827)|clone|capcom/cps2.cpp|0|384|224|59.633331||mshvsf|good|Capcom
+mshvsfb1|Marvel Super Heroes Vs. Street Fighter (Brazil 970625)|clone|capcom/cps2.cpp|0|384|224|59.633331||mshvsf|good|Capcom
+csclub|Capcom Sports Club (Euro 971017)|parent|capcom/cps2.cpp|0|384|224|59.633331|||good|Capcom
+csclub1|Capcom Sports Club (Euro 970722)|clone|capcom/cps2.cpp|0|384|224|59.633331||csclub|good|Capcom
 cscluba|Capcom Sports Club (Asia 970722)|clone|capcom/cps2.cpp|0|384|224|59.633331||csclub|good|Capcom
-csclubh|Capcom Sports Club (Hispanic 970722)|clone|capcom/cps2.cpp|0|384|224|59.633331||csclub|preliminary|Capcom
+csclubj|Capcom Sports Club (Japan 970722)|clone|capcom/cps2.cpp|0|384|224|59.633331||csclub|good|Capcom
+csclubjy|Capcom Sports Club (Japan 970722, yellow case)|clone|capcom/cps2.cpp|0|384|224|59.633331||csclub|good|Capcom
+csclubh|Capcom Sports Club (Hispanic 970722)|clone|capcom/cps2.cpp|0|384|224|59.633331||csclub|good|Capcom
 sgemf|Super Gem Fighter Mini Mix (USA 970904)|parent|capcom/cps2.cpp|0|384|224|59.633331|||good|Capcom
 pfghtj|Pocket Fighter (Japan 970904)|clone|capcom/cps2.cpp|0|384|224|59.633331||sgemf|good|Capcom
 sgemfa|Super Gem Fighter: Mini Mix (Asia 970904)|clone|capcom/cps2.cpp|0|384|224|59.633331||sgemf|good|Capcom
-sgemfh|Super Gem Fighter: Mini Mix (Hispanic 970904)|clone|capcom/cps2.cpp|0|384|224|59.633331||sgemf|preliminary|Capcom
+sgemfh|Super Gem Fighter: Mini Mix (Hispanic 970904)|clone|capcom/cps2.cpp|0|384|224|59.633331||sgemf|good|Capcom
+vhunt2|Vampire Hunter 2: Darkstalkers Revenge (Japan 970929)|parent|capcom/cps2.cpp|0|384|224|59.633331|||good|Capcom
 vhunt2r1|Vampire Hunter 2: Darkstalkers Revenge (Japan 970913)|clone|capcom/cps2.cpp|0|384|224|59.633331||vhunt2|good|Capcom
-vhunt2|Vampire Hunter 2: Darkstalkers Revenge (Japan 970929)|parent|capcom/cps2.cpp|0|384|224|59.633331|||preliminary|Capcom
 vsav2|Vampire Savior 2: The Lord of Vampire (Japan 970913)|parent|capcom/cps2.cpp|0|384|224|59.633331|||good|Capcom
-mvsc|Marvel Vs. Capcom: Clash of Super Heroes (USA 980123)|parent|capcom/cps2.cpp|0|384|224|59.633331|||good|Capcom
+mvsc|Marvel Vs. Capcom: Clash of Super Heroes (Euro 980123)|parent|capcom/cps2.cpp|0|384|224|59.633331|||good|Capcom
+mvscr1|Marvel Vs. Capcom: Clash of Super Heroes (Euro 980112)|clone|capcom/cps2.cpp|0|384|224|59.633331||mvsc|good|Capcom
+mvscu|Marvel Vs. Capcom: Clash of Super Heroes (USA 980123)|clone|capcom/cps2.cpp|0|384|224|59.633331||mvsc|good|Capcom
+mvscur1|Marvel Vs. Capcom: Clash of Super Heroes (USA 971222)|clone|capcom/cps2.cpp|0|384|224|59.633331||mvsc|good|Capcom
 mvscj|Marvel Vs. Capcom: Clash of Super Heroes (Japan 980123)|clone|capcom/cps2.cpp|0|384|224|59.633331||mvsc|good|Capcom
 mvscjr1|Marvel Vs. Capcom: Clash of Super Heroes (Japan 980112)|clone|capcom/cps2.cpp|0|384|224|59.633331||mvsc|good|Capcom
-mvsca|Marvel Vs. Capcom: Clash of Super Heroes (Asia 980112)|clone|capcom/cps2.cpp|0|384|224|59.633331||mvsc|good|Capcom
-mvsch|Marvel Vs. Capcom: Clash of Super Heroes (Hispanic 980123)|clone|capcom/cps2.cpp|0|384|224|59.633331||mvsc|preliminary|Capcom
-sfa3|Street Fighter Alpha 3 (USA 980904)|parent|capcom/cps2.cpp|0|384|224|59.633331|||good|Capcom
-sfa3r1|Street Fighter Alpha 3 (USA 980629)|clone|capcom/cps2.cpp|0|384|224|59.633331||sfa3|good|Capcom
-sfz3j|Street Fighter Zero 3 (Japan 980727)|clone|capcom/cps2.cpp|0|384|224|59.633331||sfa3|good|Capcom
-sfz3jr1|Street Fighter Zero 3 (Japan 980629)|clone|capcom/cps2.cpp|0|384|224|59.633331||sfa3|good|Capcom
-sfz3a|Street Fighter Zero 3 (Asia 980701)|clone|capcom/cps2.cpp|0|384|224|59.633331||sfa3|good|Capcom
-hsf2a|Hyper Street Fighter II: The Anniversary Edition (Asia 040202)|parent|capcom/cps2.cpp|0|384|224|59.633331|||good|Capcom
-gigawing|Giga Wing (USA 990222)|parent|capcom/cps2.cpp|0|384|224|59.633331|||good|Capcom, supported by Takumi
-gwingj|Giga Wing (Japan 990223)|clone|capcom/cps2.cpp|0|384|224|59.633331||gigawing|good|Capcom, supported by Takumi
-dimahoo|Dimahoo (USA 000121)|parent|capcom/cps2.cpp|270|224|384|59.633331|||good|Eighting/Raizing, distributed by Capcom
-gmahou|Great Mahou Daisakusen (Japan 000121)|clone|capcom/cps2.cpp|270|224|384|59.633331||dimahoo|good|Eighting/Raizing, distributed by Capcom
-mmatrix|Mars Matrix: Hyper Solid Shooting (USA 000412)|parent|capcom/cps2.cpp|0|384|224|59.633331|||good|Capcom, supported by Takumi
-mmatrixj|Mars Matrix: Hyper Solid Shooting (Japan 000412)|clone|capcom/cps2.cpp|0|384|224|59.633331||mmatrix|good|Capcom, supported by Takumi
-1944|1944: The Loop Master (USA 000620)|parent|capcom/cps2.cpp|0|384|224|59.633331|||good|Capcom, supported by Eighting/Raizing
-1944j|1944: The Loop Master (Japan 000620)|clone|capcom/cps2.cpp|0|384|224|59.633331||1944|preliminary|Capcom, supported by Eighting/Raizing
-mpangj|Mighty! Pang (Japan 001011)|parent|capcom/cps2.cpp|0|384|224|59.633331|||good|Mitchell, distributed by Capcom
-progear|Progear (USA 010117)|parent|capcom/cps2.cpp|0|384|224|59.633331|||good|Cave, distributed by Capcom
-progearj|Progear No Arashi (Japan 010117)|clone|capcom/cps2.cpp|0|384|224|59.633331||progear|good|Cave, distributed by Capcom
-pzloop2j|Puzz Loop 2 (Japan 010226)|parent|capcom/cps2.cpp|0|384|224|59.633331|||good|Mitchell, distributed by Capcom
+mvscjsing|Marvel Vs. Capcom: Clash of Super Heroes (Japan 980123) (Single PCB)|clone|capcom/cps2.cpp|0|384|224|59.633331||mvsc|good|Capcom
+mvsca|Marvel Vs. Capcom: Clash of Super Heroes (Asia 980123)|clone|capcom/cps2.cpp|0|384|224|59.633331||mvsc|good|Capcom
+mvscar1|Marvel Vs. Capcom: Clash of Super Heroes (Asia 980112)|clone|capcom/cps2.cpp|0|384|224|59.633331||mvsc|good|Capcom
+mvsch|Marvel Vs. Capcom: Clash of Super Heroes (Hispanic 980123)|clone|capcom/cps2.cpp|0|384|224|59.633331||mvsc|good|Capcom
+mvscb|Marvel Vs. Capcom: Clash of Super Heroes (Brazil 980123)|clone|capcom/cps2.cpp|0|384|224|59.633331||mvsc|good|Capcom
+sfa3|Street Fighter Alpha 3 (Euro 980904)|parent|capcom/cps2.cpp|0|384|224|59.633331|||good|Capcom
+sfa3u|Street Fighter Alpha 3 (USA 980904)|clone|capcom/cps2.cpp|0|384|224|59.633331||sfa3|good|Capcom
+sfa3ur1|Street Fighter Alpha 3 (USA 980629)|clone|capcom/cps2.cpp|0|384|224|59.633331||sfa3|good|Capcom
+sfa3us|Street Fighter Alpha 3 (USA 980616, SAMPLE Version)|clone|capcom/cps2.cpp|0|384|224|59.633331||sfa3|good|Capcom
+sfa3h|Street Fighter Alpha 3 (Hispanic 980904)|clone|capcom/cps2.cpp|0|384|224|59.633331||sfa3|good|Capcom
+sfa3hr1|Street Fighter Alpha 3 (Hispanic 980629)|clone|capcom/cps2.cpp|0|384|224|59.633331||sfa3|good|Capcom
+sfa3b|Street Fighter Alpha 3 (Brazil 980629)|clone|capcom/cps2.cpp|0|384|224|59.633331||sfa3|good|Capcom
+sfz3j|Street Fighter Zero 3 (Japan 980904)|clone|capcom/cps2.cpp|0|384|224|59.633331||sfa3|good|Capcom
+sfz3jr1|Street Fighter Zero 3 (Japan 980727)|clone|capcom/cps2.cpp|0|384|224|59.633331||sfa3|good|Capcom
+sfz3jr2|Street Fighter Zero 3 (Japan 980629)|clone|capcom/cps2.cpp|0|384|224|59.633331||sfa3|good|Capcom
+sfz3a|Street Fighter Zero 3 (Asia 980904)|clone|capcom/cps2.cpp|0|384|224|59.633331||sfa3|good|Capcom
+sfz3ar1|Street Fighter Zero 3 (Asia 980701)|clone|capcom/cps2.cpp|0|384|224|59.633331||sfa3|good|Capcom
+jyangoku|Jyangokushi: Haoh no Saihai (Japan 990527)|parent|capcom/cps2.cpp|0|384|224|59.633331|||good|Capcom
+hsf2|Hyper Street Fighter II: The Anniversary Edition (USA 040202)|parent|capcom/cps2.cpp|0|384|224|59.633331|||good|Capcom
+hsf2a|Hyper Street Fighter II: The Anniversary Edition (Asia 040202)|clone|capcom/cps2.cpp|0|384|224|59.633331||hsf2|good|Capcom
+hsf2j|Hyper Street Fighter II: The Anniversary Edition (Japan 040202)|clone|capcom/cps2.cpp|0|384|224|59.633331||hsf2|good|Capcom
+hsf2j1|Hyper Street Fighter II: The Anniversary Edition (Japan 031222)|clone|capcom/cps2.cpp|0|384|224|59.633331||hsf2|good|Capcom
+gigawing|Giga Wing (USA 990222)|parent|capcom/cps2.cpp|0|384|224|59.633331|||good|Takumi (Capcom license)
+gigawingj|Giga Wing (Japan 990223)|clone|capcom/cps2.cpp|0|384|224|59.633331||gigawing|good|Takumi (Capcom license)
+gigawinga|Giga Wing (Asia 990222)|clone|capcom/cps2.cpp|0|384|224|59.633331||gigawing|good|Takumi (Capcom license)
+gigawingh|Giga Wing (Hispanic 990222)|clone|capcom/cps2.cpp|0|384|224|59.633331||gigawing|good|Takumi (Capcom license)
+gigawingb|Giga Wing (Brazil 990222)|clone|capcom/cps2.cpp|0|384|224|59.633331||gigawing|good|Takumi (Capcom license)
+mmatrix|Mars Matrix: Hyper Solid Shooting (USA 000412)|parent|capcom/cps2.cpp|0|384|224|59.633331|||good|Takumi (Capcom license)
+mmatrixa|Mars Matrix: Hyper Solid Shooting (Asia 000412)|clone|capcom/cps2.cpp|0|384|224|59.633331||mmatrix|good|Takumi (Capcom license)
+mmatrixj|Mars Matrix: Hyper Solid Shooting (Japan 000412)|clone|capcom/cps2.cpp|0|384|224|59.633331||mmatrix|good|Takumi (Capcom license)
+mpang|Mighty! Pang (Euro 001010)|parent|capcom/cps2.cpp|0|384|224|59.633331|||good|Mitchell (Capcom license)
+mpangr1|Mighty! Pang (Euro 000925)|clone|capcom/cps2.cpp|0|384|224|59.633331||mpang|good|Mitchell (Capcom license)
+mpangu|Mighty! Pang (USA 001010)|clone|capcom/cps2.cpp|0|384|224|59.633331||mpang|good|Mitchell (Capcom license)
+mpangj|Mighty! Pang (Japan 001011)|clone|capcom/cps2.cpp|0|384|224|59.633331||mpang|good|Mitchell (Capcom license)
+mpanga|Mighty! Pang (Asia 001010)|clone|capcom/cps2.cpp|0|384|224|59.633331||mpang|good|Mitchell (Capcom license)
+pzloop2|Puzz Loop 2 (Euro 010302)|parent|capcom/cps2.cpp|0|384|224|59.633331|||good|Mitchell (Capcom license)
+pzloop2j|Puzz Loop 2 (Japan 010226)|clone|capcom/cps2.cpp|0|384|224|59.633331||pzloop2|good|Mitchell (Capcom license)
+pzloop2jr1|Puzz Loop 2 (Japan 010205)|clone|capcom/cps2.cpp|0|384|224|59.633331||pzloop2|good|Mitchell (Capcom license)
+choko|Janpai Puzzle Choukou (Japan 010820)|parent|capcom/cps2.cpp|0|384|224|59.633331|||good|Mitchell (Capcom license)
+dimahoo|Dimahoo (Euro 000121)|parent|capcom/cps2.cpp|270|224|384|59.633331|||good|Eighting / Raizing (Capcom license)
+dimahoou|Dimahoo (USA 000121)|clone|capcom/cps2.cpp|270|224|384|59.633331||dimahoo|good|Eighting / Raizing (Capcom license)
+gmahou|Great Mahou Daisakusen (Japan 000121)|clone|capcom/cps2.cpp|270|224|384|59.633331||dimahoo|good|Eighting / Raizing (Capcom license)
+1944|1944: The Loop Master (Euro 000620)|parent|capcom/cps2.cpp|0|384|224|59.633331|||good|Eighting / Raizing (Capcom license)
+1944j|1944: The Loop Master (Japan 000620)|clone|capcom/cps2.cpp|0|384|224|59.633331||1944|good|Eighting / Raizing (Capcom license)
+1944u|1944: The Loop Master (USA 000620)|clone|capcom/cps2.cpp|0|384|224|59.633331||1944|good|Eighting / Raizing (Capcom license)
+progear|Progear (USA 010117)|parent|capcom/cps2.cpp|0|384|224|59.633331|||good|Cave (Capcom license)
+progearj|Progear no Arashi (Japan 010117)|clone|capcom/cps2.cpp|0|384|224|59.633331||progear|good|Cave (Capcom license)
+progeara|Progear (Asia 010117)|clone|capcom/cps2.cpp|0|384|224|59.633331||progear|good|Cave (Capcom license)
 ts2|Battle Arena Toshinden 2 (USA 951124)|parent|sony/zn.cpp|0|480|480|60.000000|cpzn1||preliminary|Capcom/Takara
 ts2j|Battle Arena Toshinden 2 (JAPAN 951124)|clone|sony/zn.cpp|0|480|480|60.000000|cpzn1|ts2|preliminary|Capcom/Takara
 starglad|Star Gladiator (USA 960627)|parent|sony/zn.cpp|0|480|480|60.000000|cpzn1||preliminary|Capcom/
@@ -2368,6 +2488,7 @@ hangonjr|Hang-On Jr.|parent|sega/segae.cpp|0|256|192|60.000000|||good|Sega
 transfrm|Transformer|parent|sega/segae.cpp|0|256|192|60.000000|||good|Sega
 astrofl|Astro Flash (Japan)|clone|sega/segae.cpp|0|256|192|60.000000||transfrm|good|Sega
 ridleofp|Riddle of Pythagoras (Japan)|parent|sega/segae.cpp|90|192|256|60.000000|||good|Sega / Nasco
+megrescu|Megumi Rescue|parent|sega/segae.cpp|90|192|256|60.000000|||good|Sega / Exa
 opaopa|Opa Opa (MC-8123, 317-0042)|parent|sega/segae.cpp|0|256|192|60.000000|||preliminary|Sega
 opaopan|Opa Opa (Rev A, unprotected)|clone|sega/segae.cpp|0|256|192|60.000000||opaopa|good|Sega
 tetrisse|Tetris (Japan, System E)|parent|sega/segae.cpp|0|256|192|60.000000|||good|Sega
@@ -2388,13 +2509,14 @@ spcpostn|Space Position (Japan)|parent|sega/angelkds.cpp|90|240|256|60.000000|||
 angelkds|Angel Kids (Japan)|parent|sega/angelkds.cpp|90|240|256|60.000000|||good|Sega / Nasco?
 calorie|Calorie Kun vs Moguranian|parent|sega/calorie.cpp|0|256|224|60.000000|||good|Sega
 calorieb|Calorie Kun vs Moguranian (bootleg)|clone|sega/calorie.cpp|0|256|224|60.000000||calorie|good|bootleg
-alexkidd|Alex Kidd: The Lost Stars (set 1)|parent|sega/segas16a.cpp|0|320|224|60.000000|||preliminary|Sega
+alexkidd|Alex Kidd: The Lost Stars (set 2, unprotected)|parent|sega/segas16a.cpp|0|320|224|60.000000|||good|Sega
 aliensya|Alien Syndrome (set 2)|clone|sega/segas16b.cpp|0|320|224|60.000000||aliensyn|preliminary|Sega
 aliensyb|Alien Syndrome (set 3)|clone|sega/segas16b.cpp|0|320|224|60.000000||aliensyn|preliminary|Sega
 aliensyj|Alien Syndrome (Japan)|clone|sega/segas16b.cpp|0|320|224|60.000000||aliensyn|preliminary|Sega
 astorm|Alien Storm|parent|sega/segas18.cpp|0|320|224|57.230000|||preliminary|Sega
 astorm2p|Alien Storm (2 Player)|clone|sega/segas18.cpp|0|320|224|57.230000||astorm|preliminary|Sega
-auraila|Aurail (set 2)|clone|sega/segas16b.cpp|0|320|224|60.000000||aurail|good|Sega / Westone
+aurail1|Aurail (set 2, World) (FD1089B 317-0168)|clone|sega/segas16b.cpp|0|320|224|60.000000||aurail|good|Sega / Westone
+aurailj|Aurail (set 1, Japan) (FD1089A 317-0167)|clone|sega/segas16b.cpp|0|320|224|60.000000||aurail|good|Sega / Westone
 bayrouta|Bay Route (set 2)|clone|sega/segas16b.cpp|0|320|224|60.000000||bayroute|preliminary|Sunsoft / Sega
 bayrtbl1|Bay Route (bootleg set 1)|clone|sega/segas16b.cpp|0|320|224|60.000000||bayroute|preliminary|bootleg
 bayrtbl2|Bay Route (bootleg set 2)|clone|sega/segas16b.cpp|0|320|224|60.000000||bayroute|preliminary|bootleg
@@ -2416,13 +2538,18 @@ tetris|Tetris (Sega Set 1)|parent|sega/segas16a.cpp|0|320|224|60.000000|||prelim
 tetrisa|Tetris (Sega Set 2)|clone|sega/segas16a.cpp|0|320|224|60.000000||tetris|preliminary|Sega
 wb3a|Wonder Boy III - Monster Lair (set 2)|clone|sega/segas16b.cpp|0|320|224|60.000000||wb3|preliminary|Sega / Westone
 aceattac|Ace Attacker|parent|sega/segas16b.cpp|270|320|224|60.000000|||preliminary|Sega
-afighter|Action Fighter|parent|sega/segas16a.cpp|270|320|224|60.000000|||preliminary|Sega
+afighter|Action Fighter (FD1089A 317-0018)|parent|sega/segas16a.cpp|270|224|320|60.000000|||good|Sega
 bloxeed|Bloxeed|parent|sega/segas18.cpp|0|320|224|57.230000|||preliminary|Sega
 cltchitr|Clutch Hitter|parent|sega/segas18.cpp|0|320|224|57.230000|||preliminary|Sega
 cotton|Cotton (Japan)|parent|sega/segas16b.cpp|0|320|224|60.000000|||preliminary|Sega
 cottona|Cotton|clone|sega/segas16b.cpp|0|320|224|60.000000||cotton|preliminary|Sega
 ddcrew|DD Crew|parent|sega/segas18.cpp|0|320|224|57.230000|||preliminary|Sega
-dunkshot|Dunk Shot|parent|sega/segas16b.cpp|0|320|224|60.000000|||preliminary|Sega
+dunkshot|Dunk Shot (Rev C, FD1089A 317-0022)|parent|sega/segas16b.cpp|0|320|224|60.000000|||good|Sega
+dunkshota|Dunk Shot (Rev A, FD1089A 317-0022)|clone|sega/segas16b.cpp|0|320|224|60.000000||dunkshot|good|Sega
+dunkshoto|Dunk Shot (FD1089A 317-0022)|clone|sega/segas16b.cpp|0|320|224|60.000000||dunkshot|good|Sega
+defense|Defense (System 16B, FD1089A 317-0028)|clone|sega/segas16b.cpp|0|320|224|60.000000||sdi|good|Sega
+sdib|SDI - Strategic Defense Initiative (System 16B, FD1089A 317-0028)|clone|sega/segas16b.cpp|0|320|224|60.000000||sdi|good|Sega
+sjryuko|Sukeban Jansi Ryuko (set 2, System 16B, FD1089B 317-5021)|clone|sega/segas16b.cpp|0|320|224|60.000000||sdi|preliminary|White Board
 exctleag|Excite League|parent|sega/segas16b.cpp|0|320|224|60.000000|||preliminary|Sega
 lghost|Laser Ghost|parent|sega/segas18.cpp|0|320|224|57.230000|||preliminary|Sega
 loffire|Line of Fire|parent|sega/segaxbd.cpp|0|320|224|60.000000|||preliminary|Sega
@@ -2433,14 +2560,20 @@ thndrbld|Thunder Blade|parent|sega/segaxbd.cpp|0|320|224|60.000000|||preliminary
 thndrbdj|Thunder Blade (Japan)|clone|sega/segaxbd.cpp|0|320|224|60.000000||thndrbld|good|Sega
 aburner|After Burner (Japan)|clone|sega/segaxbd.cpp|0|320|224|60.000000||aburner2|good|Sega
 aburner2|After Burner II|parent|sega/segaxbd.cpp|0|320|224|60.000000|||good|Sega
-alexkida|Alex Kidd: The Lost Stars (set 2)|clone|sega/segas16a.cpp|0|320|224|60.000000||alexkidd|good|Sega
+afightera|Action Fighter (unprotected)|clone|sega/segas16a.cpp|270|224|320|60.000000||afighter|good|Sega
+alexkidd1|Alex Kidd: The Lost Stars (set 1, FD1089A 317-0021)|clone|sega/segas16a.cpp|0|320|224|60.000000||alexkidd|good|Sega
 aliensyn|Alien Syndrome (set 1)|parent|sega/segas16b.cpp|0|320|224|60.000000|||good|Sega
 altbeas2|Altered Beast (Version 2)|clone|sega/segas16b.cpp|0|320|224|60.000000||altbeast|good|Sega
 altbeast|Altered Beast (Version 1)|parent|sega/segas16b.cpp|0|320|224|60.000000|||good|Sega
 astormbl|Alien Storm (bootleg)|clone|sega/segas18_astormbl.cpp|0|320|224|57.230000||astorm|good|bootleg
-atomicp|Atomic Point|parent|sega/segas16b.cpp|0|320|224|60.000000|||good|Philko
-aurail|Aurail (set 1)|parent|sega/segas16b.cpp|0|320|224|60.000000|||good|Sega / Westone
+atomicp|Atomic Point (Korea)|parent|sega/segas16b.cpp|0|320|224|60.000000|||good|Philko
+snapper|Snapper (Korea)|parent|sega/segas16b.cpp|0|320|224|60.000000|||good|Philko
+aurail|Aurail (set 3, US) (unprotected)|parent|sega/segas16b.cpp|0|320|224|60.000000|||good|Sega / Westone
+aurail1d|Aurail (set 2, World) (unprotected of FD1089B 317-0168 set)|clone|sega/segas16b.cpp|0|320|224|60.000000||aurail|good|Sega / Westone
+aurailjd|Aurail (set 1, Japan) (unprotected of FD1089A 317-0167 set)|clone|sega/segas16b.cpp|0|320|224|60.000000||aurail|good|Sega / Westone
 bayroute|Bay Route (set 1)|parent|sega/segas16b.cpp|0|320|224|60.000000|||good|Sunsoft / Sega
+cottond|Cotton (set 4, World) (unprotected of FD1094 317-0181a set)|clone|sega/segas16b.cpp|0|320|224|60.000000||cotton|good|Sega / Success
+bulletd|Bullet (unprotected of FD1094 317-0041 set)|parent|sega/segas16b.cpp|0|320|224|60.000000|||good|Sega
 bodyslam|Body Slam|parent|sega/segas16a.cpp|0|320|224|60.000000|||good|Sega
 dduxbl|Dynamite Dux (bootleg)|parent|sega/system16.cpp|0|320|224|60.000000|||good|bootleg
 dumpmtmt|Dump Matsumoto (Japan)|clone|sega/segas16a.cpp|0|320|224|60.000000||bodyslam|good|Sega
@@ -2489,6 +2622,7 @@ tturfu|Tough Turf (US)|clone|sega/segas16b.cpp|0|320|224|60.000000||tturf|good|S
 wb3|Wonder Boy III - Monster Lair (set 1)|parent|sega/segas16b.cpp|0|320|224|60.000000|||good|Sega / Westone
 wb3bl|Wonder Boy III - Monster Lair (bootleg)|clone|sega/segas16b.cpp|0|320|224|60.000000||wb3|good|bootleg
 wrestwar|Wrestle War|parent|sega/segas16b.cpp|270|224|320|60.000000|||good|Sega
+fantzn2x|Fantasy Zone II - The Tears of Opa-Opa (System 16C version)|parent|sega/segas16b.cpp|0|320|224|60.000000|||good|Sega / M2
 hotrod|Hot Rod (turbo 3 player)|parent|sega/segas24.cpp|0|496|384|60.000000|||good|Sega
 bnzabros|Bonanza Bros|parent|sega/segas24.cpp|0|496|384|60.000000|||good|Sega
 dcclub|Dynamic Country Club|parent|sega/segas24.cpp|0|496|384|60.000000|||good|Sega
@@ -2505,13 +2639,13 @@ crkdown|Crackdown|parent|sega/segas24.cpp|0|496|384|60.000000|||preliminary|Sega
 holo|Holosseum|parent|sega/segas32.cpp|180|320|224|60.000000|||good|Sega
 svf|Super Visual Football - European Sega Cup|parent|sega/segas32.cpp|0|320|224|60.000000|||good|Sega
 svs|Super Visual Soccer - Sega Cup (US)|clone|sega/segas32.cpp|0|320|224|60.000000||svf|good|Sega
-jleague|The J.League 1994 (Japan)|clone|sega/segas32.cpp|0|320|224|60.000000||svf|preliminary|Sega
+jleague|The J.League 1994 (Japan)|clone|sega/segas32.cpp|0|320|224|60.000000||svf|good|Sega
 brival|Burning Rival (Japan)|parent|sega/segas32.cpp|0|416|224|60.000000|||good|Sega
 radm|Rad Mobile|parent|sega/segas32.cpp|0|320|224|60.000000|||good|Sega
 radr|Rad Rally|parent|sega/segas32.cpp|0|416|224|60.000000|||good|Sega
 f1en|F1 Exhaust Note|parent|sega/segas32.cpp|0|320|224|60.000000|||good|Sega
 alien3|Alien3: The Gun|parent|sega/segas32.cpp|0|320|224|60.000000|||good|Sega
-sonic|Segasonic the Hedgehog (Japan rev. C)|parent|sega/segas32.cpp|0|416|224|60.000000|||preliminary|Sega
+sonic|Segasonic the Hedgehog (Japan rev. C)|parent|sega/segas32.cpp|0|416|224|60.000000|||good|Sega
 sonicp|Segasonic the Hedgehog (Japan prototype)|clone|sega/segas32.cpp|0|416|224|60.000000||sonic|good|Sega
 jpark|Jurassic Park|parent|sega/segas32.cpp|0|320|224|60.000000|||good|Sega
 ga2|Golden Axe - The Revenge of Death Adder (US)|parent|sega/segas32.cpp|0|320|224|60.000000|||good|Sega
@@ -2524,7 +2658,7 @@ f1lap|F1 Super Lap (World)|parent|sega/segas32.cpp|0|320|224|60.000000|||good|Se
 f1lapj|F1 Super Lap (Japan)|clone|sega/segas32.cpp|0|320|224|60.000000||f1lap|good|Sega
 dbzvrvs|Dragon Ball Z V.R.V.S.|parent|sega/segas32.cpp|0|416|224|60.000000|||preliminary|Sega / Banpresto
 darkedge|Dark Edge|parent|sega/segas32.cpp|0|416|224|60.000000|||preliminary|Sega
-slipstrm|Slipstream|parent|sega/segas32.cpp|0|416|224|60.000000|||preliminary|Capcom
+slipstrm|Slipstream|parent|sega/segas32.cpp|0|416|224|60.000000|||good|Capcom
 orunners|Outrunners (US)|parent|sega/segas32.cpp|0|832|448|60.000000|||good|Sega
 harddunk|Hard Dunk (World)|parent|sega/segas32.cpp|0|832|448|60.000000|||good|Sega
 harddunj|Hard Dunk (Japan)|clone|sega/segas32.cpp|0|832|448|60.000000||harddunk|good|Sega
@@ -2619,6 +2753,7 @@ sbubsm|Super Bubble Bobble (Sun Mixing, Megadrive clone hardware)|parent|sega/me
 barek3mb|Bare Knuckle III (bootleg of Megadrive version)|parent|sega/megadriv_acbl.cpp|0|320|224|60.000000|||good|bootleg / Sega
 aladmdb|Aladdin (bootleg of Japanese Megadrive version)|parent|sega/megadriv_acbl.cpp|0|320|224|60.000000|||good|bootleg / Sega
 barek2ch|Bare Knuckle II (Chinese bootleg of Megadrive version)|parent|sega/megadriv_acbl.cpp|0|320|224|60.000000|||good|bootleg / Sega
+sonic2mb|Sonic The Hedgehog 2 (bootleg of Megadrive version)|parent|sega/megadriv_acbl.cpp|0|320|224|60.000000|||good|bootleg / Sega
 mt_beast|MegaTech - Altered Beast|parent|sega/megatech.cpp|0|320|416|60.000000|megatech||good|Sega
 mt_shar2|MegaTech - Space Harrier 2.|parent|sega/megatech.cpp|0|320|416|60.000000|megatech||preliminary|Sega
 mt_stbld|MegaTech - Super Thunder Blade|parent|sega/megatech.cpp|0|320|416|60.000000|megatech||preliminary|Sega
@@ -2669,6 +2804,8 @@ discof|Disco No.1 (Rev.F)|clone|dataeast/btime.cpp|270|240|240|57.000000||disco|
 sdtennis|Super Doubles Tennis|parent|dataeast/btime.cpp|270|240|240|57.000000|||good|Data East Corporation
 mmonkey|Minky Monkey|parent|dataeast/btime.cpp|270|240|240|57.000000|||good|Technos + Roller Tron
 ctsttape|Cassette: Test Tape|parent|dataeast/decocass.cpp|270|240|240|57.000000|decocass||good|DECO
+chwy|Cassette: Highway Chase|parent|dataeast/decocass.cpp|270|240|240|57.000000|decocass||good|DECO
+cmanhat|Cassette: Manhattan|parent|dataeast/decocass.cpp|270|240|240|57.000000|decocass||good|DECO
 cterrani|Cassette: Terranean|parent|dataeast/decocass.cpp|270|240|240|57.000000|decocass||good|DECO
 castfant|Cassette: Astro Fantasia|parent|dataeast/decocass.cpp|270|240|240|57.000000|decocass||good|DECO
 csuperas|Cassette: Super Astro Fighter|parent|dataeast/decocass.cpp|270|240|240|57.000000|decocass||good|DECO
@@ -2684,6 +2821,8 @@ ctornado|Cassette: Tornado|parent|dataeast/decocass.cpp|270|240|240|57.000000|de
 cmissnx|Cassette: Mission-X|parent|dataeast/decocass.cpp|270|240|240|57.000000|decocass||good|DECO
 cptennis|Cassette: Pro Tennis|parent|dataeast/decocass.cpp|270|240|240|57.000000|decocass||good|DECO
 cexplore|Cassette: Explorer|parent|dataeast/decocass.cpp|270|240|240|57.000000|decocass||preliminary|DECO
+cadanglr|Cassette: Angler Dangler|parent|dataeast/decocass.cpp|270|240|240|57.000000|decocass||good|DECO
+cfishing|Cassette: Fishing|clone|dataeast/decocass.cpp|270|240|240|57.000000|decocass|cadanglr|good|DECO
 cbtime|Cassette: Burger Time|parent|dataeast/decocass.cpp|270|240|240|57.000000|decocass||good|DECO
 cburnrub|Cassette: Burnin' Rubber (set 1)|parent|dataeast/decocass.cpp|270|240|240|57.000000|decocass||good|DECO
 cburnrb2|Cassette: Burnin' Rubber (set 2)|clone|dataeast/decocass.cpp|270|240|240|57.000000|decocass|cburnrub|good|DECO
@@ -2692,19 +2831,21 @@ cgraplop|Cassette: Graplop (aka Cluster Buster) (set 1)|parent|dataeast/decocass
 cgraplp2|Cassette: Graplop (aka Cluster Buster) (set 2)|clone|dataeast/decocass.cpp|270|240|240|57.000000|decocass|cgraplop|preliminary|DECO
 clapapa|Cassette: Rootin' Tootin' (aka La.Pa.Pa)|parent|dataeast/decocass.cpp|270|240|240|57.000000|decocass||good|DECO
 clapapa2|Cassette: Rootin' Tootin'|clone|dataeast/decocass.cpp|270|240|240|57.000000|decocass|clapapa|good|DECO
+cskater|Cassette: Skater (Japan)|parent|dataeast/decocass.cpp|270|240|240|57.000000|decocass||good|DECO
 cnightst|Cassette: Night Star (set 1)|parent|dataeast/decocass.cpp|270|240|240|57.000000|decocass||good|DECO
 cnights2|Cassette: Night Star (set 2)|clone|dataeast/decocass.cpp|270|240|240|57.000000|decocass|cnightst|good|DECO
 cprosocc|Cassette: Pro Soccer|parent|||240|240|57.000000|decocass||good|DECO
+csdtenis|Cassette: Super Doubles Tennis (Japan)|parent|dataeast/decocass.cpp|270|240|240|57.000000|decocass||good|DECO
 cprobowl|Cassette: Pro Bowling|parent|dataeast/decocass.cpp|270|240|240|57.000000|decocass||good|DECO
 cscrtry|Cassette: Scrum Try (set 1)|parent|dataeast/decocass.cpp|270|240|240|57.000000|decocass||good|DECO
 cscrtry2|Cassette: Scrum Try (set 2)|clone|dataeast/decocass.cpp|270|240|240|57.000000|decocass|cscrtry|good|DECO
 cppicf|Cassette: Peter Pepper's Ice Cream Factory (set 1)|parent|dataeast/decocass.cpp|270|240|240|57.000000|decocass||good|DECO
 cppicf2|Cassette: Peter Pepper's Ice Cream Factory (set 2)|clone|dataeast/decocass.cpp|270|240|240|57.000000|decocass|cppicf|good|DECO
 cfghtice|Cassette: Fighting Ice Hockey|parent|dataeast/decocass.cpp|270|240|240|57.000000|decocass||good|DECO
+coozumou|Cassette: Oozumou - The Grand Sumo (Japan)|parent|dataeast/decocass.cpp|270|240|240|57.000000|decocass||good|DECO
 cbdash|Cassette: Boulder Dash|parent|dataeast/decocass.cpp|270|240|240|57.000000|decocass||good|DECO
-chwy|Cassette: Highway Chase[Q]|parent|dataeast/decocass.cpp|270|240|240|57.000000|decocass||preliminary|DECO
 cflyball|Cassette: Flying Ball[Q]|parent|dataeast/decocass.cpp|270|240|240|57.000000|decocass||preliminary|DECO
-czeroize|Cassette: Zeroize[Q]|parent|dataeast/decocass.cpp|270|240|240|57.000000|decocass||preliminary|DECO
+czeroize|Cassette: Zeroize|parent|dataeast/decocass.cpp|270|240|248|57.000000|decocass||good|DECO
 madalien|Mad Alien|parent|dataeast/madalien.cpp|270|256|256|60.000000|||good|Data East Corporation
 astrof|Astro Fighter (set 1)|parent|dataeast/astrof.cpp|90|240|240|60.000000|||good|Data East
 astrof2|Astro Fighter (set 2)|clone|dataeast/astrof.cpp|90|240|240|60.000000||astrof|good|Data East
@@ -2884,6 +3025,7 @@ hvysmshj|Heavy Smash (Japan version -2)|clone|dataeast/deco156.cpp|0|320|240|58.
 nslasher|Night Slashers (Korea Rev 1.3)|parent|dataeast/deco32.cpp|0|320|240|60.000000|||good|Data East Corporation
 nslasherj|Night Slashers (Japan Rev 1.2)|clone|dataeast/deco32.cpp|0|320|240|60.000000||nslasher|good|Data East Corporation
 nslashers|Night Slashers (Over Sea Rev 1.2)|clone|dataeast/deco32.cpp|0|320|240|60.000000||nslasher|good|Data East Corporation
+nslasheru|Night Slashers (US Rev 1.2)|clone|dataeast/deco32.cpp|0|320|240|60.000000||nslasher|good|Data East Corporation
 lockload|Locked 'n Loaded (US)|parent|dataeast/deco32.cpp|0|320|240|60.000000|||preliminary|Data East Corporation
 joemacr|Joe and Mac Returns (World, Version 1.1)|parent|dataeast/simpl156.cpp|0|320|240|58.000000|||good|Data East Corporation
 joemacra|Joe and Mac Returns (World, Version 1.0)|clone|dataeast/simpl156.cpp|0|320|240|58.000000||joemacr|good|Data East Corporation
@@ -2927,6 +3069,7 @@ rygar|Rygar (US set 1)|parent|tecmo/tecmo.cpp|0|256|224|60.000000|||good|Tecmo
 rygar2|Rygar (US set 2)|clone|tecmo/tecmo.cpp|0|256|224|60.000000||rygar|good|Tecmo
 rygarj|Argus no Senshi (Japan)|clone|tecmo/tecmo.cpp|0|256|224|60.000000||rygar|good|Tecmo
 gemini|Gemini Wing|parent|tecmo/tecmo.cpp|90|224|256|60.000000|||good|Tecmo
+backfirt|Back Fire (Tecmo)|parent|tecmo/tecmo.cpp|0|256|224|60.000000|||good|Tecmo
 silkworm|Silk Worm (set 1)|parent|tecmo/tecmo.cpp|0|256|224|60.000000|||good|Tecmo
 silkwrm2|Silk Worm (set 2)|clone|tecmo/tecmo.cpp|0|256|224|60.000000||silkworm|good|Tecmo
 tbowl|Tecmo Bowl (World[Q])|parent|tecmo/tbowl.cpp|0|512|224|60.000000|||good|Tecmo
@@ -2948,8 +3091,10 @@ spbactnj|Super Pinball Action (Japan)|clone|tecmo/spbactn.cpp|90|224|512|60.0000
 fstarfrc|Final Star Force (US)|parent|tecmo/tecmo16.cpp|90|224|256|60.000000|||good|Tecmo
 ginkun|Ganbare Ginkun|parent|tecmo/tecmo16.cpp|0|256|224|60.000000|||good|Tecmo
 riot|Riot|parent|tecmo/tecmo16.cpp|0|256|224|60.000000|||good|NMK
-deroon|Deroon DeroDero|parent|tecmo/tecmosys.cpp|0|256|256|60.000000|||preliminary|Tecmo
-tkdensho|Touki Denshou -Angel Eyes-|parent|tecmo/tecmosys.cpp|0|256|256|60.000000|||preliminary|Tecmo
+deroon|Deroon DeroDero|parent|tecmo/tecmosys.cpp|0|320|240|57.445801|||good|Tecmo
+deroon2|Deroon DeroDero / Tecmo Stackers|clone|tecmo/tecmosys.cpp|0|320|240|57.445801||deroon|good|Tecmo
+tkdensho|Toukidenshou - Angel Eyes (VER. 960614)|parent|tecmo/tecmosys.cpp|0|320|240|57.445801|||good|Tecmo
+tkdensha|Toukidenshou - Angel Eyes (VER. 960427)|clone|tecmo/tecmosys.cpp|0|320|240|57.445801||tkdensho|good|Tecmo
 drgnbowl|Dragon Bowl|parent|tecmo/gaiden.cpp|0|256|224|60.000000|||good|Nics
 tutankhm|Tutankham|parent|konami/tutankhm.cpp|90|224|256|30.000000|||good|Konami
 tutankst|Tutankham (Stern)|clone|konami/tutankhm.cpp|90|224|256|30.000000||tutankhm|good|[Konami] (Stern license)
@@ -3141,27 +3286,27 @@ tmntj|Teenage Mutant Ninja Turtles (Japan 4 Players)|clone|konami/tmnt.cpp|0|304
 tmht2p|Teenage Mutant Hero Turtles (UK 2 Players)|clone|konami/tmnt.cpp|0|304|224|60.000000||tmnt|good|Konami
 tmnt2pj|Teenage Mutant Ninja Turtles (Japan 2 Players)|clone|konami/tmnt.cpp|0|304|224|60.000000||tmnt|good|Konami
 tmnt2po|Teenage Mutant Ninja Turtles (Oceania 2 Players)|clone|konami/tmnt.cpp|0|304|224|60.000000||tmnt|good|Konami
-punkshot|Punk Shot (US 4 Players)|parent|konami/tmnt.cpp|0|288|224|60.000000|||good|Konami
-punksht2|Punk Shot (US 2 Players)|clone|konami/tmnt.cpp|0|288|224|60.000000||punkshot|good|Konami
-punkshtj|Punk Shot (Japan 2 Players)|clone|konami/tmnt.cpp|0|288|224|60.000000||punkshot|good|Konami
-lgtnfght|Lightning Fighters (US)|parent|konami/tmnt.cpp|90|224|288|60.000000|||good|Konami
-trigon|Trigon (Japan)|clone|konami/tmnt.cpp|90|224|288|60.000000||lgtnfght|good|Konami
-blswhstl|Bells and Whistles (Version L)|parent|konami/tmnt.cpp|90|224|288|60.000000|||good|Konami
-detatwin|Detana!! Twin Bee (Japan ver. J)|clone|konami/tmnt.cpp|90|224|288|60.000000||blswhstl|good|Konami
-glfgreat|Golfing Greats|parent|konami/tmnt.cpp|0|288|224|60.000000|||protection|Konami
-glfgretj|Golfing Greats (Japan)|clone|konami/tmnt.cpp|0|288|224|60.000000||glfgreat|protection|Konami
-tmnt2|Teenage Mutant Ninja Turtles - Turtles in Time (US 4 Players ver. UAA)|parent|konami/tmnt.cpp|0|304|224|60.000000|||protection|Konami
-tmnt22p|Teenage Mutant Ninja Turtles - Turtles in Time (US 2 Players ver. UDA)|clone|konami/tmnt.cpp|0|304|224|60.000000||tmnt2|protection|Konami
-tmnt2a|Teenage Mutant Ninja Turtles - Turtles in Time (Asia 4 Players ver. ADA)|clone|konami/tmnt.cpp|0|304|224|60.000000||tmnt2|protection|Konami
-ssriders|Sunset Riders (World 4 Players ver. EAC)|parent|konami/tmnt.cpp|0|288|224|60.000000|||good|Konami
-ssrdrebd|Sunset Riders (World 2 Players ver. EBD)|clone|konami/tmnt.cpp|0|288|224|60.000000||ssriders|good|Konami
-ssrdrebc|Sunset Riders (World 2 Players ver. EBC)|clone|konami/tmnt.cpp|0|288|224|60.000000||ssriders|good|Konami
-ssrdruda|Sunset Riders (US 4 Players ver. UDA)|clone|konami/tmnt.cpp|0|288|224|60.000000||ssriders|good|Konami
-ssrdruac|Sunset Riders (US 4 Players ver. UAC)|clone|konami/tmnt.cpp|0|288|224|60.000000||ssriders|good|Konami
-ssrdrubc|Sunset Riders (US 2 Players ver. UBC)|clone|konami/tmnt.cpp|0|288|224|60.000000||ssriders|good|Konami
-ssrdrabd|Sunset Riders (Asia 2 Players ver. ABD)|clone|konami/tmnt.cpp|0|288|224|60.000000||ssriders|good|Konami
-ssrdrjbd|Sunset Riders (Japan 2 Players ver. JBD)|clone|konami/tmnt.cpp|0|288|224|60.000000||ssriders|good|Konami
-sunsetbl|Sunset Riders (bootleg 4 Players ver. ADD)|clone|konami/tmnt.cpp|0|288|224|60.000000||ssriders|preliminary|Konami
+punkshot|Punk Shot (US 4 Players)|parent|konami/tmnt2.cpp|0|288|224|60.000000|||good|Konami
+punksht2|Punk Shot (US 2 Players)|clone|konami/tmnt2.cpp|0|288|224|60.000000||punkshot|good|Konami
+punkshtj|Punk Shot (Japan 2 Players)|clone|konami/tmnt2.cpp|0|288|224|60.000000||punkshot|good|Konami
+lgtnfght|Lightning Fighters (US)|parent|konami/tmnt2.cpp|90|224|288|60.000000|||good|Konami
+trigon|Trigon (Japan)|clone|konami/tmnt2.cpp|90|224|288|60.000000||lgtnfght|good|Konami
+blswhstl|Bells and Whistles (Version L)|parent|konami/tmnt2.cpp|90|224|288|60.000000|||good|Konami
+detatwin|Detana!! Twin Bee (Japan ver. J)|clone|konami/tmnt2.cpp|90|224|288|60.000000||blswhstl|good|Konami
+glfgreat|Golfing Greats|parent|konami/tmnt2.cpp|0|288|224|60.000000|||protection|Konami
+glfgretj|Golfing Greats (Japan)|clone|konami/tmnt2.cpp|0|288|224|60.000000||glfgreat|protection|Konami
+tmnt2|Teenage Mutant Ninja Turtles - Turtles in Time (US 4 Players ver. UAA)|parent|konami/tmnt2.cpp|0|304|224|60.000000|||protection|Konami
+tmnt22p|Teenage Mutant Ninja Turtles - Turtles in Time (US 2 Players ver. UDA)|clone|konami/tmnt2.cpp|0|304|224|60.000000||tmnt2|protection|Konami
+tmnt2a|Teenage Mutant Ninja Turtles - Turtles in Time (Asia 4 Players ver. ADA)|clone|konami/tmnt2.cpp|0|304|224|60.000000||tmnt2|protection|Konami
+ssriders|Sunset Riders (World 4 Players ver. EAC)|parent|konami/tmnt2.cpp|0|288|224|60.000000|||good|Konami
+ssrdrebd|Sunset Riders (World 2 Players ver. EBD)|clone|konami/tmnt2.cpp|0|288|224|60.000000||ssriders|good|Konami
+ssrdrebc|Sunset Riders (World 2 Players ver. EBC)|clone|konami/tmnt2.cpp|0|288|224|60.000000||ssriders|good|Konami
+ssrdruda|Sunset Riders (US 4 Players ver. UDA)|clone|konami/tmnt2.cpp|0|288|224|60.000000||ssriders|good|Konami
+ssrdruac|Sunset Riders (US 4 Players ver. UAC)|clone|konami/tmnt2.cpp|0|288|224|60.000000||ssriders|good|Konami
+ssrdrubc|Sunset Riders (US 2 Players ver. UBC)|clone|konami/tmnt2.cpp|0|288|224|60.000000||ssriders|good|Konami
+ssrdrabd|Sunset Riders (Asia 2 Players ver. ABD)|clone|konami/tmnt2.cpp|0|288|224|60.000000||ssriders|good|Konami
+ssrdrjbd|Sunset Riders (Japan 2 Players ver. JBD)|clone|konami/tmnt2.cpp|0|288|224|60.000000||ssriders|good|Konami
+sunsetbl|Sunset Riders (bootleg 4 Players ver. ADD)|clone|konami/tmnt2.cpp|0|288|224|60.000000||ssriders|preliminary|Konami
 xmen|X-Men (US 4 Players)|parent|konami/xmen.cpp|0|288|224|60.000000|||good|Konami
 xmen2p|X-Men (World 2 Players)|clone|konami/xmen.cpp|0|288|224|60.000000||xmen|good|Konami
 xmen2pj|X-Men (Japan 2 Players)|clone|konami/xmen.cpp|0|288|224|60.000000||xmen|good|Konami
@@ -3175,11 +3320,11 @@ astrxeaa|Asterix (World ver. EAA)|clone|konami/asterix.cpp|0|288|224|60.000000||
 gijoe|GI Joe (World)|parent|konami/gijoe.cpp|0|288|224|60.000000|||good|Konami
 gijoeu|GI Joe (US)|clone|konami/gijoe.cpp|0|288|224|60.000000||gijoe|good|Konami
 gijoej|GI Joe (Japan)|clone|konami/gijoe.cpp|0|288|224|60.000000||gijoe|good|Konami
-thndrx2|Thunder Cross II (Japan)|parent|konami/tmnt.cpp|0|288|224|60.000000|||good|Konami
-thndrx2a|Thunder Cross II (Asia)|clone|konami/tmnt.cpp|0|288|224|60.000000||thndrx2|good|Konami
-prmrsocr|Premier Soccer (Europe ver. EAB)|parent|konami/tmnt.cpp|0|288|224|60.000000|||good|Konami
-prmrsocj|Premier Soccer (Japan ver. JAB)|clone|konami/tmnt.cpp|0|288|224|60.000000||prmrsocr|good|Konami
-qgakumon|Quiz Gakumon no Susume (Japan ver. JA2 Type L)|parent|konami/tmnt.cpp|0|304|224|60.000000|||good|Konami
+thndrx2|Thunder Cross II (Japan)|parent|konami/tmnt2.cpp|0|288|224|60.000000|||good|Konami
+thndrx2a|Thunder Cross II (Asia)|clone|konami/tmnt2.cpp|0|288|224|60.000000||thndrx2|good|Konami
+prmrsocr|Premier Soccer (Europe ver. EAB)|parent|konami/tmnt2.cpp|0|288|224|60.000000|||good|Konami
+prmrsocj|Premier Soccer (Japan ver. JAB)|clone|konami/tmnt2.cpp|0|288|224|60.000000||prmrsocr|good|Konami
+qgakumon|Quiz Gakumon no Susume (Japan ver. JA2 Type L)|parent|konami/tmnt2.cpp|0|304|224|60.000000|||good|Konami
 moo|Wild West C.O.W.-Boys of Moo Mesa (World version EA)|parent|||384|224|60.000000|||good|Konami
 mooua|Wild West C.O.W.-Boys of Moo Mesa (US version UA)|clone|||384|224|60.000000||moo|good|Konami
 moobl|Wild West C.O.W.-Boys of Moo Mesa (bootleg version AA)|clone|||384|224|60.000000||moo|preliminary|<unknown>
@@ -3561,6 +3706,7 @@ atetrisa|Tetris (set 2)|clone|atari/atetris.cpp|0|336|240|60.000000||atetris|goo
 atetrisb|Tetris (bootleg)|clone|atari/atetris.cpp|0|336|240|60.000000||atetris|good|bootleg
 eprom|Escape from the Planet of the Robot Monsters (set 1)|parent|atari/eprom.cpp|0|336|240|60.000000|||good|Atari Games
 eprom2|Escape from the Planet of the Robot Monsters (set 2)|clone|atari/eprom.cpp|0|336|240|60.000000||eprom|good|Atari Games
+guts|Guts n' Glory (prototype)|parent|atari/eprom.cpp|0|336|240|60.000000|||good|Atari Games
 skullxbo|Skull and Crossbones (rev 5)|parent|atari/skullxbo.cpp|0|672|240|60.000000|||good|Atari Games
 skullxb4|Skull and Crossbones (rev 4)|clone|atari/skullxbo.cpp|0|672|240|60.000000||skullxbo|good|Atari Games
 skullxb3|Skull and Crossbones (rev 3)|clone|atari/skullxbo.cpp|0|672|240|60.000000||skullxbo|good|Atari Games
@@ -3594,6 +3740,7 @@ rampartj|Rampart (Japan, Joystick)|clone|atari/rampart.cpp|0|336|240|60.000000||
 shuuz|Shuuz (version 8.0)|parent|atari/shuuz.cpp|0|336|240|60.000000|||good|Atari Games
 shuuz2|Shuuz (version 7.1)|clone|atari/shuuz.cpp|0|336|240|60.000000||shuuz|good|Atari Games
 batman|Batman|parent|atari/batman.cpp|0|336|240|60.000000|||good|Atari Games
+marblmd2|Marble Madness II (prototype)|parent|atari/marblmd2.cpp|0|336|240|60.000000|||good|Atari Games
 roadriot|Road Riot 4WD|parent|atari/atarig42.cpp|0|336|240|60.000000|||protection|Atari Games
 offtwall|Off the Wall (2-3-player upright)|parent|atari/offtwall.cpp|0|336|240|60.000000|||good|Atari Games
 offtwalc|Off the Wall (2-player cocktail)|clone|atari/offtwall.cpp|0|336|240|60.000000||offtwall|good|Atari Games
@@ -3787,14 +3934,14 @@ frenzy|Frenzy|parent|stern/berzerk.cpp|0|256|224|60.000000|||good|Stern
 mazerbla|Mazer Blazer|parent|stern/mazerbla.cpp|0|256|256|60.000000|||preliminary|Stern
 greatgun|Great Guns|parent|stern/mazerbla.cpp|0|256|256|60.000000|||good|Stern
 supdrapo|Super Draw Poker|parent|stern/supdrapo.cpp|90|256|256|60.000000|||preliminary|Stern
-toratora|Tora Tora|parent|gameplan/toratora.cpp|90|240|256|60.000000|||good|GamePlan
-megatack|MegaTack|parent|gameplan/gameplan.cpp|0|256|256|57.000000|||good|GamePlan (Centuri license)
-killcom|Killer Comet|parent|gameplan/gameplan.cpp|0|256|256|57.000000|||good|GamePlan (Centuri license)
-challeng|Challenger|parent|gameplan/gameplan.cpp|0|256|256|57.000000|||good|GamePlan (Centuri license)
-kaos|Kaos|parent|gameplan/gameplan.cpp|270|256|256|57.000000|||good|GamePlan
-sia2650|Super Invader Attack|parent|zaccaria/zac2650.cpp|270|768|720|55.000000|||good|Zaccaria/Zelco
-tinv2650|The Invaders|clone|zaccaria/zac2650.cpp|270|768|720|55.000000||sia2650|good|Zaccaria/Zelco
-dodgem|Dodgem|parent|zaccaria/zac2650.cpp|0|720|768|55.000000|||good|Zaccaria
+toratora|Tora Tora|parent|misc/toratora.cpp|90|240|256|60.000000|||good|GamePlan
+megatack|MegaTack|parent|alliedleisure/killcom.cpp|0|256|256|57.000000|||good|GamePlan (Centuri license)
+killcom|Killer Comet|parent|alliedleisure/killcom.cpp|0|256|256|57.000000|||good|GamePlan (Centuri license)
+challeng|Challenger|parent|alliedleisure/killcom.cpp|270|256|256|57.000000|||good|GamePlan (Centuri license)
+kaos|Kaos|parent|alliedleisure/killcom.cpp|270|256|256|57.000000|||good|GamePlan
+sia2650|Super Invader Attack|parent|zaccaria/zac1b1120.cpp|270|768|720|55.000000|||good|Zaccaria/Zelco
+tinv2650|The Invaders|clone|zaccaria/zac1b1120.cpp|270|768|720|55.000000||sia2650|good|Zaccaria/Zelco
+dodgem|Dodgem|parent|zaccaria/zac1b1120.cpp|0|720|768|55.000000|||good|Zaccaria
 monymony|Money Money|parent|zaccaria/zaccaria.cpp|90|224|256|60.000000|||good|Zaccaria
 jackrabt|Jack Rabbit (set 1)|parent|zaccaria/zaccaria.cpp|90|224|256|60.000000|||good|Zaccaria
 jackrab2|Jack Rabbit (set 2)|clone|zaccaria/zaccaria.cpp|90|224|256|60.000000||jackrabt|good|Zaccaria
@@ -3898,17 +4045,18 @@ mk2p|Mortal Kombat II Plus (Beta 2)|clone|midway/midtunit.cpp|0|400|254|53.20494
 jdreddp|Judge Dredd (rev LA1, prototype)|parent|midway/midtunit.cpp|0|400|254|53.204948|||good|Midway
 nbajam|NBA Jam (rev 3.01 04-07-93)|parent|midway/midtunit.cpp|0|400|254|53.204948|||good|Midway
 nbajamr2|NBA Jam (rev 2.00 02-10-93)|clone|midway/midtunit.cpp|0|400|254|53.204948||nbajam|good|Midway
-nbajamte|NBA Jam TE (rev 4.0 03-23-94)|clone|midway/midtunit.cpp|0|400|254|53.204948||nbajam|good|Midway
-nbajamt1|NBA Jam TE (rev 1.0 01-17-94)|clone|midway/midtunit.cpp|0|400|254|53.204948||nbajam|good|Midway
-nbajamt2|NBA Jam TE (rev 2.0 01-28-94)|clone|midway/midtunit.cpp|0|400|254|53.204948||nbajam|good|Midway
-nbajamt3|NBA Jam TE (rev 3.0 03-04-94)|clone|midway/midtunit.cpp|0|400|254|53.204948||nbajam|good|Midway
+nbajamte|NBA Jam TE (rev 4.0 03-23-94)|parent|midway/midtunit.cpp|0|400|254|53.204948|||good|Midway
+nbajamt1|NBA Jam TE (rev 1.0 01-17-94)|clone|midway/midtunit.cpp|0|400|254|53.204948||nbajamte|good|Midway
+nbajamt2|NBA Jam TE (rev 2.0 01-28-94)|clone|midway/midtunit.cpp|0|400|254|53.204948||nbajamte|good|Midway
+nbajamt3|NBA Jam TE (rev 3.0 03-04-94)|clone|midway/midtunit.cpp|0|400|254|53.204948||nbajamte|good|Midway
+nbajamtr|NBA Jam TE Rewind ver 1.1|clone|midway/midtunit.cpp|0|400|254|53.204948||nbajamte|good|Midway
 revx|Revolution X (Rev. 1.0 6-16-94)|parent|midway/midxunit.cpp|0|400|254|53.204948|||good|Midway
 mk3|Mortal Kombat 3 (rev 2.1)|parent|midway/midwunit.cpp|0|400|254|53.204948|||good|Midway
 mk3r20|Mortal Kombat 3 (rev 2.0)|clone|midway/midwunit.cpp|0|400|254|53.204948||mk3|good|Midway
 mk3r10|Mortal Kombat 3 (rev 1.0)|clone|midway/midwunit.cpp|0|400|254|53.204948||mk3|good|Midway
 umk3|Ultimate Mortal Kombat 3 (rev 1.2)|clone|midway/midwunit.cpp|0|400|254|53.204948||mk3|good|Midway
 umk3r11|Ultimate Mortal Kombat 3 (rev 1.1)|clone|midway/midwunit.cpp|0|400|254|53.204948||mk3|good|Midway
-umk3p|Ultimate Mortal Kombat 3 Plus (Beta 1)|clone|midway/midwunit.cpp|0|400|254|53.204948||mk3|good|hack
+umk3p|Ultimate Mortal Kombat 3 Plus (Beta 2)|clone|midway/midwunit.cpp|0|400|254|53.204948||mk3|good|hack
 wwfmania|WWF - Wrestlemania (rev 1.30 08-10-95)|parent|midway/midwunit.cpp|0|400|254|53.204948|||good|Midway
 openice|2 On 2 Open Ice Challenge (rev 1.21)|parent|midway/midwunit.cpp|0|400|254|53.204948|||good|Midway
 nbahangt|NBA Hangtime (rev L1.1 04-16-96)|parent|midway/midwunit.cpp|0|400|254|53.204948|||good|Midway
@@ -4082,7 +4230,8 @@ p47j|P-47 - The Freedom Fighter (Japan)|clone|jaleco/megasys1.cpp|0|256|224|60.0
 kickoff|Kick Off (Japan)|parent|jaleco/megasys1.cpp|0|256|224|60.000000|||good|Jaleco
 tshingen|Takeda Shingen (Japan, Japanese)|parent|jaleco/megasys1.cpp|0|256|224|60.000000|||good|Jaleco
 tshingna|Shingen Samurai-Fighter (Japan, English)|clone|jaleco/megasys1.cpp|0|256|224|60.000000||tshingen|good|Jaleco
-iganinju|Iga Ninjyutsuden (Japan)|parent|jaleco/megasys1.cpp|0|256|224|60.000000|||good|Jaleco
+kazan|Ninja Kazan (World)|parent|jaleco/megasys1.cpp|0|256|224|60.000000|||good|Jaleco
+iganinju|Iga Ninjyutsuden (Japan)|clone|jaleco/megasys1.cpp|0|256|224|60.000000||kazan|good|Jaleco
 astyanax|The Astyanax|parent|jaleco/megasys1.cpp|0|256|224|60.000000|||good|Jaleco
 lordofk|The Lord of King (Japan)|clone|jaleco/megasys1.cpp|0|256|224|60.000000||astyanax|good|Jaleco
 hachoo|Hachoo!|parent|jaleco/megasys1.cpp|0|256|224|60.000000|||good|Jaleco
@@ -4095,7 +4244,8 @@ rodlndjb|Rod-Land (Japan bootleg)|clone|jaleco/megasys1.cpp|0|256|224|60.000000|
 avspirit|Avenging Spirit|parent|jaleco/megasys1.cpp|0|256|224|60.000000|||good|Jaleco
 inyourfa|In Your Face (US, prototype)|parent|jaleco/megasys1.cpp|0|256|224|60.000000|||good|Jaleco
 phantasm|Phantasm (Japan)|clone|jaleco/megasys1.cpp|0|256|224|60.000000||avspirit|good|Jaleco
-edf|E.D.F.  - Earth Defense Force|parent|jaleco/megasys1.cpp|0|256|224|60.000000|||good|Jaleco
+edf|E.D.F. - Earth Defense Force|parent|jaleco/megasys1.cpp|0|256|224|60.000000|||good|Jaleco
+edfu|E.D.F. - Earth Defense Force (North America)|clone|jaleco/megasys1.cpp|0|256|224|60.000000||edf|good|Jaleco
 64street|64th. Street - A Detective Story (World)|parent|jaleco/megasys1.cpp|0|256|224|60.000000|||good|Jaleco
 64streej|64th. Street - A Detective Story (Japan)|clone|jaleco/megasys1.cpp|0|256|224|60.000000||64street|good|Jaleco
 soldamj|Soldam (Japan)|parent|jaleco/megasys1.cpp|0|256|224|60.000000|||good|Jaleco
@@ -4191,8 +4341,8 @@ dragnblz|Dragon Blaze|parent|psikyo/psikyosh.cpp|270|224|320|60.000000|||good|Ps
 hotgmck|Taisen Hot Gimmick (Japan)|parent|psikyo/psikyo4.cpp|0|320|224|60.000000|||good|Psikyo
 hgkairak|Taisen Hot Gimmick Kairakuten (Japan)|parent|psikyo/psikyo4.cpp|0|320|224|60.000000|||good|Psikyo
 hotgmck3|Taisen Hot Gimmick 3 Digital Surfing (Japan)|parent|psikyo/psikyo4.cpp|0|320|224|60.000000|||good|Psikyo
-loderndf|Lode Runner - The Dig Fight (ver. B) (Japan)|parent|psikyo/psikyo4.cpp|0|320|240|60.000000|||good|Psikyo
-loderdfa|Lode Runner - The Dig Fight (ver. A) (Japan)|clone|psikyo/psikyo4.cpp|0|320|240|60.000000||loderndf|good|Psikyo
+loderndf|Lode Runner - The Dig Fight (ver. B)|parent|psikyo/psikyo4.cpp|0|320|240|60.000000|||good|Psikyo
+loderdfa|Lode Runner - The Dig Fight (ver. A)|clone|psikyo/psikyo4.cpp|0|320|240|60.000000||loderndf|good|Psikyo
 hotdebut|Quiz de Idol! Hot Debut (Japan)|parent|psikyo/psikyo4.cpp|0|320|240|60.000000|||good|Psikyo / Moss
 gnbarich|Gunbarich|parent|psikyo/psikyosh.cpp|270|224|320|60.000000|||good|Psikyo
 tgm2|Tetris the Absolute The Grand Master 2|parent|psikyo/psikyosh.cpp|0|320|240|60.000000|||good|Arika
@@ -4230,7 +4380,7 @@ glass|Glass (Ver 1.1, Break Edition, Checksum 49D5E66B, Version 1994)|parent|gae
 glasskr|Glass (Ver 1.1, Break Edition, Checksum D419AB69, Version 1994) (censored, unprotected)|clone|gaelco/glass.cpp|0|368|240|60.000000||glass|good|OMK / Gaelco (Promat license)
 targeth|Target Hits|parent|gaelco/targeth.cpp|0|384|240|60.000000|||protection|Gaelco
 thoop2|TH Strikes Back|parent|gaelco/thoop2.cpp|0|320|240|60.000000|||protection|Gaelco
-aligator|Alligator Hunt|parent|gaelco/gaelco2.cpp|0|320|240|59.099998|||protection|Gaelco
+aligator|Alligator Hunt|parent|gaelco/gaelco2.cpp|0|320|240|59.099998|||preliminary|Gaelco
 aligatun|Alligator Hunt (unprotected)|clone|gaelco/gaelco2.cpp|0|320|240|59.099998||aligator|good|Gaelco
 biomtoy|Biomechanical Toy (unprotected)|parent|gaelco/gaelco.cpp|0|320|240|60.000000|||good|Gaelco
 touchgo|Touch and Go|parent|gaelco/gaelco2.cpp|0|480|240|59.099998|||preliminary|Gaelco
@@ -4243,9 +4393,10 @@ snowbalt|Snow Board Championship (set 2)|clone|gaelco/gaelco2.cpp|0|384|240|59.0
 bang|Bang!|parent|gaelco/gaelco2.cpp|0|320|240|59.099998|||good|Gaelco
 bangj|Gun Gabacho (Japan)|clone|gaelco/gaelco2.cpp|0|320|240|59.099998||bang|good|Gaelco
 jumpkun|Jump Kun (prototype)|parent|taito/pitnrun.cpp|90|224|256|60.000000|||good|Kaneko
+djboy|DJ Boy|parent|kaneko/djboy.cpp|0|256|224|60.000000|||good|Kaneko
+djboyj|DJ Boy (Japan)|clone|kaneko/djboy.cpp|0|256|224|60.000000||djboy|good|Kaneko
 airbustr|Air Buster|parent|kaneko/airbustr.cpp|0|256|224|60.000000|||good|Kaneko (Namco license)
 airbustj|Air Buster (Japan)|clone|kaneko/airbustr.cpp|0|256|224|60.000000||airbustr|good|Kaneko (Namco license)
-djboy|DJ Boy|parent|kaneko/djboy.cpp|0|256|224|60.000000|||good|Kaneko
 galpanic|Gals Panic (set 1)|parent|kaneko/galpanic.cpp|90|224|256|60.000000|||good|Kaneko
 galpanib|Gals Panic (set 2)|clone|kaneko/galpanic.cpp|90|224|256|60.000000||galpanic|good|Kaneko
 galpani2|Gals Panic II (Japan[Q])|parent|kaneko/galpani2.cpp|90|240|320|60.000000|||preliminary|Kaneko
@@ -4296,15 +4447,15 @@ mjyuugi|Mahjong Yuugi (Japan set 1)|parent|seta/srmp2.cpp|0|384|240|60.000000|||
 mjyuugia|Mahjong Yuugi (Japan set 2)|clone|seta/srmp2.cpp|0|384|240|60.000000||mjyuugi|good|Visco
 ponchin|Mahjong Pon Chin Kan (Japan set 1)|parent|seta/srmp2.cpp|0|384|240|60.000000|||good|Visco
 ponchina|Mahjong Pon Chin Kan (Japan set 2)|clone|seta/srmp2.cpp|0|384|240|60.000000||ponchin|good|Visco
-tndrcade|Thundercade - Twin Formation|parent|seta/seta.cpp|270|224|384|60.000000|||good|[Seta] (Taito license)
-tndrcadj|Tokusyu Butai U.A.G. (Japan)|clone|seta/seta.cpp|270|224|384|60.000000||tndrcade|good|[Seta] (Taito license)
-twineagl|Twin Eagle - Revenge Joe's Brother|parent|seta/seta.cpp|270|240|384|60.000000|||good|Seta (Taito license)
-downtown|DownTown|parent|seta/seta.cpp|270|240|384|60.000000|||good|Seta
-downtowj|DownTown (joystick hack)|clone|seta/seta.cpp|270|240|384|60.000000||downtown|good|Seta
-usclssic|U.S. Classic|parent|seta/seta.cpp|270|240|384|60.000000|||good|Seta
-calibr50|Caliber 50|parent|seta/seta.cpp|270|240|384|60.000000|||good|Athena / Seta
-arbalest|Arbalester|parent|seta/seta.cpp|270|224|384|60.000000|||good|Seta
-metafox|Meta Fox|parent|seta/seta.cpp|270|224|384|60.000000|||good|Seta
+tndrcade|Thundercade - Twin Formation|parent|seta/downtown.cpp|270|224|384|60.000000|||good|[Seta] (Taito license)
+tndrcadj|Tokusyu Butai U.A.G. (Japan)|clone|seta/downtown.cpp|270|224|384|60.000000||tndrcade|good|[Seta] (Taito license)
+twineagl|Twin Eagle - Revenge Joe's Brother|parent|seta/downtown.cpp|270|240|384|60.000000|||good|Seta (Taito license)
+downtown|DownTown|parent|seta/downtown.cpp|270|240|384|60.000000|||good|Seta
+downtowj|DownTown (joystick hack)|clone|seta/downtown.cpp|270|240|384|60.000000||downtown|good|Seta
+usclssic|U.S. Classic|parent|seta/downtown.cpp|270|240|384|60.000000|||good|Seta
+calibr50|Caliber 50|parent|seta/downtown.cpp|270|240|384|60.000000|||good|Athena / Seta
+arbalest|Arbalester|parent|seta/downtown.cpp|270|224|384|60.000000|||good|Seta
+metafox|Meta Fox|parent|seta/downtown.cpp|270|224|384|60.000000|||good|Seta
 drgnunit|Dragon Unit - Castle of Dragon|parent|seta/seta.cpp|0|384|240|60.000000|||good|Seta
 wits|Wit's (Japan)|parent|seta/seta.cpp|0|384|240|60.000000|||good|Athena (Visco license)
 thunderl|Thunder and Lightning|parent|seta/seta.cpp|270|240|384|60.000000|||good|Seta
@@ -4442,9 +4593,9 @@ primella|Primella|clone|dooyong/dooyong.cpp|0|384|256|60.000000||gundl94|good|[D
 superx|Super-X (NTC)|parent|dooyong/dooyong.cpp|270|240|384|60.000000|||good|NTC
 superxm|Super-X (Mitchell)|clone|dooyong/dooyong.cpp|270|240|384|60.000000||superx|good|Mitchell
 rshark|R-Shark|parent|dooyong/dooyong.cpp|270|240|384|60.000000|||good|Dooyong
-leprechn|Leprechaun|parent|gameplan/gameplan.cpp|0|256|256|57.000000|||good|Tong Electronic
-potogold|Pot of Gold|clone|gameplan/gameplan.cpp|0|256|256|57.000000||leprechn|good|GamePlan
-piratetr|Pirate Treasure|parent|gameplan/gameplan.cpp|0|256|256|57.000000|||good|Tong Electronic
+leprechn|Leprechaun|parent|alliedleisure/killcom.cpp|0|256|256|57.000000|||good|Tong Electronic
+potogold|Pot of Gold|clone|alliedleisure/killcom.cpp|0|256|256|57.000000||leprechn|good|GamePlan
+piratetr|Pirate Treasure|parent|alliedleisure/killcom.cpp|0|256|256|57.000000|||good|Tong Electronic
 beezer|Beezer (set 1)|parent|misc/beezer.cpp|90|256|288|60.000000|||good|Tong Electronic
 beezer1|Beezer (set 2)|clone|misc/beezer.cpp|90|256|288|60.000000||beezer|good|Tong Electronic
 pushman|Pushman|parent|capcom/tigeroad.cpp|0|256|224|60.000000|||good|Comad (American Sammy license)
@@ -4461,8 +4612,10 @@ fantsia2|Fantasia II|parent|kaneko/expro02.cpp|0|256|224|60.000000|||good|Comad
 galhustl|Gals Hustler|parent|kaneko/expro02.cpp|0|256|224|60.000000|||good|ACE International
 sslam|Super Slam (set 1)|parent|playmark/sslam.cpp|0|304|240|58.000000|||good|Playmark
 sslama|Super Slam (set 2)|clone|playmark/sslam.cpp|0|304|240|58.000000||sslam|good|Playmark
-bigtwin|Big Twin|parent|playmark/playmark.cpp|0|320|240|60.000000|||good|Playmark
-wbeachvl|World Beach Volley|parent|playmark/playmark.cpp|0|320|240|60.000000|||good|Playmark
+powerbal|Power Balls|parent|playmark/powerbal.cpp|0|320|240|61.000000|||good|Playmark
+hrdtimes|Hard Times|parent|playmark/playmark.cpp|0|320|224|58.000000|||good|Playmark
+bigtwin|Big Twin|parent|playmark/playmark.cpp|0|320|240|50.000000|||good|Playmark
+wbeachvl|World Beach Volley|parent|playmark/playmark.cpp|0|320|240|58.000000|||good|Playmark
 sharkatt|Shark Attack|parent|pacific/thief.cpp|0|256|192|60.000000|||good|Pacific Novelty
 thief|Thief|parent|pacific/thief.cpp|0|256|256|60.000000|||good|Pacific Novelty
 natodef|NATO Defense|parent|pacific/thief.cpp|0|256|256|60.000000|||good|Pacific Novelty
@@ -4511,6 +4664,7 @@ suprridr|Super Rider|parent|venture/suprridr.cpp|90|224|256|60.000000|||good|Ven
 paradise|Paradise|parent|yunsung/paradise.cpp|90|224|256|54.000000|||good|Yun Sung
 tgtball|Target Ball (Nude)|parent|yunsung/paradise.cpp|0|256|224|54.000000|||good|Yun Sung
 tgtballa|Target Ball|clone|yunsung/paradise.cpp|0|256|224|54.000000||tgtball|good|Yun Sung
+penky|Penky|parent|yunsung/paradise.cpp|0|256|224|54.000000|||good|Yun Sung
 torus|Torus|parent|yunsung/paradise.cpp|90|224|256|54.000000|||good|Yun Sung
 madball|Mad Ball V2.0|parent|yunsung/paradise.cpp|0|256|224|54.000000|||good|Yun Sung
 madballn|Mad Ball V2.0 (With Nudity)|clone|yunsung/paradise.cpp|0|256|224|54.000000||madball|good|Yun Sung
@@ -4540,6 +4694,7 @@ stagger1|Stagger I (Japan)|parent|nmk/nmk16.cpp|270|224|256|60.000000|||good|Afe
 redhawk|Red Hawk (US)|clone|nmk/nmk16.cpp|270|224|256|60.000000||stagger1|good|Afega
 grdnstrm|Sen Jin - Guardian Storm (Korea)|parent|nmk/nmk16.cpp|180|224|256|60.000000|||good|Afega
 bubl2000|Bubble 2000|parent|nmk/nmk16.cpp|0|256|224|60.000000|||good|Tuning
+spec2k|Spectrum 2000 (Euro)|parent|nmk/nmk16.cpp|270|240|224|56.000000|||good|Yonatech
 multchmp|Multi Champ (World, ver. 2.5)|parent|misc/esd16.cpp|0|320|240|60.000000|||good|ESD
 multchmpk|Multi Champ (Korea)|clone|misc/esd16.cpp|0|320|240|60.000000||multchmp|good|ESD
 hedpanic|Head Panic (ver. 0117, 17-01-2000)|parent|misc/esd16.cpp|0|320|240|60.000000|||good|ESD
@@ -4549,6 +4704,7 @@ mchampdx|Multi Champ Deluxe (ver. 0106, 06-01-2000)|parent|misc/esd16.cpp|0|320|
 mchampdxa|Multi Champ Deluxe (ver. 1126, 26-11-1999)|clone|misc/esd16.cpp|0|320|240|60.000000||mchampdx|good|ESD
 deluxe5|Deluxe 5 (ver. 0107, 07-01-2000)|parent|misc/esd16.cpp|0|320|240|60.000000|||good|ESD
 tangtang|Tang Tang (ver. 0526, 26-05-2000)|parent|misc/esd16.cpp|0|320|240|60.000000|||good|ESD
+firehawk|Fire Hawk|parent|nmk/nmk16.cpp|180|240|224|56.000000|||good|ESD
 swatpolc|SWAT Police|parent|misc/esd16.cpp|0|320|240|60.000000|||good|ESD
 royalmah|Royal Mahjong (Japan)|parent|dynax/royalmah.cpp|0|256|256|60.000000|||good|Falcon
 suzume|Watashiha Suzumechan (Japan)|parent|dynax/royalmah.cpp|0|256|256|60.000000|||preliminary|Dyna Electronics
@@ -4611,7 +4767,10 @@ kovplus|Knights of Valour Plus - Sangoku Senki Plus (ver. 119)|clone|igs/pgm.cpp
 kov115|Knights of Valour - Sangoku Senki (ver. 115)|clone|igs/pgm.cpp|0|448|224|60.000000|pgm|kov|good|IGS
 kovsh|Knights of Valour Superheroes - Sangoku Senki Superheroes (ver. 322)|clone|igs/pgm.cpp|0|448|224|60.000000|pgm|kov|preliminary|IGS
 photoy2k|Photo Y2K|parent|igs/pgm.cpp|0|448|224|60.000000|pgm||good|IGS
-puzlstar|Puzzle Star|parent|igs/pgm.cpp|0|448|224|60.000000|pgm||good|IGS
+puzlstar|Puzzle Star|parent|igs/pgm.cpp|0|448|224|60.000000|pgm||protection|IGS
+puzzli2|Puzzli 2 (ver. 100)|parent|igs/pgm.cpp|0|448|224|60.000000|pgm||good|IGS
+puzzli2s|Puzzli 2 Super (ver. 200)|clone|igs/pgm.cpp|0|448|224|60.000000|pgm|puzzli2|good|IGS
+py2k2|Photo Y2K 2|parent|igs/pgm.cpp|0|448|224|60.000000|pgm||good|IGS
 hitme|Hit Me|parent|ramtek/hitme.cpp|0|320|152|60.000000|||good|RamTek
 mblkjack|Black Jack (Mirco)|clone|ramtek/hitme.cpp|0|320|152|60.000000||hitme|good|Mirco
 barricad|Barricade|parent|ramtek/hitme.cpp|0|256|192|60.000000|||good|RamTek
@@ -4624,6 +4783,7 @@ popper|Popper|parent|omori/popper.cpp|90|224|264|60.000000|||good|Omori Electric
 speedspn|Speed Spin|parent|tch/speedspn.cpp|180|384|240|60.000000|||good|TCH
 kickgoal|Kick Goal|parent|tch/kickgoal.cpp|0|368|448|60.000000|||good|TCH
 actionhw|Action Hollywood|parent|tch/kickgoal.cpp|0|352|240|60.000000|||good|TCH
+topdrive|Top Driving (version 1.1)|parent|tch/topdrive.cpp|0|384|240|58.750000|||good|Proyesel
 usg32|Super Duper Casino (California V3.2)|parent|misc/usgames.cpp|0|400|248|60.000000|||good|U.S. Games
 usg82|Super Ten V8.2|clone|misc/usgames.cpp|0|400|248|60.000000||usg83|good|U.S. Games
 usg83|Super Ten V8.3|parent|||400|248|60.000000|||good|U.S. Games
@@ -4646,11 +4806,12 @@ gigasm2b|Gigas Mark II (bootleg)|parent|misc/freekick.cpp|270|224|256|60.000000|
 oigas|Oigas (bootleg)|clone|misc/freekick.cpp|270|224|256|60.000000||gigasb|good|bootleg
 pbillrd|Perfect Billiard|parent|misc/freekick.cpp|0|256|224|60.000000|||good|Nihon System
 pbillrds|Perfect Billiard (Sega)|clone|misc/freekick.cpp|0|256|224|60.000000||pbillrd|protection|Nihon System
-freekick|Free Kick|parent|misc/freekick.cpp|270|224|256|60.000000|||preliminary|Nihon System (Sega license)
+freekick|Free Kick|parent|misc/freekick.cpp|270|224|256|60.000000|||good|Nihon System (Sega license)
 freekckb|Free Kick (bootleg)|clone|misc/freekick.cpp|270|224|256|60.000000||freekick|good|bootleg
 countrun|Counter Run|parent|misc/freekick.cpp|0|256|224|60.000000|||preliminary|Nihon System (Sega license)
 countrnb|Counter Run (bootleg set 1)|clone|misc/freekick.cpp|0|256|224|60.000000||countrun|good|bootleg
 countrb2|Counter Run (bootleg set 2)|clone|misc/freekick.cpp|0|256|224|60.000000||countrun|preliminary|bootleg
+countrunb3|Counter Run (bootleg set 3)|clone|misc/freekick.cpp|0|256|224|60.000000||countrun|good|bootleg
 rmhaihai|Real Mahjong Haihai (Japan)|parent|alba/rmhaihai.cpp|0|448|224|60.000000|||good|Alba
 rmhaihib|Real Mahjong Haihai [BET] (Japan)|clone|alba/rmhaihai.cpp|0|448|224|60.000000||rmhaihai|good|Alba
 rmhaijin|Real Mahjong Haihai Jinji Idou Hen (Japan)|parent|alba/rmhaihai.cpp|0|448|224|60.000000|||good|Alba
@@ -4705,7 +4866,7 @@ ambush|Ambush|parent|tecfri/ambush.cpp|0|256|222|60.000000|||good|Nippon Amuse C
 ambusht|Ambush (Tecfri)|clone|tecfri/ambush.cpp|0|256|222|60.000000||ambush|good|Tecfri
 homo|Homo|clone|suna/goindol.cpp|90|224|256|60.000000||goindol|good|bootleg
 dlair|Dragon's Lair|parent|cinematronics/dlair.cpp|0|256|256|60.000000|||preliminary|Cinematronics
-aztarac|Aztarac|parent|misc/aztarac.cpp|0|||40.000000|||good|Centuri
+aztarac|Aztarac|parent|alliedleisure/aztarac.cpp|0|||40.000000|||good|Centuri
 mole|Mole Attack|parent|misc/mole.cpp|0|320|200|60.000000|||good|Yachiyo Electronics, Ltd.
 thehand|The Hand|parent|gametron/gotya.cpp|270|224|288|60.000000|||good|T.I.C.
 gotya|Got-Ya (12-24-1981, prototype[Q])|clone|gametron/gotya.cpp|270|224|288|60.000000||thehand|good|Game-A-Tron
@@ -4722,7 +4883,8 @@ gfire2|Golden Fire II|parent|misc/mosaic.cpp|0|320|224|60.000000|||good|Topis Co
 spdbuggy|Speed Buggy|parent|||256|256|60.000000|||preliminary|Tatsumi
 sprcros2|Super Cross 2 (Japan)|parent|misc/sprcros2.cpp|0|240|224|60.000000|||good|GM Shoji
 mugsmash|Mug Smashers|parent|edevices/mugsmash.cpp|0|320|232|60.000000|||good|Electronic Devices Italy / 3D Games England
-stlforce|Steel Force|parent|edevices/stlforce.cpp|0|368|232|60.000000|||good|Electronic Devices Italy / Ecogames S.L. Spain
+stlforce|Steel Force|parent|edevices/stlforce.cpp|0|366|240|58.000000|||good|Electronic Devices Italy / Ecogames S.L. Spain
+mortalr|Mortal Race|parent|edevices/stlforce.cpp|0|366|240|58.000000|||good|New Dream Games
 fantland|Fantasy Land|parent|edevices/fantland.cpp|0|352|256|60.000000|||good|Electronic Devices Italy
 galaxygn|Galaxy Gunners|parent|edevices/fantland.cpp|90|256|352|60.000000|||good|Electronic Devices Italy
 borntofi|Born To Fight|parent|edevices/fantland.cpp|0|352|256|54.000000|||good|International Games
@@ -4787,8 +4949,8 @@ eggvntdx|Egg Venture Deluxe|clone|ice/lethalj.cpp|0|512|239|60.000000||eggventr|
 rotaryf|Rotary Fighter|parent|midw8080/rotaryf.cpp|270|256|256|60.000000|||good|<unknown>
 sbugger|Space Bugger|parent|gametron/sbugger.cpp|270|256|512|60.000000|||preliminary|Game-A-Tron
 portrait|Portraits|parent|olympia/portrait.cpp|270|320|384|50.000000|||preliminary|Olympia
-enigma2|Enigma 2|parent|gameplan/enigma2.cpp|270|224|256|60.000000|||good|GamePlan (Zilec Electronics license)
-enigma2a|Enigma 2 (Space Invaders Hardware)|clone|gameplan/enigma2.cpp|270|224|256|60.000000||enigma2|good|Zilec Electronics
+enigma2|Enigma 2|parent|misc/enigma2.cpp|270|224|256|60.000000|||good|GamePlan (Zilec Electronics license)
+enigma2a|Enigma 2 (Space Invaders Hardware)|clone|misc/enigma2.cpp|270|224|256|60.000000||enigma2|good|Zilec Electronics
 ltcasino|Little Casino|parent|misc/ltcasino.cpp|0|512|256|60.000000|||preliminary|Digital Controls Inc.
 ltcasin2|Little Casino 2|parent|misc/ltcasino.cpp|0|512|256|60.000000|||preliminary|Digital Controls Inc.
 vamphalf|Vamp 1-2|parent|misc/vamphalf.cpp|0|256|256|60.000000|||preliminary|Danbi
@@ -5011,6 +5173,7 @@ kf10thep|The King of Fighters 10th Anniversary Extra Plus (The King of Fighters 
 kf2k5uni|The King of Fighters 10th Anniversary 2005 Unique (The King of Fighters 2002 bootleg)|clone|neogeo/neogeo.cpp|0|304|224|59.185608|neogeo|kof2002|good|bootleg
 lasthope|Last Hope|parent|neogeo/neogeo.cpp|0|304|224|59.185608|neogeo||good|NG:DEV.TEAM
 xeno|Xeno Crisis (Neo Geo MVS)|parent|||304|224|59.185608|neogeo||good|Bitmap Bureau
+hypernoid|Hypernoid (2021-11-28)|parent|||304|224|59.185608|neogeo||good|M.Priewe
 baryon|Baryon - Future Assault|parent|misc/dreamwld.cpp|270|224|304|57.792999|||good|SemiCom / Tirano
 cutefght|Cute Fighter|parent|misc/dreamwld.cpp|0|304|224|57.792999|||good|SemiCom
 dreamwld|Dream World|parent|misc/dreamwld.cpp|0|304|224|57.792999|||good|SemiCom
@@ -5033,6 +5196,9 @@ vf|Virtua Fighter|parent|sega/model1.cpp|0|496|384|60.000000|||good|Sega
 flagrall|'96 Flag Rally|parent|promat/1945kiii.cpp|0|320|240|60.000000|||good|Promat?
 mirax|Mirax|parent|misc/mirax.cpp|90|240|256|60.000000|||good|Current Technologies
 miraxa|Mirax (set 2)|clone|misc/mirax.cpp|90|240|256|60.000000||mirax|good|Current Technologies
+roundup5|Round Up 5 - Super Delta Force|parent|tatsumi/tatsumi.cpp|0|320|240|60.000000|||good|Tatsumi
+bigfight|Big Fight - Big Trouble In The Atlantic Ocean|parent|tatsumi/tatsumi.cpp|0|320|240|60.000000|||good|Tatsumi
+cyclwarr|Cycle Warriors|parent|tatsumi/tatsumi.cpp|0|320|240|60.000000|||good|Tatsumi
 neogeo|Neo-Geo|not-runnable|neogeo/neogeo.cpp|0|320|224|59.185606||||SNK
 cvs|CVS Bios|not-runnable|||||||||Century Electronics
 decocass|Cassette System|not-runnable|dataeast/decocass.cpp|270|256|240|57.444853||||DECO
