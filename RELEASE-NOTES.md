@@ -80,6 +80,8 @@ as release notes for end user on a Recalbox upgrade.
 ### Bumps
 - Bumps Kodi plugins
 - Bump libretro sameboy
+- Bump lr-vice
+
 
 
 ## Version 9.2.3-Pulstar
