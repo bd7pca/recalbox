@@ -70,6 +70,8 @@ as release notes for end user on a Recalbox upgrade.
 
 ### Bumps
 - Bumps Kodi plugins
+- Bump lr-vice
+
 
 ### Bump
 - Bump libretro sameboy
