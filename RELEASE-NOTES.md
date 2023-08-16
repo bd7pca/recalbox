@@ -62,6 +62,8 @@ as release notes for end user on a Recalbox upgrade.
 - Fix Supermodel config and configgen files (Thanks AxelR !)
 ### Bump
 - Bump libretro sameboy
+- Bump lr-vice
+
 
 ## Version 9.2.3-Pulstar
 

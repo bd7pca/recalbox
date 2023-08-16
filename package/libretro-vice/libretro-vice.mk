@@ -4,8 +4,8 @@
 #
 ################################################################################
 
-# Version of 19/08/2021
-LIBRETRO_VICE_VERSION = 14332663225a6fa1b9ce8b13e40c4128d732ee61
+# Commit of 2024/10/10
+LIBRETRO_VICE_VERSION = 10295f8991c96e4261337095db7d6027d398802b
 LIBRETRO_VICE_SITE = $(call github,libretro,vice-libretro,$(LIBRETRO_VICE_VERSION))
 LIBRETRO_VICE_LICENSE = GPL-2.0
 LIBRETRO_VICE_LICENSE_FILES = COPYING
