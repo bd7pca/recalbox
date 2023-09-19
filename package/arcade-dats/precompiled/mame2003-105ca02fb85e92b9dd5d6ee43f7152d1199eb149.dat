@@ -64,7 +64,7 @@
 				<!ATTLIST dipvalue name CDATA #REQUIRED>
 				<!ATTLIST dipvalue default (yes|no) "no">
 		<!ELEMENT driver EMPTY>
-			<!ATTLIST driver status (good|preliminary|test) #REQUIRED>
+			<!ATTLIST driver status (good|preliminary|protection) #REQUIRED>
 			<!ATTLIST driver color (good|imperfect|preliminary) #REQUIRED>
 			<!ATTLIST driver sound (good|imperfect|preliminary) #REQUIRED>
 			<!ATTLIST driver graphic (good|imperfect) #REQUIRED>
@@ -41707,6 +41707,13 @@
 		<rom name="cm.p3" size="32" crc="6ac41516" sha1="05bf40790a0de1e859362df892f7f158c183e247" region="proms" offset="40"/>
 		<chip type="cpu" name="Z80" clock="2500000"/>
 		<chip type="audio" name="DAC"/>
+		<chip type="audio" name="DAC"/>
+		<chip type="audio" name="DAC"/>
+		<chip type="audio" name="DAC"/>
+		<chip type="audio" name="DAC"/>
+		<chip type="audio" name="DAC"/>
+		<chip type="audio" name="DAC"/>
+		<chip type="audio" name="DAC"/>
 		<video screen="raster" orientation="vertical" width="192" height="256" aspectx="3" aspecty="4" refresh="60.000000"/>
 		<sound channels="1"/>
 		<input players="2" control="joy8way" buttons="1" coins="1"/>
@@ -61305,6 +61312,10 @@
 		<input players="2" control="joy8way" buttons="2" coins="2" tilt="yes"/>
 		<dipswitch name="Service Mode">
 		</dipswitch>
+		<dipswitch name="Coin Meters">
+			<dipvalue name="1" default="yes"/>
+			<dipvalue name="2"/>
+		</dipswitch>
 		<dipswitch name="Cabinet">
 			<dipvalue name="Upright" default="yes"/>
 			<dipvalue name="Cocktail"/>
@@ -61339,6 +61350,10 @@
 		<sound channels="2"/>
 		<input players="2" control="joy8way" buttons="2" coins="2" tilt="yes"/>
 		<dipswitch name="Service Mode">
+		</dipswitch>
+		<dipswitch name="Coin Meters">
+			<dipvalue name="1" default="yes"/>
+			<dipvalue name="2"/>
 		</dipswitch>
 		<dipswitch name="Cabinet">
 			<dipvalue name="Upright" default="yes"/>
@@ -61645,16 +61660,16 @@
 		<chip type="audio" name="AY-3-8910" clock="2000000"/>
 		<video screen="raster" orientation="vertical" width="480" height="512" aspectx="3" aspecty="4" refresh="30.000000"/>
 		<sound channels="2"/>
-		<input players="2" control="joy8way" buttons="1" coins="3" tilt="yes"/>
+		<input players="2" control="joy8way" buttons="1" coins="2" tilt="yes"/>
 		<dipswitch name="Service Mode">
+		</dipswitch>
+		<dipswitch name="Coin Meters">
+			<dipvalue name="1" default="yes"/>
+			<dipvalue name="2"/>
 		</dipswitch>
 		<dipswitch name="Cabinet">
 			<dipvalue name="Upright" default="yes"/>
 			<dipvalue name="Cocktail"/>
-		</dipswitch>
-		<dipswitch name="Coin Meters">
-			<dipvalue name="1"/>
-			<dipvalue name="2" default="yes"/>
 		</dipswitch>
 		<driver status="good" color="good" sound="imperfect" graphic="good" palettesize="64"/>
 	</game>
@@ -244869,6 +244884,7 @@
 	</game>
 	<game name="bogeyman" sourcefile="bogeyman.c">
 		<description>Bogey Manor</description>
+		<year>1985</year>
 		<manufacturer>Technos Japan</manufacturer>
 		<rom name="j20.c14" size="16384" crc="ea90d637" sha1="aa89bee806badb05119516d84e7674cd302aaf4e" region="cpu1" offset="4000"/>
 		<rom name="j10.c15" size="16384" crc="0a8f218d" sha1="5e5958cccfe634e3d274d187a0a7fe4789f3a9c3" region="cpu1" offset="8000"/>
@@ -317142,11 +317158,11 @@
 		<rom name="db_06.bin" size="131072" crc="21b4e352" sha1="a553de67e5dc751ea81ec4739724e0e46e8c5fab" region="gfx2" dispose="yes" offset="40000"/>
 		<rom name="db_11.bin" size="131072" crc="41d29c81" sha1="448fd5c1b16159d03436b8bd71ffe871c8daf7fa" region="gfx2" dispose="yes" offset="40001"/>
 		<rom name="db_03.bin" size="524288" crc="50457505" sha1="faf1c055ec56d2ed7f5e6993cc04d3317bf1c3cc" region="sound1" offset="0"/>
-		<rom name="db_04.bin" size="131072" crc="01b81da0" sha1="914802f3206dc59a720af9d57eb2285bc8ba822b" region="sound2" offset="0"/>
+		<rom name="db_04.bin" size="131072" crc="01b81da0" sha1="914802f3206dc59a720af9d57eb2285bc8ba822b" region="sound1" offset="20000"/>
 		<chip type="cpu" name="68000" clock="12000000"/>
 		<chip type="cpu" soundonly="yes" name="Z80" clock="4000000"/>
 		<chip type="audio" name="MSM6295" clock="10000"/>
-		<video screen="raster" orientation="horizontal" width="304" height="240" aspectx="4" aspecty="3" refresh="60.000000"/>
+		<video screen="raster" orientation="horizontal" width="318" height="240" aspectx="4" aspecty="3" refresh="60.000000"/>
 		<sound channels="1"/>
 		<input players="2" control="joy8way" buttons="2" coins="3"/>
 		<dipswitch name="Coinage">
@@ -317168,8 +317184,8 @@
 			<dipvalue name="Yes" default="yes"/>
 		</dipswitch>
 		<dipswitch name="Difficulty">
-			<dipvalue name="Easy" default="yes"/>
-			<dipvalue name="Normal"/>
+			<dipvalue name="Easy"/>
+			<dipvalue name="Normal" default="yes"/>
 			<dipvalue name="Hard"/>
 			<dipvalue name="Hardest"/>
 		</dipswitch>
@@ -317177,7 +317193,7 @@
 			<dipvalue name="No" default="yes"/>
 			<dipvalue name="Yes"/>
 		</dipswitch>
-		<driver status="good" color="good" sound="imperfect" graphic="good" palettesize="1024"/>
+		<driver status="good" color="good" sound="good" graphic="good" palettesize="1024"/>
 	</game>
 	<game name="beaminv" sourcefile="beaminv.c">
 		<description>Beam Invader</description>
