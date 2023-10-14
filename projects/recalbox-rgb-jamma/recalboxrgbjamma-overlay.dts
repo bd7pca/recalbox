@@ -6,8 +6,8 @@
   fragment@0 {
       target = <&gpio>;
       __overlay__ {
-        irq_gpio_27: irq_gpio_27_conf {
-          brcm,pins = <27>; // GPIO 5
+        irq_gpio_11: irq_gpio_11_conf {
+          brcm,pins = <11>; // GPIO 11
           brcm,function = <0>; // Input
           brcm,pull = <2>; // Pull up
         };
@@ -21,12 +21,6 @@
           brcm,function = <0>; // Input
           brcm,pull = <2>; // Pull up
         };
-        videofilter_gpio: videofilter_gpio_conf {
-          brcm,pins = <11>; // GPIO 11
-          brcm,function = <1>; // Output
-          brcm,pull = <0>; // Pull up
-        };
-
       };
   };
 
@@ -143,10 +137,10 @@
         reg = <0x25>;
         status = "okay";
         pinctrl-names = "default";
-        pinctrl-0 = <&irq_gpio_27>;
+        pinctrl-0 = <&irq_gpio_11>;
         interrupt-parent = <&gpio>;
-        interrupts = <27 2>;
-        irq-gpios = <&gpio 27 0>;
+        interrupts = <11 2>;
+        irq-gpios = <&gpio 11 0>;
       };
       jammactrl_1: jammactrl_1@24 {
         compatible = "raspberrypi,recalboxrgbjamma";
@@ -167,6 +161,11 @@
         interrupt-parent = <&gpio>;
         interrupts = <0 2>;
         irq-gpios = <&gpio 0 0>;
+      };
+      jammaexpander: jammaexpander@26 {
+        compatible = "raspberrypi,recalboxrgbjamma";
+        reg = <0x26>;
+        status = "okay";
       };
     };
   };
