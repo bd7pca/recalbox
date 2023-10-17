@@ -26,7 +26,7 @@ class GuiMenuCRT : public GuiMenuBase
      * @brief Default constructor
      * @param window Global window
      */
-    explicit GuiMenuCRT(WindowManager& window);
+    explicit GuiMenuCRT(WindowManager& window, const String title);
 
     //! Default destructor
     ~GuiMenuCRT() override;
@@ -50,9 +50,12 @@ class GuiMenuCRT : public GuiMenuBase
       HorizontalPalOffset,
       VerticalPalOffset,
       ForceHDMI,
-      Jamma6btns,
+      JammaPanelButtons,
       JammaNeogeoLayout,
-      JammaHotkeyPatterns
+      JammaStartBtn1Credit,
+      JammaHKOnStart,
+      JammaExitOnStart,
+      JammaMonoBoost
     };
 
     //! Dac selection

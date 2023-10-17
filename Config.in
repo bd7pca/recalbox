@@ -27,6 +27,10 @@ menu "Recalbox"
       source "$BR2_EXTERNAL_RECALBOX_PATH/package/spirv-tools/Config.in"
       source "$BR2_EXTERNAL_RECALBOX_PATH/package/spirv-headers/Config.in.host"
     endmenu
+    menu "Broadcom"
+      source "$BR2_EXTERNAL_RECALBOX_PATH/package/mesa3d-rpi5/Config.in"
+      source "$BR2_EXTERNAL_RECALBOX_PATH/package/mesa3d-headers-rpi5/Config.in"
+    endmenu
   endmenu
   menu "Boot"
     comment "Boot specific options"
@@ -64,6 +68,7 @@ menu "Recalbox"
          source "$BR2_EXTERNAL_RECALBOX_PATH/package/recalbox-rgb-dual/Config.in"
          source "$BR2_EXTERNAL_RECALBOX_PATH/package/recalbox-rgb-jamma/Config.in"
          source "$BR2_EXTERNAL_RECALBOX_PATH/package/recalbox-rgb-dual-guncon2/Config.in"
+         source "$BR2_EXTERNAL_RECALBOX_PATH/package/recalbox-i2s-audio/Config.in"
          source "$BR2_EXTERNAL_RECALBOX_PATH/package/sfml/Config.in"
          source "$BR2_EXTERNAL_RECALBOX_PATH/package/tft-waveshare/Config.in"
          source "$BR2_EXTERNAL_RECALBOX_PATH/package/recalbox-hardware/Config.in"
