@@ -162,15 +162,11 @@ void MqttClient::ReceiveSyncMessage()
 
 void MqttClient::Wait()
 {
-<<<<<<< HEAD
-  if (mOriginalTocken)
-    mOriginalTocken->wait();
-=======
   #ifdef FREEZE_MQTT
   return;
   #endif
-  mOriginalTocken->wait();
->>>>>>> prime/feat/recalbox-lite
+  if (mOriginalTocken)
+    mOriginalTocken->wait();
 }
 
 void MqttClient::Disconnect()
