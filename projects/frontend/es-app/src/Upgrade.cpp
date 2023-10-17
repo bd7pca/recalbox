@@ -13,6 +13,9 @@
 #include "RecalboxConf.h"
 #include "utils/locale/LocaleHelper.h"
 #include "recalbox/RecalboxSystem.h"
+#include "guis/GuiMsgBox.h"
+#include "guis/GuiMsgBoxScroll.h"
+#include "guis/GuiUpdateRecalbox.h"
 #include <patreon/PatronInfo.h>
 #include <guis/GuiInfoPopup.h>
 
@@ -46,11 +49,17 @@ void Upgrade::Run()
     int waitForSeconds = 15;
     while (IsRunning())
     {
-      if (mSignal.WaitSignal(waitForSeconds * 1000LL))
-        break;
+      if (mSignal.WaitSignal(waitForSeconds * 1000LL)) return;
 
       // Next checks, once an hour
       waitForSeconds = 3600;
+
+      // Wait for network being available
+      while(IsRunning())
+      {
+        if (mSignal.WaitSignal(5000LL)) return;
+        if (RecalboxSystem::hasIpAdress(false)) break;
+      }
 
       // Do we have to update?
       mRemoteVersion = GetRemoteVersion();
@@ -111,7 +120,13 @@ void Upgrade::ReceiveSyncMessage()
 
   // Messagebox
   if (!mMessageBoxMessage.empty())
-    mWindow.displayScrollMessage(_("AN UPDATE IS AVAILABLE FOR YOUR RECALBOX"), mMessageBoxMessage, false);
+  {
+    //mWindow.displayScrollMessage(_("AN UPDATE IS AVAILABLE FOR YOUR RECALBOX"), mMessageBoxMessage, false);
+    Gui* gui = new GuiMsgBoxScroll(mWindow, _("AN UPDATE IS AVAILABLE FOR YOUR RECALBOX"), mMessageBoxMessage, _("LATER"), nullptr, _("UPDATE NOW"),
+                                   [this] { mWindow.pushGui(new GuiUpdateRecalbox(mWindow, TarUrl(), ImageUrl(), HashUrl(), NewVersion())); },
+                                   String::Empty, nullptr);
+    mWindow.pushGui(gui);
+  }
 }
 
 String Upgrade::GetDomainName()
@@ -162,13 +177,10 @@ String Upgrade::GetRemoteVersion()
     {
       int returnCode = request.GetLastHttpResponseCode();
       if (returnCode == 200) break;  // Exit for
-      else if (returnCode >= 500 && returnCode <= 599) { Thread::Sleep(5000); continue; } // Next loop
-      else
-      {
-        { LOG(LogError) << "[Update] Error getting remote version: " << url << " - got: " << request.GetLastHttpResponseCode() ; }
-        version.clear();
-        break;
-      }
+      if (returnCode >= 500 && returnCode <= 599) { Thread::Sleep(5000); continue; } // Next loop
+      { LOG(LogError) << "[Update] Error getting remote version: " << url << " - got: " << request.GetLastHttpResponseCode() ; }
+      version.clear();
+      break;
     }
     else
     {
@@ -257,13 +269,10 @@ String Upgrade::GetRemoteReleaseVersion()
     {
       int returnCode = request.GetLastHttpResponseCode();
       if (returnCode == 200) break;  // Exit for
-      else if (returnCode >= 500 && returnCode <= 599) { Thread::Sleep(5000); continue; } // Next loop
-      else
-      {
-        { LOG(LogError) << "[Update] Error getting remote release note: " << url << " - got: " << request.GetLastHttpResponseCode() ; }
-        releaseNote.clear();
-        break;
-      }
+      if (returnCode >= 500 && returnCode <= 599) { Thread::Sleep(5000); continue; } // Next loop
+      { LOG(LogError) << "[Update] Error getting remote release note: " << url << " - got: " << request.GetLastHttpResponseCode() ; }
+      releaseNote.clear();
+      break;
     }
     else
     {

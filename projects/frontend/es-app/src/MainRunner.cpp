@@ -27,6 +27,7 @@
 #include "RotationManager.h"
 #include "RootFolders.h"
 #include "web/RestApiServer.h"
+#include "guis/wizards/WizardLite.h"
 #include <utils/network/DnsClient.h>
 #include <music/RemotePlaylist.h>
 #include <hardware/devices/storage/StorageDevices.h>
@@ -415,8 +416,15 @@ void MainRunner::EnableAutopair()
   mqtt.Send("bluetooth/operation", R"({"command": "start_discovery"})");
 }
 
+void MainRunner::CheckRecalboxLite(WindowManager& window)
+{
+  if (RecalboxSystem::IsLiteVersion())
+    window.pushGui(new WizardLite(window));
+}
+
 void MainRunner::CheckFirstTimeWizard(WindowManager& window)
 {
+  bool firstTime = false;
   if (RecalboxConf::Instance().GetFirstTimeUse())
   {
     switch (Board::Instance().GetBoardType())
@@ -454,9 +462,23 @@ void MainRunner::CheckFirstTimeWizard(WindowManager& window)
       case BoardType::Pi400:
       case BoardType::Pi3plus:
       case BoardType::UnknownPi:
-      default: break;
+      default:
+      {
+        CheckRecalboxLite(window);
+        break;
+      }
     }
+    // start autopair process
     RecalboxConf::Instance().SetFirstTimeUse(false);
+    firstTime = true;
+  }
+
+  // Auto pair
+  if (InputManager::Instance().DeviceCount() == 0 || firstTime)
+  {
+    MqttClient mqtt("recalbox-emulationstation-bt", nullptr);
+    mqtt.Wait();
+    mqtt.Send("bluetooth/operation", R"({"command": "start_discovery"})", 2);
   }
 }
 
