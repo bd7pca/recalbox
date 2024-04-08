@@ -48,6 +48,7 @@ enum class MenuContainerType
   SelectSoftpatch,
   NetplayHost,
   NetplayClient,
+  PinballSettings,
 };
 
 enum class MenuItemType
@@ -292,6 +293,11 @@ enum class MenuItemType
   NetplayJoinAsPlayer,
   NetplayJoinAsViewer,
   NetplayUsePassword,
+  VPCabinetMode,
+  VPEnableBallTrail,
+  VPBackglassScreen,
+  VPBackglassResolution,
+  VPProfile,
 };
 
 class MenuConverters

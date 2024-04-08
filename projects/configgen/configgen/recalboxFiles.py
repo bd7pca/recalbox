@@ -61,7 +61,11 @@ recalboxBins =\
     'xemu'        : '/usr/bin/xemu',
     'xroar'       : '/usr/bin/xroar',
     'vvvvvv'      : '/usr/bin/vvvvvv/VVVVVV',
+<<<<<<< HEAD
     'mednafen'    : '/usr/bin/mednafen',
+=======
+    'vpinball'    : '/usr/bin/vpinball/VPinballX_GL',
+>>>>>>> 5af95ff54a (feat: add visual pinball standalone)
 }
 
 
@@ -198,3 +202,5 @@ corsixthInterpreterFile = ROMS + '/ports/Theme Hospital/CorsixTH.Lua'
 corsixthConfigFile = HOME + '/configs/corsixth/config.txt'
 mednafenConfig = HOME + '/.mednafen'
 mednafenConfigFile = mednafenConfig + '/mednafen.cfg'
+vpinballRootFolder = CONF + '/vpinball'
+vpinballConfigFile = vpinballRootFolder + '/VPinballX-configgen.ini'

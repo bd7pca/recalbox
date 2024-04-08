@@ -1747,6 +1747,8 @@ void MenuProvider::MenuSwitchChanged(const ItemSwitch& item, bool& value, int id
     case MenuItemType::MetadataAdult: assert(item.Context().HasGame() && "No game context"); item.Context().Game()->Metadata().SetAdult(value); mSystemManager.UpdateSystemsOnGameChange(item.Context().Game(), MetadataType::Adult, false); break;
     case MenuItemType::MetadataRotation: assert(item.Context().HasGame() && "No game context"); item.Context().Game()->Metadata().SetRotation(value ? RotationType::Left : RotationType::None); mSystemManager.UpdateSystemsOnGameChange(item.Context().Game(), MetadataType::Rotation, false); break;
     case MenuItemType::EnableFavorites: mConf.SetEnableEditFavorites(value); break;
+    case MenuItemType::VPCabinetMode: mConf.SetPinballCabinet(value).Save(); break;
+    case MenuItemType::VPEnableBallTrail: mConf.SetPinballTrail(value).Save(); break;
     default:
       mWindow.displayMessage("[MenuProcessor] Unprocessed id " + MenuConverters::ItemToString((MenuItemType)id) + " in MenuSwitchChanged !");
   }
@@ -1881,6 +1883,11 @@ void MenuProvider::MenuSingleChanged(ItemSelectorBase<String>& item, int id, int
       break;
     }
     case MenuItemType::MetadataRatio: { assert(item.Context().HasGame() && "No game context"); item.Context().Game()->Metadata().SetRatio(value); mSystemManager.UpdateSystemsOnGameChange(item.Context().Game(), MetadataType::Ratio, false); break; }
+=======
+    case MenuItemType::VPBackglassResolution: mConf.SetPinballBackglassResolution(value).Save(); break;
+    case MenuItemType::VPBackglassScreen: mConf.SetPinballBackglassScreen(value).Save(); break;
+    case MenuItemType::VPProfile: mConf.SetPinballProfile(value).Save(); break;
+>>>>>>> 5af95ff54a (feat: add visual pinball standalone)
     default:
       mWindow.displayMessage("[MenuProcessor] Unprocessed id " + MenuConverters::ItemToString((MenuItemType)id) + " in MenuSingleChanged<String> !");
   }
