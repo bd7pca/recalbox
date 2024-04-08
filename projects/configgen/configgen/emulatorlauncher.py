@@ -153,6 +153,10 @@ def getGenerator(emulator):
         module = __import__("configgen.generators.xemu.xemuGenerator", fromlist=["XemuGenerator"])
         generatorClass = getattr(module, "XemuGenerator")
         return generatorClass()
+    elif emulator == "vpinball":
+        module = __import__("configgen.generators.vpinball.vpinballGenerator", fromlist=["VpinballGenerator"])
+        generatorClass = getattr(module, "VpinballGenerator")
+        return generatorClass()
     else:
         print("Missing generator for {}".format(emulator))
         raise ValueError

@@ -837,6 +837,11 @@ void MenuBuilder::AddItem(const InheritableContext& context, const ItemDefinitio
             AddAction(InheritableContext(context).Merge(InheritableContext(system)), item, true, defaultGrayed, true);
       break;
     }
+    case MenuItemType::VPCabinetMode: { AddSwitch(context, item, mConf.GetPinballCabinet(), false); break; }
+    case MenuItemType::VPEnableBallTrail: { AddSwitch(context, item, mConf.GetPinballTrail(), false); break; }
+    case MenuItemType::VPBackglassScreen: { AddList<String>(context, item, { { _("Screen #1"), "1"}, { _("Screen#2"), "2"} }, mConf.GetPinballBackglassScreen(), "1", false); break; }
+    case MenuItemType::VPBackglassResolution: { AddList<String>(context, item, { {_("1920x1080"), "1920x1080" }, {_("1280x1024"), "1280x1024" } }, mConf.GetPinballBackglassResolution(), "1920x1080", false); break; }
+    case MenuItemType::VPProfile: { AddList<String>(context, item, { { _("light"), "1" }, { _("normal"), "2" }, { _("max"), "3" } }, mConf.GetPinballProfile(), "1", false); break; }
     case MenuItemType::_Settings_:
     case MenuItemType::_Error_:
     default: { LOG(LogFatal) << "[MenuProvider] Cannot create menu item: " << MenuConverters::ItemToString(item.Type()); break; }

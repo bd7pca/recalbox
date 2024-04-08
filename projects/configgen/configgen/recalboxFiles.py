@@ -58,6 +58,7 @@ recalboxBins =\
     'xemu'        : '/usr/bin/xemu',
     'xroar'       : '/usr/bin/xroar',
     'vvvvvv'      : '/usr/bin/vvvvvv/VVVVVV',
+    'vpinball'    : '/usr/bin/vpinball/VPinballX_GL',
 }
 
 
@@ -188,3 +189,6 @@ sdlpopConfigFile = CONF + '/sdlpop/sdlpop.ini'
 sdlpopControllersFile = CONF + '/sdlpop/gamecontrollerdb.txt'
 
 xemuConfig = CONF + '/xemu/xemu.toml'
+
+vpinballRootFolder = CONF + '/vpinball'
+vpinballConfigFile = vpinballRootFolder + '/VPinballX-configgen.ini'
