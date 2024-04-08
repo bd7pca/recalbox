@@ -1778,6 +1778,8 @@ void MenuProvider::MenuSwitchChanged(const ItemSwitch& item, bool& value, int id
     case MenuItemType::EnableFavorites: mConf.SetEnableEditFavorites(value); break;
     case MenuItemType::FlattenFolders: assert(item.Context().HasSystem() && "No system context"); mConf.SetSystemFlatFolders(*item.Context().System(), value); break;
     case MenuItemType::ScrapeAuto: mConf.SetScraperAuto(value); break;
+    case MenuItemType::VPCabinetMode: mConf.SetPinballCabinet(value).Save(); break;
+    case MenuItemType::VPEnableBallTrail: mConf.SetPinballTrail(value).Save(); break;
     default:
       mWindow.displayMessage("[MenuProcessor] Unprocessed id " + MenuConverters::ItemToString((MenuItemType)id) + " in MenuSwitchChanged !");
   }
@@ -1912,6 +1914,9 @@ void MenuProvider::MenuSingleChanged(ItemSelectorBase<String>& item, int id, int
       break;
     }
     case MenuItemType::MetadataRatio: { assert(item.Context().HasGame() && "No game context"); item.Context().Game()->Metadata().SetRatio(value); mSystemManager.UpdateSystemsOnGameChange(item.Context().Game(), MetadataType::Ratio, false); break; }
+    case MenuItemType::VPBackglassResolution: mConf.SetPinballBackglassResolution(value).Save(); break;
+    case MenuItemType::VPBackglassScreen: mConf.SetPinballBackglassScreen(value).Save(); break;
+    case MenuItemType::VPProfile: mConf.SetPinballProfile(value).Save(); break;
     default:
       mWindow.displayMessage("[MenuProcessor] Unprocessed id " + MenuConverters::ItemToString((MenuItemType)id) + " in MenuSingleChanged<String> !");
   }
