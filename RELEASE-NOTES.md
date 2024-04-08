@@ -17,6 +17,7 @@ as release notes for end user on a Recalbox upgrade.
 - Bumped retroarch to 1.19.1
 - Add alias search and alias sorting 
 - Add VVVVVV port
+- Add Visual Pinball (PC Only)
 
 ### Improvements
 - Add gamelist decoration on the right side: regions flags, genre & players

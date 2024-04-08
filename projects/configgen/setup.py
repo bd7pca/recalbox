@@ -46,6 +46,7 @@ setup(name='recalbox-configgen',
                 'configgen.generators.sdlpop',
                 'configgen.generators.vvvvvv',
                 'configgen.generators.ikimen',
+                'configgen.generators.vpinball',
                 'configgen.settings',
                 'configgen.utils'],
       scripts=['emulatorlauncher.py']
