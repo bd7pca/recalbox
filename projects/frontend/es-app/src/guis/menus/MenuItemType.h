@@ -49,6 +49,7 @@ enum class MenuContainerType
   NetplayHost,
   NetplayClient,
   EmulatorSpecificSettings,
+  PinballSettings,
 };
 
 enum class MenuItemType
