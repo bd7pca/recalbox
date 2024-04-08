@@ -28,6 +28,19 @@
 		<menu id="auto" caption="SCUMMVM Settings" include="true">
 			<setting caption="Subtitles" core="scummvm:scummvm" file="$configs/recalbox/tmp-scummvm.ini" fileType="ini" key="subtitles" type="tbool" default="true" help="Enabled subtitles" />
 		</menu>
+		<!--
+		<menu id="auto" caption="Visual Pinball Settings" include="true">
+			<setting caption="Table Screen" core="vpinball:vpinball" if="board.ispcboard" file="$home/recalbox.conf" fileType="ini" key="pinball.screen1" type="list" default="None" values="eDP:eDP|HDMI-A-0:HDMI-A-0" help="Choose screen for Pinball Table" />
+			<setting caption="Table Resolution" core="vpinball:vpinball" if="board.ispcboard" file="$home/recalbox.conf" fileType="ini" key="pinball.screen1.resolution" type="list" default="None" values="1920x1080|1280x1024" help="Choose resolution for Pinball Table screen" />
+			<setting caption="Backglass Screen" core="vpinball:vpinball" if="board.ispcboard" file="$home/recalbox.conf" fileType="ini" key="pinball.screen2" type="list" default="None" values="eDP:eDP|HDMI-A-0:HDMI-A-0" help="Choose screen for Pinball Backglass" />
+			<setting caption="Backglass Resolution" core="vpinball:vpinball" if="board.ispcboard" file="$home/recalbox.conf" fileType="ini" key="pinball.screen2.resolution" type="list" default="None" values="1920x1080|1280x1024" help="Choose resolution for Pinball Backglass screen" />
+			<setting caption="Multiscreen Mode" core="vpinball:vpinball" if="board.ispcboard" file="$home/recalbox.conf" fileType="ini" key="pinball.cabinet" type="nbool" default="0" help="Enable Cabinet Mode" />
+			<setting caption="Auto configuration" core="vpinball:vpinball" if="board.ispcboard" file="$home/recalbox.conf" fileType="ini" key="pinball.autoconf" type="nbool" default="0" help="Enable auto configuration for multi screen" />
+			<setting caption="Ball Trail" core="vpinball:vpinball" file="$home/recalbox.conf" fileType="ini" key="pinball.ball_trail" type="nbool" default="0" help="Enable Ball trail" />
+			<setting caption="Score Size" core="vpinball:vpinball" file="$home/recalbox.conf" fileType="ini" key="pinball.score_size" type="list" default="8" values="1:x1|1.5:x1.5|2:x2|4:x4|8:8x" help="Choose size of score panel" />
+			<setting caption="Performance Profile" core="vpinball:vpinball" file="$home/recalbox.conf" fileType="ini" key="pinball.profile" type="list" default="1" values="1:Low|2:Medium|3:High" help="Choose performance profile" />
+		</menu>
+		-->
 	</menu>
 	<!--
 		QUIT MENU
