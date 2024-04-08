@@ -1412,6 +1412,8 @@ void MenuProvider::MenuSwitchChanged(const ItemSwitch& item, bool& value, int id
     case MenuItemType::CrtDemo240: mCrtConf.SetSystemCRTRunDemoIn240pOn31kHz(value).Save(); break;
     case MenuItemType::CrtReducedLantency: mConf.SetGlobalReduceLatency(value).Save(); break;
     case MenuItemType::CrtRunAhead: mConf.SetGlobalRunAhead(value).Save(); break;
+    case MenuItemType::VPCabinetMode: mConf.SetPinballCabinet(value).Save(); break;
+    case MenuItemType::VPEnableBallTrail: mConf.SetPinballTrail(value).Save(); break;
     default:
       mWindow.displayMessage("[MenuProcessor] Unprocessed id " + MenuConverters::ItemToString((MenuItemType)id) + " in MenuSwitchChanged !");
   }
@@ -1491,6 +1493,9 @@ void MenuProvider::MenuSingleChanged(ItemSelectorBase<String>& item, int id, int
     case MenuItemType::JammaPanelType: mCrtConf.SetSystemCRTJammaPanelButtons(value).Save(); break;
     case MenuItemType::JammaNeogeoLayoutP1: CrtConf::Instance().SetSystemCRTJammaNeogeoLayoutP1(value).Save(); break;
     case MenuItemType::JammaNeogeoLayoutP2: CrtConf::Instance().SetSystemCRTJammaNeogeoLayoutP2(value).Save(); break;
+    case MenuItemType::VPBackglassResolution: mConf.SetPinballBackglassResolution(value).Save(); break;
+    case MenuItemType::VPBackglassScreen: mConf.SetPinballBackglassScreen(value).Save(); break;
+    case MenuItemType::VPProfile: mConf.SetPinballProfile(value).Save(); break;
     default:
       mWindow.displayMessage("[MenuProcessor] Unprocessed id " + MenuConverters::ItemToString((MenuItemType)id) + " in MenuSingleChanged<String> !");
   }

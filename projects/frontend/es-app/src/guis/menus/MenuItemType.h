@@ -41,6 +41,7 @@ enum class MenuContainerType
   Quit,
   ChooseKodiLobby,
   AdvancedEmulatorOptionsList,
+  PinballSettings,
 };
 
 enum class MenuItemType
@@ -230,6 +231,11 @@ enum class MenuItemType
   CrtReducedLantency,
   CrtRunAhead,
   CrtScreenCalibration,
+  VPCabinetMode,
+  VPEnableBallTrail,
+  VPBackglassScreen,
+  VPBackglassResolution,
+  VPProfile,
 };
 
 class MenuConverters
