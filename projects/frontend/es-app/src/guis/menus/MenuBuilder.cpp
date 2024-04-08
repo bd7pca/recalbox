@@ -687,6 +687,11 @@ void MenuBuilder::AddItem(const ItemDefinition& item)
     case MenuItemType::NetplayJoinAsPlayer: { AddAction(item, "JOIN", true, defaultGrayed); break; }
     case MenuItemType::NetplayJoinAsViewer: { AddAction(item, "WATCH", true, defaultGrayed); break; }
     case MenuItemType::NetplayUsePassword: { AddList<int>(item, mDataProvider.GetNetplayPasswords(), mConf.GetNetplayPasswordClient(), -1, defaultGrayed); break; }
+    case MenuItemType::VPCabinetMode: { AddSwitch(item, mConf.GetPinballCabinet(), false); break; }
+    case MenuItemType::VPEnableBallTrail: { AddSwitch(item, mConf.GetPinballTrail(), false); break; }
+    case MenuItemType::VPBackglassScreen: { AddList<String>(item, { { _("Screen #1"), "1"}, { _("Screen#2"), "2"} }, mConf.GetPinballBackglassScreen(), "1", false); break; }
+    case MenuItemType::VPBackglassResolution: { AddList<String>(item, { {_("1920x1080"), "1920x1080" }, {_("1280x1024"), "1280x1024" } }, mConf.GetPinballBackglassResolution(), "1920x1080", false); break; }
+    case MenuItemType::VPProfile: { AddList<String>(item, { { _("light"), "1" }, { _("normal"), "2" }, { _("max"), "3" } }, mConf.GetPinballProfile(), "1", false); break; }
     case MenuItemType::_Error_:
     default: { LOG(LogFatal) << "[MenuProvider] Cannot create menu item: " << MenuConverters::ItemToString(item.Type()); break; }
   }

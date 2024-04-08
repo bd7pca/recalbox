@@ -237,6 +237,27 @@
 				<item id="HideSystemView" caption="HIDE SYSTEM VIEW" help="When activated, Recalbox boot on gamelist and goes not allow to move back to the system list." />
 			</menu>
 			<!--
+                VIRTUAL SYSTEMS
+            -->
+			<menu id="VirtualSystems" caption="VIRTUAL SYSTEMS" help="Select virtual systems to show.">
+				<item id="VirtualAllGames" caption="SHOW ALL-GAMES SYSTEM" help="Show a 'all-games' system with all games from all systems." />
+				<item id="VirtualMultiplayer" caption="SHOW MULTIPLAYER SYSTEM" help="Show multiplayer games (all games playable by two or more players)." />
+				<item id="VirtualLastPlayed" caption="SHOW LAST-PLAYED SYSTEM" help="Show last played games." />
+				<item id="VirtualLightgun" caption="SHOW LIGHTGUN SYSTEM" if="board.homeboard" help="Show all available games playable with a lightgun." />
+				<item id="VirtualPorts" caption="SHOW PORTS SYSTEM" help="Show a 'ports' system with all ports in the same place." />
+				<item id="VirtualPerGenre" caption="VIRTUAL SYSTEMS PER GENRE" help="Select vitual systems per genre to show." />
+			</menu>
+			<!--
+                PINBALL
+            -->
+			<menu id="PinballSettings" caption="PINBALL SETTINGS" if="pcboard or pi5board" help="Settings of Visual Pinball">
+				<item id="VPCabinetMode" caption="ENABLE CABINET MODE" help="Enable cabinet mode" />
+				<item id="VPEnableBallTrail" caption="ENABLE BALL TRAIL" help="Enable ball trail" />
+				<item id="VPBackglassScreen" caption="BACKGLASS SCREEN" help="Please complete documentation" />
+				<item id="VPBackglassResolution" caption="BACKGLASS RESOLUTION" help="Please complete documentation" />
+				<item id="VPProfile" caption="PROFILE" help="Please complete documentation" />
+			</menu>
+			<!--
                 GLOBAL RESOLUTIONS
             -->
 			<menu id="Resolutions" caption="RESOLUTIONS" if="!hardware.crt" help="Select system, frontend and emulator resolutions.">

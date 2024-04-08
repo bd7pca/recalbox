@@ -62,6 +62,7 @@ recalboxBins =\
     'xroar'       : '/usr/bin/xroar',
     'vvvvvv'      : '/usr/bin/vvvvvv/VVVVVV',
     'mednafen'    : '/usr/bin/mednafen',
+    'vpinball'    : '/usr/bin/vpinball/VPinballX_GL',
 }
 
 
@@ -202,3 +203,6 @@ corsixthConfigFile = HOME + '/configs/corsixth/config.txt'
 
 mednafenConfig = HOME + '/.mednafen'
 mednafenConfigFile = mednafenConfig + '/mednafen.cfg'
+
+vpinballRootFolder = CONF + '/vpinball'
+vpinballConfigFile = vpinballRootFolder + '/VPinballX-configgen.ini'
