@@ -58,6 +58,7 @@ recalboxBins =\
     'xroar'       : '/usr/bin/xroar',
     'vvvvvv'      : '/usr/bin/vvvvvv/VVVVVV',
     'mednafen'    : '/usr/bin/mednafen',
+    'vpinball'    : '/usr/bin/vpinball/VPinballX_GL',
 }
 
 
@@ -187,5 +188,10 @@ frotzConfig = HOME + '/.config/frotz/frotz.conf'
 sdlpopConfigFile = CONF + '/sdlpop/sdlpop.ini'
 sdlpopControllersFile = CONF + '/sdlpop/gamecontrollerdb.txt'
 
+<<<<<<< HEAD
 mednafenConfig = HOME + '/.mednafen'
 mednafenConfigFile = mednafenConfig + '/mednafen.cfg'
+=======
+vpinballRootFolder = CONF + '/vpinball'
+vpinballConfigFile = vpinballRootFolder + '/VPinballX-configgen.ini'
+>>>>>>> 045ef8c586 (feat: add visual pinball standalone)

@@ -236,6 +236,16 @@
 				<item id="VirtualPerGenre" caption="VIRTUAL SYSTEMS PER GENRE" help="Select vitual systems per genre to show." />
 			</menu>
 			<!--
+                PINBALL
+            -->
+			<menu id="PinballSettings" caption="PINBALL SETTINGS" if="pcboard or pi5board" help="Settings of Visual Pinball">
+				<item id="VPCabinetMode" caption="ENABLE CABINET MODE" help="Enable cabinet mode" />
+				<item id="VPEnableBallTrail" caption="ENABLE BALL TRAIL" help="Enable ball trail" />
+				<item id="VPBackglassScreen" caption="BACKGLASS SCREEN" help="Please complete documentation" />
+				<item id="VPBackglassResolution" caption="BACKGLASS RESOLUTION" help="Please complete documentation" />
+				<item id="VPProfile" caption="PROFILE" help="Please complete documentation" />
+			</menu>
+			<!--
                 GLOBAL RESOLUTIONS
             -->
 			<menu id="Resolutions" caption="RESOLUTIONS" if="!crt" help="Select system, frontend and emulator resolutions.">

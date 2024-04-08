@@ -42,6 +42,7 @@ enum class MenuContainerType
   ChooseKodiLobby,
   AdvancedEmulatorOptionsList,
   UserScripts,
+  PinballSettings,
 };
 
 enum class MenuItemType
@@ -238,6 +239,11 @@ enum class MenuItemType
   SoundAudioOutput,
   SoundBTPairing,
   Case,
+  VPCabinetMode,
+  VPEnableBallTrail,
+  VPBackglassScreen,
+  VPBackglassResolution,
+  VPProfile,
 };
 
 class MenuConverters

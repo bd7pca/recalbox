@@ -41,6 +41,7 @@ MenuContainerType MenuConverters::MenuFromString(const String& type)
     { "ChooseKodiLobby",             MenuContainerType::ChooseKodiLobby },
     { "AdvancedEmulatorOptionsList", MenuContainerType::AdvancedEmulatorOptionsList},
     { "UserScripts",                 MenuContainerType::UserScripts },
+    { "PinballSettings",             MenuContainerType::PinballSettings },
   };
   if (MenuContainerType* t = sStringToMenuType.try_get(type); t != nullptr) return *t;
   { LOG(LogFatal) << "[MenuProvider] Unknown menu ID " << type; }
@@ -238,6 +239,11 @@ static const HashMap<String, MenuItemType> sStringToItemType
   { "SoundAudioOutput",             MenuItemType::SoundAudioOutput },
   { "SoundBTPairing",               MenuItemType::SoundBTPairing },
   { "Case",                         MenuItemType::Case },
+  { "VPCabinetMode",                MenuItemType::VPCabinetMode },
+  { "VPEnableBallTrail",            MenuItemType::VPEnableBallTrail },
+  { "VPBackglassScreen",            MenuItemType::VPBackglassScreen },
+  { "VPBackglassResolution",        MenuItemType::VPBackglassResolution },
+  { "VPProfile",                    MenuItemType::VPProfile },
 };
 
 MenuItemType MenuConverters::ItemFromString(const String& type)

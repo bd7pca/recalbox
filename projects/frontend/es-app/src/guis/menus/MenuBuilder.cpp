@@ -564,6 +564,11 @@ void MenuBuilder::AddItem(const ItemDefinition& item)
     case MenuItemType::SoundAudioOutput: { AddTask(new MenuTaskRefreshAudioOutputs(*AddList<String>(item, mProvider.GetAudioOutputEntries(), AudioController::Instance().GetActivePlaybackName(), String::Empty, false))); break; }
     case MenuItemType::SoundBTPairing: { AddAction(item, "CONNECT!", true, false); break; }
     case MenuItemType::Case: { AddList<String>(item, mProvider.GetCasesEntries(), Case::CurrentCase().ShortName(), String::Empty, false); break; }
+    case MenuItemType::VPCabinetMode: { AddSwitch(item, mConf.GetPinballCabinet(), false); break; }
+    case MenuItemType::VPEnableBallTrail: { AddSwitch(item, mConf.GetPinballTrail(), false); break; }
+    case MenuItemType::VPBackglassScreen: { AddList<String>(item, { { _("Screen #1"), "1"}, { _("Screen#2"), "2"} }, mConf.GetPinballBackglassScreen(), "1", false); break; }
+    case MenuItemType::VPBackglassResolution: { AddList<String>(item, { {_("1920x1080"), "1920x1080" }, {_("1280x1024"), "1280x1024" } }, mConf.GetPinballBackglassResolution(), "1920x1080", false); break; }
+    case MenuItemType::VPProfile: { AddList<String>(item, { { _("light"), "1" }, { _("normal"), "2" }, { _("max"), "3" } }, mConf.GetPinballProfile(), "1", false); break; }
     case MenuItemType::_Error_:
     default: { LOG(LogFatal) << "[MenuProvider] Cannot create menu item: " << (int)item.Type(); break; }
   }
