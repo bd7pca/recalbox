@@ -61,6 +61,11 @@ recalboxBins =\
     'vvvvvv'      : '/usr/bin/vvvvvv/VVVVVV',
     'xemu'        : '/usr/bin/xemu',
     'xroar'       : '/usr/bin/xroar',
+<<<<<<< HEAD
+=======
+    'vvvvvv'      : '/usr/bin/vvvvvv/VVVVVV',
+    'vpinball'    : '/usr/bin/vpinball/VPinballX_GL',
+>>>>>>> 5efc725032 (feat: add visual pinball standalone)
 }
 
 
@@ -175,3 +180,8 @@ frotzConfig = HOME + '/.config/frotz/frotz.conf'
 
 sdlpopConfigFile = CONF + '/sdlpop/sdlpop.ini'
 sdlpopControllersFile = CONF + '/sdlpop/gamecontrollerdb.txt'
+
+xemuConfig = CONF + '/xemu/xemu.toml'
+
+vpinballRootFolder = CONF + '/vpinball'
+vpinballConfigFile = vpinballRootFolder + '/VPinballX-configgen.ini'

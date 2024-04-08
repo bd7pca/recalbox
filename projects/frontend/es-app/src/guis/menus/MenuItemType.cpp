@@ -49,6 +49,7 @@ MenuContainerType MenuConverters::MenuFromString(const String& type)
     { "NetplayHost",                   MenuContainerType::NetplayHost },
     { "NetplayClient",                 MenuContainerType::NetplayClient },
     { "EmulatorSpecificSettings",      MenuContainerType::EmulatorSpecificSettings },
+    { "PinballSettings",               MenuContainerType::PinballSettings },
   };
   if (type == "auto") { static int autoInc =0xFFFF; return (MenuContainerType)(++autoInc); }
   if (MenuContainerType* t = sStringToMenuType.try_get(type); t != nullptr) return *t;
