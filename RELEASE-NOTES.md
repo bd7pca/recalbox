@@ -39,6 +39,7 @@ as release notes for end user on a Recalbox upgrade.
 - Bump libretro-ecwolf
 - Bump libretro-bluemsx
 - Add VVVVVV port
+- Add Visual Pinball (PC Only)
 
 ### Improvements
 - Add gamelist decoration on the right side: regions flags, genre & players
