@@ -147,6 +147,9 @@ def getGenerator(emulator):
     elif emulator == "ikemen":
         module = __import__("configgen.generators.ikemen.ikemenGenerator", fromlist=["IkemenGenerator"])
         generatorClass = getattr(module, "IkemenGenerator")
+    elif emulator == "vpinball":
+        module = __import__("configgen.generators.vpinball.vpinballGenerator", fromlist=["VpinballGenerator"])
+        generatorClass = getattr(module, "VpinballGenerator")
         return generatorClass()
     else:
         print("Missing generator for {}".format(emulator))

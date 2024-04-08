@@ -20,6 +20,7 @@ as release notes for end user on a Recalbox upgrade.
 - Bumped retroarch to 1.19.1
 - Add VVVVVV port
 - Add Ikemen-go (M.U.G.E.N)
+- Add Visual Pinball (PC Only)
 
 ### Improvements
 - Add gamelist decoration on the right side: regions flags, genre & players
