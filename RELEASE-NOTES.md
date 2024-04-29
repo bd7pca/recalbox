@@ -15,6 +15,7 @@ as release notes for end user on a Recalbox upgrade.
 - Add meaningfull headers when using sorts other than alphabetical order
 - Reintroduced Favorites on top of gamelist as an option
 - Add new menu to hide systems individually
+- Add VVVVVV port
 - Bump retroarch to 1.19.1
 - Bump xone (xbox joystick driver)
 - Bump nvidia drivers
@@ -35,7 +36,6 @@ as release notes for end user on a Recalbox upgrade.
 - Bump libretro-fceumm
 - Bump libretro-ecwolf
 - Bump libretro-bluemsx
-
 
 ### Improvements
 - Add gamelist decoration on the right side: regions flags, genre & players
