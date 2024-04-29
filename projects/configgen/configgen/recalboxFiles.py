@@ -57,7 +57,6 @@ recalboxBins =\
     'xroar'       : '/usr/bin/xroar',
     'vvvvvv'      : '/usr/bin/vvvvvv/VVVVVV',
     'vpinball'    : '/usr/bin/vpinball/VPinballX_GL',
-
 }
 
 
