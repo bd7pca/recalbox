@@ -216,6 +216,8 @@ class DetailedGameListView : public ISimpleGameListView
     //! Current sort
     FileSorts::Sorts mSort;
 
+    HashMap<String, FileData::List> mGamesByAlias;
+
     //! Current gamelist decorations
     RecalboxConf::GamelistDecoration mDecorations;
 
@@ -407,6 +409,15 @@ class DetailedGameListView : public ISimpleGameListView
      * @return HeaderData instance
      */
     HeaderData* GetHeader(const String& name);
+
+    /*!
+ * @brief Create or get a named header
+ * @param name Header name
+ * @param folded Header folded
+ * @return HeaderData instance
+ */
+
+    HeaderData* GetAliasHeader(const String& name);
 
     /*!
      * @brief Create or get a named header
@@ -612,4 +623,6 @@ class DetailedGameListView : public ISimpleGameListView
      */
 
     void ConfigurationHideNoGamesChanged(const bool& value) final { (void)value; ListRefreshRequired(); }
+
+    bool IsSortByAlias();
 };
