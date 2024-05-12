@@ -40,6 +40,7 @@
 #include "guis/menus/modaltasks/MenuModalEmulatorsReset.h"
 #include "netplay/DefaultPasswords.h"
 #include "utils/SectionFile.h"
+#include "MenuSearchLicenceSelector.h"
 #include <systems/SystemManager.h>
 #include <guis/menus/base/ItemAction.h>
 #include <guis/menus/base/ItemSwitch.h>
@@ -702,6 +703,33 @@ void MenuProvider::MenuActionTriggered(ItemAction& item, int id)
     case MenuItemType::CrtScreenCalibration: { RunScreenCalibration(); break; }
     case MenuItemType::SoundBTPairing: { MenuModalScanSoundBT::CreateScanSoundBT(mWindow); break; }
     case MenuItemType::SearchInSystem: { assert(item.Context().HasSystem() && "No system context"); mWindow.pushGui(new GuiSearch(mWindow, mSystemManager, item.Context().System())); break; }
+    case MenuItemType::SearchOtherVersions:
+    {
+      assert(item.Context().HasSystem() && "No system context");
+
+      String alias = item.Context().Game()->Metadata().MainAliasOrName();
+      SearchForcedOptions forcedOptions = SearchForcedOptions(alias, FolderData::FastSearchContext::Name, true);
+      mWindow.pushGui(new GuiSearch(mWindow, mSystemManager, item.Context().System(),  &forcedOptions));
+      break;
+    }
+    case MenuItemType::SearchByLicence:
+    {
+     // ISimpleGameListView* gamelist = ViewController::Instance().GetOrCreateGamelistView(item.Context().System(), false);
+      std::vector <String> licences = item.Context().Game()->Metadata().Licences().Split(" | ");
+      assert(item.Context().HasSystem() && "No system context");
+
+      if (item.Context().Game()->Metadata().HasLicences() && licences.size() == 1)
+      {
+
+        SearchForcedOptions forcedOptions = SearchForcedOptions(item.Context().Game()->Metadata().Licences(), FolderData::FastSearchContext::Licences, true);
+        mWindow.pushGui(new GuiSearch(mWindow, mSystemManager, item.Context().System(), &forcedOptions));
+      }
+      else if (licences.size() > 1)
+      {
+      mWindow.pushGui(new MenuSearchLicenceSelector(mWindow, mSystemManager, *item.Context().Game(), licences));
+      }
+      break;
+    }
     case MenuItemType::RunSaveStates: { assert(item.Context().HasGame() && "No game context"); mWindow.pushGui(new GuiSaveStates(mWindow, mSystemManager, *item.Context().Game(), nullptr, true)); break; }
     case MenuItemType::DeleteGame:
     {
@@ -1131,6 +1159,7 @@ void MenuProvider::MenuSingleChanged(ItemSelectorBase<Regions::GameRegions>& ite
   {
     case MenuItemType::ScrapeOptionRegionFavorite: mConf.SetScreenScraperRegion(value).Save(); break;
     case MenuItemType::HighlightRegion: assert(item.Context().HasSystem() && "No system context"); mConf.SetSystemRegionFilter(*item.Context().System(), value).Save(); break;
+    case MenuItemType::AliasRegionPreferred: assert(item.Context().HasSystem() && "No system context"); mConf.SetSystemAliasPreferredRegion(*item.Context().System(), value).Save(); break;
     default:
       mWindow.displayMessage("[MenuProcessor] Unprocessed id " + MenuConverters::ItemToString((MenuItemType)id) + " in MenuSingleChanged<Regions::GameRegions> !");
   }
