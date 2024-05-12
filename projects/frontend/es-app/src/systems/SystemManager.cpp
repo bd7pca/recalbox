@@ -1342,7 +1342,7 @@ SystemData* SystemManager::FirstNonEmptySystem()
 
 FileData::List SystemManager::SearchTextInGames(FolderData::FastSearchContext context, const String& originaltext, int maxglobal, const SystemData* targetSystem)
 {
-  // Everything to lowercase cause search is not case-sensitive
+  // Everything to lowercase cause search is not case-sensitiv
   String lowercaseText = originaltext.ToLowerCaseUTF8();
 
   // Fast search into metadata, collecting index and distances
@@ -1351,17 +1351,18 @@ FileData::List SystemManager::SearchTextInGames(FolderData::FastSearchContext co
   switch(context)
   {
     case FolderData::FastSearchContext::Name       : MetadataDescriptor::SearchInNames(lowercaseText, resultIndexes, (int)FolderData::FastSearchContext::Name); break;
+    case FolderData::FastSearchContext::Licences   : MetadataDescriptor::SearchInNames(lowercaseText, resultIndexes, (int)FolderData::FastSearchContext::Licences); break;
     case FolderData::FastSearchContext::Path       : MetadataDescriptor::SearchInPath(lowercaseText, resultIndexes, (int)FolderData::FastSearchContext::Path); break;
     case FolderData::FastSearchContext::Description: MetadataDescriptor::SearchInDescription(lowercaseText, resultIndexes, (int)FolderData::FastSearchContext::Description); break;
     case FolderData::FastSearchContext::Developer  : MetadataDescriptor::SearchInDeveloper(lowercaseText, resultIndexes, (int)FolderData::FastSearchContext::Developer); break;
     case FolderData::FastSearchContext::Publisher  : MetadataDescriptor::SearchInPublisher(lowercaseText, resultIndexes, (int)FolderData::FastSearchContext::Publisher); break;
     case FolderData::FastSearchContext::All        :
     {
-      MetadataDescriptor::SearchInNames(lowercaseText, resultIndexes, (int)FolderData::FastSearchContext::Name); break;
-      MetadataDescriptor::SearchInPath(lowercaseText, resultIndexes, (int)FolderData::FastSearchContext::Path); break;
-      MetadataDescriptor::SearchInDescription(lowercaseText, resultIndexes, (int)FolderData::FastSearchContext::Description); break;
-      MetadataDescriptor::SearchInDeveloper(lowercaseText, resultIndexes, (int)FolderData::FastSearchContext::Developer); break;
-      MetadataDescriptor::SearchInPublisher(lowercaseText, resultIndexes, (int)FolderData::FastSearchContext::Publisher); break;
+      MetadataDescriptor::SearchInNames(lowercaseText, resultIndexes, (int)FolderData::FastSearchContext::Name);
+      MetadataDescriptor::SearchInPath(lowercaseText, resultIndexes, (int)FolderData::FastSearchContext::Path);
+      MetadataDescriptor::SearchInDescription(lowercaseText, resultIndexes, (int)FolderData::FastSearchContext::Description);
+      MetadataDescriptor::SearchInDeveloper(lowercaseText, resultIndexes, (int)FolderData::FastSearchContext::Developer);
+      MetadataDescriptor::SearchInPublisher(lowercaseText, resultIndexes, (int)FolderData::FastSearchContext::Publisher);
       break;
     }
     default: break;
@@ -1391,7 +1392,7 @@ FileData::List SystemManager::SearchTextInGames(FolderData::FastSearchContext co
 
   // Build Item series
   DateTime start;
-  CreateFastSearchCache(resultIndexes, searchableSystems);
+  CreateFastSearchCache(resultIndexes, searchableSystems, context);
   { LOG(LogDebug) << "[Search] Fast lookup cache built in " << ((DateTime() - start).TotalMilliseconds()) << "ms"; }
 
   // Collect result
@@ -1435,17 +1436,19 @@ void SystemManager::SystemSorting()
       mVisibleSystems.Add(system);
 }
 
-void SystemManager::CreateFastSearchCache(const MetadataStringHolder::FoundTextList& resultIndexes, const Array<const SystemData*>& searchableSystems)
+void SystemManager::CreateFastSearchCache(const MetadataStringHolder::FoundTextList& resultIndexes, const Array<const SystemData*>& searchableSystems, FolderData::FastSearchContext context)
+
 {
   // Calculate searchable system hash
   unsigned int hash = 0;
   for(int i = searchableSystems.Count(); --i >= 0; )
   {
     const SystemData& system = *searchableSystems[i];
-    hash = crc32_16bytes(system.FullName().c_str(), system.FullName().size(), hash);
+    const String key = String(system.FullName().c_str()).Append((int)context);
+    hash = crc32_16bytes(key.c_str(), key.size(), hash);
   }
 
-  // Refresh hash?
+  // Refresh hash? if system list OR context change
   if (hash != mFastSearchCacheHash)
   {
     mFastSearchCacheHash = hash;
@@ -1459,8 +1462,9 @@ void SystemManager::CreateFastSearchCache(const MetadataStringHolder::FoundTextL
         int count = 0;
         switch((FolderData::FastSearchContext)resultIndexes[i].Context)
         {
+          case FolderData::FastSearchContext::Name:
+          case FolderData::FastSearchContext::Licences: count = MetadataDescriptor::NameIndexCount(); break;
           case FolderData::FastSearchContext::Path: count = MetadataDescriptor::FileIndexCount(); break;
-          case FolderData::FastSearchContext::Name: count = MetadataDescriptor::NameIndexCount(); break;
           case FolderData::FastSearchContext::Description: count = MetadataDescriptor::DescriptionIndexCount(); break;
           case FolderData::FastSearchContext::Developer: count = MetadataDescriptor::DeveloperIndexCount(); break;
           case FolderData::FastSearchContext::Publisher: count = MetadataDescriptor::PublisherIndexCount(); break;
