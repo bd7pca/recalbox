@@ -9,6 +9,8 @@
 #include "MetadataStringHolder.h"
 #include "hardware/RotationType.h"
 #include "SupportSides.h"
+#include "utils/String.h"
+
 
 //#define _METADATA_STATS_
 
@@ -55,6 +57,10 @@ class MetadataDescriptor
     unsigned int                  mTimeStamp;    //!< Scraping timestamp
     MetadataStringHolder::Index32 mRomFile;      //!< Rom file
     MetadataStringHolder::Index32 mName;         //!< Name as simple string
+    MetadataStringHolder::Index32 mAliases;      //!< Aliasess
+    MetadataStringHolder::Index32 mLicences;     //!< Licences
+
+    // as simple string
     MetadataStringHolder::Index32 mDescription;  //!< Description, multiline text
     MetadataStringHolder::Index32 mImageFile;    //!< Image file
     MetadataStringHolder::Index32 mThumbnailFile;//!< Thumbnail file
@@ -186,6 +192,8 @@ class MetadataDescriptor
       : mTimeStamp(0)
       , mRomFile(0)
       , mName(0)
+      , mAliases(0)
+      , mLicences(0)
       , mDescription(0)
       , mImageFile(0)
       , mThumbnailFile(0)
@@ -241,6 +249,7 @@ class MetadataDescriptor
     MetadataDescriptor(const MetadataDescriptor& source) noexcept
     #ifdef _METADATA_STATS_
       : mName(source.mName),
+        mAlias(source.mSSName),
         mDescription(source.mDescription),
         mImageFile(source.mImageFile),
         mThumbnailFile(source.mThumbnailFile),
@@ -298,6 +307,8 @@ class MetadataDescriptor
       mRomFile       = source.mRomFile      ;
       mRomPath       = source.mRomPath      ;
       mName          = source.mName         ;
+      mAliases       = source.mAliases      ;
+      mLicences      = source.mLicences     ;
       mDescription   = source.mDescription  ;
       mImagePath     = source.mImagePath    ;
       mImageFile     = source.mImageFile    ;
@@ -356,6 +367,8 @@ class MetadataDescriptor
       mRomFile       = source.mRomFile      ;
       mRomPath       = source.mRomPath      ;
       mName          = source.mName         ;
+      mAliases       = source.mAliases      ;
+      mLicences      = source.mLicences     ;
       mDescription   = source.mDescription  ;
       mImagePath     = source.mImagePath    ;
       mImageFile     = source.mImageFile    ;
@@ -440,6 +453,8 @@ class MetadataDescriptor
     [[nodiscard]] Path         RomFolderOnly() const { return sPathHolder.GetPath(mRomPath); }
     [[nodiscard]] Path         RomFileOnly()   const { return sFileHolder.GetPath(mRomFile);        }
     [[nodiscard]] String       Name()          const { return sNameHolder.GetString(mName);                 }
+    [[nodiscard]] String       Aliases()       const { return sNameHolder.GetString(mAliases);              }
+    [[nodiscard]] String       Licences()      const { return sNameHolder.GetString(mLicences);             }
     [[nodiscard]] String       Description()   const { return sDescriptionHolder.GetString(mDescription);   }
     [[nodiscard]] Path         Image()         const { return sPathHolder.GetPath(mImagePath) / sFileHolder.GetString(mImageFile); }
     [[nodiscard]] Path         Thumbnail()     const { return sPathHolder.GetPath(mThumbnailPath) / sFileHolder.GetString(mThumbnailFile); }
@@ -489,6 +504,8 @@ class MetadataDescriptor
 
     [[nodiscard]] String RomAsString()         const { return (sPathHolder.GetPath(mRomPath) / sFileHolder.GetString(mRomFile)).ToString(); }
     [[nodiscard]] String NameAsString()        const { return sNameHolder.GetString(mName);                 }
+    [[nodiscard]] String AliasesAsString()     const { return sNameHolder.GetString(mAliases);              }
+    [[nodiscard]] String LicencesAsString()    const { return sNameHolder.GetString(mLicences);             }
     [[nodiscard]] String EmulatorAsString()    const { return sEmulatorHolder.GetString(mEmulator);         }
     [[nodiscard]] String CoreAsString()        const { return sCoreHolder.GetString(mCore);                 }
     [[nodiscard]] String RatioAsString()       const { return sRatioHolder.GetString(mRatio, "auto"); }
@@ -514,6 +531,16 @@ class MetadataDescriptor
     [[nodiscard]] String LastPatchAsString()   const { return (sPathHolder.GetPath(mLastPatchPath) / sFileHolder.GetString(mLastPatchFile)).ToString(); }
     [[nodiscard]] String RotationAsString()    const { return RotationUtils::StringValue(mRotation); }
     [[nodiscard]] String TotalPlayTimeAsString()  const { return String(mTotalPlayTime);                        }
+
+    [[nodiscard]] String MainAliasOrName() const {
+      if (!Aliases().empty()) {
+        int pos =Aliases().Find(" | ");
+        String alias = Aliases().SubString(0, pos);
+        return alias;
+      }
+      return Name();
+    }
+
 
     /*
      * Setters
@@ -554,6 +581,9 @@ class MetadataDescriptor
     void SetRatio(const String& ratio)             { mRatio        = sRatioHolder.AddString8(ratio);              mDirty = true; }
     void SetGenre(const String& genre)             { mGenre        = sGenreHolder.AddString32(genre);             mDirty = true; }
     void SetName(const String& name)               { mName         = sNameHolder.AddString32(name);               mDirty = true; }
+    void SetAliases(const String& aliases)         { mAliases      = sNameHolder.AddString32(aliases);            mDirty = true; }
+    void SetLicences(const String& licences)       { mLicences     = sNameHolder.AddString32(licences);           mDirty = true; }
+
     void SetDescription(const String& description) { mDescription  = sDescriptionHolder.AddString32(description); mDirty = true; }
     void SetReleaseDate(const DateTime& releasedate)    { mReleaseDate  = (int)releasedate.ToEpochTime();              mDirty = true; }
     void SetDeveloper(const String& developer)     { mDeveloper    = sDeveloperHolder.AddString32(developer);     mDirty = true; }
@@ -625,6 +655,8 @@ class MetadataDescriptor
 
     [[nodiscard]] bool IsDefaultRom()             const { return Default().mRomFile == mRomFile && Default().mRomPath == mRomPath; }
     [[nodiscard]] bool IsDefaultName()            const { return Default().mName == mName;               }
+    [[nodiscard]] bool IsDefaultAliases()         const { return Default().mAliases == mAliases;         }
+    [[nodiscard]] bool IsDefaultLicences()        const { return Default().mLicences == mLicences;       }
     [[nodiscard]] bool IsDefaultEmulator()        const { return Default().mEmulator == mEmulator;       }
     [[nodiscard]] bool IsDefaultCore()            const { return Default().mCore == mCore;               }
     [[nodiscard]] bool IsDefaultRatio()           const { return Default().mRatio == mRatio;           }
@@ -683,6 +715,8 @@ class MetadataDescriptor
 
     [[nodiscard]] MetadataStringHolder::Index32 FileIndex() const { return mRomFile; }
     [[nodiscard]] MetadataStringHolder::Index32 NameIndex() const { return mName; }
+    [[nodiscard]] MetadataStringHolder::Index32 AliasesIndex() const { return mAliases; }
+    [[nodiscard]] MetadataStringHolder::Index32 LicencesIndex() const { return mLicences; }
     [[nodiscard]] MetadataStringHolder::Index32 DescriptionIndex() const { return mDescription; }
     [[nodiscard]] MetadataStringHolder::Index32 DeveloperIndex() const { return mDeveloper; }
     [[nodiscard]] MetadataStringHolder::Index32 PublisherIndex() const { return mPublisher; }
