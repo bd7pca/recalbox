@@ -169,6 +169,7 @@ bool MenuBuilder::EvaluateIdentifier(const String& identifier)
     { "game.isfolder"          , [](MenuBuilder* This) { return This->Context().HasGame() && This->Context().Game()->IsFolder(); } },
     { "game.isreadonly"        , [](MenuBuilder* This) { return This->Context().HasGame() && This->Context().Game()->TopAncestor().ReadOnly(); } },
     { "game.hassavestate"      , [](MenuBuilder* This) { return This->Context().HasGame() && !GameFilesUtils::GetGameSaveStateFiles(*This->Context().Game()).empty(); } },
+    { "game.hasslicences"      , [](MenuBuilder* This) { return This->Context().HasGame() ? This->Context().Game()->Metadata().HasLicences() : false; } },
     { "game.hassoftpatch"      , [](MenuBuilder* This) { return This->Context().HasGame() && !GameFilesUtils::GetSoftPatches(This->Context().Game()).empty(); } },
     { "game.hassoftpatchcore"  , [](MenuBuilder* This) { return This->Context().HasGame() && EmulatorManager::GetGameEmulator(*This->Context().Game()).CoreInfo().Softpatching(); } },
     { "game.hasmediafiles"     , [](MenuBuilder* This) { return This->Context().HasGame() && !GameFilesUtils::GetMediaFiles(*This->Context().Game()).empty(); } },
@@ -757,6 +758,9 @@ void MenuBuilder::AddItem(const InheritableContext& context, const ItemDefinitio
     case MenuItemType::SortGames: { AddList<FileSorts::Sorts>(context, item, MenuDataProvider::GetSortEntries(*Context().System()), mConf.GetSystemSort(*Context().System()), FileSorts::Sorts::FileNameAscending, defaultGrayed); break; }
     case MenuItemType::DecorateGames: { AddMultiList<RecalboxConf::GamelistDecoration>(context, item, mDataProvider.GetDecorationEntries(*Context().System()), defaultGrayed); break; }
     case MenuItemType::HighlightRegion: { AddList<Regions::GameRegions>(context, item, MenuDataProvider::GetRegionEntries(*Context().System()), Regions::Clamp(mConf.GetSystemRegionFilter(*Context().System())), Regions::GameRegions::Unknown, defaultGrayed); break; }
+    case MenuItemType::SearchOtherVersions: { AddAction(context, item, true, defaultGrayed); break; }
+    case MenuItemType::SearchByLicence: { AddAction(context, item, true, defaultGrayed); break; }
+    case MenuItemType::AliasRegionPreferred: { AddList<Regions::GameRegions>(context, item, MenuDataProvider::GetRegionEntries(*Context().System()), Regions::Clamp(mConf.GetSystemAliasPreferredRegion(*Context().System())), Regions::GameRegions::Unknown, defaultGrayed); break; }
     case MenuItemType::RunSaveStates: { AddAction(context, item, true, defaultGrayed); break; }
     case MenuItemType::SetGameToBootOn: { AddSwitch(context, item, Context().Game()->RomPath().ToString() == mConf.GetAutorunGamePath(), defaultGrayed); break; }
     case MenuItemType::DeleteGame: { AddAction(context, item, true, defaultGrayed); break; }

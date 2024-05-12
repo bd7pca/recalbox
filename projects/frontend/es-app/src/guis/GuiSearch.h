@@ -12,14 +12,15 @@
 #include <components/VideoComponent.h>
 #include <themes/MenuThemeData.h>
 #include "systems/SystemManager.h"
+#include "SearchForcedOptions .h"
 
 class GuiSearch : public Gui
                 , public IVirtualKeyboardInterface
                 , private IReleaseGamesImmediately
 {
   public:
-    GuiSearch(WindowManager& window, SystemManager& systemManager, SystemData* system);
-
+    GuiSearch(WindowManager& window, SystemManager& systemManager, SystemData* system, SearchForcedOptions* forcedOptions = nullptr);
+    
     ~GuiSearch() override;
 
     float getButtonGridHeight() const;
@@ -79,8 +80,12 @@ class GuiSearch : public Gui
     std::shared_ptr<ScrollableContainer> mDescContainer;
     std::shared_ptr<TextComponent> mResultDesc;
     std::shared_ptr<OptionListComponent<FolderData::FastSearchContext>> mSearchChoices;
-    FileData::List mSearchResults;
     SystemData* mSystemData;
+    FileData::List mSearchResults;
+    String  mForcedSearch;
+    FolderData::FastSearchContext mForcedContext = FolderData::FastSearchContext::Name;
+    bool mForcedOptions;
+
 
     //! Just-open flag
     bool mJustOpen;
