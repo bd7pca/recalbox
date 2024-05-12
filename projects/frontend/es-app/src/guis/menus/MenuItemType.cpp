@@ -250,6 +250,8 @@ static const HashMap<String, MenuItemType> sStringToItemType
   { "DownloadSystemGames",          MenuItemType::DownloadSystemGames },
   { "JumpToLetter",                 MenuItemType::JumpToLetter },
   { "SearchInSystem",               MenuItemType::SearchInSystem },
+  { "SearchOtherVersion",           MenuItemType::SearchOtherVersions },
+  { "SearchByLicence",              MenuItemType::SearchByLicence },
   { "SortGames",                    MenuItemType::SortGames },
   { "DecorateGames",                MenuItemType::DecorateGames },
   { "HighlightRegion",              MenuItemType::HighlightRegion },

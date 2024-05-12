@@ -162,6 +162,7 @@ class FolderData : public FileData
     {
         Path,
         Name,
+        Licences,
         Description,
         Developer,
         Publisher,
@@ -598,6 +599,9 @@ class FolderData : public FileData
      */
     void LookupGamesFromName(const MetadataStringHolder::IndexAndDistance& index, FileData::List& games) const;
 
+    void LookupGamesFromAliases(const MetadataStringHolder::IndexAndDistance& index, FileData::List& games) const;
+    void LookupGamesFromLicences(const MetadataStringHolder::IndexAndDistance& index, FileData::List& games) const;
+
     /*!
      * @brief Lookup games whose description index matches one of the given indexes
      * @param index Index to seek into
@@ -628,6 +632,8 @@ class FolderData : public FileData
 
     void BuildFastSearchSeriesPath(FastSearchItemSerie& into) const;
     void BuildFastSearchSeriesName(FastSearchItemSerie& into) const;
+    void BuildFastSearchSeriesAliases(FolderData::FastSearchItemSerie& into) const;
+    void BuildFastSearchSeriesLicences(FolderData::FastSearchItemSerie& into) const;
     void BuildFastSearchSeriesDescription(FastSearchItemSerie& into) const;
     void BuildFastSearchSeriesDeveloper(FastSearchItemSerie& into) const;
     void BuildFastSearchSeriesPublisher(FastSearchItemSerie& into) const;

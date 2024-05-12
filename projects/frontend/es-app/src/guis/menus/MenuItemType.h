@@ -249,6 +249,8 @@ enum class MenuItemType
   DownloadSystemGames,
   JumpToLetter,
   SearchInSystem,
+  SearchOtherVersions,
+  SearchByLicence,
   SortGames,
   DecorateGames,
   HighlightRegion,
