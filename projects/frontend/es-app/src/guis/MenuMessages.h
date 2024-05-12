@@ -240,6 +240,9 @@ class MenuMessages
     #define MENUMESSAGE_GAMELISTOPTION_DELETE_SCREENSHOT_MSG "This option deletes the selected screenshot."
     #define MENUMESSAGE_GAMELISTOPTION_BOOT_GAME_MSG "This option allows you to select the current game to boot on it directly when you turn on your Recalbox. Don't forget to enable the boot on game option!"
     #define MENUMESSAGE_GAMELISTOPTION_DOWNLOAD_GAMES_MSG "This option allows you to download games for the current system."
+    #define MENUMESSAGE_GAMELISTOPTION_SEARCH_OTHER_VERSIONS_MSG "This option allows search other versions of a game."
+    #define MENUMESSAGE_GAMELISTOPTION_SEARCH_BY_LICENCE_MSG "This option allows search others games with the same licence."
+    #define MENUMESSAGE_GAMELISTOPTION_DOWNLOAD_GAMES_MSG "This option allows you to download games for the current system."
     #define MENUMESSAGE_GAMELISTOPTION_SEARCH_GAMES_MSG "This option allows you to search games specifically in the current system only."
     #define MENUMESSAGE_GAMELISTOPTION_MAIN_MENU_MSG "Shows the main menu."
 
