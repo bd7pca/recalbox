@@ -44,6 +44,9 @@ as release notes for end user on a Recalbox upgrade.
 - Add new port Julius (port of Caesar III)
 - Add new port Corsix-TH (port of Theme Hospital)
 - Add AppleWin libretro core in Apple II system
+- Add new aliases and licences
+- Add new search aliases or licences
+- Add new sort groupy by alias
 
 ### Improvements
 - Add gamelist decoration on the right side: regions flags, genre, players & support number

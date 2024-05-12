@@ -17,7 +17,7 @@
 
 #define TITLE_HEIGHT (mTitle->getFont()->getLetterHeight() + Renderer::Instance().DisplayHeightAsFloat()*0.0437f )
 
-GuiSearch::GuiSearch(WindowManager& window, SystemManager& systemManager, SystemData* system)
+GuiSearch::GuiSearch(WindowManager& window, SystemManager& systemManager, SystemData* system, SearchForcedOptions* forcedOptions)
   : Gui(window)
   , mSystemManager(systemManager)
   , mBackground(window, Path(":/frame.png"))
@@ -25,8 +25,17 @@ GuiSearch::GuiSearch(WindowManager& window, SystemManager& systemManager, System
   , mMenuTheme(ThemeManager::Instance().Menu())
   , mList(nullptr)
   , mSystemData(system)
+  , mForcedOptions(false)
   , mJustOpen(true)
 {
+  if (forcedOptions != nullptr)
+  {
+    mForcedOptions = true;
+    mForcedSearch = forcedOptions->mSearchText;
+    mForcedContext = forcedOptions->mContext;
+    mJustOpen = false;
+  }
+
   addChild(&mBackground);
   addChild(&mGrid);
 
@@ -40,34 +49,70 @@ GuiSearch::GuiSearch(WindowManager& window, SystemManager& systemManager, System
   setPosition((Renderer::Instance().DisplayWidthAsFloat() - mSize.x()) / 2,
               (Renderer::Instance().DisplayHeightAsFloat() - mSize.y()) / 2);
 
-  PopulateGrid("");
+  PopulateGrid(mForcedOptions ? mForcedSearch : String::Empty);
 }
 
 void GuiSearch::initGridsNStuff()
 {
   //init Title
+  std::string title = _("SEARCH") + " : ";
+
+  if (mForcedOptions)
+  {
+    switch(mForcedContext)
+    {
+      case FolderData::FastSearchContext::Licences:
+      case FolderData::FastSearchContext::Path:
+      case FolderData::FastSearchContext::Name:
+      case FolderData::FastSearchContext::Description:
+      case FolderData::FastSearchContext::Developer:
+      case FolderData::FastSearchContext::Publisher:
+      case FolderData::FastSearchContext::All:
+      default: break;
+    }
+  }
+
   mTitle = std::make_shared<TextComponent>(mWindow, _("SEARCH") + " : ", mMenuTheme.Text().font,
                                            mMenuTheme.Text().color, TextAlignment::Right);
+
   mGrid.setEntry(mTitle, Vector2i(0, 0), false, true, Vector2i(1, 1));
 
   //init search textfield
   mSearch = std::make_shared<TextEditComponent>(mWindow);
-  mGrid.setEntry(mSearch, Vector2i(0, 1), false, true, Vector2i(3, 1));
+  if (!mForcedOptions)
+  {
+    mGrid.setEntry(mSearch, Vector2i(0, 1), false, true, Vector2i(3, 1));
+  }
 
   //init search option selector
-  mSearchChoices = std::make_shared<OptionListComponent<FolderData::FastSearchContext> >(mWindow, _("SEARCH BY"), false);
+  mSearchChoices = std::make_shared<OptionListComponent<FolderData::FastSearchContext> >(mWindow, _("SEARCH BY"),
+                                                                                         false);
+  FolderData::FastSearchContext currentSearch = FolderData::FastSearchContext::Name;
 
-  mSearchChoices->add(_("Name"), FolderData::FastSearchContext::Name, true);
-  mSearchChoices->add(_("Description"), FolderData::FastSearchContext::Description, false);
-  mSearchChoices->add(_("DEVELOPER"), FolderData::FastSearchContext::Developer, false);
-  mSearchChoices->add(_("PUBLISHER"), FolderData::FastSearchContext::Publisher, false);
-  mSearchChoices->add(_("FILENAME"), FolderData::FastSearchContext::Path, false);
-  mSearchChoices->add(_("ALL"), FolderData::FastSearchContext::All, false);
+  mSearchChoices->add(_("Name"), FolderData::FastSearchContext::Name,
+                      currentSearch == FolderData::FastSearchContext::Name);
+  mSearchChoices->add(_("Description"), FolderData::FastSearchContext::Description,
+                      currentSearch == FolderData::FastSearchContext::Description);
+  mSearchChoices->add(_("DEVELOPER"), FolderData::FastSearchContext::Developer,
+                      currentSearch == FolderData::FastSearchContext::Developer);
+  mSearchChoices->add(_("PUBLISHER"), FolderData::FastSearchContext::Publisher,
+                      currentSearch == FolderData::FastSearchContext::Publisher);
+  mSearchChoices->add(_("FILENAME"), FolderData::FastSearchContext::Path,
+                      currentSearch == FolderData::FastSearchContext::Path);
+  mSearchChoices->add(_("LICENCE"), FolderData::FastSearchContext::Licences,
+                      currentSearch == FolderData::FastSearchContext::Licences);
+  mSearchChoices->add(_("ALL"), FolderData::FastSearchContext::All,
+                      currentSearch == FolderData::FastSearchContext::All);
 
-  mSearchChoices->setChangedCallback([this]{
-    mGrid.setColWidthPerc(1, mSearchChoices->getSize().x() / mSize.x());
-  });
-  mGrid.setEntry(mSearchChoices, Vector2i(1, 0), false, true, Vector2i(1, 1));
+  mSearchChoices->setChangedCallback([this]
+                                     {
+                                       mGrid.setColWidthPerc(1, mSearchChoices->getSize().x() / mSize.x());
+                                     });
+
+  if (!mForcedOptions)
+  {
+    mGrid.setEntry(mSearchChoices, Vector2i(1, 0), false, true, Vector2i(1, 1));
+  }
 
   //init big center grid with List and Meta
   mGridMeta = std::make_shared<ComponentGrid>(mWindow, Vector2i(4, 3));
@@ -174,7 +219,7 @@ bool GuiSearch::ProcessInput(const class InputCompactEvent & event)
     Close();
     return true;
   }
-  if (event.R1Released())
+  if (event.R1Released() && !mForcedOptions)
   {
     mWindow.pushGui(new GuiArcadeVirtualKeyboard(mWindow, _("SEARCH"), mSearch->getValue(), this));
     return true;
@@ -217,7 +262,7 @@ bool GuiSearch::ProcessInput(const class InputCompactEvent & event)
     }
   }
 
-  if (event.AnyLeftPressed() || event.AnyRightPressed()) return mSearchChoices->ProcessInput(event);
+  if ((event.AnyLeftPressed() || event.AnyRightPressed()) && !mForcedOptions) return mSearchChoices->ProcessInput(event);
 
   return Component::ProcessInput(event);
 }
@@ -293,7 +338,33 @@ void GuiSearch::PopulateGrid(const String& search)
 
   if (search.length()>2)
   {
-    mSearchResults =  mSystemManager.SearchTextInGames(mSearchChoices->getSelected(), search, 100, mSystemData);
+    if (mForcedOptions)
+    {
+      FileData::List results = mSystemManager.SearchTextInGames(mForcedContext, search, 100, nullptr);
+      for (auto& game : results) {
+        if (FolderData::FastSearchContext::Name == mForcedContext && game->Metadata().MainAliasOrName() == search)
+          mSearchResults.Add(game);
+        else  if (FolderData::FastSearchContext::Licences == mForcedContext)
+        {
+          String gameLicences = game->Metadata().Licences();
+          if (gameLicences == search)
+          {
+            mSearchResults.Add(game);
+            continue;
+          }
+          for (auto& licence: game->Metadata().Licences().Split(" | "))
+          {
+            if (licence == search)
+            {
+              mSearchResults.Add(game);
+              continue;
+            }
+          }
+        }
+      }
+    }
+    else mSearchResults = mSystemManager.SearchTextInGames(mSearchChoices->getSelected(), search, 100, mSystemData);
+
     if (!mSearchResults.Empty())
     {
       mText->setValue("");
