@@ -16,6 +16,9 @@ as release notes for end user on a Recalbox upgrade.
 - Reintroduced Favorites on top of gamelist as an option
 - Add new menu to hide systems individually
 - Add VVVVVV port
+- Add new aliases and licences
+- Add new search aliases or licences
+- Add new sort groupy by alias
 - Bump retroarch to 1.19.1
 - Bump xone (xbox joystick driver)
 - Bump nvidia drivers
