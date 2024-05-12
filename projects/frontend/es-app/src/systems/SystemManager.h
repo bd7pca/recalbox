@@ -438,10 +438,12 @@ class SystemManager : private INoCopy // No copy allowed
      * @param resultIndexes Index to get context from
      * @param searchableSystems Searchable systems
      */
-    void CreateFastSearchCache(const MetadataStringHolder::FoundTextList& resultIndexes, const Array<const SystemData*>& searchableSystems);
+    void CreateFastSearchCache(const MetadataStringHolder::FoundTextList& resultIndexes, const Array<const SystemData*>& searchableSystems, FolderData::FastSearchContext context);
 
     //! Remove all cache
     void DeleteFastSearchCache();
+
+    FileData::List SearchFullMatchInGames(FolderData::FastSearchContext context, const String& text, int maxglobal, const SystemData* targetSystem);
 
     /*!
      * @brief Called when a game has been deleted

@@ -93,6 +93,9 @@ class FileData
     //! Metadata
     MetadataDescriptor mMetadata;
 
+    bool mHasOtherVersions = false;
+    String mWantedAliasRegion = "ss";
+
     //! Get properties from the given path
     static InternalProperties BuildProperties(const Path& path);
 
@@ -130,6 +133,8 @@ class FileData
     [[nodiscard]] inline bool IsFolderOnly() const { return mType == ItemType::Folder; }
     [[nodiscard]] inline bool IsRoot() const { return mType == ItemType::Root; }
     [[nodiscard]] inline bool IsTopMostRoot() const { return mType == ItemType::Root && mParent == nullptr; }
+    [[nodiscard]] inline bool HasOtherVersion() const { return mHasOtherVersions ; }
+    [[nodiscard]] inline String GetWantedAliasRegion() const { return mWantedAliasRegion ; }
 
     /*
      * Setters
@@ -137,6 +142,12 @@ class FileData
 
     inline void SetParent(FolderData* parent) { mParent = parent; }
 
+    inline void SetHasOtherVersions(bool hasOtherVersions) { mHasOtherVersions = hasOtherVersions; }
+    inline void SetWantedAliasRegion(String wantedAliasRegion) { mWantedAliasRegion = wantedAliasRegion; }
+    /*!
+     * Get Thumbnail path if there is one, or Image path.
+     * @return file path (may be empty)
+     */
     /*!
      * Get Thumbnail path if there is one, or Image path.
      * @return file path (may be empty)
