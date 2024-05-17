@@ -45,6 +45,7 @@ as release notes for end user on a Recalbox upgrade.
 - Fix MSU support for libretro-genesisplusgx
 - Add new port Corsix-TH (port of Theme Hospital)
 - Add new port Julius (port of Caesar III)
+- Add new port Openlara (port of Tomb Raider)
 
 ### Improvements
 - Add gamelist decoration on the right side: regions flags, genre, players & support number

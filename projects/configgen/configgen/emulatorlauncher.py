@@ -141,24 +141,25 @@ def getGenerator(emulator):
         module = __import__("configgen.generators.frotz.frotzGenerator", fromlist=["FrotzGenerator"])
         generatorClass = getattr(module, "FrotzGenerator")
         return generatorClass()
-    elif emulator == "rb5000":
-        module = __import__("configgen.generators.rb5000.rb5000Generator", fromlist=["RB5000Generator"])
-        generatorClass = getattr(module, "RB5000Generator")
-        return generatorClass()
-    elif emulator == "vvvvvv":
-        module = __import__("configgen.generators.vvvvvv.vvvvvvGenerator", fromlist=["VvvvvvGenerator"])
-        generatorClass = getattr(module, "VvvvvvGenerator")
     elif emulator == "corsixth":
         module = __import__("configgen.generators.corsixth.corsixthGenerator", fromlist=["CorsixTHGenerator"])
         generatorClass = getattr(module, "CorsixTHGenerator")
         return generatorClass()
-    elif emulator == "xemu":
-        module = __import__("configgen.generators.xemu.xemuGenerator", fromlist=["XemuGenerator"])
-        generatorClass = getattr(module, "XemuGenerator")
-        return generatorClass()
     elif emulator == "julius":
         module = __import__("configgen.generators.julius.juliusGenerator", fromlist=["JuliusGenerator"])
         generatorClass = getattr(module, "JuliusGenerator")
+        return generatorClass()
+    elif emulator == "openlara":
+        module = __import__("configgen.generators.openlara.openlaraGenerator", fromlist=["OpenlaraGenerator"])
+        generatorClass = getattr(module, "OpenlaraGenerator")
+        return generatorClass()
+    elif emulator == "vvvvvv":
+        module = __import__("configgen.generators.vvvvvv.vvvvvvGenerator", fromlist=["VvvvvvGenerator"])
+        generatorClass = getattr(module, "VvvvvvGenerator")
+        return generatorClass()
+    elif emulator == "xemu":
+        module = __import__("configgen.generators.xemu.xemuGenerator", fromlist=["XemuGenerator"])
+        generatorClass = getattr(module, "XemuGenerator")
         return generatorClass()
     else:
         print("Missing generator for {}".format(emulator))
