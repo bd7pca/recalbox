@@ -50,6 +50,7 @@ as release notes for end user on a Recalbox upgrade.
 - Add AppleWin libretro core in Apple II system
 - Add libretro dolphin
 - Add Dolphin standalone for rpi4 and rpi5
+- Add new port Openlara (port of Tomb Raider)
 
 ### Improvements
 - Add gamelist decoration on the right side: regions flags, genre, players & support number
