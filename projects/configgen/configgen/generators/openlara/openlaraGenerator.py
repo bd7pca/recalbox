@@ -1,0 +1,41 @@
+from typing import Dict
+
+from configgen.Command import Command
+import configgen.recalboxFiles as recalboxFiles
+from configgen.Emulator import Emulator
+from configgen.generators.Generator import Generator
+from configgen.controllers.controller import ControllerPerPlayer
+from configgen.settings.keyValueSettings import keyValueSettings
+
+
+class OpenlaraGenerator(Generator):
+
+    def generate(self, system: Emulator, playersControllers: ControllerPerPlayer, recalboxOptions: keyValueSettings, args) -> Command:
+
+        """
+        Load, override keys and save back emulator's configuration file
+        This way, any modification is kept across emulator launches
+        """
+
+        # Create the config file if it doesn't exist first, avoiding a bug on first play
+        import os
+        if not os.path.exists(recalboxFiles.openlaraControllersFile):
+            with open(recalboxFiles.openlaraControllersFile, 'w') as file:
+                pass
+
+        # Generate game controller database
+        with open(recalboxFiles.openlaraControllersFile, "w") as f:
+            for controller in playersControllers.values():
+                f.write(controller.generateSDLGameDBLine() + '\n')
+
+        import os
+        romName = os.path.dirname(args.rom)
+
+        # Command line arguments
+        commandArray = [recalboxFiles.recalboxBins[system.Emulator],
+            "-d", "\"" + romName + "\""]
+
+        # Add extra arguments
+        if system.HasArgs: commandArray.extend(system.Args)
+
+        return Command(videomode=system.VideoMode, array=commandArray, env={"SDL_VIDEO_GL_DRIVER": "/usr/lib/libGLESv2.so", "SDL_VIDEO_EGL_DRIVER": "/usr/lib/libEGL.so"})
