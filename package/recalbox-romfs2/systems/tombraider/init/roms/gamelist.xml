@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<gameList>
+	<provider>
+		<System>PC Dos</System>
+		<software>Skraper</software>
+		<database>ScreenScraper.fr</database>
+		<web>http://www.screenscraper.fr</web>
+	</provider>
+	<game id="" source="ScreenScraper.fr">
+		<path>tombraider.exe</path>
+		<name>Tomb Raider</name>
+		<desc>In Tomb Raider, the player controls the female archaeologist Lara Croft, in search for the three mysterious Scion artefacts across the world. The game is presented in third person perspective. Lara is always visible and the camera follows the action from behind or over her shoulder. The world she inhabits is fully drawn in three dimensions and characterized by its cubic nature. Ledges, walls and ceilings mostly sit at 90 degrees to each other, but sometimes feature sloping planes.
+The object of Tomb Raider is to guide Lara through a series of tombs and other locations in search of treasures and artefacts. On the way, she must kill dangerous animals and other creatures, while collecting objects and solving puzzles to gain access to an ultimate prize, usually a powerful artefact. Gunplay is restricted to the killing of various animals that appear throughout each stage, although occasionally Lara may be faced with a human opponent. Instead the emphasis lies on solving puzzles and performing trick jumps to complete each level.</desc>
+		<releasedate>19961122T000000</releasedate>
+		<developer>Core Design Ltd.</developer>
+		<publisher>Eidos Interactive</publisher>
+	</game>
+</gameList>
