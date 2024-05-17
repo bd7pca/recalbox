@@ -44,6 +44,7 @@ as release notes for end user on a Recalbox upgrade.
 - Add original xbox emulator (xemu)
 - Add new Atari core, HatariB set as new default emulator for Atari ST(E)/Mega ST(E)/TT/Falcon
 - Add AppleWin libretro core in Apple II system
+- Add new port Openlara (port of Tomb Raider)
 
 ### Improvements
 - Add gamelist decoration on the right side: regions flags, genre, players & support number
