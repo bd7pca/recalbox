@@ -1,12 +1,8 @@
 #!/usr/bin/env python
-from pathlib import Path
-
 import pytest
 
 import configgen.emulatorlauncher as emulatorlauncher
 from configgen.Emulator import Emulator
-from configgen.generators.libretro import libretroConfigurations
-from configgen.settings.keyValueSettings import keyValueSettings
 
 
 class FakeArguments:
@@ -56,11 +52,12 @@ class FakeArguments:
 @pytest.mark.parametrize(
     'emulator',
     [
-        "libretro", "mupen64plus", "reicast",    "dolphin",      "ppsspp",
-        "amiberry", "daphne",      "scummvm",    "dosbox",       "advancemame",
-        "simcoupe", "gsplus",      "oricutron",  "linapple",     "kodi",
-        "fba2x",    "moonlight",   "vice",       "pcsx_rearmed", "openbor",
-        "solarus",  "pisnes",      "supermodel", "julius"
+        "libretro", "advancemame", "amiberry",    "corsixth",     "daphne",
+        "dolphin",  "dosbox",      "duckstation", "fba2x",        "gsplus",
+        "julius",   "kodi",        "linapple",    "moonlight",    "mupen64plus",
+        "openbor",  "openlara",    "oricutron",   "pcsx_rearmed", "pisnes",
+        "ppsspp",   "reicast",     "scummvm",     "sdlpop",       "simcoupe",
+        "solarus",  "supermodel",  "vice"
     ],
 )
 def test_getGenerator(emulator):
@@ -87,4 +84,3 @@ def test_main(mocker):
     arguments = FakeArguments()
     rc, wait = emulatorlauncher.main(arguments)
     assert rc < 0
-

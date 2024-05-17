@@ -47,6 +47,7 @@ as release notes for end user on a Recalbox upgrade.
 - Add new port Julius (port of Caesar III)
 - Add Sega ST-V virtual system
 - Add libretro-dice for machines without any type of CPU
+- Add new port Openlara (port of Tomb Raider)
 
 ### Improvements
 - Add gamelist decoration on the right side: regions flags, genre, players, support number & sypport types
