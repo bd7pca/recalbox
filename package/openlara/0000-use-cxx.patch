@@ -1,0 +1,35 @@
+--- a/src/platform/sdl2/Makefile	2024-04-23 11:06:12
++++ b/src/platform/sdl2/Makefile	2024-04-28 19:14:42
+@@ -2,18 +2,26 @@
+      ../../libs/stb_vorbis/stb_vorbis.c \
+      ../../libs/minimp3/minimp3.cpp \
+      ../../libs/tinf/tinflate.c
+-CC=g++
++CXX=$(HOST_CXX)
+
+-SDL_CFLAGS := $(shell sdl2-config --cflags)
+-SDL_LDFLAGS := $(shell sdl2-config --libs)
++SDL_CFLAGS := $(shell $(STAGING_DIR)/usr/bin/sdl2-config --cflags)
++SDL_LDFLAGS := $(shell $(STAGING_DIR)/usr/bin/sdl2-config --libs)
+
+-CFLAGS+=-DSDL2_GLES -D_GAPI_GLES2 -std=c++11 -O3 -fno-exceptions -fno-rtti -ffunction-sections -fdata-sections -Wl,--gc-sections -D__SDL2__ $(SDL_CFLAGS) -Wall
+-LDFLAGS+=-lGLESv2 -lEGL -lm -lrt -lpthread -lasound -ludev $(SDL_LDFLAGS)
++ifeq ($(BACKEND),gles2)
++	CXXFLAGS+=-DSDL2_GLES -D_GAPI_GLES2 -std=c++11 $(SDL_CFLAGS) -O3 -fno-exceptions -fno-rtti -ffunction-sections -fdata-sections -Wl,--gc-sections -DNDEBUG -D__SDL2__
++	LDFLAGS+=$(SDL_LDFLAGS) -lGLESv2 -lEGL -lm -lrt -lpthread -lasound -ludev
++else ifeq ($(BACKEND),gles3)
++	CXXFLAGS+=-DSDL2_GLES -std=c++11 $(SDL_CFLAGS) -O3 -fno-exceptions -fno-rtti -ffunction-sections -fdata-sections -Wl,--gc-sections -DNDEBUG -D__SDL2__
++	LDFLAGS+=$(SDL_LDFLAGS) -lGLESv2 -lEGL -lm -lrt -lpthread -lasound -ludev
++else ifeq ($(BACKEND),gl)
++	CXXFLAGS+=-std=c++11 $(SDL_CFLAGS) -O3 -fno-exceptions -fno-rtti -ffunction-sections -fdata-sections -Wl,--gc-sections -DNDEBUG -D__SDL2__ -D_SDL2_OPENGL
++	LDFLAGS+=$(SDL_LDFLAGS) -lGL -lm -lrt -lpthread -lasound -ludev
++endif
+
+ INCLUDES+=-I../../
+
+ openlara :
+-	$(CC) $(INCLUDES) $(CFLAGS) $(LDFLAGS) $(SRCS) -o $@
++	$(CXX) $(CXXFLAGS) $(SRCS) $(INCLUDES) -o $@ $(LDFLAGS)
+
+ install : openlara
+ 	install -d $(DESTDIR)$(PREFIX)/bin/
