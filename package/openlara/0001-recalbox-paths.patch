@@ -1,0 +1,30 @@
+--- a/src/platform/sdl2/main.cpp	2024-05-15 21:08:05
++++ b/src/platform/sdl2/main.cpp	2024-05-16 00:08:24
+@@ -529,7 +529,7 @@
+     }
+ 
+     int w, h;
+-    SDL_GameControllerAddMappingsFromFile("gamecontrollerdb.txt");
++    SDL_GameControllerAddMappingsFromFile("/recalbox/share/system/configs/openlara/gamecontrollerdb.txt");
+     SDL_Init(SDL_INIT_VIDEO|SDL_INIT_AUDIO|SDL_INIT_EVENTS|SDL_INIT_GAMECONTROLLER|SDL_INIT_HAPTIC);
+ 
+     SDL_GetCurrentDisplayMode(0, &sdl_displaymode);
+@@ -562,16 +562,12 @@
+ 
+     SDL_ShowCursor(SDL_DISABLE);
+ 
+-    const char *home;
+-    if (!(home = getenv("HOME")))
+-        home = getpwuid(getuid())->pw_dir;
+-    strcat(cacheDir, home);
+-    strcat(cacheDir, "/.openlara/");
++    strcat(cacheDir, "/recalbox/share/system/configs/openlara/");
+ 
+     struct stat st = {0};
+     if (stat(cacheDir, &st) == -1 && mkdir(cacheDir, 0777) == -1)
+         cacheDir[0] = 0;
+-    strcpy(saveDir, cacheDir);
++    strcat(saveDir, "/recalbox/share/saves/tombraider/");
+ 
+     timeval t;
+     gettimeofday(&t, NULL);
