@@ -55,11 +55,11 @@ class FakeArguments:
 @pytest.mark.parametrize(
     'emulator',
     [
-        "libretro", "mupen64plus", "reicast",   "dolphin",      "ppsspp",
-        "amiberry", "daphne",      "scummvm",   "dosbox",       "advancemame",
-        "simcoupe", "gsplus",      "oricutron", "linapple",     "kodi",
-        "fba2x",    "moonlight",   "vice",      "pcsx_rearmed", "openbor",
-        "solarus",  "pisnes",      "supermodel"
+        "libretro", "mupen64plus", "reicast",    "dolphin",      "ppsspp",
+        "amiberry", "daphne",      "scummvm",    "dosbox",       "advancemame",
+        "simcoupe", "gsplus",      "oricutron",  "linapple",     "kodi",
+        "fba2x",    "moonlight",   "vice",       "pcsx_rearmed", "openbor",
+        "solarus",  "pisnes",      "supermodel", "openlara"
     ],
 )
 def test_getGenerator(emulator):
