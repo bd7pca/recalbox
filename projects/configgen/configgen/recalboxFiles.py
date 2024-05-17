@@ -41,6 +41,7 @@ recalboxBins =\
     'moonlight'   : '/usr/bin/moonlight',
     'mupen64plus' : '/usr/bin/mupen64plus',
     'openbor'     : '/usr/bin/OpenBOR',
+    'openlara'    : '/usr/bin/openlara',
     'oricutron'   : '/usr/bin/oricutron/oricutron',
     'pcsx_rearmed': '/usr/bin/pcsx_rearmed',
     'pcsx2'       : '/usr/bin/PCSX2/PCSX2',
@@ -190,3 +191,5 @@ sdlpopControllersFile = CONF + '/sdlpop/gamecontrollerdb.txt'
 xemuConfig = CONF + '/xemu/xemu.toml'
 
 solarusControllersFile = HOME + '/.config/solarus/gamecontrollerdb.txt'
+
+openlaraControllersFile = CONF + '/openlara/gamecontrollerdb.txt'
