@@ -58,6 +58,7 @@ as release notes for end user on a Recalbox upgrade.
   - add preinstalled game in favorite list or even hide them individually
 - Added options into configgen for Amiga systems
 - Force analog mode on Naomi, Naomi GD and Naomi 2
+- Add rumble option in frontend
 
 ### Fixes
 - Fix hidden and/or empty being shown after some user operations
