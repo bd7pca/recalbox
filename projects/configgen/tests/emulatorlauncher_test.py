@@ -59,7 +59,7 @@ class FakeArguments:
         "amiberry", "daphne",      "scummvm",    "dosbox",       "advancemame",
         "simcoupe", "gsplus",      "oricutron",  "linapple",     "kodi",
         "fba2x",    "moonlight",   "vice",       "pcsx_rearmed", "openbor",
-        "solarus",  "pisnes",      "supermodel", "openlara"
+        "solarus",  "pisnes",      "supermodel", "openlara", "julius"
     ],
 )
 def test_getGenerator(emulator):
