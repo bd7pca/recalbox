@@ -49,6 +49,9 @@ void MenuPads::BuildMenuItems()
   // Pad OSD type
   AddList<RecalboxConf::PadOSDType>(_("PAD OSD TYPE"), (int)Components::PadOSDType, this, GetPadOSDType(), RecalboxConf::Instance().GetPadOSDType(), RecalboxConf::PadOSDType::Snes, _(MENUMESSAGE_CONTROLLER_PADOSDTYPE_HELP_MSG));
 
+  // Rumble
+  AddSwitch(_("RUMBLE"), RecalboxConf::Instance().GetControllersRumble(), (int)Components::Rumble, this, _(MENUMESSAGE_CONTROLLER_RUMBLE_HELP_MSG));
+
   // Pad list
   for(int i = 0; i < Input::sMaxInputDevices; ++i)
   {
@@ -204,6 +207,8 @@ void MenuPads::MenuSwitchChanged(const ItemSwitch& item, bool& status, int id)
     RecalboxConf::Instance().SetPadOSD(status).Save();
   if ((Components)id == Components::AutoPairOnBoot)
     RecalboxConf::Instance().SetAutoPairOnBoot(status).Save();
+  if ((Components)id == Components::Rumble)
+    RecalboxConf::Instance().SetControllersRumble(status).Save();
 }
 
 void MenuPads::MenuSingleChanged(ItemSelectorBase<RecalboxConf::PadOSDType>& item, int id, int index, const RecalboxConf::PadOSDType& value)
