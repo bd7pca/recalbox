@@ -157,6 +157,10 @@ def getGenerator(emulator):
         module = __import__("configgen.generators.openlara.openlaraGenerator", fromlist=["OpenlaraGenerator"])
         generatorClass = getattr(module, "OpenlaraGenerator")
         return generatorClass()
+    elif emulator == "julius":
+        module = __import__("configgen.generators.julius.juliusGenerator", fromlist=["JuliusGenerator"])
+        generatorClass = getattr(module, "JuliusGenerator")
+        return generatorClass()
     else:
         print("Missing generator for {}".format(emulator))
         raise ValueError
