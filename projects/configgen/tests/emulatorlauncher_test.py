@@ -59,7 +59,11 @@ class FakeArguments:
         "amiberry", "daphne",      "scummvm",    "dosbox",       "advancemame",
         "simcoupe", "gsplus",      "oricutron",  "linapple",     "kodi",
         "fba2x",    "moonlight",   "vice",       "pcsx_rearmed", "openbor",
+<<<<<<< HEAD
         "solarus",  "pisnes",      "supermodel", "openlara"
+=======
+        "solarus",  "pisnes",      "supermodel", "julius"
+>>>>>>> 45ab5fd150 (feat(cores): add standalone julius)
     ],
 )
 def test_getGenerator(emulator):
