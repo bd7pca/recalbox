@@ -261,18 +261,6 @@ void ViewController::goToGameList(SystemData* system)
     mCamera.translation().x() = -position;
 	}
 
-	if (mInvalidGameList[system])
-	{
-		mInvalidGameList[system] = false;
-    if (!ForceGamelistViewRecreation(system))
-    {
-      // if listview has been reload due to last game has been deleted,
-      // we have to stop the previous goToGameList process because current
-      // system will no longer exists in the available list
-      return;
-    }
-	}
-
   ChangeView(ViewType::GameList, system);
 	playViewTransition();
 
@@ -717,7 +705,6 @@ ISimpleGameListView* ViewController::GetOrCreateGamelistView(SystemData* system,
   view->DoInitialize();
 
 	mGameListViews[system] = view;
-	mInvalidGameList[system] = false;
 
   if (reorder) ReorderGamelistViewBeforeMoving(system, Move::None);
 
@@ -862,21 +849,17 @@ void ViewController::Render(const Transform4x4f& parentTrans)
 	}
 }
 
-void ViewController::InvalidateGamelist(const SystemData* system)
+void ViewController::InvalidateGamelist(SystemData* system)
 {
-	for (auto& mGameListView : mGameListViews)
-		if (system == (mGameListView.first))
-		{
-			mInvalidGameList[mGameListView.first] = true;
-			break;
-		}
+  ISimpleGameListView** view = mGameListViews.try_get(system);
+  if (view != nullptr) (*view)->Invalidate();
 }
 
 void ViewController::InvalidateAllGamelistsExcept(const SystemData* systemExclude)
 {
-	for (auto& mGameListView : mGameListViews)
-		if (systemExclude != (mGameListView.first))
-			mInvalidGameList[mGameListView.first] = true;
+	for (auto& gameListView : mGameListViews)
+    if (gameListView.first != systemExclude)
+      gameListView.second->Invalidate();
 }
 
 bool ViewController::CollectHelpItems(Help& help)
