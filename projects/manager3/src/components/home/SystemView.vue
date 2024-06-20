@@ -63,8 +63,9 @@
   </div>
   <div class="informations">
     <AnimatedLines
-      v-if="currentState.currentSystem && colors"
-      :colors="colors"
+      v-if="currentState.currentSystem"
+      :colors="currentState.currentSystem.metaData.colors[emulationstation['theme.region'].value]
+      ?? currentState.currentSystem.metaData.colors.eu"
     />
     <OverlayMessage
       background
