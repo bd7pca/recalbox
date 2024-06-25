@@ -51,6 +51,8 @@ as release notes for end user on a Recalbox upgrade.
 ### Fixes
 - Fix hidden and/or empty being shown after some user operations
 
+### Bumps
+- Bumps Kodi plugins
 
 ## Version 9.2.3-Pulstar
 
