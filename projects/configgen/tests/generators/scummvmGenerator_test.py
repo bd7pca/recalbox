@@ -24,11 +24,11 @@ def test_simple_generate_scummvm(emulator, system, controller_configuration):
     command = emulator.generate(system, controller_configuration, keyValueSettings("", False), Arguments('path/to/test'))
     assert command.videomode == 'default'
     assert command.array == ['/usr/bin/scummvm', '--fullscreen',
-                             '--subtitles', '--joystick=0',
-                             '--filtering',
+                             '--joystick=0', '--filtering',
                              '--extrapath=/usr/share/scummvm',
                              '--savepath=/recalbox/share/saves/scummvm',
-                             '--path=path/to', 'test']
+                             '--path=path/to', '--subtitles',
+                             'test']
 
 
 @pytest.mark.usefixtures("controller_configuration")
@@ -38,8 +38,8 @@ def test_simple_generate_scummvm_romdir(emulator, system, mocker, controller_con
     command = emulator.generate(system, controller_configuration, keyValueSettings("", False), Arguments('path/to/test'))
     assert command.videomode == 'default'
     assert command.array == ['/usr/bin/scummvm', '--fullscreen',
-                             '--subtitles', '--joystick=0',
-                             '--filtering',
+                             '--joystick=0', '--filtering',
                              '--extrapath=/usr/share/scummvm',
                              '--savepath=/recalbox/share/saves/scummvm',
-                             '--path=path/to/test', 'thegame']
+                             '--path=path/to/test', '--subtitles',
+                             'thegame']

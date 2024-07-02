@@ -323,19 +323,55 @@ class LibretroCores:
             coreSettings.setString("fbneo-diagnostic-input", '"L3"')
 
     def configureScummvm(self, coreSettings: keyValueSettings):
+        from configgen.settings.iniSettings import IniSettings
         import configgen.recalboxFiles as recalboxFiles
         import configparser
+        import os.path
+
+        language = None
+        subtitles = "true"
         scummvmSettings = configparser.ConfigParser(
-                strict=False, allow_no_value=True, empty_lines_in_values=False
+                strict=False, allow_no_value=False, empty_lines_in_values=False
             )
         scummvmSettings.read(recalboxFiles.libretroScummvmConfig)
+
+        if os.path.exists(recalboxFiles.HOME + '/configs/recalbox/tmp-scummvm.ini'):
+            settings = keyValueSettings(recalboxFiles.HOME + '/configs/recalbox/tmp-scummvm.ini', True).loadFile(False)
+            subtitles = settings.getString("subtitles", "true")
+
+        scummvmSettings.read(recalboxFiles.libretroScummvmConfig)
         scummvmSettings.set("scummvm", "extrapath", recalboxFiles.libretroScummvmBios)
+        scummvmSettings.set("scummvm", "savepath", recalboxFiles.scummvmSaves)
+
         if self.system.CRTEnabled:
-            scummvmSettings.set("scummvm", "gui_scale", "200")
+            coreSettings.setString("scummvm_gui_h_res", '"240"')
+            coreSettings.setString("scummvm_gui_aspect_ratio", '"0"')
         else:
-            scummvmSettings.set("scummvm", "gui_scale", "100")
+            coreSettings.setString("scummvm_gui_h_res", '"720"')
+            coreSettings.setString("scummvm_gui_aspect_ratio", '"1"')
+
+        if scummvmSettings.get("scummvm", "mt32_device") == "fluidsynth":
+            scummvmSettings.set("scummvm", "soundfont", recalboxFiles.libretroScummvmBios + "/Roland_SC-55.sf2")
+
+        if os.path.isdir(self.rom):
+            scummfiles = [fn for fn in os.listdir(self.rom) if fn.endswith('.scummvm')]
+            if len(scummfiles) == 1:
+                rom = os.path.join(self.rom, scummfiles[0])
+                if os.path.isfile(rom):
+                    with open(rom, 'rb') as f:
+                        s = str(f.read())
+                        if len(s.split(":")) > 2:
+                            language = s.split(":")[2][:2]
+
+        scummvmSettings.set("scummvm", "subtitles", subtitles)
+
+        if language:
+            scummvmSettings.set("scummvm", "language", language)
+        else:
+            scummvmSettings.remove_option("scummvm", "language")
+
         with open(recalboxFiles.libretroScummvmConfig, 'w') as f:
-            scummvmSettings.write(f)
+            scummvmSettings.write(f, space_around_delimiters=False)
 
     def configureSaturn(self, coreSettings: keyValueSettings):
         core = self.system.Core

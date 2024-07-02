@@ -90,6 +90,9 @@ as release notes for end user on a Recalbox upgrade.
   - The frontend new detects external changes on gamelistxml and prompts for reload
   - Updating gamelists detects added games and prompt for immediate scraping of new games ion background
 - Better support for newer rg353m (no more downclock needed)
+- Libretro Scummvm
+  - Enable subtitle
+  - Possibility to choose language inside .scummvm file
 
 ### Fixes
 - Fix hidden and/or empty being shown after some user operations
