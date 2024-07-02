@@ -93,6 +93,9 @@ as release notes for end user on a Recalbox upgrade.
 - The frontend now detects file changes in rom folders and prompts for updating gamelists
 - The frontend new detects external changes on gamelistxml and prompts for reload
 - Set flycastnext core as default core for dreamcast, naomi, atomis on RPi5
+- Libretro Scummvm
+  - Enable subtitle
+  - Possibility to choose language inside .scummvm file
 
 ### Fixes
 - Fix hidden and/or empty being shown after some user operations
