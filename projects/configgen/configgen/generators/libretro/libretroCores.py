@@ -256,6 +256,7 @@ class LibretroCores:
     def configureScummvm(self, coreSettings: keyValueSettings):
         import configgen.recalboxFiles as recalboxFiles
         import configparser
+        import os.path
         scummvmSettings = configparser.ConfigParser(
                 strict=False, allow_no_value=True, empty_lines_in_values=False
             )
@@ -265,6 +266,28 @@ class LibretroCores:
             scummvmSettings.set("scummvm", "gui_scale", "200")
         else:
             scummvmSettings.set("scummvm", "gui_scale", "100")
+        scummvmSettings.set("scummvm", "subtitles", "true")
+        scummvmSettings.set("scummvm", "savepath", recalboxFiles.scummvmSaves)
+        if scummvmSettings.get("scummvm", "mt32_device") == "fluidsynth":
+            import configgen.recalboxFiles as recalboxFiles
+            scummvmSettings.set("scummvm", "soundfont", recalboxFiles.libretroScummvmBios + "/Roland_SC-55.sf2")
+        if os.path.isdir(self.rom):
+            scummfiles = [fn for fn in os.listdir(self.rom) if fn.endswith('.scummvm')]
+            if len(scummfiles) == 1:
+                rom = os.path.join(self.rom, scummfiles[0])
+            if os.path.isfile(rom):
+                with open(rom, 'rb') as f:
+                    s = str(f.read())
+                    if len(s.split(":")) > 2:
+                        lang = s.split(":")[2]
+                        scummvmSettings.set("scummvm", "language", lang)
+                    else:
+                        scummvmSettings.remove_option("scummvm", "language")
+        # if not scummvmSettings.has_section("keymapper"):
+        #     scummvmSettings.add_section("keymapper")
+        # scummvmSettings.set("keymapper", "keymap_engine-default_lclk", "SPACE")
+        # scummvmSettings.set("keymapper", "keymap_gui_intrct", "RETURN")
+        # scummvmSettings.set("keymapper", "keymap_gui_CLOS", "SPACE")
         with open(recalboxFiles.libretroScummvmConfig, 'w') as f:
             scummvmSettings.write(f)
 
