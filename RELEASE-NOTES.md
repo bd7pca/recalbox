@@ -85,6 +85,9 @@ as release notes for end user on a Recalbox upgrade.
 - Add new core : libretro-mame0274
   - Support Hiscore
   - Acces to service mode for rgb jamma
+- Libretro Scummvm
+  - Enable subtitle
+  - Possibility to choose language inside .scummvm file
 
 ### Fixes
 - Fix hidden and/or empty being shown after some user operations
