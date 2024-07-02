@@ -1,75 +1,26 @@
-diff --git a/backends/platform/libretro/Makefile b/backends/platform/libretro/Makefile
-index bb3b8ca94f9..346cc3fe820 100644
---- a/backends/platform/libretro/Makefile
-+++ b/backends/platform/libretro/Makefile
-@@ -38,8 +38,24 @@ CP       := cp
- 
- LDFLAGS :=
- 
-+# Raspberry Pi 1
-+ifeq ($(platform), rpi1)
-+   TARGET = $(TARGET_NAME)_libretro.so
-+   DEFINES += -fPIC -D_ARM_ASSEM_ -DUSE_CXX11 -marm -DARM
-+   LDFLAGS += -shared -Wl,--version-script=$(ROOT_PATH)/link.T -fPIC
-+   CFLAGS += -fPIC -marm -mcpu=arm1176jzf-s -mfpu=vfp -mfloat-abi=hard -fomit-frame-pointer -ffast-math
-+   CXXFLAGS = $(CFLAGS) -frtti -std=c++11
-+
-+# Raspberry Pi 3
-+else ifeq ($(platform), rpi3)
-+   TARGET = $(TARGET_NAME)_libretro.so
-+   DEFINES += -fPIC -D_ARM_ASSEM_ -DUSE_CXX11 -marm -DARM
-+   LDFLAGS += -shared -Wl,--version-script=$(ROOT_PATH)/link.T -fPIC
-+   CFLAGS += -fPIC -mcpu=cortex-a53 -mtune=cortex-a53 -fomit-frame-pointer -ffast-math
-+   CXXFLAGS = $(CFLAGS) -frtti -std=c++11
-+
- # Raspberry Pi 3 (64 bit)
--ifeq ($(platform), rpi3_64)
-+else ifeq ($(platform), rpi3_64)
-    TARGET   = $(TARGET_NAME)_libretro.so
-    DEFINES += -fPIC -D_ARM_ASSEM_ -DUSE_CXX11 -DARM -DDEFAULT_PERF_TUNER
+--- a/backends/platform/libretro/Makefile	2024-12-07 15:32:04.885407382 +0100
++++ b/backends/platform/libretro/Makefile	2024-12-07 15:38:45.513749108 +0100
+@@ -55,8 +55,6 @@
     LDFLAGS += -shared -Wl,--version-script=$(ROOT_PATH)/link.T -fPIC
-@@ -56,6 +72,15 @@ else ifeq ($(platform), rpi4_64)
+    CFLAGS += -fPIC -mcpu=cortex-a53 -mtune=cortex-a53 -fomit-frame-pointer -ffast-math
+    CXXFLAGS = $(CFLAGS) -frtti -std=c++11
+-   HAVE_OPENGLES2 := 1
+-   HAVE_NEON := 1
+ 
+  # Raspberry Pi 3 (64 bit)
+ else ifeq ($(platform), rpi3_64)
+@@ -347,13 +345,11 @@
+ # Odroid Go Advance
+ else ifneq (,$(findstring odroidgo2,$(platform)))
+    TARGET := $(TARGET_NAME)_libretro.so
+-   DEFINES += -fPIC -D_ARM_ASSEM_ -DARM -DUSE_CXX11 -marm -mtune=cortex-a35 -mfpu=neon-fp-armv8 -mfloat-abi=hard -march=armv8-a+crc
+    DEFINES += -fPIC -D_ARM_ASSEM_ -DUSE_CXX11 -DARM
+    LDFLAGS += -shared -Wl,--version-script=$(ROOT_PATH)/link.T -fPIC
+-   CFLAGS += -fPIC -mcpu=cortex-a35 -fomit-frame-pointer -ffast-math
++   CFLAGS += -fPIC -mcpu=cortex-a35 -mtune=cortex-a35 -fomit-frame-pointer -ffast-math
     CXXFLAGS = $(CFLAGS) -frtti -std=c++11
     HAVE_OPENGLES2 := 1
- 
-+# Raspberry Pi 5 (64 bit)
-+else ifeq ($(platform), rpi5_64)
-+   TARGET = $(TARGET_NAME)_libretro.so
-+   DEFINES += -fPIC -D_ARM_ASSEM_ -DUSE_CXX11 -DARM
-+   LDFLAGS += -shared -Wl,--version-script=$(ROOT_PATH)/link.T -fPIC
-+   CFLAGS += -fPIC -mcpu=cortex-a76 -mtune=cortex-a76 -fomit-frame-pointer -ffast-math
-+   CXXFLAGS = $(CFLAGS) -frtti -std=c++11
-+   HAVE_OPENGLES2 := 1
-+
- # iOS
- else ifneq (,$(findstring ios,$(platform)))
-    TARGET  := $(TARGET_NAME)_libretro_ios.dylib
-@@ -305,15 +330,21 @@ else ifneq (,$(findstring armv8,$(platform)))
-    HAVE_OPENGLES2 := 1
- 
- # Odroid Go Advance
--else ifneq (,$(findstring oga_a35_neon_hardfloat,$(platform)))
-+else ifneq (,$(findstring odroidgo2,$(platform)))
-    TARGET := $(TARGET_NAME)_libretro.so
--   DEFINES += -fPIC -D_ARM_ASSEM_ -DARM -marm -mtune=cortex-a35 -mfpu=neon-fp-armv8 -mfloat-abi=hard -march=armv8-a+crc
-+   DEFINES += -fPIC -D_ARM_ASSEM_ -DUSE_CXX11 -DARM
-    LDFLAGS += -shared -Wl,--version-script=$(ROOT_PATH)/link.T -fPIC
--   USE_VORBIS = 0
--   USE_THEORADEC = 0
--   USE_TREMOR = 1
--   USE_MT32EMU = 0
 -   HAVE_NEON = 1
-+   CFLAGS += -fPIC -mcpu=cortex-a35 -mtune=cortex-a35 -fomit-frame-pointer -ffast-math
-+   CXXFLAGS = $(CFLAGS) -frtti -std=c++11
-+   HAVE_OPENGLES2 := 1
-+
-+# RG353x
-+else ifneq (,$(findstring rg353x,$(platform)))
-+   TARGET = $(TARGET_NAME)_libretro.so
-+   DEFINES += -fPIC -D_ARM_ASSEM_ -DUSE_CXX11 -DARM
-+   LDFLAGS += -shared -Wl,--version-script=$(ROOT_PATH)/link.T -fPIC
-+   CFLAGS += -fPIC -mcpu=cortex-a55 -mtune=cortex-a55 -fomit-frame-pointer -ffast-math
-+   CXXFLAGS = $(CFLAGS) -frtti -std=c++11
-    HAVE_OPENGLES2 := 1
  
- # Emscripten
+ # RG353x
+ else ifneq (,$(findstring rg353x,$(platform)))
