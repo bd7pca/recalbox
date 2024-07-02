@@ -90,6 +90,9 @@ as release notes for end user on a Recalbox upgrade.
 - Gamelist updates no longer require to relaunch the frontend
 - Initial system loading removes deleted files from gamelists
 - Set flycastnext core as default core for dreamcast, naomi, atomis on RPi5
+- Libretro Scummvm
+  - Enable subtitle
+  - Possibility to choose language inside .scummvm file
 
 ### Fixes
 - Fix hidden and/or empty being shown after some user operations
