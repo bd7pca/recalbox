@@ -47,6 +47,7 @@ as release notes for end user on a Recalbox upgrade.
   - use external scraper w/o loosing your favorites, emulators configurations, etc.
   - add preinstalled game in favorite list or even hide them individually
 - Add support of WiiWares games
+- Move L2/R2 buttons to L1/R1 on Dreamcast if controller doesn't have L2/R2
 
 ### Fixes
 - Fix hidden and/or empty being shown after some user operations
