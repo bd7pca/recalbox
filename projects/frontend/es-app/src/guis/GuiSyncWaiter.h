@@ -56,7 +56,7 @@ class GuiSyncWaiter : public Gui
     void Update(int deltaTime) override
     {
       (void)deltaTime;
-      // This waiter is not intended to be executes in the main loop.
+      // This waiter is not intended to be executed in the main loop.
       Hide();
     }
 
