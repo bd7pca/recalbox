@@ -385,6 +385,9 @@ class LibretroRetroarch:
         settings.setBool("gamemode_enable", False)
         # Disable autoconfiguration
         self.settings.setString("input_autodetect_enable", "false")
+        # Ignore saves & save states sorted in subfolders with the core name
+        settings.setBool("sort_savefiles_enable", False)
+        settings.setBool("sort_savestates_enable", False)
 
         # Use bios in directories
         # Most of the case are by core name
