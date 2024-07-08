@@ -396,6 +396,9 @@ class LibretroRetroarch:
 
         # Disable cloud sync
         settings.setString("cloud_sync_driver", "null")
+        # Ignore saves & save states sorted in subfolders with the core name
+        settings.setBool("sort_savefiles_enable", False)
+        settings.setBool("sort_savestates_enable", False)
 
         # Use bios in directories
         # Most of the case are by core name
