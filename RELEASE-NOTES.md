@@ -13,6 +13,8 @@ as release notes for end user on a Recalbox upgrade.
 - Add Argon 40 ArgonOne v3 for RPi5 support
 - Add RGB DUAL 2 and Guncon2 Support
 - Add DreamCase support
+- Add Taito Trackball and Spinner Support
+- Add Baolian Spinner
 
 ### News
 - Add Theme Manager ! Install, uninstall & update themes from our online theme repository
