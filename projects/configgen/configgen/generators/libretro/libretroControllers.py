@@ -238,6 +238,7 @@ class LibretroControllers:
         # Snes9x and snes9x2010 remap specific
         if len(self.controllers) > 2 and (self.system.Core == 'snes9x' or self.system.Core == 'snes9x2010'):
             self.remap.setInt("input_libretro_device_p2", 257)
+
         # Set Hotkey
         self.setHotKey()
 
@@ -406,13 +407,22 @@ class LibretroControllers:
             settings.setString("input_player{}_r_y_plus_btn".format(playerIndex), '"8"')
             settings.setString("input_player{}_r_y_minus_btn".format(playerIndex), '"3"')
 
-
         # remap config
         print("[libretroControllers] setting input_libretro_device_p{}={}".format(playerIndex, 1))
         remapConfig.setInt("input_libretro_device_p{}".format(playerIndex), 1)
         remapConfig.setString("input_player{}_analog_dpad_mode".format(playerIndex),
                               '"{}"'.format(self.getAnalogMode(controller, system)))
         remapConfig.setString("input_remap_port_p{}".format(playerIndex), '"{}"'.format(playerIndex-1))
+        if self.system.Core == "fbneo":
+            taito_controllers = None
+            import pyudev
+            taito_controllers = pyudev.Context().list_devices(subsystem="input", ID_MODEL="TAITO_USB_Paddle___Trackball_Controller")
+            if taito_controllers and playerIndex <= len(list(taito_controllers)):
+                remapConfig.setInt("input_libretro_device_p{}".format(playerIndex), 514)
+                settings.setString("input_player{}_start_mbtn".format(playerIndex), '"5"')
+                settings.setString("input_player{}_select_mbtn".format(playerIndex), '"4"')
+                settings.setString("input_enable_hotkey_mbtn".format(playerIndex), '"3"')
+                settings.setString("input_exit_emulator_mbtn".format(playerIndex), '"5"')
 
         if is_jamma:
             remapConfig.setString("input_libretro_device_p{}".format(playerIndex), system.JammaLayoutP2.toRetroarchDeviceType(system.Name) if playerIndex == 2 else system.JammaLayoutP1.toRetroarchDeviceType(system.Name) )
