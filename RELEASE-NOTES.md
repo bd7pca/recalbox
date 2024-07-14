@@ -45,6 +45,7 @@ as release notes for end user on a Recalbox upgrade.
 - Libretro-mame
   - Support Hiscore
   - Acces to service mode for rgb jamma
+- Force analog mode on Naomi, Naomi GD and Naomi 2
 
 ### Fixes
 - Fix hidden and/or empty being shown after some user operations
