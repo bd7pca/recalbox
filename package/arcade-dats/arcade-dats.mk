@@ -29,6 +29,7 @@ define InstallArcadeFiles
 		cp '$(ARCADE_DATS_PRECOMPILED_DIR)/$(2)-$(3).lst' $(TARGET_DIR)/recalbox/system/arcade/flats/$(4).lst; \
 		cp '$(ARCADE_DATS_PRECOMPILED_DIR)/$(2)-$(3).fdt' $(TARGET_DIR)/recalbox/system/arcade/flats/$(4).fdt; \
 	fi
+	cp '$(ARCADE_DATS_PRECOMPILED_DIR)/controller.lst' $(TARGET_DIR)/recalbox/system/arcade/flats/controller.lst
 endef
 
 define ARCADE_DATS_EXTRACT_CMDS
