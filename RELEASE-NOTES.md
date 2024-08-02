@@ -22,6 +22,7 @@ as release notes for end user on a Recalbox upgrade.
 - Add Ikemen-go (M.U.G.E.N)
 - Add Visual Pinball (PC Only)
 - Change libretro sameboy repo to the official repo
+- Add support customize iso from Pi Imager (add sshkey, wifi, hostname and password)
 
 ### Improvements
 - Add gamelist decoration on the right side: regions flags, genre & players
