@@ -42,6 +42,7 @@ as release notes for end user on a Recalbox upgrade.
 - Add Visual Pinball (PC Only)
 - Bumped retroarch to 1.19.1
 - Change libretro sameboy repo to the official repo
+- Add support customize iso from Pi Imager (add sshkey, wifi, hostname and password)
 
 ### Improvements
 - Add gamelist decoration on the right side: regions flags, genre & players
