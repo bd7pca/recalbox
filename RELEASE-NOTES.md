@@ -35,6 +35,7 @@ as release notes for end user on a Recalbox upgrade.
 - Bump libretro-fceumm
 - Bump libretro-ecwolf
 - Bump libretro-bluemsx
+- Add CreatiVision system
 
 
 ### Improvements
