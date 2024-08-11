@@ -26,6 +26,7 @@
 
 Menu::Menu(WindowManager& window, const InheritableContext& context, const String& title, const String& footer, bool animated)
   : Gui(window)
+  , mConfiguration(RecalboxConf::Instance())
   , mTheme(ThemeManager::Instance().Menu())
   , mConf(RecalboxConf::Instance())
   , mContext(context)

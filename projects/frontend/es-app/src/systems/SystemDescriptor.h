@@ -7,6 +7,7 @@
 #include <emulators/EmulatorList.h>
 #include "utils/storage/Array.h"
 #include "SupportType.h"
+#include "utils/cplusplus/Bitflags.h"
 
 class SystemDescriptor
 {
@@ -38,6 +39,7 @@ class SystemDescriptor
       Engine   = 1 << ((int)SystemType::Engine),
       All      = 0x7FFFFFFF,
     };
+
 
     //! Device requirement
     enum class DeviceRequirement
@@ -412,3 +414,5 @@ class SystemDescriptor
       return SystemCategory::None;
     }
 };
+
+DEFINE_BITFLAG_ENUM(SystemDescriptor::SystemCategory, int)
