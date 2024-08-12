@@ -21,7 +21,7 @@ class LibretroGenerator(Generator):
         import configgen.generators.libretro.libretroConfigurations as libretroConfigurations
         return libretroConfigurations.LibretroConfiguration.updateLibretroConfig(version)
 
-    # Build command ligne arguments for Netplay
+    # Build command line arguments for Netplay
     @staticmethod
     def getNetplayArguments(system: Emulator) -> List[str]:
         # Netplay command holder
@@ -103,6 +103,7 @@ class LibretroGenerator(Generator):
                                                                        system.Name)
                             if os.path.isfile(defaultOverlayFile):
                                 configs.append(defaultOverlayFile)
+                                configs.append('input_overlay_enable = "true"')
 
     # Build appendable configurations files argument
     def getAppendConfigs(self, system: Emulator, rom: str, externalOverrides: str, recalboxOptions: keyValueSettings) -> \
