@@ -558,6 +558,9 @@
     <bios path="neocd/000-lo.lo"                 md5="fc7599f3f871578fe9a0453662d1c966" core="libretro/neocd" mandatory="false" hashMatchMandatory="false" note="ZOOM Rom" />
     <bios path="neocd/ng-lo.rom"                 md5="e255264d85d5765013b1b2fa8109dd53" core="libretro/neocd" mandatory="false" hashMatchMandatory="false" note="ZOOM Rom" />
   </system>
+  <system fullname="Hyper Neo Geo 64" platform="hng64">
+	  <bios path="mame/hng64.zip" md5="d445dcc8f47b0d72e3936aed80eace7f" core="libretro/mame" mandatory="true"  hashMatchMandatory="false" />
+  </system>
   <system fullname="Texas Instrument TI-99/4A" platform="ti994a">
     <bios path="ti994a/TI-994A.ctg" md5="412ecbf991edcb68edd0e76c2caa4a59" core="ti99sim" mandatory="true"  hashMatchMandatory="false" note="System cartridge" />
     <bios path="ti994a/spchrom.bin" md5="7adcaf64272248f7a7161cfc02fd5b3f" core="ti99sim" mandatory="false" hashMatchMandatory="false" note="Speech synthesis" />
