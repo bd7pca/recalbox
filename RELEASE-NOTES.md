@@ -15,6 +15,7 @@ as release notes for end user on a Recalbox upgrade.
 - Add meaningfull headers when using sorts other than alphabetical order
 - Reintroduced Favorites on top of gamelist as an option
 - Add new menu to hide systems individually
+- Add Hyper Neo-Geo 64 virtual system
 - Add VVVVVV port
 - Add Tamagotchi (tamalibretro core)
 - Add new aliases and licences
