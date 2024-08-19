@@ -19,6 +19,7 @@ as release notes for end user on a Recalbox upgrade.
 - Add support customize iso from Raspberry Pi Imager (add sshkey, wifi, hostname and password)
 - Add manual script runnable from Recalbox interface
 - Add Tamagotchi (tamalibretro core)
+- Add NetPlay support for cores libretro-gpsp and libretro-dosbox-pure
 
 ### Improvements
 - Add gamelist decoration on the right side: regions flags, genre & players
