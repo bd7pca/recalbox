@@ -44,6 +44,7 @@ as release notes for end user on a Recalbox upgrade.
 - Bump libretro-dosbox-pure
 - Bump libretro-ppsspp
 - Add original xbox emulator (xemu)
+- Add NetPlay support for cores libretro-gpsp and libretro-dosbox-pure
 
 ### Improvements
 - Add gamelist decoration on the right side: regions flags, genre & players
