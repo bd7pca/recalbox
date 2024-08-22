@@ -164,6 +164,10 @@ export interface GlobalConfigResponse {
     exist: boolean;
     value: boolean;
   };
+  'lightgun.luminosity': {
+    exist: boolean;
+    value: number;
+  };
 }
 
 export interface GlobalConfigOptionsResponse {
@@ -276,5 +280,10 @@ export interface GlobalConfigOptionsResponse {
   };
   rumble: {
     type: string;
+  };
+  'lightgun.luminosity': {
+    type: string;
+    lowerValue: number;
+    higherValue: number;
   };
 }

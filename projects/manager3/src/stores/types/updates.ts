@@ -1,6 +1,7 @@
 /**
  * @author Nicolas TESSIER aka Asthonishia
  */
+import { StringListObject } from 'stores/types/misc';
 
 export interface UpdatesConfigResponse {
   enabled: {
@@ -17,8 +18,5 @@ export interface UpdatesConfigOptionsResponse {
   enabled: {
     type: string;
   };
-  type: {
-    type: string;
-    allowedChars: string;
-  };
+  type: StringListObject;
 }

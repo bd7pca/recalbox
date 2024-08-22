@@ -166,3 +166,8 @@ void RequestHandlerTools::GetSystemResourcePath(Path &path, const String& filena
   file.Replace("%FILE%", filename);
   path = file;
 }
+
+bool RequestHandlerTools::MakeBootReadWrite()
+{
+  return system("mount -o remount,rw /boot") == 0;
+}

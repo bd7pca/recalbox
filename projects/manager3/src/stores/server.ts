@@ -73,5 +73,14 @@ export const useServerStore = defineStore('server', {
         console.log(error);
       }
     },
+    async resetFactory(): Promise<void> {
+      try {
+        await this._api80Provider.post(SYSTEM.resetFactory);
+        this.available = true;
+      } catch (error) {
+        // eslint-disable-next-line no-console
+        console.log(error);
+      }
+    },
   },
 });

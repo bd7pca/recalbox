@@ -162,6 +162,23 @@ tests nvidia:
     - echo "Running unittests"
     - export PYTHONPATH=$PYTHONPATH:$(pwd) && pytest --cov
 
+tests webmanager:
+    <<: *lint_definition
+    stage: lint
+    image: node:22
+    only:
+      refs:
+        - master
+        - merge_requests
+        - tags
+      changes:
+        - projects/manager3/**/*
+    script:
+      - cd projects/manager3
+      - yarn
+      - node_modules/eslint/bin/eslint.js .
+      - node_modules/jest/bin/jest.js Translations.spec.ts
+
 # Build
 
 appimage-amd64:
