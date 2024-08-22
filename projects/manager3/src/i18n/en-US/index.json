@@ -1120,6 +1120,13 @@
           "help": "This option allows you to enable or disable DB9 controllers."
         }
       },
+      "lircd": {
+        "title": "Lircd",
+        "enabled": {
+          "label": "Lircd activation",
+          "help": "This option allows you to enable the usage of infrared controls to use with Recalbox."
+        }
+      },
       "osd": {
         "title": "OSD",
         "enabled": {

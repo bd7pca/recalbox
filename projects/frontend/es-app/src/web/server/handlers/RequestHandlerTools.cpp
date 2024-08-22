@@ -322,6 +322,7 @@ const HashMap<String, Validator>& RequestHandlerTools::SelectConfigurationKeySet
     Hat,
     Autorun,
     Tate,
+    Lircd,
   };
 
   static HashMap<String, Namespace> sConverter
@@ -344,6 +345,7 @@ const HashMap<String, Validator>& RequestHandlerTools::SelectConfigurationKeySet
      { "hat"             , Namespace::Hat },
      { "autorun"         , Namespace::Autorun },
      { "tate"            , Namespace::Tate },
+     { "lircd"           , Namespace::Lircd },
   });
 
   Namespace* pns = sConverter.try_get(_namespace);
@@ -450,6 +452,7 @@ const HashMap<String, Validator>& RequestHandlerTools::SelectConfigurationKeySet
          { "pads.osd.type"               , Validator(GetAvailableOsdTypes(), false) },
          { "tateonly"                    , Validator(true) },
          { "battery.hidden"              , Validator(true) },
+         { "favoritesfirst"              , Validator(true) },
        });
 
       return sList;
@@ -707,6 +710,15 @@ const HashMap<String, Validator>& RequestHandlerTools::SelectConfigurationKeySet
       static HashMap<String, Validator> sList
       ({
         { "gamerotation", Validator(false, { "0", "1", "2", "3" }) }, //<! 0: normal, 1: left, 2: upsidedown, 3: right
+      });
+
+      return sList;
+    }
+    case Namespace::Lircd:
+    {
+      static HashMap<String, Validator> sList
+      ({
+        { "enabled", Validator(true) }
       });
 
       return sList;

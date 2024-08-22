@@ -18,6 +18,7 @@ const PostStorePlugin = (context: PiniaPluginContext) => {
     'hat',
     'hyperion',
     'kodi',
+    'lircd',
     'music',
     'patreon',
     'scraper',

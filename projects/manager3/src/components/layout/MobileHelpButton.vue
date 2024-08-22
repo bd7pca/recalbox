@@ -110,12 +110,6 @@ function update(value: boolean) {
       .q-icon:before
         color: $accent
 
-    .gitbook
-      i
-        font-size: 18px
-        margin-left: 3px
-        margin-right: 3px
-
   #help-button.q-fab--opened
     .q-focus-helper
       background: currentColor
