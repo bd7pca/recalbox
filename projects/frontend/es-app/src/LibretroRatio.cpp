@@ -29,7 +29,7 @@ const std::map<String, String>& LibretroRatio::GetRatio()
     { "19/12",               "19/12"        },
     { "19/14",               "19/14"        },
     { "30/17",               "30/17"        },
-    { "32/9",                "32/9 "        },
+    { "32/9",                "32/9"         },
     { _("Square pixel"),     "squarepixel"  },
     { _("Retroarch Config"), "config"       },
     { _("Retroarch Custom"), "custom"       },
