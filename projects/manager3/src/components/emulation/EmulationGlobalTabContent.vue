@@ -11,6 +11,7 @@
             :options="ratioOptions"
             :getter="global.ratio"
             :setter="globalStore.post"
+            :translate="true"
             apiKey="ratio"
             v-if="global.ratio"
             help
@@ -50,18 +51,13 @@
             :options="shadersetOptions"
             :getter="global.shaderset"
             :setter="globalStore.post"
+            :translate="true"
             apiKey="shaderset"
             v-if="global.shaderset"
             help
           >
             <template v-slot:help>
-              {{ t('emulation.global.display.shaderset.help.availableShaders') }}
-              <ul>
-                <li v-html="t('emulation.global.display.shaderset.help.custom')"></li>
-                <li v-html="t('emulation.global.display.shaderset.help.none')"></li>
-                <li v-html="t('emulation.global.display.shaderset.help.retro')"></li>
-                <li v-html="t('emulation.global.display.shaderset.help.scanlines')"></li>
-              </ul>
+              {{ t('emulation.global.display.shaderset.help') }}
             </template>
           </WrappedSelect>
           <WrappedSelect
@@ -209,18 +205,13 @@
             :options="gameRotationOptions"
             :getter="tate.gamerotation"
             :setter="tateStore.post"
+            :translate="true"
             apiKey="gamerotation"
             v-if="tate.gamerotation"
             help
           >
             <template v-slot:help>
-              {{ t('emulation.global.tate.gamerotation.help.availableOptions') }}
-              <ul>
-                <li v-html="t('emulation.global.tate.gamerotation.help.0')"></li>
-                <li v-html="t('emulation.global.tate.gamerotation.help.1')"></li>
-                <li v-html="t('emulation.global.tate.gamerotation.help.2')"></li>
-                <li v-html="t('emulation.global.tate.gamerotation.help.3')"></li>
-              </ul>
+              {{ t('emulation.global.tate.gamerotation.help') }}
             </template>
           </WrappedSelect>
         </template>
@@ -330,6 +321,7 @@
             :options="virtualArcadeManufacturersOptions"
             :getter="emulationstation['virtualarcade.manufacturers']"
             :setter="emulationstationStore.post"
+            :translate="true"
             apiKey="virtualarcade.manufacturers"
             v-if="emulationstation['virtualarcade.manufacturers']"
             help
@@ -436,18 +428,32 @@
             :setter="globalStore.post"
             apiKey="softpatching"
             v-if="global.softpatching"
+            :translate="true"
             help
           >
             <template v-slot:help>
-              {{ t('emulation.global.softpatching.select.help.availableOptions') }}
-              <ul>
-                <li v-html="t('emulation.global.softpatching.select.help.0')"></li>
-                <li v-html="t('emulation.global.softpatching.select.help.1')"></li>
-                <li v-html="t('emulation.global.softpatching.select.help.2')"></li>
-                <li v-html="t('emulation.global.softpatching.select.help.3')"></li>
-              </ul>
+              {{ t('emulation.global.softpatching.select.help') }}
             </template>
           </WrappedSelect>
+        </template>
+      </FormFragmentContainer>
+      <FormFragmentContainer title="emulation.global.lightgun.title">
+        <template v-slot:content>
+          <WrappedSlider
+            label="emulation.global.lightgun.luminosity.label"
+            :getter="global['lightgun.luminosity']"
+            :setter="globalStore.post"
+            apiKey="lightgun.luminosity"
+            v-if="global['lightgun.luminosity']"
+            :min="0"
+            :max="3"
+            icon="mdi-television-ambient-light"
+            help
+          >
+            <template v-slot:help>
+              {{ $t('emulation.global.lightgun.luminosity.help') }}
+            </template>
+          </WrappedSlider>
         </template>
       </FormFragmentContainer>
     </div>
@@ -459,6 +465,7 @@ import WrappedSelect from 'components/ui-kit/WrappedSelect.vue';
 import WrappedMultipleSelect from 'components/ui-kit/WrappedMultipleSelect.vue';
 import WrappedTextInput from 'components/ui-kit/WrappedTextInput.vue';
 import WrappedToggle from 'components/ui-kit/WrappedToggle.vue';
+import WrappedSlider from 'components/ui-kit/WrappedSlider.vue';
 import { useGlobalStore } from 'stores/configuration/global';
 import { useEmulationstationStore } from 'stores/configuration/emulationstation';
 import { storeToRefs } from 'pinia';

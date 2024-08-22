@@ -2,6 +2,7 @@
  * @author Nicolas TESSIER aka Asthonishia
  */
 import { defineStore } from 'pinia';
+import { selectTranslate } from 'src/utils/selectTranslate';
 import { CONFIGURATION } from 'src/router/api.routes';
 import { FetchOptionsStore } from 'stores/plugins/fetchOptionsStorePlugin';
 import { FetchStore } from 'stores/plugins/fetchStorePlugin';
@@ -74,6 +75,6 @@ export const useControllersStore = defineStore('controllers', {
   } as ControllersStoreState),
 
   getters: {
-    ps3driverOptions: (state) => state._controllersOptions['ps3.driver'].allowedStringList.sort(),
+    ps3driverOptions: (state) => selectTranslate(state._controllersOptions['ps3.driver'], 'emulation.controllers.ps3.driver'),
   },
 });

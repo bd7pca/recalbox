@@ -74,11 +74,7 @@ export interface ScraperConfigOptionsResponse {
   extractregionfromfilename: {
     type: string;
   };
-  getnamefrom: {
-    type: string;
-    lowerValue: number;
-    higherValue: number;
-  };
+  getnamefrom: SimpleStringListObject;
   'screenscraper.language': StringListObject;
   'screenscraper.region': StringListObject;
   'screenscraper.thumbnail': SimpleStringListObject;

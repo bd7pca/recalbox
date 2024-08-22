@@ -1,0 +1,31 @@
+/**
+ * @author Pit64
+ */
+import { defineStore } from 'pinia';
+import { CONFIGURATION } from 'src/router/api.routes';
+import { FetchStore } from 'stores/plugins/fetchStorePlugin';
+import { PostStore } from 'stores/plugins/postStorePlugin';
+import {
+  FrontendConfigOptionsResponse,
+  FrontendConfigResponse,
+} from 'stores/types/frontend';
+
+export interface FrontendStoreState extends FetchStore, PostStore {
+  _baseUrl: string;
+  _frontendOptions: FrontendConfigOptionsResponse;
+  frontend: FrontendConfigResponse;
+}
+
+export const useFrontendStore = defineStore('frontend', {
+  state: () => ({
+    _baseUrl: CONFIGURATION.frontend,
+    _frontendOptions: {},
+    frontend: {
+      enableeditfavorites: {
+        value: true,
+      },
+    },
+  } as FrontendStoreState),
+
+  getters: {},
+});

@@ -194,6 +194,10 @@ export default boot(({ app, router }): void => {
         },
       ];
     }
+    if (response.config.url === SYSTEM.resetFactory) {
+      message = i18n.global.t('general.notify.support.resetFactory');
+      icon = 'mdi-history';
+    }
 
     if (response.config.method === 'get' || response.config.method === 'post') {
       Notify.create({

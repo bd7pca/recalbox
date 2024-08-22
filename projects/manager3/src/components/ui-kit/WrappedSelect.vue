@@ -13,7 +13,7 @@
     v-bind="$attrs"
     :clearable="clearable"
     :option-value="optionValue"
-    :option-label="optionLabel"
+    :option-label="getLabel"
     emit-value
     map-options
   >
@@ -52,15 +52,28 @@ const props = defineProps({
   apiKey: { type: String, required: true },
   clearable: { type: Boolean },
   optionValue: { type: String },
-  optionLabel: { type: String },
+  translate: { type: Boolean, default: false },
 });
 
+const emit = defineEmits(['format-label']);
+
 const {
-  label, help, warning, options, getter, setter, apiKey, optionValue, optionLabel,
+  label, help, warning, options, getter, setter, apiKey, optionValue,
 } = toRefs(props);
 
 const value = computed({
   get: () => getter?.value.value,
   set: (selected) => setter.value({ [apiKey?.value]: selected === null ? '' : selected }),
 });
+
+const getLabel = (opt: { label?: string }) => {
+  if (!opt?.label) return opt || '';
+
+  if (props.translate) {
+    return t(opt.label);
+  }
+
+  emit('format-label', opt.label);
+  return t(opt.label) || opt.label;
+};
 </script>

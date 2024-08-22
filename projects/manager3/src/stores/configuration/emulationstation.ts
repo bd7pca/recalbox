@@ -3,6 +3,7 @@
  */
 import { apiUrl } from 'boot/axios';
 import { defineStore } from 'pinia';
+import { selectTranslate } from 'src/utils/selectTranslate';
 import {
   CONFIGURATION,
   getPath,
@@ -225,21 +226,21 @@ export const useEmulationstationStore = defineStore('emulationstation', {
   } as EmulationStationStoreState),
 
   getters: {
-    menuOptions: (state) => state._emulationstationOptions.menu.allowedStringList.sort(),
+    menuOptions: (state) => selectTranslate(state._emulationstationOptions.menu, 'settings.emustation.menus.menuStyle'),
     selectedsystemOptions: (state) => state._emulationstationOptions.selectedsystem.allowedStringList.sort(),
     screensaverTimeOptions: (state) => state._emulationstationOptions['screensaver.time'],
-    screensaverTypeOptions: (state) => state._emulationstationOptions['screensaver.type'].allowedStringList.sort(),
+    screensaverTypeOptions: (state) => selectTranslate(state._emulationstationOptions['screensaver.type'], 'settings.system.screensaver.type'),
     themeFolderOptions: (state) => state._emulationstationOptions['theme.folder'].allowedStringList.sort(),
-    systemSortingOptions: (state) => state._emulationstationOptions.systemsorting.allowedStringList.sort(),
-    themeTransitionOptions: (state) => state._emulationstationOptions['theme.transition'].allowedStringList.sort(),
-    themeRegionOptions: (state) => state._emulationstationOptions['theme.region'].allowedStringList.sort(),
+    systemSortingOptions: (state) => selectTranslate(state._emulationstationOptions.systemsorting, 'settings.emustation.menus.systemsorting'),
+    themeTransitionOptions: (state) => selectTranslate(state._emulationstationOptions['theme.transition'], 'settings.emustation.theme.transition'),
+    themeRegionOptions: (state) => selectTranslate(state._emulationstationOptions['theme.region'], 'settings.emustation.theme.region'),
     brightnessOptions: (state) => state._emulationstationOptions.brightness,
     popupHelpOptions: (state) => state._emulationstationOptions['popoup.help'],
     popupMusicOptions: (state) => state._emulationstationOptions['popoup.music'],
     popupNetplayOptions: (state) => state._emulationstationOptions['popoup.netplay'],
     systemsortingOptions: (state) => state._emulationstationOptions.systemsorting.allowedStringList.sort(),
-    virtualArcadeManufacturersOptions: (state) => state._emulationstationOptions['virtualarcade.manufacturers'].allowedStringList.sort(),
-    padsOsdTypeOptions: (state) => state._emulationstationOptions['pads.osd.type'].allowedStringList.sort(),
+    virtualArcadeManufacturersOptions: (state) => selectTranslate(state._emulationstationOptions['virtualarcade.manufacturers'], 'emulation.global.virtualarcade.manufacturers'),
+    padsOsdTypeOptions: (state) => selectTranslate(state._emulationstationOptions['pads.osd.type'], 'emulation.controllers.osd.type'),
   },
 
   actions: {
