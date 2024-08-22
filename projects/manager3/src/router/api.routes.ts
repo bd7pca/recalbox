@@ -30,6 +30,7 @@ export const CONFIGURATION = {
   hat: '/configuration/hat',
   hyperion: '/configuration/hyperion',
   kodi: '/configuration/kodi',
+  lircd: '/configuration/lircd',
   music: '/configuration/music',
   patreon: 'configuration/patron',
   scraper: '/configuration/scraper',

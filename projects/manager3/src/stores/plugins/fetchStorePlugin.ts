@@ -20,6 +20,7 @@ const FetchStorePlugin = (context: PiniaPluginContext) => {
     'hat',
     'hyperion',
     'kodi',
+    'lircd',
     'media',
     'monitoring',
     'music',

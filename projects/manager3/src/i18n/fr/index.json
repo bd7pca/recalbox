@@ -1120,6 +1120,13 @@
           "help": "Cette option vous permet de définir des paramètres pour les contrôleurs DB9."
         }
       },
+      "lircd": {
+        "title": "Lircd",
+        "enabled": {
+          "label": "Activation de lircd",
+          "help": "Cette option vous permet d'utiliser une télécommande infrarouge pour utiliser Recalbox."
+        }
+      },
       "osd": {
         "title": "OSD",
         "enabled": {

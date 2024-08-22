@@ -139,6 +139,22 @@
           </WrappedTextInput>
         </template>
       </FormFragmentContainer>
+      <FormFragmentContainer title="emulation.controllers.lircd.title">
+        <template v-slot:content>
+          <WrappedToggle
+            label="emulation.controllers.lircd.enabled.label"
+            :getter="lircd.enabled"
+            :setter="lircdStore.post"
+            apiKey="enabled"
+            v-if="lircd.enabled"
+            help
+          >
+            <template v-slot:help>
+              {{ $t('emulation.controllers.lircd.enabled.help') }}
+            </template>
+          </WrappedToggle>
+        </template>
+      </FormFragmentContainer>
     </div>
     <div class="col col-xs-12 col-sm-12 col-md-6">
       <FormFragmentContainer title="emulation.controllers.gamecon.title" v-if="isGameconAvailable(architecture.arch)">
@@ -294,6 +310,7 @@ import { useControllersStore } from 'stores/configuration/controllers';
 import { useGlobalStore } from 'stores/configuration/global';
 import { useEmulationstationStore } from 'stores/configuration/emulationstation';
 import { useArchitectureStore } from 'stores/architecture';
+import { useLircdStore } from 'stores/configuration/lircd';
 
 const controllersStore = useControllersStore();
 controllersStore.fetch();
@@ -314,4 +331,8 @@ const { architecture } = storeToRefs(architectureStore);
 const isDB9Available = (arch: string) => BOARDS.includes(arch);
 const isGameconAvailable = (arch: string) => BOARDS.includes(arch);
 const isGPIOAvailable = (arch: string) => BOARDS.includes(arch);
+
+const lircdStore = useLircdStore();
+lircdStore.fetch();
+const { lircd } = storeToRefs(lircdStore);
 </script>
