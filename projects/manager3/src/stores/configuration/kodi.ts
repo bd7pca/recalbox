@@ -2,6 +2,7 @@
  * @author Nicolas TESSIER aka Asthonishia
  */
 import { defineStore } from 'pinia';
+import { selectTranslate } from 'src/utils/selectTranslate';
 import { CONFIGURATION } from 'src/router/api.routes';
 import { formatStringList } from 'src/utils/formatStringList';
 import { FetchOptionsStore } from 'stores/plugins/fetchOptionsStorePlugin';
@@ -52,6 +53,6 @@ export const useKodiStore = defineStore('kodi', {
 
   getters: {
     videoModeOptions: (state) => formatStringList(state._kodiOptions.videomode),
-    waitModeOptions: (state) => state._kodiOptions['network.waitmode'].allowedStringList.sort(),
+    waitModeOptions: (state) => selectTranslate(state._kodiOptions['network.waitmode'], 'settings.kodi.network.waitMode'),
   },
 });

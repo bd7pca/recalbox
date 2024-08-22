@@ -2,6 +2,7 @@
  * @author Nicolas TESSIER aka Asthonishia
  */
 import { defineStore } from 'pinia';
+import { selectTranslate } from 'src/utils/selectTranslate';
 import { CONFIGURATION } from 'src/router/api.routes';
 import { FetchOptionsStore } from 'stores/plugins/fetchOptionsStorePlugin';
 import { FetchStore } from 'stores/plugins/fetchStorePlugin';
@@ -179,8 +180,8 @@ export const useGlobalStore = defineStore('global', {
   } as GlobalStoreState),
 
   getters: {
-    ratioOptions: (state) => state._globalOptions.ratio.allowedStringList.sort(),
-    shadersetOptions: (state) => state._globalOptions.shaderset.allowedStringList.sort(),
+    ratioOptions: (state) => selectTranslate(state._globalOptions.ratio, 'emulation.global.display.ratio'),
+    shadersetOptions: (state) => selectTranslate(state._globalOptions.shaderset, 'emulation.global.display.shaderset'),
     shadersetfileOptions: (state) => state._globalOptions['shaderset.file'].allowedStringList.sort(),
     translateFromOptions: (state) => state._globalOptions['translate.from'].allowedStringList.sort(),
     translateToOptions: (state) => state._globalOptions['translate.to'].allowedStringList.sort(),
@@ -188,8 +189,8 @@ export const useGlobalStore = defineStore('global', {
     demoInfoscreendurationOptions: (state) => state._globalOptions['demo.infoscreenduration'],
     demoDurationOptions: (state) => state._globalOptions['demo.duration'],
     demoSystemlistOptions: (state) => state._globalOptions['demo.systemlist'].allowedStringList.sort(),
-    netplayRelayOptions: (state) => state._globalOptions['netplay.relay'].allowedStringList.sort(),
-    softpatchingOptions: (state) => state._globalOptions.softpatching.allowedStringList.sort(),
-    inputdriverOptions: (state) => state._globalOptions.inputdriver.allowedStringList.sort(),
+    netplayRelayOptions: (state) => selectTranslate(state._globalOptions['netplay.relay'], 'emulation.global.netplay.relay'),
+    softpatchingOptions: (state) => selectTranslate(state._globalOptions.softpatching, 'emulation.global.softpatching.select'),
+    inputdriverOptions: (state) => selectTranslate(state._globalOptions.inputdriver, 'emulation.controllers.inputdriver'),
   },
 });

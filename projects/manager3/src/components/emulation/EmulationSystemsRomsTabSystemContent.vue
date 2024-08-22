@@ -132,11 +132,13 @@ import { useRouter, useRoute } from 'vue-router';
 import { apiUrl } from 'boot/axios';
 import { storeToRefs } from 'pinia';
 import { useEmulationstationStore } from 'stores/configuration/emulationstation';
+import { useI18n } from 'vue-i18n';
 
 const systemsStore = useSystemsStore();
 const { systems } = systemsStore;
 const router = useRouter();
 const { system } = useRoute().params;
+const { t } = useI18n({ useScope: 'global' });
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 let logoUrl: any = null;
@@ -155,26 +157,26 @@ if (systems.systems.length > 0) {
 const romsStore = useRomsStore();
 romsStore.fetchBySystem(system as string);
 
-const columns = [
+const columns = computed(() => [
   {
-    name: 'nom', required: true, align: 'left', label: 'Nom', field: 'name', sortable: true,
+    name: 'nom', required: true, align: 'left', label: t('emulation.roms.tableHeader.name'), field: 'name', sortable: true,
   },
   {
-    name: 'editeur', align: 'left', label: 'Éditeur', field: 'publisher', sortable: true,
+    name: 'editeur', align: 'left', label: t('emulation.roms.tableHeader.publisher'), field: 'publisher', sortable: true,
   },
   {
-    name: 'developpeur', align: 'left', label: 'Développeur', field: 'developer', sortable: true,
+    name: 'developpeur', align: 'left', label: t('emulation.roms.tableHeader.developer'), field: 'developer', sortable: true,
   },
   {
-    name: 'genre', align: 'left', label: 'Genre', field: 'genre', sortable: true,
+    name: 'genre', align: 'left', label: t('emulation.roms.tableHeader.genre'), field: 'genre', sortable: true,
   },
   {
-    name: 'joueurs', align: 'center', label: 'Joueurs', field: 'players', sortable: true,
+    name: 'joueurs', align: 'center', label: t('emulation.roms.tableHeader.players'), field: 'players', sortable: true,
   },
   {
-    name: 'rating', align: 'center', label: 'Note', field: 'rating', sortable: true,
+    name: 'rating', align: 'center', label: t('emulation.roms.tableHeader.rating'), field: 'rating', sortable: true,
   },
-];
+]);
 const table = ref({
   filter: '',
   pagination: {

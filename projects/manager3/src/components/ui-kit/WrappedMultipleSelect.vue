@@ -18,7 +18,7 @@
     <template v-slot:option="{ itemProps, opt, selected, toggleOption }">
       <q-item v-bind="itemProps">
         <q-item-section>
-          <q-item-label v-html="opt" />
+          <q-item-label>{{ getItemLabel(opt) }}</q-item-label>
         </q-item-section>
         <q-item-section side>
           <q-checkbox
@@ -49,6 +49,7 @@
 <script lang="ts" setup>
 import { computed, toRefs } from 'vue';
 import HelpButton from 'components/ui-kit/HelpButton.vue';
+import { useI18n } from 'vue-i18n';
 
 const props = defineProps({
   label: { type: String, required: true },
@@ -59,7 +60,11 @@ const props = defineProps({
   getter: { type: Object, required: true },
   apiKey: { type: String, required: true },
   clearable: { type: Boolean, default: false },
+  translate: { type: Boolean, default: false },
+  optionLabel: Function,
 });
+
+const { t } = useI18n();
 
 const {
   label, help, warning, options, getter, setter, apiKey,
@@ -68,5 +73,10 @@ const {
 const value = computed({
   get: () => getter?.value.value,
   set: (selected) => setter.value({ [apiKey?.value]: selected === null ? null : selected }),
+});
+
+const getItemLabel = computed(() => (opt: { label?: string }) => {
+  if (!opt?.label) return opt || '';
+  return (props.translate) ? t(opt.label) : opt.label;
 });
 </script>
