@@ -75,6 +75,13 @@ class IRouter
      */
     virtual void SystemDownloadSupportArchive(const Rest::Request& request, Http::ResponseWriter response) = 0;
 
+    /*!
+     * @brief Handle POST to do a reset factory
+     * @param request Request object
+     * @param response Response object
+     */
+    virtual void SystemResetFactory(const Rest::Request& request, Http::ResponseWriter response) = 0;
+    
   public:
     /*!
      * @brief Constructor. Set all routes
@@ -86,6 +93,7 @@ class IRouter
       Rest::Routes::Post(mRouter, "/api/system/shutdown", Rest::Routes::bind(&IRouter::SystemShutdown, this));
       Rest::Routes::Get(mRouter, "/api/system/supportarchive/generate", Rest::Routes::bind(&IRouter::SystemGenerateSupportArchive, this));
       Rest::Routes::Get(mRouter, "/api/system/supportarchive/download/*", Rest::Routes::bind(&IRouter::SystemDownloadSupportArchive, this));
+      Rest::Routes::Post(mRouter, "/api/system/resetfactory", Rest::Routes::bind(&IRouter::SystemResetFactory, this));
 
       // Frontend
       Rest::Routes::Post(mRouter, "/api/system/frontend/start", Rest::Routes::bind(&IRouter::SystemEsStart, this));

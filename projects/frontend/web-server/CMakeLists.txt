@@ -33,6 +33,8 @@ file(GLOB_RECURSE DEPENDENCIES
     ../es-core/src/RootFolders.cpp
     ../es-core/src/RootFolders.h
     ../es-core/src/utils/network/Url.cpp
+    ../es-core/src/utils/IniFile.cpp
+    ../es-core/src/utils/SecuredFile.cpp
 )
 
 include_directories(

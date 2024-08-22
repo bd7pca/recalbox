@@ -2,6 +2,7 @@
  * @author Pit64
  */
 import { defineStore } from 'pinia';
+import { selectTranslate } from 'src/utils/selectTranslate';
 import { CONFIGURATION } from 'src/router/api.routes';
 import { FetchOptionsStore } from 'stores/plugins/fetchOptionsStorePlugin';
 import { FetchStore } from 'stores/plugins/fetchStorePlugin';
@@ -30,6 +31,6 @@ export const useTateStore = defineStore('tate', {
   } as TateStoreState),
 
   getters: {
-    gameRotationOptions: (state) => state._tateOptions.gamerotation.allowedStringList.sort(),
+    gameRotationOptions: (state) => selectTranslate(state._tateOptions.gamerotation, 'emulation.global.tate.gamerotation'),
   },
 });
