@@ -30,6 +30,7 @@ as release notes for end user on a Recalbox upgrade.
 ### Bumps
 - Bumps Kodi plugins
 - Fix enable RetroAchievements for new systems 
+- Fix Supermodel config and configgen files (Thanks AxelR !)
 
 
 ## Version 9.2.3-Pulstar
