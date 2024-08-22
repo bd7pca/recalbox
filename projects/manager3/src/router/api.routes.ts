@@ -26,10 +26,12 @@ export const CONFIGURATION = {
   autorun: '/configuration/autorun',
   controllers: '/configuration/controllers',
   emustation: '/configuration/emulationstation',
+  frontend: '/configuration/frontend',
   global: '/configuration/global',
   hat: '/configuration/hat',
   hyperion: '/configuration/hyperion',
   kodi: '/configuration/kodi',
+  lircd: '/configuration/lircd',
   music: '/configuration/music',
   patreon: 'configuration/patron',
   scraper: '/configuration/scraper',
@@ -52,6 +54,7 @@ export const SYSTEM = {
   reboot: '/system/reboot',
   shutdown: '/system/shutdown',
   supportArchive: '/system/supportarchive/generate',
+  resetFactory: '/system/resetfactory',
 };
 
 export const MEDIA = {

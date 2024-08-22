@@ -138,18 +138,14 @@
             :options="splashSelectOptions"
             :getter="system['splash.select']"
             :setter="systemStore.post"
+            :translate="true"
             apiKey="splash.select"
             v-if="system['splash.select']"
             :disable="!system['splash.enabled'].value"
             help
           >
             <template v-slot:help>
-              {{ $t('settings.system.splashScreen.splashSelect.help.availableOptions') }}
-              <ul>
-                <li v-html="$t('settings.system.splashScreen.splashSelect.help.0')"></li>
-                <li v-html="$t('settings.system.splashScreen.splashSelect.help.1')"></li>
-                <li v-html="$t('settings.system.splashScreen.splashSelect.help.2')"></li>
-              </ul>
+              {{ $t('settings.system.splashScreen.splashSelect.help') }}
             </template>
           </WrappedSelect>
         </template>
@@ -158,21 +154,17 @@
       <FormFragmentContainer title="settings.system.specialKey.title">
         <template v-slot:content>
           <WrappedSelect
-            label="settings.system.specialKey.behaviourSelect.label"
+            label="settings.system.specialKey.label"
             :options="specialkeysOptions"
             :getter="system['emulators.specialkeys']"
             :setter="systemStore.post"
+            :translate="true"
             apiKey="emulators.specialkeys"
             v-if="system['emulators.specialkeys']"
             help
           >
             <template v-slot:help>
-              {{ $t('settings.system.specialKey.help.availableOptions') }}
-              <ul>
-                <li v-html="$t('settings.system.specialKey.help.default')"></li>
-                <li v-html="$t('settings.system.specialKey.help.nomenu')"></li>
-                <li v-html="$t('settings.system.specialKey.help.none')"></li>
-              </ul>
+              {{ $t('settings.system.specialKey.help') }}
             </template>
           </WrappedSelect>
         </template>
@@ -192,6 +184,19 @@
               {{ $t('settings.system.updates.enabled.help') }}
             </template>
           </WrappedToggle>
+          <WrappedSelect
+            label="settings.system.updates.type.label"
+            :options="typeOptions"
+            :getter="updates.type"
+            :setter="updateStore.post"
+            apiKey="type"
+            v-if="updates.type"
+            help
+          >
+            <template v-slot:help>
+              {{ $t('settings.system.updates.type.help') }}
+            </template>
+          </WrappedSelect>
         </template>
       </FormFragmentContainer>
 
@@ -219,6 +224,7 @@
             label="settings.system.hat.wpaf.enabled.label"
             :getter="hat['wpaf.enabled']"
             :setter="hatStore.post"
+            :translate="true"
             apiKey="wpaf.enabled"
             v-if="hat['wpaf.enabled']"
             help
@@ -240,14 +246,7 @@
             warning
           >
             <template v-slot:help>
-              {{ $t('settings.system.hat.wpaf.board.help.availableOptions') }}
-              <ul>
-                <li v-html="$t('settings.system.hat.wpaf.board.help.0')"></li>
-                <li v-html="$t('settings.system.hat.wpaf.board.help.1')"></li>
-                <li v-html="$t('settings.system.hat.wpaf.board.help.2')"></li>
-                <li v-html="$t('settings.system.hat.wpaf.board.help.3')"></li>
-                <li v-html="$t('settings.system.hat.wpaf.board.help.4')"></li>
-              </ul>
+              {{ $t('settings.system.hat.wpaf.board.help') }}
             </template>
           </WrappedSelect>
         </template>
@@ -298,23 +297,14 @@
             :options="powerSwitchOptions"
             :getter="system['power.switch']"
             :setter="systemStore.post"
+            :translate="true"
             apiKey="power.switch"
             v-if="system['power.switch']"
+            clearable
             help
           >
             <template v-slot:help>
-              {{ $t('settings.system.power.switch.help.availableOptions') }}
-              <ul>
-                <li v-html="$t('settings.system.power.switch.help.0')"></li>
-                <li v-html="$t('settings.system.power.switch.help.1')"></li>
-                <li v-html="$t('settings.system.power.switch.help.2')"></li>
-                <li v-html="$t('settings.system.power.switch.help.3')"></li>
-                <li v-html="$t('settings.system.power.switch.help.4')"></li>
-                <li v-html="$t('settings.system.power.switch.help.5')"></li>
-                <li v-html="$t('settings.system.power.switch.help.6')"></li>
-                <li v-html="$t('settings.system.power.switch.help.7')"></li>
-                <li v-html="$t('settings.system.power.switch.help.8')"></li>
-              </ul>
+              {{ $t('settings.system.power.switch.help') }}
             </template>
           </WrappedSelect>
         </template>
@@ -412,18 +402,13 @@
             :options="screensaverTypeOptions"
             :getter="emulationstation['screensaver.type']"
             :setter="emulationstationStore.post"
+            :translate="true"
             apiKey="screensaver.type"
             v-if="emulationstation['screensaver.type']"
             help
           >
             <template v-slot:help>
-              {{ $t('settings.system.screensaver.type.help.availableOptions') }}
-              <ul>
-                <li v-html="$t('settings.system.screensaver.type.help.dim')"></li>
-                <li v-html="$t('settings.system.screensaver.type.help.black')"></li>
-                <li v-html="$t('settings.system.screensaver.type.help.demo')"></li>
-                <li v-html="$t('settings.system.screensaver.type.help.gameclip')"></li>
-              </ul>
+              {{ $t('settings.system.screensaver.type.help') }}
             </template>
           </WrappedSelect>
           <WrappedMultipleSelect
@@ -515,17 +500,14 @@
             :options="secondminitftTypeOptions"
             :getter="system['secondminitft.type']"
             :setter="systemStore.post"
+            :translate="true"
             apiKey="secondminitft.type"
             v-if="system['secondminitft.type']"
             :disable="!system['secondminitft.enabled'].value"
             help
           >
             <template v-slot:help>
-              {{ $t('settings.system.secondminitft.type.help.availableOptions') }}
-              <ul>
-                <li v-html="$t('settings.system.secondminitft.type.help.0')"></li>
-                <li v-html="$t('settings.system.secondminitft.type.help.1')"></li>
-              </ul>
+              {{ $t('settings.system.secondminitft.type.help') }}
             </template>
           </WrappedSelect>
           <WrappedSelect
@@ -533,6 +515,7 @@
             :options="secondminitftResolutionOptions"
             :getter="system['secondminitft.resolution']"
             :setter="systemStore.post"
+            :translate="true"
             apiKey="secondminitft.resolution"
             v-if="system['secondminitft.resolution']"
             :disable="!system['secondminitft.enabled'].value"
@@ -676,7 +659,7 @@ import { useArchitectureStore } from 'stores/architecture';
 
 const updateStore = useUpdatesStore();
 updateStore.fetch();
-const { updates } = storeToRefs(updateStore);
+const { updates, typeOptions } = storeToRefs(updateStore);
 
 const systemStore = useSystemStore();
 systemStore.fetch();

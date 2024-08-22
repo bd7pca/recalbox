@@ -42,7 +42,7 @@ void RequestHandler::Versions(const Rest::Request& request, Http::ResponseWriter
     if (coreItems.size() == 3) cores[coreItems[0]] = coreItems[2];
   }
   String retroarchVersion;
-  (void)RequestHandlerTools::OutputOf("retroarch --version 2>&1").Extract("-- ", "\n", retroarchVersion, true);
+  (void)RequestHandlerTools::OutputOf("retroarch --version 2>&1").Extract("Version: ", "\n", retroarchVersion, true);
 
   // Get Recalbox & Linux version
   String recalboxVersion = Files::LoadFile(Path("/recalbox/recalbox.version"));
