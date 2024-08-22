@@ -46,6 +46,7 @@
         :options="netplayRelayOptions"
         :getter="global['netplay.relay']"
         :setter="globalStore.post"
+        :translate="true"
         apiKey="netplay.relay"
         v-if="global['netplay.relay']"
         help

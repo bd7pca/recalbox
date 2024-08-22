@@ -10,6 +10,9 @@
   },
   "general": {
     "server": {
+      "resetFactory": {
+        "title": "Retour aux paramètres d'usine"
+      },
       "supportArchive": {
         "title": "Archive de support"
       },
@@ -61,6 +64,7 @@
         "label": "Votre archive de support est disponible",
         "archiveDownload": "Télécharger"
       },
+      "resetfactory": "Retour aux paramètres d'usine effectuée",
       "400": "Mauvaise requête",
       "401": "Non-autorisé",
       "403": "Interdit",
@@ -209,32 +213,33 @@
         },
         "splashSelect": {
           "label": "Sélection des vidéos de démarrage",
-          "help": {
-            "availableOptions": "Cette option vous permet de choisir quelles vidéos de démarrage utiliser. Options disponibles :",
-            "0": "<b>all</b> correspond à tout type de vidéo splash screen.",
-            "1": "<b>recalbox</b> correspond uniquement aux splash screens de recalbox.",
-            "2": "<b>custom</b> correspond uniquement aux splash screens personnalisés."
-          }
+          "options": {
+            "all": "Toutes les vidéos",
+            "custom": "Vidéos personnelles",
+            "recalbox": "Vidéos fournies par défaut"
+          },
+          "help": "Cette option vous permet de choisir quelles vidéos de démarrage utiliser."
         }
       },
       "specialKey": {
-        "title": "hot key",
-        "help": {
-          "availableOptions": "Cette option vous permet de bloquer l'accès au menus des émulateurs avec Hotkey + B. Options disponibles :",
-          "default": "<b>default</b> correspond au fonctionnement de base avec toutes les possibilités.",
-          "nomenu": "<b>nomenu</b> désactive l'affichage du menu.",
-          "none": "<b>none</b> désactive la touche spéciale."
+        "title": "Hot key",
+        "label": "Comportement",
+        "options": {
+          "default": "Par défaut",
+          "nomenu": "Pas d'accès au menu",
+          "none": "Désactivé"
         },
-        "behaviourSelect": {
-          "label": "Comportement",
-          "options": {}
-        }
+        "help": "Cette option vous permet de bloquer l'accès au menus des émulateurs avec Hotkey + B."
       },
       "updates": {
-        "title": "mises à jour",
+        "title": "Mises à jour",
         "enabled": {
           "label": "Vérifier les mises à jour au démarrage du système",
           "help": "Cette option vous permet de demander à votre Recalbox de rechercher si une mise à jour existe lors de son démarrage."
+        },
+        "type": {
+          "label": "Type de mise à jour",
+          "help": "Cette option vous permet de choisir le type de mise à jour."
         }
       },
       "debuglogs": {
@@ -256,18 +261,18 @@
         "switch": {
           "title": "Boutons d'allumage",
           "label": "Sélectionner votre bouton d'allumage",
-          "help": {
-            "availableOptions": "Cette option vous permet de choisir le type de bouton d'allumage. Options disponibles :",
-            "0": "<b>ATX_RASPI_R2_6</b> correspond aux boutons ATXRaspi.",
-            "1": "<b>MAUSBERRY</b> correspond aux boutons Mausberry.",
-            "2": "<b>REMOTEPIBOARD_2003</b> correspond aux boutons RemotePi Board.",
-            "3": "<b>REMOTEPIBOARD_2005</b> correspond aux boutons RemotePi Board.",
-            "4": "<b>WITTYPI</b> correspond aux boutons Witty Pi.",
-            "5": "<b>PIN56ONOFF</b> correspond à un bouton on/off branché entre le GPIO3 et la masse.",
-            "6": "<b>PIN56PUSH</b> correspond à un bouton poussoir branché entre le GPIO3 et la masse.",
-            "7": "<b>PIN356ONOFFRESET</b> correspond à un bouton on/off branché entre le GPIO2 et la masse pour l'allumage.",
-            "8": "<b>PIN356PUSHRESET</b> correspond à un bouton on/off branché entre le GPIO3 et la masse pour le redémarrage."
-          }
+          "options": {
+            "ATX_RASPI_R2_6": "ATXRaspi",
+            "MAUSBERRY": "Mausberry",
+            "PIN356ONOFFRESET": "Pins 356 On/Off Reset",
+            "PIN356PUSHRESET": "Pins 356 Push Reset",
+            "PIN56ONOFF": "Pins 56 On/Off",
+            "PIN56PUSH": "Pins 56 Push",
+            "REMOTEPIBOARD_2003": "RemotePi Board 2003",
+            "REMOTEPIBOARD_2005": "RemotePi Board 2005",
+            "WITTYPI": "Witty Pi"
+          },
+          "help": "Cette option vous permet de choisir le type de bouton d'allumage."
         }
       },
       "battery": {
@@ -304,13 +309,14 @@
         },
         "type": {
           "label": "Type",
-          "help": {
-            "availableOptions": "Cette option vous permet de choisir le type d'écran de veille. Options disponibles :",
-            "dim": "<b>dim</b> affiche un écran en demi-teinte.",
-            "black": "<b>black</b> affiche un écran entièrement noir.",
-            "demo": "<b>demo</b> affiche une démo d'un jeu sélectionné au hasard.",
-            "gameclip": "<b>gameclip</b> affiche une vidéo issu d'un scrap d'un jeu sélectionné au hasard."
-          }
+          "options": {
+            "black": "Écran noir",
+            "demo": "Démos de jeux",
+            "dim": "Écran en demi-teinte",
+            "gameclip": "Clips de jeux",
+            "suspend": "Suspendre"
+          },
+          "help": "Cette option vous permet de choisir le type d'écran de veille."
         },
         "demo": {
           "systemlist": {
@@ -346,14 +352,14 @@
           },
           "board": {
             "label": "Choix du hat",
-            "help": {
-              "availableOptions": "Cette option vous permet de choisir le hat à utiliser. Si vous utilisez un hat tel que le RGB Dual, vous ne pouvez pas utiliser cette option. Options disponibles :",
-              "0": "<b>wspoehatb</b> correspond à la carte Waveshare PoE.",
-              "1": "<b>argonforty</b> correspond à la carte dans les boitiers Argon One.",
-              "2": "<b>piboy</b> correspond aux boitiers PiBoy d'Experimental Pi.",
-              "3": "<b>rpipoeplus</b> correspond à la carte Raspberry Pi PoE+.",
-              "4": "<b>fanshim</b> correspond à la carte Pimoroni fan SHIM."
-            }
+            "options": {
+              "argonforty": "Argon One",
+              "fanshim": "Pimoroni fan SHIM",
+              "piboy": "Experimental Pi PiBoy",
+              "rpipoeplus": "Raspberry Pi PoE+",
+              "wspoehatb": "Waveshare PoE"
+            },
+            "help": "Cette option vous permet de choisir le hat à utiliser. Si vous utilisez un hat tel que le RGB Dual, vous ne pouvez pas utiliser cette option."
           }
         }
       },
@@ -365,19 +371,19 @@
         },
         "type": {
           "label": "Sélection du type",
-          "help": {
-            "availableOptions": "Cette option vous permet de choisir le type de mini écran. Options disponibles :",
-            "0": "<b>overlay</b> correspond à une configuration via /boot/config.txt ou /boot/config.ini en fonction de la board.",
-            "1": "<b>default</b> correspond à tous les autres cas."
-          }
+          "options": {
+            "default": "Par défaut",
+            "overlay": "Via overlay"
+          },
+          "help": "Cette option vous permet de choisir le type de mini écran. Options disponibles :"
         },
         "resolution": {
           "label": "Sélection de la résolution",
-          "help": {
-            "availableOptions": "Cette option vous permet de choisir la résolution du mini écran. Options disponibles :",
-            "0": "<b>240p</b> correspond à une résolution de 320x240.",
-            "1": "<b>320p</b> correspond à une résolution de 480x320."
-          }
+          "options": {
+            "240p": "240p",
+            "320p": "320p"
+          },
+          "help": "Cette option vous permet de choisir la résolution du mini écran."
         },
         "imagestretchenabled": {
           "label": "Activer l'étirage de l'image",
@@ -440,19 +446,15 @@
       },
       "mode": {
         "title": "Mode audio",
-        "help": {
-          "title": "Cette option vous permet de sélectionner le son à jouer dans les menus. Options disponibles :",
-          "0": "<b>musicxorvideosound</b> lira les musiques ou le son des vidéos.",
-          "1": "<b>musicandvideosound</b> lira les musiques et le son des vidéos.",
-          "2": "<b>musiconly</b> lira les musiques uniquement.",
-          "3": "<b>videosoundonly</b> lira le son des vidéos uniquement.",
-          "4": "<b>none</b> ne lira aucune musique ou son de vidéo."
+        "label": "Sélectionnez le mode audio",
+        "options": {
+          "musicandvideosound": "Les musiques et le son des vidéos",
+          "musiconly": "Les musiques uniquement",
+          "musicxorvideosound": "Les musiques ou le son des vidéos",
+          "none": "Aucun son",
+          "videosoundonly": "Le son des vidéos uniquement"
         },
-        "select": {
-          "options": {
-            "label": "Sélectionnez le mode audio"
-          }
-        }
+        "help": "Cette option vous permet de sélectionner le son à jouer dans les menus."
       }
     },
     "network": {
@@ -517,12 +519,12 @@
         "title": "Menus",
         "menuStyle": {
           "label": "Style de menu",
-          "help": {
-            "availableOptions": "Cette option vous permet de choisir les accès aux menus à accorder aux joueurs. Options disponibles :",
-            "bartop": "<b>bartop</b> comporte peu de menu, seulement ceux nécessaires pour les bartops.",
-            "default": "<b>default</b> correspond au menu de base avec toutes les options.",
-            "none": "<b>none</b> n'offre aucun menu excepté celui de recherche de jeux. Avec cette option, vous n'avez plus l'option d'éteindre !"
-          }
+          "options": {
+            "bartop": "Bartop",
+            "default": "Par défaut",
+            "none": "Aucun menu"
+          },
+          "help": "Cette option vous permet de choisir les accès aux menus à accorder aux joueurs."
         },
         "systemSelectedAsDefault": {
           "label": "Système sélectionné par défaut",
@@ -542,18 +544,18 @@
         },
         "systemsorting": {
           "label": "Tri des systèmes",
-          "help": {
-            "availableOptions": "Cette option vous permet de trier l'ordre d'affichage des systèmes. Options disponibles :",
-            "0": "<b>default</b> correspond au tri par défaut.",
-            "1": "<b>name</b> trie par nom uniquement.",
-            "2": "<b>releasedate</b> trie par date de sortie.",
-            "3": "<b>1type2name</b> trie par type puis par nom.",
-            "4": "<b>1type2releasedate</b> trie par type puis par date de sortie.",
-            "5": "<b>1manufacturer2name</b> trie par fabricant puis par nom.",
-            "6": "<b>1manufacturer2releasedate</b> trie par fabricant puis par date de sortie.",
-            "7": "<b>1type2manufacturer3name</b> trie par type, puis par fabricant et par nom.",
-            "8": "<b>1type2manufacturer3releasedate</b> trie par type, puis par fabricant et par date de sortie."
-          }
+          "options": {
+            "default": "Par défaut",
+            "name": "Par nom",
+            "releasedate": "Par date de sortie",
+            "1type2name": "Par type puis par nom",
+            "1type2releasedate": "Par type puis par date de sortie",
+            "1manufacturer2name": "Par fabricant puis par nom",
+            "1manufacturer2releasedate": "Par fabricant puis par date de sortie",
+            "1type2manufacturer3name": "Par type puis fabricant puis nom",
+            "1type2manufacturer3releasedate": "Par type puis fabricant puis date de sortie"
+          },
+          "help": "Cette option vous permet de trier l'ordre d'affichage des systèmes."
         },
         "showOnlyScrapedGames": {
           "label": "N'afficher que les jeux parsés",
@@ -562,6 +564,10 @@
         "clock": {
           "label": "Afficher l'horloge",
           "help": "Cette option vous permet d'afficher une horloge dans les menus."
+        },
+        "enableeditfavorites": {
+          "label": "Activer la modification des favoris",
+          "help": "Cette option vous permet d'activer la possibilité d'ajouter ou de supprimer les favoris."
         }
       },
       "filters": {
@@ -634,15 +640,20 @@
         },
         "transition": {
           "label": "Style de transition au lancement des jeux",
-          "help": {
-            "availableOptions": "Cette option vous permet de définir le style de transition au lancement des jeux. Options disponibles :",
-            "0": "<b>fade</b> fait un fondu vers un écran noir.",
-            "1": "<b>slide</b> zoomera sur l'image du jeu (ou son nom si il n'y a pas de données).",
-            "2": "<b>instant</b> lancera le jeu sans aucune animation."
-          }
+          "options": {
+            "fade": "Fade",
+            "slide": "Slide",
+            "instant": "Instantanée"
+          },
+          "help": "Cette option vous permet de définir le style de transition au lancement des jeux."
         },
         "region": {
           "label": "Région",
+          "options": {
+            "eu": "Europe",
+            "jp": "Japon",
+            "us": "États-Unis"
+          },
           "help": "Cette option vous permet de choisir la région à utiliser avec les thèmes pour afficher les logos des systèmes correspondants."
         },
         "carousel": {
@@ -681,12 +692,12 @@
         "title": "Réglages",
         "getNameFrom": {
           "title": "Obtenir les noms à partir de",
-          "help": {
-            "availableOptions": "Cette option vos permet de choisir comment vous souhaitez obtenir les noms des jeux. Options disponibles :",
-            "0": "<b>0</b> à partir des résultats du scrap (défaut)",
-            "1": "<b>1</b> à partir du nom du fichier",
-            "2": "<b>2</b> à partir du nom du fichier non décoré (i.e: (text) et [text] supprimés)"
-          }
+          "options": {
+            "0": "Résultat du scraper",
+            "1": "Nom de fichier brut",
+            "2": "Nom de fichier non-décoré"
+          },
+          "help": "Cette option vos permet de choisir comment vous souhaitez obtenir les noms des jeux."
         }
       },
       "screenscraper": {
@@ -694,14 +705,39 @@
           "title": "Médias",
           "media": {
             "title": "Type d'image",
+            "options": {
+              "InGameScreenShot": "Écran en jeu",
+              "TitleScreenshot": "Écran titre",
+              "ClearLogo": "Logo détouré",
+              "Marquee": "Marquee",
+              "Box2D": "Box2D",
+              "Box3D": "Box3D",
+              "MixV1": "Mix ScreenScraper V1",
+              "MixV2": "Mix ScreenScraper V2"
+            },
             "help": "Cette option vous permet de choisir si vous souhaitez que le scrap télécharge un type d'image."
           },
           "thumbnail": {
             "title": "Type de vignette",
+            "options": {
+              "InGameScreenShot": "Écran en jeu",
+              "TitleScreenshot": "Écran titre",
+              "ClearLogo": "Logo détouré",
+              "Marquee": "Marquee",
+              "Box2D": "Box2D",
+              "Box3D": "Box3D",
+              "MixV1": "Mix ScreenScraper V1",
+              "MixV2": "Mix ScreenScraper V2"
+            },
             "help": "Cette option vous permet de choisir si vous souhaitez que le scrap télécharge un type de vignette."
           },
           "video": {
             "title": "Type de vidéo",
+            "options": {
+              "none": "Aucune",
+              "OriginalVideo": "Vidéo originale",
+              "NormalizedVideo": "Vidéo normalisée"
+            },
             "help": "Cette option vous permet de choisir si vous souhaitez que le scrap télécharge un type de vidéo."
           },
           "maps": {
@@ -740,11 +776,11 @@
           },
           "regionPriority": {
             "title": "Sélection de la région des jeux",
-            "help": {
-              "title": "Cette option vous permet de choisir la région à utiliser. Options disponibles :",
-              "0": "<b>DetectedRegion</b> choisira la région détectée.",
-              "1": "<b>favoriteRegion</b> choisira la région préférée."
-            }
+            "options": {
+              "DetectedRegion": "Région détectée",
+              "favoriteRegion": "Région favorite"
+            },
+            "help": "Cette option vous permet de choisir la région à utiliser."
           }
         }
       }
@@ -778,12 +814,12 @@
         "title": "Réseau",
         "waitMode": {
           "label": "Sélectionner le mode d'attente",
-          "help": {
-            "availableOptions": "Cette option vous permet de modifier de mode d'attente au lancement de Kodi. Options disponibles :",
-            "required": "<b>required</b> Kodi ne se lance pas avant d'avoir pu joindre l'adresse IP indiquée.",
-            "wish": "<b>wish</b> utilise un compte à rebours avant de démarrer.",
-            "nonce": "<b>nonce</b> aucune valeur."
-          }
+          "options": {
+            "nonce": "Aucun",
+            "required": "Requis",
+            "wish": "Compte à rebours"
+          },
+          "help": "Cette option vous permet de modifier de mode d'attente au lancement de Kodi."
         },
         "waitTime": {
           "label": "Temps d'attente",
@@ -819,11 +855,36 @@
         "title": "Affichage",
         "ratio": {
           "label": "Ratio de l'écran",
-          "help": "Cette option vous permet de choisir le ratio de l'image adapté à votre écran. Par défaut : \"auto\".",
           "options": {
-            "automatic": "Automatique",
-            "custom": "Personnalisé"
-          }
+            "1/1": "1/1",
+            "16/10": "16/10",
+            "16/15": "16/15",
+            "16/9": "16/9",
+            "19/12": "19/12",
+            "19/14": "19/14",
+            "2/1": "2/1",
+            "21/9": "21/9",
+            "3/2": "3/2",
+            "3/4": "3/4",
+            "30/17": "30/17",
+            "32/9": "32/9",
+            "4/1": "4/1",
+            "4/3": "4/3",
+            "5/4": "5/4",
+            "6/5": "6/5",
+            "7/9": "7/9",
+            "8/3": "8/3",
+            "8/7": "8/7",
+            "9/16": "9/16",
+            "auto": "Auto",
+            "config": "Configuration RetroArch",
+            "coreprovided": "Fourni par le core",
+            "custom": "Spécifique RetroArch",
+            "fullscreen": "Plein écran",
+            "none": "Ne pas régler",
+            "squarepixel": "Pixel carré"
+          },
+          "help": "Cette option vous permet de choisir le ratio de l'image adapté à votre écran. Par défaut : \"auto\"."
         },
         "videomode": {
           "label": "Mode vidéo",
@@ -835,17 +896,17 @@
         },
         "shaderset": {
           "label": "Set de shaders",
-          "help": {
-            "availableShaders": "Cette option vous permet de choisir si vous souhaitez utiliser un jeu de shaders définis ou un shader personnalisé. Options disponibles :",
-            "none": "<b>none</b> ne met aucun shader.",
-            "retro": "<b>retro</b> sélectionne le \"meilleur\" shader pour chaque système, choisi par la communauté. Il vous apportera l'expérience de jeu la plus proche de l'expérience originale.",
-            "crtcurved": "<b>crtcurved</b> utilise des shaders avec un léger arrondi pour recréer les écrans CRT.",
-            "scanlines": "<b>scanlines</b> active les scanlines sur tous les emulateurs.",
-            "custom": "<b>custom</b> permet de choisir et d'activer un shader personnalisé."
-          }
+          "options": {
+            "none": "Aucun",
+            "crtcurved": "CRT courbé",
+            "scanlines": "Lignes de balayage",
+            "retro": "Rétro",
+            "custom": "Personnalisé"
+          },
+          "help": "Cette option vous permet de choisir si vous souhaitez utiliser un jeu de shaders définis ou un shader personnalisé."
         },
         "customshaders": {
-          "label": "Shader custom",
+          "label": "Shader personnalisé",
           "help": "Cette option vous permet, si vous avez choisi d'utiliser un shader personnalisé, de choisir un shader à utiliser."
         },
         "integerscale": {
@@ -899,13 +960,13 @@
         "title": "Tate",
         "gamerotation": {
           "label": "Rotation des jeux",
-          "help": {
-            "availableOptions": "Cette option vous permet de définir la rotation de l'écran dans les jeux tate. Options disponibles :",
-            "0": "<b>0</b> laissera vos jeux dans le sens normal.",
-            "1": "<b>1</b> tournera les jeux à 90° sur la gauche.",
-            "2": "<b>2</b> retournera complètement l'écran de jeu.",
-            "3": "<b>3</b> tournera les jeux à 90° sur la droite."
-          }
+          "options": {
+            "0": "Aucun",
+            "1": "Gauche",
+            "2": "Retourné",
+            "3": "Droite"
+          },
+          "help":  "Cette option vous permet de définir la rotation de l'écran dans les jeux tate."
         }
       },
       "virtualarcade": {
@@ -924,6 +985,60 @@
         },
         "manufacturers": {
           "label": "Systèmes virtuels des fabricants",
+          "options": {
+            "arcade-manufacturer-acclaim": "Acclaim",
+            "arcade-manufacturer-atari": "Atari",
+            "arcade-manufacturer-atlus": "Atlus",
+            "arcade-manufacturer-banpresto": "Banpresto",
+            "arcade-manufacturer-capcom": "Capcom",
+            "arcade-manufacturer-capcom-cps1": "Capcom CPS1",
+            "arcade-manufacturer-capcom-cps2": "Capcom CPS2",
+            "arcade-manufacturer-capcom-cps3": "Capcom CPS3",
+            "arcade-manufacturer-cave": "Cave",
+            "arcade-manufacturer-dataeast": "Data East",
+            "arcade-manufacturer-exidy": "Exidy",
+            "arcade-manufacturer-hng64": "Hyper Neo-Geo 64",
+            "arcade-manufacturer-igs": "International Games System (I.G.S)",
+            "arcade-manufacturer-irem": "Irem Software Engineering",
+            "arcade-manufacturer-irem-m72": "Irem M72",
+            "arcade-manufacturer-irem-m92": "Irem M92",
+            "arcade-manufacturer-itech": "Incredible Technologies",
+            "arcade-manufacturer-jaleco": "Jaleco",
+            "arcade-manufacturer-kaneko": "Kaneko",
+            "arcade-manufacturer-konami": "Konami",
+            "arcade-manufacturer-konami-gx": "Konami GX",
+            "arcade-manufacturer-midway": "Midway",
+            "arcade-manufacturer-mitchell": "Mitchell",
+            "arcade-manufacturer-namco": "Namco",
+            "arcade-manufacturer-namco-na": "Namco NA",
+            "arcade-manufacturer-namco-nb": "Namco NB",
+            "arcade-manufacturer-namco-system1": "Namco System 1",
+            "arcade-manufacturer-namco-system2": "Namco System 2",
+            "arcade-manufacturer-namco-system10": "Namco System 10",
+            "arcade-manufacturer-namco-system11": "Namco System 11",
+            "arcade-manufacturer-namco-system12": "Namco System 12",
+            "arcade-manufacturer-neogeo": "Neo-Geo",
+            "arcade-manufacturer-nichibutsu": "Nichibutsu",
+            "arcade-manufacturer-nintendo": "Nintendo",
+            "arcade-manufacturer-nmk": "NMK",
+            "arcade-manufacturer-psikyo": "Psikyo",
+            "arcade-manufacturer-raizing": "Raizing",
+            "arcade-manufacturer-sammy": "Sammy",
+            "arcade-manufacturer-sega": "Sega",
+            "arcade-manufacturer-sega-system16": "Sega System 16",
+            "arcade-manufacturer-sega-system18": "Sega System 18",
+            "arcade-manufacturer-sega-system32": "Sega System 32",
+            "arcade-manufacturer-seibu": "Seibu",
+            "arcade-manufacturer-seta": "Seta",
+            "arcade-manufacturer-snk": "SNK",
+            "arcade-manufacturer-taito": "Taito",
+            "arcade-manufacturer-taito-f3": "Taito F3",
+            "arcade-manufacturer-taito-gnet": "Taito G-Net",
+            "arcade-manufacturer-technos": "Technos",
+            "arcade-manufacturer-tecmo": "Tecmo",
+            "arcade-manufacturer-toaplan": "Toaplan",
+            "arcade-manufacturer-visco": "Visco"
+          },
           "help": "Cette option vous permet de choisir les fabricants à afficher dnas leurs propres systèmes."
         }
       },
@@ -983,13 +1098,20 @@
         "title": "Softpatching",
         "select": {
           "label": "Patcher les jeux au lancement",
-          "help": {
-            "availableOptions": "Cette option vous permet de patcher un jeu à la volée, sans modifier vos roms. Options disponibles :",
-            "0": "<b>auto</b> appliquera un seul patch automatiquement tout le temps.",
-            "1": "<b>select</b> vous demandera de choisir un ou plusieurs patchs à appliquer si vous le souhaitez.",
-            "2": "<b>disable</b> ignorera complètement les patchs si il en existe.",
-            "3": "<b>launchLast</b> lancera le patch qui aura été sélectionné dans les options du jeu."
-          }
+          "options": {
+            "auto": "Auto",
+            "disable": "Désactiver",
+            "launchLast": "Lancer le dernier",
+            "select": "Sélectionner"
+          },
+          "help": "Cette option vous permet de patcher un jeu à la volée, sans modifier vos roms."
+        }
+      },
+      "lightgun": {
+        "title": "Lightguns",
+        "luminosity": {
+          "label": "Luminosité",
+          "help": "Cette option vous permet de régler la luminosité de votre écran pour les jeux lightguns."
         }
       },
       "retroachievements": {
@@ -1027,6 +1149,13 @@
         },
         "relay": {
           "label": "Netplay MITM Server relais",
+          "options": {
+            "madrid": "Madrid",
+            "montreal": "Montréal",
+            "none": "Aucun",
+            "nyc": "New York",
+            "saopaulo": "São Paulo"
+          },
           "help": "Cette option vous permet de pouvoir choisir un serveur relais pour vous connecter au Netplay.\n\nL'option Netplay MITM, Relay Server (Server relais) permet d’outrepasser l’ouverture des ports de votre modem.\nCela permet d'acheminer les deux côtés de la connexion via un serveur intermédiaire.\n\nCependant, cela aura un impact sur la vitesse à laquelle les données se synchronisent et donc sur la réactivité du jeu."
         },
         "lobby": {
@@ -1129,6 +1258,13 @@
           "help": "Cette option vous permet de définir des paramètres pour les contrôleurs DB9."
         }
       },
+      "lircd": {
+        "title": "Lircd",
+        "enabled": {
+          "label": "Activation de lircd",
+          "help": "Cette option vous permet d'utiliser une télécommande infrarouge pour utiliser Recalbox."
+        }
+      },
       "osd": {
         "title": "OSD",
         "enabled": {
@@ -1137,6 +1273,14 @@
         },
         "type": {
           "label": "Type de manette OSD",
+          "options": {
+            "dreamcast": "Dreamcast",
+            "megadrive": "Mega Drive",
+            "nintendo64": "Nintendo 64",
+            "playstation": "PlayStation",
+            "snes": "SNES",
+            "xbox": "Xbox"
+          },
           "help": "Cette option vous permet de choisir le type de manette à afficher en haut à gauche de votre écran."
         }
       },
@@ -1170,10 +1314,12 @@
         },
         "driver": {
           "label": "Driver à utiliser",
-          "help": "Cette option vous permet de choisir un des pilotes dans la liste selon votre contrôleur PS3. Options disponibles :",
-          "0": "<b>bluez</b> correspond aux clones bluez.",
-          "1": "<b>official</b> correspond aux contrôleurs officiels.",
-          "2": "<b>shanwan</b> correspond aux clones shanwan."
+          "options": {
+            "bluez": "BlueZ",
+            "official": "Officiel",
+            "shanwan": "Shanwan"
+          },
+          "help": "Cette option vous permet de choisir un des pilotes dans la liste selon votre contrôleur PS3. Options disponibles :"
         }
       },
       "steam": {
@@ -1214,12 +1360,12 @@
       "inputdriver": {
         "title": "Pilote",
         "label": "Pilote de manette",
-        "help": {
-          "availableOptions": "Options disponibles :",
-          "0": "<b>auto</b> choisira le pilote automatiquement.",
-          "1": "<b>udev</b> pour utiliser le pilote système.",
-          "2": "<b>sdl2</b> pour utiliser le pilote logiciel."
-        }
+        "options": {
+          "auto": "Automatique",
+          "sdl2": "SDL2",
+          "udev": "Udev"
+        },
+        "help": "Cette option vous permet de choisir le pilote à utiliser pour vos manettes."
       }
     },
     "screenshots": {

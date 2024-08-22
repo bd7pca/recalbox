@@ -18,7 +18,7 @@
     <template v-slot:option="{ itemProps, opt, selected, toggleOption }">
       <q-item v-bind="itemProps">
         <q-item-section>
-          <q-item-label v-html="opt" />
+          <q-item-label>{{ getItemLabel(opt) }}</q-item-label>
         </q-item-section>
         <q-item-section side>
           <q-checkbox
@@ -62,7 +62,10 @@ const props = defineProps({
   getter: { type: Object, required: true },
   apiKey: { type: String, required: true },
   clearable: { type: Boolean, default: false },
+  translate: { type: Boolean, default: false },
 });
+
+const emit = defineEmits(['format-label']);
 
 const {
   label, help, warning, options, getter, setter, apiKey,
@@ -72,4 +75,15 @@ const value = computed({
   get: () => getter?.value.value,
   set: (selected) => setter.value({ [apiKey?.value]: selected === null ? null : selected }),
 });
+
+const getItemLabel = (opt: { label?: string }) => {
+  if (!opt?.label) return opt || '';
+
+  if (props.translate) {
+    return t(opt.label);
+  }
+
+  emit('format-label', opt.label);
+  return t(opt.label) || opt.label;
+};
 </script>

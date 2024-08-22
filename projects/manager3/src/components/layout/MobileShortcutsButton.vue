@@ -38,7 +38,7 @@
     />
     <q-fab-action
       @click="() => openURL(urls.wiki)"
-      class="wiki"
+      class="gitbook"
       color="secondary"
       icon="icon-gitbook"
       label="Documentation"

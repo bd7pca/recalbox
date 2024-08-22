@@ -306,6 +306,7 @@ const HashMap<String, Validator>& RequestHandlerTools::SelectConfigurationKeySet
     Unknown,
     System,
     EmulationStation,
+    Frontend,
     Scraper,
     Kodi,
     Hyperion,
@@ -322,12 +323,14 @@ const HashMap<String, Validator>& RequestHandlerTools::SelectConfigurationKeySet
     Hat,
     Autorun,
     Tate,
+    Lircd,
   };
 
   static HashMap<String, Namespace> sConverter
   ({
      { "system"          , Namespace::System },
      { "emulationstation", Namespace::EmulationStation },
+     { "frontend"        , Namespace::Frontend },
      { "scraper"         , Namespace::Scraper },
      { "kodi"            , Namespace::Kodi },
      { "hyperion"        , Namespace::Hyperion },
@@ -344,6 +347,7 @@ const HashMap<String, Validator>& RequestHandlerTools::SelectConfigurationKeySet
      { "hat"             , Namespace::Hat },
      { "autorun"         , Namespace::Autorun },
      { "tate"            , Namespace::Tate },
+     { "lircd"           , Namespace::Lircd },
   });
 
   Namespace* pns = sConverter.try_get(_namespace);
@@ -362,7 +366,7 @@ const HashMap<String, Validator>& RequestHandlerTools::SelectConfigurationKeySet
          { "manager.enabled"                       , Validator(true) },
          { "es.videomode"                          , Validator(GetAvailableFrontEndResolutions(), false) },
          { "emulators.specialkeys"                 , Validator(false, { "default", "nomenu", "none" }) },
-         { "hostname"                              , Validator("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.-") },
+         { "hostname"                              , Validator("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_") },
          { "samba.enabled"                         , Validator(true) },
          { "virtual-gamepads.enabled"              , Validator(true) },
          { "ssh.enabled"                           , Validator(true) },
@@ -425,7 +429,7 @@ const HashMap<String, Validator>& RequestHandlerTools::SelectConfigurationKeySet
          { "systemsorting"               , Validator(false, { "default", "name", "releasedate", "1type2name", "1type2releasedate", "1manufacturer2name", "1manufacturer2releasedate", "1type2manufacturer3name", "1type2manufacturer3releasedate" }) },
          { "theme.carousel"              , Validator(true) },
          { "theme.transition"            , Validator(false, { "slide", "instant", "fade" }) },
-         { "theme.region"                , Validator(GetThemeRegions(), false) },
+         { "theme.region"                , Validator(false, { "eu", "jp", "us" }) },
          { "brightness"                  , Validator(0, 8) },
          { "showhidden"                  , Validator(true) },
          { "showonlylatestversion"       , Validator(true) },
@@ -447,10 +451,20 @@ const HashMap<String, Validator>& RequestHandlerTools::SelectConfigurationKeySet
          { "pad8"                        , Validator("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopwrstuvwxyz0123456789: ") },
          { "debuglogs"                   , Validator(true) },
          { "pads.osd"                    , Validator(true) },
-         { "pads.osd.type"               , Validator(GetAvailableOsdTypes(), false) },
+         { "pads.osd.type"               , Validator(false, { "dreamcast", "megadrive", "nintendo64", "playstation", "snes", "xbox" }) },
          { "tateonly"                    , Validator(true) },
          { "battery.hidden"              , Validator(true) },
+         { "favoritesfirst"              , Validator(true) },
        });
+
+      return sList;
+    }
+    case Namespace::Frontend:
+    {
+      static HashMap<String, Validator> sList
+      ({
+        { "enableeditfavorites", Validator(true) },
+      });
 
       return sList;
     }
@@ -459,7 +473,7 @@ const HashMap<String, Validator>& RequestHandlerTools::SelectConfigurationKeySet
       static HashMap<String, Validator> sList
       ({
         { "extractregionfromfilename"   , Validator(true) },
-        { "getnamefrom"                 , Validator(0, 2) },
+        { "getnamefrom"                 , Validator(false, { "0", "1", "2" }) },
         { "source"                      , Validator(GetAvailableScrapers(), false) },
         { "auto"                        , Validator(true) },
         { "screenscraper.region"        , Validator(GetScraperRegions(), false) },
@@ -579,7 +593,7 @@ const HashMap<String, Validator>& RequestHandlerTools::SelectConfigurationKeySet
       static HashMap<String, Validator> sList
       ({
         { "enabled", Validator(true) },
-        { "type"   , Validator("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz012345789") },
+        { "type"   , Validator(GetUpdateTypeEntries(), false) },
       });
 
       return sList;
@@ -628,6 +642,7 @@ const HashMap<String, Validator>& RequestHandlerTools::SelectConfigurationKeySet
         { "widescreenmode"            , Validator(true) },
         { "vulkandriver"              , Validator(true) },
         { "rumble"                    , Validator(true) },
+        { "lightgun.luminosity"       , Validator(0, 3) },
       });
 
       return sList;
@@ -708,6 +723,15 @@ const HashMap<String, Validator>& RequestHandlerTools::SelectConfigurationKeySet
       static HashMap<String, Validator> sList
       ({
         { "gamerotation", Validator(false, { "0", "1", "2", "3" }) }, //<! 0: normal, 1: left, 2: upsidedown, 3: right
+      });
+
+      return sList;
+    }
+    case Namespace::Lircd:
+    {
+      static HashMap<String, Validator> sList
+      ({
+        { "enabled", Validator(true) }
       });
 
       return sList;
@@ -1103,21 +1127,6 @@ HashMap<String, String> RequestHandlerTools::GetScraperLanguages()
   return sLanguages;
 }
 
-HashMap<String, String> RequestHandlerTools::GetAvailableOsdTypes()
-{
-  static HashMap<String, String> sOSDs
-  ({
-    { "snes",        "Super Nintendo" },
-    { "nintendo64",  "Nintendo 64"    },
-    { "megadrive",   "Megadrive"      },
-    { "dreamcast",   "Dreamcast"      },
-    { "playstation", "Playstation"    },
-    { "xbox",        "Xbox"           },
-  });
-
-  return sOSDs;
-}
-
 HashMap<String, String> RequestHandlerTools::GetAvailableLanguages()
 {
   static HashMap<String, String> sLanguages
@@ -1454,15 +1463,19 @@ HashMap<String, String> RequestHandlerTools::GetAvailableScreensavers()
   return sScreensavers;
 }
 
-HashMap<String, String> RequestHandlerTools::GetThemeRegions()
+HashMap<String, String> RequestHandlerTools::GetUpdateTypeEntries()
 {
-  static HashMap<String, String> sThemeRegions({
-    { "eu", "Europe" },
-    { "jp", "Japan" },
-    { "us", "USA" }
+  static HashMap<String, String> sUpdateTypes({
+    { "stable", "Stable" },
+    { "patron", "Patron" },
   });
 
-  return sThemeRegions;
+  #if defined(BETA) || defined(DEBUG)
+    sUpdateTypes.insert_unique({ "alpha", "Alpha" });
+    sUpdateTypes.insert_unique({ "jamma", "Jamma" });
+  #endif
+
+  return sUpdateTypes;
 }
 
 HashMap<String, String> RequestHandlerTools::GetAvailableScrapers()
@@ -1472,7 +1485,7 @@ HashMap<String, String> RequestHandlerTools::GetAvailableScrapers()
   });
 
   if (PatronInfo::Instance().IsPatron() && PatronInfo::Instance().BossLevel() >= 2)
-    sPatronInfos.insert_unique({"Recalbox", "Recalbox"});
+    sPatronInfos.insert_unique({ "Recalbox", "Recalbox" });
 
   return sPatronInfos;
 }
