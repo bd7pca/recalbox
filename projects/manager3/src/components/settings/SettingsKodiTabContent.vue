@@ -73,18 +73,13 @@
               :options="waitModeOptions"
               :getter="kodi['network.waitmode']"
               :setter="kodiStore.post"
+              :translate="true"
               apiKey="network.waitmode"
               v-if="kodi['network.waitmode']"
-              clearable
               help
             >
               <template v-slot:help>
-                {{ t('settings.kodi.network.waitMode.help.availableOptions') }}
-                <ul>
-                  <li v-html="t('settings.kodi.network.waitMode.help.required')"></li>
-                  <li v-html="t('settings.kodi.network.waitMode.help.wish')"></li>
-                  <li v-html="t('settings.kodi.network.waitMode.help.nonce')"></li>
-                </ul>
+                {{ t('settings.kodi.network.waitMode.help') }}
               </template>
             </WrappedSelect>
 

@@ -39,8 +39,6 @@ class RequestHandlerTools
 
     static HashMap<String, String> GetScraperLanguages();
 
-    static HashMap<String, String> GetAvailableOsdTypes();
-
     static HashMap<String, String> GetAvailableLanguages();
 
     static HashMap<String, String> GetAvailableSingleSystemSorts();
@@ -49,7 +47,7 @@ class RequestHandlerTools
 
     static HashMap<String, String> GetAvailableScreensavers();
 
-    static HashMap<String, String> GetThemeRegions();
+    static HashMap<String, String> GetUpdateTypeEntries();
 
     static HashMap<String, String> GetAvailableScrapers();
 

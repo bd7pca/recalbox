@@ -2,6 +2,7 @@
  * @author Nicolas TESSIER aka Asthonishia
  */
 import { defineStore } from 'pinia';
+import { formatStringList } from 'src/utils/formatStringList';
 import { CONFIGURATION } from 'src/router/api.routes';
 import { FetchOptionsStore } from 'stores/plugins/fetchOptionsStorePlugin';
 import { FetchStore } from 'stores/plugins/fetchStorePlugin';
@@ -22,15 +23,21 @@ export const useUpdatesStore = defineStore('updates', {
     _baseUrl: CONFIGURATION.updates,
     _updatesOptions: {
       type: {
-        allowedChars: '',
+        allowedStringList: [''],
+        displayableStringList: [''],
       },
     },
     updates: {
       enabled: {
         value: true,
       },
+      type: {
+        value: 'stable',
+      },
     },
   } as UpdatesStoreState),
 
-  getters: {},
+  getters: {
+    typeOptions: (state) => formatStringList(state._updatesOptions.type),
+  },
 });

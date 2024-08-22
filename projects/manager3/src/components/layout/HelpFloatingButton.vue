@@ -14,6 +14,14 @@
     :offset="[18, 18]"
   >
     <q-fab-action
+      @click="useServerStore().resetFactory()"
+      color="secondary"
+      icon="mdi-history"
+      :label="$t('general.server.resetFactory.title')"
+      label-position="left"
+      square
+    />
+    <q-fab-action
       @click="useServerStore().supportArchive()"
       :color="Dark.isActive ? 'dark-grey-stronger' : 'secondary'"
       icon="mdi-bash"
@@ -112,12 +120,6 @@ onClickOutside(menu, () => {
     .q-btn--fab-mini:hover
       .q-icon:before
         color: $accent
-
-    .gitbook
-      i
-        font-size: 18px
-        margin-left: 3px
-        margin-right: 3px
 
   #help-button.q-fab--opened
     .q-focus-helper

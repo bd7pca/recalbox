@@ -20,6 +20,7 @@ export default async (): Promise<void> => {
     const { default: lang } = await load();
     Quasar.lang.set(lang);
   } catch (err) {
+    // eslint-disable-next-line no-console
     console.warn('⚠️ Failed to load Quasar language pack:', langIso, err);
   }
 };

@@ -32,35 +32,35 @@ export interface System {
 }
 
 export enum Actions {
-   configurationChanged = 'configurationchanged',
-   systemBrowsing = 'systembrowsing',
-   gamelistBrowsing = 'gamelistbrowsing',
-   runGame = 'rungame',
-   endGame = 'endgame',
-   runDemo = 'rundemo',
-   endDemo = 'enddemo',
-   sleep = 'sleep',
-   start = 'start',
-   stop = 'stop',
-   shutdown = 'shutdown',
-   reboot = 'reboot',
-   wakeup = 'wakeup',
-   quit = 'quit',
-   relaunch = 'relaunch',
-   scrapStart = 'scrapstart',
-   scrapStop = 'scrapstop',
-   scrapGame = 'scrapgame',
-   startGameClip = 'startgameclip',
-   runKodi = 'runkodi',
- }
+  configurationChanged = 'configurationchanged',
+  systemBrowsing = 'systembrowsing',
+  gamelistBrowsing = 'gamelistbrowsing',
+  runGame = 'rungame',
+  endGame = 'endgame',
+  runDemo = 'rundemo',
+  endDemo = 'enddemo',
+  sleep = 'sleep',
+  start = 'start',
+  stop = 'stop',
+  shutdown = 'shutdown',
+  reboot = 'reboot',
+  wakeup = 'wakeup',
+  quit = 'quit',
+  relaunch = 'relaunch',
+  scrapStart = 'scrapstart',
+  scrapStop = 'scrapstop',
+  scrapGame = 'scrapgame',
+  startGameClip = 'startgameclip',
+  runKodi = 'runkodi',
+}
 
- export interface EventResponse {
-   Action: Actions;
-   Parameter: string;
-   Version: string;
-   System: System;
-   Game: Game;
- }
+export interface EventResponse {
+  Action: Actions;
+  Parameter: string;
+  Version: string;
+  System: System;
+  Game: Game;
+}
 
 
 export interface Storage {

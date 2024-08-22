@@ -2,6 +2,7 @@
  * @author Pit64
  */
 import { defineStore } from 'pinia';
+import { selectTranslate } from 'src/utils/selectTranslate';
 import { CONFIGURATION } from 'src/router/api.routes';
 import { FetchOptionsStore } from 'stores/plugins/fetchOptionsStorePlugin';
 import { FetchStore } from 'stores/plugins/fetchStorePlugin';
@@ -33,6 +34,6 @@ export const useHatStore = defineStore('hat', {
   } as HatStoreState),
 
   getters: {
-    boardOptions: (state) => state._hatOptions['wpaf.board'].allowedStringList.sort(),
+    boardOptions: (state) => selectTranslate(state._hatOptions['wpaf.board'], 'settings.system.hat.wpaf.board'),
   },
 });

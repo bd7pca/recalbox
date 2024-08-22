@@ -3721,4 +3721,50 @@ export const systemsMetaData: SystemsMetaData = {
       },
     },
   },
+  xbox: {
+    system: {
+      manufacturer: 'Microsoft',
+      yearOfRelease: '2001',
+      unitsSold: '24000000',
+      cpu: 'Custom 733 MHz Intel Pentium III "Coppermine-based" processor',
+      ram: '64 MB of DDR SDRAM @ 200 MHz',
+      gpu: 'Nvidia GeForce 3-based NV2A GPU @ 233 MHz',
+      sound: '16-bit stereo with ADPCM',
+      media: 'DVD-ROM',
+    },
+    colors: {
+      eu: {
+        band1: '#93C83E',
+        band2: '#000000',
+        band3: '#FFFFFF',
+        band4: '#75A22E',
+      },
+    },
+  },
+  'arcade-manufacturer-hng64': {
+    system: {},
+    colors: {
+      eu: {
+        band1: '#BF9328',
+        band2: '#494949',
+        band3: '#2D2D2D',
+        band4: '#E8E2E9',
+      },
+    },
+  },
+  vpinball: {
+    system: {
+      yearOfRelease: '2000',
+      website: 'vpforums.org',
+      writtenIn: 'C++',
+    },
+    colors: {
+      eu: {
+        band1: '#0C0907',
+        band2: '#EEE573',
+        band3: '#EB332A',
+        band4: '#D2CF1E',
+      },
+    },
+  },
 };

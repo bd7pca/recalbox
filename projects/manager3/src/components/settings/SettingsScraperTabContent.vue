@@ -12,17 +12,13 @@
               :options="getNameFromOptions"
               :getter="scraper.getnamefrom"
               :setter="scraperStore.post"
+              :translate="true"
               apiKey="getnamefrom"
               v-if="scraper.getnamefrom"
               help
             >
               <template v-slot:help>
-                {{ t('settings.scraper.settings.getNameFrom.help.availableOptions') }}
-                <ul>
-                  <li v-html="t('settings.scraper.settings.getNameFrom.help.0')"></li>
-                  <li v-html="t('settings.scraper.settings.getNameFrom.help.1')"></li>
-                  <li v-html="t('settings.scraper.settings.getNameFrom.help.2')"></li>
-                </ul>
+                {{ t('settings.scraper.settings.getNameFrom.help') }}
               </template>
             </WrappedSelect>
           </div>
@@ -36,6 +32,7 @@
               :options="mediaOptions"
               :getter="scraper['screenscraper.media']"
               :setter="scraperStore.post"
+              :translate="true"
               apiKey="screenscraper.media"
               v-if="scraper['screenscraper.media']"
               clearable
@@ -50,6 +47,7 @@
               :options="thumbnailOptions"
               :getter="scraper['screenscraper.thumbnail']"
               :setter="scraperStore.post"
+              :translate="true"
               apiKey="screenscraper.thumbnail"
               v-if="scraper['screenscraper.thumbnail']"
               clearable
@@ -64,6 +62,7 @@
               :options="videoOptions"
               :getter="scraper['screenscraper.video']"
               :setter="scraperStore.post"
+              :translate="true"
               apiKey="screenscraper.video"
               v-if="scraper['screenscraper.video']"
               clearable
@@ -179,16 +178,13 @@
               :options="regionPriorityOptions"
               :getter="scraper['screenscraper.regionPriority']"
               :setter="scraperStore.post"
+              :translate="true"
               apiKey="screenscraper.regionPriority"
               v-if="scraper['screenscraper.regionPriority']"
               help
             >
               <template v-slot:help>
-                {{ t('settings.scraper.screenscraper.i18n.regionPriority.help.title') }}
-                <ul>
-                  <li v-html="t('settings.scraper.screenscraper.i18n.regionPriority.help.0')"></li>
-                  <li v-html="t('settings.scraper.screenscraper.i18n.regionPriority.help.1')"></li>
-                </ul>
+                {{ t('settings.scraper.screenscraper.i18n.regionPriority.help') }}
               </template>
             </WrappedSelect>
           </div>

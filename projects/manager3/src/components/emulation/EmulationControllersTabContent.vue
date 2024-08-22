@@ -95,6 +95,7 @@
             :options="padsOsdTypeOptions"
             :getter="emulationstation['pads.osd.type']"
             :setter="emulationstationStore.post"
+            :translate="true"
             apiKey="pads.osd.type"
             v-if="emulationstation['pads.osd.type']"
             help
@@ -112,17 +113,13 @@
             :options="inputdriverOptions"
             :getter="global.inputdriver"
             :setter="globalStore.post"
+            :translate="true"
             apiKey="inputdriver"
             v-if="global.inputdriver"
             help
           >
             <template v-slot:help>
-              {{ t('emulation.controllers.inputdriver.help.availableOptions') }}
-              <ul>
-                <li v-html="t('emulation.controllers.inputdriver.help.0')"></li>
-                <li v-html="t('emulation.controllers.inputdriver.help.1')"></li>
-                <li v-html="t('emulation.controllers.inputdriver.help.2')"></li>
-              </ul>
+              {{ t('emulation.controllers.inputdriver.help') }}
             </template>
           </WrappedSelect>
         </template>
@@ -153,6 +150,22 @@
               {{ t('emulation.controllers.db9.settings.help') }}
             </template>
           </WrappedTextInput>
+        </template>
+      </FormFragmentContainer>
+      <FormFragmentContainer title="emulation.controllers.lircd.title">
+        <template v-slot:content>
+          <WrappedToggle
+            label="emulation.controllers.lircd.enabled.label"
+            :getter="lircd.enabled"
+            :setter="lircdStore.post"
+            apiKey="enabled"
+            v-if="lircd.enabled"
+            help
+          >
+            <template v-slot:help>
+              {{ $t('emulation.controllers.lircd.enabled.help') }}
+            </template>
+          </WrappedToggle>
         </template>
       </FormFragmentContainer>
     </div>
@@ -232,17 +245,13 @@
             :options="ps3driverOptions"
             :getter="controllers['ps3.driver']"
             :setter="controllersStore.post"
+            :translate="true"
             apiKey="ps3.driver"
             v-if="controllers['ps3.driver']"
             help
           >
             <template v-slot:help>
               {{ t('emulation.controllers.ps3.driver.help') }}
-              <ul>
-                <li v-html="t('emulation.controllers.ps3.driver.0')"></li>
-                <li v-html="t('emulation.controllers.ps3.driver.1')"></li>
-                <li v-html="t('emulation.controllers.ps3.driver.2')"></li>
-              </ul>
             </template>
           </WrappedSelect>
         </template>
@@ -310,6 +319,8 @@ import { useControllersStore } from 'stores/emulation/controllers';
 import { useGlobalStore } from 'stores/configuration/global';
 import { useEmulationstationStore } from 'stores/configuration/emulationstation';
 import { useArchitectureStore } from 'stores/architecture';
+import { useLircdStore } from 'stores/configuration/lircd';
+
 import { useI18n } from 'vue-i18n';
 
 const { t } = useI18n({ useScope: 'global' });
@@ -333,4 +344,8 @@ const { architecture } = storeToRefs(architectureStore);
 const isDB9Available = (arch: Boards) => BOARDS.includes(arch);
 const isGameconAvailable = (arch: Boards) => BOARDS.includes(arch);
 const isGPIOAvailable = (arch: Boards) => BOARDS.includes(arch);
+
+const lircdStore = useLircdStore();
+lircdStore.fetch();
+const { lircd } = storeToRefs(lircdStore);
 </script>

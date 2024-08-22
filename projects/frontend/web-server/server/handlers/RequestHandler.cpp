@@ -9,6 +9,7 @@
 #include "Mime.h"
 #include "RequestHandlerTools.h"
 #include <utils/network/Url.h>
+#include <recalbox/BootConf.h>
 
 using namespace Pistache;
 
@@ -92,4 +93,56 @@ void RequestHandler::SystemDownloadSupportArchive(const Rest::Request& request, 
   Path first;
   RequestHandlerTools::GetSystemResourcePath(first, Url::URLDecode(request.splatAt(0).name()));
   RequestHandlerTools::SendResource(first, response, Mime::TarGz);
+}
+
+void RequestHandler::SystemResetFactory(const Rest::Request& request, Http::ResponseWriter response)
+{
+  RequestHandlerTools::LogRoute(request, "SystemResetFactory");
+
+  String::List deleteMe
+  ({
+    "/recalbox/share/system",                    // Recalbox & emulator configurations
+    "/overlay/upper/*",                          // System overlay
+    "/overlay/.configs/*",                       // System configurations
+    "/overlay/upper.old",                        // System overlay backup
+    "/overlay/.config",                          // Old system configurations
+    "/boot/recalbox-backup.conf",                // Recalbox configuration backup
+    "/boot/crt/recalbox-crt-config.txt",         // CRT Configuration
+    "/boot/crt/recalbox-crt-options.cfg",        // CRT Configuration
+    "/boot/crt/recalbox-crt-options.cfg.backup", // CRT Configuration
+    "/boot/crt/rrgbd.hdmi",                      // CRT Configuration
+    "/boot/crt/rrgbd.crt",                       // CRT Configuration
+    "/boot/crt/.currentvideoconfig",             // CRT Configuration
+    "/boot/crt/.stamprrgbdual",                  // CRT Configuration
+    "/boot/crt/.stamprrgbdual31khz",             // CRT Configuration
+    "/boot/crt/.stamphdmiforced",                // CRT Configuration
+  });
+
+  // Make boot partition writable
+  if (!RequestHandlerTools::MakeBootReadWrite())
+  { LOG(LogError) << "[ResetFactory] Error making boot r/w"; }
+
+  // delete all required folder/files
+  for(const String& path : deleteMe)
+    if (system(String("rm -rf ").Append(path).data()) != 0)
+    { LOG(LogError) << "[ResetFactory] Error removing folder " << path; }
+
+  IniFile recalboxBoot(Path("/boot/recalbox-boot.conf"), "BootConf class - Recalbox-boot", false, true);
+  // Reset rotation
+  recalboxBoot.SetString("screen.rotation", "0");
+  // Reset case
+  recalboxBoot.SetString("case", "");
+
+  recalboxBoot.Save();
+
+  // Reset!
+  if (system("shutdown -r now") != 0)
+  { LOG(LogError) << "[ResetFactory] Error rebooting system"; }
+
+  JSONBuilder json;
+  json.Open()
+      .Field("resetFactory", "done")
+      .Close();
+
+  RequestHandlerTools::Send(response, Http::Code::Ok);
 }

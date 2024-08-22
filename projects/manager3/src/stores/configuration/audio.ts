@@ -3,6 +3,7 @@
  */
 import { defineStore } from 'pinia';
 import { formatStringList } from 'src/utils/formatStringList';
+import { selectTranslate } from 'src/utils/selectTranslate';
 import { FetchOptionsStore } from 'stores/plugins/fetchOptionsStorePlugin';
 import { FetchStore } from 'stores/plugins/fetchStorePlugin';
 import { PostStore } from 'stores/plugins/postStorePlugin';
@@ -49,6 +50,6 @@ export const useAudioStore = defineStore('audio', {
     deviceOptions: (state) => formatStringList(state._audioOptions.device),
     volumeOptions: (state) => state._audioOptions.volume,
     musicVolumeOptions: (state) => state._audioOptions['music.volume'],
-    modeOptions: (state) => state._audioOptions.mode.allowedStringList.sort(),
+    modeOptions: (state) => selectTranslate(state._audioOptions.mode, 'settings.audio.mode'),
   },
 });
