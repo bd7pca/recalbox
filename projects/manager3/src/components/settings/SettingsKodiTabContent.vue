@@ -70,21 +70,15 @@
           <div class="col col-xs-12 col-sm-12 col-md-12">
             <WrappedSelect
               label="settings.kodi.network.waitMode.label"
-              :options="waitModeOptions"
+              :options="translatedWaitModeOptions"
               :getter="kodi['network.waitmode']"
               :setter="kodiStore.post"
               apiKey="network.waitmode"
               v-if="kodi['network.waitmode']"
-              clearable
               help
             >
               <template v-slot:help>
-                {{ t('settings.kodi.network.waitMode.help.availableOptions') }}
-                <ul>
-                  <li v-html="t('settings.kodi.network.waitMode.help.required')"></li>
-                  <li v-html="t('settings.kodi.network.waitMode.help.wish')"></li>
-                  <li v-html="t('settings.kodi.network.waitMode.help.nonce')"></li>
-                </ul>
+                {{ t('settings.kodi.network.waitMode.help') }}
               </template>
             </WrappedSelect>
 
@@ -133,10 +127,16 @@ import WrappedSelect from 'components/ui-kit/WrappedSelect.vue';
 import WrappedTextInput from 'components/ui-kit/WrappedTextInput.vue';
 import WrappedToggle from 'components/ui-kit/WrappedToggle.vue';
 import { useI18n } from 'vue-i18n';
+import { computed } from 'vue';
 
 const { t } = useI18n({ useScope: 'global' });
 
 const kodiStore = useKodiStore();
 kodiStore.fetch();
 const { videoModeOptions, waitModeOptions, kodi } = storeToRefs(kodiStore);
+
+const translatedWaitModeOptions = computed(() => waitModeOptions.value.map((option) => ({
+  value: option,
+  label: t(`settings.kodi.network.waitMode.options.${option}`),
+})));
 </script>

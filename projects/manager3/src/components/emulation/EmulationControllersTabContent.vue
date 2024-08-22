@@ -92,7 +92,7 @@
           </WrappedToggle>
           <WrappedSelect
             label="emulation.controllers.osd.type.label"
-            :options="padsOsdTypeOptions"
+            :options="translatedPadsOsdTypeOptions"
             :getter="emulationstation['pads.osd.type']"
             :setter="emulationstationStore.post"
             apiKey="pads.osd.type"
@@ -109,7 +109,7 @@
         <template v-slot:content>
           <WrappedSelect
             label="emulation.controllers.inputdriver.label"
-            :options="inputdriverOptions"
+            :options="translatedInputdriverOptions"
             :getter="global.inputdriver"
             :setter="globalStore.post"
             apiKey="inputdriver"
@@ -117,12 +117,7 @@
             help
           >
             <template v-slot:help>
-              {{ t('emulation.controllers.inputdriver.help.availableOptions') }}
-              <ul>
-                <li v-html="t('emulation.controllers.inputdriver.help.0')"></li>
-                <li v-html="t('emulation.controllers.inputdriver.help.1')"></li>
-                <li v-html="t('emulation.controllers.inputdriver.help.2')"></li>
-              </ul>
+              {{ t('emulation.controllers.inputdriver.help') }}
             </template>
           </WrappedSelect>
         </template>
@@ -153,6 +148,22 @@
               {{ t('emulation.controllers.db9.settings.help') }}
             </template>
           </WrappedTextInput>
+        </template>
+      </FormFragmentContainer>
+      <FormFragmentContainer title="emulation.controllers.lircd.title">
+        <template v-slot:content>
+          <WrappedToggle
+            label="emulation.controllers.lircd.enabled.label"
+            :getter="lircd.enabled"
+            :setter="lircdStore.post"
+            apiKey="enabled"
+            v-if="lircd.enabled"
+            help
+          >
+            <template v-slot:help>
+              {{ $t('emulation.controllers.lircd.enabled.help') }}
+            </template>
+          </WrappedToggle>
         </template>
       </FormFragmentContainer>
     </div>
@@ -229,7 +240,7 @@
           </WrappedToggle>
           <WrappedSelect
             label="emulation.controllers.ps3.driver.label"
-            :options="ps3driverOptions"
+            :options="translatedPs3driverOptions"
             :getter="controllers['ps3.driver']"
             :setter="controllersStore.post"
             apiKey="ps3.driver"
@@ -238,11 +249,6 @@
           >
             <template v-slot:help>
               {{ t('emulation.controllers.ps3.driver.help') }}
-              <ul>
-                <li v-html="t('emulation.controllers.ps3.driver.0')"></li>
-                <li v-html="t('emulation.controllers.ps3.driver.1')"></li>
-                <li v-html="t('emulation.controllers.ps3.driver.2')"></li>
-              </ul>
             </template>
           </WrappedSelect>
         </template>
@@ -310,7 +316,9 @@ import { useControllersStore } from 'stores/emulation/controllers';
 import { useGlobalStore } from 'stores/configuration/global';
 import { useEmulationstationStore } from 'stores/configuration/emulationstation';
 import { useArchitectureStore } from 'stores/architecture';
+import { useLircdStore } from 'stores/configuration/lircd';
 import { useI18n } from 'vue-i18n';
+import { computed } from 'vue';
 
 const { t } = useI18n({ useScope: 'global' });
 
@@ -326,6 +334,10 @@ const emulationstationStore = useEmulationstationStore();
 emulationstationStore.fetch();
 const { padsOsdTypeOptions, emulationstation } = storeToRefs(emulationstationStore);
 
+const lircdStore = useLircdStore();
+lircdStore.fetch();
+const { lircd } = storeToRefs(lircdStore);
+
 const architectureStore = useArchitectureStore();
 architectureStore.fetch();
 const { architecture } = storeToRefs(architectureStore);
@@ -333,4 +345,19 @@ const { architecture } = storeToRefs(architectureStore);
 const isDB9Available = (arch: Boards) => BOARDS.includes(arch);
 const isGameconAvailable = (arch: Boards) => BOARDS.includes(arch);
 const isGPIOAvailable = (arch: Boards) => BOARDS.includes(arch);
+
+const translatedPadsOsdTypeOptions = computed(() => padsOsdTypeOptions.value.map((option) => ({
+  value: option,
+  label: t(`emulation.controllers.osd.type.options.${option}`),
+})));
+
+const translatedInputdriverOptions = computed(() => inputdriverOptions.value.map((option) => ({
+  value: option,
+  label: t(`emulation.controllers.inputdriver.options.${option}`),
+})));
+
+const translatedPs3driverOptions = computed(() => ps3driverOptions.value.map((option) => ({
+  value: option,
+  label: t(`emulation.controllers.ps3.driver.options.${option}`),
+})));
 </script>

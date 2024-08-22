@@ -1,8 +1,6 @@
 /**
  * @author Pit64
  */
-import { SimpleStringListObject } from 'stores/types/misc';
-
 export interface HatConfigResponse {
   'wpaf.enabled': {
     exist: boolean;
@@ -18,5 +16,8 @@ export interface HatConfigOptionsResponse {
   'wpaf.enabled': {
     type: string;
   };
-  'wpaf.board': SimpleStringListObject;
+  'wpaf.board': {
+    type: string;
+    allowedStringList: string[];
+  };
 }

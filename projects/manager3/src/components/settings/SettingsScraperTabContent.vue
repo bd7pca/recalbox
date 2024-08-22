@@ -9,7 +9,7 @@
           <div class="col col-xs-12 col-sm-12 col-md-12">
             <WrappedSelect
               label="settings.scraper.settings.getNameFrom.title"
-              :options="getNameFromOptions"
+              :options="translatedGetNameFromOptions"
               :getter="scraper.getnamefrom"
               :setter="scraperStore.post"
               apiKey="getnamefrom"
@@ -17,12 +17,7 @@
               help
             >
               <template v-slot:help>
-                {{ t('settings.scraper.settings.getNameFrom.help.availableOptions') }}
-                <ul>
-                  <li v-html="t('settings.scraper.settings.getNameFrom.help.0')"></li>
-                  <li v-html="t('settings.scraper.settings.getNameFrom.help.1')"></li>
-                  <li v-html="t('settings.scraper.settings.getNameFrom.help.2')"></li>
-                </ul>
+                {{ t('settings.scraper.settings.getNameFrom.help') }}
               </template>
             </WrappedSelect>
           </div>
@@ -33,7 +28,7 @@
           <div class="col col-xs-12 col-sm-12 col-md-12">
             <WrappedSelect
               label="settings.scraper.screenscraper.medias.media.title"
-              :options="mediaOptions"
+              :options="translatedMediaFromOptions"
               :getter="scraper['screenscraper.media']"
               :setter="scraperStore.post"
               apiKey="screenscraper.media"
@@ -47,7 +42,7 @@
             </WrappedSelect>
             <WrappedSelect
               label="settings.scraper.screenscraper.medias.thumbnail.title"
-              :options="thumbnailOptions"
+              :options="translatedThumbnailOptions"
               :getter="scraper['screenscraper.thumbnail']"
               :setter="scraperStore.post"
               apiKey="screenscraper.thumbnail"
@@ -61,7 +56,7 @@
             </WrappedSelect>
             <WrappedSelect
               label="settings.scraper.screenscraper.medias.video.title"
-              :options="videoOptions"
+              :options="translatedVideoOptions"
               :getter="scraper['screenscraper.video']"
               :setter="scraperStore.post"
               apiKey="screenscraper.video"
@@ -176,7 +171,7 @@
             </WrappedSelect>
             <WrappedSelect
               label="settings.scraper.screenscraper.i18n.regionPriority.title"
-              :options="regionPriorityOptions"
+              :options="translatedRegionPriorityOptions"
               :getter="scraper['screenscraper.regionPriority']"
               :setter="scraperStore.post"
               apiKey="screenscraper.regionPriority"
@@ -184,11 +179,7 @@
               help
             >
               <template v-slot:help>
-                {{ t('settings.scraper.screenscraper.i18n.regionPriority.help.title') }}
-                <ul>
-                  <li v-html="t('settings.scraper.screenscraper.i18n.regionPriority.help.0')"></li>
-                  <li v-html="t('settings.scraper.screenscraper.i18n.regionPriority.help.1')"></li>
-                </ul>
+                {{ t('settings.scraper.screenscraper.i18n.regionPriority.help') }}
               </template>
             </WrappedSelect>
           </div>
@@ -206,6 +197,7 @@ import WrappedSelect from 'components/ui-kit/WrappedSelect.vue';
 import WrappedTextInput from 'components/ui-kit/WrappedTextInput.vue';
 import WrappedToggle from 'components/ui-kit/WrappedToggle.vue';
 import { useI18n } from 'vue-i18n';
+import { computed } from 'vue';
 
 const { t } = useI18n({ useScope: 'global' });
 
@@ -221,4 +213,30 @@ const {
   videoOptions,
   regionPriorityOptions,
 } = storeToRefs(scraperStore);
+
+const translatedGetNameFromOptions = computed(() => getNameFromOptions.value.map((option) => ({
+  value: option,
+  label: t(`settings.scraper.settings.getNameFrom.options.${option}`),
+})));
+
+const translatedMediaFromOptions = computed(() => mediaOptions.value.map((option) => ({
+  value: option,
+  label: t(`settings.scraper.screenscraper.medias.media.options.${option}`),
+})));
+
+const translatedThumbnailOptions = computed(() => thumbnailOptions.value.map((option) => ({
+  value: option,
+  label: t(`settings.scraper.screenscraper.medias.thumbnail.options.${option}`),
+})));
+
+const translatedVideoOptions = computed(() => videoOptions.value.map((option) => ({
+  value: option,
+  label: t(`settings.scraper.screenscraper.medias.video.options.${option}`),
+})));
+
+const translatedRegionPriorityOptions = computed(() => regionPriorityOptions.value.map((option) => ({
+  value: option,
+  label: t(`settings.scraper.screenscraper.i18n.regionPriority.options.${option}`),
+})));
+
 </script>

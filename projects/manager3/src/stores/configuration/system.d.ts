@@ -131,13 +131,19 @@ export interface SystemConfigResponse {
 }
 
 export interface SystemConfigOptionsResponse {
-  'emulators.specialkeys': SimpleStringListObject;
+  'emulators.specialkeys': {
+    type: string;
+    allowedStringList: string[];
+  };
   'splash.length': {
     type: string;
     lowerValue: number;
     higherValue: number;
   };
-  'splash.select': SimpleStringListObject;
+  'splash.select': {
+    type: string;
+    allowedStringList: string[];
+  };
   hostname: {
     type: string;
     allowedChars: string;
@@ -158,15 +164,24 @@ export interface SystemConfigOptionsResponse {
     type: string;
   };
   'es.videomode': StringListObject;
-  'power.switch': SimpleStringListObject;
+  'power.switch': {
+    type: string;
+    allowedStringList: string[];
+  };
   'fbcp.enabled': {
     type: string;
   };
   'secondminitft.enabled': {
     type: string;
   };
-  'secondminitft.type': SimpleStringListObject;
-  'secondminitft.resolution': SimpleStringListObject;
+  'secondminitft.type': {
+    type: string;
+    allowedStringList: string[];
+  };
+  'secondminitft.resolution': {
+    type: string;
+    allowedStringList: string[];
+  };
   'secondminitft.imagestretchenabled': {
     type: string;
   };

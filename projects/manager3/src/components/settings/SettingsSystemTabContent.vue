@@ -135,7 +135,7 @@
           </WrappedSlider>
           <WrappedSelect
             label="settings.system.splashScreen.splashSelect.label"
-            :options="splashSelectOptions"
+            :options="translatedSplashSelectOptions"
             :getter="system['splash.select']"
             :setter="systemStore.post"
             apiKey="splash.select"
@@ -144,12 +144,7 @@
             help
           >
             <template v-slot:help>
-              {{ t('settings.system.splashScreen.splashSelect.help.availableOptions') }}
-              <ul>
-                <li v-html="t('settings.system.splashScreen.splashSelect.help.0')"></li>
-                <li v-html="t('settings.system.splashScreen.splashSelect.help.1')"></li>
-                <li v-html="t('settings.system.splashScreen.splashSelect.help.2')"></li>
-              </ul>
+              {{ t('settings.system.splashScreen.splashSelect.help') }}
             </template>
           </WrappedSelect>
         </template>
@@ -158,8 +153,8 @@
       <FormFragmentContainer title="settings.system.specialKey.title">
         <template v-slot:content>
           <WrappedSelect
-            label="settings.system.specialKey.behaviourSelect.label"
-            :options="specialkeysOptions"
+            label="settings.system.specialKey.label"
+            :options="translatedSpecialkeysOptions"
             :getter="system['emulators.specialkeys']"
             :setter="systemStore.post"
             apiKey="emulators.specialkeys"
@@ -167,12 +162,7 @@
             help
           >
             <template v-slot:help>
-              {{ t('settings.system.specialKey.help.availableOptions') }}
-              <ul>
-                <li v-html="t('settings.system.specialKey.help.default')"></li>
-                <li v-html="t('settings.system.specialKey.help.nomenu')"></li>
-                <li v-html="t('settings.system.specialKey.help.none')"></li>
-              </ul>
+              {{ t('settings.system.specialKey.help') }}
             </template>
           </WrappedSelect>
         </template>
@@ -192,6 +182,19 @@
               {{ t('settings.system.updates.enabled.help') }}
             </template>
           </WrappedToggle>
+          <WrappedSelect
+            label="settings.system.updates.type.label"
+            :options="typeOptions"
+            :getter="updates.type"
+            :setter="updateStore.post"
+            apiKey="type"
+            v-if="updates.type"
+            help
+          >
+            <template v-slot:help>
+              {{ t('settings.system.updates.type.help') }}
+            </template>
+          </WrappedSelect>
         </template>
       </FormFragmentContainer>
 
@@ -230,7 +233,7 @@
           </WrappedToggle>
           <WrappedSelect
             label="settings.system.hat.wpaf.board.label"
-            :options="boardOptions"
+            :options="translatedHatBoardOptions"
             :getter="hat['wpaf.board']"
             :setter="hatStore.post"
             apiKey="wpaf.board"
@@ -240,14 +243,7 @@
             warning
           >
             <template v-slot:help>
-              {{ t('settings.system.hat.wpaf.board.help.availableOptions') }}
-              <ul>
-                <li v-html="t('settings.system.hat.wpaf.board.help.0')"></li>
-                <li v-html="t('settings.system.hat.wpaf.board.help.1')"></li>
-                <li v-html="t('settings.system.hat.wpaf.board.help.2')"></li>
-                <li v-html="t('settings.system.hat.wpaf.board.help.3')"></li>
-                <li v-html="t('settings.system.hat.wpaf.board.help.4')"></li>
-              </ul>
+              {{ t('settings.system.hat.wpaf.board.help') }}
             </template>
           </WrappedSelect>
         </template>
@@ -295,26 +291,16 @@
         <template v-slot:content>
           <WrappedSelect
             label="settings.system.power.switch.label"
-            :options="powerSwitchOptions"
+            :options="translatedPowerSwitchOptions"
             :getter="system['power.switch']"
             :setter="systemStore.post"
             apiKey="power.switch"
             v-if="system['power.switch']"
+            clearable
             help
           >
             <template v-slot:help>
-              {{ t('settings.system.power.switch.help.availableOptions') }}
-              <ul>
-                <li v-html="t('settings.system.power.switch.help.0')"></li>
-                <li v-html="t('settings.system.power.switch.help.1')"></li>
-                <li v-html="t('settings.system.power.switch.help.2')"></li>
-                <li v-html="t('settings.system.power.switch.help.3')"></li>
-                <li v-html="t('settings.system.power.switch.help.4')"></li>
-                <li v-html="t('settings.system.power.switch.help.5')"></li>
-                <li v-html="t('settings.system.power.switch.help.6')"></li>
-                <li v-html="t('settings.system.power.switch.help.7')"></li>
-                <li v-html="t('settings.system.power.switch.help.8')"></li>
-              </ul>
+              {{ t('settings.system.power.switch.help') }}
             </template>
           </WrappedSelect>
         </template>
@@ -409,7 +395,7 @@
           </WrappedSlider>
           <WrappedSelect
             label="settings.system.screensaver.type.label"
-            :options="screensaverTypeOptions"
+            :options="translatedScreensaverTypeOptions"
             :getter="emulationstation['screensaver.type']"
             :setter="emulationstationStore.post"
             apiKey="screensaver.type"
@@ -417,13 +403,7 @@
             help
           >
             <template v-slot:help>
-              {{ t('settings.system.screensaver.type.help.availableOptions') }}
-              <ul>
-                <li v-html="t('settings.system.screensaver.type.help.dim')"></li>
-                <li v-html="t('settings.system.screensaver.type.help.black')"></li>
-                <li v-html="t('settings.system.screensaver.type.help.demo')"></li>
-                <li v-html="t('settings.system.screensaver.type.help.gameclip')"></li>
-              </ul>
+              {{ t('settings.system.screensaver.type.help') }}
             </template>
           </WrappedSelect>
           <WrappedMultipleSelect
@@ -512,7 +492,7 @@
           </WrappedToggle>
           <WrappedSelect
             label="settings.system.secondminitft.type.label"
-            :options="secondminitftTypeOptions"
+            :options="translatedSecondminitftTypeOptions"
             :getter="system['secondminitft.type']"
             :setter="systemStore.post"
             apiKey="secondminitft.type"
@@ -521,16 +501,12 @@
             help
           >
             <template v-slot:help>
-              {{ t('settings.system.secondminitft.type.help.availableOptions') }}
-              <ul>
-                <li v-html="t('settings.system.secondminitft.type.help.0')"></li>
-                <li v-html="t('settings.system.secondminitft.type.help.1')"></li>
-              </ul>
+              {{ t('settings.system.secondminitft.type.help') }}
             </template>
           </WrappedSelect>
           <WrappedSelect
           label="settings.system.secondminitft.resolution.label"
-            :options="secondminitftResolutionOptions"
+            :options="translatedSecondminitftResolutionOptions"
             :getter="system['secondminitft.resolution']"
             :setter="systemStore.post"
             apiKey="secondminitft.resolution"
@@ -675,6 +651,7 @@ import WrappedTextInput from 'components/ui-kit/WrappedTextInput.vue';
 import { useArchitectureStore } from 'stores/architecture';
 import { useI18n } from 'vue-i18n';
 import { Boards } from 'src/utils/constants';
+import { computed } from 'vue';
 
 const { t } = useI18n({ useScope: 'global' });
 const {
@@ -689,7 +666,7 @@ const {
 
 const updateStore = useUpdatesStore();
 updateStore.fetch();
-const { updates } = storeToRefs(updateStore);
+const { updates, typeOptions } = storeToRefs(updateStore);
 
 const systemStore = useSystemStore();
 systemStore.fetch();
@@ -743,4 +720,38 @@ const isFbcpAvailable = (arch: string) => [RPI_1, RPI_3, RPI_4_64, RPI_5_64].inc
 const isPowerSwitchAvailable = (arch: string) => [RPI_1, RPI_3, RPI_4_64, RPI_5_64].includes(arch as Boards);
 const isSecondMiniTftAvailable = (arch: string) => [ODROID_XU4, RPI_1, RPI_3, RPI_4_64, RPI_5_64].includes(arch as Boards);
 
+const translatedSplashSelectOptions = computed(() => splashSelectOptions.value.map((option) => ({
+  value: option,
+  label: t(`settings.system.splashScreen.splashSelect.options.${option}`),
+})));
+
+const translatedSpecialkeysOptions = computed(() => specialkeysOptions.value.map((option) => ({
+  value: option,
+  label: t(`settings.system.specialKey.options.${option}`),
+})));
+
+const translatedPowerSwitchOptions = computed(() => powerSwitchOptions.value.map((option) => ({
+  value: option,
+  label: t(`settings.system.power.switch.options.${option}`),
+})));
+
+const translatedScreensaverTypeOptions = computed(() => screensaverTypeOptions.value.map((option) => ({
+  value: option,
+  label: t(`settings.system.screensaver.type.options.${option}`),
+})));
+
+const translatedSecondminitftTypeOptions = computed(() => secondminitftTypeOptions.value.map((option) => ({
+  value: option,
+  label: t(`settings.system.secondminitft.type.options.${option}`),
+})));
+
+const translatedSecondminitftResolutionOptions = computed(() => secondminitftResolutionOptions.value.map((option) => ({
+  value: option,
+  label: t(`settings.system.secondminitft.resolution.options.${option}`),
+})));
+
+const translatedHatBoardOptions = computed(() => boardOptions.value.map((option) => ({
+  value: option,
+  label: t(`settings.system.hat.wpaf.board.options.${option}`),
+})));
 </script>

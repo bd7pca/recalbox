@@ -1,7 +1,7 @@
 /**
  * @author Nicolas TESSIER aka Asthonishia
  */
-import { SimpleStringListObject, StringListObject } from 'stores/types/misc';
+import { StringListObject } from 'stores/types/misc';
 
 export interface AudioConfigResponse {
   bgmusic: {
@@ -41,5 +41,8 @@ export interface AudioConfigOptionsResponse {
     higherValue: number;
   };
   device: StringListObject;
-  mode: SimpleStringListObject;
+  mode: {
+    type: string;
+    allowedStringList: string[];
+  };
 }

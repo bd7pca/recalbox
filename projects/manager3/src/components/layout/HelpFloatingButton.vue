@@ -14,6 +14,14 @@
     :offset="[18, 18]"
   >
     <q-fab-action
+      @click.stop="openResetFactoryConfirm()"
+      :color="Dark.isActive ? 'dark-grey-stronger' : 'secondary'"
+      icon="mdi-history"
+      :label="t('general.server.resetFactory.title')"
+      label-position="left"
+      square
+    />
+    <q-fab-action
       @click="useServerStore().supportArchive()"
       :color="Dark.isActive ? 'dark-grey-stronger' : 'secondary'"
       icon="mdi-bash"
@@ -81,7 +89,7 @@
 
 <script lang="ts" setup>
 import { onClickOutside } from '@vueuse/core';
-import { Dark, QFab } from 'quasar';
+import { Dark, QFab, useQuasar } from 'quasar';
 import { ref } from 'vue';
 import VersionsList from 'components/layout/VersionsList.vue';
 import { useVersionsStore } from 'stores/common/versions';
@@ -89,6 +97,8 @@ import { useServerStore } from 'stores/server';
 import { useI18n } from 'vue-i18n';
 
 const { t } = useI18n({ useScope: 'global' });
+
+const $q = useQuasar();
 
 useVersionsStore().fetch();
 
@@ -100,6 +110,20 @@ onClickOutside(menu, () => {
     menu.value.hide();
   }
 });
+
+const openResetFactoryConfirm = () => {
+  $q.dialog({
+    class: 'delete-dialog-card',
+    dark: true,
+    message: t('general.server.resetFactory.confirmation'),
+    cancel: true,
+    persistent: true,
+    transitionHide: 'flip-up',
+    transitionShow: 'flip-down',
+  }).onOk(() => {
+    useServerStore().resetFactory();
+  });
+};
 </script>
 
 <style lang="sass">
@@ -112,12 +136,6 @@ onClickOutside(menu, () => {
     .q-btn--fab-mini:hover
       .q-icon:before
         color: $accent
-
-    .gitbook
-      i
-        font-size: 18px
-        margin-left: 3px
-        margin-right: 3px
 
   #help-button.q-fab--opened
     .q-focus-helper

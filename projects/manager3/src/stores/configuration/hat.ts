@@ -33,6 +33,6 @@ export const useHatStore = defineStore('hat', {
   } as HatStoreState),
 
   getters: {
-    boardOptions: (state) => state._hatOptions['wpaf.board'].allowedStringList.sort(),
+    boardOptions: (state) => state._hatOptions['wpaf.board'].allowedStringList,
   },
 });

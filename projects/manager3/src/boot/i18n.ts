@@ -28,6 +28,7 @@ if (!savedLocale) {
   try {
     LocalStorage.set('locale', fallbackLocale);
   } catch (error) {
+    // eslint-disable-next-line no-console
     console.error(error);
   }
 }
@@ -45,6 +46,7 @@ const loadQuasarLang = async (iso: string) => {
     const lang = await loader();
     Quasar.lang.set(lang.default);
   } catch (err) {
+    // eslint-disable-next-line no-console
     console.warn(`⚠️ Failed to load Quasar language pack for "${iso}"`, err);
   }
 };

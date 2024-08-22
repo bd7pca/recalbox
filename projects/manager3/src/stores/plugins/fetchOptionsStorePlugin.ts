@@ -17,6 +17,7 @@ const FetchOptionsStorePlugin = (context: PiniaPluginContext) => {
     'global',
     'hat',
     'kodi',
+    'pinball',
     'scraper',
     'system',
     'tate',

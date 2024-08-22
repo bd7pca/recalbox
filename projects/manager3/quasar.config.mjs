@@ -92,7 +92,7 @@ export default configure((ctx) => ({
 
         WEBSITE_URL: 'https://www.recalbox.com',
         FORUM_URL: 'https://forum.recalbox.com',
-        DISCORD_URL: 'https://discord.gg/NbQFbGM',
+        DISCORD_URL: 'https://discord.gg/recalbox',
         GITLAB_URL: 'https://gitlab.com/recalbox/recalbox',
         PATREON_URL: 'https://www.patreon.com/recalbox',
         WIKI_URL: 'https://wiki.recalbox.com',
@@ -110,7 +110,7 @@ export default configure((ctx) => ({
 
         WEBSITE_URL: 'https://www.recalbox.com',
         FORUM_URL: 'https://forum.recalbox.com',
-        DISCORD_URL: 'https://discord.gg/NbQFbGM',
+        DISCORD_URL: 'https://discord.gg/recalbox',
         GITLAB_URL: 'https://gitlab.com/recalbox/recalbox',
         PATREON_URL: 'https://www.patreon.com/recalbox',
         WIKI_URL: 'https://wiki.recalbox.com',

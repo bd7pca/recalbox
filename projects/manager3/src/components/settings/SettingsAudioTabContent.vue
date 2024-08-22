@@ -77,8 +77,8 @@
       <FormFragmentContainer title="settings.audio.mode.title">
         <template v-slot:content>
           <WrappedSelect
-            label="settings.audio.mode.select.options.label"
-            :options="modeOptions"
+            label="settings.audio.mode.label"
+            :options="translatedModeOptions"
             :getter="audio.mode"
             :setter="audioStore.post"
             apiKey="mode"
@@ -86,14 +86,7 @@
             help
           >
             <template v-slot:help>
-              {{ t('settings.audio.mode.help.title') }}
-              <ul>
-                <li v-html="t('settings.audio.mode.help.0')"></li>
-                <li v-html="t('settings.audio.mode.help.1')"></li>
-                <li v-html="t('settings.audio.mode.help.2')"></li>
-                <li v-html="t('settings.audio.mode.help.3')"></li>
-                <li v-html="t('settings.audio.mode.help.4')"></li>
-              </ul>
+              {{ t('settings.audio.mode.help') }}
             </template>
           </WrappedSelect>
         </template>
@@ -110,6 +103,7 @@ import { useAudioStore } from 'stores/configuration/audio';
 import { storeToRefs } from 'pinia';
 import WrappedSlider from 'components/ui-kit/WrappedSlider.vue';
 import { useI18n } from 'vue-i18n';
+import { computed } from 'vue';
 
 const { t } = useI18n({ useScope: 'global' });
 
@@ -122,4 +116,9 @@ const {
   modeOptions,
   audio,
 } = storeToRefs(audioStore);
+
+const translatedModeOptions = computed(() => modeOptions.value.map((option) => ({
+  value: option,
+  label: t(`settings.audio.mode.options.${option}`),
+})));
 </script>

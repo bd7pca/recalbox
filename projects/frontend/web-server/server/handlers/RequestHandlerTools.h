@@ -90,4 +90,10 @@ class RequestHandlerTools
      * @param filename Target filename
      */
     static void GetSystemResourcePath(Path& path, const String& filename);
+
+    /*!
+     * @brief Make the boot partition allowed to write
+     * @return
+     */
+    static bool MakeBootReadWrite();
 };

@@ -2,6 +2,7 @@
  * @author Nicolas TESSIER aka Asthonishia
  */
 import { defineStore } from 'pinia';
+import { useTools } from 'src/composables/useTools';
 import { CONFIGURATION } from 'src/router/api.routes';
 import { FetchOptionsStore } from 'stores/plugins/fetchOptionsStorePlugin';
 import { FetchStore } from 'stores/plugins/fetchStorePlugin';
@@ -10,6 +11,8 @@ import {
   UpdatesConfigOptionsResponse,
   UpdatesConfigResponse,
 } from 'stores/configuration/updates.d';
+
+const { displayableStringListToSelectOptions } = useTools();
 
 export interface UpdatesStoreState extends FetchStore, PostStore, FetchOptionsStore {
   _baseUrl: string;
@@ -22,15 +25,28 @@ export const useUpdatesStore = defineStore('updates', {
     _baseUrl: CONFIGURATION.updates,
     _updatesOptions: {
       type: {
-        allowedChars: '',
+        allowedStringList: [''],
+        displayableStringList: [''],
       },
     },
     updates: {
       enabled: {
         value: true,
       },
+      type: {
+        value: 'stable',
+      },
     },
   } as UpdatesStoreState),
 
-  getters: {},
+  getters: {
+    typeOptions: (state) => {
+      const options = displayableStringListToSelectOptions(state._updatesOptions.type);
+
+      return options.map((option) => ({
+        ...option,
+        value: option.value.toLowerCase(),
+      }));
+    },
+  },
 });

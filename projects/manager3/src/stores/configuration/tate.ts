@@ -30,6 +30,6 @@ export const useTateStore = defineStore('tate', {
   } as TateStoreState),
 
   getters: {
-    gameRotationOptions: (state) => state._tateOptions.gamerotation.allowedStringList.sort(),
+    gameRotationOptions: (state) => state._tateOptions.gamerotation.allowedStringList,
   },
 });

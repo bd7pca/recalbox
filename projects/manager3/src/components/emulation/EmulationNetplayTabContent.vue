@@ -43,7 +43,7 @@
       </WrappedTextInput>
       <WrappedSelect
         label="emulation.global.netplay.relay.label"
-        :options="netplayRelayOptions"
+        :options="translatedNetplayRelayOptions"
         :getter="global['netplay.relay']"
         :setter="globalStore.post"
         apiKey="netplay.relay"
@@ -78,6 +78,7 @@ import { useGlobalStore } from 'stores/configuration/global';
 import { storeToRefs } from 'pinia';
 import FormFragmentContainer from 'components/ui-kit/FormFragmentContainer.vue';
 import { useI18n } from 'vue-i18n';
+import { computed } from 'vue';
 
 const { t } = useI18n({ useScope: 'global' });
 
@@ -87,6 +88,11 @@ const {
   netplayRelayOptions,
   global,
 } = storeToRefs(globalStore);
+
+const translatedNetplayRelayOptions = computed(() => netplayRelayOptions.value.map((option) => ({
+  value: option,
+  label: t(`emulation.global.netplay.relay.options.${option}`),
+})));
 </script>
 
 <style lang="sass">

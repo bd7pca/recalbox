@@ -37,7 +37,7 @@
         <template v-slot:content>
           <WrappedSelect
             label="settings.emustation.menus.menuStyle.label"
-            :options="menuOptions"
+            :options="translatedMenuOptions"
             :getter="emulationstation.menu"
             :setter="emulationstationStore.post"
             apiKey="menu"
@@ -110,7 +110,7 @@
           </WrappedToggle>
           <WrappedSelect
             label="settings.emustation.menus.systemsorting.label"
-            :options="systemsortingOptions"
+            :options="translatedSystemSortingOptions"
             :getter="emulationstation.systemsorting"
             :setter="emulationstationStore.post"
             apiKey="systemsorting"
@@ -118,18 +118,7 @@
             help
           >
             <template v-slot:help>
-              {{ t('settings.emustation.menus.systemsorting.help.availableOptions') }}
-              <ul>
-                <li v-html="t('settings.emustation.menus.systemsorting.help.0')"></li>
-                <li v-html="t('settings.emustation.menus.systemsorting.help.1')"></li>
-                <li v-html="t('settings.emustation.menus.systemsorting.help.2')"></li>
-                <li v-html="t('settings.emustation.menus.systemsorting.help.3')"></li>
-                <li v-html="t('settings.emustation.menus.systemsorting.help.4')"></li>
-                <li v-html="t('settings.emustation.menus.systemsorting.help.5')"></li>
-                <li v-html="t('settings.emustation.menus.systemsorting.help.6')"></li>
-                <li v-html="t('settings.emustation.menus.systemsorting.help.7')"></li>
-                <li v-html="t('settings.emustation.menus.systemsorting.help.8')"></li>
-              </ul>
+              {{ t('settings.emustation.menus.systemsorting.help') }}
             </template>
           </WrappedSelect>
           <WrappedToggle
@@ -154,6 +143,18 @@
           >
             <template v-slot:help>
               {{ t('settings.emustation.menus.clock.help') }}
+            </template>
+          </WrappedToggle>
+          <WrappedToggle
+            label="settings.emustation.menus.enableeditfavorites.label"
+            :getter="frontend.enableeditfavorites"
+            :setter="frontendStore.post"
+            apiKey="enableeditfavorites"
+            v-if="frontend.enableeditfavorites"
+            help
+          >
+            <template v-slot:help>
+              {{ t('settings.emustation.menus.enableeditfavorites.help') }}
             </template>
           </WrappedToggle>
         </template>
@@ -354,7 +355,7 @@
           </WrappedSelect>
           <WrappedSelect
             label="settings.emustation.theme.transition.label"
-            :options="themeTransitionOptions"
+            :options="translatedThemeTransitionOptions"
             :getter="emulationstation['theme.transition']"
             :setter="emulationstationStore.post"
             apiKey="theme.transition"
@@ -362,17 +363,12 @@
             help
           >
             <template v-slot:help>
-              {{ t('settings.emustation.theme.transition.help.availableOptions') }}
-              <ul>
-                <li v-html="t('settings.emustation.theme.transition.help.0')"></li>
-                <li v-html="t('settings.emustation.theme.transition.help.1')"></li>
-                <li v-html="t('settings.emustation.theme.transition.help.2')"></li>
-              </ul>
+              {{ t('settings.emustation.theme.transition.help') }}
             </template>
           </WrappedSelect>
           <WrappedSelect
             label="settings.emustation.theme.region.label"
-            :options="themeRegionOptions"
+            :options="translatedThemeRegionOptions"
             :getter="emulationstation['theme.region']"
             :setter="emulationstationStore.post"
             apiKey="theme.region"
@@ -423,6 +419,7 @@
             v-if="emulationstation['popoup.help']"
             :min="popupHelpOptions.lowerValue"
             :max="popupHelpOptions.higherValue"
+            :disable="!emulationstation['showhelp'].value"
             icon="mdi-comment-processing-outline"
             help
           >
@@ -438,6 +435,7 @@
             v-if="emulationstation['popoup.music']"
             :min="popupMusicOptions.lowerValue"
             :max="popupMusicOptions.higherValue"
+            :disable="!emulationstation['showhelp'].value"
             icon="mdi-comment-processing-outline"
             help
           >
@@ -453,6 +451,7 @@
             v-if="emulationstation['popoup.netplay']"
             :min="popupNetplayOptions.lowerValue"
             :max="popupNetplayOptions.higherValue"
+            :disable="!emulationstation['showhelp'].value"
             icon="mdi-comment-processing-outline"
             help
           >
@@ -475,7 +474,9 @@ import { useSystemStore } from 'stores/configuration/system';
 import WrappedSlider from 'components/ui-kit/WrappedSlider.vue';
 import FormFragmentContainer from 'components/ui-kit/FormFragmentContainer.vue';
 import { useGlobalStore } from 'stores/configuration/global';
+import { useFrontendStore } from 'stores/configuration/frontend';
 import { useI18n } from 'vue-i18n';
+import { computed } from 'vue';
 
 const { t } = useI18n({ useScope: 'global' });
 
@@ -494,7 +495,7 @@ const {
   popupHelpOptions,
   popupMusicOptions,
   popupNetplayOptions,
-  systemsortingOptions,
+  systemSortingOptions,
   emulationstation,
 } = storeToRefs(emulationstationStore);
 const { esVideomodeOptions, system } = storeToRefs(systemStore);
@@ -504,4 +505,28 @@ globalStore.fetch();
 const {
   global,
 } = storeToRefs(globalStore);
+
+const frontendStore = useFrontendStore();
+frontendStore.fetch();
+const { frontend } = storeToRefs(frontendStore);
+
+const translatedMenuOptions = computed(() => menuOptions.value.map((option) => ({
+  value: option,
+  label: t(`settings.emustation.menus.menuStyle.options.${option}`),
+})));
+
+const translatedSystemSortingOptions = computed(() => systemSortingOptions.value.map((option) => ({
+  value: option,
+  label: t(`settings.emustation.menus.systemsorting.options.${option}`),
+})));
+
+const translatedThemeTransitionOptions = computed(() => themeTransitionOptions.value.map((option) => ({
+  value: option,
+  label: t(`settings.emustation.theme.transition.options.${option}`),
+})));
+
+const translatedThemeRegionOptions = computed(() => themeRegionOptions.value.map((option) => ({
+  value: option,
+  label: t(`settings.emustation.theme.region.options.${option}`),
+})));
 </script>

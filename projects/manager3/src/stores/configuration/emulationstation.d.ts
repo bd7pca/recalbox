@@ -1,7 +1,7 @@
 /**
  * @author Nicolas TESSIER aka Asthonishia
  */
-import { SimpleStringListObject, StringListObject } from 'stores/types/misc';
+import { SimpleStringListObject } from 'stores/types/misc';
 import { Actions } from 'stores/monitoring.d';
 
 export interface EmulationStationConfigResponse {
@@ -211,7 +211,10 @@ export interface EmulationStationConfigOptionsResponse {
     type: string;
     value: boolean;
   };
-  menu: SimpleStringListObject;
+  menu: {
+    type: string;
+    allowedStringList: string[];
+  };
   'collection.lastplayed': {
     type: string;
     value: boolean;
@@ -250,7 +253,10 @@ export interface EmulationStationConfigOptionsResponse {
     lowerValue: number;
     higherValue: number;
   };
-  'screensaver.type': StringListObject;
+  'screensaver.type': {
+    type: string;
+    allowedStringList: string[];
+  };
   'theme.folder': SimpleStringListObject;
   'collection.tate': {
     type: string;
@@ -299,13 +305,22 @@ export interface EmulationStationConfigOptionsResponse {
     lowerValue: number;
     higherValue: number;
   };
-  systemsorting: SimpleStringListObject;
+  systemsorting: {
+    type: string;
+    allowedStringList: string[];
+  };
   'theme.carousel': {
     type: string;
     value: boolean;
   };
-  'theme.transition': SimpleStringListObject;
-  'theme.region': SimpleStringListObject;
+  'theme.transition': {
+    type: string;
+    allowedStringList: string[];
+  };
+  'theme.region': {
+    type: string;
+    allowedStringList: string[];
+  };
   brightness: {
     type: string;
     lowerValue: number;
@@ -343,7 +358,10 @@ export interface EmulationStationConfigOptionsResponse {
     type: string;
     value: boolean;
   };
-  'virtualarcade.manufacturers': StringListObject;
+  'virtualarcade.manufacturers': {
+    type: string;
+    allowedStringList: string[];
+  };
   debuglogs: {
     type: string;
     value: boolean;
@@ -352,7 +370,10 @@ export interface EmulationStationConfigOptionsResponse {
     type: string;
     value: boolean;
   };
-  'pads.osd.type': StringListObject;
+  'pads.osd.type': {
+    type: string;
+    allowedStringList: string[];
+  };
   tateonly: {
     type: string;
     value: boolean;

@@ -164,6 +164,10 @@ export interface GlobalConfigResponse {
     exist: boolean;
     value: boolean;
   };
+  'lightgun.luminosity': {
+    exist: boolean;
+    value: number;
+  };
 }
 
 export interface GlobalConfigOptionsResponse {
@@ -185,7 +189,10 @@ export interface GlobalConfigOptionsResponse {
     lowerValue: number;
     higherValue: number;
   };
-  shaderset: SimpleStringListObject;
+  shaderset: {
+    type: string;
+    allowedStringList: string[];
+  };
   'netplay.lobby': {
     type: string;
   };
@@ -218,16 +225,25 @@ export interface GlobalConfigOptionsResponse {
   'retroachievements.hardcore': {
     type: string;
   };
-  ratio: SimpleStringListObject;
+  ratio: {
+    type: string;
+    allowedStringList: string[];
+  };
   smooth: {
     type: string;
   };
   'demo.systemlist': SimpleStringListObject;
-  'netplay.relay': SimpleStringListObject;
+  'netplay.relay': {
+    type: string;
+    allowedStringList: string[];
+  };
   rewind: {
     type: string;
   };
-  inputdriver: SimpleStringListObject;
+  inputdriver: {
+    type: string;
+    allowedStringList: string[];
+  };
   integerscale: {
     type: string;
   };
@@ -240,7 +256,10 @@ export interface GlobalConfigOptionsResponse {
   'show.savestate.before.run': {
     type: string;
   };
-  softpatching: StringListObject;
+  softpatching: {
+    type: string;
+    allowedStringList: string[];
+  };
   configfile: {
     type: string;
   };
@@ -276,5 +295,10 @@ export interface GlobalConfigOptionsResponse {
   };
   rumble: {
     type: string;
+  };
+  'lightgun.luminosity': {
+    type: string;
+    lowerValue: number;
+    higherValue: number;
   };
 }

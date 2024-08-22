@@ -1,8 +1,6 @@
 /**
  * @author Nicolas TESSIER aka Asthonishia
  */
-import { SimpleStringListObject } from 'stores/types/misc';
-
 export interface ControllersConfigResponse {
   'xarcade.enabled': {
     exist: boolean;
@@ -76,7 +74,10 @@ export interface ControllersConfigOptionsResponse {
   'gpio.enabled': {
     type: string;
   };
-  'ps3.driver': SimpleStringListObject;
+  'ps3.driver': {
+    type: string;
+    allowedStringList: string[];
+  };
   'steam.enabled': {
     type: string;
   };

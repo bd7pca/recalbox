@@ -38,7 +38,6 @@ export const useEmulationstationStore = defineStore('emulationstation', {
     _emulationstationOptions: {
       'screensaver.type': {
         allowedStringList: [''],
-        displayableStringList: [''],
       },
       'screensaver.time': {
         lowerValue: 0,
@@ -65,11 +64,9 @@ export const useEmulationstationStore = defineStore('emulationstation', {
       },
       'virtualarcade.manufacturers': {
         allowedStringList: [''],
-        displayableStringList: [''],
       },
       'pads.osd.type': {
         allowedStringList: [''],
-        displayableStringList: [''],
       },
       menu: {
         allowedStringList: [''],
@@ -225,14 +222,14 @@ export const useEmulationstationStore = defineStore('emulationstation', {
   } as EmulationStationStoreState),
 
   getters: {
-    menuOptions: (state) => state._emulationstationOptions.menu.allowedStringList.sort(),
+    menuOptions: (state) => state._emulationstationOptions.menu.allowedStringList,
     selectedsystemOptions: (state) => state._emulationstationOptions.selectedsystem.allowedStringList.sort(),
     screensaverTimeOptions: (state) => state._emulationstationOptions['screensaver.time'],
-    screensaverTypeOptions: (state) => state._emulationstationOptions['screensaver.type'].allowedStringList.sort(),
+    screensaverTypeOptions: (state) => state._emulationstationOptions['screensaver.type'].allowedStringList,
     themeFolderOptions: (state) => state._emulationstationOptions['theme.folder'].allowedStringList.sort(),
-    systemSortingOptions: (state) => state._emulationstationOptions.systemsorting.allowedStringList.sort(),
-    themeTransitionOptions: (state) => state._emulationstationOptions['theme.transition'].allowedStringList.sort(),
-    themeRegionOptions: (state) => state._emulationstationOptions['theme.region'].allowedStringList.sort(),
+    systemSortingOptions: (state) => state._emulationstationOptions.systemsorting.allowedStringList,
+    themeTransitionOptions: (state) => state._emulationstationOptions['theme.transition'].allowedStringList,
+    themeRegionOptions: (state) => state._emulationstationOptions['theme.region'].allowedStringList,
     brightnessOptions: (state) => state._emulationstationOptions.brightness,
     popupHelpOptions: (state) => state._emulationstationOptions['popoup.help'],
     popupMusicOptions: (state) => state._emulationstationOptions['popoup.music'],

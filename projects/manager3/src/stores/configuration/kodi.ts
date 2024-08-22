@@ -2,12 +2,14 @@
  * @author Nicolas TESSIER aka Asthonishia
  */
 import { defineStore } from 'pinia';
+import { useTools } from 'src/composables/useTools';
 import { CONFIGURATION } from 'src/router/api.routes';
-import { formatStringList } from 'src/utils/formatStringList';
 import { FetchOptionsStore } from 'stores/plugins/fetchOptionsStorePlugin';
 import { FetchStore } from 'stores/plugins/fetchStorePlugin';
 import { PostStore } from 'stores/plugins/postStorePlugin';
 import { KodiConfigOptionsResponse, KodiConfigResponse } from 'stores/configuration/kodi.d';
+
+const { displayableStringListToSelectOptions } = useTools();
 
 export interface KodiStoreState extends FetchStore, PostStore, FetchOptionsStore {
   _baseUrl: string;
@@ -51,7 +53,7 @@ export const useKodiStore = defineStore('kodi', {
   } as KodiStoreState),
 
   getters: {
-    videoModeOptions: (state) => formatStringList(state._kodiOptions.videomode),
-    waitModeOptions: (state) => state._kodiOptions['network.waitmode'].allowedStringList.sort(),
+    videoModeOptions: (state) => displayableStringListToSelectOptions(state._kodiOptions.videomode),
+    waitModeOptions: (state) => state._kodiOptions['network.waitmode'].allowedStringList,
   },
 });

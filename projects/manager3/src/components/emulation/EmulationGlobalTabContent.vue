@@ -8,7 +8,7 @@
         <template v-slot:content>
           <WrappedSelect
             label="emulation.global.display.ratio.label"
-            :options="ratioOptions"
+            :options="translatedGlobalRatioOptions"
             :getter="global.ratio"
             :setter="globalStore.post"
             apiKey="ratio"
@@ -47,7 +47,7 @@
           </WrappedToggle>
           <WrappedSelect
             label="emulation.global.display.shaderset.label"
-            :options="shadersetOptions"
+            :options="translatedGlobalShadersetOptions"
             :getter="global.shaderset"
             :setter="globalStore.post"
             apiKey="shaderset"
@@ -55,13 +55,7 @@
             help
           >
             <template v-slot:help>
-              {{ t('emulation.global.display.shaderset.help.availableShaders') }}
-              <ul>
-                <li v-html="t('emulation.global.display.shaderset.help.custom')"></li>
-                <li v-html="t('emulation.global.display.shaderset.help.none')"></li>
-                <li v-html="t('emulation.global.display.shaderset.help.retro')"></li>
-                <li v-html="t('emulation.global.display.shaderset.help.scanlines')"></li>
-              </ul>
+              {{ t('emulation.global.display.shaderset.help') }}
             </template>
           </WrappedSelect>
           <WrappedSelect
@@ -206,7 +200,7 @@
         <template v-slot:content>
           <WrappedSelect
             label="emulation.global.tate.gamerotation.label"
-            :options="gameRotationOptions"
+            :options="translatedTateGamerotationOptions"
             :getter="tate.gamerotation"
             :setter="tateStore.post"
             apiKey="gamerotation"
@@ -214,13 +208,7 @@
             help
           >
             <template v-slot:help>
-              {{ t('emulation.global.tate.gamerotation.help.availableOptions') }}
-              <ul>
-                <li v-html="t('emulation.global.tate.gamerotation.help.0')"></li>
-                <li v-html="t('emulation.global.tate.gamerotation.help.1')"></li>
-                <li v-html="t('emulation.global.tate.gamerotation.help.2')"></li>
-                <li v-html="t('emulation.global.tate.gamerotation.help.3')"></li>
-              </ul>
+              {{ t('emulation.global.tate.gamerotation.help') }}
             </template>
           </WrappedSelect>
         </template>
@@ -327,14 +315,14 @@
           </WrappedToggle>
           <WrappedMultipleSelect
             label="emulation.global.virtualarcade.manufacturers.label"
-            :options="virtualArcadeManufacturersOptions"
+            :options="translatedVirtualArcadeManufacturersOptions"
             :getter="emulationstation['virtualarcade.manufacturers']"
             :setter="emulationstationStore.post"
             apiKey="virtualarcade.manufacturers"
             v-if="emulationstation['virtualarcade.manufacturers']"
             help
           >
-            <template v-slot:help> -->
+            <template v-slot:help>
               {{ t('emulation.global.virtualarcade.manufacturers.help') }}
             </template>
           </WrappedMultipleSelect>
@@ -431,7 +419,7 @@
         <template v-slot:content>
           <WrappedSelect
             label="emulation.global.softpatching.select.label"
-            :options="softpatchingOptions"
+            :options="translatedGlobalSoftpatchingOptions"
             :getter="global.softpatching"
             :setter="globalStore.post"
             apiKey="softpatching"
@@ -439,15 +427,28 @@
             help
           >
             <template v-slot:help>
-              {{ t('emulation.global.softpatching.select.help.availableOptions') }}
-              <ul>
-                <li v-html="t('emulation.global.softpatching.select.help.0')"></li>
-                <li v-html="t('emulation.global.softpatching.select.help.1')"></li>
-                <li v-html="t('emulation.global.softpatching.select.help.2')"></li>
-                <li v-html="t('emulation.global.softpatching.select.help.3')"></li>
-              </ul>
+              {{ t('emulation.global.softpatching.select.help') }}
             </template>
           </WrappedSelect>
+        </template>
+      </FormFragmentContainer>
+      <FormFragmentContainer title="emulation.global.lightgun.title">
+        <template v-slot:content>
+          <WrappedSlider
+            label="emulation.global.lightgun.luminosity.label"
+            :getter="global['lightgun.luminosity']"
+            :setter="globalStore.post"
+            apiKey="lightgun.luminosity"
+            v-if="global['lightgun.luminosity']"
+            :min="0"
+            :max="3"
+            icon="mdi-television-ambient-light"
+            help
+          >
+            <template v-slot:help>
+              {{ t('emulation.global.lightgun.luminosity.help') }}
+            </template>
+          </WrappedSlider>
         </template>
       </FormFragmentContainer>
     </div>
@@ -459,6 +460,7 @@ import WrappedSelect from 'components/ui-kit/WrappedSelect.vue';
 import WrappedMultipleSelect from 'components/ui-kit/WrappedMultipleSelect.vue';
 import WrappedTextInput from 'components/ui-kit/WrappedTextInput.vue';
 import WrappedToggle from 'components/ui-kit/WrappedToggle.vue';
+import WrappedSlider from 'components/ui-kit/WrappedSlider.vue';
 import { useGlobalStore } from 'stores/configuration/global';
 import { useEmulationstationStore } from 'stores/configuration/emulationstation';
 import { storeToRefs } from 'pinia';
@@ -466,6 +468,7 @@ import FormFragmentContainer from 'components/ui-kit/FormFragmentContainer.vue';
 import { useAutorunStore } from 'stores/configuration/autorun';
 import { useTateStore } from 'stores/configuration/tate';
 import { useI18n } from 'vue-i18n';
+import { computed, watch } from 'vue';
 
 const { t } = useI18n({ useScope: 'global' });
 
@@ -496,4 +499,31 @@ const { autorun } = storeToRefs(autorunStore);
 const tateStore = useTateStore();
 tateStore.fetch();
 const { tate, gameRotationOptions } = storeToRefs(tateStore);
+
+
+const translatedVirtualArcadeManufacturersOptions = computed(() => virtualArcadeManufacturersOptions.value.map((option) => ({
+  value: option,
+  label: t(`emulation.global.virtualarcade.manufacturers.options.${option.replace(/\u00a0/g, '')}`),
+})));
+
+const translatedGlobalRatioOptions = computed(() => ratioOptions.value.map((option) => ({
+  value: option,
+  label: t(`emulation.global.display.ratio.options.${option}`),
+})));
+
+const translatedGlobalShadersetOptions = computed(() => shadersetOptions.value.map((option) => ({
+  value: option,
+  label: t(`emulation.global.display.shaderset.options.${option}`),
+})));
+
+const translatedTateGamerotationOptions = computed(() => gameRotationOptions.value.map((option) => ({
+  value: option,
+  label: t(`emulation.global.tate.gamerotation.options.${option}`),
+})));
+
+const translatedGlobalSoftpatchingOptions = computed(() => softpatchingOptions.value.map((option) => ({
+  value: option,
+  label: t(`emulation.global.softpatching.select.options.${option}`),
+})));
+
 </script>

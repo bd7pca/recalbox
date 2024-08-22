@@ -2,8 +2,8 @@
  * @author Nicolas TESSIER aka Asthonishia
  */
 import { defineStore } from 'pinia';
+import { useTools } from 'src/composables/useTools';
 import { CONFIGURATION } from 'src/router/api.routes';
-import { formatStringList } from 'src/utils/formatStringList';
 import { FetchOptionsStore } from 'stores/plugins/fetchOptionsStorePlugin';
 import { FetchStore } from 'stores/plugins/fetchStorePlugin';
 import { PostStore } from 'stores/plugins/postStorePlugin';
@@ -11,6 +11,8 @@ import {
   ScraperConfigOptionsResponse,
   ScraperConfigResponse,
 } from 'stores/configuration/scraper.d';
+
+const { displayableStringListToSelectOptions } = useTools();
 
 export interface ScraperStoreState extends FetchStore, PostStore, FetchOptionsStore {
   _baseUrl: string;
@@ -26,8 +28,7 @@ export const useScraperStore = defineStore('scraper', {
         allowedStringList: [''],
       },
       getnamefrom: {
-        lowerValue: 0,
-        higherValue: 2,
+        allowedStringList: [''],
       },
       'screenscraper.language': {
         allowedStringList: [''],
@@ -79,13 +80,13 @@ export const useScraperStore = defineStore('scraper', {
   } as ScraperStoreState),
 
   getters: {
-    mediaOptions: (state) => state._scraperOptions['screenscraper.media'].allowedStringList.sort(),
-    languageOptions: (state) => formatStringList(state._scraperOptions['screenscraper.language']),
-    regionOptions: (state) => formatStringList(state._scraperOptions['screenscraper.region']),
-    thumbnailOptions: (state) => state._scraperOptions['screenscraper.thumbnail'].allowedStringList.sort(),
-    videoOptions: (state) => state._scraperOptions['screenscraper.video'].allowedStringList.sort(),
-    getNameFromOptions: () => [0, 1, 2],
-    sourceOptions: (state) => formatStringList(state._scraperOptions.source),
-    regionPriorityOptions: (state) => state._scraperOptions['screenscraper.regionPriority'].allowedStringList.sort(),
+    mediaOptions: (state) => state._scraperOptions['screenscraper.media'].allowedStringList,
+    languageOptions: (state) => displayableStringListToSelectOptions(state._scraperOptions['screenscraper.language']),
+    regionOptions: (state) => displayableStringListToSelectOptions(state._scraperOptions['screenscraper.region']),
+    thumbnailOptions: (state) => state._scraperOptions['screenscraper.thumbnail'].allowedStringList,
+    videoOptions: (state) => state._scraperOptions['screenscraper.video'].allowedStringList,
+    getNameFromOptions: (state) => state._scraperOptions.getnamefrom.allowedStringList,
+    sourceOptions: (state) => displayableStringListToSelectOptions(state._scraperOptions.source),
+    regionPriorityOptions: (state) => state._scraperOptions['screenscraper.regionPriority'].allowedStringList,
   },
 });
