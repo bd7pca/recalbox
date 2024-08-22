@@ -83,4 +83,11 @@ class RequestHandler : public IRouter
      * @param response Response object
      */
     void SystemDownloadSupportArchive(const Rest::Request& request, Http::ResponseWriter response) override;
+
+    /*!
+     * @brief Handle POST to do a reset factory
+     * @param request Request object
+     * @param response Response object
+     */
+    void SystemResetFactory(const Rest::Request& request, Http::ResponseWriter response) override;
 };

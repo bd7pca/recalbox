@@ -13,7 +13,7 @@
     v-bind="$attrs"
     :clearable="clearable"
     :option-value="optionValue"
-    :option-label="optionLabel"
+    :option-label="getLabel"
     emit-value
     map-options
   >
@@ -37,6 +37,7 @@
 <script lang="ts" setup>
 import { computed, toRefs } from 'vue';
 import HelpButton from 'components/ui-kit/HelpButton.vue';
+import { useI18n } from 'vue-i18n';
 
 const props = defineProps({
   label: { type: String, required: true },
@@ -48,15 +49,23 @@ const props = defineProps({
   apiKey: { type: String, required: true },
   clearable: { type: Boolean },
   optionValue: { type: String },
-  optionLabel: { type: String },
+  translate: { type: Boolean, default: false },
+  optionLabel: Function,
 });
 
+const { t } = useI18n();
+
 const {
-  label, help, warning, options, getter, setter, apiKey, optionValue, optionLabel,
+  label, help, warning, options, getter, setter, apiKey, optionValue,
 } = toRefs(props);
 
 const value = computed({
   get: () => getter?.value.value,
   set: (selected) => setter.value({ [apiKey?.value]: selected === null ? '' : selected }),
+});
+
+const getLabel = computed(() => (opt: { label?: string }) => {
+  if (!opt?.label) return opt || '';
+  return (props.translate) ? t(opt.label) : opt.label;
 });
 </script>
