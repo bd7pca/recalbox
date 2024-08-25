@@ -12,10 +12,12 @@ RECALBOX_ALLINONE_DEPENDENCIES = linux
 
 define RECALBOX_ALLINONE_BUILD_CMDS
 	$(HOST_DIR)/bin/linux-dtc $(@D)/allinone-overlay.dts -o $(@D)/allinone.dtbo
+	$(HOST_DIR)/bin/linux-dtc $(@D)/allinone-auto-overlay.dts -o $(@D)/allinone-auto.dtbo
 endef
 
 define RECALBOX_ALLINONE_INSTALL_TARGET_CMDS
 	$(INSTALL) -D -m 0644 $(@D)/allinone.dtbo $(BINARIES_DIR)/rpi-firmware/overlays/allinone.dtbo
+	$(INSTALL) -D -m 0644 $(@D)/allinone-auto.dtbo $(BINARIES_DIR)/rpi-firmware/overlays/allinone-auto.dtbo
 	$(INSTALL) -D -m 0744 $(RECALBOX_ALLINONE_PKGDIR)/S13allinone $(TARGET_DIR)/etc/init.d/
 	$(INSTALL) -D -m 0744 $(RECALBOX_ALLINONE_PKGDIR)/recalbox_allinone_rgb.sh $(TARGET_DIR)/recalbox/scripts/
 endef
