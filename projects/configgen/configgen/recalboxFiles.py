@@ -55,6 +55,7 @@ recalboxBins =\
     'supermodel'  : '/usr/bin/supermodel',
     'ti99sim'     : '/usr/bin/ti99sim/ti99sim-sdl',
     'vice'        : '/usr/bin/x64',
+    'xemu'        : '/usr/bin/xemu',
     'xroar'       : '/usr/bin/xroar',
     'vvvvvv'      : '/usr/bin/vvvvvv/VVVVVV',
     'mednafen'    : '/usr/bin/mednafen',
@@ -188,10 +189,8 @@ frotzConfig = HOME + '/.config/frotz/frotz.conf'
 sdlpopConfigFile = CONF + '/sdlpop/sdlpop.ini'
 sdlpopControllersFile = CONF + '/sdlpop/gamecontrollerdb.txt'
 
-<<<<<<< HEAD
 mednafenConfig = HOME + '/.mednafen'
 mednafenConfigFile = mednafenConfig + '/mednafen.cfg'
-=======
 vpinballRootFolder = CONF + '/vpinball'
 vpinballConfigFile = vpinballRootFolder + '/VPinballX-configgen.ini'
->>>>>>> 045ef8c586 (feat: add visual pinball standalone)
+xemuConfig = CONF + '/xemu/xemu.toml'

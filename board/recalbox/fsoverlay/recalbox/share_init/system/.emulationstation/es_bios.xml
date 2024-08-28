@@ -614,4 +614,8 @@
     <bios path="stv/epr-17952a.ic8" md5="249b67334cfae53810c1d1e3b93957a3" core="mednafen" note="Required for North America/US-region ST-V games." />
     <bios path="stv/epr-17954a.ic8" md5="ba2cb634c15e59d7ea5552729306f2ef" core="mednafen" note="Required for Europe-region ST-V games." />
   </system>
+  <system fullname="Microsoft Xbox" platform="xbox">
+    <bios path="xbox/Complex_4627.bin" md5="39cee882148a87f93cb440b99dde3ceb" core="xemu" mandatory="true" hashMatchMandatory="true" />
+    <bios path="xbox/mcpx_1.0.bin" md5="d49c52a4102f6df7bcf8d0617ac475ed" core="xemu" mandatory="true" hashMatchMandatory="true" />
+  </system>
 </biosList>
