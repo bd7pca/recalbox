@@ -43,6 +43,7 @@ as release notes for end user on a Recalbox upgrade.
 - Bump libretro-bluemsx
 - Bump libretro-dosbox-pure
 - Bump libretro-ppsspp
+- Add original xbox emulator (xemu)
 
 ### Improvements
 - Add gamelist decoration on the right side: regions flags, genre & players
