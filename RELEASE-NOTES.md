@@ -23,6 +23,7 @@ as release notes for end user on a Recalbox upgrade.
 - Add new aliases and licences
 - Add new search aliases or licences
 - Add new sort groupy by alias
+- Add user script menu to run scripts from the interface
 - Bump retroarch to 1.19.1
 - Bump xone (xbox joystick driver)
 - Bump nvidia drivers
