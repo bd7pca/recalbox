@@ -26,6 +26,7 @@ as release notes for end user on a Recalbox upgrade.
 - Add new search aliases or licences
 - Add new sort groupy by alias
 - Add support customize iso from Pi Imager (add sshkey, wifi, hostname and password)
+- Add user script menu to run scripts from the interface
 - Bump retroarch to 1.19.1
 - Bump xone (xbox joystick driver)
 - Bump nvidia drivers
