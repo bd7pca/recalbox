@@ -21,12 +21,16 @@
 #include "hardware/RPiEepromUpdater.h"
 #include "views/MenuFilter.h"
 <<<<<<< HEAD:projects/frontend/es-app/src/guis/menus/vault/MenuAdvancedSettings.cpp_
+<<<<<<< HEAD:projects/frontend/es-app/src/guis/menus/vault/MenuAdvancedSettings.cpp_
 #include "guis/MenuMessages.h"
 #include "utils/Files.h"
 #include "guis/GuiMsgBox.h"
 #include "MainRunner.h"
 =======
 #include "GuiMenuUserScripts.h"
+=======
+#include "MenuUserScripts.h"
+>>>>>>> c3dbcf6046 (feat(frontend): add script icons):projects/frontend/es-app/src/guis/menus/MenuAdvancedSettings.cpp
 #include <guis/MenuMessages.h>
 #include <utils/Files.h>
 #include <guis/GuiMsgBox.h>
@@ -94,7 +98,7 @@ void MenuAdvancedSettings::BuildMenuItems()
 
   // User scripts
   if (NotificationManager::Instance().HasManualScript())
-    AddSubMenu(_("USER SCRIPTS"), (int)Components::UserScripts, _(MENUMESSAGE_ADVANCED_USER_SCRIPTS));
+    AddSubMenu(_("USER SCRIPTS"), (int)Components::UserScripts, this, _(MENUMESSAGE_ADVANCED_USER_SCRIPTS));
 
   // Eeprom update
   if(MenuFilter::ShouldDisplayMenuEntry(MenuFilter::PiEeprom))
@@ -293,10 +297,14 @@ void MenuAdvancedSettings::SubMenuSelected(const ItemSubMenu& item, int id)
     case Components::KodiSubMenu: mWindow.pushGui(new MenuKodiSettings(mWindow)); break;
     case Components::ResolutionSubMenu: mWindow.pushGui(new MenuResolutionSettings(mWindow, mSystemManager)); break;
 <<<<<<< HEAD:projects/frontend/es-app/src/guis/menus/vault/MenuAdvancedSettings.cpp_
+<<<<<<< HEAD:projects/frontend/es-app/src/guis/menus/vault/MenuAdvancedSettings.cpp_
     case Components::PinballSubMenu: mWindow.pushGui(new MenuPinballSettings(mWindow)); break;
 =======
     case Components::UserScripts: mWindow.pushGui(new GuiMenuUserScripts(mWindow)); break;
 >>>>>>> 70910aaa72 (feat(frontend): add manual scripts):projects/frontend/es-app/src/guis/menus/MenuAdvancedSettings.cpp
+=======
+    case Components::UserScripts: mWindow.pushGui(new MenuUserScripts(mWindow)); break;
+>>>>>>> c3dbcf6046 (feat(frontend): add script icons):projects/frontend/es-app/src/guis/menus/MenuAdvancedSettings.cpp
     case Components::FactoryReset: ResetFactory(); break;
     case Components::EepromUpdate: EepromUpdate(); break;
     case Components::OverclockList:
