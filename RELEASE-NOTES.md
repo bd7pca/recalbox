@@ -55,6 +55,7 @@ as release notes for end user on a Recalbox upgrade.
 
 ### Bumps
 - Bumps Kodi plugins
+- Fix enable RetroAchievements for new systems 
 
 ## Version 9.2.3-Pulstar
 
