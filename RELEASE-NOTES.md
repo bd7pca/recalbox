@@ -21,6 +21,7 @@ as release notes for end user on a Recalbox upgrade.
 - Reintroduced Favorites on top of gamelist as an option
 - Add new menu to hide systems individually
 - Add Hyper Neo-Geo 64 virtual system
+- Add user script menu to run scripts from the interface
 - Add VVVVVV port
 - Add support customize iso from Raspberry Pi Imager (add sshkey, wifi, hostname and password)
 - Add Tamagotchi (tamalibretro core)

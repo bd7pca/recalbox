@@ -31,7 +31,7 @@ class GuiASyncWaiter : public Gui
 
     void SetProgressText(const String& text) { mBusyAnim.setText(text); }
 
-    void SetProgress(int progress) { mProgress.setCurrentValue(progress); }
+    void SetProgress(int progress) { mProgress.setCurrentValue(progress); mShown = true; }
 
   protected:
     /*!
@@ -50,7 +50,7 @@ class GuiASyncWaiter : public Gui
                               Renderer::Instance().DisplayWidthAsFloat(), mBusyAnim.RealHeight() * 1.6f + (Renderer::Instance().DisplayHeightAsFloat() / 40), 0x00000080);
 
       mBusyAnim.Render(trans);
-      if (mProgress.getCurrentValue() != 0) mProgress.Render(trans);
+      if (mShown) mProgress.Render(trans);
     }
 
     /*!
