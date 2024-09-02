@@ -84,6 +84,7 @@ as release notes for end user on a Recalbox upgrade.
 - Fix Supermodel config and configgen files (Thanks AxelR !)
 - Fix user overlays prevents games from working on 4/3 screen (for handled cases with dock)
 - Fix bios scanner slowing down startup when running on large files
+- Fix enable RetroAchievements for new systems 
 
 ### Bumps
 - Bump retroarch to 1.19.1
@@ -111,6 +112,7 @@ as release notes for end user on a Recalbox upgrade.
 - Bump Kodi plugins
 - Bump libretro-vice
 - Bump libretro-px68k
+- Bump lr-vice
 
 ## Version 9.2.3-Pulstar
 
