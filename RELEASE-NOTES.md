@@ -66,6 +66,7 @@ as release notes for end user on a Recalbox upgrade.
 - Fix hidden and/or empty being shown after some user operations
 - Fix user selected ratio per game
 - Fix Supermodel config and configgen files (Thanks AxelR !)
+- Fix enable RetroAchievements for new systems 
 
 ### Bumps
 - Bumps Kodi plugins
