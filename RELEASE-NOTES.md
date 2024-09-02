@@ -57,6 +57,7 @@ as release notes for end user on a Recalbox upgrade.
 
 ### Fixes
 - Fix hidden and/or empty being shown after some user operations
+- Fix enable RetroAchievements for new systems 
 
 ### Bumps
 - Bumps Kodi plugins
