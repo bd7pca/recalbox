@@ -74,6 +74,8 @@ MOUNTOPTIONS=
 FS_MOUNTOPTIONS=
 VERBOSE=no
 
+log info "3mounts invoqued"
+
 if [ -r /etc/3mounts/3mounts.conf ]; then
   . /etc/3mounts/3mounts.conf
   log debug "loaded 3mounts configurations"

@@ -1,7 +1,6 @@
 # Rules for USBmount -*- conf -*-
 
 SUBSYSTEM!="block", GOTO="3mounts_probe_end"
-ENV{DEVTYPE}!="partition", GOTO="3mounts_probe_end"
 
 KERNEL=="sd*",   DRIVERS=="sbp2",     ACTION=="add",  ENV{XMOUNTS_TYPE}="usb", RUN+="/recalbox/scripts/recalbox-3mounts.sh add"
 KERNEL=="sd*",   SUBSYSTEMS=="usb",   ACTION=="add",  ENV{XMOUNTS_TYPE}="usb", RUN+="/recalbox/scripts/recalbox-3mounts.sh add", GOTO="3mounts_probe_end"
