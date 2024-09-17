@@ -19,8 +19,7 @@ write_device_info() {
 
 write_dynamic_samba_share() {
   local SHARE
-  SHARE=${1//[^a-zA-Z0-9_ ]/}
-  SHARE=$(echo "$SHARE" | tr A-Z a-z)
+  SHARE=${1//[^a-zA-Z0-9_\- ()]/ }
   cat <<EOF
 [$SHARE]
 comment = $2
@@ -44,10 +43,13 @@ regenerate_dynamic_samba_shares() {
     (
       source "$file"
       mountpoint=$(grep -E "$DEVNAME\b" /proc/mounts| cut -d " " -f 2 | head -n1)
-      /usr/bin/recallog -s 3mounts -t INFO "mountpoint is $mountpoint"
       if [ -n "$mountpoint" ]; then
-        [ -z "$ID_FS_LABEL" ] && ID_FS_LABEL="$DEVNAME"
-        write_dynamic_samba_share "$ID_FS_LABEL" "Partition $ID_FS_LABEL" "$mountpoint" >>/tmp/dynamic-share.conf
+        /usr/bin/recallog -s 3mounts -t INFO "mountpoint is $mountpoint"
+        LABEL=${ID_FS_LABEL:-$ID_MODEL}
+        LABEL=${LABEL:-$DEVNAME}
+        write_dynamic_samba_share "${XMOUNTS_TYPE^} (${LABEL})" "Partition ${LABEL}" "$mountpoint" >>/tmp/dynamic-share.conf
+      else
+        /usr/bin/recallog -s 3mounts -t ERROR "something went wrong. $DEVNAME is not mounted"
       fi
     )
   done
@@ -72,16 +74,19 @@ fi
 
 # save the context for later user
 # it will be played by the S11share script after the mounting of /recalbox/share
-# and used byt this script to regenerate samba shares
+# and used by this script to regenerate samba shares
 if [ "$ACTION" = add ] && [ -n "$ID_FS_TYPE" ]; then
   write_device_info
   /usr/bin/recallog -s 3mounts -t INFO "$DEVNAME saved for future use"
   # if share is already mounted, just use the basic 3mounts
   if test -e /var/run/recalbox.share.mounted; then
-    _mess=$(/usr/bin/3mounts "$1" 2>&1)
+    /usr/bin/3mounts "$1"
     ret=$?
-    /usr/bin/recallog -s 3mounts -t INFO "$DEVNAME processed and mounted"
-    /usr/bin/recallog -s 3mounts -t INFO "$_mess"
+    if [ $ret -eq 0 ]; then
+      /usr/bin/recallog -s 3mounts -t INFO "$DEVNAME processed and mounted"
+    else
+      /usr/bin/recallog -s 3mounts -t ERROR "$DEVNAME not mounted, check error in syslog"
+    fi
   fi
   REGENERATE=true
 fi
