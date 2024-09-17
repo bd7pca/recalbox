@@ -62,6 +62,9 @@ as release notes for end user on a Recalbox upgrade.
   - Enable retroarch notifications
   - Add priority to HDMI on Recalbox RGB DUAL and JAMMA
 - Added options into configgen for Amiga systems
+- Improved removable/internal disk support (SATA/NVME, USB, MMC).
+  - better network share naming
+  - all external storages are now shared on the network (was only first USB key before)
 
 ### Fixes
 - Fix hidden and/or empty being shown after some user operations
