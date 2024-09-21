@@ -1216,6 +1216,15 @@
       }
     },
     "roms": {
+      "columns": {
+        "favorite": "Favorite",
+        "name": "Name",
+        "publisher": "Editor",
+        "developer": "Developer",
+        "genre": "Genre",
+        "players": "Players",
+        "rating": "Rating"
+      },
       "dialogs": {
         "remove": {
           "text": "Are you sure you want to delete this ROM?"
