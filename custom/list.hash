@@ -5,6 +5,7 @@
 #   * a line of plus signs ('+') indicates a file that we add to the Buildroot external tree
 
 ++++++++++++++++++++++++++++++++  package/heimdal/0002-cf-largefile.m4-Fix-build-with-autoconf-2.72.patch
+++++++++++++++++++++++++++++++++  package/snappy/0001-Fix-compilation-error-raised-by-vqtbl1q_u8-instructi.patch
 --------------------------------  package/mesa3d/0004-Fix-uClibc-build.patch
 5f30589736a71c2887e7b61aaa21ed40  package/alsa-plugins/Config.in
 6e5035da8b70ae310585a1d61a412bd6  package/alsa-plugins/alsa-plugins.mk
