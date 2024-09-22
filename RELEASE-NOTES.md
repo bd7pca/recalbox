@@ -45,6 +45,8 @@ as release notes for end user on a Recalbox upgrade.
 - Bump libretro-ppsspp
 - Add original xbox emulator (xemu)
 - Add NetPlay support for cores libretro-gpsp and libretro-dosbox-pure
+- Bumped retroarch to 1.19.1
+- Change libretro sameboy repo to the official repo
 
 ### Improvements
 - Add gamelist decoration on the right side: regions flags, genre & players
@@ -71,6 +73,7 @@ as release notes for end user on a Recalbox upgrade.
 
 ### Bumps
 - Bumps Kodi plugins
+- Bump libretro sameboy
 
 
 ## Version 9.2.3-Pulstar
