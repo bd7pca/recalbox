@@ -131,6 +131,7 @@ as release notes for end user on a Recalbox upgrade.
 - Bump lr-parallel-n64
 - Bump lr-pcsx-rearmed
 - Bump Solarus to version 2.0
+- Change libretro sameboy repo to the official repo
 
 ## Version 9.2.3-Pulstar
 
