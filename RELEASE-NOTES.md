@@ -21,6 +21,7 @@ as release notes for end user on a Recalbox upgrade.
 - Add VVVVVV port
 - Add Ikemen-go (M.U.G.E.N)
 - Add Visual Pinball (PC Only)
+- Change libretro sameboy repo to the official repo
 
 ### Improvements
 - Add gamelist decoration on the right side: regions flags, genre & players
@@ -35,6 +36,8 @@ as release notes for end user on a Recalbox upgrade.
 - Fix enable RetroAchievements for new systems 
 - Fix Supermodel config and configgen files (Thanks AxelR !)
 
+### Bump
+- Bump libretro sameboy
 
 ## Version 9.2.3-Pulstar
 
