@@ -10,7 +10,6 @@ RECALBOX_ALLINONE_SITE_METHOD = local
 RECALBOX_ALLINONE_LICENSE = GPL
 RECALBOX_ALLINONE_DEPENDENCIES = linux
 
-
 define RECALBOX_ALLINONE_BUILD_CMDS
 	$(HOST_DIR)/bin/linux-dtc $(@D)/allinone-overlay.dts -o $(@D)/allinone.dtbo
 endef
