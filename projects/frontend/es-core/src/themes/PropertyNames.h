@@ -79,6 +79,7 @@ enum class ThemePropertyName
   Path,
   PathOff,
   PathOn,
+  PixelPerfect,
   Pos,
   PrimaryColor,
   Reflection,

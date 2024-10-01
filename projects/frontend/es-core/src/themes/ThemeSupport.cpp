@@ -89,6 +89,7 @@ void ThemeSupport::InitializeStatics()
       case ThemePropertyName::Path:
       case ThemePropertyName::PathOff:
       case ThemePropertyName::PathOn: sArray[i] = ThemePropertyType::Path; break;
+      case ThemePropertyName::PixelPerfect: sArray[i] = ThemePropertyType::Boolean; break;
       case ThemePropertyName::Pos: sArray[i] = ThemePropertyType::NormalizedPair; break;
       case ThemePropertyName::PrimaryColor: sArray[i] = ThemePropertyType::Color; break;
       case ThemePropertyName::Reflection: sArray[i] = ThemePropertyType::NormalizedPair; break;
@@ -401,8 +402,16 @@ HashMap<ThemeElementType, ThemePropertyNameBits>& ThemeSupport::ElementMap()
         },
       },
       {
+        ThemeElementType::MenuList,
+        {
+          ThemePropertyName::PixelPerfect,
+          ThemePropertyName::Path,
+        },
+      },
+      {
         ThemeElementType::MenuSwitch,
         {
+          ThemePropertyName::PixelPerfect,
           ThemePropertyName::PathOn,
           ThemePropertyName::PathOff,
         },
@@ -410,6 +419,14 @@ HashMap<ThemeElementType, ThemePropertyNameBits>& ThemeSupport::ElementMap()
       {
         ThemeElementType::MenuSlider,
         {
+          ThemePropertyName::PixelPerfect,
+          ThemePropertyName::Path,
+        },
+      },
+      {
+        ThemeElementType::MenuSub,
+        {
+          ThemePropertyName::PixelPerfect,
           ThemePropertyName::Path,
         },
       },
@@ -480,8 +497,10 @@ HashMap<String, ThemeElementType>& ThemeSupport::ElementType()
     { "carousel", ThemeElementType::Carousel },
     { "menuBackground", ThemeElementType::MenuBackground },
     { "menuIcons", ThemeElementType::MenuIcons },
+    { "menuList", ThemeElementType::MenuList },
     { "menuSwitch", ThemeElementType::MenuSwitch },
     { "menuSlider", ThemeElementType::MenuSlider },
+    { "menuSub", ThemeElementType::MenuSub },
     { "menuButton", ThemeElementType::MenuButton },
     { "menuText", ThemeElementType::MenuText },
     { "menuTextSmall", ThemeElementType::MenuTextSmall },
@@ -671,6 +690,7 @@ String ThemeSupport::ReversePropertyName(ThemePropertyName name)
     { ThemePropertyName::PathOff, "pathOff" },
     { ThemePropertyName::PathOn, "pathOn" },
     { ThemePropertyName::Pos, "pos" },
+    { ThemePropertyName::PixelPerfect, "pixelPerfect" },
     { ThemePropertyName::PrimaryColor, "primaryColor" },
     { ThemePropertyName::Rotation, "rotation" },
     { ThemePropertyName::RotationOrigin, "rotationOrigin" },

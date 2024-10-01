@@ -78,14 +78,30 @@ void MenuThemeData::Load(ThemeData& mainTheme)
 		if(elem->HasProperty(ThemePropertyName::FilledPath)) mIconElement.mButtonFilled = elem->AsString(ThemePropertyName::FilledPath);
 	}
 
+  if (const ThemeElement* elem = mainTheme.Element("menu", "menulist", ThemeElementType::MenuList, ThemeElementType::None); elem != nullptr)
+  {
+    if(elem->HasProperty(ThemePropertyName::PixelPerfect)) mIconElement.mListPixelPerfect = elem->AsBool(ThemePropertyName::PixelPerfect);
+    if (elem->HasProperty(ThemePropertyName::Path)) mIconElement.mOptionArrow = elem->AsString(ThemePropertyName::Path);
+  }
+
 	if (const ThemeElement* elem = mainTheme.Element("menu", "menuswitch", ThemeElementType::MenuSwitch, ThemeElementType::None); elem != nullptr)
 	{
-		if(elem->HasProperty(ThemePropertyName::PathOn))  mIconElement.mOn = elem->AsString(ThemePropertyName::PathOn);
-		if(elem->HasProperty(ThemePropertyName::PathOff)) mIconElement.mOff = elem->AsString(ThemePropertyName::PathOff);
+		if(elem->HasProperty(ThemePropertyName::PixelPerfect)) mIconElement.mSwitchPixelPerfect = elem->AsBool(ThemePropertyName::PixelPerfect);
+    if(elem->HasProperty(ThemePropertyName::PathOn))       mIconElement.mOn = elem->AsString(ThemePropertyName::PathOn);
+		if(elem->HasProperty(ThemePropertyName::PathOff))      mIconElement.mOff = elem->AsString(ThemePropertyName::PathOff);
 	}
 
-	if (const ThemeElement* elem = mainTheme.Element("menu", "menuslider", ThemeElementType::MenuSlider, ThemeElementType::None); elem != nullptr)
-		if (elem->HasProperty(ThemePropertyName::Path)) mIconElement.mKnob = elem->AsString(ThemePropertyName::Path);
+  if (const ThemeElement* elem = mainTheme.Element("menu", "menuslider", ThemeElementType::MenuSlider, ThemeElementType::None); elem != nullptr)
+  {
+    if(elem->HasProperty(ThemePropertyName::PixelPerfect)) mIconElement.mSliderPixelPerfect = elem->AsBool(ThemePropertyName::PixelPerfect);
+    if (elem->HasProperty(ThemePropertyName::Path)) mIconElement.mKnob = elem->AsString(ThemePropertyName::Path);
+  }
+
+	if (const ThemeElement* elem = mainTheme.Element("menu", "menusub", ThemeElementType::MenuSub, ThemeElementType::None); elem != nullptr)
+  {
+    if(elem->HasProperty(ThemePropertyName::PixelPerfect)) mIconElement.mSubPixelPerfect = elem->AsBool(ThemePropertyName::PixelPerfect);
+    if (elem->HasProperty(ThemePropertyName::Path)) mIconElement.mArrow = elem->AsString(ThemePropertyName::Path);
+  }
 
 	if (const ThemeElement* elem = mainTheme.Element("menu", "menuicons", ThemeElementType::MenuIcons, ThemeElementType::None); elem != nullptr)
   {
@@ -138,6 +154,10 @@ void MenuThemeData::IconElement::Reset()
   mKnob = Path(":/slider_knob.svg");
   mCheckBox = Path(":/checkbox_unchecked.svg");
   mCheckBoxFilled = Path(":/checkbox_checked.svg");
+  mListPixelPerfect = false;
+  mSwitchPixelPerfect = false;
+  mSliderPixelPerfect = false;
+  mSubPixelPerfect = false;
 }
 
 MenuThemeData::MenuIcons::Type MenuThemeData::MenuIcons::IconFromString(const String& iconName)

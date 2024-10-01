@@ -59,6 +59,14 @@ class MenuThemeData : private INoCopy
 
         void Reset();
 
+        IconElement()
+          : mListPixelPerfect(false)
+          , mSwitchPixelPerfect(false)
+          , mSliderPixelPerfect(false)
+          , mSubPixelPerfect(false)
+        {}
+
+
       private:
         Path mButton;
         Path mButtonFilled;
@@ -69,6 +77,10 @@ class MenuThemeData : private INoCopy
         Path mKnob;
         Path mCheckBox;
         Path mCheckBoxFilled;
+        bool mListPixelPerfect;
+        bool mSwitchPixelPerfect;
+        bool mSliderPixelPerfect;
+        bool mSubPixelPerfect;
 
         //! Allow access to the private area to the enlosing class
         friend class MenuThemeData;
