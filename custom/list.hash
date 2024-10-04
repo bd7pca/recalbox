@@ -6,8 +6,6 @@
 
 ++++++++++++++++++++++++++++++++  package/heimdal/0002-cf-largefile.m4-Fix-build-with-autoconf-2.72.patch
 --------------------------------  package/mesa3d/0004-Fix-uClibc-build.patch
-5f30589736a71c2887e7b61aaa21ed40  package/alsa-plugins/Config.in
-6e5035da8b70ae310585a1d61a412bd6  package/alsa-plugins/alsa-plugins.mk
 --------------------------------  package/wlroots/0001-Add-feature-macros-to-more-C-files-.patch
 4c323a0fc6461ab2af66e1282fe4585a  linux/Config.in
 cb5b6a8c509a930d8e9815f97855613b  linux/linux.mk
