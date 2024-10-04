@@ -44,7 +44,7 @@ class ItemSlider : public ItemBase
       , mSustainedIncrement(0)
       , mSustainedTimeAccumulator(0)
       , mSustainedTimeLimit(0)
-      , mSustainedFired(false)
+      , mSustainedEvent(false)
     {}
 
     /*!
@@ -80,7 +80,7 @@ class ItemSlider : public ItemBase
       , mSustainedIncrement(0)
       , mSustainedTimeAccumulator(0)
       , mSustainedTimeLimit(0)
-      , mSustainedFired(false)
+      , mSustainedEvent(false)
     {}
 
     /*
@@ -154,8 +154,8 @@ class ItemSlider : public ItemBase
     int mSustainedTimeAccumulator;
     //! Current sustained time limit
     int mSustainedTimeLimit;
-    //! Sustained fires (at least one time)
-    bool mSustainedFired;
+    //! Sustained press has triggered an event?
+    bool mSustainedEvent;
 
     /*
      * Itembase
@@ -196,19 +196,19 @@ class ItemSlider : public ItemBase
       {
         mSustainedIncrement = -mIncrement;
         mSustainedTimeLimit = sSustainedTimeFirst;
-        mSustainedFired = false;
+        mSustainedEvent = false;
         return true;
       }
       else if (event.AnyRightPressed())
       {
         mSustainedIncrement = mIncrement;
         mSustainedTimeLimit = sSustainedTimeFirst;
-        mSustainedFired = false;
+        mSustainedEvent = false;
         return true;
       }
       else if (event.AnyLeftReleased() || event.AnyRightReleased())
       {
-        if (!mSustainedFired)
+        if (!mSustainedEvent)
         {
           float previous = mValue;
           mValue = Math::clamp(mValue + mSustainedIncrement, mMinimum, mMaximum);
@@ -216,7 +216,7 @@ class ItemSlider : public ItemBase
         }
         mSustainedTimeAccumulator = 0;
         mSustainedIncrement = 0;
-        mSustainedFired = false;
+        mSustainedEvent = false;
         return true;
       }
       return false;
@@ -235,7 +235,11 @@ class ItemSlider : public ItemBase
           mSustainedTimeLimit = sSustainedTime;
           float previous = mValue;
           mValue = Math::clamp(mValue + mSustainedIncrement, mMinimum, mMaximum);
-          if (previous != mValue) { Fire(); mSustainedFired = true; }
+          if (previous != mValue)
+          {
+            Fire();
+            mSustainedEvent = true;
+          }
         }
     }
 
