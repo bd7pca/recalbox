@@ -16,3 +16,9 @@ rm -rf /recalbox/share/bios/mame2003-plus/mame2003-plus.xml
 rm -rf /recalbox/share/bios/mame2010/mame2010.xml
 rm -rf /recalbox/share/bios/mame2015/mame2014-xml.zip
 rm -rf /recalbox/share/bios/mame2015/mame2015-xml.zip
+
+# remove old bootloader blobs
+mount -o remount,rw /boot
+rm -rf /boot/boot/bootloader
+mount -o remount,ro /boot
+
