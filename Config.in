@@ -49,6 +49,7 @@ menu "Recalbox"
       source "$BR2_EXTERNAL_RECALBOX_PATH/package/libraries/sdl2_sound/Config.in"
     endmenu
   endmenu
+         source "$BR2_EXTERNAL_RECALBOX_PATH/package/mesa3drpi5/Config.in"
          source "$BR2_EXTERNAL_RECALBOX_PATH/package/evwait/Config.in"
          source "$BR2_EXTERNAL_RECALBOX_PATH/package/guichan/Config.in"
          source "$BR2_EXTERNAL_RECALBOX_PATH/package/libenet/Config.in"
