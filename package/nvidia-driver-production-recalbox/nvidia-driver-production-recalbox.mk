@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-NVIDIA_DRIVER_PRODUCTION_RECALBOX_VERSION = 535.54.03
+NVIDIA_DRIVER_PRODUCTION_RECALBOX_VERSION = 560.35.03
 NVIDIA_DRIVER_PRODUCTION_RECALBOX_SITE = http://download.nvidia.com/XFree86/Linux-x86_64/$(NVIDIA_DRIVER_PRODUCTION_RECALBOX_VERSION)
 NVIDIA_DRIVER_PRODUCTION_RECALBOX_SOURCE = NVIDIA-Linux-x86_64-$(NVIDIA_DRIVER_PRODUCTION_RECALBOX_VERSION).run
 NVIDIA_DRIVER_PRODUCTION_RECALBOX_LICENSE = NVIDIA Software License
@@ -14,7 +14,7 @@ NVIDIA_DRIVER_PRODUCTION_RECALBOX_INSTALL_STAGING = YES
 NVIDIA_DRIVER_PRODUCTION_RECALBOX_DEPENDENCIES = xlib_libX11 xlib_libXext
 
 NVIDIA_DRIVER_PRODUCTION_RECALBOX_VERSION_GL = 1.7.0
-NVIDIA_DRIVER_PRODUCTION_RECALBOX_VERSION_WAYLAND = 1.1.11
+NVIDIA_DRIVER_PRODUCTION_RECALBOX_VERSION_WAYLAND = 1.1.13
 
 ifeq ($(BR2_PACKAGE_NVIDIA_DRIVER_PRODUCTION_RECALBOX_XORG),y)
 
@@ -141,6 +141,7 @@ endif
 # because they don't recognise the usual variables set by the kernel
 # build system. We also need to tell them what modules to build.
 NVIDIA_DRIVER_PRODUCTION_RECALBOX_MODULE_MAKE_OPTS = \
+	IGNORE_CC_MISMATCH=1 \
 	NV_KERNEL_SOURCES="$(LINUX_DIR)" \
 	NV_KERNEL_OUTPUT="$(LINUX_DIR)" \
 	NV_KERNEL_MODULES="$(NVIDIA_DRIVER_PRODUCTION_RECALBOX_MODULES)"
@@ -170,7 +171,7 @@ endef
 # the no-version symlink, so we can link to them at build time.
 define NVIDIA_DRIVER_PRODUCTION_RECALBOX_INSTALL_LIBS
 	$(foreach lib,$(NVIDIA_DRIVER_PRODUCTION_RECALBOX_LIBS),\
-		$(INSTALL) -D -m 0755 $(@D)/$(lib) $(1)/usr/lib/extra/nvidia-$(NVIDIA_DRIVER_PRODUCTION_RECALBOX_VERSION)/$(notdir $(lib))
+		$(INSTALL) -D -m 0755 $(@D)/$(lib) $(1)/usr/lib/updates/nvidia-$(NVIDIA_DRIVER_PRODUCTION_RECALBOX_VERSION)/$(notdir $(lib))
 		libsoname="$$( $(TARGET_READELF) -d "$(@D)/$(lib)" \
 			|sed -r -e '/.*\(SONAME\).*\[(.*)\]$$/!d; s//\1/;' )";)
 endef
@@ -186,7 +187,7 @@ define NVIDIA_DRIVER_PRODUCTION_RECALBOX_INSTALL_TARGET_CMDS
 	$(call NVIDIA_DRIVER_PRODUCTION_RECALBOX_INSTALL_LIBS,$(TARGET_DIR))
 	$(foreach m,$(NVIDIA_DRIVER_PRODUCTION_RECALBOX_X_MODS), \
 		$(INSTALL) -D -m 0755 $(@D)/$(notdir $(m)) \
-			$(TARGET_DIR)/usr/lib/extra/nvidia-$(NVIDIA_DRIVER_PRODUCTION_RECALBOX_VERSION)/xorg/$(m)
+			$(TARGET_DIR)/usr/lib/updates/nvidia-$(NVIDIA_DRIVER_PRODUCTION_RECALBOX_VERSION)/xorg/$(m)
 	)
 	$(foreach p,$(NVIDIA_DRIVER_PRODUCTION_RECALBOX_PROGS), \
 		$(INSTALL) -D -m 0755 $(@D)/$(p) \
@@ -201,15 +202,15 @@ define NVIDIA_DRIVER_PRODUCTION_RECALBOX_INSTALL_TARGET_CMDS
 	$(INSTALL) -D -m 0755 $(@D)/nvidia-settings $(TARGET_DIR)/usr/bin/nvidia-settings.$(NVIDIA_DRIVER_PRODUCTION_RECALBOX_VERSION)
 	$(INSTALL) -D -m 0755 $(@D)/nvidia-smi $(TARGET_DIR)/usr/bin/nvidia-smi.$(NVIDIA_DRIVER_PRODUCTION_RECALBOX_VERSION)
 	$(INSTALL) -D -m 0755 $(@D)/nvidia-xconfig $(TARGET_DIR)/usr/bin/nvidia-xconfig.$(NVIDIA_DRIVER_PRODUCTION_RECALBOX_VERSION)
-	$(INSTALL) -D -m 0644 $(@D)/supported-gpus/supported-gpus.json $(TARGET_DIR)/usr/lib/extra/nvidia-$(NVIDIA_DRIVER_PRODUCTION_RECALBOX_VERSION)/
+	$(INSTALL) -D -m 0644 $(@D)/supported-gpus/supported-gpus.json $(TARGET_DIR)/usr/lib/updates/nvidia-$(NVIDIA_DRIVER_PRODUCTION_RECALBOX_VERSION)/
 endef
 
 # recalbox hardware script will handle kernel module version
 define NVIDIA_DRIVER_PRODUCTION_RECALBOX_POST_INSTALL_TARGET_KERNEL_MODULES
-	mv $(TARGET_DIR)/lib/modules/$(LINUX_VERSION)/extra/nvidia-drm.ko $(TARGET_DIR)/lib/modules/$(LINUX_VERSION)/extra/nvidia-drm.ko.$(NVIDIA_DRIVER_PRODUCTION_RECALBOX_VERSION)
-	mv $(TARGET_DIR)/lib/modules/$(LINUX_VERSION)/extra/nvidia-modeset.ko $(TARGET_DIR)/lib/modules/$(LINUX_VERSION)/extra/nvidia-modeset.ko.$(NVIDIA_DRIVER_PRODUCTION_RECALBOX_VERSION)
-	mv $(TARGET_DIR)/lib/modules/$(LINUX_VERSION)/extra/nvidia-uvm.ko $(TARGET_DIR)/lib/modules/$(LINUX_VERSION)/extra/nvidia-uvm.ko.$(NVIDIA_DRIVER_PRODUCTION_RECALBOX_VERSION)
-	mv $(TARGET_DIR)/lib/modules/$(LINUX_VERSION)/extra/nvidia.ko $(TARGET_DIR)/lib/modules/$(LINUX_VERSION)/extra/nvidia.ko.$(NVIDIA_DRIVER_PRODUCTION_RECALBOX_VERSION)
+	mv $(TARGET_DIR)/lib/modules/$(LINUX_VERSION)/updates/nvidia-drm.ko $(TARGET_DIR)/lib/modules/$(LINUX_VERSION)/updates/nvidia-drm.ko.$(NVIDIA_DRIVER_PRODUCTION_RECALBOX_VERSION)
+	mv $(TARGET_DIR)/lib/modules/$(LINUX_VERSION)/updates/nvidia-modeset.ko $(TARGET_DIR)/lib/modules/$(LINUX_VERSION)/updates/nvidia-modeset.ko.$(NVIDIA_DRIVER_PRODUCTION_RECALBOX_VERSION)
+	mv $(TARGET_DIR)/lib/modules/$(LINUX_VERSION)/updates/nvidia-uvm.ko $(TARGET_DIR)/lib/modules/$(LINUX_VERSION)/updates/nvidia-uvm.ko.$(NVIDIA_DRIVER_PRODUCTION_RECALBOX_VERSION)
+	mv $(TARGET_DIR)/lib/modules/$(LINUX_VERSION)/updates/nvidia.ko $(TARGET_DIR)/lib/modules/$(LINUX_VERSION)/updates/nvidia.ko.$(NVIDIA_DRIVER_PRODUCTION_RECALBOX_VERSION)
 endef
 
 NVIDIA_DRIVER_PRODUCTION_RECALBOX_POST_INSTALL_TARGET_HOOKS += NVIDIA_DRIVER_PRODUCTION_RECALBOX_POST_INSTALL_TARGET_KERNEL_MODULES
