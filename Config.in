@@ -31,7 +31,6 @@ menu "Recalbox"
     menu "u-boot"
       source "$BR2_EXTERNAL_RECALBOX_PATH/package/uboot-xu4/Config.in"
       source "$BR2_EXTERNAL_RECALBOX_PATH/package/uboot-odroidgo2/Config.in"
-      source "$BR2_EXTERNAL_RECALBOX_PATH/package/uboot-rg353x/Config.in"
     endmenu
   endmenu
   menu "Video"
