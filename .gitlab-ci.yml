@@ -253,21 +253,11 @@ build odroidgo2:
   when: manual
   variables:
     ARCH: 'odroidgo2'
-build odroidxu4:
-  <<: *build_definition
-  when: manual
-  variables:
-    ARCH: 'odroidxu4'
 build rpi3:
   <<: *build_definition
   when: manual
   variables:
     ARCH: 'rpi3'
-build rpizero2legacy:
-  <<: *build_definition
-  when: manual
-  variables:
-    ARCH: 'rpizero2legacy'
 build rpizero2:
   <<: *build_definition
   when: manual
@@ -298,17 +288,6 @@ build rpi5_64:
     - apk add --update-cache --no-cache xz bash
   script:
     - downloadBucketFolderTo "${AWS_ACCESS_KEY_ID}" "${AWS_SECRET_ACCESS_TOKEN}" "recalbox-builds-artifacts" "builds" "${CI_PIPELINE_ID}"
-    - echo "Force 32 bits to upgrade to 64"
-    - |
-      if test -d "builds/rpi4";then
-        cp -r builds/rpi4_64 builds/rpi4
-        mv builds/rpi4/recalbox-rpi4_64.img.xz  builds/rpi4/recalbox-rpi4.img.xz
-        mv builds/rpi4/recalbox-rpi4_64.img.xz.sha1  builds/rpi4/recalbox-rpi4.img.xz.sha1
-        mv builds/rpi4/recalbox-rpi4_64.tar.xz  builds/rpi4/recalbox-rpi4.tar.xz
-        mv builds/rpi4/recalbox-rpi4_64.tar.xz.sha1  builds/rpi4/recalbox-rpi4.tar.xz.sha1
-        sed -i "s/recalbox-rpi4_64.tar.xz/recalbox-rpi4.tar.xz/g" builds/rpi4/recalbox-rpi4.tar.xz.sha1
-        sed -i "s/recalbox-rpi4_64.img.xz/recalbox-rpi4.img.xz/g" builds/rpi4/recalbox-rpi4.img.xz.sha1
-      fi
     - mkdir release
     - ./scripts/release/generate_external_installer_assets.sh --images-dir builds --destination-dir release
     - echo "Releasing files"
@@ -359,34 +338,6 @@ release patron:
     BUCKET: recalbox-archive-patron
   environment:
     name: patron/${CI_COMMIT_REF_SLUG}
-
-release jamma:
-  <<: *release_definition
-  only:
-    refs:
-      - tags
-    variables:
-      - $CI_COMMIT_TAG =~ /jamma/i
-  when: manual
-  variables:
-    DEPLOY_TYPE: review
-    BUCKET: recalbox-archive-jamma
-  environment:
-    name: jamma/${CI_COMMIT_REF_SLUG}
-
-release jamma-early:
-  <<: *release_definition
-  only:
-    refs:
-      - tags
-    variables:
-      - $CI_COMMIT_TAG =~ /jamma/i
-  when: manual
-  variables:
-    DEPLOY_TYPE: review
-    BUCKET: recalbox-archive-jamma-early
-  environment:
-    name: jamma-early/${CI_COMMIT_REF_SLUG}
 
 release branch:
   <<: *release_definition
