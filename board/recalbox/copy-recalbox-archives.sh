@@ -145,8 +145,6 @@ case "${RECALBOX_TARGET}" in
 	mkdir -p "${BINARIES_DIR}/boot-data/boot/extlinux" || exit 1
 	mkdir -p "${BINARIES_DIR}/boot-data/boot/dtb/rockchip" || exit 1
 	mkdir -p "${BINARIES_DIR}/boot-data/boot/bootloader/64" || exit 1
-	mkdir -p "${BINARIES_DIR}/boot-data/boot/bootloader/16384" || exit 1
-	mkdir -p "${BINARIES_DIR}/boot-data/boot/bootloader/24576" || exit 1
 
 	# /boot
 	echo "generating boot"
@@ -160,7 +158,7 @@ case "${RECALBOX_TARGET}" in
 	cp "${BINARIES_DIR}/initrd.gz" "${BINARIES_DIR}/boot-data/boot/initrd.gz" || exit 1
 	cp "${BINARIES_DIR}/Image" "${BINARIES_DIR}/boot-data/boot/linux" || exit 1
 	cp "${BINARIES_DIR}/rootfs.squashfs" "${BINARIES_DIR}/boot-data/boot/recalbox" || exit 1
-	cp "${BINARIES_DIR}/uboot-rockchip.img" "${BINARIES_DIR}/boot-data/boot/bootloader/64/" || exit 1
+	cp "${BINARIES_DIR}/u-boot-rockchip.bin" "${BINARIES_DIR}/boot-data/boot/bootloader/64/" || exit 1
 
 	GENIMAGE_CFG="${BR2_EXTERNAL_RECALBOX_PATH}/board/recalbox/anbernic/rg353x/genimage.cfg"
 	;;
