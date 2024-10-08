@@ -118,19 +118,18 @@ tests buildroot patches:
   before_script:
     - apk update && apk add git
   script:
-    - export ARCH=rpi4
+    - export ARCH=rpi5_64
     - git remote show target || git remote add target "${CI_MERGE_REQUEST_PROJECT_URL}" || exit 0
     - git fetch target "${CI_MERGE_REQUEST_TARGET_BRANCH_NAME}"
     - docker build -t "recalbox-${ARCH}" .
     - WORKDIR="$(pwd)" OUTPUTDIR="$(pwd)/output"
-    - docker run --rm --tmpfs /tmp:exec -v "${WORKDIR}:/work" -v "${OUTPUTDIR}:/work/output" -v "/recalbox-builds/dl:/share/dl" -e "ARCH=${ARCH}" -e "GITLAB_TOKEN_BEEBEM=${GITLAB_TOKEN_BEEBEM}" -e "GITLAB_TOKEN_THEMES=${GITLAB_TOKEN_THEMES}" "recalbox-${ARCH}" make recalbox-${ARCH}_defconfig 2>&1
+    - docker run --rm --tmpfs /tmp:exec -v "${WORKDIR}:/work" -v "${OUTPUTDIR}:/work/output" -v "/recalbox-builds/dl:/share/dl" -e "ARCH=${ARCH}" -e "GITLAB_TOKEN_THEMES=${GITLAB_TOKEN_THEMES}" "recalbox-${ARCH}" make recalbox-${ARCH}_defconfig 2>&1
     - |
       for PKG in $(git diff --name-only "target/${CI_MERGE_REQUEST_TARGET_BRANCH_NAME}" | grep -E '^(board/recalbox/patches|package/)' | sed -E 's#board/recalbox/patches/([^/]+)/.*#\1#;s#package/([^/]+)/.*#\1#' | sort | uniq); do
         if [ -f "package/$PKG/Config.in" ] || [ -f "buildroot/package/$PKG/Config.in" ]; then
           echo "Testing patches for $PKG"
           docker run --rm --tmpfs /tmp:exec -v "${WORKDIR}:/work" -v "${OUTPUTDIR}:/work/output" \
                                           -v "/recalbox-builds/dl:/share/dl" -e "ARCH=${ARCH}" \
-                                          -e "GITLAB_TOKEN_BEEBEM=${GITLAB_TOKEN_BEEBEM}" \
                                           -e "GITLAB_TOKEN_THEMES=${GITLAB_TOKEN_THEMES}" \
                                           -e "FORCE_UNSAFE_CONFIGURE=1" \
                                           "recalbox-${ARCH}" sh -c "make BR2_DL_DIR=/share/dl $PKG-patch 2>&1" || exit 1
@@ -139,7 +138,6 @@ tests buildroot patches:
           echo "Testing patches for host $PKG"
           docker run --rm --tmpfs /tmp:exec -v "${WORKDIR}:/work" -v "${OUTPUTDIR}:/work/output" \
                                           -v "/recalbox-builds/dl:/share/dl" -e "ARCH=${ARCH}" \
-                                          -e "GITLAB_TOKEN_BEEBEM=${GITLAB_TOKEN_BEEBEM}" \
                                           -e "GITLAB_TOKEN_THEMES=${GITLAB_TOKEN_THEMES}" \
                                           -e "FORCE_UNSAFE_CONFIGURE=1" \
                                           "recalbox-${ARCH}" sh -c "make BR2_DL_DIR=/share/dl "host-${PKG}-patch" 2>&1" || exit 1
@@ -216,7 +214,23 @@ appimage-amd64:
     - WORKDIR="$(pwd)" CCACHE="true" OUTPUTDIR="$(pwd)/output"
     - mkdir -p ${OUTPUTDIR}
     - docker build -t "recalbox-${ARCH}" .
-    - docker run --rm --tmpfs /tmp:exec --security-opt seccomp=unconfined -v "${WORKDIR}:/work" -v "${OUTPUTDIR}:/work/output" -v "/recalbox-builds/dl:/share/dl" -v "/recalbox-builds/ccaches/ccache-${ARCH}:/share/ccache" -e "ARCH=${ARCH}" -e "GITLAB_TOKEN_RB5000=${GITLAB_TOKEN_RB5000}" -e "GITLAB_TOKEN_BEEBEM=${GITLAB_TOKEN_BEEBEM}" -e "GITLAB_TOKEN_THEMES=${GITLAB_TOKEN_THEMES}" -e "RECALBOX_VERSION=${RECALBOX_VERSION}" -e "RECALBOX_CCACHE_ENABLED=${CCACHE}" -e "FORCE_UNSAFE_CONFIGURE=1" "recalbox-${ARCH}" 2>&1 | tee build.log | grep '>>>' || tac build.log | grep '>>>' -m 1 -B 9999 | tac
+    - |
+      if [ "${ARCH}" == "rpi3" ];then
+        echo "Building rpizero2 image"
+        echo "Create a configs/recalbox-rpizero2_defconfig"
+        cp "configs/recalbox-rpi3_defconfig" "configs/recalbox-rpizero2_defconfig"
+        sed -i "s/BR2_PACKAGE_RECALBOX_TARGET_RPI3=y/BR2_PACKAGE_RECALBOX_TARGET_RPIZERO2=y/g" configs/recalbox-rpizero2_defconfig
+        docker run --rm --tmpfs /tmp:exec --security-opt seccomp=unconfined -v "${WORKDIR}:/work" -v "${OUTPUTDIR}:/work/output" -v "/recalbox-builds/dl:/share/dl" -v "/recalbox-builds/ccaches/ccache-${ARCH}:/share/ccache" -e "ARCH=rpizero2" -e "GITLAB_TOKEN_RB5000=${GITLAB_TOKEN_RB5000}" -e "GITLAB_TOKEN_THEMES=${GITLAB_TOKEN_THEMES}" -e "RECALBOX_VERSION=${RECALBOX_VERSION}" -e "RECALBOX_CCACHE_ENABLED=${CCACHE}" -e "FORCE_UNSAFE_CONFIGURE=1" "recalbox-${ARCH}" 2>&1 | tee build.log | grep '>>>' || tac build.log | grep '>>>' -m 1 -B 9999 | tac
+        export DIST_DIR="dist/rpizero2"
+        mkdir -p "${DIST_DIR}"
+        cp ${OUTPUTDIR}/images/recalbox/* "${DIST_DIR}"
+        echo "${RECALBOX_VERSION}" > "${DIST_DIR}/recalbox.version"
+        cp ${WORKDIR}/CHANGELOG.md "${DIST_DIR}/recalbox.changelog"
+        cp ${WORKDIR}/RELEASE-NOTES.md "${DIST_DIR}/recalbox.releasenotes"
+        cp ${WORKDIR}/RELEASE-NOTES-FULL.md "${DIST_DIR}/RELEASE-NOTES-FULL.md"
+        uploadFolderToBucket "${AWS_ACCESS_KEY_ID}" "${AWS_SECRET_ACCESS_TOKEN}" "recalbox-builds-artifacts" "dist" "${CI_PIPELINE_ID}"
+      fi
+    - docker run --rm --tmpfs /tmp:exec --security-opt seccomp=unconfined -v "${WORKDIR}:/work" -v "${OUTPUTDIR}:/work/output" -v "/recalbox-builds/dl:/share/dl" -v "/recalbox-builds/ccaches/ccache-${ARCH}:/share/ccache" -e "ARCH=${ARCH}" -e "GITLAB_TOKEN_RB5000=${GITLAB_TOKEN_RB5000}" -e "GITLAB_TOKEN_THEMES=${GITLAB_TOKEN_THEMES}" -e "RECALBOX_VERSION=${RECALBOX_VERSION}" -e "RECALBOX_CCACHE_ENABLED=${CCACHE}" -e "FORCE_UNSAFE_CONFIGURE=1" "recalbox-${ARCH}" 2>&1 | tee build.log | grep '>>>' || tac build.log | grep '>>>' -m 1 -B 9999 | tac
     - echo $?
     # Dist
     - export DIST_DIR="dist/${ARCH}"
@@ -253,16 +267,11 @@ build odroidgo2:
   when: manual
   variables:
     ARCH: 'odroidgo2'
-build rpi3:
+build rpi3-zero2:
   <<: *build_definition
   when: manual
   variables:
     ARCH: 'rpi3'
-build rpizero2:
-  <<: *build_definition
-  when: manual
-  variables:
-    ARCH: 'rpizero2'
 build rg353x:
   <<: *build_definition
   when: manual
