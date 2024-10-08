@@ -9,7 +9,7 @@ RECALBOX_EMULATIONSTATION2_SITE = $(TOPDIR)/../projects/frontend
 RECALBOX_EMULATIONSTATION2_SITE_METHOD = local
 RECALBOX_EMULATIONSTATION2_LICENSE = MIT
 RECALBOX_EMULATIONSTATION2_DEPENDENCIES = sdl2 sdl2_mixer libfreeimage freetype alsa-lib pulseaudio \
-	libcurl openssl libzip ffmpeg procps-ng recalbox-3mounts xz rapidjson
+	libcurl openssl libzip ffmpeg recalbox-3mounts xz rapidjson
 
 ifeq ($(BR2_PACKAGE_RECALBOX_TARGET_RPI3)$(BR2_PACKAGE_RECALBOX_TARGET_RPIZERO2LEGACY)$(BR2_PACKAGE_RECALBOX_TARGET_RPIZERO2),y)
 RECALBOX_EMULATIONSTATION2_CONF_OPTS += -DRPI_VERSION=3
