@@ -18,6 +18,7 @@ as release notes for end user on a Recalbox upgrade.
 - Add VVVVVV port
 - Add support customize iso from Raspberry Pi Imager (add sshkey, wifi, hostname and password)
 - Add manual script runnable from Recalbox interface
+- Add Tamagotchi (tamalibretro core)
 
 ### Improvements
 - Add gamelist decoration on the right side: regions flags, genre & players
