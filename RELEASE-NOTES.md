@@ -19,6 +19,7 @@ as release notes for end user on a Recalbox upgrade.
 - Add VVVVVV port
 - Bumped retroarch to 1.19.1
 - Add VVVVVV port
+- Add Ikemen-go (M.U.G.E.N)
 
 ### Improvements
 - Add gamelist decoration on the right side: regions flags, genre & players
