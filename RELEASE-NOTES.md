@@ -41,6 +41,7 @@ as release notes for end user on a Recalbox upgrade.
 
 ### Fixes
 - Fix hidden and/or empty being shown after some user operations
+- Fix subtitles, saves directoty and MT32 options in ScummVM libretro
 
 ### Bumps
 - Bumps Kodi plugins
