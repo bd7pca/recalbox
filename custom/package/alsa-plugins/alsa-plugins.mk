@@ -9,7 +9,7 @@ ALSA_PLUGINS_SOURCE = alsa-plugins-$(ALSA_PLUGINS_VERSION).tar.bz2
 ALSA_PLUGINS_SITE = https://www.alsa-project.org/files/pub/plugins
 ALSA_PLUGINS_LICENSE = LGPL-2.1+
 ALSA_PLUGINS_LICENSE_FILES = COPYING
-ALSA_PLUGINS_DEPENDENCIES = host-pkgconf alsa-lib pulseaudio
+ALSA_PLUGINS_DEPENDENCIES = host-pkgconf alsa-lib
 
 ALSA_PLUGINS_CONF_OPTS = \
 	--disable-jack \
@@ -34,9 +34,8 @@ endif
 
 define ALSA_PLUGINS_ADD_DEFAULT_CONF
 	mv $(TARGET_DIR)/etc/alsa/conf.d/99-pulseaudio-default.conf.example \
-		$(TARGET_DIR)/etc/alsa/conf.d/99-pulseaudio-default.conf
+	$(TARGET_DIR)/etc/alsa/conf.d/99-pulseaudio-default.conf
 endef
 
 ALSA_PLUGINS_POST_INSTALL_TARGET_HOOKS += ALSA_PLUGINS_ADD_DEFAULT_CONF
-
 $(eval $(autotools-package))
