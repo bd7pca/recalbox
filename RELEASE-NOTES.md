@@ -4,21 +4,14 @@ This file will be processed and will be distributed with Recalbox Releases.
 The text, located between the first `## Version XXX` and the second one, will appear
 as release notes for end user on a Recalbox upgrade.
 
-## Version 10
+## Version 10.0-alpha-8.1
+
+### Hardware
+- Add rpi5 2GB support
 
 ### News
 - Add manuel script runnable from Recalbox interface
-## Version Next
-
-### News
 - Rpi bootloader updated to 2024-06-05 (Add support for NVMe boot with PCIe switches)
-
-
-## Version 10
-
-### Hardware
-
-### News
 - New menus design, better, faster, stronger !
 - Add meaningfull headers when using sorts other than alphabetical order
 - Reintroduced Favorites on top of gamelist as an option
@@ -54,9 +47,6 @@ as release notes for end user on a Recalbox upgrade.
 - Fix enable RetroAchievements for new systems 
 - Fix Supermodel config and configgen files (Thanks AxelR !)
 - Bump lr-vice
-
-
-### Bump
 - Bump libretro sameboy
 
 ## Version 9.2.3-Pulstar
