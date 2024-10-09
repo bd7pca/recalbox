@@ -202,10 +202,10 @@ static int ws2812b_probe(struct spi_device *spi)
   char name[256];
   int map6[] = {1, 2, 3, 6, 5, 4};
   int map8[] = {1, 2, 3, 7, 8, 6, 5, 4};
-  int * mappingbtn = {1, 2, 3, 4, 5, 6, 7, 8};
+  int * mappingbtn;
   if(buttons > 8) buttons = 8;
   if(buttons == 8) mappingbtn = map8;
-  if(buttons == 6) mappingbtn = map6;
+  else mappingbtn = map6;
   for(int button = 0; button < buttons; button++){
     for(int i = 1; i <= 2; i++){
       sprintf(name, "aio_p%d_b%d_%d", player, mappingbtn[button], i);
