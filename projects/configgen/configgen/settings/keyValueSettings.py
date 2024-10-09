@@ -100,9 +100,8 @@ class keyValueSettings:
             self.__settings.pop(key, None)
         return self    
 
-    def getOptionByRegex(self, pattern) -> Dict[str, str]:
+    def getOptionByRegex(self, reg) -> Dict[str, str]:
         import re
-        reg = r"{}".format(pattern)
         result: Dict[str, str] = {}
         for key in self.__settings.keys():
             if re.match(reg, key):

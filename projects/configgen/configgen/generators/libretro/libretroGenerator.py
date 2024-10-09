@@ -384,7 +384,7 @@ class LibretroGenerator(Generator):
         remapConfig = keyValueSettings(recalboxFiles.retroarchRemapCommon, True)
         remapConfig.loadFile(True)
         remapConfig.clear()
-        remapConfigDevice = config.getOptionByRegex('input_libretro_device_p\d+$')
+        remapConfigDevice = config.getOptionByRegex(r"input_libretro_device_p\d+$")
 
         for option in remapConfigDevice.items():
             remapConfig.setString(option[0], '"' + option[1] + '"')
