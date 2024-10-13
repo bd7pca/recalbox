@@ -356,6 +356,8 @@ class LibretroRetroarch:
 
         # Disable cloud sync
         settings.setBool("cloud_sync_driver", "null")
+        # Force to disable gamemode
+        settings.setBool("gamemode_enable", False)
 
         # Use bios in directories
         # Most of the case are by core name
