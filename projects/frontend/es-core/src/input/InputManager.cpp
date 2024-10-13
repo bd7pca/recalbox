@@ -25,6 +25,7 @@ InputManager::InputManager(IKeyboardShortcut* interface)
   , mShortcutInterface(interface)
   , mJoystickChangePending(false)
   , mJoystickChangePendingRemoved(false)
+  , mRawEventsProcessed(false)
 {
   memset(mScancodeStates, 0, sizeof(mScancodeStates));
   memset(mScancodePreviousStates, 0, sizeof(mScancodePreviousStates));
@@ -647,4 +648,48 @@ int InputManager::ConfigurableDeviceCount() const
   return count;
 }
 
+void InputManager::ProcessStoredEvents()
+{
+  for(int i = mRawEvents.Count(); --i >= 0; )
+  {
+    SDL_Event& event = mRawEvents(i);
+
+    // Mouse Wheel event must resend a null move
+    if (event.type == SDL_MOUSEWHEEL)
+      if ((int) event.wheel.which >= 0)
+      {
+        SDL_Event newEvent = event;
+        newEvent.wheel.which = -1;
+        mRawEvents.Add(newEvent);
+      }
+  }
+}
+
+void InputManager::Debounce()
+{
+  for(int i = 0; i < mRawEvents.Count() - 1; i++)
+  {
+    SDL_Event& upEvent = mRawEvents(i);
+    if (upEvent.type == SDL_JOYBUTTONDOWN)
+    {
+      int candidateIndex = -1;
+      for(int j = i + 1; j < mRawEvents.Count(); j++)
+        if (SDL_Event& candidateEvent = mRawEvents(j);
+            candidateEvent.type == SDL_JOYBUTTONUP &&
+            candidateEvent.button.which == upEvent.button.which &&
+            candidateEvent.button.button == upEvent.button.button &&
+            candidateEvent.button.timestamp - upEvent.button.timestamp < 4)
+        {
+          candidateIndex = j;
+          break;
+        }
+      if (candidateIndex > 0)
+      {
+        mRawEvents.Delete(i);
+        mRawEvents.Delete(candidateIndex);
+        --i;
+      }
+    }
+  }
+}
 
