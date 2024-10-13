@@ -298,11 +298,12 @@ MainRunner::ExitState MainRunner::MainLoop(ApplicationWindow& window, SystemMana
   { LOG(LogDebug) << "[MainRunner] Entering main loop"; }
   Path mustExit(sQuitNow);
   int lastTime = (int)SDL_GetTicks();
+  InputManager& inputManager = InputManager::Instance();
   for(;;)
   {
     // File watching
     fileNotifier.CheckAndDispatch();
-    InputManager::Instance().WatchJoystickAddRemove(&window);
+    inputManager.WatchJoystickAddRemove(&window);
 
     // Sync'ed message
     syncMessageFactory.DispatchMessage();
@@ -331,29 +332,34 @@ MainRunner::ExitState MainRunner::MainLoop(ApplicationWindow& window, SystemMana
         case SDL_MOUSEBUTTONUP:
         case SDL_MOUSEWHEEL:
         {
-          // Convert event
-          for(;;)
-          {
-            //{ LOG(LogInfo) << "[MainRunner] Event in Loop event."; }
-            InputCompactEvent compactEvent = InputManager::Instance().ManageSDLEvent(&window, event);
-            // TODO: invert those lines, special events should be managed by the board in priority
-            if (!ProcessSpecialInputs(compactEvent))
-              if (!Board::Instance().ProcessSpecialInputs(compactEvent, this))
-                if (!compactEvent.Empty())
-                  window.ProcessInput(compactEvent);
-            // Mouse Wheel event must resend a null move
-            if (event.type == SDL_MOUSEWHEEL)
-              if ((int)event.wheel.which >= 0) { event.wheel.which = -1; continue; }
-            break;
-          }
-          // Quit?
-          if (window.Closed()) RequestQuit(ExitState::Quit);
+          inputManager.StoreSDL2Event(event);
           break;
         }
         default: break;
       }
     }
 
+    // Process input events
+    for(SDL_Event& rawEvent : inputManager.GetFinalEvents())
+    {
+      // Convert event
+      for(;;)
+      {
+        //{ LOG(LogInfo) << "[MainRunner] Event in Loop event."; }
+        InputCompactEvent compactEvent = inputManager.ManageSDLEvent(&window, event);
+        // TODO: invert those lines, special events should be managed by the board in priority
+        if (!ProcessSpecialInputs(compactEvent))
+          if (!Board::Instance().ProcessSpecialInputs(compactEvent, this))
+            if (!compactEvent.Empty())
+              window.ProcessInput(compactEvent);
+        break;
+      }
+      // Quit?
+      if (window.Closed()) RequestQuit(ExitState::Quit);
+      break;
+    }
+
+    // Screensaver
     if (window.isSleeping() && !GameClipView::IsGameClipEnabled())
     {
       if (DemoMode::hasDemoMode())
