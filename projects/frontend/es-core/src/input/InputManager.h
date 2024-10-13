@@ -172,6 +172,18 @@ class InputManager : public StaticLifeCycleControler<InputManager>
      */
     int GetDeviceIndexFromId(SDL_JoystickID id);
 
+    /*!
+     * @brief Store raw SDL2 event
+     * @param event Raw event
+     */
+    void StoreSDL2Event(const SDL_Event& event) { mRawEvents.Add(event); }
+
+    //! Get Sored, debounced & pre-processed items
+    const Array<SDL_Event>& GetFinalEvents();
+
+    //! Empty stored events
+    void ResetStoredSDL2Events() { mRawEvents.Clear(); }
+
   private:
     //! Device list
     typedef std::vector<InputDevice> InputDeviceList;
@@ -186,6 +198,9 @@ class InputManager : public StaticLifeCycleControler<InputManager>
     InputDevice mKeyboard;
     //! Default Mousse
     InputDevice mMousse;
+
+    //! RAW SDL2 events
+    Array<SDL_Event> mRawEvents;
 
     //! Raw key events
     bool mScancodeStates[0x100];
@@ -208,6 +223,8 @@ class InputManager : public StaticLifeCycleControler<InputManager>
     bool mJoystickChangePending;
     //! joystick change pending - added or removed?
     bool mJoystickChangePendingRemoved;
+    //! Raw event hav been porocessed
+    bool mRawEventsProcessed;
 
     /*!
      * @brief Load default keyboard configuration
@@ -298,6 +315,15 @@ class InputManager : public StaticLifeCycleControler<InputManager>
      * @return InputCompactEvent filled with event information
      */
     InputCompactEvent ManageMouseWheelEvent(const SDL_MouseWheelEvent& wheel);
+
+    //! Debounce buttons in stored RAW events
+    void Debounce();
+
+    /*!
+     * @brief Process stored events
+     * Some items needs end-of-operation items to be added
+     */
+    void ProcessStoredEvents();
 
     /*
      * IFileSystemWatcherNotification implementation
