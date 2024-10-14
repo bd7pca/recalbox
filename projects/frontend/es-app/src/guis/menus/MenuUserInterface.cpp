@@ -51,7 +51,7 @@ void MenuUserInterface::BuildMenuItems()
   AddSwitch(_("SWAP VALIDATE/CANCEL BUTTONS"), RecalboxConf::Instance().GetSwapValidateAndCancel(), (int)Components::SwapValidateAndCancel, this, _(MENUMESSAGE_UI_SWAP_VALIDATE_CANCEL_BUTTONS_HELP_MSG));
 
   // display clock
-  AddSwitch(_("CLOCK IN MENU"), RecalboxConf::Instance().GetClock(), (int)Components::Clock, this, _(MENUMESSAGE_UI_CLOCK_HELP_MSG));
+  AddSwitch(_("CLOCK OSD"), RecalboxConf::Instance().GetClock(), (int)Components::Clock, this, _(MENUMESSAGE_UI_CLOCK_HELP_MSG));
 
   // Popup settings
   AddSubMenu(_("POPUP SETTINGS"), (int)Components::Popups, this, _(MENUMESSAGE_UI_POPUP_HELP_MSG));
