@@ -51,17 +51,6 @@ Menu::Menu(WindowManager& window, const String& title, const String& footer, boo
   headerGrid->setColWidthPerc(0, 0.02);
   headerGrid->setColWidthPerc(4, 0.02);
 
-  if (RecalboxConf::Instance().GetClock())
-  {
-    std::shared_ptr<DateTimeComponent> dateTime = std::make_shared<DateTimeComponent>(mWindow);
-    dateTime->setDisplayMode(DateTimeComponent::Display::RealTime);
-    dateTime->setHorizontalAlignment(TextAlignment::Right);
-    dateTime->setFont(mTheme.Text().font);
-    dateTime->setColor(mTheme.Text().color);
-    headerGrid->setColWidthPerc(3, mTheme.Text().font->sizeText("00:00:00").x() / MenuWidth());
-    headerGrid->setEntry(dateTime, Vector2i(3, 0), false);
-  }
-
   // set up title
   std::shared_ptr<TextScrollComponent> scrolltitle = std::make_shared<TextScrollComponent>(mWindow);
   scrolltitle->setHorizontalAlignment(TextAlignment::Center);
@@ -69,7 +58,7 @@ Menu::Menu(WindowManager& window, const String& title, const String& footer, boo
   scrolltitle->setFont(mTitleFont);
   scrolltitle->setColor(mTheme.Title().color);
 
-  headerGrid->setEntry(scrolltitle, Vector2i(1, 0), false, true, Vector2i(RecalboxConf::Instance().GetClock() ? 2 : 3, 1));
+  headerGrid->setEntry(scrolltitle, Vector2i(1, 0), false, true, Vector2i(3, 1));
   mGrid.setEntry(headerGrid, Vector2i(0, 0), false);
 
   //  set up footer

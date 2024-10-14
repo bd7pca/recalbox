@@ -12,8 +12,10 @@ OSDManager::OSDManager(WindowManager& window, const Options& options)
   , mPadOSD(window, BaseOSD::Side::Left)
   , mFpsOSD(window, options, BaseOSD::Side::Right)
   , mBatteryOSD(window, BaseOSD::Side::Right)
+  , mClockOSD(window, BaseOSD::Side::Left)
 {
   // Build OSD lists
+  mOSDList.Add(&mClockOSD);
   mOSDList.Add(&mBluetoothOSD);
   mOSDList.Add(&mPadOSD);
   mOSDList.Add(&mFpsOSD);
