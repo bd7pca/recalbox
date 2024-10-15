@@ -27,7 +27,7 @@ def system_wswanc():
 
 def configureForTate(system: Emulator, rotation=0, vertical_game=True, rotatecontrols=False, crtscreentype:str="15kHz"):
     opts = keyValueSettings("")
-    extraArgs = ExtraArguments('1920x1080', "", "", "", "", "", "", "", "", "", crtscreentype, "", rotation=rotation,
+    extraArgs = ExtraArguments('1920x1080', "", "", "", "", "", "", "", "", "", "", crtscreentype, "", rotation=rotation,
                                rotatecontrols=rotatecontrols, verticalgame=vertical_game, )
     system.configure(opts, extraArgs)
 

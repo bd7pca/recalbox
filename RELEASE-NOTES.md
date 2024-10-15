@@ -58,6 +58,7 @@ as release notes for end user on a Recalbox upgrade.
 
 ### Fixes
 - Fix hidden and/or empty being shown after some user operations
+- Fix user selected ratio per game
 
 ### Bumps
 - Bumps Kodi plugins

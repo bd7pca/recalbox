@@ -5,7 +5,7 @@ from configgen.settings.keyValueSettings import keyValueSettings
 
 def configure(system: Emulator):
     opts = keyValueSettings("")
-    system.configure(opts, ExtraArguments('1920x1080', "", "", "", "", "", "", "", "", "", "", ""))
+    system.configure(opts, ExtraArguments('1920x1080', "", "", "", "", "", "", "", "", "", "", "", ""))
     return system
 
 def test_given_mmpork_and_gbneo_then_create_core_config(mocker):
