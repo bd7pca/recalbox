@@ -153,25 +153,13 @@ def getGenerator(emulator):
 
 
 # List emulators with their cores rest mupen64, scummvm
-def getDefaultEmulator(systemName: str, emulatorName: str, coreName: str):
+def getDefaultEmulator(systemName: str, emulatorName: str, coreName: str, videoMode: str, ratio: str):
     # Keep here **ONLY** spécial configurations
     # Since everything is passed by the frontend,
     # we can build a common Emulator class when it has no particular parameter
     from configgen.Emulator import Emulator
     emulators = \
     {
-        # Nintendo
-
-        # Sega
-
-        # Arcade
-
-        # Atari
-
-        # Computers
-
-        # Game engines
-
         # Consoles
         "pcv2"           : Emulator(name='pcv2', emulator='libretro', core='mednafen_wswan', ratio='16/10'),
         "wswan"          : Emulator(name='wswan', emulator='libretro', core='mednafen_wswan', ratio='16/10'),
@@ -182,12 +170,12 @@ def getDefaultEmulator(systemName: str, emulatorName: str, coreName: str):
         "kodi"           : Emulator(name='kodi', emulator='kodi', core='kodi', videoMode='default'),
     }
 
-    # Seek for spécific configuration
+    # Seek for specific configuration
     if systemName in emulators:
         return emulators[systemName]
 
     # Otherwise, a common config is built
-    emulator = Emulator(name=systemName, emulator=emulatorName, core=coreName)
+    emulator = Emulator(name=systemName, emulator=emulatorName, core=coreName, videoMode=videoMode, ratio=ratio)
     return emulator
 
 
@@ -241,7 +229,7 @@ def main(arguments) -> (int, bool):
 
     # Main Program
     # A generator will configure its emulator, and return a command
-    system = getDefaultEmulator(systemName, arguments.emulator, arguments.core)
+    system = getDefaultEmulator(systemName, arguments.emulator, arguments.core, arguments.resolution, arguments.ratio)
     recalboxOptions, fixedScreenSize = loadRecalboxSettings(arguments.rom, system.Name)
 
     if arguments.crtadaptor is not None and len(arguments.crtadaptor) > 0:

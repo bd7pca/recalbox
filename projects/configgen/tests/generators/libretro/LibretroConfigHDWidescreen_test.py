@@ -11,7 +11,7 @@ def configure(system: Emulator, widescreen=False, hd=False, rotation=0):
     opts = keyValueSettings("")
     opts.setBool("global.widescreenmode", widescreen)
     opts.setBool("global.hdmode", hd)
-    system.configure(opts, ExtraArguments('1920x1080', "", "", "", "", "", "", "", "", "", "", "", rotation=rotation))
+    system.configure(opts, ExtraArguments('1920x1080', "", "", "", "", "", "", "", "", "", "", "", "", rotation=rotation))
     return system
 
 
