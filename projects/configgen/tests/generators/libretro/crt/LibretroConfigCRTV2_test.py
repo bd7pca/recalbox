@@ -23,7 +23,7 @@ def configureForCrt(emulator: Emulator, crtvideostandard="auto", crtresolutionty
                     crtadaptor="recalboxrgbdual", crtregion="auto", crtscanlines=False, crtsuperrez="original",
                     crt_verticaloffset_p320x240=0,crt_verticaloffset_p320x224=0, crt_viewportwidth_p320x224=0, rotation=0):
     emulator.configure(keyValueSettings(""),
-                       ExtraArguments("", "", "", "", "", "", "", "", crtvideostandard, crtresolutiontype,
+                       ExtraArguments("", "", "", "", "", "", "", "", "", crtvideostandard, crtresolutiontype,
                                       crtscreentype,
                                       crtadaptor, crtregion,
                                       crtscanlines, crtsuperrez=crtsuperrez,
