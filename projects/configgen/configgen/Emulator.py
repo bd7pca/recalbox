@@ -12,6 +12,7 @@ from configgen.utils.Rotation import Rotation
 @dataclass
 class ExtraArguments:
      resolution:str
+     ratio: str
      hash:str
      netplay:str
      netplay_ip:str
@@ -242,6 +243,10 @@ class Emulator:
         from configgen.utils.architecture import Architecture
         if len(arguments.resolution) > 0 and not Architecture().isSupportingTvService and not self._crtenabled:
             self._videoMode = arguments.resolution
+
+        # Ratio direct override
+        if len(arguments.ratio) > 0 and arguments.ratio != "auto":
+            self._ratio = arguments.ratio
 
         # Generate args array
         self._args = []

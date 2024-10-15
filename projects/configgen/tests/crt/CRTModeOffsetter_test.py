@@ -41,7 +41,7 @@ def createSystem(crt_verticaloffset_p1920x240at120: int = 0,
                  crtscreentype: CRTScreenType = CRTScreenType.k15):
     system = Emulator("fbneo", "retroarch", "fbneo")
     system.configure(keyValueSettings(""),
-                     ExtraArguments("", "", "", "", "", "", "", "", "ntsc", "progressive", crtscreentype, "enabled",
+                     ExtraArguments("", "", "", "", "", "", "", "", "", "ntsc", "progressive", crtscreentype, "enabled",
                                     "auto",
                                     False,
                                     crt_verticaloffset_p1920x240at120,

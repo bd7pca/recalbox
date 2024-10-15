@@ -19,7 +19,7 @@ ARCADE_TXT = "/recalbox/share/system/configs/crt/arcade_games.txt"
 def configureForCrt(emulator: Emulator, crtvideostandard="auto", crtresolutiontype="progressive", crtscreentype="15kHz",
                     crtadaptor="recalboxrgbdual", crtregion="auto", crtscanlines="", rotation=0, verticalgame=False, integerscale=False):
     emulator.configure(keyValueSettings("").setBool("global.integerscale", integerscale),
-                       ExtraArguments("", "", "", "", "", "", "", "", crtvideostandard, crtresolutiontype,
+                       ExtraArguments("", "", "", "", "", "", "", "", "", crtvideostandard, crtresolutiontype,
                                       crtscreentype,
                                       crtadaptor, crtregion,
                                       crtscanlines, rotation=rotation,verticalgame=verticalgame))
