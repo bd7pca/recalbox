@@ -70,12 +70,12 @@ def test_getGenerator(emulator):
 @pytest.mark.parametrize(
     "targetsystem,emulator",
     [
-        ("3ds", {'emulator': "libretro", 'core': "citra_canary"}),
-        ("64dd", {'emulator': "libretro", 'core': "parallel_n64"}),
+        ("3ds", {'emulator': "libretro", 'core': "citra_canary", 'resolution': "default", 'ratio': "auto"}),
+        ("64dd", {'emulator': "libretro", 'core': "parallel_n64", 'resolution': "default", 'ratio': "auto"}),
     ],
 )
 def test_getDefaultEmulator(targetsystem, emulator):
-    default_emulator: Emulator = emulatorlauncher.getDefaultEmulator(targetsystem, emulator['emulator'], emulator['core'])
+    default_emulator: Emulator = emulatorlauncher.getDefaultEmulator(targetsystem, emulator['emulator'], emulator['core'], emulator['resolution'], emulator['ratio'])
     assert default_emulator.Core == emulator['core']
     assert default_emulator.Emulator == emulator['emulator']
 

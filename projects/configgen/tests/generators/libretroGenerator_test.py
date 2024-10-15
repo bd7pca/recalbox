@@ -58,7 +58,7 @@ def system_gb_with_overlays():
     gb = Emulator(name='gb', videoMode='1920x1080', ratio='auto', emulator='libretro', core='gb')
     recalbox_conf = keyValueSettings("", True)
     recalbox_conf.setString("global.recalboxoverlays", "1")
-    gb.configure(recalbox_conf, ExtraArguments("", "", "", "", "", "", "", "", "", "", "", ""))
+    gb.configure(recalbox_conf, ExtraArguments("", "", "", "", "", "", "", "", "", "", "", "", "", ""))
     return gb
 
 
@@ -185,7 +185,7 @@ def test_crt_enabled_create_mode_configuration(mocker, emulator, system_snes, co
         "/recalbox/share/system/configs/crt/modes.txt": "snes:240@60p,1920 1 78 192 210 240 1 3 3 16 0 0 0 60 0 37730000 1,60.1\nsnes:288@50p,1920 1 78 192 210 288 1 3 3 16 0 0 0 50 0 37730000 1,50.1"})
 
     system_snes.configure(recalbox_conf,
-                          ExtraArguments("", "", "", "", "", "", "", "", "auto", "progressive", "15kHz", "recalboxrgbdual",
+                          ExtraArguments("", "", "", "", "", "", "", "", "", "auto", "progressive", "15kHz", "recalboxrgbdual",
                                           "auto", False,
                                          crt_horizontaloffset_p1920x240=-2, crt_verticaloffset_p1920x240=-2, crt_viewportwidth_p1920x240=-10,
                                          crt_horizontaloffset_p1920x288=1, crt_verticaloffset_p1920x288=-2))
@@ -206,7 +206,7 @@ def test_crt_enabled_create_overlay_configuration(mocker, emulator, system_gb_wi
     recalbox_conf.setString("global.recalboxoverlays", "1")
 
     system_gb_with_overlays.configure(recalbox_conf,
-                                      ExtraArguments("", "", "", "", "", "", "", "", "auto", "progressive", "15kHz",
+                                      ExtraArguments("", "", "", "", "", "", "", "", "", "auto", "progressive", "15kHz",
                                                      "recalboxrgbdual"))
 
     givenThoseFiles(mocker, {
@@ -226,7 +226,7 @@ def test_sgb_enabled_configure_core_for_sgb(mocker, emulator, controller_configu
     recalbox_conf = keyValueSettings("", True)
 
     gb = Emulator(name='gb', videoMode='1920x1080', ratio='auto', emulator='libretro', core='gb')
-    gb.configure(recalbox_conf, ExtraArguments("", "", "", "", "", "", "", "", "", "", "", "",sgb=True))
+    gb.configure(recalbox_conf, ExtraArguments("", "", "", "", "", "", "", "", "", "", "", "", "", sgb=True))
 
     emulator.generate(gb, controller_configuration, recalbox_conf,
                                              Arguments('path/to/rom.zip'))
@@ -244,7 +244,7 @@ def test_sgb_disabled_configure_core_for_sgb(mocker, emulator, controller_config
     recalbox_conf = keyValueSettings("", True)
     recalbox_conf.setString("global.ratio", "auto")
     gb = Emulator(name='gb', videoMode='1920x1080', ratio='auto', emulator='libretro', core='gb')
-    gb.configure(recalbox_conf, ExtraArguments("", "", "", "", "", "", "", "", "", "", "", "", sgb=False))
+    gb.configure(recalbox_conf, ExtraArguments("", "", "", "", "", "", "", "", "", "", "", "", "", sgb=False))
 
     emulator.generate(gb, controller_configuration, recalbox_conf,
                                              Arguments('path/to/rom.zip'))
@@ -261,7 +261,7 @@ def test_naomi2_on_rpi5_set_alpha_sorting_per_strip(mocker, emulator, controller
 
     recalbox_conf = keyValueSettings("", True)
     naomi2 = Emulator(name='naomi2', videoMode='1920x1080', ratio='auto', emulator='libretro', core='flycast-next')
-    naomi2.configure(recalbox_conf, ExtraArguments("", "", "", "", "", "", "", "", "", "", "", ""))
+    naomi2.configure(recalbox_conf, ExtraArguments("", "", "", "", "", "", "", "", "", "", "", "", ""))
 
     emulator.generate(naomi2, controller_configuration, recalbox_conf,
                                              Arguments('path/to/rom.zip'))
@@ -272,7 +272,7 @@ def test_naomi2_on_rpi5_set_alpha_sorting_per_strip(mocker, emulator, controller
     assert 'reicast_sh4clock = "300"' in coreConf
 
     naomi = Emulator(name='naomi', videoMode='1920x1080', ratio='auto', emulator='libretro', core='flycast-next')
-    naomi.configure(recalbox_conf, ExtraArguments("", "", "", "", "", "", "", "", "", "", "", ""))
+    naomi.configure(recalbox_conf, ExtraArguments("", "", "", "", "", "", "", "", "", "", "", "", ""))
 
     emulator.generate(naomi, controller_configuration, recalbox_conf,
                                              Arguments('path/to/rom.zip'))
@@ -291,7 +291,7 @@ def test_hd_mode_change_core(mocker, emulator, controller_configuration):
     recalbox_conf.setBool("global.widescreenmode", True)
 
     dreamcast = Emulator(name='dreamcast', videoMode='1920x1080', ratio='auto', emulator='libretro', core='badcore')
-    dreamcast.configure(recalbox_conf, ExtraArguments("", "", "", "", "", "", "", "", "", "", "", "",))
+    dreamcast.configure(recalbox_conf, ExtraArguments("", "", "", "", "", "", "", "", "", "", "", "", ""))
 
     command = emulator.generate(dreamcast, controller_configuration, recalbox_conf,
                                              Arguments('path/to/rom.zip'))
@@ -310,7 +310,7 @@ def test_widescreen_mode_disabled_tate(mocker, emulator, controller_configuratio
     recalbox_conf.setBool("global.widescreenmode", True)
 
     dreamcast = Emulator(name='dreamcast', videoMode='1920x1080', ratio='auto', emulator='libretro', core='badcore')
-    dreamcast.configure(recalbox_conf, ExtraArguments("", "", "", "", "", "", "", "", "", "", "", "", rotation=1))
+    dreamcast.configure(recalbox_conf, ExtraArguments("", "", "", "", "", "", "", "", "", "", "", "", "", rotation=1))
 
     command = emulator.generate(dreamcast, controller_configuration, recalbox_conf,
                                              Arguments('path/to/rom.zip'))
