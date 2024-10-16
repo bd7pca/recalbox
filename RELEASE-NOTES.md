@@ -8,13 +8,34 @@ as release notes for end user on a Recalbox upgrade.
 ## Version 10
 
 ### Hardware
+- Add RPi5 2GB support
 
 ### News
 - New menus design, better, faster, stronger !
 - Add meaningfull headers when using sorts other than alphabetical order
 - Reintroduced Favorites on top of gamelist as an option
 - Add new menu to hide systems individually
-- Bumped retroarch to 1.19.1
+- Bump retroarch to 1.19.1
+- Bump xone (xbox joystick driver)
+- Bump nvidia drivers
+- Bump libretro-mame2000
+- Bump libretro-snes9x2002
+- Bump mupen64plus
+- Bump ppsspp
+- Bump vice
+- Bump sdlpop
+- Bump scummvm
+- Bump dolphine-emu
+- Bump rb5000
+- Bump libretro-yabasanshiro
+- Bump libretro-vitaquake2
+- Bump libretro-snes9x
+- Bump libretro-picodrive
+- Bump libretro-mupen64plux-nx
+- Bump libretro-fceumm
+- Bump libretro-ecwolf
+- Bump libretro-bluemsx
+
 
 ### Improvements
 - Add gamelist decoration on the right side: regions flags, genre & players
@@ -22,7 +43,6 @@ as release notes for end user on a Recalbox upgrade.
 
 ### Fixes
 - Fix hidden and/or empty being shown after some user operations
-
 
 
 ## Version 9.2.3-Pulstar
