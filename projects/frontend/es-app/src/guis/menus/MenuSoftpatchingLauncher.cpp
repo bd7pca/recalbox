@@ -24,7 +24,7 @@ void MenuSoftpatchingLauncher::BuildMenuItems()
   // Original button
   AddAction(_("original"), _("RUN"), (int)Components::Original, true, this, _("Run the original, unpatched game"));
   // Original button
-  AddAction(_("patched"), _("RUN"), (int)Components::Original, true, this, _("Run the game, patched with the selected patch"));
+  AddAction(_("patched"), _("RUN"), (int)Components::Patched, true, this, _("Run the game, patched with the selected patch"));
 
   // Patch list
   mPatchList = AddList<Path>(_("select a patch"), (int) Components::Patch, this,GetPatchesEntries(), mGame.Metadata().LastPatch(), Path::Empty);
