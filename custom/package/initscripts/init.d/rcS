@@ -1,5 +1,8 @@
 #!/bin/sh
 
+while read -r _ENV; do
+  export "${_ENV?}"
+done < /etc/environment
 
 # Start all init scripts in /etc/init.d
 # executing them in numerical order.

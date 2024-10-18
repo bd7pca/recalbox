@@ -1,0 +1,25 @@
+diff --git a/Source/Core/Core/Debugger/PPCDebugInterface.cpp b/Source/Core/Core/Debugger/PPCDebugInterface.cpp
+index f44c20d..973e3aa 100644
+--- a/Source/Core/Core/Debugger/PPCDebugInterface.cpp
++++ b/Source/Core/Core/Debugger/PPCDebugInterface.cpp
+@@ -7,6 +7,7 @@
+ #include <array>
+ #include <cstddef>
+ #include <string>
++#include <algorithm>
+ 
+ #include <fmt/format.h>
+ 
+diff --git a/Source/Core/Core/IOS/FS/FileSystemProxy.cpp b/Source/Core/Core/IOS/FS/FileSystemProxy.cpp
+index 181a739..5135766 100644
+--- a/Source/Core/Core/IOS/FS/FileSystemProxy.cpp
++++ b/Source/Core/Core/IOS/FS/FileSystemProxy.cpp
+@@ -272,7 +272,7 @@ IPCCommandResult FS::Seek(const SeekRequest& request)
+ 
+   const Result<u32> result =
+       m_ios.GetFS()->SeekFile(handle.fs_fd, request.offset, IOS::HLE::FS::SeekMode(request.mode));
+-  LogResult(result, "Seek({}, 0x{:08x}, {})", handle.name.data(), request.offset, request.mode);
++  LogResult(result, "Seek({}, 0x{:08x}, {})", handle.name.data(), request.offset, (u32)request.mode);
+   if (!result)
+     return GetFSReply(ConvertResult(result.Error()));
+   return GetFSReply(*result);
