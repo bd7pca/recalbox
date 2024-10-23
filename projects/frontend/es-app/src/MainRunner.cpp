@@ -39,6 +39,7 @@
 #include <sdl2/Sdl2Init.h>
 #include <patreon/PatronInfo.h>
 #include <guis/GuiScraperRun.h>
+#include <guis/menus/MenuProvider.h>
 
 MainRunner::ExitState MainRunner::sRequestedExitState = MainRunner::ExitState::Quit;
 bool MainRunner::sQuitRequested = false;
@@ -135,6 +136,9 @@ MainRunner::ExitState MainRunner::Run()
     // Brightness
     if (board.HasBrightnessSupport())
       board.SetBrightness(RecalboxConf::Instance().GetBrightness());
+
+    // Menu provider
+    MenuProvider menuProvider(window, systemManager, *this);
 
     // Initialize audio manager
     AudioManager audioManager(window);

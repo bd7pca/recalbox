@@ -1,0 +1,12 @@
+<menus>
+	<menu id="Main" title="MAIN MENU" animated="true">
+		<menu id="SystemSettings" title="SYSTEM SETTINGS">
+			<item id="RecalboxVersion" caption="VERSION" />
+			<menuref ref="$DiskUsage" caption="DISKUSAGE (FREE/TOTAL)" />
+			<item id="StorageDevice" caption="STORAGE DEVICE" />
+			<item id="Language" caption="LANGUAGE" />
+			<item id="TimeZone" caption="TIMEZONE" />
+			<item id="Keyboard" caption="KEYBOARD" />
+		</menu>
+	</menu>
+</menus>
