@@ -592,5 +592,7 @@ class MainRunner
     //! Is Resolution higher than HD?
     [[nodiscard]] bool IsFHD() const final { return Renderer::Instance().IsFHD(); }
 
+    [[nodiscard]] bool IsBartopModeOrHigher() const final { return RecalboxConf::Instance().GetMenuType() >= RecalboxConf::Menu::Bartop; }
 
+    [[nodiscard]] bool IsNoMenuMode() const final { return RecalboxConf::Instance().GetMenuType() >= RecalboxConf::Menu::None; };
 };

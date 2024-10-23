@@ -1,4 +1,4 @@
-// this file was auto-generated from "5to11.svg" by res2h at 2024-10-01 16:34:39
+// this file was auto-generated from "5to11.svg" by res2h 
 
 #include "../Resources.h"
 

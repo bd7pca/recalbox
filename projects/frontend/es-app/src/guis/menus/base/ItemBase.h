@@ -6,6 +6,7 @@
 #include <utils/String.h>
 #include <themes/MenuThemeData.h>
 #include "IOverlay.h"
+#include <../data/Resources.h>
 
 // Forward declaration
 class ItemHeader;
@@ -171,7 +172,7 @@ class ItemBase : public IOverlay
       , mType(type)
       , mIdentifier(identifier)
       , mIcon(icon)
-      , mHasIcon(theme.Icons().FromType(icon).Exists())
+      , mHasIcon(theme.Icons().FromType(icon).Exists() || res2hMap.contains(theme.Icons().FromType(icon).ToString()))
       , mIsUnselectable(unselectable)
     {}
 
@@ -186,7 +187,7 @@ class ItemBase : public IOverlay
       , mType(type)
       , mIdentifier(identifier)
       , mIcon(MenuThemeData::MenuIcons::Type::Kodi)
-      , mHasIcon(icon.Exists())
+      , mHasIcon(icon.Exists() || res2hMap.contains(icon.ToString()))
       , mIsUnselectable(unselectable)
     {}
 
