@@ -1,4 +1,4 @@
-// this file was auto-generated from "p320x240.png" by res2h at 2024-10-01 16:34:38
+// this file was auto-generated from "p320x240.png" by res2h 
 
 #include "../Resources.h"
 

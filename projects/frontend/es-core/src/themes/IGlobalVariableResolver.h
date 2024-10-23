@@ -42,6 +42,12 @@ class IGlobalVariableResolver
     //! Is Resolution higher than HD?
     [[nodiscard]] virtual bool IsFHD() const = 0;
 
+    //! Is Resolution higher than HD?
+    [[nodiscard]] virtual bool IsBartopModeOrHigher() const = 0;
+
+    //! Is Resolution higher than HD?
+    [[nodiscard]] virtual bool IsNoMenuMode() const = 0;
+
     //! Is HDMI?
     [[nodiscard]] bool HasHDMI() const { return !(HasCrt() || HasJamma()); };
 };

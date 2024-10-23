@@ -13,6 +13,7 @@
 #include <guis/menus/MenuSwitchKodiNetplay.h>
 #include <emulators/run/GameRunner.h>
 #include "MenuFilter.h"
+#include <guis/menus/MenuProvider.h>
 
 // buffer values for scrolling velocity (left, stopped, right)
 const int logoBuffersLeft[] = { -5, -2, -1 };
@@ -308,7 +309,8 @@ bool SystemView::ProcessInput(const InputCompactEvent& event)
 
     if (event.StartReleased() && MenuFilter::ShouldDisplayMenu(MenuFilter::Menu::Main))
     {
-      mWindow.pushGui(new MenuMain(mWindow, mSystemManager, mResolver));
+      MenuProvider::Instance().ShowMenu("Main");
+      //mWindow.pushGui(new MenuMain(mWindow, mSystemManager, mResolver));
       return true;
     }
 

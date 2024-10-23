@@ -5,7 +5,7 @@
 #include <MainRunner.h>
 #include "components/TextScrollComponent.h"
 #include "components/BoxComponent.h"
-#include "SimpleTokenizer.h"
+#include "utils/eval/SimpleTokenizer.h"
 #include "utils/Files.h"
 
 HashSet<String> ThemeData::mNoProcessAttributes;
@@ -788,6 +788,8 @@ bool ThemeData::EvaluateIdentifier(const SimpleTokenizer& tokenizer) const
   else if (tokenizer.Token() == "engine"    ) evaluated = mSystem != nullptr ? mSystem->Descriptor().Type() == SystemDescriptor::SystemType::Engine : false;
   else if (tokenizer.Token() == "favorite"  ) evaluated = mSystem != nullptr ? mSystem->IsFavorite() : false;
   else if (tokenizer.Token() == "lastplayed") evaluated = mSystem != nullptr ? mSystem->IsLastPlayed() : false;
+  else if (tokenizer.Token() == "bartop"    ) evaluated = mGlobalResolver.IsBartopModeOrHigher();
+  else if (tokenizer.Token() == "nomenu"    ) evaluated = mGlobalResolver.IsNoMenuMode();
   else { LOGT(LogDebug) << "[Theme] Unknown identifier " << tokenizer.Token() << " at index " << tokenizer.Index() << " in conditional string " << tokenizer.ParsedString() << ". False evaluation assumed."; }
   return evaluated;
 }

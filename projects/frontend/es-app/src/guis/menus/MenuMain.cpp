@@ -57,7 +57,7 @@ void MenuMain::BuildMenuItems()
     AddSubMenu(_("RECALBOX RGB JAMMA"), MenuThemeData::MenuIcons::Type::RecalboxRGBDual, (int)Components::RecalboxRGBDual, this, _(MENUMESSAGE_RECALBOXRGBDUAL_HELP_MSG));
 
   // Games menu
-  AddSubMenu(_("GAMES SETTINGS"), MenuThemeData::MenuIcons::Type::Games, (int)Components::Games, this, _(MENUMESSAGE_GAME_SETTINGS_HELP_MSG));
+  AddSubMenu(_("GAMES SETTINGS"), MenuThemeData::MenuIcons::Type::InGame, (int)Components::Games, this, _(MENUMESSAGE_GAME_SETTINGS_HELP_MSG));
 
   // Download menu
   if (!bartop)
@@ -100,7 +100,7 @@ void MenuMain::BuildMenuItems()
 
   // Bios
   if (!bartop)
-    AddSubMenu(_("BIOS CHECKING"), MenuThemeData::MenuIcons::Type::Games, (int)Components::Bios, this, _(MENUMESSAGE_BIOS_HELP_MSG));
+    AddSubMenu(_("BIOS CHECKING"), MenuThemeData::MenuIcons::Type::InGame, (int)Components::Bios, this, _(MENUMESSAGE_BIOS_HELP_MSG));
 
   // License
   AddSubMenu(_("OPEN-SOURCE LICENSE"), MenuThemeData::MenuIcons::Type::License, (int)Components::License, this, _(MENUMESSAGE_LICENSE_HELP_MSG));

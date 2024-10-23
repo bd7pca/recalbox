@@ -10,7 +10,7 @@
 #include "ThemeFileCache.h"
 #include "ThemeExtras.h"
 #include "IGlobalVariableResolver.h"
-#include "SimpleTokenizer.h"
+#include "utils/eval/SimpleTokenizer.h"
 #include "components/IVideoComponentAction.h"
 #include <themes/ThemeSupport.h>
 #include <themes/ThemeExtras.h>

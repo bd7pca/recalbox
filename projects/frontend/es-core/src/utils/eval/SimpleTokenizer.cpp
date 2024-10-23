@@ -3,7 +3,7 @@
 //
 
 #include "SimpleTokenizer.h"
-#include <utils/Log.h>
+#include "utils/Log.h"
 
 SimpleTokenizer::Type SimpleTokenizer::Next()
 {
