@@ -1,7 +1,7 @@
-From d3f4255fba349584e6dfcb8da407541eb2426ba7 Mon Sep 17 00:00:00 2001
+From 8980215afed13f9d4f063f6d480d92a0117559ff Mon Sep 17 00:00:00 2001
 From: digitalLumberjack <digitallumberjack@gmail.com>
 Date: Mon, 9 Sep 2024 15:28:29 +0200
-Subject: [PATCH] sdl2 libmali patch
+Subject: [PATCH 3/3] sdl2 libmali patch
 
 ---
  src/video/SDL_egl.c                   |  2 +-
@@ -9,7 +9,7 @@ Subject: [PATCH] sdl2 libmali patch
  2 files changed, 12 insertions(+), 5 deletions(-)
 
 diff --git a/src/video/SDL_egl.c b/src/video/SDL_egl.c
-index a89c0e812..c35791ce3 100644
+index 50f7082f4..d2851f345 100644
 --- a/src/video/SDL_egl.c
 +++ b/src/video/SDL_egl.c
 @@ -1044,7 +1044,7 @@ SDL_GLContext SDL_EGL_CreateContext(_THIS, EGLSurface egl_surface)
@@ -22,7 +22,7 @@ index a89c0e812..c35791ce3 100644
      if (SDL_EGL_MakeCurrent(_this, egl_surface, egl_context) < 0) {
          /* Delete the context */
 diff --git a/src/video/kmsdrm/SDL_kmsdrmopengles.c b/src/video/kmsdrm/SDL_kmsdrmopengles.c
-index 90ca246c1..fc8e6ccd8 100644
+index 4e9109880..20bba897b 100644
 --- a/src/video/kmsdrm/SDL_kmsdrmopengles.c
 +++ b/src/video/kmsdrm/SDL_kmsdrmopengles.c
 @@ -46,11 +46,17 @@ void KMSDRM_GLES_DefaultProfileConfig(_THIS, int *mask, int *major, int *minor)
@@ -56,5 +56,5 @@ index 90ca246c1..fc8e6ccd8 100644
          return SDL_SetError("EGL not initialized");
      }
 -- 
-2.43.0
+2.45.2
 
