@@ -362,6 +362,8 @@ class LibretroRetroarch:
 
         # Disable cloud sync
         settings.setString("cloud_sync_driver", "null")
+        # Disable autoconfiguration
+        self.settings.setString("input_autodetect_enable", "false")
 
         # Use bios in directories
         # Most of the case are by core name
