@@ -361,6 +361,8 @@ class LibretroRetroarch:
         settings.setBool("cloud_sync_driver", "null")
         # Force to disable gamemode
         settings.setBool("gamemode_enable", False)
+        # Disable autoconfiguration
+        self.settings.setString("input_autodetect_enable", "false")
 
         # Use bios in directories
         # Most of the case are by core name
