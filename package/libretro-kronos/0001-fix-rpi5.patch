@@ -1,0 +1,23 @@
+--- a/yabause/src/libretro/Makefile	2024-10-22 22:53:02.445133763 +0200
++++ b/yabause/src/libretro/Makefile	2024-10-22 22:56:05.584230236 +0200
+@@ -84,6 +84,19 @@
+ 	HAVE_CDROM = 1
+ endif
+ 
++# Rpi5 (64-bit)
++else ifeq ($(platform), rpi5)
++        override platform += unix
++        TARGET := $(TARGET_NAME)_libretro.so
++        fpic := -fPIC
++        FLAGS += -DAARCH64
++        SHARED := -shared -Wl,--no-undefined -Wl,--version-script=link.T
++        LDFLAGS += -lpthread -lGL
++        ARCH_IS_LINUX = 1
++        HAVE_SSE = 0
++        FORCE_GLES = 1 
++        FLAGS += -mcpu=cortex-a76 -mtune=cortex-a76
++
+ # Jetson Nano
+ else ifeq ($(platform), jetson-nano)
+ 	override platform += unix
+
