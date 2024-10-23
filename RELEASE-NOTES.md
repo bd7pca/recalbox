@@ -47,6 +47,7 @@ as release notes for end user on a Recalbox upgrade.
 - Add new port Openlara (port of Tomb Raider)
 - Add new port Julius (port of Caesar III)
 - Add new port Corsix-TH (port of Theme Hospital)
+- Add libretro dolphin
 
 ### Improvements
 - Add gamelist decoration on the right side: regions flags, genre, players & support number
