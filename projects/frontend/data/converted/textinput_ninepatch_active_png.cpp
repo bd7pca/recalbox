@@ -1,4 +1,4 @@
-// this file was auto-generated from "textinput_ninepatch_active.png" by res2h at 2024-10-01 16:34:39
+// this file was auto-generated from "textinput_ninepatch_active.png" by res2h 
 
 #include "../Resources.h"
 

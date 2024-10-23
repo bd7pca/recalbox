@@ -97,10 +97,12 @@ void MenuThemeData::Load(ThemeData& mainTheme)
     if (elem->HasProperty(ThemePropertyName::IconShutdown))        mIconSet.mShutdown = elem->AsString(ThemePropertyName::IconShutdown);
     if (elem->HasProperty(ThemePropertyName::IconFastShutdown))    mIconSet.mFastShutdown = elem->AsString(ThemePropertyName::IconFastShutdown);
     if (elem->HasProperty(ThemePropertyName::IconLicense))         mIconSet.mLicense = elem->AsString(ThemePropertyName::IconLicense);
+    if (elem->HasProperty(ThemePropertyName::IconLists))           mIconSet.mLists = elem->AsString(ThemePropertyName::IconLists);
     if (elem->HasProperty(ThemePropertyName::IconRecalboxRGBDual)) mIconSet.mRecalboxRGBDual = elem->AsString(ThemePropertyName::IconRecalboxRGBDual);
     if (elem->HasProperty(ThemePropertyName::IconTate))            mIconSet.mTate = elem->AsString(ThemePropertyName::IconTate);
     if (elem->HasProperty(ThemePropertyName::IconArcade))          mIconSet.mArcade = elem->AsString(ThemePropertyName::IconArcade);
     if (elem->HasProperty(ThemePropertyName::IconDownload))        mIconSet.mDownload = elem->AsString(ThemePropertyName::IconDownload);
+    if (elem->HasProperty(ThemePropertyName::IconBios))            mIconSet.mBios = elem->AsString(ThemePropertyName::IconBios);
 	}
 }
 
@@ -128,4 +130,30 @@ void MenuThemeData::IconElement::Reset()
   mKnob = Path(":/slider_knob.svg");
   mCheckBox = Path(":/checkbox_unchecked.svg");
   mCheckBoxFilled = Path(":/checkbox_checked.svg");
+}
+
+MenuThemeData::MenuIcons::Type MenuThemeData::MenuIcons::IconFromString(const String& iconName)
+{
+  if (iconName == "Kodi"        ) return Type::Kodi;
+  if (iconName == "System"      ) return Type::System;
+  if (iconName == "Updates"     ) return Type::Updates;
+  if (iconName == "InGame"      ) return Type::InGame;
+  if (iconName == "Controllers" ) return Type::Controllers;
+  if (iconName == "UI"          ) return Type::Ui;
+  if (iconName == "Sound"       ) return Type::Sound;
+  if (iconName == "Network"     ) return Type::Network;
+  if (iconName == "Scraper"     ) return Type::Scraper;
+  if (iconName == "Advanced"    ) return Type::Advanced;
+  if (iconName == "Quit"        ) return Type::Quit;
+  if (iconName == "Restart"     ) return Type::Restart;
+  if (iconName == "Shutdown"    ) return Type::Shutdown;
+  if (iconName == "FastShutdown") return Type::Fastshutdown;
+  if (iconName == "License"     ) return Type::License;
+  if (iconName == "Lists"       ) return Type::Lists;
+  if (iconName == "RRGBD"       ) return Type::RecalboxRGBDual;
+  if (iconName == "Tate"        ) return Type::Tate;
+  if (iconName == "Arcade"      ) return Type::Arcade;
+  if (iconName == "Download"    ) return Type::Download;
+  if (iconName == "Bios"        ) return Type::Bios;
+  return Type::Unknown;
 }

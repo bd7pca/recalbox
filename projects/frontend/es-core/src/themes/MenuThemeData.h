@@ -78,11 +78,12 @@ class MenuThemeData : private INoCopy
       public:
         enum class Type
         {
-          Kodi,
+          Unknown = -1,
+          Kodi = 0,
           System,
           RecalboxRGBDual,
           Updates,
-          Games,
+          InGame,
           Controllers,
           Ui,
           Download,
@@ -97,6 +98,8 @@ class MenuThemeData : private INoCopy
           Shutdown,
           Fastshutdown,
           License,
+          Lists,
+          Bios,
         };
         [[nodiscard]] const Path& FromType(Type type) const
         {
@@ -106,7 +109,7 @@ class MenuThemeData : private INoCopy
             case Type::System: return mSystem;
             case Type::RecalboxRGBDual: return mRecalboxRGBDual;
             case Type::Updates: return mUpdates;
-            case Type::Games: return mGames;
+            case Type::InGame: return mGames;
             case Type::Controllers: return mControllers;
             case Type::Ui: return mUI;
             case Type::Download: return mDownload;
@@ -121,6 +124,9 @@ class MenuThemeData : private INoCopy
             case Type::Shutdown: return mShutdown;
             case Type::Fastshutdown: return mFastShutdown;
             case Type::License: return mLicense;
+            case Type::Lists: return mLists;
+            case Type::Bios: return mBios;
+            case Type::Unknown:
             default: break;
           }
           abort();
@@ -128,27 +134,31 @@ class MenuThemeData : private INoCopy
         
         void Reset()
         {
-          mKodi = Path::Empty;
-          mSystem = Path::Empty;
-          mRecalboxRGBDual = Path::Empty;
-          mUpdates = Path::Empty;
-          mGames = Path::Empty;
-          mControllers = Path::Empty;
-          mUI = Path::Empty;
-          mDownload = Path::Empty;
-          mArcade = Path::Empty;
-          mTate = Path::Empty;
-          mSound = Path::Empty;
-          mNetwork = Path::Empty;
-          mScraper = Path::Empty;
-          mAdvanced = Path::Empty;
-          mQuit = Path::Empty;
-          mRestart = Path::Empty;
-          mShutdown = Path::Empty;
-          mFastShutdown = Path::Empty;
-          mLicense = Path::Empty;
+          mKodi = Path(":/menuicons/Kodi.png");
+          mSystem = Path(":/menuicons/System.png");
+          mRecalboxRGBDual = Path(":/menuicons/RRGBD.png");
+          mUpdates = Path(":/menuicons/Updates.png");
+          mGames = Path(":/menuicons/InGame.png");
+          mControllers = Path(":/menuicons/Controllers.png");
+          mUI = Path(":/menuicons/UI.png");
+          mDownload = Path(":/menuicons/Download.png");
+          mArcade = Path(":/menuicons/Arcade.png");
+          mTate = Path(":/menuicons/Tate.png");
+          mSound = Path(":/menuicons/Sound.png");
+          mNetwork = Path(":/menuicons/Network.png");
+          mScraper = Path(":/menuicons/Scraper.png");
+          mAdvanced = Path(":/menuicons/Advanced.png");
+          mQuit = Path(":/menuicons/Quit.png");
+          mRestart = Path(":/menuicons/Restart.png");
+          mShutdown = Path(":/menuicons/Shutdown.png");
+          mFastShutdown = Path(":/menuicons/FastShutdown.png");
+          mLicense = Path(":/menuicons/License.png");
+          mLists = Path(":/menuicons/Lists.png");
+          mBios = Path(":/menuicons/Bios.png");
         }
-        
+
+        static Type IconFromString(const String& iconName);
+
       private:
         Path mKodi;
         Path mSystem;
@@ -169,6 +179,8 @@ class MenuThemeData : private INoCopy
         Path mShutdown;
         Path mFastShutdown;
         Path mLicense;
+        Path mLists;
+        Path mBios;
 
         //! Allow access to the private area to the enlosing class
         friend class MenuThemeData;

@@ -8,7 +8,7 @@
 #include <guis/menus/base/ItemAction.h>
 
 class FastMenuList : public Menu
-                      , public IActionTriggered
+                   , public IActionTriggered
 {
   public:
     //! Simple entry structure

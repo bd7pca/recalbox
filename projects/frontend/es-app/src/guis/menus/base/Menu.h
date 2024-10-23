@@ -44,6 +44,12 @@ class Menu : public Gui
      */
     virtual void BuildMenuItems() = 0;
 
+    /*!
+     * @brief Get item count
+     * @return Item count
+     */
+    int Count() const { return mItems.Count(); }
+
   protected:
     //! Menu theme
     const MenuThemeData& mTheme;
@@ -53,8 +59,6 @@ class Menu : public Gui
     /*
      * Identification
      */
-
-    int Count() const { return mItems.Count(); }
 
     bool IsHeader(int index)  const { return ((unsigned int)index < (unsigned int)mItems.Count()) ? mItems[index]->IsHeader()  : false; }
     bool IsSubMenu(int index) const { return ((unsigned int)index < (unsigned int)mItems.Count()) ? mItems[index]->IsSubMenu() : false; }
