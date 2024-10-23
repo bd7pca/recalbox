@@ -297,10 +297,10 @@ void Menu::OverlayApply(const Transform4x4f& parentTrans, const Vector2f& positi
     std::shared_ptr<TextureResource>& texture = data->IconPath().IsEmpty() ? mCache.GetIcon(data->Icon(), 0, h) : mCache.GetFromPath(data->IconPath(), 0, h);
     // Draw
     Renderer::DrawTexture(*texture, x, y, h, h, true, iconColor);
-    offset = mIconMargin * 2;
+    offset = mIconMargin;
     area.MoveLeft(h + offset);
   }
-  data->OverlayDraw(labelWidth + mTextMargin * 2 + offset, Rectangle(position.x() - offset, position.y(), size.x(), size.y()), iconColor, selected);
+  data->OverlayDraw(labelWidth + mTextMargin * 2 + offset, area, iconColor, selected);
 }
 
 ItemHeader* Menu::AddHeader(const String& label)
