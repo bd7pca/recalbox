@@ -299,6 +299,7 @@ class RecalboxConf: public IniFile, public StaticLifeCycleControler<RecalboxConf
     DefineGetterSetter(FirstTimeUse, bool, Bool, sFirstTimeUse, true)
 
     DefineGetterSetter(SystemLanguage, String, String, sSystemLanguage, "en_US")
+    DefineGetterSetter(SystemTimezone, String, String, sSystemTimezone, "UTC")
     DefineGetterSetter(SystemKbLayout, String, String, sSystemKbLayout, "us")
     DefineGetterSetter(SystemManagerEnabled, bool, Bool, sSystemManagerEnabled, true)
 
@@ -573,6 +574,7 @@ class RecalboxConf: public IniFile, public StaticLifeCycleControler<RecalboxConf
 
     static constexpr const char* sFirstTimeUse               = "system.firsttimeuse";
     static constexpr const char* sSystemLanguage             = "system.language";
+    static constexpr const char* sSystemTimezone             = "system.timezone";
     static constexpr const char* sSystemKbLayout             = "system.kblayout";
     static constexpr const char* sSystemManagerEnabled       = "system.manager.enabled";
 

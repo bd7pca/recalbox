@@ -141,6 +141,13 @@ class ItemBase : public IOverlay
      */
     virtual void CollectHelpItems(Help& help) = 0;
 
+    /*!
+     * @brief Instruct the caller whether the underlying value has changed since the iten has been created
+     * if the item has nbo associated value, just retyurn false
+     * @return True if the underlying value of the iten has changed since its creation
+     */
+    virtual bool HasChanged() = 0;
+
   protected:
     //! Fire callback
     virtual void Fire() = 0;

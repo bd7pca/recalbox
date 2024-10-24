@@ -23,6 +23,7 @@ class ItemSwitch : public ItemBase
     ItemSwitch(IItemDataProvider& dataProvider, const String& label, const MenuThemeData& theme, ISwitchChanged* interface, int identifier, bool initialState, const String& help, bool unselectable, const String& helpUnselectable)
       : ItemBase(Type::Switch, dataProvider, label, theme, identifier, help, unselectable, helpUnselectable)
       , mInterface(interface)
+      , mInitialState(initialState)
       , mState(initialState)
       , mWidth(0)
       , mHeight(0)
@@ -42,6 +43,7 @@ class ItemSwitch : public ItemBase
     ItemSwitch(IItemDataProvider& dataProvider, const String& label, const MenuThemeData& theme, ISwitchChanged* interface, int identifier, MenuThemeData::MenuIcons::Type icon, bool initialState, const String& help, bool unselectable, const String& helpUnselectable)
       : ItemBase(Type::Switch, dataProvider, label, theme, identifier, icon, help, unselectable, helpUnselectable)
       , mInterface(interface)
+      , mInitialState(initialState)
       , mState(initialState)
       , mWidth(0)
       , mHeight(0)
@@ -61,6 +63,7 @@ class ItemSwitch : public ItemBase
     ItemSwitch(IItemDataProvider& dataProvider, const String& label, const MenuThemeData& theme, ISwitchChanged* interface, int identifier, const Path& icon, bool initialState, const String& help, bool unselectable, const String& helpUnselectable)
       : ItemBase(Type::Switch, dataProvider, label, theme, identifier, icon, help, unselectable, helpUnselectable)
       , mInterface(interface)
+      , mInitialState(initialState)
       , mState(initialState)
       , mWidth(0)
       , mHeight(0)
@@ -81,10 +84,17 @@ class ItemSwitch : public ItemBase
       if (callback && previous != mState) Fire();
     }
 
+    /*!
+     * @brief Check if the current state is not the initial state
+     * @return True if the initial state is not equal to the current state.
+     */
+    bool HasChanged() final { return mState != mInitialState; }
 
   private:
     //! Interface
     ISwitchChanged* mInterface;
+    //! Initial value
+    bool mInitialState;
     //! Value
     bool mState;
     //! On resource
