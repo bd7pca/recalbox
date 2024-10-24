@@ -30,6 +30,12 @@ class ItemText : public ItemBase
       mTextWidth = 0; // Allow right part to self calibrate
     }
 
+    /*!
+     * @brief Text item has no value. Always return false
+     * @return false
+     */
+    bool HasChanged() final { return false; }
+
   private:
     //! Original Text
     String mOriginalText;

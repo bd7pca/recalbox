@@ -7,6 +7,10 @@
 #include "games/FileData.h"
 #include "guis/menus/base/ISubMenuSelected.h"
 #include "MenuItemType.h"
+#include "guis/menus/base/ISelectorChanged.h"
+#include "hardware/devices/storage/StorageDevices.h"
+#include "guis/menus/base/SelectorEntry.h"
+#include "Upgrade.h"
 
 //! Forward declaration
 class WindowManager;
@@ -14,6 +18,8 @@ class SystemManager;
 class MenuProvider;
 
 class MenuProcessor : public ISubMenuSelected
+                    , public ISingleSelectorChanged<String>
+                    , public ISingleSelectorChanged<StorageDevices::Device>
 {
   public:
     /*!
@@ -63,6 +69,20 @@ class MenuProcessor : public ISubMenuSelected
     //! Get curren tgame
     FileData* Game() const { return mGame; }
 
+    //! Get storage devices
+    const StorageDevices& StorageDevbices() const { return mStorageDevices; }
+
+    //! Get version string
+    static String GetVersionString() { return Upgrade::CurrentVersion().Append(" (").Append(Board::Instance().GetBoardName()).Append(' ').Append(Board::Instance().GetDataBusSize()).Append("bits").Append(')'); }
+    //! Get Storage List
+    SelectorEntry<StorageDevices::Device>::List GetStorageEntries(int& currentIndex);
+    //! Get Culture List
+    static SelectorEntry<String>::List GetCultureEntries();
+    //! Get Keyboard List
+    static SelectorEntry<String>::List GetKeyboardEntries();
+    //! Get TimeZone List
+    static SelectorEntry<String>::List GetTimeZones();
+
   private:
     //! Window reference
     WindowManager& mWindow;
@@ -76,6 +96,25 @@ class MenuProcessor : public ISubMenuSelected
     //! Game in use (current selected game)
     FileData* mGame;
 
+    //! Storage devices
+    StorageDevices mStorageDevices;
+
+    /*
+     * Sub menus
+     */
+
     //! Called when a submenu is selected
     void SubMenuSelected(int id) final;
+
+    /*
+     * IOptionListComponent<String> implementation
+     */
+
+    void MenuSingleChanged(int id, int index, const String& value) final;
+
+    /*
+     * IOptionListComponent<StorageDevices::Device> implementation
+     */
+
+    void MenuSingleChanged(int id, int index, const StorageDevices::Device& value) final;
 };

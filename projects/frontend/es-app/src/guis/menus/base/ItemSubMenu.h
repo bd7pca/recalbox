@@ -25,11 +25,10 @@ class ItemSubMenu : public ItemBase
     {}
 
     /*!
-     * @brief Allow to change the label of a submenu, since there is no underlying calculation depending
-     * of the label width
-     * @param newLabel New label
+     * @brief Submenu has no value. Always return false
+     * @return false
      */
-    void ChangeLabel(const String& newLabel) { mLabel = newLabel; }
+    bool HasChanged() final { return false; }
 
   private:
     //! Interface

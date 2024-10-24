@@ -32,6 +32,7 @@ class ItemRating : public ItemBase
       : ItemBase(Type::Slider, dataProvider, label, theme, identifier, icon, help, unselectable, helpUnselectable)
       , mRating(dataProvider.IconHeight())
       , mInterface(interface)
+      , mInitialValue(value)
       , mValue(value)
       , mSustainedIncrement(0)
       , mSustainedTimeAccumulator(0)
@@ -57,6 +58,7 @@ class ItemRating : public ItemBase
       : ItemBase(Type::Slider, dataProvider, label, theme, identifier, help, unselectable, helpUnselectable)
       , mRating(dataProvider.IconHeight())
       , mInterface(interface)
+      , mInitialValue(value)
       , mValue(value)
       , mSustainedIncrement(0)
       , mSustainedTimeAccumulator(0)
@@ -82,6 +84,12 @@ class ItemRating : public ItemBase
       if (callback && previous != mValue) Fire();
     }
 
+    /*!
+     * @brief Check if the value has changed since the initialisation
+     * @return True if the value is not the initial value
+     */
+    bool HasChanged() final { return mValue != mInitialValue; }
+
   private:
     //! Minimum
     static constexpr float sMinimum = 0.f;
@@ -100,6 +108,8 @@ class ItemRating : public ItemBase
     RatingImage mRating;
     //! Interface
     IRatingChanged* mInterface;
+    //! Initial Value
+    float mInitialValue;
     //! Value
     float mValue;
     //! Percent text size
