@@ -65,7 +65,7 @@ def createXemuConfig(iniConfig, system,args):
 
     # Fill sys sections
     
-    iniConfig.set("sys", "mem_limit", '"64"')
+    iniConfig.set("sys", "mem_limit", '"128"')
     iniConfig.set("sys.files", "flashrom_path", '"/recalbox/share/bios/xbox/Complex_4627.bin"')
     iniConfig.set("sys.files", "bootrom_path", '"/recalbox/share/bios/xbox/mcpx_1.0.bin"')
     iniConfig.set("sys.files", "hdd_path", '"/recalbox/share/saves/xbox/xbox_hdd.qcow2"')
