@@ -44,7 +44,7 @@ if(NOT FORCE_OPENGL)
     pkg_check_modules(OPENGLES glesv2)
 endif()
 
-if(OPENGLES_FOUND)
+if(OPENGLES_FOUND AND NOT FORCE_OPENGL)
     MESSAGE("OpenGLES found ${OPENGLES_LIBRARIES}")
     find_package(OpenGLES REQUIRED)
     set(GLSystem "OpenGL ES")
