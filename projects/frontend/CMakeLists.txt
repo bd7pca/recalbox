@@ -9,7 +9,7 @@ if (DEFINED ENV{RECALBOX_VERSION})
 elseif (DEFINED ENV{RECALBOX_VERSION_LABEL})
     set(PROGRAM_VERSION_STRING $ENV{RECALBOX_VERSION_LABEL})
 else()
-    set(PROGRAM_VERSION_STRING "8.2-dev")
+    set(PROGRAM_VERSION_STRING "10-dev")
 endif()
 
 configure_file(
@@ -17,6 +17,8 @@ configure_file(
         "${CMAKE_CURRENT_SOURCE_DIR}/es-app/src/EmulationStation.h"
 )
 
+OPTION(FORCE_OPENGL "Force OpenGL detection only and ignore OpenGLES" OFF)
+OPTION(FORCE_OPENGLES "Force OpenGLES detection only and ignore OpenGL" OFF)
 
 #-------------------------------------------------------------------------------
 #add local find scripts to CMAKE path
@@ -34,9 +36,14 @@ set_property(CACHE GLSystem PROPERTY STRINGS "Desktop OpenGL" "OpenGL ES")
 # finding GL compatible library
 MESSAGE("Looking for OpenGL or OpenGLES")
 find_package(PkgConfig REQUIRED)
-pkg_check_modules(OPENGL gl)
+if(NOT FORCE_OPENGLES)
+    pkg_check_modules(OPENGL gl)
+endif()
 #pkg_check_modules(EGL egl)
-pkg_check_modules(OPENGLES glesv2)
+if(NOT FORCE_OPENGL)
+    pkg_check_modules(OPENGLES glesv2)
+endif()
+
 if(OPENGLES_FOUND)
     MESSAGE("OpenGLES found ${OPENGLES_LIBRARIES}")
     find_package(OpenGLES REQUIRED)
