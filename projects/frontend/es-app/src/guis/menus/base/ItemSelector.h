@@ -12,6 +12,7 @@
 #include "NinePatchImage.h"
 #include "components/TextListComponent.h"
 #include "components/TextScrollComponent.h"
+#include "utils/storage/BitArray.h"
 #include <guis/menus/base/IItemDataProvider.h>
 
 //! Callback interface from the GUI to this item
@@ -64,6 +65,7 @@ template<typename T> class ItemSelector : public ItemBase
       , mSingleInterface(interface)
       , mMultiInterface(nullptr)
       , mList(UppercaseOnce(values))
+      , mInitialSelectedIndex(-1)
       , mLastSelectedIndex(0)
       , mCount(0)
       , mMulti(false)
@@ -74,7 +76,7 @@ template<typename T> class ItemSelector : public ItemBase
       , mQuickSelectionTimer(0)
       , mTruncated(false)
     {
-      SelectSingleValue(initialValue, defaultValue);
+      SelectSingleValue(initialValue, defaultValue, true);
     }
 
     /*!
@@ -98,6 +100,7 @@ template<typename T> class ItemSelector : public ItemBase
       , mSingleInterface(interface)
       , mMultiInterface(nullptr)
       , mList(UppercaseOnce(values))
+      , mInitialSelectedIndex(-1)
       , mLastSelectedIndex(0)
       , mCount(0)
       , mMulti(false)
@@ -108,7 +111,7 @@ template<typename T> class ItemSelector : public ItemBase
       , mQuickSelectionTimer(0)
       , mTruncated(false)
     {
-      SelectSingleValue(initialValue, defaultValue);
+      SelectSingleValue(initialValue, defaultValue, true);
     }
 
     /*!
@@ -129,6 +132,8 @@ template<typename T> class ItemSelector : public ItemBase
       , mSingleInterface(nullptr)
       , mMultiInterface(interface)
       , mList(UppercaseOnce(values))
+      , mInitialSelectedIndexes(values.size())
+      , mInitialSelectedIndex(0)
       , mLastSelectedIndex(0)
       , mCount(0)
       , mMulti(true)
@@ -139,6 +144,7 @@ template<typename T> class ItemSelector : public ItemBase
       , mQuickSelectionTimer(0)
       , mTruncated(false)
     {
+      SetInitialIndexes();
       UpdateCount();
     }
 
@@ -161,6 +167,8 @@ template<typename T> class ItemSelector : public ItemBase
       , mSingleInterface(nullptr)
       , mMultiInterface(interface)
       , mList(UppercaseOnce(values))
+      , mInitialSelectedIndexes(values.size())
+      , mInitialSelectedIndex(0)
       , mLastSelectedIndex(0)
       , mCount(0)
       , mMulti(true)
@@ -171,6 +179,7 @@ template<typename T> class ItemSelector : public ItemBase
       , mQuickSelectionTimer(0)
       , mTruncated(false)
     {
+      SetInitialIndexes();
       UpdateCount();
     }
 
@@ -216,7 +225,7 @@ template<typename T> class ItemSelector : public ItemBase
     void ChangeSelectionItems(const List& values, const T& initialValue, const T& defaultValue)
     {
       mList = values;
-      SelectSingleValue(initialValue, defaultValue);
+      SelectSingleValue(initialValue, defaultValue, false);
     }
 
     /*!
@@ -228,7 +237,7 @@ template<typename T> class ItemSelector : public ItemBase
     {
       T previousValue = mList[mLastSelectedIndex].mValue;
       mList = values;
-      SelectSingleValue(previousValue, defaultValue);
+      SelectSingleValue(previousValue, defaultValue, false);
     }
 
     /*!
@@ -242,7 +251,7 @@ template<typename T> class ItemSelector : public ItemBase
       T previousValue = mList[mLastSelectedIndex].mValue;
       mList = values;
       T defaultValue = mList.front().mValue;
-      SelectSingleValue(previousValue, defaultValue);
+      SelectSingleValue(previousValue, defaultValue, false);
     }
 
     /*!
@@ -263,8 +272,18 @@ template<typename T> class ItemSelector : public ItemBase
      */
     void SetSelectedItemValue(const T& value, bool callback)
     {
-      SelectSingleValue(value, value);
+      SelectSingleValue(value, value, false);
       if (callback) Fire();
+    }
+
+    /*!
+     * @brief Check if the initialy selected item/items has/have changed since the initialisation
+     * @return True if something changed since the initialisation
+     */
+    bool HasChanged() final
+    {
+      if (mMulti) return CheckInitialIndexes();
+      return mLastSelectedIndex != mInitialSelectedIndex;
     }
 
   private:
@@ -660,6 +679,10 @@ template<typename T> class ItemSelector : public ItemBase
     List mList;
     //! Multi-selector summary cache
     String mSummary;
+    //! Initial selected indexes (multi only)
+    BitArray mInitialSelectedIndexes;
+    //! Initial selected index (no multi only)
+    int mInitialSelectedIndex;
     //! Last changed/selected index
     int mLastSelectedIndex;
     //! Selected value count in multi mode
@@ -717,13 +740,13 @@ template<typename T> class ItemSelector : public ItemBase
      * @param defaultValue Default value if the initial value is not found ihn the list.
      * if the default value is neither found, LOG an error
      */
-    void SelectSingleValue(const T& initial, const T& defaultValue)
+    void SelectSingleValue(const T& initial, const T& defaultValue, bool setInitialIndex)
     {
       for(Entry& entry : mList) entry.mSelected = false;
       bool found = false;
-      for(int i = (int)mList.size(); --i >= 0; ) if (Entry& entry = mList[i]; entry.mValue == initial) { entry.mSelected = found = true; mLastSelectedIndex = i; break; }
+      for(int i = (int)mList.size(); --i >= 0; ) if (Entry& entry = mList[i]; entry.mValue == initial) { entry.mSelected = found = true; mLastSelectedIndex = i; if (setInitialIndex) mInitialSelectedIndex = i; break; }
       if (!found)
-        for(int i = (int)mList.size(); --i >= 0; ) if (Entry& entry = mList[i]; entry.mValue == defaultValue) { entry.mSelected = found = true; mLastSelectedIndex = i; break; }
+        for(int i = (int)mList.size(); --i >= 0; ) if (Entry& entry = mList[i]; entry.mValue == defaultValue) { entry.mSelected = found = true; mLastSelectedIndex = i; if (setInitialIndex) mInitialSelectedIndex = i; break; }
       if (!found)
       {
         LOG(LogError) << "[Menu:ItemSelector] Neither initial nor default value were found in item " << Label();
@@ -766,6 +789,29 @@ template<typename T> class ItemSelector : public ItemBase
       mCount = 0;
       for(const Entry& entry : mList) if (entry.mSelected) mCount++;
       mSummary = String(mCount).Append('/').Append((int)mList.size()).Append(' ').Append(_("SELECTED"));
+    }
+
+    void SetInitialIndexes()
+    {
+      if (!mMulti) return;
+      mInitialSelectedIndexes.UnsetAll();
+      for(int i = (int)mList.size(); --i >= 0; )
+        if (mList[i].mSelected)
+          mInitialSelectedIndexes.Set(i);
+    }
+
+    /*!
+     * @brief Compare current selected state with the initial selections
+     * @return True if all selected states matches initial selected states of every single item
+     * false otherwise
+     */
+    bool CheckInitialIndexes()
+    {
+      if (!mMulti) return false;
+      for(int i = (int)mList.size(); --i >= 0; )
+        if (const Entry& entry = mList[i]; entry.mSelected != mInitialSelectedIndexes.IsSet(i))
+          return false;
+      return true;
     }
 
     /*

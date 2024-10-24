@@ -27,6 +27,12 @@ class ItemHeader : public ItemBase
     //! Unfold status
     bool IsOpened() const { return mIsOpened; }
 
+    /*!
+     * @brief Header item has no value. Always return false
+     * @return false
+     */
+    bool HasChanged() final { return false; }
+
   private:
     //! Section menu theme reference
     const MenuThemeData::MenuElement& mSectionTheme;

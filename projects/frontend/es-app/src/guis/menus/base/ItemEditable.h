@@ -20,6 +20,7 @@ class ItemEditable : public ItemBase
       , mEditorBackground(TextureResource::get(Path(":/textinput_ninepatch.png"), false, true, true))
       , mWindow(window)
       , mEditTitle(editTitle.empty() ? label : editTitle)
+      , mInitialText(text)
       , mOriginalText(text)
       , mEditedText(text)
       , mInterface(interface)
@@ -32,6 +33,7 @@ class ItemEditable : public ItemBase
       , mEditorBackground(TextureResource::get(Path(":/textinput_ninepatch.png"), false, true, true))
       , mWindow(window)
       , mEditTitle(editTitle.empty() ? label : editTitle)
+      , mInitialText(text)
       , mOriginalText(text)
       , mEditedText(text)
       , mInterface(interface)
@@ -52,6 +54,12 @@ class ItemEditable : public ItemBase
       mTextWidth = 0; // Allow right part to self calibrate
     }
 
+    /*!
+     * @brief Check if the text has changed since the initialisation
+     * @return True if the text is not the initial value
+     */
+    bool HasChanged() final { return mInitialText != mOriginalText; }
+
   private:
     //! Editor background resource
     NinePatchImage mEditorBackground;
@@ -59,6 +67,8 @@ class ItemEditable : public ItemBase
     WindowManager& mWindow;
     //! Edit title
     String mEditTitle;
+    //! Initial Text
+    String mInitialText;
     //! Original Text
     String mOriginalText;
     //! Edited text

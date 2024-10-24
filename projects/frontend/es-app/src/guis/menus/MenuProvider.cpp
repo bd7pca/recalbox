@@ -4,6 +4,9 @@
 
 #include "MenuProvider.h"
 #include "RootFolders.h"
+#include "Upgrade.h"
+#include "hardware/devices/storage/StorageDevices.h"
+#include "MenuBuilder.h"
 #include <systems/SystemManager.h>
 
 void MenuProvider::DeserializeMenus()
@@ -56,7 +59,8 @@ void MenuProvider::DeserializeMenu(const XmlNode& menu, std::vector<ItemDefiniti
   {
     String name = node.name();
     // Deserialize inner submenu
-    if (name == "menu") DeserializeMenu(node, &items);
+    if (name == "menu")
+      DeserializeMenu(node, &items);
     // Menu reference
     else if (name == "menuref") DeserializeMenuRef(id, items, node);
     // Item
@@ -69,7 +73,7 @@ void MenuProvider::DeserializeMenu(const XmlNode& menu, std::vector<ItemDefiniti
     parentItems->push_back(ItemDefinition(id, true));
 }
 
-void MenuProvider::DeserializeMenuRef(const String id, std::vector<ItemDefinition>& items, const XmlNode& menuRef)
+void MenuProvider::DeserializeMenuRef(const String& id, std::vector<ItemDefinition>& items, const XmlNode& menuRef)
 {
   // Get & check attributes
   String ref = Xml::AttributeAsString(menuRef, "id", "");
@@ -79,7 +83,7 @@ void MenuProvider::DeserializeMenuRef(const String id, std::vector<ItemDefinitio
   items.push_back(ItemDefinition(ref, true));
 }
 
-void MenuProvider::DeserializeItem(const String id, std::vector<ItemDefinition>& items, const XmlNode& item)
+void MenuProvider::DeserializeItem(const String& id, std::vector<ItemDefinition>& items, const XmlNode& item)
 {
   // Get & check attributes
   String typeString = Xml::AttributeAsString(item, "id", "");
@@ -92,9 +96,11 @@ void MenuProvider::DeserializeItem(const String id, std::vector<ItemDefinition>&
   String grayedHelp = Xml::AttributeAsString(item, "grayedHelp", "");
   String condition = Xml::AttributeAsString(item, "if", "");
   String icon = Xml::AttributeAsString(item, "icon", "");
+  bool relaunch = Xml::AttributeAsBool(item, "relaunch", false);
+  bool reboot = Xml::AttributeAsBool(item, "reboot", false);
 
   // Store
-  items.push_back(ItemDefinition(type, icon, caption, help, grayedHelp, condition));
+  items.push_back(ItemDefinition(type, icon, caption, help, grayedHelp, condition, relaunch, reboot));
 }
 
 void MenuProvider::CheckMenuReferences()
@@ -122,79 +128,8 @@ void MenuProvider::BuildMenu(const String& identifier)
   if (menu == nullptr) { LOG(LogError) << "[MenuProvider] Unknown menu identifier '" << identifier << '\''; return; }
 
   // Build menu GUI
-  MenuBuilder* gui = new MenuBuilder(mWindow, *this, *menu);
+  MenuBuilder* gui = new MenuBuilder(mWindow, *this, mProcessor, *menu, mResolver);
   mWindow.pushGui(gui);
-}
-
-bool MenuProvider::EvaluateIdentifier(const String& identifier)
-{
-  if (identifier == "crt"         ) return mResolver.HasCrt();
-  if (identifier == "jamma"       ) return mResolver.HasJamma();
-  if (identifier == "overscan"    ) return mResolver.HasCrt() && !mResolver.HasJamma();
-  if (identifier == "tate"        ) return mResolver.IsTate();
-  if (identifier == "tateright"   ) return mResolver.IsTateRight();
-  if (identifier == "tateleft"    ) return mResolver.IsTateLeft();
-  if (identifier == "qvga"        ) return mResolver.IsQVGA();
-  if (identifier == "vga"         ) return mResolver.IsVGA();
-  if (identifier == "hd"          ) return mResolver.IsHD();
-  if (identifier == "fhd"         ) return mResolver.IsFHD();
-  if (identifier == "virtual"     ) return mProcessor.System() != nullptr ? mProcessor.System()->IsVirtual() : false;
-  if (identifier == "arcade"      ) return mProcessor.System() != nullptr ? mProcessor.System()->IsArcade() : false;
-  if (identifier == "port"        ) return mProcessor.System() != nullptr ? mProcessor.System()->IsPorts() : false;
-  if (identifier == "console"     ) return mProcessor.System() != nullptr ? mProcessor.System()->Descriptor().Type() == SystemDescriptor::SystemType::Console : false;
-  if (identifier == "handheld"    ) return mProcessor.System() != nullptr ? mProcessor.System()->Descriptor().Type() == SystemDescriptor::SystemType::Handheld : false;
-  if (identifier == "computer"    ) return mProcessor.System() != nullptr ? mProcessor.System()->Descriptor().Type() == SystemDescriptor::SystemType::Computer : false;
-  if (identifier == "fantasy"     ) return mProcessor.System() != nullptr ? mProcessor.System()->Descriptor().Type() == SystemDescriptor::SystemType::Fantasy : false;
-  if (identifier == "engine"      ) return mProcessor.System() != nullptr ? mProcessor.System()->Descriptor().Type() == SystemDescriptor::SystemType::Engine : false;
-  if (identifier == "favorite"    ) return mProcessor.System() != nullptr ? mProcessor.System()->IsFavorite() : false;
-  if (identifier == "lastplayed"  ) return mProcessor.System() != nullptr ? mProcessor.System()->IsLastPlayed() : false;
-  if (identifier == "bartop"      ) return mResolver.IsBartopModeOrHigher();
-  if (identifier == "nomenu"      ) return mResolver.IsNoMenuMode();
-  if (identifier == "kodi"        ) return RecalboxConf::Instance().GetKodiEnabled();
-  if (identifier == "shutdownmenu") return Case::CurrentCase().CanShutdownFromMenu();
-  if (identifier == "extradevices") return mProcessor.SystemManager().GetMountMonitor().AllMountPoints().size() > 1;
-
-  { LOGT(LogDebug) << "[Theme] Unknown identifier " << identifier << ". False evaluation assumed."; }
-  return false;
-}
-
-void MenuProvider::MenuBuilder::BuildMenuItems()
-{
-  for(const ItemDefinition& item : mDefinition.mItems)
-  {
-    // Add item
-    switch (item.mType)
-    {
-      case ItemDefinition::Type::SubMenu:
-      {
-        // Get sub menu numeric id & definition
-        int* intid = mProvider.mMenuIDStringToInt.try_get(item.mMenuId);
-        if (intid == nullptr) { LOG(LogError) << "[MenuProvider] Unknown submenu identifier '" << item.mMenuId << "' in menu captioned " << mDefinition.mCaption; break; }
-        MenuDefinition* menu = mProvider.mMenuDefinitions.try_get(item.mMenuId);
-        if (menu == nullptr) { LOG(LogError) << "[MenuProvider] Unknown submenu identifier '" << item.mMenuId << "' in menu captioned " << mDefinition.mCaption; break; }
-        // Condition?
-        if (!menu->mCondition.empty() && !SimpleExpressionEvaluator(mProvider).Evaluate(menu->mCondition)) break;
-        // Ok, create
-        if (menu->mIcon != MenuThemeData::MenuIcons::Type::Unknown)
-          AddSubMenu(menu->mCaption, menu->mIcon, *intid, &mProvider.mProcessor, menu->mHelp, mProvider.mProcessor.IsMenuUnselectable(item.mMenuId), menu->mUnselectableHelp);
-        else
-          AddSubMenu(menu->mCaption, *intid, &mProvider.mProcessor, menu->mHelp, mProvider.mProcessor.IsMenuUnselectable(item.mMenuId), menu->mUnselectableHelp);
-        break;
-      }
-      case ItemDefinition::Type::Header:
-      {
-        // Condition?
-        if (!item.mCondition.empty() && !SimpleExpressionEvaluator(mProvider).Evaluate(item.mCondition)) break;
-        break;
-      }
-      case ItemDefinition::Type::Item: break;
-      default:
-      { LOG(LogError) << "[MenuProvider] Unknown menu item !"; }
-    }
-  }
-
-  if (Count() == 0)
-    AddText("EMPTY MENU", "CHECK MENU.XML!");
 }
 
 MenuItemType MenuProvider::DeserializeType(const String& type)
@@ -202,6 +137,8 @@ MenuItemType MenuProvider::DeserializeType(const String& type)
   static const HashMap<String, MenuItemType> sStringToItemType
     {
       { "RecalboxVersion", MenuItemType::RecalboxVersion },
+      { "UsedShare",       MenuItemType::UsedShare },
+      { "DeviceList",      MenuItemType::DeviceList },
       { "StorageDevice",   MenuItemType::StorageDevice },
       { "Language",        MenuItemType::Language },
       { "TimeZone",        MenuItemType::TimeZone },
@@ -210,4 +147,3 @@ MenuItemType MenuProvider::DeserializeType(const String& type)
   if (MenuItemType* t = sStringToItemType.try_get(type); t != nullptr) return *t;
   return MenuItemType::_Error_;
 }
-
