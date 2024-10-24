@@ -34,6 +34,18 @@ class Board: public StaticLifeCycleControler<Board>
     BoardType GetBoardType();
 
     /*!
+     * @brief Get board name
+     * @return Board name
+     */
+    String GetBoardName();
+
+    /*!
+     * @brief Get data bus size, 32 or 64 bits
+     * @return Data bus size
+     */
+    int GetDataBusSize();
+
+    /*!
      * @brief Get memory in megabyte
      * 0 means the memory amount is unknown
      * @return total memory in megabyte

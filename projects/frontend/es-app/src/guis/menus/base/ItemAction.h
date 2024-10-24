@@ -29,6 +29,12 @@ class ItemAction : public ItemBase
       , mButtonWidth(0)
     {}
 
+    /*!
+     * @brief Action item has no value. Always return false
+     * @return false
+     */
+    bool HasChanged() final { return false; }
+
   private:
     //! Button text
     String mButtonText;

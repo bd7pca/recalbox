@@ -34,6 +34,7 @@ class ItemSlider : public ItemBase
       , mMinimum(min)
       , mMaximum(max)
       , mIncrement(inc)
+      , mInitialValue(value)
       , mValue(value)
       , mDefaultValue(defaultValue)
       , mKnobWidth(0)
@@ -68,6 +69,7 @@ class ItemSlider : public ItemBase
       , mMinimum(min)
       , mMaximum(max)
       , mIncrement(inc)
+      , mInitialValue(value)
       , mValue(value)
       , mDefaultValue(defaultValue)
       , mKnobWidth(0)
@@ -106,6 +108,12 @@ class ItemSlider : public ItemBase
       if (callback && previous != mValue) Fire();
     }
 
+    /*!
+     * @brief Check if the value has changed since the initialisation
+     * @return True if the value is not the initial value
+     */
+    bool HasChanged() final { return mValue != mInitialValue; }
+
   private:
     //! Time after the first sustained moves
     static constexpr int sSustainedTimeFirst = 200; // 200 ms
@@ -124,6 +132,8 @@ class ItemSlider : public ItemBase
     float mMaximum;
     //! Increment
     float mIncrement;
+    //! Initial value
+    float mInitialValue;
     //! Value
     float mValue;
     //! Default value
