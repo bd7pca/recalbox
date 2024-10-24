@@ -9,7 +9,9 @@ enum class MenuItemType
   _Error_,
   // Regular type
   RecalboxVersion,
+  UsedShare,
   StorageDevice,
+  DeviceList,
   Language,
   TimeZone,
   Keyboard,
