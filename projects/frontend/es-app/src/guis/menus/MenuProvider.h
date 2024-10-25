@@ -28,10 +28,11 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
      * @brief Build and show the given menu. Log & abort() if the menu does not exist
      * @param identifier Menu name, as defined in the xml file
      */
-    void ShowMenu(const String& identifier)
+    static void ShowMenu(const String& identifier)
     {
-      mProcessor.ResetCurrentGame();
-      BuildMenu(identifier);
+      MenuProvider& This = Instance();
+      This.mProcessor.ResetCurrentGame();
+      This.BuildMenu(identifier);
     }
 
     /*!
@@ -40,10 +41,11 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
      * @param system Displayed/selected system
      * @param game Displayed/selected game
      */
-    void ShowMenu(const String& identifier, SystemData& system, FileData& game)
+    static void ShowMenu(const String& identifier, SystemData& system, FileData& game)
     {
-      mProcessor.SetCurrentGame(system, game);
-      BuildMenu(identifier);
+      MenuProvider& This = Instance();
+      This.mProcessor.SetCurrentGame(system, game);
+      This.BuildMenu(identifier);
     }
 
     /*!
