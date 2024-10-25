@@ -9,7 +9,6 @@
 #include "guis/menus/MenuMain.h"
 #include "audio/AudioManager.h"
 #include <guis/GuiSearch.h>
-#include <guis/menus/MenuSwitchKodiNetplay.h>
 #include <emulators/run/GameRunner.h>
 #include "MenuFilter.h"
 #include <guis/menus/MenuProvider.h>
@@ -284,7 +283,7 @@ bool SystemView::ProcessInput(const InputCompactEvent& event)
 
       if (kodiExists && kodiEnabled && kodiX && !mLaunchKodi && !mWindow.HasGui())
       {
-        if (netplay) mWindow.pushGui(new MenuSwitchKodiNetplay(mWindow, mSystemManager));
+        if (netplay) MenuProvider::ShowMenu("ChooseKodiLobby");
         else
         {
           mLaunchKodi = true;
@@ -303,13 +302,13 @@ bool SystemView::ProcessInput(const InputCompactEvent& event)
 
     if (event.SelectReleased() && MenuFilter::ShouldDisplayMenu(MenuFilter::Menu::Exit))
     {
-      MenuProvider::Instance().ShowMenu("Quit");
+      MenuProvider::ShowMenu("Quit");
+      return true;
     }
 
     if (event.StartReleased() && MenuFilter::ShouldDisplayMenu(MenuFilter::Menu::Main))
     {
-      MenuProvider::Instance().ShowMenu("Main");
-      //mWindow.pushGui(new MenuMain(mWindow, mSystemManager, mResolver));
+      MenuProvider::ShowMenu("Main");
       return true;
     }
 
