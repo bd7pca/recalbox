@@ -5,7 +5,6 @@
 #include <RecalboxConf.h>
 #include <guis/GuiNetPlay.h>
 #include <systems/SystemManager.h>
-#include <guis/menus/MenuQuit.h>
 #include <usernotifications/NotificationManager.h>
 #include "guis/menus/MenuMain.h"
 #include "audio/AudioManager.h"
@@ -304,7 +303,7 @@ bool SystemView::ProcessInput(const InputCompactEvent& event)
 
     if (event.SelectReleased() && MenuFilter::ShouldDisplayMenu(MenuFilter::Menu::Exit))
     {
-      MenuQuit::PushQuitGui(mWindow);
+      MenuProvider::Instance().ShowMenu("Quit");
     }
 
     if (event.StartReleased() && MenuFilter::ShouldDisplayMenu(MenuFilter::Menu::Main))

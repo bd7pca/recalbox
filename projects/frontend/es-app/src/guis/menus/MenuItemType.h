@@ -15,4 +15,7 @@ enum class MenuItemType
   Language,
   TimeZone,
   Keyboard,
+  Shutdown,
+  FastShutdown,
+  Restart,
 };

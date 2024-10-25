@@ -12,7 +12,6 @@
 #include <guis/menus/MenuAdvancedSettings.h>
 #include <guis/menus/MenuCRT.h>
 #include "guis/GuiBiosScan.h"
-#include "guis/menus/MenuQuit.h"
 #include <emulators/run/GameRunner.h>
 #include "MenuScraper.h"
 #include "MenuTate.h"
@@ -20,6 +19,7 @@
 #include "MenuArcade.h"
 #include "MenuDownloadGamePacks.h"
 #include "guis/GuiMsgBoxScroll.h"
+#include "MenuProvider.h"
 #include <guis/GuiScraperRun.h>
 
 MenuMain::MenuMain(WindowManager& window, SystemManager& systemManager, const IGlobalVariableResolver& resolver)
@@ -150,7 +150,7 @@ void MenuMain::SubMenuSelected(int id)
                             _("OK"), nullptr, "", nullptr, "", nullptr, TextAlignment::Left));
       break;
     }
-    case Components::Quit: mWindow.pushGui(new MenuQuit(mWindow)); break;
+    case Components::Quit: MenuProvider::Instance().ShowMenu("Quit"); break;
   }
 }
 
