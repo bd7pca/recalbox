@@ -71,6 +71,8 @@ class MenuBuilder : public Menu
     void AddText(const ItemDefinition& item, const String& text);
     //! Bar item helper
     void AddBar(const ItemDefinition& item, const String& text, float ratio, bool grayed);
+    //! Action item helper
+    void AddAction(const ItemDefinition& item, const String& action, bool positive, bool grayed);
     //! List item helper
     template<class T> void AddList(const ItemDefinition& item, const SelectorEntry<T>::List& values, const T& value, const T& defaultValue, bool grayed);
 

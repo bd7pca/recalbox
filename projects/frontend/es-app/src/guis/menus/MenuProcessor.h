@@ -5,9 +5,10 @@
 
 #include "systems/SystemData.h"
 #include "games/FileData.h"
-#include "guis/menus/base/ISubMenuSelected.h"
 #include "MenuItemType.h"
+#include "guis/menus/base/ISubMenuSelected.h"
 #include "guis/menus/base/ISelectorChanged.h"
+#include "guis/menus/base/IActionTriggered.h"
 #include "hardware/devices/storage/StorageDevices.h"
 #include "guis/menus/base/SelectorEntry.h"
 #include "Upgrade.h"
@@ -20,6 +21,7 @@ class MenuProvider;
 class MenuProcessor : public ISubMenuSelected
                     , public ISingleSelectorChanged<String>
                     , public ISingleSelectorChanged<StorageDevices::Device>
+                    , public IActionTriggered
 {
   public:
     /*!
@@ -103,8 +105,13 @@ class MenuProcessor : public ISubMenuSelected
      * Sub menus
      */
 
-    //! Called when a submenu is selected
     void SubMenuSelected(int id) final;
+
+    /*
+     * Action
+     */
+
+    void MenuActionTriggered(int id) final;
 
     /*
      * IOptionListComponent<String> implementation
