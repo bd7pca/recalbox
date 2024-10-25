@@ -150,7 +150,7 @@ void MenuMain::SubMenuSelected(int id)
                             _("OK"), nullptr, "", nullptr, "", nullptr, TextAlignment::Left));
       break;
     }
-    case Components::Quit: MenuProvider::Instance().ShowMenu("Quit"); break;
+    case Components::Quit: MenuProvider::ShowMenu("Quit"); break;
   }
 }
 

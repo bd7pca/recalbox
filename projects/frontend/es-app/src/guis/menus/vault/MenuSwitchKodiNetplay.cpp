@@ -5,7 +5,7 @@
 // http://www.recalbox.com
 //
 
-#include <guis/menus/MenuSwitchKodiNetplay.h>
+#include <guis/menus/vault/MenuSwitchKodiNetplay.h>
 #include <guis/GuiNetPlay.h>
 #include <utils/locale/LocaleHelper.h>
 #include <systems/SystemManager.h>

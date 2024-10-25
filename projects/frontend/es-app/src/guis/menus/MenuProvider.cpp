@@ -146,6 +146,8 @@ MenuItemType MenuProvider::DeserializeType(const String& type)
       { "Shutdown",        MenuItemType::Shutdown },
       { "FastShutdown",    MenuItemType::FastShutdown },
       { "Restart",         MenuItemType::Restart },
+      { "RunKodi",         MenuItemType::RunKodi },
+      { "OpenLobby",       MenuItemType::OpenLobby },
     };
   if (MenuItemType* t = sStringToItemType.try_get(type); t != nullptr) return *t;
   return MenuItemType::_Error_;
