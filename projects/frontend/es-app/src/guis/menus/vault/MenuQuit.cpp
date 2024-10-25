@@ -4,7 +4,7 @@
 
 #include <hardware/Case.h>
 #include <utils/locale/LocaleHelper.h>
-#include <guis/menus/MenuQuit.h>
+#include <guis/menus/vault/MenuQuit.h>
 #include <guis/GuiMsgBox.h>
 #include <MainRunner.h>
 
