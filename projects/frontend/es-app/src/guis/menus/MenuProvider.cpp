@@ -143,6 +143,9 @@ MenuItemType MenuProvider::DeserializeType(const String& type)
       { "Language",        MenuItemType::Language },
       { "TimeZone",        MenuItemType::TimeZone },
       { "Keyboard",        MenuItemType::Keyboard },
+      { "Shutdown",        MenuItemType::Shutdown },
+      { "FastShutdown",    MenuItemType::FastShutdown },
+      { "Restart",         MenuItemType::Restart },
     };
   if (MenuItemType* t = sStringToItemType.try_get(type); t != nullptr) return *t;
   return MenuItemType::_Error_;
