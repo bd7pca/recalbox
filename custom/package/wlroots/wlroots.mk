@@ -47,6 +47,11 @@ WLROOTS_RENDERERS += vulkan
 WLROOTS_DEPENDENCIES += mesa3d vulkan-loader
 endif
 
+ifeq ($(BR2_PACKAGE_MESA3DRPI5_VULKAN_DRIVER)$(BR2_PACKAGE_VULKAN_LOADER),yy)
+WLROOTS_RENDERERS += vulkan
+WLROOTS_DEPENDENCIES += mesa3drpi5 vulkan-loader
+endif
+
 WLROOTS_CONF_OPTS += \
 	-Dbackends=$(subst $(space),$(comma),$(strip $(WLROOTS_BACKENDS))) \
 	-Drenderers=$(subst $(space),$(comma),$(strip $(WLROOTS_RENDERERS)))
