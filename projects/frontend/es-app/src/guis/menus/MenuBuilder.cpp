@@ -151,6 +151,8 @@ void MenuBuilder::AddItem(const ItemDefinition& item)
     case MenuItemType::Shutdown:
     case MenuItemType::FastShutdown:
     case MenuItemType::Restart: { AddAction(item, "", true, false); break; }
+    case MenuItemType::RunKodi: { AddAction(item, _("RUN"), true, false); break; }
+    case MenuItemType::OpenLobby: { AddAction(item, _("OPEN"), true, false); break; }
     case MenuItemType::_Error_:
     default: { LOG(LogError) << "[MenuProvider] Unknown menu item: " << (int)item.mItemType; break; }
   }
