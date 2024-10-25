@@ -18,4 +18,6 @@ enum class MenuItemType
   Shutdown,
   FastShutdown,
   Restart,
+  RunKodi,
+  OpenLobby,
 };

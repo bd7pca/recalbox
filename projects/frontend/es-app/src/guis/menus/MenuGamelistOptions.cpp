@@ -276,7 +276,7 @@ void MenuGamelistOptions::SubMenuSelected(int id)
       break;
     }
     case Components::MainMenu: mWindow.pushGui(new MenuMain(mWindow, mSystemManager, mResolver)); Close(); break;
-    case Components::Quit: MenuProvider::Instance().ShowMenu("Quit"); break;
+    case Components::Quit: MenuProvider::ShowMenu("Quit"); break;
     case Components::UpdateGamelist:
     {
       mWindow.pushGui(new GuiMsgBox(mWindow, _("REALLY UPDATE GAMES LISTS ?"),

@@ -7,6 +7,7 @@
 #include "MenuItemType.h"
 #include "guis/GuiMsgBox.h"
 #include "MainRunner.h"
+#include "guis/GuiNetPlay.h"
 #include <algorithm>
 
 void MenuProcessor::SubMenuSelected(int id)
@@ -126,18 +127,20 @@ void MenuProcessor::MenuSingleChanged(int id, int index, const String& value)
   (void)index;
   switch((MenuItemType)id)
   {
-    case MenuItemType::_Error_: { LOG(LogError) << "[MenuProcessor] Invalid menu id !"; return; }
-    case MenuItemType::RecalboxVersion:break;
-    case MenuItemType::UsedShare:break;
-    case MenuItemType::StorageDevice:break;
+    case MenuItemType::RecalboxVersion:
+    case MenuItemType::UsedShare:
+    case MenuItemType::StorageDevice:
     case MenuItemType::DeviceList: break;
     case MenuItemType::Language: RecalboxConf::Instance().SetSystemLanguage(value).Save(); break;
     case MenuItemType::TimeZone: RecalboxConf::Instance().SetSystemTimezone(value).Save(); break;
     case MenuItemType::Keyboard: RecalboxConf::Instance().SetSystemKbLayout(value).Save(); break;
-    case MenuItemType::Shutdown:break;
-    case MenuItemType::FastShutdown:break;
-    case MenuItemType::Restart:break;
-    default: break;
+    case MenuItemType::Shutdown:
+    case MenuItemType::FastShutdown:
+    case MenuItemType::Restart:
+    case MenuItemType::RunKodi:
+    case MenuItemType::OpenLobby:
+    case MenuItemType::_Error_:
+    default: { LOG(LogError) << "[MenuProcessor] Invalid menu id !"; break; }
   }
 }
 
@@ -146,18 +149,20 @@ void MenuProcessor::MenuSingleChanged(int id, int index, const StorageDevices::D
   (void)index;
   switch((MenuItemType)id)
   {
-    case MenuItemType::_Error_: { LOG(LogError) << "[MenuProcessor] Invalid menu id !"; return; }
-    case MenuItemType::RecalboxVersion:break;
-    case MenuItemType::UsedShare:break;
+    case MenuItemType::RecalboxVersion:
+    case MenuItemType::UsedShare: break;
     case MenuItemType::StorageDevice: mStorageDevices.SetStorageDevice(value); break;
-    case MenuItemType::DeviceList: break;
-    case MenuItemType::Language: break;
-    case MenuItemType::TimeZone:break;
-    case MenuItemType::Keyboard:break;
-    case MenuItemType::Shutdown:break;
-    case MenuItemType::FastShutdown:break;
-    case MenuItemType::Restart:break;
-    default: break;
+    case MenuItemType::DeviceList:
+    case MenuItemType::Language:
+    case MenuItemType::TimeZone:
+    case MenuItemType::Keyboard:
+    case MenuItemType::Shutdown:
+    case MenuItemType::FastShutdown:
+    case MenuItemType::Restart:
+    case MenuItemType::RunKodi:
+    case MenuItemType::OpenLobby:
+    case MenuItemType::_Error_:
+    default: { LOG(LogError) << "[MenuProcessor] Invalid menu id !"; break; }
   }
 }
 
@@ -165,16 +170,19 @@ void MenuProcessor::MenuActionTriggered(int id)
 {
   switch((MenuItemType)id)
   {
-    case MenuItemType::_Error_:break;
-    case MenuItemType::RecalboxVersion:break;
-    case MenuItemType::UsedShare:break;
-    case MenuItemType::StorageDevice:break;
-    case MenuItemType::DeviceList:break;
-    case MenuItemType::Language:break;
-    case MenuItemType::TimeZone:break;
-    case MenuItemType::Keyboard:break;
+    case MenuItemType::RecalboxVersion:
+    case MenuItemType::UsedShare:
+    case MenuItemType::StorageDevice:
+    case MenuItemType::DeviceList:
+    case MenuItemType::Language:
+    case MenuItemType::TimeZone:
+    case MenuItemType::Keyboard:
     case MenuItemType::Shutdown: mWindow.pushGui(new GuiMsgBox(mWindow, _("REALLY SHUTDOWN?"), _("YES"), []{ MainRunner::RequestQuit(MainRunner::ExitState::Shutdown); }, _("NO"), nullptr)); break;
     case MenuItemType::FastShutdown: mWindow.pushGui(new GuiMsgBox(mWindow, _("REALLY SHUTDOWN WITHOUT SAVING METADATAS?"), _("YES"), []{ MainRunner::RequestQuit(MainRunner::ExitState::FastShutdown); }, _("NO"), nullptr)); break;
     case MenuItemType::Restart: mWindow.pushGui(new GuiMsgBox(mWindow, _("REALLY RESTART?"), _("YES"), []{ MainRunner::RequestQuit(MainRunner::ExitState::NormalReboot); }, _("NO"), nullptr)); break;
+    case MenuItemType::RunKodi: if (!GameRunner::Instance().RunKodi()) { LOG(LogWarning) << "[Kodi] Kodi terminated with non-zero result!"; } break;
+    case MenuItemType::OpenLobby: mWindow.pushGui(new GuiNetPlay(mWindow, mSystemManager)); /*Close();*/ break;
+    case MenuItemType::_Error_:
+    default: { LOG(LogError) << "[MenuProcessor] Invalid menu id !"; break; }
   }
 }
