@@ -5,6 +5,8 @@
 #include "MenuProvider.h"
 #include "MenuProcessor.h"
 #include "MenuItemType.h"
+#include "guis/GuiMsgBox.h"
+#include "MainRunner.h"
 #include <algorithm>
 
 void MenuProcessor::SubMenuSelected(int id)
@@ -132,6 +134,9 @@ void MenuProcessor::MenuSingleChanged(int id, int index, const String& value)
     case MenuItemType::Language: RecalboxConf::Instance().SetSystemLanguage(value).Save(); break;
     case MenuItemType::TimeZone: RecalboxConf::Instance().SetSystemTimezone(value).Save(); break;
     case MenuItemType::Keyboard: RecalboxConf::Instance().SetSystemKbLayout(value).Save(); break;
+    case MenuItemType::Shutdown:break;
+    case MenuItemType::FastShutdown:break;
+    case MenuItemType::Restart:break;
     default: break;
   }
 }
@@ -149,6 +154,27 @@ void MenuProcessor::MenuSingleChanged(int id, int index, const StorageDevices::D
     case MenuItemType::Language: break;
     case MenuItemType::TimeZone:break;
     case MenuItemType::Keyboard:break;
+    case MenuItemType::Shutdown:break;
+    case MenuItemType::FastShutdown:break;
+    case MenuItemType::Restart:break;
     default: break;
+  }
+}
+
+void MenuProcessor::MenuActionTriggered(int id)
+{
+  switch((MenuItemType)id)
+  {
+    case MenuItemType::_Error_:break;
+    case MenuItemType::RecalboxVersion:break;
+    case MenuItemType::UsedShare:break;
+    case MenuItemType::StorageDevice:break;
+    case MenuItemType::DeviceList:break;
+    case MenuItemType::Language:break;
+    case MenuItemType::TimeZone:break;
+    case MenuItemType::Keyboard:break;
+    case MenuItemType::Shutdown: mWindow.pushGui(new GuiMsgBox(mWindow, _("REALLY SHUTDOWN?"), _("YES"), []{ MainRunner::RequestQuit(MainRunner::ExitState::Shutdown); }, _("NO"), nullptr)); break;
+    case MenuItemType::FastShutdown: mWindow.pushGui(new GuiMsgBox(mWindow, _("REALLY SHUTDOWN WITHOUT SAVING METADATAS?"), _("YES"), []{ MainRunner::RequestQuit(MainRunner::ExitState::FastShutdown); }, _("NO"), nullptr)); break;
+    case MenuItemType::Restart: mWindow.pushGui(new GuiMsgBox(mWindow, _("REALLY RESTART?"), _("YES"), []{ MainRunner::RequestQuit(MainRunner::ExitState::NormalReboot); }, _("NO"), nullptr)); break;
   }
 }

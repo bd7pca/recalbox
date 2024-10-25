@@ -11,6 +11,7 @@
 #include <guis/menus/base/ItemText.h>
 #include <guis/menus/base/ItemSelector.h>
 #include <guis/menus/base/ItemBar.h>
+#include <guis/menus/base/ItemAction.h>
 #include <guis/menus/MenuProcessor.h>
 #include <systems/SystemManager.h>
 
@@ -147,6 +148,9 @@ void MenuBuilder::AddItem(const ItemDefinition& item)
     case MenuItemType::Language: { AddList<String>(item, mProcessor.GetCultureEntries(), RecalboxConf::Instance().GetSystemLanguage(), "en_US", false); break; }
     case MenuItemType::TimeZone: { AddList<String>(item, mProcessor.GetTimeZones(), RecalboxConf::Instance().GetSystemLanguage(), "UTC", false); break; }
     case MenuItemType::Keyboard: { AddList<String>(item, mProcessor.GetKeyboardEntries(), RecalboxConf::Instance().GetSystemKbLayout(), "us", false); break; }
+    case MenuItemType::Shutdown:
+    case MenuItemType::FastShutdown:
+    case MenuItemType::Restart: { AddAction(item, "", true, false); break; }
     case MenuItemType::_Error_:
     default: { LOG(LogError) << "[MenuProvider] Unknown menu item: " << (int)item.mItemType; break; }
   }
@@ -160,6 +164,11 @@ void MenuBuilder::AddText(const ItemDefinition& item, const String& text)
 void MenuBuilder::AddBar(const ItemDefinition& item, const String& text, float ratio, bool grayed)
 {
   mItemsLinks[Menu::AddBar(item.mCaption, text, ratio, item.mHelp, grayed, item.mUnselectableHelp)] = &item;
+}
+
+void MenuBuilder::AddAction(const ItemDefinition& item, const String& action, bool positive, bool grayed)
+{
+  mItemsLinks[Menu::AddAction(item.mCaption, action, (int)item.mItemType, positive, &mProcessor, item.mHelp, grayed, item.mUnselectableHelp)] = &item;
 }
 
 template<class T>

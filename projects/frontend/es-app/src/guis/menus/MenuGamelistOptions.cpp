@@ -3,12 +3,12 @@
 #include "guis/GuiDownloader.h"
 #include "views/gamelist/ArcadeGameListView.h"
 #include "MenuArcade.h"
+#include "MenuProvider.h"
 #include <guis/GuiSearch.h>
 #include <MainRunner.h>
 #include <games/GameFilesUtils.h>
 #include <guis/MenuMessages.h>
 #include <guis/GuiMsgBox.h>
-#include <guis/menus/MenuQuit.h>
 #include <guis/menus/MenuMain.h>
 #include <guis/menus/MenuGamelistGameOptions.h>
 #include <guis/menus/MenuGamelistGameDeleteOptions.h>
@@ -276,7 +276,7 @@ void MenuGamelistOptions::SubMenuSelected(int id)
       break;
     }
     case Components::MainMenu: mWindow.pushGui(new MenuMain(mWindow, mSystemManager, mResolver)); Close(); break;
-    case Components::Quit: MenuQuit::PushQuitGui(mWindow); break;
+    case Components::Quit: MenuProvider::Instance().ShowMenu("Quit"); break;
     case Components::UpdateGamelist:
     {
       mWindow.pushGui(new GuiMsgBox(mWindow, _("REALLY UPDATE GAMES LISTS ?"),
