@@ -9,7 +9,7 @@
 #include "MenuBootSettings.h"
 #include "MenuVirtualSystems.h"
 #include "MenuSystemList.h"
-#include "MenuKodiSettings.h"
+#include "vault/MenuKodiSettings.h"
 #include "MenuCRT.h"
 #include "MenuResolutionSettings.h"
 #include "hardware/RPiEepromUpdater.h"

@@ -20,11 +20,11 @@ class StaticSyncMessageHolder
 template<class T>
 constexpr bool IsSizeCompatible = (sizeof(T) <= StaticSyncMessageHolder::sFixedSize);
 
-//! Simple concept of a POD class
+//! Simple concept of a max-sized POD class
 template<class T>
-concept IsPod = ((std::is_standard_layout_v<T> && std::is_trivial_v<T> && IsSizeCompatible<T>) || std::is_void_v<T>);
+concept IsPodMax = ((std::is_standard_layout_v<T> && std::is_trivial_v<T> && IsSizeCompatible<T>) || std::is_void_v<T>);
 
-template<IsPod T> union SyncMessageBody
+template<IsPodMax T> union SyncMessageBody
 {
   char __padding__[StaticSyncMessageHolder::sFixedSize]; //!< Data placeholder
   T mData;                      //!< User data
@@ -40,7 +40,7 @@ template<> union SyncMessageBody<void>
  * @brief Fixed-size user-data containing message
  * @tparam T A POD type so that message of any type T can be exchanged and reused for any other
  */
-template<IsPod T> class SyncMessage : StaticSyncMessageHolder
+template<IsPodMax T> class SyncMessage : StaticSyncMessageHolder
 {
   public:
     //! Anonymous union so that mData is straightly accessible

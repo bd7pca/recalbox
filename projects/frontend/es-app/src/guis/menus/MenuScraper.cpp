@@ -102,8 +102,9 @@ void MenuScraper::SubMenuSelected(int id)
     }
 }
 
-void MenuScraper::MenuActionTriggered(int id)
+void MenuScraper::MenuActionTriggered(ItemAction& item, int id)
 {
+  (void)item;
   if (id == (int)Components::Run)
   {
     if (mSystems->SelectedCount() == 0)

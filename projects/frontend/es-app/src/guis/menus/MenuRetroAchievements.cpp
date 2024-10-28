@@ -29,8 +29,9 @@ void MenuRetroAchievements::BuildMenuItems()
   AddEditable(_("PASSWORD"), RecalboxConf::Instance().GetRetroAchievementPassword(), (int)Components::Password, this, _(MENUMESSAGE_RA_PASSWORD_MSG), true);
 }
 
-void MenuRetroAchievements::MenuEditableChanged(int id, const String& text)
+void MenuRetroAchievements::MenuEditableChanged(ItemEditable& item, int id, const String& text)
 {
+  (void)item;
   if ((Components)id == Components::Login) RecalboxConf::Instance().SetRetroAchievementLogin(text).Save();
   else if ((Components)id == Components::Password) RecalboxConf::Instance().SetRetroAchievementPassword(text).Save();
 }

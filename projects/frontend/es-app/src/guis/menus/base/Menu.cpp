@@ -305,14 +305,14 @@ void Menu::OverlayApply(const Transform4x4f& parentTrans, const Vector2f& positi
 
 ItemHeader* Menu::AddHeader(const String& label)
 {
-  ItemHeader* item = new ItemHeader(*this, mList->IsUppercase() ? label.ToUpperCaseUTF8() : label, mTheme, this);
+  ItemHeader* item = new ItemHeader(*this, *this, mList->IsUppercase() ? label.ToUpperCaseUTF8() : label, mTheme, this);
   mItems.Add(item);
   return item;
 }
 
 ItemSubMenu* Menu::AddSubMenu(const String& label, int id, ISubMenuSelected* interface, const String& help, bool unselectable, const String& helpUnselectable)
 {
-  ItemSubMenu* item = new ItemSubMenu(*this, label, mTheme, interface, id, help, unselectable, helpUnselectable);
+  ItemSubMenu* item = new ItemSubMenu(*this, *this, label, mTheme, interface, id, help, unselectable, helpUnselectable);
   mItems.Add(item);
   return item;
 }
@@ -320,14 +320,14 @@ ItemSubMenu* Menu::AddSubMenu(const String& label, int id, ISubMenuSelected* int
 ItemSubMenu* Menu::AddSubMenu(const String& label, MenuThemeData::MenuIcons::Type icon, int id, ISubMenuSelected* interface,
                      const String& help, bool unselectable, const String& helpUnselectable)
 {
-  ItemSubMenu* item = new ItemSubMenu(*this, label, mTheme, interface, id, icon, help, unselectable, helpUnselectable);
+  ItemSubMenu* item = new ItemSubMenu(*this, *this, label, mTheme, interface, id, icon, help, unselectable, helpUnselectable);
   mItems.Add(item);
   return item;
 }
 
 ItemSwitch* Menu::AddSwitch(const String& label, bool value, int id, ISwitchChanged* interface, const String& help, bool unselectable, const String& helpUnselectable)
 {
-  ItemSwitch* item = new ItemSwitch(*this, label, mTheme, interface, id, value, help, unselectable, helpUnselectable);
+  ItemSwitch* item = new ItemSwitch(*this, *this, label, mTheme, interface, id, value, help, unselectable, helpUnselectable);
   mItems.Add(item);
   return item;
 }
@@ -335,7 +335,7 @@ ItemSwitch* Menu::AddSwitch(const String& label, bool value, int id, ISwitchChan
 ItemSwitch* Menu::AddSwitch(const MenuThemeData::MenuIcons::Type icon, const String& label, bool value, int id, ISwitchChanged* interface,
                     const String& help, bool unselectable, const String& helpUnselectable)
 {
-  ItemSwitch* item = new ItemSwitch(*this, label, mTheme, interface, id, icon, value, help, unselectable, helpUnselectable);
+  ItemSwitch* item = new ItemSwitch(*this, *this, label, mTheme, interface, id, icon, value, help, unselectable, helpUnselectable);
   mItems.Add(item);
   return item;
 }
@@ -343,7 +343,7 @@ ItemSwitch* Menu::AddSwitch(const MenuThemeData::MenuIcons::Type icon, const Str
 ItemSwitch* Menu::AddSwitch(const Path& icon, const String& label, bool value, int id, ISwitchChanged* interface,
                     const String& help, bool unselectable, const String& helpUnselectable)
 {
-  ItemSwitch* item = new ItemSwitch(*this, label, mTheme, interface, id, icon, value, help, unselectable, helpUnselectable);
+  ItemSwitch* item = new ItemSwitch(*this, *this, label, mTheme, interface, id, icon, value, help, unselectable, helpUnselectable);
   mItems.Add(item);
   return item;
 }
@@ -351,21 +351,21 @@ ItemSwitch* Menu::AddSwitch(const Path& icon, const String& label, bool value, i
 ItemSlider* Menu::AddSlider(const String& label, float min, float max, float inc, float value, float defaultValue, const String& suffix, int id,
                     ISliderChanged* interface, const String& help, bool unselectable, const String& helpUnselectable)
 {
-  ItemSlider* item = new ItemSlider(*this, label, mTheme, interface, id, min, max, inc, value, defaultValue, suffix, help, unselectable, helpUnselectable);
+  ItemSlider* item = new ItemSlider(*this, *this, label, mTheme, interface, id, min, max, inc, value, defaultValue, suffix, help, unselectable, helpUnselectable);
   mItems.Add(item);
   return item;
 }
 
 ItemText* Menu::AddText(const String& label, const String& value, const String& help)
 {
-  ItemText* item = new ItemText(*this, label, mTheme, 0, value, 0, help);
+  ItemText* item = new ItemText(*this, *this, label, mTheme, 0, value, 0, help);
   mItems.Add(item);
   return item;
 }
 
 ItemText* Menu::AddText(const String& label, const String& value, unsigned int color, const String& help)
 {
-  ItemText* item = new ItemText(*this, label, mTheme, 0, value, color, help);
+  ItemText* item = new ItemText(*this, *this, label, mTheme, 0, value, color, help);
   mItems.Add(item);
   return item;
 }
@@ -374,7 +374,7 @@ ItemEditable* Menu::AddEditable(const String& edittitle, const String& label, co
                                 IEditableChanged* interface, const String& help, bool masked, bool unselectable,
                                 const String& helpUnselectable)
 {
-  ItemEditable* item = new ItemEditable(mWindow, *this, edittitle, label, mTheme, interface, id, value, masked, help, unselectable, helpUnselectable);
+  ItemEditable* item = new ItemEditable(*this, mWindow, *this, edittitle, label, mTheme, interface, id, value, masked, help, unselectable, helpUnselectable);
   mItems.Add(item);
   return item;
 }
@@ -383,21 +383,28 @@ ItemEditable* Menu::AddEditable(const String& edittitle, const String& label, co
 ItemEditable* Menu::AddEditable(const String& label, const String& value, int id, IEditableChanged* interface, const String& help,
                                 bool masked, bool unselectable, const String& helpUnselectable)
 {
-  ItemEditable* item = new ItemEditable(mWindow, *this, String::Empty, label, mTheme, interface, id, value, masked, help, unselectable, helpUnselectable);
+  ItemEditable* item = new ItemEditable(*this, mWindow, *this, String::Empty, label, mTheme, interface, id, value, masked, help, unselectable, helpUnselectable);
   mItems.Add(item);
   return item;
 }
 
 ItemAction* Menu::AddAction(const String& label, const String& buttonWord, int id, bool positive, IActionTriggered* interface, const String& help, bool unselectable, const String& helpUnselectable)
 {
-  ItemAction* item = new ItemAction(*this, label, buttonWord, mTheme, interface, id, positive, help, unselectable, helpUnselectable);
+  ItemAction* item = new ItemAction(*this, *this, label, buttonWord, mTheme, interface, id, positive, help, unselectable, helpUnselectable);
+  mItems.Add(item);
+  return item;
+}
+
+ItemAction* Menu::AddAction(const MenuThemeData::MenuIcons::Type icon, const String& label, const String& buttonWord, int id, bool positive, IActionTriggered* interface, const String& help, bool unselectable, const String& helpUnselectable)
+{
+  ItemAction* item = new ItemAction(*this, *this, icon, label, buttonWord, mTheme, interface, id, positive, help, unselectable, helpUnselectable);
   mItems.Add(item);
   return item;
 }
 
 ItemRating* Menu::AddRating(const String& label, float value, int id, IRatingChanged* interface, const String& help, bool unselectable, const String& helpUnselectable)
 {
-  ItemRating* item = new ItemRating(*this, label, mTheme, interface, id, value, help, unselectable, helpUnselectable);
+  ItemRating* item = new ItemRating(*this, *this, label, mTheme, interface, id, value, help, unselectable, helpUnselectable);
   mItems.Add(item);
   return item;
 }
@@ -405,7 +412,7 @@ ItemRating* Menu::AddRating(const String& label, float value, int id, IRatingCha
 ItemBar* Menu::AddBar(const String& label, const String& text, float ratio, const String& help, bool unselectable,
                            const String& helpUnselectable)
 {
-  ItemBar* item = new ItemBar(*this, label, mTheme, 0, text, ratio, 0, help, unselectable, helpUnselectable);
+  ItemBar* item = new ItemBar(*this, *this, label, mTheme, 0, text, ratio, 0, help, unselectable, helpUnselectable);
   mItems.Add(item);
   return item;
 }
