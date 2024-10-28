@@ -37,6 +37,22 @@ class MenuBuilder : public Menu
      */
     void BuildMenuItems() final;
 
+    /*
+     * Getter
+     */
+
+    ItemHeader* AsHeader(MenuItemType type)                          const { if (ItemBase** base = mItemsTypes.try_get(type); base != nullptr) return (*base)->AsHeader(); return nullptr; }
+    ItemSubMenu* AsSubMenu(MenuItemType type)                        const { if (ItemBase** base = mItemsTypes.try_get(type); base != nullptr) return (*base)->AsSubMenu(); return nullptr; }
+    ItemText* AsInfoText(MenuItemType type)                          const { if (ItemBase** base = mItemsTypes.try_get(type); base != nullptr) return (*base)->AsText(); return nullptr; }
+    ItemSwitch* AsSwitch(MenuItemType type)                          const { if (ItemBase** base = mItemsTypes.try_get(type); base != nullptr) return (*base)->AsSwitch(); return nullptr; }
+    ItemSlider* AsSlider(MenuItemType type)                          const { if (ItemBase** base = mItemsTypes.try_get(type); base != nullptr) return (*base)->AsSlider(); return nullptr; }
+    template<typename T> ItemSelector<T>* AsList(MenuItemType type)  const { if (ItemBase** base = mItemsTypes.try_get(type); base != nullptr) return (*base)->AsList<T>(); return nullptr; }
+    template<typename T> ItemSelector<T>* AsMulti(MenuItemType type) const { if (ItemBase** base = mItemsTypes.try_get(type); base != nullptr) return (*base)->AsMulti<T>(); return nullptr; }
+    ItemEditable* AsEditor(MenuItemType type)                        const { if (ItemBase** base = mItemsTypes.try_get(type); base != nullptr) return (*base)->AsEditor(); return nullptr; }
+    ItemRating* AsRating(MenuItemType type)                          const { if (ItemBase** base = mItemsTypes.try_get(type); base != nullptr) return (*base)->AsRating(); return nullptr; }
+    ItemAction* AsAction(MenuItemType type)                          const { if (ItemBase** base = mItemsTypes.try_get(type); base != nullptr) return (*base)->AsAction(); return nullptr; }
+    ItemBar* AsBar(MenuItemType type)                                const { if (ItemBase** base = mItemsTypes.try_get(type); base != nullptr) return (*base)->AsBar(); return nullptr; }
+
   private:
     //! Provider
     MenuProvider& mProvider;
@@ -47,8 +63,13 @@ class MenuBuilder : public Menu
     //!< Definition
     const MenuDefinition& mDefinition;
 
-    //! Menu items
+    //! Menu map: menu item to item definition
     HashMap<ItemBase*, const ItemDefinition*> mItemsLinks;
+    //! Menu map: menu type to menu item
+    HashMap<MenuItemType, ItemBase*> mItemsTypes;
+
+    //! Check if an item is duplicated in the current menu. If yes, log & abort
+    void CheckDuplicate(const ItemDefinition& item);
 
     /*
      * Reboot/Relaunch management
@@ -68,13 +89,20 @@ class MenuBuilder : public Menu
     void AddItem(const ItemDefinition& item);
 
     //! Text item helper
-    void AddText(const ItemDefinition& item, const String& text);
+    ItemText* AddText(const ItemDefinition& item, const String& text);
     //! Bar item helper
-    void AddBar(const ItemDefinition& item, const String& text, float ratio, bool grayed);
+    ItemBar* AddBar(const ItemDefinition& item, const String& text, float ratio, bool grayed);
+    //! Switch item helper
+    ItemSwitch* AddSwitch(const ItemDefinition& item, bool state, bool grayed);
     //! Action item helper
-    void AddAction(const ItemDefinition& item, const String& action, bool positive, bool grayed);
+    ItemAction* AddAction(const ItemDefinition& item, const String& action, bool positive, bool grayed);
+    //! Editor item helper
+    ItemEditable* AddEditor(const ItemDefinition& item, const String& editTitle, const String& text, bool masked, bool grayed);
+    ItemEditable* AddEditor(const ItemDefinition& item, const String& text, bool masked, bool grayed);
     //! List item helper
-    template<class T> void AddList(const ItemDefinition& item, const SelectorEntry<T>::List& values, const T& value, const T& defaultValue, bool grayed);
+    template<class T> ItemSelector<T>* AddList(const ItemDefinition& item, const SelectorEntry<T>::List& values, const T& value, const T& defaultValue, bool grayed);
+    //! Multi List item helper
+    template<class T> ItemSelector<T>* AddMultiList(const ItemDefinition& item, const SelectorEntry<T>::List& values, bool grayed);
 
     /*
      * SimpleExpressionEvaluator::IIdentifierEvaluator

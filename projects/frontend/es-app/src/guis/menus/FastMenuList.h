@@ -53,7 +53,7 @@ class FastMenuList : public Menu
         AddAction(param.Name, _("SELECT"), entryIndex++, true, this, param.Help);
 
       // Add cancel button
-      ItemAction* cancel = AddAction(_("CANCEL SELECTION"), _("BACK"), -1, false, this);
+      ItemAction* cancel = AddAction(_("CANCEL SELECTION"), _("BACK"), -1, false, this, String::Empty);
 
       // Set default line or button
       if (mDefaultIndex>= 0) SetSelectedItem(mDefaultIndex);
@@ -74,8 +74,9 @@ class FastMenuList : public Menu
      * @brief Line selected, call interface back
      * @param id
      */
-    void MenuActionTriggered(int id) override
+    void MenuActionTriggered(ItemAction& item, int id) override
     {
+      (void)item;
       if (mInterface != nullptr)
         mInterface->FastMenuLineSelected(mMenuIndex, id);
       Close();

@@ -198,8 +198,9 @@ void MenuGamelistGameOptions::MenuSingleChanged(int id, int index, const GameGen
     mGame.Metadata().SetGenreId(value);
 }
 
-void MenuGamelistGameOptions::MenuEditableChanged(int id, const String& text)
+void MenuGamelistGameOptions::MenuEditableChanged(ItemEditable& item, int id, const String& text)
 {
+  (void)item;
   if ((Components)id == Components::Name)
     mGame.Metadata().SetName(text);
   else if ((Components)id == Components::Description)
@@ -255,8 +256,9 @@ void MenuGamelistGameOptions::MenuRatingMoved(int id, float value)
     mGame.Metadata().SetRating(value);
 }
 
-void MenuGamelistGameOptions::MenuActionTriggered(int id)
+void MenuGamelistGameOptions::MenuActionTriggered(ItemAction& item, int id)
 {
+  (void)item;
   if ((Components)id == Components::Scrape)
     mWindow.pushGui(new GuiScraperSingleGameRun(mWindow, mSystemManager, mGame, this));
 }

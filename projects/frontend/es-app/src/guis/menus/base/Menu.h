@@ -50,12 +50,6 @@ class Menu : public Gui
      */
     int Count() const { return mItems.Count(); }
 
-  protected:
-    //! Menu theme
-    const MenuThemeData& mTheme;
-    //! Configuration reference
-    RecalboxConf& mConfiguration;
-
     /*
      * Identification
      */
@@ -87,6 +81,12 @@ class Menu : public Gui
     ItemRating* AsRating(int index)                          const { return ((unsigned int)index < (unsigned int)mItems.Count()) ? mItems[index]->AsRating()   : nullptr; }
     ItemAction* AsAction(int index)                          const { return ((unsigned int)index < (unsigned int)mItems.Count()) ? mItems[index]->AsAction()   : nullptr; }
     ItemBar* AsBar(int index)                                const { return ((unsigned int)index < (unsigned int)mItems.Count()) ? mItems[index]->AsBar()      : nullptr; }
+
+  protected:
+    //! Menu theme
+    const MenuThemeData& mTheme;
+    //! Configuration reference
+    RecalboxConf& mConfiguration;
 
     /*
      * Work with items
@@ -469,7 +469,7 @@ class Menu : public Gui
     template<typename T> ItemSelector<T>* AddList(const String& label, int id, ISingleSelectorChanged<T>* interface, const SelectorEntry<T>::List& entries, const T& initialvalue, const T& defaultvalue, const String& help, bool unselectable = false, const String& helpUnselectable = String::Empty)
     {
       if (entries.empty()) return nullptr;
-      ItemSelector<T>* item = new ItemSelector<T>(*this, mWindow, label, mTheme, interface, id, entries, initialvalue, defaultvalue, help, unselectable, helpUnselectable);
+      ItemSelector<T>* item = new ItemSelector<T>(*this, *this, mWindow, label, mTheme, interface, id, entries, initialvalue, defaultvalue, help, unselectable, helpUnselectable);
       mItems.Add(item);
       return item;
     }
@@ -504,7 +504,7 @@ class Menu : public Gui
     template<typename T> ItemSelector<T>* AddMultiList(const String& label, int id, IMultiSelectorChanged<T>* interface, const SelectorEntry<T>::List& entries, const String& help, bool unselectable = false, const String& helpUnselectable = String::Empty)
     {
       if (entries.empty()) return nullptr;
-      ItemSelector<T>* item = new ItemSelector<T>(*this, mWindow, label, mTheme, interface, id, entries, help, unselectable, helpUnselectable);
+      ItemSelector<T>* item = new ItemSelector<T>(*this, *this, mWindow, label, mTheme, interface, id, entries, help, unselectable, helpUnselectable);
       mItems.Add(item);
       return item;
     }
@@ -547,10 +547,7 @@ class Menu : public Gui
      * @param helpUnselectable Help string when the item is unselectable
      * @return Item
      */
-    ItemAction* AddAction(const String& label, const String& buttonWord, int id, bool positive, IActionTriggered* interface, bool unselectable = false, const String& helpUnselectable = String::Empty)
-    {
-      return AddAction(label, buttonWord, id, positive, interface, String::Empty, unselectable, helpUnselectable);
-    }
+    ItemAction* AddAction(const MenuThemeData::MenuIcons::Type icon, const String& label, const String& buttonWord, int id, bool positive, IActionTriggered* interface, const String& help, bool unselectable = false, const String& helpUnselectable = String::Empty);
 
     //! Notify the user Recalbox is about to reboot
     void RequestReboot();

@@ -187,16 +187,6 @@ class FolderData : public FileData
         , Next(next)
       {
       }
-
-      //! Copy constructor
-      FastSearchItem(const FastSearchItem&) = default;
-      //! Move constructor
-      FastSearchItem(FastSearchItem&&) = default;
-
-      //! Copy assignator
-      FastSearchItem& operator = (const FastSearchItem&) = default;
-      //! Move assignator
-      FastSearchItem& operator = (FastSearchItem&&) = default;
     };
 
     //! Serie structure
@@ -205,7 +195,8 @@ class FolderData : public FileData
       public:
         //! Constructor
         FastSearchItemSerie()
-          : mValid(false)
+          : mItems()
+          , mValid(false)
         {
         }
 

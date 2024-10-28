@@ -157,5 +157,5 @@ class SyncMessageFactory : public StaticLifeCycleControler<SyncMessageFactory>
     }
 
     //! Allow sender to use private methods
-    template<IsPod T> friend class SyncMessageSender;
+    template<IsPodMax T> friend class SyncMessageSender;
 };

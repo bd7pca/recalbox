@@ -102,8 +102,9 @@ SelectorEntry<Languages>::List MenuScreenScraperOptions::GetLanguagesEntries()
   return list;
 }
 
-void MenuScreenScraperOptions::MenuEditableChanged(int id, const String& text)
+void MenuScreenScraperOptions::MenuEditableChanged(ItemEditable& item, int id, const String& text)
 {
+  (void)item;
   if ((Components)id == Components::Login) SetLogin(text);
   else if ((Components)id == Components::Password) SetPassword(text);
 }
