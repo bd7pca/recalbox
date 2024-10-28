@@ -11,8 +11,8 @@
 class ItemHeader : public ItemBase
 {
   public:
-    ItemHeader(IItemDataProvider& dataProvider, const String& label, const MenuThemeData& theme, IHeaderChanged* interface)
-      : ItemBase(Type::Header, dataProvider, String::Empty, theme, 0, String::Empty, false, String::Empty)
+    ItemHeader(Menu& parent, IItemDataProvider& dataProvider, const String& label, const MenuThemeData& theme, IHeaderChanged* interface)
+      : ItemBase(Type::Header, parent, dataProvider, String::Empty, theme, 0, String::Empty, false, String::Empty)
       , mSectionTheme(theme.Section())
       , mInterface(interface)
       , mLabel(label)

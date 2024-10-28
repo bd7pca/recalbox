@@ -29,7 +29,7 @@ void Options::Parse(int argc, char** argv)
   {
     if (strcmp(argv[i], "--resolution") == 0)
     {
-      if (i >= argc - 2) { LOG(LogError) << "[Params] Invalid resolution supplied."; abort(); }
+      if (i >= argc - 2) { LOG(LogFatal) << "[Params] Invalid resolution supplied."; }
       mWidth = String(argv[i + 1]).AsInt();
       mHeight = String(argv[i + 2]).AsInt();
       i += 2; // skip the argument value

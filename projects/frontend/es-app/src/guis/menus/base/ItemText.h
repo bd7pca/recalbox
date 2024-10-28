@@ -10,8 +10,8 @@
 class ItemText : public ItemBase
 {
   public:
-    ItemText(IItemDataProvider& dataProvider, const String& label, const MenuThemeData& theme, int identifier, const String& text, Colors::ColorRGBA forcedColor, const String& help)
-      : ItemBase(Type::Text, dataProvider, label, theme, identifier, help, false, String::Empty)
+    ItemText(Menu& parent, IItemDataProvider& dataProvider, const String& label, const MenuThemeData& theme, int identifier, const String& text, Colors::ColorRGBA forcedColor, const String& help)
+      : ItemBase(Type::Text, parent, dataProvider, label, theme, identifier, help, false, String::Empty)
       , mOriginalText(text)
       , mTextWidth(0)
       , mForcedColor(forcedColor)

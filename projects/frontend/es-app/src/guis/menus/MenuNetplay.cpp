@@ -58,8 +58,9 @@ SelectorEntry<RecalboxConf::Relay>::List MenuNetplay::GetMitmEntries()
   };
 }
 
-void MenuNetplay::MenuEditableChanged(int id, const String& text)
+void MenuNetplay::MenuEditableChanged(ItemEditable& item, int id, const String& text)
 {
+  (void)item;
   switch((Components)id)
   {
     case Components::UserName:
@@ -86,8 +87,9 @@ void MenuNetplay::SubMenuSelected(int id)
   if ((Components)id == Components::Passwords) mWindow.pushGui(new MenuNetPlayEditPasswords(mWindow));
 }
 
-void MenuNetplay::MenuActionTriggered(int id)
+void MenuNetplay::MenuActionTriggered(ItemAction& item, int id)
 {
+  (void)item;
   if ((Components)id == Components::Hash) mWindow.pushGui(new GuiHashStart(mWindow, mSystemManager));
 }
 

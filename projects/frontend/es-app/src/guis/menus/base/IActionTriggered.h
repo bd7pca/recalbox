@@ -3,6 +3,9 @@
 //
 #pragma once
 
+// Forward declaration
+class ItemAction;
+
 class IActionTriggered
 {
   public:
@@ -13,5 +16,5 @@ class IActionTriggered
      * @brief Called when an action button has been clicked
      * @param id Component id
      */
-    virtual void MenuActionTriggered(int id) = 0;
+    virtual void MenuActionTriggered(ItemAction& item, int id) = 0;
 };

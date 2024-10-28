@@ -13,16 +13,16 @@
 class ItemAction : public ItemBase
 {
   public:
-    ItemAction(IItemDataProvider& dataProvider, const String& label, const String& buttonLabel, const MenuThemeData& theme, IActionTriggered* interface, int identifier, bool positive, const String& help, bool unselectable, const String& helpUnselectable)
-      : ItemBase(Type::Action, dataProvider, label, theme, identifier, help, unselectable, helpUnselectable)
+    ItemAction(Menu& parent, IItemDataProvider& dataProvider, const String& label, const String& buttonLabel, const MenuThemeData& theme, IActionTriggered* interface, int identifier, bool positive, const String& help, bool unselectable, const String& helpUnselectable)
+      : ItemBase(Type::Action, parent, dataProvider, label, theme, identifier, help, unselectable, helpUnselectable)
       , mButtonText(positive ? String(buttonLabel).Append(' ').Append("▶") : String("◀").Append(' ').Append(buttonLabel))
       , mButtonFrame(dataProvider.Cache().GetElement(MenuThemeData::IconElement::Type::ButtonFilled, 0, dataProvider.IconHeight()))
       , mInterface(interface)
       , mButtonWidth(0)
     {}
 
-    ItemAction(IItemDataProvider& dataProvider, const String& label, const String& buttonLabel, const MenuThemeData& theme, IActionTriggered* interface, int identifier, bool positive, bool unselectable, const String& helpUnselectable)
-      : ItemBase(Type::Action, dataProvider, label, theme, identifier, String::Empty, unselectable, helpUnselectable)
+    ItemAction(Menu& parent, IItemDataProvider& dataProvider, MenuThemeData::MenuIcons::Type icon, const String& label, const String& buttonLabel, const MenuThemeData& theme, IActionTriggered* interface, int identifier, bool positive, const String& help, bool unselectable, const String& helpUnselectable)
+      : ItemBase(Type::Action, parent, dataProvider, label, theme, identifier, icon, help, unselectable, helpUnselectable)
       , mButtonText(positive ? String(buttonLabel).Append(' ').Append("▶") : String("◀").Append(' ').Append(buttonLabel))
       , mButtonFrame(dataProvider.Cache().GetElement(MenuThemeData::IconElement::Type::ButtonFilled, 0, dataProvider.IconHeight()))
       , mInterface(interface)
@@ -114,7 +114,7 @@ class ItemAction : public ItemBase
     }
 
     //! Fire callback
-    void Fire() final { if (mInterface != nullptr) mInterface->MenuActionTriggered(Identifier()); }
+    void Fire() final { if (mInterface != nullptr) mInterface->MenuActionTriggered(*this, Identifier()); }
 
     // Label changed
     void LabelChanged() final { }

@@ -377,7 +377,7 @@ void SystemManager::PopulateVirtualSystem(SystemData* system)
     case VirtualSystemType::Genre: PopulateGenreSystem(system); break;
     case VirtualSystemType::ArcadeManufacturers: PopulateArcadeManufacturersSystem(system); break;
     case VirtualSystemType::None:
-    default:  { LOG(LogError) << "[SystemManager] Trying to populate unknown virtual system type"; abort(); break; }
+    default: { LOG(LogFatal) << "[SystemManager] Trying to populate unknown virtual system type"; break; }
   }
 }
 
@@ -562,7 +562,7 @@ void SystemManager::PopulateGenreSystem(SystemData* systemGenre)
 
   // Lookup genre
   GameGenres genre = Genres::LookupFromName(String(systemGenre->Name()).Remove(sGenrePrefix));
-  if (genre == GameGenres::None) { LOG(LogError) << "[SystemManager] Unable to lookup system genre!"; abort(); }
+  if (genre == GameGenres::None) { LOG(LogFatal) << "[SystemManager] Unable to lookup system genre!"; }
 
   if (systemGenre->MustBeShown())
   {
@@ -767,7 +767,7 @@ SystemData* SystemManager::CreateFavoriteSystem()
 
 SystemData* SystemManager::CreatePortsSystem()
 {
-  SystemData::DynamicVisibilityType isVisible = [this]{ return RecalboxConf::Instance().GetCollectionPorts() || GetVisibleRegularSystemCount(); };
+  SystemData::DynamicVisibilityType isVisible = [this]{ return RecalboxConf::Instance().GetCollectionPorts() || GetVisibleRegularSystemCount() != 0; };
   SystemData::DynamicBelongingType belonging = [](const FileData* game) { (void)game; return false; };
   SystemDescriptor descriptor;
   descriptor.SetSystemInformation("8cfef2bd-83e8-460b-85e5-432d4efa5257", sPortsSystemShortName, sPortsSystemFullName)
@@ -1218,7 +1218,7 @@ VirtualSystemResult SystemManager::ThreadPoolRunJob(VirtualSystemDescriptor& vir
 
   // Initialize
   if (system != nullptr) InitializeSystem(system);
-  else { LOG(LogError) << "[SystemManager] Unprocessed virtual descriptor!"; abort(); }
+  else { LOG(LogFatal) << "[SystemManager] Unprocessed virtual descriptor!"; }
 
   return { system, virtualDescriptor.Index() };
 }
@@ -1230,8 +1230,8 @@ SystemData& SystemManager::GetOrCreateSystem(const SystemDescriptor& descriptor)
     if (system->Descriptor().GUID() == descriptor.GUID())
       return *system;
 
-  { LOG(LogError) << "Unknown system UUID " << descriptor.GUID(); }
-  abort();
+  { LOG(LogFatal) << "Unknown system UUID " << descriptor.GUID(); }
+  __builtin_unreachable();
 }
 
 bool SystemManager::ThreadPoolRunJob(SystemData*& feed)
@@ -1248,7 +1248,7 @@ void SystemManager::UpdateAllGameLists()
   DateTime start;
 
   if (mProgressInterface != nullptr)
-    mProgressInterface->SetMaximum((int)mAllSystems.Count());
+    mProgressInterface->SetMaximum(mAllSystems.Count());
   // Create automatic thread-pool
   ThreadPool<SystemData*, bool> threadPool(this, "System-Save", false, 20);
   // Push system to process
@@ -1378,7 +1378,7 @@ FileData::List SystemManager::SearchTextInGames(FolderData::FastSearchContext co
   resultIndexes.Sort([](const MetadataStringHolder::IndexAndDistance& a, const MetadataStringHolder::IndexAndDistance& b) -> int { return a.Distance - b.Distance; });
 
   // Build searchable system list
-  Array<const SystemData*> searchableSystems((int)mVisibleSystems.Count());
+  Array<const SystemData*> searchableSystems(mVisibleSystems.Count());
   if (targetSystem != nullptr) searchableSystems.Add(targetSystem);
   else
     for(SystemData* system : mVisibleSystems)
@@ -1393,13 +1393,13 @@ FileData::List SystemManager::SearchTextInGames(FolderData::FastSearchContext co
 
   // Collect result
   FileData::List results;
-  for(int i = -1; ++i < (int)resultIndexes.Count(); )
+  for(int i = -1; ++i < resultIndexes.Count(); )
   {
     const MetadataStringHolder::IndexAndDistance& resultIndex = resultIndexes(i);
     FolderData::FastSearchItemSerie& serie = mFastSearchSeries[resultIndex.Context];
     for(FolderData::FastSearchItem* item = serie.Get(resultIndex.Index); item != nullptr; item = serie.Next(item))
       if (item->Game != nullptr) results.Add((FileData*)item->Game);
-    if ((int)results.Count() >= maxglobal) break;
+    if (results.Count() >= maxglobal) break;
   }
   { LOG(LogDebug) << "[Search] Final result: " << results.Count() << " games"; }
 
@@ -1449,7 +1449,7 @@ void SystemManager::CreateFastSearchCache(const MetadataStringHolder::FoundTextL
     mFastSearchSeries.clear();
     for(int i = (int)FolderData::FastSearchContext::All + 1; --i >= 0; )
       mFastSearchSeries.push_back(FolderData::FastSearchItemSerie(0));
-    for(int i = (int)resultIndexes.Count(); --i >= 0; )
+    for(int i = resultIndexes.Count(); --i >= 0; )
       if (mFastSearchSeries[resultIndexes[i].Context].Empty())
       {
         int count = 0;

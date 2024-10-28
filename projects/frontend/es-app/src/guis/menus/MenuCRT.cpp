@@ -479,8 +479,9 @@ void MenuCRT::MenuSliderMoved(int id, float value)
   }
 }
 
-void MenuCRT::MenuActionTriggered(int id)
+void MenuCRT::MenuActionTriggered(ItemAction& item, int id)
 {
+  (void)item;
   if ((Components)id == Components::Calibration)
   {
     if (Renderer::Instance().IsRotatedSide())

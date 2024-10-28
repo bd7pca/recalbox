@@ -135,7 +135,7 @@ class MenuNetwork : public Menu
      * IEditableComponent implementation
      */
 
-    void MenuEditableChanged(int id, const String& text) override;
+    void MenuEditableChanged(ItemEditable& item, int id, const String& text) override;
 
     /*
      * ISwitchChanged implementation
@@ -157,7 +157,7 @@ class MenuNetwork : public Menu
      * IActionTriggered implementation
      */
 
-    void MenuActionTriggered(int id);
+    void MenuActionTriggered(ItemAction& item, int id);
 
     /*
      * Thread

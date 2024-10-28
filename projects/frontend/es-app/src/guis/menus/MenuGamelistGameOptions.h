@@ -117,7 +117,7 @@ class MenuGamelistGameOptions : public Menu
      * ISwitchChanged implementation
      */
 
-    void MenuEditableChanged(int id, const String& text) override;
+    void MenuEditableChanged(ItemEditable& item, int id, const String& text) override;
 
     /*
      * IEditableChanged implementation
@@ -135,7 +135,7 @@ class MenuGamelistGameOptions : public Menu
      * ISubMenuSelected implementation
      */
 
-    void MenuActionTriggered(int id) override;
+    void MenuActionTriggered(ItemAction& item, int id) override;
 
     /*
      * GuiScraperSingleGameRun::IScrapingComplete implementation

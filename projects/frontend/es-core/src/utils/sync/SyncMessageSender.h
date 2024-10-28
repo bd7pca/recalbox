@@ -42,7 +42,7 @@ class SyncMessageSenderBase
  * @brief Generic sender
  * @tparam T User message type
  */
-template<IsPod T> class SyncMessageSender : public SyncMessageSenderBase
+template<IsPodMax T> class SyncMessageSender : public SyncMessageSenderBase
 {
   public:
     explicit SyncMessageSender(ISyncMessageReceiver<T>& receiver)
