@@ -18,9 +18,9 @@ void MenuNetPlayClientPasswords::BuildMenuItems()
   // Password selection for players
   AddList<int>(_("CHOOSE PLAYER PASSWORD"), (int)Components::Password, this, GetPasswords(), mConfiguration.GetNetplayPasswordClient(), -1);
 
-  AddAction(_("JOIN GAME"), _("RUN"), (int)Components::Start, true, this);
-  AddAction(_("CANCEL"), _(""), (int)Components::Cancel, false, this);
-  AddAction(_("EDIT PASSWORDS"), _("EDIT"), (int)Components::Cancel, true, this);
+  AddAction(_("JOIN GAME"), _("RUN"), (int)Components::Start, true, this, String::Empty);
+  AddAction(_("CANCEL"), _(""), (int)Components::Cancel, false, this, String::Empty);
+  AddAction(_("EDIT PASSWORDS"), _("EDIT"), (int)Components::Cancel, true, this, String::Empty);
 }
 
 SelectorEntry<int>::List MenuNetPlayClientPasswords::GetPasswords()
@@ -49,8 +49,9 @@ void MenuNetPlayClientPasswords::MenuSingleChanged(int id, int index, const int&
   }
 }
 
-void MenuNetPlayClientPasswords::MenuActionTriggered(int id)
+void MenuNetPlayClientPasswords::MenuActionTriggered(ItemAction& item, int id)
 {
+  (void)item;
   switch((Components)id)
   {
     case Components::Start:

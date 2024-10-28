@@ -27,8 +27,8 @@ class ItemSlider : public ItemBase
      * @param help Optional help string
      * @param unselectable Grayed ?
      */
-    ItemSlider(IItemDataProvider& dataProvider, const String& label, const MenuThemeData& theme, ISliderChanged* interface, int identifier, float min, float max, float inc, float value, float defaultValue, const String& suffix, const String& help, bool unselectable, const String& helpUnselectable)
-      : ItemBase(Type::Slider, dataProvider, label, theme, identifier, help, unselectable, helpUnselectable)
+    ItemSlider(Menu& parent, IItemDataProvider& dataProvider, const String& label, const MenuThemeData& theme, ISliderChanged* interface, int identifier, float min, float max, float inc, float value, float defaultValue, const String& suffix, const String& help, bool unselectable, const String& helpUnselectable)
+      : ItemBase(Type::Slider, parent, dataProvider, label, theme, identifier, help, unselectable, helpUnselectable)
       , mSuffix(suffix)
       , mInterface(interface)
       , mMinimum(min)
@@ -62,8 +62,8 @@ class ItemSlider : public ItemBase
      * @param help Optional help string
      * @param unselectable Grayed ?
      */
-    ItemSlider(IItemDataProvider& dataProvider, const String& label, const MenuThemeData& theme, ISliderChanged* interface, int identifier, MenuThemeData::MenuIcons::Type icon, float min, float max, float inc, float value, float defaultValue, const String& suffix, const String& help, bool unselectable, const String& helpUnselectable)
-      : ItemBase(Type::Slider, dataProvider, label, theme, identifier, icon, help, unselectable, helpUnselectable)
+    ItemSlider(Menu& parent, IItemDataProvider& dataProvider, const String& label, const MenuThemeData& theme, ISliderChanged* interface, int identifier, MenuThemeData::MenuIcons::Type icon, float min, float max, float inc, float value, float defaultValue, const String& suffix, const String& help, bool unselectable, const String& helpUnselectable)
+      : ItemBase(Type::Slider, parent, dataProvider, label, theme, identifier, icon, help, unselectable, helpUnselectable)
       , mSuffix(suffix)
       , mInterface(interface)
       , mMinimum(min)

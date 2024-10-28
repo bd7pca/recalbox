@@ -15,6 +15,7 @@ LogLevel Log::sReportingLevel[sTypeCount] = { LogLevel::LogInfo, LogLevel::LogIn
 
 const char* Log::sStringLevel[] =
 {
+  "FATAL",
   "ERROR",
   "WARN!",
   "INFO ",
@@ -91,4 +92,7 @@ Log::~Log()
 
   if(mMessageLevel == LogLevel::LogError || sReportingLevel[(int)mType] >= LogLevel::LogDebug)
     (void)fputs(mMessage.c_str(), stdout);
+
+  if (mMessageLevel == LogLevel::LogFatal)
+    abort();
 }

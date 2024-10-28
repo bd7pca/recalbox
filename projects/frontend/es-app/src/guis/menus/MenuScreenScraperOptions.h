@@ -73,7 +73,7 @@ class MenuScreenScraperOptions : public Menu
      * IEditableChanged implementation
      */
 
-    void MenuEditableChanged(int id, const String& text) override;
+    void MenuEditableChanged(ItemEditable& item, int id, const String& text) final;
 
     /*
      * ISingleSelectorChanged<ScreenScraperEnums::ScreenScraperImageType> implementations

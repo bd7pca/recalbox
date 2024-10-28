@@ -24,13 +24,14 @@ void MenuDownloadGamePacks::BuildMenuItems()
       if (SystemDescriptor descriptor; deserializer.Deserialize(index, descriptor))
         if (descriptor.HasDownloader())
         {
-          AddAction(descriptor.FullName(), _("DOWNLOAD"), (int)mDescriptors.size(), true, this);
+          AddAction(descriptor.FullName(), _("DOWNLOAD"), (int)mDescriptors.size(), true, this, String::Empty);
           mDescriptors.push_back(descriptor);
         }
 }
 
-void MenuDownloadGamePacks::MenuActionTriggered(int id)
+void MenuDownloadGamePacks::MenuActionTriggered(ItemAction& item, int id)
 {
+  (void)item;
   SystemData& target = mSystemManager.GetOrCreateSystem(mDescriptors[id]);
   mWindow.pushGui(new GuiDownloader(mWindow, target, mSystemManager));
 }

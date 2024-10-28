@@ -57,8 +57,9 @@ void MenuSoftpatchingLauncher::MenuSingleChanged(int id, int index, const Path& 
     mGame.Metadata().SetLastPatch(value);
 }
 
-void MenuSoftpatchingLauncher::MenuActionTriggered(int id)
+void MenuSoftpatchingLauncher::MenuActionTriggered(ItemAction& item, int id)
 {
+  (void)item;
   switch((Components)id)
   {
     case Components::Original:

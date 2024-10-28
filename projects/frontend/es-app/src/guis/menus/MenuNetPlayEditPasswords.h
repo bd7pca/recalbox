@@ -18,11 +18,11 @@ class MenuNetPlayEditPasswords : public Menu
      * IEditableChanged implementation
      */
 
-    void MenuEditableChanged(int id, const String& newText) final;
+    void MenuEditableChanged(ItemEditable& item, int id, const String& newText) final;
 
     /*
      * IActionTriggered implementation
      */
 
-    void MenuActionTriggered(int id) final { (void)id; Close(); }
+    void MenuActionTriggered(ItemAction& item, int id) final { (void)item; (void)id; Close(); }
 };

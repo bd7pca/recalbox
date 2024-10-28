@@ -48,5 +48,5 @@ class MenuNetPlayClientPasswords : public Menu
      * IActionTriggered implementation
      */
 
-    void MenuActionTriggered(int id) final;
+    void MenuActionTriggered(ItemAction& item, int id) final;
 };

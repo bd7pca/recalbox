@@ -9,8 +9,8 @@
 class ItemBar : public ItemBase
 {
   public:
-    ItemBar(IItemDataProvider& dataProvider, const String& label, const MenuThemeData& theme, int identifier, const String& text, float ratio, Colors::ColorRGBA forcedColor, const String& help, bool unselectable, const String& helpUnselectable)
-    : ItemBase(Type::Bar, dataProvider, label, theme, identifier, help, unselectable, helpUnselectable)
+    ItemBar(Menu& parent, IItemDataProvider& dataProvider, const String& label, const MenuThemeData& theme, int identifier, const String& text, float ratio, Colors::ColorRGBA forcedColor, const String& help, bool unselectable, const String& helpUnselectable)
+    : ItemBase(Type::Bar, parent, dataProvider, label, theme, identifier, help, unselectable, helpUnselectable)
     , mOriginalText(text)
     , mTextWidth(0)
     , mRatio(Math::clamp(ratio, 0, 1))

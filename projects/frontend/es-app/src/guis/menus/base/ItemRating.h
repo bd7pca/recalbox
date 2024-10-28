@@ -28,8 +28,8 @@ class ItemRating : public ItemBase
      * @param help Optional help string
      * @param unselectable Grayed ?
      */
-    ItemRating(IItemDataProvider& dataProvider, const String& label, const MenuThemeData& theme, IRatingChanged* interface, int identifier, MenuThemeData::MenuIcons::Type icon, float value, const String& help, bool unselectable, const String& helpUnselectable)
-      : ItemBase(Type::Slider, dataProvider, label, theme, identifier, icon, help, unselectable, helpUnselectable)
+    ItemRating(Menu& parent, IItemDataProvider& dataProvider, const String& label, const MenuThemeData& theme, IRatingChanged* interface, int identifier, MenuThemeData::MenuIcons::Type icon, float value, const String& help, bool unselectable, const String& helpUnselectable)
+      : ItemBase(Type::Rating, parent, dataProvider, label, theme, identifier, icon, help, unselectable, helpUnselectable)
       , mRating(dataProvider.IconHeight())
       , mInterface(interface)
       , mInitialValue(value)
@@ -54,8 +54,8 @@ class ItemRating : public ItemBase
      * @param help Optional help string
      * @param unselectable Grayed ?
      */
-    ItemRating(IItemDataProvider& dataProvider, const String& label, const MenuThemeData& theme, IRatingChanged* interface, int identifier, float value, const String& help, bool unselectable, const String& helpUnselectable)
-      : ItemBase(Type::Slider, dataProvider, label, theme, identifier, help, unselectable, helpUnselectable)
+    ItemRating(Menu& parent, IItemDataProvider& dataProvider, const String& label, const MenuThemeData& theme, IRatingChanged* interface, int identifier, float value, const String& help, bool unselectable, const String& helpUnselectable)
+      : ItemBase(Type::Rating, parent, dataProvider, label, theme, identifier, help, unselectable, helpUnselectable)
       , mRating(dataProvider.IconHeight())
       , mInterface(interface)
       , mInitialValue(value)

@@ -20,9 +20,9 @@ void MenuNetPlayHostPasswords::BuildMenuItems()
   // Password selection for viewers
   AddList<int>(_("CHOOSE VIEWER-ONLY PASSWORD"), (int)Components::LastForViewers, this, GetPasswords(), RecalboxConf::Instance().GetNetplayPasswordLastForViewer(), 0);
 
-  AddAction(_("START GAME"), _("RUN"), (int)Components::Start, true, this);
-  AddAction(_("CANCEL"), _(""), (int)Components::Cancel, false, this);
-  AddAction(_("EDIT PASSWORDS"), _("EDIT"), (int)Components::EditPasswords, true, this);
+  AddAction(_("START GAME"), _("RUN"), (int)Components::Start, true, this, String::Empty);
+  AddAction(_("CANCEL"), _(""), (int)Components::Cancel, false, this, String::Empty);
+  AddAction(_("EDIT PASSWORDS"), _("EDIT"), (int)Components::EditPasswords, true, this, String::Empty);
 }
 
 SelectorEntry<int>::List MenuNetPlayHostPasswords::GetPasswords()
@@ -68,8 +68,9 @@ void MenuNetPlayHostPasswords::MenuSingleChanged(int id, int index, const int& v
   }
 }
 
-void MenuNetPlayHostPasswords::MenuActionTriggered(int id)
+void MenuNetPlayHostPasswords::MenuActionTriggered(ItemAction& item, int id)
 {
+  (void)item;
   switch((Components)id)
   {
     case Components::Start:

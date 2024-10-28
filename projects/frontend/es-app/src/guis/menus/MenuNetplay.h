@@ -70,7 +70,7 @@ class MenuNetplay : public Menu
      * IEditableComponent implementation
      */
 
-    void MenuEditableChanged(int id, const String& text) final;
+    void MenuEditableChanged(ItemEditable& item, int id, const String& text) final;
 
     /*
      * ISubMenuSelected implementation
@@ -94,7 +94,7 @@ class MenuNetplay : public Menu
      * IActionTriggered implementation
      */
 
-    void MenuActionTriggered(int id) final;
+    void MenuActionTriggered(ItemAction& item, int id) final;
 
     /*
      * ILongExecution implementation

@@ -32,7 +32,7 @@ class IUntypedSyncMessageReceiver
  * @brief Generic typed message receiver
  * @tparam T User message type
  */
-template<IsPod T> class ISyncMessageReceiver : public IUntypedSyncMessageReceiver
+template<IsPodMax T> class ISyncMessageReceiver : public IUntypedSyncMessageReceiver
 {
   public:
     /*!

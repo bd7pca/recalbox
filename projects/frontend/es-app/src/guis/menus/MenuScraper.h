@@ -70,5 +70,5 @@ class MenuScraper : public Menu
      * IActionInterface
      */
 
-    void MenuActionTriggered(int id) final;
+    void MenuActionTriggered(ItemAction& item, int id) final;
 };

@@ -5,6 +5,7 @@
 
 #include "Allocator.h"
 #include "Common.h"
+#include <utils/cplusplus/IsPod.h>
 
 #ifdef __cplusplus11
 #include <initializer_list>
@@ -13,7 +14,7 @@
 /*!
 @brief Optimized CARDINAL array with auto-expansion on write
 */
-template<typename T> class Array : private Allocator
+template</*IsPod*/typename T> class Array : private Allocator
 {
   #define __GET(i) ((T*)Memory())[i]
   #define __OBJSZ sizeof(T)

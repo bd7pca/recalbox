@@ -20,8 +20,8 @@ class ItemSwitch : public ItemBase
      * @param help Optional help text
      * @param unselectable Grayed ?
      */
-    ItemSwitch(IItemDataProvider& dataProvider, const String& label, const MenuThemeData& theme, ISwitchChanged* interface, int identifier, bool initialState, const String& help, bool unselectable, const String& helpUnselectable)
-      : ItemBase(Type::Switch, dataProvider, label, theme, identifier, help, unselectable, helpUnselectable)
+    ItemSwitch(Menu& parent, IItemDataProvider& dataProvider, const String& label, const MenuThemeData& theme, ISwitchChanged* interface, int identifier, bool initialState, const String& help, bool unselectable, const String& helpUnselectable)
+      : ItemBase(Type::Switch, parent, dataProvider, label, theme, identifier, help, unselectable, helpUnselectable)
       , mInterface(interface)
       , mInitialState(initialState)
       , mState(initialState)
@@ -40,8 +40,8 @@ class ItemSwitch : public ItemBase
      * @param help Optional help text
      * @param unselectable Grayed ?
      */
-    ItemSwitch(IItemDataProvider& dataProvider, const String& label, const MenuThemeData& theme, ISwitchChanged* interface, int identifier, MenuThemeData::MenuIcons::Type icon, bool initialState, const String& help, bool unselectable, const String& helpUnselectable)
-      : ItemBase(Type::Switch, dataProvider, label, theme, identifier, icon, help, unselectable, helpUnselectable)
+    ItemSwitch(Menu& parent, IItemDataProvider& dataProvider, const String& label, const MenuThemeData& theme, ISwitchChanged* interface, int identifier, MenuThemeData::MenuIcons::Type icon, bool initialState, const String& help, bool unselectable, const String& helpUnselectable)
+      : ItemBase(Type::Switch, parent, dataProvider, label, theme, identifier, icon, help, unselectable, helpUnselectable)
       , mInterface(interface)
       , mInitialState(initialState)
       , mState(initialState)
@@ -60,8 +60,8 @@ class ItemSwitch : public ItemBase
      * @param help Optional help text
      * @param unselectable Grayed ?
      */
-    ItemSwitch(IItemDataProvider& dataProvider, const String& label, const MenuThemeData& theme, ISwitchChanged* interface, int identifier, const Path& icon, bool initialState, const String& help, bool unselectable, const String& helpUnselectable)
-      : ItemBase(Type::Switch, dataProvider, label, theme, identifier, icon, help, unselectable, helpUnselectable)
+    ItemSwitch(Menu& parent, IItemDataProvider& dataProvider, const String& label, const MenuThemeData& theme, ISwitchChanged* interface, int identifier, const Path& icon, bool initialState, const String& help, bool unselectable, const String& helpUnselectable)
+      : ItemBase(Type::Switch, parent, dataProvider, label, theme, identifier, icon, help, unselectable, helpUnselectable)
       , mInterface(interface)
       , mInitialState(initialState)
       , mState(initialState)

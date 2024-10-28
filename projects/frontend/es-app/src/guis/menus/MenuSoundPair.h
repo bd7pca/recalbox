@@ -59,5 +59,5 @@ class MenuSoundPair : public Menu
      * ISubMenuSelected implementation
      */
 
-    void MenuActionTriggered(int id) override;
+    void MenuActionTriggered(ItemAction& item, int id) override;
 };
