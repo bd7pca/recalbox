@@ -224,15 +224,10 @@ class LibretroGenerator(Generator):
         libretroConfig: Dict[str, Any] = {}
         coreConfig: Dict[str, Any] = {}
         choosenCore = system.Core
-        # Skip widescreen when tate
-        system.WideScreenMode = system.WideScreenMode and system.Rotation == Rotation.none
 
-        systemsToWideScreenOrHdCore = {"snes": "bsneshd", "megadrive": "genesisplusgxwide", "dreamcast": "flycast",
-                                       "naomi": "flycast", "atomiswave": "flycast", "psx": "pcsx_rearmed",
+        # HD
+        systemsToHdCore = {"dreamcast": "flycast", "naomi": "flycast", "atomiswave": "flycast", "psx": "pcsx_rearmed",
                                        "saturn": "yabasanshiro", "n64": "parallel_n64"}
-        widescreenCoreToCoreConfig = {"bsneshd": LibretroGenerator.configureBsnesHD,
-                                      "genesisplusgxwide": LibretroGenerator.configureGenesisWide,
-                                      "flycast": LibretroGenerator.configureFlycastWide}
         hdCoreToCoreConfig = {
             "flycast":
                 [
@@ -256,19 +251,25 @@ class LibretroGenerator(Generator):
                 ]
         }
 
-        # HD
-        if system.Name in systemsToWideScreenOrHdCore:
+        if system.Name in systemsToHdCore:
             if system.HDMode:
-                choosenCore = systemsToWideScreenOrHdCore[system.Name]
+                choosenCore = systemsToHdCore[system.Name]
                 print("[Configgen.libretroGenerator] Setting new core for hdmode : {}".format(choosenCore))
             if choosenCore in hdCoreToCoreConfig:
                 for config in hdCoreToCoreConfig[choosenCore][0 if system.HDMode else 1].items():
                     coreConfig[config[0]] = config[1]
 
         # Widescreen
-        if system.Name in systemsToWideScreenOrHdCore:
+        # Skip widescreen when tate
+        system.WideScreenMode = system.WideScreenMode and not system.Rotation.isTate()
+        systemsToWideScreenCore = {"snes": "bsneshd", "megadrive": "genesisplusgxwide", "dreamcast": "flycast",
+                                       "naomi": "flycast", "atomiswave": "flycast"}
+        widescreenCoreToCoreConfig = {"bsneshd": LibretroGenerator.configureBsnesHD,
+                                      "genesisplusgxwide": LibretroGenerator.configureGenesisWide,
+                                      "flycast": LibretroGenerator.configureFlycastWide}
+        if system.Name in systemsToWideScreenCore:
             if system.WideScreenMode:
-                choosenCore = systemsToWideScreenOrHdCore[system.Name]
+                choosenCore = systemsToWideScreenCore[system.Name]
                 print("[Configgen.libretroGenerator] Setting new core for widescreenmode : {}".format(choosenCore))
             if choosenCore in widescreenCoreToCoreConfig:
                 for config in widescreenCoreToCoreConfig[choosenCore](system).items():
