@@ -9,6 +9,7 @@
 #include <../data/Resources.h>
 
 // Forward declaration
+class Menu;
 class ItemHeader;
 class ItemSubMenu;
 class ItemSwitch;
@@ -59,6 +60,8 @@ class ItemBase : public IOverlay
     [[nodiscard]] bool HasHelpText() const { return !mHelp.empty(); }
     //! Help "unselectable" available ?
     [[nodiscard]] bool HasHelpUnselectableText() const { return !mHelpUnselectable.empty(); }
+    //! Parent menu
+    [[nodiscard]] Menu& Parent() const { return mParent; }
 
     /*
      * Generic setter
@@ -156,8 +159,9 @@ class ItemBase : public IOverlay
     virtual void LabelChanged() = 0;
 
     //! Minimal constructor
-    ItemBase(Type type, IItemDataProvider& dataProvider,  const String& label, const MenuThemeData& theme, int identifier, const String& help, bool unselectable, const String& helpUnselectable)
-      : mLabel(label)
+    ItemBase(Type type, Menu& parent, IItemDataProvider& dataProvider,  const String& label, const MenuThemeData& theme, int identifier, const String& help, bool unselectable, const String& helpUnselectable)
+      : mParent(parent)
+      , mLabel(label)
       , mHelp(help)
       , mHelpUnselectable(helpUnselectable)
       , mTheme(theme)
@@ -170,8 +174,9 @@ class ItemBase : public IOverlay
     {}
 
     //! With icon
-    ItemBase(Type type, IItemDataProvider& dataProvider, const String& label, const MenuThemeData& theme, int identifier, MenuThemeData::MenuIcons::Type icon, const String& help, bool unselectable, const String& helpUnselectable)
-      : mLabel(label)
+    ItemBase(Type type, Menu& parent, IItemDataProvider& dataProvider, const String& label, const MenuThemeData& theme, int identifier, MenuThemeData::MenuIcons::Type icon, const String& help, bool unselectable, const String& helpUnselectable)
+      : mParent(parent)
+      , mLabel(label)
       , mHelp(help)
       , mHelpUnselectable(helpUnselectable)
       , mTheme(theme)
@@ -179,13 +184,14 @@ class ItemBase : public IOverlay
       , mType(type)
       , mIdentifier(identifier)
       , mIcon(icon)
-      , mHasIcon(theme.Icons().FromType(icon).Exists() || res2hMap.contains(theme.Icons().FromType(icon).ToString()))
+      , mHasIcon(icon != MenuThemeData::MenuIcons::Type::Unknown && (theme.Icons().FromType(icon).Exists() || res2hMap.contains(theme.Icons().FromType(icon).ToString())))
       , mIsUnselectable(unselectable)
     {}
 
     //! With icon
-    ItemBase(Type type, IItemDataProvider& dataProvider, const String& label, const MenuThemeData& theme, int identifier, Path icon, const String& help, bool unselectable, const String& helpUnselectable)
-      : mLabel(label)
+    ItemBase(Type type, Menu& parent, IItemDataProvider& dataProvider, const String& label, const MenuThemeData& theme, int identifier, Path icon, const String& help, bool unselectable, const String& helpUnselectable)
+      : mParent(parent)
+      , mLabel(label)
       , mHelp(help)
       , mHelpUnselectable(helpUnselectable)
       , mIconDirectPath(icon)
@@ -198,6 +204,7 @@ class ItemBase : public IOverlay
       , mIsUnselectable(unselectable)
     {}
 
+    Menu& mParent;                        //!< Parent menu
     String mLabel;                        //!< Menu item label
     String mHelp;                         //!< Optional help string
     String mHelpUnselectable;             //!< Optional help when the item is unselectable

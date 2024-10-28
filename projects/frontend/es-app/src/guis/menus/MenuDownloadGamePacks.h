@@ -30,5 +30,5 @@ class MenuDownloadGamePacks: public Menu
      * IActionTriggered implementation
      */
 
-    void MenuActionTriggered(int id) override;
+    void MenuActionTriggered(ItemAction& item, int id) override;
 };

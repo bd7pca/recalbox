@@ -11,14 +11,14 @@
 class ItemSubMenu : public ItemBase
 {
   public:
-    ItemSubMenu(IItemDataProvider& dataProvider, const String& label, const MenuThemeData& theme, ISubMenuSelected* interface, int identifier, const String& help, bool unselectable, const String& helpUnselectable)
-      : ItemBase(Type::SubMenu, dataProvider, label, theme, identifier, help, unselectable, helpUnselectable)
+    ItemSubMenu(Menu& parent, IItemDataProvider& dataProvider, const String& label, const MenuThemeData& theme, ISubMenuSelected* interface, int identifier, const String& help, bool unselectable, const String& helpUnselectable)
+      : ItemBase(Type::SubMenu, parent, dataProvider, label, theme, identifier, help, unselectable, helpUnselectable)
       , mInterface(interface)
       , mWidth(0)
       , mHeight(0)
     {}
-    ItemSubMenu(IItemDataProvider& dataProvider, const String& label, const MenuThemeData& theme, ISubMenuSelected* interface, int identifier, MenuThemeData::MenuIcons::Type icon, const String& help, bool unselectable, const String& helpUnselectable)
-      : ItemBase(Type::SubMenu, dataProvider, label, theme, identifier, icon, help, unselectable, helpUnselectable)
+    ItemSubMenu(Menu& parent, IItemDataProvider& dataProvider, const String& label, const MenuThemeData& theme, ISubMenuSelected* interface, int identifier, MenuThemeData::MenuIcons::Type icon, const String& help, bool unselectable, const String& helpUnselectable)
+      : ItemBase(Type::SubMenu, parent, dataProvider, label, theme, identifier, icon, help, unselectable, helpUnselectable)
       , mInterface(interface)
       , mWidth(0)
       , mHeight(0)

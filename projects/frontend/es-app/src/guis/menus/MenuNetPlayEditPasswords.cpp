@@ -15,11 +15,12 @@ void MenuNetPlayEditPasswords::BuildMenuItems()
     AddEditable(_("PASSWORD #%i").Replace("%i", String(i)), password, i, this, false);
   }
 
-  AddAction(_("VALIDATE"), "", 0, true, this);
+  AddAction(_("VALIDATE"), "", 0, true, this, String::Empty);
 }
 
-void MenuNetPlayEditPasswords::MenuEditableChanged(int id, const String& newText)
+void MenuNetPlayEditPasswords::MenuEditableChanged(ItemEditable& item, int id, const String& newText)
 {
+  (void)item;
   if (!newText.empty())
     RecalboxConf::Instance().SetNetplayPasswords(id, newText).Save();
 }

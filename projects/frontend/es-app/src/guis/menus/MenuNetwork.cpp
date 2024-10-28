@@ -45,14 +45,15 @@ void MenuNetwork::BuildMenuItems()
   mHostname = AddEditable(_("HOSTNAME"), RecalboxConf::Instance().GetHostname(), (int)Components::Hostname, this, _(MENUMESSAGE_NETWORK_HOST_HELP_MSG), false);
 
   // Buttons
-  AddAction(_("AUTOMATIC WPS CONNECTION"), _("CONNECT"), (int)Components::WPS, true, this);
+  AddAction(_("AUTOMATIC WPS CONNECTION"), _("CONNECT"), (int)Components::WPS, true, this, String::Empty);
 
   // Set current SSID
   Completed(NetworkOperation::ScanSSID, true);
 }
 
-void MenuNetwork::MenuActionTriggered(int id)
+void MenuNetwork::MenuActionTriggered(ItemAction& item, int id)
 {
+  (void)item;
   if (id == (int)Components::WPS)
     TryWPS();
 }
@@ -230,8 +231,9 @@ void MenuNetwork::Completed(const NetworkOperation& parameter, const bool& resul
   mIP->SetText(RecalboxSystem::getIpAddress());
 }
 
-void MenuNetwork::MenuEditableChanged(int id, const String& text)
+void MenuNetwork::MenuEditableChanged(ItemEditable& item, int id, const String& text)
 {
+  (void)item;
   if ((Components)id == Components::WifiKey)
   {
     // Save

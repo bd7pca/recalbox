@@ -5,6 +5,9 @@
 
 #include <utils/String.h>
 
+// Forward declaration
+class ItemEditable;
+
 class IEditableChanged
 {
   public:
@@ -16,5 +19,5 @@ class IEditableChanged
      * @param id Component id
      * @param newText changed text
      */
-    virtual void MenuEditableChanged(int id, const String& newText) = 0;
+    virtual void MenuEditableChanged(ItemEditable& item, int id, const String& newText) = 0;
 };

@@ -116,6 +116,14 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
     void DeserializeItem(const String& id, std::vector<ItemDefinition>& items, const XmlNode& item);
 
     /*!
+     * @brief Deserialize header
+     * @param id parent menu identifier
+     * @param items Item list in which to add new deserialized header
+     * @param header Header xml node
+     */
+    void DeserializeHeader(const String& id, std::vector<ItemDefinition>& items, const XmlNode& header);
+
+    /*!
      * @brief Deserialize item type
      * @param type Stringized type
      * @return Enum type
