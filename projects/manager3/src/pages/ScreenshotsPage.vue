@@ -178,15 +178,15 @@ function openDeleteConfirm(name: string) {
 
 const columns = [
   {
-    name: 'date',
-    label: 'date',
-    field: 'date',
+    name: 'sort',
+    label: 'sort',
+    field: 'sort',
     sortable: true,
   },
 ];
 
 const initialPagination = {
-  sortBy: 'date',
+  sortBy: 'sort',
   descending: false,
   rowsPerPage: 9999,
 };
