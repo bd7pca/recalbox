@@ -29,9 +29,9 @@ class RG353XBoard: public IBoardInterface
   private:
     static constexpr const char* sCpuGovernancePath   = "/sys/devices/system/cpu/cpu0/cpufreq/scaling_governor";
     static constexpr const char* sGpuGovernancePath   = "/sys/class/devfreq/fde60000.gpu/governor";
-    static constexpr const char* sDmcGovernancePath   = "/sys/class/devfreq/dmc/governor";
-    static constexpr const char* sBatteryCapacityPath = "/sys/class/power_supply/battery/capacity";
-    static constexpr const char* sBatteryStatusPath   = "/sys/class/power_supply/battery/status";
+    static constexpr const char* sDmcGovernancePath   = "/sys/class/devfreq/dmc/governor"; // TODO
+    static constexpr const char* sBatteryCapacityPath = "/sys/class/power_supply/rk817-battery/capacity";
+    static constexpr const char* sBatteryStatusPath   = "/sys/class/power_supply/rk817-battery/status";
 
     //! Headphone jack event reader
     RG353XJackEventReader mHeadphoneReader;
