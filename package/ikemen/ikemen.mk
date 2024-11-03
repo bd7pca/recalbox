@@ -11,13 +11,7 @@ IKEMEN_LICENSE_FILES = License.txt
 IKEMEN_SITE_METHOD = git
 IKEMEN_GIT_SUBMODULES = YES
 
-IKEMEN_DEPENDENCIES = libgtk3 openal libglfw
-
-ifeq ($(BR2_PACKAGE_RECALBOX_TARGET_RPI5_64),y)
-IKEMEN_DEPENDENCIES += mesa3drpi5
-else
-IKEMEN_DEPENDENCIES += mesa3d
-endif
+IKEMEN_DEPENDENCIES = libgtk3 openal libglfw mesa3d
 
 define IKEMEN_BUILD_CMDS
 	$(HOST_GO_TARGET_ENV) $(MAKE) -C $(@D) -f Makefile Ikemen_GO_Linux
