@@ -127,6 +127,12 @@ class ICrtInterface
      */
     [[nodiscard]] bool HasInterlacedSupport() const { return mBoardType != BoardType::Pi5; }
 
+    /*!
+     * @brief Return forced resolution
+     */
+    [[nodiscard]] virtual bool HasForcedResolution(int &w, int &h) const { (void)w; (void) h; return false; }
+
+
   private:
     //! Automatically detected?
     bool mAutomaticallyDetected;

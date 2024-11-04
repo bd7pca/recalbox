@@ -26,10 +26,16 @@ mount -t configfs none /config
 # Detect recalbox official hardware (rgb jamma, all in one, rgb dual 2 etc)
 modprobe i2c-dev
 dtoverlay "i2c0custom${board}"
-id="$(timeout 2 i2cget -y "${i2c}" 0x26 0 b)"
-if [ $? ]; then
+id="$(i2cget -y "${i2c}" 0x26 0 b)"
+if [[ "$?" == "0" && "${id}" != "" ]]; then
   if [[ $id =~ "0xc" ]]; then adapter="recalboxrgbjamma"; fi
   if [[ $id =~ "0x1" ]]; then adapter="recalboxallinone"; fi
+else
+  # Todo change for proto 2
+  id="$(timeout 2 i2cget -y "${i2c}" 0x20 1 b)"
+  if [[ "$?" == "0" && "${id}" != "" ]]; then
+    if [[ $id =~ 0x.1 ]]; then adapter="recalboxrgbdual2-proto1"; fi
+  fi
 fi
 dtoverlay -r "i2c0custom${board}"
 rmmod i2c-dev

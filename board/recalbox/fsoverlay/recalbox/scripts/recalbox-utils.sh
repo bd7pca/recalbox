@@ -96,7 +96,8 @@ isLowDef() {
 
 # Return if a crt is connected
 currentVideoOnCRT() {
-    grep -q "connected" /sys/class/drm/card*-VGA*/status
+    grep -q "connected" /sys/class/drm/card*-VGA*/status || \
+    grep -q "connected" /sys/class/drm/card*-Composite*/status
 }
 
 # Check if we are on Recalbox RGB Dual

@@ -15,9 +15,11 @@ class CrtAdapterDetector
   public:
     static constexpr const char* sHatProductFile = "/sys/firmware/devicetree/base/hat/product";
     static constexpr const char* sHatVendorFile = "/sys/firmware/devicetree/base/hat/vendor";
+    static constexpr const char* sRRGBD2File = "/sys/bus/platform/devices/recalboxrgbdual2/of_node/name";
 
     static constexpr const char* sRGBDualProductString = "Recalbox RGB Dual";
     static constexpr const char* sRecalboxVendorString = "Recalbox";
+    static constexpr const char* sRRGBD2String = "recalboxrgbdual2";
 
     /*!
      * @brief Detect & create CRT board
