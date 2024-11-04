@@ -38,6 +38,7 @@ declare -A ES_CLEAN_CONFIG=(
 
 declare -A CONFIG_CONTENT=(
     ["recalboxrgbdual"]="#device=recalboxrgbdual\ndtoverlay=recalboxrgbdual"
+    ["recalboxrgbdual2-proto1"]="#device=recalboxrgbdual2-proto1\ndtoverlay=recalboxrgbdual2-proto1"
     ["pi2scart"]="#device=pi2scart\ndtoverlay=recalboxrgbdual-thirdparty\ndtoverlay=headphones"
     ["vga666"]="#device=vga666\ndtoverlay=recalboxrgbdual-thirdparty\ndtoverlay=headphones"
     ["rgbpi"]="#device=rgbpi\ndtoverlay=recalboxrgbdual-thirdparty,mode6\naudio_pwm_mode=2\ndtoverlay=audremap,pins_18_19"
@@ -282,11 +283,14 @@ function unconfigure_case {
 
 function genericInstall {
     # As we will save the current config as the HDMI one, let's force the HDMI output
+    HAT="$1"
     recallog -s "S13crt" -t "CRT" "Saving current configuration as HDMI configuration (forcing hdmi sound output)"
-    if [ "$(getArchName)" = "rpi3" ]; then
-        sed -i "s/audio.device=.*/audio.device=alsa_card.platform-3f902000.hdmi:hdmi-output-0:output:iec958-stereo/" "${RECALBOX_CONF}"
-    else
-        sed -i "s/audio.device=.*/audio.device=alsa_card.platform-fef00700.hdmi:hdmi-output-0:output:iec958-stereo/" "${RECALBOX_CONF}"
+    if [[ "${HAT}" != "recalboxrgbdual2-proto1" ]];then
+      if [ "$(getArchName)" = "rpi3" ]; then
+          sed -i "s/audio.device=.*/audio.device=alsa_card.platform-3f902000.hdmi:hdmi-output-0:output:iec958-stereo/" "${RECALBOX_CONF}"
+      else
+          sed -i "s/audio.device=.*/audio.device=alsa_card.platform-fef00700.hdmi:hdmi-output-0:output:iec958-stereo/" "${RECALBOX_CONF}"
+      fi
     fi
     switchTo "CRT"
     configure_rbconf
@@ -318,6 +322,20 @@ function manageHDMIPriority {
     fi
 }
 
+function isRecalboxRGBDUAL2Plugged {
+  test -d "/sys/bus/platform/devices/recalboxrgbdual2" || \
+  test -f "/tmp/recalboxhardware/recalboxrgbdual2-proto1"
+}
+
+function isRecalboxRGBDUAL2Installed {
+  test -d "/sys/bus/platform/devices/recalboxrgbdual2"
+}
+
+function forceComposite {
+  test -f /sys/bus/platform/devices/recalboxrgbdual2/dipswitch-composite/value &&
+  grep -q "0" /sys/bus/platform/devices/recalboxrgbdual2/dipswitch-composite/value
+}
+
 if test "$1" == "start"; then
 
     rmTimings
@@ -341,6 +359,31 @@ if test "$1" == "start"; then
         mount -o remount,ro /boot
     fi
 
+    if isRecalboxRGBDUAL2Plugged; then
+      runMigrations
+      if ! isRecalboxRGBDUAL2Installed; then
+        recallog -s "S13crt" -t "CRT" "Processing Recalbox RGB Dual 2 automatic installation."
+        # As we will save the current config as the HDMI one, let's force the HDMI output
+        switchTo "CRT"
+        configure_rbconf
+        configure_kodi
+        mount -o remount,rw /boot
+        echo -e "${CONFIG_CONTENT["recalboxrgbdual2-proto1"]}" > ${CRT_DAC_FILE}
+        mount -o remount,ro /boot
+        manageHDMIPriority
+        # May Reboot
+        configure_case
+        reboot
+      fi
+      mount -o remount,rw / && mkdir -p /config && mount -t configfs none /config && mount -o remount,ro /
+      if ! forceComposite; then
+        dtoverlay recalboxrgbdual2-video dpi
+      else
+        dtoverlay recalboxrgbdual2-video vec
+      fi
+      exit 0
+    fi
+
 
 
     # RRGBJ volumed
@@ -360,7 +403,7 @@ if test "$1" == "start"; then
         # Installation
         if ! rrgbdAlreadyInstalled; then
             recallog -s "S13crt" -t "CRT" "Processing Recalbox RGB Dual automatic installation."
-            genericInstall
+            genericInstall recalboxrgbdual
             mount -o remount,rw /boot
             touch "${RRGBDUAL_LASTBOOT}"
             mount -o remount,ro /boot
@@ -454,7 +497,7 @@ if test "$1" == "start"; then
             mount -o remount,rw /boot
             echo -e "${CONFIG_CONTENT[$DAC]}" > ${CRT_DAC_FILE}
             mount -o remount,ro /boot
-            genericInstall
+            genericInstall "${DAC}"
             configure_case
             if [[ "${DAC}" =~ recalboxrgbjamma.* ]]; then
                 configure_rbconf_jamma

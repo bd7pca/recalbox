@@ -14,6 +14,7 @@
 #include <hardware/crt/CrtPi2Scart.h>
 #include <hardware/crt/CrtRGBDual.h>
 #include <hardware/crt/CrtRGBJamma.h>
+#include "CrtRGBDual2.h"
 
 CrtAdapterType CrtAdapterDetector::DetectCrtAdapter(bool& automaticallyDetected)
 {
@@ -35,8 +36,17 @@ CrtAdapterType CrtAdapterDetector::DetectCrtAdapter(bool& automaticallyDetected)
   }
   else
   {
-    // User config
-    result = CrtConf::Instance().GetSystemCRT();
+    String rrgbd2 = Files::LoadFile(Path(sRRGBD2File));
+    if (rrgbd2.rfind(sRRGBD2String) == 0)
+    {
+      automaticallyDetected = true;
+      result = CrtAdapterType::RGBDual2;
+    }
+    else
+    {
+      // User config
+      result = CrtConf::Instance().GetSystemCRT();
+    }
   }
   #endif
 
@@ -55,6 +65,7 @@ ICrtInterface* CrtAdapterDetector::CreateCrtBoard(BoardType boardType, const Opt
     case CrtAdapterType::Pi2Scart: return new CrtPi2Scart(automatic, boardType);
     case CrtAdapterType::RGBDual: return new CrtRGBDual(automatic, boardType);
     case CrtAdapterType::RGBJamma: return new CrtRGBJamma(automatic, boardType);
+    case CrtAdapterType::RGBDual2: return new CrtRGBDual2(automatic, boardType);
     case CrtAdapterType::None:
     default: break;
   }
