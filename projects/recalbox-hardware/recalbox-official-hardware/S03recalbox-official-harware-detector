@@ -1,0 +1,33 @@
+#!/bin/bash
+
+if test "$1" == "start"; then
+  source /recalbox/scripts/recalbox-utils.sh
+  board=""
+  i2c="22"
+  if [ "$(getArchName)" == "rpi5_64" ]; then
+    i2c="0"
+    board="-pi5"
+  elif [ "$(getArchName)" == "rpi3" ]; then
+    i2c="11"
+  fi
+  mount -o remount,rw /
+  mkdir -p /config
+  mount -o remount,ro /
+  mount -t configfs none /config
+  # Detect recalbox official hardware (rgb jamma, all in one, rgb dual 2 etc)
+  modprobe i2c-dev
+  dtoverlay "i2c0custom${board}"
+  id="$(timeout 2 i2cget -y "${i2c}" 0x26 0 b)"
+  if [ $? ]; then
+    if [[ $id =~ "0xc" ]]; then adapter="recalboxrgbjamma"; fi
+    if [[ $id =~ "0x1" ]]; then adapter="recalboxallinone"; fi
+  fi
+  dtoverlay -r "i2c0custom${board}"
+  rmmod i2c-dev
+  umount /config
+  if [ "${adapter}" != "" ]; then
+    mkdir -p /tmp/recalboxhardware/
+    echo "${id}" > "/tmp/recalboxhardware/${adapter}"
+  fi
+fi
+

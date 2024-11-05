@@ -16,12 +16,17 @@ define RECALBOX_HARDWARE_BUILD_CMDS_PI
 	$(HOST_DIR)/bin/linux-dtc $(@D)/case/installers/retroflags/assets/overlays/retroflag-case-overlay.dts -o $(@D)/retroflag-case.dtbo
 	$(HOST_DIR)/bin/linux-dtc $(@D)/case/installers/gpi/assets/overlays/recalbox-gpicase1-overlay.dts -o $(@D)/recalbox-gpicase1.dtbo
 	$(HOST_DIR)/bin/linux-dtc $(@D)/case/installers/gpi2w/assets/overlays/recalbox-gpicase2w-overlay.dts -o $(@D)/recalbox-gpicase2w.dtbo
+	$(HOST_DIR)/bin/linux-dtc $(@D)/recalbox-official-hardware/i2c0custom-pi5-overlay.dts -o $(@D)/recalbox-official-hardware/i2c0custom-pi5.dtbo
+	$(HOST_DIR)/bin/linux-dtc $(@D)/recalbox-official-hardware/i2c0custom-overlay.dts -o $(@D)/recalbox-official-hardware/i2c0custom.dtbo
 endef
 
 define RECALBOX_HARDWARE_INSTALL_IMAGE_CMDS_PI
 	$(INSTALL) -D -m 0644 $(@D)/retroflag-case.dtbo $(BINARIES_DIR)/boot-data/overlays/retroflag-case.dtbo
 	$(INSTALL) -D -m 0644 $(@D)/recalbox-gpicase1.dtbo $(BINARIES_DIR)/boot-data/overlays/recalbox-gpicase1.dtbo
 	$(INSTALL) -D -m 0644 $(@D)/recalbox-gpicase2w.dtbo $(BINARIES_DIR)/boot-data/overlays/recalbox-gpicase2w.dtbo
+	$(INSTALL) -D -m 0644 $(@D)/recalbox-official-hardware/i2c0custom-pi5.dtbo $(BINARIES_DIR)/rpi-firmware/overlays/i2c0custom-pi5.dtbo
+	$(INSTALL) -D -m 0644 $(@D)/recalbox-official-hardware/i2c0custom.dtbo $(BINARIES_DIR)/rpi-firmware/overlays/i2c0custom.dtbo
+	$(INSTALL) -D -m 0744 $(@D)/recalbox-official-hardware/S03recalbox-official-harware-detector $(TARGET_DIR)/etc/init.d/
 endef
 
 ifeq ($(BR2_PACKAGE_RECALBOX_RPI_ANY),y)
