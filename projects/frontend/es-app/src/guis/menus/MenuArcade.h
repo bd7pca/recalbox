@@ -53,13 +53,13 @@ class MenuArcade : public Menu
      * ISwitchChanged implementation
      */
 
-    void MenuSwitchChanged(int id, bool& status) override;
+    void MenuSwitchChanged(const ItemSwitch& item, bool& status, int id) override;
 
     /*
      * IMultiSelectorChanged<String> implementation
      */
 
-    void MenuMultiChanged(int id, int index, const String::List& value) override;
+    void MenuMultiChanged(const ItemSelectorBase<String>& item, int id, int index, const String::List& value) override;
 
     /*
      * ISubMenuSelected implementation

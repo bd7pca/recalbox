@@ -33,8 +33,9 @@ void MenuKodiSettings::BuildMenuItems()
   AddSwitch(_("START KODI WITH X"), RecalboxConf::Instance().GetKodiXButton(), (int)Components::ButtonX, this, _(MENUMESSAGE_ADVANCED_KODI_X_HELP_MSG));
 }
 
-void MenuKodiSettings::MenuSwitchChanged(int id, bool& status)
+void MenuKodiSettings::MenuSwitchChanged(const ItemSwitch& item, bool& status, int id)
 {
+  (void)item;
   switch((Components)id)
   {
     case Components::Enabled: RecalboxConf::Instance().SetKodiEnabled(status).Save(); break;
@@ -59,8 +60,9 @@ SelectorEntry<String>::List MenuKodiSettings::GetKodiResolutionsEntries()
   return result;
 }
 
-void MenuKodiSettings::MenuSingleChanged(int id, int index, const String& value)
+void MenuKodiSettings::MenuSingleChanged(const ItemSelectorBase<String>& item, int id, int index, const String& value)
 {
+  (void)item;
   (void)index;
   switch((Components)id)
   {

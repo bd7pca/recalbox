@@ -214,8 +214,9 @@ void MenuGamelistOptions::Modified(ISimpleGameListView* gamelistview, FileData& 
   gamelistview->setCursor(&game);
 }
 
-void MenuGamelistOptions::MenuSingleChanged(int id, int index, const unsigned int& value)
+void MenuGamelistOptions::MenuSingleChanged(const ItemSelectorBase<unsigned int>& item, int id, int index, const unsigned int& value)
 {
+  (void)item;
   (void)index;
   if ((Components)id == Components::JumpToLetter)
   {
@@ -239,8 +240,9 @@ void MenuGamelistOptions::MenuSingleChanged(int id, int index, const unsigned in
   }
 }
 
-void MenuGamelistOptions::MenuSingleChanged(int id, int index, const FileSorts::Sorts& value)
+void MenuGamelistOptions::MenuSingleChanged(const ItemSelectorBase<FileSorts::Sorts>& item, int id, int index, const FileSorts::Sorts& value)
 {
+  (void)item;
   (void)index;
   if ((Components)id == Components::Sorts)
   {
@@ -252,8 +254,9 @@ void MenuGamelistOptions::MenuSingleChanged(int id, int index, const FileSorts::
   }
 }
 
-void MenuGamelistOptions::MenuSingleChanged(int id, int index, const Regions::GameRegions& value)
+void MenuGamelistOptions::MenuSingleChanged(const ItemSelectorBase<Regions::GameRegions>& item, int id, int index, const Regions::GameRegions& value)
 {
+  (void)item;
   (void)index;
   if ((Components)id == Components::Regions)
     RecalboxConf::Instance().SetSystemRegionFilter(mSystem, value).Save();
@@ -330,8 +333,9 @@ void MenuGamelistOptions::SubMenuSelected(int id)
   }
 }
 
-void MenuGamelistOptions::MenuSwitchChanged(int id, bool& status)
+void MenuGamelistOptions::MenuSwitchChanged(const ItemSwitch& item, bool& status, int id)
 {
+  (void)item;
   switch((Components)id)
   {
     case Components::FlatFolders: RecalboxConf::Instance().SetSystemFlatFolders(mSystem, status).Save(); break;
@@ -389,8 +393,9 @@ void MenuGamelistOptions::MenuSwitchChanged(int id, bool& status)
   RefreshGameMenuContext();
 }
 
-void MenuGamelistOptions::MenuMultiChanged(int id, int index, const std::vector<RecalboxConf::GamelistDecoration>& value)
+void MenuGamelistOptions::MenuMultiChanged(const ItemSelectorBase<RecalboxConf::GamelistDecoration>& item, int id, int index, const std::vector<RecalboxConf::GamelistDecoration>& value)
 {
+  (void)item;
   (void)index;
   switch((Components)id)
   {

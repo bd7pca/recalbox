@@ -33,8 +33,9 @@ void MenuVirtualSystemPerGenre::BuildMenuItems()
   }
 }
 
-void MenuVirtualSystemPerGenre::MenuSwitchChanged(int id, bool& status)
+void MenuVirtualSystemPerGenre::MenuSwitchChanged(const ItemSwitch& item, bool& status, int id)
 {
+  (void)item;
   GameGenres genre = (GameGenres)id;
   String identifier = SystemManager::BuildGenreSystemName(genre);
   mGenres[identifier] = status;

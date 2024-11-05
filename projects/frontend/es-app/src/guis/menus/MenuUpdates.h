@@ -43,7 +43,7 @@ class MenuUpdates : public Menu
      * ISwitchChanged implementation
      */
 
-    void MenuSwitchChanged(int id, bool& status) override;
+    void MenuSwitchChanged(const ItemSwitch& item, bool& status, int id) override;
 
     /*
      * ISubMenuSelected implementation
@@ -55,7 +55,7 @@ class MenuUpdates : public Menu
      * IOptionListComponent<String> implementation
      */
 
-    void MenuSingleChanged(int id, int index, const RecalboxConf::UpdateType& value) override;
+    void MenuSingleChanged(const ItemSelectorBase<RecalboxConf::UpdateType>& item, int id, int index, const RecalboxConf::UpdateType& value) override;
 };
 
 

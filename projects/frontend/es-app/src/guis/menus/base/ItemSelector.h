@@ -335,14 +335,14 @@ template<typename T> class ItemSelectorBase : public ItemBase
           std::vector<T> list;
           for (const Entry& entry: mList) if (entry.mSelected) list.push_back(entry.mValue);
           if (mMultiInterface != nullptr)
-            mMultiInterface->MenuMultiChanged(mIdentifier, mLastSelectedIndex, list);
+            mMultiInterface->MenuMultiChanged(*this, mIdentifier, mLastSelectedIndex, list);
         }
       }
       else if (mSingleInterface != nullptr)
         for (const Entry& entry: mList)
           if (entry.mSelected)
             if (mSingleInterface != nullptr)
-              mSingleInterface->MenuSingleChanged(mIdentifier, mLastSelectedIndex, entry.mValue);
+              mSingleInterface->MenuSingleChanged(*this, mIdentifier, mLastSelectedIndex, entry.mValue);
     }
 
     // Label changed - Force this item to recalibrate

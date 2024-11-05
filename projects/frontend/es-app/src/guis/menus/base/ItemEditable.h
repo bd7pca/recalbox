@@ -48,10 +48,11 @@ class ItemEditable : public ItemBase
      * @brief Set new text
      * @param newText new string
      */
-    void SetText(const String& newText)
+    void SetText(const String& newText, bool callback)
     {
       mOriginalText = mEditedText = newText;
       mTextWidth = 0; // Allow right part to self calibrate
+      if (callback) Fire();
     }
 
     /*!

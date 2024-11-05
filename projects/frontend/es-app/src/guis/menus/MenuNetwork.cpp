@@ -69,8 +69,9 @@ MenuNetwork::~MenuNetwork()
   }
 }
 
-void MenuNetwork::MenuSingleChanged(int id, int index, const String& value)
+void MenuNetwork::MenuSingleChanged(const ItemSelectorBase<String>& item, int id, int index, const String& value)
 {
+  (void)item;
   if (mFillingList) return;
   if ((Components)id == Components::WifiSSID)
   {
@@ -217,7 +218,7 @@ void MenuNetwork::Completed(const NetworkOperation& parameter, const bool& resul
         // Refresh SSID List
         Completed(NetworkOperation::ScanSSID, true);
         // Refresh psk
-        mWifiKey->SetText(mWpsPSK);
+        mWifiKey->SetText(mWpsPSK, false);
 
         mWindow.displayMessage(_("WPS CONFIGURATION SUCCESSFUL!"));
       }
@@ -253,8 +254,9 @@ void MenuNetwork::MenuEditableChanged(ItemEditable& item, int id, const String& 
   }
 }
 
-void MenuNetwork::MenuSwitchChanged(int id, bool& status)
+void MenuNetwork::MenuSwitchChanged(const ItemSwitch& item, bool& status, int id)
 {
+  (void)item;
   (void)id;
   // Save state
   RecalboxConf::Instance().SetWifiEnabled(status).Save();
