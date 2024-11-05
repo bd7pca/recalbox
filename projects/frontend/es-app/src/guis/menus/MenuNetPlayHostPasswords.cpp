@@ -37,12 +37,13 @@ SelectorEntry<int>::List MenuNetPlayHostPasswords::GetPasswords()
   return list;
 }
 
-void MenuNetPlayHostPasswords::MenuSwitchChanged(int id, bool& state)
+void MenuNetPlayHostPasswords::MenuSwitchChanged(const ItemSwitch& item, bool& state, int id)
 {
+  (void)item;
   switch((Components)id)
   {
-    case Components::UseForPlayers: mConfiguration.SetNetplayPasswordUseForPlayer(state).Save(); break;
-    case Components::UseForViewers: mConfiguration.SetNetplayPasswordUseForViewer(state).Save(); break;
+    case Components::UseForPlayers: mConf.SetNetplayPasswordUseForPlayer(state).Save(); break;
+    case Components::UseForViewers: mConf.SetNetplayPasswordUseForViewer(state).Save(); break;
     case Components::LastForPlayers:
     case Components::LastForViewers:
     case Components::Start:
@@ -52,15 +53,16 @@ void MenuNetPlayHostPasswords::MenuSwitchChanged(int id, bool& state)
   }
 }
 
-void MenuNetPlayHostPasswords::MenuSingleChanged(int id, int index, const int& value)
+void MenuNetPlayHostPasswords::MenuSingleChanged(const ItemSelectorBase<int>& item, int id, int index, const int& value)
 {
+  (void)item;
   (void)index;
   switch((Components)id)
   {
     case Components::UseForPlayers:
     case Components::UseForViewers:break;
-    case Components::LastForPlayers: mConfiguration.SetNetplayPasswordLastForPlayer(value).Save(); break;
-    case Components::LastForViewers: mConfiguration.SetNetplayPasswordLastForViewer(value).Save(); break;
+    case Components::LastForPlayers: mConf.SetNetplayPasswordLastForPlayer(value).Save(); break;
+    case Components::LastForViewers: mConf.SetNetplayPasswordLastForViewer(value).Save(); break;
     case Components::Start:
     case Components::Cancel:
     case Components::EditPasswords:
@@ -76,8 +78,8 @@ void MenuNetPlayHostPasswords::MenuActionTriggered(ItemAction& item, int id)
     case Components::Start:
     {
       GameLinkedData data(RecalboxConf::Instance().GetNetplayPort(),
-                          mConfiguration.GetNetplayPasswords(mConfiguration.GetNetplayPasswordLastForPlayer()),
-                          mConfiguration.GetNetplayPasswords(mConfiguration.GetNetplayPasswordLastForViewer()));
+                          mConf.GetNetplayPasswords(mConf.GetNetplayPasswordLastForPlayer()),
+                          mConf.GetNetplayPasswords(mConf.GetNetplayPasswordLastForViewer()));
       ViewController::Instance().Launch(&mGame, data, Vector3f(), !ViewController::Instance().IsInVirtualSystem());
       break;
     }

@@ -40,8 +40,9 @@ SelectorEntry<String>::List MenuResolutionByEmulator::GetResolutionEntries()
   return result;
 }
 
-void MenuResolutionByEmulator::MenuSingleChanged(int id, int index, const String& value)
+void MenuResolutionByEmulator::MenuSingleChanged(const ItemSelectorBase<String>& item, int id, int index, const String& value)
 {
+  (void)item;
   (void)index;
   const SystemManager::List& systems = mSystemManager.AllSystems();
   if (value.empty()) RecalboxConf::Instance().DeleteSystemVideoMode(*systems[id]).Save();

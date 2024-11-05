@@ -3,74 +3,83 @@
 		MAIN MENU
 	-->
 	<menu id="Main" caption="MAIN MENU" animated="true">
+		<item id="RunKodi" icon="Kodi" caption="KODI MEDIA CENTER" help="Start kodi media player." if="kodi" />
 		<!--
             SYSTEM SETTINGS
         -->
-		<item id="RunKodi" icon="Kodi" caption="KODI MEDIA CENTER" help="Start kodi media player." if="kodi" />
-		<menu id="SystemSettings" icon="System" caption="SYSTEM SETTINGS" if="!bartop"
-			  help="Select the language for your recalbox, select an external drive to store your games and configurations, check your current version and the free space on your drive">
-			<item id="RecalboxVersion" caption="VERSION"
-			      help="Shows your current recalboxOS version." />
-			<item id="UsedShare" caption="SHARE USAGE"
-			      help="Show how much space is used on your SHARE partition, located either on the SDCARD or on an external drive. The information shows how much GB are used and how much GB your storage has overall (example 13GB/26GB)."/>
-			<item id="StorageDevice" caption="STORAGE DEVICE" reboot="true"
-			      help="Select an external drive to store your roms, saves, configurations etc.\nUse a FAT32 formatted drive. The system does not format the drive. On first boot, with this option enabled, recalbox will create a '/recalbox' folder with all system files inside." />
+		<menu id="SystemSettings" icon="System" caption="SYSTEM SETTINGS" if="!bartop" help="Select the language for your recalbox, select an external drive to store your games and configurations, check your current version and the free space on your drive">
+			<item id="RecalboxVersion" caption="VERSION" help="Shows your current recalboxOS version." />
+			<item id="UsedShare" caption="SHARE USAGE" help="Show how much space is used on your SHARE partition, located either on the SDCARD or on an external drive. The information shows how much GB are used and how much GB your storage has overall (example 13GB/26GB)."/>
+			<item id="StorageDevice" caption="STORAGE DEVICE" reboot="true" help="Select an external drive to store your roms, saves, configurations etc.\nUse a FAT32 formatted drive. The system does not format the drive. On first boot, with this option enabled, recalbox will create a '/recalbox' folder with all system files inside." />
 			<!-- INTERNAL MENU - STORAGE LIST -->
-			<menu id="DevicesList$" caption="FREE SHARE (FREE/TOTAL)" if="extradevices"
-			      help="Show a list of storage available on your system. Select a storage to access extra information and available actions." />
-			<item id="Language" caption="LANGUAGE" reboot="true"
-				  help="Select your language. A reboot is required to set this configuration active." />
-			<item id="TimeZone" caption="TIMEZONE" reboot="true"
-			      help="Allow to select the timezone to display dates and times in their local format."/>
-			<item id="Keyboard" caption="KEYBOARD" reboot="true"
-			      help="Select your keyboard layout." />
+			<menu id="DevicesList$" caption="FREE SHARE (FREE/TOTAL)" if="extradevices" help="Show a list of storage available on your system. Select a storage to access extra information and available actions." />
+			<item id="Language" caption="LANGUAGE" reboot="true" help="Select your language. A reboot is required to set this configuration active." />
+			<item id="TimeZone" caption="TIMEZONE" reboot="true" help="Allow to select the timezone to display dates and times in their local format."/>
+			<item id="Keyboard" caption="KEYBOARD" reboot="true" help="Select your keyboard layout." />
 		</menu>
-    	<menu id="Controllers" icon="Controllers" caption="CONTROLLER SETTINGS" if="!bartop"
-    		  help="Manage your recalbox updates. Select the update type. Activate update check.">
+    	<menu id="Controllers" icon="Controllers" caption="CONTROLLER SETTINGS" if="!bartop" help="Manage your recalbox updates. Select the update type. Activate update check.">
     	</menu>
-    	<menu id="RRGBD" icon="RRGBD" caption="RECALBOX RGB DUAL" if="crt and !bartop"
-    		  help="Recalbox RGB Dual options and configuration.">
+    	<menu id="RRGBD" icon="RRGBD" caption="RECALBOX RGB DUAL" if="crt and !bartop" help="Recalbox RGB Dual options and configuration.">
     	</menu>
-    	<menu id="Jamma" icon="RRGBD" caption="RECALBOX RGB JAMMA" if="jamma and !bartop"
-    		  help="Recalbox RGB Dual options and configuration.">
+    	<menu id="Jamma" icon="RRGBD" caption="RECALBOX RGB JAMMA" if="jamma and !bartop" help="Recalbox RGB Dual options and configuration.">
     	</menu>
-    	<menu id="UI" icon="UI" caption="USER INTERFACE SETTINGS" if="!bartop"
-    		  help="Configure your EmulationStation experience. Select transition types, help prompts, screensaver behavior. You can also deactivate the onscreen keyboard if you have a real keyboard plugged into your recalbox.\nIf you've added games since the last boot, you can also refresh the gamelist from this menu.">
+    	<menu id="UI" icon="UI" caption="USER INTERFACE SETTINGS" if="!bartop" help="Configure your EmulationStation experience. Select transition types, help prompts, screensaver behavior. You can also deactivate the onscreen keyboard if you have a real keyboard plugged into your recalbox.\nIf you've added games since the last boot, you can also refresh the gamelist from this menu.">
     	</menu>
-    	<menu id="Lists" icon="Lists" caption="SYSTEM-LIST &amp; GAMELIST SETTINGS" if="!bartop"
-    		  help="Configure system and gamelist filters and options">
+    	<menu id="Lists" icon="Lists" caption="SYSTEM-LIST &amp; GAMELIST SETTINGS" if="!bartop" help="Configure system and gamelist filters and options">
     	</menu>
-    	<menu id="InGame" icon="InGame" caption="IN-GAME SETTINGS"
-    		  help="Configure games display, ratio, filters (shaders), auto save and load and retroachievement account.">
+		<!--
+            IN-GAME SETTINGS
+        -->
+    	<menu id="InGame" icon="InGame" caption="IN-GAME SETTINGS" help="Configure games display, ratio, filters (shaders), auto save and load and retroachievement account.">
+			<header caption="FEATURES" />
+			<item id="Rewind" caption="REWIND" help="This option allows you to rewind the game if you get killed by a monster, or if you make any other mistake. Use the HOTKEY + LEFT command within the game to rewind." />
+			<item id="SoftPatching" caption="SOFTPATCHING" help="Choose strategy\n\nAUTO: auto apply default patch\n\nLAUNCH LAST: always launch the last one (can be modified in edit game menu)\n\nSELECT: choose manually which patch to apply. Default one or patches in [ROM_NAME]-patches directory\n\nDISABLED: never apply patch" />
+			<item id="ShowSaveStates" caption="SHOW SAVE STATES ON START" help="Show savestates on start will display available save states before launch a game." />
+			<item id="AutoSave" caption="AUTO SAVE/LOAD" help="Auto save the state when you quit a game, and auto load last saved state when you start a game." />
+			<item id="PressTwice" caption="PRESS TWICE TO QUIT GAME" help="Press twice the buttons to end the game and go back to main menu." />
+			<item id="SuperGameboyMode" caption="GAME BOY MODE" help="Set the Super GameBoy mode for GameBoy games." />
+			<header caption="GAMES RENDERING" />
+			<item id="GameRatio" caption="GAME RATIO" if="!(crt or jamma)" help="The game ratio is the ratio between image width and image height. Use AUTO to let the emulator choose the original game ratio, that will give you the best retrogaming experience." />
+			<item id="RecalboxOverlays" caption="RECALBOX OVERLAYS" help="On wide screens, display system images that wrap around emulated screen." />
+			<item id="Smooth" caption="SMOOTH GAMES" help="Smooth the game image. This option makes the image smoother, using bilinear filtering." />
+			<item id="IntegerScale" caption="INTEGER SCALE (PIXEL PERFECT)" if="!crt and !jamma" help="Integer scaling is scaling by a factor of a whole number, such as 2x, 3x, 4x, etc. This option scales the image up to the greatest integer scale below the set resolution. So for instance, if you set your fullscreen resolution to 1920x1080 and enable integer scaling, it will only scale a 320x240 image up to 1280x960, and leave black borders all around. This is to maintain a 1:1 pixel ratio with the original source image, so that pixels are not unevenly duplicated." />
+			<item id="IntegerScaleCrt" caption="HORIZONTAL INTEGER SCALE" if="crt and !jamma" help="Integer scaling is scaling by a factor of a whole number, such as 2x, 3x, 4x, etc. This option scales the image up to the greatest integer scale below the set resolution. So for instance, if you set your fullscreen resolution to 1920x1080 and enable integer scaling, it will only scale a 320x240 image up to 1280x960, and leave black borders all around. This is to maintain a 1:1 pixel ratio with the original source image, so that pixels are not unevenly duplicated." />
+			<item id="ShaderSet" caption="SHADERS SET" if="!crt" help="Shaders are like filters for the game rendering. You can select a shader set here, which is a collection of shaders selected for each system. You can also change the shader within the game with HOTKEY + L2 or HOTKEY + R2." />
+			<item id="AdvancedShaders" caption="ADVANCED SHADERS" if="!crt" help="Shaders are like filters for the game rendering. You can select a raw shader file here. This setting may be overloaded by shaderset if not definied to 'none'." />
+			<item id="HDMode" caption="HD MODE" if="!crt and (pcboard or pi5board)" help="Improves resolution on compatible 3d emulators. May have an impact on performance. (Dreamcast, Naomi, Atomiswave, Playstation, Saturn)" />
+			<item id="WideScreen" caption="WIDESCREEN (16/9)" if="!crt and (pcboard or pi5board or pi4board)" help="Enables 16:9 hacks for compatible emulators. May have an impact on performance. (Dreamcast, Naomi, Atomiswave, Snes, Megadrive)" />
+			<item id="VulkanDriver" caption="ENABLE VULKAN DRIVER" if="vulkan" help="Enable vulkan driver when available. Enabled by default on RPi4, RPi5, and PC. Set on OFF if Dreamcast, Naomi or Atomiswave stop running." />
+			<header caption="RETROACHIEVEMENTS SETTINGS" />
+			<item id="Retroachievements" caption="RETROACHIEVEMENTS" help="Enable or disable RetroAchievements in games." />
+			<item id="RetroachievementsHardcore" caption="HARDCORE MODE" help="Hardcore mode disables *all* savestate and rewind functions within the emulator: you will not be able to save and reload at any time. You will have to complete the game and get the achievements first time, just like on the original console. In reward for this, you will earn both the standard and the hardcore achievement, in effect earning double points! A regular game worth 400 points, is now worth 800 if you complete it on hardcore! For example: if you complete the game for 400 points, you then have the opportunity to earn another 400 on hardcore." />
+			<item id="RetroachievementsUsername" caption="USERNAME" help="Retroachievements user name." />
+			<item id="RetroachievementsPassword" caption="PASSWORD" help="Retroachievements password." />
+			<header caption="NETPLAY SETTINGS" />
+			<item id="Netplay" caption="NETPLAY" help="Enable or disable Netplay in games." />
+			<item id="NetplayNickname" caption="NICKNAME" help="Netplay user name. Do not use special characters!" />
+			<item id="NetplayPort" caption="PORT" help="Local port other players will connect to when hosting a Netplay session." />
+			<item id="NetplayRelay" caption="NETPLAY MITM" help="Enable or disable connections throught relay servers." />
+			<menu id="NetplayPasswords$" caption="PREDEFINED PASSWORDS" help="List of predefined passwords to use to protect access to your Netplay sessions." />
+			<item id="HashRoms" caption="HASH ROMS" help="Add hash of roms in your gamelists to have more accurate results in Netplay." />
+		</menu>
+    	<menu id="Arcade" icon="Arcade" caption="ARCADE SETTINGS" if="!bartop" help="Manage all arcade options.">
     	</menu>
-    	<menu id="Arcade" icon="Arcade" caption="ARCADE SETTINGS" if="!bartop"
-    		  help="Manage all arcade options.">
+    	<menu id="Tate" icon="Tate" caption="TATE SETTINGS" if="!bartop" help="Manage screen and game rotation options">
     	</menu>
-    	<menu id="Tate" icon="Tate" caption="TATE SETTINGS" if="!bartop"
-    		  help="Manage screen and game rotation options">
-    	</menu>
-    	<menu id="Advanced" icon="Advanced" caption="ADVANCED SETTINGS" if="!bartop"
-    		  help="Advanced settings. Please make sure you really know what you're doing, before changing any values in this menu.">
+    	<menu id="Advanced" icon="Advanced" caption="ADVANCED SETTINGS" if="!bartop" help="Advanced settings. Please make sure you really know what you're doing, before changing any values in this menu.">
 			<!--
                 KODI SETTINGS
             -->
-			<menu id="Kodi" caption="KODI MEDIA CENTER" if="kodi"
-				  help="Start kodi media player.">
-				<item id="EnableKodi" caption="ENABLE KODI"
-					  help="Enable or disable Kodi. If kodi is disabled, you won't be able to start it with the X button, or start it automatically at boot. The menu entry will be removed as well." />
-				<item id="KodiResolution" caption="KODI RESOLUTION"
-					  help="elect the resolution for Kodi interface and videos" />
-				<item id="KodiOnStartup" caption="RUN KODI ON STARTUP"
-					  help="Automatically start into Kodi on boot." />
-				<item id="KodiOnX" caption="START KODI WITH X BUTTON"
-					  help="Use the X button to start Kodi." />
+			<menu id="Kodi" caption="KODI MEDIA CENTER" if="kodi" help="Start kodi media player.">
+				<item id="EnableKodi" caption="ENABLE KODI" help="Enable or disable Kodi. If kodi is disabled, you won't be able to start it with the X button, or start it automatically at boot. The menu entry will be removed as well." />
+				<item id="KodiResolution" caption="KODI RESOLUTION" help="elect the resolution for Kodi interface and videos" />
+				<item id="KodiOnStartup" caption="RUN KODI ON STARTUP" help="Automatically start into Kodi on boot." />
+				<item id="KodiOnX" caption="START KODI WITH X BUTTON" help="Use the X button to start Kodi." />
 			</menu>
     	</menu>
-    	<menu id="Sound" icon="Sound" caption="SOUND SETTINGS"
-    		  help="Configure the sound options of your recalbox.">
+    	<menu id="Sound" icon="Sound" caption="SOUND SETTINGS" help="Configure the sound options of your recalbox.">
     	</menu>
-    	<menu id="Network" icon="Network" caption="NETWORK SETTINGS" if="!bartop"
-    		  help="Configure the network options of your recalbox.\nCheck your network status and IP address, set the hostname and configure the WIFI.">
+    	<menu id="Network" icon="Network" caption="NETWORK SETTINGS" if="!bartop" help="Configure the network options of your recalbox.\nCheck your network status and IP address, set the hostname and configure the WIFI.">
     	</menu>
     	<menu id="Scraper" icon="Scraper" caption="SCRAPER" if="!bartop"
     		  help="Get informations and visual for your games. The scraper downloads metadata and visuals for your games from different servers and enhances the user experience in EmulationStation completely.">
@@ -93,10 +102,8 @@
 			<item id="ScrapeOptionUsername" caption="USERNAME" help="user name for the selected scraper" grayedHelp="Username not required for the selected scraper" />
 			<item id="ScrapeOptionPassword" caption="PASSWORD" help="password for the selected scraper" grayedHelp="Password not required for the selected scraper" />
 		</menu>
-    	<item id="CheckBios" icon="Bios" caption="BIOS CHECKING" if="!bartop"
-    		  help="Scan and check all your BIOS files and report everything in a comprehensive way." />
-    	<menu id="Download" icon="Download" caption="DOWNLOAD CONTENTS" if="!bartop"
-    		  help="Download various free games and free contents!">
+    	<item id="CheckBios" icon="Bios" caption="BIOS CHECKING" if="!bartop" help="Scan and check all your BIOS files and report everything in a comprehensive way." />
+    	<menu id="Download" icon="Download" caption="DOWNLOAD CONTENTS" if="!bartop" help="Download various free games and free contents!">
     	</menu>
     	<item id="ShowLicense" icon="License" caption="OPEN-SOURCE LICENSE" help="Shows the Recalbox license." />
     	<menuref id="Quit" />
@@ -105,12 +112,9 @@
 		QUIT MENU
 	-->
 	<menu id="Quit" icon="Quit" caption="QUIT" help="Shows the quit menu to reboot or shutdown Recalbox.">
-    	<item id="Shutdown" icon="Shutdown" caption="SHUTDOWN RECALBOX" if="shutdownmenu"
-    	      help="Shutdown Recalbox. All pending operations are completed before Recalbox is switched off" />
-    	<item id="FastShutdown" icon="FastShutdown" caption="FAST SHUTDOWN RECALBOX" if="shutdownmenu"
-    	      help="Quickly shutdown Recalbox. All pending operations are ignored and no change is saved!" />
-    	<item id="Restart" icon="Restart" caption="RESTART RECALBOX"
-    	      help="Reboot Recalbox. All pending operations are completed before Recalbox restarts" />
+    	<item id="Shutdown" icon="Shutdown" caption="SHUTDOWN RECALBOX" if="shutdownmenu" help="Shutdown Recalbox. All pending operations are completed before Recalbox is switched off" />
+    	<item id="FastShutdown" icon="FastShutdown" caption="FAST SHUTDOWN RECALBOX" if="shutdownmenu" help="Quickly shutdown Recalbox. All pending operations are ignored and no change is saved!" />
+    	<item id="Restart" icon="Restart" caption="RESTART RECALBOX" help="Reboot Recalbox. All pending operations are completed before Recalbox restarts" />
 	</menu>
 	<!--
 		QUICK MENU TO CHOOSE BETWEEN KODI & NETPLAY LOBBY
@@ -120,3 +124,4 @@
 		<item id="OpenLobby" caption="NETPLAY LOBBY" />
 	</menu>
 </menus>
+

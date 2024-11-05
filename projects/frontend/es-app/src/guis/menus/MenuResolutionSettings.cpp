@@ -54,8 +54,9 @@ SelectorEntry<String>::List MenuResolutionSettings::GetFrontEndResolutionEntries
   return result;
 }
 
-void MenuResolutionSettings::MenuSingleChanged(int id, int index, const String& value)
+void MenuResolutionSettings::MenuSingleChanged(const ItemSelectorBase<String>& item, int id, int index, const String& value)
 {
+  (void)item;
   (void)index;
   switch((Components)id)
   {

@@ -49,12 +49,12 @@ class MenuScreensavers : public Menu
      * IOptionListComponent<String> implementation
      */
 
-    void MenuSingleChanged(int id, int index, const RecalboxConf::Screensaver& value) override;
+    void MenuSingleChanged(const ItemSelectorBase<RecalboxConf::Screensaver>& item, int id, int index, const RecalboxConf::Screensaver& value) override;
 
     /*
      * IOptionListMultiComponent<String> implementation
      */
 
-    void MenuMultiChanged(int id, int index, const String::List& value) override;
+    void MenuMultiChanged(const ItemSelectorBase<String>& item, int id, int index, const std::vector<String>& value) override;
 };
 

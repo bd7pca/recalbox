@@ -5,9 +5,9 @@
 // http://www.recalbox.com
 //
 
-#include <guis/menus/MenuRetroAchievements.h>
-#include <utils/locale/LocaleHelper.h>
-#include <guis/MenuMessages.h>
+#include "MenuRetroAchievements.h"
+#include "utils/locale/LocaleHelper.h"
+#include "guis/MenuMessages.h"
 
 MenuRetroAchievements::MenuRetroAchievements(WindowManager& window)
   : Menu(window, _("RETROACHIEVEMENTS SETTINGS"))
@@ -36,8 +36,9 @@ void MenuRetroAchievements::MenuEditableChanged(ItemEditable& item, int id, cons
   else if ((Components)id == Components::Password) RecalboxConf::Instance().SetRetroAchievementPassword(text).Save();
 }
 
-void MenuRetroAchievements::MenuSwitchChanged(int id, bool& status)
+void MenuRetroAchievements::MenuSwitchChanged(const ItemSwitch& item, bool& status, int id)
 {
+  (void)item;
   if ((Components)id == Components::Enabled) RecalboxConf::Instance().SetRetroAchievementOnOff(status).Save();
   else if ((Components)id == Components::Hardcore) RecalboxConf::Instance().SetRetroAchievementHardcore(status).Save();
 }

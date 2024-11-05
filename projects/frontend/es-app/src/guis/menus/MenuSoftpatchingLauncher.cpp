@@ -50,8 +50,9 @@ SelectorEntry<Path>::List MenuSoftpatchingLauncher::GetPatchesEntries()
   return list;
 }
 
-void MenuSoftpatchingLauncher::MenuSingleChanged(int id, int index, const Path& value)
+void MenuSoftpatchingLauncher::MenuSingleChanged(const ItemSelectorBase<Path>& item, int id, int index, const Path& value)
 {
+  (void)item;
   (void)index;
   if ((Components)id == Components::Patch)
     mGame.Metadata().SetLastPatch(value);

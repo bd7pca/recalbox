@@ -6,7 +6,7 @@
 //
 #pragma once
 
-#include <guis/menus/base/Menu.h>
+#include "guis/menus/base/Menu.h"
 
 class MenuRetroAchievements : public Menu
                             , private IEditableChanged
@@ -41,7 +41,7 @@ class MenuRetroAchievements : public Menu
      * ISwitchChanged implementation
      */
 
-    void MenuSwitchChanged(int id, bool& status) override;
+    void MenuSwitchChanged(const ItemSwitch& item, bool& status, int id) override;
 };
 
 

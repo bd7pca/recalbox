@@ -82,12 +82,12 @@ class MenuUserInterface : public Menu
      * ISwitchChanged implementation
      */
 
-    void MenuSwitchChanged(int id, bool& status) override;
+    void MenuSwitchChanged(const ItemSwitch& item, bool& status, int id) override;
 
     /*
      * ISingleSelectorChanged<SystemSorting> implementation
      */
 
-    void MenuSingleChanged(int id, int index, const SystemSorting& value) override;
+    void MenuSingleChanged(const ItemSelectorBase<SystemSorting>& item, int id, int index, const SystemSorting& value) override;
 };
 

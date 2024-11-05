@@ -305,8 +305,9 @@ SelectorEntry<CrtScanlines>::List MenuCRT::GetScanlinesEntries()
   return list;
 }
 
-void MenuCRT::MenuSingleChanged(int id, int index, const CrtAdapterType& value)
+void MenuCRT::MenuSingleChanged(const ItemSelectorBase<CrtAdapterType>& item, int id, int index, const CrtAdapterType& value)
 {
+  (void)item;
   (void)index;
   if ((Components)id == Components::CRTDac)
   {
@@ -324,8 +325,9 @@ void MenuCRT::MenuSingleChanged(int id, int index, const CrtAdapterType& value)
   }
 }
 
-void MenuCRT::MenuSingleChanged(int id, int index, const CrtScanlines& value)
+void MenuCRT::MenuSingleChanged(const ItemSelectorBase<CrtScanlines>& item, int id, int index, const CrtScanlines& value)
 {
+  (void)item;
   (void)index;
   if ((Components)id == Components::ScanlinesOn31kHz)
   {
@@ -333,8 +335,9 @@ void MenuCRT::MenuSingleChanged(int id, int index, const CrtScanlines& value)
   }
 }
 
-void MenuCRT::MenuSingleChanged(int id, int index, const String& value)
+void MenuCRT::MenuSingleChanged(const ItemSelectorBase<String>& item, int id, int index, const String& value)
 {
+  (void)item;
   (void)index;
   if ((Components)id == Components::EsResolution)
   {
@@ -374,8 +377,9 @@ void MenuCRT::MenuSingleChanged(int id, int index, const String& value)
   }
 }
 
-void MenuCRT::MenuSingleChanged(int id, int index, const ICrtInterface::HorizontalFrequency &value)
+void MenuCRT::MenuSingleChanged(const ItemSelectorBase<ICrtInterface::HorizontalFrequency>& item, int id, int index, const ICrtInterface::HorizontalFrequency &value)
 {
+  (void)item;
   (void)index;
   if ((Components)id == Components::JammaScreenType)
   {
@@ -406,8 +410,9 @@ void MenuCRT::MenuSingleChanged(int id, int index, const ICrtInterface::Horizont
   }
 }
 
-void MenuCRT::MenuSwitchChanged(int id, bool& status)
+void MenuCRT::MenuSwitchChanged(const ItemSwitch& item, bool& status, int id)
 {
+  (void)item;
   if ((Components)id == Components::GameRegion)
     CrtConf::Instance().SetSystemCRTGameRegionSelect(status).Save();
   if ((Components)id == Components::GameResolution)

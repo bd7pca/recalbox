@@ -44,16 +44,16 @@ class MenuBootSettings : public Menu
     SelectorEntry<String>::List GetSystemEntries();
 
     /*
-     * IOptionListComponent<Overclocking> implementation
+     * IOptionListComponent<String> implementation
      */
 
-    void MenuSingleChanged(int id, int index, const String& value) override;
+    void MenuSingleChanged(const ItemSelectorBase<String>& item, int id, int index, const String& value) override;
 
     /*
      * ISwitchChanged implementation
      */
 
-    void MenuSwitchChanged(int id, bool& status) override;
+    void MenuSwitchChanged(const ItemSwitch& item, bool& status, int id) override;
 };
 
 
