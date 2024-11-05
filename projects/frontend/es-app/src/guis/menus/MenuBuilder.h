@@ -21,10 +21,9 @@ class MenuBuilder : public Menu
      * @param definition Menu definition
      * @param menuProcessor Menu event processor
      */
-    MenuBuilder(WindowManager& window, MenuProvider& provider, MenuProcessor& processor, const MenuDefinition& definition, IGlobalVariableResolver& resolver)
+    MenuBuilder(WindowManager& window, MenuProvider& provider, const MenuDefinition& definition, IGlobalVariableResolver& resolver)
       : Menu(window, definition.mCaption, String::Empty, definition.mAnimated)
       , mProvider(provider)
-      , mProcessor(processor)
       , mResolver(resolver)
       , mDefinition(definition)
     {}
@@ -56,12 +55,10 @@ class MenuBuilder : public Menu
   private:
     //! Provider
     MenuProvider& mProvider;
-    //! Provider
-    MenuProcessor& mProcessor;
     //! Global resolver
     IGlobalVariableResolver& mResolver;
     //!< Definition
-    const MenuDefinition& mDefinition;
+    const MenuDefinition mDefinition;
 
     //! Menu map: menu item to item definition
     HashMap<ItemBase*, const ItemDefinition*> mItemsLinks;

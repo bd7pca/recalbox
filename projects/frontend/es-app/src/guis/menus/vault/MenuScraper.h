@@ -4,10 +4,10 @@
 
 #pragma once
 
-#include <guis/menus/base/Menu.h>
-#include <systems/SystemManager.h>
-#include <scraping/ScraperTools.h>
-#include <scraping/ScraperFactory.h>
+#include "guis/menus/base/Menu.h"
+#include "systems/SystemManager.h"
+#include "scraping/ScraperTools.h"
+#include "scraping/ScraperFactory.h"
 
 class MenuScraper : public Menu
                   , private ISingleSelectorChanged<ScraperNameOptions>
@@ -52,19 +52,19 @@ class MenuScraper : public Menu
      * ISingleSelectorChanged<ScraperNameOptions> implementation
      */
 
-    void MenuSingleChanged(int id, int index, const ScraperNameOptions& value) final;
+    void MenuSingleChanged(const ItemSelectorBase<ScraperNameOptions>& item, int id, int index, const ScraperNameOptions& value) final;
 
     /*
      * ISingleSelectorChanged<ScraperFactory::ScraperType> implementation
      */
 
-    void MenuSingleChanged(int id, int index, const ScraperType& value) final;
+    void MenuSingleChanged(const ItemSelectorBase<ScraperType>& item, int id, int index, const ScraperType& value) final;
 
     /*
      * ISwitchChanged implementation
      */
 
-    void MenuSwitchChanged(int id, bool& status) final;
+    void MenuSwitchChanged(const ItemSwitch& item, bool& status, int id) final;
 
     /*
      * IActionInterface

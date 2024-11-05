@@ -2,17 +2,17 @@
 // Created by gugue_u on 03/01/2021.
 //
 
-#include <guis/menus/MenuScraper.h>
-#include <utils/locale/LocaleHelper.h>
-#include <guis/MenuMessages.h>
-#include <scraping/ScraperFactory.h>
-#include <scraping/ScraperTools.h>
-#include <guis/GuiScraperRun.h>
-#include <guis/GuiMsgBox.h>
-#include "MenuNetwork.h"
-#include "MenuScreenScraperOptions.h"
-#include <emulators/run/GameRunner.h>
-#include <patreon/PatronInfo.h>
+#include "MenuScraper.h"
+#include "utils/locale/LocaleHelper.h"
+#include "guis/MenuMessages.h"
+#include "scraping/ScraperFactory.h"
+#include "scraping/ScraperTools.h"
+#include "guis/GuiScraperRun.h"
+#include "guis/GuiMsgBox.h"
+#include "guis/menus/MenuNetwork.h"
+#include "guis/menus/MenuScreenScraperOptions.h"
+#include "emulators/run/GameRunner.h"
+#include "patreon/PatronInfo.h"
 
 MenuScraper::MenuScraper(WindowManager& window, SystemManager& systemManager)
   : Menu(window, _("SCRAPER")),
@@ -76,15 +76,17 @@ SelectorEntry<SystemData*>::List MenuScraper::GetSystemsEntries()
   return list;
 }
 
-void MenuScraper::MenuSingleChanged(int id, int index, const ScraperType& value)
+void MenuScraper::MenuSingleChanged(const ItemSelectorBase<ScraperType>& item, int id, int index, const ScraperType& value)
 {
+  (void)item;
   (void)index;
   if ((Components)id == Components::Scraper)
     RecalboxConf::Instance().SetScraperSource(value).Save();
 }
 
-void MenuScraper::MenuSingleChanged(int id, int index, const ScraperNameOptions & value)
+void MenuScraper::MenuSingleChanged(const ItemSelectorBase<ScraperNameOptions>& item, int id, int index, const ScraperNameOptions & value)
 {
+  (void)item;
   (void)index;
   if ((Components)id == Components::ScrapeNameFrom)
     RecalboxConf::Instance().SetScraperNameOptions(value).Save();
@@ -120,8 +122,9 @@ void MenuScraper::MenuActionTriggered(ItemAction& item, int id)
   }
 }
 
-void MenuScraper::MenuSwitchChanged(int id, bool& status)
+void MenuScraper::MenuSwitchChanged(const ItemSwitch& item, bool& status, int id)
 {
+  (void)item;
   if ((Components)id == Components::ScraperAuto)
     RecalboxConf::Instance().SetScraperAuto(status).Save();
 }

@@ -121,8 +121,9 @@ void MenuUserInterface::MenuSliderMoved(int id, float value)
     }
 }
 
-void MenuUserInterface::MenuSwitchChanged(int id, bool& status)
+void MenuUserInterface::MenuSwitchChanged(const ItemSwitch& item, bool& status, int id)
 {
+  (void)item;
   SystemData* systemData = ViewController::Instance().CurrentSystem();
 
   switch((Components)id)
@@ -154,9 +155,9 @@ void MenuUserInterface::MenuSwitchChanged(int id, bool& status)
   }
 }
 
-
-void MenuUserInterface::MenuSingleChanged(int id, int index, const SystemSorting& value)
+void MenuUserInterface::MenuSingleChanged(const ItemSelectorBase<SystemSorting>& item, int id, int index, const SystemSorting& value)
 {
+  (void)item;
   (void)index;
   (void)id;
   RecalboxConf::Instance().SetSystemSorting(value).Save();

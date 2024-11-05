@@ -8,13 +8,13 @@
 #include "MenuGameSettings.h"
 #include "MenuNetplay.h"
 #include "MenuRetroAchievements.h"
-#include "MenuTools.h"
+#include "guis/menus/MenuTools.h"
 #include "guis/GuiMsgBox.h"
 #include "views/MenuFilter.h"
-#include <LibretroRatio.h>
-#include <guis/MenuMessages.h>
-#include <systems/SystemManager.h>
-#include <guis/menus/base/ItemSwitch.h>
+#include "LibretroRatio.h"
+#include "guis/MenuMessages.h"
+#include "systems/SystemManager.h"
+#include "guis/menus/base/ItemSwitch.h"
 
 MenuGameSettings::MenuGameSettings(WindowManager& window, SystemManager& systemManager)
   : Menu(window, _("GAMES SETTINGS"))
@@ -99,6 +99,17 @@ SelectorEntry<String>::List MenuGameSettings::GetRatioEntries()
   return list;
 }
 
+SelectorEntry<String>::List MenuGameSettings::GetShaderPresetsEntries()
+{
+  return SelectorEntry<String>::List
+    {
+      { _("NONE"), "none" },
+      { _("CRT CURVED"), "crtcurved" },
+      { _("SCANLINES"), "scanlines" },
+      { _("RETRO"), "retro" },
+    };
+}
+
 SelectorEntry<String>::List MenuGameSettings::GetShadersEntries()
 {
   SelectorEntry<String>::List list;
@@ -130,17 +141,6 @@ SelectorEntry<RecalboxConf::SoftPatching>::List MenuGameSettings::GetSoftpatchin
   };
 }
 
-SelectorEntry<String>::List MenuGameSettings::GetShaderPresetsEntries()
-{
-  return SelectorEntry<String>::List
-  {
-    { _("NONE"), "none" },
-    { _("CRT CURVED"), "crtcurved" },
-    { _("SCANLINES"), "scanlines" },
-    { _("RETRO"), "retro" },
-  };
-}
-
 void MenuGameSettings::SubMenuSelected(int id)
 {
   if ((Components)id == Components::RetroAchivements) mWindow.pushGui(new MenuRetroAchievements(mWindow));
@@ -148,15 +148,17 @@ void MenuGameSettings::SubMenuSelected(int id)
 }
 
 
-void MenuGameSettings::MenuSingleChanged(int id, int index, const RecalboxConf::SoftPatching& value)
+void MenuGameSettings::MenuSingleChanged(const ItemSelectorBase<RecalboxConf::SoftPatching>& item, int id, int index, const RecalboxConf::SoftPatching& value)
 {
+  (void)item;
   (void)index;
   if ((Components)id == Components::Softpatching)
     RecalboxConf::Instance().SetGlobalSoftpatching(value).Save();
 }
 
-void MenuGameSettings::MenuSingleChanged(int id, int index, const String& value)
+void MenuGameSettings::MenuSingleChanged(const ItemSelectorBase<String>& item, int id, int index, const String& value)
 {
+  (void)item;
   (void)index;
   switch((Components)id)
   {
@@ -190,8 +192,9 @@ void MenuGameSettings::MenuSingleChanged(int id, int index, const String& value)
   }
 }
 
-void MenuGameSettings::MenuSwitchChanged(int id, bool& status)
+void MenuGameSettings::MenuSwitchChanged(const ItemSwitch& item, bool& status, int id)
 {
+  (void)item;
   switch((Components)id)
   {
     case Components::Smooth: RecalboxConf::Instance().SetGlobalSmooth(status).Save(); break;
