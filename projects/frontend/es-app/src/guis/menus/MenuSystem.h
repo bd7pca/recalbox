@@ -90,13 +90,13 @@ class MenuSystem : public Menu
      * IOptionListComponent<String> implementation
      */
 
-    void MenuSingleChanged(int id, int index, const String& value) override;
+    void MenuSingleChanged(const ItemSelectorBase<String>& item, int id, int index, const String& value) override;
 
     /*
      * IOptionListComponent<StorageDevices::Device> implementation
      */
 
-    void MenuSingleChanged(int id, int index, const StorageDevices::Device& value) override;
+    void MenuSingleChanged(const ItemSelectorBase<StorageDevices::Device>& item, int id, int index, const StorageDevices::Device& value) override;
 
     /*
      * ISubMenuSelected implementation

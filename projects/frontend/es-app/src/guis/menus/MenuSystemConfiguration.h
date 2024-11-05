@@ -76,13 +76,13 @@ class MenuSystemConfiguration : public Menu
      * ISingleSelectorChanged<String> implementation
      */
 
-    void MenuSingleChanged(int id, int index, const String& value) override;
+    void MenuSingleChanged(const ItemSelectorBase<String>& item, int id, int index, const String& value) override;
 
     /*
      * ISwitchChanged implementation
      */
 
-    void MenuSwitchChanged(int id, bool& status) override;
+    void MenuSwitchChanged(const ItemSwitch& item, bool& status, int id) override;
 };
 
 DEFINE_BITFLAG_ENUM(MenuSystemConfiguration::AdvancedMenuOptions, unsigned char)

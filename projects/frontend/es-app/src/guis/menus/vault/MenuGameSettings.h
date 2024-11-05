@@ -6,7 +6,7 @@
 //
 #pragma once
 
-#include <guis/menus/base/Menu.h>
+#include "guis/menus/base/Menu.h"
 
 // Forward declaration
 class SystemManager;
@@ -66,10 +66,10 @@ class MenuGameSettings : public Menu
     SelectorEntry<String>::List GetRatioEntries();
     //! Get Shaders List
     static SelectorEntry<String>::List GetShadersEntries();
-    //! Get Softpatching List
-    static SelectorEntry<RecalboxConf::SoftPatching>::List GetSoftpatchingEntries();
     //! Get shader sets List
     static SelectorEntry<String>::List GetShaderPresetsEntries();
+    //! Get Softpatching List
+    static SelectorEntry<RecalboxConf::SoftPatching>::List GetSoftpatchingEntries();
     //! Get shader sets List
     static SelectorEntry<String>::List GetSuperGameBoyEntries();
 
@@ -83,19 +83,19 @@ class MenuGameSettings : public Menu
      * IOptionListComponent<String> implementation
      */
 
-    void MenuSingleChanged(int id, int index, const String& value) override;
+    void MenuSingleChanged(const ItemSelectorBase<String>& item, int id, int index, const String& value) override;
 
     /*
      * IOptionListComponent<String> implementation
      */
 
-    void MenuSingleChanged(int id, int index, const RecalboxConf::SoftPatching& value) override;
+    void MenuSingleChanged(const ItemSelectorBase<RecalboxConf::SoftPatching>& item, int id, int index, const RecalboxConf::SoftPatching& value) override;
 
     /*
      * ISwitchChanged implementation
      */
 
-    void MenuSwitchChanged(int id, bool& status) override;
+    void MenuSwitchChanged(const ItemSwitch& item, bool& status, int id) override;
 };
 
 

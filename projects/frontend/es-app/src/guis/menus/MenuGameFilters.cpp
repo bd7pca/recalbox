@@ -38,8 +38,9 @@ void MenuGameFilters::BuildMenuItems()
   AddSwitch(_("HIDE NO GAMES"), RecalboxConf::Instance().GetHideNoGames(), (int)Components::NoGames, this, _(MENUMESSAGE_UI_HIDE_NO_GAMES_MSG));
 }
 
-void MenuGameFilters::MenuSwitchChanged(int id, bool& status)
+void MenuGameFilters::MenuSwitchChanged(const ItemSwitch& item, bool& status, int id)
 {
+  (void)item;
   switch((Components)id)
   {
     case Components::ShowOnlyLatestVersion:

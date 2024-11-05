@@ -163,8 +163,9 @@ SelectorEntry<Path>::List MenuGamelistGameOptions::GetPatchEntries()
   return list;
 }
 
-void MenuGamelistGameOptions::MenuSingleChanged(int id, int index, const String& value)
+void MenuGamelistGameOptions::MenuSingleChanged(const ItemSelectorBase<String>& item, int id, int index, const String& value)
 {
+  (void)item;
   (void)index;
   if ((Components)id == Components::Emulator)
   {
@@ -184,15 +185,17 @@ void MenuGamelistGameOptions::MenuSingleChanged(int id, int index, const String&
     mGame.Metadata().SetRatio(value);
 }
 
-void MenuGamelistGameOptions::MenuSingleChanged(int id, int index, const Path& value)
+void MenuGamelistGameOptions::MenuSingleChanged(const ItemSelectorBase<Path>& item, int id, int index, const Path& value)
 {
+  (void)item;
   (void)index;
   if ((Components)id == Components::Patch)
     mGame.Metadata().SetLastPatch(value);
 }
 
-void MenuGamelistGameOptions::MenuSingleChanged(int id, int index, const GameGenres& value)
+void MenuGamelistGameOptions::MenuSingleChanged(const ItemSelectorBase<GameGenres>& item, int id, int index, const GameGenres& value)
 {
+  (void)item;
   (void)index;
   if ((Components)id == Components::Genre)
     mGame.Metadata().SetGenreId(value);
@@ -207,8 +210,9 @@ void MenuGamelistGameOptions::MenuEditableChanged(ItemEditable& item, int id, co
     mGame.Metadata().SetDescription(text);
 }
 
-void MenuGamelistGameOptions::MenuSwitchChanged(int id, bool& status)
+void MenuGamelistGameOptions::MenuSwitchChanged(const ItemSwitch& item, bool& status, int id)
 {
+  (void)item;
   MetadataType updatedMetadata = MetadataType::None;
   switch((Components)id)
   {
@@ -268,10 +272,10 @@ void MenuGamelistGameOptions::ScrapingComplete(FileData& game, MetadataType chan
   (void)changedMetadata;
 
   // Refresh menu
-  if ((changedMetadata & MetadataType::Name) != 0) mName->SetText(game.Metadata().Name());
+  if ((changedMetadata & MetadataType::Name) != 0) mName->SetText(game.Metadata().Name(), false);
   if ((changedMetadata & MetadataType::Rating) != 0) mRating->SetValue(game.Metadata().Rating(), false);
   if ((changedMetadata & MetadataType::GenreId) != 0) mGenre->SetSelectedItemValue(game.Metadata().GenreId(), false);
-  if ((changedMetadata & MetadataType::Synopsis) != 0) mDescription->SetText(game.Metadata().Description());
+  if ((changedMetadata & MetadataType::Synopsis) != 0) mDescription->SetText(game.Metadata().Description(), false);
   if ((changedMetadata & MetadataType::Adult) != 0) mAdult->SetState(game.Metadata().Adult(), false);
   if ((changedMetadata & MetadataType::Rotation) != 0) mRotation->SetState(game.Metadata().Rotation() != RotationType::None, false);
 }

@@ -43,13 +43,13 @@ class MenuNetPlayHostPasswords : public Menu
      * ISwitchChanged impolementation
      */
 
-    void MenuSwitchChanged(int id, bool& state) final;
+    void MenuSwitchChanged(const ItemSwitch& item, bool& state, int id) final;
 
     /*
      * ISingleSelectorChanged<int> implementation
      */
 
-    void MenuSingleChanged(int id, int index, const int& value) final;
+    void MenuSingleChanged(const ItemSelectorBase<int>& item, int id, int index, const int& value) final;
 
     /*
      * IActionTriggered implementation

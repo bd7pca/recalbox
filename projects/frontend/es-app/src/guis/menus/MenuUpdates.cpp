@@ -53,8 +53,9 @@ SelectorEntry<RecalboxConf::UpdateType>::List MenuUpdates::GetUpdateTypeEntries(
   return list;
 }
 
-void MenuUpdates::MenuSwitchChanged(int id, bool& status)
+void MenuUpdates::MenuSwitchChanged(const ItemSwitch& item, bool& status, int id)
 {
+  (void)item;
   if ((Components)id == Components::Enable)
     RecalboxConf::Instance().SetUpdatesEnabled(status).Save();
 }
@@ -81,8 +82,9 @@ void MenuUpdates::SubMenuSelected(int id)
   }
 }
 
-void MenuUpdates::MenuSingleChanged(int id, int index, const RecalboxConf::UpdateType& value)
+void MenuUpdates::MenuSingleChanged(const ItemSelectorBase<RecalboxConf::UpdateType>& item, int id, int index, const RecalboxConf::UpdateType& value)
 {
+  (void)item;
   (void)index;
   if ((Components)id == Components::UpdateType)
     RecalboxConf::Instance().SetUpdateType(value);

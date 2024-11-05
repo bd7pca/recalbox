@@ -173,8 +173,9 @@ SelectorEntry<String>::List MenuSystem::GetKeyboardEntries()
   });
 }
 
-void MenuSystem::MenuSingleChanged(int id, int index, const String& value)
+void MenuSystem::MenuSingleChanged(const ItemSelectorBase<String>& item, int id, int index, const String& value)
 {
+  (void)item;
   (void)index;
   switch((Components)id)
   {
@@ -185,8 +186,9 @@ void MenuSystem::MenuSingleChanged(int id, int index, const String& value)
   }
 }
 
-void MenuSystem::MenuSingleChanged(int id, int index, const StorageDevices::Device& value)
+void MenuSystem::MenuSingleChanged(const ItemSelectorBase<StorageDevices::Device>& item, int id, int index, const StorageDevices::Device& value)
 {
+  (void)item;
   (void)index;
   switch((Components)id)
   {

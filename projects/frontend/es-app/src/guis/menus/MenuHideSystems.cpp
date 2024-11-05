@@ -23,8 +23,9 @@ void MenuHideSystems::BuildMenuItems()
     }
 }
 
-void MenuHideSystems::MenuSwitchChanged(int id, bool& status)
+void MenuHideSystems::MenuSwitchChanged(const ItemSwitch& item, bool& status, int id)
 {
+  (void)item;
   const SystemData* system = mGenres[id];
   RecalboxConf::Instance().SetSystemIgnore(*system, status).Save();
 }

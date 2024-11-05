@@ -101,8 +101,9 @@ SelectorEntry<String>::List MenuSystemConfiguration::GetShaderSetEntries()
   return list;
 }
 
-void MenuSystemConfiguration::MenuSingleChanged(int id, int index, const String& value)
+void MenuSystemConfiguration::MenuSingleChanged(const ItemSelectorBase<String>& item, int id, int index, const String& value)
 {
+  (void)item;
   (void)index;
   switch((Components)id)
   {
@@ -135,8 +136,9 @@ void MenuSystemConfiguration::MenuSingleChanged(int id, int index, const String&
   }
 }
 
-void MenuSystemConfiguration::MenuSwitchChanged(int id, bool& status)
+void MenuSystemConfiguration::MenuSwitchChanged(const ItemSwitch& item, bool& status, int id)
 {
+  (void)item;
   switch((Components)id)
   {
     case Components::Smooth: RecalboxConf::Instance().SetSystemSmooth(mSystem, status).Save(); break;

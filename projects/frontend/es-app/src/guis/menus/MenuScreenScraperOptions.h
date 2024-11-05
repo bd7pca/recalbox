@@ -79,35 +79,35 @@ class MenuScreenScraperOptions : public Menu
      * ISingleSelectorChanged<ScreenScraperEnums::ScreenScraperImageType> implementations
      */
 
-    void MenuSingleChanged(int id, int index, const ScreenScraperEnums::ScreenScraperImageType& value) override;
+    void MenuSingleChanged(const ItemSelectorBase<ScreenScraperEnums::ScreenScraperImageType>& item, int id, int index, const ScreenScraperEnums::ScreenScraperImageType& value) override;
 
     /*
      * ISingleSelectorChanged<ScreenScraperEnums::ScreenScraperVideoType> implementations
      */
 
-    void MenuSingleChanged(int id, int index, const ScreenScraperEnums::ScreenScraperVideoType& value) override;
+    void MenuSingleChanged(const ItemSelectorBase<ScreenScraperEnums::ScreenScraperVideoType>& item, int id, int index, const ScreenScraperEnums::ScreenScraperVideoType& value) override;
 
     /*
      * ISingleSelectorChanged<ScreenScraperEnums::ScreenScraperRegionPriority> implementations
      */
 
-    void MenuSingleChanged(int id, int index, const ScreenScraperEnums::ScreenScraperRegionPriority& value) override;
+    void MenuSingleChanged(const ItemSelectorBase<ScreenScraperEnums::ScreenScraperRegionPriority>& item, int id, int index, const ScreenScraperEnums::ScreenScraperRegionPriority& value) override;
 
     /*
      * ISingleSelectorChanged<Regions::GameRegions> implementations
      */
 
-    void MenuSingleChanged(int id, int index, const Regions::GameRegions& value) override;
+    void MenuSingleChanged(const ItemSelectorBase<Regions::GameRegions>& item, int id, int index, const Regions::GameRegions& value) override;
 
     /*
      * ISingleSelectorChanged<Languages> implementations
      */
 
-    void MenuSingleChanged(int id, int index, const Languages& value) override;
+    void MenuSingleChanged(const ItemSelectorBase<Languages>& item, int id, int index, const Languages& value) override;
 
     /*
      * ISwitchChanged implementation
      */
 
-    void MenuSwitchChanged(int id, bool& status) override;
+    void MenuSwitchChanged(const ItemSwitch& item, bool& status, int id) override;
 };

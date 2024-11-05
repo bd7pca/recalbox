@@ -33,5 +33,5 @@ class MenuHideSystems : public Menu
      */
 
     //! Switch component changed
-    void MenuSwitchChanged(int id, bool& status) override;
+    void MenuSwitchChanged(const ItemSwitch& item, bool& status, int id) override;
 };

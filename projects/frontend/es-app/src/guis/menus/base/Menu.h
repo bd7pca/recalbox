@@ -86,7 +86,7 @@ class Menu : public Gui
     //! Menu theme
     const MenuThemeData& mTheme;
     //! Configuration reference
-    RecalboxConf& mConfiguration;
+    RecalboxConf& mConf;
 
     /*
      * Work with items

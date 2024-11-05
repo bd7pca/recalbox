@@ -46,8 +46,9 @@ void MenuVirtualSystems::SubMenuSelected(int id)
     mWindow.pushGui(new MenuVirtualSystemPerGenre(mWindow, mSystemManager));
 }
 
-void MenuVirtualSystems::MenuSwitchChanged(int id, bool& status)
+void MenuVirtualSystems::MenuSwitchChanged(const ItemSwitch& item, bool& status, int id)
 {
+  (void)item;
   SystemManager::Visibility visibility = status ? SystemManager::Visibility::ShowAndSelect : SystemManager::Visibility::Hide;
   switch((Components)id)
   {

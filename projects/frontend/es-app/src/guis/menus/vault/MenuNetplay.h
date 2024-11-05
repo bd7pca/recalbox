@@ -6,9 +6,9 @@
 //
 #pragma once
 
-#include <guis/menus/base/Menu.h>
-#include <utils/os/system/IThreadPoolWorkerInterface.h>
-#include <guis/GuiWaitLongExecution.h>
+#include "guis/menus/base/Menu.h"
+#include "utils/os/system/IThreadPoolWorkerInterface.h"
+#include "guis/GuiWaitLongExecution.h"
 
 // Forward declaration
 class SystemManager;
@@ -82,13 +82,13 @@ class MenuNetplay : public Menu
      * IOptionListComponent implementation
      */
 
-    void MenuSingleChanged(int id, int index, const RecalboxConf::Relay& value) final;
+    void MenuSingleChanged(const ItemSelectorBase<RecalboxConf::Relay>& item, int id, int index, const RecalboxConf::Relay& value) final;
 
     /*
      * ISwitchChanged implementation
      */
 
-    void MenuSwitchChanged(int id, bool& status) final;
+    void MenuSwitchChanged(const ItemSwitch& item, bool& status, int id) final;
 
     /*
      * IActionTriggered implementation

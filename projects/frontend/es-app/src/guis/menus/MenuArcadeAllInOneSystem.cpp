@@ -22,8 +22,9 @@ void MenuArcadeAllInOneSystem::BuildMenuItems()
   AddSwitch(_("HIDE ORIGINAL SYSTEMS"), RecalboxConf::Instance().GetCollectionArcadeHideOriginals(), (int)Components::HideOriginals, this, _(MENUMESSAGE_UI_ARCADE_AIO_HIDEORIGINALS_MSG));
 }
 
-void MenuArcadeAllInOneSystem::MenuSwitchChanged(int id, bool& status)
+void MenuArcadeAllInOneSystem::MenuSwitchChanged(const ItemSwitch& item, bool& status, int id)
 {
+  (void)item;
   switch((Components)id)
   {
     case Components::ArcadeOnOff:

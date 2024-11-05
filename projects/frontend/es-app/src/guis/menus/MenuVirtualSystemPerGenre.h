@@ -32,7 +32,7 @@ class MenuVirtualSystemPerGenre : public Menu
     HashMap<String, bool> mGenres;
 
     //! Switch component changed
-    void MenuSwitchChanged(int id, bool& status) override;
+    void MenuSwitchChanged(const ItemSwitch& item, bool& status, int id) override;
 };
 
 

@@ -51,7 +51,7 @@ class MenuVirtualSystems : public Menu
      * ISwitchChanged implementation
      */
 
-    void MenuSwitchChanged(int id, bool& status) final;
+    void MenuSwitchChanged(const ItemSwitch& item, bool& status, int id) final;
 };
 
 

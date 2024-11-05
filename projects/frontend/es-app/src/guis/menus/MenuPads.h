@@ -122,24 +122,24 @@ class MenuPads : public Menu
      * IOptionListComponent<int> implementation
      */
 
-    void MenuSingleChanged(int id, int index, const int& value) override;
+    void MenuSingleChanged(const ItemSelectorBase<int>& item, int id, int index, const int& value) override;
 
     /*
      * IOptionListComponent<String> implementation
      */
 
-    void MenuSingleChanged(int id, int index, const String& value) override;
+    void MenuSingleChanged(const ItemSelectorBase<String>& item, int id, int index, const String& value) override;
 
     /*
      * IOptionListComponent<String> implementation
      */
 
-    void MenuSingleChanged(int id, int index, const RecalboxConf::PadOSDType& value) override;
+    void MenuSingleChanged(const ItemSelectorBase<RecalboxConf::PadOSDType>& item, int id, int index, const RecalboxConf::PadOSDType& value) override;
 
     /*
      * ISwitchChanged implementation
      */
-    void MenuSwitchChanged(int id, bool& status) override;
+    void MenuSwitchChanged(const ItemSwitch& item, bool& status, int id) override;
 };
 
 

@@ -96,8 +96,9 @@ SelectorEntry<ThemeSpec>::List MenuThemeOptions::GetThemeEntries()
   return list;
 }
 
-void MenuThemeOptions::MenuSingleChanged(int id, int index, const ThemeSpec& value)
+void MenuThemeOptions::MenuSingleChanged(const ItemSelectorBase<ThemeSpec>& item, int id, int index, const ThemeSpec& value)
 {
+  (void)item;
   (void)index;
   if ((Components)id == Components::Theme)
   {
@@ -106,8 +107,9 @@ void MenuThemeOptions::MenuSingleChanged(int id, int index, const ThemeSpec& val
   }
 }
 
-void MenuThemeOptions::MenuSingleChanged(int id, int index, const String& value)
+void MenuThemeOptions::MenuSingleChanged(const ItemSelectorBase<String>& item, int id, int index, const String& value)
 {
+  (void)item;
   (void)index;
   if ((Components)id == Components::Transition) RecalboxConf::Instance().SetThemeTransition(value).Save();
   else if ((Components)id == Components::Region)
@@ -123,8 +125,9 @@ void MenuThemeOptions::DoSwitchTheme(const Path& themePath)
   CheckCompatibility(Path(themePath), compatible, true);
 }
 
-void MenuThemeOptions::MenuSwitchChanged(int id, bool& status)
+void MenuThemeOptions::MenuSwitchChanged(const ItemSwitch& item, bool& status, int id)
 {
+  (void)item;
   if ((Components)id == Components::Carousel)
     RecalboxConf::Instance().SetThemeCarousel(status).Save();
 }
