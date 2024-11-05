@@ -56,14 +56,16 @@ void MenuScreensavers::MenuSliderMoved(int id, float value)
     RecalboxConf::Instance().SetScreenSaverTime((int)value).Save();
 }
 
-void MenuScreensavers::MenuSingleChanged(int id, int index, const RecalboxConf::Screensaver& value)
+void MenuScreensavers::MenuSingleChanged(const ItemSelectorBase<RecalboxConf::Screensaver>& item, int id, int index, const RecalboxConf::Screensaver& value)
 {
+  (void)item;
   (void)index;
   if ((Components)id == Components::Type) RecalboxConf::Instance().SetScreenSaverType(value).Save();
 }
 
-void MenuScreensavers::MenuMultiChanged(int id, int index, const String::List& value)
+void MenuScreensavers::MenuMultiChanged(const ItemSelectorBase<String>& item, int id, int index, const std::vector<String>& value)
 {
+  (void)item;
   (void)index;
   if ((Components)id == Components::SystemList)
   {

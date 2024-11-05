@@ -211,8 +211,9 @@ void MenuAdvancedSettings::ResetOverclock()
   mOverclock->SetSelectedItemValue(mDefaultOverclock, false);
 }
 
-void MenuAdvancedSettings::MenuSingleChanged(int id, int index, const Overclocking& value)
+void MenuAdvancedSettings::MenuSingleChanged(const ItemSelectorBase<Overclocking>& item, int id, int index, const Overclocking& value)
 {
+  (void)item;
   (void)index;
   if ((Components)id == Components::OverclockList)
   {
@@ -229,8 +230,9 @@ void MenuAdvancedSettings::MenuSingleChanged(int id, int index, const Overclocki
   }
 }
 
-void MenuAdvancedSettings::MenuSwitchChanged(int id, bool& status)
+void MenuAdvancedSettings::MenuSwitchChanged(const ItemSwitch& item, bool& status, int id)
 {
+  (void)item;
   switch ((Components)id)
   {
     case Components::DebugLogs:
@@ -390,8 +392,9 @@ SelectorEntry<String>::List MenuAdvancedSettings::GetCasesEntries()
   return list;
 }
 
-void MenuAdvancedSettings::MenuSingleChanged(int id, int index, const String& value)
+void MenuAdvancedSettings::MenuSingleChanged(const ItemSelectorBase<String>& item, int id, int index, const String& value)
 {
+  (void)item;
   (void)index;
   if ((Components)id == Components::Cases)
   {

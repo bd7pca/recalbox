@@ -53,8 +53,9 @@ SelectorEntry<String>::List MenuBootSettings::GetSystemEntries()
   return list;
 }
 
-void MenuBootSettings::MenuSingleChanged(int id, int index, const String& value)
+void MenuBootSettings::MenuSingleChanged(const ItemSelectorBase<String>& item, int id, int index, const String& value)
 {
+  (void)item;
   (void)index;
   if ((Components)id == Components::SelectedSystem)
   {
@@ -62,8 +63,9 @@ void MenuBootSettings::MenuSingleChanged(int id, int index, const String& value)
   }
 }
 
-void MenuBootSettings::MenuSwitchChanged(int id, bool& status)
+void MenuBootSettings::MenuSwitchChanged(const ItemSwitch& item, bool& status, int id)
 {
+  (void)item;
   switch((Components)id)
   {
     case Components::KodiAtStartup: RecalboxConf::Instance().SetKodiAtStartup(status).Save(); break;

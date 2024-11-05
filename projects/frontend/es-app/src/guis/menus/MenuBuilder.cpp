@@ -56,6 +56,14 @@ void MenuBuilder::RebootPending(WindowManager* window)
 
 bool MenuBuilder::EvaluateIdentifier(const String& identifier)
 {
+  bool isBeta =
+  #ifdef BETA
+    true
+  #else
+    false
+  #endif
+    ;
+
   if (identifier == "crt"         ) return mResolver.HasCrt();
   if (identifier == "jamma"       ) return mResolver.HasJamma();
   if (identifier == "overscan"    ) return mResolver.HasCrt() && !mResolver.HasJamma();
@@ -66,22 +74,30 @@ bool MenuBuilder::EvaluateIdentifier(const String& identifier)
   if (identifier == "vga"         ) return mResolver.IsVGA();
   if (identifier == "hd"          ) return mResolver.IsHD();
   if (identifier == "fhd"         ) return mResolver.IsFHD();
-  if (identifier == "virtual"     ) return mProcessor.System() != nullptr ? mProcessor.System()->IsVirtual() : false;
-  if (identifier == "arcade"      ) return mProcessor.System() != nullptr ? mProcessor.System()->IsArcade() : false;
-  if (identifier == "port"        ) return mProcessor.System() != nullptr ? mProcessor.System()->IsPorts() : false;
-  if (identifier == "console"     ) return mProcessor.System() != nullptr ? mProcessor.System()->Descriptor().Type() == SystemDescriptor::SystemType::Console : false;
-  if (identifier == "handheld"    ) return mProcessor.System() != nullptr ? mProcessor.System()->Descriptor().Type() == SystemDescriptor::SystemType::Handheld : false;
-  if (identifier == "computer"    ) return mProcessor.System() != nullptr ? mProcessor.System()->Descriptor().Type() == SystemDescriptor::SystemType::Computer : false;
-  if (identifier == "fantasy"     ) return mProcessor.System() != nullptr ? mProcessor.System()->Descriptor().Type() == SystemDescriptor::SystemType::Fantasy : false;
-  if (identifier == "engine"      ) return mProcessor.System() != nullptr ? mProcessor.System()->Descriptor().Type() == SystemDescriptor::SystemType::Engine : false;
-  if (identifier == "favorite"    ) return mProcessor.System() != nullptr ? mProcessor.System()->IsFavorite() : false;
-  if (identifier == "lastplayed"  ) return mProcessor.System() != nullptr ? mProcessor.System()->IsLastPlayed() : false;
+  if (identifier == "virtual"     ) return mProvider.System() != nullptr ? mProvider.System()->IsVirtual() : false;
+  if (identifier == "arcade"      ) return mProvider.System() != nullptr ? mProvider.System()->IsArcade() : false;
+  if (identifier == "port"        ) return mProvider.System() != nullptr ? mProvider.System()->IsPorts() : false;
+  if (identifier == "console"     ) return mProvider.System() != nullptr ? mProvider.System()->Descriptor().Type() == SystemDescriptor::SystemType::Console : false;
+  if (identifier == "handheld"    ) return mProvider.System() != nullptr ? mProvider.System()->Descriptor().Type() == SystemDescriptor::SystemType::Handheld : false;
+  if (identifier == "computer"    ) return mProvider.System() != nullptr ? mProvider.System()->Descriptor().Type() == SystemDescriptor::SystemType::Computer : false;
+  if (identifier == "fantasy"     ) return mProvider.System() != nullptr ? mProvider.System()->Descriptor().Type() == SystemDescriptor::SystemType::Fantasy : false;
+  if (identifier == "engine"      ) return mProvider.System() != nullptr ? mProvider.System()->Descriptor().Type() == SystemDescriptor::SystemType::Engine : false;
+  if (identifier == "favorite"    ) return mProvider.System() != nullptr ? mProvider.System()->IsFavorite() : false;
+  if (identifier == "lastplayed"  ) return mProvider.System() != nullptr ? mProvider.System()->IsLastPlayed() : false;
   if (identifier == "bartop"      ) return mResolver.IsBartopModeOrHigher();
   if (identifier == "nomenu"      ) return mResolver.IsNoMenuMode();
-  if (identifier == "kodi"        ) return RecalboxConf::Instance().GetKodiEnabled();
+  // All direct accesses below MUST be moved into the global resolver interface
+  if (identifier == "kodi"        ) return mConf.GetKodiEnabled();
   if (identifier == "shutdownmenu") return Case::CurrentCase().CanShutdownFromMenu();
-  if (identifier == "extradevices") return mProcessor.SystemManager().GetMountMonitor().AllMountPoints().size() > 1;
+  if (identifier == "extradevices") return mProvider.SystemManager().GetMountMonitor().AllMountPoints().size() > 1;
   if (identifier == "patron"      ) return PatronInfo::Instance().IsPatron();
+  if (identifier == "beta"        ) return isBeta;
+  if (identifier == "pcboard"     ) return ({ BoardType t = Board::Instance().GetBoardType(); t == BoardType::PCx64 || t == BoardType::PCx86; });
+  if (identifier == "pi02board"   ) return ({ BoardType t = Board::Instance().GetBoardType(); t == BoardType::Pi02; });
+  if (identifier == "pi3board"    ) return ({ BoardType t = Board::Instance().GetBoardType(); t == BoardType::Pi3 || t == BoardType::Pi3plus; });
+  if (identifier == "pi4board"    ) return ({ BoardType t = Board::Instance().GetBoardType(); t == BoardType::Pi4 || t == BoardType::Pi400; });
+  if (identifier == "pi5board"    ) return ({ BoardType t = Board::Instance().GetBoardType(); t == BoardType::Pi5; });
+  if (identifier == "vulcan"      ) return Board::Instance().HasVulkanSupport();
 
   { LOGT(LogDebug) << "[Theme] Unknown identifier " << identifier << ". False evaluation assumed."; }
   return false;
@@ -104,9 +120,9 @@ void MenuBuilder::BuildMenuItems()
         if (!menu->mCondition.empty() && !SimpleExpressionEvaluator(*this).Evaluate(menu->mCondition)) break;
         // Ok, create
         if (menu->mIcon != MenuThemeData::MenuIcons::Type::Unknown)
-          AddSubMenu(menu->mCaption, menu->mIcon, intID, &mProcessor, menu->mHelp, mProcessor.IsMenuUnselectable(item.mMenuId), menu->mUnselectableHelp);
+          AddSubMenu(menu->mCaption, menu->mIcon, intID, &mProvider, menu->mHelp, mProvider.IsMenuUnselectable(item.mMenuId), menu->mUnselectableHelp);
         else
-          AddSubMenu(menu->mCaption, intID, &mProcessor, menu->mHelp, mProcessor.IsMenuUnselectable(item.mMenuId), menu->mUnselectableHelp);
+          AddSubMenu(menu->mCaption, intID, &mProvider, menu->mHelp, mProvider.IsMenuUnselectable(item.mMenuId), menu->mUnselectableHelp);
         break;
       }
       case ItemDefinition::Type::Item:
@@ -135,10 +151,10 @@ void MenuBuilder::AddItem(const ItemDefinition& item)
   switch(item.mItemType)
   {
     // Version & platform
-    case MenuItemType::RecalboxVersion: { AddText(item, mProcessor.GetVersionString()); break; }
+    case MenuItemType::RecalboxVersion: { AddText(item, mProvider.GetVersionString()); break; }
     case MenuItemType::UsedShare:
     {
-      const StorageDevices::Device& share = mProcessor.StorageDevices().GetStorageDevices().front();
+      const StorageDevices::Device& share = mProvider.StorageDevices().GetStorageDevices().front();
       String text = (_F("{0} free of {1}") / share.HumanFree() / share.HumanSize())();
       AddBar(item, text, (float)share.Free / (float)share.Size, false);
       break;
@@ -147,57 +163,82 @@ void MenuBuilder::AddItem(const ItemDefinition& item)
     {
       // Storage device
       int currentIndex = 0;
-      SelectorEntry<StorageDevices::Device>::List list = mProcessor.GetStorageEntries(currentIndex);
+      SelectorEntry<StorageDevices::Device>::List list = mProvider.GetStorageEntries(currentIndex);
       if (!list.empty())
         AddList<StorageDevices::Device>(item, list, list[currentIndex].mValue, list[currentIndex].mValue, false);
       break;
     }
     case MenuItemType::DeviceList: break;
-    case MenuItemType::Language: { AddList<String>(item, mProcessor.GetCultureEntries(), RecalboxConf::Instance().GetSystemLanguage(), "en_US", false); break; }
-    case MenuItemType::TimeZone: { AddList<String>(item, mProcessor.GetTimeZones(), RecalboxConf::Instance().GetSystemLanguage(), "UTC", false); break; }
-    case MenuItemType::Keyboard: { AddList<String>(item, mProcessor.GetKeyboardEntries(), RecalboxConf::Instance().GetSystemKbLayout(), "us", false); break; }
+    case MenuItemType::Language: { AddList<String>(item, mProvider.GetCultureEntries(), mConf.GetSystemLanguage(), "en_US", false); break; }
+    case MenuItemType::TimeZone: { AddList<String>(item, mProvider.GetTimeZones(), mConf.GetSystemLanguage(), "UTC", false); break; }
+    case MenuItemType::Keyboard: { AddList<String>(item, mProvider.GetKeyboardEntries(), mConf.GetSystemKbLayout(), "us", false); break; }
     case MenuItemType::Shutdown: /* fallthrough to Restart */
     case MenuItemType::FastShutdown: /* fallthrough to Restart */
     case MenuItemType::Restart: { AddAction(item, "", true, false); break; }
     case MenuItemType::RunKodi: { AddAction(item, _("RUN"), true, false); break; }
     case MenuItemType::OpenLobby: { AddAction(item, _("OPEN"), true, false); break; }
-    case MenuItemType::EnableKodi: { AddSwitch(item, RecalboxConf::Instance().GetKodiEnabled(), false); break; }
-    case MenuItemType::KodiResolution: { AddList<String>(item, mProcessor.GetKodiResolutionsEntries(), !RecalboxConf::Instance().IsDefinedKodiVideoMode() ? String::Empty : RecalboxConf::Instance().GetKodiVideoMode(), String::Empty, false); break; }
-    case MenuItemType::KodiOnStartup: { AddSwitch(item, RecalboxConf::Instance().GetKodiAtStartup(), false); break; }
-    case MenuItemType::KodiOnX: { AddSwitch(item, RecalboxConf::Instance().GetKodiXButton(), false); break; }
+    case MenuItemType::EnableKodi: { AddSwitch(item, mConf.GetKodiEnabled(), false); break; }
+    case MenuItemType::KodiResolution: { AddList<String>(item, mProvider.GetKodiResolutionsEntries(), !mConf.IsDefinedKodiVideoMode() ? String::Empty : mConf.GetKodiVideoMode(), String::Empty, false); break; }
+    case MenuItemType::KodiOnStartup: { AddSwitch(item, mConf.GetKodiAtStartup(), false); break; }
+    case MenuItemType::KodiOnX: { AddSwitch(item, mConf.GetKodiXButton(), false); break; }
     case MenuItemType::CheckBios: { AddAction(item, "CHECK", true, false); break; }
     case MenuItemType::ShowLicense: { AddAction(item, "SHOW", true, false); break; }
-    case MenuItemType::ScrapeFrom: { AddList<ScraperType>(item, mProcessor.GetScrapersEntries(), RecalboxConf::Instance().GetScraperSource(), ScraperType::ScreenScraper, false); break; }
-    case MenuItemType::ScrapeAuto: { AddSwitch(item, RecalboxConf::Instance().GetScraperAuto(), false); break; }
-    case MenuItemType::ScrapeOptionNameFrom: { AddList<ScraperNameOptions>(item, mProcessor.GetScraperNameOptionsEntries(), RecalboxConf::Instance().GetScraperNameOptions(), ScraperNameOptions::GetFromScraper, false); break; }
-    case MenuItemType::ScrapeOptionImage: { AddList<ScreenScraperEnums::ScreenScraperImageType>(item, mProcessor.GetScraperImagesEntries(), RecalboxConf::Instance().GetScreenScraperMainMedia(), ScreenScraperEnums::ScreenScraperImageType::MixV2, false); break; }
-    case MenuItemType::ScrapeOptionVideo: { AddList<ScreenScraperEnums::ScreenScraperVideoType>(item, mProcessor.GetScraperVideosEntries(), RecalboxConf::Instance().GetScreenScraperVideo(), ScreenScraperEnums::ScreenScraperVideoType::None, false); break; }
-    case MenuItemType::ScrapeOptionThumb: { AddList<ScreenScraperEnums::ScreenScraperImageType>(item, mProcessor.GetScraperThumbnailsEntries(), RecalboxConf::Instance().GetScreenScraperThumbnail(), ScreenScraperEnums::ScreenScraperImageType::None, false); break; }
-    case MenuItemType::ScrapeOptionRegionPriority: { AddList<ScreenScraperEnums::ScreenScraperRegionPriority>(item, mProcessor.GetScraperRegionOptionsEntries(), RecalboxConf::Instance().GetScreenScraperRegionPriority(), ScreenScraperEnums::ScreenScraperRegionPriority::DetectedRegion, false); break; }
-    case MenuItemType::ScrapeOptionRegionFavorite: { AddList<Regions::GameRegions>(item, mProcessor.GetScraperRegionsEntries(), RecalboxConf::Instance().GetScreenScraperRegion(), Regions::GameRegions::WOR, false); break; }
-    case MenuItemType::ScrapeOptionLanguageFavorite: { AddList<Languages>(item, mProcessor.GetScraperLanguagesEntries(), LanguagesTools::GetScrapingLanguage(), Languages::EN, false); break; }
-    case MenuItemType::ScrapeOptionManual: { AddSwitch(item, RecalboxConf::Instance().GetScreenScraperWantManual(), false); break; }
-    case MenuItemType::ScrapeOptionMap: { AddSwitch(item, RecalboxConf::Instance().GetScreenScraperWantMaps(), false); break; }
-    case MenuItemType::ScrapeOptionP2K: { AddSwitch(item, RecalboxConf::Instance().GetScreenScraperWantP2K(), false); break; }
+    case MenuItemType::ScrapeFrom: { AddList<ScraperType>(item, mProvider.GetScrapersEntries(), mConf.GetScraperSource(), ScraperType::ScreenScraper, false); break; }
+    case MenuItemType::ScrapeAuto: { AddSwitch(item, mConf.GetScraperAuto(), false); break; }
+    case MenuItemType::ScrapeOptionNameFrom: { AddList<ScraperNameOptions>(item, mProvider.GetScraperNameOptionsEntries(), mConf.GetScraperNameOptions(), ScraperNameOptions::GetFromScraper, false); break; }
+    case MenuItemType::ScrapeOptionImage: { AddList<ScreenScraperEnums::ScreenScraperImageType>(item, mProvider.GetScraperImagesEntries(), mConf.GetScreenScraperMainMedia(), ScreenScraperEnums::ScreenScraperImageType::MixV2, false); break; }
+    case MenuItemType::ScrapeOptionVideo: { AddList<ScreenScraperEnums::ScreenScraperVideoType>(item, mProvider.GetScraperVideosEntries(), mConf.GetScreenScraperVideo(), ScreenScraperEnums::ScreenScraperVideoType::None, false); break; }
+    case MenuItemType::ScrapeOptionThumb: { AddList<ScreenScraperEnums::ScreenScraperImageType>(item, mProvider.GetScraperThumbnailsEntries(), mConf.GetScreenScraperThumbnail(), ScreenScraperEnums::ScreenScraperImageType::None, false); break; }
+    case MenuItemType::ScrapeOptionRegionPriority: { AddList<ScreenScraperEnums::ScreenScraperRegionPriority>(item, mProvider.GetScraperRegionOptionsEntries(), mConf.GetScreenScraperRegionPriority(), ScreenScraperEnums::ScreenScraperRegionPriority::DetectedRegion, false); break; }
+    case MenuItemType::ScrapeOptionRegionFavorite: { AddList<Regions::GameRegions>(item, mProvider.GetScraperRegionsEntries(), mConf.GetScreenScraperRegion(), Regions::GameRegions::WOR, false); break; }
+    case MenuItemType::ScrapeOptionLanguageFavorite: { AddList<Languages>(item, mProvider.GetScraperLanguagesEntries(), LanguagesTools::GetScrapingLanguage(), Languages::EN, false); break; }
+    case MenuItemType::ScrapeOptionManual: { AddSwitch(item, mConf.GetScreenScraperWantManual(), false); break; }
+    case MenuItemType::ScrapeOptionMap: { AddSwitch(item, mConf.GetScreenScraperWantMaps(), false); break; }
+    case MenuItemType::ScrapeOptionP2K: { AddSwitch(item, mConf.GetScreenScraperWantP2K(), false); break; }
     case MenuItemType::ScrapeOptionUsername:
     {
       if (!mItemsTypes.contains(MenuItemType::ScrapeFrom)) { LOG(LogError) << "[MenuBuilder] MenuItemType::ScrapeOptionUsername must be created AFTER MenuItemType::ScrapeFrom."; }
       ScraperType type = mItemsTypes[MenuItemType::ScrapeFrom]->AsList<ScraperType>()->SelectedValue();
-      AddEditor(item, mProcessor.GetScraperLogin(type), false, mProcessor.HasScraperCredentials(type));
+      AddEditor(item, mProvider.GetScraperLogin(type), false, mProvider.HasScraperCredentials(type));
       break;
     }
     case MenuItemType::ScrapeOptionPassword:
     {
       if (!mItemsTypes.contains(MenuItemType::ScrapeFrom)) { LOG(LogError) << "[MenuBuilder] MenuItemType::ScrapeOptionPassword must be created AFTER MenuItemType::ScrapeFrom."; }
       ScraperType type = mItemsTypes[MenuItemType::ScrapeFrom]->AsList<ScraperType>()->SelectedValue();
-      AddEditor(item, mProcessor.GetScraperPassword(type), false, mProcessor.HasScraperCredentials(type));
+      AddEditor(item, mProvider.GetScraperPassword(type), false, mProvider.HasScraperCredentials(type));
       break;
     }
-    case MenuItemType::ScrapeFilter: { AddList<ScrapingMethod>(item, mProcessor.GetScrapingMethods(), ScrapingMethod::AllIfNothingExists, ScrapingMethod::AllIfNothingExists, false); break; }
-    case MenuItemType::ScrapeSystems: { AddMultiList<SystemData*>(item, mProcessor.GetScrapableSystemsEntries(), false); break; }
+    case MenuItemType::ScrapeFilter: { AddList<ScrapingMethod>(item, mProvider.GetScrapingMethods(), mProvider.ScraperData().mMethod, ScrapingMethod::AllIfNothingExists, false); break; }
+    case MenuItemType::ScrapeSystems: { AddMultiList<SystemData*>(item, mProvider.GetScrapableSystemsEntries(), false); break; }
     case MenuItemType::ScrapeRun: { AddAction(item, "RUN", true, false); break; }
+    case MenuItemType::Rewind: { AddSwitch(item, mConf.GetGlobalRewind(), false); break; }
+    case MenuItemType::SoftPatching: { AddList<RecalboxConf::SoftPatching>(item, mProvider.GetSoftpatchingEntries(), mConf.GetGlobalSoftpatching(), RecalboxConf::SoftPatching::Disable, false); break; }
+    case MenuItemType::ShowSaveStates: { AddSwitch(item, mConf.GetGlobalAutoSave(), false); break; }
+    case MenuItemType::AutoSave: { AddSwitch(item, mConf.GetGlobalAutoSave(), false); break; }
+    case MenuItemType::PressTwice: { AddSwitch(item, mConf.GetGlobalQuitTwice(), false); break; }
+    case MenuItemType::SuperGameboyMode: { AddList<String>(item, mProvider.GetSuperGameBoyEntries(), mConf.GetSuperGameBoy(), "gb", false); break; }
+    case MenuItemType::GameRatio: { AddList<String>(item, mProvider.GetRatioEntries(), mConf.GetGlobalRatio(), "auto", false); break; }
+    case MenuItemType::RecalboxOverlays: { AddSwitch(item, mConf.GetGlobalRecalboxOverlays(), false); break; }
+    case MenuItemType::Smooth: { AddSwitch(item, mConf.GetGlobalSmooth(), false); break;}
+    case MenuItemType::IntegerScale:
+    case MenuItemType::IntegerScaleCrt: { AddSwitch(item, mConf.GetGlobalIntegerScale(), false); break; }
+    case MenuItemType::ShaderSet: { AddList<String>(item, mProvider.GetShaderPresetsEntries(), mConf.GetGlobalShaderSet(), "none", false); break; }
+    case MenuItemType::AdvancedShaders:{ AddList<String>(item, mProvider.GetShadersEntries(), mConf.GetGlobalShaders(), "", false); break; }
+    case MenuItemType::HDMode:{ AddSwitch(item, mConf.GetGlobalHDMode(), false); break; }
+    case MenuItemType::WideScreen: { AddSwitch(item, mConf.GetGlobalWidescreenMode(), false); break; }
+    case MenuItemType::VulkanDriver: { AddSwitch(item, mConf.GetGlobalVulkanDriver(), false); break; }
+    case MenuItemType::Retroachievements: { AddSwitch(item, mConf.GetRetroAchievementOnOff(), false); break; }
+    case MenuItemType::RetroachievementsHardcore: { AddSwitch(item, mConf.GetRetroAchievementHardcore(), false); break; }
+    case MenuItemType::RetroachievementsUsername: { AddEditor(item, mConf.GetRetroAchievementLogin(), false, false); break; }
+    case MenuItemType::RetroachievementsPassword: { AddEditor(item, mConf.GetRetroAchievementPassword(), true, false); break; }
+    case MenuItemType::Netplay: { AddSwitch(item, RecalboxConf::Instance().GetNetplayEnabled(), false); break; }
+    case MenuItemType::NetplayNickname: { AddEditor(item, RecalboxConf::Instance().GetNetplayLogin(), false, false); break; }
+    case MenuItemType::NetplayPort: { AddEditor(item, String(RecalboxConf::Instance().GetNetplayPort()), false, false); break; }
+    case MenuItemType::NetplayRelay: { AddList<RecalboxConf::Relay>(item, mProvider.GetMitmEntries(), RecalboxConf::Instance().GetNetplayRelay(), RecalboxConf::Relay::None, false); break; }
+    case MenuItemType::HashRoms: { AddAction(item, _("RUN"), true, false); break; }
     case MenuItemType::_Error_:
-    default: { LOG(LogError) << "[MenuProvider] Unknown menu item: " << (int)item.mItemType; break; }
+    default: { LOG(LogError) << "[MenuProvider] Cannot create menu item: " << (int)item.mItemType; break; }
   }
 }
 
@@ -230,7 +271,7 @@ ItemAction* MenuBuilder::AddAction(const ItemDefinition& item, const String& act
   CheckDuplicate(item);
   ItemAction* object = /*item.mIcon == MenuThemeData::MenuIcons::Type::Unknown ?
                        Menu::AddAction(item.mCaption, action, (int)item.mItemType, positive, &mProcessor, item.mHelp, grayed, item.mUnselectableHelp) :*/
-                       Menu::AddAction(item.mIcon, item.mCaption, action, (int)item.mItemType, positive, &mProcessor, item.mHelp, grayed, item.mUnselectableHelp);
+                       Menu::AddAction(item.mIcon, item.mCaption, action, (int)item.mItemType, positive, &mProvider, item.mHelp, grayed, item.mUnselectableHelp);
   mItemsLinks[object] = &item;
   mItemsTypes[item.mItemType] = object;
   return object;
@@ -239,7 +280,7 @@ ItemAction* MenuBuilder::AddAction(const ItemDefinition& item, const String& act
 ItemSwitch* MenuBuilder::AddSwitch(const ItemDefinition& item, bool state, bool grayed)
 {
   CheckDuplicate(item);
-  ItemSwitch* object = Menu::AddSwitch(item.mCaption, state, (int)item.mType, &mProcessor, item.mHelp, grayed, item.mUnselectableHelp);
+  ItemSwitch* object = Menu::AddSwitch(item.mCaption, state, (int)item.mType, &mProvider, item.mHelp, grayed, item.mUnselectableHelp);
   mItemsLinks[object] = &item;
   mItemsTypes[item.mItemType] = object;
   return object;
@@ -248,7 +289,7 @@ ItemSwitch* MenuBuilder::AddSwitch(const ItemDefinition& item, bool state, bool 
 ItemEditable* MenuBuilder::AddEditor(const ItemDefinition& item, const String& editTitle, const String& text, bool masked, bool grayed)
 {
   CheckDuplicate(item);
-  ItemEditable* object = AddEditable(editTitle, item.mCaption, text, (int)item.mItemType, &mProcessor, item.mHelp, masked, grayed, item.mUnselectableHelp);
+  ItemEditable* object = AddEditable(editTitle, item.mCaption, text, (int)item.mItemType, &mProvider, item.mHelp, masked, grayed, item.mUnselectableHelp);
   mItemsLinks[object] = &item;
   mItemsTypes[item.mItemType] = object;
   return object;
@@ -257,7 +298,7 @@ ItemEditable* MenuBuilder::AddEditor(const ItemDefinition& item, const String& e
 ItemEditable* MenuBuilder::AddEditor(const ItemDefinition& item, const String& text, bool masked, bool grayed)
 {
   CheckDuplicate(item);
-  ItemEditable* object = AddEditable(item.mCaption, text, (int)item.mItemType, &mProcessor, item.mHelp, masked, grayed, item.mUnselectableHelp);
+  ItemEditable* object = AddEditable(item.mCaption, text, (int)item.mItemType, &mProvider, item.mHelp, masked, grayed, item.mUnselectableHelp);
   mItemsLinks[object] = &item;
   mItemsTypes[item.mItemType] = object;
   return object;
@@ -267,7 +308,7 @@ template<class T>
 ItemSelector<T>* MenuBuilder::AddList(const ItemDefinition& item, const SelectorEntry<T>::List& values, const T& value, const T& defaultValue, bool grayed)
 {
   CheckDuplicate(item);
-  ItemSelector<T>* object = Menu::AddList<T>(item.mCaption, (int)item.mItemType, &mProcessor, values, value, defaultValue, item.mHelp, grayed, item.mUnselectableHelp);
+  ItemSelector<T>* object = Menu::AddList<T>(item.mCaption, (int)item.mItemType, &mProvider, values, value, defaultValue, item.mHelp, grayed, item.mUnselectableHelp);
   mItemsLinks[object] = &item;
   mItemsTypes[item.mItemType] = object;
   return object;
@@ -277,7 +318,7 @@ template<class T>
 ItemSelector<T>* MenuBuilder::AddMultiList(const ItemDefinition& item, const SelectorEntry<T>::List& values, bool grayed)
 {
   CheckDuplicate(item);
-  ItemSelector<T>* object = Menu::AddMultiList<T>(item.mCaption, (int)item.mItemType, &mProcessor, values, item.mHelp, grayed, item.mUnselectableHelp);
+  ItemSelector<T>* object = Menu::AddMultiList<T>(item.mCaption, (int)item.mItemType, &mProvider, values, item.mHelp, grayed, item.mUnselectableHelp);
   mItemsLinks[object] = &item;
   mItemsTypes[item.mItemType] = object;
   return object;

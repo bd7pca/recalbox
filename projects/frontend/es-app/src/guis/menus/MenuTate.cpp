@@ -89,8 +89,9 @@ SelectorEntry<RotationType>::List MenuTate::GetRotationEntries()
   return list;
 }
 
-void MenuTate::MenuSingleChanged(int id, int index, const RotationType& value)
+void MenuTate::MenuSingleChanged(const ItemSelectorBase<RotationType>& item, int id, int index, const RotationType& value)
 {
+  (void)item;
   (void)index;
   if ((Components)id == Components::TateGamesRotation)
   {
@@ -102,8 +103,9 @@ void MenuTate::MenuSingleChanged(int id, int index, const RotationType& value)
   }
 }
 
-void MenuTate::MenuSwitchChanged(int id, bool& status)
+void MenuTate::MenuSwitchChanged(const ItemSwitch& item, bool& status, int id)
 {
+  (void)item;
   switch((Components)id)
   {
     case Components::TateEnabled:

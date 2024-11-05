@@ -38,8 +38,9 @@ void MenuArcade::BuildMenuItems()
   }
 }
 
-void MenuArcade::MenuSwitchChanged(int id, bool& status)
+void MenuArcade::MenuSwitchChanged(const ItemSwitch& item, bool& status, int id)
 {
+  (void)item;
   switch((Components)id)
   {
     case Components::EnhancedView:
@@ -114,8 +115,9 @@ SelectorEntry<String>::List MenuArcade::GetManufacturersVirtualEntries()
   return result;
 }
 
-void MenuArcade::MenuMultiChanged(int id, int index, const String::List& value)
+void MenuArcade::MenuMultiChanged(const ItemSelectorBase<String>& item, int id, int index, const std::vector<String>& value)
 {
+  (void)item;
   (void)index;
   if ((Components)id == Components::ManufacturersVirtual)
   {

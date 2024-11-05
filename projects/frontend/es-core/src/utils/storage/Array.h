@@ -99,6 +99,7 @@ template</*IsPod*/typename T> class Array : private Allocator
 
     // Assign operator
     Array& operator =(const Array& source) { if (&source != this) { Clear(); CopyFrom(source); } return *this; }
+    Array& operator =(const std::vector<T>& source) { Clear(); CopyFrom(source); return *this; }
 #ifdef __cplusplus11
     Array& operator =(std::initializer_list<T> l) { Clear(); FillFromStd(l); return *this; }
 #endif
@@ -383,6 +384,16 @@ template</*IsPod*/typename T> class Array : private Allocator
     {
       Array* RemoveConst = (Array*)&source;
       memcpy(Check(index, count), RemoveConst->Check(sourceindex, count), count * __OBJSZ);
+    }
+
+    void CopyFrom(const std::vector<T> source)                       { CopyFrom(source, fCount, 0, source.size()); }
+    void CopyFrom(const std::vector<T> source, int index)            { CopyFrom(source, index, 0, source.size()); }
+    void CopyFrom(const std::vector<T> source, int index, int count) { CopyFrom(source, index, 0, count); }
+    void CopyFrom(const std::vector<T>& source, int index, int sourceindex, int count)
+    {
+      if ((unsigned int)index > (unsigned int)sourceindex) return;
+      if (sourceindex + count > (int)source.size()) count = (int)source.size() - sourceindex;
+      memcpy(Check(index, count), &source.data()[sourceindex], count * __OBJSZ);
     }
 
     void MoveFrom(Array& source)                       { MoveFrom(source, fCount, 0, source.fCount); }

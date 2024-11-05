@@ -6,6 +6,9 @@
 //
 #pragma once
 
+// Forward declaration
+class ItemSwitch;
+
 class ISwitchChanged
 {
   public:
@@ -17,5 +20,5 @@ class ISwitchChanged
      * @param id Component id
      * @param status New status
      */
-    virtual void MenuSwitchChanged(int id, bool& status) = 0;
+    virtual void MenuSwitchChanged(const ItemSwitch& item, bool& status, int id) = 0;
 };

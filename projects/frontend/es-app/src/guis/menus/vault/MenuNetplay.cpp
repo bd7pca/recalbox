@@ -6,13 +6,13 @@
 //
 
 #include "MenuNetplay.h"
-#include <guis/MenuMessages.h>
-#include <utils/locale/LocaleHelper.h>
-#include <systems/SystemManager.h>
-#include <guis/menus/MenuNetPlayEditPasswords.h>
-#include <guis/GuiArcadeVirtualKeyboard.h>
-#include <guis/GuiHashStart.h>
-#include <guis/GuiMsgBox.h>
+#include "guis/MenuMessages.h"
+#include "utils/locale/LocaleHelper.h"
+#include "systems/SystemManager.h"
+#include "guis/menus/MenuNetPlayEditPasswords.h"
+#include "guis/GuiArcadeVirtualKeyboard.h"
+#include "guis/GuiHashStart.h"
+#include "guis/GuiMsgBox.h"
 
 MenuNetplay::MenuNetplay(WindowManager& window, SystemManager& systemManager)
   : Menu(window, _("NETPLAY SETTINGS"))
@@ -93,15 +93,17 @@ void MenuNetplay::MenuActionTriggered(ItemAction& item, int id)
   if ((Components)id == Components::Hash) mWindow.pushGui(new GuiHashStart(mWindow, mSystemManager));
 }
 
-void MenuNetplay::MenuSingleChanged(int id, int index, const RecalboxConf::Relay& value)
+void MenuNetplay::MenuSingleChanged(const ItemSelectorBase<RecalboxConf::Relay>& item, int id, int index, const RecalboxConf::Relay& value)
 {
+  (void)item;
   (void)index;
   if ((Components)id == Components::Mitm)
     RecalboxConf::Instance().SetNetplayRelay(value).Save();
 }
 
-void MenuNetplay::MenuSwitchChanged(int id, bool& status)
+void MenuNetplay::MenuSwitchChanged(const ItemSwitch& item, bool& status, int id)
 {
+  (void)item;
   RecalboxConf::Instance().SetNetplayEnabled(status).Save();
   if ((Components)id == Components::Enabled && status)
   {

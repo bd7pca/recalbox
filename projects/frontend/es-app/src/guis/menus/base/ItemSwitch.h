@@ -176,7 +176,7 @@ class ItemSwitch : public ItemBase
     }
 
     //! Fire callback
-    void Fire() final { if (mInterface != nullptr) mInterface->MenuSwitchChanged(Identifier(), mState); }
+    void Fire() final { if (mInterface != nullptr) mInterface->MenuSwitchChanged(*this, mState, Identifier()); }
 
     // Label changed
     void LabelChanged() final { }

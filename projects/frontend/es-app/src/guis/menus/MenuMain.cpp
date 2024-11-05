@@ -4,7 +4,7 @@
 
 #include <guis/menus/MenuSystem.h>
 #include <guis/menus/MenuUpdates.h>
-#include <guis/menus/MenuGameSettings.h>
+#include "guis/menus/vault/MenuGameSettings.h"
 #include <guis/menus/MenuPads.h>
 #include <guis/menus/MenuUserInterface.h>
 #include <guis/menus/MenuSound.h>
@@ -13,7 +13,7 @@
 #include <guis/menus/MenuCRT.h>
 #include "guis/GuiBiosScan.h"
 #include <emulators/run/GameRunner.h>
-#include "MenuScraper.h"
+#include "guis/menus/vault/MenuScraper.h"
 #include "MenuTate.h"
 #include "MenuDownloadContents.h"
 #include "MenuArcade.h"

@@ -8,18 +8,55 @@
 #include "guis/menus/base/Menu.h"
 #include "utils/eval/SimpleExpressionEvaluator.h"
 #include "MenuDefinition.h"
-
-// Formward declarations
-class SystemData;
+#include "ResolutionAdapter.h"
+#include "guis/GuiWaitLongExecution.h"
+#include <systems/SystemManager.h>
+#include <hardware/devices/storage/StorageDevices.h>
+#include <scraping/scrapers/ScrapingMethod.h>
+#include <guis/menus/MenuBuilder.h>
 
 class MenuProvider : public StaticLifeCycleControler<MenuProvider>
+                   // Task/Long operations
+                   , private ILongExecution<bool, bool>
+                   , private IThreadPoolWorkerInterface<FileData*, FileData*>
+                   // Item callbacks
+                   , public IActionTriggered
+                   , public ISwitchChanged
+                   , public IEditableChanged
+                   , public ISubMenuSelected
+                   // Selector callbacks
+                   , public ISingleSelectorChanged<String>
+                   , public ISingleSelectorChanged<StorageDevices::Device>
+                   , public ISingleSelectorChanged<ScreenScraperEnums::ScreenScraperImageType>
+                   , public ISingleSelectorChanged<ScreenScraperEnums::ScreenScraperVideoType>
+                   , public ISingleSelectorChanged<ScreenScraperEnums::ScreenScraperRegionPriority>
+                   , public ISingleSelectorChanged<Languages>
+                   , public ISingleSelectorChanged<Regions::GameRegions>
+                   , public ISingleSelectorChanged<ScraperNameOptions>
+                   , public ISingleSelectorChanged<ScraperType>
+                   , public ISingleSelectorChanged<ScrapingMethod>
+                   , public ISingleSelectorChanged<RecalboxConf::SoftPatching>
+                   , public ISingleSelectorChanged<RecalboxConf::Relay>
+                   , public IMultiSelectorChanged<SystemData*>
 {
   public:
+    //! Persistant scraper data accross scraping sessions
+    struct ScraperPersistentData
+    {
+      Array<SystemData*> mSystems; //!< Selected systems
+      ScrapingMethod mMethod;      //!< Scraping method
+      ScraperPersistentData(ScrapingMethod method) : mSystems(256), mMethod(method) {}
+    };
+
+    //! Constructor
     MenuProvider(WindowManager& window, SystemManager& systemManager, IGlobalVariableResolver& resolver)
       : StaticLifeCycleControler<MenuProvider>("menuprovider")
-      , mProcessor(window, systemManager, *this)
+      , mRomHashing(this)
       , mWindow(window)
+      , mSystemManager(systemManager)
       , mResolver(resolver)
+      , mConf(RecalboxConf::Instance())
+      , mScraperData(ScrapingMethod::AllIfNothingExists)
     {
       DeserializeMenus();
     }
@@ -31,7 +68,7 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
     static void ShowMenu(const String& identifier)
     {
       MenuProvider& This = Instance();
-      This.mProcessor.ResetCurrentGame();
+      This.ResetCurrentGame();
       This.BuildMenu(identifier);
     }
 
@@ -44,7 +81,7 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
     static void ShowMenu(const String& identifier, SystemData& system, FileData& game)
     {
       MenuProvider& This = Instance();
-      This.mProcessor.SetCurrentGame(system, game);
+      This.SetCurrentGame(system, game);
       This.BuildMenu(identifier);
     }
 
@@ -56,7 +93,7 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
      */
     void ShowMenu(int identifier, SystemData& system, FileData& game)
     {
-      mProcessor.SetCurrentGame(system, game);
+      SetCurrentGame(system, game);
       String* stringID = mMenuIDIntToString.try_get(identifier);
       if (stringID == nullptr) { LOG(LogError) << "[MenuProvider] Unknown menu integer identifier: " << identifier; return; }
       BuildMenu(*stringID);
@@ -72,13 +109,132 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
       return menu;
     }
 
+    /*
+     * Accessors
+     */
+
+    //! Get current system
+    [[nodiscard]] ::SystemManager& SystemManager() const { return mSystemManager; }
+
+    //! Get current system
+    [[nodiscard]] SystemData* System() const { return mSystem; }
+    //! Get current game
+    [[nodiscard]] FileData* Game() const { return mGame; }
+
+    //! Scraper data
+    const ScraperPersistentData ScraperData() const { return mScraperData; }
+
+    /*
+     * Menu helpers
+     */
+
+    /*!
+     * @brief Check if a menu is selectable or must be grayed. All submenu are selectable by defayt
+     * @param identifier Submenu identifier
+     * @return True to make the menu selectable, false otherwose
+     */
+    bool IsMenuUnselectable(const String& identifier);
+
+    //! Get storage devices
+    [[nodiscard]] const ::StorageDevices& StorageDevices() const { return mStorageDevices; }
+
+    /*
+     * Menu fillers
+     */
+
+    //! Get version string
+    static String GetVersionString() { return Upgrade::CurrentVersion().Append(" (").Append(Board::Instance().GetBoardName()).Append(' ').Append(Board::Instance().GetDataBusSize()).Append("bits").Append(')'); }
+    //! Get Storage List
+    SelectorEntry<StorageDevices::Device>::List GetStorageEntries(int& currentIndex);
+    //! Get Culture List
+    static SelectorEntry<String>::List GetCultureEntries();
+    //! Get Keyboard List
+    static SelectorEntry<String>::List GetKeyboardEntries();
+    //! Get TimeZone List
+    static SelectorEntry<String>::List GetTimeZones();
+    //! Get resolution list for Kodi
+    SelectorEntry<String>::List GetKodiResolutionsEntries();
+    //! Get available scraping methods
+    static SelectorEntry<ScrapingMethod>::List GetScrapingMethods();
+    //! Get scrapable system list
+    SelectorEntry<SystemData*>::List GetScrapableSystemsEntries();
+    //! Get available scrappers
+    static SelectorEntry<ScraperType>::List GetScrapersEntries();
+    //! Get name retrieval methods when scraping
+    static SelectorEntry<ScraperNameOptions>::List GetScraperNameOptionsEntries();
+    //! Get available scraped image types
+    static SelectorEntry<ScreenScraperEnums::ScreenScraperImageType>::List GetScraperImagesEntries();
+    //! Get available scraped thumbnail types
+    static SelectorEntry<ScreenScraperEnums::ScreenScraperImageType>::List GetScraperThumbnailsEntries();
+    //! Get available scraped video types
+    static SelectorEntry<ScreenScraperEnums::ScreenScraperVideoType>::List GetScraperVideosEntries();
+    //! Get scraped region priority
+    static SelectorEntry<ScreenScraperEnums::ScreenScraperRegionPriority>::List GetScraperRegionOptionsEntries();
+    //! Get favorite region when scrping
+    static SelectorEntry<Regions::GameRegions>::List GetScraperRegionsEntries();
+    //! Get available scraped languages
+    static SelectorEntry<Languages>::List GetScraperLanguagesEntries();
+    //! Get scraper login
+    String GetScraperLogin(ScraperType type);
+    //! Get scraper password
+    String GetScraperPassword(ScraperType type);
+    //! Set scraper login
+    void SetScraperLogin(ScraperType type, const String& login);
+    //! Set scraper password
+    void SetScraperPassword(ScraperType type, const String& password);
+    //! Credential required for the current scraper?
+    bool HasScraperCredentials(ScraperType type);
+    //! Get Softpatching option list
+    static SelectorEntry<RecalboxConf::SoftPatching>::List& GetSoftpatchingEntries();
+    //! Get Bameboy mod entries
+    SelectorEntry<String>::List& GetSuperGameBoyEntries();
+    //! Get libretro ratios
+    SelectorEntry<String>::List GetRatioEntries();
+    //! Get Shaders List
+    static SelectorEntry<String>::List GetShadersEntries();
+    //! Get shader sets List
+    static SelectorEntry<String>::List& GetShaderPresetsEntries();
+    //! Get Netplay relay server list
+    SelectorEntry<RecalboxConf::Relay>::List& GetMitmEntries();
+
   private:
-    //! Menu processor
-    MenuProcessor mProcessor;
+    //! Persietent rom hashing data during the rom hashing background task
+    struct RomHashingPersistentData
+    {
+      //! Thread pool for // CRC computations
+      ThreadPool<FileData*, FileData*> mThreadPool;
+      //! Event
+      Signal mWaiter;
+      //! Syncher
+      Mutex mSyncher;
+
+      //! Total games
+      int mTotalGames;
+      //! Remaining games
+      int mRemainingGames;
+      //! Sored progress
+      int mPreviousProgressPercent;
+      //! Reference to long operation object
+      GuiWaitLongExecution<bool, bool>* mOperation;
+
+      //! Constructor
+      RomHashingPersistentData(IThreadPoolWorkerInterface<FileData*, FileData*>* interface)
+        : mThreadPool(interface, "Crc32", false)
+        , mTotalGames(0)
+        , mRemainingGames(0)
+        , mPreviousProgressPercent(0)
+        , mOperation(nullptr)
+      {}
+    } mRomHashing;
+
     //! Window manager reference
     WindowManager& mWindow;
+    //! SystemManager reference
+    ::SystemManager& mSystemManager;
     //! Variable resolver reference
     IGlobalVariableResolver& mResolver;
+    //! Reclabox configuration reference
+    RecalboxConf& mConf;
 
     //! Menus definititons id:definition
     HashMap<String, MenuDefinition> mMenuDefinitions;
@@ -86,6 +242,27 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
     HashMap<int, String> mMenuIDIntToString;
     //! Submenu reverse numeric identifiers
     HashMap<String, int> mMenuIDStringToInt;
+
+    /*
+     * Game/System references - may be null
+     */
+
+    //! System in use (displayed system)
+    SystemData* mSystem;
+    //! Game in use (current selected game)
+    FileData* mGame;
+
+    /*
+     * Object required by menus
+     */
+
+    //! Storage devices
+    ::StorageDevices mStorageDevices;
+    //! Resolution Adapter
+    ResolutionAdapter mResolutionAdapter;
+
+    //! Persistant data accross scraping sessions
+    ScraperPersistentData mScraperData;
 
     /*!
      * @brief Deserialize menu.xml
@@ -97,31 +274,31 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
      * @param menu Menu xml node
      * @param items Item list in which to add new deserialized submenu - null for top level menus menu
      */
-    void DeserializeMenu(const XmlNode& menu, std::vector<ItemDefinition>* items);
+    void DeserializeMenu(const String& parentId, const XmlNode& menu, std::vector<ItemDefinition>* items);
 
     /*!
      * @brief Deserialize menu reference
-     * @param id parent menu identifier
+     * @param parentId parent menu identifier
      * @param items Item list in which to add new deserialized reference
      * @param menuRef menu reference node
      */
-    void DeserializeMenuRef(const String& id, std::vector<ItemDefinition>& items, const XmlNode& menuRef);
+    void DeserializeMenuRef(const String& parentId, std::vector<ItemDefinition>& items, const XmlNode& menuRef);
 
     /*!
      * @brief Deserialize single item
-     * @param id parent menu identifier
+     * @param parentId parent menu identifier
      * @param items Item list in which to add new deserialized item
      * @param item Item xml node
      */
-    void DeserializeItem(const String& id, std::vector<ItemDefinition>& items, const XmlNode& item);
+    void DeserializeItem(const String& parentId, std::vector<ItemDefinition>& items, const XmlNode& item);
 
     /*!
      * @brief Deserialize header
-     * @param id parent menu identifier
+     * @param parentId parent menu identifier
      * @param items Item list in which to add new deserialized header
      * @param header Header xml node
      */
-    void DeserializeHeader(const String& id, std::vector<ItemDefinition>& items, const XmlNode& header);
+    void DeserializeHeader(const String& parentId, std::vector<ItemDefinition>& items, const XmlNode& header);
 
     /*!
      * @brief Deserialize item type
@@ -141,8 +318,212 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
     void BuildMenuIdentifiers();
 
     /*!
-     * @brief Build & display a menu
+     * @brief Build & display a menu from a string identifier
      * @param identifier Menu identifier
      */
     void BuildMenu(const String& identifier);
+
+    /*!
+     * @brief Build & display a menu from a menu definition
+     * @param definition Menu definition
+     */
+    void BuildMenu(const MenuDefinition& definition);
+
+    /*!
+     * @brief Check an item against allowed properties. Fail if at least one attribute is unknown
+     * @param parentId Parent menu id
+     * @param allowedProperties List of allowed properties
+     * @param node XML node to check
+     */
+    void CheckProperties(const String& parentId, const Array<const char*>& allowedProperties, const XmlNode& node);
+
+    /*!
+     * @brief Set current game & displayed system for game/system related menus
+     * @param system Displayed system (may be different the system the game belongs to)
+     * @param game Selected/Displayed game
+     */
+    void SetCurrentGame(SystemData& system, FileData& game)
+    {
+      mSystem = &system;
+      mGame = &game;
+    }
+
+    //! Reset current game & system
+    void ResetCurrentGame()
+    {
+      mSystem = nullptr;
+      mGame = nullptr;
+    }
+
+    /*
+     * Task/Long operations
+     */
+
+    /*!
+     * @brief Execture network operation
+     * @param parameter Network operation required to execute
+     * @return True if the operation was successful
+     */
+    bool Execute(GuiWaitLongExecution<bool, bool>& from, const bool& parameter) final;
+
+    /*!
+     * @brief Receive the status of network operations
+     * @param parameter original input parameter
+     * @param result Result state
+     */
+    void Completed(const bool& parameter, const bool& result) final { (void)parameter; (void)result; }
+
+    /*!
+     * @brief The main runner. Implement here the task to process a feed object
+     * @param feed Feed object to process
+     * @return Result Object
+     */
+    FileData* ThreadPoolRunJob(FileData*& feed) final;
+
+    //! Start background hashing
+    void StartHashing();
+
+
+    /*
+     * Code submenu
+     */
+
+    //! Generate netplay password menu
+    MenuDefinition GenerateNetplayPasswordMenu();
+
+    //! Generate Device info menu
+    MenuDefinition GenerateDeviceInfoMenu();
+
+    /*
+     * Co-Items helpers
+     */
+
+    //! Get the parent builder of the current itam
+    MenuBuilder& Builder(const ItemBase& item) { return ((MenuBuilder&)item.Parent()); }
+
+    ItemSwitch& ItemAsSwitch(const ItemBase& fromCoItem, MenuItemType itemType)
+    {
+      ItemSwitch* result = Builder(fromCoItem).AsSwitch(itemType);
+      if (result != nullptr) return *result;
+      LOG(LogFatal) << "[MenuProvider] Requested item " << (int)itemType << " does not exists or not of type Switch";
+      __builtin_unreachable();
+    }
+
+    template<typename T> ItemSelector<T>& ItemAsMulti(const ItemBase& fromCoItem, MenuItemType itemType)
+    {
+      ItemSelector<T>* result = Builder(fromCoItem).AsMulti<T>(itemType);
+      if (result != nullptr) return *result;
+      LOG(LogFatal) << "[MenuProvider] Requested item " << (int)itemType << " does not exists or not of type Multi";
+      __builtin_unreachable();
+    }
+
+    template<typename T> ItemSelector<T>& ItemAsList(const ItemBase& fromCoItem, MenuItemType itemType)
+    {
+      ItemSelector<T>* result = Builder(fromCoItem).AsList<T>(itemType);
+      if (result != nullptr) return *result;
+      { LOG(LogFatal) << "[MenuProvider] Requested item " << (int)itemType << " does not exists or not of type List"; }
+      __builtin_unreachable();
+    }
+
+    /*
+     * Sub menus
+     */
+
+    void SubMenuSelected(int id) final;
+
+    /*
+     * IActionTriggered implementation
+     */
+
+    void MenuActionTriggered(ItemAction& item, int id) final;
+
+    /*
+     *  ISwitchChanged implementation
+     */
+
+    void MenuSwitchChanged(const ItemSwitch& item, bool& value, int id) final;
+
+    /*
+     * IOptionListComponent<String> implementation
+     */
+
+    void MenuSingleChanged(const ItemSelectorBase<String>& item, int id, int index, const String& value) final;
+
+    /*
+     * IOptionListComponent<StorageDevices::Device> implementation
+     */
+
+    void MenuSingleChanged(const ItemSelectorBase<StorageDevices::Device>& item, int id, int index, const StorageDevices::Device& value) final;
+
+    /*
+     * ISingleSelectorChanged<ScreenScraperEnums::ScreenScraperImageType> implementations
+     */
+
+    void MenuSingleChanged(const ItemSelectorBase<ScreenScraperEnums::ScreenScraperImageType>& item, int id, int index, const ScreenScraperEnums::ScreenScraperImageType& value) final;
+
+    /*
+     * ISingleSelectorChanged<ScreenScraperEnums::ScreenScraperVideoType> implementations
+     */
+
+    void MenuSingleChanged(const ItemSelectorBase<ScreenScraperEnums::ScreenScraperVideoType>& item, int id, int index, const ScreenScraperEnums::ScreenScraperVideoType& value) final;
+
+    /*
+     * ISingleSelectorChanged<ScreenScraperEnums::ScreenScraperRegionPriority> implementations
+     */
+
+    void MenuSingleChanged(const ItemSelectorBase<ScreenScraperEnums::ScreenScraperRegionPriority>& item, int id, int index, const ScreenScraperEnums::ScreenScraperRegionPriority& value) final;
+
+    /*
+     * ISingleSelectorChanged<Regions::GameRegions> implementations
+     */
+
+    void MenuSingleChanged(const ItemSelectorBase<Regions::GameRegions>& item, int id, int index, const Regions::GameRegions& value) final;
+
+    /*
+     * ISingleSelectorChanged<Languages> implementations
+     */
+
+    void MenuSingleChanged(const ItemSelectorBase<Languages>& item, int id, int index, const Languages& value) final;
+
+    /*
+     * ISingleSelectorChanged<ScraperNameOptions> implementation
+     */
+
+    void MenuSingleChanged(const ItemSelectorBase<ScraperNameOptions>& item, int id, int index, const ScraperNameOptions& value) final;
+
+    /*
+     * ISingleSelectorChanged<ScraperFactory::ScraperType> implementation
+     */
+
+    void MenuSingleChanged(const ItemSelectorBase<ScraperType>& item, int id, int index, const ScraperType& value) final;
+
+    /*
+     * ISingleSelectorChanged<ScraperType> implementation
+     */
+
+    void MenuSingleChanged(const ItemSelectorBase<ScrapingMethod>& item, int id, int index, const ScrapingMethod& value) final;
+
+    /*
+     * ISingleSelectorChanged<RecalboxConf::SoftPatching> implementation
+     */
+
+    void MenuSingleChanged(const ItemSelectorBase<RecalboxConf::SoftPatching>& item, int id, int index, const RecalboxConf::SoftPatching& value) final;
+
+    /*
+     * ISingleSelectorChanged<RecalboxConf::Relay> implementation
+     */
+
+    void MenuSingleChanged(const ItemSelectorBase<RecalboxConf::Relay>& item, int id, int index, const RecalboxConf::Relay& value) final;
+
+    /*
+     * IMultiSelectorChanged<SystemData*> implementation
+     */
+
+    void MenuMultiChanged(const ItemSelectorBase<SystemData*>& item, int id, int index, const std::vector<SystemData*>& value) final;
+
+    /*
+     * IEditableChanged
+     */
+
+    void MenuEditableChanged(ItemEditable& item, int id, const String& newText) final;
 };
