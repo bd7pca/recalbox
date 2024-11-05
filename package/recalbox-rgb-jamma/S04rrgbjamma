@@ -1,0 +1,40 @@
+#!/bin/bash
+
+if test "$1" == "start"; then
+  source /recalbox/scripts/recalbox-utils.sh
+  CONFIG="/boot/crt/recalbox-crt-options.cfg"
+  CRT_DAC_FILE="/boot/crt/recalbox-crt-config.txt"
+  # RRGBD or RRGBJ is already present if CRT is loaded
+  if ! isCRTLoaded; then
+    if [ -f "/tmp/recalboxhardware/recalboxrgbjamma" ];then
+      if [ "$(getArchName)" == "rpi5_64" ]; then board="-pi5"; fi
+      mount -o remount,rw /boot
+      mkdir -p /boot/crt/
+      echo "S03rrgbdjamma CRT Recalbox RGB Jamma Detected ! (version: $(cat /tmp/recalboxhardware/recalboxrgbjamma))" >> /boot/hardware.log
+      if ! grep "dtoverlay=recalboxrgbjamma${board}" "${CRT_DAC_FILE}"; then
+        echo "dtoverlay=recalboxrgbjamma${board}" > "${CRT_DAC_FILE}"
+        if grep -q "adapter.type = .\+" "${CONFIG}";then
+            sed -i "s/adapter.type = .+/adapter.type = recalboxrgbjamma/g" "${CONFIG}"
+        else
+            echo -e "\nadapter.type = recalboxrgbjamma" >> "${CONFIG}"
+        fi
+        echo "S03rrgbdjamma CRT Reboot after install of recalboxrgbjamma${board}" >> /boot/hardware.log
+        reboot
+      fi
+      mount -o ro,remount /boot
+    fi
+  else
+    if isRecalboxRGBJamma;then
+      modprobe i2c-dev
+      start-stop-daemon -S -q -m -p /var/run/recalboxrgbjamma_screen.pid  --exec "recalboxrgbjamma_screen" &
+    fi
+  fi
+fi
+
+if test "$1" == "stop"; then
+  source /recalbox/scripts/recalbox-utils.sh
+  if isRecalboxRGBJamma;then
+    start-stop-daemon -K -p /var/run/recalboxrgbjamma_screen.pid
+    recalboxrgbjamma_screen --clear
+  fi
+fi
