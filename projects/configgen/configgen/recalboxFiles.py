@@ -56,6 +56,7 @@ recalboxBins =\
     'vice'        : '/usr/bin/x64',
     'xemu'        : '/usr/bin/xemu',
     'xroar'       : '/usr/bin/xroar',
+    'vvvvvv'      : '/usr/bin/vvvvvv/VVVVVV',
 }
 
 

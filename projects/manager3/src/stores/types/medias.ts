@@ -12,6 +12,7 @@ export interface Screenshot {
   name: string;
   path: string;
   date: string;
+  sort: string;
   type: MediaType;
 }
 
