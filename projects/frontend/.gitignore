@@ -10,7 +10,6 @@
 # Compiled Dynamic libraries
 *.so
 *.so.SOVERSION
-*.so.*
 
 # Compiled Static libraries
 *.lai
