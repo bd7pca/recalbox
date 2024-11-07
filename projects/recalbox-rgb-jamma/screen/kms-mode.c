@@ -5,7 +5,7 @@
 #include <unistd.h>
 #include <xf86drmMode.h>
 
-char *cards[2] = {"/dev/dri/card1", "/dev/dri/card0"};
+char *cards[3] = {"/dev/dri/card1", "/dev/dri/card0", "/dev/dri/card2"};
 
 
 bool checkConnector(int fd, drmModeConnectorPtr connector, video_mode *res_mode) {
@@ -48,9 +48,10 @@ video_mode get_current_mode() {
 
   bool found = false;
 
-  for (int card = 0; card < 2; card++) {
+  for (int card = 0; card < 3; card++) {
     if (!found) {
       int fd = open(cards[card], O_RDWR);
+      if(fd == -1) continue;
       drmModeResPtr resource = drmModeGetResources(fd);
 
       if (resource != NULL) {
