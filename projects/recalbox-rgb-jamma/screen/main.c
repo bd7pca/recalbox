@@ -31,7 +31,6 @@ void draw_game_name(const char *game_name) {
     char buf[21];
     memset(buf, 0, 21);
     strncpy(buf, game_name, strlen(game_name) < 16 ? strlen(game_name) : 16);
-    //printf("Drawing game name %s\n", buf);
     ssd1306_oled_clear_line(0);
     ssd1306_oled_set_XY(0, 0);
     ssd1306_oled_write_line(SSD1306_FONT_SMALL, buf);
@@ -50,7 +49,6 @@ void draw_system_name(const char *system_name) {
     char buf[64];
     memset(buf, 0, 64);
     strncpy(buf, system_name, strlen(system_name) < 16 ? strlen(system_name) : 16);
-    //printf("Drawing system name %s\n", buf);
     ssd1306_oled_clear_line(1);
     ssd1306_oled_set_XY(0, 1);
     ssd1306_oled_write_line(SSD1306_FONT_SMALL, buf);
@@ -61,18 +59,28 @@ void draw_lines() {
     ssd1306_oled_draw_vline(64, 16, 52);
 }
 
-static int lastlen = 0;
+static int lastTime = 0;
+static video_mode lastMode;
 void update_screen() {
     struct stat st;
-
-    stat("/tmp/es_state.inf", &st);
-    if(st.st_size == lastlen) {
-      draw_temp(readTemp());
-      return;
-    }
-    lastlen = st.st_size;
-
     video_mode mode = get_current_mode();
+
+  if (mode.height != lastMode.height || mode.width != lastMode.width || mode.vfreq != lastMode.vfreq){
+      // Mode changed
+      printf("Mode changed\n");
+      lastMode = mode;
+    } else {
+      printf("Mode not changed checking es_state.inf\n");
+      stat("/tmp/es_state.inf", &st);
+      if(st.st_mtime == lastTime) {
+        printf("File not changed\n");
+        draw_temp(readTemp());
+        return;
+      }
+      lastTime = st.st_mtime ;
+    }
+
+    printf("Refreshing all screen\n");
 
     FILE *fptr = NULL;
     char *line = NULL;
