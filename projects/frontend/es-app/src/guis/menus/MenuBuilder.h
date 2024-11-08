@@ -22,7 +22,7 @@ class MenuBuilder : public Menu
      * @param menuProcessor Menu event processor
      */
     MenuBuilder(WindowManager& window, MenuProvider& provider, const MenuDefinition& definition, IGlobalVariableResolver& resolver)
-      : Menu(window, definition.mCaption, String::Empty, definition.mAnimated)
+      : Menu(window, '*' + definition.mCaption, String::Empty, definition.mAnimated)
       , mProvider(provider)
       , mResolver(resolver)
       , mDefinition(definition)

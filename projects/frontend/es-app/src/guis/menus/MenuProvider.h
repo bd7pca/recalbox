@@ -38,6 +38,7 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
                    , public ISingleSelectorChanged<RecalboxConf::SoftPatching>
                    , public ISingleSelectorChanged<RecalboxConf::Relay>
                    , public IMultiSelectorChanged<SystemData*>
+                   , public ISingleSelectorChanged<RecalboxConf::UpdateType>
 {
   public:
     //! Persistant scraper data accross scraping sessions
@@ -196,6 +197,8 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
     static SelectorEntry<String>::List& GetShaderPresetsEntries();
     //! Get Netplay relay server list
     SelectorEntry<RecalboxConf::Relay>::List& GetMitmEntries();
+    //! Get Update type List
+    static SelectorEntry<RecalboxConf::UpdateType>::List GetUpdateTypeEntries();
 
   private:
     //! Persietent rom hashing data during the rom hashing background task
@@ -526,4 +529,10 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
      */
 
     void MenuEditableChanged(ItemEditable& item, int id, const String& newText) final;
+
+    /*
+     * IOptionListComponent<RecalboxConf::UpdateType> implementation
+     */
+
+    void MenuSingleChanged(const ItemSelectorBase<RecalboxConf::UpdateType>& item, int id, int index, const RecalboxConf::UpdateType& value) override;
 };
