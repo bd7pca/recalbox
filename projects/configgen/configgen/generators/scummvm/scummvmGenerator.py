@@ -34,7 +34,7 @@ class ScummVMGenerator(Generator):
                         engine = s.split(":")[0]
                         romName = engine + ":" + romName
                     if len(s.split(":")) > 2:
-                        lang = s.split(":")[2]
+                        lang = s.split(":")[2].rstrip()
         else:
             # rom is a file: split in directory and file name
             romPath = os.path.dirname(args.rom)
