@@ -16,6 +16,7 @@ class ScummVMGenerator(Generator):
 
         # Find rom path
         import os.path
+        lang = None
 
         if os.path.isdir(args.rom):
             # rom is a directory: must contains a <game name>.scummvm/.residualvm file
@@ -26,7 +27,6 @@ class ScummVMGenerator(Generator):
             romFile = glob.glob(romPath + "/*" + romExt)[0]
             romName = os.path.splitext(os.path.basename(romFile))[0]
             engine = False
-            lang = None
             if os.path.isfile(romFile):
                 with open(romFile) as f:
                     s = f.read()
@@ -34,7 +34,7 @@ class ScummVMGenerator(Generator):
                         engine = s.split(":")[0]
                         romName = engine + ":" + romName
                     if len(s.split(":")) > 2:
-                        lang = s.split(":")[2]
+                        lang = s.split(":")[2].rstrip()
         else:
             # rom is a file: split in directory and file name
             romPath = os.path.dirname(args.rom)
