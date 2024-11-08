@@ -22,6 +22,15 @@
 #include "guis/GuiScraperRun.h"
 #include "LibretroRatio.h"
 #include "MenuTools.h"
+#include "MenuPads.h"
+#include "MenuCRT.h"
+#include "MenuUserInterface.h"
+#include "MenuArcade.h"
+#include "MenuTate.h"
+#include "MenuAdvancedSettings.h"
+#include "MenuSound.h"
+#include "MenuNetwork.h"
+#include "MenuDownloadContents.h"
 #include <systems/SystemManager.h>
 #include <algorithm>
 #include <guis/menus/base/ItemAction.h>
@@ -93,6 +102,11 @@ MenuItemType MenuProvider::DeserializeType(const String& type)
       { "NetplayPort",                  MenuItemType::NetplayPort },
       { "NetplayRelay",                 MenuItemType::NetplayRelay },
       { "HashRoms",                     MenuItemType::HashRoms },
+      { "UpdateCheck",                  MenuItemType::UpdateCheck },
+      { "UpdateAvailable",              MenuItemType::UpdateAvailable },
+      { "UpdateChangelog",              MenuItemType::UpdateChangelog },
+      { "UpdateStart",                  MenuItemType::UpdateStart },
+      { "UpdateType",                   MenuItemType::UpdateType},
     };
   if (MenuItemType* t = sStringToItemType.try_get(type); t != nullptr) return *t;
   { LOG(LogFatal) << "[MenuProvider] Unknown menu item ID " << type; }
@@ -134,7 +148,7 @@ void MenuProvider::DeserializeMenus()
 void MenuProvider::DeserializeMenu(const String& parentId, const XmlNode& menu, std::vector<ItemDefinition>* parentItems)
 {
   // Syntax check
-  static Array<const char*> properties { "id", "caption", "animated", "help" , "grayedHelp", "if", "icon" };
+  static Array<const char*> properties { "id", "caption", "altCaptionIf", "animated", "help" , "grayedHelp", "if", "icon" };
   CheckProperties(parentId, properties, menu);
 
   String id = Xml::AttributeAsString(menu, "id", "");
@@ -143,6 +157,7 @@ void MenuProvider::DeserializeMenu(const String& parentId, const XmlNode& menu, 
   if (mMenuDefinitions.contains(id)) { LOG(LogFatal) << "[MenuProvider] Menu '" << id << "' redefined ! Menu skipped"; }
   String caption = Xml::AttributeAsString(menu, "caption", "<NO TITLE>");
   if (caption.empty()) { LOG(LogError) << "[MenuProvider] No title provided for menu id: " << id; }
+  String altCaptionIf = Xml::AttributeAsString(menu, "altCaptionIf", "");
   bool animated = Xml::AttributeAsBool(menu, "animated", false);
   String help = Xml::AttributeAsString(menu, "help", "");
   String grayedHelp = Xml::AttributeAsString(menu, "grayedHelp", "");
@@ -165,7 +180,7 @@ void MenuProvider::DeserializeMenu(const String& parentId, const XmlNode& menu, 
     else { LOG(LogFatal) << "[MenuProvider] Unknown menu node " << name; }
   }
 
-  mMenuDefinitions.insert(id, MenuDefinition(icon, caption, MenuDefinition::Footer::Recalbox, std::move(items),
+  mMenuDefinitions.insert(id, MenuDefinition(icon, caption, altCaptionIf, MenuDefinition::Footer::Recalbox, std::move(items),
                                              help, grayedHelp, condition, animated));
   if (parentItems != nullptr)
     parentItems->push_back(ItemDefinition(id, true));
@@ -189,7 +204,7 @@ void MenuProvider::DeserializeMenuRef(const String& parentId, std::vector<ItemDe
 void MenuProvider::DeserializeItem(const String& parentId, std::vector<ItemDefinition>& items, const XmlNode& item)
 {
   // Syntax check
-  static Array<const char*> properties { "id", "caption", "help" , "grayedHelp", "if", "icon", "relaunch", "reboot" };
+  static Array<const char*> properties { "id", "caption", "altCaptionIf", "help" , "grayedHelp", "if", "icon", "relaunch", "reboot" };
   CheckProperties(parentId, properties, item);
 
   // Get & check attributes
@@ -200,6 +215,7 @@ void MenuProvider::DeserializeItem(const String& parentId, std::vector<ItemDefin
   if (type == MenuItemType::_Error_) { LOG(LogFatal) << "[MenuProvider] Unknown Item identifier " << typeString << " in parent menu " << parentId << ". Item skipped"; }
   String caption = Xml::AttributeAsString(item, "caption", "<MISSING CAPTION>");
   if (caption.empty()) { LOG(LogFatal) << "[MenuProvider] Item missing caption in parent menu " << parentId << '.'; }
+  String altCaptionIf = Xml::AttributeAsString(item, "altCaptionIf", "");
   String help = Xml::AttributeAsString(item, "help", "");
   String grayedHelp = Xml::AttributeAsString(item, "grayedHelp", "");
   String condition = Xml::AttributeAsString(item, "if", "");
@@ -208,7 +224,7 @@ void MenuProvider::DeserializeItem(const String& parentId, std::vector<ItemDefin
   bool reboot = Xml::AttributeAsBool(item, "reboot", false);
 
   // Store
-  items.push_back(ItemDefinition(type, icon, caption, help, grayedHelp, condition, relaunch, reboot));
+  items.push_back(ItemDefinition(type, icon, caption, altCaptionIf, help, grayedHelp, condition, relaunch, reboot));
 }
 
 void MenuProvider::DeserializeHeader(const String& parentId, std::vector<ItemDefinition>& items, const XmlNode& header)
@@ -228,9 +244,9 @@ void MenuProvider::CheckMenuReferences()
 {
   for(const auto& menu : mMenuDefinitions)
     for(const ItemDefinition& items : menu.second.mItems)
-      if (items.mType == ItemDefinition::Type::SubMenu)
-        if (!mMenuDefinitions.contains(items.mMenuId))
-        { LOG(LogFatal) << "[MenuProvider] Unknown reference to menu '" << items.mMenuId << "' in menu captioned '" << menu.second.mCaption << '\''; }
+      if (items.Category() == ItemDefinition::ItemCategory::SubMenu)
+        if (!mMenuDefinitions.contains(items.MenuId()))
+        { LOG(LogFatal) << "[MenuProvider] Unknown reference to menu '" << items.MenuId() << "' in menu captioned '" << menu.second.mCaption << '\''; }
 }
 
 void MenuProvider::BuildMenuIdentifiers()
@@ -280,6 +296,19 @@ void MenuProvider::SubMenuSelected(int id)
   String* stringID = mMenuIDIntToString.try_get(id);
   if (stringID == nullptr) { LOG(LogFatal) << "[MenuProvider] Unknown menu integer identifier: " << id; __builtin_unreachable(); }
 
+  // ------- TEMP CODE BEGIN
+  if (*stringID == "Controllers") { mWindow.pushGui(new MenuPads(mWindow)); return; }
+  if (*stringID == "RRGBD"      ) { mWindow.pushGui(new MenuCRT(mWindow, mSystemManager, Board::Instance().CrtBoard().GetCrtAdapter() == CrtAdapterType::RGBJamma ? _("JAMMA SETTINGS") : _("CRT SETTINGS"))); return; }
+  if (*stringID == "Jamma"      ) { mWindow.pushGui(new MenuCRT(mWindow, mSystemManager, Board::Instance().CrtBoard().GetCrtAdapter() == CrtAdapterType::RGBJamma ? _("JAMMA SETTINGS") : _("CRT SETTINGS"))); return; }
+  if (*stringID == "UI"         ) { mWindow.pushGui(new MenuUserInterface(mWindow, mSystemManager, mResolver)); return; }
+  if (*stringID == "Arcade"     ) { mWindow.pushGui(new MenuArcade(mWindow, mSystemManager, nullptr)); return; }
+  if (*stringID == "Tate"       ) { mWindow.pushGui(new MenuTate(mWindow, mSystemManager)); return; }
+  if (*stringID == "Advanced"   ) { mWindow.pushGui(new MenuAdvancedSettings(mWindow, mSystemManager)); return; }
+  if (*stringID == "Sound"      ) { mWindow.pushGui(new MenuSound(mWindow)); return; }
+  if (*stringID == "Network"    ) { mWindow.pushGui(new MenuNetwork(mWindow)); return; }
+  if (*stringID == "Download"   ) { mWindow.pushGui(new MenuDownloadContents(mWindow, mSystemManager)); return; }
+  // ------- TEMP CODE ENDS
+
   // Code-generated menu?
   if (stringID->EndsWith('$'))
   {
@@ -293,7 +322,7 @@ void MenuProvider::SubMenuSelected(int id)
 MenuDefinition MenuProvider::GenerateNetplayPasswordMenu()
 {
   std::vector<ItemDefinition> items;
-  MenuDefinition menu(String::Empty, _("PRESET PASSWORDS"), MenuDefinition::Footer::Recalbox, std::move(items), String::Empty, String::Empty, String::Empty, false);
+  MenuDefinition menu(String::Empty, _("PRESET PASSWORDS"), String::Empty,  MenuDefinition::Footer::Recalbox, std::move(items), String::Empty, String::Empty, String::Empty, false);
   return menu;
 }
 
@@ -705,6 +734,20 @@ FileData* MenuProvider::ThreadPoolRunJob(FileData*& feed)
   return feed;
 }
 
+SelectorEntry<RecalboxConf::UpdateType>::List MenuProvider::GetUpdateTypeEntries()
+{
+  SelectorEntry<RecalboxConf::UpdateType>::List list;
+
+  list.push_back({ "stable", RecalboxConf::UpdateType::Stable });
+  list.push_back({ "patron", RecalboxConf::UpdateType::Patron });
+  #if defined(BETA) || defined(DEBUG)
+  list.push_back({ "alpha" , RecalboxConf::UpdateType::Alpha });
+  list.push_back({ "jamma" , RecalboxConf::UpdateType::Jamma });
+  #endif
+
+  return list;
+}
+
 /*
  * ================================================================================================================
  * MENU EVENT PROCESSING
@@ -993,3 +1036,15 @@ void MenuProvider::MenuSingleChanged(const ItemSelectorBase<RecalboxConf::Relay>
   }
 }
 
+void MenuProvider::MenuSingleChanged(const ItemSelectorBase<RecalboxConf::UpdateType>& item, int id, int index, const RecalboxConf::UpdateType& value)
+{
+  (void)item;
+  (void)index;
+  switch((MenuItemType)id)
+  {
+    case MenuItemType::UpdateType: mConf.SetUpdateType(value); break;
+    default:
+    { LOG(LogFatal) << "[MenuProcessor] Unprocessed id in MenuSwitchChanged !"; }
+      __builtin_unreachable();
+  }
+}
