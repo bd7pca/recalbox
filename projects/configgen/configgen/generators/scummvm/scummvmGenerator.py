@@ -46,13 +46,15 @@ class ScummVMGenerator(Generator):
                         "--fullscreen",
                         "--subtitles",
                         "--joystick=0",
-                        '--language=' + lang if lang else '',
                         smooth,
                         "--extrapath=/usr/share/scummvm",
                         "--savepath=" + recalboxFiles.scummvmSaves,
                         "--path=" "{}" "".format(romPath)]
         if system.ShaderSet == 'scanlines':
             commandArray.append("--gfx-mode=DotMatrix")
+
+        if lang:
+            commandArray.append("--language={}".format(lang))
 
         if system.HasArgs:
             commandArray.extend(system.Args)

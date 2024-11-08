@@ -273,7 +273,7 @@ class LibretroCores:
                     lang = s.split(":")[2]
                     scummvmSettings.set("scummvm", "language", lang)
                 else:
-                    scummvmSettings.set("scummvm", "language", "")
+                    scummvmSettings.remove_option("scummvm", "language")
         # if not scummvmSettings.has_section("keymapper"):
         #     scummvmSettings.add_section("keymapper")
         # scummvmSettings.set("keymapper", "keymap_engine-default_lclk", "SPACE")
