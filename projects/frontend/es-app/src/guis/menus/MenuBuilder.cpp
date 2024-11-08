@@ -26,8 +26,8 @@ MenuBuilder::~MenuBuilder()
   // Check reboot/relaunch
   for(const auto& link : mItemsLinks)
     if (link.first->HasChanged())
-      reboot |= link.second->mReboot,
-      relaunch |= link.second->mRelaunch;
+      reboot |= link.second->Reboot(),
+      relaunch |= link.second->Relaunch();
 
   if (reboot)
   {
@@ -57,7 +57,7 @@ void MenuBuilder::RebootPending(WindowManager* window)
 bool MenuBuilder::EvaluateIdentifier(const String& identifier)
 {
   bool isBeta =
-  #ifdef BETA
+    #if defined(BETA) || defined(DEBUG)
     true
   #else
     false
@@ -108,33 +108,33 @@ void MenuBuilder::BuildMenuItems()
   for(const ItemDefinition& item : mDefinition.mItems)
   {
     // Add item
-    switch (item.mType)
+    switch (item.Category())
     {
-      case ItemDefinition::Type::SubMenu:
+      case ItemDefinition::ItemCategory::SubMenu:
       {
         // Get sub menu numeric id & definition
         int intID = 0;
-        MenuDefinition* menu = mProvider.SubmenuIntegerIDFromStringID(item.mMenuId, intID);
-        if (menu == nullptr) { LOG(LogError) << "[MenuProvider] Unknown submenu identifier '" << item.mMenuId << "' in menu captioned " << mDefinition.mCaption; break; }
+        MenuDefinition* menu = mProvider.SubmenuIntegerIDFromStringID(item.MenuId(), intID);
+        if (menu == nullptr) { LOG(LogError) << "[MenuProvider] Unknown submenu identifier '" << item.MenuId() << "' in menu captioned " << mDefinition.mCaption; break; }
         // Condition?
         if (!menu->mCondition.empty() && !SimpleExpressionEvaluator(*this).Evaluate(menu->mCondition)) break;
         // Ok, create
         if (menu->mIcon != MenuThemeData::MenuIcons::Type::Unknown)
-          AddSubMenu(menu->mCaption, menu->mIcon, intID, &mProvider, menu->mHelp, mProvider.IsMenuUnselectable(item.mMenuId), menu->mUnselectableHelp);
+          AddSubMenu(_S(menu->mCaption), menu->mIcon, intID, &mProvider, _S(menu->mHelp), mProvider.IsMenuUnselectable(item.MenuId()), _S(menu->mUnselectableHelp));
         else
-          AddSubMenu(menu->mCaption, intID, &mProvider, menu->mHelp, mProvider.IsMenuUnselectable(item.mMenuId), menu->mUnselectableHelp);
+          AddSubMenu(_S(menu->mCaption), intID, &mProvider, _S(menu->mHelp), mProvider.IsMenuUnselectable(item.MenuId()), _S(menu->mUnselectableHelp));
         break;
       }
-      case ItemDefinition::Type::Item:
+      case ItemDefinition::ItemCategory::Item:
       {
         // Condition?
-        if (!item.mCondition.empty() && !SimpleExpressionEvaluator(*this).Evaluate(item.mCondition)) break;
+        if (item.HasCondition() && !SimpleExpressionEvaluator(*this).Evaluate(item.Condition())) break;
         AddItem(item);
         break;
       }
-      case ItemDefinition::Type::Header:
+      case ItemDefinition::ItemCategory::Header:
       {
-        AddHeader(item.mCaption);
+        AddHeader(item.Caption(this));
         break;
       }
       default:
@@ -148,14 +148,22 @@ void MenuBuilder::BuildMenuItems()
 
 void MenuBuilder::AddItem(const ItemDefinition& item)
 {
-  switch(item.mItemType)
+  bool isBeta =
+    #if defined(BETA) || defined(DEBUG)
+    true
+    #else
+    false
+  #endif
+  ;
+
+  switch(item.Type())
   {
     // Version & platform
     case MenuItemType::RecalboxVersion: { AddText(item, mProvider.GetVersionString()); break; }
     case MenuItemType::UsedShare:
     {
       const StorageDevices::Device& share = mProvider.StorageDevices().GetStorageDevices().front();
-      String text = (_F("{0} free of {1}") / share.HumanFree() / share.HumanSize())();
+      String text = _S((_F("{0} free of {1}") / share.HumanFree() / share.HumanSize())());
       AddBar(item, text, (float)share.Free / (float)share.Size, false);
       break;
     }
@@ -175,8 +183,8 @@ void MenuBuilder::AddItem(const ItemDefinition& item)
     case MenuItemType::Shutdown: /* fallthrough to Restart */
     case MenuItemType::FastShutdown: /* fallthrough to Restart */
     case MenuItemType::Restart: { AddAction(item, "", true, false); break; }
-    case MenuItemType::RunKodi: { AddAction(item, _("RUN"), true, false); break; }
-    case MenuItemType::OpenLobby: { AddAction(item, _("OPEN"), true, false); break; }
+    case MenuItemType::RunKodi: { AddAction(item, "RUN", true, false); break; }
+    case MenuItemType::OpenLobby: { AddAction(item, "OPEN", true, false); break; }
     case MenuItemType::EnableKodi: { AddSwitch(item, mConf.GetKodiEnabled(), false); break; }
     case MenuItemType::KodiResolution: { AddList<String>(item, mProvider.GetKodiResolutionsEntries(), !mConf.IsDefinedKodiVideoMode() ? String::Empty : mConf.GetKodiVideoMode(), String::Empty, false); break; }
     case MenuItemType::KodiOnStartup: { AddSwitch(item, mConf.GetKodiAtStartup(), false); break; }
@@ -236,71 +244,74 @@ void MenuBuilder::AddItem(const ItemDefinition& item)
     case MenuItemType::NetplayNickname: { AddEditor(item, RecalboxConf::Instance().GetNetplayLogin(), false, false); break; }
     case MenuItemType::NetplayPort: { AddEditor(item, String(RecalboxConf::Instance().GetNetplayPort()), false, false); break; }
     case MenuItemType::NetplayRelay: { AddList<RecalboxConf::Relay>(item, mProvider.GetMitmEntries(), RecalboxConf::Instance().GetNetplayRelay(), RecalboxConf::Relay::None, false); break; }
-    case MenuItemType::HashRoms: { AddAction(item, _("RUN"), true, false); break; }
+    case MenuItemType::HashRoms: { AddAction(item, "RUN", true, false); break; }
+    case MenuItemType::UpdateCheck: { AddSwitch(item, RecalboxConf::Instance().GetUpdatesEnabled(), false); break; }
+    case MenuItemType::UpdateAvailable: { AddText(item, Upgrade::PendingUpdate() ? _("YES").Append(" (").Append(Upgrade::NewVersion()).Append(')') : _("NO")); break; }
+    case MenuItemType::UpdateChangelog: { AddAction(item, "SHOW", true, !Upgrade::PendingUpdate()); break; }
+    case MenuItemType::UpdateStart: { AddAction(item, "GO!", true, !Upgrade::PendingUpdate()); break; }
+    case MenuItemType::UpdateType: { if (isBeta || PatronInfo::Instance().IsPatron()) AddList<RecalboxConf::UpdateType>(item, mProvider.GetUpdateTypeEntries(), RecalboxConf::Instance().GetUpdateType(), RecalboxConf::UpdateType::Stable, false); break; }
     case MenuItemType::_Error_:
-    default: { LOG(LogError) << "[MenuProvider] Cannot create menu item: " << (int)item.mItemType; break; }
+    default: { LOG(LogError) << "[MenuProvider] Cannot create menu item: " << (int)item.Type(); break; }
   }
 }
 
 void MenuBuilder::CheckDuplicate(const ItemDefinition& item)
 {
-  if (mItemsTypes.contains(item.mItemType))
-    { LOG(LogFatal) << "[MenuBuildert] Item of type " << (int)item.mItemType << " captionned '" << item.mCaption << "' is duplicated in current menu!"; }
+  if (mItemsTypes.contains(item.Type()))
+    { LOG(LogFatal) << "[MenuBuildert] Item of type " << (int)item.Type() << " captionned '" << item.RawCaption() << "' is duplicated in current menu!"; }
 }
 
 ItemText* MenuBuilder::AddText(const ItemDefinition& item, const String& text)
 {
   CheckDuplicate(item);
-  ItemText* object = Menu::AddText(item.mCaption, text, item.mHelp);
+  ItemText* object = Menu::AddText(item.Caption(this), text, item.Help());
   mItemsLinks[object] = &item;
-  mItemsTypes[item.mItemType] = object;
+  mItemsTypes[item.Type()] = object;
   return object;
 }
 
 ItemBar* MenuBuilder::AddBar(const ItemDefinition& item, const String& text, float ratio, bool grayed)
 {
   CheckDuplicate(item);
-  ItemBar* object = Menu::AddBar(item.mCaption, text, ratio, item.mHelp, grayed, item.mUnselectableHelp);
+  ItemBar* object = Menu::AddBar(item.Caption(this), text, ratio, item.Help(), grayed, item.UnselectableHelp());
   mItemsLinks[object] = &item;
-  mItemsTypes[item.mItemType] = object;
+  mItemsTypes[item.Type()] = object;
   return object;
 }
 
 ItemAction* MenuBuilder::AddAction(const ItemDefinition& item, const String& action, bool positive, bool grayed)
 {
   CheckDuplicate(item);
-  ItemAction* object = /*item.mIcon == MenuThemeData::MenuIcons::Type::Unknown ?
-                       Menu::AddAction(item.mCaption, action, (int)item.mItemType, positive, &mProcessor, item.mHelp, grayed, item.mUnselectableHelp) :*/
-                       Menu::AddAction(item.mIcon, item.mCaption, action, (int)item.mItemType, positive, &mProvider, item.mHelp, grayed, item.mUnselectableHelp);
+  ItemAction* object = Menu::AddAction(item.Icon(), item.Caption(this), _S(action), (int)item.Type(), positive, &mProvider, item.Help(), grayed, item.UnselectableHelp());
   mItemsLinks[object] = &item;
-  mItemsTypes[item.mItemType] = object;
+  mItemsTypes[item.Type()] = object;
   return object;
 }
 
 ItemSwitch* MenuBuilder::AddSwitch(const ItemDefinition& item, bool state, bool grayed)
 {
   CheckDuplicate(item);
-  ItemSwitch* object = Menu::AddSwitch(item.mCaption, state, (int)item.mType, &mProvider, item.mHelp, grayed, item.mUnselectableHelp);
+  ItemSwitch* object = Menu::AddSwitch(item.Caption(this), state, (int)item.Type(), &mProvider, item.Help(), grayed, item.UnselectableHelp());
   mItemsLinks[object] = &item;
-  mItemsTypes[item.mItemType] = object;
+  mItemsTypes[item.Type()] = object;
   return object;
 }
 
 ItemEditable* MenuBuilder::AddEditor(const ItemDefinition& item, const String& editTitle, const String& text, bool masked, bool grayed)
 {
   CheckDuplicate(item);
-  ItemEditable* object = AddEditable(editTitle, item.mCaption, text, (int)item.mItemType, &mProvider, item.mHelp, masked, grayed, item.mUnselectableHelp);
+  ItemEditable* object = AddEditable(editTitle, item.Caption(this), text, (int)item.Type(), &mProvider, item.Help(), masked, grayed, item.UnselectableHelp());
   mItemsLinks[object] = &item;
-  mItemsTypes[item.mItemType] = object;
+  mItemsTypes[item.Type()] = object;
   return object;
 }
 
 ItemEditable* MenuBuilder::AddEditor(const ItemDefinition& item, const String& text, bool masked, bool grayed)
 {
   CheckDuplicate(item);
-  ItemEditable* object = AddEditable(item.mCaption, text, (int)item.mItemType, &mProvider, item.mHelp, masked, grayed, item.mUnselectableHelp);
+  ItemEditable* object = AddEditable(item.Caption(this), text, (int)item.Type(), &mProvider, item.Help(), masked, grayed, item.UnselectableHelp());
   mItemsLinks[object] = &item;
-  mItemsTypes[item.mItemType] = object;
+  mItemsTypes[item.Type()] = object;
   return object;
 }
 
@@ -308,9 +319,9 @@ template<class T>
 ItemSelector<T>* MenuBuilder::AddList(const ItemDefinition& item, const SelectorEntry<T>::List& values, const T& value, const T& defaultValue, bool grayed)
 {
   CheckDuplicate(item);
-  ItemSelector<T>* object = Menu::AddList<T>(item.mCaption, (int)item.mItemType, &mProvider, values, value, defaultValue, item.mHelp, grayed, item.mUnselectableHelp);
+  ItemSelector<T>* object = Menu::AddList<T>(item.Caption(this), (int)item.Type(), &mProvider, values, value, defaultValue, item.Help(), grayed, item.UnselectableHelp());
   mItemsLinks[object] = &item;
-  mItemsTypes[item.mItemType] = object;
+  mItemsTypes[item.Type()] = object;
   return object;
 }
 
@@ -318,9 +329,9 @@ template<class T>
 ItemSelector<T>* MenuBuilder::AddMultiList(const ItemDefinition& item, const SelectorEntry<T>::List& values, bool grayed)
 {
   CheckDuplicate(item);
-  ItemSelector<T>* object = Menu::AddMultiList<T>(item.mCaption, (int)item.mItemType, &mProvider, values, item.mHelp, grayed, item.mUnselectableHelp);
+  ItemSelector<T>* object = Menu::AddMultiList<T>(item.Caption(this), (int)item.Type(), &mProvider, values, item.Help(), grayed, item.UnselectableHelp());
   mItemsLinks[object] = &item;
-  mItemsTypes[item.mItemType] = object;
+  mItemsTypes[item.Type()] = object;
   return object;
 }
 
