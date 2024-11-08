@@ -68,4 +68,9 @@ enum class MenuItemType
   NetplayPort,
   NetplayRelay,
   HashRoms,
+  UpdateCheck,
+  UpdateAvailable,
+  UpdateChangelog,
+  UpdateStart,
+  UpdateType,
 };
