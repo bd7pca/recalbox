@@ -23,6 +23,7 @@ void MenuSystemList::BuildMenuItems()
   for(int i = 0; i < (int)systems.Count(); ++i)
     if (!systems[i]->IsVirtual())
       mMenus[systems[i]] = AddSubMenu("", i, this);
+  onShow();
 }
 
 void MenuSystemList::SubMenuSelected(int id)
