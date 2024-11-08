@@ -32,6 +32,8 @@
 
 #include <asm/unaligned.h>
 
+#include <linux/leds.h>
+
 // Interupts
 #include <linux/dmi.h>
 
