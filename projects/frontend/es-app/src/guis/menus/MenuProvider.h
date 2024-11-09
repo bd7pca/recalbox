@@ -144,7 +144,7 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
      */
 
     //! Get version string
-    static String GetVersionString() { return Upgrade::CurrentVersion().Append(" (").Append(Board::Instance().GetBoardName()).Append(' ').Append(Board::Instance().GetDataBusSize()).Append("bits").Append(')'); }
+    static String GetVersionString() { return Upgrade::Instance().CurrentVersion().Append(" (").Append(Board::Instance().GetBoardName()).Append(' ').Append(Board::Instance().GetDataBusSize()).Append("bits").Append(')'); }
     //! Get Storage List
     SelectorEntry<StorageDevices::Device>::List GetStorageEntries(int& currentIndex);
     //! Get Culture List

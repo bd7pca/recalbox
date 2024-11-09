@@ -246,15 +246,14 @@ void MenuBuilder::AddItem(const ItemDefinition& item)
     case MenuItemType::NetplayRelay: { AddList<RecalboxConf::Relay>(item, mProvider.GetMitmEntries(), RecalboxConf::Instance().GetNetplayRelay(), RecalboxConf::Relay::None, false); break; }
     case MenuItemType::HashRoms: { AddAction(item, "RUN", true, false); break; }
     case MenuItemType::UpdateCheck: { AddSwitch(item, RecalboxConf::Instance().GetUpdatesEnabled(), false); break; }
-    case MenuItemType::UpdateAvailable: { AddText(item, Upgrade::PendingUpdate() ? _("YES").Append(" (").Append(Upgrade::NewVersion()).Append(')') : _("NO")); break; }
-    case MenuItemType::UpdateChangelog: { AddAction(item, "SHOW", true, !Upgrade::PendingUpdate()); break; }
-    case MenuItemType::UpdateStart: { AddAction(item, "GO!", true, !Upgrade::PendingUpdate()); break; }
+    case MenuItemType::UpdateAvailable: { AddText(item, Upgrade::Instance().PendingUpdate() ? _("YES").Append(" (").Append(Upgrade::Instance().NewVersion()).Append(')') : _("NO")); break; }
+    case MenuItemType::UpdateChangelog: { AddAction(item, "SHOW", true, !Upgrade::Instance().PendingUpdate()); break; }
+    case MenuItemType::UpdateStart: { AddAction(item, "GO!", true, !Upgrade::Instance().PendingUpdate()); break; }
     case MenuItemType::UpdateType: { if (isBeta || PatronInfo::Instance().IsPatron()) AddList<RecalboxConf::UpdateType>(item, mProvider.GetUpdateTypeEntries(), RecalboxConf::Instance().GetUpdateType(), RecalboxConf::UpdateType::Stable, false); break; }
     case MenuItemType::_Error_:
     default: { LOG(LogError) << "[MenuProvider] Cannot create menu item: " << (int)item.Type(); break; }
   }
 }
-
 void MenuBuilder::CheckDuplicate(const ItemDefinition& item)
 {
   if (mItemsTypes.contains(item.Type()))
