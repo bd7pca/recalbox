@@ -4,8 +4,8 @@
 #
 ################################################################################
 
-#Commit of 05/02/2024
-VVVVVV_VERSION = d678bd59ff0c1643009e629b9795e87e83c8bd82
+#Commit of 08/07/2024
+VVVVVV_VERSION = 149f5fbebc84862a81c35dd4c0eedadd901497c2
 VVVVVV_SITE = https://github.com/TerryCavanagh/VVVVVV.git
 VVVVVV_LICENSE = VVVVVV Source Code License v1.0
 VVVVVV_SUBDIR = desktop_version
