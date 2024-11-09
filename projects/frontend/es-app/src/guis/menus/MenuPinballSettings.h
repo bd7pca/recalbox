@@ -43,13 +43,13 @@ class MenuPinballSettings : public Menu
      * ISwitchChanged implementation
      */
 
-    void MenuSwitchChanged(int id, bool& status) final;
+    void MenuSwitchChanged(const ItemSwitch& item, bool& status, int id) final;
 
     /*
      * ISingleSelectorChanged implementation
      */
 
-    void MenuSingleChanged(int id, int index, const String& value) final;
+    void MenuSingleChanged(const ItemSelectorBase<String>& item, int id, int index, const String& value) final;
 };
 
 

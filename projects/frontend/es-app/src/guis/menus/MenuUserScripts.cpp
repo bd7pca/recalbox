@@ -19,7 +19,7 @@ void MenuUserScripts::BuildMenuItems()
   NotificationManager::ScriptDescriptorList scripts = NotificationManager::Instance().GetManualScriptList();
   std::sort(scripts.begin(), scripts.end(), [](const NotificationManager::ScriptDescriptor& a, NotificationManager::ScriptDescriptor& b){ return a.mPath.ToString() < b.mPath.ToString(); });
   for(const NotificationManager::ScriptDescriptor& script : scripts)
-    AddAction(ExtractScriptName(script.mPath, script.mAttribute), _("RUN"), script.mIndex, true, this);
+    AddAction(ExtractScriptName(script.mPath, script.mAttribute), _("RUN"), script.mIndex, true, this, String::Empty);
 }
 
 String MenuUserScripts::ExtractScriptName(const Path& script, ScriptAttributes attributes)
@@ -31,8 +31,9 @@ String MenuUserScripts::ExtractScriptName(const Path& script, ScriptAttributes a
   return name;
 }
 
-void MenuUserScripts::MenuActionTriggered(int id)
+void MenuUserScripts::MenuActionTriggered(ItemAction& item, int id)
 {
+  (void)item;
   mScriptIndexToRun = id;
   Thread::Start("script");
 }
