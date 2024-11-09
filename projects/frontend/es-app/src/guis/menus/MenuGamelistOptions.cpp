@@ -4,7 +4,6 @@
 #include "views/gamelist/ArcadeGameListView.h"
 #include "MenuArcade.h"
 #include "MenuProvider.h"
-#include "MenuSearchLicenceSelector.h"
 #include <guis/GuiSearch.h>
 #include <MainRunner.h>
 #include <games/GameFilesUtils.h>
@@ -77,14 +76,6 @@ void MenuGamelistOptions::BuildMenuItems()
   // open search wheel for this system
   if (!mSystem.IsFavorite())
     AddSubMenu(_("SEARCH GAMES HERE"),  (int)Components::Search, this, _(MENUMESSAGE_GAMELISTOPTION_SEARCH_GAMES_MSG));
-
-  // search others version of current game
-  if(!mGamelist.getCursor()->Metadata().Aliases().empty())
-    AddSubMenu(_("SEARCH OTHER VERSIONS"), (int) Components::SearchOtherVersions, this, _("MENUMESSAGE_GAMELISTOPTION_SEARCH_OTHER_VERSIONS_MSG"));
-
-  // search others game with same licence
-  if(!mGamelist.getCursor()->Metadata().Licences().empty())
-    AddSubMenu(_("SEARCH BY LICENCE"), (int) Components::SearchByLicence, this, _("MENUMESSAGE_GAMELISTOPTION_SEARCH_BY_LICENCE_MSG"));
 
   // Sorting
   if (!mSystem.IsSelfSorted())
@@ -232,8 +223,7 @@ void MenuGamelistOptions::MenuSingleChanged(const ItemSelectorBase<unsigned int>
     FileSorts::Sorts sortId = mListSort->SelectedValue();
 
     // if sort is not alpha, need to force an alpha
-    if (sortId != FileSorts::Sorts::FileNameAscending && sortId != FileSorts::Sorts::FileNameDescending
-    && sortId != FileSorts::Sorts::AliasAscending && sortId != FileSorts::Sorts::AliasDescending)
+    if (sortId != FileSorts::Sorts::FileNameAscending && sortId != FileSorts::Sorts::FileNameDescending)
     {
       sortId = FileSorts::Sorts::FileNameAscending;
       mListSort->SetSelectedItemValue(sortId, false);
@@ -285,25 +275,22 @@ void MenuGamelistOptions::SubMenuSelected(int id)
     {
       FileData* file = mGamelist.getCursor();
       if ((file != nullptr) && (!file->IsEmpty()) && (!file->TopAncestor().ReadOnly()))
-        mWindow.pushGui(
-          new MenuGamelistGameOptions(mWindow, mGamelist, mSystemManager, mSystem, *mGamelist.getCursor()));
+        mWindow.pushGui(new MenuGamelistGameOptions(mWindow, mGamelist, mSystemManager, mSystem, *mGamelist.getCursor()));
       break;
     }
     case Components::MainMenu: mWindow.pushGui(new MenuMain(mWindow, mSystemManager, mResolver)); Close(); break;
     case Components::Quit: MenuProvider::ShowMenu("Quit"); break;
     case Components::UpdateGamelist:
     {
-      mWindow.pushGui(new GuiMsgBox(mWindow, _("REALLY UPDATE GAMES LISTS ?"), _("YES"), []
-      { MainRunner::RequestQuit(MainRunner::ExitState::Relaunch, true); }, _("NO"), nullptr));
+      mWindow.pushGui(new GuiMsgBox(mWindow, _("REALLY UPDATE GAMES LISTS ?"),
+                      _("YES"), [] { MainRunner::RequestQuit(MainRunner::ExitState::Relaunch, true); },
+                      _("NO"), nullptr ));
       break;
     }
     case Components::Delete:
     {
       FileData* game = mGamelist.getCursor();
-      if (ScraperSeamless::Instance().IsScraping(game))
-        mWindow.pushGui(
-          new GuiMsgBox(mWindow, _("This game is currently updating its metadata. Retry in a few seconds."), _("OK"),
-                        nullptr));
+      if (ScraperSeamless::Instance().IsScraping(game)) mWindow.pushGui(new GuiMsgBox(mWindow, _("This game is currently updating its metadata. Retry in a few seconds."), _("OK"), nullptr ));
       else mWindow.pushGui(new MenuGamelistGameDeleteOptions(mWindow, mGamelist, *game));
       break;
     }
@@ -311,7 +298,7 @@ void MenuGamelistOptions::SubMenuSelected(int id)
     {
       mWindow.pushGui(new GuiMsgBox(mWindow, _("DELETE SCREENSHOT, CONFIRM?"), _("YES"), [this]
       {
-        (void) mGamelist.getCursor()->RomPath().Delete();
+        (void)mGamelist.getCursor()->RomPath().Delete();
         RootFolderData::DeleteChild(mGamelist.getCursor());
         mSystemManager.UpdateSystemsOnGameChange(mGamelist.getCursor(), MetadataType::None, true);
         mWindow.CloseAll();
@@ -334,33 +321,6 @@ void MenuGamelistOptions::SubMenuSelected(int id)
       mWindow.pushGui(new MenuArcade(mWindow, mSystemManager, mArcade));
       break;
     }
-    case Components::SearchOtherVersions:
-    {
-      String alias = mGamelist.getCursor()->Metadata().MainAliasOrName();
-      SearchForcedOptions forcedOptions = SearchForcedOptions(alias, FolderData::FastSearchContext::Name, true);
-      mWindow.pushGui(new GuiSearch(mWindow, mSystemManager, &forcedOptions));
-      break;
-    }
-
-    case Components::SearchByLicence:
-    {
-      std::vector <String> licences = mGamelist.getCursor()->Metadata().Licences().Split(" | ");
-
-      if (licences.size() == 1)
-      {
-        SearchForcedOptions forcedOptions = SearchForcedOptions(mGamelist.getCursor()->Metadata().Licences(), FolderData::FastSearchContext::Licences, true);
-        mWindow.pushGui(new GuiSearch(mWindow, mSystemManager, &forcedOptions));
-      }
-
-      else if (licences.size() > 1)
-      {
-        mWindow.pushGui(new MenuSearchLicenceSelector(mWindow, mSystemManager, *mGamelist.getCursor(), licences));
-        return;
-      }
-
-      break;
-     }
-
     case Components::JumpToLetter:
     case Components::Sorts:
     case Components::Regions:
@@ -425,8 +385,6 @@ void MenuGamelistOptions::MenuSwitchChanged(const ItemSwitch& item, bool& status
     case Components::SaveStates:
     case Components::Quit:
     case Components::ArcadeOptions:
-    case Components::SearchOtherVersions:
-    case Components::SearchByLicence:
     case Components::Decorations:
     default: break;
   }
@@ -465,8 +423,6 @@ void MenuGamelistOptions::MenuMultiChanged(const ItemSelectorBase<RecalboxConf::
     case Components::Search:
     case Components::ArcadeOptions:
     case Components::AutorunGame:
-    case Components::SearchOtherVersions:
-    case Components::SearchByLicence:
     default: break;
   }
 }

@@ -25,10 +25,6 @@ class ScreenScraperApis
       String mScreenScraperName;
       //! Game Name
       String mName;
-      //! Aliases
-      String mAliases;
-      //! Game Licence
-      String mLicences;
       //! Developer
       String mDeveloper;
       //! Publisher
@@ -264,7 +260,5 @@ class ScreenScraperApis
      * @return ScrapeResult Request status
      */
     ScrapeResult GetMedia(const FileData& game, const String& mediaurl, const Path& to, long long& size);
-
-    String GetAllNames(const rapidjson::Value& array);
 };
 

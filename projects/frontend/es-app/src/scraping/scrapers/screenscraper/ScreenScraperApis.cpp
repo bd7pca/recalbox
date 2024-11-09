@@ -148,27 +148,7 @@ void ScreenScraperApis::DeserializeGameInformationInner(const rapidjson::Value& 
   {
     game.mName = ExtractRegionalizedText(json["noms"], requiredRegion);
     game.mScreenScraperName = CleanGameName(ExtractRegionalizedText(json["noms"], "ss"));
-    game.mAliases = GetAllNames(json["noms"]);
   }
-
-  if (json.HasMember("familles"))
-  {
-    String families;
-    for(const auto& famille : json["familles"].GetArray())
-    {
-      if (famille.HasMember("noms"))
-        for (const auto& nom: famille["noms"].GetArray())
-          if (nom.HasMember("text"))
-          {
-            if (!families.empty())
-              families.Append(" | ");
-            families.Append(nom["text"].GetString());
-          }
-
-      game.mLicences = families;
-    }
-  }
-
   if (json.HasMember("synopsis"))
   {
     game.mSynopsis = ExtractLocalizedText(json["synopsis"], language);
@@ -349,29 +329,6 @@ String ScreenScraperApis::GetRequiredRegion(Regions::RegionPack romRegions, cons
     region = favoriteRegion;
 
   return Regions::SerializeRegion(region);
-}
-
-String ScreenScraperApis::GetAllNames(const rapidjson::Value& array)
-{
-  String aliases;
-  HashSet<String> aliasesSet;
-  for(const auto& object : array.GetArray())
-    if (strcmp(object["region"].GetString(), "ss") == 0)
-    {
-      aliasesSet.insert(object["text"].GetString());
-      aliases = object["text"].GetString();
-    }
-
-  for(const auto& object : array.GetArray())
-    if (strcmp(object["region"].GetString(), "ss") != 0 && !aliases.Contains(object["text"].GetString()))
-    {
-      if (!aliases.empty())
-        aliases.Append(" | ");
-
-      aliases.Append(object["text"].GetString());
-    }
-
-  return aliases;
 }
 
 String ScreenScraperApis::ExtractRegionalizedText(const rapidjson::Value& array, const String& requiredRegion)

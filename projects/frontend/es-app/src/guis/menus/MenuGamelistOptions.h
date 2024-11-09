@@ -49,8 +49,6 @@ class MenuGamelistOptions : public Menu
       ArcadeOptions,
       AutorunGame,
       Decorations,
-      SearchOtherVersions,
-      SearchByLicence,
     };
 
     //! Global variable resolver

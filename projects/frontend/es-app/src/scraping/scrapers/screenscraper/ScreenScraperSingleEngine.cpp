@@ -309,20 +309,6 @@ MetadataType ScreenScraperSingleEngine::StoreTextData(ScrapingMethod method, con
     mTextInfo++;
     result |= MetadataType::Name;
   }
-
-
-  if (!sourceData.mAliases.empty())
-  {
-    game.Metadata().SetAliases(sourceData.mAliases);
-    mTextInfo++;
-  }
-
-  if (!sourceData.mLicences.empty())
-  {
-    game.Metadata().SetLicences(sourceData.mLicences);
-    mTextInfo++;
-  }
-
   // Store data only if they are not empty and not scraped if method is IncompleteKeep
   if (!sourceData.mSynopsis.empty())
     if (game.Metadata().IsDefaultDescription() || noKeep)

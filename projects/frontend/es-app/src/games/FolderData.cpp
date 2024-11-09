@@ -986,22 +986,6 @@ void FolderData::LookupGamesFromName(const MetadataStringHolder::IndexAndDistanc
           games.Add(game);
 }
 
-//void FolderData::LookupGamesFromAliases(const MetadataStringHolder::IndexAndDistance& index, FileData::List& games) const
-//{
-//  for(FileData* game : mChildren)
-//    if (game->IsFolder()) CastFolder(game)->LookupGamesFromAliases(index, games);
-//    else if (game->Metadata().IsMatchingAliasIndex(index.Index))
-//      games.Add(game);
-//}
-
-//void FolderData::LookupGamesFromLicences(const MetadataStringHolder::IndexAndDistance& index, FileData::List& games) const
-//{
-//  for(FileData* game : mChildren)
-//    if (game->IsFolder()) CastFolder(game)->LookupGamesFromLicences(index, games);
-//    else if (game->Metadata().IsMatchingLicencesIndex(index.Index))
-//      games.Add(game);
-//}
-
 void FolderData::LookupGamesFromDescription(const MetadataStringHolder::IndexAndDistance& index, FileData::List& games) const
 {
   for(FileData* game : mChildren)
@@ -1049,7 +1033,6 @@ void FolderData::LookupGamesFromAll(const MetadataStringHolder::IndexAndDistance
         case FastSearchContext::Publisher:
           if (game->Metadata().IsMatchingPublisherIndex(index.Index)) games.Add(game);
           break;
-        case FastSearchContext::Licences :
         case FastSearchContext::All:
         default: break;
       }
@@ -1066,14 +1049,7 @@ void FolderData::BuildFastSearchSeriesName(FolderData::FastSearchItemSerie& into
 {
   for(const FileData* game : mChildren)
     if (game->IsFolder()) CastFolder(game)->BuildFastSearchSeriesName(into);
-    else  into.Set(game, !game->Metadata().Aliases().empty() ? game->Metadata().AliasesIndex() : game->Metadata().NameIndex());
-}
-
-void FolderData::BuildFastSearchSeriesLicences(FolderData::FastSearchItemSerie& into) const
-{
-  for(const FileData* game : mChildren)
-    if (game->IsFolder()) CastFolder(game)->BuildFastSearchSeriesLicences(into);
-    else into.Set(game, game->Metadata().LicencesIndex());
+    else into.Set(game, game->Metadata().NameIndex());
 }
 
 void FolderData::BuildFastSearchSeriesDescription(FolderData::FastSearchItemSerie& into) const
