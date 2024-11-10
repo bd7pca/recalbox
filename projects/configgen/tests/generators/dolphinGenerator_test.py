@@ -2,7 +2,6 @@
 import pytest
 import shutil
 from configgen.Emulator import Emulator
-import configgen.generators.dolphin.dolphinControllers as dolphinControllers
 import configgen.generators.dolphin.dolphinGenerator as dolphinGenerator
 from configgen.generators.dolphin.dolphinGenerator import DolphinGenerator
 from configgen.settings.keyValueSettings import keyValueSettings
@@ -14,11 +13,9 @@ from tests.generators.FakeArguments import Arguments
 
 @pytest.fixture
 def emulator():
-    dolphinGenerator.recalboxFiles.dolphinIni = 'tests/tmp/dolphin.ini'
-    dolphinGenerator.recalboxFiles.dolphinSYSCONF = 'tests/tmp/dolphin.SYSCONF'
-    dolphinGenerator.recalboxFiles.dolphinGFX = 'tests/tmp/dolphin-GFX.ini'
-    dolphinControllers.recalboxFiles.dolphinHKeys = 'tests/tmp/dolphin-Hotkeys.ini'
-    dolphinControllers.recalboxFiles.dolphinConfig = 'tests/tmp'
+    dolphinGenerator.iniFile = 'tests/tmp/dolphin.ini'
+    dolphinGenerator.sysconfFile = 'tests/tmp/dolphin.SYSCONF'
+    dolphinGenerator.gfxFile = 'tests/tmp/dolphin-GFX.ini'
     shutil.copyfile("tests/resources/dolphin.SYSCONF", "tests/tmp/dolphin.SYSCONF")
     return DolphinGenerator()
 

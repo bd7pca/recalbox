@@ -29,7 +29,7 @@ recalboxBins =\
     'corsixth'    : '/usr/bin/corsix-th',
     'daphne'      : '/usr/bin/hypseus',
     'dolphin'     : '/usr/bin/dolphin-emu-nogui',
-    'dolphin-qt'  : '/usr/bin/dolphin-emu',
+    'dolphin-gui' : '/usr/bin/dolphin-emu',
     'dosbox'      : '/usr/bin/dosbox',
     'duckstation' : '/usr/bin/duckstation',
     'fba2x'       : '/usr/bin/fba2x',
@@ -120,13 +120,6 @@ reicastConfig = reicastCustom + '/emu.cfg'
 reicastConfigInit = HOME_INIT + 'configs/reicast/emu.cfg'
 reicastSaves = SAVES + '/dreamcast'
 reicastBios = BIOS
-
-dolphinConfig  = CONF + "/dolphin-emu"
-dolphinData    = SAVES + "/dolphin-emu"
-dolphinIni     = dolphinConfig + '/Dolphin.ini'
-dolphinHKeys   = dolphinConfig + '/Hotkeys.ini'
-dolphinGFX     = dolphinConfig + '/GFX.ini'
-dolphinSYSCONF = dolphinData + '/Wii/shared2/sys/SYSCONF'
 
 dosboxCustom = CONF + '/dosbox'
 dosboxConfig = dosboxCustom + '/dosbox.conf'

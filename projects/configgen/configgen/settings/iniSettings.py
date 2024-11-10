@@ -96,6 +96,11 @@ class IniSettings:
         region[item] = self.__true if value else self.__false
         return self
 
+    def items(self, section: str):
+        if section in self.regions:
+            return self.regions[section].items()
+        return []
+
     def removeOption(self, section: str, item: str) -> IniSettings:
         if section in self.regions:
             self.regions[section].pop(item, None)
