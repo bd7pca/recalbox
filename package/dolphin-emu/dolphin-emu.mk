@@ -4,9 +4,9 @@
 #
 ################################################################################
 
-# Commit of 2024/09/15
+# Commit of 2025/03/30
 DOLPHIN_EMU_SITE = https://github.com/dolphin-emu/dolphin.git
-DOLPHIN_EMU_VERSION = af921685f77954713fa138b1faa1879965d2a7db
+DOLPHIN_EMU_VERSION = 1b85da9b85e72a555a08138aafcd2d75210ae078
 DOLPHIN_EMU_LICENSE = GPL-2.0+
 DOLPHIN_EMU_LICENSE_FILES = license.txt
 DOLPHIN_EMU_DEPENDENCIES = libevdev ffmpeg zlib libpng lzo libusb libcurl bluez5_utils hidapi xz host-xz sdl2 qt6base qt6svg qt6wayland
@@ -51,5 +51,12 @@ endif
 ifeq ($(BR2_aarch64),y)
 DOLPHIN_EMU_CONF_OPTS += -DENABLE_DRM=ON
 endif
+
+define DOLPHIN_EMU_POST_INSTALL_TARGET_HOOK
+	mv $(TARGET_DIR)/usr/bin/dolphin-emu $(TARGET_DIR)/usr/bin/dolphin-gui
+	mv $(TARGET_DIR)/usr/bin/dolphin-emu-nogui $(TARGET_DIR)/usr/bin/dolphin
+endef
+
+DOLPHIN_EMU_POST_INSTALL_TARGET_HOOKS += DOLPHIN_EMU_POST_INSTALL_TARGET_HOOK
 
 $(eval $(cmake-package))

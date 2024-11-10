@@ -7,9 +7,11 @@ from configgen.controllers.inputItem import InputItem
 from configgen.controllers.controller import ControllerPerPlayer
 from configgen.settings.keyValueSettings import keyValueSettings
 
+configPath = recalboxFiles.CONF + '/dolphin-emu'
+
 hotkeysCombo: Dict[int, str] =\
 {
-    InputItem.ItemB:      "Stop", ## to unify the unique combination of Recalbox ;)
+    InputItem.ItemB:      "Stop",  # to unify the unique combination of Recalbox
 #    "b":      "Toggle Pause",
     InputItem.ItemL1:     "Take Screenshot",
     InputItem.ItemStart:  "Exit",
@@ -24,9 +26,9 @@ hotkeysCombo: Dict[int, str] =\
     InputItem.ItemRight:  "Increase Emulation Speed"
 }
 
-hotkeysXboxCombo: Dict[int,str] =\
+hotkeysXboxCombo: Dict[int, str] =\
 {
-    InputItem.ItemB:      "General/Stop", ## to unify the unique combination of Recalbox ;)
+    InputItem.ItemB:      "General/Stop",  # to unify the unique combination of Recalbox
     #    "b":      "Toggle Pause",
     InputItem.ItemL1:     "General/Take Screenshot",
     InputItem.ItemStart:  "General/Exit",
@@ -41,9 +43,9 @@ hotkeysXboxCombo: Dict[int,str] =\
     InputItem.ItemRight:  "Emulation Speed/Increase Emulation Speed"
 }
 
-hotkeysXboxComboValues: Dict[int,str] =\
+hotkeysXboxComboValues: Dict[int, str] =\
 {
-    InputItem.ItemB:      "SOUTH", ## to unify the unique combination of Recalbox ;)
+    InputItem.ItemB:      "SOUTH",  # to unify the unique combination of Recalbox
     #    "b":      "Toggle Pause",
     InputItem.ItemL1:     "TL",
     InputItem.ItemStart:  "START",
@@ -66,37 +68,38 @@ def generateControllerConfig(system: Emulator, playersControllers: ControllerPer
         if realWiimotes:
             generateControllerConfigRealwiimotes("WiimoteNew.ini", "Wiimote")
         else:
-            generateControllerConfigEmulatedwiimotes(playersControllers, system)
+            generateControllerConfigEmulatedWiimotes(playersControllers, system)
     elif system.Name == "gamecube":
             generateControllerConfigGamecube(playersControllers, system)
     else:
         raise ValueError("Invalid system name : '" + system.Name + "'")
 
-def generateControllerConfigEmulatedwiimotes(playersControllers: ControllerPerPlayer, system: Emulator):
+def generateControllerConfigEmulatedWiimotes(playersControllers: ControllerPerPlayer, system: Emulator):
 
     wiiMapping: Dict[int, str] = \
     {
-        InputItem.ItemA:           'Buttons/2',
-        InputItem.ItemB:           'Buttons/A',
-        InputItem.ItemX:           'Buttons/1',
-        InputItem.ItemY:           'Buttons/B',
-        InputItem.ItemL1:          'Nunchuk/Buttons/Z',
-        InputItem.ItemR1:          'Nunchuk/Buttons/C',
-        InputItem.ItemSelect:      'Buttons/-',
-        InputItem.ItemStart:       'Buttons/+',
-        InputItem.ItemR2:          'Shake/Z',
-        InputItem.ItemJoy1Up:      'Nunchuk/Stick/Up',
-        InputItem.ItemJoy1Left:    'Nunchuk/Stick/Left',
-        InputItem.ItemJoy1Down:    'Nunchuk/Stick/Down',
-        InputItem.ItemJoy1Right:   'Nunchuk/Stick/Right',
-        InputItem.ItemJoy2Up:      'IR/Up',
-        InputItem.ItemJoy2Left:    'IR/Left',
-        InputItem.ItemJoy2Down:    'IR/Down',
-        InputItem.ItemJoy2Right:   'IR/Right',
-        InputItem.ItemUp:          'D-Pad/Up',
-        InputItem.ItemDown:        'D-Pad/Down',
-        InputItem.ItemLeft:        'D-Pad/Left',
-        InputItem.ItemRight:       'D-Pad/Right'
+        InputItem.ItemA:         'Buttons/2',
+        InputItem.ItemB:         'Buttons/A',
+        InputItem.ItemX:         'Buttons/1',
+        InputItem.ItemY:         'Buttons/B',
+        InputItem.ItemL1:        'Nunchuk/Buttons/Z',
+        InputItem.ItemR1:        'Nunchuk/Buttons/C',
+        InputItem.ItemSelect:    'Buttons/-',
+        InputItem.ItemStart:     'Buttons/+',
+        InputItem.ItemHotkey:    'Buttons/Home',
+        InputItem.ItemR2:        'Shake/Z',
+        InputItem.ItemJoy1Up:    'Nunchuk/Stick/Up',
+        InputItem.ItemJoy1Left:  'Nunchuk/Stick/Left',
+        InputItem.ItemJoy1Down:  'Nunchuk/Stick/Down',
+        InputItem.ItemJoy1Right: 'Nunchuk/Stick/Right',
+        InputItem.ItemJoy2Up:    'IR/Up',
+        InputItem.ItemJoy2Left:  'IR/Left',
+        InputItem.ItemJoy2Down:  'IR/Down',
+        InputItem.ItemJoy2Right: 'IR/Right',
+        InputItem.ItemUp:        'D-Pad/Up',
+        InputItem.ItemDown:      'D-Pad/Down',
+        InputItem.ItemLeft:      'D-Pad/Left',
+        InputItem.ItemRight:     'D-Pad/Right'
     }
 
     generateControllerConfigAny(playersControllers, "WiimoteNew.ini", "Wiimote", wiiMapping, system)
@@ -105,39 +108,40 @@ def generateControllerConfigGamecube(playersControllers: ControllerPerPlayer, sy
 
     gamecubeMapping: Dict[int, str] = \
     {
-        InputItem.ItemA:        'Buttons/X',
-        InputItem.ItemB:        'Buttons/A',
-        InputItem.ItemX:        'Buttons/Y',
-        InputItem.ItemY:        'Buttons/B',
-        InputItem.ItemR2:       'Buttons/Z',
-        InputItem.ItemStart:    'Buttons/Start',
-        InputItem.ItemL1:       'Triggers/L',
-        InputItem.ItemR1:       'Triggers/R',
-        InputItem.ItemUp:       'D-Pad/Up',
-        InputItem.ItemDown:     'D-Pad/Down',
-        InputItem.ItemLeft:     'D-Pad/Left',
-        InputItem.ItemRight:    'D-Pad/Right',
-        InputItem.ItemJoy1Up:   'Main Stick/Up',
-        InputItem.ItemJoy1Left: 'Main Stick/Left',
-        InputItem.ItemJoy1Down: 'Main Stick/Down',
-        InputItem.ItemJoy1Right:'Main Stick/Right',
-        InputItem.ItemJoy2Up:   'C-Stick/Up',
-        InputItem.ItemJoy2Left: 'C-Stick/Left',
-        InputItem.ItemJoy2Down: 'C-Stick/Down',
-        InputItem.ItemJoy2Right:'C-Stick/Right'
+        InputItem.ItemA:         'Buttons/A',
+        InputItem.ItemB:         'Buttons/B',
+        InputItem.ItemX:         'Buttons/X',
+        InputItem.ItemY:         'Buttons/Y',
+        InputItem.ItemR1:        'Buttons/Z',
+        InputItem.ItemStart:     'Buttons/Start',
+        InputItem.ItemHotkey:    'Buttons/Hotkey',
+        InputItem.ItemL2:        'Triggers/L',
+        InputItem.ItemR2:        'Triggers/R',
+        InputItem.ItemUp:        'D-Pad/Up',
+        InputItem.ItemDown:      'D-Pad/Down',
+        InputItem.ItemLeft:      'D-Pad/Left',
+        InputItem.ItemRight:     'D-Pad/Right',
+        InputItem.ItemJoy1Up:    'Main Stick/Up',
+        InputItem.ItemJoy1Left:  'Main Stick/Left',
+        InputItem.ItemJoy1Down:  'Main Stick/Down',
+        InputItem.ItemJoy1Right: 'Main Stick/Right',
+        InputItem.ItemJoy2Up:    'C-Stick/Up',
+        InputItem.ItemJoy2Left:  'C-Stick/Left',
+        InputItem.ItemJoy2Down:  'C-Stick/Down',
+        InputItem.ItemJoy2Right: 'C-Stick/Right'
     }
 
     generateControllerConfigAny(playersControllers, "GCPadNew.ini", "GCPad", gamecubeMapping, system)
 
 def generateControllerConfigRealwiimotes(filename: str, anyDefKey: str):
-    configFileName = "{}/{}".format(recalboxFiles.dolphinConfig, filename)
+    configFileName = "{}/{}".format(configPath, filename)
     f = open(configFileName, "w")
-    nplayer = 1
-    while nplayer <= 4:
-        f.write("[" + anyDefKey + str(nplayer) + "]" + "\n")
+    nbPlayer = 1
+    while nbPlayer <= 4:
+        f.write("[" + anyDefKey + str(nbPlayer) + "]" + "\n")
         f.write("Source = 2\n")
-        nplayer += 1
-    #f.write
+        nbPlayer += 1
+    # f.write
     f.close()
 
 def EvdevGetJoystickName(path: str) -> str:
@@ -154,9 +158,9 @@ def getControllerName(device: str):
     return ""
 
 def generateControllerConfigAny(playersControllers: ControllerPerPlayer, filename: str, anyDefKey: str, anyMapping: Dict[int, str], system: Emulator):
-    configFileName = "{}/{}".format(recalboxFiles.dolphinConfig, filename)
+    configFileName = "{}/{}".format(configPath, filename)
     f = open(configFileName, "w")
-    nplayer = 1
+    nbPlayer = 1
 
     # in case of two pads having the same name, dolphin wants a number to handle this
     double_pads = dict()
@@ -170,8 +174,34 @@ def generateControllerConfigAny(playersControllers: ControllerPerPlayer, filenam
             nsamepad = 0
         double_pads[pad.DeviceName] = nsamepad + 1
 
-        f.write("[" + anyDefKey + str(nplayer) + "]" + "\n")
+        # Handle first if there is some existing profile file
+        from pathlib import Path
+
+        profilePath: Path | None = None
+
+        if system.Name == "gamecube":
+            profilePath = Path(configPath) / 'Profiles/GCPad'
+
+        if system.Name == "wii":
+            profilePath = Path(configPath) / 'Profiles/Wiimote'
+
+        f.write("[" + anyDefKey + str(nbPlayer) + "]" + "\n")
         f.write('Device = "evdev/' + str(nsamepad) + '/' + EvdevGetJoystickName(pad.DevicePath) + '"\n')
+
+        profileApplied = False
+
+        if profilePath is not None:
+            for profileFile in profilePath.glob("*.ini"):
+                from configgen.settings.iniSettings import IniSettings
+                settings = IniSettings(str(profileFile), True)
+                settings.loadFile(True)
+
+                for key, val in settings.items("Profile"):
+                    if key != "Device":
+                        f.write(f"{key} = {val}\n")
+
+                profileApplied = True
+                break
 
         if system.Name == "wii":
             f.write("Extension = Nunchuk" + "\n")
@@ -182,20 +212,21 @@ def generateControllerConfigAny(playersControllers: ControllerPerPlayer, filenam
             f.write("Main Stick/Dead Zone = 25.000000000000000" + "\n")
             f.write("C-Stick/Dead Zone = 25.000000000000000" + "\n")
 
-            if system.Rumble:
-                f.write("Rumble/Motor = Sine|Square|Triangle|Strong|Weak" + "\n")
+        if system.Rumble:
+            f.write("Rumble/Motor = Sine|Square|Triangle|Strong|Weak" + "\n")
 
-        for inp in pad.AvailableInput:
+        if not profileApplied:
+            for inp in pad.AvailableInput:
 
-            if inp.Item in anyMapping:
-                keyname = anyMapping[inp.Item]
-                # write the configuration for this key
-                writeKey(f, keyname, inp, pad.AxisCount)
-                # write the 2nd part
-                #if inp.IsAnalogJoystick:
-                #    writeKey(f, anyReverseAxes[keyname], inp, pad.AxisCount, True)
+                if inp.Item in anyMapping:
+                    keyname = anyMapping[inp.Item]
+                    # write the configuration for this key
+                    writeKey(f, keyname, inp, pad.AxisCount)
+                    # write the 2nd part
+                    #if inp.IsAnalogJoystick:
+                    #    writeKey(f, anyReverseAxes[keyname], inp, pad.AxisCount, True)
 
-        nplayer += 1
+        nbPlayer += 1
     f.close()
 
 def writeKey(f: IO, keyname: str, inputItem: InputItem, inputGlobalId: int):
@@ -247,7 +278,7 @@ def generateHotkeys(playersControllers: ControllerPerPlayer):
 
         iniValues["Device"] = '"evdev/0/{}"'.format(getControllerName(player1.DevicePath))
         # Prepare the ini write
-        iniSections = { "Hotkeys": iniValues }
+        iniSections = {"Hotkeys": iniValues}
     else:
         for inputItem in player1.AvailableInput:
             if inputItem.Item in hotkeysCombo:
@@ -257,8 +288,8 @@ def generateHotkeys(playersControllers: ControllerPerPlayer):
                 iniValues[propertyName] = propertyValue
         iniValues["Device"] = '"evdev/0/{}"'.format(player1.DeviceName)
         # Prepare the ini write
-        iniSections = { "Hotkeys1": iniValues }
-    writeIniFile(recalboxFiles.dolphinHKeys, iniSections)
+        iniSections = {"Hotkeys1": iniValues}
+    writeIniFile(configPath + '/Hotkeys.ini', iniSections)
 
 
 def writeIniFile(filename: str, sectionsAndValues: Dict[str, Dict[str, str]]):
