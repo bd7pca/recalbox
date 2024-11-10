@@ -29,7 +29,7 @@ recalboxBins =\
     'corsixth'    : '/usr/bin/corsix-th',
     'daphne'      : '/usr/bin/hypseus',
     'dolphin'     : '/usr/bin/dolphin-emu-nogui',
-    'dolphin-qt'  : '/usr/bin/dolphin-emu',
+    'dolphin-gui' : '/usr/bin/dolphin-emu',
     'dosbox'      : '/usr/bin/dosbox',
     'duckstation' : '/usr/bin/duckstation',
     'fba2x'       : '/usr/bin/fba2x',
@@ -129,6 +129,13 @@ dolphinIni = dolphinConfig + '/Dolphin.ini'
 dolphinHKeys = dolphinConfig + '/Hotkeys.ini'
 dolphinGFX = dolphinConfig + '/GFX.ini'
 dolphinSYSCONF = dolphinData + '/Wii/shared2/sys/SYSCONF'
+
+ppssppConf = CONF + '/ppsspp/PSP/SYSTEM'
+ppssppControlsIni = ppssppConf + '/controls.ini'
+ppssppControls = CONF + '/ppsspp/gamecontrollerdb.txt'
+ppssppControlsInit = HOME_INIT + 'configs/ppsspp/PSP/SYSTEM/controls.ini'
+ppssppConfig = ppssppConf + '/ppsspp.ini'
+ppssppSaves = SAVES + '/psp'
 
 dosboxCustom = CONF + '/dosbox'
 dosboxConfig = dosboxCustom + '/dosbox.conf'
