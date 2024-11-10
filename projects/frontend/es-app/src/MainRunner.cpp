@@ -349,14 +349,18 @@ MainRunner::ExitState MainRunner::MainLoop(ApplicationWindow& window, SystemMana
       //{ LOG(LogInfo) << "[MainRunner] Event in Loop event."; }
       InputCompactEvent compactEvent = inputManager.ManageSDLEvent(&window, rawEvent);
       // TODO: invert those lines, special events should be managed by the board in priority
-      if (!ProcessSpecialInputs(compactEvent))
-        if (!Board::Instance().ProcessSpecialInputs(compactEvent, this))
-          if (!compactEvent.Empty())
+      if (!compactEvent.Empty())
+      {
+        //{ LOG(LogWarning) << "Event : " << compactEvent.ToString(); }
+        if (!ProcessSpecialInputs(compactEvent))
+          if (!Board::Instance().ProcessSpecialInputs(compactEvent, this))
             window.ProcessInput(compactEvent);
+      }
       // Quit?
       if (window.Closed()) RequestQuit(ExitState::Quit);
       break;
     }
+    inputManager.ResetStoredSDL2Events();
 
     // Screensaver
     if (window.isSleeping() && !GameClipView::IsGameClipEnabled())

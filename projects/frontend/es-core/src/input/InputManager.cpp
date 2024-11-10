@@ -670,12 +670,12 @@ void InputManager::Debounce()
   for(int i = 0; i < mRawEvents.Count() - 1; i++)
   {
     SDL_Event& upEvent = mRawEvents(i);
-    if (upEvent.type == SDL_JOYBUTTONDOWN)
+    if (upEvent.type == SDL_JOYBUTTONUP)
     {
       int candidateIndex = -1;
       for(int j = i + 1; j < mRawEvents.Count(); j++)
         if (SDL_Event& candidateEvent = mRawEvents(j);
-            candidateEvent.type == SDL_JOYBUTTONUP &&
+            candidateEvent.type == SDL_JOYBUTTONDOWN &&
             candidateEvent.button.which == upEvent.button.which &&
             candidateEvent.button.button == upEvent.button.button &&
             candidateEvent.button.timestamp - upEvent.button.timestamp < 4)
@@ -691,5 +691,12 @@ void InputManager::Debounce()
       }
     }
   }
+}
+
+const Array<SDL_Event>& InputManager::GetFinalEvents()
+{
+  Debounce();
+  ProcessStoredEvents();
+  return mRawEvents;
 }
 

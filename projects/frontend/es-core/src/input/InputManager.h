@@ -176,29 +176,13 @@ class InputManager : public StaticLifeCycleControler<InputManager>
      * @brief Store raw SDL2 event
      * @param event Raw event
      */
-    void StoreSDL2Event(const SDL_Event& event)
-    {
-      // If there are processed events, clear the list
-      if (mRawEventsProcessed)
-      {
-        mRawEvents.Clear();
-        mRawEventsProcessed = false;
-      }
-      mRawEvents.Add(event);
-    }
+    void StoreSDL2Event(const SDL_Event& event) { mRawEvents.Add(event); }
 
     //! Get Sored, debounced & pre-processed items
-    const Array<SDL_Event>& GetFinalEvents()
-    {
-      // If raw events are not yes processed, do it
-      if (!mRawEventsProcessed)
-      {
-        Debounce();
-        ProcessStoredEvents();
-        mRawEventsProcessed = true;
-      }
-      return mRawEvents;
-    }
+    const Array<SDL_Event>& GetFinalEvents();
+
+    //! Empty stored events
+    void ResetStoredSDL2Events() { mRawEvents.Clear(); }
 
   private:
     //! Device list
