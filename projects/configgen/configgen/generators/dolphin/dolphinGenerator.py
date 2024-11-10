@@ -18,6 +18,13 @@ class DolphinGenerator(Generator):
        "squarepixel": 3,
     }
 
+    # Wii Game Ratio
+    WII_GAME_RATIO = \
+    {
+        "4/3": 0,
+        "16/9": 1
+    }
+
     # Gamecube languages
     GAMECUBE_LANGUAGES = \
     {
@@ -154,12 +161,49 @@ class DolphinGenerator(Generator):
                 sysconf.seek(keyAddr)
                 sysconf.write(keyValue)
 
+    @staticmethod
+    def SetWiiLanguage():
+        language = DolphinGenerator.GetLanguage()
+        keyValue = chr(DolphinGenerator.WII_LANGUAGES[language]).encode('utf-8') if language in DolphinGenerator.WII_LANGUAGES else '\x01'.encode('utf-8')
+        keyString = "IPL.LNG".encode('utf-8')
+
+        import os.path
+
+        if os.path.exists(recalboxFiles.dolphinSYSCONF):
+            with open(recalboxFiles.dolphinSYSCONF, 'rb+') as sysconf:
+                buf = sysconf.read()
+                keyAddr = buf.find(keyString) + len(keyString)
+                sysconf.seek(keyAddr)
+                sysconf.write(keyValue)
+
+    @staticmethod
+    def SetWiiAspectRatio(system: Emulator):
+        chosenRatio: str = system.Ratio
+        if chosenRatio not in DolphinGenerator.WII_GAME_RATIO:
+            from configgen.utils.resolutions import ResolutionParser
+            resolution = ResolutionParser(system.VideoMode)
+            if resolution.ratio() > 1.51:
+                chosenRatio = "16/9"
+            else:
+                chosenRatio = "4/3"
+
+        keyValue = chr(DolphinGenerator.WII_GAME_RATIO[chosenRatio]).encode('utf-8')
+        keyString = "IPL.AR".encode('utf-8')
+
+        import os.path
+
+        if os.path.exists(recalboxFiles.dolphinSYSCONF):
+            with open(recalboxFiles.dolphinSYSCONF, 'rb+') as sysconf:
+                buf = sysconf.read()
+                keyAddr = buf.find(keyString) + len(keyString)
+                sysconf.seek(keyAddr)
+                sysconf.write(keyValue)
+
     def mainConfiguration(self, system: Emulator, args):
         # Get Languages
         language = self.GetLanguage()
         systemLanguage = self.GetEmulationstationLanguage()
         gamecubeLanguage = self.GAMECUBE_LANGUAGES[language] if language in self.GAMECUBE_LANGUAGES else 0
-        wiiLanguage = self.WII_LANGUAGES[language] if language in self.WII_LANGUAGES else 0
         # Get Netplay configs
         nickname = self.GetNetplay()
         lobbyServer = self.NETPLAY_SERVERS[systemLanguage] if systemLanguage in self.NETPLAY_SERVERS else None
@@ -212,7 +256,6 @@ class DolphinGenerator(Generator):
         dolphinSettings.setString(self.SECTION_INTERFACE, "LanguageCode", language)
         dolphinSettings.setBool(self.SECTION_INTERFACE, "AutoHideCursor", True)
         dolphinSettings.setBool(self.SECTION_INTERFACE, "ConfirmStop", False)
-        dolphinSettings.setInt(self.SECTION_INTERFACE, "Language", wiiLanguage)
         # Netplay
         dolphinSettings.setString(self.SECTION_NETPLAY, "Nickname", nickname)
         dolphinSettings.setBool(self.SECTION_NETPLAY, "UseUPNP", True)
@@ -226,6 +269,8 @@ class DolphinGenerator(Generator):
         
         # Set Wii sensor bar position
         self.SetSensorBarPosition()
+        self.SetWiiLanguage()
+        self.SetWiiAspectRatio(system)
 
 
     def gfxConfiguration(self, system: Emulator):
