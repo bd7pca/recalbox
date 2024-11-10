@@ -6,8 +6,13 @@ from configgen.controllers.controller import ControllerPerPlayer
 from configgen.generators.Generator import Generator
 from configgen.settings.keyValueSettings import keyValueSettings
 from configgen.utils.Vulkan import Vulkan
+from configgen.utils.architecture import Architecture
 
 class DolphinGenerator(Generator):
+
+    iniFile = recalboxFiles.CONF + '/dolphin-emu/Dolphin.ini'
+    gfxFile = recalboxFiles.CONF + '/dolphin-emu/GFX.ini'
+    sysconfFile = recalboxFiles.SAVES + '/dolphin-emu/Wii/shared2/sys/SYSCONF'
 
     # Game Ratio
     GAME_RATIO = \
@@ -16,6 +21,13 @@ class DolphinGenerator(Generator):
        "16/9": 1, 
        "4/3": 2,
        "squarepixel": 3,
+    }
+
+    # Wii Game Ratio
+    WII_GAME_RATIO = \
+    {
+        "4/3": 0,
+        "16/9": 1
     }
 
     # Gamecube languages
@@ -39,11 +51,11 @@ class DolphinGenerator(Generator):
         "es": 4,
         "it": 5,
         "du": 6,
-        "zh": 7, # traditional chinese 8, ignored
+        "zh": 7,  # traditional chinese 8, ignored
         "kr": 9,
     }
 
-    # Neplay servers
+    # Netplay servers
     NETPLAY_SERVERS = \
     {
         # Chine
@@ -113,8 +125,8 @@ class DolphinGenerator(Generator):
     def GetNetplay() -> str:
         conf = keyValueSettings(recalboxFiles.recalboxConf)
         conf.loadFile(True)
-        speudo = conf.getString("global.netplay.nickname", "$")
-        return speudo
+        pseudo = conf.getString("global.netplay.nickname", "$")
+        return pseudo
 
     # Check if Gamecube bios IPL.bin in folders
     @staticmethod
@@ -131,14 +143,14 @@ class DolphinGenerator(Generator):
 
     # GameCube Controller Adapter for Wii U in Dolphin controllers if realgamecubepads=1 set in recalbox.conf
     @staticmethod
-    def SetGamecubeWiiuAdapter() -> str:
+    def SetGamecubeWiiUAdapter() -> str:
         conf = keyValueSettings(recalboxFiles.recalboxConf)
         conf.loadFile(True)
         adapterStatus = conf.getString("gamecube.realgamecubepads", "$")
         return adapterStatus
 
     # Set Wii sensor bar position in SYSCONF if wii.sensorbar.position=0 (bottom) or =1 (top) set in recalbox.conf
-	# (source : https://wiibrew.org/wiki//shared2/sys/SYSCONF#BT_Settings)
+    # (source : https://wiibrew.org/wiki//shared2/sys/SYSCONF#BT_Settings)
     @staticmethod
     def SetSensorBarPosition():
         conf = keyValueSettings(recalboxFiles.recalboxConf)
@@ -147,8 +159,46 @@ class DolphinGenerator(Generator):
         keyValue = '\x00'.encode('utf-8') if sensorBarPosition == '0' else '\x01'.encode('utf-8')
         keyString = "BT.BAR".encode('utf-8')
         import os.path
-        if os.path.exists(recalboxFiles.dolphinSYSCONF):
-            with open(recalboxFiles.dolphinSYSCONF, 'rb+') as sysconf:
+        if os.path.exists(DolphinGenerator.sysconfFile):
+            with open(DolphinGenerator.sysconfFile, 'rb+') as sysconf:
+                buf = sysconf.read()
+                keyAddr = buf.find(keyString) + len(keyString)
+                sysconf.seek(keyAddr)
+                sysconf.write(keyValue)
+
+    @staticmethod
+    def SetWiiLanguage():
+        language = DolphinGenerator.GetLanguage()
+        keyValue = chr(DolphinGenerator.WII_LANGUAGES[language]).encode('utf-8') if language in DolphinGenerator.WII_LANGUAGES else '\x01'.encode('utf-8')
+        keyString = "IPL.LNG".encode('utf-8')
+
+        import os.path
+
+        if os.path.exists(DolphinGenerator.sysconfFile):
+            with open(DolphinGenerator.sysconfFile, 'rb+') as sysconf:
+                buf = sysconf.read()
+                keyAddr = buf.find(keyString) + len(keyString)
+                sysconf.seek(keyAddr)
+                sysconf.write(keyValue)
+
+    @staticmethod
+    def SetWiiAspectRatio(system: Emulator):
+        chosenRatio: str = system.Ratio
+        if chosenRatio not in DolphinGenerator.WII_GAME_RATIO:
+            from configgen.utils.resolutions import ResolutionParser
+            resolution = ResolutionParser(system.VideoMode)
+            if resolution.ratio() > 1.51:
+                chosenRatio = "16/9"
+            else:
+                chosenRatio = "4/3"
+
+        keyValue = chr(DolphinGenerator.WII_GAME_RATIO[chosenRatio]).encode('utf-8')
+        keyString = "IPL.AR".encode('utf-8')
+
+        import os.path
+
+        if os.path.exists(DolphinGenerator.sysconfFile):
+            with open(DolphinGenerator.sysconfFile, 'rb+') as sysconf:
                 buf = sysconf.read()
                 keyAddr = buf.find(keyString) + len(keyString)
                 sysconf.seek(keyAddr)
@@ -159,18 +209,17 @@ class DolphinGenerator(Generator):
         language = self.GetLanguage()
         systemLanguage = self.GetEmulationstationLanguage()
         gamecubeLanguage = self.GAMECUBE_LANGUAGES[language] if language in self.GAMECUBE_LANGUAGES else 0
-        wiiLanguage = self.WII_LANGUAGES[language] if language in self.WII_LANGUAGES else 0
         # Get Netplay configs
         nickname = self.GetNetplay()
         lobbyServer = self.NETPLAY_SERVERS[systemLanguage] if systemLanguage in self.NETPLAY_SERVERS else None
-        ## Get if have all IPL.bin in folders Gc bios
+        ## Get if we have all IPL.bin in folders Gc bios
         biosGamecube = self.CheckGamecubeIpl()
-        ## set gamecube wiiu adapter
-        padsgamecube = self.SetGamecubeWiiuAdapter()
+        ## set Gamecube Wii U adapter
+        padsGamecube = self.SetGamecubeWiiUAdapter()
         
         # Load Configuration
         from configgen.settings.iniSettings import IniSettings
-        dolphinSettings = IniSettings(recalboxFiles.dolphinIni, True)
+        dolphinSettings = IniSettings(DolphinGenerator.iniFile, True)
         dolphinSettings.loadFile(True) \
                        .defineBool('True', 'False')
 
@@ -180,6 +229,8 @@ class DolphinGenerator(Generator):
         if resolution.isSet and resolution.selfProcess:
             dolphinSettings.setString(self.SECTION_DISPLAY, "FullscreenResolution", resolution.string)
             dolphinSettings.setBool(self.SECTION_DISPLAY, "Fullscreen", True)
+        if Architecture().isX64:
+            dolphinSettings.setBool(self.SECTION_DISPLAY, "RenderToMain", True)
         # Logging
         dolphinSettings.setBool(self.SECTION_DSP, "CaptureLog", args.verbose)
         # Force audio backend on Pulse Audio
@@ -187,17 +238,17 @@ class DolphinGenerator(Generator):
         # Analytics
         dolphinSettings.setBool(self.SECTION_ANALYTICS, "Enabled", True)
         dolphinSettings.setBool(self.SECTION_ANALYTICS, "PermissionAsked", True)
-        # BluetoothPasstrough
+        # Bluetooth Pass-trough
         dolphinSettings.setBool(self.SECTION_BTPASSTHROUGH, "Enabled", False)
         # Core
         dolphinSettings.setInt(self.SECTION_CORE, "SelectedLanguage", gamecubeLanguage)
         dolphinSettings.setBool(self.SECTION_CORE, "WiimoteContinuousScanning", True)
         dolphinSettings.setBool(self.SECTION_CORE, "WiiKeyboard", False)
         dolphinSettings.setString(self.SECTION_CORE, "SkipIpl", biosGamecube)
-        dolphinSettings.setInt(self.SECTION_CORE, "SIDevice0", 12 if padsgamecube == '1' else 6)
-        dolphinSettings.setInt(self.SECTION_CORE, "SIDevice1", 12 if padsgamecube == '1' else 6)
-        dolphinSettings.setInt(self.SECTION_CORE, "SIDevice2", 12 if padsgamecube == '1' else 6)
-        dolphinSettings.setInt(self.SECTION_CORE, "SIDevice3", 12 if padsgamecube == '1' else 6)
+        dolphinSettings.setInt(self.SECTION_CORE, "SIDevice0", 12 if padsGamecube == '1' else 6)
+        dolphinSettings.setInt(self.SECTION_CORE, "SIDevice1", 12 if padsGamecube == '1' else 6)
+        dolphinSettings.setInt(self.SECTION_CORE, "SIDevice2", 12 if padsGamecube == '1' else 6)
+        dolphinSettings.setInt(self.SECTION_CORE, "SIDevice3", 12 if padsGamecube == '1' else 6)
         dolphinSettings.setInt(self.SECTION_CORE, "SlotA", 8)
         dolphinSettings.setInt(self.SECTION_CORE, "SlotB", 8)
         dolphinSettings.setBool(self.SECTION_CORE, "AutoDiscChange", True)
@@ -212,7 +263,6 @@ class DolphinGenerator(Generator):
         dolphinSettings.setString(self.SECTION_INTERFACE, "LanguageCode", language)
         dolphinSettings.setBool(self.SECTION_INTERFACE, "AutoHideCursor", True)
         dolphinSettings.setBool(self.SECTION_INTERFACE, "ConfirmStop", False)
-        dolphinSettings.setInt(self.SECTION_INTERFACE, "Language", wiiLanguage)
         # Netplay
         dolphinSettings.setString(self.SECTION_NETPLAY, "Nickname", nickname)
         dolphinSettings.setBool(self.SECTION_NETPLAY, "UseUPNP", True)
@@ -226,6 +276,8 @@ class DolphinGenerator(Generator):
         
         # Set Wii sensor bar position
         self.SetSensorBarPosition()
+        self.SetWiiLanguage()
+        self.SetWiiAspectRatio(system)
 
 
     def gfxConfiguration(self, system: Emulator):
@@ -234,7 +286,7 @@ class DolphinGenerator(Generator):
         
         # Load Configuration
         from configgen.settings.iniSettings import IniSettings
-        gfxSettings = IniSettings(recalboxFiles.dolphinGFX, True)
+        gfxSettings = IniSettings(DolphinGenerator.gfxFile, True)
         gfxSettings.loadFile(True)
 
         # Hardware
@@ -266,4 +318,4 @@ class DolphinGenerator(Generator):
         commandArray = [recalboxFiles.recalboxBins[system.Emulator], "-v", video_driver, "-e", args.rom]
         if system.HasArgs: commandArray.extend(system.Args)
 
-        return Command(videomode=system.VideoMode, array=commandArray, env={"XDG_CONFIG_HOME":recalboxFiles.CONF, "XDG_DATA_HOME":recalboxFiles.SAVES, "QT_QPA_PLATFORM":"xcb"})
+        return Command(videomode=system.VideoMode, array=commandArray, env={"XDG_CONFIG_HOME": recalboxFiles.CONF, "XDG_DATA_HOME": recalboxFiles.SAVES, "QT_QPA_PLATFORM": "xcb"})

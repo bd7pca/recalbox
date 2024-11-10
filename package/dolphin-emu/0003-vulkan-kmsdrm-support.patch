@@ -1,7 +1,7 @@
-From df6f7b88794c9a1548932a9de4930cc8e755191b Mon Sep 17 00:00:00 2001
+From d390ae2657376a2fb019d7af76f0b3e88098b9a8 Mon Sep 17 00:00:00 2001
 From: Pit64 <yrigaud@icloud.com>
-Date: Wed, 5 Mar 2025 16:52:21 +0100
-Subject: [PATCH] Vulkan KMSDRM support
+Date: Mon, 31 Mar 2025 18:34:00 +0200
+Subject: [PATCH] vulkan kmsdrm support
 
 ---
  CMakeLists.txt                                |   5 +
@@ -20,7 +20,7 @@ Subject: [PATCH] Vulkan KMSDRM support
  create mode 100644 Source/Core/DolphinNoGUI/PlatformDRM.cpp
 
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index a550123..bd5ed57 100644
+index f2fcabd64f..80d7604730 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
 @@ -106,6 +106,7 @@ option(USE_DISCORD_PRESENCE "Enables Discord Rich Presence, show the current gam
@@ -36,14 +36,14 @@ index a550123..bd5ed57 100644
  endif()
  
 +if(ENABLE_DRM)
-+	add_definitions(-DHAVE_DRM)
++  add_definitions(-DHAVE_DRM)
 +endif()
 +
  if(ENABLE_X11)
    pkg_check_modules(X11 x11 IMPORTED_TARGET)
    if(X11_FOUND)
 diff --git a/Source/Core/Common/WindowSystemInfo.h b/Source/Core/Common/WindowSystemInfo.h
-index 8936ad1..279d578 100644
+index 9d154776f6..76db879c19 100644
 --- a/Source/Core/Common/WindowSystemInfo.h
 +++ b/Source/Core/Common/WindowSystemInfo.h
 @@ -13,6 +13,7 @@ enum class WindowSystemType
@@ -55,7 +55,7 @@ index 8936ad1..279d578 100644
  
  struct WindowSystemInfo
 diff --git a/Source/Core/DolphinNoGUI/CMakeLists.txt b/Source/Core/DolphinNoGUI/CMakeLists.txt
-index 566a643..8379489 100644
+index 566a643c89..3a8c9f18ea 100644
 --- a/Source/Core/DolphinNoGUI/CMakeLists.txt
 +++ b/Source/Core/DolphinNoGUI/CMakeLists.txt
 @@ -23,6 +23,10 @@ if(${CMAKE_SYSTEM_NAME} STREQUAL "Linux")
@@ -63,14 +63,14 @@ index 566a643..8379489 100644
  endif()
  
 +if(ENABLE_DRM)
-+	target_sources(dolphin-nogui PRIVATE PlatformDRM.cpp)
++  target_sources(dolphin-nogui PRIVATE PlatformDRM.cpp)
 +endif()
 +
  set_target_properties(dolphin-nogui PROPERTIES OUTPUT_NAME dolphin-emu-nogui)
  
  target_link_libraries(dolphin-nogui
 diff --git a/Source/Core/DolphinNoGUI/MainNoGUI.cpp b/Source/Core/DolphinNoGUI/MainNoGUI.cpp
-index 539bbe7..207759d 100644
+index 539bbe769f..3327d2df6a 100644
 --- a/Source/Core/DolphinNoGUI/MainNoGUI.cpp
 +++ b/Source/Core/DolphinNoGUI/MainNoGUI.cpp
 @@ -172,6 +172,11 @@ static std::unique_ptr<Platform> GetPlatform(const optparse::Values& options)
@@ -78,8 +78,8 @@ index 539bbe7..207759d 100644
    std::string platform_name = static_cast<const char*>(options.get("platform"));
  
 +#if HAVE_DRM
-+    if (platform_name == "drm" || platform_name.empty())
-+      return Platform::CreateDRMPlatform();
++  if (platform_name == "drm" || platform_name.empty())
++    return Platform::CreateDRMPlatform();
 +#endif
 +
  #if HAVE_X11
@@ -97,23 +97,23 @@ index 539bbe7..207759d 100644
              ,
              "x11"
 diff --git a/Source/Core/DolphinNoGUI/Platform.h b/Source/Core/DolphinNoGUI/Platform.h
-index f4dc8a9..3b3c869 100644
+index f4dc8a9474..54ba22377b 100644
 --- a/Source/Core/DolphinNoGUI/Platform.h
 +++ b/Source/Core/DolphinNoGUI/Platform.h
-@@ -30,6 +30,10 @@ public:
-   // Request an immediate shutdown.
-   void Stop();
+@@ -35,6 +35,10 @@ public:
+   static std::unique_ptr<Platform> CreateX11Platform();
+ #endif
  
-+#if HAVE_DRM
++#ifdef HAVE_DRM
 +  static std::unique_ptr<Platform> CreateDRMPlatform();
 +#endif
 +
-   static std::unique_ptr<Platform> CreateHeadlessPlatform();
- #ifdef HAVE_X11
-   static std::unique_ptr<Platform> CreateX11Platform();
+ #ifdef __linux__
+   static std::unique_ptr<Platform> CreateFBDevPlatform();
+ #endif
 diff --git a/Source/Core/DolphinNoGUI/PlatformDRM.cpp b/Source/Core/DolphinNoGUI/PlatformDRM.cpp
 new file mode 100644
-index 0000000..5a9643a
+index 0000000000..3658eee8da
 --- /dev/null
 +++ b/Source/Core/DolphinNoGUI/PlatformDRM.cpp
 @@ -0,0 +1,63 @@
@@ -144,10 +144,10 @@ index 0000000..5a9643a
 +  public:
 +    void SetTitle(const std::string& string) override;
 +    void MainLoop() override;
-+  
++
 +    WindowSystemInfo GetWindowSystemInfo() const override;
 +};
-+  
++
 +void PlatformDRM::SetTitle(const std::string& string)
 +{
 +  std::fprintf(stdout, "%s\n", string.c_str());
@@ -164,7 +164,7 @@ index 0000000..5a9643a
 +    std::this_thread::sleep_for(std::chrono::milliseconds(1));
 +  }
 +}
-+    
++
 +WindowSystemInfo PlatformDRM::GetWindowSystemInfo() const
 +{
 +  WindowSystemInfo wsi;
@@ -182,12 +182,12 @@ index 0000000..5a9643a
 +}
 \ No newline at end of file
 diff --git a/Source/Core/VideoBackends/Vulkan/VKMain.cpp b/Source/Core/VideoBackends/Vulkan/VKMain.cpp
-index ee49796..ecec431 100644
+index e5ecd5a4de..675e055d39 100644
 --- a/Source/Core/VideoBackends/Vulkan/VKMain.cpp
 +++ b/Source/Core/VideoBackends/Vulkan/VKMain.cpp
-@@ -147,11 +147,20 @@ bool VideoBackend::Initialize(const WindowSystemInfo& wsi)
-   VulkanContext::PopulateBackendInfo(&g_Config);
-   VulkanContext::PopulateBackendInfoAdapters(&g_Config, gpu_list);
+@@ -142,11 +142,20 @@ bool VideoBackend::Initialize(const WindowSystemInfo& wsi)
+   VulkanContext::PopulateBackendInfo(&g_backend_info);
+   VulkanContext::PopulateBackendInfoAdapters(&g_backend_info, gpu_list);
  
 +  // Since we haven't called InitializeShared yet, iAdapter may be out of range,
 +  // so we have to check it ourselves.
@@ -207,7 +207,7 @@ index ee49796..ecec431 100644
      if (surface == VK_NULL_HANDLE)
      {
        PanicAlertFmt("Failed to create Vulkan surface.");
-@@ -161,15 +170,6 @@ bool VideoBackend::Initialize(const WindowSystemInfo& wsi)
+@@ -156,15 +165,6 @@ bool VideoBackend::Initialize(const WindowSystemInfo& wsi)
      }
    }
  
@@ -224,7 +224,7 @@ index ee49796..ecec431 100644
    g_vulkan_context =
        VulkanContext::Create(instance, gpu_list[selected_adapter_index], surface, enable_debug_utils,
 diff --git a/Source/Core/VideoBackends/Vulkan/VKSwapChain.cpp b/Source/Core/VideoBackends/Vulkan/VKSwapChain.cpp
-index f7260bd..f64c0c9 100644
+index 589d9a447b..4e1b5b3915 100644
 --- a/Source/Core/VideoBackends/Vulkan/VKSwapChain.cpp
 +++ b/Source/Core/VideoBackends/Vulkan/VKSwapChain.cpp
 @@ -37,8 +37,166 @@ SwapChain::~SwapChain()
@@ -395,7 +395,7 @@ index f7260bd..f64c0c9 100644
  #if defined(VK_USE_PLATFORM_WIN32_KHR)
    if (wsi.type == WindowSystemType::Windows)
    {
-@@ -579,7 +737,8 @@ bool SwapChain::RecreateSurface(void* native_handle)
+@@ -578,7 +736,8 @@ bool SwapChain::RecreateSurface(void* native_handle)
  
    // Re-create the surface with the new native handle
    m_wsi.render_surface = native_handle;
@@ -406,7 +406,7 @@ index f7260bd..f64c0c9 100644
      return false;
  
 diff --git a/Source/Core/VideoBackends/Vulkan/VKSwapChain.h b/Source/Core/VideoBackends/Vulkan/VKSwapChain.h
-index 5f17318..f7bf31f 100644
+index 5f173185a0..f7bf31f18f 100644
 --- a/Source/Core/VideoBackends/Vulkan/VKSwapChain.h
 +++ b/Source/Core/VideoBackends/Vulkan/VKSwapChain.h
 @@ -25,7 +25,8 @@ public:
@@ -420,10 +420,10 @@ index 5f17318..f7bf31f 100644
    // Create a new swap chain from a pre-existing surface.
    static std::unique_ptr<SwapChain> Create(const WindowSystemInfo& wsi, VkSurfaceKHR surface,
 diff --git a/Source/Core/VideoBackends/Vulkan/VulkanContext.cpp b/Source/Core/VideoBackends/Vulkan/VulkanContext.cpp
-index 3640752..a4a0b05 100644
+index c6ff5e148d..23fcecfe3d 100644
 --- a/Source/Core/VideoBackends/Vulkan/VulkanContext.cpp
 +++ b/Source/Core/VideoBackends/Vulkan/VulkanContext.cpp
-@@ -364,6 +364,19 @@ bool VulkanContext::SelectInstanceExtensions(std::vector<const char*>* extension
+@@ -361,6 +361,19 @@ bool VulkanContext::SelectInstanceExtensions(std::vector<const char*>* extension
      return false;
    }
  #endif
@@ -444,7 +444,7 @@ index 3640752..a4a0b05 100644
    if (wstype == WindowSystemType::Android &&
        !AddExtension(VK_KHR_ANDROID_SURFACE_EXTENSION_NAME, true))
 diff --git a/Source/Core/VideoBackends/Vulkan/VulkanEntryPoints.inl b/Source/Core/VideoBackends/Vulkan/VulkanEntryPoints.inl
-index d716ce4..da46ece 100644
+index d716ce49d2..da46ece849 100644
 --- a/Source/Core/VideoBackends/Vulkan/VulkanEntryPoints.inl
 +++ b/Source/Core/VideoBackends/Vulkan/VulkanEntryPoints.inl
 @@ -49,6 +49,15 @@ VULKAN_INSTANCE_ENTRY_POINT(vkCreateXlibSurfaceKHR, false)
@@ -464,20 +464,20 @@ index d716ce4..da46ece 100644
  VULKAN_INSTANCE_ENTRY_POINT(vkCreateAndroidSurfaceKHR, false)
  #endif
 diff --git a/Source/Core/VideoBackends/Vulkan/VulkanLoader.h b/Source/Core/VideoBackends/Vulkan/VulkanLoader.h
-index 33784d5..13ad118 100644
+index 33784d5d2e..b397bdd745 100644
 --- a/Source/Core/VideoBackends/Vulkan/VulkanLoader.h
 +++ b/Source/Core/VideoBackends/Vulkan/VulkanLoader.h
-@@ -9,6 +9,10 @@
- #define VK_USE_PLATFORM_WIN32_KHR
+@@ -13,6 +13,10 @@
+ #define VK_USE_PLATFORM_XLIB_KHR
  #endif
  
 +#if defined(HAVE_DRM)
 +#define VK_USE_PLATFORM_DISPLAY_KHR
 +#endif
 +
- #if defined(HAVE_X11)
- #define VK_USE_PLATFORM_XLIB_KHR
+ #if defined(ANDROID)
+ #define VK_USE_PLATFORM_ANDROID_KHR
  #endif
 -- 
-2.48.1
+2.49.0
 
