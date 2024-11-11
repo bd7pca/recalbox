@@ -35,8 +35,9 @@ String MenuSearchLicenceSelector::GetFooter(FileData& game)
   return _("GAME %s").Replace("%s", gameName.UpperCaseUTF8());
 }
 
-void MenuSearchLicenceSelector::MenuActionTriggered(int id)
+void MenuSearchLicenceSelector::MenuActionTriggered(ItemAction& item, int id)
 {
+  (void)item;
   int i=-1;
   for (auto& licence : mLicences) {
     if (id == i++)
@@ -47,7 +48,6 @@ void MenuSearchLicenceSelector::MenuActionTriggered(int id)
     }
   }
 }
-
 
 
 
