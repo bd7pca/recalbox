@@ -38,6 +38,7 @@ as release notes for end user on a Recalbox upgrade.
 - Bump libretro-ecwolf
 - Bump libretro-bluemsx
 - Bump libretro-dosbox-pure
+- Bump libretro-ppsspp
 
 ### Improvements
 - Add gamelist decoration on the right side: regions flags, genre & players
