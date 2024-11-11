@@ -6,20 +6,12 @@ as release notes for end user on a Recalbox upgrade.
 
 ## Version 10
 
-### News
-- Add manuel script runnable from Recalbox interface
-## Version Next
-
-### News
-- Rpi bootloader updated to 2024-06-05 (Add support for NVMe boot with PCIe switches)
-
-
-## Version 10
-
 ### Hardware
 - Add RPi5 2GB support
 
 ### News
+- Add manuel script runnable from Recalbox interface
+- Rpi bootloader updated to 2024-06-05 (Add support for NVMe boot with PCIe switches)
 - New menus design, better, faster, stronger !
 - Add meaningfull headers when using sorts other than alphabetical order
 - Reintroduced Favorites on top of gamelist as an option
@@ -79,7 +71,6 @@ as release notes for end user on a Recalbox upgrade.
 - Bumps Kodi plugins
 - Fix enable RetroAchievements for new systems 
 - Fix Supermodel config and configgen files (Thanks AxelR !)
-### Bump
 - Bump libretro sameboy
 - Bump lr-vice
 
