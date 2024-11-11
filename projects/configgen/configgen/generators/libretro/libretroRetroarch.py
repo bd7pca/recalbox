@@ -351,6 +351,9 @@ class LibretroRetroarch:
         # Ignore core informations (allow rewind, save states, netplay)
         settings.setBool("core_info_savestate_bypass", True)
 
+        # Disable cloud sync
+        settings.setBool("cloud_sync_driver", "null")
+
         # Use bios in directories
         # Most of the case are by core name
         match self.system.Core:
