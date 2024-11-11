@@ -16,7 +16,7 @@ def configureForCrt(emulator: Emulator, crtvideostandard="auto", crtresolutionty
                     crtsuperrez = "1"
                     ):
     emulator.configure(keyValueSettings(""),
-                       ExtraArguments("", "", "", "", "", "", "", "", crtvideostandard, crtresolutiontype,
+                       ExtraArguments("", "", "", "", "", "", "", "", "", crtvideostandard, crtresolutiontype,
                                       crtscreentype,
                                       crtadaptor, crtregion,
                                       crtscanlines, rotation=rotation, verticalgame=verticalgame, crtsuperrez=crtsuperrez))
