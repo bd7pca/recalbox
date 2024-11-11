@@ -4,8 +4,8 @@
 #
 ################################################################################
 
-# Commit of 2023/09/20
-LIBRETRO_PPSSPP_VERSION = ad029e86d286ca8ec31049eca0988f6835dce0c2
+# Commit of 2024/11/11
+LIBRETRO_PPSSPP_VERSION = d3aa19ebad0b423498a5b651780de4bfe0a43e21
 LIBRETRO_PPSSPP_SITE = https://github.com/hrydgard/ppsspp
 LIBRETRO_PPSSPP_SITE_METHOD=git
 LIBRETRO_PPSSPP_GIT_SUBMODULES=y
