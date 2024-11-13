@@ -17,8 +17,8 @@
 
 class MenuProvider : public StaticLifeCycleControler<MenuProvider>
                    // Task/Long operations
-                   , private ILongExecution<bool, bool>
-                   , private IThreadPoolWorkerInterface<FileData*, FileData*>
+//                   , private ILongExecution<bool, bool>
+//                   , private IThreadPoolWorkerInterface<FileData*, FileData*>
                    // Item callbacks
                    , public IActionTriggered
                    , public ISwitchChanged
@@ -52,7 +52,6 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
     //! Constructor
     MenuProvider(WindowManager& window, SystemManager& systemManager, IGlobalVariableResolver& resolver)
       : StaticLifeCycleControler<MenuProvider>("menuprovider")
-      , mRomHashing(this)
       , mWindow(window)
       , mSystemManager(systemManager)
       , mResolver(resolver)
@@ -144,7 +143,7 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
      */
 
     //! Get version string
-    static String GetVersionString() { return Upgrade::CurrentVersion().Append(" (").Append(Board::Instance().GetBoardName()).Append(' ').Append(Board::Instance().GetDataBusSize()).Append("bits").Append(')'); }
+    static String GetVersionString() { return Upgrade::Instance().CurrentVersion().Append(" (").Append(Board::Instance().GetBoardName()).Append(' ').Append(Board::Instance().GetDataBusSize()).Append("bits").Append(')'); }
     //! Get Storage List
     SelectorEntry<StorageDevices::Device>::List GetStorageEntries(int& currentIndex);
     //! Get Culture List
@@ -201,35 +200,6 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
     static SelectorEntry<RecalboxConf::UpdateType>::List GetUpdateTypeEntries();
 
   private:
-    //! Persietent rom hashing data during the rom hashing background task
-    struct RomHashingPersistentData
-    {
-      //! Thread pool for // CRC computations
-      ThreadPool<FileData*, FileData*> mThreadPool;
-      //! Event
-      Signal mWaiter;
-      //! Syncher
-      Mutex mSyncher;
-
-      //! Total games
-      int mTotalGames;
-      //! Remaining games
-      int mRemainingGames;
-      //! Sored progress
-      int mPreviousProgressPercent;
-      //! Reference to long operation object
-      GuiWaitLongExecution<bool, bool>* mOperation;
-
-      //! Constructor
-      RomHashingPersistentData(IThreadPoolWorkerInterface<FileData*, FileData*>* interface)
-        : mThreadPool(interface, "Crc32", false)
-        , mTotalGames(0)
-        , mRemainingGames(0)
-        , mPreviousProgressPercent(0)
-        , mOperation(nullptr)
-      {}
-    } mRomHashing;
-
     //! Window manager reference
     WindowManager& mWindow;
     //! SystemManager reference
@@ -359,35 +329,6 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
     }
 
     /*
-     * Task/Long operations
-     */
-
-    /*!
-     * @brief Execture network operation
-     * @param parameter Network operation required to execute
-     * @return True if the operation was successful
-     */
-    bool Execute(GuiWaitLongExecution<bool, bool>& from, const bool& parameter) final;
-
-    /*!
-     * @brief Receive the status of network operations
-     * @param parameter original input parameter
-     * @param result Result state
-     */
-    void Completed(const bool& parameter, const bool& result) final { (void)parameter; (void)result; }
-
-    /*!
-     * @brief The main runner. Implement here the task to process a feed object
-     * @param feed Feed object to process
-     * @return Result Object
-     */
-    FileData* ThreadPoolRunJob(FileData*& feed) final;
-
-    //! Start background hashing
-    void StartHashing();
-
-
-    /*
      * Code submenu
      */
 
@@ -404,7 +345,7 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
     //! Get the parent builder of the current itam
     MenuBuilder& Builder(const ItemBase& item) { return ((MenuBuilder&)item.Parent()); }
 
-    ItemSwitch& ItemAsSwitch(const ItemBase& fromCoItem, MenuItemType itemType)
+    ItemSwitch& CoItemAsSwitch(const ItemBase& fromCoItem, MenuItemType itemType)
     {
       ItemSwitch* result = Builder(fromCoItem).AsSwitch(itemType);
       if (result != nullptr) return *result;
@@ -412,7 +353,15 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
       __builtin_unreachable();
     }
 
-    template<typename T> ItemSelector<T>& ItemAsMulti(const ItemBase& fromCoItem, MenuItemType itemType)
+    ItemEditable& CoItemAsEditor(const ItemBase& fromCoItem, MenuItemType itemType)
+    {
+      ItemEditable* result = Builder(fromCoItem).AsEditor(itemType);
+      if (result != nullptr) return *result;
+      LOG(LogFatal) << "[MenuProvider] Requested item " << (int)itemType << " does not exists or not of type Editable";
+      __builtin_unreachable();
+    }
+
+    template<typename T> ItemSelector<T>& ICotemAsMulti(const ItemBase& fromCoItem, MenuItemType itemType)
     {
       ItemSelector<T>* result = Builder(fromCoItem).AsMulti<T>(itemType);
       if (result != nullptr) return *result;
@@ -420,7 +369,7 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
       __builtin_unreachable();
     }
 
-    template<typename T> ItemSelector<T>& ItemAsList(const ItemBase& fromCoItem, MenuItemType itemType)
+    template<typename T> ItemSelector<T>& CoItemAsList(const ItemBase& fromCoItem, MenuItemType itemType)
     {
       ItemSelector<T>* result = Builder(fromCoItem).AsList<T>(itemType);
       if (result != nullptr) return *result;

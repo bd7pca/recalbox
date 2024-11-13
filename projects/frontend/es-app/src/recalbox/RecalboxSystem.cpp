@@ -97,11 +97,8 @@ bool RecalboxSystem::enableWifi(String ssid, String key)
     { LOG(LogInfo) << "[System] Wifi enabled "; }
     return true;
   }
-  else
-  {
-    { LOG(LogInfo) << "[System] Cannot enable wifi "; }
-    return false;
-  }
+  { LOG(LogInfo) << "[System] Cannot enable wifi "; }
+  return false;
 }
 
 bool RecalboxSystem::disableWifi()
@@ -114,11 +111,8 @@ bool RecalboxSystem::disableWifi()
     { LOG(LogInfo) << "[System] Wifi disabled "; }
     return true;
   }
-  else
-  {
-    { LOG(LogInfo) << "[System] Cannot disable wifi "; }
-    return false;
-  }
+  { LOG(LogInfo) << "[System] Cannot disable wifi "; }
+  return false;
 }
 
 bool RecalboxSystem::getWifiWps()
@@ -198,8 +192,8 @@ bool RecalboxSystem::getIpV4WirelessAddress(String& result)
           result = String(addressBuffer);
           freeifaddrs(ifAddrStruct);
           return true;
-        }else
-          { LOG(LogDebug) << "[Network] Skip IPv4 found for interface " << ifa->ifa_name << " : " << addressBuffer; }
+        }
+        { LOG(LogDebug) << "[Network] Skip IPv4 found for interface " << ifa->ifa_name << " : " << addressBuffer; }
       }
 
   if (ifAddrStruct != nullptr) freeifaddrs(ifAddrStruct);
@@ -249,8 +243,8 @@ bool RecalboxSystem::getIpV6WirelessAddress(String& result)
           result = String(addressBuffer);
           freeifaddrs(ifAddrStruct);
           return true;
-        }else
-          { LOG(LogDebug) << "[Network] Skip IPv6 found for interface " << ifa->ifa_name << " : " << addressBuffer; }
+        }
+        { LOG(LogDebug) << "[Network] Skip IPv6 found for interface " << ifa->ifa_name << " : " << addressBuffer; }
       }
 
   if (ifAddrStruct != nullptr) freeifaddrs(ifAddrStruct);
@@ -366,7 +360,7 @@ std::pair<String, int> RecalboxSystem::execute(const String& command)
 
 bool RecalboxSystem::ping()
 {
-  return Upgrade::NetworkReady();
+  return Upgrade::Instance().NetworkReady();
 }
 
 std::pair<String, int> RecalboxSystem::getSDLBatteryInfo()

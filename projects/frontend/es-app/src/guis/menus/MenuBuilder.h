@@ -6,6 +6,7 @@
 #include <guis/menus/MenuDefinition.h>
 #include "guis/menus/base/Menu.h"
 #include "utils/eval/SimpleExpressionEvaluator.h"
+#include "guis/menus/tasks/IMenuBackgroundTask.h"
 
 // Forward declaration
 class WindowManager;
@@ -60,6 +61,9 @@ class MenuBuilder : public Menu
     //!< Definition
     const MenuDefinition mDefinition;
 
+    //! Background tasks
+    Array<IMenuBackgroundTask*> mTasks;
+
     //! Menu map: menu item to item definition
     HashMap<ItemBase*, const ItemDefinition*> mItemsLinks;
     //! Menu map: menu type to menu item
@@ -67,6 +71,9 @@ class MenuBuilder : public Menu
 
     //! Check if an item is duplicated in the current menu. If yes, log & abort
     void CheckDuplicate(const ItemDefinition& item);
+
+    //! Add background task
+    void AddTask(IMenuBackgroundTask* task) { mTasks.Add(task); }
 
     /*
      * Reboot/Relaunch management

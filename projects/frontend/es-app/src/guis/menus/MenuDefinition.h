@@ -32,6 +32,7 @@ class ItemDefinition
     MenuThemeData::MenuIcons::Type mIcon; //!< Icon
     bool mReboot;                         //!< Must reboot on item change ?
     bool mRelaunch;                       //!< Must relaunch on item change ?
+    bool mBootConf;                       //!< Changing this item requires to backup the conf in /boot ?
 
   public:
     /*!
@@ -45,6 +46,7 @@ class ItemDefinition
       , mIcon(MenuThemeData::MenuIcons::Type::Unknown)
       , mReboot(false)
       , mRelaunch(false)
+      , mBootConf(false)
     {}
 
     /*!
@@ -56,7 +58,7 @@ class ItemDefinition
      * @param unselectableHelp Help string when the item is grayed
      * @param condition Dynamic condition for the item to appear in the menu
      */
-    ItemDefinition(const MenuItemType itemType, const String& icon, const String& caption, const String& altCaptionIf, const String& help, const String& unselectableHelp, const String& condition, bool relaunch, bool reboot)
+    ItemDefinition(const MenuItemType itemType, const String& icon, const String& caption, const String& altCaptionIf, const String& help, const String& unselectableHelp, const String& condition, bool relaunch, bool reboot, bool bootConf)
       : mType(ItemCategory::Item)
       , mItemType(itemType)
       , mCaption(caption)
@@ -67,6 +69,7 @@ class ItemDefinition
       , mIcon(MenuThemeData::MenuIcons::IconFromString(icon))
       , mReboot(reboot)
       , mRelaunch(relaunch)
+      , mBootConf(bootConf)
     {}
 
     /*!
@@ -85,6 +88,7 @@ class ItemDefinition
       , mIcon(MenuThemeData::MenuIcons::Type::Unknown)
       , mReboot(false)
       , mRelaunch(false)
+      , mBootConf(false)
     {}
 
     /*
@@ -101,6 +105,7 @@ class ItemDefinition
     [[nodiscard]] MenuThemeData::MenuIcons::Type Icon() const { return mIcon; }
     [[nodiscard]] bool Reboot() const { return mReboot; }
     [[nodiscard]] bool Relaunch() const { return mRelaunch; }
+    [[nodiscard]] bool BootConf() const { return mBootConf; }
     [[nodiscard]] const String& RawCaption() const { return mCaption; }
     [[nodiscard]] String Caption(SimpleExpressionEvaluator::IIdentifierEvaluator* evaluator) const
     {

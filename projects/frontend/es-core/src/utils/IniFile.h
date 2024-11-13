@@ -36,6 +36,7 @@ class IniFile : public SecuredFile::IValidationInterface
     //! Destructor
     ~IniFile() override
     {
+      delete mLocker;
       Save();
     }
 
@@ -197,7 +198,11 @@ class IniFile : public SecuredFile::IValidationInterface
      * @param name Key to check
      * @return True if the key exists, false otherwise
      */
-    [[nodiscard]] bool Exists(const String& name) const { return mConfiguration.contains(name); }
+    [[nodiscard]] bool Exists(const String& name) const
+    {
+      Mutex::AutoLock locker(*mLocker);
+      return mConfiguration.contains(name) || mPendingWrites.contains(name);
+    }
 
     /*!
      * @brief Check if a value is in the given named list
@@ -226,7 +231,7 @@ class IniFile : public SecuredFile::IValidationInterface
      * @param startWidth String
      * @return Key list
      */
-    String::List GetKeyEndingWith(const String& startWidth);
+    String::List GetKeyEndingWith(const String& startWidth) const;
 
     /*!
      * @brief Check if the given line is a valide 'key=value'
@@ -260,7 +265,7 @@ class IniFile : public SecuredFile::IValidationInterface
     bool ResetWithFallback();
 
     //! Get main file path
-    const Path& FilePath() const { return mFilePath; }
+    [[nodiscard]] const Path& FilePath() const { return mFilePath; }
 
     /*!
      * @brief Force reloading files - Save any pending write/delete before
@@ -275,7 +280,7 @@ class IniFile : public SecuredFile::IValidationInterface
     //! Allowed caracters
     static String sAllowedCharacters;
     //! Save guardian
-    Mutex mLocker;
+    Mutex* mLocker;
     //! Configuration map: key, value - Read from file
     HashMap<String, String> mConfiguration;
     //! Configuration map: key, value - Pending writes

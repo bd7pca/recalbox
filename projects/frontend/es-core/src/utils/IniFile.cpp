@@ -11,7 +11,8 @@
 String IniFile::sAllowedCharacters("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_.-");
 
 IniFile::IniFile(const Path& path, const Path& fallbackpath, const String& logname, bool extraSpace, bool autoBackup, bool allowDuplicates)
-  : mLogName(logname)
+  : mLocker(new Mutex())
+  , mLogName(logname)
   , mFilePath(path)
   , mFallbackFilePath(fallbackpath)
   , mExtraSpace(extraSpace)
@@ -22,7 +23,8 @@ IniFile::IniFile(const Path& path, const Path& fallbackpath, const String& logna
 }
 
 IniFile::IniFile(const Path& path, const String& logname, bool extraSpace, bool autoBackup, bool allowDuplicates)
-  : mLogName(logname)
+  : mLocker(new Mutex())
+  , mLogName(logname)
   , mFilePath(path)
   , mExtraSpace(extraSpace)
   , mAutoBackup(autoBackup)
@@ -88,7 +90,6 @@ bool IniFile::IsValidKeyValue(const String& line, String& key, String& value, bo
 
 bool IniFile::LoadContent(String& content)
 {
-
   bool ok = SecuredFile::LoadSecuredFile(true, mFilePath, mFallbackFilePath, content, mLogName, true, this);
   if (!ok) { LOG(LogError) << "[IniFile] Cannot load " << mFilePath; }
   return ok;
@@ -96,6 +97,8 @@ bool IniFile::LoadContent(String& content)
 
 bool IniFile::Load()
 {
+  Mutex::AutoLock locker(*mLocker);
+
   // Special case of empty path
   if (mFilePath.IsEmpty() && mFallbackFilePath.IsEmpty()) return true; // New or empty file is valid
 
@@ -133,7 +136,7 @@ bool IniFile::MakeBootReadWrite()
 
 bool IniFile::Save()
 {
-  Mutex::AutoLock locker(mLocker);
+  Mutex::AutoLock locker(*mLocker);
 
   // No change?
   if (mPendingWrites.empty() && mPendingDelete.empty()) return true;
@@ -265,11 +268,15 @@ int IniFile::AsInt(const String& name, int defaultValue) const
 
 void IniFile::Delete(const String& name)
 {
+  Mutex::AutoLock locker(*mLocker);
+
   mPendingDelete.insert(name);
 }
 
 IniFile& IniFile::SetString(const String& name, const String& value)
 {
+  Mutex::AutoLock locker(*mLocker);
+
   mPendingDelete.erase(name);
   mPendingWrites[name] = value;
   return *this;
@@ -277,6 +284,8 @@ IniFile& IniFile::SetString(const String& name, const String& value)
 
 IniFile& IniFile::SetBool(const String& name, bool value)
 {
+  Mutex::AutoLock locker(*mLocker);
+
   mPendingDelete.erase(name);
   mPendingWrites[name] = value ? "1" : "0";
   return *this;
@@ -284,6 +293,8 @@ IniFile& IniFile::SetBool(const String& name, bool value)
 
 IniFile& IniFile::SetUInt(const String& name, unsigned int value)
 {
+  Mutex::AutoLock locker(*mLocker);
+
   mPendingDelete.erase(name);
   mPendingWrites[name] = String((long long)value);
   return *this;
@@ -291,6 +302,8 @@ IniFile& IniFile::SetUInt(const String& name, unsigned int value)
 
 IniFile& IniFile::SetInt(const String& name, int value)
 {
+  Mutex::AutoLock locker(*mLocker);
+
   mPendingDelete.erase(name);
   mPendingWrites[name] = String(value);
   return *this;
@@ -298,6 +311,8 @@ IniFile& IniFile::SetInt(const String& name, int value)
 
 IniFile& IniFile::SetList(const String& name, const String::List& values)
 {
+  Mutex::AutoLock locker(*mLocker);
+
   mPendingDelete.erase(name);
   mPendingWrites[name] = String::Join(values, ',');
   return *this;
@@ -305,6 +320,8 @@ IniFile& IniFile::SetList(const String& name, const String::List& values)
 
 bool IniFile::isInList(const String& name, const String& value) const
 {
+  Mutex::AutoLock locker(*mLocker);
+
   if (!value.empty())
     if (mConfiguration.contains(name) || mPendingWrites.contains(name))
     {
@@ -319,6 +336,8 @@ bool IniFile::isInList(const String& name, const String& value) const
 
 const String& IniFile::ExtractValue(const String& key) const
 {
+  Mutex::AutoLock locker(*mLocker);
+
   String* item = mPendingWrites.try_get(key);
   if (item == nullptr) item = mConfiguration.try_get(key);
   return (item != nullptr) ? *item : String::Empty;
@@ -326,6 +345,8 @@ const String& IniFile::ExtractValue(const String& key) const
 
 bool IniFile::HasKeyStartingWith(const String& startWidth) const
 {
+  Mutex::AutoLock locker(*mLocker);
+
   for (const auto& it : mPendingWrites)
     if (it.first.StartsWith(startWidth))
       return true;
@@ -339,6 +360,8 @@ bool IniFile::HasKeyStartingWith(const String& startWidth) const
 
 bool IniFile::HasKey(const String& key) const
 {
+  Mutex::AutoLock locker(*mLocker);
+
   for (const auto& it : mPendingWrites)
     if (it.first == key)
       return true;
@@ -350,21 +373,26 @@ bool IniFile::HasKey(const String& key) const
   return false;
 }
 
-String::List IniFile::GetKeyEndingWith(const String& endWidth)
+String::List IniFile::GetKeyEndingWith(const String& endWidth) const
 {
+  Mutex::AutoLock locker(*mLocker);
+
   String::List result;
-  for (auto& it : mPendingWrites)
+  for (const auto& it : mPendingWrites)
     if (it.first.EndsWith(endWidth))
       result.push_back(it.first);
 
-  for (auto& it : mConfiguration)
+  for (const auto& it : mConfiguration)
     if (it.first.EndsWith(endWidth))
       result.push_back(it.first);
 
   return result;
 }
 
-bool IniFile::ResetWithFallback() {
+bool IniFile::ResetWithFallback()
+{
+  Mutex::AutoLock locker(*mLocker);
+
   if (!mFallbackFilePath.IsEmpty() && mFallbackFilePath.Exists())
   {
     if(!Files::CopyFile(mFallbackFilePath, mFilePath))
