@@ -17,12 +17,16 @@
 			<item id="TimeZone" caption="TIMEZONE" reboot="true" help="Allow to select the timezone to display dates and times in their local format."/>
 			<item id="Keyboard" caption="KEYBOARD" reboot="true" help="Select your keyboard layout." />
 		</menu>
+		<!--
+            UPDATE
+        -->
 		<menu id="Update" icon="Updates" caption="UPDATES" help="Manage your recalbox updates. Select the update type. Activate update check.">
-			<item id="UpdateCheck" caption="CHECK UPDATES PERIODICALLY" help="Automatically check if an update is availalble. If so, it notifies you with a message." />
+			<item id="UpdateCheck" caption="CHECK UPDATES PERIODICALLY" help="Automatically check if an update is available. If so, it notifies you with a message." />
 			<item id="UpdateAvailable" caption="AVAILABLE UPDATE" help="Shows available update version." />
 			<item id="UpdateChangelog" caption="SHOW NEW VERSION CHANGELOG" help="Shows available update changelog." />
 			<item id="UpdateStart" caption="DOWNLOAD AND UPDATE MY RECALBOX" help="Check if an update is available, and start the update process." grayedHelp="No update available yet." />
 			<item id="UpdateType" caption="UPDATE TYPE" help="Select update type" />
+			<item id="UpdateCheckNow" caption="CHECK FOR UPDATE NOW" help="Check if an update is available, right now." />
 		</menu>
     	<menu id="Controllers" icon="Controllers" caption="CONTROLLER SETTINGS" if="!bartop" help="Add and configure all your controllers.">
     	</menu>
@@ -50,7 +54,7 @@
 			<item id="RecalboxOverlays" caption="RECALBOX OVERLAYS" help="On wide screens, display system images that wrap around emulated screen." />
 			<item id="Smooth" caption="SMOOTH GAMES" help="Smooth the game image. This option makes the image smoother, using bilinear filtering." />
 			<item id="IntegerScale" caption="INTEGER SCALE (PIXEL PERFECT)" altCaptionIf="crt and !jamma;HORIZONTAL INTEGER SCALE" if="!crt and !jamma" help="Integer scaling is scaling by a factor of a whole number, such as 2x, 3x, 4x, etc. This option scales the image up to the greatest integer scale below the set resolution. So for instance, if you set your fullscreen resolution to 1920x1080 and enable integer scaling, it will only scale a 320x240 image up to 1280x960, and leave black borders all around. This is to maintain a 1:1 pixel ratio with the original source image, so that pixels are not unevenly duplicated." />
-			<!--item id="IntegerScaleCrt" caption= if="crt and !jamma" help="Integer scaling is scaling by a factor of a whole number, such as 2x, 3x, 4x, etc. This option scales the image up to the greatest integer scale below the set resolution. So for instance, if you set your fullscreen resolution to 1920x1080 and enable integer scaling, it will only scale a 320x240 image up to 1280x960, and leave black borders all around. This is to maintain a 1:1 pixel ratio with the original source image, so that pixels are not unevenly duplicated." />			<item id="ShaderSet" caption="SHADERS SET" if="!crt" help="Shaders are like filters for the game rendering. You can select a shader set here, which is a collection of shaders selected for each system. You can also change the shader within the game with HOTKEY + L2 or HOTKEY + R2." /-->
+			<item id="ShaderSet" caption="SHADERS SET"  if="!crt" help="Shaders are like filters for the game rendering. You can select a shader set here, which is a collection of shaders selected for each system. You can also change the shader within the game with HOTKEY + L2 or HOTKEY + R2." />
 			<item id="AdvancedShaders" caption="ADVANCED SHADERS" if="!crt" help="Shaders are like filters for the game rendering. You can select a raw shader file here. This setting may be overloaded by shaderset if not definied to 'none'." />
 			<item id="HDMode" caption="HD MODE" if="!crt and (pcboard or pi5board)" help="Improves resolution on compatible 3d emulators. May have an impact on performance. (Dreamcast, Naomi, Atomiswave, Playstation, Saturn)" />
 			<item id="WideScreen" caption="WIDESCREEN (16/9)" if="!crt and (pcboard or pi5board or pi4board)" help="Enables 16:9 hacks for compatible emulators. May have an impact on performance. (Dreamcast, Naomi, Atomiswave, Snes, Megadrive)" />
@@ -85,8 +89,23 @@
     	</menu>
     	<menu id="Sound" icon="Sound" caption="SOUND SETTINGS" help="Configure the sound options of your recalbox.">
     	</menu>
+		<!--
+            NETWORK SETTINGS
+        -->
     	<menu id="Network" icon="Network" caption="NETWORK SETTINGS" if="!bartop" help="Configure the network options of your recalbox.\nCheck your network status and IP address, set the hostname and configure the WIFI.">
+			<item id="NetworkStatus" caption="STATUS" help="Displays CONNECTED, if you are connected, by checking if your recalbox can access the recalbox.com update server." />
+			<item id="NetworkIP" caption="IP ADDRESS" help="The IP address of your recalbox within your local network." />
+			<item id="NetworkHostname" caption="HOSTNAME" help="The name of your recalbox in your local network" reboot="true" />
+			<header caption="WIFI" />
+			<item id="NetworkEnableWIFI" caption="ENABLE WIFI" bootConf="true" help="Enable or disable WIFI.\nIf you disable WIFI, the SSID and the WIFI passwords are saved and can be used when you reactivate it" />
+			<item id="NetworkPickSSID" caption="SELECT SSID" help="Select an available SSID." />
+			<item id="NetworkSSID" caption="WIFI SSID" bootConf="true" help="SSID (WIFI Name) of your network." />
+			<item id="NetworkPassword" caption="WIFI KEY" bootConf="true" help="Private key of your WIFI network." />
+			<item id="NetworkWPS" caption="AUTOMATIC WPS CONNECTION" help="If your Internet box has a WPS system, activate it and then click here!" />
     	</menu>
+		<!--
+            SCRAPER
+        -->
     	<menu id="Scraper" icon="Scraper" caption="SCRAPER" if="!bartop" help="Get informations and visual for your games. The scraper downloads metadata and visuals for your games from different servers and enhances the user experience in EmulationStation completely.">
 			<item id="ScrapeFrom" caption="SCRAPE FROM" help="Select a server to scrape from. The SCREENSCRAPER server is recommended and is based on www.screenscraper.fr and scrapes game data in your language, if available." />
 			<item id="ScrapeFilter" caption="FILTER" help="Allows you to scrap only non-scraped games or to scrap all games." />

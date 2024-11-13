@@ -58,13 +58,13 @@ void ButtonComponent::setText(const String& text, const String& helpText, bool u
 	mHelpText = helpText;
 
   Vector2f size = mFont->sizeText(mText);
-  mTextWidth = size.x();
-  mTextHeight = size.y();
+  mTextWidth = (float)size.x();
+  mTextHeight = (float)size.y();
 
 	if (resize)
 	{
 		float minWidth = mFont->sizeText("DELETE").x() + 12;
-		setSize(Math::max((float)mTextWidth + 12, minWidth), mTextHeight + 8);
+		setSize(Math::max((float)mTextWidth + 12, minWidth), (float)mTextHeight + 8);
 	}
 
 	if (doUpdateHelpPrompts)
@@ -149,10 +149,8 @@ void ButtonComponent::Render(const Transform4x4f& parentTrans)
 
 unsigned int ButtonComponent::getCurTextColor() const
 {
-	if(!mFocused)
-		return mTextColorUnfocused;
-	else
-		return mTextColorFocused;
+	if(!mFocused) return mTextColorUnfocused;
+  return mTextColorFocused;
 }
 
 bool ButtonComponent::CollectHelpItems(Help& help)

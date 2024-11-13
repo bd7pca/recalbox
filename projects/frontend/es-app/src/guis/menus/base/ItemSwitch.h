@@ -5,6 +5,9 @@
 
 #include <guis/menus/base/ItemBase.h>
 #include <guis/menus/base/ISwitchChanged.h>
+#include <utils/locale/LocaleHelper.h>
+#include <guis/menus/base/IItemDataProvider.h>
+#include <themes/MenuThemeDataCache.h>
 
 //! Submenu item
 class ItemSwitch : public ItemBase
