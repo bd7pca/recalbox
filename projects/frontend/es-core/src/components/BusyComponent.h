@@ -16,6 +16,7 @@ public:
 
 	void onSizeChanged() override;
 	void setText(String txt);
+  String getText();
 
 	void Render(const Transform4x4f& parentTrans) override;
 

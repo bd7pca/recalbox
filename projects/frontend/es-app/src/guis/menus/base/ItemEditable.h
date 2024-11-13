@@ -5,10 +5,11 @@
 
 #include <guis/menus/base/ItemBase.h>
 #include "guis/GuiArcadeVirtualKeyboard.h"
-/*#include "IItemDataProvider.h"
 #include "IEditableChanged.h"
 #include "NinePatchImage.h"
-#include <WindowManager.h>*/
+#include <WindowManager.h>
+#include "IItemDataProvider.h"
+#include "MenuColors.h"
 
 //! Submenu item
 class ItemEditable : public ItemBase

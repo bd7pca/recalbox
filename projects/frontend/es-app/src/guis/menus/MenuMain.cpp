@@ -3,7 +3,7 @@
 #include <recalbox/RecalboxSystem.h>
 
 #include <guis/menus/MenuSystem.h>
-#include <guis/menus/MenuUpdates.h>
+#include <guis/menus/vault/MenuUpdates.h>
 #include "guis/menus/vault/MenuGameSettings.h"
 #include <guis/menus/MenuPads.h>
 #include <guis/menus/MenuUserInterface.h>

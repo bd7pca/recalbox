@@ -73,4 +73,13 @@ enum class MenuItemType
   UpdateChangelog,
   UpdateStart,
   UpdateType,
+  UpdateCheckNow,
+  NetworkStatus,
+  NetworkHostname,
+  NetworkIP,
+  NetworkEnableWIFI,
+  NetworkPickSSID,
+  NetworkSSID,
+  NetworkPassword,
+  NetworkWPS,
 };

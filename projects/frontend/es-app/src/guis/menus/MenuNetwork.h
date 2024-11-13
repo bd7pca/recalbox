@@ -157,7 +157,7 @@ class MenuNetwork : public Menu
      * IActionTriggered implementation
      */
 
-    void MenuActionTriggered(ItemAction& item, int id);
+    void MenuActionTriggered(ItemAction& item, int id) final;
 
     /*
      * Thread

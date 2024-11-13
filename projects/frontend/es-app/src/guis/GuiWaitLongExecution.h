@@ -79,6 +79,12 @@ template<typename inType, typename outType> class GuiWaitLongExecution
     void SetText(const String& text) { mBusyAnim.setText(text); }
 
     /*!
+     * @brief Get animation text
+     * @return Text
+     */
+    String GetText() { return mBusyAnim.getText(); }
+
+    /*!
      * @brief Update components
      * @param deltaTime delta ms from the previous frame
      */

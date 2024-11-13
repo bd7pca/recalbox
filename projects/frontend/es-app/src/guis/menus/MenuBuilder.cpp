@@ -8,6 +8,9 @@
 #include "guis/GuiMsgBox.h"
 #include "guis/GuiInfoPopup.h"
 #include "MainRunner.h"
+#include "guis/menus/tasks/MenuTaskRefreshConnection.h"
+#include "guis/menus/tasks/MenuTaskRefreshIp.h"
+#include "guis/menus/tasks/MenuTaskRefreshSsid.h"
 #include <guis/menus/base/ItemText.h>
 #include <guis/menus/base/ItemSelector.h>
 #include <guis/menus/base/ItemBar.h>
@@ -22,12 +25,16 @@ MenuBuilder::~MenuBuilder()
 {
   bool reboot = false;
   bool relaunch = false;
+  bool bootConf = false;
 
   // Check reboot/relaunch
   for(const auto& link : mItemsLinks)
     if (link.first->HasChanged())
-      reboot |= link.second->Reboot(),
+    {
+      reboot |= link.second->Reboot();
       relaunch |= link.second->Relaunch();
+      bootConf |= link.second->BootConf();
+    }
 
   if (reboot)
   {
@@ -42,6 +49,17 @@ MenuBuilder::~MenuBuilder()
                     _("OK"), []{ MainRunner::RequestQuit(MainRunner::ExitState::Relaunch, true); },
                     _("LATER"), std::bind(MenuBuilder::RebootPending, &mWindow)));
   }
+
+  if (bootConf)
+  {
+    RecalboxSystem::MakeBootReadWrite();
+    Files::CopyFile(mConf.FilePath(), Path("/boot/recalbox-backup.conf"));
+    RecalboxSystem::MakeBootReadOnly();
+  }
+
+  // Stop background tasks
+  for(IMenuBackgroundTask* task : mTasks)
+    task->TaskStop();
 }
 
 void MenuBuilder::RebootPending(WindowManager* window)
@@ -144,6 +162,9 @@ void MenuBuilder::BuildMenuItems()
 
   if (Count() == 0)
     Menu::AddText("EMPTY MENU", "CHECK MENU.XML!");
+  else
+    for(IMenuBackgroundTask* task : mTasks)
+      task->TaskStart();
 }
 
 void MenuBuilder::AddItem(const ItemDefinition& item)
@@ -240,16 +261,25 @@ void MenuBuilder::AddItem(const ItemDefinition& item)
     case MenuItemType::RetroachievementsHardcore: { AddSwitch(item, mConf.GetRetroAchievementHardcore(), false); break; }
     case MenuItemType::RetroachievementsUsername: { AddEditor(item, mConf.GetRetroAchievementLogin(), false, false); break; }
     case MenuItemType::RetroachievementsPassword: { AddEditor(item, mConf.GetRetroAchievementPassword(), true, false); break; }
-    case MenuItemType::Netplay: { AddSwitch(item, RecalboxConf::Instance().GetNetplayEnabled(), false); break; }
-    case MenuItemType::NetplayNickname: { AddEditor(item, RecalboxConf::Instance().GetNetplayLogin(), false, false); break; }
-    case MenuItemType::NetplayPort: { AddEditor(item, String(RecalboxConf::Instance().GetNetplayPort()), false, false); break; }
-    case MenuItemType::NetplayRelay: { AddList<RecalboxConf::Relay>(item, mProvider.GetMitmEntries(), RecalboxConf::Instance().GetNetplayRelay(), RecalboxConf::Relay::None, false); break; }
+    case MenuItemType::Netplay: { AddSwitch(item, mConf.GetNetplayEnabled(), false); break; }
+    case MenuItemType::NetplayNickname: { AddEditor(item, mConf.GetNetplayLogin(), false, false); break; }
+    case MenuItemType::NetplayPort: { AddEditor(item, String(mConf.GetNetplayPort()), false, false); break; }
+    case MenuItemType::NetplayRelay: { AddList<RecalboxConf::Relay>(item, mProvider.GetMitmEntries(), mConf.GetNetplayRelay(), RecalboxConf::Relay::None, false); break; }
     case MenuItemType::HashRoms: { AddAction(item, "RUN", true, false); break; }
-    case MenuItemType::UpdateCheck: { AddSwitch(item, RecalboxConf::Instance().GetUpdatesEnabled(), false); break; }
-    case MenuItemType::UpdateAvailable: { AddText(item, Upgrade::PendingUpdate() ? _("YES").Append(" (").Append(Upgrade::NewVersion()).Append(')') : _("NO")); break; }
-    case MenuItemType::UpdateChangelog: { AddAction(item, "SHOW", true, !Upgrade::PendingUpdate()); break; }
-    case MenuItemType::UpdateStart: { AddAction(item, "GO!", true, !Upgrade::PendingUpdate()); break; }
-    case MenuItemType::UpdateType: { if (isBeta || PatronInfo::Instance().IsPatron()) AddList<RecalboxConf::UpdateType>(item, mProvider.GetUpdateTypeEntries(), RecalboxConf::Instance().GetUpdateType(), RecalboxConf::UpdateType::Stable, false); break; }
+    case MenuItemType::UpdateCheck: { AddSwitch(item, mConf.GetUpdatesEnabled(), false); break; }
+    case MenuItemType::UpdateAvailable: { AddText(item, Upgrade::Instance().PendingUpdate() ? _("YES").Append(" (").Append(Upgrade::Instance().NewVersion()).Append(')') : _("NO")); break; }
+    case MenuItemType::UpdateChangelog: { AddAction(item, "SHOW", true, !Upgrade::Instance().PendingUpdate()); break; }
+    case MenuItemType::UpdateStart: { AddAction(item, "GO!", true, !Upgrade::Instance().PendingUpdate()); break; }
+    case MenuItemType::UpdateType: { if (isBeta || PatronInfo::Instance().IsPatron()) AddList<RecalboxConf::UpdateType>(item, mProvider.GetUpdateTypeEntries(), mConf.GetUpdateType(), RecalboxConf::UpdateType::Stable, false); break; }
+    case MenuItemType::UpdateCheckNow: { AddAction(item, _("CHECK"), true, false); break; }
+    case MenuItemType::NetworkStatus: { AddTask(new MenuTaskRefreshConnection(*AddText(item, _("NOT CONNECTED")))); break; }
+    case MenuItemType::NetworkIP: { AddTask(new MenuTaskRefreshIP(*AddText(item, _("UNAVAILABLE")))); break; }
+    case MenuItemType::NetworkHostname: { AddEditor(item, mConf.GetHostname(), false, false); break; }
+    case MenuItemType::NetworkEnableWIFI: { AddSwitch(item, mConf.GetWifiEnabled(), false); break; }
+    case MenuItemType::NetworkPickSSID: { AddTask(new MenuTaskRefreshSSID(*AddList<String>(item, { { _("NO WIFI ACCESS POINT"), String::Empty } }, String::Empty, String::Empty, false))); break; }
+    case MenuItemType::NetworkSSID: { AddEditor(item, mConf.GetWifiSSID(), false, false); break; }
+    case MenuItemType::NetworkPassword: { AddEditor(item, mConf.GetWifiKey(), true, false); break; }
+    case MenuItemType::NetworkWPS: { AddAction(item, _("CONNECT"), true, false); break; }
     case MenuItemType::_Error_:
     default: { LOG(LogError) << "[MenuProvider] Cannot create menu item: " << (int)item.Type(); break; }
   }
