@@ -590,7 +590,7 @@ static int dpidac_get_modes(struct drm_connector *connector) {
         dpidac_apply_module_mode(connector, p384x288, false);
         dpidac_apply_module_mode(connector, p1920x288, false);
         modecount += 5;
-        if(!config.is_pi5 && config.screentype == KHz15) {
+        if(!config.is_pi5 && (config.screentype == KHz15 || config.screentype == Auto)) {
           dpidac_apply_module_mode(connector, i640x480, false);
           dpidac_apply_module_mode(connector, i768x576, false);
           modecount += 2;
