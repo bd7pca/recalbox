@@ -49,6 +49,7 @@ as release notes for end user on a Recalbox upgrade.
 - Add Visual Pinball for rpi5 and X86
 - Add Sega ST-V virtual system
 - Add automatic bootloader upgrade at startup for RPi4 and RPi5
+- Add Kodi Crunchyroll plugin
 
 ### Improvements
 - New original system logos in the Frontend !
