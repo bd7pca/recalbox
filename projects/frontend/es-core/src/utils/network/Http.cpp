@@ -10,8 +10,6 @@ HttpClient::DownloadInfo HttpClient::sDownloadStorage[sMaxBandwidthInfo];
 int HttpClient::sDownloadCount = 0;
 int HttpClient::sDownloadIndex = 0;
 Mutex HttpClient::sDownloadLocker;
-int HttpClient::sCookieIndex;
-Mutex HttpClient::sCookieIndexLocker;
 
 HttpClient::HttpClient() noexcept
   : mHandle(curl_easy_init())
@@ -31,9 +29,7 @@ HttpClient::HttpClient() noexcept
     curl_easy_setopt(mHandle, CURLOPT_FOLLOWLOCATION, 1L);
     curl_easy_setopt(mHandle, CURLOPT_WRITEFUNCTION, WriteCallback);
     curl_easy_setopt(mHandle, CURLOPT_WRITEDATA, this);
-    sCookieIndexLocker.Lock();
-    mCookieFile = Path(String(sCookieFileBase).Append(++sCookieIndex).Append(".curl"));
-    sCookieIndexLocker.UnLock();
+    mCookieFile = Path(String(sCookieFileBase).Append(".curl"));
     curl_easy_setopt(mHandle, CURLOPT_COOKIEFILE, mCookieFile.ToChars());
     curl_easy_setopt(mHandle, CURLOPT_COOKIEJAR, mCookieFile.ToChars());
   }
@@ -64,6 +60,7 @@ bool HttpClient::Execute(const String& url, String& output)
     StoreDownloadInfo(start, DateTime(), mContentSize);
     output = std::move(mResultHolder);
     bool ok = (res == CURLcode::CURLE_OK);
+    if (!ok) { LOG(LogError) << "[HttpClient] Curl error code: " << res; }
     if (ok) DataEnd();
     return ok;
   }
@@ -92,7 +89,7 @@ bool HttpClient::Execute(const String& url, const Path& output)
     bool ok = (res == CURLcode::CURLE_OK);
     if (!ok)
     {
-      { LOG(LogWarning) << "[Http] CURL error :" << curl_easy_strerror(res); }
+      { LOG(LogWarning) << "[Http] CURL error: " << res; }
       (void)output.Delete();
     }
     else DataEnd();
