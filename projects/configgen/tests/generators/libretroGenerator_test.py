@@ -214,7 +214,7 @@ def test_crt_enabled_create_overlay_configuration(mocker, emulator, system_gb_wi
         "/recalbox/share/system/configs/crt/modes.txt": "gb:pal:240@50p,1920 1 78 192 210 240 1 3 3 16 0 0 0 50 0 37730000 1,501\ngb:ntsc:224@60p,1920 1 78 192 210 224 1 3 3 16 0 0 0 60 0 37730000 1,60.1"})
 
     # Easy way to fake overlay file on file system
-    mocker.patch('os.path.isfile', return_value=True)
+    givenThoseFiles(mocker, {"/recalbox/share_init/240poverlays/gb/gb.cfg": ""})
 
     commandLine: Command = emulator.generate(system_gb_with_overlays, controller_configuration, recalbox_conf,
                                              Arguments('path/to/rom'))

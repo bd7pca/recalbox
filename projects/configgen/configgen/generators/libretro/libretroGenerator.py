@@ -49,13 +49,14 @@ class LibretroGenerator(Generator):
 
     # Overlay management
     @staticmethod
-    def processOverlays(system: Emulator, romName: str, configs: List[str], recalboxOptions: keyValueSettings):
+    def processOverlays(system: Emulator, romName: str) -> List[str]:
         import os.path
+        configs: List[str] = []
         # tate mode do not support overlay
         # If we are on super game boy mode, we do not enable overlays
         # Widescreen means no overlays
         if system.Rotation or system.SuperGameBoy or system.WideScreenMode:
-            return
+            return configs
         # If we are in crt mode, we only allow recalbox default 240p overlays
         if system.CRTEnabled:
             if system.RecalboxOverlays:
@@ -63,33 +64,30 @@ class LibretroGenerator(Generator):
                                                        system.Name)
                 if os.path.isfile(crtOverlayFile):
                     configs.append(crtOverlayFile)
+
         # Overlays are applied only when we are not in wide core
         else:
             # User overlays
-            userOverlayApplied = False
             overlayFile = "{}/{}/.overlay.cfg".format(recalboxFiles.OVERLAYS, system.Name)
             if os.path.isfile(overlayFile):
                 # System global configuration
                 configs.append(overlayFile)
-                userOverlayApplied = True
             else:
                 overlayFile = "{}/.overlay.cfg".format(recalboxFiles.OVERLAYS)
                 if os.path.isfile(overlayFile):
                     # All system global configuration
                     configs.append(overlayFile)
-                    userOverlayApplied = True
             overlayFile = "{}/{}/{}.cfg".format(recalboxFiles.OVERLAYS, system.Name, romName)
             if os.path.isfile(overlayFile):
                 # Rom file overlay
                 configs.append(overlayFile)
-                userOverlayApplied = True
             else:
                 overlayFile = "{}/{}/{}.cfg".format(recalboxFiles.OVERLAYS, system.Name, system.Name)
                 if os.path.isfile(overlayFile):
                     # System overlay
                     configs.append(overlayFile)
-                    userOverlayApplied = True
-            if not userOverlayApplied:
+            # No config applied
+            if len(configs) == 0:
                 # The recalbox overlays should be added only if
                 # global.recalboxoverlays=1 or system.recalboxoverlays activated
                 if system.RecalboxOverlays:
@@ -103,7 +101,8 @@ class LibretroGenerator(Generator):
                                                                        system.Name)
                             if os.path.isfile(defaultOverlayFile):
                                 configs.append(defaultOverlayFile)
-                                configs.append('input_overlay_enable = "true"')
+
+        return configs
 
     # Build appendable configurations files argument
     def getAppendConfigs(self, system: Emulator, rom: str, externalOverrides: str, recalboxOptions: keyValueSettings) -> \
@@ -124,7 +123,16 @@ class LibretroGenerator(Generator):
             configs.append(customGameCfg)
 
         # Process overlays
-        self.processOverlays(system, romName, configs, recalboxOptions)
+        overlay_configs = self.processOverlays(system, romName)
+        if len(overlay_configs) > 0:
+            for file in overlay_configs:
+                configs.append(file)
+            enable_config = keyValueSettings("{}/enable_overlays.cfg".format(recalboxFiles.retroarchRoot), True)
+            enable_config.setBool("input_overlay_enable", True)
+            enable_config.setString("aspect_ratio_index", '0')
+            enable_config.setString("video_aspect_ratio_auto", 'false')
+            enable_config.saveFile()
+            configs.append("{}/enable_overlays.cfg".format(recalboxFiles.retroarchRoot))
 
         # In-place override takes priority over all
         if os.path.isfile(externalOverrides):
@@ -225,6 +233,10 @@ class LibretroGenerator(Generator):
         libretroConfig: Dict[str, Any] = {}
         coreConfig: Dict[str, Any] = {}
         choosenCore = system.Core
+
+        # Skip widescreen when tate
+        system.WideScreenMode = system.WideScreenMode and not system.Rotation.isTate()
+
 
         # HD
         systemsToHdCore = {"dreamcast": "flycast", "naomi": "flycast", "atomiswave": "flycast", "psx": "pcsx_rearmed",

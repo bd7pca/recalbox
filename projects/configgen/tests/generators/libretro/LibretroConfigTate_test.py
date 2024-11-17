@@ -77,7 +77,7 @@ def test_given_horizontal_game_and_rotate_then_set_3_4_ratio(mocker, system_fbne
 def test_given_rotated_then_disable_overlays(mocker, system_fbneo):
     configureForTate(system_fbneo, rotation=1)
     config = []
-    LibretroGenerator().processOverlays(system_fbneo, "anyrom.zip", config, keyValueSettings(""))
+    LibretroGenerator().processOverlays(system_fbneo, "anyrom.zip")
     assert config == []
 
 def test_given_rotated_then_disable_integer_scale(mocker, system_fbneo):
