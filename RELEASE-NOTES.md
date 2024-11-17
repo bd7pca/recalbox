@@ -17,6 +17,7 @@ as release notes for end user on a Recalbox upgrade.
 - Reintroduced Favorites on top of gamelist as an option
 - Add new menu to hide systems individually
 - Add VVVVVV port
+- Add support customize iso from Raspberry Pi Imager (add sshkey, wifi, hostname and password)
 - Bump retroarch to 1.19.1
 - Bump xone (xbox joystick driver)
 - Bump nvidia drivers
@@ -46,10 +47,13 @@ as release notes for end user on a Recalbox upgrade.
 - User data in gamelists are noow saved separately, allowing to:
   - use external scraper w/o loosing your favorites, emulators configurations, etc.
   - add preinstalled game in favorite list or even hide them individually
+- Add support of WiiWares games
 
 ### Fixes
 - Fix hidden and/or empty being shown after some user operations
 
+### Bumps
+- Bumps Kodi plugins
 
 ## Version 9.2.3-Pulstar
 
