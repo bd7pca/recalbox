@@ -177,7 +177,6 @@ def test_simple_generate_quasi88_multi_disk_2(emulator, system_quasi88, controll
                              'path/to/test(Disk 5 of 5)(Disk E).zip']
 
 
-
 @pytest.mark.usefixtures("controller_configuration")
 def test_sgb_enabled_configure_core_for_sgb(mocker, emulator, controller_configuration):
     recalbox_conf = keyValueSettings("", True)

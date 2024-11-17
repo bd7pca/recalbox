@@ -16,4 +16,8 @@ def givenThoseFiles(mocker, files: Dict[str, str]):
         else:
             return real(filename, mode)
 
+    def my_exists(filename):
+        return filename in files.keys()
+
     mocker.patch("builtins.open", new=my_open)
+    mocker.patch("os.path.isfile", new=my_exists)
