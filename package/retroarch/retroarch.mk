@@ -94,6 +94,10 @@ RETROARCH_CONF_OPTS += --enable-networking
 ifeq ($(BR2_PACKAGE_XSERVER_XORG_SERVER),y)
 RETROARCH_CONF_OPTS += --enable-x11
 RETROARCH_DEPENDENCIES += xserver_xorg-server
+else ifeq ($(BR2_PACKAGE_XWAYLAND),y)
+RETROARCH_CONF_OPTS += --enable-wayland
+RETROARCH_CONF_OPTS += --enable-x11
+RETROARCH_DEPENDENCIES += wayland xwayland
 else
 RETROARCH_CONF_OPTS += --disable-x11
 endif
