@@ -1,5 +1,6 @@
 #include "AudioManager.h"
 #include "music/RemotePlaylist.h"
+#include "patreon/PatronInfo.h"
 
 #include <SDL.h>
 #include <views/SystemView.h>
@@ -160,15 +161,20 @@ void AudioManager::StopAll()
 
 void AudioManager::StartPlaying(const ThemeData& theme)
 {
-  if (AudioModeTools::CanPlayMusic())
+  if (AudioModeTools::CanPlayMusic() && (!PatronInfo::Instance().IsPatron() || ! IsPlaying()))
   {
     const ThemeElement* elem = theme.Element("system", "directory", ThemeElementType::Sound, ThemeElementType::None);
     mThemeMusicFolder = ((elem == nullptr) || !elem->HasProperty(ThemePropertyName::Path)) ? Path::Empty : Path(elem->AsString(ThemePropertyName::Path));
     elem = theme.Element("system", "bgsound", ThemeElementType::Sound, ThemeElementType::None);
     mThemeMusic = ((elem == nullptr) || !elem->HasProperty(ThemePropertyName::Path)) ? Path::Empty : Path(elem->AsString(ThemePropertyName::Path));
-
-    PlayRandomMusic();
+    StartPlaying();
   }
+}
+
+void AudioManager::StartPlaying()
+{
+  if (AudioModeTools::CanPlayMusic())
+    PlayRandomMusic();
 }
 
 void AudioManager::PlayRandomMusic()
@@ -183,7 +189,7 @@ void AudioManager::PlayRandomMusic()
   if (!musicPath.IsEmpty())
   {
     musicToPlay = LoadMusic(musicPath);
-    log = "User music found.";
+    log = "user directory";
     source = MusicSource::User;
   }
 
@@ -192,7 +198,7 @@ void AudioManager::PlayRandomMusic()
   if (source == MusicSource::None && remoteTrack != nullptr)
   {
     musicToPlay = LoadMusic(remoteTrack->LocalPath());
-    log = "Remote track.";
+    log = "remote playlist";
     source = MusicSource::RemoteTrack;
   }
 
@@ -200,7 +206,7 @@ void AudioManager::PlayRandomMusic()
   if (source == MusicSource::None && !mThemeMusic.IsEmpty())
   {
     musicToPlay = LoadMusic(mThemeMusic);
-    log = "Theme music found (Background).";
+    log = "theme music (Background)";
     source = MusicSource::ThemeSystem;
   }
 
@@ -211,17 +217,17 @@ void AudioManager::PlayRandomMusic()
     if (!musicPath.IsEmpty())
     {
       musicToPlay = LoadMusic(musicPath);
-      log = "Theme music found (From theme folder).";
+      log = "theme music (Theme folder)";
       source = MusicSource::Theme;
     }
   }
 
-  { LOG(LogInfo) << "[AudioManager] " << log; }
   if (source == MusicSource::None)
   {
     { LOG(LogError) << "[AudioManager] No music source!"; }
     return;
   }
+  { LOG(LogInfo) << "[AudioManager] Will play music from:" << log; }
 
   // Do not relaunch currently playing song
   if (mCurrentMusic == musicToPlay)
@@ -324,3 +330,9 @@ void AudioManager::ResumeMusicIfNecessary()
   if(AudioMode::MusicsXorVideosSound == RecalboxConf::Instance().GetAudioMode())
     ResumeMusic();
 }
+
+bool AudioManager::IsPlaying()
+{
+  return mCurrentMusic != 0;
+}
+

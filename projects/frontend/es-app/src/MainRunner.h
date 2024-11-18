@@ -16,6 +16,7 @@
 #include "input/IKeyboardShortcut.h"
 #include "Options.h"
 #include "hardware/devices/DeviceInitializationParameters.h"
+#include "music/IRemotePlaylistNotification.h"
 #include <btautopair/BTAutopairManager.h>
 #include <bios/IBiosScanReporting.h>
 
@@ -39,6 +40,8 @@ class MainRunner
   , private ILongExecution<HardwareTriggeredSpecialOperations, bool>
   , private IRomFolderChangeNotification
   , private IPatreonNotification
+  , private IRemotePlaylistNotification
+  , private ILongExecution<USBInitialization, bool>
   , public ISdl2EventNotifier
   , public ISpecialGlobalAction
   , public IBiosScanReporting
@@ -132,6 +135,8 @@ class MainRunner
 
     //! Bluetooth Autopair Manager
     BTAutopairManager mBTAutopairManager;
+
+    bool shouldSwitchToPatronMusics;
 
     /*!
      * @brief Reset last exit state
@@ -355,6 +360,11 @@ class MainRunner
      * @param patreonName Patreon name
      */
     void PatreonState(PatronAuthenticationResult result, int level, const String& patreonName) final;
+
+    /*!
+     * @brief Notify of the remote playlist status
+     */
+    void PlaylistReady() override;
 
     bool IsFileIgnored(const String& path)
     {
