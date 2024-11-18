@@ -6,14 +6,14 @@
 #include "ItemBase.h"
 #include "IActionTriggered.h"
 #include "NinePatchImage.h"
-#include "IItemDataProvider.h"
+#include "IMenuInterface.h"
 #include "MenuColors.h"
 #include <themes/MenuThemeDataCache.h>
 
 class ItemAction : public ItemBase
 {
   public:
-    ItemAction(Menu& parent, IItemDataProvider& dataProvider, const String& label, const String& buttonLabel, const MenuThemeData& theme, IActionTriggered* interface, int identifier, bool positive, const String& help, bool unselectable, const String& helpUnselectable)
+    ItemAction(Menu& parent, IMenuInterface& dataProvider, const String& label, const String& buttonLabel, const MenuThemeData& theme, IActionTriggered* interface, int identifier, bool positive, const String& help, bool unselectable, const String& helpUnselectable)
       : ItemBase(Type::Action, parent, dataProvider, label, theme, identifier, help, unselectable, helpUnselectable)
       , mButtonText(positive ? String(buttonLabel).Append(' ').Append("▶") : String("◀").Append(' ').Append(buttonLabel))
       , mButtonFrame(dataProvider.Cache().GetElement(MenuThemeData::IconElement::Type::ButtonFilled, 0, dataProvider.IconHeight()))
@@ -21,7 +21,7 @@ class ItemAction : public ItemBase
       , mButtonWidth(0)
     {}
 
-    ItemAction(Menu& parent, IItemDataProvider& dataProvider, MenuThemeData::MenuIcons::Type icon, const String& label, const String& buttonLabel, const MenuThemeData& theme, IActionTriggered* interface, int identifier, bool positive, const String& help, bool unselectable, const String& helpUnselectable)
+    ItemAction(Menu& parent, IMenuInterface& dataProvider, MenuThemeData::MenuIcons::Type icon, const String& label, const String& buttonLabel, const MenuThemeData& theme, IActionTriggered* interface, int identifier, bool positive, const String& help, bool unselectable, const String& helpUnselectable)
       : ItemBase(Type::Action, parent, dataProvider, label, theme, identifier, icon, help, unselectable, helpUnselectable)
       , mButtonText(positive ? String(buttonLabel).Append(' ').Append("▶") : String("◀").Append(' ').Append(buttonLabel))
       , mButtonFrame(dataProvider.Cache().GetElement(MenuThemeData::IconElement::Type::ButtonFilled, 0, dataProvider.IconHeight()))

@@ -103,10 +103,33 @@ class MenuBuilder : public Menu
     //! Editor item helper
     ItemEditable* AddEditor(const ItemDefinition& item, const String& editTitle, const String& text, bool masked, bool grayed);
     ItemEditable* AddEditor(const ItemDefinition& item, const String& text, bool masked, bool grayed);
+    //! Slider helper
+    ItemSlider* AddSlider(const ItemDefinition& item, float min, float max, float inc, float defaultvalue, float value, const String& suffix, bool grayed);
     //! List item helper
     template<class T> ItemSelector<T>* AddList(const ItemDefinition& item, const SelectorEntry<T>::List& values, const T& value, const T& defaultValue, bool grayed);
     //! Multi List item helper
     template<class T> ItemSelector<T>* AddMultiList(const ItemDefinition& item, const SelectorEntry<T>::List& values, bool grayed);
+
+    /*
+     * Special item creation
+     */
+
+    /*!
+     * @brief Build an Item selector for a particular theme option set
+     * @param item Menu item definition
+     * @param selected Selected value
+     * @param items Option set values
+     * @return
+     */
+    ItemSelector<String>* BuildSelector(const ItemDefinition& item, const String& selected, const String::List& items);
+
+    /*!
+     * @brief Try to sort item list by their front numeric value when all items have numeric values
+     * If at least one item has no numeric value, the list is sorted alphanumerically
+     * @param list String list to sort
+     * @return Sorted list
+     */
+    bool TrySortNumerically(SelectorEntry<String>::List& list);
 
     /*
      * SimpleExpressionEvaluator::IIdentifierEvaluator

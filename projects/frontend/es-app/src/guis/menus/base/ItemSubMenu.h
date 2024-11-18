@@ -5,19 +5,19 @@
 
 #include <guis/menus/base/ItemBase.h>
 #include <guis/menus/base/ISubMenuSelected.h>
-#include "IItemDataProvider.h"
+#include "IMenuInterface.h"
 
 //! Submenu item
 class ItemSubMenu : public ItemBase
 {
   public:
-    ItemSubMenu(Menu& parent, IItemDataProvider& dataProvider, const String& label, const MenuThemeData& theme, ISubMenuSelected* interface, int identifier, const String& help, bool unselectable, const String& helpUnselectable)
+    ItemSubMenu(Menu& parent, IMenuInterface& dataProvider, const String& label, const MenuThemeData& theme, ISubMenuSelected* interface, int identifier, const String& help, bool unselectable, const String& helpUnselectable)
       : ItemBase(Type::SubMenu, parent, dataProvider, label, theme, identifier, help, unselectable, helpUnselectable)
       , mInterface(interface)
       , mWidth(0)
       , mHeight(0)
     {}
-    ItemSubMenu(Menu& parent, IItemDataProvider& dataProvider, const String& label, const MenuThemeData& theme, ISubMenuSelected* interface, int identifier, MenuThemeData::MenuIcons::Type icon, const String& help, bool unselectable, const String& helpUnselectable)
+    ItemSubMenu(Menu& parent, IMenuInterface& dataProvider, const String& label, const MenuThemeData& theme, ISubMenuSelected* interface, int identifier, MenuThemeData::MenuIcons::Type icon, const String& help, bool unselectable, const String& helpUnselectable)
       : ItemBase(Type::SubMenu, parent, dataProvider, label, theme, identifier, icon, help, unselectable, helpUnselectable)
       , mInterface(interface)
       , mWidth(0)

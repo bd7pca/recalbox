@@ -14,7 +14,7 @@
 #include "IRatingChanged.h"
 #include "themes/MenuThemeDataCache.h"
 #include "IHeaderChanged.h"
-#include "IItemDataProvider.h"
+#include "IMenuInterface.h"
 #include "utils/locale/LocaleHelper.h"
 #include "SelectorEntry.h"
 #include "IActionTriggered.h"
@@ -25,7 +25,7 @@
 class Menu : public Gui
            , public ITextListComponentOverlay<ItemBase*>
            , public IHeaderChanged
-           , public IItemDataProvider
+           , public IMenuInterface
 {
   public:
     /*!
@@ -133,6 +133,12 @@ class Menu : public Gui
 
     //! Is 240p ?
     [[nodiscard]] bool Is240p() const final { return m240p; };
+
+    /*!
+     * @brief Notification from an item that changed its selectability
+     * @param item Item
+     */
+    void ItemSelectabilityChanged(ItemBase& item) final;
 
     /*
      * Helpers
@@ -697,8 +703,8 @@ class Menu : public Gui
 
     void HeaderFoldStateChanged() override
     {
-      /*int index = mList->getCursorIndex();
+      int index = mList->getCursorIndex();
       BuildMenuItems();
-      mList->setCursorIndex(index);*/
+      mList->setCursorIndex(index);
     }
 };

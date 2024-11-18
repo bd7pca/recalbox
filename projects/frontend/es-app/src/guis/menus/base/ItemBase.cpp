@@ -3,7 +3,7 @@
 //
 
 #include <guis/menus/base/ItemBase.h>
-#include <guis/menus/base/IItemDataProvider.h>
+#include <guis/menus/base/IMenuInterface.h>
 
 bool ItemBase::CalibrateLeftAndRightParts(int leftWidth, int& rightDynamicWidth, int rightStaticWidth)
 {

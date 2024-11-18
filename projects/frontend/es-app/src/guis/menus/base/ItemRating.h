@@ -4,7 +4,7 @@
 
 #include <guis/menus/base/ItemBase.h>
 #include <guis/menus/base/IRatingChanged.h>
-#include <guis/menus/base/IItemDataProvider.h>
+#include <guis/menus/base/IMenuInterface.h>
 #include "help/Help.h"
 #include "utils/locale/LocaleHelper.h"
 #include "RatingImage.h"
@@ -28,7 +28,7 @@ class ItemRating : public ItemBase
      * @param help Optional help string
      * @param unselectable Grayed ?
      */
-    ItemRating(Menu& parent, IItemDataProvider& dataProvider, const String& label, const MenuThemeData& theme, IRatingChanged* interface, int identifier, MenuThemeData::MenuIcons::Type icon, float value, const String& help, bool unselectable, const String& helpUnselectable)
+    ItemRating(Menu& parent, IMenuInterface& dataProvider, const String& label, const MenuThemeData& theme, IRatingChanged* interface, int identifier, MenuThemeData::MenuIcons::Type icon, float value, const String& help, bool unselectable, const String& helpUnselectable)
       : ItemBase(Type::Rating, parent, dataProvider, label, theme, identifier, icon, help, unselectable, helpUnselectable)
       , mRating(dataProvider.IconHeight())
       , mInterface(interface)
@@ -54,7 +54,7 @@ class ItemRating : public ItemBase
      * @param help Optional help string
      * @param unselectable Grayed ?
      */
-    ItemRating(Menu& parent, IItemDataProvider& dataProvider, const String& label, const MenuThemeData& theme, IRatingChanged* interface, int identifier, float value, const String& help, bool unselectable, const String& helpUnselectable)
+    ItemRating(Menu& parent, IMenuInterface& dataProvider, const String& label, const MenuThemeData& theme, IRatingChanged* interface, int identifier, float value, const String& help, bool unselectable, const String& helpUnselectable)
       : ItemBase(Type::Rating, parent, dataProvider, label, theme, identifier, help, unselectable, helpUnselectable)
       , mRating(dataProvider.IconHeight())
       , mInterface(interface)

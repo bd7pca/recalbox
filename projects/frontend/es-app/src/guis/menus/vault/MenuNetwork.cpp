@@ -2,16 +2,16 @@
 // Created by bkg2k on 26/10/2020.
 //
 
-#include <recalbox/RecalboxSystem.h>
-#include <utils/locale/LocaleHelper.h>
+#include "recalbox/RecalboxSystem.h"
+#include "utils/locale/LocaleHelper.h"
 #include "MenuNetwork.h"
 #include "guis/MenuMessages.h"
 #include "utils/Files.h"
 #include "liboping/src/oping.h"
-#include <guis/GuiArcadeVirtualKeyboard.h>
-#include <guis/menus/base/ItemSwitch.h>
-#include <guis/menus/base/ItemText.h>
-#include <guis/menus/base/ItemEditable.h>
+#include "guis/GuiArcadeVirtualKeyboard.h"
+#include "guis/menus/base/ItemSwitch.h"
+#include "guis/menus/base/ItemText.h"
+#include "guis/menus/base/ItemEditable.h"
 
 MenuNetwork::MenuNetwork(WindowManager& window)
   : Menu(window, _("NETWORK SETTINGS"))

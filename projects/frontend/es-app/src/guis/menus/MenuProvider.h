@@ -3,27 +3,26 @@
 //
 #pragma once
 
-#include "MenuProcessor.h"
 #include "MenuItemType.h"
 #include "guis/menus/base/Menu.h"
 #include "utils/eval/SimpleExpressionEvaluator.h"
 #include "MenuDefinition.h"
 #include "ResolutionAdapter.h"
 #include "guis/GuiWaitLongExecution.h"
+#include "guis/menus/vault/MenuThemeOptions.h"
 #include <systems/SystemManager.h>
 #include <hardware/devices/storage/StorageDevices.h>
 #include <scraping/scrapers/ScrapingMethod.h>
 #include <guis/menus/MenuBuilder.h>
+#include <Upgrade.h>
 
 class MenuProvider : public StaticLifeCycleControler<MenuProvider>
-                   // Task/Long operations
-//                   , private ILongExecution<bool, bool>
-//                   , private IThreadPoolWorkerInterface<FileData*, FileData*>
                    // Item callbacks
                    , public IActionTriggered
                    , public ISwitchChanged
                    , public IEditableChanged
                    , public ISubMenuSelected
+                   , public ISliderChanged
                    // Selector callbacks
                    , public ISingleSelectorChanged<String>
                    , public ISingleSelectorChanged<StorageDevices::Device>
@@ -37,10 +36,20 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
                    , public ISingleSelectorChanged<ScrapingMethod>
                    , public ISingleSelectorChanged<RecalboxConf::SoftPatching>
                    , public ISingleSelectorChanged<RecalboxConf::Relay>
-                   , public IMultiSelectorChanged<SystemData*>
                    , public ISingleSelectorChanged<RecalboxConf::UpdateType>
+                   , public ISingleSelectorChanged<RecalboxConf::Screensaver>
+                   , public ISingleSelectorChanged<ThemeSpec>
+                   , public ISingleSelectorChanged<SystemSorting>
+                   , public IMultiSelectorChanged<SystemData*>
+                   , public IMultiSelectorChanged<String>
 {
   public:
+    // Recalbox theme compatibility
+    static constexpr int sRecalboxMinimumCompatibilityVersion = 0x902; // (Major << 8) + Minor
+
+    //! Theme spec list
+    typedef std::vector<ThemeSpec> ThemeSpecList;
+
     //! Persistant scraper data accross scraping sessions
     struct ScraperPersistentData
     {
@@ -198,8 +207,33 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
     SelectorEntry<RecalboxConf::Relay>::List& GetMitmEntries();
     //! Get Update type List
     static SelectorEntry<RecalboxConf::UpdateType>::List GetUpdateTypeEntries();
+    //! Get screensavers
+    SelectorEntry<RecalboxConf::Screensaver>::List GetTypeEntries();
+    //! Get all system list as string
+    SelectorEntry<String>::List GetSystemListAsString();
+    //! Get all available themes
+    SelectorEntry<ThemeSpec>::List GetThemeEntries();
+    //! Get current theme
+    ThemeSpec GetCurrentTheme();
+    //! Get default theme
+    ThemeSpec GetDefaultTheme();
+    // Get theme transitions
+    SelectorEntry<String>::List GetThemeTransitionEntries();
+    // Get theme regions
+    SelectorEntry<String>::List GetThemeRegionEntries();
+    //! Get theme display list
+    String GetDisplayList(ThemeData::Compatibility display);
+    //! Get theme resolution group list
+    String GetResolutionList(ThemeData::Resolutions resolutions);
+    //! Get System sorting list
+    static SelectorEntry<SystemSorting>::List& GetSystemSortingEntries();
+    //! Get hidable system list
+    SelectorEntry<SystemData*>::List GetHidableSystems();
 
   private:
+    //! Pointer to RecalboxConf::SetBool methods
+    typedef RecalboxConf& (RecalboxConf::*SetBoolMethod)(const bool&);
+
     //! Window manager reference
     WindowManager& mWindow;
     //! SystemManager reference
@@ -378,6 +412,23 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
     }
 
     /*
+     * Tool method
+     */
+
+    /*!
+     * @brief Check high level filter after the given boolean is modifier, and revert to the original value
+     * if the new filter hide all games
+     * @param value New value passed by adress so that it can be reverted
+     * @param setter Boolean setter in RecalboxConf that set the boolean filter
+     * @param message Optional message (passing nullptr display a generic message in cas eof error)
+     * @param inverted True to process the value as a inverted value when calling the setter
+     */
+    void CheckHighLevelFilter(bool& value, SetBoolMethod setter, const char* message, bool inverted);
+
+    //! Check theme compatibility
+    String CheckCompatibility(const Path& themePath, [[out]] bool& compatible, bool switchTheme);
+
+    /*
      * Sub menus
      */
 
@@ -468,10 +519,40 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
     void MenuSingleChanged(const ItemSelectorBase<RecalboxConf::Relay>& item, int id, int index, const RecalboxConf::Relay& value) final;
 
     /*
+     * IOptionListComponent<String> implementation
+     */
+
+    void MenuSingleChanged(const ItemSelectorBase<RecalboxConf::Screensaver>& item, int id, int index, const RecalboxConf::Screensaver& value) final;
+
+    /*
+     * IOptionListComponent<RecalboxConf::UpdateType> implementation
+     */
+
+    void MenuSingleChanged(const ItemSelectorBase<RecalboxConf::UpdateType>& item, int id, int index, const RecalboxConf::UpdateType& value) final;
+
+    /*
+     * IOptionListComponent<ThemeSpec> implementation
+     */
+
+    void MenuSingleChanged(const ItemSelectorBase<ThemeSpec>& item, int id, int index, const ThemeSpec& value) final;
+
+    /*
+     * ISingleSelectorChanged<SystemSorting> implementation
+     */
+
+    void MenuSingleChanged(const ItemSelectorBase<SystemSorting>& item, int id, int index, const SystemSorting& value) final;
+
+    /*
      * IMultiSelectorChanged<SystemData*> implementation
      */
 
     void MenuMultiChanged(const ItemSelectorBase<SystemData*>& item, int id, int index, const std::vector<SystemData*>& value) final;
+
+    /*
+     * IOptionListMultiComponent<String> implementation
+     */
+
+    void MenuMultiChanged(const ItemSelectorBase<String>& item, int id, int index, const std::vector<String>& value) final;
 
     /*
      * IEditableChanged
@@ -480,8 +561,7 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
     void MenuEditableChanged(ItemEditable& item, int id, const String& newText) final;
 
     /*
-     * IOptionListComponent<RecalboxConf::UpdateType> implementation
+     * Slider
      */
-
-    void MenuSingleChanged(const ItemSelectorBase<RecalboxConf::UpdateType>& item, int id, int index, const RecalboxConf::UpdateType& value) override;
+    void MenuSliderMoved(int id, float value) final;
 };

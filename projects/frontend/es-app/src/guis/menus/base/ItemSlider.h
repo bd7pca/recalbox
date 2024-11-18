@@ -27,7 +27,7 @@ class ItemSlider : public ItemBase
      * @param help Optional help string
      * @param unselectable Grayed ?
      */
-    ItemSlider(Menu& parent, IItemDataProvider& dataProvider, const String& label, const MenuThemeData& theme, ISliderChanged* interface, int identifier, float min, float max, float inc, float value, float defaultValue, const String& suffix, const String& help, bool unselectable, const String& helpUnselectable)
+    ItemSlider(Menu& parent, IMenuInterface& dataProvider, const String& label, const MenuThemeData& theme, ISliderChanged* interface, int identifier, float min, float max, float inc, float value, float defaultValue, const String& suffix, const String& help, bool unselectable, const String& helpUnselectable)
       : ItemBase(Type::Slider, parent, dataProvider, label, theme, identifier, help, unselectable, helpUnselectable)
       , mSuffix(suffix)
       , mInterface(interface)
@@ -44,6 +44,7 @@ class ItemSlider : public ItemBase
       , mSustainedIncrement(0)
       , mSustainedTimeAccumulator(0)
       , mSustainedTimeLimit(0)
+      , mSustainedFired(false)
     {}
 
     /*!
@@ -62,7 +63,7 @@ class ItemSlider : public ItemBase
      * @param help Optional help string
      * @param unselectable Grayed ?
      */
-    ItemSlider(Menu& parent, IItemDataProvider& dataProvider, const String& label, const MenuThemeData& theme, ISliderChanged* interface, int identifier, MenuThemeData::MenuIcons::Type icon, float min, float max, float inc, float value, float defaultValue, const String& suffix, const String& help, bool unselectable, const String& helpUnselectable)
+    ItemSlider(Menu& parent, IMenuInterface& dataProvider, const String& label, const MenuThemeData& theme, ISliderChanged* interface, int identifier, MenuThemeData::MenuIcons::Type icon, float min, float max, float inc, float value, float defaultValue, const String& suffix, const String& help, bool unselectable, const String& helpUnselectable)
       : ItemBase(Type::Slider, parent, dataProvider, label, theme, identifier, icon, help, unselectable, helpUnselectable)
       , mSuffix(suffix)
       , mInterface(interface)
@@ -79,6 +80,7 @@ class ItemSlider : public ItemBase
       , mSustainedIncrement(0)
       , mSustainedTimeAccumulator(0)
       , mSustainedTimeLimit(0)
+      , mSustainedFired(false)
     {}
 
     /*
@@ -152,6 +154,8 @@ class ItemSlider : public ItemBase
     int mSustainedTimeAccumulator;
     //! Current sustained time limit
     int mSustainedTimeLimit;
+    //! Sustained fires (at least one time)
+    bool mSustainedFired;
 
     /*
      * Itembase
@@ -169,6 +173,7 @@ class ItemSlider : public ItemBase
         float previous = mValue;
         mValue = mDefaultValue;
         if (previous != mValue) Fire();
+        mSustainedFired = false;
         return true;
       }
       else if (event.L2Released())
@@ -176,6 +181,7 @@ class ItemSlider : public ItemBase
         float previous = mValue;
         mValue = mMinimum;
         if (previous != mValue) Fire();
+        mSustainedFired = false;
         return true;
       }
       else if (event.R2Released())
@@ -183,24 +189,34 @@ class ItemSlider : public ItemBase
         float previous = mValue;
         mValue = mMaximum;
         if (previous != mValue) Fire();
+        mSustainedFired = false;
         return true;
       }
       else if (event.AnyLeftPressed())
       {
         mSustainedIncrement = -mIncrement;
         mSustainedTimeLimit = sSustainedTimeFirst;
+        mSustainedFired = false;
         return true;
       }
       else if (event.AnyRightPressed())
       {
         mSustainedIncrement = mIncrement;
         mSustainedTimeLimit = sSustainedTimeFirst;
+        mSustainedFired = false;
         return true;
       }
       else if (event.AnyLeftReleased() || event.AnyRightReleased())
       {
+        if (!mSustainedFired)
+        {
+          float previous = mValue;
+          mValue = Math::clamp(mValue + mSustainedIncrement, mMinimum, mMaximum);
+          if (previous != mValue) Fire();
+        }
         mSustainedTimeAccumulator = 0;
         mSustainedIncrement = 0;
+        mSustainedFired = false;
         return true;
       }
       return false;
@@ -219,7 +235,7 @@ class ItemSlider : public ItemBase
           mSustainedTimeLimit = sSustainedTime;
           float previous = mValue;
           mValue = Math::clamp(mValue + mSustainedIncrement, mMinimum, mMaximum);
-          if (previous != mValue) Fire();
+          if (previous != mValue) { Fire(); mSustainedFired = true; }
         }
     }
 

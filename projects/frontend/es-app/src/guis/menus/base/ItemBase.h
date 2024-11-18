@@ -7,6 +7,7 @@
 #include <themes/MenuThemeData.h>
 #include "IOverlay.h"
 #include <../data/Resources.h>
+#include <guis/menus/base/IMenuInterface.h>
 
 // Forward declaration
 class Menu;
@@ -81,7 +82,7 @@ class ItemBase : public IOverlay
      * @brief Set item selectable or unselectable
      * @param selectable True to make the item selectable, false to make it grayed & unselectable
      */
-    void SetSelectable(bool selectable) { mIsUnselectable = !selectable; }
+    void SetSelectable(bool selectable) { mIsUnselectable = !selectable; mDataProvider.ItemSelectabilityChanged(*this); }
 
     /*
      * Filtering
@@ -159,7 +160,7 @@ class ItemBase : public IOverlay
     virtual void LabelChanged() = 0;
 
     //! Minimal constructor
-    ItemBase(Type type, Menu& parent, IItemDataProvider& dataProvider,  const String& label, const MenuThemeData& theme, int identifier, const String& help, bool unselectable, const String& helpUnselectable)
+    ItemBase(Type type, Menu& parent, IMenuInterface& dataProvider, const String& label, const MenuThemeData& theme, int identifier, const String& help, bool unselectable, const String& helpUnselectable)
       : mParent(parent)
       , mLabel(label)
       , mHelp(help)
@@ -174,7 +175,7 @@ class ItemBase : public IOverlay
     {}
 
     //! With icon
-    ItemBase(Type type, Menu& parent, IItemDataProvider& dataProvider, const String& label, const MenuThemeData& theme, int identifier, MenuThemeData::MenuIcons::Type icon, const String& help, bool unselectable, const String& helpUnselectable)
+    ItemBase(Type type, Menu& parent, IMenuInterface& dataProvider, const String& label, const MenuThemeData& theme, int identifier, MenuThemeData::MenuIcons::Type icon, const String& help, bool unselectable, const String& helpUnselectable)
       : mParent(parent)
       , mLabel(label)
       , mHelp(help)
@@ -189,7 +190,7 @@ class ItemBase : public IOverlay
     {}
 
     //! With icon
-    ItemBase(Type type, Menu& parent, IItemDataProvider& dataProvider, const String& label, const MenuThemeData& theme, int identifier, Path icon, const String& help, bool unselectable, const String& helpUnselectable)
+    ItemBase(Type type, Menu& parent, IMenuInterface& dataProvider, const String& label, const MenuThemeData& theme, int identifier, Path icon, const String& help, bool unselectable, const String& helpUnselectable)
       : mParent(parent)
       , mLabel(label)
       , mHelp(help)
@@ -210,7 +211,7 @@ class ItemBase : public IOverlay
     String mHelpUnselectable;             //!< Optional help when the item is unselectable
     Path mIconDirectPath;                 //!< Direct path to icon (ignore type if path not empty)
     const MenuThemeData& mTheme;          //!< Menu theme
-    IItemDataProvider& mDataProvider;     //!< Menu data provider (provide general menu value to items)
+    IMenuInterface& mDataProvider;     //!< Menu data provider (provide general menu value to items)
     Type mType;                           //!< Menu item type
     int  mIdentifier;                     //!< Identifier from the template enum
     MenuThemeData::MenuIcons::Type mIcon; //!< Optional icon type

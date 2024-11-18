@@ -4,10 +4,10 @@
 
 #pragma once
 
-#include <guis/menus/base/Menu.h>
-#include <systems/SystemManager.h>
-#include <scraping/scrapers/IScraperEngine.h>
-#include <scraping/scrapers/screenscraper/ScreenScraperApis.h>
+#include "guis/menus/base/Menu.h"
+#include "systems/SystemManager.h"
+#include "scraping/scrapers/IScraperEngine.h"
+#include "scraping/scrapers/screenscraper/ScreenScraperApis.h"
 #include "guis/menus/base/IEditableChanged.h"
 
 class MenuScreenScraperOptions : public Menu

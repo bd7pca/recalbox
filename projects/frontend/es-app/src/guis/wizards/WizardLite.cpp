@@ -3,7 +3,7 @@
 //
 
 #include "WizardLite.h"
-#include "guis/menus/MenuNetwork.h"
+#include "guis/menus/vault/MenuNetwork.h"
 #include "components/PictureComponent.h"
 
 WizardBase::Move WizardLite::OnKeyReceived(int page, const InputCompactEvent& event)

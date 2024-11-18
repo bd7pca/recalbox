@@ -9,8 +9,8 @@
 #include "scraping/ScraperTools.h"
 #include "guis/GuiScraperRun.h"
 #include "guis/GuiMsgBox.h"
-#include "guis/menus/MenuNetwork.h"
-#include "guis/menus/MenuScreenScraperOptions.h"
+#include "MenuNetwork.h"
+#include "MenuScreenScraperOptions.h"
 #include "emulators/run/GameRunner.h"
 #include "patreon/PatronInfo.h"
 

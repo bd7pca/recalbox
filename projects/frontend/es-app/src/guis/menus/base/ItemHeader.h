@@ -5,13 +5,13 @@
 
 #include <guis/menus/base/ItemBase.h>
 #include "IHeaderChanged.h"
-#include "IItemDataProvider.h"
+#include "IMenuInterface.h"
 
 //! Submenu item
 class ItemHeader : public ItemBase
 {
   public:
-    ItemHeader(Menu& parent, IItemDataProvider& dataProvider, const String& label, const MenuThemeData& theme, IHeaderChanged* interface)
+    ItemHeader(Menu& parent, IMenuInterface& dataProvider, const String& label, const MenuThemeData& theme, IHeaderChanged* interface)
       : ItemBase(Type::Header, parent, dataProvider, String::Empty, theme, 0, String::Empty, false, String::Empty)
       , mSectionTheme(theme.Section())
       , mInterface(interface)
@@ -60,9 +60,9 @@ class ItemHeader : public ItemBase
     {
       if (event.ValidReleased())
       {
-        mIsOpened = !mIsOpened;
+        /*mIsOpened = !mIsOpened;
         UpdateLabel();
-        if (mInterface != nullptr) Fire();
+        if (mInterface != nullptr) Fire();*/
         return true;
       }
       return false;
