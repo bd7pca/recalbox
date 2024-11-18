@@ -157,6 +157,11 @@ class AudioManager : private ISyncMessageReceiver<void>
     void StartPlaying(const ThemeData& theme);
 
     /*!
+     * @brief Start playing music from the theme or from the user playlist
+     * @param theme Current theme
+     */
+    void StartPlaying();
+    /*!
      * @brief Clear cached musics/sounds
      */
     void ClearCaches();
@@ -169,6 +174,8 @@ class AudioManager : private ISyncMessageReceiver<void>
       Finalize();
     }
 
+    bool IsPlaying();
+
     /*!
      * @brief Reactivate the sound system if it has been previously deactivated.
      */
@@ -176,4 +183,6 @@ class AudioManager : private ISyncMessageReceiver<void>
 
     static void PauseMusicIfNecessary();
     static void ResumeMusicIfNecessary();
+
+
 };

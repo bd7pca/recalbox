@@ -1,5 +1,6 @@
 #include "AudioManager.h"
 #include "music/RemotePlaylist.h"
+#include "patreon/PatronInfo.h"
 
 #include <SDL.h>
 #include <views/SystemView.h>
@@ -160,15 +161,19 @@ void AudioManager::StopAll()
 
 void AudioManager::StartPlaying(const ThemeData& theme)
 {
-  if (AudioModeTools::CanPlayMusic())
+  if (AudioModeTools::CanPlayMusic() && !PatronInfo::Instance().IsPatron())
   {
     const ThemeElement* elem = theme.Element("system", "directory", ThemeElementType::Sound, ThemeElementType::None);
     mThemeMusicFolder = ((elem == nullptr) || !elem->HasProperty(ThemePropertyName::Path)) ? Path::Empty : Path(elem->AsString(ThemePropertyName::Path));
     elem = theme.Element("system", "bgsound", ThemeElementType::Sound, ThemeElementType::None);
     mThemeMusic = ((elem == nullptr) || !elem->HasProperty(ThemePropertyName::Path)) ? Path::Empty : Path(elem->AsString(ThemePropertyName::Path));
-
-    PlayRandomMusic();
+    StartPlaying();
   }
+}
+
+void AudioManager::StartPlaying()
+{
+  PlayRandomMusic();
 }
 
 void AudioManager::PlayRandomMusic()
@@ -324,3 +329,9 @@ void AudioManager::ResumeMusicIfNecessary()
   if(AudioMode::MusicsXorVideosSound == RecalboxConf::Instance().GetAudioMode())
     ResumeMusic();
 }
+
+bool AudioManager::IsPlaying()
+{
+  return mCurrentMusic != 0;
+}
+

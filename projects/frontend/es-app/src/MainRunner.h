@@ -15,6 +15,7 @@
 #include "recalbox/BootConf.h"
 #include "input/IKeyboardShortcut.h"
 #include "Options.h"
+#include "music/IRemotePlaylistNotification.h"
 #include <btautopair/BTAutopairManager.h>
 #include <bios/IBiosScanReporting.h>
 
@@ -76,6 +77,7 @@ class MainRunner
   , private ILongExecution<HardwareTriggeredSpecialOperations, bool>
   , private IRomFolderChangeNotification
   , private IPatreonNotification
+  , private IRemotePlaylistNotification
   , private ILongExecution<USBInitialization, bool>
   , public ISdl2EventNotifier
   , public ISpecialGlobalAction
@@ -170,6 +172,8 @@ class MainRunner
 
     //! Bluetooth Autopair Manager
     BTAutopairManager mBTAutopairManager;
+
+    bool shouldSwitchToPatronMusics;
 
     /*!
      * @brief Reset last exit state
@@ -394,6 +398,11 @@ class MainRunner
      */
     void PatreonState(PatronAuthenticationResult result, int level, const String& patreonName) final;
 
+    /*!
+     * @brief Notify of the remote playlist status
+     */
+    void PlaylistReady() override;
+
     bool IsFileIgnored(const String& path)
     {
       bool isIgnored = mIgnoredFiles.contains(path);
@@ -582,4 +591,6 @@ class MainRunner
 
     //! Is Resolution higher than HD?
     [[nodiscard]] bool IsFHD() const final { return Renderer::Instance().IsFHD(); }
+
+
 };
