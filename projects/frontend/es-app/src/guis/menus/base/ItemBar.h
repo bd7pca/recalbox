@@ -4,12 +4,12 @@
 #pragma once
 
 #include <guis/menus/base/ItemBase.h>
-#include "IItemDataProvider.h"
+#include "IMenuInterface.h"
 
 class ItemBar : public ItemBase
 {
   public:
-    ItemBar(Menu& parent, IItemDataProvider& dataProvider, const String& label, const MenuThemeData& theme, int identifier, const String& text, float ratio, Colors::ColorRGBA forcedColor, const String& help, bool unselectable, const String& helpUnselectable)
+    ItemBar(Menu& parent, IMenuInterface& dataProvider, const String& label, const MenuThemeData& theme, int identifier, const String& text, float ratio, Colors::ColorRGBA forcedColor, const String& help, bool unselectable, const String& helpUnselectable)
     : ItemBase(Type::Bar, parent, dataProvider, label, theme, identifier, help, unselectable, helpUnselectable)
     , mOriginalText(text)
     , mTextWidth(0)

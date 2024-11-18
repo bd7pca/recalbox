@@ -62,7 +62,6 @@ class MenuAdvancedSettings : public Menu
       KodiSubMenu,
       Cases,
       SecuritySubMenu,
-      Overscan,
       ShowFPS,
       CrtSubMenu,
       Manager,

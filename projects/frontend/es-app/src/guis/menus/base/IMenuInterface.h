@@ -7,12 +7,17 @@
 
 class MenuThemeDataCache;
 class MenuThemeData;
+class ItemBase;
 
-class IItemDataProvider
+class IMenuInterface
 {
   public:
     //! Default destructor
-    virtual ~IItemDataProvider() = default;
+    virtual ~IMenuInterface() = default;
+
+    /*
+     * General menu data
+     */
 
     //! Total item height
     [[nodiscard]] virtual float ItemHeight() const = 0;
@@ -39,4 +44,14 @@ class IItemDataProvider
 
     //! Is 240p ?
     [[nodiscard]] virtual bool Is240p() const = 0;
+
+    /*
+     * Notify menu of item changes
+     */
+
+    /*!
+     * @brief Notification from an item that changed its selectability
+     * @param item Item
+     */
+    virtual void ItemSelectabilityChanged(ItemBase& item) = 0;
 };

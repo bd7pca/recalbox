@@ -34,7 +34,67 @@
     	</menu>
     	<menu id="Jamma" icon="RRGBD" caption="RECALBOX RGB JAMMA SETTINGS" if="jamma and !bartop" help="Recalbox RGB Jamma options and configuration.">
     	</menu>
+		<!--
+            USER INTERFACE
+        -->
     	<menu id="UI" icon="UI" caption="USER INTERFACE SETTINGS" if="!bartop" help="Configure your EmulationStation experience. Select transition types, help prompts, screensaver behavior. You can also deactivate the onscreen keyboard if you have a real keyboard plugged into your recalbox.\nIf you've added games since the last boot, you can also refresh the gamelist from this menu.">
+			<!--
+                SCREENSAVER
+            -->
+			<menu id="Screensaver" caption="SCREENSAVER" help="Configure screensaver" >
+				<item id="ScreensaverTimeout" caption="SCREENSAVER AFTER" help="Start the screensaver after N minutes." />
+				<item id="ScreensaverType" caption="SCREENSAVER BEHAVIOR" help="Set the screensaver behavior. DIM will reduce the screen light, BLACK will turn the screen black, DEMO will launch demo mode." />
+				<item id="ScreensaverSystems" caption="SYSTEMS TO SHOW IN DEMO/GAMECLIP" help="Choose systems to use for demo and gameclip screensavers." />
+			</menu>
+			<item id="Brightness" caption="BRIGHTNESS" if="brightness" help="Adjust the screen brightness" />
+			<!--
+                THEME
+            -->
+			<menu id="Theme" caption="THEME" help="Change the look of your Recalbox!">
+				<item id="ThemeSet" caption="THEME SET" help="Select a theme for your recalbox." />
+				<item id="ThemeCarousel" caption="CAROUSEL ANIMATION" help="Choose if carousel will be animated or not during transitions" />
+				<item id="ThemeTransition" caption="TRANSITION STYLE" help="Select the type of transition that occurs when you start a game. INSTANT will do nothing, FADE will fade to dark, and SLIDE will zoom on the game cover (or name if there is no scrape information)" />
+				<item id="ThemeRegion" caption="REGION" help="Select the region for theme supporting regionalized assets or texts" />
+				<header caption="THEME CONFIGURATION" />
+				<item id="ThemeOptColorset" caption="THEME'S COLORSET" help="Select a colorset from this theme." grayedHelp="This theme does not support colorsets" />
+				<item id="ThemeOptIconset" caption="THEME'S ICONSET" help="Select an iconset from this theme." grayedHelp="This theme does not support iconsets" />
+				<item id="ThemeOptMenu" caption="THEME'S MENU STYLE" help="Select menu style from this theme." grayedHelp="This theme does not support menu styles" />
+				<item id="ThemeOptSystemView" caption="THEME'S SYSTEMVIEW LAYOUT" help="Select system view layout from this theme." grayedHelp="This theme does not support system view layouts" />
+				<item id="ThemeOptGameView" caption="THEME'S GAMELISTVIEW LAYOUT" help="Select gamelist view layout from this theme." grayedHelp="This theme does not support gamelist view layouts" />
+				<item id="ThemeOptGameClip" caption="THEME'S GAMECLIPVIEW LAYOUT" help="Select gameclip view layout fr omthis theme." grayedHelp="This theme does not support gameclip view layouts" />
+			</menu>
+            <item id="SystemSorting" caption="SYSTEM SORTING" help="Default: use original or custom systemlist.xml order\nSystem Type: order by Console/Handheld/Computer/Arcade/Other\nRelease Date: order by release date asc\nManufacturer: order by manufacturer (e.g. Sega)\nSpecial Blend: Sort by type then Manufacturer then Release Date" />
+			<item id="QuickSelectSystem" caption="QUICK SYSTEM SELECT" help="When enabled, you can switch between systems while browsing a gamelist by pressing LEFT or RIGHT." />
+			<item id="OnScreenHelp" caption="ON-SCREEN HELP" help="Shows a help at the bottom of the screen which displays commands you can use." />
+			<item id="SwapValidateCancel" caption="SWAP VALIDATE/CANCEL BUTTONS" help="Allow to swap validate button B/X and cancel button B/O" />
+			<item id="OSDClock" caption="CLOCK OSD" help="Display the current time in a corner of the screen." />
+			<!--
+                POPUP SETTINGS
+            -->
+			<menu id="PopupSettings" caption="POPUP SETTINGS" help="Set position and duration of popups.">
+				<item id="PopupHelpDuration" caption="HELP POPUP DURATION" help="Set duration of help popups, 0 means no popup." />
+				<item id="PopupMusicOnOff" caption="SHOW MUSIC POPUPS" help="When enabled, show music information every time a new music starts." />
+				<item id="PopupNetplayOnOff" caption="SHOW NETPLAY POPUPS" help="When enabled, show netplay information every time a user starts a new game over internet." />
+			</menu>
+			<!--
+                GAME FILTER
+            -->
+			<menu id="GameFilters" caption="GAME FILTERS" help="Filter games to show only games you want to see and play." >
+				<item id="ShowOnlyLastVersions" caption="SHOW ONLY LATEST VERSION" help="Show only the very latest version of a given game, hiding all previous version/release. Particularly useful in TOSEC romsets." />
+				<item id="ShowOnlyFavorites" caption="SHOW ONLY FAVORITES" help="Show only favorites. May hide all systems with no favorite at all until you switch off this option." />
+				<item id="ShowFavoriteFirst" caption="SHOW FAVORITES FIRST" help="Display all favorites at the top of the game list." />
+				<item id="ShowHiddenGames" caption="SHOW HIDDEN GAMES" help="Force hidden game to show in gamelists." />
+				<item id="ShowMahjongCasino" caption="SHOW MAHJONG AND CASINO GAMES" help="Show or hide asian casino and mahjong games. You must scrape your game for this option to work." />
+				<item id="ShowAdultGames" caption="SHOW ADULT GAMES" help="Show or hide adult games. You must scrape your game for this option to work." />
+				<item id="ShowPreinstalledGames" caption="SHOW PREINSTALLED GAMES" help="Show or hide games distributed with Recalbox. But you don't want to do this: they are all excellent games!" />
+				<item id="Show3PlayerGames" caption="SHOW ONLY 3+ PLAYERS GAMES" help="Show only games playable with 3 or more players" />
+				<item id="ShowOnlyYoko" caption="SHOW ONLY YOKO (HORIZONTAL) GAMES" help="Show only YOKO (horizontal) games. Mutually exclusive with the option to show only TATE games." />
+				<item id="ShowOnlyTate" caption="SHOW ONLY TATE (VERTICAL) GAMES" help="Show only TATE (vertical) games. Mutually exclusive with the option to show only YOKO games." />
+				<item id="ShowNonGames" caption="SHOW ROMS MARKED AS NON-GAMES" help="Show or hide roms that are explicitly marked as non-game (application, utilities, ...). You must scrape your game for this option to work." />
+			</menu>
+			<item id="DisplayByFilename" caption="DISPLAY BY FILENAME" help="Display game by file name instead of game name." />
+			<item id="UpdateGamelists" caption="UPDATE GAMES LISTS" help="Updates the gamelists, if you added games since the last boot." />
+			<item id="HideSystems" caption="HIDE SYSTEMS INDIVIDUALLY" help="Hide or un-hide regular systems individually" />
     	</menu>
     	<menu id="Lists" icon="Lists" caption="SYSTEM-LIST &amp; GAMELIST SETTINGS" if="!bartop" help="Configure system and gamelist filters and options">
     	</menu>

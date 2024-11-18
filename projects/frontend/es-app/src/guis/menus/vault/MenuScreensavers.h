@@ -3,9 +3,9 @@
 //
 #pragma once
 
-#include <guis/menus/base/Menu.h>
-#include <guis/menus/base/ISliderChanged.h>
-#include <guis/menus/base/ISelectorChanged.h>
+#include "guis/menus/base/Menu.h"
+#include "guis/menus/base/ISliderChanged.h"
+#include "guis/menus/base/ISelectorChanged.h"
 
 class MenuScreensavers : public Menu
                           , private ISliderChanged

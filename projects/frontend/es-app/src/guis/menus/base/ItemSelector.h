@@ -13,7 +13,7 @@
 #include "components/TextListComponent.h"
 #include "components/TextScrollComponent.h"
 #include "utils/storage/BitArray.h"
-#include <guis/menus/base/IItemDataProvider.h>
+#include <guis/menus/base/IMenuInterface.h>
 #include <utils/cplusplus/IsPod.h>
 
 //! Callback interface from the GUI to this item
@@ -59,7 +59,7 @@ template<typename T> class ItemSelectorBase : public ItemBase
      * @param help Help string
      * @param unselectable Grayed ?
      */
-    ItemSelectorBase(Menu& parent, IItemDataProvider& dataProvider, WindowManager& window, const String& label, const MenuThemeData& theme, ISingleSelectorChanged<T>* interface, int identifier, const List& values, const T& initialValue, const T& defaultValue, const String& help, bool unselectable, const String& helpUnselectable)
+    ItemSelectorBase(Menu& parent, IMenuInterface& dataProvider, WindowManager& window, const String& label, const MenuThemeData& theme, ISingleSelectorChanged<T>* interface, int identifier, const List& values, const T& initialValue, const T& defaultValue, const String& help, bool unselectable, const String& helpUnselectable)
       : ItemBase(Type::List, parent, dataProvider, label, theme, identifier, help, unselectable, helpUnselectable)
       , mWindow(window)
       , mButton(dataProvider.Cache().GetElement(MenuThemeData::IconElement::Type::Button, 0, 0))
@@ -94,7 +94,7 @@ template<typename T> class ItemSelectorBase : public ItemBase
      * @param help Help string
      * @param unselectable Grayed ?
      */
-    ItemSelectorBase(Menu& parent, IItemDataProvider& dataProvider, WindowManager& window, const String& label, const MenuThemeData& theme, ISingleSelectorChanged<T>* interface, int identifier, MenuThemeData::MenuIcons::Type icon, const List& values, const T& initialValue, const T& defaultValue, const String& help, bool unselectable, const String& helpUnselectable)
+    ItemSelectorBase(Menu& parent, IMenuInterface& dataProvider, WindowManager& window, const String& label, const MenuThemeData& theme, ISingleSelectorChanged<T>* interface, int identifier, MenuThemeData::MenuIcons::Type icon, const List& values, const T& initialValue, const T& defaultValue, const String& help, bool unselectable, const String& helpUnselectable)
       : ItemBase(Type::List, parent, dataProvider, label, theme, identifier, icon, help, unselectable, helpUnselectable)
       , mWindow(window)
       , mButton(dataProvider.Cache().GetElement(MenuThemeData::IconElement::Type::Button, 0, 0))
@@ -126,7 +126,7 @@ template<typename T> class ItemSelectorBase : public ItemBase
      * @param help Help string
      * @param unselectable Grayed ?
      */
-    ItemSelectorBase(Menu& parent, IItemDataProvider& dataProvider, WindowManager& window, const String& label, const MenuThemeData& theme, IMultiSelectorChanged<T>* interface, int identifier, const List& values, const String& help, bool unselectable, const String& helpUnselectable)
+    ItemSelectorBase(Menu& parent, IMenuInterface& dataProvider, WindowManager& window, const String& label, const MenuThemeData& theme, IMultiSelectorChanged<T>* interface, int identifier, const List& values, const String& help, bool unselectable, const String& helpUnselectable)
       : ItemBase(Type::List, parent, dataProvider, label, theme, identifier, help, unselectable, helpUnselectable)
       , mWindow(window)
       , mButton(dataProvider.Cache().GetElement(MenuThemeData::IconElement::Type::Button, 0, 0))
@@ -161,7 +161,7 @@ template<typename T> class ItemSelectorBase : public ItemBase
      * @param help Help string
      * @param unselectable Grayed ?
      */
-    ItemSelectorBase(Menu& parent, IItemDataProvider& dataProvider, WindowManager& window, const String& label, const MenuThemeData& theme, IMultiSelectorChanged<T>* interface, int identifier, MenuThemeData::MenuIcons::Type icon, const List& values, const String& help, bool unselectable, const String& helpUnselectable)
+    ItemSelectorBase(Menu& parent, IMenuInterface& dataProvider, WindowManager& window, const String& label, const MenuThemeData& theme, IMultiSelectorChanged<T>* interface, int identifier, MenuThemeData::MenuIcons::Type icon, const List& values, const String& help, bool unselectable, const String& helpUnselectable)
       : ItemBase(Type::List, parent, dataProvider, label, theme, identifier, icon, help, unselectable, helpUnselectable)
       , mWindow(window)
       , mButton(dataProvider.Cache().GetElement(MenuThemeData::IconElement::Type::Button, 0, 0))
@@ -207,6 +207,14 @@ template<typename T> class ItemSelectorBase : public ItemBase
     {
       std::vector<T> list;
       for (const Entry& entry: mList) if (entry.mSelected) list.push_back(entry.mValue);
+      return list;
+    }
+
+    //! Unselected value list. Contains always all items less one item in single lists
+    [[nodiscard]] std::vector<T> AllUnselectedValues() const
+    {
+      std::vector<T> list;
+      for (const Entry& entry: mList) if (!entry.mSelected) list.push_back(entry.mValue);
       return list;
     }
 
@@ -415,7 +423,7 @@ template<typename T> class ItemSelectorBase : public ItemBase
                    , public ITextListComponentOverlay<SelectorEntry<T>*>
     {
       public:
-        Selector(WindowManager& window, IItemDataProvider& dataprovider, ISelectorGUIInterface<T>& interface, ItemBase& item, List& items, bool multi, int selectedIndex);
+        Selector(WindowManager& window, IMenuInterface& dataprovider, ISelectorGUIInterface<T>& interface, ItemBase& item, List& items, bool multi, int selectedIndex);
 
       private:
         //! Main component grid
@@ -429,7 +437,7 @@ template<typename T> class ItemSelectorBase : public ItemBase
         std::shared_ptr<TextureResource> mSelected;
 
         //! Data provider
-        IItemDataProvider& mDataProvider;
+        IMenuInterface& mDataProvider;
         //! Callback interface
         ISelectorGUIInterface<T>& mCallback;
         //! Theme menu reference
@@ -758,7 +766,7 @@ template<typename T> class ItemSelectorBase : public ItemBase
           int index = ((i + (forward ? 1 : -1)) + (int)mList.size()) % (int)mList.size();
           entry.mSelected = false;
           mList[mLastSelectedIndex = index].mSelected = true;
-          ItemChanged(mList[index].mValue, true);
+          //ItemChanged(mList[index].mValue, true);
           mQuickSelectionTimer = sQuickChangeTimer;
           break;
         }
@@ -853,7 +861,7 @@ template<typename T> class ItemSelectorBase : public ItemBase
     }
 };
 
-template<typename T> ItemSelectorBase<T>::Selector::Selector(WindowManager& window, IItemDataProvider& dataprovider, ISelectorGUIInterface<T>& interface, ItemBase& item, ItemSelectorBase::List& items, bool multi, int selectedIndex)
+template<typename T> ItemSelectorBase<T>::Selector::Selector(WindowManager& window, IMenuInterface& dataprovider, ISelectorGUIInterface<T>& interface, ItemBase& item, ItemSelectorBase::List& items, bool multi, int selectedIndex)
   : Gui(window)
   , mGrid(window, Vector2i(1, 3))
   , mDataProvider(dataprovider)
@@ -944,7 +952,7 @@ class ItemSelector<T> : public ItemSelectorBase<T>
      * @param help Help string
      * @param unselectable Grayed ?
      */
-    ItemSelector(Menu& parent, IItemDataProvider& dataProvider, WindowManager& window, const String& label, const MenuThemeData& theme, ISingleSelectorChanged<T>* interface, int identifier, const ItemSelectorBase<T>::List& values, const T& initialValue, const T& defaultValue, const String& help, bool unselectable, const String& helpUnselectable)
+    ItemSelector(Menu& parent, IMenuInterface& dataProvider, WindowManager& window, const String& label, const MenuThemeData& theme, ISingleSelectorChanged<T>* interface, int identifier, const ItemSelectorBase<T>::List& values, const T& initialValue, const T& defaultValue, const String& help, bool unselectable, const String& helpUnselectable)
       : ItemSelectorBase<T>(parent, dataProvider, window, label, theme, interface, identifier, values, initialValue, defaultValue, help, unselectable,helpUnselectable)
     {}
 
@@ -962,7 +970,7 @@ class ItemSelector<T> : public ItemSelectorBase<T>
      * @param help Help string
      * @param unselectable Grayed ?
      */
-    ItemSelector(Menu& parent, IItemDataProvider& dataProvider, WindowManager& window, const String& label, const MenuThemeData& theme, ISingleSelectorChanged<T>* interface, int identifier, MenuThemeData::MenuIcons::Type icon, const ItemSelectorBase<T>::List& values, const T& initialValue, const T& defaultValue, const String& help, bool unselectable, const String& helpUnselectable)
+    ItemSelector(Menu& parent, IMenuInterface& dataProvider, WindowManager& window, const String& label, const MenuThemeData& theme, ISingleSelectorChanged<T>* interface, int identifier, MenuThemeData::MenuIcons::Type icon, const ItemSelectorBase<T>::List& values, const T& initialValue, const T& defaultValue, const String& help, bool unselectable, const String& helpUnselectable)
       : ItemSelectorBase<T>(parent, dataProvider, window, label, theme, interface, icon, identifier, values, initialValue, defaultValue, help, unselectable,helpUnselectable)
     {}
 
@@ -977,7 +985,7 @@ class ItemSelector<T> : public ItemSelectorBase<T>
      * @param help Help string
      * @param unselectable Grayed ?
      */
-    ItemSelector(Menu& parent, IItemDataProvider& dataProvider, WindowManager& window, const String& label, const MenuThemeData& theme, IMultiSelectorChanged<T>* interface, int identifier, const ItemSelectorBase<T>::List& values, const String& help, bool unselectable, const String& helpUnselectable)
+    ItemSelector(Menu& parent, IMenuInterface& dataProvider, WindowManager& window, const String& label, const MenuThemeData& theme, IMultiSelectorChanged<T>* interface, int identifier, const ItemSelectorBase<T>::List& values, const String& help, bool unselectable, const String& helpUnselectable)
       : ItemSelectorBase<T>(parent, dataProvider, window, label, theme, interface, identifier, values, help, unselectable,helpUnselectable)
     {}
 
@@ -993,7 +1001,7 @@ class ItemSelector<T> : public ItemSelectorBase<T>
      * @param help Help string
      * @param unselectable Grayed ?
      */
-    ItemSelector(Menu& parent, IItemDataProvider& dataProvider, WindowManager& window, const String& label, const MenuThemeData& theme, IMultiSelectorChanged<T>* interface, int identifier, MenuThemeData::MenuIcons::Type icon, const ItemSelectorBase<T>::List& values, const String& help, bool unselectable, const String& helpUnselectable)
+    ItemSelector(Menu& parent, IMenuInterface& dataProvider, WindowManager& window, const String& label, const MenuThemeData& theme, IMultiSelectorChanged<T>* interface, int identifier, MenuThemeData::MenuIcons::Type icon, const ItemSelectorBase<T>::List& values, const String& help, bool unselectable, const String& helpUnselectable)
       : ItemSelectorBase<T>(parent, dataProvider, window, label, theme, interface, icon, identifier, values, help, unselectable,helpUnselectable)
     {
     }
@@ -1017,7 +1025,7 @@ class ItemSelector<T> : public ItemSelectorBase<T>
      * @param help Help string
      * @param unselectable Grayed ?
      */
-    ItemSelector(Menu& parent, IItemDataProvider& dataProvider, WindowManager& window, const String& label, const MenuThemeData& theme, ISingleSelectorChanged<T>* interface, int identifier, const ItemSelectorBase<T>::List& values, const T& initialValue, const T& defaultValue, const String& help, bool unselectable, const String& helpUnselectable)
+    ItemSelector(Menu& parent, IMenuInterface& dataProvider, WindowManager& window, const String& label, const MenuThemeData& theme, ISingleSelectorChanged<T>* interface, int identifier, const ItemSelectorBase<T>::List& values, const T& initialValue, const T& defaultValue, const String& help, bool unselectable, const String& helpUnselectable)
       : ItemSelectorBase<T>(parent, dataProvider, window, label, theme, interface, identifier, values, initialValue, defaultValue, help, unselectable,helpUnselectable)
     {}
 
@@ -1035,7 +1043,7 @@ class ItemSelector<T> : public ItemSelectorBase<T>
      * @param help Help string
      * @param unselectable Grayed ?
      */
-    ItemSelector(Menu& parent, IItemDataProvider& dataProvider, WindowManager& window, const String& label, const MenuThemeData& theme, ISingleSelectorChanged<T>* interface, int identifier, MenuThemeData::MenuIcons::Type icon, const ItemSelectorBase<T>::List& values, const T& initialValue, const T& defaultValue, const String& help, bool unselectable, const String& helpUnselectable)
+    ItemSelector(Menu& parent, IMenuInterface& dataProvider, WindowManager& window, const String& label, const MenuThemeData& theme, ISingleSelectorChanged<T>* interface, int identifier, MenuThemeData::MenuIcons::Type icon, const ItemSelectorBase<T>::List& values, const T& initialValue, const T& defaultValue, const String& help, bool unselectable, const String& helpUnselectable)
       : ItemSelectorBase<T>(parent, dataProvider, window, label, theme, interface, icon, identifier, values, initialValue, defaultValue, help, unselectable,helpUnselectable)
     {}
 
@@ -1050,7 +1058,7 @@ class ItemSelector<T> : public ItemSelectorBase<T>
      * @param help Help string
      * @param unselectable Grayed ?
      */
-    ItemSelector(Menu& parent, IItemDataProvider& dataProvider, WindowManager& window, const String& label, const MenuThemeData& theme, IMultiSelectorChanged<T>* interface, int identifier, const ItemSelectorBase<T>::List& values, const String& help, bool unselectable, const String& helpUnselectable)
+    ItemSelector(Menu& parent, IMenuInterface& dataProvider, WindowManager& window, const String& label, const MenuThemeData& theme, IMultiSelectorChanged<T>* interface, int identifier, const ItemSelectorBase<T>::List& values, const String& help, bool unselectable, const String& helpUnselectable)
       : ItemSelectorBase<T>(parent, dataProvider, window, label, theme, interface, identifier, values, help, unselectable,helpUnselectable)
     {}
 
@@ -1066,7 +1074,7 @@ class ItemSelector<T> : public ItemSelectorBase<T>
      * @param help Help string
      * @param unselectable Grayed ?
      */
-    ItemSelector(Menu& parent, IItemDataProvider& dataProvider, WindowManager& window, const String& label, const MenuThemeData& theme, IMultiSelectorChanged<T>* interface, int identifier, MenuThemeData::MenuIcons::Type icon, const ItemSelectorBase<T>::List& values, const String& help, bool unselectable, const String& helpUnselectable)
+    ItemSelector(Menu& parent, IMenuInterface& dataProvider, WindowManager& window, const String& label, const MenuThemeData& theme, IMultiSelectorChanged<T>* interface, int identifier, MenuThemeData::MenuIcons::Type icon, const ItemSelectorBase<T>::List& values, const String& help, bool unselectable, const String& helpUnselectable)
       : ItemSelectorBase<T>(parent, dataProvider, window, label, theme, interface, icon, identifier, values, help, unselectable,helpUnselectable)
     {
     }

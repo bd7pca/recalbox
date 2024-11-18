@@ -9,7 +9,7 @@
 // Forward declarations
 class Menu;
 class ItemBase;
-class IItemDataProvider;
+class IMenuInterface;
 
 class IOverlay
 {

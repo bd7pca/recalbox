@@ -29,11 +29,13 @@
 #include "MenuTate.h"
 #include "MenuAdvancedSettings.h"
 #include "MenuSound.h"
-#include "MenuNetwork.h"
+#include "guis/menus/vault/MenuNetwork.h"
 #include "MenuDownloadContents.h"
 #include "guis/menus/modaltasks/MenuModalHashRom.h"
 #include "guis/menus/modaltasks/MenuModalTaskWps.h"
 #include "guis/menus/modaltasks/MenuModalTaskWifi.h"
+#include "guis/menus/vault/MenuThemeOptions.h"
+#include "EmulationStation.h"
 #include <systems/SystemManager.h>
 #include <guis/menus/base/ItemAction.h>
 #include <guis/menus/base/ItemSwitch.h>
@@ -118,6 +120,42 @@ MenuItemType MenuProvider::DeserializeType(const String& type)
       { "NetworkSSID",                  MenuItemType::NetworkSSID },
       { "NetworkPassword",              MenuItemType::NetworkPassword },
       { "NetworkWPS",                   MenuItemType::NetworkWPS },
+      { "ShowOnlyLastVersions",         MenuItemType::ShowOnlyLastVersions },
+      { "ShowOnlyFavorites",            MenuItemType::ShowOnlyFavorites },
+      { "ShowFavoriteFirst",            MenuItemType::ShowFavoriteFirst },
+      { "ShowHiddenGames",              MenuItemType::ShowHiddenGames },
+      { "ShowMahjongCasino",            MenuItemType::ShowMahjongCasino },
+      { "ShowAdultGames",               MenuItemType::ShowAdultGames },
+      { "ShowPreinstalledGames",        MenuItemType::ShowPreinstalledGames },
+      { "Show3PlayerGames",             MenuItemType::Show3PlayerGames },
+      { "ShowOnlyYoko",                 MenuItemType::ShowOnlyYoko },
+      { "ShowOnlyTate",                 MenuItemType::ShowOnlyTate },
+      { "ShowNonGames",                 MenuItemType::ShowNonGames },
+      { "ScreensaverTimeout",           MenuItemType::ScreensaverTimeout },
+      { "ScreensaverType",              MenuItemType::ScreensaverType },
+      { "ScreensaverSystems",           MenuItemType::ScreensaverSystems },
+      { "PopupHelpDuration",            MenuItemType::PopupHelpDuration },
+      { "PopupMusicOnOff",              MenuItemType::PopupMusic },
+      { "PopupNetplayOnOff",            MenuItemType::PopupNetplay },
+      { "ThemeSet",                     MenuItemType::ThemeSet },
+      { "ThemeCarousel",                MenuItemType::ThemeCarousel },
+      { "ThemeTransition",              MenuItemType::ThemeTransition },
+      { "ThemeRegion",                  MenuItemType::ThemeRegion },
+      { "ThemeOptColorset",             MenuItemType::ThemeOptColorset },
+      { "ThemeOptIconset",              MenuItemType::ThemeOptIconset },
+      { "ThemeOptMenu",                 MenuItemType::ThemeOptMenu },
+      { "ThemeOptSystemView",           MenuItemType::ThemeOptSystemView },
+      { "ThemeOptGameView",             MenuItemType::ThemeOptGameView },
+      { "ThemeOptGameClip",             MenuItemType::ThemeOptGameClip },
+      { "Brightness",                   MenuItemType::Brightness },
+      { "SystemSorting",                MenuItemType::SystemSorting },
+      { "QuickSelectSystem",            MenuItemType::QuickSelectSystem },
+      { "OnScreenHelp",                 MenuItemType::OnScreenHelp },
+      { "SwapValidateCancel",           MenuItemType::SwapValidateCancel },
+      { "OSDClock",                     MenuItemType::OSDClock },
+      { "DisplayByFilename",            MenuItemType::DisplayByFilename },
+      { "UpdateGamelists",              MenuItemType::UpdateGamelists },
+      { "HideSystems",                  MenuItemType::HideSystems },
     };
   if (MenuItemType* t = sStringToItemType.try_get(type); t != nullptr) return *t;
   { LOG(LogFatal) << "[MenuProvider] Unknown menu item ID " << type; }
@@ -312,7 +350,6 @@ void MenuProvider::SubMenuSelected(int id)
   if (*stringID == "Controllers") { mWindow.pushGui(new MenuPads(mWindow)); return; }
   if (*stringID == "RRGBD"      ) { mWindow.pushGui(new MenuCRT(mWindow, mSystemManager, Board::Instance().CrtBoard().GetCrtAdapter() == CrtAdapterType::RGBJamma ? _("JAMMA SETTINGS") : _("CRT SETTINGS"))); return; }
   if (*stringID == "Jamma"      ) { mWindow.pushGui(new MenuCRT(mWindow, mSystemManager, Board::Instance().CrtBoard().GetCrtAdapter() == CrtAdapterType::RGBJamma ? _("JAMMA SETTINGS") : _("CRT SETTINGS"))); return; }
-  if (*stringID == "UI"         ) { mWindow.pushGui(new MenuUserInterface(mWindow, mSystemManager, mResolver)); return; }
   if (*stringID == "Arcade"     ) { mWindow.pushGui(new MenuArcade(mWindow, mSystemManager, nullptr)); return; }
   if (*stringID == "Tate"       ) { mWindow.pushGui(new MenuTate(mWindow, mSystemManager)); return; }
   if (*stringID == "Advanced"   ) { mWindow.pushGui(new MenuAdvancedSettings(mWindow, mSystemManager)); return; }
@@ -701,6 +738,217 @@ SelectorEntry<RecalboxConf::UpdateType>::List MenuProvider::GetUpdateTypeEntries
   return list;
 }
 
+SelectorEntry<RecalboxConf::Screensaver>::List MenuProvider::GetTypeEntries()
+{
+  SelectorEntry<RecalboxConf::Screensaver>::List list;
+
+  RecalboxConf::Screensaver type = mConf.GetScreenSaverType();
+  if (Board::Instance().HasSuspendResume())
+    list.push_back({ _("suspend"), RecalboxConf::Screensaver::Suspend, type == RecalboxConf::Screensaver::Suspend });
+  list.push_back({ _("dim"), RecalboxConf::Screensaver::Dim, type == RecalboxConf::Screensaver::Dim });
+  list.push_back({ _("black"), RecalboxConf::Screensaver::Black, type == RecalboxConf::Screensaver::Black });
+  list.push_back({ _("demo"), RecalboxConf::Screensaver::Demo, type == RecalboxConf::Screensaver::Demo });
+  list.push_back({ _("gameclip"), RecalboxConf::Screensaver::Gameclip, type == RecalboxConf::Screensaver::Gameclip });
+
+  return list;
+}
+
+SelectorEntry<String>::List MenuProvider::GetSystemListAsString()
+{
+  SelectorEntry<String>::List list;
+
+  for (const SystemData* system : mSystemManager.AllSystems())
+    if (system->HasGame() && !system->Descriptor().IsPort())
+      list.push_back({ system->FullName(), system->Name(), mConf.IsInScreenSaverSystemList(system->Name()) });
+
+  return list;
+}
+
+SelectorEntry<String>::List MenuProvider::GetThemeTransitionEntries()
+{
+  SelectorEntry<String>::List list;
+
+  String originalTransition = mConf.GetThemeTransition();
+  list.push_back({ _("FADE"), "fade", originalTransition == "fade" });
+  list.push_back({ _("SLIDE"), "slide", originalTransition == "slide" });
+  list.push_back({ _("INSTANT"), "instant", originalTransition == "instant" });
+
+  return list;
+}
+
+SelectorEntry<String>::List MenuProvider::GetThemeRegionEntries()
+{
+  SelectorEntry<String>::List list;
+
+  String region = mConf.GetThemeRegion();
+  list.push_back({ _("Europe"), "eu", region == "eu" });
+  list.push_back({ _("USA"), "us", region == "us" });
+  list.push_back({ _("Japan"), "jp", region == "jp" });
+
+  return list;
+}
+
+ThemeSpec MenuProvider::GetCurrentTheme()
+{
+  ThemeManager::ThemeList themelist = ThemeManager::AvailableThemes();
+  if (themelist.contains(mConf.GetThemeFolder())) return { mConf.GetThemeFolder(), themelist[mConf.GetThemeFolder()] };
+  return { String::Empty, Path::Empty };
+}
+
+ThemeSpec MenuProvider::GetDefaultTheme()
+{
+  ThemeManager::ThemeList themelist = ThemeManager::AvailableThemes();
+  if (themelist.contains(ThemeManager::sDefaultThemeFolder)) return { ThemeManager::sDefaultThemeFolder, themelist[ThemeManager::sDefaultThemeFolder] };
+  return { themelist.begin()->first, themelist.begin()->second };
+}
+
+String MenuProvider::GetDisplayList(ThemeData::Compatibility display)
+{
+  String result;
+  if ((display & ThemeData::Compatibility::Hdmi ) != 0) result = "HDMI";
+  if ((display & ThemeData::Compatibility::Crt  ) != 0) { if (!result.empty()) result.Append(','); result.Append("CRT"); };
+  if ((display & ThemeData::Compatibility::Jamma) != 0) { if (!result.empty()) result.Append(','); result.Append("JAMMA"); };
+  return result;
+}
+
+String MenuProvider::GetResolutionList(ThemeData::Resolutions resolutions)
+{
+  String result;
+  if ((resolutions & ThemeData::Resolutions::QVGA) != 0) result = "QVGA (240p)";
+  if ((resolutions & ThemeData::Resolutions::VGA ) != 0) { if (!result.empty()) result.Append(','); result.Append("VGA (480p)"); };
+  if ((resolutions & ThemeData::Resolutions::HD  ) != 0) { if (!result.empty()) result.Append(','); result.Append("HD (720p)"); };
+  if ((resolutions & ThemeData::Resolutions::FHD ) != 0) { if (!result.empty()) result.Append(','); result.Append("FHD (1080p)"); };
+  return result;
+}
+
+SelectorEntry<SystemSorting>::List& MenuProvider::GetSystemSortingEntries()
+{
+  static SelectorEntry<SystemSorting>::List list
+  {
+     { _("DEFAULT")                                    , SystemSorting::Default                                    },
+     { _("Name")                                       , SystemSorting::Name                                       },
+     { _("RELEASE DATE")                               , SystemSorting::ReleaseDate                                },
+     { _("TYPE, THEN NAME")                            , SystemSorting::SystemTypeThenName                         },
+     { _("TYPE, THEN RELEASE DATE")                    , SystemSorting::SystemTypeThenReleaseDate                  },
+     { _("MANUFACTURER, THEN NAME")                    , SystemSorting::ManufacturerThenName                       },
+     { _("MANUFACTURER, THEN RELEASE DATE")            , SystemSorting::ManufacturerThenReleaseData                },
+     { _("TYPE, THEN MANUFACTURER, THEN NAME")         , SystemSorting::SystemTypeThenManufacturerThenName         },
+     { _("TYPE, THEN MANUFACTURER, THEN RELEASE DATE") , SystemSorting::SystemTypeThenManufacturerThenReleasdeDate },
+   };
+  return list;
+}
+
+SelectorEntry<SystemData*>::List MenuProvider::GetHidableSystems()
+{
+  SelectorEntry<SystemData*>::List result;
+  for(SystemData* system : mSystemManager.AllSystems())
+    if (!system->IsPorts() && !system->IsVirtual())
+      result.push_back({ system->FullName(), system, mConf.GetSystemIgnore(*system) });
+  return result;
+}
+
+/*
+ * ================================================================================================================
+ * TOOLS
+ * ================================================================================================================
+ */
+
+String MenuProvider::CheckCompatibility(const Path& themePath, [[out]] bool& compatible, bool switchTheme)
+{
+  // Current state
+  bool tate = mResolver.IsTate();
+  ThemeData::Compatibility currentCompatibility = (mResolver.HasJamma() ? ThemeData::Compatibility::Jamma : ThemeData::Compatibility::None) |
+                                                  (mResolver.HasCrt() ? ThemeData::Compatibility::Crt : ThemeData::Compatibility::None) |
+                                                  (mResolver.HasHDMI() ? ThemeData::Compatibility::Hdmi : ThemeData::Compatibility::None);
+  ThemeData::Resolutions currentResolution = mResolver.IsQVGA() ? ThemeData::Resolutions::QVGA :
+                                             mResolver.IsVGA() ? ThemeData::Resolutions::VGA :
+                                             mResolver.IsHD() ? ThemeData::Resolutions::HD :
+                                             ThemeData::Resolutions::FHD;
+
+  // Fetched data
+  int recalboxVersion = 0; // Unknown version
+  int themeVersion = 0; // Unknown version
+  ThemeData::Compatibility compatibility = ThemeData::Compatibility::Hdmi;
+  ThemeData::Resolutions resolutions = ThemeData::Resolutions::HD | ThemeData::Resolutions::FHD;
+  String displayableName;
+
+  if (ThemeData::FetchCompatibility(themePath / ThemeManager::sRootThemeFile, compatibility, resolutions, displayableName, themeVersion, recalboxVersion))
+  {
+    compatible = ((currentCompatibility & compatibility) != 0) &&
+                 ((currentResolution & resolutions) != 0) &&
+                 (!tate || hasFlag(compatibility, ThemeData::Compatibility::Tate)) &&
+                 (recalboxVersion <= sRecalboxMinimumCompatibilityVersion);
+    if (switchTheme)
+    {
+      if (!compatible)
+      {
+        String modeIssue = (currentCompatibility & compatibility) == 0 ?
+                           String("- ").Append(_("You display {0} is not in the list of this theme's supported displays:"))
+                                       .Replace("{0}",GetDisplayList(currentCompatibility))
+                                       .Append(' ').Append(GetDisplayList(compatibility)).Append(String::CRLF) : String::Empty;
+        String resolutionIssue = (currentResolution & resolutions) == 0 ?
+                                 String("- ").Append(_("You current resolution {0} is not in the list of this theme's supported resolutions:"))
+                                             .Replace("{0}",GetResolutionList(currentResolution))
+                                             .Append(' ').Append(GetResolutionList(resolutions)).Append(String::CRLF) : String::Empty;
+        String tateIssue = tate && !hasFlag(compatibility, ThemeData::Compatibility::Tate) ?
+                           String("- ").Append(_("You're in TATE mode and this theme does not seem to support TATE.")).Append(String::CRLF) : String::Empty;
+        String message = _("This theme may have one or more compatibility issues with your current display:\n").Append(modeIssue).Append(resolutionIssue).Append(tateIssue).Append(String::CRLF).Append("Are you sure to activate this theme?");
+        mWindow.pushGui(new GuiMsgBox(mWindow, message, _("YES"), [this]{ ThemeManager::Instance().DoThemeChange(&mWindow); }, _("NO"), {}));
+      }
+      else
+      {
+        ThemeManager::Instance().DoThemeChange(&mWindow);
+      }
+    }
+    if (themeVersion != 0) displayableName.Append(" (").Append(themeVersion >> 8).Append('.').Append(themeVersion & 0xFF).Append(')');
+    return displayableName;
+  }
+
+  compatible = false;
+  return String::Empty;
+}
+
+SelectorEntry<ThemeSpec>::List MenuProvider::GetThemeEntries()
+{
+  // Get theme list
+  ThemeManager::ThemeList themelist = ThemeManager::AvailableThemes();
+
+  String currentVersionString = PROGRAM_VERSION_STRING;
+  int cut = (int)currentVersionString.find_first_not_of("0123456789.");
+  if (cut >= 0) currentVersionString.Delete(cut, INT32_MAX);
+
+  // Sort names
+  ThemeSpecList sortedNames;
+  for (const auto& kv : themelist) sortedNames.push_back({ kv.first, kv.second });
+  std::sort(sortedNames.begin(), sortedNames.end(), [](const ThemeSpec& a, const ThemeSpec& b) { return a.Name.ToLowerCase() < b.Name.ToLowerCase(); });
+
+  SelectorEntry<ThemeSpec>::List list;
+  for (const ThemeSpec& theme : sortedNames)
+  {
+    bool compatible = false;
+    String displayableName = CheckCompatibility(theme.FolderPath, compatible, false);
+
+    // (v) - compatibility match else /!\ sign - compatibility mismatch
+    displayableName.Insert(0, compatible ? "\uF1C0 " : "\uF1CA ");
+
+    list.push_back({ displayableName, theme });
+  }
+
+  return list;
+}
+
+void MenuProvider::CheckHighLevelFilter(bool& value, SetBoolMethod setter, const char* message, bool inverted)
+{
+  (mConf.*setter)(inverted ? !value : value);
+  if (mSystemManager.UpdatedTopLevelFilter()) mConf.Save();
+  else
+  {
+    mWindow.displayMessage(message == nullptr ? _("There is no game to show after this filter is changed! No change recorded.") : _(message));
+    value = !value;
+    (mConf.*setter)(inverted ? !value : value);
+  }
+}
+
 /*
  * ================================================================================================================
  * MENU EVENT PROCESSING
@@ -789,6 +1037,7 @@ void MenuProvider::MenuActionTriggered(ItemAction& item, int id)
     case MenuItemType::UpdateStart: mWindow.pushGui(new GuiUpdateRecalbox(mWindow, Upgrade::Instance().TarUrl(), Upgrade::Instance().ImageUrl(), Upgrade::Instance().HashUrl(), Upgrade::Instance().NewVersion())); break;
     case MenuItemType::UpdateCheckNow: Upgrade::Instance().DoManualCheck(); break;
     case MenuItemType::NetworkWPS: MenuModalTaskWPS::CreateWPS(mWindow, CoItemAsEditor(item, MenuItemType::NetworkSSID), CoItemAsEditor(item, MenuItemType::NetworkPassword)); break;
+    case MenuItemType::UpdateGamelists: mWindow.pushGui(new GuiMsgBox(mWindow, _("REALLY UPDATE GAMES LISTS ?"), _("YES"), [] { MainRunner::RequestQuit(MainRunner::ExitState::Relaunch, true); }, _("NO"), nullptr)); break;
     default:
       { LOG(LogFatal) << "[MenuProcessor] Unprocessed id " << id << " in MenuActionTriggered !"; }
       __builtin_unreachable();
@@ -831,6 +1080,30 @@ void MenuProvider::MenuSwitchChanged(const ItemSwitch& item, bool& value, int id
     case MenuItemType::Netplay: mConf.SetNetplayEnabled(value).Save(); break;
     case MenuItemType::UpdateCheck: mConf.SetUpdatesEnabled(value).Save(); break;
     case MenuItemType::NetworkEnableWIFI: mConf.SetWifiEnabled(value); MenuModalTaskWIFI::CreateWIFITask(mWindow, value); break;
+    case MenuItemType::ShowOnlyLastVersions: CheckHighLevelFilter(value, &RecalboxConf::SetShowOnlyLatestVersion, nullptr, false); break;
+    case MenuItemType::ShowOnlyFavorites: CheckHighLevelFilter(value, &RecalboxConf::SetFavoritesOnly, "There is no favorite games in any system!", false); break;
+    case MenuItemType::ShowFavoriteFirst: mConf.SetFavoritesFirst(value).Save(); break;
+    case MenuItemType::ShowHiddenGames: CheckHighLevelFilter(value, &RecalboxConf::SetShowHidden, nullptr, false); break;
+    case MenuItemType::ShowMahjongCasino: CheckHighLevelFilter(value, &RecalboxConf::SetHideBoardGames, nullptr, true); break;
+    case MenuItemType::ShowAdultGames: CheckHighLevelFilter(value, &RecalboxConf::SetFilterAdultGames, nullptr, true); break;
+    case MenuItemType::ShowPreinstalledGames:  CheckHighLevelFilter(value, &RecalboxConf::SetGlobalHidePreinstalled, nullptr, true); break;
+    case MenuItemType::Show3PlayerGames: CheckHighLevelFilter(value, &RecalboxConf::SetShowOnly3PlusPlayers, nullptr, false); break;
+    case MenuItemType::ShowOnlyYoko: if (ItemSwitch& co = CoItemAsSwitch(item, MenuItemType::ShowOnlyTate); value && co.State()) co.SetState(false, false); CheckHighLevelFilter(value, &RecalboxConf::SetShowOnlyYokoGames, nullptr, false); break;
+    case MenuItemType::ShowOnlyTate: if (ItemSwitch& co = CoItemAsSwitch(item, MenuItemType::ShowOnlyYoko); value && co.State()) co.SetState(false, false);  CheckHighLevelFilter(value, &RecalboxConf::SetShowOnlyTateGames, nullptr, false); break;
+    case MenuItemType::ShowNonGames: CheckHighLevelFilter(value, &RecalboxConf::SetHideNoGames, nullptr, false); break;
+    case MenuItemType::ThemeCarousel: mConf.SetThemeCarousel(value).Save(); break;
+    case MenuItemType::QuickSelectSystem: mConf.SetQuickSystemSelect(value).Save(); break;
+    case MenuItemType::OnScreenHelp: mConf.SetShowHelp(value).Save(); break;
+    case MenuItemType::SwapValidateCancel: mConf.SetSwapValidateAndCancel(value).Save(); mWindow.UpdateHelpSystem(); break;
+    case MenuItemType::OSDClock: mConf.SetClock(value).Save(); break;
+    case MenuItemType::DisplayByFilename:
+    {
+      mConf.SetDisplayByFileName(value).Save();
+      // TODO move the following code in ViewController on OnDisplayByFilenameChanged() notification
+      ViewController::Instance().GetOrCreateGamelistView(ViewController::Instance().CurrentSystem())->refreshList();
+      ViewController::Instance().InvalidateAllGamelistsExcept(nullptr);
+      break;
+    }
     default:
       { LOG(LogFatal) << "[MenuProcessor] Unprocessed id " << id << " in MenuSwitchChanged !"; }
       __builtin_unreachable();
@@ -873,6 +1146,20 @@ void MenuProvider::MenuSingleChanged(const ItemSelectorBase<String>& item, int i
       break;
     }
     case MenuItemType::NetworkPickSSID: if (!value.empty()) CoItemAsEditor(item, MenuItemType::NetworkSSID).SetText(value, true); break;
+    case MenuItemType::ThemeRegion:
+    {
+      mConf.SetThemeRegion(value).Save();
+      bool compatiblity = false;
+      CheckCompatibility(Path(mConf.GetThemeFolder()), compatiblity, true);
+      break;
+    }
+    case MenuItemType::ThemeTransition: mConf.SetThemeTransition(value).Save(); break;
+    case MenuItemType::ThemeOptColorset: { String s = mConf.GetThemeFolder(); IniFile::PurgeKey(s); mConf.SetThemeColorSet(s, value).Save(); break; }
+    case MenuItemType::ThemeOptIconset: { String s = mConf.GetThemeFolder(); IniFile::PurgeKey(s); mConf.SetThemeIconSet(s, value).Save(); break; }
+    case MenuItemType::ThemeOptMenu: { String s = mConf.GetThemeFolder(); IniFile::PurgeKey(s); mConf.SetThemeMenuSet(s, value).Save(); break; }
+    case MenuItemType::ThemeOptSystemView: { String s = mConf.GetThemeFolder(); IniFile::PurgeKey(s); mConf.SetThemeSystemView(s, value).Save(); break; }
+    case MenuItemType::ThemeOptGameView: { String s = mConf.GetThemeFolder(); IniFile::PurgeKey(s); mConf.SetThemeGamelistView(s, value).Save(); break; }
+    case MenuItemType::ThemeOptGameClip: { String s = mConf.GetThemeFolder(); IniFile::PurgeKey(s); mConf.SetThemeGameClipView(s, value).Save(); break; }
     default:
       { LOG(LogFatal) << "[MenuProcessor] Unprocessed id " << id << " in MenuSingleChanged<String> !"; }
       __builtin_unreachable();
@@ -979,7 +1266,13 @@ void MenuProvider::MenuSingleChanged(const ItemSelectorBase<ScraperType>& item, 
   (void)value;
   switch((MenuItemType)id)
   {
-    case MenuItemType::ScrapeFrom: RecalboxConf::Instance().SetScraperSource(value).Save(); break;
+    case MenuItemType::ScrapeFrom:
+    {
+      mConf.SetScraperSource(value).Save();
+      CoItemAsEditor(item, MenuItemType::ScrapeOptionUsername).SetSelectable(HasScraperCredentials(value));
+      CoItemAsEditor(item, MenuItemType::ScrapeOptionPassword).SetSelectable(HasScraperCredentials(value));
+      break;
+    }
     default:
       { LOG(LogFatal) << "[MenuProcessor] Unprocessed id " << id << " in MenuMultiChanged<ScraperType*> !"; }
       __builtin_unreachable();
@@ -994,6 +1287,12 @@ void MenuProvider::MenuMultiChanged(const ItemSelectorBase<SystemData*>& item, i
   switch((MenuItemType)id)
   {
     case MenuItemType::ScrapeSystems: mScraperData.mSystems = value; break;
+    case MenuItemType::HideSystems:
+    {
+      for(SystemData* system : item.AllSelectedValues()) if (!mConf.GetSystemIgnore(*system)) mConf.SetSystemIgnore(*system, true);
+      for(SystemData* system : item.AllUnselectedValues()) if (mConf.GetSystemIgnore(*system)) mConf.SetSystemIgnore(*system, false);
+      break;
+    }
     default:
       { LOG(LogFatal) << "[MenuProcessor] Unprocessed id " << id << " in MenuMultiChanged<vector<SystemData*>> !"; }
       __builtin_unreachable();
@@ -1008,7 +1307,7 @@ void MenuProvider::MenuSingleChanged(const ItemSelectorBase<RecalboxConf::SoftPa
   {
     case MenuItemType::SoftPatching: mConf.SetGlobalSoftpatching(value).Save(); break;
     default:
-      { LOG(LogFatal) << "[MenuProcessor] Unprocessed id " << id << " in MenuSwitchChanged !"; }
+      { LOG(LogFatal) << "[MenuProcessor] Unprocessed id " << id << " in MenuSingleChanged<RecalboxConf::SoftPatching> !"; }
       __builtin_unreachable();
   }
 }
@@ -1021,7 +1320,7 @@ void MenuProvider::MenuSingleChanged(const ItemSelectorBase<RecalboxConf::Relay>
   {
     case MenuItemType::NetplayRelay: mConf.SetNetplayRelay(value).Save(); break;
     default:
-    { LOG(LogFatal) << "[MenuProcessor] Unprocessed id " << id << " in MenuSwitchChanged !"; }
+    { LOG(LogFatal) << "[MenuProcessor] Unprocessed id " << id << " in MenuSingleChanged<RecalboxConf::Relay> !"; }
       __builtin_unreachable();
   }
 }
@@ -1034,7 +1333,91 @@ void MenuProvider::MenuSingleChanged(const ItemSelectorBase<RecalboxConf::Update
   {
     case MenuItemType::UpdateType: mConf.SetUpdateType(value); break;
     default:
-    { LOG(LogFatal) << "[MenuProcessor] Unprocessed id " << id << " in MenuSwitchChanged !"; }
+    { LOG(LogFatal) << "[MenuProcessor] Unprocessed id " << id << " in MenuSingleChanged<RecalboxConf::UpdateType> !"; }
       __builtin_unreachable();
   }
 }
+
+void MenuProvider::MenuSliderMoved(int id, float value)
+{
+  switch((MenuItemType)id)
+  {
+    case MenuItemType::ScreensaverTimeout: mConf.SetScreenSaverTime((int)value).Save(); break;
+    case MenuItemType::PopupHelpDuration: mConf.SetPopupHelp((int)value).Save(); break;
+    case MenuItemType::PopupMusic: mConf.SetPopupMusic((int)value).Save(); break;
+    case MenuItemType::PopupNetplay: mConf.SetPopupNetplay((int)value).Save(); break;
+    case MenuItemType::Brightness: if (mConf.GetBrightness() != (int)value) { Board::Instance().SetBrightness((int) value); mConf.SetBrightness((int) value).Save(); } break;
+    default:
+    { LOG(LogFatal) << "[MenuProcessor] Unprocessed id " << id << " in MenuSliderMoved !"; }
+      __builtin_unreachable();
+  }
+}
+
+void MenuProvider::MenuSingleChanged(const ItemSelectorBase<RecalboxConf::Screensaver>& item, int id, int index,
+                                     const RecalboxConf::Screensaver& value)
+{
+  (void)item;
+  (void)index;
+  switch((MenuItemType)id)
+  {
+    case MenuItemType::ScreensaverType: mConf.SetScreenSaverType(value).Save(); break;
+    default:
+    { LOG(LogFatal) << "[MenuProcessor] Unprocessed id " << id << " in MenuSingleChanged<RecalboxConf::Screensaver> !"; }
+      __builtin_unreachable();
+  }
+}
+
+void MenuProvider::MenuMultiChanged(const ItemSelectorBase<String>& item, int id, int index,
+                                    const std::vector<String>& value)
+{
+  (void)item;
+  (void)index;
+  switch((MenuItemType)id)
+  {
+    case MenuItemType::ScreensaverSystems: mConf.SetScreenSaverSystemList(value).Save(); break;
+    default:
+    { LOG(LogFatal) << "[MenuProcessor] Unprocessed id " << id << " in MenuMultiChanged<String> !"; }
+      __builtin_unreachable();
+  }
+}
+
+void MenuProvider::MenuSingleChanged(const ItemSelectorBase<ThemeSpec>& item, int id, int index, const ThemeSpec& value)
+{
+  (void)item;
+  (void)index;
+  switch((MenuItemType)id)
+  {
+    case MenuItemType::ThemeSet:
+    {
+      mConf.SetThemeFolder(value.Name).Save();
+      bool compatiblity = false;
+      CheckCompatibility(value.FolderPath, compatiblity, true);
+      break;
+    }
+    default:
+      { LOG(LogFatal) << "[MenuProcessor] Unprocessed id " << id << " in MenuSingleChanged<ThemeSpec> !"; }
+      __builtin_unreachable();
+  }
+}
+
+void MenuProvider::MenuSingleChanged(const ItemSelectorBase<SystemSorting>& item, int id, int index,
+                                     const SystemSorting& value)
+{
+  (void)item;
+  (void)index;
+  switch((MenuItemType)id)
+  {
+    case MenuItemType::SystemSorting:
+    {
+      mConf.SetSystemSorting(value).Save();
+      // TODO move the following code in ViewController on OnSystemSortingChanged() notification
+      mSystemManager.SystemSorting();
+      ViewController::Instance().getSystemListView().Sort();
+      break;
+    }
+    default:
+    { LOG(LogFatal) << "[MenuProcessor] Unprocessed id " << id << " in MenuSingleChanged<SystemSorting> !"; }
+    __builtin_unreachable();
+  }
+}
+
