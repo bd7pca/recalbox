@@ -8,14 +8,16 @@
 #include "RemotePlaylist.h"
 #include "rapidjson/document.h"
 #include "recalbox/RecalboxSystem.h"
+#include "IRemotePlaylistNotification.h"
 #include <patreon/PatronInfo.h>
 #include <RecalboxConf.h>
 #include <utils/Files.h>
 
-RemotePlaylist::RemotePlaylist()
+RemotePlaylist::RemotePlaylist(IRemotePlaylistNotification* callback)
   : StaticLifeCycleControler("RemotePlaylist")
   , mStorageRoot(sStorageRootPath)
   , mNextIndex(-1)
+  , mCallback(callback)
 {
   Thread::Start("RemotePL");
 }
@@ -81,6 +83,7 @@ bool RemotePlaylist::DeserializePlaylist(const String& jsonString)
                                       object["album"].GetString(),
                                       object["mixtape"].GetString()));
     }
+    { LOG(LogDebug) << "[RemotePlaylist] Downloaded a playlist with : " << mPlaylist.size() << " musics"; }
     // Cache list
     Files::SaveFile(Path(sStorageList), jsonString);
     return true;
@@ -118,6 +121,7 @@ void RemotePlaylist::InitializeIndex()
   Path indexPath(sStorageIndex);
   String md5Index = Files::LoadFile(indexPath);
   mNextIndex = LookupTrackIndex(md5Index);
+  { LOG(LogDebug) << "[RemotePlaylist] Found index to start from : " << mNextIndex << " (" << md5Index << ")"; }
   if (mNextIndex < 0) mNextIndex = 0;
 }
 
@@ -125,6 +129,7 @@ void RemotePlaylist::UpdateIndex()
 {
   if ((unsigned int)mNextIndex >= (unsigned int)mPlaylist.size()) return;
   Path indexPath(sStorageIndex);
+  { LOG(LogDebug) << "[RemotePlaylist] Setting next index file to " << mNextIndex << "(" << mPlaylist[mNextIndex].Name() << ")";}
   Files::SaveFile(indexPath, mPlaylist[mNextIndex].Md5());
 }
 
@@ -145,7 +150,7 @@ void RemotePlaylist::SanitizeFiles()
     if (LookupTrackIndex(file.FilenameWithoutExtension()) < 0)
     {
       (void)file.Delete();
-      { LOG(LogError) << "[RemotePlaylist] File " << file.ToString() << " not in playlist. Deleted."; }
+      { LOG(LogDebug) << "[RemotePlaylist] File " << file.ToString() << " not in playlist. Deleted."; }
     }
 
   // Remove files out index/index+X range
@@ -153,18 +158,19 @@ void RemotePlaylist::SanitizeFiles()
   if (RecalboxSystem::hasIpAdress(false))
   {
     mLocker.Lock();
-    int first = mNextIndex;
-    int last = (mNextIndex + sMaxCachedFile - 1) % (int) mPlaylist.size();
+    int first = mNextIndex-1 >= 0 ? mNextIndex - 1 : 0;
+    int last = (first + sMaxCachedFile) % (int) mPlaylist.size();
     mLocker.UnLock();
-    for (int i = (int) mPlaylist.size(); --i >= 0 && IsRunning();)
+    { LOG(LogDebug) << "[RemotePlaylist] SanitizeFiles: checking files between index " << first << " and " << last; }
+    for (int trackIndex = (int) mPlaylist.size(); --trackIndex >= 0 && IsRunning();)
     {
-      const Path& file = mPlaylist[i].LocalPath();
+      const Path& file = mPlaylist[trackIndex].LocalPath();
       if (file.Exists())
-        if (((first < last) && (i < first || i >= last)) || ((first > last) && (i > last && i < first)) ||
-            !mPlaylist[i].HasValidFile())
+        if (((first < last) && (trackIndex < first || trackIndex > last)) || ((first > last) && (trackIndex > last && trackIndex < first)) ||
+            !mPlaylist[trackIndex].HasValidFile())
         {
           (void)file.Delete();
-          { LOG(LogError) << "[RemotePlaylist] File " << file.ToString() << " out of index range. Deleted."; }
+          { LOG(LogDebug) << "[RemotePlaylist] File " << file.ToString() << "(index " << trackIndex << ") out of index range. Deleted."; }
         }
     }
   }
@@ -174,6 +180,7 @@ void RemotePlaylist::DownloadFiles()
 {
   if (mPlaylist.empty()) return;
 
+  bool notify = false;
   // Loop until there is nothing more to download
   for(bool download = true; download && IsRunning();)
   {
@@ -186,7 +193,7 @@ void RemotePlaylist::DownloadFiles()
       TrackInfo& track = mPlaylist[index];
       if (!track.LocalPath().Exists())
       {
-        { LOG(LogDebug) << "[RemotePlaylist] Downloading " << track.LocalPath().ToString(); }
+        { LOG(LogDebug) << "[RemotePlaylist] Downloading " << track.LocalPath().ToString() << " at index "<< index; }
         if (!mRequest.Execute(track.Url(), track.LocalPath()))
         {
           if (!IsRunning()) return;
@@ -208,10 +215,12 @@ void RemotePlaylist::DownloadFiles()
         }
         { LOG(LogDebug) << "[RemotePlaylist] Downloaded " << track.LocalPath().ToString(); }
         download = true;
+        notify = true;
       }
       index = (index + 1) % (int)mPlaylist.size();
     }
   }
+  if (notify) mCallback->PlaylistReady();
 }
 
 RemotePlaylist::TrackInfo* RemotePlaylist::GetNextTrack()
@@ -222,22 +231,26 @@ RemotePlaylist::TrackInfo* RemotePlaylist::GetNextTrack()
   {
     Mutex::AutoLock locker(mLocker);
     for(int i = sMaxCachedFile; --i >= 0 && IsRunning(); mNextIndex = (mNextIndex + 1) % (int)mPlaylist.size())
+    {
       if (mPlaylist[mNextIndex].HasValidFile())
       {
+        { LOG(LogDebug) << "[RemotePlaylist] Next track found on index  "<< mNextIndex << " : " << mPlaylist[mNextIndex].Name() << " (" << mPlaylist[mNextIndex].Md5() << ")"; }
+        int currentIndex = mNextIndex;
+        mNextIndex = (mNextIndex + 1) % (int)mPlaylist.size();
         UpdateIndex();
-        return &mPlaylist[mNextIndex];
+        mAction.Fire();
+        return &mPlaylist[currentIndex];
       }
+    }
   }
   // No file found, let's go download
+  { LOG(LogDebug) << "[RemotePlaylist] No next track found, will download"; }
   mAction.Fire();
   return nullptr;
 }
 
 void RemotePlaylist::TrackConsumed()
 {
-  Mutex::AutoLock locker(mLocker);
-  mNextIndex = (mNextIndex + 1) % (int)mPlaylist.size();
-  UpdateIndex();
   mAction.Fire();
 }
 

@@ -50,6 +50,7 @@ MainRunner::MainRunner(const String& executablePath, int runCount, char** enviro
   , mRunCount(runCount)
   , mNotificationManager(environment)
   , mApplicationWindow(nullptr)
+  , shouldSwitchToPatronMusics(true)
 {
   Intro();
   SetLocale(executablePath);
@@ -169,7 +170,7 @@ MainRunner::ExitState MainRunner::Run()
       // Patron Information
       PatronInfo patronInfo(this);
       // Remote music
-      RemotePlaylist remotePlaylist;
+      RemotePlaylist remotePlaylist(this);
 
       // Start update thread
       { LOG(LogDebug) << "[MainRunner] Launching Network thread"; }
@@ -1027,6 +1028,14 @@ void MainRunner::NoRomPathFound(const DeviceMount& device)
                                                                _("MOVE SHARE"), moveShareFolder,
                                                                _("CANCEL"), nullptr, TextAlignment::Left);
   mApplicationWindow->pushGui(msgBox);
+}
+
+void MainRunner::PlaylistReady() {
+  if(!AudioManager::Instance().IsPlaying() || shouldSwitchToPatronMusics)
+  {
+    shouldSwitchToPatronMusics = false;
+    AudioManager::Instance().StartPlaying();
+  }
 }
 
 void MainRunner::PatreonState(PatronAuthenticationResult result, int level, const String& name)

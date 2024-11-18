@@ -12,6 +12,8 @@
 #include <utils/os/system/Signal.h>
 #include <utils/os/fs/Path.h>
 #include <utils/cplusplus/StaticLifeCycleControler.h>
+#include "utils/sync/ISyncMessageReceiver.h"
+#include "IRemotePlaylistNotification.h"
 
 class RemotePlaylist : public StaticLifeCycleControler<RemotePlaylist>
                      , private Thread
@@ -91,7 +93,7 @@ class RemotePlaylist : public StaticLifeCycleControler<RemotePlaylist>
     };
 
     //! Constructor
-    RemotePlaylist();
+    explicit RemotePlaylist(IRemotePlaylistNotification* callback);
 
     //! Destructor
     ~RemotePlaylist() override;
@@ -117,7 +119,7 @@ class RemotePlaylist : public StaticLifeCycleControler<RemotePlaylist>
     //! Playlist cache path
     static constexpr const char* sStorageList = "/overlay/.music/.list";
     //! Maximum cached track
-    static constexpr int sMaxCachedFile = 10;
+    static constexpr int sMaxCachedFile = 2;
 
     //! Http request
     HttpMd5 mRequest;
@@ -133,6 +135,9 @@ class RemotePlaylist : public StaticLifeCycleControler<RemotePlaylist>
     Mutex mLocker;
     //! Next play index
     int mNextIndex;
+
+    //! Playlist state callback interface
+    IRemotePlaylistNotification* mCallback;
 
     /*!
      * @brief Update playlist

@@ -90,7 +90,11 @@ bool HttpClient::Execute(const String& url, const Path& output)
     curl_easy_getinfo(mHandle, CURLINFO_RESPONSE_CODE, &mLastReturnCode);
     StoreDownloadInfo(start, DateTime(), mContentSize);
     bool ok = (res == CURLcode::CURLE_OK);
-    if (!ok) (void)output.Delete();
+    if (!ok)
+    {
+      { LOG(LogWarning) << "[Http] CURL error :" << curl_easy_strerror(res); }
+      (void)output.Delete();
+    }
     else DataEnd();
     return ok;
   }
