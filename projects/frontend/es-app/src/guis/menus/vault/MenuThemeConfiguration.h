@@ -3,8 +3,8 @@
 //
 #pragma once
 
-#include <guis/menus/base/Menu.h>
-#include <guis/menus/base/ISelectorChanged.h>
+#include "guis/menus/base/Menu.h"
+#include "guis/menus/base/ISelectorChanged.h"
 
 class MenuThemeConfiguration : public Menu
                                 , private ISingleSelectorChanged<String>

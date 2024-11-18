@@ -172,7 +172,7 @@ bool Menu::IsDisplayable(int index) const
   {
     const ItemBase& next = *mItems[index];
     if (next.IsHeader()) break;
-    else if (next.IsDisplayable()) return true;
+    if (next.IsDisplayable()) return true;
   }
   return false;
 }
@@ -199,6 +199,17 @@ void Menu::BuildMenu()
       else if (opened)
         mList->add(item->Label(), item, item->IsSelectable() ? MenuColors::sSelectableColor : MenuColors::sUnselectableColor, HorizontalAlignment::Left);
     }
+}
+
+
+void Menu::ItemSelectabilityChanged(ItemBase& itemChanged)
+{
+  (void)itemChanged;
+  for(int i = (int)mList->size(); --i >= 0; )
+  {
+    ItemBase* item = mList->getObjectAt(i);
+    mList->setColorAt(i, item->IsSelectable() ? MenuColors::sSelectableColor : MenuColors::sUnselectableColor);
+  }
 }
 
 float Menu::TitleHeight() const
@@ -234,7 +245,7 @@ float Menu::MenuHeight() const
   const float maxHeight = Renderer::Instance().DisplayHeightAsFloat() * menuTheme;
   float baseHeight = TitleHeight() + FooterHeight() + 2;
   int maxrows = (int)(maxHeight - baseHeight) / (int)mList->EntryHeight();
-  return baseHeight + (float)(Math::min((int)mList->size(), maxrows)) * mList->EntryHeight();
+  return baseHeight + (float)(Math::min(mList->size(), maxrows)) * mList->EntryHeight();
 }
 
 void Menu::SetMenuSize()
@@ -276,7 +287,7 @@ float Menu::OverlayGetLeftOffset(ItemBase* const& data, int labelWidth)
   int w = 0;
   if (data->HasValidIcon())
     w = Math::roundi(mList->EntryHeight() * .8f) + mIconMargin;
-  return w + data->OverlayLeftOffset(labelWidth + mTextMargin * 2) + mTextMargin;
+  return (float)w + data->OverlayLeftOffset(labelWidth + mTextMargin * 2) + (float)mTextMargin;
 }
 
 void Menu::OverlayApply(const Transform4x4f& parentTrans, const Vector2f& position, const Vector2f& size,
@@ -298,7 +309,7 @@ void Menu::OverlayApply(const Transform4x4f& parentTrans, const Vector2f& positi
     // Draw
     Renderer::DrawTexture(*texture, x, y, h, h, true, iconColor);
     offset = mIconMargin;
-    area.MoveLeft(h + offset);
+    area.MoveLeft((float)(h + offset));
   }
   data->OverlayDraw(labelWidth + mTextMargin * 2 + offset, area, iconColor, selected);
 }

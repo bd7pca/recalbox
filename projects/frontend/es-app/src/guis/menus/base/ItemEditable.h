@@ -8,7 +8,7 @@
 #include "IEditableChanged.h"
 #include "NinePatchImage.h"
 #include <WindowManager.h>
-#include "IItemDataProvider.h"
+#include "IMenuInterface.h"
 #include "MenuColors.h"
 
 //! Submenu item
@@ -16,7 +16,7 @@ class ItemEditable : public ItemBase
                    , private IGuiArcadeVirtualKeyboardInterface
 {
   public:
-    ItemEditable(Menu& parent, WindowManager& window, IItemDataProvider& dataProvider, const String& editTitle, const String& label, const MenuThemeData& theme, IEditableChanged* interface, int identifier, const String& text, bool masked, const String& help, bool unselectable, const String& helpUnselectable)
+    ItemEditable(Menu& parent, WindowManager& window, IMenuInterface& dataProvider, const String& editTitle, const String& label, const MenuThemeData& theme, IEditableChanged* interface, int identifier, const String& text, bool masked, const String& help, bool unselectable, const String& helpUnselectable)
       : ItemBase(Type::Editor, parent, dataProvider, label, theme, identifier, help, unselectable, helpUnselectable)
       , mEditorBackground(TextureResource::get(Path(":/textinput_ninepatch.png"), false, true, true))
       , mWindow(window)
@@ -29,7 +29,7 @@ class ItemEditable : public ItemBase
       , mMasked(masked)
     {}
 
-    ItemEditable(Menu& parent, WindowManager& window, IItemDataProvider& dataProvider, const String& editTitle, const String& label, const MenuThemeData& theme, IEditableChanged* interface, int identifier, const String& text, bool masked, bool unselectable, const String& helpUnselectable)
+    ItemEditable(Menu& parent, WindowManager& window, IMenuInterface& dataProvider, const String& editTitle, const String& label, const MenuThemeData& theme, IEditableChanged* interface, int identifier, const String& text, bool masked, bool unselectable, const String& helpUnselectable)
       : ItemBase(Type::Editor, parent, dataProvider, label, theme, identifier, String::Empty, unselectable, helpUnselectable)
       , mEditorBackground(TextureResource::get(Path(":/textinput_ninepatch.png"), false, true, true))
       , mWindow(window)

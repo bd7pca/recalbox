@@ -11,13 +11,14 @@
 #include "guis/menus/tasks/MenuTaskRefreshConnection.h"
 #include "guis/menus/tasks/MenuTaskRefreshIp.h"
 #include "guis/menus/tasks/MenuTaskRefreshSsid.h"
+#include "guis/menus/vault/MenuThemeOptions.h"
 #include <guis/menus/base/ItemText.h>
 #include <guis/menus/base/ItemSelector.h>
+#include <guis/menus/base/ItemSlider.h>
 #include <guis/menus/base/ItemBar.h>
 #include <guis/menus/base/ItemSwitch.h>
 #include <guis/menus/base/ItemAction.h>
 #include <guis/menus/base/ItemEditable.h>
-#include <guis/menus/MenuProcessor.h>
 #include <systems/SystemManager.h>
 #include <patreon/PatronInfo.h>
 
@@ -72,6 +73,44 @@ void MenuBuilder::RebootPending(WindowManager* window)
   }
 }
 
+ItemSelector<String>* MenuBuilder::BuildSelector(const ItemDefinition& item, const String& selected, const String::List& items)
+{
+  bool found = false;
+  String realSelected;
+  for(const String& s : items) if (s == selected) { found = true; realSelected = s; break; }
+  if (!found) realSelected = items.front();
+
+  // Build list
+  SelectorEntry<String>::List list;
+  for (const String& s : items) list.push_back({ s, s, s == realSelected });
+  // Try numeric sorting, else  use an alphanumeric sort
+  if (!TrySortNumerically(list))
+    std::sort(list.begin(), list.end(), [] (const SelectorEntry<String>& a, const SelectorEntry<String>& b) -> bool { return a.mText < b.mText; });
+
+  if (!items.empty())
+    return AddList<String>(item, list, realSelected, list.front().mValue, false);
+  else
+    return AddList<String>(item, { { _("OPTION NOT AVAILABLE"), "" } }, "", "", true);
+
+  return nullptr;
+}
+
+bool MenuBuilder::TrySortNumerically(SelectorEntry<String>::List& list)
+{
+  HashMap<String, int> nameToNumeric;
+  for(const SelectorEntry<String>& item : list)
+  {
+    if (item.mText.empty()) return false;
+    size_t pos = item.mText.find_first_not_of("0123456789");
+    if (pos == 0) return false;
+    nameToNumeric[item.mText] = (pos == std::string::npos) ? item.mText.AsInt() : item.mText.AsInt(item.mText[pos]);
+  }
+
+  std::sort(list.begin(), list.end(), [&nameToNumeric] (const SelectorEntry<String>& a, const SelectorEntry<String>& b) -> bool { return nameToNumeric[a.mText] < nameToNumeric[b.mText]; });
+  return true;
+}
+
+
 bool MenuBuilder::EvaluateIdentifier(const String& identifier)
 {
   bool isBeta =
@@ -115,7 +154,8 @@ bool MenuBuilder::EvaluateIdentifier(const String& identifier)
   if (identifier == "pi3board"    ) return ({ BoardType t = Board::Instance().GetBoardType(); t == BoardType::Pi3 || t == BoardType::Pi3plus; });
   if (identifier == "pi4board"    ) return ({ BoardType t = Board::Instance().GetBoardType(); t == BoardType::Pi4 || t == BoardType::Pi400; });
   if (identifier == "pi5board"    ) return ({ BoardType t = Board::Instance().GetBoardType(); t == BoardType::Pi5; });
-  if (identifier == "vulcan"      ) return Board::Instance().HasVulkanSupport();
+  if (identifier == "vulkan"      ) return Board::Instance().HasVulkanSupport();
+  if (identifier == "brightness"  ) return Board::Instance().HasBrightnessSupport();
 
   { LOGT(LogDebug) << "[Theme] Unknown identifier " << identifier << ". False evaluation assumed."; }
   return false;
@@ -146,7 +186,9 @@ void MenuBuilder::BuildMenuItems()
       case ItemDefinition::ItemCategory::Item:
       {
         // Condition?
-        if (item.HasCondition() && !SimpleExpressionEvaluator(*this).Evaluate(item.Condition())) break;
+        if (item.HasCondition())
+          if (!SimpleExpressionEvaluator(*this).Evaluate(item.Condition()))
+            break;
         AddItem(item);
         break;
       }
@@ -280,6 +322,42 @@ void MenuBuilder::AddItem(const ItemDefinition& item)
     case MenuItemType::NetworkSSID: { AddEditor(item, mConf.GetWifiSSID(), false, false); break; }
     case MenuItemType::NetworkPassword: { AddEditor(item, mConf.GetWifiKey(), true, false); break; }
     case MenuItemType::NetworkWPS: { AddAction(item, _("CONNECT"), true, false); break; }
+    case MenuItemType::ShowOnlyLastVersions: { AddSwitch(item, mConf.GetShowOnlyLatestVersion(), false); break; }
+    case MenuItemType::ShowOnlyFavorites: { AddSwitch(item, mConf.GetFavoritesOnly(), false); break; }
+    case MenuItemType::ShowFavoriteFirst: { AddSwitch(item, mConf.GetFavoritesFirst(), false); break; }
+    case MenuItemType::ShowHiddenGames: { AddSwitch(item, mConf.GetShowHidden(), false); break; }
+    case MenuItemType::ShowMahjongCasino: { AddSwitch(item, !mConf.GetHideBoardGames(), false); break; }
+    case MenuItemType::ShowAdultGames: { AddSwitch(item, !mConf.GetFilterAdultGames(), false); break; }
+    case MenuItemType::ShowPreinstalledGames:  { AddSwitch(item, !mConf.GetGlobalHidePreinstalled(), false); break; }
+    case MenuItemType::Show3PlayerGames: { AddSwitch(item, mConf.GetShowOnly3PlusPlayers(), false); break; }
+    case MenuItemType::ShowOnlyYoko: { AddSwitch(item, mConf.GetShowOnlyYokoGames(), false); break; }
+    case MenuItemType::ShowOnlyTate: { AddSwitch(item, mConf.GetShowOnlyTateGames(), false); break; }
+    case MenuItemType::ShowNonGames: { AddSwitch(item, !mConf.GetHideNoGames(), false); break; }
+    case MenuItemType::ScreensaverTimeout: { AddSlider(item, 0.f, 30.f, 1.f, 5.f,  (float)mConf.GetScreenSaverTime(), "m", false); break; }
+    case MenuItemType::ScreensaverType: { AddList<RecalboxConf::Screensaver>(item, mProvider.GetTypeEntries(), mConf.GetScreenSaverType(), RecalboxConf::Screensaver::Dim, false); break; }
+    case MenuItemType::ScreensaverSystems: { AddMultiList<String>(item, mProvider.GetSystemListAsString(), false); break; }
+    case MenuItemType::PopupHelpDuration: { AddSlider(item, 0.f, 10.f, 1.f, 10.f, (float)mConf.GetPopupHelp(), "s", false); break; }
+    case MenuItemType::PopupMusic: { AddSlider(item, 0.f, 10.f, 1.f, 5.f, (float)mConf.GetPopupMusic(), "s", false); break; }
+    case MenuItemType::PopupNetplay: { AddSlider(item, 0.f, 10.f, 1.f, 8.f, (float)mConf.GetPopupNetplay(), "s", false); break; }
+    case MenuItemType::ThemeSet: { AddList<ThemeSpec>(item, mProvider.GetThemeEntries(), mProvider.GetCurrentTheme(), mProvider.GetDefaultTheme(), false); break; }
+    case MenuItemType::ThemeCarousel: { AddSwitch(item, mConf.GetThemeCarousel(), false); break; }
+    case MenuItemType::ThemeTransition: { AddList<String>(item, mProvider.GetThemeTransitionEntries(), mConf.GetThemeTransition(), "slide", false); break; }
+    case MenuItemType::ThemeRegion: { AddList<String>(item, mProvider.GetThemeRegionEntries(), mConf.GetThemeRegion(), "us", false); break; }
+    case MenuItemType::ThemeOptColorset: { String s = mConf.GetThemeFolder(); IniFile::PurgeKey(s); BuildSelector(item, mConf.GetThemeColorSet(s), ThemeManager::Instance().Main().GetSubSetValues("colorset")); break;}
+    case MenuItemType::ThemeOptIconset: { String s = mConf.GetThemeFolder(); IniFile::PurgeKey(s); BuildSelector(item, mConf.GetThemeColorSet(s), ThemeManager::Instance().Main().GetSubSetValues("iconset")); break;}
+    case MenuItemType::ThemeOptMenu: { String s = mConf.GetThemeFolder(); IniFile::PurgeKey(s); BuildSelector(item, mConf.GetThemeColorSet(s), ThemeManager::Instance().Main().GetSubSetValues("menu")); break;}
+    case MenuItemType::ThemeOptSystemView: { String s = mConf.GetThemeFolder(); IniFile::PurgeKey(s); BuildSelector(item, mConf.GetThemeColorSet(s), ThemeManager::Instance().Main().GetSubSetValues("systemview")); break;}
+    case MenuItemType::ThemeOptGameView: { String s = mConf.GetThemeFolder(); IniFile::PurgeKey(s); BuildSelector(item, mConf.GetThemeColorSet(s), ThemeManager::Instance().Main().GetSubSetValues("gamelistview")); break;}
+    case MenuItemType::ThemeOptGameClip: { String s = mConf.GetThemeFolder(); IniFile::PurgeKey(s); BuildSelector(item, mConf.GetThemeColorSet(s), ThemeManager::Instance().Main().GetSubSetValues("gameclipview")); break;}
+    case MenuItemType::Brightness: { AddSlider(item, 0.f, 8.f, 1.f, 6.f, (float)mConf.GetBrightness(), "", false); break; }
+    case MenuItemType::SystemSorting: { AddList<SystemSorting>(item, mProvider.GetSystemSortingEntries(), mConf.GetSystemSorting(), SystemSorting::Default, false); break; }
+    case MenuItemType::QuickSelectSystem: { AddSwitch(item, RecalboxConf::Instance().GetQuickSystemSelect(), false); break; }
+    case MenuItemType::OnScreenHelp: { AddSwitch(item, RecalboxConf::Instance().GetShowHelp(), false); break; }
+    case MenuItemType::SwapValidateCancel: { AddSwitch(item, RecalboxConf::Instance().GetSwapValidateAndCancel(), false); break; }
+    case MenuItemType::OSDClock: { AddSwitch(item, RecalboxConf::Instance().GetClock(), false); break; }
+    case MenuItemType::DisplayByFilename: { AddSwitch(item, RecalboxConf::Instance().GetDisplayByFileName(), false); break; }
+    case MenuItemType::UpdateGamelists: { AddAction(item, _("UPDATE!"), true, false); break; }
+    case MenuItemType::HideSystems: { AddMultiList<SystemData*>(item, mProvider.GetHidableSystems(), false); break; }
     case MenuItemType::_Error_:
     default: { LOG(LogError) << "[MenuProvider] Cannot create menu item: " << (int)item.Type(); break; }
   }
@@ -340,6 +418,17 @@ ItemEditable* MenuBuilder::AddEditor(const ItemDefinition& item, const String& t
 {
   CheckDuplicate(item);
   ItemEditable* object = AddEditable(item.Caption(this), text, (int)item.Type(), &mProvider, item.Help(), masked, grayed, item.UnselectableHelp());
+  mItemsLinks[object] = &item;
+  mItemsTypes[item.Type()] = object;
+  return object;
+}
+
+ItemSlider*
+MenuBuilder::AddSlider(const ItemDefinition& item, float min, float max, float inc, float value, float defaultvalue,
+                       const String& suffix, bool grayed)
+{
+  CheckDuplicate(item);
+  ItemSlider* object = Menu::AddSlider(item.Caption(this), min, max, inc, value, defaultvalue, suffix, (int)item.Type(), &mProvider, item.Help(), grayed, item.UnselectableHelp());
   mItemsLinks[object] = &item;
   mItemsTypes[item.Type()] = object;
   return object;

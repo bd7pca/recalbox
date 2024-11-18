@@ -4,13 +4,13 @@
 #pragma once
 
 #include <guis/menus/base/ItemBase.h>
-#include "IItemDataProvider.h"
+#include "IMenuInterface.h"
 
 //! Submenu item
 class ItemText : public ItemBase
 {
   public:
-    ItemText(Menu& parent, IItemDataProvider& dataProvider, const String& label, const MenuThemeData& theme, int identifier, const String& text, Colors::ColorRGBA forcedColor, const String& help)
+    ItemText(Menu& parent, IMenuInterface& dataProvider, const String& label, const MenuThemeData& theme, int identifier, const String& text, Colors::ColorRGBA forcedColor, const String& help)
       : ItemBase(Type::Text, parent, dataProvider, label, theme, identifier, help, false, String::Empty)
       , mOriginalText(text)
       , mTextWidth(0)

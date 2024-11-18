@@ -2,10 +2,10 @@
 // Created by gugue_u on 03/01/2021.
 //
 
-#include <scraping/ScraperFactory.h>
-#include <guis/GuiScraperRun.h>
+#include "scraping/ScraperFactory.h"
+#include "guis/GuiScraperRun.h"
 #include "MenuScreenScraperOptions.h"
-#include <guis/MenuMessages.h>
+#include "guis/MenuMessages.h"
 
 MenuScreenScraperOptions::MenuScreenScraperOptions(WindowManager& window, SystemManager& systemManager, ScraperType scraperType)
   : Menu(window, _("SCREENSCRAPER OPTIONS"))

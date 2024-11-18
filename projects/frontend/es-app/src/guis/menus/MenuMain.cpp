@@ -8,7 +8,7 @@
 #include <guis/menus/MenuPads.h>
 #include <guis/menus/MenuUserInterface.h>
 #include <guis/menus/MenuSound.h>
-#include <guis/menus/MenuNetwork.h>
+#include "guis/menus/vault/MenuNetwork.h"
 #include <guis/menus/MenuAdvancedSettings.h>
 #include <guis/menus/MenuCRT.h>
 #include "guis/GuiBiosScan.h"

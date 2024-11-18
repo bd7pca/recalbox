@@ -3,11 +3,11 @@
 //
 
 #include "MenuUserInterface.h"
-#include "MenuThemeOptions.h"
-#include "MenuPopupSettings.h"
-#include "MenuScreensavers.h"
-#include "MenuThemeConfiguration.h"
-#include "MenuGameFilters.h"
+#include "guis/menus/vault/MenuThemeOptions.h"
+#include "guis/menus/vault/MenuPopupSettings.h"
+#include "guis/menus/vault/MenuScreensavers.h"
+#include "guis/menus/vault/MenuThemeConfiguration.h"
+#include "guis/menus/vault/MenuGameFilters.h"
 #include "MenuHideSystems.h"
 #include <guis/MenuMessages.h>
 #include <guis/GuiMsgBox.h>

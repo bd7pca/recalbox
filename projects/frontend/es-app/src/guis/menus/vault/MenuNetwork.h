@@ -3,9 +3,9 @@
 //
 #pragma once
 
-#include <guis/menus/base/Menu.h>
-#include <guis/GuiWaitLongExecution.h>
-#include <guis/IGuiArcadeVirtualKeyboardInterface.h>
+#include "guis/menus/base/Menu.h"
+#include "guis/GuiWaitLongExecution.h"
+#include "guis/IGuiArcadeVirtualKeyboardInterface.h"
 
 enum class NetworkOperation
 {
