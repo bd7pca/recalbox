@@ -4,9 +4,9 @@
 
 #include "MenuArcade.h"
 #include "MenuArcadeAllInOneSystem.h"
-#include <views/ViewController.h>
-#include <guis/MenuMessages.h>
-#include <systems/arcade/ArcadeVirtualSystems.h>
+#include "views/ViewController.h"
+#include "guis/MenuMessages.h"
+#include "systems/arcade/ArcadeVirtualSystems.h"
 
 MenuArcade::MenuArcade(WindowManager& window, SystemManager& systemManager, IArcadeGamelistInterface* arcadeInterface)
   :	Menu(window, _("ARCADE SETTINGS"))
@@ -110,7 +110,7 @@ SelectorEntry<String>::List MenuArcade::GetManufacturersVirtualEntries()
     String identifier(SystemManager::sArcadeManufacturerPrefix);
     identifier.Append(rawIdentifier.first).Replace('\\', '-');
     mManufacturersIdentifiers.push_back(identifier);
-    result.push_back({ /*String(rawIdentifier).Replace('\\', " - ")*/rawIdentifier.second, identifier, conf.IsInCollectionArcadeManufacturers(identifier) });
+    result.push_back({ rawIdentifier.second, identifier, conf.IsInCollectionArcadeManufacturers(identifier) });
   }
   return result;
 }

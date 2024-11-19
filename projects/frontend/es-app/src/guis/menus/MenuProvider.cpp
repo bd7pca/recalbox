@@ -24,8 +24,8 @@
 #include "MenuTools.h"
 #include "MenuPads.h"
 #include "MenuCRT.h"
-#include "MenuUserInterface.h"
-#include "MenuArcade.h"
+#include "guis/menus/vault/MenuUserInterface.h"
+#include "guis/menus/vault/MenuArcade.h"
 #include "MenuTate.h"
 #include "MenuAdvancedSettings.h"
 #include "MenuSound.h"
@@ -36,6 +36,7 @@
 #include "guis/menus/modaltasks/MenuModalTaskWifi.h"
 #include "guis/menus/vault/MenuThemeOptions.h"
 #include "EmulationStation.h"
+#include "systems/arcade/ArcadeVirtualSystems.h"
 #include <systems/SystemManager.h>
 #include <guis/menus/base/ItemAction.h>
 #include <guis/menus/base/ItemSwitch.h>
@@ -156,6 +157,15 @@ MenuItemType MenuProvider::DeserializeType(const String& type)
       { "DisplayByFilename",            MenuItemType::DisplayByFilename },
       { "UpdateGamelists",              MenuItemType::UpdateGamelists },
       { "HideSystems",                  MenuItemType::HideSystems },
+      { "ArcadeEnhancedView",           MenuItemType::ArcadeEnhancedView },
+      { "ArcadeFoldClones",             MenuItemType::ArcadeFoldClones },
+      { "ArcadeHideBios",               MenuItemType::ArcadeHideBios },
+      { "ArcadeHideNonWorking",         MenuItemType::ArcadeHideNonWorking },
+      { "ArcadeUseOfficielNames",       MenuItemType::ArcadeUseOfficielNames },
+      { "ArcadeManufacturerSystems",    MenuItemType::ArcadeManufacturerSystems },
+      { "ArcadeAggregateEnable",        MenuItemType::ArcadeAggregateEnable },
+      { "ArcadeAggregateNeoGeo",        MenuItemType::ArcadeAggregateNeoGeo },
+      { "ArcadeAggregateOriginal",      MenuItemType::ArcadeAggregateOriginal },
     };
   if (MenuItemType* t = sStringToItemType.try_get(type); t != nullptr) return *t;
   { LOG(LogFatal) << "[MenuProvider] Unknown menu item ID " << type; }
@@ -350,7 +360,6 @@ void MenuProvider::SubMenuSelected(int id)
   if (*stringID == "Controllers") { mWindow.pushGui(new MenuPads(mWindow)); return; }
   if (*stringID == "RRGBD"      ) { mWindow.pushGui(new MenuCRT(mWindow, mSystemManager, Board::Instance().CrtBoard().GetCrtAdapter() == CrtAdapterType::RGBJamma ? _("JAMMA SETTINGS") : _("CRT SETTINGS"))); return; }
   if (*stringID == "Jamma"      ) { mWindow.pushGui(new MenuCRT(mWindow, mSystemManager, Board::Instance().CrtBoard().GetCrtAdapter() == CrtAdapterType::RGBJamma ? _("JAMMA SETTINGS") : _("CRT SETTINGS"))); return; }
-  if (*stringID == "Arcade"     ) { mWindow.pushGui(new MenuArcade(mWindow, mSystemManager, nullptr)); return; }
   if (*stringID == "Tate"       ) { mWindow.pushGui(new MenuTate(mWindow, mSystemManager)); return; }
   if (*stringID == "Advanced"   ) { mWindow.pushGui(new MenuAdvancedSettings(mWindow, mSystemManager)); return; }
   if (*stringID == "Sound"      ) { mWindow.pushGui(new MenuSound(mWindow)); return; }
@@ -876,6 +885,20 @@ SelectorEntry<ThemeSpec>::List MenuProvider::GetThemeEntries()
   return list;
 }
 
+SelectorEntry<String>::List MenuProvider::GetManufacturersVirtualEntries()
+{
+  SelectorEntry<String>::List result;
+  const RecalboxConf& conf = RecalboxConf::Instance();
+
+  for(const std::pair<String, String>& rawIdentifier : ArcadeVirtualSystems::GetVirtualArcadeSystemListExtended())
+  {
+    String identifier(SystemManager::sArcadeManufacturerPrefix);
+    identifier.Append(rawIdentifier.first).Replace('\\', '-');
+    result.push_back({ rawIdentifier.second, identifier, conf.IsInCollectionArcadeManufacturers(identifier) });
+  }
+  return result;
+}
+
 /*
  * ================================================================================================================
  * TOOLS
@@ -1124,7 +1147,7 @@ void MenuProvider::MenuSwitchChanged(const ItemSwitch& item, bool& value, int id
     case MenuItemType::ShowPreinstalledGames:  CheckHighLevelFilter(value, &RecalboxConf::SetGlobalHidePreinstalled, nullptr, true); break;
     case MenuItemType::Show3PlayerGames: CheckHighLevelFilter(value, &RecalboxConf::SetShowOnly3PlusPlayers, nullptr, false); break;
     case MenuItemType::ShowOnlyYoko: if (ItemSwitch& co = CoItemAsSwitch(item, MenuItemType::ShowOnlyTate); value && co.State()) co.SetState(false, false); CheckHighLevelFilter(value, &RecalboxConf::SetShowOnlyYokoGames, nullptr, false); break;
-    case MenuItemType::ShowOnlyTate: if (ItemSwitch& co = CoItemAsSwitch(item, MenuItemType::ShowOnlyYoko); value && co.State()) co.SetState(false, false);  CheckHighLevelFilter(value, &RecalboxConf::SetShowOnlyTateGames, nullptr, false); break;
+    case MenuItemType::ShowOnlyTate: if (ItemSwitch& co = CoItemAsSwitch(item, MenuItemType::ShowOnlyYoko); value && co.State()) co.SetState(false, false); CheckHighLevelFilter(value, &RecalboxConf::SetShowOnlyTateGames, nullptr, false); break;
     case MenuItemType::ShowNonGames: CheckHighLevelFilter(value, &RecalboxConf::SetHideNoGames, nullptr, false); break;
     case MenuItemType::ThemeCarousel: mConf.SetThemeCarousel(value).Save(); break;
     case MenuItemType::QuickSelectSystem: mConf.SetQuickSystemSelect(value).Save(); break;
@@ -1139,6 +1162,14 @@ void MenuProvider::MenuSwitchChanged(const ItemSwitch& item, bool& value, int id
       ViewController::Instance().InvalidateAllGamelistsExcept(nullptr);
       break;
     }
+    case MenuItemType::ArcadeEnhancedView: { mConf.SetArcadeViewEnhanced(value).Save(); break; }
+    case MenuItemType::ArcadeFoldClones: { mConf.SetArcadeViewFoldClones(value); break; }
+    case MenuItemType::ArcadeHideBios: { mConf.SetArcadeViewHideBios(value); break; }
+    case MenuItemType::ArcadeHideNonWorking: { mConf.SetArcadeViewHideNonWorking(value); break; }
+    case MenuItemType::ArcadeUseOfficielNames: { mConf.SetArcadeUseDatabaseNames(value); break; }
+    case MenuItemType::ArcadeAggregateEnable: { mConf.SetCollectionArcade(value).Save(); break; }
+    case MenuItemType::ArcadeAggregateNeoGeo: { mConf.SetCollectionArcadeNeogeo(value).Save(); break; }
+    case MenuItemType::ArcadeAggregateOriginal: { mConf.SetCollectionArcadeHideOriginals(value).Save(); break; }
     default:
       { LOG(LogFatal) << "[MenuProcessor] Unprocessed id " << id << " in MenuSwitchChanged !"; }
       __builtin_unreachable();
@@ -1410,6 +1441,7 @@ void MenuProvider::MenuMultiChanged(const ItemSelectorBase<String>& item, int id
   switch((MenuItemType)id)
   {
     case MenuItemType::ScreensaverSystems: mConf.SetScreenSaverSystemList(value).Save(); break;
+    case MenuItemType::ArcadeManufacturerSystems: mConf.SetCollectionArcadeManufacturers(value).Save(); break;
     default:
     { LOG(LogFatal) << "[MenuProcessor] Unprocessed id " << id << " in MenuMultiChanged<String> !"; }
       __builtin_unreachable();

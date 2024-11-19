@@ -232,6 +232,8 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
     static SelectorEntry<SystemSorting>::List& GetSystemSortingEntries();
     //! Get hidable system list
     SelectorEntry<SystemData*>::List GetHidableSystems();
+    //! Get manufacturer list
+    SelectorEntry<String>::List GetManufacturersVirtualEntries();
 
   private:
     //! Pointer to RecalboxConf::SetBool methods

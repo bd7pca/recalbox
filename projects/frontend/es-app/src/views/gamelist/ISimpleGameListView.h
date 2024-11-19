@@ -7,6 +7,7 @@
 #include "IArcadeGamelistInterface.h"
 #include "SlowDataInformation.h"
 #include "views/PictogramCaches.h"
+#include "GamelistViewType.h"
 #include <systems/SystemData.h>
 
 class SystemManager;
@@ -104,7 +105,17 @@ class ISimpleGameListView : public Gui
 
     virtual void removeEntry(FileData* fileData) = 0;
 
+    /*!
+     * @brief Return view name as seen in themes
+     * @return View name
+     */
     [[nodiscard]] virtual const char* getName() const = 0;
+
+    /*!
+     * @brief Identofy every gamelist view with an unique type
+     * @return Type
+     */
+    [[nodiscard]] virtual GamelistViewType Type() const = 0;
 
     virtual void DoUpdateGameInformation(bool update) = 0;
 

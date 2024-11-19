@@ -2,7 +2,7 @@
 #include "guis/GuiSaveStates.h"
 #include "guis/GuiDownloader.h"
 #include "views/gamelist/ArcadeGameListView.h"
-#include "MenuArcade.h"
+#include "guis/menus/vault/MenuArcade.h"
 #include "MenuProvider.h"
 #include <guis/GuiSearch.h>
 #include <MainRunner.h>

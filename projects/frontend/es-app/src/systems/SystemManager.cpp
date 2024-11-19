@@ -1880,3 +1880,16 @@ void SystemManager::UpdateSystemsVisibility(SystemData* system, Visibility visib
   if ((visibility == Visibility::Show || visibility == Visibility::ShowAndSelect) && !visible) ApplySystemChanges(&list, nullptr, nullptr, visibility == Visibility::ShowAndSelect);
   else if (visibility == Visibility::Hide && visible) ApplySystemChanges(nullptr, &list, nullptr, false);
 }
+
+void SystemManager::ConfigurationCollectionArcadeManufacturersChanged(const String::List& value)
+{
+  for(const std::pair<String, String>& rawIdentifier : ArcadeVirtualSystems::GetVirtualArcadeSystemListExtended())
+  {
+    String manufacturer(SystemManager::sArcadeManufacturerPrefix);
+    manufacturer.Append(rawIdentifier.first).Replace('\\', '-');
+    UpdateVirtualArcadeManufacturerSystemsVisibility(manufacturer,
+                                                     std::find(value.begin(), value.end(), manufacturer) != value.end() ?
+                                                     SystemManager::Visibility::ShowAndSelect :
+                                                     SystemManager::Visibility::Hide);
+  }
+}

@@ -3,7 +3,7 @@
 //
 
 #include "MenuHideSystems.h"
-#include <systems/SystemManager.h>
+#include "systems/SystemManager.h"
 
 MenuHideSystems::MenuHideSystems(WindowManager& window, SystemManager& systemManager)
   : Menu(window, _("VIRTUAL SYSTEMS PER GENRE"))

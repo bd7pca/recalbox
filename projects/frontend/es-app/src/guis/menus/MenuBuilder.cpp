@@ -358,13 +358,22 @@ void MenuBuilder::AddItem(const ItemDefinition& item)
     case MenuItemType::ThemeOptGameClip: { String s = mConf.GetThemeFolder(); IniFile::PurgeKey(s); BuildThemeOptionSelector(item, mConf.GetThemeColorSet(s), ThemeManager::Instance().Main().GetSubSetValues("gameclipview")); break; }
     case MenuItemType::Brightness: { AddSlider(item, 0.f, 8.f, 1.f, 6.f, (float)mConf.GetBrightness(), "", false); break; }
     case MenuItemType::SystemSorting: { AddList<SystemSorting>(item, mProvider.GetSystemSortingEntries(), mConf.GetSystemSorting(), SystemSorting::Default, false); break; }
-    case MenuItemType::QuickSelectSystem: { AddSwitch(item, RecalboxConf::Instance().GetQuickSystemSelect(), false); break; }
-    case MenuItemType::OnScreenHelp: { AddSwitch(item, RecalboxConf::Instance().GetShowHelp(), false); break; }
-    case MenuItemType::SwapValidateCancel: { AddSwitch(item, RecalboxConf::Instance().GetSwapValidateAndCancel(), false); break; }
-    case MenuItemType::OSDClock: { AddSwitch(item, RecalboxConf::Instance().GetClock(), false); break; }
-    case MenuItemType::DisplayByFilename: { AddSwitch(item, RecalboxConf::Instance().GetDisplayByFileName(), false); break; }
+    case MenuItemType::QuickSelectSystem: { AddSwitch(item, mConf.GetQuickSystemSelect(), false); break; }
+    case MenuItemType::OnScreenHelp: { AddSwitch(item, mConf.GetShowHelp(), false); break; }
+    case MenuItemType::SwapValidateCancel: { AddSwitch(item, mConf.GetSwapValidateAndCancel(), false); break; }
+    case MenuItemType::OSDClock: { AddSwitch(item, mConf.GetClock(), false); break; }
+    case MenuItemType::DisplayByFilename: { AddSwitch(item, mConf.GetDisplayByFileName(), false); break; }
     case MenuItemType::UpdateGamelists: { AddAction(item, _("UPDATE!"), true, false); break; }
     case MenuItemType::HideSystems: { AddMultiList<SystemData*>(item, mProvider.GetHidableSystems(), false); break; }
+    case MenuItemType::ArcadeEnhancedView: { AddSwitch(item, mConf.GetArcadeViewEnhanced(), false); break; }
+    case MenuItemType::ArcadeFoldClones: { AddSwitch(item, mConf.GetArcadeViewFoldClones(), false); break; }
+    case MenuItemType::ArcadeHideBios: { AddSwitch(item, mConf.GetArcadeViewHideBios(), false); break; }
+    case MenuItemType::ArcadeHideNonWorking: { AddSwitch(item, mConf.GetArcadeViewHideNonWorking(), false); break; }
+    case MenuItemType::ArcadeUseOfficielNames: { AddSwitch(item, mConf.GetArcadeUseDatabaseNames(), false); break; }
+    case MenuItemType::ArcadeManufacturerSystems: { AddMultiList<String>(item, mProvider.GetManufacturersVirtualEntries(), false); break; }
+    case MenuItemType::ArcadeAggregateEnable: { AddSwitch(item, mConf.GetCollectionArcade(), false); break; }
+    case MenuItemType::ArcadeAggregateNeoGeo: { AddSwitch(item, mConf.GetCollectionArcadeNeogeo(), false); break; }
+    case MenuItemType::ArcadeAggregateOriginal: { AddSwitch(item, mConf.GetCollectionArcadeHideOriginals(), false); break; }
     case MenuItemType::_Error_:
     default: { LOG(LogError) << "[MenuProvider] Cannot create menu item: " << (int)item.Type(); break; }
   }
