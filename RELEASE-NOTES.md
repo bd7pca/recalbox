@@ -8,13 +8,7 @@ as release notes for end user on a Recalbox upgrade.
 
 ### News
 - Add manuel script runnable from Recalbox interface
-## Version Next
-
-### News
 - Rpi bootloader updated to 2024-06-05 (Add support for NVMe boot with PCIe switches)
-
-
-## Version 10
 
 ### Hardware
 - Add RPi5 2GB support
@@ -81,9 +75,6 @@ as release notes for end user on a Recalbox upgrade.
 ### Bumps
 - Bumps Kodi plugins
 - Bump lr-vice
-
-
-### Bump
 - Bump libretro sameboy
 
 ## Version 9.2.3-Pulstar
