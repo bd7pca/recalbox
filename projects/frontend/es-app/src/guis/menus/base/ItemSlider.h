@@ -45,7 +45,6 @@ class ItemSlider : public ItemBase
       , mSustainedTimeAccumulator(0)
       , mSustainedTimeLimit(0)
       , mSustainedFired(false)
-      , mSustainedEvent(false)
     {}
 
     /*!
@@ -81,11 +80,7 @@ class ItemSlider : public ItemBase
       , mSustainedIncrement(0)
       , mSustainedTimeAccumulator(0)
       , mSustainedTimeLimit(0)
-<<<<<<< HEAD
       , mSustainedFired(false)
-=======
-      , mSustainedEvent(false)
->>>>>>> 9546e2388c (fix(frontend): fix menu's sliders not moving one step by one step)
     {}
 
     /*
@@ -159,13 +154,8 @@ class ItemSlider : public ItemBase
     int mSustainedTimeAccumulator;
     //! Current sustained time limit
     int mSustainedTimeLimit;
-<<<<<<< HEAD
     //! Sustained fires (at least one time)
     bool mSustainedFired;
-=======
-    //! Sustained press has triggered an event?
-    bool mSustainedEvent;
->>>>>>> 9546e2388c (fix(frontend): fix menu's sliders not moving one step by one step)
 
     /*
      * Itembase
@@ -206,31 +196,19 @@ class ItemSlider : public ItemBase
       {
         mSustainedIncrement = -mIncrement;
         mSustainedTimeLimit = sSustainedTimeFirst;
-<<<<<<< HEAD
         mSustainedFired = false;
-=======
-        mSustainedEvent = false;
->>>>>>> 9546e2388c (fix(frontend): fix menu's sliders not moving one step by one step)
         return true;
       }
       else if (event.AnyRightPressed())
       {
         mSustainedIncrement = mIncrement;
         mSustainedTimeLimit = sSustainedTimeFirst;
-<<<<<<< HEAD
         mSustainedFired = false;
-=======
-        mSustainedEvent = false;
->>>>>>> 9546e2388c (fix(frontend): fix menu's sliders not moving one step by one step)
         return true;
       }
       else if (event.AnyLeftReleased() || event.AnyRightReleased())
       {
-<<<<<<< HEAD
         if (!mSustainedFired)
-=======
-        if (!mSustainedEvent)
->>>>>>> 9546e2388c (fix(frontend): fix menu's sliders not moving one step by one step)
         {
           float previous = mValue;
           mValue = Math::clamp(mValue + mSustainedIncrement, mMinimum, mMaximum);
@@ -238,11 +216,7 @@ class ItemSlider : public ItemBase
         }
         mSustainedTimeAccumulator = 0;
         mSustainedIncrement = 0;
-<<<<<<< HEAD
         mSustainedFired = false;
-=======
-        mSustainedEvent = false;
->>>>>>> 9546e2388c (fix(frontend): fix menu's sliders not moving one step by one step)
         return true;
       }
       return false;
@@ -261,15 +235,7 @@ class ItemSlider : public ItemBase
           mSustainedTimeLimit = sSustainedTime;
           float previous = mValue;
           mValue = Math::clamp(mValue + mSustainedIncrement, mMinimum, mMaximum);
-<<<<<<< HEAD
           if (previous != mValue) { Fire(); mSustainedFired = true; }
-=======
-          if (previous != mValue)
-          {
-            Fire();
-            mSustainedEvent = true;
-          }
->>>>>>> 9546e2388c (fix(frontend): fix menu's sliders not moving one step by one step)
         }
     }
 
