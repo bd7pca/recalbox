@@ -1418,6 +1418,9 @@ void MenuProvider::MenuMultiChanged(const ItemSelectorBase<String>& item, int id
 
 void MenuProvider::ReceiveSyncMessage(const ItemSelectorBase<ThemeSpec>* const& sourceItem)
 {
+  bool compatiblity = false;
+  CheckCompatibility(mLastSelectedTheme.FolderPath, compatiblity, true);
+
   typedef String (RecalboxConf::*GetThemeOptionMethod)(const String&) const;
   struct ThemeOptionSpecs { MenuItemType type; const char* optionName; GetThemeOptionMethod method; };
   static std::vector<ThemeOptionSpecs> itemToRefresh
@@ -1450,10 +1453,9 @@ void MenuProvider::MenuSingleChanged(const ItemSelectorBase<ThemeSpec>& item, in
   {
     case MenuItemType::ThemeSet:
     {
+      mLastSelectedTheme = value;
       mConf.SetThemeFolder(value.Name).Save();
-      bool compatiblity = false;
-      CheckCompatibility(value.FolderPath, compatiblity, true);
-      mSender.Send(&item);
+      mSender.SendDelayed(&item, 2);
       break;
     }
     default:
