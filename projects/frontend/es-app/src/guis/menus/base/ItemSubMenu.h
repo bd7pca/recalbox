@@ -43,15 +43,18 @@ class ItemSubMenu : public ItemBase
     //! Fire callback
     void Fire() final { if (mInterface != nullptr) mInterface->SubMenuSelected(Identifier()); }
 
-    // Label changed
+    //! Label changed
     void LabelChanged() final { }
+
+    //! Theme has changed - reload
+    void ThemeHasChanged() final { mHeight = 0; }
 
     //! Load Arrow
     void LoadArrow()
     {
       if (mHeight != 0) return;
       mHeight = mDataProvider.FontHeight();
-      if (!mArrow) mArrow = mDataProvider.Cache().GetElement(MenuThemeData::IconElement::Type::Arrow, 0, mHeight);
+      mArrow = mDataProvider.Cache().GetElement(MenuThemeData::IconElement::Type::Arrow, 0, mHeight);
       mWidth = (mArrow->realWidth() * mHeight) / mArrow->realHeight();
     }
 

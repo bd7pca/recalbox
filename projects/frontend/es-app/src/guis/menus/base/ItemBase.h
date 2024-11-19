@@ -159,6 +159,9 @@ class ItemBase : public IOverlay
     //! Instruct inherited items the label has changed
     virtual void LabelChanged() = 0;
 
+    //! Instruct inherited items the theme has changed, allowing them to redo appropriate calculations
+    virtual void ThemeHasChanged() = 0;
+
     //! Minimal constructor
     ItemBase(Type type, Menu& parent, IMenuInterface& dataProvider, const String& label, const MenuThemeData& theme, int identifier, const String& help, bool unselectable, const String& helpUnselectable)
       : mParent(parent)

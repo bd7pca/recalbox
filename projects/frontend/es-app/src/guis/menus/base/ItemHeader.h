@@ -127,5 +127,8 @@ class ItemHeader : public ItemBase
       mDisplayableLabel = String(mIsOpened ? "▼ " : "◀ ").Append(mLabel);
       mLabelWidth = (int)mSectionTheme.font->sizeText(mDisplayableLabel).x();
     }
+
+    //! Theme has changed - Force this item to recalibrate
+    void ThemeHasChanged() final { UpdateLabel(); }
 };
 

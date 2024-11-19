@@ -294,8 +294,11 @@ class ItemSlider : public ItemBase
     //! Fire callback
     void Fire() final { if (mInterface != nullptr) mInterface->MenuSliderMoved(Identifier(), mValue); }
 
-    // Label changed
+    //! Label changed
     void LabelChanged() final { }
+
+    //! Theme has changed - reload
+    void ThemeHasChanged() final { mKnobHeight = 0; }
 
     //! Load knob icon
     void LoadKnob()
@@ -307,7 +310,7 @@ class ItemSlider : public ItemBase
 
       // Lnob
       mKnobHeight = mDataProvider.FontHeight() * 0.7f;
-      if (!mKnob) mKnob = mDataProvider.Cache().GetElement(MenuThemeData::IconElement::Type::Knob, 0, mKnobHeight);
+      mKnob = mDataProvider.Cache().GetElement(MenuThemeData::IconElement::Type::Knob, 0, mKnobHeight);
       mKnobWidth = (mKnob->realWidth() * mKnobHeight) / mKnob->realHeight();
       mSliderWidth = Math::max(mDataProvider.ItemWidth() / 5, mDataProvider.Margin() * 2 + mKnobWidth * 2) + mDataProvider.Margin() + mTextSize;
     }
