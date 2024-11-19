@@ -26,6 +26,7 @@ class Menu : public Gui
            , public ITextListComponentOverlay<ItemBase*>
            , public IHeaderChanged
            , public IMenuInterface
+           , private IThemeSwitchable
 {
   public:
     /*!
@@ -579,7 +580,7 @@ class Menu : public Gui
       if (!mMenuInitialized)
       {
         BuildMenu();
-        SetMenuSize();
+        SetMenuSize(false);
         mMenuInitialized = true;
       }
       mList->getSelected()->Update(deltaTime);
@@ -597,6 +598,10 @@ class Menu : public Gui
     Array<ItemBase*> mItems;
     //! Menu list
     std::shared_ptr<TextListComponent<ItemBase*>> mList;
+    //! Title scroll component
+    std::shared_ptr<TextScrollComponent> mTitleScroll;
+    //! Footer scoll component
+    std::shared_ptr<TextScrollComponent> mFooterScroll;
     //! Title font
     std::shared_ptr<Font> mTitleFont;
     //! Title
@@ -645,6 +650,11 @@ class Menu : public Gui
      */
     void BuildMenu();
 
+    /*!
+     * @brief Apply theme on the current menu
+     */
+    void ApplyTheme();
+
     //! Return title height
     [[nodiscard]] float TitleHeight() const;
 
@@ -658,7 +668,7 @@ class Menu : public Gui
     [[nodiscard]] float MenuHeight() const;
 
     //! Set menu size & position
-    void SetMenuSize();
+    void SetMenuSize(bool doNotAnimate);
 
     //! Resize inner components when this component is resized
     void onSizeChanged() override;
@@ -707,4 +717,22 @@ class Menu : public Gui
       BuildMenuItems();
       mList->setCursorIndex(index);
     }
+
+    /*
+     * IThemeSwitchable implementation
+     */
+
+    /*!
+     * @brief Implementation instruct the Theme switcher to use a specific system theme
+     * Returning nullptr means the global theme will be used
+     * @return SystemData or nullptr
+     */
+    [[nodiscard]] SystemData* SystemTheme() const final { return nullptr; };
+
+    /*!
+     * @brief Called when theme switch.
+     * @param theme New Theme
+     * @param refreshOnly True if the theme dit not change and the implementation must refresh only (i.e: apply new values)
+     */
+    void SwitchToTheme(const ThemeData& theme, bool refreshOnly, IThemeSwitchTick* interface) final;
 };

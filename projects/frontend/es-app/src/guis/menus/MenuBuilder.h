@@ -111,7 +111,7 @@ class MenuBuilder : public Menu
     template<class T> ItemSelector<T>* AddMultiList(const ItemDefinition& item, const SelectorEntry<T>::List& values, bool grayed);
 
     /*
-     * Special item creation
+     * Special item creation / Refresh
      */
 
     /*!
@@ -119,9 +119,8 @@ class MenuBuilder : public Menu
      * @param item Menu item definition
      * @param selected Selected value
      * @param items Option set values
-     * @return
      */
-    ItemSelector<String>* BuildSelector(const ItemDefinition& item, const String& selected, const String::List& items);
+    void BuildThemeOptionSelector(const ItemDefinition& item, const String& selected, const String::List& items);
 
     /*!
      * @brief Try to sort item list by their front numeric value when all items have numeric values

@@ -119,4 +119,7 @@ class ItemBar : public ItemBase
 
     // Label changed - Force this item to recalibrate
     void LabelChanged() final { mTextWidth = 0; }
+
+    //! Theme has changed - Force this item to recalibrate
+    void ThemeHasChanged() final { mTextWidth = 0; }
 };

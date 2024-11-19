@@ -847,11 +847,75 @@ SelectorEntry<SystemData*>::List MenuProvider::GetHidableSystems()
   return result;
 }
 
+SelectorEntry<ThemeSpec>::List MenuProvider::GetThemeEntries()
+{
+  // Get theme list
+  ThemeManager::ThemeList themelist = ThemeManager::AvailableThemes();
+
+  String currentVersionString = PROGRAM_VERSION_STRING;
+  int cut = (int)currentVersionString.find_first_not_of("0123456789.");
+  if (cut >= 0) currentVersionString.Delete(cut, INT32_MAX);
+
+  // Sort names
+  ThemeSpecList sortedNames;
+  for (const auto& kv : themelist) sortedNames.push_back({ kv.first, kv.second });
+  std::sort(sortedNames.begin(), sortedNames.end(), [](const ThemeSpec& a, const ThemeSpec& b) { return a.Name.ToLowerCase() < b.Name.ToLowerCase(); });
+
+  SelectorEntry<ThemeSpec>::List list;
+  for (const ThemeSpec& theme : sortedNames)
+  {
+    bool compatible = false;
+    String displayableName = CheckCompatibility(theme.FolderPath, compatible, false);
+
+    // (v) - compatibility match else /!\ sign - compatibility mismatch
+    displayableName.Insert(0, compatible ? "\uF1C0 " : "\uF1CA ");
+
+    list.push_back({ displayableName, theme });
+  }
+
+  return list;
+}
+
 /*
  * ================================================================================================================
  * TOOLS
  * ================================================================================================================
  */
+
+bool MenuProvider::TrySortNumerically(SelectorEntry<String>::List& list)
+{
+  HashMap<String, int> nameToNumeric;
+  for(const SelectorEntry<String>& item : list)
+  {
+    if (item.mText.empty()) return false;
+    size_t pos = item.mText.find_first_not_of("0123456789");
+    if (pos == 0) return false;
+    nameToNumeric[item.mText] = (pos == std::string::npos) ? item.mText.AsInt() : item.mText.AsInt(item.mText[pos]);
+  }
+
+  std::sort(list.begin(), list.end(), [&nameToNumeric] (const SelectorEntry<String>& a, const SelectorEntry<String>& b) -> bool { return nameToNumeric[a.mText] < nameToNumeric[b.mText]; });
+  return true;
+}
+
+void MenuProvider::ChangeThemeOptionSelector(ItemSelector<String>& item, const String& selected, const String::List& items)
+{
+  bool found = false;
+  String realSelected;
+  for(const String& s : items) if (s == selected) { found = true; realSelected = s; break; }
+  if (!found && !items.empty()) realSelected = items.front();
+
+  // Build list
+  SelectorEntry<String>::List list;
+  for (const String& s : items) list.push_back({ s, s, s == realSelected });
+  // Try numeric sorting, else  use an alphanumeric sort
+  if (!TrySortNumerically(list))
+    std::sort(list.begin(), list.end(), [] (const SelectorEntry<String>& a, const SelectorEntry<String>& b) -> bool { return a.mText < b.mText; });
+
+  if (!items.empty())
+    item.ChangeSelectionItems(list, realSelected, list.front().mValue).SetSelectable(true);
+  else
+    item.ChangeSelectionItems({{ _("OPTION NOT AVAILABLE"), "" }}, "", "").SetSelectable(false);
+}
 
 String MenuProvider::CheckCompatibility(const Path& themePath, [[out]] bool& compatible, bool switchTheme)
 {
@@ -906,35 +970,6 @@ String MenuProvider::CheckCompatibility(const Path& themePath, [[out]] bool& com
 
   compatible = false;
   return String::Empty;
-}
-
-SelectorEntry<ThemeSpec>::List MenuProvider::GetThemeEntries()
-{
-  // Get theme list
-  ThemeManager::ThemeList themelist = ThemeManager::AvailableThemes();
-
-  String currentVersionString = PROGRAM_VERSION_STRING;
-  int cut = (int)currentVersionString.find_first_not_of("0123456789.");
-  if (cut >= 0) currentVersionString.Delete(cut, INT32_MAX);
-
-  // Sort names
-  ThemeSpecList sortedNames;
-  for (const auto& kv : themelist) sortedNames.push_back({ kv.first, kv.second });
-  std::sort(sortedNames.begin(), sortedNames.end(), [](const ThemeSpec& a, const ThemeSpec& b) { return a.Name.ToLowerCase() < b.Name.ToLowerCase(); });
-
-  SelectorEntry<ThemeSpec>::List list;
-  for (const ThemeSpec& theme : sortedNames)
-  {
-    bool compatible = false;
-    String displayableName = CheckCompatibility(theme.FolderPath, compatible, false);
-
-    // (v) - compatibility match else /!\ sign - compatibility mismatch
-    displayableName.Insert(0, compatible ? "\uF1C0 " : "\uF1CA ");
-
-    list.push_back({ displayableName, theme });
-  }
-
-  return list;
 }
 
 void MenuProvider::CheckHighLevelFilter(bool& value, SetBoolMethod setter, const char* message, bool inverted)
@@ -1099,7 +1134,7 @@ void MenuProvider::MenuSwitchChanged(const ItemSwitch& item, bool& value, int id
     case MenuItemType::DisplayByFilename:
     {
       mConf.SetDisplayByFileName(value).Save();
-      // TODO move the following code in ViewController on OnDisplayByFilenameChanged() notification
+      // TODO move the following code in ViewController in OnDisplayByFilenameChanged() notification
       ViewController::Instance().GetOrCreateGamelistView(ViewController::Instance().CurrentSystem())->refreshList();
       ViewController::Instance().InvalidateAllGamelistsExcept(nullptr);
       break;
@@ -1381,6 +1416,32 @@ void MenuProvider::MenuMultiChanged(const ItemSelectorBase<String>& item, int id
   }
 }
 
+void MenuProvider::ReceiveSyncMessage(const ItemSelectorBase<ThemeSpec>* const& sourceItem)
+{
+  typedef String (RecalboxConf::*GetThemeOptionMethod)(const String&) const;
+  struct ThemeOptionSpecs { MenuItemType type; const char* optionName; GetThemeOptionMethod method; };
+  static std::vector<ThemeOptionSpecs> itemToRefresh
+  {
+    { MenuItemType::ThemeOptColorset  , "colorset",     &RecalboxConf::GetThemeColorSet },
+    { MenuItemType::ThemeOptIconset   , "iconset",      &RecalboxConf::GetThemeIconSet },
+    { MenuItemType::ThemeOptMenu      , "menu",         &RecalboxConf::GetThemeMenuSet },
+    { MenuItemType::ThemeOptSystemView, "systemview",   &RecalboxConf::GetThemeSystemView },
+    { MenuItemType::ThemeOptGameView  , "gamelistview", &RecalboxConf::GetThemeGamelistView },
+    { MenuItemType::ThemeOptGameClip  , "gameclipview", &RecalboxConf::GetThemeGameClipView },
+  };
+  String themeName = mConf.GetThemeFolder();
+  IniFile::PurgeKey(themeName);
+  for(const ThemeOptionSpecs& item2refresh : itemToRefresh)
+  {
+    SelectorEntry<String>::List list;
+    for(const String& s : ThemeManager::Instance().Main().GetSubSetValues(item2refresh.optionName))
+      list.push_back({ s, s, false });
+    bool empty = list.empty();
+    if (empty) list.push_back({ _("OPTION NOT AVAILABLE"), "", false });
+    CoItemAsList<String>(*sourceItem, item2refresh.type).ChangeSelectionItems(list, (mConf.*item2refresh.method)(themeName), String::Empty).SetSelectable(!empty);
+  }
+}
+
 void MenuProvider::MenuSingleChanged(const ItemSelectorBase<ThemeSpec>& item, int id, int index, const ThemeSpec& value)
 {
   (void)item;
@@ -1392,6 +1453,7 @@ void MenuProvider::MenuSingleChanged(const ItemSelectorBase<ThemeSpec>& item, in
       mConf.SetThemeFolder(value.Name).Save();
       bool compatiblity = false;
       CheckCompatibility(value.FolderPath, compatiblity, true);
+      mSender.Send(&item);
       break;
     }
     default:
@@ -1410,7 +1472,7 @@ void MenuProvider::MenuSingleChanged(const ItemSelectorBase<SystemSorting>& item
     case MenuItemType::SystemSorting:
     {
       mConf.SetSystemSorting(value).Save();
-      // TODO move the following code in ViewController on OnSystemSortingChanged() notification
+      // TODO move the following code in ViewController in OnSystemSortingChanged() notification
       mSystemManager.SystemSorting();
       ViewController::Instance().getSystemListView().Sort();
       break;

@@ -43,36 +43,51 @@ Menu::Menu(WindowManager& window, const String& title, const String& footer, boo
   addChild(&mBackground);
   addChild(&mGrid);
 
-  mBackground.setImagePath(mTheme.Background().path);
-  mBackground.setCenterColor(mTheme.Background().color);
-  mBackground.setEdgeColor(mTheme.Background().color);
-
   std::shared_ptr<ComponentGrid> headerGrid = std::make_shared<ComponentGrid>(mWindow, Vector2i(5, 1));
   headerGrid->setColWidthPerc(0, 0.02);
   headerGrid->setColWidthPerc(4, 0.02);
 
   // set up title
-  std::shared_ptr<TextScrollComponent> scrolltitle = std::make_shared<TextScrollComponent>(mWindow);
-  scrolltitle->setHorizontalAlignment(TextAlignment::Center);
-  scrolltitle->setText(title.ToUpperCaseUTF8());
-  scrolltitle->setFont(mTitleFont);
-  scrolltitle->setColor(mTheme.Title().color);
+  mTitleScroll = std::make_shared<TextScrollComponent>(mWindow);
+  mTitleScroll->setHorizontalAlignment(TextAlignment::Center);
+  mTitleScroll->setText(title.ToUpperCaseUTF8());
 
-  headerGrid->setEntry(scrolltitle, Vector2i(1, 0), false, true, Vector2i(3, 1));
-  mGrid.setEntry(headerGrid, Vector2i(0, 0), false);
+  headerGrid->setEntry(mTitleScroll, Vector2i(1, 0), false, true, Vector2i(3, 1));
+  mGrid.setEntry(headerGrid, Vector2i(0, 0), false, true);
 
   //  set up footer
   if (mFooter.empty()) mFooter = String("RECALBOX VERSION ").Append(PROGRAM_VERSION_STRING).Append(PatronInfo::Instance().IsPatron() ? " - PATRON FLAVOR": "").UpperCase();
-  std::shared_ptr<TextScrollComponent> footerscroll = std::make_shared<TextScrollComponent>(mWindow);
-  footerscroll->setHorizontalAlignment(TextAlignment::Center);
-  footerscroll->setText(mFooter);
-  footerscroll->setFont(mTheme.Footer().font);
-  footerscroll->setColor(mTheme.Footer().color);
-  mGrid.setEntry(footerscroll, Vector2i(0, 2), false);
+  mFooterScroll = std::make_shared<TextScrollComponent>(mWindow);
+  mFooterScroll->setHorizontalAlignment(TextAlignment::Center);
+  mFooterScroll->setText(mFooter);
+  mGrid.setEntry(mFooterScroll, Vector2i(0, 2), false, true);
 
   // set up list which will never change (externally, anyway)
   mList = std::make_shared<TextListComponent<ItemBase*>>(mWindow);
   mList->SetOverlayInterface(this);
+
+  mList->setSelectorHeight(mList->EntryHeight());
+  mList->setShiftSelectedTextColor(true);
+  mList->setAutoAlternate(true);
+  mList->setCursorChangedCallback([this](CursorState state) { if (state == CursorState::Stopped) mWindow.UpdateHelpSystem(); });
+  mGrid.setEntry(mList, Vector2i(0, 1), true, true);
+
+  mGrid.resetCursor();
+  ApplyTheme();
+}
+
+void Menu::ApplyTheme()
+{
+  mTitleScroll->setFont(mTitleFont);
+  mTitleScroll->setColor(mTheme.Title().color);
+
+  mBackground.setImagePath(mTheme.Background().path);
+  mBackground.setCenterColor(mTheme.Background().color);
+  mBackground.setEdgeColor(mTheme.Background().color);
+
+  mFooterScroll->setFont(mTheme.Footer().font);
+  mFooterScroll->setColor(mTheme.Footer().color);
+
   mList->setFont(mTheme.Text().font);
   mList->setSelectedColor(0); // If defined, it's given priority on color shift
   mList->setSelectorColor(mTheme.Text().selectorColor);
@@ -82,14 +97,19 @@ Menu::Menu(WindowManager& window, const String& title, const String& footer, boo
   mList->setColorAt(MenuColors::sUnselectableSelectedColor, MenuColors::Alpha25Percent(mTheme.Text().selectedColor)); // Grayed selected color
   mList->setColorAt(MenuColors::sHeaderColor, mTheme.Section().color);                                                // Header color
   mList->setColorAt(MenuColors::sHeaderSelectedColor, mTheme.Section().selectedColor);                                // Header selected color
+  mList->setSelectorHeight(0); // Reset selector height, based on new font height
 
-  mList->setSelectorHeight(mList->EntryHeight());
-  mList->setShiftSelectedTextColor(true);
-  mList->setAutoAlternate(true);
-  mList->setCursorChangedCallback([this](CursorState state) { if (state == CursorState::Stopped) mWindow.UpdateHelpSystem(); });
-  mGrid.setEntry(mList, Vector2i(0, 1), true);
+  //! Clear graphical element cache
+  mCache.Clear();
+}
 
-  mGrid.resetCursor();
+void Menu::SwitchToTheme(const ThemeData& theme, bool refreshOnly, IThemeSwitchTick* interface)
+{
+  (void)theme;
+  (void)refreshOnly;
+  (void)interface;
+  ApplyTheme();
+  SetMenuSize(true);
 }
 
 Menu::~Menu()
@@ -205,10 +225,10 @@ void Menu::BuildMenu()
 void Menu::ItemSelectabilityChanged(ItemBase& itemChanged)
 {
   (void)itemChanged;
-  for(int i = (int)mList->size(); --i >= 0; )
+  for(int i = mList->size(); --i >= 0; )
   {
     ItemBase* item = mList->getObjectAt(i);
-    mList->setColorAt(i, item->IsSelectable() ? MenuColors::sSelectableColor : MenuColors::sUnselectableColor);
+    mList->getSelectedEntryAt(i).colorId = item->IsSelectable() ? MenuColors::sSelectableColor : MenuColors::sUnselectableColor;
   }
 }
 
@@ -248,14 +268,14 @@ float Menu::MenuHeight() const
   return baseHeight + (float)(Math::min(mList->size(), maxrows)) * mList->EntryHeight();
 }
 
-void Menu::SetMenuSize()
+void Menu::SetMenuSize(bool doNotAnimate)
 {
   setSize(MenuWidth(), MenuHeight());
   setPosition((Renderer::Instance().DisplayWidthAsFloat() - getWidth()) / 2.f,
               mAnimated ? Renderer::Instance().DisplayHeightAsFloat()
                         : (Renderer::Instance().DisplayHeightAsFloat() - getHeight()) / 2.f);
 
-  if (mAnimated)
+  if (mAnimated && !doNotAnimate)
   {
     // Animation
     auto fadeFunc = [this](float t)
@@ -427,4 +447,3 @@ ItemBar* Menu::AddBar(const String& label, const String& text, float ratio, cons
   mItems.Add(item);
   return item;
 }
-

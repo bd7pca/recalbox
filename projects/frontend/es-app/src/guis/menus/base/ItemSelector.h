@@ -224,10 +224,11 @@ template<typename T> class ItemSelectorBase : public ItemBase
      * @param initialValue Initial value
      * @param defaultValue Default value
      */
-    void ChangeSelectionItems(const List& values, const T& initialValue, const T& defaultValue)
+    ItemSelectorBase<T>& ChangeSelectionItems(const List& values, const T& initialValue, const T& defaultValue)
     {
-      mList = values;
+      mList = UppercaseOnce(values);
       SelectSingleValue(initialValue, defaultValue, false);
+      return *this;
     }
 
     /*!
@@ -235,11 +236,12 @@ template<typename T> class ItemSelectorBase : public ItemBase
      * @param values New values
      * @param defaultValue Default value
      */
-    void ChangeSelectionItems(const List& values, const T& defaultValue)
+    ItemSelectorBase<T>& ChangeSelectionItems(const List& values, const T& defaultValue)
     {
       T previousValue = mList[mLastSelectedIndex].mValue;
-      mList = values;
+      mList = UppercaseOnce(values);
       SelectSingleValue(previousValue, defaultValue, false);
+      return *this;
     }
 
     /*!
@@ -248,12 +250,13 @@ template<typename T> class ItemSelectorBase : public ItemBase
      * @param values New values
      * @param defaultValue Default value
      */
-    void ChangeSelectionItems(const List& values)
+    ItemSelectorBase<T>& ChangeSelectionItems(const List& values)
     {
       T previousValue = mList[mLastSelectedIndex].mValue;
-      mList = values;
+      mList = UppercaseOnce(values);
       T defaultValue = mList.front().mValue;
       SelectSingleValue(previousValue, defaultValue, false);
+      return *this;
     }
 
     /*!
@@ -353,8 +356,11 @@ template<typename T> class ItemSelectorBase : public ItemBase
               mSingleInterface->MenuSingleChanged(*this, mIdentifier, mLastSelectedIndex, entry.mValue);
     }
 
-    // Label changed - Force this item to recalibrate
+    //! Label changed - Force this item to recalibrate
     void LabelChanged() final { mArrowHeight = 0; }
+
+    //! Theme has changed - reload
+    void ThemeHasChanged() final { mArrowHeight = 0; }
 
     /*!
      * @brief Apply (draw) an overlay in the given item rectangle and adjust rectangle position/size
@@ -711,7 +717,7 @@ template<typename T> class ItemSelectorBase : public ItemBase
 
       // Load arrow image
       mArrowHeight = mDataProvider.Is240p() ? mDataProvider.ItemHeight() - 4 : mDataProvider.FontHeight();
-      if (!mArrow) mArrow = mDataProvider.Cache().GetElement(MenuThemeData::IconElement::Type::OptionArrow, 0, mArrowHeight);
+      mArrow = mDataProvider.Cache().GetElement(MenuThemeData::IconElement::Type::OptionArrow, 0, mArrowHeight);
       mArrowWidth = (mArrow->realWidth() * mArrowHeight) / mArrow->realHeight();
 
       // Calculate items' length
