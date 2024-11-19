@@ -23,7 +23,7 @@ def create_system(name, resolution, ratio, overlaysEnabled:bool, sgb=False, wide
     recalbox_options.setBool("global.widescreenmode", widescreen)
     emulator = Emulator(name=name, videoMode=resolution, ratio=ratio, emulator='libretro', core='snes9x')
     emulator.configure(recalbox_options,
-                   ExtraArguments(resolution, "", "", "", "", "", "", "", "", "", "", "",
+                   ExtraArguments(resolution, "", "", "", "", "", "", "", "", "", "", "", "",
                                   rotation=0, sgb=sgb))
     return emulator
 
