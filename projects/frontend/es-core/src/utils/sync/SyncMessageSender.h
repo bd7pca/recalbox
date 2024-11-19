@@ -58,6 +58,19 @@ template<IsPodMax T> class SyncMessageSender : public SyncMessageSenderBase
     {
       SyncMessage<T>* message = (SyncMessage<T>*)mFactory.Obtain();
       message->mBody.mData = userMessage;
+      message->mFrameDelay = 0;
+      mFactory.Push((UntypedSyncMessage*)message, mMessageIdentifier);
+    }
+
+    /*!
+     * @brief Send a message
+     * @param message Typed message
+     */
+    void SendDelayed(const T& userMessage, int frameDelay)
+    {
+      SyncMessage<T>* message = (SyncMessage<T>*)mFactory.Obtain();
+      message->mBody.mData = userMessage;
+      message->mFrameDelay = frameDelay;
       mFactory.Push((UntypedSyncMessage*)message, mMessageIdentifier);
     }
 };
@@ -80,6 +93,18 @@ template<> class SyncMessageSender<void> : public SyncMessageSenderBase
     void Send()
     {
       SyncMessage<void>* message = (SyncMessage<void>*)mFactory.Obtain();
+      message->mFrameDelay = 0;
+      mFactory.Push((UntypedSyncMessage*)message, mMessageIdentifier);
+    }
+
+    /*!
+     * @brief Send a message
+     * @param message Typed message
+     */
+    void SendDelayed(int frameDelay)
+    {
+      SyncMessage<void>* message = (SyncMessage<void>*)mFactory.Obtain();
+      message->mFrameDelay = frameDelay;
       mFactory.Push((UntypedSyncMessage*)message, mMessageIdentifier);
     }
 };
