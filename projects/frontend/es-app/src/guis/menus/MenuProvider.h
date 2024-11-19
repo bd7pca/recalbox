@@ -276,6 +276,8 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
 
     //! Persistant data accross scraping sessions
     ScraperPersistentData mScraperData;
+    //! Last selected theme
+    ThemeSpec mLastSelectedTheme;
 
     /*!
      * @brief Deserialize menu.xml

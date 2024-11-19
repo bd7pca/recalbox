@@ -46,6 +46,8 @@ template<IsPodMax T> class SyncMessage : StaticSyncMessageHolder
     //! Anonymous union so that mData is straightly accessible
     //! and union'ed with a fixed size array of data
     SyncMessageBody<T> mBody;
+    //! Delayed frames. If not null, the message is not dispatched until this counter reaches 0
+    int mFrameDelay;
 
   private:
     //! Message identifier, only for routing purpose

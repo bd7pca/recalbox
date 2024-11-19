@@ -69,14 +69,22 @@ class SyncMessageFactory : public StaticLifeCycleControler<SyncMessageFactory>
     void DispatchMessage()
     {
       // Copy pendings into a local list
+      // Message to be dispatched are stored in the reverse order
       mPendingLocker.Lock();
-      Array<UntypedSyncMessage*> pending(std::move(mPendingMessages));
+      Array<UntypedSyncMessage*> pending(mPendingMessages.Count());
+      for(int i = mPendingMessages.Count(); --i >= 0; )
+        if (--mPendingMessages[i]->mFrameDelay < 0)
+        {
+          pending.Add(mPendingMessages[i]);
+          mPendingMessages.Delete(i);
+        }
       mPendingLocker.UnLock();
 
       // Dispatch
       {
         Mutex::AutoLock locker(mRegisterLocker);
-        for(int i = -1; ++i < pending.Count(); )
+        // Run though the pending message in reverse order so that they are dispatched in original order
+        for(int i = pending.Count(); --i >= 0; )
         {
           UntypedSyncMessage* message = pending[i];
           IUntypedSyncMessageReceiver* receiver = mIdentifierToReceivers[message->mIdentifier];
