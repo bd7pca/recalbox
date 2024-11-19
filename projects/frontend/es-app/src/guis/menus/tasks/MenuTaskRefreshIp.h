@@ -12,7 +12,7 @@ class MenuTaskRefreshIP : public IMenuBackgroundTask
 {
   public:
     MenuTaskRefreshIP(ItemText& ip)
-      : IMenuBackgroundTask("RefreshSSID")
+      : IMenuBackgroundTask("RefreshIP")
       , mSender(*this)
       , mIP(ip)
     {

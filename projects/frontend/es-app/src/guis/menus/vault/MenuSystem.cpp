@@ -6,10 +6,10 @@
 //
 
 #include "MenuSystem.h"
-#include <guis/menus/MenuDiskUsage.h>
-#include <guis/MenuMessages.h>
-#include <Upgrade.h>
-#include <MainRunner.h>
+#include "guis/menus/MenuDiskUsage.h"
+#include "guis/MenuMessages.h"
+#include "Upgrade.h"
+#include "MainRunner.h"
 
 MenuSystem::MenuSystem(WindowManager& window, SystemManager& systemManager)
   : Menu(window, _("SYSTEM SETTINGS"))

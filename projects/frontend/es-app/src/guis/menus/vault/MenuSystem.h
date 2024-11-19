@@ -6,8 +6,8 @@
 //
 #pragma once
 
-#include <guis/menus/base/Menu.h>
-#include <guis/menus/base/ISelectorChanged.h>
+#include "guis/menus/base/Menu.h"
+#include "guis/menus/base/ISelectorChanged.h"
 #include "hardware/devices/storage/StorageDevices.h"
 
 // Forward declaration

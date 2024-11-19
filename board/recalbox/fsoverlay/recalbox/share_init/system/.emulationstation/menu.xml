@@ -132,7 +132,20 @@
 			<menu id="NetplayPasswords$" caption="PREDEFINED PASSWORDS" help="List of predefined passwords to use to protect access to your Netplay sessions." />
 			<item id="HashRoms" caption="HASH ROMS" help="Add hash of roms in your gamelists to have more accurate results in Netplay." />
 		</menu>
+		<!--
+            ARCADE SETTINGS
+        -->
     	<menu id="Arcade" icon="Arcade" caption="ARCADE SETTINGS" if="!bartop" help="Manage all arcade options.">
+			<item id="ArcadeEnhancedView" caption="ENABLE ENHANCED VIEW" help="Enabled new arcade view with parent/clones sorted hierarchically." />
+			<item id="ArcadeFoldClones" caption="FOLD CLONES BY DEFAULT" help="Hide clones and orphaned games" />
+			<item id="ArcadeHideBios" caption="HIDE BIOS" help="Hide bios files" />
+			<item id="ArcadeHideNonWorking" caption="HIDE NON-WORKING GAMES" help="Hide unknown and non-working games" />
+			<item id="ArcadeUseOfficielNames" caption="ALWAYS USE OFFICIAL NAMES" help="Always use arcade names from official databases. Overwrite manual edition & scraper results." />
+			<item id="ArcadeManufacturerSystems" caption="MANUFACTURER VIRTUAL SYSTEMS" help="Select manufacturer virtual system to show in the system view (like CPS1/2/3, SEGA, TAITO, ...)" />
+			<header caption="Aggregated Arcade System" />
+			<item id="ArcadeAggregateEnable" caption="ENABLE AGGREGATED ARCADE SYSTEM" help="Shows the Arcade virtual system in the systems list." />
+			<item id="ArcadeAggregateNeoGeo" caption="INCLUDE NEO-GEO" help="Adds the Neo-Geo games into the Arcade virtual system." />
+			<item id="ArcadeAggregateOriginal" caption="HIDE ORIGINAL SYSTEMS" help="Hides the original arcade systems when the Arcade virtual system is enabled." />
     	</menu>
     	<menu id="Tate" icon="Tate" caption="TATE SETTINGS" if="!bartop" help="Manage screen and game rotation options">
     	</menu>
@@ -191,6 +204,12 @@
     	</menu>
     	<item id="ShowLicense" icon="License" caption="OPEN-SOURCE LICENSE" help="Shows the Recalbox license." />
     	<menuref id="Quit" />
+	</menu>
+	<!--
+		GAMELIST MENU
+	-->
+	<menu id="Gamelist" caption="CONTEXTUAL OPTIONS">
+		<menuref id="Arcade" />
 	</menu>
 	<!--
 		QUIT MENU

@@ -118,4 +118,13 @@ enum class MenuItemType
   DisplayByFilename,
   UpdateGamelists,
   HideSystems,
+  ArcadeEnhancedView,
+  ArcadeFoldClones,
+  ArcadeHideBios,
+  ArcadeHideNonWorking,
+  ArcadeUseOfficielNames,
+  ArcadeManufacturerSystems,
+  ArcadeAggregateEnable,
+  ArcadeAggregateNeoGeo,
+  ArcadeAggregateOriginal,
 };

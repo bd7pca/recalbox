@@ -1,6 +1,6 @@
 #pragma once
 
-#include <guis/menus/base/Menu.h>
+#include "guis/menus/base/Menu.h"
 
 class MenuArcadeAllInOneSystem : public Menu
                                   , private ISwitchChanged

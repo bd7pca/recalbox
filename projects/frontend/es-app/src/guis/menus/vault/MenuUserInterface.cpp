@@ -9,10 +9,10 @@
 #include "guis/menus/vault/MenuThemeConfiguration.h"
 #include "guis/menus/vault/MenuGameFilters.h"
 #include "MenuHideSystems.h"
-#include <guis/MenuMessages.h>
-#include <guis/GuiMsgBox.h>
-#include <MainRunner.h>
-#include <guis/menus/base/ItemSlider.h>
+#include "guis/MenuMessages.h"
+#include "guis/GuiMsgBox.h"
+#include "MainRunner.h"
+#include "guis/menus/base/ItemSlider.h"
 
 MenuUserInterface::MenuUserInterface(WindowManager& window, SystemManager& systemManager, const IGlobalVariableResolver& resolver)
   : Menu(window, _("UI SETTINGS"))

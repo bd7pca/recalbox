@@ -2,11 +2,11 @@
 #include <guis/MenuMessages.h>
 #include <recalbox/RecalboxSystem.h>
 
-#include <guis/menus/MenuSystem.h>
+#include "guis/menus/vault/MenuSystem.h"
 #include <guis/menus/vault/MenuUpdates.h>
 #include "guis/menus/vault/MenuGameSettings.h"
 #include <guis/menus/MenuPads.h>
-#include <guis/menus/MenuUserInterface.h>
+#include "guis/menus/vault/MenuUserInterface.h"
 #include <guis/menus/MenuSound.h>
 #include "guis/menus/vault/MenuNetwork.h"
 #include <guis/menus/MenuAdvancedSettings.h>
@@ -16,7 +16,7 @@
 #include "guis/menus/vault/MenuScraper.h"
 #include "MenuTate.h"
 #include "MenuDownloadContents.h"
-#include "MenuArcade.h"
+#include "guis/menus/vault/MenuArcade.h"
 #include "MenuDownloadGamePacks.h"
 #include "guis/GuiMsgBoxScroll.h"
 #include "MenuProvider.h"

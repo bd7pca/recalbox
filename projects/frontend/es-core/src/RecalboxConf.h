@@ -110,40 +110,40 @@ class RecalboxConf: public IniFile, public StaticLifeCycleControler<RecalboxConf
      * Shortcuts
      */
 
-    #define DoNotify(name, value) do{ for(name##ConfigurationNotify* p : mArrayOf##name##Notify) p->name##ConfigurationChanged(value); }while(false)
+    #define DoNotify(name, value) do{ for(I##name##Notification* p : mArrayOf##name##Notify) p->Configuration##name##Changed(value); }while(false)
 
     #define DefineObservable(clazz, name, type) \
       public: \
-        class name##ConfigurationNotify; \
+        class I##name##Notification; \
       private: \
-        Array<name##ConfigurationNotify*> mArrayOf##name##Notify; \
+        Array<I##name##Notification*> mArrayOf##name##Notify; \
       public: \
-        void Add##name##ConfigurationNotification(name##ConfigurationNotify* notified) { mArrayOf##name##Notify.Add(notified); } \
-        void Remove##name##ConfigurationNotification(name##ConfigurationNotify* notified) { mArrayOf##name##Notify.Remove(notified); } \
-        class name##ConfigurationNotify \
+        void Add##name##ConfigurationNotification(I##name##Notification* notified) { mArrayOf##name##Notify.Add(notified); } \
+        void Remove##name##ConfigurationNotification(I##name##Notification* notified) { mArrayOf##name##Notify.Remove(notified); } \
+        class I##name##Notification \
         { \
           public: \
-            name##ConfigurationNotify() { clazz::Instance().Add##name##ConfigurationNotification(this); }; \
-            virtual ~name##ConfigurationNotify() { clazz::Instance().Remove##name##ConfigurationNotification(this); }; \
-            virtual void name##ConfigurationChanged(const type& value) = 0; \
+            I##name##Notification() { clazz::Instance().Add##name##ConfigurationNotification(this); }; \
+            virtual ~I##name##Notification() { clazz::Instance().Remove##name##ConfigurationNotification(this); }; \
+            virtual void Configuration##name##Changed(const type& value) = 0; \
         };
 
-    #define DoNotifySystem(name, system, value) do{ for(System##name##ConfigurationNotify* p : mArrayOfSystem##name##Notify) p->System##name##ConfigurationChanged(system, value); }while(false)
+    #define DoNotifySystem(name, system, value) do{ for(ISystem##name##Notification* p : mArrayOfSystem##name##Notify) p->ConfigurationSystem##name##Changed(system, value); }while(false)
 
     #define DefineSystemObservable(clazz, name, type) \
       public: \
-        class System##name##ConfigurationNotify; \
+        class ISystem##name##Notification; \
       private: \
-        Array<System##name##ConfigurationNotify*> mArrayOf##System##name##Notify; \
+        Array<ISystem##name##Notification*> mArrayOf##System##name##Notify; \
       public: \
-        void AddSystem##name##ConfigurationNotification(System##name##ConfigurationNotify* notified) { mArrayOfSystem##name##Notify.Add(notified); } \
-        void RemoveSystem##name##ConfigurationNotification(System##name##ConfigurationNotify* notified) { mArrayOfSystem##name##Notify.Remove(notified); } \
-        class System##name##ConfigurationNotify \
+        void AddSystem##name##ConfigurationNotification(ISystem##name##Notification* notified) { mArrayOfSystem##name##Notify.Add(notified); } \
+        void RemoveSystem##name##ConfigurationNotification(ISystem##name##Notification* notified) { mArrayOfSystem##name##Notify.Remove(notified); } \
+        class ISystem##name##Notification \
         { \
           public: \
-            System##name##ConfigurationNotify() { clazz::Instance().AddSystem##name##ConfigurationNotification(this); }; \
-            virtual ~System##name##ConfigurationNotify() { clazz::Instance().RemoveSystem##name##ConfigurationNotification(this); }; \
-            virtual void System##name##ConfigurationChanged(const SystemData& system, const type& value) = 0; \
+            ISystem##name##Notification() { clazz::Instance().AddSystem##name##ConfigurationNotification(this); }; \
+            virtual ~ISystem##name##Notification() { clazz::Instance().RemoveSystem##name##ConfigurationNotification(this); }; \
+            virtual void ConfigurationSystem##name##Changed(const SystemData& system, const type& value) = 0; \
         };
 
     #define DefineGetterSetterGeneric(clazz, name, type, type2, key, defaultValue) \
@@ -168,7 +168,8 @@ class RecalboxConf: public IniFile, public StaticLifeCycleControler<RecalboxConf
       String::List Get##name() const { return AsString(key, defaultValue).Split(','); } \
       String GetRaw##name() const { return AsString(key, defaultValue); } \
       bool IsIn##name(const String& value) const { return isInList(key, value); } \
-      RecalboxConf& Set##name(const String::List& value) { SetString(key, String::Join(value, ',')); return *this; }
+      RecalboxConf& Set##name(const String::List& value) { SetString(key, String::Join(value, ',')); DoNotify(name, value); return *this; } \
+      DefineObservable(RecalboxConf, name, String::List)
 
     #define DefineGetterSetterParameterized(name, type, type2, keybefore, keyafter, defaultValue) \
       type Get##name(const String& subkey) const { return As##type2(String(keybefore).Append(subkey).Append(keyafter), defaultValue); } \

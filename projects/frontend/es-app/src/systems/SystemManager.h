@@ -19,7 +19,11 @@ class SystemManager : private INoCopy // No copy allowed
                     , public IThreadPoolWorkerInterface<VirtualSystemDescriptor, VirtualSystemResult> // Multi-threaded system unloading
                     , public IMountMonitorNotifications
                     , public ISlowSystemOperation
-                    , public RecalboxConf::SystemIgnoreConfigurationNotify
+                    , public RecalboxConf::ISystemIgnoreNotification
+                    , public RecalboxConf::ICollectionArcadeNotification
+                    , public RecalboxConf::ICollectionArcadeNeogeoNotification
+                    , public RecalboxConf::ICollectionArcadeHideOriginalsNotification
+                    , public RecalboxConf::ICollectionArcadeManufacturersNotification
 {
   public:
     //! Requested Visibility
@@ -501,7 +505,7 @@ class SystemManager : private INoCopy // No copy allowed
     /*
      * RecalboxConf::SystemIgnoreConfigurationNotify implementation
      */
-    void SystemIgnoreConfigurationChanged(const SystemData& system, const bool& state) override { UpdateSystemsVisibility((SystemData*)&system, !state ? Visibility::ShowAndSelect : Visibility::Hide); }
+    void ConfigurationSystemIgnoreChanged(const SystemData& system, const bool& state) override { UpdateSystemsVisibility((SystemData*)&system, !state ? Visibility::ShowAndSelect : Visibility::Hide); }
 
     // Null ISystemChangeBotifier
     class NullSystemChangeNotifier : public ISystemChangeNotifier
@@ -881,4 +885,32 @@ class SystemManager : private INoCopy // No copy allowed
     {
       return mVisibleSystems.IndexOf(system);
     }
+
+    /*
+     * RecalboxConf::ICollectionArcadeNotification
+     */
+
+    void ConfigurationCollectionArcadeChanged(const bool& value) final
+    {
+      UpdateSystemsVisibility(VirtualSystemByType(VirtualSystemType::Arcade), value ? SystemManager::Visibility::ShowAndSelect : SystemManager::Visibility::Hide);
+      ManageArcadeVirtualSystem();
+    }
+
+    /*
+     * RecalboxConf::ICollectionArcadeNeogeoNotification
+     */
+
+    void ConfigurationCollectionArcadeNeogeoChanged(const bool& value) final { (void)value; ManageArcadeVirtualSystem(); }
+
+    /*
+     * RecalboxConf::ICollectionArcadeHideOriginalsNotification
+     */
+
+    void ConfigurationCollectionArcadeHideOriginalsChanged(const bool& value) final { (void)value; ManageArcadeVirtualSystem(); }
+
+    /*
+     * RecalboxConf::ICollectionArcadeManufacturersNotification
+     */
+
+    void ConfigurationCollectionArcadeManufacturersChanged(const String::List& value) final;
 };

@@ -52,7 +52,7 @@ void MenuTate::BuildMenuItems()
     if(cap.defaultRotationWhenTate != RotationType::None)
     {
       // We have default rotation for this board, so we allow only changing rotation to none
-      bool isAuto = (! RecalboxConf::Instance().IsDefined(RecalboxConf::sTateGameRotation)) || mOriginalGamesRotation == cap.defaultRotationWhenTate;
+      bool isAuto = (! RecalboxConf::Instance().IsDefinedTateGameRotation()) || mOriginalGamesRotation == cap.defaultRotationWhenTate;
       if(isAuto)
         mOriginalGamesRotation = cap.defaultRotationWhenTate;
       AddList<RotationType>(_("GAMES ROTATION"), (int)Components::TateGamesRotation, this,

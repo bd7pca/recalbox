@@ -1,8 +1,8 @@
-#include <RecalboxConf.h>
-#include <utils/locale/LocaleHelper.h>
-#include <systems/SystemManager.h>
+#include "RecalboxConf.h"
+#include "utils/locale/LocaleHelper.h"
+#include "systems/SystemManager.h"
 #include "MenuArcadeAllInOneSystem.h"
-#include <guis/MenuMessages.h>
+#include "guis/MenuMessages.h"
 
 MenuArcadeAllInOneSystem::MenuArcadeAllInOneSystem(WindowManager& window, SystemManager& systemManager)
   : Menu(window, _("ARCADE VIRTUAL SYSTEM"))
