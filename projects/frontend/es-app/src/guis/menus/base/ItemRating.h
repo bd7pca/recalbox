@@ -250,4 +250,7 @@ class ItemRating : public ItemBase
 
     // Label changed
     void LabelChanged() final { }
+
+    //! Theme has changed - Force this item to recalibrate
+    void ThemeHasChanged() final { }
 };

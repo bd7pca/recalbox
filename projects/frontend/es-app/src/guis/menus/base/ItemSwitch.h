@@ -181,16 +181,19 @@ class ItemSwitch : public ItemBase
     //! Fire callback
     void Fire() final { if (mInterface != nullptr) mInterface->MenuSwitchChanged(*this, mState, Identifier()); }
 
-    // Label changed
+    //! Label changed
     void LabelChanged() final { }
+
+    //! Theme has changed - reload
+    void ThemeHasChanged() final { mHeight = 0; }
 
     //! Load resources
     void LoadResources()
     {
       if (mHeight != 0) return;
       mHeight = mDataProvider.IconHeight();
-      if (!mOn)  mOn  = mDataProvider.Cache().GetElement(MenuThemeData::IconElement::Type::On, 0, mHeight);
-      if (!mOff) mOff = mDataProvider.Cache().GetElement(MenuThemeData::IconElement::Type::Off, 0, mHeight);
+      mOn  = mDataProvider.Cache().GetElement(MenuThemeData::IconElement::Type::On, 0, mHeight);
+      mOff = mDataProvider.Cache().GetElement(MenuThemeData::IconElement::Type::Off, 0, mHeight);
       mWidth = (mOn->realWidth() * mHeight) / mOn->realHeight();
     }
 };

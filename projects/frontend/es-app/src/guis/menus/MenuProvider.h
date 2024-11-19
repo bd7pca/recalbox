@@ -17,6 +17,8 @@
 #include <Upgrade.h>
 
 class MenuProvider : public StaticLifeCycleControler<MenuProvider>
+                   // Sync/delayed message
+                   , public ISyncMessageReceiver<const ItemSelectorBase<ThemeSpec>*>
                    // Item callbacks
                    , public IActionTriggered
                    , public ISwitchChanged
@@ -65,6 +67,7 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
       , mSystemManager(systemManager)
       , mResolver(resolver)
       , mConf(RecalboxConf::Instance())
+      , mSender(*this)
       , mScraperData(ScrapingMethod::AllIfNothingExists)
     {
       DeserializeMenus();
@@ -250,6 +253,9 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
     //! Submenu reverse numeric identifiers
     HashMap<String, int> mMenuIDStringToInt;
 
+    // Message
+    SyncMessageSender<const ItemSelectorBase<ThemeSpec>*> mSender;
+
     /*
      * Game/System references - may be null
      */
@@ -363,6 +369,15 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
     }
 
     /*
+     * ISyncReceiveMessage<void> implementation
+     */
+
+    /*!
+     * @brief Update theme options
+     */
+    void ReceiveSyncMessage(const ItemSelectorBase<ThemeSpec>* const& sourceItem) final;
+
+    /*
      * Code submenu
      */
 
@@ -427,6 +442,22 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
 
     //! Check theme compatibility
     String CheckCompatibility(const Path& themePath, [[out]] bool& compatible, bool switchTheme);
+
+    /*!
+     * @brief Rebuild theme option items
+     * @param item Menu Item to change content
+     * @param selected Selected values
+     * @param items Values
+     */
+    void ChangeThemeOptionSelector(ItemSelector<String>& item, const String& selected, const String::List& items);
+
+    /*!
+     * @brief Try to sort item list by their front numeric value when all items have numeric values
+     * If at least one item has no numeric value, the list is sorted alphanumerically
+     * @param list String list to sort
+     * @return Sorted list
+     */
+    bool TrySortNumerically(SelectorEntry<String>::List& list);
 
     /*
      * Sub menus
