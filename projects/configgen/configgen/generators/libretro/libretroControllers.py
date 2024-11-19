@@ -321,7 +321,7 @@ class LibretroControllers:
                 btnmap = self.retroarchmegadrivebtns
 
         # Define L2/R2 on L1/R1 if controllers don't have L2/R2 for Dreamcast
-        if not controller.HasL2 and not controller.HasR2 and system.Name == "dreamcast":
+        if not controller.HasL2 and not controller.HasR2 and system.Name == "dreamcast" and not is_jamma:
             btnmap = self.retroarchdreamcastbtns
 
         if system.RotateControls:
