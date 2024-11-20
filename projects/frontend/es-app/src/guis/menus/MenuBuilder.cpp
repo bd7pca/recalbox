@@ -60,7 +60,10 @@ MenuBuilder::~MenuBuilder()
 
   // Stop background tasks
   for(IMenuBackgroundTask* task : mTasks)
+  {
     task->TaskStop();
+    delete task;
+  }
 }
 
 void MenuBuilder::RebootPending(WindowManager* window)

@@ -27,7 +27,7 @@ class SyncMessageSenderBase
     {
     }
 
-    ~SyncMessageSenderBase()
+    virtual ~SyncMessageSenderBase()
     {
       mFactory.Unregister(mMessageIdentifier);
     }
