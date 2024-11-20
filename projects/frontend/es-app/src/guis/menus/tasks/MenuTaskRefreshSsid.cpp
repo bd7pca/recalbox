@@ -16,7 +16,11 @@ void MenuTaskRefreshSSID::TaskRun()
     mSender.Send();
     DateTime end;
     if (TimeSpan span = end - start; span.TotalSeconds() < 10)
-      Thread::Sleep(10000 - span.TotalMilliseconds());
+      for(int i = (10000 - span.TotalMilliseconds()) / 20; --i >= 0; )
+      {
+        if (!Running()) break;
+        Thread::Sleep(20);
+      }
   }
 }
 
