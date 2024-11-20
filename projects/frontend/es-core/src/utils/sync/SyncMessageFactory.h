@@ -44,10 +44,12 @@ class SyncMessageFactory : public StaticLifeCycleControler<SyncMessageFactory>
         if (mIdentifierToReceivers[i] == nullptr)
         {
           mIdentifierToReceivers(i) = &receiver;
+          { LOG(LogTrace) << "[SyncMessage] Registered ID " << i; }
           return i;
         }
       // Create a new slot
       mIdentifierToReceivers.Add(&receiver);
+      { LOG(LogTrace) << "[SyncMessage] Registered ID " << mIdentifierToReceivers.Count() - 1; }
       return mIdentifierToReceivers.Count() - 1;
     }
 
@@ -60,7 +62,12 @@ class SyncMessageFactory : public StaticLifeCycleControler<SyncMessageFactory>
       Mutex::AutoLock locker(mRegisterLocker);
       // Seek & destroy
       if ((unsigned int)identifier < (unsigned int)mIdentifierToReceivers.Count())
+      {
+        if (mIdentifierToReceivers[identifier] == nullptr)
+        { LOG(LogError) << "[SyncMessage] ID " << identifier << " already unregistered !"; }
         mIdentifierToReceivers(identifier) = nullptr;
+        { LOG(LogTrace) << "[SyncMessage] UNRegistered ID " << identifier; }
+      }
       else
       { LOG(LogDebug) << "[MessageFactory] Error unregistering identifier #" << identifier; }
     }
@@ -83,13 +90,16 @@ class SyncMessageFactory : public StaticLifeCycleControler<SyncMessageFactory>
       // Dispatch
       {
         Mutex::AutoLock locker(mRegisterLocker);
-        // Run though the pending message in reverse order so that they are dispatched in original order
+        // Run through the pending messages in reverse order so that they are dispatched in original order
         for(int i = pending.Count(); --i >= 0; )
         {
           UntypedSyncMessage* message = pending[i];
           IUntypedSyncMessageReceiver* receiver = mIdentifierToReceivers[message->mIdentifier];
           if (receiver != nullptr) // In rare cases, sender may have already been destroyed
+          {
+            { LOG(LogTrace) << "[SyncMessage] Message to be sent to receiver registered on ID " << message->mIdentifier; }
             receiver->ReceiveUntypedSyncMessage(*message);
+          }
         }
       }
 
