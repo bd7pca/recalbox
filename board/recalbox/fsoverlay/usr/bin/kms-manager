@@ -63,7 +63,7 @@ log_info() {
 timeout=30
 # when running Recalbox RGB Dual, we forcibly disable HDMI output when the configuration is not on "HDMI priority" !
 if isCRTLoaded; then
-  timeout=10
+  timeout=2
   if ! rrgbdHDMIPriority; then
     # Disable HDMI output
     log_info "Recalbox RGB Dual detected, disabling HDMI connectors"
@@ -99,6 +99,7 @@ while ! isScreenConnected; do
   timeout=$((timeout-1))
   if [ "$timeout" -eq 0 ]; then
     log_info "No DRM card could be found connected, exiting..."
+    if isCRTLoaded && rrgbdHDMIPriority; then log_info "No hdmi found, reenabling dpi" && enableDPIConnectors; fi
     exit 1
   fi
   sleep 1
