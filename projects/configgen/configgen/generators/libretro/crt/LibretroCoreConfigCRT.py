@@ -2,7 +2,6 @@ import typing
 
 from configgen.Emulator import Emulator
 from configgen.crt.CRTTypes import CRTScreenType, CRTResolutionType, CRTVideoStandard, CRTRegion
-from configgen.utils.recallog import recallog
 
 VideoStandardToRegionMap = {
     "genesisplusgx":
@@ -130,6 +129,5 @@ class LibretroCoreConfigCRT:
 
         log = "Forcing core configuration:"
         for config in lines.items():
-            log = "{} {}={}".format(log, config[0], config[1]).replace('"', '')
-        recallog(log, log_type="CRT")
+            print("[Configgen.CRT] {} {}={}".format(log, config[0], config[1]).replace('"', ''))
         return lines
