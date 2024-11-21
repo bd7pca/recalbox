@@ -5,6 +5,9 @@ The text, located between the first `## Version XXX` and the second one, will ap
 as release notes for end user on a Recalbox upgrade.
 
 ## Version 9.2.3-Pulstar-RPi5-2GB
+- Change 240p mode for Recalbox RGB JAMMA and DUAL
+
+## Version 9.2.3-Pulstar-RPi5-2GB
 
 - Add support for Raspberry Pi 5 2GB version
 
