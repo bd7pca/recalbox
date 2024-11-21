@@ -404,7 +404,7 @@ bool ResolutionAdapter::GetCRTResolution(int& w, int& h)
     w = 1920; h = 240;
     if (CrtConf::Instance().GetSystemCRT31kHzResolution() == "480")
     {
-      w = 640; h = 480;
+      w = 1920; h = 480;
     }
   }
   else if (crt.GetHorizontalFrequency() == ICrtInterface::HorizontalFrequency::KHzMulti)
@@ -412,7 +412,7 @@ bool ResolutionAdapter::GetCRTResolution(int& w, int& h)
     w = 1920; h = 240;
     if (CrtConf::Instance().GetSystemCRTResolution() == "480")
     {
-      w = 640; h = 480;
+      w = 1920; h = 480;
     }
   }
   else if (CrtConf::Instance().GetSystemCRTResolution() == "480" && crt.HasInterlacedSupport())

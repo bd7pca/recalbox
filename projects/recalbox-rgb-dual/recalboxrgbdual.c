@@ -252,17 +252,17 @@ static struct videomode modes[ModeCount] = {
         .vback_porch = 16,
         .flags = DISPLAY_FLAGS_VSYNC_LOW | DISPLAY_FLAGS_HSYNC_LOW
     },
-    // 1920x480p@60 : 1920 1 48 208 256 480 1 15 3 26 0 0 0 60 0 76462080 1
+    // 1920x480p@60 : 1920 1 72 288 144 480 1 11 2 32 0 0 0 60 0 76356000 1
     {
-        .pixelclock = 76462080,
+        .pixelclock = 76356000,
         .hactive = 1920,
-        .hfront_porch = 48,
-        .hsync_len = 208,
-        .hback_porch = 256,
+        .hfront_porch = 72,
+        .hsync_len = 288,
+        .hback_porch = 144,
         .vactive = 480,
-        .vfront_porch = 15,
-        .vsync_len = 3,
-        .vback_porch = 26,
+        .vfront_porch = 11,
+        .vsync_len = 2,
+        .vback_porch = 32,
         .flags = DISPLAY_FLAGS_VSYNC_LOW | DISPLAY_FLAGS_HSYNC_LOW
     },
 };
