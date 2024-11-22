@@ -19,7 +19,9 @@ class MenuModalHashRom : private IMenuModalTask<bool, bool>
     static void CreateRomHasher(WindowManager& window, SystemManager& systemManager)
     {
       // Create new instance
-      window.pushGui(new MenuModalHashRom(window, systemManager));
+      IMenuModalTask* task = new MenuModalHashRom(window, systemManager);
+      window.pushGui(task);
+      task->StartTask();
     }
 
   private:

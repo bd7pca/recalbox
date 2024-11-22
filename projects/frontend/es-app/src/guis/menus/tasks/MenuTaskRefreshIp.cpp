@@ -15,10 +15,10 @@ void MenuTaskRefreshIP::TaskRun()
       else return;
 
     String ip;
-    if (RecalboxSystem::getIpV4Address(ip)) ip.Append(" (Ethernet)");
-    else if (RecalboxSystem::getIpV6Address(ip)) ip.Append(" (Ethernet)");
-    else if (RecalboxSystem::getIpV4WirelessAddress(ip)) ip.Append(" (WIFI)");
+    if (RecalboxSystem::getIpV4WirelessAddress(ip)) ip.Append(" (WIFI)");
     else if (RecalboxSystem::getIpV6WirelessAddress(ip)) ip.Append(" (WIFI)");
+    else if (RecalboxSystem::getIpV4Address(ip)) ip.Append(" (Ethernet)");
+    else if (RecalboxSystem::getIpV6Address(ip)) ip.Append(" (Ethernet)");
 
     if (!ip.empty()) { Mutex::AutoLock lock(mIPGuard); mLastIP = ip; }
     mSender.Send(!ip.empty());
