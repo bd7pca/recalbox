@@ -20,8 +20,9 @@ class CrtRGBJamma : public ICrtInterface
       #ifdef DEBUG
       return true;
       #else
-      return Files::LoadFile(Path(vgaCardConnectedPi4)) == "connected\n"
-                                                        || Files::LoadFile(Path(vgaCardConnectedPi3)) == "connected\n" ;
+      return Files::LoadFile(Path(vgaCard0Connected)) == "connected\n"
+          || Files::LoadFile(Path(vgaCard1Connected)) == "connected\n"
+          || Files::LoadFile(Path(vgaCard2Connected)) == "connected\n" ;
       #endif
     }
 
@@ -51,8 +52,9 @@ class CrtRGBJamma : public ICrtInterface
     bool HasMultiSyncSupport() const override { return true; }
 
   private:
-    static constexpr const char* vgaCardConnectedPi4 = "/sys/class/drm/card1-VGA-1/status";
-    static constexpr const char* vgaCardConnectedPi3 = "/sys/class/drm/card0-VGA-1/status";
+    static constexpr const char* vgaCard0Connected = "/sys/class/drm/card0-VGA-1/status";
+    static constexpr const char* vgaCard1Connected = "/sys/class/drm/card1-VGA-1/status";
+    static constexpr const char* vgaCard2Connected = "/sys/class/drm/card2-VGA-1/status";
 };
 
 

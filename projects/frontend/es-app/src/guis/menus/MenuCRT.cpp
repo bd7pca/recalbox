@@ -24,7 +24,7 @@ MenuCRT::MenuCRT(WindowManager& window, SystemManager& systemManager, const Stri
 void MenuCRT::BuildMenuItems()
 {
   bool isRGBDual = Board::Instance().CrtBoard().GetCrtAdapter() == CrtAdapterType::RGBDual;
-  bool isRGBJamma = Board::Instance().CrtBoard().GetCrtAdapter() == CrtAdapterType::RGBJamma || Board::Instance().CrtBoard().GetCrtAdapter() == CrtAdapterType::RGBJammaV2;
+  bool isRGBJamma = Board::Instance().CrtBoard().GetCrtAdapter() == CrtAdapterType::RGBJamma;
   ICrtInterface::HorizontalFrequency currentScreen = Board::Instance().CrtBoard().GetHorizontalFrequency();
   bool supports120Hz = currentScreen == ICrtInterface::HorizontalFrequency::KHz31 && Board::Instance().CrtBoard().Has120HzSupport();
   bool supports31Khz = currentScreen >= ICrtInterface::HorizontalFrequency::KHz31;
@@ -215,7 +215,6 @@ SelectorEntry<CrtAdapterType>::List MenuCRT::GetDacEntries(bool onlyRgbDual)
   {
     { "Recalbox RGB Dual", CrtAdapterType::RGBDual },
     { "Recalbox RGB Jamma", CrtAdapterType::RGBJamma },
-    { "Recalbox RGB Jamma Proto" , CrtAdapterType::RGBJammaV2 },
     { "VGA666", CrtAdapterType::Vga666 },
     { "RGBPi", CrtAdapterType::RGBPi },
     { "Pi2SCART", CrtAdapterType::Pi2Scart },

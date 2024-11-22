@@ -48,7 +48,12 @@ as release notes for end user on a Recalbox upgrade.
   - add preinstalled game in favorite list or even hide them individually
 - Add support of WiiWares games
 - Move L2/R2 buttons to L1/R1 on Dreamcast if controller doesn't have L2/R2
-- Add priority to HDMI on Recalbox RGB DUAL and JAMMA
+- RGB Dual/Jamma
+  - New CRT mode management with dynamic resolutions
+  - Support for 24kHz on Jamma
+  - Enable retroarch notifications
+  - Add priority to HDMI on Recalbox RGB DUAL and JAMMA
+
 
 ### Fixes
 - Fix hidden and/or empty being shown after some user operations

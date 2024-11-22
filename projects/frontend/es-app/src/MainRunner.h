@@ -561,7 +561,7 @@ class MainRunner
     [[nodiscard]] bool HasJamma() const final
     {
       CrtAdapterType t = Board::Instance().CrtBoard().GetCrtAdapter();
-      return t == CrtAdapterType::RGBJamma || t == CrtAdapterType::RGBJammaV2;
+      return t == CrtAdapterType::RGBJamma;
     }
 
     //! Is in TATE mode?

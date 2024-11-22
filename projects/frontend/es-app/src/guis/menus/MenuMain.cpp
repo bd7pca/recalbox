@@ -53,7 +53,7 @@ void MenuMain::BuildMenuItems()
   // Recalbox RGB Dual menu
   if(Board::Instance().CrtBoard().GetCrtAdapter() == CrtAdapterType::RGBDual)
     AddSubMenu(_("RECALBOX RGB DUAL"), MenuThemeData::MenuIcons::Type::RecalboxRGBDual, (int)Components::RecalboxRGBDual, this, _(MENUMESSAGE_RECALBOXRGBDUAL_HELP_MSG));
-  if(Board::Instance().CrtBoard().GetCrtAdapter() == CrtAdapterType::RGBJamma || Board::Instance().CrtBoard().GetCrtAdapter() == CrtAdapterType::RGBJammaV2)
+  if(Board::Instance().CrtBoard().GetCrtAdapter() == CrtAdapterType::RGBJamma)
     AddSubMenu(_("RECALBOX RGB JAMMA"), MenuThemeData::MenuIcons::Type::RecalboxRGBDual, (int)Components::RecalboxRGBDual, this, _(MENUMESSAGE_RECALBOXRGBDUAL_HELP_MSG));
 
   // Games menu

@@ -22,8 +22,9 @@ class CrtRGBDual : public ICrtInterface
       #ifdef OPTION_RECALBOX_SIMULATE_RRGBD
       return true;
       #else
-      return Files::LoadFile(Path(vgaCardConnectedPi4)) == "connected\n"
-             || Files::LoadFile(Path(vgaCardConnectedPi3)) == "connected\n";
+      return Files::LoadFile(Path(vgaCard0Connected)) == "connected\n"
+             || Files::LoadFile(Path(vgaCard1Connected)) == "connected\n"
+             || Files::LoadFile(Path(vgaCard2Connected)) == "connected\n";
       #endif
     }
 
@@ -57,8 +58,9 @@ class CrtRGBDual : public ICrtInterface
   private:
     static constexpr const char* sRGBDual31khzSwitch = "/sys/devices/platform/recalboxrgbdual/dipswitch-31khz/value";
     static constexpr const char* sRGBDual50hzSwitch = "/sys/devices/platform/recalboxrgbdual/dipswitch-50hz/value";
-    static constexpr const char* vgaCardConnectedPi4 = "/sys/class/drm/card1-VGA-1/status";
-    static constexpr const char* vgaCardConnectedPi3 = "/sys/class/drm/card0-VGA-1/status";
+    static constexpr const char* vgaCard0Connected = "/sys/class/drm/card0-VGA-1/status";
+    static constexpr const char* vgaCard1Connected = "/sys/class/drm/card1-VGA-1/status";
+    static constexpr const char* vgaCard2Connected = "/sys/class/drm/card2-VGA-1/status";
 
     //! Get 31khz switch state on RGB dual board
     static bool GetRGBDual31khzSwitchState() { return Files::LoadFile(Path(sRGBDual31khzSwitch)) == "0\n"; }
