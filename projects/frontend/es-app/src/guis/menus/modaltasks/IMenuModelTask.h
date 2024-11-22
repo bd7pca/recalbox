@@ -15,9 +15,13 @@ class IMenuModalTask : protected GuiWaitLongExecution<inType, outType>
     //! Constructor
     explicit IMenuModalTask(WindowManager& window, const String& titleText, const inType& in)
       : GuiWaitLongExecution<inType, outType>(window, *this)
+      , mTitle(titleText)
+      , mIn(in)
     {
-      GuiWaitLongExecution<inType, outType>::Execute(in, titleText);
     }
+
+    //! Start must be explicity called from whild to avoid constructor race-condition
+    void StartTask() { GuiWaitLongExecution<inType, outType>::Execute(mIn, mTitle); }
 
     //! Execute code here (in its own thread)
     virtual outType TaskExecute(const inType& in) = 0;
@@ -26,6 +30,11 @@ class IMenuModalTask : protected GuiWaitLongExecution<inType, outType>
     virtual void TaskComplete(const outType& out) = 0;
 
   private:
+    //! Title text
+    String mTitle;
+    //! Type in
+    inType mIn;
+
     /*
      * ILongExecution<inType, outType> implementation
      */

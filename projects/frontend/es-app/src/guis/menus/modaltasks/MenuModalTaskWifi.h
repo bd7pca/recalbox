@@ -13,7 +13,9 @@ class MenuModalTaskWIFI : private IMenuModalTask<bool, bool>
     static void CreateWIFITask(WindowManager& window, bool activate)
     {
       // Create new instance
-      window.pushGui(new MenuModalTaskWIFI(window, activate));
+      IMenuModalTask* task = new MenuModalTaskWIFI(window, activate);
+      window.pushGui(task);
+      task->StartTask();
     }
 
   private:

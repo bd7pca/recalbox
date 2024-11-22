@@ -13,7 +13,9 @@ class MenuModalTaskWPS : private IMenuModalTask<bool, bool>
     static void CreateWPS(WindowManager& window, ItemEditable& ssid, ItemEditable& password)
     {
       // Create new instance
-      window.pushGui(new MenuModalTaskWPS(window, ssid, password));
+      IMenuModalTask* task = new MenuModalTaskWPS(window, ssid, password);
+      window.pushGui(task);
+      task->StartTask();
     }
 
   private:
