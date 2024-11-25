@@ -9,7 +9,7 @@
 #include "systems/arcade/ArcadeVirtualSystems.h"
 
 MenuArcade::MenuArcade(WindowManager& window, SystemManager& systemManager, IArcadeGamelistInterface* arcadeInterface)
-  :	Menu(window, _("ARCADE SETTINGS"))
+  :	Menu(window, InheritableContext(), _("ARCADE SETTINGS"))
   , mSystemManager(systemManager)
   , mArcade(arcadeInterface)
 {
@@ -132,8 +132,9 @@ void MenuArcade::MenuMultiChanged(const ItemSelectorBase<String>& item, int id, 
   }
 }
 
-void MenuArcade::SubMenuSelected(int id)
+void MenuArcade::SubMenuSelected(const ItemSubMenu& item, int id)
 {
+  (void)item;
   if ((Components)id == Components::GlobalArcadeSystem)
     mWindow.pushGui(new MenuArcadeAllInOneSystem(mWindow, mSystemManager));
 }

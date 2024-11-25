@@ -6,13 +6,13 @@
 //
 
 #include "MenuSystem.h"
-#include "guis/menus/MenuDiskUsage.h"
+#include "MenuDiskUsage.h"
 #include "guis/MenuMessages.h"
 #include "Upgrade.h"
 #include "MainRunner.h"
 
 MenuSystem::MenuSystem(WindowManager& window, SystemManager& systemManager)
-  : Menu(window, _("SYSTEM SETTINGS"))
+  : Menu(window, InheritableContext(), _("SYSTEM SETTINGS"))
   , mSystemManager(systemManager)
 {
 }
@@ -99,9 +99,9 @@ SelectorEntry<StorageDevices::Device>::List MenuSystem::GetStorageEntries(int& c
 {
   SelectorEntry<StorageDevices::Device>::List list;
 
-  mOriginalStorage = mStorageDevices.GetStorageDevice();
+  mOriginalStorage = mStorageDevices.GetShareDevice();
   int index = 0;
-  for(const StorageDevices::Device& device : mStorageDevices.GetStorageDevices())
+  for(const StorageDevices::Device& device : mStorageDevices.GetShareDevices())
   {
     String display = device.DisplayName;
     if (device.Size != 0)
@@ -192,15 +192,16 @@ void MenuSystem::MenuSingleChanged(const ItemSelectorBase<StorageDevices::Device
   (void)index;
   switch((Components)id)
   {
-    case Components::Storage: mStorageDevices.SetStorageDevice(value); break;
+    case Components::Storage: mStorageDevices.SetShareDevice(value); break;
     case Components::DiskUsage:
     case Components::Culture:
     case Components::Keyboard: break;
   }
 }
 
-void MenuSystem::SubMenuSelected(int id)
+void MenuSystem::SubMenuSelected(const ItemSubMenu& item, int id)
 {
+  (void)item;
   if ((Components)id == Components::DiskUsage)
     mWindow.pushGui(new MenuDiskUsage(mWindow, mSystemManager.GetMountMonitor()));
 }

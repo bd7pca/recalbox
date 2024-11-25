@@ -16,7 +16,7 @@
 #include <utils/locale/LocaleHelper.h>
 
 MenuCRT::MenuCRT(WindowManager& window, SystemManager& systemManager, const String title)
-  : Menu(window, title)
+  : Menu(window, InheritableContext(), title)
   , mSystemManager(systemManager)
 {
 }

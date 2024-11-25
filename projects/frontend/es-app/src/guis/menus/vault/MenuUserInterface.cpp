@@ -15,7 +15,7 @@
 #include "guis/menus/base/ItemSlider.h"
 
 MenuUserInterface::MenuUserInterface(WindowManager& window, SystemManager& systemManager, const IGlobalVariableResolver& resolver)
-  : Menu(window, _("UI SETTINGS"))
+  : Menu(window, InheritableContext(), _("UI SETTINGS"))
   , mResolver(resolver)
   , mSystemManager(systemManager)
   , mBrightness(nullptr)
@@ -90,8 +90,9 @@ void MenuUserInterface::Update(int deltaTime)
   }
 }
 
-void MenuUserInterface::SubMenuSelected(int id)
+void MenuUserInterface::SubMenuSelected(const ItemSubMenu& item, int id)
 {
+  (void)item;
   switch((Components)id)
   {
     case Components::ScreenSaver: mWindow.pushGui(new MenuScreensavers(mWindow, mSystemManager)); break;

@@ -6,8 +6,8 @@
 //
 #pragma once
 
-#include <guis/menus/base/Menu.h>
-#include <guis/menus/base/ISwitchChanged.h>
+#include "guis/menus/base/Menu.h"
+#include "guis/menus/base/ISwitchChanged.h"
 
 // Forward declaration
 class SystemManager;
@@ -45,7 +45,7 @@ class MenuVirtualSystems : public Menu
      * ISubMenuSelected implementation
      */
 
-    void SubMenuSelected(int id) final;
+    void SubMenuSelected(const ItemSubMenu& item, int id) final;
 
     /*
      * ISwitchChanged implementation

@@ -15,8 +15,8 @@ class IMenuModalTask : protected GuiWaitLongExecution<inType, outType>
     //! Constructor
     explicit IMenuModalTask(WindowManager& window, const String& titleText, const inType& in)
       : GuiWaitLongExecution<inType, outType>(window, *this)
-      , mTitle(titleText)
       , mIn(in)
+      , mTitle(titleText)
     {
     }
 
@@ -29,11 +29,13 @@ class IMenuModalTask : protected GuiWaitLongExecution<inType, outType>
     //! Get result (synchronized with main thread)
     virtual void TaskComplete(const outType& out) = 0;
 
+  protected:
+    //! Type in
+    const inType mIn;
+
   private:
     //! Title text
     String mTitle;
-    //! Type in
-    inType mIn;
 
     /*
      * ILongExecution<inType, outType> implementation

@@ -19,6 +19,7 @@
 #include <guis/menus/base/ItemSwitch.h>
 #include <guis/menus/base/ItemAction.h>
 #include <guis/menus/base/ItemEditable.h>
+#include <guis/menus/base/ItemSubMenu.h>
 #include <systems/SystemManager.h>
 #include <patreon/PatronInfo.h>
 
@@ -138,20 +139,21 @@ bool MenuBuilder::EvaluateIdentifier(const String& identifier)
   if (identifier == "vga"         ) return mResolver.IsVGA();
   if (identifier == "hd"          ) return mResolver.IsHD();
   if (identifier == "fhd"         ) return mResolver.IsFHD();
-  if (identifier == "virtual"     ) return mProvider.System() != nullptr ? mProvider.System()->IsVirtual() : false;
-  if (identifier == "arcade"      ) return mProvider.System() != nullptr ? mProvider.System()->IsArcade() : false;
-  if (identifier == "port"        ) return mProvider.System() != nullptr ? mProvider.System()->IsPorts() : false;
-  if (identifier == "console"     ) return mProvider.System() != nullptr ? mProvider.System()->Descriptor().Type() == SystemDescriptor::SystemType::Console : false;
-  if (identifier == "handheld"    ) return mProvider.System() != nullptr ? mProvider.System()->Descriptor().Type() == SystemDescriptor::SystemType::Handheld : false;
-  if (identifier == "computer"    ) return mProvider.System() != nullptr ? mProvider.System()->Descriptor().Type() == SystemDescriptor::SystemType::Computer : false;
-  if (identifier == "fantasy"     ) return mProvider.System() != nullptr ? mProvider.System()->Descriptor().Type() == SystemDescriptor::SystemType::Fantasy : false;
-  if (identifier == "engine"      ) return mProvider.System() != nullptr ? mProvider.System()->Descriptor().Type() == SystemDescriptor::SystemType::Engine : false;
-  if (identifier == "favorite"    ) return mProvider.System() != nullptr ? mProvider.System()->IsFavorite() : false;
-  if (identifier == "lastplayed"  ) return mProvider.System() != nullptr ? mProvider.System()->IsLastPlayed() : false;
+  if (identifier == "virtual"     ) return Context().HasSystem() ? Context().System()->IsVirtual() : false;
+  if (identifier == "arcade"      ) return Context().HasSystem() ? Context().System()->IsArcade() : false;
+  if (identifier == "port"        ) return Context().HasSystem() ? Context().System()->IsPorts() : false;
+  if (identifier == "console"     ) return Context().HasSystem() ? Context().System()->Descriptor().Type() == SystemDescriptor::SystemType::Console : false;
+  if (identifier == "handheld"    ) return Context().HasSystem() ? Context().System()->Descriptor().Type() == SystemDescriptor::SystemType::Handheld : false;
+  if (identifier == "computer"    ) return Context().HasSystem() ? Context().System()->Descriptor().Type() == SystemDescriptor::SystemType::Computer : false;
+  if (identifier == "fantasy"     ) return Context().HasSystem() ? Context().System()->Descriptor().Type() == SystemDescriptor::SystemType::Fantasy : false;
+  if (identifier == "engine"      ) return Context().HasSystem() ? Context().System()->Descriptor().Type() == SystemDescriptor::SystemType::Engine : false;
+  if (identifier == "favorite"    ) return Context().HasSystem() ? Context().System()->IsFavorite() : false;
+  if (identifier == "lastplayed"  ) return Context().HasSystem() ? Context().System()->IsLastPlayed() : false;
   if (identifier == "bartop"      ) return mResolver.IsBartopModeOrHigher();
   if (identifier == "nomenu"      ) return mResolver.IsNoMenuMode();
   // All direct accesses below MUST be moved into the global resolver interface
   if (identifier == "kodi"        ) return mConf.GetKodiEnabled();
+  if (identifier == "kodiexists"  ) return RecalboxSystem::kodiExists();
   if (identifier == "shutdownmenu") return Case::CurrentCase().CanShutdownFromMenu();
   if (identifier == "extradevices") return mProvider.SystemManager().GetMountMonitor().AllMountPoints().size() > 1;
   if (identifier == "patron"      ) return PatronInfo::Instance().IsPatron();
@@ -163,6 +165,8 @@ bool MenuBuilder::EvaluateIdentifier(const String& identifier)
   if (identifier == "pi5board"    ) return ({ BoardType t = Board::Instance().GetBoardType(); t == BoardType::Pi5; });
   if (identifier == "vulkan"      ) return Board::Instance().HasVulkanSupport();
   if (identifier == "brightness"  ) return Board::Instance().HasBrightnessSupport();
+  if (identifier == "handheld"    ) return Board::Instance().IsHandheldSystem();
+  if (identifier == "homesystem"  ) return Board::Instance().IsHomeSystem();
 
   { LOGT(LogDebug) << "[Theme] Unknown identifier " << identifier << ". False evaluation assumed."; }
   return false;
@@ -177,17 +181,17 @@ void MenuBuilder::BuildMenuItems()
     {
       case ItemDefinition::ItemCategory::SubMenu:
       {
-        // Get sub menu numeric id & definition
-        int intID = 0;
-        MenuDefinition* menu = mProvider.SubmenuIntegerIDFromStringID(item.MenuId(), intID);
-        if (menu == nullptr) { LOG(LogError) << "[MenuProvider] Unknown submenu identifier '" << item.MenuId() << "' in menu captioned " << mDefinition.mCaption; break; }
         // Condition?
-        if (!menu->mCondition.empty() && !SimpleExpressionEvaluator(*this).Evaluate(menu->mCondition)) break;
-        // Ok, create
-        if (menu->mIcon != MenuThemeData::MenuIcons::Type::Unknown)
-          AddSubMenu(_S(menu->mCaption), menu->mIcon, intID, &mProvider, _S(menu->mHelp), mProvider.IsMenuUnselectable(item.MenuId()), _S(menu->mUnselectableHelp));
-        else
-          AddSubMenu(_S(menu->mCaption), intID, &mProvider, _S(menu->mHelp), mProvider.IsMenuUnselectable(item.MenuId()), _S(menu->mUnselectableHelp));
+        if (item.HasCondition() && !SimpleExpressionEvaluator(*this).Evaluate(item.Condition())) break;
+        // Custom create?
+        if (!AddCustomSubMenu(item))
+        {
+          ItemSubMenu* submenu = (item.Icon() != MenuThemeData::MenuIcons::Type::Unknown) ?
+                                 Menu::AddSubMenu(item.Caption(this), item.Icon(), (int)item.MenuType(), &mProvider, item.Help(), mProvider.IsMenuUnselectable(item.MenuType()), item.UnselectableHelp()) :
+                                 Menu::AddSubMenu(item.Caption(this), (int)item.MenuType(), &mProvider, item.Help(), mProvider.IsMenuUnselectable(item.MenuType()), item.UnselectableHelp());
+          // Merge context
+          submenu->MergeContext(Context());
+        }
         break;
       }
       case ItemDefinition::ItemCategory::Item:
@@ -216,6 +220,78 @@ void MenuBuilder::BuildMenuItems()
       task->TaskStart();
 }
 
+void MenuBuilder::MenuItemShow(ItemBase& item)
+{
+  // Refresh system option submenu
+  if (item.IsSubMenu() && (MenuContainerType)item.Identifier() == MenuContainerType::AdvancedEmulatorOptionsList)
+    item.ChangeLabel(mProvider.SystemNameWithEmulator(item.Context().System()));
+}
+
+bool MenuBuilder::AddCustomSubMenu(const ItemDefinition& subMenuItem)
+{
+  switch(subMenuItem.MenuType())
+  {
+    case MenuContainerType::StorageDevice:
+    {
+      for(const StorageDevices::Device& device : mProvider.StorageDevices().GetStorageDevices())
+      {
+        String p1;
+        switch(device.Type)
+        {
+          case StorageDevices::Types::Internal: continue;
+          case StorageDevices::Types::Ram: continue;
+          case StorageDevices::Types::Network: continue;
+          case StorageDevices::Types::External: p1 = device.DisplayableName(); break;
+        }
+        AddSubMenu(subMenuItem, false)->MergeContext(Context())
+                                      .MergeContext(InheritableContext(&device))
+                                      .ReplaceParameters(p1);
+      }
+      return true;
+    }
+    case MenuContainerType::AdvancedEmulatorOptionsList:
+    {
+      for(SystemData* system : mProvider.SystemManager().VisibleSystemList())
+        AddSubMenu(subMenuItem, false)->MergeContext(Context())
+                                      .MergeContext(InheritableContext(system))
+                                      .ReplaceParameters(mProvider.SystemNameWithEmulator(system));
+      return true;
+    }
+    case MenuContainerType::Main:
+    case MenuContainerType::SystemSettings:
+    case MenuContainerType::StorageList:
+    case MenuContainerType::Update:
+    case MenuContainerType::Controllers:
+    case MenuContainerType::RRGBD:
+    case MenuContainerType::Jamma:
+    case MenuContainerType::UI:
+    case MenuContainerType::Screensaver:
+    case MenuContainerType::Theme:
+    case MenuContainerType::PopupSettings:
+    case MenuContainerType::GameFilters:
+    case MenuContainerType::Lists:
+    case MenuContainerType::InGame:
+    case MenuContainerType::NetplayPasswords:
+    case MenuContainerType::Arcade:
+    case MenuContainerType::Tate:
+    case MenuContainerType::Advanced:
+    case MenuContainerType::BootSettings:
+    case MenuContainerType::VirtualSystems:
+    case MenuContainerType::Resolutions:
+    case MenuContainerType::AdvancedEmulatorOptions:
+    case MenuContainerType::Kodi:
+    case MenuContainerType::Sound:
+    case MenuContainerType::Network:
+    case MenuContainerType::Scraper:
+    case MenuContainerType::Download:
+    case MenuContainerType::Gamelist:
+    case MenuContainerType::Quit:
+    case MenuContainerType::ChooseKodiLobby: break;
+    case MenuContainerType::_Error_: { LOG(LogFatal) << "[MenuBuilder] Pretty impossible to see this eror :)"; }
+  }
+  return false;
+}
+
 void MenuBuilder::AddItem(const ItemDefinition& item)
 {
   bool isBeta =
@@ -232,12 +308,12 @@ void MenuBuilder::AddItem(const ItemDefinition& item)
     case MenuItemType::RecalboxVersion: { AddText(item, mProvider.GetVersionString()); break; }
     case MenuItemType::UsedShare:
     {
-      const StorageDevices::Device& share = mProvider.StorageDevices().GetStorageDevices().front();
+      const StorageDevices::Device& share = mProvider.StorageDevices().GetShareDevices().front();
       String text = _S((_F("{0} free of {1}") / share.HumanFree() / share.HumanSize())());
       AddBar(item, text, (float)share.Free / (float)share.Size, false);
       break;
     }
-    case MenuItemType::StorageDevice:
+    case MenuItemType::ShareDevice:
     {
       // Storage device
       int currentIndex = 0;
@@ -374,99 +450,160 @@ void MenuBuilder::AddItem(const ItemDefinition& item)
     case MenuItemType::ArcadeAggregateEnable: { AddSwitch(item, mConf.GetCollectionArcade(), false); break; }
     case MenuItemType::ArcadeAggregateNeoGeo: { AddSwitch(item, mConf.GetCollectionArcadeNeogeo(), false); break; }
     case MenuItemType::ArcadeAggregateOriginal: { AddSwitch(item, mConf.GetCollectionArcadeHideOriginals(), false); break; }
+    case MenuItemType::BootOnKodi: { AddSwitch(item, mConf.GetKodiAtStartup(), false); break; }
+    case MenuItemType::BootDoNotScan: { AddSwitch(item, mConf.GetStartupGamelistOnly(), false); break; }
+    case MenuItemType::AllowBootOnGame: { AddSwitch(item, mConf.GetAutorunEnabled(), false); break; }
+    case MenuItemType::BootOnSystem: { AddList<String>(item, mProvider.GetBootSystemEntries(), mConf.GetStartupSelectedSystem(), SystemManager::sFavoriteSystemShortName, false); break; }
+    case MenuItemType::BootOnGamelist: { AddSwitch(item, mConf.GetStartupStartOnGamelist(), false); break; }
+    case MenuItemType::BootShowVideo: { AddSwitch(item, mConf.GetSplashEnabled(), false); break; }
+    case MenuItemType::HideSystemView: { AddSwitch(item, mConf.GetStartupHideSystemView(), false); break; }
+    case MenuItemType::VirtualAllGames: { AddSwitch(item, mConf.GetCollectionAllGames(), false); break; }
+    case MenuItemType::VirtualMultiplayer: { AddSwitch(item, mConf.GetCollectionMultiplayer(), false); break; }
+    case MenuItemType::VirtualLastPlayed: { AddSwitch(item, mConf.GetCollectionLastPlayed(), false); break; }
+    case MenuItemType::VirtualLightgun: { AddSwitch(item, mConf.GetCollectionLightGun(), false); break; }
+    case MenuItemType::VirtualPorts: { AddSwitch(item, mConf.GetCollectionPorts(), false); break;}
+    case MenuItemType::VirtualPerGenre: { AddMultiList<GameGenres>(item, mProvider.GetGameGenreEntries(), false); break; }
+    case MenuItemType::AdvDebugLogs: { AddSwitch(item, mConf.GetDebugLogs(), false); break; }
+    case MenuItemType::AdvShowFPS: { AddSwitch(item, mConf.GetGlobalShowFPS(), false); break; }
+    case MenuItemType::ResolutionGlobal: { AddList<String>(item, mProvider.GetGlobalResolutionEntries(), mConf.GetGlobalVideoMode(), ResolutionAdapter().DefaultResolution().ToString(), false); break; }
+    case MenuItemType::ResolutionFrontEnd: { AddList<String>(item, mProvider.GetResolutionEntries(), mConf.GetEmulationstationVideoMode(), String::Empty, false); break; }
+    case MenuItemType::ResolutionEmulators:
+    {
+      SelectorEntry<String>::List resolutions = mProvider.GetResolutionEntries();
+      for(SystemData* system : mProvider.VisibleSystems())
+        AddList<String>(item, resolutions, mConf.GetSystemVideoModeNoDefault(*system), String::Empty, false, true)->ReplaceParameters(system->FullName()).MergeContext(InheritableContext(system));
+      break;
+    }
+    case MenuItemType::DeviceFreeSpace: { AddBar(item, (_F("{0} FREE") / Context().Device()->HumanFree())(), 1.0f - (float)((double)Context().Device()->Free / (double)Context().Device()->Size), false); break; }
+    case MenuItemType::DeviceName: { AddText(item, Context().Device()->DisplayableShortName())->Parent().SetTitle(Context().Device()->DisplayableShortName()); break; }
+    case MenuItemType::DeviceFS: { AddText(item, Context().Device()->FileSystem); break; }
+    case MenuItemType::DeviceNetworkAccess: { AddText(item, Context().Device()->MountPoint.empty() ? _("NO ACCESS") : String("\\\\RECALBOX\\share\\externals\\").Append(Path(Context().Device()->MountPoint).Filename())); break; }
+    case MenuItemType::DeviceUsable: { AddText(item, Context().Device()->IsNTFS() ? _("YES, BUT NOT RECOMMENDED") : Context().Device()->RecalboxCompatible() ? _("YES") : _("NO")); break; }
+    case MenuItemType::DeviceInitialize:
+    {
+      bool alreadyInitialized = mProvider.SystemManager().HasRomStructure(Path(Context().Device()->MountPoint));
+      AddAction(item, _("INITIALIZE!"), true, !(Context().Device()->RecalboxCompatible() && !alreadyInitialized)); break;
+    }
+    case MenuItemType::WebManagerEnable: { AddSwitch(item, mConf.GetSystemManagerEnabled(), false); break; }
+    case MenuItemType::FactoryReset: { AddAction(item, _("RESET!"), true, false); break; }
+    case MenuItemType::Overclock: { AddList<Overclocking::Overclock>(item, mProvider.GetOverclockEntries(), mProvider.Overclocking().GetCurrentOverclock(), mProvider.Overclocking().NoOverclock(), false); break; }
+    case MenuItemType::PerSystemEmulator: { String emulatorAndCore; String defaultEmulatorAndCore; AddList(item, mProvider.GetEmulatorEntries(Context().System(), emulatorAndCore, defaultEmulatorAndCore), emulatorAndCore, defaultEmulatorAndCore, false); break; }
+    case MenuItemType::PerSystemRatio: { AddList(item, mProvider.GetRatioEntries(), mConf.GetSystemRatio(*Context().System()), String::Empty, false); break; }
+    case MenuItemType::PerSystemSmooth: { AddSwitch(item, mConf.GetSystemSmooth(*Context().System()),false); break; }
+    case MenuItemType::PerSystemRewind: { AddSwitch(item, mConf.GetSystemRewind(*Context().System()), false); break; }
+    case MenuItemType::PerSystemAutoLoadSave: { AddSwitch(item, mConf.GetSystemAutoSave(*Context().System()), false); break; }
+    case MenuItemType::PerSystemShaderSet: { AddList(item, mProvider.GetShadersEntries(), mConf.GetSystemShaders(*Context().System()), String::Empty, false); break; }
+    case MenuItemType::PerSystemShaders: { AddList(item, mProvider.GetShaderPresetsEntries(), mConf.GetSystemShaderSet(*Context().System()), String("none"), false); break; }
+    case MenuItemType::BootloaderUpdate: { AddAction(item, _("UPDATE!"), true, false); break; }
     case MenuItemType::_Error_:
-    default: { LOG(LogError) << "[MenuProvider] Cannot create menu item: " << (int)item.Type(); break; }
+    default: { LOG(LogFatal) << "[MenuProvider] Cannot create menu item: " << (int)item.Type(); break; }
   }
 }
 
-void MenuBuilder::CheckDuplicate(const ItemDefinition& item)
+/*
+ * Following method store & check menu items
+ * Most of the menu items need to be singletons and are so checked against duplication
+ * However some contextualized items **are** duplicated and reconized only by their context
+ * Such items do not need to be checked and are not stored in type => item map so that they cannot be retrieved
+ * later using their identifier.
+ */
+
+void MenuBuilder::CheckDuplicate(const ItemDefinition& item, bool acceptDuplicates)
 {
-  if (mItemsTypes.contains(item.Type()))
-    { LOG(LogFatal) << "[MenuBuildert] Item of type " << (int)item.Type() << " captionned '" << item.RawCaption() << "' is duplicated in current menu!"; }
+  if (!acceptDuplicates)
+   if (mItemsTypes.contains(item.Type()))
+      { LOG(LogFatal) << "[MenuBuildert] Item of type " << (int)item.Type() << " captionned '" << item.RawCaption() << "' is duplicated in current menu!"; }
 }
 
-ItemText* MenuBuilder::AddText(const ItemDefinition& item, const String& text)
+ItemText* MenuBuilder::AddText(const ItemDefinition& item, const String& text, bool acceptDuplicates)
 {
-  CheckDuplicate(item);
+  CheckDuplicate(item, acceptDuplicates);
   ItemText* object = Menu::AddText(item.Caption(this), text, item.Help());
   mItemsLinks[object] = &item;
-  mItemsTypes[item.Type()] = object;
+  if (!acceptDuplicates) mItemsTypes[item.Type()] = object;
   return object;
 }
 
-ItemBar* MenuBuilder::AddBar(const ItemDefinition& item, const String& text, float ratio, bool grayed)
+ItemBar* MenuBuilder::AddBar(const ItemDefinition& item, const String& text, float ratio, bool grayed, bool acceptDuplicates)
 {
-  CheckDuplicate(item);
+  CheckDuplicate(item, acceptDuplicates);
   ItemBar* object = Menu::AddBar(item.Caption(this), text, ratio, item.Help(), grayed, item.UnselectableHelp());
   mItemsLinks[object] = &item;
-  mItemsTypes[item.Type()] = object;
+  if (!acceptDuplicates) mItemsTypes[item.Type()] = object;
   return object;
 }
 
-ItemAction* MenuBuilder::AddAction(const ItemDefinition& item, const String& action, bool positive, bool grayed)
+ItemAction* MenuBuilder::AddAction(const ItemDefinition& item, const String& action, bool positive, bool grayed, bool acceptDuplicates)
 {
-  CheckDuplicate(item);
+  CheckDuplicate(item, acceptDuplicates);
   ItemAction* object = Menu::AddAction(item.Icon(), item.Caption(this), _S(action), (int)item.Type(), positive, &mProvider, item.Help(), grayed, item.UnselectableHelp());
   mItemsLinks[object] = &item;
-  mItemsTypes[item.Type()] = object;
+  if (!acceptDuplicates) mItemsTypes[item.Type()] = object;
   return object;
 }
 
-ItemSwitch* MenuBuilder::AddSwitch(const ItemDefinition& item, bool state, bool grayed)
+ItemSwitch* MenuBuilder::AddSwitch(const ItemDefinition& item, bool state, bool grayed, bool acceptDuplicates)
 {
-  CheckDuplicate(item);
+  CheckDuplicate(item, acceptDuplicates);
   ItemSwitch* object = Menu::AddSwitch(item.Caption(this), state, (int)item.Type(), &mProvider, item.Help(), grayed, item.UnselectableHelp());
   mItemsLinks[object] = &item;
-  mItemsTypes[item.Type()] = object;
+  if (!acceptDuplicates) mItemsTypes[item.Type()] = object;
   return object;
 }
 
-ItemEditable* MenuBuilder::AddEditor(const ItemDefinition& item, const String& editTitle, const String& text, bool masked, bool grayed)
+ItemEditable* MenuBuilder::AddEditor(const ItemDefinition& item, const String& editTitle, const String& text, bool masked, bool grayed, bool acceptDuplicates)
 {
-  CheckDuplicate(item);
+  CheckDuplicate(item, acceptDuplicates);
   ItemEditable* object = AddEditable(editTitle, item.Caption(this), text, (int)item.Type(), &mProvider, item.Help(), masked, grayed, item.UnselectableHelp());
   mItemsLinks[object] = &item;
-  mItemsTypes[item.Type()] = object;
+  if (!acceptDuplicates) mItemsTypes[item.Type()] = object;
   return object;
 }
 
-ItemEditable* MenuBuilder::AddEditor(const ItemDefinition& item, const String& text, bool masked, bool grayed)
+ItemEditable* MenuBuilder::AddEditor(const ItemDefinition& item, const String& text, bool masked, bool grayed, bool acceptDuplicates)
 {
-  CheckDuplicate(item);
+  CheckDuplicate(item, acceptDuplicates);
   ItemEditable* object = AddEditable(item.Caption(this), text, (int)item.Type(), &mProvider, item.Help(), masked, grayed, item.UnselectableHelp());
   mItemsLinks[object] = &item;
-  mItemsTypes[item.Type()] = object;
+  if (!acceptDuplicates) mItemsTypes[item.Type()] = object;
   return object;
 }
 
 ItemSlider*
 MenuBuilder::AddSlider(const ItemDefinition& item, float min, float max, float inc, float value, float defaultvalue,
-                       const String& suffix, bool grayed)
+                       const String& suffix, bool grayed, bool acceptDuplicates)
 {
-  CheckDuplicate(item);
+  CheckDuplicate(item, acceptDuplicates);
   ItemSlider* object = Menu::AddSlider(item.Caption(this), min, max, inc, value, defaultvalue, suffix, (int)item.Type(), &mProvider, item.Help(), grayed, item.UnselectableHelp());
   mItemsLinks[object] = &item;
-  mItemsTypes[item.Type()] = object;
+  if (!acceptDuplicates) mItemsTypes[item.Type()] = object;
+  return object;
+}
+
+ItemSubMenu* MenuBuilder::AddSubMenu(const ItemDefinition& item, bool grayed)
+{
+  // Menu item are duplicable by default, and they are not stored.
+  ItemSubMenu* object = Menu::AddSubMenu(item.Caption(this), (int)item.MenuType(), &mProvider, item.Help(), grayed, item.UnselectableHelp());
   return object;
 }
 
 template<class T>
-ItemSelector<T>* MenuBuilder::AddList(const ItemDefinition& item, const SelectorEntry<T>::List& values, const T& value, const T& defaultValue, bool grayed)
+ItemSelector<T>* MenuBuilder::AddList(const ItemDefinition& item, const SelectorEntry<T>::List& values, const T& value, const T& defaultValue, bool grayed, bool acceptDuplicates)
 {
-  CheckDuplicate(item);
+  CheckDuplicate(item, acceptDuplicates);
   ItemSelector<T>* object = Menu::AddList<T>(item.Caption(this), (int)item.Type(), &mProvider, values, value, defaultValue, item.Help(), grayed, item.UnselectableHelp());
   mItemsLinks[object] = &item;
-  mItemsTypes[item.Type()] = object;
+  if (!acceptDuplicates) mItemsTypes[item.Type()] = object;
   return object;
 }
 
 template<class T>
-ItemSelector<T>* MenuBuilder::AddMultiList(const ItemDefinition& item, const SelectorEntry<T>::List& values, bool grayed)
+ItemSelector<T>* MenuBuilder::AddMultiList(const ItemDefinition& item, const SelectorEntry<T>::List& values, bool grayed, bool acceptDuplicates)
 {
-  CheckDuplicate(item);
+  CheckDuplicate(item, acceptDuplicates);
   ItemSelector<T>* object = Menu::AddMultiList<T>(item.Caption(this), (int)item.Type(), &mProvider, values, item.Help(), grayed, item.UnselectableHelp());
   mItemsLinks[object] = &item;
-  mItemsTypes[item.Type()] = object;
+  if (!acceptDuplicates) mItemsTypes[item.Type()] = object;
   return object;
 }
 

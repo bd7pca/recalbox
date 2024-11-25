@@ -13,7 +13,7 @@
 #include <guis/menus/base/ItemSlider.h>
 
 MenuSound::MenuSound(WindowManager& window)
-  : Menu(window, _("SOUND SETTINGS"))
+  : Menu(window, InheritableContext(), _("SOUND SETTINGS"))
 {
 }
 
@@ -135,8 +135,9 @@ void MenuSound::MenuSliderMoved(int id, float value)
   }
 }
 
-void MenuSound::SubMenuSelected(int id)
+void MenuSound::SubMenuSelected(const ItemSubMenu& item, int id)
 {
+  (void)item;
   switch((Components)id)
   {
     case Components::Volume:

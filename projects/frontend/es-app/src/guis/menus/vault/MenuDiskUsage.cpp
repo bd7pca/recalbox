@@ -6,10 +6,10 @@
 //
 
 #include "MenuDiskUsage.h"
-#include <guis/menus/base/ItemBar.h>
+#include "guis/menus/base/ItemBar.h"
 
 MenuDiskUsage::MenuDiskUsage(WindowManager& window, MountMonitor& mountMonitor)
-  : Menu(window, _("DISK USAGE (FREE/TOTAL)"))
+  : Menu(window, InheritableContext(), _("DISK USAGE (FREE/TOTAL)"))
   , mMountMonitor(mountMonitor)
 {
 }

@@ -8,7 +8,7 @@
 #include "guis/MenuMessages.h"
 
 MenuGameFilters::MenuGameFilters(WindowManager& window, SystemManager& systemManager)
-  :	Menu(window, _("GAME FILTERS"))
+  :	Menu(window, InheritableContext(), _("GAME FILTERS"))
   , mSystemManager(systemManager)
 {
 }

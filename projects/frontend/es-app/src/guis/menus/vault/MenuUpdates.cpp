@@ -13,7 +13,7 @@
 #include "patreon/PatronInfo.h"
 
 MenuUpdates::MenuUpdates(WindowManager& window)
-  : Menu(window, _("UPDATES"))
+  : Menu(window, InheritableContext(), _("UPDATES"))
 {
 }
 
@@ -67,8 +67,9 @@ void MenuUpdates::MenuSwitchChanged(const ItemSwitch& item, bool& status, int id
     RecalboxConf::Instance().SetUpdatesEnabled(status).Save();
 }
 
-void MenuUpdates::SubMenuSelected(int id)
+void MenuUpdates::SubMenuSelected(const ItemSubMenu& item, int id)
 {
+  (void)item;
   Upgrade& upgrade = Upgrade::Instance();
   if ((Components) id == Components::Changelog)
   {

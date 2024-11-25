@@ -14,7 +14,7 @@
 #include "guis/menus/base/ItemEditable.h"
 
 MenuNetwork::MenuNetwork(WindowManager& window)
-  : Menu(window, _("NETWORK SETTINGS"))
+  : Menu(window, InheritableContext(), _("NETWORK SETTINGS"))
   , mSender(*this)
   , mFillingList(false)
   , mNeedBackup(false)

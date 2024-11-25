@@ -11,7 +11,7 @@
 #include <utils/locale/LocaleHelper.h>
 
 MenuSoundPair::MenuSoundPair(WindowManager& window, const String::List& deviceList)
-  : Menu(window, _("PAIR A BLUETOOTH AUDIO DEVICE"))
+  : Menu(window, InheritableContext(), _("PAIR A BLUETOOTH AUDIO DEVICE"))
   , mDevices(deviceList)
 {
 }

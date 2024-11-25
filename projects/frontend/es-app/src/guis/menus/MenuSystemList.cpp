@@ -11,7 +11,7 @@
 #include <guis//menus/base/ItemSubMenu.h>
 
 MenuSystemList::MenuSystemList(WindowManager& window, SystemManager& systemManager)
-  : Menu(window, _("ADVANCED EMULATOR CONFIGURATION"))
+  : Menu(window, InheritableContext(), _("ADVANCED EMULATOR CONFIGURATION"))
   , mSystemManager(systemManager)
 {
 }
@@ -26,8 +26,9 @@ void MenuSystemList::BuildMenuItems()
   onShow();
 }
 
-void MenuSystemList::SubMenuSelected(int id)
+void MenuSystemList::SubMenuSelected(const ItemSubMenu& item, int id)
 {
+  (void)item;
   SystemData& system = *mSystemManager.AllSystems()[id];
   MenuSystemConfiguration::AdvancedMenuOptions options = MenuSystemConfiguration::AdvancedMenuOptions::All;
   if (Board::Instance().CrtBoard().IsCrtAdapterAttached())

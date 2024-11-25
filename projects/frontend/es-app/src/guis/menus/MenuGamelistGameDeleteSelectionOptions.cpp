@@ -6,7 +6,7 @@
 #include <guis/GuiMsgBox.h>
 
 MenuGamelistGameDeleteSelectionOptions::MenuGamelistGameDeleteSelectionOptions(WindowManager& window, ISimpleGameListView& view, FileData& game)
-  : Menu(window, _("SELECT FILES TO DELETE"), GetFooter(game))
+  : Menu(window, InheritableContext(), _("SELECT FILES TO DELETE"), GetFooter(game))
   , mView(view)
   , mGame(game)
 {

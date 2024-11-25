@@ -11,7 +11,7 @@ MenuSoftpatchingLauncher::MenuSoftpatchingLauncher(WindowManager& window,
                                                    std::vector<Path>&& patches,
                                                    int lastChoice,
                                                    ISoftPatchingNotifier* notifier)
-  : Menu(window, _("SOFTPATCHING"), GetFooter(game))
+  : Menu(window, InheritableContext(), _("SOFTPATCHING"), GetFooter(game))
   , mNotifier(notifier)
   , mGame(game)
   , mPatches(patches)

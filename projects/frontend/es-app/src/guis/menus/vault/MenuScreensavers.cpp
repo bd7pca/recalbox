@@ -7,7 +7,7 @@
 #include "guis/MenuMessages.h"
 
 MenuScreensavers::MenuScreensavers(WindowManager& window, SystemManager& systemManager)
-  : Menu(window, _("SCREENSAVER"))
+  : Menu(window, InheritableContext(), _("SCREENSAVER"))
   , mSystemManager(systemManager)
 {
 }

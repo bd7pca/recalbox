@@ -12,7 +12,7 @@
 #include <emulators/run/GameRunner.h>
 
 MenuSwitchKodiNetplay::MenuSwitchKodiNetplay(WindowManager& window, SystemManager& systemManager)
-  : Menu(window, _("KODI/NETPLAY"))
+  : Menu(window, InheritableContext(), _("KODI/NETPLAY"))
   , mSystemManager(systemManager)
 {
 }
@@ -26,8 +26,9 @@ void MenuSwitchKodiNetplay::BuildMenuItems()
   AddSubMenu("\uF1c4 " + _("NETPLAY LOBBY"), (int)Components::Netplay, this);
 }
 
-void MenuSwitchKodiNetplay::SubMenuSelected(int id)
+void MenuSwitchKodiNetplay::SubMenuSelected(const ItemSubMenu& item, int id)
 {
+  (void)item;
   switch((Components)id)
   {
     case Components::Kodi:

@@ -8,11 +8,11 @@
 #include "MenuResolutionByEmulator.h"
 #include "guis/MenuMessages.h"
 #include "ResolutionAdapter.h"
-#include "MenuTools.h"
-#include <systems/SystemManager.h>
+#include "guis/menus/MenuTools.h"
+#include "systems/SystemManager.h"
 
 MenuResolutionByEmulator::MenuResolutionByEmulator(WindowManager& window, SystemManager& systemManager)
-  : Menu(window, _("SYSTEM RESOLUTIONS"))
+  : Menu(window, InheritableContext(), _("SYSTEM RESOLUTIONS"))
   , mSystemManager(systemManager)
 {
 }

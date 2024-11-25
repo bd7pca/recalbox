@@ -6,7 +6,7 @@
 #include <views/ViewController.h>
 
 MenuTate::MenuTate(WindowManager& window, SystemManager& systemManager)
-  : Menu(window, _("TATE SETTINGS"))
+  : Menu(window, InheritableContext(), _("TATE SETTINGS"))
   , mSystemManager(systemManager)
   , mOriginalTateEnabled(RecalboxConf::Instance().GetCollectionTate())
   , mOriginalGamesRotation(RotationUtils::FromUint(RecalboxConf::Instance().GetTateGameRotation()))

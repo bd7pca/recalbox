@@ -7,7 +7,7 @@
 #include "guis/MenuMessages.h"
 
 MenuThemeConfiguration::MenuThemeConfiguration(WindowManager& window, const String& themeName)
-  : Menu(window, _("THEME CONFIGURATION"))
+  : Menu(window, InheritableContext(), _("THEME CONFIGURATION"))
   , mThemeName(themeName)
 {
 }

@@ -21,15 +21,15 @@ class ItemDefinition
     };
 
   private:
-    const ItemCategory mType;             //!< Type
-    const MenuItemType mItemType;         //!< Item type
     const String mCaption;                //!< Item/SubMenu/Header caption
     const String mCaptionIf;              //!< Conditional override captions
     const String mHelp;                   //!< Item/SubMenu regular help
     const String mUnselectableHelp;       //!< Item/SubMenu unselectable help
-    const String mMenuId;                 //!< Submenu identifier
     const String mCondition;              //!< Dynamic condition
     MenuThemeData::MenuIcons::Type mIcon; //!< Icon
+    const ItemCategory mType;             //!< Type
+    const MenuItemType mItemType;         //!< Item type
+    const MenuContainerType mMenuType;    //!< Submenu identifier
     bool mReboot;                         //!< Must reboot on item change ?
     bool mRelaunch;                       //!< Must relaunch on item change ?
     bool mBootConf;                       //!< Changing this item requires to backup the conf in /boot ?
@@ -40,10 +40,11 @@ class ItemDefinition
      * @param caption header caption
      */
     explicit ItemDefinition(const String& caption)
-      : mType(ItemCategory::Header)
-      , mItemType(MenuItemType::_Error_)
-      , mCaption(caption)
+      : mCaption(caption)
       , mIcon(MenuThemeData::MenuIcons::Type::Unknown)
+      , mType(ItemCategory::Header)
+      , mItemType(MenuItemType::_Error_)
+      , mMenuType(MenuContainerType::_Error_)
       , mReboot(false)
       , mRelaunch(false)
       , mBootConf(false)
@@ -58,15 +59,16 @@ class ItemDefinition
      * @param unselectableHelp Help string when the item is grayed
      * @param condition Dynamic condition for the item to appear in the menu
      */
-    ItemDefinition(const MenuItemType itemType, const String& icon, const String& caption, const String& altCaptionIf, const String& help, const String& unselectableHelp, const String& condition, bool relaunch, bool reboot, bool bootConf)
-      : mType(ItemCategory::Item)
-      , mItemType(itemType)
-      , mCaption(caption)
+    ItemDefinition(const MenuItemType itemType, MenuThemeData::MenuIcons::Type icon, const String& caption, const String& altCaptionIf, const String& help, const String& unselectableHelp, const String& condition, bool relaunch, bool reboot, bool bootConf)
+      : mCaption(caption)
       , mCaptionIf(altCaptionIf)
       , mHelp(help)
       , mUnselectableHelp(unselectableHelp)
       , mCondition(condition)
-      , mIcon(MenuThemeData::MenuIcons::IconFromString(icon))
+      , mIcon(icon)
+      , mType(ItemCategory::Item)
+      , mItemType(itemType)
+      , mMenuType(MenuContainerType::_Error_)
       , mReboot(reboot)
       , mRelaunch(relaunch)
       , mBootConf(bootConf)
@@ -74,18 +76,23 @@ class ItemDefinition
 
     /*!
      * @brief Submenu constructor
-     * @param menuId Menuy identifier
+     * @param menu Menu identifier
      * @param icon Icon name- empty fo rno icon
      * @param caption Menu caption
      * @param help Regular help string
      * @param unselectableHelp Help string when the item is grayed
      * @param condition Dynamic condition for the submenu to appear in the menu
      */
-    ItemDefinition(const String& menuId, bool)
-      : mType(ItemCategory::SubMenu)
+    ItemDefinition(const MenuContainerType& menu, MenuThemeData::MenuIcons::Type icon, const String& caption, const String& altCaptionIf, const String& help, const String& unselectableHelp, const String& condition)
+      : mCaption(caption)
+      , mCaptionIf(altCaptionIf)
+      , mHelp(help)
+      , mUnselectableHelp(unselectableHelp)
+      , mCondition(condition)
+      , mIcon(icon)
+      , mType(ItemCategory::SubMenu)
       , mItemType(MenuItemType::_Error_)
-      , mMenuId(menuId)
-      , mIcon(MenuThemeData::MenuIcons::Type::Unknown)
+      , mMenuType(menu)
       , mReboot(false)
       , mRelaunch(false)
       , mBootConf(false)
@@ -99,7 +106,7 @@ class ItemDefinition
     [[nodiscard]] MenuItemType Type() const { return mItemType; }
     [[nodiscard]] String Help() const { return _S(mHelp); }
     [[nodiscard]] String UnselectableHelp() const { return _S(mUnselectableHelp); }
-    [[nodiscard]] String MenuId() const { return mMenuId; }
+    [[nodiscard]] MenuContainerType MenuType() const { return mMenuType; }
     [[nodiscard]] String Condition() const { return mCondition; }
     [[nodiscard]] bool HasCondition() const { return !mCondition.empty(); }
     [[nodiscard]] MenuThemeData::MenuIcons::Type Icon() const { return mIcon; }
@@ -134,9 +141,10 @@ struct MenuDefinition
   const String mCondition;                            //!< Dynamic condition
   const enum class Footer { Recalbox, Game } mFooter; //!< Footer type
   MenuThemeData::MenuIcons::Type mIcon;               //!< Icon
+  const MenuContainerType mType;                      //!< Menu type
   const bool mAnimated;                               //!< Menu animation ?
 
-  MenuDefinition(const String& icon, const String& caption, const String& altCaptionIf, Footer footer, std::vector<ItemDefinition>&& items,
+  MenuDefinition(MenuContainerType type, MenuThemeData::MenuIcons::Type icon, const String& caption, const String& altCaptionIf, Footer footer, std::vector<ItemDefinition>&& items,
                  const String& help, const String& unselectableHelp, const String& condition, bool animated)
     : mItems(items)
     , mCaption(caption)
@@ -145,7 +153,8 @@ struct MenuDefinition
     , mUnselectableHelp(unselectableHelp)
     , mCondition(condition)
     , mFooter(footer)
-    , mIcon(MenuThemeData::MenuIcons::IconFromString(icon))
+    , mIcon(icon)
+    , mType(type)
     , mAnimated(animated)
   {}
 };

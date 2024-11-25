@@ -10,7 +10,7 @@
 #include "guis/MenuMessages.h"
 
 MenuRetroAchievements::MenuRetroAchievements(WindowManager& window)
-  : Menu(window, _("RETROACHIEVEMENTS SETTINGS"))
+  : Menu(window, InheritableContext(), _("RETROACHIEVEMENTS SETTINGS"))
 {
 }
 

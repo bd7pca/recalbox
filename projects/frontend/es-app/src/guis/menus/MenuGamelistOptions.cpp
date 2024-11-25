@@ -16,7 +16,7 @@
 #include <guis/menus/base/ItemSubMenu.h>
 
 MenuGamelistOptions::MenuGamelistOptions(WindowManager& window, SystemData& system, SystemManager& systemManager, IArcadeGamelistInterface* arcadeInterface, const IGlobalVariableResolver& resolver)
-  :	Menu(window, _("OPTIONS"))
+  :	Menu(window, InheritableContext(), _("OPTIONS"))
   , mResolver(resolver)
   , mSystem(system)
   , mSystemManager(systemManager)
@@ -262,8 +262,9 @@ void MenuGamelistOptions::MenuSingleChanged(const ItemSelectorBase<Regions::Game
     RecalboxConf::Instance().SetSystemRegionFilter(mSystem, value).Save();
 }
 
-void MenuGamelistOptions::SubMenuSelected(int id)
+void MenuGamelistOptions::SubMenuSelected(const ItemSubMenu& item, int id)
 {
+  (void)item;
   switch((Components)id)
   {
     case Components::Download:
@@ -279,7 +280,7 @@ void MenuGamelistOptions::SubMenuSelected(int id)
       break;
     }
     case Components::MainMenu: mWindow.pushGui(new MenuMain(mWindow, mSystemManager, mResolver)); Close(); break;
-    case Components::Quit: MenuProvider::ShowMenu("Quit"); break;
+    case Components::Quit: MenuProvider::ShowMenu(MenuContainerType::Gamelist, InheritableContext()); break;
     case Components::UpdateGamelist:
     {
       mWindow.pushGui(new GuiMsgBox(mWindow, _("REALLY UPDATE GAMES LISTS ?"),

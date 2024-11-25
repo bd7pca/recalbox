@@ -5,7 +5,7 @@
 #include "guis/MenuMessages.h"
 
 MenuArcadeAllInOneSystem::MenuArcadeAllInOneSystem(WindowManager& window, SystemManager& systemManager)
-  : Menu(window, _("ARCADE VIRTUAL SYSTEM"))
+  : Menu(window, InheritableContext(), _("ARCADE VIRTUAL SYSTEM"))
   , mSystemManager(systemManager)
 {
 }

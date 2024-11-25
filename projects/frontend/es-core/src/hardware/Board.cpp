@@ -11,6 +11,7 @@
 #include "utils/Files.h"
 #include "hardware/crt/CrtRGBDual.h"
 #include <hardware/boards/pi400/Pi400Board.h>
+#include <hardware/Case.h>
 
 Board::Board(IHardwareNotifications& notificationInterface, const Options& options)
   : StaticLifeCycleControler("Board")
@@ -302,4 +303,58 @@ int Board::GetDataBusSize()
   #else
     #error "Environment not 32 or 64-bit."
   #endif
+}
+
+bool Board::IsHandheldSystem() const
+{
+  switch(Board::Instance().GetBoardType())
+  {
+    case BoardType::OdroidAdvanceGo:
+    case BoardType::OdroidAdvanceGoSuper:
+    case BoardType::RG351P:
+    case BoardType::RG353P:
+    case BoardType::RG353V:
+    case BoardType::RG353M:
+    case BoardType::RG503:
+    case BoardType::RG351V: return true;
+    case BoardType::UndetectedYet:
+    case BoardType::Unknown:
+    case BoardType::Pi0:
+    case BoardType::Pi02:
+    case BoardType::Pi1:
+    case BoardType::Pi2:
+    case BoardType::Pi3:
+    case BoardType::Pi3plus:
+    case BoardType::Pi4:
+    case BoardType::Pi400:
+    case BoardType::Pi5:
+    case BoardType::UnknownPi:
+    case BoardType::PCx86:
+    case BoardType::PCx64:
+    default: break;
+  }
+  switch(Case::CurrentCase().Model())
+  {
+    case Case::CaseModel::PiBoyDMG:
+    case Case::CaseModel::PiBoyXRS:
+    case Case::CaseModel::GPiV1:
+    case Case::CaseModel::GPiV2:
+    case Case::CaseModel::GPiV3:
+    case Case::CaseModel::GPi2:
+    case Case::CaseModel::GPi2W: return true;
+    case Case::CaseModel::Nuxii:
+    case Case::CaseModel::Nespi4Case:
+    case Case::CaseModel::Nespi4CaseManual:
+    case Case::CaseModel::SuperPi4Case:
+    case Case::CaseModel::NespiCasePlus:
+    case Case::CaseModel::PiStation:
+    case Case::CaseModel::SuperPiCase:
+    case Case::CaseModel::MegaPiCase:
+    case Case::CaseModel::ArgonOne:
+    case Case::CaseModel::RaspberryPiTouchDisplay:
+    case Case::CaseModel::RecalboxRGBDualOrRGBHat:
+    case Case::CaseModel::None:
+    default: break;
+  }
+  return false;
 }

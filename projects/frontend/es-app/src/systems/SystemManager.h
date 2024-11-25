@@ -166,7 +166,7 @@ class SystemManager : private INoCopy // No copy allowed
      * @param romPath Output rom path found
      * @return True if a rom path has been found and stored in romPath. False otherwise
      */
-    RomStructure CheckMountPoint(const DeviceMount& root, Path& romPath);
+    RomStructure CheckMountPoint(const Path& root, Path& romPath);
 
     /*!
      * @brief Initialize initial mount points
@@ -542,6 +542,9 @@ class SystemManager : private INoCopy // No copy allowed
 
     //! Access Mount monitor
     MountMonitor& GetMountMonitor() { return mMountPointMonitoring; }
+
+    //! Check if a given folder as a rom structure or not
+    bool HasRomStructure(const Path& path) { Path dummy; return CheckMountPoint(path, dummy) != RomStructure::None; }
 
     /*!
      * @brief Set the progress interface

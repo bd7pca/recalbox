@@ -14,7 +14,7 @@
 #include <guis/GuiDetectDevice.h>
 
 MenuPads::MenuPads(WindowManager& window)
-  : Menu(window, _("CONTROLLERS SETTINGS"))
+  : Menu(window, InheritableContext(), _("CONTROLLERS SETTINGS"))
   , mMapper(InputManager::Instance().Mapper())
   , mRefreshing(false)
 {
@@ -142,8 +142,9 @@ void MenuPads::RefreshDevices()
     mDevices[i]->ChangeSelectionItems(GetDeviceList(), i, -1);
 }
 
-void MenuPads::SubMenuSelected(int id)
+void MenuPads::SubMenuSelected(const ItemSubMenu& item, int id)
 {
+  (void)item;
   switch((Components)id)
   {
     case Components::Configure: StartConfiguring(); break;

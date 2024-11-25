@@ -7,7 +7,7 @@
 #include "guis/MenuMessages.h"
 
 MenuPopupSettings::MenuPopupSettings(WindowManager& window)
-  : Menu(window, _("POPUP SETTINGS"))
+  : Menu(window, InheritableContext(), _("POPUP SETTINGS"))
 {
 }
 

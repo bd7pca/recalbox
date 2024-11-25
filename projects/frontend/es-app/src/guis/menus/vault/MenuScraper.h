@@ -46,7 +46,7 @@ class MenuScraper : public Menu
     static ItemSelector<ScraperType>::List GetScrapersEntries();
     static ItemSelector<ScraperNameOptions>::List GetNameOptionsEntries();
 
-    void SubMenuSelected(int id) override;
+    void SubMenuSelected(const ItemSubMenu& item, int id) override;
 
     /*
      * ISingleSelectorChanged<ScraperNameOptions> implementation

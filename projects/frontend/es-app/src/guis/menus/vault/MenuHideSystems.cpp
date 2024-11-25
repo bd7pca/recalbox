@@ -6,7 +6,7 @@
 #include "systems/SystemManager.h"
 
 MenuHideSystems::MenuHideSystems(WindowManager& window, SystemManager& systemManager)
-  : Menu(window, _("VIRTUAL SYSTEMS PER GENRE"))
+  : Menu(window, InheritableContext(), _("VIRTUAL SYSTEMS PER GENRE"))
   , mSystemManager(systemManager)
 {
 }
