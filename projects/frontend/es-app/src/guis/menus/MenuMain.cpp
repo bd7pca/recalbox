@@ -9,7 +9,6 @@
 #include "guis/menus/vault/MenuUserInterface.h"
 #include <guis/menus/MenuSound.h>
 #include "guis/menus/vault/MenuNetwork.h"
-#include <guis/menus/MenuAdvancedSettings.h>
 #include <guis/menus/MenuCRT.h>
 #include "guis/GuiBiosScan.h"
 #include <emulators/run/GameRunner.h>
@@ -23,7 +22,7 @@
 #include <guis/GuiScraperRun.h>
 
 MenuMain::MenuMain(WindowManager& window, SystemManager& systemManager, const IGlobalVariableResolver& resolver)
-  : Menu(window, _("MAIN MENU"), String::Empty, true)
+  : Menu(window, InheritableContext(), _("MAIN MENU"), String::Empty, true)
   , mResolver(resolver)
   , mSystemManager(systemManager)
 {
@@ -109,8 +108,9 @@ void MenuMain::BuildMenuItems()
   AddSubMenu(_("QUIT"), MenuThemeData::MenuIcons::Type::Quit, (int)Components::Quit, this, _(MENUMESSAGE_QUIT_HELP_MSG));
 }
 
-void MenuMain::SubMenuSelected(int id)
+void MenuMain::SubMenuSelected(const ItemSubMenu& item, int id)
 {
+  (void)item;
   switch((Components)id)
   {
     case Components::Kodi: if (!GameRunner::Instance().RunKodi()) { LOG(LogWarning) << "[Kodi] Error running Kodi."; } break;
@@ -140,7 +140,7 @@ void MenuMain::SubMenuSelected(int id)
         mWindow.pushGui(new MenuScraper(mWindow, mSystemManager));
       break;
     }
-    case Components::Advanced: mWindow.pushGui(new MenuAdvancedSettings(mWindow, mSystemManager)); break;
+    case Components::Advanced: /*mWindow.pushGui(new MenuAdvancedSettings(mWindow, mSystemManager));*/ break;
     case Components::Bios: mWindow.pushGui(new GuiBiosScan(mWindow, mSystemManager)); break;
     case Components::License:
     {
@@ -150,7 +150,7 @@ void MenuMain::SubMenuSelected(int id)
                             _("OK"), nullptr, "", nullptr, "", nullptr, TextAlignment::Left));
       break;
     }
-    case Components::Quit: MenuProvider::ShowMenu("Quit"); break;
+    case Components::Quit: MenuProvider::ShowMenu(MenuContainerType::Quit, InheritableContext()); break;
   }
 }
 

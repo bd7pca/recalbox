@@ -27,7 +27,6 @@
 #include "guis/menus/vault/MenuUserInterface.h"
 #include "guis/menus/vault/MenuArcade.h"
 #include "MenuTate.h"
-#include "MenuAdvancedSettings.h"
 #include "MenuSound.h"
 #include "guis/menus/vault/MenuNetwork.h"
 #include "MenuDownloadContents.h"
@@ -37,140 +36,15 @@
 #include "guis/menus/vault/MenuThemeOptions.h"
 #include "EmulationStation.h"
 #include "systems/arcade/ArcadeVirtualSystems.h"
+#include "guis/menus/modaltasks/MenuModalInitDevice.h"
+#include "guis/menus/modaltasks/MenuModalFactoryReset.h"
+#include "hardware/RPiEepromUpdater.h"
 #include <systems/SystemManager.h>
 #include <guis/menus/base/ItemAction.h>
 #include <guis/menus/base/ItemSwitch.h>
 #include <guis/menus/base/ItemSelector.h>
 #include <guis/menus/base/ItemEditable.h>
-
-MenuItemType MenuProvider::DeserializeType(const String& type)
-{
-  static const HashMap<String, MenuItemType> sStringToItemType
-    {
-      { "RecalboxVersion",              MenuItemType::RecalboxVersion },
-      { "UsedShare",                    MenuItemType::UsedShare },
-      { "DeviceList",                   MenuItemType::DeviceList },
-      { "StorageDevice",                MenuItemType::StorageDevice },
-      { "Language",                     MenuItemType::Language },
-      { "TimeZone",                     MenuItemType::TimeZone },
-      { "Keyboard",                     MenuItemType::Keyboard },
-      { "Shutdown",                     MenuItemType::Shutdown },
-      { "FastShutdown",                 MenuItemType::FastShutdown },
-      { "Restart",                      MenuItemType::Restart },
-      { "RunKodi",                      MenuItemType::RunKodi },
-      { "OpenLobby",                    MenuItemType::OpenLobby },
-      { "EnableKodi",                   MenuItemType::EnableKodi },
-      { "KodiResolution",               MenuItemType::KodiResolution },
-      { "KodiOnStartup",                MenuItemType::KodiOnStartup },
-      { "KodiOnX",                      MenuItemType::KodiOnX },
-      { "CheckBios",                    MenuItemType::CheckBios },
-      { "ShowLicense",                  MenuItemType::ShowLicense },
-      { "ScrapeFrom",                   MenuItemType::ScrapeFrom },
-      { "ScrapeAuto",                   MenuItemType::ScrapeAuto },
-      { "ScrapeOptionNameFrom",         MenuItemType::ScrapeOptionNameFrom },
-      { "ScrapeOptionImage",            MenuItemType::ScrapeOptionImage },
-      { "ScrapeOptionVideo",            MenuItemType::ScrapeOptionVideo },
-      { "ScrapeOptionThumb",            MenuItemType::ScrapeOptionThumb },
-      { "ScrapeOptionRegionPriority",   MenuItemType::ScrapeOptionRegionPriority },
-      { "ScrapeOptionRegionFavorite",   MenuItemType::ScrapeOptionRegionFavorite },
-      { "ScrapeOptionLanguageFavorite", MenuItemType::ScrapeOptionLanguageFavorite },
-      { "ScrapeOptionManual",           MenuItemType::ScrapeOptionManual },
-      { "ScrapeOptionMap",              MenuItemType::ScrapeOptionMap },
-      { "ScrapeOptionP2K",              MenuItemType::ScrapeOptionP2K },
-      { "ScrapeOptionUsername",         MenuItemType::ScrapeOptionUsername },
-      { "ScrapeOptionPassword",         MenuItemType::ScrapeOptionPassword },
-      { "ScrapeFilter",                 MenuItemType::ScrapeFilter },
-      { "ScrapeSystems",                MenuItemType::ScrapeSystems },
-      { "ScrapeRun",                    MenuItemType::ScrapeRun },
-      { "Rewind",                       MenuItemType::Rewind },
-      { "SoftPatching",                 MenuItemType::SoftPatching },
-      { "ShowSaveStates",               MenuItemType::ShowSaveStates },
-      { "AutoSave",                     MenuItemType::AutoSave },
-      { "PressTwice",                   MenuItemType::PressTwice },
-      { "SuperGameboyMode",             MenuItemType::SuperGameboyMode },
-      { "GameRatio",                    MenuItemType::GameRatio },
-      { "RecalboxOverlays",             MenuItemType::RecalboxOverlays },
-      { "Smooth",                       MenuItemType::Smooth },
-      { "IntegerScale",                 MenuItemType::IntegerScale },
-      { "IntegerScaleCrt",              MenuItemType::IntegerScaleCrt },
-      { "ShaderSet",                    MenuItemType::ShaderSet },
-      { "AdvancedShaders",              MenuItemType::AdvancedShaders },
-      { "HDMode",                       MenuItemType::HDMode },
-      { "WideScreen",                   MenuItemType::WideScreen },
-      { "VulkanDriver",                 MenuItemType::VulkanDriver },
-      { "Retroachievements",            MenuItemType::Retroachievements },
-      { "RetroachievementsHardcore",    MenuItemType::RetroachievementsHardcore },
-      { "RetroachievementsUsername",    MenuItemType::RetroachievementsUsername },
-      { "RetroachievementsPassword",    MenuItemType::RetroachievementsPassword },
-      { "Netplay",                      MenuItemType::Netplay },
-      { "NetplayNickname",              MenuItemType::NetplayNickname },
-      { "NetplayPort",                  MenuItemType::NetplayPort },
-      { "NetplayRelay",                 MenuItemType::NetplayRelay },
-      { "HashRoms",                     MenuItemType::HashRoms },
-      { "UpdateCheck",                  MenuItemType::UpdateCheck },
-      { "UpdateAvailable",              MenuItemType::UpdateAvailable },
-      { "UpdateChangelog",              MenuItemType::UpdateChangelog },
-      { "UpdateStart",                  MenuItemType::UpdateStart },
-      { "UpdateType",                   MenuItemType::UpdateType},
-      { "UpdateCheckNow",               MenuItemType::UpdateCheckNow },
-      { "NetworkStatus",                MenuItemType::NetworkStatus },
-      { "NetworkHostname",              MenuItemType::NetworkHostname },
-      { "NetworkIP",                    MenuItemType::NetworkIP },
-      { "NetworkEnableWIFI",            MenuItemType::NetworkEnableWIFI },
-      { "NetworkPickSSID",              MenuItemType::NetworkPickSSID },
-      { "NetworkSSID",                  MenuItemType::NetworkSSID },
-      { "NetworkPassword",              MenuItemType::NetworkPassword },
-      { "NetworkWPS",                   MenuItemType::NetworkWPS },
-      { "ShowOnlyLastVersions",         MenuItemType::ShowOnlyLastVersions },
-      { "ShowOnlyFavorites",            MenuItemType::ShowOnlyFavorites },
-      { "ShowFavoriteFirst",            MenuItemType::ShowFavoriteFirst },
-      { "ShowHiddenGames",              MenuItemType::ShowHiddenGames },
-      { "ShowMahjongCasino",            MenuItemType::ShowMahjongCasino },
-      { "ShowAdultGames",               MenuItemType::ShowAdultGames },
-      { "ShowPreinstalledGames",        MenuItemType::ShowPreinstalledGames },
-      { "Show3PlayerGames",             MenuItemType::Show3PlayerGames },
-      { "ShowOnlyYoko",                 MenuItemType::ShowOnlyYoko },
-      { "ShowOnlyTate",                 MenuItemType::ShowOnlyTate },
-      { "ShowNonGames",                 MenuItemType::ShowNonGames },
-      { "ScreensaverTimeout",           MenuItemType::ScreensaverTimeout },
-      { "ScreensaverType",              MenuItemType::ScreensaverType },
-      { "ScreensaverSystems",           MenuItemType::ScreensaverSystems },
-      { "PopupHelpDuration",            MenuItemType::PopupHelpDuration },
-      { "PopupMusicOnOff",              MenuItemType::PopupMusic },
-      { "PopupNetplayOnOff",            MenuItemType::PopupNetplay },
-      { "ThemeSet",                     MenuItemType::ThemeSet },
-      { "ThemeCarousel",                MenuItemType::ThemeCarousel },
-      { "ThemeTransition",              MenuItemType::ThemeTransition },
-      { "ThemeRegion",                  MenuItemType::ThemeRegion },
-      { "ThemeOptColorset",             MenuItemType::ThemeOptColorset },
-      { "ThemeOptIconset",              MenuItemType::ThemeOptIconset },
-      { "ThemeOptMenu",                 MenuItemType::ThemeOptMenu },
-      { "ThemeOptSystemView",           MenuItemType::ThemeOptSystemView },
-      { "ThemeOptGameView",             MenuItemType::ThemeOptGameView },
-      { "ThemeOptGameClip",             MenuItemType::ThemeOptGameClip },
-      { "Brightness",                   MenuItemType::Brightness },
-      { "SystemSorting",                MenuItemType::SystemSorting },
-      { "QuickSelectSystem",            MenuItemType::QuickSelectSystem },
-      { "OnScreenHelp",                 MenuItemType::OnScreenHelp },
-      { "SwapValidateCancel",           MenuItemType::SwapValidateCancel },
-      { "OSDClock",                     MenuItemType::OSDClock },
-      { "DisplayByFilename",            MenuItemType::DisplayByFilename },
-      { "UpdateGamelists",              MenuItemType::UpdateGamelists },
-      { "HideSystems",                  MenuItemType::HideSystems },
-      { "ArcadeEnhancedView",           MenuItemType::ArcadeEnhancedView },
-      { "ArcadeFoldClones",             MenuItemType::ArcadeFoldClones },
-      { "ArcadeHideBios",               MenuItemType::ArcadeHideBios },
-      { "ArcadeHideNonWorking",         MenuItemType::ArcadeHideNonWorking },
-      { "ArcadeUseOfficielNames",       MenuItemType::ArcadeUseOfficielNames },
-      { "ArcadeManufacturerSystems",    MenuItemType::ArcadeManufacturerSystems },
-      { "ArcadeAggregateEnable",        MenuItemType::ArcadeAggregateEnable },
-      { "ArcadeAggregateNeoGeo",        MenuItemType::ArcadeAggregateNeoGeo },
-      { "ArcadeAggregateOriginal",      MenuItemType::ArcadeAggregateOriginal },
-    };
-  if (MenuItemType* t = sStringToItemType.try_get(type); t != nullptr) return *t;
-  { LOG(LogFatal) << "[MenuProvider] Unknown menu item ID " << type; }
-  __builtin_unreachable();
-}
+#include <guis/menus/base/ItemSubMenu.h>
 
 void MenuProvider::DeserializeMenus()
 {
@@ -183,7 +57,7 @@ void MenuProvider::DeserializeMenus()
   XmlResult result = gameList.load_string(xml.data());
   if (!result)
   {
-    { LOG(LogError) << "[MenuProvider] Cannot parse " << xmlPath.ToString() << " file!"; }
+    { LOG(LogFatal) << "[MenuProvider] Cannot parse " << xmlPath.ToString() << " file!"; }
     return;
   }
 
@@ -193,13 +67,12 @@ void MenuProvider::DeserializeMenus()
     {
       String name = node.name();
       if (name == "menu") DeserializeMenu("root", node, nullptr);
-      else { LOG(LogError) << "[MenuProvider] Unknown menu node \"" << name << "\", skipping."; }
+      else { LOG(LogFatal) << "[MenuProvider] Unknown menu node \"" << name << "\", skipping."; }
     }
   else { LOG(LogFatal) << "[MenuProvider] No menu definition in \"" << xmlPath; }
 
   // Post-processing
   CheckMenuReferences();
-  BuildMenuIdentifiers();
 
   { LOG(LogInfo) << "[MenuProvider] " << mMenuDefinitions.size() << " menu definitions loaded."; }
 }
@@ -213,7 +86,8 @@ void MenuProvider::DeserializeMenu(const String& parentId, const XmlNode& menu, 
   String id = Xml::AttributeAsString(menu, "id", "");
   LOG(LogDebug) << "[MenuProvider] Deserialize menu " << id;
   if (id.empty()) { LOG(LogError) << "[MenuProvider] No id provided ! Menu skipped"; return; }
-  if (mMenuDefinitions.contains(id)) { LOG(LogFatal) << "[MenuProvider] Menu '" << id << "' redefined ! Menu skipped"; }
+  MenuContainerType type = MenuConverters::MenuFromString(id);
+  if (mMenuDefinitions.contains(type)) { LOG(LogFatal) << "[MenuProvider] Menu '" << id << "' redefined ! Menu skipped"; }
   String caption = Xml::AttributeAsString(menu, "caption", "<NO TITLE>");
   if (caption.empty()) { LOG(LogError) << "[MenuProvider] No title provided for menu id: " << id; }
   String altCaptionIf = Xml::AttributeAsString(menu, "altCaptionIf", "");
@@ -221,7 +95,7 @@ void MenuProvider::DeserializeMenu(const String& parentId, const XmlNode& menu, 
   String help = Xml::AttributeAsString(menu, "help", "");
   String grayedHelp = Xml::AttributeAsString(menu, "grayedHelp", "");
   String condition = Xml::AttributeAsString(menu, "if", "");
-  String icon = Xml::AttributeAsString(menu, "icon", "");
+  String iconName = Xml::AttributeAsString(menu, "icon", "");
 
   std::vector<ItemDefinition> items;
   for (const XmlNode node: menu.children())
@@ -239,10 +113,11 @@ void MenuProvider::DeserializeMenu(const String& parentId, const XmlNode& menu, 
     else { LOG(LogFatal) << "[MenuProvider] Unknown menu node " << name; }
   }
 
-  mMenuDefinitions.insert(id, MenuDefinition(icon, caption, altCaptionIf, MenuDefinition::Footer::Recalbox, std::move(items),
-                                             help, grayedHelp, condition, animated));
+  MenuThemeData::MenuIcons::Type icon = MenuThemeData::MenuIcons::IconFromString(iconName);
+  mMenuDefinitions.insert(type, MenuDefinition(type, icon, caption, altCaptionIf, MenuDefinition::Footer::Recalbox, std::move(items),
+                                               help, grayedHelp, condition, animated));
   if (parentItems != nullptr)
-    parentItems->push_back(ItemDefinition(id, true));
+    parentItems->push_back(ItemDefinition(type, icon, caption, altCaptionIf, help, grayedHelp, condition));
 }
 
 void MenuProvider::DeserializeMenuRef(const String& parentId, std::vector<ItemDefinition>& items, const XmlNode& menuRef)
@@ -255,9 +130,14 @@ void MenuProvider::DeserializeMenuRef(const String& parentId, std::vector<ItemDe
   String ref = Xml::AttributeAsString(menuRef, "id", "");
   LOG(LogDebug) << "[MenuProvider] Deserialize menuref " << ref;
   if (ref.empty()) { LOG(LogFatal) << "[MenuProvider] Menu reference missing or empty in parent menu " << parentId << ". Submenu skipped"; }
+  MenuContainerType menu = MenuConverters::MenuFromString(ref);
+
+  // Lookup existing menu definitiuon
+  MenuDefinition* def = mMenuDefinitions.try_get(menu);
+  if (def == nullptr) { LOG(LogFatal) << "[MenuProvider] Menu " << ref << " must be fully defined before its first reference!"; __builtin_unreachable(); }
 
   // Store
-  items.push_back(ItemDefinition(ref, true));
+  items.push_back(ItemDefinition(menu, def->mIcon, def->mCaption, def->mCaptionIf, def->mHelp, def->mUnselectableHelp, def->mCondition));
 }
 
 void MenuProvider::DeserializeItem(const String& parentId, std::vector<ItemDefinition>& items, const XmlNode& item)
@@ -270,7 +150,7 @@ void MenuProvider::DeserializeItem(const String& parentId, std::vector<ItemDefin
   String typeString = Xml::AttributeAsString(item, "id", "");
   LOG(LogDebug) << "[MenuProvider] Deserialize item " << typeString;
   if (typeString.empty()) { LOG(LogFatal) << "[MenuProvider] Item identifier missing or empty in parent menu " << parentId << ". Item skipped"; }
-  MenuItemType type = DeserializeType(typeString);
+  MenuItemType type = MenuConverters::ItemFromString(typeString);
   if (type == MenuItemType::_Error_) { LOG(LogFatal) << "[MenuProvider] Unknown Item identifier " << typeString << " in parent menu " << parentId << ". Item skipped"; }
   String caption = Xml::AttributeAsString(item, "caption", "<MISSING CAPTION>");
   if (caption.empty()) { LOG(LogFatal) << "[MenuProvider] Item missing caption in parent menu " << parentId << '.'; }
@@ -278,12 +158,13 @@ void MenuProvider::DeserializeItem(const String& parentId, std::vector<ItemDefin
   String help = Xml::AttributeAsString(item, "help", "");
   String grayedHelp = Xml::AttributeAsString(item, "grayedHelp", "");
   String condition = Xml::AttributeAsString(item, "if", "");
-  String icon = Xml::AttributeAsString(item, "icon", "");
+  String iconName = Xml::AttributeAsString(item, "icon", "");
   bool relaunch = Xml::AttributeAsBool(item, "relaunch", false);
   bool reboot = Xml::AttributeAsBool(item, "reboot", false);
   bool bootConf = Xml::AttributeAsBool(item, "bootConf", false);
 
   // Store
+  MenuThemeData::MenuIcons::Type icon = MenuThemeData::MenuIcons::IconFromString(iconName);
   items.push_back(ItemDefinition(type, icon, caption, altCaptionIf, help, grayedHelp, condition, relaunch, reboot, bootConf));
 }
 
@@ -305,31 +186,21 @@ void MenuProvider::CheckMenuReferences()
   for(const auto& menu : mMenuDefinitions)
     for(const ItemDefinition& items : menu.second.mItems)
       if (items.Category() == ItemDefinition::ItemCategory::SubMenu)
-        if (!mMenuDefinitions.contains(items.MenuId()))
-        { LOG(LogFatal) << "[MenuProvider] Unknown reference to menu '" << items.MenuId() << "' in menu captioned '" << menu.second.mCaption << '\''; }
+        if (!mMenuDefinitions.contains(items.MenuType()))
+        { LOG(LogFatal) << "[MenuProvider] Unknown reference to menu '" << (int)items.MenuType() << "' in menu captioned '" << menu.second.mCaption << '\''; }
 }
 
-void MenuProvider::BuildMenuIdentifiers()
-{
-  int identifier = 0;
-  for(auto& menu : mMenuDefinitions)
-  {
-    mMenuIDIntToString[--identifier] = menu.first;
-    mMenuIDStringToInt[menu.first] = identifier;
-  }
-}
-
-void MenuProvider::BuildMenu(const String& identifier)
+void MenuProvider::BuildMenu(MenuContainerType identifier, const InheritableContext& context, const ItemBase* itemParent)
 {
   MenuDefinition* menu = mMenuDefinitions.try_get(identifier);
-  if (menu == nullptr) { LOG(LogError) << "[MenuProvider] Unknown menu identifier '" << identifier << '\''; return; }
-  BuildMenu(*menu);
+  if (menu == nullptr) { LOG(LogError) << "[MenuProvider] Unknown menu identifier '" << (int)identifier << '\''; return; }
+  BuildMenu(*menu, context, itemParent);
 }
 
-void MenuProvider::BuildMenu(const MenuDefinition& definition)
+void MenuProvider::BuildMenu(const MenuDefinition& definition, const InheritableContext& context, const ItemBase* itemParent)
 {
   // Build menu GUI
-  MenuBuilder* gui = new MenuBuilder(mWindow, *this, definition, mResolver);
+  MenuBuilder* gui = new MenuBuilder(mWindow, context, *this, definition, mResolver, itemParent);
   mWindow.pushGui(gui);
 }
 
@@ -351,44 +222,24 @@ void MenuProvider::CheckProperties(const String& parentId, const Array<const cha
  * ================================================================================================================
  */
 
-void MenuProvider::SubMenuSelected(int id)
+void MenuProvider::SubMenuSelected(const ItemSubMenu& item, int id)
 {
-  String* stringID = mMenuIDIntToString.try_get(id);
-  if (stringID == nullptr) { LOG(LogFatal) << "[MenuProvider] Unknown menu integer identifier: " << id; __builtin_unreachable(); }
+  MenuContainerType menuType = (MenuContainerType)id;
 
   // ------- TEMP CODE BEGIN
-  if (*stringID == "Controllers") { mWindow.pushGui(new MenuPads(mWindow)); return; }
-  if (*stringID == "RRGBD"      ) { mWindow.pushGui(new MenuCRT(mWindow, mSystemManager, Board::Instance().CrtBoard().GetCrtAdapter() == CrtAdapterType::RGBJamma ? _("JAMMA SETTINGS") : _("CRT SETTINGS"))); return; }
-  if (*stringID == "Jamma"      ) { mWindow.pushGui(new MenuCRT(mWindow, mSystemManager, Board::Instance().CrtBoard().GetCrtAdapter() == CrtAdapterType::RGBJamma ? _("JAMMA SETTINGS") : _("CRT SETTINGS"))); return; }
-  if (*stringID == "Tate"       ) { mWindow.pushGui(new MenuTate(mWindow, mSystemManager)); return; }
-  if (*stringID == "Advanced"   ) { mWindow.pushGui(new MenuAdvancedSettings(mWindow, mSystemManager)); return; }
-  if (*stringID == "Sound"      ) { mWindow.pushGui(new MenuSound(mWindow)); return; }
-  if (*stringID == "Download"   ) { mWindow.pushGui(new MenuDownloadContents(mWindow, mSystemManager)); return; }
+  if (menuType == MenuContainerType::Controllers) { mWindow.pushGui(new MenuPads(mWindow)); return; }
+  if (menuType == MenuContainerType::RRGBD      ) { mWindow.pushGui(new MenuCRT(mWindow, mSystemManager, Board::Instance().CrtBoard().GetCrtAdapter() == CrtAdapterType::RGBJamma ? _("JAMMA SETTINGS") : _("CRT SETTINGS"))); return; }
+  if (menuType == MenuContainerType::Jamma      ) { mWindow.pushGui(new MenuCRT(mWindow, mSystemManager, Board::Instance().CrtBoard().GetCrtAdapter() == CrtAdapterType::RGBJamma ? _("JAMMA SETTINGS") : _("CRT SETTINGS"))); return; }
+  if (menuType == MenuContainerType::Tate       ) { mWindow.pushGui(new MenuTate(mWindow, mSystemManager)); return; }
+  //if (menuType == MenuContainerType::Advanced   ) { mWindow.pushGui(new MenuAdvancedSettings(mWindow, mSystemManager)); return; }
+  if (menuType == MenuContainerType::Sound      ) { mWindow.pushGui(new MenuSound(mWindow)); return; }
+  if (menuType == MenuContainerType::Download   ) { mWindow.pushGui(new MenuDownloadContents(mWindow, mSystemManager)); return; }
   // ------- TEMP CODE ENDS
 
-  // Code-generated menu?
-  if (stringID->EndsWith('$'))
-  {
-    if (*stringID == "NetplayPasswords$") BuildMenu(GenerateNetplayPasswordMenu());
-    else if (*stringID == "DevicesList$") BuildMenu(GenerateNetplayPasswordMenu());
-    else { LOG(LogFatal) << "[MenuProvider] Unknown menu : " << *stringID; __builtin_unreachable(); }
-  }
-  else BuildMenu(*stringID);
+  BuildMenu(menuType, item.Context(), &item);
 }
 
-MenuDefinition MenuProvider::GenerateNetplayPasswordMenu()
-{
-  std::vector<ItemDefinition> items;
-  MenuDefinition menu(String::Empty, _("PRESET PASSWORDS"), String::Empty,  MenuDefinition::Footer::Recalbox, std::move(items), String::Empty, String::Empty, String::Empty, false);
-  return menu;
-}
-
-MenuDefinition MenuProvider::GenerateDeviceInfoMenu()
-{
-
-}
-
-bool MenuProvider::IsMenuUnselectable(const String& identifier)
+bool MenuProvider::IsMenuUnselectable(MenuContainerType identifier)
 {
   (void)identifier;
   return false;
@@ -404,7 +255,7 @@ SelectorEntry<StorageDevices::Device>::List MenuProvider::GetStorageEntries(int&
 {
   SelectorEntry<StorageDevices::Device>::List list;
   int index = 0;
-  for(const StorageDevices::Device& device : mStorageDevices.GetStorageDevices())
+  for(const StorageDevices::Device& device : mStorageDevices.GetShareDevices())
   {
     String display = device.DisplayName;
     if (device.Size != 0)
@@ -899,6 +750,111 @@ SelectorEntry<String>::List MenuProvider::GetManufacturersVirtualEntries()
   return result;
 }
 
+SelectorEntry<String>::List MenuProvider::GetBootSystemEntries()
+{
+  SelectorEntry<String>::List list;
+
+  // For each activated system
+  for (SystemData* system : mSystemManager.VisibleSystemList())
+    list.push_back({ system->FullName(), system->Name() });
+
+  return list;
+}
+
+SelectorEntry<GameGenres>::List MenuProvider::GetGameGenreEntries()
+{
+  SelectorEntry<GameGenres>::List list;
+
+  for(const GameGenres genre : Genres::GetOrderedList())
+  {
+    String longName = Genres::GetFullName(genre);
+    String prefix = Genres::IsSubGenre(genre) ? "   \u21B3 " : "";
+    //Path icon = Path(Genres::GetResourcePath(genre));
+    list.push_back({ prefix.Append(_S(longName)), genre, mConf.IsInCollectionGenre(SystemManager::BuildGenreSystemName(genre)) });
+  }
+  return list;
+}
+
+SelectorEntry<String>::List MenuProvider::GetGlobalResolutionEntries()
+{
+  SelectorEntry<String>::List result;
+  for(const ResolutionAdapter::Resolution& resolution : mResolutionAdapter.Resolutions(true))
+  {
+    String reso = resolution.ToRawString();
+    result.push_back({ resolution.ToString(), reso });
+  }
+  return result;
+}
+
+SelectorEntry<String>::List MenuProvider::GetResolutionEntries()
+{
+  SelectorEntry<String>::List result;
+  result.push_back({ _("USE GLOBAL").Append(" (").Append(MenuTools::GetResolutionText(mConf.GetGlobalVideoMode())).Append(')'), "" });
+  result.push_back({ _("NATIVE").Append(" (").Append(MenuTools::GetResolutionText("default")).Append(')'), "default" });
+  for(const ResolutionAdapter::Resolution& resolution : mResolutionAdapter.Resolutions(true))
+  {
+    String reso = resolution.ToRawString();
+    result.push_back({ resolution.ToString(), reso });
+  }
+  return result;
+}
+
+SelectorEntry<Overclocking::Overclock>::List MenuProvider::GetOverclockEntries()
+{
+  SelectorEntry<Overclocking::Overclock>::List list;
+
+  // Add entries
+  const Overclocking::List& oc = Overclocking().GetOverclockLost();
+  for(const Overclocking::Overclock& overclock : oc)
+  {
+    String label = String(overclock.Description()).Append(" (", 2).Append(overclock.Frequency()).Append(" Mhz)", 5).Append(overclock.Hazardous() ? " \u26a0" : "");
+    list.push_back({ label, overclock, false });
+  }
+  std::sort(list.begin(), list.end(), [](const SelectorEntry<Overclocking::Overclock>& a, const SelectorEntry<Overclocking::Overclock>& b) { return a.mValue.Frequency() < b.mValue.Frequency(); });
+  // Add none
+  list.insert(list.begin(), { _("NONE"), Overclocking().NoOverclock(), false });
+
+  return list;
+}
+
+SelectorEntry<String>::List MenuProvider::GetEmulatorEntries(const SystemData* system, String& emulatorAndCore, String& defaultEmulatorAndCore)
+{
+  SelectorEntry<String>::List list;
+
+  String currentEmulator(RecalboxConf::Instance().GetSystemEmulator(*system));
+  String currentCore    (RecalboxConf::Instance().GetSystemCore(*system));
+  String dummy;
+  MenuTools::EmulatorAndCoreList eList =
+    MenuTools::ListEmulatorAndCore(*system, dummy, dummy, currentEmulator, currentCore);
+  if (!eList.empty())
+    for (const MenuTools::EmulatorAndCore& emulator : eList)
+    {
+      list.push_back({ emulator.Displayable, emulator.Identifier });
+      if (emulator.Selected) emulatorAndCore = emulator.Identifier;
+      if (defaultEmulatorAndCore.empty()) defaultEmulatorAndCore = emulator.Identifier;
+    }
+
+  return list;
+}
+
+String MenuProvider::SystemNameWithEmulator(const SystemData* system)
+{
+  String emulator;
+  String core;
+  String name(system->FullName());
+  if (!Renderer::Instance().Is480pOrLower())
+  {
+    name.UpperCase();
+    EmulatorManager::GetSystemEmulator(*system, emulator, core);
+    if (!emulator.empty())
+    {
+      name.Append(" - ").Append(emulator);
+      if (emulator != core) name.Append(' ').Append(core);
+    }
+  }
+  return name;
+}
+
 /*
  * ================================================================================================================
  * TOOLS
@@ -1096,6 +1052,32 @@ void MenuProvider::MenuActionTriggered(ItemAction& item, int id)
     case MenuItemType::UpdateCheckNow: Upgrade::Instance().DoManualCheck(); break;
     case MenuItemType::NetworkWPS: MenuModalTaskWPS::CreateWPS(mWindow, CoItemAsEditor(item, MenuItemType::NetworkSSID), CoItemAsEditor(item, MenuItemType::NetworkPassword)); break;
     case MenuItemType::UpdateGamelists: mWindow.pushGui(new GuiMsgBox(mWindow, _("REALLY UPDATE GAMES LISTS ?"), _("YES"), [] { MainRunner::RequestQuit(MainRunner::ExitState::Relaunch, true); }, _("NO"), nullptr)); break;
+    case MenuItemType::DeviceInitialize: MenuModalInitDevice::CreateDeviceInitializer(mWindow, item.Context().Device()->ToDeviceMount(), USBInitializationAction::OnlyRomFolders); break;
+    case MenuItemType::FactoryReset: MenuModalFactoryReset::InitiateFactoryReset(mWindow); break;
+    case MenuItemType::BootloaderUpdate:
+    {
+      RPiEepromUpdater updater;
+      if(updater.Error()) { mWindow.pushGui(new GuiMsgBox(mWindow, _("Could not get bootloader status. Something went wrong"), _("OK"), nullptr)); return; }
+      if(updater.IsUpdateAvailable())
+      {
+        mWindow.pushGui(new GuiMsgBox(mWindow, _("An update is available :\n").Append(_("Current version: \n")).Append(updater.CurrentVersion()).Append(_("\nLatest version: \n")).Append(updater.LastVersion()),
+                                      _("UPDATE"), [this, updater]{
+            { LOG(LogInfo) << "[EepromUpdate] Processing UPDATE to " << updater.LastVersion(); }
+            if(updater.Update())
+            {
+              mWindow.pushGui(new GuiMsgBox(mWindow, _("Update success. The bootloader is up to date."), _("OK"), [&]{ MainRunner::RequestQuit(MainRunner::ExitState::NormalReboot); }));
+              { LOG(LogInfo) << "[EepromUpdate] Update success to " << updater.LastVersion(); }
+            }
+            else
+            {
+              mWindow.pushGui(new GuiMsgBox(mWindow, _("Could not update bootloader. Something went wrong"), _("OK"), nullptr));
+              { LOG(LogError) << "[EepromUpdate] Unable to update to " << updater.LastVersion(); }
+            }
+          }, _("CANCEL"), nullptr));
+      }
+      else mWindow.pushGui(new GuiMsgBox(mWindow, _("Your bootloader is up to date.\nThe bootloader version is:\n").Append(updater.CurrentVersion()), _("OK"), nullptr));
+      break;
+    }
     default:
       { LOG(LogFatal) << "[MenuProcessor] Unprocessed id " << id << " in MenuActionTriggered !"; }
       __builtin_unreachable();
@@ -1162,14 +1144,32 @@ void MenuProvider::MenuSwitchChanged(const ItemSwitch& item, bool& value, int id
       ViewController::Instance().InvalidateAllGamelistsExcept(nullptr);
       break;
     }
-    case MenuItemType::ArcadeEnhancedView: { mConf.SetArcadeViewEnhanced(value).Save(); break; }
-    case MenuItemType::ArcadeFoldClones: { mConf.SetArcadeViewFoldClones(value); break; }
-    case MenuItemType::ArcadeHideBios: { mConf.SetArcadeViewHideBios(value); break; }
-    case MenuItemType::ArcadeHideNonWorking: { mConf.SetArcadeViewHideNonWorking(value); break; }
-    case MenuItemType::ArcadeUseOfficielNames: { mConf.SetArcadeUseDatabaseNames(value); break; }
-    case MenuItemType::ArcadeAggregateEnable: { mConf.SetCollectionArcade(value).Save(); break; }
-    case MenuItemType::ArcadeAggregateNeoGeo: { mConf.SetCollectionArcadeNeogeo(value).Save(); break; }
-    case MenuItemType::ArcadeAggregateOriginal: { mConf.SetCollectionArcadeHideOriginals(value).Save(); break; }
+    case MenuItemType::ArcadeEnhancedView: mConf.SetArcadeViewEnhanced(value).Save(); break;
+    case MenuItemType::ArcadeFoldClones: mConf.SetArcadeViewFoldClones(value); break;
+    case MenuItemType::ArcadeHideBios: mConf.SetArcadeViewHideBios(value); break;
+    case MenuItemType::ArcadeHideNonWorking: mConf.SetArcadeViewHideNonWorking(value); break;
+    case MenuItemType::ArcadeUseOfficielNames: mConf.SetArcadeUseDatabaseNames(value); break;
+    case MenuItemType::ArcadeAggregateEnable: mConf.SetCollectionArcade(value).Save(); break;
+    case MenuItemType::ArcadeAggregateNeoGeo: mConf.SetCollectionArcadeNeogeo(value).Save(); break;
+    case MenuItemType::ArcadeAggregateOriginal: mConf.SetCollectionArcadeHideOriginals(value).Save(); break;
+    case MenuItemType::BootOnKodi: mConf.SetKodiAtStartup(value).Save(); break;
+    case MenuItemType::BootDoNotScan: mConf.SetStartupGamelistOnly(value).Save(); break;
+    case MenuItemType::AllowBootOnGame:
+    {
+      mConf.SetAutorunEnabled(value).Save();
+      if (value)
+        mWindow.pushGui(new GuiMsgBox(mWindow, _("If no configured controller is detected at boot, Recalbox will run as usual and display the system list."), _("OK")));
+      break;
+    }
+    case MenuItemType::BootOnGamelist: mConf.SetStartupStartOnGamelist(value).Save(); break;
+    case MenuItemType::BootShowVideo: mConf.SetSplashEnabled(value).Save(); break;
+    case MenuItemType::HideSystemView: mConf.SetStartupHideSystemView(value).Save(); break;
+    case MenuItemType::AdvDebugLogs: MainRunner::SetDebugLogs(value, false); mConf.SetDebugLogs(value).Save(); break;
+    case MenuItemType::AdvShowFPS: mConf.SetGlobalShowFPS(value).Save(); break;
+    case MenuItemType::WebManagerEnable: mConf.SetSystemManagerEnabled(value); break;
+    case MenuItemType::PerSystemSmooth: { mConf.SetSystemSmooth(*item.Context().System(), value).Save(); break; }
+    case MenuItemType::PerSystemRewind: { mConf.SetSystemRewind(*item.Context().System(), value).Save(); break; }
+    case MenuItemType::PerSystemAutoLoadSave: { mConf.SetSystemAutoSave(*item.Context().System(), value).Save(); break; }
     default:
       { LOG(LogFatal) << "[MenuProcessor] Unprocessed id " << id << " in MenuSwitchChanged !"; }
       __builtin_unreachable();
@@ -1182,7 +1182,7 @@ void MenuProvider::MenuSingleChanged(const ItemSelectorBase<StorageDevices::Devi
   (void)index;
   switch((MenuItemType)id)
   {
-    case MenuItemType::StorageDevice: mStorageDevices.SetStorageDevice(value); break;
+    case MenuItemType::ShareDevice: mStorageDevices.SetShareDevice(value); break;
     default:
       { LOG(LogFatal) << "[MenuProcessor] Unprocessed id " << id << " in MenuSingleChanged<StorageDevices::Device> !"; }
       __builtin_unreachable();
@@ -1200,7 +1200,7 @@ void MenuProvider::MenuSingleChanged(const ItemSelectorBase<String>& item, int i
     case MenuItemType::KodiResolution: if (value.empty()) mConf.DeleteKodiVideoMode().Save(); else mConf.SetKodiVideoMode(value).Save(); break;
     case MenuItemType::SuperGameboyMode: mConf.SetSuperGameBoy(value).Save(); break;
     case MenuItemType::GameRatio: mConf.SetGlobalRatio(value).Save(); break;
-    case MenuItemType::ShaderSet: mConf.SetGlobalShaders(value).Save(); break;
+    case MenuItemType::ShaderSet: mConf.SetGlobalShaderSet(value).Save(); break;
     case MenuItemType::AdvancedShaders:
     {
       if (value != "none" && (mConf.GetGlobalSmooth()))
@@ -1208,24 +1208,42 @@ void MenuProvider::MenuSingleChanged(const ItemSelectorBase<String>& item, int i
                                       _("YOU JUST ACTIVATED THE SHADERS FOR ALL SYSTEMS. FOR A BETTER RENDERING, IT IS ADVISED TO DISABLE GAME SMOOTHING. DO YOU WANT TO CHANGE THIS OPTION AUTOMATICALLY?"),
                                       _("LATER"), nullptr, _("YES"), [this, &item]
                                       { CoItemAsSwitch(item, MenuItemType::Smooth).SetState(false, true); }));
-      mConf.SetGlobalShaderSet(value).Save();
+      mConf.SetGlobalShaders(value).Save();
       break;
     }
     case MenuItemType::NetworkPickSSID: if (!value.empty()) CoItemAsEditor(item, MenuItemType::NetworkSSID).SetText(value, true); break;
-    case MenuItemType::ThemeRegion:
+    case MenuItemType::ThemeRegion: { mConf.SetThemeRegion(value).Save(); ThemeManager::Instance().DoThemeChange(&mWindow, false); break; }
+    case MenuItemType::ThemeTransition: mConf.SetThemeTransition(value).Save(); break;
+    case MenuItemType::ThemeOptColorset: { String s = mConf.GetThemeFolder(); IniFile::PurgeKey(s); mConf.SetThemeColorSet(s, value).Save(); ThemeManager::Instance().DoThemeChange(&mWindow, false); break; }
+    case MenuItemType::ThemeOptIconset: { String s = mConf.GetThemeFolder(); IniFile::PurgeKey(s); mConf.SetThemeIconSet(s, value).Save(); ThemeManager::Instance().DoThemeChange(&mWindow, false); break; }
+    case MenuItemType::ThemeOptMenu: { String s = mConf.GetThemeFolder(); IniFile::PurgeKey(s); mConf.SetThemeMenuSet(s, value).Save(); ThemeManager::Instance().DoThemeChange(&mWindow, false); break; }
+    case MenuItemType::ThemeOptSystemView: { String s = mConf.GetThemeFolder(); IniFile::PurgeKey(s); mConf.SetThemeSystemView(s, value).Save(); ThemeManager::Instance().DoThemeChange(&mWindow, false); break; }
+    case MenuItemType::ThemeOptGameView: { String s = mConf.GetThemeFolder(); IniFile::PurgeKey(s); mConf.SetThemeGamelistView(s, value).Save(); ThemeManager::Instance().DoThemeChange(&mWindow, false); break; }
+    case MenuItemType::ThemeOptGameClip: { String s = mConf.GetThemeFolder(); IniFile::PurgeKey(s); mConf.SetThemeGameClipView(s, value).Save(); ThemeManager::Instance().DoThemeChange(&mWindow, false); break; }
+    case MenuItemType::BootOnSystem: mConf.SetStartupSelectedSystem(value).Save(); break;
+    case MenuItemType::PerSystemEmulator:
     {
-      mConf.SetThemeRegion(value).Save();
-      bool compatiblity = false;
-      CheckCompatibility(Path(mConf.GetThemeFolder()), compatiblity, true);
+      const SystemData& system = *item.Context().System();
+      // Split emulator & core
+      String emulator;
+      String core;
+      if (value.Extract(':', emulator, core, false))
+      {
+        // Set emulator/core
+        String defaultEmulator;
+        String defaultCore;
+        EmulatorManager::GetDefaultEmulator(*item.Context().System(), defaultEmulator, defaultEmulator);
+        if (emulator == defaultEmulator && core == defaultCore) mConf.SetSystemEmulator(system, "").SetSystemCore(system, "").Save();
+        else mConf.SetSystemEmulator(system, emulator).SetSystemCore(system, core).Save();
+        // Force refresh of gamelist
+        ViewController::Instance().ForceGamelistRefresh((SystemData&)system); // TODO: Add conf notification in ViewController or GamelistView
+      }
+      else { LOG(LogError) << "[SystemConfigurationGui] Error splitting emulator and core!"; }
       break;
     }
-    case MenuItemType::ThemeTransition: mConf.SetThemeTransition(value).Save(); break;
-    case MenuItemType::ThemeOptColorset: { String s = mConf.GetThemeFolder(); IniFile::PurgeKey(s); mConf.SetThemeColorSet(s, value).Save(); break; }
-    case MenuItemType::ThemeOptIconset: { String s = mConf.GetThemeFolder(); IniFile::PurgeKey(s); mConf.SetThemeIconSet(s, value).Save(); break; }
-    case MenuItemType::ThemeOptMenu: { String s = mConf.GetThemeFolder(); IniFile::PurgeKey(s); mConf.SetThemeMenuSet(s, value).Save(); break; }
-    case MenuItemType::ThemeOptSystemView: { String s = mConf.GetThemeFolder(); IniFile::PurgeKey(s); mConf.SetThemeSystemView(s, value).Save(); break; }
-    case MenuItemType::ThemeOptGameView: { String s = mConf.GetThemeFolder(); IniFile::PurgeKey(s); mConf.SetThemeGamelistView(s, value).Save(); break; }
-    case MenuItemType::ThemeOptGameClip: { String s = mConf.GetThemeFolder(); IniFile::PurgeKey(s); mConf.SetThemeGameClipView(s, value).Save(); break; }
+    case MenuItemType::PerSystemRatio: { mConf.SetSystemRatio(*item.Context().System(), value).Save(); break; }
+    case MenuItemType::PerSystemShaderSet: { mConf.SetSystemShaderSet(*item.Context().System(), value).Save(); break; }
+    case MenuItemType::PerSystemShaders: { mConf.SetSystemShaders(*item.Context().System(), value).Save(); break; }
     default:
       { LOG(LogFatal) << "[MenuProcessor] Unprocessed id " << id << " in MenuSingleChanged<String> !"; }
       __builtin_unreachable();
@@ -1514,6 +1532,54 @@ void MenuProvider::MenuSingleChanged(const ItemSelectorBase<SystemSorting>& item
     default:
     { LOG(LogFatal) << "[MenuProcessor] Unprocessed id " << id << " in MenuSingleChanged<SystemSorting> !"; }
     __builtin_unreachable();
+  }
+}
+
+void MenuProvider::MenuMultiChanged(const ItemSelectorBase<GameGenres>& item, int id, int index,
+                                    const std::vector<GameGenres>& value)
+{
+  (void)id;
+  (void)index;
+  switch((MenuItemType)id)
+  {
+    case MenuItemType::VirtualPerGenre:
+    {
+      // Build list & save
+      String::List list;
+      for (GameGenres gg: value) list.push_back(SystemManager::BuildGenreSystemName(gg));
+      mConf.SetCollectionGenre(list);
+
+      // Refresh systems
+      for (GameGenres ug: item.AllUnselectedValues())
+        mSystemManager.UpdateVirtualGenreSystemsVisibility(ug, SystemManager::Visibility::Hide);
+      for (GameGenres sg: item.AllSelectedValues())
+        mSystemManager.UpdateVirtualGenreSystemsVisibility(sg, SystemManager::Visibility::ShowAndSelect);
+      break;
+    }
+    default:
+    { LOG(LogFatal) << "[MenuProcessor] Unprocessed id " << id << " in MenuMultiChanged<GameGenres> !"; }
+    __builtin_unreachable();
+  }
+}
+
+void MenuProvider::MenuSingleChanged(const ItemSelectorBase<Overclocking::Overclock>& item, int id, int index,
+                                     const Overclocking::Overclock& value)
+{
+  (void)item;
+  (void)index;
+  switch((MenuItemType)id)
+  {
+    case MenuItemType::Overclock:
+    {
+      if (value.Hazardous())
+        mWindow.pushGui(new GuiMsgBox(mWindow, _("TURBO AND EXTREM OVERCLOCK PRESETS MAY CAUSE SYSTEM UNSTABILITIES, SO USE THEM AT YOUR OWN RISK.\nIF YOU CONTINUE, THE SYSTEM WILL REBOOT NOW."),
+                        _("YES"), [this, value] { Overclocking().Install(value); MainRunner::RequestQuit(MainRunner::ExitState::NormalReboot); }, _("NO"), nullptr));
+      else { Overclocking().Install(value); MainRunner::RequestQuit(MainRunner::ExitState::NormalReboot); }
+      break;
+    }
+    default:
+    { LOG(LogFatal) << "[MenuProcessor] Unprocessed id " << id << " in MenuSingleChanged<Overclocking::Overclock> !"; }
+      __builtin_unreachable();
   }
 }
 

@@ -36,7 +36,7 @@ class FastMenuList : public Menu
     FastMenuList(WindowManager& window, IFastMenuListCallback* callbackInterface,
                  const String& title, const String& footer, int menuIndex,
                  const EntryParamList& params, int defaultIndex)
-       : Menu(window, title, footer)
+       : Menu(window, InheritableContext(), title, footer)
        , mEntries(params)
        , mMenuIndex(menuIndex)
        , mDefaultIndex(defaultIndex)

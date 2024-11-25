@@ -1491,7 +1491,7 @@ void SystemManager::NotifyDeviceUnmount(const DeviceMount& mountpoint)
 void SystemManager::NotifyDeviceMount(const DeviceMount& mountpoint)
 {
   Path romPath;
-  switch(CheckMountPoint(mountpoint, romPath))
+  switch(CheckMountPoint(mountpoint.MountPoint(), romPath))
   {
     case RomStructure::None:
     {
@@ -1535,7 +1535,7 @@ bool SystemManager::HasFileWithExt(const Path& path, HashSet<String>& extensionS
   return found;
 }
 
-SystemManager::RomStructure SystemManager::CheckMountPoint(const DeviceMount& root, Path& outputRomPath)
+SystemManager::RomStructure SystemManager::CheckMountPoint(const Path& root, Path& outputRomPath)
 {
   static const Path pathes[] =
   {
@@ -1544,12 +1544,12 @@ SystemManager::RomStructure SystemManager::CheckMountPoint(const DeviceMount& ro
     Path(""),
   };
 
-  { LOG(LogDebug) << "[SystemManager] Analysing mount point: " << root.MountPoint().ToString(); }
+  { LOG(LogDebug) << "[SystemManager] Analysing mount point: " << root.ToString(); }
   RomStructure result = RomStructure::None;
 
   // Check known inner path
   for(const Path& romPath : pathes)
-    if (Path main = root.MountPoint() / romPath; main.Exists())
+    if (Path main = root / romPath; main.Exists())
       for(const auto& iterator : mSystemNameToSystemRootPath) // Then check system path
         if (String rawPath(iterator.first); rawPath.Contains(sRootTag)) // Ignore absolute path
           if (Path systemPath(rawPath.Replace(sRootTag, main.ToString())); systemPath.Exists())
@@ -1576,7 +1576,7 @@ void SystemManager::InitializeMountPoints()
 
   Path romPath;
   for(const DeviceMount& root : mMountPointMonitoring.MountPoints())
-    if (CheckMountPoint(root, romPath) == RomStructure::Filled)
+    if (CheckMountPoint(root.MountPoint(), romPath) == RomStructure::Filled)
     {
       mMountPoints.push_back(romPath);
       { LOG(LogDebug) << "[SystemManager] Got: " << romPath.ToString() << " as a valid rom folder";  }

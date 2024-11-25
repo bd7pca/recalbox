@@ -15,6 +15,7 @@
 #include "recalbox/BootConf.h"
 #include "input/IKeyboardShortcut.h"
 #include "Options.h"
+#include "hardware/devices/DeviceInitializationParameters.h"
 #include <btautopair/BTAutopairManager.h>
 #include <bios/IBiosScanReporting.h>
 
@@ -31,44 +32,6 @@ enum class HardwareTriggeredSpecialOperations
   Reset,    //!< The hardware require a reset
 };
 
-//! USB Initialization state
-enum class USBInitializationAction
-{
-  None,           //! Do nothing
-  OnlyRomFolders, //!< Only make roms folder for rom multi-sources
-  CompleteShare,  //!< Initialize (copy) the whole current configuration to move to external share
-};
-
-class USBInitialization
-{
-  public:
-    //! Default constructor
-    USBInitialization(USBInitializationAction action, const DeviceMount* device)
-      : mAction(action)
-      , mDevice(device)
-    {
-    }
-
-    //! Default constructor
-    USBInitialization()
-      : mAction(USBInitializationAction::None)
-      , mDevice(nullptr)
-    {
-    }
-
-    //! Get action
-    [[nodiscard]] USBInitializationAction Action() const { return mAction; }
-
-    //! Get device
-    [[nodiscard]] const DeviceMount& Device() const { return *mDevice; }
-
-  private:
-    //! Action to execute on the device
-    USBInitializationAction mAction;
-    // Device to initialize
-    const DeviceMount* mDevice;
-};
-
 class MainRunner
   : private INoCopy
   , private IFileSystemWatcherNotification
@@ -76,7 +39,6 @@ class MainRunner
   , private ILongExecution<HardwareTriggeredSpecialOperations, bool>
   , private IRomFolderChangeNotification
   , private IPatreonNotification
-  , private ILongExecution<USBInitialization, bool>
   , public ISdl2EventNotifier
   , public ISpecialGlobalAction
   , public IBiosScanReporting
@@ -403,25 +365,6 @@ class MainRunner
 
       return isIgnored;
     }
-
-    /*
-     * ILongExecution<bool, bool> implementation
-     */
-
-    /*!
-     * @brief Dummy execution of sleeps, allowing UI to draw special operation wait-windows
-     * @param from Source window
-     * @param parameter Operation
-     * @return Not used
-     */
-    bool Execute(GuiWaitLongExecution<USBInitialization, bool>& from, const USBInitialization& parameter) final;
-
-    /*!
-     * @brief Called when special wait-window close so that we can execute the required operation
-     * @param parameter Operation required
-     * @param result Not used
-     */
-    void Completed(const USBInitialization& parameter, const bool& result) final;
 
     /*
      * IBiosScanReporting implementation

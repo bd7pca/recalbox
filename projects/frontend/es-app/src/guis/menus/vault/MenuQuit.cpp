@@ -10,7 +10,7 @@
 
 
 MenuQuit::MenuQuit(WindowManager& window)
-  : Menu(window, _("QUIT"))
+  : Menu(window, InheritableContext(), _("QUIT"))
 {
 }
 
@@ -37,8 +37,9 @@ void MenuQuit::PushQuitGui(WindowManager& window)
   window.pushGui(new MenuQuit(window));
 }
 
-void MenuQuit::SubMenuSelected(int id)
+void MenuQuit::SubMenuSelected(const ItemSubMenu& item, int id)
 {
+  (void)item;
   switch((Components)id)
   {
     case Components::Shutdown:

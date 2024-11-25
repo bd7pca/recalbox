@@ -420,7 +420,11 @@ bool RecalboxSystem::getSysBatteryInfo(int& charge, int& unicodeIcon)
 
 bool RecalboxSystem::kodiExists()
 {
-  return Path("/usr/bin/kodi").IsFile();
+  #ifdef DEBUG
+    return true;
+  #else
+    return Path("/usr/bin/kodi").IsFile();
+  #endif
 }
 
 bool RecalboxSystem::MakeBootReadOnly()

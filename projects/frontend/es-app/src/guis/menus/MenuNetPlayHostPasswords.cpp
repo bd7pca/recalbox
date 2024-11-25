@@ -3,7 +3,7 @@
 #include <views/ViewController.h>
 
 MenuNetPlayHostPasswords::MenuNetPlayHostPasswords(WindowManager& window, FileData& game)
-  : Menu(window, _("GAME PROTECTION"))
+  : Menu(window, InheritableContext(), _("GAME PROTECTION"))
   , mGame(game)
 {
 }

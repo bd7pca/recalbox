@@ -9,6 +9,7 @@
 #include <utils/Zip.h>
 #include "GuiHashStart.h"
 #include "components/OptionListComponent.h"
+#include "guis/menus/base/InheritableContext.h"
 
 GuiHashStart::GuiHashStart(WindowManager& window, SystemManager& systemManager)
   : Gui(window),

@@ -6,6 +6,9 @@
 //
 #pragma once
 
+//! Forward declaration
+class ItemSubMenu;
+
 class ISubMenuSelected
 {
   public:
@@ -13,5 +16,5 @@ class ISubMenuSelected
     virtual ~ISubMenuSelected() = default;
 
     //! Called when a submenu is selected
-    virtual void SubMenuSelected(int id) = 0;
+    virtual void SubMenuSelected(const ItemSubMenu& item, int id) = 0;
 };

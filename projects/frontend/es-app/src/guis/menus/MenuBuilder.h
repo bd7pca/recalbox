@@ -22,8 +22,8 @@ class MenuBuilder : public Menu
      * @param definition Menu definition
      * @param menuProcessor Menu event processor
      */
-    MenuBuilder(WindowManager& window, MenuProvider& provider, const MenuDefinition& definition, IGlobalVariableResolver& resolver)
-      : Menu(window, '*' + definition.mCaption, String::Empty, definition.mAnimated)
+    MenuBuilder(WindowManager& window, const InheritableContext& context, MenuProvider& provider, const MenuDefinition& definition, IGlobalVariableResolver& resolver, const ItemBase* parentItem)
+      : Menu(window, context, String('*').Append((parentItem != nullptr ? parentItem->Label() : definition.mCaption)), String::Empty, definition.mAnimated)
       , mProvider(provider)
       , mResolver(resolver)
       , mDefinition(definition)
@@ -70,10 +70,19 @@ class MenuBuilder : public Menu
     HashMap<MenuItemType, ItemBase*> mItemsTypes;
 
     //! Check if an item is duplicated in the current menu. If yes, log & abort
-    void CheckDuplicate(const ItemDefinition& item);
+    void CheckDuplicate(const ItemDefinition& item, bool acceptDuplicates);
 
     //! Add background task
     void AddTask(IMenuBackgroundTask* task) { mTasks.Add(task); }
+
+    /*
+     * Component
+     */
+
+    void onShow() final
+    {
+
+    }
 
     /*
      * Reboot/Relaunch management
@@ -92,23 +101,38 @@ class MenuBuilder : public Menu
     //! Add given item according to its type
     void AddItem(const ItemDefinition& item);
 
+    /*!
+     * @brief Add custom submenu(s)
+     * @param subMenuItem SubMenu item
+     * @return True if one or more submenu item have been added, false otherwise
+     */
+    bool AddCustomSubMenu(const ItemDefinition& subMenuItem);
+
+    /*!
+     * @brief Called on every item when the menu is shown
+     * @param item Item base
+     */
+    void MenuItemShow(ItemBase& item);
+
+    //! Add submenu
+    ItemSubMenu* AddSubMenu(const ItemDefinition& item, bool grayed);
     //! Text item helper
-    ItemText* AddText(const ItemDefinition& item, const String& text);
+    ItemText* AddText(const ItemDefinition& item, const String& text, bool acceptDuplicates = false);
     //! Bar item helper
-    ItemBar* AddBar(const ItemDefinition& item, const String& text, float ratio, bool grayed);
+    ItemBar* AddBar(const ItemDefinition& item, const String& text, float ratio, bool grayed, bool acceptDuplicates= false);
     //! Switch item helper
-    ItemSwitch* AddSwitch(const ItemDefinition& item, bool state, bool grayed);
+    ItemSwitch* AddSwitch(const ItemDefinition& item, bool state, bool grayed, bool acceptDuplicates = false);
     //! Action item helper
-    ItemAction* AddAction(const ItemDefinition& item, const String& action, bool positive, bool grayed);
+    ItemAction* AddAction(const ItemDefinition& item, const String& action, bool positive, bool grayed, bool acceptDuplicates = false);
     //! Editor item helper
-    ItemEditable* AddEditor(const ItemDefinition& item, const String& editTitle, const String& text, bool masked, bool grayed);
-    ItemEditable* AddEditor(const ItemDefinition& item, const String& text, bool masked, bool grayed);
+    ItemEditable* AddEditor(const ItemDefinition& item, const String& editTitle, const String& text, bool masked, bool grayed, bool acceptDuplicates = false);
+    ItemEditable* AddEditor(const ItemDefinition& item, const String& text, bool masked, bool grayed, bool acceptDuplicates = false);
     //! Slider helper
-    ItemSlider* AddSlider(const ItemDefinition& item, float min, float max, float inc, float defaultvalue, float value, const String& suffix, bool grayed);
+    ItemSlider* AddSlider(const ItemDefinition& item, float min, float max, float inc, float defaultvalue, float value, const String& suffix, bool grayed, bool acceptDuplicates = false);
     //! List item helper
-    template<class T> ItemSelector<T>* AddList(const ItemDefinition& item, const SelectorEntry<T>::List& values, const T& value, const T& defaultValue, bool grayed);
+    template<class T> ItemSelector<T>* AddList(const ItemDefinition& item, const SelectorEntry<T>::List& values, const T& value, const T& defaultValue, bool grayed, bool acceptDuplicates = false);
     //! Multi List item helper
-    template<class T> ItemSelector<T>* AddMultiList(const ItemDefinition& item, const SelectorEntry<T>::List& values, bool grayed);
+    template<class T> ItemSelector<T>* AddMultiList(const ItemDefinition& item, const SelectorEntry<T>::List& values, bool grayed, bool acceptDuplicates = false);
 
     /*
      * Special item creation / Refresh

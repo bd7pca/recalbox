@@ -2,7 +2,7 @@
 #include "guis/menus/MenuNetPlayEditPasswords.h"
 
 MenuNetPlayEditPasswords::MenuNetPlayEditPasswords(WindowManager& window)
-  : Menu(window, _("PREDEFINED PASSWORDS"))
+  : Menu(window, InheritableContext(), _("PREDEFINED PASSWORDS"))
 {
 }
 

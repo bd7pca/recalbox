@@ -6,7 +6,7 @@
 //
 #pragma once
 
-#include <guis/menus/base/Menu.h>
+#include "guis/menus/base/Menu.h"
 #include "ResolutionAdapter.h"
 
 class SystemManager;
@@ -52,7 +52,7 @@ class MenuResolutionSettings : public Menu
      * ISubMenuSelected implementation
      */
 
-    void SubMenuSelected(int id) override;
+    void SubMenuSelected(const ItemSubMenu& item, int id) override;
 };
 
 

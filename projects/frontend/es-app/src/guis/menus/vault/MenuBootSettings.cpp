@@ -7,12 +7,12 @@
 
 #include "MenuBootSettings.h"
 #include "guis/GuiMsgBox.h"
-#include <guis/MenuMessages.h>
-#include <recalbox/RecalboxSystem.h>
-#include <systems/SystemManager.h>
+#include "guis/MenuMessages.h"
+#include "recalbox/RecalboxSystem.h"
+#include "systems/SystemManager.h"
 
 MenuBootSettings::MenuBootSettings(WindowManager& window, SystemManager& systemManager)
-  : Menu(window, _("BOOT SETTINGS"))
+  : Menu(window, InheritableContext(), _("BOOT SETTINGS"))
   , mSystemManager(systemManager)
 {
 }

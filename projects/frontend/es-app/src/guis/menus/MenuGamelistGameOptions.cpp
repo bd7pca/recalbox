@@ -18,7 +18,7 @@
 #include <views/ViewController.h>
 
 MenuGamelistGameOptions::MenuGamelistGameOptions(WindowManager& window, ISimpleGameListView& view, SystemManager& systemManager, SystemData& system, FileData& game)
-  : Menu(window, _("GAME OPTIONS"), GetFooter(game))
+  : Menu(window, InheritableContext(), _("GAME OPTIONS"), GetFooter(game))
   , mView(view)
   , mSystemManager(systemManager)
   , mSystem(system)

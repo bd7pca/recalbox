@@ -5,14 +5,14 @@
 // http://www.recalbox.com
 //
 
-#include <guis/menus/MenuVirtualSystemPerGenre.h>
-#include <systems/SystemManager.h>
-#include <utils/locale/LocaleHelper.h>
-#include <guis/GuiMsgBox.h>
-#include <MainRunner.h>
+#include "MenuVirtualSystemPerGenre.h"
+#include "systems/SystemManager.h"
+#include "utils/locale/LocaleHelper.h"
+#include "guis/GuiMsgBox.h"
+#include "MainRunner.h"
 
 MenuVirtualSystemPerGenre::MenuVirtualSystemPerGenre(WindowManager& window, SystemManager& systemManager)
-  : Menu(window, _("VIRTUAL SYSTEMS PER GENRE"))
+  : Menu(window, InheritableContext(), _("VIRTUAL SYSTEMS PER GENRE"))
   , mSystemManager(systemManager)
 {
 }

@@ -41,7 +41,7 @@ class ItemSubMenu : public ItemBase
     int mHeight;
 
     //! Fire callback
-    void Fire() final { if (mInterface != nullptr) mInterface->SubMenuSelected(Identifier()); }
+    void Fire() final { if (mInterface != nullptr) mInterface->SubMenuSelected(*this, Identifier()); }
 
     //! Label changed
     void LabelChanged() final { }

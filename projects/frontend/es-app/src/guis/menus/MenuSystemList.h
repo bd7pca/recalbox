@@ -36,7 +36,7 @@ class MenuSystemList : public Menu
      * ISubMenuSelected implementation
      */
 
-    void SubMenuSelected(int id) override;
+    void SubMenuSelected(const ItemSubMenu& item, int id) override;
 
     /*
      * Component Override

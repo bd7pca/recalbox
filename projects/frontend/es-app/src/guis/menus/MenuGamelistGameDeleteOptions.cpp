@@ -5,7 +5,7 @@
 #include "guis/GuiMsgBoxScroll.h"
 
 MenuGamelistGameDeleteOptions::MenuGamelistGameDeleteOptions(WindowManager& window, ISimpleGameListView& view, FileData& game)
-  : Menu(window, _("DELETE ALL FILES"), GetFooter(game))
+  : Menu(window, InheritableContext(), _("DELETE ALL FILES"), GetFooter(game))
   , mView(view)
   , mGame(game)
 {
@@ -61,8 +61,9 @@ void MenuGamelistGameDeleteOptions::DeleteAllFiles()
   mWindow.CloseAll();
 }
 
-void MenuGamelistGameDeleteOptions::SubMenuSelected(int id)
+void MenuGamelistGameDeleteOptions::SubMenuSelected(const ItemSubMenu& item, int id)
 {
+  (void)item;
   switch((Components)id)
   {
     case Components::Advanced:

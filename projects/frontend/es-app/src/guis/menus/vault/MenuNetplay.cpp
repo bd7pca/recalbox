@@ -15,7 +15,7 @@
 #include "guis/GuiMsgBox.h"
 
 MenuNetplay::MenuNetplay(WindowManager& window, SystemManager& systemManager)
-  : Menu(window, _("NETPLAY SETTINGS"))
+  : Menu(window, InheritableContext(), _("NETPLAY SETTINGS"))
   , mThreadPool(this, "Crc32", false)
   , mSystemManager(systemManager)
   , mTotalGames(0)
@@ -82,8 +82,9 @@ void MenuNetplay::MenuEditableChanged(ItemEditable& item, int id, const String& 
   }
 }
 
-void MenuNetplay::SubMenuSelected(int id)
+void MenuNetplay::SubMenuSelected(const ItemSubMenu& item, int id)
 {
+  (void)item;
   if ((Components)id == Components::Passwords) mWindow.pushGui(new MenuNetPlayEditPasswords(mWindow));
 }
 

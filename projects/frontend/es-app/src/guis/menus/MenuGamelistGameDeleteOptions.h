@@ -53,7 +53,7 @@ class MenuGamelistGameDeleteOptions : public Menu
      * ISubMenuSelected implementation
      */
 
-    void SubMenuSelected(int id) override;
+    void SubMenuSelected(const ItemSubMenu& item, int id) override;
 
     /*
      * IActionTriggered implementation

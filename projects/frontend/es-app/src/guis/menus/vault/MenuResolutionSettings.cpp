@@ -8,12 +8,12 @@
 #include "MenuResolutionSettings.h"
 #include "MenuResolutionByEmulator.h"
 #include "ResolutionAdapter.h"
-#include "MenuTools.h"
-#include <guis/MenuMessages.h>
-#include <systems/SystemManager.h>
+#include "guis/menus/MenuTools.h"
+#include "guis/MenuMessages.h"
+#include "systems/SystemManager.h"
 
 MenuResolutionSettings::MenuResolutionSettings(WindowManager& window, SystemManager& systemManager)
-  : Menu(window, _("RESOLUTIONS"))
+  : Menu(window, InheritableContext(), _("RESOLUTIONS"))
   , mSystemManager(systemManager)
 {
 }
@@ -77,8 +77,9 @@ void MenuResolutionSettings::MenuSingleChanged(const ItemSelectorBase<String>& i
   }
 }
 
-void MenuResolutionSettings::SubMenuSelected(int id)
+void MenuResolutionSettings::SubMenuSelected(const ItemSubMenu& item, int id)
 {
+  (void)item;
   if ((Components)id == Components::Emulators)
     mWindow.pushGui(new MenuResolutionByEmulator(mWindow, mSystemManager));
 }

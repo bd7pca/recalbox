@@ -8,7 +8,7 @@
 #include "guis/MenuMessages.h"
 
 MenuScreenScraperOptions::MenuScreenScraperOptions(WindowManager& window, SystemManager& systemManager, ScraperType scraperType)
-  : Menu(window, _("SCREENSCRAPER OPTIONS"))
+  : Menu(window, InheritableContext(), _("SCREENSCRAPER OPTIONS"))
   , mSystemManager(systemManager)
   , mType(scraperType)
 {

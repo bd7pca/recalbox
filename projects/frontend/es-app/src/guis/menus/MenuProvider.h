@@ -15,6 +15,7 @@
 #include <scraping/scrapers/ScrapingMethod.h>
 #include <guis/menus/MenuBuilder.h>
 #include <Upgrade.h>
+#include <hardware/Overclocking.h>
 
 class MenuProvider : public StaticLifeCycleControler<MenuProvider>
                    // Sync/delayed message
@@ -42,8 +43,10 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
                    , public ISingleSelectorChanged<RecalboxConf::Screensaver>
                    , public ISingleSelectorChanged<ThemeSpec>
                    , public ISingleSelectorChanged<SystemSorting>
+                   , public ISingleSelectorChanged<Overclocking::Overclock>
                    , public IMultiSelectorChanged<SystemData*>
                    , public IMultiSelectorChanged<String>
+                   , public IMultiSelectorChanged<GameGenres>
 {
   public:
     // Recalbox theme compatibility
@@ -77,47 +80,16 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
      * @brief Build and show the given menu. Log & abort() if the menu does not exist
      * @param identifier Menu name, as defined in the xml file
      */
-    static void ShowMenu(const String& identifier)
+    static void ShowMenu(MenuContainerType identifier, const InheritableContext& context)
     {
       MenuProvider& This = Instance();
-      This.ResetCurrentGame();
-      This.BuildMenu(identifier);
+      This.BuildMenu(identifier, context, nullptr);
     }
 
-    /*!
-     * @brief Build and show the given menu. Log & abort() if the menu does not exist
-     * @param identifier Menu name, as defined in the xml file
-     * @param system Displayed/selected system
-     * @param game Displayed/selected game
-     */
-    static void ShowMenu(const String& identifier, SystemData& system, FileData& game)
+    MenuDefinition* GetMenuDefinition(MenuContainerType menuType)
     {
-      MenuProvider& This = Instance();
-      This.SetCurrentGame(system, game);
-      This.BuildMenu(identifier);
-    }
-
-    /*!
-     * @brief Build and show the given menu. Log & abort() if the menu does not exist
-     * @param identifier Menu integer identifier
-     * @param system Displayed/selected system
-     * @param game Displayed/selected game
-     */
-    void ShowMenu(int identifier, SystemData& system, FileData& game)
-    {
-      SetCurrentGame(system, game);
-      String* stringID = mMenuIDIntToString.try_get(identifier);
-      if (stringID == nullptr) { LOG(LogError) << "[MenuProvider] Unknown menu integer identifier: " << identifier; return; }
-      BuildMenu(*stringID);
-    }
-
-    MenuDefinition* SubmenuIntegerIDFromStringID(const String& menuID, [[out]] int& intID)
-    {
-      int* intid = mMenuIDStringToInt.try_get(menuID);
-      if (intid == nullptr) { LOG(LogError) << "[MenuProvider] Unknown submenu identifier '" << menuID; return nullptr; }
-      intID = *intid;
-      MenuDefinition* menu = mMenuDefinitions.try_get(menuID);
-      if (menu == nullptr) { LOG(LogError) << "[MenuProvider] Unknown submenu identifier '" << menuID; return nullptr; }
+      MenuDefinition* menu = mMenuDefinitions.try_get(menuType);
+      if (menu == nullptr) { LOG(LogError) << "[MenuProvider] Unknown submenu identifier '" << (int)menuType; return nullptr; }
       return menu;
     }
 
@@ -128,13 +100,11 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
     //! Get current system
     [[nodiscard]] ::SystemManager& SystemManager() const { return mSystemManager; }
 
-    //! Get current system
-    [[nodiscard]] SystemData* System() const { return mSystem; }
-    //! Get current game
-    [[nodiscard]] FileData* Game() const { return mGame; }
-
     //! Scraper data
     const ScraperPersistentData ScraperData() const { return mScraperData; }
+
+    //! Overclocking
+    ::Overclocking& Overclocking() { return mOverclocking; }
 
     /*
      * Menu helpers
@@ -145,7 +115,7 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
      * @param identifier Submenu identifier
      * @return True to make the menu selectable, false otherwose
      */
-    bool IsMenuUnselectable(const String& identifier);
+    bool IsMenuUnselectable(MenuContainerType identifier);
 
     //! Get storage devices
     [[nodiscard]] const ::StorageDevices& StorageDevices() const { return mStorageDevices; }
@@ -234,6 +204,31 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
     SelectorEntry<SystemData*>::List GetHidableSystems();
     //! Get manufacturer list
     SelectorEntry<String>::List GetManufacturersVirtualEntries();
+    //! Boot system list
+    SelectorEntry<String>::List GetBootSystemEntries();
+    //! Game genre list
+    SelectorEntry<GameGenres>::List GetGameGenreEntries();
+    //! Get global resolution list
+    SelectorEntry<String>::List GetGlobalResolutionEntries();
+    //! Get frontend resolution list
+    SelectorEntry<String>::List GetResolutionEntries();
+    //! Get overclock list
+    SelectorEntry<Overclocking::Overclock>::List GetOverclockEntries();
+    //! Get emulator list for the given system
+    SelectorEntry<String>::List GetEmulatorEntries(const SystemData* system, String& emulatorAndCore, String& defaultEmulatorAndCore);
+
+    //! Format system name with emulator/core
+    String SystemNameWithEmulator(const SystemData* system);
+
+    /*
+     * Menu filler helpers
+     */
+
+    //! Get visible system list
+    const SystemManager::List& VisibleSystems() const { return mSystemManager.VisibleSystemList(); }
+
+    //! Get all systems, visible or not
+    const SystemManager::List& AllSystems() const { return mSystemManager.AllSystems(); }
 
   private:
     //! Pointer to RecalboxConf::SetBool methods
@@ -249,23 +244,10 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
     RecalboxConf& mConf;
 
     //! Menus definititons id:definition
-    HashMap<String, MenuDefinition> mMenuDefinitions;
-    //! Submenu numeric identifiers
-    HashMap<int, String> mMenuIDIntToString;
-    //! Submenu reverse numeric identifiers
-    HashMap<String, int> mMenuIDStringToInt;
+    HashMap<MenuContainerType, MenuDefinition> mMenuDefinitions;
 
     // Message
     SyncMessageSender<const ItemSelectorBase<ThemeSpec>*> mSender;
-
-    /*
-     * Game/System references - may be null
-     */
-
-    //! System in use (displayed system)
-    SystemData* mSystem;
-    //! Game in use (current selected game)
-    FileData* mGame;
 
     /*
      * Object required by menus
@@ -280,6 +262,9 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
     ScraperPersistentData mScraperData;
     //! Last selected theme
     ThemeSpec mLastSelectedTheme;
+
+    // Overclocking
+    ::Overclocking mOverclocking;
 
     /*!
      * @brief Deserialize menu.xml
@@ -318,33 +303,25 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
     void DeserializeHeader(const String& parentId, std::vector<ItemDefinition>& items, const XmlNode& header);
 
     /*!
-     * @brief Deserialize item type
-     * @param type Stringized type
-     * @return Enum type
-     */
-    MenuItemType DeserializeType(const String& type);
-
-    /*!
      * @brief Check all submenu reference and verify reference ID are existing menus
      */
     void CheckMenuReferences();
 
     /*!
-     * @brief Build numeric menu identifier map
-     */
-    void BuildMenuIdentifiers();
-
-    /*!
      * @brief Build & display a menu from a string identifier
      * @param identifier Menu identifier
+     * @param context Context to merge
+     * @param itemParent Item that created this menu - may be null
      */
-    void BuildMenu(const String& identifier);
+    void BuildMenu(MenuContainerType identifier, const InheritableContext& context, const ItemBase* itemParent);
 
     /*!
      * @brief Build & display a menu from a menu definition
      * @param definition Menu definition
+     * @param context Context to merge
+     * @param itemParent Item that created this menu - may be null
      */
-    void BuildMenu(const MenuDefinition& definition);
+    void BuildMenu(const MenuDefinition& definition, const InheritableContext& context, const ItemBase* itemParent);
 
     /*!
      * @brief Check an item against allowed properties. Fail if at least one attribute is unknown
@@ -354,24 +331,6 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
      */
     void CheckProperties(const String& parentId, const Array<const char*>& allowedProperties, const XmlNode& node);
 
-    /*!
-     * @brief Set current game & displayed system for game/system related menus
-     * @param system Displayed system (may be different the system the game belongs to)
-     * @param game Selected/Displayed game
-     */
-    void SetCurrentGame(SystemData& system, FileData& game)
-    {
-      mSystem = &system;
-      mGame = &game;
-    }
-
-    //! Reset current game & system
-    void ResetCurrentGame()
-    {
-      mSystem = nullptr;
-      mGame = nullptr;
-    }
-
     /*
      * ISyncReceiveMessage<void> implementation
      */
@@ -380,16 +339,6 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
      * @brief Update theme options
      */
     void ReceiveSyncMessage(const ItemSelectorBase<ThemeSpec>* const& sourceItem) final;
-
-    /*
-     * Code submenu
-     */
-
-    //! Generate netplay password menu
-    MenuDefinition GenerateNetplayPasswordMenu();
-
-    //! Generate Device info menu
-    MenuDefinition GenerateDeviceInfoMenu();
 
     /*
      * Co-Items helpers
@@ -467,7 +416,7 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
      * Sub menus
      */
 
-    void SubMenuSelected(int id) final;
+    void SubMenuSelected(const ItemSubMenu& item, int id) final;
 
     /*
      * IActionTriggered implementation
@@ -590,6 +539,12 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
     void MenuMultiChanged(const ItemSelectorBase<String>& item, int id, int index, const std::vector<String>& value) final;
 
     /*
+     * IOptionListMultiComponent<GameGenres> implementation
+     */
+
+    void MenuMultiChanged(const ItemSelectorBase<GameGenres>& item, int id, int index, const std::vector<GameGenres>& value) final;
+
+    /*
      * IEditableChanged
      */
 
@@ -599,4 +554,9 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
      * Slider
      */
     void MenuSliderMoved(int id, float value) final;
+
+    /*
+     * ISingleSelectorChanged<Overclocking::Overclock>
+     */
+    void MenuSingleChanged(const ItemSelectorBase<Overclocking::Overclock>& item, int id, int index, const Overclocking::Overclock& value) final;
 };

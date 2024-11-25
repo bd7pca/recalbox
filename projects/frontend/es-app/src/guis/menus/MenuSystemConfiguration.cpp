@@ -13,7 +13,7 @@
 #include "views/ViewController.h"
 
 MenuSystemConfiguration::MenuSystemConfiguration(WindowManager& window, SystemData& system, SystemManager& systemManager, AdvancedMenuOptions options)
-  : Menu(window, system.FullName())
+  : Menu(window, InheritableContext(), system.FullName())
   , mSystemManager(systemManager)
   , mSystem(system)
   , mMenuOptions(options)

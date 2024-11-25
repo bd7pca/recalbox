@@ -29,6 +29,7 @@
 #include "web/RestApiServer.h"
 #include "guis/wizards/WizardLite.h"
 #include "themes/ThemeManager.h"
+#include "guis/menus/modaltasks/MenuModalInitDevice.h"
 #include <utils/network/DnsClient.h>
 #include <music/RemotePlaylist.h>
 #include <hardware/devices/storage/StorageDevices.h>
@@ -1006,16 +1007,14 @@ void MainRunner::RomPathRemoved(const DeviceMount& device)
 
 void MainRunner::NoRomPathFound(const DeviceMount& device)
 {
-  auto initializeRoms = [this, &device]
+  auto initializeRoms = [this, device]
   {
-    USBInitialization init(USBInitializationAction::OnlyRomFolders, &device);
-    mApplicationWindow->pushGui((new GuiWaitLongExecution<USBInitialization, bool>(*mApplicationWindow, *this))->Execute(init, _("Initializing roms folders...")));
+    MenuModalInitDevice::CreateDeviceInitializer(*mApplicationWindow, device, USBInitializationAction::OnlyRomFolders);
   };
 
-  auto moveShareFolder = [this, &device]
+  auto moveShareFolder = [this, device]
   {
-    USBInitialization init(USBInitializationAction::CompleteShare, &device);
-    mApplicationWindow->pushGui((new GuiWaitLongExecution<USBInitialization, bool>(*mApplicationWindow, *this))->Execute(init, _("Initializing share folders...")));
+    MenuModalInitDevice::CreateDeviceInitializer(*mApplicationWindow, device, USBInitializationAction::CompleteShare);
   };
 
   String text = _("The USB device %NAME% with no rom folder and no share folder has been plugged in! Would you like to initialize this device?");
@@ -1074,83 +1073,6 @@ void MainRunner::PatreonState(PatronAuthenticationResult result, int level, cons
 
   if (!message.empty())
     mApplicationWindow->InfoPopupAdd(new GuiInfoPopup(*mApplicationWindow, message, 15, PopupType::Help));
-}
-
-bool MainRunner::Execute(GuiWaitLongExecution<USBInitialization, bool>& from, const USBInitialization& parameter)
-{
-  (void) from;
-  switch(parameter.Action())
-  {
-    case USBInitializationAction::None: break;
-    case USBInitializationAction::OnlyRomFolders: return SystemManager::CreateRomFoldersIn(parameter.Device());
-    case USBInitializationAction::CompleteShare:
-    {
-      struct
-      {
-        Path From;
-        Path To;
-      }
-      pathFromTo[]
-      {
-        { Path("/recalbox/share/bios")       , parameter.Device().MountPoint() / "recalbox/bios"       },
-        { Path("/recalbox/share/cheats")     , parameter.Device().MountPoint() / "recalbox/cheats"     },
-        { Path("/recalbox/share/kodi")       , parameter.Device().MountPoint() / "recalbox/kodi"       },
-        { Path("/recalbox/share/music")      , parameter.Device().MountPoint() / "recalbox/music"      },
-        { Path("/recalbox/share/overlays")   , parameter.Device().MountPoint() / "recalbox/overlays"   },
-        { Path("/recalbox/share/roms")       , parameter.Device().MountPoint() / "recalbox/roms"       },
-        { Path("/recalbox/share/saves")      , parameter.Device().MountPoint() / "recalbox/saves"      },
-        { Path("/recalbox/share/screenshots"), parameter.Device().MountPoint() / "recalbox/screenshots"},
-        { Path("/recalbox/share/shaders")    , parameter.Device().MountPoint() / "recalbox/shaders"    },
-        { Path("/recalbox/share/system")     , parameter.Device().MountPoint() / "recalbox/system"     },
-        { Path("/recalbox/share/themes")     , parameter.Device().MountPoint() / "recalbox/themes"     },
-        { Path("/recalbox/share/userscripts"), parameter.Device().MountPoint() / "recalbox/userscripts"},
-      };
-
-      // Copy share folders
-      for(const auto& ft : pathFromTo)
-      {
-        { LOG(LogInfo) << "[MainRunner] USB Initialization: Copying " << ft.From.Filename(); }
-        from.SetText(_("Copying %s folder...").Replace("%s", ft.From.Filename()));
-        if (!Files::CopyFolder(ft.From, ft.To, true)) return false;
-      }
-
-      // Install new device
-      { LOG(LogInfo) << "[MainRunner] USB Initialization: Setup boot device."; }
-      from.SetText(_("Setting up boot device..."));
-      StorageDevices storages;
-      for(const StorageDevices::Device& storage : storages.GetStorageDevices())
-        if (storage.DevicePath == parameter.Device().Device().ToString())
-        {
-          { LOG(LogInfo) << "[MainRunner] USB Initialization: Boot device set to " << storage.UUID; }
-          storages.SetStorageDevice(storage);
-          return true;
-        }
-    }
-  }
-  return false;
-}
-
-void MainRunner::Completed(const USBInitialization& parameter, const bool& result)
-{
-  switch(parameter.Action())
-  {
-    case USBInitializationAction::None: break;
-    case USBInitializationAction::OnlyRomFolders:
-    {
-      mApplicationWindow->pushGui(new GuiMsgBox(*mApplicationWindow, result ? _("Your USB device has been initialized! You can unplug it and copy your games on it.")
-                                                                            : _("Initialization failed! Your USB device is full or contains errors. Please repair or use another device."), _("OK"), nullptr));
-      break;
-    }
-    case USBInitializationAction::CompleteShare:
-    {
-      if (result)
-        mApplicationWindow->pushGui(new GuiMsgBox(*mApplicationWindow, _("Your USB device has been initialized! Ready to reboot on your new share device!"),
-                                                  _("OK"), [] { MainRunner::RequestQuit(MainRunner::ExitState::Relaunch); }));
-      else
-        mApplicationWindow->pushGui(new GuiMsgBox(*mApplicationWindow, _("Initialization failed! Your USB device is full or contains errors. Please repair or use another device."), _("OK"), nullptr));
-      break;
-    }
-  }
 }
 
 void MainRunner::Sdl2EventReceived(const SDL_Event& event)

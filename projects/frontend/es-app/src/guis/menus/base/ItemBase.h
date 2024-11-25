@@ -6,6 +6,7 @@
 #include <utils/String.h>
 #include <themes/MenuThemeData.h>
 #include "IOverlay.h"
+#include "InheritableContext.h"
 #include <../data/Resources.h>
 #include <guis/menus/base/IMenuInterface.h>
 
@@ -84,6 +85,28 @@ class ItemBase : public IOverlay
      */
     void SetSelectable(bool selectable) { mIsUnselectable = !selectable; mDataProvider.ItemSelectabilityChanged(*this); }
 
+    /*!
+     * @brief Replace one parameter "{0}" in label/help/unselectableHelp strings
+     * @param parameter1 Parameter to substitute to substring "{0}"
+     * @return This
+     */
+    ItemBase& ReplaceParameters(const String& parameter1);
+    /*!
+     * @brief Replace two parameters "{0}" and "{1}" in label/help/unselectableHelp strings
+     * @param parameter1 Parameter to substitute to substring "{0}"
+     * @param parameter2 Parameter to substitute to substring "{1}"
+     * @return This
+     */
+    ItemBase& ReplaceParameters(const String& parameter1, const String& parameter2);
+    /*!
+     * @brief Replace two parameters "{0}", "{1}" and "{2}" in label/help/unselectableHelp strings
+     * @param parameter1 Parameter to substitute to substring "{0}"
+     * @param parameter2 Parameter to substitute to substring "{1}"
+     * @param parameter3 Parameter to substitute to substring "{2}"
+     * @return This
+     */
+    ItemBase& ReplaceParameters(const String& parameter1, const String& parameter2, const String& parameter3);
+
     /*
      * Filtering
      */
@@ -152,6 +175,16 @@ class ItemBase : public IOverlay
      */
     virtual bool HasChanged() = 0;
 
+    /*
+     * Context
+     */
+
+    //! Merge the given context with the inherited one
+    ItemBase& MergeContext(const InheritableContext& context) { mContext.Merge(context); return *this; }
+
+    //! Get context
+    const InheritableContext& Context() const { return mContext; }
+
   protected:
     //! Fire callback
     virtual void Fire() = 0;
@@ -208,6 +241,7 @@ class ItemBase : public IOverlay
       , mIsUnselectable(unselectable)
     {}
 
+    InheritableContext mContext;                 //!< Context data
     Menu& mParent;                        //!< Parent menu
     String mLabel;                        //!< Menu item label
     String mHelp;                         //!< Optional help string

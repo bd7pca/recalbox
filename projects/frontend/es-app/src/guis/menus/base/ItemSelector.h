@@ -513,7 +513,6 @@ template<typename T> class ItemSelectorBase : public ItemBase
 
         void Render(const Transform4x4f& parentTrans) final
         {
-
           Transform4x4f trans = parentTrans * getTransform();
           Renderer::SetMatrix(trans);
 
@@ -618,12 +617,13 @@ template<typename T> class ItemSelectorBase : public ItemBase
           (void)parentTrans;
           (void)position;
           (void)labelWidth;
+          (void)color;
           if (mMulti)
           {
             if (data != nullptr)
               Renderer::DrawTexture(data->mSelected ? *mSelected : *mUnselected,
                                     mDataProvider.Margin(), (size.y() - mCheckBoxHeight) / 2,
-                                    mCheckBoxWidth, mCheckBoxHeight, true, color);
+                                    mCheckBoxWidth, mCheckBoxHeight, true, mItemList->getSelected() == data ? mTheme.Background().color : mTheme.Text().color);
             else
               mButton.Render(Rectangle(Vector2f(0, 0), size).Contract(mDataProvider.Margin() * 2, 1),
                              mItemList->getSelected() == data ? mTheme.Background().color : mTheme.Text().color);

@@ -4,7 +4,7 @@
 #include <views/ViewController.h>
 
 MenuNetPlayClientPasswords::MenuNetPlayClientPasswords(WindowManager& window, LobbyGame& lobby)
-  : Menu(window, _("JOIN NETPLAY GAME")),
+  : Menu(window, InheritableContext(), _("JOIN NETPLAY GAME")),
     mLobbyGame(lobby)
 {
 }

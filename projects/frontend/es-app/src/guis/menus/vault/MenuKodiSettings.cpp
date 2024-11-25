@@ -12,7 +12,7 @@
 #include <guis/MenuMessages.h>
 
 MenuKodiSettings::MenuKodiSettings(WindowManager& window)
-  : Menu(window, _("KODI SETTINGS"))
+  : Menu(window, InheritableContext(), _("KODI SETTINGS"))
 {
 }
 

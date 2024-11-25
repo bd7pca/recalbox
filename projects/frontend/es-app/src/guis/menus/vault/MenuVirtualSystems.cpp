@@ -5,15 +5,15 @@
 // http://www.recalbox.com
 //
 
-#include <guis/menus/MenuVirtualSystems.h>
-#include <utils/locale/LocaleHelper.h>
-#include <MainRunner.h>
-#include <guis/MenuMessages.h>
-#include <guis/menus/MenuVirtualSystemPerGenre.h>
-#include <systems/SystemManager.h>
+#include "MenuVirtualSystems.h"
+#include "utils/locale/LocaleHelper.h"
+#include "MainRunner.h"
+#include "guis/MenuMessages.h"
+#include "MenuVirtualSystemPerGenre.h"
+#include "systems/SystemManager.h"
 
 MenuVirtualSystems::MenuVirtualSystems(WindowManager& window, SystemManager& systemManager)
-  : Menu(window, _("VIRTUAL SYSTEMS"))
+  : Menu(window, InheritableContext(), _("VIRTUAL SYSTEMS"))
   , mSystemManager(systemManager)
 {
 }
@@ -40,8 +40,9 @@ void MenuVirtualSystems::BuildMenuItems()
   AddSubMenu(_("VIRTUAL SYSTEMS PER GENRE"), (int)Components::VirtualPerGenre, this, _(MENUMESSAGE_ADVANCED_VIRTUALGENRESYSTEMS_HELP_MSG));
 }
 
-void MenuVirtualSystems::SubMenuSelected(int id)
+void MenuVirtualSystems::SubMenuSelected(const ItemSubMenu& item, int id)
 {
+  (void)item;
   if ((Components)id == Components::VirtualPerGenre)
     mWindow.pushGui(new MenuVirtualSystemPerGenre(mWindow, mSystemManager));
 }

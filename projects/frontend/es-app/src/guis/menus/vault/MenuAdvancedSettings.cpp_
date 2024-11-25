@@ -6,21 +6,21 @@
 //
 
 #include "MenuAdvancedSettings.h"
-#include "MenuBootSettings.h"
-#include "MenuVirtualSystems.h"
-#include "MenuSystemList.h"
-#include "vault/MenuKodiSettings.h"
-#include "MenuCRT.h"
-#include "MenuResolutionSettings.h"
+#include "guis/menus/vault/MenuBootSettings.h"
+#include "guis/menus/vault/MenuVirtualSystems.h"
+#include "guis/menus/MenuSystemList.h"
+#include "MenuKodiSettings.h"
+#include "guis/menus/MenuCRT.h"
+#include "guis/menus/vault/MenuResolutionSettings.h"
 #include "hardware/RPiEepromUpdater.h"
 #include "views/MenuFilter.h"
-#include <guis/MenuMessages.h>
-#include <utils/Files.h>
-#include <guis/GuiMsgBox.h>
-#include <MainRunner.h>
+#include "guis/MenuMessages.h"
+#include "utils/Files.h"
+#include "guis/GuiMsgBox.h"
+#include "MainRunner.h"
 
 MenuAdvancedSettings::MenuAdvancedSettings(WindowManager& window, SystemManager& systemManager)
-  : Menu(window, _("ADVANCED SETTINGS"))
+  : Menu(window, InheritableContext(), _("ADVANCED SETTINGS"))
   , mSystemManager(systemManager)
   , mDefaultOverclock({ "none", _("NONE"), false, 0})
   , mLastHazardous(false)
@@ -258,8 +258,9 @@ void MenuAdvancedSettings::MenuSwitchChanged(const ItemSwitch& item, bool& statu
   }
 }
 
-void MenuAdvancedSettings::SubMenuSelected(int id)
+void MenuAdvancedSettings::SubMenuSelected(const ItemSubMenu& item, int id)
 {
+  (void)item;
   switch ((Components)id)
   {
     case Components::BootSubMenu: mWindow.pushGui(new MenuBootSettings(mWindow, mSystemManager)); break;

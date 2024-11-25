@@ -1,18 +1,41 @@
 <menus>
 	<!--
+		QUIT MENU
+	-->
+	<menu id="Quit" icon="Quit" caption="QUIT" help="Shows the quit menu to reboot or shutdown Recalbox.">
+		<item id="Shutdown" icon="Shutdown" caption="SHUTDOWN RECALBOX" if="shutdownmenu" help="Shutdown Recalbox. All pending operations are completed before Recalbox is switched off" />
+		<item id="FastShutdown" icon="FastShutdown" caption="FAST SHUTDOWN RECALBOX" if="shutdownmenu" help="Quickly shutdown Recalbox. All pending operations are ignored and no change is saved!" />
+		<item id="Restart" icon="Restart" caption="RESTART RECALBOX" help="Reboot Recalbox. All pending operations are completed before Recalbox restarts" />
+	</menu>
+	<!--
+		QUICK MENU TO CHOOSE BETWEEN KODI & NETPLAY LOBBY
+	-->
+	<menu id="ChooseKodiLobby" caption="KODI/NETPLAY">
+		<item id="RunKodi" caption="KODI MEDIA CENTER" help="Start kodi media player." if="kodi" />
+		<item id="OpenLobby" caption="NETPLAY LOBBY" />
+	</menu>
+	<!--
 		MAIN MENU
 	-->
 	<menu id="Main" caption="MAIN MENU" animated="true">
-		<item id="RunKodi" icon="Kodi" caption="KODI MEDIA CENTER" help="Start kodi media player." if="kodi" />
+		<item id="RunKodi" icon="Kodi" caption="KODI MEDIA CENTER" help="Start kodi media player." if="kodi and kodiexists" />
 		<!--
             SYSTEM SETTINGS
         -->
 		<menu id="SystemSettings" icon="System" caption="SYSTEM SETTINGS" if="!bartop" help="Select the language for your recalbox, select an external drive to store your games and configurations, check your current version and the free space on your drive">
 			<item id="RecalboxVersion" caption="VERSION" help="Shows your current recalboxOS version." />
 			<item id="UsedShare" caption="SHARE USAGE" help="Show how much space is used on your SHARE partition, located either on the SDCARD or on an external drive. The information shows how much GB are used and how much GB your storage has overall (example 13GB/26GB)."/>
-			<item id="StorageDevice" caption="STORAGE DEVICE" reboot="true" help="Select an external drive to store your roms, saves, configurations etc.\nUse a FAT32 formatted drive. The system does not format the drive. On first boot, with this option enabled, recalbox will create a '/recalbox' folder with all system files inside." />
-			<!-- INTERNAL MENU - STORAGE LIST -->
-			<menu id="DevicesList$" caption="FREE SHARE (FREE/TOTAL)" if="extradevices" help="Show a list of storage available on your system. Select a storage to access extra information and available actions." />
+			<item id="ShareDevice" caption="SHARE PARTITION" reboot="true" help="Select an external drive to store your roms, saves, configurations etc.\nUse a FAT32 formatted drive. The system does not format the drive. On first boot, with this option enabled, recalbox will create a '/recalbox' folder with all system files inside." />
+			<menu id="StorageList" caption="AVAILABLE STORAGES" if="extradevices" help="Show a list of storage available on your system. Select a storage to access extra information and available actions.">
+				<menu id="StorageDevice" caption="{0}" help="Get information about {0}">
+					<item id="DeviceFreeSpace" caption="FREE SPACE" help="Display free space available on the device"/>
+					<item id="DeviceName" caption="STORAGE NAME" help="Display real device name"/>
+					<item id="DeviceNetworkAccess" caption="NETWORK ACCESS" help="Access to this storage through your window network."/>
+					<item id="DeviceFS" caption="FILE SYSTEM" help="FileSystem"/>
+					<item id="DeviceUsable" caption="COMPATIBLE WITH RECALBOX?" help="Show if this storage is compatible with recalbox"/>
+					<item id="DeviceInitialize" caption="INSTALL RECALBOX ROM FOLDERS" help="Create rom structure so that this storage will be used by Recalbox on next boots." grayedHelp="You cannot initialize this storage, because either it is already initialized or it is not compatible."/>
+				</menu>
+			</menu>
 			<item id="Language" caption="LANGUAGE" reboot="true" help="Select your language. A reboot is required to set this configuration active." />
 			<item id="TimeZone" caption="TIMEZONE" reboot="true" help="Allow to select the timezone to display dates and times in their local format."/>
 			<item id="Keyboard" caption="KEYBOARD" reboot="true" help="Select your keyboard layout." />
@@ -129,7 +152,9 @@
 			<item id="NetplayNickname" caption="NICKNAME" help="Netplay user name. Do not use special characters!" />
 			<item id="NetplayPort" caption="PORT" help="Local port other players will connect to when hosting a Netplay session." />
 			<item id="NetplayRelay" caption="NETPLAY MITM" help="Enable or disable connections throught relay servers." />
-			<menu id="NetplayPasswords$" caption="PREDEFINED PASSWORDS" help="List of predefined passwords to use to protect access to your Netplay sessions." />
+			<menu id="NetplayPasswords" caption="PREDEFINED PASSWORDS" help="List of predefined passwords to use to protect access to your Netplay sessions.">
+
+			</menu>
 			<item id="HashRoms" caption="HASH ROMS" help="Add hash of roms in your gamelists to have more accurate results in Netplay." />
 		</menu>
 		<!--
@@ -140,7 +165,7 @@
 			<item id="ArcadeFoldClones" caption="FOLD CLONES BY DEFAULT" help="Hide clones and orphaned games" />
 			<item id="ArcadeHideBios" caption="HIDE BIOS" help="Hide bios files" />
 			<item id="ArcadeHideNonWorking" caption="HIDE NON-WORKING GAMES" help="Hide unknown and non-working games" />
-			<item id="ArcadeUseOfficielNames" caption="ALWAYS USE OFFICIAL NAMES" help="Always use arcade names from official databases. Overwrite manual edition & scraper results." />
+			<item id="ArcadeUseOfficielNames" caption="ALWAYS USE OFFICIAL NAMES" help="Always use arcade names from official databases. Overwrite manual edition &amp; scraper results." />
 			<item id="ArcadeManufacturerSystems" caption="MANUFACTURER VIRTUAL SYSTEMS" help="Select manufacturer virtual system to show in the system view (like CPS1/2/3, SEGA, TAITO, ...)" />
 			<header caption="Aggregated Arcade System" />
 			<item id="ArcadeAggregateEnable" caption="ENABLE AGGREGATED ARCADE SYSTEM" help="Shows the Arcade virtual system in the systems list." />
@@ -149,16 +174,81 @@
     	</menu>
     	<menu id="Tate" icon="Tate" caption="TATE SETTINGS" if="!bartop" help="Manage screen and game rotation options">
     	</menu>
+		<!--
+            ADVANCED SETTINGS
+        -->
     	<menu id="Advanced" icon="Advanced" caption="ADVANCED SETTINGS" if="!bartop" help="Advanced settings. Please make sure you really know what you're doing, before changing any values in this menu.">
+			<item id="AdvDebugLogs" caption="ACTIVATE DEBUG/VERBOSE LOGS" help="Activate debug and verbose logs in Recalbox and Emulators." />
+			<item id="AdvShowFPS" caption="SHOW FRAMERATE" help="Show the framerate in EmulationStation and in game." />
+			<!--
+                BOOT SETTINGS
+            -->
+			<menu id="BootSettings" caption="BOOT SETTINGS" help="Configure boot options that make your recalbox boot straight into a system or into Kodi, lock a user to a single system, or directly show the gamelist.">
+				<item id="BootOnKodi" caption="KODI AT START" if="kodiexists" help="Automatically start into Kodi on boot." grayedHelp="Tou cannot setup Kodi on boot when Kodi is disabled."/>
+				<item id="BootDoNotScan" caption="DO NOT SCAN NEW GAMES" help="Formerly called 'GAMELIST ONLY', it can highly speed up boot time by not scanning new files. Use it if your romsets are rarely updated." />
+				<item id="AllowBootOnGame" caption="ALLOW BOOT ON GAME" help="Add a menu in game option to boot on a specific game on startup." />
+				<item id="BootOnSystem" caption="BOOT ON SYSTEM" help="Select which system to show when the recalbox frontend starts. The default value is 'favorites'." />
+				<item id="BootOnGamelist" caption="BOOT ON GAMELIST" help="On boot, recalbox will show the list of games of the selected system rather than the system view." />
+				<item id="BootShowVideo" caption="BOOT VIDEOS" help="Enabled or disable videos on boot." />
+				<item id="HideSystemView" caption="HIDE SYSTEM VIEW" help="When activated, Recalbox boot on gamelist and goes not allow to move back to the system list." />
+			</menu>
+			<!--
+                VIRTUAL SYSTEMS
+            -->
+			<menu id="VirtualSystems" caption="VIRTUAL SYSTEMS" help="Select virtual systems to show.">
+				<item id="VirtualAllGames" caption="SHOW ALL-GAMES SYSTEM" help="Show a 'all-games' system with all games from all systems." />
+				<item id="VirtualMultiplayer" caption="SHOW MULTIPLAYER SYSTEM" help="Show multiplayer games (all games playable by two or more players)." />
+				<item id="VirtualLastPlayed" caption="HOW LAST-PLAYED SYSTEM" help="Show last played games." />
+				<item id="VirtualLightgun" caption="SHOW LIGHTGUN SYSTEM" if="homesystem" help="Show all available games playable with a lightgun." />
+				<item id="VirtualPorts" caption="SHOW PORTS SYSTEM" help="Show a 'ports' system with all ports in the same place." />
+				<item id="VirtualPerGenre" caption="VIRTUAL SYSTEMS PER GENRE" help="Select vitual systems per genre to show." />
+			</menu>
+			<!--
+                GLOBAL RESOLUTIONS
+            -->
+			<menu id="Resolutions" caption="RESOLUTIONS" if="!crt" help="Select system, frontend and emulator resolutions.">
+				<item id="ResolutionGlobal" caption="GLOBAL RESOLUTION" help="Global resolution is the resolution used by default when specific resolutions are undefined." />
+				<item id="ResolutionFrontEnd" caption="EMULATIONSTATION RESOLUTION" help="Select the resolution EmulationStation will use." />
+				<header caption="SYSTEM SPECIFIC RESOLUTIONS" />
+				<item id="ResolutionEmulators" caption="FOR {0}" help="Select the resolution used by the emulator '{0}'." />
+			</menu>
+			<!--
+                ADVANCED EMULATOR CONFIGURATION
+            -->
+			<menu id="AdvancedEmulatorOptions" caption="ADVANCED EMULATOR CONFIGURATION" help="Override global options like emulator, core, ratio and more for each available system in your recalbox.">
+				<menu id="AdvancedEmulatorOptionsList" caption="{0}" help="Set options for system {0}">
+					<item id="PerSystemEmulator" caption="Emulator" help="Select which emulator to use when you start a game for this system." />
+					<item id="PerSystemRatio" caption="GAME RATIO" if="!crt" help="The game ratio is the ratio between image width and image height. Use AUTO to let the emulator choose the original game ratio, that will give you the best retrogaming experience." />
+					<item id="PerSystemSmooth" caption="SMOOTH GAMES" if="!crt" help="Smooth the game image. This option makes the image smoother, using bilinear filtering." />
+					<item id="PerSystemRewind" caption="REWIND" help="This option allows you to rewind the game if you get killed by a monster, or if you make any other mistake. Use the HOTKEY + LEFT command within the game to rewind." />
+					<item id="PerSystemAutoLoadSave" caption="AUTO SAVE/LOAD" help="Auto save the state when you quit a game, and auto load last saved state when you start a game." />
+					<item id="PerSystemShaderSet" caption="SHADERS SET" if="!crt" help="Shaders are like filters for the game rendering. You can select a shader set here, which is a collection of shaders selected for each system. You can also change the shader within the game with HOTKEY + L2 or HOTKEY + R2." />
+					<item id="PerSystemShaders" caption="SHADERS" if="!crt" help="Shaders are like filters for the game rendering. You can select a raw shader file here. This setting may be overloaded by shaderset if not definied to 'none'." />
+				</menu>
+			</menu>
 			<!--
                 KODI SETTINGS
             -->
-			<menu id="Kodi" caption="KODI MEDIA CENTER" if="kodi" help="Start kodi media player.">
+			<menu id="Kodi" caption="KODI MEDIA CENTER" if="kodiexists" help="Set the way you want to use Kodi mediaplayer.">
 				<item id="EnableKodi" caption="ENABLE KODI" help="Enable or disable Kodi. If kodi is disabled, you won't be able to start it with the X button, or start it automatically at boot. The menu entry will be removed as well." />
 				<item id="KodiResolution" caption="KODI RESOLUTION" help="elect the resolution for Kodi interface and videos" />
 				<item id="KodiOnStartup" caption="RUN KODI ON STARTUP" help="Automatically start into Kodi on boot." />
 				<item id="KodiOnX" caption="START KODI WITH X BUTTON" help="Use the X button to start Kodi." />
 			</menu>
+			<item id="WebManagerEnable" caption="ENABLE WEB MANAGER" help="Enable or disable the Recalbox Manager.\nThe Recalbox Manager is a web application available on http://recalbox , if you are on windows, http://recalbox.local , if you are on Linux or Mac, or directly with your recalbox IP : http://192.168.1.XX.\nYou can configure many options from within the manager, and even manage games, saves, and scrapes!" />
+			<item id="FactoryReset" caption="RESET TO FACTORY SETTINGS" help="WARNING! This option erase all recalbox and emulator configurations! Use it carefully!" />
+			<header caption="HARDWARE" />
+<!--
+			// CRT
+			if (Board::Instance().CanHaveCRTBoard())
+			AddSubMenu(_("RECALBOX CRT"), (int)Components::CrtSubMenu, this, _(MENUMESSAGE_ADVANCED_CRT_HELP_MSG));
+
+			// Cases
+			if(!Case::SupportedManualCases().empty())
+			AddList<String>(_("CASE MANAGEMENT"),  (int)Components::Cases, this, GetCasesEntries(), Case::CurrentCase().ShortName(), "", _(MENUMESSAGE_ADVANCED_CASES_HELP_MSG));
+-->
+			<item id="BootloaderUpdate" caption="BOOTLOADER UPDATE" help="Update Pi4 / Pi400 or Pi5 bootloader if required." />
+			<item id="Overclock" caption="OVERCLOCK" help="Overclock your board to increase the performance.\nOverclock settings are tested and validated by the community. Keep in mind that overclocking your board can void your warranty." grayedHelp="Recalbox does not support overclocking for your board." />
     	</menu>
     	<menu id="Sound" icon="Sound" caption="SOUND SETTINGS" help="Configure the sound options of your recalbox.">
     	</menu>
@@ -210,21 +300,6 @@
 	-->
 	<menu id="Gamelist" caption="CONTEXTUAL OPTIONS">
 		<menuref id="Arcade" />
-	</menu>
-	<!--
-		QUIT MENU
-	-->
-	<menu id="Quit" icon="Quit" caption="QUIT" help="Shows the quit menu to reboot or shutdown Recalbox.">
-    	<item id="Shutdown" icon="Shutdown" caption="SHUTDOWN RECALBOX" if="shutdownmenu" help="Shutdown Recalbox. All pending operations are completed before Recalbox is switched off" />
-    	<item id="FastShutdown" icon="FastShutdown" caption="FAST SHUTDOWN RECALBOX" if="shutdownmenu" help="Quickly shutdown Recalbox. All pending operations are ignored and no change is saved!" />
-    	<item id="Restart" icon="Restart" caption="RESTART RECALBOX" help="Reboot Recalbox. All pending operations are completed before Recalbox restarts" />
-	</menu>
-	<!--
-		QUICK MENU TO CHOOSE BETWEEN KODI & NETPLAY LOBBY
-	-->
-	<menu id="ChooseKodiLobby" caption="KODI/NETPLAY">
-		<item id="RunKodi" caption="KODI MEDIA CENTER" help="Start kodi media player." if="kodi" />
-		<item id="OpenLobby" caption="NETPLAY LOBBY" />
 	</menu>
 </menus>
 

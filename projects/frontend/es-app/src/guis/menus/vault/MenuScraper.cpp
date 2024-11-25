@@ -15,7 +15,7 @@
 #include "patreon/PatronInfo.h"
 
 MenuScraper::MenuScraper(WindowManager& window, SystemManager& systemManager)
-  : Menu(window, _("SCRAPER")),
+  : Menu(window, InheritableContext(), _("SCRAPER")),
   mSystemManager(systemManager)
 {
 }
@@ -92,8 +92,9 @@ void MenuScraper::MenuSingleChanged(const ItemSelectorBase<ScraperNameOptions>& 
     RecalboxConf::Instance().SetScraperNameOptions(value).Save();
 }
 
-void MenuScraper::SubMenuSelected(int id)
+void MenuScraper::SubMenuSelected(const ItemSubMenu& item, int id)
 {
+  (void)item;
   if ((Components)id == Components::ScraperOptions)
     switch (mScrapers->SelectedValue())
     {

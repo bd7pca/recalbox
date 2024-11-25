@@ -283,7 +283,7 @@ bool SystemView::ProcessInput(const InputCompactEvent& event)
 
       if (kodiExists && kodiEnabled && kodiX && !mLaunchKodi && !mWindow.HasGui())
       {
-        if (netplay) MenuProvider::ShowMenu("ChooseKodiLobby");
+        if (netplay) MenuProvider::ShowMenu(MenuContainerType::ChooseKodiLobby, InheritableContext());
         else
         {
           mLaunchKodi = true;
@@ -302,13 +302,13 @@ bool SystemView::ProcessInput(const InputCompactEvent& event)
 
     if (event.SelectReleased() && MenuFilter::ShouldDisplayMenu(MenuFilter::Menu::Exit))
     {
-      MenuProvider::ShowMenu("Quit");
+      MenuProvider::ShowMenu(MenuContainerType::Quit, InheritableContext());
       return true;
     }
 
     if (event.StartReleased() && MenuFilter::ShouldDisplayMenu(MenuFilter::Menu::Main))
     {
-      MenuProvider::ShowMenu("Main");
+      MenuProvider::ShowMenu(MenuContainerType::Main, InheritableContext());
       return true;
     }
 

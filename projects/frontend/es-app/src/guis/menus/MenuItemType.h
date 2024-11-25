@@ -3,6 +3,47 @@
 //
 #pragma once
 
+#include <utils/String.h>
+
+enum class MenuContainerType
+{
+  // Special error type
+  _Error_,
+  // Regular type
+  Main,
+  SystemSettings,
+  StorageList,
+  StorageDevice,
+  Update,
+  Controllers,
+  RRGBD,
+  Jamma,
+  UI,
+  Screensaver,
+  Theme,
+  PopupSettings,
+  GameFilters,
+  Lists,
+  InGame,
+  NetplayPasswords,
+  Arcade,
+  Tate,
+  Advanced,
+  BootSettings,
+  VirtualSystems,
+  Resolutions,
+  AdvancedEmulatorOptions,
+  Kodi,
+  Sound,
+  Network,
+  Scraper,
+  Download,
+  Gamelist,
+  Quit,
+  ChooseKodiLobby,
+  AdvancedEmulatorOptionsList,
+};
+
 enum class MenuItemType
 {
   // Special error type
@@ -10,7 +51,7 @@ enum class MenuItemType
   // Regular type
   RecalboxVersion,
   UsedShare,
-  StorageDevice,
+  ShareDevice,
   DeviceList,
   Language,
   TimeZone,
@@ -127,4 +168,56 @@ enum class MenuItemType
   ArcadeAggregateEnable,
   ArcadeAggregateNeoGeo,
   ArcadeAggregateOriginal,
+  BootOnKodi,
+  BootDoNotScan,
+  AllowBootOnGame,
+  BootOnSystem,
+  BootOnGamelist,
+  BootShowVideo,
+  HideSystemView,
+  VirtualAllGames,
+  VirtualMultiplayer,
+  VirtualLastPlayed,
+  VirtualLightgun,
+  VirtualPorts,
+  VirtualPerGenre,
+  ResolutionGlobal,
+  ResolutionFrontEnd,
+  ResolutionEmulators,
+  AdvDebugLogs,
+  AdvShowFPS,
+  DeviceFreeSpace,
+  DeviceName,
+  DeviceFS,
+  DeviceNetworkAccess,
+  DeviceUsable,
+  DeviceInitialize,
+  WebManagerEnable,
+  FactoryReset,
+  Overclock,
+  PerSystemEmulator,
+  PerSystemRatio,
+  PerSystemSmooth,
+  PerSystemRewind,
+  PerSystemAutoLoadSave,
+  PerSystemShaderSet,
+  PerSystemShaders,
+  BootloaderUpdate,
+};
+
+class MenuConverters
+{
+  public:
+    /*!
+     * @brief Convert a string to a menu container value - May throw fatal error and not return
+     * @param type Stringized menu container
+     * @return MenuContainerType value
+     */
+    static MenuContainerType MenuFromString(const String& type);
+    /*!
+     * @brief Convert a string to a menu item value - May throw fatal error and not return
+     * @param type Stringized menu item
+     * @return MenuItemType value
+     */
+    static MenuItemType ItemFromString(const String& type);
 };

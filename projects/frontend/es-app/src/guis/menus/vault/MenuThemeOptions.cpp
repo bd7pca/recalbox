@@ -9,7 +9,7 @@
 #include "EmulationStation.h"
 
 MenuThemeOptions::MenuThemeOptions(WindowManager& window, const IGlobalVariableResolver& resolver)
-  : Menu(window, _("THEME"))
+  : Menu(window, InheritableContext(), _("THEME"))
   , mResolver(resolver)
 {
 }

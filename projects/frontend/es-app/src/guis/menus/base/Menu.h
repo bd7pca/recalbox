@@ -35,7 +35,7 @@ class Menu : public Gui
      * @param title Title (mandatory)
      * @param footer Title (mandatory)
      */
-    Menu(WindowManager& window, const String& title, const String& footer = String::Empty, bool animated = false);
+    Menu(WindowManager& window, const InheritableContext& context, const String& title, const String& footer = String::Empty, bool animated = false);
 
     //! Destructor
     ~Menu();
@@ -50,6 +50,12 @@ class Menu : public Gui
      * @return Item count
      */
     int Count() const { return mItems.Count(); }
+
+    /*!
+     * @brief Set menu title
+     * @param title Title
+     */
+    void SetTitle(const String& title) { mTitleScroll->setText(title); }
 
     /*
      * Identification
@@ -88,6 +94,12 @@ class Menu : public Gui
     const MenuThemeData& mTheme;
     //! Configuration reference
     RecalboxConf& mConf;
+
+    /*
+     * Context
+     */
+
+    const InheritableContext& Context() const { return mContext; }
 
     /*
      * Work with items
@@ -587,6 +599,8 @@ class Menu : public Gui
     }
 
   private:
+    //! Inherited context
+    InheritableContext mContext;
     //! Menu cache
     MenuThemeDataCache& mCache;
     //! Background

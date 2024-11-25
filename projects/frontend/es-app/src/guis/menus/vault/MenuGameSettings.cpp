@@ -17,7 +17,7 @@
 #include "guis/menus/base/ItemSwitch.h"
 
 MenuGameSettings::MenuGameSettings(WindowManager& window, SystemManager& systemManager)
-  : Menu(window, _("GAMES SETTINGS"))
+  : Menu(window, InheritableContext(), _("GAMES SETTINGS"))
   , mSystemManager(systemManager)
 {
 }
@@ -141,8 +141,9 @@ SelectorEntry<RecalboxConf::SoftPatching>::List MenuGameSettings::GetSoftpatchin
   };
 }
 
-void MenuGameSettings::SubMenuSelected(int id)
+void MenuGameSettings::SubMenuSelected(const ItemSubMenu& item, int id)
 {
+  (void)item;
   if ((Components)id == Components::RetroAchivements) mWindow.pushGui(new MenuRetroAchievements(mWindow));
   else if ((Components)id == Components::Netplay) mWindow.pushGui(new MenuNetplay(mWindow, mSystemManager));
 }

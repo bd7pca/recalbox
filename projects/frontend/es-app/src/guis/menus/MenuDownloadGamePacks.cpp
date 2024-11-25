@@ -9,7 +9,7 @@
 #include <systems/SystemManager.h>
 
 MenuDownloadGamePacks::MenuDownloadGamePacks(WindowManager& window, SystemManager& systemManager)
-  : Menu(window, _("DOWNLOAD CONTENTS"))
+  : Menu(window, InheritableContext(), _("DOWNLOAD CONTENTS"))
   , mSystemManager(systemManager)
 {
 }

@@ -11,7 +11,7 @@
 #include <utils/locale/LocaleHelper.h>
 
 MenuPadsPair::MenuPadsPair(WindowManager& window, const String::List& deviceList)
-  : Menu(window, _("PAIR BLUETOOTH CONTROLLERS"))
+  : Menu(window, InheritableContext(), _("PAIR BLUETOOTH CONTROLLERS"))
   , mDevices(deviceList)
 {
 }
