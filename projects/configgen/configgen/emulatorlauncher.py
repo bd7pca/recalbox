@@ -369,6 +369,7 @@ if __name__ == '__main__':
     parser.AddString(command="crtvideostandard", chelp="Selected crt video standard, auto, pal, ntsc", required=False)
     parser.AddString(command="crtregion", chelp="Selected crt region: us,jp,eu", required=False)
     parser.AddString(command="crtresolutiontype", chelp="240p, 480p, doublefreq or auto", required=False)
+    parser.AddString(command="crtsignaltype", chelp="RGB or Composite", required=False)
     parser.AddString(command="crtscreentype", chelp="15kHz, 31kHz", required=False)
     parser.AddString(command="resolution", chelp="forced resolution", required=False)
     parser.AddInt(command="rotation", chelp="rotate screen", required=False)
