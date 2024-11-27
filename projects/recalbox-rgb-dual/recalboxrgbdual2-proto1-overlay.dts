@@ -28,7 +28,7 @@
                 is_pi5 = <1>;
 
                 control-gpios = <&gpio 11 0>,<&gpio 10 0>;
-                pca-gpios = <&pca 5 0>,<&pca 6 0>,<&pca 2 0>,<&pca 3 0>,<&pca 4 0>;
+                pca-gpios = <&pca 5 0>,<&pca 6 0>,<&pca 2 0>,<&pca 3 0>,<&pca 4 0>,<&pca 14 0>;
                 pinctrl-0 = <&control_gpio>;
                 pinctrl-names = "default";
 

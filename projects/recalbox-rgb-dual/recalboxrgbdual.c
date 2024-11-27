@@ -79,6 +79,7 @@ static struct sconfig {
   struct gpiodesc rgblanking;
   struct gpiodesc widescreen;
   struct gpiodesc composite;
+  struct gpiodesc jackcomp;
   enum HatReference current_hat;
   enum ScreenType screentype;
   int desktop_res;
@@ -781,6 +782,16 @@ static int dpidac_probe(struct platform_device *pdev) {
       gpiod_set_value_cansleep(config.composite.gpio, 0);
       gpiod_export(config.composite.gpio, false);
       gpiod_export_link(&pdev->dev, "rgbd2-composite", config.composite.gpio);
+    }
+    /* Jack on composite */
+    config.jackcomp.gpio = devm_gpiod_get_index_optional(&(pdev->dev), "pca", 5, GPIOD_OUT_LOW);
+    if(IS_ERR(config.jackcomp.gpio)) {
+      pr_err("V2 - Error when assigning jackcomp GPIO.\n");
+    } else {
+      printk(KERN_INFO "[RECALBOXRGBDUAL]: V2 - Disabling jackcomp!\n");
+      gpiod_set_value_cansleep(config.jackcomp.gpio, 0);
+      gpiod_export(config.jackcomp.gpio, false);
+      gpiod_export_link(&pdev->dev, "rgbd2-jackcomp", config.jackcomp.gpio);
     }
 
     // INs

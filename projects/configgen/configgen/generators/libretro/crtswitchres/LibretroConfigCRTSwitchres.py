@@ -1,8 +1,9 @@
+import subprocess
 import typing
 
 from configgen.Emulator import Emulator
 from configgen.crtswitchres.CRTTypes import CRTResolutionType, CRTScreenType, CRTScanlines, RetroarchScreenTypeIndex, \
-    CRTAdapter, CRTVideoStandard
+    CRTAdapter, CRTVideoStandard, CRTSignalType
 from configgen.generators.libretro.crtswitchres.LibretroCoreConfigCRTSwitchres import LibretroCoreConfigCRTSwitchres
 from configgen.utils.architecture import Architecture
 
@@ -24,7 +25,7 @@ class LibretroConfigCRTSwitchres:
                 config.update({"video_shader_dir": '"/recalbox/share/shaders/"'})
                 config.update({"video_shader": '"/recalbox/share/shaders/lightguns-lumi-{}.glslp"'.format(system.LighgunLuminosity)})
 
-    def createConfigFor(self, system: Emulator, rom: str) -> (typing.Dict[str, any], typing.Dict[str, any]):
+    def createConfigFor(self, system: Emulator, rom: str) -> (typing.Dict[str, any], typing.Dict[str, any], any, any):
         config: typing.Dict[str, any] = {"aspect_ratio_index": "22",
                                          "video_aspect_ratio_auto": 'true',
                                          "crt_switch_timings_pal": "",
@@ -69,56 +70,74 @@ class LibretroConfigCRTSwitchres:
                                          "video_message_pos_x": '"0.04"',
                                          "video_message_pos_y": '"0.05"'
                                          }
+        pre = None
+        post = None
+        print("[CRTSwitchres]: configuration for {} with resolution {}".format(system.CRTSignal, system.CRTResolutionType))
+        if system.CRTAdapter == CRTAdapter.RECALBOXRGBDUAL2 and system.CRTSignal == CRTSignalType.Composite:
+            pre = lambda: subprocess.run(["bash", "/recalbox/scripts/recalboxrgbdual2-utils.sh", "vec"])
+            post = lambda: subprocess.run(["bash", "/recalbox/scripts/recalboxrgbdual2-utils.sh"])
+            config["crt_switch_resolution"] = RetroarchScreenTypeIndex.disabled.value
+            if system.CRTResolutionType == CRTResolutionType.Force240p or system.CRTResolutionType == CRTResolutionType.Auto:
+                config["video_fullscreen"] = 1
+                config["video_fullscreen_x"] = 720
+                config["video_fullscreen_y"] = 240
+                config["video_scale_integer"] = '"true"'
+                config["aspect_ratio_index"] = '"20"'
+                config["video_aspect_ratio"] = '"2.83"'
 
-        match system.CRTScreenType:
-            case CRTScreenType.kHz15:
-                if system.CRTAdapter == CRTAdapter.RECALBOXRGBJAMMA:
-                    config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHz15Jamma.value
-                else:
-                    config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHz15.value
-            case CRTScreenType.kHz31:
-                if system.CRTResolutionType == CRTResolutionType.DoubleFreq:
-                    config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHz31at120.value
-                else:
-                    config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHz31.value
-            case CRTScreenType.kHzMulti1531:
-                if system.CRTResolutionType == CRTResolutionType.Force480p:
-                    config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHz31.value
-                else:
-                    config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHzMulti1531.value
-            case CRTScreenType.kHzMulti1525:
-                if system.CRTResolutionType == CRTResolutionType.Force240p:
-                    config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHz15.value
-                else:
-                    config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHzMulti1525.value
-            case CRTScreenType.kHzTriFreq:
-                if system.CRTResolutionType == CRTResolutionType.Force240p:
-                    config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHz15.value
-                elif system.CRTResolutionType == CRTResolutionType.Force480p:
-                    config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHz31.value
-                else:
-                    config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHzTriFreq.value
-
-        config["crt_switch_resolution_super"] = system.CRTSuperrez
-        pi5 = Architecture().isPi5
-        if pi5 or system.CRTResolutionType != CRTResolutionType.Auto:
-            config["crt_switch_resolution_no_interlaced"] = 1
         else:
-            config["crt_switch_resolution_no_interlaced"] = 0
+            match system.CRTScreenType:
+                case CRTScreenType.kHz15:
+                    if system.CRTAdapter == CRTAdapter.RECALBOXRGBJAMMA:
+                        config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHz15Jamma.value
+                    else:
+                        config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHz15.value
+                case CRTScreenType.kHz31:
+                    if system.CRTResolutionType == CRTResolutionType.DoubleFreq:
+                        config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHz31at120.value
+                    else:
+                        config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHz31.value
+                case CRTScreenType.kHzMulti1531:
+                    if system.CRTResolutionType == CRTResolutionType.Force480p:
+                        config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHz31.value
+                    else:
+                        config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHzMulti1531.value
+                case CRTScreenType.kHzMulti1525:
+                    if system.CRTResolutionType == CRTResolutionType.Force240p:
+                        config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHz15.value
+                    else:
+                        config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHzMulti1525.value
+                case CRTScreenType.kHzTriFreq:
+                    if system.CRTResolutionType == CRTResolutionType.Force240p:
+                        config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHz15.value
+                    elif system.CRTResolutionType == CRTResolutionType.Force480p:
+                        config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHz31.value
+                    else:
+                        config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHzTriFreq.value
+
+            if system.CRTSuperrez in ["1920", "2560", "3840"]:
+                config["video_font_path"] = '"/usr/share/fonts/truetype/ubuntu_condensed-4x_wide.ttf"'
+            else:
+                config["video_font_path"] = '"/usr/share/fonts/truetype/ubuntu_condensed.ttf"'
+
+            config["crt_switch_resolution_super"] = system.CRTSuperrez
+            pi5 = Architecture().isPi5
+            if pi5 or system.CRTResolutionType != CRTResolutionType.Auto:
+                config["crt_switch_resolution_no_interlaced"] = 1
+            else:
+                config["crt_switch_resolution_no_interlaced"] = 0
+
+            self.manage_scanlines(system, config)
+            if system.CRTAdapter == CRTAdapter.RECALBOXRGBJAMMA:
+                system.CRTVideoStandard = CRTVideoStandard.NTSC
 
         if system.Rotation.isTate():
             config["video_rotation"] = system.Rotation
-
-        self.manage_scanlines(system, config)
         self.manage_lightgun_luminosity(system, config)
 
         if system.CRTAdapter == CRTAdapter.RECALBOXRGBJAMMA:
             system.CRTVideoStandard = CRTVideoStandard.NTSC
         coreConfig = LibretroCoreConfigCRTSwitchres().createConfigFor(system)
 
-        if system.CRTSuperrez in ["1920", "2560", "3840"]:
-            config["video_font_path"] = '"/usr/share/fonts/truetype/ubuntu_condensed-4x_wide.ttf"'
-        else:
-            config["video_font_path"] = '"/usr/share/fonts/truetype/ubuntu_condensed.ttf"'
 
-        return config, coreConfig
+        return config, coreConfig, pre, post

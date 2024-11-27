@@ -44,6 +44,7 @@ ViewController::ViewController(WindowManager& window, SystemManager& systemManag
   , mFrequencyLastChoiceMulti60(0)
   , mFrequencyLastChoice(0)
   , mResolutionLastChoice(0)
+  , mSignalLastChoice(0)
   , mSuperGameboyLastChoice(0)
   , mSoftPatchingPreviouslyUsed(false)
   , mSender(*this)
@@ -424,13 +425,22 @@ void ViewController::FastMenuLineSelected(int menuIndex, int itemIndex)
         res = KHzMulti1531modes[itemIndex];
       }
       if(board.GetHorizontalFrequency() == ICrtInterface::HorizontalFrequency::KHzMulti1525 ||
-        board.GetHorizontalFrequency() == ICrtInterface::HorizontalFrequency::KHz15)
+         board.GetHorizontalFrequency() == ICrtInterface::HorizontalFrequency::KHz15)
       {
         res = itemIndex == 0 ? CrtData::CrtMode::Auto : CrtData::CrtMode::Force240p;
       }
       mGameLinkedData.ConfigurableCrt().ConfigureForceResolution(res);
       LaunchCheck();
       mResolutionLastChoice = itemIndex;
+      break;
+    }
+    case FastMenuType::CrtSignal:
+    {
+      CrtData::CrtSignal res = CrtData::CrtSignal::RGB;
+      res = itemIndex == 0 ? CrtData::CrtSignal::RGB : CrtData::CrtSignal::Composite;
+      mGameLinkedData.ConfigurableCrt().ConfigureForceSignal(res);
+      LaunchCheck();
+      mSignalLastChoice = itemIndex;
       break;
     }
     case FastMenuType::SuperGameboy:
@@ -601,8 +611,31 @@ bool ViewController::CheckRefreshRate()
   return false;
 }
 
+
+
+bool ViewController::CheckCRTSignalType()
+{
+  // CRT Signal Type choice
+  if ((mCheckFlags & LaunchCheckFlags::CrtSignal) == 0)
+  {
+    if (mCheckFlags |= LaunchCheckFlags::CrtSignal; mGameLinkedData.Crt().IsForceSignalSelectionConfigured())
+    {
+      if(Board::Instance().CrtBoard().GetHorizontalFrequency() == ICrtInterface::HorizontalFrequency::KHz15 &&
+          Board::Instance().CrtBoard().HasCompositeSupport() && mGameLinkedData.Crt().MustChooseCRTSignal())
+      {
+        mWindow.pushGui(new FastMenuList(mWindow, this, _("Signal"), mGameToLaunch->Name(),
+                                         (int) FastMenuType::CrtSignal,
+                                         {{"RGB"},{"Composite"}}, mSignalLastChoice));
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
 bool ViewController::CheckCRTResolution(const EmulatorData& emulator)
 {
+  // CRT Resolution choice
   if ((mCheckFlags & LaunchCheckFlags::CrtResolution) == 0)
   {
     if (mCheckFlags |= LaunchCheckFlags::CrtResolution; mGameLinkedData.Crt().IsForceResolutionSelectionConfigured())
@@ -613,21 +646,21 @@ bool ViewController::CheckCRTResolution(const EmulatorData& emulator)
         if(Board::Instance().CrtBoard().GetHorizontalFrequency() == ICrtInterface::HorizontalFrequency::KHz31)
         {
           mWindow.pushGui(new FastMenuList(mWindow, this, _("Game resolution"), mGameToLaunch->Name(),
-                                           (int) FastMenuType::CrtResolution,
-                                           {{"240p@120"},{"480p"}}, mResolutionLastChoice));
+                                              (int) FastMenuType::CrtResolution,
+                                              {{"240p@120"},{"480p"}}, mResolutionLastChoice));
         }
         if(Board::Instance().CrtBoard().GetHorizontalFrequency() >= ICrtInterface::HorizontalFrequency::KHzMulti1531)
         {
           mWindow.pushGui(new FastMenuList(mWindow, this, _("Game resolution"), mGameToLaunch->Name(),
-                                           (int) FastMenuType::CrtResolution,
-                                           {{"auto"}, {"240p"}, {"480p"}}, mResolutionLastChoice));
+                                              (int) FastMenuType::CrtResolution,
+                                              {{"auto"}, {"240p"}, {"480p"}}, mResolutionLastChoice));
         }
         if(Board::Instance().CrtBoard().GetHorizontalFrequency() == ICrtInterface::HorizontalFrequency::KHzMulti1525 ||
            Board::Instance().CrtBoard().GetHorizontalFrequency() == ICrtInterface::HorizontalFrequency::KHz15)
         {
           mWindow.pushGui(new FastMenuList(mWindow, this, _("Game resolution"), mGameToLaunch->Name(),
-                                           (int) FastMenuType::CrtResolution,
-                                           {{"auto"},{"240p"}}, mResolutionLastChoice));
+                                              (int) FastMenuType::CrtResolution,
+                                              {{"auto"},{"240p"}, {"480i"}}, mResolutionLastChoice));
         }
         return true;
       }
@@ -735,6 +768,9 @@ void ViewController::LaunchCheck()
   // Check extension
   if (CheckExtensions(emulator)) return;
 
+
+  // Signal type choice ?
+  if (CheckCRTSignalType()) return;
   // Refresh rate choice ?
   if (CheckRefreshRate()) return;
   // CRT Resolution choice ?

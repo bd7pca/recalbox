@@ -426,6 +426,7 @@ String GameRunner::BuildCRTOptions(const SystemData& system, const CrtData& data
     result.Append(" -crtsuperrez ").Append(CrtConf::Instance().GetSystemCRTSuperrez());
     result.Append(" -crtresolutiontype ").Append(CrtData::CrtModeToString(data.GetCrtMode()));
     result.Append(" -crtscreentype ").Append(ICrtInterface::HorizontalFrequencyToString(crtBoard.GetHorizontalFrequency()));
+    result.Append(" -crtsignaltype ").Append(crtBoard.MustForceComposite() ? CrtData::CrtSignalToString(CrtData::CrtSignal::Composite):  CrtData::CrtSignalToString(data.GetCrtSignal()));
     result.Append(" -crtscanlines ").Append(CrtConf::CrtScanlinesFromEnum(data.Scanlines(system)));
     result.Append(" -crtvideostandard ");
     // Force pal if switch 50hz
@@ -436,16 +437,10 @@ String GameRunner::BuildCRTOptions(const SystemData& system, const CrtData& data
     {
       switch (data.VideoStandard())
       {
-        case CrtData::CrtVideoStandard::PAL:
-          result.Append("pal");
-          break;
-        case CrtData::CrtVideoStandard::NTSC:
-          result.Append("ntsc");
-          break;
+        case CrtData::CrtVideoStandard::PAL:   result.Append("pal");  break;
+        case CrtData::CrtVideoStandard::NTSC:  result.Append("ntsc"); break;
         case CrtData::CrtVideoStandard::AUTO:
-        default:
-          result.Append("auto");
-          break;
+        default:                               result.Append("auto"); break;
       }
     }
 
