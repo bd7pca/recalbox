@@ -46,6 +46,7 @@ class ViewController : public StaticLifeCycleControler<ViewController>
       SoftPatching     = 0x10, //!< Soft patching selected
       SuperGameboy     = 0x20, //!< Supergameboy selected
       SaveState        = 0x40, //!< Savestate selected
+      CrtSignal        = 0x80, //!< Crt Signal selected
     };
 
     /*!
@@ -216,6 +217,7 @@ class ViewController : public StaticLifeCycleControler<ViewController>
       Frequencies,        //!< Frequency choice
       FrequenciesMulti60, //!< Frequency choice w/ multiple 60hz
       CrtResolution,      //!< CRT resolution choice
+      CrtSignal,          //!< CRT signal choice
       SuperGameboy,       //!< Supergameboy choice
     };
 
@@ -265,6 +267,8 @@ class ViewController : public StaticLifeCycleControler<ViewController>
     int mFrequencyLastChoice;
     //! Keep choice of CRT resolution
     int mResolutionLastChoice;
+    //! Keep choice of CRT signal
+    int mSignalLastChoice;
     //! Keep choice of Supergameboy launch
     int mSuperGameboyLastChoice;
     //! Keep choice of Soft patching
@@ -320,6 +324,12 @@ class ViewController : public StaticLifeCycleControler<ViewController>
      * @return True if we're waiting for a user interaction, false otherwise
      */
     bool CheckRefreshRate();
+
+    /*!
+     * @brief Check if the user is required to choose a crt signal type
+     * @return True if we're waiting for a user interaction, false otherwise
+     */
+    bool CheckCRTSignalType();
 
     /*!
      * @brief Check if the user is required to choose a CRT Resolution before running the selected game

@@ -38,6 +38,7 @@ class CRTVideoStandard(StrEnum):
 
 class CRTAdapter(StrEnum):
     RECALBOXRGBDUAL = "recalboxrgbdual"
+    RECALBOXRGBDUAL2 = "recalboxrgbdual2"
     RECALBOXRGBJAMMA = "recalboxrgbjamma"
     OTHER = "other"
     NONE = "none"
@@ -46,6 +47,8 @@ class CRTAdapter(StrEnum):
     def fromString(value: str):
         if value == "recalboxrgbdual":
             return CRTAdapter.RECALBOXRGBDUAL
+        if value == "recalboxrgbdual2":
+            return CRTAdapter.RECALBOXRGBDUAL2
         if value == "recalboxrgbjamma":
             return CRTAdapter.RECALBOXRGBJAMMA
         if len(value) > 0:
@@ -124,3 +127,14 @@ class CRTResolutionType(StrEnum):
             if v == value:
                 return v
         return CRTResolutionType.Auto
+
+class CRTSignalType(StrEnum):
+    RGB = "RGB"
+    Composite = "Composite"
+
+    @classmethod
+    def fromString(cls, value: str):
+        for k, v in cls.__members__.items():
+            if v == value:
+                return v
+        return CRTSignalType.RGB

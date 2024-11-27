@@ -39,6 +39,7 @@ class FakeArguments:
         self.crtscreentype = ""
         self.crtadaptor = ""
         self.crtsuperrez = ""
+        self.crtsignaltype = ""
         self.crtv2 = False
         self.crt_config = {}
         self.crtscanlines = ""

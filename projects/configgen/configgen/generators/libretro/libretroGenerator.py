@@ -163,9 +163,10 @@ class LibretroGenerator(Generator):
         # recalbox-crt-options.cfg options
 
         # Retroarch CRT configuration
+        pre = post = None
         if system.CRTV2:
             from configgen.generators.libretro.crtswitchres.LibretroConfigCRTSwitchres import LibretroConfigCRTSwitchres
-            retroOptions, coreOptions = LibretroConfigCRTSwitchres().createConfigFor(system, rom)
+            retroOptions, coreOptions, pre, post = LibretroConfigCRTSwitchres().createConfigFor(system, rom)
             for option in retroOptions.items():
                 retroarchConfig.setString(option[0], option[1])
             for option in coreOptions.items():
@@ -191,6 +192,8 @@ class LibretroGenerator(Generator):
             retroarchOverrides.saveFile()
         if system.Name == "n64":
             retroarchConfig.setBool("video_smooth", True)
+
+        return pre, post
 
     # Create tate mode configuration
     @staticmethod
@@ -538,8 +541,9 @@ class LibretroGenerator(Generator):
         # crt config
         # - should be after tate as it will change ratio but keep other tate config
         # - should be after hd and widescreen as it set resolutions and scaling
+        pre = post = None
         if system.CRTEnabled:
-            LibretroGenerator.createCrtConfiguration(system, rom, recalboxOptions, retroarchConfig, coreConfig,
+            pre, post = LibretroGenerator.createCrtConfiguration(system, rom, recalboxOptions, retroarchConfig, coreConfig,
                                                      retroarchOverrides)
         # Latency config
         LibretroGenerator.createReduceLatencyConfiguration(system, retroarchConfig)
@@ -588,14 +592,15 @@ class LibretroGenerator(Generator):
 
         return configuration.getRetroarchConfigurationFileName(), \
             configuration.getRetroarchOverridesFileName(), \
-            commandArgs
+            commandArgs, pre, post
+
 
     # Configure retroarch and return a command
     def generate(self, system: Emulator, playersControllers: ControllerPerPlayer, recalboxOptions: keyValueSettings,
                  args):
 
         # Set recalbox default config file if no user defined one
-        newConfigFileName, overrideFileName, commandArgs = self.createConfigurationFile(system, playersControllers,
+        newConfigFileName, overrideFileName, commandArgs, pre, post = self.createConfigurationFile(system, playersControllers,
                                                                                         args.rom, args.demo,
                                                                                         args.nodefaultkeymap,
                                                                                         recalboxOptions)
@@ -660,7 +665,7 @@ class LibretroGenerator(Generator):
         roms = self.buildRomArguments(rom, system.Core, args.verbose, args.demo)
         commandArray.extend(roms)
 
-        return Command(videomode=system.VideoMode, array=commandArray)
+        return Command(videomode=system.VideoMode, array=commandArray, preExec=pre, postExec=post)
 
     @staticmethod
     def buildExtraArguments(system: str, core: str) -> List[str]:
