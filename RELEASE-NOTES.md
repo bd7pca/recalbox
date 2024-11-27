@@ -76,6 +76,9 @@ as release notes for end user on a Recalbox upgrade.
   - Acces to service mode for rgb jamma
 - Force analog mode on Naomi, Naomi GD and Naomi 2
 - Add rumble option in frontend
+- Libretro Scummvm
+  - Enable subtitle
+  - Possibility to choose language inside .scummvm file
 
 ### Fixes
 - Fix hidden and/or empty being shown after some user operations
