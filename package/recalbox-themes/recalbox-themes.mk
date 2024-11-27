@@ -5,7 +5,7 @@
 ################################################################################
 
 ifneq ($(GITLAB_TOKEN_THEMES),)
-RECALBOX_THEMES_VERSION = ad3774398c672e00fba5ca3b5f384ab9deb97d3a
+RECALBOX_THEMES_VERSION = 7eb27f413c2fcf89258352fe39b200cb69d81e81
 RECALBOX_THEMES_SITE = https://gitlab-ci-token:$(GITLAB_TOKEN_THEMES)@gitlab.com/recalbox/recalbox-themes-prime
 else
 RECALBOX_THEMES_VERSION = 3ec0bcd63a159568845136f68c10008ec4362897
