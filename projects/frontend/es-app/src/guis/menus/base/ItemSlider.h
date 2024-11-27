@@ -173,7 +173,7 @@ class ItemSlider : public ItemBase
         float previous = mValue;
         mValue = mDefaultValue;
         if (previous != mValue) Fire();
-        mSustainedFired = false;
+        mSustainedEvent = false;
         return true;
       }
       else if (event.L2Released())
@@ -181,7 +181,7 @@ class ItemSlider : public ItemBase
         float previous = mValue;
         mValue = mMinimum;
         if (previous != mValue) Fire();
-        mSustainedFired = false;
+        mSustainedEvent = false;
         return true;
       }
       else if (event.R2Released())
@@ -189,7 +189,7 @@ class ItemSlider : public ItemBase
         float previous = mValue;
         mValue = mMaximum;
         if (previous != mValue) Fire();
-        mSustainedFired = false;
+        mSustainedEvent = false;
         return true;
       }
       else if (event.AnyLeftPressed())

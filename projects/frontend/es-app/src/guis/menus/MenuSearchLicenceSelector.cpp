@@ -13,7 +13,7 @@ MenuSearchLicenceSelector::MenuSearchLicenceSelector(WindowManager& window,
                                                      SystemManager& systemManager,
                                                      FileData& game,
                                                      std::vector <String> licences)
-  : Menu(window, _("SEARCH BY LICENCE"), GetFooter(game))
+  : Menu(window, InheritableContext(), _("SEARCH BY LICENCE"), GetFooter(game))
   , mLicences(std::move(licences))
   , mSystemManager(systemManager)
 {}
@@ -35,8 +35,9 @@ String MenuSearchLicenceSelector::GetFooter(FileData& game)
   return _("GAME %s").Replace("%s", gameName.UpperCaseUTF8());
 }
 
-void MenuSearchLicenceSelector::MenuActionTriggered(int id)
+void MenuSearchLicenceSelector::MenuActionTriggered(ItemAction& item, int id)
 {
+  (void)item;
   int i=-1;
   for (auto& licence : mLicences) {
     if (id == i++)

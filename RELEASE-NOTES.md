@@ -4,11 +4,6 @@ This file will be processed and will be distributed with Recalbox Releases.
 The text, located between the first `## Version XXX` and the second one, will appear
 as release notes for end user on a Recalbox upgrade.
 
-## Version 10
-
-### News
-- Add manuel script runnable from Recalbox interface
-
 
 ## Version 10
 
@@ -16,6 +11,7 @@ as release notes for end user on a Recalbox upgrade.
 - Add RPi5 2GB support
 
 ### News
+- Add manuel script runnable from Recalbox interface
 - New menus design, better, faster, stronger !
 - Add meaningfull headers when using sorts other than alphabetical order
 - Reintroduced Favorites on top of gamelist as an option

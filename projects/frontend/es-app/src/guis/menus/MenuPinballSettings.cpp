@@ -9,7 +9,7 @@
 #include <guis/MenuMessages.h>
 
 MenuPinballSettings::MenuPinballSettings(WindowManager& window)
-  : Menu(window, _("PINBALL SETTINGS"))
+  : Menu(window, InheritableContext(), _("PINBALL SETTINGS"))
 {
 }
 
@@ -31,8 +31,9 @@ void MenuPinballSettings::BuildMenuItems()
   AddList<String>(_("PROFILE"), (int)Components::Profile, this, GetPinballProfileEntries(), RecalboxConf::Instance().GetPinballProfile(), "1", _(MENUMESSAGE_ADVANCED_PINBALL_CABINET_HELP_MSG));
 }
 
-void MenuPinballSettings::MenuSwitchChanged(int id, bool& status)
-{	
+void MenuPinballSettings::MenuSwitchChanged(const ItemSwitch& item, bool& status, int id)
+{
+  (void)item;
   switch((Components)id)
   {
     case Components::Cabinet: RecalboxConf::Instance().SetPinballCabinet(status).Save(); break;
@@ -72,8 +73,9 @@ SelectorEntry<String>::List MenuPinballSettings::GetPinballProfileEntries()
   };
 }
 
-void MenuPinballSettings::MenuSingleChanged(int id, int index, const String& value)
+void MenuPinballSettings::MenuSingleChanged(const ItemSelectorBase<String>& item, int id, int index, const String& value)
 {
+  (void)item;
   (void)index;
   switch((Components)id)
   {

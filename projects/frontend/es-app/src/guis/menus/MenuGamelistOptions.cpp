@@ -290,8 +290,8 @@ void MenuGamelistOptions::SubMenuSelected(const ItemSubMenu& item, int id)
           new MenuGamelistGameOptions(mWindow, mGamelist, mSystemManager, mSystem, *mGamelist.getCursor()));
       break;
     }
-    case Components::MainMenu: mWindow.pushGui(new MenuMain(mWindow, mSystemManager, mResolver)); Close(); break;
-    case Components::Quit: MenuProvider::ShowMenu(MenuContainerType::Gamelist, InheritableContext()); break;
+    case Components::MainMenu: MenuProvider::ShowMenu(MenuContainerType::Main, InheritableContext()); break;
+    case Components::Quit: MenuProvider::ShowMenu(MenuContainerType::Quit, InheritableContext()); break;
     case Components::UpdateGamelist:
     {
       mWindow.pushGui(new GuiMsgBox(mWindow, _("REALLY UPDATE GAMES LISTS ?"), _("YES"), []
