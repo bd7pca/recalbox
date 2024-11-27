@@ -32,13 +32,20 @@ class CrtRGBDual2 : public ICrtInterface
     }
 
     //! This adapter is an RGB Dual
-    [[nodiscard]] CrtAdapterType GetCrtAdapter() const override { return CrtAdapterType::RGBDual; }
+    [[nodiscard]] CrtAdapterType GetCrtAdapter() const override { return CrtAdapterType::RGBDual2; }
+
+    [[nodiscard]] bool HasInterlacedSupport() const override { return true; }
 
     //! RGB Dual has support for 31khz
     [[nodiscard]] bool Has31KhzSupport() const override { return true; }
 
     //! RGB Dual has support for 120hz modes
     [[nodiscard]] bool Has120HzSupport() const override { return GetHorizontalFrequency() == ICrtInterface::HorizontalFrequency::KHz31; }
+
+    //! RGB Dual has support for composite
+    [[nodiscard]] bool HasCompositeSupport() const override { return true; }
+
+    [[nodiscard]] bool MustForceComposite() const override { return GetRGBDualCompositeSwitchState(); };
 
     //! Return select output frequency
     [[nodiscard]] HorizontalFrequency GetHorizontalFrequency() const override {

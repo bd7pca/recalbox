@@ -88,6 +88,18 @@ class ICrtInterface
     virtual bool HasMultiSyncSupport() const { return false; }
 
     /*!
+     * @brief Check if the adapter supports composite
+     * @return True if the adapter supports composite
+     */
+    virtual bool HasCompositeSupport() const { return false; }
+
+    /*!
+     * @brief Check if the adapter force composite mode
+     * @return True if the adapter force composite mode, otherwize RGB mode
+     */
+    [[nodiscard]] virtual bool MustForceComposite() const { return false; };
+
+    /*!
      * @brief Get horizontal frequency
      * @return Horitontal frequency
      */
@@ -125,13 +137,12 @@ class ICrtInterface
     /*!
      * @brief Check if combo adapter/board supports interlaced
      */
-    [[nodiscard]] bool HasInterlacedSupport() const { return mBoardType != BoardType::Pi5; }
+    [[nodiscard]] virtual bool HasInterlacedSupport() const { return mBoardType != BoardType::Pi5; }
 
     /*!
      * @brief Return forced resolution
      */
     [[nodiscard]] virtual bool HasForcedResolution(int &w, int &h) const { (void)w; (void) h; return false; }
-
 
   private:
     //! Automatically detected?

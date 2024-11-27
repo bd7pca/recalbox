@@ -1,4 +1,6 @@
 #!/usr/bin/env python
+from threading import Thread
+from time import sleep
 
 proc = None
 
@@ -34,6 +36,10 @@ def runCommand(command, args, demoStartButtons, recalboxOptions, fixedScreenSize
     import os
     command.env.update(os.environ)
     print("Running command: {}".format(" ".join(emulator_command)))
+
+    if command.preExec is not None:
+        print("Running command preExec")
+        command.preExec()
 
     # Run emulator process
     try:
@@ -89,6 +95,7 @@ def runCommand(command, args, demoStartButtons, recalboxOptions, fixedScreenSize
         del demo
 
     if command.postExec is not None :
+        print("Running command postExec")
         command.postExec()
 
     if not fixedScreenSize:
