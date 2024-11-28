@@ -20,6 +20,7 @@ enum class BoardType
   Pi400,         // Pi 400
   Pi5,          // Pi 5B
   PiUnknown,     // Unknown Pi with higher revisions
+  Pi500,         // Pi 500
   // Odroid
   OdroidAdvanceGo,      // Odroid advance go 1 & 2
   OdroidAdvanceGoSuper, // Odroid advance go 3 (super)
@@ -44,7 +45,7 @@ class BoardTypeUtil
     {
       return board == BoardType::Pi0 || board == BoardType::Pi02 || board == BoardType::Pi3plus ||
              board == BoardType::Pi3 || board == BoardType::Pi4 || board == BoardType::Pi400 ||
-             board == BoardType::Pi5;
+             board == BoardType::Pi5 || board == BoardType::Pi500;
     }
 };
 

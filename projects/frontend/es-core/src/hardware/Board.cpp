@@ -12,6 +12,7 @@
 #include "hardware/crt/CrtRGBDual.h"
 #include <hardware/boards/pi400/Pi400Board.h>
 #include <hardware/Case.h>
+#include <hardware/boards/pi500/Pi500Board.h>
 
 Board::Board(IHardwareNotifications& notificationInterface, const Options& options)
   : StaticLifeCycleControler("Board")
@@ -83,6 +84,11 @@ IBoardInterface* Board::GetBoardInterface(HardwareMessageSender& messageSender)
     case BoardType::PiUnknown: { LOG(LogInfo) << "[Hardware] Unknown raspberry pi detected."; break; }
     case BoardType::OdroidUnknown: { LOG(LogInfo) << "[Hardware] Unknown odroid detected."; break; }
     case BoardType::AnbernicUnknown: { LOG(LogInfo) << "[Hardware] Unknown an,bernic detected."; break; }
+    case BoardType::Pi500:
+    {
+      { LOG(LogInfo) << "[Hardware] Pi 500 detected."; }
+      return *(new Pi500Board(messageSender));
+    }
     default: break;
   }
 
@@ -141,7 +147,9 @@ BoardType Board::GetPiModel(unsigned int revision)
     case RaspberryModel::FourB:
     case RaspberryModel::FourCM4: return BoardType::Pi4;
     case RaspberryModel::FourHundred: return BoardType::Pi400;
-    case RaspberryModel::FiveB: return BoardType::Pi5;
+    case RaspberryModel::FiveB:
+    case RaspberryModel::FiveCM5: return BoardType::Pi5;
+    case RaspberryModel::FiveHundred: return BoardType::Pi500;
     case RaspberryModel::Alpha:
     default: break;
   }
@@ -241,7 +249,8 @@ bool Board::CanHaveCRTBoard()
     case BoardType::Pi3plus:
     case BoardType::Pi4:
     case BoardType::Pi400:
-    case BoardType::Pi5: return true;
+    case BoardType::Pi5:
+    case BoardType::Pi500: return true;
     case BoardType::Pi1:
     case BoardType::Pi2:
     case BoardType::UndetectedYet:
@@ -284,6 +293,7 @@ String Board::GetBoardName()
     case BoardType::Pi400:                arch = "RPi 400"; break;
     case BoardType::Pi5  :                arch = "RPi 5"; break;
     case BoardType::PiUnknown:            arch = "unknown RPi"; break;
+    case BoardType::Pi500:                arch = "RPi 500"; break;
     case BoardType::OdroidAdvanceGo:      arch = "Odroid GO Advance"; break;
     case BoardType::OdroidAdvanceGoSuper: arch = "Odroid GO Super"; break;
     case BoardType::OdroidUnknown:        arch = "unknown Odroid"; break;

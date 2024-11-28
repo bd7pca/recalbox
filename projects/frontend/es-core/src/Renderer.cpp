@@ -245,11 +245,41 @@ void Renderer::DestroySdlSurface()
 
 void Renderer::GetResolutionFromConfiguration(int& w, int& h)
 {
-  ResolutionAdapter adapter;
-  Resolutions::SimpleResolution output { 0, 0 };
-  String resolution = RecalboxConf::Instance().GetEmulationstationVideoMode().LowerCase().Trim();
-  { LOG(LogInfo) << "[Renderer] Get resolution from recalbox.conf: " << w << 'x' << h; }
-
+  switch(Board::Instance().GetBoardType())
+  {
+    // Fixed resolutions and/or tvservice available
+    case BoardType::Pi0:
+    case BoardType::Pi1:
+    case BoardType::Pi2:
+    case BoardType::RG351V:
+    case BoardType::RG351P:
+    case BoardType::OdroidAdvanceGo:
+    case BoardType::OdroidAdvanceGoSuper: break;
+    // Variable resolution and/or tvservice unavailable
+    case BoardType::Pi02:
+    case BoardType::Pi3:
+    case BoardType::Pi3plus:
+    case BoardType::Pi4:
+    case BoardType::Pi400:
+    case BoardType::Pi5:
+    case BoardType::Pi500:
+    case BoardType::UnknownPi:
+    case BoardType::UndetectedYet:
+    case BoardType::Unknown:
+    case BoardType::PCx86:
+    case BoardType::PCx64:
+    case BoardType::RG353P:
+    case BoardType::RG353V:
+    case BoardType::RG353M:
+    case BoardType::RG503:
+    default:
+    {
+      ResolutionAdapter adapter;
+      Resolutions::SimpleResolution output { 0, 0 };
+      String resolution = RecalboxConf::Instance().GetEmulationstationVideoMode().LowerCase().Trim();
+      { LOG(LogInfo) << "[Renderer] Get resolution from recalbox.conf: " << w << 'x' << h; }
+    }
+  }
   if (!adapter.AdjustResolution(0, resolution, output))
   {
     resolution = RecalboxConf::Instance().GetGlobalVideoMode().LowerCase();

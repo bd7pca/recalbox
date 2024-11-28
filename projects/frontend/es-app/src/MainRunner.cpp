@@ -492,6 +492,7 @@ void MainRunner::CheckFirstTimeWizard(WindowManager& window)
       case BoardType::Pi4:
       case BoardType::Pi400:
       case BoardType::Pi5:
+      case BoardType::Pi500:
       case BoardType::Pi3plus:
       case BoardType::PiUnknown:
       case BoardType::AnbernicUnknown:
@@ -768,9 +769,10 @@ void MainRunner::UnderVoltage(BoardType board)
   String suffix;
   switch(board)
   {
-    case BoardType::Pi400: suffix = " 400."; break;
-    case BoardType::Pi5: suffix = " 5."; break;
-    case BoardType::Pi4: suffix = " 4."; break;
+    case(BoardType::Pi500): suffix = " 500."; break;
+    case(BoardType::Pi400): suffix = " 400."; break;
+    case(BoardType::Pi5): suffix = " 5."; break;
+    case(BoardType::Pi4): suffix = " 4."; break;
     case BoardType::UndetectedYet:
     case BoardType::Unknown:
     case BoardType::Pi0:
@@ -1079,8 +1081,8 @@ bool MainRunner::ProcessSpecialInputs(const InputCompactEvent& event)
   // TODO: Must be cleaned after 8.1
   const BoardType board = Board::Instance().GetBoardType();
   if (board == BoardType::OdroidAdvanceGo || board == BoardType::OdroidAdvanceGoSuper || board == BoardType::Pi400 ||
-      board == BoardType::RG353P || board == BoardType::RG353V || board == BoardType::RG353M || board == BoardType::RG503 ||
-      board == BoardType::RG351V || board == BoardType::RG351P)
+      board == BoardType::Pi500 || board == BoardType::RG353P || board == BoardType::RG353V || board == BoardType::RG353M ||
+      board == BoardType::RG503 || board == BoardType::RG351V || board == BoardType::RG351P)
     return false;
   const InputEvent& raw = event.RawEvent();
   if (raw.Type() == InputEvent::EventType::Key)
