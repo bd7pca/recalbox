@@ -53,14 +53,14 @@ class Board: public StaticLifeCycleControler<Board>
     static String GetBoardName();
 
     /*!
-     * @brief Check if the current board is a home systme, connected on a home LCD screen or CRT
+     * @brief Check if the current board is a home system, connected on a home LCD screen or CRT
      * @return True if the current board is a home system
      */
     static bool IsHomeSystem() { return !IsHandheldSystem(); }
 
     /*!
-     * @brief Check if the current board is a handhelp system
-     * @return True if the current board is a handhelp system
+     * @brief Check if the current board is a handheld system
+     * @return True if the current board is a handheld system
      */
     static bool IsHandheldSystem() ;
 
@@ -102,7 +102,7 @@ class Board: public StaticLifeCycleControler<Board>
     void SetBrightness(int step) { mBoard.SetBrightness(step); }
 
     /*!
-     * @brief Set lowerst brightness available or even switch off the screen
+     * @brief Set lowest brightness available or even switch off the screen
      * @param step Step value from 0 to 8
      */
     void SetLowestBrightness() { mBoard.SetLowestBrightness(); };
@@ -184,7 +184,7 @@ class Board: public StaticLifeCycleControler<Board>
     /*!
      * @brief Start optional in-game background processes.
      * This method is called when a game starts
-     * @param sdlRunner Sdl2Runner object if the board need to interract with SDL inputs
+     * @param sdlRunner Sdl2Runner object if the board need to interact with SDL inputs
      */
     void StartInGameBackgroundProcesses(Sdl2Runner& sdlRunner)
     {
@@ -195,7 +195,7 @@ class Board: public StaticLifeCycleControler<Board>
     /*!
      * @brief Stop optional in-game background processes.
      * This method is called when a game stops
-     * @param sdlRunner Sdl2Runner object if the board need to interract with SDL inputs
+     * @param sdlRunner Sdl2Runner object if the board need to interact with SDL inputs
      */
     void StopInGameBackgroundProcesses(Sdl2Runner& sdlRunner)
     {
@@ -275,6 +275,9 @@ class Board: public StaticLifeCycleControler<Board>
         FourHundred = 0x13,
         FourCM4     = 0x14,
         FiveB       = 0x17,
+        FiveCM5     = 0x18,
+        FiveHundred = 0x19,
+        FiveCM5Lite = 0x1A
     };
 
     /*!

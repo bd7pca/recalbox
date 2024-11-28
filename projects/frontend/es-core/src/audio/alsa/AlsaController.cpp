@@ -317,6 +317,7 @@ void AlsaController::SetDefaultPlayback(int identifier)
       case BoardType::Pi4:
       case BoardType::Pi400:
       case BoardType::Pi5:
+      case BoardType::Pi500:
       case BoardType::PiUnknown:
       case BoardType::OdroidAdvanceGo:
       case BoardType::PCx86:
