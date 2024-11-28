@@ -80,6 +80,7 @@ as release notes for end user on a Recalbox upgrade.
 - Libretro Scummvm
   - Enable subtitle
   - Possibility to choose language inside .scummvm file
+- Rpi bootloader updated to 2024-09-26 (Add support for NVMe boot with PCIe switches)
 
 ### Fixes
 - Fix hidden and/or empty being shown after some user operations

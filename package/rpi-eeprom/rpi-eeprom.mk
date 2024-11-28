@@ -4,7 +4,8 @@
 #
 ################################################################################
 
-RPI_EEPROM_VERSION = 9a5a522ee8a17d4d445b4bb108c4da75bed829fe
+#Commit version 11/25/2024
+RPI_EEPROM_VERSION = 4a7375bebe68ca37a77af5f2119b28d648a619da
 RPI_EEPROM_SITE = $(call github,raspberrypi,rpi-eeprom,$(RPI_EEPROM_VERSION))
 RPI_EEPROM_LICENSE = BSD-3-Clause
 RPI_EEPROM_LICENSE_FILES = LICENCE
