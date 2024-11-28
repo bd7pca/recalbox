@@ -27,6 +27,10 @@ class LibretroCores:
         coreSettings.setString("mame2003-plus_analog", '"digital"')
 
     @staticmethod
+    def configureMAME(coreSettings: keyValueSettings):
+        coreSettings.setString("mame_read_config", '"enabled"')
+
+    @staticmethod
     def configureOpera(coreSettings: keyValueSettings):
         coreSettings.setString("opera_dsp_threaded", '"enabled"')
 
@@ -343,6 +347,7 @@ class LibretroCores:
         {
             "bluemsx" : LibretroCores.configureBlueMSX,
             "mame2003_plus": LibretroCores.configureMAME2003plus,
+            "mame": LibretroCores.configureMAME,
             "mupen64plus_nx" : LibretroCores.configureMUPEN64,
             "opera": LibretroCores.configureOpera,
             "parallel_n64": LibretroCores.configurePARALLELN64,
