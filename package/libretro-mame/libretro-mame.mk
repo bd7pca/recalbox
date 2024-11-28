@@ -77,4 +77,15 @@ define LIBRETRO_MAME_INSTALL_TARGET_CMDS
 	mkdir -p $(TARGET_DIR)/recalbox/share_upgrade/bios/mame/samples
 endef
 
+define LIBRETRO_MAME_HISCORE
+	mkdir -p $(TARGET_DIR)/usr/share/libretro-mame/mame0274/ini
+	mkdir -p $(TARGET_DIR)/usr/share/libretro-mame/mame0274/plugins
+	cp -r $(@D)/plugins/* \
+		$(TARGET_DIR)/usr/share/libretro-mame/mame0274/plugins
+	cp $(LIBRETRO_MAME_PKGDIR)/plugin.ini \
+		$(TARGET_DIR)/usr/share/libretro-mame/mame0274/ini/
+endef
+
+LIBRETRO_MAME_POST_INSTALL_TARGET_HOOKS += LIBRETRO_MAME_HISCORE
+
 $(eval $(generic-package))
