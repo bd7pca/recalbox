@@ -649,7 +649,8 @@ String PulseAudioController::GetActivePlaybackName()
     case BoardType::Pi4:
     case BoardType::Pi400:
     case BoardType::Pi5:
-    case BoardType::PiUnknown:
+    case BoardType::Pi500:
+    case BoardType::UnknownPi:
     case BoardType::PCx86:
     case BoardType::PCx64:
     default: break;
@@ -727,7 +728,7 @@ String PulseAudioController::AdjustSpecialPlayback(const String& originalPlaybac
     case BoardType::Pi4:
     case BoardType::Pi400:
     case BoardType::Pi5:
-    case BoardType::PiUnknown:
+    case BoardType::UnknownPi:
     case BoardType::PCx86:
     case BoardType::PCx64:
     case BoardType::OdroidUnknown:
@@ -1128,7 +1129,7 @@ String PulseAudioController::GetCardDescription(const pa_card_info& info)
     case BoardType::Pi4:
     case BoardType::Pi400:
     case BoardType::Pi5:
-    case BoardType::PiUnknown:
+    case BoardType::UnknownPi:
     {
       result = cardName;
       result.Remove("bcm2835").Replace("vc4-hdmi", "HDMI");
@@ -1185,7 +1186,7 @@ String PulseAudioController::GetPortDescription(const pa_sink_port_info& info, A
     case BoardType::Pi4:
     case BoardType::Pi400:
     case BoardType::Pi5:
-    case BoardType::PiUnknown:
+    case BoardType::UnknownPi:
     case BoardType::RG351V:
     case BoardType::RG351P:
     case BoardType::OdroidAdvanceGo:
@@ -1224,7 +1225,7 @@ String PulseAudioController::GetPortDescription(const pa_card_port_info& info, A
     case BoardType::Pi4:
     case BoardType::Pi400:
     case BoardType::Pi5:
-    case BoardType::PiUnknown:
+    case BoardType::UnknownPi:
     case BoardType::RG351P:
     case BoardType::OdroidAdvanceGo:
     case BoardType::OdroidAdvanceGoSuper:
