@@ -57,6 +57,9 @@ as release notes for end user on a Recalbox upgrade.
 - Simplified/improved Virtual Keyboard ergonomy & search window
 - Set flycastnext core as default core for dreamcast, naomi, atomis on RPi5
 - Move retroarch hotkey to F12 & qui key to Escape (use F12+Escape to quit)
+- Libretro-mame
+  - Support Hiscore
+  - Acces to service mode for rgb jamma
 
 ### Fixes
 - Fix hidden and/or empty being shown after some user operations
