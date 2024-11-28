@@ -1,5 +1,5 @@
 diff --git a/package/bluez5_utils/bluez5_utils.mk b/package/bluez5_utils/bluez5_utils.mk
-index da10f95a05..4248cbe266 100644
+index da10f95a05..45fe15e764 100644
 --- a/package/bluez5_utils/bluez5_utils.mk
 +++ b/package/bluez5_utils/bluez5_utils.mk
 @@ -25,12 +25,12 @@ BLUEZ5_UTILS_DEPENDENCIES = \
@@ -16,3 +16,13 @@ index da10f95a05..4248cbe266 100644
  	--with-dbusconfdir=/etc
  
  ifeq ($(BR2_PACKAGE_BLUEZ5_UTILS_OBEX),y)
+@@ -197,9 +197,4 @@ else
+ BLUEZ5_UTILS_CONF_OPTS += --disable-systemd
+ endif
+ 
+-define BLUEZ5_UTILS_INSTALL_INIT_SYSV
+-	$(INSTALL) -m 0755 -D package/bluez5_utils/S40bluetoothd \
+-		$(TARGET_DIR)/etc/init.d/S40bluetoothd
+-endef
+-
+ $(eval $(autotools-package))
