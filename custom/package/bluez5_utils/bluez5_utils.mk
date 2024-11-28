@@ -197,9 +197,4 @@ else
 BLUEZ5_UTILS_CONF_OPTS += --disable-systemd
 endif
 
-define BLUEZ5_UTILS_INSTALL_INIT_SYSV
-	$(INSTALL) -m 0755 -D package/bluez5_utils/S40bluetoothd \
-		$(TARGET_DIR)/etc/init.d/S40bluetoothd
-endef
-
 $(eval $(autotools-package))
