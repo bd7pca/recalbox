@@ -190,14 +190,14 @@ bool ISimpleGameListView::ProcessInput(const InputCompactEvent& event)
   // JUMP TO NEXT LETTER
   if (event.L1Pressed())
   {
-    JumpToNextLetter(!FileSorts::Instance().IsAscending((FileSorts::Sorts)RecalboxConf::Instance().GetSystemSort(mSystem)));
+    JumpToNextLetter(false /* !FileSorts::Instance().IsAscending((FileSorts::Sorts)RecalboxConf::Instance().GetSystemSort(mSystem))*/);
     return true;
   }
 
   // JUMP TO PREVIOUS LETTER
   if (event.R1Pressed())
   {
-    JumpToNextLetter(FileSorts::Instance().IsAscending((FileSorts::Sorts)RecalboxConf::Instance().GetSystemSort(mSystem)));
+    JumpToNextLetter(true /*FileSorts::Instance().IsAscending((FileSorts::Sorts)RecalboxConf::Instance().GetSystemSort(mSystem))*/);
     return true;
   }
 
