@@ -41,6 +41,9 @@ as release notes for end user on a Recalbox upgrade.
 - Improved removable/internal disk support (SATA/NVME, USB, MMC).
   - better network share naming
   - all external storages are now shared on the network (was only first USB key before)
+- Libretro-mame
+  - Support Hiscore
+  - Acces to service mode for rgb jamma
 
 ### Fixes
 - Fix hidden and/or empty being shown after some user operations
