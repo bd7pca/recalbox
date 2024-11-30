@@ -56,6 +56,9 @@ as release notes for end user on a Recalbox upgrade.
   - Enable retroarch notifications
   - Add priority to HDMI on Recalbox RGB DUAL and JAMMA
 - Added options into configgen for Amiga systems
+- Libretro-mame
+  - Support Hiscore
+  - Acces to service mode for rgb jamma
 
 ### Fixes
 - Fix hidden and/or empty being shown after some user operations
