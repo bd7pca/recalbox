@@ -125,12 +125,22 @@ class LibretroGenerator(Generator):
         # Process overlays
         overlay_configs = self.processOverlays(system, romName)
         if len(overlay_configs) > 0:
+            found: bool = False
             for file in overlay_configs:
                 configs.append(file)
+
+                # Verify if a custom aspect ratio is already defined. If it's the case, apply it
+                overlayConfig = keyValueSettings(file, True)
+                overlayConfig.loadFile(True)
+                aspectRatio: str = overlayConfig.getString("aspect_ratio_index", '0')
+                if aspectRatio != "0":
+                    found = True
+
             enable_config = keyValueSettings("{}/enable_overlays.cfg".format(recalboxFiles.retroarchRoot), True)
             enable_config.setBool("input_overlay_enable", True)
-            enable_config.setString("aspect_ratio_index", '0')
-            enable_config.setString("video_aspect_ratio_auto", 'false')
+            if not found:
+                enable_config.setString("aspect_ratio_index", '0')
+                enable_config.setString("video_aspect_ratio_auto", 'false')
             enable_config.saveFile()
             configs.append("{}/enable_overlays.cfg".format(recalboxFiles.retroarchRoot))
 
