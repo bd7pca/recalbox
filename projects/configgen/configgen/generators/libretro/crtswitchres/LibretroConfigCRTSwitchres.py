@@ -2,6 +2,7 @@ import subprocess
 import typing
 
 from configgen.Emulator import Emulator
+from configgen.crt.RGBDual2 import RGBDual2
 from configgen.crtswitchres.CRTTypes import CRTResolutionType, CRTScreenType, CRTScanlines, RetroarchScreenTypeIndex, \
     CRTAdapter, CRTVideoStandard, CRTSignalType
 from configgen.generators.libretro.crtswitchres.LibretroCoreConfigCRTSwitchres import LibretroCoreConfigCRTSwitchres
@@ -68,8 +69,8 @@ class LibretroConfigCRTSwitchres:
         post = None
         print("[CRTSwitchres]: configuration for {} with resolution {}".format(system.CRTSignal, system.CRTResolutionType))
         if system.CRTAdapter == CRTAdapter.RECALBOXRGBDUAL2 and system.CRTSignal == CRTSignalType.Composite:
-            pre = lambda: subprocess.run(["bash", "/recalbox/scripts/recalboxrgbdual2-utils.sh", "vec"])
-            post = lambda: subprocess.run(["bash", "/recalbox/scripts/recalboxrgbdual2-utils.sh"])
+            pre = RGBDual2.setVideoComposite
+            post = RGBDual2.setVideoDefault
             config["crt_switch_resolution"] = RetroarchScreenTypeIndex.disabled.value
             if system.CRTResolutionType == CRTResolutionType.Force240p or system.CRTResolutionType == CRTResolutionType.Auto:
                 config["video_fullscreen"] = 1
@@ -82,6 +83,8 @@ class LibretroConfigCRTSwitchres:
         else:
             match system.CRTScreenType:
                 case CRTScreenType.kHz15:
+                    pre = RGBDual2.setRatioWide if system.WideScreenMode else RGBDual2.setRatioStandard
+                    post = RGBDual2.setRatioDefault
                     if system.CRTAdapter == CRTAdapter.RECALBOXRGBJAMMA:
                         config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHz15Jamma.value
                     else:

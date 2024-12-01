@@ -2,6 +2,7 @@
 #include "ImageIO.h"
 #include "../data/Resources.h"
 #include "ResolutionAdapter.h"
+#include "CrtConf.h"
 
 #ifdef USE_OPENGL_ES
   #define glOrtho glOrthof
@@ -337,13 +338,21 @@ bool Renderer::Initialize(int w, int h)
   mScale.Set(1,1);
   mVirtualViewportSize.Set(mViewportSize.x(), mViewportSize.y());
   mVirtualViewportSizeFloat.Set((float)mViewportSize.x(), (float)mViewportSize.y());
-  if(isCrt || RecalboxConf::Instance().GetESForce43())
+
+  double scaledWidth = 1;
+  if(RecalboxConf::Instance().GetESForce43())
+    scaledWidth = mViewportSize.y() * 1.333333334;
+  if(isCrt)
   {
-    float scaledWidth = (float)mViewportSize.y() * 1.3334f;
-    mScale.Set((float)mViewportSize.x() / scaledWidth, 1);
-    mVirtualViewportSize.Set((int) (scaledWidth), mViewportSize.y());
-    mVirtualViewportSizeFloat.Set(scaledWidth, (float)mViewportSize.y());
+    if(Board::Instance().CrtBoard().HasWideScreenSupport() && CrtConf::Instance().GetSystemCRTWideScreen())
+      scaledWidth = (double)mViewportSize.y() * 1.777777778;
+    else
+      scaledWidth = (double)mViewportSize.y() * 1.333333334;
   }
+
+  mScale.Set((double)mViewportSize.x() / scaledWidth, 1);
+  mVirtualViewportSize.Set((int) (scaledWidth), mViewportSize.y());
+  mVirtualViewportSizeFloat.Set(scaledWidth, (float)mViewportSize.y());
 
   glViewport(0, 0, mViewportSize.x(), mViewportSize.y());
 

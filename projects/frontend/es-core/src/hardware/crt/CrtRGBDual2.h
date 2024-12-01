@@ -45,6 +45,8 @@ class CrtRGBDual2 : public ICrtInterface
     //! RGB Dual has support for composite
     [[nodiscard]] bool HasCompositeSupport() const override { return true; }
 
+    [[nodiscard]] bool HasWideScreenSupport() const override { return true; }
+
     [[nodiscard]] bool MustForceComposite() const override { return GetRGBDualCompositeSwitchState(); };
 
     //! Return select output frequency
