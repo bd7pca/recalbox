@@ -2,6 +2,7 @@ from unittest.mock import patch, PropertyMock
 
 import pytest
 from configgen.Emulator import Emulator, ExtraArguments
+from configgen.crt.RGBDual2 import RGBDual2
 from configgen.crtswitchres.CRTTypes import RetroarchScreenTypeIndex
 from configgen.generators.libretro.crtswitchres.LibretroConfigCRTSwitchres import LibretroConfigCRTSwitchres
 from configgen.settings.keyValueSettings import keyValueSettings
@@ -13,7 +14,7 @@ def before(mocker):
 
 def configureForCrt(emulator: Emulator, crtvideostandard="auto", crtresolutiontype="auto", crtscreentype="15kHz",
                     crtadaptor="recalboxrgbdual", crtregion="auto", crtscanlines="", rotation=0, verticalgame=False,
-                    crtsuperrez = "1", crtsignaltype = "RGB", lightgunluminosity = 0
+                    crtsuperrez = "1", crtsignaltype = "RGB", lightgunluminosity = 0,widescreen=False
                     ):
     emulator.configure(keyValueSettings(""),
                        ExtraArguments("", "", "", "", "", "", "", "", "", crtvideostandard, crtresolutiontype,
@@ -21,6 +22,7 @@ def configureForCrt(emulator: Emulator, crtvideostandard="auto", crtresolutionty
                                       crtadaptor, crtregion,
                                       crtscanlines, rotation=rotation, verticalgame=verticalgame,
                                       crtsuperrez=crtsuperrez, crtsignaltype=crtsignaltype, lightgunluminosity=lightgunluminosity))
+    emulator.WideScreenMode = widescreen
     return emulator
 
 
@@ -350,5 +352,25 @@ def test_given_rrgb2_composite_auto_then_should_choose_720x240p():
     assert config_lines["video_scale_integer"] == '"true"'
     assert config_lines["aspect_ratio_index"] == '"20"'
     assert config_lines["video_aspect_ratio"] == '"2.83"'
+    assert pre == RGBDual2.setVideoComposite
+    assert post == RGBDual2.setVideoDefault
 
+def test_given_rrgb2_then_set_ratio_to_43_and_back_to_default():
+    emulator = configureForCrt(
+        Emulator(name='snes', videoMode='320x240', ratio='auto', emulator='libretro', core='snes9x'),
+        crtresolutiontype="auto", crtscreentype="kHz15",  crtvideostandard="auto",
+        crtadaptor="recalboxrgbdual2", crtsignaltype="RGB")
+    config_lines, core_config, pre, post = LibretroConfigCRTSwitchres().createConfigFor(emulator, "Mario.smc")
 
+    assert pre == RGBDual2.setRatioStandard
+    assert post == RGBDual2.setRatioDefault
+
+def test_given_rrgb2_and_widescreen_core_then_set_ratio_to_43_and_back_to_default():
+    emulator = configureForCrt(
+        Emulator(name='snes', videoMode='720x240', ratio='auto', emulator='libretro', core='snes9x', ),
+        crtresolutiontype="auto", crtscreentype="kHz15",  crtvideostandard="auto",
+        crtadaptor="recalboxrgbdual2", crtsignaltype="RGB", widescreen=True)
+    config_lines, core_config, pre, post = LibretroConfigCRTSwitchres().createConfigFor(emulator, "Mario.smc")
+
+    assert pre == RGBDual2.setRatioWide
+    assert post == RGBDual2.setRatioDefault
