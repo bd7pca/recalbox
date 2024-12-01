@@ -25,7 +25,7 @@
                 vc4-vga666-mode = <6>;
                 recalbox-rgb-dual-2 = <1>;
                 // Remove for proto 2
-                is_pi5 = <1>;
+                avoid_interlaced = <1>;
 
                 control-gpios = <&gpio 11 0>,<&gpio 10 0>;
                 pca-gpios = <&pca 5 0>,<&pca 6 0>,<&pca 2 0>,<&pca 3 0>,<&pca 4 0>,<&pca 14 0>;
