@@ -94,6 +94,12 @@ class ICrtInterface
     virtual bool HasCompositeSupport() const { return false; }
 
     /*!
+     * @brief Check if the adapter supports widescreen
+     * @return True if the adapter supports widescreen
+     */
+    virtual bool HasWideScreenSupport() const { return false; }
+
+    /*!
      * @brief Check if the adapter force composite mode
      * @return True if the adapter force composite mode, otherwize RGB mode
      */
