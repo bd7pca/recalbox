@@ -1,8 +1,6 @@
-diff --git a/backends/platform/libretro/Makefile b/backends/platform/libretro/Makefile
-index bb3b8ca94f9..346cc3fe820 100644
---- a/backends/platform/libretro/Makefile
-+++ b/backends/platform/libretro/Makefile
-@@ -38,8 +38,24 @@ CP       := cp
+--- a/backends/platform/libretro/Makefile	2024-11-14 17:12:05.000000000 +0100
++++ b/backends/platform/libretro/Makefile	2024-12-01 19:46:25.814303966 +0100
+@@ -38,8 +38,24 @@
  
  LDFLAGS :=
  
@@ -28,9 +26,9 @@ index bb3b8ca94f9..346cc3fe820 100644
     TARGET   = $(TARGET_NAME)_libretro.so
     DEFINES += -fPIC -D_ARM_ASSEM_ -DUSE_CXX11 -DARM -DDEFAULT_PERF_TUNER
     LDFLAGS += -shared -Wl,--version-script=$(ROOT_PATH)/link.T -fPIC
-@@ -56,6 +72,15 @@ else ifeq ($(platform), rpi4_64)
-    CXXFLAGS = $(CFLAGS) -frtti -std=c++11
+@@ -58,6 +74,15 @@
     HAVE_OPENGLES2 := 1
+    HAVE_NEON := 1
  
 +# Raspberry Pi 5 (64 bit)
 +else ifeq ($(platform), rpi5_64)
@@ -44,7 +42,7 @@ index bb3b8ca94f9..346cc3fe820 100644
  # iOS
  else ifneq (,$(findstring ios,$(platform)))
     TARGET  := $(TARGET_NAME)_libretro_ios.dylib
-@@ -305,15 +330,21 @@ else ifneq (,$(findstring armv8,$(platform)))
+@@ -315,17 +340,23 @@
     HAVE_OPENGLES2 := 1
  
  # Odroid Go Advance
@@ -58,18 +56,20 @@ index bb3b8ca94f9..346cc3fe820 100644
 -   USE_THEORADEC = 0
 -   USE_TREMOR = 1
 -   USE_MT32EMU = 0
--   HAVE_NEON = 1
+-   HAVE_NEON := 1
 +   CFLAGS += -fPIC -mcpu=cortex-a35 -mtune=cortex-a35 -fomit-frame-pointer -ffast-math
-+   CXXFLAGS = $(CFLAGS) -frtti -std=c++11
-+   HAVE_OPENGLES2 := 1
-+
-+# RG353x
-+else ifneq (,$(findstring rg353x,$(platform)))
-+   TARGET = $(TARGET_NAME)_libretro.so
-+   DEFINES += -fPIC -D_ARM_ASSEM_ -DUSE_CXX11 -DARM
-+   LDFLAGS += -shared -Wl,--version-script=$(ROOT_PATH)/link.T -fPIC
-+   CFLAGS += -fPIC -mcpu=cortex-a55 -mtune=cortex-a55 -fomit-frame-pointer -ffast-math
 +   CXXFLAGS = $(CFLAGS) -frtti -std=c++11
     HAVE_OPENGLES2 := 1
  
++# RG353x
++else ifneq (,$(findstring rg353x,$(platform)))
++	TARGET = $(TARGET_NAME)_libretro.so
++	DEFINES += -fPIC -D_ARM_ASSEM_ -DUSE_CXX11 -DARM
++	LDFLAGS += -shared -Wl,--version-script=$(ROOT_PATH)/link.T -fPIC
++	CFLAGS += -fPIC -mcpu=cortex-a55 -mtune=cortex-a55 -fomit-frame-pointer -ffast-math
++	CXXFLAGS = $(CFLAGS) -frtti -std=c++11
++	HAVE_OPENGLES2 :=
++
  # Emscripten
+ else ifeq ($(platform), emscripten)
+    TARGET := $(TARGET_NAME)_libretro_$(platform).bc
