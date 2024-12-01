@@ -1,5 +1,6 @@
 #!/usr/bin/env python
 import os
+import subprocess
 from typing import List, Dict, Any
 
 import configgen.recalboxFiles as recalboxFiles
@@ -226,14 +227,16 @@ class LibretroGenerator(Generator):
         from configgen.utils.resolutions import ResolutionParser
         ratio = ResolutionParser(system.VideoMode).ratio()
         currentColumns = 10
-        # Ratio to columns (16/9 and more => 10 cols, 1.6 = 16/10 => 6 cols, 1.5 = GOA => 2 cols, 1.34 = 4/3 => 0 cols)
-        if ratio <= 1.6:
-            currentColumns = 6
-        if ratio <= 1.5:
-            currentColumns = 2
-        if ratio <= 1.34:
-            currentColumns = 0
-        config: Dict[str, Any] = {"genesis_plus_gx_wide_h40_extra_columns": "{}".format(currentColumns), }
+        # Keep 16/9 on crt
+        if not system.CRTEnabled:
+            # Ratio to columns (16/9 and more => 10 cols, 1.6 = 16/10 => 6 cols, 1.5 = GOA => 2 cols, 1.34 = 4/3 => 0 cols)
+            if ratio <= 1.6:
+                currentColumns = 6
+            if ratio <= 1.5:
+                currentColumns = 2
+            if ratio <= 1.34:
+                currentColumns = 0
+        config: Dict[str, Any] = {"genesis_plus_gx_wide_h40_extra_columns": "{}".format(currentColumns) }
         return config
 
     def configureFlycastWide(system: Emulator) -> Dict[str, Any]:
@@ -550,10 +553,12 @@ class LibretroGenerator(Generator):
         # crt config
         # - should be after tate as it will change ratio but keep other tate config
         # - should be after hd and widescreen as it set resolutions and scaling
-        pre = post = None
+        pre = None
+        post = None
         if system.CRTEnabled:
             pre, post = LibretroGenerator.createCrtConfiguration(system, rom, recalboxOptions, retroarchConfig, coreConfig,
                                                      retroarchOverrides)
+
         # Latency config
         LibretroGenerator.createReduceLatencyConfiguration(system, retroarchConfig)
         # Run Ahead config
