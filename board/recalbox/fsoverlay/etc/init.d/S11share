@@ -79,7 +79,7 @@ createMissingPartitions() {
   fixGPTAltHeader "$bootDevice"
   alignSize=$((1024 * 1024)) # Align partition on megabyte
   overlayPartitionSize=$((1024 * 1024 * 1024)) # OVERLAY partition will be 1GB
-  freeSize=$((2 * 1024 * 1024 * 1024)) # FreeSize will be 2GB
+  freeSize=$((10 * 1024 * 1024 * 1024)) # FreeSize will be 2GB
   defaultPartedOptions=("-m" "-s" "-a" "optimal" "${bootDevice}" "unit" "b")
   partitionType=$(/recalbox/scripts/recalbox-part.sh type "${bootPartition}")
 
