@@ -44,6 +44,9 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
                    , public ISingleSelectorChanged<ThemeSpec>
                    , public ISingleSelectorChanged<SystemSorting>
                    , public ISingleSelectorChanged<Overclocking::Overclock>
+                   , public ISingleSelectorChanged<CrtAdapterType>
+                   , public ISingleSelectorChanged<ICrtInterface::HorizontalFrequency>
+                   , public ISingleSelectorChanged<CrtScanlines>
                    , public IMultiSelectorChanged<SystemData*>
                    , public IMultiSelectorChanged<String>
                    , public IMultiSelectorChanged<GameGenres>
@@ -70,6 +73,7 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
       , mSystemManager(systemManager)
       , mResolver(resolver)
       , mConf(RecalboxConf::Instance())
+      , mCrtConf(CrtConf::Instance())
       , mSender(*this)
       , mScraperData(ScrapingMethod::AllIfNothingExists)
     {
@@ -216,6 +220,16 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
     SelectorEntry<Overclocking::Overclock>::List GetOverclockEntries();
     //! Get emulator list for the given system
     SelectorEntry<String>::List GetEmulatorEntries(const SystemData* system, String& emulatorAndCore, String& defaultEmulatorAndCore);
+    //! Get RGB Adapter
+    SelectorEntry<CrtAdapterType>::List GetDacEntries();
+    // Get Crt Frontend resolution
+    SelectorEntry<String>::List GetEsResolutionEntries();
+    //! Crt horizontal frequencies
+    static const SelectorEntry<ICrtInterface::HorizontalFrequency>::List& GetHorizontalOutputFrequency();
+    //! Get CRT's super resolution list
+    static const SelectorEntry<String>::List& GetSuperRezEntries();
+    //! Get CRT's scanline list
+    static const SelectorEntry<CrtScanlines>::List& GetScanlinesEntries();
 
     //! Format system name with emulator/core
     String SystemNameWithEmulator(const SystemData* system);
@@ -242,6 +256,8 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
     IGlobalVariableResolver& mResolver;
     //! Reclabox configuration reference
     RecalboxConf& mConf;
+    //! Crt configuration reference
+    CrtConf& mCrtConf;
 
     //! Menus definititons id:definition
     HashMap<MenuContainerType, MenuDefinition> mMenuDefinitions;
@@ -412,6 +428,17 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
      */
     bool TrySortNumerically(SelectorEntry<String>::List& list);
 
+    /*!
+     * @brief Do jamma configuration reset
+     * @param menu Menu object
+     */
+    void DoJammaReset(MenuBuilder& menu);
+
+    /*!
+     * @brief Run & select menu calibration
+     */
+    void RunScreenCalibration();
+
     /*
      * Sub menus
      */
@@ -434,97 +461,97 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
      * IOptionListComponent<String> implementation
      */
 
-    void MenuSingleChanged(const ItemSelectorBase<String>& item, int id, int index, const String& value) final;
+    void MenuSingleChanged(ItemSelectorBase<String>& item, int id, int index, const String& value) final;
 
     /*
      * IOptionListComponent<StorageDevices::Device> implementation
      */
 
-    void MenuSingleChanged(const ItemSelectorBase<StorageDevices::Device>& item, int id, int index, const StorageDevices::Device& value) final;
+    void MenuSingleChanged(ItemSelectorBase<StorageDevices::Device>& item, int id, int index, const StorageDevices::Device& value) final;
 
     /*
      * ISingleSelectorChanged<ScreenScraperEnums::ScreenScraperImageType> implementations
      */
 
-    void MenuSingleChanged(const ItemSelectorBase<ScreenScraperEnums::ScreenScraperImageType>& item, int id, int index, const ScreenScraperEnums::ScreenScraperImageType& value) final;
+    void MenuSingleChanged(ItemSelectorBase<ScreenScraperEnums::ScreenScraperImageType>& item, int id, int index, const ScreenScraperEnums::ScreenScraperImageType& value) final;
 
     /*
      * ISingleSelectorChanged<ScreenScraperEnums::ScreenScraperVideoType> implementations
      */
 
-    void MenuSingleChanged(const ItemSelectorBase<ScreenScraperEnums::ScreenScraperVideoType>& item, int id, int index, const ScreenScraperEnums::ScreenScraperVideoType& value) final;
+    void MenuSingleChanged(ItemSelectorBase<ScreenScraperEnums::ScreenScraperVideoType>& item, int id, int index, const ScreenScraperEnums::ScreenScraperVideoType& value) final;
 
     /*
      * ISingleSelectorChanged<ScreenScraperEnums::ScreenScraperRegionPriority> implementations
      */
 
-    void MenuSingleChanged(const ItemSelectorBase<ScreenScraperEnums::ScreenScraperRegionPriority>& item, int id, int index, const ScreenScraperEnums::ScreenScraperRegionPriority& value) final;
+    void MenuSingleChanged(ItemSelectorBase<ScreenScraperEnums::ScreenScraperRegionPriority>& item, int id, int index, const ScreenScraperEnums::ScreenScraperRegionPriority& value) final;
 
     /*
      * ISingleSelectorChanged<Regions::GameRegions> implementations
      */
 
-    void MenuSingleChanged(const ItemSelectorBase<Regions::GameRegions>& item, int id, int index, const Regions::GameRegions& value) final;
+    void MenuSingleChanged(ItemSelectorBase<Regions::GameRegions>& item, int id, int index, const Regions::GameRegions& value) final;
 
     /*
      * ISingleSelectorChanged<Languages> implementations
      */
 
-    void MenuSingleChanged(const ItemSelectorBase<Languages>& item, int id, int index, const Languages& value) final;
+    void MenuSingleChanged(ItemSelectorBase<Languages>& item, int id, int index, const Languages& value) final;
 
     /*
      * ISingleSelectorChanged<ScraperNameOptions> implementation
      */
 
-    void MenuSingleChanged(const ItemSelectorBase<ScraperNameOptions>& item, int id, int index, const ScraperNameOptions& value) final;
+    void MenuSingleChanged(ItemSelectorBase<ScraperNameOptions>& item, int id, int index, const ScraperNameOptions& value) final;
 
     /*
      * ISingleSelectorChanged<ScraperFactory::ScraperType> implementation
      */
 
-    void MenuSingleChanged(const ItemSelectorBase<ScraperType>& item, int id, int index, const ScraperType& value) final;
+    void MenuSingleChanged(ItemSelectorBase<ScraperType>& item, int id, int index, const ScraperType& value) final;
 
     /*
      * ISingleSelectorChanged<ScraperType> implementation
      */
 
-    void MenuSingleChanged(const ItemSelectorBase<ScrapingMethod>& item, int id, int index, const ScrapingMethod& value) final;
+    void MenuSingleChanged(ItemSelectorBase<ScrapingMethod>& item, int id, int index, const ScrapingMethod& value) final;
 
     /*
      * ISingleSelectorChanged<RecalboxConf::SoftPatching> implementation
      */
 
-    void MenuSingleChanged(const ItemSelectorBase<RecalboxConf::SoftPatching>& item, int id, int index, const RecalboxConf::SoftPatching& value) final;
+    void MenuSingleChanged(ItemSelectorBase<RecalboxConf::SoftPatching>& item, int id, int index, const RecalboxConf::SoftPatching& value) final;
 
     /*
      * ISingleSelectorChanged<RecalboxConf::Relay> implementation
      */
 
-    void MenuSingleChanged(const ItemSelectorBase<RecalboxConf::Relay>& item, int id, int index, const RecalboxConf::Relay& value) final;
+    void MenuSingleChanged(ItemSelectorBase<RecalboxConf::Relay>& item, int id, int index, const RecalboxConf::Relay& value) final;
 
     /*
      * IOptionListComponent<String> implementation
      */
 
-    void MenuSingleChanged(const ItemSelectorBase<RecalboxConf::Screensaver>& item, int id, int index, const RecalboxConf::Screensaver& value) final;
+    void MenuSingleChanged(ItemSelectorBase<RecalboxConf::Screensaver>& item, int id, int index, const RecalboxConf::Screensaver& value) final;
 
     /*
      * IOptionListComponent<RecalboxConf::UpdateType> implementation
      */
 
-    void MenuSingleChanged(const ItemSelectorBase<RecalboxConf::UpdateType>& item, int id, int index, const RecalboxConf::UpdateType& value) final;
+    void MenuSingleChanged(ItemSelectorBase<RecalboxConf::UpdateType>& item, int id, int index, const RecalboxConf::UpdateType& value) final;
 
     /*
      * IOptionListComponent<ThemeSpec> implementation
      */
 
-    void MenuSingleChanged(const ItemSelectorBase<ThemeSpec>& item, int id, int index, const ThemeSpec& value) final;
+    void MenuSingleChanged(ItemSelectorBase<ThemeSpec>& item, int id, int index, const ThemeSpec& value) final;
 
     /*
      * ISingleSelectorChanged<SystemSorting> implementation
      */
 
-    void MenuSingleChanged(const ItemSelectorBase<SystemSorting>& item, int id, int index, const SystemSorting& value) final;
+    void MenuSingleChanged(ItemSelectorBase<SystemSorting>& item, int id, int index, const SystemSorting& value) final;
 
     /*
      * IMultiSelectorChanged<SystemData*> implementation
@@ -558,5 +585,20 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
     /*
      * ISingleSelectorChanged<Overclocking::Overclock>
      */
-    void MenuSingleChanged(const ItemSelectorBase<Overclocking::Overclock>& item, int id, int index, const Overclocking::Overclock& value) final;
+    void MenuSingleChanged(ItemSelectorBase<Overclocking::Overclock>& item, int id, int index, const Overclocking::Overclock& value) final;
+
+    /*
+     * ISingleSelectorChanged<CrtAdapterType>
+     */
+    void MenuSingleChanged(ItemSelectorBase<CrtAdapterType>& item, int id, int index, const CrtAdapterType& value) final;
+
+    /*
+     * ISingleSelectorChanged<ICrtInterface::HorizontalFrequency>
+     */
+    void MenuSingleChanged(ItemSelectorBase<ICrtInterface::HorizontalFrequency>& item, int id, int index, const ICrtInterface::HorizontalFrequency &value);
+
+    /*
+     * ISingleSelectorChanged<CrtScanlines>
+     */
+    void MenuSingleChanged(ItemSelectorBase<CrtScanlines>& item, int id, int index, const CrtScanlines& value) final;
 };

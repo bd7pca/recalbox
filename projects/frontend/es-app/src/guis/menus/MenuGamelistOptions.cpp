@@ -214,7 +214,7 @@ void MenuGamelistOptions::Modified(ISimpleGameListView* gamelistview, FileData& 
   gamelistview->setCursor(&game);
 }
 
-void MenuGamelistOptions::MenuSingleChanged(const ItemSelectorBase<unsigned int>& item, int id, int index, const unsigned int& value)
+void MenuGamelistOptions::MenuSingleChanged(ItemSelectorBase<unsigned int>& item, int id, int index, const unsigned int& value)
 {
   (void)item;
   (void)index;
@@ -240,7 +240,7 @@ void MenuGamelistOptions::MenuSingleChanged(const ItemSelectorBase<unsigned int>
   }
 }
 
-void MenuGamelistOptions::MenuSingleChanged(const ItemSelectorBase<FileSorts::Sorts>& item, int id, int index, const FileSorts::Sorts& value)
+void MenuGamelistOptions::MenuSingleChanged(ItemSelectorBase<FileSorts::Sorts>& item, int id, int index, const FileSorts::Sorts& value)
 {
   (void)item;
   (void)index;
@@ -254,7 +254,7 @@ void MenuGamelistOptions::MenuSingleChanged(const ItemSelectorBase<FileSorts::So
   }
 }
 
-void MenuGamelistOptions::MenuSingleChanged(const ItemSelectorBase<Regions::GameRegions>& item, int id, int index, const Regions::GameRegions& value)
+void MenuGamelistOptions::MenuSingleChanged(ItemSelectorBase<Regions::GameRegions>& item, int id, int index, const Regions::GameRegions& value)
 {
   (void)item;
   (void)index;
@@ -279,8 +279,8 @@ void MenuGamelistOptions::SubMenuSelected(const ItemSubMenu& item, int id)
         mWindow.pushGui(new MenuGamelistGameOptions(mWindow, mGamelist, mSystemManager, mSystem, *mGamelist.getCursor()));
       break;
     }
-    case Components::MainMenu: mWindow.pushGui(new MenuMain(mWindow, mSystemManager, mResolver)); Close(); break;
-    case Components::Quit: MenuProvider::ShowMenu(MenuContainerType::Gamelist, InheritableContext()); break;
+    case Components::MainMenu: MenuProvider::ShowMenu(MenuContainerType::Main, InheritableContext()); break;
+    case Components::Quit: MenuProvider::ShowMenu(MenuContainerType::Quit, InheritableContext()); break;
     case Components::UpdateGamelist:
     {
       mWindow.pushGui(new GuiMsgBox(mWindow, _("REALLY UPDATE GAMES LISTS ?"),

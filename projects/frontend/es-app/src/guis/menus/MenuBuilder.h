@@ -7,6 +7,7 @@
 #include "guis/menus/base/Menu.h"
 #include "utils/eval/SimpleExpressionEvaluator.h"
 #include "guis/menus/tasks/IMenuBackgroundTask.h"
+#include "CrtConf.h"
 
 // Forward declaration
 class WindowManager;
@@ -24,6 +25,7 @@ class MenuBuilder : public Menu
      */
     MenuBuilder(WindowManager& window, const InheritableContext& context, MenuProvider& provider, const MenuDefinition& definition, IGlobalVariableResolver& resolver, const ItemBase* parentItem)
       : Menu(window, context, String('*').Append((parentItem != nullptr ? parentItem->Label() : definition.mCaption)), String::Empty, definition.mAnimated)
+      , mCrtConf(CrtConf::Instance())
       , mProvider(provider)
       , mResolver(resolver)
       , mDefinition(definition)
@@ -53,7 +55,13 @@ class MenuBuilder : public Menu
     ItemAction* AsAction(MenuItemType type)                          const { if (ItemBase** base = mItemsTypes.try_get(type); base != nullptr) return (*base)->AsAction(); return nullptr; }
     ItemBar* AsBar(MenuItemType type)                                const { if (ItemBase** base = mItemsTypes.try_get(type); base != nullptr) return (*base)->AsBar(); return nullptr; }
 
+    // Allow public call
+    using Menu::RequestReboot;
+    using Menu::RequestRelaunch;
+
   private:
+    //! Crt Configuration
+    CrtConf& mCrtConf;
     //! Provider
     MenuProvider& mProvider;
     //! Global resolver

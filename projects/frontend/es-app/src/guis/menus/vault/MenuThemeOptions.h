@@ -83,13 +83,13 @@ class MenuThemeOptions : public Menu
      * IOptionListComponent<String> implementation
      */
 
-    void MenuSingleChanged(const ItemSelectorBase<String>& item, int id, int index, const String& value) override;
+    void MenuSingleChanged(ItemSelectorBase<String>& item, int id, int index, const String& value) override;
 
     /*
      * IOptionListComponent<ThemeSpec> implementation
      */
 
-    void MenuSingleChanged(const ItemSelectorBase<ThemeSpec>& item, int id, int index, const ThemeSpec& value) override;
+    void MenuSingleChanged(ItemSelectorBase<ThemeSpec>& item, int id, int index, const ThemeSpec& value) override;
 
     /*
      * ISwitchChanged implementation

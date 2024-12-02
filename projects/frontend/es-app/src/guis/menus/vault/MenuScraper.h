@@ -52,13 +52,13 @@ class MenuScraper : public Menu
      * ISingleSelectorChanged<ScraperNameOptions> implementation
      */
 
-    void MenuSingleChanged(const ItemSelectorBase<ScraperNameOptions>& item, int id, int index, const ScraperNameOptions& value) final;
+    void MenuSingleChanged(ItemSelectorBase<ScraperNameOptions>& item, int id, int index, const ScraperNameOptions& value) final;
 
     /*
      * ISingleSelectorChanged<ScraperFactory::ScraperType> implementation
      */
 
-    void MenuSingleChanged(const ItemSelectorBase<ScraperType>& item, int id, int index, const ScraperType& value) final;
+    void MenuSingleChanged(ItemSelectorBase<ScraperType>& item, int id, int index, const ScraperType& value) final;
 
     /*
      * ISwitchChanged implementation

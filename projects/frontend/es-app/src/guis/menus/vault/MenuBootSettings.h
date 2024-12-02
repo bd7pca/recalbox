@@ -47,7 +47,7 @@ class MenuBootSettings : public Menu
      * IOptionListComponent<String> implementation
      */
 
-    void MenuSingleChanged(const ItemSelectorBase<String>& item, int id, int index, const String& value) override;
+    void MenuSingleChanged(ItemSelectorBase<String>& item, int id, int index, const String& value) override;
 
     /*
      * ISwitchChanged implementation

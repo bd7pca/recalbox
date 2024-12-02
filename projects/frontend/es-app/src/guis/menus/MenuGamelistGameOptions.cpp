@@ -163,7 +163,7 @@ SelectorEntry<Path>::List MenuGamelistGameOptions::GetPatchEntries()
   return list;
 }
 
-void MenuGamelistGameOptions::MenuSingleChanged(const ItemSelectorBase<String>& item, int id, int index, const String& value)
+void MenuGamelistGameOptions::MenuSingleChanged(ItemSelectorBase<String>& item, int id, int index, const String& value)
 {
   (void)item;
   (void)index;
@@ -185,7 +185,7 @@ void MenuGamelistGameOptions::MenuSingleChanged(const ItemSelectorBase<String>& 
     mGame.Metadata().SetRatio(value);
 }
 
-void MenuGamelistGameOptions::MenuSingleChanged(const ItemSelectorBase<Path>& item, int id, int index, const Path& value)
+void MenuGamelistGameOptions::MenuSingleChanged(ItemSelectorBase<Path>& item, int id, int index, const Path& value)
 {
   (void)item;
   (void)index;
@@ -193,7 +193,7 @@ void MenuGamelistGameOptions::MenuSingleChanged(const ItemSelectorBase<Path>& it
     mGame.Metadata().SetLastPatch(value);
 }
 
-void MenuGamelistGameOptions::MenuSingleChanged(const ItemSelectorBase<GameGenres>& item, int id, int index, const GameGenres& value)
+void MenuGamelistGameOptions::MenuSingleChanged(ItemSelectorBase<GameGenres>& item, int id, int index, const GameGenres& value)
 {
   (void)item;
   (void)index;

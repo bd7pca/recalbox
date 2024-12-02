@@ -88,6 +88,6 @@ class MenuUserInterface : public Menu
      * ISingleSelectorChanged<SystemSorting> implementation
      */
 
-    void MenuSingleChanged(const ItemSelectorBase<SystemSorting>& item, int id, int index, const SystemSorting& value) override;
+    void MenuSingleChanged(ItemSelectorBase<SystemSorting>& item, int id, int index, const SystemSorting& value) override;
 };
 

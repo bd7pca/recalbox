@@ -27,5 +27,6 @@ enum class ThemeElementType
   MenuButton,
   MenuText,
   MenuTextSmall,
+  MenuSection,
   MenuSize,
 };

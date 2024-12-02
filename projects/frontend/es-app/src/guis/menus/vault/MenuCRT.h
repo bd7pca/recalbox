@@ -6,7 +6,7 @@
 //
 #pragma once
 
-#include <guis/menus/base/Menu.h>
+#include "guis/menus/base/Menu.h"
 #include "hardware/crt/CRTScanlines.h"
 
 // Forward declaration
@@ -110,23 +110,23 @@ class MenuCRT : public Menu
      * IOptionListComponent<CrtAdapterType> implementation
      */
 
-    void MenuSingleChanged(const ItemSelectorBase<CrtAdapterType>& item, int id, int index, const CrtAdapterType& value) final;
+    void MenuSingleChanged(ItemSelectorBase<CrtAdapterType>& item, int id, int index, const CrtAdapterType& value) final;
 
     /*
      * IOptionListComponent<std::string> implementation
      */
 
-    void MenuSingleChanged(const ItemSelectorBase<String>& item, int id, int index, const String& value) final;
+    void MenuSingleChanged(ItemSelectorBase<String>& item, int id, int index, const String& value) final;
 
     /*
      * IOptionListComponent<CrtScanlines> implementation
      */
-    void MenuSingleChanged(const ItemSelectorBase<CrtScanlines>& item, int id, int index, const CrtScanlines& value) final;
+    void MenuSingleChanged(ItemSelectorBase<CrtScanlines>& item, int id, int index, const CrtScanlines& value) final;
 
     /*
      * IOptionListComponent<ICrtInterface::HorizontalFrequency> implementation
      */
-    void MenuSingleChanged(const ItemSelectorBase<ICrtInterface::HorizontalFrequency>& item, int id, int index, const ICrtInterface::HorizontalFrequency& value) final;
+    void MenuSingleChanged(ItemSelectorBase<ICrtInterface::HorizontalFrequency>& item, int id, int index, const ICrtInterface::HorizontalFrequency& value) final;
 
     /*
      * ISwitchChanged implementation

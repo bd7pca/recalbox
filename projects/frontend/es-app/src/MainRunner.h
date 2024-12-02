@@ -500,12 +500,11 @@ class MainRunner
     //! Has a CRT adapter active?
     [[nodiscard]] bool HasCrt() const final { return Board::Instance().CrtBoard().GetCrtAdapter() != CrtAdapterType::None && Renderer::Instance().Is480pOrLower(); }
 
+    //! Has an RGB Dual adapter
+    [[nodiscard]] bool HasRRGBD() const final { return Board::Instance().CrtBoard().GetCrtAdapter() == CrtAdapterType::RGBDual; }
+
     //! Has a CRT adapter active?
-    [[nodiscard]] bool HasJamma() const final
-    {
-      CrtAdapterType t = Board::Instance().CrtBoard().GetCrtAdapter();
-      return t == CrtAdapterType::RGBJamma;
-    }
+    [[nodiscard]] bool HasJamma() const final { return Board::Instance().CrtBoard().GetCrtAdapter() == CrtAdapterType::RGBJamma; }
 
     //! Is in TATE mode?
     [[nodiscard]] bool IsTate() const final { return Renderer::Instance().IsRotatedSide(); }

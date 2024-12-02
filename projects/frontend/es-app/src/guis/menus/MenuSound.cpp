@@ -93,7 +93,7 @@ void MenuSound::Update(int deltaTime)
   }
 }
 
-void MenuSound::MenuSingleChanged(const ItemSelectorBase<String>& item, int id, int index, const String& value)
+void MenuSound::MenuSingleChanged(ItemSelectorBase<String>& item, int id, int index, const String& value)
 {
   (void)item;
   (void)index;
@@ -106,7 +106,7 @@ void MenuSound::MenuSingleChanged(const ItemSelectorBase<String>& item, int id, 
   }
 }
 
-void MenuSound::MenuSingleChanged(const ItemSelectorBase<AudioMode>& item, int id, int index, const AudioMode& value)
+void MenuSound::MenuSingleChanged(ItemSelectorBase<AudioMode>& item, int id, int index, const AudioMode& value)
 {
   (void)item;
   (void)index;

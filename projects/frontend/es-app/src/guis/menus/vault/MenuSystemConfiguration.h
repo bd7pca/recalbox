@@ -6,8 +6,8 @@
 //
 #pragma once
 
-#include <guis/menus/base/Menu.h>
-#include <guis/menus/base/ISelectorChanged.h>
+#include "guis/menus/base/Menu.h"
+#include "guis/menus/base/ISelectorChanged.h"
 
 // Forward declaration
 class SystemManager;
@@ -76,7 +76,7 @@ class MenuSystemConfiguration : public Menu
      * ISingleSelectorChanged<String> implementation
      */
 
-    void MenuSingleChanged(const ItemSelectorBase<String>& item, int id, int index, const String& value) override;
+    void MenuSingleChanged(ItemSelectorBase<String>& item, int id, int index, const String& value) override;
 
     /*
      * ISwitchChanged implementation

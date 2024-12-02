@@ -169,7 +169,7 @@ void MenuPads::SubMenuSelected(const ItemSubMenu& item, int id)
   }
 }
 
-void MenuPads::MenuSingleChanged(const ItemSelectorBase<int>& item, int id, int index, const int& value)
+void MenuPads::MenuSingleChanged(ItemSelectorBase<int>& item, int id, int index, const int& value)
 {
   (void)item;
   (void)index;
@@ -189,7 +189,7 @@ void MenuPads::MenuSingleChanged(const ItemSelectorBase<int>& item, int id, int 
   RefreshDevices();
 }
 
-void MenuPads::MenuSingleChanged(const ItemSelectorBase<String>& item, int id, int index, const String& value)
+void MenuPads::MenuSingleChanged(ItemSelectorBase<String>& item, int id, int index, const String& value)
 {
   (void)item;
   (void)index;
@@ -206,7 +206,7 @@ void MenuPads::MenuSwitchChanged(const ItemSwitch& item, bool& status, int id)
     RecalboxConf::Instance().SetAutoPairOnBoot(status).Save();
 }
 
-void MenuPads::MenuSingleChanged(const ItemSelectorBase<RecalboxConf::PadOSDType>& item, int id, int index, const RecalboxConf::PadOSDType& value)
+void MenuPads::MenuSingleChanged(ItemSelectorBase<RecalboxConf::PadOSDType>& item, int id, int index, const RecalboxConf::PadOSDType& value)
 {
   (void)item;
   (void)index;

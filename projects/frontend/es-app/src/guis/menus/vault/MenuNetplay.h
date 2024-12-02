@@ -82,7 +82,7 @@ class MenuNetplay : public Menu
      * IOptionListComponent implementation
      */
 
-    void MenuSingleChanged(const ItemSelectorBase<RecalboxConf::Relay>& item, int id, int index, const RecalboxConf::Relay& value) final;
+    void MenuSingleChanged(ItemSelectorBase<RecalboxConf::Relay>& item, int id, int index, const RecalboxConf::Relay& value) final;
 
     /*
      * ISwitchChanged implementation

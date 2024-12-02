@@ -9,6 +9,7 @@ class MenuThemeData : private INoCopy
   public:
     struct MenuElement
     {
+      TextAlignment alignment = TextAlignment::Left;
       unsigned int color = 0xFFFFFFFF;
       unsigned int selectedColor = 0x808080FF;
       unsigned int selectorColor = 0xC0C0C0FF;

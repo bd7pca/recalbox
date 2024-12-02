@@ -96,7 +96,7 @@ SelectorEntry<ThemeSpec>::List MenuThemeOptions::GetThemeEntries()
   return list;
 }
 
-void MenuThemeOptions::MenuSingleChanged(const ItemSelectorBase<ThemeSpec>& item, int id, int index, const ThemeSpec& value)
+void MenuThemeOptions::MenuSingleChanged(ItemSelectorBase<ThemeSpec>& item, int id, int index, const ThemeSpec& value)
 {
   (void)item;
   (void)index;
@@ -107,7 +107,7 @@ void MenuThemeOptions::MenuSingleChanged(const ItemSelectorBase<ThemeSpec>& item
   }
 }
 
-void MenuThemeOptions::MenuSingleChanged(const ItemSelectorBase<String>& item, int id, int index, const String& value)
+void MenuThemeOptions::MenuSingleChanged(ItemSelectorBase<String>& item, int id, int index, const String& value)
 {
   (void)item;
   (void)index;

@@ -131,6 +131,7 @@ bool MenuBuilder::EvaluateIdentifier(const String& identifier)
 
   if (identifier == "crt"         ) return mResolver.HasCrt();
   if (identifier == "jamma"       ) return mResolver.HasJamma();
+  if (identifier == "rrgbd"       ) return mResolver.HasRRGBD();
   if (identifier == "overscan"    ) return mResolver.HasCrt() && !mResolver.HasJamma();
   if (identifier == "tate"        ) return mResolver.IsTate();
   if (identifier == "tateright"   ) return mResolver.IsTateRight();
@@ -262,8 +263,7 @@ bool MenuBuilder::AddCustomSubMenu(const ItemDefinition& subMenuItem)
     case MenuContainerType::StorageList:
     case MenuContainerType::Update:
     case MenuContainerType::Controllers:
-    case MenuContainerType::RRGBD:
-    case MenuContainerType::Jamma:
+    case MenuContainerType::Crt:
     case MenuContainerType::UI:
     case MenuContainerType::Screensaver:
     case MenuContainerType::Theme:
@@ -495,6 +495,45 @@ void MenuBuilder::AddItem(const ItemDefinition& item)
     case MenuItemType::PerSystemShaderSet: { AddList(item, mProvider.GetShadersEntries(), mConf.GetSystemShaders(*Context().System()), String::Empty, false); break; }
     case MenuItemType::PerSystemShaders: { AddList(item, mProvider.GetShaderPresetsEntries(), mConf.GetSystemShaderSet(*Context().System()), String("none"), false); break; }
     case MenuItemType::BootloaderUpdate: { AddAction(item, _("UPDATE!"), true, false); break; }
+    case MenuItemType::CrtAdapter: { AddList<CrtAdapterType>(item, mProvider.GetDacEntries(), mResolver.HasRRGBD() ? CrtAdapterType::RGBDual : CrtConf::Instance().GetSystemCRT(), CrtAdapterType::None, false); break; }
+    case MenuItemType::CrtMenuResolution: { AddList<String>(item, mProvider.GetEsResolutionEntries(), mCrtConf.GetSystemCRTResolution(), "0", false); break; }
+    case MenuItemType::CrtScreenType:
+    {
+      // Polymorphic item
+      if (mResolver.HasJamma()) AddList<ICrtInterface::HorizontalFrequency>(item, mProvider.GetHorizontalOutputFrequency(), Board::Instance().CrtBoard().GetHorizontalFrequency(), ICrtInterface::HorizontalFrequency::KHz15, false);
+      else AddText(item, ICrtInterface::HorizontalFrequencyToHumanReadable(Board::Instance().CrtBoard().GetHorizontalFrequency()));
+      break;
+    }
+    case MenuItemType::CrtForce50hz:
+    {
+      String result(Board::Instance().CrtBoard().MustForce50Hz() ? _("ON") : _("OFF")); result.Append(' ').Append(_("(Hardware managed)"));
+      if (Board::Instance().CrtBoard().HasForced50hzSupport()) AddText(item, result);
+      break;
+    }
+    case MenuItemType::CrtHDMIPriority: { AddSwitch(item, mCrtConf.GetSystemCRTForceHDMI(), false); break; }
+    case MenuItemType::CrtSelectRefreshAtLaunch: { AddSwitch(item, mCrtConf.GetSystemCRTGameRegionSelect(), false); break; }
+    case MenuItemType::CrtSelectResolutionAtLaunch: { AddSwitch(item, mCrtConf.GetSystemCRTGameResolutionSelect(), false); break; }
+    case MenuItemType::CrtSuperrezMultiplier: { AddList<String>(item, mProvider.GetSuperRezEntries(), mCrtConf.GetSystemCRTSuperrez(), "1920",  false); break; }
+    case MenuItemType::CrtForceJack: { AddSwitch(item, mCrtConf.GetSystemCRTForceJack(), false); break; }
+    case MenuItemType::CrtScanline240in480: { AddList<CrtScanlines>(item, mProvider.GetScanlinesEntries(), mCrtConf.GetSystemCRTScanlines31kHz(), CrtScanlines::None, Board::Instance().CrtBoard().GetHorizontalFrequency() < ICrtInterface::HorizontalFrequency::KHz31); break;}
+    case MenuItemType::CrtDemo240: { AddSwitch(item, mCrtConf.GetSystemCRTRunDemoIn240pOn31kHz(), Board::Instance().CrtBoard().GetHorizontalFrequency() < ICrtInterface::HorizontalFrequency::KHz31); break; }
+    case MenuItemType::JammaSound: { AddList<String>(item, { { "JACK/MONO", "0" }, { "JACK/PINS", "1" } }, CrtConf::Instance().GetSystemCRTJammaAmpDisable() ? "1" : "0", "0", false);break; }
+    case MenuItemType::JammaAmpBoost: { AddList<String>(item, { { "default", "0" }, { "+6dB", "1" }, { "+12dB", "2" }, { "+16dB", "3" } }, CrtConf::Instance().GetSystemCRTJammaMonoAmpBoost(), "0", false); break;}
+    case MenuItemType::JammaPanelType: { AddList<String>(item, { { "2 buttons", "2" }, { "3 buttons", "3" }, { "4 buttons", "4" }, { "5 buttons", "5" }, { "6 buttons", "6" } }, CrtConf::Instance().GetSystemCRTJammaPanelButtons(), "2", false); break; }
+    case MenuItemType::JammaNeogeoLayoutP1: { AddList<String>(item, { { "Default", "neodefault" }, { "Line", "line" }, { "Square", "square" } }, CrtConf::Instance().GetSystemCRTJammaNeogeoLayoutP1(), "neodefault", false); break; }
+    case MenuItemType::JammaNeogeoLayoutP2: { AddList<String>(item, { { "Default", "neodefault" }, { "Line", "line" }, { "Square", "square" } }, CrtConf::Instance().GetSystemCRTJammaNeogeoLayoutP2(), "neodefault", false); break; }
+    case MenuItemType::Jamma4PlayerMode: { AddSwitch(item, mCrtConf.GetSystemCRTJamma4Players(), false); break; }
+    case MenuItemType::JammaCredit: { AddSwitch(item, mCrtConf.GetSystemCRTJammaStartBtn1Credit(), false); break; }
+    case MenuItemType::JammaHotkey: { AddSwitch(item, mCrtConf.GetSystemCRTJammaHKOnStart(), false); break; }
+    case MenuItemType::JammaVolume: { AddSwitch(item, mCrtConf.GetSystemCRTJammaSoundOnStart(), false); break; }
+    case MenuItemType::JammaExit: { AddSwitch(item, mCrtConf.GetSystemCRTJammaExitOnStart(), false); break; }
+    case MenuItemType::JammaAutoFire: { AddSwitch(item, mCrtConf.GetSystemCRTJammaAutoFire(), false); break; }
+    case MenuItemType::JammaDualJoystick: { AddSwitch(item, mCrtConf.GetSystemCRTJammaDualJoysticks(), false); break; }
+    case MenuItemType::JammaPinE27: { AddSwitch(item, mCrtConf.GetSystemCRTJammaButtonsOnJamma() != "6", false); break; }
+    case MenuItemType::JammaReset: { AddAction(item, _("RESET"), true, false); break; }
+    case MenuItemType::CrtReducedLantency: { AddSwitch(item, mConf.GetGlobalReduceLatency(), false); break; }
+    case MenuItemType::CrtRunAhead: { AddSwitch(item, mConf.GetGlobalRunAhead(), false); break; }
+    case MenuItemType::CrtScreenCalibration: { AddAction(item, _("CALIBRATE"), true, false); break; }
     case MenuItemType::_Error_:
     default: { LOG(LogFatal) << "[MenuProvider] Cannot create menu item: " << (int)item.Type(); break; }
   }
@@ -519,6 +558,7 @@ ItemText* MenuBuilder::AddText(const ItemDefinition& item, const String& text, b
 {
   CheckDuplicate(item, acceptDuplicates);
   ItemText* object = Menu::AddText(item.Caption(this), text, item.Help());
+  object->MergeContext(Context());
   mItemsLinks[object] = &item;
   if (!acceptDuplicates) mItemsTypes[item.Type()] = object;
   return object;
@@ -528,6 +568,7 @@ ItemBar* MenuBuilder::AddBar(const ItemDefinition& item, const String& text, flo
 {
   CheckDuplicate(item, acceptDuplicates);
   ItemBar* object = Menu::AddBar(item.Caption(this), text, ratio, item.Help(), grayed, item.UnselectableHelp());
+  object->MergeContext(Context());
   mItemsLinks[object] = &item;
   if (!acceptDuplicates) mItemsTypes[item.Type()] = object;
   return object;
@@ -537,6 +578,7 @@ ItemAction* MenuBuilder::AddAction(const ItemDefinition& item, const String& act
 {
   CheckDuplicate(item, acceptDuplicates);
   ItemAction* object = Menu::AddAction(item.Icon(), item.Caption(this), _S(action), (int)item.Type(), positive, &mProvider, item.Help(), grayed, item.UnselectableHelp());
+  object->MergeContext(Context());
   mItemsLinks[object] = &item;
   if (!acceptDuplicates) mItemsTypes[item.Type()] = object;
   return object;
@@ -546,6 +588,7 @@ ItemSwitch* MenuBuilder::AddSwitch(const ItemDefinition& item, bool state, bool 
 {
   CheckDuplicate(item, acceptDuplicates);
   ItemSwitch* object = Menu::AddSwitch(item.Caption(this), state, (int)item.Type(), &mProvider, item.Help(), grayed, item.UnselectableHelp());
+  object->MergeContext(Context());
   mItemsLinks[object] = &item;
   if (!acceptDuplicates) mItemsTypes[item.Type()] = object;
   return object;
@@ -555,6 +598,7 @@ ItemEditable* MenuBuilder::AddEditor(const ItemDefinition& item, const String& e
 {
   CheckDuplicate(item, acceptDuplicates);
   ItemEditable* object = AddEditable(editTitle, item.Caption(this), text, (int)item.Type(), &mProvider, item.Help(), masked, grayed, item.UnselectableHelp());
+  object->MergeContext(Context());
   mItemsLinks[object] = &item;
   if (!acceptDuplicates) mItemsTypes[item.Type()] = object;
   return object;
@@ -564,6 +608,7 @@ ItemEditable* MenuBuilder::AddEditor(const ItemDefinition& item, const String& t
 {
   CheckDuplicate(item, acceptDuplicates);
   ItemEditable* object = AddEditable(item.Caption(this), text, (int)item.Type(), &mProvider, item.Help(), masked, grayed, item.UnselectableHelp());
+  object->MergeContext(Context());
   mItemsLinks[object] = &item;
   if (!acceptDuplicates) mItemsTypes[item.Type()] = object;
   return object;
@@ -575,6 +620,7 @@ MenuBuilder::AddSlider(const ItemDefinition& item, float min, float max, float i
 {
   CheckDuplicate(item, acceptDuplicates);
   ItemSlider* object = Menu::AddSlider(item.Caption(this), min, max, inc, value, defaultvalue, suffix, (int)item.Type(), &mProvider, item.Help(), grayed, item.UnselectableHelp());
+  object->MergeContext(Context());
   mItemsLinks[object] = &item;
   if (!acceptDuplicates) mItemsTypes[item.Type()] = object;
   return object;
@@ -584,6 +630,7 @@ ItemSubMenu* MenuBuilder::AddSubMenu(const ItemDefinition& item, bool grayed)
 {
   // Menu item are duplicable by default, and they are not stored.
   ItemSubMenu* object = Menu::AddSubMenu(item.Caption(this), (int)item.MenuType(), &mProvider, item.Help(), grayed, item.UnselectableHelp());
+  object->MergeContext(Context());
   return object;
 }
 
@@ -592,6 +639,7 @@ ItemSelector<T>* MenuBuilder::AddList(const ItemDefinition& item, const Selector
 {
   CheckDuplicate(item, acceptDuplicates);
   ItemSelector<T>* object = Menu::AddList<T>(item.Caption(this), (int)item.Type(), &mProvider, values, value, defaultValue, item.Help(), grayed, item.UnselectableHelp());
+  object->MergeContext(Context());
   mItemsLinks[object] = &item;
   if (!acceptDuplicates) mItemsTypes[item.Type()] = object;
   return object;
@@ -602,6 +650,7 @@ ItemSelector<T>* MenuBuilder::AddMultiList(const ItemDefinition& item, const Sel
 {
   CheckDuplicate(item, acceptDuplicates);
   ItemSelector<T>* object = Menu::AddMultiList<T>(item.Caption(this), (int)item.Type(), &mProvider, values, item.Help(), grayed, item.UnselectableHelp());
+  object->MergeContext(Context());
   mItemsLinks[object] = &item;
   if (!acceptDuplicates) mItemsTypes[item.Type()] = object;
   return object;

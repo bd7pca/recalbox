@@ -76,7 +76,7 @@ SelectorEntry<SystemData*>::List MenuScraper::GetSystemsEntries()
   return list;
 }
 
-void MenuScraper::MenuSingleChanged(const ItemSelectorBase<ScraperType>& item, int id, int index, const ScraperType& value)
+void MenuScraper::MenuSingleChanged(ItemSelectorBase<ScraperType>& item, int id, int index, const ScraperType& value)
 {
   (void)item;
   (void)index;
@@ -84,7 +84,7 @@ void MenuScraper::MenuSingleChanged(const ItemSelectorBase<ScraperType>& item, i
     RecalboxConf::Instance().SetScraperSource(value).Save();
 }
 
-void MenuScraper::MenuSingleChanged(const ItemSelectorBase<ScraperNameOptions>& item, int id, int index, const ScraperNameOptions & value)
+void MenuScraper::MenuSingleChanged(ItemSelectorBase<ScraperNameOptions>& item, int id, int index, const ScraperNameOptions & value)
 {
   (void)item;
   (void)index;

@@ -487,6 +487,7 @@ ThemeExtras::List ThemeData::GetExtras(const String& view, WindowManager& window
         case ThemeElementType::MenuSize:
         case ThemeElementType::None:
         case ThemeElementType::Polymorphic:
+        case ThemeElementType::MenuSection:
         default: break;
       }
 

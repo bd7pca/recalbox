@@ -53,7 +53,7 @@ void MenuNetPlayHostPasswords::MenuSwitchChanged(const ItemSwitch& item, bool& s
   }
 }
 
-void MenuNetPlayHostPasswords::MenuSingleChanged(const ItemSelectorBase<int>& item, int id, int index, const int& value)
+void MenuNetPlayHostPasswords::MenuSingleChanged(ItemSelectorBase<int>& item, int id, int index, const int& value)
 {
   (void)item;
   (void)index;

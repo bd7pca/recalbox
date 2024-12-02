@@ -46,7 +46,7 @@ class MenuTate : public Menu
     /*
      * ISingleSelectorChanged<String> implementation
      */
-    void MenuSingleChanged(const ItemSelectorBase<RotationType>& item, int id, int index, const RotationType& value) override;
+    void MenuSingleChanged(ItemSelectorBase<RotationType>& item, int id, int index, const RotationType& value) override;
 
     /*
      * ISwitchChanged implementation

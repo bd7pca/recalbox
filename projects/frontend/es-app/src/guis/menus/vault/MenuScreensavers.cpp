@@ -56,7 +56,7 @@ void MenuScreensavers::MenuSliderMoved(int id, float value)
     RecalboxConf::Instance().SetScreenSaverTime((int)value).Save();
 }
 
-void MenuScreensavers::MenuSingleChanged(const ItemSelectorBase<RecalboxConf::Screensaver>& item, int id, int index, const RecalboxConf::Screensaver& value)
+void MenuScreensavers::MenuSingleChanged(ItemSelectorBase<RecalboxConf::Screensaver>& item, int id, int index, const RecalboxConf::Screensaver& value)
 {
   (void)item;
   (void)index;

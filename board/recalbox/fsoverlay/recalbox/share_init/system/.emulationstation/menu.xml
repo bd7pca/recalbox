@@ -53,9 +53,41 @@
 		</menu>
     	<menu id="Controllers" icon="Controllers" caption="CONTROLLER SETTINGS" if="!bartop" help="Add and configure all your controllers.">
     	</menu>
-    	<menu id="RRGBD" icon="RRGBD" caption="RECALBOX RGB DUAL SETTINGS" if="crt and !jamma and !bartop" help="Recalbox RGB Dual options and configuration.">
-    	</menu>
-    	<menu id="Jamma" icon="RRGBD" caption="RECALBOX RGB JAMMA SETTINGS" if="jamma and !bartop" help="Recalbox RGB Jamma options and configuration.">
+		<!--
+            CRT/JAMMA
+        -->
+    	<menu id="Crt" icon="RRGBD" caption="RECALBOX RGB DUAL SETTINGS" altCaptionIf="jamma;RECALBOX RGB JAMMA SETTINGS" if="crt and !bartop" help="Recalbox RGB Dual/Jamma options and configuration.">
+			<item id="CrtAdapter" caption="CRT ADAPTER" help="Enable RGB output for VGA666, PI2SCART, RGBPI." />
+			<item id="CrtMenuResolution" caption="MENU RESOLUTION" help="Select Recalbox's interface resolution. 480i is recommended for better details." />
+			<item id="CrtScreenType" caption="SCREEN TYPE" help="Select the type of your screen. If you don't know what you are doing, do not change this value." />
+			<item id="CrtForce50hz"  caption="FORCE 50HZ" />
+			<item id="CrtHDMIPriority" if="rrgbd and !pi5board" caption="PRIORITY TO HDMI" help="When a HDMI cable is connected, use HDMI output in priority." />
+			<item id="CrtSelectRefreshAtLaunch" if="!jamma" caption="SELECT GAME REFRESH RATE AT LAUNCH" help="Let you choice between 50Hz and 60Hz at launch, for compatible systems." />
+			<item id="CrtSelectResolutionAtLaunch" caption="SELECT GAME RESOLUTION AT LAUNCH" help="Let you choice between 240p, 480i, or 480p at launch, for compatible systems." />
+			<item id="CrtSuperrezMultiplier" caption="SUPERREZ MULTIPLIER" help="Superrez can increase image quality depending on your CRT." />
+			<item id="CrtForceJack" if="rrgbd" caption="FORCE SOUND ON JACK" help="Force sound on jack. Auto-enabled when 31kHz switch is ON" />
+			<header caption="31 KHZ" />
+			<item id="CrtScanline240in480" caption="SCANLINES FOR 240P GAMES IN 480" help="Add scanlines when running games in 480p on 31kHz screen." grayedHelp="You're not in 31khz mode" />
+			<item id="CrtDemo240" caption="RUN DEMOS IN 240P@120" help="Run the demos in 240p resolution on you 31kHz monitor." grayedHelp="You're not in 31khz mode" />
+			<header caption="JAMMA ONLY" />
+			<item id="JammaSound" caption="SOUND" if="jamma" help="Select sound output: JACK/MONO or JACK/JST. Jack always takes priority." />
+			<item id="JammaAmpBoost" caption="MONO AMP BOOST" if="jamma" help="Boost mono amp power. Use only if the sound level is too low." />
+			<item id="JammaPanelType" caption="PANEL TYPE" if="jamma" help="Number of button on your arcade cab panel." />
+			<item id="JammaNeogeoLayoutP1" caption="NEOGEO/PGM LAYOUT P1" if="jamma" help="Define the NEOGEO layout when playing NEOGEO games." />
+			<item id="JammaNeogeoLayoutP2" caption="NEOGEO/PGM LAYOUT P2" if="jamma" help="Define the NEOGEO layout when playing NEOGEO games." />
+			<item id="Jamma4PlayerMode" caption="4 PLAYERS MODE" if="jamma" help="4 player mode, with player 2 and 3 on CPS2 kickharness." />
+			<item id="JammaCredit" caption="START+BTN1 = CREDIT" if="jamma" help="Add a credit in game, pressing START + BTN1. Works for all players."/>
+			<item id="JammaHotkey" caption="START+BTN = HK+BTN" if="jamma" help="START + any button will send the HK+BTN event, so you can use special hotkey controls in emulators." />
+			<item id="JammaVolume" caption="START+UP/DOWN = VOLUME" if="jamma" help="START + UP and DOWN change the volume in frontend and in games." />
+			<item id="JammaExit" caption="START 3SEC = EXIT" if="jamma" help="Pressing START for 3sec will exit the game. If you disable this option, you will have to exit the game with SERVICE + TEST." />
+			<item id="JammaAutoFire" caption="START+BTN 5SEC = AUTO FIRE" if="jamma" help="Set auto fire for a button by pressing START + a button for 5 seconds" />
+			<item id="JammaDualJoystick" caption="DUAL JOYSTICKS" if="jamma" help="Load the dual joystick configuration on compatible games !" />
+			<item id="JammaPinE27" caption="PIN E/27 AS GND" if="jamma" help="On some cabs, the pins E/27 of the JAMMA are the common ground for controls. Enable this option if you have this configuration." />
+			<item id="JammaReset" caption="RESET JAMMA CONFIGURATION" if="jamma" help="Reset all previous options to their default values" />
+			<header caption="EXPERIMENTAL" />
+			<item id="CrtReducedLantency" caption="REDUCED LATENCY (EXPERIMENTAL)" help="Configure emulators to reduce latency." />
+			<item id="CrtRunAhead" caption="RUN AHEAD (EXPERIMENTAL)" help="Use run ahead to reduce latency. Can have undesired effect on some emulators." />
+			<item id="CrtScreenCalibration" caption="SCREEN CALIBRATION (COMING SOON)" help="Calibrate horizontal geometry (experimental feature)" />
     	</menu>
 		<!--
             USER INTERFACE
@@ -238,16 +270,13 @@
 			<item id="WebManagerEnable" caption="ENABLE WEB MANAGER" help="Enable or disable the Recalbox Manager.\nThe Recalbox Manager is a web application available on http://recalbox , if you are on windows, http://recalbox.local , if you are on Linux or Mac, or directly with your recalbox IP : http://192.168.1.XX.\nYou can configure many options from within the manager, and even manage games, saves, and scrapes!" />
 			<item id="FactoryReset" caption="RESET TO FACTORY SETTINGS" help="WARNING! This option erase all recalbox and emulator configurations! Use it carefully!" />
 			<header caption="HARDWARE" />
+			<menuref id="Crt" if="" />
 <!--
-			// CRT
-			if (Board::Instance().CanHaveCRTBoard())
-			AddSubMenu(_("RECALBOX CRT"), (int)Components::CrtSubMenu, this, _(MENUMESSAGE_ADVANCED_CRT_HELP_MSG));
-
 			// Cases
 			if(!Case::SupportedManualCases().empty())
 			AddList<String>(_("CASE MANAGEMENT"),  (int)Components::Cases, this, GetCasesEntries(), Case::CurrentCase().ShortName(), "", _(MENUMESSAGE_ADVANCED_CASES_HELP_MSG));
 -->
-			<item id="BootloaderUpdate" caption="BOOTLOADER UPDATE" help="Update Pi4 / Pi400 or Pi5 bootloader if required." />
+			<item id="BootloaderUpdate" if="pi4board or pi5board" caption="BOOTLOADER UPDATE" help="Update Pi4 / Pi400 or Pi5 bootloader if required." />
 			<item id="Overclock" caption="OVERCLOCK" help="Overclock your board to increase the performance.\nOverclock settings are tested and validated by the community. Keep in mind that overclocking your board can void your warranty." grayedHelp="Recalbox does not support overclocking for your board." />
     	</menu>
     	<menu id="Sound" icon="Sound" caption="SOUND SETTINGS" help="Configure the sound options of your recalbox.">

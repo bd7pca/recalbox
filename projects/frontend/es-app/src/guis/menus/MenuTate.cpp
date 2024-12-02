@@ -89,7 +89,7 @@ SelectorEntry<RotationType>::List MenuTate::GetRotationEntries()
   return list;
 }
 
-void MenuTate::MenuSingleChanged(const ItemSelectorBase<RotationType>& item, int id, int index, const RotationType& value)
+void MenuTate::MenuSingleChanged(ItemSelectorBase<RotationType>& item, int id, int index, const RotationType& value)
 {
   (void)item;
   (void)index;

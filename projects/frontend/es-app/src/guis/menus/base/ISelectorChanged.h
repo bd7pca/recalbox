@@ -18,7 +18,7 @@ template<typename T> class ISingleSelectorChanged
      * @param id Component id
      * @param value new value selected
      */
-    virtual void MenuSingleChanged(const ItemSelectorBase<T>& item, int id, int index, const T& value) = 0;
+    virtual void MenuSingleChanged(ItemSelectorBase<T>& item, int id, int index, const T& value) = 0;
 };
 
 template<typename T> class IMultiSelectorChanged

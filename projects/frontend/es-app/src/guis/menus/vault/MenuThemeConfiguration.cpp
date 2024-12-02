@@ -48,7 +48,7 @@ void MenuThemeConfiguration::BuildMenuItems()
   }
 }
 
-void MenuThemeConfiguration::MenuSingleChanged(const ItemSelectorBase<String>& item, int id, int index, const String& value)
+void MenuThemeConfiguration::MenuSingleChanged(ItemSelectorBase<String>& item, int id, int index, const String& value)
 {
   (void)item;
   (void)index;

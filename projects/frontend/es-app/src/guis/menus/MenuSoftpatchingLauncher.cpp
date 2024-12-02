@@ -50,7 +50,7 @@ SelectorEntry<Path>::List MenuSoftpatchingLauncher::GetPatchesEntries()
   return list;
 }
 
-void MenuSoftpatchingLauncher::MenuSingleChanged(const ItemSelectorBase<Path>& item, int id, int index, const Path& value)
+void MenuSoftpatchingLauncher::MenuSingleChanged(ItemSelectorBase<Path>& item, int id, int index, const Path& value)
 {
   (void)item;
   (void)index;

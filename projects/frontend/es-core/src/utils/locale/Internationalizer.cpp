@@ -3,6 +3,7 @@
 //
 
 #include "Internationalizer.h"
+#include "utils/storage/Set.h"
 #include <utils/Log.h>
 #include <utils/Files.h>
 #include <cstring>
@@ -132,7 +133,8 @@ bool Internationalizer::BuildStringIndexes()
       bool hasPluralValues = HasPlural(translated, transLength, translatedSplit);
 
       // Add singular form
-      int h1 = 0, h2 = 0;
+      int h1 = 0;
+      int h2 = 0;
       Hash(key, keySplit, h1, h2);
       sStrings.push_back({key, translated, keySplit, translatedSplit, h1, h2 });
 
@@ -158,7 +160,8 @@ bool Internationalizer::BuildStringIndexes()
     else
     {
       // Add normal strings
-      int h1 = 0, h2 = 0;
+      int h1 = 0;
+      int h2 = 0;
       Hash(key, keyLength, h1, h2);
       sStrings.push_back({key, translated, keyLength, transLength, h1, h2 });
     }
@@ -236,7 +239,7 @@ bool Internationalizer::InitializeLocale(const String& culture, const std::vecto
 String Internationalizer::GetText(const char* key, int keyLength)
 {
   // Null ?
-  if (key == nullptr) return String();
+  if (key == nullptr || key[0] == 0) return String();
 
   // No locale?
   if (sMoFlatFile.empty()) return String(key, keyLength);
@@ -247,7 +250,8 @@ String Internationalizer::GetText(const char* key, int keyLength)
   // Valid ?
   if (index >= 0)
   {
-    int hash1 = 0, hash2 = 0;
+    int hash1 = 0;
+    int hash2 = 0;
     Hash(key, keyLength, hash1, hash2);
     for (int i = set.Count; --i >= 0;)
     {
@@ -260,6 +264,8 @@ String Internationalizer::GetText(const char* key, int keyLength)
     }
   }
   { LOG(LogDebug) << "[Locale] " << sActiveLocale << " - Missing translation of '" << key << '\''; }
+  if (Log::ReportingLevel(LogType::Generic) > LogLevel::LogInfo)
+    LogUntranslatedMessage(key);
   return String(key, keyLength);
 }
 
@@ -271,7 +277,8 @@ String Internationalizer::GetText(const char* key, int keyLength)
  */
 void Internationalizer::Hash(const char* string, int length, int& hash1, int& hash2)
 {
-  unsigned int h1 = -length, h2 = length;
+  unsigned int h1 = -length;
+  unsigned int h2 = length;
   unsigned int* i32 = (unsigned int*)string;
 
   // Aligned string?
@@ -331,4 +338,19 @@ void Internationalizer::CleanUp()
   memset(sIndexes, 0, sizeof(sIndexes));
   sStrings.clear();
   sMoFlatFile.clear();
+}
+
+void Internationalizer::LogUntranslatedMessage(const char* key)
+{
+  static Path sLogFile("/recalbox/share/system/logs/untranslated.pot");
+  static HashSet<String> sAlreadyLogged;
+  if (sAlreadyLogged.empty()) (void)sLogFile.Delete();
+  String Key(key);
+  if (sAlreadyLogged.contains(Key)) return;
+  sAlreadyLogged.insert(Key);
+
+  String untranslated(LEGACY_STRING("\n#:\n"));
+  untranslated.Append(LEGACY_STRING("msgid: \"")).Append(Key).Append(LEGACY_STRING("\"\n"));
+  untranslated.Append(LEGACY_STRING("msgstr: \"\"\n"));
+  (void)Files::AppendToFile(sLogFile, untranslated);
 }

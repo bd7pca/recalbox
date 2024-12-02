@@ -109,7 +109,7 @@ void MenuScreenScraperOptions::MenuEditableChanged(ItemEditable& item, int id, c
   else if ((Components)id == Components::Password) SetPassword(text);
 }
 
-void MenuScreenScraperOptions::MenuSingleChanged(const ItemSelectorBase<ScreenScraperEnums::ScreenScraperImageType>& item, int id, int index, const ScreenScraperEnums::ScreenScraperImageType& value)
+void MenuScreenScraperOptions::MenuSingleChanged(ItemSelectorBase<ScreenScraperEnums::ScreenScraperImageType>& item, int id, int index, const ScreenScraperEnums::ScreenScraperImageType& value)
 {
   (void)item;
   (void)index;
@@ -119,7 +119,7 @@ void MenuScreenScraperOptions::MenuSingleChanged(const ItemSelectorBase<ScreenSc
     RecalboxConf::Instance().SetScreenScraperThumbnail(value).Save();
 }
 
-void MenuScreenScraperOptions::MenuSingleChanged(const ItemSelectorBase<ScreenScraperEnums::ScreenScraperVideoType>& item, int id, int index, const ScreenScraperEnums::ScreenScraperVideoType& value)
+void MenuScreenScraperOptions::MenuSingleChanged(ItemSelectorBase<ScreenScraperEnums::ScreenScraperVideoType>& item, int id, int index, const ScreenScraperEnums::ScreenScraperVideoType& value)
 {
   (void)item;
   (void)index;
@@ -135,7 +135,7 @@ void MenuScreenScraperOptions::MenuSwitchChanged(const ItemSwitch& item, bool& s
   if ((Components)id == Components::PK2) RecalboxConf::Instance().SetScreenScraperWantP2K(status).Save();;
 }
 
-void MenuScreenScraperOptions::MenuSingleChanged(const ItemSelectorBase<ScreenScraperEnums::ScreenScraperRegionPriority>& item, int id, int index, const ScreenScraperEnums::ScreenScraperRegionPriority& value)
+void MenuScreenScraperOptions::MenuSingleChanged(ItemSelectorBase<ScreenScraperEnums::ScreenScraperRegionPriority>& item, int id, int index, const ScreenScraperEnums::ScreenScraperRegionPriority& value)
 {
   (void)item;
   (void)index;
@@ -143,7 +143,7 @@ void MenuScreenScraperOptions::MenuSingleChanged(const ItemSelectorBase<ScreenSc
     RecalboxConf::Instance().SetScreenScraperRegionPriority(value).Save();
 }
 
-void MenuScreenScraperOptions::MenuSingleChanged(const ItemSelectorBase<Regions::GameRegions>& item, int id, int index, const Regions::GameRegions& value)
+void MenuScreenScraperOptions::MenuSingleChanged(ItemSelectorBase<Regions::GameRegions>& item, int id, int index, const Regions::GameRegions& value)
 {
   (void)item;
   (void)index;
@@ -151,7 +151,7 @@ void MenuScreenScraperOptions::MenuSingleChanged(const ItemSelectorBase<Regions:
     RecalboxConf::Instance().SetScreenScraperRegion(value).Save();
 }
 
-void MenuScreenScraperOptions::MenuSingleChanged(const ItemSelectorBase<Languages>& item, int id, int index, const Languages& value)
+void MenuScreenScraperOptions::MenuSingleChanged(ItemSelectorBase<Languages>& item, int id, int index, const Languages& value)
 {
   (void)item;
   (void)index;

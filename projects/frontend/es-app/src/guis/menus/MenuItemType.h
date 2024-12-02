@@ -16,8 +16,7 @@ enum class MenuContainerType
   StorageDevice,
   Update,
   Controllers,
-  RRGBD,
-  Jamma,
+  Crt,
   UI,
   Screensaver,
   Theme,
@@ -203,6 +202,34 @@ enum class MenuItemType
   PerSystemShaderSet,
   PerSystemShaders,
   BootloaderUpdate,
+  CrtAdapter,
+  CrtMenuResolution,
+  CrtScreenType,
+  CrtForce50hz,
+  CrtHDMIPriority,
+  CrtSelectRefreshAtLaunch,
+  CrtSelectResolutionAtLaunch,
+  CrtSuperrezMultiplier,
+  CrtForceJack,
+  CrtScanline240in480,
+  CrtDemo240,
+  JammaSound,
+  JammaAmpBoost,
+  JammaPanelType,
+  JammaNeogeoLayoutP1,
+  JammaNeogeoLayoutP2,
+  Jamma4PlayerMode,
+  JammaCredit,
+  JammaHotkey,
+  JammaVolume,
+  JammaExit,
+  JammaAutoFire,
+  JammaDualJoystick,
+  JammaPinE27,
+  JammaReset,
+  CrtReducedLantency,
+  CrtRunAhead,
+  CrtScreenCalibration,
 };
 
 class MenuConverters
@@ -220,4 +247,11 @@ class MenuConverters
      * @return MenuItemType value
      */
     static MenuItemType ItemFromString(const String& type);
+
+    /*!
+     * @brief Convert menu item to string for debugging purpose
+     * @param type Menu item type
+     * @return Menu item type as string
+     */
+    static String ItemToString(MenuItemType type);
 };

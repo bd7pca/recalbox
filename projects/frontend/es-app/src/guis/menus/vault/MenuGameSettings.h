@@ -83,13 +83,13 @@ class MenuGameSettings : public Menu
      * IOptionListComponent<String> implementation
      */
 
-    void MenuSingleChanged(const ItemSelectorBase<String>& item, int id, int index, const String& value) override;
+    void MenuSingleChanged(ItemSelectorBase<String>& item, int id, int index, const String& value) override;
 
     /*
      * IOptionListComponent<String> implementation
      */
 
-    void MenuSingleChanged(const ItemSelectorBase<RecalboxConf::SoftPatching>& item, int id, int index, const RecalboxConf::SoftPatching& value) override;
+    void MenuSingleChanged(ItemSelectorBase<RecalboxConf::SoftPatching>& item, int id, int index, const RecalboxConf::SoftPatching& value) override;
 
     /*
      * ISwitchChanged implementation

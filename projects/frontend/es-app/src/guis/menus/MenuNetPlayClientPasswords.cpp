@@ -35,7 +35,7 @@ SelectorEntry<int>::List MenuNetPlayClientPasswords::GetPasswords()
   return list;
 }
 
-void MenuNetPlayClientPasswords::MenuSingleChanged(const ItemSelectorBase<int>& item, int id, int index, const int& value)
+void MenuNetPlayClientPasswords::MenuSingleChanged(ItemSelectorBase<int>& item, int id, int index, const int& value)
 {
   (void)item;
   (void)index;

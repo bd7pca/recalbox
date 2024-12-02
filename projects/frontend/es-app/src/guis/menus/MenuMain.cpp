@@ -9,7 +9,7 @@
 #include "guis/menus/vault/MenuUserInterface.h"
 #include <guis/menus/MenuSound.h>
 #include "guis/menus/vault/MenuNetwork.h"
-#include <guis/menus/MenuCRT.h>
+#include "guis/menus/vault/MenuCRT.h"
 #include "guis/GuiBiosScan.h"
 #include <emulators/run/GameRunner.h>
 #include "guis/menus/vault/MenuScraper.h"

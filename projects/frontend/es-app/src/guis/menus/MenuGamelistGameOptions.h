@@ -103,15 +103,15 @@ class MenuGamelistGameOptions : public Menu
      * ISingleSelectorChanged<String> implementation
      */
 
-    void MenuSingleChanged(const ItemSelectorBase<String>& item, int id, int index, const String& value) override;
+    void MenuSingleChanged(ItemSelectorBase<String>& item, int id, int index, const String& value) override;
 
-    void MenuSingleChanged(const ItemSelectorBase<Path>& item, int id, int index, const Path& value) override;
+    void MenuSingleChanged(ItemSelectorBase<Path>& item, int id, int index, const Path& value) override;
 
     /*
      * ISingleSelectorChanged<GameGenres> implementation
      */
 
-    void MenuSingleChanged(const ItemSelectorBase<GameGenres>& item, int id, int index, const GameGenres& value) override;
+    void MenuSingleChanged(ItemSelectorBase<GameGenres>& item, int id, int index, const GameGenres& value) override;
 
     /*
      * ISwitchChanged implementation

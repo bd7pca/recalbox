@@ -5,11 +5,11 @@
 // http://www.recalbox.com
 //
 
-#include <guis/menus/MenuSystemConfiguration.h>
-#include <systems/SystemManager.h>
-#include <guis/MenuMessages.h>
-#include <LibretroRatio.h>
-#include "MenuTools.h"
+#include "MenuSystemConfiguration.h"
+#include "systems/SystemManager.h"
+#include "guis/MenuMessages.h"
+#include "LibretroRatio.h"
+#include "guis/menus/MenuTools.h"
 #include "views/ViewController.h"
 
 MenuSystemConfiguration::MenuSystemConfiguration(WindowManager& window, SystemData& system, SystemManager& systemManager, AdvancedMenuOptions options)
@@ -101,7 +101,7 @@ SelectorEntry<String>::List MenuSystemConfiguration::GetShaderSetEntries()
   return list;
 }
 
-void MenuSystemConfiguration::MenuSingleChanged(const ItemSelectorBase<String>& item, int id, int index, const String& value)
+void MenuSystemConfiguration::MenuSingleChanged(ItemSelectorBase<String>& item, int id, int index, const String& value)
 {
   (void)item;
   (void)index;

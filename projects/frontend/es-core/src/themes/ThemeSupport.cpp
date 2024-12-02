@@ -442,6 +442,16 @@ HashMap<ThemeElementType, ThemePropertyNameBits>& ThemeSupport::ElementMap()
         },
       },
       {
+        ThemeElementType::MenuSection,
+        {
+          ThemePropertyName::FontPath,
+          ThemePropertyName::FontSize,
+          ThemePropertyName::Color,
+          ThemePropertyName::SelectedColor,
+          ThemePropertyName::Alignment,
+        },
+      },
+      {
         ThemeElementType::MenuSize,
         {
           ThemePropertyName::Height,
@@ -475,6 +485,7 @@ HashMap<String, ThemeElementType>& ThemeSupport::ElementType()
     { "menuButton", ThemeElementType::MenuButton },
     { "menuText", ThemeElementType::MenuText },
     { "menuTextSmall", ThemeElementType::MenuTextSmall },
+    { "menuSection", ThemeElementType::MenuSection },
     { "menuSize", ThemeElementType::MenuSize },
   };
 

@@ -46,12 +46,19 @@ void MenuThemeData::Load(ThemeData& mainTheme)
 	}
 
   mSection = mText;
-  if (const ThemeElement* elem = mainTheme.Element("menu", "menusection", ThemeElementType::MenuText, ThemeElementType::None); elem != nullptr)
+  if (const ThemeElement* elem = mainTheme.Element("menu", "menusection", ThemeElementType::MenuSection, ThemeElementType::None); elem != nullptr)
   {
     if(elem->HasProperty(ThemePropertyName::FontPath) || elem->HasProperty(ThemePropertyName::FontSize))
       mSection.font = Font::getFromTheme(*elem, ThemePropertyCategory::FontPath, mText.font);
     if(elem->HasProperty(ThemePropertyName::Color))          mSection.color = (unsigned int)elem->AsInt(ThemePropertyName::Color);
     if(elem->HasProperty(ThemePropertyName::SelectedColor))  mSection.selectedColor = (unsigned int)elem->AsInt(ThemePropertyName::SelectedColor);
+    if(elem->HasProperty(ThemePropertyName::Alignment))
+    {
+      String align = elem->AsString(ThemePropertyName::Alignment);
+      if (align == "left") mSection.alignment = TextAlignment::Left;
+      else if (align == "right") mSection.alignment = TextAlignment::Right;
+      else mSection.alignment = TextAlignment::Center;
+    }
   }
 
   mTextSmall = mText;
@@ -108,11 +115,12 @@ void MenuThemeData::Load(ThemeData& mainTheme)
 
 void MenuThemeData::Reset()
 {
-  mBackground  = { 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, Path(":/frame.png"), Path(":/scroll_gradient.png"), nullptr                     };
-  mTitle       = { 0x555555FF, 0x555555FF, 0x555555FF, 0xFFFFFFFF, Path::Empty        , Path::Empty                  , Font::get(FONT_SIZE_LARGE)  };
-  mFooter      = { 0xC6C6C6FF, 0xC6C6C6FF, 0xC6C6C6FF, 0xFFFFFFFF, Path::Empty        , Path::Empty                  , Font::get(FONT_SIZE_SMALL)  };
-  mText        = { 0x777777FF, 0xFFFFFFFF, 0x878787FF, 0xC6C7C6FF, Path::Empty        , Path::Empty                  , Font::get(FONT_SIZE_MEDIUM) };
-  mTextSmall   = { 0x777777FF, 0xFFFFFFFF, 0x878787FF, 0xC6C7C6FF, Path::Empty        , Path::Empty                  , Font::get(FONT_SIZE_SMALL)  };
+  mBackground  = { TextAlignment::Center, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, Path(":/frame.png"), Path(":/scroll_gradient.png"), nullptr                     };
+  mTitle       = { TextAlignment::Center, 0x555555FF, 0x555555FF, 0x555555FF, 0xFFFFFFFF, Path::Empty        , Path::Empty                  , Font::get(FONT_SIZE_LARGE)  };
+  mFooter      = { TextAlignment::Center, 0xC6C6C6FF, 0xC6C6C6FF, 0xC6C6C6FF, 0xFFFFFFFF, Path::Empty        , Path::Empty                  , Font::get(FONT_SIZE_SMALL)  };
+  mText        = { TextAlignment::Center, 0x777777FF, 0xFFFFFFFF, 0x878787FF, 0xC6C7C6FF, Path::Empty        , Path::Empty                  , Font::get(FONT_SIZE_MEDIUM) };
+  mSection     = { TextAlignment::Center, 0x7F3300FF, 0xFFFFFFFF, 0x878787FF, 0xC6C7C6FF, Path::Empty        , Path::Empty                  , Font::get(FONT_SIZE_MEDIUM) };
+  mTextSmall   = { TextAlignment::Center, 0x777777FF, 0xFFFFFFFF, 0x878787FF, 0xC6C7C6FF, Path::Empty        , Path::Empty                  , Font::get(FONT_SIZE_SMALL)  };
   mIconSet.Reset();
   mIconElement.Reset();
   mSize        = { .height =  0.85f };

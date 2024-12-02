@@ -15,6 +15,17 @@ class Xml
 {
   public:
     /*!
+     * @brief Wheck if the given attribute exists in the XML node
+     * @param root Xml node to check in
+     * @param attributename Attribute name to check for
+     * @return True if the attribute exists, false otherwise
+     */
+    static bool HasAttribute(const XmlNode& root, const char* attributename)
+    {
+      return root.attribute(attributename) != nullptr;
+    }
+
+    /*!
      * @brief Get a child value from the given xml node, or the default value if the child does not exist
      * @param root Node from which to get child
      * @param childname Children name from which to get value
@@ -50,6 +61,42 @@ class Xml
     static String AttributeAsString(const XmlNode& root, const char* attributename, const char* defaultvalue)
     {
       XmlAttribute attribute = root.attribute(attributename);
+      return attribute != nullptr ? attribute.value() : defaultvalue;
+    }
+    /*!
+     * @brief Get an attribute value from the given xml node, or the default value if the attribute does not exist
+     * @param root Node from which to get child
+     * @param attributename Attribute name from which to get value
+     * @param defaultvalue Default value
+     * @return Fetch value or default value
+     */
+    static String AttributeAsString(const XmlNode& root, const char* attributename, const String& defaultvalue)
+    {
+      XmlAttribute attribute = root.attribute(attributename);
+      return attribute != nullptr ? attribute.value() : defaultvalue;
+    }
+    /*!
+     * @brief Get an attribute value from the given xml node, or the default value if the attribute does not exist
+     * @param root Node from which to get child
+     * @param attributename Attribute name from which to get value
+     * @param defaultvalue Default value
+     * @return Fetch value or default value
+     */
+    static String AttributeAsString(const XmlNode& root, const String& attributename, const String& defaultvalue)
+    {
+      XmlAttribute attribute = root.attribute(attributename.data());
+      return attribute != nullptr ? attribute.value() : defaultvalue;
+    }
+    /*!
+     * @brief Get an attribute value from the given xml node, or the default value if the attribute does not exist
+     * @param root Node from which to get child
+     * @param attributename Attribute name from which to get value
+     * @param defaultvalue Default value
+     * @return Fetch value or default value
+     */
+    static String AttributeAsString(const XmlNode& root, const String& attributename, const char* defaultvalue)
+    {
+      XmlAttribute attribute = root.attribute(attributename.data());
       return attribute != nullptr ? attribute.value() : defaultvalue;
     }
 

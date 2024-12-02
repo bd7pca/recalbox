@@ -8,9 +8,9 @@
 #include "MenuAdvancedSettings.h"
 #include "guis/menus/vault/MenuBootSettings.h"
 #include "guis/menus/vault/MenuVirtualSystems.h"
-#include "guis/menus/MenuSystemList.h"
+#include "MenuSystemList.h"
 #include "MenuKodiSettings.h"
-#include "guis/menus/MenuCRT.h"
+#include "MenuCRT.h"
 #include "guis/menus/vault/MenuResolutionSettings.h"
 #include "hardware/RPiEepromUpdater.h"
 #include "views/MenuFilter.h"
@@ -211,7 +211,7 @@ void MenuAdvancedSettings::ResetOverclock()
   mOverclock->SetSelectedItemValue(mDefaultOverclock, false);
 }
 
-void MenuAdvancedSettings::MenuSingleChanged(const ItemSelectorBase<Overclocking>& item, int id, int index, const Overclocking& value)
+void MenuAdvancedSettings::MenuSingleChanged(ItemSelectorBase<Overclocking>& item, int id, int index, const Overclocking& value)
 {
   (void)item;
   (void)index;
@@ -393,7 +393,7 @@ SelectorEntry<String>::List MenuAdvancedSettings::GetCasesEntries()
   return list;
 }
 
-void MenuAdvancedSettings::MenuSingleChanged(const ItemSelectorBase<String>& item, int id, int index, const String& value)
+void MenuAdvancedSettings::MenuSingleChanged(ItemSelectorBase<String>& item, int id, int index, const String& value)
 {
   (void)item;
   (void)index;

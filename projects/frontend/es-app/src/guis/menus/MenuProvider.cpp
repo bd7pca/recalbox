@@ -23,7 +23,7 @@
 #include "LibretroRatio.h"
 #include "MenuTools.h"
 #include "MenuPads.h"
-#include "MenuCRT.h"
+#include "guis/menus/vault/MenuCRT.h"
 #include "guis/menus/vault/MenuUserInterface.h"
 #include "guis/menus/vault/MenuArcade.h"
 #include "MenuTate.h"
@@ -123,7 +123,7 @@ void MenuProvider::DeserializeMenu(const String& parentId, const XmlNode& menu, 
 void MenuProvider::DeserializeMenuRef(const String& parentId, std::vector<ItemDefinition>& items, const XmlNode& menuRef)
 {
   // Syntax check
-  static Array<const char*> properties { "id" };
+  static Array<const char*> properties { "id", "icon", "caption", "altCaptionIf", "if", "help", "grayedHelp" };
   CheckProperties(parentId, properties, menuRef);
 
   // Get & check attributes
@@ -131,13 +131,22 @@ void MenuProvider::DeserializeMenuRef(const String& parentId, std::vector<ItemDe
   LOG(LogDebug) << "[MenuProvider] Deserialize menuref " << ref;
   if (ref.empty()) { LOG(LogFatal) << "[MenuProvider] Menu reference missing or empty in parent menu " << parentId << ". Submenu skipped"; }
   MenuContainerType menu = MenuConverters::MenuFromString(ref);
+  String iconName = Xml::AttributeAsString(menuRef, "icon", "");
+  MenuThemeData::MenuIcons::Type icon = MenuThemeData::MenuIcons::IconFromString(iconName);
 
   // Lookup existing menu definitiuon
   MenuDefinition* def = mMenuDefinitions.try_get(menu);
   if (def == nullptr) { LOG(LogFatal) << "[MenuProvider] Menu " << ref << " must be fully defined before its first reference!"; __builtin_unreachable(); }
 
+  // Override
+  String caption = Xml::AttributeAsString(menuRef, "caption", def->mCaption);
+  String altCaptionIf = Xml::AttributeAsString(menuRef, "altCaptionIf", def->mCaptionIf);
+  String help = Xml::AttributeAsString(menuRef, "help", def->mHelp);
+  String grayedHelp = Xml::AttributeAsString(menuRef, "grayedHelp", def->mUnselectableHelp);
+  String condition = Xml::AttributeAsString(menuRef, "if", def->mCondition);
+
   // Store
-  items.push_back(ItemDefinition(menu, def->mIcon, def->mCaption, def->mCaptionIf, def->mHelp, def->mUnselectableHelp, def->mCondition));
+  items.push_back(ItemDefinition(menu, icon, caption, altCaptionIf, help, grayedHelp, condition));
 }
 
 void MenuProvider::DeserializeItem(const String& parentId, std::vector<ItemDefinition>& items, const XmlNode& item)
@@ -228,8 +237,7 @@ void MenuProvider::SubMenuSelected(const ItemSubMenu& item, int id)
 
   // ------- TEMP CODE BEGIN
   if (menuType == MenuContainerType::Controllers) { mWindow.pushGui(new MenuPads(mWindow)); return; }
-  if (menuType == MenuContainerType::RRGBD      ) { mWindow.pushGui(new MenuCRT(mWindow, mSystemManager, Board::Instance().CrtBoard().GetCrtAdapter() == CrtAdapterType::RGBJamma ? _("JAMMA SETTINGS") : _("CRT SETTINGS"))); return; }
-  if (menuType == MenuContainerType::Jamma      ) { mWindow.pushGui(new MenuCRT(mWindow, mSystemManager, Board::Instance().CrtBoard().GetCrtAdapter() == CrtAdapterType::RGBJamma ? _("JAMMA SETTINGS") : _("CRT SETTINGS"))); return; }
+  if (menuType == MenuContainerType::Crt        ) { mWindow.pushGui(new MenuCRT(mWindow, mSystemManager, Board::Instance().CrtBoard().GetCrtAdapter() == CrtAdapterType::RGBJamma ? _("JAMMA SETTINGS") : _("CRT SETTINGS"))); return; }
   if (menuType == MenuContainerType::Tate       ) { mWindow.pushGui(new MenuTate(mWindow, mSystemManager)); return; }
   //if (menuType == MenuContainerType::Advanced   ) { mWindow.pushGui(new MenuAdvancedSettings(mWindow, mSystemManager)); return; }
   if (menuType == MenuContainerType::Sound      ) { mWindow.pushGui(new MenuSound(mWindow)); return; }
@@ -335,7 +343,7 @@ SelectorEntry<String>::List MenuProvider::GetTimeZones()
   // Build final structure
   SelectorEntry<String>::List result;
   for(Path& tz : timezones)
-    result.push_back({ tz.ToString(), String(tz.ToString()).Replace('/', " - ", 3) });
+    result.push_back({ String(tz.ToString()).Replace('/', " - ", 3), tz.ToString() });
 
   return result;
 }
@@ -812,7 +820,8 @@ SelectorEntry<Overclocking::Overclock>::List MenuProvider::GetOverclockEntries()
   }
   std::sort(list.begin(), list.end(), [](const SelectorEntry<Overclocking::Overclock>& a, const SelectorEntry<Overclocking::Overclock>& b) { return a.mValue.Frequency() < b.mValue.Frequency(); });
   // Add none
-  list.insert(list.begin(), { _("NONE"), Overclocking().NoOverclock(), false });
+  if (!list.empty())
+    list.insert(list.begin(), { _("NONE"), Overclocking().NoOverclock(), false });
 
   return list;
 }
@@ -821,8 +830,8 @@ SelectorEntry<String>::List MenuProvider::GetEmulatorEntries(const SystemData* s
 {
   SelectorEntry<String>::List list;
 
-  String currentEmulator(RecalboxConf::Instance().GetSystemEmulator(*system));
-  String currentCore    (RecalboxConf::Instance().GetSystemCore(*system));
+  String currentEmulator(mConf.GetSystemEmulator(*system));
+  String currentCore    (mConf.GetSystemCore(*system));
   String dummy;
   MenuTools::EmulatorAndCoreList eList =
     MenuTools::ListEmulatorAndCore(*system, dummy, dummy, currentEmulator, currentCore);
@@ -853,6 +862,126 @@ String MenuProvider::SystemNameWithEmulator(const SystemData* system)
     }
   }
   return name;
+}
+
+SelectorEntry<CrtAdapterType>::List MenuProvider::GetDacEntries()
+{
+  SelectorEntry<CrtAdapterType>::List list;
+
+  if(Board::Instance().CrtBoard().GetCrtAdapter() == CrtAdapterType::RGBDual)
+  {
+    list.push_back( { "Recalbox RGB Dual", CrtAdapterType::RGBDual, true } );
+    return list;
+  }
+
+  CrtAdapterType selectedDac = CrtConf::Instance().GetSystemCRT();
+
+  static struct
+  {
+    const char* Name;
+    CrtAdapterType Type;
+  }
+    Adapters[] =
+    {
+      { "Recalbox RGB Dual", CrtAdapterType::RGBDual },
+      { "Recalbox RGB Jamma", CrtAdapterType::RGBJamma },
+      { "VGA666", CrtAdapterType::Vga666 },
+      { "RGBPi", CrtAdapterType::RGBPi },
+      { "Pi2SCART", CrtAdapterType::Pi2Scart },
+    };
+
+  // Always push none
+  list.push_back( { _("NONE"), CrtAdapterType::None, selectedDac == CrtAdapterType::None } );
+  // Push all adapters or only one if it is automatically detected
+  const ICrtInterface& crt = Board::Instance().CrtBoard();
+  for(const auto& item : Adapters)
+  {
+    if (!crt.HasBeenAutomaticallyDetected() || crt.GetCrtAdapter() == item.Type)
+      list.push_back( { item.Name, item.Type, selectedDac == item.Type } );
+  }
+
+  return list;
+}
+
+SelectorEntry<String>::List MenuProvider::GetEsResolutionEntries()
+{
+  SelectorEntry<String>::List list;
+  ICrtInterface::HorizontalFrequency currentScreen = Board::Instance().CrtBoard().GetHorizontalFrequency();
+
+  std::string baseRez = CrtConf::Instance().GetSystemCRTResolution();
+  if(baseRez == "0")
+  {
+    switch(currentScreen){
+      case ICrtInterface::HorizontalFrequency::Auto:
+      case(ICrtInterface::HorizontalFrequency::KHz15): baseRez = "240"; break;
+      case(ICrtInterface::HorizontalFrequency::KHzMulti1525): baseRez = "384"; break;
+      case(ICrtInterface::HorizontalFrequency::KHzTriFreq):
+      case(ICrtInterface::HorizontalFrequency::KHzMulti1531):
+      case(ICrtInterface::HorizontalFrequency::KHz31): baseRez = "480"; break;
+    }
+  }
+
+  // Each monitor > KHz31 has 480p support
+  if(currentScreen >= ICrtInterface::HorizontalFrequency::KHz31)
+  {
+    list.push_back({ "480p", "480", baseRez == "480" });
+    if(Board::Instance().CrtBoard().Has120HzSupport())
+      list.push_back({ "240p@120Hz", "240", baseRez == "240" });
+  }
+
+  // Tri and multi with 25
+  if(currentScreen == ICrtInterface::HorizontalFrequency::KHzTriFreq || currentScreen == ICrtInterface::HorizontalFrequency::KHzMulti1525)
+    list.push_back({ "384p", "384", baseRez == "384" });
+
+  // All with 15khz
+  if(currentScreen == ICrtInterface::HorizontalFrequency::KHzTriFreq
+     || currentScreen == ICrtInterface::HorizontalFrequency::KHzMulti1525
+     || currentScreen == ICrtInterface::HorizontalFrequency::KHz15
+     || currentScreen == ICrtInterface::HorizontalFrequency::KHzMulti1531)
+    list.push_back({ "240p", "240", baseRez == "240" });
+
+  // All with 15khz
+  if(currentScreen == ICrtInterface::HorizontalFrequency::KHz15 && Board::Instance().CrtBoard().HasInterlacedSupport())
+    list.push_back({ "480i", "480", baseRez == "480" });
+
+  return list;
+}
+
+const SelectorEntry<ICrtInterface::HorizontalFrequency>::List& MenuProvider::GetHorizontalOutputFrequency()
+{
+  static SelectorEntry<ICrtInterface::HorizontalFrequency>::List result
+  {
+    { ICrtInterface::HorizontalFrequencyToHumanReadable(ICrtInterface::HorizontalFrequency::KHz15), ICrtInterface::HorizontalFrequency::KHz15 },
+    { ICrtInterface::HorizontalFrequencyToHumanReadable(ICrtInterface::HorizontalFrequency::KHz31), ICrtInterface::HorizontalFrequency::KHz31 },
+    { ICrtInterface::HorizontalFrequencyToHumanReadable(ICrtInterface::HorizontalFrequency::KHzMulti1525), ICrtInterface::HorizontalFrequency::KHzMulti1525 },
+    { ICrtInterface::HorizontalFrequencyToHumanReadable(ICrtInterface::HorizontalFrequency::KHzMulti1531), ICrtInterface::HorizontalFrequency::KHzMulti1531 },
+    { ICrtInterface::HorizontalFrequencyToHumanReadable(ICrtInterface::HorizontalFrequency::KHzTriFreq), ICrtInterface::HorizontalFrequency::KHzTriFreq },
+  };
+  return result;
+}
+
+const SelectorEntry<String>::List& MenuProvider::GetSuperRezEntries()
+{
+  static SelectorEntry<String>::List list
+  {
+    { "X6 (DEFAULT)", "1920" },
+    { "X8", "2560" },
+    { "DYNAMIC", "1" },
+    { "NATIVE", "0" },
+  };
+  return list;
+}
+
+const SelectorEntry<CrtScanlines>::List& MenuProvider::GetScanlinesEntries()
+{
+  static SelectorEntry<CrtScanlines>::List list
+  {
+    { "NONE", CrtScanlines::None },
+    { "LIGHT", CrtScanlines::Light },
+    { "MEDIUM", CrtScanlines::Medium },
+    { "HEAVY", CrtScanlines::Heavy },
+  };
+  return list;
 }
 
 /*
@@ -963,6 +1092,90 @@ void MenuProvider::CheckHighLevelFilter(bool& value, SetBoolMethod setter, const
   }
 }
 
+void MenuProvider::DoJammaReset(MenuBuilder& menu)
+{
+  // recalbox.conf
+  RecalboxConf::Instance().ResetWithFallback();
+  // Set jamma config to default
+  RecalboxConf::Instance().SetGlobalRewind(false);
+  RecalboxConf::Instance().SetGlobalSmooth(false);
+  RecalboxConf::Instance().SetQuickSystemSelect(false);
+  RecalboxConf::Instance().SetAutoPairOnBoot(false);
+  RecalboxConf::Instance().SetThemeFolder("recalbox-240p");
+  RecalboxConf::Instance().SetThemeIconSet("recalbox-240p", "4-jamma");
+  RecalboxConf::Instance().SetThemeGamelistView("recalbox-240p", "3-240p-large-names");
+  RecalboxConf::Instance().SetGlobalHidePreinstalled(true);
+  RecalboxConf::Instance().SetAutoPairOnBoot(false);
+  RecalboxConf::Instance().SetShowGameClipClippingItem(false);
+  RecalboxConf::Instance().SetShowGameClipHelpItems(false);
+  RecalboxConf::Instance().SetGlobalDemoInfoScreen(0);
+
+  std::vector<String> manufacturers;
+  for(const String& rawIdentifier : ArcadeVirtualSystems::GetVirtualArcadeSystemList())
+  {
+    String identifier(SystemManager::sArcadeManufacturerPrefix);
+    identifier.Append(rawIdentifier).Replace('\\', '-');
+    manufacturers.push_back(identifier);
+  }
+  RecalboxConf::Instance().SetCollectionArcadeManufacturers(manufacturers);
+  RecalboxConf::Instance().SetGlobalHidePreinstalled(true);
+  RecalboxConf::Instance().SetKodiEnabled(false);
+  RecalboxConf::Instance().SetSplashEnabled(false);
+  RecalboxConf::Instance().Save();
+
+  // recalbox-crt-options.cfg
+  CrtConf::Instance().ResetWithFallback();
+  CrtConf::Instance().SetSystemCRT(CrtAdapterType::RGBJamma);
+  CrtConf::Instance().Save();
+  // REBOOT
+  menu.RequestReboot();
+}
+
+void MenuProvider::RunScreenCalibration()
+{
+  if (Renderer::Instance().IsRotatedSide())
+  {
+    mWindow.pushGui(new GuiMsgBox(mWindow, _("Screen calibration only available in YOKO mode."), _("Ok"), [] {}));
+    return;
+  }
+  if (Board::Instance().CrtBoard().GetHorizontalFrequency() == ICrtInterface::HorizontalFrequency::KHz31)
+  {
+    if (Board::Instance().CrtBoard().GetCrtAdapter() == CrtAdapterType::RGBJamma)
+    {
+      ViewController::Instance().goToCrtView(CrtCalibrationView::CalibrationType::kHz31_no_120);
+      mWindow.CloseAll();
+    }
+    else
+    {
+      ViewController::Instance().goToCrtView(CrtCalibrationView::CalibrationType::kHz31);
+      mWindow.CloseAll();
+    }
+  }
+  else if (Board::Instance().CrtBoard().MustForce50Hz())
+  {
+    ViewController::Instance().goToCrtView(CrtCalibrationView::CalibrationType::kHz15_50Hz);
+    mWindow.CloseAll();
+  }
+    /*else if (Board::Instance().CrtBoard().MultiSyncEnabled())
+    {
+      ViewController::Instance().goToCrtView(CrtCalibrationView::CalibrationType::kHz15_60Hz_plus_kHz31);
+      mWindow.CloseAll();
+    }*/
+  else if (Board::Instance().CrtBoard().GetCrtAdapter() == CrtAdapterType::RGBJamma)
+  {
+    ViewController::Instance().goToCrtView(CrtCalibrationView::CalibrationType::kHz15_60Hz);
+    mWindow.CloseAll();
+  }
+  else
+  {
+    mWindow.pushGui(new GuiMsgBox(mWindow, _("You will now calibrate different resolutions for your TV. Select the refresh rate according to what your TV supports.\nDuring the calibration, press B to validate, and A to cancel."),
+                                  _("60Hz & 50Hz"), [this] { ViewController::Instance().goToCrtView(CrtCalibrationView::CalibrationType::kHz15_60plus50Hz); mWindow.CloseAll(); },
+                                  _("60Hz Only"), [this] { ViewController::Instance().goToCrtView(CrtCalibrationView::CalibrationType::kHz15_60Hz); mWindow.CloseAll(); },
+                                  _("50Hz Only"), [this] { ViewController::Instance().goToCrtView(CrtCalibrationView::CalibrationType::kHz15_50Hz); mWindow.CloseAll();},
+                                  TextAlignment::Center));
+  }
+}
+
 /*
  * ================================================================================================================
  * MENU EVENT PROCESSING
@@ -1012,8 +1225,7 @@ void MenuProvider::MenuEditableChanged(ItemEditable& item, int id, const String&
       break;
     }
     default:
-    { LOG(LogFatal) << "[MenuProcessor] Unprocessed id " << id << " in MenuEditableChanged !"; }
-      __builtin_unreachable();
+     mWindow.displayMessage("[MenuProcessor] Unprocessed id " + MenuConverters::ItemToString((MenuItemType)id) + " in MenuEditableChanged !");
   }
 }
 
@@ -1078,9 +1290,10 @@ void MenuProvider::MenuActionTriggered(ItemAction& item, int id)
       else mWindow.pushGui(new GuiMsgBox(mWindow, _("Your bootloader is up to date.\nThe bootloader version is:\n").Append(updater.CurrentVersion()), _("OK"), nullptr));
       break;
     }
+    case MenuItemType::JammaReset: { mWindow.pushGui(new GuiMsgBox(mWindow, _("Are you sure you want to reset JAMMA configuration?"), _("YES"), [this, &item] { DoJammaReset((MenuBuilder&)item.Parent()); }, _("NO"), nullptr)); break; }
+    case MenuItemType::CrtScreenCalibration: { RunScreenCalibration(); break; }
     default:
-      { LOG(LogFatal) << "[MenuProcessor] Unprocessed id " << id << " in MenuActionTriggered !"; }
-      __builtin_unreachable();
+      mWindow.displayMessage("[MenuProcessor] Unprocessed id " + MenuConverters::ItemToString((MenuItemType)id) + " in MenuActionTriggered !");
   }
 }
 
@@ -1144,6 +1357,11 @@ void MenuProvider::MenuSwitchChanged(const ItemSwitch& item, bool& value, int id
       ViewController::Instance().InvalidateAllGamelistsExcept(nullptr);
       break;
     }
+    case MenuItemType::VirtualAllGames: mConf.SetCollectionAllGames(value).Save(); break;
+    case MenuItemType::VirtualMultiplayer: mConf.SetCollectionMultiplayer(value).Save(); break;
+    case MenuItemType::VirtualLastPlayed: mConf.SetCollectionLastPlayed(value).Save(); break;
+    case MenuItemType::VirtualLightgun: mConf.SetCollectionLightGun(value).Save(); break;
+    case MenuItemType::VirtualPorts: mConf.SetCollectionPorts(value).Save(); break;
     case MenuItemType::ArcadeEnhancedView: mConf.SetArcadeViewEnhanced(value).Save(); break;
     case MenuItemType::ArcadeFoldClones: mConf.SetArcadeViewFoldClones(value); break;
     case MenuItemType::ArcadeHideBios: mConf.SetArcadeViewHideBios(value); break;
@@ -1167,16 +1385,39 @@ void MenuProvider::MenuSwitchChanged(const ItemSwitch& item, bool& value, int id
     case MenuItemType::AdvDebugLogs: MainRunner::SetDebugLogs(value, false); mConf.SetDebugLogs(value).Save(); break;
     case MenuItemType::AdvShowFPS: mConf.SetGlobalShowFPS(value).Save(); break;
     case MenuItemType::WebManagerEnable: mConf.SetSystemManagerEnabled(value); break;
-    case MenuItemType::PerSystemSmooth: { mConf.SetSystemSmooth(*item.Context().System(), value).Save(); break; }
-    case MenuItemType::PerSystemRewind: { mConf.SetSystemRewind(*item.Context().System(), value).Save(); break; }
-    case MenuItemType::PerSystemAutoLoadSave: { mConf.SetSystemAutoSave(*item.Context().System(), value).Save(); break; }
+    case MenuItemType::PerSystemSmooth: mConf.SetSystemSmooth(*item.Context().System(), value).Save(); break;
+    case MenuItemType::PerSystemRewind: mConf.SetSystemRewind(*item.Context().System(), value).Save(); break;
+    case MenuItemType::PerSystemAutoLoadSave: mConf.SetSystemAutoSave(*item.Context().System(), value).Save(); break;
+    case MenuItemType::Jamma4PlayerMode:
+    {
+      CrtConf::Instance().SetSystemCRTJamma4Players(value).Save();
+      auto setStatus = [this, &value]{ CheckHighLevelFilter(value, &RecalboxConf::SetShowOnly3PlusPlayers, nullptr, false); };
+      if (value && !mConf.GetShowOnly3PlusPlayers())
+        mWindow.pushGui(new GuiMsgBox(mWindow, _("Do you want to enable the 3+ player filter for all the games ?"), _("NO"), [] {}, _("YES"), setStatus));
+      if (!value && mConf.GetShowOnly3PlusPlayers())
+        mWindow.pushGui(new GuiMsgBox(mWindow, _("Do you want to disable the 3+ player filter for all the games ?"), _("NO"), [] {}, _("YES"), setStatus));
+      break;
+    }
+    case MenuItemType::JammaCredit: mCrtConf.SetSystemCRTJammaStartBtn1Credit(value).Save(); break;
+    case MenuItemType::JammaHotkey: mCrtConf.SetSystemCRTJammaHKOnStart(value).Save(); break;
+    case MenuItemType::JammaVolume: mCrtConf.SetSystemCRTJammaSoundOnStart(value).Save(); break;
+    case MenuItemType::JammaExit: mCrtConf.SetSystemCRTJammaExitOnStart(value).Save(); break;
+    case MenuItemType::JammaAutoFire: mCrtConf.SetSystemCRTJammaAutoFire(value).Save(); break;
+    case MenuItemType::JammaDualJoystick: mCrtConf.SetSystemCRTJammaDualJoysticks(value).Save(); break;
+    case MenuItemType::JammaPinE27: mCrtConf.SetSystemCRTJammaButtonsOnJamma(value ? "5" : "6").Save(); break;
+    case MenuItemType::CrtHDMIPriority: mCrtConf.SetSystemCRTForceHDMI(value).Save(); break;
+    case MenuItemType::CrtSelectRefreshAtLaunch: mCrtConf.SetSystemCRTGameRegionSelect(value).Save(); break;
+    case MenuItemType::CrtSelectResolutionAtLaunch: mCrtConf.SetSystemCRTGameResolutionSelect(value).Save(); break;
+    case MenuItemType::CrtForceJack: mCrtConf.SetSystemCRTForceJack(value).Save(); break;
+    case MenuItemType::CrtDemo240: mCrtConf.SetSystemCRTRunDemoIn240pOn31kHz(value).Save(); break;
+    case MenuItemType::CrtReducedLantency: mConf.SetGlobalReduceLatency(value).Save(); break;
+    case MenuItemType::CrtRunAhead: mConf.SetGlobalRunAhead(value).Save(); break;
     default:
-      { LOG(LogFatal) << "[MenuProcessor] Unprocessed id " << id << " in MenuSwitchChanged !"; }
-      __builtin_unreachable();
+      mWindow.displayMessage("[MenuProcessor] Unprocessed id " + MenuConverters::ItemToString((MenuItemType)id) + " in MenuSwitchChanged !");
   }
 }
 
-void MenuProvider::MenuSingleChanged(const ItemSelectorBase<StorageDevices::Device>& item, int id, int index, const StorageDevices::Device& value)
+void MenuProvider::MenuSingleChanged(ItemSelectorBase<StorageDevices::Device>& item, int id, int index, const StorageDevices::Device& value)
 {
   (void)item;
   (void)index;
@@ -1184,12 +1425,11 @@ void MenuProvider::MenuSingleChanged(const ItemSelectorBase<StorageDevices::Devi
   {
     case MenuItemType::ShareDevice: mStorageDevices.SetShareDevice(value); break;
     default:
-      { LOG(LogFatal) << "[MenuProcessor] Unprocessed id " << id << " in MenuSingleChanged<StorageDevices::Device> !"; }
-      __builtin_unreachable();
+      mWindow.displayMessage("[MenuProcessor] Unprocessed id " + MenuConverters::ItemToString((MenuItemType)id) + " in MenuSingleChanged<StorageDevices::Device> !");
   }
 }
 
-void MenuProvider::MenuSingleChanged(const ItemSelectorBase<String>& item, int id, int index, const String& value)
+void MenuProvider::MenuSingleChanged(ItemSelectorBase<String>& item, int id, int index, const String& value)
 {
   (void)index;
   switch((MenuItemType)id)
@@ -1232,7 +1472,7 @@ void MenuProvider::MenuSingleChanged(const ItemSelectorBase<String>& item, int i
         // Set emulator/core
         String defaultEmulator;
         String defaultCore;
-        EmulatorManager::GetDefaultEmulator(*item.Context().System(), defaultEmulator, defaultEmulator);
+        EmulatorManager::GetDefaultEmulator(system, defaultEmulator, defaultEmulator);
         if (emulator == defaultEmulator && core == defaultCore) mConf.SetSystemEmulator(system, "").SetSystemCore(system, "").Save();
         else mConf.SetSystemEmulator(system, emulator).SetSystemCore(system, core).Save();
         // Force refresh of gamelist
@@ -1244,13 +1484,19 @@ void MenuProvider::MenuSingleChanged(const ItemSelectorBase<String>& item, int i
     case MenuItemType::PerSystemRatio: { mConf.SetSystemRatio(*item.Context().System(), value).Save(); break; }
     case MenuItemType::PerSystemShaderSet: { mConf.SetSystemShaderSet(*item.Context().System(), value).Save(); break; }
     case MenuItemType::PerSystemShaders: { mConf.SetSystemShaders(*item.Context().System(), value).Save(); break; }
+    case MenuItemType::CrtMenuResolution: { mCrtConf.SetSystemCRTResolution(value).Save(); break; }
+    case MenuItemType::CrtSuperrezMultiplier: { mCrtConf.SetSystemCRTSuperrez(value).Save(); break; }
+    case MenuItemType::JammaSound: mCrtConf.SetSystemCRTJammaAmpDisable(value == "1").Save(); break;
+    case MenuItemType::JammaAmpBoost: mCrtConf.SetSystemCRTJammaMonoAmpBoost(value).Save(); break;
+    case MenuItemType::JammaPanelType: mCrtConf.SetSystemCRTJammaPanelButtons(value).Save(); break;
+    case MenuItemType::JammaNeogeoLayoutP1: CrtConf::Instance().SetSystemCRTJammaNeogeoLayoutP1(value).Save(); break;
+    case MenuItemType::JammaNeogeoLayoutP2: CrtConf::Instance().SetSystemCRTJammaNeogeoLayoutP2(value).Save(); break;
     default:
-      { LOG(LogFatal) << "[MenuProcessor] Unprocessed id " << id << " in MenuSingleChanged<String> !"; }
-      __builtin_unreachable();
+      mWindow.displayMessage("[MenuProcessor] Unprocessed id " + MenuConverters::ItemToString((MenuItemType)id) + " in MenuSingleChanged<String> !");
   }
 }
 
-void MenuProvider::MenuSingleChanged(const ItemSelectorBase<ScreenScraperEnums::ScreenScraperImageType>& item, int id, int index, const ScreenScraperEnums::ScreenScraperImageType& value)
+void MenuProvider::MenuSingleChanged(ItemSelectorBase<ScreenScraperEnums::ScreenScraperImageType>& item, int id, int index, const ScreenScraperEnums::ScreenScraperImageType& value)
 {
   (void)item;
   (void)index;
@@ -1259,12 +1505,11 @@ void MenuProvider::MenuSingleChanged(const ItemSelectorBase<ScreenScraperEnums::
     case MenuItemType::ScrapeOptionImage: mConf.SetScreenScraperMainMedia(value).Save(); break;
     case MenuItemType::ScrapeOptionThumb: mConf.SetScreenScraperThumbnail(value).Save(); break;
     default:
-      { LOG(LogFatal) << "[MenuProcessor] Unprocessed id " << id << " in MenuSingleChanged<ScreenScraperEnums::ScreenScraperImageType> !"; }
-      __builtin_unreachable();
+      mWindow.displayMessage("[MenuProcessor] Unprocessed id " + MenuConverters::ItemToString((MenuItemType)id) + " in MenuSingleChanged<ScreenScraperEnums::ScreenScraperImageType> !");
   }
 }
 
-void MenuProvider::MenuSingleChanged(const ItemSelectorBase<ScreenScraperEnums::ScreenScraperVideoType>& item, int id, int index, const ScreenScraperEnums::ScreenScraperVideoType& value)
+void MenuProvider::MenuSingleChanged(ItemSelectorBase<ScreenScraperEnums::ScreenScraperVideoType>& item, int id, int index, const ScreenScraperEnums::ScreenScraperVideoType& value)
 {
   (void)item;
   (void)index;
@@ -1272,12 +1517,11 @@ void MenuProvider::MenuSingleChanged(const ItemSelectorBase<ScreenScraperEnums::
   {
     case MenuItemType::ScrapeOptionVideo: mConf.SetScreenScraperVideo(value).Save(); break;
     default:
-      { LOG(LogFatal) << "[MenuProcessor] Unprocessed id " << id << " in MenuSingleChanged<ScreenScraperEnums::ScreenScraperVideoType> !"; }
-      __builtin_unreachable();
+      mWindow.displayMessage("[MenuProcessor] Unprocessed id " + MenuConverters::ItemToString((MenuItemType)id) + " in MenuSingleChanged<ScreenScraperEnums::ScreenScraperVideoType> !");
   }
 }
 
-void MenuProvider::MenuSingleChanged(const ItemSelectorBase<ScreenScraperEnums::ScreenScraperRegionPriority>& item, int id, int index, const ScreenScraperEnums::ScreenScraperRegionPriority& value)
+void MenuProvider::MenuSingleChanged(ItemSelectorBase<ScreenScraperEnums::ScreenScraperRegionPriority>& item, int id, int index, const ScreenScraperEnums::ScreenScraperRegionPriority& value)
 {
   (void)item;
   (void)index;
@@ -1285,12 +1529,11 @@ void MenuProvider::MenuSingleChanged(const ItemSelectorBase<ScreenScraperEnums::
   {
     case MenuItemType::ScrapeOptionRegionPriority: mConf.SetScreenScraperRegionPriority(value).Save(); break;
     default:
-      { LOG(LogFatal) << "[MenuProcessor] Unprocessed id " << id << " in MenuSingleChanged<ScreenScraperRegionPriority> !";  }
-      __builtin_unreachable();
+      mWindow.displayMessage("[MenuProcessor] Unprocessed id " + MenuConverters::ItemToString((MenuItemType)id) + " in MenuSingleChanged<ScreenScraperRegionPriority> !");
   }
 }
 
-void MenuProvider::MenuSingleChanged(const ItemSelectorBase<Regions::GameRegions>& item, int id, int index, const Regions::GameRegions& value)
+void MenuProvider::MenuSingleChanged(ItemSelectorBase<Regions::GameRegions>& item, int id, int index, const Regions::GameRegions& value)
 {
   (void)item;
   (void)index;
@@ -1298,12 +1541,11 @@ void MenuProvider::MenuSingleChanged(const ItemSelectorBase<Regions::GameRegions
   {
     case MenuItemType::ScrapeOptionRegionFavorite: mConf.SetScreenScraperRegion(value).Save(); break;
     default:
-      { LOG(LogFatal) << "[MenuProcessor] Unprocessed id " << id << " in MenuSingleChanged<Regions::GameRegions> !"; }
-      __builtin_unreachable();
+      mWindow.displayMessage("[MenuProcessor] Unprocessed id " + MenuConverters::ItemToString((MenuItemType)id) + " in MenuSingleChanged<Regions::GameRegions> !");
   }
 }
 
-void MenuProvider::MenuSingleChanged(const ItemSelectorBase<Languages>& item, int id, int index, const Languages& value)
+void MenuProvider::MenuSingleChanged(ItemSelectorBase<Languages>& item, int id, int index, const Languages& value)
 {
   (void)item;
   (void)index;
@@ -1311,12 +1553,11 @@ void MenuProvider::MenuSingleChanged(const ItemSelectorBase<Languages>& item, in
   {
     case MenuItemType::ScrapeOptionLanguageFavorite: mConf.SetScreenScraperLanguage(value).Save(); break;
     default:
-      { LOG(LogFatal) << "[MenuProcessor] Unprocessed id " << id << " in MenuSingleChanged<Languages> !"; }
-      __builtin_unreachable();
+      mWindow.displayMessage("[MenuProcessor] Unprocessed id " + MenuConverters::ItemToString((MenuItemType)id) + " in MenuSingleChanged<Languages> !");
   }
 }
 
-void MenuProvider::MenuSingleChanged(const ItemSelectorBase<ScraperNameOptions>& item, int id, int index, const ScraperNameOptions& value)
+void MenuProvider::MenuSingleChanged(ItemSelectorBase<ScraperNameOptions>& item, int id, int index, const ScraperNameOptions& value)
 {
   (void)item;
   (void)index;
@@ -1324,12 +1565,11 @@ void MenuProvider::MenuSingleChanged(const ItemSelectorBase<ScraperNameOptions>&
   {
     case MenuItemType::ScrapeOptionNameFrom: mConf.SetScraperNameOptions(value).Save(); break;
     default:
-      { LOG(LogFatal) << "[MenuProcessor] Unprocessed id " << id << " in MenuSingleChanged<ScraperNameOptions> !"; }
-      __builtin_unreachable();
+      mWindow.displayMessage("[MenuProcessor] Unprocessed id " + MenuConverters::ItemToString((MenuItemType)id) + " in MenuSingleChanged<ScraperNameOptions> !");
   }
 }
 
-void MenuProvider::MenuSingleChanged(const ItemSelectorBase<ScrapingMethod>& item, int id, int index, const ScrapingMethod& value)
+void MenuProvider::MenuSingleChanged(ItemSelectorBase<ScrapingMethod>& item, int id, int index, const ScrapingMethod& value)
 {
   (void)item;
   (void)index;
@@ -1338,12 +1578,11 @@ void MenuProvider::MenuSingleChanged(const ItemSelectorBase<ScrapingMethod>& ite
   {
     case MenuItemType::ScrapeFilter: mScraperData.mMethod = value; break;
     default:
-      { LOG(LogFatal) << "[MenuProcessor] Unprocessed id " << id << " in MenuMultiChanged<ScrapingMethod*> !"; }
-      __builtin_unreachable();
+      mWindow.displayMessage("[MenuProcessor] Unprocessed id " + MenuConverters::ItemToString((MenuItemType)id) + " in MenuMultiChanged<ScrapingMethod*> !");
   }
 }
 
-void MenuProvider::MenuSingleChanged(const ItemSelectorBase<ScraperType>& item, int id, int index, const ScraperType& value)
+void MenuProvider::MenuSingleChanged(ItemSelectorBase<ScraperType>& item, int id, int index, const ScraperType& value)
 {
   (void)item;
   (void)index;
@@ -1358,8 +1597,7 @@ void MenuProvider::MenuSingleChanged(const ItemSelectorBase<ScraperType>& item, 
       break;
     }
     default:
-      { LOG(LogFatal) << "[MenuProcessor] Unprocessed id " << id << " in MenuMultiChanged<ScraperType*> !"; }
-      __builtin_unreachable();
+      mWindow.displayMessage("[MenuProcessor] Unprocessed id " + MenuConverters::ItemToString((MenuItemType)id) + " in MenuMultiChanged<ScraperType*> !");
   }
 }
 
@@ -1378,12 +1616,11 @@ void MenuProvider::MenuMultiChanged(const ItemSelectorBase<SystemData*>& item, i
       break;
     }
     default:
-      { LOG(LogFatal) << "[MenuProcessor] Unprocessed id " << id << " in MenuMultiChanged<vector<SystemData*>> !"; }
-      __builtin_unreachable();
+      mWindow.displayMessage("[MenuProcessor] Unprocessed id " + MenuConverters::ItemToString((MenuItemType)id) + " in MenuMultiChanged<vector<SystemData*>> !");
   }
 }
 
-void MenuProvider::MenuSingleChanged(const ItemSelectorBase<RecalboxConf::SoftPatching>& item, int id, int index, const RecalboxConf::SoftPatching& value)
+void MenuProvider::MenuSingleChanged(ItemSelectorBase<RecalboxConf::SoftPatching>& item, int id, int index, const RecalboxConf::SoftPatching& value)
 {
   (void)item;
   (void)index;
@@ -1391,12 +1628,11 @@ void MenuProvider::MenuSingleChanged(const ItemSelectorBase<RecalboxConf::SoftPa
   {
     case MenuItemType::SoftPatching: mConf.SetGlobalSoftpatching(value).Save(); break;
     default:
-      { LOG(LogFatal) << "[MenuProcessor] Unprocessed id " << id << " in MenuSingleChanged<RecalboxConf::SoftPatching> !"; }
-      __builtin_unreachable();
+      mWindow.displayMessage("[MenuProcessor] Unprocessed id " + MenuConverters::ItemToString((MenuItemType)id) + " in MenuSingleChanged<RecalboxConf::SoftPatching> !");
   }
 }
 
-void MenuProvider::MenuSingleChanged(const ItemSelectorBase<RecalboxConf::Relay>& item, int id, int index, const RecalboxConf::Relay& value)
+void MenuProvider::MenuSingleChanged(ItemSelectorBase<RecalboxConf::Relay>& item, int id, int index, const RecalboxConf::Relay& value)
 {
   (void)item;
   (void)index;
@@ -1404,12 +1640,11 @@ void MenuProvider::MenuSingleChanged(const ItemSelectorBase<RecalboxConf::Relay>
   {
     case MenuItemType::NetplayRelay: mConf.SetNetplayRelay(value).Save(); break;
     default:
-    { LOG(LogFatal) << "[MenuProcessor] Unprocessed id " << id << " in MenuSingleChanged<RecalboxConf::Relay> !"; }
-      __builtin_unreachable();
+      mWindow.displayMessage("[MenuProcessor] Unprocessed id " + MenuConverters::ItemToString((MenuItemType)id) + " in MenuSingleChanged<RecalboxConf::Relay> !");
   }
 }
 
-void MenuProvider::MenuSingleChanged(const ItemSelectorBase<RecalboxConf::UpdateType>& item, int id, int index, const RecalboxConf::UpdateType& value)
+void MenuProvider::MenuSingleChanged(ItemSelectorBase<RecalboxConf::UpdateType>& item, int id, int index, const RecalboxConf::UpdateType& value)
 {
   (void)item;
   (void)index;
@@ -1417,8 +1652,7 @@ void MenuProvider::MenuSingleChanged(const ItemSelectorBase<RecalboxConf::Update
   {
     case MenuItemType::UpdateType: mConf.SetUpdateType(value); break;
     default:
-    { LOG(LogFatal) << "[MenuProcessor] Unprocessed id " << id << " in MenuSingleChanged<RecalboxConf::UpdateType> !"; }
-      __builtin_unreachable();
+      mWindow.displayMessage("[MenuProcessor] Unprocessed id " + MenuConverters::ItemToString((MenuItemType)id) + " in MenuSingleChanged<RecalboxConf::UpdateType> !");
   }
 }
 
@@ -1432,12 +1666,11 @@ void MenuProvider::MenuSliderMoved(int id, float value)
     case MenuItemType::PopupNetplay: mConf.SetPopupNetplay((int)value).Save(); break;
     case MenuItemType::Brightness: if (mConf.GetBrightness() != (int)value) { Board::Instance().SetBrightness((int) value); mConf.SetBrightness((int) value).Save(); } break;
     default:
-    { LOG(LogFatal) << "[MenuProcessor] Unprocessed id " << id << " in MenuSliderMoved !"; }
-      __builtin_unreachable();
+      mWindow.displayMessage("[MenuProcessor] Unprocessed id " + MenuConverters::ItemToString((MenuItemType)id) + " in MenuSliderMoved !");
   }
 }
 
-void MenuProvider::MenuSingleChanged(const ItemSelectorBase<RecalboxConf::Screensaver>& item, int id, int index,
+void MenuProvider::MenuSingleChanged(ItemSelectorBase<RecalboxConf::Screensaver>& item, int id, int index,
                                      const RecalboxConf::Screensaver& value)
 {
   (void)item;
@@ -1446,8 +1679,7 @@ void MenuProvider::MenuSingleChanged(const ItemSelectorBase<RecalboxConf::Screen
   {
     case MenuItemType::ScreensaverType: mConf.SetScreenSaverType(value).Save(); break;
     default:
-    { LOG(LogFatal) << "[MenuProcessor] Unprocessed id " << id << " in MenuSingleChanged<RecalboxConf::Screensaver> !"; }
-      __builtin_unreachable();
+      mWindow.displayMessage("[MenuProcessor] Unprocessed id " + MenuConverters::ItemToString((MenuItemType)id) + " in MenuSingleChanged<RecalboxConf::Screensaver> !");
   }
 }
 
@@ -1461,8 +1693,7 @@ void MenuProvider::MenuMultiChanged(const ItemSelectorBase<String>& item, int id
     case MenuItemType::ScreensaverSystems: mConf.SetScreenSaverSystemList(value).Save(); break;
     case MenuItemType::ArcadeManufacturerSystems: mConf.SetCollectionArcadeManufacturers(value).Save(); break;
     default:
-    { LOG(LogFatal) << "[MenuProcessor] Unprocessed id " << id << " in MenuMultiChanged<String> !"; }
-      __builtin_unreachable();
+      mWindow.displayMessage("[MenuProcessor] Unprocessed id " + MenuConverters::ItemToString((MenuItemType)id) + " in MenuMultiChanged<String> !");
   }
 }
 
@@ -1495,7 +1726,7 @@ void MenuProvider::ReceiveSyncMessage(const ItemSelectorBase<ThemeSpec>* const& 
   }
 }
 
-void MenuProvider::MenuSingleChanged(const ItemSelectorBase<ThemeSpec>& item, int id, int index, const ThemeSpec& value)
+void MenuProvider::MenuSingleChanged(ItemSelectorBase<ThemeSpec>& item, int id, int index, const ThemeSpec& value)
 {
   (void)item;
   (void)index;
@@ -1509,12 +1740,11 @@ void MenuProvider::MenuSingleChanged(const ItemSelectorBase<ThemeSpec>& item, in
       break;
     }
     default:
-      { LOG(LogFatal) << "[MenuProcessor] Unprocessed id " << id << " in MenuSingleChanged<ThemeSpec> !"; }
-      __builtin_unreachable();
+      mWindow.displayMessage("[MenuProcessor] Unprocessed id " + MenuConverters::ItemToString((MenuItemType)id) + " in MenuSingleChanged<ThemeSpec> !");
   }
 }
 
-void MenuProvider::MenuSingleChanged(const ItemSelectorBase<SystemSorting>& item, int id, int index,
+void MenuProvider::MenuSingleChanged(ItemSelectorBase<SystemSorting>& item, int id, int index,
                                      const SystemSorting& value)
 {
   (void)item;
@@ -1530,8 +1760,7 @@ void MenuProvider::MenuSingleChanged(const ItemSelectorBase<SystemSorting>& item
       break;
     }
     default:
-    { LOG(LogFatal) << "[MenuProcessor] Unprocessed id " << id << " in MenuSingleChanged<SystemSorting> !"; }
-    __builtin_unreachable();
+      mWindow.displayMessage("[MenuProcessor] Unprocessed id " + MenuConverters::ItemToString((MenuItemType)id) + " in MenuSingleChanged<SystemSorting> !");
   }
 }
 
@@ -1557,12 +1786,11 @@ void MenuProvider::MenuMultiChanged(const ItemSelectorBase<GameGenres>& item, in
       break;
     }
     default:
-    { LOG(LogFatal) << "[MenuProcessor] Unprocessed id " << id << " in MenuMultiChanged<GameGenres> !"; }
-    __builtin_unreachable();
+      mWindow.displayMessage("[MenuProcessor] Unprocessed id " + MenuConverters::ItemToString((MenuItemType)id) + " in MenuMultiChanged<GameGenres> !");
   }
 }
 
-void MenuProvider::MenuSingleChanged(const ItemSelectorBase<Overclocking::Overclock>& item, int id, int index,
+void MenuProvider::MenuSingleChanged(ItemSelectorBase<Overclocking::Overclock>& item, int id, int index,
                                      const Overclocking::Overclock& value)
 {
   (void)item;
@@ -1578,8 +1806,61 @@ void MenuProvider::MenuSingleChanged(const ItemSelectorBase<Overclocking::Overcl
       break;
     }
     default:
-    { LOG(LogFatal) << "[MenuProcessor] Unprocessed id " << id << " in MenuSingleChanged<Overclocking::Overclock> !"; }
-      __builtin_unreachable();
+      mWindow.displayMessage("[MenuProcessor] Unprocessed id " + MenuConverters::ItemToString((MenuItemType)id) + " in MenuSingleChanged<Overclocking::Overclock> !");
   }
 }
 
+void MenuProvider::MenuSingleChanged(ItemSelectorBase<CrtAdapterType>& item, int id, int index,
+                                     const CrtAdapterType& value)
+{
+  (void)item;
+  (void)index;
+  switch((MenuItemType)id)
+  {
+    case MenuItemType::CrtAdapter:
+    {
+      CrtAdapterType oldValue = Board::Instance().CrtBoard().GetCrtAdapter();
+      if (value == CrtAdapterType::None && oldValue != CrtAdapterType::None)
+      {
+        CrtConf::Instance().SetSystemCRT(CrtAdapterType::None).Save();
+        mConf.SetEmulationstationVideoMode("default").Save();
+        CoItemAsList<String>(item, MenuItemType::CrtMenuResolution).SetSelectedItemValue("default", true);
+      }
+      CrtConf::Instance().SetSystemCRT(value).Save();
+      break;
+    }
+    default:
+      mWindow.displayMessage("[MenuProcessor] Unprocessed id " + MenuConverters::ItemToString((MenuItemType)id) + " in MenuSingleChanged<CrtAdapterType> !");
+  }
+}
+
+void MenuProvider::MenuSingleChanged(ItemSelectorBase<ICrtInterface::HorizontalFrequency>& item, int id, int index, const ICrtInterface::HorizontalFrequency &value)
+{
+  (void)item;
+  (void)index;
+  switch((MenuItemType)id)
+  {
+    case MenuItemType::CrtScreenType:
+    {
+      mWindow.pushGui(new GuiMsgBox(mWindow,
+                                    _("Make sure to check the compatibility of your hardware before changing the recalbox refresh rate. Are you sure you want to switch the display mode to ").Append(ICrtInterface::HorizontalFrequencyToHumanReadable(value)).Append("?"),
+                                    _("CANCEL"), [&item] { item.SetSelectedItemValue(Board::Instance().CrtBoard().GetHorizontalFrequency(), false); },
+                                    _("YES"), [value]{ CrtConf::Instance().SetSystemCRTScreenType((int)value).Save(); }));
+      break;
+    }
+    default:
+      mWindow.displayMessage("[MenuProcessor] Unprocessed id " + MenuConverters::ItemToString((MenuItemType)id) + " in MenuSingleChanged<ICrtInterface::HorizontalFrequency> !");
+  }
+}
+
+void MenuProvider::MenuSingleChanged(ItemSelectorBase<CrtScanlines>& item, int id, int index, const CrtScanlines& value)
+{
+  (void)item;
+  (void)index;
+  switch((MenuItemType)id)
+  {
+    case MenuItemType::CrtScanline240in480: mCrtConf.SetSystemCRTScanlines31kHz(value).Save(); break;
+    default:
+      mWindow.displayMessage("[MenuProcessor] Unprocessed id " + MenuConverters::ItemToString((MenuItemType)id) + " in MenuSingleChanged<CrtScanlines> !");
+  }
+}

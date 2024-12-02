@@ -94,7 +94,7 @@ void MenuUpdates::SubMenuSelected(const ItemSubMenu& item, int id)
   }
 }
 
-void MenuUpdates::MenuSingleChanged(const ItemSelectorBase<RecalboxConf::UpdateType>& item, int id, int index, const RecalboxConf::UpdateType& value)
+void MenuUpdates::MenuSingleChanged(ItemSelectorBase<RecalboxConf::UpdateType>& item, int id, int index, const RecalboxConf::UpdateType& value)
 {
   (void)item;
   (void)index;

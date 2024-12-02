@@ -105,10 +105,10 @@ class MenuAdvancedSettings : public Menu
      * IOptionListComponent<Overclocking> implementation
      */
 
-    void MenuSingleChanged(const ItemSelectorBase<Overclocking>& item, int id, int index, const Overclocking& value) override;
+    void MenuSingleChanged(ItemSelectorBase<Overclocking>& item, int id, int index, const Overclocking& value) override;
 
     //! Case component management
-    void MenuSingleChanged(const ItemSelectorBase<String>& item, int id, int index, const String& value) override;
+    void MenuSingleChanged(ItemSelectorBase<String>& item, int id, int index, const String& value) override;
 
     /*
      * ISwitchChanged implementation

@@ -33,7 +33,7 @@ class MenuResolutionByEmulator : public Menu
      * ISingleSelectorChanged<String> implementation
      */
 
-    void MenuSingleChanged(const ItemSelectorBase<String>& item, int id, int index, const String& value) override;
+    void MenuSingleChanged(ItemSelectorBase<String>& item, int id, int index, const String& value) override;
 };
 
 

@@ -129,7 +129,7 @@ class MenuNetwork : public Menu
      * IOptionListComponent implementation
      */
 
-    void MenuSingleChanged(const ItemSelectorBase<String>& item, int id, int index, const String& value) override;
+    void MenuSingleChanged(ItemSelectorBase<String>& item, int id, int index, const String& value) override;
 
     /*
      * IEditableComponent implementation

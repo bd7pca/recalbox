@@ -156,7 +156,7 @@ void MenuUserInterface::MenuSwitchChanged(const ItemSwitch& item, bool& status, 
   }
 }
 
-void MenuUserInterface::MenuSingleChanged(const ItemSelectorBase<SystemSorting>& item, int id, int index, const SystemSorting& value)
+void MenuUserInterface::MenuSingleChanged(ItemSelectorBase<SystemSorting>& item, int id, int index, const SystemSorting& value)
 {
   (void)item;
   (void)index;

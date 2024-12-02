@@ -9,11 +9,11 @@
 #include "guis/GuiMsgBox.h"
 #include "systems/arcade/ArcadeVirtualSystems.h"
 #include "views/ViewController.h"
-#include <CrtConf.h>
-#include <guis/MenuMessages.h>
-#include <hardware/crt/CrtAdapterDetector.h>
-#include <recalbox/RecalboxSystem.h>
-#include <utils/locale/LocaleHelper.h>
+#include "CrtConf.h"
+#include "guis/MenuMessages.h"
+#include "hardware/crt/CrtAdapterDetector.h"
+#include "recalbox/RecalboxSystem.h"
+#include "utils/locale/LocaleHelper.h"
 
 MenuCRT::MenuCRT(WindowManager& window, SystemManager& systemManager, const String title)
   : Menu(window, InheritableContext(), title)
@@ -297,7 +297,7 @@ SelectorEntry<CrtScanlines>::List MenuCRT::GetScanlinesEntries()
   return list;
 }
 
-void MenuCRT::MenuSingleChanged(const ItemSelectorBase<CrtAdapterType>& item, int id, int index, const CrtAdapterType& value)
+void MenuCRT::MenuSingleChanged(ItemSelectorBase<CrtAdapterType>& item, int id, int index, const CrtAdapterType& value)
 {
   (void)item;
   (void)index;
@@ -317,7 +317,7 @@ void MenuCRT::MenuSingleChanged(const ItemSelectorBase<CrtAdapterType>& item, in
   }
 }
 
-void MenuCRT::MenuSingleChanged(const ItemSelectorBase<CrtScanlines>& item, int id, int index, const CrtScanlines& value)
+void MenuCRT::MenuSingleChanged(ItemSelectorBase<CrtScanlines>& item, int id, int index, const CrtScanlines& value)
 {
   (void)item;
   (void)index;
@@ -327,7 +327,7 @@ void MenuCRT::MenuSingleChanged(const ItemSelectorBase<CrtScanlines>& item, int 
   }
 }
 
-void MenuCRT::MenuSingleChanged(const ItemSelectorBase<String>& item, int id, int index, const String& value)
+void MenuCRT::MenuSingleChanged(ItemSelectorBase<String>& item, int id, int index, const String& value)
 {
   (void)item;
   (void)index;
@@ -361,7 +361,7 @@ void MenuCRT::MenuSingleChanged(const ItemSelectorBase<String>& item, int id, in
   }
 }
 
-void MenuCRT::MenuSingleChanged(const ItemSelectorBase<ICrtInterface::HorizontalFrequency>& item, int id, int index, const ICrtInterface::HorizontalFrequency &value)
+void MenuCRT::MenuSingleChanged(ItemSelectorBase<ICrtInterface::HorizontalFrequency>& item, int id, int index, const ICrtInterface::HorizontalFrequency &value)
 {
   (void)item;
   (void)index;

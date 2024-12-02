@@ -149,7 +149,7 @@ void MenuGameSettings::SubMenuSelected(const ItemSubMenu& item, int id)
 }
 
 
-void MenuGameSettings::MenuSingleChanged(const ItemSelectorBase<RecalboxConf::SoftPatching>& item, int id, int index, const RecalboxConf::SoftPatching& value)
+void MenuGameSettings::MenuSingleChanged(ItemSelectorBase<RecalboxConf::SoftPatching>& item, int id, int index, const RecalboxConf::SoftPatching& value)
 {
   (void)item;
   (void)index;
@@ -157,7 +157,7 @@ void MenuGameSettings::MenuSingleChanged(const ItemSelectorBase<RecalboxConf::So
     RecalboxConf::Instance().SetGlobalSoftpatching(value).Save();
 }
 
-void MenuGameSettings::MenuSingleChanged(const ItemSelectorBase<String>& item, int id, int index, const String& value)
+void MenuGameSettings::MenuSingleChanged(ItemSelectorBase<String>& item, int id, int index, const String& value)
 {
   (void)item;
   (void)index;

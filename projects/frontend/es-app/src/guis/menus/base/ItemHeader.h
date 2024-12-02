@@ -97,8 +97,31 @@ class ItemHeader : public ItemBase
       (void)selected;
       color = selected ? mSectionTheme.selectedColor : mSectionTheme.color;
       int h = mIsLowRes ? 1 : 2;
-      Renderer::DrawRectangle(2, (int)area.CenterY() - h / 2, (int)area.Right() - (mLabelWidth + mGap * 2 + 2), h, color);
-      mSectionTheme.font->RenderDirect(mDisplayableLabel, area.Right() - (mLabelWidth + mGap + 2), 0.f, color, mDataProvider.Spacing());
+      switch(mSectionTheme.alignment)
+      {
+        case TextAlignment::Left:
+        {
+          Renderer::DrawRectangle(mLabelWidth + mGap * 2 + 2, (int)area.CenterY() - h / 2, (int)area.Right() - (mLabelWidth + mGap * 2 + 2), h, color);
+          mSectionTheme.font->RenderDirect(mDisplayableLabel, mGap + 2, 0.f, color, mDataProvider.Spacing());
+          break;
+        }
+        case TextAlignment::Right:
+        {
+          Renderer::DrawRectangle(2, (int)area.CenterY() - h / 2, (int)area.Right() - (mLabelWidth + mGap * 2 + 2), h, color);
+          mSectionTheme.font->RenderDirect(mDisplayableLabel, area.Right() - (mLabelWidth + mGap + 2), 0.f, color, mDataProvider.Spacing());
+          break;
+        }
+        case TextAlignment::Top:
+        case TextAlignment::Bottom:
+        case TextAlignment::Center:
+        {
+          int lineLength = ((int)area.Right() - mLabelWidth) / 2 - (mGap + 2);
+          Renderer::DrawRectangle(2, (int)area.CenterY() - h / 2, lineLength, h, color);
+          Renderer::DrawRectangle(((int)area.Right() + mLabelWidth) / 2 + mGap, (int)area.CenterY() - h / 2, lineLength, h, color);
+          mSectionTheme.font->RenderDirect(mDisplayableLabel, (int)area.Right() / 2 - mLabelWidth / 2, 0.f, color, mDataProvider.Spacing());
+          break;
+        }
+      }
     }
 
     /*!
@@ -124,7 +147,9 @@ class ItemHeader : public ItemBase
     //! Update Displayable Label
     void UpdateLabel()
     {
-      mDisplayableLabel = String(mIsOpened ? "▼ " : "◀ ").Append(mLabel);
+      mDisplayableLabel = mSectionTheme.alignment == TextAlignment::Left ?
+                          String(mLabel).Append(mIsOpened ? "▼ " : "◀ ") :
+                          String(mIsOpened ? "▼ " : "◀ ").Append(mLabel);
       mLabelWidth = (int)mSectionTheme.font->sizeText(mDisplayableLabel).x();
     }
 

@@ -69,7 +69,7 @@ MenuNetwork::~MenuNetwork()
   }
 }
 
-void MenuNetwork::MenuSingleChanged(const ItemSelectorBase<String>& item, int id, int index, const String& value)
+void MenuNetwork::MenuSingleChanged(ItemSelectorBase<String>& item, int id, int index, const String& value)
 {
   (void)item;
   if (mFillingList) return;

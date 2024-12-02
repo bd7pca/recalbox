@@ -24,6 +24,11 @@ class SystemManager : private INoCopy // No copy allowed
                     , public RecalboxConf::ICollectionArcadeNeogeoNotification
                     , public RecalboxConf::ICollectionArcadeHideOriginalsNotification
                     , public RecalboxConf::ICollectionArcadeManufacturersNotification
+                    , public RecalboxConf::ICollectionAllGamesNotification
+                    , public RecalboxConf::ICollectionMultiplayerNotification
+                    , public RecalboxConf::ICollectionLastPlayedNotification
+                    , public RecalboxConf::ICollectionLightGunNotification
+                    , public RecalboxConf::ICollectionPortsNotification
 {
   public:
     //! Requested Visibility
@@ -916,4 +921,34 @@ class SystemManager : private INoCopy // No copy allowed
      */
 
     void ConfigurationCollectionArcadeManufacturersChanged(const String::List& value) final;
+
+    /*
+     * RecalboxConf::ICollectionAllGamesNotification
+     */
+
+    void ConfigurationCollectionAllGamesChanged(const bool& value) final { UpdateVirtualSystemsVisibility(VirtualSystemType::AllGames, value ? SystemManager::Visibility::ShowAndSelect : SystemManager::Visibility::Hide); }
+
+    /*
+     * RecalboxConf::ICollectionMultiplayerNotification
+     */
+
+    void ConfigurationCollectionMultiplayerChanged(const bool& value) final { UpdateVirtualSystemsVisibility(VirtualSystemType::Multiplayers, value ? SystemManager::Visibility::ShowAndSelect : SystemManager::Visibility::Hide); }
+
+    /*
+     * RecalboxConf::ICollectionLastPlayedNotification
+     */
+
+    void ConfigurationCollectionLastPlayedChanged(const bool& value) final { UpdateVirtualSystemsVisibility(VirtualSystemType::LastPlayed, value ? SystemManager::Visibility::ShowAndSelect : SystemManager::Visibility::Hide); }
+
+    /*
+     * RecalboxConf::ICollectionLightGunNotification
+     */
+
+    void ConfigurationCollectionLightGunChanged(const bool& value) final { UpdateVirtualSystemsVisibility(VirtualSystemType::Lightgun, value ? SystemManager::Visibility::ShowAndSelect : SystemManager::Visibility::Hide); }
+
+    /*
+     * RecalboxConf::ICollectionPortsNotification
+     */
+
+    void ConfigurationCollectionPortsChanged(const bool& value) final { UpdateVirtualSystemsVisibility(VirtualSystemType::Ports, value ? SystemManager::Visibility::ShowAndSelect : SystemManager::Visibility::Hide); }
 };

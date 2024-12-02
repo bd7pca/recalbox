@@ -94,7 +94,7 @@ void MenuNetplay::MenuActionTriggered(ItemAction& item, int id)
   if ((Components)id == Components::Hash) mWindow.pushGui(new GuiHashStart(mWindow, mSystemManager));
 }
 
-void MenuNetplay::MenuSingleChanged(const ItemSelectorBase<RecalboxConf::Relay>& item, int id, int index, const RecalboxConf::Relay& value)
+void MenuNetplay::MenuSingleChanged(ItemSelectorBase<RecalboxConf::Relay>& item, int id, int index, const RecalboxConf::Relay& value)
 {
   (void)item;
   (void)index;

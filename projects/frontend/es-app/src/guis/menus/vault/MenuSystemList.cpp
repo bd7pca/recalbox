@@ -6,9 +6,9 @@
 //
 
 #include "MenuSystemList.h"
-#include "MenuSystemConfiguration.h"
-#include <systems/SystemManager.h>
-#include <guis//menus/base/ItemSubMenu.h>
+#include "guis/menus/vault/MenuSystemConfiguration.h"
+#include "systems/SystemManager.h"
+#include "guis/menus/base/ItemSubMenu.h"
 
 MenuSystemList::MenuSystemList(WindowManager& window, SystemManager& systemManager)
   : Menu(window, InheritableContext(), _("ADVANCED EMULATOR CONFIGURATION"))
