@@ -12,5 +12,6 @@ if test "$1" == "start"; then
       fi
     done
     echo 'bash /recalbox/scripts/recalbox_allinone_rgb.sh $6' > "/recalbox/share/userscripts/allinone[systembrowsing].sh"
+    echo -e 'system=$(echo "$6" | cut -d "/" -f 5)\nbash /recalbox/scripts/recalbox_allinone_rgb.sh $system' > "/recalbox/share/userscripts/allinone[startgameclip].sh"
   fi
 fi
