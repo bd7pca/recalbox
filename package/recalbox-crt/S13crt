@@ -323,20 +323,6 @@ function manageHDMIPriority {
     fi
 }
 
-function isRecalboxRGBDUAL2Plugged {
-  test -d "/sys/bus/platform/devices/recalboxrgbdual2" || \
-  test -f "/tmp/recalboxhardware/recalboxrgbdual2-proto1"
-}
-
-function isRecalboxRGBDUAL2Installed {
-  test -d "/sys/bus/platform/devices/recalboxrgbdual2"
-}
-
-function forceComposite {
-  test -f /sys/bus/platform/devices/recalboxrgbdual2/dipswitch-composite/value &&
-  grep -q "0" /sys/bus/platform/devices/recalboxrgbdual2/dipswitch-composite/value
-}
-
 if test "$1" == "start"; then
 
     rmTimings
