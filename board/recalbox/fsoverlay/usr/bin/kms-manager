@@ -68,6 +68,10 @@ if isCRTLoaded; then
     # Disable HDMI output
     log_info "Recalbox RGB Dual detected, disabling HDMI connectors"
     disableHDMIConnectors
+    if isRecalboxRGBDUAL2Installed; then
+      # Need to enable video here or no boot video
+      bash /recalbox/scripts/recalboxrgbdual2-utils.sh "video" "default"
+    fi
     exit
   else
     # HDMI is priority, so we disable VGA. S13crt will reenable it if HDMI is not found
@@ -99,7 +103,14 @@ while ! isScreenConnected; do
   timeout=$((timeout-1))
   if [ "$timeout" -eq 0 ]; then
     log_info "No DRM card could be found connected, exiting..."
-    if isCRTLoaded && rrgbdHDMIPriority; then log_info "No hdmi found, reenabling dpi" && enableDPIConnectors; fi
+    if isCRTLoaded && rrgbdHDMIPriority; then
+      log_info "No hdmi found, reenabling dpi";
+      enableDPIConnectors;
+      if isRecalboxRGBDUAL2Installed; then
+        log_info "Enabling rgbdual 2 default video";
+        bash /recalbox/scripts/recalboxrgbdual2-utils.sh "video" "default"
+      fi
+    fi
     exit 1
   fi
   sleep 1
