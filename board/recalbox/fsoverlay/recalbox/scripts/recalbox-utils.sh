@@ -67,6 +67,24 @@ getCrtMpvOptions() {
     echo ""
     return
   fi
+
+  # RGBDual 2 have composite support
+  if isRecalboxRGBDUAL2; then
+    if isRecalboxRGBDUAL2ForceComposite; then
+      local connector="$(findConnectedConnectors | grep Composite)"
+      if [[ -z "${connector}" ]]; then return 1; fi
+      if isRecalboxRGBDUAL2Force50Hz; then
+        # Composite PAL
+        echo "--vo=drm --drm-connector=${connector} --drm-mode=$(mpv --drm-mode=help | grep "720x576i" | awk '{print $2}' | cut -c '1')"
+        return
+      else
+        # Composite NTSC
+        echo "--vo=drm --drm-connector=${connector} --drm-mode=$(mpv --drm-mode=help | grep "720x480i" | awk '{print $2}' | cut -c '1')"
+        return
+      fi
+    fi
+  fi
+
   # Find the connected connector (contains VGA)
   local connector="$(findConnectedConnectors | grep VGA)"
   if [[ -z "${connector}" ]]; then return 1; fi
@@ -187,7 +205,7 @@ doesBoardNeedKMSManager() {
 isScreenConnected() {
     local RETURNCODE="-1"
     if [ -d /sys/class/drm ]; then
-        readarray -t CARD_PATH < <(find /sys/class/drm -name "card?-*" ! -name "card?-VGA-*" -maxdepth 1 2>/dev/null)
+        readarray -t CARD_PATH < <(find /sys/class/drm -name "card?-*" ! -name "card?-VGA-*" ! -name "card?-Composite-*" -maxdepth 1 2>/dev/null)
         grep -q '^connected' "${CARD_PATH[@]/%//status}"
         RETURNCODE="$?"
     fi
@@ -274,4 +292,25 @@ displayFrameBufferImage() {
 #   return true (0) if board has a 270° rotated screen
 doesBoardNeedSDLRotation() {
   grep -E -q '(ODROID-GO[123]?$|RG351(P|M))' /proc/cpuinfo
+}
+
+# RGBDual 2
+function isRecalboxRGBDUAL2Plugged {
+  test -d "/sys/bus/platform/devices/recalboxrgbdual2" || \
+  test -f "/tmp/recalboxhardware/recalboxrgbdual2-proto1"
+}
+
+function isRecalboxRGBDUAL2Installed {
+  test -d "/sys/bus/platform/devices/recalboxrgbdual2"
+}
+
+function isRecalboxRGBDUAL2 {
+  test -d "/sys/bus/platform/devices/recalboxrgbdual2" && isCRTLoaded
+}
+
+function isRecalboxRGBDUAL2ForceComposite {
+  grep -q "0" /sys/devices/platform/recalboxrgbdual2/dipswitch-composite/value
+}
+function isRecalboxRGBDUAL2Force50Hz {
+  grep -q "0" /sys/devices/platform/recalboxrgbdual2/dipswitch-50hz/value
 }
