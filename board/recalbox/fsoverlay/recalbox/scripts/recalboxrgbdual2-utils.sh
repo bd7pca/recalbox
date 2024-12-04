@@ -1,6 +1,7 @@
 #!/bin/bash
 
 function switchToVec {
+
   dtoverlay -r recalboxrgbdual2-video
   echo 1 >  /sys/devices/platform/recalboxrgbdual2/rgbd2-rgblanking/value
   echo 1 >  /sys/devices/platform/recalboxrgbdual2/rgbd2-composite/value
@@ -30,6 +31,14 @@ function switchToRatioDefault {
     echo 0 >  /sys/devices/platform/recalboxrgbdual2/rgbd2-widescreen/value
   fi
 }
+
+function maybeMount {
+  if [ ! -d /config/device-tree ];then
+    mount -o remount,rw / && mkdir -p /config && mount -t configfs none /config && mount -o remount,ro /
+  fi
+}
+
+maybeMount
 
 if [[ "${1}" == "video" ]]; then
   if [[ "${2}" == "vec" ]]; then
