@@ -107,7 +107,7 @@ class GameRunner : public StaticLifeCycleControler<GameRunner>
      * @param demo starting a demo
      * @return Option string
      */
-    static String BuildCRTOptions(const SystemData& system, const CrtData& data, RotationType rotation, const bool demo);
+    static String BuildCRTOptions(const FileData& game, const EmulatorData& emulator, const CrtData& data, RotationType rotation, const bool demo);
 
     /*!
     * @brief Automatic Game running flag management

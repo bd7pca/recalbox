@@ -25,6 +25,7 @@ class LibretroConfigCRTSwitchres:
                                          "video_aspect_ratio_auto": 'true',
                                          "crt_switch_timings_pal": "",
                                          "crt_switch_timings_ntsc": "",
+                                         "crt_switch_resolution_no_interlaced": 0,
                                          "video_refresh_rate_pal": '',
                                          "video_refresh_rate_ntsc": '',
                                          "crt_switch_timings": "",
@@ -74,21 +75,38 @@ class LibretroConfigCRTSwitchres:
             config["crt_switch_resolution"] = RetroarchScreenTypeIndex.disabled.value
             if system.CRTResolutionType == CRTResolutionType.Force240p or system.CRTResolutionType == CRTResolutionType.Auto:
                 config["video_fullscreen"] = 1
-                config["video_fullscreen_x"] = 720
-                config["video_fullscreen_y"] = 240
-                config["video_scale_integer"] = '"true"'
-                config["aspect_ratio_index"] = '"20"'
-                config["video_aspect_ratio"] = '"2.83"'
+                if system.CRTVideoStandard == CRTVideoStandard.PAL:
+                    print("[CRTSwitchres]: composite PAL")
+                    config["video_fullscreen_x"] = 720
+                    config["video_fullscreen_y"] = 288
+                    config["video_scale_integer"] = '"true"'
+                    config["aspect_ratio_index"] = '"20"'
+                    config["video_aspect_ratio"] = '"2.83"'
+                else:
+                    print("[CRTSwitchres]: composite NTSC")
+                    config["video_fullscreen_x"] = 720
+                    config["video_fullscreen_y"] = 240
+                    config["video_scale_integer"] = '"true"'
+                    config["aspect_ratio_index"] = '"20"'
+                    config["video_aspect_ratio"] = '"2.83"'
 
         else:
             match system.CRTScreenType:
                 case CRTScreenType.kHz15:
-                    pre = RGBDual2.setRatioWide if system.WideScreenMode else RGBDual2.setRatioStandard
-                    post = RGBDual2.setRatioDefault
+                    if system.CRTAdapter == CRTAdapter.RECALBOXRGBDUAL2:
+                        pre = RGBDual2.setRatioWide if system.WideScreenMode else RGBDual2.setRatioStandard
+                        post = RGBDual2.setRatioDefault
+
                     if system.CRTAdapter == CRTAdapter.RECALBOXRGBJAMMA:
                         config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHz15Jamma.value
                     else:
-                        config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHz15.value
+                        if system.CRTVideoStandard == CRTVideoStandard.PAL:
+                            config["crt_switch_resolution"] = RetroarchScreenTypeIndex.PAL.value
+                        else:
+                            if system.CRTResolutionType == CRTResolutionType.Force240p:
+                                config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHz15Forced240p.value
+                            else:
+                                config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHz15.value
                 case CRTScreenType.kHz31:
                     if system.CRTResolutionType == CRTResolutionType.DoubleFreq:
                         config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHz31at120.value
@@ -118,11 +136,6 @@ class LibretroConfigCRTSwitchres:
                 config["video_font_path"] = '"/usr/share/fonts/truetype/ubuntu_condensed.ttf"'
 
             config["crt_switch_resolution_super"] = system.CRTSuperrez
-            pi5 = Architecture().isPi5
-            if pi5 or system.CRTResolutionType != CRTResolutionType.Auto:
-                config["crt_switch_resolution_no_interlaced"] = 1
-            else:
-                config["crt_switch_resolution_no_interlaced"] = 0
 
             self.manage_scanlines(system, config)
             if system.CRTAdapter == CRTAdapter.RECALBOXRGBJAMMA:

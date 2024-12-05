@@ -8,6 +8,7 @@
 
 #include <hardware/crt/ICrtInterface.h>
 #include <utils/Files.h>
+#include <filesystem>
 #include "CrtConf.h"
 
 class CrtRGBDual2 : public ICrtInterface
@@ -34,7 +35,9 @@ class CrtRGBDual2 : public ICrtInterface
     //! This adapter is an RGB Dual
     [[nodiscard]] CrtAdapterType GetCrtAdapter() const override { return CrtAdapterType::RGBDual2; }
 
-    [[nodiscard]] bool HasInterlacedSupport() const override { return true; }
+    [[nodiscard]] bool HasInterlacedSupport() const override {
+      return ! std::filesystem::exists("/sys/firmware/devicetree/base/recalboxrgbdual2/avoid_interlaced");
+    }
 
     //! RGB Dual has support for 31khz
     [[nodiscard]] bool Has31KhzSupport() const override { return true; }
