@@ -217,12 +217,15 @@ class CrtData
     {
       bool gameIsHd = GameIsHD(*game, emulator);
       if(RotationManager::IsTateOnYokoOrYokoOnTate(*game)) return false;
-      // If 15Khz, the system must support high rez and the interlaced must be supported by board
+      // If 15Khz, the system must support high rez and
+      //    composite must have been selected
+      //    or interlaced must be supported by board
       // If 31khz, the board must support 120Hz
       // If multisync1524, return true if the system supports hd and the 31 + 15 is supported
       // If multisync1531 or trifreq, return true
       ICrtInterface::HorizontalFrequency freq = Board::Instance().CrtBoard().GetHorizontalFrequency();
-      return (gameIsHd && freq == ICrtInterface::HorizontalFrequency::KHz15 && Board::Instance().CrtBoard().HasInterlacedSupport())
+      return (gameIsHd && freq == ICrtInterface::HorizontalFrequency::KHz15 && (
+              (Board::Instance().CrtBoard().HasInterlacedSupport() || mCrtSignal == CrtSignal::Composite)))
           || (freq == ICrtInterface::HorizontalFrequency::KHz31 && Board::Instance().CrtBoard().Has120HzSupport())
           || (gameIsHd && freq == ICrtInterface::HorizontalFrequency::KHzMulti1525)
           || freq >= ICrtInterface::HorizontalFrequency::KHzMulti1531;
