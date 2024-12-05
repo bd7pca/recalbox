@@ -68,29 +68,38 @@ class LibretroConfigCRTSwitchres:
                                          }
         pre = None
         post = None
-        print("[CRTSwitchres]: configuration for {} with resolution {}".format(system.CRTSignal, system.CRTResolutionType))
+        print("[CRTSwitchres]: configuration on {} with {} signal with resolution {}".
+              format(system.CRTAdapter.value, system.CRTSignal, system.CRTResolutionType))
         if system.CRTAdapter == CRTAdapter.RECALBOXRGBDUAL2 and system.CRTSignal == CRTSignalType.Composite:
             pre = RGBDual2.setVideoComposite
             post = RGBDual2.setVideoDefault
             config["crt_switch_resolution"] = RetroarchScreenTypeIndex.disabled.value
+            config["video_fullscreen"] = 1
             if system.CRTResolutionType == CRTResolutionType.Force240p or system.CRTResolutionType == CRTResolutionType.Auto:
-                config["video_fullscreen"] = 1
+                print("[CRTSwitchres]: composite progressive")
+                config["video_scale_integer"] = '"true"'
+                config["aspect_ratio_index"] = '"20"'
+                config["video_aspect_ratio"] = '"2.83"'
+                config["video_smooth"] = '"true"'
                 if system.CRTVideoStandard == CRTVideoStandard.PAL:
                     print("[CRTSwitchres]: composite PAL")
                     config["video_fullscreen_x"] = 720
                     config["video_fullscreen_y"] = 288
-                    config["video_scale_integer"] = '"true"'
-                    config["aspect_ratio_index"] = '"20"'
-                    config["video_aspect_ratio"] = '"2.83"'
                 else:
                     print("[CRTSwitchres]: composite NTSC")
                     config["video_fullscreen_x"] = 720
                     config["video_fullscreen_y"] = 240
-                    config["video_scale_integer"] = '"true"'
-                    config["aspect_ratio_index"] = '"20"'
-                    config["video_aspect_ratio"] = '"2.83"'
+
+            elif system.CRTResolutionType == CRTResolutionType.Force480p:
+                print("[CRTSwitchres]: composite 480i")
+                config["video_fullscreen_x"] = 720
+                config["video_fullscreen_y"] = 480
+                config["video_scale_integer"] = '"true"'
+                config["video_vsync"] = '"false"'
 
         else:
+            if not system.CRTAdapter.supportsInterlaced:
+                config["crt_switch_resolution_no_interlaced"] = 1
             match system.CRTScreenType:
                 case CRTScreenType.kHz15:
                     if system.CRTAdapter == CRTAdapter.RECALBOXRGBDUAL2:

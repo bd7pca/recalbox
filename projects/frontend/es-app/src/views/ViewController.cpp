@@ -445,7 +445,11 @@ void ViewController::FastMenuLineSelected(int menuIndex, int itemIndex)
       if(board.GetHorizontalFrequency() == ICrtInterface::HorizontalFrequency::KHzMulti1525 ||
          board.GetHorizontalFrequency() == ICrtInterface::HorizontalFrequency::KHz15)
       {
-        res = itemIndex == 0 ? CrtData::CrtMode::Auto : CrtData::CrtMode::Force240p;
+        static CrtData::CrtMode KHz15modes[] =
+          {
+            CrtData::CrtMode::Auto, CrtData::CrtMode::Force240p, CrtData::CrtMode::Force480p
+          };
+        res = KHz15modes[itemIndex];
       }
       mGameLinkedData.ConfigurableCrt().ConfigureForceResolution(res);
       LaunchCheck();
@@ -579,6 +583,22 @@ void ViewController::LaunchCheck()
         return;
       }
 
+  // CRT Signal Type choice
+  if ((mCheckFlags & LaunchCheckFlags::CrtSignal) == 0)
+  {
+    if (mCheckFlags |= LaunchCheckFlags::CrtSignal; mGameLinkedData.Crt().IsForceSignalSelectionConfigured())
+    {
+      if(Board::Instance().CrtBoard().GetHorizontalFrequency() == ICrtInterface::HorizontalFrequency::KHz15 &&
+         Board::Instance().CrtBoard().HasCompositeSupport() && mGameLinkedData.Crt().MustChooseCRTSignal())
+      {
+        mWindow.pushGui(new FastMenuList(mWindow, this, _("Signal"), mGameToLaunch->Name(),
+                                         (int) FastMenuType::CrtSignal,
+                                         {{"RGB (SCART)"},{"Composite (SCART/RCA/JACK)"}}, mSignalLastChoice));
+        return;
+      }
+    }
+  }
+
   // CRT Resolution choice
   if ((mCheckFlags & LaunchCheckFlags::CrtResolution) == 0)
   {
@@ -605,24 +625,8 @@ void ViewController::LaunchCheck()
         {
           mWindow.pushGui(new FastMenuList(mWindow, this, _("Game resolution"), mGameToLaunch->Name(),
                                               (int) FastMenuType::CrtResolution,
-                                              {{"auto"},{"240p"}, {"480i"}}, mResolutionLastChoice));
+                                              {{"auto"}, {"240p"}, {"480i"}}, mResolutionLastChoice));
         }
-        return;
-      }
-    }
-  }
-
-  // CRT Signal Type choice
-  if ((mCheckFlags & LaunchCheckFlags::CrtSignal) == 0)
-  {
-    if (mCheckFlags |= LaunchCheckFlags::CrtSignal; mGameLinkedData.Crt().IsForceSignalSelectionConfigured())
-    {
-      if(Board::Instance().CrtBoard().GetHorizontalFrequency() == ICrtInterface::HorizontalFrequency::KHz15 &&
-          Board::Instance().CrtBoard().HasCompositeSupport() && mGameLinkedData.Crt().MustChooseCRTSignal())
-      {
-        mWindow.pushGui(new FastMenuList(mWindow, this, _("Signal"), mGameToLaunch->Name(),
-                                         (int) FastMenuType::CrtSignal,
-                                         {{"RGB"},{"Composite"}}, mSignalLastChoice));
         return;
       }
     }
