@@ -427,7 +427,11 @@ void ViewController::FastMenuLineSelected(int menuIndex, int itemIndex)
       if(board.GetHorizontalFrequency() == ICrtInterface::HorizontalFrequency::KHzMulti1525 ||
          board.GetHorizontalFrequency() == ICrtInterface::HorizontalFrequency::KHz15)
       {
-        res = itemIndex == 0 ? CrtData::CrtMode::Auto : CrtData::CrtMode::Force240p;
+        static CrtData::CrtMode KHz15modes[] =
+          {
+            CrtData::CrtMode::Auto, CrtData::CrtMode::Force240p, CrtData::CrtMode::Force480p
+          };
+        res = KHz15modes[itemIndex];
       }
       mGameLinkedData.ConfigurableCrt().ConfigureForceResolution(res);
       LaunchCheck();
@@ -611,8 +615,6 @@ bool ViewController::CheckRefreshRate()
   return false;
 }
 
-
-
 bool ViewController::CheckCRTSignalType()
 {
   // CRT Signal Type choice
@@ -625,7 +627,7 @@ bool ViewController::CheckCRTSignalType()
       {
         mWindow.pushGui(new FastMenuList(mWindow, this, _("Signal"), mGameToLaunch->Name(),
                                          (int) FastMenuType::CrtSignal,
-                                         {{"RGB"},{"Composite"}}, mSignalLastChoice));
+                                         {{"RGB (SCART)"},{"Composite (SCART/RCA/JACK)"}}, mSignalLastChoice));
         return true;
       }
     }
@@ -660,7 +662,7 @@ bool ViewController::CheckCRTResolution(const EmulatorData& emulator)
         {
           mWindow.pushGui(new FastMenuList(mWindow, this, _("Game resolution"), mGameToLaunch->Name(),
                                               (int) FastMenuType::CrtResolution,
-                                              {{"auto"},{"240p"}, {"480i"}}, mResolutionLastChoice));
+                                              {{"auto"}, {"240p"}, {"480i"}}, mResolutionLastChoice));
         }
         return true;
       }
