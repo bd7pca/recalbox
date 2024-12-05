@@ -601,6 +601,7 @@ SelectorEntry<RecalboxConf::UpdateType>::List MenuProvider::GetUpdateTypeEntries
   #if defined(BETA) || defined(DEBUG)
   list.push_back({ "alpha" , RecalboxConf::UpdateType::Alpha });
   list.push_back({ "jamma" , RecalboxConf::UpdateType::Jamma });
+  list.push_back({ "rrgbd2" , RecalboxConf::UpdateType::RRGBD2 });
   #endif
 
   return list;
