@@ -30,7 +30,7 @@ def configureForCrt(emulator: Emulator, crtvideostandard="auto", crtresolutionty
 def test_given_15khz_on_dual_should_enable_retroarch_switchres():
     emulator = configureForCrt(
         Emulator(name='snes', videoMode='1920x1080', ratio='auto', emulator='libretro', core='snes9x'),
-        crtresolutiontype="progressive", crtscreentype="kHz15", crtadaptor="recalboxrgbdual")
+        crtresolutiontype="auto", crtscreentype="kHz15", crtadaptor="recalboxrgbdual")
     config_lines, core_config, pre, post = LibretroConfigCRTSwitchres().createConfigFor(emulator, "Mario.smc")
 
     assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHz15.value
@@ -38,7 +38,7 @@ def test_given_15khz_on_dual_should_enable_retroarch_switchres():
 def test_given_15khz_on_jamma_should_enable_retroarch_switchres():
     emulator = configureForCrt(
         Emulator(name='snes', videoMode='1920x1080', ratio='auto', emulator='libretro', core='snes9x'),
-        crtresolutiontype="progressive", crtscreentype="kHz15", crtadaptor="recalboxrgbjamma")
+        crtresolutiontype="auto", crtscreentype="kHz15", crtadaptor="recalboxrgbjamma")
     config_lines, core_config, pre, post = LibretroConfigCRTSwitchres().createConfigFor(emulator, "Mario.smc")
 
     assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHz15Jamma.value
@@ -46,7 +46,7 @@ def test_given_15khz_on_jamma_should_enable_retroarch_switchres():
 def test_given_dynamic_superrez_should_enable_superrez():
     emulator = configureForCrt(
         Emulator(name='snes', videoMode='1920x1080', ratio='auto', emulator='libretro', core='snes9x'),
-        crtresolutiontype="progressive", crtscreentype="kHz15", crtadaptor="recalboxrgbdual", crtsuperrez="1")
+        crtresolutiontype="auto", crtscreentype="kHz15", crtadaptor="recalboxrgbdual", crtsuperrez="1")
     config_lines, core_config, pre, post = LibretroConfigCRTSwitchres().createConfigFor(emulator, "Mario.smc")
 
     assert config_lines["crt_switch_resolution_super"] == "1"
@@ -54,7 +54,7 @@ def test_given_dynamic_superrez_should_enable_superrez():
 def test_given_native_should_enable_native():
     emulator = configureForCrt(
         Emulator(name='snes', videoMode='1920x1080', ratio='auto', emulator='libretro', core='snes9x'),
-        crtresolutiontype="progressive", crtscreentype="kHz15", crtadaptor="recalboxrgbdual", crtsuperrez="0")
+        crtresolutiontype="auto", crtscreentype="kHz15", crtadaptor="recalboxrgbdual", crtsuperrez="0")
     config_lines, core_config, pre, post = LibretroConfigCRTSwitchres().createConfigFor(emulator, "Mario.smc")
 
     assert config_lines["crt_switch_resolution_super"] == "0"
@@ -64,7 +64,7 @@ def test_given_rpi4_should_not_disable_interlaced(mocker):
 
     emulator = configureForCrt(
         Emulator(name='snes', videoMode='1920x1080', ratio='auto', emulator='libretro', core='snes9x'),
-        crtresolutiontype="progressive", crtscreentype="kHz15", crtadaptor="recalboxrgbdual", crtsuperrez="0")
+        crtresolutiontype="auto", crtscreentype="kHz15", crtadaptor="recalboxrgbdual", crtsuperrez="0")
     config_lines, core_config, pre, post = LibretroConfigCRTSwitchres().createConfigFor(emulator, "Mario.smc")
 
     assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHz15.value
@@ -244,7 +244,7 @@ def test_given_rrgb2_forced_50hz_then_should_choose_pal_mode_on_rgb():
 def test_given_forced_video_standard_should_force_snes9x_core_region():
     emulator = configureForCrt(
         Emulator(name='snes', videoMode='1920x1080', ratio='auto', emulator='libretro', core='snes9x'),
-        crtresolutiontype="progressive", crtscreentype="kHz15",  crtvideostandard="ntsc",
+        crtresolutiontype="auto", crtscreentype="kHz15",  crtvideostandard="ntsc",
         crtadaptor="recalboxrgbdual")
     config_lines, core_config, pre, post = LibretroConfigCRTSwitchres().createConfigFor(emulator, "Mario.smc")
 
@@ -252,7 +252,7 @@ def test_given_forced_video_standard_should_force_snes9x_core_region():
 
     emulator = configureForCrt(
         Emulator(name='snes', videoMode='1920x1080', ratio='auto', emulator='libretro', core='snes9x'),
-        crtresolutiontype="progressive", crtscreentype="kHz15",  crtvideostandard="pal",
+        crtresolutiontype="auto", crtscreentype="kHz15",  crtvideostandard="pal",
         crtadaptor="recalboxrgbdual")
     config_lines, core_config, pre, post = LibretroConfigCRTSwitchres().createConfigFor(emulator, "Mario.smc")
 
@@ -263,7 +263,7 @@ def test_given_forced_video_standard_should_force_snes9x_core_region():
 def test_given_jap_region_should_force_genesisplusgx_core_region():
     emulator = configureForCrt(
         Emulator(name='megadrive', videoMode='1920x1080', ratio='auto', emulator='libretro', core='genesisplusgx'),
-        crtresolutiontype="progressive", crtscreentype="kHz15",  crtvideostandard="ntsc", crtregion="jp",
+        crtresolutiontype="auto", crtscreentype="kHz15",  crtvideostandard="ntsc", crtregion="jp",
         crtadaptor="recalboxrgbdual")
     config_lines, core_config, pre, post = LibretroConfigCRTSwitchres().createConfigFor(emulator, "BareKnuckles.zip")
 
@@ -272,7 +272,7 @@ def test_given_jap_region_should_force_genesisplusgx_core_region():
 def test_given_jap_region_should_force_picodrive_core_region():
     emulator = configureForCrt(
         Emulator(name='megadrive', videoMode='1920x1080', ratio='auto', emulator='libretro', core='picodrive'),
-        crtresolutiontype="progressive", crtscreentype="kHz15",  crtvideostandard="ntsc", crtregion="jp",
+        crtresolutiontype="auto", crtscreentype="kHz15",  crtvideostandard="ntsc", crtregion="jp",
         crtadaptor="recalboxrgbdual")
     config_lines, core_config, pre, post = LibretroConfigCRTSwitchres().createConfigFor(emulator, "BareKnuckles.zip")
 
@@ -280,7 +280,7 @@ def test_given_jap_region_should_force_picodrive_core_region():
 
     emulator = configureForCrt(
         Emulator(name='megadrive', videoMode='1920x1080', ratio='auto', emulator='libretro', core='picodrive'),
-        crtresolutiontype="progressive", crtscreentype="kHz15",  crtvideostandard="ntsc", crtregion="us",
+        crtresolutiontype="auto", crtscreentype="kHz15",  crtvideostandard="ntsc", crtregion="us",
         crtadaptor="recalboxrgbdual")
     config_lines, core_config, pre, post = LibretroConfigCRTSwitchres().createConfigFor(emulator, "BareKnuckles.zip")
 
@@ -288,7 +288,7 @@ def test_given_jap_region_should_force_picodrive_core_region():
 
     emulator = configureForCrt(
         Emulator(name='megadrive', videoMode='1920x1080', ratio='auto', emulator='libretro', core='picodrive'),
-        crtresolutiontype="progressive", crtscreentype="kHz15",  crtvideostandard="pal", crtregion="eu",
+        crtresolutiontype="auto", crtscreentype="kHz15",  crtvideostandard="pal", crtregion="eu",
         crtadaptor="recalboxrgbdual")
     config_lines, core_config, pre, post = LibretroConfigCRTSwitchres().createConfigFor(emulator, "BareKnuckles.zip")
 
@@ -297,7 +297,7 @@ def test_given_jap_region_should_force_picodrive_core_region():
 def test_given_rgbjamma_then_should_force_ntsc_core_region():
     emulator = configureForCrt(
         Emulator(name='snes', videoMode='1920x1080', ratio='auto', emulator='libretro', core='snes9x'),
-        crtresolutiontype="progressive", crtscreentype="kHz15",  crtvideostandard="auto",
+        crtresolutiontype="auto", crtscreentype="kHz15",  crtvideostandard="auto",
         crtadaptor="recalboxrgbjamma")
     config_lines, core_config, pre, post = LibretroConfigCRTSwitchres().createConfigFor(emulator, "Mario.smc")
 
@@ -388,3 +388,31 @@ def test_given_480p_game_then_should_choose_240p_mode():
     config_lines, core_config, pre, post = LibretroConfigCRTSwitchres().createConfigFor(emulator, "Mario.smc")
 
     assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHz15Forced240p.value
+
+def test_given_rpi5_and_rgb_dual_2_proto1_should_disable_interlaced_on_rgb(mocker):
+    mocker.patch('configgen.crtswitchres.CRTTypes.CRTAdapter.supportsInterlaced', return_value=False, new_callable=mocker.PropertyMock)
+
+    emulator = configureForCrt(
+        Emulator(name='snes', videoMode='1920x1080', ratio='auto', emulator='libretro', core='snes9x'),
+        crtresolutiontype="480p", crtscreentype="kHz15", crtadaptor="recalboxrgbdual", crtsuperrez="0")
+    config_lines, core_config, pre, post = LibretroConfigCRTSwitchres().createConfigFor(emulator, "Mario.smc")
+
+    assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHz15.value
+    assert config_lines["crt_switch_resolution_super"] == "0"
+    assert config_lines["crt_switch_resolution_no_interlaced"] == 1
+
+def test_given_composite_and_hd_selected_should_use_composite_interlaced(mocker):
+    emulator = configureForCrt(
+        Emulator(name='snes', videoMode='1920x1080', ratio='auto', emulator='libretro', core='snes9x'),
+        crtresolutiontype="480p", crtscreentype="kHz15", crtadaptor="recalboxrgbdual2", crtsuperrez="0",
+        crtsignaltype="Composite")
+    config_lines, core_config, pre, post = LibretroConfigCRTSwitchres().createConfigFor(emulator, "Mario.smc")
+
+    assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.disabled.value
+    assert config_lines["video_fullscreen_x"] == 720
+    assert config_lines["video_fullscreen_y"] == 480
+    assert config_lines["video_scale_integer"] == '"true"'
+    assert config_lines["video_vsync"] == '"false"'
+
+    #config["aspect_ratio_index"] = '"20"'
+    #config["video_aspect_ratio"] = '"2.83"'
