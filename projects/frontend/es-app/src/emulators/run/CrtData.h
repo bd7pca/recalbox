@@ -191,16 +191,16 @@ class CrtData
      * @param emulator
      * @return
      */
-    bool GameIsHD(FileData* game, const EmulatorData& emulator) const
+    bool GameIsHD(const FileData& game, const EmulatorData& emulator) const
     {
-      bool gameIsHd = game->System().Descriptor().CrtHighResolution();
-      if(game->System().IsArcade())
+      bool gameIsHd = game.System().Descriptor().CrtHighResolution();
+      if(game.System().IsArcade())
       {
         String emu = emulator.Emulator();
         String core =  emulator.Core();
-        const ArcadeDatabase* database = game->System().ArcadeDatabases().LookupDatabase(*game, emu, core);
+        const ArcadeDatabase* database = game.System().ArcadeDatabases().LookupDatabase(game, emu, core);
         if (database != nullptr){
-          const ArcadeGame* arcade = database->LookupGame(*game);
+          const ArcadeGame* arcade = database->LookupGame(game);
           if(arcade != nullptr)
             gameIsHd |= (arcade->ScreenRotation() == RotationType::None && arcade->Height() >= 480);
         }
@@ -215,7 +215,7 @@ class CrtData
      */
     [[nodiscard]] bool MustChooseResolution(FileData* game, const EmulatorData& emulator) const
     {
-      bool gameIsHd = GameIsHD(game, emulator);
+      bool gameIsHd = GameIsHD(*game, emulator);
       if(RotationManager::IsTateOnYokoOrYokoOnTate(*game)) return false;
       // If 15Khz, the system must support high rez and the interlaced must be supported by board
       // If 31khz, the board must support 120Hz
@@ -232,7 +232,14 @@ class CrtData
      * Accessors
      */
 
-    [[nodiscard]] CrtMode GetCrtMode() const { return mCrtMode; }
+    [[nodiscard]] CrtMode GetCrtMode(const FileData& game, const EmulatorData& emulator) const {
+      if(GameIsHD(game, emulator) && !mForceResolutionConfigured && ! Board::Instance().CrtBoard().HasInterlacedSupport()){
+        // Not configured and no interlaced and game is hd, we force 240p
+        return CrtMode::Force240p;
+      }
+      return mCrtMode;
+    }
+
     [[nodiscard]] CrtSignal GetCrtSignal() const { return mCrtSignal; }
     [[nodiscard]] CrtScanlines Scanlines(const SystemData& system) const
     {
