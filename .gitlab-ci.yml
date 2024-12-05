@@ -229,6 +229,9 @@ appimage-amd64:
       if echo "${CI_COMMIT_TAG:-""}" | grep -qi "jamma";then
         sed -i "s/^updates.type=.*/updates.type=jamma/g" package/recalbox-system/*/recalbox.conf
       fi
+      if echo "${CI_COMMIT_TAG:-""}" | grep -qi "rrgbd2";then
+        sed -i "s/^updates.type=.*/updates.type=rrgbd2/g" package/recalbox-system/*/recalbox.conf
+      fi
     # Build
     - WORKDIR="$(pwd)" CCACHE="true" OUTPUTDIR="$(pwd)/output"
     - mkdir -p ${OUTPUTDIR}
@@ -366,6 +369,20 @@ release patron:
     BUCKET: recalbox-archive-patron
   environment:
     name: patron/${CI_COMMIT_REF_SLUG}
+    
+release rrgbd2:
+  <<: *release_definition
+  only:
+    refs:
+      - tags
+    variables:
+      - $CI_COMMIT_TAG =~ /rrgbd2/i
+  when: manual
+  variables:
+    DEPLOY_TYPE: review
+    BUCKET: recalbox-archive-rrgbd2
+  environment:
+    name: rrgbd2/${CI_COMMIT_REF_SLUG}
 
 release branch:
   <<: *release_definition
