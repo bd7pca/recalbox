@@ -2,6 +2,8 @@ import typing
 from dataclasses import dataclass
 from enum import Enum, StrEnum
 
+from configgen.utils.architecture import Architecture
+
 
 class CRTSuperRez(StrEnum):
     dynamic = "1"
@@ -54,6 +56,14 @@ class CRTAdapter(StrEnum):
         if len(value) > 0:
             return CRTAdapter.OTHER
         return CRTAdapter.NONE
+
+    def supportsInterlaced(self):
+        if self == CRTAdapter.RECALBOXRGBDUAL2:
+            import os.path
+            return not os.path.isfile("/sys/firmware/devicetree/base/recalboxrgbdual2/avoid_interlaced")
+        else:
+            return not Architecture().isPi5
+
 
 class CRTScanlines(StrEnum):
     LIGHT = "light"
@@ -113,7 +123,9 @@ class RetroarchScreenTypeIndex(Enum):
     kHzTriFreq = 5
     kHz31at120 = 6
     kHz15Jamma = 7
-
+    kHz15Forced240p = 8
+    PAL = 9
+    NTSC = 10
 
 class CRTResolutionType(StrEnum):
     Auto = "auto"
@@ -131,6 +143,7 @@ class CRTResolutionType(StrEnum):
 class CRTSignalType(StrEnum):
     RGB = "RGB"
     Composite = "Composite"
+    Auto = "auto"
 
     @classmethod
     def fromString(cls, value: str):
