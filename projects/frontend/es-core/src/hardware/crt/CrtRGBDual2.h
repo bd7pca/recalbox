@@ -66,6 +66,9 @@ class CrtRGBDual2 : public ICrtInterface
     //! Get 50hz switch state
     [[nodiscard]] bool MustForce50Hz() const override { return GetRGBDual50hzSwitchState(); }
 
+    //! Get 31kHz switch state
+    [[nodiscard]] bool MustForce31kHz() const override { return GetRGBDual31khzSwitchState(); }
+
     //! The comment is here to tell you that the name will be returned bby this methode named Name()
     [[nodiscard]] std::string& Name() const override { static std::string adapterString("Recalbox RGB Dual 2"); return adapterString; }
 
