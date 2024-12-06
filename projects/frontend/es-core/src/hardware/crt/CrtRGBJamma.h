@@ -56,6 +56,3 @@ class CrtRGBJamma : public ICrtInterface
     static constexpr const char* vgaCard1Connected = "/sys/class/drm/card1-VGA-1/status";
     static constexpr const char* vgaCard2Connected = "/sys/class/drm/card2-VGA-1/status";
 };
-
-
-

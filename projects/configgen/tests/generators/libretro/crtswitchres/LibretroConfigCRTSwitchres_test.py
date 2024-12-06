@@ -403,6 +403,3 @@ def test_given_composite_and_hd_selected_should_use_composite_interlaced(mocker)
     assert config_lines["video_fullscreen_y"] == 480
     assert config_lines["video_scale_integer"] == '"true"'
     assert config_lines["video_vsync"] == '"false"'
-
-    #config["aspect_ratio_index"] = '"20"'
-    #config["video_aspect_ratio"] = '"2.83"'

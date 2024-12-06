@@ -68,7 +68,7 @@ if isCRTLoaded; then
     # Disable HDMI output
     log_info "Recalbox RGB Dual detected, disabling HDMI connectors"
     disableHDMIConnectors
-    if isRecalboxRGBDUAL2Installed; then
+    if isRecalboxRGBDUAL2Loaded; then
       # Need to enable video here or no boot video
       bash /recalbox/scripts/recalboxrgbdual2-utils.sh "video" "default"
     fi
@@ -106,7 +106,7 @@ while ! isScreenConnected; do
     if isCRTLoaded && rrgbdHDMIPriority; then
       log_info "No hdmi found, reenabling dpi";
       enableDPIConnectors;
-      if isRecalboxRGBDUAL2Installed; then
+      if isRecalboxRGBDUAL2Loaded; then
         log_info "Enabling rgbdual 2 default video";
         bash /recalbox/scripts/recalboxrgbdual2-utils.sh "video" "default"
       fi
