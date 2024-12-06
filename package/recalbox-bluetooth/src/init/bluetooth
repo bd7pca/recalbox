@@ -37,10 +37,6 @@ start_bluetoothd() {
   ( /recalbox/scripts/bluetooth/bluetoothcontrollers.sh ) &
 }
 
-start_bluetooth_agent() {
-  start-stop-daemon -S -q -m -p /var/run/bt-agent.pid -b --exec /recalbox/scripts/bluetooth/recalbox-bluetooth-agent --
-}
-
 start_bluetooth_autopair() {
   start-stop-daemon -S -q -m -p /var/run/bt-autopair.pid -b --exec /recalbox/scripts/bluetooth/autopair --
 }
@@ -51,13 +47,11 @@ case "$1" in
     enabled="$($systemsetting  -command load -key controllers.bluetooth.enabled -default 1)"
     if [ "$enabled" = "1" ];then
       start_bluetoothd
-      start_bluetooth_agent
       start_bluetooth_autopair
     fi
   ;;
   stop)
     start-stop-daemon -K -q -p /ver/run/bt-autopair.pid
-    start-stop-daemon -K -q -p /ver/run/bt-agent.pid
     start-stop-daemon -K -q -p /var/run/bluetoothd.pid
   ;;
   restart|reload)

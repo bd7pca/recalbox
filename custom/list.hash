@@ -6,12 +6,15 @@
 
 ++++++++++++++++++++++++++++++++  package/heimdal/0002-cf-largefile.m4-Fix-build-with-autoconf-2.72.patch
 ++++++++++++++++++++++++++++++++  package/spirv-llvm-translator/Config.in
+--------------------------------  package/bluez5_utils/0001-configure.ac-Fix-disable-cups.patch
+--------------------------------  package/bluez5_utils/0002-configure.ac-fix-sixaxis-build-without-tools.patch
 --------------------------------  package/wlroots/0001-Add-feature-macros-to-more-C-files-.patch
 4c323a0fc6461ab2af66e1282fe4585a  linux/Config.in
 cb5b6a8c509a930d8e9815f97855613b  linux/linux.mk
 e18acb2d94df50bf67ca15ebc33ef590  package/Config.in
 c17b2548c35cffbd487ade70e272015c  package/bcm2835/Config.in
 5a9deb88e7e597a746ee333e858caaca  package/binutils/binutils.mk
+62255bb520c60a3864a16c6e9fb3940b  package/bluez5_utils/bluez5_utils.hash
 da90ab5754ec8fcf94fb0dc8048ef344  package/bluez5_utils/bluez5_utils.mk
 139c28fb0a041898208f176f918bf135  package/dhcpcd/dhcpcd.mk
 c445390118f5d058dd372a8b2beb25a8  package/dropbear/S50dropbear
