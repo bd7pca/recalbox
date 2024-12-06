@@ -308,9 +308,9 @@ bool Renderer::Initialize(int w, int h)
   mVirtualViewportSize.Set(mViewportSize.x(), mViewportSize.y());
   mVirtualViewportSizeFloat.Set((float)mViewportSize.x(), (float)mViewportSize.y());
 
-  double scaledWidth = 1;
+  double scaledWidth = mViewportSize.x();
   if(RecalboxConf::Instance().GetESForce43())
-    scaledWidth = mViewportSize.y() * 1.333333334;
+    scaledWidth =  (float)mViewportSize.y() * 1.333333334f;
   if(isCrt)
   {
     if(Board::Instance().CrtBoard().HasWideScreenSupport() && CrtConf::Instance().GetSystemCRTWideScreen())

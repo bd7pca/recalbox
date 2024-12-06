@@ -124,6 +124,12 @@ class ICrtInterface
     virtual bool MustForce50Hz() const = 0;
 
     /*!
+     * @brief Check if the adapter force 31kHz mode
+     * @return True if the adapter force 50hz mode, otherwize automatic mode
+     */
+    virtual bool MustForce31kHz() const { return false;};
+
+    /*!
      * @brief Returns the name of the adapter
      * @return the name of the adapter
      */

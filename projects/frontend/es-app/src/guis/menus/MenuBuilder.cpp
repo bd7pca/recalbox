@@ -141,6 +141,7 @@ bool MenuBuilder::EvaluateIdentifier(const String& identifier)
     { "hardware.crt"           , [](MenuBuilder* This) { return This->mResolver.HasCrt(); } },
     { "hardware.jamma"         , [](MenuBuilder* This) { return This->mResolver.HasJamma(); } },
     { "hardware.rrgbd"         , [](MenuBuilder* This) { return This->mResolver.HasRRGBD(); } },
+    { "hardware.rrgbd2"        , [](MenuBuilder* This) { return This->mResolver.HasRRGBD2(); } },
     { "display.overscan"       , [](MenuBuilder* This) { return This->mResolver.HasCrt() && !This->mResolver.HasJamma(); } },
     { "display.tate"           , [](MenuBuilder* This) { return This->mResolver.IsTate(); } },
     { "display.tateright"      , [](MenuBuilder* This) { return This->mResolver.IsTateRight(); } },
@@ -342,6 +343,7 @@ bool MenuBuilder::AddCustomSubMenu(const InheritableContext& itemContext, const 
     case MenuContainerType::Update:
     case MenuContainerType::Controllers:
     case MenuContainerType::Crt:
+    case MenuContainerType::RGBDual2:
     case MenuContainerType::UI:
     case MenuContainerType::Screensaver:
     case MenuContainerType::Theme:
@@ -709,27 +711,41 @@ void MenuBuilder::AddItem(const InheritableContext& context, const ItemDefinitio
     case MenuItemType::PerSystemShaders: { AddList(context, item, MenuDataProvider::GetShadersEntries(), mConf.GetSystemShaders(*Context().System()), String("none"), defaultGrayed); break; }
     case MenuItemType::BootloaderUpdate: { AddAction(context, item, true, defaultGrayed); break; }
     case MenuItemType::CrtAdapter: { AddList<CrtAdapterType>(context, item, MenuDataProvider::GetDacEntries(), mResolver.HasRRGBD() ? CrtAdapterType::RGBDual : CrtConf::Instance().GetSystemCRT(), CrtAdapterType::None, defaultGrayed); break; }
-    case MenuItemType::CrtMenuResolution: { AddList<String>(context, item, MenuDataProvider::GetEsResolutionEntries(), mCrtConf.GetSystemCRTResolution(), "0", defaultGrayed); break; }
+    case MenuItemType::CrtMenuResolution: { AddList<String>(context, item, MenuDataProvider::GetEsResolutionEntries(), mCrtConf.GetSystemCRTResolution(), mCrtConf.GetSystemCRTResolutionDefault(), defaultGrayed); break; }
     case MenuItemType::CrtScreenType:
     {
       // Polymorphic item
-      if (mResolver.HasJamma()) AddList<ICrtInterface::HorizontalFrequency>(context, item, MenuDataProvider::GetHorizontalOutputFrequency(), Board::Instance().CrtBoard().GetHorizontalFrequency(), ICrtInterface::HorizontalFrequency::KHz15, false);
+      if (mResolver.HasJamma() || mResolver.HasRRGBD2()) AddList<ICrtInterface::HorizontalFrequency>(context, item, MenuDataProvider::GetHorizontalOutputFrequency(), Board::Instance().CrtBoard().GetHorizontalFrequency(), ICrtInterface::HorizontalFrequency::KHz15, false);
       else AddText(context, item, ICrtInterface::HorizontalFrequencyToHumanReadable(Board::Instance().CrtBoard().GetHorizontalFrequency()));
       break;
     }
     case MenuItemType::CrtForce50hz:
     {
-      String result(Board::Instance().CrtBoard().MustForce50Hz() ? _("ON") : _("OFF")); result.Append(' ').Append(_("(Hardware managed)"));
-      if (Board::Instance().CrtBoard().HasForced50hzSupport()) AddText(context, item, result);
+        String result(Board::Instance().CrtBoard().MustForce50Hz() ? _("ON") : _("OFF"));
+        if (Board::Instance().CrtBoard().HasForced50hzSupport()) AddText(context,item, result);
+        break;
+    }
+    case MenuItemType::CrtForce31kHz:
+    {
+      String result(Board::Instance().CrtBoard().MustForce31kHz() ? _("ON") : _("OFF"));
+      if (Board::Instance().CrtBoard().HasForced50hzSupport()) AddText(context,item, result);
+      break;
+    }
+    case MenuItemType::CrtForceComposite:
+    {
+      String result(Board::Instance().CrtBoard().MustForce31kHz() ? _("ON") : _("OFF"));
+      if (Board::Instance().CrtBoard().HasForced50hzSupport()) AddText(context,item, result);
       break;
     }
     case MenuItemType::CrtHDMIPriority: { AddSwitch(context, item, mCrtConf.GetSystemCRTForceHDMI(), defaultGrayed); break; }
     case MenuItemType::CrtSelectRefreshAtLaunch: { AddSwitch(context, item, mCrtConf.GetSystemCRTGameRegionSelect(), defaultGrayed); break; }
     case MenuItemType::CrtSelectResolutionAtLaunch: { AddSwitch(context, item, mCrtConf.GetSystemCRTGameResolutionSelect(), defaultGrayed); break; }
-    case MenuItemType::CrtSuperrezMultiplier: { AddList<String>(context, item, MenuDataProvider::GetSuperRezEntries(), mCrtConf.GetSystemCRTSuperrez(), "1920",  defaultGrayed); break; }
+    case MenuItemType::CrtSuperrezMultiplier: { AddList<String>(context, item, MenuDataProvider::GetSuperRezEntries(), mCrtConf.GetSystemCRTSuperrez(), mCrtConf.GetSystemCRTSuperrezDefault(),  defaultGrayed); break; }
     case MenuItemType::CrtForceJack: { AddSwitch(context, item, mCrtConf.GetSystemCRTForceJack(), defaultGrayed); break; }
     case MenuItemType::CrtScanline240in480: { AddList<CrtScanlines>(context, item, MenuDataProvider::GetScanlinesEntries(), mCrtConf.GetSystemCRTScanlines31kHz(), CrtScanlines::None, Board::Instance().CrtBoard().GetHorizontalFrequency() < ICrtInterface::HorizontalFrequency::KHz31); break;}
     case MenuItemType::CrtDemo240: { AddSwitch(context, item, mCrtConf.GetSystemCRTRunDemoIn240pOn31kHz(), Board::Instance().CrtBoard().GetHorizontalFrequency() < ICrtInterface::HorizontalFrequency::KHz31); break; }
+    case MenuItemType::CrtWideScreen: { AddSwitch(context, item, mCrtConf.GetSystemCRTWideScreen(), defaultGrayed); break; }
+    case MenuItemType::CrtSelectSignalAtLaunch: { AddSwitch(context, item, mCrtConf.GetSystemCRTSignalSelect(), defaultGrayed); break; }
     case MenuItemType::JammaSound: { AddList<String>(context, item, { { "JACK/MONO", "0" }, { "JACK/PINS", "1" } }, CrtConf::Instance().GetSystemCRTJammaAmpDisable() ? "1" : "0", "0", defaultGrayed); break; }
     case MenuItemType::JammaAmpBoost: { AddList<String>(context, item, { { "default", "0" }, { "+6dB", "1" }, { "+12dB", "2" }, { "+16dB", "3" } }, CrtConf::Instance().GetSystemCRTJammaMonoAmpBoost(), "0", defaultGrayed); break;}
     case MenuItemType::JammaPanelType: { AddList<String>(context, item, { { "2 buttons", "2" }, { "3 buttons", "3" }, { "4 buttons", "4" }, { "5 buttons", "5" }, { "6 buttons", "6" } }, CrtConf::Instance().GetSystemCRTJammaPanelButtons(), "2", defaultGrayed); break; }
