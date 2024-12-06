@@ -65,6 +65,8 @@ RRGBDUAL_31KHZ_LASTBOOT="/boot/crt/.stamprrgbdual31khz"
 RRGBDUAL_FORCE_HDMI="/boot/crt/.stamphdmiforced"
 RRGBDUAL_CURRENT_VIDEO_CONFIG="/boot/crt/.currentvideoconfig"
 
+RRGBDUAL2_LASTBOOT="/boot/crt/.stamprrgbdual2"
+
 source /recalbox/scripts/recalbox-utils.sh
 
 MIGRATIONS_FILE="/boot/crt/.migrations"
@@ -185,6 +187,8 @@ function rrgbd31kHzAlreadyInstalled {
 function rrgbd31kHzSwitchIsOn {
     [ "$(cat ${SWITCH_31KHZ_FILE})" == "0" ]
 }
+
+
 
 function migrationDone {
     mount -o remount,rw /boot
@@ -322,6 +326,11 @@ function manageHDMIPriority {
     fi
 }
 
+function isRecalboxRGBDUAL2Installed {
+    [ -f "${RRGBDUAL2_LASTBOOT}" ]
+}
+
+
 if test "$1" == "start"; then
 
     rmTimings
@@ -345,7 +354,8 @@ if test "$1" == "start"; then
         mount -o remount,ro /boot
     fi
 
-    if isRecalboxRGBDUAL2Plugged; then
+    # RRGBD2
+    if isRecalboxRGBDUAL2Loaded; then
       runMigrations
       if ! isRecalboxRGBDUAL2Installed; then
         recallog -s "S13crt" -t "CRT" "Processing Recalbox RGB Dual 2 automatic installation."
@@ -355,17 +365,13 @@ if test "$1" == "start"; then
         configure_kodi
         mount -o remount,rw /boot
         echo -e "${CONFIG_CONTENT["recalboxrgbdual2-proto1"]}" > ${CRT_DAC_FILE}
+        touch "${RRGBDUAL2_LASTBOOT}"
         mount -o remount,ro /boot
         manageHDMIPriority
         # May Reboot
         configure_case
-        reboot
-      fi
-      mount -o remount,rw / && mkdir -p /config && mount -t configfs none /config && mount -o remount,ro /
-      if ! forceComposite; then
-        dtoverlay recalboxrgbdual2-video dpi
-      else
-        dtoverlay recalboxrgbdual2-video vec
+        # no need to reboot because dtbo already loaded by S03recalbox-official-harware-detector
+        #reboot
       fi
       exit 0
     fi
