@@ -503,6 +503,9 @@ class MainRunner
     //! Has an RGB Dual adapter
     [[nodiscard]] bool HasRRGBD() const final { return Board::Instance().CrtBoard().GetCrtAdapter() == CrtAdapterType::RGBDual; }
 
+    //! Has an RGB Dual 2 adapter
+    [[nodiscard]] bool HasRRGBD2() const final { return Board::Instance().CrtBoard().GetCrtAdapter() == CrtAdapterType::RGBDual2; }
+
     //! Has a CRT adapter active?
     [[nodiscard]] bool HasJamma() const final { return Board::Instance().CrtBoard().GetCrtAdapter() == CrtAdapterType::RGBJamma; }
 

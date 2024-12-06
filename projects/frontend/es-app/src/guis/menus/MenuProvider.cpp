@@ -1407,8 +1407,10 @@ void MenuProvider::MenuSwitchChanged(const ItemSwitch& item, bool& value, int id
     case MenuItemType::JammaDualJoystick: mCrtConf.SetSystemCRTJammaDualJoysticks(value).Save(); break;
     case MenuItemType::JammaPinE27: mCrtConf.SetSystemCRTJammaButtonsOnJamma(value ? "5" : "6").Save(); break;
     case MenuItemType::CrtHDMIPriority: mCrtConf.SetSystemCRTForceHDMI(value).Save(); break;
+    case MenuItemType::CrtWideScreen: mCrtConf.SetSystemCRTWideScreen(value).Save(); break;
     case MenuItemType::CrtSelectRefreshAtLaunch: mCrtConf.SetSystemCRTGameRegionSelect(value).Save(); break;
     case MenuItemType::CrtSelectResolutionAtLaunch: mCrtConf.SetSystemCRTGameResolutionSelect(value).Save(); break;
+    case MenuItemType::CrtSelectSignalAtLaunch: mCrtConf.SetSystemCRTSignalSelect(value).Save(); break;
     case MenuItemType::CrtForceJack: mCrtConf.SetSystemCRTForceJack(value).Save(); break;
     case MenuItemType::CrtDemo240: mCrtConf.SetSystemCRTRunDemoIn240pOn31kHz(value).Save(); break;
     case MenuItemType::CrtReducedLantency: mConf.SetGlobalReduceLatency(value).Save(); break;

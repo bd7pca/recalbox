@@ -56,7 +56,7 @@
 		<!--
             CRT/JAMMA
         -->
-    	<menu id="Crt" icon="RRGBD" caption="RECALBOX RGB DUAL SETTINGS" altCaptionIf="jamma;RECALBOX RGB JAMMA SETTINGS" if="crt and !bartop" help="Recalbox RGB Dual/Jamma options and configuration.">
+		<menu id="Crt" icon="RRGBD" caption="RECALBOX RGB DUAL SETTINGS" altCaptionIf="jamma;RECALBOX RGB JAMMA SETTINGS" if="crt and !bartop and !rrgbd2" help="Recalbox RGB Dual/Jamma options and configuration.">
 			<item id="CrtAdapter" caption="CRT ADAPTER" help="Enable RGB output for VGA666, PI2SCART, RGBPI." />
 			<item id="CrtMenuResolution" caption="MENU RESOLUTION" help="Select Recalbox's interface resolution. 480i is recommended for better details." />
 			<item id="CrtScreenType" caption="SCREEN TYPE" help="Select the type of your screen. If you don't know what you are doing, do not change this value." />
@@ -88,7 +88,31 @@
 			<item id="CrtReducedLantency" caption="REDUCED LATENCY (EXPERIMENTAL)" help="Configure emulators to reduce latency." />
 			<item id="CrtRunAhead" caption="RUN AHEAD (EXPERIMENTAL)" help="Use run ahead to reduce latency. Can have undesired effect on some emulators." />
 			<item id="CrtScreenCalibration" caption="SCREEN CALIBRATION (COMING SOON)" help="Calibrate horizontal geometry (experimental feature)" />
-    	</menu>
+		</menu>
+		<!--
+			RGB DUAL 2
+		-->
+		<menu id="RGBDual2" icon="RRGBD" caption="RECALBOX RGB DUAL 2 SETTINGS" if="rrgbd2 and !bartop" help="Recalbox RGB Dual 2 options and configuration.">
+			<item id="CrtMenuResolution" relaunch="true" caption="MENU RESOLUTION" help="Select Recalbox's interface resolution." />
+			<item id="CrtScreenType" reboot="true" caption="SCREEN TYPE" help="Select the type of your screen. If you don't know what you are doing, do not change this value." />
+			<item id="CrtWideScreen" relaunch="true" caption="16/9 CRT TV" help="Check if you have 16/9 CRT TV." />
+			<item id="CrtHDMIPriority" caption="PRIORITY TO HDMI" help="When a HDMI cable is connected, use HDMI output in priority." />
+			<item id="CrtSelectSignalAtLaunch" caption="SELECT SIGNAL (RGB/COMPOSITE) AT LAUNCH" help="Let you choice between RGB Signal and composite signal at launch, for compatible systems." />
+			<item id="CrtSelectResolutionAtLaunch" caption="SELECT GAME RESOLUTION AT LAUNCH" help="Let you choice between 240p, 480i, or 480p at launch, for compatible systems." />
+			<item id="CrtSelectRefreshAtLaunch" caption="SELECT GAME REFRESH RATE AT LAUNCH" help="Let you choice between 50Hz and 60Hz at launch, for compatible systems." />
+			<header caption="DIP SWITCHES"/>
+			<item id="CrtForce50hz"  caption="FORCED 50HZ" />
+			<item id="CrtForce31kHz"  caption="FORCED 31kHz" />
+			<item id="CrtForceComposite"  caption="FORCED COMPOSITE" />
+			<header caption="31 KHZ" />
+			<item id="CrtScanline240in480" caption="SCANLINES FOR 240P GAMES IN 480" help="Add scanlines when running games in 480p on 31kHz screen." grayedHelp="You're not in 31khz mode" />
+			<item id="CrtDemo240" caption="RUN DEMOS IN 240P@120" help="Run the demos in 240p resolution on you 31kHz monitor." grayedHelp="You're not in 31khz mode" />
+			<header caption="ADVANCED" />
+			<item id="CrtSuperrezMultiplier" caption="SUPERREZ MULTIPLIER" help="Superrez can increase image quality depending on your CRT." />
+			<header caption="EXPERIMENTAL" />
+			<item id="CrtReducedLantency" caption="REDUCED LATENCY (EXPERIMENTAL)" help="Configure emulators to reduce latency." />
+			<item id="CrtRunAhead" caption="RUN AHEAD (EXPERIMENTAL)" help="Use run ahead to reduce latency. Can have undesired effect on some emulators." />
+		</menu>
 		<!--
             USER INTERFACE
         -->
@@ -172,7 +196,7 @@
 			<item id="ShaderSet" caption="SHADERS SET"  if="!crt" help="Shaders are like filters for the game rendering. You can select a shader set here, which is a collection of shaders selected for each system. You can also change the shader within the game with HOTKEY + L2 or HOTKEY + R2." />
 			<item id="AdvancedShaders" caption="ADVANCED SHADERS" if="!crt" help="Shaders are like filters for the game rendering. You can select a raw shader file here. This setting may be overloaded by shaderset if not definied to 'none'." />
 			<item id="HDMode" caption="HD MODE" if="!crt and (pcboard or pi5board)" help="Improves resolution on compatible 3d emulators. May have an impact on performance. (Dreamcast, Naomi, Atomiswave, Playstation, Saturn)" />
-			<item id="WideScreen" caption="WIDESCREEN (16/9)" if="!crt and (pcboard or pi5board or pi4board)" help="Enables 16:9 hacks for compatible emulators. May have an impact on performance. (Dreamcast, Naomi, Atomiswave, Snes, Megadrive)" />
+			<item id="WideScreen" caption="WIDESCREEN (16/9)" if="(!crt or rrgbd2) and (pcboard or pi5board or pi4board)" help="Enables 16:9 hacks for compatible emulators. May have an impact on performance. (Dreamcast, Naomi, Atomiswave, Snes, Megadrive)" />
 			<item id="VulkanDriver" caption="ENABLE VULKAN DRIVER" if="vulkan" help="Enable vulkan driver when available. Enabled by default on RPi4, RPi5, and PC. Set on OFF if Dreamcast, Naomi or Atomiswave stop running." />
 			<header caption="RETROACHIEVEMENTS SETTINGS" />
 			<item id="Retroachievements" caption="RETROACHIEVEMENTS" help="Enable or disable RetroAchievements in games." />
