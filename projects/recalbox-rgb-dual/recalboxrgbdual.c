@@ -15,6 +15,8 @@
 #include <linux/platform_device.h>
 #include <linux/gpio/consumer.h>
 #include <linux/of.h>
+#include <linux/kthread.h>
+#include <linux/delay.h>
 
 #include <video/display_timing.h>
 #include <video/of_display_timing.h>
@@ -82,6 +84,7 @@ static struct sconfig {
   struct gpiodesc gpioOutJackComp;
   enum HatReference current_hat;
   enum ScreenType screentype;
+  struct task_struct *config_thread;
   int desktop_res;
   bool widescreen;
   bool avoid_interlaced;
@@ -480,6 +483,9 @@ static int dpidac_load_config(const char *configfile) {
           if (strcmp(optionname, "options.video.widescreen") == 0 && currentHatIsRecalbox()) {
             printk(KERN_INFO "[RECALBOXRGBDUAL]: screen : setting widescreen to %d\n", optionvalue);
             config.widescreen = optionvalue == 1;
+            if(config.gpioOutWideScreen.gpio) {
+              gpiod_set_value_cansleep(config.gpioOutWideScreen.gpio, config.widescreen);
+            }
           }
           for(modeId = 0; modeId < ModeCount; modeId++){
             sprintf(optionbuffer, "mode.offset.%s.verticaloffset", ModeNames[modeId]);
@@ -683,6 +689,14 @@ static const struct drm_bridge_funcs dpidac_bridge_funcs = {
     .attach        = dpidac_attach,
 };
 
+static int watch_configuration(void *idx) {
+  while (!kthread_should_stop()) {
+    usleep_range(2000000, 5000000);
+    // Read file
+    dpidac_load_config(config_path);
+  }
+  return 0;
+}
 
 static int dpidac_probe(struct platform_device *pdev) {
   struct dpidac *vga;
@@ -747,7 +761,15 @@ static int dpidac_probe(struct platform_device *pdev) {
   } else if(rgbdual2 == 1) {
     config.current_hat = RecalboxRGBDual2;
     dpidac_load_config(config_path);
-
+    int idx = 0;
+    config.config_thread = kthread_create(watch_configuration, &idx, "kthread_recalboxrgbdual_cfg");
+    printk(KERN_INFO "[RECALBOXRGBDUAL]: setting configuration thread\n");
+    if (config.config_thread != NULL) {
+      wake_up_process(config.config_thread);
+      printk(KERN_INFO "[RECALBOXRGBDUAL]: kthread_recalboxrgbdual_cfg is running\n");
+    } else {
+      printk(KERN_ERR "[RECALBOXRGBDUAL]: kthread kthread_recalboxrgbdual_cfg could not be created\n");
+    }
     // OUTs
     /* Switch RGB Blanking */
     config.gpioOutRGBBlanking.gpio = devm_gpiod_get_index_optional(&(pdev->dev), "control", 0, GPIOD_OUT_LOW);
@@ -853,6 +875,10 @@ static int dpidac_probe(struct platform_device *pdev) {
 }
 
 static int dpidac_remove(struct platform_device *pdev) {
+  if (kthread_stop(config.config_thread)) {
+    printk("[RECALBOXRGBDUAL]: can't stop config thread");
+  }
+
   struct dpidac *vga = platform_get_drvdata(pdev);
   drm_bridge_remove(&vga->bridge);
 
