@@ -300,7 +300,7 @@ function isRecalboxRGBDUAL2Plugged {
   test -f "/tmp/recalboxhardware/recalboxrgbdual2-proto1"
 }
 
-function isRecalboxRGBDUAL2Installed {
+function isRecalboxRGBDUAL2Loaded {
   test -d "/sys/bus/platform/devices/recalboxrgbdual2"
 }
 
