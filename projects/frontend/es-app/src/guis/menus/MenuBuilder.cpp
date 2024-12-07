@@ -502,7 +502,7 @@ void MenuBuilder::AddItem(const ItemDefinition& item)
     case MenuItemType::CrtScreenType:
     {
       // Polymorphic item
-      if (mResolver.HasJamma() || mResolver.HasRRGBD2()) AddList<ICrtInterface::HorizontalFrequency>(item, mProvider.GetHorizontalOutputFrequency(), Board::Instance().CrtBoard().GetHorizontalFrequency(), ICrtInterface::HorizontalFrequency::KHz15, false);
+      if (mResolver.HasJamma() || mResolver.HasRRGBD2()) AddList<ICrtInterface::HorizontalFrequency>(item, mProvider.GetHorizontalOutputFrequency(), Board::Instance().CrtBoard().GetHorizontalFrequency(), ICrtInterface::HorizontalFrequency::Auto, false);
       else AddText(item, ICrtInterface::HorizontalFrequencyToHumanReadable(Board::Instance().CrtBoard().GetHorizontalFrequency()));
       break;
     }
