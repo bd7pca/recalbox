@@ -41,7 +41,6 @@ class MainRunner
   , private IRomFolderChangeNotification
   , private IPatreonNotification
   , private IRemotePlaylistNotification
-  , private ILongExecution<USBInitialization, bool>
   , public ISdl2EventNotifier
   , public ISpecialGlobalAction
   , public IBiosScanReporting

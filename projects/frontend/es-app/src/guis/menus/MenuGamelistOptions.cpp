@@ -4,7 +4,6 @@
 #include "views/gamelist/ArcadeGameListView.h"
 #include "guis/menus/vault/MenuArcade.h"
 #include "MenuProvider.h"
-#include "MenuArcade.h"
 #include "MenuSearchLicenceSelector.h"
 #include <guis/GuiSearch.h>
 #include <MainRunner.h>
