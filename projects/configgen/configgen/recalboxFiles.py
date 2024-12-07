@@ -52,6 +52,7 @@ recalboxBins =\
     'simcoupe'    : '/usr/bin/simcoupe',
     'solarus'     : '/usr/bin/solarus-run',
     'supermodel'  : '/usr/bin/supermodel',
+    'supermodel-next'  : '/usr/bin/supermodel-next',
     'ti99sim'     : '/usr/bin/ti99sim/ti99sim-sdl',
     'vice'        : '/usr/bin/x64',
     'xroar'       : '/usr/bin/xroar',
@@ -173,6 +174,9 @@ pisnesConfigFile = pisnesRootFolder + '/snes9x.cfg'
 supermodelRooFolder = CONF + '/model3'
 supermodelConfigFile = supermodelRooFolder + '/ConfigModel3.ini'
 supermodelControlsIni = supermodelRooFolder + '/Supermodel.ini'
+
+supermodelRooFolder = CONF + '/supermodel'
+supermodelConfigFile = supermodelRooFolder + '/Supermodel.ini'
 
 crtFilesRootFolder = '/recalbox/system/configs/crt/'
 crtUserFilesRootFolder = '/recalbox/share/system/configs/crt/'

@@ -109,6 +109,10 @@ def getGenerator(emulator):
         module = __import__("configgen.generators.supermodel.supermodelGenerator", fromlist=["SupermodelGenerator"])
         generatorClass = getattr(module, "SupermodelGenerator")
         return generatorClass()
+    elif emulator == "supermodel-next":
+        module = __import__("configgen.generators.supermodelnext.supermodelnextGenerator", fromlist=["SupermodelnextGenerator"])
+        generatorClass = getattr(module, "SupermodelnextGenerator")
+        return generatorClass()
     elif emulator == "xroar":
         module = __import__("configgen.generators.xroar.xroarGenerator", fromlist=["XroarGenerator"])
         generatorClass = getattr(module, "XroarGenerator")
