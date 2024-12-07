@@ -76,7 +76,7 @@ static enum ScreenType {
 static struct sconfig {
   struct gpiodesc gpioIn50Hz;
   struct gpiodesc gpioIn31kHz;
-  struct gpiodesc gpioIngpioOutComposite;
+  struct gpiodesc gpioInComposite;
   struct gpiodesc gpioOutDacEnable;
   struct gpiodesc gpioOutRGBBlanking;
   struct gpiodesc gpioOutWideScreen;
@@ -568,7 +568,7 @@ static int dpidac_get_modes(struct drm_connector *connector) {
         default_res = 240;
     }
     // 31khz modes
-    if ((config.screentype == Auto && config.gpioIn31kHz.gpio_state == 0)
+    if (config.gpioIn31kHz.gpio_state == 0 && (config.screentype == Auto || config.screentype == KHz15)
         || config.screentype == KHzTriFreq
         || config.screentype == KHzMulti1531
         || config.screentype == KHz31) {
@@ -591,7 +591,7 @@ static int dpidac_get_modes(struct drm_connector *connector) {
     }
 
     // 15kHz modes (avoided only on 31kHz only screens
-    if(config.screentype != KHz31 && !(config.screentype == Auto && config.gpioIn31kHz.gpio_state == 0)) {
+    if(config.screentype != KHz31 && !((config.screentype == Auto || config.screentype == KHz15) && config.gpioIn31kHz.gpio_state == 0)) {
       if (config.gpioIn50Hz.gpio_state == 0) {
         // 50hz
         printk(KERN_INFO "[RECALBOXRGBDUAL]: only 50Hz modes will be available\n");
@@ -847,21 +847,21 @@ static int dpidac_probe(struct platform_device *pdev) {
       gpiod_export(config.gpioIn31kHz.gpio, false);
       gpiod_export_link(&pdev->dev, "dipswitch-31khz", config.gpioIn31kHz.gpio);
     }
-    /* Switch 31kHz */
-    config.gpioIngpioOutComposite.gpio = devm_gpiod_get_index(&(pdev->dev), "pca", 4, GPIOD_IN);
-    if (IS_ERR(config.gpioIngpioOutComposite.gpio)) {
-      pr_err("Error when assigning gpioIngpioOutComposite GPIO.\n");
+    /* Switch Composite */
+    config.gpioInComposite.gpio = devm_gpiod_get_index(&(pdev->dev), "pca", 4, GPIOD_IN);
+    if (IS_ERR(config.gpioInComposite.gpio)) {
+      pr_err("Error when assigning gpioInComposite GPIO.\n");
     } else {
-      config.gpioIngpioOutComposite.gpio_state = gpiod_get_value_cansleep(config.gpioIngpioOutComposite.gpio);
-      gpiod_export(config.gpioIngpioOutComposite.gpio, false);
-      gpiod_export_link(&pdev->dev, "dipswitch-composite", config.gpioIngpioOutComposite.gpio);
-      if(config.gpioIngpioOutComposite.gpio_state == 0){
+      config.gpioInComposite.gpio_state = gpiod_get_value_cansleep(config.gpioInComposite.gpio);
+      gpiod_export(config.gpioInComposite.gpio, false);
+      gpiod_export_link(&pdev->dev, "dipswitch-composite", config.gpioInComposite.gpio);
+      if(config.gpioInComposite.gpio_state == 0){
         printk(KERN_INFO "[RECALBOXRGBDUAL]: V2 - Forcing gpioOutComposite !");
         gpiod_set_value_cansleep(config.gpioOutComposite.gpio, 1);
         gpiod_set_value_cansleep(config.gpioOutRGBBlanking.gpio, 1);
       }
     }
-    printk(KERN_INFO "[RECALBOXRGBDUAL]: V2 - dipComp: %i, gpioIn50Hz: %i, gpioIn31kHz: %i\n", config.gpioIngpioOutComposite.gpio_state, config.gpioIn50Hz.gpio_state, config.gpioIn31kHz.gpio_state);
+    printk(KERN_INFO "[RECALBOXRGBDUAL]: V2 - gpioInComposite: %i, gpioIn50Hz: %i, gpioIn31kHz: %i, \n", config.gpioInComposite.gpio_state, config.gpioIn50Hz.gpio_state, config.gpioIn31kHz.gpio_state);
 
   } else if(rgbjamma == 1) {
       printk(KERN_INFO "[RECALBOXRGBDUAL]: Thank you for your support, have fun on Recalbox RGB JAMMA!\n");

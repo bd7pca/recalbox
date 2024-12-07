@@ -45,7 +45,7 @@ class ICrtInterface
         case HorizontalFrequency::KHzTriFreq: return "TriFreq 15/25/31kHz";
         case HorizontalFrequency::KHz31: return "31kHz";
         case HorizontalFrequency::KHz15:
-        default: return "15kHz";
+        default: return "Auto";
       }
     }
     /*!

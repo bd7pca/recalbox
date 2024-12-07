@@ -630,6 +630,7 @@ const SelectorEntry<ICrtInterface::HorizontalFrequency>::List& MenuDataProvider:
 {
   static SelectorEntry<ICrtInterface::HorizontalFrequency>::List result
     {
+      { ICrtInterface::HorizontalFrequencyToHumanReadable(ICrtInterface::HorizontalFrequency::Auto), ICrtInterface::HorizontalFrequency::Auto },
       { ICrtInterface::HorizontalFrequencyToHumanReadable(ICrtInterface::HorizontalFrequency::KHz15), ICrtInterface::HorizontalFrequency::KHz15 },
       { ICrtInterface::HorizontalFrequencyToHumanReadable(ICrtInterface::HorizontalFrequency::KHz31), ICrtInterface::HorizontalFrequency::KHz31 },
       { ICrtInterface::HorizontalFrequencyToHumanReadable(ICrtInterface::HorizontalFrequency::KHzMulti1525), ICrtInterface::HorizontalFrequency::KHzMulti1525 },
