@@ -476,22 +476,24 @@ static int dpidac_load_config(const char *configfile) {
           line[line_len - 1] = '\0';
         scanret = sscanf(line, "%s = %d", &optionname, &optionvalue);
         if (scanret == 2) {
-          if (strcmp(optionname, "options.screen.type") == 0 && currentHatIsRecalbox()) {
-            printk(KERN_INFO "[RECALBOXRGBDUAL]: screen : setting %s to %d\n", optionname, optionvalue);
-            config.screentype = optionvalue;
-          }
-          if (strcmp(optionname, "options.es.resolution") == 0 && currentHatIsRecalbox()) {
-            printk(KERN_INFO "[RECALBOXRGBDUAL]: screen : setting desktop_res to %d\n", optionvalue);
-            config.desktop_res = optionvalue;
-          }
-          if (strcmp(optionname, "options.video.widescreen") == 0 && currentHatIsRecalbox()) {
-            printk(KERN_INFO "[RECALBOXRGBDUAL]: screen : setting widescreen to %d\n", optionvalue);
-            config.widescreen = optionvalue == 1;
-            if(config.gpioOutWideScreen.gpio) {
-              gpiod_set_value_cansleep(config.gpioOutWideScreen.gpio, config.widescreen);
+          if(currentHatIsRecalbox()){
+            if (strcmp(optionname, "options.screen.type") == 0 && optionvalue != config.screentype) {
+              printk(KERN_INFO "[RECALBOXRGBDUAL]: screen: setting %s to %d\n", optionname, optionvalue);
+              config.screentype = optionvalue;
+            }
+            if (strcmp(optionname, "options.es.resolution") == 0 && optionvalue != config.desktop_res) {
+                printk(KERN_INFO "[RECALBOXRGBDUAL]: screen: setting desktop_res to %d\n", optionvalue);
+                config.desktop_res = optionvalue;
+            }
+            if (strcmp(optionname, "options.video.widescreen") == 0 && (optionvalue == 1) != config.widescreen) {
+                printk(KERN_INFO "[RECALBOXRGBDUAL]: V2 screen: setting widescreen to %d\n", optionvalue);
+                config.widescreen = optionvalue == 1;
+                if(config.gpioOutWideScreen.gpio) {
+                  gpiod_set_value_cansleep(config.gpioOutWideScreen.gpio, config.widescreen);
+                }
             }
           }
-          for(modeId = 0; modeId < ModeCount; modeId++){
+          /*for(modeId = 0; modeId < ModeCount; modeId++){
             sprintf(optionbuffer, "mode.offset.%s.verticaloffset", ModeNames[modeId]);
             if (strcmp(optionname, optionbuffer) == 0) {
               printk(KERN_INFO "[RECALBOXRGBDUAL]: setting %s to %d\n", optionbuffer, optionvalue);
@@ -502,7 +504,7 @@ static int dpidac_load_config(const char *configfile) {
               printk(KERN_INFO "[RECALBOXRGBDUAL]: setting %s to %d\n", optionbuffer, optionvalue);
               modeconfigs[modeId].hoffset = optionvalue;
             }
-          }
+          }*/
 
         }
       }
@@ -589,7 +591,7 @@ static int dpidac_get_modes(struct drm_connector *connector) {
 
     // 24kHz modes
     if (config.screentype == KHzMulti1525 || config.screentype == KHzTriFreq){
-      printk(KERN_INFO "[RECALBOXRGBDUAL]: Multisync: 34kHz modes will be available\n");
+      printk(KERN_INFO "[RECALBOXRGBDUAL]: Multisync: 24kHz modes will be available\n");
       dpidac_apply_module_mode(connector, p1920x384, config.screentype == KHzMulti1525 && default_res != 240);
       modecount += 1;
     }
@@ -610,7 +612,7 @@ static int dpidac_get_modes(struct drm_connector *connector) {
         return modecount;
       } else {
         printk(KERN_INFO "[RECALBOXRGBDUAL]: 60Hz + 50Hz modes will be available\n");
-        dpidac_apply_module_mode(connector, config.current_hat == RecalboxRGBJAMMA ? p320x240jamma: p320x240, default_res == 240);
+        dpidac_apply_module_mode(connector, config.current_hat == RecalboxRGBJAMMA ? p320x240jamma: p320x240, true);
         dpidac_apply_module_mode(connector, p1920x240, false);
         dpidac_apply_module_mode(connector, p1920x224, false);
         dpidac_apply_module_mode(connector, p384x288, false);
@@ -803,10 +805,11 @@ static int dpidac_probe(struct platform_device *pdev) {
     if(IS_ERR(config.gpioOutWideScreen.gpio)) {
       pr_err("V2 - Error when assigning gpioOutWideScreen GPIO.\n");
     } else {
-      if(config.widescreen) {
+      if(config.widescreen && !(config.gpioIn31kHz.gpio_state == 0 || config.screentype > KHz15)) {
         printk(KERN_INFO "[RECALBOXRGBDUAL]: V2 - Enabling gpioOutWideScreen!\n");
       } else {
         printk(KERN_INFO "[RECALBOXRGBDUAL]: V2 - Disabling gpioOutWideScreen!\n");
+        config.widescreen = false;
       }
       gpiod_set_value_cansleep(config.gpioOutWideScreen.gpio, config.widescreen);
       gpiod_export(config.gpioOutWideScreen.gpio, false);
@@ -967,10 +970,11 @@ static int dpidac_probe(struct platform_device *pdev) {
     if(IS_ERR(config.gpioOutWideScreen.gpio)) {
       pr_err("V2 - Error when assigning gpioOutWideScreen GPIO.\n");
     } else {
-      if(config.widescreen) {
-        printk(KERN_INFO "[RECALBOXRGBDUAL]: V2 - Enabling gpioOutWideScreen!\n");
+      if(config.widescreen && !(config.gpioIn31kHz.gpio_state == 0 || config.screentype > KHz15)) {
+        printk(KERN_INFO "[RECALBOXRGBDUAL]: V2 - Enabling widescreen.\n");
       } else {
-        printk(KERN_INFO "[RECALBOXRGBDUAL]: V2 - Disabling gpioOutWideScreen!\n");
+        printk(KERN_INFO "[RECALBOXRGBDUAL]: V2 - Disabling widescreen.\n");
+        config.widescreen = false;
       }
       gpiod_set_value_cansleep(config.gpioOutWideScreen.gpio, config.widescreen);
       gpiod_export(config.gpioOutWideScreen.gpio, false);

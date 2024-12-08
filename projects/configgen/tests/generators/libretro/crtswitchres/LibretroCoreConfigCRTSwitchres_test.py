@@ -15,7 +15,7 @@ def before(mocker):
 
 def configureForCrt(emulator: Emulator, crtvideostandard="auto", crtresolutiontype="auto", crtscreentype="15kHz",
                     crtadaptor="recalboxrgbdual", crtregion="auto", crtscanlines="", rotation=0, verticalgame=False,
-                    crtsuperrez = "1", crtsignaltype = "RGB", widescreen=False
+                    crtsuperrez="1", crtsignaltype="RGB", widescreen=False
                     ):
     emulator.configure(keyValueSettings(""),
                        ExtraArguments("", "", "", "", "", "", "", "", "", crtvideostandard, crtresolutiontype,

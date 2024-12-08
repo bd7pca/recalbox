@@ -40,11 +40,11 @@ class ICrtInterface
       switch (freq)
       {
         case HorizontalFrequency::Auto: return "Auto";
+        case HorizontalFrequency::KHz15: return "15kHz";
         case HorizontalFrequency::KHzMulti1525: return "Multi 15/25kHz";
         case HorizontalFrequency::KHzMulti1531: return "Multi 15/31kHz";
         case HorizontalFrequency::KHzTriFreq: return "TriFreq 15/25/31kHz";
         case HorizontalFrequency::KHz31: return "31kHz";
-        case HorizontalFrequency::KHz15:
         default: return "Auto";
       }
     }
@@ -98,6 +98,12 @@ class ICrtInterface
      * @return True if the adapter supports widescreen
      */
     virtual bool HasWideScreenSupport() const { return false; }
+
+    /*!
+     * @brief Check if the session can be widescreen or no
+     * @return True if the session can be widescreen
+     */
+    virtual bool ShouldWideScreen() const { return false; }
 
     /*!
      * @brief Check if the adapter force composite mode

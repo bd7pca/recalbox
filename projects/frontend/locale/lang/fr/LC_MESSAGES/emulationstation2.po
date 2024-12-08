@@ -3662,7 +3662,7 @@ msgstr ""
 "Vous devriez tenter de libérer de l'espace rapidement !"
 
 msgid "60Hz (US)"
-msgstr "60Hs (US)"
+msgstr "60Hz (US)"
 
 msgid "60Hz (JP)"
 msgstr "60Hz (JP)"

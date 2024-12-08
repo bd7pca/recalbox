@@ -15,6 +15,7 @@ class RGBDual2:
 
     @staticmethod
     def setRatio(ratio: Ratio):
+        print("[RGBDUAL2]: switch to ratio {}".format(ratio.value))
         command = ["bash", "/recalbox/scripts/recalboxrgbdual2-utils.sh", "ratio", ratio.value]
         subprocess.run(command)
 
@@ -32,6 +33,7 @@ class RGBDual2:
 
     @staticmethod
     def setVideo(video: Video):
+        print("[RGBDUAL2]: switch to video {}".format(video.value))
         command = ["bash", "/recalbox/scripts/recalboxrgbdual2-utils.sh", "video", video.value]
         subprocess.run(command)
 

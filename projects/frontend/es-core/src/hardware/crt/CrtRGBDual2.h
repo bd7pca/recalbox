@@ -50,6 +50,8 @@ class CrtRGBDual2 : public ICrtInterface
 
     [[nodiscard]] bool HasWideScreenSupport() const override { return true; }
 
+    [[nodiscard]] bool ShouldWideScreen() const override { return CrtConf::Instance().GetSystemCRTWideScreen() && GetHorizontalFrequency() == ICrtInterface::HorizontalFrequency::KHz15; }
+
     [[nodiscard]] bool MustForceComposite() const override { return GetRGBDualCompositeSwitchState(); };
 
     //! Return select output frequency
