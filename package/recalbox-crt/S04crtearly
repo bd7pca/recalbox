@@ -1,0 +1,11 @@
+#!/bin/bash
+
+if test "$1" == "start"; then
+  source /recalbox/scripts/recalbox-utils.sh
+  if isRecalboxRGBDUAL2Loaded; then
+    # some 16/9 tv do not switch if the widescreen is before rgb signal...
+    bash /recalbox/scripts/recalboxrgbdual2-utils.sh ratio 43
+    sleep 0.1
+    bash /recalbox/scripts/recalboxrgbdual2-utils.sh ratio default
+  fi
+fi
