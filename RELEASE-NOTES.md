@@ -6,12 +6,6 @@ as release notes for end user on a Recalbox upgrade.
 
 ## Version 10
 
-### News
-- Add manuel script runnable from Recalbox interface
-
-
-## Version 10
-
 ### Hardware
 - Add RPi5 2GB support
 
@@ -23,28 +17,7 @@ as release notes for end user on a Recalbox upgrade.
 - Add user script menu to run scripts from the interface
 - Add VVVVVV port
 - Add support customize iso from Raspberry Pi Imager (add sshkey, wifi, hostname and password)
-- Bump retroarch to 1.19.1
-- Bump xone (xbox joystick driver)
-- Bump nvidia drivers
-- Bump libretro-mame2000
-- Bump libretro-snes9x2002
-- Bump mupen64plus
-- Bump ppsspp
-- Bump vice
-- Bump sdlpop
-- Bump scummvm
-- Bump dolphine-emu
-- Bump rb5000
-- Bump libretro-yabasanshiro
-- Bump libretro-vitaquake2
-- Bump libretro-snes9x
-- Bump libretro-picodrive
-- Bump libretro-mupen64plux-nx
-- Bump libretro-fceumm
-- Bump libretro-ecwolf
-- Bump libretro-bluemsx
-- Bump libretro-dosbox-pure
-- Bump libretro-ppsspp
+- Add manual script runnable from Recalbox interface
 
 ### Improvements
 - Add gamelist decoration on the right side: regions flags, genre & players
@@ -72,7 +45,29 @@ as release notes for end user on a Recalbox upgrade.
 - Fix Supermodel config and configgen files (Thanks AxelR !)
 
 ### Bumps
-- Bumps Kodi plugins
+- Bump retroarch to 1.19.1
+- Bump xone (xbox joystick driver)
+- Bump nvidia drivers
+- Bump libretro-mame2000
+- Bump libretro-snes9x2002
+- Bump mupen64plus
+- Bump ppsspp
+- Bump vice
+- Bump sdlpop
+- Bump scummvm
+- Bump dolphine-emu
+- Bump rb5000
+- Bump libretro-yabasanshiro
+- Bump libretro-vitaquake2
+- Bump libretro-snes9x
+- Bump libretro-picodrive
+- Bump libretro-mupen64plux-nx
+- Bump libretro-fceumm
+- Bump libretro-ecwolf
+- Bump libretro-bluemsx
+- Bump libretro-dosbox-pure
+- Bump libretro-ppsspp
+- Bump Kodi plugins
 
 
 ## Version 9.2.3-Pulstar
