@@ -39,7 +39,8 @@ def runCommand(command, args, demoStartButtons, recalboxOptions, fixedScreenSize
 
     if command.preExec is not None:
         print("Running command preExec")
-        command.preExec()
+        for pre in command.preExec:
+            pre()
 
     # Run emulator process
     try:
@@ -94,9 +95,10 @@ def runCommand(command, args, demoStartButtons, recalboxOptions, fixedScreenSize
         userWannaPlay = demo.userWannaPlay()
         del demo
 
-    if command.postExec is not None :
+    if command.postExec is not None:
         print("Running command postExec")
-        command.postExec()
+        for post in command.postExec:
+            post()
 
     if not fixedScreenSize:
         if chosenMode != 'default':
