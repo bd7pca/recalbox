@@ -6,12 +6,6 @@ as release notes for end user on a Recalbox upgrade.
 
 ## Version 10
 
-### News
-- Add manuel script runnable from Recalbox interface
-
-
-## Version 10
-
 ### Hardware
 - Add RPi5 2GB support
 
@@ -27,7 +21,48 @@ as release notes for end user on a Recalbox upgrade.
 - Add Tamagotchi (tamalibretro core)
 - Add new aliases and licences
 - Add new search aliases or licences
-- Add new sort groupy by alias
+- Add new sort group by alias
+- Add original xbox emulator (xemu)
+- Add NetPlay support for cores libretro-gpsp and libretro-dosbox-pure
+- Change libretro sameboy repo to the official repo
+- Add manual script runnable from Recalbox interface
+
+### Improvements
+- Add gamelist decoration on the right side: regions flags, genre & players
+- Add sort by playing time & sort by regions
+- Remove overscan option in frontend
+- Add automatic multitap support on snes
+- User data in gamelists are now saved separately, allowing to:
+  - use external scraper w/o loosing your favorites, emulators configurations, etc.
+  - add preinstalled game in favorite list or even hide them individually
+- Add support of WiiWares games
+- Move L2/R2 buttons to L1/R1 on Dreamcast if controller doesn't have L2/R2
+- RGB Dual/Jamma
+  - New CRT mode management with dynamic resolutions
+  - Support for 24kHz on Jamma
+  - Enable retroarch notifications
+  - Add priority to HDMI on Recalbox RGB DUAL and JAMMA
+- Added options into configgen for Amiga systems
+- Libretro-mame
+  - Support Hiscore
+  - Access to service mode for rgb jamma
+- Force analog mode on Naomi, Naomi GD and Naomi 2
+- Add rumble option in frontend
+- Libretro Scummvm
+  - Enable subtitle
+  - Possibility to choose language inside .scummvm file
+- Rpi bootloader updated to 2024-09-26 (Add support for NVMe boot with PCIe switches)
+
+### Fixes
+- Fix hidden and/or empty being shown after some user operations
+- Fix user selected ratio per game
+- Fix Supermodel config and configgen files (Thanks AxelR !)
+- Fix enable RetroAchievements for new systems 
+
+### Bumps
+- Bumps Kodi plugins
+- Bump libretro sameboy
+- Bump lr-vice
 - Bump retroarch to 1.19.1
 - Bump xone (xbox joystick driver)
 - Bump nvidia drivers
@@ -50,49 +85,8 @@ as release notes for end user on a Recalbox upgrade.
 - Bump libretro-bluemsx
 - Bump libretro-dosbox-pure
 - Bump libretro-ppsspp
-- Add original xbox emulator (xemu)
-- Add NetPlay support for cores libretro-gpsp and libretro-dosbox-pure
-- Bumped retroarch to 1.19.1
-- Change libretro sameboy repo to the official repo
+- Bump Kodi plugins
 - Bump libretro-scummvm
-
-### Improvements
-- Add gamelist decoration on the right side: regions flags, genre & players
-- Add sort by playing time & sort by regions
-- Remove overscan option in frontend
-- Add automatic multitap support on snes
-- User data in gamelists are noow saved separately, allowing to:
-  - use external scraper w/o loosing your favorites, emulators configurations, etc.
-  - add preinstalled game in favorite list or even hide them individually
-- Add support of WiiWares games
-- Move L2/R2 buttons to L1/R1 on Dreamcast if controller doesn't have L2/R2
-- RGB Dual/Jamma
-  - New CRT mode management with dynamic resolutions
-  - Support for 24kHz on Jamma
-  - Enable retroarch notifications
-  - Add priority to HDMI on Recalbox RGB DUAL and JAMMA
-- Added options into configgen for Amiga systems
-- Libretro-mame
-  - Support Hiscore
-  - Acces to service mode for rgb jamma
-- Force analog mode on Naomi, Naomi GD and Naomi 2
-- Add rumble option in frontend
-- Libretro Scummvm
-  - Enable subtitle
-  - Possibility to choose language inside .scummvm file
-- Rpi bootloader updated to 2024-09-26 (Add support for NVMe boot with PCIe switches)
-
-### Fixes
-- Fix hidden and/or empty being shown after some user operations
-- Fix user selected ratio per game
-- Fix Supermodel config and configgen files (Thanks AxelR !)
-- Fix enable RetroAchievements for new systems 
-
-### Bumps
-- Bumps Kodi plugins
-- Bump libretro sameboy
-- Bump lr-vice
-
 
 
 ## Version 9.2.3-Pulstar
