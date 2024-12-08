@@ -310,10 +310,10 @@ bool Renderer::Initialize(int w, int h)
 
   double scaledWidth = mViewportSize.x();
   if(RecalboxConf::Instance().GetESForce43())
-    scaledWidth =  (float)mViewportSize.y() * 1.333333334f;
+    scaledWidth = (float)mViewportSize.y() * 1.333333334f;
   if(isCrt)
   {
-    if(Board::Instance().CrtBoard().HasWideScreenSupport() && CrtConf::Instance().GetSystemCRTWideScreen())
+    if(Board::Instance().CrtBoard().ShouldWideScreen())
       scaledWidth = (double)mViewportSize.y() * 1.777777778;
     else
       scaledWidth = (double)mViewportSize.y() * 1.333333334;

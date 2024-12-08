@@ -371,8 +371,6 @@ if test "$1" == "start"; then
         manageHDMIPriority
         # May Reboot
         configure_case
-        # no need to reboot because dtbo already loaded by S03recalbox-official-harware-detector
-        #reboot
       fi
       exit 0
     fi

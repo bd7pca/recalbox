@@ -60,12 +60,13 @@ class LibretroGenerator(Generator):
             return configs
         # If we are in crt mode, we only allow recalbox default 240p overlays
         if system.CRTEnabled:
-            if system.RecalboxOverlays:
-                crtOverlayFile = "{}/{}/{}.cfg".format(recalboxFiles.RECALBOX_240P_OVERLAYS, system.Name,
-                                                       system.Name)
-                if os.path.isfile(crtOverlayFile):
-                    configs.append(crtOverlayFile)
-
+            return configs
+            # now handhelds are fullscreen
+            # if system.RecalboxOverlays:
+            #     crtOverlayFile = "{}/{}/{}.cfg".format(recalboxFiles.RECALBOX_240P_OVERLAYS, system.Name,
+            #                                            system.Name)
+            #     if os.path.isfile(crtOverlayFile):
+            #         configs.append(crtOverlayFile)
         # Overlays are applied only when we are not in wide core
         else:
             # User overlays

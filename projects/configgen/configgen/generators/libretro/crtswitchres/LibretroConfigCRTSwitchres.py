@@ -26,7 +26,7 @@ class LibretroConfigCRTSwitchres:
                 config.update({"video_shader_dir": '"/recalbox/share/shaders/"'})
                 config.update({"video_shader": '"/recalbox/share/shaders/lightguns-lumi-{}.glslp"'.format(system.LighgunLuminosity)})
 
-    def createConfigFor(self, system: Emulator, rom: str) -> (typing.Dict[str, any], typing.Dict[str, any], any, any):
+    def createConfigFor(self, system: Emulator, rom: str) -> (typing.Dict[str, any], typing.Dict[str, any], [any], [any]):
         config: typing.Dict[str, any] = {"aspect_ratio_index": "22",
                                          "video_aspect_ratio_auto": 'true',
                                          "crt_switch_timings_pal": "",
@@ -72,13 +72,21 @@ class LibretroConfigCRTSwitchres:
                                          "video_message_pos_x": '"0.04"',
                                          "video_message_pos_y": '"0.05"'
                                          }
-        pre = None
-        post = None
+
         print("[CRTSwitchres]: configuration on {} with {} signal with resolution {}".
               format(system.CRTAdapter.value, system.CRTSignal, system.CRTResolutionType))
+        pre = []
+        post = []
+        if system.CRTAdapter == CRTAdapter.RECALBOXRGBDUAL2:
+            if system.WideScreenMode:
+                pre.append(RGBDual2.setRatioWide)
+            else:
+                pre.append(RGBDual2.setRatioStandard)
+            post.append(RGBDual2.setRatioDefault)
+
         if system.CRTAdapter == CRTAdapter.RECALBOXRGBDUAL2 and system.CRTSignal == CRTSignalType.Composite:
-            pre = RGBDual2.setVideoComposite
-            post = RGBDual2.setVideoDefault
+            pre.append(RGBDual2.setVideoComposite)
+            post.append(RGBDual2.setVideoDefault)
             config["crt_switch_resolution"] = RetroarchScreenTypeIndex.disabled.value
             config["video_fullscreen"] = 1
             if system.CRTResolutionType == CRTResolutionType.Force240p or system.CRTResolutionType == CRTResolutionType.Auto:
@@ -104,14 +112,12 @@ class LibretroConfigCRTSwitchres:
                 config["video_vsync"] = '"false"'
 
         else:
-            if not system.CRTAdapter.supportsInterlaced:
+            if not system.CRTAdapter.supportsInterlaced():
+                print("[CRTSwitchres]: will avoid interlaced")
                 config["crt_switch_resolution_no_interlaced"] = 1
+
             match system.CRTScreenType:
                 case CRTScreenType.kHz15:
-                    if system.CRTAdapter == CRTAdapter.RECALBOXRGBDUAL2:
-                        pre = RGBDual2.setRatioWide if system.WideScreenMode else RGBDual2.setRatioStandard
-                        post = RGBDual2.setRatioDefault
-
                     if system.CRTAdapter == CRTAdapter.RECALBOXRGBJAMMA:
                         config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHz15Jamma.value
                     else:

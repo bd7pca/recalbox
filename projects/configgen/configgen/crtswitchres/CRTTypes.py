@@ -57,7 +57,7 @@ class CRTAdapter(StrEnum):
             return CRTAdapter.OTHER
         return CRTAdapter.NONE
 
-    def supportsInterlaced(self):
+    def supportsInterlaced(self) -> bool:
         if self == CRTAdapter.RECALBOXRGBDUAL2:
             import os.path
             return not os.path.isfile("/sys/firmware/devicetree/base/recalboxrgbdual2/avoid_interlaced")
