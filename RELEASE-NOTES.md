@@ -60,7 +60,6 @@ as release notes for end user on a Recalbox upgrade.
 - Fix enable RetroAchievements for new systems 
 
 ### Bumps
-- Bumps Kodi plugins
 - Bump libretro sameboy
 - Bump lr-vice
 - Bump retroarch to 1.19.1
