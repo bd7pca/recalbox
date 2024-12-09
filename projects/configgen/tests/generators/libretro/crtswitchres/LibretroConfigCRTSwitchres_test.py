@@ -123,6 +123,7 @@ def test_given_kHz31_screen_and_doublefreq_resolution_then_configure_switchres(m
     config_lines, core_config, pre, post = LibretroConfigCRTSwitchres().createConfigFor(emulator, "Mario.smc")
 
     assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHz31at120.value
+    assert config_lines["video_black_frame_insertion"] == '"1"'
 
 
 def test_given_kHz31_yoko_screen_and_yoko_game_480p_and_scanlines_then_configure_scanlines(mocker):
