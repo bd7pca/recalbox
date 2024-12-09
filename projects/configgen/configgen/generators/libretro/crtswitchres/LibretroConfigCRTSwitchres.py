@@ -125,6 +125,7 @@ class LibretroConfigCRTSwitchres:
                 case CRTScreenType.kHz31:
                     if system.CRTResolutionType == CRTResolutionType.DoubleFreq:
                         config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHz31at120.value
+                        config["video_black_frame_insertion"] = '"1"'
                     else:
                         config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHz31.value
                 case CRTScreenType.kHzMulti1531:
