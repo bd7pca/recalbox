@@ -606,4 +606,7 @@
   <system fullname="Sega Naomi 2" platform="naomi2">
     <bios path="dc/naomi2.zip" md5="34f9c1acdaf53d6a50dd8de052e506ca" core="libretro/flycast" />
   </system>
+  <system fullname="Tamagotchi" platform="tamagotchi">
+    <bios path="/recalbox/share/roms/ports/tamagotchi/tama.b" md5="3fce172403c27274e59723bbb9f6d8e9" core="libretro/tamalibretro" />
+  </system>
 </biosList>
