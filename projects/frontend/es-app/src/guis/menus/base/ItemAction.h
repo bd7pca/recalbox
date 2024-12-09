@@ -6,28 +6,34 @@
 #include "ItemBase.h"
 #include "IActionTriggered.h"
 #include "NinePatchImage.h"
-#include "IItemDataProvider.h"
+#include "IMenuInterface.h"
 #include "MenuColors.h"
 #include <themes/MenuThemeDataCache.h>
 
 class ItemAction : public ItemBase
 {
   public:
-    ItemAction(IItemDataProvider& dataProvider, const String& label, const String& buttonLabel, const MenuThemeData& theme, IActionTriggered* interface, int identifier, bool positive, const String& help, bool unselectable, const String& helpUnselectable)
-      : ItemBase(Type::Action, dataProvider, label, theme, identifier, help, unselectable, helpUnselectable)
+    ItemAction(Menu& parent, IMenuInterface& dataProvider, const String& label, const String& buttonLabel, const MenuThemeData& theme, IActionTriggered* interface, int identifier, bool positive, const String& help, bool unselectable, const String& helpUnselectable)
+      : ItemBase(Type::Action, parent, dataProvider, label, theme, identifier, help, unselectable, helpUnselectable)
       , mButtonText(positive ? String(buttonLabel).Append(' ').Append("▶") : String("◀").Append(' ').Append(buttonLabel))
       , mButtonFrame(dataProvider.Cache().GetElement(MenuThemeData::IconElement::Type::ButtonFilled, 0, dataProvider.IconHeight()))
       , mInterface(interface)
       , mButtonWidth(0)
     {}
 
-    ItemAction(IItemDataProvider& dataProvider, const String& label, const String& buttonLabel, const MenuThemeData& theme, IActionTriggered* interface, int identifier, bool positive, bool unselectable, const String& helpUnselectable)
-      : ItemBase(Type::Action, dataProvider, label, theme, identifier, String::Empty, unselectable, helpUnselectable)
+    ItemAction(Menu& parent, IMenuInterface& dataProvider, MenuThemeData::MenuIcons::Type icon, const String& label, const String& buttonLabel, const MenuThemeData& theme, IActionTriggered* interface, int identifier, bool positive, const String& help, bool unselectable, const String& helpUnselectable)
+      : ItemBase(Type::Action, parent, dataProvider, label, theme, identifier, icon, help, unselectable, helpUnselectable)
       , mButtonText(positive ? String(buttonLabel).Append(' ').Append("▶") : String("◀").Append(' ').Append(buttonLabel))
       , mButtonFrame(dataProvider.Cache().GetElement(MenuThemeData::IconElement::Type::ButtonFilled, 0, dataProvider.IconHeight()))
       , mInterface(interface)
       , mButtonWidth(0)
     {}
+
+    /*!
+     * @brief Action item has no value. Always return false
+     * @return false
+     */
+    bool HasChanged() final { return false; }
 
   private:
     //! Button text
@@ -108,8 +114,12 @@ class ItemAction : public ItemBase
     }
 
     //! Fire callback
-    void Fire() final { if (mInterface != nullptr) mInterface->MenuActionTriggered(Identifier()); }
+    void Fire() final { if (mInterface != nullptr) mInterface->MenuActionTriggered(*this, Identifier()); }
 
     // Label changed
     void LabelChanged() final { }
+
+
+    //! Theme has changed - Force this item to recalibrate
+    void ThemeHasChanged() final { }
 };

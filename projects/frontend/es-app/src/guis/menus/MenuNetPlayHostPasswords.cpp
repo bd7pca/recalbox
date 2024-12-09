@@ -3,7 +3,7 @@
 #include <views/ViewController.h>
 
 MenuNetPlayHostPasswords::MenuNetPlayHostPasswords(WindowManager& window, FileData& game)
-  : Menu(window, _("GAME PROTECTION"))
+  : Menu(window, InheritableContext(), _("GAME PROTECTION"))
   , mGame(game)
 {
 }
@@ -20,9 +20,9 @@ void MenuNetPlayHostPasswords::BuildMenuItems()
   // Password selection for viewers
   AddList<int>(_("CHOOSE VIEWER-ONLY PASSWORD"), (int)Components::LastForViewers, this, GetPasswords(), RecalboxConf::Instance().GetNetplayPasswordLastForViewer(), 0);
 
-  AddAction(_("START GAME"), _("RUN"), (int)Components::Start, true, this);
-  AddAction(_("CANCEL"), _(""), (int)Components::Cancel, false, this);
-  AddAction(_("EDIT PASSWORDS"), _("EDIT"), (int)Components::EditPasswords, true, this);
+  AddAction(_("START GAME"), _("RUN"), (int)Components::Start, true, this, String::Empty);
+  AddAction(_("CANCEL"), _(""), (int)Components::Cancel, false, this, String::Empty);
+  AddAction(_("EDIT PASSWORDS"), _("EDIT"), (int)Components::EditPasswords, true, this, String::Empty);
 }
 
 SelectorEntry<int>::List MenuNetPlayHostPasswords::GetPasswords()
@@ -37,12 +37,13 @@ SelectorEntry<int>::List MenuNetPlayHostPasswords::GetPasswords()
   return list;
 }
 
-void MenuNetPlayHostPasswords::MenuSwitchChanged(int id, bool& state)
+void MenuNetPlayHostPasswords::MenuSwitchChanged(const ItemSwitch& item, bool& state, int id)
 {
+  (void)item;
   switch((Components)id)
   {
-    case Components::UseForPlayers: mConfiguration.SetNetplayPasswordUseForPlayer(state).Save(); break;
-    case Components::UseForViewers: mConfiguration.SetNetplayPasswordUseForViewer(state).Save(); break;
+    case Components::UseForPlayers: mConf.SetNetplayPasswordUseForPlayer(state).Save(); break;
+    case Components::UseForViewers: mConf.SetNetplayPasswordUseForViewer(state).Save(); break;
     case Components::LastForPlayers:
     case Components::LastForViewers:
     case Components::Start:
@@ -52,15 +53,16 @@ void MenuNetPlayHostPasswords::MenuSwitchChanged(int id, bool& state)
   }
 }
 
-void MenuNetPlayHostPasswords::MenuSingleChanged(int id, int index, const int& value)
+void MenuNetPlayHostPasswords::MenuSingleChanged(ItemSelectorBase<int>& item, int id, int index, const int& value)
 {
+  (void)item;
   (void)index;
   switch((Components)id)
   {
     case Components::UseForPlayers:
     case Components::UseForViewers:break;
-    case Components::LastForPlayers: mConfiguration.SetNetplayPasswordLastForPlayer(value).Save(); break;
-    case Components::LastForViewers: mConfiguration.SetNetplayPasswordLastForViewer(value).Save(); break;
+    case Components::LastForPlayers: mConf.SetNetplayPasswordLastForPlayer(value).Save(); break;
+    case Components::LastForViewers: mConf.SetNetplayPasswordLastForViewer(value).Save(); break;
     case Components::Start:
     case Components::Cancel:
     case Components::EditPasswords:
@@ -68,15 +70,16 @@ void MenuNetPlayHostPasswords::MenuSingleChanged(int id, int index, const int& v
   }
 }
 
-void MenuNetPlayHostPasswords::MenuActionTriggered(int id)
+void MenuNetPlayHostPasswords::MenuActionTriggered(ItemAction& item, int id)
 {
+  (void)item;
   switch((Components)id)
   {
     case Components::Start:
     {
       GameLinkedData data(RecalboxConf::Instance().GetNetplayPort(),
-                          mConfiguration.GetNetplayPasswords(mConfiguration.GetNetplayPasswordLastForPlayer()),
-                          mConfiguration.GetNetplayPasswords(mConfiguration.GetNetplayPasswordLastForViewer()));
+                          mConf.GetNetplayPasswords(mConf.GetNetplayPasswordLastForPlayer()),
+                          mConf.GetNetplayPasswords(mConf.GetNetplayPasswordLastForViewer()));
       ViewController::Instance().Launch(&mGame, data, Vector3f(), !ViewController::Instance().IsInVirtualSystem());
       break;
     }

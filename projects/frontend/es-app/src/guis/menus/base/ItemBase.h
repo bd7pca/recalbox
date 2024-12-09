@@ -6,8 +6,12 @@
 #include <utils/String.h>
 #include <themes/MenuThemeData.h>
 #include "IOverlay.h"
+#include "InheritableContext.h"
+#include <../data/Resources.h>
+#include <guis/menus/base/IMenuInterface.h>
 
 // Forward declaration
+class Menu;
 class ItemHeader;
 class ItemSubMenu;
 class ItemSwitch;
@@ -58,6 +62,8 @@ class ItemBase : public IOverlay
     [[nodiscard]] bool HasHelpText() const { return !mHelp.empty(); }
     //! Help "unselectable" available ?
     [[nodiscard]] bool HasHelpUnselectableText() const { return !mHelpUnselectable.empty(); }
+    //! Parent menu
+    [[nodiscard]] Menu& Parent() const { return mParent; }
 
     /*
      * Generic setter
@@ -77,7 +83,29 @@ class ItemBase : public IOverlay
      * @brief Set item selectable or unselectable
      * @param selectable True to make the item selectable, false to make it grayed & unselectable
      */
-    void SetSelectable(bool selectable) { mIsUnselectable = !selectable; }
+    void SetSelectable(bool selectable) { mIsUnselectable = !selectable; mDataProvider.ItemSelectabilityChanged(*this); }
+
+    /*!
+     * @brief Replace one parameter "{0}" in label/help/unselectableHelp strings
+     * @param parameter1 Parameter to substitute to substring "{0}"
+     * @return This
+     */
+    ItemBase& ReplaceParameters(const String& parameter1);
+    /*!
+     * @brief Replace two parameters "{0}" and "{1}" in label/help/unselectableHelp strings
+     * @param parameter1 Parameter to substitute to substring "{0}"
+     * @param parameter2 Parameter to substitute to substring "{1}"
+     * @return This
+     */
+    ItemBase& ReplaceParameters(const String& parameter1, const String& parameter2);
+    /*!
+     * @brief Replace two parameters "{0}", "{1}" and "{2}" in label/help/unselectableHelp strings
+     * @param parameter1 Parameter to substitute to substring "{0}"
+     * @param parameter2 Parameter to substitute to substring "{1}"
+     * @param parameter3 Parameter to substitute to substring "{2}"
+     * @return This
+     */
+    ItemBase& ReplaceParameters(const String& parameter1, const String& parameter2, const String& parameter3);
 
     /*
      * Filtering
@@ -140,6 +168,23 @@ class ItemBase : public IOverlay
      */
     virtual void CollectHelpItems(Help& help) = 0;
 
+    /*!
+     * @brief Instruct the caller whether the underlying value has changed since the iten has been created
+     * if the item has nbo associated value, just retyurn false
+     * @return True if the underlying value of the iten has changed since its creation
+     */
+    virtual bool HasChanged() = 0;
+
+    /*
+     * Context
+     */
+
+    //! Merge the given context with the inherited one
+    ItemBase& MergeContext(const InheritableContext& context) { mContext.Merge(context); return *this; }
+
+    //! Get context
+    const InheritableContext& Context() const { return mContext; }
+
   protected:
     //! Fire callback
     virtual void Fire() = 0;
@@ -147,9 +192,13 @@ class ItemBase : public IOverlay
     //! Instruct inherited items the label has changed
     virtual void LabelChanged() = 0;
 
+    //! Instruct inherited items the theme has changed, allowing them to redo appropriate calculations
+    virtual void ThemeHasChanged() = 0;
+
     //! Minimal constructor
-    ItemBase(Type type, IItemDataProvider& dataProvider,  const String& label, const MenuThemeData& theme, int identifier, const String& help, bool unselectable, const String& helpUnselectable)
-      : mLabel(label)
+    ItemBase(Type type, Menu& parent, IMenuInterface& dataProvider, const String& label, const MenuThemeData& theme, int identifier, const String& help, bool unselectable, const String& helpUnselectable)
+      : mParent(parent)
+      , mLabel(label)
       , mHelp(help)
       , mHelpUnselectable(helpUnselectable)
       , mTheme(theme)
@@ -162,8 +211,9 @@ class ItemBase : public IOverlay
     {}
 
     //! With icon
-    ItemBase(Type type, IItemDataProvider& dataProvider, const String& label, const MenuThemeData& theme, int identifier, MenuThemeData::MenuIcons::Type icon, const String& help, bool unselectable, const String& helpUnselectable)
-      : mLabel(label)
+    ItemBase(Type type, Menu& parent, IMenuInterface& dataProvider, const String& label, const MenuThemeData& theme, int identifier, MenuThemeData::MenuIcons::Type icon, const String& help, bool unselectable, const String& helpUnselectable)
+      : mParent(parent)
+      , mLabel(label)
       , mHelp(help)
       , mHelpUnselectable(helpUnselectable)
       , mTheme(theme)
@@ -171,13 +221,14 @@ class ItemBase : public IOverlay
       , mType(type)
       , mIdentifier(identifier)
       , mIcon(icon)
-      , mHasIcon(theme.Icons().FromType(icon).Exists())
+      , mHasIcon(icon != MenuThemeData::MenuIcons::Type::Unknown && (theme.Icons().FromType(icon).Exists() || res2hMap.contains(theme.Icons().FromType(icon).ToString())))
       , mIsUnselectable(unselectable)
     {}
 
     //! With icon
-    ItemBase(Type type, IItemDataProvider& dataProvider, const String& label, const MenuThemeData& theme, int identifier, Path icon, const String& help, bool unselectable, const String& helpUnselectable)
-      : mLabel(label)
+    ItemBase(Type type, Menu& parent, IMenuInterface& dataProvider, const String& label, const MenuThemeData& theme, int identifier, Path icon, const String& help, bool unselectable, const String& helpUnselectable)
+      : mParent(parent)
+      , mLabel(label)
       , mHelp(help)
       , mHelpUnselectable(helpUnselectable)
       , mIconDirectPath(icon)
@@ -186,16 +237,18 @@ class ItemBase : public IOverlay
       , mType(type)
       , mIdentifier(identifier)
       , mIcon(MenuThemeData::MenuIcons::Type::Kodi)
-      , mHasIcon(icon.Exists())
+      , mHasIcon(icon.Exists() || res2hMap.contains(icon.ToString()))
       , mIsUnselectable(unselectable)
     {}
 
+    InheritableContext mContext;                 //!< Context data
+    Menu& mParent;                        //!< Parent menu
     String mLabel;                        //!< Menu item label
     String mHelp;                         //!< Optional help string
     String mHelpUnselectable;             //!< Optional help when the item is unselectable
     Path mIconDirectPath;                 //!< Direct path to icon (ignore type if path not empty)
     const MenuThemeData& mTheme;          //!< Menu theme
-    IItemDataProvider& mDataProvider;     //!< Menu data provider (provide general menu value to items)
+    IMenuInterface& mDataProvider;     //!< Menu data provider (provide general menu value to items)
     Type mType;                           //!< Menu item type
     int  mIdentifier;                     //!< Identifier from the template enum
     MenuThemeData::MenuIcons::Type mIcon; //!< Optional icon type

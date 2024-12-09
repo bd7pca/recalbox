@@ -79,7 +79,7 @@ public:
 
   void setAutoAlternate(bool state) { mAutoAlternate = state; }
   void setShiftSelectedTextColor(bool invert) { mShiftSelectedTextColor = invert; }
-	inline void setSelectorHeight(float selectorScale) { mSelectorHeight = selectorScale; }
+	inline void setSelectorHeight(float selectorScale) { mSelectorHeight = (selectorScale != 0) ? selectorScale : EntryHeight(); }
 	inline void setSelectorOffsetY(float selectorOffsetY) { mSelectorOffsetY = selectorOffsetY; }
 	inline void setSelectorColor(unsigned int color) { mSelectorColor = color; updateBarColor(); }
 	inline void setSelectedColor(unsigned int color) { mSelectedColor = color; updateBarColor(); }

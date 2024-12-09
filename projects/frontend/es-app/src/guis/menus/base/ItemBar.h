@@ -4,16 +4,16 @@
 #pragma once
 
 #include <guis/menus/base/ItemBase.h>
-#include "IItemDataProvider.h"
+#include "IMenuInterface.h"
 
 class ItemBar : public ItemBase
 {
   public:
-    ItemBar(IItemDataProvider& dataProvider, const String& label, const MenuThemeData& theme, int identifier, const String& text, float ratio, Colors::ColorRGBA forcedColor, const String& help, bool unselectable, const String& helpUnselectable)
-    : ItemBase(Type::Bar, dataProvider, label, theme, identifier, help, unselectable, helpUnselectable)
+    ItemBar(Menu& parent, IMenuInterface& dataProvider, const String& label, const MenuThemeData& theme, int identifier, const String& text, float ratio, Colors::ColorRGBA forcedColor, const String& help, bool unselectable, const String& helpUnselectable)
+    : ItemBase(Type::Bar, parent, dataProvider, label, theme, identifier, help, unselectable, helpUnselectable)
     , mOriginalText(text)
     , mTextWidth(0)
-    , mRatio(ratio)
+    , mRatio(Math::clamp(ratio, 0, 1))
     , mForcedColor(forcedColor)
     {}
 
@@ -29,6 +29,12 @@ class ItemBar : public ItemBase
       mOriginalText = newText;
       mTextWidth = 0; // Allow right part to self calibrate
     }
+
+    /*!
+     * @brief Bar is a passive component and has no valuable value. Always return false
+     * @return false
+     */
+    bool HasChanged() final { return false; }
 
   private:
     //! Original Text
@@ -99,7 +105,7 @@ class ItemBar : public ItemBase
     {
       if (mTextWidth == 0)
       {
-        mTextWidth = (int)Math::max(mTheme.Text().font->TextWidth(mOriginalText), mDataProvider.ItemWidth() / 3);
+        mTextWidth = (int)Math::max(mTheme.Text().font->TextWidth(mOriginalText), mDataProvider.ItemWidth() / 2);
         if (CalibrateLeftAndRightParts(labelWidth, mTextWidth, mDataProvider.Margin() * 2))
           mShortenedText = mTheme.Text().font->ShortenText(mOriginalText, mTextWidth);
         else
@@ -113,4 +119,7 @@ class ItemBar : public ItemBase
 
     // Label changed - Force this item to recalibrate
     void LabelChanged() final { mTextWidth = 0; }
+
+    //! Theme has changed - Force this item to recalibrate
+    void ThemeHasChanged() final { mTextWidth = 0; }
 };

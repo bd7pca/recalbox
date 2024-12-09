@@ -51,7 +51,7 @@ class MenuGamelistGameDeleteSelectionOptions : public Menu
      * IActionTriggered implementation
      */
 
-    void MenuActionTriggered(int id);
+    void MenuActionTriggered(ItemAction& item, int id);
 };
 
 

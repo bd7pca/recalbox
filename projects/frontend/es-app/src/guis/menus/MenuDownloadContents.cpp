@@ -7,7 +7,7 @@
 #include <systems/SystemManager.h>
 
 MenuDownloadContents::MenuDownloadContents(WindowManager& window, SystemManager& systemManager)
-  : Menu(window, _("DOWNLOAD CONTENTS"))
+  : Menu(window, InheritableContext(), _("DOWNLOAD CONTENTS"))
   , mSystemManager(systemManager)
 {
 }
@@ -19,8 +19,9 @@ void MenuDownloadContents::BuildMenuItems()
   AddSubMenu("Themes", (int)Components::Themes, this);
 }
 
-void MenuDownloadContents::SubMenuSelected(int id)
+void MenuDownloadContents::SubMenuSelected(const ItemSubMenu& item, int id)
 {
+  (void)item;
   switch((Components)id)
   {
     case Components::Games: mWindow.pushGui(new MenuDownloadGamePacks(mWindow, mSystemManager)); break;

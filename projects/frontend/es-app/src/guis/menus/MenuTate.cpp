@@ -6,7 +6,7 @@
 #include <views/ViewController.h>
 
 MenuTate::MenuTate(WindowManager& window, SystemManager& systemManager)
-  : Menu(window, _("TATE SETTINGS"))
+  : Menu(window, InheritableContext(), _("TATE SETTINGS"))
   , mSystemManager(systemManager)
   , mOriginalTateEnabled(RecalboxConf::Instance().GetCollectionTate())
   , mOriginalGamesRotation(RotationUtils::FromUint(RecalboxConf::Instance().GetTateGameRotation()))
@@ -52,7 +52,7 @@ void MenuTate::BuildMenuItems()
     if(cap.defaultRotationWhenTate != RotationType::None)
     {
       // We have default rotation for this board, so we allow only changing rotation to none
-      bool isAuto = (! RecalboxConf::Instance().IsDefined(RecalboxConf::sTateGameRotation)) || mOriginalGamesRotation == cap.defaultRotationWhenTate;
+      bool isAuto = (! RecalboxConf::Instance().IsDefinedTateGameRotation()) || mOriginalGamesRotation == cap.defaultRotationWhenTate;
       if(isAuto)
         mOriginalGamesRotation = cap.defaultRotationWhenTate;
       AddList<RotationType>(_("GAMES ROTATION"), (int)Components::TateGamesRotation, this,
@@ -89,8 +89,9 @@ SelectorEntry<RotationType>::List MenuTate::GetRotationEntries()
   return list;
 }
 
-void MenuTate::MenuSingleChanged(int id, int index, const RotationType& value)
+void MenuTate::MenuSingleChanged(ItemSelectorBase<RotationType>& item, int id, int index, const RotationType& value)
 {
+  (void)item;
   (void)index;
   if ((Components)id == Components::TateGamesRotation)
   {
@@ -102,8 +103,9 @@ void MenuTate::MenuSingleChanged(int id, int index, const RotationType& value)
   }
 }
 
-void MenuTate::MenuSwitchChanged(int id, bool& status)
+void MenuTate::MenuSwitchChanged(const ItemSwitch& item, bool& status, int id)
 {
+  (void)item;
   switch((Components)id)
   {
     case Components::TateEnabled:

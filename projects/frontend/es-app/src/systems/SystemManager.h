@@ -19,7 +19,16 @@ class SystemManager : private INoCopy // No copy allowed
                     , public IThreadPoolWorkerInterface<VirtualSystemDescriptor, VirtualSystemResult> // Multi-threaded system unloading
                     , public IMountMonitorNotifications
                     , public ISlowSystemOperation
-                    , public RecalboxConf::SystemIgnoreConfigurationNotify
+                    , public RecalboxConf::ISystemIgnoreNotification
+                    , public RecalboxConf::ICollectionArcadeNotification
+                    , public RecalboxConf::ICollectionArcadeNeogeoNotification
+                    , public RecalboxConf::ICollectionArcadeHideOriginalsNotification
+                    , public RecalboxConf::ICollectionArcadeManufacturersNotification
+                    , public RecalboxConf::ICollectionAllGamesNotification
+                    , public RecalboxConf::ICollectionMultiplayerNotification
+                    , public RecalboxConf::ICollectionLastPlayedNotification
+                    , public RecalboxConf::ICollectionLightGunNotification
+                    , public RecalboxConf::ICollectionPortsNotification
 {
   public:
     //! Requested Visibility
@@ -162,7 +171,7 @@ class SystemManager : private INoCopy // No copy allowed
      * @param romPath Output rom path found
      * @return True if a rom path has been found and stored in romPath. False otherwise
      */
-    RomStructure CheckMountPoint(const DeviceMount& root, Path& romPath);
+    RomStructure CheckMountPoint(const Path& root, Path& romPath);
 
     /*!
      * @brief Initialize initial mount points
@@ -501,7 +510,7 @@ class SystemManager : private INoCopy // No copy allowed
     /*
      * RecalboxConf::SystemIgnoreConfigurationNotify implementation
      */
-    void SystemIgnoreConfigurationChanged(const SystemData& system, const bool& state) override { UpdateSystemsVisibility((SystemData*)&system, !state ? Visibility::ShowAndSelect : Visibility::Hide); }
+    void ConfigurationSystemIgnoreChanged(const SystemData& system, const bool& state) override { UpdateSystemsVisibility((SystemData*)&system, !state ? Visibility::ShowAndSelect : Visibility::Hide); }
 
     // Null ISystemChangeBotifier
     class NullSystemChangeNotifier : public ISystemChangeNotifier
@@ -538,6 +547,9 @@ class SystemManager : private INoCopy // No copy allowed
 
     //! Access Mount monitor
     MountMonitor& GetMountMonitor() { return mMountPointMonitoring; }
+
+    //! Check if a given folder as a rom structure or not
+    bool HasRomStructure(const Path& path) { Path dummy; return CheckMountPoint(path, dummy) != RomStructure::None; }
 
     /*!
      * @brief Set the progress interface
@@ -881,4 +893,62 @@ class SystemManager : private INoCopy // No copy allowed
     {
       return mVisibleSystems.IndexOf(system);
     }
+
+    /*
+     * RecalboxConf::ICollectionArcadeNotification
+     */
+
+    void ConfigurationCollectionArcadeChanged(const bool& value) final
+    {
+      UpdateSystemsVisibility(VirtualSystemByType(VirtualSystemType::Arcade), value ? SystemManager::Visibility::ShowAndSelect : SystemManager::Visibility::Hide);
+      ManageArcadeVirtualSystem();
+    }
+
+    /*
+     * RecalboxConf::ICollectionArcadeNeogeoNotification
+     */
+
+    void ConfigurationCollectionArcadeNeogeoChanged(const bool& value) final { (void)value; ManageArcadeVirtualSystem(); }
+
+    /*
+     * RecalboxConf::ICollectionArcadeHideOriginalsNotification
+     */
+
+    void ConfigurationCollectionArcadeHideOriginalsChanged(const bool& value) final { (void)value; ManageArcadeVirtualSystem(); }
+
+    /*
+     * RecalboxConf::ICollectionArcadeManufacturersNotification
+     */
+
+    void ConfigurationCollectionArcadeManufacturersChanged(const String::List& value) final;
+
+    /*
+     * RecalboxConf::ICollectionAllGamesNotification
+     */
+
+    void ConfigurationCollectionAllGamesChanged(const bool& value) final { UpdateVirtualSystemsVisibility(VirtualSystemType::AllGames, value ? SystemManager::Visibility::ShowAndSelect : SystemManager::Visibility::Hide); }
+
+    /*
+     * RecalboxConf::ICollectionMultiplayerNotification
+     */
+
+    void ConfigurationCollectionMultiplayerChanged(const bool& value) final { UpdateVirtualSystemsVisibility(VirtualSystemType::Multiplayers, value ? SystemManager::Visibility::ShowAndSelect : SystemManager::Visibility::Hide); }
+
+    /*
+     * RecalboxConf::ICollectionLastPlayedNotification
+     */
+
+    void ConfigurationCollectionLastPlayedChanged(const bool& value) final { UpdateVirtualSystemsVisibility(VirtualSystemType::LastPlayed, value ? SystemManager::Visibility::ShowAndSelect : SystemManager::Visibility::Hide); }
+
+    /*
+     * RecalboxConf::ICollectionLightGunNotification
+     */
+
+    void ConfigurationCollectionLightGunChanged(const bool& value) final { UpdateVirtualSystemsVisibility(VirtualSystemType::Lightgun, value ? SystemManager::Visibility::ShowAndSelect : SystemManager::Visibility::Hide); }
+
+    /*
+     * RecalboxConf::ICollectionPortsNotification
+     */
+
+    void ConfigurationCollectionPortsChanged(const bool& value) final { UpdateVirtualSystemsVisibility(VirtualSystemType::Ports, value ? SystemManager::Visibility::ShowAndSelect : SystemManager::Visibility::Hide); }
 };

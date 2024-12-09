@@ -2,28 +2,27 @@
 #include <guis/MenuMessages.h>
 #include <recalbox/RecalboxSystem.h>
 
-#include <guis/menus/MenuSystem.h>
-#include <guis/menus/MenuUpdates.h>
-#include <guis/menus/MenuGameSettings.h>
+#include "guis/menus/vault/MenuSystem.h"
+#include <guis/menus/vault/MenuUpdates.h>
+#include "guis/menus/vault/MenuGameSettings.h"
 #include <guis/menus/MenuPads.h>
-#include <guis/menus/MenuUserInterface.h>
+#include "guis/menus/vault/MenuUserInterface.h"
 #include <guis/menus/MenuSound.h>
-#include <guis/menus/MenuNetwork.h>
-#include <guis/menus/MenuAdvancedSettings.h>
-#include <guis/menus/MenuCRT.h>
+#include "guis/menus/vault/MenuNetwork.h"
+#include "guis/menus/vault/MenuCRT.h"
 #include "guis/GuiBiosScan.h"
-#include "guis/menus/MenuQuit.h"
 #include <emulators/run/GameRunner.h>
-#include "MenuScraper.h"
+#include "guis/menus/vault/MenuScraper.h"
 #include "MenuTate.h"
 #include "MenuDownloadContents.h"
-#include "MenuArcade.h"
+#include "guis/menus/vault/MenuArcade.h"
 #include "MenuDownloadGamePacks.h"
 #include "guis/GuiMsgBoxScroll.h"
+#include "MenuProvider.h"
 #include <guis/GuiScraperRun.h>
 
 MenuMain::MenuMain(WindowManager& window, SystemManager& systemManager, const IGlobalVariableResolver& resolver)
-  : Menu(window, _("MAIN MENU"), String::Empty, true)
+  : Menu(window, InheritableContext(), _("MAIN MENU"), String::Empty, true)
   , mResolver(resolver)
   , mSystemManager(systemManager)
 {
@@ -53,11 +52,11 @@ void MenuMain::BuildMenuItems()
   // Recalbox RGB Dual menu
   if(Board::Instance().CrtBoard().GetCrtAdapter() == CrtAdapterType::RGBDual)
     AddSubMenu(_("RECALBOX RGB DUAL"), MenuThemeData::MenuIcons::Type::RecalboxRGBDual, (int)Components::RecalboxRGBDual, this, _(MENUMESSAGE_RECALBOXRGBDUAL_HELP_MSG));
-  if(Board::Instance().CrtBoard().GetCrtAdapter() == CrtAdapterType::RGBJamma || Board::Instance().CrtBoard().GetCrtAdapter() == CrtAdapterType::RGBJammaV2)
+  if(Board::Instance().CrtBoard().GetCrtAdapter() == CrtAdapterType::RGBJamma)
     AddSubMenu(_("RECALBOX RGB JAMMA"), MenuThemeData::MenuIcons::Type::RecalboxRGBDual, (int)Components::RecalboxRGBDual, this, _(MENUMESSAGE_RECALBOXRGBDUAL_HELP_MSG));
 
   // Games menu
-  AddSubMenu(_("GAMES SETTINGS"), MenuThemeData::MenuIcons::Type::Games, (int)Components::Games, this, _(MENUMESSAGE_GAME_SETTINGS_HELP_MSG));
+  AddSubMenu(_("GAMES SETTINGS"), MenuThemeData::MenuIcons::Type::InGame, (int)Components::Games, this, _(MENUMESSAGE_GAME_SETTINGS_HELP_MSG));
 
   // Download menu
   if (!bartop)
@@ -100,7 +99,7 @@ void MenuMain::BuildMenuItems()
 
   // Bios
   if (!bartop)
-    AddSubMenu(_("BIOS CHECKING"), MenuThemeData::MenuIcons::Type::Games, (int)Components::Bios, this, _(MENUMESSAGE_BIOS_HELP_MSG));
+    AddSubMenu(_("BIOS CHECKING"), MenuThemeData::MenuIcons::Type::InGame, (int)Components::Bios, this, _(MENUMESSAGE_BIOS_HELP_MSG));
 
   // License
   AddSubMenu(_("OPEN-SOURCE LICENSE"), MenuThemeData::MenuIcons::Type::License, (int)Components::License, this, _(MENUMESSAGE_LICENSE_HELP_MSG));
@@ -109,8 +108,9 @@ void MenuMain::BuildMenuItems()
   AddSubMenu(_("QUIT"), MenuThemeData::MenuIcons::Type::Quit, (int)Components::Quit, this, _(MENUMESSAGE_QUIT_HELP_MSG));
 }
 
-void MenuMain::SubMenuSelected(int id)
+void MenuMain::SubMenuSelected(const ItemSubMenu& item, int id)
 {
+  (void)item;
   switch((Components)id)
   {
     case Components::Kodi: if (!GameRunner::Instance().RunKodi()) { LOG(LogWarning) << "[Kodi] Error running Kodi."; } break;
@@ -140,7 +140,7 @@ void MenuMain::SubMenuSelected(int id)
         mWindow.pushGui(new MenuScraper(mWindow, mSystemManager));
       break;
     }
-    case Components::Advanced: mWindow.pushGui(new MenuAdvancedSettings(mWindow, mSystemManager)); break;
+    case Components::Advanced: /*mWindow.pushGui(new MenuAdvancedSettings(mWindow, mSystemManager));*/ break;
     case Components::Bios: mWindow.pushGui(new GuiBiosScan(mWindow, mSystemManager)); break;
     case Components::License:
     {
@@ -150,7 +150,7 @@ void MenuMain::SubMenuSelected(int id)
                             _("OK"), nullptr, "", nullptr, "", nullptr, TextAlignment::Left));
       break;
     }
-    case Components::Quit: mWindow.pushGui(new MenuQuit(mWindow)); break;
+    case Components::Quit: MenuProvider::ShowMenu(MenuContainerType::Quit, InheritableContext()); break;
   }
 }
 

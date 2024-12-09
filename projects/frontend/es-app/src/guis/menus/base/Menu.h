@@ -14,7 +14,7 @@
 #include "IRatingChanged.h"
 #include "themes/MenuThemeDataCache.h"
 #include "IHeaderChanged.h"
-#include "IItemDataProvider.h"
+#include "IMenuInterface.h"
 #include "utils/locale/LocaleHelper.h"
 #include "SelectorEntry.h"
 #include "IActionTriggered.h"
@@ -25,7 +25,8 @@
 class Menu : public Gui
            , public ITextListComponentOverlay<ItemBase*>
            , public IHeaderChanged
-           , public IItemDataProvider
+           , public IMenuInterface
+           , private IThemeSwitchable
 {
   public:
     /*!
@@ -34,7 +35,7 @@ class Menu : public Gui
      * @param title Title (mandatory)
      * @param footer Title (mandatory)
      */
-    Menu(WindowManager& window, const String& title, const String& footer = String::Empty, bool animated = false);
+    Menu(WindowManager& window, const InheritableContext& context, const String& title, const String& footer = String::Empty, bool animated = false);
 
     //! Destructor
     ~Menu();
@@ -44,17 +45,21 @@ class Menu : public Gui
      */
     virtual void BuildMenuItems() = 0;
 
-  protected:
-    //! Menu theme
-    const MenuThemeData& mTheme;
-    //! Configuration reference
-    RecalboxConf& mConfiguration;
+    /*!
+     * @brief Get item count
+     * @return Item count
+     */
+    int Count() const { return mItems.Count(); }
+
+    /*!
+     * @brief Set menu title
+     * @param title Title
+     */
+    void SetTitle(const String& title) { mTitleScroll->setText(title); }
 
     /*
      * Identification
      */
-
-    int Count() const { return mItems.Count(); }
 
     bool IsHeader(int index)  const { return ((unsigned int)index < (unsigned int)mItems.Count()) ? mItems[index]->IsHeader()  : false; }
     bool IsSubMenu(int index) const { return ((unsigned int)index < (unsigned int)mItems.Count()) ? mItems[index]->IsSubMenu() : false; }
@@ -83,6 +88,18 @@ class Menu : public Gui
     ItemRating* AsRating(int index)                          const { return ((unsigned int)index < (unsigned int)mItems.Count()) ? mItems[index]->AsRating()   : nullptr; }
     ItemAction* AsAction(int index)                          const { return ((unsigned int)index < (unsigned int)mItems.Count()) ? mItems[index]->AsAction()   : nullptr; }
     ItemBar* AsBar(int index)                                const { return ((unsigned int)index < (unsigned int)mItems.Count()) ? mItems[index]->AsBar()      : nullptr; }
+
+  protected:
+    //! Menu theme
+    const MenuThemeData& mTheme;
+    //! Configuration reference
+    RecalboxConf& mConf;
+
+    /*
+     * Context
+     */
+
+    const InheritableContext& Context() const { return mContext; }
 
     /*
      * Work with items
@@ -129,6 +146,12 @@ class Menu : public Gui
 
     //! Is 240p ?
     [[nodiscard]] bool Is240p() const final { return m240p; };
+
+    /*!
+     * @brief Notification from an item that changed its selectability
+     * @param item Item
+     */
+    void ItemSelectabilityChanged(ItemBase& item) final;
 
     /*
      * Helpers
@@ -465,7 +488,7 @@ class Menu : public Gui
     template<typename T> ItemSelector<T>* AddList(const String& label, int id, ISingleSelectorChanged<T>* interface, const SelectorEntry<T>::List& entries, const T& initialvalue, const T& defaultvalue, const String& help, bool unselectable = false, const String& helpUnselectable = String::Empty)
     {
       if (entries.empty()) return nullptr;
-      ItemSelector<T>* item = new ItemSelector<T>(*this, mWindow, label, mTheme, interface, id, entries, initialvalue, defaultvalue, help, unselectable, helpUnselectable);
+      ItemSelector<T>* item = new ItemSelector<T>(*this, *this, mWindow, label, mTheme, interface, id, entries, initialvalue, defaultvalue, help, unselectable, helpUnselectable);
       mItems.Add(item);
       return item;
     }
@@ -500,7 +523,7 @@ class Menu : public Gui
     template<typename T> ItemSelector<T>* AddMultiList(const String& label, int id, IMultiSelectorChanged<T>* interface, const SelectorEntry<T>::List& entries, const String& help, bool unselectable = false, const String& helpUnselectable = String::Empty)
     {
       if (entries.empty()) return nullptr;
-      ItemSelector<T>* item = new ItemSelector<T>(*this, mWindow, label, mTheme, interface, id, entries, help, unselectable, helpUnselectable);
+      ItemSelector<T>* item = new ItemSelector<T>(*this, *this, mWindow, label, mTheme, interface, id, entries, help, unselectable, helpUnselectable);
       mItems.Add(item);
       return item;
     }
@@ -543,10 +566,7 @@ class Menu : public Gui
      * @param helpUnselectable Help string when the item is unselectable
      * @return Item
      */
-    ItemAction* AddAction(const String& label, const String& buttonWord, int id, bool positive, IActionTriggered* interface, bool unselectable = false, const String& helpUnselectable = String::Empty)
-    {
-      return AddAction(label, buttonWord, id, positive, interface, String::Empty, unselectable, helpUnselectable);
-    }
+    ItemAction* AddAction(const MenuThemeData::MenuIcons::Type icon, const String& label, const String& buttonWord, int id, bool positive, IActionTriggered* interface, const String& help, bool unselectable = false, const String& helpUnselectable = String::Empty);
 
     //! Notify the user Recalbox is about to reboot
     void RequestReboot();
@@ -572,13 +592,15 @@ class Menu : public Gui
       if (!mMenuInitialized)
       {
         BuildMenu();
-        SetMenuSize();
+        SetMenuSize(false);
         mMenuInitialized = true;
       }
       mList->getSelected()->Update(deltaTime);
     }
 
   private:
+    //! Inherited context
+    InheritableContext mContext;
     //! Menu cache
     MenuThemeDataCache& mCache;
     //! Background
@@ -590,6 +612,10 @@ class Menu : public Gui
     Array<ItemBase*> mItems;
     //! Menu list
     std::shared_ptr<TextListComponent<ItemBase*>> mList;
+    //! Title scroll component
+    std::shared_ptr<TextScrollComponent> mTitleScroll;
+    //! Footer scoll component
+    std::shared_ptr<TextScrollComponent> mFooterScroll;
     //! Title font
     std::shared_ptr<Font> mTitleFont;
     //! Title
@@ -638,6 +664,11 @@ class Menu : public Gui
      */
     void BuildMenu();
 
+    /*!
+     * @brief Apply theme on the current menu
+     */
+    void ApplyTheme();
+
     //! Return title height
     [[nodiscard]] float TitleHeight() const;
 
@@ -651,7 +682,7 @@ class Menu : public Gui
     [[nodiscard]] float MenuHeight() const;
 
     //! Set menu size & position
-    void SetMenuSize();
+    void SetMenuSize(bool doNotAnimate);
 
     //! Resize inner components when this component is resized
     void onSizeChanged() override;
@@ -696,8 +727,26 @@ class Menu : public Gui
 
     void HeaderFoldStateChanged() override
     {
-      /*int index = mList->getCursorIndex();
+      int index = mList->getCursorIndex();
       BuildMenuItems();
-      mList->setCursorIndex(index);*/
+      mList->setCursorIndex(index);
     }
+
+    /*
+     * IThemeSwitchable implementation
+     */
+
+    /*!
+     * @brief Implementation instruct the Theme switcher to use a specific system theme
+     * Returning nullptr means the global theme will be used
+     * @return SystemData or nullptr
+     */
+    [[nodiscard]] SystemData* SystemTheme() const final { return nullptr; };
+
+    /*!
+     * @brief Called when theme switch.
+     * @param theme New Theme
+     * @param refreshOnly True if the theme dit not change and the implementation must refresh only (i.e: apply new values)
+     */
+    void SwitchToTheme(const ThemeData& theme, bool refreshOnly, IThemeSwitchTick* interface) final;
 };

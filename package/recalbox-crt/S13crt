@@ -223,8 +223,8 @@ function switchTo {
     declare -A filesToSave=(["retroarchcustom.cfg"]="/recalbox/share/system/configs/retroarch"
         ["retroarch-core-options.cfg"]="/recalbox/share/system/configs/retroarch/cores"
         ["recalbox.conf"]="/recalbox/share/system")
-    local CRT_SAVE_DIR="/boot/crt/rrgbd.crt"
-    local HDMI_SAVE_DIR="/boot/crt/rrgbd.hdmi"
+    local CRT_SAVE_DIR="/boot/crt/config.crt"
+    local HDMI_SAVE_DIR="/boot/crt/config.hdmi"
     local SAVE_DIR=""
 
     if [ "${1}" == "HDMI" ]; then
@@ -293,6 +293,31 @@ function genericInstall {
     configure_kodi
 }
 
+function manageHDMIPriority {
+    if rrgbdHDMIPriority; then
+        # Check if any HDMI is connected
+        if isScreenConnected; then
+            recallog -s "S13crt" -t "CRT" "Force HDMI set and HDMI connected, turning VGA OFF"
+            if ! currentConfigIsHDMI; then
+                switchTo "HDMI"
+            fi
+        else
+            recallog -s "S13crt" -t "CRT" "Force HDMI set but no HDMI connected, keeping VGA video"
+            if currentConfigIsHDMI; then
+                switchTo "CRT"
+            fi
+            # Re-enable DPI connector as it has been disabled by kms-manager
+            # Not needed anymore as kms-manager reenable if hdmi not found that
+            # enableDPIConnectors
+        fi
+    else
+        if currentConfigIsHDMI; then
+            recallog -s "S13crt" -t "CRT" "HDMI is not forced anymore, switching back to CRT."
+            switchTo "CRT"
+        fi
+    fi
+}
+
 if test "$1" == "start"; then
 
     rmTimings
@@ -321,6 +346,7 @@ if test "$1" == "start"; then
     # RRGBJ volumed
     # cannot set it in S03 because pulse is not started
     if isRecalboxRGBJamma; then
+      manageHDMIPriority
       for js in $(find /sys/class/input/ -name "event*"); do
         if [[ $(cat "$js/device/name") == "JammaControllerP1" ]]; then
           (sleep 5 && volumed "/dev/input/$(basename "$js")") &
@@ -338,32 +364,13 @@ if test "$1" == "start"; then
             mount -o remount,rw /boot
             touch "${RRGBDUAL_LASTBOOT}"
             mount -o remount,ro /boot
+            manageHDMIPriority
             # May Reboot
             configure_case
             exit 0
         fi
 
-        if rrgbdHDMIPriority; then
-            # Check if any HDMI is connected
-            if isScreenConnected; then
-                recallog -s "S13crt" -t "CRT" "Force HDMI set and HDMI connected, turning VGA OFF"
-                if ! currentConfigIsHDMI; then
-                    switchTo "HDMI"
-                fi
-            else
-                recallog -s "S13crt" -t "CRT" "Force HDMI set but no HDMI connected, keeping VGA video"
-                if currentConfigIsHDMI; then
-                    switchTo "CRT"
-                fi
-                # Re-enable DPI connector as it has been disabled by kms-manager
-                enableDPIConnectors
-            fi
-        else
-            if currentConfigIsHDMI; then
-                recallog -s "S13crt" -t "CRT" "HDMI is not forced anymore, switching back to CRT."
-                switchTo "CRT"
-            fi
-        fi
+        manageHDMIPriority
         # RRGBD 31khz switch means we must force jack audio
         # and remove the hdmi_force_hotplug option because it block the 480p@60 mode
         # Should be done at least one boot after the first boot (installation of recalbox),

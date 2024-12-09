@@ -5,14 +5,13 @@
 #include <RecalboxConf.h>
 #include <guis/GuiNetPlay.h>
 #include <systems/SystemManager.h>
-#include <guis/menus/MenuQuit.h>
 #include <usernotifications/NotificationManager.h>
 #include "guis/menus/MenuMain.h"
 #include "audio/AudioManager.h"
 #include <guis/GuiSearch.h>
-#include <guis/menus/MenuSwitchKodiNetplay.h>
 #include <emulators/run/GameRunner.h>
 #include "MenuFilter.h"
+#include <guis/menus/MenuProvider.h>
 
 // buffer values for scrolling velocity (left, stopped, right)
 const int logoBuffersLeft[] = { -5, -2, -1 };
@@ -284,7 +283,7 @@ bool SystemView::ProcessInput(const InputCompactEvent& event)
 
       if (kodiExists && kodiEnabled && kodiX && !mLaunchKodi && !mWindow.HasGui())
       {
-        if (netplay) mWindow.pushGui(new MenuSwitchKodiNetplay(mWindow, mSystemManager));
+        if (netplay) MenuProvider::ShowMenu(MenuContainerType::ChooseKodiLobby, InheritableContext());
         else
         {
           mLaunchKodi = true;
@@ -303,12 +302,13 @@ bool SystemView::ProcessInput(const InputCompactEvent& event)
 
     if (event.SelectReleased() && MenuFilter::ShouldDisplayMenu(MenuFilter::Menu::Exit))
     {
-      MenuQuit::PushQuitGui(mWindow);
+      MenuProvider::ShowMenu(MenuContainerType::Quit, InheritableContext());
+      return true;
     }
 
     if (event.StartReleased() && MenuFilter::ShouldDisplayMenu(MenuFilter::Menu::Main))
     {
-      mWindow.pushGui(new MenuMain(mWindow, mSystemManager, mResolver));
+      MenuProvider::ShowMenu(MenuContainerType::Main, InheritableContext());
       return true;
     }
 

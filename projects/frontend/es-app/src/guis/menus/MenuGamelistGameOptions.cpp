@@ -18,7 +18,7 @@
 #include <views/ViewController.h>
 
 MenuGamelistGameOptions::MenuGamelistGameOptions(WindowManager& window, ISimpleGameListView& view, SystemManager& systemManager, SystemData& system, FileData& game)
-  : Menu(window, _("GAME OPTIONS"), GetFooter(game))
+  : Menu(window, InheritableContext(), _("GAME OPTIONS"), GetFooter(game))
   , mView(view)
   , mSystemManager(systemManager)
   , mSystem(system)
@@ -163,8 +163,9 @@ SelectorEntry<Path>::List MenuGamelistGameOptions::GetPatchEntries()
   return list;
 }
 
-void MenuGamelistGameOptions::MenuSingleChanged(int id, int index, const String& value)
+void MenuGamelistGameOptions::MenuSingleChanged(ItemSelectorBase<String>& item, int id, int index, const String& value)
 {
+  (void)item;
   (void)index;
   if ((Components)id == Components::Emulator)
   {
@@ -184,30 +185,34 @@ void MenuGamelistGameOptions::MenuSingleChanged(int id, int index, const String&
     mGame.Metadata().SetRatio(value);
 }
 
-void MenuGamelistGameOptions::MenuSingleChanged(int id, int index, const Path& value)
+void MenuGamelistGameOptions::MenuSingleChanged(ItemSelectorBase<Path>& item, int id, int index, const Path& value)
 {
+  (void)item;
   (void)index;
   if ((Components)id == Components::Patch)
     mGame.Metadata().SetLastPatch(value);
 }
 
-void MenuGamelistGameOptions::MenuSingleChanged(int id, int index, const GameGenres& value)
+void MenuGamelistGameOptions::MenuSingleChanged(ItemSelectorBase<GameGenres>& item, int id, int index, const GameGenres& value)
 {
+  (void)item;
   (void)index;
   if ((Components)id == Components::Genre)
     mGame.Metadata().SetGenreId(value);
 }
 
-void MenuGamelistGameOptions::MenuEditableChanged(int id, const String& text)
+void MenuGamelistGameOptions::MenuEditableChanged(ItemEditable& item, int id, const String& text)
 {
+  (void)item;
   if ((Components)id == Components::Name)
     mGame.Metadata().SetName(text);
   else if ((Components)id == Components::Description)
     mGame.Metadata().SetDescription(text);
 }
 
-void MenuGamelistGameOptions::MenuSwitchChanged(int id, bool& status)
+void MenuGamelistGameOptions::MenuSwitchChanged(const ItemSwitch& item, bool& status, int id)
 {
+  (void)item;
   MetadataType updatedMetadata = MetadataType::None;
   switch((Components)id)
   {
@@ -255,8 +260,9 @@ void MenuGamelistGameOptions::MenuRatingMoved(int id, float value)
     mGame.Metadata().SetRating(value);
 }
 
-void MenuGamelistGameOptions::MenuActionTriggered(int id)
+void MenuGamelistGameOptions::MenuActionTriggered(ItemAction& item, int id)
 {
+  (void)item;
   if ((Components)id == Components::Scrape)
     mWindow.pushGui(new GuiScraperSingleGameRun(mWindow, mSystemManager, mGame, this));
 }
@@ -266,10 +272,10 @@ void MenuGamelistGameOptions::ScrapingComplete(FileData& game, MetadataType chan
   (void)changedMetadata;
 
   // Refresh menu
-  if ((changedMetadata & MetadataType::Name) != 0) mName->SetText(game.Metadata().Name());
+  if ((changedMetadata & MetadataType::Name) != 0) mName->SetText(game.Metadata().Name(), false);
   if ((changedMetadata & MetadataType::Rating) != 0) mRating->SetValue(game.Metadata().Rating(), false);
   if ((changedMetadata & MetadataType::GenreId) != 0) mGenre->SetSelectedItemValue(game.Metadata().GenreId(), false);
-  if ((changedMetadata & MetadataType::Synopsis) != 0) mDescription->SetText(game.Metadata().Description());
+  if ((changedMetadata & MetadataType::Synopsis) != 0) mDescription->SetText(game.Metadata().Description(), false);
   if ((changedMetadata & MetadataType::Adult) != 0) mAdult->SetState(game.Metadata().Adult(), false);
   if ((changedMetadata & MetadataType::Rotation) != 0) mRotation->SetState(game.Metadata().Rotation() != RotationType::None, false);
 }

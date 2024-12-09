@@ -11,7 +11,7 @@ MenuSoftpatchingLauncher::MenuSoftpatchingLauncher(WindowManager& window,
                                                    std::vector<Path>&& patches,
                                                    int lastChoice,
                                                    ISoftPatchingNotifier* notifier)
-  : Menu(window, _("SOFTPATCHING"), GetFooter(game))
+  : Menu(window, InheritableContext(), _("SOFTPATCHING"), GetFooter(game))
   , mNotifier(notifier)
   , mGame(game)
   , mPatches(patches)
@@ -50,15 +50,17 @@ SelectorEntry<Path>::List MenuSoftpatchingLauncher::GetPatchesEntries()
   return list;
 }
 
-void MenuSoftpatchingLauncher::MenuSingleChanged(int id, int index, const Path& value)
+void MenuSoftpatchingLauncher::MenuSingleChanged(ItemSelectorBase<Path>& item, int id, int index, const Path& value)
 {
+  (void)item;
   (void)index;
   if ((Components)id == Components::Patch)
     mGame.Metadata().SetLastPatch(value);
 }
 
-void MenuSoftpatchingLauncher::MenuActionTriggered(int id)
+void MenuSoftpatchingLauncher::MenuActionTriggered(ItemAction& item, int id)
 {
+  (void)item;
   switch((Components)id)
   {
     case Components::Original:

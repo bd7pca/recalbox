@@ -34,6 +34,30 @@ class Board: public StaticLifeCycleControler<Board>
     BoardType GetBoardType();
 
     /*!
+     * @brief Get board name
+     * @return Board name
+     */
+    String GetBoardName();
+
+    /*!
+     * @brief Check if the current board is a home systme, connected on a home LCD screen or CRT
+     * @return True if the current board is a home system
+     */
+    bool IsHomeSystem() const { return !IsHandheldSystem(); }
+
+    /*!
+     * @brief Check if the current board is a handhelp system
+     * @return True if the current board is a handhelp system
+     */
+    bool IsHandheldSystem() const;
+
+    /*!
+     * @brief Get data bus size, 32 or 64 bits
+     * @return Data bus size
+     */
+    int GetDataBusSize();
+
+    /*!
      * @brief Get memory in megabyte
      * 0 means the memory amount is unknown
      * @return total memory in megabyte

@@ -6,6 +6,7 @@
 #include "views/ViewController.h"
 #include "RotationManager.h"
 #include "views/MenuFilter.h"
+#include "guis/menus/MenuProvider.h"
 #include <usernotifications/NotificationManager.h>
 
 ISimpleGameListView::ISimpleGameListView(WindowManager& window, SystemManager& systemManager, SystemData& system, const IGlobalVariableResolver& resolver, PictogramCaches& flagCache)
@@ -247,6 +248,7 @@ bool ISimpleGameListView::ProcessInput(const InputCompactEvent& event)
   if (event.StartReleased() && MenuFilter::ShouldDisplayMenu(MenuFilter::Menu::GamelistOptions))
   {
     clean();
+    //MenuProvider::ShowMenu(MenuContainerType::Gamelist, InheritableContext(&mSystem, getCursor()));
     mWindow.pushGui(new MenuGamelistOptions(mWindow, mSystem, mSystemManager, getArcadeInterface(), mResolver));
     return true;
   }

@@ -51,6 +51,12 @@ void BusyComponent::setText(String txt)
 	}
 }
 
+String BusyComponent::getText()
+{
+  Mutex::AutoLock lock(mMutex);
+  return mText->getValue();
+}
+
 void BusyComponent::Render(const Transform4x4f& parentTrans)
 {
   if (!mEnabled) return;

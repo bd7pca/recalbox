@@ -186,13 +186,13 @@ class Allocator
     }
 
     //! Raw memory accessor
-    void* Memory() const { return mMemory; }
+    [[nodiscard]] void* Memory() const { return mMemory; }
 
   public:
     //! Return Granularity in bytes
-    int Granularity() const { return (1 << (int)mLog2Granularity); }
+    [[nodiscard]] int Granularity() const { return (1 << (int)mLog2Granularity); }
     //! Return Capacity in bytes
-    int Capacity() const { return (int)mMultiplier << (int)mLog2Granularity; }
+    [[nodiscard]] int Capacity() const { return (int)mMultiplier << (int)mLog2Granularity; }
 
     #undef __GMSZ
 };

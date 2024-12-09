@@ -21,7 +21,7 @@ class LibretroGenerator(Generator):
         import configgen.generators.libretro.libretroConfigurations as libretroConfigurations
         return libretroConfigurations.LibretroConfiguration.updateLibretroConfig(version)
 
-    # Build command ligne arguments for Netplay
+    # Build command line arguments for Netplay
     @staticmethod
     def getNetplayArguments(system: Emulator) -> List[str]:
         # Netplay command holder
@@ -49,13 +49,14 @@ class LibretroGenerator(Generator):
 
     # Overlay management
     @staticmethod
-    def processOverlays(system: Emulator, romName: str, configs: List[str], recalboxOptions: keyValueSettings):
+    def processOverlays(system: Emulator, romName: str) -> List[str]:
         import os.path
+        configs: List[str] = []
         # tate mode do not support overlay
         # If we are on super game boy mode, we do not enable overlays
         # Widescreen means no overlays
         if system.Rotation or system.SuperGameBoy or system.WideScreenMode:
-            return
+            return configs
         # If we are in crt mode, we only allow recalbox default 240p overlays
         if system.CRTEnabled:
             if system.RecalboxOverlays:
@@ -63,33 +64,30 @@ class LibretroGenerator(Generator):
                                                        system.Name)
                 if os.path.isfile(crtOverlayFile):
                     configs.append(crtOverlayFile)
+
         # Overlays are applied only when we are not in wide core
         else:
             # User overlays
-            userOverlayApplied = False
             overlayFile = "{}/{}/.overlay.cfg".format(recalboxFiles.OVERLAYS, system.Name)
             if os.path.isfile(overlayFile):
                 # System global configuration
                 configs.append(overlayFile)
-                userOverlayApplied = True
             else:
                 overlayFile = "{}/.overlay.cfg".format(recalboxFiles.OVERLAYS)
                 if os.path.isfile(overlayFile):
                     # All system global configuration
                     configs.append(overlayFile)
-                    userOverlayApplied = True
             overlayFile = "{}/{}/{}.cfg".format(recalboxFiles.OVERLAYS, system.Name, romName)
             if os.path.isfile(overlayFile):
                 # Rom file overlay
                 configs.append(overlayFile)
-                userOverlayApplied = True
             else:
                 overlayFile = "{}/{}/{}.cfg".format(recalboxFiles.OVERLAYS, system.Name, system.Name)
                 if os.path.isfile(overlayFile):
                     # System overlay
                     configs.append(overlayFile)
-                    userOverlayApplied = True
-            if not userOverlayApplied:
+            # No config applied
+            if len(configs) == 0:
                 # The recalbox overlays should be added only if
                 # global.recalboxoverlays=1 or system.recalboxoverlays activated
                 if system.RecalboxOverlays:
@@ -103,6 +101,8 @@ class LibretroGenerator(Generator):
                                                                        system.Name)
                             if os.path.isfile(defaultOverlayFile):
                                 configs.append(defaultOverlayFile)
+
+        return configs
 
     # Build appendable configurations files argument
     def getAppendConfigs(self, system: Emulator, rom: str, externalOverrides: str, recalboxOptions: keyValueSettings) -> \
@@ -123,7 +123,16 @@ class LibretroGenerator(Generator):
             configs.append(customGameCfg)
 
         # Process overlays
-        self.processOverlays(system, romName, configs, recalboxOptions)
+        overlay_configs = self.processOverlays(system, romName)
+        if len(overlay_configs) > 0:
+            for file in overlay_configs:
+                configs.append(file)
+            enable_config = keyValueSettings("{}/enable_overlays.cfg".format(recalboxFiles.retroarchRoot), True)
+            enable_config.setBool("input_overlay_enable", True)
+            enable_config.setString("aspect_ratio_index", '0')
+            enable_config.setString("video_aspect_ratio_auto", 'false')
+            enable_config.saveFile()
+            configs.append("{}/enable_overlays.cfg".format(recalboxFiles.retroarchRoot))
 
         # In-place override takes priority over all
         if os.path.isfile(externalOverrides):
@@ -142,17 +151,25 @@ class LibretroGenerator(Generator):
         # recalbox-crt-options.cfg options
 
         # Retroarch CRT configuration
-        from configgen.generators.libretro.crt.LibretroConfigCRT import LibretroConfigCRT
-        from configgen.crt.CRTConfigParser import CRTConfigParser
-        from configgen.crt.CRTModeOffsetter import CRTModeOffsetter
-        libretro_crt_configurator = LibretroConfigCRT(CRTConfigParser(), CRTModeOffsetter(), system.CRTV2)
-        for option in libretro_crt_configurator.createConfigFor(system, rom).items():
-            retroarchConfig.setString(option[0], option[1])
-        # Core configuration
-        from configgen.generators.libretro.crt.LibretroCoreConfigCRT import LibretroCoreConfigCRT
-        core_config = LibretroCoreConfigCRT().createConfigFor(system)
-        for core_option in core_config.items():
-            coreConfig.setString(core_option[0], core_option[1])
+        if system.CRTV2:
+            from configgen.generators.libretro.crtswitchres.LibretroConfigCRTSwitchres import LibretroConfigCRTSwitchres
+            retroOptions, coreOptions = LibretroConfigCRTSwitchres().createConfigFor(system, rom)
+            for option in retroOptions.items():
+                retroarchConfig.setString(option[0], option[1])
+            for option in coreOptions.items():
+                coreConfig.setString(option[0], option[1])
+        else:
+            from configgen.generators.libretro.crt.LibretroConfigCRT import LibretroConfigCRT
+            from configgen.crt.CRTConfigParser import CRTConfigParser
+            from configgen.crt.CRTModeOffsetter import CRTModeOffsetter
+            libretro_crt_configurator = LibretroConfigCRT(CRTConfigParser(), CRTModeOffsetter(), system.CRTV2)
+            for option in libretro_crt_configurator.createConfigFor(system, rom).items():
+                retroarchConfig.setString(option[0], option[1])
+            # Core configuration
+            from configgen.generators.libretro.crt.LibretroCoreConfigCRT import LibretroCoreConfigCRT
+            core_config = LibretroCoreConfigCRT().createConfigFor(system)
+            for core_option in core_config.items():
+                coreConfig.setString(core_option[0], core_option[1])
 
         retroarchConfig.saveFile()
         coreConfig.saveFile()
@@ -224,6 +241,10 @@ class LibretroGenerator(Generator):
         libretroConfig: Dict[str, Any] = {}
         coreConfig: Dict[str, Any] = {}
         choosenCore = system.Core
+
+        # Skip widescreen when tate
+        system.WideScreenMode = system.WideScreenMode and not system.Rotation.isTate()
+
 
         # HD
         systemsToHdCore = {"dreamcast": "flycast", "naomi": "flycast", "atomiswave": "flycast", "psx": "pcsx_rearmed",
@@ -372,6 +393,22 @@ class LibretroGenerator(Generator):
             }
         return {"fbneo-cpu-speed-adjust": '"100%"'}
 
+    @staticmethod
+    def createRemapConfig(system: Emulator, rom: str, config: keyValueSettings):
+        remapConfig = keyValueSettings(recalboxFiles.retroarchRemapCommon, True)
+        remapConfig.loadFile(True)
+        remapConfig.clear()
+        remapConfigDevice = config.getOptionByRegex('input_libretro_device_p\d+$')
+
+        for option in remapConfigDevice.items():
+            remapConfig.setString(option[0], '"' + option[1] + '"')
+
+        for i in range(1, len(remapConfigDevice) + 1):
+            value = config.getInt("input_player{}_analog_dpad_mode".format(i), 0)
+            remapConfig.setString("input_player{}_analog_dpad_mode".format(i), '"' + str(value) + '"')
+            remapConfig.setString("input_remap_port_p{}".format(i), '"' + str(i - 1) + '"' )
+
+        remapConfig.saveFile()
 
     # recalbox-crt-options.cfg options
     # Create configuration file
@@ -436,11 +473,30 @@ class LibretroGenerator(Generator):
             retroarchConfig.setString(option[0], option[1])
         retroarchConfig.saveFile()
 
+        # Disable notification when use common remap file
+        retroarchConfig.setString("notification_show_remap_load", "false")
+        coreCapitalize = system.Core.capitalize()
+        romName = os.path.splitext(os.path.basename(rom))[0]
+        if (os.path.isfile("{}/{}/{}.rmp".format(recalboxFiles.retroarchRemap, coreCapitalize, coreCapitalize))
+                or os.path.isfile("{}/{}/{}.rmp".format(recalboxFiles.retroarchRemap, coreCapitalize, system.Name))
+                or os.path.isfile("{}/{}/{}.rmp".format(recalboxFiles.retroarchRemap, coreCapitalize, romName))):
+            retroarchConfig.setString("notification_show_remap_load", "true")
+
+        # Reduce volume for flycast
         if system.Core == "flycast" or system.Core == "flycast-next":
             retroarchConfig.setString("audio_volume", "-2.0")
         else:
             retroarchConfig.setString("audio_volume", "0.0")
+
+        # Force 10 players for Saturn
+        retroarchConfig.setString("input_max_users", '"8"')
+        if system.Name == "saturn":
+            retroarchConfig.setString("input_max_users", '"12"')
+
         retroarchConfig.saveFile()
+
+        # Create remap file
+        LibretroGenerator.createRemapConfig(system, rom, retroarchConfig)
 
         commandArgs = configuration.getCommandLineArguments(retroarchConfig, coreConfig)
 

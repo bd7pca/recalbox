@@ -13,7 +13,7 @@
 #include <guis/menus/base/ItemSlider.h>
 
 MenuSound::MenuSound(WindowManager& window)
-  : Menu(window, _("SOUND SETTINGS"))
+  : Menu(window, InheritableContext(), _("SOUND SETTINGS"))
 {
 }
 
@@ -93,8 +93,9 @@ void MenuSound::Update(int deltaTime)
   }
 }
 
-void MenuSound::MenuSingleChanged(int id, int index, const String& value)
+void MenuSound::MenuSingleChanged(ItemSelectorBase<String>& item, int id, int index, const String& value)
 {
+  (void)item;
   (void)index;
   if ((Components)id == Components::Output)
   {
@@ -105,8 +106,9 @@ void MenuSound::MenuSingleChanged(int id, int index, const String& value)
   }
 }
 
-void MenuSound::MenuSingleChanged(int id, int index, const AudioMode& value)
+void MenuSound::MenuSingleChanged(ItemSelectorBase<AudioMode>& item, int id, int index, const AudioMode& value)
 {
+  (void)item;
   (void)index;
   if ((Components)id == Components::AudioMode)
   {
@@ -133,8 +135,9 @@ void MenuSound::MenuSliderMoved(int id, float value)
   }
 }
 
-void MenuSound::SubMenuSelected(int id)
+void MenuSound::SubMenuSelected(const ItemSubMenu& item, int id)
 {
+  (void)item;
   switch((Components)id)
   {
     case Components::Volume:

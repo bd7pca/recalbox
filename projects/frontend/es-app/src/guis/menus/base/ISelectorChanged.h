@@ -5,6 +5,8 @@
 
 #include <vector>
 
+template<typename T> class ItemSelectorBase;
+
 template<typename T> class ISingleSelectorChanged
 {
   public:
@@ -16,7 +18,7 @@ template<typename T> class ISingleSelectorChanged
      * @param id Component id
      * @param value new value selected
      */
-    virtual void MenuSingleChanged(int id, int index, const T& value) = 0;
+    virtual void MenuSingleChanged(ItemSelectorBase<T>& item, int id, int index, const T& value) = 0;
 };
 
 template<typename T> class IMultiSelectorChanged
@@ -30,5 +32,5 @@ template<typename T> class IMultiSelectorChanged
      * @param id Component id
      * @param value array of selected value
      */
-    virtual void MenuMultiChanged(int id, int index, const std::vector<T>& value) = 0;
+    virtual void MenuMultiChanged(const ItemSelectorBase<T>& item, int id, int index, const std::vector<T>& value) = 0;
 };

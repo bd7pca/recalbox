@@ -105,7 +105,6 @@ std::shared_ptr<TextureResource> TextureResource::get(const Path& path, bool til
 {
 	ResourceManager* rm = ResourceManager::getInstance();
 
-
 	if(path.IsEmpty())
 	{
 		std::shared_ptr<TextureResource> tex(new TextureResource(Path::Empty, tile, false));
@@ -117,9 +116,9 @@ std::shared_ptr<TextureResource> TextureResource::get(const Path& path, bool til
 	auto foundTexture = sTextureMap.find(key);
 	if(foundTexture != sTextureMap.end())
 	{
-        if(!foundTexture->second.expired()) {
+    if(!foundTexture->second.expired()) {
 			return foundTexture->second.lock();
-        }
+    }
 	}
 
 	// need to create it

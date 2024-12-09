@@ -4,7 +4,6 @@ from typing import Dict, List
 import configgen.recalboxFiles as recalboxFiles
 
 lineAppleGeneratorOverride = None
-recalboxFiles = recalboxFiles
 
 def getGenerator(emulator):
 
@@ -157,25 +156,13 @@ def getGenerator(emulator):
 
 
 # List emulators with their cores rest mupen64, scummvm
-def getDefaultEmulator(systemName: str, emulatorName: str, coreName: str):
+def getDefaultEmulator(systemName: str, emulatorName: str, coreName: str, videoMode: str, ratio: str):
     # Keep here **ONLY** spécial configurations
     # Since everything is passed by the frontend,
     # we can build a common Emulator class when it has no particular parameter
     from configgen.Emulator import Emulator
     emulators = \
     {
-        # Nintendo
-
-        # Sega
-
-        # Arcade
-
-        # Atari
-
-        # Computers
-
-        # Game engines
-
         # Consoles
         "pcv2"           : Emulator(name='pcv2', emulator='libretro', core='mednafen_wswan', ratio='16/10'),
         "wswan"          : Emulator(name='wswan', emulator='libretro', core='mednafen_wswan', ratio='16/10'),
@@ -186,12 +173,12 @@ def getDefaultEmulator(systemName: str, emulatorName: str, coreName: str):
         "kodi"           : Emulator(name='kodi', emulator='kodi', core='kodi', videoMode='default'),
     }
 
-    # Seek for spécific configuration
+    # Seek for specific configuration
     if systemName in emulators:
         return emulators[systemName]
 
     # Otherwise, a common config is built
-    emulator = Emulator(name=systemName, emulator=emulatorName, core=coreName)
+    emulator = Emulator(name=systemName, emulator=emulatorName, core=coreName, videoMode=videoMode, ratio=ratio)
     return emulator
 
 
@@ -245,7 +232,7 @@ def main(arguments) -> (int, bool):
 
     # Main Program
     # A generator will configure its emulator, and return a command
-    system = getDefaultEmulator(systemName, arguments.emulator, arguments.core)
+    system = getDefaultEmulator(systemName, arguments.emulator, arguments.core, arguments.resolution, arguments.ratio)
     recalboxOptions, fixedScreenSize = loadRecalboxSettings(arguments.rom, system.Name)
 
     if arguments.crtadaptor is not None and len(arguments.crtadaptor) > 0:
@@ -372,50 +359,16 @@ if __name__ == '__main__':
     parser.AddString(command="crtadaptor", chelp="Plugged crt adaptor", required=False)
     parser.AddString(command="crtvideostandard", chelp="Selected crt video standard, auto, pal, ntsc", required=False)
     parser.AddString(command="crtregion", chelp="Selected crt region: us,jp,eu", required=False)
-    parser.AddString(command="crtresolutiontype", chelp="progressive, interlaced, or auto", required=False)
+    parser.AddString(command="crtresolutiontype", chelp="240p, 480p, doublefreq or auto", required=False)
     parser.AddString(command="crtscreentype", chelp="15kHz, 31kHz", required=False)
     parser.AddString(command="resolution", chelp="forced resolution", required=False)
     parser.AddInt(command="rotation", chelp="rotate screen", required=False)
-    parser.AddInt(command="crt_verticaloffset_p1920x240at120", chelp="", required=False)
-    parser.AddInt(command="crt_horizontaloffset_p1920x240at120", chelp="", required=False)
-    parser.AddInt(command="crt_viewportwidth_p1920x240at120", chelp="", required=False)
-    parser.AddInt(command="crt_verticaloffset_p640x480", chelp="", required=False)
-    parser.AddInt(command="crt_horizontaloffset_p640x480", chelp="", required=False)
-    parser.AddInt(command="crt_viewportwidth_p640x480", chelp="", required=False)
-    parser.AddInt(command="crt_verticaloffset_i768x576", chelp="", required=False)
-    parser.AddInt(command="crt_horizontaloffset_i768x576", chelp="", required=False)
-    parser.AddInt(command="crt_viewportwidth_i768x576", chelp="", required=False)
-    parser.AddInt(command="crt_verticaloffset_i640x480", chelp="", required=False)
-    parser.AddInt(command="crt_horizontaloffset_i640x480", chelp="", required=False)
-    parser.AddInt(command="crt_viewportwidth_i640x480", chelp="", required=False)
-    parser.AddInt(command="crt_verticaloffset_p1920x288", chelp="", required=False)
-    parser.AddInt(command="crt_horizontaloffset_p1920x288", chelp="", required=False)
-    parser.AddInt(command="crt_viewportwidth_p1920x288", chelp="", required=False)
-    parser.AddInt(command="crt_verticaloffset_p1920x240", chelp="", required=False)
-    parser.AddInt(command="crt_horizontaloffset_p1920x240", chelp="", required=False)
-    parser.AddInt(command="crt_viewportwidth_p1920x240", chelp="", required=False)
-    parser.AddInt(command="crt_verticaloffset_p1920x224", chelp="", required=False)
-    parser.AddInt(command="crt_horizontaloffset_p1920x224", chelp="", required=False)
-    parser.AddInt(command="crt_viewportwidth_p1920x224", chelp="", required=False)
-    parser.AddInt(command="crt_verticaloffset_p320x240", chelp="", required=False)
-    parser.AddInt(command="crt_horizontaloffset_p320x240", chelp="", required=False)
-    parser.AddInt(command="crt_viewportwidth_p320x240", chelp="", required=False)
-    parser.AddInt(command="crt_verticaloffset_p320x224", chelp="", required=False)
-    parser.AddInt(command="crt_horizontaloffset_p320x224", chelp="", required=False)
-    parser.AddInt(command="crt_viewportwidth_p320x224", chelp="", required=False)
-    parser.AddInt(command="crt_verticaloffset_p384x288", chelp="", required=False)
-    parser.AddInt(command="crt_horizontaloffset_p384x288", chelp="", required=False)
-    parser.AddInt(command="crt_viewportwidth_p384x288", chelp="", required=False)
-    parser.AddInt(command="crt_verticaloffset_p1920x480", chelp="", required=False)
-    parser.AddInt(command="crt_horizontaloffset_p1920x480", chelp="", required=False)
-    parser.AddInt(command="crt_viewportwidth_p1920x480", chelp="", required=False)
 
     parser.AddString(command="crtscanlines", chelp="scanline on 31khz", required=False)
     parser.AddInt(command="rotation", chelp="rotate screen", required=False)
     parser.AddSimple(command="rotatecontrols", chelp="rotate controls", required=False)
     parser.AddSimple(command="verticalgame", chelp="the game is vertical", required=False)
     parser.AddString(command="crtsuperrez", chelp="original, x2, x6 or x8", required=False)
-    parser.AddSimple(command="crtv2", chelp="original, x2, x6 or x8", required=False)
     parser.AddString(command="jammalayoutp1", chelp="jamma layout for controls", required=False)
     parser.AddString(command="jammalayoutp2", chelp="jamma layout for controls", required=False)
 

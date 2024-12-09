@@ -88,33 +88,33 @@ class MenuGamelistOptions : public Menu
      * ISingleSelectorChanged<unsigned int> implementation
      */
 
-    void MenuSingleChanged(int id, int index, const unsigned int& value) override;
+    void MenuSingleChanged(ItemSelectorBase<unsigned int>& item, int id, int index, const unsigned int& value) override;
 
     /*
      * ISingleSelectorChanged<FileSorts::Sorts> implementation
      */
-    void MenuSingleChanged(int id, int index, const Regions::GameRegions& value) override;
+    void MenuSingleChanged(ItemSelectorBase<Regions::GameRegions>& item, int id, int index, const Regions::GameRegions& value) override;
 
     /*
      * ISingleSelectorChanged<FileSorts::Sorts> implementation
      */
-    void MenuSingleChanged(int id, int index, const FileSorts::Sorts& value) override;
+    void MenuSingleChanged(ItemSelectorBase<FileSorts::Sorts>& item, int id, int index, const FileSorts::Sorts& value) override;
 
     /*
      * ISingleSelectorChanged<RecalboxConf::GamelistDecoration> implementation
      */
 
-    void MenuMultiChanged(int id, int index, const std::vector<RecalboxConf::GamelistDecoration>& value) override;
+    void MenuMultiChanged(const ItemSelectorBase<RecalboxConf::GamelistDecoration>& item, int id, int index, const std::vector<RecalboxConf::GamelistDecoration>& value) override;
 
     /*
      * ISubMenuSelected implementation
      */
 
-    void SubMenuSelected(int id) override;
+    void SubMenuSelected(const ItemSubMenu& item, int id) override;
 
     /*
      * ISwitchChanged implementation
      */
 
-    void MenuSwitchChanged(int id, bool& status) override;
+    void MenuSwitchChanged(const ItemSwitch& item, bool& status, int id) override;
 };

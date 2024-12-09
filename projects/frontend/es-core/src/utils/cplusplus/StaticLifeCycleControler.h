@@ -60,10 +60,7 @@ template<class T>
 StaticLifeCycleControler<T>::StaticLifeCycleControler(const char* name)
 {
   if (sInstance != nullptr)
-  {
-    { LOG(LogInfo) << "[StaticLifeCycleControler] Instance of " << name << " already exists!"; }
-    abort();
-  }
+    { LOG(LogFatal) << "[StaticLifeCycleControler] Instance of " << name << " already exists!"; }
 
   sNameHolder.mClassName = name;
   sInstance = (T*)this;
@@ -74,10 +71,8 @@ template<class T>
 StaticLifeCycleControler<T>::~StaticLifeCycleControler()
 {
   if (sInstance != this)
-  {
-    { LOG(LogInfo) << "[StaticLifeCycleControler] Abnormal destruction of " << sNameHolder.mClassName; }
-    abort();
-  }
+    { LOG(LogFatal) << "[StaticLifeCycleControler] Abnormal destruction of " << sNameHolder.mClassName; }
+
   sInstance = nullptr;
 }
 
@@ -87,7 +82,7 @@ T& StaticLifeCycleControler<T>::Instance()
   if (sInstance != nullptr)
     return *sInstance;
 
-  { LOG(LogError) << "[StaticLifeCycleControler] " << sNameHolder.mClassName << " not yet available!"; }
-  abort();
+  { LOG(LogFatal) << "[StaticLifeCycleControler] " << sNameHolder.mClassName << " not yet available!"; }
+  __builtin_unreachable();
 }
 

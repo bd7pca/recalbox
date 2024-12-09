@@ -20,6 +20,9 @@ class IGlobalVariableResolver
     //! Has a CRT adapter active?
     [[nodiscard]] virtual bool HasCrt() const = 0;
 
+    //! Has an RGB Dual adapter active?
+    [[nodiscard]] virtual bool HasRRGBD() const = 0;
+
     //! Has an RGB Jamma adapter active?
     [[nodiscard]] virtual bool HasJamma() const = 0;
 
@@ -41,6 +44,12 @@ class IGlobalVariableResolver
 
     //! Is Resolution higher than HD?
     [[nodiscard]] virtual bool IsFHD() const = 0;
+
+    //! Is Resolution higher than HD?
+    [[nodiscard]] virtual bool IsBartopModeOrHigher() const = 0;
+
+    //! Is Resolution higher than HD?
+    [[nodiscard]] virtual bool IsNoMenuMode() const = 0;
 
     //! Is HDMI?
     [[nodiscard]] bool HasHDMI() const { return !(HasCrt() || HasJamma()); };

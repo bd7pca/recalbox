@@ -46,13 +46,13 @@ class MenuSoftpatchingLauncher : public Menu
      * ISingleSelectorChanged<String> implementation
      */
 
-    void MenuSingleChanged(int id, int index, const Path& value) final;
+    void MenuSingleChanged(ItemSelectorBase<Path>& item, int id, int index, const Path& value) final;
 
     /*
      * IActionTriggered imlplementation
      */
 
-    void MenuActionTriggered(int id) final;
+    void MenuActionTriggered(ItemAction& item, int id) final;
 };
 
 

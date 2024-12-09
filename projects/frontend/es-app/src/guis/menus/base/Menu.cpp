@@ -24,10 +24,11 @@
 #include <patreon/PatronInfo.h>
 #include <guis/menus/base/MenuColors.h>
 
-Menu::Menu(WindowManager& window, const String& title, const String& footer, bool animated)
+Menu::Menu(WindowManager& window, const InheritableContext& context, const String& title, const String& footer, bool animated)
   : Gui(window)
   , mTheme(ThemeManager::Instance().Menu())
-  , mConfiguration(RecalboxConf::Instance())
+  , mConf(RecalboxConf::Instance())
+  , mContext(context)
   , mCache(ThemeManager::Instance().MenuCache())
   , mBackground(window)
   , mGrid(window, Vector2i(1, 3))
@@ -43,47 +44,51 @@ Menu::Menu(WindowManager& window, const String& title, const String& footer, boo
   addChild(&mBackground);
   addChild(&mGrid);
 
-  mBackground.setImagePath(mTheme.Background().path);
-  mBackground.setCenterColor(mTheme.Background().color);
-  mBackground.setEdgeColor(mTheme.Background().color);
-
   std::shared_ptr<ComponentGrid> headerGrid = std::make_shared<ComponentGrid>(mWindow, Vector2i(5, 1));
   headerGrid->setColWidthPerc(0, 0.02);
   headerGrid->setColWidthPerc(4, 0.02);
 
-  if (RecalboxConf::Instance().GetClock())
-  {
-    std::shared_ptr<DateTimeComponent> dateTime = std::make_shared<DateTimeComponent>(mWindow);
-    dateTime->setDisplayMode(DateTimeComponent::Display::RealTime);
-    dateTime->setHorizontalAlignment(TextAlignment::Right);
-    dateTime->setFont(mTheme.Text().font);
-    dateTime->setColor(mTheme.Text().color);
-    headerGrid->setColWidthPerc(3, mTheme.Text().font->sizeText("00:00:00").x() / MenuWidth());
-    headerGrid->setEntry(dateTime, Vector2i(3, 0), false);
-  }
-
   // set up title
-  std::shared_ptr<TextScrollComponent> scrolltitle = std::make_shared<TextScrollComponent>(mWindow);
-  scrolltitle->setHorizontalAlignment(TextAlignment::Center);
-  scrolltitle->setText(title.ToUpperCaseUTF8());
-  scrolltitle->setFont(mTitleFont);
-  scrolltitle->setColor(mTheme.Title().color);
+  mTitleScroll = std::make_shared<TextScrollComponent>(mWindow);
+  mTitleScroll->setHorizontalAlignment(TextAlignment::Center);
+  mTitleScroll->setText(title.ToUpperCaseUTF8());
 
-  headerGrid->setEntry(scrolltitle, Vector2i(1, 0), false, true, Vector2i(RecalboxConf::Instance().GetClock() ? 2 : 3, 1));
-  mGrid.setEntry(headerGrid, Vector2i(0, 0), false);
+  headerGrid->setEntry(mTitleScroll, Vector2i(1, 0), false, true, Vector2i(3, 1));
+  mGrid.setEntry(headerGrid, Vector2i(0, 0), false, true);
 
   //  set up footer
   if (mFooter.empty()) mFooter = String("RECALBOX VERSION ").Append(PROGRAM_VERSION_STRING).Append(PatronInfo::Instance().IsPatron() ? " - PATRON FLAVOR": "").UpperCase();
-  std::shared_ptr<TextScrollComponent> footerscroll = std::make_shared<TextScrollComponent>(mWindow);
-  footerscroll->setHorizontalAlignment(TextAlignment::Center);
-  footerscroll->setText(mFooter);
-  footerscroll->setFont(mTheme.Footer().font);
-  footerscroll->setColor(mTheme.Footer().color);
-  mGrid.setEntry(footerscroll, Vector2i(0, 2), false);
+  mFooterScroll = std::make_shared<TextScrollComponent>(mWindow);
+  mFooterScroll->setHorizontalAlignment(TextAlignment::Center);
+  mFooterScroll->setText(mFooter);
+  mGrid.setEntry(mFooterScroll, Vector2i(0, 2), false, true);
 
   // set up list which will never change (externally, anyway)
   mList = std::make_shared<TextListComponent<ItemBase*>>(mWindow);
   mList->SetOverlayInterface(this);
+
+  mList->setSelectorHeight(mList->EntryHeight());
+  mList->setShiftSelectedTextColor(true);
+  mList->setAutoAlternate(true);
+  mList->setCursorChangedCallback([this](CursorState state) { if (state == CursorState::Stopped) mWindow.UpdateHelpSystem(); });
+  mGrid.setEntry(mList, Vector2i(0, 1), true, true);
+
+  mGrid.resetCursor();
+  ApplyTheme();
+}
+
+void Menu::ApplyTheme()
+{
+  mTitleScroll->setFont(mTitleFont);
+  mTitleScroll->setColor(mTheme.Title().color);
+
+  mBackground.setImagePath(mTheme.Background().path);
+  mBackground.setCenterColor(mTheme.Background().color);
+  mBackground.setEdgeColor(mTheme.Background().color);
+
+  mFooterScroll->setFont(mTheme.Footer().font);
+  mFooterScroll->setColor(mTheme.Footer().color);
+
   mList->setFont(mTheme.Text().font);
   mList->setSelectedColor(0); // If defined, it's given priority on color shift
   mList->setSelectorColor(mTheme.Text().selectorColor);
@@ -93,14 +98,19 @@ Menu::Menu(WindowManager& window, const String& title, const String& footer, boo
   mList->setColorAt(MenuColors::sUnselectableSelectedColor, MenuColors::Alpha25Percent(mTheme.Text().selectedColor)); // Grayed selected color
   mList->setColorAt(MenuColors::sHeaderColor, mTheme.Section().color);                                                // Header color
   mList->setColorAt(MenuColors::sHeaderSelectedColor, mTheme.Section().selectedColor);                                // Header selected color
+  mList->setSelectorHeight(0); // Reset selector height, based on new font height
 
-  mList->setSelectorHeight(mList->EntryHeight());
-  mList->setShiftSelectedTextColor(true);
-  mList->setAutoAlternate(true);
-  mList->setCursorChangedCallback([this](CursorState state) { if (state == CursorState::Stopped) mWindow.UpdateHelpSystem(); });
-  mGrid.setEntry(mList, Vector2i(0, 1), true);
+  //! Clear graphical element cache
+  mCache.Clear();
+}
 
-  mGrid.resetCursor();
+void Menu::SwitchToTheme(const ThemeData& theme, bool refreshOnly, IThemeSwitchTick* interface)
+{
+  (void)theme;
+  (void)refreshOnly;
+  (void)interface;
+  ApplyTheme();
+  SetMenuSize(true);
 }
 
 Menu::~Menu()
@@ -183,7 +193,7 @@ bool Menu::IsDisplayable(int index) const
   {
     const ItemBase& next = *mItems[index];
     if (next.IsHeader()) break;
-    else if (next.IsDisplayable()) return true;
+    if (next.IsDisplayable()) return true;
   }
   return false;
 }
@@ -210,6 +220,17 @@ void Menu::BuildMenu()
       else if (opened)
         mList->add(item->Label(), item, item->IsSelectable() ? MenuColors::sSelectableColor : MenuColors::sUnselectableColor, HorizontalAlignment::Left);
     }
+}
+
+
+void Menu::ItemSelectabilityChanged(ItemBase& itemChanged)
+{
+  (void)itemChanged;
+  for(int i = mList->size(); --i >= 0; )
+  {
+    ItemBase* item = mList->getObjectAt(i);
+    mList->getSelectedEntryAt(i).colorId = item->IsSelectable() ? MenuColors::sSelectableColor : MenuColors::sUnselectableColor;
+  }
 }
 
 float Menu::TitleHeight() const
@@ -245,17 +266,17 @@ float Menu::MenuHeight() const
   const float maxHeight = Renderer::Instance().DisplayHeightAsFloat() * menuTheme;
   float baseHeight = TitleHeight() + FooterHeight() + 2;
   int maxrows = (int)(maxHeight - baseHeight) / (int)mList->EntryHeight();
-  return baseHeight + (float)(Math::min((int)mList->size(), maxrows)) * mList->EntryHeight();
+  return baseHeight + (float)(Math::min(mList->size(), maxrows)) * mList->EntryHeight();
 }
 
-void Menu::SetMenuSize()
+void Menu::SetMenuSize(bool doNotAnimate)
 {
   setSize(MenuWidth(), MenuHeight());
   setPosition((Renderer::Instance().DisplayWidthAsFloat() - getWidth()) / 2.f,
               mAnimated ? Renderer::Instance().DisplayHeightAsFloat()
                         : (Renderer::Instance().DisplayHeightAsFloat() - getHeight()) / 2.f);
 
-  if (mAnimated)
+  if (mAnimated && !doNotAnimate)
   {
     // Animation
     auto fadeFunc = [this](float t)
@@ -287,7 +308,7 @@ float Menu::OverlayGetLeftOffset(ItemBase* const& data, int labelWidth)
   int w = 0;
   if (data->HasValidIcon())
     w = Math::roundi(mList->EntryHeight() * .8f) + mIconMargin;
-  return w + data->OverlayLeftOffset(labelWidth + mTextMargin * 2) + mTextMargin;
+  return (float)w + data->OverlayLeftOffset(labelWidth + mTextMargin * 2) + (float)mTextMargin;
 }
 
 void Menu::OverlayApply(const Transform4x4f& parentTrans, const Vector2f& position, const Vector2f& size,
@@ -308,22 +329,24 @@ void Menu::OverlayApply(const Transform4x4f& parentTrans, const Vector2f& positi
     std::shared_ptr<TextureResource>& texture = data->IconPath().IsEmpty() ? mCache.GetIcon(data->Icon(), 0, h) : mCache.GetFromPath(data->IconPath(), 0, h);
     // Draw
     Renderer::DrawTexture(*texture, x, y, h, h, true, iconColor);
-    offset = mIconMargin * 2;
-    area.MoveLeft(h + offset);
+    offset = mIconMargin;
+    area.MoveLeft((float)(h + offset));
   }
-  data->OverlayDraw(labelWidth + mTextMargin * 2 + offset, Rectangle(position.x() - offset, position.y(), size.x(), size.y()), iconColor, selected);
+  data->OverlayDraw(labelWidth + mTextMargin * 2 + offset, area, iconColor, selected);
 }
 
 ItemHeader* Menu::AddHeader(const String& label)
 {
-  ItemHeader* item = new ItemHeader(*this, mList->IsUppercase() ? label.ToUpperCaseUTF8() : label, mTheme, this);
+  ItemHeader* item = new ItemHeader(*this, *this, mList->IsUppercase() ? label.ToUpperCaseUTF8() : label, mTheme, this);
+  item->MergeContext(mContext);
   mItems.Add(item);
   return item;
 }
 
 ItemSubMenu* Menu::AddSubMenu(const String& label, int id, ISubMenuSelected* interface, const String& help, bool unselectable, const String& helpUnselectable)
 {
-  ItemSubMenu* item = new ItemSubMenu(*this, label, mTheme, interface, id, help, unselectable, helpUnselectable);
+  ItemSubMenu* item = new ItemSubMenu(*this, *this, label, mTheme, interface, id, help, unselectable, helpUnselectable);
+  item->MergeContext(mContext);
   mItems.Add(item);
   return item;
 }
@@ -331,14 +354,16 @@ ItemSubMenu* Menu::AddSubMenu(const String& label, int id, ISubMenuSelected* int
 ItemSubMenu* Menu::AddSubMenu(const String& label, MenuThemeData::MenuIcons::Type icon, int id, ISubMenuSelected* interface,
                      const String& help, bool unselectable, const String& helpUnselectable)
 {
-  ItemSubMenu* item = new ItemSubMenu(*this, label, mTheme, interface, id, icon, help, unselectable, helpUnselectable);
+  ItemSubMenu* item = new ItemSubMenu(*this, *this, label, mTheme, interface, id, icon, help, unselectable, helpUnselectable);
+  item->MergeContext(mContext);
   mItems.Add(item);
   return item;
 }
 
 ItemSwitch* Menu::AddSwitch(const String& label, bool value, int id, ISwitchChanged* interface, const String& help, bool unselectable, const String& helpUnselectable)
 {
-  ItemSwitch* item = new ItemSwitch(*this, label, mTheme, interface, id, value, help, unselectable, helpUnselectable);
+  ItemSwitch* item = new ItemSwitch(*this, *this, label, mTheme, interface, id, value, help, unselectable, helpUnselectable);
+  item->MergeContext(mContext);
   mItems.Add(item);
   return item;
 }
@@ -346,7 +371,8 @@ ItemSwitch* Menu::AddSwitch(const String& label, bool value, int id, ISwitchChan
 ItemSwitch* Menu::AddSwitch(const MenuThemeData::MenuIcons::Type icon, const String& label, bool value, int id, ISwitchChanged* interface,
                     const String& help, bool unselectable, const String& helpUnselectable)
 {
-  ItemSwitch* item = new ItemSwitch(*this, label, mTheme, interface, id, icon, value, help, unselectable, helpUnselectable);
+  ItemSwitch* item = new ItemSwitch(*this, *this, label, mTheme, interface, id, icon, value, help, unselectable, helpUnselectable);
+  item->MergeContext(mContext);
   mItems.Add(item);
   return item;
 }
@@ -354,7 +380,8 @@ ItemSwitch* Menu::AddSwitch(const MenuThemeData::MenuIcons::Type icon, const Str
 ItemSwitch* Menu::AddSwitch(const Path& icon, const String& label, bool value, int id, ISwitchChanged* interface,
                     const String& help, bool unselectable, const String& helpUnselectable)
 {
-  ItemSwitch* item = new ItemSwitch(*this, label, mTheme, interface, id, icon, value, help, unselectable, helpUnselectable);
+  ItemSwitch* item = new ItemSwitch(*this, *this, label, mTheme, interface, id, icon, value, help, unselectable, helpUnselectable);
+  item->MergeContext(mContext);
   mItems.Add(item);
   return item;
 }
@@ -362,21 +389,24 @@ ItemSwitch* Menu::AddSwitch(const Path& icon, const String& label, bool value, i
 ItemSlider* Menu::AddSlider(const String& label, float min, float max, float inc, float value, float defaultValue, const String& suffix, int id,
                     ISliderChanged* interface, const String& help, bool unselectable, const String& helpUnselectable)
 {
-  ItemSlider* item = new ItemSlider(*this, label, mTheme, interface, id, min, max, inc, value, defaultValue, suffix, help, unselectable, helpUnselectable);
+  ItemSlider* item = new ItemSlider(*this, *this, label, mTheme, interface, id, min, max, inc, value, defaultValue, suffix, help, unselectable, helpUnselectable);
+  item->MergeContext(mContext);
   mItems.Add(item);
   return item;
 }
 
 ItemText* Menu::AddText(const String& label, const String& value, const String& help)
 {
-  ItemText* item = new ItemText(*this, label, mTheme, 0, value, 0, help);
+  ItemText* item = new ItemText(*this, *this, label, mTheme, 0, value, 0, help);
+  item->MergeContext(mContext);
   mItems.Add(item);
   return item;
 }
 
 ItemText* Menu::AddText(const String& label, const String& value, unsigned int color, const String& help)
 {
-  ItemText* item = new ItemText(*this, label, mTheme, 0, value, color, help);
+  ItemText* item = new ItemText(*this, *this, label, mTheme, 0, value, color, help);
+  item->MergeContext(mContext);
   mItems.Add(item);
   return item;
 }
@@ -385,7 +415,8 @@ ItemEditable* Menu::AddEditable(const String& edittitle, const String& label, co
                                 IEditableChanged* interface, const String& help, bool masked, bool unselectable,
                                 const String& helpUnselectable)
 {
-  ItemEditable* item = new ItemEditable(mWindow, *this, edittitle, label, mTheme, interface, id, value, masked, help, unselectable, helpUnselectable);
+  ItemEditable* item = new ItemEditable(*this, mWindow, *this, edittitle, label, mTheme, interface, id, value, masked, help, unselectable, helpUnselectable);
+  item->MergeContext(mContext);
   mItems.Add(item);
   return item;
 }
@@ -394,21 +425,32 @@ ItemEditable* Menu::AddEditable(const String& edittitle, const String& label, co
 ItemEditable* Menu::AddEditable(const String& label, const String& value, int id, IEditableChanged* interface, const String& help,
                                 bool masked, bool unselectable, const String& helpUnselectable)
 {
-  ItemEditable* item = new ItemEditable(mWindow, *this, String::Empty, label, mTheme, interface, id, value, masked, help, unselectable, helpUnselectable);
+  ItemEditable* item = new ItemEditable(*this, mWindow, *this, String::Empty, label, mTheme, interface, id, value, masked, help, unselectable, helpUnselectable);
+  item->MergeContext(mContext);
   mItems.Add(item);
   return item;
 }
 
 ItemAction* Menu::AddAction(const String& label, const String& buttonWord, int id, bool positive, IActionTriggered* interface, const String& help, bool unselectable, const String& helpUnselectable)
 {
-  ItemAction* item = new ItemAction(*this, label, buttonWord, mTheme, interface, id, positive, help, unselectable, helpUnselectable);
+  ItemAction* item = new ItemAction(*this, *this, label, buttonWord, mTheme, interface, id, positive, help, unselectable, helpUnselectable);
+  item->MergeContext(mContext);
+  mItems.Add(item);
+  return item;
+}
+
+ItemAction* Menu::AddAction(const MenuThemeData::MenuIcons::Type icon, const String& label, const String& buttonWord, int id, bool positive, IActionTriggered* interface, const String& help, bool unselectable, const String& helpUnselectable)
+{
+  ItemAction* item = new ItemAction(*this, *this, icon, label, buttonWord, mTheme, interface, id, positive, help, unselectable, helpUnselectable);
+  item->MergeContext(mContext);
   mItems.Add(item);
   return item;
 }
 
 ItemRating* Menu::AddRating(const String& label, float value, int id, IRatingChanged* interface, const String& help, bool unselectable, const String& helpUnselectable)
 {
-  ItemRating* item = new ItemRating(*this, label, mTheme, interface, id, value, help, unselectable, helpUnselectable);
+  ItemRating* item = new ItemRating(*this, *this, label, mTheme, interface, id, value, help, unselectable, helpUnselectable);
+  item->MergeContext(mContext);
   mItems.Add(item);
   return item;
 }
@@ -416,8 +458,8 @@ ItemRating* Menu::AddRating(const String& label, float value, int id, IRatingCha
 ItemBar* Menu::AddBar(const String& label, const String& text, float ratio, const String& help, bool unselectable,
                            const String& helpUnselectable)
 {
-  ItemBar* item = new ItemBar(*this, label, mTheme, 0, text, ratio, 0, help, unselectable, helpUnselectable);
+  ItemBar* item = new ItemBar(*this, *this, label, mTheme, 0, text, ratio, 0, help, unselectable, helpUnselectable);
+  item->MergeContext(mContext);
   mItems.Add(item);
   return item;
 }
-

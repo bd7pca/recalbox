@@ -5,7 +5,7 @@
 #include "guis/GuiMsgBoxScroll.h"
 
 MenuGamelistGameDeleteOptions::MenuGamelistGameDeleteOptions(WindowManager& window, ISimpleGameListView& view, FileData& game)
-  : Menu(window, _("DELETE ALL FILES"), GetFooter(game))
+  : Menu(window, InheritableContext(), _("DELETE ALL FILES"), GetFooter(game))
   , mView(view)
   , mGame(game)
 {
@@ -43,8 +43,8 @@ void MenuGamelistGameDeleteOptions::BuildMenuItems()
   AddSubMenu(_("ADVANCED DELETE"),  (int)Components::Advanced, this, _(MENUMESSAGE_GAMEDELETION_ADVANCED_HELP_MSG));
 
   // Do delete actually
-  AddAction(_("DELETE ALL FILES"), _("DELETE"), (int)Components::DoDelete, true, this);
-  AddAction(_("DON'T DELETE ANYTHING!"), _("CANCEL"), (int)Components::DoNotDelete, false, this);
+  AddAction(_("DELETE ALL FILES"), _("DELETE"), (int)Components::DoDelete, true, this, String::Empty);
+  AddAction(_("DON'T DELETE ANYTHING!"), _("CANCEL"), (int)Components::DoNotDelete, false, this, String::Empty);
 }
 
 String MenuGamelistGameDeleteOptions::GetFooter(FileData& game)
@@ -61,8 +61,9 @@ void MenuGamelistGameDeleteOptions::DeleteAllFiles()
   mWindow.CloseAll();
 }
 
-void MenuGamelistGameDeleteOptions::SubMenuSelected(int id)
+void MenuGamelistGameDeleteOptions::SubMenuSelected(const ItemSubMenu& item, int id)
 {
+  (void)item;
   switch((Components)id)
   {
     case Components::Advanced:
@@ -106,8 +107,9 @@ String MenuGamelistGameDeleteOptions::ComputeMessage()
   return message;
 }
 
-void MenuGamelistGameDeleteOptions::MenuActionTriggered(int id)
+void MenuGamelistGameDeleteOptions::MenuActionTriggered(ItemAction& item, int id)
 {
+  (void)item;
   if (id == (int)Components::DoDelete)
     mWindow.pushGui((new GuiMsgBoxScroll(mWindow, _("DELETE ALL FILES, CONFIRM?"), ComputeMessage(), _("YES"),
                                          [this]{ DeleteAllFiles(); }, _("NO"), {}, "", nullptr, TextAlignment::Left))->SetDefaultButton(1));

@@ -90,13 +90,13 @@ class MenuSound : public Menu
      * ISingleSelectorChanged<String>
      */
 
-    void MenuSingleChanged(int id, int index, const String& value) override;
+    void MenuSingleChanged(ItemSelectorBase<String>& item, int id, int index, const String& value) override;
 
     /*
      * ISingleSelectorChanged<AudioMode>
      */
 
-    void MenuSingleChanged(int id, int index, const AudioMode& value) override;
+    void MenuSingleChanged(ItemSelectorBase<AudioMode>& item, int id, int index, const AudioMode& value) override;
 
     /*
      * ISliderChanged implementation
@@ -108,5 +108,5 @@ class MenuSound : public Menu
      * ISubMenuSelected implementation
      */
 
-    void SubMenuSelected(int id) override;
+    void SubMenuSelected(const ItemSubMenu& item, int id) override;
 };

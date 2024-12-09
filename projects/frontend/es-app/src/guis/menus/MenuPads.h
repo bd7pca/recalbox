@@ -116,30 +116,30 @@ class MenuPads : public Menu
      * ISubMenuSelected implementation
      */
 
-    void SubMenuSelected(int id) override;
+    void SubMenuSelected(const ItemSubMenu& item, int id) override;
 
     /*
      * IOptionListComponent<int> implementation
      */
 
-    void MenuSingleChanged(int id, int index, const int& value) override;
+    void MenuSingleChanged(ItemSelectorBase<int>& item, int id, int index, const int& value) override;
 
     /*
      * IOptionListComponent<String> implementation
      */
 
-    void MenuSingleChanged(int id, int index, const String& value) override;
+    void MenuSingleChanged(ItemSelectorBase<String>& item, int id, int index, const String& value) override;
 
     /*
      * IOptionListComponent<String> implementation
      */
 
-    void MenuSingleChanged(int id, int index, const RecalboxConf::PadOSDType& value) override;
+    void MenuSingleChanged(ItemSelectorBase<RecalboxConf::PadOSDType>& item, int id, int index, const RecalboxConf::PadOSDType& value) override;
 
     /*
      * ISwitchChanged implementation
      */
-    void MenuSwitchChanged(int id, bool& status) override;
+    void MenuSwitchChanged(const ItemSwitch& item, bool& status, int id) override;
 };
 
 

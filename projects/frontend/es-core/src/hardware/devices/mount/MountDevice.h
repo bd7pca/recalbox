@@ -38,6 +38,16 @@ class DeviceMount
         }
     }
 
+    //! Default constructor
+    DeviceMount()
+      : mTotalSize(0)
+      , mFreeSize(0)
+      , mReadOnly(false)
+    {}
+
+    DeviceMount(const DeviceMount&) = default;
+    DeviceMount(DeviceMount&&) = default;
+
     /*
      * Tool
      */
@@ -102,6 +112,9 @@ class DeviceMount
     {
       return mDevice == right.mDevice;
     }
+
+    DeviceMount& operator=(const DeviceMount&) = default;
+    DeviceMount& operator=(DeviceMount&&) = default;
 
   private:
     Path       mDevice;     //!< Device (/dev/...)

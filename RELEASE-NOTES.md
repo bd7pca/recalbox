@@ -4,7 +4,6 @@ This file will be processed and will be distributed with Recalbox Releases.
 The text, located between the first `## Version XXX` and the second one, will appear
 as release notes for end user on a Recalbox upgrade.
 
-
 ## Version 10
 
 ### Hardware
@@ -16,8 +15,38 @@ as release notes for end user on a Recalbox upgrade.
 - Add meaningfull headers when using sorts other than alphabetical order
 - Reintroduced Favorites on top of gamelist as an option
 - Add new menu to hide systems individually
+- Add user script menu to run scripts from the interface
 - Add VVVVVV port
 - Add support customize iso from Raspberry Pi Imager (add sshkey, wifi, hostname and password)
+- Add manual script runnable from Recalbox interface
+- Add Tamagotchi (tamalibretro core)
+
+### Improvements
+- Add gamelist decoration on the right side: regions flags, genre & players
+- Add sort by playing time & sort by regions
+- Remove overscan option in frontend
+- Add automatic multitap support on snes
+- User data in gamelists are noow saved separately, allowing to:
+  - use external scraper w/o loosing your favorites, emulators configurations, etc.
+  - add preinstalled game in favorite list or even hide them individually
+- Add support of WiiWares games
+- Move L2/R2 buttons to L1/R1 on Dreamcast if controller doesn't have L2/R2
+- RGB Dual/Jamma
+  - New CRT mode management with dynamic resolutions
+  - Support for 24kHz on Jamma
+  - Enable retroarch notifications
+  - Add priority to HDMI on Recalbox RGB DUAL and JAMMA
+- Added options into configgen for Amiga systems
+- Improved removable/internal disk support (SATA/NVME, USB, MMC).
+  - better network share naming
+  - all external storages are now shared on the network (was only first USB key before)
+
+### Fixes
+- Fix hidden and/or empty being shown after some user operations
+- Fix user selected ratio per game
+- Fix Supermodel config and configgen files (Thanks AxelR !)
+
+### Bumps
 - Bump retroarch to 1.19.1
 - Bump xone (xbox joystick driver)
 - Bump nvidia drivers
@@ -38,22 +67,10 @@ as release notes for end user on a Recalbox upgrade.
 - Bump libretro-fceumm
 - Bump libretro-ecwolf
 - Bump libretro-bluemsx
+- Bump libretro-dosbox-pure
+- Bump libretro-ppsspp
+- Bump Kodi plugins
 
-### Improvements
-- Add gamelist decoration on the right side: regions flags, genre & players
-- Add sort by playing time & sort by regions
-- Remove overscan option in frontend
-- Add automatic multitap support on snes
-- User data in gamelists are noow saved separately, allowing to:
-  - use external scraper w/o loosing your favorites, emulators configurations, etc.
-  - add preinstalled game in favorite list or even hide them individually
-- Add support of WiiWares games
-
-### Fixes
-- Fix hidden and/or empty being shown after some user operations
-
-### Bumps
-- Bumps Kodi plugins
 
 ## Version 9.2.3-Pulstar
 

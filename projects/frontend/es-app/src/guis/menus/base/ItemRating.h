@@ -4,7 +4,7 @@
 
 #include <guis/menus/base/ItemBase.h>
 #include <guis/menus/base/IRatingChanged.h>
-#include <guis/menus/base/IItemDataProvider.h>
+#include <guis/menus/base/IMenuInterface.h>
 #include "help/Help.h"
 #include "utils/locale/LocaleHelper.h"
 #include "RatingImage.h"
@@ -28,10 +28,11 @@ class ItemRating : public ItemBase
      * @param help Optional help string
      * @param unselectable Grayed ?
      */
-    ItemRating(IItemDataProvider& dataProvider, const String& label, const MenuThemeData& theme, IRatingChanged* interface, int identifier, MenuThemeData::MenuIcons::Type icon, float value, const String& help, bool unselectable, const String& helpUnselectable)
-      : ItemBase(Type::Slider, dataProvider, label, theme, identifier, icon, help, unselectable, helpUnselectable)
+    ItemRating(Menu& parent, IMenuInterface& dataProvider, const String& label, const MenuThemeData& theme, IRatingChanged* interface, int identifier, MenuThemeData::MenuIcons::Type icon, float value, const String& help, bool unselectable, const String& helpUnselectable)
+      : ItemBase(Type::Rating, parent, dataProvider, label, theme, identifier, icon, help, unselectable, helpUnselectable)
       , mRating(dataProvider.IconHeight())
       , mInterface(interface)
+      , mInitialValue(value)
       , mValue(value)
       , mSustainedIncrement(0)
       , mSustainedTimeAccumulator(0)
@@ -53,10 +54,11 @@ class ItemRating : public ItemBase
      * @param help Optional help string
      * @param unselectable Grayed ?
      */
-    ItemRating(IItemDataProvider& dataProvider, const String& label, const MenuThemeData& theme, IRatingChanged* interface, int identifier, float value, const String& help, bool unselectable, const String& helpUnselectable)
-      : ItemBase(Type::Slider, dataProvider, label, theme, identifier, help, unselectable, helpUnselectable)
+    ItemRating(Menu& parent, IMenuInterface& dataProvider, const String& label, const MenuThemeData& theme, IRatingChanged* interface, int identifier, float value, const String& help, bool unselectable, const String& helpUnselectable)
+      : ItemBase(Type::Rating, parent, dataProvider, label, theme, identifier, help, unselectable, helpUnselectable)
       , mRating(dataProvider.IconHeight())
       , mInterface(interface)
+      , mInitialValue(value)
       , mValue(value)
       , mSustainedIncrement(0)
       , mSustainedTimeAccumulator(0)
@@ -82,6 +84,12 @@ class ItemRating : public ItemBase
       if (callback && previous != mValue) Fire();
     }
 
+    /*!
+     * @brief Check if the value has changed since the initialisation
+     * @return True if the value is not the initial value
+     */
+    bool HasChanged() final { return mValue != mInitialValue; }
+
   private:
     //! Minimum
     static constexpr float sMinimum = 0.f;
@@ -100,6 +108,8 @@ class ItemRating : public ItemBase
     RatingImage mRating;
     //! Interface
     IRatingChanged* mInterface;
+    //! Initial Value
+    float mInitialValue;
     //! Value
     float mValue;
     //! Percent text size
@@ -240,4 +250,7 @@ class ItemRating : public ItemBase
 
     // Label changed
     void LabelChanged() final { }
+
+    //! Theme has changed - Force this item to recalibrate
+    void ThemeHasChanged() final { }
 };

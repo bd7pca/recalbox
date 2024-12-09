@@ -71,7 +71,7 @@ MenuTools::ListGameEmulatorAndCore(FileData& game, String& outDefaultEmulator,
 }
 
 MenuTools::EmulatorAndCoreList
-MenuTools::ListEmulatorAndCore(SystemData& system, String& outDefaultEmulator,
+MenuTools::ListEmulatorAndCore(const SystemData& system, String& outDefaultEmulator,
                                String& outDefaultCore, const String& currentEmulator,
                                const String& currentCore)
 {

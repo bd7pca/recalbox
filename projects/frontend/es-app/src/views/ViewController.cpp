@@ -264,7 +264,7 @@ void ViewController::goToGameList(SystemData* system)
 	if (mInvalidGameList[system])
 	{
 		mInvalidGameList[system] = false;
-    if (!GetOrReCreateGamelistView(system))
+    if (!ForceGamelistViewRecreation(system))
     {
       // if listview has been reload due to last game has been deleted,
       // we have to stop the previous goToGameList process because current
@@ -389,7 +389,6 @@ void ViewController::FastMenuLineSelected(int menuIndex, int itemIndex)
       {
         CrtData::CrtVideoStandard::AUTO,
         CrtData::CrtVideoStandard::NTSC,
-        CrtData::CrtVideoStandard::NTSC,
         CrtData::CrtVideoStandard::PAL,
       };
       mGameLinkedData.ConfigurableCrt().ConfigureRegion(CrtData::CrtRegion::AUTO);
@@ -428,7 +427,26 @@ void ViewController::FastMenuLineSelected(int menuIndex, int itemIndex)
     }
     case FastMenuType::CrtResolution:
     {
-      mGameLinkedData.ConfigurableCrt().ConfigureHighResolution(itemIndex != 0);
+      CrtData::CrtMode res = CrtData::CrtMode::Auto;
+      ICrtInterface& board = Board::Instance().CrtBoard();
+      if(board.GetHorizontalFrequency() == ICrtInterface::HorizontalFrequency::KHz31)
+      {
+        res = itemIndex == 0 ? CrtData::CrtMode::DoubleFreq : CrtData::CrtMode::Force480p;
+      }
+      if(board.GetHorizontalFrequency() >= ICrtInterface::HorizontalFrequency::KHzMulti1531)
+      {
+        static CrtData::CrtMode KHzMulti1531modes[] =
+          {
+            CrtData::CrtMode::Auto, CrtData::CrtMode::Force240p, CrtData::CrtMode::Force480p
+          };
+        res = KHzMulti1531modes[itemIndex];
+      }
+      if(board.GetHorizontalFrequency() == ICrtInterface::HorizontalFrequency::KHzMulti1525 ||
+        board.GetHorizontalFrequency() == ICrtInterface::HorizontalFrequency::KHz15)
+      {
+        res = itemIndex == 0 ? CrtData::CrtMode::Auto : CrtData::CrtMode::Force240p;
+      }
+      mGameLinkedData.ConfigurableCrt().ConfigureForceResolution(res);
       LaunchCheck();
       mResolutionLastChoice = itemIndex;
       break;
@@ -554,24 +572,33 @@ void ViewController::LaunchCheck()
   // CRT Resolution choice
   if ((mCheckFlags & LaunchCheckFlags::CrtResolution) == 0)
   {
-    if (mCheckFlags |= LaunchCheckFlags::CrtResolution; mGameLinkedData.Crt().IsResolutionSelectionConfigured())
+    if (mCheckFlags |= LaunchCheckFlags::CrtResolution; mGameLinkedData.Crt().IsForceResolutionSelectionConfigured())
     {
       const bool is31kHz = Board::Instance().CrtBoard().GetHorizontalFrequency() ==
                            ICrtInterface::HorizontalFrequency::KHz31;
-      const bool supports120Hz = Board::Instance().CrtBoard().Has120HzSupport();
-      const bool isMultiSync = Board::Instance().CrtBoard().MultiSyncEnabled();
       if (mGameLinkedData.Crt().MustChooseResolution(mGameToLaunch, emulator))
       {
-        mWindow.pushGui(new FastMenuList(mWindow, this, _("Game resolution"), mGameToLaunch->Name(),
-                                         (int) FastMenuType::CrtResolution,
-                                         {{(is31kHz && supports120Hz) ? "240p@120" : "240p"},
-                                             {(is31kHz || isMultiSync) ? "480p" : "480i"}}, mResolutionLastChoice));
+        if(Board::Instance().CrtBoard().GetHorizontalFrequency() == ICrtInterface::HorizontalFrequency::KHz31)
+        {
+          mWindow.pushGui(new FastMenuList(mWindow, this, _("Game resolution"), mGameToLaunch->Name(),
+                                              (int) FastMenuType::CrtResolution,
+                                              {{"240p@120"},{"480p"}}, mResolutionLastChoice));
+        }
+        if(Board::Instance().CrtBoard().GetHorizontalFrequency() >= ICrtInterface::HorizontalFrequency::KHzMulti1531)
+        {
+          mWindow.pushGui(new FastMenuList(mWindow, this, _("Game resolution"), mGameToLaunch->Name(),
+                                              (int) FastMenuType::CrtResolution,
+                                              {{"auto"}, {"240p"}, {"480p"}}, mResolutionLastChoice));
+        }
+        if(Board::Instance().CrtBoard().GetHorizontalFrequency() == ICrtInterface::HorizontalFrequency::KHzMulti1525 ||
+           Board::Instance().CrtBoard().GetHorizontalFrequency() == ICrtInterface::HorizontalFrequency::KHz15)
+        {
+          mWindow.pushGui(new FastMenuList(mWindow, this, _("Game resolution"), mGameToLaunch->Name(),
+                                              (int) FastMenuType::CrtResolution,
+                                              {{"auto"},{"240p"}}, mResolutionLastChoice));
+        }
         return;
       }
-    }
-    else
-    {
-      mGameLinkedData.ConfigurableCrt().AutoConfigureHighResolution(mGameToLaunch, emulator);
     }
   }
 
@@ -675,7 +702,7 @@ void ViewController::LaunchAnimated(const EmulatorData& emulator)
 	}
 }
 
-ISimpleGameListView* ViewController::GetOrCreateGamelistView(SystemData* system)
+ISimpleGameListView* ViewController::GetOrCreateGamelistView(SystemData* system, bool reorder)
 {
 	//if we already made one, return that one
 	auto exists = mGameListViews.find(system);
@@ -689,14 +716,35 @@ ISimpleGameListView* ViewController::GetOrCreateGamelistView(SystemData* system)
     new DetailedGameListView(mWindow, mSystemManager, *system, mResolver, mFlagCaches);
   view->DoInitialize();
 
-	addChild(view);
-
 	mGameListViews[system] = view;
 	mInvalidGameList[system] = false;
 
-  ReorderGamelistViewBeforeMoving(system, Move::None);
+  if (reorder) ReorderGamelistViewBeforeMoving(system, Move::None);
 
 	return view;
+}
+
+bool ViewController::ForceGamelistViewRecreation(SystemData* system)
+{
+  for (auto& it : mGameListViews)
+    if (it.first == system)
+    {
+      ISimpleGameListView* view = it.second;
+      bool isCurrent = (mCurrentView == view);
+      FileData* cursor = view->Count() != 0 ? view->getCursor() : nullptr;
+      mGameListViews.erase(system);
+
+      if (system->HasVisibleGame())
+      {
+        ISimpleGameListView* newView = GetOrCreateGamelistView(system, false);
+        newView->setPosition(view->getPosition());
+        if (cursor != nullptr) newView->setCursor(cursor);
+        if (isCurrent) mCurrentView = newView;
+        mGameListViews[system] = newView;
+        return true;
+      }
+    }
+  return false;
 }
 
 bool ViewController::ProcessInput(const InputCompactEvent& event)
@@ -812,28 +860,6 @@ void ViewController::Render(const Transform4x4f& parentTrans)
 		Renderer::SetMatrix(parentTrans);
 		Renderer::DrawRectangle(0, 0, Renderer::Instance().DisplayWidthAsInt(), Renderer::Instance().DisplayHeightAsInt(), 0x00000000 | (unsigned char)(mFadeOpacity * 255));
 	}
-}
-
-bool ViewController::GetOrReCreateGamelistView(SystemData* system)
-{
-  for (auto& it : mGameListViews)
-    if (it.first == system)
-    {
-      ISimpleGameListView* view = it.second;
-      bool isCurrent = (mCurrentView == view);
-      FileData *cursor = view->Count() != 0 ? view->getCursor() : nullptr;
-      mGameListViews.erase(system);
-
-      if (system->HasVisibleGame())
-      {
-        ISimpleGameListView* newView = GetOrCreateGamelistView(system);
-        newView->setCursor(cursor);
-        if (isCurrent) mCurrentView = newView;
-        mGameListViews[system] = newView;
-        return true;
-      }
-    }
-  return false;
 }
 
 void ViewController::InvalidateGamelist(const SystemData* system)
@@ -1091,11 +1117,25 @@ void ViewController::ForceGamelistRefresh(SystemData& data)
     mGameListViews[&data]->ListRefreshRequired();
 }
 
-void ViewController::FavoritesFirstConfigurationChanged(const bool& value)
+void ViewController::ConfigurationFavoritesFirstChanged(const bool& value)
 {
   (void)value;
   // Request a list refresh of all gamelist
   for(auto& list : mGameListViews)
     list.second->ListRefreshRequired();
+}
+
+void ViewController::ConfigurationArcadeViewEnhancedChanged(const bool& value)
+{
+  for(auto& gamelist : mGameListViews)
+    if (gamelist.first->IsArcade())
+    {
+      ISimpleGameListView* previousGamelist = gamelist.second;
+      if ((value && previousGamelist->Type() == GamelistViewType::Detailed) ||
+          (!value && previousGamelist->Type() == GamelistViewType::Arcade))
+        ForceGamelistViewRecreation(gamelist.first);
+    }
+  if (mCurrentViewType == ViewType::GameList)
+    goToGameList(mCurrentSystem);
 }
 

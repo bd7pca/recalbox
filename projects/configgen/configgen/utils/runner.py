@@ -33,7 +33,7 @@ def runCommand(command, args, demoStartButtons, recalboxOptions, fixedScreenSize
     # Update environment
     import os
     command.env.update(os.environ)
-    print("Running command: {}".format(emulator_command))
+    print("Running command: {}".format(" ".join(emulator_command)))
 
     # Run emulator process
     try:
@@ -74,8 +74,10 @@ def runCommand(command, args, demoStartButtons, recalboxOptions, fixedScreenSize
         print("Process exitcode: {}".format(exitcode))
         if args.verbose:
             import sys
+            sys.stderr.write("\x1b[33;20m↓↓↓ {} logs ↓↓↓\x1b[0m\n".format(command.array[0]))
             sys.stdout.write(out.decode('utf-8'))
             sys.stderr.write(err.decode('utf-8'))
+            sys.stderr.write("\x1b[33;20m↑↑↑ end of {} logs ↑↑↑\n\x1b[0m".format(command.array[0]))
     except Exception as e:
         print("Emulator exited unexpectedly!\nException: {}".format(e))
 

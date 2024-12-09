@@ -27,7 +27,7 @@ def system_wswanc():
 
 def configureForTate(system: Emulator, rotation=0, vertical_game=True, rotatecontrols=False, crtscreentype:str="15kHz"):
     opts = keyValueSettings("")
-    extraArgs = ExtraArguments('1920x1080', "", "", "", "", "", "", "", "", "", crtscreentype, "", rotation=rotation,
+    extraArgs = ExtraArguments('1920x1080', "", "", "", "", "", "", "", "", "", "", crtscreentype, "", rotation=rotation,
                                rotatecontrols=rotatecontrols, verticalgame=vertical_game, )
     system.configure(opts, extraArgs)
 
@@ -77,7 +77,7 @@ def test_given_horizontal_game_and_rotate_then_set_3_4_ratio(mocker, system_fbne
 def test_given_rotated_then_disable_overlays(mocker, system_fbneo):
     configureForTate(system_fbneo, rotation=1)
     config = []
-    LibretroGenerator().processOverlays(system_fbneo, "anyrom.zip", config, keyValueSettings(""))
+    LibretroGenerator().processOverlays(system_fbneo, "anyrom.zip")
     assert config == []
 
 def test_given_rotated_then_disable_integer_scale(mocker, system_fbneo):

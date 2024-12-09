@@ -12,7 +12,9 @@
 #include "NinePatchImage.h"
 #include "components/TextListComponent.h"
 #include "components/TextScrollComponent.h"
-#include <guis/menus/base/IItemDataProvider.h>
+#include "utils/storage/BitArray.h"
+#include <guis/menus/base/IMenuInterface.h>
+#include <utils/cplusplus/IsPod.h>
 
 //! Callback interface from the GUI to this item
 template<typename T>class ISelectorGUIInterface
@@ -35,8 +37,8 @@ template<typename T>class ISelectorGUIInterface
     virtual void ItemChangedAll(bool selected) = 0;
 };
 
-template<typename T> class ItemSelector : public ItemBase
-                                        , ISelectorGUIInterface<T>
+template<typename T> class ItemSelectorBase : public ItemBase
+                                            , ISelectorGUIInterface<T>
 {
   public:
     // Entry shortcut
@@ -57,13 +59,14 @@ template<typename T> class ItemSelector : public ItemBase
      * @param help Help string
      * @param unselectable Grayed ?
      */
-    ItemSelector(IItemDataProvider& dataProvider, WindowManager& window, const String& label, const MenuThemeData& theme, ISingleSelectorChanged<T>* interface, int identifier, const List& values, const T& initialValue, const T& defaultValue, const String& help, bool unselectable, const String& helpUnselectable)
-      : ItemBase(Type::List, dataProvider, label, theme, identifier, help, unselectable, helpUnselectable)
+    ItemSelectorBase(Menu& parent, IMenuInterface& dataProvider, WindowManager& window, const String& label, const MenuThemeData& theme, ISingleSelectorChanged<T>* interface, int identifier, const List& values, const T& initialValue, const T& defaultValue, const String& help, bool unselectable, const String& helpUnselectable)
+      : ItemBase(Type::List, parent, dataProvider, label, theme, identifier, help, unselectable, helpUnselectable)
       , mWindow(window)
       , mButton(dataProvider.Cache().GetElement(MenuThemeData::IconElement::Type::Button, 0, 0))
       , mSingleInterface(interface)
       , mMultiInterface(nullptr)
       , mList(UppercaseOnce(values))
+      , mInitialSelectedIndex(-1)
       , mLastSelectedIndex(0)
       , mCount(0)
       , mMulti(false)
@@ -74,7 +77,7 @@ template<typename T> class ItemSelector : public ItemBase
       , mQuickSelectionTimer(0)
       , mTruncated(false)
     {
-      SelectSingleValue(initialValue, defaultValue);
+      SelectSingleValue(initialValue, defaultValue, true);
     }
 
     /*!
@@ -91,13 +94,14 @@ template<typename T> class ItemSelector : public ItemBase
      * @param help Help string
      * @param unselectable Grayed ?
      */
-    ItemSelector(IItemDataProvider& dataProvider, WindowManager& window, const String& label, const MenuThemeData& theme, ISingleSelectorChanged<T>* interface, int identifier, MenuThemeData::MenuIcons::Type icon, const List& values, const T& initialValue, const T& defaultValue, const String& help, bool unselectable, const String& helpUnselectable)
-      : ItemBase(Type::List, dataProvider, label, theme, identifier, icon, help, unselectable, helpUnselectable)
+    ItemSelectorBase(Menu& parent, IMenuInterface& dataProvider, WindowManager& window, const String& label, const MenuThemeData& theme, ISingleSelectorChanged<T>* interface, int identifier, MenuThemeData::MenuIcons::Type icon, const List& values, const T& initialValue, const T& defaultValue, const String& help, bool unselectable, const String& helpUnselectable)
+      : ItemBase(Type::List, parent, dataProvider, label, theme, identifier, icon, help, unselectable, helpUnselectable)
       , mWindow(window)
       , mButton(dataProvider.Cache().GetElement(MenuThemeData::IconElement::Type::Button, 0, 0))
       , mSingleInterface(interface)
       , mMultiInterface(nullptr)
       , mList(UppercaseOnce(values))
+      , mInitialSelectedIndex(-1)
       , mLastSelectedIndex(0)
       , mCount(0)
       , mMulti(false)
@@ -108,7 +112,7 @@ template<typename T> class ItemSelector : public ItemBase
       , mQuickSelectionTimer(0)
       , mTruncated(false)
     {
-      SelectSingleValue(initialValue, defaultValue);
+      SelectSingleValue(initialValue, defaultValue, true);
     }
 
     /*!
@@ -122,13 +126,15 @@ template<typename T> class ItemSelector : public ItemBase
      * @param help Help string
      * @param unselectable Grayed ?
      */
-    ItemSelector(IItemDataProvider& dataProvider, WindowManager& window, const String& label, const MenuThemeData& theme, IMultiSelectorChanged<T>* interface, int identifier, const List& values, const String& help, bool unselectable, const String& helpUnselectable)
-      : ItemBase(Type::List, dataProvider, label, theme, identifier, help, unselectable, helpUnselectable)
+    ItemSelectorBase(Menu& parent, IMenuInterface& dataProvider, WindowManager& window, const String& label, const MenuThemeData& theme, IMultiSelectorChanged<T>* interface, int identifier, const List& values, const String& help, bool unselectable, const String& helpUnselectable)
+      : ItemBase(Type::List, parent, dataProvider, label, theme, identifier, help, unselectable, helpUnselectable)
       , mWindow(window)
       , mButton(dataProvider.Cache().GetElement(MenuThemeData::IconElement::Type::Button, 0, 0))
       , mSingleInterface(nullptr)
       , mMultiInterface(interface)
       , mList(UppercaseOnce(values))
+      , mInitialSelectedIndexes(values.size())
+      , mInitialSelectedIndex(0)
       , mLastSelectedIndex(0)
       , mCount(0)
       , mMulti(true)
@@ -139,6 +145,7 @@ template<typename T> class ItemSelector : public ItemBase
       , mQuickSelectionTimer(0)
       , mTruncated(false)
     {
+      SetInitialIndexes();
       UpdateCount();
     }
 
@@ -154,13 +161,15 @@ template<typename T> class ItemSelector : public ItemBase
      * @param help Help string
      * @param unselectable Grayed ?
      */
-    ItemSelector(IItemDataProvider& dataProvider, WindowManager& window, const String& label, const MenuThemeData& theme, IMultiSelectorChanged<T>* interface, int identifier, MenuThemeData::MenuIcons::Type icon, const List& values, const String& help, bool unselectable, const String& helpUnselectable)
-      : ItemBase(Type::List, dataProvider, label, theme, identifier, icon, help, unselectable, helpUnselectable)
+    ItemSelectorBase(Menu& parent, IMenuInterface& dataProvider, WindowManager& window, const String& label, const MenuThemeData& theme, IMultiSelectorChanged<T>* interface, int identifier, MenuThemeData::MenuIcons::Type icon, const List& values, const String& help, bool unselectable, const String& helpUnselectable)
+      : ItemBase(Type::List, parent, dataProvider, label, theme, identifier, icon, help, unselectable, helpUnselectable)
       , mWindow(window)
       , mButton(dataProvider.Cache().GetElement(MenuThemeData::IconElement::Type::Button, 0, 0))
       , mSingleInterface(nullptr)
       , mMultiInterface(interface)
       , mList(UppercaseOnce(values))
+      , mInitialSelectedIndexes(values.size())
+      , mInitialSelectedIndex(0)
       , mLastSelectedIndex(0)
       , mCount(0)
       , mMulti(true)
@@ -171,11 +180,12 @@ template<typename T> class ItemSelector : public ItemBase
       , mQuickSelectionTimer(0)
       , mTruncated(false)
     {
+      SetInitialIndexes();
       UpdateCount();
     }
 
     //! Destructor
-    ~ItemSelector()
+    ~ItemSelectorBase()
     {
       // Fire immediately if a delayed timer is still active
       if (mQuickSelectionTimer > 0) Fire();
@@ -191,6 +201,7 @@ template<typename T> class ItemSelector : public ItemBase
     [[nodiscard]] int SelectedIndex() const { return mLastSelectedIndex; }
     //! Last selected value (or modified in multi-lists)
     [[nodiscard]] T SelectedValue() const { return mList[mLastSelectedIndex].mValue; }
+
     //! Selected value list. Contains always one item in single lists
     [[nodiscard]] std::vector<T> AllSelectedValues() const
     {
@@ -199,11 +210,11 @@ template<typename T> class ItemSelector : public ItemBase
       return list;
     }
 
-    // TODO: Check T is a cardinal
-    [[nodiscard]] Array<T> AllSelectedValuesAsArray() const
+    //! Unselected value list. Contains always all items less one item in single lists
+    [[nodiscard]] std::vector<T> AllUnselectedValues() const
     {
-      Array<T> list(SelectedCount());
-      for (const Entry& entry: mList) if (entry.mSelected) list.Add(entry.mValue);
+      std::vector<T> list;
+      for (const Entry& entry: mList) if (!entry.mSelected) list.push_back(entry.mValue);
       return list;
     }
 
@@ -213,10 +224,11 @@ template<typename T> class ItemSelector : public ItemBase
      * @param initialValue Initial value
      * @param defaultValue Default value
      */
-    void ChangeSelectionItems(const List& values, const T& initialValue, const T& defaultValue)
+    ItemSelectorBase<T>& ChangeSelectionItems(const List& values, const T& initialValue, const T& defaultValue)
     {
-      mList = values;
-      SelectSingleValue(initialValue, defaultValue);
+      mList = UppercaseOnce(values);
+      SelectSingleValue(initialValue, defaultValue, false);
+      return *this;
     }
 
     /*!
@@ -224,11 +236,12 @@ template<typename T> class ItemSelector : public ItemBase
      * @param values New values
      * @param defaultValue Default value
      */
-    void ChangeSelectionItems(const List& values, const T& defaultValue)
+    ItemSelectorBase<T>& ChangeSelectionItems(const List& values, const T& defaultValue)
     {
       T previousValue = mList[mLastSelectedIndex].mValue;
-      mList = values;
-      SelectSingleValue(previousValue, defaultValue);
+      mList = UppercaseOnce(values);
+      SelectSingleValue(previousValue, defaultValue, false);
+      return *this;
     }
 
     /*!
@@ -237,12 +250,13 @@ template<typename T> class ItemSelector : public ItemBase
      * @param values New values
      * @param defaultValue Default value
      */
-    void ChangeSelectionItems(const List& values)
+    ItemSelectorBase<T>& ChangeSelectionItems(const List& values)
     {
       T previousValue = mList[mLastSelectedIndex].mValue;
-      mList = values;
+      mList = UppercaseOnce(values);
       T defaultValue = mList.front().mValue;
-      SelectSingleValue(previousValue, defaultValue);
+      SelectSingleValue(previousValue, defaultValue, false);
+      return *this;
     }
 
     /*!
@@ -263,11 +277,21 @@ template<typename T> class ItemSelector : public ItemBase
      */
     void SetSelectedItemValue(const T& value, bool callback)
     {
-      SelectSingleValue(value, value);
+      SelectSingleValue(value, value, false);
       if (callback) Fire();
     }
 
-  private:
+    /*!
+     * @brief Check if the initialy selected item/items has/have changed since the initialisation
+     * @return True if something changed since the initialisation
+     */
+    bool HasChanged() final
+    {
+      if (mMulti) return CheckInitialIndexes();
+      return mLastSelectedIndex != mInitialSelectedIndex;
+    }
+
+  protected:
     /*
      * Item base implementation
      */
@@ -322,18 +346,21 @@ template<typename T> class ItemSelector : public ItemBase
           std::vector<T> list;
           for (const Entry& entry: mList) if (entry.mSelected) list.push_back(entry.mValue);
           if (mMultiInterface != nullptr)
-            mMultiInterface->MenuMultiChanged(mIdentifier, mLastSelectedIndex, list);
+            mMultiInterface->MenuMultiChanged(*this, mIdentifier, mLastSelectedIndex, list);
         }
       }
       else if (mSingleInterface != nullptr)
         for (const Entry& entry: mList)
           if (entry.mSelected)
             if (mSingleInterface != nullptr)
-              mSingleInterface->MenuSingleChanged(mIdentifier, mLastSelectedIndex, entry.mValue);
+              mSingleInterface->MenuSingleChanged(*this, mIdentifier, mLastSelectedIndex, entry.mValue);
     }
 
-    // Label changed - Force this item to recalibrate
+    //! Label changed - Force this item to recalibrate
     void LabelChanged() final { mArrowHeight = 0; }
+
+    //! Theme has changed - reload
+    void ThemeHasChanged() final { mArrowHeight = 0; }
 
     /*!
      * @brief Apply (draw) an overlay in the given item rectangle and adjust rectangle position/size
@@ -388,9 +415,9 @@ template<typename T> class ItemSelector : public ItemBase
     }
 
     // Uppercase text once
-    static ItemSelector::List UppercaseOnce(const ItemSelector::List& items)
+    static List UppercaseOnce(const List& items)
     {
-      ItemSelector::List result(items);
+      List result(items);
       // Uppercase once
       for(SelectorEntry<T>& entry : result)
         entry.mText.UpperCaseUTF8();
@@ -402,7 +429,7 @@ template<typename T> class ItemSelector : public ItemBase
                    , public ITextListComponentOverlay<SelectorEntry<T>*>
     {
       public:
-        Selector(WindowManager& window, IItemDataProvider& dataprovider, ISelectorGUIInterface<T>& interface, ItemBase& item, List& items, bool multi, int selectedIndex);
+        Selector(WindowManager& window, IMenuInterface& dataprovider, ISelectorGUIInterface<T>& interface, ItemBase& item, List& items, bool multi, int selectedIndex);
 
       private:
         //! Main component grid
@@ -416,7 +443,7 @@ template<typename T> class ItemSelector : public ItemBase
         std::shared_ptr<TextureResource> mSelected;
 
         //! Data provider
-        IItemDataProvider& mDataProvider;
+        IMenuInterface& mDataProvider;
         //! Callback interface
         ISelectorGUIInterface<T>& mCallback;
         //! Theme menu reference
@@ -486,7 +513,6 @@ template<typename T> class ItemSelector : public ItemBase
 
         void Render(const Transform4x4f& parentTrans) final
         {
-
           Transform4x4f trans = parentTrans * getTransform();
           Renderer::SetMatrix(trans);
 
@@ -591,12 +617,13 @@ template<typename T> class ItemSelector : public ItemBase
           (void)parentTrans;
           (void)position;
           (void)labelWidth;
+          (void)color;
           if (mMulti)
           {
             if (data != nullptr)
               Renderer::DrawTexture(data->mSelected ? *mSelected : *mUnselected,
                                     mDataProvider.Margin(), (size.y() - mCheckBoxHeight) / 2,
-                                    mCheckBoxWidth, mCheckBoxHeight, true, color);
+                                    mCheckBoxWidth, mCheckBoxHeight, true, mItemList->getSelected() == data ? mTheme.Background().color : mTheme.Text().color);
             else
               mButton.Render(Rectangle(Vector2f(0, 0), size).Contract(mDataProvider.Margin() * 2, 1),
                              mItemList->getSelected() == data ? mTheme.Background().color : mTheme.Text().color);
@@ -660,6 +687,10 @@ template<typename T> class ItemSelector : public ItemBase
     List mList;
     //! Multi-selector summary cache
     String mSummary;
+    //! Initial selected indexes (multi only)
+    BitArray mInitialSelectedIndexes;
+    //! Initial selected index (no multi only)
+    int mInitialSelectedIndex;
     //! Last changed/selected index
     int mLastSelectedIndex;
     //! Selected value count in multi mode
@@ -686,7 +717,7 @@ template<typename T> class ItemSelector : public ItemBase
 
       // Load arrow image
       mArrowHeight = mDataProvider.Is240p() ? mDataProvider.ItemHeight() - 4 : mDataProvider.FontHeight();
-      if (!mArrow) mArrow = mDataProvider.Cache().GetElement(MenuThemeData::IconElement::Type::OptionArrow, 0, mArrowHeight);
+      mArrow = mDataProvider.Cache().GetElement(MenuThemeData::IconElement::Type::OptionArrow, 0, mArrowHeight);
       mArrowWidth = (mArrow->realWidth() * mArrowHeight) / mArrow->realHeight();
 
       // Calculate items' length
@@ -717,13 +748,13 @@ template<typename T> class ItemSelector : public ItemBase
      * @param defaultValue Default value if the initial value is not found ihn the list.
      * if the default value is neither found, LOG an error
      */
-    void SelectSingleValue(const T& initial, const T& defaultValue)
+    void SelectSingleValue(const T& initial, const T& defaultValue, bool setInitialIndex)
     {
       for(Entry& entry : mList) entry.mSelected = false;
       bool found = false;
-      for(int i = (int)mList.size(); --i >= 0; ) if (Entry& entry = mList[i]; entry.mValue == initial) { entry.mSelected = found = true; mLastSelectedIndex = i; break; }
+      for(int i = (int)mList.size(); --i >= 0; ) if (Entry& entry = mList[i]; entry.mValue == initial) { entry.mSelected = found = true; mLastSelectedIndex = i; if (setInitialIndex) mInitialSelectedIndex = i; break; }
       if (!found)
-        for(int i = (int)mList.size(); --i >= 0; ) if (Entry& entry = mList[i]; entry.mValue == defaultValue) { entry.mSelected = found = true; mLastSelectedIndex = i; break; }
+        for(int i = (int)mList.size(); --i >= 0; ) if (Entry& entry = mList[i]; entry.mValue == defaultValue) { entry.mSelected = found = true; mLastSelectedIndex = i; if (setInitialIndex) mInitialSelectedIndex = i; break; }
       if (!found)
       {
         LOG(LogError) << "[Menu:ItemSelector] Neither initial nor default value were found in item " << Label();
@@ -741,7 +772,7 @@ template<typename T> class ItemSelector : public ItemBase
           int index = ((i + (forward ? 1 : -1)) + (int)mList.size()) % (int)mList.size();
           entry.mSelected = false;
           mList[mLastSelectedIndex = index].mSelected = true;
-          ItemChanged(mList[index].mValue, true);
+          //ItemChanged(mList[index].mValue, true);
           mQuickSelectionTimer = sQuickChangeTimer;
           break;
         }
@@ -766,6 +797,29 @@ template<typename T> class ItemSelector : public ItemBase
       mCount = 0;
       for(const Entry& entry : mList) if (entry.mSelected) mCount++;
       mSummary = String(mCount).Append('/').Append((int)mList.size()).Append(' ').Append(_("SELECTED"));
+    }
+
+    void SetInitialIndexes()
+    {
+      if (!mMulti) return;
+      mInitialSelectedIndexes.UnsetAll();
+      for(int i = (int)mList.size(); --i >= 0; )
+        if (mList[i].mSelected)
+          mInitialSelectedIndexes.Set(i);
+    }
+
+    /*!
+     * @brief Compare current selected state with the initial selections
+     * @return True if all selected states matches initial selected states of every single item
+     * false otherwise
+     */
+    bool CheckInitialIndexes()
+    {
+      if (!mMulti) return false;
+      for(int i = (int)mList.size(); --i >= 0; )
+        if (const Entry& entry = mList[i]; entry.mSelected != mInitialSelectedIndexes.IsSet(i))
+          return false;
+      return true;
     }
 
     /*
@@ -813,7 +867,7 @@ template<typename T> class ItemSelector : public ItemBase
     }
 };
 
-template<typename T> ItemSelector<T>::Selector::Selector(WindowManager& window, IItemDataProvider& dataprovider, ISelectorGUIInterface<T>& interface, ItemBase& item, ItemSelector::List& items, bool multi, int selectedIndex)
+template<typename T> ItemSelectorBase<T>::Selector::Selector(WindowManager& window, IMenuInterface& dataprovider, ISelectorGUIInterface<T>& interface, ItemBase& item, ItemSelectorBase::List& items, bool multi, int selectedIndex)
   : Gui(window)
   , mGrid(window, Vector2i(1, 3))
   , mDataProvider(dataprovider)
@@ -870,7 +924,7 @@ template<typename T> ItemSelector<T>::Selector::Selector(WindowManager& window, 
   mGrid.resetCursor();
 }
 
-template<typename T> void ItemSelector<T>::Selector::onSizeChanged()
+template<typename T> void ItemSelectorBase<T>::Selector::onSizeChanged()
 {
   // update grid row/col sizes
   mGrid.setRowHeightPerc(0, TitleHeight() / mSize.y());
@@ -881,5 +935,163 @@ template<typename T> void ItemSelector<T>::Selector::onSizeChanged()
   mGrid.setSize(mSize);
 }
 
+/*
+ * Specialized template for POD & non-POD objects
+ */
 
+template<typename T>
+requires IsNotPod<T>
+class ItemSelector<T> : public ItemSelectorBase<T>
+{
+  // Non-POD object are already managed in the base class, only constructor must be rerouted
+  public:
+    /*!
+     * @brief Single selector constructor
+     * @param window Window manager
+     * @param label Item label
+     * @param theme Menu theme reference
+     * @param interface Single selector callback
+     * @param identifier Item identifier
+     * @param values Selector values
+     * @param initialValue Initial value (will be selected automatically)
+     * @param defaultValue Default selected value
+     * @param help Help string
+     * @param unselectable Grayed ?
+     */
+    ItemSelector(Menu& parent, IMenuInterface& dataProvider, WindowManager& window, const String& label, const MenuThemeData& theme, ISingleSelectorChanged<T>* interface, int identifier, const ItemSelectorBase<T>::List& values, const T& initialValue, const T& defaultValue, const String& help, bool unselectable, const String& helpUnselectable)
+      : ItemSelectorBase<T>(parent, dataProvider, window, label, theme, interface, identifier, values, initialValue, defaultValue, help, unselectable,helpUnselectable)
+    {}
+
+    /*!
+     * @brief Single selector constructor
+     * @param window Window manager
+     * @param label Item label
+     * @param theme Menu theme reference
+     * @param interface Single selector callback
+     * @param identifier Item identifier
+     * @param icon Icon type
+     * @param values Selector values
+     * @param initialValue Initial value (will be selected automatically)
+     * @param defaultValue Default selected value
+     * @param help Help string
+     * @param unselectable Grayed ?
+     */
+    ItemSelector(Menu& parent, IMenuInterface& dataProvider, WindowManager& window, const String& label, const MenuThemeData& theme, ISingleSelectorChanged<T>* interface, int identifier, MenuThemeData::MenuIcons::Type icon, const ItemSelectorBase<T>::List& values, const T& initialValue, const T& defaultValue, const String& help, bool unselectable, const String& helpUnselectable)
+      : ItemSelectorBase<T>(parent, dataProvider, window, label, theme, interface, icon, identifier, values, initialValue, defaultValue, help, unselectable,helpUnselectable)
+    {}
+
+    /*!
+     * @brief Multiple selector constructor
+     * @param window Window manager
+     * @param label Item label
+     * @param theme Menu theme reference
+     * @param interface Multi selector callback
+     * @param identifier Item identifier
+     * @param values Selector values
+     * @param help Help string
+     * @param unselectable Grayed ?
+     */
+    ItemSelector(Menu& parent, IMenuInterface& dataProvider, WindowManager& window, const String& label, const MenuThemeData& theme, IMultiSelectorChanged<T>* interface, int identifier, const ItemSelectorBase<T>::List& values, const String& help, bool unselectable, const String& helpUnselectable)
+      : ItemSelectorBase<T>(parent, dataProvider, window, label, theme, interface, identifier, values, help, unselectable,helpUnselectable)
+    {}
+
+    /*!
+     * @brief Multiple selector constructor
+     * @param window Window manager
+     * @param label Item label
+     * @param theme Menu theme reference
+     * @param interface Multi selector callback
+     * @param identifier Item identifier
+     * @param icon Icon type
+     * @param values Selector values
+     * @param help Help string
+     * @param unselectable Grayed ?
+     */
+    ItemSelector(Menu& parent, IMenuInterface& dataProvider, WindowManager& window, const String& label, const MenuThemeData& theme, IMultiSelectorChanged<T>* interface, int identifier, MenuThemeData::MenuIcons::Type icon, const ItemSelectorBase<T>::List& values, const String& help, bool unselectable, const String& helpUnselectable)
+      : ItemSelectorBase<T>(parent, dataProvider, window, label, theme, interface, icon, identifier, values, help, unselectable,helpUnselectable)
+    {
+    }
+};
+
+template<typename T>
+requires IsPod<T>
+class ItemSelector<T> : public ItemSelectorBase<T>
+{
+  public:
+    /*!
+     * @brief Single selector constructor
+     * @param window Window manager
+     * @param label Item label
+     * @param theme Menu theme reference
+     * @param interface Single selector callback
+     * @param identifier Item identifier
+     * @param values Selector values
+     * @param initialValue Initial value (will be selected automatically)
+     * @param defaultValue Default selected value
+     * @param help Help string
+     * @param unselectable Grayed ?
+     */
+    ItemSelector(Menu& parent, IMenuInterface& dataProvider, WindowManager& window, const String& label, const MenuThemeData& theme, ISingleSelectorChanged<T>* interface, int identifier, const ItemSelectorBase<T>::List& values, const T& initialValue, const T& defaultValue, const String& help, bool unselectable, const String& helpUnselectable)
+      : ItemSelectorBase<T>(parent, dataProvider, window, label, theme, interface, identifier, values, initialValue, defaultValue, help, unselectable,helpUnselectable)
+    {}
+
+    /*!
+     * @brief Single selector constructor
+     * @param window Window manager
+     * @param label Item label
+     * @param theme Menu theme reference
+     * @param interface Single selector callback
+     * @param identifier Item identifier
+     * @param icon Icon type
+     * @param values Selector values
+     * @param initialValue Initial value (will be selected automatically)
+     * @param defaultValue Default selected value
+     * @param help Help string
+     * @param unselectable Grayed ?
+     */
+    ItemSelector(Menu& parent, IMenuInterface& dataProvider, WindowManager& window, const String& label, const MenuThemeData& theme, ISingleSelectorChanged<T>* interface, int identifier, MenuThemeData::MenuIcons::Type icon, const ItemSelectorBase<T>::List& values, const T& initialValue, const T& defaultValue, const String& help, bool unselectable, const String& helpUnselectable)
+      : ItemSelectorBase<T>(parent, dataProvider, window, label, theme, interface, icon, identifier, values, initialValue, defaultValue, help, unselectable,helpUnselectable)
+    {}
+
+    /*!
+     * @brief Multiple selector constructor
+     * @param window Window manager
+     * @param label Item label
+     * @param theme Menu theme reference
+     * @param interface Multi selector callback
+     * @param identifier Item identifier
+     * @param values Selector values
+     * @param help Help string
+     * @param unselectable Grayed ?
+     */
+    ItemSelector(Menu& parent, IMenuInterface& dataProvider, WindowManager& window, const String& label, const MenuThemeData& theme, IMultiSelectorChanged<T>* interface, int identifier, const ItemSelectorBase<T>::List& values, const String& help, bool unselectable, const String& helpUnselectable)
+      : ItemSelectorBase<T>(parent, dataProvider, window, label, theme, interface, identifier, values, help, unselectable,helpUnselectable)
+    {}
+
+    /*!
+     * @brief Multiple selector constructor
+     * @param window Window manager
+     * @param label Item label
+     * @param theme Menu theme reference
+     * @param interface Multi selector callback
+     * @param identifier Item identifier
+     * @param icon Icon type
+     * @param values Selector values
+     * @param help Help string
+     * @param unselectable Grayed ?
+     */
+    ItemSelector(Menu& parent, IMenuInterface& dataProvider, WindowManager& window, const String& label, const MenuThemeData& theme, IMultiSelectorChanged<T>* interface, int identifier, MenuThemeData::MenuIcons::Type icon, const ItemSelectorBase<T>::List& values, const String& help, bool unselectable, const String& helpUnselectable)
+      : ItemSelectorBase<T>(parent, dataProvider, window, label, theme, interface, icon, identifier, values, help, unselectable,helpUnselectable)
+    {
+    }
+
+    // POD object can be managed via Array class
+    [[nodiscard]] Array<T> AllSelectedValuesAsArray() const
+    {
+      int count = ItemSelectorBase<T>::SelectedCount();
+      Array<T> list(count);
+      for (const typename ItemSelectorBase<T>::Entry& entry: ItemSelectorBase<T>::mList) if (entry.mSelected) list.Add(entry.mValue);
+      return list;
+    }
+};
 

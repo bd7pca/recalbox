@@ -5,31 +5,30 @@
 
 #include <guis/menus/base/ItemBase.h>
 #include <guis/menus/base/ISubMenuSelected.h>
-#include "IItemDataProvider.h"
+#include "IMenuInterface.h"
 
 //! Submenu item
 class ItemSubMenu : public ItemBase
 {
   public:
-    ItemSubMenu(IItemDataProvider& dataProvider, const String& label, const MenuThemeData& theme, ISubMenuSelected* interface, int identifier, const String& help, bool unselectable, const String& helpUnselectable)
-      : ItemBase(Type::SubMenu, dataProvider, label, theme, identifier, help, unselectable, helpUnselectable)
+    ItemSubMenu(Menu& parent, IMenuInterface& dataProvider, const String& label, const MenuThemeData& theme, ISubMenuSelected* interface, int identifier, const String& help, bool unselectable, const String& helpUnselectable)
+      : ItemBase(Type::SubMenu, parent, dataProvider, label, theme, identifier, help, unselectable, helpUnselectable)
       , mInterface(interface)
       , mWidth(0)
       , mHeight(0)
     {}
-    ItemSubMenu(IItemDataProvider& dataProvider, const String& label, const MenuThemeData& theme, ISubMenuSelected* interface, int identifier, MenuThemeData::MenuIcons::Type icon, const String& help, bool unselectable, const String& helpUnselectable)
-      : ItemBase(Type::SubMenu, dataProvider, label, theme, identifier, icon, help, unselectable, helpUnselectable)
+    ItemSubMenu(Menu& parent, IMenuInterface& dataProvider, const String& label, const MenuThemeData& theme, ISubMenuSelected* interface, int identifier, MenuThemeData::MenuIcons::Type icon, const String& help, bool unselectable, const String& helpUnselectable)
+      : ItemBase(Type::SubMenu, parent, dataProvider, label, theme, identifier, icon, help, unselectable, helpUnselectable)
       , mInterface(interface)
       , mWidth(0)
       , mHeight(0)
     {}
 
     /*!
-     * @brief Allow to change the label of a submenu, since there is no underlying calculation depending
-     * of the label width
-     * @param newLabel New label
+     * @brief Submenu has no value. Always return false
+     * @return false
      */
-    void ChangeLabel(const String& newLabel) { mLabel = newLabel; }
+    bool HasChanged() final { return false; }
 
   private:
     //! Interface
@@ -42,17 +41,20 @@ class ItemSubMenu : public ItemBase
     int mHeight;
 
     //! Fire callback
-    void Fire() final { if (mInterface != nullptr) mInterface->SubMenuSelected(Identifier()); }
+    void Fire() final { if (mInterface != nullptr) mInterface->SubMenuSelected(*this, Identifier()); }
 
-    // Label changed
+    //! Label changed
     void LabelChanged() final { }
+
+    //! Theme has changed - reload
+    void ThemeHasChanged() final { mHeight = 0; }
 
     //! Load Arrow
     void LoadArrow()
     {
       if (mHeight != 0) return;
       mHeight = mDataProvider.FontHeight();
-      if (!mArrow) mArrow = mDataProvider.Cache().GetElement(MenuThemeData::IconElement::Type::Arrow, 0, mHeight);
+      mArrow = mDataProvider.Cache().GetElement(MenuThemeData::IconElement::Type::Arrow, 0, mHeight);
       mWidth = (mArrow->realWidth() * mHeight) / mArrow->realHeight();
     }
 

@@ -4,14 +4,14 @@
 #pragma once
 
 #include <guis/menus/base/ItemBase.h>
-#include "IItemDataProvider.h"
+#include "IMenuInterface.h"
 
 //! Submenu item
 class ItemText : public ItemBase
 {
   public:
-    ItemText(IItemDataProvider& dataProvider, const String& label, const MenuThemeData& theme, int identifier, const String& text, Colors::ColorRGBA forcedColor, const String& help)
-      : ItemBase(Type::Text, dataProvider, label, theme, identifier, help, false, String::Empty)
+    ItemText(Menu& parent, IMenuInterface& dataProvider, const String& label, const MenuThemeData& theme, int identifier, const String& text, Colors::ColorRGBA forcedColor, const String& help)
+      : ItemBase(Type::Text, parent, dataProvider, label, theme, identifier, help, false, String::Empty)
       , mOriginalText(text)
       , mTextWidth(0)
       , mForcedColor(forcedColor)
@@ -29,6 +29,12 @@ class ItemText : public ItemBase
       mOriginalText = newText;
       mTextWidth = 0; // Allow right part to self calibrate
     }
+
+    /*!
+     * @brief Text item has no value. Always return false
+     * @return false
+     */
+    bool HasChanged() final { return false; }
 
   private:
     //! Original Text
@@ -106,7 +112,10 @@ class ItemText : public ItemBase
     //! Fire callback
     void Fire() final {}
 
-    // Label changed - Force this item to recalibrate
+    //! Label changed - Force this item to recalibrate
     void LabelChanged() final { mTextWidth = 0; }
+
+    //! Theme has changed - Force this item to recalibrate
+    void ThemeHasChanged() final { mTextWidth = 0; }
 };
 

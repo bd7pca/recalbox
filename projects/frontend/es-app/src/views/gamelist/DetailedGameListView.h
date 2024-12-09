@@ -32,6 +32,8 @@ class DetailedGameListView : public ISimpleGameListView
 
     [[nodiscard]] const char* getName() const override { return "detailed"; }
 
+    [[nodiscard]] GamelistViewType Type() const override { return GamelistViewType::Detailed; };
+
     void DoUpdateGameInformation(bool update) final;
 
     [[nodiscard]] int Count() const override { return mList.Count(); };

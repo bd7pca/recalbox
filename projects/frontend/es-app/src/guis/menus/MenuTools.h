@@ -59,7 +59,7 @@ class MenuTools
      * @param currentCore Current core from caller (to select the right entry)
      * @return Emulator & core list
      */
-    static EmulatorAndCoreList ListEmulatorAndCore(SystemData& system,
+    static EmulatorAndCoreList ListEmulatorAndCore(const SystemData& system,
                                                    String& outDefaultEmulator, String& outDefaultCore,
                                                    const String& currentEmulator, const String& currentCore);
 

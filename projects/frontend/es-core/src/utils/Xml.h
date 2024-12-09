@@ -15,13 +15,24 @@ class Xml
 {
   public:
     /*!
+     * @brief Wheck if the given attribute exists in the XML node
+     * @param root Xml node to check in
+     * @param attributename Attribute name to check for
+     * @return True if the attribute exists, false otherwise
+     */
+    static bool HasAttribute(const XmlNode& root, const char* attributename)
+    {
+      return root.attribute(attributename) != nullptr;
+    }
+
+    /*!
      * @brief Get a child value from the given xml node, or the default value if the child does not exist
      * @param root Node from which to get child
      * @param childname Children name from which to get value
      * @param defaultvalue Default value
      * @return Fetch value or default value
      */
-    static String AsString(XmlNode root, const char* childname, const char* defaultvalue)
+    static String AsString(const XmlNode& root, const char* childname, const char* defaultvalue)
     {
       XmlNode child = root.child(childname);
       return child != nullptr ? child.child_value() : defaultvalue;
@@ -34,7 +45,7 @@ class Xml
      * @param defaultvalue Default value
      * @return Fetch value or default value
      */
-    static String AsString(XmlNode root, const String& childname, const String& defaultvalue)
+    static String AsString(const XmlNode& root, const String& childname, const String& defaultvalue)
     {
       XmlNode child = root.child(childname.c_str());
       return child != nullptr ? child.child_value() : defaultvalue;
@@ -47,9 +58,45 @@ class Xml
      * @param defaultvalue Default value
      * @return Fetch value or default value
      */
-    static String AttributeAsString(XmlNode root, const char* attributename, const char* defaultvalue)
+    static String AttributeAsString(const XmlNode& root, const char* attributename, const char* defaultvalue)
     {
       XmlAttribute attribute = root.attribute(attributename);
+      return attribute != nullptr ? attribute.value() : defaultvalue;
+    }
+    /*!
+     * @brief Get an attribute value from the given xml node, or the default value if the attribute does not exist
+     * @param root Node from which to get child
+     * @param attributename Attribute name from which to get value
+     * @param defaultvalue Default value
+     * @return Fetch value or default value
+     */
+    static String AttributeAsString(const XmlNode& root, const char* attributename, const String& defaultvalue)
+    {
+      XmlAttribute attribute = root.attribute(attributename);
+      return attribute != nullptr ? attribute.value() : defaultvalue;
+    }
+    /*!
+     * @brief Get an attribute value from the given xml node, or the default value if the attribute does not exist
+     * @param root Node from which to get child
+     * @param attributename Attribute name from which to get value
+     * @param defaultvalue Default value
+     * @return Fetch value or default value
+     */
+    static String AttributeAsString(const XmlNode& root, const String& attributename, const String& defaultvalue)
+    {
+      XmlAttribute attribute = root.attribute(attributename.data());
+      return attribute != nullptr ? attribute.value() : defaultvalue;
+    }
+    /*!
+     * @brief Get an attribute value from the given xml node, or the default value if the attribute does not exist
+     * @param root Node from which to get child
+     * @param attributename Attribute name from which to get value
+     * @param defaultvalue Default value
+     * @return Fetch value or default value
+     */
+    static String AttributeAsString(const XmlNode& root, const String& attributename, const char* defaultvalue)
+    {
+      XmlAttribute attribute = root.attribute(attributename.data());
       return attribute != nullptr ? attribute.value() : defaultvalue;
     }
 
@@ -60,7 +107,7 @@ class Xml
      * @param defaultvalue Default value
      * @return Fetch value or default value
      */
-    static int AttributeAsInt(XmlNode root, const char* attributename, int defaultvalue)
+    static int AttributeAsInt(const XmlNode& root, const char* attributename, int defaultvalue)
     {
       XmlAttribute attribute = root.attribute(attributename);
       int value = defaultvalue;
@@ -77,7 +124,7 @@ class Xml
      * @param defaultvalue Default value
      * @return Fetch value or default value
      */
-    static bool AttributeAsBool(XmlNode root, const char* attributename, bool defaultvalue)
+    static bool AttributeAsBool(const XmlNode& root, const char* attributename, bool defaultvalue)
     {
       XmlAttribute attribute = root.attribute(attributename);
       bool value = defaultvalue;
@@ -93,7 +140,7 @@ class Xml
      * @param attributename Attribute name
      * @param value Attribute value
      */
-    static void AddAttribute(XmlNode root, const char* attributename, const char* value)
+    static void AddAttribute(XmlNode& root, const char* attributename, const char* value)
     {
       XmlAttribute attribute = root.append_attribute(attributename);
       if (attribute != nullptr)
@@ -106,7 +153,7 @@ class Xml
      * @param attributename Attribute name
      * @param value Attribute value
      */
-    static void AddAttribute(XmlNode root, const char* attributename, const String& value)
+    static void AddAttribute(XmlNode& root, const char* attributename, const String& value)
     {
       XmlAttribute attribute = root.append_attribute(attributename);
       if (attribute != nullptr)
@@ -119,7 +166,7 @@ class Xml
      * @param attributename Attribute name
      * @param value Attribute value
      */
-    static void AddAttribute(XmlNode root, const char* attributename, int value)
+    static void AddAttribute(XmlNode& root, const char* attributename, int value)
     {
       XmlAttribute attribute = root.append_attribute(attributename);
       if (attribute != nullptr)
@@ -132,7 +179,7 @@ class Xml
      * @param attributename Attribute name
      * @param value Attribute value
      */
-    static void AddAttribute(XmlNode root, const char* attributename, unsigned int value)
+    static void AddAttribute(XmlNode& root, const char* attributename, unsigned int value)
     {
       XmlAttribute attribute = root.append_attribute(attributename);
       if (attribute != nullptr)
@@ -145,7 +192,7 @@ class Xml
      * @param attributename Attribute name
      * @param value Attribute value
      */
-    static void AddAttribute(XmlNode root, const char* attributename, bool value)
+    static void AddAttribute(XmlNode& root, const char* attributename, bool value)
     {
       XmlAttribute attribute = root.append_attribute(attributename);
       if (attribute != nullptr)
@@ -158,7 +205,7 @@ class Xml
      * @param childname Child node name
      * @param value Value of the child node
      */
-    static void AddAsString(XmlNode parent, const char* childname, const char* value)
+    static void AddAsString(XmlNode& parent, const char* childname, const char* value)
     {
       parent.append_child(childname).text().set(value);
     }
@@ -169,7 +216,7 @@ class Xml
      * @param childname Child node name
      * @param value Value of the child node
      */
-    static void AddAsString(XmlNode parent, const String& childname, const String& value)
+    static void AddAsString(XmlNode& parent, const String& childname, const String& value)
     {
       parent.append_child(childname.c_str()).text().set(value.c_str());
     }
@@ -180,7 +227,7 @@ class Xml
      * @param childname Child node name
      * @param value Value of the child node
      */
-    static void AddAsString(XmlNode parent, const String& childname, int value)
+    static void AddAsString(XmlNode& parent, const String& childname, int value)
     {
       parent.append_child(childname.c_str()).text().set(String(value).c_str());
     }
@@ -191,7 +238,7 @@ class Xml
      * @param childname Child node name
      * @param value Value of the child node
      */
-    static void AddAsString(XmlNode parent, const String& childname, float value)
+    static void AddAsString(XmlNode& parent, const String& childname, float value)
     {
       parent.append_child(childname.c_str()).text().set(String(value, 5).c_str());
     }

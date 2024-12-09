@@ -14,7 +14,7 @@
 #include <guis/GuiDetectDevice.h>
 
 MenuPads::MenuPads(WindowManager& window)
-  : Menu(window, _("CONTROLLERS SETTINGS"))
+  : Menu(window, InheritableContext(), _("CONTROLLERS SETTINGS"))
   , mMapper(InputManager::Instance().Mapper())
   , mRefreshing(false)
 {
@@ -142,8 +142,9 @@ void MenuPads::RefreshDevices()
     mDevices[i]->ChangeSelectionItems(GetDeviceList(), i, -1);
 }
 
-void MenuPads::SubMenuSelected(int id)
+void MenuPads::SubMenuSelected(const ItemSubMenu& item, int id)
 {
+  (void)item;
   switch((Components)id)
   {
     case Components::Configure: StartConfiguring(); break;
@@ -168,8 +169,9 @@ void MenuPads::SubMenuSelected(int id)
   }
 }
 
-void MenuPads::MenuSingleChanged(int id, int index, const int& value)
+void MenuPads::MenuSingleChanged(ItemSelectorBase<int>& item, int id, int index, const int& value)
 {
+  (void)item;
   (void)index;
   (void)value;
   if (mRefreshing) return;
@@ -187,23 +189,26 @@ void MenuPads::MenuSingleChanged(int id, int index, const int& value)
   RefreshDevices();
 }
 
-void MenuPads::MenuSingleChanged(int id, int index, const String& value)
+void MenuPads::MenuSingleChanged(ItemSelectorBase<String>& item, int id, int index, const String& value)
 {
+  (void)item;
   (void)index;
   if ((Components)id == Components::Driver)
     RecalboxConf::Instance().SetGlobalInputDriver(value).Save();
 }
 
-void MenuPads::MenuSwitchChanged(int id, bool& status)
+void MenuPads::MenuSwitchChanged(const ItemSwitch& item, bool& status, int id)
 {
+  (void)item;
   if ((Components)id == Components::PadOSD)
     RecalboxConf::Instance().SetPadOSD(status).Save();
   if ((Components)id == Components::AutoPairOnBoot)
     RecalboxConf::Instance().SetAutoPairOnBoot(status).Save();
 }
 
-void MenuPads::MenuSingleChanged(int id, int index, const RecalboxConf::PadOSDType& value)
+void MenuPads::MenuSingleChanged(ItemSelectorBase<RecalboxConf::PadOSDType>& item, int id, int index, const RecalboxConf::PadOSDType& value)
 {
+  (void)item;
   (void)index;
   if ((Components)id == Components::PadOSDType)
   {

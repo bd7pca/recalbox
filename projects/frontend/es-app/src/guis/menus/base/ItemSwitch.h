@@ -5,6 +5,9 @@
 
 #include <guis/menus/base/ItemBase.h>
 #include <guis/menus/base/ISwitchChanged.h>
+#include <utils/locale/LocaleHelper.h>
+#include <guis/menus/base/IMenuInterface.h>
+#include <themes/MenuThemeDataCache.h>
 
 //! Submenu item
 class ItemSwitch : public ItemBase
@@ -20,9 +23,10 @@ class ItemSwitch : public ItemBase
      * @param help Optional help text
      * @param unselectable Grayed ?
      */
-    ItemSwitch(IItemDataProvider& dataProvider, const String& label, const MenuThemeData& theme, ISwitchChanged* interface, int identifier, bool initialState, const String& help, bool unselectable, const String& helpUnselectable)
-      : ItemBase(Type::Switch, dataProvider, label, theme, identifier, help, unselectable, helpUnselectable)
+    ItemSwitch(Menu& parent, IMenuInterface& dataProvider, const String& label, const MenuThemeData& theme, ISwitchChanged* interface, int identifier, bool initialState, const String& help, bool unselectable, const String& helpUnselectable)
+      : ItemBase(Type::Switch, parent, dataProvider, label, theme, identifier, help, unselectable, helpUnselectable)
       , mInterface(interface)
+      , mInitialState(initialState)
       , mState(initialState)
       , mWidth(0)
       , mHeight(0)
@@ -39,9 +43,10 @@ class ItemSwitch : public ItemBase
      * @param help Optional help text
      * @param unselectable Grayed ?
      */
-    ItemSwitch(IItemDataProvider& dataProvider, const String& label, const MenuThemeData& theme, ISwitchChanged* interface, int identifier, MenuThemeData::MenuIcons::Type icon, bool initialState, const String& help, bool unselectable, const String& helpUnselectable)
-      : ItemBase(Type::Switch, dataProvider, label, theme, identifier, icon, help, unselectable, helpUnselectable)
+    ItemSwitch(Menu& parent, IMenuInterface& dataProvider, const String& label, const MenuThemeData& theme, ISwitchChanged* interface, int identifier, MenuThemeData::MenuIcons::Type icon, bool initialState, const String& help, bool unselectable, const String& helpUnselectable)
+      : ItemBase(Type::Switch, parent, dataProvider, label, theme, identifier, icon, help, unselectable, helpUnselectable)
       , mInterface(interface)
+      , mInitialState(initialState)
       , mState(initialState)
       , mWidth(0)
       , mHeight(0)
@@ -58,9 +63,10 @@ class ItemSwitch : public ItemBase
      * @param help Optional help text
      * @param unselectable Grayed ?
      */
-    ItemSwitch(IItemDataProvider& dataProvider, const String& label, const MenuThemeData& theme, ISwitchChanged* interface, int identifier, const Path& icon, bool initialState, const String& help, bool unselectable, const String& helpUnselectable)
-      : ItemBase(Type::Switch, dataProvider, label, theme, identifier, icon, help, unselectable, helpUnselectable)
+    ItemSwitch(Menu& parent, IMenuInterface& dataProvider, const String& label, const MenuThemeData& theme, ISwitchChanged* interface, int identifier, const Path& icon, bool initialState, const String& help, bool unselectable, const String& helpUnselectable)
+      : ItemBase(Type::Switch, parent, dataProvider, label, theme, identifier, icon, help, unselectable, helpUnselectable)
       , mInterface(interface)
+      , mInitialState(initialState)
       , mState(initialState)
       , mWidth(0)
       , mHeight(0)
@@ -81,10 +87,17 @@ class ItemSwitch : public ItemBase
       if (callback && previous != mState) Fire();
     }
 
+    /*!
+     * @brief Check if the current state is not the initial state
+     * @return True if the initial state is not equal to the current state.
+     */
+    bool HasChanged() final { return mState != mInitialState; }
 
   private:
     //! Interface
     ISwitchChanged* mInterface;
+    //! Initial value
+    bool mInitialState;
     //! Value
     bool mState;
     //! On resource
@@ -166,18 +179,21 @@ class ItemSwitch : public ItemBase
     }
 
     //! Fire callback
-    void Fire() final { if (mInterface != nullptr) mInterface->MenuSwitchChanged(Identifier(), mState); }
+    void Fire() final { if (mInterface != nullptr) mInterface->MenuSwitchChanged(*this, mState, Identifier()); }
 
-    // Label changed
+    //! Label changed
     void LabelChanged() final { }
+
+    //! Theme has changed - reload
+    void ThemeHasChanged() final { mHeight = 0; }
 
     //! Load resources
     void LoadResources()
     {
       if (mHeight != 0) return;
       mHeight = mDataProvider.IconHeight();
-      if (!mOn)  mOn  = mDataProvider.Cache().GetElement(MenuThemeData::IconElement::Type::On, 0, mHeight);
-      if (!mOff) mOff = mDataProvider.Cache().GetElement(MenuThemeData::IconElement::Type::Off, 0, mHeight);
+      mOn  = mDataProvider.Cache().GetElement(MenuThemeData::IconElement::Type::On, 0, mHeight);
+      mOff = mDataProvider.Cache().GetElement(MenuThemeData::IconElement::Type::Off, 0, mHeight);
       mWidth = (mOn->realWidth() * mHeight) / mOn->realHeight();
     }
 };

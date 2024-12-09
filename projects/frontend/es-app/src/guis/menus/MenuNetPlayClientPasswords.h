@@ -42,11 +42,11 @@ class MenuNetPlayClientPasswords : public Menu
      * ISingleSelectorChanged<int> implementation
      */
 
-    void MenuSingleChanged(int id, int index, const int& value) final;
+    void MenuSingleChanged(ItemSelectorBase<int>& item, int id, int index, const int& value) final;
 
     /*
      * IActionTriggered implementation
      */
 
-    void MenuActionTriggered(int id) final;
+    void MenuActionTriggered(ItemAction& item, int id) final;
 };

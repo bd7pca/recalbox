@@ -46,12 +46,19 @@ void MenuThemeData::Load(ThemeData& mainTheme)
 	}
 
   mSection = mText;
-  if (const ThemeElement* elem = mainTheme.Element("menu", "menusection", ThemeElementType::MenuText, ThemeElementType::None); elem != nullptr)
+  if (const ThemeElement* elem = mainTheme.Element("menu", "menusection", ThemeElementType::MenuSection, ThemeElementType::None); elem != nullptr)
   {
     if(elem->HasProperty(ThemePropertyName::FontPath) || elem->HasProperty(ThemePropertyName::FontSize))
       mSection.font = Font::getFromTheme(*elem, ThemePropertyCategory::FontPath, mText.font);
     if(elem->HasProperty(ThemePropertyName::Color))          mSection.color = (unsigned int)elem->AsInt(ThemePropertyName::Color);
     if(elem->HasProperty(ThemePropertyName::SelectedColor))  mSection.selectedColor = (unsigned int)elem->AsInt(ThemePropertyName::SelectedColor);
+    if(elem->HasProperty(ThemePropertyName::Alignment))
+    {
+      String align = elem->AsString(ThemePropertyName::Alignment);
+      if (align == "left") mSection.alignment = TextAlignment::Left;
+      else if (align == "right") mSection.alignment = TextAlignment::Right;
+      else mSection.alignment = TextAlignment::Center;
+    }
   }
 
   mTextSmall = mText;
@@ -97,20 +104,23 @@ void MenuThemeData::Load(ThemeData& mainTheme)
     if (elem->HasProperty(ThemePropertyName::IconShutdown))        mIconSet.mShutdown = elem->AsString(ThemePropertyName::IconShutdown);
     if (elem->HasProperty(ThemePropertyName::IconFastShutdown))    mIconSet.mFastShutdown = elem->AsString(ThemePropertyName::IconFastShutdown);
     if (elem->HasProperty(ThemePropertyName::IconLicense))         mIconSet.mLicense = elem->AsString(ThemePropertyName::IconLicense);
+    if (elem->HasProperty(ThemePropertyName::IconLists))           mIconSet.mLists = elem->AsString(ThemePropertyName::IconLists);
     if (elem->HasProperty(ThemePropertyName::IconRecalboxRGBDual)) mIconSet.mRecalboxRGBDual = elem->AsString(ThemePropertyName::IconRecalboxRGBDual);
     if (elem->HasProperty(ThemePropertyName::IconTate))            mIconSet.mTate = elem->AsString(ThemePropertyName::IconTate);
     if (elem->HasProperty(ThemePropertyName::IconArcade))          mIconSet.mArcade = elem->AsString(ThemePropertyName::IconArcade);
     if (elem->HasProperty(ThemePropertyName::IconDownload))        mIconSet.mDownload = elem->AsString(ThemePropertyName::IconDownload);
+    if (elem->HasProperty(ThemePropertyName::IconBios))            mIconSet.mBios = elem->AsString(ThemePropertyName::IconBios);
 	}
 }
 
 void MenuThemeData::Reset()
 {
-  mBackground  = { 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, Path(":/frame.png"), Path(":/scroll_gradient.png"), nullptr                     };
-  mTitle       = { 0x555555FF, 0x555555FF, 0x555555FF, 0xFFFFFFFF, Path::Empty        , Path::Empty                  , Font::get(FONT_SIZE_LARGE)  };
-  mFooter      = { 0xC6C6C6FF, 0xC6C6C6FF, 0xC6C6C6FF, 0xFFFFFFFF, Path::Empty        , Path::Empty                  , Font::get(FONT_SIZE_SMALL)  };
-  mText        = { 0x777777FF, 0xFFFFFFFF, 0x878787FF, 0xC6C7C6FF, Path::Empty        , Path::Empty                  , Font::get(FONT_SIZE_MEDIUM) };
-  mTextSmall   = { 0x777777FF, 0xFFFFFFFF, 0x878787FF, 0xC6C7C6FF, Path::Empty        , Path::Empty                  , Font::get(FONT_SIZE_SMALL)  };
+  mBackground  = { TextAlignment::Center, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, Path(":/frame.png"), Path(":/scroll_gradient.png"), nullptr                     };
+  mTitle       = { TextAlignment::Center, 0x555555FF, 0x555555FF, 0x555555FF, 0xFFFFFFFF, Path::Empty        , Path::Empty                  , Font::get(FONT_SIZE_LARGE)  };
+  mFooter      = { TextAlignment::Center, 0xC6C6C6FF, 0xC6C6C6FF, 0xC6C6C6FF, 0xFFFFFFFF, Path::Empty        , Path::Empty                  , Font::get(FONT_SIZE_SMALL)  };
+  mText        = { TextAlignment::Center, 0x777777FF, 0xFFFFFFFF, 0x878787FF, 0xC6C7C6FF, Path::Empty        , Path::Empty                  , Font::get(FONT_SIZE_MEDIUM) };
+  mSection     = { TextAlignment::Center, 0x7F3300FF, 0xFFFFFFFF, 0x878787FF, 0xC6C7C6FF, Path::Empty        , Path::Empty                  , Font::get(FONT_SIZE_MEDIUM) };
+  mTextSmall   = { TextAlignment::Center, 0x777777FF, 0xFFFFFFFF, 0x878787FF, 0xC6C7C6FF, Path::Empty        , Path::Empty                  , Font::get(FONT_SIZE_SMALL)  };
   mIconSet.Reset();
   mIconElement.Reset();
   mSize        = { .height =  0.85f };
@@ -128,4 +138,30 @@ void MenuThemeData::IconElement::Reset()
   mKnob = Path(":/slider_knob.svg");
   mCheckBox = Path(":/checkbox_unchecked.svg");
   mCheckBoxFilled = Path(":/checkbox_checked.svg");
+}
+
+MenuThemeData::MenuIcons::Type MenuThemeData::MenuIcons::IconFromString(const String& iconName)
+{
+  if (iconName == "Kodi"        ) return Type::Kodi;
+  if (iconName == "System"      ) return Type::System;
+  if (iconName == "Updates"     ) return Type::Updates;
+  if (iconName == "InGame"      ) return Type::InGame;
+  if (iconName == "Controllers" ) return Type::Controllers;
+  if (iconName == "UI"          ) return Type::Ui;
+  if (iconName == "Sound"       ) return Type::Sound;
+  if (iconName == "Network"     ) return Type::Network;
+  if (iconName == "Scraper"     ) return Type::Scraper;
+  if (iconName == "Advanced"    ) return Type::Advanced;
+  if (iconName == "Quit"        ) return Type::Quit;
+  if (iconName == "Restart"     ) return Type::Restart;
+  if (iconName == "Shutdown"    ) return Type::Shutdown;
+  if (iconName == "FastShutdown") return Type::Fastshutdown;
+  if (iconName == "License"     ) return Type::License;
+  if (iconName == "Lists"       ) return Type::Lists;
+  if (iconName == "RRGBD"       ) return Type::RecalboxRGBDual;
+  if (iconName == "Tate"        ) return Type::Tate;
+  if (iconName == "Arcade"      ) return Type::Arcade;
+  if (iconName == "Download"    ) return Type::Download;
+  if (iconName == "Bios"        ) return Type::Bios;
+  return Type::Unknown;
 }

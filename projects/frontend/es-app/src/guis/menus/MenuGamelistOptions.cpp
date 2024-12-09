@@ -2,13 +2,13 @@
 #include "guis/GuiSaveStates.h"
 #include "guis/GuiDownloader.h"
 #include "views/gamelist/ArcadeGameListView.h"
-#include "MenuArcade.h"
+#include "guis/menus/vault/MenuArcade.h"
+#include "MenuProvider.h"
 #include <guis/GuiSearch.h>
 #include <MainRunner.h>
 #include <games/GameFilesUtils.h>
 #include <guis/MenuMessages.h>
 #include <guis/GuiMsgBox.h>
-#include <guis/menus/MenuQuit.h>
 #include <guis/menus/MenuMain.h>
 #include <guis/menus/MenuGamelistGameOptions.h>
 #include <guis/menus/MenuGamelistGameDeleteOptions.h>
@@ -16,7 +16,7 @@
 #include <guis/menus/base/ItemSubMenu.h>
 
 MenuGamelistOptions::MenuGamelistOptions(WindowManager& window, SystemData& system, SystemManager& systemManager, IArcadeGamelistInterface* arcadeInterface, const IGlobalVariableResolver& resolver)
-  :	Menu(window, _("OPTIONS"))
+  :	Menu(window, InheritableContext(), _("OPTIONS"))
   , mResolver(resolver)
   , mSystem(system)
   , mSystemManager(systemManager)
@@ -214,8 +214,9 @@ void MenuGamelistOptions::Modified(ISimpleGameListView* gamelistview, FileData& 
   gamelistview->setCursor(&game);
 }
 
-void MenuGamelistOptions::MenuSingleChanged(int id, int index, const unsigned int& value)
+void MenuGamelistOptions::MenuSingleChanged(ItemSelectorBase<unsigned int>& item, int id, int index, const unsigned int& value)
 {
+  (void)item;
   (void)index;
   if ((Components)id == Components::JumpToLetter)
   {
@@ -239,8 +240,9 @@ void MenuGamelistOptions::MenuSingleChanged(int id, int index, const unsigned in
   }
 }
 
-void MenuGamelistOptions::MenuSingleChanged(int id, int index, const FileSorts::Sorts& value)
+void MenuGamelistOptions::MenuSingleChanged(ItemSelectorBase<FileSorts::Sorts>& item, int id, int index, const FileSorts::Sorts& value)
 {
+  (void)item;
   (void)index;
   if ((Components)id == Components::Sorts)
   {
@@ -252,15 +254,17 @@ void MenuGamelistOptions::MenuSingleChanged(int id, int index, const FileSorts::
   }
 }
 
-void MenuGamelistOptions::MenuSingleChanged(int id, int index, const Regions::GameRegions& value)
+void MenuGamelistOptions::MenuSingleChanged(ItemSelectorBase<Regions::GameRegions>& item, int id, int index, const Regions::GameRegions& value)
 {
+  (void)item;
   (void)index;
   if ((Components)id == Components::Regions)
     RecalboxConf::Instance().SetSystemRegionFilter(mSystem, value).Save();
 }
 
-void MenuGamelistOptions::SubMenuSelected(int id)
+void MenuGamelistOptions::SubMenuSelected(const ItemSubMenu& item, int id)
 {
+  (void)item;
   switch((Components)id)
   {
     case Components::Download:
@@ -275,8 +279,8 @@ void MenuGamelistOptions::SubMenuSelected(int id)
         mWindow.pushGui(new MenuGamelistGameOptions(mWindow, mGamelist, mSystemManager, mSystem, *mGamelist.getCursor()));
       break;
     }
-    case Components::MainMenu: mWindow.pushGui(new MenuMain(mWindow, mSystemManager, mResolver)); Close(); break;
-    case Components::Quit: MenuQuit::PushQuitGui(mWindow); break;
+    case Components::MainMenu: MenuProvider::ShowMenu(MenuContainerType::Main, InheritableContext()); break;
+    case Components::Quit: MenuProvider::ShowMenu(MenuContainerType::Quit, InheritableContext()); break;
     case Components::UpdateGamelist:
     {
       mWindow.pushGui(new GuiMsgBox(mWindow, _("REALLY UPDATE GAMES LISTS ?"),
@@ -330,8 +334,9 @@ void MenuGamelistOptions::SubMenuSelected(int id)
   }
 }
 
-void MenuGamelistOptions::MenuSwitchChanged(int id, bool& status)
+void MenuGamelistOptions::MenuSwitchChanged(const ItemSwitch& item, bool& status, int id)
 {
+  (void)item;
   switch((Components)id)
   {
     case Components::FlatFolders: RecalboxConf::Instance().SetSystemFlatFolders(mSystem, status).Save(); break;
@@ -389,8 +394,9 @@ void MenuGamelistOptions::MenuSwitchChanged(int id, bool& status)
   RefreshGameMenuContext();
 }
 
-void MenuGamelistOptions::MenuMultiChanged(int id, int index, const std::vector<RecalboxConf::GamelistDecoration>& value)
+void MenuGamelistOptions::MenuMultiChanged(const ItemSelectorBase<RecalboxConf::GamelistDecoration>& item, int id, int index, const std::vector<RecalboxConf::GamelistDecoration>& value)
 {
+  (void)item;
   (void)index;
   switch((Components)id)
   {

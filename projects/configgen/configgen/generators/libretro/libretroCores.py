@@ -53,18 +53,34 @@ class LibretroCores:
     @staticmethod
     def configureAmigaCDTV(coreSettings: keyValueSettings):
         coreSettings.setString("puae_model", '"CDTV"')
+        coreSettings.setString("puae_model_fd", "A500")
+        coreSettings.setString("puae_model_hd", "A1200")
+        coreSettings.setString("puae_model_cd", '"CDTV"')
+        coreSettings.setString("puae_cpu_compatibility", '"compatible"')
 
     @staticmethod
     def configureAmigaCD32(coreSettings: keyValueSettings):
         coreSettings.setString("puae_model", '"CD32"')
+        coreSettings.setString("puae_model_fd", "A1200")
+        coreSettings.setString("puae_model_hd", "A1200")
+        coreSettings.setString("puae_model_cd", "CD32")
+        coreSettings.setString("puae_cpu_compatibility", '"compatible"')
 
     @staticmethod
     def configureAmiga1200(coreSettings: keyValueSettings):
         coreSettings.setString("puae_model", '"A1200"')
+        coreSettings.setString("puae_model_fd", "A1200")
+        coreSettings.setString("puae_model_hd", "A1200")
+        coreSettings.setString("puae_model_cd", "CD32FR")
+        coreSettings.setString("puae_cpu_compatibility", '"compatible"')
 
     @staticmethod
     def configureAmiga600(coreSettings: keyValueSettings):
         coreSettings.setString("puae_model", '"A600"')
+        coreSettings.setString("puae_model_fd", "A500")
+        coreSettings.setString("puae_model_hd", "A600")
+        coreSettings.setString("puae_model_cd", "CDTV")
+        coreSettings.setString("puae_cpu_compatibility", '"compatible"')
 
     @staticmethod
     def configureAmstradCPC(coreSettings: keyValueSettings):
@@ -225,6 +241,7 @@ class LibretroCores:
         coreSettings.setString("reicast_alpha_sorting", '"per-triangle (normal)"')
         coreSettings.setString("reicast_anisotropic_filtering", '"4"')
         coreSettings.setString("reicast_sh4clock", '"200"')
+        coreSettings.setString("reicast_per_content_vmus", '"All VMUs"')
         if self.system.CRTAdapter == CRTAdapter.RECALBOXRGBJAMMA:
             coreSettings.setString("reicast_allow_service_buttons", '"enabled"')
 
@@ -246,6 +263,13 @@ class LibretroCores:
             scummvmSettings.set("scummvm", "gui_scale", "100")
         with open(recalboxFiles.libretroScummvmConfig, 'w') as f:
             scummvmSettings.write(f)
+
+    def configureSaturn(self, coreSettings: keyValueSettings):
+        core = self.system.Core
+        if len(self.controllers) > 2:
+            coreSettings.setString("{}_multitap_port1".format(core), '"1"')
+        if len(self.controllers) > 7:
+            coreSettings.setString("{}_multitap_port2".format(core), '"1"')
 
     # Fill cores configuration
     def fillCoresConfiguration(self):
@@ -296,6 +320,7 @@ class LibretroCores:
             "videopacplus" : LibretroCores.configureVideoPacPlus,
             "sg1000"       : LibretroCores.configureSg1000,
             "naomi2"       : self.configureNaomi2,
+            "saturn"       : self.configureSaturn,
         }
 
         # Get handler and execute

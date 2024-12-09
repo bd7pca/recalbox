@@ -118,4 +118,10 @@ class Internationalizer
     {
       return count <= 1 ? GetText(keySingular, keySingularLength) : GetText(keyPlural, keyPluralLength);
     }
+
+    /*!
+     * @brief Log untranslated message in the original .pot form to help add untranslated strings
+     * @param key Key to log
+     */
+    static void LogUntranslatedMessage(const char* key);
 };

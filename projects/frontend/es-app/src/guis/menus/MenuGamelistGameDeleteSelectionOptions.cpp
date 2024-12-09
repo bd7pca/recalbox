@@ -6,7 +6,7 @@
 #include <guis/GuiMsgBox.h>
 
 MenuGamelistGameDeleteSelectionOptions::MenuGamelistGameDeleteSelectionOptions(WindowManager& window, ISimpleGameListView& view, FileData& game)
-  : Menu(window, _("SELECT FILES TO DELETE"), GetFooter(game))
+  : Menu(window, InheritableContext(), _("SELECT FILES TO DELETE"), GetFooter(game))
   , mView(view)
   , mGame(game)
 {
@@ -21,8 +21,8 @@ void MenuGamelistGameDeleteSelectionOptions::BuildMenuItems()
   mExtras = AddMultiList<Path>(_("CONFIGURATION AND PATCH FILES"), (int) Components::Path, nullptr, GetExtraEntries());
   mSaves = AddMultiList<Path>(_("SAVE FILES"), (int) Components::Path, nullptr, GetSaveEntries());
 
-  AddAction(_("DELETE SELECTED FILES"), _("DELETE"), (int)Components::Delete, true, this);
-  AddAction(_("DON'T DELETE ANYTHING!"), _("BACK"), (int)Components::Cancel, false, this);
+  AddAction(_("DELETE SELECTED FILES"), _("DELETE"), (int)Components::Delete, true, this, String::Empty);
+  AddAction(_("DON'T DELETE ANYTHING!"), _("BACK"), (int)Components::Cancel, false, this, String::Empty);
 }
 
 String MenuGamelistGameDeleteSelectionOptions::GetFooter(FileData& game)
@@ -146,8 +146,9 @@ String MenuGamelistGameDeleteSelectionOptions::ComputeMessage()
   return message;
 }
 
-void MenuGamelistGameDeleteSelectionOptions::MenuActionTriggered(int id)
+void MenuGamelistGameDeleteSelectionOptions::MenuActionTriggered(ItemAction& item, int id)
 {
+  (void)item;
   switch((Components)id)
   {
     case Components::Delete:

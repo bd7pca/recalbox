@@ -138,6 +138,7 @@ bool NetPlayThread::RefreshNetplayList(PlayerGameList& list, bool filtered)
   {
     rapidjson::Document json;
     json.Parse(json_req.first.c_str());
+    if (json.HasParseError()) return false;
 
     for (auto& item : json.GetArray())
     {

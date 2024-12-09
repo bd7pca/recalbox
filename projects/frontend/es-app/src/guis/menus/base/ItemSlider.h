@@ -27,13 +27,14 @@ class ItemSlider : public ItemBase
      * @param help Optional help string
      * @param unselectable Grayed ?
      */
-    ItemSlider(IItemDataProvider& dataProvider, const String& label, const MenuThemeData& theme, ISliderChanged* interface, int identifier, float min, float max, float inc, float value, float defaultValue, const String& suffix, const String& help, bool unselectable, const String& helpUnselectable)
-      : ItemBase(Type::Slider, dataProvider, label, theme, identifier, help, unselectable, helpUnselectable)
+    ItemSlider(Menu& parent, IMenuInterface& dataProvider, const String& label, const MenuThemeData& theme, ISliderChanged* interface, int identifier, float min, float max, float inc, float value, float defaultValue, const String& suffix, const String& help, bool unselectable, const String& helpUnselectable)
+      : ItemBase(Type::Slider, parent, dataProvider, label, theme, identifier, help, unselectable, helpUnselectable)
       , mSuffix(suffix)
       , mInterface(interface)
       , mMinimum(min)
       , mMaximum(max)
       , mIncrement(inc)
+      , mInitialValue(value)
       , mValue(value)
       , mDefaultValue(defaultValue)
       , mKnobWidth(0)
@@ -43,6 +44,7 @@ class ItemSlider : public ItemBase
       , mSustainedIncrement(0)
       , mSustainedTimeAccumulator(0)
       , mSustainedTimeLimit(0)
+      , mSustainedFired(false)
     {}
 
     /*!
@@ -61,13 +63,14 @@ class ItemSlider : public ItemBase
      * @param help Optional help string
      * @param unselectable Grayed ?
      */
-    ItemSlider(IItemDataProvider& dataProvider, const String& label, const MenuThemeData& theme, ISliderChanged* interface, int identifier, MenuThemeData::MenuIcons::Type icon, float min, float max, float inc, float value, float defaultValue, const String& suffix, const String& help, bool unselectable, const String& helpUnselectable)
-      : ItemBase(Type::Slider, dataProvider, label, theme, identifier, icon, help, unselectable, helpUnselectable)
+    ItemSlider(Menu& parent, IMenuInterface& dataProvider, const String& label, const MenuThemeData& theme, ISliderChanged* interface, int identifier, MenuThemeData::MenuIcons::Type icon, float min, float max, float inc, float value, float defaultValue, const String& suffix, const String& help, bool unselectable, const String& helpUnselectable)
+      : ItemBase(Type::Slider, parent, dataProvider, label, theme, identifier, icon, help, unselectable, helpUnselectable)
       , mSuffix(suffix)
       , mInterface(interface)
       , mMinimum(min)
       , mMaximum(max)
       , mIncrement(inc)
+      , mInitialValue(value)
       , mValue(value)
       , mDefaultValue(defaultValue)
       , mKnobWidth(0)
@@ -77,6 +80,7 @@ class ItemSlider : public ItemBase
       , mSustainedIncrement(0)
       , mSustainedTimeAccumulator(0)
       , mSustainedTimeLimit(0)
+      , mSustainedFired(false)
     {}
 
     /*
@@ -106,6 +110,12 @@ class ItemSlider : public ItemBase
       if (callback && previous != mValue) Fire();
     }
 
+    /*!
+     * @brief Check if the value has changed since the initialisation
+     * @return True if the value is not the initial value
+     */
+    bool HasChanged() final { return mValue != mInitialValue; }
+
   private:
     //! Time after the first sustained moves
     static constexpr int sSustainedTimeFirst = 200; // 200 ms
@@ -124,6 +134,8 @@ class ItemSlider : public ItemBase
     float mMaximum;
     //! Increment
     float mIncrement;
+    //! Initial value
+    float mInitialValue;
     //! Value
     float mValue;
     //! Default value
@@ -142,6 +154,8 @@ class ItemSlider : public ItemBase
     int mSustainedTimeAccumulator;
     //! Current sustained time limit
     int mSustainedTimeLimit;
+    //! Sustained fires (at least one time)
+    bool mSustainedFired;
 
     /*
      * Itembase
@@ -159,6 +173,7 @@ class ItemSlider : public ItemBase
         float previous = mValue;
         mValue = mDefaultValue;
         if (previous != mValue) Fire();
+        mSustainedFired = false;
         return true;
       }
       else if (event.L2Released())
@@ -166,6 +181,7 @@ class ItemSlider : public ItemBase
         float previous = mValue;
         mValue = mMinimum;
         if (previous != mValue) Fire();
+        mSustainedFired = false;
         return true;
       }
       else if (event.R2Released())
@@ -173,24 +189,34 @@ class ItemSlider : public ItemBase
         float previous = mValue;
         mValue = mMaximum;
         if (previous != mValue) Fire();
+        mSustainedFired = false;
         return true;
       }
       else if (event.AnyLeftPressed())
       {
         mSustainedIncrement = -mIncrement;
         mSustainedTimeLimit = sSustainedTimeFirst;
+        mSustainedFired = false;
         return true;
       }
       else if (event.AnyRightPressed())
       {
         mSustainedIncrement = mIncrement;
         mSustainedTimeLimit = sSustainedTimeFirst;
+        mSustainedFired = false;
         return true;
       }
       else if (event.AnyLeftReleased() || event.AnyRightReleased())
       {
+        if (!mSustainedFired)
+        {
+          float previous = mValue;
+          mValue = Math::clamp(mValue + mSustainedIncrement, mMinimum, mMaximum);
+          if (previous != mValue) Fire();
+        }
         mSustainedTimeAccumulator = 0;
         mSustainedIncrement = 0;
+        mSustainedFired = false;
         return true;
       }
       return false;
@@ -209,7 +235,7 @@ class ItemSlider : public ItemBase
           mSustainedTimeLimit = sSustainedTime;
           float previous = mValue;
           mValue = Math::clamp(mValue + mSustainedIncrement, mMinimum, mMaximum);
-          if (previous != mValue) Fire();
+          if (previous != mValue) { Fire(); mSustainedFired = true; }
         }
     }
 
@@ -268,8 +294,11 @@ class ItemSlider : public ItemBase
     //! Fire callback
     void Fire() final { if (mInterface != nullptr) mInterface->MenuSliderMoved(Identifier(), mValue); }
 
-    // Label changed
+    //! Label changed
     void LabelChanged() final { }
+
+    //! Theme has changed - reload
+    void ThemeHasChanged() final { mKnobHeight = 0; }
 
     //! Load knob icon
     void LoadKnob()
@@ -281,7 +310,7 @@ class ItemSlider : public ItemBase
 
       // Lnob
       mKnobHeight = mDataProvider.FontHeight() * 0.7f;
-      if (!mKnob) mKnob = mDataProvider.Cache().GetElement(MenuThemeData::IconElement::Type::Knob, 0, mKnobHeight);
+      mKnob = mDataProvider.Cache().GetElement(MenuThemeData::IconElement::Type::Knob, 0, mKnobHeight);
       mKnobWidth = (mKnob->realWidth() * mKnobHeight) / mKnob->realHeight();
       mSliderWidth = Math::max(mDataProvider.ItemWidth() / 5, mDataProvider.Margin() * 2 + mKnobWidth * 2) + mDataProvider.Margin() + mTextSize;
     }
