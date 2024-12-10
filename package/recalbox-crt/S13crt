@@ -38,7 +38,6 @@ declare -A ES_CLEAN_CONFIG=(
 
 declare -A CONFIG_CONTENT=(
     ["recalboxrgbdual"]="#device=recalboxrgbdual\ndtoverlay=recalboxrgbdual"
-    ["recalboxrgbdual2-proto1"]="#device=recalboxrgbdual2-proto1\ndtoverlay=recalboxrgbdual2-proto1"
     ["pi2scart"]="#device=pi2scart\ndtoverlay=recalboxrgbdual-thirdparty\ndtoverlay=headphones"
     ["vga666"]="#device=vga666\ndtoverlay=recalboxrgbdual-thirdparty\ndtoverlay=headphones"
     ["rgbpi"]="#device=rgbpi\ndtoverlay=recalboxrgbdual-thirdparty,mode6\naudio_pwm_mode=2\ndtoverlay=audremap,pins_18_19"
@@ -289,7 +288,7 @@ function genericInstall {
     # As we will save the current config as the HDMI one, let's force the HDMI output
     HAT="$1"
     recallog -s "S13crt" -t "CRT" "Saving current configuration as HDMI configuration (forcing hdmi sound output)"
-    if [[ "${HAT}" != "recalboxrgbdual2-proto1" ]];then
+    if ! [[ "${HAT}" =~ recalboxrgbdual2. ]];then
       if [ "$(getArchName)" = "rpi3" ]; then
           sed -i "s/audio.device=.*/audio.device=alsa_card.platform-3f902000.hdmi:hdmi-output-0:output:iec958-stereo/" "${RECALBOX_CONF}"
       else
@@ -364,7 +363,6 @@ if test "$1" == "start"; then
         configure_rbconf
         configure_kodi
         mount -o remount,rw /boot
-        echo -e "${CONFIG_CONTENT["recalboxrgbdual2-proto1"]}" > ${CRT_DAC_FILE}
         touch "${RRGBDUAL2_LASTBOOT}"
         mount -o remount,ro /boot
         manageHDMIPriority
