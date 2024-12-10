@@ -29,7 +29,7 @@
                 control-gpios = <&gpio 0 0>;
 
                 // TCA GPIOS = filter_bypass, force_50Hz, force_31kHz, force_comp, scart_wide, scart_comp, scart_disable, rgb_disable, dac_enable,  csync_rpi5
-                pca-gpios    = <&pca 1 0>,    <&pca 2 0>, <&pca 3 0>,  <&pca 4 0>, <&pca 5 0>, <&pca 6 0>, <&pca 7 0>,    <&pca 12 0>, <&pca 13 0>, <&pca 15 0>
+                pca-gpios    = <&pca 1 0>,    <&pca 2 0>, <&pca 3 0>,  <&pca 4 0>, <&pca 5 0>, <&pca 6 0>, <&pca 7 0>,    <&pca 12 0>, <&pca 13 0>, <&pca 15 0>;
                 pinctrl-0 = <&control_gpio>;
                 pinctrl-names = "default";
 
@@ -146,14 +146,6 @@
         };
     };
 
-    fragment@104 {
-        target = <&i2s_clk_producer>;
-        __overlay__ {
-            #sound-dai-cells = <0>;
-            status = "okay";
-        };
-    };
-
     // Config Chip
     fragment@200 {
         target = <&i2c1>;
@@ -163,7 +155,7 @@
             status = "okay";
             pinctrl-names = "default";
             pinctrl-0 = <&rp1_i2c1_10_11>;
-            clock-frequency = <400000>;
+            clock-frequency = <100000>;
             read-timeout-ms = <50>;
 
             pca: pca@20 {
