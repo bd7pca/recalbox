@@ -297,7 +297,8 @@ doesBoardNeedSDLRotation() {
 # RGBDual 2
 function isRecalboxRGBDUAL2Plugged {
   test -d "/sys/bus/platform/devices/recalboxrgbdual2" || \
-  test -f "/tmp/recalboxhardware/recalboxrgbdual2-proto1"
+  test -f "/tmp/recalboxhardware/recalboxrgbdual2-proto1" || \
+  test -f "/tmp/recalboxhardware/recalboxrgbdual2-proto2"
 }
 
 function isRecalboxRGBDUAL2Loaded {

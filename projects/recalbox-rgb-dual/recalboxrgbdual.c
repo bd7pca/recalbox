@@ -85,6 +85,7 @@ static struct sconfig {
   struct gpiodesc gpioOutComposite;
   struct gpiodesc gpioOutScartDisable;
   struct gpiodesc gpioOutJackComp;
+  struct gpiodesc gpioOutRPI5CSync;
 
   enum HatReference current_hat;
   enum ScreenType screentype;
@@ -873,6 +874,7 @@ static int dpidac_probe(struct platform_device *pdev) {
     printk(KERN_INFO "[RECALBOXRGBDUAL]: V2 - gpioInComposite: %i, gpioIn50Hz: %i, gpioIn31kHz: %i, \n", config.gpioInComposite.gpio_state, config.gpioIn50Hz.gpio_state, config.gpioIn31kHz.gpio_state);
 
   } else if(rgbdual2_proto2 == 1) {
+    // PROTOOOOOOOOOOOOOOOOOOOOOOOO 2
     config.current_hat = RecalboxRGBDual2;
     printk(KERN_INFO "[RECALBOXRGBDUAL]: Thank you for your support, have fun on Recalbox RGB DUAL 2!\n");
 
@@ -893,7 +895,7 @@ static int dpidac_probe(struct platform_device *pdev) {
       pr_err("V2 - Error when assigning gpioOutAudioEnable GPIO.\n");
     } else {
       printk(KERN_INFO "[RECALBOXRGBDUAL]: V2 - Enabling audio!\n");
-      gpiod_set_value(config.gpioOutAudioEnable.gpio, 1);
+      gpiod_set_value_cansleep(config.gpioOutAudioEnable.gpio, 1);
       gpiod_export(config.gpioOutAudioEnable.gpio, false);
       gpiod_export_link(&pdev->dev, "rgbd2-audio-enable", config.gpioOutAudioEnable.gpio);
     }
@@ -960,7 +962,7 @@ static int dpidac_probe(struct platform_device *pdev) {
         gpiod_set_value_cansleep(config.gpioOutRGBBlanking.gpio, 1);
       } else {
         printk(KERN_INFO "[RECALBOXRGBDUAL]: V2 - Enabling RGB.");
-        gpiod_set_value(config.gpioOutRGBBlanking.gpio, 0);
+        gpiod_set_value_cansleep(config.gpioOutRGBBlanking.gpio, 0);
         gpiod_set_value_cansleep(config.gpioOutComposite.gpio, 0);
       }
     }
@@ -995,20 +997,31 @@ static int dpidac_probe(struct platform_device *pdev) {
 
 
     /* Dac enable (move on tca on proto2) */
-    config.gpioOutScartDisable.gpio = devm_gpiod_get_index_optional(&(pdev->dev), "pca", 6, GPIOD_OUT_LOW);
-    config.gpioOutScartDisable.gpio = devm_gpiod_get_index_optional(&(pdev->dev), "pca", 6, GPIOD_OUT_LOW);
+    config.gpioOutDacEnable.gpio = devm_gpiod_get_index_optional(&(pdev->dev), "pca", 8, GPIOD_OUT_LOW);
     if(IS_ERR(config.gpioOutDacEnable.gpio)) {
       pr_err("V2 - Error when assigning gpioOutDacEnable GPIO.\n");
     } else {
       printk(KERN_INFO "[RECALBOXRGBDUAL]: V2 - Enabling dac!\n");
-      gpiod_set_value(config.gpioOutDacEnable.gpio, 1);
+      gpiod_set_value_cansleep(config.gpioOutDacEnable.gpio, 1);
       gpiod_export(config.gpioOutDacEnable.gpio, false);
       gpiod_export_link(&pdev->dev, "rgbd2-dacenable", config.gpioOutDacEnable.gpio);
     }
 
+    /* Dac enable (move on tca on proto2) */
+    config.gpioOutRPI5CSync.gpio = devm_gpiod_get_index_optional(&(pdev->dev), "pca", 9, GPIOD_OUT_LOW);
+    if(IS_ERR(config.gpioOutRPI5CSync.gpio)) {
+      pr_err("V2 - Error when assigning gpioOutRPI5CSync GPIO.\n");
+    } else {
+      printk(KERN_INFO "[RECALBOXRGBDUAL]: V2 - Disabling rpi5 csync!\n");
+      gpiod_set_value_cansleep(config.gpioOutRPI5CSync.gpio, 0);
+      gpiod_export(config.gpioOutRPI5CSync.gpio, false);
+      gpiod_export_link(&pdev->dev, "rgbd2-rpi5csync", config.gpioOutRPI5CSync.gpio);
+    }
+
+
     printk(KERN_INFO "[RECALBOXRGBDUAL]: V2 - gpioInComposite: %i, gpioIn50Hz: %i, gpioIn31kHz: %i, gpioOutAudioEnable: %i,"
                      " gpioOutVideoFilterBypass: %i, gpioOutRGBBlanking: %i, gpioOutComposite: %i, gpioOutWideScreen: %i,"
-                     " gpioOutScartDisable: %i, gpioOutDacEnable: %i\n",
+                     " gpioOutScartDisable: %i, gpioOutDacEnable: %i, gpioOutRPI5CSync: %i\n",
           config.gpioInComposite.gpio_state,
           config.gpioIn50Hz.gpio_state,
           config.gpioIn31kHz.gpio_state,
@@ -1019,7 +1032,8 @@ static int dpidac_probe(struct platform_device *pdev) {
           gpiod_get_value_cansleep(config.gpioOutComposite.gpio),
           gpiod_get_value_cansleep(config.gpioOutWideScreen.gpio),
           gpiod_get_value_cansleep(config.gpioOutScartDisable.gpio),
-          gpiod_get_value_cansleep(config.gpioOutDacEnable.gpio));
+          gpiod_get_value_cansleep(config.gpioOutDacEnable.gpio),
+          gpiod_get_value_cansleep(config.gpioOutRPI5CSync.gpio));
   } else if(rgbjamma == 1) {
       printk(KERN_INFO "[RECALBOXRGBDUAL]: Thank you for your support, have fun on Recalbox RGB JAMMA!\n");
       config.current_hat = RecalboxRGBJAMMA;
