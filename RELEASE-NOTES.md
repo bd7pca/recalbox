@@ -8,6 +8,7 @@ as release notes for end user on a Recalbox upgrade.
 
 ### Hardware
 - Add RPi5 2GB support
+- Add 64Pi Case support
 
 ### News
 - New menus design, better, faster, stronger !
