@@ -12,6 +12,7 @@
 #include "guis/menus/tasks/MenuTaskRefreshIp.h"
 #include "guis/menus/tasks/MenuTaskRefreshSsid.h"
 #include "guis/menus/vault/MenuThemeOptions.h"
+#include "games/GameFilesUtils.h"
 #include <guis/menus/base/ItemText.h>
 #include <guis/menus/base/ItemSelector.h>
 #include <guis/menus/base/ItemSlider.h>
@@ -287,8 +288,9 @@ bool MenuBuilder::AddCustomSubMenu(const ItemDefinition& subMenuItem)
     case MenuContainerType::Download:
     case MenuContainerType::Gamelist:
     case MenuContainerType::Quit:
-    case MenuContainerType::ChooseKodiLobby: break;
-    case MenuContainerType::_Error_: { LOG(LogFatal) << "[MenuBuilder] Pretty impossible to see this eror :)"; }
+    case MenuContainerType::ChooseKodiLobby:
+    case MenuContainerType::UserScripts: break;
+    case MenuContainerType::_Error_: { LOG(LogFatal) << "[MenuBuilder] Pretty impossible to see this error :)"; }
   }
   return false;
 }
@@ -536,6 +538,17 @@ void MenuBuilder::AddItem(const ItemDefinition& item)
     case MenuItemType::CrtRunAhead: { AddSwitch(item, mConf.GetGlobalRunAhead(), false); break; }
     case MenuItemType::CrtScreenCalibration: { AddAction(item, _("CALIBRATE"), true, false); break; }
     case MenuItemType::Case: { AddList<String>(item, mProvider.GetCasesEntries(), Case::CurrentCase().ShortName(), String::Empty, false); break; }
+    case MenuItemType::UserScript:
+    {
+      for(const ScriptDescriptor& script : mProvider.LoadUserScripts())
+      {
+        String name = GameFilesUtils::RemoveParenthesis(script.mPath.FilenameWithoutExtension());
+        if ((script.mAttribute & (ScriptAttributes::Synced | ScriptAttributes::ReportProgress)) != 0) name.Append(' ');
+        if (hasFlag(script.mAttribute, ScriptAttributes::Synced)) name.AppendUTF8(0xF1AF);
+        if (hasFlag(script.mAttribute, ScriptAttributes::ReportProgress)) name.AppendUTF8(0xF1AE);
+        AddAction(item, _("RUN"), true, false)->ReplaceParameters(name).MergeContext(InheritableContext(&script));
+      }
+    }
     case MenuItemType::_Error_:
     default: { LOG(LogFatal) << "[MenuProvider] Cannot create menu item: " << (int)item.Type(); break; }
   }
