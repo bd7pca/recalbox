@@ -17,6 +17,7 @@
 #include <guis/menus/MenuBuilder.h>
 #include <Upgrade.h>
 #include <hardware/Overclocking.h>
+#include <hardware/Case.h>
 
 class MenuProvider : public StaticLifeCycleControler<MenuProvider>
                    // Sync/delayed message
@@ -236,6 +237,8 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
     static SelectorEntry<String>::List GetAudioOutputEntries();
     //! Get audio mode list
     static const SelectorEntry<AudioMode>::List& GetAudioModeEntries();
+    //! Get Cases list
+    SelectorEntry<String>::List GetCasesEntries();
 
     //! Format system name with emulator/core
     String SystemNameWithEmulator(const SystemData* system);

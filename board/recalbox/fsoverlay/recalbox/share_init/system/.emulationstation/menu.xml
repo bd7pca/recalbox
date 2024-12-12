@@ -274,11 +274,7 @@
 			<item id="FactoryReset" caption="RESET TO FACTORY SETTINGS" help="WARNING! This option erase all recalbox and emulator configurations! Use it carefully!" />
 			<header caption="HARDWARE" />
 			<menuref id="Crt" if="piboard" />
-<!--
-			// Cases
-			if(!Case::SupportedManualCases().empty())
-			AddList<String>(_("CASE MANAGEMENT"),  (int)Components::Cases, this, GetCasesEntries(), Case::CurrentCase().ShortName(), "", _(MENUMESSAGE_ADVANCED_CASES_HELP_MSG));
--->
+			<item id="Case" if="!case" caption="CASE MANAGEMENT" help="If you installed a case on your Recalbox, you can install or uninstall it in this. Some cases are detected automatically and will also be reported here." />
 			<item id="BootloaderUpdate" if="pi4board or pi5board" caption="BOOTLOADER UPDATE" help="Update Pi4 / Pi400 or Pi5 bootloader if required." />
 			<item id="Overclock" caption="OVERCLOCK" help="Overclock your board to increase the performance.\nOverclock settings are tested and validated by the community. Keep in mind that overclocking your board can void your warranty." grayedHelp="Recalbox does not support overclocking for your board." />
     	</menu>

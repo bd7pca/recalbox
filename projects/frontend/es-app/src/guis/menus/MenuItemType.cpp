@@ -237,6 +237,7 @@ static const HashMap<String, MenuItemType> sStringToItemType
   { "SoundAudioMode",               MenuItemType::SoundAudioMode },
   { "SoundAudioOutput",             MenuItemType::SoundAudioOutput },
   { "SoundBTPairing",               MenuItemType::SoundBTPairing },
+  { "Case",                         MenuItemType::Case },
 };
 
 MenuItemType MenuConverters::ItemFromString(const String& type)

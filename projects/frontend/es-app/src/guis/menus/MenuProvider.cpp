@@ -1000,12 +1000,23 @@ const SelectorEntry<AudioMode>::List& MenuProvider::GetAudioModeEntries()
 {
   static SelectorEntry<AudioMode>::List list
   {
-    { _("Musics or videos sound"), AudioMode::MusicsXorVideosSound },
-    { _("Musics and videos sound"), AudioMode::MusicsAndVideosSound },
-    { _("Musics only"), AudioMode::MusicsOnly },
-    { _("Videos sound only"), AudioMode::VideosSoundOnly },
-    { _("No sound"), AudioMode::None },
-  };
+      { _("Musics or videos sound"), AudioMode::MusicsXorVideosSound },
+      { _("Musics and videos sound"), AudioMode::MusicsAndVideosSound },
+      { _("Musics only"), AudioMode::MusicsOnly },
+      { _("Videos sound only"), AudioMode::VideosSoundOnly },
+      { _("No sound"), AudioMode::None },
+    };
+  return list;
+}
+
+SelectorEntry<String>::List MenuProvider::GetCasesEntries()
+{
+  SelectorEntry<String>::List list;
+  Case currentCase = Case::CurrentCase();
+  if (currentCase.Automatic()) list.push_back({currentCase.DisplayName() + " (AUTO)", currentCase.ShortName(), true});
+  else {
+    for(const Case& theCase : Case::SupportedManualCases()) list.push_back({theCase.DisplayName(), theCase.ShortName(), theCase.Model() == currentCase.Model()});
+  }
   return list;
 }
 
@@ -1533,12 +1544,32 @@ void MenuProvider::MenuSingleChanged(ItemSelectorBase<String>& item, int id, int
       AudioController::Instance().SetDefaultPlayback(value);
       AudioController::Instance().EnableNotification();
       RecalboxConf::Instance().SetAudioOuput(value).Save();
+    }
+    case MenuItemType::Case:
+    {
+      Case selectedCase = Case::FromShortName(value);
+      Case currentCase = Case::CurrentCase();
+      const auto install = [this, selectedCase, &item] {
+          bool installed = selectedCase.Install();
+          { LOG(LogInfo) << "[Settings - Cases] Installed case " << selectedCase.DisplayName() << (installed ? " successfully" : "failed!"); }
+          ((MenuBuilder&)item.Parent()).RequestReboot();
+      };
+      if (selectedCase.Model() != currentCase.Model())
+      {
+        const String installMessage = selectedCase.GetInstallMessage();
+        if (installMessage != "")
+          mWindow.pushGui(new GuiMsgBox(mWindow, installMessage, _("OK"), install));
+        else {
+          install();
+        }
+      }
       break;
     }
     default:
       mWindow.displayMessage("[MenuProcessor] Unprocessed id " + MenuConverters::ItemToString((MenuItemType)id) + " in MenuSingleChanged<String> !");
   }
 }
+
 
 void MenuProvider::MenuSingleChanged(ItemSelectorBase<ScreenScraperEnums::ScreenScraperImageType>& item, int id, int index, const ScreenScraperEnums::ScreenScraperImageType& value)
 {

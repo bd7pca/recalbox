@@ -178,6 +178,7 @@ bool MenuBuilder::EvaluateIdentifier(const String& identifier)
   if (identifier == "brightness"   ) return Board::Instance().HasBrightnessSupport();
   if (identifier == "handheldboard") return Board::Instance().IsHandheldSystem();
   if (identifier == "homeboard"    ) return Board::Instance().IsHomeSystem();
+  if (identifier == "case"         ) return Case::SupportedManualCases().empty();
 
   { LOGT(LogDebug) << "[Theme] Unknown identifier " << identifier << ". False evaluation assumed."; }
   return false;
@@ -562,6 +563,7 @@ void MenuBuilder::AddItem(const ItemDefinition& item)
     case MenuItemType::SoundAudioMode: { AddList<AudioMode>(item, mProvider.GetAudioModeEntries(), RecalboxConf::Instance().GetAudioMode(), AudioMode::MusicsXorVideosSound, false); break; }
     case MenuItemType::SoundAudioOutput: { AddTask(new MenuTaskRefreshAudioOutputs(*AddList<String>(item, mProvider.GetAudioOutputEntries(), AudioController::Instance().GetActivePlaybackName(), String::Empty, false))); break; }
     case MenuItemType::SoundBTPairing: { AddAction(item, "CONNECT!", true, false); break; }
+    case MenuItemType::Case: { AddList<String>(item, mProvider.GetCasesEntries(), Case::CurrentCase().ShortName(), String::Empty, false); break; }
     case MenuItemType::_Error_:
     default: { LOG(LogFatal) << "[MenuProvider] Cannot create menu item: " << (int)item.Type(); break; }
   }

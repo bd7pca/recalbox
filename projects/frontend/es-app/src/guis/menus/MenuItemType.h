@@ -237,6 +237,7 @@ enum class MenuItemType
   SoundAudioMode,
   SoundAudioOutput,
   SoundBTPairing,
+  Case,
 };
 
 class MenuConverters
