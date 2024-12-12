@@ -10,6 +10,7 @@
 #include "ResolutionAdapter.h"
 #include "guis/GuiWaitLongExecution.h"
 #include "guis/menus/vault/MenuThemeOptions.h"
+#include "usernotifications/NotificationManager.h"
 #include <systems/SystemManager.h>
 #include <hardware/devices/storage/StorageDevices.h>
 #include <scraping/scrapers/ScrapingMethod.h>
@@ -247,6 +248,12 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
     //! Get all systems, visible or not
     const SystemManager::List& AllSystems() const { return mSystemManager.AllSystems(); }
 
+    /*!
+     * @brief Load and store user script structure locally, so that they can be accessed by items via context pointers
+     * @return script list structures
+     */
+    const ScriptDescriptorList& LoadUserScripts();
+
   private:
     //! Pointer to RecalboxConf::SetBool methods
     typedef RecalboxConf& (RecalboxConf::*SetBoolMethod)(const bool&);
@@ -281,6 +288,8 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
     ScraperPersistentData mScraperData;
     //! Last selected theme
     ThemeSpec mLastSelectedTheme;
+    //! User scripts
+    ScriptDescriptorList mUserScripts;
 
     // Overclocking
     ::Overclocking mOverclocking;

@@ -8,6 +8,7 @@
 //! Forward declarations
 class SystemData;
 class FileData;
+class ScriptDescriptor;
 
 class InheritableContext
 {
@@ -17,6 +18,7 @@ class InheritableContext
       : mSystemData(nullptr)
       , mGameData(nullptr)
       , mDevice(nullptr)
+      , mScript(nullptr)
     {
       Merge(source);
     }
@@ -28,6 +30,7 @@ class InheritableContext
       : mSystemData(nullptr)
       , mGameData(nullptr)
       , mDevice(nullptr)
+      , mScript(nullptr)
     {}
 
     //! System context
@@ -35,6 +38,7 @@ class InheritableContext
       : mSystemData(system)
       , mGameData(nullptr)
       , mDevice(nullptr)
+      , mScript(nullptr)
     {}
 
     //! System/game context
@@ -42,6 +46,7 @@ class InheritableContext
       : mSystemData(system)
       , mGameData(game)
       , mDevice(nullptr)
+      , mScript(nullptr)
     {}
 
     //! Device context
@@ -49,6 +54,15 @@ class InheritableContext
       : mSystemData(nullptr)
       , mGameData(nullptr)
       , mDevice(device)
+      , mScript(nullptr)
+    {}
+
+    //! Script context
+    explicit InheritableContext(const ScriptDescriptor* script)
+      : mSystemData(nullptr)
+      , mGameData(nullptr)
+      , mDevice(nullptr)
+      , mScript(script)
     {}
 
     /*!
@@ -62,6 +76,7 @@ class InheritableContext
       if (source.mSystemData != nullptr) mSystemData = source.mSystemData;
       if (source.mGameData != nullptr) mGameData = source.mGameData;
       if (source.mDevice != nullptr) mDevice = source.mDevice;
+      if (source.mScript != nullptr) mScript = source.mScript;
       return *this;
     }
 
@@ -75,6 +90,8 @@ class InheritableContext
     [[nodiscard]] bool HasGame() const { return mGameData != nullptr; }
     //! Has device
     [[nodiscard]] bool HasDevice() const { return mDevice != nullptr; }
+    //! Has device
+    [[nodiscard]] bool HasScript() const { return mScript != nullptr; }
 
     //! Get system
     [[nodiscard]] SystemData* System() const { return mSystemData; }
@@ -82,6 +99,8 @@ class InheritableContext
     [[nodiscard]] FileData* Game() const { return mGameData; }
     //! Get dvice
     [[nodiscard]] const StorageDevices::Device* Device() const { return mDevice; }
+    //! Get dvice
+    [[nodiscard]] const ScriptDescriptor* Script() const { return mScript; }
 
   private:
     //! System
@@ -90,4 +109,6 @@ class InheritableContext
     FileData* mGameData;
     //! Storage device
     const StorageDevices::Device* mDevice;
+    //! Storage device
+    const ScriptDescriptor* mScript;
 };

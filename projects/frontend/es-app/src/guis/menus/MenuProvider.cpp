@@ -1190,6 +1190,13 @@ void MenuProvider::RunScreenCalibration()
   }
 }
 
+const ScriptDescriptorList& MenuProvider::LoadUserScripts()
+{
+  mUserScripts = NotificationManager::Instance().GetManualScriptList();
+  std::sort(mUserScripts.begin(), mUserScripts.end(), [](const ScriptDescriptor& a, ScriptDescriptor& b){ return a.mPath.ToString() < b.mPath.ToString(); });
+  return mUserScripts;
+}
+
 /*
  * ================================================================================================================
  * MENU EVENT PROCESSING
@@ -1901,3 +1908,4 @@ void MenuProvider::MenuSingleChanged(ItemSelectorBase<CrtScanlines>& item, int i
       mWindow.displayMessage("[MenuProcessor] Unprocessed id " + MenuConverters::ItemToString((MenuItemType)id) + " in MenuSingleChanged<CrtScanlines> !");
   }
 }
+
