@@ -41,6 +41,7 @@ enum class MenuContainerType
   Quit,
   ChooseKodiLobby,
   AdvancedEmulatorOptionsList,
+  UserScripts,
 };
 
 enum class MenuItemType
@@ -230,6 +231,7 @@ enum class MenuItemType
   CrtReducedLantency,
   CrtRunAhead,
   CrtScreenCalibration,
+  UserScript,
 };
 
 class MenuConverters

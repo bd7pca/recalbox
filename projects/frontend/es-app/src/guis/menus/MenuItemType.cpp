@@ -40,6 +40,7 @@ MenuContainerType MenuConverters::MenuFromString(const String& type)
     { "Quit",                        MenuContainerType::Quit },
     { "ChooseKodiLobby",             MenuContainerType::ChooseKodiLobby },
     { "AdvancedEmulatorOptionsList", MenuContainerType::AdvancedEmulatorOptionsList},
+    { "UserScripts",                 MenuContainerType::UserScripts },
   };
   if (MenuContainerType* t = sStringToMenuType.try_get(type); t != nullptr) return *t;
   { LOG(LogFatal) << "[MenuProvider] Unknown menu ID " << type; }
@@ -230,6 +231,7 @@ static const HashMap<String, MenuItemType> sStringToItemType
   { "CrtReducedLantency",           MenuItemType::CrtReducedLantency },
   { "CrtRunAhead",                  MenuItemType::CrtRunAhead },
   { "CrtScreenCalibration",         MenuItemType::CrtScreenCalibration },
+  { "UserScript",                   MenuItemType::UserScript },
 };
 
 MenuItemType MenuConverters::ItemFromString(const String& type)
