@@ -5,6 +5,8 @@ RUN="/recalbox/scripts/powerswitch.sh"
 BTD_PID=$(ps -eo pid,args | grep "/bin/bash $RUN" | grep -v grep | awk '{print $1}')
 INIT_SCRIPT=$(basename "$0")
 
+cd /var
+
 # Carry out specific functions when asked to by the system
 case "$1" in
     start)
