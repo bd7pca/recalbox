@@ -1893,3 +1893,11 @@ void SystemManager::ConfigurationCollectionArcadeManufacturersChanged(const Stri
                                                      SystemManager::Visibility::Hide);
   }
 }
+
+bool SystemManager::HasVisibleTateGame() const
+{
+  for(const SystemData* system : mVisibleSystems)
+    if (system->HasTateGame())
+      return true;
+  return false;
+}

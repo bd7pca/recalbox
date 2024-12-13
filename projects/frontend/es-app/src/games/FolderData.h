@@ -360,10 +360,16 @@ class FolderData : public FileData
     [[nodiscard]] bool HasVisibleGame(FileData::TopLevelFilter topfilter) const;
 
     /*!
-     * @brief Check if the folkder has at least one scrapable game, recursively
+     * @brief Check if the folder has at least one scrapable game, recursively
      * @return True if the folder has at least one scrapable game, false otherwise
      */
-    [[nodiscard]] bool HasSacrapableGame() const;
+    [[nodiscard]] bool HasScrapableGame() const;
+
+    /*!
+     * @brief Check if the folder has at least one TATE game, recursively
+     * @return True if the folder has at least one TATE game, false otherwise
+     */
+    [[nodiscard]] bool HasTateGame() const;
 
     /*!
      * Return true if contain at least one visible game with a video md
