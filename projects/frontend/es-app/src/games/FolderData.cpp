@@ -497,12 +497,23 @@ bool FolderData::HasVisibleGame(FileData::TopLevelFilter filter) const
   return false;
 }
 
-bool FolderData::HasSacrapableGame() const
+bool FolderData::HasScrapableGame() const
 {
   for (FileData* fd : mChildren)
   {
-    if ( (fd->IsGame() && !fd->TopAncestor().PreInstalled()) ||
-         (fd->IsFolder() && CastFolder(fd)->HasSacrapableGame()))
+    if ( (fd->IsGame() && !fd->TopAncestor().PreInstalled() && !fd->TopAncestor().ReadOnly()) ||
+         (fd->IsFolder() && CastFolder(fd)->HasScrapableGame()))
+      return true;
+  }
+  return false;
+}
+
+bool FolderData::HasTateGame() const
+{
+  for (FileData* fd : mChildren)
+  {
+    if ( (fd->IsGame() && (fd->Metadata().Rotation() == RotationType::Left || fd->Metadata().Rotation() == RotationType::Right)) ||
+         (fd->IsFolder() && CastFolder(fd)->HasScrapableGame()))
       return true;
   }
   return false;

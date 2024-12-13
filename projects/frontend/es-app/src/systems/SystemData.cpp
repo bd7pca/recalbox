@@ -499,7 +499,15 @@ bool SystemData::HasVisibleGame() const
 bool SystemData::HasScrapableGame() const
 {
   for(const RootFolderData* root : mRootOfRoot.SubRoots())
-    if (root->HasSacrapableGame()) return true;
+    if (root->HasScrapableGame()) return true;
+
+  return false;
+}
+
+bool SystemData::HasTateGame() const
+{
+  for(const RootFolderData* root : mRootOfRoot.SubRoots())
+    if (root->HasTateGame()) return true;
 
   return false;
 }
