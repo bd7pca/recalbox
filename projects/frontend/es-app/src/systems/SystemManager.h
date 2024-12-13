@@ -552,6 +552,12 @@ class SystemManager : private INoCopy // No copy allowed
     bool HasRomStructure(const Path& path) { Path dummy; return CheckMountPoint(path, dummy) != RomStructure::None; }
 
     /*!
+     * @brief Check if at least one visible system contains at least one Tate game
+     * @return True if a tate game has been found, false otherwise
+     */
+    bool HasVisibleTateGame() const;
+
+    /*!
      * @brief Set the progress interface
      * @param interface interface referenceinterface reference
      */

@@ -240,6 +240,13 @@ class SystemData : private INoCopy
     * @return if has no only RO games
     */
     [[nodiscard]] bool HasScrapableGame() const;
+
+    /*!
+    * @brief Check if system has no only RO games
+    * @return if has no only RO games
+    */
+    [[nodiscard]] bool HasTateGame() const;
+
     /*!
      * @brief Count all folder & games recursively w/o any filter
      * @return Complete game & folder count
