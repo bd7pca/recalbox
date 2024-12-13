@@ -1,4 +1,5 @@
 import os
+import time
 from multiprocessing import Process
 import RPi.GPIO as GPIO
 
@@ -8,20 +9,22 @@ powerPin = 26
 powerenPin = 27
 hdmiPin = 18
 
+
 # initialize GPIO settings
 def init():
     GPIO.setmode(GPIO.BCM)
+    GPIO.setwarnings(False)
     GPIO.setup(powerPin, GPIO.IN, pull_up_down=GPIO.PUD_UP)
     GPIO.setup(hdmiPin, GPIO.IN, pull_up_down=GPIO.PUD_DOWN)
-    GPIO.setup(powerenPin, GPIO.OUT)
+    GPIO.setup(powerenPin, GPIO.OUT, initial=GPIO.HIGH)
     GPIO.output(powerenPin, GPIO.HIGH)
-    GPIO.setwarnings(False)
 
 
 # waits for user to hold button up to 1 second before issuing poweroff command
 def poweroff():
     while True:
-        GPIO.wait_for_edge(powerPin, GPIO.FALLING)
+        while GPIO.input(powerPin) == GPIO.HIGH:
+            time.sleep(0.5)
         os.system("shutdown -h now")
 
 
