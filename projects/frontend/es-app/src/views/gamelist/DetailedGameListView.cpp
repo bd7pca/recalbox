@@ -1336,18 +1336,18 @@ HeaderData* DetailedGameListView::NeedHeader(FileData* previous, FileData* next,
     case FileSorts::Sorts::PlayCountAscending:
     case FileSorts::Sorts::PlayCountDescending:
     {
-      static int sPow10[8] = { 1, 10, 100, 1000, 10000, 1 };
+      static int sPow10[8] = { 1, 10, 100, 1000, 10000, 100000, 1 };
       int previousLog = previous == nullptr ? -1 : (int)log10((float)previous->Metadata().PlayCount());
       if (previousLog > 7) previousLog = 5;
       int previousValue = previous == nullptr ? -1 : previous->Metadata().PlayCount() / sPow10[previousLog];
       int nextLog = (int)log10((float)next->Metadata().PlayCount());
-      if (nextLog > 7) nextLog = 5;
+      nextLog = Math::clampi(nextLog, 0, 6);
       int nextValue = next->Metadata().PlayCount() / sPow10[nextLog];
       if (previousLog != nextLog || previousValue != nextValue)
       {
         String formatText = (nextLog == 0 && nextValue == 0) ? "Never played"
                           : (nextLog == 0) ? "{0} times"
-                          : (nextLog <= 6) ? "More than {0} times"
+                          : (nextLog <= 5) ? "More than {0} times"
                           : "irrepressible monomaniac";
         String text = (_F(_S(formatText)) / (nextValue * sPow10[nextLog]))();
         return GetHeader(text);
