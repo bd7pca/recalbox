@@ -39,7 +39,7 @@ class CrtConf: public IniFile, public StaticLifeCycleControler<CrtConf>
     void OnSave() const override;
 
     DefineGetterSetterEnumGeneric(CrtConf, SystemCRT, CrtAdapterType, sSystemCRT, CrtAdapter)
-    DefineGetterSetterGeneric(CrtConf, SystemCRTResolution, String, String, sSystemCRTResolution, "240")
+    DefineGetterSetterGeneric(CrtConf, SystemCRTResolution, String, String, sSystemCRTResolution, "0")
     DefineGetterSetterGeneric(CrtConf, SystemCRTGameRegionSelect, bool, Bool, sSystemCRTGameRegionSelect, false)
     DefineGetterSetterGeneric(CrtConf, SystemCRTGameResolutionSelect, bool, Bool, sSystemCRTGameResolutionSelect, true)
     DefineGetterSetterGeneric(CrtConf, SystemCRTSignalSelect, bool, Bool, sSystemCRTSignalSelect, false)
