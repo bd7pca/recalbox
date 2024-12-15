@@ -50,6 +50,7 @@ as release notes for end user on a Recalbox upgrade.
 - Add new port Julius (port of Caesar III)
 - Add new port Corsix-TH (port of Theme Hospital)
 - Add libretro dolphin
+- Add automatic bootloader upgrade at startup for RPi4 and RPi5
 
 ### Improvements
 - Add gamelist decoration on the right side: regions flags, genre, players & support number
