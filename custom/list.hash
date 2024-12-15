@@ -13,6 +13,7 @@ e18acb2d94df50bf67ca15ebc33ef590  package/Config.in
 c17b2548c35cffbd487ade70e272015c  package/bcm2835/Config.in
 5a9deb88e7e597a746ee333e858caaca  package/binutils/binutils.mk
 da90ab5754ec8fcf94fb0dc8048ef344  package/bluez5_utils/bluez5_utils.mk
+75ec374ea4c10c5bf779694b84670685  package/cairo/cairo.mk
 139c28fb0a041898208f176f918bf135  package/dhcpcd/dhcpcd.mk
 c445390118f5d058dd372a8b2beb25a8  package/dropbear/S50dropbear
 f8f1d83caf51791602eeefd554506bdf  package/ffmpeg/ffmpeg.mk

@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-IKEMEN_VERSION = 02a078d6bf189ff56bbcbbbc8dbfd81753692c56
+IKEMEN_VERSION = 5051a66312c11c99c279f2a3cdca33681a6dc0ca
 IKEMEN_SITE = https://github.com/ikemen-engine/Ikemen-GO.git
 IKEMEN_LICENSE = MIT
 IKEMEN_LICENSE_FILES = License.txt

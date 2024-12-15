@@ -1,0 +1,13 @@
+diff --git a/package/cairo/cairo.mk b/package/cairo/cairo.mk
+index 4515b76075..7bfb76780c 100644
+--- a/package/cairo/cairo.mk
++++ b/package/cairo/cairo.mk
+@@ -54,7 +54,7 @@ HOST_CAIRO_CONF_OPTS = \
+ 	--without-x \
+ 	--disable-xlib-xrender \
+ 	--disable-ps \
+-	--disable-pdf \
++	--enable-pdf \
+ 	--enable-png \
+ 	--enable-script \
+ 	--disable-svg \
