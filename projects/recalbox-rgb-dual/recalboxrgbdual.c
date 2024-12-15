@@ -585,7 +585,7 @@ static int dpidac_get_modes(struct drm_connector *connector) {
       modecount += 2;
       if(config.current_hat != RecalboxRGBJAMMA){
         printk(KERN_INFO "[RECALBOXRGBDUAL]: 31kHz 240p@120Hz mode will be available\n");
-        dpidac_apply_module_mode(connector, p1920x240at120, default_res == 240);
+        dpidac_apply_module_mode(connector, p1920x240at120, config.screentype == KHz31 && default_res == 240);
         modecount += 1;
       }
     }
@@ -613,7 +613,7 @@ static int dpidac_get_modes(struct drm_connector *connector) {
         return modecount;
       } else {
         printk(KERN_INFO "[RECALBOXRGBDUAL]: 60Hz + 50Hz modes will be available\n");
-        dpidac_apply_module_mode(connector, config.current_hat == RecalboxRGBJAMMA ? p320x240jamma: p320x240, true);
+        dpidac_apply_module_mode(connector, config.current_hat == RecalboxRGBJAMMA ? p320x240jamma: p320x240, default_res == 240);
         dpidac_apply_module_mode(connector, p1920x240, false);
         dpidac_apply_module_mode(connector, p1920x224, false);
         dpidac_apply_module_mode(connector, p384x288, false);
