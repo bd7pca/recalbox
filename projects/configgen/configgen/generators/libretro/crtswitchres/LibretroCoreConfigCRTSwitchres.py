@@ -61,6 +61,10 @@ class LibretroCoreConfigCRTSwitchres:
         lines = dict()
         if system.Core == "genesisplusgx":
             lines["genesis_plus_gx_overscan"] = '"full"'
+
+        if system.Name == "gb":
+            lines["gambatte_gb_colorization"] = '"internal"'
+
         # if system.Name == "gamegear":
         #     lines["genesis_plus_gx_overscan"] = '"disabled"'
         # if system.Name == "sega32x":
@@ -104,8 +108,6 @@ class LibretroCoreConfigCRTSwitchres:
         #     lines["vice_zoom_mode"] = '"disabled"'
         #     lines["vice_zoom_mode_crop"] = '"4:3"'
         #     lines["vice_c64_model"] = '"C64 PAL auto"'
-        # if system.Name == "gb":
-        #     lines["gambatte_gb_colorization"] = '"internal"'
         # if system.Name in ["dreamcast", "naomi", "naomigd", "atomiswave"]:
         #     lines["reicast_internal_resolution"] = '"{}"'.format("640x480")
         #     lines["reicast_cable_type"] = '"TV (RGB)"'

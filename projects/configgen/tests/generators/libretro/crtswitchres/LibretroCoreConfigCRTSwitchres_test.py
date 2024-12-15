@@ -27,7 +27,6 @@ def configureForCrt(emulator: Emulator, crtvideostandard="auto", crtresolutionty
     return emulator
 
 
-
 def test_given_genesis_core_then_disable_overscan_crop():
     emulator = configureForCrt(
         Emulator(name='mastersystem', videoMode='720x240', ratio='auto', emulator='libretro', core='genesisplusgx'),
@@ -37,4 +36,14 @@ def test_given_genesis_core_then_disable_overscan_crop():
 
     assert config["genesis_plus_gx_overscan"] == '"full"'
 
-    
+
+def test_given_gambatte_core_then_set_colorization():
+    emulator = configureForCrt(
+        Emulator(name='gb', videoMode='720x240', ratio='auto', emulator='libretro', core='gambatte'),
+        crtresolutiontype="auto", crtscreentype="kHz15", crtvideostandard="auto",
+        crtadaptor="recalboxrgbdual2")
+    config = LibretroCoreConfigCRTSwitchres().createConfigFor(emulator)
+
+    assert config["gambatte_gb_colorization"] == '"internal"'
+
+
