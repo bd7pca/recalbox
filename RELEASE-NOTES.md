@@ -23,6 +23,7 @@ as release notes for end user on a Recalbox upgrade.
 - Add Tamagotchi (tamalibretro core)
 - Add NetPlay support for cores libretro-gpsp and libretro-dosbox-pure
 - Add original xbox emulator (xemu)
+- Add automatic bootloader upgrade at startup for RPi4 and RPi5
 
 ### Improvements
 - Add gamelist decoration on the right side: regions flags, genre & players
