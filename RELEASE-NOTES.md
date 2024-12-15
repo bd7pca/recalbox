@@ -19,6 +19,7 @@ as release notes for end user on a Recalbox upgrade.
 - Add support customize iso from Raspberry Pi Imager (add sshkey, wifi, hostname and password)
 - Add manual script runnable from Recalbox interface
 - Add Tamagotchi (tamalibretro core)
+- Add Ikemen-go (M.U.G.E.N)
 
 ### Improvements
 - Add gamelist decoration on the right side: regions flags, genre & players
@@ -69,6 +70,14 @@ as release notes for end user on a Recalbox upgrade.
 - Bump libretro-dosbox-pure
 - Bump libretro-ppsspp
 - Bump Kodi plugins
+
+### Improvements
+- Add gamelist decoration on the right side: regions flags, genre & players
+- Add sort by playing time & sort by regions
+
+### Fixes
+- Fix hidden and/or empty being shown after some user operations
+>>>>>>> d423625eff (feat: add mugen)
 
 
 ## Version 9.2.3-Pulstar
