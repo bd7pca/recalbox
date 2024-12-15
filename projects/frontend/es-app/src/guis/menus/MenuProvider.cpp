@@ -910,17 +910,8 @@ SelectorEntry<String>::List MenuProvider::GetEsResolutionEntries()
   ICrtInterface::HorizontalFrequency currentScreen = Board::Instance().CrtBoard().GetHorizontalFrequency();
 
   std::string baseRez = CrtConf::Instance().GetSystemCRTResolution();
-  if(baseRez == "0")
-  {
-    switch(currentScreen){
-      case ICrtInterface::HorizontalFrequency::Auto:
-      case(ICrtInterface::HorizontalFrequency::KHz15): baseRez = "240"; break;
-      case(ICrtInterface::HorizontalFrequency::KHzMulti1525): baseRez = "384"; break;
-      case(ICrtInterface::HorizontalFrequency::KHzTriFreq):
-      case(ICrtInterface::HorizontalFrequency::KHzMulti1531):
-      case(ICrtInterface::HorizontalFrequency::KHz31): baseRez = "480"; break;
-    }
-  }
+
+  list.push_back({ "auto", "0", baseRez == "0" });
 
   // Each monitor > KHz31 has 480p support
   if(currentScreen >= ICrtInterface::HorizontalFrequency::KHz31)
