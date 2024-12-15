@@ -5,7 +5,6 @@ The text, located between the first `## Version XXX` and the second one, will ap
 as release notes for end user on a Recalbox upgrade.
 
 ## Version 10
-
 ### Hardware
 - Add RPi5 2GB support
 - Add 64Pi Case support
@@ -49,6 +48,7 @@ as release notes for end user on a Recalbox upgrade.
 - Add libretro-dice for machines without any type of CPU
 - Add Visual Pinball for rpi5 and X86
 - Add Sega ST-V virtual system
+- Add automatic bootloader upgrade at startup for RPi4 and RPi5
 
 ### Improvements
 - New original system logos in the Frontend !
