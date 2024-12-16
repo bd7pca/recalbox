@@ -574,8 +574,7 @@ void ViewController::LaunchCheck()
   {
     if (mCheckFlags |= LaunchCheckFlags::CrtResolution; mGameLinkedData.Crt().IsForceResolutionSelectionConfigured())
     {
-      const bool is31kHz = Board::Instance().CrtBoard().GetHorizontalFrequency() ==
-                           ICrtInterface::HorizontalFrequency::KHz31;
+      //const bool is31kHz = Board::Instance().CrtBoard().GetHorizontalFrequency() == ICrtInterface::HorizontalFrequency::KHz31;
       if (mGameLinkedData.Crt().MustChooseResolution(mGameToLaunch, emulator))
       {
         if(Board::Instance().CrtBoard().GetHorizontalFrequency() == ICrtInterface::HorizontalFrequency::KHz31)

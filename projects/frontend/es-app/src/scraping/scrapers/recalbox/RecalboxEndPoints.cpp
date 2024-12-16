@@ -118,9 +118,10 @@ RecalboxEndPoints::RecalboxEndPoints()
     case BoardType::Pi4:                  mBoard = "RPi 4"; break;
     case BoardType::Pi400:                mBoard = "RPi 400"; break;
     case BoardType::Pi5:                  mBoard = "RPi 5"; break;
-    case BoardType::UnknownPi:            mBoard = "unknown RPi"; break;
+    case BoardType::PiUnknown:            mBoard = "unknown RPi"; break;
     case BoardType::OdroidAdvanceGo:      mBoard = "Odroid GO Advance"; break;
     case BoardType::OdroidAdvanceGoSuper: mBoard = "Odroid GO Super"; break;
+    case BoardType::OdroidUnknown:        mBoard = "Unknown Odroid"; break;
     case BoardType::PCx86:                mBoard = "x86"; break;
     case BoardType::PCx64:                mBoard = "x64"; break;
     case BoardType::RG351P:               mBoard = "RG351P/M"; break;
@@ -129,6 +130,7 @@ RecalboxEndPoints::RecalboxEndPoints()
     case BoardType::RG353M:               mBoard = "RG353M"; break;
     case BoardType::RG503:                mBoard = "RG503"; break;
     case BoardType::RG351V:               mBoard = "RG351V"; break;
+    case BoardType::AnbernicUnknown:      mBoard = "Unknown Anbernic"; break;
   }
 
   String servers = mDns.GetTxtRecord(sRootDomainName);

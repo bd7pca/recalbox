@@ -273,7 +273,7 @@
 			<item id="WebManagerEnable" caption="ENABLE WEB MANAGER" help="Enable or disable the Recalbox Manager.\nThe Recalbox Manager is a web application available on http://recalbox , if you are on windows, http://recalbox.local , if you are on Linux or Mac, or directly with your recalbox IP : http://192.168.1.XX.\nYou can configure many options from within the manager, and even manage games, saves, and scrapes!" />
 			<item id="FactoryReset" caption="RESET TO FACTORY SETTINGS" help="WARNING! This option erase all recalbox and emulator configurations! Use it carefully!" />
 			<header caption="HARDWARE" />
-			<menuref id="Crt" if="" />
+			<menuref id="Crt" if="piboard" />
 <!--
 			// Cases
 			if(!Case::SupportedManualCases().empty())
@@ -306,6 +306,7 @@
 			<item id="ScrapeFilter" caption="FILTER" help="Allows you to scrap only non-scraped games or to scrap all games." />
 			<item id="ScrapeSystems" caption="SYSTEMS" help="Allows you to choose which systems you would like to scrap." />
 			<item id="ScrapeRun" caption="SCRAPE NOW" help="Run the scraper! The operation may take a while, however you can make it a background task and keep using Recalbox." />
+			<header caption="PATRON OPTIONS" />
 			<item id="ScrapeAuto" caption="AUTOMATIC SCRAPING" if="patron" help="Sets if the auto scraper is available or not. Auto scrap allows you to scrap games just by moving on them in gamelists." />
 			<header caption="OPTIONS" />
 			<item id="ScrapeOptionNameFrom" caption="GET GAME NAME FROM" help="Select the source of your game name. Trust the scraping database or get them from filename, raw or undecorated (without decoration in () or [] )." />

@@ -19,14 +19,14 @@ Board::Board(IHardwareNotifications& notificationInterface, const Options& optio
   , mType(BoardType::UndetectedYet)
   , mMemory(0)
   , mSender(notificationInterface)
-  , mBoard(GetBoardInterface(mSender))
+  , mBoard(*GetBoardInterface(mSender))
   , mCrtBoard(GetCrtBoard())
 {
   if(mCrtBoard.GetCrtAdapter() != CrtAdapterType::None)
     { LOG(LogInfo) << "[CRT] Detected CRT Adapter: " << mCrtBoard.Name(); }
 }
 
-IBoardInterface& Board::GetBoardInterface(HardwareMessageSender& messageSender)
+IBoardInterface* Board::GetBoardInterface(HardwareMessageSender& messageSender)
 {
   BoardType model = GetBoardType();
   switch(model)
@@ -34,22 +34,22 @@ IBoardInterface& Board::GetBoardInterface(HardwareMessageSender& messageSender)
     case BoardType::RG351V: // might need adaptation!
     {
       { LOG(LogInfo) << "[Hardware] Anbernic RG351V."; }
-      return *(new RG351VBoard(messageSender, model));
+      return new RG351VBoard(messageSender, model);
     }
     case BoardType::OdroidAdvanceGo:
     {
       { LOG(LogInfo) << "[Hardware] Odroid Advance Go 1/2 detected."; }
-      return *(new OdroidAdvanceGo2Board(messageSender, model));
+      return new OdroidAdvanceGo2Board(messageSender, model);
     }
     case BoardType::OdroidAdvanceGoSuper:
     {
       { LOG(LogInfo) << "[Hardware] Odroid Advance Go Super detected."; }
-      return *(new OdroidAdvanceGo2Board(messageSender, model));
+      return new OdroidAdvanceGo2Board(messageSender, model);
     }
     case BoardType::RG351P:
     {
       { LOG(LogInfo) << "[Hardware] Anbernic RG351P/M detected."; }
-      return *(new OdroidAdvanceGo2Board(messageSender, model));
+      return new OdroidAdvanceGo2Board(messageSender, model);
     }
     case BoardType::RG353P:
     case BoardType::RG353V:
@@ -57,35 +57,37 @@ IBoardInterface& Board::GetBoardInterface(HardwareMessageSender& messageSender)
     case BoardType::RG503:
     {
       { LOG(LogInfo) << "[Hardware] Anbernic RG353x."; }
-      return *(new RG353XBoard(messageSender, model));
+      return new RG353XBoard(messageSender, model);
     }
     case BoardType::PCx86:
     case BoardType::PCx64:
     {
       { LOG(LogInfo) << "[Hardware] x86 or x64 PC detected."; }
-      return *(new PcComputers(messageSender));
+      return new PcComputers(messageSender);
     }
     case BoardType::UndetectedYet: { LOG(LogInfo) << "[Hardware] Undetected hardware."; break; }
     case BoardType::Unknown: { LOG(LogInfo) << "[Hardware] Unknown hardware."; break; }
-    case BoardType::Pi0: { LOG(LogInfo) << "[Hardware] Raspberry Pi Zero detected."; return *(new PiBoard(messageSender, BoardType::Pi0)); }
-    case BoardType::Pi02: { LOG(LogInfo) << "[Hardware] Raspberry Pi Zero 2 detected."; return *(new PiBoard(messageSender,BoardType::Pi02)); }
-    case BoardType::Pi1: { LOG(LogInfo) << "[Hardware] Raspberry Pi 1 detected."; return *(new PiBoard(messageSender, BoardType::Pi1)); }
-    case BoardType::Pi2: { LOG(LogInfo) << "[Hardware] Raspberry Pi 2 detected."; return *(new PiBoard(messageSender, BoardType::Pi2)); }
-    case BoardType::Pi3: { LOG(LogInfo) << "[Hardware] Raspberry Pi 3 detected."; return *(new PiBoard(messageSender, BoardType::Pi3)); }
-    case BoardType::Pi3plus: { LOG(LogInfo) << "[Hardware] Raspberry Pi 3B+ detected."; return *(new PiBoard(messageSender, BoardType::Pi3plus)); }
-    case BoardType::Pi4: { LOG(LogInfo) << "[Hardware] Raspberry Pi 4 detected."; return *(new PiBoard(messageSender, BoardType::Pi4)); }
-    case BoardType::Pi5: { LOG(LogInfo) << "[Hardware] Raspberry Pi 5 detected."; return *(new PiBoard(messageSender, BoardType::Pi5)); }
+    case BoardType::Pi0: { LOG(LogInfo) << "[Hardware] Raspberry Pi Zero detected."; return new PiBoard(messageSender, BoardType::Pi0); }
+    case BoardType::Pi02: { LOG(LogInfo) << "[Hardware] Raspberry Pi Zero 2 detected."; return new PiBoard(messageSender,BoardType::Pi02); }
+    case BoardType::Pi1: { LOG(LogInfo) << "[Hardware] Raspberry Pi 1 detected."; return new PiBoard(messageSender, BoardType::Pi1); }
+    case BoardType::Pi2: { LOG(LogInfo) << "[Hardware] Raspberry Pi 2 detected."; return new PiBoard(messageSender, BoardType::Pi2); }
+    case BoardType::Pi3: { LOG(LogInfo) << "[Hardware] Raspberry Pi 3 detected."; return new PiBoard(messageSender, BoardType::Pi3); }
+    case BoardType::Pi3plus: { LOG(LogInfo) << "[Hardware] Raspberry Pi 3B+ detected."; return new PiBoard(messageSender, BoardType::Pi3plus); }
+    case BoardType::Pi4: { LOG(LogInfo) << "[Hardware] Raspberry Pi 4 detected."; return new PiBoard(messageSender, BoardType::Pi4); }
+    case BoardType::Pi5: { LOG(LogInfo) << "[Hardware] Raspberry Pi 5 detected."; return new PiBoard(messageSender, BoardType::Pi5); }
     case BoardType::Pi400:
     {
       { LOG(LogInfo) << "[Hardware] Pi 400 detected."; }
-      return *(new Pi400Board(messageSender));
+      return new Pi400Board(messageSender);
     }
-    case BoardType::UnknownPi: { LOG(LogInfo) << "[Hardware] Unknown raspberry pi detected."; break; }
+    case BoardType::PiUnknown: { LOG(LogInfo) << "[Hardware] Unknown raspberry pi detected."; break; }
+    case BoardType::OdroidUnknown: { LOG(LogInfo) << "[Hardware] Unknown odroid detected."; break; }
+    case BoardType::AnbernicUnknown: { LOG(LogInfo) << "[Hardware] Unknown an,bernic detected."; break; }
     default: break;
   }
 
   { LOG(LogInfo) << "[Hardware] Default hardware interface created."; }
-  return *(new NullBoard(messageSender));
+  return new NullBoard(messageSender);
 }
 
 int Board::GetPiMemory(unsigned int revision)
@@ -144,7 +146,7 @@ BoardType Board::GetPiModel(unsigned int revision)
     default: break;
   }
 
-  return BoardType::UnknownPi;
+  return BoardType::PiUnknown;
 }
 
 
@@ -245,15 +247,17 @@ bool Board::CanHaveCRTBoard()
     case BoardType::UndetectedYet:
     case BoardType::Unknown:
     case BoardType::Pi0:
-    case BoardType::UnknownPi:
+    case BoardType::PiUnknown:
     case BoardType::RG351V:
     case BoardType::RG351P:
     case BoardType::RG353M:
     case BoardType::RG353V:
     case BoardType::RG353P:
     case BoardType::RG503:
+    case BoardType::AnbernicUnknown:
     case BoardType::OdroidAdvanceGo:
     case BoardType::OdroidAdvanceGoSuper:
+    case BoardType::OdroidUnknown:
     case BoardType::PCx86:
     case BoardType::PCx64:
     default: break;
@@ -279,9 +283,10 @@ String Board::GetBoardName()
     case BoardType::Pi4:                  arch = "RPi 4"; break;
     case BoardType::Pi400:                arch = "RPi 400"; break;
     case BoardType::Pi5  :                arch = "RPi 5"; break;
-    case BoardType::UnknownPi:            arch = "unknown RPi"; break;
+    case BoardType::PiUnknown:            arch = "unknown RPi"; break;
     case BoardType::OdroidAdvanceGo:      arch = "Odroid GO Advance"; break;
     case BoardType::OdroidAdvanceGoSuper: arch = "Odroid GO Super"; break;
+    case BoardType::OdroidUnknown:        arch = "unknown Odroid"; break;
     case BoardType::PCx86:                arch = "x86"; break;
     case BoardType::PCx64:                arch = "x64"; break;
     case BoardType::RG351P:               arch = "RG351P/M"; break;
@@ -289,6 +294,7 @@ String Board::GetBoardName()
     case BoardType::RG353V:               arch = "RG353V"; break;
     case BoardType::RG353M:               arch = "RG353M"; break;
     case BoardType::RG503:                arch = "RG503"; break;
+    case BoardType::AnbernicUnknown:      arch = "unknown Anbernic"; break;
     case BoardType::RG351V:               arch = "RG351V"; break;
   }
   return arch;
@@ -305,18 +311,20 @@ int Board::GetDataBusSize()
   #endif
 }
 
-bool Board::IsHandheldSystem() const
+bool Board::IsHandheldSystem()
 {
   switch(Board::Instance().GetBoardType())
   {
     case BoardType::OdroidAdvanceGo:
     case BoardType::OdroidAdvanceGoSuper:
+    case BoardType::OdroidUnknown:
     case BoardType::RG351P:
     case BoardType::RG353P:
     case BoardType::RG353V:
     case BoardType::RG353M:
     case BoardType::RG503:
-    case BoardType::RG351V: return true;
+    case BoardType::RG351V:
+    case BoardType::AnbernicUnknown: return true;
     case BoardType::UndetectedYet:
     case BoardType::Unknown:
     case BoardType::Pi0:
@@ -328,7 +336,7 @@ bool Board::IsHandheldSystem() const
     case BoardType::Pi4:
     case BoardType::Pi400:
     case BoardType::Pi5:
-    case BoardType::UnknownPi:
+    case BoardType::PiUnknown:
     case BoardType::PCx86:
     case BoardType::PCx64:
     default: break;

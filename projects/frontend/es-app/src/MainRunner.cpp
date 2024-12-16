@@ -489,7 +489,9 @@ void MainRunner::CheckFirstTimeWizard(WindowManager& window)
       case BoardType::Pi400:
       case BoardType::Pi5:
       case BoardType::Pi3plus:
-      case BoardType::UnknownPi:
+      case BoardType::PiUnknown:
+      case BoardType::AnbernicUnknown:
+      case BoardType::OdroidUnknown:
       default:
       {
         CheckRecalboxLite(window);
@@ -555,33 +557,7 @@ void MainRunner::PlayLoadingSound(AudioManager& audioManager)
 
 bool MainRunner::TryToLoadConfiguredSystems(SystemManager& systemManager, FileNotifier& gamelistWatcher, bool forceReloadFromDisk)
 {
-  bool portable = BootConf::Instance().AsString("case") == "GPiV1:1";
-  switch(Board::Instance().GetBoardType())
-  {
-    case BoardType::RG351V:
-    case BoardType::RG351P:
-    case BoardType::RG353P:
-    case BoardType::RG353V:
-    case BoardType::RG353M:
-    case BoardType::RG503:
-    case BoardType::OdroidAdvanceGo:
-    case BoardType::OdroidAdvanceGoSuper: portable = true; break;
-    case BoardType::UndetectedYet:
-    case BoardType::Unknown:
-    case BoardType::Pi0:
-    case BoardType::Pi02:
-    case BoardType::Pi1:
-    case BoardType::Pi2:
-    case BoardType::Pi3:
-    case BoardType::Pi3plus:
-    case BoardType::Pi4:
-    case BoardType::Pi400:
-    case BoardType::Pi5:
-    case BoardType::UnknownPi:
-    case BoardType::PCx86:
-    case BoardType::PCx64:
-    default: break;
-  }
+  bool portable = BootConf::Instance().AsString("case") == "GPiV1:1" || Board::Instance().IsHandheldSystem();
 
   if (!systemManager.LoadSystemConfigurations(gamelistWatcher, forceReloadFromDisk, portable))
   {
@@ -788,9 +764,9 @@ void MainRunner::UnderVoltage(BoardType board)
   String suffix;
   switch(board)
   {
-    case(BoardType::Pi400): suffix = " 400."; break;
-    case(BoardType::Pi5): suffix = " 5."; break;
-    case(BoardType::Pi4): suffix = " 4."; break;
+    case BoardType::Pi400: suffix = " 400."; break;
+    case BoardType::Pi5: suffix = " 5."; break;
+    case BoardType::Pi4: suffix = " 4."; break;
     case BoardType::UndetectedYet:
     case BoardType::Unknown:
     case BoardType::Pi0:
@@ -799,15 +775,17 @@ void MainRunner::UnderVoltage(BoardType board)
     case BoardType::Pi2:
     case BoardType::Pi3:
     case BoardType::Pi3plus:
-    case BoardType::UnknownPi:
+    case BoardType::PiUnknown:
     case BoardType::OdroidAdvanceGo:
     case BoardType::OdroidAdvanceGoSuper:
+    case BoardType::OdroidUnknown:
     case BoardType::RG351V:
     case BoardType::RG351P:
     case BoardType::RG353P:
     case BoardType::RG353V:
     case BoardType::RG353M:
     case BoardType::RG503:
+    case BoardType::AnbernicUnknown:
     case BoardType::PCx86:
     case BoardType::PCx64:
     default: suffix = "."; break;

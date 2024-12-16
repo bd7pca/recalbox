@@ -19,10 +19,11 @@ enum class BoardType
   Pi4,           // Pi 4B
   Pi400,         // Pi 400
   Pi5,          // Pi 5B
-  UnknownPi,     // Unknown Pi with higher revisions
+  PiUnknown,     // Unknown Pi with higher revisions
   // Odroid
   OdroidAdvanceGo,      // Odroid advance go 1 & 2
   OdroidAdvanceGoSuper, // Odroid advance go 3 (super)
+  OdroidUnknown,        // Odroid unknown board - Must be in last position of odroid board
   // Anbernic
   RG351V,
   RG351P,
@@ -30,6 +31,7 @@ enum class BoardType
   RG353V,
   RG353M,
   RG503,
+  AnbernicUnknown,     // Anbernic unknown board - Must be in last position of anbernic board
   // PC
   PCx86,
   PCx64,

@@ -160,7 +160,8 @@ bool MenuBuilder::EvaluateIdentifier(const String& identifier)
   if (identifier == "extradevices") return mProvider.SystemManager().GetMountMonitor().AllMountPoints().size() > 1;
   if (identifier == "patron"      ) return PatronInfo::Instance().IsPatron();
   if (identifier == "beta"        ) return isBeta;
-  if (identifier == "pcboard"     ) return ({ BoardType t = Board::Instance().GetBoardType(); t == BoardType::PCx64 || t == BoardType::PCx86; });
+  if (identifier == "pcboard"     ) return Board::Instance().IsPC();
+  if (identifier == "piboard"     ) return Board::Instance().IsPi();
   if (identifier == "pi02board"   ) return ({ BoardType t = Board::Instance().GetBoardType(); t == BoardType::Pi02; });
   if (identifier == "pi3board"    ) return ({ BoardType t = Board::Instance().GetBoardType(); t == BoardType::Pi3 || t == BoardType::Pi3plus; });
   if (identifier == "pi4board"    ) return ({ BoardType t = Board::Instance().GetBoardType(); t == BoardType::Pi4 || t == BoardType::Pi400; });
@@ -355,14 +356,14 @@ void MenuBuilder::AddItem(const ItemDefinition& item)
     {
       if (!mItemsTypes.contains(MenuItemType::ScrapeFrom)) { LOG(LogError) << "[MenuBuilder] MenuItemType::ScrapeOptionUsername must be created AFTER MenuItemType::ScrapeFrom."; }
       ScraperType type = mItemsTypes[MenuItemType::ScrapeFrom]->AsList<ScraperType>()->SelectedValue();
-      AddEditor(item, mProvider.GetScraperLogin(type), false, mProvider.HasScraperCredentials(type));
+      AddEditor(item, mProvider.GetScraperLogin(type), false, !mProvider.HasScraperCredentials(type));
       break;
     }
     case MenuItemType::ScrapeOptionPassword:
     {
       if (!mItemsTypes.contains(MenuItemType::ScrapeFrom)) { LOG(LogError) << "[MenuBuilder] MenuItemType::ScrapeOptionPassword must be created AFTER MenuItemType::ScrapeFrom."; }
       ScraperType type = mItemsTypes[MenuItemType::ScrapeFrom]->AsList<ScraperType>()->SelectedValue();
-      AddEditor(item, mProvider.GetScraperPassword(type), false, mProvider.HasScraperCredentials(type));
+      AddEditor(item, mProvider.GetScraperPassword(type), false, !mProvider.HasScraperCredentials(type));
       break;
     }
     case MenuItemType::ScrapeFilter: { AddList<ScrapingMethod>(item, mProvider.GetScrapingMethods(), mProvider.ScraperData().mMethod, ScrapingMethod::AllIfNothingExists, false); break; }
@@ -546,6 +547,7 @@ void MenuBuilder::AddItem(const ItemDefinition& item)
         if (hasFlag(script.mAttribute, ScriptAttributes::ReportProgress)) name.AppendUTF8(0xF1AE);
         AddAction(item, _("RUN"), true, false)->ReplaceParameters(name).MergeContext(InheritableContext(&script));
       }
+      break;
     }
     case MenuItemType::_Error_:
     default: { LOG(LogFatal) << "[MenuProvider] Cannot create menu item: " << (int)item.Type(); break; }
