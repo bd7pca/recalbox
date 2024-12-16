@@ -30,6 +30,7 @@
 #include "guis/wizards/WizardLite.h"
 #include "themes/ThemeManager.h"
 #include "guis/menus/modaltasks/MenuModalInitDevice.h"
+#include "network/Networks.h"
 #include <utils/network/DnsClient.h>
 #include <music/RemotePlaylist.h>
 #include <hardware/devices/storage/StorageDevices.h>
@@ -74,6 +75,8 @@ MainRunner::ExitState MainRunner::Run()
   {
     // Hardware board
     Board board(*this, mOptions);
+    // Wifi
+    Networks wifi;
 
     // Set best performance/power CPU governor for battery-powered devices
     board.SetFrontendCPUGovernor();

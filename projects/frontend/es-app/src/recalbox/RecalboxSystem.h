@@ -49,7 +49,7 @@ class RecalboxSystem
      * @param onlyWIFI false = all interface, true = wlan0 only
      * @return True if the interface has a valid IP
      */
-    static bool hasIpAdress(bool onlyWIFI);
+/*    static bool hasIpAdress(bool onlyWIFI);
 
     static String getIpAddress();
 
@@ -60,7 +60,7 @@ class RecalboxSystem
     static bool getIpV6Address(String& result);
 
     static bool getIpV6WirelessAddress(String& result);
-
+*/
     static std::vector<String> scanBluetooth();
 
     static bool pairBluetooth(const String& basic_string);

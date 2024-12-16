@@ -61,7 +61,7 @@ ViewController::ViewController(WindowManager& window, SystemManager& systemManag
   mSplashView.setPosition(0,0);
 
   //! Centralized thread that process slow information for gamelists
-  Thread::Start("gamelist-slow");
+  Thread::Start("GamelistSlow");
 }
 
 ViewController::~ViewController()

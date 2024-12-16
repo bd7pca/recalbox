@@ -34,7 +34,7 @@ void MenuUpdates::BuildMenuItems()
     // Start update
     AddSubMenu(_("START UPDATE"), (int) Components::StartUpdate, this, _(MENUMESSAGE_START_UPDATE_HELP_MSG));
   }
-  else if (RecalboxSystem::hasIpAdress(false))
+  //else if (RecalboxSystem::hasIpAdress(false))
   {
     // Start update
     AddSubMenu(_("CHECK FOR UPDATE NOW"), (int)Components::CheckUpdate, this, _(MENUMESSAGE_CHECK_UPDATE_HELP_MSG));

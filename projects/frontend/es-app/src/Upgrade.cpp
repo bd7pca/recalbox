@@ -14,6 +14,7 @@
 #include "utils/locale/LocaleHelper.h"
 #include "recalbox/RecalboxSystem.h"
 #include "guis/GuiUpdateRecalbox.h"
+#include "network/Networks.h"
 #include <patreon/PatronInfo.h>
 #include <guis/GuiInfoPopup.h>
 
@@ -57,7 +58,7 @@ void Upgrade::Run()
       while(IsRunning())
       {
         if (mSignal.WaitSignal(5000LL)) return;
-        if (RecalboxSystem::hasIpAdress(false)) break;
+        if (Networks::Instance().HasIP(Networks::IPVersion::Both, Networks::Interfaces::Both)) break;
       }
 
       // Do we have to update?

@@ -7,6 +7,7 @@
 #include "RotationManager.h"
 #include "views/MenuFilter.h"
 #include "guis/menus/MenuProvider.h"
+#include "network/Networks.h"
 #include <usernotifications/NotificationManager.h>
 
 ISimpleGameListView::ISimpleGameListView(WindowManager& window, SystemManager& systemManager, SystemData& system, const IGlobalVariableResolver& resolver, PictogramCaches& flagCache)
@@ -228,7 +229,7 @@ bool ISimpleGameListView::ProcessInput(const InputCompactEvent& event)
   if (event.XReleased() && MenuFilter::ShouldEnableFeature(MenuFilter::Netplay)
       && (getCursor()->System().Descriptor().HasNetPlayCores()))
   {
-    if (RecalboxSystem::hasIpAdress(false))
+    if (Networks::Instance().HasIP(Networks::IPVersion::Both, Networks::Interfaces::Both))
     {
       clean();
       mWindow.pushGui(new MenuNetPlayHostPasswords(mWindow, *getCursor()));

@@ -35,7 +35,7 @@ void MenuUserScripts::MenuActionTriggered(ItemAction& item, int id)
 {
   (void)item;
   mScriptIndexToRun = id;
-  Thread::Start("script");
+  Thread::Start("Script");
 }
 
 void MenuUserScripts::ScriptStarts(const Path& script, ScriptAttributes attributes)

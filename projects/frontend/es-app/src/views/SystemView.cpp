@@ -11,6 +11,7 @@
 #include <guis/GuiSearch.h>
 #include <emulators/run/GameRunner.h>
 #include "MenuFilter.h"
+#include "network/Networks.h"
 #include <guis/menus/MenuProvider.h>
 
 // buffer values for scrolling velocity (left, stopped, right)
@@ -293,7 +294,7 @@ bool SystemView::ProcessInput(const InputCompactEvent& event)
       }
       else if (netplay && !mWindow.HasGui())
       {
-        if (RecalboxSystem::hasIpAdress(false))
+        if (Networks::Instance().HasIP(Networks::IPVersion::Both, Networks::Interfaces::Both))
           mWindow.pushGui(new GuiNetPlay(mWindow, mSystemManager));
         else
           mWindow.displayMessage(_("There is no network available.\nPlease connect your recalbox and try again."));

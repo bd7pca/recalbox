@@ -98,7 +98,7 @@ GuiUpdateRecalbox::GuiUpdateRecalbox(WindowManager& window, const String& tarUrl
   mIsProcessing = true;
 
   // start the thread if not aleady done
-  Thread::Start("DLUpdate");
+  Thread::Start("DownloadUpdate");
 }
 
 GuiUpdateRecalbox::~GuiUpdateRecalbox()
