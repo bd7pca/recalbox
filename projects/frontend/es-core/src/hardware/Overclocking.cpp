@@ -27,15 +27,17 @@ void Overclocking::Load()
     case BoardType::Pi5: boardFolder = "rpi5"; break;
     case BoardType::UndetectedYet:
     case BoardType::Unknown:
-    case BoardType::UnknownPi:
+    case BoardType::PiUnknown:
     case BoardType::OdroidAdvanceGo:
     case BoardType::OdroidAdvanceGoSuper:
+    case BoardType::OdroidUnknown:
     case BoardType::RG351P:
     case BoardType::RG353P:
     case BoardType::RG353V:
     case BoardType::RG353M:
     case BoardType::RG503:
     case BoardType::RG351V:
+    case BoardType::AnbernicUnknown:
     case BoardType::PCx86:
     case BoardType::PCx64: break;
   }

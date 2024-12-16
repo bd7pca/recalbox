@@ -35,9 +35,10 @@ void MenuSystem::BuildMenuItems()
     case BoardType::Pi4:                  arch = "RPi 4"; break;
     case BoardType::Pi400:                arch = "RPi 400"; break;
     case BoardType::Pi5  :                arch = "RPi 5"; break;
-    case BoardType::UnknownPi:            arch = "unknown RPi"; break;
+    case BoardType::PiUnknown:            arch = "unknown RPi"; break;
     case BoardType::OdroidAdvanceGo:      arch = "Odroid GO Advance"; break;
     case BoardType::OdroidAdvanceGoSuper: arch = "Odroid GO Super"; break;
+    case BoardType::OdroidUnknown:        arch = "Unknown Odroid"; break;
     case BoardType::PCx86:                arch = "x86"; break;
     case BoardType::PCx64:                arch = "x64"; break;
     case BoardType::RG351P:               arch = "RG351P/M"; break;
@@ -46,6 +47,7 @@ void MenuSystem::BuildMenuItems()
     case BoardType::RG353M:               arch = "RG353M"; break;
     case BoardType::RG503:                arch = "RG503"; break;
     case BoardType::RG351V:               arch = "RG351V"; break;
+    case BoardType::AnbernicUnknown:        arch = "Unknown Anbernic"; break;
   }
 
   #if INTPTR_MAX == INT32_MAX
