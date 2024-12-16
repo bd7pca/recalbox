@@ -22,7 +22,7 @@ MountMonitor::MountMonitor(IMountMonitorNotifications* interface)
   mMountPoints = LoadMountPoints(true);
 
   { LOG(LogInfo) << "[MountMonitor] Mount monitoring starts"; }
-  Start("MountMon");
+  Start("MountMonitor");
 }
 
 MountMonitor::~MountMonitor()

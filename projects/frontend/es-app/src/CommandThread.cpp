@@ -8,7 +8,7 @@ CommandThread::CommandThread(SystemManager& systemManager)
     mSocket(-1),
     mEvent(*this)
 {
-  Thread::Start("CommandThread");
+  Thread::Start("UDPCommand");
 }
 
 CommandThread::~CommandThread()

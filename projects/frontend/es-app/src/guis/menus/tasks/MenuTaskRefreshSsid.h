@@ -6,9 +6,12 @@
 #include "utils/os/system/Thread.h"
 #include "IMenuBackgroundTask.h"
 #include "guis/menus/base/ItemSelector.h"
+#include "network/IWifiHotspotListChanged.h"
+#include "network/Networks.h"
 
 class MenuTaskRefreshSSID : public IMenuBackgroundTask
                           , private ISyncMessageReceiver<void>
+                          , private IWifiHotspotListChanged
 {
   public:
     MenuTaskRefreshSSID(ItemSelector<String>& ssids)
@@ -16,6 +19,9 @@ class MenuTaskRefreshSSID : public IMenuBackgroundTask
       , mSender(*this)
       , mSSIDs(ssids)
     {
+      // Initialize list with current scan results
+      mLastList = Networks::Instance().HotspotList();
+      mSender.Send();
     }
 
   private:
@@ -24,7 +30,7 @@ class MenuTaskRefreshSSID : public IMenuBackgroundTask
     //! SSID list item
     ItemSelector<String>& mSSIDs;
     //! Last list
-    String::List mLastList;
+    std::vector<Networks::HotSpot> mLastList;
     //! Last list guardian
     Mutex mListGuard;
 
@@ -43,4 +49,14 @@ class MenuTaskRefreshSSID : public IMenuBackgroundTask
      * @param game Game data
      */
     void ReceiveSyncMessage() final;
+
+    /*
+     * IWifiHotspotListChanged implementation
+     */
+
+    /*!
+     * @brief Tell the callee the WIFI hotspot list has changed
+     * New hotspot list is available in the Wifi class
+     */
+    void WifiHotspotListChanged(Networks& wifi) final { mLastList = wifi.HotspotList(); mSender.Send(); }
 };

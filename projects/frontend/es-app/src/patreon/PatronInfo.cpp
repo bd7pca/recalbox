@@ -4,6 +4,7 @@
 
 #include "PatronInfo.h"
 #include "utils/network/HttpClient.h"
+#include "network/Networks.h"
 #include <rapidjson/document.h>
 #include <RecalboxConf.h>
 #include <recalbox/RecalboxSystem.h>
@@ -18,7 +19,7 @@ PatronInfo::PatronInfo(IPatreonNotification* callback)
   , mLevel(0)
   , mDone(false)
 {
-  Thread::Start("PatreonThread");
+  Thread::Start("Patreon");
 }
 
 void PatronInfo::Initialize()
@@ -90,7 +91,7 @@ void PatronInfo::Initialize()
       }
     }
 
-    if (!RecalboxSystem::hasIpAdress(false))
+    if (!Networks::Instance().HasIP(Networks::IPVersion::Both, Networks::Interfaces::Both))
     {
       { LOG(LogError) << "[Patreon] No network"; }
       mResult = PatronAuthenticationResult::NetworkError;

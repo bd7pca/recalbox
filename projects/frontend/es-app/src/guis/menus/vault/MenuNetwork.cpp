@@ -12,6 +12,7 @@
 #include "guis/menus/base/ItemSwitch.h"
 #include "guis/menus/base/ItemText.h"
 #include "guis/menus/base/ItemEditable.h"
+#include "network/Networks.h"
 
 MenuNetwork::MenuNetwork(WindowManager& window)
   : Menu(window, InheritableContext(), _("NETWORK SETTINGS"))
@@ -119,13 +120,11 @@ bool MenuNetwork::ConnectWps(GuiWaitLongExecution<NetworkOperation, bool>& from)
     finalText.Replace("%i", String(i));
     from.SetText(finalText);
     { LOG(LogDebug) << "[WPS] " << finalText; }
-    if ((RecalboxSystem::getIpV4WirelessAddress(ipResult) ||
-       ((i < 5) && RecalboxSystem::getIpV6WirelessAddress(ipResult))) &&
-       (RecalboxSystem::hasIpAdress(true)))
-      break;
+    if (Networks::Instance().HasIP(Networks::IPVersion::IPv4, Networks::Interfaces::Wifi)) break;
+    if (i < 5 && Networks::Instance().HasIP(Networks::IPVersion::IPv6, Networks::Interfaces::Both)) break;
     Thread::Sleep(1000);
   }
-  if (!RecalboxSystem::hasIpAdress(true)) return false;
+  if (!Networks::Instance().HasIP(Networks::IPVersion::Both, Networks::Interfaces::Wifi)) return false;
   from.SetText(_("Saving WIFI configuration"));
   { LOG(LogDebug) << "[WPS] " << "Saving WIFI configuration"; }
   if (!RecalboxSystem::saveWifiWps()) return false;
@@ -229,7 +228,7 @@ void MenuNetwork::Completed(const NetworkOperation& parameter, const bool& resul
 
   // Update status & IP
   mStatus->SetText(mLastPing ? _( "CONNECTED") : _("NOT CONNECTED"));
-  mIP->SetText(RecalboxSystem::getIpAddress());
+  mIP->SetText(Networks::Instance().IP(Networks::IPVersion::Both, Networks::Interfaces::Wifi));
 }
 
 void MenuNetwork::MenuEditableChanged(ItemEditable& item, int id, const String& text)
@@ -303,5 +302,5 @@ void MenuNetwork::ReceiveSyncMessage(bool connected)
 {
   mLastPing = connected;
   mStatus->SetText(mLastPing ? _( "CONNECTED") : _("NOT CONNECTED"));
-  mIP->SetText(RecalboxSystem::getIpAddress());
+  mIP->SetText(Networks::Instance().IP(Networks::IPVersion::Both, Networks::Interfaces::Wifi));
 }
