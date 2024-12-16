@@ -6,7 +6,7 @@ function switchToVec {
     echo 1 >  /sys/devices/platform/recalboxrgbdual2/rgbd2-rgblanking/value
     echo 1 >  /sys/devices/platform/recalboxrgbdual2/rgbd2-composite/value
     dtoverlay recalboxrgbdual2-video vec
-    mpv --vo=drm --drm-connector=2.Composite-1  --drm-mode=help
+    mpv --vo=drm --drm-mode=help
   fi
 }
 
@@ -16,7 +16,15 @@ function switchToDpi {
     echo 0 >  /sys/devices/platform/recalboxrgbdual2/rgbd2-rgblanking/value
     echo 0 >  /sys/devices/platform/recalboxrgbdual2/rgbd2-composite/value
     dtoverlay recalboxrgbdual2-video dpi
-    mpv --vo=drm --drm-connector=2.Composite-1  --drm-mode=help
+    mpv --vo=drm --drm-mode=help
+  fi
+}
+
+function switchToVideoDefault {
+  if grep -q "1" /sys/devices/platform/recalboxrgbdual2/dipswitch-composite/value; then
+    switchToDpi
+  else
+    switchToVec
   fi
 }
 
@@ -28,7 +36,7 @@ function switchToRatio169 {
   echo 1 >  /sys/devices/platform/recalboxrgbdual2/rgbd2-widescreen/value
 }
 function switchToRatioDefault {
-  if cat /boot/crt/recalbox-crt-options.cfg | grep -q "options.video.widescreen = 1";then
+  if grep -q "options.video.widescreen = 1" "/boot/crt/recalbox-crt-options.cfg";then
     echo 1 >  /sys/devices/platform/recalboxrgbdual2/rgbd2-widescreen/value
   else
     echo 0 >  /sys/devices/platform/recalboxrgbdual2/rgbd2-widescreen/value
@@ -41,7 +49,7 @@ function maybeMount {
   fi
 }
 
-findConnectedConnectors() {
+function findConnectedConnectors() {
   grep -l ^connected /sys/class/drm/card*/status | sed 's/.*card\([0-9]\+\)-\([^\/]\+\).*/\1.\2/'
 }
 
@@ -55,6 +63,23 @@ function videoOnDpi {
   if [[ -z "${connector}" ]]; then return 1; fi
 }
 
+function disableScart {
+  echo 1 >  /sys/devices/platform/recalboxrgbdual2/rgbd2-scart-disable/value
+}
+
+function enableScart {
+  echo 0 >  /sys/devices/platform/recalboxrgbdual2/rgbd2-scart-disable/value
+}
+
+function initScartVideo {
+  switchToRatio43
+  disableScart
+  sleep 0.5
+  enableScart
+  switchToVideoDefault
+  switchToRatioDefault
+}
+
 maybeMount
 
 if [[ "${1}" == "video" ]]; then
@@ -63,11 +88,7 @@ if [[ "${1}" == "video" ]]; then
   elif [[ "${2}" == "dpi" ]]; then
     switchToDpi
   else
-    if grep -q "1" /sys/devices/platform/recalboxrgbdual2/dipswitch-composite/value; then
-      switchToDpi
-    else
-      switchToVec
-    fi
+    switchToVideoDefault
   fi
 elif [[ "${1}" == "ratio" ]]; then
    if [[ "${2}" == "43" ]]; then
@@ -77,4 +98,6 @@ elif [[ "${1}" == "ratio" ]]; then
     else
       switchToRatioDefault
     fi
+elif [[ "${1}" == "init" ]]; then
+  initScartVideo
 fi

@@ -70,10 +70,7 @@ if isCRTLoaded; then
     disableHDMIConnectors
     if isRecalboxRGBDUAL2Loaded; then
       # Need to enable video here or no boot video
-      bash /recalbox/scripts/recalboxrgbdual2-utils.sh "video" "default"
-      bash /recalbox/scripts/recalboxrgbdual2-utils.sh "ratio" "43"
-      sleep 0.3
-      bash /recalbox/scripts/recalboxrgbdual2-utils.sh "ratio" "default"
+      bash /recalbox/scripts/recalboxrgbdual2-utils.sh "init"
     fi
     exit
   else
@@ -111,10 +108,7 @@ while ! isScreenConnected; do
       enableDPIConnectors;
       if isRecalboxRGBDUAL2Loaded; then
         log_info "Enabling rgbdual 2 default video";
-        bash /recalbox/scripts/recalboxrgbdual2-utils.sh "video" "default"
-        bash /recalbox/scripts/recalboxrgbdual2-utils.sh "ratio" "43"
-        sleep 0.3
-        bash /recalbox/scripts/recalboxrgbdual2-utils.sh "ratio" "default"
+        bash /recalbox/scripts/recalboxrgbdual2-utils.sh "init"
       fi
     fi
     exit 1
