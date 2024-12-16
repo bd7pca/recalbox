@@ -10,6 +10,8 @@
 
 int main(int argc, char* argv[], char** env)
 {
+  // Rename main thread
+  pthread_setname_np(pthread_self(), "Main");
   // Get arguments
   Options options(argc, argv);
 

@@ -148,7 +148,7 @@ bool RecalboxSystem::getWifiConfiguration(String& ssid, String& psk)
   psk = wpaConfiguration.AsString("psk").Trim(" \"");
   return !ssid.empty() && !psk.empty();
 }
-
+/*
 bool RecalboxSystem::getIpV4Address(String& result)
 {
   struct ifaddrs* ifAddrStruct = nullptr;
@@ -312,7 +312,7 @@ bool RecalboxSystem::hasIpAdress(bool onlyWIFI)
   if (ifAddrStruct != nullptr) freeifaddrs(ifAddrStruct);
   return result;
 }
-
+*/
 String::List RecalboxSystem::scanBluetooth()
 {
   return ExecuteSettingsCommand("hcitoolscan");
