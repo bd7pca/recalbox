@@ -70,11 +70,16 @@ void Log::RotateLogs()
 
 Log& Log::get()
 {
+  char tmp[32] = { 0 };
 	mMessage.Append('[')
 	        .Append(DateTime().ToPreciseTimeStamp())
 	        .Append("] (")
 	        .Append(sStringLevel[(int)mMessageLevel])
-	        .Append(") : ");
+          .Append(") {");
+          if (mMessageLevel >= LogLevel::LogDebug) mMessage.Append(gettid());
+          else if (pthread_getname_np(pthread_self(),tmp, 32); tmp[0] != 0) mMessage.Append(tmp);
+          else mMessage.Append(gettid());
+	        mMessage.Append("} : ");
 
 	return *this;
 }
