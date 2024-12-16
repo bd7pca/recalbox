@@ -61,13 +61,6 @@ getInstallUpgradeImagePath() {
 
 # Get the best CRT MPV Options
 getCrtMpvOptions() {
-  # Let default on pi3 and pizero2
-  local arch="$(getArchName)"
-  if [[ "$arch" == "rpi3" ]] || [[ "$arch" == "rpizero2" ]]; then
-    echo ""
-    return
-  fi
-
   # RGBDual 2 have composite support
   if isRecalboxRGBDUAL2; then
     if isRecalboxRGBDUAL2ForceComposite; then
@@ -84,18 +77,19 @@ getCrtMpvOptions() {
       fi
     fi
   fi
+  echo "${command}"
 
   # Find the connected connector (contains VGA)
   local connector="$(findConnectedConnectors | grep VGA)"
   if [[ -z "${connector}" ]]; then return 1; fi
   local command="--vo=drm --drm-connector=${connector}"
-  # Force 640x480i/p mode if available, except on jamma
-  if ! isRecalboxRGBJamma; then
-      if mpv --drm-mode=help | grep -q "640x480"; then
-        command="${command} --drm-mode=$(mpv --drm-mode=help | grep 640x480 | awk '{print $2}' | cut -c '1')"
-      fi
-  fi
   echo "${command}"
+  # Force 640x480i/p mode if available, except on jamma
+  # if ! isRecalboxRGBJamma; then
+  #     if mpv --drm-mode=help | grep -q "640x480"; then
+  #       command="${command} --drm-mode=$(mpv --drm-mode=help | grep 640x480 | awk '{print $2}' | cut -c '1')"
+  #     fi
+  # fi
 }
 
 # findConnectedConnectors
