@@ -231,7 +231,7 @@
 				<item id="VirtualAllGames" caption="SHOW ALL-GAMES SYSTEM" help="Show a 'all-games' system with all games from all systems." />
 				<item id="VirtualMultiplayer" caption="SHOW MULTIPLAYER SYSTEM" help="Show multiplayer games (all games playable by two or more players)." />
 				<item id="VirtualLastPlayed" caption="HOW LAST-PLAYED SYSTEM" help="Show last played games." />
-				<item id="VirtualLightgun" caption="SHOW LIGHTGUN SYSTEM" if="homesystem" help="Show all available games playable with a lightgun." />
+				<item id="VirtualLightgun" caption="SHOW LIGHTGUN SYSTEM" if="homeboard" help="Show all available games playable with a lightgun." />
 				<item id="VirtualPorts" caption="SHOW PORTS SYSTEM" help="Show a 'ports' system with all ports in the same place." />
 				<item id="VirtualPerGenre" caption="VIRTUAL SYSTEMS PER GENRE" help="Select vitual systems per genre to show." />
 			</menu>
@@ -333,6 +333,12 @@
 	-->
 	<menu id="Gamelist" caption="CONTEXTUAL OPTIONS">
 		<menuref id="Arcade" />
+		<item id="FlattenFolders" caption="FLATTEN ALL FOLDERS" if="!virtual" help="Switch between seeing the folders structure and seeing all games in a flatten top level." />
+		<item id="ShowOnlyFavorites" caption="SHOW ONLY FAVORITES" if="!isfavorites" help="Switch between seing or not only the favorites games. To add a game in the favorite list, select the game and toggle its state using 'Y'." />
+		<item id="FavoriteFirst" caption="FAVORITES FIRST" if="!isfavorites and !isscreenshots" help="Display favorites at the top of gamelists." />
+		<item id="UpateGamelists" caption="UPDATE GAMES LISTS" if="!virtual" help="Updates the gamelists, if you added games since the last boot." />
+		<menuref id="Main" if="!nomenu" />
+		<menuref id="Quit" if="!nomenu" />
 	</menu>
 </menus>
 

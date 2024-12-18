@@ -237,7 +237,7 @@ void MenuProvider::SubMenuSelected(const ItemSubMenu& item, int id)
 
   // ------- TEMP CODE BEGIN
   if (menuType == MenuContainerType::Controllers) { mWindow.pushGui(new MenuPads(mWindow)); return; }
-  if (menuType == MenuContainerType::Crt        ) { mWindow.pushGui(new MenuCRT(mWindow, mSystemManager, Board::Instance().CrtBoard().GetCrtAdapter() == CrtAdapterType::RGBJamma ? _("JAMMA SETTINGS") : _("CRT SETTINGS"))); return; }
+  //if (menuType == MenuContainerType::Crt        ) { mWindow.pushGui(new MenuCRT(mWindow, mSystemManager, Board::Instance().CrtBoard().GetCrtAdapter() == CrtAdapterType::RGBJamma ? _("JAMMA SETTINGS") : _("CRT SETTINGS"))); return; }
   if (menuType == MenuContainerType::Tate       ) { mWindow.pushGui(new MenuTate(mWindow, mSystemManager)); return; }
   //if (menuType == MenuContainerType::Advanced   ) { mWindow.pushGui(new MenuAdvancedSettings(mWindow, mSystemManager)); return; }
   if (menuType == MenuContainerType::Sound      ) { mWindow.pushGui(new MenuSound(mWindow)); return; }
