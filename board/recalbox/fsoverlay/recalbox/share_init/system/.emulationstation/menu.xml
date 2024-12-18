@@ -61,7 +61,7 @@
 			<item id="CrtMenuResolution" caption="MENU RESOLUTION" help="Select Recalbox's interface resolution. 480i is recommended for better details." />
 			<item id="CrtScreenType" caption="SCREEN TYPE" help="Select the type of your screen. If you don't know what you are doing, do not change this value." />
 			<item id="CrtForce50hz"  caption="FORCE 50HZ" />
-			<item id="CrtHDMIPriority" if="rrgbd and !pi5board" caption="PRIORITY TO HDMI" help="When a HDMI cable is connected, use HDMI output in priority." />
+			<item id="CrtHDMIPriority" caption="PRIORITY TO HDMI" help="When a HDMI cable is connected, use HDMI output in priority." />
 			<item id="CrtSelectRefreshAtLaunch" if="!jamma" caption="SELECT GAME REFRESH RATE AT LAUNCH" help="Let you choice between 50Hz and 60Hz at launch, for compatible systems." />
 			<item id="CrtSelectResolutionAtLaunch" caption="SELECT GAME RESOLUTION AT LAUNCH" help="Let you choice between 240p, 480i, or 480p at launch, for compatible systems." />
 			<item id="CrtSuperrezMultiplier" caption="SUPERREZ MULTIPLIER" help="Superrez can increase image quality depending on your CRT." />

@@ -368,7 +368,9 @@ if test "$1" == "start"; then
         manageHDMIPriority
         # May Reboot
         configure_case
+        exit 0
       fi
+      manageHDMIPriority
       exit 0
     fi
 
