@@ -135,7 +135,7 @@ isRecalboxRGBJamma() {
 # See S13crt
 rrgbdHDMIPriority() {
   local CRT_OPTIONS_FILE="/boot/crt/recalbox-crt-options.cfg"
-  grep -qv "video.forcehdmi = 0" "${CRT_OPTIONS_FILE}"
+  ! grep -q "video.forcehdmi = 0" "${CRT_OPTIONS_FILE}"
 }
 
 isRotated() {
