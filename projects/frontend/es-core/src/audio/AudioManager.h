@@ -10,6 +10,7 @@
 
 class AudioManager : private ISyncMessageReceiver<void>
                    , public StaticLifeCycleControler<AudioManager>
+                   , private RecalboxConf::IAudioModeNotification
 {
   public:
     typedef unsigned long long AudioHandle;
@@ -95,6 +96,12 @@ class AudioManager : private ISyncMessageReceiver<void>
      * @param allowTheSame Allow the same music to replay
      */
     void PlayRandomMusic();
+
+    /*
+     * Recalbox::IAudioModeNotification implementation
+     */
+
+    void ConfigurationAudioModeChanged(const AudioMode& audioMode) final;
 
   public:
     /*!

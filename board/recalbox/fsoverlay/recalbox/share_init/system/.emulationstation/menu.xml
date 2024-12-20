@@ -282,7 +282,15 @@
 			<item id="BootloaderUpdate" if="pi4board or pi5board" caption="BOOTLOADER UPDATE" help="Update Pi4 / Pi400 or Pi5 bootloader if required." />
 			<item id="Overclock" caption="OVERCLOCK" help="Overclock your board to increase the performance.\nOverclock settings are tested and validated by the community. Keep in mind that overclocking your board can void your warranty." grayedHelp="Recalbox does not support overclocking for your board." />
     	</menu>
+		<!--
+            SOUND SETTINGS
+        -->
     	<menu id="Sound" icon="Sound" caption="SOUND SETTINGS" help="Configure the sound options of your recalbox.">
+			<item id="SoundSystemVolumem" caption="SYSTEM VOLUME" help="Set the volume of the sound output for the frontend and the games." />
+			<item id="SoundMusicVolume" caption="MUSIC VOLUME" help="Set the volume of the music in the frontend" />
+			<item id="SoundAudioMode" caption="AUDIO MODE" help="Select sound to play. Musics, videos sound, both or none" />
+			<item id="SoundAudioOutput" caption="OUTPUT DEVICE" if="!bartop" help="Select your output device. Only HDMI and JACK are supported." />
+			<item id="SoundBTPairing" caption="PAIR A BLUETOOTH AUDIO DEVICE" help="Pair a bluetooth audio device. Put your device in discovery mode before starting." />
     	</menu>
 		<!--
             NETWORK SETTINGS
@@ -333,10 +341,10 @@
 	-->
 	<menu id="Gamelist" caption="CONTEXTUAL OPTIONS">
 		<menuref id="Arcade" />
-		<item id="FlattenFolders" caption="FLATTEN ALL FOLDERS" if="!virtual" help="Switch between seeing the folders structure and seeing all games in a flatten top level." />
+		<!--item id="FlattenFolders" caption="FLATTEN ALL FOLDERS" if="!virtual" help="Switch between seeing the folders structure and seeing all games in a flatten top level." />
 		<item id="ShowOnlyFavorites" caption="SHOW ONLY FAVORITES" if="!isfavorites" help="Switch between seing or not only the favorites games. To add a game in the favorite list, select the game and toggle its state using 'Y'." />
 		<item id="FavoriteFirst" caption="FAVORITES FIRST" if="!isfavorites and !isscreenshots" help="Display favorites at the top of gamelists." />
-		<item id="UpateGamelists" caption="UPDATE GAMES LISTS" if="!virtual" help="Updates the gamelists, if you added games since the last boot." />
+		<item id="UpateGamelists" caption="UPDATE GAMES LISTS" if="!virtual" help="Updates the gamelists, if you added games since the last boot." /-->
 		<menuref id="Main" if="!nomenu" />
 		<menuref id="Quit" if="!nomenu" />
 	</menu>

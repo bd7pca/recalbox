@@ -232,6 +232,11 @@ enum class MenuItemType
   CrtRunAhead,
   CrtScreenCalibration,
   UserScript,
+  SoundSystemVolumem,
+  SoundMusicVolume,
+  SoundAudioMode,
+  SoundAudioOutput,
+  SoundBTPairing,
 };
 
 class MenuConverters

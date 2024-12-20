@@ -39,12 +39,15 @@
 #include "guis/menus/modaltasks/MenuModalInitDevice.h"
 #include "guis/menus/modaltasks/MenuModalFactoryReset.h"
 #include "hardware/RPiEepromUpdater.h"
+#include "utils/cplusplus/StaticLifeCycleControler.h"
+#include "guis/menus/modaltasks/MenuModalScanSoundBt.h"
 #include <systems/SystemManager.h>
 #include <guis/menus/base/ItemAction.h>
 #include <guis/menus/base/ItemSwitch.h>
 #include <guis/menus/base/ItemSelector.h>
 #include <guis/menus/base/ItemEditable.h>
 #include <guis/menus/base/ItemSubMenu.h>
+#include <audio/AudioController.h>
 
 void MenuProvider::DeserializeMenus()
 {
@@ -240,7 +243,7 @@ void MenuProvider::SubMenuSelected(const ItemSubMenu& item, int id)
   //if (menuType == MenuContainerType::Crt        ) { mWindow.pushGui(new MenuCRT(mWindow, mSystemManager, Board::Instance().CrtBoard().GetCrtAdapter() == CrtAdapterType::RGBJamma ? _("JAMMA SETTINGS") : _("CRT SETTINGS"))); return; }
   if (menuType == MenuContainerType::Tate       ) { mWindow.pushGui(new MenuTate(mWindow, mSystemManager)); return; }
   //if (menuType == MenuContainerType::Advanced   ) { mWindow.pushGui(new MenuAdvancedSettings(mWindow, mSystemManager)); return; }
-  if (menuType == MenuContainerType::Sound      ) { mWindow.pushGui(new MenuSound(mWindow)); return; }
+  //if (menuType == MenuContainerType::Sound      ) { mWindow.pushGui(new MenuSound(mWindow)); return; }
   if (menuType == MenuContainerType::Download   ) { mWindow.pushGui(new MenuDownloadContents(mWindow, mSystemManager)); return; }
   // ------- TEMP CODE ENDS
 
@@ -984,6 +987,28 @@ const SelectorEntry<CrtScanlines>::List& MenuProvider::GetScanlinesEntries()
   return list;
 }
 
+SelectorEntry<String>::List MenuProvider::GetAudioOutputEntries()
+{
+  SelectorEntry<String>::List list;
+  // Add all remaining stuff
+  for(const DeviceDescriptor& playback : AudioController::Instance().GetPlaybackList())
+    list.push_back({ playback.DisplayableName, playback.InternalName });
+  return list;
+}
+
+const SelectorEntry<AudioMode>::List& MenuProvider::GetAudioModeEntries()
+{
+  static SelectorEntry<AudioMode>::List list
+  {
+    { _("Musics or videos sound"), AudioMode::MusicsXorVideosSound },
+    { _("Musics and videos sound"), AudioMode::MusicsAndVideosSound },
+    { _("Musics only"), AudioMode::MusicsOnly },
+    { _("Videos sound only"), AudioMode::VideosSoundOnly },
+    { _("No sound"), AudioMode::None },
+  };
+  return list;
+}
+
 /*
  * ================================================================================================================
  * TOOLS
@@ -1299,6 +1324,7 @@ void MenuProvider::MenuActionTriggered(ItemAction& item, int id)
     }
     case MenuItemType::JammaReset: { mWindow.pushGui(new GuiMsgBox(mWindow, _("Are you sure you want to reset JAMMA configuration?"), _("YES"), [this, &item] { DoJammaReset((MenuBuilder&)item.Parent()); }, _("NO"), nullptr)); break; }
     case MenuItemType::CrtScreenCalibration: { RunScreenCalibration(); break; }
+    case MenuItemType::SoundBTPairing: { MenuModalScanSoundBT::CreateScanSoundBT(mWindow); break; }
     default:
       mWindow.displayMessage("[MenuProcessor] Unprocessed id " + MenuConverters::ItemToString((MenuItemType)id) + " in MenuActionTriggered !");
   }
@@ -1501,6 +1527,14 @@ void MenuProvider::MenuSingleChanged(ItemSelectorBase<String>& item, int id, int
     case MenuItemType::ResolutionGlobal: mConf.SetGlobalVideoMode(value).Save(); break;
     case MenuItemType::ResolutionFrontEnd: mConf.SetEmulationstationVideoMode(value).Save(); break;
     case MenuItemType::ResolutionEmulators: mConf.SetSystemVideoMode(*item.Context().System(), value).Save(); break;
+    case MenuItemType::SoundAudioOutput:
+    {
+      AudioController::Instance().DisableNotification();
+      AudioController::Instance().SetDefaultPlayback(value);
+      AudioController::Instance().EnableNotification();
+      RecalboxConf::Instance().SetAudioOuput(value).Save();
+      break;
+    }
     default:
       mWindow.displayMessage("[MenuProcessor] Unprocessed id " + MenuConverters::ItemToString((MenuItemType)id) + " in MenuSingleChanged<String> !");
   }
@@ -1675,6 +1709,8 @@ void MenuProvider::MenuSliderMoved(int id, float value)
     case MenuItemType::PopupMusic: mConf.SetPopupMusic((int)value).Save(); break;
     case MenuItemType::PopupNetplay: mConf.SetPopupNetplay((int)value).Save(); break;
     case MenuItemType::Brightness: if (mConf.GetBrightness() != (int)value) { Board::Instance().SetBrightness((int) value); mConf.SetBrightness((int) value).Save(); } break;
+    case MenuItemType::SoundSystemVolumem: if (int v = Math::roundi(value); AudioController::Instance().GetVolume() !=v) { AudioController::Instance().SetVolume(v); RecalboxConf::Instance().SetAudioVolume(v).Save(); } break;
+    case MenuItemType::SoundMusicVolume: if (int v = Math::roundi(value); AudioController::Instance().GetMusicVolume() !=v) { AudioController::Instance().SetMusicVolume(v); RecalboxConf::Instance().SetAudioMusicVolume(v).Save(); } break;
     default:
       mWindow.displayMessage("[MenuProcessor] Unprocessed id " + MenuConverters::ItemToString((MenuItemType)id) + " in MenuSliderMoved !");
   }
@@ -1875,3 +1911,14 @@ void MenuProvider::MenuSingleChanged(ItemSelectorBase<CrtScanlines>& item, int i
   }
 }
 
+void MenuProvider::MenuSingleChanged(ItemSelectorBase<AudioMode>& item, int id, int index, const AudioMode& value)
+{
+  (void)item;
+  (void)index;
+  switch((MenuItemType)id)
+  {
+    case MenuItemType::SoundAudioMode: RecalboxConf::Instance().SetAudioMode(value).Save(); break;
+    default:
+      mWindow.displayMessage("[MenuProcessor] Unprocessed id " + MenuConverters::ItemToString((MenuItemType)id) + " in MenuSingleChanged<AudioMode> !");
+  }
+}
