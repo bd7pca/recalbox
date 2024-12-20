@@ -903,7 +903,6 @@ void PulseAudioController::SetMusicVolume(int volume)
 
   volume = Math::clampi(volume, 0, 100);
   Mix_VolumeMusic((volume*MIX_MAX_VOLUME)/100);
-  RecalboxConf::Instance().SetAudioMusicVolume(volume).Save();
 }
 
 void PulseAudioController::Break()

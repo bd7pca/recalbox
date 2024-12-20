@@ -123,15 +123,18 @@ void MenuSound::MenuSingleChanged(ItemSelectorBase<AudioMode>& item, int id, int
 
 void MenuSound::MenuSliderMoved(int id, float value)
 {
-  if ((Components)id == Components::Volume && AudioController::Instance().GetVolume() != Math::roundi(value))
+  int ivalue = Math::roundi(value);
+  if ((Components)id == Components::Volume && AudioController::Instance().GetVolume() != ivalue)
   {
-    AudioController::Instance().SetVolume(Math::roundi(value));
-    if (RecalboxConf::Instance().GetAudioVolume() != Math::roundi(value))
-      RecalboxConf::Instance().SetAudioVolume(Math::roundi(value)).Save();
+    AudioController::Instance().SetVolume(ivalue);
+    if (RecalboxConf::Instance().GetAudioVolume() != ivalue)
+      RecalboxConf::Instance().SetAudioVolume(ivalue).Save();
   }
-  if ((Components)id == Components::MusicVolume && AudioController::Instance().GetMusicVolume() != Math::roundi(value))
+  if ((Components)id == Components::MusicVolume && AudioController::Instance().GetMusicVolume() != ivalue)
   {
-    AudioController::Instance().SetMusicVolume(Math::roundi(value));
+    AudioController::Instance().SetMusicVolume(ivalue);
+    if (RecalboxConf::Instance().GetAudioMusicVolume() != ivalue)
+      RecalboxConf::Instance().SetAudioMusicVolume(ivalue).Save();
   }
 }
 

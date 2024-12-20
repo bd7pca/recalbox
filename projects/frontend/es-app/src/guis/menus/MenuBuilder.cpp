@@ -13,6 +13,8 @@
 #include "guis/menus/tasks/MenuTaskRefreshSsid.h"
 #include "guis/menus/vault/MenuThemeOptions.h"
 #include "games/GameFilesUtils.h"
+#include "guis/menus/tasks/MenuTaskRefreshAudioOutputs.h"
+#include "guis/menus/tasks/MenuTaskSynchronizeVolumes.h"
 #include <guis/menus/base/ItemText.h>
 #include <guis/menus/base/ItemSelector.h>
 #include <guis/menus/base/ItemSlider.h>
@@ -23,6 +25,7 @@
 #include <guis/menus/base/ItemSubMenu.h>
 #include <systems/SystemManager.h>
 #include <patreon/PatronInfo.h>
+#include <audio/AudioController.h>
 
 MenuBuilder::~MenuBuilder()
 {
@@ -556,6 +559,11 @@ void MenuBuilder::AddItem(const ItemDefinition& item)
       }
       break;
     }
+    case MenuItemType::SoundSystemVolumem: { AddTask(new MenuTaskSynchronizeVolumes(*AddSlider(item, 0.f, 100.f, 1.f, 80.f, (float)AudioController::Instance().GetVolume(), "%", false), MenuTaskSynchronizeVolumes::VolumeType::System)); break; }
+    case MenuItemType::SoundMusicVolume: { AddTask(new MenuTaskSynchronizeVolumes(*AddSlider(item, 0.f, 100.f, 1.f, 80.f, (float)AudioController::Instance().GetMusicVolume(), "%", false), MenuTaskSynchronizeVolumes::VolumeType::Music)); break; }
+    case MenuItemType::SoundAudioMode: { AddList<AudioMode>(item, mProvider.GetAudioModeEntries(), RecalboxConf::Instance().GetAudioMode(), AudioMode::MusicsXorVideosSound, false); break; }
+    case MenuItemType::SoundAudioOutput: { AddTask(new MenuTaskRefreshAudioOutputs(*AddList<String>(item, mProvider.GetAudioOutputEntries(), AudioController::Instance().GetActivePlaybackName(), String::Empty, false))); break; }
+    case MenuItemType::SoundBTPairing: { AddAction(item, "CONNECT!", true, false); break; }
     case MenuItemType::_Error_:
     default: { LOG(LogFatal) << "[MenuProvider] Cannot create menu item: " << (int)item.Type(); break; }
   }

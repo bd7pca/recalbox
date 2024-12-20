@@ -315,7 +315,11 @@ bool RecalboxSystem::hasIpAdress(bool onlyWIFI)
 */
 String::List RecalboxSystem::scanBluetooth()
 {
-  return ExecuteSettingsCommand("hcitoolscan");
+  String::List result = ExecuteSettingsCommand("hcitoolscan");
+  for(int i = (int)result.size(); --i >= 0; )
+    if (result[i].empty())
+      result.erase(result.begin() + i);
+  return result;
 }
 
 bool RecalboxSystem::pairBluetooth(const String& controller)

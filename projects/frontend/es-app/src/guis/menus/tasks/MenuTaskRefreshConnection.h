@@ -4,7 +4,6 @@
 #pragma once
 
 #include "IMenuBackgroundTask.h"
-#include <utils/os/system/Thread.h>
 #include <guis/menus/base/ItemSelector.h>
 
 class MenuTaskRefreshConnection : public IMenuBackgroundTask
