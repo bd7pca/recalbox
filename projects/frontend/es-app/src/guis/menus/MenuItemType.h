@@ -233,6 +233,11 @@ enum class MenuItemType
   CrtScreenCalibration,
   Case,
   UserScript,
+  SoundSystemVolumem,
+  SoundMusicVolume,
+  SoundAudioMode,
+  SoundAudioOutput,
+  SoundBTPairing,
 };
 
 class MenuConverters

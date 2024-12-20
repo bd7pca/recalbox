@@ -49,6 +49,7 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
                    , public ISingleSelectorChanged<CrtAdapterType>
                    , public ISingleSelectorChanged<ICrtInterface::HorizontalFrequency>
                    , public ISingleSelectorChanged<CrtScanlines>
+                   , public ISingleSelectorChanged<AudioMode>
                    , public IMultiSelectorChanged<SystemData*>
                    , public IMultiSelectorChanged<String>
                    , public IMultiSelectorChanged<GameGenres>
@@ -234,6 +235,10 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
     static const SelectorEntry<CrtScanlines>::List& GetScanlinesEntries();
     //! Get Cases list
     SelectorEntry<String>::List GetCasesEntries();
+    //! Get audio output list
+    static SelectorEntry<String>::List GetAudioOutputEntries();
+    //! Get audio mode list
+    static const SelectorEntry<AudioMode>::List& GetAudioModeEntries();
 
     //! Format system name with emulator/core
     String SystemNameWithEmulator(const SystemData* system);
@@ -607,10 +612,16 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
     /*
      * ISingleSelectorChanged<ICrtInterface::HorizontalFrequency>
      */
-    void MenuSingleChanged(ItemSelectorBase<ICrtInterface::HorizontalFrequency>& item, int id, int index, const ICrtInterface::HorizontalFrequency &value);
+    void MenuSingleChanged(ItemSelectorBase<ICrtInterface::HorizontalFrequency>& item, int id, int index, const ICrtInterface::HorizontalFrequency &value) final;
 
     /*
      * ISingleSelectorChanged<CrtScanlines>
      */
     void MenuSingleChanged(ItemSelectorBase<CrtScanlines>& item, int id, int index, const CrtScanlines& value) final;
+
+    /*
+     * ISingleSelectorChanged<AudioMode>
+     */
+
+    void MenuSingleChanged(ItemSelectorBase<AudioMode>& item, int id, int index, const AudioMode& value) final;
 };

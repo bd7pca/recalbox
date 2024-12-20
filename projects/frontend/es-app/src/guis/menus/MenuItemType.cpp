@@ -233,6 +233,11 @@ static const HashMap<String, MenuItemType> sStringToItemType
   { "CrtScreenCalibration",         MenuItemType::CrtScreenCalibration },
   { "Case",                         MenuItemType::Case },
   { "UserScript",                   MenuItemType::UserScript },
+  { "SoundSystemVolumem",           MenuItemType::SoundSystemVolumem },
+  { "SoundMusicVolume",             MenuItemType::SoundMusicVolume },
+  { "SoundAudioMode",               MenuItemType::SoundAudioMode },
+  { "SoundAudioOutput",             MenuItemType::SoundAudioOutput },
+  { "SoundBTPairing",               MenuItemType::SoundBTPairing },
 };
 
 MenuItemType MenuConverters::ItemFromString(const String& type)
