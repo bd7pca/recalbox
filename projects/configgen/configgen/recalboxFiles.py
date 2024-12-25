@@ -62,6 +62,8 @@ recalboxBins =\
     'vvvvvv'      : '/usr/bin/vvvvvv/VVVVVV',
     'xemu'        : '/usr/bin/xemu',
     'xroar'       : '/usr/bin/xroar',
+    'vvvvvv'      : '/usr/bin/vvvvvv/VVVVVV',
+    'mednafen'    : '/usr/bin/mednafen',
 }
 
 
@@ -190,3 +192,8 @@ frotzConfig = HOME + '/.config/frotz/frotz.conf'
 
 sdlpopConfigFile = CONF + '/sdlpop/sdlpop.ini'
 sdlpopControllersFile = CONF + '/sdlpop/gamecontrollerdb.txt'
+
+xemuConfig = CONF + '/xemu/xemu.toml'
+
+mednafenConfig = HOME + '/.mednafen'
+mednafenConfigFile = mednafenConfig + '/mednafen.cfg'
