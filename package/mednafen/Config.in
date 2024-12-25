@@ -1,0 +1,7 @@
+config BR2_PACKAGE_MEDNAFEN
+	bool "mednafen"
+	help
+	  Mednafen is a portable, utilizing OpenGL and SDL,
+	  argument(command-line)-driven multi-system emulator.
+
+	  https://mednafen.github.io/
