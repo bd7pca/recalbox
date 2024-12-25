@@ -1,5 +1,6 @@
 config BR2_PACKAGE_WILDMIDI
 	bool "wildmidi"
+	depends on BR2_PACKAGE_ALSA_LIB
 	help
 	  WildMIDI is a simple software midi
 	  player which has a core softsynth

@@ -5,7 +5,7 @@
 ################################################################################
 
 RECALBOX_ROMFS2_LICENSE = MIT
-RECALBOX_ROMFS2_DEPENDECIES = host-python3 recalbox-romfs
+RECALBOX_ROMFS2_DEPENDENCIES = host-python3
 
 define RECALBOX_ROMFS2_BUILD_CMDS
 	$(HOST_DIR)/bin/python3 $(RECALBOX_ROMFS2_PKGDIR)/scripts/romfs.py \
