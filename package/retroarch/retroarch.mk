@@ -98,11 +98,6 @@ else
 RETROARCH_CONF_OPTS += --disable-x11
 endif
 
-ifeq ($(BR2_PACKAGE_RECALBOX_VIDEO_XWAYLAND),y)
-RETROARCH_CONF_OPTS += --enable-x11
-RETROARCH_DEPENDENCIES += xwayland
-endif
-
 ifeq ($(BR2_PACKAGE_ALSA_LIB),y)
 RETROARCH_CONF_OPTS += --enable-alsa
 RETROARCH_DEPENDENCIES += alsa-lib
