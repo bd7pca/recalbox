@@ -144,6 +144,7 @@ def getGenerator(emulator):
     elif emulator == "vvvvvv":
         module = __import__("configgen.generators.vvvvvv.vvvvvvGenerator", fromlist=["VvvvvvGenerator"])
         generatorClass = getattr(module, "VvvvvvGenerator")
+        return generatorClass()
     elif emulator == "corsixth":
         module = __import__("configgen.generators.corsixth.corsixthGenerator", fromlist=["CorsixTHGenerator"])
         generatorClass = getattr(module, "CorsixTHGenerator")
@@ -163,6 +164,10 @@ def getGenerator(emulator):
     elif emulator == "pico8":
         module = __import__("configgen.generators.pico8.pico8Generator", fromlist=["Pico8Generator"])
         generatorClass = getattr(module, "Pico8Generator")
+        return generatorClass()
+    elif emulator == "mednafen":
+        module = __import__("configgen.generators.mednafen.MednafenGenerator", fromlist=["MednafenGenerator"])
+        generatorClass = getattr(module, "MednafenGenerator")
         return generatorClass()
     else:
         print("Missing generator for {}".format(emulator))
