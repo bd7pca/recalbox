@@ -161,6 +161,7 @@ menu "Emulators"
          source "$BR2_EXTERNAL_RECALBOX_PATH/package/xemu/Config.in"
          source "$BR2_EXTERNAL_RECALBOX_PATH/package/xroar/Config.in"
 	 source "$BR2_EXTERNAL_RECALBOX_PATH/package/vvvvvv/Config.in"
+	 source "$BR2_EXTERNAL_RECALBOX_PATH/package/mednafen/Config.in"
 
 if BR2_PACKAGE_RETROARCH
 menu "Libretro Cores"
