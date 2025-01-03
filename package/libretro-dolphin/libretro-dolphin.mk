@@ -4,12 +4,13 @@
 #
 ################################################################################
 
-LIBRETRO_DOLPHIN_VERSION = 89a4df725d4eb24537728f7d655cddb1add25c18
-LIBRETRO_DOLPHIN_SITE = https://github.com/libretro/dolphin
+# Commit of 2024/12/04
+LIBRETRO_DOLPHIN_VERSION = 7c3f45a4e121acfc3a2aad6680cf3e4c8274b975
+LIBRETRO_DOLPHIN_SITE = https://github.com/jonian/libretro-dolphin
 LIBRETRO_DOLPHIN_SITE_METHOD=git
 LIBRETRO_DOLPHIN_GIT_SUBMODULES=YES
 LIBRETRO_DOLPHIN_LICENSE = GPLv2
-LIBRETRO_DOLPHIN_DEPENDENCIES = retroarch libevdev fmt bluez5_utils
+LIBRETRO_DOLPHIN_DEPENDENCIES = retroarch libevdev fmt bluez5_utils sdl2
 
 LIBRETRO_DOLPHIN_PLATFORM = $(LIBRETRO_PLATFORM)
 
