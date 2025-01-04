@@ -1311,7 +1311,7 @@ void MenuProvider::MenuActionTriggered(ItemAction& item, int id)
     case MenuItemType::NetworkWPS: MenuModalTaskWPS::CreateWPS(mWindow, CoItemAsEditor(item, MenuItemType::NetworkSSID), CoItemAsEditor(item, MenuItemType::NetworkPassword)); break;
     case MenuItemType::UpdateGamelists: mWindow.pushGui(new GuiMsgBox(mWindow, _("REALLY UPDATE GAMES LISTS ?"), _("YES"), [] { MainRunner::RequestQuit(MainRunner::ExitState::Relaunch, true); }, _("NO"), nullptr)); break;
     case MenuItemType::DeviceInitialize: MenuModalInitDevice::CreateDeviceInitializer(mWindow, item.Context().Device()->ToDeviceMount(), USBInitializationAction::OnlyRomFolders); break;
-    case MenuItemType::FactoryReset: MenuModalFactoryReset::InitiateFactoryReset(mWindow); break;
+    case MenuItemType::FactoryReset: MenuModalFactoryReset::InitiateFactoryReset(&mWindow); break;
     case MenuItemType::BootloaderUpdate:
     {
       RPiEepromUpdater updater;
