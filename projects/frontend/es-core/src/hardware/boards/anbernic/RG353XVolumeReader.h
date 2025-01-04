@@ -32,7 +32,7 @@ class RG353XVolumeReader : private Thread
 
   private:
     //! Event to read
-    static constexpr const char* sInputEventPath = "/dev/input/by-path/platform-gpio-keys-event";
+    static constexpr const char* sInputEventPath = "/dev/input/by-path/platform-gpio-keys-vol-event";
     //! Volume button up
     static constexpr int sVolumeUp = 115;
     //! Volume button down

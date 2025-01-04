@@ -32,9 +32,9 @@ void RG353XBoard::SetLowestBrightness()
 void RG353XBoard::SetBrightness(int step)
 {
   String maxValue = Files::LoadFile(Path("/sys/class/backlight/backlight/max_brightness"));
-  int max = 255; // Max RG value
+  int max = 1666; // Max RG value
   (void)maxValue.Trim("\r\n").TryAsInt(max);
-  int value = 1 << step; if (value > max) value = max;
+  int value = ((max >> 8) + 1) << step; if (value > max) value = max;
   Files::SaveFile(Path("/sys/class/backlight/backlight/brightness"), String(value));
 }
 
@@ -86,15 +86,11 @@ bool RG353XBoard::IsBatteryCharging()
 
 void RG353XBoard::HeadphonePlugged()
 {
-  if (system("amixer sset 'Playback Path' HP") != 0)
-  { LOG(LogError) << "[RG353XBoard] Error setting headphone on!"; }
   AudioController::Instance().SetOutputPort("rk817-headphones");
 }
 
 void RG353XBoard::HeadphoneUnplugged()
 {
-  if (system("amixer sset 'Playback Path' SPK") != 0)
-  { LOG(LogError) << "[RG353XBoard] Error setting headphone off!"; }
   AudioController::Instance().SetOutputPort("rk817-speaker");
 }
 
