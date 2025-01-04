@@ -33,7 +33,7 @@ class RG353XPowerEventReader : private Thread
     };
 
     //! Event to read
-    static constexpr const char* sInputEventPath = "/dev/input/by-path/platform-fdd40000.i2c-platform-rk805-pwrkey-event";
+    static constexpr const char* sInputEventPath = "/dev/input/by-path/platform-fdd40000.i2c-platform-rk805-pwrkey.3.auto-event";
     //! Power key code
     static constexpr int sPowerKeyCode = 116;
 
