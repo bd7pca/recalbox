@@ -62,6 +62,10 @@ bool HttpClient::Execute(const String& url, String& output)
     bool ok = (res == CURLcode::CURLE_OK);
     if (!ok) { LOG(LogError) << "[HttpClient] Curl error code: " << res; }
     if (ok) DataEnd();
+    else
+    {
+      { LOG(LogWarning) << "[Http] CURL error code: " << res; }
+    }
     return ok;
   }
   return false;
@@ -87,8 +91,11 @@ bool HttpClient::Execute(const String& url, const Path& output)
     curl_easy_getinfo(mHandle, CURLINFO_RESPONSE_CODE, &mLastReturnCode);
     StoreDownloadInfo(start, DateTime(), mContentSize);
     bool ok = (res == CURLcode::CURLE_OK);
-    if (!ok) { LOG(LogError) << "[HttpClient] Curl error code: " << res; }
-    if (!ok) (void)output.Delete();
+    if (!ok)
+    {
+      { LOG(LogWarning) << "[HttpClient] CURL error code: " << res; }
+      (void)output.Delete();
+    }
     else DataEnd();
     return ok;
   }
