@@ -710,12 +710,6 @@ String PulseAudioController::AdjustSpecialPlayback(const String& originalPlaybac
     case BoardType::RG353P:
     case BoardType::RG353M:
     case BoardType::RG503:
-    {
-      // we force headphone output so that rg353m can be switched to spk by the software after the init/detection of headphone
-      if (system("amixer sset 'Playback Path' HP") != 0)
-      { LOG(LogError) << "[PulseAudio] Error setting playback path"; }
-      break;
-    }
     case BoardType::UndetectedYet:
     case BoardType::Unknown:
     case BoardType::Pi0:

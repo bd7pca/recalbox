@@ -193,13 +193,19 @@ BoardType Board::GetBoardType()
       if (left == REVISION_STRING) revision = right;
     }
 
+  // Finally read devicetree model
+  if (!hardware)
+    hardware = Files::LoadFile(Path("/sys/firmware/devicetree/base/model"));
+
+    { LOG(LogInfo) << "[Hardware] " << hardware; }
+
   // Identification
   if      (hardware == "Anbernic RG351V") { LOG(LogInfo) << "[Hardware] Anbernic RG351V"; mType = BoardType::RG351V; }
   else if (hardware == "Anbernic RG351P") { LOG(LogInfo) << "[Hardware] Anbernic RG351P"; mType = BoardType::RG351P; }
-  else if (hardware == "Anbernic RG353P") { LOG(LogInfo) << "[Hardware] Anbernic RG353P"; mType = BoardType::RG353P; }
-  else if (hardware == "Anbernic RG353V") { LOG(LogInfo) << "[Hardware] Anbernic RG353V"; mType = BoardType::RG353V; }
-  else if (hardware == "Anbernic RG353M") { LOG(LogInfo) << "[Hardware] Anbernic RG353M"; mType = BoardType::RG353M; }
-  else if (hardware == "Anbernic RG503")  { LOG(LogInfo) << "[Hardware] Anbernic RG503";  mType = BoardType::RG503; }
+  else if (hardware.Contains("RG353P"))   { LOG(LogInfo) << "[Hardware] Anbernic RG353P"; mType = BoardType::RG353P; }
+  else if (hardware.Contains("RG353V"))   { LOG(LogInfo) << "[Hardware] Anbernic RG353V"; mType = BoardType::RG353V; }
+  else if (hardware.Contains("RG353M"))   { LOG(LogInfo) << "[Hardware] Anbernic RG353M"; mType = BoardType::RG353M; }
+  else if (hardware.Contains("RG503"))    { LOG(LogInfo) << "[Hardware] Anbernic RG503";  mType = BoardType::RG503; }
   else if (hardware == "Hardkernel ODROID-GO3") { LOG(LogInfo) << "[Hardware] Odroid Advance Go Super revision " << revision; mType = BoardType::OdroidAdvanceGoSuper; }
   else if ((hardware == "Hardkernel ODROID-GO2") || (hardware == "Hardkernel ODROID-GO1") || (hardware == "Hardkernel ODROID-GO"))
   {
