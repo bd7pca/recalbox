@@ -158,7 +158,12 @@ case "${RECALBOX_TARGET}" in
 	cp "${BINARIES_DIR}/initrd.gz" "${BINARIES_DIR}/boot-data/boot/initrd.gz" || exit 1
 	cp "${BINARIES_DIR}/Image" "${BINARIES_DIR}/boot-data/boot/linux" || exit 1
 	cp "${BINARIES_DIR}/rootfs.squashfs" "${BINARIES_DIR}/boot-data/boot/recalbox" || exit 1
-	cp "${BINARIES_DIR}/u-boot-rockchip.bin" "${BINARIES_DIR}/boot-data/boot/bootloader/64/" || exit 1
+  # split uboot, genimage does not allow flashing image bigger than partition
+	dd if="${BINARIES_DIR}/u-boot-rockchip.bin" of="${BINARIES_DIR}/u-boot-rockchip-idbloader.bin" bs=512 count=16320 || exit 1
+	dd if="${BINARIES_DIR}/u-boot-rockchip.bin" of="${BINARIES_DIR}/u-boot-rockchip-uboot.bin" bs=512 skip=16320 || exit 1
+  mkdir -p "${BINARIES_DIR}/boot-data/boot/bootloader/"{64,16384}
+	cp "${BINARIES_DIR}/u-boot-rockchip-idbloader.bin" "${BINARIES_DIR}/boot-data/boot/bootloader/64/" || exit 1
+	cp "${BINARIES_DIR}/u-boot-rockchip-uboot.bin" "${BINARIES_DIR}/boot-data/boot/bootloader/16384/" || exit 1
 
 	GENIMAGE_CFG="${BR2_EXTERNAL_RECALBOX_PATH}/board/recalbox/anbernic/rg353x/genimage.cfg"
 	;;
