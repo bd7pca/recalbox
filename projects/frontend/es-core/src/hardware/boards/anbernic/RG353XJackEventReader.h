@@ -24,7 +24,7 @@ class RG353XJackEventReader : private Thread
 
   private:
     //! Event to read
-    static constexpr const char* sInputEventPath = "/dev/input/event4";
+    static constexpr const char* sInputEventPath = "/dev/input/event3";
     //! Headphone insert event type
     static constexpr int sHeadphoneInsertType = EV_SW;
     //! Headphone insert event code
