@@ -289,11 +289,11 @@ build rpi3-zero2:
   when: manual
   variables:
     ARCH: 'rpi3'
-#build rg353x:
-#  <<: *build_definition
-#  when: manual
-#  variables:
-#    ARCH: 'rg353x'
+build rg353x:
+  <<: *build_definition
+  when: manual
+  variables:
+    ARCH: 'rg353x'
 build rpi5_64:
   <<: *build_definition
   when: manual
