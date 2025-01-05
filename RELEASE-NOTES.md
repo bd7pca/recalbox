@@ -4,6 +4,17 @@ This file will be processed and will be distributed with Recalbox Releases.
 The text, located between the first `## Version XXX` and the second one, will appear
 as release notes for end user on a Recalbox upgrade.
 
+## Version 10.0-alpha-14
+
+- Add 64Pi Case support
+- Fix reset factory
+- Add mednafen for ST-V system
+- Fix safe shutdown for GPI Case
+- Add Plex plugin for Kodi
+- Fix highscore for lr-mame and add access to dip switch for RGB Jamma
+- Change lr-hatari to lr-hatariB
+- Bump dolphin-emu and lr-dolphin with new version of vulkan 
+
 ## Version 10
 
 ### Hardware
