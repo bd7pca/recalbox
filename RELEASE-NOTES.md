@@ -4,17 +4,6 @@ This file will be processed and will be distributed with Recalbox Releases.
 The text, located between the first `## Version XXX` and the second one, will appear
 as release notes for end user on a Recalbox upgrade.
 
-## Version 10.0-alpha-14
-
-- Add 64Pi Case support
-- Fix reset factory
-- Add mednafen for ST-V system
-- Fix safe shutdown for GPI Case
-- Add Plex plugin for Kodi
-- Fix highscore for lr-mame and add access to dip switch for RGB Jamma
-- Change lr-hatari to lr-hatariB
-- Bump dolphin-emu and lr-dolphin with new version of vulkan 
-
 ## Version 10
 
 ### Hardware
@@ -35,6 +24,8 @@ as release notes for end user on a Recalbox upgrade.
 - Add NetPlay support for cores libretro-gpsp and libretro-dosbox-pure
 - Add original xbox emulator (xemu)
 - Add automatic bootloader upgrade at startup for RPi4 and RPi5
+- Add mednafen for ST-V system
+- Add Plex plugin for Kodi
 
 ### Improvements
 - Add gamelist decoration on the right side: regions flags, genre & players
@@ -57,7 +48,7 @@ as release notes for end user on a Recalbox upgrade.
   - all external storages are now shared on the network (was only first USB key before)
 - Libretro-mame
   - Support Hiscore
-  - Acces to service mode for rgb jamma
+  - Access to service mode for rgb jamma
 - Force analog mode on Naomi, Naomi GD and Naomi 2
 - Add rumble option in frontend
 - Libretro Scummvm
@@ -71,12 +62,16 @@ as release notes for end user on a Recalbox upgrade.
     - use external scraper w/o loosing your favorites, emulators configurations, etc.
     - add preinstalled game in favorite list or even hide them individually
   - Add support of WiiWares games
+- Change lr-hatari to lr-hatariB
 
 ### Fixes
 - Fix hidden and/or empty being shown after some user operations
 - Fix user selected ratio per game
 - Fix Supermodel config and configgen files (Thanks AxelR !)
-- Fix enable RetroAchievements for new systems 
+- Fix enable RetroAchievements for new systems
+- Fix reset factory
+- Fix safe shutdown for GPI Case
+- Fix highscore for lr-mame and add access to dip switch for RGB Jamma
 
 ### Bumps
 - Bump retroarch to 1.19.1
@@ -106,6 +101,7 @@ as release notes for end user on a Recalbox upgrade.
 - Bumped retroarch to 1.19.1
 - Change libretro sameboy repo to the official repo
 - Bump libretro sameboy
+- Bump dolphin-emu and lr-dolphin with new version of vulkan 
 
 ## Version 9.2.3-Pulstar
 
