@@ -1,4 +1,4 @@
-From ad954ce11d2f73926a93e9504e1d576cd7ed4250 Mon Sep 17 00:00:00 2001
+From b7f85363fdac01c695f0c642a6b2b462fe4aa082 Mon Sep 17 00:00:00 2001
 From: digitalLumberjack <digitallumberjack@gmail.com>
 Date: Mon, 9 Sep 2024 15:05:54 +0200
 Subject: [PATCH 1/3] sdl2 odroid go advance
@@ -348,5 +348,5 @@ index 16431435d..a60a7ae13 100644
  
  typedef struct SDL_DisplayModeData
 -- 
-2.43.0
+2.45.2
 

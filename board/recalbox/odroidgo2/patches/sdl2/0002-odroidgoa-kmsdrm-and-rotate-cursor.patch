@@ -1,4 +1,4 @@
-From dc6f8af9fd23344e16cc16d63401a17d82cd2f18 Mon Sep 17 00:00:00 2001
+From 4ee68b9ea150725dff3d61d7473accc92fe2959e Mon Sep 17 00:00:00 2001
 From: digitalLumberjack <digitallumberjack@gmail.com>
 Date: Mon, 9 Sep 2024 15:20:45 +0200
 Subject: [PATCH 2/3] odroidgoa kmsdrm and rotate cursor
@@ -8,7 +8,7 @@ Subject: [PATCH 2/3] odroidgoa kmsdrm and rotate cursor
  1 file changed, 31 insertions(+), 8 deletions(-)
 
 diff --git a/src/video/kmsdrm/SDL_kmsdrmmouse.c b/src/video/kmsdrm/SDL_kmsdrmmouse.c
-index c58947663..557f098e1 100644
+index c58947663..cafcb429a 100644
 --- a/src/video/kmsdrm/SDL_kmsdrmmouse.c
 +++ b/src/video/kmsdrm/SDL_kmsdrmmouse.c
 @@ -39,6 +39,7 @@ static void KMSDRM_MoveCursor(SDL_Cursor *cursor);
@@ -35,8 +35,8 @@ index c58947663..557f098e1 100644
 -        SDL_memcpy(ready_buffer + (i * bo_stride), src_row, (size_t)4 * curdata->w);
 +        if (odroidgo_rotate) {
 +            for (j = 0; j < curdata->w; j++) {
-+                src_row = ((uint32_t*)curdata->buffer)[i * curdata->w + j];
-+                SDL_memcpy(ready_buffer + ((curdata->w - j + 1) * bo_stride) + i, &src_row, 4);
++                src_row = &((uint8_t*)curdata->buffer)[i * curdata->w + j];
++                SDL_memcpy(ready_buffer + ((curdata->w - j + 1) * bo_stride) + i, src_row, 4);
 +            }
 +        }else {
 +            src_row = &((uint8_t*)curdata->buffer)[i * curdata->w * 4];
@@ -112,5 +112,5 @@ index c58947663..557f098e1 100644
          if (ret) {
              SDL_SetError("drmModeMoveCursor() failed.");
 -- 
-2.43.0
+2.45.2
 
