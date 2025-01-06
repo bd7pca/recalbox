@@ -1,4 +1,4 @@
-From 0973280cb4461abd41454fb4d764c0583fdefc5d Mon Sep 17 00:00:00 2001
+From 8980215afed13f9d4f063f6d480d92a0117559ff Mon Sep 17 00:00:00 2001
 From: digitalLumberjack <digitallumberjack@gmail.com>
 Date: Mon, 9 Sep 2024 15:28:29 +0200
 Subject: [PATCH 3/3] sdl2 libmali patch
@@ -56,5 +56,5 @@ index 4e9109880..20bba897b 100644
          return SDL_SetError("EGL not initialized");
      }
 -- 
-2.43.0
+2.45.2
 
