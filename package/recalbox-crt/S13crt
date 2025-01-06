@@ -269,6 +269,7 @@ function configure_case {
         echo -e "\ncase=rgbhat:1" >> /boot/recalbox-boot.conf
     fi
     # Calling manage.py "" 1 1 0 will uninstall the previous case if installed, and reboot
+    cd /var
     python "/recalbox/system/hardware/case/manage.py" "" 1 1 1
     mount -o remount,rw /boot
 }

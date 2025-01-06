@@ -7,6 +7,7 @@ if test "$1" == "start" ; then
 
   if ! grep -q "^\s*case=.*:1\s*$" /boot/recalbox-boot.conf && ! isCRTLoaded;then
     recallog -s "${INIT_SCRIPT}" -t HARDWARE "Starting hardware detection"
+    cd /var
     python /recalbox/system/hardware/case/manage.py "" 1 1 1
   fi
 
