@@ -17,6 +17,7 @@ if [[ $1 == "start" ]];then
         if [[ $current != "" ]] && [[ "$current" < "$latest" ]]; then
           echo "S01rpieeprom: Upgrading bootloader from ${current} to ${latest}" >> /boot/hardware.log
           rpi-eeprom-update -a
+          echo "The bootloader of your Raspberry Pi has been automatically updated." >> /overlay/.frontend_boot_notif
           mount -o remount,ro /boot
           reboot
         else
