@@ -7,7 +7,7 @@
 
 ClockOSD::ClockOSD(WindowManager& window, Side side)
   : BaseOSD(window, side, false)
-  , mClockFont(Font::get(FONT_SIZE_SMALL, Font::sUbuntuPath))
+  , mClockFont(Font::get(FONT_SIZE_SMALL, Path(FONT_PATH_REGULAR)))
 {
   Vector2f size = mClockFont->sizeText(String(' ').Append(Clock()).Append(' '));
   mClockArea = Rectangle(0, 0, size.x(), size.y());

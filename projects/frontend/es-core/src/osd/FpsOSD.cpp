@@ -10,7 +10,7 @@
 FpsOSD::FpsOSD(WindowManager& window, const Options& options, Side side)
   : BaseOSD(window, side, false)
   , mOptions(options)
-  , mFPSFont(Font::get(FONT_SIZE_SMALL, Font::sUbuntuPath))
+  , mFPSFont(Font::get(FONT_SIZE_SMALL, Path(FONT_PATH_REGULAR)))
   , mFrameStart(0)
   , mFrameTimingComputations(0)
   , mFrameTimingTotal(0)

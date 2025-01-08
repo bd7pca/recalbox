@@ -99,6 +99,12 @@ extern const uint8_t crt__p384x288_png_data[];
 extern const uint16_t crt__p640x480_png_size;
 extern const uint8_t crt__p640x480_png_data[];
 
+extern const uint32_t dejavusanscondensed_ttf_size;
+extern const uint8_t dejavusanscondensed_ttf_data[];
+
+extern const uint32_t droidsansfallback_ttf_size;
+extern const uint8_t droidsansfallback_ttf_data[];
+
 extern const uint16_t f8bitfortressplus_ttf_size;
 extern const uint8_t f8bitfortressplus_ttf_data[];
 
