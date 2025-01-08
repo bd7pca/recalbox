@@ -451,6 +451,9 @@
   </system>
   <system fullname="Sega Megadrive/Genesis" platform="megadrive">
     <bios path="megadrive/bios_MD.bin" md5="45e298905a08f9cfb38fd504cd6dbc84" mandatory="false" core="libretro/genesisplusgx,libretro/genesisplusgxwide" />
+    <bios path="segacd/bios_CD_E.bin" md5="e66fa1dc5820d254611fdcdba0662372" core="libretro/genesisplusgx" />
+    <bios path="segacd/bios_CD_U.bin" md5="2efd74e3232ff260e371b99f84024f7f" core="libretro/genesisplusgx" />
+    <bios path="segacd/bios_CD_J.bin" md5="278a9397d192149e84e820ac621a8edd,bdeb4c47da613946d422d97d98b21cda" core="libretro/genesisplusgx" />
   </system>
   <system fullname="Nintendo Gameboy" platform="gb">
     <bios path="gb/gb_bios.bin" md5="32fbbd84168d3482956eb3c5051637f5" mandatory="false" core="libretro/mgba,libretro/gambatte,libretro/mesen_s" />
