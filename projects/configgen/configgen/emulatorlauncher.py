@@ -169,6 +169,10 @@ def getGenerator(emulator):
         module = __import__("configgen.generators.vpinball.vpinballGenerator", fromlist=["VpinballGenerator"])
         generatorClass = getattr(module, "VpinballGenerator")
         return generatorClass()
+    elif emulator == "pico8":
+        module = __import__("configgen.generators.pico8.pico8Generator", fromlist=["Pico8Generator"])
+        generatorClass = getattr(module, "Pico8Generator")
+        return generatorClass()
     else:
         print("Missing generator for {}".format(emulator))
         raise ValueError
@@ -320,6 +324,7 @@ def config_upgrade(version):
      "moonlight",
      "mupen64plus",
      "oricutron",
+     "pico8",
      "pcsx2",
      "pcsx_rearmed",
      "pisnes",

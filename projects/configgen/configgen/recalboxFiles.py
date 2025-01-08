@@ -47,6 +47,7 @@ recalboxBins =\
     'oricutron'   : '/usr/bin/oricutron/oricutron',
     'pcsx_rearmed': '/usr/bin/pcsx_rearmed',
     'pcsx2'       : '/usr/bin/PCSX2/PCSX2',
+    'pico8'       : '/overlay/emulator/pico8/pico8',
     'pisnes'      : '/usr/bin/pisnes',
     'ppsspp'      : '/usr/bin/PPSSPPSDL',
     'rb5000'      : '/usr/bin/rb5000',
