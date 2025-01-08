@@ -15,4 +15,5 @@ enum class PopupType
   Reboot,    //!< Pending reboot
   Scraper,   //!< Background scraping
   Bluetooth, //!< Bluetooth icon
+  End,       //!< End of enum
 };
