@@ -264,9 +264,10 @@ bool MenuBuilder::AddCustomSubMenu(const ItemDefinition& subMenuItem)
     case MenuContainerType::AdvancedEmulatorOptionsList:
     {
       for(SystemData* system : mProvider.SystemManager().VisibleSystemList())
-        AddSubMenu(subMenuItem, false)->MergeContext(Context())
-                                      .MergeContext(InheritableContext(system))
-                                      .ReplaceParameters(mProvider.SystemNameWithEmulator(system));
+        if (!system->IsVirtual())
+          AddSubMenu(subMenuItem, false)->MergeContext(Context())
+                                        .MergeContext(InheritableContext(system))
+                                        .ReplaceParameters(mProvider.SystemNameWithEmulator(system));
       return true;
     }
     case MenuContainerType::Main:
