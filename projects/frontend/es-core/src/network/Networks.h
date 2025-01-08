@@ -61,6 +61,12 @@ class Networks : public StaticLifeCycleControler<Networks>
      */
     Networks();
 
+    //! Destructor
+    ~Networks() override
+    {
+      Thread::Stop();
+    }
+
     /*!
      * @brief Let the thread scan WIFI hotspots every 10 seconds, until the method is called again with false
      * @param on True to start scanning, false to stop.
