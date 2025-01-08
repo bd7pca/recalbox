@@ -148,6 +148,7 @@ def getGenerator(emulator):
     elif emulator == "vvvvvv":
         module = __import__("configgen.generators.vvvvvv.vvvvvvGenerator", fromlist=["VvvvvvGenerator"])
         generatorClass = getattr(module, "VvvvvvGenerator")
+        return generatorClass()
     elif emulator == "corsixth":
         module = __import__("configgen.generators.corsixth.corsixthGenerator", fromlist=["CorsixTHGenerator"])
         generatorClass = getattr(module, "CorsixTHGenerator")
@@ -155,6 +156,10 @@ def getGenerator(emulator):
     elif emulator == "xemu":
         module = __import__("configgen.generators.xemu.xemuGenerator", fromlist=["XemuGenerator"])
         generatorClass = getattr(module, "XemuGenerator")
+        return generatorClass()
+    elif emulator == "pico8":
+        module = __import__("configgen.generators.pico8.pico8Generator", fromlist=["Pico8Generator"])
+        generatorClass = getattr(module, "Pico8Generator")
         return generatorClass()
     elif emulator == "openlara":
         module = __import__("configgen.generators.openlara.openlaraGenerator", fromlist=["OpenlaraGenerator"])
@@ -315,6 +320,7 @@ def config_upgrade(version):
      "moonlight",
      "mupen64plus",
      "oricutron",
+     "pico8",
      "pcsx2",
      "pcsx_rearmed",
      "pisnes",

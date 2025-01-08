@@ -49,6 +49,7 @@ setup(name='recalbox-configgen',
                 'configgen.generators.sdlpop',
                 'configgen.generators.vvvvvv',
                 'configgen.generators.xemu',
+                'configgen.generators.pico8',
                 'configgen.settings',
                 'configgen.utils'],
       scripts=['emulatorlauncher.py']
