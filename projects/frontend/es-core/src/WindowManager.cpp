@@ -442,11 +442,9 @@ void WindowManager::DoSleep()
 
 void WindowManager::InfoPopupsShrink()
 {
-  int types = 0;
+  int types[(int)PopupType::End] = {};
   for(int i = mInfoPopups.Count(); --i >= 0; )
-    if ((types & (1 << (int)mInfoPopups[i]->Type())) == 0)
-      types |= (1 << (int)mInfoPopups[i]->Type());
-    else
+    if (++types[(int)mInfoPopups[i]->Type()] > 2)
       mInfoPopups.Delete(i);
 
   // Security
