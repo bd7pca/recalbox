@@ -213,6 +213,9 @@ MainRunner::ExitState MainRunner::Run()
       // Alert
       CheckAlert(window, systemManager);
 
+      // Boot notifications (simple info popups)
+      CheckBootNotification(window);
+
       // Enable joystick autopairing
       if(RecalboxConf::Instance().GetAutoPairOnBoot())
         mBTAutopairManager.StartDiscovery();
@@ -506,6 +509,31 @@ void MainRunner::CheckFirstTimeWizard(WindowManager& window)
       }
     }
     RecalboxConf::Instance().SetFirstTimeUse(false);
+  }
+}
+
+void MainRunner::CheckBootNotification(WindowManager& window)
+{
+  Path file(sBootNotification);
+  if (file.Exists())
+  {
+    String lines = Files::LoadFile(file);
+    for (const String& notif : lines.Split("\n"))
+    {
+      if (!notif.empty())
+      {
+        String message = notif;
+        PopupType icon = PopupType::Help;
+        if (String::List notifAndType = notif.Split("|"); notifAndType.size() > 1)
+        {
+          message = notifAndType[1];
+          if (notifAndType[0] == "Warning")
+            icon = PopupType::Warning;
+        }
+        window.InfoPopupAdd(new GuiInfoPopup(window, _S(message), 10, icon));
+      }
+    }
+    (void)file.Delete();
   }
 }
 
