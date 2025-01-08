@@ -33,7 +33,7 @@ class SysInfos : public Thread
     static constexpr int sStorageMask = sStorageSize - 1;
 
     //! Max cpu stored
-    static constexpr int sMaxCPU = 16;
+    static constexpr int sMaxCPU = 100;
 
   public:
     // Sub type
