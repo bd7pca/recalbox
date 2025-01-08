@@ -81,6 +81,8 @@ class MainRunner
     static constexpr const char* sUpgradeFileFlag = "/overlay/.upgrade_success";
     static constexpr const char* sUpgradeFailedFlag = "/overlay/.upgrade_failed";
     static constexpr const char* sUpgradeCorruptedFlag = "/overlay/.upgrade_corrupted";
+    //! Boot message file
+    static constexpr const char* sBootNotification = "/overlay/.frontend_boot_notif";
 
   private:
     //! Power button: Threshold from short to long press, in milisecond
@@ -194,6 +196,14 @@ class MainRunner
      * @param window Main window
      */
     static void CheckFirstTimeWizard(WindowManager& window);
+
+    /*!
+     * @brief Check if there are messages to display in info popups
+     * The message should be raw : "The bootloader has been updated"
+     * or with the Warning icon specifier and a pipe: "Warning|An error occured"
+     * @param window Main window
+     */
+    static void CheckBootNotification(WindowManager& window);
 
     /*!
      * @brief Check Recalbox Lite status and show wizard
