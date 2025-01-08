@@ -5199,3 +5199,7 @@ msgstr ""
 #
 msgid "Show only tate (vertical) games in gamelists."
 msgstr ""
+
+#
+msgid "The bootloader of your Raspberry Pi has been automatically updated."
+msgstr ""
