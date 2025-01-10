@@ -55,15 +55,19 @@ class GameRandomSelector
           mGames = filter != nullptr ?
                    system->MasterRoot().GetFilteredItemsRecursively(filter, false) :
                    system->MasterRoot().GetAllItemsRecursively(false, excludes);
-          // Randomize list
-
           // Initialize randomize
           std::uniform_int_distribution<int> randomizer(0, mGames.Count() - 1);
+          // Randomize list
           for(int i = (int)mGames.Count(); --i >= 0;)
           {
             int j = randomizer(sRandomGenerator);
             mGames.Swap(i, j);
           }
+          // Filter out non displayable games
+          FileData::TopLevelFilter topfilter = FileData::BuildTopLevelFilter();
+          for(int i = (int)mGames.Count(); --i >= 0;)
+            if (!mGames[i]->IsDisplayable(topfilter))
+              mGames.Delete(i);
         }
 
         /*!
