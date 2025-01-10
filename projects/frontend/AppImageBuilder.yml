@@ -8,7 +8,7 @@ script:
   - rm -rf ./AppDir | true
   - rm CMakeCache.txt | true
   - apt update && apt-get install -y libavfilter-dev libavdevice-dev libprocps-dev libsdl2-dev libsdl2-mixer-dev libfreeimage-dev libfreetype6-dev libcurl4-openssl-dev libasound2-dev libgl1-mesa-dev libzip-dev build-essential cmake liblzma-dev | true
-  - cmake . -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
+  - cmake . -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DPISTACHE_BUILD_TESTS=OFF -DFORCE_OPENGL=ON
   - make install DESTDIR=AppDir
   - mkdir -p AppDir/usr/share/icons/hicolor/64x64/apps/
   - cp flutter-mark-square-64.png AppDir/usr/share/icons/hicolor/64x64/apps/
