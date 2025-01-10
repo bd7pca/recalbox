@@ -170,7 +170,7 @@ def getGenerator(emulator):
         generatorClass = getattr(module, "JuliusGenerator")
         return generatorClass()
     elif emulator == "mednafen":
-        module = __import__("configgen.generators.mednafen.MednafenGenerator", fromlist=["MednafenGenerator"])
+        module = __import__("configgen.generators.mednafen.mednafenGenerator", fromlist=["MednafenGenerator"])
         generatorClass = getattr(module, "MednafenGenerator")
         return generatorClass()
     else:

@@ -34,12 +34,9 @@ define SWITCHRES_INSTALL_STAGING_CMDS
 endef
 
 define SWITCHRES_INSTALL_TARGET_CMDS
-	$(INSTALL) -D -m 0644 $(@D)/libswitchres.so.$(SWITCHRES_VERSION) \
-	    $(TARGET_DIR)/usr/lib/libswitchres.so.$(SWITCHRES_VERSION)
-	ln -sf $(TARGET_DIR)/usr/lib/libswitchres.so.$(SWITCHRES_VERSION) \
-	    $(TARGET_DIR)/usr/lib/libswitchres.so.2
-	ln -sf $(TARGET_DIR)/usr/lib/libswitchres.so.2 \
-	    $(TARGET_DIR)/usr/lib/libswitchres.so
+	cp $(@D)/libswitchres.so.$(SWITCHRES_VERSION) $(TARGET_DIR)/usr/lib/
+	ln -sf /usr/lib/libswitchres.so.$(SWITCHRES_VERSION) $(TARGET_DIR)/usr/lib/libswitchres.so.2
+	ln -sf /usr/lib/libswitchres.so.$(SWITCHRES_VERSION) $(TARGET_DIR)/usr/lib/libswitchres.so
 endef
 
 $(eval $(generic-package))

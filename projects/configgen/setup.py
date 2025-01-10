@@ -50,6 +50,7 @@ setup(name='recalbox-configgen',
                 'configgen.generators.vvvvvv',
                 'configgen.generators.xemu',
                 'configgen.generators.pico8',
+                'configgen.generators.mednafen',
                 'configgen.settings',
                 'configgen.utils'],
       scripts=['emulatorlauncher.py']
