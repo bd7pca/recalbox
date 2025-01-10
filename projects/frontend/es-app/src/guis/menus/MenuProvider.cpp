@@ -1546,6 +1546,7 @@ void MenuProvider::MenuSingleChanged(ItemSelectorBase<String>& item, int id, int
       AudioController::Instance().SetDefaultPlayback(value);
       AudioController::Instance().EnableNotification();
       RecalboxConf::Instance().SetAudioOuput(value).Save();
+      break;
     }
     case MenuItemType::Case:
     {

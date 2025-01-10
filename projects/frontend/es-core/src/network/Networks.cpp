@@ -158,7 +158,7 @@ String Networks::IP(Networks::IPVersion ipVersion, Networks::Interfaces interfac
       {
         char ipAsString[INET_ADDRSTRLEN];
         inet_ntop(AF_INET, &((struct sockaddr_in*) ifa->ifa_addr)->sin_addr, ipAsString, INET_ADDRSTRLEN);
-        if (!IsLocalIPv4(ipAsString))
+        if (!IsLoopbackIPv4(ipAsString))
           if ((hasFlag(interfaces, Interfaces::Ethernet) && IsWiredInterface(*ifa)) ||
               (hasFlag(interfaces, Interfaces::Wifi) && IsWifiInterface(*ifa)))
           {
@@ -174,7 +174,7 @@ String Networks::IP(Networks::IPVersion ipVersion, Networks::Interfaces interfac
       {
         char ipAsString[INET6_ADDRSTRLEN];
         inet_ntop(AF_INET6, &((struct sockaddr_in6*) ifa->ifa_addr)->sin6_addr, ipAsString, INET6_ADDRSTRLEN);
-        if (!IsLocalIPv6(ipAsString))
+        if (!IsLoopbackIPv6(ipAsString))
           if ((hasFlag(interfaces, Interfaces::Ethernet) && IsWiredInterface(*ifa)) ||
               (hasFlag(interfaces, Interfaces::Wifi) && IsWifiInterface(*ifa)))
           {
@@ -200,7 +200,7 @@ bool Networks::HasIP(Networks::IPVersion ipVersion, Networks::Interfaces interfa
       {
         char ipAsString[INET_ADDRSTRLEN];
         inet_ntop(AF_INET, &((struct sockaddr_in*) ifa->ifa_addr)->sin_addr, ipAsString, INET_ADDRSTRLEN);
-        if (!IsLocalIPv4(ipAsString))
+        if (!IsLoopbackIPv4(ipAsString))
           if ((hasFlag(interfaces, Interfaces::Ethernet) && IsWiredInterface(*ifa)) ||
               (hasFlag(interfaces, Interfaces::Wifi) && IsWifiInterface(*ifa)))
           {
@@ -216,7 +216,7 @@ bool Networks::HasIP(Networks::IPVersion ipVersion, Networks::Interfaces interfa
       {
         char ipAsString[INET6_ADDRSTRLEN];
         inet_ntop(AF_INET6, &((struct sockaddr_in6*) ifa->ifa_addr)->sin6_addr, ipAsString, INET6_ADDRSTRLEN);
-        if (!IsLocalIPv6(ipAsString))
+        if (!IsLoopbackIPv6(ipAsString))
           if ((hasFlag(interfaces, Interfaces::Ethernet) && IsWiredInterface(*ifa)) ||
               (hasFlag(interfaces, Interfaces::Wifi) && IsWifiInterface(*ifa)))
           {
@@ -230,9 +230,21 @@ bool Networks::HasIP(Networks::IPVersion ipVersion, Networks::Interfaces interfa
   return result;
 }
 
-bool Networks::IsLocalIPv4(const String& ip)
+bool Networks::IsLoopbackIPv4(const String& ip)
 {
   if (ip.StartsWith("127.")) return true;
+  return false;
+}
+
+bool Networks::IsLoopbackIPv6(const String& ip)
+{
+  if (ip == "::1") return true;
+  return false;
+}
+
+bool Networks::IsLocalIPv4(const String& ip)
+{
+  if (IsLoopbackIPv4(ip)) return true;
   if (ip.StartsWith("169.254.")) return true;
   if (ip.StartsWith("10.")) return true;
   if (ip.StartsWith("192.168.")) return true;
@@ -241,7 +253,7 @@ bool Networks::IsLocalIPv4(const String& ip)
 
 bool Networks::IsLocalIPv6(const String& ip)
 {
-  if (ip == "::1") return true;
+  if (IsLoopbackIPv4(ip)) return true;
   if (ip.StartsWith("fe80:")) return true;
   if (ip.StartsWith("fd")) return true;
   return false;
