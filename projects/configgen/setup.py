@@ -48,6 +48,7 @@ setup(name='recalbox-configgen',
                 'configgen.generators.vvvvvv',
                 'configgen.generators.pico8',
                 'configgen.generators.vpinball',
+                'configgen.generators.mednafen',
                 'configgen.settings',
                 'configgen.utils'],
       scripts=['emulatorlauncher.py']
