@@ -212,6 +212,10 @@ class Networks : public StaticLifeCycleControler<Networks>
 
     static bool IsLocalIPv6(const String& ip);
 
+    static bool IsLoopbackIPv4(const String& ip);
+
+    static bool IsLoopbackIPv6(const String& ip);
+
     /*
      * Thread implementation
      */
