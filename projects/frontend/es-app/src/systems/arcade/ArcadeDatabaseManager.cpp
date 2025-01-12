@@ -378,5 +378,22 @@ const ArcadeDatabase* ArcadeDatabaseManager::LookupDatabaseFor(const String& emu
   return nullptr;
 }
 
+void ArcadeDatabaseManager::ReleaseGamesImmediatelyBelongingTo(SystemData* system)
+{
+  // Run through system emulators
+  if (&mSystem == system || system == nullptr)
+    for(int e = mSystem.Descriptor().EmulatorTree().Count(); --e >= 0;)
+    {
+      const EmulatorDescriptor& emulator = mSystem.Descriptor().EmulatorTree().EmulatorAt(e);
+      for (int c = emulator.CoreCount(); --c >= 0;)
+        if (!emulator.CoreFlatDatabase(c).empty())
+          if (String key = String(emulator.Name()).Append('|').Append(emulator.CoreNameAt(c)); mDatabases.contains(key))
+          {
+            delete mDatabases[key];
+            mDatabases.erase(key);
+          }
+    }
+}
+
 
 

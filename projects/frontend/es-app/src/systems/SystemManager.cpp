@@ -9,6 +9,7 @@
 #include "games/classifications/Versions.h"
 #include "utils/hash/Crc32.h"
 #include "games/GameFilesUtils.h"
+#include "IReleaseGamesImmediately.h"
 #include <systems/arcade/ArcadeVirtualSystems.h>
 #include <utils/os/system/ThreadPool.h>
 #include <utils/os/fs/StringMapFile.h>
@@ -1901,4 +1902,16 @@ bool SystemManager::HasVisibleTateGame() const
     if (system->HasTateGame())
       return true;
   return false;
+}
+
+void SystemManager::ReleaseAllGamesFrom(SystemData* system)
+{
+  for(IReleaseGamesImmediately* holder : IReleaseGamesImmediately::RegisteredInterfaces())
+    holder->ReleaseGamesImmediatelyBelongingTo(system);
+}
+
+void SystemManager::ReleaseAllGames()
+{
+  for(IReleaseGamesImmediately* holder : IReleaseGamesImmediately::RegisteredInterfaces())
+    holder->ReleaseAllGamesImmediately();
 }

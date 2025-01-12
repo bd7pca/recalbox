@@ -9,6 +9,7 @@
 #include <scraping/scrapers/ScrapingMethod.h>
 
 class IScraperEngine : private INoCopy
+                     , private IReleaseGamesImmediately
 {
   public:
     /*!
@@ -86,10 +87,25 @@ class IScraperEngine : private INoCopy
     /*!
      * @brief Virtual destructor
      */
-    virtual ~IScraperEngine() = default;
+    ~IScraperEngine() override = default;
 
     /*!
      * @brief Stop notifications (Nullify INotifyScrapeResult)
      */
     virtual void StopNotifications() = 0;
+
+  private:
+    /*
+     * IReleaseGamesImmediately implementation
+     */
+
+    /*!
+     * @brief Implementation must release immediately all FileData* structures and all derivatives
+     */
+    void ReleaseAllGamesImmediately() final { Abort(true); }
+
+    /*!
+     * @brief Implementation must release immediately all FileData* structures and all derivatives
+     */
+    void ReleaseGamesImmediatelyBelongingTo(SystemData* system) final { (void)system; ReleaseAllGamesImmediately(); }
 };

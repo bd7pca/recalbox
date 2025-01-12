@@ -5,6 +5,7 @@
 #include "SystemHasher.h"
 
 SystemHasher::SystemHasher()
+  : mAbort(false)
 {
   Thread::Start("Hasher");
 }
@@ -35,7 +36,7 @@ void SystemHasher::CheckMissingHashes(SystemData& system)
 
       void Parse(FileData& game) override
       {
-        if (!mHasher.IsRunning()) return;
+        if (!mHasher.IsRunning() || mHasher.IsAborting()) return;
         if (game.IsGame())
           if (game.Metadata().RomCrc32() == 0)
           {
@@ -53,7 +54,9 @@ void SystemHasher::CheckMissingHashes(SystemData& system)
     if (system.Descriptor().HasNetPlayCores())
     {
       DateTime start;
+      mHashLocker.Lock();
       system.MasterRoot().ParseAllItems(missingHashes);
+      mHashLocker.UnLock();
       if (missingHashes.MissingHashesFound())
       { LOG(LogInfo) << "[SystemHasher] Calculated " << missingHashes.HashCount() << " missing hashes of " << system.FullName() << ". Took " << (DateTime() - start).TotalMilliseconds() << "ms."; }
     }
@@ -98,5 +101,35 @@ void SystemHasher::Push(SystemData* system)
 void SystemHasher::MustQuit()
 {
   Thread::Stop();
+}
+
+void SystemHasher::ReleaseAllGamesImmediately()
+{
+  // Start aborption
+  mAbort = true;
+  // Wait for hashing to terminate
+  mHashLocker.Lock();
+  mHashLocker.UnLock();
+  // Trash queue contents
+  mLocker.Lock();
+  mQueue.Clear();
+  mLocker.UnLock();
+  // End aborption
+  mAbort = false;
+}
+
+void SystemHasher::ReleaseGamesImmediatelyBelongingTo(SystemData* system)
+{
+  // Start aborption - regadgless of what system we are curently hashing
+  mAbort = true;
+  // Wait for hashing to terminate
+  mHashLocker.Lock();
+  mHashLocker.UnLock();
+  // Trash system from the queue
+  mLocker.Lock();
+  mQueue.Pop(system);
+  mLocker.UnLock();
+  // End aborption
+  mAbort = false;
 }
 

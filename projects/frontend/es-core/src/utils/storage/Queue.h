@@ -100,7 +100,7 @@ template<typename T> class Queue : private Allocator
       }
     }
 
-    void Push(const T item)
+    void Push(const T& item)
     {
       if (FreeSpace() < 2) Grow();
       __GET(mIn) = item;
@@ -156,22 +156,20 @@ template<typename T> class Queue : private Allocator
       return Result;
     }
 
-    T Pop(T thisone)
+    T Pop(T& thisone)
     {
       if (mIn > mOut)
       {
         for (int Out = mOut; Out < mIn; Out++)
           if (__GET(Out) == thisone) return PopAt(Out - mOut);
-        return false;
       }
       for(int Out = Capacity(); --Out >= mOut; )
         if (__GET(Out) == thisone) return PopAt(Out - mOut);
       for(int Out = mIn; --Out >= 0; )
         if (__GET(Out) == thisone) return PopAt(Capacity() - mOut + Out);
-      return false;
     }
 
-    bool Contains(const T thisone) const
+    bool Contains(const T& thisone) const
     {
       if (mIn >= mOut)
       {

@@ -15,7 +15,9 @@
 #include <themes/MenuThemeData.h>
 #include "systems/SystemManager.h"
 
-class GuiSearch : public Gui, public IGuiArcadeVirtualKeyboardInterface
+class GuiSearch : public Gui
+                , public IGuiArcadeVirtualKeyboardInterface
+                , private IReleaseGamesImmediately
 {
   public:
     GuiSearch(WindowManager& window, SystemManager& systemManager, SystemData* system);
@@ -101,6 +103,20 @@ class GuiSearch : public Gui, public IGuiArcadeVirtualKeyboardInterface
      * @brief Called when the edited text is cancelled.
      */
     void ArcadeVirtualKeyboardCanceled(GuiArcadeVirtualKeyboard& vk) final;
+
+    /*
+     * IReleaseGamesImmediately implementation
+     */
+
+    /*!
+     * @brief Implementation must release immediately all FileData* structures and all derivatives
+     */
+    void ReleaseAllGamesImmediately() final { Close(); }
+
+    /*!
+     * @brief Implementation must release immediately all FileData* structures and all derivatives
+     */
+    void ReleaseGamesImmediatelyBelongingTo(SystemData* system) final { (void)system; ReleaseAllGamesImmediately(); }
 };
 
 

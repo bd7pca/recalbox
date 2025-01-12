@@ -183,6 +183,17 @@ class SystemManager : private INoCopy // No copy allowed
     void InitializeMountPoints();
 
     /*!
+     * @brief Release all FileData* structure immediately
+     */
+    void ReleaseAllGames();
+
+    /*!
+     * @brief Release all FileData* structures belonging to one of the given systems immediately
+     * @param systems System list
+     */
+    void ReleaseAllGamesFrom(SystemData* system);
+
+    /*!
      * @brief Get valid rom source for the given system descriptor
      * @param systemDescriptor System descriptor
      * @return Rom source folders and associated RW/RO states
