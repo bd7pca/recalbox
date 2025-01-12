@@ -79,6 +79,8 @@ as release notes for end user on a Recalbox upgrade.
 - Add new core : libretro-mame0274
   - Support Hiscore
   - Acces to service mode for rgb jamma
+- Gamelist updates no longer require to relaunch the frontend
+- Initial system loading removes deleted files from gamelists
 
 ### Fixes
 - Fix hidden and/or empty being shown after some user operations

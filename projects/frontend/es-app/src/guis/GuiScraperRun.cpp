@@ -20,6 +20,14 @@ void GuiScraperRun::CreateOrShow(WindowManager& window, SystemManager& systemMan
     window.pushGui(sInstance = new GuiScraperRun(window, systemManager, systems, method, freezer, lowResolution));
 }
 
+void GuiScraperRun::CreateOrShow(WindowManager& window, SystemManager& systemManager, FileData::List& games, ScrapingMethod method, IScraperEngineFreezer* freezer, bool lowResolution)
+{
+  if (IsRunning())
+    Show(window);
+  else
+    window.pushGui(sInstance = new GuiScraperRun(window, systemManager, games, method, freezer, lowResolution));
+}
+
 void GuiScraperRun::Show(WindowManager& window)
 {
   if (sInstance != nullptr)
@@ -59,42 +67,39 @@ void GuiScraperRun::TerminateGui()
   sInstance = nullptr;
 }
 
-GuiScraperRun::GuiScraperRun(WindowManager& window, SystemManager& systemManager, const SystemManager::List& systems, ScrapingMethod method, IScraperEngineFreezer* freezer, bool lowResolution)
+GuiScraperRun::GuiScraperRun(WindowManager& window, SystemManager& systemManager, bool lowResolution)
   :	Gui(window)
   , mSystemManager(systemManager)
   , mResult(ScrapeResult::NotScraped)
   , mTimeReference(0)
-  , mSearchQueue(systems)
   , mBackground(window, Path(":/frame.png"))
   , mGrid(window, Vector2i(1, 8))
   , mLowResolution(lowResolution)
   , mPopup(window)
 {
   const MenuThemeData& menuTheme = ThemeManager::Instance().Menu();
-	
-	mBackground.setImagePath(menuTheme.Background().path);
-	mBackground.setCenterColor(menuTheme.Background().color);
-	mBackground.setEdgeColor(menuTheme.Background().color);
-	
-	assert(!mSearchQueue.Empty());
 
-	addChild(&mBackground);
-	addChild(&mGrid);
+  mBackground.setImagePath(menuTheme.Background().path);
+  mBackground.setCenterColor(menuTheme.Background().color);
+  mBackground.setEdgeColor(menuTheme.Background().color);
 
-	mIsProcessing = true;
+  addChild(&mBackground);
+  addChild(&mGrid);
 
-	// set up grid
-	mTitle = std::make_shared<TextComponent>(mWindow, _("SCRAPING IN PROGRESS"), lowResolution ? menuTheme.Text().font : menuTheme.Title().font, menuTheme.Title().color, TextAlignment::Center);
-	mGrid.setEntry(mTitle, Vector2i(0, 0), false, true);
+  mIsProcessing = true;
+
+  // set up grid
+  mTitle = std::make_shared<TextComponent>(mWindow, _("SCRAPING IN PROGRESS"), lowResolution ? menuTheme.Text().font : menuTheme.Title().font, menuTheme.Title().color, TextAlignment::Center);
+  mGrid.setEntry(mTitle, Vector2i(0, 0), false, true);
 
   mSystem = std::make_shared<TextComponent>(mWindow, _("SYSTEM"), menuTheme.Text().font, menuTheme.Text().color, TextAlignment::Center);
-	mGrid.setEntry(mSystem, Vector2i(0, 1), false, true);
+  mGrid.setEntry(mSystem, Vector2i(0, 1), false, true);
 
-	mSubtitle = std::make_shared<TextComponent>(mWindow, "", menuTheme.Footer().font, menuTheme.Footer().color, TextAlignment::Center);
-	mGrid.setEntry(mSubtitle, Vector2i(0, 2), false, true);
+  mSubtitle = std::make_shared<TextComponent>(mWindow, "", menuTheme.Footer().font, menuTheme.Footer().color, TextAlignment::Center);
+  mGrid.setEntry(mSubtitle, Vector2i(0, 2), false, true);
 
-	mSearchComp = std::make_shared<ScraperSearchComponent>(mWindow,lowResolution);
-	mGrid.setEntry(mSearchComp, Vector2i(0, 3), false, true);
+  mSearchComp = std::make_shared<ScraperSearchComponent>(mWindow,lowResolution);
+  mGrid.setEntry(mSearchComp, Vector2i(0, 3), false, true);
 
   // Progress bar
   mProgressGrid = std::make_shared<ComponentGrid>(mWindow, Vector2i(3, 3));
@@ -117,25 +122,37 @@ GuiScraperRun::GuiScraperRun(WindowManager& window, SystemManager& systemManager
     mGrid.setEntry(mDatabaseMessage, Vector2i(0, 6), false, true);
 
   std::vector<std::shared_ptr<ButtonComponent>> buttons
-  {
-    mButton = std::make_shared<ButtonComponent>(mWindow, _("STOP"), _("stop (progress saved)"), std::bind( &GuiScraperRun::TerminateScraping, this)),
-    mRunInBgButton = std::make_shared<ButtonComponent>(mWindow, _("RUN IN BACKGROUND"), _("RUN IN BACKGROUND"), [this] { GuiScraperRun::Hide(mWindow); })
-  };
-	mButtonGrid = MenuComponent::MakeButtonGrid(mWindow, buttons);
-	mGrid.setEntry(mButtonGrid, Vector2i(0, 7), true, false);
+    {
+      mButton = std::make_shared<ButtonComponent>(mWindow, _("STOP"), _("stop (progress saved)"), std::bind( &GuiScraperRun::TerminateScraping, this)),
+      mRunInBgButton = std::make_shared<ButtonComponent>(mWindow, _("RUN IN BACKGROUND"), _("RUN IN BACKGROUND"), [this] { GuiScraperRun::Hide(mWindow); })
+    };
+  mButtonGrid = MenuComponent::MakeButtonGrid(mWindow, buttons);
+  mGrid.setEntry(mButtonGrid, Vector2i(0, 7), true, false);
 
-	setSize(Renderer::Instance().DisplayWidthAsFloat() * 0.95f, Renderer::Instance().DisplayHeightAsFloat() * (lowResolution ? 0.78f : 0.849f));
-	setPosition((Renderer::Instance().DisplayWidthAsFloat() - mSize.x()) / 2, (Renderer::Instance().DisplayHeightAsFloat() - mSize.y()) / 2);
+  setSize(Renderer::Instance().DisplayWidthAsFloat() * 0.95f, Renderer::Instance().DisplayHeightAsFloat() * (lowResolution ? 0.78f : 0.849f));
+  setPosition((Renderer::Instance().DisplayWidthAsFloat() - mSize.x()) / 2, (Renderer::Instance().DisplayHeightAsFloat() - mSize.y()) / 2);
 
-	// Final report component
+  // Final report component
   mFinalReport = std::make_shared<TextComponent>(mWindow, _("subtitle text"), menuTheme.Footer().font, menuTheme.Text().color, TextAlignment::Center);
 
   // Scripts
   NotificationManager::Instance().Notify(Notification::ScrapStart);
+}
 
+GuiScraperRun::GuiScraperRun(WindowManager& window, SystemManager& systemManager, const SystemManager::List& systems, ScrapingMethod method, IScraperEngineFreezer* freezer, bool lowResolution)
+  : GuiScraperRun(window, systemManager, lowResolution)
+{
   // Create scraper and run!
 	mScraper = ScraperFactory::Instance().GetScraper(RecalboxConf::Instance().GetScraperSource(), freezer);
 	mScraper->RunOn(method, systems, this, RecalboxSystem::GetMinimumFreeSpaceOnSharePartition());
+}
+
+GuiScraperRun::GuiScraperRun(WindowManager& window, SystemManager& systemManager, FileData::List& games, ScrapingMethod method, IScraperEngineFreezer* freezer, bool lowResolution)
+  : GuiScraperRun(window, systemManager, lowResolution)
+{
+  // Create scraper and run!
+  mScraper = ScraperFactory::Instance().GetScraper(RecalboxConf::Instance().GetScraperSource(), freezer);
+  mScraper->RunOn(method, games, this, RecalboxSystem::GetMinimumFreeSpaceOnSharePartition());
 }
 
 void GuiScraperRun::onSizeChanged()

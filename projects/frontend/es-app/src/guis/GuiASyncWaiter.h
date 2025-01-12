@@ -23,13 +23,15 @@ class GuiASyncWaiter : public Gui
     {
       // Configure animation
       mBusyAnim.setSize(Renderer::Instance().DisplayWidthAsFloat(), Renderer::Instance().DisplayHeightAsFloat());
-      mBusyAnim.setText(message);
+      mBusyAnim.SetText(message);
       mProgress.setSize(Renderer::Instance().DisplayWidthAsFloat() / 2, Renderer::Instance().DisplayHeightAsFloat() / 40);
       mProgress.setPosition(Renderer::Instance().DisplayWidthAsFloat() / 4, (Renderer::Instance().DisplayHeightAsFloat() + mBusyAnim.RealHeight()) / 2 + 4);
       mProgress.setCurrentValue(0);
     }
 
-    void SetProgressText(const String& text) { mBusyAnim.setText(text); }
+    void SetProgressText(const String& text) { mBusyAnim.SetText(text); }
+
+    void SetSubText(const String& text) { mBusyAnim.SetSecondaryText(text); }
 
     void SetProgress(int progress) { mProgress.setCurrentValue(progress); mShown = true; }
 
