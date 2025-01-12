@@ -49,5 +49,7 @@ setup(name='recalbox-configgen',
                 'configgen.generators.mednafen',
                 'configgen.settings',
                 'configgen.utils'],
-      scripts=['emulatorlauncher.py']
+      scripts=['emulatorlauncher.py'],
+      package_data={'': ['*.j2']},
+      include_package_data=True
       )
