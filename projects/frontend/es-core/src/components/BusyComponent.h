@@ -10,36 +10,46 @@ class AnimatedImageComponent;
 
 class BusyComponent : public Component
 {
-public:
-	explicit BusyComponent(WindowManager&window);
-	~BusyComponent() override = default;
+  public:
+    explicit BusyComponent(WindowManager&window);
+    ~BusyComponent() override = default;
 
-	void onSizeChanged() override;
-	void setText(String txt);
-  String getText();
+    void onSizeChanged() override;
+    String getText();
 
-	void Render(const Transform4x4f& parentTrans) override;
+    void Render(const Transform4x4f& parentTrans) override;
 
-	float RealWidth() const { return mBackground.getSize().x(); }
-  float RealHeight() const { return mBackground.getSize().y(); }
+    [[nodiscard]] float RealWidth() const { return mBackground.getSize().x(); }
+    [[nodiscard]] float RealHeight() const { return mBackground.getSize().y(); }
 
-  void Enable(bool enable) { mEnabled = enable; }
+    void Enable(bool enable) { mEnabled = enable; }
 
-  void SetFont(std::shared_ptr<Font> font)
-  {
-    mText->setFont(font);
-    onSizeChanged();
-  }
+    void SetFont(std::shared_ptr<Font> font)
+    {
+      mText->setFont(font);
+      onSizeChanged();
+    }
 
-private:
-	NinePatchComponent mBackground;
-	ComponentGrid mGrid;
+    /*!
+     * @brief Set main text
+     * @param txt Text to set
+     */
+    void SetText(const String& txt, bool keepHighestWidth = false);
+    void SetSecondaryText(const String& txt);
 
-	std::shared_ptr<AnimatedImageComponent> mAnimation;
-	std::shared_ptr<TextComponent> mText;
+  private:
+    NinePatchComponent mBackground;
+    ComponentGrid mGrid;
 
-	Mutex mMutex;
-	bool mThreadMessagechanged;
-	String threadMessage;
-  bool mEnabled;
+    std::shared_ptr<AnimatedImageComponent> mAnimation;
+    std::shared_ptr<TextComponent> mText;
+    std::shared_ptr<TextComponent> mSubText;
+
+    Mutex mMutex;
+    String mThreadMessage;
+    String mThreadMessage2;
+    float mHighestWidth;
+    bool mThreadMessagechanged;
+    bool mEnabled;
+    bool mKeepHighestWidth;
 };

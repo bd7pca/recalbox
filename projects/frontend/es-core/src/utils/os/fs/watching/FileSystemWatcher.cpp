@@ -8,16 +8,11 @@
 #include <cstring>
 
 FileSystemWatcher::FileSystemWatcher()
-  : mEventBuffer(),
-    mEventQueue(),
-    mDirectorieMap(),
-    mEpollEvents(),
-    mInotifyEpollEvent(),
-    mEventMask(EventType::All),
-    mInotifyFd(0),
-    mEpollFd(0),
-    mPipeReadIdx(0),
-    mPipeWriteIdx(1)
+  : mEventBuffer()
+  , mEpollEvents{}
+  , mInotifyEpollEvent()
+  , mInotifyFd(0)
+  , mEpollFd(0)
 {
   mInotifyFd = inotify_init1(IN_NONBLOCK);
   if (mInotifyFd == -1)
@@ -35,6 +30,8 @@ FileSystemWatcher::FileSystemWatcher()
 
 FileSystemWatcher::~FileSystemWatcher()
 {
+  Pause();
+
   epoll_ctl(mEpollFd, EPOLL_CTL_DEL, mInotifyFd, nullptr);
 
   if (close(mInotifyFd) != 0)
@@ -44,50 +41,68 @@ FileSystemWatcher::~FileSystemWatcher()
   { LOG(LogError) << "[FileWatcher] Error closing poll fd."; }
 }
 
-void FileSystemWatcher::WatchDirectoryRecursively(const Path& path)
+void FileSystemWatcher::WatchDirectoryRecursively(const Path& path, EventType events)
 {
   if (path.Exists())
   {
-    WatchFile(path);
+    WatchFile(path, events);
     if (path.IsDirectory())
     {
       Path::PathList list = path.GetDirectoryContent();
       for (const Path& p : list)
-        WatchDirectoryRecursively(p);
+        WatchDirectoryRecursively(p, events);
     }
   }
   else { LOG(LogError) << "[FileWatcher] Can´t watch Path! Path does not exist. Path: " + path.ToString(); }
 }
 
-void FileSystemWatcher::WatchFile(const Path& file)
+void FileSystemWatcher::WatchFile(const Path& file, EventType events)
 {
   if (file.Exists())
   {
-    int wd = inotify_add_watch(mInotifyFd, file.ToChars(), (int)mEventMask);
-
-    if (wd == -1)
+    Mutex::AutoLock locker(mGuardian);
+    if (!mPathToHandle.contains(file))
     {
-      int Error = errno;
-      if (Error == 28)
-      { LOG(LogError) << "[FileWatcher] Failed to watch! " << strerror(Error) << ". Please increase number of watches in \"/proc/sys/fs/inotify/max_user_watches\"."; }
+      int wd = inotify_add_watch(mInotifyFd, file.ToChars(), (int) events);
 
-      { LOG(LogError) << "[FileWatcher] Failed to watch! " << strerror(Error) << ". Path: " << file.ToString(); }
+      if (wd == -1)
+      {
+        int Error = errno;
+        if (Error == 28) { LOG(LogError) << "[FileWatcher] Failed to watch! " << strerror(Error) << ". Please increase number of watches in \"/proc/sys/fs/inotify/max_user_watches\"."; }
+        { LOG(LogError) << "[FileWatcher] Failed to watch! " << strerror(Error) << ". Path: " << file.ToString(); }
+      }
+      mHandleToPath.insert(wd, file);
+      mPathToHandle.insert(file, wd);
+      if (!mPathToEvents.contains(file)) // On resume, mPathtoEvents is already filled, do not modify
+        mPathToEvents.insert(file, events);
     }
-    mDirectorieMap.insert({wd, file });
   }
   else { LOG(LogError) << "[FileWatcher] Can´t watch Path! Path does not exist. Path: " << file.ToString(); }
 }
 
+bool FileSystemWatcher::RemoveWatch(const Path& path)
+{
+  {
+    Mutex::AutoLock locker(mGuardian);
+    if (int handle = PathToHandle(path); handle >= 0)
+    {
+      inotify_rm_watch(mInotifyFd, handle);
+      mHandleToPath.erase(handle);
+      mPathToHandle.erase(path);
+      mPathToEvents.erase(path);
+      return true;
+    }
+  }
+  { LOG(LogWarning) << "[FileWatcher] Can´t unwatch Path! Path was not watched. Path: " << path.ToString(); }
+  return false;
+}
+
 bool FileSystemWatcher::GetNextEvent(FileSystemEvent& fsevent)
 {
-  std::vector<FileSystemEvent> newEvents;
-
-  int length = (int)readEventsIntoBuffer();
+  Mutex::AutoLock locker(mGuardian);
+  int length = ReadEventsIntoBuffer();
   if (length != 0)
-  {
-    readEventsFromBuffer(length, newEvents);
-    filterEvents(newEvents);
-  }
+    ReadEventsFromBuffer(length, mEventQueue);
 
   if (!mEventQueue.empty())
   {
@@ -98,28 +113,24 @@ bool FileSystemWatcher::GetNextEvent(FileSystemEvent& fsevent)
   return false;
 }
 
-ssize_t FileSystemWatcher::readEventsIntoBuffer()
+int FileSystemWatcher::ReadEventsIntoBuffer()
 {
   ssize_t length = 0;
   int timeout = 0;
   int nFdsReady = epoll_wait(mEpollFd, mEpollEvents, MAX_EPOLL_EVENTS, timeout);
 
-  if (nFdsReady == -1)
-    return length;
+  if (nFdsReady == -1) return 0;
 
-  for (int n = 0; n < nFdsReady; ++n)
+  for (int n = nFdsReady; --n >= 0; )
   {
-    //if (mEpollEvents[n].data.fd == mStopPipeFd[mPipeReadIdx]) break;
-
     length = read(mEpollEvents[n].data.fd, mEventBuffer, sizeof(mEventBuffer));
-    if (length == -1 && errno == EINTR)
-      break;
+    if (length == -1 && errno == EINTR) break;
   }
 
-  return length;
+  return (int)length;
 }
 
-void FileSystemWatcher::readEventsFromBuffer(int length, std::vector<FileSystemEvent>& events)
+void FileSystemWatcher::ReadEventsFromBuffer(int length, std::queue<FileSystemEvent>& to)
 {
   int i = 0;
   while (i < length)
@@ -129,27 +140,41 @@ void FileSystemWatcher::readEventsFromBuffer(int length, std::vector<FileSystemE
     if ((event->mask & IN_IGNORED) != 0u)
     {
       i += (int)(EVENT_SIZE + event->len);
-      mDirectorieMap.erase(event->wd);
+      mPathToHandle.erase(HandleToPath(event->wd));
+      mHandleToPath.erase(event->wd);
       continue;
     }
 
-    Path path = wdToPath(event->wd) / String(event->len != 0 ? event->name : "");
+    Path path = HandleToPath(event->wd) / String(event->len != 0 ? event->name : "");
     if (!path.IsEmpty())
     {
-      if (path.IsDirectory())
-        event->mask |= IN_ISDIR;
-      FileSystemEvent fsEvent(event->wd, (EventType) event->mask, path, DateTime());
-
-      if (!fsEvent.mPath.IsEmpty())
-        events.push_back(fsEvent); // else Event is not complete --> ignore
+      if (path.IsDirectory()) event->mask |= IN_ISDIR;
+      to.push(FileSystemEvent(event->wd, (EventType) event->mask, path, DateTime()));
     }
     i += (int)(EVENT_SIZE + event->len);
   }
 }
 
-void FileSystemWatcher::filterEvents(std::vector<FileSystemEvent>& events)
+void FileSystemWatcher::Pause()
 {
-  for (const FileSystemEvent& currentEvent : events)
-    mEventQueue.push(currentEvent);
+  Mutex::AutoLock locker(mGuardian);
+  for(const auto& it : mHandleToPath)
+    inotify_rm_watch(mInotifyFd, it.first);
+  mPathToHandle.clear();
+  mHandleToPath.clear();
+}
+
+void FileSystemWatcher::Resume()
+{
+  Mutex::AutoLock locker(mGuardian);
+  for(const auto& it : mPathToEvents)
+    WatchFile(it.first, it.second);
+}
+
+void FileSystemWatcher::RemoveAllWatches()
+{
+  Mutex::AutoLock locker(mGuardian);
+  Pause();
+  mPathToEvents.clear();
 }
 

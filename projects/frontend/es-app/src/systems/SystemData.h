@@ -20,6 +20,11 @@ class SystemData : private INoCopy
                  , public SecuredFile::IValidationInterface
 {
   public:
+    //! Gamelist filename
+    static String sGameListName;
+    //! User Gamelist filename
+    static String sUserGameListName;
+
     //! Dynamic visibility function type
     typedef std::function<bool()> DynamicVisibilityType;
     //! Dynamic belonging function type
@@ -46,6 +51,9 @@ class SystemData : private INoCopy
     //! Parent manager
     SystemManager& mSystemManager;
 
+    //! File watcher
+    FileSystemWatcher mFileWatcher;
+
     //! Descriptor
     SystemDescriptor mDescriptor;
     //! Root folders - Children are top level visible game/folder of the system
@@ -66,12 +74,25 @@ class SystemData : private INoCopy
     DynamicBelongingType mShouldBelongToMe;
 
     /*!
+     * @brief Lookup all folder and add them to the watcher so than any
+     * alteration of rom folder will be caught
+     */
+    void WatchAllRomFolders();
+
+    /*!
+     * @brief Watch all gamelist and user data so that any modification will be caught
+     */
+    void WatchAllGamelists();
+
+    /*!
      * @brief Populate the system using all available folder/games by gathering recursively
      * all files mathing the extension list
      * @param folder Root folder to recurse in
+     * @param doppelgangerWatcher Doppleganger map to avoid adding a game twice
+     * @param scanInterface Callback scan interface
      * @param doppelgangerWatcher full path map to avoid adding a game more than once
      */
-    void populateFolder(RootFolderData& folder, FileData::StringMap& doppelgangerWatcher);
+    void ScanStorageFolder(RootFolderData& folder, FileData::StringMap& doppelgangerWatcher, ISystemScan* scanInterface);
 
     /*!
      * @brief Private constructor, called from SystemManager - Regular systems only
@@ -79,7 +100,7 @@ class SystemData : private INoCopy
      * @param systemDescriptor system descriptor
      * @param properties System properties
      */
-    SystemData(SystemManager& systemManager, const SystemDescriptor& systemDescriptor, DynamicVisibilityType visibility, DynamicBelongingType belonging, Properties properties);
+    SystemData(SystemManager& systemManager, const SystemDescriptor& systemDescriptor, const DynamicVisibilityType& visibility, const DynamicBelongingType& belonging, Properties properties);
 
     /*!
      * @brief Private constructor, called from SystemManager - Virtual systems  only
@@ -90,7 +111,7 @@ class SystemData : private INoCopy
      * @param virtualType Virtual type
      * @param fixedSort Fixed sort for system that have a forced fixed sort in properties
      */
-    SystemData(SystemManager& systemManager, const SystemDescriptor& systemDescriptor, DynamicVisibilityType visibility, DynamicBelongingType belonging, Properties properties, MetadataType sensitivity, VirtualSystemType virtualType, FileSorts::Sorts fixedSort = FileSorts::Sorts::FileNameAscending);
+    SystemData(SystemManager& systemManager, const SystemDescriptor& systemDescriptor, const DynamicVisibilityType& visibility, const DynamicBelongingType& belonging, Properties properties, MetadataType sensitivity, VirtualSystemType virtualType, FileSorts::Sorts fixedSort = FileSorts::Sorts::FileNameAscending);
 
     /*!
      * @brief Lookup an existing game entry (or create it) in the current system.
@@ -108,14 +129,14 @@ class SystemData : private INoCopy
      * @param doppelgangerWatcher Maps to avoid duplicate entries
      * @param forceCheckFile True to force to check if file exists
      */
-    void ParseGamelistXml(RootFolderData& root, FileData::StringMap& doppelgangerWatcher, bool forceCheckFile);
+    void ParseGamelistXml(RootFolderData& root, FileData::StringMap& doppelgangerWatcher);
 
     /*!
      * @brief Load extra userdata
      * @param root Root rom folder
      * @param gameUserDataMap Output map gamepath=userdata
      */
-    void ParseGamelistUserDataXml(RootFolderData& root, HashMap<String, String>& gameUserDataMap);
+    void ParseGamelistUserDataXml(RootFolderData& root, HashMap<String, String>& gameUserDataMap) const;
 
     /*!
      * @brief Get root folder of the given type
@@ -149,7 +170,39 @@ class SystemData : private INoCopy
      */
     RootFolderData& LookupOrCreateRootFolder(const Path& startpath, RootFolderData::Ownership childownership, RootFolderData::Types type);
 
+    /*!
+     * @brief Watch file moves in the given folder
+     * @param path Path to watch
+     */
+    void AddRomFolderWatch(const Path& path);
+
+    /*!
+     * @brief Watch gamelist alterations
+     * @param path Gamelist Path to watch
+     */
+    void AddGamelistWatch(const Path& path);
+
   public:
+    /*!
+     * @brief Auto pause watcher, when doing file operations
+     */
+    class PausedWatcher
+    {
+      public:
+        //! Constructor
+        explicit PausedWatcher(SystemData& system) : mSystem(system) { system.mFileWatcher.Pause(); }
+        //! Destructor
+        ~PausedWatcher() { mSystem.mFileWatcher.Resume(); }
+      private:
+        SystemData& mSystem; //!< Related system
+    };
+
+    //! Pause all file watches
+    void PauseFileWatcher() { mFileWatcher.Pause(); }
+
+    //! Resume previously paused file watches
+    void ResumeFileWatcher() { mFileWatcher.Resume(); }
+
     //! Load arcade databases
     void LoadArcadeDatabase() { mArcadeDatabases.LoadDatabases(); }
 

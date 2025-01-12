@@ -6,6 +6,7 @@
 #include "IParser.h"
 #include "FileSorts.h"
 #include <random>
+#include <systems/ISystemScan.h>
 
 class FolderData : public FileData
 {
@@ -316,7 +317,7 @@ class FolderData : public FileData
      * @param systemData System to attach to
      * @param doppelgangerWatcher Map used to check duplicate games
      */
-    void PopulateRecursiveFolder(RootFolderData& root, const String& filteredExtensions, const String& ignoreList, FileData::StringMap& doppelgangerWatcher);
+    void PopulateRecursiveFolder(RootFolderData& root, const String& filteredExtensions, const String& ignoreList, FileData::StringMap& doppelgangerWatcher, ISystemScan* scanInterface);
 
     /*!
      * Get next favorite game, starting from the reference entry
@@ -571,6 +572,25 @@ class FolderData : public FileData
      * @return True if the folder is "dirty"
      */
     [[nodiscard]] bool IsDirty() const;
+
+    /*!
+     * @brief Remove all invalidated file and folder
+     * Allow to soft-delete games & folder that have not been validated during the last storage scan
+     * @return total number of game removed (not folders !)
+     */
+    int RemoveInvalids(ISystemScan* interface);
+
+    /*!
+     * @brief Invalidate all games & folder
+     * Used before storage rescan
+     */
+    void InvalidateAll();
+
+    /*!
+     * @brief Validate all games & folder
+     * Used before gamelist rescan
+     */
+    void ValidateAll();
 
     /*!
      * @brief Rebuild a complete map path/FileData recursively

@@ -20,6 +20,18 @@ bool TheGameDBEngine::RunOn(ScrapingMethod method, const SystemManager::List& sy
   return false;
 }
 
+
+bool TheGameDBEngine::RunOn(ScrapingMethod method, FileData::List& games, INotifyScrapeResult* notifyTarget,
+                            long long int diskMinimumFree)
+{
+  (void)method;
+  (void)games;
+  (void)notifyTarget;
+  (void)diskMinimumFree;
+
+  return false;
+}
+
 bool TheGameDBEngine::RunOn(ScrapingMethod method, FileData& singleGame, INotifyScrapeResult* notifyTarget,
                             long long diskMinimumFree)
 {

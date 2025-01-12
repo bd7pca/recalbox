@@ -41,7 +41,9 @@
 #include "netplay/DefaultPasswords.h"
 #include "utils/SectionFile.h"
 #include "MenuSearchLicenceSelector.h"
+#include "guis/menus/modaltasks/MenuModalRefreshGamelist.h"
 #include "guis/menus/modaltasks/MenuModalUpdateCheck.h"
+#include "guis/menus/modaltasks/MenuModalRescanRoms.h"
 #include <systems/SystemManager.h>
 #include <guis/menus/base/ItemAction.h>
 #include <guis/menus/base/ItemSwitch.h>
@@ -429,9 +431,11 @@ void MenuProvider::MenuActionTriggered(ItemAction& item, int id)
     case MenuItemType::UpdateGamelists:
     {
       if (item.Context().HasSystem())
-        mWindow.pushGui(new GuiMsgBox(mWindow, (_F(_("REALLY UPDATE {0}'S GAME LIST ?")) / item.Context().System()->FullName()).ToString(), _("YES"), [] { MainRunner::RequestQuit(MainRunner::ExitState::Relaunch, true); }, _("NO"), nullptr));
+        mWindow.pushGui(new GuiMsgBox(mWindow, (_F(_("REALLY UPDATE {0}'S GAME LIST ?")) / item.Context().System()->FullName()).ToString(), _("YES"), [this, &item] {
+          MenuModalRescanRoms::CreateRescanRomsTask(mWindow, mSystemManager, {item.Context().System()}); }, _("NO"), nullptr));
       else
-        mWindow.pushGui(new GuiMsgBox(mWindow, _("REALLY UPDATE ALL GAME LISTS ?\n\nIT MAY TAKE A LONG TIME DEPENDING OF YOUR STORAGE SPEED AND THE NUMBER OF GAMES."), _("YES"), [] { MainRunner::RequestQuit(MainRunner::ExitState::Relaunch, true); }, _("NO"), nullptr));
+        mWindow.pushGui(new GuiMsgBox(mWindow, _("REALLY UPDATE ALL GAME LISTS ?\n\nIT MAY TAKE A LONG TIME DEPENDING OF YOUR STORAGE SPEED AND THE NUMBER OF GAMES."), _("YES"), [this, &item] {
+          MenuModalRescanRoms::CreateRescanRomsTask(mWindow, mSystemManager, mSystemManager.AllSystems()); }, _("NO"), nullptr));
       break;
     }
     case MenuItemType::DeviceInitialize: assert(item.Context().HasDevice() && "No device context"); MenuModalInitDevice::CreateDeviceInitializer(mWindow, item.Context().Device()->ToDeviceMount(), USBInitializationAction::OnlyRomFolders); break;

@@ -81,6 +81,8 @@ as release notes for end user on a Recalbox upgrade.
   - PSP (PPSSPP)
   - Gamecube/Wii (Dolphin)
   - Xbox (Xemu)
+- Gamelist updates no longer require to relaunch the frontend
+- Initial system loading removes deleted files from gamelists
 
 ### Fixes
 - Fix hidden and/or empty being shown after some user operations
