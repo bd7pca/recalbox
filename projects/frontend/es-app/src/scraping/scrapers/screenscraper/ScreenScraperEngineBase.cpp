@@ -97,6 +97,27 @@ bool ScreenScraperEngineBase::RunOn(ScrapingMethod method, FileData& singleGame,
   return false;
 }
 
+bool ScreenScraperEngineBase::RunOn(ScrapingMethod method, FileData::List& games, INotifyScrapeResult* notifyTarget,
+                                    long long int diskMinimumFree)
+{
+  { LOG(LogInfo) << "[ScreenScraper] Starting new multi-game scraping session..."; }
+
+  mNotifier = notifyTarget;
+  mMethod = method;
+  mDiskMinimumFree = diskMinimumFree;
+  mScrapedGames.clear();
+
+  // Get screenscraper's thread
+  mDatabaseMessage = (_("PLEASE VISIT")).Append(' ').Append(mEndPoint.GetProviderWebURL().ToUpperCase());
+  // Feed threadpool
+  for(FileData* game : games)
+    mRunner.PushFeed(game);
+  mTotal = mRunner.PendingJobs();
+  // Run!
+  mRunner.Run(1, true);
+
+  return false;
+}
 
 bool ScreenScraperEngineBase::RunOn(ScrapingMethod method, const SystemManager::List& systemList,
                                     INotifyScrapeResult* notifyTarget, long long diskMinimumFree)

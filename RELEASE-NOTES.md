@@ -69,6 +69,8 @@ as release notes for end user on a Recalbox upgrade.
 - Move Amiga bios automatically into its directory
 - Simplified/improved Virtual Keyboard ergonomy & search window
 - Move retroarch hotkey to F12 & qui key to Escape (use F12+Escape to quit)
+- Gamelist updates no longer require to relaunch the frontend
+- Initial system loading removes deleted files from gamelists
 
 ### Fixes
 - Fix hidden and/or empty being shown after some user operations

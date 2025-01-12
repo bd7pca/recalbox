@@ -38,6 +38,7 @@ public:
 	void Render(const Transform4x4f& parentTrans) override;
 
 	[[nodiscard]] String getValue() const override { return mOriginalText; }
+  [[nodiscard]] const String& GetOriginalText() const { return mOriginalText; }
 	void setValue(const String& value) override { setText(value); }
 
 	[[nodiscard]] unsigned char getOpacity() const override {	return (unsigned char)(mColor & 0xFF); }

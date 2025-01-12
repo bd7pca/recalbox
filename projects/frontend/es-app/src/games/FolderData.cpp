@@ -74,7 +74,7 @@ static bool IsMatching(const String& fileWoExt, const String& extension, const S
          ((filePos + file.size() == extensionList.size()) || (p[filePos + file.size()] == ' '));
 }
 
-void FolderData::PopulateRecursiveFolder(RootFolderData& root, const String& originalFilteredExtensions, const String& ignoreList, FileData::StringMap& doppelgangerWatcher)
+void FolderData::PopulateRecursiveFolder(RootFolderData& root, const String& originalFilteredExtensions, const String& ignoreList, FileData::StringMap& doppelgangerWatcher, ISystemScan* scanInterface)
 {
   const Path folderPath(RomPath());
   if (!folderPath.IsDirectory())
@@ -152,37 +152,60 @@ void FolderData::PopulateRecursiveFolder(RootFolderData& root, const String& ori
             continue; // MAME Bios or Machine
         }
         // Get the key for duplicate detection. MUST MATCH KEYS USED IN Gamelist.findOrCreateFile - Always fullpath
-        if (doppelgangerWatcher.find(filePath.ToString()) == doppelgangerWatcher.end())
+        if (scanInterface != nullptr)
+          scanInterface->SystemScanProgress(root.System(), filePath);
+        FileData** doppelGanger = doppelgangerWatcher.try_get(filePath.ToString());
+        if (doppelGanger == nullptr)
         {
           FileData* newGame = new FileData(filePath, root);
           newGame->Metadata().SetDirty();
+          newGame->Metadata().Validate();
           AddChild(newGame, true);
           doppelgangerWatcher[filePath.ToString()] = newGame;
+          if (scanInterface != nullptr)
+          {
+            scanInterface->SystemScanGameAdded(root.System(), filePath, *newGame);
+          }
         }
+        else // Game is found again during a rescan, validate
+          (*doppelGanger)->Metadata().Validate();
         isLaunchableGame = true;
       }
 
       //add directories that also do not match an extension as folders
       if (!isLaunchableGame && filePath.IsDirectory())
       {
-        FolderData* newFolder = new FolderData(filePath, root);
-        newFolder->PopulateRecursiveFolder(root, filteredExtensions, ignoreList, doppelgangerWatcher);
-
-        //ignore folders that do not contain games
-        if (newFolder->HasChildren())
+        FileData** doppelGanger = doppelgangerWatcher.try_get(filePath.ToString());
+        if (doppelGanger == nullptr)
         {
-          const String key = newFolder->RomPath().ToString();
-          if (doppelgangerWatcher.find(key) == doppelgangerWatcher.end())
+          FolderData* newFolder = new FolderData(filePath, root);
+          newFolder->Metadata().Validate();
+          newFolder->PopulateRecursiveFolder(root, filteredExtensions, ignoreList, doppelgangerWatcher, scanInterface);
+
+          //ignore folders that do not contain games
+          if (newFolder->HasChildren())
           {
-            AddChild(newFolder, true);
-            doppelgangerWatcher[key] = newFolder;
+            const String key = newFolder->RomPath().ToString();
+            if (doppelgangerWatcher.find(key) == doppelgangerWatcher.end())
+            {
+              AddChild(newFolder, true);
+              doppelgangerWatcher[key] = newFolder;
+            }
           }
+          else delete newFolder;
         }
-        else
-          delete newFolder;
+        else if (scanInterface != nullptr) // In Rescan mode only
+        {
+          (*doppelGanger)->Metadata().Validate();
+          CastFolder(*doppelGanger)->PopulateRecursiveFolder(root, filteredExtensions, ignoreList, doppelgangerWatcher, scanInterface);
+        }
       }
     }
   }
+
+  // If a SystemScan interface is available, remove invalidated now
+  if (scanInterface != nullptr)
+    RemoveInvalids(scanInterface);
 }
 
 void FolderData::ExtractUselessFiles(const Path::PathList& items, FileSet& blacklist)
@@ -942,6 +965,40 @@ bool FolderData::IsDirty() const
       return true;
   }
   return false;
+}
+
+int FolderData::RemoveInvalids(ISystemScan* interface)
+{
+  int removed = 0;
+  for (int i = mChildren.Count(); --i >= 0;)
+  {
+    FileData* fd = mChildren[i];
+    if (fd->IsGame() && !fd->Metadata().IsValidated())
+    {
+      if (!fd->RomPath().Exists())
+      {
+        if (interface != nullptr)
+          interface->SystemScanGameRemoved(System(), *fd);
+        RootFolderData::DeleteChild(fd);
+        removed++;
+      }
+    }
+    else if (fd->IsFolder()) removed += CastFolder(fd)->RemoveInvalids(interface);
+  }
+  if (IsFolderOnly())
+    if (!Metadata().IsValidated())
+      RootFolderData::DeleteChild(this);
+  return removed;
+}
+
+void FolderData::InvalidateAll()
+{
+  Metadata().Invalidate();
+  for (FileData* fd : mChildren)
+  {
+    if (fd->IsGame()) fd->Metadata().Invalidate();
+    if (fd->IsFolder()) CastFolder(fd)->InvalidateAll();
+  }
 }
 
 int FolderData::GetFoldersRecursivelyTo(FileData::List& to) const

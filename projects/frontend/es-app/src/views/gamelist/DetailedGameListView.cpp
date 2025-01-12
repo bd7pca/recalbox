@@ -118,7 +118,7 @@ void DetailedGameListView::Initialize()
   // Busy
   mBusy.setPosition(mImage.getPosition());
   mBusy.setSize(mImage.getSize());
-  mBusy.setText(_("UPDATING..."));
+  mBusy.SetText(_("UPDATING..."));
 
   // metadata labels + values
   addChild(&mLblRating);

@@ -526,7 +526,8 @@ void ComponentGrid::setCursorTo(const std::shared_ptr<Component>& comp)
 bool ComponentGrid::CollectHelpItems(Help& help)
 {
   GridEntry* e = getCellAt(mCursor);
-  if (e != nullptr) e->component->CollectHelpItems(help);
+  bool result = false;
+  if (e != nullptr) result |= e->component->CollectHelpItems(help);
 
   bool canScrollVert = mGridSize.y() > 1;
   bool canScrollHoriz = mGridSize.x() > 1;
@@ -538,6 +539,6 @@ bool ComponentGrid::CollectHelpItems(Help& help)
   else if (canScrollHoriz) help.Set(HelpType::LeftRight, _("CHOOSE"));
   else if (canScrollVert) help.Set(HelpType::UpDown, _("CHOOSE"));
 
-  return canScrollHoriz || canScrollVert;
+  return canScrollHoriz || canScrollVert || result;
 }
 

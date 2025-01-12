@@ -97,6 +97,7 @@ class MetadataDescriptor
     bool                          mPreinstalled:1; //!< Preinstalled game?
     bool                          mNoGame:1;       //!< Nor a game (application, tools, ...)
     bool                          mDirty:1;        //!< Dirty flag (modified data flag)
+    bool                          mPathValidated;  //!< File path has been validated during loading
 
     //! Default value storage for fast default detection
     static const MetadataDescriptor& Default();
@@ -231,6 +232,7 @@ class MetadataDescriptor
       , mPreinstalled(false)
       , mNoGame(false)
       , mDirty(false)
+      , mPathValidated(false)
     {
       SetRomPath(path);
       SetName(defaultName);
@@ -340,6 +342,7 @@ class MetadataDescriptor
       mSupportIndex  = source.mSupportIndex ;
       mSupportTotal  = source.mSupportTotal ;
       mSupportSide   = source.mSupportSide  ;
+      mPathValidated = source.mPathValidated;
 
       #ifdef _METADATA_STATS_
       if (_Type == ItemType::Game) LivingGames++;
@@ -399,6 +402,7 @@ class MetadataDescriptor
       mSupportIndex  = source.mSupportIndex ;
       mSupportTotal  = source.mSupportTotal ;
       mSupportSide   = source.mSupportSide  ;
+      mPathValidated = source.mPathValidated;
 
       #ifdef _METADATA_STATS_
       if (_Type == ItemType::Game) LivingGames++;
@@ -588,6 +592,11 @@ class MetadataDescriptor
     // Special setter to force dirty
     void SetDirty() { mDirty = true; }
     void UnsetDirty() { mDirty = false; }
+
+    // Validation
+    void Invalidate() { mPathValidated = false; }
+    void Validate() { mPathValidated = true; }
+    [[nodiscard]] bool IsValidated() const { return mPathValidated; }
 
     /*
      * Volatile setters - do not set the Dirty flag for auto-saving
