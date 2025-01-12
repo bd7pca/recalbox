@@ -80,6 +80,8 @@ as release notes for end user on a Recalbox upgrade.
   - Support Hiscore
   - Acces to service mode for rgb jamma
 - Improve bluetooth, automatic reconnection of sound and game controllers on reboot
+- Gamelist updates no longer require to relaunch the frontend
+- Initial system loading removes deleted files from gamelists
 
 ### Fixes
 - Fix hidden and/or empty being shown after some user operations

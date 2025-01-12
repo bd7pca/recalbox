@@ -9,6 +9,7 @@
 #include "games/classifications/Versions.h"
 #include "utils/hash/Crc32.h"
 #include "games/GameFilesUtils.h"
+#include "IReleaseGamesImmediately.h"
 #include <systems/arcade/ArcadeVirtualSystems.h>
 #include <utils/os/system/ThreadPool.h>
 #include <utils/os/fs/StringMapFile.h>
@@ -381,6 +382,44 @@ void SystemManager::PopulateVirtualSystem(SystemData* system)
   }
 }
 
+void SystemManager::RescanSystem(SystemData* system, ISystemScan* scanInterface)
+{
+  // No scan on virtual systems
+  if (system->IsVirtual()) return;
+
+  if (scanInterface != nullptr)
+    scanInterface->SystemScanStart(*system);
+
+  PortTypes port = PortTypes::None;
+  if (system->Descriptor().IsPort())
+    port = system->Descriptor().IsReadOnly() ? PortTypes::ShareInitOnly : PortTypes::ShareOnly;
+
+  // Build root list
+  for(const auto& rootPath : GetRomSource(system->Descriptor(), port))
+  {
+    RootFolderData& root = system->LookupOrCreateRootFolder(Path(rootPath.first),
+                                                            RootFolderData::Ownership::All,
+                                                            rootPath.second ? RootFolderData::Types::ReadOnly : RootFolderData::Types::None);
+    FileData::StringMap doppelgangerWatcher;
+    root.BuildDoppelgangerMap(doppelgangerWatcher, true);
+    { LOG(LogInfo) << "[System] Rescan system: " << system->Descriptor().FullName() << " (from " << rootPath.first << ')'; }
+
+    // Populate items from disk
+    root.InvalidateAll();
+    root.Metadata().Validate();
+    system->ScanStorageFolder(root, doppelgangerWatcher, scanInterface);
+    // Wipe invalid items
+    root.RemoveInvalids(scanInterface);
+
+    #ifdef DEBUG
+    { LOG(LogInfo) << "[System] " << root.CountAll(false, FileData::Filter::None) << " games found for " << system->Descriptor().FullName() << " in " << rootPath.first; }
+    #endif
+  }
+
+  if (scanInterface != nullptr)
+    scanInterface->SystemScanEnd(*system);
+}
+
 void SystemManager::PopulateRegularSystem(SystemData* system)
 {
   // Load system?
@@ -400,17 +439,23 @@ void SystemManager::PopulateRegularSystem(SystemData* system)
                                                             RootFolderData::Ownership::All,
                                                             rootPath.second ? RootFolderData::Types::ReadOnly : RootFolderData::Types::None);
     FileData::StringMap doppelgangerWatcher;
-
-    { LOG(LogInfo) << "[System] Creating & populating system: " << system->Descriptor().FullName() << " (from " << rootPath.first << ')'; }
+    { LOG(LogInfo) << "[System] Populating system: " << system->Descriptor().FullName() << " (from " << rootPath.first << ')'; }
 
     // Populate items from disk
     bool loadFromDisk = mForceReload || !RecalboxConf::Instance().GetStartupGamelistOnly() || system->IsScreenshots();
     if (loadFromDisk)
-      system->populateFolder(root, doppelgangerWatcher);
+    {
+      root.InvalidateAll();
+      system->ScanStorageFolder(root, doppelgangerWatcher, nullptr);
+    }
 
     // Populate items from gamelist.xml except for screenshots
     if (!system->IsScreenshots())
       system->ParseGamelistXml(root, doppelgangerWatcher, mForceReload);
+
+    // Wipe invalidated games (still in the XML list, but bo longer on disk)
+    if (loadFromDisk)
+      root.RemoveInvalids(nullptr);
 
     #ifdef DEBUG
     { LOG(LogInfo) << "[System] " << root.CountAll(false, FileData::Filter::None) << " games found for " << system->Descriptor().FullName() << " in " << rootPath.first; }
@@ -1914,4 +1959,28 @@ bool SystemManager::HasVisibleTateGame() const
     if (system->HasTateGame())
       return true;
   return false;
+}
+
+void SystemManager::RequestExclusiveGameAccess(SystemData* system)
+{
+  for(IReleaseGamesImmediately* holder : IReleaseGamesImmediately::RegisteredInterfaces())
+    holder->ReleaseGamesImmediatelyBelongingTo(system);
+}
+
+void SystemManager::RequestExclusiveGameAccess()
+{
+  for(IReleaseGamesImmediately* holder : IReleaseGamesImmediately::RegisteredInterfaces())
+    holder->ReleaseAllGamesImmediately();
+}
+
+void SystemManager::EndOfExclusiveGameAccess(SystemData* system)
+{
+  for(IReleaseGamesImmediately* holder : IReleaseGamesImmediately::RegisteredInterfaces())
+    holder->EnfOfExclusiveGameProcessBelongingTo(system);
+}
+
+void SystemManager::EndOfExclusiveGameAccess()
+{
+  for(IReleaseGamesImmediately* holder : IReleaseGamesImmediately::RegisteredInterfaces())
+    holder->EnfOfExclusiveGameProcess();
 }

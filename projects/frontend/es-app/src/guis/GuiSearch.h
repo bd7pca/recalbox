@@ -1,9 +1,7 @@
 //
 // Created by xizor on 05/10/2019.
 //
-
-#ifndef EMULATIONSTATION_ALL_GUISEARCH_H
-#define EMULATIONSTATION_ALL_GUISEARCH_H
+#pragma once
 
 #include <components/ComponentList.h>
 #include "components/ComponentGrid.h"
@@ -16,7 +14,9 @@
 #include "systems/SystemManager.h"
 #include "SearchForcedOptions .h"
 
-class GuiSearch : public Gui, public IVirtualKeyboardInterface
+class GuiSearch : public Gui
+                , public IVirtualKeyboardInterface
+                , private IReleaseGamesImmediately
 {
   public:
     GuiSearch(WindowManager& window, SystemManager& systemManager, SystemData* system, SearchForcedOptions* forcedOptions = nullptr);
@@ -101,7 +101,24 @@ class GuiSearch : public Gui, public IVirtualKeyboardInterface
      * Current text is available from the Text() method.
      */
     void VirtualKeyboardValidated(IVirtualKeyboardBase& vk, const String& text) final;
+
+    /*!
+     * @brief Implementation must release immediately all FileData* structures and all derivatives
+     */
+    void ReleaseAllGamesImmediately() final { Close(); }
+
+    /*!
+     * @brief Implementation must release immediately all FileData* structures and all derivatives
+     */
+    void ReleaseGamesImmediatelyBelongingTo(SystemData* system) final { (void)system; ReleaseAllGamesImmediately(); }
+
+    /*!
+     * @brief Implementation may restart game process from all systems
+     */
+    void EnfOfExclusiveGameProcess() final {};
+
+    /*!
+     * @brief Implementation may restart game process from the given system
+     */
+    void EnfOfExclusiveGameProcessBelongingTo(SystemData* system) final { (void)system; }
 };
-
-
-#endif //EMULATIONSTATION_ALL_GUISEARCH_H

@@ -85,7 +85,7 @@ void Wasm4Downloader::DownloadAndInstall()
   if (mStopAsap) return;
   targetRoot->BuildDoppelgangerMap(doppleGanger, true);
   if (mStopAsap) return;
-  targetRoot->PopulateRecursiveFolder(*targetRoot, ".wasm", "", doppleGanger);
+  targetRoot->PopulateRecursiveFolder(*targetRoot, ".wasm", "", doppleGanger, nullptr);
 
   // Update metadata
   { LOG(LogDebug) << "[Wasm4Downloader] Update metadata"; }

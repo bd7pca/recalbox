@@ -9,6 +9,7 @@
 #include <scraping/scrapers/ScrapingMethod.h>
 
 class IScraperEngine : private INoCopy
+                     , private IReleaseGamesImmediately
 {
   public:
     /*!
@@ -25,6 +26,16 @@ class IScraperEngine : private INoCopy
      * @return True if everything has been successful. False if cancelled, quota reached or fatal error occurred
      */
     virtual bool RunOn(ScrapingMethod method, const SystemManager::List& systemList,
+                       INotifyScrapeResult* notifyTarget, long long diskMinimumFree) = 0;
+
+    /*!
+     * @brief Run the scraper using the given methods, on the given single game and report progress using notifyTarget
+     * @param method Scraping method
+     * @param games Games to run the scraper on
+     * @param notifyTarget Interface for reporting scraping progression
+     * @return True if everything has been successful. False if cancelled, quota reached or fatal error occurred
+     */
+    virtual bool RunOn(ScrapingMethod method, FileData::List& games,
                        INotifyScrapeResult* notifyTarget, long long diskMinimumFree) = 0;
 
     /*!
@@ -86,10 +97,35 @@ class IScraperEngine : private INoCopy
     /*!
      * @brief Virtual destructor
      */
-    virtual ~IScraperEngine() = default;
+    ~IScraperEngine() override = default;
 
     /*!
      * @brief Stop notifications (Nullify INotifyScrapeResult)
      */
     virtual void StopNotifications() = 0;
+
+  private:
+    /*
+     * IReleaseGamesImmediately implementation
+     */
+
+    /*!
+     * @brief Implementation must release immediately all FileData* structures and all derivatives
+     */
+    void ReleaseAllGamesImmediately() final { Abort(true); }
+
+    /*!
+     * @brief Implementation must release immediately all FileData* structures and all derivatives
+     */
+    void ReleaseGamesImmediatelyBelongingTo(SystemData* system) final { (void)system; ReleaseAllGamesImmediately(); }
+
+    /*!
+     * @brief Implementation may restart game process from all systems
+     */
+    void EnfOfExclusiveGameProcess() final {};
+
+    /*!
+     * @brief Implementation may restart game process from the given system
+     */
+    void EnfOfExclusiveGameProcessBelongingTo(SystemData* system) final { (void)system; }
 };
