@@ -3,8 +3,11 @@
 //
 
 #include "SystemHasher.h"
+#include "SystemManager.h"
 
-SystemHasher::SystemHasher()
+SystemHasher::SystemHasher(SystemManager& systemManager)
+  : mSystemManager(systemManager)
+  , mAbort(false)
 {
   Thread::Start("Hasher");
 }
@@ -35,7 +38,7 @@ void SystemHasher::CheckMissingHashes(SystemData& system)
 
       void Parse(FileData& game) override
       {
-        if (!mHasher.IsRunning()) return;
+        if (!mHasher.IsRunning() || mHasher.IsAborting()) return;
         if (game.IsGame())
           if (game.Metadata().RomCrc32() == 0)
           {
@@ -53,7 +56,9 @@ void SystemHasher::CheckMissingHashes(SystemData& system)
     if (system.Descriptor().HasNetPlayCores())
     {
       DateTime start;
+      mHashLocker.Lock();
       system.MasterRoot().ParseAllItems(missingHashes);
+      mHashLocker.UnLock();
       if (missingHashes.MissingHashesFound())
       { LOG(LogInfo) << "[SystemHasher] Calculated " << missingHashes.HashCount() << " missing hashes of " << system.FullName() << ". Took " << (DateTime() - start).TotalMilliseconds() << "ms."; }
     }
@@ -100,3 +105,23 @@ void SystemHasher::MustQuit()
   Thread::Stop();
 }
 
+void SystemHasher::ReleaseAllGamesImmediately()
+{
+  // Start aborption
+  mAbort = true;
+  // Wait for hashing to terminate
+  mHashLocker.Lock();
+  mHashLocker.UnLock();
+  // Trash queue contents
+  mLocker.Lock();
+  mQueue.Clear();
+  mLocker.UnLock();
+  // End aborption
+  mAbort = false;
+}
+
+void SystemHasher::EnfOfExclusiveGameProcess()
+{
+  for(SystemData* system : mSystemManager.VisibleSystemList())
+    Push(system);
+}

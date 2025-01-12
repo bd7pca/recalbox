@@ -82,7 +82,7 @@ void GuiHashStart::Update(int deltaTime)
       String text = mSummaryText;
       mMutex.UnLock();
 
-      mBusyAnim.setText(text);
+      mBusyAnim.SetText(text);
       mBusyAnim.Update(deltaTime);
       break;
     }

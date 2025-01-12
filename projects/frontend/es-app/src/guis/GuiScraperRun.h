@@ -1,3 +1,4 @@
+
 #pragma once
 
 #include "guis/Gui.h"
@@ -26,6 +27,16 @@ class GuiScraperRun : public Gui
      * @param freezer Freeze interface
      */
     static void CreateOrShow(WindowManager&window, SystemManager& systemManager, const SystemManager::List& systems, ScrapingMethod method, IScraperEngineFreezer* freezer, bool lowResolution);
+
+    /*!
+     * @brief Public Constructor - Create or show an existing instance
+     * @param window Window manager
+     * @param systemManager System manager
+     * @param systems System list to scrape
+     * @param method Scrapping method
+     * @param freezer Freeze interface
+     */
+    static void CreateOrShow(WindowManager&window, SystemManager& systemManager, FileData::List& games, ScrapingMethod method, IScraperEngineFreezer* freezer, bool lowResolution);
 
     /*!
      * @brief Show a existing instance
@@ -73,6 +84,16 @@ class GuiScraperRun : public Gui
      */
     GuiScraperRun(WindowManager& window, SystemManager& systemManager, const SystemManager::List& systems, ScrapingMethod method, IScraperEngineFreezer* freezer, bool lowResolution);
 
+    /*!
+     * @brief Private Constructor
+     * @param window Window manager
+     * @param systemManager System manager
+     * @param games game list to scrape
+     * @param method Scrapping method
+     * @param freezer Freeze interface
+     */
+    GuiScraperRun(WindowManager& window, SystemManager& systemManager, FileData::List& games, ScrapingMethod method, IScraperEngineFreezer* freezer, bool lowResolution);
+
     void TerminateScraping();
 
     //! Instance
@@ -92,8 +113,6 @@ class GuiScraperRun : public Gui
 
     //! Refresh time reference
     int mTimeReference;
-
-    SystemManager::List mSearchQueue;
 
     NinePatchComponent mBackground;
     ComponentGrid mGrid;
@@ -144,4 +163,15 @@ class GuiScraperRun : public Gui
      * @brief Scraper site quota reached. Scraping is being aborted immediately.
      */
     void ScrapingComplete(ScrapeResult reason, MetadataType changedMetadata) override;
+
+  private:
+    /*!
+     * @brief Private Constructor
+     * @param window Window manager
+     * @param systemManager System manager
+     * @param systems System list to scrape
+     * @param method Scrapping method
+     * @param freezer Freeze interface
+     */
+    GuiScraperRun(WindowManager& window, SystemManager& systemManager, bool lowResolution);
 };

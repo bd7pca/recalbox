@@ -156,7 +156,7 @@ void GuiUpdateRecalbox::Run()
 
     }
     // Reboot
-    MainRunner::RequestQuit(MainRunner::ExitState::NormalReboot, false);
+    MainRunner::RequestQuit(MainRunner::ExitState::NormalReboot);
     return;
   }
 
@@ -204,7 +204,7 @@ void GuiUpdateRecalbox::Run()
       // Download sha1
       mImgRequest.Execute(mSha1Url.Append(".sha1"), destinationSha1, this);
       // Reboot
-      MainRunner::RequestQuit(MainRunner::ExitState::NormalReboot, false);
+      MainRunner::RequestQuit(MainRunner::ExitState::NormalReboot);
       return;
     }
 

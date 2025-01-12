@@ -21,7 +21,7 @@ class GuiSyncWaiter : public Gui
     {
       // Configure animation
       mBusyAnim.setSize(Renderer::Instance().DisplayWidthAsFloat(), Renderer::Instance().DisplayHeightAsFloat());
-      mBusyAnim.setText(message);
+      mBusyAnim.SetText(message);
     }
 
     void Show()

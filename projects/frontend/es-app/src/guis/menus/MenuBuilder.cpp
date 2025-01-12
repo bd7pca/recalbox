@@ -56,7 +56,7 @@ MenuBuilder::~MenuBuilder()
   {
     mWindow.pushGui(
       new GuiMsgBox(mWindow, _("Recalbox interface must restart to apply your changes."),
-                    _("OK"), []{ MainRunner::RequestQuit(MainRunner::ExitState::Relaunch, true); },
+                    _("OK"), []{ MainRunner::RequestQuit(MainRunner::ExitState::Relaunch); },
                     _("LATER"), std::bind(MenuBuilder::RebootPending, &mWindow)));
   }
 

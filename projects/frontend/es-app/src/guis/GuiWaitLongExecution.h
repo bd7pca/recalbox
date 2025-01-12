@@ -62,7 +62,7 @@ template<typename inType, typename outType> class GuiWaitLongExecution
       Join();
 
       // Update text
-      mBusyAnim.setText(text);
+      mBusyAnim.SetText(text);
       // Store parameter
       mParameter = parameter;
 
@@ -76,7 +76,13 @@ template<typename inType, typename outType> class GuiWaitLongExecution
      * @brief Set animation text
      * @param text text to set
      */
-    void SetText(const String& text) { mBusyAnim.setText(text); }
+    void SetText(const String& text, bool keepHighestWidth = false) { mBusyAnim.SetText(text, keepHighestWidth); }
+
+    /*!
+     * @brief Set secondary animation text
+     * @param text text to set
+     */
+    void SetSecondaryText(const String& text) { mBusyAnim.SetSecondaryText(text); }
 
     /*!
      * @brief Get animation text

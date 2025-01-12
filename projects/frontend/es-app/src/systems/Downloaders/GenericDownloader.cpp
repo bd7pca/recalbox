@@ -9,9 +9,8 @@
 #include "utils/hash/Crc32.h"
 
 GenericDownloader::GenericDownloader(SystemData& system, IGuiDownloaderUpdater& updater)
-  : BaseSystemDownloader(updater)
+  : BaseSystemDownloader(system, updater)
   , mSender(*this)
-  , mSystem(system)
   , mTotalSize(0)
   , mCurrentSize(0)
   , mGames(0)
@@ -101,7 +100,7 @@ void GenericDownloader::DownloadAndInstall()
     if (mStopAsap) return;
     String ignoreList(',');
     ignoreList.Append(mSystem.Descriptor().IgnoredFiles()).Append(',');
-    targetRoot->PopulateRecursiveFolder(*targetRoot, mSystem.Descriptor().Extension().ToLowerCase(), ignoreList, doppleGanger);
+    targetRoot->PopulateRecursiveFolder(*targetRoot, mSystem.Descriptor().Extension().ToLowerCase(), ignoreList, doppleGanger, nullptr);
 
     for (const XmlNode fileNode: games.children())
     {

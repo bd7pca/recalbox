@@ -7,9 +7,11 @@
 #include "utils/os/system/Thread.h"
 
 class BaseSystemDownloader : private Thread
-
+                           , ISyncMessageReceiver<void>
 {
   protected:
+    //! Target system
+    SystemData& mSystem;
     //! UI interface
     IGuiDownloaderUpdater& mUpdater;
     //! Stop ASAP?
@@ -20,9 +22,11 @@ class BaseSystemDownloader : private Thread
     ~BaseSystemDownloader() override = default;
 
     //! Constructor
-    explicit BaseSystemDownloader(IGuiDownloaderUpdater& updater)
-      : mUpdater(updater)
+    explicit BaseSystemDownloader(SystemData& system, IGuiDownloaderUpdater& updater)
+      : mSystem(system)
+      , mUpdater(updater)
       , mStopAsap(false)
+      , mSender(*this)
     {};
 
 
@@ -33,6 +37,7 @@ class BaseSystemDownloader : private Thread
     {
       // start the thread if not aleady done
       Thread::Start(name);
+      mSystem.PauseFileWatcher();
     };
 
     /*!
@@ -53,6 +58,8 @@ class BaseSystemDownloader : private Thread
     virtual void Completed(bool stopped) = 0;
 
   private:
+    SyncMessageSender<void> mSender;
+
     /*
      * Thread Implementation
      */
@@ -63,6 +70,16 @@ class BaseSystemDownloader : private Thread
     void Run() override
     {
       DownloadAndInstall();
-      Completed(mStopAsap);
+      mSender.Send();
     };
+
+    /*
+     * ISyncMessageReceiver implementation
+     */
+
+    void ReceiveSyncMessage() final
+    {
+      Completed(mStopAsap);
+      mSystem.ResumeFileWatcher();
+    }
 };

@@ -102,6 +102,7 @@ class MetadataDescriptor
     bool                          mNoGame:1;       //!< Nor a game (application, tools, ...)
     bool                          mDirty:1;        //!< Dirty flag (modified data flag)
     int                           mLightgunLuminosity:4; //!< LightGunLuminosity. First bit is to check if default, last 3 bits is the value : 0000 = default 0, 1000 = 0 forced
+    bool                          mPathValidated;  //!< File path has been validated during loading
 
     //! Default value storage for fast default detection
     static const MetadataDescriptor& Default();
@@ -239,6 +240,7 @@ class MetadataDescriptor
       , mNoGame(false)
       , mDirty(false)
       , mLightgunLuminosity(0)
+      , mPathValidated(false)
     {
       SetRomPath(path);
       SetName(defaultName);
@@ -352,6 +354,7 @@ class MetadataDescriptor
       mSupportTotal  = source.mSupportTotal ;
       mSupportSide   = source.mSupportSide  ;
       mLightgunLuminosity = source.mLightgunLuminosity;
+      mPathValidated = source.mPathValidated;
 
 
       #ifdef _METADATA_STATS_
@@ -415,6 +418,7 @@ class MetadataDescriptor
       mSupportTotal  = source.mSupportTotal ;
       mSupportSide   = source.mSupportSide  ;
       mLightgunLuminosity = source.mLightgunLuminosity;
+      mPathValidated = source.mPathValidated;
 
 
       #ifdef _METADATA_STATS_
@@ -626,6 +630,11 @@ class MetadataDescriptor
     // Special setter to force dirty
     void SetDirty() { mDirty = true; }
     void UnsetDirty() { mDirty = false; }
+
+    // Validation
+    void Invalidate() { mPathValidated = false; }
+    void Validate() { mPathValidated = true; }
+    [[nodiscard]] bool IsValidated() const { return mPathValidated; }
 
     /*
      * Volatile setters - do not set the Dirty flag for auto-saving

@@ -9,6 +9,8 @@
 #include <vector>
 
 #include "FileSystemEvent.h"
+#include "utils/storage/Set.h"
+#include "utils/os/system/Mutex.h"
 
 /*!
  * @eventMask
@@ -54,26 +56,33 @@ class FileSystemWatcher
     /*!
      * @brief Recursively add every single file from the given path to the watch list
      * @param path Path to watch
+     * @param events Events to watch
      */
-    void WatchDirectoryRecursively(const Path& path);
+    void WatchDirectoryRecursively(const Path& path, EventType events);
 
     /*!
      * @brief Add a single file to the watch list
      * @param file File to watch
+     * @param events Events to watch
      */
-    void WatchFile(const Path& file);
+    void WatchFile(const Path& file, EventType events);
 
     /*!
-     * @brief Set the event we want to be notified of
-     * @param eventMask events
+     * @brief Remove watched path
+     * @param path Path to remove
      */
-    void SetEventMask(EventType eventMask) { mEventMask = eventMask; }
+    bool RemoveWatch(const Path& path);
 
     /*!
-     * @brief Get events to be notified of
-     * @return events
+     * @brief Remove all watches
      */
-    EventType EventMask() const { return mEventMask; }
+    void RemoveAllWatches();
+
+    //! Pause all events until Resume is called
+    void Pause();
+
+    //! Resume previously paused events
+    void Resume();
 
     /*!
      * @brief Get next event if any
@@ -91,41 +100,45 @@ class FileSystemWatcher
     static constexpr int EVENT_SIZE = (int) (sizeof(inotify_event));
 
     /*!
-     * @brief Return a path from a "wd" identifier
-     * @param wd Identifier
+     * @brief Return a handle from a path, or -1 if the handle does not exist
+     * @param path Path
+     * @return Handle
+     */
+    [[nodiscard]] int PathToHandle(const Path& path) const { int* found = mPathToHandle.try_get(path); return found != nullptr ? *found : -1; }
+
+    /*!
+     * @brief Return a path from an handle
+     * @param wd Handle
      * @return Path
      */
-    Path wdToPath(int wd) const { Path* found = mDirectorieMap.try_get(wd); return found != nullptr ? *found : Path::Empty; }
+    [[nodiscard]] Path HandleToPath(int wd) const { Path* found = mHandleToPath.try_get(wd); return found != nullptr ? *found : Path::Empty; }
 
     /*!
      * @brief Read available events if any and return read size
      * @return Read size
      */
-    ssize_t readEventsIntoBuffer();
+    int ReadEventsIntoBuffer();
 
     /*!
      * @brief Convert raw events to event structures
      * @param length
      * @param events
      */
-    void readEventsFromBuffer(int length, std::vector<FileSystemEvent>& events);
+    void ReadEventsFromBuffer(int length, std::queue<FileSystemEvent>& to);
 
-    /*!
-     * @brief Filter events
-     * @param events events ot filter
-     */
-    void filterEvents(std::vector<FileSystemEvent>& events);
+    //! Guardian
+    Mutex mGuardian;
 
     unsigned char mEventBuffer[MAX_EVENTS * (EVENT_SIZE + 16)];
-    std::queue<FileSystemEvent> mEventQueue;
-    HashMap<int, Path> mDirectorieMap;
+    std::queue<FileSystemEvent> mEventQueue; //!< Recorded events
+    HashMap<int, Path> mHandleToPath;        //!< Handle to path map
+    HashMap<Path, int> mPathToHandle;        //!< Path to handle map
+    HashMap<Path, EventType> mPathToEvents;  //!< Path to event map
 
+    //! Polling bloc (1 = read event one by one)
     epoll_event mEpollEvents[MAX_EPOLL_EVENTS];
     epoll_event mInotifyEpollEvent;
 
-    EventType mEventMask;
-    int mInotifyFd;
-    int mEpollFd;
-    const int mPipeReadIdx;
-    const int mPipeWriteIdx;
+    int mInotifyFd;             //!< inotify file descriptor
+    int mEpollFd;               //!< Polleing file descriptor
 };
