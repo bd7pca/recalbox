@@ -85,7 +85,8 @@ as release notes for end user on a Recalbox upgrade.
 - Bump libretro-dosbox-pure
 - Bump libretro-ppsspp
 - Bump Kodi plugins
-- Bump lr-vice
+- Bump libretro-vice
+- Bump libretro-px68k
 
 ## Version 9.2.3-Pulstar
 
