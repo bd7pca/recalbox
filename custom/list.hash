@@ -5,6 +5,8 @@
 #   * a line of plus signs ('+') indicates a file that we add to the Buildroot external tree
 
 ++++++++++++++++++++++++++++++++  package/heimdal/0002-cf-largefile.m4-Fix-build-with-autoconf-2.72.patch
+++++++++++++++++++++++++++++++++  package/qt6/Config.in.host
+++++++++++++++++++++++++++++++++  package/qt6/qt6base/Config.in.host
 ++++++++++++++++++++++++++++++++  package/spirv-llvm-translator/Config.in
 --------------------------------  package/wlroots/0001-Add-feature-macros-to-more-C-files-.patch
 4c323a0fc6461ab2af66e1282fe4585a  linux/Config.in
@@ -40,6 +42,7 @@ ff9e11eba41f7142fb7f3baad789cb16  package/mesa3d/mesa3d.mk
 1cbf73d63240389b6dce649f2711a610  package/mosquitto/mosquitto.mk
 91f24d342b8b163b77030e8211f1ee79  package/mpv/mpv.mk
 fa87cb25f92053decca83181658b765f  package/ntp/ntp.mk
+823a57db5bb184a702088ae4df8466ba  package/qt6/qt6base/qt6base.mk
 0f2a1376ed896b443e62fbf9434a99b5  package/rpi-firmware/Config.in
 843fca015657cd17297071b0eb3217a3  package/rpi-firmware/rpi-firmware.hash
 a85f25c48df75412676b624e65624136  package/rpi-firmware/rpi-firmware.mk

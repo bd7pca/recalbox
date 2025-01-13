@@ -47,6 +47,9 @@ menu "Recalbox"
     menu "Libraries"
       comment "Third party libraries"
       source "$BR2_EXTERNAL_RECALBOX_PATH/package/libraries/sdl2_sound/Config.in"
+      source "$BR2_EXTERNAL_RECALBOX_PATH/package/libraries/sdl2_sound/Config.in"
+      source "$BR2_EXTERNAL_RECALBOX_PATH/package/qt6tools/Config.in"
+      source "$BR2_EXTERNAL_RECALBOX_PATH/package/qt6wayland/Config.in"
     endmenu
   endmenu
          source "$BR2_EXTERNAL_RECALBOX_PATH/package/evwait/Config.in"
