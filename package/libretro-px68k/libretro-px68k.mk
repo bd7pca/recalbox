@@ -4,8 +4,8 @@
 #
 ################################################################################
 
-# Commit of 2023/01/14
-LIBRETRO_PX68K_VERSION = 4c7542e34df71e3ebab77b5867901747d58dbb38
+# Commit of 2024/10/19
+LIBRETRO_PX68K_VERSION = 9dfa6abc25ddd6e597790f7a535cd0a1d7f9c385
 LIBRETRO_PX68K_SITE = $(call github,libretro,px68k-libretro,$(LIBRETRO_PX68K_VERSION))
 LIBRETRO_PX68K_LICENSE = GPL-2.0
 LIBRETRO_PX68K_LICENSE_FILES = COPYING

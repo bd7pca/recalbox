@@ -1,0 +1,25 @@
+From 355056c06c3952d25a07c7321d17a5da34554eba Mon Sep 17 00:00:00 2001
+From: Pit64 <yrigaud@icloud.com>
+Date: Tue, 21 Jan 2025 23:21:50 +0100
+Subject: [PATCH] change config path
+
+---
+ libretro.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/libretro.c b/libretro.c
+index 8070acb..b48c6f5 100644
+--- a/libretro.c
++++ b/libretro.c
+@@ -964,7 +964,7 @@ extern char filepath[MAX_PATH];
+ static int pmain(int argc, char *argv[])
+ {
+ 	strcpy(winx68k_dir, retro_system_conf);
+-	sprintf(winx68k_ini, "%s%cconfig", retro_system_conf, SLASH);
++	sprintf(winx68k_ini, "%s%cconfig", "/recalbox/share/system/configs/retroarch/cores", SLASH);
+ 
+    file_setcd(winx68k_dir);
+ 
+-- 
+2.48.1
+
