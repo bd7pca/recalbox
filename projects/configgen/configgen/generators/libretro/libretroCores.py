@@ -121,8 +121,71 @@ class LibretroCores:
         a800settings.setInt("BUILTIN_BASIC", 1)
         a800settings.saveFile()
 
+    def configureAtariSTNew(self, coreSettings: keyValueSettings):
+        # Machine list as defined in HatariB core
+        MACHINE_ST = 0
+        MACHINE_MEGA_ST = 1
+        MACHINE_STE = 2
+        MACHINE_MEGA_STE = 3
+        MACHINE_TT = 4
+        MACHINE_FALCON = 5
+
+        # Try identify machine folder
+        machines: dict[str, int] = \
+        {
+            "atari-st": MACHINE_ST,
+            "/st/": MACHINE_ST,
+            "atarimegast": MACHINE_MEGA_ST,
+            "atari-megast": MACHINE_MEGA_ST,
+            "atari-mega-st": MACHINE_MEGA_ST,
+            "megast": MACHINE_MEGA_ST,
+            "mega-st": MACHINE_MEGA_ST,
+            "atariste": MACHINE_STE,
+            "atari-ste": MACHINE_STE,
+            "/ste/": MACHINE_STE,
+            "atarimegaste": MACHINE_MEGA_STE,
+            "atari-megaste": MACHINE_MEGA_STE,
+            "atari-mega-ste": MACHINE_MEGA_STE,
+            "megaste": MACHINE_MEGA_STE,
+            "mega-ste": MACHINE_MEGA_STE,
+            "ataritt": MACHINE_TT,
+            "atari-tt": MACHINE_TT,
+            "/tt/": MACHINE_TT,
+            "falcon": MACHINE_FALCON,
+            "atari-falcon": MACHINE_FALCON,
+        }
+        defaultMachine: int = MACHINE_ST
+        romLower: str = self.rom.lower()
+        for key in machines:
+            if key in romLower:
+                defaultMachine: int = machines[key]
+                break
+        coreSettings.setInt("hatarib_machine", defaultMachine)
+        print("MACHINE: {}".format(defaultMachine))
+
+        # Select bios
+        subdir: str = "atarist"
+        import os
+        biosFile = os.path.join(subdir, "st.img")
+        # ST/MEGAST use both st.img
+        if   defaultMachine == MACHINE_FALCON  : biosFile = os.path.join(subdir, "falcon.img")
+        elif defaultMachine == MACHINE_MEGA_STE: biosFile = os.path.join(subdir, "megaste.img")
+        elif defaultMachine == MACHINE_TT      : biosFile = os.path.join(subdir, "tt.img")
+        elif defaultMachine == MACHINE_STE     : biosFile = os.path.join(subdir, "ste.img")
+        import configgen.recalboxFiles as recalboxFiles
+        if not os.path.exists(os.path.join(recalboxFiles.BIOS, biosFile)):
+            biosFile = os.path.join(subdir, "tos.img")
+            if not os.path.exists(os.path.join(recalboxFiles.BIOS, biosFile)):
+                biosFile = "tos.img"
+                if not os.path.exists(os.path.join(recalboxFiles.BIOS, biosFile)):
+                    biosFile = "<etos1024k>"
+        if "emutos" in self.rom:
+            biosFile = os.path.join(recalboxFiles.BIOS, subdir, "<etos1024k>")
+        coreSettings.setString("hatarib_tos", str(biosFile))
+        print("BIOS   : {}".format(biosFile))
+
     def configureAtariST(self, _):
-        #print("ATARI DETECTED!")
+        # MAchines as defined in old Hatari core
         MACHINE_ST = 0
         MACHINE_STE = 1
         MACHINE_TT = 2
@@ -295,6 +358,8 @@ class LibretroCores:
             "flycast-next": self.configureFlycast,
             "fbneo": self.configureFBNeo,
             "scummvm": self.configureScummvm,
+            "hatari": self.configureAtariST,
+            "hatarib": self.configureAtariSTNew,
         }
 
         # Get handler and execute
@@ -312,7 +377,6 @@ class LibretroCores:
             "amigacd32"    : LibretroCores.configureAmigaCD32,
             "atari5200"    : LibretroCores.configureAtari5200,
             "atari800"     : LibretroCores.configureAtari800,
-            "atarist"      : self.configureAtariST,
             "amstradcpc"   : LibretroCores.configureAmstradCPC,
             "gx4000"       : LibretroCores.configureAmstradGX4000,
             "spectravideo" : LibretroCores.configureSpectravideo,
