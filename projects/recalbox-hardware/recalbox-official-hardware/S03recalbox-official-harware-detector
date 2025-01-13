@@ -16,18 +16,51 @@ if test "$1" == "start"; then
   mount -t configfs none /config
   # Detect recalbox official hardware (rgb jamma, all in one, rgb dual 2 etc)
   modprobe i2c-dev
-  dtoverlay "i2c0custom${board}"
-  id="$(timeout 2 i2cget -y "${i2c}" 0x26 0 b)"
-  if [ $? ]; then
-    if [[ $id =~ "0xc" ]]; then adapter="recalboxrgbjamma"; fi
+  dtoverlay "i2ccustom${board}"
+  id="$(i2cget -y "${i2c}" 0x26 0 b)"
+  dtbo_extra=""
+  if [[ "$?" == "0" && "${id}" != "" ]]; then
+    if [[ $id =~ "0xc" ]]; then adapter="recalboxrgbjamma"; dtbo_extra="${board}"; crt=true; fi
     if [[ $id =~ "0x1" ]]; then adapter="recalboxallinone"; fi
+  else
+    # Todo change for proto 2
+    id="$(timeout 2 i2cget -y "${i2c}" 0x20 1 b)"
+    if [[ "$?" == "0" && "${id}" != "" ]]; then
+      if [[ $id =~ 0x.1 ]]; then adapter="recalboxrgbdual2-proto1"; crt=true; fi
+    elif [ "$(getArchName)" == "rpi5_64" ]; then
+      id="$(timeout 2 i2cget -y "1" 0x20 1 b)"
+      if [[ "$?" == "0" && "${id}" != "" ]]; then
+        if [[ $id =~ 0x.2 ]]; then adapter="recalboxrgbdual2-proto2"; crt=true; fi
+      fi
+    fi
   fi
-  dtoverlay -r "i2c0custom${board}"
+  dtoverlay -r "i2ccustom${board}"
   rmmod i2c-dev
   umount /config
   if [ "${adapter}" != "" ]; then
     mkdir -p /tmp/recalboxhardware/
     echo "${id}" > "/tmp/recalboxhardware/${adapter}"
+    echo "S03recalbox-official-harware-detector ${adapter} detected ! (version: $(cat "/tmp/recalboxhardware/${adapter}"))" >> /boot/hardware.log
+
+    # install
+    if $crt && ! isCRTLoaded; then
+      # Installing rgb hat
+      CONFIG="/boot/crt/recalbox-crt-options.cfg"
+      CRT_DAC_FILE="/boot/crt/recalbox-crt-config.txt"
+      mount -o remount,rw /boot
+      mkdir -p /boot/crt/
+      if ! grep "dtoverlay=${adapter}${dtbo_extra}" "${CRT_DAC_FILE}"; then
+        echo -e "#device=${adapter}\ndtoverlay=${adapter}${dtbo_extra}" > "${CRT_DAC_FILE}"
+        if grep -q "adapter.type = .\+" "${CONFIG}";then
+            sed -i "s/adapter.type = .+/adapter.type = ${adapter}/g" "${CONFIG}"
+        else
+            echo -e "\nadapter.type = ${adapter}" >> "${CONFIG}"
+        fi
+        echo "S03recalbox-official-harware-detector Reboot after installation of ${adapter}${dtbo_extra}" >> /boot/hardware.log
+        reboot
+      fi
+      mount -o ro,remount /boot
+    fi
   fi
 fi
 

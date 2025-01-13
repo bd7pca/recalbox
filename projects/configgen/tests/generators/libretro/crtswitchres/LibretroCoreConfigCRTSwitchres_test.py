@@ -1,0 +1,49 @@
+from unittest.mock import patch, PropertyMock
+
+import pytest
+from configgen.Emulator import Emulator, ExtraArguments
+from configgen.crt.RGBDual2 import RGBDual2
+from configgen.crtswitchres.CRTTypes import RetroarchScreenTypeIndex
+from configgen.generators.libretro.crtswitchres.LibretroConfigCRTSwitchres import LibretroConfigCRTSwitchres
+from configgen.generators.libretro.crtswitchres.LibretroCoreConfigCRTSwitchres import LibretroCoreConfigCRTSwitchres
+from configgen.settings.keyValueSettings import keyValueSettings
+
+
+@pytest.fixture(autouse=True)
+def before(mocker):
+    mocker.patch('configgen.utils.architecture.Architecture.isPi5', return_value=False, new_callable=mocker.PropertyMock)
+
+def configureForCrt(emulator: Emulator, crtvideostandard="auto", crtresolutiontype="auto", crtscreentype="15kHz",
+                    crtadaptor="recalboxrgbdual", crtregion="auto", crtscanlines="", rotation=0, verticalgame=False,
+                    crtsuperrez="1", crtsignaltype="RGB", widescreen=False
+                    ):
+    emulator.configure(keyValueSettings(""),
+                       ExtraArguments("", "", "", "", "", "", "", "", "", crtvideostandard, crtresolutiontype,
+                                      crtscreentype,
+                                      crtadaptor, crtregion,
+                                      crtscanlines, rotation=rotation, verticalgame=verticalgame,
+                                      crtsuperrez=crtsuperrez, crtsignaltype=crtsignaltype))
+    emulator.WideScreenMode = widescreen
+    return emulator
+
+
+def test_given_genesis_core_then_disable_overscan_crop():
+    emulator = configureForCrt(
+        Emulator(name='mastersystem', videoMode='720x240', ratio='auto', emulator='libretro', core='genesisplusgx'),
+        crtresolutiontype="auto", crtscreentype="kHz15", crtvideostandard="auto",
+        crtadaptor="recalboxrgbdual2")
+    config = LibretroCoreConfigCRTSwitchres().createConfigFor(emulator)
+
+    assert config["genesis_plus_gx_overscan"] == '"full"'
+
+
+def test_given_gambatte_core_then_set_colorization():
+    emulator = configureForCrt(
+        Emulator(name='gb', videoMode='720x240', ratio='auto', emulator='libretro', core='gambatte'),
+        crtresolutiontype="auto", crtscreentype="kHz15", crtvideostandard="auto",
+        crtadaptor="recalboxrgbdual2")
+    config = LibretroCoreConfigCRTSwitchres().createConfigFor(emulator)
+
+    assert config["gambatte_gb_colorization"] == '"internal"'
+
+

@@ -40,12 +40,12 @@ class ICrtInterface
       switch (freq)
       {
         case HorizontalFrequency::Auto: return "Auto";
+        case HorizontalFrequency::KHz15: return "15kHz";
         case HorizontalFrequency::KHzMulti1525: return "Multi 15/25kHz";
         case HorizontalFrequency::KHzMulti1531: return "Multi 15/31kHz";
         case HorizontalFrequency::KHzTriFreq: return "TriFreq 15/25/31kHz";
         case HorizontalFrequency::KHz31: return "31kHz";
-        case HorizontalFrequency::KHz15:
-        default: return "15kHz";
+        default: return "Auto";
       }
     }
     /*!
@@ -88,6 +88,30 @@ class ICrtInterface
     virtual bool HasMultiSyncSupport() const { return false; }
 
     /*!
+     * @brief Check if the adapter supports composite
+     * @return True if the adapter supports composite
+     */
+    virtual bool HasCompositeSupport() const { return false; }
+
+    /*!
+     * @brief Check if the adapter supports widescreen
+     * @return True if the adapter supports widescreen
+     */
+    virtual bool HasWideScreenSupport() const { return false; }
+
+    /*!
+     * @brief Check if the session can be widescreen or no
+     * @return True if the session can be widescreen
+     */
+    virtual bool ShouldWideScreen() const { return false; }
+
+    /*!
+     * @brief Check if the adapter force composite mode
+     * @return True if the adapter force composite mode, otherwize RGB mode
+     */
+    [[nodiscard]] virtual bool MustForceComposite() const { return false; };
+
+    /*!
      * @brief Get horizontal frequency
      * @return Horitontal frequency
      */
@@ -104,6 +128,12 @@ class ICrtInterface
      * @return True if the adapter force 50hz mode, otherwize automatic mode
      */
     virtual bool MustForce50Hz() const = 0;
+
+    /*!
+     * @brief Check if the adapter force 31kHz mode
+     * @return True if the adapter force 50hz mode, otherwize automatic mode
+     */
+    virtual bool MustForce31kHz() const { return false;};
 
     /*!
      * @brief Returns the name of the adapter
@@ -125,7 +155,12 @@ class ICrtInterface
     /*!
      * @brief Check if combo adapter/board supports interlaced
      */
-    [[nodiscard]] bool HasInterlacedSupport() const { return mBoardType != BoardType::Pi5; }
+    [[nodiscard]] virtual bool HasInterlacedSupport() const { return mBoardType != BoardType::Pi5; }
+
+    /*!
+     * @brief Return forced resolution
+     */
+    [[nodiscard]] virtual bool HasForcedResolution(int &w, int &h) const { (void)w; (void) h; return false; }
 
   private:
     //! Automatically detected?

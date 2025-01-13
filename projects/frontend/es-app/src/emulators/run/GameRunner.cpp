@@ -113,7 +113,7 @@ String GameRunner::CreateCommandLine(const FileData& game, const EmulatorData& e
          .Replace("%EMULATOR%", emulator.Emulator())
          .Replace("%RATIO%", game.Metadata().Ratio().empty() ? "auto" : game.Metadata().Ratio())
          .Replace("%NETPLAY%", NetplayOption(game, data.NetPlay()))
-         .Replace("%CRT%", BuildCRTOptions(game.System(), data.Crt(), RotationManager::ShouldRotateGame(game), demo))
+         .Replace("%CRT%", BuildCRTOptions(game, emulator, data.Crt(), RotationManager::ShouldRotateGame(game), demo))
          .Replace("%VIDEO_BACKEND%", video_backend);
 
   if (debug) command.Append(" -verbose");
@@ -403,7 +403,7 @@ bool GameRunner::RunKodi()
   return exitCode == 0;
 }
 
-String GameRunner::BuildCRTOptions(const SystemData& system, const CrtData& data, const RotationType rotation, const bool demo)
+String GameRunner::BuildCRTOptions(const FileData& game, const EmulatorData& emulator, const CrtData& data, const RotationType rotation, const bool demo)
 {
   (void)rotation;
   String result;
@@ -414,9 +414,10 @@ String GameRunner::BuildCRTOptions(const SystemData& system, const CrtData& data
 
     result.Append(" -crtadaptor ").Append(crtBoard.ShortName());
     result.Append(" -crtsuperrez ").Append(CrtConf::Instance().GetSystemCRTSuperrez());
-    result.Append(" -crtresolutiontype ").Append(CrtData::CrtModeToString(data.GetCrtMode()));
+    result.Append(" -crtresolutiontype ").Append(CrtData::CrtModeToString(data.GetCrtMode(game, emulator)));
     result.Append(" -crtscreentype ").Append(ICrtInterface::HorizontalFrequencyToString(crtBoard.GetHorizontalFrequency()));
-    result.Append(" -crtscanlines ").Append(CrtConf::CrtScanlinesFromEnum(data.Scanlines(system)));
+    result.Append(" -crtsignaltype ").Append(crtBoard.MustForceComposite() ? CrtData::CrtSignalToString(CrtData::CrtSignal::Composite):  CrtData::CrtSignalToString(data.GetCrtSignal()));
+    result.Append(" -crtscanlines ").Append(CrtConf::CrtScanlinesFromEnum(data.Scanlines(game.System())));
     result.Append(" -crtvideostandard ");
     // Force pal if switch 50hz
     if (crtBoard.MustForce50Hz())
@@ -426,16 +427,10 @@ String GameRunner::BuildCRTOptions(const SystemData& system, const CrtData& data
     {
       switch (data.VideoStandard())
       {
-        case CrtData::CrtVideoStandard::PAL:
-          result.Append("pal");
-          break;
-        case CrtData::CrtVideoStandard::NTSC:
-          result.Append("ntsc");
-          break;
+        case CrtData::CrtVideoStandard::PAL:   result.Append("pal");  break;
+        case CrtData::CrtVideoStandard::NTSC:  result.Append("ntsc"); break;
         case CrtData::CrtVideoStandard::AUTO:
-        default:
-          result.Append("auto");
-          break;
+        default:                               result.Append("auto"); break;
       }
     }
 

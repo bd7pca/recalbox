@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-RPI_FIRMWARE_VERSION = 482750873c8ab9b5dabe2f29ccabdd4ef8c4b98d
+RPI_FIRMWARE_VERSION = 4193185a9380f7c7ddf2084ecb891bc4bfd020a9
 RPI_FIRMWARE_SITE = $(call github,raspberrypi,firmware,$(RPI_FIRMWARE_VERSION))
 RPI_FIRMWARE_LICENSE = BSD-3-Clause
 RPI_FIRMWARE_LICENSE_FILES = boot/LICENCE.broadcom

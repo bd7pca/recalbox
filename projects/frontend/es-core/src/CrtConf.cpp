@@ -29,11 +29,13 @@ CrtAdapterType CrtConf::CrtAdapterFromString(const String& adapter)
   {
     foundAdapter = RecalboxConf::Instance().AsString("system.crt");
   }
-  if (foundAdapter == "recalboxrgbdual"     ) return CrtAdapterType::RGBDual;
-  if (foundAdapter == "recalboxrgbjamma"    ) return CrtAdapterType::RGBJamma;
-  if (foundAdapter == "pi2scart"            ) return CrtAdapterType::Pi2Scart;
-  if (foundAdapter == "rgbpi"               ) return CrtAdapterType::RGBPi;
-  if (foundAdapter == "vga666"              ) return CrtAdapterType::Vga666;
+  if (foundAdapter == "recalboxrgbdual"             ) return CrtAdapterType::RGBDual;
+  if (foundAdapter == "recalboxrgbdual2-proto1"     ) return CrtAdapterType::RGBDual2;
+  if (foundAdapter == "recalboxrgbdual2-proto2"     ) return CrtAdapterType::RGBDual2;
+  if (foundAdapter == "recalboxrgbjamma"            ) return CrtAdapterType::RGBJamma;
+  if (foundAdapter == "pi2scart"                    ) return CrtAdapterType::Pi2Scart;
+  if (foundAdapter == "rgbpi"                       ) return CrtAdapterType::RGBPi;
+  if (foundAdapter == "vga666"                      ) return CrtAdapterType::Vga666;
   return CrtAdapterType::None;
 }
 
@@ -41,11 +43,12 @@ const String& CrtConf::CrtAdapterFromEnum(CrtAdapterType adapter)
 {
   switch(adapter)
   {
-    case CrtAdapterType::RGBDual:      { static String adapterString("recalboxrgbdual");       return adapterString; }
-    case CrtAdapterType::RGBJamma:     { static String adapterString("recalboxrgbjamma");      return adapterString; }
-    case CrtAdapterType::Pi2Scart:     { static String adapterString("pi2scart");              return adapterString; }
-    case CrtAdapterType::RGBPi:        { static String adapterString("rgbpi");                 return adapterString; }
-    case CrtAdapterType::Vga666:       { static String adapterString("vga666");                return adapterString; }
+    case CrtAdapterType::RGBDual:     { static String adapterString("recalboxrgbdual");         return adapterString; }
+    case CrtAdapterType::RGBDual2:    { static String adapterString("recalboxrgbdual2");        return adapterString; }
+    case CrtAdapterType::RGBJamma:    { static String adapterString("recalboxrgbjamma");        return adapterString; }
+    case CrtAdapterType::Pi2Scart:    { static String adapterString("pi2scart");                return adapterString; }
+    case CrtAdapterType::RGBPi:       { static String adapterString("rgbpi");                   return adapterString; }
+    case CrtAdapterType::Vga666:      { static String adapterString("vga666");                  return adapterString; }
     case CrtAdapterType::None:
     default: break;
   }

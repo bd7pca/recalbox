@@ -3,14 +3,15 @@ from typing import Dict, Optional, List
 
 
 class Command:
-    def __init__(self, videomode, array, env: Optional[Dict[str, str]]=None, delay=0.5, cwdPath="/", postExec=None):
+    def __init__(self, videomode, array, env: Optional[Dict[str, str]]=None, delay=0.5, cwdPath="/", postExec=None, preExec=None):
         self.videomode = videomode
         self.array = array
         self.env = env if env is not None else {}
         self.delay = delay
         self.cwdPath = cwdPath
         self.postExec = postExec
-        
+        self.preExec = preExec
+
     def __str__(self):
         result: List[str] = []
 

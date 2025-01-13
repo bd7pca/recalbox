@@ -38,6 +38,8 @@ class CrtData
       DoubleFreq //<! Force 240p@120Hz on 31Khz screens
     };
 
+
+
     static std::string CrtModeToString(CrtMode mode) {
       switch (mode)
       {
@@ -49,7 +51,20 @@ class CrtData
       }
     }
 
+    enum class CrtSignal
+    {
+      RGB,
+      Composite,
+    };
 
+    static std::string CrtSignalToString(CrtSignal mode) {
+      switch (mode)
+      {
+        case CrtSignal::RGB: return "RGB";
+        case CrtSignal::Composite: return "Composite";
+        default: return "RGB";
+      }
+    }
 
     //! Default constructor
     CrtData()
@@ -57,9 +72,11 @@ class CrtData
       , mConf(&CrtConf::Instance())
       , mRegionOrVideoStandardConfigured(false)
       , mForceResolutionConfigured(false)
+      , mForceSignalConfigured(false)
       , mVideoStandard(CrtVideoStandard::AUTO)
       , mRegion(CrtRegion::AUTO)
       , mCrtMode(CrtMode::Auto)
+      , mCrtSignal(CrtSignal::RGB)
     {
     }
 
@@ -119,6 +136,7 @@ class CrtData
       return false;
     }
 
+
     /*!
      * @brief Configure crt data
      * @param highRez True for 480, false for 240
@@ -133,21 +151,56 @@ class CrtData
     }
 
     /*!
+     * @brief Check if there is a CRT board and the user requested to choose RGB/Composite selection
+     * @return True if the class needs to be configured, false otherwise
+     */
+    [[nodiscard]] bool IsForceSignalSelectionConfigured() const
+    {
+      if (!mForceSignalConfigured)
+        if (mCrt->IsCrtAdapterAttached())
+          if (mConf->GetSystemCRTSignalSelect())
+            return true;
+      return false;
+    }
+
+    /*!
+     * @brief Configure crt signal
+     */
+    void ConfigureForceSignal(CrtSignal signal)
+    {
+      if (!mForceSignalConfigured)
+      {
+        mCrtSignal = signal;
+        mForceSignalConfigured = true;
+      }
+    }
+
+    /*!
+     * @brief Check if the target system requires choosing between RGB and Composite
+     * @param game target game
+     * @return True if the choice is required, false otherwise
+     */
+    [[nodiscard]] bool MustChooseCRTSignal() const
+    {
+      return Board::Instance().CrtBoard().HasCompositeSupport() && ! Board::Instance().CrtBoard().MustForceComposite();
+    }
+
+    /*!
      * @brief check if the game is HD
      * @param game
      * @param emulator
      * @return
      */
-    bool GameIsHD(FileData* game, const EmulatorData& emulator) const
+    bool GameIsHD(const FileData& game, const EmulatorData& emulator) const
     {
-      bool gameIsHd = game->System().Descriptor().CrtHighResolution();
-      if(game->System().IsArcade())
+      bool gameIsHd = game.System().Descriptor().CrtHighResolution();
+      if(game.System().IsArcade())
       {
         String emu = emulator.Emulator();
         String core =  emulator.Core();
-        const ArcadeDatabase* database = game->System().ArcadeDatabases().LookupDatabase(*game, emu, core);
+        const ArcadeDatabase* database = game.System().ArcadeDatabases().LookupDatabase(game, emu, core);
         if (database != nullptr){
-          const ArcadeGame* arcade = database->LookupGame(*game);
+          const ArcadeGame* arcade = database->LookupGame(game);
           if(arcade != nullptr)
             gameIsHd |= (arcade->ScreenRotation() == RotationType::None && arcade->Height() >= 480);
         }
@@ -162,14 +215,17 @@ class CrtData
      */
     [[nodiscard]] bool MustChooseResolution(FileData* game, const EmulatorData& emulator) const
     {
-      bool gameIsHd = GameIsHD(game, emulator);
+      bool gameIsHd = GameIsHD(*game, emulator);
       if(RotationManager::IsTateOnYokoOrYokoOnTate(*game)) return false;
-      // If 15Khz, the system must support high rez and the interlaced must be supported by board
+      // If 15Khz, the system must support high rez and
+      //    composite must have been selected
+      //    or interlaced must be supported by board
       // If 31khz, the board must support 120Hz
       // If multisync1524, return true if the system supports hd and the 31 + 15 is supported
-      // If multisync15 31 or trifreq, return true
+      // If multisync1531 or trifreq, return true
       ICrtInterface::HorizontalFrequency freq = Board::Instance().CrtBoard().GetHorizontalFrequency();
-      return (gameIsHd && freq == ICrtInterface::HorizontalFrequency::KHz15 && Board::Instance().CrtBoard().HasInterlacedSupport())
+      return (gameIsHd && freq == ICrtInterface::HorizontalFrequency::KHz15 && (
+              (Board::Instance().CrtBoard().HasInterlacedSupport() || mCrtSignal == CrtSignal::Composite)))
           || (freq == ICrtInterface::HorizontalFrequency::KHz31 && Board::Instance().CrtBoard().Has120HzSupport())
           || (gameIsHd && freq == ICrtInterface::HorizontalFrequency::KHzMulti1525)
           || freq >= ICrtInterface::HorizontalFrequency::KHzMulti1531;
@@ -179,11 +235,19 @@ class CrtData
      * Accessors
      */
 
-    [[nodiscard]] CrtMode GetCrtMode() const { return mCrtMode; }
+    [[nodiscard]] CrtMode GetCrtMode(const FileData& game, const EmulatorData& emulator) const {
+      if(GameIsHD(game, emulator) && !mForceResolutionConfigured && ! Board::Instance().CrtBoard().HasInterlacedSupport()){
+        // Not configured and no interlaced and game is hd, we force 240p
+        return CrtMode::Force240p;
+      }
+      return mCrtMode;
+    }
+
+    [[nodiscard]] CrtSignal GetCrtSignal() const { return mCrtSignal; }
     [[nodiscard]] CrtScanlines Scanlines(const SystemData& system) const
     {
       return ((mCrtMode == CrtMode::Auto || mCrtMode == CrtMode::Force480p) && !system.Descriptor().CrtHighResolution() &&
-                    (Board::Instance().CrtBoard().GetHorizontalFrequency() >= ICrtInterface::HorizontalFrequency::KHzMulti1531)) ?
+                    (Board::Instance().CrtBoard().GetHorizontalFrequency() >= ICrtInterface::HorizontalFrequency::KHz31)) ?
                     CrtConf::Instance().GetSystemCRTScanlines31kHz() : CrtScanlines::None;
     }
     [[nodiscard]] CrtVideoStandard VideoStandard() const { return mVideoStandard; }
@@ -198,9 +262,12 @@ class CrtData
     bool mRegionOrVideoStandardConfigured;
     //! forced resolution configured
     bool mForceResolutionConfigured;
+    //! forced signal configured
+    bool mForceSignalConfigured;
     //! Video system (default: auto
     CrtVideoStandard mVideoStandard;
     CrtRegion mRegion;
     //! 480? (default: 240p)
     CrtMode mCrtMode;
+    CrtSignal mCrtSignal;
 };

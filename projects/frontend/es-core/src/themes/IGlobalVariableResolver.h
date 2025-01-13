@@ -23,6 +23,9 @@ class IGlobalVariableResolver
     //! Has an RGB Dual adapter active?
     [[nodiscard]] virtual bool HasRRGBD() const = 0;
 
+    //! Has an RGB Dual 2 adapter active?
+    [[nodiscard]] virtual bool HasRRGBD2() const = 0;
+
     //! Has an RGB Jamma adapter active?
     [[nodiscard]] virtual bool HasJamma() const = 0;
 

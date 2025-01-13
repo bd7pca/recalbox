@@ -15,6 +15,8 @@
 #include <linux/platform_device.h>
 #include <linux/gpio/consumer.h>
 #include <linux/of.h>
+#include <linux/kthread.h>
+#include <linux/delay.h>
 
 #include <video/display_timing.h>
 #include <video/of_display_timing.h>
@@ -57,6 +59,7 @@ static struct gpiodesc {
 static enum HatReference {
   RecalboxRGBDual = 0,
   RecalboxRGBJAMMA,
+  RecalboxRGBDual2,
   OTHER,
 };
 
@@ -71,12 +74,25 @@ static enum ScreenType {
 
 
 static struct sconfig {
-  struct gpiodesc dip50Hz;
-  struct gpiodesc dip31kHz;
+  struct gpiodesc gpioIn50Hz;
+  struct gpiodesc gpioIn31kHz;
+  struct gpiodesc gpioInComposite;
+  struct gpiodesc gpioOutAudioEnable;
+  struct gpiodesc gpioOutVideoFilterBypass;
+  struct gpiodesc gpioOutDacEnable;
+  struct gpiodesc gpioOutRGBBlanking;
+  struct gpiodesc gpioOutWideScreen;
+  struct gpiodesc gpioOutComposite;
+  struct gpiodesc gpioOutScartDisable;
+  struct gpiodesc gpioOutJackComp;
+  struct gpiodesc gpioOutRPI5CSync;
+
   enum HatReference current_hat;
   enum ScreenType screentype;
+  struct task_struct *config_thread;
   int desktop_res;
-  bool is_pi5;
+  bool widescreen;
+  bool avoid_interlaced;
 } config;
 
 enum ModeIds {
@@ -422,6 +438,10 @@ int dpidac_load_timings(struct drm_connector *connector) {
   return mode_count;
 }
 
+static bool currentHatIsRecalbox(void){
+  return config.current_hat == RecalboxRGBJAMMA || config.current_hat == RecalboxRGBDual || config.current_hat == RecalboxRGBDual2;
+}
+
 static int dpidac_load_config(const char *configfile) {
   struct file *fp = NULL;
   ssize_t read_size = 0;
@@ -457,15 +477,24 @@ static int dpidac_load_config(const char *configfile) {
           line[line_len - 1] = '\0';
         scanret = sscanf(line, "%s = %d", &optionname, &optionvalue);
         if (scanret == 2) {
-          if (strcmp(optionname, "options.screen.type") == 0 && (config.current_hat == RecalboxRGBJAMMA || config.current_hat == RecalboxRGBDual)) {
-            printk(KERN_INFO "[RECALBOXRGBDUAL]: screen : setting %s to %d\n", optionname, optionvalue);
-            config.screentype = optionvalue;
+          if(currentHatIsRecalbox()){
+            if (strcmp(optionname, "options.screen.type") == 0 && optionvalue != config.screentype) {
+              printk(KERN_INFO "[RECALBOXRGBDUAL]: screen: setting %s to %d\n", optionname, optionvalue);
+              config.screentype = optionvalue;
+            }
+            if (strcmp(optionname, "options.es.resolution") == 0 && optionvalue != config.desktop_res) {
+                printk(KERN_INFO "[RECALBOXRGBDUAL]: screen: setting desktop_res to %d\n", optionvalue);
+                config.desktop_res = optionvalue;
+            }
+            if (strcmp(optionname, "options.video.widescreen") == 0 && (optionvalue == 1) != config.widescreen) {
+                printk(KERN_INFO "[RECALBOXRGBDUAL]: V2 screen: setting widescreen to %d\n", optionvalue);
+                config.widescreen = optionvalue == 1;
+                if(config.gpioOutWideScreen.gpio) {
+                  gpiod_set_value_cansleep(config.gpioOutWideScreen.gpio, config.widescreen);
+                }
+            }
           }
-          if (strcmp(optionname, "options.es.resolution") == 0 && (config.current_hat == RecalboxRGBJAMMA || config.current_hat == RecalboxRGBDual)) {
-            printk(KERN_INFO "[RECALBOXRGBDUAL]: screen : setting desktop_res to %d\n", optionvalue);
-            config.desktop_res = optionvalue;
-          }
-          for(modeId = 0; modeId < ModeCount; modeId++){
+          /*for(modeId = 0; modeId < ModeCount; modeId++){
             sprintf(optionbuffer, "mode.offset.%s.verticaloffset", ModeNames[modeId]);
             if (strcmp(optionname, optionbuffer) == 0) {
               printk(KERN_INFO "[RECALBOXRGBDUAL]: setting %s to %d\n", optionbuffer, optionvalue);
@@ -476,7 +505,7 @@ static int dpidac_load_config(const char *configfile) {
               printk(KERN_INFO "[RECALBOXRGBDUAL]: setting %s to %d\n", optionbuffer, optionvalue);
               modeconfigs[modeId].hoffset = optionvalue;
             }
-          }
+          }*/
 
         }
       }
@@ -538,7 +567,7 @@ static int dpidac_get_modes(struct drm_connector *connector) {
     int modecount = 0;
     int default_res = config.desktop_res;
     if(default_res == 0){
-      if(config.dip31kHz.gpio_state == 0 || config.screentype == KHz31 || config.screentype == KHzMulti1531 || config.screentype == KHzTriFreq)
+      if(config.gpioIn31kHz.gpio_state == 0 || config.screentype == KHz31 || config.screentype == KHzMulti1531 || config.screentype == KHzTriFreq)
         default_res = 480;
       else if(config.screentype == KHzMulti1525)
         default_res = 384;
@@ -546,7 +575,7 @@ static int dpidac_get_modes(struct drm_connector *connector) {
         default_res = 240;
     }
     // 31khz modes
-    if ((config.screentype == Auto && config.dip31kHz.gpio_state == 0)
+    if ((config.gpioIn31kHz.gpio_state == 0 && (config.screentype == Auto || config.screentype == KHz15))
         || config.screentype == KHzTriFreq
         || config.screentype == KHzMulti1531
         || config.screentype == KHz31) {
@@ -556,27 +585,27 @@ static int dpidac_get_modes(struct drm_connector *connector) {
       modecount += 2;
       if(config.current_hat != RecalboxRGBJAMMA){
         printk(KERN_INFO "[RECALBOXRGBDUAL]: 31kHz 240p@120Hz mode will be available\n");
-        dpidac_apply_module_mode(connector, p1920x240at120, default_res == 240);
+        dpidac_apply_module_mode(connector, p1920x240at120, config.screentype == KHz31 && default_res == 240);
         modecount += 1;
       }
     }
 
     // 24kHz modes
     if (config.screentype == KHzMulti1525 || config.screentype == KHzTriFreq){
-      printk(KERN_INFO "[RECALBOXRGBDUAL]: Multisync: 34kHz modes will be available\n");
+      printk(KERN_INFO "[RECALBOXRGBDUAL]: Multisync: 24kHz modes will be available\n");
       dpidac_apply_module_mode(connector, p1920x384, config.screentype == KHzMulti1525 && default_res != 240);
       modecount += 1;
     }
 
-    // 15kHz modes (avoided only on 31kHz only screens
-    if(config.screentype != KHz31 && !(config.screentype == Auto && config.dip31kHz.gpio_state == 0)) {
-      if (config.dip50Hz.gpio_state == 0) {
+    // 15kHz modes (avoided only on 31kHz only screens)
+    if(config.screentype != KHz31 && !((config.screentype == Auto || config.screentype == KHz15) && config.gpioIn31kHz.gpio_state == 0)) {
+      if (config.gpioIn50Hz.gpio_state == 0) {
         // 50hz
         printk(KERN_INFO "[RECALBOXRGBDUAL]: only 50Hz modes will be available\n");
         dpidac_apply_module_mode(connector, p384x288, true);
         dpidac_apply_module_mode(connector, p1920x288, false);
         modecount += 2;
-        if(!config.is_pi5) {
+        if(!config.avoid_interlaced) {
           dpidac_apply_module_mode(connector, i768x576, false);
           modecount += 1;
           return modecount;
@@ -590,7 +619,7 @@ static int dpidac_get_modes(struct drm_connector *connector) {
         dpidac_apply_module_mode(connector, p384x288, false);
         dpidac_apply_module_mode(connector, p1920x288, false);
         modecount += 5;
-        if(!config.is_pi5 && (config.screentype == KHz15 || config.screentype == Auto)) {
+        if(!config.avoid_interlaced && (config.screentype == KHz15 || config.screentype == Auto)) {
           dpidac_apply_module_mode(connector, i640x480, false);
           dpidac_apply_module_mode(connector, i768x576, false);
           modecount += 2;
@@ -667,12 +696,22 @@ static const struct drm_bridge_funcs dpidac_bridge_funcs = {
     .attach        = dpidac_attach,
 };
 
+static int watch_configuration(void *idx) {
+  while (!kthread_should_stop()) {
+    usleep_range(2000000, 5000000);
+    // Read file
+    dpidac_load_config(config_path);
+  }
+  return 0;
+}
 
 static int dpidac_probe(struct platform_device *pdev) {
   struct dpidac *vga;
   u32 rgbdual = 0;
+  u32 rgbdual2 = 0;
+  u32 rgbdual2_proto2 = 0;
   u32 rgbjamma = 0;
-  u32 is_pi5 = 0;
+  u32 avoid_interlaced = 0;
 
   vga = devm_kzalloc(&pdev->dev, sizeof(*vga), GFP_KERNEL);
   if (!vga)
@@ -683,18 +722,23 @@ static int dpidac_probe(struct platform_device *pdev) {
   vga->bridge.of_node = pdev->dev.of_node;
 
   of_property_read_u32(vga->bridge.of_node, "recalbox-rgb-dual", &rgbdual);
+  of_property_read_u32(vga->bridge.of_node, "recalbox-rgb-dual-2", &rgbdual2);
+  of_property_read_u32(vga->bridge.of_node, "recalbox-rgb-dual-2-proto2", &rgbdual2_proto2);
   of_property_read_u32(vga->bridge.of_node, "recalbox-rgb-jamma", &rgbjamma);
+
   config.desktop_res = 0;
   config.screentype = Auto;
-  config.is_pi5 = false;
+  config.widescreen = false;
 
-  config.dip50Hz.gpio_state = 1;
-  config.dip31kHz.gpio_state = 1;
+  config.avoid_interlaced = false;
 
-  of_property_read_u32(vga->bridge.of_node, "is_pi5", &is_pi5);
-  if (is_pi5 == 1) {
-    printk(KERN_INFO "[RECALBOXRGBDUAL]: We are on RPi5, disabling interlaced modes\n");
-    config.is_pi5 = true;
+  config.gpioIn50Hz.gpio_state = 1;
+  config.gpioIn31kHz.gpio_state = 1;
+
+  of_property_read_u32(vga->bridge.of_node, "avoid_interlaced", &avoid_interlaced);
+  if (avoid_interlaced == 1) {
+    printk(KERN_INFO "[RECALBOXRGBDUAL]: Disabling interlaced modes\n");
+    config.avoid_interlaced = true;
   }
 
   if (rgbdual == 1) {
@@ -702,30 +746,297 @@ static int dpidac_probe(struct platform_device *pdev) {
     printk(KERN_INFO "[RECALBOXRGBDUAL]: Thank you for your support, have fun on Recalbox RGB DUAL!\n");
 
     /* Switch 31kHz */
-    config.dip31kHz.gpio = devm_gpiod_get_index(&(pdev->dev), "dipswitch", 0, GPIOD_IN);
-    if (IS_ERR(config.dip31kHz.gpio)) {
-      pr_err("Error when assigning dip31kHz GPIO.\n");
+    config.gpioIn31kHz.gpio = devm_gpiod_get_index(&(pdev->dev), "dipswitch", 0, GPIOD_IN);
+    if (IS_ERR(config.gpioIn31kHz.gpio)) {
+      pr_err("Error when assigning gpioIn31kHz GPIO.\n");
     } else {
-      config.dip31kHz.gpio_state = gpiod_get_value(config.dip31kHz.gpio);
-      gpiod_export(config.dip31kHz.gpio, false);
-      gpiod_export_link(&pdev->dev, "dipswitch-31khz", config.dip31kHz.gpio);
+      config.gpioIn31kHz.gpio_state = gpiod_get_value(config.gpioIn31kHz.gpio);
+      gpiod_export(config.gpioIn31kHz.gpio, false);
+      gpiod_export_link(&pdev->dev, "dipswitch-31khz", config.gpioIn31kHz.gpio);
     }
 
     /* Switch 50 HZ */
-    config.dip50Hz.gpio = devm_gpiod_get_index(&(pdev->dev), "dipswitch", 1, GPIOD_IN);
-    if (IS_ERR(config.dip50Hz.gpio)) {
-      pr_err("Error when assigning dip50Hz GPIO.\n");
+    config.gpioIn50Hz.gpio = devm_gpiod_get_index(&(pdev->dev), "dipswitch", 1, GPIOD_IN);
+    if (IS_ERR(config.gpioIn50Hz.gpio)) {
+      pr_err("Error when assigning gpioIn50Hz GPIO.\n");
     } else {
-      config.dip50Hz.gpio_state = gpiod_get_value(config.dip50Hz.gpio);
-      gpiod_export(config.dip50Hz.gpio, false);
-      gpiod_export_link(&pdev->dev, "dipswitch-50hz", config.dip50Hz.gpio);
+      config.gpioIn50Hz.gpio_state = gpiod_get_value(config.gpioIn50Hz.gpio);
+      gpiod_export(config.gpioIn50Hz.gpio, false);
+      gpiod_export_link(&pdev->dev, "dipswitch-50hz", config.gpioIn50Hz.gpio);
     }
 
-    printk(KERN_INFO "[RECALBOXRGBDUAL]: dip50Hz: %i, dip31kHz: %i\n", config.dip50Hz.gpio_state, config.dip31kHz.gpio_state);
+    printk(KERN_INFO "[RECALBOXRGBDUAL]: gpioIn50Hz: %i, gpioIn31kHz: %i\n", config.gpioIn50Hz.gpio_state, config.gpioIn31kHz.gpio_state);
 
+  } else if(rgbdual2 == 1) {
+    config.current_hat = RecalboxRGBDual2;
+    dpidac_load_config(config_path);
+    int idx = 0;
+    config.config_thread = kthread_create(watch_configuration, &idx, "kthread_recalboxrgbdual_cfg");
+    printk(KERN_INFO "[RECALBOXRGBDUAL]: setting configuration thread\n");
+    if (config.config_thread != NULL) {
+      wake_up_process(config.config_thread);
+      printk(KERN_INFO "[RECALBOXRGBDUAL]: kthread_recalboxrgbdual_cfg is running\n");
+    } else {
+      printk(KERN_ERR "[RECALBOXRGBDUAL]: kthread kthread_recalboxrgbdual_cfg could not be created\n");
+    }
+    // OUTs
+    /* Switch RGB Blanking */
+    config.gpioOutRGBBlanking.gpio = devm_gpiod_get_index_optional(&(pdev->dev), "control", 0, GPIOD_OUT_LOW);
+    if(IS_ERR(config.gpioOutRGBBlanking.gpio)) {
+      pr_err("V2 - Error when assigning gpioOutRGBBlanking GPIO.\n");
+    } else {
+      printk(KERN_INFO "[RECALBOXRGBDUAL]: V2 - Enabling blanking!\n");
+      gpiod_set_value(config.gpioOutRGBBlanking.gpio, 0);
+      gpiod_export(config.gpioOutRGBBlanking.gpio, false);
+      gpiod_export_link(&pdev->dev, "rgbd2-rgblanking", config.gpioOutRGBBlanking.gpio);
+    }
+    /* Dac enable (move on tca on proto2) */
+    config.gpioOutDacEnable.gpio = devm_gpiod_get_index_optional(&(pdev->dev), "control", 1, GPIOD_OUT_LOW);
+    if(IS_ERR(config.gpioOutDacEnable.gpio)) {
+      pr_err("V2 - Error when assigning gpioOutDacEnable GPIO.\n");
+    } else {
+      printk(KERN_INFO "[RECALBOXRGBDUAL]: V2 - Enabling dac!\n");
+      gpiod_set_value(config.gpioOutDacEnable.gpio, 1);
+      gpiod_export(config.gpioOutDacEnable.gpio, false);
+      gpiod_export_link(&pdev->dev, "rgbd2-dacenable", config.gpioOutDacEnable.gpio);
+    }
+
+    /* Wide screen */
+    config.gpioOutWideScreen.gpio = devm_gpiod_get_index_optional(&(pdev->dev), "pca", 0, GPIOD_OUT_LOW);
+    if(IS_ERR(config.gpioOutWideScreen.gpio)) {
+      pr_err("V2 - Error when assigning gpioOutWideScreen GPIO.\n");
+    } else {
+      if(config.widescreen && !(config.gpioIn31kHz.gpio_state == 0 || config.screentype > KHz15)) {
+        printk(KERN_INFO "[RECALBOXRGBDUAL]: V2 - Enabling gpioOutWideScreen!\n");
+      } else {
+        printk(KERN_INFO "[RECALBOXRGBDUAL]: V2 - Disabling gpioOutWideScreen!\n");
+        config.widescreen = false;
+      }
+      gpiod_set_value_cansleep(config.gpioOutWideScreen.gpio, config.widescreen);
+      gpiod_export(config.gpioOutWideScreen.gpio, false);
+      gpiod_export_link(&pdev->dev, "rgbd2-widescreen", config.gpioOutWideScreen.gpio);
+    }
+
+    /* gpioOutComposite / RGB */
+    config.gpioOutComposite.gpio = devm_gpiod_get_index_optional(&(pdev->dev), "pca", 1, GPIOD_OUT_LOW);
+    if(IS_ERR(config.gpioOutComposite.gpio)) {
+      pr_err("V2 - Error when assigning gpioOutComposite GPIO.\n");
+    } else {
+      printk(KERN_INFO "[RECALBOXRGBDUAL]: V2 - Disabling gpioOutComposite!\n");
+      gpiod_set_value_cansleep(config.gpioOutComposite.gpio, 0);
+      gpiod_export(config.gpioOutComposite.gpio, false);
+      gpiod_export_link(&pdev->dev, "rgbd2-composite", config.gpioOutComposite.gpio);
+    }
+    /* Jack on gpioOutComposite */
+    config.gpioOutJackComp.gpio = devm_gpiod_get_index_optional(&(pdev->dev), "pca", 5, GPIOD_OUT_LOW);
+    if(IS_ERR(config.gpioOutJackComp.gpio)) {
+      pr_err("V2 - Error when assigning gpioOutJackComp GPIO.\n");
+    } else {
+      printk(KERN_INFO "[RECALBOXRGBDUAL]: V2 - Disabling gpioOutJackComp!\n");
+      gpiod_set_value_cansleep(config.gpioOutJackComp.gpio, 0);
+      gpiod_export(config.gpioOutJackComp.gpio, false);
+      gpiod_export_link(&pdev->dev, "rgbd2-jackcomp", config.gpioOutJackComp.gpio);
+    }
+
+    // INs
+    /* Switch 50 HZ */
+    config.gpioIn50Hz.gpio = devm_gpiod_get_index(&(pdev->dev), "pca", 2, GPIOD_IN);
+    if (IS_ERR(config.gpioIn50Hz.gpio)) {
+      pr_err("Error when assigning gpioIn50Hz GPIO.\n");
+    } else {
+      config.gpioIn50Hz.gpio_state = gpiod_get_value_cansleep(config.gpioIn50Hz.gpio);
+      gpiod_export(config.gpioIn50Hz.gpio, false);
+      gpiod_export_link(&pdev->dev, "dipswitch-50hz", config.gpioIn50Hz.gpio);
+    }
+    /* Switch 31kHz */
+    config.gpioIn31kHz.gpio = devm_gpiod_get_index(&(pdev->dev), "pca", 3, GPIOD_IN);
+    if (IS_ERR(config.gpioIn31kHz.gpio)) {
+      pr_err("Error when assigning gpioIn31kHz GPIO.\n");
+    } else {
+      config.gpioIn31kHz.gpio_state = gpiod_get_value_cansleep(config.gpioIn31kHz.gpio);
+      gpiod_export(config.gpioIn31kHz.gpio, false);
+      gpiod_export_link(&pdev->dev, "dipswitch-31khz", config.gpioIn31kHz.gpio);
+    }
+    /* Switch Composite */
+    config.gpioInComposite.gpio = devm_gpiod_get_index(&(pdev->dev), "pca", 4, GPIOD_IN);
+    if (IS_ERR(config.gpioInComposite.gpio)) {
+      pr_err("Error when assigning gpioInComposite GPIO.\n");
+    } else {
+      config.gpioInComposite.gpio_state = gpiod_get_value_cansleep(config.gpioInComposite.gpio);
+      gpiod_export(config.gpioInComposite.gpio, false);
+      gpiod_export_link(&pdev->dev, "dipswitch-composite", config.gpioInComposite.gpio);
+      if(config.gpioInComposite.gpio_state == 0){
+        printk(KERN_INFO "[RECALBOXRGBDUAL]: V2 - Forcing gpioOutComposite !");
+        gpiod_set_value_cansleep(config.gpioOutComposite.gpio, 1);
+        gpiod_set_value_cansleep(config.gpioOutRGBBlanking.gpio, 1);
+      }
+    }
+    printk(KERN_INFO "[RECALBOXRGBDUAL]: V2 - gpioInComposite: %i, gpioIn50Hz: %i, gpioIn31kHz: %i, \n", config.gpioInComposite.gpio_state, config.gpioIn50Hz.gpio_state, config.gpioIn31kHz.gpio_state);
+
+  } else if(rgbdual2_proto2 == 1) {
+    // PROTOOOOOOOOOOOOOOOOOOOOOOOO 2
+    config.current_hat = RecalboxRGBDual2;
+    printk(KERN_INFO "[RECALBOXRGBDUAL]: Thank you for your support, have fun on Recalbox RGB DUAL 2!\n");
+
+    dpidac_load_config(config_path);
+    int idx = 0;
+    config.config_thread = kthread_create(watch_configuration, &idx, "kthread_recalboxrgbdual_cfg");
+    printk(KERN_INFO "[RECALBOXRGBDUAL]: setting configuration thread\n");
+    if (config.config_thread != NULL) {
+      wake_up_process(config.config_thread);
+      printk(KERN_INFO "[RECALBOXRGBDUAL]: kthread_recalboxrgbdual_cfg is running\n");
+    } else {
+      printk(KERN_ERR "[RECALBOXRGBDUAL]: kthread kthread_recalboxrgbdual_cfg could not be created\n");
+    }
+
+    /* OUT audio_enable */
+    config.gpioOutAudioEnable.gpio = devm_gpiod_get_index_optional(&(pdev->dev), "control", 0, GPIOD_OUT_LOW);
+    if(IS_ERR(config.gpioOutAudioEnable.gpio)) {
+      pr_err("V2 - Error when assigning gpioOutAudioEnable GPIO.\n");
+    } else {
+      printk(KERN_INFO "[RECALBOXRGBDUAL]: V2 - Enabling audio!\n");
+      gpiod_set_value_cansleep(config.gpioOutAudioEnable.gpio, 1);
+      gpiod_export(config.gpioOutAudioEnable.gpio, false);
+      gpiod_export_link(&pdev->dev, "rgbd2-audio-enable", config.gpioOutAudioEnable.gpio);
+    }
+
+    /* OUT Video Filter Bypass */
+    config.gpioOutVideoFilterBypass.gpio = devm_gpiod_get_index(&(pdev->dev), "pca", 0, GPIOD_OUT_LOW);
+    if (IS_ERR(config.gpioOutVideoFilterBypass.gpio)) {
+      pr_err("Error when assigning gpioOutVideoFilterBypass GPIO.\n");
+    } else {
+      config.gpioOutVideoFilterBypass.gpio_state = gpiod_get_value_cansleep(config.gpioOutVideoFilterBypass.gpio);
+      gpiod_export(config.gpioOutVideoFilterBypass.gpio, false);
+      gpiod_export_link(&pdev->dev, "dipswitch-video-filter-bypass", config.gpioOutVideoFilterBypass.gpio);
+    }
+
+    /* IN Switch 50 HZ */
+    config.gpioIn50Hz.gpio = devm_gpiod_get_index(&(pdev->dev), "pca", 1, GPIOD_IN);
+    if (IS_ERR(config.gpioIn50Hz.gpio)) {
+      pr_err("Error when assigning gpioIn50Hz GPIO.\n");
+    } else {
+      config.gpioIn50Hz.gpio_state = gpiod_get_value_cansleep(config.gpioIn50Hz.gpio);
+      gpiod_export(config.gpioIn50Hz.gpio, false);
+      gpiod_export_link(&pdev->dev, "dipswitch-50hz", config.gpioIn50Hz.gpio);
+    }
+
+    /* IN Switch 31kHz */
+    config.gpioIn31kHz.gpio = devm_gpiod_get_index(&(pdev->dev), "pca", 2, GPIOD_IN);
+    if (IS_ERR(config.gpioIn31kHz.gpio)) {
+      pr_err("Error when assigning gpioIn31kHz GPIO.\n");
+    } else {
+      config.gpioIn31kHz.gpio_state = gpiod_get_value_cansleep(config.gpioIn31kHz.gpio);
+      gpiod_export(config.gpioIn31kHz.gpio, false);
+      gpiod_export_link(&pdev->dev, "dipswitch-31khz", config.gpioIn31kHz.gpio);
+    }
+
+    /* Switch RGB Blanking */
+    config.gpioOutRGBBlanking.gpio = devm_gpiod_get_index(&(pdev->dev), "pca", 7, GPIOD_OUT_LOW);
+    if(IS_ERR(config.gpioOutRGBBlanking.gpio)) {
+      pr_err("V2 - Error when assigning gpioOutRGBBlanking GPIO.\n");
+    } else {
+      gpiod_export(config.gpioOutRGBBlanking.gpio, false);
+      gpiod_export_link(&pdev->dev, "rgbd2-rgblanking", config.gpioOutRGBBlanking.gpio);
+    }
+
+    /* OUT gpioOutComposite / CSYNC */
+    config.gpioOutComposite.gpio = devm_gpiod_get_index_optional(&(pdev->dev), "pca", 5, GPIOD_OUT_LOW);
+    if(IS_ERR(config.gpioOutComposite.gpio)) {
+      pr_err("V2 - Error when assigning gpioOutComposite GPIO.\n");
+    } else {
+      gpiod_export(config.gpioOutComposite.gpio, false);
+      gpiod_export_link(&pdev->dev, "rgbd2-composite", config.gpioOutComposite.gpio);
+    }
+
+    /* IN Switch Composite */
+    config.gpioInComposite.gpio = devm_gpiod_get_index(&(pdev->dev), "pca", 3, GPIOD_IN);
+    if (IS_ERR(config.gpioInComposite.gpio)) {
+      pr_err("Error when assigning gpioInComposite GPIO.\n");
+    } else {
+      config.gpioInComposite.gpio_state = gpiod_get_value_cansleep(config.gpioInComposite.gpio);
+      gpiod_export(config.gpioInComposite.gpio, false);
+      gpiod_export_link(&pdev->dev, "dipswitch-composite", config.gpioInComposite.gpio);
+      if(config.gpioInComposite.gpio_state == 0){
+        printk(KERN_INFO "[RECALBOXRGBDUAL]: V2 - Forcing gpioOutComposite, disabling RGB.");
+        gpiod_set_value_cansleep(config.gpioOutComposite.gpio, 1);
+        gpiod_set_value_cansleep(config.gpioOutRGBBlanking.gpio, 1);
+      } else {
+        printk(KERN_INFO "[RECALBOXRGBDUAL]: V2 - Enabling RGB.");
+        gpiod_set_value_cansleep(config.gpioOutRGBBlanking.gpio, 0);
+        gpiod_set_value_cansleep(config.gpioOutComposite.gpio, 0);
+      }
+    }
+
+    /* OUT Wide screen */
+    config.gpioOutWideScreen.gpio = devm_gpiod_get_index_optional(&(pdev->dev), "pca", 4, GPIOD_OUT_LOW);
+    if(IS_ERR(config.gpioOutWideScreen.gpio)) {
+      pr_err("V2 - Error when assigning gpioOutWideScreen GPIO.\n");
+    } else {
+      if(config.widescreen && !(config.gpioIn31kHz.gpio_state == 0 || config.screentype > KHz15)) {
+        printk(KERN_INFO "[RECALBOXRGBDUAL]: V2 - Enabling widescreen.\n");
+      } else {
+        printk(KERN_INFO "[RECALBOXRGBDUAL]: V2 - Disabling widescreen.\n");
+        config.widescreen = false;
+      }
+      gpiod_set_value_cansleep(config.gpioOutWideScreen.gpio, config.widescreen);
+      gpiod_export(config.gpioOutWideScreen.gpio, false);
+      gpiod_export_link(&pdev->dev, "rgbd2-widescreen", config.gpioOutWideScreen.gpio);
+    }
+
+
+    /* OUT Scart Disable */
+    config.gpioOutScartDisable.gpio = devm_gpiod_get_index_optional(&(pdev->dev), "pca", 6, GPIOD_OUT_LOW);
+    if(IS_ERR(config.gpioOutScartDisable.gpio)) {
+      pr_err("V2 - Error when assigning gpioOutScartDisable GPIO.\n");
+    } else {
+      printk(KERN_INFO "[RECALBOXRGBDUAL]: V2 - Enabling Scart.\n");
+      gpiod_set_value_cansleep(config.gpioOutScartDisable.gpio, 0);
+      gpiod_export(config.gpioOutScartDisable.gpio, false);
+      gpiod_export_link(&pdev->dev, "rgbd2-scart-disable", config.gpioOutScartDisable.gpio);
+    }
+
+
+    /* Dac enable (move on tca on proto2) */
+    config.gpioOutDacEnable.gpio = devm_gpiod_get_index_optional(&(pdev->dev), "pca", 8, GPIOD_OUT_LOW);
+    if(IS_ERR(config.gpioOutDacEnable.gpio)) {
+      pr_err("V2 - Error when assigning gpioOutDacEnable GPIO.\n");
+    } else {
+      printk(KERN_INFO "[RECALBOXRGBDUAL]: V2 - Enabling dac!\n");
+      gpiod_set_value_cansleep(config.gpioOutDacEnable.gpio, 1);
+      gpiod_export(config.gpioOutDacEnable.gpio, false);
+      gpiod_export_link(&pdev->dev, "rgbd2-dacenable", config.gpioOutDacEnable.gpio);
+    }
+
+    /* Dac enable (move on tca on proto2) */
+    config.gpioOutRPI5CSync.gpio = devm_gpiod_get_index_optional(&(pdev->dev), "pca", 9, GPIOD_OUT_LOW);
+    if(IS_ERR(config.gpioOutRPI5CSync.gpio)) {
+      pr_err("V2 - Error when assigning gpioOutRPI5CSync GPIO.\n");
+    } else {
+      printk(KERN_INFO "[RECALBOXRGBDUAL]: V2 - Disabling rpi5 csync!\n");
+      gpiod_set_value_cansleep(config.gpioOutRPI5CSync.gpio, 0);
+      gpiod_export(config.gpioOutRPI5CSync.gpio, false);
+      gpiod_export_link(&pdev->dev, "rgbd2-rpi5csync", config.gpioOutRPI5CSync.gpio);
+    }
+
+
+    printk(KERN_INFO "[RECALBOXRGBDUAL]: V2 - gpioInComposite: %i, gpioIn50Hz: %i, gpioIn31kHz: %i, gpioOutAudioEnable: %i,"
+                     " gpioOutVideoFilterBypass: %i, gpioOutRGBBlanking: %i, gpioOutComposite: %i, gpioOutWideScreen: %i,"
+                     " gpioOutScartDisable: %i, gpioOutDacEnable: %i, gpioOutRPI5CSync: %i\n",
+          config.gpioInComposite.gpio_state,
+          config.gpioIn50Hz.gpio_state,
+          config.gpioIn31kHz.gpio_state,
+          gpiod_get_value_cansleep(config.gpioOutAudioEnable.gpio),
+          gpiod_get_value_cansleep(config.gpioOutVideoFilterBypass.gpio),
+          gpiod_get_value_cansleep(config.gpioOutRGBBlanking.gpio),
+          gpiod_get_value_cansleep(config.gpioOutRGBBlanking.gpio),
+          gpiod_get_value_cansleep(config.gpioOutComposite.gpio),
+          gpiod_get_value_cansleep(config.gpioOutWideScreen.gpio),
+          gpiod_get_value_cansleep(config.gpioOutScartDisable.gpio),
+          gpiod_get_value_cansleep(config.gpioOutDacEnable.gpio),
+          gpiod_get_value_cansleep(config.gpioOutRPI5CSync.gpio));
   } else if(rgbjamma == 1) {
-    printk(KERN_INFO "[RECALBOXRGBDUAL]: Thank you for your support, have fun on Recalbox RGB JAMMA!\n");
-    config.current_hat = RecalboxRGBJAMMA;
+      printk(KERN_INFO "[RECALBOXRGBDUAL]: Thank you for your support, have fun on Recalbox RGB JAMMA!\n");
+      config.current_hat = RecalboxRGBJAMMA;
   } else {
     config.current_hat = OTHER;
   }
@@ -735,6 +1046,10 @@ static int dpidac_probe(struct platform_device *pdev) {
 }
 
 static int dpidac_remove(struct platform_device *pdev) {
+  if (kthread_stop(config.config_thread)) {
+    printk("[RECALBOXRGBDUAL]: can't stop config thread");
+  }
+
   struct dpidac *vga = platform_get_drvdata(pdev);
   drm_bridge_remove(&vga->bridge);
 

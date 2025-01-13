@@ -136,6 +136,7 @@ bool MenuBuilder::EvaluateIdentifier(const String& identifier)
   if (identifier == "crt"          ) return mResolver.HasCrt();
   if (identifier == "jamma"        ) return mResolver.HasJamma();
   if (identifier == "rrgbd"        ) return mResolver.HasRRGBD();
+  if (identifier == "rrgbd2"      ) return mResolver.HasRRGBD2();
   if (identifier == "overscan"     ) return mResolver.HasCrt() && !mResolver.HasJamma();
   if (identifier == "tate"         ) return mResolver.IsTate();
   if (identifier == "tateright"    ) return mResolver.IsTateRight();
@@ -276,6 +277,7 @@ bool MenuBuilder::AddCustomSubMenu(const ItemDefinition& subMenuItem)
     case MenuContainerType::Update:
     case MenuContainerType::Controllers:
     case MenuContainerType::Crt:
+    case MenuContainerType::RGBDual2:
     case MenuContainerType::UI:
     case MenuContainerType::Screensaver:
     case MenuContainerType::Theme:
@@ -509,23 +511,37 @@ void MenuBuilder::AddItem(const ItemDefinition& item)
     case MenuItemType::PerSystemShaders: { AddList(item, mProvider.GetShaderPresetsEntries(), mConf.GetSystemShaders(*Context().System()), String("none"), false); break; }
     case MenuItemType::BootloaderUpdate: { AddAction(item, _("UPDATE!"), true, false); break; }
     case MenuItemType::CrtAdapter: { AddList<CrtAdapterType>(item, mProvider.GetDacEntries(), mResolver.HasRRGBD() ? CrtAdapterType::RGBDual : CrtConf::Instance().GetSystemCRT(), CrtAdapterType::None, false); break; }
-    case MenuItemType::CrtMenuResolution: { AddList<String>(item, mProvider.GetEsResolutionEntries(), mCrtConf.GetSystemCRTResolution(), "0", false); break; }
+    case MenuItemType::CrtMenuResolution: { AddList<String>(item, mProvider.GetEsResolutionEntries(), mCrtConf.GetSystemCRTResolution(), mCrtConf.GetSystemCRTResolutionDefault(), false); break; }
     case MenuItemType::CrtScreenType:
     {
       // Polymorphic item
-      if (mResolver.HasJamma()) AddList<ICrtInterface::HorizontalFrequency>(item, mProvider.GetHorizontalOutputFrequency(), Board::Instance().CrtBoard().GetHorizontalFrequency(), ICrtInterface::HorizontalFrequency::KHz15, false);
+      if (mResolver.HasJamma() || mResolver.HasRRGBD2()) AddList<ICrtInterface::HorizontalFrequency>(item, mProvider.GetHorizontalOutputFrequency(), Board::Instance().CrtBoard().GetHorizontalFrequency(), ICrtInterface::HorizontalFrequency::Auto, false);
       else AddText(item, ICrtInterface::HorizontalFrequencyToHumanReadable(Board::Instance().CrtBoard().GetHorizontalFrequency()));
       break;
     }
     case MenuItemType::CrtForce50hz:
     {
-      String result(Board::Instance().CrtBoard().MustForce50Hz() ? _("ON") : _("OFF")); result.Append(' ').Append(_("(Hardware managed)"));
+      String result(Board::Instance().CrtBoard().MustForce50Hz() ? _("ON") : _("OFF"));
+      if (Board::Instance().CrtBoard().HasForced50hzSupport()) AddText(item, result);
+      break;
+    }
+    case MenuItemType::CrtForce31kHz:
+    {
+      String result(Board::Instance().CrtBoard().MustForce31kHz() ? _("ON") : _("OFF"));
+      if (Board::Instance().CrtBoard().HasForced50hzSupport()) AddText(item, result);
+      break;
+    }
+    case MenuItemType::CrtForceComposite:
+    {
+      String result(Board::Instance().CrtBoard().MustForce31kHz() ? _("ON") : _("OFF"));
       if (Board::Instance().CrtBoard().HasForced50hzSupport()) AddText(item, result);
       break;
     }
     case MenuItemType::CrtHDMIPriority: { AddSwitch(item, mCrtConf.GetSystemCRTForceHDMI(), false); break; }
+    case MenuItemType::CrtWideScreen: { AddSwitch(item, mCrtConf.GetSystemCRTWideScreen(), false); break; }
     case MenuItemType::CrtSelectRefreshAtLaunch: { AddSwitch(item, mCrtConf.GetSystemCRTGameRegionSelect(), false); break; }
     case MenuItemType::CrtSelectResolutionAtLaunch: { AddSwitch(item, mCrtConf.GetSystemCRTGameResolutionSelect(), false); break; }
+    case MenuItemType::CrtSelectSignalAtLaunch: { AddSwitch(item, mCrtConf.GetSystemCRTSignalSelect(), false); break; }
     case MenuItemType::CrtSuperrezMultiplier: { AddList<String>(item, mProvider.GetSuperRezEntries(), mCrtConf.GetSystemCRTSuperrez(), "1920",  false); break; }
     case MenuItemType::CrtForceJack: { AddSwitch(item, mCrtConf.GetSystemCRTForceJack(), false); break; }
     case MenuItemType::CrtScanline240in480: { AddList<CrtScanlines>(item, mProvider.GetScanlinesEntries(), mCrtConf.GetSystemCRTScanlines31kHz(), CrtScanlines::None, Board::Instance().CrtBoard().GetHorizontalFrequency() < ICrtInterface::HorizontalFrequency::KHz31); break;}

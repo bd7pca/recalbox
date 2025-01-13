@@ -1,5 +1,6 @@
 #!/usr/bin/env python
 import os
+import subprocess
 from typing import List, Dict, Any
 
 import configgen.recalboxFiles as recalboxFiles
@@ -59,12 +60,13 @@ class LibretroGenerator(Generator):
             return configs
         # If we are in crt mode, we only allow recalbox default 240p overlays
         if system.CRTEnabled:
-            if system.RecalboxOverlays:
-                crtOverlayFile = "{}/{}/{}.cfg".format(recalboxFiles.RECALBOX_240P_OVERLAYS, system.Name,
-                                                       system.Name)
-                if os.path.isfile(crtOverlayFile):
-                    configs.append(crtOverlayFile)
-
+            return configs
+            # now handhelds are fullscreen
+            # if system.RecalboxOverlays:
+            #     crtOverlayFile = "{}/{}/{}.cfg".format(recalboxFiles.RECALBOX_240P_OVERLAYS, system.Name,
+            #                                            system.Name)
+            #     if os.path.isfile(crtOverlayFile):
+            #         configs.append(crtOverlayFile)
         # Overlays are applied only when we are not in wide core
         else:
             # User overlays
@@ -161,9 +163,10 @@ class LibretroGenerator(Generator):
         # recalbox-crt-options.cfg options
 
         # Retroarch CRT configuration
+        pre = post = None
         if system.CRTV2:
             from configgen.generators.libretro.crtswitchres.LibretroConfigCRTSwitchres import LibretroConfigCRTSwitchres
-            retroOptions, coreOptions = LibretroConfigCRTSwitchres().createConfigFor(system, rom)
+            retroOptions, coreOptions, pre, post = LibretroConfigCRTSwitchres().createConfigFor(system, rom)
             for option in retroOptions.items():
                 retroarchConfig.setString(option[0], option[1])
             for option in coreOptions.items():
@@ -189,6 +192,8 @@ class LibretroGenerator(Generator):
             retroarchOverrides.saveFile()
         if system.Name == "n64":
             retroarchConfig.setBool("video_smooth", True)
+
+        return pre, post
 
     # Create tate mode configuration
     @staticmethod
@@ -233,14 +238,16 @@ class LibretroGenerator(Generator):
         from configgen.utils.resolutions import ResolutionParser
         ratio = ResolutionParser(system.VideoMode).ratio()
         currentColumns = 10
-        # Ratio to columns (16/9 and more => 10 cols, 1.6 = 16/10 => 6 cols, 1.5 = GOA => 2 cols, 1.34 = 4/3 => 0 cols)
-        if ratio <= 1.6:
-            currentColumns = 6
-        if ratio <= 1.5:
-            currentColumns = 2
-        if ratio <= 1.34:
-            currentColumns = 0
-        config: Dict[str, Any] = {"genesis_plus_gx_wide_h40_extra_columns": "{}".format(currentColumns), }
+        # Keep 16/9 on crt
+        if not system.CRTEnabled:
+            # Ratio to columns (16/9 and more => 10 cols, 1.6 = 16/10 => 6 cols, 1.5 = GOA => 2 cols, 1.34 = 4/3 => 0 cols)
+            if ratio <= 1.6:
+                currentColumns = 6
+            if ratio <= 1.5:
+                currentColumns = 2
+            if ratio <= 1.34:
+                currentColumns = 0
+        config: Dict[str, Any] = {"genesis_plus_gx_wide_h40_extra_columns": "{}".format(currentColumns) }
         return config
 
     def configureFlycastWide(system: Emulator) -> Dict[str, Any]:
@@ -557,9 +564,12 @@ class LibretroGenerator(Generator):
         # crt config
         # - should be after tate as it will change ratio but keep other tate config
         # - should be after hd and widescreen as it set resolutions and scaling
+        pre = None
+        post = None
         if system.CRTEnabled:
-            LibretroGenerator.createCrtConfiguration(system, rom, recalboxOptions, retroarchConfig, coreConfig,
+            pre, post = LibretroGenerator.createCrtConfiguration(system, rom, recalboxOptions, retroarchConfig, coreConfig,
                                                      retroarchOverrides)
+
         # Latency config
         LibretroGenerator.createReduceLatencyConfiguration(system, retroarchConfig)
         # Run Ahead config
@@ -605,14 +615,15 @@ class LibretroGenerator(Generator):
 
         return configuration.getRetroarchConfigurationFileName(), \
             configuration.getRetroarchOverridesFileName(), \
-            commandArgs
+            commandArgs, pre, post
+
 
     # Configure retroarch and return a command
     def generate(self, system: Emulator, playersControllers: ControllerPerPlayer, recalboxOptions: keyValueSettings,
                  args):
 
         # Set recalbox default config file if no user defined one
-        newConfigFileName, overrideFileName, commandArgs = self.createConfigurationFile(system, playersControllers,
+        newConfigFileName, overrideFileName, commandArgs, pre, post = self.createConfigurationFile(system, playersControllers,
                                                                                         args.rom, args.demo,
                                                                                         args.nodefaultkeymap,
                                                                                         recalboxOptions)
@@ -677,7 +688,7 @@ class LibretroGenerator(Generator):
         roms = self.buildRomArguments(rom, system.Core, args.verbose, args.demo)
         commandArray.extend(roms)
 
-        return Command(videomode=system.VideoMode, array=commandArray)
+        return Command(videomode=system.VideoMode, array=commandArray, preExec=pre, postExec=post)
 
     @staticmethod
     def buildExtraArguments(system: str, core: str) -> List[str]:

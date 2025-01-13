@@ -604,6 +604,7 @@ SelectorEntry<RecalboxConf::UpdateType>::List MenuProvider::GetUpdateTypeEntries
   #if defined(BETA) || defined(DEBUG)
   list.push_back({ "alpha" , RecalboxConf::UpdateType::Alpha });
   list.push_back({ "jamma" , RecalboxConf::UpdateType::Jamma });
+  list.push_back({ "rrgbd2" , RecalboxConf::UpdateType::RRGBD2 });
   #endif
 
   return list;
@@ -912,17 +913,8 @@ SelectorEntry<String>::List MenuProvider::GetEsResolutionEntries()
   ICrtInterface::HorizontalFrequency currentScreen = Board::Instance().CrtBoard().GetHorizontalFrequency();
 
   std::string baseRez = CrtConf::Instance().GetSystemCRTResolution();
-  if(baseRez == "0")
-  {
-    switch(currentScreen){
-      case ICrtInterface::HorizontalFrequency::Auto:
-      case(ICrtInterface::HorizontalFrequency::KHz15): baseRez = "240"; break;
-      case(ICrtInterface::HorizontalFrequency::KHzMulti1525): baseRez = "384"; break;
-      case(ICrtInterface::HorizontalFrequency::KHzTriFreq):
-      case(ICrtInterface::HorizontalFrequency::KHzMulti1531):
-      case(ICrtInterface::HorizontalFrequency::KHz31): baseRez = "480"; break;
-    }
-  }
+
+  list.push_back({ "auto", "0", baseRez == "0" });
 
   // Each monitor > KHz31 has 480p support
   if(currentScreen >= ICrtInterface::HorizontalFrequency::KHz31)
@@ -954,6 +946,7 @@ const SelectorEntry<ICrtInterface::HorizontalFrequency>::List& MenuProvider::Get
 {
   static SelectorEntry<ICrtInterface::HorizontalFrequency>::List result
   {
+    { ICrtInterface::HorizontalFrequencyToHumanReadable(ICrtInterface::HorizontalFrequency::Auto), ICrtInterface::HorizontalFrequency::Auto },
     { ICrtInterface::HorizontalFrequencyToHumanReadable(ICrtInterface::HorizontalFrequency::KHz15), ICrtInterface::HorizontalFrequency::KHz15 },
     { ICrtInterface::HorizontalFrequencyToHumanReadable(ICrtInterface::HorizontalFrequency::KHz31), ICrtInterface::HorizontalFrequency::KHz31 },
     { ICrtInterface::HorizontalFrequencyToHumanReadable(ICrtInterface::HorizontalFrequency::KHzMulti1525), ICrtInterface::HorizontalFrequency::KHzMulti1525 },
@@ -1450,8 +1443,10 @@ void MenuProvider::MenuSwitchChanged(const ItemSwitch& item, bool& value, int id
     case MenuItemType::JammaDualJoystick: mCrtConf.SetSystemCRTJammaDualJoysticks(value).Save(); break;
     case MenuItemType::JammaPinE27: mCrtConf.SetSystemCRTJammaButtonsOnJamma(value ? "5" : "6").Save(); break;
     case MenuItemType::CrtHDMIPriority: mCrtConf.SetSystemCRTForceHDMI(value).Save(); break;
+    case MenuItemType::CrtWideScreen: mCrtConf.SetSystemCRTWideScreen(value).Save(); break;
     case MenuItemType::CrtSelectRefreshAtLaunch: mCrtConf.SetSystemCRTGameRegionSelect(value).Save(); break;
     case MenuItemType::CrtSelectResolutionAtLaunch: mCrtConf.SetSystemCRTGameResolutionSelect(value).Save(); break;
+    case MenuItemType::CrtSelectSignalAtLaunch: mCrtConf.SetSystemCRTSignalSelect(value).Save(); break;
     case MenuItemType::CrtForceJack: mCrtConf.SetSystemCRTForceJack(value).Save(); break;
     case MenuItemType::CrtDemo240: mCrtConf.SetSystemCRTRunDemoIn240pOn31kHz(value).Save(); break;
     case MenuItemType::CrtReducedLantency: mConf.SetGlobalReduceLatency(value).Save(); break;
