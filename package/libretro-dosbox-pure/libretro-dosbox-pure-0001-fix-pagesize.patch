@@ -1,8 +1,18 @@
+From c15535d0bcef4392e5bdebb38dc726bbcb37bf01 Mon Sep 17 00:00:00 2001
+From: Pit64 <yrigaud@icloud.com>
+Date: Tue, 21 Jan 2025 17:21:12 +0100
+Subject: [PATCH] fix pagesize
+
+---
+ Makefile            | 7 ++++++-
+ src/cpu/dyn_cache.h | 6 +++++-
+ 2 files changed, 11 insertions(+), 2 deletions(-)
+
 diff --git a/Makefile b/Makefile
-index acc97dd..00a3313 100644
+index 40f9267..8c09eb2 100644
 --- a/Makefile
 +++ b/Makefile
-@@ -156,7 +156,12 @@ else
+@@ -159,7 +159,12 @@ else
      # ARM optimizations
      UNAMEM := $(shell uname -m))
      ifeq ($(UNAMEM),aarch64)
@@ -17,7 +27,7 @@ index acc97dd..00a3313 100644
        CPUFLAGS := -marm -mcpu=cortex-a72 -mfpu=neon-fp-armv8 -mfloat-abi=hard -ffast-math
      else ifeq ($(ARM_RPI4), 1)
 diff --git a/src/cpu/dyn_cache.h b/src/cpu/dyn_cache.h
-index c9c4d63..009a9fe 100644
+index c9c4d63..619b687 100644
 --- a/src/cpu/dyn_cache.h
 +++ b/src/cpu/dyn_cache.h
 @@ -678,7 +678,11 @@ static void cache_block_closing(const Bit8u* block_start,Bitu block_size);
@@ -25,11 +35,14 @@ index c9c4d63..009a9fe 100644
  #define PAGESIZE_TEMP PAGESIZE
  #else 
 -#define PAGESIZE_TEMP 4096
-+  #ifdef (PAGESIZE16K)
-+    #define PAGESIZE_TEMP 16384
-+  #else
-+    #define PAGESIZE_TEMP 4096
-+  #endif
++	#ifdef (PAGESIZE16K)
++		#define PAGESIZE_TEMP 16384
++	#else
++		#define PAGESIZE_TEMP 4096
++	#endif
  #endif
  
  static bool cache_initialized = false;
+-- 
+2.48.1
+
