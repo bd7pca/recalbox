@@ -109,6 +109,8 @@ as release notes for end user on a Recalbox upgrade.
 - Bump lr-vice
 - Bump Solarus to version 2.0
 - Bump lr-mame to 0.274
+- Bump libretro-vice
+- Bump libretro-px68k
 
 
 ## Version 9.2.3-Pulstar
