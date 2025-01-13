@@ -4,8 +4,8 @@
 #
 ################################################################################
 
-# Commit of 2024/11/09
-LIBRETRO_DOSBOX_PURE_VERSION = 4019226f80262fc47175e590c75d2f616aeac72c
+# Commit of 2025/03/12
+LIBRETRO_DOSBOX_PURE_VERSION = 8af2dee6d8efb406067c5120d7fb175eddfefcb9
 LIBRETRO_DOSBOX_PURE_SITE = $(call github,schellingb,dosbox-pure,$(LIBRETRO_DOSBOX_PURE_VERSION))
 LIBRETRO_DOSBOX_PURE_LICENSE = GPL-2.0
 LIBRETRO_DOSBOX_PURE_LICENSE_FILES = LICENSE
