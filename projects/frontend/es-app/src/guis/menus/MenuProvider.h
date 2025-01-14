@@ -172,8 +172,10 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
     bool HasScraperCredentials(ScraperType type);
     //! Get Softpatching option list
     static SelectorEntry<RecalboxConf::SoftPatching>::List& GetSoftpatchingEntries();
-    //! Get Bameboy mod entries
+    //! Get Gameboy mod entries
     SelectorEntry<String>::List& GetSuperGameBoyEntries();
+    //! Get auto blitter entries
+    SelectorEntry<String>::List& GetAutoBlitterEntries();
     //! Get libretro ratios
     SelectorEntry<String>::List GetRatioEntries();
     //! Get Shaders List

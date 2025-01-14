@@ -99,6 +99,7 @@ static const HashMap<String, MenuItemType> sStringToItemType
   { "AdvancedShaders",              MenuItemType::AdvancedShaders },
   { "HDMode",                       MenuItemType::HDMode },
   { "WideScreen",                   MenuItemType::WideScreen },
+  { "AutoBlitter",                  MenuItemType::AutoBlitter },
   { "VulkanDriver",                 MenuItemType::VulkanDriver },
   { "Retroachievements",            MenuItemType::Retroachievements },
   { "RetroachievementsHardcore",    MenuItemType::RetroachievementsHardcore },

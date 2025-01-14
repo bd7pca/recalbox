@@ -361,6 +361,7 @@ class RecalboxConf: public IniFile, public StaticLifeCycleControler<RecalboxConf
     DefineGetterSetter(GlobalRunAhead, bool, Bool, sGlobalRunAhead, false)
     DefineGetterSetter(GlobalShowSaveStateBeforeRun, bool, Bool, sGlobalShowSaveStateBeforeRun, false)
     DefineGetterSetter(GlobalHDMode, bool, Bool, sGlobalHDMode, false)
+    DefineGetterSetter(GlobalAutoBlitter, String, String, sGlobalAutoBlitter, "recalbox")
     DefineGetterSetter(GlobalWidescreenMode, bool, Bool, sGlobalWidescreen, false)
     DefineGetterSetter(GlobalVulkanDriver, bool, Bool, sGlobalVulkanDriver, false)
 
@@ -511,6 +512,7 @@ class RecalboxConf: public IniFile, public StaticLifeCycleControler<RecalboxConf
     static constexpr const char* sGlobalReduceLatency        = "global.reducelatency";
     static constexpr const char* sGlobalRunAhead             = "global.runahead";
     static constexpr const char* sGlobalHDMode               = "global.hdmode";
+    static constexpr const char* sGlobalAutoBlitter          = "global.autoblitter";
     static constexpr const char* sGlobalWidescreen           = "global.widescreenmode";
     static constexpr const char* sGlobalShowSaveStateBeforeRun = "global.show.savestate.before.run";
     static constexpr const char* sSplashEnabled              = "system.splash.enabled";

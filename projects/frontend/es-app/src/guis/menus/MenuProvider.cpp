@@ -551,6 +551,17 @@ SelectorEntry<String>::List& MenuProvider::GetSuperGameBoyEntries()
   return list;
 }
 
+SelectorEntry<String>::List& MenuProvider::GetAutoBlitterEntries()
+{
+  static SelectorEntry<String>::List list
+  {
+      { _("NONE"), "none" },
+      { _("RECALBOX (DEFAULT)"), "recalbox" },
+      { _("VIKU"), "viku" },
+    };
+  return list;
+}
+
 SelectorEntry<String>::List MenuProvider::GetRatioEntries()
 {
   SelectorEntry<String>::List list;
@@ -1449,6 +1460,7 @@ void MenuProvider::MenuSingleChanged(ItemSelectorBase<String>& item, int id, int
       mConf.SetGlobalShaders(value).Save();
       break;
     }
+    case MenuItemType::AutoBlitter: mConf.SetGlobalAutoBlitter(value).Save(); break;
     case MenuItemType::NetworkPickSSID: if (!value.empty()) CoItemAsEditor(item, MenuItemType::NetworkSSID).SetText(value, true); break;
     case MenuItemType::ThemeRegion: { mConf.SetThemeRegion(value).Save(); ThemeManager::Instance().DoThemeChange(&mWindow, false); break; }
     case MenuItemType::ThemeTransition: mConf.SetThemeTransition(value).Save(); break;

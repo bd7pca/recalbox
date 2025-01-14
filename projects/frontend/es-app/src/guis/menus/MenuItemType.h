@@ -99,6 +99,7 @@ enum class MenuItemType
   AdvancedShaders,
   HDMode,
   WideScreen,
+  AutoBlitter,
   VulkanDriver,
   Retroachievements,
   RetroachievementsHardcore,
