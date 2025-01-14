@@ -1,0 +1,468 @@
+From 7226380608073dce8e082cfa2f4c7167f6db950c Mon Sep 17 00:00:00 2001
+From: 987123879113 <63495610+987123879113@users.noreply.github.com>
+Date: Sun, 29 Dec 2024 12:42:07 +0900
+Subject: [PATCH 1/8] drcbex86: Clear top half of iregs + fix LOADS + fix data
+ size FLOAD/FSTORE
+
+---
+ src/devices/cpu/drcbex86.cpp | 32 +++++++++++++++++++-------------
+ 1 file changed, 19 insertions(+), 13 deletions(-)
+
+diff --git a/src/devices/cpu/drcbex86.cpp b/src/devices/cpu/drcbex86.cpp
+index 8ce4c0d3f6966..3bc8830141c56 100644
+--- a/src/devices/cpu/drcbex86.cpp
++++ b/src/devices/cpu/drcbex86.cpp
+@@ -1020,6 +1020,7 @@ void drcbe_x86::emit_mov_p32_r32(Assembler &a, be_parameter const &param, Gp con
+ 	{
+ 		if (reg.id() != param.ireg())
+ 			a.mov(Gpd(param.ireg()), reg);                                              // mov   param,reg
++		a.mov(MABS(m_reghi[param.ireg()], 4), 0);
+ 	}
+ }
+ 
+@@ -3170,7 +3171,12 @@ void drcbe_x86::op_loads(Assembler &a, const instruction &inst)
+ 	// 64-bit form stores upper 32 bits
+ 	if (inst.size() == 8)
+ 	{
+-		a.cdq();                                                                        // cdq
++		if (size != SIZE_QWORD)
++		{
++			if (dstreg.id() != eax.id())
++				a.mov(eax, dstreg);
++			a.cdq();                                                                    // cdq
++		}
+ 		if (dstp.is_memory())
+ 			a.mov(MABS(dstp.memory(4)), edx);                                           // mov   [dstp+4],edx
+ 		else if (dstp.is_int_register())
+@@ -5839,9 +5845,9 @@ void drcbe_x86::op_fload(Assembler &a, const instruction &inst)
+ 	// immediate index
+ 	if (indp.is_immediate())
+ 	{
+-		a.mov(eax, MABS(basep.memory(4*indp.immediate())));                             // mov   eax,[basep + 4*indp]
++		a.mov(eax, MABS(basep.memory(inst.size()*indp.immediate())));
+ 		if (inst.size() == 8)
+-			a.mov(edx, MABS(basep.memory(4 + 4*indp.immediate())));                     // mov   edx,[basep + 4*indp + 4]
++			a.mov(edx, MABS(basep.memory(4 + inst.size()*indp.immediate())));
+ 	}
+ 
+ 	// other index
+@@ -5849,15 +5855,15 @@ void drcbe_x86::op_fload(Assembler &a, const instruction &inst)
+ 	{
+ 		Gp const indreg = indp.select_register(ecx);
+ 		emit_mov_r32_p32(a, indreg, indp);
+-		a.mov(eax, ptr(u64(basep.memory(0)), indreg, 2));                               // mov   eax,[basep + 4*indp]
++		a.mov(eax, ptr(u64(basep.memory(0)), indreg, inst.size() == 8 ? 3 : 2));
+ 		if (inst.size() == 8)
+-			a.mov(edx, ptr(u64(basep.memory(4)), indreg, 2));                           // mov   edx,[basep + 4*indp + 4]
++			a.mov(edx, ptr(u64(basep.memory(4)), indreg, inst.size() == 8 ? 3 : 2));
+ 	}
+ 
+ 	// general case
+-	a.mov(MABS(dstp.memory(0)), eax);                                                   // mov   [dstp],eax
++	a.mov(MABS(dstp.memory(0)), eax);
+ 	if (inst.size() == 8)
+-		a.mov(MABS(dstp.memory(4)), edx);                                               // mov   [dstp + 4],edx
++		a.mov(MABS(dstp.memory(4)), edx);
+ }
+ 
+ 
+@@ -5878,16 +5884,16 @@ void drcbe_x86::op_fstore(Assembler &a, const instruction &inst)
+ 	be_parameter srcp(*this, inst.param(2), PTYPE_MF);
+ 
+ 	// general case
+-	a.mov(eax, MABS(srcp.memory(0)));                                                   // mov   eax,[srcp]
++	a.mov(eax, MABS(srcp.memory(0)));
+ 	if (inst.size() == 8)
+-		a.mov(edx, MABS(srcp.memory(4)));                                               // mov   edx,[srcp + 4]
++		a.mov(edx, MABS(srcp.memory(4)));
+ 
+ 	// immediate index
+ 	if (indp.is_immediate())
+ 	{
+-		a.mov(MABS(basep.memory(4*indp.immediate())), eax);                             // mov   [basep + 4*indp],eax
++		a.mov(MABS(basep.memory(inst.size()*indp.immediate())), eax);
+ 		if (inst.size() == 8)
+-			a.mov(MABS(basep.memory(4 + 4*indp.immediate())), edx);                     // mov   [basep + 4*indp + 4],edx
++			a.mov(MABS(basep.memory(4 + inst.size()*indp.immediate())), edx);
+ 	}
+ 
+ 	// other index
+@@ -5895,9 +5901,9 @@ void drcbe_x86::op_fstore(Assembler &a, const instruction &inst)
+ 	{
+ 		Gp const indreg = indp.select_register(ecx);
+ 		emit_mov_r32_p32(a, indreg, indp);
+-		a.mov(ptr(u64(basep.memory(0)), indreg, 2), eax);                               // mov   [basep + 4*indp],eax
++		a.mov(ptr(u64(basep.memory(0)), indreg, inst.size() == 8 ? 3 : 2), eax);
+ 		if (inst.size() == 8)
+-			a.mov(ptr(u64(basep.memory(4)), indreg, 2), edx);                           // mov   [basep + 4*indp + 4],edx
++			a.mov(ptr(u64(basep.memory(4)), indreg, inst.size() == 8 ? 3 : 2), edx);
+ 	}
+ }
+ 
+
+From 6e7b8972a4e9406462c55fc6db44f88e88c3ca07 Mon Sep 17 00:00:00 2001
+From: 987123879113 <63495610+987123879113@users.noreply.github.com>
+Date: Sun, 29 Dec 2024 12:41:12 +0900
+Subject: [PATCH 2/8] drcbex64: Use appropriate register size for LOAD
+
+---
+ src/devices/cpu/drcbex64.cpp | 23 ++++++++++-------------
+ 1 file changed, 10 insertions(+), 13 deletions(-)
+
+diff --git a/src/devices/cpu/drcbex64.cpp b/src/devices/cpu/drcbex64.cpp
+index 7d908b3697cec..17b25bba95862 100644
+--- a/src/devices/cpu/drcbex64.cpp
++++ b/src/devices/cpu/drcbex64.cpp
+@@ -2306,7 +2306,7 @@ void drcbe_x64::op_load(Assembler &a, const instruction &inst)
+ 	Gp basereg = get_base_register_and_offset(a, basep.memory(), rdx, baseoffs);
+ 
+ 	// pick a target register for the general case
+-	Gp dstreg = dstp.select_register(eax);
++	Gp dstreg = (inst.size() == 4) ? dstp.select_register(eax) : dstp.select_register(rax);
+ 
+ 	// immediate index
+ 	if (indp.is_immediate())
+@@ -2314,13 +2314,13 @@ void drcbe_x64::op_load(Assembler &a, const instruction &inst)
+ 		s32 const offset = baseoffs + (s32(indp.immediate()) << scalesizep.scale());
+ 
+ 		if (size == SIZE_BYTE)
+-			a.movzx(dstreg, byte_ptr(basereg, offset));                                 // movzx dstreg,[basep + scale*indp]
++			a.movzx(dstreg, byte_ptr(basereg, offset));
+ 		else if (size == SIZE_WORD)
+-			a.movzx(dstreg, word_ptr(basereg, offset));                                 // movzx dstreg,[basep + scale*indp]
++			a.movzx(dstreg, word_ptr(basereg, offset));
+ 		else if (size == SIZE_DWORD)
+-			a.mov(dstreg, ptr(basereg, offset));                                        // mov   dstreg,[basep + scale*indp]
++			a.mov(dstreg, dword_ptr(basereg, offset));
+ 		else if (size == SIZE_QWORD)
+-			a.mov(dstreg.r64(), ptr(basereg, offset));                                  // mov   dstreg,[basep + scale*indp]
++			a.mov(dstreg, ptr(basereg, offset));
+ 	}
+ 
+ 	// other index
+@@ -2329,20 +2329,17 @@ void drcbe_x64::op_load(Assembler &a, const instruction &inst)
+ 		Gp indreg = indp.select_register(rcx);
+ 		movsx_r64_p32(a, indreg, indp);
+ 		if (size == SIZE_BYTE)
+-			a.movzx(dstreg, byte_ptr(basereg, indreg, scalesizep.scale(), baseoffs));   // movzx dstreg,[basep + scale*indp]
++			a.movzx(dstreg, byte_ptr(basereg, indreg, scalesizep.scale(), baseoffs));
+ 		else if (size == SIZE_WORD)
+-			a.movzx(dstreg, word_ptr(basereg, indreg, scalesizep.scale(), baseoffs));   // movzx dstreg,[basep + scale*indp]
++			a.movzx(dstreg, word_ptr(basereg, indreg, scalesizep.scale(), baseoffs));
+ 		else if (size == SIZE_DWORD)
+-			a.mov(dstreg, ptr(basereg, indreg, scalesizep.scale(), baseoffs));          // mov   dstreg,[basep + scale*indp]
++			a.mov(dstreg, dword_ptr(basereg, indreg, scalesizep.scale(), baseoffs));
+ 		else if (size == SIZE_QWORD)
+-			a.mov(dstreg.r64(), ptr(basereg, indreg, scalesizep.scale(), baseoffs));    // mov   dstreg,[basep + scale*indp]
++			a.mov(dstreg, ptr(basereg, indreg, scalesizep.scale(), baseoffs));
+ 	}
+ 
+ 	// store result
+-	if (inst.size() == 4)
+-		mov_param_reg(a, dstp, dstreg);                                                 // mov   dstp,dstreg
+-	else
+-		mov_param_reg(a, dstp, dstreg.r64());                                           // mov   dstp,dstreg
++	mov_param_reg(a, dstp, dstreg);
+ }
+ 
+ 
+
+From aea04f59fe0d2173c093b8490957d2f6c228db66 Mon Sep 17 00:00:00 2001
+From: 987123879113 <63495610+987123879113@users.noreply.github.com>
+Date: Sun, 29 Dec 2024 18:02:56 +0900
+Subject: [PATCH 3/8] drcbec: Fix parameter sizes for READM/WRITEM
+
+---
+ src/devices/cpu/drcbec.cpp | 16 ++++++++++------
+ 1 file changed, 10 insertions(+), 6 deletions(-)
+
+diff --git a/src/devices/cpu/drcbec.cpp b/src/devices/cpu/drcbec.cpp
+index 143fbfeb2483e..a42c2d6138ef8 100644
+--- a/src/devices/cpu/drcbec.cpp
++++ b/src/devices/cpu/drcbec.cpp
+@@ -391,10 +391,14 @@ void drcbe_c::generate(drcuml_block &block, const instruction *instlist, uint32_
+ 					psize[2] = 4;
+ 				if (opcode == OP_STORE || opcode == OP_FSTORE)
+ 					psize[1] = 4;
+-				if (opcode == OP_READ || opcode == OP_READM || opcode == OP_FREAD)
++				if (opcode == OP_READ || opcode == OP_FREAD)
+ 					psize[1] = psize[2] = 4;
+-				if (opcode == OP_WRITE || opcode == OP_WRITEM || opcode == OP_FWRITE)
++				if (opcode == OP_WRITE || opcode == OP_FWRITE)
+ 					psize[0] = psize[2] = 4;
++				if (opcode == OP_READM)
++					psize[1] = psize[3] = 4;
++				if (opcode == OP_WRITEM)
++					psize[0] = psize[3] = 4;
+ 				if (opcode == OP_SEXT && inst.param(2).size() != SIZE_QWORD)
+ 					psize[1] = 4;
+ 				if (opcode == OP_FTOINT)
+@@ -1455,20 +1459,20 @@ int drcbe_c::execute(code_handle &entry)
+ 				DPARAM0 = m_space[PARAM2]->read_dword(PARAM1);
+ 				break;
+ 
+-			case MAKE_OPCODE_SHORT(OP_READ8, 8, 0):     // DREAD   dst,src1,space_QOWRD
++			case MAKE_OPCODE_SHORT(OP_READ8, 8, 0):     // DREAD   dst,src1,space_QWORD
+ 				DPARAM0 = m_space[PARAM2]->read_qword(PARAM1);
+ 				break;
+ 
+ 			case MAKE_OPCODE_SHORT(OP_READM2, 8, 0):    // DREADM  dst,src1,mask,space_WORD
+-				DPARAM0 = m_space[PARAM3]->read_word(PARAM1, PARAM2);
++				DPARAM0 = m_space[PARAM3]->read_word(PARAM1, DPARAM2);
+ 				break;
+ 
+ 			case MAKE_OPCODE_SHORT(OP_READM4, 8, 0):    // DREADM  dst,src1,mask,space_DWORD
+-				DPARAM0 = m_space[PARAM3]->read_dword(PARAM1, PARAM2);
++				DPARAM0 = m_space[PARAM3]->read_dword(PARAM1, DPARAM2);
+ 				break;
+ 
+ 			case MAKE_OPCODE_SHORT(OP_READM8, 8, 0):    // DREADM  dst,src1,mask,space_QWORD
+-				DPARAM0 = m_space[PARAM3]->read_qword(PARAM1, PARAM2);
++				DPARAM0 = m_space[PARAM3]->read_qword(PARAM1, DPARAM2);
+ 				break;
+ 
+ 			case MAKE_OPCODE_SHORT(OP_WRITE1, 8, 0):    // DWRITE  dst,src1,space_BYTE
+
+From e978fd958d1ee154389c7abbd64ad7b8e3d07ca6 Mon Sep 17 00:00:00 2001
+From: 987123879113 <63495610+987123879113@users.noreply.github.com>
+Date: Sun, 29 Dec 2024 18:46:57 +0900
+Subject: [PATCH 4/8] uml: Fix READM/WRITEM simplification
+
+---
+ src/devices/cpu/uml.cpp | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/src/devices/cpu/uml.cpp b/src/devices/cpu/uml.cpp
+index 53b2174859ec6..7133a5ca0ad5e 100644
+--- a/src/devices/cpu/uml.cpp
++++ b/src/devices/cpu/uml.cpp
+@@ -393,7 +393,7 @@ void uml::instruction::simplify()
+ 			if (m_param[2].is_immediate_value(paramsizemask[m_param[3].size()]))
+ 			{
+ 				m_opcode = OP_READ;
+-				m_numparams = 2;
++				m_numparams = 3;
+ 				m_param[2] = m_param[3];
+ 			}
+ 			break;
+@@ -403,7 +403,7 @@ void uml::instruction::simplify()
+ 			if (m_param[2].is_immediate_value(paramsizemask[m_param[3].size()]))
+ 			{
+ 				m_opcode = OP_WRITE;
+-				m_numparams = 2;
++				m_numparams = 3;
+ 				m_param[2] = m_param[3];
+ 			}
+ 			break;
+
+From d2289603bcda9e0dac8dd6bcc41692f90446290d Mon Sep 17 00:00:00 2001
+From: 987123879113 <63495610+987123879113@users.noreply.github.com>
+Date: Sun, 29 Dec 2024 21:50:22 +0900
+Subject: [PATCH 5/8] drcbec: Clear registers for 4-byte writes
+
+---
+ src/devices/cpu/drcbec.cpp | 59 ++++++++++++++++++++++++++++++++++++--
+ src/devices/cpu/uml.h      |  2 ++
+ 2 files changed, 59 insertions(+), 2 deletions(-)
+
+diff --git a/src/devices/cpu/drcbec.cpp b/src/devices/cpu/drcbec.cpp
+index a42c2d6138ef8..5385d8ca2fd4e 100644
+--- a/src/devices/cpu/drcbec.cpp
++++ b/src/devices/cpu/drcbec.cpp
+@@ -324,13 +324,30 @@ void drcbe_c::reset()
+ 
+ void drcbe_c::generate(drcuml_block &block, const instruction *instlist, uint32_t numinst)
+ {
++	// Calculate the max possible number of register clears required
++	uint32_t regclears = 0;
++
++	for (int inum = 0; inum < numinst; inum++)
++	{
++		const instruction &inst = instlist[inum];
++
++		if (inst.size() != 4)
++			continue;
++
++		for (int pnum = 0; pnum < inst.numparams(); pnum++)
++		{
++			if (uml::instruction::is_param_out(inst.opcode(), pnum) && inst.param(pnum).is_int_register())
++				regclears++;
++		}
++	}
++
+ 	// tell all of our utility objects that a block is beginning
+-	m_hash.block_begin(block, instlist, numinst);
++	m_hash.block_begin(block, instlist, numinst + regclears);
+ 	m_labels.block_begin(block);
+ 	m_map.block_begin(block);
+ 
+ 	// begin codegen; fail if we can't
+-	drccodeptr *cachetop = m_cache.begin_codegen(numinst * sizeof(drcbec_instruction) * 4);
++	drccodeptr *cachetop = m_cache.begin_codegen((numinst + regclears) * sizeof(drcbec_instruction) * 4);
+ 	if (cachetop == nullptr)
+ 		block.abort();
+ 
+@@ -338,6 +355,9 @@ void drcbe_c::generate(drcuml_block &block, const instruction *instlist, uint32_
+ 	drcbec_instruction *base = (drcbec_instruction *)(((uintptr_t)*cachetop + sizeof(drcbec_instruction) - 1) & ~(sizeof(drcbec_instruction) - 1));
+ 	drcbec_instruction *dst = base;
+ 
++	bool ireg_needs_clearing[REG_I_COUNT];
++	std::fill(std::begin(ireg_needs_clearing), std::end(ireg_needs_clearing), true);
++
+ 	// generate code by copying the instructions and extracting immediates
+ 	for (int inum = 0; inum < numinst; inum++)
+ 	{
+@@ -453,6 +473,41 @@ void drcbe_c::generate(drcuml_block &block, const instruction *instlist, uint32_
+ 
+ 				// point past the end of the immediates
+ 				dst += immedwords;
++
++				// Keep track of which registers had an 8 byte write and clear it the next time it's written
++				if (inst.size() == 4)
++				{
++					for (int pnum = 0; pnum < inst.numparams(); pnum++)
++					{
++						if (uml::instruction::is_param_out(inst.opcode(), pnum) && inst.param(pnum).is_int_register() && ireg_needs_clearing[inst.param(pnum).ireg() - REG_I0])
++						{
++							immedwords = (8 + sizeof(drcbec_instruction) - 1) / sizeof(drcbec_instruction);
++
++							(dst++)->i = MAKE_OPCODE_FULL(OP_AND, 8, 0, 0, 3 + immedwords);
++
++							immed = dst + 3;
++
++							output_parameter(&dst, &immed, 8, inst.param(pnum));
++							output_parameter(&dst, &immed, 8, inst.param(pnum));
++							output_parameter(&dst, &immed, 8, 0xffffffff);
++
++							dst += immedwords;
++
++							ireg_needs_clearing[inst.param(pnum).ireg() - REG_I0] = false;
++						}
++					}
++				}
++				else if (inst.size() == 8)
++				{
++					for (int pnum = 0; pnum < inst.numparams(); pnum++)
++					{
++						if (uml::instruction::is_param_out(inst.opcode(), pnum) && inst.param(pnum).is_int_register())
++						{
++							ireg_needs_clearing[inst.param(pnum).ireg() - REG_I0] = true;
++						}
++					}
++				}
++
+ 				break;
+ 		}
+ 	}
+diff --git a/src/devices/cpu/uml.h b/src/devices/cpu/uml.h
+index a60d7595bf807..2beb58e3abadd 100644
+--- a/src/devices/cpu/uml.h
++++ b/src/devices/cpu/uml.h
+@@ -398,6 +398,8 @@ namespace uml
+ 		// construction/destruction
+ 		constexpr instruction() : m_param{ } { }
+ 
++		static bool const is_param_out(opcode_t opcode, int paramnum) { assert(opcode < OP_MAX); assert(paramnum < m_numparams); return (s_opcode_info_table[opcode].param[paramnum].output & 0x02) != 0; }
++
+ 		// getters
+ 		constexpr opcode_t opcode() const { return m_opcode; }
+ 		constexpr condition_t condition() const { return m_condition; }
+
+From 401333f367e4356b530830131ae0b63f780a1716 Mon Sep 17 00:00:00 2001
+From: 987123879113 <63495610+987123879113@users.noreply.github.com>
+Date: Sun, 29 Dec 2024 17:07:40 +0900
+Subject: [PATCH 6/8] uml: Fix definition for FSREAD/FSWRITE and FDREAD/FDWRITE
+
+---
+ src/devices/cpu/drcumlsh.h | 8 ++++----
+ 1 file changed, 4 insertions(+), 4 deletions(-)
+
+diff --git a/src/devices/cpu/drcumlsh.h b/src/devices/cpu/drcumlsh.h
+index 666b01c8bdf74..3660afb19790f 100644
+--- a/src/devices/cpu/drcumlsh.h
++++ b/src/devices/cpu/drcumlsh.h
+@@ -146,8 +146,8 @@
+ /* ----- 32-bit Floating Point Arithmetic Operations ----- */
+ #define UML_FSLOAD(block, dst, base, index)                 do { using namespace uml; block.append().fsload(dst, base, index); } while (0)
+ #define UML_FSSTORE(block, base, index, src1)               do { using namespace uml; block.append().fsstore(base, index, src1); } while (0)
+-#define UML_FSREAD(block, dst, src1, space)                 do { using namespace uml; block.append().fsread(dst, src1, AS_##space); } while (0)
+-#define UML_FSWRITE(block, dst, src1, space)                do { using namespace uml; block.append().fswrite(dst, src1, AS_##space); } while (0)
++#define UML_FSREAD(block, dst, src1, space)                 do { using namespace uml; block.append().fsread(dst, src1, space); } while (0)
++#define UML_FSWRITE(block, dst, src1, space)                do { using namespace uml; block.append().fswrite(dst, src1, space); } while (0)
+ #define UML_FSMOV(block, dst, src1)                         do { using namespace uml; block.append().fsmov(dst, src1); } while (0)
+ #define UML_FSMOVc(block, cond, dst, src1)                  do { using namespace uml; block.append().fsmov(cond, dst, src1); } while (0)
+ #define UML_FSTOINT(block, dst, src1, size, round)          do { using namespace uml; block.append().fstoint(dst, src1, size, round); } while (0)
+@@ -170,8 +170,8 @@
+ /* ----- 64-bit Floating Point Arithmetic Operations ----- */
+ #define UML_FDLOAD(block, dst, base, index)                 do { using namespace uml; block.append().fdload(dst, base, index); } while (0)
+ #define UML_FDSTORE(block, base, index, src1)               do { using namespace uml; block.append().fdstore(base, index, src1); } while (0)
+-#define UML_FDREAD(block, dst, src1, space)                 do { using namespace uml; block.append().fdread(dst, src1, AS_##space); } while (0)
+-#define UML_FDWRITE(block, dst, src1, space)                do { using namespace uml; block.append().fdwrite(dst, src1, AS_##space); } while (0)
++#define UML_FDREAD(block, dst, src1, space)                 do { using namespace uml; block.append().fdread(dst, src1, space); } while (0)
++#define UML_FDWRITE(block, dst, src1, space)                do { using namespace uml; block.append().fdwrite(dst, src1, space); } while (0)
+ #define UML_FDMOV(block, dst, src1)                         do { using namespace uml; block.append().fdmov(dst, src1); } while (0)
+ #define UML_FDMOVc(block, cond, dst, src1)                  do { using namespace uml; block.append().fdmov(cond, dst, src1); } while (0)
+ #define UML_FDTOINT(block, dst, src1, size, round)          do { using namespace uml; block.append().fdtoint(dst, src1, size, round); } while (0)
+
+From b0593d3c0cb323180cbaabb552768ecb45b94985 Mon Sep 17 00:00:00 2001
+From: 987123879113 <63495610+987123879113@users.noreply.github.com>
+Date: Sun, 29 Dec 2024 22:44:54 +0900
+Subject: [PATCH 7/8] uml: Remove const from return type
+
+---
+ src/devices/cpu/uml.h | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/devices/cpu/uml.h b/src/devices/cpu/uml.h
+index 2beb58e3abadd..7c8ae800acf56 100644
+--- a/src/devices/cpu/uml.h
++++ b/src/devices/cpu/uml.h
+@@ -398,7 +398,7 @@ namespace uml
+ 		// construction/destruction
+ 		constexpr instruction() : m_param{ } { }
+ 
+-		static bool const is_param_out(opcode_t opcode, int paramnum) { assert(opcode < OP_MAX); assert(paramnum < m_numparams); return (s_opcode_info_table[opcode].param[paramnum].output & 0x02) != 0; }
++		static bool is_param_out(opcode_t opcode, int paramnum) { assert(opcode < OP_MAX); assert(paramnum < m_numparams); return (s_opcode_info_table[opcode].param[paramnum].output & 0x02) != 0; }
+ 
+ 		// getters
+ 		constexpr opcode_t opcode() const { return m_opcode; }
+
+From e7607e9e222a5904f2a79214e41b788603871744 Mon Sep 17 00:00:00 2001
+From: 987123879113 <63495610+987123879113@users.noreply.github.com>
+Date: Sun, 29 Dec 2024 23:23:56 +0900
+Subject: [PATCH 8/8] PR feedback
+
+---
+ src/devices/cpu/drcbex86.cpp | 8 ++++----
+ 1 file changed, 4 insertions(+), 4 deletions(-)
+
+diff --git a/src/devices/cpu/drcbex86.cpp b/src/devices/cpu/drcbex86.cpp
+index 3bc8830141c56..6e187e6846a36 100644
+--- a/src/devices/cpu/drcbex86.cpp
++++ b/src/devices/cpu/drcbex86.cpp
+@@ -5855,9 +5855,9 @@ void drcbe_x86::op_fload(Assembler &a, const instruction &inst)
+ 	{
+ 		Gp const indreg = indp.select_register(ecx);
+ 		emit_mov_r32_p32(a, indreg, indp);
+-		a.mov(eax, ptr(u64(basep.memory(0)), indreg, inst.size() == 8 ? 3 : 2));
++		a.mov(eax, ptr(u64(basep.memory(0)), indreg, (inst.size() == 8) ? 3 : 2));
+ 		if (inst.size() == 8)
+-			a.mov(edx, ptr(u64(basep.memory(4)), indreg, inst.size() == 8 ? 3 : 2));
++			a.mov(edx, ptr(u64(basep.memory(4)), indreg, (inst.size() == 8) ? 3 : 2));
+ 	}
+ 
+ 	// general case
+@@ -5901,9 +5901,9 @@ void drcbe_x86::op_fstore(Assembler &a, const instruction &inst)
+ 	{
+ 		Gp const indreg = indp.select_register(ecx);
+ 		emit_mov_r32_p32(a, indreg, indp);
+-		a.mov(ptr(u64(basep.memory(0)), indreg, inst.size() == 8 ? 3 : 2), eax);
++		a.mov(ptr(u64(basep.memory(0)), indreg, (inst.size() == 8) ? 3 : 2), eax);
+ 		if (inst.size() == 8)
+-			a.mov(ptr(u64(basep.memory(4)), indreg, inst.size() == 8 ? 3 : 2), edx);
++			a.mov(ptr(u64(basep.memory(4)), indreg, (inst.size() == 8) ? 3 : 2), edx);
+ 	}
+ }
+ 
+
+
