@@ -1,0 +1,15 @@
+--- a/Makefile.libretro	2025-01-14 21:42:12.635834652 +0100
++++ b/Makefile.libretro	2025-01-14 21:42:06.023856824 +0100
+@@ -278,9 +278,9 @@
+ ifneq ($(LIBRETRO_CPU),)
+ 	PLATFLAGS += LIBRETRO_CPU=$(LIBRETRO_CPU)
+ endif
+-ifneq ($(FORCE_DRC_C_BACKEND),)
+-	PLATFLAGS += FORCE_DRC_C_BACKEND=$(FORCE_DRC_C_BACKEND)
+-endif
++#ifneq ($(FORCE_DRC_C_BACKEND),)
++#	PLATFLAGS += FORCE_DRC_C_BACKEND=$(FORCE_DRC_C_BACKEND)
++#endif
+ 
+ ifneq ($(PTR64),)
+ 	PLATFLAGS += PTR64=$(PTR64)
