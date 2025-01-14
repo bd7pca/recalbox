@@ -6,6 +6,7 @@ from configgen.controllers.JammaLayout import JammaLayout
 from configgen.crtswitchres.CRTTypes import CRTVideoStandard, CRTRegion, \
     CRTResolutionType, CRTScreenType, CRTSuperRez, CRTAdapter, CRTScanlines, CRTSignalType
 from configgen.settings.keyValueSettings import keyValueSettings
+from configgen.utils.AutoBlitter import AutoBlitter
 from configgen.utils.Rotation import Rotation
 
 
@@ -63,6 +64,7 @@ class Emulator:
         self._translate: bool = False
         self._reduceLatency: bool = False
         self._runAhead: bool = False
+        self._autoBlitter: AutoBlitter = AutoBlitter.Recalbox
         self._translateAPIKey: str = "RECALBOX"
         self._translateURL: str = "https://ztranslate.net/service?api_key={}"
         self._translateFrom: str = "auto"
@@ -158,6 +160,7 @@ class Emulator:
         self._extraArgs: str         = self.__guessBestStringValue(recalboxOptions, "extra", self._extraArgs)
         self._configArgs: str        = self.__guessBestStringValue(recalboxOptions, "args", self._configArgs)
 
+        self._autoBlitter: AutoBlitter = AutoBlitter.fromString(self.__guessBestStringValue(recalboxOptions, "autoblitter", self._autoBlitter))
 
 
         # Vars straight from recalbox.conf
@@ -274,6 +277,9 @@ class Emulator:
 
     @property
     def ReduceLatency(self) -> bool: return self._reduceLatency
+
+    @property
+    def AutoBlitter(self) -> AutoBlitter: return self._autoBlitter
 
     @property
     def Args(self) -> List[str]: return self._args

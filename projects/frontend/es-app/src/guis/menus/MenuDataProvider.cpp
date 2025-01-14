@@ -818,3 +818,13 @@ SelectorEntry<int>::List MenuDataProvider::GetNetplayPasswords()
   return list;
 }
 
+SelectorEntry<String>::List& MenuDataProvider::GetAutoBlitterEntries()
+{
+  static SelectorEntry<String>::List list
+  {
+    {_("NONE"), "none"},
+    {_("RECALBOX (DEFAULT)"), "recalbox"},
+    {_("VIKU"), "viku"},
+  };
+  return list;
+}

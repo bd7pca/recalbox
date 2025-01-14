@@ -148,6 +148,8 @@ class MenuDataProvider
     static SelectorEntry<Path>::List GetPatchesEntries(FileData& game);
     //! Get list of netplay passwords, including "none"
     SelectorEntry<int>::List GetNetplayPasswords();
+    //! Get auto blitter entries
+    SelectorEntry<String>::List& GetAutoBlitterEntries();
 
   private:
     //! SystemManager reference
