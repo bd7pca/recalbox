@@ -9,6 +9,7 @@ from configgen.Emulator import Emulator
 from configgen.generators.Generator import Generator, ControllerPerPlayer
 from configgen.generators.libretro.libretroRetroarch import LibretroRetroarch
 from configgen.settings.keyValueSettings import keyValueSettings
+from configgen.utils.AutoBlitter import AutoBlitter
 from configgen.utils.Rotation import Rotation
 import configgen.generators.libretro.libretroConfigurations as libretroConfigurations
 from configgen.utils.Vulkan import Vulkan
@@ -392,7 +393,8 @@ class LibretroGenerator(Generator):
     @staticmethod
     def createFBNeoBlitterConfig(system: Emulator, rom: str) -> (Dict[str, str]):
         romName = os.path.basename(rom).removesuffix(".zip")
-        blitterConfig = {
+
+        recalboxBlitterConfig = {
             "mmpork": [60, 53],
             "deathsml": [53,57],
             "dsmbl": [53, 57],
@@ -407,11 +409,50 @@ class LibretroGenerator(Generator):
             "akatana": [49, 63],
             "ddpsdoj": [45, 57],
         }
-        if system.Core == "fbneo" and romName in blitterConfig:
-            return {
-                "fbneo-cpu-speed-adjust": '"{}%"'.format(blitterConfig[romName][0]),
-                "fbneo-dipswitch-{}-Blitter_Delay".format(romName): '"{}"'.format(blitterConfig[romName][1]),
-            }
+
+        vikuBlitterConfig = {
+            "akatana": [40,63],
+            "ddpdfk": [40,59],
+            "ddpdfk10": [40,59],
+            "ddpsdoj": [40,57],
+            "deathsml": [45,57],
+            "dfkbl": [40,58],
+            "dsmbl": [45,58],
+            "espgal2": [40,62],
+            "espgal2a": [40,62],
+            "espgal2b": [40,62],
+            "futari10": [40,54],
+            "futari15": [40,54],
+            "futari15a": [40,54],
+            "futaribl": [40,54],
+            "futariblj": [40,54],
+            "ibara": [40,53],
+            "ibarablk": [40,53],
+            "ibarablka": [40,53],
+            "ibarao": [40,53],
+            "mmmbanc": [40,53],
+            "mmpork": [40,53],
+            "mushisam": [40,57],
+            "mushisama": [40,57],
+            "mushisamb": [40,57],
+            "pinkswts": [40,57],
+            "pinkswtsa": [40,57],
+            "pinkswtsb": [40,57],
+            "pinkswtssc": [40,57],
+            "pinkswtsx": [40,57],
+        }
+        if system.Core == "fbneo" and system.AutoBlitter != AutoBlitter.Noone:
+            if system.AutoBlitter == AutoBlitter.Recalbox and romName in recalboxBlitterConfig:
+                return {
+                    "fbneo-cpu-speed-adjust": '"{}%"'.format(recalboxBlitterConfig[romName][0]),
+                    "fbneo-dipswitch-{}-Blitter_Delay".format(romName): '"{}"'.format(recalboxBlitterConfig[romName][1]),
+                }
+            # if not recalbox or not found in recalbox values, defaults on viku
+            if romName in vikuBlitterConfig:
+                return {
+                    "fbneo-cpu-speed-adjust": '"{}%"'.format(vikuBlitterConfig[romName][0]),
+                    "fbneo-dipswitch-{}-Blitter_Delay".format(romName): '"{}"'.format(vikuBlitterConfig[romName][1]),
+                }
         return {"fbneo-cpu-speed-adjust": '"100%"'}
 
 

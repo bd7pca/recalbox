@@ -584,7 +584,7 @@ void MenuBuilder::AddItem(const InheritableContext& context, const ItemDefinitio
       AddEditor(context, item, ScraperFactory::GetPassword(type), true, !ScraperFactory::HasCredentials(type));
       break;
     }
-      case MenuItemType::ScrapeFilter: { AddList<ScrapingMethod>(context, item, MenuDataProvider::GetScrapingMethods(), ScraperFactory::Instance().ScrapingMethod(), ScrapingMethod::AllIfNothingExists, defaultGrayed); break; }
+    case MenuItemType::ScrapeFilter: { AddList<ScrapingMethod>(context, item, MenuDataProvider::GetScrapingMethods(), ScraperFactory::Instance().ScrapingMethod(), ScrapingMethod::AllIfNothingExists, defaultGrayed); break; }
     case MenuItemType::ScrapeSystems: { AddMultiList<SystemData*>(context, item, mDataProvider.GetScrapableSystemsEntries(), defaultGrayed); break; }
     case MenuItemType::ScrapeRun: { AddAction(context, item, true, defaultGrayed); break; }
     case MenuItemType::Rewind: { AddSwitch(context, item, mConf.GetGlobalRewind(), defaultGrayed); break; }
@@ -601,6 +601,7 @@ void MenuBuilder::AddItem(const InheritableContext& context, const ItemDefinitio
     case MenuItemType::AdvancedShaders:{ AddList<String>(context, item, MenuDataProvider::GetShadersEntries(), mConf.GetGlobalShaders(), "", defaultGrayed); break; }
     case MenuItemType::HDMode:{ AddSwitch(context, item, mConf.GetGlobalHDMode(), defaultGrayed); break; }
     case MenuItemType::WideScreen: { AddSwitch(context, item, mConf.GetGlobalWidescreenMode(), defaultGrayed); break; }
+    case MenuItemType::AutoBlitter: { AddList<String>(context, item, mDataProvider.GetAutoBlitterEntries(), mConf.GetGlobalAutoBlitter(), mConf.GetGlobalAutoBlitterDefault(), defaultGrayed); break; }
     case MenuItemType::VulkanDriver: { AddSwitch(context, item, mConf.GetGlobalVulkanDriver(), defaultGrayed); break; }
     case MenuItemType::Retroachievements: { AddSwitch(context, item, mConf.GetRetroAchievementOnOff(), defaultGrayed); break; }
     case MenuItemType::RetroachievementsHardcore: { AddSwitch(context, item, mConf.GetRetroAchievementHardcore(), defaultGrayed); break; }
