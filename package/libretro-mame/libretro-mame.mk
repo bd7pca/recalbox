@@ -4,8 +4,8 @@
 #
 ################################################################################
 
-# Romset 0.258 - don't forget to sync package arcade-dats
-LIBRETRO_MAME_VERSION = dc1a96537089d6d4ecd01d9886b21061471c70c0
+# Romset 0.273 - don't forget to sync package arcade-dats
+LIBRETRO_MAME_VERSION = 20db0f242e4e11a476b548dd57d2ef9cc3e84f03
 LIBRETRO_MAME_SITE = $(call github,libretro,mame,$(LIBRETRO_MAME_VERSION))
 LIBRETRO_MAME_LICENSE = MAME
 LIBRETRO_MAME_NON_COMMERCIAL = y
@@ -37,6 +37,9 @@ LIBRETRO_MAME_OPTS += LIBRETRO_CPU=arm64
 LIBRETRO_MAME_OPTS += PLATFORM=arm64
 LIBRETRO_MAME_OPTS += ARCHITECTURE=""
 LIBRETRO_MAME_OPTS += NOASM=1
+LIBRETRO_MAME_OPTS += FORCE_DRC_C_BACKEND=""
+LIBRETRO_MAME_OPTS += NATIVE_DRC="drcbe_arm64"
+
 endif
 
 LIBRETRO_MAME_OPTS += ARCHOPTS="$(LIBRETRO_MAME_ARCHOPTS)"
@@ -72,7 +75,6 @@ define LIBRETRO_MAME_BUILD_CMDS
 endef
 
 define LIBRETRO_MAME_INSTALL_TARGET_CMDS
-	$(call InstallArcadeFiles,libretro,mame,$(LIBRETRO_MAME_VERSION))
 	$(INSTALL) -D $(@D)/mamearcade_libretro.so \
 		$(TARGET_DIR)/usr/lib/libretro/mame_libretro.so
 	mkdir -p $(TARGET_DIR)/recalbox/share_upgrade/bios/mame/samples
