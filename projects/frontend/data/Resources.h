@@ -582,6 +582,9 @@ extern const uint8_t help__volume_down_svg_data[];
 extern const uint16_t help__volume_up_svg_size;
 extern const uint8_t help__volume_up_svg_data[];
 
+extern const uint16_t menu_xml_size;
+extern const uint8_t menu_xml_data[];
+
 extern const uint16_t menuicons__Advanced_png_size;
 extern const uint8_t menuicons__Advanced_png_data[];
 

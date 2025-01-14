@@ -48,10 +48,13 @@
 
 void MenuProvider::DeserializeMenus()
 {
-  const Path xmlPath = RootFolders::TemplateRootFolder / "system/.emulationstation/menu.xml";
-  String xml;
-  if (!SecuredFile::LoadSecuredFile(false, xmlPath, Path::Empty, xml, "DefMenu", true))
+  const Path xmlPath = Path(":/menu.xml");
+  String xml = ResourceManager::getFileData(xmlPath);
+  if (xml.empty())
+  {
+    { LOG(LogFatal) << "[MenuProvider] Cannot load " << xmlPath.ToString() << " file!"; }
     return;
+  }
 
   XmlDocument gameList;
   XmlResult result = gameList.load_string(xml.data());
