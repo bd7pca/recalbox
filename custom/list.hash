@@ -6,6 +6,7 @@
 
 ++++++++++++++++++++++++++++++++  package/heimdal/0002-cf-largefile.m4-Fix-build-with-autoconf-2.72.patch
 ++++++++++++++++++++++++++++++++  package/qt6/Config.in.host
+++++++++++++++++++++++++++++++++  package/qt6/qt6base/Config.in.host
 ++++++++++++++++++++++++++++++++  package/spirv-llvm-translator/Config.in
 --------------------------------  package/wlroots/0001-Add-feature-macros-to-more-C-files-.patch
 4c323a0fc6461ab2af66e1282fe4585a  linux/Config.in
