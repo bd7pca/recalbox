@@ -103,12 +103,11 @@ endif
 # We need host-qt6base with Gui support when building host-qt6shadertools,
 # otherwise the build is skipped and no qsb host tool is generated.
 # qt6shadertools fail to build if qsb is not available.
-ifeq ($(BR2_PACKAGE_HOST_QT6BASE_GUI),y)
 HOST_QT6BASE_CONF_OPTS += \
 	-DFEATURE_gui=ON \
 	-DFEATURE_freetype=OFF \
 	-DFEATURE_vulkan=OFF \
-	-DFEATURE_linuxfb=ON \
+	-DFEATURE_linuxfb=OFF \
 	-DFEATURE_xcb=OFF \
 	-DFEATURE_opengl=OFF -DINPUT_opengl=no \
 	-DFEATURE_harfbuzz=OFF \
@@ -126,10 +125,6 @@ ifeq ($(BR2_PACKAGE_HOST_QT6BASE_WIDGETS),y)
 HOST_QT6BASE_CONF_OPTS += -DFEATURE_widgets=ON
 else
 HOST_QT6BASE_CONF_OPTS += -DFEATURE_widgets=OFF
-endif
-
-else
-HOST_QT6BASE_CONF_OPTS += -DFEATURE_gui=OFF
 endif
 
 # The Network module is explicitly required by qt6tools.
