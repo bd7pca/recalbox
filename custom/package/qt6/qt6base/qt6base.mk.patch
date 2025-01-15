@@ -1,5 +1,5 @@
 diff --git a/package/qt6/qt6base/qt6base.mk b/package/qt6/qt6base/qt6base.mk
-index 211808d2af..a4c56da601 100644
+index 211808d2af..05225297a4 100644
 --- a/package/qt6/qt6base/qt6base.mk
 +++ b/package/qt6/qt6base/qt6base.mk
 @@ -42,7 +42,7 @@ QT6BASE_INSTALL_STAGING = YES
@@ -26,7 +26,7 @@ index 211808d2af..a4c56da601 100644
  	-DFEATURE_dbus=OFF \
  	-DFEATURE_icu=OFF \
  	-DFEATURE_glib=OFF \
-@@ -98,6 +94,70 @@ HOST_QT6BASE_CONF_OPTS = \
+@@ -98,6 +94,65 @@ HOST_QT6BASE_CONF_OPTS = \
  	-DFEATURE_system_pcre2=ON \
  	-DFEATURE_system_zlib=ON
  
@@ -39,12 +39,11 @@ index 211808d2af..a4c56da601 100644
 +# We need host-qt6base with Gui support when building host-qt6shadertools,
 +# otherwise the build is skipped and no qsb host tool is generated.
 +# qt6shadertools fail to build if qsb is not available.
-+ifeq ($(BR2_PACKAGE_HOST_QT6BASE_GUI),y)
 +HOST_QT6BASE_CONF_OPTS += \
 +	-DFEATURE_gui=ON \
 +	-DFEATURE_freetype=OFF \
 +	-DFEATURE_vulkan=OFF \
-+	-DFEATURE_linuxfb=ON \
++	-DFEATURE_linuxfb=OFF \
 +	-DFEATURE_xcb=OFF \
 +	-DFEATURE_opengl=OFF -DINPUT_opengl=no \
 +	-DFEATURE_harfbuzz=OFF \
@@ -62,10 +61,6 @@ index 211808d2af..a4c56da601 100644
 +HOST_QT6BASE_CONF_OPTS += -DFEATURE_widgets=ON
 +else
 +HOST_QT6BASE_CONF_OPTS += -DFEATURE_widgets=OFF
-+endif
-+
-+else
-+HOST_QT6BASE_CONF_OPTS += -DFEATURE_gui=OFF
 +endif
 +
 +# The Network module is explicitly required by qt6tools.
