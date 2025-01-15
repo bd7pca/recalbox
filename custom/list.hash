@@ -6,6 +6,7 @@
 
 ++++++++++++++++++++++++++++++++  package/heimdal/0002-cf-largefile.m4-Fix-build-with-autoconf-2.72.patch
 ++++++++++++++++++++++++++++++++  package/qt6/Config.in.host
+++++++++++++++++++++++++++++++++  package/qt6/qt6base/Config.in.host
 ++++++++++++++++++++++++++++++++  package/spirv-llvm-translator/Config.in
 --------------------------------  package/bluez5_utils/0001-configure.ac-Fix-disable-cups.patch
 --------------------------------  package/bluez5_utils/0002-configure.ac-fix-sixaxis-build-without-tools.patch
