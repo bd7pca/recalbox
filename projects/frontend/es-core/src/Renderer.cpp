@@ -239,8 +239,7 @@ void Renderer::DestroySdlSurface()
 
   //show mouse cursor
   SDL_ShowCursor(mInitialCursorState ? 1 : 0);
-
-  //SDL_QuitSubSystem(SDL_INIT_VIDEO);
+  SDL_QuitSubSystem(SDL_INIT_VIDEO);
 }
 
 void Renderer::GetResolutionFromConfiguration(int& w, int& h)
