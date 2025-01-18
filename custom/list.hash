@@ -41,7 +41,13 @@ ff9e11eba41f7142fb7f3baad789cb16  package/mesa3d/mesa3d.mk
 1cbf73d63240389b6dce649f2711a610  package/mosquitto/mosquitto.mk
 91f24d342b8b163b77030e8211f1ee79  package/mpv/mpv.mk
 fa87cb25f92053decca83181658b765f  package/ntp/ntp.mk
+5a9fbff21c60f5d4c8a2970e45da1095  package/qt6/Config.in
+67bee4f833d95deec63fde5994c5e01c  package/qt6/qt6.mk
+8252c340ab98e0766a343d446e67abb9  package/qt6/qt6base/Config.in
+462da910f5f4c1c9bcfb51cdd892ebb0  package/qt6/qt6base/qt6base.hash
 823a57db5bb184a702088ae4df8466ba  package/qt6/qt6base/qt6base.mk
+2a9101fc05b1e08708af578bdd43ea4e  package/qt6/qt6svg/qt6svg.hash
+4f8f65fa0ded4d250032647919e19d15  package/qt6/qt6svg/qt6svg.mk
 0f2a1376ed896b443e62fbf9434a99b5  package/rpi-firmware/Config.in
 843fca015657cd17297071b0eb3217a3  package/rpi-firmware/rpi-firmware.hash
 a85f25c48df75412676b624e65624136  package/rpi-firmware/rpi-firmware.mk
