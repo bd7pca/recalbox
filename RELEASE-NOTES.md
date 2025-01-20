@@ -113,6 +113,8 @@ as release notes for end user on a Recalbox upgrade.
 - Bump libretro-px68k
 - Bump lr-vice
 - Bump lr-mame to 0.274
+- Bump lr-parallel-n64
+- Bump lr-pcsx-rearmed
 
 ## Version 9.2.3-Pulstar
 

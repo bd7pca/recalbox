@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-# Commit of 2023/10/15
+# Commit of 2024/12/05
 LIBRETRO_PCSX_REARMED_VERSION = 30829ae29630611a7c39ac93602fcad27bc6d35b
 LIBRETRO_PCSX_REARMED_SITE = $(call github,libretro,pcsx_rearmed,$(LIBRETRO_PCSX_REARMED_VERSION))
 LIBRETRO_PCSX_REARMED_LICENSE = GPL-2.0
