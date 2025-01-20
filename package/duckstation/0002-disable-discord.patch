@@ -1,0 +1,22 @@
+--- a/CMakeModules/DuckStationDependencies.cmake	2025-01-20 11:54:08.007771253 +0100
++++ b/CMakeModules/DuckStationDependencies.cmake	2025-01-20 11:54:02.104828664 +0100
+@@ -17,7 +17,7 @@
+ find_package(JPEG REQUIRED) # No version because flatpak uses libjpeg-turbo.
+ find_package(Freetype 2.11.1 REQUIRED)
+ find_package(cpuinfo REQUIRED)
+-find_package(DiscordRPC 3.4.0 REQUIRED)
++#find_package(DiscordRPC 3.4.0 REQUIRED)
+ find_package(SoundTouch 2.3.3 REQUIRED)
+ 
+ if(NOT WIN32)
+--- a/src/core/system.cpp	2025-01-20 11:55:26.061013954 +0100
++++ b/src/core/system.cpp	2025-01-20 11:55:19.726075301 +0100
+@@ -87,7 +87,7 @@
+ #endif
+ 
+ #ifndef __ANDROID__
+-#define ENABLE_DISCORD_PRESENCE 1
++//#define ENABLE_DISCORD_PRESENCE 1
+ #define ENABLE_PINE_SERVER 1
+ #define ENABLE_GDB_SERVER 1
+ #define ENABLE_SOCKET_MULTIPLEXER 1

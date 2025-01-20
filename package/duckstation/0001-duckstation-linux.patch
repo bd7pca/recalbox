@@ -1,0 +1,11 @@
+--- a/CMakeModules/DuckStationUtils.cmake	2025-01-18 13:59:47.000000000 +0100
++++ b/CMakeModules/DuckStationUtils.cmake	2025-01-20 10:36:11.097769845 +0100
+@@ -11,7 +11,7 @@
+ 	message(STATUS "CMake System Name: ${CMAKE_SYSTEM_NAME}")
+ 
+ 	# LINUX wasn't added until CMake 3.25.
+-	if (CMAKE_VERSION VERSION_LESS 3.25.0 AND CMAKE_SYSTEM_NAME MATCHES "Linux")
++	if (CMAKE_SYSTEM_NAME MATCHES "Linux")
+ 		# Have to make it visible in this scope as well for below.
+ 		set(LINUX TRUE PARENT_SCOPE)
+ 		set(LINUX TRUE)
