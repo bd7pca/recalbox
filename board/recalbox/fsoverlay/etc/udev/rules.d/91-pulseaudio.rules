@@ -16,7 +16,7 @@ DRIVERS=="vc4_hdmi", ATTR{id}=="vc4hdmi1", ENV{PULSE_PROFILE_SET}="recalbox-hdmi
 DRIVERS=="bcm2835_audio", ATTR{id}=="Headphones", ENV{PULSE_PROFILE_SET}="recalbox-analog.conf",ENV{PULSE_MODARGS}="tsched=false", GOTO="end"
 DRIVERS=="bcm2835_audio", ATTR{id}=="ALSA", ENV{PULSE_PROFILE_SET}="recalbox-analog.conf",ENV{PULSE_MODARGS}="tsched=false", GOTO="end"
 
-DRIVERS=="asoc-simple-card", ATTR{id}=="rockchiprk817co", ENV{PULSE_PROFILE_SET}="rk817.conf", GOTO="end"
-DRIVERS=="asoc-simple-card", ATTR{id}=="rockchiphdmi", ENV{PULSE_PROFILE_SET}="recalbox-hdmi.conf", GOTO="end"
+DRIVERS=="asoc-simple-card", ATTR{id}=="rk817ext", ENV{PULSE_PROFILE_SET}="rk817.conf", GOTO="end"
+DRIVERS=="asoc-simple-card", ATTR{id}=="HDMI", ENV{PULSE_PROFILE_SET}="recalbox-hdmi.conf", GOTO="end"
 
 LABEL="end"
