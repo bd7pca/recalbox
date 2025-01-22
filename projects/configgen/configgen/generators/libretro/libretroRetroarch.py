@@ -407,7 +407,10 @@ class LibretroRetroarch:
                 settings.setString("system_directory", recalboxFiles.BIOS);
 
         # We have a few to use by system name - when there are multiple cores with same bios
-        if self.system.Name == 'fds':
+        amigaSystems = ["amiga600", "amiga1200", "amigacdtv", "amigacd32"];
+        if self.system.Name in amigaSystems:
+            settings.setString("system_directory", recalboxFiles.BIOS + "/amiga/bios");
+        elif self.system.Name == 'fds':
             settings.setString("system_directory", recalboxFiles.BIOS + "/fds")
         elif self.system.Name == 'lynx':
             settings.setString("system_directory", recalboxFiles.BIOS + "/lynx")
