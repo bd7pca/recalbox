@@ -10,9 +10,9 @@
 FT_Library Font::sLibrary = nullptr;
 
 Path Font::sRecalboxIconPath(":/Recalbox_icons.ttf");
-Path Font::sDroidPath("/usr/share/fonts/truetype/DroidSansFallback.ttf");
-Path Font::sDejaVuPath("/usr/share/fonts/truetype/DejaVuSansCondensed.ttf");
-Path Font::sUbuntuPath("/usr/share/fonts/truetype/ubuntu_condensed.ttf");
+Path Font::sDroidPath(":/droidsansfallback.ttf");
+Path Font::sDejaVuPath(":/dejavusanscondensed.ttf");
+Path Font::sUbuntuPath(":/ubuntu_condensed.ttf");
 
 Vertex Font::mVertexes[sVertexArraySize + Vertex::sVertexPerRectangle];
 

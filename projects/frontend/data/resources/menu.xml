@@ -172,7 +172,7 @@
 			<item id="ShaderSet" caption="SHADERS SET"  if="!crt" help="Shaders are like filters for the game rendering. You can select a shader set here, which is a collection of shaders selected for each system. You can also change the shader within the game with HOTKEY + L2 or HOTKEY + R2." />
 			<item id="AdvancedShaders" caption="ADVANCED SHADERS" if="!crt" help="Shaders are like filters for the game rendering. You can select a raw shader file here. This setting may be overloaded by shaderset if not definied to 'none'." />
 			<item id="HDMode" caption="HD MODE" if="!crt and (pcboard or pi5board)" help="Improves resolution on compatible 3d emulators. May have an impact on performance. (Dreamcast, Naomi, Atomiswave, Playstation, Saturn)" />
-			<item id="WideScreen" caption="WIDESCREEN (16/9)" if="!crt and (pcboard or pi5board or pi4board)" help="Enables 16:9 hacks for compatible emulators. May have an impact on performance. (Dreamcast, Naomi, Atomiswave, Snes, Megadrive)" />
+			<item id="WideScreen" caption="WIDESCREEN (16/9)" if="(!crt or rrgbd2) and (pcboard or pi5board or pi4board)" help="Enables 16:9 hacks for compatible emulators. May have an impact on performance. (Dreamcast, Naomi, Atomiswave, Snes, Megadrive)" />
 			<item id="VulkanDriver" caption="ENABLE VULKAN DRIVER" if="vulkan" help="Enable vulkan driver when available. Enabled by default on RPi4, RPi5, and PC. Set on OFF if Dreamcast, Naomi or Atomiswave stop running." />
 			<header caption="RETROACHIEVEMENTS SETTINGS" />
 			<item id="Retroachievements" caption="RETROACHIEVEMENTS" help="Enable or disable RetroAchievements in games." />
