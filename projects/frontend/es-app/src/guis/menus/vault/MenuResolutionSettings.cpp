@@ -63,7 +63,7 @@ void MenuResolutionSettings::MenuSingleChanged(ItemSelectorBase<String>& item, i
     case Components::GlobalResolution:
     {
       RecalboxConf::Instance().SetGlobalVideoMode(value).Save();
-      RebuildMenu(); // Global resolution has changed, reflect the change in other menu texts
+      RequestRebuildMenu(); // Global resolution has changed, reflect the change in other menu texts
       break;
     }
     case Components::FrontendResolution:

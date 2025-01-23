@@ -35,6 +35,29 @@ void FileSorts::Initialize()
   mAllSorts.push_back(SortType(Sorts::ReleaseDateDescending  , &compareReleaseDate  , &compareReleaseDateArcade  , false, "\uF169 " + _("RELEASE DATE")));
 }
 
+int FileSorts::supportCompare(const FileData& fd1, const FileData& fd2)
+{
+  bool hasSupport1 = fd1.Metadata().HasSupportInformation();
+  bool hasSupport2 = fd2.Metadata().HasSupportInformation();
+  // If at leas one has no support
+  if (!hasSupport1 || !hasSupport2)
+  {
+    if (!hasSupport1) return hasSupport2 ? -1 : 0; // fd1 has no support => first
+    return 1; // fd2 has no support => first
+  }
+  // Compare region first, tu gather region series
+  if (fd1.Metadata().Region().Pack != fd2.Metadata().Region().Pack)
+    return fd1.Metadata().Region().Pack - fd2.Metadata().Region().Pack;
+  // Compare total
+  if (fd1.Metadata().SupportTotal() != fd2.Metadata().SupportTotal())
+    return fd1.Metadata().SupportTotal() - fd2.Metadata().SupportTotal();
+  // Compare index
+  if (fd1.Metadata().SupportIndex() != fd2.Metadata().SupportIndex())
+    return fd1.Metadata().SupportIndex() - fd2.Metadata().SupportIndex();
+  // Compare faces
+  return (int)fd1.Metadata().SupportSide() - (int)fd2.Metadata().SupportSide();
+}
+
 int FileSorts::unicodeCompareUppercase(const String& a, const String& b)
 {
   for (int apos = 0, bpos = 0;; )
@@ -75,15 +98,16 @@ ImplementSortMethod(compareSystemName)
   const SystemData& system2 = file2.System();
   const int result = unicodeCompareUppercase(system1.SortingName(), system2.SortingName());
   if (result != 0) return result;
-  return unicodeCompareUppercase(file1.Name(), file2.Name());
+  return compareFileName(file1, file2);
 }
 
 ImplementSortMethod(compareFileName)
 {
   CheckFoldersAndGames(file1, file2)
-  return sUseFileName
-         ? unicodeCompareUppercase(file1.Metadata().RomFileOnly().ToString(), file2.Metadata().RomFileOnly().ToString())
-         : unicodeCompareUppercase(file1.Name(), file2.Name());
+  int result = sUseFileName
+             ? unicodeCompareUppercase(file1.Metadata().RomFileOnly().ToString(), file2.Metadata().RomFileOnly().ToString())
+             : unicodeCompareUppercase(file1.Name(), file2.Name());
+  return result != 0 ? result : supportCompare(file1, file2);
 }
 
 ImplementSortMethod(compareRating)
@@ -92,7 +116,7 @@ ImplementSortMethod(compareRating)
   float c = file1.Metadata().Rating() - file2.Metadata().Rating();
   if (c < 0) return -1;
   if (c > 0) return 1;
-  return unicodeCompareUppercase(file1.Name(), file2.Name());
+  return compareFileName(file1, file2);
 }
 
 ImplementSortMethod(compareTotalPlayTime)
@@ -100,7 +124,7 @@ ImplementSortMethod(compareTotalPlayTime)
   CheckFoldersAndGames(file1, file2)
   int playTime = (file1).Metadata().TotalPlayTime() - (file2).Metadata().TotalPlayTime();
   if (playTime != 0) return playTime;
-  return unicodeCompareUppercase(file1.Name(), file2.Name());
+  return compareFileName(file1, file2);
 }
 
 ImplementSortMethod(comparePlayCount)
@@ -108,7 +132,7 @@ ImplementSortMethod(comparePlayCount)
   CheckFoldersAndGames(file1, file2)
   int playCount = (file1).Metadata().PlayCount() - (file2).Metadata().PlayCount();
   if (playCount != 0) return playCount;
-  return unicodeCompareUppercase(file1.Name(), file2.Name());
+  return compareFileName(file1, file2);
 }
 
 ImplementSortMethod(compareLastPlayed)
@@ -119,7 +143,7 @@ ImplementSortMethod(compareLastPlayed)
   if (ep1 == 0) ep1 = 0xFFFFFFFF;
   if (ep2 == 0) ep2 = 0xFFFFFFFF;
   if (ep1 == ep2)
-    return unicodeCompareUppercase(file1.Name(), file2.Name());
+    return compareFileName(file1, file2);
   return ep1 < ep2 ? -1 : 1;
 }
 
@@ -128,7 +152,7 @@ ImplementSortMethod(compareNumberPlayers)
   CheckFoldersAndGames(file1, file2)
   int players = (file1).Metadata().PlayerRange() - (file2).Metadata().PlayerRange();
   if (players != 0) return players;
-  return unicodeCompareUppercase(file1.Name(), file2.Name());
+  return compareFileName(file1, file2);
 }
 
 ImplementSortMethod(compareRegion)
@@ -136,7 +160,7 @@ ImplementSortMethod(compareRegion)
   CheckFoldersAndGames(file1, file2)
   int diff = (file1).Metadata().Region() - (file2).Metadata().Region();
   if (diff != 0) return diff;
-  return unicodeCompareUppercase(file1.Name(), file2.Name());
+  return compareFileName(file1, file2);
 }
 
 ImplementSortMethod(compareDevelopper)
@@ -144,7 +168,7 @@ ImplementSortMethod(compareDevelopper)
   CheckFoldersAndGames(file1, file2)
   int result = unicodeCompareUppercase(file1.Metadata().Developer().Trim(), file2.Metadata().Developer().Trim());
   if (result != 0) return result;
-  return unicodeCompareUppercase(file1.Name(), file2.Name());
+  return compareFileName(file1, file2);
 }
 
 ImplementSortMethod(comparePublisher)
@@ -152,7 +176,7 @@ ImplementSortMethod(comparePublisher)
   CheckFoldersAndGames(file1, file2)
   int result = unicodeCompareUppercase(file1.Metadata().Publisher().Trim(), file2.Metadata().Publisher().Trim());
   if (result != 0) return result;
-  return unicodeCompareUppercase(file1.Name(), file2.Name());
+  return compareFileName(file1, file2);
 }
 
 ImplementSortMethod(compareGenre)
@@ -160,7 +184,7 @@ ImplementSortMethod(compareGenre)
   CheckFoldersAndGames(file1, file2)
   int genre = (int)(file1).Metadata().GenreId() - (int)(file2).Metadata().GenreId();
   if (genre != 0) return genre;
-  return unicodeCompareUppercase(file1.Name(), file2.Name());
+  return compareFileName(file1, file2);
 }
 
 ImplementSortMethod(compareReleaseDate)
@@ -168,7 +192,7 @@ ImplementSortMethod(compareReleaseDate)
   CheckFoldersAndGames(file1, file2)
   int releasedate = (int)(file1).Metadata().ReleaseDateEpoc() - (int)(file2).Metadata().ReleaseDateEpoc();
   if (releasedate != 0) return releasedate;
-  return unicodeCompareUppercase(file1.Name(), file2.Name());
+  return compareFileName(file1, file2);
 }
 
 int FileSorts::compareFileNameArcade(const ArcadeTupple& at1, const ArcadeTupple& at2)

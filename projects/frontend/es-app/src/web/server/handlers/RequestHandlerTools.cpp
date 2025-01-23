@@ -183,7 +183,7 @@ JSONBuilder RequestHandlerTools::SerializeEmulatorsAndCoreToJson(const EmulatorL
     JSONBuilder CoreJson;
     CoreJson.Open();
     for(int c = emulator.CoreCount(); --c >= 0; )
-      CoreJson.Field(String((int)emulator.CorePriorityAt(c)).c_str(), emulator.CoreAt(c).mName);
+      CoreJson.Field(String((int)emulator.Core(c).Priority()).c_str(), emulator.Core(c).Name());
     CoreJson.Close();
     emulators.Field(emulator.Name().c_str(), CoreJson);
   }
@@ -1756,17 +1756,17 @@ JSONBuilder RequestHandlerTools::SerializeSystemListToJSON(const SystemManager::
           const EmulatorDescriptor& descriptor = emulatorList.EmulatorAt(i);
           for(int c = 0; c < descriptor.CoreCount(); ++c)
           {
-            const EmulatorDescriptor::Core& core = descriptor.CoreAt(c);
+            const EmulatorDescriptor::CoreData& core = descriptor.Core(c);
             JSONBuilder emulators;
             emulators.Open()
                        .Field("emulator", descriptor.Name())
-                       .Field("core", core.mName)
-                       .Field("extensions", core.mExtensions)
-                       .Field("availableOnCRT", core.mCRTAvailable)
-                       .Field("hasNetplay", core.mNetplay)
-                       .Field("priority", core.mPriority)
-                       .Field("speed", (int)core.mSpeed)
-                       .Field("compatibility", (int)core.mCompatibility)
+                       .Field("core", core.Name())
+                       .Field("extensions", core.Extensions())
+                       .Field("availableOnCRT", core.CRTAvailable())
+                       .Field("hasNetplay", core.Netplay())
+                       .Field("priority", core.Priority())
+                       .Field("speed", (int)core.AverageSpeed())
+                       .Field("compatibility", (int)core.CompatibilityRate())
                      .Close();
             cores.push_back(emulators);
           }

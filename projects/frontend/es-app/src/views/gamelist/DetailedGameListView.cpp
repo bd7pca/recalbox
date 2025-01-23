@@ -589,9 +589,6 @@ Array<ThemableComponent*> DetailedGameListView::getMDValues()
 
 void DetailedGameListView::Update(int deltatime)
 {
-  // Cache gamelist decoration - TODO: replace by dynamic observable recalboxconf when available
-  mDecorations = mSettings.GetSystemGamelistDecoration(mSystem);
-
   ISimpleGameListView::Update(deltatime);
 
   mBusy.Enable(mIsScraping);
@@ -652,46 +649,45 @@ void DetailedGameListView::OverlayApply(const Transform4x4f& parentTrans, const 
   (void)parentTrans;
   (void)color;
 
+  int flagHeight = Math::roundi(mList.getFont()->getHeight(1.f));
+
   // Right part
   int w = Math::roundi(DetailedGameListView::OverlayGetRightOffset(data, labelWidth));
   if (w != 0 && data->IsGame())
   {
-    int drawn = 1;
-    int flagHeight = Math::roundi(mList.getFont()->getHeight(1.f));
     int y = (int) (position.y() + ((size.y() - (float) flagHeight) / 2.f));
+    int x = (int)(position.x() + size.x());
 
     // Color shift
     bool fade = data != getCursor();
 
     // Genre
     if (hasFlag(mDecorations, RecalboxConf::GamelistDecoration::Genre))
-    {
       if (data->Metadata().GenreId() != GameGenres::None)
       {
-        std::shared_ptr<TextureResource>& genreTexture = mPictogramCaches.GetGenre(data->Metadata().GenreId());
+        std::shared_ptr<TextureResource>& genreTexture = mPictogramCaches.GetGenre(data->Metadata().GenreId(), flagHeight);
         // Draw
-        int x = (int) (position.x() + size.x()) - (mFlagMargin + mFlagWidth) * drawn + mFlagMargin;
+        x -= mFlagWidth;
         Renderer::DrawTexture(*genreTexture, x, y, mFlagWidth, flagHeight, true,
                               HalfColor(mDecorationGenreTemplate.TopLeftColor(), fade),
                               HalfColor(mDecorationGenreTemplate.TopRightColor(), fade),
                               HalfColor(mDecorationGenreTemplate.BottomRightColor(), fade),
                               HalfColor(mDecorationGenreTemplate.BottomLeftColor(), fade));
+        x -= mFlagMargin;
       }
-      drawn++;
-    }
 
     // Players
     if (hasFlag(mDecorations, RecalboxConf::GamelistDecoration::Players))
     {
-      std::shared_ptr<TextureResource>& playerTexture = mPictogramCaches.GetPlayers(data->Metadata().PlayerMin(), data->Metadata().PlayerMax());
+      std::shared_ptr<TextureResource>& playerTexture = mPictogramCaches.GetPlayers(data->Metadata().PlayerMin(), data->Metadata().PlayerMax(), flagHeight);
       // Draw
-      int x = (int) (position.x() + size.x()) - (mFlagMargin + mFlagWidth) * drawn + mFlagMargin;
+      x -= mFlagWidth;
       Renderer::DrawTexture(*playerTexture, x, y, mFlagWidth, flagHeight, true,
                             HalfColor(mDecorationPlayersTemplate.TopLeftColor(), fade),
                             HalfColor(mDecorationPlayersTemplate.TopRightColor(), fade),
                             HalfColor(mDecorationPlayersTemplate.BottomRightColor(), fade),
                             HalfColor(mDecorationPlayersTemplate.BottomLeftColor(), fade));
-      drawn++;
+      x -= mFlagMargin;
     }
 
     // Regions
@@ -700,17 +696,88 @@ void DetailedGameListView::OverlayApply(const Transform4x4f& parentTrans, const 
       for (int r = Regions::RegionPack::sMaxRegions; --r >= 0;)
         if (Regions::GameRegions region = data->Metadata().Region().Regions[r]; region != Regions::GameRegions::Unknown)
         {
-          std::shared_ptr<TextureResource>& flagTexture = mPictogramCaches.GetFlag(region);
+          std::shared_ptr<TextureResource>& flagTexture = mPictogramCaches.GetFlag(region, flagHeight);
           // Draw
-          int x = (int) (position.x() + size.x()) - (mFlagMargin + mFlagWidth) * drawn + mFlagMargin;
+          x -= mFlagWidth;
           Renderer::DrawTexture(*flagTexture, x, y, mFlagWidth, flagHeight, true,
                                 HalfColor(mDecorationFlagsTemplate.TopLeftColor(), fade),
                                 HalfColor(mDecorationFlagsTemplate.TopRightColor(), fade),
                                 HalfColor(mDecorationFlagsTemplate.BottomRightColor(), fade),
                                 HalfColor(mDecorationFlagsTemplate.BottomLeftColor(), fade));
-          drawn++;
+          x -= mFlagMargin;
         }
     }
+
+    // Supports
+    if (hasFlag(mDecorations, RecalboxConf::GamelistDecoration::Support))
+      if (data->Metadata().HasSupportInformation())
+      {
+        // Right part
+        std::shared_ptr<TextureResource>& rightTexture = mPictogramCaches.GetSupportRightPart(flagHeight);
+        x -= (int)rightTexture->realWidth();
+        Renderer::DrawTexture(*rightTexture, x, y, (int)rightTexture->realWidth(), flagHeight, true,
+                              HalfColor(mDecorationFlagsTemplate.TopLeftColor(), fade),
+                              HalfColor(mDecorationFlagsTemplate.TopRightColor(), fade),
+                              HalfColor(mDecorationFlagsTemplate.BottomRightColor(), fade),
+                              HalfColor(mDecorationFlagsTemplate.BottomLeftColor(), fade));
+        // Total?
+        if (data->Metadata().SupportTotal() != 0)
+        {
+          // Draw total
+          std::shared_ptr<TextureResource>& totalTexture = mPictogramCaches.GetSupportNumber(data->Metadata().SupportTotal(), flagHeight);
+          x -= (int)totalTexture->realWidth();
+          Renderer::DrawTexture(*totalTexture, x, y, (int)totalTexture->realWidth(), flagHeight, true,
+                                HalfColor(mDecorationFlagsTemplate.TopLeftColor(), fade),
+                                HalfColor(mDecorationFlagsTemplate.TopRightColor(), fade),
+                                HalfColor(mDecorationFlagsTemplate.BottomRightColor(), fade),
+                                HalfColor(mDecorationFlagsTemplate.BottomLeftColor(), fade));
+          // Need separator ?
+          if (data->Metadata().SupportIndex() != 0 || data->Metadata().SupportSide() != SupportSides::None)
+          {
+            // Draw separator
+            std::shared_ptr<TextureResource>& separatorTexture = mPictogramCaches.GetSupportSeparator(flagHeight);
+            x -= (int)separatorTexture->realWidth();
+            Renderer::DrawTexture(*separatorTexture, x, y, (int)separatorTexture->realWidth(), flagHeight, true,
+                                  HalfColor(mDecorationFlagsTemplate.TopLeftColor(), fade),
+                                  HalfColor(mDecorationFlagsTemplate.TopRightColor(), fade),
+                                  HalfColor(mDecorationFlagsTemplate.BottomRightColor(), fade),
+                                  HalfColor(mDecorationFlagsTemplate.BottomLeftColor(), fade));
+          }
+        }
+        // Side ?
+        if (data->Metadata().SupportSide() != SupportSides::None)
+        {
+          // Draw side
+          std::shared_ptr<TextureResource>& sideTexture = mPictogramCaches.GetSupportSide(data->Metadata().SupportSide(), flagHeight);
+          x -= (int)sideTexture->realWidth();
+          Renderer::DrawTexture(*sideTexture, x, y, (int)sideTexture->realWidth(), flagHeight, true,
+                                HalfColor(mDecorationFlagsTemplate.TopLeftColor(), fade),
+                                HalfColor(mDecorationFlagsTemplate.TopRightColor(), fade),
+                                HalfColor(mDecorationFlagsTemplate.BottomRightColor(), fade),
+                                HalfColor(mDecorationFlagsTemplate.BottomLeftColor(), fade));
+        }
+        // Number ?
+        if (data->Metadata().SupportIndex() != 0)
+        {
+          // Draw Number
+          std::shared_ptr<TextureResource>& indexTexture = mPictogramCaches.GetSupportNumber(data->Metadata().SupportIndex(), flagHeight);
+          x -= (int)indexTexture->realWidth();
+          Renderer::DrawTexture(*indexTexture, x, y, (int)indexTexture->realWidth(), flagHeight, true,
+                                HalfColor(mDecorationFlagsTemplate.TopLeftColor(), fade),
+                                HalfColor(mDecorationFlagsTemplate.TopRightColor(), fade),
+                                HalfColor(mDecorationFlagsTemplate.BottomRightColor(), fade),
+                                HalfColor(mDecorationFlagsTemplate.BottomLeftColor(), fade));
+        }
+        // left part
+        std::shared_ptr<TextureResource>& leftTexture = mPictogramCaches.GetSupportLeftPart(flagHeight);
+        x -= (int)leftTexture->realWidth();
+        Renderer::DrawTexture(*leftTexture, x, y, (int)leftTexture->realWidth(), flagHeight, true,
+                              HalfColor(mDecorationFlagsTemplate.TopLeftColor(), fade),
+                              HalfColor(mDecorationFlagsTemplate.TopRightColor(), fade),
+                              HalfColor(mDecorationFlagsTemplate.BottomRightColor(), fade),
+                              HalfColor(mDecorationFlagsTemplate.BottomLeftColor(), fade));
+        x -= mFlagMargin;
+      }
   }
 
   // Left part
@@ -749,7 +816,7 @@ void DetailedGameListView::OverlayApply(const Transform4x4f& parentTrans, const 
         int playerMinMax = ((HeaderData*)data)->Int();
         int playerMax = playerMinMax >> 16;
         int playerMin = playerMinMax & 0xFFFF;
-        std::shared_ptr<TextureResource>& playersTexture = mPictogramCaches.GetPlayers(playerMin, playerMax);
+        std::shared_ptr<TextureResource>& playersTexture = mPictogramCaches.GetPlayers(playerMin, playerMax, flagHeight);
         // Draw
         int h = Math::roundi(mList.getFont()->getHeight(1.f));
         int y = (int)(position.y() + ((size.y() - (float) h) / 2.f));
@@ -766,7 +833,7 @@ void DetailedGameListView::OverlayApply(const Transform4x4f& parentTrans, const 
         GameGenres genre = (GameGenres)((HeaderData*)data)->Int();
         if (genre != GameGenres::None)
         {
-          std::shared_ptr<TextureResource>& genreTexture = mPictogramCaches.GetGenre(genre);
+          std::shared_ptr<TextureResource>& genreTexture = mPictogramCaches.GetGenre(genre, flagHeight);
           // Draw
           int h = Math::roundi(mList.getFont()->getHeight(1.f));
           int y = (int) (position.y() + ((size.y() - (float) h) / 2.f));
@@ -782,12 +849,11 @@ void DetailedGameListView::OverlayApply(const Transform4x4f& parentTrans, const 
         Regions::RegionPack pack;
         pack.Pack = ((HeaderData*)data)->Int();
         int drawn = 0;
-        int flagHeight = Math::roundi(mList.getFont()->getHeight(1.f));
         int y = (int) (position.y() + ((size.y() - (float) flagHeight) / 2.f));
         for (int r = Regions::RegionPack::sMaxRegions; --r >= 0;)
           if (Regions::GameRegions region = pack.Regions[r]; region != Regions::GameRegions::Unknown)
           {
-            std::shared_ptr<TextureResource>& flagTexture = mPictogramCaches.GetFlag(region);
+            std::shared_ptr<TextureResource>& flagTexture = mPictogramCaches.GetFlag(region, flagHeight);
             // Draw
             int x = (int)position.x() + (mFlagMargin + mFlagWidth) * drawn;
             Renderer::DrawTexture(*flagTexture, x, y, mFlagWidth, flagHeight, true,
@@ -864,6 +930,22 @@ float DetailedGameListView::OverlayGetRightOffset(FileData* const& data, int lab
     result += mFlagWidth + mFlagMargin;
   if (hasFlag(mDecorations, RecalboxConf::GamelistDecoration::Genre))
     result += mFlagWidth + mFlagMargin;
+  if (hasFlag(mDecorations, RecalboxConf::GamelistDecoration::Support) && data->Metadata().HasSupportInformation())
+  {
+    int flagHeight = Math::roundi(mList.getFont()->getHeight(1.f));
+    result += (int)mPictogramCaches.GetSupportRightPart(flagHeight)->realWidth();
+    if (data->Metadata().SupportTotal() != 0)
+    {
+      result += (int)mPictogramCaches.GetSupportNumber(data->Metadata().SupportTotal(), flagHeight)->realWidth();
+      if (data->Metadata().SupportIndex() != 0 || data->Metadata().SupportSide() != SupportSides::None)
+        result += (int)mPictogramCaches.GetSupportSeparator(flagHeight)->realWidth();
+    }
+    if (data->Metadata().SupportSide() != SupportSides::None)
+      result += (int)mPictogramCaches.GetSupportSide(data->Metadata().SupportSide(), flagHeight)->realWidth();
+    if (data->Metadata().SupportIndex() != 0)
+      result += (int)mPictogramCaches.GetSupportNumber(data->Metadata().SupportIndex(), flagHeight)->realWidth();
+    result += (int)mPictogramCaches.GetSupportLeftPart(flagHeight)->realWidth() + mFlagMargin;
+  }
   return (float)result;
 }
 
@@ -879,7 +961,8 @@ void DetailedGameListView::setRegions(FileData* file)
   for (int r = Regions::RegionPack::sMaxRegions; --r >= 0;)
     if (Regions::GameRegions region = file->Metadata().Region().Regions[r]; region != Regions::GameRegions::Unknown)
     {
-      std::shared_ptr<TextureResource>& flagTexture = mPictogramCaches.GetFlag(region);
+      int flagHeight = Math::roundi(mList.getFont()->getHeight(1.f));
+      std::shared_ptr<TextureResource>& flagTexture = mPictogramCaches.GetFlag(region, flagHeight);
       mRegions[r].setImage(flagTexture);
     }
     else mRegions[r].setImage(Path::Empty);
@@ -989,7 +1072,7 @@ void DetailedGameListView::populateList(const FolderData& folder)
   mSort = sort;
 
   // Region filtering?
-  Regions::GameRegions currentRegion = Regions::Clamp((Regions::GameRegions)RecalboxConf::Instance().GetSystemRegionFilter(mSystem));
+  Regions::GameRegions currentRegion = Regions::Clamp(RecalboxConf::Instance().GetSystemRegionFilter(mSystem));
   bool activeRegionFiltering = false;
   if (currentRegion != Regions::GameRegions::Unknown)
   {
@@ -1149,7 +1232,7 @@ Regions::List DetailedGameListView::AvailableRegionsInGames()
   bool regionIndexes[256];
   memset(regionIndexes, 0, sizeof(regionIndexes));
   // Run through all games
-  for(int i = (int)mList.size(); --i >= 0; )
+  for(int i = mList.size(); --i >= 0; )
   {
     const FileData& fd = *mList.getObjectAt(i);
     unsigned int fourRegions = fd.Metadata().Region().Pack;
@@ -1266,7 +1349,7 @@ HeaderData* DetailedGameListView::NeedHeader(FileData* previous, FileData* next,
       return nullptr;
     }
     // Leaving favorite zone: reset prevous has if it is the first encountered game
-    else if (previous != nullptr && previous->Metadata().Favorite())
+    if (previous != nullptr && previous->Metadata().Favorite())
       previous = nullptr;
   }
 
@@ -1279,10 +1362,9 @@ HeaderData* DetailedGameListView::NeedHeader(FileData* previous, FileData* next,
       if (hasTopFavorites)
       {
         // Leavinf favorite area
-        if (previous != nullptr && previous->Metadata().Favorite() && !next->Metadata().Favorite())
-          return GetHeader(_("In alphabetical order"));
-        // List has favorites but not at top
-        else if (previous == nullptr)
+        if ((previous != nullptr && previous->Metadata().Favorite() && !next->Metadata().Favorite()) ||
+            // List has favorites but not at top
+            (previous == nullptr))
           return GetHeader(_("In alphabetical order"));
       }
       break;
@@ -1298,8 +1380,8 @@ HeaderData* DetailedGameListView::NeedHeader(FileData* previous, FileData* next,
     case FileSorts::Sorts::RatingAscending:
     case FileSorts::Sorts::RatingDescending:
     {
-      int previousRating = previous == nullptr ? -1 : Math::round(previous->Metadata().Rating() * 10.f);
-      int nextRating = Math::round(next->Metadata().Rating() * 10.f);
+      int previousRating = previous == nullptr ? -1 : Math::roundi(previous->Metadata().Rating() * 10.f);
+      int nextRating = Math::roundi(next->Metadata().Rating() * 10.f);
       if (previousRating != nextRating)
         return GetHeader(nextRating != 0 ? (_F(_("RATED {0} / 10")) / nextRating)() : _("NOT RATED"), next->Metadata().Rating());
       break;
@@ -1673,4 +1755,18 @@ void DetailedGameListView::ReturnedFromGame(FileData* game)
     case FileSorts::Sorts::RegionDescending:
     default: break;
   }
+}
+
+void DetailedGameListView::ConfigurationSystemGamelistDecorationChanged(const SystemData& system,
+                                                                        const RecalboxConf::GamelistDecoration& value)
+{
+  if (&system == &mSystem)
+    mDecorations = value;
+}
+
+void DetailedGameListView::ConfigurationSystemSortChanged(const SystemData& system, const FileSorts::Sorts& value)
+{
+  (void)value;
+  if (&system == &mSystem)
+    ListRefreshRequired();
 }

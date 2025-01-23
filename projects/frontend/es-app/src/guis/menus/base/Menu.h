@@ -160,7 +160,7 @@ class Menu : public Gui
     /*!
      * @brief Rebuild the menu, for exemple if some option have changed and the menu needs to show the changes
      */
-    void RebuildMenu() { mMenuInitialized = false; }
+    void RequestRebuildMenu() { mMenuInitialized = false; }
 
     /*!
      * @brief Add simpple header

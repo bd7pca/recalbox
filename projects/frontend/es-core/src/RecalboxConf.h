@@ -99,10 +99,11 @@ class RecalboxConf: public IniFile, public StaticLifeCycleControler<RecalboxConf
 
     enum class GamelistDecoration
     {
-      None    = 0,    //!< Nothing
+      None    = 0, //!< Nothing
       Regions = 1, //!< Region flags
       Players = 2, //!< Players
-      Genre   = 4,   //!< normalized genre
+      Genre   = 4, //!< normalized genre
+      Support = 8, //!< Support numbers
     };
 
 
@@ -208,29 +209,32 @@ class RecalboxConf: public IniFile, public StaticLifeCycleControler<RecalboxConf
 
     #define DefineEmulationStationSystemGetterSetterNumericEnumDeclaration(name, enumType) \
       enumType GetSystem##name(const SystemData& system) const; \
-      RecalboxConf& SetSystem##name(const SystemData& system, enumType value);
+      RecalboxConf& SetSystem##name(const SystemData& system, enumType value); \
+      DefineSystemObservable(RecalboxConf, name, enumType)
 
     #define DefineEmulationStationSystemGetterSetterNumericEnumImplementation(name, enumType, key, defaultValue) \
       enumType RecalboxConf::GetSystem##name(const SystemData& system) const { return (enumType)AsInt(String("emulationstation.").Append(system.Name()).Append('.').Append(key), (int)(defaultValue)); } \
-      RecalboxConf& RecalboxConf::SetSystem##name(const SystemData& system, enumType value) { SetInt(String("emulationstation.").Append(system.Name()).Append('.').Append(key), (int)value); return *this; }
+      RecalboxConf& RecalboxConf::SetSystem##name(const SystemData& system, enumType value) { SetInt(String("emulationstation.").Append(system.Name()).Append('.').Append(key), (int)value);  DoNotifySystem(name, system, value); return *this; } \
 
     #define DefineEmulationStationSystemGetterSetterEnumDeclaration(name, enumType) \
       enumType GetSystem##name(const SystemData& system) const; \
-      RecalboxConf& SetSystem##name(const SystemData& system, enumType value);
+      RecalboxConf& SetSystem##name(const SystemData& system, enumType value); \
+      DefineSystemObservable(RecalboxConf, name, enumType)
 
     #define DefineEmulationStationSystemGetterSetterEnumImplementation(clazz, name, enumType, key, adapterPrefix) \
       clazz::enumType clazz::GetSystem##name(const SystemData& system) const { return adapterPrefix##FromString(AsString(String("emulationstation.").Append(system.Name()).Append('.').Append(key), "")); } \
-      clazz& clazz::SetSystem##name(const SystemData& system, enumType value) { SetString(String("emulationstation.").Append(system.Name()).Append('.').Append(key), adapterPrefix##FromEnum(value)); return *this; }
+      clazz& clazz::SetSystem##name(const SystemData& system, enumType value) { SetString(String("emulationstation.").Append(system.Name()).Append('.').Append(key), adapterPrefix##FromEnum(value)); DoNotifySystem(name, system, value); return *this; }
 
     #define DefineEmulationStationSystemListGetterSetterDeclaration(name, key) \
       String::List Get##name(const SystemData& system) const; \
       bool IsIn##name(const SystemData& system, const String& value) const; \
-      RecalboxConf& Set##name(const SystemData& system, const String::List& value);
+      RecalboxConf& Set##name(const SystemData& system, const String::List& value); \
+      DefineSystemObservable(RecalboxConf, name, String::List)
 
     #define DefineEmulationStationSystemListGetterSetterImplementation(name, key, defaultValue) \
       String::List RecalboxConf::Get##name(const SystemData& system) const { return AsString(String("emulationstation.").Append(system.Name()).Append('.').Append(key), defaultValue).Split(','); } \
       bool RecalboxConf::IsIn##name(const SystemData& system, const String& value) const { return isInList(String("emulationstation.").Append(system.Name()).Append('.').Append(key), value); } \
-      RecalboxConf& RecalboxConf::Set##name(const SystemData& system, const String::List& value) { SetString(String("emulationstation.").Append(system.Name()).Append('.').Append(key), String::Join(value, ',')); return *this; }
+      RecalboxConf& RecalboxConf::Set##name(const SystemData& system, const String::List& value) { SetString(String("emulationstation.").Append(system.Name()).Append('.').Append(key), String::Join(value, ',')); DoNotifySystem(name, system, value); return *this; }
 
     DefineEmulationStationSystemListGetterSetterDeclaration(ArcadeSystemHiddenManufacturers, sArcadeSystemHiddenManufacturers)
 

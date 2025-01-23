@@ -246,7 +246,7 @@ class ItemRating : public ItemBase
     }
 
     //! Fire callback
-    void Fire() final { if (mInterface != nullptr) mInterface->MenuRatingMoved(Identifier(), mValue); }
+    void Fire() final { if (mInterface != nullptr) mInterface->MenuRatingMoved(*this, Identifier(), mValue); }
 
     // Label changed
     void LabelChanged() final { }

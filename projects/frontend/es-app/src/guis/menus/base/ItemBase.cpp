@@ -4,6 +4,7 @@
 
 #include <guis/menus/base/ItemBase.h>
 #include <guis/menus/base/IMenuInterface.h>
+#include <systems/SystemData.h>
 
 bool ItemBase::CalibrateLeftAndRightParts(int leftWidth, int& rightDynamicWidth, int rightStaticWidth)
 {
@@ -26,35 +27,59 @@ bool ItemBase::CalibrateLeftAndRightParts(int leftWidth, int& rightDynamicWidth,
   return false;
 }
 
-ItemBase& ItemBase::ReplaceParameters(const String& parameter1)
+ItemBase& ItemBase::ReplaceParameters()
+{
+  static String systemName("{SYSTEM.NAME}");
+  static String gameName("{GAME.NAME}");
+  static String unknownSystem("<No system available>");
+  static String unknownGame("<No game available>");
+  mLabel.Replace(systemName, Context().HasSystem() ? Context().System()->Descriptor().FullName() : unknownSystem).Replace(gameName, Context().HasGame() ? Context().Game()->Name() : unknownGame);
+  mHelp.Replace(systemName, Context().HasSystem() ? Context().System()->Descriptor().FullName() : unknownSystem).Replace(gameName, Context().HasGame() ? Context().Game()->Metadata().Name() : unknownGame);
+  mHelpUnselectable.Replace(systemName, Context().HasSystem() ? Context().System()->Descriptor().FullName() : unknownSystem).Replace(gameName, Context().HasGame() ? Context().Game()->Name() : unknownGame);
+  mLabel.UpperCaseUTF8();
+  mHelp.UpperCaseUTF8();
+  mHelpUnselectable.UpperCaseUTF8();
+  return *this;
+}
+
+ItemBase& ItemBase::ReplaceParameters(const String& parameter1, bool uppercase)
 {
   mLabel = (_F(mLabel) / parameter1)();
   mHelp = (_F(mHelp) / parameter1)();
   mHelpUnselectable = (_F(mHelpUnselectable) / parameter1)();
-  mLabel.UpperCaseUTF8();
-  mHelp.UpperCaseUTF8();
-  mHelpUnselectable.UpperCaseUTF8();
+  if (uppercase)
+  {
+    mLabel.UpperCaseUTF8();
+    mHelp.UpperCaseUTF8();
+    mHelpUnselectable.UpperCaseUTF8();
+  }
   return *this;
 }
 
-ItemBase& ItemBase::ReplaceParameters(const String& parameter1, const String& parameter2)
+ItemBase& ItemBase::ReplaceParameters(const String& parameter1, const String& parameter2, bool uppercase)
 {
   mLabel = (_F(mLabel) / parameter1 / parameter2)();
   mHelp = (_F(mHelp) / parameter1 / parameter2)();
   mHelpUnselectable = (_F(mHelpUnselectable) / parameter1 / parameter2)();
-  mLabel.UpperCaseUTF8();
-  mHelp.UpperCaseUTF8();
-  mHelpUnselectable.UpperCaseUTF8();
+  if (uppercase)
+  {
+    mLabel.UpperCaseUTF8();
+    mHelp.UpperCaseUTF8();
+    mHelpUnselectable.UpperCaseUTF8();
+  }
   return *this;
 }
 
-ItemBase& ItemBase::ReplaceParameters(const String& parameter1, const String& parameter2, const String& parameter3)
+ItemBase& ItemBase::ReplaceParameters(const String& parameter1, const String& parameter2, const String& parameter3, bool uppercase)
 {
   mLabel = (_F(mLabel) / parameter1 / parameter2 / parameter3)();
   mHelp = (_F(mHelp) / parameter1 / parameter2 / parameter3)();
   mHelpUnselectable = (_F(mHelpUnselectable) / parameter1 / parameter2 / parameter3)();
-  mLabel.UpperCaseUTF8();
-  mHelp.UpperCaseUTF8();
-  mHelpUnselectable.UpperCaseUTF8();
+  if (uppercase)
+  {
+    mLabel.UpperCaseUTF8();
+    mHelp.UpperCaseUTF8();
+    mHelpUnselectable.UpperCaseUTF8();
+  }
   return *this;
 }

@@ -229,6 +229,7 @@ RecalboxConf::GamelistDecoration RecalboxConf::GamelistDecorationFromString(cons
   GamelistDecoration result = GamelistDecoration::None;
   for(const String& item : gameDecoration.Split(','))
   {
+    if (item == "supports") result |= GamelistDecoration::Support;
     if (item == "regions") result |= GamelistDecoration::Regions;
     if (item == "players") result |= GamelistDecoration::Players;
     if (item == "genre") result |= GamelistDecoration::Genre;
@@ -240,7 +241,8 @@ RecalboxConf::GamelistDecoration RecalboxConf::GamelistDecorationFromString(cons
 const String RecalboxConf::GamelistDecorationFromEnum(RecalboxConf::GamelistDecoration gameDecoration)
 {
   String result;
-  if (hasFlag(gameDecoration, GamelistDecoration::Regions)) result.Append("regions");
+  if (hasFlag(gameDecoration, GamelistDecoration::Support)) result.Append("supports");
+  if (hasFlag(gameDecoration, GamelistDecoration::Regions)) { if (!result.empty()) result.Append(','); result.Append("regions"); }
   if (hasFlag(gameDecoration, GamelistDecoration::Players)) { if (!result.empty()) result.Append(','); result.Append("players"); }
   if (hasFlag(gameDecoration, GamelistDecoration::Genre)) { if (!result.empty()) result.Append(','); result.Append("genre"); }
   if (gameDecoration == GamelistDecoration::None) result.Assign("none");

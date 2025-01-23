@@ -3,6 +3,9 @@
 //
 #pragma once
 
+// Forward declaration
+class ItemRating;
+
 class IRatingChanged
 {
   public:
@@ -14,5 +17,5 @@ class IRatingChanged
      * @param id Component id
      * @param value New value
      */
-    virtual void MenuRatingMoved(int id, float value) = 0;
+    virtual void MenuRatingMoved(ItemRating& item, int id, float value) = 0;
 };

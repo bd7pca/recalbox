@@ -5,10 +5,9 @@
 #include <utils/locale/LocaleHelper.h>
 #include "EmulatorManager.h"
 
-HashMap<Path, IniFile*> EmulatorManager::OverrideCache::sCachedOverrides;
 EmulatorManager::OverrideCache EmulatorManager::sCache;
 
-bool EmulatorManager::GetDefaultEmulator(const SystemData& system, String& emulator, String& core)
+bool EmulatorManager::GetDefaultEmulator(const SystemData& system, [[out]] String& emulator, [[out]] String& core)
 {
   { LOG(LogTrace) << "[Emulator] Get default system's emulator for " << system.FullName(); }
   bool Ok = GetSystemDefaultEmulator(system, emulator, core);
@@ -16,7 +15,7 @@ bool EmulatorManager::GetDefaultEmulator(const SystemData& system, String& emula
   return Ok;
 }
 
-bool EmulatorManager::GetSystemEmulator(const SystemData& system, String& emulator, String& core)
+bool EmulatorManager::GetSystemEmulator(const SystemData& system, [[out]] String& emulator, [[out]] String& core)
 {
   { LOG(LogTrace) << "[Emulator] Get system's emulator for " << system.FullName(); }
   bool Ok = GetSystemDefaultEmulator(system, emulator, core);
@@ -25,7 +24,7 @@ bool EmulatorManager::GetSystemEmulator(const SystemData& system, String& emulat
   return Ok;
 }
 
-bool EmulatorManager::GetGameEmulatorOverriden(const FileData& game, String& emulator, String& core, bool& byOverride)
+bool EmulatorManager::GetGameEmulatorOverriden(const FileData& game, [[out]] String& emulator, [[out]] String& core, [[out]] bool& byOverride)
 {
   { LOG(LogTrace) << "[Emulator] Get game's emulator for " << game.RomPath().ToString(); }
 
@@ -62,18 +61,18 @@ EmulatorData EmulatorManager::GetGameEmulator(const FileData& game)
 
   // Horrible patch to force hd/wide n64 core & avoid crossing libretro/standalone
   // TODO: Please kill me ASAP !
-  if (RecalboxConf::Instance().GetGlobalHDMode() || RecalboxConf::Instance().GetGlobalWidescreenMode())
-    if (game.System().Name() == "n64")
-      return EmulatorData("libretro", "parallel_n64");
+  if ((RecalboxConf::Instance().GetGlobalHDMode() || RecalboxConf::Instance().GetGlobalWidescreenMode())
+      && game.System().Name() == "n64")
+  {
+    emulator = "libretro";
+    core = "parallel_n64";
+  }
+  else GetGameEmulator(game, emulator, core);
 
-  if (GetGameEmulator(game, emulator, core))
-    return EmulatorData(emulator, core);
-
-  return EmulatorData("", "");
+  return EmulatorData(emulator, core, CoreDataLookup(game.System(), emulator, core));
 }
 
-bool EmulatorManager::GetSystemDefaultEmulator(const SystemData& system, String& emulator,
-                                                     String& core)
+bool EmulatorManager::GetSystemDefaultEmulator(const SystemData& system, [[out]] String& emulator, [[out]] String& core)
 {
   emulator.clear();
   core.clear();
@@ -85,16 +84,16 @@ bool EmulatorManager::GetSystemDefaultEmulator(const SystemData& system, String&
     // Search for lowest priority core/emulator
     for(int emulatorIndex = list.Count(); --emulatorIndex >= 0; )
       for(int coreIndex = list.EmulatorAt(emulatorIndex).CoreCount(); --coreIndex >= 0; )
-        if (list.EmulatorAt(emulatorIndex).CorePriorityAt(coreIndex) < priority && ((isCRT && list.EmulatorAt(emulatorIndex).CoreCrtAvailable(coreIndex)) || !isCRT))
+        if (list.EmulatorAt(emulatorIndex).Core(coreIndex).Priority() < priority && ((isCRT && list.EmulatorAt(emulatorIndex).Core(coreIndex).CRTAvailable()) || !isCRT))
         {
-          priority = list.EmulatorAt(emulatorIndex).CorePriorityAt(coreIndex);
-          core = list.EmulatorAt(emulatorIndex).CoreNameAt(coreIndex);
+          priority = list.EmulatorAt(emulatorIndex).Core(coreIndex).Priority();
+          core = list.EmulatorAt(emulatorIndex).Core(coreIndex).Name();
           emulator = list.EmulatorAt(emulatorIndex).Name();
         }
     // Should not, but can happen if a system has no core having crt.available=1, so we use the first core to avoid empty values
     if(core.empty() && emulator.empty())
     {
-      core = list.EmulatorAt(0).CoreNameAt(0);
+      core = list.EmulatorAt(0).Core(0).Name();
       emulator = list.EmulatorAt(0).Name();
       { LOG(LogWarning) << "[Emulator]  You added a system without a core configured for CRT " << emulator; }
     }
@@ -104,7 +103,7 @@ bool EmulatorManager::GetSystemDefaultEmulator(const SystemData& system, String&
   return false;
 }
 
-void EmulatorManager::GetEmulatorFromSubfolder(const FileData& game, String& emulator, String& core)
+void EmulatorManager::GetEmulatorFromSubfolder(const FileData& game, [[out]] String& emulator, [[out]] String& core)
 {
   if (game.System().Name() == "mame")
   {
@@ -151,7 +150,7 @@ void EmulatorManager::GetEmulatorFromSubfolder(const FileData& game, String& emu
   }
 }
 
-void EmulatorManager::GetEmulatorFromConfigFile(const SystemData& system, String& emulator, String& core)
+void EmulatorManager::GetEmulatorFromConfigFile(const SystemData& system, [[out]] String& emulator, [[out]] String& core)
 {
   String rawemulator = RecalboxConf::Instance().AsString(system.Name() + ".emulator");
   String rawcore = RecalboxConf::Instance().AsString(system.Name() + ".core");
@@ -178,7 +177,7 @@ void EmulatorManager::GetEmulatorFromConfigFile(const SystemData& system, String
   }
 }
 
-void EmulatorManager::GetEmulatorFromGamelist(const FileData& game, String& emulator, String& core)
+void EmulatorManager::GetEmulatorFromGamelist(const FileData& game, [[out]] String& emulator, [[out]] String& core)
 {
   // Get configured emulator/core iif they are both not empty
   if (!game.Metadata().Core().empty() && !game.Metadata().Emulator().empty())
@@ -205,7 +204,7 @@ void EmulatorManager::GetEmulatorFromGamelist(const FileData& game, String& emul
   }
 }
 
-bool EmulatorManager::GetEmulatorFromOverride(const FileData& game, String& emulator, String& core)
+bool EmulatorManager::GetEmulatorFromOverride(const FileData& game, [[out]] String& emulator, [[out]] String& core)
 {
   String rawGlobalEmulator;
   String rawSystemEmulator;
@@ -307,7 +306,7 @@ bool EmulatorManager::CheckEmulatorAndCore(const SystemData& system, const Strin
   return false;
 }
 
-bool EmulatorManager::GuessEmulatorAndCore(const SystemData& system, String& emulator, String& core)
+bool EmulatorManager::GuessEmulatorAndCore(const SystemData& system, [[out]] String& emulator, [[out]] String& core)
 {
   const EmulatorList& list = system.Emulators();
   // Emulator without core
@@ -315,7 +314,7 @@ bool EmulatorManager::GuessEmulatorAndCore(const SystemData& system, String& emu
     if (list.HasNamed(emulator))
       if (list.Named(emulator).CoreCount() == 1)
       {
-        core = list.Named(emulator).CoreNameAt(0);
+        core = list.Named(emulator).Core(0).Name();
         { LOG(LogTrace) << "[Emulator]   Core " << core << " guessed from emulator " << emulator << " which has only one core"; }
         return true;
       }
@@ -344,7 +343,7 @@ String::List EmulatorManager::GetEmulators(const SystemData& system)
     bool hasCrtCore = false;
     for(int coreIndex = list.EmulatorAt(emulatorIndex).CoreCount(); --coreIndex >= 0; )
     {
-      if(list.EmulatorAt(emulatorIndex).CoreCrtAvailable(coreIndex))
+      if(list.EmulatorAt(emulatorIndex).Core(coreIndex).CRTAvailable())
         hasCrtCore = true;
     }
     if(!isCRT || hasCrtCore)
@@ -356,8 +355,8 @@ String::List EmulatorManager::GetEmulators(const SystemData& system)
   for(int i = EmulatorList::sMaximumEmulators; --i >= 0; ) emulatorPriorities[i] = 255;
   for(int i = effectiveList.Count(); --i >= 0; )
     for(int j = effectiveList.EmulatorAt(i).CoreCount(); --j >= 0; )
-      if (effectiveList.EmulatorAt(i).CorePriorityAt(j) < emulatorPriorities[i])
-        emulatorPriorities[i] = effectiveList.EmulatorAt(i).CorePriorityAt(j);
+      if (effectiveList.EmulatorAt(i).Core(j).Priority() < emulatorPriorities[i])
+        emulatorPriorities[i] = effectiveList.EmulatorAt(i).Core(j).Priority();
 
   // Build a sorted output list
   String::List result;
@@ -387,7 +386,7 @@ String::List EmulatorManager::GetCores(const SystemData& system, const String& e
     const EmulatorDescriptor& descriptor = list.Named(emulator);
     // Get priorities
     Array<unsigned char> corePriorities(descriptor.CoreCount());
-    for(int i = descriptor.CoreCount(); --i >= 0; ) corePriorities(i) = descriptor.CorePriorityAt(i);
+    for(int i = descriptor.CoreCount(); --i >= 0; ) corePriorities(i) = descriptor.Core(i).Priority();
 
     // Build a sorted output list
     String::List result;
@@ -402,9 +401,9 @@ String::List EmulatorManager::GetCores(const SystemData& system, const String& e
           index = i;
         }
       corePriorities(index) = 255;
-      if(isCRT && !descriptor.CoreCrtAvailable(index))
+      if(isCRT && !descriptor.Core(index).CRTAvailable())
         continue;
-      result.push_back(descriptor.CoreNameAt(index));
+      result.push_back(descriptor.Core(index).Name());
     }
 
     return result;
@@ -424,13 +423,23 @@ void EmulatorManager::PatchNames(String& emulator, String& core)
     if (core == "duckstation") core = "swanstation";
 }
 
+const EmulatorDescriptor::CoreData& EmulatorManager::CoreDataLookup(const SystemData& system, const String& emulator, const String& core)
+{
+  if (system.Emulators().HasNamed(emulator))
+    if (const EmulatorDescriptor& descriptor = system.Emulators().Named(emulator); descriptor.HasCore(core))
+      return descriptor.Core(core);
+  return EmulatorDescriptor::NullCore();
+}
+
 const IniFile& EmulatorManager::OverrideCache::Get(const Path& path)
 {
   if (path.Exists())
   {
-      IniFile** ini = sCachedOverrides.try_get(path);
-      if (ini != nullptr) return **ini;
-      return *(sCachedOverrides[path] = new IniFile(path, "EmulatorManager - .recalbox.conf override cache", false, false));
+    IniFile** ini = sCachedOverrides.try_get(path);
+    if (ini != nullptr) return **ini;
+    sCachedOverrides[path] = new IniFile(path, "EmulatorManager - .recalbox.conf override cache", false, false);
+    ini = sCachedOverrides.try_get(path);
+    return **ini;
   }
   static IniFile empty(Path(), "EmulatorManager - empty override cache", false, false);
   return empty;

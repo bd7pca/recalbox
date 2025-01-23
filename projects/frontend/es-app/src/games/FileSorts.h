@@ -94,6 +94,14 @@ class FileSorts : public StaticLifeCycleControler<FileSorts>
     std::vector<SortType> mAllSorts;
 
     /*!
+     * @brief Compare support index/side/total
+     * @param fd1 Left File/Folder
+     * @param fd2 Right File/Folder
+     * @return Quicksort compare value: negative, 0 or positive
+     */
+    static int supportCompare(const FileData& fd1, const FileData& fd2);
+
+    /*!
      * @brief Case-insensitive compare of both UTF-8 string
      * @param a Left string
      * @param b Right string

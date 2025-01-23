@@ -2,7 +2,7 @@
 #include <systems/SystemManager.h>
 #include <guis/GuiControlHints.h>
 #include <guis/menus/MenuNetPlayHostPasswords.h>
-#include "guis/menus/MenuGamelistOptions.h"
+#include "guis/menus/vault/MenuGamelistOptions.h"
 #include "views/ViewController.h"
 #include "RotationManager.h"
 #include "views/MenuFilter.h"
@@ -249,8 +249,8 @@ bool ISimpleGameListView::ProcessInput(const InputCompactEvent& event)
   if (event.StartReleased() && MenuFilter::ShouldDisplayMenu(MenuFilter::Menu::GamelistOptions))
   {
     clean();
-    //MenuProvider::ShowMenu(MenuContainerType::Gamelist, InheritableContext(&mSystem, getCursor()));
-    mWindow.pushGui(new MenuGamelistOptions(mWindow, mSystem, mSystemManager, getArcadeInterface(), mResolver));
+    MenuProvider::ShowMenu(MenuContainerType::Gamelist, InheritableContext(&mSystem, getCursor()));
+    //mWindow.pushGui(new MenuGamelistOptions(mWindow, mSystem, mSystemManager, getArcadeInterface(), mResolver));
     return true;
   }
 

@@ -168,6 +168,7 @@ void MenuPads::SubMenuSelected(const ItemSubMenu& item, int id)
     case Components::PadOSD:
     case Components::PadOSDType:
     case Components::AutoPairOnBoot:
+    case Components::Rumble:
     default: break;
   }
 }

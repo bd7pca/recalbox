@@ -11,6 +11,7 @@
 #include "guis/GuiWaitLongExecution.h"
 #include "guis/menus/vault/MenuThemeOptions.h"
 #include "usernotifications/NotificationManager.h"
+#include "guis/GuiScraperSingleGameRun.h"
 #include <systems/SystemManager.h>
 #include <hardware/devices/storage/StorageDevices.h>
 #include <scraping/scrapers/ScrapingMethod.h>
@@ -22,12 +23,15 @@
 class MenuProvider : public StaticLifeCycleControler<MenuProvider>
                    // Sync/delayed message
                    , public ISyncMessageReceiver<const ItemSelectorBase<ThemeSpec>*>
+                   // Scraping callback
+                   , public GuiScraperSingleGameRun<Menu*>::IScrapingComplete
                    // Item callbacks
                    , public IActionTriggered
                    , public ISwitchChanged
                    , public IEditableChanged
                    , public ISubMenuSelected
                    , public ISliderChanged
+                   , public IRatingChanged
                    // Selector callbacks
                    , public ISingleSelectorChanged<String>
                    , public ISingleSelectorChanged<StorageDevices::Device>
@@ -50,9 +54,15 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
                    , public ISingleSelectorChanged<ICrtInterface::HorizontalFrequency>
                    , public ISingleSelectorChanged<CrtScanlines>
                    , public ISingleSelectorChanged<AudioMode>
+                   , public ISingleSelectorChanged<String::Unicode>
+                   , public ISingleSelectorChanged<FileSorts::Sorts>
+                   , public ISingleSelectorChanged<Path>
+                   , public ISingleSelectorChanged<GameGenres>
                    , public IMultiSelectorChanged<SystemData*>
                    , public IMultiSelectorChanged<String>
+                   , public IMultiSelectorChanged<Path>
                    , public IMultiSelectorChanged<GameGenres>
+                   , public IMultiSelectorChanged<RecalboxConf::GamelistDecoration>
 {
   public:
     // Recalbox theme compatibility
@@ -70,7 +80,7 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
     };
 
     //! Constructor
-    MenuProvider(WindowManager& window, SystemManager& systemManager, IGlobalVariableResolver& resolver)
+    MenuProvider(WindowManager& window, SystemManager& systemManager, const Path& menuPath, IGlobalVariableResolver& resolver)
       : StaticLifeCycleControler<MenuProvider>("menuprovider")
       , mWindow(window)
       , mSystemManager(systemManager)
@@ -80,7 +90,7 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
       , mSender(*this)
       , mScraperData(ScrapingMethod::AllIfNothingExists)
     {
-      DeserializeMenus();
+      DeserializeMenus(menuPath);
     }
 
     /*!
@@ -213,8 +223,10 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
     SelectorEntry<String>::List GetManufacturersVirtualEntries();
     //! Boot system list
     SelectorEntry<String>::List GetBootSystemEntries();
-    //! Game genre list
-    SelectorEntry<GameGenres>::List GetGameGenreEntries();
+    //! Game genre list for multiple selection
+    SelectorEntry<GameGenres>::List GetMultiGenreEntries();
+    //! Game genre list for single selection
+    SelectorEntry<GameGenres>::List GetSingleGenreEntries();
     //! Get global resolution list
     SelectorEntry<String>::List GetGlobalResolutionEntries();
     //! Get frontend resolution list
@@ -239,6 +251,27 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
     static SelectorEntry<String>::List GetAudioOutputEntries();
     //! Get audio mode list
     static const SelectorEntry<AudioMode>::List& GetAudioModeEntries();
+    //! Get first game letters from the gamelist related to the given system
+    SelectorEntry<String::Unicode>::List GetLetterEntries(SystemData* system);
+    //! Get decorations list
+    SelectorEntry<RecalboxConf::GamelistDecoration>::List GetDecorationEntries(const SystemData& system);
+    //! Get region list
+    SelectorEntry<Regions::GameRegions>::List GetRegionEntries(const SystemData& system);
+    //! Get sort list according to the given system
+    SelectorEntry<FileSorts::Sorts>::List GetSortEntries(const SystemData& system);
+    //! Get the emulator/core list for the given game, and return default emulator/core in emulatorAndCore
+    SelectorEntry<String>::List GetEmulatorEntries(FileData& game, String& emulatorAndCore);
+    //! Get the list of available patches for the given game
+    SelectorEntry<Path>::List GetPatchEntries(FileData& game);
+    //! Get game file list of the given game
+    SelectorEntry<Path>::List GetGameFilesToDelete(FileData& game);
+    //! Get media file list associatd to the given game
+    SelectorEntry<Path>::List GetMediaFilesToDelete(FileData& game);
+    //! Get extra file list associatd to the given game
+    SelectorEntry<Path>::List GetExtraFilesToDelete(FileData& game);
+    //! Get Save file list associatd to the given game
+    SelectorEntry<Path>::List GetSaveFilesToDelete(FileData& game);
+
 
     //! Format system name with emulator/core
     String SystemNameWithEmulator(const SystemData* system);
@@ -302,7 +335,7 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
     /*!
      * @brief Deserialize menu.xml
      */
-    void DeserializeMenus();
+    void DeserializeMenus(const Path& menuPath);
 
     /*!
      * @brief Deserialize single menu
@@ -380,11 +413,32 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
     //! Get the parent builder of the current itam
     MenuBuilder& Builder(const ItemBase& item) { return ((MenuBuilder&)item.Parent()); }
 
+    bool CoItemExists(const ItemBase& fromCoItem, MenuItemType itemType)
+    {
+      return Builder(fromCoItem).HasItem(itemType);
+    }
+
     ItemSwitch& CoItemAsSwitch(const ItemBase& fromCoItem, MenuItemType itemType)
     {
       ItemSwitch* result = Builder(fromCoItem).AsSwitch(itemType);
       if (result != nullptr) return *result;
       LOG(LogFatal) << "[MenuProvider] Requested item " << (int)itemType << " does not exists or not of type Switch";
+      __builtin_unreachable();
+    }
+
+    ItemSlider& CoItemAsSlider(const ItemBase& fromCoItem, MenuItemType itemType)
+    {
+      ItemSlider* result = Builder(fromCoItem).AsSlider(itemType);
+      if (result != nullptr) return *result;
+      LOG(LogFatal) << "[MenuProvider] Requested item " << (int)itemType << " does not exists or not of type Slider";
+      __builtin_unreachable();
+    }
+
+    ItemText& CoItemAsText(const ItemBase& fromCoItem, MenuItemType itemType)
+    {
+      ItemText* result = Builder(fromCoItem).AsInfoText(itemType);
+      if (result != nullptr) return *result;
+      LOG(LogFatal) << "[MenuProvider] Requested item " << (int)itemType << " does not exists or not of type Text";
       __builtin_unreachable();
     }
 
@@ -396,7 +450,7 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
       __builtin_unreachable();
     }
 
-    template<typename T> ItemSelector<T>& ICotemAsMulti(const ItemBase& fromCoItem, MenuItemType itemType)
+    template<typename T> ItemSelector<T>& CoItemAsMulti(const ItemBase& fromCoItem, MenuItemType itemType)
     {
       ItemSelector<T>* result = Builder(fromCoItem).AsMulti<T>(itemType);
       if (result != nullptr) return *result;
@@ -457,10 +511,22 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
     void RunScreenCalibration();
 
     /*
+     * GuiScraperSingleGameRun<Menu*>::IScrapingComplete implementation
+     */
+
+    virtual void ScrapingComplete(FileData& game, MetadataType changedMetadata, Menu* menu) final;
+
+    /*
      * Sub menus
      */
 
     void SubMenuSelected(const ItemSubMenu& item, int id) final;
+
+    /*
+     * IRatingChanged implementation
+     */
+
+    void MenuRatingMoved(ItemRating& item, int id, float value) final;
 
     /*
      * IActionTriggered implementation
@@ -583,10 +649,21 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
     void MenuMultiChanged(const ItemSelectorBase<String>& item, int id, int index, const std::vector<String>& value) final;
 
     /*
+     * IOptionListMultiComponent<Path> implementation
+     */
+    void MenuMultiChanged(const ItemSelectorBase<Path>& item, int id, int index, const std::vector<Path>& value) final;
+
+    /*
      * IOptionListMultiComponent<GameGenres> implementation
      */
 
     void MenuMultiChanged(const ItemSelectorBase<GameGenres>& item, int id, int index, const std::vector<GameGenres>& value) final;
+
+    /*
+     * IMultiSelectorChanged<RecalboxConf::GamelistDecoration> implementation
+     */
+
+    void MenuMultiChanged(const ItemSelectorBase<RecalboxConf::GamelistDecoration>& item, int id, int index, const std::vector<RecalboxConf::GamelistDecoration>& value) final;
 
     /*
      * IEditableChanged
@@ -624,4 +701,24 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
      */
 
     void MenuSingleChanged(ItemSelectorBase<AudioMode>& item, int id, int index, const AudioMode& value) final;
+
+    /*
+     * ISingleSelectorChanged<String::Unicode>
+     */
+    void MenuSingleChanged(ItemSelectorBase<String::Unicode>& item, int id, int index, const String::Unicode& value) final;
+
+    /*
+     * ISingleSelectorChanged<FileSorts::Sorts>
+     */
+    void MenuSingleChanged(ItemSelectorBase<FileSorts::Sorts>& item, int id, int index, const FileSorts::Sorts& value) final;
+
+    /*
+     * ISingleSelectorChanged<Path>
+     */
+    void MenuSingleChanged(ItemSelectorBase<Path>& item, int id, int index, const Path& value) final;
+
+    /*
+     * ISingleSelectorChanged<GameGenres>
+     */
+    void MenuSingleChanged(ItemSelectorBase<GameGenres>& item, int id, int index, const GameGenres& value) final;
 };
