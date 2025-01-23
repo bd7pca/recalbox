@@ -17,6 +17,8 @@ class DetailedGameListView : public ISimpleGameListView
                            , public ITextListComponentOverlay<FileData*>
                            , private IScraperEngineStage
                            , private IVideoComponentAction
+                           , private RecalboxConf::ISystemGamelistDecorationNotification
+                           , private RecalboxConf::ISystemSortNotification
 {
   public:
     DetailedGameListView(WindowManager& window, SystemManager& systemManager, SystemData& system, const IGlobalVariableResolver& resolver, PictogramCaches& pictogramCache);
@@ -500,4 +502,16 @@ class DetailedGameListView : public ISimpleGameListView
      * @param game Game ran
      */
     void ReturnedFromGame(FileData* game) override;
+
+    /*
+     * RecalboxConf::ISystemGamelistDecorationNotification implementation
+     */
+
+    void ConfigurationSystemGamelistDecorationChanged(const SystemData& system, const RecalboxConf::GamelistDecoration& value) final;
+
+    /*
+     * RecalboxConf::ISystemSortNotification implementation
+     */
+
+    void ConfigurationSystemSortChanged(const SystemData& system, const FileSorts::Sorts& value) final;
 };

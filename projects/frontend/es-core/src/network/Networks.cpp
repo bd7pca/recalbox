@@ -216,7 +216,7 @@ bool Networks::HasIP(Networks::IPVersion ipVersion, Networks::Interfaces interfa
       {
         char ipAsString[INET6_ADDRSTRLEN];
         inet_ntop(AF_INET6, &((struct sockaddr_in6*) ifa->ifa_addr)->sin6_addr, ipAsString, INET6_ADDRSTRLEN);
-        if (!IsLooopbackIPv6(ipAsString))
+        if (!IsLoopbackIPv6(ipAsString))
           if ((hasFlag(interfaces, Interfaces::Ethernet) && IsWiredInterface(*ifa)) ||
               (hasFlag(interfaces, Interfaces::Wifi) && IsWifiInterface(*ifa)))
           {

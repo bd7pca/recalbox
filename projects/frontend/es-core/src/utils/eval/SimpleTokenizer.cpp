@@ -25,7 +25,7 @@ SimpleTokenizer::Type SimpleTokenizer::Next()
     case 'a'...'z':
     {
       while(mIndex < (int)mString.size())
-        if (c = mString[mIndex]; (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9')) mIndex++;
+        if (c = mString[mIndex]; (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || (c == '.')) mIndex++;
         else break;
       mToken.Assign(mString, previousIndex, mIndex - previousIndex);
       return mType = (mToken == "or" ? Type::Or :

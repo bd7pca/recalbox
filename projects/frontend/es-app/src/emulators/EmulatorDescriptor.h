@@ -31,6 +31,75 @@ class EmulatorDescriptor
       __Count
     };
 
+    //! Core structure
+    class CoreData
+    {
+      public:
+        //! Constructor
+        CoreData(const String& name,
+                 int priority,
+                 const String& extensions,
+                 bool netplay,
+                 const String& compatibility,
+                 const String& speed,
+                 bool softpatching,
+                 bool crtAvailable,
+                 const String& flatBaseFile,
+                 const String& ignoreDrivers,
+                 const String& splitDrivers,
+                 int limit,
+                 const String& video_backend)
+          : mFlatBaseName(flatBaseFile)
+          , mIgnoreDrivers(ignoreDrivers)
+          , mSplitDrivers(splitDrivers)
+          , mName(name)
+          , mExtensions(extensions)
+          , mVideoBackend(video_backend)
+          , mPriority(priority)
+          , mLimit(limit)
+          , mCompatibility(ConvertCompatibility(compatibility))
+          , mSpeed(ConvertSpeed(speed))
+          , mNetplay(netplay)
+          , mSoftpatching(softpatching)
+          , mCRTAvailable(crtAvailable)
+        {}
+
+        /*
+         * Accessors
+         */
+
+        [[nodiscard]] const String& FlatBaseName() const { return mFlatBaseName; }   //!< Flat file base name
+        [[nodiscard]] const String& IgnoreDrivers() const { return mIgnoreDrivers; } //!< Flat file base name
+        [[nodiscard]] const String& SplitDrivers() const { return mSplitDrivers; }   //!< Flat file base name
+        [[nodiscard]] const String& Name() const { return mName; }                   //!< Core name (file name)
+        [[nodiscard]] const String& Extensions() const { return mExtensions; }       //!< Supported extensions
+        [[nodiscard]] const String& VideoBackend() const { return mVideoBackend; }   //!< Video backend to use for that core
+        [[nodiscard]] int Priority() const { return mPriority; }                     //!< Core priority
+        [[nodiscard]] int Limit() const { return mLimit; }                           //!< Manufacturer/driver limit
+        [[nodiscard]] Compatibility CompatibilityRate() const { return mCompatibility; } //!< Compatibility rate
+        [[nodiscard]] Speed AverageSpeed() const { return mSpeed; }                         //!< Average speed
+        [[nodiscard]] bool Netplay() const { return mNetplay; }                      //!< Netplay compatible?
+        [[nodiscard]] bool Softpatching() const { return mSoftpatching; }            //!< Softpathing compatible?
+        [[nodiscard]] bool CRTAvailable() const { return mCRTAvailable; }            //!< Available on CRT?
+
+      private:
+        // Arcade properties
+        String mFlatBaseName;         //!< Flat file base name
+        String mIgnoreDrivers;        //!< Flat file base name
+        String mSplitDrivers;         //!< Flat file base name
+        // Core properties
+        String mName;                 //!< Core name (file name)
+        String mExtensions;           //!< Supported extensions
+        String mVideoBackend;         //!< Video backend to use for that core
+        int mPriority;                //!< Core priority
+        int mLimit;                   //!< Manufacturer/driver limit
+        Compatibility mCompatibility; //!< Compatibility rate
+        Speed mSpeed;                 //!< Average speed
+        bool mNetplay;                //!< Netplay compatible?
+        bool mSoftpatching;           //!< Softpathing compatible?
+        bool mCRTAvailable;           //!< Available on CRT?
+    };
+
     //! Default constructor
     EmulatorDescriptor()
       : EmulatorDescriptor("")
@@ -52,6 +121,9 @@ class EmulatorDescriptor
     //! Get core count
     [[nodiscard]] int CoreCount() const { return (int)mCores.size(); }
 
+    //! Get core
+    [[nodiscard]] const CoreData& Core(int index) const { return (unsigned int)index < (unsigned int)mCores.size() ? mCores[index] : mCores[0]; }
+
     //! Has at least one core?
     [[nodiscard]] bool HasAny() const { return !mCores.empty(); }
 
@@ -62,38 +134,24 @@ class EmulatorDescriptor
      */
     [[nodiscard]] bool HasCore(const String& name) const
     {
-      for(const Core& core : mCores)
-        if (name == core.mName)
+      for(const CoreData& core : mCores)
+        if (name == core.Name())
           return true;
       return false;
     }
 
-    //! Get core name
-    [[nodiscard]] const String& CoreNameAt(int index) const { return CoreAt(index).mName; }
-    //! Get core priority
-    [[nodiscard]] unsigned char CorePriorityAt(int index) const { return CoreAt(index).mPriority; }
-    //! Get core Extensions
-    [[nodiscard]] const String& CoreExtensions(int index) const { return CoreAt(index).mExtensions; }
-    //! Get core Netplay support
-    [[nodiscard]] bool CoreNetplay(int index) const { return CoreAt(index).mNetplay; }
-    //! Get core Softpatching availability
-    [[nodiscard]] bool CoreSoftpatching(int index) const { return CoreAt(index).mSoftpatching; }
-    //! Get core Speed
-    [[nodiscard]] Speed CoreSpeed(int index) const { return CoreAt(index).mSpeed; }
-    //! Get core Compatibility
-    [[nodiscard]] Compatibility CoreCompatibility(int index) const { return CoreAt(index).mCompatibility; }
-    //! Get core available on CRT
-    [[nodiscard]] bool CoreCrtAvailable(int index) const { return CoreAt(index).mCRTAvailable; }
-    //! Get core Flat base file
-    [[nodiscard]] String CoreFlatDatabase(int index) const { return CoreAt(index).mFlatBaseName; }
-    //! Get core Ignored drivers (in arcade database)
-    [[nodiscard]] String CoreIgnoreDrivers(int index) const { return CoreAt(index).mIgnoreDrivers; }
-    //! Get core Split drivers (in arcade database)
-    [[nodiscard]] String CoreSplitDrivers(int index) const { return CoreAt(index).mSplitDrivers; }
-    //! Get core driver limit
-    [[nodiscard]] int CoreDriverLimit(int index) const { return CoreAt(index).mLimit; }
-    //! Get core VideoBackend
-    [[nodiscard]] const String& CoreVideoBackend(int index) const { return CoreAt(index).mVideoBackend; }
+    /*!
+     * @brief Check if the emulator has a core matching the given name
+     * @param name Core name
+     * @return True of the emulator has this core, fals eotherwise
+     */
+    [[nodiscard]] const CoreData& Core(const String& name) const
+    {
+      for(const CoreData& core : mCores)
+        if (name == core.Name())
+          return core;
+      return sEmptyCore;
+    }
 
     /*!
      * @brief Add core
@@ -119,84 +177,20 @@ class EmulatorDescriptor
                  int limit,
                  const String& video_backend)
     {
-      mCores.push_back(Core());
-      Core& core = mCores.back();
-      core.mName = name;
-      core.mExtensions = extensions;
-      core.mPriority = priority;
-      core.mCompatibility = ConvertCompatibility(compatibility);
-      core.mSpeed = ConvertSpeed(speed);
-      core.mNetplay = netplay;
-      core.mSoftpatching = softpatching;
-      core.mCRTAvailable = crtAvailable;
-      core.mFlatBaseName = flatBaseFile;
-      core.mIgnoreDrivers = ignoreDrivers;
-      core.mSplitDrivers = splitDrivers;
-      core.mLimit = limit;
-      core.mVideoBackend = video_backend;
+      mCores.push_back(CoreData(name, priority, extensions, netplay, compatibility, speed, softpatching, crtAvailable, flatBaseFile, ignoreDrivers, splitDrivers, limit, video_backend));
     }
 
+    //! Empty/null core
+    static const CoreData& NullCore() { return sEmptyCore; }
+
   private:
-    //! Core structure
-    struct Core
-    {
-      // Arcade properties
-      String mFlatBaseName;         //!< Flat file base name
-      String mIgnoreDrivers;        //!< Flat file base name
-      String mSplitDrivers;         //!< Flat file base name
-      // Core properties
-      String mName;                 //!< Core name (file name)
-      String mExtensions;           //!< Supported extensions
-      int mPriority;                //!< Core priority
-      int mLimit;                   //!< Manufacturer/driver limit
-      Compatibility mCompatibility; //!< Compatibility rate
-      Speed mSpeed;                 //!< Average speed
-      bool mNetplay;                //!< Netplay compatible?
-      bool mSoftpatching;           //!< Softpathing compatible?
-      bool mCRTAvailable;           //!< Available on CRT?
-      String mVideoBackend;     //!< Video backend to use for that core
-
-      //! Constructor
-      Core()
-        : mPriority(0)
-        , mLimit(0)
-        , mCompatibility(Compatibility::Unknown)
-        , mSpeed(Speed::Unknown)
-        , mNetplay(false)
-        , mSoftpatching(false)
-        , mCRTAvailable(false)
-        , mVideoBackend("default")
-      {
-      }
-
-      //! Reset default values
-      void Reset()
-      {
-        mName.clear();
-        mExtensions.clear();
-        mPriority = 255;
-        mCompatibility = Compatibility::Unknown;
-        mSpeed = Speed::Unknown;
-        mNetplay = false;
-        mSoftpatching = false;
-        mCRTAvailable = false;
-        mFlatBaseName.clear();
-        mIgnoreDrivers.clear();
-        mSplitDrivers.clear();
-        mLimit = 0;
-        mVideoBackend = "default";
-      }
-    };
+    //! Empty/null core
+    static CoreData sEmptyCore;
 
     //! Emulator name
     String mEmulator;
     //! Core specifications
-    std::vector<Core> mCores;
-
-    //! Give access to private part from the webmanager process class
-    friend class RequestHandlerTools;
-
-    [[nodiscard]] const Core& CoreAt(int index) const { return (unsigned int)index < (unsigned int)mCores.size() ? mCores[index] : mCores[0]; }
+    std::vector<CoreData> mCores;
 
     /*!
      * @brief Convert compatibility string to compatibility enum

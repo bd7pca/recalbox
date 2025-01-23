@@ -112,7 +112,7 @@ void FolderData::PopulateRecursiveFolder(RootFolderData& root, const String& ori
   // Keep temporary object outside the loop to avoid construction/destruction and keep memory allocated AMAP
   Path::PathList items = folderPath.GetDirectoryContent();
 
-  HashSet<String> blacklist;
+  HashSet<Path> blacklist;
   bool containsMultiDiskFile = GameFilesUtils::ContainsMultiDiskFile(filteredExtensions);
   if (containsMultiDiskFile)
     for(const auto& itemPath : items)
@@ -133,7 +133,7 @@ void FolderData::PopulateRecursiveFolder(RootFolderData& root, const String& ori
       if (ignoreList[p + fileName.length()] == ',')
         continue;
 
-    if (containsMultiDiskFile && blacklist.contains(filePath.ToString())) continue;
+    if (containsMultiDiskFile && blacklist.contains(filePath)) continue;
 
     // and Extension
     String extension = filePath.Extension().LowerCase();
@@ -269,7 +269,7 @@ int FolderData::getAllFoldersRecursively(FileData::List& to) const
     if (fd->IsFolder())
     {
       to.Add(fd);
-      int position = (int)to.Count(); // TOOD: Check if the insert is necessary
+      int position = to.Count(); // TOOD: Check if the insert is necessary
       if (CastFolder(fd)->getAllFoldersRecursively(to) > 1)
         to.Insert(fd, position); // Include folders iif it contains more than one game.
     }
@@ -287,7 +287,7 @@ FileData::List FolderData::GetAllFolders() const
 
 void FolderData::ClearSubChildList()
 {
-  for (int i = (int)mChildren.Count(); --i >= 0; )
+  for (int i = mChildren.Count(); --i >= 0; )
   {
     const FileData* fd = mChildren[i];
     if (fd->IsFolder())
@@ -768,7 +768,7 @@ FileData* FolderData::GetNextFavoriteTo(FileData* reference)
 {
   // Look for position index. If not found, start from the begining
   int position = 0;
-  for (int i = (int)mChildren.Count(); --i >= 0; )
+  for (int i = mChildren.Count(); --i >= 0; )
     if (mChildren[i] == reference)
     {
       position = i;
@@ -776,7 +776,7 @@ FileData* FolderData::GetNextFavoriteTo(FileData* reference)
     }
 
   // Look forward
-  for (int i = position; i < (int)mChildren.Count(); i++)
+  for (int i = position; i < mChildren.Count(); i++)
     if (mChildren[i]->Metadata().Favorite())
       return mChildren[i];
   // Look backward
@@ -792,15 +792,16 @@ void FolderData::Sort(FileData::List& items, FileSorts::Comparer comparer, bool 
   if (items.Count() > 1)
   {
     if (ascending)
-      QuickSortAscending(items, 0, (int)items.Count() - 1, comparer);
+      QuickSortAscending(items, 0, items.Count() - 1, comparer);
     else
-      QuickSortDescending(items, 0, (int)items.Count() - 1, comparer);
+      QuickSortDescending(items, 0, items.Count() - 1, comparer);
   }
 }
 
 void FolderData::QuickSortAscending(FileData::List& items, int low, int high, FileSorts::Comparer comparer)
 {
-  int Low = low, High = high;
+  int Low = low;
+  int High = high;
   const FileData& pivot = *items[(Low + High) >> 1];
   do
   {
@@ -818,7 +819,8 @@ void FolderData::QuickSortAscending(FileData::List& items, int low, int high, Fi
 
 void FolderData::QuickSortDescending(FileData::List& items, int low, int high, FileSorts::Comparer comparer)
 {
-  int Low = low, High = high;
+  int Low = low;
+  int High = high;
   const FileData& pivot = *items[(Low + High) >> 1];
   do
   {
@@ -850,7 +852,7 @@ bool FolderData::Contains(const FileData* item, bool recurse) const
 FileData::List FolderData::GetFilteredItemsRecursively(IFilter* filter, bool includefolders) const
 {
   FileData::List result;
-  result.Reserve((unsigned long)countItemsRecursively(Filter::All, System().Excludes(), includefolders)); // Allocate once
+  result.Reserve(countItemsRecursively(Filter::All, System().Excludes(), includefolders)); // Allocate once
   getItemsRecursively(result, filter, includefolders);
 
   return result;
@@ -859,7 +861,7 @@ FileData::List FolderData::GetFilteredItemsRecursively(IFilter* filter, bool inc
 FileData::List FolderData::GetFilteredItemsRecursively(Filter filters, Filter excludes, bool includefolders) const
 {
   FileData::List result;
-  result.Reserve((unsigned long)countItemsRecursively(filters, excludes, includefolders)); // Allocate once
+  result.Reserve(countItemsRecursively(filters, excludes, includefolders)); // Allocate once
   getItemsRecursively(result, filters, excludes, includefolders);
 
   return result;
@@ -868,7 +870,7 @@ FileData::List FolderData::GetFilteredItemsRecursively(Filter filters, Filter ex
 FileData::List FolderData::GetAllItemsRecursively(bool includefolders,Filter excludes) const
 {
   FileData::List result;
-  result.Reserve((unsigned long)countItemsRecursively(Filter::All, excludes, includefolders)); // Allocate once
+  result.Reserve(countItemsRecursively(Filter::All, excludes, includefolders)); // Allocate once
   getItemsRecursively(result, Filter::All, excludes, includefolders);
 
   return result;
@@ -877,7 +879,7 @@ FileData::List FolderData::GetAllItemsRecursively(bool includefolders,Filter exc
 FileData::List FolderData::GetAllDisplayableItemsRecursively(bool includefolders, Filter excludes) const
 {
   FileData::List result;
-  result.Reserve((unsigned long)countItemsRecursively(Filter::Normal | Filter::Favorite, excludes, includefolders)); // Allocate once
+  result.Reserve(countItemsRecursively(Filter::Normal | Filter::Favorite, excludes, includefolders)); // Allocate once
   getItemsRecursively(result, Filter::Normal | Filter::Favorite, excludes, includefolders);
 
   return result;
@@ -886,7 +888,7 @@ FileData::List FolderData::GetAllDisplayableItemsRecursively(bool includefolders
 FileData::List FolderData::GetAllFavoritesRecursively(bool includefolders, Filter excludes) const
 {
   FileData::List result;
-  result.Reserve((unsigned long)countItemsRecursively(Filter::Favorite, excludes, includefolders)); // Allocate once
+  result.Reserve(countItemsRecursively(Filter::Favorite, excludes, includefolders)); // Allocate once
   getItemsRecursively(result, Filter::Favorite, excludes, includefolders);
 
   return result;
@@ -895,7 +897,7 @@ FileData::List FolderData::GetAllFavoritesRecursively(bool includefolders, Filte
 FileData::List FolderData::GetFilteredItems(Filter filters, Filter excludes, bool includefolders) const
 {
   FileData::List result;
-  result.Reserve((unsigned long)countItems(filters, excludes, includefolders)); // Allocate once
+  result.Reserve(countItems(filters, excludes, includefolders)); // Allocate once
   getItems(result, filters, excludes, includefolders);
 
   return result;
@@ -904,7 +906,7 @@ FileData::List FolderData::GetFilteredItems(Filter filters, Filter excludes, boo
 FileData::List FolderData::GetAllItems(bool includefolders, Filter excludes) const
 {
   FileData::List result;
-  result.Reserve((unsigned long)countItems(Filter::All, excludes, includefolders)); // Allocate once
+  result.Reserve(countItems(Filter::All, excludes, includefolders)); // Allocate once
   getItems(result, Filter::All, excludes ,includefolders);
 
   return result;
@@ -913,7 +915,7 @@ FileData::List FolderData::GetAllItems(bool includefolders, Filter excludes) con
 FileData::List FolderData::GetAllDisplayableItems(bool includefolders, Filter excludes) const
 {
   FileData::List result;
-  result.Reserve((unsigned long)countItems(Filter::Normal | Filter::Favorite, excludes, includefolders)); // Allocate once
+  result.Reserve(countItems(Filter::Normal | Filter::Favorite, excludes, includefolders)); // Allocate once
   getItems(result, Filter::Normal | Filter::Favorite, excludes, includefolders);
 
   return result;
@@ -922,7 +924,7 @@ FileData::List FolderData::GetAllDisplayableItems(bool includefolders, Filter ex
 FileData::List FolderData::GetAllFavorites(bool includefolders, Filter excludes) const
 {
   FileData::List result;
-  result.Reserve((unsigned long)countItems(Filter::Favorite, excludes, includefolders)); // Allocate once
+  result.Reserve(countItems(Filter::Favorite, excludes, includefolders)); // Allocate once
   getItems(result, Filter::Favorite, excludes, includefolders);
 
   return result;
@@ -1091,7 +1093,7 @@ void FolderData::Shuffle(FileData::List& list)
 {
   // Initialize randomize
   std::uniform_int_distribution<int> randomizer(0, list.Count() - 1);
-  for(int i = (int)list.Count(); --i >= 0;)
+  for(int i = list.Count(); --i >= 0;)
   {
     int j = randomizer(sRandomGenerator);
     list.Swap(i, j);

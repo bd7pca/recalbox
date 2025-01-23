@@ -26,7 +26,7 @@ void DatManager::LoadAllDats(const SystemData& system)
   {
     const EmulatorDescriptor& emulator = system.Descriptor().EmulatorTree().EmulatorAt(e);
     for (int c = emulator.CoreCount(); --c >= 0;)
-      LoadDat(emulator.Name(), emulator.CoreNameAt(c), emulator.CoreFlatDatabase(c));
+      LoadDat(emulator.Name(), emulator.Core(c).Name(), emulator.Core(c).FlatBaseName());
   }
 }
 

@@ -195,9 +195,9 @@ String DateTimeComponent::getDisplayString(Display mode) const
     case Display::RealTime: return DateTime().ToStringFormat("%HH:%mm:%ss");
     case Display::RelativeToNow:
 		{
-            TimeSpan diff = DateTime() - mTime;
-            if (diff.IsNegative() || diff.TotalDays() > 3560)
-                return _("never");
+      TimeSpan diff = DateTime() - mTime;
+      if (diff.IsNegative() || diff.TotalDays() > 3560)
+        return _("never");
 
 			if (diff.TotalSeconds() < 2) return _("just now");
 			if (diff.TotalSeconds() < 60) { snprintf(strbuf, sizeof(strbuf), _N("%i sec ago", "%i secs ago", diff.TotalSeconds()).c_str(), (int) diff.TotalSeconds()); return strbuf; }

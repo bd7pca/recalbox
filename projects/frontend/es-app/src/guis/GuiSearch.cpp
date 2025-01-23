@@ -16,14 +16,14 @@
 
 #define TITLE_HEIGHT (mTitle->getFont()->getLetterHeight() + Renderer::Instance().DisplayHeightAsFloat()*0.0437f )
 
-GuiSearch::GuiSearch(WindowManager& window, SystemManager& systemManager)
+GuiSearch::GuiSearch(WindowManager& window, SystemManager& systemManager, SystemData* system)
   : Gui(window)
   , mSystemManager(systemManager)
   , mBackground(window, Path(":/frame.png"))
   , mGrid(window, Vector2i(3, 3))
   , mMenuTheme(ThemeManager::Instance().Menu())
   , mList(nullptr)
-  , mSystemData(nullptr)
+  , mSystemData(system)
   , mJustOpen(true)
 {
   addChild(&mBackground);
@@ -291,10 +291,7 @@ void GuiSearch::PopulateGrid(const String& search)
 
   if (search.length()>2)
   {
-    SystemData* systemData = ViewController::Instance().CurrentView() == ViewType::GameList ?
-                             ViewController::Instance().CurrentSystem() :
-                             nullptr;
-    mSearchResults =  mSystemManager.SearchTextInGames(mSearchChoices->getSelected(), search, 100, systemData);
+    mSearchResults =  mSystemManager.SearchTextInGames(mSearchChoices->getSelected(), search, 100, mSystemData);
     if (!mSearchResults.Empty())
     {
       mText->setValue("");

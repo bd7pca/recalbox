@@ -6,7 +6,7 @@
 #include <guis/GuiNetPlay.h>
 #include <systems/SystemManager.h>
 #include <usernotifications/NotificationManager.h>
-#include "guis/menus/MenuMain.h"
+#include "guis/menus/vault/MenuMain.h"
 #include "audio/AudioManager.h"
 #include <guis/GuiSearch.h>
 #include <emulators/run/GameRunner.h>
@@ -315,7 +315,7 @@ bool SystemView::ProcessInput(const InputCompactEvent& event)
 
     if (event.R1Released() && MenuFilter::ShouldDisplayMenu(MenuFilter::Menu::Search))
     {
-      mWindow.pushGui(new GuiSearch(mWindow, mSystemManager));
+      mWindow.pushGui(new GuiSearch(mWindow, mSystemManager, nullptr));
       return true;
     }
 

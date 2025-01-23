@@ -102,8 +102,8 @@ String GameRunner::CreateCommandLine(const FileData& game, const EmulatorData& e
   EmulatorDescriptor emulator_descriptor = game.System().Descriptor().EmulatorTree().Named(emulator.Emulator());
   // Search for lowest priority core/emulator
   for(int coreIndex = emulator_descriptor.CoreCount(); --coreIndex >= 0; )
-    if (emulator_descriptor.CoreNameAt(coreIndex) == core)
-      video_backend = emulator_descriptor.CoreVideoBackend(coreIndex);
+    if (emulator_descriptor.Core(coreIndex).Name() == core)
+      video_backend = emulator_descriptor.Core(coreIndex).VideoBackend();
 
   command.Replace("%ROM%", path.MakeEscaped())
          .Replace("%CONTROLLERSCONFIG%", InputManager::Instance().GetMappedDeviceListConfiguration(mapper))

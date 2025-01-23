@@ -18,7 +18,7 @@
 class GuiSearch : public Gui, public IGuiArcadeVirtualKeyboardInterface
 {
   public:
-    GuiSearch(WindowManager& window, SystemManager& systemManager);
+    GuiSearch(WindowManager& window, SystemManager& systemManager, SystemData* system);
 
     ~GuiSearch() override;
 

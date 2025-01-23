@@ -24,6 +24,7 @@ enum class FileChangeType
 
 class ISimpleGameListView : public Gui
                           , private IThemeSwitchable
+                          , private RecalboxConf::ISystemRegionFilterNotification
 {
   public:
     enum class Change
@@ -75,7 +76,7 @@ class ISimpleGameListView : public Gui
      */
     virtual void JumpToNextLetter(bool forward);
 
-    [[nodiscard]] const SystemData& System() const { return mSystem; }
+    [[nodiscard]] SystemData& System() const { return mSystem; }
 
     void updateInfoPanel();
 
@@ -234,4 +235,14 @@ class ISimpleGameListView : public Gui
 
     //! Is this the favorite gamelist?
     bool IsFavoriteSystem() { return mSystem.IsFavorite(); }
+
+    /*
+     * RecalboxConf::SystemIgnoreConfigurationNotify implementation
+     */
+    void ConfigurationSystemRegionFilterChanged(const SystemData& system, const Regions::GameRegions& state) final
+    {
+      (void)state;
+      if (&mSystem == &system)
+        ListRefreshRequired();
+    }
 };

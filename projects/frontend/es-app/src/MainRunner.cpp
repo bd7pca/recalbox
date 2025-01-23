@@ -53,7 +53,8 @@ MainRunner::MainRunner(const String& executablePath, int runCount, char** enviro
   , mRunCount(runCount)
   , mNotificationManager(environment)
   , mApplicationWindow(nullptr)
-  , shouldSwitchToPatronMusics(true)
+  , mExecutableFolder(Path(executablePath).Directory())
+  , mShouldSwitchToPatronMusics(true)
 {
   Intro();
   SetLocale(executablePath);
@@ -143,7 +144,7 @@ MainRunner::ExitState MainRunner::Run()
       board.SetBrightness(RecalboxConf::Instance().GetBrightness());
 
     // Menu provider
-    MenuProvider menuProvider(window, systemManager, *this);
+    MenuProvider menuProvider(window, systemManager, mExecutableFolder / "data/resources/menu.xml", *this);
 
     // Initialize audio manager
     AudioManager audioManager(window);
@@ -1015,9 +1016,9 @@ void MainRunner::NoRomPathFound(const DeviceMount& device)
 }
 
 void MainRunner::PlaylistReady() {
-  if(!AudioManager::Instance().IsPlaying() || shouldSwitchToPatronMusics)
+  if(!AudioManager::Instance().IsPlaying() || mShouldSwitchToPatronMusics)
   {
-    shouldSwitchToPatronMusics = false;
+    mShouldSwitchToPatronMusics = false;
     AudioManager::Instance().StartPlaying();
   }
 }

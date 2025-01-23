@@ -26,6 +26,7 @@ class ItemDefinition
     const String mHelp;                   //!< Item/SubMenu regular help
     const String mUnselectableHelp;       //!< Item/SubMenu unselectable help
     const String mCondition;              //!< Dynamic condition
+    const String mGrayedCondition;        //!< Dynamic grayed condition
     MenuThemeData::MenuIcons::Type mIcon; //!< Icon
     const ItemCategory mType;             //!< Type
     const MenuItemType mItemType;         //!< Item type
@@ -59,12 +60,13 @@ class ItemDefinition
      * @param unselectableHelp Help string when the item is grayed
      * @param condition Dynamic condition for the item to appear in the menu
      */
-    ItemDefinition(const MenuItemType itemType, MenuThemeData::MenuIcons::Type icon, const String& caption, const String& altCaptionIf, const String& help, const String& unselectableHelp, const String& condition, bool relaunch, bool reboot, bool bootConf)
+    ItemDefinition(const MenuItemType itemType, MenuThemeData::MenuIcons::Type icon, const String& caption, const String& altCaptionIf, const String& help, const String& unselectableHelp, const String& condition, const String& grayedcondition, bool relaunch, bool reboot, bool bootConf)
       : mCaption(caption)
       , mCaptionIf(altCaptionIf)
       , mHelp(help)
       , mUnselectableHelp(unselectableHelp)
       , mCondition(condition)
+      , mGrayedCondition(grayedcondition)
       , mIcon(icon)
       , mType(ItemCategory::Item)
       , mItemType(itemType)
@@ -83,12 +85,13 @@ class ItemDefinition
      * @param unselectableHelp Help string when the item is grayed
      * @param condition Dynamic condition for the submenu to appear in the menu
      */
-    ItemDefinition(const MenuContainerType& menu, MenuThemeData::MenuIcons::Type icon, const String& caption, const String& altCaptionIf, const String& help, const String& unselectableHelp, const String& condition)
+    ItemDefinition(const MenuContainerType& menu, MenuThemeData::MenuIcons::Type icon, const String& caption, const String& altCaptionIf, const String& help, const String& unselectableHelp, const String& condition, const String& grayedcondition)
       : mCaption(caption)
       , mCaptionIf(altCaptionIf)
       , mHelp(help)
       , mUnselectableHelp(unselectableHelp)
       , mCondition(condition)
+      , mGrayedCondition(grayedcondition)
       , mIcon(icon)
       , mType(ItemCategory::SubMenu)
       , mItemType(MenuItemType::_Error_)
@@ -109,6 +112,8 @@ class ItemDefinition
     [[nodiscard]] MenuContainerType MenuType() const { return mMenuType; }
     [[nodiscard]] String Condition() const { return mCondition; }
     [[nodiscard]] bool HasCondition() const { return !mCondition.empty(); }
+    [[nodiscard]] String GrayedCondition() const { return mGrayedCondition; }
+    [[nodiscard]] bool HasGrayedCondition() const { return !mGrayedCondition.empty(); }
     [[nodiscard]] MenuThemeData::MenuIcons::Type Icon() const { return mIcon; }
     [[nodiscard]] bool Reboot() const { return mReboot; }
     [[nodiscard]] bool Relaunch() const { return mRelaunch; }
@@ -139,19 +144,21 @@ struct MenuDefinition
   const String mHelp;                                 //!< Item/SubMenu regular help
   const String mUnselectableHelp;                     //!< Item/SubMenu unselectable help
   const String mCondition;                            //!< Dynamic condition
+  const String mGrayedCondition;                            //!< Dynamic grayed condition
   const enum class Footer { Recalbox, Game } mFooter; //!< Footer type
   MenuThemeData::MenuIcons::Type mIcon;               //!< Icon
   const MenuContainerType mType;                      //!< Menu type
   const bool mAnimated;                               //!< Menu animation ?
 
   MenuDefinition(MenuContainerType type, MenuThemeData::MenuIcons::Type icon, const String& caption, const String& altCaptionIf, Footer footer, std::vector<ItemDefinition>&& items,
-                 const String& help, const String& unselectableHelp, const String& condition, bool animated)
+                 const String& help, const String& unselectableHelp, const String& condition, const String& grayedcondition, bool animated)
     : mItems(items)
     , mCaption(caption)
     , mCaptionIf(altCaptionIf)
     , mHelp(help)
     , mUnselectableHelp(unselectableHelp)
     , mCondition(condition)
+    , mGrayedCondition(grayedcondition)
     , mFooter(footer)
     , mIcon(icon)
     , mType(type)

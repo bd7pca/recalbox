@@ -24,12 +24,17 @@ class MenuBuilder : public Menu
      * @param menuProcessor Menu event processor
      */
     MenuBuilder(WindowManager& window, const InheritableContext& context, MenuProvider& provider, const MenuDefinition& definition, IGlobalVariableResolver& resolver, const ItemBase* parentItem)
-      : Menu(window, context, String('*').Append((parentItem != nullptr ? parentItem->Label() : definition.mCaption)), String::Empty, definition.mAnimated)
+      : Menu(window, context, Extend(context, String('*').Append((parentItem != nullptr ? parentItem->Label() : definition.mCaption))), String::Empty, definition.mAnimated)
       , mCrtConf(CrtConf::Instance())
       , mProvider(provider)
       , mResolver(resolver)
       , mDefinition(definition)
-    {}
+      , mBeta(false)
+    {
+      #if defined(BETA) || defined(DEBUG)
+        mBeta = true;
+      #endif
+    }
 
     //! Destructor
     ~MenuBuilder();
@@ -39,9 +44,16 @@ class MenuBuilder : public Menu
      */
     void BuildMenuItems() final;
 
+    /*!
+     * @brief Request menu refresh to reflect item changes
+     */
+    void RequestMenuRefresh() { RequestRebuildMenu(); }
+
     /*
      * Getter
      */
+
+    bool HasItem(MenuItemType type)                                  const { return mItemsTypes.contains(type); }
 
     ItemHeader* AsHeader(MenuItemType type)                          const { if (ItemBase** base = mItemsTypes.try_get(type); base != nullptr) return (*base)->AsHeader(); return nullptr; }
     ItemSubMenu* AsSubMenu(MenuItemType type)                        const { if (ItemBase** base = mItemsTypes.try_get(type); base != nullptr) return (*base)->AsSubMenu(); return nullptr; }
@@ -77,11 +89,22 @@ class MenuBuilder : public Menu
     //! Menu map: menu type to menu item
     HashMap<MenuItemType, ItemBase*> mItemsTypes;
 
+    //! Beta/debug status
+    bool mBeta;
+
     //! Check if an item is duplicated in the current menu. If yes, log & abort
     void CheckDuplicate(const ItemDefinition& item, bool acceptDuplicates);
 
     //! Add background task
     void AddTask(IMenuBackgroundTask* task) { mTasks.Add(task); }
+
+    /*!
+     * @brief Replace special tags in the givent string
+     * @param context Context from which to get information
+     * @param rawText Input text
+     * @return Ouput text with spoecial tags replaced
+     */
+    String Extend(const InheritableContext& context, const String& rawText);
 
     /*
      * Component
@@ -89,7 +112,6 @@ class MenuBuilder : public Menu
 
     void onShow() final
     {
-
     }
 
     /*
@@ -130,6 +152,8 @@ class MenuBuilder : public Menu
     ItemBar* AddBar(const ItemDefinition& item, const String& text, float ratio, bool grayed, bool acceptDuplicates= false);
     //! Switch item helper
     ItemSwitch* AddSwitch(const ItemDefinition& item, bool state, bool grayed, bool acceptDuplicates = false);
+    //! Rating item helper
+    ItemRating* AddRating(const ItemDefinition& item, float rating, bool grayed, bool acceptDuplicates = false);
     //! Action item helper
     ItemAction* AddAction(const ItemDefinition& item, const String& action, bool positive, bool grayed, bool acceptDuplicates = false);
     //! Editor item helper

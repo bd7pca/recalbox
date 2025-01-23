@@ -215,7 +215,7 @@ class SystemDescriptor
     {
       for(int i = mEmulators.Count(); --i >= 0; )
         for(int j = mEmulators.EmulatorAt(i).CoreCount(); --j >= 0; )
-          if (mEmulators.EmulatorAt(i).CoreNetplay(j))
+          if (mEmulators.EmulatorAt(i).Core(j).Netplay())
             return true;
       return false;
     }
@@ -226,7 +226,7 @@ class SystemDescriptor
       {
         if(mEmulators.EmulatorAt(i).Name() != emulatorName) continue;
         for (int j = mEmulators.EmulatorAt(i).CoreCount(); --j >= 0;)
-          if (mEmulators.EmulatorAt(i).CoreNameAt(j) == coreName && mEmulators.EmulatorAt(i).CoreSoftpatching(j))
+          if (mEmulators.EmulatorAt(i).Core(j).Name() == coreName && mEmulators.EmulatorAt(i).Core(j).Softpatching())
             return true;
       }
       return false;
