@@ -16,7 +16,9 @@ define RECALBOX_RGB_DUAL_BUILD_CMDS
 	$(HOST_DIR)/bin/linux-dtc $(@D)/headphones-overlay.dts -o $(@D)/headphones.dtbo
 	$(HOST_DIR)/bin/linux-dtc $(@D)/recalboxrgbdual2-proto1-overlay.dts -o $(@D)/recalboxrgbdual2-proto1.dtbo
 	$(TARGET_CPP) -nostdinc -undef -x assembler-with-cpp -I$(LINUX_DIR)/include/ $(@D)/recalboxrgbdual2-proto2-overlay.dts $(@D)/recalboxrgbdual2-proto2-overlay.dtspp
+	$(TARGET_CPP) -nostdinc -undef -x assembler-with-cpp -I$(LINUX_DIR)/include/ $(@D)/recalboxrgbdual2-proto3-overlay.dts $(@D)/recalboxrgbdual2-proto3-overlay.dtspp
 	$(HOST_DIR)/bin/linux-dtc $(@D)/recalboxrgbdual2-proto2-overlay.dtspp -o $(@D)/recalboxrgbdual2-proto2.dtbo
+	$(HOST_DIR)/bin/linux-dtc $(@D)/recalboxrgbdual2-proto3-overlay.dtspp -o $(@D)/recalboxrgbdual2-proto3.dtbo
 	$(HOST_DIR)/bin/linux-dtc $(@D)/recalboxrgbdual2-video-overlay.dts -o $(@D)/recalboxrgbdual2-video.dtbo
 endef
 
@@ -32,6 +34,7 @@ define RECALBOX_RGB_DUAL_INSTALL_TARGET_CMDS
 	$(INSTALL) -D -m 0644 $(@D)/headphones.dtbo $(BINARIES_DIR)/boot-data/overlays/headphones.dtbo
 	$(INSTALL) -D -m 0644 $(@D)/recalboxrgbdual2-proto1.dtbo $(BINARIES_DIR)/boot-data/overlays/recalboxrgbdual2-proto1.dtbo
 	$(INSTALL) -D -m 0644 $(@D)/recalboxrgbdual2-proto2.dtbo $(BINARIES_DIR)/boot-data/overlays/recalboxrgbdual2-proto2.dtbo
+	$(INSTALL) -D -m 0644 $(@D)/recalboxrgbdual2-proto3.dtbo $(BINARIES_DIR)/boot-data/overlays/recalboxrgbdual2-proto3.dtbo
 	$(INSTALL) -D -m 0644 $(@D)/recalboxrgbdual2-video.dtbo $(BINARIES_DIR)/boot-data/overlays/recalboxrgbdual2-video.dtbo
 endef
 
