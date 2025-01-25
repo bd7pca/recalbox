@@ -1224,12 +1224,18 @@ static void input_report(u_int64_t *data_chips, long long int *time_ns) {
   }
 
 
-  // Coin conter TODO enable / disable
-  if(jamma_config.coin_counter && jamma_config.version == RRGBJ2 && PRESSED(*data_chips, buttons_bits[PLAYER1][JAMMA_BTNS][JAMMA_BTN_COIN]) ){
-    pca953x_gpio_direction_output(jamma_config.expander, expander[RRGBJ2][EXP_CC_P1], 1);
-    WAIT_SYNC()
-    pca953x_gpio_direction_output(jamma_config.expander, expander[RRGBJ2][EXP_CC_P1], 0);
-    //pca953x_gpio_direction_output(jamma_config.expander, expander[RRGBJV2][EXP_CC_P2], 1);
+  // Coin conter
+  if(jamma_config.coin_counter && jamma_config.version == RRGBJ2){
+    if(PRESSED(*data_chips, buttons_bits[PLAYER1][JAMMA_BTNS][JAMMA_BTN_COIN])){
+      pca953x_gpio_direction_output(jamma_config.expander, expander[RRGBJ2][EXP_CC_P1], 1);
+      WAIT_SYNC()
+      pca953x_gpio_direction_output(jamma_config.expander, expander[RRGBJ2][EXP_CC_P1], 0);
+    }
+    if(PRESSED(*data_chips, buttons_bits[PLAYER2][JAMMA_BTNS][JAMMA_BTN_COIN])){
+      pca953x_gpio_direction_output(jamma_config.expander, expander[RRGBJ2][EXP_CC_P2], 1);
+      WAIT_SYNC()
+      pca953x_gpio_direction_output(jamma_config.expander, expander[RRGBJ2][EXP_CC_P2], 0);
+    }
   }
 
 
@@ -1559,11 +1565,11 @@ static int load_config(void) {
               printk(KERN_INFO "recalboxrgbjamma: switch buttons_on_jamma to %d\n", optionvalue);
               jamma_config.buttons_on_jamma = optionvalue;
               if (jamma_config.buttons_on_jamma < 6) {
-                printk(KERN_INFO "recalboxrgbjamma: setting BTN6 to output GND\n", optionvalue);
+                printk(KERN_INFO "recalboxrgbjamma: setting BTN6 to output GND\n");
                 pca953x_gpio_direction_output(jamma_config.gpio_chip_1, 14, 0);
                 pca953x_gpio_direction_output(jamma_config.gpio_chip_1, 15, 0);
               } else {
-                printk(KERN_INFO "recalboxrgbjamma: setting BTN6 to input\n", optionvalue);
+                printk(KERN_INFO "recalboxrgbjamma: setting BTN6 to input\n");
                 pca953x_gpio_direction_input(jamma_config.gpio_chip_1, 14);
                 pca953x_gpio_direction_input(jamma_config.gpio_chip_1, 15);
               }
