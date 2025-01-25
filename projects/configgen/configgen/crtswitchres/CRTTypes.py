@@ -61,6 +61,9 @@ class CRTAdapter(StrEnum):
         if self == CRTAdapter.RECALBOXRGBDUAL2:
             import os.path
             return not os.path.isfile("/sys/firmware/devicetree/base/recalboxrgbdual2/avoid_interlaced")
+        elif self == CRTAdapter.RECALBOXRGBJAMMA:
+            import os.path
+            return os.path.isfile("/sys/firmware/devicetree/base/recalboxrgbjamma/recalbox-rgb-jamma-2")
         else:
             return not Architecture().isPi5
 

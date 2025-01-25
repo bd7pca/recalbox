@@ -6,6 +6,7 @@ from configgen.crt.RGBDual2 import RGBDual2
 from configgen.crtswitchres.CRTTypes import RetroarchScreenTypeIndex
 from configgen.generators.libretro.crtswitchres.LibretroConfigCRTSwitchres import LibretroConfigCRTSwitchres
 from configgen.settings.keyValueSettings import keyValueSettings
+from tests.Givens import givenThoseFiles
 
 
 @pytest.fixture(autouse=True)
@@ -416,3 +417,14 @@ def test_given_composite_and_hd_selected_should_use_composite_interlaced(mocker)
     assert config_lines["video_fullscreen_y"] == 480
     assert config_lines["video_scale_integer"] == '"true"'
     assert config_lines["video_vsync"] == '"false"'
+
+
+def test_given_rpi5_and_rgbjamma2_should_not_disable_interlaced_on_rgb(mocker):
+    givenThoseFiles(mocker, {"/sys/firmware/devicetree/base/recalboxrgbjamma/recalbox-rgb-jamma-2": ""})
+    emulator = configureForCrt(
+        Emulator(name='snes', videoMode='1920x1080', ratio='auto', emulator='libretro', core='snes9x'),
+        crtresolutiontype="auto", crtscreentype="kHz15", crtadaptor="recalboxrgbjamma", crtsuperrez="0")
+    config_lines, core_config, pre, post = LibretroConfigCRTSwitchres().createConfigFor(emulator, "Mario.smc")
+
+    assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHz15Jamma.value
+    assert config_lines["crt_switch_resolution_no_interlaced"] == 0
