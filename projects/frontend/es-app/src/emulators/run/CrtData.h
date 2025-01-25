@@ -33,8 +33,8 @@ class CrtData
     enum class CrtMode
     {
       Auto, //!< Automatic selection for the screen. Will take in account the screen capabilities
-      Force240p, //!< Force 240p (on 15khz screen -> avoid interlaced, on Multisync force 240p)
-      Force480p, //<! Force 480p mode on 31kHz screens
+      Force240, //!< Force 240p (on 15khz screen -> avoid interlaced, on Multisync force 240p)
+      Force480, //<! Force 480 mode on 31kHz screens, and let emulator choose 480i when supported
       DoubleFreq //<! Force 240p@120Hz on 31Khz screens
     };
 
@@ -43,8 +43,8 @@ class CrtData
     static std::string CrtModeToString(CrtMode mode) {
       switch (mode)
       {
-        case CrtMode::Force240p: return "240p";
-        case CrtMode::Force480p: return "480p";
+        case CrtMode::Force240: return "240";
+        case CrtMode::Force480: return "480";
         case CrtMode::DoubleFreq: return "doublefreq";
         case CrtMode::Auto:
         default: return "auto";
@@ -238,7 +238,7 @@ class CrtData
     [[nodiscard]] CrtMode GetCrtMode(const FileData& game, const EmulatorData& emulator) const {
       if(GameIsHD(game, emulator) && !mForceResolutionConfigured && !Board::Instance().CrtBoard().HasInterlacedSupport()){
         // Not configured and no interlaced and game is hd, we force 240p
-        return CrtMode::Force240p;
+        return CrtMode::Force240;
       }
       return mCrtMode;
     }
@@ -246,7 +246,7 @@ class CrtData
     [[nodiscard]] CrtSignal GetCrtSignal() const { return mCrtSignal; }
     [[nodiscard]] CrtScanlines Scanlines(const SystemData& system) const
     {
-      return ((mCrtMode == CrtMode::Auto || mCrtMode == CrtMode::Force480p) && !system.Descriptor().CrtHighResolution() &&
+      return ((mCrtMode == CrtMode::Auto || mCrtMode == CrtMode::Force480) && !system.Descriptor().CrtHighResolution() &&
                     (Board::Instance().CrtBoard().GetHorizontalFrequency() >= ICrtInterface::HorizontalFrequency::KHz31)) ?
                     CrtConf::Instance().GetSystemCRTScanlines31kHz() : CrtScanlines::None;
     }

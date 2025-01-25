@@ -13,8 +13,8 @@ class LibretroConfigCRTSwitchres:
 
     def manage_scanlines(self, system: Emulator, config: typing.Dict[str, str]):
         if system.CRTScanlines != CRTScanlines.NONE:
-            if (system.CRTScreenType == CRTScreenType.kHz31 and (system.CRTResolutionType == CRTResolutionType.Force480p or system.CRTResolutionType == CRTResolutionType.Auto)) \
-                    or (system.CRTScreenType == CRTScreenType.kHzTriFreq or system.CRTScreenType == CRTScreenType.kHzMulti1531) and system.CRTResolutionType == CRTResolutionType.Force480p:
+            if (system.CRTScreenType == CRTScreenType.kHz31 and (system.CRTResolutionType == CRTResolutionType.Force480 or system.CRTResolutionType == CRTResolutionType.Auto)) \
+                    or (system.CRTScreenType == CRTScreenType.kHzTriFreq or system.CRTScreenType == CRTScreenType.kHzMulti1531) and system.CRTResolutionType == CRTResolutionType.Force480:
                 if (system.Rotation.isTate() and system.VerticalGame) or (not system.Rotation.isTate() and not system.VerticalGame):
                     config.update({"video_shader_enable": '"true"'})
                     config.update({"video_shader_dir": '"/recalbox/share/shaders/"'})
@@ -89,7 +89,7 @@ class LibretroConfigCRTSwitchres:
             post.append(RGBDual2.setVideoDefault)
             config["crt_switch_resolution"] = RetroarchScreenTypeIndex.disabled.value
             config["video_fullscreen"] = 1
-            if system.CRTResolutionType == CRTResolutionType.Force240p or system.CRTResolutionType == CRTResolutionType.Auto:
+            if system.CRTResolutionType == CRTResolutionType.Force240 or system.CRTResolutionType == CRTResolutionType.Auto:
                 print("[CRTSwitchres]: composite progressive")
                 config["video_scale_integer"] = '"true"'
                 config["aspect_ratio_index"] = '"20"'
@@ -104,7 +104,7 @@ class LibretroConfigCRTSwitchres:
                     config["video_fullscreen_x"] = 720
                     config["video_fullscreen_y"] = 240
 
-            elif system.CRTResolutionType == CRTResolutionType.Force480p:
+            elif system.CRTResolutionType == CRTResolutionType.Force480:
                 print("[CRTSwitchres]: composite 480i")
                 config["video_fullscreen_x"] = 720
                 config["video_fullscreen_y"] = 480
@@ -124,7 +124,7 @@ class LibretroConfigCRTSwitchres:
                         if system.CRTVideoStandard == CRTVideoStandard.PAL:
                             config["crt_switch_resolution"] = RetroarchScreenTypeIndex.PAL.value
                         else:
-                            if system.CRTResolutionType == CRTResolutionType.Force240p:
+                            if system.CRTResolutionType == CRTResolutionType.Force240:
                                 config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHz15Forced240p.value
                             else:
                                 config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHz15.value
@@ -135,19 +135,19 @@ class LibretroConfigCRTSwitchres:
                     else:
                         config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHz31.value
                 case CRTScreenType.kHzMulti1531:
-                    if system.CRTResolutionType == CRTResolutionType.Force480p:
+                    if system.CRTResolutionType == CRTResolutionType.Force480:
                         config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHz31.value
                     else:
                         config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHzMulti1531.value
                 case CRTScreenType.kHzMulti1525:
-                    if system.CRTResolutionType == CRTResolutionType.Force240p:
+                    if system.CRTResolutionType == CRTResolutionType.Force240:
                         config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHz15.value
                     else:
                         config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHzMulti1525.value
                 case CRTScreenType.kHzTriFreq:
-                    if system.CRTResolutionType == CRTResolutionType.Force240p:
+                    if system.CRTResolutionType == CRTResolutionType.Force240:
                         config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHz15.value
-                    elif system.CRTResolutionType == CRTResolutionType.Force480p:
+                    elif system.CRTResolutionType == CRTResolutionType.Force480:
                         config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHz31.value
                     else:
                         config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHzTriFreq.value

@@ -414,13 +414,13 @@ void ViewController::FastMenuLineSelected(int menuIndex, int itemIndex)
       ICrtInterface& board = Board::Instance().CrtBoard();
       if(board.GetHorizontalFrequency() == ICrtInterface::HorizontalFrequency::KHz31)
       {
-        res = itemIndex == 0 ? CrtData::CrtMode::DoubleFreq : CrtData::CrtMode::Force480p;
+        res = itemIndex == 0 ? CrtData::CrtMode::DoubleFreq : CrtData::CrtMode::Force480;
       }
       if(board.GetHorizontalFrequency() >= ICrtInterface::HorizontalFrequency::KHzMulti1531)
       {
         static CrtData::CrtMode KHzMulti1531modes[] =
           {
-            CrtData::CrtMode::Auto, CrtData::CrtMode::Force240p, CrtData::CrtMode::Force480p
+            CrtData::CrtMode::Auto, CrtData::CrtMode::Force240, CrtData::CrtMode::Force480
           };
         res = KHzMulti1531modes[itemIndex];
       }
@@ -429,7 +429,7 @@ void ViewController::FastMenuLineSelected(int menuIndex, int itemIndex)
       {
         static CrtData::CrtMode KHz15modes[] =
           {
-            CrtData::CrtMode::Auto, CrtData::CrtMode::Force240p, CrtData::CrtMode::Force480p
+            CrtData::CrtMode::Auto, CrtData::CrtMode::Force240, CrtData::CrtMode::Force480
           };
         res = KHz15modes[itemIndex];
       }
