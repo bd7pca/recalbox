@@ -7,7 +7,7 @@
 #pragma once
 
 #include <hardware/crt/ICrtInterface.h>
-#include <utils/Files.h>
+#include <filesystem>
 
 class CrtRGBJamma : public ICrtInterface
 {
@@ -37,6 +37,10 @@ class CrtRGBJamma : public ICrtInterface
       HorizontalFrequency configFreq = static_cast<HorizontalFrequency>(CrtConf::Instance().GetSystemCRTScreenType());
       if(configFreq == ICrtInterface::HorizontalFrequency::Auto) return ICrtInterface::HorizontalFrequency::KHz15;
       return configFreq;
+    }
+
+    [[nodiscard]] bool HasInterlacedSupport() const override {
+      return std::filesystem::exists("/sys/firmware/devicetree/base/recalboxrgbjamma/recalbox-rgb-jamma-2");
     }
 
     //! This adapter has no support of forced 50hz

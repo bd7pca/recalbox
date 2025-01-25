@@ -65,8 +65,9 @@ ICrtInterface* CrtAdapterDetector::CreateCrtBoard(BoardType boardType, const Opt
     case CrtAdapterType::RGBPi: adapter = new CrtRGBPi(automatic, boardType); break;
     case CrtAdapterType::Pi2Scart: adapter = new CrtPi2Scart(automatic, boardType); break;
     case CrtAdapterType::RGBDual: adapter = new CrtRGBDual(automatic, boardType); break;
-    case CrtAdapterType::RGBJamma: adapter = new CrtRGBJamma(automatic, boardType); break;
     case CrtAdapterType::RGBDual2: adapter = new CrtRGBDual2(automatic, boardType); break;
+    case CrtAdapterType::RGBJamma:
+    case CrtAdapterType::RGBJamma2: adapter = new CrtRGBJamma(automatic, boardType); break;
     case CrtAdapterType::None:
     default: adapter = new CrtNull(automatic, boardType);;
   }

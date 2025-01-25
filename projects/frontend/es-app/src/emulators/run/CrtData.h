@@ -236,7 +236,7 @@ class CrtData
      */
 
     [[nodiscard]] CrtMode GetCrtMode(const FileData& game, const EmulatorData& emulator) const {
-      if(GameIsHD(game, emulator) && !mForceResolutionConfigured && ! Board::Instance().CrtBoard().HasInterlacedSupport()){
+      if(GameIsHD(game, emulator) && !mForceResolutionConfigured && !Board::Instance().CrtBoard().HasInterlacedSupport()){
         // Not configured and no interlaced and game is hd, we force 240p
         return CrtMode::Force240p;
       }

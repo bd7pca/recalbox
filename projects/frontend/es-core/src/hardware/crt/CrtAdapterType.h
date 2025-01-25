@@ -16,4 +16,5 @@ enum class CrtAdapterType
   RGBDual,    //!w Recalbox RGB dual
   RGBDual2,   //!w Recalbox RGB dual
   RGBJamma,   //!w Recalbox RGB Jamma
+  RGBJamma2,   //!w Recalbox RGB Jamma 2
 };
