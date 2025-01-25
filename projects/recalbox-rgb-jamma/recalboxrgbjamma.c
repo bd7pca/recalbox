@@ -667,6 +667,8 @@ static struct config {
   uint player_count;
   bool dual_joy;
   uint debounce_time_ms;
+  uint version;
+  bool coin_counter;
 } jamma_config;
 
 static irqreturn_t pca953x_irq_handler(int irq, void *devid) {
@@ -684,6 +686,10 @@ static irqreturn_t pca953x_irq_handler(int irq, void *devid) {
     DEBUG &&printk(KERN_INFO
                    "recalboxrgbjamma: IRQ triggered on chip 2\n");
     process_inputs(jamma_config.gpio_chip_2);
+  } else if (&chip->gpio_chip == jamma_config.expander) {
+    DEBUG &&printk(KERN_INFO
+                   "recalboxrgbjamma: IRQ triggered on expander (rrgbj2)\n");
+    process_inputs(NULL);
   }
 
   return IRQ_RETVAL(1);
@@ -784,14 +790,19 @@ out:
 }
 
 /* EXPANDER */
-#define EXP_I2S_FILTER 1
-#define EXP_PI5_I2S 2
-#define EXP_VIDEO_BYPASS 7
-#define EXP_AMP_DISABLE 8
-#define EXP_GAIN1 9
-#define EXP_GAIN0 10
-#define EXP_FAN 14
-#define EXP_EXTRA1 15
+#define EXP_I2S_FILTER 0
+#define EXP_PI5_I2S 1
+#define EXP_CC_P1 2
+#define EXP_CC_P2 3
+#define EXP_VIDEO_BYPASS 4
+#define EXP_AMP_DISABLE 5
+#define EXP_GAIN1 6
+#define EXP_GAIN0 7
+#define EXP_FAN 8
+
+#define RRGBJ1 0
+#define RRGBJ2 1
+static uint8_t expander[2][9] = {{ 1, 2, -1, -1, 7, 8, 9, 10, 14 }, { 0, 1, 8, 9, 10, 12, 13, 14, 15 }};
 
 /* CONTROLS
  *
@@ -842,7 +853,24 @@ out:
  *                  IO0-6  <--- |6       14| ---> IO1-6     EXTRA1
  *   VIDEO_BYPASS   IO0-7  <--- |7       15| ---> IO1-7     FAN
  *                               ‾‾‾‾‾‾‾‾‾‾
+ *
+ *
+ * RGBJAMMA 2
+ * Chip 3 : address = 0x26
+ *                               __________
+ *   I2S_FILTER     IO0-1  <--- |0        8| ---> IO1-0     GPIO-CC-P1
+ *   PI5_I2S        IO0-1  <--- |1        9| ---> IO1-1     GPIO-CC-P2
+ *   I2CINT1        IO0-2  <--- |2       10| ---> IO1-2     VIDEO_BYPASS
+ *   VERSION0       IO0-3  <--- |3       11| ---> IO1-3     I2CINT3
+ *   VERSION1       IO0-4  <--- |4       12| ---> IO1-4     AMP_DISABLE
+ *   VERSION2       IO0-5  <--- |5       13| ---> IO1-5     GAIN1
+ *   VERSION3       IO0-6  <--- |6       14| ---> IO1-6     GAIN0
+ *   I2CINT2        IO0-7  <--- |7       15| ---> IO1-7     FAN
  */
+
+#define EXP_I2CINT1_GPIO 1
+#define EXP_I2CINT2_GPIO 7
+#define EXP_I2CINT3_GPIO 11
 
 #define MAX_PLAYERS 4
 
@@ -1195,6 +1223,22 @@ static void input_report(u_int64_t *data_chips, long long int *time_ns) {
     RELEASE_AND_SYNC(PLAYER2, BTN_MODE);
   }
 
+
+  // Coin conter
+  if(jamma_config.coin_counter && jamma_config.version == RRGBJ2){
+    if(PRESSED(*data_chips, buttons_bits[PLAYER1][JAMMA_BTNS][JAMMA_BTN_COIN])){
+      pca953x_gpio_direction_output(jamma_config.expander, expander[RRGBJ2][EXP_CC_P1], 1);
+      WAIT_SYNC()
+      pca953x_gpio_direction_output(jamma_config.expander, expander[RRGBJ2][EXP_CC_P1], 0);
+    }
+    if(PRESSED(*data_chips, buttons_bits[PLAYER2][JAMMA_BTNS][JAMMA_BTN_COIN])){
+      pca953x_gpio_direction_output(jamma_config.expander, expander[RRGBJ2][EXP_CC_P2], 1);
+      WAIT_SYNC()
+      pca953x_gpio_direction_output(jamma_config.expander, expander[RRGBJ2][EXP_CC_P2], 0);
+    }
+  }
+
+
   for (player = 0; player < jamma_config.player_count; player++) {
     // Only process P1 if start + credit is not running
     if (player > PLAYER1 || should_release_start) {
@@ -1521,11 +1565,11 @@ static int load_config(void) {
               printk(KERN_INFO "recalboxrgbjamma: switch buttons_on_jamma to %d\n", optionvalue);
               jamma_config.buttons_on_jamma = optionvalue;
               if (jamma_config.buttons_on_jamma < 6) {
-                printk(KERN_INFO "recalboxrgbjamma: setting BTN6 to output GND\n", optionvalue);
+                printk(KERN_INFO "recalboxrgbjamma: setting BTN6 to output GND\n");
                 pca953x_gpio_direction_output(jamma_config.gpio_chip_1, 14, 0);
                 pca953x_gpio_direction_output(jamma_config.gpio_chip_1, 15, 0);
               } else {
-                printk(KERN_INFO "recalboxrgbjamma: setting BTN6 to input\n", optionvalue);
+                printk(KERN_INFO "recalboxrgbjamma: setting BTN6 to input\n");
                 pca953x_gpio_direction_input(jamma_config.gpio_chip_1, 14);
                 pca953x_gpio_direction_input(jamma_config.gpio_chip_1, 15);
               }
@@ -1563,26 +1607,31 @@ static int load_config(void) {
             if (jamma_config.i2s != optionvalue) {
               printk(KERN_INFO "recalboxrgbjamma: switch i2s to %d\n", optionvalue);
               jamma_config.i2s = optionvalue;
-              pca953x_gpio_direction_output(jamma_config.expander, EXP_PI5_I2S, jamma_config.i2s);
+              pca953x_gpio_direction_output(jamma_config.expander, expander[jamma_config.version][EXP_PI5_I2S], jamma_config.i2s);
             }
           } else if (strcmp(optionname, "options.jamma.videofilter") == 0) {
             if (jamma_config.videofilter != optionvalue && jamma_config.expander != NULL) {
               printk(KERN_INFO "recalboxrgbjamma: switch videofilter to %d\n", optionvalue);
               jamma_config.videofilter = optionvalue;
-              pca953x_gpio_direction_output(jamma_config.expander, EXP_VIDEO_BYPASS, jamma_config.videofilter);
+              pca953x_gpio_direction_output(jamma_config.expander, expander[jamma_config.version][EXP_VIDEO_BYPASS], jamma_config.videofilter);
             }
           } else if (strcmp(optionname, "options.jamma.amp.boost") == 0) {
             if (jamma_config.amp_boost != optionvalue && jamma_config.expander != NULL) {
               printk(KERN_INFO "recalboxrgbjamma: switch amp_boost to %d\n", optionvalue);
               jamma_config.amp_boost = optionvalue;
-              pca953x_gpio_direction_output(jamma_config.expander, EXP_GAIN0, jamma_config.amp_boost & 0x1);
-              pca953x_gpio_direction_output(jamma_config.expander, EXP_GAIN1, jamma_config.amp_boost & 0x2);
+              pca953x_gpio_direction_output(jamma_config.expander, expander[jamma_config.version][EXP_GAIN0], jamma_config.amp_boost & 0x1);
+              pca953x_gpio_direction_output(jamma_config.expander, expander[jamma_config.version][EXP_GAIN1], jamma_config.amp_boost & 0x2);
             }
           } else if (strcmp(optionname, "options.jamma.amp.disable") == 0) {
             if (jamma_config.amp_disable != optionvalue && jamma_config.expander != NULL) {
               jamma_config.amp_disable = optionvalue;
               printk(KERN_INFO "recalboxrgbjamma: switch amp_disable to %d\n", optionvalue);
-              pca953x_gpio_direction_output(jamma_config.expander, EXP_AMP_DISABLE, jamma_config.amp_disable & 0x1);
+              pca953x_gpio_direction_output(jamma_config.expander, expander[jamma_config.version][EXP_AMP_DISABLE], jamma_config.amp_disable & 0x1);
+            }
+          } else if (strcmp(optionname, "options.jamma.coincounter") == 0) {
+            if (jamma_config.coin_counter != optionvalue && jamma_config.expander != NULL) {
+              jamma_config.coin_counter = optionvalue;
+              printk(KERN_INFO "recalboxrgbjamma: switch coin_counter to %d\n", optionvalue);
             }
           }
         }
@@ -1724,19 +1773,35 @@ static int pca953x_probe(struct i2c_client *client) {
     jamma_config.expander = &chip->gpio_chip;
     unsigned int is_pi5 = 0;
     of_property_read_u32(client->dev.of_node, "is_pi5", &is_pi5);
+    unsigned int rgbjamma2 = 0, rgbjamma_version;
+    of_property_read_u32(client->dev.of_node, "recalbox-rgb-jamma-2", &rgbjamma2);
+    jamma_config.version = rgbjamma2 ? RRGBJ2 : RRGBJ1;
     if (is_pi5 == 1) {
       dev_info(&client->dev, "We are on RPi5, switching to i2s\n");
       jamma_config.i2s = true;
     }
     dev_info(&client->dev, "Setting expander gpio output pins\n");
-    pca953x_gpio_direction_output(&chip->gpio_chip, EXP_I2S_FILTER, 0);
-    pca953x_gpio_direction_output(&chip->gpio_chip, EXP_PI5_I2S, jamma_config.i2s);
-    pca953x_gpio_direction_output(&chip->gpio_chip, EXP_VIDEO_BYPASS, 1);
-    pca953x_gpio_direction_output(&chip->gpio_chip, EXP_AMP_DISABLE, 0);
-    pca953x_gpio_direction_output(&chip->gpio_chip, EXP_GAIN1, 0);
-    pca953x_gpio_direction_output(&chip->gpio_chip, EXP_GAIN0, 0);
-    pca953x_gpio_direction_output(&chip->gpio_chip, EXP_FAN, 1);
-    pca953x_gpio_direction_output(&chip->gpio_chip, EXP_EXTRA1, 1);
+    pca953x_gpio_direction_output(&chip->gpio_chip, expander[jamma_config.version][EXP_I2S_FILTER], 0);
+    pca953x_gpio_direction_output(&chip->gpio_chip, expander[jamma_config.version][EXP_PI5_I2S], jamma_config.i2s);
+    pca953x_gpio_direction_output(&chip->gpio_chip, expander[jamma_config.version][EXP_VIDEO_BYPASS], 1);
+    pca953x_gpio_direction_output(&chip->gpio_chip, expander[jamma_config.version][EXP_AMP_DISABLE], 0);
+    pca953x_gpio_direction_output(&chip->gpio_chip, expander[jamma_config.version][EXP_GAIN1], 0);
+    pca953x_gpio_direction_output(&chip->gpio_chip, expander[jamma_config.version][EXP_GAIN0], 0);
+    pca953x_gpio_direction_output(&chip->gpio_chip, expander[jamma_config.version][EXP_FAN], 1);
+
+    if(jamma_config.version == RRGBJ2) {
+      dev_info(&client->dev, "Setting expander gpio coin counter pins\n");
+      pca953x_gpio_direction_output(&chip->gpio_chip, expander[jamma_config.version][EXP_CC_P1], 0);
+      pca953x_gpio_direction_output(&chip->gpio_chip, expander[jamma_config.version][EXP_CC_P2], 0);
+      dev_info(&client->dev, "Setting expander interupts\n");
+      if (pca953x_gpio_direction_input(&chip->gpio_chip, EXP_I2CINT1_GPIO) != 0)
+        dev_err(&client->dev, "cannot set input for gpio EXP_I2CINT1_GPIO\n");
+      if (pca953x_gpio_direction_input(&chip->gpio_chip, EXP_I2CINT2_GPIO) != 0)
+        dev_err(&client->dev, "cannot set input for gpio EXP_I2CINT2_GPIO\n");
+      if (pca953x_gpio_direction_input(&chip->gpio_chip, EXP_I2CINT3_GPIO) != 0)
+        dev_err(&client->dev, "cannot set input for gpio EXP_I2CINT3_GPIO\n");
+    }
+    //pca953x_gpio_direction_output(&chip->gpio_chip, EXP_EXTRA1, 1);
   } else {
     // We are a on control chip
     for (gpio_idx = 0; gpio_idx < 16; gpio_idx++) {
@@ -1875,6 +1940,7 @@ static int __init pca953x_init(void) {
   jamma_config.gpio_chip_1 = NULL;
   jamma_config.gpio_chip_2 = NULL;
   jamma_config.expander = NULL;
+
   jamma_config.hk_on_start = true;
   jamma_config.sound_on_start = true;
   jamma_config.credit_on_start_btn1 = true;
@@ -1883,13 +1949,13 @@ static int __init pca953x_init(void) {
   jamma_config.autofire_time = 50000000;// 50ms
   jamma_config.i2s = false;
   jamma_config.videofilter = false;
-
   jamma_config.buttons_on_jamma = 5;
   jamma_config.amp_disable = 0;
   jamma_config.amp_boost = 0;
   jamma_config.player_count = 2;
   jamma_config.dual_joy = false;
   jamma_config.debounce_time_ms = 10;
+  jamma_config.coin_counter = true;
 
   mutex_init(&jamma_config.process_mutex);
   printk(KERN_INFO "recalboxrgbjamma: registering controllers\n");
@@ -1911,7 +1977,7 @@ static void __exit pca953x_exit(void) {
   printk(KERN_INFO
          "recalboxrgbjamma: exiting\n");
   if(jamma_config.expander) {
-    pca953x_gpio_direction_output(jamma_config.expander, EXP_FAN, 0);
+    pca953x_gpio_direction_output(jamma_config.expander, expander[jamma_config.version][EXP_FAN], 0);
   }
 
   if (kthread_stop(jamma_config.config_thread)) {

@@ -289,7 +289,7 @@ function genericInstall {
     # As we will save the current config as the HDMI one, let's force the HDMI output
     HAT="$1"
     recallog -s "S13crt" -t "CRT" "Saving current configuration as HDMI configuration (forcing hdmi sound output)"
-    if ! [[ "${HAT}" =~ recalboxrgbdual2. ]];then
+    if ! [[ "${HAT}" =~ recalboxrgbdual2. ]] && ! [[ "${HAT}" =~ recalboxrgbjamma. ]];then
       if [ "$(getArchName)" = "rpi3" ]; then
           sed -i "s/audio.device=.*/audio.device=alsa_card.platform-3f902000.hdmi:hdmi-output-0:output:iec958-stereo/" "${RECALBOX_CONF}"
       else
@@ -486,17 +486,14 @@ if test "$1" == "start"; then
             recallog -s "S13crt" -t "CRT" "Processing ${DAC} configuration."
             recallog -s "S13crt" -t "CRT" "Installing config in /boot/crt/"
             mount -o remount,rw /boot
-            echo -e "${CONFIG_CONTENT[$DAC]}" > ${CRT_DAC_FILE}
             mount -o remount,ro /boot
             genericInstall "${DAC}"
             configure_case
             if [[ "${DAC}" =~ recalboxrgbjamma.* ]]; then
                 configure_rbconf_jamma
-                if [ "$(getArchName)" == "rpi5_64" ]; then
-                    echo -e "${CONFIG_CONTENT['recalboxrgbjamma-pi5']}" > ${CRT_DAC_FILE}
-                fi
+                # recalbox rgb jamma will already have its dtbo loaded and CRT_DAC_FILE populated
             else
-                # recalbox rgb jamma will already have its dtbo loaded
+                echo -e "${CONFIG_CONTENT[$DAC]}" > ${CRT_DAC_FILE}
                 recallog -s "S13crt" -t "CRT" "Rebooting"
                 reboot
             fi
