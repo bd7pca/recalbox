@@ -59,6 +59,7 @@ static struct gpiodesc {
 static enum HatReference {
   RecalboxRGBDual = 0,
   RecalboxRGBJAMMA,
+  RecalboxRGBJAMMA2,
   RecalboxRGBDual2,
   OTHER,
 };
@@ -438,9 +439,15 @@ int dpidac_load_timings(struct drm_connector *connector) {
   return mode_count;
 }
 
-static bool currentHatIsRecalbox(void){
-  return config.current_hat == RecalboxRGBJAMMA || config.current_hat == RecalboxRGBDual || config.current_hat == RecalboxRGBDual2;
+static bool isRGBJAMMA(void){
+  return config.current_hat == RecalboxRGBJAMMA || config.current_hat == RecalboxRGBJAMMA2;
 }
+
+static bool currentHatIsRecalbox(void){
+  return isRGBJAMMA || config.current_hat == RecalboxRGBDual || config.current_hat == RecalboxRGBDual2;
+}
+
+
 
 static int dpidac_load_config(const char *configfile) {
   struct file *fp = NULL;
@@ -583,7 +590,7 @@ static int dpidac_get_modes(struct drm_connector *connector) {
       dpidac_apply_module_mode(connector, p640x480, default_res != 240);
       dpidac_apply_module_mode(connector, p1920x480, false);
       modecount += 2;
-      if(config.current_hat != RecalboxRGBJAMMA){
+      if(!isRGBJAMMA()){
         printk(KERN_INFO "[RECALBOXRGBDUAL]: 31kHz 240p@120Hz mode will be available\n");
         dpidac_apply_module_mode(connector, p1920x240at120, config.screentype == KHz31 && default_res == 240);
         modecount += 1;
@@ -613,7 +620,7 @@ static int dpidac_get_modes(struct drm_connector *connector) {
         return modecount;
       } else {
         printk(KERN_INFO "[RECALBOXRGBDUAL]: 60Hz + 50Hz modes will be available\n");
-        dpidac_apply_module_mode(connector, config.current_hat == RecalboxRGBJAMMA ? p320x240jamma: p320x240, default_res == 240);
+        dpidac_apply_module_mode(connector, isRGBJAMMA() ? p320x240jamma: p320x240, default_res == 240);
         dpidac_apply_module_mode(connector, p1920x240, false);
         dpidac_apply_module_mode(connector, p1920x224, false);
         dpidac_apply_module_mode(connector, p384x288, false);
@@ -712,6 +719,7 @@ static int dpidac_probe(struct platform_device *pdev) {
   u32 rgbdual2_proto2 = 0;
   u32 rgbdual2_proto3 = 0;
   u32 rgbjamma = 0;
+  u32 rgbjamma2 = 0;
   u32 avoid_interlaced = 0;
 
   vga = devm_kzalloc(&pdev->dev, sizeof(*vga), GFP_KERNEL);
@@ -727,6 +735,7 @@ static int dpidac_probe(struct platform_device *pdev) {
   of_property_read_u32(vga->bridge.of_node, "recalbox-rgb-dual-2-proto2", &rgbdual2_proto2);
   of_property_read_u32(vga->bridge.of_node, "recalbox-rgb-dual-2-proto3", &rgbdual2_proto3);
   of_property_read_u32(vga->bridge.of_node, "recalbox-rgb-jamma", &rgbjamma);
+  of_property_read_u32(vga->bridge.of_node, "recalbox-rgb-jamma-2", &rgbjamma2);
 
   config.desktop_res = 0;
   config.screentype = Auto;
@@ -1043,6 +1052,9 @@ static int dpidac_probe(struct platform_device *pdev) {
   } else if(rgbjamma == 1) {
       printk(KERN_INFO "[RECALBOXRGBDUAL]: Thank you for your support, have fun on Recalbox RGB JAMMA!\n");
       config.current_hat = RecalboxRGBJAMMA;
+  } else if(rgbjamma2 == 1) {
+      printk(KERN_INFO "[RECALBOXRGBDUAL]: Thank you for your support, have fun on Recalbox RGB JAMMA 2!\n");
+      config.current_hat = RecalboxRGBJAMMA2;
   } else {
     config.current_hat = OTHER;
   }

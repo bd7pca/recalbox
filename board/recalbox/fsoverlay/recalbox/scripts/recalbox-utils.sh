@@ -131,6 +131,10 @@ isRecalboxRGBJamma() {
     isCRTLoaded && lsmod | grep -q "^recalboxrgbjamma"
 }
 
+isRecalboxRGBJamma2() {
+    isRecalboxRGBJamma && test -f "/sys/firmware/devicetree/base/recalboxrgbjamma/recalbox-rgb-jamma-2"
+}
+
 # Check if we have to disable HDMI
 # See S13crt
 rrgbdHDMIPriority() {

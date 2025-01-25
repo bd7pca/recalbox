@@ -154,7 +154,6 @@ void on_message(struct mosquitto *mosq, void *obj, const struct mosquitto_messag
 }
 
 int main(int argc, char **argv) {
-    //struct mosquitto *mosq = NULL;
     printf("Starting screen utility\n");
     uint8_t rc = 0;
     #if defined(ARCH_RPI4)
@@ -163,6 +162,9 @@ int main(int argc, char **argv) {
     uint8_t i2c_node_address = 11;
     #else
     uint8_t i2c_node_address = 0;
+    if(argc >= 2 && strcmp(argv[1], "--rgbjamma2") == 0){
+      i2c_node_address = 1;
+    }
     #endif
     rc = ssd1306_init(i2c_node_address);
     ssd1306_oled_default_config(64, 128);
@@ -171,7 +173,7 @@ int main(int argc, char **argv) {
         return 1;
     }
 
-    if(argc == 2 && strcmp(argv[1], "--clear") == 0){
+    if(argc == 3 && strcmp(argv[2], "--clear") == 0){
         printf("Clear screen\n");
         ssd1306_oled_clear_screen();
         return 0;
