@@ -130,7 +130,7 @@ def test_given_kHz31_screen_and_doublefreq_resolution_then_configure_switchres(m
 def test_given_kHz31_yoko_screen_and_yoko_game_480p_and_scanlines_then_configure_scanlines(mocker):
     emulator = configureForCrt(
         Emulator(name='fbneo', videoMode='1920x1080', ratio='auto', emulator='libretro', core='fbneo'),
-        crtscreentype="kHz31", crtresolutiontype="480p", crtscanlines="heavy")
+        crtscreentype="kHz31", crtresolutiontype="480", crtscanlines="heavy")
     config_lines, core_config, pre, post = LibretroConfigCRTSwitchres().createConfigFor(emulator, "Mario.smc")
 
     assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHz31.value
@@ -141,7 +141,7 @@ def test_given_kHz31_yoko_screen_and_yoko_game_480p_and_scanlines_then_configure
 def test_given_kHz31_tate_screen_and_yoko_game_480p_and_scanlines_then_skip_scanlines(mocker):
     emulator = configureForCrt(
         Emulator(name='fbneo', videoMode='1920x1080', ratio='auto', emulator='libretro', core='fbneo'),
-        crtscreentype="kHz31", crtresolutiontype="480p", crtscanlines="heavy", verticalgame=False, rotation=3)
+        crtscreentype="kHz31", crtresolutiontype="480", crtscanlines="heavy", verticalgame=False, rotation=3)
     config_lines, core_config, pre, post = LibretroConfigCRTSwitchres().createConfigFor(emulator, "Mario.smc")
 
     assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHz31.value
@@ -150,7 +150,7 @@ def test_given_kHz31_tate_screen_and_yoko_game_480p_and_scanlines_then_skip_scan
 def test_given_kHz31_yoko_screen_and_tate_game_480p_and_scanlines_then_skip_scanlines(mocker):
     emulator = configureForCrt(
         Emulator(name='fbneo', videoMode='1920x1080', ratio='auto', emulator='libretro', core='fbneo'),
-        crtscreentype="kHz31", crtresolutiontype="480p", crtscanlines="heavy", verticalgame=True, rotation=0)
+        crtscreentype="kHz31", crtresolutiontype="480", crtscanlines="heavy", verticalgame=True, rotation=0)
     config_lines, core_config, pre, post = LibretroConfigCRTSwitchres().createConfigFor(emulator, "Mario.smc")
 
     assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHz31.value
@@ -176,7 +176,7 @@ def test_given_multi1531_and_auto_res_then_use_auto(mocker):
 def test_given_multi1531_and_480p_res_then_use_480p(mocker):
     emulator = configureForCrt(
         Emulator(name='fbneo', videoMode='1920x1080', ratio='auto', emulator='libretro', core='fbneo'),
-        crtscreentype="kHzMulti1531", crtresolutiontype="480p", crtscanlines="heavy")
+        crtscreentype="kHzMulti1531", crtresolutiontype="480", crtscanlines="heavy")
     config_lines, core_config, pre, post = LibretroConfigCRTSwitchres().createConfigFor(emulator, "Mario.smc")
 
     assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHz31.value
@@ -192,7 +192,7 @@ def test_given_multi1525_and_auto_res_then_use_auto(mocker):
 def test_given_multi1525_and_240p_res_then_use_240p(mocker):
     emulator = configureForCrt(
         Emulator(name='fbneo', videoMode='1920x1080', ratio='auto', emulator='libretro', core='fbneo'),
-        crtscreentype="kHzMulti1525", crtresolutiontype="240p", crtscanlines="heavy")
+        crtscreentype="kHzMulti1525", crtresolutiontype="240", crtscanlines="heavy")
     config_lines, core_config, pre, post = LibretroConfigCRTSwitchres().createConfigFor(emulator, "Mario.smc")
 
     assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHz15.value
@@ -208,7 +208,7 @@ def test_given_trisync_and_auto_res_then_use_auto(mocker):
 def test_given_trisync_and_240p_res_then_use_240p(mocker):
     emulator = configureForCrt(
         Emulator(name='fbneo', videoMode='1920x1080', ratio='auto', emulator='libretro', core='fbneo'),
-        crtscreentype="kHzTriFreq", crtresolutiontype="240p", crtscanlines="heavy")
+        crtscreentype="kHzTriFreq", crtresolutiontype="240", crtscanlines="heavy")
     config_lines, core_config, pre, post = LibretroConfigCRTSwitchres().createConfigFor(emulator, "Mario.smc")
 
     assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHz15.value
@@ -216,7 +216,7 @@ def test_given_trisync_and_240p_res_then_use_240p(mocker):
 def test_given_trisync_and_480p_res_then_use_480p(mocker):
     emulator = configureForCrt(
         Emulator(name='fbneo', videoMode='1920x1080', ratio='auto', emulator='libretro', core='fbneo'),
-        crtscreentype="kHzTriFreq", crtresolutiontype="480p", crtscanlines="heavy")
+        crtscreentype="kHzTriFreq", crtresolutiontype="480", crtscanlines="heavy")
     config_lines, core_config, pre, post = LibretroConfigCRTSwitchres().createConfigFor(emulator, "Mario.smc")
 
     assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHz31.value
@@ -224,7 +224,7 @@ def test_given_trisync_and_480p_res_then_use_480p(mocker):
 def test_given_trisync_and_force480p_res_then_use_scanlines(mocker):
     emulator = configureForCrt(
         Emulator(name='fbneo', videoMode='1920x1080', ratio='auto', emulator='libretro', core='fbneo'),
-        crtscreentype="kHzTriFreq", crtresolutiontype="480p", crtscanlines="heavy")
+        crtscreentype="kHzTriFreq", crtresolutiontype="480", crtscanlines="heavy")
     config_lines, core_config, pre, post = LibretroConfigCRTSwitchres().createConfigFor(emulator, "Mario.smc")
 
     assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHz31.value
@@ -310,7 +310,7 @@ def test_given_rgbjamma_then_should_force_ntsc_core_region():
 def test_given_rrgb2_composite_progressive_then_should_choose_720x240p():
     emulator = configureForCrt(
         Emulator(name='snes', videoMode='720x240', ratio='auto', emulator='libretro', core='snes9x'),
-        crtresolutiontype="240p", crtscreentype="kHz15",  crtvideostandard="auto",
+        crtresolutiontype="240", crtscreentype="kHz15",  crtvideostandard="auto",
         crtadaptor="recalboxrgbdual2", crtsignaltype="Composite")
     config_lines, core_config, pre, post = LibretroConfigCRTSwitchres().createConfigFor(emulator, "Mario.smc")
 
@@ -388,7 +388,7 @@ def test_given_rrgb2_forced_50hz_then_should_choose_pal_mode_on_composite():
 def test_given_480p_game_then_should_choose_240p_mode():
     emulator = configureForCrt(
         Emulator(name='dreamcast', videoMode='720x240', ratio='auto', emulator='libretro', core='flycast'),
-        crtresolutiontype="240p", crtscreentype="kHz15",  crtvideostandard="auto")
+        crtresolutiontype="240", crtscreentype="kHz15",  crtvideostandard="auto")
     config_lines, core_config, pre, post = LibretroConfigCRTSwitchres().createConfigFor(emulator, "Mario.smc")
 
     assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHz15Forced240p.value
@@ -398,7 +398,7 @@ def test_given_rpi5_and_rgb_dual_2_proto1_should_disable_interlaced_on_rgb(mocke
 
     emulator = configureForCrt(
         Emulator(name='snes', videoMode='1920x1080', ratio='auto', emulator='libretro', core='snes9x'),
-        crtresolutiontype="480p", crtscreentype="kHz15", crtadaptor="recalboxrgbdual", crtsuperrez="0")
+        crtresolutiontype="480", crtscreentype="kHz15", crtadaptor="recalboxrgbdual", crtsuperrez="0")
     config_lines, core_config, pre, post = LibretroConfigCRTSwitchres().createConfigFor(emulator, "Mario.smc")
 
     assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHz15.value
@@ -408,7 +408,7 @@ def test_given_rpi5_and_rgb_dual_2_proto1_should_disable_interlaced_on_rgb(mocke
 def test_given_composite_and_hd_selected_should_use_composite_interlaced(mocker):
     emulator = configureForCrt(
         Emulator(name='snes', videoMode='1920x1080', ratio='auto', emulator='libretro', core='snes9x'),
-        crtresolutiontype="480p", crtscreentype="kHz15", crtadaptor="recalboxrgbdual2", crtsuperrez="0",
+        crtresolutiontype="480", crtscreentype="kHz15", crtadaptor="recalboxrgbdual2", crtsuperrez="0",
         crtsignaltype="Composite")
     config_lines, core_config, pre, post = LibretroConfigCRTSwitchres().createConfigFor(emulator, "Mario.smc")
 

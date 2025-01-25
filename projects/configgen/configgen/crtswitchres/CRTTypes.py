@@ -132,8 +132,8 @@ class RetroarchScreenTypeIndex(Enum):
 
 class CRTResolutionType(StrEnum):
     Auto = "auto"
-    Force240p = "240p"
-    Force480p = "480p"
+    Force240 = "240"
+    Force480 = "480"
     DoubleFreq = "doublefreq"
 
     @classmethod
