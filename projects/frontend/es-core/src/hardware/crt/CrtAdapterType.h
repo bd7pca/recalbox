@@ -9,10 +9,12 @@
 //! Adapter type
 enum class CrtAdapterType
 {
-  None,      //!< No adapter
-  Vga666,    //!< VGA666
-  RGBPi,     //!< RGB Pi
-  Pi2Scart,  //!< Pi 2 Scart
-  RGBDual,   //!w Recalbox RGB dual
+  None,       //!< No adapter
+  Vga666,     //!< VGA666
+  RGBPi,      //!< RGB Pi
+  Pi2Scart,   //!< Pi 2 Scart
+  RGBDual,    //!w Recalbox RGB dual
+  RGBDual2,   //!w Recalbox RGB dual
   RGBJamma,   //!w Recalbox RGB Jamma
+  RGBJamma2,   //!w Recalbox RGB Jamma 2
 };

@@ -4,8 +4,9 @@ from typing import List, Union
 
 from configgen.controllers.JammaLayout import JammaLayout
 from configgen.crtswitchres.CRTTypes import CRTVideoStandard, CRTRegion, \
-    CRTResolutionType, CRTScreenType, CRTSuperRez, CRTAdapter, CRTScanlines
+    CRTResolutionType, CRTScreenType, CRTSuperRez, CRTAdapter, CRTScanlines, CRTSignalType
 from configgen.settings.keyValueSettings import keyValueSettings
+from configgen.utils.AutoBlitter import AutoBlitter
 from configgen.utils.Rotation import Rotation
 
 
@@ -30,6 +31,7 @@ class ExtraArguments:
      rotatecontrols: bool = False
      verticalgame: bool = False
      crtsuperrez: str = "1"
+     crtsignaltype: str = "RGB"
      crtv2: bool = True
      sgb: bool = False
      jammalayoutp1: str = ""
@@ -61,6 +63,7 @@ class Emulator:
         self._translate: bool = False
         self._reduceLatency: bool = False
         self._runAhead: bool = False
+        self._autoBlitter: AutoBlitter = AutoBlitter.Recalbox
         self._translateAPIKey: str = "RECALBOX"
         self._translateURL: str = "https://ztranslate.net/service?api_key={}"
         self._translateFrom: str = "auto"
@@ -102,6 +105,7 @@ class Emulator:
         self._crtadapter: CRTAdapter = CRTAdapter.NONE
         self._crtscanlines: CRTScanlines = CRTScanlines.NONE
         self._crtsuperrez: CRTSuperRez = CRTSuperRez.x6
+        self._crtsignaltype: CRTSignalType = CRTSignalType.RGB
         self._crtv2: bool = True
         self._jammalayoutp1 = ""
         self._jammalayoutp2 = ""
@@ -153,6 +157,7 @@ class Emulator:
         self._extraArgs: str         = self.__guessBestStringValue(recalboxOptions, "extra", self._extraArgs)
         self._configArgs: str        = self.__guessBestStringValue(recalboxOptions, "args", self._configArgs)
 
+        self._autoBlitter: AutoBlitter = AutoBlitter.fromString(self.__guessBestStringValue(recalboxOptions, "autoblitter", self._autoBlitter))
 
 
         # Vars straight from recalbox.conf
@@ -187,6 +192,7 @@ class Emulator:
         self._crtenabled: bool = arguments.crtadaptor is not None and len(arguments.crtadaptor) > 0
         self._crtadapter: str = CRTAdapter.fromString(arguments.crtadaptor)
         self._crtsuperrez: CRTSuperRez = CRTSuperRez.fromString(arguments.crtsuperrez)
+        self._crtsignaltype: CRTSignalType = CRTSignalType.fromString(arguments.crtsignaltype)
         self._crtscanlines = CRTScanlines.fromString(arguments.crtscanlines)
         self._jammalayoutp1 = arguments.jammalayoutp1
         self._jammalayoutp2 = arguments.jammalayoutp2
@@ -267,6 +273,9 @@ class Emulator:
 
     @property
     def ReduceLatency(self) -> bool: return self._reduceLatency
+
+    @property
+    def AutoBlitter(self) -> AutoBlitter: return self._autoBlitter
 
     @property
     def Args(self) -> List[str]: return self._args
@@ -413,6 +422,9 @@ class Emulator:
     @property
     def CRTSuperrez(self) -> CRTSuperRez: return self._crtsuperrez
 
+    @property
+    def CRTSignal(self) -> CRTSignalType: return self._crtsignaltype
+    
     @property
     def CRTV2(self) -> bool: return self._crtv2
 

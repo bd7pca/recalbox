@@ -61,23 +61,35 @@ getInstallUpgradeImagePath() {
 
 # Get the best CRT MPV Options
 getCrtMpvOptions() {
-  # Let default on pi3 and pizero2
-  local arch="$(getArchName)"
-  if [[ "$arch" == "rpi3" ]] || [[ "$arch" == "rpizero2" ]]; then
-    echo ""
-    return
+  # RGBDual 2 have composite support
+  if isRecalboxRGBDUAL2; then
+    if isRecalboxRGBDUAL2ForceComposite; then
+      local connector="$(findConnectedConnectors | grep Composite)"
+      if [[ -z "${connector}" ]]; then return 1; fi
+      if isRecalboxRGBDUAL2Force50Hz; then
+        # Composite PAL
+        echo "--vo=drm --drm-connector=${connector} --drm-mode=$(mpv --drm-mode=help | grep "720x576i" | awk '{print $2}' | cut -c '1')"
+        return
+      else
+        # Composite NTSC
+        echo "--vo=drm --drm-connector=${connector} --drm-mode=$(mpv --drm-mode=help | grep "720x480i" | awk '{print $2}' | cut -c '1')"
+        return
+      fi
+    fi
   fi
+  echo "${command}"
+
   # Find the connected connector (contains VGA)
   local connector="$(findConnectedConnectors | grep VGA)"
   if [[ -z "${connector}" ]]; then return 1; fi
   local command="--vo=drm --drm-connector=${connector}"
-  # Force 640x480i/p mode if available, except on jamma
-  if ! isRecalboxRGBJamma; then
-      if mpv --drm-mode=help | grep -q "640x480"; then
-        command="${command} --drm-mode=$(mpv --drm-mode=help | grep 640x480 | awk '{print $2}' | cut -c '1')"
-      fi
-  fi
   echo "${command}"
+  # Force 640x480i/p mode if available, except on jamma
+  # if ! isRecalboxRGBJamma; then
+  #     if mpv --drm-mode=help | grep -q "640x480"; then
+  #       command="${command} --drm-mode=$(mpv --drm-mode=help | grep 640x480 | awk '{print $2}' | cut -c '1')"
+  #     fi
+  # fi
 }
 
 # findConnectedConnectors
@@ -96,7 +108,8 @@ isLowDef() {
 
 # Return if a crt is connected
 currentVideoOnCRT() {
-    grep -q "connected" /sys/class/drm/card*-VGA*/status
+    grep -q "connected" /sys/class/drm/card*-VGA*/status || \
+    grep -q "connected" /sys/class/drm/card*-Composite*/status
 }
 
 # Check if we are on Recalbox RGB Dual
@@ -118,11 +131,15 @@ isRecalboxRGBJamma() {
     isCRTLoaded && lsmod | grep -q "^recalboxrgbjamma"
 }
 
+isRecalboxRGBJamma2() {
+    isRecalboxRGBJamma && test -f "/sys/firmware/devicetree/base/recalboxrgbjamma/recalbox-rgb-jamma-2"
+}
+
 # Check if we have to disable HDMI
 # See S13crt
 rrgbdHDMIPriority() {
   local CRT_OPTIONS_FILE="/boot/crt/recalbox-crt-options.cfg"
-  grep -qv "video.forcehdmi = 0" "${CRT_OPTIONS_FILE}"
+  ! grep -q "video.forcehdmi = 0" "${CRT_OPTIONS_FILE}"
 }
 
 isRotated() {
@@ -186,7 +203,7 @@ doesBoardNeedKMSManager() {
 isScreenConnected() {
     local RETURNCODE="-1"
     if [ -d /sys/class/drm ]; then
-        readarray -t CARD_PATH < <(find /sys/class/drm -name "card?-*" ! -name "card?-VGA-*" -maxdepth 1 2>/dev/null)
+        readarray -t CARD_PATH < <(find /sys/class/drm -name "card?-*" ! -name "card?-VGA-*" ! -name "card?-Composite-*" -maxdepth 1 2>/dev/null)
         grep -q '^connected' "${CARD_PATH[@]/%//status}"
         RETURNCODE="$?"
     fi
@@ -273,4 +290,26 @@ displayFrameBufferImage() {
 #   return true (0) if board has a 270° rotated screen
 doesBoardNeedSDLRotation() {
   grep -E -q '(ODROID-GO[123]?$|RG351(P|M))' /proc/cpuinfo
+}
+
+# RGBDual 2
+function isRecalboxRGBDUAL2Plugged {
+  test -d "/sys/bus/platform/devices/recalboxrgbdual2" || \
+  test -f "/tmp/recalboxhardware/recalboxrgbdual2-proto1" || \
+  test -f "/tmp/recalboxhardware/recalboxrgbdual2-proto2"
+}
+
+function isRecalboxRGBDUAL2Loaded {
+  test -d "/sys/bus/platform/devices/recalboxrgbdual2"
+}
+
+function isRecalboxRGBDUAL2 {
+  test -d "/sys/bus/platform/devices/recalboxrgbdual2" && isCRTLoaded
+}
+
+function isRecalboxRGBDUAL2ForceComposite {
+  grep -q "0" /sys/devices/platform/recalboxrgbdual2/dipswitch-composite/value
+}
+function isRecalboxRGBDUAL2Force50Hz {
+  grep -q "0" /sys/devices/platform/recalboxrgbdual2/dipswitch-50hz/value
 }

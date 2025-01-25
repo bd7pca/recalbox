@@ -402,6 +402,11 @@ bool ResolutionAdapter::GetCRTResolution(int& w, int& h)
   ICrtInterface& crt = Board::Instance().CrtBoard();
   if (!crt.IsCrtAdapterAttached()) return false;
 
+  if(crt.HasForcedResolution(w,h))
+  {
+    { LOG(LogDebug) << "[ResolutionAdapter] forced resolution: "<< w << "x" << h ; }
+    return true;
+  }
   // Es will choose its own resolution. The desktop mode cannot be trusted.
   if (crt.GetHorizontalFrequency() == ICrtInterface::HorizontalFrequency::KHz31)
   {

@@ -7,7 +7,7 @@
 #pragma once
 
 #include <hardware/crt/ICrtInterface.h>
-#include <utils/Files.h>
+#include <filesystem>
 
 class CrtRGBJamma : public ICrtInterface
 {
@@ -39,6 +39,10 @@ class CrtRGBJamma : public ICrtInterface
       return configFreq;
     }
 
+    [[nodiscard]] bool HasInterlacedSupport() const override {
+      return std::filesystem::exists("/sys/firmware/devicetree/base/recalboxrgbjamma/recalbox-rgb-jamma-2");
+    }
+
     //! This adapter has no support of forced 50hz
     bool HasForced50hzSupport() const override { return false; }
 
@@ -56,6 +60,3 @@ class CrtRGBJamma : public ICrtInterface
     static constexpr const char* vgaCard1Connected = "/sys/class/drm/card1-VGA-1/status";
     static constexpr const char* vgaCard2Connected = "/sys/class/drm/card2-VGA-1/status";
 };
-
-
-

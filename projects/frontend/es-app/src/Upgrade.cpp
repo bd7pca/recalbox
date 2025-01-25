@@ -154,7 +154,8 @@ String Upgrade::GetDomainName()
   if (PatronInfo::Instance().IsPatron()
       && update != RecalboxConf::UpdateType::Alpha
       && update != RecalboxConf::UpdateType::Jamma
-      && update != RecalboxConf::UpdateType::JammaEarly)
+      && update != RecalboxConf::UpdateType::JammaEarly
+      && update != RecalboxConf::UpdateType::RRGBD2)
     update = RecalboxConf::UpdateType::Patron;
   String target(RecalboxConf::UpdateTypeFromEnum(update));
   String domain(target);
