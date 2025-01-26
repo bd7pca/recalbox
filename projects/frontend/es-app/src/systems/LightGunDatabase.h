@@ -20,7 +20,7 @@ class LightGunDatabase : public IFilter
 
   private:
     //! Xml path
-    static constexpr const char* sXmlPath = "/recalbox/share_init/system/.emulationstation/lightgun.cfg";
+    static constexpr const char* sXmlPath = "/recalbox/share_init/system/.emulationstation/lightgun.xml";
 
     //! All game list
     HashMap<String, String::List> mSystemLists;
