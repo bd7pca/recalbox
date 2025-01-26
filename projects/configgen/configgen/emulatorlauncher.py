@@ -383,6 +383,7 @@ if __name__ == '__main__':
     parser.AddString(command="crtscreentype", chelp="15kHz, 31kHz", required=False)
     parser.AddString(command="resolution", chelp="forced resolution", required=False)
     parser.AddInt(command="rotation", chelp="rotate screen", required=False)
+    parser.AddInt(command="lightgunluminosity", chelp="lightgun luminosity boost", required=False)
 
     parser.AddString(command="crtscanlines", chelp="scanline on 31khz", required=False)
     parser.AddInt(command="rotation", chelp="rotate screen", required=False)
