@@ -27,7 +27,7 @@ def emulator():
     libretroConfigurations.recalboxFiles.retroarchCustom = 'tests/tmp/ra-custom.cfg'
     libretroConfigurations.recalboxFiles.retroarchCoreCustom = 'tests/tmp/ra-core-custom.cfg'
     libretroGenerator.recalboxFiles.BIOS = 'tests/tmp/bios/'
-    libretroLightGuns.esLightGun = 'tests/resources/lightgun.cfg'
+    libretroLightGuns.esLightGun = 'tests/resources/lightgun.xml'
     libretroLightGuns.GAME_INFO_PATH = 'tests/resources/es_state.inf'
 
 #    map_controller_buttons_mock = MagicMock(return_value=fake_button_mapping())
@@ -38,12 +38,12 @@ def emulator():
 
 @pytest.fixture
 def emulator_mayflash():
-    libretroLightGuns.recalboxFiles.esLightGun = 'tests/tmp/lightgun.cfg'
+    libretroLightGuns.recalboxFiles.esLightGun = 'tests/tmp/lightgun.xml'
     libretroConfigurations.recalboxFiles.retroarchRoot = 'tests/tmp/ra'
     libretroConfigurations.recalboxFiles.retroarchCustom = 'tests/tmp/ra-custom.cfg'
     libretroConfigurations.recalboxFiles.retroarchCoreCustom = 'tests/tmp/ra-core-custom.cfg'
     libretroGenerator.recalboxFiles.BIOS = 'tests/tmp/bios/'
-    shutil.copyfile('tests/resources/lightgun.cfg', 'tests/tmp/lightgun.cfg')
+    shutil.copyfile('tests/resources/lightgun.xml', 'tests/tmp/lightgun.xml')
 
     return LibretroGenerator()
 
