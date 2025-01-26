@@ -17,6 +17,7 @@ enum class MenuContainerType
   Update,
   Controllers,
   Crt,
+  LightGuns,
   UI,
   Screensaver,
   Theme,
@@ -294,6 +295,7 @@ enum class MenuItemType
   NetplayJoinAsPlayer,
   NetplayJoinAsViewer,
   NetplayUsePassword,
+  LightgunsBoostLuminosity,
 };
 
 class MenuConverters

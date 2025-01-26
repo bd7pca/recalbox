@@ -16,6 +16,7 @@ MenuContainerType MenuConverters::MenuFromString(const String& type)
     { "Update",                      MenuContainerType::Update },
     { "Controllers",                 MenuContainerType::Controllers },
     { "Crt",                         MenuContainerType::Crt },
+    { "Lightguns",                   MenuContainerType::LightGuns },
     { "UI",                          MenuContainerType::UI },
     { "Screensaver",                 MenuContainerType::Screensaver },
     { "Theme",                       MenuContainerType::Theme },
@@ -295,6 +296,7 @@ static const HashMap<String, MenuItemType> sStringToItemType
   { "NetplayJoinAsPlayer",          MenuItemType::NetplayJoinAsPlayer },
   { "NetplayJoinAsViewer",          MenuItemType::NetplayJoinAsViewer },
   { "NetplayUsePassword",           MenuItemType::NetplayUsePassword },
+  { "LightgunsBoostLuminosity",     MenuItemType::LightgunsBoostLuminosity },
 };
 
 MenuItemType MenuConverters::ItemFromString(const String& type)

@@ -308,6 +308,7 @@ bool MenuBuilder::AddCustomSubMenu(const ItemDefinition& subMenuItem)
     case MenuContainerType::Update:
     case MenuContainerType::Controllers:
     case MenuContainerType::Crt:
+    case MenuContainerType::LightGuns:
     case MenuContainerType::UI:
     case MenuContainerType::Screensaver:
     case MenuContainerType::Theme:
@@ -685,6 +686,7 @@ void MenuBuilder::AddItem(const ItemDefinition& item)
     case MenuItemType::NetplayJoinAsPlayer: { AddAction(item, "JOIN", true, defaultGrayed); break; }
     case MenuItemType::NetplayJoinAsViewer: { AddAction(item, "WATCH", true, defaultGrayed); break; }
     case MenuItemType::NetplayUsePassword: { AddList<int>(item, mProvider.GetNetplayPasswords(), mConf.GetNetplayPasswordClient(), -1, defaultGrayed); break; }
+    case MenuItemType::LightgunsBoostLuminosity: { AddSlider(item, 0.f, 3.f, 1.f, 0.f,  (float)mConf.GetGlobalLightgunLuminosity(), "", defaultGrayed); break; }
     case MenuItemType::_Error_:
     default: { LOG(LogFatal) << "[MenuProvider] Cannot create menu item: " << MenuConverters::ItemToString(item.Type()); break; }
   }
