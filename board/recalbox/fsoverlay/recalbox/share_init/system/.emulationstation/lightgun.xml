@@ -388,10 +388,8 @@
     <!-- MANDATORY: inputs common to this system -->
     <emulatorOptions filter="libretro">
       <!-- lightgun -->
-      <option name="input_libretro_device_p1" value="4" guntype="dolphinbar" />
-      <option name="input_libretro_device_p2" value="4" guntype="dolphinbar" />
-      <option name="input_libretro_device_p1" value="4" guntype="guncon" />
-      <option name="input_libretro_device_p2" value="4" guntype="guncon" />
+      <option name="input_libretro_device_p1" value="4" />
+      <option name="input_libretro_device_p2" value="4" />
       <!-- Wiimote button B / or Z if nunchunk a gun trigger -->
       <option name="input_player1_gun_trigger_mbtn" value="1" guntype="dolphinbar" />
       <option name="input_player2_gun_trigger_mbtn" value="1" guntype="dolphinbar" />
