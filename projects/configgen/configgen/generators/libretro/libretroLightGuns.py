@@ -48,7 +48,7 @@
 ## V1.4: To find dynamically the event index to help to set mouse index in retroarch
 ## a) Creation of function "findDolphinBarIndexes"
 ## b) if no dolphin bar found, no override done
-## c) if no lightgun.cfg exists, no override done
+## c) if no lightgun.xml exists, no override done
 ## d) bug corrected: replace of re.search by IN command for search in nodes of gamelist.xml and using encoding to UTF-8
 ##
 ## V1.5:
@@ -279,7 +279,7 @@ class libretroLightGun:
 
         return emulatorNode
 
-    # Load all configurations from the lightgun.cfg
+    # Load all configurations from the lightgun.xml
     def __setLightGunConfig(self, system_name: str, requestedGameName: str, guntype: str) -> bool:
         if requestedGameName == '':
             if self.__debug: self.__Log('Game name empty, Not Configured !!!')
@@ -356,7 +356,7 @@ class libretroLightGun:
         if guntype == "none":
             return False
 
-        ## to check if lightgun.cfg exists or not
+        ## to check if lightgun.xml exists or not
         import os
         if not os.path.exists(recalboxFiles.esLightGun):
             # No xml configuration file found for lightgun
