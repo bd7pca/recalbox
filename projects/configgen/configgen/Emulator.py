@@ -34,6 +34,7 @@ class ExtraArguments:
      sgb: bool = False
      jammalayoutp1: str = ""
      jammalayoutp2: str = ""
+     lightgunluminosity: int = 0
 
 
 class Emulator:
@@ -92,6 +93,8 @@ class Emulator:
         self._rotation: Rotation = Rotation.none
         self._rotatecontrols: bool = False
         self._verticalgame: bool = False
+        self._lightgunluminosity: int = 0
+
 
         # CRT arguments
         self._crtvideostandard: CRTVideoStandard = CRTVideoStandard.AUTO
@@ -177,7 +180,8 @@ class Emulator:
         self._netplayViewerOnly     = arguments.netplay_vieweronly
         self._rotation: Rotation    = Rotation.fromInt(arguments.rotation)
         self._rotatecontrols: bool  = arguments.rotatecontrols
-        self._verticalgame: bool  = arguments.verticalgame
+        self._verticalgame: bool    = arguments.verticalgame
+        self._lightgunluminosity   = arguments.lightgunluminosity
 
         # CRT arguments
         self._crtvideostandard: CRTVideoStandard = CRTVideoStandard.fromString(arguments.crtvideostandard)
@@ -428,6 +432,9 @@ class Emulator:
 
     @property
     def VerticalGame(self) -> bool: return self._verticalgame or self.Name == "vectrex"
+
+    @property
+    def LighgunLuminosity(self) -> int: return self._lightgunluminosity
 
     @property
     def SuperGameBoy(self) -> bool: return self._sgb
