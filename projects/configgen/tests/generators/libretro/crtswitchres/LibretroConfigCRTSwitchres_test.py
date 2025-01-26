@@ -13,13 +13,13 @@ def before(mocker):
 
 def configureForCrt(emulator: Emulator, crtvideostandard="auto", crtresolutiontype="auto", crtscreentype="15kHz",
                     crtadaptor="recalboxrgbdual", crtregion="auto", crtscanlines="", rotation=0, verticalgame=False,
-                    crtsuperrez = "1"
+                    crtsuperrez = "1", lightgunluminosity = 0
                     ):
     emulator.configure(keyValueSettings(""),
                        ExtraArguments("", "", "", "", "", "", "", "", "", crtvideostandard, crtresolutiontype,
                                       crtscreentype,
                                       crtadaptor, crtregion,
-                                      crtscanlines, rotation=rotation, verticalgame=verticalgame, crtsuperrez=crtsuperrez))
+                                      crtscanlines, rotation=rotation, verticalgame=verticalgame, crtsuperrez=crtsuperrez, lightgunluminosity=lightgunluminosity))
     return emulator
 
 
@@ -311,3 +311,16 @@ def test_given_rgbjamma_then_should_force_ntsc_core_region():
     config_lines, core_config = LibretroConfigCRTSwitchres().createConfigFor(emulator, "Mario.smc")
 
     assert core_config["snes9x_region"] == '"ntsc"'
+
+def test_given_15khz_crt_and_lightgun_luminosity_then_should_add_luminosity_shader():
+    emulator = configureForCrt(
+        Emulator(name='snes', videoMode='1920x1080', ratio='auto', emulator='libretro', core='snes9x'),
+        crtresolutiontype="progressive", crtscreentype="kHz15",  crtvideostandard="auto",
+        crtadaptor="recalboxrgbjamma", lightgunluminosity=1)
+    config_lines, core_config = LibretroConfigCRTSwitchres().createConfigFor(emulator, "Mario.smc")
+
+    assert config_lines["video_shader_enable"] == '"true"'
+    assert config_lines["video_shader_dir"] == '"/recalbox/share/shaders/"'
+    assert config_lines["video_shader"] == '"/recalbox/share/shaders/lightguns-lumi-1.glslp"'
+
+#def test_given_31khz_crt_and_lightgun_luminosity_then_should_not_add_luminosity_shader():
