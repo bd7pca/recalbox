@@ -101,6 +101,7 @@ class MetadataDescriptor
     bool                          mPreinstalled:1; //!< Preinstalled game?
     bool                          mNoGame:1;       //!< Nor a game (application, tools, ...)
     bool                          mDirty:1;        //!< Dirty flag (modified data flag)
+    int                           mLightgunLuminosity:4; //!< LightGunLuminosity. First bit is to check if default, last 3 bits is the value : 0000 = default 0, 1000 = 0 forced
 
     //! Default value storage for fast default detection
     static const MetadataDescriptor& Default();
@@ -237,6 +238,7 @@ class MetadataDescriptor
       , mPreinstalled(false)
       , mNoGame(false)
       , mDirty(false)
+      , mLightgunLuminosity(0)
     {
       SetRomPath(path);
       SetName(defaultName);
@@ -349,6 +351,8 @@ class MetadataDescriptor
       mSupportIndex  = source.mSupportIndex ;
       mSupportTotal  = source.mSupportTotal ;
       mSupportSide   = source.mSupportSide  ;
+      mLightgunLuminosity = source.mLightgunLuminosity;
+
 
       #ifdef _METADATA_STATS_
       if (_Type == ItemType::Game) LivingGames++;
@@ -410,6 +414,8 @@ class MetadataDescriptor
       mSupportIndex  = source.mSupportIndex ;
       mSupportTotal  = source.mSupportTotal ;
       mSupportSide   = source.mSupportSide  ;
+      mLightgunLuminosity = source.mLightgunLuminosity;
+
 
       #ifdef _METADATA_STATS_
       if (_Type == ItemType::Game) LivingGames++;
@@ -496,6 +502,7 @@ class MetadataDescriptor
     [[nodiscard]] int                SupportIndex()    const { return mSupportIndex;                     }
     [[nodiscard]] int                SupportTotal()    const { return mSupportTotal;                     }
     [[nodiscard]] SupportSides       SupportSide()     const { return mSupportSide;                      }
+    [[nodiscard]] int            LightgunLuminosity()  const { return mLightgunLuminosity & 0x3;         }
 
     /*
      * Validators
@@ -539,6 +546,7 @@ class MetadataDescriptor
     [[nodiscard]] String LastPatchAsString()   const { return (sPathHolder.GetPath(mLastPatchPath) / sFileHolder.GetString(mLastPatchFile)).ToString(); }
     [[nodiscard]] String RotationAsString()    const { return RotationUtils::StringValue(mRotation); }
     [[nodiscard]] String TotalPlayTimeAsString()  const { return String(mTotalPlayTime);                        }
+    [[nodiscard]] String LightgunLuminosityAsString()  const { return String(mLightgunLuminosity);                        }
 
     [[nodiscard]] String AliasOrName(const String& region) const
     {
@@ -622,6 +630,8 @@ class MetadataDescriptor
     void SetGenreId(GameGenres genre)                   { mGenreId      = genre;                                       mDirty = true; }
     void SetRotation(RotationType rotation)             { mRotation     = rotation;                                    mDirty = true; }
     void SetTotalPlayTime(int timePlayed)               { mTotalPlayTime= timePlayed;                                  mDirty = true; }
+    void SetLightgunLuminosity(int lumi)                { mLightgunLuminosity = lumi | 4;                              mDirty = true; }
+
     // Volatiles flags - no dirtiness
     void SetPreinstalled(bool preinstalled)             { mPreinstalled = preinstalled;                                               }
     void SetLatestVersion(bool latestVersion)           { mLatestVerion = latestVersion;                                              }
@@ -673,6 +683,7 @@ class MetadataDescriptor
     void SetRegionAsString(const String& region)           { mRegion = Regions::Deserialize4Regions(region); mRegion.Sort(); mDirty = true; }
     void SetRotationAsString(const String& rotation)       { mRotation = RotationUtils::FromString(rotation); mDirty = true;}
     void SetTotalPlayTimeAsString(const String& timePlayed)   { int u = 0; if (StringToInt(timePlayed, u)) { mTotalPlayTime = u; mDirty = true; } }
+    void SetLightgunLuminosityAsString(const String& luminosity)   { int u = 0; if (StringToInt(luminosity, u)) { mLightgunLuminosity = u; mDirty = true; } }
     /*
      * Defaults
      */
@@ -706,6 +717,7 @@ class MetadataDescriptor
     [[nodiscard]] bool IsDefaultRotation()        const { return Default().mRotation == mRotation; }
     [[nodiscard]] bool IsDefaultTotalPlayTime()   const { return Default().mTotalPlayTime == mTotalPlayTime; }
     [[nodiscard]] bool IsDefaultTate()            const { return Default().mRotation == mRotation; }
+    [[nodiscard]] bool IsDefaultLightgunLuminosity()            const { return Default().mLightgunLuminosity == mLightgunLuminosity; }
 
     /*
      * Convenient Accessors
