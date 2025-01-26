@@ -5,7 +5,7 @@
 
 #include <utils/cplusplus/Bitflags.h>
 
-enum class MetadataType
+enum class MetadataType : unsigned int
 {
   // Zero'ed
   None        = 0x00000000, //!< Zero'ed bitflag
@@ -45,6 +45,7 @@ enum class MetadataType
   Ratio       = 0x10000000, //!< Screen ratio
   LastPatch   = 0x20000000, //!< Last selected patch
   TimePlayed  = 0x40000000, //!< Time played in seconds
+  LightgunLuminosity = 0x80000000, //!< Lightgun luminosity booster
 };
 
-DEFINE_BITFLAG_ENUM(MetadataType, int)
+DEFINE_BITFLAG_ENUM(MetadataType, unsigned int)

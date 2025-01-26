@@ -396,6 +396,7 @@
 			<item id="MetadataHidden" caption="Hidden" if="game.isgame" help="Hide or show this game." />
 			<item id="MetadataAdult" caption="Adult" if="game.isgame" help="Defines this game as an adult game or not." />
 			<item id="MetadataRotation" caption="Rotation" if="game.isgame" help="Defines the screen rotation of the game for tate usage." />
+			<item id="LightgunsBoostLuminosity" caption="LightgunLuminosity" if="game.isgame" help="Adapt game luminosity for a better accuracy with lightguns." />
 			<header caption="Scraping" />
 			<item id="MetadataScrape" caption="SCRAPE" caption2="RUN" help="Scrape this game and fill in all metadata at once!" />
 			<header caption="Statistics" />

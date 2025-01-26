@@ -116,6 +116,13 @@ String GameRunner::CreateCommandLine(const FileData& game, const EmulatorData& e
          .Replace("%CRT%", BuildCRTOptions(game.System(), data.Crt(), RotationManager::ShouldRotateGame(game), demo))
          .Replace("%VIDEO_BACKEND%", video_backend);
 
+
+  int luminosity = RecalboxConf::Instance().GetGlobalLightgunLuminosity();
+  if (!game.Metadata().IsDefaultLightgunLuminosity())
+   luminosity = game.Metadata().LightgunLuminosity();
+  if (luminosity > 0)
+    command.Append(" -lightgunluminosity ").Append(luminosity);
+
   if (debug) command.Append(" -verbose");
 
   command.Append(" -rotation ").Append((int)RotationManager::ShouldRotateGame(game));
@@ -466,7 +473,6 @@ String GameRunner::BuildCRTOptions(const SystemData& system, const CrtData& data
       }
     }
   }
-  /*}*/
 
   return result;
 }

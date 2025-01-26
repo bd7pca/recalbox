@@ -26,6 +26,8 @@
     <option name="input_player1_gun_aux_a_btn" value="1" />
     <option name="input_player1_gun_aux_b_btn" value="2" />
     <option name="input_player1_gun_aux_c_btn" value="5" />
+    <option name="input_player1_a_btn" value="1" />
+    <option name="input_player1_b_btn" value="2" />
     <option name="input_player1_gun_shot_mbtn" value="nul" />
     <option name="input_player1_gun_offscreen_shot_mbtn" value="nul" />
   </emulatorOptions>
