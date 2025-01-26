@@ -308,6 +308,7 @@ bool MenuBuilder::AddCustomSubMenu(const ItemDefinition& subMenuItem)
     case MenuContainerType::Update:
     case MenuContainerType::Controllers:
     case MenuContainerType::Crt:
+    case MenuContainerType::LightGuns:
     case MenuContainerType::UI:
     case MenuContainerType::Screensaver:
     case MenuContainerType::Theme:
@@ -690,6 +691,7 @@ void MenuBuilder::AddItem(const ItemDefinition& item)
     case MenuItemType::VPBackglassScreen: { AddList<String>(item, { { _("Screen #1"), "1"}, { _("Screen#2"), "2"} }, mConf.GetPinballBackglassScreen(), "1", false); break; }
     case MenuItemType::VPBackglassResolution: { AddList<String>(item, { {_("1920x1080"), "1920x1080" }, {_("1280x1024"), "1280x1024" } }, mConf.GetPinballBackglassResolution(), "1920x1080", false); break; }
     case MenuItemType::VPProfile: { AddList<String>(item, { { _("light"), "1" }, { _("normal"), "2" }, { _("max"), "3" } }, mConf.GetPinballProfile(), "1", false); break; }
+    case MenuItemType::LightgunsBoostLuminosity: { AddSlider(item, 0.f, 3.f, 1.f, 0.f,  (float)mConf.GetGlobalLightgunLuminosity(), "", defaultGrayed); break; }
     case MenuItemType::_Error_:
     default: { LOG(LogFatal) << "[MenuProvider] Cannot create menu item: " << MenuConverters::ItemToString(item.Type()); break; }
   }

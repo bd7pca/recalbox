@@ -17,6 +17,7 @@ enum class MenuContainerType
   Update,
   Controllers,
   Crt,
+  LightGuns,
   UI,
   Screensaver,
   Theme,
@@ -300,6 +301,7 @@ enum class MenuItemType
   VPBackglassScreen,
   VPBackglassResolution,
   VPProfile,
+  LightgunsBoostLuminosity,
 };
 
 class MenuConverters

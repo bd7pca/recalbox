@@ -16,6 +16,7 @@ MenuContainerType MenuConverters::MenuFromString(const String& type)
     { "Update",                      MenuContainerType::Update },
     { "Controllers",                 MenuContainerType::Controllers },
     { "Crt",                         MenuContainerType::Crt },
+    { "Lightguns",                   MenuContainerType::LightGuns },
     { "UI",                          MenuContainerType::UI },
     { "Screensaver",                 MenuContainerType::Screensaver },
     { "Theme",                       MenuContainerType::Theme },
@@ -301,6 +302,7 @@ static const HashMap<String, MenuItemType> sStringToItemType
   { "VPBackglassScreen",            MenuItemType::VPBackglassScreen },
   { "VPBackglassResolution",        MenuItemType::VPBackglassResolution },
   { "VPProfile",                    MenuItemType::VPProfile },
+  { "LightgunsBoostLuminosity",     MenuItemType::LightgunsBoostLuminosity },
 };
 
 MenuItemType MenuConverters::ItemFromString(const String& type)
