@@ -19,6 +19,7 @@ class MenuGamelistGameOptions : public Menu
                               , private ISingleSelectorChanged<Path>
                               , private ISingleSelectorChanged<GameGenres>
                               , private ISwitchChanged
+                              , private ISliderChanged
                               , private IEditableChanged
                               , private IRatingChanged
                               , private IActionTriggered
@@ -46,6 +47,8 @@ class MenuGamelistGameOptions : public Menu
       Genre,
       Scrape,
       Rotation,
+      LightgunLuminosity,
+
     };
 
     //! View reference
@@ -68,6 +71,8 @@ class MenuGamelistGameOptions : public Menu
     ItemSelector<Path>* mPath;
     //! Ratio
     ItemSelector<String>* mRatio;
+    //! Ratio
+    ItemSlider* mLuminosity;
     //! Name
     ItemEditable* mName;
     //! Rating
@@ -142,6 +147,13 @@ class MenuGamelistGameOptions : public Menu
      */
 
     void ScrapingComplete(FileData& game, MetadataType changedMetadata, bool contextData) override;
+    void ScrapingComplete(FileData& game, MetadataType changedMetadata) override;
+
+
+    /*
+     * MenuSliderMoved implementation
+     */
+    void MenuSliderMoved(int id, float value) override;
 };
 
 

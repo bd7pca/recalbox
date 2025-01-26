@@ -42,7 +42,10 @@ void MenuGamelistGameOptions::BuildMenuItems()
 
   // Ratio
   if (mGame.IsGame())
+  {
     mRatio = AddList<String>(_("Ratio"), (int)Components::Ratio, this, GetRatioEntries(), mGame.Metadata().Ratio(), "auto", _(MENUMESSAGE_GAME_RATIO_HELP_MSG));
+    mLuminosity = AddSlider(_("LightgunLuminosity"), 0.f,3.f, 1.f, mGame.Metadata().LightgunLuminosity(), mGame.Metadata().LightgunLuminosity(), "", (int)Components::LightgunLuminosity, this, _(MENUMESSAGE_GAME_RATIO_HELP_MSG));
+  }
 
   // Game name
   mName = AddEditable(_("Name"), mGame.Metadata().Name(), (int)Components::Name, this, _(MENUMESSAGE_GAME_NAME_HELP_MSG), false);
@@ -183,6 +186,14 @@ void MenuGamelistGameOptions::MenuSingleChanged(ItemSelectorBase<String>& item, 
   }
   else if ((Components)id == Components::Ratio)
     mGame.Metadata().SetRatio(value);
+}
+
+void MenuGamelistGameOptions::MenuSliderMoved(int id, float value)
+{
+  if ((Components)id == Components::LightgunLuminosity)
+  {
+    mGame.Metadata().SetLightgunLuminosity(value);
+  }
 }
 
 void MenuGamelistGameOptions::MenuSingleChanged(ItemSelectorBase<Path>& item, int id, int index, const Path& value)

@@ -60,6 +60,10 @@
 		</menu>
     	<menu id="Controllers" icon="Controllers" caption="CONTROLLER SETTINGS" if="!menu.bartop" help="Add and configure all your controllers.">
     	</menu>
+		<!-- Guncon -->
+		<menu id="Lightguns" icon="Lightguns" caption="LIGHGUNS CONFIGURATION" help="Lightguns calibration and game options.">
+			<item id="LightgunsBoostLuminosity" caption="LUMINOSITY BOOST" help="Boost the game luminosity to get a better accuracy." />
+		</menu>
 		<!--
             CRT/JAMMA
         -->
