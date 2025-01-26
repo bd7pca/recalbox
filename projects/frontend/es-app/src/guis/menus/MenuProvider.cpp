@@ -987,6 +987,17 @@ const SelectorEntry<CrtScanlines>::List& MenuProvider::GetScanlinesEntries()
   return list;
 }
 
+SelectorEntry<String>::List MenuProvider::GetCasesEntries()
+{
+  SelectorEntry<String>::List list;
+  Case currentCase = Case::CurrentCase();
+  if (currentCase.Automatic()) list.push_back({currentCase.DisplayName() + " (AUTO)", currentCase.ShortName(), true});
+  else {
+    for(const Case& theCase : Case::SupportedManualCases()) list.push_back({theCase.DisplayName(), theCase.ShortName(), theCase.Model() == currentCase.Model()});
+  }
+  return list;
+}
+
 /*
  * ================================================================================================================
  * TOOLS
@@ -1494,6 +1505,26 @@ void MenuProvider::MenuSingleChanged(ItemSelectorBase<String>& item, int id, int
     case MenuItemType::JammaPanelType: mCrtConf.SetSystemCRTJammaPanelButtons(value).Save(); break;
     case MenuItemType::JammaNeogeoLayoutP1: CrtConf::Instance().SetSystemCRTJammaNeogeoLayoutP1(value).Save(); break;
     case MenuItemType::JammaNeogeoLayoutP2: CrtConf::Instance().SetSystemCRTJammaNeogeoLayoutP2(value).Save(); break;
+    case MenuItemType::Case:
+    {
+      Case selectedCase = Case::FromShortName(value);
+      Case currentCase = Case::CurrentCase();
+      const auto install = [this, selectedCase, &item] {
+          bool installed = selectedCase.Install();
+          { LOG(LogInfo) << "[Settings - Cases] Installed case " << selectedCase.DisplayName() << (installed ? " successfully" : "failed!"); }
+          ((MenuBuilder&)item.Parent()).RequestReboot();
+      };
+      if (selectedCase.Model() != currentCase.Model())
+      {
+        const String installMessage = selectedCase.GetInstallMessage();
+        if (installMessage != "")
+          mWindow.pushGui(new GuiMsgBox(mWindow, installMessage, _("OK"), install));
+        else {
+          install();
+        }
+      }
+      break;
+    }
     default:
       mWindow.displayMessage("[MenuProcessor] Unprocessed id " + MenuConverters::ItemToString((MenuItemType)id) + " in MenuSingleChanged<String> !");
   }

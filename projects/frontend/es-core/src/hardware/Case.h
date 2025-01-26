@@ -36,6 +36,7 @@ class Case
       PiStation,
       SuperPiCase,
       MegaPiCase,
+      SixtyFourPiCase,
       ArgonOne,
       RaspberryPiTouchDisplay,
       RecalboxRGBDualOrRGBHat,
@@ -53,7 +54,7 @@ class Case
 
     /*!
      * @brief Some cases are automatically detected by the system
-     * @return true if the case is automatically detexted by the system
+     * @return true if the case is automatically detected by the system
      */
     [[nodiscard]] bool Automatic() const { return mAutomatic; }
 
@@ -65,7 +66,7 @@ class Case
 
     /*!
      * @brief Case name should be human readable
-     * @return a nice and hamun readable name
+     * @return a nice and human readable name
      */
     [[nodiscard]] const String& DisplayName() const { return mDisplayName; }
 
@@ -87,7 +88,7 @@ class Case
 
     /*!
      * @brief Returns the install message
-     * @return the installe message
+     * @return the installed message
      */
     [[nodiscard]] String GetInstallMessage() const { return mInstallMessage; }
 
