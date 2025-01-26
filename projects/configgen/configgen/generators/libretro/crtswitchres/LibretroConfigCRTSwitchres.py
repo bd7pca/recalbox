@@ -18,6 +18,12 @@ class LibretroConfigCRTSwitchres:
                     config.update({"video_shader_dir": '"/recalbox/share/shaders/"'})
                     config.update({"video_shader": '/recalbox/share/shaders/rrgbd-scanlines-{}.glslp'.format(system.CRTScanlines)})
 
+    def manage_lightgun_luminosity(self, system: Emulator, config:typing.Dict[str, str]):
+        if system.CRTScreenType != CRTScreenType.kHz31 and system.LighgunLuminosity > 0:
+                config.update({"video_shader_enable": '"true"'})
+                config.update({"video_shader_dir": '"/recalbox/share/shaders/"'})
+                config.update({"video_shader": '"/recalbox/share/shaders/lightguns-lumi-{}.glslp"'.format(system.LighgunLuminosity)})
+
     def createConfigFor(self, system: Emulator, rom: str) -> (typing.Dict[str, any], typing.Dict[str, any]):
         config: typing.Dict[str, any] = {"aspect_ratio_index": "22",
                                          "video_aspect_ratio_auto": 'true',
@@ -104,6 +110,7 @@ class LibretroConfigCRTSwitchres:
             config["video_rotation"] = system.Rotation
 
         self.manage_scanlines(system, config)
+        self.manage_lightgun_luminosity(system, config)
 
         if system.CRTAdapter == CRTAdapter.RECALBOXRGBJAMMA:
             system.CRTVideoStandard = CRTVideoStandard.NTSC
