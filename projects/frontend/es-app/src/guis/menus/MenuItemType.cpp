@@ -50,6 +50,7 @@ MenuContainerType MenuConverters::MenuFromString(const String& type)
     { "NetplayClient",                 MenuContainerType::NetplayClient },
     { "EmulatorSpecificSettings",      MenuContainerType::EmulatorSpecificSettings },
     { "PinballSettings",             MenuContainerType::PinballSettings },
+    { "Lightguns",                   MenuContainerType::LightGuns },
   };
   if (type == "auto") { static int autoInc =0xFFFF; return (MenuContainerType)(++autoInc); }
   if (MenuContainerType* t = sStringToMenuType.try_get(type); t != nullptr) return *t;
@@ -303,6 +304,7 @@ static const HashMap<String, MenuItemType> sStringToItemType
   { "VPBackglassScreen",            MenuItemType::VPBackglassScreen },
   { "VPBackglassResolution",        MenuItemType::VPBackglassResolution },
   { "VPProfile",                    MenuItemType::VPProfile },
+  { "LightgunsBoostLuminosity",     MenuItemType::LightgunsBoostLuminosity },
 };
 
 MenuItemType MenuConverters::ItemFromString(const String& type)
