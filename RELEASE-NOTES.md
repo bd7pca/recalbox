@@ -149,6 +149,7 @@ as release notes for end user on a Recalbox upgrade.
 - Fix tate filtering
 - Fix non-working overlays in demo mode
 - Fix go to game from search and gameclip
+- Fix user overlays prevents games from working on 4/3 screen (for handled cases with dock)
 
 ### Bumps
 - Bump retroarch to 1.19.1
