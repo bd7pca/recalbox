@@ -1,0 +1,36 @@
+#!/bin/bash
+#
+# Retroflag Gpi Case 2 dock management
+# Take care of
+# * unset in-case pad when HDMI connected
+# * audio switching between in-case and HDMI
+
+start() {
+  local theme
+  theme="$(recalbox_settings  -command load -key emulationstation.theme.folder -default recalbox-goa2)"
+
+  if grep -q -E '^connected' /sys/class/drm/card?-HDMI-A-*/status; then
+    # change ES theme
+    if [ "$theme" = "recalbox-goa2" ]; then
+      recalbox_settings -command save -key emulationstation.theme.folder -value recalbox-next
+    fi
+
+    # unmap in-case pad in xpad
+      echo "1-1.3:1.0" > /sys/bus/usb/drivers/xpad/unbind
+
+    # unset in-case audio output
+    recalbox_settings -command save -key audio.device -value 'alsa_card.platform-fef00700.hdmi:hdmi-output-0:output:hdmi-stereo' 
+
+  else
+    # keep LCD enable change ES theme
+    if [ "$theme" = "recalbox-next" ]; then
+      recalbox_settings -command save -key emulationstation.theme.folder -value recalbox-goa2
+    fi
+
+    # force in-case audio output
+    recalbox_settings -command save -key audio.device -value 'mono'
+
+  fi
+}
+
+start
