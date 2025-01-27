@@ -122,6 +122,7 @@ as release notes for end user on a Recalbox upgrade.
 - Fix webmanager on Raspberry Pi 3
 - Remove the keyboard layout option for pi5 as the option is not applied
 - Fix rg353m v2 support
+- Fix user overlays prevents games from working on 4/3 screen (for handled cases with dock)
 
 ### Bumps
 - Bump retroarch to 1.19.1
