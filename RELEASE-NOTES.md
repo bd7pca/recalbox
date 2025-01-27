@@ -41,9 +41,10 @@ as release notes for end user on a Recalbox upgrade.
 - Add new port Openlara (port of Tomb Raider)
 - Add new port Julius (port of Caesar III)
 - Add new port Corsix-TH (port of Theme Hospital)
+- Add AppleWin libretro core in Apple II system
 
 ### Improvements
-- Add gamelist decoration on the right side: regions flags, genre & players
+- Add gamelist decoration on the right side: regions flags, genre, players & support number
 - Add sort by playing time & sort by regions
 - Remove overscan option in frontend
 - Add automatic multitap support on snes
