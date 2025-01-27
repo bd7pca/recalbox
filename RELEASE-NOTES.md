@@ -22,10 +22,6 @@ as release notes for end user on a Recalbox upgrade.
 - Add NetPlay support for cores libretro-gpsp and libretro-dosbox-pure
 
 ### Improvements
-- Add script for support of Retroflag GPI Case 2 (at boot only) 
-  - unset in-case pad when HDMI is connected
-  - audio switching between in-case and HDMI
-  - Switch to recalbox-next theme when docked
 - Add gamelist decoration on the right side: regions flags, genre & players
 - Add sort by playing time & sort by regions
 - Remove overscan option in frontend
@@ -49,6 +45,7 @@ as release notes for end user on a Recalbox upgrade.
 - Fix hidden and/or empty being shown after some user operations
 - Fix user selected ratio per game
 - Fix Supermodel config and configgen files (Thanks AxelR !)
+- Fix disable user overlays on 4/3 screen to prevent bugs and allow their use on handled cases with dock
 
 ### Bumps
 - Bump retroarch to 1.19.1
