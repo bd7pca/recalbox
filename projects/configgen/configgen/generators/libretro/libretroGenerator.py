@@ -71,37 +71,38 @@ class LibretroGenerator(Generator):
         # Overlays are applied only when we are not in wide core
         else:
             # User overlays
-            overlayFile = "{}/{}/.overlay.cfg".format(recalboxFiles.OVERLAYS, system.Name)
-            if os.path.isfile(overlayFile):
-                # System global configuration
-                configs.append(overlayFile)
-            else:
-                overlayFile = "{}/.overlay.cfg".format(recalboxFiles.OVERLAYS)
-                if os.path.isfile(overlayFile):
-                    # All system global configuration
-                    configs.append(overlayFile)
-            overlayFile = "{}/{}/{}.cfg".format(recalboxFiles.OVERLAYS, system.Name, romName)
-            if os.path.isfile(overlayFile):
-                # Rom file overlay
-                configs.append(overlayFile)
-            else:
-                overlayFile = "{}/{}/{}.cfg".format(recalboxFiles.OVERLAYS, system.Name, system.Name)
-                if os.path.isfile(overlayFile):
-                    # System overlay
-                    configs.append(overlayFile)
-            # No config applied
-            if len(configs) == 0:
-                # The recalbox overlays should be added only if
-                # global.recalboxoverlays=1 or system.recalboxoverlays activated
-                if system.RecalboxOverlays:
-                    # ratio = we can activate when ratio is not 16/9 and 16/10
-                    if system.Ratio not in ["16/9", "16/10"]:
-                        # screen resolution that can support overlays are over 1.5 ratio (as it is float > 1.51)
-                        from configgen.utils.resolutions import ResolutionParser
-                        resolution = ResolutionParser(system.VideoMode)
-                        if resolution.ratio() > 1.51:
-                            defaultOverlayFile = "{}/{}/{}.cfg".format(recalboxFiles.RECALBOX_OVERLAYS, system.Name,
-                                                                       system.Name)
+
+            # ratio = we can activate when ratio is not 16/9 and 16/10
+            if system.Ratio not in ["16/9", "16/10"]:
+                # screen resolution that can support overlays are over 1.5 ratio (as it is float > 1.51)
+                from configgen.utils.resolutions import ResolutionParser
+                resolution = ResolutionParser(system.VideoMode)
+                if resolution.ratio() > 1.51:
+                    # User overlays
+                    overlayFile = "{}/{}/.overlay.cfg".format(recalboxFiles.OVERLAYS, system.Name)
+                    if os.path.isfile(overlayFile):
+                        # System global configuration
+                        configs.append(overlayFile)
+                    else:
+                        overlayFile = "{}/.overlay.cfg".format(recalboxFiles.OVERLAYS)
+                        if os.path.isfile(overlayFile):
+                            # All system global configuration
+                            configs.append(overlayFile)
+                    overlayFile = "{}/{}/{}.cfg".format(recalboxFiles.OVERLAYS, system.Name, romName)
+                    if os.path.isfile(overlayFile):
+                        # Rom file overlay
+                        configs.append(overlayFile)
+                    else:
+                        overlayFile = "{}/{}/{}.cfg".format(recalboxFiles.OVERLAYS, system.Name, system.Name)
+                        if os.path.isfile(overlayFile):
+                            # System overlay
+                            configs.append(overlayFile)
+                    # No config applied
+                    if len(configs) == 0:
+                        # The recalbox overlays should be added only if
+                        # global.recalboxoverlays=1 or system.recalboxoverlays activated
+                        if system.RecalboxOverlays:
+                            defaultOverlayFile = "{}/{}/{}.cfg".format(recalboxFiles.RECALBOX_OVERLAYS, system.Name, system.Name)
                             if os.path.isfile(defaultOverlayFile):
                                 configs.append(defaultOverlayFile)
 
