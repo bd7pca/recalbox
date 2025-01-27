@@ -22,6 +22,10 @@ as release notes for end user on a Recalbox upgrade.
 - Add NetPlay support for cores libretro-gpsp and libretro-dosbox-pure
 
 ### Improvements
+- Add script for support of Retroflag GPI Case 2
+  - unset in-case pad when HDMI is connected
+  - audio switching between in-case and HDMI
+  - Switch to recalbox-next theme when docked
 - Add gamelist decoration on the right side: regions flags, genre & players
 - Add sort by playing time & sort by regions
 - Remove overscan option in frontend
