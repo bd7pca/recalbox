@@ -45,6 +45,7 @@ as release notes for end user on a Recalbox upgrade.
 - Fix hidden and/or empty being shown after some user operations
 - Fix user selected ratio per game
 - Fix Supermodel config and configgen files (Thanks AxelR !)
+- Fix disable user overlays on 4/3 screen to prevent bugs and allow their use on handled cases with dock
 
 ### Bumps
 - Bump retroarch to 1.19.1
