@@ -95,6 +95,7 @@ class Install(InstallBase):
                     self.BASE_SOURCE_FOLDER + 'assets/gpi2-retroarch.cfg': '/recalbox/share/.retroarch.cfg',
                     self.BASE_SOURCE_FOLDER + 'assets/es_input.cfg': '/recalbox/share/system/.emulationstation/es_input.cfg',
                     self.BASE_SOURCE_FOLDER + 'assets/gpi2.png': '/recalbox/system/resources/splash/logo-version.png',
+                    self.BASE_SOURCE_FOLDER + 'assets/S15gpi2': '/etc/init.d/S15gpi2',
                 }
                 for source_file, dest_file in files.items():
                     installed_file = shutil.copy(source_file, dest_file)
