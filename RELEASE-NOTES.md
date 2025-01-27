@@ -52,6 +52,11 @@ as release notes for end user on a Recalbox upgrade.
 
 ### Improvements
 - Add gamelist decoration on the right side: regions flags, genre, players, support number & sypport types
+- Add script for support of Retroflag GPI Case 2 (at boot only) 
+  - unset in-case pad when HDMI is connected
+  - audio switching between in-case and HDMI
+  - Switch to recalbox-next theme when docked
+- Add gamelist decoration on the right side: regions flags, genre & players
 - Add sort by playing time & sort by regions
 - Remove overscan option in frontend
 - Add automatic multitap support on snes
