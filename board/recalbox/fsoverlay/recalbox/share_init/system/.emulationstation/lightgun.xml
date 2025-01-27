@@ -1049,6 +1049,7 @@
       <game name="turkeyhuntingusav10" tested="true" />
       <game name="zeropoint" tested="true" />
       <game name="zeropoint2" tested="true" />
+      <game name="luckywild" tested="true" />
     </gameList>
     <gameList>
       <emulatorOptions filter="libretro">
