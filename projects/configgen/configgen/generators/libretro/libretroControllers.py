@@ -1,6 +1,7 @@
 #!/usr/bin/env python
 from typing import Dict, List
 
+from configgen import recalboxFiles
 from configgen.Emulator import Emulator
 from configgen.controllers.JammaLayout import JammaLayout
 from configgen.controllers.controller import Controller, InputItem, ControllerPerPlayer
@@ -175,10 +176,11 @@ class LibretroControllers:
         InputItem.ItemStart : 'start',
         InputItem.ItemSelect: 'select'
     }
-    def __init__(self, system: Emulator, recalboxOptions: keyValueSettings, settings: keyValueSettings, controllers: ControllerPerPlayer, nodefaultkeymap: bool):
+    def __init__(self, system: Emulator, recalboxOptions: keyValueSettings, retroarchConfig: keyValueSettings, coreSettings: keyValueSettings, controllers: ControllerPerPlayer, nodefaultkeymap: bool):
         self.system: Emulator = system
         self.recalboxOptions: keyValueSettings = recalboxOptions
-        self.settings: keyValueSettings = settings
+        self.settings: keyValueSettings = retroarchConfig
+        self.coreSettings: keyValueSettings = coreSettings
         self.controllers: ControllerPerPlayer = controllers
         self.nodefaultkeymap: bool = nodefaultkeymap
         self.retroarchspecials: Dict[int, str] = dict(LibretroControllers.retroarchspecialsnomenu)
@@ -201,16 +203,44 @@ class LibretroControllers:
             else:
                 self.button_mapping[controllers[player].UdevIndex] = self._MapUdevControllerButtons(controllers[player])
 
+    # Define the libretro device type corresponding to the libretro cores, when needed.
+    # Not a list but a dict to start from 1 as controllers
+    CORE_TO_PLAYER_DEVICE: Dict[int, Dict[str, int]] = {
+        1: {
+            'cap32': 513,
+            '81': 257,
+            'fuse': 513,
+            'atari800': 513
+        },
+        2: {
+            'fuse': 513,
+            'atari800': 513,
+            '81': 259,
+        },
+        3: {
+            'fuse': 259,
+        }
+    }
+
     # Fill controllers configuration
-    def fillControllersConfiguration(self, system:Emulator) -> keyValueSettings:
+    def fillControllersConfiguration(self) -> keyValueSettings:
         inputDriver: str = self.recalboxOptions.getString("global.inputdriver", self.recalboxOptions.getString(self.system.Name + ".inputdriver", 'auto'))
 
         # Cleanup all
         self.cleanUpControllers()
 
+        remapConfig = keyValueSettings(recalboxFiles.retroarchRemapCommon, True)
+        remapConfig.loadFile(True)
+        remapConfig.clear()
+
         # Build configurations
         for player in self.controllers:
-            self.buildController(self.controllers[player], player, system)
+            self.buildController(self.controllers[player], player, self.system, remapConfig)
+
+        # Snes9x and snes9x2010 remap specific
+        if len(self.controllers) > 2 and (self.system.Core == 'snes9x' or self.system.Core == 'snes9x2010'):
+            remapConfig.setInt("input_libretro_device_p2", 257)
+        remapConfig.saveFile()
 
         # Set Hotkey
         self.setHotKey()
@@ -290,12 +320,10 @@ class LibretroControllers:
 
 
     # Write a configuration for a specified controller
-    def buildController(self, controller: Controller, playerIndex: int, system: Emulator):
+    def buildController(self, controller: Controller, playerIndex: int, system: Emulator, remapConfig: keyValueSettings):
         settings = self.settings
 
         is_jamma = controller.DeviceName.startswith("JammaController")
-        if is_jamma:
-            settings.setString("input_libretro_device_p{}".format(controller.PlayerIndex), system.JammaLayoutP2.toRetroarchDeviceType(system.Name) if playerIndex == 2 else system.JammaLayoutP1.toRetroarchDeviceType(system.Name) )
 
         if self.getInputDriver == "sdl2":
             inputIndex = controller.SdlIndex
@@ -376,14 +404,87 @@ class LibretroControllers:
 
         # Assign pad to player
         settings.setInt("input_player{}_joypad_index".format(playerIndex), inputIndex)
-        settings.setInt("input_player{}_analog_dpad_mode".format(playerIndex), self.getAnalogMode(controller, system))
 
         # Specific configuration for Nintendo Switch N64 Controller
         if controller.DeviceName == 'Nintendo Switch N64 Controller':
-            settings.setString("input_player{}_r_x_plus_btn".format(playerIndex), '"9"');
-            settings.setString("input_player{}_r_x_minus_btn".format(playerIndex), '"2"');
-            settings.setString("input_player{}_r_y_plus_btn".format(playerIndex), '"8"');
-            settings.setString("input_player{}_r_y_minus_btn".format(playerIndex), '"3"');
+            settings.setString("input_player{}_r_x_plus_btn".format(playerIndex), '"9"')
+            settings.setString("input_player{}_r_x_minus_btn".format(playerIndex), '"2"')
+            settings.setString("input_player{}_r_y_plus_btn".format(playerIndex), '"8"')
+            settings.setString("input_player{}_r_y_minus_btn".format(playerIndex), '"3"')
+
+        # remap config
+        remapConfig.setInt("input_libretro_device_p{}".format(playerIndex), 1)
+        remapConfig.setString("input_player{}_analog_dpad_mode".format(playerIndex),
+                              '"{}"'.format(self.getAnalogMode(controller, system)))
+        remapConfig.setString("input_remap_port_p{}".format(playerIndex), '"{}"'.format(playerIndex-1))
+
+        if is_jamma:
+            remapConfig.setString("input_libretro_device_p{}".format(playerIndex), system.JammaLayoutP2.toRetroarchDeviceType(system.Name) if playerIndex == 2 else system.JammaLayoutP1.toRetroarchDeviceType(system.Name) )
+        else:
+            if system.Core in self.CORE_TO_PLAYER_DEVICE[playerIndex]:
+                remapConfig.setInt("input_libretro_device_p{}".format(playerIndex),
+                   self.CORE_TO_PLAYER_DEVICE[playerIndex][system.Core])
+            # Rumble
+            if not is_jamma:
+                rumbleRemapConfig = {
+                    "pcsx_rearmed": [ '517', '1'],
+                    "mednafen_psx_hw": ['517', '1'],
+                    "mednafen_psx":[ '517', '1'],
+                    "swanstation": [ '261', '1']
+                }
+
+                rumbleCoreConfig = {
+                    "dolphin":
+                        [
+                            {"dolphin_enable_rumble": '"enabled"'},
+                            {"dolphin_enable_rumble": '"disabled"'}
+                        ],
+                    "flycast":
+                        [
+                            {"reicast_enable_purupuru": '"enabled"'},
+                            {"reicast_enable_purupuru": '"disabled"'}
+                        ],
+                    "flycast-next":
+                        [
+                            {"reicast_enable_purupuru": '"enabled"'},
+                            {"reicast_enable_purupuru": '"disabled"'}
+                        ],
+                    "mupen64plus_next":
+                        [
+                            {"mupen64plus-pak1": '"rumble"'},
+                            {"mupen64plus-pak1": '"memory"'}
+                        ],
+                    "parallel_n64":
+                        [
+                            {"parallel-n64-pak1": '"rumble"'},
+                            {"parallel-n64-pak1": '"memory"'}
+                        ],
+                    "pcsx_rearmed":
+                        [
+                            {"pcsx_rearmed_vibration": '"enabled"'},
+                            {"pcsx_rearmed_vibration": '"disabled"'}
+                        ],
+                    "pcsx2":
+                        [
+                            {"pcsx2_rumble_enable": '"enabled"'},
+                            {"pcsx2_rumble_enable": '"disabled"'}
+                        ],
+                    "swanstation":
+                        [
+                            {"swanstation_Controller_EnableRumble": '"true"'},
+                            {"swanstation_Controller_EnableRumble": '"false"'}
+                        ]
+                }
+
+                if system.Core in rumbleRemapConfig:
+                    remapConfig.setInt("input_libretro_device_p{}".format(playerIndex),
+                                       rumbleRemapConfig[system.Core][0 if system.Rumble else 1])
+
+                if system.Core in rumbleCoreConfig:
+                    for config in rumbleCoreConfig[system.Core][0 if system.Rumble else 1].items():
+                        self.coreSettings.setString(config[0], config[1])
+
+
 
     @staticmethod
     def _MapSdl2ControllerButtons(controller: Controller) -> dict:
