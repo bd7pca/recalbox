@@ -598,9 +598,6 @@ class LibretroGenerator(Generator):
 
         retroarchConfig.saveFile()
 
-        # Create remap file
-        LibretroGenerator.createRemapConfig(system, rom, retroarchConfig)
-
         commandArgs = configuration.getCommandLineArguments(retroarchConfig, coreConfig)
 
         return configuration.getRetroarchConfigurationFileName(), \

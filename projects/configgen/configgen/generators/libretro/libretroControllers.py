@@ -1,6 +1,7 @@
 #!/usr/bin/env python
 from typing import Dict, List
 
+from configgen import recalboxFiles
 from configgen.Emulator import Emulator
 from configgen.controllers.JammaLayout import JammaLayout
 from configgen.controllers.controller import Controller, InputItem, ControllerPerPlayer
@@ -201,6 +202,25 @@ class LibretroControllers:
             else:
                 self.button_mapping[controllers[player].UdevIndex] = self._MapUdevControllerButtons(controllers[player])
 
+    # Define the libretro device type corresponding to the libretro cores, when needed.
+    # Not a list but a dict to start from 1 as controllers
+    CORE_TO_PLAYER_DEVICE: Dict[int, Dict[str, int]] = {
+        1: {
+            'cap32': 513,
+            '81': 257,
+            'fuse': 513,
+            'atari800': 513
+        },
+        2: {
+            'fuse': 513,
+            'atari800': 513,
+            '81': 259,
+        },
+        3: {
+            'fuse': 259,
+        }
+    }
+
     # Fill controllers configuration
     def fillControllersConfiguration(self, system:Emulator) -> keyValueSettings:
         inputDriver: str = self.recalboxOptions.getString("global.inputdriver", self.recalboxOptions.getString(self.system.Name + ".inputdriver", 'auto'))
@@ -208,9 +228,18 @@ class LibretroControllers:
         # Cleanup all
         self.cleanUpControllers()
 
+        remapConfig = keyValueSettings(recalboxFiles.retroarchRemapCommon, True)
+        remapConfig.loadFile(True)
+        remapConfig.clear()
+
         # Build configurations
         for player in self.controllers:
-            self.buildController(self.controllers[player], player, system)
+            self.buildController(self.controllers[player], player, system, remapConfig)
+
+        # Snes9x and snes9x2010 cases
+        if len(self.controllers) > 2 and (self.system.Core == 'snes9x' or self.system.Core == 'snes9x2010'):
+            remapConfig.setInt("input_libretro_device_p2", 257)
+        remapConfig.saveFile()
 
         # Set Hotkey
         self.setHotKey()
@@ -290,7 +319,7 @@ class LibretroControllers:
 
 
     # Write a configuration for a specified controller
-    def buildController(self, controller: Controller, playerIndex: int, system: Emulator):
+    def buildController(self, controller: Controller, playerIndex: int, system: Emulator, remapConfig: keyValueSettings):
         settings = self.settings
 
         is_jamma = controller.DeviceName.startswith("JammaController")
@@ -376,14 +405,21 @@ class LibretroControllers:
 
         # Assign pad to player
         settings.setInt("input_player{}_joypad_index".format(playerIndex), inputIndex)
-        settings.setInt("input_player{}_analog_dpad_mode".format(playerIndex), self.getAnalogMode(controller, system))
 
         # Specific configuration for Nintendo Switch N64 Controller
         if controller.DeviceName == 'Nintendo Switch N64 Controller':
-            settings.setString("input_player{}_r_x_plus_btn".format(playerIndex), '"9"');
-            settings.setString("input_player{}_r_x_minus_btn".format(playerIndex), '"2"');
-            settings.setString("input_player{}_r_y_plus_btn".format(playerIndex), '"8"');
-            settings.setString("input_player{}_r_y_minus_btn".format(playerIndex), '"3"');
+            settings.setString("input_player{}_r_x_plus_btn".format(playerIndex), '"9"')
+            settings.setString("input_player{}_r_x_minus_btn".format(playerIndex), '"2"')
+            settings.setString("input_player{}_r_y_plus_btn".format(playerIndex), '"8"')
+            settings.setString("input_player{}_r_y_minus_btn".format(playerIndex), '"3"')
+
+        # remap config
+        remapConfig.setInt("input_libretro_device_p{}".format(playerIndex), 1)
+        remapConfig.setString("input_player{}_analog_dpad_mode".format(playerIndex),
+                              '"{}"'.format(self.getAnalogMode(controller, system)))
+        remapConfig.setString("input_remap_port_p{}".format(playerIndex), '"{}"'.format(playerIndex-1))
+        if system.Core in self.CORE_TO_PLAYER_DEVICE[playerIndex]:
+            remapConfig.setInt("input_libretro_device_p{}".format(playerIndex), self.CORE_TO_PLAYER_DEVICE[playerIndex][system.Core])
 
     @staticmethod
     def _MapSdl2ControllerButtons(controller: Controller) -> dict:
