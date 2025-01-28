@@ -8,6 +8,7 @@ as release notes for end user on a Recalbox upgrade.
 
 ### Hardware
 - Add RPi5 2GB support
+- Add 64Pi Case support
 
 ### News
 - Add original xbox emulator (xemu)
@@ -41,6 +42,7 @@ as release notes for end user on a Recalbox upgrade.
 - Improved removable/internal disk support (SATA/NVME, USB, MMC).
   - better network share naming
   - all external storages are now shared on the network (was only first USB key before)
+- Force analog mode on Naomi, Naomi GD and Naomi 2
 
 ### Fixes
 - Fix hidden and/or empty being shown after some user operations

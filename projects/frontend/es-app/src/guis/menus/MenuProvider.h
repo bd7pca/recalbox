@@ -16,6 +16,7 @@
 #include <guis/menus/MenuBuilder.h>
 #include <Upgrade.h>
 #include <hardware/Overclocking.h>
+#include <hardware/Case.h>
 
 class MenuProvider : public StaticLifeCycleControler<MenuProvider>
                    // Sync/delayed message
@@ -230,6 +231,8 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
     static const SelectorEntry<String>::List& GetSuperRezEntries();
     //! Get CRT's scanline list
     static const SelectorEntry<CrtScanlines>::List& GetScanlinesEntries();
+    //! Get Cases list
+    SelectorEntry<String>::List GetCasesEntries();
 
     //! Format system name with emulator/core
     String SystemNameWithEmulator(const SystemData* system);

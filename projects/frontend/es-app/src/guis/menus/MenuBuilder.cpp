@@ -168,6 +168,7 @@ bool MenuBuilder::EvaluateIdentifier(const String& identifier)
   if (identifier == "brightness"  ) return Board::Instance().HasBrightnessSupport();
   if (identifier == "handheld"    ) return Board::Instance().IsHandheldSystem();
   if (identifier == "homesystem"  ) return Board::Instance().IsHomeSystem();
+  if (identifier == "case"        ) return Case::SupportedManualCases().empty();
 
   { LOGT(LogDebug) << "[Theme] Unknown identifier " << identifier << ". False evaluation assumed."; }
   return false;
@@ -534,6 +535,7 @@ void MenuBuilder::AddItem(const ItemDefinition& item)
     case MenuItemType::CrtReducedLantency: { AddSwitch(item, mConf.GetGlobalReduceLatency(), false); break; }
     case MenuItemType::CrtRunAhead: { AddSwitch(item, mConf.GetGlobalRunAhead(), false); break; }
     case MenuItemType::CrtScreenCalibration: { AddAction(item, _("CALIBRATE"), true, false); break; }
+    case MenuItemType::Case: { AddList<String>(item, mProvider.GetCasesEntries(), Case::CurrentCase().ShortName(), String::Empty, false); break; }
     case MenuItemType::_Error_:
     default: { LOG(LogFatal) << "[MenuProvider] Cannot create menu item: " << (int)item.Type(); break; }
   }

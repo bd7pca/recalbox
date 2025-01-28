@@ -230,6 +230,7 @@ enum class MenuItemType
   CrtReducedLantency,
   CrtRunAhead,
   CrtScreenCalibration,
+  Case,
 };
 
 class MenuConverters

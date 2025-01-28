@@ -230,6 +230,7 @@ static const HashMap<String, MenuItemType> sStringToItemType
   { "CrtReducedLantency",           MenuItemType::CrtReducedLantency },
   { "CrtRunAhead",                  MenuItemType::CrtRunAhead },
   { "CrtScreenCalibration",         MenuItemType::CrtScreenCalibration },
+  { "Case",                         MenuItemType::Case },
 };
 
 MenuItemType MenuConverters::ItemFromString(const String& type)

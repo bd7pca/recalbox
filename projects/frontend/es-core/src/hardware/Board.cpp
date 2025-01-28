@@ -353,6 +353,7 @@ bool Board::IsHandheldSystem() const
     case Case::CaseModel::ArgonOne:
     case Case::CaseModel::RaspberryPiTouchDisplay:
     case Case::CaseModel::RecalboxRGBDualOrRGBHat:
+    case Case::CaseModel::SixtyFourPiCase:
     case Case::CaseModel::None:
     default: break;
   }
