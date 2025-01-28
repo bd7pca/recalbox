@@ -46,6 +46,7 @@ void ThemeSupport::InitializeStatics()
       case ThemePropertyName::IconArcade:
       case ThemePropertyName::IconB: sArray[i] = ThemePropertyType::Path; break;
       case ThemePropertyName::IconColor: sArray[i] = ThemePropertyType::Color; break;
+      case ThemePropertyName::IconBios:
       case ThemePropertyName::IconControllers:
       case ThemePropertyName::IconDownload:
       case ThemePropertyName::IconFastShutdown:
@@ -54,6 +55,7 @@ void ThemeSupport::InitializeStatics()
       case ThemePropertyName::IconL:
       case ThemePropertyName::IconLeftRight:
       case ThemePropertyName::IconLicense:
+      case ThemePropertyName::IconLists:
       case ThemePropertyName::IconNetwork:
       case ThemePropertyName::IconQuit:
       case ThemePropertyName::IconR:
@@ -390,6 +392,8 @@ HashMap<ThemeElementType, ThemePropertyNameBits>& ThemeSupport::ElementMap()
           ThemePropertyName::IconShutdown,
           ThemePropertyName::IconFastShutdown,
           ThemePropertyName::IconLicense,
+          ThemePropertyName::IconLists,
+          ThemePropertyName::IconBios,
           ThemePropertyName::IconRecalboxRGBDual,
           ThemePropertyName::IconTate,
           ThemePropertyName::IconArcade,
@@ -438,6 +442,16 @@ HashMap<ThemeElementType, ThemePropertyNameBits>& ThemeSupport::ElementMap()
         },
       },
       {
+        ThemeElementType::MenuSection,
+        {
+          ThemePropertyName::FontPath,
+          ThemePropertyName::FontSize,
+          ThemePropertyName::Color,
+          ThemePropertyName::SelectedColor,
+          ThemePropertyName::Alignment,
+        },
+      },
+      {
         ThemeElementType::MenuSize,
         {
           ThemePropertyName::Height,
@@ -471,6 +485,7 @@ HashMap<String, ThemeElementType>& ThemeSupport::ElementType()
     { "menuButton", ThemeElementType::MenuButton },
     { "menuText", ThemeElementType::MenuText },
     { "menuTextSmall", ThemeElementType::MenuTextSmall },
+    { "menuSection", ThemeElementType::MenuSection },
     { "menuSize", ThemeElementType::MenuSize },
   };
 
@@ -509,6 +524,7 @@ HashMap<String, ThemePropertyName>& ThemeSupport::PropertyName()
     { "iconAdvanced", ThemePropertyName::IconAdvanced },
     { "iconArcade", ThemePropertyName::IconArcade },
     { "iconB", ThemePropertyName::IconB },
+    { "iconBios", ThemePropertyName::IconBios },
     { "iconColor", ThemePropertyName::IconColor },
     { "iconControllers", ThemePropertyName::IconControllers },
     { "iconDownload", ThemePropertyName::IconDownload },
@@ -518,6 +534,7 @@ HashMap<String, ThemePropertyName>& ThemeSupport::PropertyName()
     { "iconL", ThemePropertyName::IconL },
     { "iconLeftRight", ThemePropertyName::IconLeftRight },
     { "iconLicense", ThemePropertyName::IconLicense },
+    { "iconList", ThemePropertyName::IconLists },
     { "iconNetwork", ThemePropertyName::IconNetwork },
     { "iconQuit", ThemePropertyName::IconQuit },
     { "iconR", ThemePropertyName::IconR },
@@ -609,6 +626,7 @@ String ThemeSupport::ReversePropertyName(ThemePropertyName name)
     { ThemePropertyName::IconAdvanced, "iconAdvanced" },
     { ThemePropertyName::IconArcade, "iconArcade" },
     { ThemePropertyName::IconB, "iconB" },
+    { ThemePropertyName::IconBios, "iconBios" },
     { ThemePropertyName::IconColor, "iconColor" },
     { ThemePropertyName::IconControllers, "iconControllers" },
     { ThemePropertyName::IconDownload, "iconDownload" },
@@ -618,6 +636,7 @@ String ThemeSupport::ReversePropertyName(ThemePropertyName name)
     { ThemePropertyName::IconL, "iconL" },
     { ThemePropertyName::IconLeftRight, "iconLeftRight" },
     { ThemePropertyName::IconLicense, "iconLicense" },
+    { ThemePropertyName::IconLists, "iconList" },
     { ThemePropertyName::IconNetwork, "iconNetwork" },
     { ThemePropertyName::IconQuit, "iconQuit" },
     { ThemePropertyName::IconR, "iconR" },

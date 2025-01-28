@@ -9,30 +9,56 @@
 #include "hardware/Board.h"
 #include "RootFolders.h"
 #include "StorageDevices.h"
+#include "utils/Files.h"
+#include <recalbox/BootConf.h>
+#include <fcntl.h>
+#include <sys/ioctl.h>
+#include <linux/hdreg.h>
+
+StorageDevices::StorageDevices()
+  : mBootConfiguration(BootConf::Instance())
+  , mShareInRAM(false)
+{
+  Initialize();
+}
 
 void StorageDevices::Initialize()
 {
   AnalyseMounts();
-  String current = GetStorageDevice();
+  String current = GetShareDevice();
 
   // Get storage sizes
   DeviceSizeInfo sizeInfos = GetFileSystemInfo();
+
+  // Link to mount point
+  HashMap<String, String> mountPointLinks;
+  HashMap<String, bool> readOnlyLinks;
+  for(const String& line : GetMountedDeviceList())
+  {
+    String::List chunks = line.Split(' ', true);
+    if (chunks.size() >= 3)
+      mountPointLinks[chunks[0]] = chunks[2];
+    readOnlyLinks[chunks[0]] = false;
+    if (chunks.size() >= 6)
+      for(const String& option : chunks[5].ToTrim("()").Split(','))
+        if (option == "ro") readOnlyLinks[chunks[0]] = true;
+  }
 
   // Ram?
   if (mShareInRAM)
   {
     current = "RAM";
-    mDevices.push_back(Device(Types::Ram, "SHARE",  sInMemory, "RECALBOX", "tmpfs",_("In Memory!")+ " \u26a0", true, sizeInfos));
+    mShareDevices.push_back(Device(Types::Ram, "SHARE", "/recalbox/share", sInMemory, "RECALBOX", "tmpfs", _("In Memory!") + " \u26a0", true, sizeInfos, readOnlyLinks["/recalbox/share"]));
     { LOG(LogWarning) << "[Storage] Share is stored in memory!"; }
   }
 
   // Add Internal
-  mDevices.push_back(Device(Types::Internal, "SHARE",  sInternal, "RECALBOX", "exfat",_("Internal Share Partition"), current == sInternal, sizeInfos));
+  mShareDevices.push_back(Device(Types::Internal, "SHARE", "/recalbox/share", sInternal, "RECALBOX", "exfat", _("Internal Share Partition"), current == sInternal, sizeInfos, readOnlyLinks["/recalbox/share"]));
 
   // Network
   if (mBootConfiguration.HasKeyStartingWith("sharenetwork_") || mBootConfiguration.AsString("sharedevice") == "NETWORK")
   {
-    mDevices.push_back(Device(Types::Internal, "", sNetwork, "", "", _("Network Share"), current == sNetwork, sizeInfos));
+    mShareDevices.push_back(Device(Types::Internal, "", "/recalbox/share", sNetwork, "", "", _("Network Share"), current == sNetwork, sizeInfos, readOnlyLinks["/recalbox/share"]));
     { LOG(LogDebug) << "[Storage] Network share configuration detected"; }
   }
 
@@ -43,7 +69,7 @@ void StorageDevices::Initialize()
 
   // Any external
   if (mBootConfiguration.AsString("sharedevice") == "ANYEXTERNAL") {
-    mDevices.push_back(Device(Types::Internal, "",  sAnyExternal, "", "",_("Any External Device").Append(_(" (Deprecated)")), current == sAnyExternal, sizeInfos));
+    mShareDevices.push_back(Device(Types::Internal, "", "/recalbox/share", sAnyExternal, "", "", _("Any External Device").Append(" (").Append(_("Deprecated")).Append(')'), current == sAnyExternal, sizeInfos, readOnlyLinks["/recalbox/share"]));
     { LOG(LogDebug) << "[Storage] Any external share configuration detected"; }
   }
 
@@ -53,24 +79,37 @@ void StorageDevices::Initialize()
   for(const String& line : GetRawDeviceList())
     if (line.Extract(':', devicePath, propertyLine, true))
     {
-      // Avoid boot device partitions
-      if (devicePath.StartsWith(mBootRoot)) continue;
-
-      // Extract device properties
       PropertyMap properties = ExtractProperties(propertyLine);
       String uuid = "DEV " + properties.get_or_return_default("UUID");
       String label = properties.get_or_return_default("LABEL");
-      if (label.empty()) label = "Unnamed";
       String filesystem = properties.get_or_return_default("TYPE");
       if (filesystem.empty()) filesystem = "fs?";
-      String displayable = _("Device %d - %l (%f)");
-      displayable.Replace("%d", Path(devicePath).Filename())
-                 .Replace("%l", label)
-                 .Replace("%f", filesystem);
+      String displayable = LookupName(devicePath);
+      String mountPoint;
+      if (String* mp = mountPointLinks.try_get(devicePath); mp != nullptr) mountPoint = *mp;
 
-      // Store
-      mDevices.push_back(Device(Types::External, devicePath, uuid, label, filesystem, displayable, current == uuid, sizeInfos));
-      { LOG(LogDebug) << "[Storage] External storage: " << devicePath << ' ' << uuid << " \"" << label << "\" " << filesystem; }
+      // --------- Storage device
+      if (!devicePath.StartsWith(mBootRoot) || label == "SHARE")
+      {
+        if (devicePath.StartsWith(mBootRoot) && label == "SHARE") displayable = "ORIGINAL SHARE";
+        // Store
+        mStorageDevices.push_back(Device(Types::External, devicePath, mountPoint, uuid, label, filesystem, displayable, current == uuid, sizeInfos, readOnlyLinks[devicePath]));
+        { LOG(LogDebug) << "[Storage] External storage: " << devicePath << ' ' << uuid << " \"" << label << "\" " << filesystem; }
+      }
+
+      // --------- Share devices
+      if (!devicePath.StartsWith(mBootRoot))
+      {
+        // Extract device properties
+        if (displayable.empty())
+        {
+          displayable = _("Device %d - %l (%f)");
+          displayable.Replace("%d", Path(devicePath).Filename()).Replace("%l", label).Replace("%f", filesystem);
+        }
+        // Store
+        mShareDevices.push_back(Device(Types::External, devicePath, mountPoint, uuid, label, filesystem, displayable, current == uuid, sizeInfos, readOnlyLinks[devicePath]));
+        { LOG(LogDebug) << "[Storage] External share: " << devicePath << ' ' << uuid << " \"" << label << "\" " << filesystem; }
+      }
     }
 }
 
@@ -131,13 +170,13 @@ StorageDevices::PropertyMap StorageDevices::ExtractProperties(const String& prop
   return map;
 }
 
-void StorageDevices::SetStorageDevice(const StorageDevices::Device& device)
+void StorageDevices::SetShareDevice(const Device& device)
 {
   mBootConfiguration.SetString(sShareDevice, device.UUID);
   mBootConfiguration.Save();
 }
 
-String StorageDevices::GetStorageDevice()
+String StorageDevices::GetShareDevice()
 {
   return mBootConfiguration.AsString(sShareDevice, sInternal);
 }
@@ -160,3 +199,25 @@ void StorageDevices::AnalyseMounts()
   { LOG(LogDebug) << "[Storage] BootRoot: " << mBootRoot << " - Is In Ram: " << mShareInRAM; }
 }
 
+String StorageDevices::LookupName(const String& originalPath)
+{
+  int partition = -1;
+  String device = Path(originalPath).Filename();
+  if (int l = device.Count() - 1; l > 1 && device[l - 1] == 'p' && device[l] >= '0' && device[l] <= '9')
+  {
+    partition = device[l] - 0x30;
+    device.Delete(l - 1, 2);
+  }
+
+  Path base = Path(String("/sys/block/").Append(device).Append("/device"));
+  String result = Files::LoadFile(base / "vendor").Trim();
+  if (!result.empty()) result.Append(' ');
+  result.Append(Files::LoadFile(base / "model").Trim());
+  if (!result.empty()) result.Append(' ');
+  result.Append(Files::LoadFile(base / "name").Trim());
+
+  if (!result.Trim().empty() && partition >= 0)
+    result.Append(", part. #").Append(partition);
+
+  return result;
+}

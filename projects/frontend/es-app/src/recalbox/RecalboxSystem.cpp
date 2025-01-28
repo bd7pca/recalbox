@@ -57,35 +57,6 @@ unsigned long RecalboxSystem::getFreeSpaceGB(const String& mountpoint)
   return (unsigned long)(getFreeSpace(mountpoint) >> 30);
 }
 
-String RecalboxSystem::getFreeSpaceInfo()
-{
-  String sharePart = sSharePath;
-  String result = "N/A";
-  if (!sharePart.empty())
-  {
-    const char* fnPath = sharePart.c_str();
-    struct statvfs fiData {};
-    if ((statvfs(fnPath, &fiData)) < 0)
-    {
-      result += " (SYSTEM ERROR)";
-    }
-    else
-    {
-      long long total = ((long long)fiData.f_blocks * (long long)fiData.f_bsize);
-      long long free = ((long long)fiData.f_bfree * (long long)fiData.f_bsize);
-      if (total != 0)
-      {
-        long long used = total - free;
-        int percent = (int)(used * 100 / total);
-        result = Sizes(used).ToHumanSize().Append('/').Append(Sizes(total).ToHumanSize()).Append(" (").Append(percent).Append("%)");
-      }
-    }
-  }
-  else result += " (NO PARTITION)";
-
-  return result;
-}
-
 bool RecalboxSystem::isFreeSpaceUnderLimit(long long size)
 {
   return size < GetMinimumFreeSpaceOnSharePartition();
@@ -114,66 +85,6 @@ std::vector<String> RecalboxSystem::getAvailableWiFiSSID(bool activatedWifi)
   return result;
 }
 
-bool RecalboxSystem::setOverscan(bool enable)
-{
-  String cmd(sConfigScript);
-  cmd += " overscan";
-  cmd += enable ? " enable" : " disable";
-  { LOG(LogInfo) << "[System] Launching " << cmd; }
-  if (system(cmd.c_str()) != 0)
-  {
-    { LOG(LogWarning) << "[System] Error executing " << cmd; }
-    return false;
-  }
-  else
-  {
-    { LOG(LogInfo) << "[System] Overscan set to : " << enable; }
-    return true;
-  }
-
-}
-
-bool RecalboxSystem::setOverclock(const String& mode)
-{
-  if (!mode.empty())
-  {
-    String cmd(sConfigScript);
-    cmd += " overclock";
-    cmd += ' ';
-    cmd += mode;
-    { LOG(LogInfo) << "[System] Launching " << cmd; }
-    if (system(cmd.c_str()) != 0)
-    {
-      { LOG(LogWarning) << "[System] Error executing " << cmd; }
-      return false;
-    }
-    else
-    {
-      { LOG(LogInfo) << "[System] Overclocking set to " << mode; }
-      return true;
-    }
-  }
-
-  return false;
-}
-
-bool RecalboxSystem::backupRecalboxConf()
-{
-  String cmd(sConfigScript);
-  cmd += " configbackup";
-  { LOG(LogInfo) << "[System] Launching " << cmd; }
-  if (system(cmd.c_str()) == 0)
-  {
-    { LOG(LogInfo) << "[System] recalbox.conf backup'ed successfully"; }
-    return true;
-  }
-  else
-  {
-    { LOG(LogInfo) << "[System] recalbox.conf backup failed"; }
-    return false;
-  }
-}
-
 bool RecalboxSystem::enableWifi(String ssid, String key)
 {
   ssid.Replace('"', "\\\"");
@@ -186,11 +97,8 @@ bool RecalboxSystem::enableWifi(String ssid, String key)
     { LOG(LogInfo) << "[System] Wifi enabled "; }
     return true;
   }
-  else
-  {
-    { LOG(LogInfo) << "[System] Cannot enable wifi "; }
-    return false;
-  }
+  { LOG(LogInfo) << "[System] Cannot enable wifi "; }
+  return false;
 }
 
 bool RecalboxSystem::disableWifi()
@@ -203,11 +111,8 @@ bool RecalboxSystem::disableWifi()
     { LOG(LogInfo) << "[System] Wifi disabled "; }
     return true;
   }
-  else
-  {
-    { LOG(LogInfo) << "[System] Cannot disable wifi "; }
-    return false;
-  }
+  { LOG(LogInfo) << "[System] Cannot disable wifi "; }
+  return false;
 }
 
 bool RecalboxSystem::getWifiWps()
@@ -287,8 +192,8 @@ bool RecalboxSystem::getIpV4WirelessAddress(String& result)
           result = String(addressBuffer);
           freeifaddrs(ifAddrStruct);
           return true;
-        }else
-          { LOG(LogDebug) << "[Network] Skip IPv4 found for interface " << ifa->ifa_name << " : " << addressBuffer; }
+        }
+        { LOG(LogDebug) << "[Network] Skip IPv4 found for interface " << ifa->ifa_name << " : " << addressBuffer; }
       }
 
   if (ifAddrStruct != nullptr) freeifaddrs(ifAddrStruct);
@@ -338,8 +243,8 @@ bool RecalboxSystem::getIpV6WirelessAddress(String& result)
           result = String(addressBuffer);
           freeifaddrs(ifAddrStruct);
           return true;
-        }else
-          { LOG(LogDebug) << "[Network] Skip IPv6 found for interface " << ifa->ifa_name << " : " << addressBuffer; }
+        }
+        { LOG(LogDebug) << "[Network] Skip IPv6 found for interface " << ifa->ifa_name << " : " << addressBuffer; }
       }
 
   if (ifAddrStruct != nullptr) freeifaddrs(ifAddrStruct);
@@ -427,37 +332,12 @@ bool RecalboxSystem::pairBluetooth(const String& controller)
   return exitcode == 0;
 }
 
-std::vector<String> RecalboxSystem::getAvailableStorageDevices()
-{
-  return ExecuteSettingsCommand("storage list");
-}
-
-String RecalboxSystem::getCurrentStorage()
-{
-  String::List lines = ExecuteSettingsCommand("storage current");
-  return lines.empty() ? "INTERNAL" : lines[0];
-}
-
-bool RecalboxSystem::setStorage(const String& selected)
-{
-  String cmd(sConfigScript);
-  cmd += " storage " + selected;
-  int exitcode = system(cmd.c_str());
-  return exitcode == 0;
-}
-
 bool RecalboxSystem::forgetBluetoothControllers()
 {
   String cmd(sConfigScript);
   cmd += " forgetBT";
   int exitcode = system(cmd.c_str());
   return exitcode == 0;
-}
-
-String RecalboxSystem::getRootPassword()
-{
-  String::List lines = ExecuteSettingsCommand("getRootPassword");
-  return lines.empty() ? "" : lines[0];
 }
 
 std::pair<String, int> RecalboxSystem::execute(const String& command)
@@ -480,7 +360,7 @@ std::pair<String, int> RecalboxSystem::execute(const String& command)
 
 bool RecalboxSystem::ping()
 {
-  return Upgrade::NetworkReady();
+  return Upgrade::Instance().NetworkReady();
 }
 
 std::pair<String, int> RecalboxSystem::getSDLBatteryInfo()
@@ -540,7 +420,11 @@ bool RecalboxSystem::getSysBatteryInfo(int& charge, int& unicodeIcon)
 
 bool RecalboxSystem::kodiExists()
 {
-  return Path("/usr/bin/kodi").IsFile();
+  #ifdef DEBUG
+    return true;
+  #else
+    return Path("/usr/bin/kodi").IsFile();
+  #endif
 }
 
 bool RecalboxSystem::MakeBootReadOnly()

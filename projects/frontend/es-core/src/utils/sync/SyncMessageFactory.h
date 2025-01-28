@@ -44,10 +44,12 @@ class SyncMessageFactory : public StaticLifeCycleControler<SyncMessageFactory>
         if (mIdentifierToReceivers[i] == nullptr)
         {
           mIdentifierToReceivers(i) = &receiver;
+          { LOG(LogTrace) << "[SyncMessage] Registered ID " << i; }
           return i;
         }
       // Create a new slot
       mIdentifierToReceivers.Add(&receiver);
+      { LOG(LogTrace) << "[SyncMessage] Registered ID " << mIdentifierToReceivers.Count() - 1; }
       return mIdentifierToReceivers.Count() - 1;
     }
 
@@ -60,7 +62,12 @@ class SyncMessageFactory : public StaticLifeCycleControler<SyncMessageFactory>
       Mutex::AutoLock locker(mRegisterLocker);
       // Seek & destroy
       if ((unsigned int)identifier < (unsigned int)mIdentifierToReceivers.Count())
+      {
+        if (mIdentifierToReceivers[identifier] == nullptr)
+        { LOG(LogError) << "[SyncMessage] ID " << identifier << " already unregistered !"; }
         mIdentifierToReceivers(identifier) = nullptr;
+        { LOG(LogTrace) << "[SyncMessage] UNRegistered ID " << identifier; }
+      }
       else
       { LOG(LogDebug) << "[MessageFactory] Error unregistering identifier #" << identifier; }
     }
@@ -69,19 +76,30 @@ class SyncMessageFactory : public StaticLifeCycleControler<SyncMessageFactory>
     void DispatchMessage()
     {
       // Copy pendings into a local list
+      // Message to be dispatched are stored in the reverse order
       mPendingLocker.Lock();
-      Array<UntypedSyncMessage*> pending(std::move(mPendingMessages));
+      Array<UntypedSyncMessage*> pending(mPendingMessages.Count());
+      for(int i = mPendingMessages.Count(); --i >= 0; )
+        if (--mPendingMessages[i]->mFrameDelay < 0)
+        {
+          pending.Add(mPendingMessages[i]);
+          mPendingMessages.Delete(i);
+        }
       mPendingLocker.UnLock();
 
       // Dispatch
       {
         Mutex::AutoLock locker(mRegisterLocker);
-        for(int i = -1; ++i < pending.Count(); )
+        // Run through the pending messages in reverse order so that they are dispatched in original order
+        for(int i = pending.Count(); --i >= 0; )
         {
           UntypedSyncMessage* message = pending[i];
           IUntypedSyncMessageReceiver* receiver = mIdentifierToReceivers[message->mIdentifier];
           if (receiver != nullptr) // In rare cases, sender may have already been destroyed
+          {
+            { LOG(LogTrace) << "[SyncMessage] Message to be sent to receiver registered on ID " << message->mIdentifier; }
             receiver->ReceiveUntypedSyncMessage(*message);
+          }
         }
       }
 
@@ -157,5 +175,5 @@ class SyncMessageFactory : public StaticLifeCycleControler<SyncMessageFactory>
     }
 
     //! Allow sender to use private methods
-    template<IsPod T> friend class SyncMessageSender;
+    template<IsPodMax T> friend class SyncMessageSender;
 };

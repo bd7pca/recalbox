@@ -138,8 +138,16 @@ class SystemHolder:
             "low" : 4,
         }
 
+        __VideoBackendValues: Dict[str, int] = {
+            "unknown": 0,
+            "default": 1,
+            "kms": 2,
+            "x11r7": 3,
+            "wayland": 4,
+        }
+
         def __init__(self, package: str, priority: int, emulator: str, core: str, extensions: str, netplay: bool, softpatching: bool, compatibility: str, speed: str, crtavailable: bool,
-                     arcadefile: str, arcadeignore: str, subfolder: str):
+                     arcadefile: str, arcadeignore: str, subfolder: str, video_backend: str):
             self.__package: str = package
             self.__priority: int = priority
             self.__emulator: str = emulator
@@ -154,6 +162,9 @@ class SystemHolder:
             self.__crtavailable: bool = crtavailable
             self.__arcade = SystemHolder.Core.ArcadeProperties(arcadefile, arcadeignore)
             self.__subfolder = subfolder
+            if len(video_backend) == 0: video_backend="default"
+            if video_backend not in self.__VideoBackendValues.keys(): raise TypeError("Invalid video backend! {}".format(video_backend))
+            self.__video_backend = video_backend
             pass
 
         @property
@@ -204,6 +215,10 @@ class SystemHolder:
         def subfolder(self) -> str:
             return self.__subfolder
 
+        @property
+        def video_backend(self) -> str:
+            return self.__video_backend
+
         def serialize(self):
             return {
                 "name": self.__core,
@@ -214,9 +229,10 @@ class SystemHolder:
                 "compatibility": self.__compatibility,
                 "speed": self.__speed,
                 "crt.available": '1' if self.__crtavailable else '0',
+                "video.backend": self.__video_backend,
             }
 
-    __COMMAND_DEFAULT: str = "python /usr/bin/emulatorlauncher.pyc %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -emulator %EMULATOR% -core %CORE% -ratio %RATIO% %NETPLAY% %CRT%"
+    __COMMAND_DEFAULT: str = "python /usr/bin/emulatorlauncher.pyc %CONTROLLERSCONFIG% -system %SYSTEM% -rom %ROM% -emulator %EMULATOR% -core %CORE% -ratio %RATIO% -videobackend %VIDEO_BACKEND% %NETPLAY% %CRT%"
 
     def __init__(self, arch: str, systemIni: str, config: ConfigIn):
         self.__config = config
@@ -231,6 +247,7 @@ class SystemHolder:
         self.__iconUnicode: str = "$0" # Icon unicode char in recalbox font
         self.__command: str = "Command template"
         self.__extensions: str = "Global extension list"
+        self.__extensiontypes: str = "Extension types list"
         self.__docLinks: Dict[str, str] = {
           "fr": "FR Documentation link",
           "en": "EN Documentation link",
@@ -279,6 +296,9 @@ class SystemHolder:
     def Extensions(self) -> str: return self.__extensions
 
     @property
+    def ExtensionTypes(self) -> str: return self.__extensiontypes
+
+    @property
     def ScreenScraperId(self) -> int: return self.__screenscraperId
 
     @property
@@ -319,6 +339,19 @@ class SystemHolder:
             return default
         raise KeyError("Missing {}:{} in {}".format(section, key, ini.getSettingsFile()))
 
+    def __ValidateExtensionType(self, ini: IniSettings, input: str) -> str:
+        if len(input) > 0:
+            groups: list[str] = input.split(",")
+            for group in groups:
+                key, value = group.split("=")
+                if value not in ("cart", "cd", "hd", "file", "tape", "qd", "fd3", "fd35", "fd525", "pcb"):
+                    raise KeyError("Invalid type {} in extension.types from {}".format(value, ini.getSettingsFile()))
+                extensions: list[str] = key.split('|')
+                for extension in extensions:
+                    if len(extension) > 4 or '.' in extension or (not extension.isalnum() and extension != '*'):
+                        raise KeyError("Invalid extension {} in extension.types from {}".format(extension, ini.getSettingsFile()))
+        return input
+
     def __deserialize(self):
         # Load configuration
         desc = IniSettings(self.__systemIni, extraSpaces=True)
@@ -332,6 +365,7 @@ class SystemHolder:
         self.__roms: str = self.__get(desc, "system", "roms.folder", "", True)
         self.__screenscraperId: int = int(self.__get(desc, "system", "screenscraper.id", "0", True))
         self.__iconUnicode: str = self.__get(desc, "system", "icon.unicode", "$0", True)
+        self.__extensiontypes: str = self.__ValidateExtensionType(desc, self.__get(desc, "system", "extension.types", "", True))
         self.__command: str = self.__get(desc, "system", "command", self.__COMMAND_DEFAULT, False)
         self.__docLinks["fr"] = self.__get(desc, "system", "doc.link.fr", "", False)
         self.__docLinks["en"] = self.__get(desc, "system", "doc.link.en", "", False)
@@ -341,7 +375,7 @@ class SystemHolder:
         self.__readOnly: bool = self.__get(desc, "system", "readonly", "0", False) == '1'
 
         # Create Cores
-        extensions: Set[str] = set()
+        extensions: set[str] = set()
         for i in range(0, 20):
             coreSection = "core.{}".format(i)
             coreSectionArch = "{}.{}".format(coreSection, self.__arch)
@@ -361,6 +395,7 @@ class SystemHolder:
                     arcadefile=self.__get(desc, coreSection, "arcade.file", "", False),
                     arcadeignore=self.__get(desc, coreSection, "arcade.ignore", "", False),
                     subfolder=self.__get(desc, coreSection, "roms.subfolder", "", False),
+                    video_backend=self.__get(desc, coreSection, "video.backend", "", False)
                 )
                 # Package defined?
                 if self.__config.isDefined(core.package):

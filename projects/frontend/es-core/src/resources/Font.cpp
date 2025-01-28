@@ -5,18 +5,21 @@
 #include <resources/ResourceManager.h>
 #include <themes/ThemeElement.h>
 #include <utils/math/Misc.h>
+#include "utils/Files.h"
 
 FT_Library Font::sLibrary = nullptr;
 
 Path Font::sRecalboxIconPath(":/Recalbox_icons.ttf");
-Path Font::sDroidPath("/usr/share/fonts/truetype/DroidSansFallback.ttf");
-Path Font::sDejaVuPath("/usr/share/fonts/truetype/DejaVuSansCondensed.ttf");
-Path Font::sUbuntuPath("/usr/share/fonts/truetype/ubuntu_condensed.ttf");
+Path Font::sDroidPath(":/droidsansfallback.ttf");
+Path Font::sDejaVuPath(":/dejavusanscondensed.ttf");
+Path Font::sUbuntuPath(":/ubuntu_condensed.ttf");
+
+Vertex Font::mVertexes[sVertexArraySize + Vertex::sVertexPerRectangle];
+
+std::map<std::pair<Path, int>, std::weak_ptr<Font> > Font::sFontMap;
 
 int Font::getSize() const
 { return mSize; }
-
-std::map<std::pair<Path, int>, std::weak_ptr<Font> > Font::sFontMap;
 
 
 // utf8 stuff
@@ -136,7 +139,7 @@ Font::FontFace::FontFace(ResourceData&& d, int size)
   : data(d), face(nullptr)
 {
   int err = FT_New_Memory_Face(sLibrary, (const unsigned char*) data.data(), (int)data.size(), 0, &face);
-  (void) err;
+  (void)err;
   assert(!err);
 
   FT_Set_Pixel_Sizes(face, 0, size);
@@ -200,13 +203,28 @@ Font::Font(int size, const Path& path)
   if (sLibrary == nullptr)
     initLibrary();
 
+  // Real font calculations
+  /*float readBearingMax = 0;
+  ResourceData content = ResourceManager::getFileData(path);
+  FT_Face face;
+  if (FT_New_Memory_Face(sLibrary, (const unsigned char*)content.data(), (int)content.size(), 0, &face) == 0)
+  {
+    FT_Set_Pixel_Sizes(face, 0, size);
+    if (FT_Load_Char(face, 'A', FT_LOAD_DEFAULT) == 0)
+    {
+      readBearingMax = face->bbox.yMax * size / face->units_per_EM;
+    }
+    FT_Done_Face(face);
+  }*/
+
   // always initialize ASCII characters
   mBearingMax = 0;
   mSizeMax = 0;
   for (UnicodeChar i = 32; i < 128; i++)
   {
     Glyph* g = getGlyph(i);
-    if (g->bearing.y() > mBearingMax) mBearingMax = g->bearing.y();
+    if ((i >= 'A' && i < 'Z') || (i >= 'a' && i < 'z'))
+      if (g->bearing.y() > mBearingMax) mBearingMax = g->bearing.y();
     float height = g->texSize.y() * (float) g->texture->textureSize.y();
     if (height > mSizeMax) mSizeMax = height;
   }
@@ -555,40 +573,26 @@ void Font::renderCharacter(unsigned int character, float x, float y, float wr, f
   glDisable(GL_BLEND);
 }
 
-void Font::renderTextCache(TextCache* cache)
+String Font::Font::ShortenText(const String& text, float maxWidth)
 {
-  if (cache == nullptr)
+  float total = 0.0f;
+
+  Glyph* threeDots = getGlyph(0x2026);
+  float threeDotWidth = threeDots->advance.x();
+  for(size_t i = 0; i < text.length(); )
   {
-    { LOG(LogError) << "[Font] Attempted to draw NULL TextCache!"; }
-    return;
+    int previous = (int)i;
+    UnicodeChar character = readUnicodeChar(text, i); // advances i
+
+    if (character == (UnicodeChar) '\n') { total = 0.0f; continue; }
+    Glyph* glyph = getGlyph(character);
+    if (glyph == nullptr) continue;
+
+    if (total + threeDotWidth + glyph->advance.x() > maxWidth)
+      return text.SubString(0, previous).AppendUTF8(0x2026);
+    total += glyph->advance.x();
   }
-
-  for (auto& vertexList : cache->vertexLists)
-  {
-    assert(vertexList.textureIdPtr != nullptr);
-
-    glBindTexture(GL_TEXTURE_2D, *vertexList.textureIdPtr);
-    glEnable(GL_TEXTURE_2D);
-    glEnable(GL_BLEND);
-    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-
-    glEnableClientState(GL_VERTEX_ARRAY);
-    glEnableClientState(GL_TEXTURE_COORD_ARRAY);
-    glEnableClientState(GL_COLOR_ARRAY);
-
-    glVertexPointer(2, GL_FLOAT, sizeof(TextCache::Vertex), vertexList.verts[0].pos.data());
-    glTexCoordPointer(2, GL_FLOAT, sizeof(TextCache::Vertex), vertexList.verts[0].tex.data());
-    glColorPointer(4, GL_UNSIGNED_BYTE, 0, vertexList.colors.data());
-
-    glDrawArrays(GL_TRIANGLES, 0, (int)vertexList.verts.size());
-
-    glDisableClientState(GL_VERTEX_ARRAY);
-    glDisableClientState(GL_TEXTURE_COORD_ARRAY);
-    glDisableClientState(GL_COLOR_ARRAY);
-
-    glDisable(GL_TEXTURE_2D);
-    glDisable(GL_BLEND);
-  }
+  return text;
 }
 
 Vector2f Font::sizeText(const String& text, float lineSpacing)
@@ -715,7 +719,7 @@ Vector2f Font::getWrappedTextCursorOffset(const String& text, float xLen, size_t
 }
 
 //=============================================================================================================
-//TextCache
+// Direct rendering
 //=============================================================================================================
 
 float Font::getNewlineStartOffset(const String& text, unsigned int charStart, float xLen, TextAlignment alignment)
@@ -739,18 +743,49 @@ float Font::getNewlineStartOffset(const String& text, unsigned int charStart, fl
   }
 }
 
-TextCache*
-Font::buildTextCache(const String& text, Vector2f offset, unsigned int color, float xLen, TextAlignment alignment,
-                     float lineSpacing, bool nospacing)
+float Font::TextWidth(const String& text)
 {
-  float x = offset[0] + (xLen != 0 ? getNewlineStartOffset(text, 0, xLen, alignment) : 0);
+  float highestWidth = 0;
+  float lineWidth = 0;
+  for(size_t i = 0; i < text.length(); )
+  {
+    UnicodeChar character = readUnicodeChar(text, i); // advances i
+    if (character == 0) continue;
+    if (character == (UnicodeChar) '\n')
+    {
+      if (lineWidth > highestWidth) highestWidth = lineWidth;
+      lineWidth = 0.0f;
+      continue;
+    }
+    Glyph* glyph = getGlyph(character);
+    if (glyph != nullptr)
+      lineWidth += glyph->advance.x();
+  }
+  if (lineWidth > highestWidth) highestWidth = lineWidth;
+  return highestWidth;
+}
 
-  float yTop = mBearingMax; // getGlyph((UnicodeChar)'S')->bearing.y();
+void Font::RenderDirect(const String& text, float offsetX, float offsetY, unsigned int color, float xLen, TextAlignment alignment, float lineSpacing, bool nospacing)
+{
+  float x = offsetX + (xLen != 0 ? getNewlineStartOffset(text, 0, xLen, alignment) : 0);
+
+  float yTop = mBearingMax;
   float yBot = getHeight(lineSpacing);
-  float y = offset[1] + (nospacing ? yTop : (yBot + yTop) / 2.0f);
+  float y = offsetY + (nospacing ? yTop : Math::round((yBot - yTop) / 2.0f) + yTop);
 
-  // vertices by texture
-  std::map<FontTexture*, std::vector<TextCache::Vertex> > vertMap;
+  int vertexIndex = 0;
+  GLuint previousTextureId = -1;
+
+  glEnable(GL_TEXTURE_2D);
+  glEnable(GL_BLEND);
+  glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
+  glEnableClientState(GL_VERTEX_ARRAY);
+  glEnableClientState(GL_TEXTURE_COORD_ARRAY);
+  glColor4ub((GLubyte)(color >> 24),
+             (GLubyte)(color >> 16),
+             (GLubyte)(color >> 8),
+             (GLubyte)(color >> 0));
 
   size_t cursor = 0;
   while (cursor < text.length())
@@ -758,94 +793,80 @@ Font::buildTextCache(const String& text, Vector2f offset, unsigned int color, fl
     UnicodeChar character = readUnicodeChar(text, cursor); // also advances cursor
 
     // invalid character
-    if (character == 0)
-      continue;
+    if (character == 0) continue;
 
     if (character == (UnicodeChar) '\n')
     {
       y += getHeight(lineSpacing);
-      x = offset[0] +
-          (xLen != 0 ? getNewlineStartOffset(text, cursor /* cursor is already advanced */, xLen, alignment) : 0);
+      x = offsetX + (xLen != 0 ? getNewlineStartOffset(text, cursor /* cursor is already advanced */, xLen, alignment) : 0);
       continue;
     }
 
     Glyph* glyph = getGlyph(character);
-    if (glyph == nullptr)
-      continue;
+    if (glyph == nullptr) continue;
 
-    std::vector<TextCache::Vertex>& verts = vertMap[glyph->texture];
-    size_t oldVertSize = verts.size();
-    verts.resize(oldVertSize + 6);
-    TextCache::Vertex* tri = verts.data() + oldVertSize;
+    if (previousTextureId != glyph->texture->textureId || vertexIndex >= sVertexArraySize)
+    {
+      glBindTexture(GL_TEXTURE_2D, previousTextureId);
+      glVertexPointer(2, GL_FLOAT, sizeof(Vertex), &mVertexes[0].Target);
+      glTexCoordPointer(2, GL_FLOAT, sizeof(Vertex), &mVertexes[0].Source);
+      glDrawArrays(GL_TRIANGLES, 0, vertexIndex);
+      vertexIndex = 0;
+      previousTextureId = glyph->texture->textureId;
+    }
 
+    Vertex* tri = &mVertexes[vertexIndex];
     const float glyphStartX = x + glyph->bearing.x();
-
     const Vector2i& textureSize = glyph->texture->textureSize;
 
     // triangle 1
     // round to fix some weird "cut off" text bugs
-    tri[0].pos.Set(Math::round(glyphStartX),
+    tri[0].Target.Set(Math::round(glyphStartX),
                    Math::round(y + (glyph->texSize.y() * (float) textureSize.y() - glyph->bearing.y())));
-    tri[1].pos.Set(Math::round(glyphStartX + glyph->texSize.x() * (float) textureSize.x()),
+    tri[1].Target.Set(Math::round(glyphStartX + glyph->texSize.x() * (float) textureSize.x()),
                    Math::round(y - glyph->bearing.y()));
-    tri[2].pos.Set(tri[0].pos.x(), tri[1].pos.y());
+    tri[2].Target.Set(tri[0].Target.X, tri[1].Target.Y);
 
-    tri[0].tex.Set(glyph->texPos.x(), glyph->texPos.y() + glyph->texSize.y());
-    tri[1].tex.Set(glyph->texPos.x() + glyph->texSize.x(), glyph->texPos.y());
-    tri[2].tex.Set(tri[0].tex.x(), tri[1].tex.y());
+    tri[0].Source.Set(glyph->texPos.x(), glyph->texPos.y() + glyph->texSize.y());
+    tri[1].Source.Set(glyph->texPos.x() + glyph->texSize.x(), glyph->texPos.y());
+    tri[2].Source.Set(tri[0].Source.X, tri[1].Source.Y);
 
     // triangle 2
-    tri[3].pos = tri[0].pos;
-    tri[4].pos = tri[1].pos;
-    tri[5].pos.Set(tri[1].pos.x(), tri[0].pos.y());
+    tri[3].Target = tri[0].Target;
+    tri[4].Target = tri[1].Target;
+    tri[5].Target.Set(tri[1].Target.X, tri[0].Target.Y);
 
-    tri[3].tex = tri[0].tex;
-    tri[4].tex = tri[1].tex;
-    tri[5].tex.Set(tri[1].tex.x(), tri[0].tex.y());
+    tri[3].Source = tri[0].Source;
+    tri[4].Source = tri[1].Source;
+    tri[5].Source.Set(tri[1].Source.X, tri[0].Source.Y);
+
+    vertexIndex += 6;
 
     // advance
     x += glyph->advance.x();
   }
 
-  //TextCache::CacheMetrics metrics = { sizeText(text, lineSpacing) };
-
-  TextCache* cache = new TextCache();
-  cache->vertexLists.resize(vertMap.size());
-  cache->metrics = {sizeText(text, lineSpacing)};
-
-  unsigned int i = 0;
-  for (auto& it : vertMap)
+  if (vertexIndex != 0)
   {
-    TextCache::VertexList& vertList = cache->vertexLists[i];
-
-    vertList.textureIdPtr = &it.first->textureId;
-    vertList.verts = it.second;
-
-    vertList.colors.resize(4 * it.second.size());
-    Renderer::BuildGLColorArray(vertList.colors.data(), color, (int)it.second.size());
+    glBindTexture(GL_TEXTURE_2D, previousTextureId);
+    glVertexPointer(2, GL_FLOAT, sizeof(Vertex), &mVertexes[0].Target);
+    glTexCoordPointer(2, GL_FLOAT, sizeof(Vertex), &mVertexes[0].Source);
+    glDrawArrays(GL_TRIANGLES, 0, vertexIndex);
   }
 
-  clearFaceCache();
+  glDisableClientState(GL_VERTEX_ARRAY);
+  glDisableClientState(GL_TEXTURE_COORD_ARRAY);
 
-  return cache;
-}
+  glDisable(GL_TEXTURE_2D);
+  glDisable(GL_BLEND);
 
-TextCache*
-Font::buildTextCache(const String& text, float offsetX, float offsetY, unsigned int color, bool nospacing)
-{
-  return buildTextCache(text, Vector2f(offsetX, offsetY), color, 0.0f, TextAlignment::Left, 1.5f, nospacing);
-}
-
-void TextCache::setColor(unsigned int color)
-{
-  for (auto& vertexList : vertexLists)
-    Renderer::BuildGLColorArray(vertexList.colors.data(), color, (int)vertexList.verts.size());
+  //clearFaceCache();
 }
 
 std::shared_ptr<Font>
 Font::getFromTheme(const ThemeElement& elem, ThemePropertyCategory properties, const std::shared_ptr<Font>& orig)
 {
-  if (!hasFlags(properties, ThemePropertyCategory::FontPath, ThemePropertyCategory::FontSize))
+  if ((properties & (ThemePropertyCategory::FontPath | ThemePropertyCategory::FontSize)) == 0)
     return orig;
 
   std::shared_ptr<Font> font;
@@ -861,7 +882,7 @@ Font::getFromTheme(const ThemeElement& elem, ThemePropertyCategory properties, c
       // As the size is given as an integer as the 240p size reference, we use it as absolute size.
       // and then we adapt to the screen height (x1 up to 288p, x2 up to 576, ....)
       size = configFontSize * Math::ceil(
-          Renderer::Instance().IsRotatedSide() ? Renderer::Instance().DisplayWidthAsFloat() / 288 : Renderer::Instance().DisplayHeightAsFloat() / 288);
+          Renderer::Instance().IsRotatedSide() ? Renderer::Instance().DisplayWidthAsFloat() / 384 : Renderer::Instance().DisplayHeightAsFloat() / 384);
     }
   }
   if (hasFlag(properties, ThemePropertyCategory::FontPath) && elem.HasProperty(ThemePropertyName::FontPath))

@@ -15,6 +15,8 @@
 #include "recalbox/BootConf.h"
 #include "input/IKeyboardShortcut.h"
 #include "Options.h"
+#include "hardware/devices/DeviceInitializationParameters.h"
+#include "music/IRemotePlaylistNotification.h"
 #include <btautopair/BTAutopairManager.h>
 #include <bios/IBiosScanReporting.h>
 
@@ -31,44 +33,6 @@ enum class HardwareTriggeredSpecialOperations
   Reset,    //!< The hardware require a reset
 };
 
-//! USB Initialization state
-enum class USBInitializationAction
-{
-  None,           //! Do nothing
-  OnlyRomFolders, //!< Only make roms folder for rom multi-sources
-  CompleteShare,  //!< Initialize (copy) the whole current configuration to move to external share
-};
-
-class USBInitialization
-{
-  public:
-    //! Default constructor
-    USBInitialization(USBInitializationAction action, const DeviceMount* device)
-      : mAction(action)
-      , mDevice(device)
-    {
-    }
-
-    //! Default constructor
-    USBInitialization()
-      : mAction(USBInitializationAction::None)
-      , mDevice(nullptr)
-    {
-    }
-
-    //! Get action
-    [[nodiscard]] USBInitializationAction Action() const { return mAction; }
-
-    //! Get device
-    [[nodiscard]] const DeviceMount& Device() const { return *mDevice; }
-
-  private:
-    //! Action to execute on the device
-    USBInitializationAction mAction;
-    // Device to initialize
-    const DeviceMount* mDevice;
-};
-
 class MainRunner
   : private INoCopy
   , private IFileSystemWatcherNotification
@@ -76,7 +40,7 @@ class MainRunner
   , private ILongExecution<HardwareTriggeredSpecialOperations, bool>
   , private IRomFolderChangeNotification
   , private IPatreonNotification
-  , private ILongExecution<USBInitialization, bool>
+  , private IRemotePlaylistNotification
   , public ISdl2EventNotifier
   , public ISpecialGlobalAction
   , public IBiosScanReporting
@@ -170,6 +134,8 @@ class MainRunner
 
     //! Bluetooth Autopair Manager
     BTAutopairManager mBTAutopairManager;
+
+    bool shouldSwitchToPatronMusics;
 
     /*!
      * @brief Reset last exit state
@@ -394,6 +360,11 @@ class MainRunner
      */
     void PatreonState(PatronAuthenticationResult result, int level, const String& patreonName) final;
 
+    /*!
+     * @brief Notify of the remote playlist status
+     */
+    void PlaylistReady() override;
+
     bool IsFileIgnored(const String& path)
     {
       bool isIgnored = mIgnoredFiles.contains(path);
@@ -403,25 +374,6 @@ class MainRunner
 
       return isIgnored;
     }
-
-    /*
-     * ILongExecution<bool, bool> implementation
-     */
-
-    /*!
-     * @brief Dummy execution of sleeps, allowing UI to draw special operation wait-windows
-     * @param from Source window
-     * @param parameter Operation
-     * @return Not used
-     */
-    bool Execute(GuiWaitLongExecution<USBInitialization, bool>& from, const USBInitialization& parameter) final;
-
-    /*!
-     * @brief Called when special wait-window close so that we can execute the required operation
-     * @param parameter Operation required
-     * @param result Not used
-     */
-    void Completed(const USBInitialization& parameter, const bool& result) final;
 
     /*
      * IBiosScanReporting implementation
@@ -557,12 +509,11 @@ class MainRunner
     //! Has a CRT adapter active?
     [[nodiscard]] bool HasCrt() const final { return Board::Instance().CrtBoard().GetCrtAdapter() != CrtAdapterType::None && Renderer::Instance().Is480pOrLower(); }
 
+    //! Has an RGB Dual adapter
+    [[nodiscard]] bool HasRRGBD() const final { return Board::Instance().CrtBoard().GetCrtAdapter() == CrtAdapterType::RGBDual; }
+
     //! Has a CRT adapter active?
-    [[nodiscard]] bool HasJamma() const final
-    {
-      CrtAdapterType t = Board::Instance().CrtBoard().GetCrtAdapter();
-      return t == CrtAdapterType::RGBJamma || t == CrtAdapterType::RGBJammaV2;
-    }
+    [[nodiscard]] bool HasJamma() const final { return Board::Instance().CrtBoard().GetCrtAdapter() == CrtAdapterType::RGBJamma; }
 
     //! Is in TATE mode?
     [[nodiscard]] bool IsTate() const final { return Renderer::Instance().IsRotatedSide(); }
@@ -582,4 +533,11 @@ class MainRunner
 
     //! Is Resolution higher than HD?
     [[nodiscard]] bool IsFHD() const final { return Renderer::Instance().IsFHD(); }
+
+    //! Is Resolution higher than HD?
+    [[nodiscard]] bool IsBartopModeOrHigher() const final { return RecalboxConf::Instance().GetMenuType() >= RecalboxConf::Menu::Bartop; }
+
+    //! Is Resolution higher than HD?
+    [[nodiscard]] bool IsNoMenuMode() const final { return RecalboxConf::Instance().GetMenuType() >= RecalboxConf::Menu::None; };
+
 };

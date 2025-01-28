@@ -4,6 +4,7 @@
 #pragma once
 
 #include <utils/Log.h>
+#include <utils/cplusplus/INoCopy.h>
 
 // Short name holder to get non-T dependant static instance per template instance
 template<class T> class NameHolder
@@ -15,7 +16,7 @@ template<class T> class NameHolder
     NameHolder() { mClassName = "<unset>"; }
 };
 
-template<class T> class StaticLifeCycleControler
+template<class T> class StaticLifeCycleControler : public INoCopy
 {
   private:
     //! Class name (or whatever instance identifier you'd use)
@@ -59,10 +60,7 @@ template<class T>
 StaticLifeCycleControler<T>::StaticLifeCycleControler(const char* name)
 {
   if (sInstance != nullptr)
-  {
-    { LOG(LogInfo) << "[StaticLifeCycleControler] Instance of " << name << " already exists!"; }
-    abort();
-  }
+    { LOG(LogFatal) << "[StaticLifeCycleControler] Instance of " << name << " already exists!"; }
 
   sNameHolder.mClassName = name;
   sInstance = (T*)this;
@@ -73,10 +71,8 @@ template<class T>
 StaticLifeCycleControler<T>::~StaticLifeCycleControler()
 {
   if (sInstance != this)
-  {
-    { LOG(LogInfo) << "[StaticLifeCycleControler] Abnormal destruction of " << sNameHolder.mClassName; }
-    abort();
-  }
+    { LOG(LogFatal) << "[StaticLifeCycleControler] Abnormal destruction of " << sNameHolder.mClassName; }
+
   sInstance = nullptr;
 }
 
@@ -86,7 +82,7 @@ T& StaticLifeCycleControler<T>::Instance()
   if (sInstance != nullptr)
     return *sInstance;
 
-  { LOG(LogError) << "[StaticLifeCycleControler] " << sNameHolder.mClassName << " not yet available!"; }
-  abort();
+  { LOG(LogFatal) << "[StaticLifeCycleControler] " << sNameHolder.mClassName << " not yet available!"; }
+  __builtin_unreachable();
 }
 

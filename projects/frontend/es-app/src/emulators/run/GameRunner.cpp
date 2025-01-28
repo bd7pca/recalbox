@@ -93,10 +93,17 @@ int GameRunner::Run(const String& cmd_utf8, bool debug)
 String GameRunner::CreateCommandLine(const FileData& game, const EmulatorData& emulator, const String& core, const GameLinkedData& data, const InputMapper& mapper, bool debug, bool demo)
 {
   String command = game.System().Descriptor().Command();
+  String video_backend = "default";
   Path path(game.RomPath());
   const String basename = path.FilenameWithoutExtension();
   String controlersConfig = InputManager::Instance().GetMappedDeviceListConfiguration(mapper);
   { LOG(LogInfo) << "[Run] Controllers config : " << controlersConfig; }
+
+  EmulatorDescriptor emulator_descriptor = game.System().Descriptor().EmulatorTree().Named(emulator.Emulator());
+  // Search for lowest priority core/emulator
+  for(int coreIndex = emulator_descriptor.CoreCount(); --coreIndex >= 0; )
+    if (emulator_descriptor.CoreNameAt(coreIndex) == core)
+      video_backend = emulator_descriptor.CoreVideoBackend(coreIndex);
 
   command.Replace("%ROM%", path.MakeEscaped())
          .Replace("%CONTROLLERSCONFIG%", InputManager::Instance().GetMappedDeviceListConfiguration(mapper))
@@ -104,9 +111,10 @@ String GameRunner::CreateCommandLine(const FileData& game, const EmulatorData& e
          .Replace("%BASENAME%", basename)
          .Replace("%ROM_RAW%", path.ToString())
          .Replace("%EMULATOR%", emulator.Emulator())
-         .Replace("%RATIO%", game.Metadata().RatioAsString())
+         .Replace("%RATIO%", game.Metadata().Ratio().empty() ? "auto" : game.Metadata().Ratio())
          .Replace("%NETPLAY%", NetplayOption(game, data.NetPlay()))
-         .Replace("%CRT%", BuildCRTOptions(game.System(), data.Crt(), RotationManager::ShouldRotateGame(game), demo));
+         .Replace("%CRT%", BuildCRTOptions(game.System(), data.Crt(), RotationManager::ShouldRotateGame(game), demo))
+         .Replace("%VIDEO_BACKEND%", video_backend);
 
   if (debug) command.Append(" -verbose");
 
@@ -208,7 +216,7 @@ bool GameRunner::RunGame(FileData& game, const EmulatorData& emulator, const Gam
     {
       LOG(LogInfo) << "[Run] No error running " << path.ToString();
       // Update time played
-      game.Metadata().SetTimePlayed(game.Metadata().TimePlayed() + (int) gameDuration);
+      game.Metadata().SetTotalPlayTime(game.Metadata().TotalPlayTime() + (int) gameDuration);
     }
   }
 
@@ -403,106 +411,61 @@ String GameRunner::BuildCRTOptions(const SystemData& system, const CrtData& data
   const ICrtInterface& crtBoard = Board::Instance().CrtBoard();
   if (crtBoard.IsCrtAdapterAttached())
   {
+
     result.Append(" -crtadaptor ").Append(crtBoard.ShortName());
     result.Append(" -crtsuperrez ").Append(CrtConf::Instance().GetSystemCRTSuperrez());
-    // CRTV2 will be forced by user, or for tate mode
-    if(CrtConf::Instance().GetSystemCRTUseV2())
-      result.Append(" -crtv2");
-    for(int i = (int)CrtResolution::_rCount; --i > 0;)
+    result.Append(" -crtresolutiontype ").Append(CrtData::CrtModeToString(data.GetCrtMode()));
+    result.Append(" -crtscreentype ").Append(ICrtInterface::HorizontalFrequencyToString(crtBoard.GetHorizontalFrequency()));
+    result.Append(" -crtscanlines ").Append(CrtConf::CrtScanlinesFromEnum(data.Scanlines(system)));
+    result.Append(" -crtvideostandard ");
+    // Force pal if switch 50hz
+    if (crtBoard.MustForce50Hz())
     {
-      CrtResolution reso = (CrtResolution)i;
-      String sreso = String(CrtConf::CrtResolutionFromEnum(reso));
-      result.Append(" -crt_verticaloffset_").Append(sreso).Append(' ').Append(CrtConf::Instance().GetCrtModeOffsetVerticalOffset(reso));
-      result.Append(" -crt_horizontaloffset_").Append(sreso).Append(' ').Append(CrtConf::Instance().GetCrtModeOffsetHorizontalOffset(reso));
-      result.Append(" -crt_viewportwidth_").Append(sreso).Append(' ').Append(CrtConf::Instance().GetCrtViewportWidth(reso));
+      result.Append("pal");
+    } else
+    {
+      switch (data.VideoStandard())
+      {
+        case CrtData::CrtVideoStandard::PAL:
+          result.Append("pal");
+          break;
+        case CrtData::CrtVideoStandard::NTSC:
+          result.Append("ntsc");
+          break;
+        case CrtData::CrtVideoStandard::AUTO:
+        default:
+          result.Append("auto");
+          break;
+      }
     }
 
-    // Resolution type
-    if(crtBoard.GetHorizontalFrequency() == ICrtInterface::HorizontalFrequency::KHz31)
+    result.Append(" -crtregion ");
+    // Force eu if switch 50hz
+    if (crtBoard.MustForce50Hz())
     {
-      result.Append(" -crtscreentype ").Append( "31kHz");
-      // force 240p only if game resolution select is active and 240p is selected
-      if(demo)
-        result.Append(" -crtresolutiontype ").Append(CrtConf::Instance().GetSystemCRTRunDemoIn240pOn31kHz() ? "doublefreq" : "progressive");
-      else if(CrtConf::Instance().GetSystemCRTGameResolutionSelect())
-        result.Append(" -crtresolutiontype ").Append(data.HighResolution() ? "progressive" : "doublefreq");
-      else
-        result.Append(" -crtresolutiontype ").Append("progressive");
-      result.Append(" -crtvideostandard ntsc");
-      // Scanlines
-      if(data.Scanlines(system) != CrtScanlines::None)
-        result.Append(" -crtscanlines ").Append(CrtConf::CrtScanlinesFromEnum(data.Scanlines(system)));
-    }
-    else if(crtBoard.GetHorizontalFrequency() == ICrtInterface::HorizontalFrequency::KHzMulti)
-    {
-      // Always progressive in multisync
-      result.Append(" -crtresolutiontype progressive");
-      // Always 60Hz
-      result.Append(" -crtvideostandard ntsc");
-      // Choice have been made by the user or have been automatically done
-      if(data.HighResolution())
-      {
-        result.Append(" -crtscreentype ").Append("31kHz");
-        // Scanlines
-        if(data.Scanlines(system) != CrtScanlines::None)
-          result.Append(" -crtscanlines ").Append(CrtConf::CrtScanlinesFromEnum(data.Scanlines(system)));
-      }
-      else
-        result.Append(" -crtscreentype ").Append( (CrtConf::Instance().GetSystemCRTExtended15KhzRange() ? "15kHzExt" : "15kHz"));
+      result.Append("eu");
     }
     else
     {
-      result.Append(" -crtresolutiontype ").Append(data.HighResolution() ? "interlaced" : "progressive");
-      result.Append(" -crtscreentype ").Append( (CrtConf::Instance().GetSystemCRTExtended15KhzRange() ? "15kHzExt" : "15kHz"));
-      result.Append(" -crtvideostandard ");
-      // Force pal if switch 50hz
-      if (crtBoard.MustForce50Hz())
+      switch (data.Region())
       {
-        result.Append("pal");
-      } else
-      {
-        switch (data.VideoStandard())
-        {
-          case CrtData::CrtVideoStandard::PAL:
-            result.Append("pal");
-            break;
-          case CrtData::CrtVideoStandard::NTSC:
-            result.Append("ntsc");
-            break;
-          case CrtData::CrtVideoStandard::AUTO:
-          default:
-            result.Append("auto");
-            break;
-        }
-      }
-
-      result.Append(" -crtregion ");
-      // Force eu if switch 50hz
-      if (crtBoard.MustForce50Hz())
-      {
-        result.Append("eu");
-      }
-      else
-      {
-        switch (data.Region())
-        {
-          case CrtData::CrtRegion::EU:
-            result.Append("eu");
-            break;
-          case CrtData::CrtRegion::US:
-            result.Append("us");
-            break;
-          case CrtData::CrtRegion::JP:
-            result.Append("jp");
-            break;
-          case CrtData::CrtRegion::AUTO:
-          default:
-            result.Append("auto");
-            break;
-        }
+        case CrtData::CrtRegion::EU:
+          result.Append("eu");
+          break;
+        case CrtData::CrtRegion::US:
+          result.Append("us");
+          break;
+        case CrtData::CrtRegion::JP:
+          result.Append("jp");
+          break;
+        case CrtData::CrtRegion::AUTO:
+        default:
+          result.Append("auto");
+          break;
       }
     }
   }
+  /*}*/
 
   return result;
 }

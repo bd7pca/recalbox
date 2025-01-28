@@ -11,6 +11,7 @@
 #include "FpsOSD.h"
 #include "BatteryOSD.h"
 #include "BluetoothOSD.h"
+#include "ClockOsd.h"
 #include <bluetooth/DeviceStatus.h>
 #include <bluetooth/IBluetoothDeviceStatusListener.h>
 
@@ -55,6 +56,8 @@ class OSDManager : public Gui
     FpsOSD mFpsOSD;
     //! Battery OSD
     BatteryOSD mBatteryOSD;
+    //! Clock OSD
+    ClockOSD mClockOSD;
 
     //! OSD List
     Array<BaseOSD*> mOSDList;

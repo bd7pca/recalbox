@@ -45,6 +45,15 @@ class RecalboxConf: public IniFile, public StaticLifeCycleControler<RecalboxConf
      * Enums
      */
 
+    enum class UpdateType
+    {
+      Stable,     //!< Stable release
+      Patron,     //!< Patreon versions
+      Alpha,      //!< Alpha versions
+      Jamma,      //!< Specila jamma versions
+      JammaEarly, //!< Specila early jamma versions
+    };
+
     enum class Menu
     {
         Default, //!< All menu available
@@ -88,26 +97,53 @@ class RecalboxConf: public IniFile, public StaticLifeCycleControler<RecalboxConf
       DC  , //!< Dreamcast pad type
     };
 
+    enum class GamelistDecoration
+    {
+      None    = 0,    //!< Nothing
+      Regions = 1, //!< Region flags
+      Players = 2, //!< Players
+      Genre   = 4,   //!< normalized genre
+    };
+
+
     /*
      * Shortcuts
      */
 
-    #define DoNotify(name, value) do{ for(name##ConfigurationNotify* p : mArrayOf##name##Notify) p->name##ConfigurationChanged(value); }while(false)
+    #define DoNotify(name, value) do{ for(I##name##Notification* p : mArrayOf##name##Notify) p->Configuration##name##Changed(value); }while(false)
 
     #define DefineObservable(clazz, name, type) \
       public: \
-        class name##ConfigurationNotify; \
+        class I##name##Notification; \
       private: \
-        Array<name##ConfigurationNotify*> mArrayOf##name##Notify; \
+        Array<I##name##Notification*> mArrayOf##name##Notify; \
       public: \
-        void Add##name##ConfigurationNotification(name##ConfigurationNotify* notified) { mArrayOf##name##Notify.Add(notified); } \
-        void Remove##name##ConfigurationNotification(name##ConfigurationNotify* notified) { mArrayOf##name##Notify.Remove(notified); } \
-        class name##ConfigurationNotify \
+        void Add##name##ConfigurationNotification(I##name##Notification* notified) { mArrayOf##name##Notify.Add(notified); } \
+        void Remove##name##ConfigurationNotification(I##name##Notification* notified) { mArrayOf##name##Notify.Remove(notified); } \
+        class I##name##Notification \
         { \
           public: \
-            name##ConfigurationNotify() { clazz::Instance().Add##name##ConfigurationNotification(this); }; \
-            virtual ~name##ConfigurationNotify() { clazz::Instance().Remove##name##ConfigurationNotification(this); }; \
-            virtual void name##ConfigurationChanged(const type& value) = 0; \
+            I##name##Notification() { clazz::Instance().Add##name##ConfigurationNotification(this); }; \
+            virtual ~I##name##Notification() { clazz::Instance().Remove##name##ConfigurationNotification(this); }; \
+            virtual void Configuration##name##Changed(const type& value) = 0; \
+        };
+
+    #define DoNotifySystem(name, system, value) do{ for(ISystem##name##Notification* p : mArrayOfSystem##name##Notify) p->ConfigurationSystem##name##Changed(system, value); }while(false)
+
+    #define DefineSystemObservable(clazz, name, type) \
+      public: \
+        class ISystem##name##Notification; \
+      private: \
+        Array<ISystem##name##Notification*> mArrayOf##System##name##Notify; \
+      public: \
+        void AddSystem##name##ConfigurationNotification(ISystem##name##Notification* notified) { mArrayOfSystem##name##Notify.Add(notified); } \
+        void RemoveSystem##name##ConfigurationNotification(ISystem##name##Notification* notified) { mArrayOfSystem##name##Notify.Remove(notified); } \
+        class ISystem##name##Notification \
+        { \
+          public: \
+            ISystem##name##Notification() { clazz::Instance().AddSystem##name##ConfigurationNotification(this); }; \
+            virtual ~ISystem##name##Notification() { clazz::Instance().RemoveSystem##name##ConfigurationNotification(this); }; \
+            virtual void ConfigurationSystem##name##Changed(const SystemData& system, const type& value) = 0; \
         };
 
     #define DefineGetterSetterGeneric(clazz, name, type, type2, key, defaultValue) \
@@ -116,24 +152,33 @@ class RecalboxConf: public IniFile, public StaticLifeCycleControler<RecalboxConf
       bool IsDefined##name() const { return IsDefined(key); } \
       clazz& Set##name(const type& value) { Set##type2(key, value); DoNotify(name, value); return *this; } \
       bool Has##name() const { return HasKey(key); } \
+      const type& Get##name##Default() const { static type s(defaultValue); return s; } \
       DefineObservable(clazz, name, type)
 
     #define DefineGetterSetter(name, type, type2, key, defaultValue) \
       DefineGetterSetterGeneric(RecalboxConf, name, type, type2, key, defaultValue)
 
+    #define DefineGetterSetterIndexed(clazz, name, type, type2, key, defaultValue) \
+      type Get##name(int index) const { return As##type2(String(key).Append('.').Append(index), defaultValue); } \
+      clazz& Delete##name(int index) { Delete(String(key).Append('.').Append(index)); return *this; } \
+      bool IsDefined##name(int index) const { return IsDefined(String(key).Append('.').Append(index)); } \
+      clazz& Set##name(int index, const type& value) { Set##type2(String(key).Append('.').Append(index), value); return *this; }
+
     #define DefineListGetterSetter(name, key, defaultValue) \
       String::List Get##name() const { return AsString(key, defaultValue).Split(','); } \
       String GetRaw##name() const { return AsString(key, defaultValue); } \
       bool IsIn##name(const String& value) const { return isInList(key, value); } \
-      RecalboxConf& Set##name(const String::List& value) { SetString(key, String::Join(value, ',')); return *this; }
+      RecalboxConf& Set##name(const String::List& value) { SetString(key, String::Join(value, ',')); DoNotify(name, value); return *this; } \
+      DefineObservable(RecalboxConf, name, String::List)
 
     #define DefineGetterSetterParameterized(name, type, type2, keybefore, keyafter, defaultValue) \
       type Get##name(const String& subkey) const { return As##type2(String(keybefore).Append(subkey).Append(keyafter), defaultValue); } \
       RecalboxConf& Set##name(const String& subkey, const type& value) { Set##type2(String(keybefore).Append(subkey).Append(keyafter), value); return *this; }
 
-    #define DefineSystemGetterSetterImplementation(name, type, type2, key, defaultValue) \
+    #define DefineSystemGetterSetterImplementation(name, type, type2, key, defaultValue, neutralValue) \
       type RecalboxConf::GetSystem##name(const SystemData& system) const { return As##type2(String(system.Name()).Append('.').Append(key), defaultValue); } \
-      RecalboxConf& RecalboxConf::SetSystem##name(const SystemData& system, const type& value) { Set##type2(String(system.Name()).Append('.').Append(key), value); return *this; } \
+      type RecalboxConf::GetSystem##name##NoDefault(const SystemData& system) const { return As##type2(String(system.Name()).Append('.').Append(key), neutralValue); } \
+      RecalboxConf& RecalboxConf::SetSystem##name(const SystemData& system, const type& value) { Set##type2(String(system.Name()).Append('.').Append(key), value); DoNotifySystem(name, system, value); return *this; } \
       RecalboxConf& RecalboxConf::DeleteSystem##name(const SystemData& system) { Delete(String(system.Name()).Append('.').Append(key)); return *this; } \
       bool RecalboxConf::IsDefinedSystem##name(const SystemData& system) const { return IsDefined(String(system.Name()).Append('.').Append(key)); }
 
@@ -143,9 +188,11 @@ class RecalboxConf: public IniFile, public StaticLifeCycleControler<RecalboxConf
 
     #define DefineSystemGetterSetterDeclaration(name, type, type2, key) \
       type GetSystem##name(const SystemData& system) const; \
+      type GetSystem##name##NoDefault(const SystemData& system) const; \
       RecalboxConf& SetSystem##name(const SystemData& system, const type& value); \
       RecalboxConf& DeleteSystem##name(const SystemData& system); \
-      bool IsDefinedSystem##name(const SystemData& system) const;
+      bool IsDefinedSystem##name(const SystemData& system) const; \
+      DefineSystemObservable(RecalboxConf, name, type)
 
     #define DefineEmulationStationSystemGetterSetterDeclaration(name, type, type2, key) \
       type GetSystem##name(const SystemData& system) const; \
@@ -165,6 +212,14 @@ class RecalboxConf: public IniFile, public StaticLifeCycleControler<RecalboxConf
     #define DefineEmulationStationSystemGetterSetterNumericEnumImplementation(name, enumType, key, defaultValue) \
       enumType RecalboxConf::GetSystem##name(const SystemData& system) const { return (enumType)AsInt(String("emulationstation.").Append(system.Name()).Append('.').Append(key), (int)(defaultValue)); } \
       RecalboxConf& RecalboxConf::SetSystem##name(const SystemData& system, enumType value) { SetInt(String("emulationstation.").Append(system.Name()).Append('.').Append(key), (int)value); return *this; }
+
+    #define DefineEmulationStationSystemGetterSetterEnumDeclaration(name, enumType) \
+      enumType GetSystem##name(const SystemData& system) const; \
+      RecalboxConf& SetSystem##name(const SystemData& system, enumType value);
+
+    #define DefineEmulationStationSystemGetterSetterEnumImplementation(clazz, name, enumType, key, adapterPrefix) \
+      clazz::enumType clazz::GetSystem##name(const SystemData& system) const { return adapterPrefix##FromString(AsString(String("emulationstation.").Append(system.Name()).Append('.').Append(key), "")); } \
+      clazz& clazz::SetSystem##name(const SystemData& system, enumType value) { SetString(String("emulationstation.").Append(system.Name()).Append('.').Append(key), adapterPrefix##FromEnum(value)); return *this; }
 
     #define DefineEmulationStationSystemListGetterSetterDeclaration(name, key) \
       String::List Get##name(const SystemData& system) const; \
@@ -188,6 +243,7 @@ class RecalboxConf: public IniFile, public StaticLifeCycleControler<RecalboxConf
     DefineGetterSetterEnum(ScreenScraperVideo, ScreenScraperEnums::ScreenScraperVideoType, sScreenScraperVideo, ScreenScraperEnums::ScreenScraperVideoType)
     DefineGetterSetterEnum(AudioMode, AudioMode, sAudioOptions, AudioModeTools::AudioMode)
     DefineGetterSetterEnum(SystemSorting, SystemSorting, sSystemSorting, SystemSorting)
+    DefineGetterSetterEnum(UpdateType, UpdateType, sUpdateType, UpdateType)
 
     DefineGetterSetter(DebugLogs, bool, Bool, sDebugLogs, false)
 
@@ -233,6 +289,7 @@ class RecalboxConf: public IniFile, public StaticLifeCycleControler<RecalboxConf
     DefineGetterSetter(QuickSystemSelect, bool, Bool, sQuickSystemSelect, true)
     DefineGetterSetter(FilterAdultGames, bool, Bool, sFilterAdultGames, true)
     DefineGetterSetter(FavoritesOnly, bool, Bool, sFavoritesOnly, false)
+    DefineGetterSetter(FavoritesFirst, bool, Bool, sFavoritesFirst, false)
     DefineGetterSetter(ShowHidden, bool, Bool, sShowHidden, false)
     DefineGetterSetter(DisplayByFileName, bool, Bool, sDisplayByFileName, false)
     DefineGetterSetter(ShowOnlyLatestVersion, bool, Bool, sShowOnlyLatestVersion, false)
@@ -243,11 +300,11 @@ class RecalboxConf: public IniFile, public StaticLifeCycleControler<RecalboxConf
     DefineGetterSetter(FirstTimeUse, bool, Bool, sFirstTimeUse, true)
 
     DefineGetterSetter(SystemLanguage, String, String, sSystemLanguage, "en_US")
+    DefineGetterSetter(SystemTimezone, String, String, sSystemTimezone, "UTC")
     DefineGetterSetter(SystemKbLayout, String, String, sSystemKbLayout, "us")
     DefineGetterSetter(SystemManagerEnabled, bool, Bool, sSystemManagerEnabled, true)
 
     DefineGetterSetter(Overclocking, String, String, sOverclocking, "none")
-    DefineGetterSetter(Overscan, bool, Bool, sOverscan, false)
 
     DefineGetterSetter(KodiEnabled, bool, Bool, sKodiEnabled, true)
     DefineGetterSetter(KodiAtStartup, bool, Bool, sKodiAtStartup, false)
@@ -330,7 +387,7 @@ class RecalboxConf: public IniFile, public StaticLifeCycleControler<RecalboxConf
     DefineGetterSetter(ArcadeViewHideNonWorking, bool, Bool, sArcadeViewHideNonWorking, false)
 
     DefineGetterSetter(UpdatesEnabled, bool, Bool, sUpdatesEnabled, true)
-    DefineGetterSetter(UpdatesType, String, String, sUpdatesType, "stable")
+
 
     DefineGetterSetter(EmulationstationVideoMode, String, String, sEsVideoMode, "")
     DefineGetterSetter(GlobalVideoMode, String, String, sGlobalVideoMode, "")
@@ -345,11 +402,18 @@ class RecalboxConf: public IniFile, public StaticLifeCycleControler<RecalboxConf
     DefineGetterSetter(AutoPairOnBoot, bool, Bool, sAutoPairOnBoot, true)
 
     DefineGetterSetter(SuperGameBoy, String, String, sSuperGameBoyOption, "gb")
-    DefineGetterSetter(Experimental, bool, Bool, sExperimental, GetUpdatesType() != "stable")
+    DefineGetterSetter(Experimental, bool, Bool, sExperimental, GetUpdateType() != UpdateType::Stable)
 
     DefineGetterSetter(AutorunEnabled, bool, Bool, sAutorunEnabled, false)
     DefineGetterSetter(AutorunSystemUUID, String, String, sAutorunSystemUUID, "")
     DefineGetterSetter(AutorunGamePath, String, String, sAutorunGamePath, "")
+
+    DefineGetterSetterIndexed(RecalboxConf, NetplayPasswords, String, String, sNetplayPasswords, "")
+    DefineGetterSetter(NetplayPasswordUseForPlayer, bool, Bool, sNetplayPasswordUseForPlayer, false)
+    DefineGetterSetter(NetplayPasswordUseForViewer, bool, Bool, sNetplayPasswordUseForViewer, false)
+    DefineGetterSetter(NetplayPasswordLastForPlayer, int, Int, sNetplayPasswordLastForPlayer, 0)
+    DefineGetterSetter(NetplayPasswordLastForViewer, int, Int, sNetplayPasswordLastForViewer, 0)
+    DefineGetterSetter(NetplayPasswordClient, int, Int, sNetplayPasswordClient, -1)
 
     /*
      * System
@@ -367,6 +431,8 @@ class RecalboxConf: public IniFile, public StaticLifeCycleControler<RecalboxConf
     DefineSystemGetterSetterDeclaration(DemoInclude, bool, Bool, sSystemDemoInclude)
     DefineSystemGetterSetterDeclaration(DemoDuration, int, Int, sSystemDemoDuration)
     DefineSystemGetterSetterDeclaration(VideoMode, String, String, sSystemVideoMode)
+
+    DefineEmulationStationSystemGetterSetterEnumDeclaration(GamelistDecoration, GamelistDecoration)
 
     DefineEmulationStationSystemGetterSetterDeclaration(FilterAdult, bool, Bool, sSystemFilterAdult)
     DefineEmulationStationSystemGetterSetterDeclaration(FlatFolders, bool, Bool, sSystemFlatFolders)
@@ -488,6 +554,7 @@ class RecalboxConf: public IniFile, public StaticLifeCycleControler<RecalboxConf
     static constexpr const char* sQuickSystemSelect          = "emulationstation.quicksystemselect";
     static constexpr const char* sFilterAdultGames           = "emulationstation.filteradultgames";
     static constexpr const char* sFavoritesOnly              = "emulationstation.favoritesonly";
+    static constexpr const char* sFavoritesFirst              = "emulationstation.favoritesfirst";
     static constexpr const char* sShowHidden                 = "emulationstation.showhidden";
     static constexpr const char* sShowOnlyLatestVersion      = "emulationstation.showonlylatestversion";
     static constexpr const char* sHideNoGames                = "emulationstation.hidenogames";
@@ -508,11 +575,11 @@ class RecalboxConf: public IniFile, public StaticLifeCycleControler<RecalboxConf
 
     static constexpr const char* sFirstTimeUse               = "system.firsttimeuse";
     static constexpr const char* sSystemLanguage             = "system.language";
+    static constexpr const char* sSystemTimezone             = "system.timezone";
     static constexpr const char* sSystemKbLayout             = "system.kblayout";
     static constexpr const char* sSystemManagerEnabled       = "system.manager.enabled";
 
     static constexpr const char* sOverclocking               = "system.overclocking";
-    static constexpr const char* sOverscan                   = "system.overscan";
 
     static constexpr const char* sPowerSwitch                = "system.power.switch";
 
@@ -589,7 +656,7 @@ class RecalboxConf: public IniFile, public StaticLifeCycleControler<RecalboxConf
     static constexpr const char* sAutorunGamePath            = "autorun.path";
 
     static constexpr const char* sUpdatesEnabled             = "updates.enabled";
-    static constexpr const char* sUpdatesType                = "updates.type";
+    static constexpr const char* sUpdateType                 = "updates.type";
 
     static constexpr const char* sPadHeader                  = "emulationstation.pad";
 
@@ -600,6 +667,20 @@ class RecalboxConf: public IniFile, public StaticLifeCycleControler<RecalboxConf
     static constexpr const char* sSuperGameBoyOption         = "gb.supergameboy";
 
     static constexpr const char* sArcadeSystemHiddenManufacturers  = "hiddendrivers";
+
+    static constexpr const char* sNetplayPasswords             = "netplay.password";
+    static constexpr const char* sNetplayPasswordUseForPlayer  = "netplay.password.useforplayer";
+    static constexpr const char* sNetplayPasswordUseForViewer  = "netplay.password.useforviewer";
+    static constexpr const char* sNetplayPasswordLastForPlayer = "netplay.password.lastforplayer";
+    static constexpr const char* sNetplayPasswordLastForViewer = "netplay.password.lastforviewer";
+    static constexpr const char* sNetplayPasswordClient        = "netplay.password.client";
+
+    /*
+     * Public enumeration getter/setter
+     */
+
+    static UpdateType UpdateTypeFromString(const String& pad);
+    static const String& UpdateTypeFromEnum(UpdateType type);
 
   private:
     HashMap<String, Array<IRecalboxConfChanged*>> mWatchers;
@@ -629,4 +710,8 @@ class RecalboxConf: public IniFile, public StaticLifeCycleControler<RecalboxConf
     static const String& ScraperTypeFromEnum(ScraperType type);
     static PadOSDType PadOSDTypeFromString(const String& pad);
     static const String& PadOSDTypeFromEnum(PadOSDType type);
+    static GamelistDecoration GamelistDecorationFromString(const String& gameDecoration);
+    static const String GamelistDecorationFromEnum(GamelistDecoration gameDecoration);
 };
+
+DEFINE_BITFLAG_ENUM(RecalboxConf::GamelistDecoration, int)

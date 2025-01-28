@@ -71,8 +71,10 @@ void NetPlayThread::Run()
             {
               for (const auto& tmp : newGames)
               {
-                auto it = std::find(oldGames.begin(), oldGames.end(), tmp);
-                if (it == oldGames.end())
+                bool found = false;
+                for(const auto& old : oldGames)
+                  if (tmp.first == old.first && tmp.second == old.second) { found = true; break; }
+                if (!found)
                 {
                   PopupTriggered(tmp.first, tmp.second);
                   break;
@@ -136,6 +138,7 @@ bool NetPlayThread::RefreshNetplayList(PlayerGameList& list, bool filtered)
   {
     rapidjson::Document json;
     json.Parse(json_req.first.c_str());
+    if (json.HasParseError()) return false;
 
     for (auto& item : json.GetArray())
     {

@@ -159,6 +159,22 @@ class LibretroControllers:
         InputItem.ItemStart : 'start',
         InputItem.ItemSelect: 'select'
     }
+    # Retroarch buttons for Dreamcast without L2/R2
+    retroarchdreamcastbtns: Dict[int, str] = \
+    {
+        InputItem.ItemA     : 'a',
+        InputItem.ItemB     : 'b',
+        InputItem.ItemX     : 'x',
+        InputItem.ItemY     : 'y',
+        InputItem.ItemL1    : 'l2',
+        InputItem.ItemR1    : 'r2',
+        InputItem.ItemL2    : 'l',
+        InputItem.ItemR2    : 'r',
+        InputItem.ItemL3    : 'l3',
+        InputItem.ItemR3    : 'r3',
+        InputItem.ItemStart : 'start',
+        InputItem.ItemSelect: 'select'
+    }
     def __init__(self, system: Emulator, recalboxOptions: keyValueSettings, settings: keyValueSettings, controllers: ControllerPerPlayer, nodefaultkeymap: bool):
         self.system: Emulator = system
         self.recalboxOptions: keyValueSettings = recalboxOptions
@@ -196,15 +212,6 @@ class LibretroControllers:
         for player in self.controllers:
             self.buildController(self.controllers[player], player, system)
 
-        # Specific case for rgb jamma, where the host must set the controller types of the joining players
-        # Makes it impossible to play cross rgbjamma and other platforms
-        if system.CRTAdapter == CRTAdapter.RECALBOXRGBJAMMA and system.Netplay:
-            # p2 is player 3 and so on
-            self.settings.setString("input_libretro_device_p2", system.JammaLayoutP1.toRetroarchDeviceType(system.Name))
-            self.settings.setString("input_libretro_device_p3", system.JammaLayoutP1.toRetroarchDeviceType(system.Name))
-            self.settings.setString("input_libretro_device_p4", system.JammaLayoutP1.toRetroarchDeviceType(system.Name))
-            self.settings.setString("input_libretro_device_p5", system.JammaLayoutP1.toRetroarchDeviceType(system.Name))
-
         # Set Hotkey
         self.setHotKey()
 
@@ -239,11 +246,13 @@ class LibretroControllers:
 
     # Return the retroarch analog_dpad_mode
     @staticmethod
-    def getAnalogMode(controller: Controller) -> int:
+    def getAnalogMode(controller: Controller, system: Emulator) -> int:
         # if system.Name != 'psx':
         for dirkey in LibretroControllers.retroarchdirs:
             if controller.HasInput(dirkey):
                 if controller.Input(dirkey).Type in (InputItem.TypeButton, InputItem.TypeHat):
+                    if system.Name in('atomiswave', 'naomi2', 'naomigd'):
+                        return 3
                     return 1
         return 0
 
@@ -281,12 +290,12 @@ class LibretroControllers:
 
 
     # Write a configuration for a specified controller
-    def buildController(self, controller: Controller, playerIndex: int, system:Emulator):
+    def buildController(self, controller: Controller, playerIndex: int, system: Emulator):
         settings = self.settings
 
         is_jamma = controller.DeviceName.startswith("JammaController")
         if is_jamma:
-            settings.setString("input_libretro_device_p{}".format(controller.PlayerIndex-1), system.JammaLayoutP2.toRetroarchDeviceType(system.Name) if playerIndex == 2 else system.JammaLayoutP1.toRetroarchDeviceType(system.Name) )
+            settings.setString("input_libretro_device_p{}".format(controller.PlayerIndex), system.JammaLayoutP2.toRetroarchDeviceType(system.Name) if playerIndex == 2 else system.JammaLayoutP1.toRetroarchDeviceType(system.Name) )
 
         if self.getInputDriver == "sdl2":
             inputIndex = controller.SdlIndex
@@ -303,6 +312,11 @@ class LibretroControllers:
                 btnmap = self.retroarchmegadrive6btns
             else:
                 btnmap = self.retroarchmegadrivebtns
+
+        # Define L2/R2 on L1/R1 if controllers don't have L2/R2 for Dreamcast
+        if not controller.HasL2 and not controller.HasR2 and system.Name == "dreamcast" and not is_jamma:
+            btnmap = self.retroarchdreamcastbtns
+
         if system.RotateControls:
             btnmap = self.retroarchbtnsTate
         for btnkey in btnmap:
@@ -329,7 +343,7 @@ class LibretroControllers:
 
         if controller.PlayerIndex == 1:
             specialMap: Dict[int, str] = {}
-            # No menu always pritority
+            # No menu always priority
             if specials == "nomenu":
                 specialMap = self.retroarchspecialsnomenu
             elif specials == "default":
@@ -362,7 +376,7 @@ class LibretroControllers:
 
         # Assign pad to player
         settings.setInt("input_player{}_joypad_index".format(playerIndex), inputIndex)
-        settings.setInt("input_player{}_analog_dpad_mode".format(playerIndex), self.getAnalogMode(controller))
+        settings.setInt("input_player{}_analog_dpad_mode".format(playerIndex), self.getAnalogMode(controller, system))
 
         # Specific configuration for Nintendo Switch N64 Controller
         if controller.DeviceName == 'Nintendo Switch N64 Controller':
@@ -378,12 +392,6 @@ class LibretroControllers:
         for BTN in controller.AvailableInput:
             if BTN.IsButton:
                 button_mapping[BTN.Code] = BTN.Id
-        # Specific configuration for Nintendo Switch N64 Controller
-        if controller.DeviceName == 'Nintendo Switch N64 Controller':
-            settings.setString("input_player1_r_x_plus_btn", '"9"');
-            settings.setString("input_player1_r_x_minus_btn", '"2"');
-            settings.setString("input_player1_r_y_plus_btn", '"8"');
-            settings.setString("input_player1_r_y_minus_btn", '"3"');
 
         print(f"SDL2 button mapping summary for {controller.DeviceName} ({controller.DevicePath}):")
         for k in button_mapping:

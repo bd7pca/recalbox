@@ -14,6 +14,7 @@
 #include <utils/os/fs/StringMapFile.h>
 #include <utils/Files.h>
 #include <dirent.h>
+#include <algorithm>
 
 SystemManager::RomSources SystemManager::GetRomSource(const SystemDescriptor& systemDescriptor, PortTypes port)
 {
@@ -85,7 +86,7 @@ void SystemManager::CheckFolderOverriding(SystemData& system)
        */
       static String LocalizedText(const String& source)
       {
-        // Extract prefered language/region
+        // Extract preferred language/region
         String locale = RecalboxConf::Instance().GetSystemLanguage().ToLowerCase();
 
         // Get start
@@ -235,6 +236,62 @@ void SystemManager::BuildDynamicMetadata(SystemData& system)
             mHighestVersions.insert_or_assign(gameNameWithRegion, VersionedGame(game, version));
           }
 
+          // Disk/Disc/tape number/side
+          fileName.LowerCase();
+          if (int pos = fileName.Find(LEGACY_STRING("(dis")); pos > 0)
+          {
+            switch(fileName[pos + 4])
+            {
+              case 'c': // CD/DVD
+              {
+                int number = 0;
+                if (fileName.TryAsInt(pos +  6, ' ', number) || fileName.TryAsInt(pos +  6, ')', number))
+                  game.Metadata().SetSupportIndex(number);
+                if (pos = fileName.Find(LEGACY_STRING("of "), pos + 7); pos > 0)
+                  if (fileName.TryAsInt(pos +  3, ')', number)) game.Metadata().SetSupportTotal(number);
+                break;
+              }
+              case 'k': // Disk
+              {
+                int number = 0;
+                if (fileName.TryAsInt(pos +  6, ' ', number) || fileName.TryAsInt(pos +  6, ')', number))
+                  game.Metadata().SetSupportIndex(number);
+                if (pos = fileName.Find(LEGACY_STRING("of "), pos + 7); pos > 0)
+                {
+                  if (fileName.TryAsInt(pos +  3, ')', number)) game.Metadata().SetSupportTotal(number);
+                  else if (fileName.TryAsInt(pos +  3, ' ', number))
+                  {
+                    game.Metadata().SetSupportTotal(number);
+                    if (pos = fileName.Find(LEGACY_STRING("side "), pos + 4); pos > 0)
+                    {
+                      switch(fileName[pos + 5])
+                      {
+                        case 'a':
+                        case '1': game.Metadata().SetSupportSide(SupportSides::A); break;
+                        case 'b':
+                        case '2': game.Metadata().SetSupportSide(SupportSides::B); break;
+                        default: break;
+                      }
+                    }
+                  }
+                }
+                break;
+              }
+              default: break;
+            }
+          }
+          else if (pos = fileName.Find(LEGACY_STRING("(side ")); pos > 0)
+          {
+            switch(fileName[pos + 6])
+            {
+              case 'a':
+              case '1': game.Metadata().SetSupportSide(SupportSides::A); break;
+              case 'b':
+              case '2': game.Metadata().SetSupportSide(SupportSides::B); break;
+              default: break;
+            }
+          }
+
           // Not a game?
           game.Metadata().SetNoGame(game.Name().StartsWith(LEGACY_STRING("ZZZ")) || fileName.Contains(LEGACY_STRING("[BIOS]")));
         }
@@ -320,7 +377,7 @@ void SystemManager::PopulateVirtualSystem(SystemData* system)
     case VirtualSystemType::Genre: PopulateGenreSystem(system); break;
     case VirtualSystemType::ArcadeManufacturers: PopulateArcadeManufacturersSystem(system); break;
     case VirtualSystemType::None:
-    default:  { LOG(LogError) << "[SystemManager] Trying to populate unknown virtual system type"; abort(); break; }
+    default: { LOG(LogFatal) << "[SystemManager] Trying to populate unknown virtual system type"; break; }
   }
 }
 
@@ -359,16 +416,16 @@ void SystemManager::PopulateFavoriteSystem(SystemData* system)
   FolderData& root = system->LookupOrCreateRootFolder(Path(), RootFolderData::Ownership::None, RootFolderData::Types::Virtual);
   for(const SystemData* regular : mAllSystems)
     if (!regular->IsVirtual())
-      if (FileData::List favs = regular->getFavorites(); !favs.empty())
+      if (FileData::List favs = regular->getFavorites(); !favs.Empty())
       {
         for (auto* favorite : favs) root.AddChild(favorite, false);
-        { LOG(LogWarning) << "[System]   Get " << favs.size() << " favorites for " << regular->Name() << "!"; }
+        { LOG(LogWarning) << "[System]   Get " << favs.Count() << " favorites for " << regular->Name() << "!"; }
       }
 }
 
 void SystemManager::PopulatePortsSystem(SystemData* systemPorts)
 {
-  if ((RecalboxConf::Instance().GetCollectionPorts()) || (GetVisibleRegularSystemCount() == 0))
+  if (systemPorts->MustBeShown())
   {
     // Lookup all non-empty arcade platforms
     List ports;
@@ -404,7 +461,7 @@ void SystemManager::PopulateLastPlayedSystem(SystemData* systemLastPlayed)
       }
   } filter;
 
-  if (RecalboxConf::Instance().GetCollectionLastPlayed())
+  if (systemLastPlayed->MustBeShown())
     PopulateMetaSystemWithFilter(systemLastPlayed, &filter, nullptr);
 }
 
@@ -422,13 +479,13 @@ void SystemManager::PopulateMultiPlayerSystem(SystemData* systemMultiPlayer)
       }
   } filter;
 
-  if (RecalboxConf::Instance().GetCollectionMultiplayer())
+  if (systemMultiPlayer->MustBeShown())
     PopulateMetaSystemWithFilter(systemMultiPlayer, &filter, nullptr);
 }
 
 void SystemManager::PopulateAllGamesSystem(SystemData* systemAllGames)
 {
-  if (RecalboxConf::Instance().GetCollectionAllGames())
+  if (systemAllGames->MustBeShown())
   {
     FileData::StringMap doppelganger;
     for (SystemData* system: mAllSystems)
@@ -441,7 +498,7 @@ void SystemManager::PopulateAllGamesSystem(SystemData* systemAllGames)
 
 void SystemManager::PopulateLightgunSystem(SystemData* systemLightGun)
 {
-  if (RecalboxConf::Instance().GetCollectionLightGun())
+  if (systemLightGun->MustBeShown())
   {
     LightGunDatabase database;
     PopulateMetaSystemWithFilter(systemLightGun, &database, nullptr);
@@ -462,13 +519,13 @@ void SystemManager::PopulateTateSystem(SystemData* systemTate)
       }
   } filter;
 
-  if (RecalboxConf::Instance().GetCollectionTate())
+  if (systemTate->MustBeShown())
     PopulateMetaSystemWithFilter(systemTate, &filter, nullptr);
 }
 
 void SystemManager::PopulateArcadeSystem(SystemData* systemArcade)
 {
-  if (RecalboxConf::Instance().GetCollectionArcade())
+  if (systemArcade->MustBeShown())
   {
     List candidates;
     FileData::StringMap doppelganger;
@@ -505,9 +562,9 @@ void SystemManager::PopulateGenreSystem(SystemData* systemGenre)
 
   // Lookup genre
   GameGenres genre = Genres::LookupFromName(String(systemGenre->Name()).Remove(sGenrePrefix));
-  if (genre == GameGenres::None) { LOG(LogError) << "[SystemManager] Unable to lookup system genre!"; abort(); }
+  if (genre == GameGenres::None) { LOG(LogFatal) << "[SystemManager] Unable to lookup system genre!"; }
 
-  if (RecalboxConf::Instance().IsInCollectionGenre(BuildGenreSystemName(genre)))
+  if (systemGenre->MustBeShown())
   {
     Filter filter(genre);
     PopulateMetaSystemWithFilter(systemGenre, &filter, nullptr);
@@ -577,7 +634,7 @@ void SystemManager::PopulateArcadeManufacturersSystem(SystemData* system)
 
   String identifier = system->Name();
   String manufacturer(identifier); manufacturer.Remove(sArcadeManufacturerPrefix).Replace('-', '\\');
-  if (RecalboxConf::Instance().IsInCollectionArcadeManufacturers(identifier))
+  if (system->MustBeShown())
   {
     // Filter and insert items
     FileData::List allGames;
@@ -590,8 +647,7 @@ void SystemManager::PopulateArcadeManufacturersSystem(SystemData* system)
           if (!root->Virtual())
           {
             FileData::List list = root->GetFilteredItemsRecursively(&filter, true);
-            allGames.reserve(allGames.size() + list.size());
-            allGames.insert(allGames.end(), list.begin(), list.end());
+            allGames.CopyFrom(list);
           }
         // dopplegagner must be build using file only
         // Let the virtual system re-create all intermediate folder and destroy them properly
@@ -599,12 +655,12 @@ void SystemManager::PopulateArcadeManufacturersSystem(SystemData* system)
       }
 
     // Not empty?
-    if (!allGames.empty())
+    if (!allGames.Empty())
       PopulateVirtualSystemWithGames(system, allGames, doppelganger);
   }
 }
 
-void SystemManager::PopulateMetaSystemWithFilter(SystemData* system, IFilter* filter, FileData::Comparer comparer)
+void SystemManager::PopulateMetaSystemWithFilter(SystemData* system, IFilter* filter, FileSorts::Comparer comparer)
 {
   // Filter and insert items
   FileData::List allGames;
@@ -616,8 +672,7 @@ void SystemManager::PopulateMetaSystemWithFilter(SystemData* system, IFilter* fi
         if (!root->Virtual())
         {
           FileData::List list = root->GetFilteredItemsRecursively(filter, true);
-          allGames.reserve(allGames.size() + list.size());
-          allGames.insert(allGames.end(), list.begin(), list.end());
+          allGames.CopyFrom(list);
         }
       // doppleganger must be built using file only
       // Let the virtual system re-create all intermediate folder and destroy them properly
@@ -625,7 +680,7 @@ void SystemManager::PopulateMetaSystemWithFilter(SystemData* system, IFilter* fi
     }
 
   // Not empty?
-  if (!allGames.empty())
+  if (!allGames.Empty())
   {
     // Sort if required
     if (comparer != nullptr) FolderData::Sort(allGames, comparer, true);
@@ -640,7 +695,7 @@ void SystemManager::PopulateVirtualSystemWithSystem(SystemData* system, const Li
   RootFolderData& root = system->LookupOrCreateRootFolder(Path(), RootFolderData::Ownership::FolderOnly, RootFolderData::Types::Virtual);
   for(SystemData* source : systems)
     if (!source->IsVirtual())
-      if (FileData::List all = includesubfolder ? source->getAllGames() : source->getTopGamesAndFolders(); !all.empty())
+      if (FileData::List all = includesubfolder ? source->getAllGames() : source->getTopGamesAndFolders(); !all.Empty())
       {
         { LOG(LogWarning) << "[System] Add games from " << source->Name() << " into " << system->FullName(); }
         for (auto* fd : all)
@@ -650,10 +705,10 @@ void SystemManager::PopulateVirtualSystemWithSystem(SystemData* system, const Li
 
 void SystemManager::PopulateVirtualSystemWithGames(SystemData* system, const FileData::List& games, FileData::StringMap& doppelganger)
 {
-  if (!games.empty())
+  if (!games.Empty())
   {
     RootFolderData& root = system->CreateRootFolder(Path(), RootFolderData::Ownership::FolderOnly, RootFolderData::Types::Virtual);
-    { LOG(LogWarning) << "[System] Add " << games.size() << " games into " << system->FullName(); }
+    { LOG(LogWarning) << "[System] Add " << games.Count() << " games into " << system->FullName(); }
     for (auto* fd : games)
       system->LookupOrCreateGame(root, fd->TopAncestor().RomPath(), fd->RomPath(), fd->Type(), doppelganger);
   }
@@ -661,13 +716,36 @@ void SystemManager::PopulateVirtualSystemWithGames(SystemData* system, const Fil
 
 SystemData* SystemManager::CreateRegularSystem(const SystemDescriptor& systemDescriptor)
 {
+  // Visiblity
+  String ignoreKey = systemDescriptor.Name(); ignoreKey.Append(".ignore");
+  SystemData::DynamicVisibilityType isVisible;
+  if (systemDescriptor.IsTrueArcade())
+    isVisible = [ignoreKey]
+    {
+      bool arcadeCollectionOn = RecalboxConf::Instance().GetCollectionArcade();
+      bool hideOriginals = RecalboxConf::Instance().GetCollectionArcadeHideOriginals();
+      return (!arcadeCollectionOn || !hideOriginals) && !RecalboxConf::Instance().AsBool(ignoreKey);
+    };
+  else if (systemDescriptor.Name() == "neogeo")
+    isVisible = [ignoreKey]
+    {
+      bool arcadeCollectionOn = RecalboxConf::Instance().GetCollectionArcade();
+      bool hideOriginals = RecalboxConf::Instance().GetCollectionArcadeHideOriginals();
+      bool includeNeogeo = RecalboxConf::Instance().GetCollectionArcadeNeogeo();
+      return (!arcadeCollectionOn || !hideOriginals || !includeNeogeo) && !RecalboxConf::Instance().AsBool(ignoreKey);
+    };
+  else if (systemDescriptor.IsPort()) isVisible = [] { return false; }; // Ports are always invisible
+  else isVisible = [ignoreKey] { return !RecalboxConf::Instance().AsBool(ignoreKey); };
+
+  SystemData::DynamicBelongingType belonging = [](const FileData* game) { (void)game; return false; };
+
   // Create system
   SystemData::Properties properties = SystemData::Properties::Searchable;
   if (systemDescriptor.Name() == "pico8") properties |= SystemData::Properties::GameInPng;
   if (systemDescriptor.Name() == "imageviewer") properties = SystemData::Properties::GameInPng | SystemData::Properties::ScreenShots;
   if (systemDescriptor.IsPort()) properties |= SystemData::Properties::Ports;
 
-  SystemData* result = new SystemData(*this, systemDescriptor, properties);
+  SystemData* result = new SystemData(*this, systemDescriptor, isVisible, belonging, properties);
   InitializeSystem(result);
 
   return result;
@@ -675,11 +753,13 @@ SystemData* SystemManager::CreateRegularSystem(const SystemDescriptor& systemDes
 
 SystemData* SystemManager::CreateFavoriteSystem()
 {
+  SystemData::DynamicVisibilityType isVisible = []{ return true; };
+  SystemData::DynamicBelongingType belonging = [](const FileData* game) { return game->Metadata().Favorite(); };
   SystemDescriptor descriptor;
   descriptor.SetSystemInformation("235d42c7-af11-49ad-a422-d37b52e3a899", sFavoriteSystemShortName, _("Favorites"))
             .SetPropertiesInformation("virtual", "no", "no", "no", "2020-01-01", "None", false, false, false, "")
-            .SetDescriptorInformation("", "", sFavoriteSystemShortName, "", "", false, false, false);
-  SystemData* result = new SystemData(*this, descriptor, SystemData::Properties::Virtual | SystemData::Properties::AlwaysFlat | SystemData::Properties::Favorite,
+            .SetDescriptorInformation("", "", "", sFavoriteSystemShortName, "", "", false, false, false);
+  SystemData* result = new SystemData(*this, descriptor, isVisible, belonging, SystemData::Properties::Virtual | SystemData::Properties::AlwaysFlat | SystemData::Properties::Favorite,
                                       MetadataType::Favorite, VirtualSystemType::Favorites);
 
   return result;
@@ -687,22 +767,26 @@ SystemData* SystemManager::CreateFavoriteSystem()
 
 SystemData* SystemManager::CreatePortsSystem()
 {
+  SystemData::DynamicVisibilityType isVisible = [this]{ return RecalboxConf::Instance().GetCollectionPorts() || GetVisibleRegularSystemCount() != 0; };
+  SystemData::DynamicBelongingType belonging = [](const FileData* game) { (void)game; return false; };
   SystemDescriptor descriptor;
   descriptor.SetSystemInformation("8cfef2bd-83e8-460b-85e5-432d4efa5257", sPortsSystemShortName, sPortsSystemFullName)
             .SetPropertiesInformation("virtual", "no", "no", "no", "2020-01-01", "None", false, false, false, "")
-            .SetDescriptorInformation("", "", sPortsSystemShortName, "", "", false, false, false);
-  SystemData* result = new SystemData(*this, descriptor, SystemData::Properties::Virtual | SystemData::Properties::Searchable,
+            .SetDescriptorInformation("", "", "", sPortsSystemShortName, "", "", false, false, false);
+  SystemData* result = new SystemData(*this, descriptor, isVisible, belonging, SystemData::Properties::Virtual | SystemData::Properties::Searchable,
                                       MetadataType::None, VirtualSystemType::Ports);
   return result;
 }
 
 SystemData* SystemManager::CreateLastPlayedSystem()
 {
+  SystemData::DynamicVisibilityType isVisible = []{ return RecalboxConf::Instance().GetCollectionLastPlayed(); };
+  SystemData::DynamicBelongingType belonging = [](const FileData* game) { return game->Metadata().LastPlayedEpoc() != 0; };
   SystemDescriptor descriptor;
   descriptor.SetSystemInformation("ddf12b17-a336-444a-9813-dd82f0649818", sLastPlayedSystemShortName, sLastPlayedSystemFullName)
             .SetPropertiesInformation("virtual", "no", "no", "no", "2020-01-01", "None", false, false, false, "")
-            .SetDescriptorInformation("", "", String("auto-").Append(sLastPlayedSystemShortName), "", "", false, false, false);
-  SystemData* result = new SystemData(*this, descriptor, SystemData::Properties::Virtual | SystemData::Properties::FixedSort | SystemData::Properties::AlwaysFlat,
+            .SetDescriptorInformation("", "", "", String("auto-").Append(sLastPlayedSystemShortName), "", "", false, false, false);
+  SystemData* result = new SystemData(*this, descriptor, isVisible, belonging, SystemData::Properties::Virtual | SystemData::Properties::FixedSort | SystemData::Properties::AlwaysFlat,
                                       MetadataType::LastPlayed, VirtualSystemType::LastPlayed, FileSorts::Sorts::LastPlayedDescending);
 
   return result;
@@ -710,84 +794,99 @@ SystemData* SystemManager::CreateLastPlayedSystem()
 
 SystemData* SystemManager::CreateMultiPlayerSystem()
 {
+  SystemData::DynamicVisibilityType isVisible = []{ return RecalboxConf::Instance().GetCollectionMultiplayer(); };
+  SystemData::DynamicBelongingType belonging = [](const FileData* game) { return game->Metadata().PlayerMax() > 1; };
   SystemDescriptor descriptor;
   descriptor.SetSystemInformation("c6d89f44-712a-4998-9e09-6fbd7cf10529", sMultiplayerSystemShortName, sMultiplayerSystemFullName)
             .SetPropertiesInformation("virtual", "no", "no", "no", "2020-01-01", "None", false, false, false, "")
-            .SetDescriptorInformation("", "", String("auto-").Append(sMultiplayerSystemShortName), "", "", false, false, false);
-  SystemData* result = new SystemData(*this, descriptor, SystemData::Properties::Virtual, MetadataType::Players, VirtualSystemType::Multiplayers);
+            .SetDescriptorInformation("", "", "", String("auto-").Append(sMultiplayerSystemShortName), "", "", false, false, false);
+  SystemData* result = new SystemData(*this, descriptor, isVisible, belonging, SystemData::Properties::Virtual, MetadataType::Players, VirtualSystemType::Multiplayers);
 
   return result;
 }
 
 SystemData* SystemManager::CreateAllGamesSystem()
 {
+  SystemData::DynamicVisibilityType isVisible = []{ return RecalboxConf::Instance().GetCollectionAllGames(); };
+  SystemData::DynamicBelongingType belonging = [](const FileData* game) { (void)game; return true; };
   SystemDescriptor descriptor;
   descriptor.SetSystemInformation("cec94df6-a965-41c3-9b51-f223612dc3d9", sAllGamesSystemShortName, sAllGamesSystemFullName)
             .SetPropertiesInformation("virtual", "no", "no", "no", "2020-01-01", "None", false, false, false, "")
-            .SetDescriptorInformation("", "", String("auto-").Append(sAllGamesSystemShortName), "", "", false, false, false);
-  SystemData* result = new SystemData(*this, descriptor, SystemData::Properties::Virtual, MetadataType::None, VirtualSystemType::AllGames);
+            .SetDescriptorInformation("", "", "", String("auto-").Append(sAllGamesSystemShortName), "", "", false, false, false);
+  SystemData* result = new SystemData(*this, descriptor, isVisible, belonging, SystemData::Properties::Virtual, MetadataType::None, VirtualSystemType::AllGames);
 
   return result;
 }
 
 SystemData* SystemManager::CreateLightgunSystem()
 {
+  SystemData::DynamicVisibilityType isVisible = []{ return RecalboxConf::Instance().GetCollectionLightGun(); };
+  SystemData::DynamicBelongingType belonging = [](const FileData* game) { (void)game; return false; };
   SystemDescriptor descriptor;
   descriptor.SetSystemInformation("2b6d3653-cd56-4f9a-86c0-62292216242b", sLightgunSystemShortName, sLightgunSystemFullName)
             .SetPropertiesInformation("virtual", "no", "no", "no", "2020-01-01", "None", false, false, false, "")
-            .SetDescriptorInformation("", "", String("auto-").Append(sLightgunSystemShortName), "", "", false, false, false);
-  SystemData* result = new SystemData(*this, descriptor, SystemData::Properties::Virtual | SystemData::Properties::AlwaysFlat, MetadataType::None, VirtualSystemType::Lightgun);
+            .SetDescriptorInformation("", "", "", String("auto-").Append(sLightgunSystemShortName), "", "", false, false, false);
+  SystemData* result = new SystemData(*this, descriptor, isVisible, belonging, SystemData::Properties::Virtual | SystemData::Properties::AlwaysFlat, MetadataType::None, VirtualSystemType::Lightgun);
 
   return result;
 }
 
 SystemData* SystemManager::CreateTateSystem()
 {
+  SystemData::DynamicVisibilityType isVisible = []{ return RecalboxConf::Instance().GetCollectionTate(); };
+  SystemData::DynamicBelongingType belonging = [](const FileData* game) { return game->Metadata().Rotation() == RotationType::Left || game->Metadata().Rotation() == RotationType::Right; };
   SystemDescriptor descriptor;
   descriptor.SetSystemInformation("7e5b2ff8-40fe-406d-88bd-d289c95e03f9", sTateSystemShortName, sTateSystemFullName)
             .SetPropertiesInformation("virtual", "no", "no", "no", "2020-01-01", "None", false, false, false, "")
-            .SetDescriptorInformation("", "", String("auto-").Append(sTateSystemShortName), "", "", false, false, false);
-  SystemData* result = new SystemData(*this, descriptor, SystemData::Properties::Virtual | SystemData::Properties::AlwaysFlat, MetadataType::Rotation, VirtualSystemType::Tate);
+            .SetDescriptorInformation("", "", "", String("auto-").Append(sTateSystemShortName), "", "", false, false, false);
+  SystemData* result = new SystemData(*this, descriptor, isVisible, belonging, SystemData::Properties::Virtual | SystemData::Properties::AlwaysFlat, MetadataType::Rotation, VirtualSystemType::Tate);
 
   return result;
 }
 
 SystemData* SystemManager::CreateArcadeSystem()
 {
+  SystemData::DynamicVisibilityType isVisible = []{ return RecalboxConf::Instance().GetCollectionArcade(); };
+  SystemData::DynamicBelongingType belonging = [](const FileData* game) { (void)game; return false; };
   SystemDescriptor descriptor;
   descriptor.SetSystemInformation("a68dedb7-e6b8-4a0b-b10c-1a1a85eec982", sArcadeSystemShortName, sArcadeSystemFullName)
             .SetPropertiesInformation("varcade", "no", "no", "no", "2020-01-01", "None", false, false, false, "")
-            .SetDescriptorInformation("", "", sArcadeSystemShortName, "", "", false, false, false);
+            .SetDescriptorInformation("", "", "", sArcadeSystemShortName, "", "", false, false, false);
 
   SystemData::Properties properties = SystemData::Properties::Virtual;
   bool hideOriginals = RecalboxConf::Instance().GetCollectionArcadeHideOriginals();
   if (hideOriginals) properties |= SystemData::Properties::Searchable;
 
-  SystemData* result = new SystemData(*this, descriptor, properties, MetadataType::None, VirtualSystemType::Arcade);
+  SystemData* result = new SystemData(*this, descriptor, isVisible, belonging, properties, MetadataType::None, VirtualSystemType::Arcade);
 
   return result;
 }
 
 SystemData* SystemManager::CreateGenreSystem(GameGenres genre)
 {
+  SystemData::DynamicVisibilityType isVisible = [genre]{ return RecalboxConf::Instance().IsInCollectionGenre(SystemManager::BuildGenreSystemName(genre)); };
+  SystemData::DynamicBelongingType belonging = [genre](const FileData* game) { return game->Metadata().GenreId() == genre; };
   SystemDescriptor descriptor;
   String shortName = Genres::GetShortName(genre);
   String fullName = Genres::GetFullName(genre);
   descriptor.SetSystemInformation(String("475b94da-8fbc-488d-82df-554161af2997").Append(shortName), BuildGenreSystemName(genre), fullName)
             .SetPropertiesInformation("virtual", "no", "no", "no", "2020-01-01", "None", false, false, false, "")
-            .SetDescriptorInformation("", "", String("auto-").Append(shortName), "", "", false, false, false);
-  SystemData* result = new SystemData(*this, descriptor, SystemData::Properties::Virtual | SystemData::Properties::AlwaysFlat, MetadataType::GenreId, VirtualSystemType::Genre);
+            .SetDescriptorInformation("", "", "", String("auto-").Append(shortName), "", "", false, false, false);
+  SystemData* result = new SystemData(*this, descriptor, isVisible, belonging, SystemData::Properties::Virtual | SystemData::Properties::AlwaysFlat, MetadataType::GenreId, VirtualSystemType::Genre);
 
   return result;
 }
 
 SystemData* SystemManager::CreateArcadeManufacturersSystem(const String& manufacturer)
 {
+  String systemName = BuildArcadeManufacturerSystemName(manufacturer);
+  SystemData::DynamicVisibilityType isVisible = [systemName]{ return RecalboxConf::Instance().IsInCollectionArcadeManufacturers(systemName); };
+  SystemData::DynamicBelongingType belonging = [](const FileData* game) { (void)game; return false; };
   SystemDescriptor descriptor;
-  descriptor.SetSystemInformation(String("475b94da-8fbc-488d-82df-554161af2997").Append(manufacturer), BuildArcadeManufacturerSystemName(manufacturer), String(manufacturer).Replace('\\', " - "))
+  descriptor.SetSystemInformation(String("475b94da-8fbc-488d-82df-554161af2997").Append(manufacturer), systemName, String(manufacturer).Replace('\\', " - "))
             .SetPropertiesInformation("varcade", "no", "no", "no", "2020-01-01", "None", false, false, false, "")
-            .SetDescriptorInformation("", "", String("auto-arcade-").Append(manufacturer).Replace('\\','-').Remove("\u00A0"), "", "", false, false, false);
-  SystemData* result = new SystemData(*this, descriptor, SystemData::Properties::Virtual | SystemData::Properties::AlwaysFlat, MetadataType::None, VirtualSystemType::ArcadeManufacturers);
+            .SetDescriptorInformation("", "", "", String("auto-arcade-").Append(manufacturer).Replace('\\','-').Remove("\u00A0"), "", "", false, false, false);
+  SystemData* result = new SystemData(*this, descriptor, isVisible, belonging, SystemData::Properties::Virtual | SystemData::Properties::AlwaysFlat, MetadataType::None, VirtualSystemType::ArcadeManufacturers);
   return result;
 }
 
@@ -1119,7 +1218,7 @@ VirtualSystemResult SystemManager::ThreadPoolRunJob(VirtualSystemDescriptor& vir
 
   // Initialize
   if (system != nullptr) InitializeSystem(system);
-  else { LOG(LogError) << "[SystemManager] Unprocessed virtual descriptor!"; abort(); }
+  else { LOG(LogFatal) << "[SystemManager] Unprocessed virtual descriptor!"; }
 
   return { system, virtualDescriptor.Index() };
 }
@@ -1131,8 +1230,8 @@ SystemData& SystemManager::GetOrCreateSystem(const SystemDescriptor& descriptor)
     if (system->Descriptor().GUID() == descriptor.GUID())
       return *system;
 
-  { LOG(LogError) << "Unknown system UUID " << descriptor.GUID(); }
-  abort();
+  { LOG(LogFatal) << "Unknown system UUID " << descriptor.GUID(); }
+  __builtin_unreachable();
 }
 
 bool SystemManager::ThreadPoolRunJob(SystemData*& feed)
@@ -1149,7 +1248,7 @@ void SystemManager::UpdateAllGameLists()
   DateTime start;
 
   if (mProgressInterface != nullptr)
-    mProgressInterface->SetMaximum((int)mAllSystems.Count());
+    mProgressInterface->SetMaximum(mAllSystems.Count());
   // Create automatic thread-pool
   ThreadPool<SystemData*, bool> threadPool(this, "System-Save", false, 20);
   // Push system to process
@@ -1240,7 +1339,7 @@ SystemData* SystemManager::FirstNonEmptySystem()
 
 FileData::List SystemManager::SearchTextInGames(FolderData::FastSearchContext context, const String& originaltext, int maxglobal, const SystemData* targetSystem)
 {
-  // Everything to lowercase cause search is not case sensitive
+  // Everything to lowercase cause search is not case-sensitive
   String lowercaseText = originaltext.ToLowerCaseUTF8();
 
   // Fast search into metadata, collecting index and distances
@@ -1279,7 +1378,7 @@ FileData::List SystemManager::SearchTextInGames(FolderData::FastSearchContext co
   resultIndexes.Sort([](const MetadataStringHolder::IndexAndDistance& a, const MetadataStringHolder::IndexAndDistance& b) -> int { return a.Distance - b.Distance; });
 
   // Build searchable system list
-  Array<const SystemData*> searchableSystems((int)mVisibleSystems.Count());
+  Array<const SystemData*> searchableSystems(mVisibleSystems.Count());
   if (targetSystem != nullptr) searchableSystems.Add(targetSystem);
   else
     for(SystemData* system : mVisibleSystems)
@@ -1294,15 +1393,15 @@ FileData::List SystemManager::SearchTextInGames(FolderData::FastSearchContext co
 
   // Collect result
   FileData::List results;
-  for(int i = -1; ++i < (int)resultIndexes.Count(); )
+  for(int i = -1; ++i < resultIndexes.Count(); )
   {
     const MetadataStringHolder::IndexAndDistance& resultIndex = resultIndexes(i);
     FolderData::FastSearchItemSerie& serie = mFastSearchSeries[resultIndex.Context];
     for(FolderData::FastSearchItem* item = serie.Get(resultIndex.Index); item != nullptr; item = serie.Next(item))
-      if (item->Game != nullptr) results.push_back((FileData*)item->Game);
-    if ((int)results.size() >= maxglobal) break;
+      if (item->Game != nullptr) results.Add((FileData*)item->Game);
+    if (results.Count() >= maxglobal) break;
   }
-  { LOG(LogDebug) << "[Search] Final result: " << results.size() << " games"; }
+  { LOG(LogDebug) << "[Search] Final result: " << results.Count() << " games"; }
 
   return results;
 }
@@ -1350,7 +1449,7 @@ void SystemManager::CreateFastSearchCache(const MetadataStringHolder::FoundTextL
     mFastSearchSeries.clear();
     for(int i = (int)FolderData::FastSearchContext::All + 1; --i >= 0; )
       mFastSearchSeries.push_back(FolderData::FastSearchItemSerie(0));
-    for(int i = (int)resultIndexes.Count(); --i >= 0; )
+    for(int i = resultIndexes.Count(); --i >= 0; )
       if (mFastSearchSeries[resultIndexes[i].Context].Empty())
       {
         int count = 0;
@@ -1392,7 +1491,7 @@ void SystemManager::NotifyDeviceUnmount(const DeviceMount& mountpoint)
 void SystemManager::NotifyDeviceMount(const DeviceMount& mountpoint)
 {
   Path romPath;
-  switch(CheckMountPoint(mountpoint, romPath))
+  switch(CheckMountPoint(mountpoint.MountPoint(), romPath))
   {
     case RomStructure::None:
     {
@@ -1436,7 +1535,7 @@ bool SystemManager::HasFileWithExt(const Path& path, HashSet<String>& extensionS
   return found;
 }
 
-SystemManager::RomStructure SystemManager::CheckMountPoint(const DeviceMount& root, Path& outputRomPath)
+SystemManager::RomStructure SystemManager::CheckMountPoint(const Path& root, Path& outputRomPath)
 {
   static const Path pathes[] =
   {
@@ -1445,12 +1544,12 @@ SystemManager::RomStructure SystemManager::CheckMountPoint(const DeviceMount& ro
     Path(""),
   };
 
-  { LOG(LogDebug) << "[SystemManager] Analysing mount point: " << root.MountPoint().ToString(); }
+  { LOG(LogDebug) << "[SystemManager] Analysing mount point: " << root.ToString(); }
   RomStructure result = RomStructure::None;
 
   // Check known inner path
   for(const Path& romPath : pathes)
-    if (Path main = root.MountPoint() / romPath; main.Exists())
+    if (Path main = root / romPath; main.Exists())
       for(const auto& iterator : mSystemNameToSystemRootPath) // Then check system path
         if (String rawPath(iterator.first); rawPath.Contains(sRootTag)) // Ignore absolute path
           if (Path systemPath(rawPath.Replace(sRootTag, main.ToString())); systemPath.Exists())
@@ -1477,7 +1576,7 @@ void SystemManager::InitializeMountPoints()
 
   Path romPath;
   for(const DeviceMount& root : mMountPointMonitoring.MountPoints())
-    if (CheckMountPoint(root, romPath) == RomStructure::Filled)
+    if (CheckMountPoint(root.MountPoint(), romPath) == RomStructure::Filled)
     {
       mMountPoints.push_back(romPath);
       { LOG(LogDebug) << "[SystemManager] Got: " << romPath.ToString() << " as a valid rom folder";  }
@@ -1624,7 +1723,7 @@ bool SystemManager::UpdateSystemsOnSingleGameChanges(FileData* target, MetadataT
     {
       // Game already in this system?
       bool isAlreadyIn = system->MasterRoot().LookupGame(target);
-      bool shouldBeIn = ShouldGameBelongToThisVirtualSystem(target, system);
+      bool shouldBeIn = system->ShouldBelongToMe(target);
       // Process only changed states & ignore equal states
       if (isAlreadyIn && !shouldBeIn) // Must remove
       {
@@ -1667,23 +1766,6 @@ int SystemManager::GetVisibleRegularSystemCount() const
   return count;
 }
 
-bool SystemManager::ShouldGameBelongToThisVirtualSystem(const FileData* game, const SystemData* system)
-{
-  // Favorite?
-  if (system->Name() == sFavoriteSystemShortName) return game->Metadata().Favorite();
-  // Last played?
-  if (system->Name() == sLastPlayedSystemShortName) return game->Metadata().LastPlayedEpoc() != 0;
-  // Multiplayer ?
-  if (system->Name() == sMultiplayerSystemShortName) return game->Metadata().PlayerMin() > 1;
-  // Tate ?
-  if (system->Name() == sTateSystemShortName) return game->Metadata().Rotation() == RotationType::Left || game->Metadata().Rotation() == RotationType::Right;
-  // All game?
-  if (system->Name() == sAllGamesSystemShortName) return true;
-
-  // We don't know...
-  return false;
-}
-
 void SystemManager::SlowPopulateExecute(const SystemManager::List& listToPopulate)
 {
   // Initialize & populate (if required)
@@ -1699,20 +1781,18 @@ void SystemManager::SlowPopulateCompleted(const SystemManager::List& listPopulat
     if (hasVisibleGame = system->HasVisibleGame(); hasVisibleGame)
     {
       MakeSystemVisible(system);
-      if (mSystemChangeNotifier != nullptr)
-        mSystemChangeNotifier->ShowSystem(system);
+      mSystemChangeNotifier->ShowSystem(system);
     }
   // If there is only one, select it!
   if (autoSelectMonoSystem)
     if (listPopulated.Count() == 1)
-      if (mSystemChangeNotifier != nullptr)
-      {
-        if (hasVisibleGame) mSystemChangeNotifier->SelectSystem(listPopulated.First());
-        else mSystemChangeNotifier->SystemShownWithNoGames(listPopulated.First());
-      }
+    {
+      if (hasVisibleGame) mSystemChangeNotifier->SelectSystem(listPopulated.First());
+      else mSystemChangeNotifier->SystemShownWithNoGames(listPopulated.First());
+    }
 }
 
-bool SystemManager::ContainsUnitializedSystem(const SystemManager::List& list)
+bool SystemManager::ContainsUninitializedSystem(const SystemManager::List& list)
 {
   // Chekc if at least one system is not initialized
   for (SystemData* system : list)
@@ -1726,32 +1806,36 @@ SystemManager::ApplySystemChanges(SystemManager::List* addedSystems,
                                   SystemManager::List* removedSystems, SystemManager::List* modifiedSystems,
                                   bool autoSelectMonoSystem)
 {
-  // Remove always-hidden system
-  if (addedSystems != nullptr)
-    RemoveAlwaysHiddenSystems(*addedSystems);
   // Added virtual systems?
   if (addedSystems != nullptr && !addedSystems->Empty())
   {
-    if (ContainsUnitializedSystem(*addedSystems))
-    {
-      if (mSystemChangeNotifier != nullptr)
-        mSystemChangeNotifier->RequestSlowOperation(this, *addedSystems, autoSelectMonoSystem);
-    }
+    // Check system that must remain invisibles to the user
+    for(int i = addedSystems->Count(); --i >= 0;)
+      if (const SystemData* system = (*addedSystems)[i]; !system->MustBeShown())
+        addedSystems->Delete(i);
+    // Initialize new system
+    if (ContainsUninitializedSystem(*addedSystems)) mSystemChangeNotifier->RequestSlowOperation(this, *addedSystems, autoSelectMonoSystem);
     else SlowPopulateCompleted(*addedSystems, autoSelectMonoSystem);
   }
+  // Move updated system that must remain invisible to the user to the remove list
+  if (modifiedSystems != nullptr)
+    for(int i = modifiedSystems->Count(); --i >= 0; )
+      if (SystemData* system = (*modifiedSystems)[i]; !system->MustBeShown())
+      {
+        removedSystems->Add(system);
+        modifiedSystems->Delete(i);
+      }
   // Removed virtual systems?
   if (removedSystems != nullptr && !removedSystems->Empty())
     for(SystemData* system : *removedSystems)
     {
       MakeSystemInvisible(system);
-      if (mSystemChangeNotifier != nullptr)
-        mSystemChangeNotifier->HideSystem(system);
+      mSystemChangeNotifier->HideSystem(system);
     }
   // Modified virtual systems?
   if (modifiedSystems != nullptr)
     for (SystemData* system: *modifiedSystems)
-      if (mSystemChangeNotifier != nullptr)
-        mSystemChangeNotifier->UpdateSystem(system);
+      mSystemChangeNotifier->UpdateSystem(system);
 }
 
 bool SystemManager::UpdatedTopLevelFilter()
@@ -1797,24 +1881,15 @@ void SystemManager::UpdateSystemsVisibility(SystemData* system, Visibility visib
   else if (visibility == Visibility::Hide && visible) ApplySystemChanges(nullptr, &list, nullptr, false);
 }
 
-void SystemManager::RemoveAlwaysHiddenSystems(List& list)
+void SystemManager::ConfigurationCollectionArcadeManufacturersChanged(const String::List& value)
 {
-  bool arcadeCollectionOn = RecalboxConf::Instance().GetCollectionArcade();
-  bool hideOriginals = RecalboxConf::Instance().GetCollectionArcadeHideOriginals();
-  bool includeNeogeo = RecalboxConf::Instance().GetCollectionArcadeNeogeo();
-  for(int i = list.Count(); --i >= 0;)
+  for(const std::pair<String, String>& rawIdentifier : ArcadeVirtualSystems::GetVirtualArcadeSystemListExtended())
   {
-    const SystemData* system = list[i];
-    if (
-        // Always hide ports
-        system->IsPorts() ||
-        // Hide arcade systems ?
-        (arcadeCollectionOn && hideOriginals &&
-         (system->IsTrueArcade() || (includeNeogeo && system->Name() == "neogeo"))) ||
-        // Hide last played
-        (system->IsLastPlayed() && !RecalboxConf::Instance().GetCollectionLastPlayed())
-      )
-      list.Delete(i);
+    String manufacturer(SystemManager::sArcadeManufacturerPrefix);
+    manufacturer.Append(rawIdentifier.first).Replace('\\', '-');
+    UpdateVirtualArcadeManufacturerSystemsVisibility(manufacturer,
+                                                     std::find(value.begin(), value.end(), manufacturer) != value.end() ?
+                                                     SystemManager::Visibility::ShowAndSelect :
+                                                     SystemManager::Visibility::Hide);
   }
 }
-

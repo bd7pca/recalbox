@@ -24,8 +24,16 @@ String GameAdapter::ScrapingName() const
       if (!gameName.empty()) return gameName;
     }
   }
-  if (mGame.System().Name() == "daphne" && mGame.RomPath().Filename().EndsWith(".daphne"))
+  else if (mGame.System().Name() == "daphne" && mGame.RomPath().Filename().EndsWith(".daphne"))
     return mGame.RomPath().Filename().Remove(".daphne");
+  else if (mGame.System().Name() == "scummvm")
+  {
+    static String scummVMExt(".scummvm");
+    static String residualVMExt(".residualvm");
+    for(const Path& path : mGame.RomPath().GetDirectoryContent(false))
+      if (String ext = path.Extension(); ext == scummVMExt || ext == residualVMExt)
+        return path.Filename();
+  }
 
   return mGame.RomPath().Filename();
 }

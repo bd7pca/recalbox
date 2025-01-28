@@ -610,4 +610,7 @@
     <bios path="xbox/Complex_4627.bin" md5="39cee882148a87f93cb440b99dde3ceb" core="xemu" mandatory="true" hashMatchMandatory="true" />
     <bios path="xbox/mcpx_1.0.bin" md5="d49c52a4102f6df7bcf8d0617ac475ed" core="xemu" mandatory="true" hashMatchMandatory="true" />
   </system>
+  <system fullname="Tamagotchi" platform="tamagotchi">
+    <bios path="/recalbox/share/roms/ports/tamagotchi/tama.b" md5="3fce172403c27274e59723bbb9f6d8e9" core="libretro/tamalibretro" />
+  </system>
 </biosList>

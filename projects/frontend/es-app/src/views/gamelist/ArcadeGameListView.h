@@ -9,6 +9,9 @@
 
 class ArcadeGameListView : public DetailedGameListView
                          , public IArcadeGamelistInterface
+                         , private RecalboxConf::IArcadeUseDatabaseNamesNotification
+                         , private RecalboxConf::IArcadeViewHideBiosNotification
+                         , private RecalboxConf::IArcadeViewHideNonWorkingNotification
 {
   public:
     /*!
@@ -17,7 +20,9 @@ class ArcadeGameListView : public DetailedGameListView
      * @param systemManager System manager reference
      * @param system Target system
      */
-    ArcadeGameListView(WindowManager& window, SystemManager& systemManager, SystemData& system, const IGlobalVariableResolver& resolver, FlagCaches& flagCache);
+    ArcadeGameListView(WindowManager& window, SystemManager& systemManager, SystemData& system, const IGlobalVariableResolver& resolver, PictogramCaches& flagCache);
+
+    [[nodiscard]] GamelistViewType Type() const override { return GamelistViewType::Arcade; };
 
   private:
     //! Linked arcade/game structure + clone list
@@ -68,7 +73,7 @@ class ArcadeGameListView : public DetailedGameListView
     /*!
      * @brief Refresh name & properties of the given item
      */
-    void RefreshItem(FileData* game);
+    void RefreshItem(FileData* game) final;
 
     /*!
      * @brief Rebuild the gamelist - regenerate internal structure
@@ -247,4 +252,32 @@ class ArcadeGameListView : public DetailedGameListView
      * @return True if at least one match has been found, false otherwise
      */
     static bool HasMatchingManufacturer(const HashSet<int>& manufacturerSet, const ArcadeGame::LimitedManufacturerHolder& manufacturers);
+
+    /*
+     * ISimpleGameListView overrides
+     */
+
+    /*!
+     * @brief Called back from view manager when a game exited and the user is back to the gamelist
+     * @param game Game ran
+     */
+    void ReturnedFromGame(FileData* game) override { (void)game; }
+
+    /*
+     * RecalboxConf::IArcadeUseDatabaseNamesNotification
+     */
+
+    void ConfigurationArcadeUseDatabaseNamesChanged(const bool& value) final { (void)value; ListRefreshRequired(); }
+
+    /*
+     * RecalboxConf::IArcadeViewHideBiosNotification
+     */
+
+    void ConfigurationArcadeViewHideBiosChanged(const bool& value) final { (void)value; ListRefreshRequired(); }
+
+    /*
+     * RecalboxConf::IArcadeViewHideNonWorkingNotification
+     */
+
+    void ConfigurationArcadeViewHideNonWorkingChanged(const bool& value) final { (void)value; ListRefreshRequired(); }
 };

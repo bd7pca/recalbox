@@ -20,6 +20,11 @@ class SystemData : private INoCopy
                  , public SecuredFile::IValidationInterface
 {
   public:
+    //! Dynamic visibility function type
+    typedef std::function<bool()> DynamicVisibilityType;
+    //! Dynamic belonging function type
+    typedef std::function<bool(const FileData*)> DynamicBelongingType;
+
     //! System properties
     enum class Properties
     {
@@ -55,6 +60,10 @@ class SystemData : private INoCopy
     MetadataType mSensitivity;
     //! Virtual type
     VirtualSystemType mVirtualType;
+    //! Visibility external implementation
+    DynamicVisibilityType mVisibility;
+    //! Should belong to me, external implementation
+    DynamicBelongingType mShouldBelongToMe;
 
     /*!
      * @brief Populate the system using all available folder/games by gathering recursively
@@ -69,10 +78,8 @@ class SystemData : private INoCopy
      * @param systemManager System manager reference
      * @param systemDescriptor system descriptor
      * @param properties System properties
-     * @param sensitivity Virtual systems must refresh when these metadata changes in any games
-     * @param fixedSort Fixed sort for system that have a forced fixed sort in properties
      */
-    SystemData(SystemManager& systemManager, const SystemDescriptor& systemDescriptor, Properties properties);
+    SystemData(SystemManager& systemManager, const SystemDescriptor& systemDescriptor, DynamicVisibilityType visibility, DynamicBelongingType belonging, Properties properties);
 
     /*!
      * @brief Private constructor, called from SystemManager - Virtual systems  only
@@ -83,7 +90,7 @@ class SystemData : private INoCopy
      * @param virtualType Virtual type
      * @param fixedSort Fixed sort for system that have a forced fixed sort in properties
      */
-    SystemData(SystemManager& systemManager, const SystemDescriptor& systemDescriptor, Properties properties, MetadataType sensitivity, VirtualSystemType virtualType, FileSorts::Sorts fixedSort = FileSorts::Sorts::FileNameAscending);
+    SystemData(SystemManager& systemManager, const SystemDescriptor& systemDescriptor, DynamicVisibilityType visibility, DynamicBelongingType belonging, Properties properties, MetadataType sensitivity, VirtualSystemType virtualType, FileSorts::Sorts fixedSort = FileSorts::Sorts::FileNameAscending);
 
     /*!
      * @brief Lookup an existing game entry (or create it) in the current system.
@@ -102,6 +109,13 @@ class SystemData : private INoCopy
      * @param forceCheckFile True to force to check if file exists
      */
     void ParseGamelistXml(RootFolderData& root, FileData::StringMap& doppelgangerWatcher, bool forceCheckFile);
+
+    /*!
+     * @brief Load extra userdata
+     * @param root Root rom folder
+     * @param gameUserDataMap Output map gamepath=userdata
+     */
+    void ParseGamelistUserDataXml(RootFolderData& root, HashMap<String, String>& gameUserDataMap);
 
     /*!
      * @brief Get root folder of the given type
@@ -169,6 +183,10 @@ class SystemData : private INoCopy
     [[nodiscard]] const String& Name() const { return mDescriptor.Name(); }
     //! Get full name
     [[nodiscard]] const String& FullName() const { return mDescriptor.FullName(); }
+    //! Get system name for sorting purpose
+    [[nodiscard]] const String& SortingName() const { static String ports("PORTS"); return ((int)mProperties & (int)Properties::Ports) != 0 ? ports : mDescriptor.Name(); }
+    //! Get full name for sorting purpose
+    [[nodiscard]] const String& SortingFullName() const { static String ports("PORTS"); return ((int)mProperties & (int)Properties::Ports) != 0 ? ports : mDescriptor.FullName(); }
     //! Theme folder
     [[nodiscard]] const String& ThemeFolder() const { return mDescriptor.ThemeFolder(); }
     //! Get system rotation option in system view (tate mode)
@@ -180,7 +198,20 @@ class SystemData : private INoCopy
 
     [[nodiscard]] const ThemeData& Theme() const { return ThemeManager::Instance().System(this); }
 
-    static Path getGamelistPath(const RootFolderData& root, bool forWrite);
+    /*!
+     * @brief Get user data gamelist for the given root path
+     * May adapt share_init folders to allow user data on preinstalled games
+     * @param root Rom root folder
+     * @return User data gamelist path
+     */
+    static Path GetGamelistUserdataPath(const RootFolderData& root, bool forceFolderCreation);
+
+    /*!
+     * @brief Get regulat galemist path for the given rom root folder
+     * @param root Rom root folder
+     * @return Gamelist path
+     */
+    static Path GetGamelistPath(const RootFolderData& root);
 
     /*!
      * @brief Get list of writable Gamelists
@@ -190,6 +221,19 @@ class SystemData : private INoCopy
 
     [[nodiscard]] bool HasGame() const;
     [[nodiscard]] bool HasVisibleGame() const;
+
+    /*!
+     * @brief Check if the system must be visible to the user
+     * @return True if the system must be visible, false otherwise
+     */
+    [[nodiscard]] bool MustBeShown() const { return mVisibility(); };
+
+    /*!
+     * @brief Check if the game should belong to this system after metadata are modified
+     * Make sense only for virtual system build on spécific metadata.
+     * @return True if the game should belong to this system
+     */
+    [[nodiscard]] bool ShouldBelongToMe(const FileData* game) const { return mShouldBelongToMe(game); };
 
     /*!
     * @brief Check if system has no only RO games

@@ -1,16 +1,17 @@
 #include "views/gamelist/ISimpleGameListView.h"
 #include <systems/SystemManager.h>
 #include <guis/GuiControlHints.h>
-#include <guis/GuiNetPlayHostPasswords.h>
-#include "guis/menus/GuiMenuGamelistOptions.h"
+#include <guis/menus/MenuNetPlayHostPasswords.h>
+#include "guis/menus/MenuGamelistOptions.h"
 #include "views/ViewController.h"
 #include "RotationManager.h"
 #include "views/MenuFilter.h"
+#include "guis/menus/MenuProvider.h"
 #include <usernotifications/NotificationManager.h>
 
-ISimpleGameListView::ISimpleGameListView(WindowManager& window, SystemManager& systemManager, SystemData& system, const IGlobalVariableResolver& resolver,FlagCaches& flagCache)
+ISimpleGameListView::ISimpleGameListView(WindowManager& window, SystemManager& systemManager, SystemData& system, const IGlobalVariableResolver& resolver, PictogramCaches& flagCache)
   : Gui(window)
-  , mFlagCaches(flagCache)
+  , mPictogramCaches(flagCache)
   , mResolver(resolver)
   , mSystem(system)
   , mSystemManager(systemManager)
@@ -19,6 +20,7 @@ ISimpleGameListView::ISimpleGameListView(WindowManager& window, SystemManager& s
   , mBackground(window)
   , mThemeExtras(window)
   , mVerticalMove(false)
+  , mListRefreshRequired(false)
 {
   setSize(Renderer::Instance().DisplayWidthAsFloat(), Renderer::Instance().DisplayHeightAsFloat());
 
@@ -79,15 +81,10 @@ void ISimpleGameListView::onChanged(Change change)
 {
   (void)change;
 
-  // Store cursor
-  int cursor = getCursorIndex();
-
   // Refresh list
   if (RecalboxConf::Instance().AsBool(mSystem.Name() + ".flatfolder")) populateList(mSystem.MasterRoot());
   else refreshList();
 
-  // Restore cursor
-  setCursorIndex(cursor);
   // And refresh game info
   updateInfoPanel();
 }
@@ -152,9 +149,8 @@ bool ISimpleGameListView::ProcessInput(const InputCompactEvent& event)
   }
 
   // TOGGLE FAVORITES
-  if (event.YReleased() && !cursor->TopAncestor().PreInstalled() && MenuFilter::ShouldEnableFeature(MenuFilter::Favorites))
+  if (event.YReleased() && /*!cursor->TopAncestor().PreInstalled() &&*/ MenuFilter::ShouldEnableFeature(MenuFilter::Favorites))
   {
-
     if (cursor->IsGame())
     {
       ViewController::Instance().ToggleFavorite(cursor);
@@ -194,14 +190,14 @@ bool ISimpleGameListView::ProcessInput(const InputCompactEvent& event)
   // JUMP TO NEXT LETTER
   if (event.L1Pressed())
   {
-    JumpToNextLetter(!FileSorts::IsAscending((FileSorts::Sorts)RecalboxConf::Instance().GetSystemSort(mSystem)));
+    JumpToNextLetter(false /* !FileSorts::Instance().IsAscending((FileSorts::Sorts)RecalboxConf::Instance().GetSystemSort(mSystem))*/);
     return true;
   }
 
   // JUMP TO PREVIOUS LETTER
   if (event.R1Pressed())
   {
-    JumpToNextLetter(FileSorts::IsAscending((FileSorts::Sorts)RecalboxConf::Instance().GetSystemSort(mSystem)));
+    JumpToNextLetter(true /*FileSorts::Instance().IsAscending((FileSorts::Sorts)RecalboxConf::Instance().GetSystemSort(mSystem))*/);
     return true;
   }
 
@@ -235,7 +231,7 @@ bool ISimpleGameListView::ProcessInput(const InputCompactEvent& event)
     if (RecalboxSystem::hasIpAdress(false))
     {
       clean();
-      mWindow.pushGui(new GuiNetPlayHostPasswords(mWindow, *getCursor()));
+      mWindow.pushGui(new MenuNetPlayHostPasswords(mWindow, *getCursor()));
     }
     else
       mWindow.displayMessage(_("There is no network available.\nPlease connect your recalbox and try again."));
@@ -252,7 +248,8 @@ bool ISimpleGameListView::ProcessInput(const InputCompactEvent& event)
   if (event.StartReleased() && MenuFilter::ShouldDisplayMenu(MenuFilter::Menu::GamelistOptions))
   {
     clean();
-    mWindow.pushGui(new GuiMenuGamelistOptions(mWindow, mSystem, mSystemManager, getArcadeInterface(), mResolver));
+    //MenuProvider::ShowMenu(MenuContainerType::Gamelist, InheritableContext(&mSystem, getCursor()));
+    mWindow.pushGui(new MenuGamelistOptions(mWindow, mSystem, mSystemManager, getArcadeInterface(), mResolver));
     return true;
   }
 
@@ -275,7 +272,7 @@ bool ISimpleGameListView::CollectHelpItems(Help& help)
       help.Set(HelpType::X, _("P2K CONTROLS"));
   }
   FileData* fd = getCursor();
-  if (!fd->TopAncestor().PreInstalled() && MenuFilter::ShouldEnableFeature(MenuFilter::Favorites))
+  if ((!fd->TopAncestor().ReadOnly() || fd->TopAncestor().PreInstalled()) && MenuFilter::ShouldEnableFeature(MenuFilter::Favorites))
     help.Set(HelpType::Y, IsFavoriteSystem() ? _("Remove from favorite") : _("Favorite"));
 
   if (!hideSystemView)

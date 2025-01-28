@@ -1,0 +1,330 @@
+<menus>
+	<!--
+		QUIT MENU
+	-->
+	<menu id="Quit" icon="Quit" caption="QUIT" help="Shows the quit menu to reboot or shutdown Recalbox.">
+		<item id="Shutdown" icon="Shutdown" caption="SHUTDOWN RECALBOX" if="shutdownmenu" help="Shutdown Recalbox. All pending operations are completed before Recalbox is switched off" />
+		<item id="FastShutdown" icon="FastShutdown" caption="FAST SHUTDOWN RECALBOX" if="shutdownmenu" help="Quickly shutdown Recalbox. All pending operations are ignored and no change is saved!" />
+		<item id="Restart" icon="Restart" caption="RESTART RECALBOX" help="Reboot Recalbox. All pending operations are completed before Recalbox restarts" />
+	</menu>
+	<!--
+		QUICK MENU TO CHOOSE BETWEEN KODI & NETPLAY LOBBY
+	-->
+	<menu id="ChooseKodiLobby" caption="KODI/NETPLAY">
+		<item id="RunKodi" caption="KODI MEDIA CENTER" help="Start kodi media player." if="kodi" />
+		<item id="OpenLobby" caption="NETPLAY LOBBY" />
+	</menu>
+	<!--
+		MAIN MENU
+	-->
+	<menu id="Main" caption="MAIN MENU" animated="true">
+		<item id="RunKodi" icon="Kodi" caption="KODI MEDIA CENTER" help="Start kodi media player." if="kodi and kodiexists" />
+		<!--
+            SYSTEM SETTINGS
+        -->
+		<menu id="SystemSettings" icon="System" caption="SYSTEM SETTINGS" if="!bartop" help="Select the language for your recalbox, select an external drive to store your games and configurations, check your current version and the free space on your drive">
+			<item id="RecalboxVersion" caption="VERSION" help="Shows your current recalboxOS version." />
+			<item id="UsedShare" caption="SHARE USAGE" help="Show how much space is used on your SHARE partition, located either on the SDCARD or on an external drive. The information shows how much GB are used and how much GB your storage has overall (example 13GB/26GB)."/>
+			<item id="ShareDevice" caption="SHARE PARTITION" reboot="true" help="Select an external drive to store your roms, saves, configurations etc.\nUse a FAT32 formatted drive. The system does not format the drive. On first boot, with this option enabled, recalbox will create a '/recalbox' folder with all system files inside." />
+			<menu id="StorageList" caption="AVAILABLE STORAGES" if="extradevices" help="Show a list of storage available on your system. Select a storage to access extra information and available actions.">
+				<menu id="StorageDevice" caption="{0}" help="Get information about {0}">
+					<item id="DeviceFreeSpace" caption="FREE SPACE" help="Display free space available on the device"/>
+					<item id="DeviceName" caption="STORAGE NAME" help="Display real device name"/>
+					<item id="DeviceNetworkAccess" caption="NETWORK ACCESS" help="Access to this storage through your window network."/>
+					<item id="DeviceFS" caption="FILE SYSTEM" help="FileSystem"/>
+					<item id="DeviceUsable" caption="COMPATIBLE WITH RECALBOX?" help="Show if this storage is compatible with recalbox"/>
+					<item id="DeviceInitialize" caption="INSTALL RECALBOX ROM FOLDERS" help="Create rom structure so that this storage will be used by Recalbox on next boots." grayedHelp="You cannot initialize this storage, because either it is already initialized or it is not compatible."/>
+				</menu>
+			</menu>
+			<item id="Language" caption="LANGUAGE" reboot="true" help="Select your language. A reboot is required to set this configuration active." />
+			<item id="TimeZone" caption="TIMEZONE" reboot="true" help="Allow to select the timezone to display dates and times in their local format."/>
+			<item id="Keyboard" caption="KEYBOARD" reboot="true" help="Select your keyboard layout." />
+		</menu>
+		<!--
+            UPDATE
+        -->
+		<menu id="Update" icon="Updates" caption="UPDATES" help="Manage your recalbox updates. Select the update type. Activate update check.">
+			<item id="UpdateCheck" caption="CHECK UPDATES PERIODICALLY" help="Automatically check if an update is available. If so, it notifies you with a message." />
+			<item id="UpdateAvailable" caption="AVAILABLE UPDATE" help="Shows available update version." />
+			<item id="UpdateChangelog" caption="SHOW NEW VERSION CHANGELOG" help="Shows available update changelog." />
+			<item id="UpdateStart" caption="DOWNLOAD AND UPDATE MY RECALBOX" help="Check if an update is available, and start the update process." grayedHelp="No update available yet." />
+			<item id="UpdateType" caption="UPDATE TYPE" help="Select update type" />
+			<item id="UpdateCheckNow" caption="CHECK FOR UPDATE NOW" help="Check if an update is available, right now." />
+		</menu>
+    	<menu id="Controllers" icon="Controllers" caption="CONTROLLER SETTINGS" if="!bartop" help="Add and configure all your controllers.">
+    	</menu>
+		<!--
+            CRT/JAMMA
+        -->
+    	<menu id="Crt" icon="RRGBD" caption="RECALBOX RGB DUAL SETTINGS" altCaptionIf="jamma;RECALBOX RGB JAMMA SETTINGS" if="crt and !bartop" help="Recalbox RGB Dual/Jamma options and configuration.">
+			<item id="CrtAdapter" caption="CRT ADAPTER" help="Enable RGB output for VGA666, PI2SCART, RGBPI." />
+			<item id="CrtMenuResolution" caption="MENU RESOLUTION" help="Select Recalbox's interface resolution. 480i is recommended for better details." />
+			<item id="CrtScreenType" caption="SCREEN TYPE" help="Select the type of your screen. If you don't know what you are doing, do not change this value." />
+			<item id="CrtForce50hz"  caption="FORCE 50HZ" />
+			<item id="CrtHDMIPriority" if="rrgbd and !pi5board" caption="PRIORITY TO HDMI" help="When a HDMI cable is connected, use HDMI output in priority." />
+			<item id="CrtSelectRefreshAtLaunch" if="!jamma" caption="SELECT GAME REFRESH RATE AT LAUNCH" help="Let you choice between 50Hz and 60Hz at launch, for compatible systems." />
+			<item id="CrtSelectResolutionAtLaunch" caption="SELECT GAME RESOLUTION AT LAUNCH" help="Let you choice between 240p, 480i, or 480p at launch, for compatible systems." />
+			<item id="CrtSuperrezMultiplier" caption="SUPERREZ MULTIPLIER" help="Superrez can increase image quality depending on your CRT." />
+			<item id="CrtForceJack" if="rrgbd" caption="FORCE SOUND ON JACK" help="Force sound on jack. Auto-enabled when 31kHz switch is ON" />
+			<header caption="31 KHZ" />
+			<item id="CrtScanline240in480" caption="SCANLINES FOR 240P GAMES IN 480" help="Add scanlines when running games in 480p on 31kHz screen." grayedHelp="You're not in 31khz mode" />
+			<item id="CrtDemo240" caption="RUN DEMOS IN 240P@120" help="Run the demos in 240p resolution on you 31kHz monitor." grayedHelp="You're not in 31khz mode" />
+			<header caption="JAMMA ONLY" />
+			<item id="JammaSound" caption="SOUND" if="jamma" help="Select sound output: JACK/MONO or JACK/JST. Jack always takes priority." />
+			<item id="JammaAmpBoost" caption="MONO AMP BOOST" if="jamma" help="Boost mono amp power. Use only if the sound level is too low." />
+			<item id="JammaPanelType" caption="PANEL TYPE" if="jamma" help="Number of button on your arcade cab panel." />
+			<item id="JammaNeogeoLayoutP1" caption="NEOGEO/PGM LAYOUT P1" if="jamma" help="Define the NEOGEO layout when playing NEOGEO games." />
+			<item id="JammaNeogeoLayoutP2" caption="NEOGEO/PGM LAYOUT P2" if="jamma" help="Define the NEOGEO layout when playing NEOGEO games." />
+			<item id="Jamma4PlayerMode" caption="4 PLAYERS MODE" if="jamma" help="4 player mode, with player 2 and 3 on CPS2 kickharness." />
+			<item id="JammaCredit" caption="START+BTN1 = CREDIT" if="jamma" help="Add a credit in game, pressing START + BTN1. Works for all players."/>
+			<item id="JammaHotkey" caption="START+BTN = HK+BTN" if="jamma" help="START + any button will send the HK+BTN event, so you can use special hotkey controls in emulators." />
+			<item id="JammaVolume" caption="START+UP/DOWN = VOLUME" if="jamma" help="START + UP and DOWN change the volume in frontend and in games." />
+			<item id="JammaExit" caption="START 3SEC = EXIT" if="jamma" help="Pressing START for 3sec will exit the game. If you disable this option, you will have to exit the game with SERVICE + TEST." />
+			<item id="JammaAutoFire" caption="START+BTN 5SEC = AUTO FIRE" if="jamma" help="Set auto fire for a button by pressing START + a button for 5 seconds" />
+			<item id="JammaDualJoystick" caption="DUAL JOYSTICKS" if="jamma" help="Load the dual joystick configuration on compatible games !" />
+			<item id="JammaPinE27" caption="PIN E/27 AS GND" if="jamma" help="On some cabs, the pins E/27 of the JAMMA are the common ground for controls. Enable this option if you have this configuration." />
+			<item id="JammaReset" caption="RESET JAMMA CONFIGURATION" if="jamma" help="Reset all previous options to their default values" />
+			<header caption="EXPERIMENTAL" />
+			<item id="CrtReducedLantency" caption="REDUCED LATENCY (EXPERIMENTAL)" help="Configure emulators to reduce latency." />
+			<item id="CrtRunAhead" caption="RUN AHEAD (EXPERIMENTAL)" help="Use run ahead to reduce latency. Can have undesired effect on some emulators." />
+			<item id="CrtScreenCalibration" caption="SCREEN CALIBRATION (COMING SOON)" help="Calibrate horizontal geometry (experimental feature)" />
+    	</menu>
+		<!--
+            USER INTERFACE
+        -->
+    	<menu id="UI" icon="UI" caption="USER INTERFACE SETTINGS" if="!bartop" help="Configure your EmulationStation experience. Select transition types, help prompts, screensaver behavior. You can also deactivate the onscreen keyboard if you have a real keyboard plugged into your recalbox.\nIf you've added games since the last boot, you can also refresh the gamelist from this menu.">
+			<!--
+                SCREENSAVER
+            -->
+			<menu id="Screensaver" caption="SCREENSAVER" help="Configure screensaver" >
+				<item id="ScreensaverTimeout" caption="SCREENSAVER AFTER" help="Start the screensaver after N minutes." />
+				<item id="ScreensaverType" caption="SCREENSAVER BEHAVIOR" help="Set the screensaver behavior. DIM will reduce the screen light, BLACK will turn the screen black, DEMO will launch demo mode." />
+				<item id="ScreensaverSystems" caption="SYSTEMS TO SHOW IN DEMO/GAMECLIP" help="Choose systems to use for demo and gameclip screensavers." />
+			</menu>
+			<item id="Brightness" caption="BRIGHTNESS" if="brightness" help="Adjust the screen brightness" />
+			<!--
+                THEME
+            -->
+			<menu id="Theme" caption="THEME" help="Change the look of your Recalbox!">
+				<item id="ThemeSet" caption="THEME SET" help="Select a theme for your recalbox." />
+				<item id="ThemeCarousel" caption="CAROUSEL ANIMATION" help="Choose if carousel will be animated or not during transitions" />
+				<item id="ThemeTransition" caption="TRANSITION STYLE" help="Select the type of transition that occurs when you start a game. INSTANT will do nothing, FADE will fade to dark, and SLIDE will zoom on the game cover (or name if there is no scrape information)" />
+				<item id="ThemeRegion" caption="REGION" help="Select the region for theme supporting regionalized assets or texts" />
+				<header caption="THEME CONFIGURATION" />
+				<item id="ThemeOptColorset" caption="THEME'S COLORSET" help="Select a colorset from this theme." grayedHelp="This theme does not support colorsets" />
+				<item id="ThemeOptIconset" caption="THEME'S ICONSET" help="Select an iconset from this theme." grayedHelp="This theme does not support iconsets" />
+				<item id="ThemeOptMenu" caption="THEME'S MENU STYLE" help="Select menu style from this theme." grayedHelp="This theme does not support menu styles" />
+				<item id="ThemeOptSystemView" caption="THEME'S SYSTEMVIEW LAYOUT" help="Select system view layout from this theme." grayedHelp="This theme does not support system view layouts" />
+				<item id="ThemeOptGameView" caption="THEME'S GAMELISTVIEW LAYOUT" help="Select gamelist view layout from this theme." grayedHelp="This theme does not support gamelist view layouts" />
+				<item id="ThemeOptGameClip" caption="THEME'S GAMECLIPVIEW LAYOUT" help="Select gameclip view layout fr omthis theme." grayedHelp="This theme does not support gameclip view layouts" />
+			</menu>
+            <item id="SystemSorting" caption="SYSTEM SORTING" help="Default: use original or custom systemlist.xml order\nSystem Type: order by Console/Handheld/Computer/Arcade/Other\nRelease Date: order by release date asc\nManufacturer: order by manufacturer (e.g. Sega)\nSpecial Blend: Sort by type then Manufacturer then Release Date" />
+			<item id="QuickSelectSystem" caption="QUICK SYSTEM SELECT" help="When enabled, you can switch between systems while browsing a gamelist by pressing LEFT or RIGHT." />
+			<item id="OnScreenHelp" caption="ON-SCREEN HELP" help="Shows a help at the bottom of the screen which displays commands you can use." />
+			<item id="SwapValidateCancel" caption="SWAP VALIDATE/CANCEL BUTTONS" help="Allow to swap validate button B/X and cancel button B/O" />
+			<item id="OSDClock" caption="CLOCK OSD" help="Display the current time in a corner of the screen." />
+			<!--
+                POPUP SETTINGS
+            -->
+			<menu id="PopupSettings" caption="POPUP SETTINGS" help="Set position and duration of popups.">
+				<item id="PopupHelpDuration" caption="HELP POPUP DURATION" help="Set duration of help popups, 0 means no popup." />
+				<item id="PopupMusicOnOff" caption="SHOW MUSIC POPUPS" help="When enabled, show music information every time a new music starts." />
+				<item id="PopupNetplayOnOff" caption="SHOW NETPLAY POPUPS" help="When enabled, show netplay information every time a user starts a new game over internet." />
+			</menu>
+			<!--
+                GAME FILTER
+            -->
+			<menu id="GameFilters" caption="GAME FILTERS" help="Filter games to show only games you want to see and play." >
+				<item id="ShowOnlyLastVersions" caption="SHOW ONLY LATEST VERSION" help="Show only the very latest version of a given game, hiding all previous version/release. Particularly useful in TOSEC romsets." />
+				<item id="ShowOnlyFavorites" caption="SHOW ONLY FAVORITES" help="Show only favorites. May hide all systems with no favorite at all until you switch off this option." />
+				<item id="ShowFavoriteFirst" caption="SHOW FAVORITES FIRST" help="Display all favorites at the top of the game list." />
+				<item id="ShowHiddenGames" caption="SHOW HIDDEN GAMES" help="Force hidden game to show in gamelists." />
+				<item id="ShowMahjongCasino" caption="SHOW MAHJONG AND CASINO GAMES" help="Show or hide asian casino and mahjong games. You must scrape your game for this option to work." />
+				<item id="ShowAdultGames" caption="SHOW ADULT GAMES" help="Show or hide adult games. You must scrape your game for this option to work." />
+				<item id="ShowPreinstalledGames" caption="SHOW PREINSTALLED GAMES" help="Show or hide games distributed with Recalbox. But you don't want to do this: they are all excellent games!" />
+				<item id="Show3PlayerGames" caption="SHOW ONLY 3+ PLAYERS GAMES" help="Show only games playable with 3 or more players" />
+				<item id="ShowOnlyYoko" caption="SHOW ONLY YOKO (HORIZONTAL) GAMES" help="Show only YOKO (horizontal) games. Mutually exclusive with the option to show only TATE games." />
+				<item id="ShowOnlyTate" caption="SHOW ONLY TATE (VERTICAL) GAMES" help="Show only TATE (vertical) games. Mutually exclusive with the option to show only YOKO games." />
+				<item id="ShowNonGames" caption="SHOW ROMS MARKED AS NON-GAMES" help="Show or hide roms that are explicitly marked as non-game (application, utilities, ...). You must scrape your game for this option to work." />
+			</menu>
+			<item id="DisplayByFilename" caption="DISPLAY BY FILENAME" help="Display game by file name instead of game name." />
+			<item id="UpdateGamelists" caption="UPDATE GAMES LISTS" help="Updates the gamelists, if you added games since the last boot." />
+			<item id="HideSystems" caption="HIDE SYSTEMS INDIVIDUALLY" help="Hide or un-hide regular systems individually" />
+    	</menu>
+    	<menu id="Lists" icon="Lists" caption="SYSTEM-LIST &amp; GAMELIST SETTINGS" if="!bartop" help="Configure system and gamelist filters and options">
+    	</menu>
+		<!--
+            IN-GAME SETTINGS
+        -->
+    	<menu id="InGame" icon="InGame" caption="IN-GAME SETTINGS" help="Configure games display, ratio, filters (shaders), auto save and load and retroachievement account.">
+			<header caption="FEATURES" />
+			<item id="Rewind" caption="REWIND" help="This option allows you to rewind the game if you get killed by a monster, or if you make any other mistake. Use the HOTKEY + LEFT command within the game to rewind." />
+			<item id="SoftPatching" caption="SOFTPATCHING" help="Choose strategy\n\nAUTO: auto apply default patch\n\nLAUNCH LAST: always launch the last one (can be modified in edit game menu)\n\nSELECT: choose manually which patch to apply. Default one or patches in [ROM_NAME]-patches directory\n\nDISABLED: never apply patch" />
+			<item id="ShowSaveStates" caption="SHOW SAVE STATES ON START" help="Show savestates on start will display available save states before launch a game." />
+			<item id="AutoSave" caption="AUTO SAVE/LOAD" help="Auto save the state when you quit a game, and auto load last saved state when you start a game." />
+			<item id="PressTwice" caption="PRESS TWICE TO QUIT GAME" help="Press twice the buttons to end the game and go back to main menu." />
+			<item id="SuperGameboyMode" caption="GAME BOY MODE" help="Set the Super GameBoy mode for GameBoy games." />
+			<header caption="GAMES RENDERING" />
+			<item id="GameRatio" caption="GAME RATIO" if="!(crt or jamma)" help="The game ratio is the ratio between image width and image height. Use AUTO to let the emulator choose the original game ratio, that will give you the best retrogaming experience." />
+			<item id="RecalboxOverlays" caption="RECALBOX OVERLAYS" help="On wide screens, display system images that wrap around emulated screen." />
+			<item id="Smooth" caption="SMOOTH GAMES" help="Smooth the game image. This option makes the image smoother, using bilinear filtering." />
+			<item id="IntegerScale" caption="INTEGER SCALE (PIXEL PERFECT)" altCaptionIf="crt and !jamma;HORIZONTAL INTEGER SCALE" if="!crt and !jamma" help="Integer scaling is scaling by a factor of a whole number, such as 2x, 3x, 4x, etc. This option scales the image up to the greatest integer scale below the set resolution. So for instance, if you set your fullscreen resolution to 1920x1080 and enable integer scaling, it will only scale a 320x240 image up to 1280x960, and leave black borders all around. This is to maintain a 1:1 pixel ratio with the original source image, so that pixels are not unevenly duplicated." />
+			<item id="ShaderSet" caption="SHADERS SET"  if="!crt" help="Shaders are like filters for the game rendering. You can select a shader set here, which is a collection of shaders selected for each system. You can also change the shader within the game with HOTKEY + L2 or HOTKEY + R2." />
+			<item id="AdvancedShaders" caption="ADVANCED SHADERS" if="!crt" help="Shaders are like filters for the game rendering. You can select a raw shader file here. This setting may be overloaded by shaderset if not definied to 'none'." />
+			<item id="HDMode" caption="HD MODE" if="!crt and (pcboard or pi5board)" help="Improves resolution on compatible 3d emulators. May have an impact on performance. (Dreamcast, Naomi, Atomiswave, Playstation, Saturn)" />
+			<item id="WideScreen" caption="WIDESCREEN (16/9)" if="(!crt) and (pcboard or pi5board or pi4board)" help="Enables 16:9 hacks for compatible emulators. May have an impact on performance. (Dreamcast, Naomi, Atomiswave, Snes, Megadrive)" />
+			<item id="VulkanDriver" caption="ENABLE VULKAN DRIVER" if="vulkan" help="Enable vulkan driver when available. Enabled by default on RPi4, RPi5, and PC. Set on OFF if Dreamcast, Naomi or Atomiswave stop running." />
+			<header caption="RETROACHIEVEMENTS SETTINGS" />
+			<item id="Retroachievements" caption="RETROACHIEVEMENTS" help="Enable or disable RetroAchievements in games." />
+			<item id="RetroachievementsHardcore" caption="HARDCORE MODE" help="Hardcore mode disables *all* savestate and rewind functions within the emulator: you will not be able to save and reload at any time. You will have to complete the game and get the achievements first time, just like on the original console. In reward for this, you will earn both the standard and the hardcore achievement, in effect earning double points! A regular game worth 400 points, is now worth 800 if you complete it on hardcore! For example: if you complete the game for 400 points, you then have the opportunity to earn another 400 on hardcore." />
+			<item id="RetroachievementsUsername" caption="USERNAME" help="Retroachievements user name." />
+			<item id="RetroachievementsPassword" caption="PASSWORD" help="Retroachievements password." />
+			<header caption="NETPLAY SETTINGS" />
+			<item id="Netplay" caption="NETPLAY" help="Enable or disable Netplay in games." />
+			<item id="NetplayNickname" caption="NICKNAME" help="Netplay user name. Do not use special characters!" />
+			<item id="NetplayPort" caption="PORT" help="Local port other players will connect to when hosting a Netplay session." />
+			<item id="NetplayRelay" caption="NETPLAY MITM" help="Enable or disable connections throught relay servers." />
+			<menu id="NetplayPasswords" caption="PREDEFINED PASSWORDS" help="List of predefined passwords to use to protect access to your Netplay sessions.">
+
+			</menu>
+			<item id="HashRoms" caption="HASH ROMS" help="Add hash of roms in your gamelists to have more accurate results in Netplay." />
+		</menu>
+		<!--
+            ARCADE SETTINGS
+        -->
+    	<menu id="Arcade" icon="Arcade" caption="ARCADE SETTINGS" if="!bartop" help="Manage all arcade options.">
+			<item id="ArcadeEnhancedView" caption="ENABLE ENHANCED VIEW" help="Enabled new arcade view with parent/clones sorted hierarchically." />
+			<item id="ArcadeFoldClones" caption="FOLD CLONES BY DEFAULT" help="Hide clones and orphaned games" />
+			<item id="ArcadeHideBios" caption="HIDE BIOS" help="Hide bios files" />
+			<item id="ArcadeHideNonWorking" caption="HIDE NON-WORKING GAMES" help="Hide unknown and non-working games" />
+			<item id="ArcadeUseOfficielNames" caption="ALWAYS USE OFFICIAL NAMES" help="Always use arcade names from official databases. Overwrite manual edition &amp; scraper results." />
+			<item id="ArcadeManufacturerSystems" caption="MANUFACTURER VIRTUAL SYSTEMS" help="Select manufacturer virtual system to show in the system view (like CPS1/2/3, SEGA, TAITO, ...)" />
+			<header caption="Aggregated Arcade System" />
+			<item id="ArcadeAggregateEnable" caption="ENABLE AGGREGATED ARCADE SYSTEM" help="Shows the Arcade virtual system in the systems list." />
+			<item id="ArcadeAggregateNeoGeo" caption="INCLUDE NEO-GEO" help="Adds the Neo-Geo games into the Arcade virtual system." />
+			<item id="ArcadeAggregateOriginal" caption="HIDE ORIGINAL SYSTEMS" help="Hides the original arcade systems when the Arcade virtual system is enabled." />
+    	</menu>
+    	<menu id="Tate" icon="Tate" caption="TATE SETTINGS" if="!bartop" help="Manage screen and game rotation options">
+    	</menu>
+		<!--
+            ADVANCED SETTINGS
+        -->
+    	<menu id="Advanced" icon="Advanced" caption="ADVANCED SETTINGS" if="!bartop" help="Advanced settings. Please make sure you really know what you're doing, before changing any values in this menu.">
+			<item id="AdvDebugLogs" caption="ACTIVATE DEBUG/VERBOSE LOGS" help="Activate debug and verbose logs in Recalbox and Emulators." />
+			<item id="AdvShowFPS" caption="SHOW FRAMERATE" help="Show the framerate in EmulationStation and in game." />
+			<!--
+                BOOT SETTINGS
+            -->
+			<menu id="BootSettings" caption="BOOT SETTINGS" help="Configure boot options that make your recalbox boot straight into a system or into Kodi, lock a user to a single system, or directly show the gamelist.">
+				<item id="BootOnKodi" caption="KODI AT START" if="kodiexists" help="Automatically start into Kodi on boot." grayedHelp="Tou cannot setup Kodi on boot when Kodi is disabled."/>
+				<item id="BootDoNotScan" caption="DO NOT SCAN NEW GAMES" help="Formerly called 'GAMELIST ONLY', it can highly speed up boot time by not scanning new files. Use it if your romsets are rarely updated." />
+				<item id="AllowBootOnGame" caption="ALLOW BOOT ON GAME" help="Add a menu in game option to boot on a specific game on startup." />
+				<item id="BootOnSystem" caption="BOOT ON SYSTEM" help="Select which system to show when the recalbox frontend starts. The default value is 'favorites'." />
+				<item id="BootOnGamelist" caption="BOOT ON GAMELIST" help="On boot, recalbox will show the list of games of the selected system rather than the system view." />
+				<item id="BootShowVideo" caption="BOOT VIDEOS" help="Enabled or disable videos on boot." />
+				<item id="HideSystemView" caption="HIDE SYSTEM VIEW" help="When activated, Recalbox boot on gamelist and goes not allow to move back to the system list." />
+			</menu>
+			<!--
+                VIRTUAL SYSTEMS
+            -->
+			<menu id="VirtualSystems" caption="VIRTUAL SYSTEMS" help="Select virtual systems to show.">
+				<item id="VirtualAllGames" caption="SHOW ALL-GAMES SYSTEM" help="Show a 'all-games' system with all games from all systems." />
+				<item id="VirtualMultiplayer" caption="SHOW MULTIPLAYER SYSTEM" help="Show multiplayer games (all games playable by two or more players)." />
+				<item id="VirtualLastPlayed" caption="HOW LAST-PLAYED SYSTEM" help="Show last played games." />
+				<item id="VirtualLightgun" caption="SHOW LIGHTGUN SYSTEM" if="homesystem" help="Show all available games playable with a lightgun." />
+				<item id="VirtualPorts" caption="SHOW PORTS SYSTEM" help="Show a 'ports' system with all ports in the same place." />
+				<item id="VirtualPerGenre" caption="VIRTUAL SYSTEMS PER GENRE" help="Select vitual systems per genre to show." />
+			</menu>
+			<!--
+                GLOBAL RESOLUTIONS
+            -->
+			<menu id="Resolutions" caption="RESOLUTIONS" if="!crt" help="Select system, frontend and emulator resolutions.">
+				<item id="ResolutionGlobal" caption="GLOBAL RESOLUTION" help="Global resolution is the resolution used by default when specific resolutions are undefined." />
+				<item id="ResolutionFrontEnd" caption="EMULATIONSTATION RESOLUTION" help="Select the resolution EmulationStation will use." />
+				<header caption="SYSTEM SPECIFIC RESOLUTIONS" />
+				<item id="ResolutionEmulators" caption="FOR {0}" help="Select the resolution used by the emulator '{0}'." />
+			</menu>
+			<!--
+                ADVANCED EMULATOR CONFIGURATION
+            -->
+			<menu id="AdvancedEmulatorOptions" caption="ADVANCED EMULATOR CONFIGURATION" help="Override global options like emulator, core, ratio and more for each available system in your recalbox.">
+				<menu id="AdvancedEmulatorOptionsList" caption="{0}" help="Set options for system {0}">
+					<item id="PerSystemEmulator" caption="Emulator" help="Select which emulator to use when you start a game for this system." />
+					<item id="PerSystemRatio" caption="GAME RATIO" if="!crt" help="The game ratio is the ratio between image width and image height. Use AUTO to let the emulator choose the original game ratio, that will give you the best retrogaming experience." />
+					<item id="PerSystemSmooth" caption="SMOOTH GAMES" if="!crt" help="Smooth the game image. This option makes the image smoother, using bilinear filtering." />
+					<item id="PerSystemRewind" caption="REWIND" help="This option allows you to rewind the game if you get killed by a monster, or if you make any other mistake. Use the HOTKEY + LEFT command within the game to rewind." />
+					<item id="PerSystemAutoLoadSave" caption="AUTO SAVE/LOAD" help="Auto save the state when you quit a game, and auto load last saved state when you start a game." />
+					<item id="PerSystemShaderSet" caption="SHADERS SET" if="!crt" help="Shaders are like filters for the game rendering. You can select a shader set here, which is a collection of shaders selected for each system. You can also change the shader within the game with HOTKEY + L2 or HOTKEY + R2." />
+					<item id="PerSystemShaders" caption="SHADERS" if="!crt" help="Shaders are like filters for the game rendering. You can select a raw shader file here. This setting may be overloaded by shaderset if not definied to 'none'." />
+				</menu>
+			</menu>
+			<!--
+                KODI SETTINGS
+            -->
+			<menu id="Kodi" caption="KODI MEDIA CENTER" if="kodiexists" help="Set the way you want to use Kodi mediaplayer.">
+				<item id="EnableKodi" caption="ENABLE KODI" help="Enable or disable Kodi. If kodi is disabled, you won't be able to start it with the X button, or start it automatically at boot. The menu entry will be removed as well." />
+				<item id="KodiResolution" caption="KODI RESOLUTION" help="elect the resolution for Kodi interface and videos" />
+				<item id="KodiOnStartup" caption="RUN KODI ON STARTUP" help="Automatically start into Kodi on boot." />
+				<item id="KodiOnX" caption="START KODI WITH X BUTTON" help="Use the X button to start Kodi." />
+			</menu>
+			<item id="WebManagerEnable" caption="ENABLE WEB MANAGER" help="Enable or disable the Recalbox Manager.\nThe Recalbox Manager is a web application available on http://recalbox , if you are on windows, http://recalbox.local , if you are on Linux or Mac, or directly with your recalbox IP : http://192.168.1.XX.\nYou can configure many options from within the manager, and even manage games, saves, and scrapes!" />
+			<item id="FactoryReset" caption="RESET TO FACTORY SETTINGS" help="WARNING! This option erase all recalbox and emulator configurations! Use it carefully!" />
+			<header caption="HARDWARE" />
+			<menuref id="Crt" if="" />
+			<item id="Case" if="!case" caption="CASE MANAGEMENT" help="If you installed a case on your Recalbox, you can install or uninstall it in this. Some cases are detected automatically and will also be reported here." />
+			<item id="BootloaderUpdate" if="pi4board or pi5board" caption="BOOTLOADER UPDATE" help="Update Pi4 / Pi400 or Pi5 bootloader if required." />
+			<item id="Overclock" caption="OVERCLOCK" help="Overclock your board to increase the performance.\nOverclock settings are tested and validated by the community. Keep in mind that overclocking your board can void your warranty." grayedHelp="Recalbox does not support overclocking for your board." />
+    	</menu>
+    	<menu id="Sound" icon="Sound" caption="SOUND SETTINGS" help="Configure the sound options of your recalbox.">
+    	</menu>
+		<!--
+            NETWORK SETTINGS
+        -->
+    	<menu id="Network" icon="Network" caption="NETWORK SETTINGS" if="!bartop" help="Configure the network options of your recalbox.\nCheck your network status and IP address, set the hostname and configure the WIFI.">
+			<item id="NetworkStatus" caption="STATUS" help="Displays CONNECTED, if you are connected, by checking if your recalbox can access the recalbox.com update server." />
+			<item id="NetworkIP" caption="IP ADDRESS" help="The IP address of your recalbox within your local network." />
+			<item id="NetworkHostname" caption="HOSTNAME" help="The name of your recalbox in your local network" reboot="true" />
+			<header caption="WIFI" />
+			<item id="NetworkEnableWIFI" caption="ENABLE WIFI" bootConf="true" help="Enable or disable WIFI.\nIf you disable WIFI, the SSID and the WIFI passwords are saved and can be used when you reactivate it" />
+			<item id="NetworkPickSSID" caption="SELECT SSID" help="Select an available SSID." />
+			<item id="NetworkSSID" caption="WIFI SSID" bootConf="true" help="SSID (WIFI Name) of your network." />
+			<item id="NetworkPassword" caption="WIFI KEY" bootConf="true" help="Private key of your WIFI network." />
+			<item id="NetworkWPS" caption="AUTOMATIC WPS CONNECTION" help="If your Internet box has a WPS system, activate it and then click here!" />
+    	</menu>
+		<!--
+            SCRAPER
+        -->
+    	<menu id="Scraper" icon="Scraper" caption="SCRAPER" if="!bartop" help="Get informations and visual for your games. The scraper downloads metadata and visuals for your games from different servers and enhances the user experience in EmulationStation completely.">
+			<item id="ScrapeFrom" caption="SCRAPE FROM" help="Select a server to scrape from. The SCREENSCRAPER server is recommended and is based on www.screenscraper.fr and scrapes game data in your language, if available." />
+			<item id="ScrapeFilter" caption="FILTER" help="Allows you to scrap only non-scraped games or to scrap all games." />
+			<item id="ScrapeSystems" caption="SYSTEMS" help="Allows you to choose which systems you would like to scrap." />
+			<item id="ScrapeRun" caption="SCRAPE NOW" help="Run the scraper! The operation may take a while, however you can make it a background task and keep using Recalbox." />
+			<item id="ScrapeAuto" caption="AUTOMATIC SCRAPING" if="patron" help="Sets if the auto scraper is available or not. Auto scrap allows you to scrap games just by moving on them in gamelists." />
+			<header caption="OPTIONS" />
+			<item id="ScrapeOptionNameFrom" caption="GET GAME NAME FROM" help="Select the source of your game name. Trust the scraping database or get them from filename, raw or undecorated (without decoration in () or [] )." />
+			<item id="ScrapeOptionImage" caption="SELECT IMAGE TYPE" help="Selects the image type to scrap for your games." />
+			<item id="ScrapeOptionVideo" caption="SELECT VIDEO TYPE" help="Selects the video type to scrap for your games." />
+			<item id="ScrapeOptionThumb" caption="SELECT THUMBNAIL TYPE" help="Selects the thumbnail to scrap for your games." />
+			<item id="ScrapeOptionRegionPriority" caption="SELECT REGION PRIORITY" help="Selects the game region to use when you scrap your games." />
+			<item id="ScrapeOptionRegionFavorite" caption="SELECT FAVORITE REGION" help="Selects the prefered region to scrap for your games." />
+			<item id="ScrapeOptionLanguageFavorite" caption="SELECT FAVORITE LANGUAGE" help="Selects the prefered language to scrap for your games." />
+			<item id="ScrapeOptionManual" caption="DOWNLOAD GAME MANUALS" help="Selects if you would like to download manual with the scrap data if available." />
+			<item id="ScrapeOptionMap" caption="DOWNLOAD GAME MAPS" help="Selects if you would like to download maps with the scrap data if available." />
+			<item id="ScrapeOptionP2K" caption="INSTALL PAD-2-KEYBOARD CONFIGURATIONS" help="Selects if you would like to download pad2keyboard files with the scrap data if available." />
+			<item id="ScrapeOptionUsername" caption="USERNAME" help="user name for the selected scraper" grayedHelp="Username not required for the selected scraper" />
+			<item id="ScrapeOptionPassword" caption="PASSWORD" help="password for the selected scraper" grayedHelp="Password not required for the selected scraper" />
+		</menu>
+    	<item id="CheckBios" icon="Bios" caption="BIOS CHECKING" if="!bartop" help="Scan and check all your BIOS files and report everything in a comprehensive way." />
+    	<menu id="Download" icon="Download" caption="DOWNLOAD CONTENTS" if="!bartop" help="Download various free games and free contents!">
+    	</menu>
+    	<item id="ShowLicense" icon="License" caption="OPEN-SOURCE LICENSE" help="Shows the Recalbox license." />
+    	<menuref id="Quit" />
+	</menu>
+	<!--
+		GAMELIST MENU
+	-->
+	<menu id="Gamelist" caption="CONTEXTUAL OPTIONS">
+		<menuref id="Arcade" />
+	</menu>
+</menus>
+

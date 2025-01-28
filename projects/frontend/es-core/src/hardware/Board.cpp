@@ -11,6 +11,7 @@
 #include "utils/Files.h"
 #include "hardware/crt/CrtRGBDual.h"
 #include <hardware/boards/pi400/Pi400Board.h>
+#include <hardware/Case.h>
 
 Board::Board(IHardwareNotifications& notificationInterface, const Options& options)
   : StaticLifeCycleControler("Board")
@@ -260,4 +261,101 @@ bool Board::CanHaveCRTBoard()
 
   return false;
   #endif
+}
+
+String Board::GetBoardName()
+{
+  String arch = "unknown";
+  switch(Board::Instance().GetBoardType())
+  {
+    case BoardType::UndetectedYet:        arch = "undetected"; break;
+    case BoardType::Unknown:              arch = "unknown"; break;
+    case BoardType::Pi0:                  arch = "RPi zero"; break;
+    case BoardType::Pi02:                 arch = "RPi zero 2"; break;
+    case BoardType::Pi1:                  arch = "RPi 1"; break;
+    case BoardType::Pi2:                  arch = "RPi 2"; break;
+    case BoardType::Pi3:                  arch = "RPi 3"; break;
+    case BoardType::Pi3plus:              arch = "RPi 3B+"; break;
+    case BoardType::Pi4:                  arch = "RPi 4"; break;
+    case BoardType::Pi400:                arch = "RPi 400"; break;
+    case BoardType::Pi5  :                arch = "RPi 5"; break;
+    case BoardType::UnknownPi:            arch = "unknown RPi"; break;
+    case BoardType::OdroidAdvanceGo:      arch = "Odroid GO Advance"; break;
+    case BoardType::OdroidAdvanceGoSuper: arch = "Odroid GO Super"; break;
+    case BoardType::PCx86:                arch = "x86"; break;
+    case BoardType::PCx64:                arch = "x64"; break;
+    case BoardType::RG351P:               arch = "RG351P/M"; break;
+    case BoardType::RG353P:               arch = "RG353P"; break;
+    case BoardType::RG353V:               arch = "RG353V"; break;
+    case BoardType::RG353M:               arch = "RG353M"; break;
+    case BoardType::RG503:                arch = "RG503"; break;
+    case BoardType::RG351V:               arch = "RG351V"; break;
+  }
+  return arch;
+}
+
+int Board::GetDataBusSize()
+{
+  #if INTPTR_MAX == INT32_MAX
+  return 32;
+  #elif INTPTR_MAX == INT64_MAX
+  return 64;
+  #else
+    #error "Environment not 32 or 64-bit."
+  #endif
+}
+
+bool Board::IsHandheldSystem() const
+{
+  switch(Board::Instance().GetBoardType())
+  {
+    case BoardType::OdroidAdvanceGo:
+    case BoardType::OdroidAdvanceGoSuper:
+    case BoardType::RG351P:
+    case BoardType::RG353P:
+    case BoardType::RG353V:
+    case BoardType::RG353M:
+    case BoardType::RG503:
+    case BoardType::RG351V: return true;
+    case BoardType::UndetectedYet:
+    case BoardType::Unknown:
+    case BoardType::Pi0:
+    case BoardType::Pi02:
+    case BoardType::Pi1:
+    case BoardType::Pi2:
+    case BoardType::Pi3:
+    case BoardType::Pi3plus:
+    case BoardType::Pi4:
+    case BoardType::Pi400:
+    case BoardType::Pi5:
+    case BoardType::UnknownPi:
+    case BoardType::PCx86:
+    case BoardType::PCx64:
+    default: break;
+  }
+  switch(Case::CurrentCase().Model())
+  {
+    case Case::CaseModel::PiBoyDMG:
+    case Case::CaseModel::PiBoyXRS:
+    case Case::CaseModel::GPiV1:
+    case Case::CaseModel::GPiV2:
+    case Case::CaseModel::GPiV3:
+    case Case::CaseModel::GPi2:
+    case Case::CaseModel::GPi2W: return true;
+    case Case::CaseModel::Nuxii:
+    case Case::CaseModel::Nespi4Case:
+    case Case::CaseModel::Nespi4CaseManual:
+    case Case::CaseModel::SuperPi4Case:
+    case Case::CaseModel::NespiCasePlus:
+    case Case::CaseModel::PiStation:
+    case Case::CaseModel::SuperPiCase:
+    case Case::CaseModel::MegaPiCase:
+    case Case::CaseModel::ArgonOne:
+    case Case::CaseModel::RaspberryPiTouchDisplay:
+    case Case::CaseModel::RecalboxRGBDualOrRGBHat:
+    case Case::CaseModel::SixtyFourPiCase:
+    case Case::CaseModel::None:
+    default: break;
+  }
+  return false;
 }

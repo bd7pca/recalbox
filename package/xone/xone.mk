@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-XONE_VERSION = bbf0dcc484c3f5611f4e375da43e0e0ef08f3d18
+XONE_VERSION = 29ec3577e52a50f876440c81267f609575c5161e
 XONE_SITE = $(call github,medusalix,xone,$(XONE_VERSION))
 XONE_LICENSE = GPL-2.0
 

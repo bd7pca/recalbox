@@ -19,15 +19,33 @@ def runCommand(command, args, demoStartButtons, recalboxOptions, fixedScreenSize
         import configgen.utils.videoMode as videoMode
         chosenMode = videoMode.setVideoMode(command.videomode, command.delay)
 
+    video_backend: str = args.videobackend
+    if video_backend not in ["unknown", "default", "kms", "x11r7", "wayland"]:
+        video_backend = "default"
+        print("Selected video backend: {}".format(video_backend))
+
+    match video_backend:
+        case "wayland":
+            emulator_command: list = ["/usr/bin/dwl", "-s", " ".join('"{}"'.format(item) for item in command.array)]
+        case _:
+            emulator_command: list = command.array
+
     # Update environment
     import os
     command.env.update(os.environ)
-    print("Running command: {}".format(command))
+    print("Running command: {}".format(" ".join(emulator_command)))
 
     # Run emulator process
     try:
         import subprocess
-        proc = subprocess.Popen(command.array, bufsize=-1, env=command.env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, cwd=command.cwdPath)
+        proc = subprocess.Popen(
+            emulator_command,
+            bufsize=-1,
+            env=command.env,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            cwd=command.cwdPath
+        )
     except Exception as e:
         print("Error running command!\nException: {}".format(e))
 
@@ -56,8 +74,10 @@ def runCommand(command, args, demoStartButtons, recalboxOptions, fixedScreenSize
         print("Process exitcode: {}".format(exitcode))
         if args.verbose:
             import sys
+            sys.stderr.write("\x1b[33;20m↓↓↓ {} logs ↓↓↓\x1b[0m\n".format(command.array[0]))
             sys.stdout.write(out.decode('utf-8'))
             sys.stderr.write(err.decode('utf-8'))
+            sys.stderr.write("\x1b[33;20m↑↑↑ end of {} logs ↑↑↑\n\x1b[0m".format(command.array[0]))
     except Exception as e:
         print("Emulator exited unexpectedly!\nException: {}".format(e))
 

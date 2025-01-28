@@ -8,6 +8,7 @@
 #include "games/classifications/Genres.h"
 #include "MetadataStringHolder.h"
 #include "hardware/RotationType.h"
+#include "SupportSides.h"
 
 //#define _METADATA_STATS_
 
@@ -50,6 +51,7 @@ class MetadataDescriptor
     static MetadataStringHolder sFileHolder;
 
     // Please keep field ordered by type size to reduce alignment padding
+    // 32 bits
     unsigned int                  mTimeStamp;    //!< Scraping timestamp
     MetadataStringHolder::Index32 mRomFile;      //!< Rom file
     MetadataStringHolder::Index32 mName;         //!< Name as simple string
@@ -66,6 +68,8 @@ class MetadataDescriptor
     int                           mPlayers;        //!< Players range: LSW:from - MSW:to (allow sorting by max players)
     int                           mRomCrc32;       //!< Rom Crc32
     Regions::RegionPack           mRegion;         //!< Rom/Game Region
+    int                           mTotalPlayTime;  //<! Game tota play time
+    // 16 bits
     MetadataStringHolder::Index16 mRomPath;        //!< Rom path
     MetadataStringHolder::Index16 mImagePath;      //!< Image path
     MetadataStringHolder::Index16 mThumbnailPath;  //!< Thumbnail path
@@ -76,8 +80,14 @@ class MetadataDescriptor
     MetadataStringHolder::Index16 mLastPatchFile;  //!< Last patch file
     short                         mPlayCount;      //!< Play counter
     GameGenres                    mGenreId;        //!< Normalized Genre
+    // 8 bits
     MetadataStringHolder::Index8  mRatio;          //!< Specific screen ratio
-    ItemType                      mType:4;         //!< Metadata type
+    // bit groups
+    int                           mSupportIndex:5; //!< Support number (disk, tape, ...)
+    int                           mSupportTotal:5; //!< Total Supports
+    SupportSides                  mSupportSide:2;  //!< Support faces
+    ItemType                      mType:3;         //!< Metadata type
+    RotationType                  mRotation:2;     //!< Rotation flag
     bool                          mFavorite:1;     //!< Favorite game
     bool                          mHidden:1;       //!< Hidden game
     bool                          mAdult:1;        //!< Adult state
@@ -85,8 +95,6 @@ class MetadataDescriptor
     bool                          mPreinstalled:1; //!< Preinstalled game?
     bool                          mNoGame:1;       //!< ?!
     bool                          mDirty:1;        //!< Dirty flag (modified data flag)
-    RotationType                  mRotation:2;     //<! Rotation flag
-    int                           mTimePlayed;     //<! Game timpe played
 
     //! Default value storage for fast default detection
     static const MetadataDescriptor& Default();
@@ -150,6 +158,13 @@ class MetadataDescriptor
      */
     static bool StringToFloat(const String& from, float& to);
 
+    /*!
+     * @brief Split key=value from the userData string and fill in the given map
+     * @param data userData to split
+     * @param map Map to fill
+     */
+    void BuildUserDataMap(const String& data, HashMap<String, String>& map);
+
   public:
     /*!
      * Destructor
@@ -191,6 +206,7 @@ class MetadataDescriptor
       , mPlayers((1 << 16) + 1)
       , mRomCrc32(0)
       , mRegion()
+      , mTotalPlayTime(0)
       , mRomPath(0)
       , mImagePath(0)
       , mThumbnailPath(0)
@@ -202,7 +218,11 @@ class MetadataDescriptor
       , mPlayCount(0)
       , mGenreId(GameGenres::None)
       , mRatio(0)
+      , mSupportIndex(0)
+      , mSupportTotal(0)
+      , mSupportSide(SupportSides::None)
       , mType(type)
+      , mRotation(RotationType::None)
       , mFavorite(false)
       , mHidden(false)
       , mAdult(false)
@@ -210,8 +230,6 @@ class MetadataDescriptor
       , mPreinstalled(false)
       , mNoGame(false)
       , mDirty(false)
-      , mRotation(RotationType::None)
-      , mTimePlayed(0)
     {
       SetRomPath(path);
       SetName(defaultName);
@@ -317,7 +335,10 @@ class MetadataDescriptor
       mNoGame        = source.mNoGame       ;
       mType          = source.mType         ;
       mRotation      = source.mRotation     ;
-      mTimePlayed        = source.mTimePlayed       ;
+      mTotalPlayTime = source.mTotalPlayTime;
+      mSupportIndex  = source.mSupportIndex ;
+      mSupportTotal  = source.mSupportTotal ;
+      mSupportSide   = source.mSupportSide  ;
 
       #ifdef _METADATA_STATS_
       if (_Type == ItemType::Game) LivingGames++;
@@ -373,7 +394,10 @@ class MetadataDescriptor
       mNoGame        = source.mNoGame       ;
       mType          = source.mType         ;
       mRotation      = source.mRotation     ;
-      mTimePlayed        = source.mTimePlayed       ;
+      mTotalPlayTime = source.mTotalPlayTime;
+      mSupportIndex  = source.mSupportIndex ;
+      mSupportTotal  = source.mSupportTotal ;
+      mSupportSide   = source.mSupportSide  ;
 
       #ifdef _METADATA_STATS_
       if (_Type == ItemType::Game) LivingGames++;
@@ -386,18 +410,19 @@ class MetadataDescriptor
     /*!
      * Deserialize data from a given Xml node
      * @param from XML Node to deserialize from
+     * @param userData User data string of form: key1=value1,kay2=value2,...
      * @param relativeTo Root path
-     * @param timestamp last scraping timestamp
      * @return True of the node has been successfully deserialized
      */
-    bool Deserialize(XmlNode from, const Path& relativeTo);
+    bool Deserialize(XmlNode from, const String& userData, const Path& relativeTo);
 
     /*!
      * Serialize internal data to XML node
      * @param relativeTo Root path
+     * @param userData serialized user data string of form: key1=value1,kay2=value2,...
      * @return Serialized XML node
      */
-    void Serialize(XmlNode parentTree, const Path& filePath, const Path& relativeTo) const;
+    void Serialize(XmlNode parentTree, [[out]] String& userData, const Path& filePath, const Path& relativeTo) const;
 
     /*!
      * Merge value from the source metadata object into the current object
@@ -453,7 +478,10 @@ class MetadataDescriptor
     [[nodiscard]] bool               NoGame()          const { return mNoGame;                           }
     [[nodiscard]] GameGenres         GenreId()         const { return mGenreId;                          }
     [[nodiscard]] RotationType       Rotation()        const { return mRotation;                         }
-    [[nodiscard]] int                TimePlayed()      const { return mTimePlayed;                       }
+    [[nodiscard]] int                TotalPlayTime()      const { return mTotalPlayTime;                       }
+    [[nodiscard]] int                SupportIndex()    const { return mSupportIndex;                     }
+    [[nodiscard]] int                SupportTotal()    const { return mSupportTotal;                     }
+    [[nodiscard]] SupportSides       SupportSide()     const { return mSupportSide;                      }
 
     /*
      * Validators
@@ -471,7 +499,7 @@ class MetadataDescriptor
     [[nodiscard]] String NameAsString()        const { return sNameHolder.GetString(mName);                 }
     [[nodiscard]] String EmulatorAsString()    const { return sEmulatorHolder.GetString(mEmulator);         }
     [[nodiscard]] String CoreAsString()        const { return sCoreHolder.GetString(mCore);                 }
-    [[nodiscard]] String RatioAsString()       const { return sRatioHolder.GetString(mRatio, "auto"); }
+    [[nodiscard]] String RatioAsString()       const { return sRatioHolder.GetString(mRatio); }
     [[nodiscard]] String DescriptionAsString() const { return sDescriptionHolder.GetString(mDescription);   }
     [[nodiscard]] String ImageAsString()       const { return (sPathHolder.GetPath(mImagePath) / sFileHolder.GetString(mImageFile)).ToString(); }
     [[nodiscard]] String ThumbnailAsString()   const { return (sPathHolder.GetPath(mThumbnailPath) / sFileHolder.GetString(mThumbnailFile)).ToString(); }
@@ -493,7 +521,7 @@ class MetadataDescriptor
     [[nodiscard]] String GenreIdAsString()     const { return String((int)mGenreId);                           }
     [[nodiscard]] String LastPatchAsString()   const { return (sPathHolder.GetPath(mLastPatchPath) / sFileHolder.GetString(mLastPatchFile)).ToString(); }
     [[nodiscard]] String RotationAsString()    const { return RotationUtils::StringValue(mRotation); }
-    [[nodiscard]] String TimePlayedAsString()  const { return String(mTimePlayed);                        }
+    [[nodiscard]] String TotalPlayTimeAsString()  const { return String(mTotalPlayTime);                        }
 
     /*
      * Setters
@@ -529,29 +557,32 @@ class MetadataDescriptor
       mLastPatchFile = sFileHolder.AddString16(patch.Filename());
       mDirty = true;
     }
-    void SetEmulator(const String& emulator)       { mEmulator     = sEmulatorHolder.AddString16(emulator);       mDirty = true; }
-    void SetCore(const String& core)               { mCore         = sCoreHolder.AddString16(core);               mDirty = true; }
-    void SetRatio(const String& ratio)             { mRatio        = sRatioHolder.AddString8(ratio);              mDirty = true; }
-    void SetGenre(const String& genre)             { mGenre        = sGenreHolder.AddString32(genre);             mDirty = true; }
-    void SetName(const String& name)               { mName         = sNameHolder.AddString32(name);               mDirty = true; }
-    void SetDescription(const String& description) { mDescription  = sDescriptionHolder.AddString32(description); mDirty = true; }
+    void SetEmulator(const String& emulator)            { mEmulator     = sEmulatorHolder.AddString16(emulator);       mDirty = true; }
+    void SetCore(const String& core)                    { mCore         = sCoreHolder.AddString16(core);               mDirty = true; }
+    void SetRatio(const String& ratio)                  { if (ratio=="auto") mRatio = sRatioHolder.AddString8(String::Empty); mRatio = sRatioHolder.AddString8(ratio); mDirty = true; }
+    void SetGenre(const String& genre)                  { mGenre        = sGenreHolder.AddString32(genre);             mDirty = true; }
+    void SetName(const String& name)                    { mName         = sNameHolder.AddString32(name);               mDirty = true; }
+    void SetDescription(const String& description)      { mDescription  = sDescriptionHolder.AddString32(description); mDirty = true; }
     void SetReleaseDate(const DateTime& releasedate)    { mReleaseDate  = (int)releasedate.ToEpochTime();              mDirty = true; }
-    void SetDeveloper(const String& developer)     { mDeveloper    = sDeveloperHolder.AddString32(developer);     mDirty = true; }
-    void SetPublisher(const String& publisher)     { mPublisher    = sPublisherHolder.AddString32(publisher);     mDirty = true; }
+    void SetDeveloper(const String& developer)          { mDeveloper    = sDeveloperHolder.AddString32(developer);     mDirty = true; }
+    void SetPublisher(const String& publisher)          { mPublisher    = sPublisherHolder.AddString32(publisher);     mDirty = true; }
     void SetRating(float rating)                        { mRating       = rating;                                      mDirty = true; }
     void SetPlayers(int min, int max)                   { mPlayers      = (max << 16) + min;                           mDirty = true; }
-    void SetRegion(const Regions::RegionPack& regions)  { mRegion       = regions;                                     mDirty = true; }
+    void SetRegion(const Regions::RegionPack& regions)  { mRegion       = regions; mRegion.Sort();                     mDirty = true; }
     void SetRomCrc32(int romcrc32)                      { mRomCrc32     = romcrc32;                                    mDirty = true; }
     void SetFavorite(bool favorite)                     { mFavorite     = favorite;                                    mDirty = true; }
     void SetHidden(bool hidden)                         { mHidden       = hidden;                                      mDirty = true; }
     void SetAdult(bool adult)                           { mAdult        = adult;                                       mDirty = true; }
     void SetGenreId(GameGenres genre)                   { mGenreId      = genre;                                       mDirty = true; }
     void SetRotation(RotationType rotation)             { mRotation     = rotation;                                    mDirty = true; }
-    void SetTimePlayed(int timePlayed)                  { mTimePlayed   = timePlayed;                                  mDirty = true; }
+    void SetTotalPlayTime(int timePlayed)               { mTotalPlayTime= timePlayed;                                  mDirty = true; }
     // Volatiles flags - no dirtiness
     void SetPreinstalled(bool preinstalled)             { mPreinstalled = preinstalled;                                               }
     void SetLatestVersion(bool latestVersion)           { mLatestVerion = latestVersion;                                              }
     void SetNoGame(bool noGame)                         { mNoGame       = noGame;                                                     }
+    void SetSupportIndex(int index)                     { mSupportIndex = index;                                                      }
+    void SetSupportTotal(int total)                     { mSupportTotal = total;                                                      }
+    void SetSupportSide(SupportSides side)              { mSupportSide  = side;                                                       }
 
     // Special setter to force dirty
     void SetDirty() { mDirty = true; }
@@ -593,9 +624,9 @@ class MetadataDescriptor
     void SetRomCrc32AsString(const String& romcrc32)       { int c = 0; if (HexToInt(romcrc32, c)) SetRomCrc32(c);                        }
     void SetPlayCountAsString(const String& playcount)     { int p = 0; if (StringToInt(playcount, p)) { mPlayCount = (short)p; mDirty = true; } }
     void SetGenreIdAsString(const String& genre)           { int g = 0; if (StringToInt(genre, g)) { mGenreId = (GameGenres)g; mDirty = true; } }
-    void SetRegionAsString(const String& region)           { mRegion = Regions::Deserialize4Regions(region); mDirty = true; }
+    void SetRegionAsString(const String& region)           { mRegion = Regions::Deserialize4Regions(region); mRegion.Sort(); mDirty = true; }
     void SetRotationAsString(const String& rotation)       { mRotation = RotationUtils::FromString(rotation); mDirty = true;}
-    void SetTimePlayedAsString(const String& timePlayed)   { int u = 0; if (StringToInt(timePlayed, u)) { mTimePlayed = u; mDirty = true; } }
+    void SetTotalPlayTimeAsString(const String& timePlayed)   { int u = 0; if (StringToInt(timePlayed, u)) { mTotalPlayTime = u; mDirty = true; } }
     /*
      * Defaults
      */
@@ -625,7 +656,7 @@ class MetadataDescriptor
     [[nodiscard]] bool IsDefaultGenreId()         const { return Default().mGenreId == mGenreId;         }
     [[nodiscard]] bool IsDefaultLastPath()        const { return Default().mLastPatchPath == mLastPatchPath && Default().mLastPatchFile == mLastPatchFile; }
     [[nodiscard]] bool IsDefaultRotation()        const { return Default().mRotation == mRotation; }
-    [[nodiscard]] bool IsDefaultTimePlayed()      const { return Default().mTimePlayed == mTimePlayed; }
+    [[nodiscard]] bool IsDefaultTotalPlayTime()   const { return Default().mTotalPlayTime == mTotalPlayTime; }
     [[nodiscard]] bool IsDefaultTate()            const { return Default().mRotation == mRotation; }
 
     /*
@@ -633,6 +664,7 @@ class MetadataDescriptor
      */
 
     [[nodiscard]] bool IsDirty()  const { return mDirty; }
+    [[nodiscard]] bool HasSupportInformation() const { return mSupportSide != SupportSides::None || mSupportIndex != 0; }
 
     /*
      * Special modifiers

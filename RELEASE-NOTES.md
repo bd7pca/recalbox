@@ -4,18 +4,76 @@ This file will be processed and will be distributed with Recalbox Releases.
 The text, located between the first `## Version XXX` and the second one, will appear
 as release notes for end user on a Recalbox upgrade.
 
-
 ## Version 10
 
 ### Hardware
+- Add RPi5 2GB support
+- Add 64Pi Case support
 
 ### News
 - Add original xbox emulator (xemu)
+- New menus design, better, faster, stronger !
+- Add meaningfull headers when using sorts other than alphabetical order
+- Reintroduced Favorites on top of gamelist as an option
+- Add new menu to hide systems individually
+- Add user script menu to run scripts from the interface
+- Add VVVVVV port
+- Add support customize iso from Raspberry Pi Imager (add sshkey, wifi, hostname and password)
+- Add manual script runnable from Recalbox interface
+- Add Tamagotchi (tamalibretro core)
+- Add NetPlay support for cores libretro-gpsp and libretro-dosbox-pure
 
 ### Improvements
+- Add gamelist decoration on the right side: regions flags, genre & players
+- Add sort by playing time & sort by regions
+- Remove overscan option in frontend
+- Add automatic multitap support on snes
+- User data in gamelists are noow saved separately, allowing to:
+  - use external scraper w/o loosing your favorites, emulators configurations, etc.
+  - add preinstalled game in favorite list or even hide them individually
+- Add support of WiiWares games
+- Move L2/R2 buttons to L1/R1 on Dreamcast if controller doesn't have L2/R2
+- RGB Dual/Jamma
+  - New CRT mode management with dynamic resolutions
+  - Support for 24kHz on Jamma
+  - Enable retroarch notifications
+  - Add priority to HDMI on Recalbox RGB DUAL and JAMMA
+- Added options into configgen for Amiga systems
+- Improved removable/internal disk support (SATA/NVME, USB, MMC).
+  - better network share naming
+  - all external storages are now shared on the network (was only first USB key before)
+- Force analog mode on Naomi, Naomi GD and Naomi 2
 
 ### Fixes
+- Fix hidden and/or empty being shown after some user operations
+- Fix user selected ratio per game
+- Fix Supermodel config and configgen files (Thanks AxelR !)
 
+### Bumps
+- Bump retroarch to 1.19.1
+- Bump xone (xbox joystick driver)
+- Bump nvidia drivers
+- Bump libretro-mame2000
+- Bump libretro-snes9x2002
+- Bump mupen64plus
+- Bump ppsspp
+- Bump vice
+- Bump sdlpop
+- Bump scummvm
+- Bump dolphine-emu
+- Bump rb5000
+- Bump libretro-yabasanshiro
+- Bump libretro-vitaquake2
+- Bump libretro-snes9x
+- Bump libretro-picodrive
+- Bump libretro-mupen64plux-nx
+- Bump libretro-fceumm
+- Bump libretro-ecwolf
+- Bump libretro-bluemsx
+- Bump libretro-dosbox-pure
+- Bump libretro-ppsspp
+- Bump Kodi plugins
+- Bump lr-vice
 
 
 ## Version 9.2.3-Pulstar
@@ -42,7 +100,7 @@ as release notes for end user on a Recalbox upgrade.
 - Fix forcing OpenGLES for RPI5 and RPI4 for Libretro-ScummVM
 - Fix preinstalled game with ScummVM and Libretro-ScummVM
 - Fix OpenGL error with Libretro-ScummVM on PC
-- Fix kodi crash when playing HEVC/h264 video on rpi4 
+- Fix kodi crash when playing HEVC/h264 video on rpi4
 - Fix kodi not playing HEVC video on rpi5 (still no 4k though)
 - Fix preinstalled games:
   - Fix all ScuimmVM games

@@ -8,6 +8,7 @@
 #include <views/ViewController.h>
 #include "GuiSaveStates.h"
 #include <games/GameFilesUtils.h>
+#include <algorithm>
 
 #define TITLE_HEIGHT (mTitle->getFont()->getLetterHeight() + Renderer::Instance().DisplayHeightAsFloat()*0.0437f )
 
@@ -198,7 +199,7 @@ void GuiSaveStates::PopulateGrid()
     ed = std::make_shared<TextComponent>(mWindow, text, mMenuTheme.Text().font, mMenuTheme.Text().color,TextAlignment::Left);
     ed->setUppercase(true);
 
-    row.elements.clear();
+    row.Clear();
     row.addElement(ed, true);
     mList->addRow(row, false, true);
   }

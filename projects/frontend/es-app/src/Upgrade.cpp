@@ -17,18 +17,14 @@
 #include <patreon/PatronInfo.h>
 #include <guis/GuiInfoPopup.h>
 
-String Upgrade::mDomainName;
-String Upgrade::mRemoteVersion;
-String Upgrade::mLocalVersion;
-String Upgrade::mRemoteReleaseNote;
-String Upgrade::mLocalReleaseNote;
-
 Upgrade::UpdatePopup* Upgrade::UpdatePopup::mInstance = nullptr;
 
 Upgrade::Upgrade(WindowManager& window, bool firstRun)
-  : mWindow(window)
+  : StaticLifeCycleControler<Upgrade>("upgrade")
+  , mWindow(window)
   , mSender(*this)
   , mFirstRun(firstRun)
+  , mManualCheckPending(false)
 {
   Thread::Start("Upgrade");
 }
@@ -50,7 +46,9 @@ void Upgrade::Run()
     int waitForSeconds = mFirstRun ? 15 : 3600;
     while (IsRunning())
     {
-      if (mSignal.WaitSignal(waitForSeconds * 1000LL)) return;
+      if (mSignal.WaitSignal(waitForSeconds * 1000LL))
+        if (!mManualCheckPending)
+          return;
 
       // Next checks, once an hour
       waitForSeconds = 3600;
@@ -82,7 +80,7 @@ void Upgrade::Run()
           mPopupMessage += _("You're strongly recommended to update your Recalbox.\nNo support will be provided for older versions!");
 
           // Message box only if the option is on
-          if (RecalboxConf::Instance().AsBool("updates.enabled"))
+          if (RecalboxConf::Instance().GetUpdatesEnabled() || mManualCheckPending)
           {
             while (mWindow.HasGui() || mWindow.isSleeping())
               Thread::Sleep(5000);
@@ -100,9 +98,21 @@ void Upgrade::Run()
             }
           }
 
-          mSender.Send();
+          mSender.Send(true);
+          // Reset manual check
+          mManualCheckPending = false;
         }
-        else { LOG(LogInfo) << "[Update] Remote version match local version. No update."; }
+        else
+        {
+          { LOG(LogInfo) << "[Update] Remote version match local version. No update."; }
+          if (mManualCheckPending)
+          {
+            mMessageBoxMessage = (_F(_("Remote version {0} match the currently running version. No update required.")) / mRemoteVersion).ToString();
+            mSender.Send(false);
+          }
+          // Reset manual check
+          mManualCheckPending = false;
+        }
       }
       else { LOG(LogError) << "[Update] Invalid remote version! " << mRemoteVersion; }
     }
@@ -114,14 +124,19 @@ void Upgrade::Run()
   }
 }
 
-void Upgrade::ReceiveSyncMessage()
+void Upgrade::ReceiveSyncMessage(bool updateAvaiable)
 {
   // Volatile popup
-  mWindow.InfoPopupAdd(new GuiInfoPopup(mWindow, mPopupMessage, 10, PopupType::Recalbox));
+  if (updateAvaiable)
+    mWindow.InfoPopupAdd(new GuiInfoPopup(mWindow, mPopupMessage, 10, PopupType::Recalbox));
 
   // Messagebox
-  if (!mMessageBoxMessage.empty())
-    UpdatePopup::Show(&mWindow, mMessageBoxMessage);
+  if (updateAvaiable)
+  {
+    if (!mMessageBoxMessage.empty())
+      UpdatePopup::Show(&mWindow, this, mMessageBoxMessage);
+  }
+  else mWindow.displayMessage(mMessageBoxMessage);
 }
 
 String Upgrade::GetDomainName()
@@ -129,14 +144,18 @@ String Upgrade::GetDomainName()
   if (!mDomainName.empty()) return mDomainName;
 
   // Select DNS to query
-  String target = RecalboxConf::Instance().GetUpdatesType().LowerCase().Trim();
+
+  RecalboxConf::UpdateType update = RecalboxConf::Instance().GetUpdateType();
   // If target has been set to patron, we set it as not existing, to avoid the upgrade if the key is not valid
-  if(target == "patron")
-    target = "not-existing";
+  if (update == RecalboxConf::UpdateType::Patron)
+    update = RecalboxConf::UpdateType::Stable;
   // And if we are a patron, we can upgrade
-  if (PatronInfo::Instance().IsPatron() && target != "alpha" && target != "jamma" && target != "jamma-early")
-    target = "patron";
-  target.Remove(' ');
+  if (PatronInfo::Instance().IsPatron()
+      && update != RecalboxConf::UpdateType::Alpha
+      && update != RecalboxConf::UpdateType::Jamma
+      && update != RecalboxConf::UpdateType::JammaEarly)
+    update = RecalboxConf::UpdateType::Patron;
+  String target(RecalboxConf::UpdateTypeFromEnum(update));
   String domain(target);
   domain.Append(sUpgradeDNS);
 
@@ -282,4 +301,10 @@ String Upgrade::GetRemoteReleaseVersion()
 
   // Return version
   return releaseNote;
+}
+
+void Upgrade::DoManualCheck()
+{
+  mManualCheckPending = true;
+  mSignal.Fire();
 }

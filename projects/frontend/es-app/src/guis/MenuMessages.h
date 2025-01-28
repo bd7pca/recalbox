@@ -20,7 +20,8 @@ class MenuMessages
     #define MENUMESSAGE_QUIT_HELP_MSG "Shows the quit menu to reboot or shutdown Recalbox."
 
     #define MENUMESSAGE_UPDATE_HELP_MSG "Manage your recalbox updates. Select the update type. Activate update check."
-    #define MENUMESSAGE_START_UPDATE_HELP_MSG "Check if an update is available, and start the update process."
+    #define MENUMESSAGE_START_UPDATE_HELP_MSG "UAn update is availabel ! Start the update process."
+    #define MENUMESSAGE_CHECK_UPDATE_HELP_MSG "Check if an update is available, right now."
     #define MENUMESSAGE_UPDATE_TYPE_HELP_MSG "Stable updates will check for updates on stable recalbox releases. Stable updates are tested and approved by the recalbox team and their testers.\nUnstable updates allows you to get the latest recalbox features by checking our unstable repository. You can test and validate with us the very last version of recalbox.\nIf you choose unstable update, be so kind to report issues on the recalbox-os issue board (https://github.com/recalbox/recalbox-os/issues)"
     #define MENUMESSAGE_UPDATE_CHECK_HELP_MSG "Automatically check if an update is avaialble. If so, it notifies you with a message."
     #define MENUMESSAGE_UPDATE_VERSION_HELP_MSG "Shows the current available update version."
@@ -38,11 +39,7 @@ class MenuMessages
     #define MENUMESSAGE_GAME_SHADERS_HELP_MSG "Shaders are like filters for the game rendering. You can select a raw shader file here. This setting may be overloaded by shaderset if not definied to 'none'."
     #define MENUMESSAGE_GAME_SHADERSET_HELP_MSG "Shaders are like filters for the game rendering. You can select a shader set here, which is a collection of shaders selected for each system. You can also change the shader within the game with HOTKEY + L2 or HOTKEY + R2."
     #define MENUMESSAGE_GAME_HIDE_PREINSTALLED "Hide all pre-installed games. Changing this option makes EmulationStation to relaunch."
-    #define MENUMESSAGE_GAME_SOFTPATCHING "Choose strategy\n\n" \
-    "AUTO: auto apply default patch\n\n"                        \
-    "LAUNCH LAST: always launch the last one (can be modified in edit game menu)\n\n"             \
-    "SELECT: choose manually which patch to apply. Default one or patches in [ROM_NAME]-patches directory\n\n" \
-    "DISABLED: never apply patch"
+    #define MENUMESSAGE_GAME_SOFTPATCHING "Choose strategy\n\nAUTO: auto apply default patch\n\nLAUNCH LAST: always launch the last one (can be modified in edit game menu)\n\nSELECT: choose manually which patch to apply. Default one or patches in [ROM_NAME]-patches directory\n\nDISABLED: never apply patch"
     #define MENUMESSAGE_GAME_SUPERGAMEBOY_HELP_MSG "Set the Super GameBoy mode for GameBoy games."
     #define MENUMESSAGE_GAME_HD_MODE_HELP_MSG "Improves resolution on compatible 3d emulators. May have an impact on performance. (Dreamcast, Naomi, Atomiswave, Playstation, Saturn)"
     #define MENUMESSAGE_GAME_WIDESCREEN_MODE_HELP_MSG "Enables 16:9 hacks for compatible emulators. May have an impact on performance. (Dreamcast, Naomi, Atomiswave, Snes, Megadrive)"
@@ -89,8 +86,8 @@ class MenuMessages
     #define MENUMESSAGE_CONTROLLER_AUTOPAIRONBOOT_HELP_MSG "Activates Bluetooth pairing automatically each time you boot."
 
     #define MENUMESSAGE_UI_HELP_MSG "Configure your EmulationStation experience. Select transition types, help prompts, screensaver behavior. You can also deactivate the onscreen keyboard if you have a real keyboard plugged into your recalbox.\nIf you've added games since the last boot, you can also refresh the gamelist from this menu."
-    #define MENUMESSAGE_UI_SCREENSAVER_AFTER_HELP_MSG "Configure screensaver"
-    #define MENUMESSAGE_UI_SCREENSAVER_HELP_MSG "Start the screensaver after N minutes."
+    #define MENUMESSAGE_UI_SCREENSAVER_AFTER_HELP_MSG "Start the screensaver after N minutes."
+    #define MENUMESSAGE_UI_SCREENSAVER_HELP_MSG "Configure screensaver"
     #define MENUMESSAGE_GAME_OVERLAYS_HELP_MSG "On wide screens, display system images that wrap around emulated screen."
     #define MENUMESSAGE_UI_SCREENSAVER_BEHAVIOR_HELP_MSG "Set the screensaver behavior. DIM will reduce the screen light, BLACK will turn the screen black, DEMO will launch demo mode."
     #define MENUMESSAGE_UI_SCREENSAVER_SYSTEMSDEMO_HELP_MSG "Choose systems to use for demo and gameclip screensavers."
@@ -122,6 +119,7 @@ class MenuMessages
     #define MENUMESSAGE_UI_DIPLAY_BY_FILENAME_MSG "Display games by file names."
     #define MENUMESSAGE_UI_ONLY_LAST_VERSION_MSG "Hide non final versions of a same game."
     #define MENUMESSAGE_UI_FAVORITES_ONLY_MSG "Switch between seing or not only the favorites games. To add a game in the favorite list, select the game and toggle its state using 'Y'."
+    #define MENUMESSAGE_UI_FAVORITES_FIRST_MSG "Display favorites first in gamelist."
     #define MENUMESSAGE_UI_SHOW_HIDDEN_MSG "Switch between seing or not the hidden games. To hide a game, edit its data and select 'Hide'."
     #define MENUMESSAGE_UI_HIDE_PREINSTALLED_MSG "Hide all pre-installed games."
     #define MENUMESSAGE_UI_HIDE_NO_GAMES_MSG "Hide no executable games. for example bios"
@@ -221,7 +219,6 @@ class MenuMessages
 
     #define MENUMESSAGE_ADVANCED_CASES_HELP_MSG "If you installed a case on your Recalbox, you can install or uninstall it in this. Some cases are detected automatically and will also be reported here."
 
-    #define MENUMESSAGE_ADVANCED_OVERSCAN_HELP_MSG "Enable or disable overscan.\nOverscan can help you, if you have a black border, or if the image is bigger than your screen. Before setting the overscan, try to configure your TV to have a 1:1 pixel output.\nMore overscan settings can be defined in the boot.txt file, available when you plug your SD card into your computer."
     #define MENUMESSAGE_ADVANCED_FRAMERATE_HELP_MSG "Show the framerate in EmulationStation and in game."
     #define MENUMESSAGE_ADVANCED_BOOT_ON_GAME_HELP_MSG "Add a menu in game option to boot on a specific game on startup."
     #define MENUMESSAGE_ADVANCED_MANAGER_HELP_MSG "Enable or disable the Recalbox Manager.\nThe Recalbox Manager is a web application available on http://recalbox , if you are on windows, http://recalbox.local , if you are on Linux or Mac, or directly with your recalbox IP : http://192.168.1.XX.\nYou can configure many options from within the manager, and even manage games, saves, and scrapes!"
@@ -230,10 +227,12 @@ class MenuMessages
     #define MENUMESSAGE_ADVANCED_EMU_CORE_HELP_MSG "Select which core to use for the selected emulator. For example, the LIBRETRO emulator has many cores to run Super Nintendo games. The default core you choose here can also be overridden in game specific settings."
     #define MENUMESSAGE_ADVANCED_FACTORY_RESET "WARNING! This option erase all recalbox and emulator configurations! Use it carefully!"
     #define MENUMESSAGE_ADVANCED_EEPROM_UPDATE "Update your Raspberry Pi's bootloader."
+    #define MENUMESSAGE_ADVANCED_USER_SCRIPTS "Allows you to run external scripts"
 
 
     #define MENUMESSAGE_GAMELISTOPTION_JUMP_LETTER_MSG "Select a letter and the listing will go directly on the first game starting with this letter."
     #define MENUMESSAGE_GAMELISTOPTION_SORT_GAMES_MSG "Select the way the game list is sortered (alphabetically, by notation...)."
+    #define MENUMESSAGE_GAMELISTOPTION_DECORATIONS_MSG "Select what kind of information you want to see on the right of your gamelist: regions flags, players or game genre."
     #define MENUMESSAGE_GAMELISTOPTION_FILTER_REGION_MSG "Select a region to filter out games not matching the selected region."
     #define MENUMESSAGE_GAMELISTOPTION_SHOW_FOLDER_CONTENT_MSG "Switch between seeing the folders structure and seeing all games in a flatten top level."
     #define MENUMESSAGE_GAMELISTOPTION_EDIT_METADATA_MSG "This option display a menu which allows to change game data and many others options."

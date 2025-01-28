@@ -1,19 +1,21 @@
-#include <utils/math/Misc.h>
 #include "Renderer.h"
-#include "platform_gl.h"
-#include "utils/Log.h"
 #include "ImageIO.h"
 #include "../data/Resources.h"
 #include "ResolutionAdapter.h"
-#include "resources/ResourceManager.h"
-#include <RecalboxConf.h>
-#include <hardware/Board.h>
 
 #ifdef USE_OPENGL_ES
   #define glOrtho glOrthof
 #endif
 
-#ifdef DEBUG
+#ifdef USE_OPENGL_ES
+typedef GLshort GLType;
+#elif defined(USE_OPENGL_DESKTOP)
+typedef GLint GLType;
+#else
+#error "No GL type defined"
+#endif
+
+#if defined(DEBUG) && !defined(USE_OPENGL_ES)
 
 static void APIENTRY GLDebugCallback(GLenum source,
                                      GLenum type,
@@ -51,18 +53,23 @@ static void APIENTRY GLDebugCallback(GLenum source,
   { LOG(LogError) << "[Renderer] GL Error [Type:" << typeString << " - Severity:" << severityString << "] {id:" << id << "} " << message; }
 }
 
-#endif
-
 void Renderer::ActivateGLDebug()
 {
-  #ifdef DEBUG
   { LOG(LogInfo) << "[Renderer] GL Debug activated."; }
   glEnable(GL_DEBUG_OUTPUT_SYNCHRONOUS);
   glDebugMessageCallback(GLDebugCallback, nullptr);
   GLuint unusedIds = 0;
   glDebugMessageControl(GL_DONT_CARE, GL_DONT_CARE, GL_DONT_CARE, 0, &unusedIds, 1);
-  #endif
 }
+
+#else
+
+void Renderer::ActivateGLDebug()
+{
+  { LOG(LogInfo) << "[Renderer] GL Debug not activated in GLES."; }
+}
+
+#endif
 
 Renderer::Renderer(int width, int height, bool windowed, RotationType rotation)
   : StaticLifeCycleControler<Renderer>("Renderer")
@@ -115,10 +122,10 @@ void Renderer::InformationLogs()
   LOG(LogInfo) << "[Renderer] Available audio drivers: " << drivers;
   LOG(LogInfo) << (_F("[Renderer] Using audio driver: {0}") / SDL_GetCurrentAudioDriver()).ToString();
 
-  LOG(LogInfo) << "[Renderer] GL Vendor: " << (glGetString(GL_VENDOR) ? (const char*)glGetString(GL_VENDOR) : "Unknown");
-  LOG(LogInfo) << "[Renderer] GL Renderer: " << (glGetString(GL_RENDERER) ? (const char*)glGetString(GL_RENDERER) : "Unknown");
-  LOG(LogInfo) << "[Renderer] GL Version: " << (glGetString(GL_VERSION) ? (const char*)glGetString(GL_VERSION) : "Unknown");
-  LOG(LogInfo) << "[Renderer] GL Extensions: " << (glGetString(GL_EXTENSIONS) ? (const char*)glGetString(GL_EXTENSIONS) : "Unknown");
+  LOG(LogInfo) << "[Renderer] GL Vendor: " << (glGetString(GL_VENDOR) != nullptr ? (const char*)glGetString(GL_VENDOR) : "Unknown");
+  LOG(LogInfo) << "[Renderer] GL Renderer: " << (glGetString(GL_RENDERER) != nullptr ? (const char*)glGetString(GL_RENDERER) : "Unknown");
+  LOG(LogInfo) << "[Renderer] GL Version: " << (glGetString(GL_VERSION) != nullptr ? (const char*)glGetString(GL_VERSION) : "Unknown");
+  LOG(LogInfo) << "[Renderer] GL Extensions: " << (glGetString(GL_EXTENSIONS) != nullptr ? (const char*)glGetString(GL_EXTENSIONS) : "Unknown");
 }
 
 bool Renderer::CreateSdlSurface(int width, int height)
@@ -411,20 +418,16 @@ void Renderer::PushClippingRect(Vector2i pos, Vector2i dim)
   if (!mClippingStack.empty())
   {
     Vector4i& top = mClippingStack.top();
-    if (top[0] > box[0])
-      box[0] = top[0];
-    if (top[1] > box[1])
-      box[1] = top[1];
+    if (top[0] > box[0]) box[0] = top[0];
+    if (top[1] > box[1]) box[1] = top[1];
     if (top[0] + top[2] < box[0] + box[2])
       box[2] = (top[0] + top[2]) - box[0];
     if (top[1] + top[3] < box[1] + box[3])
       box[3] = (top[1] + top[3]) - box[1];
   }
 
-  if (box[2] < 0)
-    box[2] = 0;
-  if (box[3] < 0)
-    box[3] = 0;
+  if (box[2] < 0) box[2] = 0;
+  if (box[3] < 0) box[3] = 0;
 
   mClippingStack.push(box);
   glScissor(box[0], box[1], box[2], box[3]);
@@ -494,18 +497,14 @@ Renderer::DrawRectangle(float x, float y, float w, float h, Colors::ColorARGB co
 
 void Renderer::DrawRectangle(int x, int y, int w, int h, Colors::ColorARGB color, GLenum blend_sfactor, GLenum blend_dfactor)
 {
-  #ifdef USE_OPENGL_ES
-  GLshort points[12]
-  #else
-  GLint points[12]
-  #endif
+  GLType points[12]
   {
-    x    , y    ,
-    x    , y + h,
-    x + w, y    ,
-    x + w, y    ,
-    x    , y + h,
-    x + w, y + h,
+    (GLType)x      , (GLType)y      ,
+    (GLType)x      , (GLType)(y + h),
+    (GLType)(x + w), (GLType)y      ,
+    (GLType)(x + w), (GLType)y      ,
+    (GLType)x      , (GLType)(y + h),
+    (GLType)(x + w), (GLType)(y + h),
   };
 
   GLubyte colors[6 * 4];
@@ -605,19 +604,15 @@ void Renderer::DrawRectangle(int x, int y, int w, int h,
                              Colors::ColorARGB bottomrightcolor,
                              Colors::ColorARGB bottomleftcolor)
 {
-  #ifdef USE_OPENGL_ES
-  GLshort points[12]
-  #else
-  GLint points[12]
-    #endif
-    {
-      x    , y    ,
-      x    , y + h,
-      x + w, y    ,
-      x + w, y    ,
-      x    , y + h,
-      x + w, y + h,
-    };
+  GLType points[12]
+  {
+    (GLType)x      , (GLType)y      ,
+    (GLType)x      , (GLType)(y + h),
+    (GLType)(x + w), (GLType)y      ,
+    (GLType)(x + w), (GLType)y      ,
+    (GLType)x      , (GLType)(y + h),
+    (GLType)(x + w), (GLType)(y + h),
+  };
 
   GLuint colors[6]
     {
@@ -634,11 +629,11 @@ void Renderer::DrawRectangle(int x, int y, int w, int h,
   glEnableClientState(GL_VERTEX_ARRAY);
   glEnableClientState(GL_COLOR_ARRAY);
 
-    #ifdef USE_OPENGL_ES
+  #ifdef USE_OPENGL_ES
   glVertexPointer(2, GL_SHORT, 0, points);
-    #else
+  #else
   glVertexPointer(2, GL_INT, 0, points);
-    #endif
+  #endif
   glColorPointer(4, GL_UNSIGNED_BYTE, 0, colors);
 
   glDrawArrays(GL_TRIANGLES, 0, 6);
@@ -714,10 +709,10 @@ void Renderer::DrawTexturedTriangles(GLuint id, const Vertex vertices[], Colors:
 
 void Renderer::DrawTexture(TextureResource& texture, int x, int y, int w, int h, bool keepratio)
 {
-  if (keepratio && texture.width() != 0 && texture.height() != 0)
+  if (keepratio && texture.realWidth() != 0 && texture.realHeight() != 0)
   {
     float areaRatio = (float)w / (float)h;
-    float textureRatio = texture.width() / texture.height();
+    float textureRatio = texture.realWidth() / texture.realHeight();
     if (areaRatio < textureRatio)
     {
       double height = (float)w / textureRatio;
@@ -735,8 +730,8 @@ void Renderer::DrawTexture(TextureResource& texture, int x, int y, int w, int h,
   if (texture.bind())
   {
     bool tiled = texture.isTiled();
-    float tx = tiled ? (float)w / (float)texture.realWidth() : 1.f;
-    float ty = tiled ? (float)h / (float)texture.realHeight() : 1.f;
+    float tx = tiled ? (float)w / texture.realWidth() : 1.f;
+    float ty = tiled ? (float)h / texture.realHeight() : 1.f;
     Vertex vertices[Vertex::sVertexPerRectangle]
     {
       { { x    , y     }, { 0.f,  ty } },
@@ -772,10 +767,10 @@ void Renderer::DrawTexture(TextureResource& texture, int x, int y, int w, int h,
 
 void Renderer::DrawTexture(TextureResource& texture, int x, int y, int w, int h, bool keepratio, unsigned char alpha)
 {
-  if (keepratio && texture.width() != 0 && texture.height() != 0)
+  if (keepratio && texture.realWidth() != 0 && texture.realHeight() != 0)
   {
     float areaRatio = (float)w / (float)h;
-    float textureRatio = texture.width() / texture.height();
+    float textureRatio = texture.realWidth() / texture.realHeight();
     if (areaRatio < textureRatio)
     {
       double height = (float)w / textureRatio;
@@ -793,8 +788,8 @@ void Renderer::DrawTexture(TextureResource& texture, int x, int y, int w, int h,
   if (texture.bind())
   {
     bool tiled = texture.isTiled();
-    float tx = tiled ? (float)w / (float)texture.realWidth() : 1.f;
-    float ty = tiled ? (float)h / (float)texture.realHeight() : 1.f;
+    float tx = tiled ? (float)w / texture.realWidth() : 1.f;
+    float ty = tiled ? (float)h / texture.realHeight() : 1.f;
     Vertex vertices[Vertex::sVertexPerRectangle]
     {
       { { x    , y     }, { 0.f,  ty } },
@@ -835,10 +830,10 @@ void Renderer::DrawTexture(TextureResource& texture, int x, int y, int w, int h,
 void Renderer::DrawTexture(TextureResource& texture, int x, int y, int w, int h, bool keepratio, Colors::ColorARGB color)
 {
   //DrawRectangle(x, y, w, h, 0xFF000040);
-  if (keepratio && texture.width() != 0 && texture.height() != 0)
+  if (keepratio && texture.realWidth() != 0 && texture.realHeight() != 0)
   {
     float areaRatio = (float)w / (float)h;
-    float textureRatio = texture.width() / texture.height();
+    float textureRatio = texture.realWidth() / texture.realHeight();
     if (areaRatio < textureRatio)
     {
       double height = (float)w / textureRatio;
@@ -852,13 +847,12 @@ void Renderer::DrawTexture(TextureResource& texture, int x, int y, int w, int h,
       w = (int)width;
     }
   }
-  //DrawRectangle(x, y, w, h, 0x00FF0040);
 
   if (texture.bind())
   {
     bool tiled = texture.isTiled();
-    float tx = tiled ? (float)w / (float)texture.realWidth() : 1.f;
-    float ty = tiled ? (float)h / (float)texture.realHeight() : 1.f;
+    float tx = tiled ? (float)w / texture.realWidth() : 1.f;
+    float ty = tiled ? (float)h / texture.realHeight() : 1.f;
     Vertex vertices[Vertex::sVertexPerRectangle]
     {
       { { x    , y     }, { 0.f,  ty } },
@@ -899,14 +893,86 @@ void Renderer::DrawTexture(TextureResource& texture, int x, int y, int w, int h,
   }
 }
 
+void Renderer::DrawTexture(TextureResource& texture, int x, int y, int w, int h, bool flipX, bool flipY, bool keepratio, Colors::ColorARGB color)
+{
+  //DrawRectangle(x, y, w, h, 0xFF000040);
+  if (keepratio && texture.realWidth() != 0 && texture.realHeight() != 0)
+  {
+    float areaRatio = (float)w / (float)h;
+    float textureRatio = texture.realWidth() / texture.realHeight();
+    if (areaRatio < textureRatio)
+    {
+      double height = (float)w / textureRatio;
+      y += (h - (int) height) / 2;
+      h = (int)height;
+    }
+    else
+    {
+      double width = (float)h * textureRatio;
+      x += (w - (int) width) / 2;
+      w = (int)width;
+    }
+  }
+
+  if (texture.bind())
+  {
+    int x1 = x;
+    int x2 = x;
+    if (flipX) x1 += w; else x2 += w;
+    int y1 = y;
+    int y2 = y;
+    if (flipY) y1 += h; else y2 += h;
+    bool tiled = texture.isTiled();
+    float tx = tiled ? (float)w / texture.realWidth() : 1.f;
+    float ty = tiled ? (float)h / texture.realHeight() : 1.f;
+    Vertex vertices[Vertex::sVertexPerRectangle]
+      {
+        { { x1, y1 }, { 0.f,  ty } },
+        { { x1, y2 }, { 0.f, 0.f } },
+        { { x2, y1 }, {  tx,  ty } },
+        { { x2, y1 }, {  tx,  ty } },
+        { { x1, y2 }, { 0.f, 0.f } },
+        { { x2, y2 }, {  tx, 0.f } }
+      };
+
+    glEnable(GL_TEXTURE_2D);
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, tiled ? GL_REPEAT : GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, tiled ? GL_REPEAT : GL_CLAMP_TO_EDGE);
+
+    glColor4ub((GLubyte)(color >> 24),
+               (GLubyte)(color >> 16),
+               (GLubyte)(color >> 8),
+               (GLubyte)(color >> 0));
+
+    glEnableClientState(GL_VERTEX_ARRAY);
+    glEnableClientState(GL_TEXTURE_COORD_ARRAY);
+
+    glVertexPointer(2, GL_FLOAT, sizeof(Vertex), &vertices[0].Target);
+    glTexCoordPointer(2, GL_FLOAT, sizeof(Vertex), &vertices[0].Source);
+
+    glDrawArrays(GL_TRIANGLES, 0, Vertex::sVertexPerRectangle);
+
+    glDisableClientState(GL_VERTEX_ARRAY);
+    glDisableClientState(GL_TEXTURE_COORD_ARRAY);
+
+    glColor4ub(0xFF, 0xFF, 0xFF, 0xFF);
+
+    glDisable(GL_TEXTURE_2D);
+    glDisable(GL_BLEND);
+  }
+}
+
 void Renderer::DrawTexture(TextureResource& texture, int x, int y, int w, int h, bool keepratio,
                            Colors::ColorARGB topleftcolor, Colors::ColorARGB toprightcolor,
                            Colors::ColorARGB bottomrightcolor, Colors::ColorARGB bottomleftcolor)
 {
-  if (keepratio && texture.width() != 0 && texture.height() != 0)
+  if (keepratio && texture.realWidth() != 0 && texture.realHeight() != 0)
   {
     float areaRatio = (float)w / (float)h;
-    float textureRatio = texture.width() / texture.height();
+    float textureRatio = texture.realWidth() / texture.realHeight();
     if (areaRatio < textureRatio)
     {
       double height = (float)w / textureRatio;
@@ -925,8 +991,8 @@ void Renderer::DrawTexture(TextureResource& texture, int x, int y, int w, int h,
   if (texture.bind())
   {
     bool tiled = texture.isTiled();
-    float tx = tiled ? (float)w / (float)texture.realWidth() : 1.f;
-    float ty = tiled ? (float)h / (float)texture.realHeight() : 1.f;
+    float tx = tiled ? (float)w / texture.realWidth() : 1.f;
+    float ty = tiled ? (float)h / texture.realHeight() : 1.f;
     Vertex vertices[Vertex::sVertexPerRectangle]
     {
       { { x    , y     }, { 0.f,  ty } },
@@ -979,10 +1045,10 @@ void Renderer::DrawTexture(TextureResource& texture, int x, int y, int w, int h,
                            Colors::ColorARGB bottomrightcolor, Colors::ColorARGB bottomleftcolor,
                            float topAlphaReflection, float bottomAlphaReflection)
 {
-  if (keepratio && texture.width() != 0 && texture.height() != 0)
+  if (keepratio && texture.realWidth() != 0 && texture.realHeight() != 0)
   {
     float areaRatio = (float)w / (float)h;
-    float textureRatio = texture.width() / texture.height();
+    float textureRatio = texture.realWidth() / texture.realHeight();
     if (areaRatio < textureRatio)
     {
       double height = (float)w / textureRatio;
@@ -1007,8 +1073,8 @@ void Renderer::DrawTexture(TextureResource& texture, int x, int y, int w, int h,
     int y2 = y;
     if (flipOnY) y1 += h; else y2 += h;
     bool tiled = texture.isTiled();
-    float tx = tiled ? (float)w / (float)texture.realWidth() : 1.f;
-    float ty = tiled ? (float)h / (float)texture.realHeight() : 1.f;
+    float tx = tiled ? (float)w / texture.realWidth() : 1.f;
+    float ty = tiled ? (float)h / texture.realHeight() : 1.f;
     Vertex vertices[Vertex::sVertexPerRectangle]
     {
       { { x1, y1 }, { 0.f,  ty } },

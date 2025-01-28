@@ -174,7 +174,7 @@ class InputManager : public StaticLifeCycleControler<InputManager>
 
   private:
     //! Device list
-    typedef Array<InputDevice> InputDeviceList;
+    typedef std::vector<InputDevice> InputDeviceList;
 
     //! Index to SDL Identifiers
     SDL_JoystickID mIndexToId[Input::sMaxInputDevices];

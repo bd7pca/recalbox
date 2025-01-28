@@ -18,6 +18,7 @@ void SystemDeserializer::DeserializeEmulatorTree(XmlNode emulators, EmulatorList
       String ignoreDrivers;
       String splitDrivers;
       int limit = 0;
+      String video_backend = Xml::AttributeAsString(coreNode, "video.backend", "default");
       //if (arcadeNode.))
       {
         fileBaseName = Xml::AttributeAsString(arcadeNode, "file", "");
@@ -33,7 +34,7 @@ void SystemDeserializer::DeserializeEmulatorTree(XmlNode emulators, EmulatorList
                                  Xml::AttributeAsString(coreNode, "speed", ""),
                                  Xml::AttributeAsBool(coreNode, "softpatching", false),
                                  Xml::AttributeAsBool(coreNode, "crt.available", false),
-                                 fileBaseName, ignoreDrivers, splitDrivers, limit);
+                                 fileBaseName, ignoreDrivers, splitDrivers, limit, video_backend);
     }
     if (emulatorDescriptor.HasAny()) emulatorList.AddEmulator(emulatorDescriptor);
   }
@@ -52,6 +53,7 @@ bool SystemDeserializer::Deserialize(int index, SystemDescriptor& systemDescript
   XmlNode descriptor = systemNode.child("descriptor");
   systemDescriptor.SetDescriptorInformation(Xml::AttributeAsString(descriptor, "path", ""),
                                             Xml::AttributeAsString(descriptor, "extensions", ""),
+                                            Xml::AttributeAsString(descriptor, "extension.types", ""),
                                             Xml::AttributeAsString(descriptor, "theme", ""),
                                             Xml::AttributeAsString(descriptor, "command", ""),
                                             Xml::AttributeAsString(descriptor, "icon", "$0"),

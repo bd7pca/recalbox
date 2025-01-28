@@ -24,7 +24,6 @@ struct DelayedSystemOperationData
 
 // Used to smoothly transition the camera between multiple views (e.g. from system to system, from gamelist to gamelist).
 class ViewController : public StaticLifeCycleControler<ViewController>
-                     , private INoCopy
                      , public Gui
                      , public ISystemChangeNotifier
                      , public IFastMenuListCallback
@@ -33,6 +32,8 @@ class ViewController : public StaticLifeCycleControler<ViewController>
                      , private Thread
                      , public ISyncMessageReceiver<SlowDataInformation>
                      , public ILongExecution<DelayedSystemOperationData, bool>
+                     , private RecalboxConf::IFavoritesFirstNotification
+                     , private RecalboxConf::IArcadeViewEnhancedNotification
 {
   public:
     //! Flags used in launch method to check what option is already selected
@@ -70,7 +71,7 @@ class ViewController : public StaticLifeCycleControler<ViewController>
      */
     void Launch(FileData* game, const GameLinkedData& netplay, const Vector3f& centerCameraOn, bool forceGoToGame);
 
-    bool GetOrReCreateGamelistView(SystemData* system);
+    bool ForceGamelistViewRecreation(SystemData* system);
     void InvalidateGamelist(const SystemData* system);
     void InvalidateAllGamelistsExcept(const SystemData* systemExclude);
 
@@ -103,7 +104,8 @@ class ViewController : public StaticLifeCycleControler<ViewController>
 
     bool CollectHelpItems(Help& help) override;
 
-    ISimpleGameListView* GetOrCreateGamelistView(SystemData* system);
+    ISimpleGameListView* GetOrCreateGamelistView(SystemData* system, bool reorder = true);
+
     SystemView& getSystemListView() { return mSystemListView; }
 
     [[nodiscard]] Gui& CurrentUi() const { return *mCurrentView; }
@@ -202,7 +204,7 @@ class ViewController : public StaticLifeCycleControler<ViewController>
     };
 
     //! Flag texture cache
-    FlagCaches mFlagCaches;
+    PictogramCaches mFlagCaches;
 
     //! Game linked data internal instance
     GameLinkedData mGameLinkedData;
@@ -370,7 +372,19 @@ class ViewController : public StaticLifeCycleControler<ViewController>
      */
 
     //! Receive enf-of-fetch info for the very last system the user is on
-    void ReceiveSyncMessage(const SlowDataInformation& data) override;
+    void ReceiveSyncMessage(const SlowDataInformation& data) final;
+
+    /*
+     * RecalboxConf::FavoritesFirstConfigurationNotify
+     */
+
+    void ConfigurationFavoritesFirstChanged(const bool& value) final;
+
+    /*
+     * RecalboxConf::IArcadeViewEnhancedNotification
+     */
+
+    void ConfigurationArcadeViewEnhancedChanged(const bool& value) final;
 };
 
 DEFINE_BITFLAG_ENUM(ViewController::LaunchCheckFlags, int)

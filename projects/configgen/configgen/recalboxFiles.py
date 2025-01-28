@@ -27,7 +27,7 @@ recalboxBins =\
     'amiberry'    : '/usr/bin/amiberry',
     'beebem'      : '/usr/bin/Beebem',
     'daphne'      : '/usr/bin/hypseus',
-    'dolphin'     : '/usr/bin/dolphin-emu',
+    'dolphin'     : '/usr/bin/dolphin-emu-nogui',
     'dosbox'      : '/usr/bin/dosbox',
     'duckstation' : '/usr/bin/duckstation',
     'fba2x'       : '/usr/bin/fba2x',
@@ -56,6 +56,7 @@ recalboxBins =\
     'vice'        : '/usr/bin/x64',
     'xemu'        : '/usr/bin/xemu',
     'xroar'       : '/usr/bin/xroar',
+    'vvvvvv'      : '/usr/bin/vvvvvv/VVVVVV',
 }
 
 
@@ -64,6 +65,8 @@ retroarchCustom = retroarchRoot + '/retroarchcustom.cfg'
 retroarchCustomOrigin = retroarchRoot + "/retroarchcustom.cfg.origin"
 retroarchCoreCustom = retroarchRoot + "/cores/retroarch-core-options.cfg"
 retroarchInitCustomOrigin = HOME_INIT + "configs/retroarch/retroarchcustom.cfg.origin"
+retroarchRemap = HOME + "/.config/retroarch/config/remaps"
+retroarchRemapCommon = retroarchRemap + "/common/common.rmp"
 
 retroarchCores = "/usr/lib/libretro/"
 shadersRoot = "/recalbox/share/shaders/"

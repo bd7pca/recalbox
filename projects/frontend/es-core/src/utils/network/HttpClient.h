@@ -128,10 +128,6 @@ class HttpClient
     Path mResultFile;
     //! Cookie file
     Path mCookieFile;
-    //! Cookie index
-    static int sCookieIndex;
-    //! Mutex
-    static Mutex sCookieIndexLocker;
 
     //! CURL Handle for all requests. Allocated once
     CURL* mHandle;

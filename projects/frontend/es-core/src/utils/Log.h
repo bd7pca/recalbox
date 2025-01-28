@@ -23,11 +23,12 @@ if (::LogLevel::level <= ::Log::ReportingLevel(LogType::Themes)) ::Log(LogType::
 //! Log level
 enum class LogLevel
 {
-	LogError   = 0, //!< Error messages
-	LogWarning = 1, //!< Warning messages
-	LogInfo    = 2, //!< Information message
-	LogDebug   = 3, //!< Debug message
-  LogTrace   = 4, //!< Trace message (Internal debug!)
+  LogFatal   = 0, //!< Fatal Error messages
+	LogError   = 1, //!< Error messages
+	LogWarning = 2, //!< Warning messages
+	LogInfo    = 3, //!< Information message
+	LogDebug   = 4, //!< Debug message
+  LogTrace   = 5, //!< Trace message (Internal debug!)
   _Count
 };
 

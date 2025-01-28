@@ -9,7 +9,7 @@ if (DEFINED ENV{RECALBOX_VERSION})
 elseif (DEFINED ENV{RECALBOX_VERSION_LABEL})
     set(PROGRAM_VERSION_STRING $ENV{RECALBOX_VERSION_LABEL})
 else()
-    set(PROGRAM_VERSION_STRING "8.2-dev")
+    set(PROGRAM_VERSION_STRING "10-dev")
 endif()
 
 configure_file(
@@ -17,6 +17,8 @@ configure_file(
         "${CMAKE_CURRENT_SOURCE_DIR}/es-app/src/EmulationStation.h"
 )
 
+OPTION(FORCE_OPENGL "Force OpenGL detection only and ignore OpenGLES" OFF)
+OPTION(FORCE_OPENGLES "Force OpenGLES detection only and ignore OpenGL" OFF)
 
 #-------------------------------------------------------------------------------
 #add local find scripts to CMAKE path
@@ -34,16 +36,21 @@ set_property(CACHE GLSystem PROPERTY STRINGS "Desktop OpenGL" "OpenGL ES")
 # finding GL compatible library
 MESSAGE("Looking for OpenGL or OpenGLES")
 find_package(PkgConfig REQUIRED)
-pkg_check_modules(OPENGL gl)
+if(NOT FORCE_OPENGLES)
+    pkg_check_modules(OPENGL gl)
+endif()
 #pkg_check_modules(EGL egl)
-pkg_check_modules(OPENGLES glesv2)
-if(OPENGL_FOUND)
-    MESSAGE("OpenGL found ${OPENGL_LIBRARIES}")
-    find_package(OpenGL REQUIRED)
-elseif(OPENGLES_FOUND)
+if(NOT FORCE_OPENGL)
+    pkg_check_modules(OPENGLES glesv2)
+endif()
+
+if(OPENGLES_FOUND AND NOT FORCE_OPENGL)
     MESSAGE("OpenGLES found ${OPENGLES_LIBRARIES}")
     find_package(OpenGLES REQUIRED)
     set(GLSystem "OpenGL ES")
+elseif(OPENGL_FOUND)
+    MESSAGE("OpenGL found ${OPENGL_LIBRARIES}")
+    find_package(OpenGL REQUIRED)
 else()
     MESSAGE(FATAL_ERROR "OpenGL or OpenGLES required!")
 endif()
@@ -101,7 +108,7 @@ if(CMAKE_COMPILER_IS_GNUCXX)
 	if (CMAKE_BUILD_TYPE MATCHES Debug)
         # -fsanitize=address -fsanitize-address-use-after-scope
 		set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} ${OPTION_RECALBOX_EASY_DEBUG} ${LIBDRM_INCLUDE} -DDEBUG -Wno-unknown-pragmas -Wno-attributes -Wswitch-enum -Wswitch -O0 -g -Wall -Wextra -ffunction-sections -fdata-sections -Wl,--gc-sections -DPAHO_MQTT_STATIC=1 -DHIGH_PERFORMANCE=1")
-        set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${OPTION_RECALBOX_EASY_DEBUG} ${LIBDRM_INCLUDE} -std=c++20 -DDEBUG -Wno-unknown-pragmas -Wno-attributes -Wswitch-enum -Wswitch -O0 -g -Wall -Wextra -ffunction-sections -fdata-sections -Wl,--gc-sections") #support C++11 for std::, optimize
+        set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${OPTION_RECALBOX_EASY_DEBUG} ${LIBDRM_INCLUDE} -fconcepts-diagnostics-depth=3 -static-libstdc++ -std=c++20 -DDEBUG -Wno-unknown-pragmas -Wno-attributes -Wswitch-enum -Wswitch -O0 -g -Wall -Wextra -ffunction-sections -fdata-sections -Wl,--gc-sections") #support C++11 for std::, optimize
 		set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -DDEBUG -Wswitch-enum -Wswitch -O0 -g -Wall -Wextra -ffunction-sections -fdata-sections -Wl,--gc-sections")
 	else()
 		set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} ${RECALBOX_PRODUCTION_BUILD} ${LIBDRM_INCLUDE} -Wno-unknown-pragmas -Wno-attributes -O3 -Wall -Wextra -ffunction-sections -fdata-sections -Wl,--gc-sections -DPAHO_MQTT_STATIC=1 -DHIGH_PERFORMANCE=1")
@@ -172,6 +179,12 @@ set(COMMON_LIBRARIES
     lzma
 )
 
+if(OPTION_SANITIZERS)
+    LIST(APPEND COMMON_LIBRARIES
+            asan
+    )
+endif()
+
 if(MSVC)
     LIST(APPEND COMMON_LIBRARIES
 	winmm
@@ -193,7 +206,6 @@ endif()
 set(dir ${CMAKE_CURRENT_SOURCE_DIR})
 set(EXECUTABLE_OUTPUT_PATH ${dir} CACHE PATH "Build directory" FORCE)
 set(LIBRARY_OUTPUT_PATH ${dir} CACHE PATH "Build directory" FORCE)
-
 
 #-------------------------------------------------------------------------------
 # add each component

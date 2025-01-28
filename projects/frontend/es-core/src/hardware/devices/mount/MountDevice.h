@@ -38,6 +38,16 @@ class DeviceMount
         }
     }
 
+    //! Default constructor
+    DeviceMount()
+      : mTotalSize(0)
+      , mFreeSize(0)
+      , mReadOnly(false)
+    {}
+
+    DeviceMount(const DeviceMount&) = default;
+    DeviceMount(DeviceMount&&) = default;
+
     /*
      * Tool
      */
@@ -98,17 +108,20 @@ class DeviceMount
      * Operators
      */
 
-    bool operator == (const DeviceMount& right)
+    bool operator == (const DeviceMount& right) const
     {
       return mDevice == right.mDevice;
     }
 
+    DeviceMount& operator=(const DeviceMount&) = default;
+    DeviceMount& operator=(DeviceMount&&) = default;
+
   private:
-    Path        mDevice;     //!< Device (/dev/...)
-    Path        mMountPoint; //!< Mount point (/recalbox/share/externals/...)
-    String mName;       //!< Volume name
-    String mType;       //!< FS type (ntfs, ext, ...)
-    long long   mTotalSize;  //!< Total size in byte
-    long long   mFreeSize;   //!< Free size in byte
-    bool        mReadOnly;   //!< Read only?
+    Path       mDevice;     //!< Device (/dev/...)
+    Path       mMountPoint; //!< Mount point (/recalbox/share/externals/...)
+    String     mName;       //!< Volume name
+    String     mType;       //!< FS type (ntfs, ext, ...)
+    long long  mTotalSize;  //!< Total size in byte
+    long long  mFreeSize;   //!< Free size in byte
+    bool       mReadOnly;   //!< Read only?
 };

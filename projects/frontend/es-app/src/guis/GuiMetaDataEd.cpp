@@ -173,10 +173,7 @@ GuiMetaDataEd::GuiMetaDataEd(WindowManager& window,
                                                                                   FONT_SIZE_MEDIUM);
           row.addElement(ratio_choice, false);
           const std::map<String, String>& ratioMap = LibretroRatio::GetRatio();
-          if (mMetaData.Ratio().empty())
-          {
-            mMetaData.SetRatio("auto");
-          }
+          if (mMetaData.Ratio().empty()) mMetaData.SetRatio("auto");
           for (const auto& ratio : ratioMap)
           {
             ratio_choice->add(ratio.first, ratio.second, mMetaData.Ratio() == ratio.second, ratio.second);
@@ -209,7 +206,7 @@ GuiMetaDataEd::GuiMetaDataEd(WindowManager& window,
 
         auto bracket = std::make_shared<ImageComponent>(mWindow);
 
-        bracket->setImage(menuTheme.Elements().arrow);
+        bracket->setImage(menuTheme.Elements().FromType(MenuThemeData::IconElement::Type::Arrow));
         bracket->setColorShift(menuTheme.Text().color);
         bracket->setResize(Vector2f(0, lbl->getFont()->getLetterHeight()));
         row.addElement(bracket, false);
@@ -256,7 +253,7 @@ GuiMetaDataEd::GuiMetaDataEd(WindowManager& window,
     y += lbl->getFont()->getHeight();
 
     auto bracket = std::make_shared<ImageComponent>(mWindow);
-    bracket->setImage(menuTheme.Elements().arrow);
+    bracket->setImage(menuTheme.Elements().FromType(MenuThemeData::IconElement::Type::Arrow));
     bracket->setColorShift(menuTheme.Text().color);
 
     bracket->setResize(Vector2f(0, lbl->getFont()->getLetterHeight()));
