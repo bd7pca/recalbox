@@ -403,15 +403,6 @@ class LibretroGenerator(Generator):
             }
         return {"fbneo-cpu-speed-adjust": '"100%"'}
 
-    @staticmethod
-    def createRemapConfig(system: Emulator, rom: str, config: keyValueSettings):
-        remapConfig = keyValueSettings(recalboxFiles.retroarchRemapCommon, True)
-        remapConfig.loadFile(True)
-        remapConfig.clear()
-        remapConfigDevice = config.getOptionByRegex('input_libretro_device_p\d+$')
-
-        for option in remapConfigDevice.items():
-            remapConfig.setString(option[0], '"' + option[1] + '"')
 
         for i in range(1, len(remapConfigDevice) + 1):
             value = config.getInt("input_player{}_analog_dpad_mode".format(i), 0)
@@ -512,17 +503,8 @@ class LibretroGenerator(Generator):
         # Setup system configuration
         configuration = libretroConfigurations.LibretroConfiguration(system, playersControllers, rom, demo,
                                                                      nodefaultkeymap, recalboxOptions)
-        retroarchConfig, retroarchOverrides = configuration.createRetroarchConfiguration()
         coreConfig = configuration.createCoreConfiguration()
-
-        # Rumble configuration - defined before lightgun to not break lightgun feature
-        rumbleRetroarchConfig, rumbleCoreConfig = LibretroGenerator.createRumbleconfiguration(system, retroarchConfig)
-        for option in rumbleRetroarchConfig.items():
-            retroarchConfig.setString(option[0], option[1])
-        retroarchConfig.saveFile()
-        for option in rumbleCoreConfig.items():
-            coreConfig.setString(option[0], option[1])
-        coreConfig.saveFile()
+        retroarchConfig, retroarchOverrides = configuration.createRetroarchConfiguration()
 
         # setup wiimotes lightgun configuration
         from configgen.generators.libretro.libretroLightGuns import libretroLightGun
@@ -597,9 +579,6 @@ class LibretroGenerator(Generator):
             retroarchConfig.setString("input_max_users", '"12"')
 
         retroarchConfig.saveFile()
-
-        # Create remap file
-        LibretroGenerator.createRemapConfig(system, rom, retroarchConfig)
 
         commandArgs = configuration.getCommandLineArguments(retroarchConfig, coreConfig)
 
