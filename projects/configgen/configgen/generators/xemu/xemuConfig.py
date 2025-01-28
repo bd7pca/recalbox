@@ -6,6 +6,7 @@ from configgen.Emulator import Emulator
 from configgen.controllers.inputItem import InputItem
 from configgen.controllers.controller import ControllerPerPlayer, Controller
 from configgen.settings.iniSettings import IniSettings
+from configgen.utils.Vulkan import Vulkan
 import configgen.recalboxFiles as recalboxFiles
 from typing import Dict, List
 import os
@@ -39,6 +40,8 @@ def createXemuConfig(iniConfig, system,args):
         iniConfig.add_section("sys.files")
     if not iniConfig.has_section("audio"):
         iniConfig.add_section("audio")
+    if not iniConfig.has_section("display"):
+        iniConfig.add_section("display")
     if not iniConfig.has_section("display.quality"):
         iniConfig.add_section("display.quality")
     if not iniConfig.has_section("display.window"):
@@ -76,6 +79,12 @@ def createXemuConfig(iniConfig, system,args):
     
     iniConfig.set("audio", "use_dsp", "false")
 
+    # Renderer
+    if Vulkan.vulkanAvailable() and system.VulkanDriver:
+      iniConfig.set("display", "renderer", '"VULKAN"')
+    else:
+      iniConfig.set("display", "renderer", '"OPENGL"')
+    
     # Rendering resolution
 
     iniConfig.set("display.quality", "surface_scale", "1") #render scale by default

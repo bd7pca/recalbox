@@ -21,6 +21,7 @@ f8f1d83caf51791602eeefd554506bdf  package/ffmpeg/ffmpeg.mk
 be7091dd90cc6633f644562fd3416acb  package/libcec/libcec.mk
 b0d5fce5bf44f02f84a7a16db2d9a3b2  package/libdrm/libdrm.hash
 61e7dde1a61bd8817c93197e6375b7ea  package/libdrm/libdrm.mk
+f337118cc27dff8771619889d67f5307  package/libcurl/libcurl.mk
 7ecd8faf8aee2a75412583ccbca01ef0  package/libfreeimage/libfreeimage.mk
 84caeaa857a89462b8a4e4c775a60ea4  package/lirc-tools/lirc-tools.mk
 6af2e1b3409965df20121e7910eaf6b7  package/llvm-project/clang/clang.hash
