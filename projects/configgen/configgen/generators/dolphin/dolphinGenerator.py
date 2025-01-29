@@ -5,6 +5,7 @@ from configgen.Emulator import Emulator
 from configgen.controllers.controller import ControllerPerPlayer
 from configgen.generators.Generator import Generator
 from configgen.settings.keyValueSettings import keyValueSettings
+from configgen.utils.Vulkan import Vulkan
 
 class DolphinGenerator(Generator):
 
@@ -256,7 +257,12 @@ class DolphinGenerator(Generator):
             self.mainConfiguration(system, args)
             self.gfxConfiguration(system)
 
-        commandArray = [recalboxFiles.recalboxBins[system.Emulator], "-e", args.rom]
+        if Vulkan.vulkanAvailable():
+            video_driver = "Vulkan"
+        else:
+            video_driver = "OGL"
+
+        commandArray = [recalboxFiles.recalboxBins[system.Core], "-v", video_driver, "-e", args.rom]
         if system.HasArgs: commandArray.extend(system.Args)
 
         return Command(videomode=system.VideoMode, array=commandArray, env={"XDG_CONFIG_HOME":recalboxFiles.CONF, "XDG_DATA_HOME":recalboxFiles.SAVES})

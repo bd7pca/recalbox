@@ -1,0 +1,5 @@
+config BR2_PACKAGE_LIBCUBEB
+	bool "libcubeb"
+	help
+	  Cross platform audio library
+	  https://github.com/mozilla/cubeb

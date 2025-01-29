@@ -1,0 +1,51 @@
+--- a/CMakeLists.txt	2025-01-24 00:37:23.000000000 +0100
++++ b/CMakeLists.txt	2025-01-29 21:00:22.775509884 +0100
+@@ -9,7 +9,7 @@
+ # features can be used, not the minimum required version to run.
+ set(CMAKE_OSX_DEPLOYMENT_TARGET "10.9" CACHE string "")
+ 
+-project(dolphin-emu)
++project(dolphin-rpi)
+ option(USE_EGL "Enables EGL OpenGL Interface" OFF)
+ option(TRY_X11 "Enables X11 Support" ON)
+ option(USE_SHARED_ENET "Use shared libenet if found rather than Dolphin's soon-to-compatibly-diverge version" OFF)
+@@ -86,10 +86,10 @@
+ # Set up paths
+ set(bindir  ${CMAKE_INSTALL_PREFIX}/bin               CACHE PATH "bindir")
+ if(HAIKU)
+-	set(datadir ${CMAKE_INSTALL_PREFIX}/data/dolphin-emu  CACHE PATH "datadir")
++	set(datadir ${CMAKE_INSTALL_PREFIX}/data/dolphin-rpi  CACHE PATH "datadir")
+ 	set(mandir  ${CMAKE_INSTALL_PREFIX}/documentation/man CACHE PATH "mandir")
+ else()
+-	set(datadir ${CMAKE_INSTALL_PREFIX}/share/dolphin-emu CACHE PATH "datadir")
++	set(datadir ${CMAKE_INSTALL_PREFIX}/share/dolphin-rpi CACHE PATH "datadir")
+ 	set(mandir  ${CMAKE_INSTALL_PREFIX}/share/man         CACHE PATH "mandir")
+ endif()
+ add_definitions(-DDATA_DIR="${datadir}/")
+@@ -837,20 +837,20 @@
+ if(CMAKE_SYSTEM_NAME MATCHES "Linux|FreeBSD|OpenBSD")
+   # Install the application icon and menu item
+   install(FILES Data/dolphin-emu.svg
+-          DESTINATION ${CMAKE_INSTALL_PREFIX}/share/icons/hicolor/scalable/apps)
++          DESTINATION ${CMAKE_INSTALL_PREFIX}/share/icons/hicolor/scalable/apps/dolphin-rpi.svg)
+   install(FILES Data/dolphin-emu.png
+-          DESTINATION ${CMAKE_INSTALL_PREFIX}/share/icons/hicolor/48x48/apps)
++          DESTINATION ${CMAKE_INSTALL_PREFIX}/share/icons/hicolor/48x48/apps/dolphin-rpi.png)
+   install(FILES Data/dolphin-emu.desktop
+-          DESTINATION ${CMAKE_INSTALL_PREFIX}/share/applications)
++          DESTINATION ${CMAKE_INSTALL_PREFIX}/share/applications/dolphin-rpi.desktop)
+   # Install manpages
+   install(FILES Data/dolphin-emu.6
+-          DESTINATION ${mandir}/man6)
++          DESTINATION ${mandir}/man6/dolphin-rpi.6)
+   install(FILES Data/dolphin-emu-nogui.6
+-          DESTINATION ${mandir}/man6)
++          DESTINATION ${mandir}/man6/dolphin-rpi-nogui.6)
+ endif()
+ 
+ # packaging information
+-set(CPACK_PACKAGE_NAME "dolphin-emu")
++set(CPACK_PACKAGE_NAME "dolphin-rpi")
+ set(CPACK_PACKAGE_VENDOR "Dolphin Team")
+ set(CPACK_PACKAGE_VERSION_MAJOR ${DOLPHIN_VERSION_MAJOR})
+ set(CPACK_PACKAGE_VERSION_MINOR ${DOLPHIN_VERSION_MINOR})

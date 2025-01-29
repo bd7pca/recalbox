@@ -1,0 +1,11 @@
+--- a/Source/Core/DolphinNoGUI/CMakeLists.txt	2025-01-29 21:01:21.530982918 +0100
++++ b/Source/Core/DolphinNoGUI/CMakeLists.txt	2025-01-29 21:01:38.522830544 +0100
+@@ -5,7 +5,7 @@
+ set(NOGUI_SRCS MainNoGUI.cpp)
+ 
+ add_executable(dolphin-nogui ${NOGUI_SRCS})
+-set_target_properties(dolphin-nogui PROPERTIES OUTPUT_NAME dolphin-emu-nogui)
++set_target_properties(dolphin-nogui PROPERTIES OUTPUT_NAME dolphin-rpi-nogui)
+ 
+ target_link_libraries(dolphin-nogui PRIVATE
+   core

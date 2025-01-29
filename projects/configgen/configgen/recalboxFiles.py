@@ -28,6 +28,7 @@ recalboxBins =\
     'beebem'      : '/usr/bin/Beebem',
     'daphne'      : '/usr/bin/hypseus',
     'dolphin'     : '/usr/bin/dolphin-emu-nogui',
+    'dolphin-rpi' : '/usr/bin/dolphin-rpi-nogui',
     'dosbox'      : '/usr/bin/dosbox',
     'duckstation' : '/usr/bin/duckstation',
     'fba2x'       : '/usr/bin/fba2x',
