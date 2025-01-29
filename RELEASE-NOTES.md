@@ -42,6 +42,7 @@ as release notes for end user on a Recalbox upgrade.
   - better network share naming
   - all external storages are now shared on the network (was only first USB key before)
 - Force analog mode on Naomi, Naomi GD and Naomi 2
+- Add rumble option in frontend
 
 ### Fixes
 - Fix hidden and/or empty being shown after some user operations

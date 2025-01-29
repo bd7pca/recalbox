@@ -627,6 +627,7 @@ const HashMap<String, Validator>& RequestHandlerTools::SelectConfigurationKeySet
         { "hdmode"                    , Validator(true) },
         { "widescreenmode"            , Validator(true) },
         { "vulkandriver"              , Validator(true) },
+        { "rumble"                    , Validator(true) },
       });
 
       return sList;
