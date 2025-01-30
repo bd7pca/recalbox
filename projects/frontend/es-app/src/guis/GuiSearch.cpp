@@ -8,6 +8,7 @@
 #include <guis/GuiArcadeVirtualKeyboard.h>
 #include <views/ViewController.h>
 #include "GuiSearch.h"
+#include "views/MenuFilter.h"
 #include <guis/menus/MenuNetPlayHostPasswords.h>
 #include <VideoEngine.h>
 
@@ -204,7 +205,7 @@ bool GuiSearch::ProcessInput(const class InputCompactEvent & event)
       mWindow.pushGui(new MenuNetPlayHostPasswords(mWindow, *cursor));
       return true;
     }
-    if (event.YReleased())
+    if (event.YReleased() && MenuFilter::ShouldEnableFeature(MenuFilter::Favorites) && RecalboxConf::Instance().GetEnableEditFavorites())
     {
       if (cursor->IsGame())
       {
@@ -255,9 +256,9 @@ bool GuiSearch::CollectHelpItems(Help& help)
     if (!mList->isEmpty())
       help.Set(Help::Valid(), _("LAUNCH"))
           .Set(HelpType::Select, _("GO TO GAME"))
-          .Set(HelpType::X, _("NETPLAY"))
-          .Set(HelpType::Y,
-               mSearchResults[mList->getCursor()]->Metadata().Favorite() ? _("Remove from favorite") : _("Favorite"));
+          .Set(HelpType::X, _("NETPLAY"));
+    if (RecalboxConf::Instance().GetEnableEditFavorites())
+      help.Set(HelpType::Y, mSearchResults[mList->getCursor()]->Metadata().Favorite() ? _("Remove from favorite") : _("Favorite"));
     return true;
   }
   return false;
