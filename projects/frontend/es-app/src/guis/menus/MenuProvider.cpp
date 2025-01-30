@@ -1661,10 +1661,11 @@ void MenuProvider::MenuSwitchChanged(const ItemSwitch& item, bool& value, int id
              .Save();
       break;
     }
-    case MenuItemType::MetadataFavorite: item.Context().Game()->Metadata().SetFavorite(value); mSystemManager.UpdateSystemsOnGameChange(item.Context().Game(), MetadataType::Favorite, false); break;
+    case MenuItemType::MetadataFavorite: ViewController::Instance().ToggleFavorite(item.Context().Game(), true, value); break;
     case MenuItemType::MetadataHidden: item.Context().Game()->Metadata().SetHidden(value); mSystemManager.UpdateSystemsOnGameChange(item.Context().Game(), MetadataType::Hidden, false); break;
     case MenuItemType::MetadataAdult: item.Context().Game()->Metadata().SetAdult(value); mSystemManager.UpdateSystemsOnGameChange(item.Context().Game(), MetadataType::Adult, false); break;
     case MenuItemType::MetadataRotation: item.Context().Game()->Metadata().SetRotation(value ? RotationType::Left : RotationType::None); mSystemManager.UpdateSystemsOnGameChange(item.Context().Game(), MetadataType::Rotation, false); break;
+    case MenuItemType::EnableFaforites: mConf.SetEnableEditFavorites(value); break;
     default:
       mWindow.displayMessage("[MenuProcessor] Unprocessed id " + MenuConverters::ItemToString((MenuItemType)id) + " in MenuSwitchChanged !");
   }

@@ -276,6 +276,7 @@ static const HashMap<String, MenuItemType> sStringToItemType
   { "DeleteSelectFileSaves",        MenuItemType::DeleteSelectFileSaves },
   { "DeleteGo",                     MenuItemType::DeleteGo },
   { "DeleteCancel",                 MenuItemType::DeleteCancel },
+  { "EnableFaforites",              MenuItemType::EnableFaforites },
 };
 
 MenuItemType MenuConverters::ItemFromString(const String& type)

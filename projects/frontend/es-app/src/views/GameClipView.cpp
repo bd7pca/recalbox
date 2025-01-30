@@ -206,7 +206,7 @@ bool GameClipView::ProcessInput(const InputCompactEvent& event)
   }
 
   // TOGGLE FAVORITES - Y
-  if (event.YReleased() && MenuFilter::ShouldEnableFeature(MenuFilter::Favorites))
+  if (event.YReleased() && MenuFilter::ShouldEnableFeature(MenuFilter::Favorites) && RecalboxConf::Instance().GetEnableEditFavorites())
   {
     if (mGame->IsGame())
     {

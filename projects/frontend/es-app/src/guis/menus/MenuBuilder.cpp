@@ -175,6 +175,7 @@ bool MenuBuilder::EvaluateIdentifier(const String& identifier)
     { "game.system.isengine"   , [](MenuBuilder* This) { return This->Context().HasGame() ? This->Context().Game()->System().Descriptor().Type() == SystemDescriptor::SystemType::Engine : false; } },
     { "menu.bartop"            , [](MenuBuilder* This) { return This->mResolver.IsBartopModeOrHigher(); } },
     { "menu.nomenu"            , [](MenuBuilder* This) { return This->mResolver.IsNoMenuMode(); } },
+    { "feature.editfavorite"   , [](MenuBuilder* This) { return This->mConf.GetEnableEditFavorites(); } },
     { "feature.bootongame"     , [](MenuBuilder* This) { return This->mConf.GetAutorunEnabled(); } },
     { "feature.kodienabled"    , [](MenuBuilder* This) { return This->mConf.GetKodiEnabled(); } },
     { "feature.kodiexists"     , [](MenuBuilder* This) { (void)This; return RecalboxSystem::kodiExists(); } },
@@ -648,6 +649,7 @@ void MenuBuilder::AddItem(const ItemDefinition& item)
     case MenuItemType::DeleteSelectFileSaves: { AddMultiList<Path>(item, mProvider.GetSaveFilesToDelete(*Context().Game()), defaultGrayed); break; }
     case MenuItemType::DeleteGo: { AddAction(item, "DELETE", true, defaultGrayed); break; }
     case MenuItemType::DeleteCancel: { AddAction(item, "CANCEL", false, defaultGrayed); break; }
+    case MenuItemType::EnableFaforites: { AddSwitch(item, mConf.GetEnableEditFavorites(), defaultGrayed); break; }
     case MenuItemType::_Error_:
     default: { LOG(LogFatal) << "[MenuProvider] Cannot create menu item: " << MenuConverters::ItemToString(item.Type()); break; }
   }

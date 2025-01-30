@@ -151,7 +151,11 @@
 			<item id="UpdateGamelists" caption="UPDATE GAMES LISTS" help="Updates the gamelists, if you added games since the last boot." />
 			<item id="HideSystems" caption="HIDE SYSTEMS INDIVIDUALLY" help="Hide or un-hide regular systems individually" />
     	</menu>
+		<!--
+            SYSTEM LIST & GAME LISTS
+        -->
     	<menu id="Lists" icon="Lists" caption="SYSTEM-LIST &amp; GAMELIST SETTINGS" if="!menu.bartop" help="Configure system and gamelist filters and options">
+			<item id="EnableFaforites" caption="ENABLE ADDING/REMOVING FAVORITES" help="Enable or disable adding/removing favorites in gamelist, search and other various places." />
     	</menu>
 		<!--
             IN-GAME SETTINGS
@@ -347,7 +351,7 @@
 			<item id="MetadataRating" caption="Rating" if="game.isgame" help="Sets the rating of the game." />
 			<item id="MetadataGenre" caption="Genre" if="game.isgame" help="Sets the genre of the game." />
 			<item id="MetadataDescription" caption="Description" help="Sets the description of the game." />
-			<item id="MetadataFavorite" caption="Favorite" if="game.isgame" help="Set this game as favorite or not." />
+			<item id="MetadataFavorite" caption="Favorite" if="game.isgame" grayedif="!feature.editfavorite" help="Set this game as favorite or not." grayedHelp="Editing favorites is not enabled." />
 			<item id="MetadataHidden" caption="Hidden" if="game.isgame" help="Hide or show this game." />
 			<item id="MetadataAdult" caption="Adult" if="game.isgame" help="Defines this game as an adult game or not." />
 			<item id="MetadataRotation" caption="Rotation" if="game.isgame" help="Defines the screen rotation of the game for tate usage." />

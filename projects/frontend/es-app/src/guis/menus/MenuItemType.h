@@ -276,6 +276,7 @@ enum class MenuItemType
   DeleteSelectFileSaves,
   DeleteGo,
   DeleteCancel,
+  EnableFaforites,
 };
 
 class MenuConverters
