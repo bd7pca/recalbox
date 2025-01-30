@@ -190,7 +190,6 @@ LIBCURL_CONF_OPTS += \
 	--disable-tftp
 endif
 
-
 define LIBCURL_FIX_DOT_PC
 	printf 'Requires: openssl\n' >>$(@D)/libcurl.pc.in
 endef

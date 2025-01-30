@@ -1,13 +1,5 @@
 --- a/package/libcurl/libcurl.mk	2025-01-26 00:48:34.503980259 +0100
 +++ b/package/libcurl/libcurl.mk	2025-01-26 00:45:16.319823837 +0100
-@@ -190,6 +190,7 @@
- 	--disable-tftp
- endif
- 
-+
- define LIBCURL_FIX_DOT_PC
- 	printf 'Requires: openssl\n' >>$(@D)/libcurl.pc.in
- endef
 @@ -202,4 +203,18 @@
  LIBCURL_POST_INSTALL_TARGET_HOOKS += LIBCURL_TARGET_CLEANUP
  endif
