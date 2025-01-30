@@ -19,6 +19,7 @@ f8f1d83caf51791602eeefd554506bdf  package/ffmpeg/ffmpeg.mk
 6b31f620c36bb2d6c54cfaf71cc5a086  package/initscripts/init.d/rcK
 76f02a748149f1aa945aa418ea65b2bc  package/initscripts/init.d/rcS
 be7091dd90cc6633f644562fd3416acb  package/libcec/libcec.mk
+f337118cc27dff8771619889d67f5307  package/libcurl/libcurl.mk
 b0d5fce5bf44f02f84a7a16db2d9a3b2  package/libdrm/libdrm.hash
 61e7dde1a61bd8817c93197e6375b7ea  package/libdrm/libdrm.mk
 7ecd8faf8aee2a75412583ccbca01ef0  package/libfreeimage/libfreeimage.mk
