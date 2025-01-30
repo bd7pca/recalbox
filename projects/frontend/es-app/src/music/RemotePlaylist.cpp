@@ -16,6 +16,7 @@
 
 RemotePlaylist::RemotePlaylist(IRemotePlaylistNotification* callback)
   : StaticLifeCycleControler("RemotePlaylist")
+  , mSender(*this)
   , mStorageRoot(sStorageRootPath)
   , mNextIndex(-1)
   , mCallback(callback)
@@ -223,7 +224,7 @@ void RemotePlaylist::DownloadFiles()
       index = (index + 1) % (int)mPlaylist.size();
     }
   }
-  if (notify) mCallback->PlaylistReady();
+  if (notify) mSender.Send();
 }
 
 RemotePlaylist::TrackInfo* RemotePlaylist::GetNextTrack()
@@ -255,5 +256,11 @@ RemotePlaylist::TrackInfo* RemotePlaylist::GetNextTrack()
 void RemotePlaylist::TrackConsumed()
 {
   mAction.Fire();
+}
+
+void RemotePlaylist::ReceiveSyncMessage()
+{
+  if (mCallback != nullptr)
+    mCallback->PlaylistReady();
 }
 
