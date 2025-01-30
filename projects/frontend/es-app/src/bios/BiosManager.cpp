@@ -51,7 +51,7 @@ void BiosManager::Scan(IBiosScanReporting* reporting, bool sync)
   else if (!IsRunning())
   {
     mReporting = reporting;
-    Thread::Start("Bios-Scan");
+    Thread::Start("Bios-Scan", 10);
   }
 }
 
