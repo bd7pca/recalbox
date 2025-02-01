@@ -56,6 +56,7 @@ recalboxBins =\
     'vice'        : '/usr/bin/x64',
     'xroar'       : '/usr/bin/xroar',
     'vvvvvv'      : '/usr/bin/vvvvvv/VVVVVV',
+    'videos'      : '/usr/bin/mpv',
 }
 
 

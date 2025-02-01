@@ -145,6 +145,10 @@ def getGenerator(emulator):
         module = __import__("configgen.generators.vvvvvv.vvvvvvGenerator", fromlist=["VvvvvvGenerator"])
         generatorClass = getattr(module, "VvvvvvGenerator")
         return generatorClass()
+    elif emulator == "videos":
+        module = __import__("configgen.generators.videos.videosGenerator", fromlist=["VideosGenerator"])
+        generatorClass = getattr(module, "VideosGenerator")
+        return generatorClass()
     else:
         print("Missing generator for {}".format(emulator))
         raise ValueError
