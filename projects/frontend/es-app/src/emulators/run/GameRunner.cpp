@@ -405,6 +405,7 @@ bool GameRunner::RunKodi()
 
 String GameRunner::BuildCRTOptions(const SystemData& system, const CrtData& data, const RotationType rotation, const bool demo)
 {
+  (void)demo;
   (void)rotation;
   String result;
 

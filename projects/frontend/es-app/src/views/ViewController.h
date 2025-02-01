@@ -43,6 +43,7 @@ class ViewController : public StaticLifeCycleControler<ViewController>
       Bios             = 0x01, //!< Bios checked
       CrtResolution    = 0x02, //!< Crt Resolution selected
       Frequency        = 0x04, //!< Frequency selected
+      Extension        = 0x08, //!< Extension
       SoftPatching     = 0x10, //!< Soft patching selected
       SuperGameboy     = 0x20, //!< Supergameboy selected
       SaveState        = 0x40, //!< Savestate selected
