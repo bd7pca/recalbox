@@ -12,6 +12,8 @@
 #include "RotationManager.h"
 #include "guis/GuiSaveStates.h"
 #include "guis/menus/FastMenuList.h"
+#include "utils/Zip.h"
+#include "utils/7z/SevenZipInspector.h"
 
 #include <MainRunner.h>
 #include <bios/BiosManager.h>
@@ -617,12 +619,81 @@ void ViewController::LaunchCheck()
 
   // Save state slot
   if ((mCheckFlags & LaunchCheckFlags::SaveState) == 0)
-    if (mCheckFlags |= LaunchCheckFlags::SaveState; EmulatorManager::GetGameEmulator(*mGameToLaunch).IsLibretro() && RecalboxConf::Instance().GetGlobalShowSaveStateBeforeRun())
+    if (mCheckFlags |= LaunchCheckFlags::SaveState; emulator.IsLibretro() && RecalboxConf::Instance().GetGlobalShowSaveStateBeforeRun())
       if (!GameFilesUtils::GetGameSaveStateFiles(*mGameToLaunch).empty())
       {
         mWindow.pushGui(new GuiSaveStates(mWindow, mSystemManager, *mGameToLaunch, this, false));
         return;
       }
+
+  // Extension check
+  if ((mCheckFlags & LaunchCheckFlags::Extension) == 0)
+  {
+    mCheckFlags |= LaunchCheckFlags::Extension;
+    String ext = mGameToLaunch->Metadata().RomFileOnly().Extension().LowerCase();
+    if (ext == ".zip")
+    {
+      ext.Insert(0, ' ').Append(' ');
+      String extensions(' '); extensions.Append(emulator.CoreInfo().Extensions()).Append(' ');
+      // zip support?
+      if (!extensions.Contains(ext))
+      {
+        String text = (_F(_("The emulator selected to launch {0} does not support zipped files/roms. Would you like to run the game anyway, even though there's a high chance it will not work?")) / mGameToLaunch->Name()).ToString();
+        mWindow.pushGui((new GuiMsgBox(mWindow, text, _("YES"), [this] { LaunchCheck(); }, _("NO"), nullptr))->SetDefaultButton(1));
+        return;
+      }
+      // Check extension in the zip itself
+      extensions.Remove(".zip").Remove(".7z");
+      Zip zip(mGameToLaunch->RomPath());
+      bool compatible = false;
+      for(int i = zip.Count(); --i >= 0;)
+        if (extensions.Contains(String(' ').Append(zip.FileName(i).Extension()).Append(' ')))
+          compatible = true;
+      if (!compatible)
+      {
+        String text = (_F(_("This zipped game does not contain any file supported by the selected emulator. Would you like to run the game anyway, even though there's a high chance it will not work?")) / mGameToLaunch->Name()).ToString();
+        mWindow.pushGui((new GuiMsgBox(mWindow, text, _("YES"), [this] { LaunchCheck(); }, _("NO"), nullptr))->SetDefaultButton(1));
+        return;
+      }
+    }
+    else if (ext == ".7z")
+    {
+      ext.Insert(0, ' ').Append(' ');
+      String extensions(' '); extensions.Append(emulator.CoreInfo().Extensions()).Append(' ');
+      // zip support?
+      if (!extensions.Contains(ext))
+      {
+        String text = (_F(_("The emulator selected to launch {0} does not support 7zipped files/roms. Would you like to run the game anyway, even though there's a high chance it will not work?")) / mGameToLaunch->Name()).ToString();
+        mWindow.pushGui((new GuiMsgBox(mWindow, text, _("YES"), [this] { LaunchCheck(); }, _("NO"), nullptr))->SetDefaultButton(1));
+        return;
+      }
+      // Check extension in the zip itself
+      extensions.Remove(".zip").Remove(".7z");
+      SevenZipInspector zip(mGameToLaunch->RomPath());
+      bool compatible = false;
+      for(int i = zip.AllFiles().size(); --i >= 0;)
+        if (String extFile = String(' ').Append(zip.AllFiles()[i].Extension()).Append(' ');
+            extensions.Contains(extFile))
+          compatible = true;
+      if (!compatible)
+      {
+        String text = (_F(_("This 7zipped game does not contain any file supported by the selected emulator. Would you like to run the game anyway, even though there's a high chance it will not work?")) / mGameToLaunch->Name()).ToString();
+        mWindow.pushGui((new GuiMsgBox(mWindow, text, _("YES"), [this] { LaunchCheck(); }, _("NO"), nullptr))->SetDefaultButton(1));
+        return;
+      }
+    }
+    else
+    {
+      ext.Insert(0, ' ').Append(' ');
+      String extensions(' '); extensions.Append(emulator.CoreInfo().Extensions()).Append(' ');
+      if (!extensions.Contains(ext))
+      {
+        String text = (_F(_("The emulator selected to launch {0} does not support file extension '{1}'. Would you like to run the game anyway, even though there's a high chance it will not work?")) / mGameToLaunch->Name() / ext).ToString();
+        mWindow.pushGui((new GuiMsgBox(mWindow, text, _("YES"), [this] { LaunchCheck(); }, _("NO"), nullptr))->SetDefaultButton(1));
+        return;
+      }
+    }
+  }
 
   LaunchAnimated(emulator);
 }
