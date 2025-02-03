@@ -8,12 +8,13 @@
 #include "animations/MoveCameraAnimation.h"
 #include "animations/LambdaAnimation.h"
 
-#include "guis/menus/MenuSoftpatchingLauncher.h"
+#include "guis/menus/vault/MenuSoftpatchingLauncher.h"
 #include "RotationManager.h"
 #include "guis/GuiSaveStates.h"
 #include "guis/menus/FastMenuList.h"
 #include "utils/Zip.h"
 #include "utils/7z/SevenZipInspector.h"
+#include "guis/menus/MenuProvider.h"
 
 #include <MainRunner.h>
 #include <bios/BiosManager.h>
@@ -45,7 +46,7 @@ ViewController::ViewController(WindowManager& window, SystemManager& systemManag
   , mFrequencyLastChoice(0)
   , mResolutionLastChoice(0)
   , mSuperGameboyLastChoice(0)
-  , mSoftPatchingLastChoice(0)
+  , mSoftPatchingPreviouslyUsed(false)
   , mSender(*this)
   , mNextItem(nullptr)
 {
@@ -471,14 +472,14 @@ void ViewController::SaveStateSlotSelected(int slot)
 void ViewController::SoftPathingDisabled()
 {
   mGameLinkedData.ConfigurablePatch().SetDisabledSoftPatching(true);
-  mSoftPatchingLastChoice = 0;
+  mSoftPatchingPreviouslyUsed = false;
   LaunchCheck();
 }
 
 void ViewController::SoftPatchingSelected(const Path& path)
 {
   mGameLinkedData.ConfigurablePatch().SetPatchPath(path);
-  mSoftPatchingLastChoice = 1;
+  mSoftPatchingPreviouslyUsed = true;
   LaunchCheck();
 }
 
@@ -519,7 +520,8 @@ bool ViewController::CheckSoftPatching(const EmulatorData& emulator)
         std::vector<Path> patches = GameFilesUtils::GetSoftPatches(mGameToLaunch);
         if (!mGameLinkedData.ConfigurablePatch().IsConfigured() && !patches.empty())
         {
-          mWindow.pushGui(new MenuSoftpatchingLauncher(mWindow, *mGameToLaunch, std::move(patches), mSoftPatchingLastChoice, this));
+          //mWindow.pushGui(new MenuSoftpatchingLauncher(mWindow, *mGameToLaunch, std::move(patches), this));
+          MenuProvider::ShowMenu(MenuContainerType::SelectSoftpatch, InheritableContext(&mGameToLaunch->System(), mGameToLaunch, this));
           return true;
         }
         break;

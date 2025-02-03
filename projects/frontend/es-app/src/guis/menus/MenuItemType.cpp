@@ -44,6 +44,7 @@ MenuContainerType MenuConverters::MenuFromString(const String& type)
     { "EditGame",                    MenuContainerType::EditGame },
     { "DeleteOptions",               MenuContainerType::DeleteOptions },
     { "DeleteAdvanced",              MenuContainerType::DeleteAdvanced },
+    { "SelectSoftpatch",             MenuContainerType::SelectSoftpatch },
   };
   if (MenuContainerType* t = sStringToMenuType.try_get(type); t != nullptr) return *t;
   { LOG(LogFatal) << "[MenuProvider] Unknown menu ID " << type; }
@@ -277,7 +278,10 @@ static const HashMap<String, MenuItemType> sStringToItemType
   { "DeleteSelectFileSaves",        MenuItemType::DeleteSelectFileSaves },
   { "DeleteGo",                     MenuItemType::DeleteGo },
   { "DeleteCancel",                 MenuItemType::DeleteCancel },
-  { "EnableFaforites",              MenuItemType::EnableFaforites },
+  { "EnableFavorites",              MenuItemType::EnableFavorites },
+  { "SoftpatchingRunOriginal",      MenuItemType::SoftpatchingRunOriginal },
+  { "SoftpatchingRunPatched" ,      MenuItemType::SoftpatchingRunPatched },
+  { "SoftpatchingSelectPatch",      MenuItemType::SoftpatchingSelectPatch },
 };
 
 MenuItemType MenuConverters::ItemFromString(const String& type)

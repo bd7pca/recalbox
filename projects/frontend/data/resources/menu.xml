@@ -155,7 +155,7 @@
             SYSTEM LIST & GAME LISTS
         -->
     	<menu id="Lists" icon="Lists" caption="SYSTEM-LIST &amp; GAMELIST SETTINGS" if="!menu.bartop" help="Configure system and gamelist filters and options">
-			<item id="EnableFaforites" caption="ENABLE ADDING/REMOVING FAVORITES" help="Enable or disable adding/removing favorites in gamelist, search and other various places." />
+			<item id="EnableFavorites" caption="ENABLE ADDING/REMOVING FAVORITES" help="Enable or disable adding/removing favorites in gamelist, search and other various places." />
     	</menu>
 		<!--
             IN-GAME SETTINGS
@@ -398,6 +398,14 @@
 		</menu>
 		<item id="DeleteGo" caption="DELETE ALL FILES" help="Delete all files listed below" />
 		<item id="DeleteCancel" caption="DON'T DELETE ANYTHING!" help="Cancel operation. Do not delete anything" />
+	</menu>
+	<!--
+		SOFTPATCHING (AT GAME LAUNCH)
+	-->
+	<menu id="SelectSoftpatch" caption="SOFTPATCHING {GAME.NAME}" >
+		<item id="SoftpatchingRunOriginal" caption="ORIGINAL GAME" help="Run the original, unpatched game" />
+		<item id="SoftpatchingRunPatched" caption="PATCHED GAME" help="Run the game, patched with the selected patch" />
+		<item id="SoftpatchingSelectPatch" caption="SELECT PATCH TO APPLY" help="Select the path to apply" />
 	</menu>
 </menus>
 

@@ -1,21 +1,19 @@
-#include <games/GameFilesUtils.h>
+#include "games/GameFilesUtils.h"
 #include "MenuSoftpatchingLauncher.h"
-#include "MenuTools.h"
+#include "guis/menus/MenuTools.h"
 #include "games/FileData.h"
-#include <views/ViewController.h>
+#include "views/ViewController.h"
 #include "components/ButtonComponent.h"
 #include "utils/locale/LocaleHelper.h"
 
 MenuSoftpatchingLauncher::MenuSoftpatchingLauncher(WindowManager& window,
                                                    FileData& game,
                                                    std::vector<Path>&& patches,
-                                                   int lastChoice,
                                                    ISoftPatchingNotifier* notifier)
   : Menu(window, InheritableContext(), _("SOFTPATCHING"), GetFooter(game))
   , mNotifier(notifier)
   , mGame(game)
   , mPatches(patches)
-  , mPreviousChoice(lastChoice)
 {
 }
 
@@ -29,7 +27,7 @@ void MenuSoftpatchingLauncher::BuildMenuItems()
   // Patch list
   mPatchList = AddList<Path>(_("select a patch"), (int) Components::Patch, this,GetPatchesEntries(), mGame.Metadata().LastPatch(), Path::Empty);
 
-  SetSelectedItem(mPreviousChoice);
+  SetSelectedItem(mNotifier->PreviousLaunchWasUsingSoftpathing() ? 1 : 0);
 }
 
 String MenuSoftpatchingLauncher::GetFooter(FileData& game)

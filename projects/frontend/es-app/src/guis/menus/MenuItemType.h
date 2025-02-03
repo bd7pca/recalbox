@@ -45,6 +45,7 @@ enum class MenuContainerType
   EditGame,
   DeleteOptions,
   DeleteAdvanced,
+  SelectSoftpatch,
 };
 
 enum class MenuItemType
@@ -277,7 +278,10 @@ enum class MenuItemType
   DeleteSelectFileSaves,
   DeleteGo,
   DeleteCancel,
-  EnableFaforites,
+  EnableFavorites,
+  SoftpatchingRunOriginal,
+  SoftpatchingRunPatched,
+  SoftpatchingSelectPatch,
 };
 
 class MenuConverters
