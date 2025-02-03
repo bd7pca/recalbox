@@ -9,6 +9,7 @@
 class SystemData;
 class FileData;
 class ScriptDescriptor;
+class ISoftPatchingNotifier;
 
 class InheritableContext
 {
@@ -19,6 +20,7 @@ class InheritableContext
       , mGameData(nullptr)
       , mDevice(nullptr)
       , mScript(nullptr)
+      , mSoftpatching(nullptr)
     {
       Merge(source);
     }
@@ -31,6 +33,7 @@ class InheritableContext
       , mGameData(nullptr)
       , mDevice(nullptr)
       , mScript(nullptr)
+      , mSoftpatching(nullptr)
     {}
 
     //! System context
@@ -39,6 +42,7 @@ class InheritableContext
       , mGameData(nullptr)
       , mDevice(nullptr)
       , mScript(nullptr)
+      , mSoftpatching(nullptr)
     {}
 
     //! System/game context
@@ -47,6 +51,7 @@ class InheritableContext
       , mGameData(game)
       , mDevice(nullptr)
       , mScript(nullptr)
+      , mSoftpatching(nullptr)
     {}
 
     //! Device context
@@ -55,6 +60,7 @@ class InheritableContext
       , mGameData(nullptr)
       , mDevice(device)
       , mScript(nullptr)
+      , mSoftpatching(nullptr)
     {}
 
     //! Script context
@@ -63,6 +69,16 @@ class InheritableContext
       , mGameData(nullptr)
       , mDevice(nullptr)
       , mScript(script)
+      , mSoftpatching(nullptr)
+    {}
+
+    //! Softpatching interface context
+    explicit InheritableContext(SystemData* system, FileData* game, ISoftPatchingNotifier* interface)
+      : mSystemData(system)
+      , mGameData(game)
+      , mDevice(nullptr)
+      , mScript(nullptr)
+      , mSoftpatching(interface)
     {}
 
     /*!
@@ -77,6 +93,7 @@ class InheritableContext
       if (source.mGameData != nullptr) mGameData = source.mGameData;
       if (source.mDevice != nullptr) mDevice = source.mDevice;
       if (source.mScript != nullptr) mScript = source.mScript;
+      if (source.mSoftpatching != nullptr) mSoftpatching = source.mSoftpatching;
       return *this;
     }
 
@@ -90,17 +107,21 @@ class InheritableContext
     [[nodiscard]] bool HasGame() const { return mGameData != nullptr; }
     //! Has device
     [[nodiscard]] bool HasDevice() const { return mDevice != nullptr; }
-    //! Has device
+    //! Has script
     [[nodiscard]] bool HasScript() const { return mScript != nullptr; }
+    //! Has softpatching
+    [[nodiscard]] bool HasSoftpatching() const { return mSoftpatching != nullptr; }
 
     //! Get system
     [[nodiscard]] SystemData* System() const { return mSystemData; }
     //! Get game
     [[nodiscard]] FileData* Game() const { return mGameData; }
-    //! Get dvice
+    //! Get device
     [[nodiscard]] const StorageDevices::Device* Device() const { return mDevice; }
-    //! Get dvice
+    //! Get script
     [[nodiscard]] const ScriptDescriptor* Script() const { return mScript; }
+    //! Get softpatching interface
+    [[nodiscard]] ISoftPatchingNotifier* Softpatching() const { return mSoftpatching; }
 
   private:
     //! System
@@ -111,4 +132,6 @@ class InheritableContext
     const StorageDevices::Device* mDevice;
     //! Storage device
     const ScriptDescriptor* mScript;
+    //! Softpatching interface
+    ISoftPatchingNotifier* mSoftpatching;
 };

@@ -322,6 +322,7 @@ bool MenuBuilder::AddCustomSubMenu(const ItemDefinition& subMenuItem)
     case MenuContainerType::EditGame:
     case MenuContainerType::DeleteOptions:
     case MenuContainerType::DeleteAdvanced:
+    case MenuContainerType::SelectSoftpatch:
       break;
     case MenuContainerType::_Error_: { LOG(LogFatal) << "[MenuBuilder] Pretty impossible to see this error :)"; }
   }
@@ -650,7 +651,10 @@ void MenuBuilder::AddItem(const ItemDefinition& item)
     case MenuItemType::DeleteSelectFileSaves: { AddMultiList<Path>(item, mProvider.GetSaveFilesToDelete(*Context().Game()), defaultGrayed); break; }
     case MenuItemType::DeleteGo: { AddAction(item, "DELETE", true, defaultGrayed); break; }
     case MenuItemType::DeleteCancel: { AddAction(item, "CANCEL", false, defaultGrayed); break; }
-    case MenuItemType::EnableFaforites: { AddSwitch(item, mConf.GetEnableEditFavorites(), defaultGrayed); break; }
+    case MenuItemType::EnableFavorites: { AddSwitch(item, mConf.GetEnableEditFavorites(), defaultGrayed); break; }
+    case MenuItemType::SoftpatchingRunOriginal: { AddAction(item, _("RUN"), true, defaultGrayed); break; }
+    case MenuItemType::SoftpatchingRunPatched: { AddAction(item, _("RUN"), true, defaultGrayed); break; }
+    case MenuItemType::SoftpatchingSelectPatch: { AddList<Path>(item, mProvider.GetPatchesEntries(*Context().Game()), Context().Game()->Metadata().LastPatch(), Path::Empty, defaultGrayed); break; }
     case MenuItemType::_Error_:
     default: { LOG(LogFatal) << "[MenuProvider] Cannot create menu item: " << MenuConverters::ItemToString(item.Type()); break; }
   }

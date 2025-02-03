@@ -1,7 +1,7 @@
 
 #pragma once
 
-#include <guis/menus/base/Menu.h>
+#include "guis/menus/base/Menu.h"
 #include "views/ISoftPatchingNotifier.h"
 
 class MenuSoftpatchingLauncher : public Menu
@@ -12,7 +12,6 @@ class MenuSoftpatchingLauncher : public Menu
     MenuSoftpatchingLauncher(WindowManager& window,
                              FileData& game,
                              std::vector<Path>&& patches,
-                             int lastChoice,
                              ISoftPatchingNotifier* notifier);
 
     //! Build menu items
@@ -34,8 +33,6 @@ class MenuSoftpatchingLauncher : public Menu
     std::vector<Path> mPatches;
     //! Path item
     ItemSelector<Path>* mPatchList;
-    //! Previous choice
-    int mPreviousChoice;
 
     SelectorEntry<Path>::List GetPatchesEntries();
 

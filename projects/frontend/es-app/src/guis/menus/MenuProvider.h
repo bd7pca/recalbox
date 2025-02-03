@@ -271,7 +271,8 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
     SelectorEntry<Path>::List GetExtraFilesToDelete(FileData& game);
     //! Get Save file list associatd to the given game
     SelectorEntry<Path>::List GetSaveFilesToDelete(FileData& game);
-
+    //! Get softpatch list for the given game
+    SelectorEntry<Path>::List GetPatchesEntries(FileData& game);
 
     //! Format system name with emulator/core
     String SystemNameWithEmulator(const SystemData* system);

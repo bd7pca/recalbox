@@ -1166,6 +1166,17 @@ SelectorEntry<Path>::List MenuProvider::GetSaveFilesToDelete(FileData& game)
   return list;
 }
 
+SelectorEntry<Path>::List MenuProvider::GetPatchesEntries(FileData& game)
+{
+  SelectorEntry<Path>::List list;
+  for(auto& path : GameFilesUtils::GetSoftPatches(&game))
+  {
+    String patchName = path.Directory() == game.RomPath().Directory() ? path.Filename() + " (auto)" : path.Filename();
+    list.push_back({ patchName, path });
+  }
+  return list;
+}
+
 /*
  * ================================================================================================================
  * TOOLS
@@ -1536,6 +1547,20 @@ void MenuProvider::MenuActionTriggered(ItemAction& item, int id)
       break;
     }
     case MenuItemType::DeleteCancel: { item.Parent().Close(); break; }
+    case MenuItemType::SoftpatchingRunOriginal:
+    {
+      item.Parent().Close();
+      item.Context().Game()->Metadata().SetLastPatch(Path("original"));
+      if (ISoftPatchingNotifier* notifier = item.Context().Softpatching(); notifier != nullptr) notifier->SoftPathingDisabled();
+      break;
+    }
+    case MenuItemType::SoftpatchingRunPatched:
+    {
+      item.Parent().Close();
+      if (ISoftPatchingNotifier* notifier = item.Context().Softpatching(); notifier != nullptr)
+        notifier->SoftPatchingSelected(CoItemAsList<Path>(item, MenuItemType::SoftpatchingSelectPatch).SelectedValue());
+      break;
+    }
     default:
       mWindow.displayMessage("[MenuProcessor] Unprocessed id " + MenuConverters::ItemToString((MenuItemType)id) + " in MenuActionTriggered !");
   }
@@ -1667,7 +1692,7 @@ void MenuProvider::MenuSwitchChanged(const ItemSwitch& item, bool& value, int id
     case MenuItemType::MetadataHidden: item.Context().Game()->Metadata().SetHidden(value); mSystemManager.UpdateSystemsOnGameChange(item.Context().Game(), MetadataType::Hidden, false); break;
     case MenuItemType::MetadataAdult: item.Context().Game()->Metadata().SetAdult(value); mSystemManager.UpdateSystemsOnGameChange(item.Context().Game(), MetadataType::Adult, false); break;
     case MenuItemType::MetadataRotation: item.Context().Game()->Metadata().SetRotation(value ? RotationType::Left : RotationType::None); mSystemManager.UpdateSystemsOnGameChange(item.Context().Game(), MetadataType::Rotation, false); break;
-    case MenuItemType::EnableFaforites: mConf.SetEnableEditFavorites(value); break;
+    case MenuItemType::EnableFavorites: mConf.SetEnableEditFavorites(value); break;
     default:
       mWindow.displayMessage("[MenuProcessor] Unprocessed id " + MenuConverters::ItemToString((MenuItemType)id) + " in MenuSwitchChanged !");
   }
@@ -2243,6 +2268,7 @@ void MenuProvider::MenuSingleChanged(ItemSelectorBase<Path>& item, int id, int i
   switch((MenuItemType)id)
   {
     case MenuItemType::MetadataSoftpatching: { item.Context().Game()->Metadata().SetLastPatch(value); mSystemManager.UpdateSystemsOnGameChange(item.Context().Game(), MetadataType::LastPatch, false); break; }
+    case MenuItemType::SoftpatchingSelectPatch: { item.Context().Game()->Metadata().SetLastPatch(value); break; }
     default:
       mWindow.displayMessage("[MenuProcessor] Unprocessed id " + MenuConverters::ItemToString((MenuItemType)id) + " in MenuSingleChanged<Path> !");
   }

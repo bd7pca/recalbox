@@ -253,7 +253,7 @@ class ViewController : public StaticLifeCycleControler<ViewController>
     //! Keep choice of Supergameboy launch
     int mSuperGameboyLastChoice;
     //! Keep choice of Soft patching
-    int mSoftPatchingLastChoice;
+    bool mSoftPatchingPreviouslyUsed;
 
     //! Item information synchronizer
     SyncMessageSender<SlowDataInformation> mSender;
@@ -344,8 +344,10 @@ class ViewController : public StaticLifeCycleControler<ViewController>
     void SaveStateSlotSelected(int slot) override;
 
     /*
-     * ISoftPathcingNotifier implementation
+     * ISoftPatchingNotifier implementation
      */
+
+    bool PreviousLaunchWasUsingSoftpathing() final { return mSoftPatchingPreviouslyUsed; }
 
     /*!
      * @brief Notify the soft patching is disabled
