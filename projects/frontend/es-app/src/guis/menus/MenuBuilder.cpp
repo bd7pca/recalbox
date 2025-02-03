@@ -528,6 +528,7 @@ void MenuBuilder::AddItem(const ItemDefinition& item)
     }
     case MenuItemType::WebManagerEnable: { AddSwitch(item, mConf.GetSystemManagerEnabled(), defaultGrayed); break; }
     case MenuItemType::FactoryReset: { AddAction(item, _("RESET!"), true, defaultGrayed); break; }
+    case MenuItemType::EmulatorsReset: { AddAction(item, _("RESET!"), true, defaultGrayed); break; }
     case MenuItemType::Overclock: { AddList<Overclocking::Overclock>(item, mProvider.GetOverclockEntries(), mProvider.Overclocking().GetCurrentOverclock(), mProvider.Overclocking().NoOverclock(), defaultGrayed); break; }
     case MenuItemType::PerSystemEmulator: { String emulatorAndCore; String defaultEmulatorAndCore; AddList(item, mProvider.GetEmulatorEntries(Context().System(), emulatorAndCore, defaultEmulatorAndCore), emulatorAndCore, defaultEmulatorAndCore, defaultGrayed); break; }
     case MenuItemType::PerSystemRatio: { AddList(item, mProvider.GetRatioEntries(), mConf.GetSystemRatio(*Context().System()), String::Empty, defaultGrayed); break; }

@@ -196,6 +196,7 @@ static const HashMap<String, MenuItemType> sStringToItemType
   { "DeviceInitialize",             MenuItemType::DeviceInitialize },
   { "WebManagerEnable",             MenuItemType::WebManagerEnable },
   { "FactoryReset",                 MenuItemType::FactoryReset },
+  { "EmulatorsReset",               MenuItemType::EmulatorsReset },
   { "Overclock",                    MenuItemType::Overclock },
   { "PerSystemEmulator",            MenuItemType::PerSystemEmulator },
   { "PerSystemRatio",               MenuItemType::PerSystemRatio },

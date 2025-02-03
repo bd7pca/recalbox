@@ -196,6 +196,7 @@ enum class MenuItemType
   DeviceInitialize,
   WebManagerEnable,
   FactoryReset,
+  EmulatorsReset,
   Overclock,
   PerSystemEmulator,
   PerSystemRatio,
