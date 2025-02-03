@@ -40,6 +40,7 @@
 #include "guis/GuiSaveStates.h"
 #include "games/GameFilesUtils.h"
 #include "guis/GuiScraperSingleGameRun.h"
+#include "guis/menus/modaltasks/MenuModalEmulatorsReset.h"
 #include <systems/SystemManager.h>
 #include <guis/menus/base/ItemAction.h>
 #include <guis/menus/base/ItemSwitch.h>
@@ -1470,6 +1471,7 @@ void MenuProvider::MenuActionTriggered(ItemAction& item, int id)
     }
     case MenuItemType::DeviceInitialize: MenuModalInitDevice::CreateDeviceInitializer(mWindow, item.Context().Device()->ToDeviceMount(), USBInitializationAction::OnlyRomFolders); break;
     case MenuItemType::FactoryReset: MenuModalFactoryReset::InitiateFactoryReset(&mWindow); break;
+    case MenuItemType::EmulatorsReset: MenuModalEmulatorsReset::InitiateEmulatorsReset(&mWindow); break;
     case MenuItemType::BootloaderUpdate:
     {
       RPiEepromUpdater updater;
