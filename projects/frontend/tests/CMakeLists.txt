@@ -11,7 +11,7 @@ set(ALL_TESTED_SOURCES ${TESTED_PATH})
 
 find_package(SDL2 REQUIRED)
 find_package(LibLZMA REQUIRED)
-find_package(Udev REQUIRED)
+find_package(udev REQUIRED)
 
 include_directories(
         ${SDL2_INCLUDE_DIR}
