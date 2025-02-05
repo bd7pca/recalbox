@@ -209,6 +209,9 @@ set(LIBRARY_OUTPUT_PATH ${dir} CACHE PATH "Build directory" FORCE)
 
 #-------------------------------------------------------------------------------
 # add each component
+execute_process (
+        COMMAND bash -c "cd ${CMAKE_CURRENT_SOURCE_DIR}/data/ && ./generate.sh"
+)
 
 add_subdirectory("external")
 add_subdirectory("es-core")
@@ -232,6 +235,8 @@ add_subdirectory(tool-md5zip)
 
 # Web micro-server
 add_subdirectory(web-server)
+
+
 
 message(
         "=========================================================================================================\n"

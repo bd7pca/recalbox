@@ -65,3 +65,8 @@ test_exe
 
 # pistache
 libpistache*
+
+#
+data/converted/*.cpp
+data/Resources.h
+data/ResourceUtil.cpp
