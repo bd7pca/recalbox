@@ -4,8 +4,8 @@
 #
 ################################################################################
 
-# Romset 0.258 - don't forget to sync package arcade-dats
-LIBRETRO_MAME_VERSION = dc1a96537089d6d4ecd01d9886b21061471c70c0
+# Romset 0.274 - don't forget to sync package arcade-dats
+LIBRETRO_MAME_VERSION = e7d5643bfe5ae552f193d752998d1ebac348f038
 LIBRETRO_MAME_SITE = $(call github,libretro,mame,$(LIBRETRO_MAME_VERSION))
 LIBRETRO_MAME_LICENSE = MAME
 LIBRETRO_MAME_NON_COMMERCIAL = y
@@ -33,10 +33,11 @@ LIBRETRO_MAME_OPTS += NOASM=1
 LIBRETRO_MAME_ARCHOPTS += -D__arm__
 else ifeq ($(BR2_aarch64),y)
 LIBRETRO_MAME_OPTS += PTR64=1
-LIBRETRO_MAME_OPTS += LIBRETRO_CPU=arm64
+LIBRETRO_MAME_OPTS += LIBRETRO_CPU=aarch64
 LIBRETRO_MAME_OPTS += PLATFORM=arm64
 LIBRETRO_MAME_OPTS += ARCHITECTURE=""
-LIBRETRO_MAME_OPTS += NOASM=1
+LIBRETRO_MAME_OPTS += NOASM=0
+LIBRETRO_MAME_OPTS += BIGENDIAN=0
 endif
 
 LIBRETRO_MAME_OPTS += ARCHOPTS="$(LIBRETRO_MAME_ARCHOPTS)"
@@ -66,8 +67,6 @@ LIBRETRO_MAME_OPTS += OVERRIDE_CXX="$(TARGET_CXX)" OVERRIDE_CC="$(TARGET_CC)" OV
 LIBRETRO_MAME_OPTS += RANLIB="$(TARGET_RANLIB)" AR="$(TARGET_AR)"
 
 define LIBRETRO_MAME_BUILD_CMDS
-	mkdir -p $(@D)/build/gmake/libretro/obj/x64/libretro/src/osd/retro
-	mkdir -p $(@D)/3rdparty/genie/build/gmake.linux/obj/Release/src/host
 	$(MAKE) -C $(@D)/ -f makefile $(LIBRETRO_MAME_OPTS)
 endef
 
