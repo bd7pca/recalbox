@@ -57,6 +57,7 @@ recalboxBins =\
     'supermodel'  : '/usr/bin/supermodel',
     'ti99sim'     : '/usr/bin/ti99sim/ti99sim-sdl',
     'vice'        : '/usr/bin/x64',
+    'vvvvvv'      : '/usr/bin/vvvvvv/VVVVVV',
     'xemu'        : '/usr/bin/xemu',
     'xroar'       : '/usr/bin/xroar',
     'vvvvvv'      : '/usr/bin/vvvvvv/VVVVVV',
@@ -88,15 +89,15 @@ mupenConf = CONF + '/mupen64/'
 mupenCustom = mupenConf + "mupen64plus.cfg"
 mupenInput = mupenConf + "InputAutoCfg.ini"
 mupenSaves = SAVES + "/n64"
-mupenMappingUser    = mupenConf + 'input.xml'
-mupenMappingSystem  = '/recalbox/share_init/system/configs/mupen64/input.xml'
+mupenMappingUser = mupenConf + 'input.xml'
+mupenMappingSystem = '/recalbox/share_init/system/configs/mupen64/input.xml'
 
 shaderPresetRoot = "/recalbox/share_init/system/configs/shadersets/"
 
 kodiJoystick = HOME + '/.kodi/userdata/addon_data/peripheral.joystick/resources/buttonmaps/xml/linux/'
 kodiAdvancedSettings = HOME + '/.kodi/userdata/advancedsettings.xml'
-kodiMappingUser    = CONF + '/kodi/input.xml'
-kodiMappingSystem  = '/recalbox/share_init/system/configs/kodi/input.xml'
+kodiMappingUser = CONF + '/kodi/input.xml'
+kodiMappingSystem = '/recalbox/share_init/system/configs/kodi/input.xml'
 
 
 moonlightCustom = CONF+'/moonlight'
@@ -121,11 +122,11 @@ reicastConfigInit = HOME_INIT + 'configs/reicast/emu.cfg'
 reicastSaves = SAVES + '/dreamcast'
 reicastBios = BIOS
 
-dolphinConfig  = CONF + "/dolphin-emu"
-dolphinData    = SAVES + "/dolphin-emu"
-dolphinIni     = dolphinConfig + '/Dolphin.ini'
-dolphinHKeys   = dolphinConfig + '/Hotkeys.ini'
-dolphinGFX     = dolphinConfig + '/GFX.ini'
+dolphinConfig = CONF + "/dolphin-emu"
+dolphinData = SAVES + "/dolphin-emu"
+dolphinIni = dolphinConfig + '/Dolphin.ini'
+dolphinHKeys = dolphinConfig + '/Hotkeys.ini'
+dolphinGFX = dolphinConfig + '/GFX.ini'
 dolphinSYSCONF = dolphinData + '/Wii/shared2/sys/SYSCONF'
 
 dosboxCustom = CONF + '/dosbox'
@@ -143,7 +144,7 @@ advancemameConfig = CONF + '/advancemame/advmame.rc'
 advancemameConfigOrigin = CONF + '/advancemame/advmame.rc.origin'
 
 amiberryMountPoint = '/tmp/amiga'
-amiberrySaves      = SAVES
+amiberrySaves = SAVES
 
 daphneInputIni = CONF + '/daphne/dapinput.ini'
 daphneHomedir = ROMS + '/daphne'
