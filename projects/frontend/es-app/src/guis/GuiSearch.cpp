@@ -9,6 +9,7 @@
 #include <views/ViewController.h>
 #include "GuiSearch.h"
 #include "views/MenuFilter.h"
+#include "guis/menus/MenuProvider.h"
 #include <guis/menus/MenuNetPlayHostPasswords.h>
 #include <VideoEngine.h>
 
@@ -202,7 +203,8 @@ bool GuiSearch::ProcessInput(const class InputCompactEvent & event)
         && cursor->System().Descriptor().HasNetPlayCores())
     {
       clear();
-      mWindow.pushGui(new MenuNetPlayHostPasswords(mWindow, *cursor));
+      MenuProvider::ShowMenu(MenuContainerType::NetplayHost, InheritableContext(&cursor->System(), cursor));
+      //mWindow.pushGui(new MenuNetPlayHostPasswords(mWindow, *cursor));
       return true;
     }
     if (event.YReleased() && MenuFilter::ShouldEnableFeature(MenuFilter::Favorites) && RecalboxConf::Instance().GetEnableEditFavorites())

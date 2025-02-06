@@ -46,6 +46,8 @@ enum class MenuContainerType
   DeleteOptions,
   DeleteAdvanced,
   SelectSoftpatch,
+  NetplayHost,
+  NetplayClient,
 };
 
 enum class MenuItemType
@@ -282,6 +284,14 @@ enum class MenuItemType
   SoftpatchingRunOriginal,
   SoftpatchingRunPatched,
   SoftpatchingSelectPatch,
+  NetplayPassword,
+  NetplayStart,
+  NetplaySelectPlayerPassword,
+  NetplaySelectViewerPassword,
+  NetplayCancel,
+  NetplayJoinAsPlayer,
+  NetplayJoinAsViewer,
+  NetplayUsePassword,
 };
 
 class MenuConverters

@@ -58,6 +58,7 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
                    , public ISingleSelectorChanged<FileSorts::Sorts>
                    , public ISingleSelectorChanged<Path>
                    , public ISingleSelectorChanged<GameGenres>
+                   , public ISingleSelectorChanged<int>
                    , public IMultiSelectorChanged<SystemData*>
                    , public IMultiSelectorChanged<String>
                    , public IMultiSelectorChanged<Path>
@@ -273,6 +274,8 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
     SelectorEntry<Path>::List GetSaveFilesToDelete(FileData& game);
     //! Get softpatch list for the given game
     SelectorEntry<Path>::List GetPatchesEntries(FileData& game);
+    //! Get list of netplay passwords, including "none"
+    SelectorEntry<int>::List GetNetplayPasswords();
 
     //! Format system name with emulator/core
     String SystemNameWithEmulator(const SystemData* system);
@@ -722,4 +725,9 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
      * ISingleSelectorChanged<GameGenres>
      */
     void MenuSingleChanged(ItemSelectorBase<GameGenres>& item, int id, int index, const GameGenres& value) final;
+
+    /*
+     * ISingleSelectorChanged<int>
+     */
+    void MenuSingleChanged(ItemSelectorBase<int>& item, int id, int index, const int& value) final;
 };

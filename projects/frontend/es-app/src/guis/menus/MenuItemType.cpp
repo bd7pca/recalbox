@@ -45,6 +45,9 @@ MenuContainerType MenuConverters::MenuFromString(const String& type)
     { "DeleteOptions",               MenuContainerType::DeleteOptions },
     { "DeleteAdvanced",              MenuContainerType::DeleteAdvanced },
     { "SelectSoftpatch",             MenuContainerType::SelectSoftpatch },
+    { "NetplayPasswords",            MenuContainerType::NetplayPasswords },
+    { "NetplayHost",                 MenuContainerType::NetplayHost },
+    { "NetplayClient",               MenuContainerType::NetplayClient },
   };
   if (MenuContainerType* t = sStringToMenuType.try_get(type); t != nullptr) return *t;
   { LOG(LogFatal) << "[MenuProvider] Unknown menu ID " << type; }
@@ -282,6 +285,14 @@ static const HashMap<String, MenuItemType> sStringToItemType
   { "SoftpatchingRunOriginal",      MenuItemType::SoftpatchingRunOriginal },
   { "SoftpatchingRunPatched" ,      MenuItemType::SoftpatchingRunPatched },
   { "SoftpatchingSelectPatch",      MenuItemType::SoftpatchingSelectPatch },
+  { "NetplayPassword",              MenuItemType::NetplayPassword },
+  { "NetplayStart",                 MenuItemType::NetplayStart },
+  { "NetplaySelectPlayerPassword",  MenuItemType::NetplaySelectPlayerPassword },
+  { "NetplaySelectViewerPassword",  MenuItemType::NetplaySelectViewerPassword },
+  { "NetplayCancel",                MenuItemType::NetplayCancel },
+  { "NetplayJoinAsPlayer",          MenuItemType::NetplayJoinAsPlayer },
+  { "NetplayJoinAsViewer",          MenuItemType::NetplayJoinAsViewer },
+  { "NetplayUsePassword",           MenuItemType::NetplayUsePassword },
 };
 
 MenuItemType MenuConverters::ItemFromString(const String& type)

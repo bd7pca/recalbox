@@ -2,8 +2,8 @@
 // Created by bkg2k on 01/02/25.
 //
 #include <utils/os/fs/Path.h>
-#include "7zip/7zFile.h"
-#include "7zip/7z.h"
+#include <7zip/7zFile.h>
+#include <7zip/7z.h>
 
 class SevenZipInspector
 {
