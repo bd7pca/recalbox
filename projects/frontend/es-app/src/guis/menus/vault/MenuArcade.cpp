@@ -43,12 +43,7 @@ void MenuArcade::MenuSwitchChanged(const ItemSwitch& item, bool& status, int id)
   (void)item;
   switch((Components)id)
   {
-    case Components::EnhancedView:
-    {
-      RecalboxConf::Instance().SetArcadeViewEnhanced(status).Save();
-      ViewController::Instance().InvalidateAllGamelistsExcept(nullptr);
-      break;
-    }
+    case Components::EnhancedView: RecalboxConf::Instance().SetArcadeViewEnhanced(status).Save(); break;
     case Components::FoldClones:
     {
       RecalboxConf::Instance().SetArcadeViewFoldClones(status).Save();
@@ -90,7 +85,6 @@ void MenuArcade::MenuSwitchChanged(const ItemSwitch& item, bool& status, int id)
     case Components::UseDatabasesNames:
     {
       RecalboxConf::Instance().SetArcadeUseDatabaseNames(status).Save();
-      ViewController::Instance().InvalidateAllGamelistsExcept(nullptr);
       break;
     }
     case Components::ManufacturersVirtual:

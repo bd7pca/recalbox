@@ -72,7 +72,7 @@ class ViewController : public StaticLifeCycleControler<ViewController>
     void Launch(FileData* game, const GameLinkedData& netplay, const Vector3f& centerCameraOn, bool forceGoToGame);
 
     bool ForceGamelistViewRecreation(SystemData* system);
-    void InvalidateGamelist(const SystemData* system);
+    void InvalidateGamelist(SystemData* system);
     void InvalidateAllGamelistsExcept(const SystemData* systemExclude);
 
     // Navigation.
@@ -104,7 +104,7 @@ class ViewController : public StaticLifeCycleControler<ViewController>
 
     bool CollectHelpItems(Help& help) override;
 
-    ISimpleGameListView* GetOrCreateGamelistView(SystemData* system, bool reorder = true);
+    ISimpleGameListView* GetOrCreateGamelistView(SystemData* system, ISimpleGameListView* sourceView);
 
     SystemView& getSystemListView() { return mSystemListView; }
 
@@ -185,6 +185,12 @@ class ViewController : public StaticLifeCycleControler<ViewController>
 
     void Completed(const DelayedSystemOperationData& parameter, const bool& result) override;
 
+    /*
+     * RecalboxConf::ArcadeViewEnhancedConfigurationNotify
+     */
+
+    void ArcadeViewEnhancedConfigurationChanged(const bool& value) final;
+
   private:
     //! Animation move
     enum Move
@@ -230,11 +236,9 @@ class ViewController : public StaticLifeCycleControler<ViewController>
     SplashView mSplashView;
     GameClipView mGameClipView;
     CrtCalibrationView mCrtView;
-    HashMap<SystemData*, bool> mInvalidGameList;
 
     ViewType mCurrentViewType;  //!< Current view type
     ViewType mPreviousViewType; //!< Previous view type
-
 
     Transform4x4f mCamera;
     float mFadeOpacity;
@@ -264,6 +268,9 @@ class ViewController : public StaticLifeCycleControler<ViewController>
     Mutex mLocker;
     //! Fetch info thread signal
     Signal mSignal;
+
+    //! Arcade view state cache
+    bool mUseEnhencedArcadeView;
 
     /*!
      * @brief  Check if softpatching is required and let the user select

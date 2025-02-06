@@ -139,10 +139,10 @@ void MenuUserInterface::MenuSwitchChanged(const ItemSwitch& item, bool& status, 
       break;
     }
     case Components::DisplayByFileName:
+    {
       RecalboxConf::Instance().SetDisplayByFileName(status).Save();
-      ViewController::Instance().GetOrCreateGamelistView(systemData)->refreshList();
-      ViewController::Instance().InvalidateAllGamelistsExcept(nullptr);
       break;
+    }
     case Components::Popups:
     case Components::Theme:
     case Components::ThemeConfig:
