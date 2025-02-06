@@ -1,34 +1,90 @@
 #!/usr/bin/env python
 import shutil
 import os.path
-import configparser
 from configgen.Command import Command
 from configgen.Emulator import Emulator
 from configgen.generators.Generator import Generator, ControllerPerPlayer
 import configgen.recalboxFiles as recalboxFiles
-import configgen.generators.xemu.xemuConfig as xemuConfig
 from configgen.settings.keyValueSettings import keyValueSettings
+from configgen.utils.Vulkan import Vulkan
+
 
 class XemuGenerator(Generator):
+    SECTION_GENERAL = "general"
+    SECTION_SYS = "sys"
+    SECTION_SYS_FILES = "sys.files"
+    SECTION_AUDIO = "audio"
+    SECTION_DISPLAY = "display"
+    SECTION_DISPLAY_WINDOW = "display.window"
+    SECTION_DISPLAY_UI = "display.ui"
+    SECTION_INPUT_BINDINGS = "input.bindings"
+    SECTION_NET = "net"
+
+    savePath = recalboxFiles.SAVES + "/xbox"
+    biosPath = recalboxFiles.BIOS + "/xbox"
+    configFile = recalboxFiles.CONF + '/xemu/xemu.toml'
+
+    def mainConfiguration(self, system, args):
+        # Load configuration
+        from configgen.settings.iniSettings import IniSettings
+        xemuSettings = IniSettings(self.configFile, True)
+        xemuSettings.loadFile(True) \
+            .defineBool('true', 'false')
+
+        # General
+        xemuSettings.setBool(self.SECTION_GENERAL, "skip_boot_anim", False)
+        xemuSettings.setBool(self.SECTION_GENERAL, "show_welcome", False)
+        xemuSettings.setString(self.SECTION_GENERAL, "screenshot_dir", f"'{recalboxFiles.SCREENSHOTS}'")
+
+        # Sys
+        xemuSettings.setString(self.SECTION_SYS, "mem_limit", "'128'")
+
+        # Sys.files
+        xemuSettings.setString(self.SECTION_SYS_FILES, "flashrom_path", f"'{self.biosPath}/Complex_4627.bin'")
+        xemuSettings.setString(self.SECTION_SYS_FILES, "bootrom_path", f"'{self.biosPath}/mcpx_1.0.bin'")
+        xemuSettings.setString(self.SECTION_SYS_FILES, "hdd_path", f"'{self.savePath}/xbox_hdd.qcow2'")
+        xemuSettings.setString(self.SECTION_SYS_FILES, "eeprom_path", f"'{self.savePath}/xemu_eeprom.bin'")
+        xemuSettings.setString(self.SECTION_SYS_FILES, "dvd_path", "'" + str(args.rom) + "'")
+
+        # Audio
+        xemuSettings.setBool(self.SECTION_AUDIO, "use_dsp", False)
+
+        # Display
+        if Vulkan.vulkanAvailable() and system.VulkanDriver:
+            xemuSettings.setString(self.SECTION_DISPLAY, "renderer", "'VULKAN'")
+        else:
+            xemuSettings.setString(self.SECTION_DISPLAY, "renderer", "'OPENGL'")
+
+        # Display window
+        xemuSettings.setBool(self.SECTION_DISPLAY_WINDOW, "fullscreen_on_startup", True)
+        xemuSettings.setBool(self.SECTION_DISPLAY_WINDOW, "vsync", True)
+
+        # Display UI
+        xemuSettings.setBool(self.SECTION_DISPLAY_UI, "show_menubar", False)
+        xemuSettings.setString(self.SECTION_DISPLAY_UI, "fit", '"scale"')
+        xemuSettings.setString(self.SECTION_DISPLAY_UI, "aspect_ratio", "'auto'")
+
+        # Network
+        # Documentation: https://github.com/xemu-project/xemu/blob/master/config_spec.yml
+        xemuSettings.setBool(self.SECTION_NET, "enable", True)
+
+        # Save configuration
+        xemuSettings.saveFile()
 
     # Main entry of the module
-    # Configure fba and return a command
-    def generate(self, system: Emulator, playersControllers: ControllerPerPlayer, recalboxOptions: keyValueSettings, args):
-        xemuConfig.writeIniFile(system,args)
+    # Configure xemu and return a command
+    def generate(self, system: Emulator, playersControllers: ControllerPerPlayer, recalboxOptions: keyValueSettings,
+                 args) -> Command:
+        self.mainConfiguration(system, args)
 
         # copy the hdd if it doesn't exist
-        if not os.path.exists("/recalbox/share/saves/xbox/xbox_hdd.qcow2"):
-            if not os.path.exists("/recalbox/share/saves/xbox"):
-                os.makedirs("/recalbox/share/saves/xbox")
-            shutil.copyfile("/recalbox/share_init/xemu/data/xbox_hdd.qcow2", "/recalbox/share/saves/xbox/xbox_hdd.qcow2")
+        if not os.path.exists(self.savePath + "/xbox_hdd.qcow2"):
+            if not os.path.exists(self.savePath):
+                os.makedirs(self.savePath)
+            shutil.copyfile("/recalbox/share_init/xemu/data/xbox_hdd.qcow2", self.savePath + "/xbox_hdd.qcow2")
 
         # the command to run
-        commandArray = [recalboxFiles.recalboxBins[system.Emulator]]
-        commandArray.extend(["-config_path", recalboxFiles.xemuConfig])
+        commandArray = [recalboxFiles.recalboxBins[system.Emulator], "-config_path", self.configFile]
+        if system.HasArgs: commandArray.extend(system.Args)
 
-        environment = {
-            "XDG_CONFIG_HOME": recalboxFiles.CONF,
-            
-        }
-
-        return Command(videomode=system.VideoMode,array=commandArray, env=environment)
+        return Command(videomode=system.VideoMode, array=commandArray, env={"XDG_CONFIG_HOME": recalboxFiles.CONF})
