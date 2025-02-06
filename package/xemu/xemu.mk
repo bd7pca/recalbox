@@ -4,16 +4,22 @@
 #
 ################################################################################
 
-XEMU_VERSION = v0.8.13
+# Commit of 2025/03/15
+XEMU_VERSION = v0.8.35
 XEMU_SITE = https://github.com/xemu-project/xemu.git
-XEMU_SITE_METHOD=git
-XEMU_GIT_SUBMODULES=YES
+XEMU_SITE_METHOD = git
+XEMU_GIT_SUBMODULES = YES
 XEMU_LICENSE = GPLv2
-XEMU_DEPENDENCIES = sdl2 libsamplerate slirp host-libcurl
+XEMU_DEPENDENCIES = sdl2 libsamplerate slirp host-libcurl bzip2 gmp host-python-pyyaml libgbm
+XEMU_DEPENDENCIES += libgtk3 libopenssl libpcap pixman python3 xlib_libX11 yaml-cpp zlib arcade-dats
+
+ifeq ($(BR2_PACKAGE_RECALBOX_HAS_VULKAN),y)
+XEMU_DEPENDENCIES += vulkan-loader
+endif
 
 XEMU_EXTRA_DOWNLOADS = https://github.com/mborgerson/xemu-hdd-image/releases/download/1.0/xbox_hdd.qcow2.zip
 
-XEMU_CONF_ENV += PATH="/x86_64/host/x86_64-buildroot-linux-gnu/sysroot/usr/bin:$$PATH"
+XEMU_CONF_ENV += PATH="$(HOST_DIR)/bin:$$PATH"
 
 XEMU_CONF_OPTS += --target-list=i386-softmmu
 XEMU_CONF_OPTS += --cross-prefix="$(STAGING_DIR)"
@@ -118,25 +124,17 @@ define XEMU_GET_SUBMODULES
 	rm tomlplusplus.tar.gz
 
     # xxhash
-	mkdir -p $(@D)/subprojects/xxHash-0.8.2
+	mkdir -p $(@D)/subprojects/xxHash-0.8.3
 	$(HOST_DIR)/bin/curl -L -o xxhash.tar.gz \
-		http://github.com/mesonbuild/wrapdb/releases/download/xxhash_0.8.2-1/xxHash-0.8.2.tar.gz
-	$(TAR) -xzf xxhash.tar.gz --strip-components=1 -C $(@D)/subprojects/xxHash-0.8.2
+		http://github.com/mesonbuild/wrapdb/releases/download/xxhash_0.8.3-1/xxHash-0.8.3.tar.gz
+	$(TAR) -xzf xxhash.tar.gz --strip-components=1 -C $(@D)/subprojects/xxHash-0.8.3
 	rm xxhash.tar.gz
 
     # xxhash patch
-	$(HOST_DIR)/bin/curl -L -o xxhash_0.8.2-1_patch.zip \
-		https://wrapdb.mesonbuild.com/v2/xxhash_0.8.2-1/get_patch
-	$(UNZIP) -o xxhash_0.8.2-1_patch.zip -d $(@D)/subprojects
-	rm xxhash_0.8.2-1_patch.zip
-
-    # cpp-httplib
-	mkdir -p $(@D)/subprojects/cpp-httplib
-	$(eval REVISION = $(shell grep -Po '(?<=^revision=).+' $(@D)/subprojects/cpp-httplib.wrap))
-	$(HOST_DIR)/bin/curl -L -o cpp-httplib.tar.gz \
-		https://github.com/yhirose/cpp-httplib/archive/$(REVISION).tar.gz
-	$(TAR) -xzf cpp-httplib.tar.gz --strip-components=1 -C $(@D)/subprojects/cpp-httplib
-	rm cpp-httplib.tar.gz
+	$(HOST_DIR)/bin/curl -L -o xxhash_0.8.3-1_patch.zip \
+		https://wrapdb.mesonbuild.com/v2/xxhash_0.8.3-1/get_patch
+	$(UNZIP) -o xxhash_0.8.3-1_patch.zip -d $(@D)/subprojects
+	rm xxhash_0.8.3-1_patch.zip
 
     # keycodemapdb - revision variation
 	mkdir -p $(@D)/subprojects/keycodemapdb
@@ -178,8 +176,8 @@ define XEMU_BUILD_CMDS
 		CC_FOR_BUILD="$(TARGET_CC)" GCC_FOR_BUILD="$(TARGET_CC)" \
 		CXX_FOR_BUILD="$(TARGET_CXX)" LD_FOR_BUILD="$(TARGET_LD)" \
 		CROSS_COMPILE="$(STAGING_DIR)/usr/bin/" \
-		PREFIX="/x86_64/host/x86_64-buildroot-linux-gnu/sysroot/" \
-		PKG_CONFIG="/x86_64/host/x86_64-buildroot-linux-gnu/sysroot/usr/bin/pkg-config" \
+		PREFIX="/usr" \
+		PKG_CONFIG="$(HOST_DIR)/bin/pkg-config" \
 		$(MAKE) -C $(@D)
 endef
 
@@ -187,7 +185,7 @@ define XEMU_INSTALL_TARGET_CMDS
 	# Binaries
 	cp $(@D)/build/qemu-system-i386 $(TARGET_DIR)/usr/bin/xemu
 
-	# XEmu app data
+	# Xemu app data
 	mkdir -p $(TARGET_DIR)/recalbox/share_init/xemu/data
 	mkdir -p $(TARGET_DIR)/recalbox/share_upgrade/bios/xbox
 	cp $(@D)/data/* $(TARGET_DIR)/recalbox/share_init/xemu/data/
