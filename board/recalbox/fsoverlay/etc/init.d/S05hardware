@@ -67,6 +67,7 @@ do_start() {
   # Cases - Don't try to detect if already done or if recalbox rgb dual is plugged
   if [ "$STEP" != "1" ] && ! isCRTLoaded; then
     sleep 1
+    cd /var/log
     udevadm settle --timeout=30
     python /recalbox/system/hardware/case/manage.py "" 1 1 0
   fi
