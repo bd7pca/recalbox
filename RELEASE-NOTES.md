@@ -23,6 +23,7 @@ as release notes for end user on a Recalbox upgrade.
 - Add Tamagotchi (tamalibretro core)
 - Add NetPlay support for cores libretro-gpsp and libretro-dosbox-pure
 - Add original xbox emulator (xemu)
+- Add new port Julius (port of Caesar III)
 
 ### Improvements
 - Add gamelist decoration on the right side: regions flags, genre & players
@@ -76,7 +77,6 @@ as release notes for end user on a Recalbox upgrade.
 - Bump libretro-ppsspp
 - Bump Kodi plugins
 - Bump lr-vice
-
 
 ## Version 9.2.3-Pulstar
 
