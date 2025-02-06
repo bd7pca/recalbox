@@ -1,0 +1,13 @@
+config BR2_PACKAGE_CORSIXTH
+	bool "CorsixTH"
+	depends on BR2_INSTALL_LIBSTDCPP
+	select BR2_PACKAGE_FFMPEG
+	select BR2_PACKAGE_SDL2
+	select BR2_PACKAGE_SDL2_MIXER
+	help
+	  Port of Theme Hospital
+
+	  https://github.com/CorsixTH/CorsixTH
+
+comment "CorsixTH needs a toolchain w/ C++, and following libraries : ffmpeg, sdl2 and sdl2_mixer"
+	depends on !BR2_INSTALL_LIBSTDCPP || !BR2_PACKAGE_FFMPEG || !BR2_PACKAGE_SDL2 || !BR2_PACKAGE_SDL2_MIXER

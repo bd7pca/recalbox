@@ -26,6 +26,7 @@ recalboxBins =\
     'advancemame' : '/usr/bin/advmame',
     'amiberry'    : '/usr/bin/amiberry',
     'beebem'      : '/usr/bin/Beebem',
+    'corsixth'    : '/usr/bin/corsix-th',
     'daphne'      : '/usr/bin/hypseus',
     'dolphin'     : '/usr/bin/dolphin-emu-nogui',
     'dosbox'      : '/usr/bin/dosbox',
@@ -187,3 +188,6 @@ sdlpopConfigFile = CONF + '/sdlpop/sdlpop.ini'
 sdlpopControllersFile = CONF + '/sdlpop/gamecontrollerdb.txt'
 
 xemuConfig = CONF + '/xemu/xemu.toml'
+
+corsixthInterpreterFile = ROMS + '/ports/Theme Hospital/CorsixTH.Lua'
+corsixthConfigFile = HOME + '/configs/corsixth/config.txt'
