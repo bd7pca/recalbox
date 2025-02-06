@@ -4,16 +4,22 @@
 #
 ################################################################################
 
-XEMU_VERSION = v0.8.13
+# Commit of 2025/03/08
+XEMU_VERSION = v0.8.31
 XEMU_SITE = https://github.com/xemu-project/xemu.git
-XEMU_SITE_METHOD=git
-XEMU_GIT_SUBMODULES=YES
+XEMU_SITE_METHOD = git
+XEMU_GIT_SUBMODULES = YES
 XEMU_LICENSE = GPLv2
-XEMU_DEPENDENCIES = sdl2 libsamplerate slirp host-libcurl
+XEMU_DEPENDENCIES = sdl2 libsamplerate slirp host-libcurl bzip2 gmp host-python-pyyaml libgbm
+XEMU_DEPENDENCIES += libgtk3 libopenssl libpcap pixman python3 xlib_libX11 yaml-cpp zlib arcade-dats
+
+ifeq ($(BR2_PACKAGE_RECALBOX_HAS_VULKAN),y)
+XEMU_DEPENDENCIES += vulkan-loader
+endif
 
 XEMU_EXTRA_DOWNLOADS = https://github.com/mborgerson/xemu-hdd-image/releases/download/1.0/xbox_hdd.qcow2.zip
 
-XEMU_CONF_ENV += PATH="/x86_64/host/x86_64-buildroot-linux-gnu/sysroot/usr/bin:$$PATH"
+XEMU_CONF_ENV += PATH="$(HOST_DIR)/bin:$$PATH"
 
 XEMU_CONF_OPTS += --target-list=i386-softmmu
 XEMU_CONF_OPTS += --cross-prefix="$(STAGING_DIR)"
@@ -178,8 +184,8 @@ define XEMU_BUILD_CMDS
 		CC_FOR_BUILD="$(TARGET_CC)" GCC_FOR_BUILD="$(TARGET_CC)" \
 		CXX_FOR_BUILD="$(TARGET_CXX)" LD_FOR_BUILD="$(TARGET_LD)" \
 		CROSS_COMPILE="$(STAGING_DIR)/usr/bin/" \
-		PREFIX="/x86_64/host/x86_64-buildroot-linux-gnu/sysroot/" \
-		PKG_CONFIG="/x86_64/host/x86_64-buildroot-linux-gnu/sysroot/usr/bin/pkg-config" \
+		PREFIX="/usr" \
+		PKG_CONFIG="$(HOST_DIR)/bin/pkg-config" \
 		$(MAKE) -C $(@D)
 endef
 
@@ -187,7 +193,7 @@ define XEMU_INSTALL_TARGET_CMDS
 	# Binaries
 	cp $(@D)/build/qemu-system-i386 $(TARGET_DIR)/usr/bin/xemu
 
-	# XEmu app data
+	# Xemu app data
 	mkdir -p $(TARGET_DIR)/recalbox/share_init/xemu/data
 	mkdir -p $(TARGET_DIR)/recalbox/share_upgrade/bios/xbox
 	cp $(@D)/data/* $(TARGET_DIR)/recalbox/share_init/xemu/data/
