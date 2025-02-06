@@ -15,6 +15,13 @@
 		<item id="OpenLobby" caption="NETPLAY LOBBY" />
 	</menu>
 	<!--
+		EDIT NETPLAY PASSWORDS
+	-->
+	<menu id="NetplayPasswords" caption="EDIT NETPLAY PASSWORDS" help="List of predefined passwords to use to protect access to your Netplay sessions.">
+		<item id="NetplayPassword" caption="PASSWORD #{INDEX}" />
+		<item id="NetplayCancel" caption="BACK" help="Exit the password edition." />
+	</menu>
+	<!--
 		MAIN MENU
 	-->
 	<menu id="Main" caption="MAIN MENU" animated="true">
@@ -188,9 +195,7 @@
 			<item id="NetplayNickname" caption="NICKNAME" help="Netplay user name. Do not use special characters!" />
 			<item id="NetplayPort" caption="PORT" help="Local port other players will connect to when hosting a Netplay session." />
 			<item id="NetplayRelay" caption="NETPLAY MITM" help="Enable or disable connections throught relay servers." />
-			<menu id="NetplayPasswords" caption="PREDEFINED PASSWORDS" help="List of predefined passwords to use to protect access to your Netplay sessions.">
-
-			</menu>
+			<menuref id="NetplayPasswords" caption="PREDEFINED PASSWORDS" help="List of predefined passwords to use to protect access to your Netplay sessions." />
 			<item id="HashRoms" caption="HASH ROMS" help="Add hash of roms in your gamelists to have more accurate results in Netplay." />
 		</menu>
 		<!--
@@ -406,6 +411,26 @@
 		<item id="SoftpatchingRunOriginal" caption="ORIGINAL GAME" help="Run the original, unpatched game" />
 		<item id="SoftpatchingRunPatched" caption="PATCHED GAME" help="Run the game, patched with the selected patch" />
 		<item id="SoftpatchingSelectPatch" caption="SELECT PATCH TO APPLY" help="Select the path to apply" />
+	</menu>
+	<!--
+		NETPLAY HOST MENU (INITIATE GAME)
+	-->
+	<menu id="NetplayHost" caption="INITIATE {GAME.NAME} NETPLAY GAME">
+		<item id="NetplayStart" caption="START GAME" help="Launch the game and wait for other player to join" />
+		<item id="NetplaySelectPlayerPassword" caption="CHOOSE PLAYER PASSWORD" help="Select password other player will have to use to join the game" />
+		<item id="NetplaySelectViewerPassword" caption="CHOOSE VIEWER PASSWORD" help="Select password other player will have to use to watch the game" />
+		<item id="NetplayCancel" caption="BACK" help="Do not initiate this game." />
+		<menuref id="NetplayPasswords" />
+	</menu>
+	<!--
+		NETPLAY CLIENT MENU (JOIN GAME)
+	-->
+	<menu id="NetplayClient" caption="JOIN {GAME.NAME} NETPLAY GAME">
+		<item id="NetplayJoinAsPlayer" caption="JOIN AS PLAYER" help="Join the game as a player." />
+		<item id="NetplayJoinAsViewer" caption="JOIN AS PLAYER" help="Join the game as a viewer. You can watch the game, but not participate." />
+		<item id="NetplayUsePassword" caption="USE PASSWORD" help="Use the selected password to join the game." />
+		<item id="NetplayCancel" caption="BACK" help="Do not join this game." />
+		<menuref id="NetplayPasswords" />
 	</menu>
 </menus>
 

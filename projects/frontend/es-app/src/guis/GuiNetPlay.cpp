@@ -10,6 +10,7 @@
 #include "components/MenuComponent.h"
 #include <guis/menus/MenuNetPlayClientPasswords.h>
 #include "RootFolders.h"
+#include "guis/menus/MenuProvider.h"
 #include <netplay/NetPlayThread.h>
 #include <systems/SystemManager.h>
 #include <GameNameMapManager.h>
@@ -281,7 +282,8 @@ void GuiNetPlay::launch()
   LobbyGame game = mLobbyList[index];
 
   if (!game.mCoreLongName.empty() && game.mGame != nullptr)
-    mWindow.pushGui(new MenuNetPlayClientPasswords(mWindow, game));
+    MenuProvider::ShowMenu(MenuContainerType::NetplayClient, InheritableContext(&mLobbyList[index]));
+    //mWindow.pushGui(new MenuNetPlayClientPasswords(mWindow, game));
 }
 
 void GuiNetPlay::LoadCoreMap()

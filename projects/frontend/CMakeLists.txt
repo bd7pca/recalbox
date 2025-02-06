@@ -138,6 +138,7 @@ set(COMMON_INCLUDE_DIRS
     # OSX seems to have a conflicting platform.h somewhere and fails to find
     # getHomePath, so let use our includes paths first.
     ${CMAKE_CURRENT_SOURCE_DIR}/external
+    ${CMAKE_CURRENT_SOURCE_DIR}/external/7zip
     ${CMAKE_CURRENT_SOURCE_DIR}/external/pistache/include
     ${CMAKE_CURRENT_SOURCE_DIR}/es-app/src
     ${CMAKE_CURRENT_SOURCE_DIR}/es-core/src

@@ -232,7 +232,8 @@ bool ISimpleGameListView::ProcessInput(const InputCompactEvent& event)
     if (Networks::Instance().HasIP(Networks::IPVersion::Both, Networks::Interfaces::Both))
     {
       clean();
-      mWindow.pushGui(new MenuNetPlayHostPasswords(mWindow, *getCursor()));
+      MenuProvider::ShowMenu(MenuContainerType::NetplayHost, InheritableContext(&mSystem, getCursor()));
+      //mWindow.pushGui(new MenuNetPlayHostPasswords(mWindow, *getCursor()));
     }
     else
       mWindow.displayMessage(_("There is no network available.\nPlease connect your recalbox and try again."));

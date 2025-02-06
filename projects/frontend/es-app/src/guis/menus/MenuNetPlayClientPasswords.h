@@ -32,7 +32,7 @@ class MenuNetPlayClientPasswords : public Menu
       EditPasswords,
     };
 
-    //! Lobby game
+    //!  Lobby game
     LobbyGame mLobbyGame;
 
     //! Get password list

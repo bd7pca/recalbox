@@ -41,6 +41,7 @@
 #include "games/GameFilesUtils.h"
 #include "guis/GuiScraperSingleGameRun.h"
 #include "guis/menus/modaltasks/MenuModalEmulatorsReset.h"
+#include "netplay/DefaultPasswords.h"
 #include <systems/SystemManager.h>
 #include <guis/menus/base/ItemAction.h>
 #include <guis/menus/base/ItemSwitch.h>
@@ -1177,6 +1178,17 @@ SelectorEntry<Path>::List MenuProvider::GetPatchesEntries(FileData& game)
   return list;
 }
 
+SelectorEntry<int>::List MenuProvider::GetNetplayPasswords()
+{
+  SelectorEntry<int>::List list { { String('(').Append(_("NONE")).Append(')'), -1 } };
+  for(int i = 0; i < DefaultPasswords::sPasswordCount; i++)
+  {
+    String password = mConf.GetNetplayPasswords(i);
+    if (password.empty()) password = DefaultPasswords::sDefaultPassword[i];
+    list.push_back({ password, i });
+  }
+  return list;
+}
 /*
  * ================================================================================================================
  * TOOLS
@@ -1431,8 +1443,14 @@ void MenuProvider::MenuEditableChanged(ItemEditable& item, int id, const String&
         MenuModalTaskWIFI::CreateWIFITask(mWindow, mConf.GetWifiEnabled());
       break;
     }
-    case MenuItemType::MetadataName: { item.Context().Game()->Metadata().SetName(newText); mSystemManager.UpdateSystemsOnGameChange(item.Context().Game(), MetadataType::Name, false); break; }
-    case MenuItemType::MetadataDescription: { item.Context().Game()->Metadata().SetDescription(newText); mSystemManager.UpdateSystemsOnGameChange(item.Context().Game(), MetadataType::Synopsis, false); break; }
+    case MenuItemType::MetadataName: { assert(item.Context().HasGame() && "No game context"); item.Context().Game()->Metadata().SetName(newText); mSystemManager.UpdateSystemsOnGameChange(item.Context().Game(), MetadataType::Name, false); break; }
+    case MenuItemType::MetadataDescription: { assert(item.Context().HasGame() && "No game context"); item.Context().Game()->Metadata().SetDescription(newText); mSystemManager.UpdateSystemsOnGameChange(item.Context().Game(), MetadataType::Synopsis, false); break; }
+    case MenuItemType::NetplayPassword:
+    {
+      if (!newText.empty()) mConf.SetNetplayPasswords(id, newText).Save();
+      else { mWindow.displayMessage("Passwords cannot be empty ! Replaced with default value."); item.SetText(DefaultPasswords::sDefaultPassword[item.Context().Index()], false); }
+      break;
+    }
     default:
      mWindow.displayMessage("[MenuProcessor] Unprocessed id " + MenuConverters::ItemToString((MenuItemType)id) + " in MenuEditableChanged !");
   }
@@ -1480,7 +1498,7 @@ void MenuProvider::MenuActionTriggered(ItemAction& item, int id)
         mWindow.pushGui(new GuiMsgBox(mWindow, _("REALLY UPDATE ALL GAME LISTS ?\n\nIT MAY TAKE A LONG TIME DEPENDING OF YOUR STORAGE SPEED AND THE NUMBER OF GAMES."), _("YES"), [] { MainRunner::RequestQuit(MainRunner::ExitState::Relaunch, true); }, _("NO"), nullptr));
       break;
     }
-    case MenuItemType::DeviceInitialize: MenuModalInitDevice::CreateDeviceInitializer(mWindow, item.Context().Device()->ToDeviceMount(), USBInitializationAction::OnlyRomFolders); break;
+    case MenuItemType::DeviceInitialize: assert(item.Context().HasDevice() && "No device context"); MenuModalInitDevice::CreateDeviceInitializer(mWindow, item.Context().Device()->ToDeviceMount(), USBInitializationAction::OnlyRomFolders); break;
     case MenuItemType::FactoryReset: MenuModalFactoryReset::InitiateFactoryReset(&mWindow); break;
     case MenuItemType::EmulatorsReset: MenuModalEmulatorsReset::InitiateEmulatorsReset(&mWindow); break;
     case MenuItemType::BootloaderUpdate:
@@ -1510,14 +1528,16 @@ void MenuProvider::MenuActionTriggered(ItemAction& item, int id)
     case MenuItemType::JammaReset: { mWindow.pushGui(new GuiMsgBox(mWindow, _("Are you sure you want to reset JAMMA configuration?"), _("YES"), [this, &item] { DoJammaReset((MenuBuilder&)item.Parent()); }, _("NO"), nullptr)); break; }
     case MenuItemType::CrtScreenCalibration: { RunScreenCalibration(); break; }
     case MenuItemType::SoundBTPairing: { MenuModalScanSoundBT::CreateScanSoundBT(mWindow); break; }
-    case MenuItemType::SearchInSystem: { mWindow.pushGui(new GuiSearch(mWindow, mSystemManager, item.Context().System())); break; }
-    case MenuItemType::DownloadSystemGames: { if (item.Context().HasSystem()) mWindow.pushGui(new GuiDownloader(mWindow, *item.Context().System(), mSystemManager)); break; }
-    case MenuItemType::RunSaveStates: { if (item.Context().HasGame()) mWindow.pushGui(new GuiSaveStates(mWindow, mSystemManager, *item.Context().Game(), nullptr, true)); break; }
+    case MenuItemType::SearchInSystem: { assert(item.Context().HasSystem() && "No system context"); mWindow.pushGui(new GuiSearch(mWindow, mSystemManager, item.Context().System())); break; }
+    case MenuItemType::DownloadSystemGames: { assert(item.Context().HasSystem() && "No system context"); mWindow.pushGui(new GuiDownloader(mWindow, *item.Context().System(), mSystemManager)); break; }
+    case MenuItemType::RunSaveStates: { assert(item.Context().HasGame() && "No game context"); mWindow.pushGui(new GuiSaveStates(mWindow, mSystemManager, *item.Context().Game(), nullptr, true)); break; }
     case MenuItemType::DeleteGame:
     {
+      assert(item.Context().HasSystem() && "No system context");
       if (item.Context().System()->IsScreenshots())
         mWindow.pushGui(new GuiMsgBox(mWindow, _("DELETE SCREENSHOT, CONFIRM?"), _("YES"), [this, &item]
         {
+          assert(item.Context().HasGame() && "No game context");
           (void)item.Context().Game()->RomPath().Delete();
           RootFolderData::DeleteChild(item.Context().Game());
           mSystemManager.UpdateSystemsOnGameChange(item.Context().Game(), MetadataType::None, true);
@@ -1525,16 +1545,18 @@ void MenuProvider::MenuActionTriggered(ItemAction& item, int id)
         }, _("NO"), {}));
       else
       {
+        assert(item.Context().HasGame() && "No game context");
         if (ScraperSeamless::Instance().IsScraping(item.Context().Game())) mWindow.pushGui(new GuiMsgBox(mWindow, _("This game is currently updating its metadata. Retry in a few seconds."), _("OK"), nullptr ));
         else MenuProvider::ShowMenu(MenuContainerType::DeleteOptions, item.Context());
       }
       break;
     }
-    case MenuItemType::MetadataScrape: { mWindow.pushGui(new GuiScraperSingleGameRun<Menu*>(mWindow, mSystemManager, *item.Context().Game(), &item.Parent(), this)); break;}
+    case MenuItemType::MetadataScrape: { assert(item.Context().HasGame() && "No game context"); mWindow.pushGui(new GuiScraperSingleGameRun<Menu*>(mWindow, mSystemManager, *item.Context().Game(), &item.Parent(), this)); break;}
     case MenuItemType::DeleteGo:
     {
       HashSet<Path> list;
       HashSet<Path> mediaList;
+      assert(item.Context().HasGame() && "No game context");
       if (CoItemExists(item, MenuItemType::DeleteSelectGameFiles)) for(const Path& path : CoItemAsMulti<Path>(item, MenuItemType::DeleteSelectGameFiles).AllSelectedValues()) list.insert(path);
       else                                                         for(const Path& path : GameFilesUtils::GetGameSubFiles(*item.Context().Game())) list.insert(path);
       if (CoItemExists(item, MenuItemType::DeleteSelectGameMedia)) for(const Path& path : CoItemAsMulti<Path>(item, MenuItemType::DeleteSelectGameMedia).AllSelectedValues()) list.insert(path);
@@ -1549,6 +1571,8 @@ void MenuProvider::MenuActionTriggered(ItemAction& item, int id)
     case MenuItemType::DeleteCancel: { item.Parent().Close(); break; }
     case MenuItemType::SoftpatchingRunOriginal:
     {
+      assert(item.Context().HasGame() && "No game context");
+      assert(item.Context().HasSoftpatching() && "No softpatching context");
       item.Parent().Close();
       item.Context().Game()->Metadata().SetLastPatch(Path("original"));
       if (ISoftPatchingNotifier* notifier = item.Context().Softpatching(); notifier != nullptr) notifier->SoftPathingDisabled();
@@ -1556,10 +1580,38 @@ void MenuProvider::MenuActionTriggered(ItemAction& item, int id)
     }
     case MenuItemType::SoftpatchingRunPatched:
     {
+      assert(item.Context().HasSoftpatching() && "No softpatching context");
       item.Parent().Close();
       if (ISoftPatchingNotifier* notifier = item.Context().Softpatching(); notifier != nullptr)
         notifier->SoftPatchingSelected(CoItemAsList<Path>(item, MenuItemType::SoftpatchingSelectPatch).SelectedValue());
       break;
+    }
+    case MenuItemType::NetplayStart:
+    {
+      assert(item.Context().HasGame() && "No game context");
+      GameLinkedData data(mConf.GetNetplayPort(),
+                          mConf.GetNetplayPasswords(mConf.GetNetplayPasswordLastForPlayer()),
+                          mConf.GetNetplayPasswords(mConf.GetNetplayPasswordLastForViewer()));
+      ViewController::Instance().Launch(item.Context().Game(), data, Vector3f(), !ViewController::Instance().IsInVirtualSystem());
+      break;
+    }
+    case MenuItemType::NetplayCancel: { item.Parent().Close(); break; }
+    case MenuItemType::NetplayJoinAsPlayer:
+    case MenuItemType::NetplayJoinAsViewer:
+    {
+      assert(item.Context().HasLobbyGame() && "No lobbygame context");
+      const LobbyGame& lobbyGame = *item.Context().GameLobby();
+      if (lobbyGame.mGame->IsGame())
+      {
+        int passwordIndex = CoItemAsList<int>(item, MenuItemType::NetplayUsePassword).SelectedValue();
+        String password = passwordIndex >= 0 ? (mConf.IsDefinedNetplayPasswords(passwordIndex) ? mConf.GetNetplayPasswords(passwordIndex) : DefaultPasswords::sDefaultPassword[passwordIndex] )  : String::Empty;
+        bool mitm = lobbyGame.mHostMethod == 3;
+        GameLinkedData data(lobbyGame.mCoreShortName,
+                            mitm ? lobbyGame.mMitmIp : lobbyGame.mIp,
+                            mitm ? lobbyGame.mMitmPort : lobbyGame.mPort,
+                            password, password, (MenuItemType) id == MenuItemType::NetplayJoinAsViewer);
+        ViewController::Instance().Launch(lobbyGame.mGame, data, Vector3f(), !ViewController::Instance().IsInVirtualSystem());
+      }
     }
     default:
       mWindow.displayMessage("[MenuProcessor] Unprocessed id " + MenuConverters::ItemToString((MenuItemType)id) + " in MenuActionTriggered !");
@@ -1653,9 +1705,9 @@ void MenuProvider::MenuSwitchChanged(const ItemSwitch& item, bool& value, int id
     case MenuItemType::AdvDebugLogs: MainRunner::SetDebugLogs(value, false); mConf.SetDebugLogs(value).Save(); break;
     case MenuItemType::AdvShowFPS: mConf.SetGlobalShowFPS(value).Save(); break;
     case MenuItemType::WebManagerEnable: mConf.SetSystemManagerEnabled(value); break;
-    case MenuItemType::PerSystemSmooth: mConf.SetSystemSmooth(*item.Context().System(), value).Save(); break;
-    case MenuItemType::PerSystemRewind: mConf.SetSystemRewind(*item.Context().System(), value).Save(); break;
-    case MenuItemType::PerSystemAutoLoadSave: mConf.SetSystemAutoSave(*item.Context().System(), value).Save(); break;
+    case MenuItemType::PerSystemSmooth: assert(item.Context().HasSystem() && "No system context"); mConf.SetSystemSmooth(*item.Context().System(), value).Save(); break;
+    case MenuItemType::PerSystemRewind: assert(item.Context().HasSystem() && "No system context"); mConf.SetSystemRewind(*item.Context().System(), value).Save(); break;
+    case MenuItemType::PerSystemAutoLoadSave: assert(item.Context().HasSystem() && "No system context"); mConf.SetSystemAutoSave(*item.Context().System(), value).Save(); break;
     case MenuItemType::Jamma4PlayerMode:
     {
       CrtConf::Instance().SetSystemCRTJamma4Players(value).Save();
@@ -1682,16 +1734,17 @@ void MenuProvider::MenuSwitchChanged(const ItemSwitch& item, bool& value, int id
     case MenuItemType::CrtRunAhead: mConf.SetGlobalRunAhead(value).Save(); break;
     case MenuItemType::SetGameToBootOn:
     {
+      assert(item.Context().HasGame() && "No game context");
       if (FileData* game = item.Context().Game(); game->IsGame())
         mConf.SetAutorunGamePath(value ? game->RomPath().ToString() : String::Empty)
              .SetAutorunSystemUUID(value ? game->System().Descriptor().GUID() : String::Empty)
              .Save();
       break;
     }
-    case MenuItemType::MetadataFavorite: ViewController::Instance().ToggleFavorite(item.Context().Game(), true, value); break;
-    case MenuItemType::MetadataHidden: item.Context().Game()->Metadata().SetHidden(value); mSystemManager.UpdateSystemsOnGameChange(item.Context().Game(), MetadataType::Hidden, false); break;
-    case MenuItemType::MetadataAdult: item.Context().Game()->Metadata().SetAdult(value); mSystemManager.UpdateSystemsOnGameChange(item.Context().Game(), MetadataType::Adult, false); break;
-    case MenuItemType::MetadataRotation: item.Context().Game()->Metadata().SetRotation(value ? RotationType::Left : RotationType::None); mSystemManager.UpdateSystemsOnGameChange(item.Context().Game(), MetadataType::Rotation, false); break;
+    case MenuItemType::MetadataFavorite: assert(item.Context().HasGame() && "No game context"); ViewController::Instance().ToggleFavorite(item.Context().Game(), true, value); break;
+    case MenuItemType::MetadataHidden: assert(item.Context().HasGame() && "No game context"); item.Context().Game()->Metadata().SetHidden(value); mSystemManager.UpdateSystemsOnGameChange(item.Context().Game(), MetadataType::Hidden, false); break;
+    case MenuItemType::MetadataAdult: assert(item.Context().HasGame() && "No game context"); item.Context().Game()->Metadata().SetAdult(value); mSystemManager.UpdateSystemsOnGameChange(item.Context().Game(), MetadataType::Adult, false); break;
+    case MenuItemType::MetadataRotation: assert(item.Context().HasGame() && "No game context"); item.Context().Game()->Metadata().SetRotation(value ? RotationType::Left : RotationType::None); mSystemManager.UpdateSystemsOnGameChange(item.Context().Game(), MetadataType::Rotation, false); break;
     case MenuItemType::EnableFavorites: mConf.SetEnableEditFavorites(value); break;
     default:
       mWindow.displayMessage("[MenuProcessor] Unprocessed id " + MenuConverters::ItemToString((MenuItemType)id) + " in MenuSwitchChanged !");
@@ -1744,6 +1797,7 @@ void MenuProvider::MenuSingleChanged(ItemSelectorBase<String>& item, int id, int
     case MenuItemType::BootOnSystem: mConf.SetStartupSelectedSystem(value).Save(); break;
     case MenuItemType::PerSystemEmulator:
     {
+      assert(item.Context().HasSystem() && "No system context");
       const SystemData& system = *item.Context().System();
       // Split emulator & core
       String emulator;
@@ -1762,9 +1816,9 @@ void MenuProvider::MenuSingleChanged(ItemSelectorBase<String>& item, int id, int
       else { LOG(LogError) << "[SystemConfigurationGui] Error splitting emulator and core!"; }
       break;
     }
-    case MenuItemType::PerSystemRatio: { mConf.SetSystemRatio(*item.Context().System(), value).Save(); break; }
-    case MenuItemType::PerSystemShaderSet: { mConf.SetSystemShaderSet(*item.Context().System(), value).Save(); break; }
-    case MenuItemType::PerSystemShaders: { mConf.SetSystemShaders(*item.Context().System(), value).Save(); break; }
+    case MenuItemType::PerSystemRatio: { assert(item.Context().HasSystem() && "No system context"); mConf.SetSystemRatio(*item.Context().System(), value).Save(); break; }
+    case MenuItemType::PerSystemShaderSet: { assert(item.Context().HasSystem() && "No system context"); mConf.SetSystemShaderSet(*item.Context().System(), value).Save(); break; }
+    case MenuItemType::PerSystemShaders: { assert(item.Context().HasSystem() && "No system context"); mConf.SetSystemShaders(*item.Context().System(), value).Save(); break; }
     case MenuItemType::CrtMenuResolution: { mCrtConf.SetSystemCRTResolution(value).Save(); break; }
     case MenuItemType::CrtSuperrezMultiplier: { mCrtConf.SetSystemCRTSuperrez(value).Save(); break; }
     case MenuItemType::JammaSound: mCrtConf.SetSystemCRTJammaAmpDisable(value == "1").Save(); break;
@@ -1794,7 +1848,7 @@ void MenuProvider::MenuSingleChanged(ItemSelectorBase<String>& item, int id, int
     }
     case MenuItemType::ResolutionGlobal: mConf.SetGlobalVideoMode(value).Save(); break;
     case MenuItemType::ResolutionFrontEnd: mConf.SetEmulationstationVideoMode(value).Save(); break;
-    case MenuItemType::ResolutionEmulators: mConf.SetSystemVideoMode(*item.Context().System(), value).Save(); break;
+    case MenuItemType::ResolutionEmulators: assert(item.Context().HasSystem() && "No system context"); mConf.SetSystemVideoMode(*item.Context().System(), value).Save(); break;
     case MenuItemType::SoundAudioOutput:
     {
       AudioController::Instance().DisableNotification();
@@ -1805,6 +1859,7 @@ void MenuProvider::MenuSingleChanged(ItemSelectorBase<String>& item, int id, int
     }
     case MenuItemType::MetadataSetEmulator:
     {
+      assert(item.Context().HasGame() && "No game context");
       FileData& game = *item.Context().Game();
       game.Metadata().SetEmulator(String::Empty);
       game.Metadata().SetCore(String::Empty);
@@ -1824,7 +1879,7 @@ void MenuProvider::MenuSingleChanged(ItemSelectorBase<String>& item, int id, int
       mSystemManager.UpdateSystemsOnGameChange(item.Context().Game(), MetadataType::Emulator, false);
       break;
     }
-    case MenuItemType::MetadataRatio: { item.Context().Game()->Metadata().SetRatio(value); mSystemManager.UpdateSystemsOnGameChange(item.Context().Game(), MetadataType::Ratio, false); break; }
+    case MenuItemType::MetadataRatio: { assert(item.Context().HasGame() && "No game context"); item.Context().Game()->Metadata().SetRatio(value); mSystemManager.UpdateSystemsOnGameChange(item.Context().Game(), MetadataType::Ratio, false); break; }
     default:
       mWindow.displayMessage("[MenuProcessor] Unprocessed id " + MenuConverters::ItemToString((MenuItemType)id) + " in MenuSingleChanged<String> !");
   }
@@ -1874,7 +1929,7 @@ void MenuProvider::MenuSingleChanged(ItemSelectorBase<Regions::GameRegions>& ite
   switch((MenuItemType)id)
   {
     case MenuItemType::ScrapeOptionRegionFavorite: mConf.SetScreenScraperRegion(value).Save(); break;
-    case MenuItemType::HighlightRegion: mConf.SetSystemRegionFilter(*item.Context().System(), value).Save(); break;
+    case MenuItemType::HighlightRegion: assert(item.Context().HasSystem() && "No system context"); mConf.SetSystemRegionFilter(*item.Context().System(), value).Save(); break;
     default:
       mWindow.displayMessage("[MenuProcessor] Unprocessed id " + MenuConverters::ItemToString((MenuItemType)id) + " in MenuSingleChanged<Regions::GameRegions> !");
   }
@@ -2222,6 +2277,7 @@ void MenuProvider::MenuSingleChanged(ItemSelectorBase<String::Unicode>& item, in
   {
     case MenuItemType::JumpToLetter:
     {
+      assert(item.Context().HasSystem() && "No system context");
       ISimpleGameListView* gamelist = ViewController::Instance().GetOrCreateGamelistView(item.Context().System(), false);
       gamelist->JumpToLetter(value);
       //RefreshGameMenuContext();
@@ -2240,6 +2296,7 @@ void MenuProvider::MenuMultiChanged(const ItemSelectorBase<RecalboxConf::Gamelis
   {
     case MenuItemType::DecorateGames:
     {
+      assert(item.Context().HasSystem() && "No system context");
       RecalboxConf::GamelistDecoration decorations = RecalboxConf::GamelistDecoration::None;
       for (RecalboxConf::GamelistDecoration deco: value) decorations |= deco;
       mConf.SetSystemGamelistDecoration(*item.Context().System(), decorations);
@@ -2256,7 +2313,7 @@ void MenuProvider::MenuSingleChanged(ItemSelectorBase<FileSorts::Sorts>& item, i
   (void)index;
   switch((MenuItemType)id)
   {
-    case MenuItemType::SortGames: { mConf.SetSystemSort(*item.Context().System(), value).Save(); break; }
+    case MenuItemType::SortGames: { assert(item.Context().HasSystem() && "No system context"); mConf.SetSystemSort(*item.Context().System(), value).Save(); break; }
     default:
       mWindow.displayMessage("[MenuProcessor] Unprocessed id " + MenuConverters::ItemToString((MenuItemType)id) + " in MenuSingleChanged<FileSorts::Sorts> !");
   }
@@ -2267,8 +2324,8 @@ void MenuProvider::MenuSingleChanged(ItemSelectorBase<Path>& item, int id, int i
   (void)index;
   switch((MenuItemType)id)
   {
-    case MenuItemType::MetadataSoftpatching: { item.Context().Game()->Metadata().SetLastPatch(value); mSystemManager.UpdateSystemsOnGameChange(item.Context().Game(), MetadataType::LastPatch, false); break; }
-    case MenuItemType::SoftpatchingSelectPatch: { item.Context().Game()->Metadata().SetLastPatch(value); break; }
+    case MenuItemType::MetadataSoftpatching: { assert(item.Context().HasGame() && "No game context"); item.Context().Game()->Metadata().SetLastPatch(value); mSystemManager.UpdateSystemsOnGameChange(item.Context().Game(), MetadataType::LastPatch, false); break; }
+    case MenuItemType::SoftpatchingSelectPatch: { assert(item.Context().HasGame() && "No game context"); item.Context().Game()->Metadata().SetLastPatch(value); break; }
     default:
       mWindow.displayMessage("[MenuProcessor] Unprocessed id " + MenuConverters::ItemToString((MenuItemType)id) + " in MenuSingleChanged<Path> !");
   }
@@ -2278,7 +2335,7 @@ void MenuProvider::MenuRatingMoved(ItemRating& item, int id, float value)
 {
   switch((MenuItemType)id)
   {
-    case MenuItemType::MetadataRating: { item.Context().Game()->Metadata().SetRating(value); mSystemManager.UpdateSystemsOnGameChange(item.Context().Game(), MetadataType::Rating, false); break; }
+    case MenuItemType::MetadataRating: { assert(item.Context().HasGame() && "No game context"); item.Context().Game()->Metadata().SetRating(value); mSystemManager.UpdateSystemsOnGameChange(item.Context().Game(), MetadataType::Rating, false); break; }
     default:
       mWindow.displayMessage("[MenuProcessor] Unprocessed id " + MenuConverters::ItemToString((MenuItemType)id) + " in MenuRatingMoved !");
   }
@@ -2289,14 +2346,13 @@ void MenuProvider::MenuSingleChanged(ItemSelectorBase<GameGenres>& item, int id,
   (void)index;
   switch((MenuItemType)id)
   {
-    case MenuItemType::MetadataGenre: { item.Context().Game()->Metadata().SetGenreId(value); mSystemManager.UpdateSystemsOnGameChange(item.Context().Game(), MetadataType::GenreId, false); break; }
+    case MenuItemType::MetadataGenre: { assert(item.Context().HasGame() && "No game context"); item.Context().Game()->Metadata().SetGenreId(value); mSystemManager.UpdateSystemsOnGameChange(item.Context().Game(), MetadataType::GenreId, false); break; }
     default:
       mWindow.displayMessage("[MenuProcessor] Unprocessed id " + MenuConverters::ItemToString((MenuItemType)id) + " in MenuSingleChanged<GameGenres> !");
   }
 }
 
-void
-MenuProvider::MenuMultiChanged(const ItemSelectorBase<Path>& item, int id, int index, const std::vector<Path>& value)
+void MenuProvider::MenuMultiChanged(const ItemSelectorBase<Path>& item, int id, int index, const std::vector<Path>& value)
 {
   (void)index;
   (void)value;
@@ -2309,6 +2365,20 @@ MenuProvider::MenuMultiChanged(const ItemSelectorBase<Path>& item, int id, int i
     case MenuItemType::DeleteSelectFileSaves: break;
     default:
       mWindow.displayMessage("[MenuProcessor] Unprocessed id " + MenuConverters::ItemToString((MenuItemType)id) + " in MenuMultiChanged<Path> !");
+  }
+}
+
+void MenuProvider::MenuSingleChanged(ItemSelectorBase<int>& item, int id, int index, const int& value)
+{
+  (void)item;
+  (void)index;
+  switch((MenuItemType)id)
+  {
+    case MenuItemType::NetplayUsePassword: { mConf.SetNetplayPasswordClient(value); break; }
+    case MenuItemType::NetplaySelectPlayerPassword: { mConf.SetNetplayPasswordUseForPlayer(value).Save(); break; }
+    case MenuItemType::NetplaySelectViewerPassword: { mConf.SetNetplayPasswordUseForViewer(value).Save(); break; }
+    default:
+      mWindow.displayMessage("[MenuProcessor] Unprocessed id " + MenuConverters::ItemToString((MenuItemType)id) + " in MenuSingleChanged<int> !");
   }
 
 }

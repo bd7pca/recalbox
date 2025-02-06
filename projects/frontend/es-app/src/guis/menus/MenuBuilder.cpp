@@ -16,6 +16,7 @@
 #include "guis/menus/tasks/MenuTaskRefreshAudioOutputs.h"
 #include "guis/menus/tasks/MenuTaskSynchronizeVolumes.h"
 #include "systems/DownloaderManager.h"
+#include "netplay/DefaultPasswords.h"
 #include <guis/menus/base/ItemText.h>
 #include <guis/menus/base/ItemSelector.h>
 #include <guis/menus/base/ItemSlider.h>
@@ -655,6 +656,19 @@ void MenuBuilder::AddItem(const ItemDefinition& item)
     case MenuItemType::SoftpatchingRunOriginal: { AddAction(item, _("RUN"), true, defaultGrayed); break; }
     case MenuItemType::SoftpatchingRunPatched: { AddAction(item, _("RUN"), true, defaultGrayed); break; }
     case MenuItemType::SoftpatchingSelectPatch: { AddList<Path>(item, mProvider.GetPatchesEntries(*Context().Game()), Context().Game()->Metadata().LastPatch(), Path::Empty, defaultGrayed); break; }
+    case MenuItemType::NetplayPassword:
+    {
+      for(int i = 0; i < DefaultPasswords::sPasswordCount; i++)
+        AddEditor(item, ({ String pwd = mConf.GetNetplayPasswords(i); pwd.empty() ? DefaultPasswords::sDefaultPassword[i] : pwd; }), false, defaultGrayed, true)->MergeContext(InheritableContext(i));
+      break;
+    }
+    case MenuItemType::NetplayStart: { AddAction(item, "START", true, defaultGrayed); break; }
+    case MenuItemType::NetplaySelectPlayerPassword: { AddList<int>(item, mProvider.GetNetplayPasswords(), mConf.GetNetplayPasswordLastForPlayer(), -1, defaultGrayed); break; }
+    case MenuItemType::NetplaySelectViewerPassword: { AddList<int>(item, mProvider.GetNetplayPasswords(), mConf.GetNetplayPasswordLastForViewer(), -1, defaultGrayed); break; }
+    case MenuItemType::NetplayCancel: { AddAction(item, "CANCEL", false, defaultGrayed); break; }
+    case MenuItemType::NetplayJoinAsPlayer: { AddAction(item, "JOIN", true, defaultGrayed); break; }
+    case MenuItemType::NetplayJoinAsViewer: { AddAction(item, "WATCH", true, defaultGrayed); break; }
+    case MenuItemType::NetplayUsePassword: { AddList<int>(item, mProvider.GetNetplayPasswords(), mConf.GetNetplayPasswordClient(), -1, defaultGrayed); break; }
     case MenuItemType::_Error_:
     default: { LOG(LogFatal) << "[MenuProvider] Cannot create menu item: " << MenuConverters::ItemToString(item.Type()); break; }
   }
@@ -769,9 +783,12 @@ String MenuBuilder::Extend(const InheritableContext& context, const String& rawT
 {
   static String systemName("{SYSTEM.NAME}");
   static String gameName("{GAME.NAME}");
+  static String index("{INDEX}");
   static String unknownSystem("<No system available>");
   static String unknownGame("<No game available>");
-  return String(rawText).Replace(systemName, context.HasSystem() ? context.System()->Descriptor().FullName() : unknownSystem).Replace(gameName, context.HasGame() ? context.Game()->Name() : unknownGame);
+  return String(rawText).Replace(systemName, context.HasSystem() ? context.System()->Descriptor().FullName() : unknownSystem)
+                         .Replace(gameName, context.HasGame() ? context.Game()->Name() : unknownGame)
+                         .Replace(index, String(context.Index()));
 }
 
 template<class T>
