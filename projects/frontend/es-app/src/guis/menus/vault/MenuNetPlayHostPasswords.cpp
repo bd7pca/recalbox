@@ -1,6 +1,6 @@
-#include "guis/menus/MenuNetPlayHostPasswords.h"
-#include <guis/menus/MenuNetPlayEditPasswords.h>
-#include <views/ViewController.h>
+#include "MenuNetPlayHostPasswords.h"
+#include "MenuNetPlayEditPasswords.h"
+#include "views/ViewController.h"
 
 MenuNetPlayHostPasswords::MenuNetPlayHostPasswords(WindowManager& window, FileData& game)
   : Menu(window, InheritableContext(), _("GAME PROTECTION"))

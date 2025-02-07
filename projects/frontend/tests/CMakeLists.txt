@@ -5,7 +5,7 @@ file(GLOB GOOGLETEST_SOURCES googletest/src/gtest-all.cc)
 file(GLOB_RECURSE TESTS_SOURCES tests/*.cpp)
 
 # Tested code & dependencies
-file(GLOB_RECURSE TESTED_PATH ../es-app/src/games/classifications/*.cpp ../es-core/src/utils/*.cpp ../es-core/src/RootFolders.cpp)
+file(GLOB_RECURSE TESTED_PATH ../es-app/src/games/classifications/*.cpp ../es-core/src/utils/*.cpp ../es-core/src/RootFolders.cpp ../external/7zip/*.c)
 # All tested code
 set(ALL_TESTED_SOURCES ${TESTED_PATH})
 
@@ -17,6 +17,7 @@ include_directories(
         ${SDL2_INCLUDE_DIR}
         ../es-core/src
         ../es-app/src
+        ../external
         googletest/include
         googletest
 )

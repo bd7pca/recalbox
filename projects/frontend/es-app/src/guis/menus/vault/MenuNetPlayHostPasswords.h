@@ -1,9 +1,9 @@
 #pragma once
 
 #include "guis/Gui.h"
-#include <guis/menus/base/Menu.h>
-#include <netplay/DefaultPasswords.h>
-#include <games/FileData.h>
+#include "guis/menus/base/Menu.h"
+#include "netplay/DefaultPasswords.h"
+#include "games/FileData.h"
 
 template<typename T>
 class OptionListComponent;

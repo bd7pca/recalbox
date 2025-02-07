@@ -1,7 +1,7 @@
-#include <guis/menus/MenuNetPlayClientPasswords.h>
-#include <emulators/run/NetPlayData.h>
-#include <guis/menus/MenuNetPlayEditPasswords.h>
-#include <views/ViewController.h>
+#include "MenuNetPlayClientPasswords.h"
+#include "emulators/run/NetPlayData.h"
+#include "MenuNetPlayEditPasswords.h"
+#include "views/ViewController.h"
 
 MenuNetPlayClientPasswords::MenuNetPlayClientPasswords(WindowManager& window, LobbyGame& lobby)
   : Menu(window, InheritableContext(), _("JOIN NETPLAY GAME")),

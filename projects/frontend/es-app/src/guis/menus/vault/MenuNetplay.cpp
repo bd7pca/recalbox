@@ -9,7 +9,7 @@
 #include "guis/MenuMessages.h"
 #include "utils/locale/LocaleHelper.h"
 #include "systems/SystemManager.h"
-#include "guis/menus/MenuNetPlayEditPasswords.h"
+#include "MenuNetPlayEditPasswords.h"
 #include "guis/GuiArcadeVirtualKeyboard.h"
 #include "guis/GuiHashStart.h"
 #include "guis/GuiMsgBox.h"

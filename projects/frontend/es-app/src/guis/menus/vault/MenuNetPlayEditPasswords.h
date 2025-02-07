@@ -1,6 +1,6 @@
 #pragma once
 
-#include <netplay/DefaultPasswords.h>
+#include "netplay/DefaultPasswords.h"
 #include "guis/menus/base/Menu.h"
 
 class MenuNetPlayEditPasswords : public Menu

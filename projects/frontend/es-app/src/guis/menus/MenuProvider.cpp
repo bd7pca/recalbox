@@ -1612,6 +1612,7 @@ void MenuProvider::MenuActionTriggered(ItemAction& item, int id)
                             password, password, (MenuItemType) id == MenuItemType::NetplayJoinAsViewer);
         ViewController::Instance().Launch(lobbyGame.mGame, data, Vector3f(), !ViewController::Instance().IsInVirtualSystem());
       }
+      break;
     }
     default:
       mWindow.displayMessage("[MenuProcessor] Unprocessed id " + MenuConverters::ItemToString((MenuItemType)id) + " in MenuActionTriggered !");

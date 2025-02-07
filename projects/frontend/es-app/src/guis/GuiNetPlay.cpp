@@ -8,7 +8,7 @@
 #include "components/TextComponent.h"
 #include "components/ButtonComponent.h"
 #include "components/MenuComponent.h"
-#include <guis/menus/MenuNetPlayClientPasswords.h>
+#include "guis/menus/vault/MenuNetPlayClientPasswords.h"
 #include "RootFolders.h"
 #include "guis/menus/MenuProvider.h"
 #include <netplay/NetPlayThread.h>

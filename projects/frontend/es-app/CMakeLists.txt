@@ -8,6 +8,9 @@ file(GLOB_RECURSE ES_SOURCES src/*.cpp src/*.c)
 list(FILTER ES_SOURCES EXCLUDE REGEX ".+/paho/.*")
 list(FILTER ES_HEADERS EXCLUDE REGEX ".+/paho/.*")
 
+# Filter out vaults
+list(FILTER ES_HEADERS EXCLUDE REGEX ".+/vault/.*")
+
 # Add paho library manually
 list(APPEND ES_SOURCES
         # Paho C
