@@ -7,15 +7,6 @@
 #include "guis/menus/base/ISelectorChanged.h"
 #include "guis/menus/base/ISwitchChanged.h"
 
-//! Theme name + path
-struct ThemeSpec
-{
-  String Name;
-  Path FolderPath;
-
-  bool operator==(const ThemeSpec& right) const { return Name == right.Name && FolderPath == right.FolderPath; }
-};
-
 class MenuThemeOptions : public Menu
                           , private ISwitchChanged
                           , private ISingleSelectorChanged<String>

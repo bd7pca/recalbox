@@ -1,8 +1,6 @@
 #include "views/gamelist/ISimpleGameListView.h"
 #include <systems/SystemManager.h>
 #include <guis/GuiControlHints.h>
-#include "guis/menus/vault/MenuNetPlayHostPasswords.h"
-#include "guis/menus/vault/MenuGamelistOptions.h"
 #include "views/ViewController.h"
 #include "RotationManager.h"
 #include "views/MenuFilter.h"

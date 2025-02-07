@@ -8,7 +8,6 @@
 #include "animations/MoveCameraAnimation.h"
 #include "animations/LambdaAnimation.h"
 
-#include "guis/menus/vault/MenuSoftpatchingLauncher.h"
 #include "RotationManager.h"
 #include "guis/GuiSaveStates.h"
 #include "guis/menus/FastMenuList.h"

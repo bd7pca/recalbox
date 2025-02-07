@@ -9,9 +9,9 @@
 #include "MenuDefinition.h"
 #include "ResolutionAdapter.h"
 #include "guis/GuiWaitLongExecution.h"
-#include "guis/menus/vault/MenuThemeOptions.h"
 #include "usernotifications/NotificationManager.h"
 #include "guis/GuiScraperSingleGameRun.h"
+#include "themes/ThemeSpec.h"
 #include <systems/SystemManager.h>
 #include <hardware/devices/storage/StorageDevices.h>
 #include <scraping/scrapers/ScrapingMethod.h>
