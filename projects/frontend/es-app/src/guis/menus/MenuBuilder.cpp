@@ -11,7 +11,6 @@
 #include "guis/menus/tasks/MenuTaskRefreshConnection.h"
 #include "guis/menus/tasks/MenuTaskRefreshIp.h"
 #include "guis/menus/tasks/MenuTaskRefreshSsid.h"
-#include "guis/menus/vault/MenuThemeOptions.h"
 #include "games/GameFilesUtils.h"
 #include "guis/menus/tasks/MenuTaskRefreshAudioOutputs.h"
 #include "guis/menus/tasks/MenuTaskSynchronizeVolumes.h"

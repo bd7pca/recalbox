@@ -6,7 +6,6 @@
 #include <guis/GuiNetPlay.h>
 #include <systems/SystemManager.h>
 #include <usernotifications/NotificationManager.h>
-#include "guis/menus/vault/MenuMain.h"
 #include "audio/AudioManager.h"
 #include <guis/GuiSearch.h>
 #include <emulators/run/GameRunner.h>
