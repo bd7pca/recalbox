@@ -10,7 +10,7 @@
 #include "GuiSearch.h"
 #include "views/MenuFilter.h"
 #include "guis/menus/MenuProvider.h"
-#include <guis/menus/MenuNetPlayHostPasswords.h>
+#include "guis/menus/vault/MenuNetPlayHostPasswords.h"
 #include <VideoEngine.h>
 
 #define BUTTON_GRID_VERT_PADDING Renderer::Instance().DisplayHeightAsFloat() * 0.025f

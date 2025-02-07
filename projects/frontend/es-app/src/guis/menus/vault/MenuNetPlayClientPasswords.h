@@ -1,8 +1,8 @@
 #pragma once
 
 #include "guis/Gui.h"
-#include <guis/GuiNetPlay.h>
-#include <guis/menus/base/Menu.h>
+#include "guis/GuiNetPlay.h"
+#include "guis/menus/base/Menu.h"
 
 class MenuNetPlayClientPasswords : public Menu
                                 , private ISingleSelectorChanged<int>

@@ -1,5 +1,5 @@
-#include <RecalboxConf.h>
-#include "guis/menus/MenuNetPlayEditPasswords.h"
+#include "RecalboxConf.h"
+#include "MenuNetPlayEditPasswords.h"
 
 MenuNetPlayEditPasswords::MenuNetPlayEditPasswords(WindowManager& window)
   : Menu(window, InheritableContext(), _("PREDEFINED PASSWORDS"))
