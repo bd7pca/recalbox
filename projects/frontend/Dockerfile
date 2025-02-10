@@ -15,7 +15,7 @@ RUN mv ./tests/tests/test_messaging.cpp ./tests/tests/test_messaging.ignore
 
 RUN cmake -DPISTACHE_BUILD_TESTS=false -DPISTACHE_BUILD_EXAMPLES=false .
 
-RUN (test -x "RB_VERSION" && echo ok || true ) && make -j8
+RUN (test -x "RB_VERSION" && echo ok || true ) && make -j$(nproc)
 
 RUN ./emulationstation_test --gtest_output="xml:report.xml"
 
