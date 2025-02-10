@@ -1883,11 +1883,9 @@ void MenuProvider::MenuSingleChanged(ItemSelectorBase<String>& item, int id, int
       break;
     }
     case MenuItemType::MetadataRatio: { assert(item.Context().HasGame() && "No game context"); item.Context().Game()->Metadata().SetRatio(value); mSystemManager.UpdateSystemsOnGameChange(item.Context().Game(), MetadataType::Ratio, false); break; }
-=======
     case MenuItemType::VPBackglassResolution: mConf.SetPinballBackglassResolution(value).Save(); break;
     case MenuItemType::VPBackglassScreen: mConf.SetPinballBackglassScreen(value).Save(); break;
     case MenuItemType::VPProfile: mConf.SetPinballProfile(value).Save(); break;
->>>>>>> 5af95ff54a (feat: add visual pinball standalone)
     default:
       mWindow.displayMessage("[MenuProcessor] Unprocessed id " + MenuConverters::ItemToString((MenuItemType)id) + " in MenuSingleChanged<String> !");
   }

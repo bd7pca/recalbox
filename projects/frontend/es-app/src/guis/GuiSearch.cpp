@@ -336,6 +336,7 @@ void GuiSearch::PopulateGrid(const String& search)
   if (mList)
     mList->clear();
 
+
   if (search.length()>2)
   {
     if (mForcedOptions)

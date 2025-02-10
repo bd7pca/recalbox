@@ -1469,8 +1469,8 @@ HashMap<String, String> RequestHandlerTools::GetUpdateTypeEntries()
     { "patron", "Patron" },
 
     #if defined(BETA) || defined(DEBUG)
-      sUpdateTypes.insert_unique({ "alpha", "Alpha" }),
-      sUpdateTypes.insert_unique({ "jamma", "Jamma" }),
+      { "alpha", "Alpha" },
+      { "jamma", "Jamma" },
     #endif
   });
 

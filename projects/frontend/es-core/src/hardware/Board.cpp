@@ -87,7 +87,7 @@ IBoardInterface* Board::GetBoardInterface(HardwareMessageSender& messageSender)
     case BoardType::Pi500:
     {
       { LOG(LogInfo) << "[Hardware] Pi 500 detected."; }
-      return *(new Pi500Board(messageSender));
+      return new Pi500Board(messageSender);
     }
     default: break;
   }

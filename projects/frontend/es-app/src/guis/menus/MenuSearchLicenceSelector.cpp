@@ -44,7 +44,10 @@ void MenuSearchLicenceSelector::MenuActionTriggered(ItemAction& item, int id)
     {
       SearchForcedOptions forcedOptions = SearchForcedOptions(licence,
                                                               FolderData::FastSearchContext::Licences, true);
-      mWindow.pushGui(new GuiSearch(mWindow, mSystemManager, &forcedOptions));
+      SystemData* system = ViewController::Instance().CurrentView() == ViewType::GameList ?
+               ViewController::Instance().CurrentSystem() :
+               nullptr;
+      mWindow.pushGui(new GuiSearch(mWindow, mSystemManager, system, &forcedOptions));
     }
   }
 }
