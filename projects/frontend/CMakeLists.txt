@@ -1,9 +1,6 @@
-cmake_minimum_required(VERSION 3.5)
+cmake_minimum_required(VERSION 2.8)
 
-project(emulationstation-all
-        VERSION 3.0
-        DESCRIPTION "Recalbox frontend, inherited from EmulationStation 2"
-)
+project(emulationstation-all)
 
 #-------------------------------------------------------------------------------
 #set version number
@@ -53,7 +50,6 @@ if(OPENGLES_FOUND AND NOT FORCE_OPENGL)
     set(GLSystem "OpenGL ES")
 elseif(OPENGL_FOUND)
     MESSAGE("OpenGL found ${OPENGL_LIBRARIES}")
-    set(OpenGL_GL_PREFERENCE "LEGACY")
     find_package(OpenGL REQUIRED)
 else()
     MESSAGE(FATAL_ERROR "OpenGL or OpenGLES required!")
@@ -70,7 +66,7 @@ find_package(SDL2 REQUIRED)
 find_package(CURL REQUIRED)
 find_package(PulseAudio REQUIRED)
 find_package(LibLZMA REQUIRED)
-find_package(udev REQUIRED)
+find_package(Udev REQUIRED)
 
 #-------------------------------------------------------------------------------
 #set up compiler flags and excutable names
