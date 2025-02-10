@@ -16,6 +16,12 @@ LIBRETRO_APPLEWIN_DEPENDENCIES = sdl2 sdl2_image minizip-zlib slirp libpcap boos
 LIBRETRO_APPLEWIN_CONF_OPTS  = -DCMAKE_BUILD_TYPE=Release
 LIBRETRO_APPLEWIN_CONF_OPTS += -DBUILD_SA2=ON -DBUILD_LIBRETRO=ON
 
+ifeq ($(BR2_PACKAGE_HAS_LIBGL),y)
+LIBRETRO_APPLEWIN_CONF_OPTS += -DSA2_OPENGL=ON
+else
+LIBRETRO_APPLEWIN_CONF_OPTS += -DSA2_OPENGL=OFF
+endif
+
 define LIBRETRO_APPLEWIN_INSTALL_TARGET_CMDS
 	mkdir -p $(TARGET_DIR)/usr/lib/libretro
 	$(INSTALL) -D $(@D)/buildroot-build/source/frontends/libretro/applewin_libretro.so \
