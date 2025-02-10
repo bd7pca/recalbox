@@ -1,0 +1,28 @@
+From 34183efba0fd33d5e114c4fa953bbc30a6d1f5fa Mon Sep 17 00:00:00 2001
+From: Pit64 <yrigaud@icloud.com>
+Date: Mon, 10 Feb 2025 23:56:08 +0100
+Subject: [PATCH] Fix gcc14 compilation
+
+---
+ src/shared/h/shared/system.h |   4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/src/shared/h/shared/system.h b/src/shared/h/shared/system.h
+index f5f38b3..2d765a0 100644
+--- a/src/shared/h/shared/system.h
++++ b/src/shared/h/shared/system.h
+@@ -289,7 +289,11 @@ int vasprintf(char **buf, const char *fmt, va_list v);
+ //
+ // See https://lwn.net/Articles/612244/
+ #ifndef HAVE_STRLCPY
++#if __GNUC__ >= 14
++extern "C" size_t strlcpy(char *dest, const char *src, size_t size) noexcept;
++#else
+ size_t strlcpy(char *dest, const char *src, size_t size);
++#endif
+ #endif // HAVE_STRLCPY
+ #endif
+ 
+-- 
+2.48.1
+
