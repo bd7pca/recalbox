@@ -33,7 +33,6 @@ define CORSIXTH_INSTALL_TARGET_CMDS
 	cp -R $(@D)/CorsixTH/Bitmap "$(TARGET_DIR)/recalbox/share_init/roms/ports/Theme Hospital/"
 	cp -R $(@D)/CorsixTH/Lua "$(TARGET_DIR)/recalbox/share_init/roms/ports/Theme Hospital/"
 	cp -R $(@D)/CorsixTH/CorsixTH.lua "$(TARGET_DIR)/recalbox/share_init/roms/ports/Theme Hospital/"
-	cp -R $(BR2_EXTERNAL_RECALBOX_PATH)/package/corsixth/config.txt $(TARGET_DIR)/recalbox/share_init/system/configs/corsixth
 endef
 
 $(eval $(cmake-package))
