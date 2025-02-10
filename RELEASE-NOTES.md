@@ -6,6 +6,29 @@ as release notes for end user on a Recalbox upgrade.
 
 ## Version 10.0-alpha-15
 - Add libretro-b2 for BBC Micro system
+- Add AppleWin libretro core in Apple II system
+- Add new gamelist decoration on the right side: support number (tapes, disks and discs)
+- Add extension check when launching games to prevent running emulators on incompatible file extensions
+- Add option to enable/disable adding/removing favorites with Y button in various places (enabled by default)
+- Add a way to reset all emulator (& only emulator) settings (advanced options)
+- Fix bios scanner slowing down startup when running on large files
+- Gamelist menu, netplays menus & softpatching menu migrated to new menus
+- bios amiga déplacés dans bios/amiga/bios
+- correctifs sur gpicase 2w concernant les inputs (a/b et x/y) et l'activation du webmanager à l'installation
+- ajout du reset factory dans le webmanager
+- listes déroulantes des options du webmanager traduites
+- nouveau bump de lr-dosbox-pure
+- bump de lr-pk68x avec déplacement d'écriture de fichier des bios vers system
+- mise à jour des extensions des systèmes
+- ajout du port corsixth (theme hospital)
+- ajout du port julius (caesar 3)
+- ajout du port openlara (tomb raider)
+- Fix lr-parallel-n64 pour pi5
+- Ajout plugin Freebox pour Kodi
+- ST-V fonctionnel
+- Fix des highscore sur Mame
+- Ajout du core hatariB
+- Add viku auto blitter config for fbneo
 
 ## Version 10.0-alpha-14
 
