@@ -31,14 +31,21 @@ ItemBase& ItemBase::ReplaceParameters()
 {
   static String systemName("{SYSTEM.NAME}");
   static String gameName("{GAME.NAME}");
+  static String index("{INDEX}");
   static String unknownSystem("<No system available>");
   static String unknownGame("<No game available>");
-  mLabel.Replace(systemName, Context().HasSystem() ? Context().System()->Descriptor().FullName() : unknownSystem).Replace(gameName, Context().HasGame() ? Context().Game()->Name() : unknownGame);
-  mHelp.Replace(systemName, Context().HasSystem() ? Context().System()->Descriptor().FullName() : unknownSystem).Replace(gameName, Context().HasGame() ? Context().Game()->Metadata().Name() : unknownGame);
-  mHelpUnselectable.Replace(systemName, Context().HasSystem() ? Context().System()->Descriptor().FullName() : unknownSystem).Replace(gameName, Context().HasGame() ? Context().Game()->Name() : unknownGame);
+  mLabel.Replace(systemName, Context().HasSystem() ? Context().System()->Descriptor().FullName() : unknownSystem)
+        .Replace(gameName, Context().HasGame() ? Context().Game()->Name() : unknownGame)
+        .Replace(index, String(Context().Index()));
+  mHelp.Replace(systemName, Context().HasSystem() ? Context().System()->Descriptor().FullName() : unknownSystem)
+       .Replace(gameName, Context().HasGame() ? Context().Game()->Metadata().Name() : unknownGame)
+       .Replace(index, String(Context().Index()));
+  mHelpUnselectable.Replace(systemName, Context().HasSystem() ? Context().System()->Descriptor().FullName() : unknownSystem)
+                   .Replace(gameName, Context().HasGame() ? Context().Game()->Name() : unknownGame)
+                   .Replace(index, String(Context().Index()));
   mLabel.UpperCaseUTF8();
-  mHelp.UpperCaseUTF8();
-  mHelpUnselectable.UpperCaseUTF8();
+  //mHelp.UpperCaseUTF8();
+  //mHelpUnselectable.UpperCaseUTF8();
   return *this;
 }
 
@@ -50,8 +57,8 @@ ItemBase& ItemBase::ReplaceParameters(const String& parameter1, bool uppercase)
   if (uppercase)
   {
     mLabel.UpperCaseUTF8();
-    mHelp.UpperCaseUTF8();
-    mHelpUnselectable.UpperCaseUTF8();
+    //mHelp.UpperCaseUTF8();
+    //mHelpUnselectable.UpperCaseUTF8();
   }
   return *this;
 }
@@ -64,8 +71,8 @@ ItemBase& ItemBase::ReplaceParameters(const String& parameter1, const String& pa
   if (uppercase)
   {
     mLabel.UpperCaseUTF8();
-    mHelp.UpperCaseUTF8();
-    mHelpUnselectable.UpperCaseUTF8();
+    //mHelp.UpperCaseUTF8();
+    //mHelpUnselectable.UpperCaseUTF8();
   }
   return *this;
 }
@@ -78,8 +85,8 @@ ItemBase& ItemBase::ReplaceParameters(const String& parameter1, const String& pa
   if (uppercase)
   {
     mLabel.UpperCaseUTF8();
-    mHelp.UpperCaseUTF8();
-    mHelpUnselectable.UpperCaseUTF8();
+    //mHelp.UpperCaseUTF8();
+    //mHelpUnselectable.UpperCaseUTF8();
   }
   return *this;
 }

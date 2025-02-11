@@ -632,6 +632,17 @@ void ViewController::LaunchCheck()
   {
     mCheckFlags |= LaunchCheckFlags::Extension;
     String ext = mGameToLaunch->Metadata().RomFileOnly().Extension().LowerCase();
+    if (emulator.CoreInfo().Extensions().StartsWith("files:"))
+    {
+      String extensions(emulator.CoreInfo().Extensions()); extensions.Remove("files:");
+      String executable = mGameToLaunch->Metadata().RomFileOnly().Filename();
+      if (!extensions.Contains(executable))
+      {
+        String text = (_F(_("The emulator selected to launch {0} does not support file '{1}'. Would you like to run the game anyway, even though there's a high chance it will not work?")) / mGameToLaunch->Name() / executable).ToString();
+        mWindow.pushGui((new GuiMsgBox(mWindow, text, _("YES"), [this] { LaunchCheck(); }, _("NO"), nullptr))->SetDefaultButton(1));
+        return;
+      }
+    }
     if (ext == ".zip")
     {
       ext.Insert(0, ' ').Append(' ');
@@ -644,9 +655,10 @@ void ViewController::LaunchCheck()
         return;
       }
       // Check extension in the zip itself
-      extensions.Remove(".zip").Remove(".7z");
+      extensions.Remove(".zip").Remove(".7z").Trim();
+      if (!extensions.empty()) extensions.Insert(1, ' ').Append(' ');
       Zip zip(mGameToLaunch->RomPath());
-      bool compatible = false;
+      bool compatible = extensions.empty(); // No extension to check == compatible
       for(int i = zip.Count(); --i >= 0;)
         if (extensions.Contains(String(' ').Append(zip.FileName(i).Extension()).Append(' ')))
           compatible = true;
@@ -669,9 +681,10 @@ void ViewController::LaunchCheck()
         return;
       }
       // Check extension in the zip itself
-      extensions.Remove(".zip").Remove(".7z");
+      extensions.Remove(".zip").Remove(".7z").Trim();
+      if (!extensions.empty()) extensions.Insert(1, ' ').Append(' ');
       SevenZipInspector zip(mGameToLaunch->RomPath());
-      bool compatible = false;
+      bool compatible = extensions.empty(); // No extension to check == compatible
       for(int i = zip.AllFiles().size(); --i >= 0;)
         if (String extFile = String(' ').Append(zip.AllFiles()[i].Extension()).Append(' ');
             extensions.Contains(extFile))
@@ -1186,14 +1199,6 @@ void ViewController::ForceGamelistRefresh(SystemData& data)
 {
   if (mGameListViews.contains(&data))
     mGameListViews[&data]->ListRefreshRequired();
-}
-
-void ViewController::ConfigurationFavoritesFirstChanged(const bool& value)
-{
-  (void)value;
-  // Request a list refresh of all gamelist
-  for(auto& list : mGameListViews)
-    list.second->ListRefreshRequired();
 }
 
 void ViewController::ConfigurationArcadeViewEnhancedChanged(const bool& value)

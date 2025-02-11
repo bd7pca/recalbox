@@ -255,11 +255,13 @@ bool GuiSearch::CollectHelpItems(Help& help)
         .Set(Help::Cancel(), _("BACK"))
         .Set(HelpType::R, _("KEYBOARD"));
     if (!mList->isEmpty())
+    {
       help.Set(Help::Valid(), _("LAUNCH"))
           .Set(HelpType::Select, _("GO TO GAME"))
           .Set(HelpType::X, _("NETPLAY"));
-    if (RecalboxConf::Instance().GetEnableEditFavorites())
-      help.Set(HelpType::Y, mSearchResults[mList->getCursor()]->Metadata().Favorite() ? _("Remove from favorite") : _("Favorite"));
+      if (RecalboxConf::Instance().GetEnableEditFavorites())
+        help.Set(HelpType::Y, mSearchResults[mList->getCursor()]->Metadata().Favorite() ? _("Remove from favorite") : _("Favorite"));
+    }
     return true;
   }
   return false;

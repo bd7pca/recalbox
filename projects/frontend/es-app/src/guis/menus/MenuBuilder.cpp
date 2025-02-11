@@ -65,12 +65,18 @@ MenuBuilder::~MenuBuilder()
     RecalboxSystem::MakeBootReadOnly();
   }
 
+  ClearTasks();
+}
+
+void MenuBuilder::ClearTasks()
+{
   // Stop background tasks
   for(IMenuBackgroundTask* task : mTasks)
   {
     task->TaskStop();
     delete task;
   }
+  mTasks.Clear();
 }
 
 void MenuBuilder::RebootPending(WindowManager* window)
@@ -182,7 +188,7 @@ bool MenuBuilder::EvaluateIdentifier(const String& identifier)
     { "storage.hasextradevices", [](MenuBuilder* This) { return This->mProvider.SystemManager().GetMountMonitor().AllMountPoints().size() > 1; } },
     { "state.ispatron"         , [](MenuBuilder* This) { (void)This; return PatronInfo::Instance().IsPatron(); } },
     { "state.isbeta"           , [](MenuBuilder* This) { return This->mBeta; } },
-    { "board.haspowerbutton"   , [](MenuBuilder* This) { (void)This; return Case::CurrentCase().CanShutdownFromMenu(); } },
+    { "board.haspowerbutton"   , [](MenuBuilder* This) { (void)This; return !Case::CurrentCase().CanShutdownFromMenu(); } },
     { "board.ispcboard"        , [](MenuBuilder* This) { (void)This; return Board::Instance().IsPC(); } },
     { "board.ispiboard"        , [](MenuBuilder* This) { (void)This; return Board::Instance().IsPi(); } },
     { "board.ispi02board"      , [](MenuBuilder* This) { (void)This; return ({ BoardType t = Board::Instance().GetBoardType(); t == BoardType::Pi02; }); } },
@@ -199,12 +205,18 @@ bool MenuBuilder::EvaluateIdentifier(const String& identifier)
   IdentifierMethod* method = sMethodTable.try_get(identifier);
   if (method != nullptr) return (*method)(this);
 
-  { LOGT(LogDebug) << "[Theme] Unknown identifier " << identifier << ". False evaluation assumed."; }
+  { LOGT(LogDebug) << "[MenuBuilder] Unknown identifier " << identifier << ". False evaluation assumed."; }
   return false;
 }
 
 void MenuBuilder::BuildMenuItems()
 {
+  // Clear previous items if any
+  mItemsTypes.clear();
+  mItemsLinks.clear();
+  ClearTasks();
+
+  // Create items
   for(const ItemDefinition& item : mDefinition.mItems)
   {
     // Add item
@@ -323,6 +335,8 @@ bool MenuBuilder::AddCustomSubMenu(const ItemDefinition& subMenuItem)
     case MenuContainerType::DeleteOptions:
     case MenuContainerType::DeleteAdvanced:
     case MenuContainerType::SelectSoftpatch:
+    case MenuContainerType::NetplayHost:
+    case MenuContainerType::NetplayClient:
       break;
     case MenuContainerType::_Error_: { LOG(LogFatal) << "[MenuBuilder] Pretty impossible to see this error :)"; }
   }

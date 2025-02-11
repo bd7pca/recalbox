@@ -1756,17 +1756,3 @@ void DetailedGameListView::ReturnedFromGame(FileData* game)
     default: break;
   }
 }
-
-void DetailedGameListView::ConfigurationSystemGamelistDecorationChanged(const SystemData& system,
-                                                                        const RecalboxConf::GamelistDecoration& value)
-{
-  if (&system == &mSystem)
-    mDecorations = value;
-}
-
-void DetailedGameListView::ConfigurationSystemSortChanged(const SystemData& system, const FileSorts::Sorts& value)
-{
-  (void)value;
-  if (&system == &mSystem)
-    ListRefreshRequired();
-}
