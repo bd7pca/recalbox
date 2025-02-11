@@ -182,7 +182,7 @@ bool MenuBuilder::EvaluateIdentifier(const String& identifier)
     { "storage.hasextradevices", [](MenuBuilder* This) { return This->mProvider.SystemManager().GetMountMonitor().AllMountPoints().size() > 1; } },
     { "state.ispatron"         , [](MenuBuilder* This) { (void)This; return PatronInfo::Instance().IsPatron(); } },
     { "state.isbeta"           , [](MenuBuilder* This) { return This->mBeta; } },
-    { "board.haspowerbutton"   , [](MenuBuilder* This) { (void)This; return Case::CurrentCase().CanShutdownFromMenu(); } },
+    { "board.haspowerbutton"   , [](MenuBuilder* This) { (void)This; return !Case::CurrentCase().CanShutdownFromMenu(); } },
     { "board.ispcboard"        , [](MenuBuilder* This) { (void)This; return Board::Instance().IsPC(); } },
     { "board.ispiboard"        , [](MenuBuilder* This) { (void)This; return Board::Instance().IsPi(); } },
     { "board.ispi02board"      , [](MenuBuilder* This) { (void)This; return ({ BoardType t = Board::Instance().GetBoardType(); t == BoardType::Pi02; }); } },
