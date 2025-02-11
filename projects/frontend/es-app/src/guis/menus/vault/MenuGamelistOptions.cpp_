@@ -3,19 +3,6 @@
 #include "guis/GuiDownloader.h"
 #include "views/gamelist/ArcadeGameListView.h"
 #include "guis/menus/vault/MenuArcade.h"
-<<<<<<< HEAD:projects/frontend/es-app/src/guis/menus/vault/MenuGamelistOptions.cpp_
-#include "guis/menus/MenuProvider.h"
-#include "guis/GuiSearch.h"
-#include "MainRunner.h"
-#include "games/GameFilesUtils.h"
-#include "guis/MenuMessages.h"
-#include "guis/GuiMsgBox.h"
-#include "MenuMain.h"
-#include "MenuGamelistGameOptions.h"
-#include "MenuGamelistGameDeleteOptions.h"
-#include "scraping/ScraperSeamless.h"
-#include "guis/menus/base/ItemSubMenu.h"
-=======
 #include "MenuProvider.h"
 #include "MenuSearchLicenceSelector.h"
 #include <guis/GuiSearch.h>
@@ -28,7 +15,6 @@
 #include <guis/menus/MenuGamelistGameDeleteOptions.h>
 #include <scraping/ScraperSeamless.h>
 #include <guis/menus/base/ItemSubMenu.h>
->>>>>>> 7fbaba8088 (feat(frontend): add new aliases and licences metadata):projects/frontend/es-app/src/guis/menus/MenuGamelistOptions.cpp
 
 MenuGamelistOptions::MenuGamelistOptions(WindowManager& window, SystemData& system, SystemManager& systemManager, IArcadeGamelistInterface* arcadeInterface, const IGlobalVariableResolver& resolver)
   :	Menu(window, InheritableContext(), _("OPTIONS"))

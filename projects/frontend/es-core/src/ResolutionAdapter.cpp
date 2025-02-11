@@ -164,7 +164,7 @@ const ResolutionAdapter::ResolutionList& ResolutionAdapter::GetResolutionDetaile
     case BoardType::Pi400:
     case BoardType::Pi5:
     case BoardType::Pi500:
-    case BoardType::UnknownPi:
+    case BoardType::PiUnknown:
     case BoardType::PCx86:
     case BoardType::PCx64:
     case BoardType::RG351V:
