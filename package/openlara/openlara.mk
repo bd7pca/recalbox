@@ -28,7 +28,7 @@ endef
 define OPENLARA_INSTALL_TARGET_CMDS
 	mkdir -p $(TARGET_DIR)/recalbox/share_init/system/configs/openlara
 	mkdir -p "$(TARGET_DIR)/recalbox/share_init/roms/Tombe Raider"
-	mkdir -p $(TARGET_DIR)/recalbox/share/saves/tombraider
+	mkdir -p $(TARGET_DIR)/recalbox/share_init/saves/tombraider
 	$(INSTALL) -m 0755 $(@D)/src/platform/sdl2/openlara $(TARGET_DIR)/usr/bin
 endef
 
