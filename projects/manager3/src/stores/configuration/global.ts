@@ -69,6 +69,10 @@ export const useGlobalStore = defineStore('global', {
       'netplay.nickname': {
         allowedChars: '',
       },
+      'lightgun.luminosity': {
+        lowerValue: 0,
+        higherValue: 3,
+      },
     },
     global: {
       recalboxoverlays: {
@@ -175,6 +179,9 @@ export const useGlobalStore = defineStore('global', {
       },
       rumble: {
         value: false,
+      },
+      'lightgun.luminosity': {
+        value: 0,
       },
     },
   } as GlobalStoreState),

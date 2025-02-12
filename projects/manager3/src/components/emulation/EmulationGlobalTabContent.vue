@@ -437,6 +437,25 @@
           </WrappedSelect>
         </template>
       </FormFragmentContainer>
+      <FormFragmentContainer title="emulation.global.lightgun.title">
+        <template v-slot:content>
+          <WrappedSlider
+            label="emulation.global.lightgun.luminosity.label"
+            :getter="global['lightgun.luminosity']"
+            :setter="globalStore.post"
+            apiKey="lightgun.luminosity"
+            v-if="global['lightgun.luminosity']"
+            :min="0"
+            :max="3"
+            icon="mdi mdi-television-ambient-light"
+            help
+          >
+            <template v-slot:help>
+              {{ $t('emulation.global.lightgun.luminosity.help') }}
+            </template>
+          </WrappedSlider>
+        </template>
+      </FormFragmentContainer>
     </div>
   </div>
 </template>

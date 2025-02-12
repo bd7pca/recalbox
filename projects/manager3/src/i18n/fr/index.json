@@ -1107,6 +1107,13 @@
           "help": "Cette option vous permet de patcher un jeu à la volée, sans modifier vos roms."
         }
       },
+      "lightgun": {
+        "title": "Lightguns",
+        "luminosity": {
+          "label": "Luminosité",
+          "help": "Cette option vous permet de régler la luminosité de votre écran pour les jeux lightguns."
+        }
+      },
       "retroachievements": {
         "title": "Retroachievements",
         "activate": {
