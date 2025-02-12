@@ -17,6 +17,12 @@ class OpenlaraGenerator(Generator):
         This way, any modification is kept across emulator launches
         """
 
+        # Create the config file if it doesn't exist first, avoiding a bug on first play
+        import os
+        if not os.path.exists(recalboxFiles.openlaraControllersFile):
+            with open(recalboxFiles.openlaraControllersFile, 'w') as file:
+                pass
+
         # Generate game controller database
         with open(recalboxFiles.openlaraControllersFile, "w") as f:
             for controller in playersControllers.values():
