@@ -7,12 +7,13 @@
 / {
 	compatible = "brcm,bcm2712";
 	fragment@0 {
-		target = <&gpio>;
+		target = <&rp1_gpio>;
+
 		__overlay__ {
 			irq_gpio_26: irq_gpio_26_conf {
-				brcm,pins = <26>; // GPIO 26
-				brcm,function = <0>; // Input
-				brcm,pull = <2>; // Pull up
+				function = "gpio";
+				pins = "gpio26";
+				bias-pull-up;
 			};
 		};
 	};
@@ -107,6 +108,7 @@
     fragment@51 {
         target = <&i2s_clk_producer>;
         __overlay__ {
+            #sound-dai-cells = <0>;
             pinctrl-names = "default";
             pinctrl-0 = <&rp1_i2s0_jamma>;
             status = "okay";
@@ -114,7 +116,7 @@
     };
 
 
-	fragment@5 {
+	fragment@52 {
 		target = <&sound>;
 		__overlay__ {
 			compatible = "simple-audio-card";
@@ -134,7 +136,7 @@
 		};
 	};
 
-	fragment@6 {
+	fragment@53 {
 		target-path = "/";
 		__overlay__ {
 			codec_out: recalbox_i2s {
@@ -145,21 +147,13 @@
 		};
 	};
 
-	fragment@7 {
-		target = <&i2s_clk_producer>;
-		__overlay__ {
-			#sound-dai-cells = <0>;
-			status = "okay";
-		};
-	};
-
   fragment@8 {
     target = <&i2c1>;
-    __overlay__ {
+    fragi2c: __overlay__ {
       status = "okay";
       pinctrl-names = "default";
       pinctrl-0 = <&rp1_i2c1_10_11>;
-      clock-frequency = <400000>;
+      clock-frequency = <800000>;
       read-timeout-ms = <50>;
 
       jammactrl_0: jammactrl_0@25 {
@@ -191,5 +185,8 @@
 		irq-gpios = <&gpio 26 0>;
       };
     };
+  };
+  __overrides__ {
+	  baudrate = <&fragi2c>, "clock-frequency:0";
   };
 };

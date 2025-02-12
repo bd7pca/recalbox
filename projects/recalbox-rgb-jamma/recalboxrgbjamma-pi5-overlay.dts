@@ -112,12 +112,12 @@
     fragment@51 {
         target = <&i2s_clk_producer>;
         __overlay__ {
+            #sound-dai-cells = <0>;
             pinctrl-names = "default";
             pinctrl-0 = <&rp1_i2s0_jamma>;
             status = "okay";
         };
     };
-
 
 	fragment@5 {
 		target = <&sound>;
@@ -147,14 +147,6 @@
 				compatible = "recalbox_i2s";
 				status = "okay";
 			};
-		};
-	};
-
-	fragment@7 {
-		target = <&i2s_clk_producer>;
-		__overlay__ {
-			#sound-dai-cells = <0>;
-			status = "okay";
 		};
 	};
 

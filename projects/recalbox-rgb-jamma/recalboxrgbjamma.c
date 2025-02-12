@@ -63,6 +63,7 @@
 #define PCA_CHIP_TYPE(x) ((x) &PCA_TYPE_MASK)
 
 #define DEBUG 0
+#define TRACE 0
 
 static const struct i2c_device_id pca953x_id[] = {
     {"recalboxrgbjamma", 16 | PCA953X_TYPE | PCA_INT},
@@ -671,6 +672,12 @@ static struct config {
   bool coin_counter;
 } jamma_config;
 
+
+/* Expander INTERUPS */
+#define EXP_I2CINT1_GPIO 2
+#define EXP_I2CINT2_GPIO 7
+#define EXP_I2CINT3_GPIO 11
+
 static irqreturn_t pca953x_irq_handler(int irq, void *devid) {
 
   struct pca953x_chip *chip = (struct pca953x_chip *) devid;
@@ -689,9 +696,58 @@ static irqreturn_t pca953x_irq_handler(int irq, void *devid) {
   } else if (&chip->gpio_chip == jamma_config.expander) {
     DEBUG &&printk(KERN_INFO
                    "recalboxrgbjamma: IRQ triggered on expander (rrgbj2)\n");
-    process_inputs(NULL);
-  }
 
+    // Read the first register of the expander (I2CINT1 and I2CINT2)
+
+
+//    TODO read only one bank or 3 bits
+//    struct pca953x_chip *chip = gpiochip_get_data(jamma_config.expander);
+//
+//    u8 regaddr = pca953x_recalc_addr(chip, chip->regs->input, 8);
+//    u8 value;
+//    int i, ret;
+//
+//    ret = regmap_bulk_read(chip->regmap, regaddr, &value, 1);
+//    if (ret < 0) {
+//      dev_err(&chip->client->dev, "failed reading register\n");
+//      return ret;
+//    }
+//    //DEBUG && printk(KERN_INFO "recalboxrgbjamma: reg = %d\n", value);
+//
+//
+//    if((value & 0x8) == 0){
+//      //DEBUG && printk(KERN_INFO "recalboxrgbjamma: chip 2 irq\n");
+//      process_inputs(jamma_config.gpio_chip_2);
+//    }
+
+    unsigned long _mask = 0xFFFF;
+    unsigned long _gpio_data = 0x0;
+    bool read = false;
+    if (pca953x_gpio_get_multiple(jamma_config.expander, &_mask, &_gpio_data)) {
+      printk(KERN_INFO "recalboxrgbjamma: unable to read registers on expander for interupts\n");
+    }
+    DEBUG && printk(KERN_INFO "recalboxrgbjamma: expander data = %04X\n", _gpio_data);
+    if ((_gpio_data & (1<<EXP_I2CINT1_GPIO)) == 0){
+      DEBUG && printk(KERN_INFO "recalboxrgbjamma: chip 0 irq\n");
+      process_inputs(jamma_config.gpio_chip_0);
+      read = true;
+    }
+    if ((_gpio_data & (1<<EXP_I2CINT2_GPIO)) == 0){
+      DEBUG && printk(KERN_INFO "recalboxrgbjamma: chip 1 irq\n");
+      process_inputs(jamma_config.gpio_chip_1);
+      read = true;
+
+    }
+    if ((_gpio_data & (1<<EXP_I2CINT3_GPIO)) == 0){
+      DEBUG && printk(KERN_INFO "recalboxrgbjamma: chip 2 irq\n");
+      process_inputs(jamma_config.gpio_chip_2);
+      read = true;
+    }
+    if (!read) {
+      DEBUG && printk(KERN_INFO "recalboxrgbjamma: irq: reading all inputs\n");
+      process_inputs(NULL);
+    }
+  }
   return IRQ_RETVAL(1);
 }
 
@@ -702,9 +758,6 @@ static int pca953x_irq_setup(struct pca953x_chip *chip, int irq_base) {
   DECLARE_BITMAP(irq_stat, MAX_LINE);
   struct gpio_irq_chip *girq;
   int ret;
-
-  printk(KERN_INFO
-         "recalboxrgbjamma: setting IRQ\n");
 
   if (!client->irq)
     return 0;
@@ -736,6 +789,7 @@ static int pca953x_irq_setup(struct pca953x_chip *chip, int irq_base) {
   irq_chip->irq_bus_sync_unlock = pca953x_irq_bus_sync_unlock;
   irq_chip->irq_set_type = pca953x_irq_set_type;
   irq_chip->irq_shutdown = pca953x_irq_shutdown;
+  irq_chip->flags = IRQCHIP_IMMUTABLE;
 
   girq = &chip->gpio_chip.irq;
   girq->chip = irq_chip;
@@ -758,6 +812,8 @@ static int pca953x_irq_setup(struct pca953x_chip *chip, int irq_base) {
     return ret;
   }
 
+  printk(KERN_INFO
+       "recalboxrgbjamma: IRQ SET\n");
   return 0;
 }
 
@@ -789,20 +845,7 @@ out:
   return ret;
 }
 
-/* EXPANDER */
-#define EXP_I2S_FILTER 0
-#define EXP_PI5_I2S 1
-#define EXP_CC_P1 2
-#define EXP_CC_P2 3
-#define EXP_VIDEO_BYPASS 4
-#define EXP_AMP_DISABLE 5
-#define EXP_GAIN1 6
-#define EXP_GAIN0 7
-#define EXP_FAN 8
 
-#define RRGBJ1 0
-#define RRGBJ2 1
-static uint8_t expander[2][9] = {{ 1, 2, -1, -1, 7, 8, 9, 10, 14 }, { 0, 1, 8, 9, 10, 12, 13, 14, 15 }};
 
 /* CONTROLS
  *
@@ -868,9 +911,29 @@ static uint8_t expander[2][9] = {{ 1, 2, -1, -1, 7, 8, 9, 10, 14 }, { 0, 1, 8, 9
  *   I2CINT2        IO0-7  <--- |7       15| ---> IO1-7     FAN
  */
 
-#define EXP_I2CINT1_GPIO 1
-#define EXP_I2CINT2_GPIO 7
-#define EXP_I2CINT3_GPIO 11
+/* EXPANDER */
+#define EXP_I2S_FILTER 0
+#define EXP_PI5_I2S 1
+#define EXP_CC_P1 2
+#define EXP_CC_P2 3
+#define EXP_VIDEO_BYPASS 4
+#define EXP_AMP_DISABLE 5
+#define EXP_GAIN1 6
+#define EXP_GAIN0 7
+#define EXP_FAN 8
+
+#define RRGBJ1 0
+#define RRGBJ2 1
+
+static uint8_t expander[2][9] = {
+    // RGB JAMMA 1
+    // EXP_I2S_FILTER, EXP_PI5_I2S, EXP_CC_P1, EXP_CC_P2, EXP_VIDEO_BYPASS, EXP_AMP_DISABLE, EXP_GAIN1, EXP_GAIN0, EXP_FAN
+    {  1,               2,          -1,        -1,        7,                8,               9,         10,        14      },
+    // RGB JAMMA 2
+    // EXP_I2S_FILTER, EXP_PI5_I2S, EXP_CC_P1, EXP_CC_P2, EXP_VIDEO_BYPASS, EXP_AMP_DISABLE, EXP_GAIN1, EXP_GAIN0, EXP_FAN
+    {  0,              1,           8,         9,         10,               12,              13,        14,        15      }
+};
+
 
 #define MAX_PLAYERS 4
 
@@ -1224,21 +1287,6 @@ static void input_report(u_int64_t *data_chips, long long int *time_ns) {
   }
 
 
-  // Coin conter
-  if(jamma_config.coin_counter && jamma_config.version == RRGBJ2){
-    if(PRESSED(*data_chips, buttons_bits[PLAYER1][JAMMA_BTNS][JAMMA_BTN_COIN])){
-      pca953x_gpio_direction_output(jamma_config.expander, expander[RRGBJ2][EXP_CC_P1], 1);
-      WAIT_SYNC()
-      pca953x_gpio_direction_output(jamma_config.expander, expander[RRGBJ2][EXP_CC_P1], 0);
-    }
-    if(PRESSED(*data_chips, buttons_bits[PLAYER2][JAMMA_BTNS][JAMMA_BTN_COIN])){
-      pca953x_gpio_direction_output(jamma_config.expander, expander[RRGBJ2][EXP_CC_P2], 1);
-      WAIT_SYNC()
-      pca953x_gpio_direction_output(jamma_config.expander, expander[RRGBJ2][EXP_CC_P2], 0);
-    }
-  }
-
-
   for (player = 0; player < jamma_config.player_count; player++) {
     // Only process P1 if start + credit is not running
     if (player > PLAYER1 || should_release_start) {
@@ -1355,28 +1403,44 @@ static int read_gpios_one_chip(u_int64_t *gpio_data, struct gpio_chip *gpio_chip
   return 0;
 }
 
-static u_int64_t gpio_data = 0xFFFFFFFFFFFF;
-
-static int process_inputs(struct gpio_chip *gpio_chip) {
-  u_int64_t debounced_data = 0;
-  u_int64_t gpio_data_chip = 0;
-  long long int time_start = ktime_to_ns(ktime_get_boottime());
-  DEBUG &&printk(KERN_INFO "recalboxrgbjamma: locking mutex\n");
-  mutex_lock(&jamma_config.process_mutex);
-  for (int i = PLAYER1; i < jamma_config.player_count; i++) {
-    if (player_devs[i] == NULL) {
-      printk(KERN_INFO "recalboxrgbjamma: some players are NULL, unable to process inputs\n");
-      mutex_unlock(&jamma_config.process_mutex);
-      return 0;
+static bool meterdone1 = false;
+static bool meterdone2 = false;
+static void manage_coin_meters(u_int64_t *data_chips) {
+  // Coin conter
+  if(jamma_config.coin_counter && jamma_config.version == RRGBJ2){
+    if(PRESSED(*data_chips, buttons_bits[PLAYER1][JAMMA_BTNS][JAMMA_BTN_COIN]) && !meterdone1) {
+      DEBUG && printk(KERN_INFO "recalboxrgbjamma: manage_coin_meters: triggering coin meter P1\n");
+      pca953x_gpio_direction_output(jamma_config.expander, expander[RRGBJ2][EXP_CC_P1], 1);
+      WAIT_SYNC()
+      pca953x_gpio_direction_output(jamma_config.expander, expander[RRGBJ2][EXP_CC_P1], 0);
+      meterdone1 = true;
+    } else {
+      meterdone1 = false;
+    }
+    if(PRESSED(*data_chips, buttons_bits[PLAYER2][JAMMA_BTNS][JAMMA_BTN_COIN]) && !meterdone2) {
+      DEBUG && printk(KERN_INFO "recalboxrgbjamma: manage_coin_meters: triggering coin meter P2\n");
+      pca953x_gpio_direction_output(jamma_config.expander, expander[RRGBJ2][EXP_CC_P2], 1);
+      WAIT_SYNC()
+      pca953x_gpio_direction_output(jamma_config.expander, expander[RRGBJ2][EXP_CC_P2], 0);
+      meterdone1 = true;
+    } else {
+      meterdone2 = false;
     }
   }
+}
+
+
+static u_int64_t gpio_data = 0xFFFFFFFFFFFF;
+
+// No mutex lock in read_inputs
+static int read_inputs(struct gpio_chip *gpio_chip) {
+  u_int64_t gpio_data_chip = 0;
   if (gpio_chip != NULL) {
     if (read_gpios_one_chip(&gpio_data_chip, gpio_chip)) {
-      DEBUG &&printk(KERN_INFO "recalboxrgbjamma: unable to read gpio chip, unlocking mutex\n");
-      mutex_unlock(&jamma_config.process_mutex);
+      printk(KERN_ERR "recalboxrgbjamma: read_inputs: unable to read gpio chip, unlocking mutex\n");
       return -1;
     }
-    DEBUG && printk(KERN_INFO "recalboxrgbjamma: read gpio values on chip : %llu\n", gpio_data_chip);
+    DEBUG && printk(KERN_INFO "recalboxrgbjamma: read_inputs: read gpio values on chip : %llu\n", gpio_data_chip);
     if (gpio_chip == jamma_config.gpio_chip_0) {
       gpio_data = ((gpio_data & 0xFFFFFFFF0000) | gpio_data_chip);
     } else if (gpio_chip == jamma_config.gpio_chip_1) {
@@ -1384,18 +1448,52 @@ static int process_inputs(struct gpio_chip *gpio_chip) {
     } else if (gpio_chip == jamma_config.gpio_chip_2) {
       gpio_data = ((gpio_data & 0x0000FFFFFFFF) | (gpio_data_chip << 32));
     }
-    DEBUG && printk(KERN_INFO "recalboxrgbjamma: gpio_data = %llu\n", gpio_data);
+    DEBUG && printk(KERN_INFO "recalboxrgbjamma: read_inputs: gpio_data = %llu\n", gpio_data);
   } else {
     if (read_gpios(&gpio_data)) {
-      printk(KERN_INFO "recalboxrgbjamma: unable to read gpio chips in batch, unlocking mutext\n");
-      mutex_unlock(&jamma_config.process_mutex);
+      printk(KERN_ERR "recalboxrgbjamma: read_inputs: unable to read gpio chips in batch\n");
       return -1;
     }
+    DEBUG && printk(KERN_INFO "recalboxrgbjamma: read_inputs: gpio_data = %012llX\n", gpio_data);
   }
+  return 0;
+}
+
+static int process_inputs_no_read(struct gpio_chip *gpio_chip) {
+  u_int64_t debounced_data = 0;
+  u_int64_t gpio_data_chip = 0;
+  long long int time_start = ktime_to_ns(ktime_get_boottime());
+  DEBUG &&printk(KERN_INFO "recalboxrgbjamma: process_inputs_no_read: locking mutex\n");
+  mutex_lock(&jamma_config.process_mutex);
+  for (int i = PLAYER1; i < jamma_config.player_count; i++) {
+    if (player_devs[i] == NULL) {
+      printk(KERN_INFO "recalboxrgbjamma: process_inputs_no_read: some players are NULL, unable to process inputs\n");
+      mutex_unlock(&jamma_config.process_mutex);
+      return 0;
+    }
+  }
+  DEBUG && printk(KERN_INFO "recalboxrgbjamma: process_inputs: debounce mutex\n");
   debounce(&gpio_data, &debounced_data, &time_start);
+  DEBUG && printk(KERN_INFO "recalboxrgbjamma: process_inputs: input_report\n");
   input_report(&debounced_data, &time_start);
+  DEBUG && printk(KERN_INFO "recalboxrgbjamma: process_inputs: manage_coin_meters\n");
+  manage_coin_meters(&debounced_data);
+  DEBUG && printk(KERN_INFO "recalboxrgbjamma: process_inputs: unlocking mutex\n");
   mutex_unlock(&jamma_config.process_mutex);
   return 0;
+}
+
+static int process_inputs(struct gpio_chip *gpio_chip) {
+  DEBUG && printk(KERN_INFO "recalboxrgbjamma: process_inputs: read_inputs\n");
+  mutex_lock(&jamma_config.process_mutex);
+  if (read_inputs(gpio_chip) != 0) {
+    printk(KERN_INFO "recalboxrgbjamma: process_inputs: unable to read inputs\n");
+    mutex_unlock(&jamma_config.process_mutex);
+    return -1;
+  }
+  mutex_unlock(&jamma_config.process_mutex);
+  DEBUG && printk(KERN_INFO "recalboxrgbjamma: process_inputs: process_inputs_no_read\n");
+  return process_inputs_no_read(gpio_chip);
 }
 
 static int process_debounce_and_turbo(void *idx) {
@@ -1412,9 +1510,7 @@ static int process_debounce_and_turbo(void *idx) {
       if (lastActionOn[button] != 0) {
         if (time_ns - lastActionOn[button] > (1000000ul * jamma_config.debounce_time_ms)) {
           // This gpio must be debounced
-          DEBUG &&printk(KERN_INFO
-                         "recalboxrgbjamma: debouncing thread: finish debouncing of %d\n",
-                         button);
+          TRACE && printk(KERN_INFO "recalboxrgbjamma: process_debounce_and_turbo: debouncing thread: finish debouncing of %d\n", button);
           must_process_input = 1;
           lastActionOn[button] = 0;
         }
@@ -1444,8 +1540,8 @@ static int process_debounce_and_turbo(void *idx) {
       }
     }
 
-
     if (must_process_input) {
+      DEBUG && printk(KERN_INFO "recalboxrgbjamma: process_debounce_and_turbo: must_process_input -> reading inputs\n");
       process_inputs(NULL);
     }
     usleep_range(2000, 4000);
@@ -1780,20 +1876,13 @@ static int pca953x_probe(struct i2c_client *client) {
       dev_info(&client->dev, "We are on RPi5, switching to i2s\n");
       jamma_config.i2s = true;
     }
-    dev_info(&client->dev, "Setting expander gpio output pins\n");
-    pca953x_gpio_direction_output(&chip->gpio_chip, expander[jamma_config.version][EXP_I2S_FILTER], 0);
-    pca953x_gpio_direction_output(&chip->gpio_chip, expander[jamma_config.version][EXP_PI5_I2S], jamma_config.i2s);
-    pca953x_gpio_direction_output(&chip->gpio_chip, expander[jamma_config.version][EXP_VIDEO_BYPASS], 1);
-    pca953x_gpio_direction_output(&chip->gpio_chip, expander[jamma_config.version][EXP_AMP_DISABLE], 0);
-    pca953x_gpio_direction_output(&chip->gpio_chip, expander[jamma_config.version][EXP_GAIN1], 0);
-    pca953x_gpio_direction_output(&chip->gpio_chip, expander[jamma_config.version][EXP_GAIN0], 0);
-    pca953x_gpio_direction_output(&chip->gpio_chip, expander[jamma_config.version][EXP_FAN], 1);
 
     if(jamma_config.version == RRGBJ2) {
-      dev_info(&client->dev, "Setting expander gpio coin counter pins\n");
+      dev_info(&client->dev, "RECALBOX RGB JAMMA 2\n");
+      dev_info(&client->dev, "Setting expander gpio coin counter pins (gpio %d and %d)\n", expander[jamma_config.version][EXP_CC_P1], expander[jamma_config.version][EXP_CC_P2]);
       pca953x_gpio_direction_output(&chip->gpio_chip, expander[jamma_config.version][EXP_CC_P1], 0);
       pca953x_gpio_direction_output(&chip->gpio_chip, expander[jamma_config.version][EXP_CC_P2], 0);
-      dev_info(&client->dev, "Setting expander interupts\n");
+      dev_info(&client->dev, "Setting expander interupts (gpios %d, %d and %d)\n", EXP_I2CINT1_GPIO, EXP_I2CINT2_GPIO, EXP_I2CINT3_GPIO);
       if (pca953x_gpio_direction_input(&chip->gpio_chip, EXP_I2CINT1_GPIO) != 0)
         dev_err(&client->dev, "cannot set input for gpio EXP_I2CINT1_GPIO\n");
       if (pca953x_gpio_direction_input(&chip->gpio_chip, EXP_I2CINT2_GPIO) != 0)
@@ -1801,7 +1890,21 @@ static int pca953x_probe(struct i2c_client *client) {
       if (pca953x_gpio_direction_input(&chip->gpio_chip, EXP_I2CINT3_GPIO) != 0)
         dev_err(&client->dev, "cannot set input for gpio EXP_I2CINT3_GPIO\n");
     }
-    //pca953x_gpio_direction_output(&chip->gpio_chip, EXP_EXTRA1, 1);
+    dev_info(&client->dev, "Setting expander gpio output pins\n");
+    dev_info(&client->dev, "Setting EXP_I2S_FILTER on gpio %d to 0\n", expander[jamma_config.version][EXP_I2S_FILTER]);
+    pca953x_gpio_direction_output(&chip->gpio_chip, expander[jamma_config.version][EXP_I2S_FILTER], 0);
+    dev_info(&client->dev, "Setting EXP_PI5_I2S on gpio %d to %d\n", expander[jamma_config.version][EXP_PI5_I2S], jamma_config.i2s);
+    pca953x_gpio_direction_output(&chip->gpio_chip, expander[jamma_config.version][EXP_PI5_I2S], jamma_config.i2s);
+    dev_info(&client->dev, "Setting EXP_VIDEO_BYPASS on gpio %d to 1\n", expander[jamma_config.version][EXP_VIDEO_BYPASS]);
+    pca953x_gpio_direction_output(&chip->gpio_chip, expander[jamma_config.version][EXP_VIDEO_BYPASS], 1);
+    dev_info(&client->dev, "Setting EXP_AMP_DISABLE on gpio %d to 0\n", expander[jamma_config.version][EXP_AMP_DISABLE]);
+    pca953x_gpio_direction_output(&chip->gpio_chip, expander[jamma_config.version][EXP_AMP_DISABLE], 0);
+    dev_info(&client->dev, "Setting EXP_GAIN1 on gpio %d to 0\n", expander[jamma_config.version][EXP_GAIN1]);
+    pca953x_gpio_direction_output(&chip->gpio_chip, expander[jamma_config.version][EXP_GAIN1], 0);
+    dev_info(&client->dev, "Setting EXP_GAIN0 on gpio %d to 0\n", expander[jamma_config.version][EXP_GAIN0]);
+    pca953x_gpio_direction_output(&chip->gpio_chip, expander[jamma_config.version][EXP_GAIN0], 0);
+    dev_info(&client->dev, "Setting EXP_FAN on gpio %d to 1\n", expander[jamma_config.version][EXP_FAN]);
+    pca953x_gpio_direction_output(&chip->gpio_chip, expander[jamma_config.version][EXP_FAN], 1);
   } else {
     // We are a on control chip
     for (gpio_idx = 0; gpio_idx < 16; gpio_idx++) {
@@ -1894,6 +1997,14 @@ static int pca953x_probe(struct i2c_client *client) {
       return -1;
     }
   }
+  if (jamma_config.version == RRGBJ2) {
+    // Read once to reset interupts
+    printk(KERN_INFO "recalboxrgbjamma: reseting interupts on expander\n");
+    unsigned long gpio_values0 = 0xFFFF;
+    pca953x_gpio_get_multiple(jamma_config.expander, &mask, &gpio_values0);
+  }
+
+
   return 0;
 
 err_exit:
