@@ -74,7 +74,7 @@ endef
 define LIBRETRO_MAME0258_INSTALL_TARGET_CMDS
 	$(call InstallArcadeFiles,libretro,mame0258,$(LIBRETRO_MAME0258_VERSION))
 	$(INSTALL) -D $(@D)/mamearcade_libretro.so \
-		$(TARGET_DIR)/usr/lib/libretro/mame_libretro.so
+		$(TARGET_DIR)/usr/lib/libretro/mame0258_libretro.so
 	mkdir -p $(TARGET_DIR)/recalbox/share_upgrade/bios/mame/samples
 endef
 
