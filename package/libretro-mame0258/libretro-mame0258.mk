@@ -68,11 +68,11 @@ LIBRETRO_MAME0258_OPTS += RANLIB="$(TARGET_RANLIB)" AR="$(TARGET_AR)"
 define LIBRETRO_MAME0258_BUILD_CMDS
 	mkdir -p $(@D)/build/gmake/libretro/obj/x64/libretro/src/osd/retro
 	mkdir -p $(@D)/3rdparty/genie/build/gmake.linux/obj/Release/src/host
-	$(MAKE) -C $(@D)/ -f makefile $(LIBRETRO_MAME0258_OPTS)
+	$(MAKE) -j2 -C $(@D)/ -f makefile $(LIBRETRO_MAME0258_OPTS)
 endef
 
 define LIBRETRO_MAME0258_INSTALL_TARGET_CMDS
-	$(call InstallArcadeFiles,libretro,mame,$(LIBRETRO_MAME0258_VERSION))
+	$(call InstallArcadeFiles,libretro,mame0258,$(LIBRETRO_MAME0258_VERSION))
 	$(INSTALL) -D $(@D)/mamearcade_libretro.so \
 		$(TARGET_DIR)/usr/lib/libretro/mame_libretro.so
 	mkdir -p $(TARGET_DIR)/recalbox/share_upgrade/bios/mame/samples
