@@ -23,16 +23,15 @@ SimpleTokenizer::Type SimpleTokenizer::Next()
     case '&': mToken.Assign(c); return mType = Type::And;
     case '|': mToken.Assign(c); return mType = Type::Or;
     case 'a'...'z':
-    case 'A'...'Z':
     {
       while(mIndex < (int)mString.size())
         if (c = mString[mIndex]; (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || (c == '.')) mIndex++;
         else break;
       mToken.Assign(mString, previousIndex, mIndex - previousIndex);
-      if (mToken == "or" ) return  Type::Or;
-      if (mToken == "and") return  Type::And;
-      if (mToken == "not") return  Type::Not;
-      return Type::Identifier;
+      return mType = (mToken == "or" ? Type::Or :
+                      mToken == "and" ? Type::And :
+                      mToken == "not" ? Type::Not :
+                      Type::Identifier);
     }
     default: break;
   }
