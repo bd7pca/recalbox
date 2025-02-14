@@ -365,7 +365,7 @@
         -->
 		<menu id="EditGame" caption="EDIT GAME {GAME.NAME}" altCaptionIf="game.isfolder;EDIT FOLDER {GAME.NAME}" grayedif="game.isreadonly" help="Show options related to {GAME.NAME} and allow editing game metadata." grayedHelp="You cannot edit this game because it is a pre-installed game or it is stored on a read-only device" >
 			<item id="MetadataSetEmulator" caption="RUN WITH" if="game.isgame" help="Select the emulator to use to run {GAME.NAME}" />
-			<item id="MetadataSoftpatching" caption="SET PATCH" if="game.isgame" grayedif="!game.hassoftpatch || !game.hassoftpatchcore" help="Select patch to use when running an emulator supporting softpatching." grayedHelp="The emulator selected to run this game is not supporting softpatching." />
+			<item id="MetadataSoftpatching" caption="SET PATCH" if="game.isgame" grayedif="!game.hassoftpatch or !game.hassoftpatchcore" help="Select patch to use when running an emulator supporting softpatching." grayedHelp="The emulator selected to run this game is not supporting softpatching." />
 			<item id="MetadataRatio" caption="Ratio" if="game.isgame" help="The game ratio is the ratio between image width and image height. Use AUTO to let the emulator choose the original game ratio, that will give you the best retrogaming experience." />
 			<item id="MetadataName" caption="Name" help="Sets the name of the game or folder." />
 			<item id="MetadataRating" caption="Rating" if="game.isgame" help="Sets the rating of the game." />

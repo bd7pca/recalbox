@@ -1201,14 +1201,6 @@ void ViewController::ForceGamelistRefresh(SystemData& data)
     mGameListViews[&data]->ListRefreshRequired();
 }
 
-void ViewController::ConfigurationFavoritesFirstChanged(const bool& value)
-{
-  (void)value;
-  // Request a list refresh of all gamelist
-  for(auto& list : mGameListViews)
-    list.second->ListRefreshRequired();
-}
-
 void ViewController::ConfigurationArcadeViewEnhancedChanged(const bool& value)
 {
   for(auto& gamelist : mGameListViews)

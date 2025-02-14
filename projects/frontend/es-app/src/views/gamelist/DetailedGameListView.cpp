@@ -1869,32 +1869,19 @@ void DetailedGameListView::ReturnedFromGame(FileData* game)
   }
 }
 
-void DetailedGameListView::ConfigurationSystemGamelistDecorationChanged(const SystemData& system,
-                                                                        const RecalboxConf::GamelistDecoration& value)
-{
-  if (&system == &mSystem)
-    mDecorations = value;
-}
-
-void DetailedGameListView::ConfigurationSystemSortChanged(const SystemData& system, const FileSorts::Sorts& value)
-{
-  (void)value;
-  if (&system == &mSystem)
-    ListRefreshRequired();
-}
 bool DetailedGameListView::IsSortByAlias()
 {
   switch (mSort)
   {
-    case FileSorts::Sorts::AliasAscending:
     case FileSorts::Sorts::AliasDescending:
       return true;
+    case FileSorts::Sorts::AliasAscending:
     case FileSorts::Sorts::PlayCountAscending:
-    case FileSorts::Sorts::PlayCountDescending:
     case FileSorts::Sorts::TotalPlayTimeAscending:
+    case FileSorts::Sorts::PlayCountDescending:
     case FileSorts::Sorts::TotalPlayTimeDescending:
-    case FileSorts::Sorts::LastPlayedAscending:
     case FileSorts::Sorts::LastPlayedDescending:
+    case FileSorts::Sorts::LastPlayedAscending:
     case FileSorts::Sorts::FileNameAscending:
     case FileSorts::Sorts::FileNameDescending:
     case FileSorts::Sorts::SystemAscending:
@@ -1906,8 +1893,8 @@ bool DetailedGameListView::IsSortByAlias()
     case FileSorts::Sorts::DeveloperAscending:
     case FileSorts::Sorts::DeveloperDescending:
     case FileSorts::Sorts::PublisherAscending:
-    case FileSorts::Sorts::PublisherDescending:
     case FileSorts::Sorts::GenreAscending:
+    case FileSorts::Sorts::PublisherDescending:
     case FileSorts::Sorts::GenreDescending:
     case FileSorts::Sorts::ReleaseDateAscending:
     case FileSorts::Sorts::ReleaseDateDescending:

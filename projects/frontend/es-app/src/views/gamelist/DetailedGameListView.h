@@ -19,6 +19,19 @@ class DetailedGameListView : public ISimpleGameListView
                            , private IVideoComponentAction
                            , private RecalboxConf::ISystemGamelistDecorationNotification
                            , private RecalboxConf::ISystemSortNotification
+                           , private RecalboxConf::ISystemRegionFilterNotification
+                           , private RecalboxConf::ISystemFlatFoldersNotification
+                           , private RecalboxConf::IShowOnlyLatestVersionNotification
+                           , private RecalboxConf::IFavoritesOnlyNotification
+                           , private RecalboxConf::IFavoritesFirstNotification
+                           , private RecalboxConf::IShowHiddenNotification
+                           , private RecalboxConf::IHideBoardGamesNotification
+                           , private RecalboxConf::IFilterAdultGamesNotification
+                           , private RecalboxConf::IGlobalHidePreinstalledNotification
+                           , private RecalboxConf::IShowOnly3PlusPlayersNotification
+                           , private RecalboxConf::IShowOnlyYokoGamesNotification
+                           , private RecalboxConf::IShowOnlyTateGamesNotification
+                           , private RecalboxConf::IHideNoGamesNotification
 {
   public:
     DetailedGameListView(WindowManager& window, SystemManager& systemManager, SystemData& system, const IGlobalVariableResolver& resolver, PictogramCaches& pictogramCache);
@@ -322,6 +335,12 @@ class DetailedGameListView : public ISimpleGameListView
     void setRegions(FileData* file);
     void setScrapedFolderInfo(FileData* file);
 
+    /*!
+     * @brief Refresh the list if the given system is this system
+     * @param system System to check against this
+     */
+    void RefreshRequiredIfSelf(const SystemData& system) { if (&mSystem == &system) ListRefreshRequired(); }
+
     //! Get a color or half the color
     static Colors::ColorARGB HalfColor(Colors::ColorARGB c, bool half) { return half ? ((c & 0xFFFFFF00) | ((c >> 1) & 0x7F)) : c; }
 
@@ -518,12 +537,91 @@ class DetailedGameListView : public ISimpleGameListView
      * RecalboxConf::ISystemGamelistDecorationNotification implementation
      */
 
-    void ConfigurationSystemGamelistDecorationChanged(const SystemData& system, const RecalboxConf::GamelistDecoration& value) final;
+    void ConfigurationSystemGamelistDecorationChanged(const SystemData& system, const RecalboxConf::GamelistDecoration& value) final { (void)value; RefreshRequiredIfSelf(system); }
 
     /*
      * RecalboxConf::ISystemSortNotification implementation
      */
 
-    void ConfigurationSystemSortChanged(const SystemData& system, const FileSorts::Sorts& value) final;
+    void ConfigurationSystemSortChanged(const SystemData& system, const FileSorts::Sorts& value) final { (void)value; RefreshRequiredIfSelf(system); }
+
+
+    /*
+     * RecalboxConf::SystemRegionFilterNotify implementation
+     */
+
+    void ConfigurationSystemRegionFilterChanged(const SystemData& system, const Regions::GameRegions& state) final { (void)state; RefreshRequiredIfSelf(system); }
+
+    /*
+     * RecalboxConf::SystemFlatFoldersNotify implementation
+     */
+
+    void ConfigurationSystemFlatFoldersChanged(const SystemData& system, const bool& state) final { (void)state; RefreshRequiredIfSelf(system); }
+
+    /*
+     * RecalboxConf::ShowOnlyLatestVersionNotidy implementation
+     */
+
+    void ConfigurationShowOnlyLatestVersionChanged(const bool& state) final { (void)state; ListRefreshRequired(); }
+
+    /*
+     * RecalboxConf::FavoritesOnlyNotidy implementation
+     */
+
+    void ConfigurationFavoritesOnlyChanged(const bool& state) final { (void)state; ListRefreshRequired(); }
+
+    /*
+     * RecalboxConf::FavoritesFirstConfigurationNotify
+     */
+
+    void ConfigurationFavoritesFirstChanged(const bool& value) final { (void)value; ListRefreshRequired(); }
+
+    /*
+     * RecalboxConf::ShowHiddenConfigurationNotify
+     */
+
+    void ConfigurationShowHiddenChanged(const bool& value) final { (void)value; ListRefreshRequired(); }
+
+    /*
+     * RecalboxConf::HideBoardGamesConfigurationNotify
+     */
+
+    void ConfigurationHideBoardGamesChanged(const bool& value) final { (void)value; ListRefreshRequired(); }
+
+    /*
+     * RecalboxConf::FilterAdultGamesConfigurationNotify
+     */
+
+    void ConfigurationFilterAdultGamesChanged(const bool& value) final { (void)value; ListRefreshRequired(); }
+
+    /*
+     * RecalboxConf::GlobalHidePreinstalledConfigurationNotify
+     */
+
+    void ConfigurationGlobalHidePreinstalledChanged(const bool& value) final { (void)value; ListRefreshRequired(); }
+
+    /*
+     * RecalboxConf::ShowOnly3PlusPlayersConfigurationNotify
+     */
+
+    void ConfigurationShowOnly3PlusPlayersChanged(const bool& value) final { (void)value; ListRefreshRequired(); }
+
+    /*
+     * RecalboxConf::ShowOnly3PlusPlayersConfigurationNotify
+     */
+
+    void ConfigurationShowOnlyYokoGamesChanged(const bool& value) final { (void)value; ListRefreshRequired(); }
+
+    /*
+     * RecalboxConf::ShowOnly3PlusPlayersConfigurationNotify
+     */
+
+    void ConfigurationShowOnlyTateGamesChanged(const bool& value) final { (void)value; ListRefreshRequired(); }
+
+    /*
+     * RecalboxConf::ShowOnly3PlusPlayersConfigurationNotify
+     */
+
+    void ConfigurationHideNoGamesChanged(const bool& value) final { (void)value; ListRefreshRequired(); }
     bool IsSortByAlias();
 };

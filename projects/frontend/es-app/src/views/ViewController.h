@@ -32,7 +32,6 @@ class ViewController : public StaticLifeCycleControler<ViewController>
                      , private Thread
                      , public ISyncMessageReceiver<SlowDataInformation>
                      , public ILongExecution<DelayedSystemOperationData, bool>
-                     , private RecalboxConf::IFavoritesFirstNotification
                      , private RecalboxConf::IArcadeViewEnhancedNotification
 {
   public:
@@ -376,12 +375,6 @@ class ViewController : public StaticLifeCycleControler<ViewController>
 
     //! Receive enf-of-fetch info for the very last system the user is on
     void ReceiveSyncMessage(const SlowDataInformation& data) final;
-
-    /*
-     * RecalboxConf::FavoritesFirstConfigurationNotify
-     */
-
-    void ConfigurationFavoritesFirstChanged(const bool& value) final;
 
     /*
      * RecalboxConf::IArcadeViewEnhancedNotification

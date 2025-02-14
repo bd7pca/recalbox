@@ -199,7 +199,7 @@ bool MenuBuilder::EvaluateIdentifier(const String& identifier)
   IdentifierMethod* method = sMethodTable.try_get(identifier);
   if (method != nullptr) return (*method)(this);
 
-  { LOGT(LogDebug) << "[Theme] Unknown identifier " << identifier << ". False evaluation assumed."; }
+  { LOGT(LogDebug) << "[MenuBuilder] Unknown identifier " << identifier << ". False evaluation assumed."; }
   return false;
 }
 
@@ -324,6 +324,8 @@ bool MenuBuilder::AddCustomSubMenu(const ItemDefinition& subMenuItem)
     case MenuContainerType::DeleteOptions:
     case MenuContainerType::DeleteAdvanced:
     case MenuContainerType::SelectSoftpatch:
+    case MenuContainerType::NetplayHost:
+    case MenuContainerType::NetplayClient:
       break;
     case MenuContainerType::_Error_: { LOG(LogFatal) << "[MenuBuilder] Pretty impossible to see this error :)"; }
   }
