@@ -447,7 +447,7 @@
             v-if="global['lightgun.luminosity']"
             :min="0"
             :max="3"
-            icon="mdi mdi-television-ambient-light"
+            icon="mdi-television-ambient-light"
             help
           >
             <template v-slot:help>
@@ -465,6 +465,7 @@ import WrappedSelect from 'components/ui-kit/WrappedSelect.vue';
 import WrappedMultipleSelect from 'components/ui-kit/WrappedMultipleSelect.vue';
 import WrappedTextInput from 'components/ui-kit/WrappedTextInput.vue';
 import WrappedToggle from 'components/ui-kit/WrappedToggle.vue';
+import WrappedSlider from 'components/ui-kit/WrappedSlider.vue';
 import { useGlobalStore } from 'stores/configuration/global';
 import { useEmulationstationStore } from 'stores/configuration/emulationstation';
 import { storeToRefs } from 'pinia';
