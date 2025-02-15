@@ -378,9 +378,9 @@
 			<header caption="Scraping" />
 			<item id="MetadataScrape" caption="SCRAPE" help="Scrape this game and fill in all metadata at once!" />
 			<header caption="Statistics" />
-			<item id="MetastatPlaytime" caption="TIME PLAYED" help="Show the total time you played this game" />
-			<item id="MetastatPlaycount" caption="PLAY COUNT" help="Show the number of times you played this game" />
-			<item id="MetastatLastplayed" caption="LAST PLAYED" help="Show the last date/time you played this game" />
+			<item id="MetastatPlaytime" caption="TIME PLAYED" if="game.isgame" help="Show the total time you played this game" />
+			<item id="MetastatPlaycount" caption="PLAY COUNT" if="game.isgame" help="Show the number of times you played this game" />
+			<item id="MetastatLastplayed" caption="LAST PLAYED" if="game.isgame" help="Show the last date/time you played this game" />
 		</menu>
 		<item id="DeleteGame" caption="DELETE GAME {GAME.NAME}" altCaptionIf="system.isscreenshots;DELETE THIS SCREENSHOT" grayedif="game.isreadonly or game.isfolder" help="Delete game or screenshot physically on the storage. Allow keeping save, metadata and other related files individually." grayedHelp="You cannot delete this game because it is a pre-installed game or it is stored on a read-only device or it is a folder." />
 		<item id="SetGameToBootOn" caption="BOOT ON THIS GAME" grayedif="!game.isgame or !feature.bootongame" help="This option allows you to select the current game to boot on it directly when you turn on your Recalbox. Don't forget to enable the boot on game option!" grayedHelp="Boot on game is not enabled. To set a game to boot on, enable the appropriate option first." />

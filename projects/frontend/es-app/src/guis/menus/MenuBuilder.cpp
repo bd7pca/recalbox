@@ -65,12 +65,18 @@ MenuBuilder::~MenuBuilder()
     RecalboxSystem::MakeBootReadOnly();
   }
 
+  ClearTasks();
+}
+
+void MenuBuilder::ClearTasks()
+{
   // Stop background tasks
   for(IMenuBackgroundTask* task : mTasks)
   {
     task->TaskStop();
     delete task;
   }
+  mTasks.Clear();
 }
 
 void MenuBuilder::RebootPending(WindowManager* window)
@@ -205,6 +211,12 @@ bool MenuBuilder::EvaluateIdentifier(const String& identifier)
 
 void MenuBuilder::BuildMenuItems()
 {
+  // Clear previous items if any
+  mItemsTypes.clear();
+  mItemsLinks.clear();
+  ClearTasks();
+
+  // Create items
   for(const ItemDefinition& item : mDefinition.mItems)
   {
     // Add item

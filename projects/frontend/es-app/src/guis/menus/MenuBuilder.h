@@ -99,12 +99,15 @@ class MenuBuilder : public Menu
     void AddTask(IMenuBackgroundTask* task) { mTasks.Add(task); }
 
     /*!
-     * @brief Replace special tags in the givent string
+     * @brief Replace special tags in the given string
      * @param context Context from which to get information
      * @param rawText Input text
-     * @return Ouput text with spoecial tags replaced
+     * @return Output text with special tags replaced
      */
     String Extend(const InheritableContext& context, const String& rawText);
+
+    //! Stop & clear tasks
+    void ClearTasks();
 
     /*
      * Component
