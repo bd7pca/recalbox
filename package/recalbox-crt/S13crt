@@ -65,6 +65,7 @@ RRGBDUAL_FORCE_HDMI="/boot/crt/.stamphdmiforced"
 RRGBDUAL_CURRENT_VIDEO_CONFIG="/boot/crt/.currentvideoconfig"
 
 RRGBDUAL2_LASTBOOT="/boot/crt/.stamprrgbdual2"
+RRGBJAMMA_LASTBOOT="/boot/crt/.stamprrgbjamma"
 
 source /recalbox/scripts/recalbox-utils.sh
 
@@ -330,6 +331,9 @@ function isRecalboxRGBDUAL2Installed {
     [ -f "${RRGBDUAL2_LASTBOOT}" ]
 }
 
+function isRecalboxRGBJAMMAInstalled {
+    [ -f "${RRGBJAMMA_LASTBOOT}" ]
+}
 
 if test "$1" == "start"; then
 
@@ -376,16 +380,32 @@ if test "$1" == "start"; then
     fi
 
 
-
-    # RRGBJ volumed
-    # cannot set it in S03 because pulse is not started
+    # RGB JAMMA 1 & 2
     if isRecalboxRGBJamma; then
+      runMigrations
+      if ! isRecalboxRGBJAMMAInstalled; then
+        recallog -s "S13crt" -t "CRT" "Processing Recalbox RGB JAMMA automatic installation."
+        # As we will save the current config as the HDMI one, let's force the HDMI output
+        switchTo "CRT"
+        configure_rbconf
+        configure_kodi
+        mount -o remount,rw /boot
+        touch "${RRGBJAMMA_LASTBOOT}"
+        mount -o remount,ro /boot
+        manageHDMIPriority
+        # May Reboot
+        configure_case
+      fi
       manageHDMIPriority
+      # RRGBJ volumed
+      # cannot set it in S03 because pulse is not started
       for js in $(find /sys/class/input/ -name "event*"); do
         if [[ $(cat "$js/device/name") == "JammaControllerP1" ]]; then
           (sleep 5 && volumed "/dev/input/$(basename "$js")") &
         fi
       done
+      # Job is done
+      exit 0
     fi
 
     # RRGBD is present
@@ -479,7 +499,7 @@ if test "$1" == "start"; then
         DAC=${CONFIG_LINE##*"= "}
     fi
 
-    if [[ "${DAC}" == "recalboxrgbdual" || "${DAC}" =~ recalboxrgbjamma.* || "${DAC}" == "vga666" || "${DAC}" == "rgbpi" || "${DAC}" == "pi2scart" ]]; then
+    if [[ "${DAC}" == "recalboxrgbdual" || "${DAC}" == "vga666" || "${DAC}" == "rgbpi" || "${DAC}" == "pi2scart" ]]; then
         runMigrations
         if [[ ! -f "${CRT_DAC_FILE}" ]] || ! grep -q "#device=${DAC}" "${CRT_DAC_FILE}"; then
             source /recalbox/scripts/recalbox-utils.sh
@@ -489,13 +509,9 @@ if test "$1" == "start"; then
             mount -o remount,ro /boot
             genericInstall "${DAC}"
             configure_case
-            if [[ "${DAC}" =~ recalboxrgbjamma.* ]]; then
-                configure_rbconf_jamma
-                # recalbox rgb jamma will already have its dtbo loaded and CRT_DAC_FILE populated
-            else
-                echo -e "${CONFIG_CONTENT[$DAC]}" > ${CRT_DAC_FILE}
-                recallog -s "S13crt" -t "CRT" "Rebooting"
-                reboot
+            echo -e "${CONFIG_CONTENT[$DAC]}" > ${CRT_DAC_FILE}
+            recallog -s "S13crt" -t "CRT" "Rebooting"
+            reboot
             fi
         fi
         # Jack have been set from ES
