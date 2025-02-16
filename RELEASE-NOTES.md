@@ -79,6 +79,7 @@ as release notes for end user on a Recalbox upgrade.
 - Bump libretro-ppsspp
 - Bump Kodi plugins
 - Bump lr-vice
+- Bump Solarus to version 2.0
 
 
 ## Version 9.2.3-Pulstar
