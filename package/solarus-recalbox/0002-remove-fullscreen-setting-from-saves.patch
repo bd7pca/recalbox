@@ -1,6 +1,17 @@
---- a/src/core/Settings.cpp	2022-01-27 00:09:23.000000000 +0100
-+++ b/src/core/Settings.cpp	2022-01-27 18:24:12.000000000 +0100
-@@ -251,10 +251,10 @@
+From adbee6f256da999aaaeed37cd59974ecef029551 Mon Sep 17 00:00:00 2001
+From: Pit64 <yrigaud@icloud.com>
+Date: Mon, 17 Feb 2025 00:19:09 +0100
+Subject: [PATCH] Remove fullscreen setting from saves
+
+---
+ src/core/Settings.cpp | 16 ++++++++--------
+ 1 file changed, 8 insertions(+), 8 deletions(-)
+
+diff --git a/src/core/Settings.cpp b/src/core/Settings.cpp
+index 42e72dd96..ae3ba901e 100644
+--- a/src/core/Settings.cpp
++++ b/src/core/Settings.cpp
+@@ -251,10 +251,10 @@ bool Settings::save(const std::string& file_name) {
      oss << it->first << " = \"" << it->second << "\"\n";
    }
  
@@ -15,7 +26,7 @@
  
    it = entries.find(key_sound_volume);
    if (it != entries.end()) {
-@@ -322,10 +322,10 @@
+@@ -322,10 +322,10 @@ void Settings::apply_to_quest() {
      }
  
      // Fullscreen.
@@ -30,3 +41,6 @@
    }
  
    if (Sound::is_initialized()) {
+-- 
+2.48.1
+
