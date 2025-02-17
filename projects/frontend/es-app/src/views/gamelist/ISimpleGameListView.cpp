@@ -1,12 +1,11 @@
 #include "views/gamelist/ISimpleGameListView.h"
 #include <systems/SystemManager.h>
 #include <guis/GuiControlHints.h>
-#include <guis/menus/MenuNetPlayHostPasswords.h>
-#include "guis/menus/MenuGamelistOptions.h"
 #include "views/ViewController.h"
 #include "RotationManager.h"
 #include "views/MenuFilter.h"
 #include "guis/menus/MenuProvider.h"
+#include "network/Networks.h"
 #include <usernotifications/NotificationManager.h>
 
 ISimpleGameListView::ISimpleGameListView(WindowManager& window, SystemManager& systemManager, SystemData& system, const IGlobalVariableResolver& resolver, PictogramCaches& flagCache)
@@ -149,7 +148,7 @@ bool ISimpleGameListView::ProcessInput(const InputCompactEvent& event)
   }
 
   // TOGGLE FAVORITES
-  if (event.YReleased() && /*!cursor->TopAncestor().PreInstalled() &&*/ MenuFilter::ShouldEnableFeature(MenuFilter::Favorites))
+  if (event.YReleased() && MenuFilter::ShouldEnableFeature(MenuFilter::Favorites) && RecalboxConf::Instance().GetEnableEditFavorites())
   {
     if (cursor->IsGame())
     {
@@ -228,10 +227,11 @@ bool ISimpleGameListView::ProcessInput(const InputCompactEvent& event)
   if (event.XReleased() && MenuFilter::ShouldEnableFeature(MenuFilter::Netplay)
       && (getCursor()->System().Descriptor().HasNetPlayCores()))
   {
-    if (RecalboxSystem::hasIpAdress(false))
+    if (Networks::Instance().HasIP(Networks::IPVersion::Both, Networks::Interfaces::Both))
     {
       clean();
-      mWindow.pushGui(new MenuNetPlayHostPasswords(mWindow, *getCursor()));
+      MenuProvider::ShowMenu(MenuContainerType::NetplayHost, InheritableContext(&mSystem, getCursor()));
+      //mWindow.pushGui(new MenuNetPlayHostPasswords(mWindow, *getCursor()));
     }
     else
       mWindow.displayMessage(_("There is no network available.\nPlease connect your recalbox and try again."));
@@ -248,8 +248,8 @@ bool ISimpleGameListView::ProcessInput(const InputCompactEvent& event)
   if (event.StartReleased() && MenuFilter::ShouldDisplayMenu(MenuFilter::Menu::GamelistOptions))
   {
     clean();
-    //MenuProvider::ShowMenu(MenuContainerType::Gamelist, InheritableContext(&mSystem, getCursor()));
-    mWindow.pushGui(new MenuGamelistOptions(mWindow, mSystem, mSystemManager, getArcadeInterface(), mResolver));
+    MenuProvider::ShowMenu(MenuContainerType::Gamelist, InheritableContext(&mSystem, getCursor()));
+    //mWindow.pushGui(new MenuGamelistOptions(mWindow, mSystem, mSystemManager, getArcadeInterface(), mResolver));
     return true;
   }
 
@@ -272,7 +272,9 @@ bool ISimpleGameListView::CollectHelpItems(Help& help)
       help.Set(HelpType::X, _("P2K CONTROLS"));
   }
   FileData* fd = getCursor();
-  if ((!fd->TopAncestor().ReadOnly() || fd->TopAncestor().PreInstalled()) && MenuFilter::ShouldEnableFeature(MenuFilter::Favorites))
+  if ((!fd->TopAncestor().ReadOnly() || fd->TopAncestor().PreInstalled())
+      && MenuFilter::ShouldEnableFeature(MenuFilter::Favorites)
+      && RecalboxConf::Instance().GetEnableEditFavorites())
     help.Set(HelpType::Y, IsFavoriteSystem() ? _("Remove from favorite") : _("Favorite"));
 
   if (!hideSystemView)

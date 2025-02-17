@@ -5,6 +5,7 @@
 #include "MenuModalTaskWifi.h"
 #include "recalbox/RecalboxSystem.h"
 #include "utils/locale/LocaleHelper.h"
+#include "network/Networks.h"
 
 MenuModalTaskWIFI::MenuModalTaskWIFI(WindowManager& window, bool activate)
   : IMenuModalTask<bool, bool>(window, "", activate)
@@ -32,8 +33,7 @@ bool MenuModalTaskWIFI::TaskExecute(const bool& activate)
   for(int i = 15 * (1000 / 20); --i >= 0; Thread::Sleep(20))
   {
     SetText(_("Waiting for IP address... (%is)").Replace("%i", String(i / (1000 / 20))));
-    if (RecalboxSystem::hasIpAdress(true))
-      return true;
+    if (Networks::Instance().HasIP(Networks::IPVersion::Both, Networks::Interfaces::Wifi)) return true;
   }
   return false;
 }

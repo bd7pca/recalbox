@@ -15,8 +15,9 @@ class Thread
   public:
     /*!
      * Creates a new IThread.
+     * @param relativePriority value between -19 (highest priority) to 20 (lowest priority)
      */
-    Thread();
+    explicit Thread(int relativePriority = 0);
 
     /*!
      * Releases resources held by the IThread.
@@ -26,8 +27,9 @@ class Thread
     /*!
      * Starts the thread
      * @param name Thread's name
+     * @param relativePriority value between -19 (highest priority) to 20 (lowest priority)
      */
-    void Start(const String& name);
+    void Start(const String& name, int relativePriority = 0);
 
     /*!
      * Stops the thread
@@ -101,6 +103,8 @@ class Thread
     ThreadHandle mHandle;
     //! Thread id
     int mId;
+    //! Priority
+    int mPriority;
     //! Running flag
     volatile bool mIsRunning;
     //! Completion flag

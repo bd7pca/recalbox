@@ -86,18 +86,24 @@ class ItemBase : public IOverlay
     void SetSelectable(bool selectable) { mIsUnselectable = !selectable; mDataProvider.ItemSelectabilityChanged(*this); }
 
     /*!
+     * @brief Replace {SYSTEM.NAME} and {GAME.NAME} by the values from the current context
+     * @return This
+     */
+    ItemBase& ReplaceParameters();
+
+    /*!
      * @brief Replace one parameter "{0}" in label/help/unselectableHelp strings
      * @param parameter1 Parameter to substitute to substring "{0}"
      * @return This
      */
-    ItemBase& ReplaceParameters(const String& parameter1);
+    ItemBase& ReplaceParameters(const String& parameter1, bool uppercase);
     /*!
      * @brief Replace two parameters "{0}" and "{1}" in label/help/unselectableHelp strings
      * @param parameter1 Parameter to substitute to substring "{0}"
      * @param parameter2 Parameter to substitute to substring "{1}"
      * @return This
      */
-    ItemBase& ReplaceParameters(const String& parameter1, const String& parameter2);
+    ItemBase& ReplaceParameters(const String& parameter1, const String& parameter2, bool uppercase);
     /*!
      * @brief Replace two parameters "{0}", "{1}" and "{2}" in label/help/unselectableHelp strings
      * @param parameter1 Parameter to substitute to substring "{0}"
@@ -105,7 +111,7 @@ class ItemBase : public IOverlay
      * @param parameter3 Parameter to substitute to substring "{2}"
      * @return This
      */
-    ItemBase& ReplaceParameters(const String& parameter1, const String& parameter2, const String& parameter3);
+    ItemBase& ReplaceParameters(const String& parameter1, const String& parameter2, const String& parameter3, bool uppercase);
 
     /*
      * Filtering

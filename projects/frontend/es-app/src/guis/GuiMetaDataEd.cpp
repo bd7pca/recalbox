@@ -399,11 +399,12 @@ void GuiMetaDataEd::save()
 void GuiMetaDataEd::fetch()
 {
   save();
-  mWindow.pushGui(new GuiScraperSingleGameRun(mWindow, mSystemManager, mGame, this));
+  mWindow.pushGui(new GuiScraperSingleGameRun(mWindow, mSystemManager, mGame, false, this));
 }
 
-void GuiMetaDataEd::ScrapingComplete(FileData& game, MetadataType changedMetadata)
+void GuiMetaDataEd::ScrapingComplete(FileData& game, MetadataType changedMetadata, bool contextData)
 {
+  (void)contextData;
   (void)game;
   for (int i = 0; i < (int)mEditors.size(); i++)
   {

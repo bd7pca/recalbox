@@ -30,6 +30,7 @@
 #include "guis/wizards/WizardLite.h"
 #include "themes/ThemeManager.h"
 #include "guis/menus/modaltasks/MenuModalInitDevice.h"
+#include "network/Networks.h"
 #include <utils/network/DnsClient.h>
 #include <music/RemotePlaylist.h>
 #include <hardware/devices/storage/StorageDevices.h>
@@ -52,7 +53,8 @@ MainRunner::MainRunner(const String& executablePath, int runCount, char** enviro
   , mRunCount(runCount)
   , mNotificationManager(environment)
   , mApplicationWindow(nullptr)
-  , shouldSwitchToPatronMusics(true)
+  , mExecutableFolder(Path(executablePath).Directory())
+  , mShouldSwitchToPatronMusics(true)
 {
   Intro();
   SetLocale(executablePath);
@@ -74,6 +76,8 @@ MainRunner::ExitState MainRunner::Run()
   {
     // Hardware board
     Board board(*this, mOptions);
+    // Wifi
+    Networks wifi;
 
     // Set best performance/power CPU governor for battery-powered devices
     board.SetFrontendCPUGovernor();
@@ -140,7 +144,7 @@ MainRunner::ExitState MainRunner::Run()
       board.SetBrightness(RecalboxConf::Instance().GetBrightness());
 
     // Menu provider
-    MenuProvider menuProvider(window, systemManager, *this);
+    MenuProvider menuProvider(window, systemManager, mExecutableFolder / "data/resources/menu.xml", *this);
 
     // Initialize audio manager
     AudioManager audioManager(window);
@@ -489,7 +493,9 @@ void MainRunner::CheckFirstTimeWizard(WindowManager& window)
       case BoardType::Pi400:
       case BoardType::Pi5:
       case BoardType::Pi3plus:
-      case BoardType::UnknownPi:
+      case BoardType::PiUnknown:
+      case BoardType::AnbernicUnknown:
+      case BoardType::OdroidUnknown:
       default:
       {
         CheckRecalboxLite(window);
@@ -555,33 +561,7 @@ void MainRunner::PlayLoadingSound(AudioManager& audioManager)
 
 bool MainRunner::TryToLoadConfiguredSystems(SystemManager& systemManager, FileNotifier& gamelistWatcher, bool forceReloadFromDisk)
 {
-  bool portable = BootConf::Instance().AsString("case") == "GPiV1:1";
-  switch(Board::Instance().GetBoardType())
-  {
-    case BoardType::RG351V:
-    case BoardType::RG351P:
-    case BoardType::RG353P:
-    case BoardType::RG353V:
-    case BoardType::RG353M:
-    case BoardType::RG503:
-    case BoardType::OdroidAdvanceGo:
-    case BoardType::OdroidAdvanceGoSuper: portable = true; break;
-    case BoardType::UndetectedYet:
-    case BoardType::Unknown:
-    case BoardType::Pi0:
-    case BoardType::Pi02:
-    case BoardType::Pi1:
-    case BoardType::Pi2:
-    case BoardType::Pi3:
-    case BoardType::Pi3plus:
-    case BoardType::Pi4:
-    case BoardType::Pi400:
-    case BoardType::Pi5:
-    case BoardType::UnknownPi:
-    case BoardType::PCx86:
-    case BoardType::PCx64:
-    default: break;
-  }
+  bool portable = BootConf::Instance().AsString("case") == "GPiV1:1" || Board::Instance().IsHandheldSystem();
 
   if (!systemManager.LoadSystemConfigurations(gamelistWatcher, forceReloadFromDisk, portable))
   {
@@ -788,9 +768,9 @@ void MainRunner::UnderVoltage(BoardType board)
   String suffix;
   switch(board)
   {
-    case(BoardType::Pi400): suffix = " 400."; break;
-    case(BoardType::Pi5): suffix = " 5."; break;
-    case(BoardType::Pi4): suffix = " 4."; break;
+    case BoardType::Pi400: suffix = " 400."; break;
+    case BoardType::Pi5: suffix = " 5."; break;
+    case BoardType::Pi4: suffix = " 4."; break;
     case BoardType::UndetectedYet:
     case BoardType::Unknown:
     case BoardType::Pi0:
@@ -799,15 +779,17 @@ void MainRunner::UnderVoltage(BoardType board)
     case BoardType::Pi2:
     case BoardType::Pi3:
     case BoardType::Pi3plus:
-    case BoardType::UnknownPi:
+    case BoardType::PiUnknown:
     case BoardType::OdroidAdvanceGo:
     case BoardType::OdroidAdvanceGoSuper:
+    case BoardType::OdroidUnknown:
     case BoardType::RG351V:
     case BoardType::RG351P:
     case BoardType::RG353P:
     case BoardType::RG353V:
     case BoardType::RG353M:
     case BoardType::RG503:
+    case BoardType::AnbernicUnknown:
     case BoardType::PCx86:
     case BoardType::PCx64:
     default: suffix = "."; break;
@@ -1034,9 +1016,9 @@ void MainRunner::NoRomPathFound(const DeviceMount& device)
 }
 
 void MainRunner::PlaylistReady() {
-  if(!AudioManager::Instance().IsPlaying() || shouldSwitchToPatronMusics)
+  if(!AudioManager::Instance().IsPlaying() || mShouldSwitchToPatronMusics)
   {
-    shouldSwitchToPatronMusics = false;
+    mShouldSwitchToPatronMusics = false;
     AudioManager::Instance().StartPlaying();
   }
 }

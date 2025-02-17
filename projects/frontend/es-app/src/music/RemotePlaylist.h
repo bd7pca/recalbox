@@ -14,9 +14,11 @@
 #include <utils/cplusplus/StaticLifeCycleControler.h>
 #include "utils/sync/ISyncMessageReceiver.h"
 #include "IRemotePlaylistNotification.h"
+#include "utils/sync/SyncMessageSender.h"
 
 class RemotePlaylist : public StaticLifeCycleControler<RemotePlaylist>
                      , private Thread
+                     , private ISyncMessageReceiver<void>
 {
   public:
     //! Little structure to hold track specifications
@@ -121,6 +123,8 @@ class RemotePlaylist : public StaticLifeCycleControler<RemotePlaylist>
     //! Maximum cached track
     static constexpr int sMaxCachedFile = 2;
 
+    SyncMessageSender<void> mSender;
+
     //! Http request
     HttpMd5 mRequest;
 
@@ -185,4 +189,10 @@ class RemotePlaylist : public StaticLifeCycleControler<RemotePlaylist>
 
     //! Run loop
     void Run() override;
+
+    /*
+     * ISyncMessageReceiver<void> implementation
+     */
+
+    void ReceiveSyncMessage() final;
 };

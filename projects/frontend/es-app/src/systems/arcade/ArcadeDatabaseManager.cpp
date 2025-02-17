@@ -34,9 +34,9 @@ void ArcadeDatabaseManager::LoadDatabases()
   {
     const EmulatorDescriptor& emulator = mSystem.Descriptor().EmulatorTree().EmulatorAt(e);
     for (int c = emulator.CoreCount(); --c >= 0;)
-      if (!emulator.CoreFlatDatabase(c).empty())
-        mDatabases[String(emulator.Name()).Append('|').Append(emulator.CoreNameAt(c))] =
-          LoadFlatDatabase(emulator.Name(), emulator.CoreNameAt(c), emulator.CoreFlatDatabase(c), emulator.CoreIgnoreDrivers(c));
+      if (!emulator.Core(c).FlatBaseName().empty())
+        mDatabases[String(emulator.Name()).Append('|').Append(emulator.Core(c).Name())] =
+          LoadFlatDatabase(emulator.Name(), emulator.Core(c).Name(), emulator.Core(c).FlatBaseName(), emulator.Core(c).IgnoreDrivers());
   }
 
   AssignNames();

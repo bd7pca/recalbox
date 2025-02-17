@@ -5,7 +5,7 @@
 #include <systems/SystemData.h>
 #include <views/gamelist/ISimpleGameListView.h>
 
-class GuiMetaDataEd : public Gui, public GuiScraperSingleGameRun::IScrapingComplete
+class GuiMetaDataEd : public Gui, public GuiScraperSingleGameRun<bool>::IScrapingComplete
 {
   public:
     class IMetaDataAction
@@ -49,5 +49,5 @@ class GuiMetaDataEd : public Gui, public GuiScraperSingleGameRun::IScrapingCompl
     /*
      * GuiScraperSingleGameRun::IScrapingCommplete
      */
-    void ScrapingComplete(FileData& game, MetadataType changedMetadata) override;
+    void ScrapingComplete(FileData& game, MetadataType changedMetadata, bool contextData) override;
 };

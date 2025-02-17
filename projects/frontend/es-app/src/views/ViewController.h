@@ -32,7 +32,6 @@ class ViewController : public StaticLifeCycleControler<ViewController>
                      , private Thread
                      , public ISyncMessageReceiver<SlowDataInformation>
                      , public ILongExecution<DelayedSystemOperationData, bool>
-                     , private RecalboxConf::IFavoritesFirstNotification
                      , private RecalboxConf::IArcadeViewEnhancedNotification
 {
   public:
@@ -43,6 +42,7 @@ class ViewController : public StaticLifeCycleControler<ViewController>
       Bios             = 0x01, //!< Bios checked
       CrtResolution    = 0x02, //!< Crt Resolution selected
       Frequency        = 0x04, //!< Frequency selected
+      Extension        = 0x08, //!< Extension
       SoftPatching     = 0x10, //!< Soft patching selected
       SuperGameboy     = 0x20, //!< Supergameboy selected
       SaveState        = 0x40, //!< Savestate selected
@@ -252,7 +252,7 @@ class ViewController : public StaticLifeCycleControler<ViewController>
     //! Keep choice of Supergameboy launch
     int mSuperGameboyLastChoice;
     //! Keep choice of Soft patching
-    int mSoftPatchingLastChoice;
+    bool mSoftPatchingPreviouslyUsed;
 
     //! Item information synchronizer
     SyncMessageSender<SlowDataInformation> mSender;
@@ -343,8 +343,10 @@ class ViewController : public StaticLifeCycleControler<ViewController>
     void SaveStateSlotSelected(int slot) override;
 
     /*
-     * ISoftPathcingNotifier implementation
+     * ISoftPatchingNotifier implementation
      */
+
+    bool PreviousLaunchWasUsingSoftpathing() final { return mSoftPatchingPreviouslyUsed; }
 
     /*!
      * @brief Notify the soft patching is disabled
@@ -373,12 +375,6 @@ class ViewController : public StaticLifeCycleControler<ViewController>
 
     //! Receive enf-of-fetch info for the very last system the user is on
     void ReceiveSyncMessage(const SlowDataInformation& data) final;
-
-    /*
-     * RecalboxConf::FavoritesFirstConfigurationNotify
-     */
-
-    void ConfigurationFavoritesFirstChanged(const bool& value) final;
 
     /*
      * RecalboxConf::IArcadeViewEnhancedNotification

@@ -99,10 +99,11 @@ class RecalboxConf: public IniFile, public StaticLifeCycleControler<RecalboxConf
 
     enum class GamelistDecoration
     {
-      None    = 0,    //!< Nothing
+      None    = 0, //!< Nothing
       Regions = 1, //!< Region flags
       Players = 2, //!< Players
-      Genre   = 4,   //!< normalized genre
+      Genre   = 4, //!< normalized genre
+      Support = 8, //!< Support numbers
     };
 
 
@@ -184,7 +185,7 @@ class RecalboxConf: public IniFile, public StaticLifeCycleControler<RecalboxConf
 
     #define DefineEmulationStationSystemGetterSetterImplementation(name, type, type2, key, defaultValue) \
       type RecalboxConf::GetSystem##name(const SystemData& system) const { return As##type2(String("emulationstation.").Append(system.Name()).Append('.').Append(key), defaultValue); } \
-      RecalboxConf& RecalboxConf::SetSystem##name(const SystemData& system, const type& value) { Set##type2(String("emulationstation.").Append(system.Name()).Append('.').Append(key), value); return *this; }
+      RecalboxConf& RecalboxConf::SetSystem##name(const SystemData& system, const type& value) { Set##type2(String("emulationstation.").Append(system.Name()).Append('.').Append(key), value); DoNotifySystem(name, system, value); return *this; }
 
     #define DefineSystemGetterSetterDeclaration(name, type, type2, key) \
       type GetSystem##name(const SystemData& system) const; \
@@ -196,40 +197,45 @@ class RecalboxConf: public IniFile, public StaticLifeCycleControler<RecalboxConf
 
     #define DefineEmulationStationSystemGetterSetterDeclaration(name, type, type2, key) \
       type GetSystem##name(const SystemData& system) const; \
-      RecalboxConf& SetSystem##name(const SystemData& system, const type& value);
+      RecalboxConf& SetSystem##name(const SystemData& system, const type& value); \
+      DefineSystemObservable(RecalboxConf, name, type)
 
     #define DefineGetterSetterEnumGeneric(clazz, name, enumType, key, adapterPrefix) \
       enumType Get##name() const { return adapterPrefix##FromString(AsString(key, "")); } \
-      clazz& Set##name(enumType value) { SetString(key, adapterPrefix##FromEnum(value)); return *this; }
+      clazz& Set##name(enumType value) { SetString(key, adapterPrefix##FromEnum(value)); DoNotify(name, value); return *this; } \
+      DefineObservable(clazz, name, enumType)
 
     #define DefineGetterSetterEnum(name, enumType, key, adapterPrefix) \
        DefineGetterSetterEnumGeneric(RecalboxConf, name, enumType, key, adapterPrefix)
 
     #define DefineEmulationStationSystemGetterSetterNumericEnumDeclaration(name, enumType) \
       enumType GetSystem##name(const SystemData& system) const; \
-      RecalboxConf& SetSystem##name(const SystemData& system, enumType value);
+      RecalboxConf& SetSystem##name(const SystemData& system, enumType value); \
+      DefineSystemObservable(RecalboxConf, name, enumType)
 
     #define DefineEmulationStationSystemGetterSetterNumericEnumImplementation(name, enumType, key, defaultValue) \
       enumType RecalboxConf::GetSystem##name(const SystemData& system) const { return (enumType)AsInt(String("emulationstation.").Append(system.Name()).Append('.').Append(key), (int)(defaultValue)); } \
-      RecalboxConf& RecalboxConf::SetSystem##name(const SystemData& system, enumType value) { SetInt(String("emulationstation.").Append(system.Name()).Append('.').Append(key), (int)value); return *this; }
+      RecalboxConf& RecalboxConf::SetSystem##name(const SystemData& system, enumType value) { SetInt(String("emulationstation.").Append(system.Name()).Append('.').Append(key), (int)value);  DoNotifySystem(name, system, value); return *this; } \
 
     #define DefineEmulationStationSystemGetterSetterEnumDeclaration(name, enumType) \
       enumType GetSystem##name(const SystemData& system) const; \
-      RecalboxConf& SetSystem##name(const SystemData& system, enumType value);
+      RecalboxConf& SetSystem##name(const SystemData& system, enumType value); \
+      DefineSystemObservable(RecalboxConf, name, enumType)
 
     #define DefineEmulationStationSystemGetterSetterEnumImplementation(clazz, name, enumType, key, adapterPrefix) \
       clazz::enumType clazz::GetSystem##name(const SystemData& system) const { return adapterPrefix##FromString(AsString(String("emulationstation.").Append(system.Name()).Append('.').Append(key), "")); } \
-      clazz& clazz::SetSystem##name(const SystemData& system, enumType value) { SetString(String("emulationstation.").Append(system.Name()).Append('.').Append(key), adapterPrefix##FromEnum(value)); return *this; }
+      clazz& clazz::SetSystem##name(const SystemData& system, enumType value) { SetString(String("emulationstation.").Append(system.Name()).Append('.').Append(key), adapterPrefix##FromEnum(value)); DoNotifySystem(name, system, value); return *this; }
 
     #define DefineEmulationStationSystemListGetterSetterDeclaration(name, key) \
       String::List Get##name(const SystemData& system) const; \
       bool IsIn##name(const SystemData& system, const String& value) const; \
-      RecalboxConf& Set##name(const SystemData& system, const String::List& value);
+      RecalboxConf& Set##name(const SystemData& system, const String::List& value); \
+      DefineSystemObservable(RecalboxConf, name, String::List)
 
     #define DefineEmulationStationSystemListGetterSetterImplementation(name, key, defaultValue) \
       String::List RecalboxConf::Get##name(const SystemData& system) const { return AsString(String("emulationstation.").Append(system.Name()).Append('.').Append(key), defaultValue).Split(','); } \
       bool RecalboxConf::IsIn##name(const SystemData& system, const String& value) const { return isInList(String("emulationstation.").Append(system.Name()).Append('.').Append(key), value); } \
-      RecalboxConf& RecalboxConf::Set##name(const SystemData& system, const String::List& value) { SetString(String("emulationstation.").Append(system.Name()).Append('.').Append(key), String::Join(value, ',')); return *this; }
+      RecalboxConf& RecalboxConf::Set##name(const SystemData& system, const String::List& value) { SetString(String("emulationstation.").Append(system.Name()).Append('.').Append(key), String::Join(value, ',')); DoNotifySystem(name, system, value); return *this; }
 
     DefineEmulationStationSystemListGetterSetterDeclaration(ArcadeSystemHiddenManufacturers, sArcadeSystemHiddenManufacturers)
 
@@ -288,6 +294,7 @@ class RecalboxConf: public IniFile, public StaticLifeCycleControler<RecalboxConf
     DefineGetterSetter(ShowGameClipClippingItem, bool, Bool, sShowGameClipClippingItem, true)
     DefineGetterSetter(QuickSystemSelect, bool, Bool, sQuickSystemSelect, true)
     DefineGetterSetter(FilterAdultGames, bool, Bool, sFilterAdultGames, true)
+    DefineGetterSetter(EnableEditFavorites, bool, Bool, sEnableEditFavorites, true)
     DefineGetterSetter(FavoritesOnly, bool, Bool, sFavoritesOnly, false)
     DefineGetterSetter(FavoritesFirst, bool, Bool, sFavoritesFirst, false)
     DefineGetterSetter(ShowHidden, bool, Bool, sShowHidden, false)
@@ -554,8 +561,9 @@ class RecalboxConf: public IniFile, public StaticLifeCycleControler<RecalboxConf
     static constexpr const char* sShowGameClipClippingItem   = "emulationstation.showgameclipclippingitem";
     static constexpr const char* sQuickSystemSelect          = "emulationstation.quicksystemselect";
     static constexpr const char* sFilterAdultGames           = "emulationstation.filteradultgames";
+    static constexpr const char* sEnableEditFavorites        = "frontend.enableeditfavorites";
     static constexpr const char* sFavoritesOnly              = "emulationstation.favoritesonly";
-    static constexpr const char* sFavoritesFirst              = "emulationstation.favoritesfirst";
+    static constexpr const char* sFavoritesFirst             = "emulationstation.favoritesfirst";
     static constexpr const char* sShowHidden                 = "emulationstation.showhidden";
     static constexpr const char* sShowOnlyLatestVersion      = "emulationstation.showonlylatestversion";
     static constexpr const char* sHideNoGames                = "emulationstation.hidenogames";

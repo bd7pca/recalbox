@@ -12,6 +12,8 @@ struct EmulatorData
     String mEmulator;
     //! Core
     String mCore;
+    //! Core data
+    const EmulatorDescriptor::CoreData& mCoreData;
 
   public:
     /*!
@@ -19,9 +21,10 @@ struct EmulatorData
      * @param emulator Emulator name
      * @param core Core name
      */
-    EmulatorData(const String& emulator, const String& core)
-      : mEmulator(emulator),
-        mCore(core)
+    EmulatorData(const String& emulator, const String& core, const EmulatorDescriptor::CoreData& coreData)
+      : mEmulator(emulator)
+      , mCore(core)
+      , mCoreData(coreData)
     {
     }
 
@@ -34,6 +37,9 @@ struct EmulatorData
 
     //! Get emulator
     [[nodiscard]] const String& Core() const { return mCore; }
+
+    //! Core information
+    [[nodiscard]] const EmulatorDescriptor::CoreData& CoreInfo() const { return mCoreData; }
 
     //! Valid?
     [[nodiscard]] bool IsValid() const { return !mEmulator.empty() && !mCore.empty(); }

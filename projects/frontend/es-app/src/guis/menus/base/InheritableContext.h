@@ -8,6 +8,9 @@
 //! Forward declarations
 class SystemData;
 class FileData;
+class ScriptDescriptor;
+class ISoftPatchingNotifier;
+class LobbyGame;
 
 class InheritableContext
 {
@@ -17,6 +20,10 @@ class InheritableContext
       : mSystemData(nullptr)
       , mGameData(nullptr)
       , mDevice(nullptr)
+      , mScript(nullptr)
+      , mSoftpatching(nullptr)
+      , mLobbyGame(nullptr)
+      , mIndex(0)
     {
       Merge(source);
     }
@@ -24,31 +31,80 @@ class InheritableContext
     InheritableContext(InheritableContext&& source) = delete;
 
     //! Default constructor
-    InheritableContext()
+    explicit InheritableContext(int index = 0)
       : mSystemData(nullptr)
       , mGameData(nullptr)
       , mDevice(nullptr)
+      , mScript(nullptr)
+      , mSoftpatching(nullptr)
+      , mLobbyGame(nullptr)
+      , mIndex(index)
     {}
 
     //! System context
-    explicit InheritableContext(SystemData* system)
+    explicit InheritableContext(SystemData* system, int index = 0)
       : mSystemData(system)
       , mGameData(nullptr)
       , mDevice(nullptr)
+      , mScript(nullptr)
+      , mSoftpatching(nullptr)
+      , mLobbyGame(nullptr)
+      , mIndex(index)
     {}
 
     //! System/game context
-    InheritableContext(SystemData* system, FileData* game)
+    InheritableContext(SystemData* system, FileData* game, int index = 0)
       : mSystemData(system)
       , mGameData(game)
       , mDevice(nullptr)
+      , mScript(nullptr)
+      , mSoftpatching(nullptr)
+      , mLobbyGame(nullptr)
+      , mIndex(index)
     {}
 
     //! Device context
-    explicit InheritableContext(const StorageDevices::Device* device)
+    explicit InheritableContext(const StorageDevices::Device* device, int index = 0)
       : mSystemData(nullptr)
       , mGameData(nullptr)
       , mDevice(device)
+      , mScript(nullptr)
+      , mSoftpatching(nullptr)
+      , mLobbyGame(nullptr)
+      , mIndex(index)
+    {}
+
+    //! Script context
+    explicit InheritableContext(const ScriptDescriptor* script, int index = 0)
+      : mSystemData(nullptr)
+      , mGameData(nullptr)
+      , mDevice(nullptr)
+      , mScript(script)
+      , mSoftpatching(nullptr)
+      , mLobbyGame(nullptr)
+      , mIndex(index)
+    {}
+
+    //! Softpatching interface context
+    explicit InheritableContext(SystemData* system, FileData* game, ISoftPatchingNotifier* interface, int index = 0)
+      : mSystemData(system)
+      , mGameData(game)
+      , mDevice(nullptr)
+      , mScript(nullptr)
+      , mSoftpatching(interface)
+      , mLobbyGame(nullptr)
+      , mIndex(index)
+    {}
+
+    //! Lobby
+    explicit InheritableContext(LobbyGame* lobbyGame, int index = 0)
+      : mSystemData(nullptr)
+      , mGameData(nullptr)
+      , mDevice(nullptr)
+      , mScript(nullptr)
+      , mSoftpatching(nullptr)
+      , mLobbyGame(lobbyGame)
+      , mIndex(index)
     {}
 
     /*!
@@ -62,8 +118,17 @@ class InheritableContext
       if (source.mSystemData != nullptr) mSystemData = source.mSystemData;
       if (source.mGameData != nullptr) mGameData = source.mGameData;
       if (source.mDevice != nullptr) mDevice = source.mDevice;
+      if (source.mScript != nullptr) mScript = source.mScript;
+      if (source.mSoftpatching != nullptr) mSoftpatching = source.mSoftpatching;
+      if (source.mLobbyGame != nullptr) mLobbyGame = source.mLobbyGame;
       return *this;
     }
+
+    /*
+     * Setters
+     */
+
+    void SetIndex(int index) { mIndex = index; }
 
     /*
      * Getters
@@ -75,13 +140,27 @@ class InheritableContext
     [[nodiscard]] bool HasGame() const { return mGameData != nullptr; }
     //! Has device
     [[nodiscard]] bool HasDevice() const { return mDevice != nullptr; }
+    //! Has script
+    [[nodiscard]] bool HasScript() const { return mScript != nullptr; }
+    //! Has softpatching
+    [[nodiscard]] bool HasSoftpatching() const { return mSoftpatching != nullptr; }
+    //! Has lobby game
+    [[nodiscard]] bool HasLobbyGame() const { return mLobbyGame != nullptr; }
 
+    //! Get system
+    [[nodiscard]] int Index() const { return mIndex; }
     //! Get system
     [[nodiscard]] SystemData* System() const { return mSystemData; }
     //! Get game
     [[nodiscard]] FileData* Game() const { return mGameData; }
-    //! Get dvice
+    //! Get device
     [[nodiscard]] const StorageDevices::Device* Device() const { return mDevice; }
+    //! Get script
+    [[nodiscard]] const ScriptDescriptor* Script() const { return mScript; }
+    //! Get softpatching interface
+    [[nodiscard]] ISoftPatchingNotifier* Softpatching() const { return mSoftpatching; }
+    //! Get lobby game
+    [[nodiscard]] LobbyGame* GameLobby() const { return mLobbyGame; }
 
   private:
     //! System
@@ -90,4 +169,13 @@ class InheritableContext
     FileData* mGameData;
     //! Storage device
     const StorageDevices::Device* mDevice;
+    //! Storage device
+    const ScriptDescriptor* mScript;
+    //! Softpatching interface
+    ISoftPatchingNotifier* mSoftpatching;
+    //! Lobby
+    LobbyGame* mLobbyGame;
+
+    //! Free index
+    int mIndex;
 };

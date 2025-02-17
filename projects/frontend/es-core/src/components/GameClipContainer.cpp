@@ -463,11 +463,13 @@ Vector2f GameClipContainer::getVideoCenter()
 bool GameClipContainer::CollectHelpItems(Help& help)
 {
   if(RecalboxConf::Instance().GetShowGameClipHelpItems())
+  {
     help.Set(Help::Cancel(), _("QUIT"))
-      .Set(HelpType::Start, _("LAUNCH"))
-      .Set(HelpType::Y, mGame->Metadata().Favorite() ? _("Remove from favorite") : _( "Favorite"))
-      .Set(HelpType::LeftRight, _("CHANGE"))
-      .Set(HelpType::Select, _("GO TO GAME"));
-
+        .Set(HelpType::Start, _("LAUNCH"));
+    if (RecalboxConf::Instance().GetEnableEditFavorites())
+      help.Set(HelpType::Y, mGame->Metadata().Favorite() ? _("Remove from favorite") : _( "Favorite"));
+    help.Set(HelpType::LeftRight, _("CHANGE"))
+        .Set(HelpType::Select, _("GO TO GAME"));
+  }
   return true;
 }

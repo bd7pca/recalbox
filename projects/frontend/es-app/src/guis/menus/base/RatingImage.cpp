@@ -7,7 +7,7 @@
 
 void RatingImage::PrepareDrawingTo(float x, float y, float value)
 {
-  if (value == mLastValue && x != mLastX && y != mLastY) return;
+  if (value == mLastValue && x == mLastX && y == mLastY) return;
 
   mLastValue = value;
   mLastX = x;

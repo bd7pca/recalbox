@@ -4,7 +4,7 @@
 
 #include "PictogramCaches.h"
 
-std::shared_ptr<TextureResource>& PictogramCaches::GetFlag(Regions::GameRegions region)
+std::shared_ptr<TextureResource>& PictogramCaches::GetFlag(Regions::GameRegions region, int height)
 {
   Mutex::AutoLock lock(mLocker);
   std::shared_ptr<TextureResource>* flag = mRegionToTextures.try_get(region);
@@ -12,13 +12,14 @@ std::shared_ptr<TextureResource>& PictogramCaches::GetFlag(Regions::GameRegions 
   {
     // Load flag
     std::shared_ptr<TextureResource> texture = TextureResource::get(Path(":/regions/" + Regions::GameRegionsFromEnum(region) + ".svg"), false, true, true);
+    texture->rasterizeAt(0, height);
     mRegionToTextures.insert(region, texture);
     flag = mRegionToTextures.try_get(region);
   }
   return *flag;
 }
 
-std::shared_ptr<TextureResource>& PictogramCaches::GetGenre(GameGenres genre)
+std::shared_ptr<TextureResource>& PictogramCaches::GetGenre(GameGenres genre, int height)
 {
   Mutex::AutoLock lock(mLocker);
   std::shared_ptr<TextureResource>* ptexture = mGenreToTextures.try_get(genre);
@@ -26,13 +27,14 @@ std::shared_ptr<TextureResource>& PictogramCaches::GetGenre(GameGenres genre)
   {
     // Load genre
     std::shared_ptr<TextureResource> texture = TextureResource::get(Path(String(Genres::GetResourcePath(genre).ToString()).Replace("/genre/", "/genreflags/")), false, true, true);
+    texture->rasterizeAt(0, height);
     mGenreToTextures.insert(genre, texture);
     ptexture = mGenreToTextures.try_get(genre);
   }
   return *ptexture;
 }
 
-std::shared_ptr<TextureResource>& PictogramCaches::GetPlayers(int playermin, int playermax)
+std::shared_ptr<TextureResource>& PictogramCaches::GetPlayers(int playermin, int playermax, int height)
 {
   // Some control first
   if (playermin == 0xFFFF) { playermin = playermax; playermax = 0; }
@@ -64,8 +66,72 @@ std::shared_ptr<TextureResource>& PictogramCaches::GetPlayers(int playermin, int
       }
     // Load players
     std::shared_ptr<TextureResource> texture = TextureResource::get(Path(resourceName.Append(".svg")), false, true, true);
+    texture->rasterizeAt(0, height);
     mPlayersToTextures.insert(playerMinMax, texture);
     pPlayers = mPlayersToTextures.try_get(playerMinMax);
   }
   return *pPlayers;
+}
+
+std::shared_ptr<TextureResource>& PictogramCaches::GetSupportLeftPart(int height)
+{
+  if (mSupportLeft == nullptr)
+  {
+    mSupportLeft = TextureResource::get(Path(":/supports/first.svg"), false, true, true);
+    mSupportLeft->rasterizeAt(0, height);
+  }
+  return mSupportLeft;
+}
+
+std::shared_ptr<TextureResource>& PictogramCaches::GetSupportRightPart(int height)
+{
+  if (mSupportRight == nullptr)
+  {
+    mSupportRight = TextureResource::get(Path(":/supports/last.svg"), false, true, true);
+    mSupportRight->rasterizeAt(0, height);
+  }
+  return mSupportRight;
+}
+
+std::shared_ptr<TextureResource>& PictogramCaches::GetSupportSeparator(int height)
+{
+  if (mSupportSeparator == nullptr)
+  {
+    mSupportSeparator = TextureResource::get(Path(":/supports/separator.svg"), false, true, true);
+    mSupportSeparator->rasterizeAt(0, height);
+  }
+  return mSupportSeparator;
+}
+
+std::shared_ptr<TextureResource>& PictogramCaches::GetSupportSide(SupportSides side, int height)
+{
+  std::shared_ptr<TextureResource>* pSide = mSupportSideToTextures.try_get(side);
+  if (pSide == nullptr)
+  {
+    String name;
+    switch(side)
+    {
+      case SupportSides::None: break;
+      case SupportSides::A: name = "A"; break;
+      case SupportSides::B: name = "B"; break;
+    }
+    std::shared_ptr<TextureResource> texture = TextureResource::get(Path(String(":/supports/").Append(name).Append(".svg")), false, true, true);
+    texture->rasterizeAt(0, height);
+    mSupportSideToTextures[side] = texture;
+    pSide = mSupportSideToTextures.try_get(side);
+  }
+  return *pSide;
+}
+
+std::shared_ptr<TextureResource>& PictogramCaches::GetSupportNumber(int number, int height)
+{
+  std::shared_ptr<TextureResource>* pNumber = mSupportNumberToTextures.try_get(number);
+  if (pNumber == nullptr)
+  {
+    std::shared_ptr<TextureResource> texture = TextureResource::get(Path(String(":/supports/").Append(number).Append(".svg")), false, true, true);
+    texture->rasterizeAt(0, height);
+    mSupportNumberToTextures[number] = texture;
+    pNumber = mSupportNumberToTextures.try_get(number);
+  }
+  return *pNumber;
 }

@@ -5,10 +5,10 @@
 // http://www.recalbox.com
 //
 
-#include <guis/menus/MenuSoundPair.h>
-#include <recalbox/RecalboxSystem.h>
-#include <guis/GuiMsgBox.h>
-#include <utils/locale/LocaleHelper.h>
+#include "MenuSoundPair.h"
+#include "recalbox/RecalboxSystem.h"
+#include "guis/GuiMsgBox.h"
+#include "utils/locale/LocaleHelper.h"
 
 MenuSoundPair::MenuSoundPair(WindowManager& window, const String::List& deviceList)
   : Menu(window, InheritableContext(), _("PAIR A BLUETOOTH AUDIO DEVICE"))

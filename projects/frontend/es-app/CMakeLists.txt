@@ -8,6 +8,9 @@ file(GLOB_RECURSE ES_SOURCES src/*.cpp src/*.c)
 list(FILTER ES_SOURCES EXCLUDE REGEX ".+/paho/.*")
 list(FILTER ES_HEADERS EXCLUDE REGEX ".+/paho/.*")
 
+# Filter out vaults
+list(FILTER ES_HEADERS EXCLUDE REGEX ".+/vault/.*")
+
 # Add paho library manually
 list(APPEND ES_SOURCES
         # Paho C
@@ -101,6 +104,44 @@ list(APPEND ES_HEADERS
         src/mqtt/paho/cpp/types.h
         src/mqtt/paho/cpp/will_options.h
         )
+
+# Add 7zip library manually
+list(APPEND ES_HEADERS
+        ../external/7zip/7zArcIn.c
+        ../external/7zip/7zBuf.c
+        ../external/7zip/7zBuf.h
+        ../external/7zip/7zCrc.c
+        ../external/7zip/7zCrc.h
+        ../external/7zip/7zCrcOpt.c
+        ../external/7zip/7zDec.c
+        ../external/7zip/7zFile.c
+        ../external/7zip/7zFile.h
+        ../external/7zip/7z.h
+        ../external/7zip/7zStream.c
+        ../external/7zip/7zTypes.h
+        ../external/7zip/7zVersion.h
+        ../external/7zip/Bcj2.c
+        ../external/7zip/Bcj2.h
+        ../external/7zip/Bra86.c
+        ../external/7zip/Bra.c
+        ../external/7zip/Bra.h
+        ../external/7zip/BraIA64.c
+        ../external/7zip/Compiler.h
+        ../external/7zip/CpuArch.c
+        ../external/7zip/CpuArch.h
+        ../external/7zip/Delta.c
+        ../external/7zip/Delta.h
+        ../external/7zip/LzFind.c
+        ../external/7zip/LzFind.h
+        ../external/7zip/LzHash.h
+        ../external/7zip/Lzma2Dec.c
+        ../external/7zip/Lzma2Dec.h
+        ../external/7zip/LzmaDec.c
+        ../external/7zip/LzmaDec.h
+        ../external/7zip/LzmaEnc.c
+        ../external/7zip/LzmaEnc.h
+        ../external/7zip/Precomp.h
+)
 
 #-------------------------------------------------------------------------------
 # define target

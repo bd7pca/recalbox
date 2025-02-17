@@ -74,7 +74,16 @@ Log& Log::get()
 	        .Append(DateTime().ToPreciseTimeStamp())
 	        .Append("] (")
 	        .Append(sStringLevel[(int)mMessageLevel])
-	        .Append(") : ");
+          .Append(") ");
+          if (sReportingLevel[(int)mType] >= LogLevel::LogDebug)
+          {
+            char tmp[16]; tmp[0] = 0;
+            String t;
+            if (pthread_getname_np(pthread_self(), tmp, 32); tmp[0] != 0) t.Assign(tmp);
+            else t.Assign(gettid());
+            mMessage.Append('{').Append(t).Append(' ', 15 - t.Count()).Append("} ");
+          }
+	        mMessage.Append(": ");
 
 	return *this;
 }

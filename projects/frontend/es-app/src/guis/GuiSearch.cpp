@@ -8,7 +8,8 @@
 #include <guis/GuiArcadeVirtualKeyboard.h>
 #include <views/ViewController.h>
 #include "GuiSearch.h"
-#include <guis/menus/MenuNetPlayHostPasswords.h>
+#include "views/MenuFilter.h"
+#include "guis/menus/MenuProvider.h"
 #include <VideoEngine.h>
 
 #define BUTTON_GRID_VERT_PADDING Renderer::Instance().DisplayHeightAsFloat() * 0.025f
@@ -16,14 +17,14 @@
 
 #define TITLE_HEIGHT (mTitle->getFont()->getLetterHeight() + Renderer::Instance().DisplayHeightAsFloat()*0.0437f )
 
-GuiSearch::GuiSearch(WindowManager& window, SystemManager& systemManager)
+GuiSearch::GuiSearch(WindowManager& window, SystemManager& systemManager, SystemData* system)
   : Gui(window)
   , mSystemManager(systemManager)
   , mBackground(window, Path(":/frame.png"))
   , mGrid(window, Vector2i(3, 3))
   , mMenuTheme(ThemeManager::Instance().Menu())
   , mList(nullptr)
-  , mSystemData(nullptr)
+  , mSystemData(system)
   , mJustOpen(true)
 {
   addChild(&mBackground);
@@ -201,10 +202,11 @@ bool GuiSearch::ProcessInput(const class InputCompactEvent & event)
         && cursor->System().Descriptor().HasNetPlayCores())
     {
       clear();
-      mWindow.pushGui(new MenuNetPlayHostPasswords(mWindow, *cursor));
+      MenuProvider::ShowMenu(MenuContainerType::NetplayHost, InheritableContext(&cursor->System(), cursor));
+      //mWindow.pushGui(new MenuNetPlayHostPasswords(mWindow, *cursor));
       return true;
     }
-    if (event.YReleased())
+    if (event.YReleased() && MenuFilter::ShouldEnableFeature(MenuFilter::Favorites) && RecalboxConf::Instance().GetEnableEditFavorites())
     {
       if (cursor->IsGame())
       {
@@ -253,11 +255,13 @@ bool GuiSearch::CollectHelpItems(Help& help)
         .Set(Help::Cancel(), _("BACK"))
         .Set(HelpType::R, _("KEYBOARD"));
     if (!mList->isEmpty())
+    {
       help.Set(Help::Valid(), _("LAUNCH"))
           .Set(HelpType::Select, _("GO TO GAME"))
-          .Set(HelpType::X, _("NETPLAY"))
-          .Set(HelpType::Y,
-               mSearchResults[mList->getCursor()]->Metadata().Favorite() ? _("Remove from favorite") : _("Favorite"));
+          .Set(HelpType::X, _("NETPLAY"));
+      if (RecalboxConf::Instance().GetEnableEditFavorites())
+        help.Set(HelpType::Y, mSearchResults[mList->getCursor()]->Metadata().Favorite() ? _("Remove from favorite") : _("Favorite"));
+    }
     return true;
   }
   return false;
@@ -291,10 +295,7 @@ void GuiSearch::PopulateGrid(const String& search)
 
   if (search.length()>2)
   {
-    SystemData* systemData = ViewController::Instance().CurrentView() == ViewType::GameList ?
-                             ViewController::Instance().CurrentSystem() :
-                             nullptr;
-    mSearchResults =  mSystemManager.SearchTextInGames(mSearchChoices->getSelected(), search, 100, systemData);
+    mSearchResults =  mSystemManager.SearchTextInGames(mSearchChoices->getSelected(), search, 100, mSystemData);
     if (!mSearchResults.Empty())
     {
       mText->setValue("");

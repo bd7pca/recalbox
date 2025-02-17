@@ -9,17 +9,19 @@
 #include "rapidjson/document.h"
 #include "recalbox/RecalboxSystem.h"
 #include "IRemotePlaylistNotification.h"
+#include "network/Networks.h"
 #include <patreon/PatronInfo.h>
 #include <RecalboxConf.h>
 #include <utils/Files.h>
 
 RemotePlaylist::RemotePlaylist(IRemotePlaylistNotification* callback)
   : StaticLifeCycleControler("RemotePlaylist")
+  , mSender(*this)
   , mStorageRoot(sStorageRootPath)
   , mNextIndex(-1)
   , mCallback(callback)
 {
-  Thread::Start("RemotePL");
+  Thread::Start("RemotePlaylist");
 }
 
 RemotePlaylist::~RemotePlaylist()
@@ -155,7 +157,7 @@ void RemotePlaylist::SanitizeFiles()
 
   // Remove files out index/index+X range
   // Only if network is available
-  if (RecalboxSystem::hasIpAdress(false))
+  if (Networks::Instance().HasIP(Networks::IPVersion::Both, Networks::Interfaces::Both))
   {
     mLocker.Lock();
     int first = mNextIndex-1 >= 0 ? mNextIndex - 1 : 0;
@@ -222,7 +224,7 @@ void RemotePlaylist::DownloadFiles()
       index = (index + 1) % (int)mPlaylist.size();
     }
   }
-  if (notify) mCallback->PlaylistReady();
+  if (notify) mSender.Send();
 }
 
 RemotePlaylist::TrackInfo* RemotePlaylist::GetNextTrack()
@@ -254,5 +256,11 @@ RemotePlaylist::TrackInfo* RemotePlaylist::GetNextTrack()
 void RemotePlaylist::TrackConsumed()
 {
   mAction.Fire();
+}
+
+void RemotePlaylist::ReceiveSyncMessage()
+{
+  if (mCallback != nullptr)
+    mCallback->PlaylistReady();
 }
 

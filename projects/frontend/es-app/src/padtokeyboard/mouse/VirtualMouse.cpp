@@ -18,7 +18,7 @@ VirtualMouse::VirtualMouse()
   , mFileDescriptor(-1)
 {
   mEvent.Reset();
-  Thread::Start("VMouse");
+  Thread::Start("VirtualMouse");
 }
 
 VirtualMouse::~VirtualMouse()

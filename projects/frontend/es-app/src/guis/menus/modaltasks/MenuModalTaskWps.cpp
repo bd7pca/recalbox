@@ -5,6 +5,7 @@
 #include "MenuModalTaskWps.h"
 #include "recalbox/RecalboxSystem.h"
 #include "utils/locale/LocaleHelper.h"
+#include "network/Networks.h"
 
 MenuModalTaskWPS::MenuModalTaskWPS(WindowManager& window, ItemEditable& ssid, ItemEditable& password)
   : IMenuModalTask<bool, bool>(window, "", false)
@@ -31,12 +32,11 @@ bool MenuModalTaskWPS::TaskExecute(const bool& parameter)
   {
     SetText(_("Waiting for IP address... (%is)").Replace("%i", String(i)));
     { LOG(LogDebug) << "[WPS] " << GetText(); }
-    if ((RecalboxSystem::getIpV4WirelessAddress(ipResult) ||
-         ((i < 5) && RecalboxSystem::getIpV6WirelessAddress(ipResult))) && (RecalboxSystem::hasIpAdress(true)))
-      break;
+    if (Networks::Instance().HasIP(Networks::IPVersion::IPv4, Networks::Interfaces::Wifi)) break;
+    if (i < 5 && Networks::Instance().HasIP(Networks::IPVersion::IPv6, Networks::Interfaces::Both)) break;
     Thread::Sleep(1000);
   }
-  if (!RecalboxSystem::hasIpAdress(true)) return false;
+  if (!Networks::Instance().HasIP(Networks::IPVersion::Both, Networks::Interfaces::Wifi)) return false;
   SetText(_("Saving WIFI configuration"));
   { LOG(LogDebug) << "[WPS] " << "Saving WIFI configuration"; }
   if (!RecalboxSystem::saveWifiWps()) return false;

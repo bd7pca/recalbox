@@ -10,9 +10,9 @@
 #include "FileData.h"
 #include <views/ViewController.h>
 
-HashSet<String> GameFilesUtils::GetGameSubFiles(FileData& game)
+HashSet<Path> GameFilesUtils::GetGameSubFiles(FileData& game)
 {
-  HashSet<String> list;
+  HashSet<Path> list;
   if (game.IsGame())
   {
     ExtractUselessFiles(game.RomPath(), list);
@@ -20,9 +20,9 @@ HashSet<String> GameFilesUtils::GetGameSubFiles(FileData& game)
   return list;
 }
 
-HashSet<String> GameFilesUtils::GetGameSaveFiles(FileData& game)
+HashSet<Path> GameFilesUtils::GetGameSaveFiles(FileData& game)
 {
-  HashSet<String> list;
+  HashSet<Path> list;
   Path directory = Path("/recalbox/share/saves") / game.System().Name();
 
   if (game.IsGame())
@@ -65,9 +65,9 @@ std::vector<SaveState> GameFilesUtils::GetGameSaveStateFiles(FileData& game)
   return list;
 }
 
-HashSet<String> GameFilesUtils::GetGameExtraFiles(FileData& fileData)
+HashSet<Path> GameFilesUtils::GetGameExtraFiles(FileData& fileData)
 {
-  HashSet<String> list;
+  HashSet<Path> list;
   const Path path = fileData.RomPath();
   if (fileData.IsGame())
   {
@@ -78,7 +78,7 @@ HashSet<String> GameFilesUtils::GetGameExtraFiles(FileData& fileData)
         String extension = file.Extension().ToLowerCase();
 
         if (extension.Contains(".ups") || extension.Contains(".bps") || extension.Contains(".ips"))
-          list.insert(path.ToString());
+          list.insert(path);
       }
     }
 
@@ -207,20 +207,20 @@ std::vector<Path> GameFilesUtils::GetSoftPatches(const FileData* fileData)
   return patches;
 }
 
-HashSet<String> GameFilesUtils::GetMediaFiles(FileData& fileData)
+HashSet<Path> GameFilesUtils::GetMediaFiles(FileData& fileData)
 {
-  HashSet<String> list;
+  HashSet<Path> list;
   if (fileData.Metadata().Image().Exists())
   {
-    list.insert(fileData.Metadata().Image().ToString());
+    list.insert(fileData.Metadata().Image());
   }
   if (fileData.Metadata().Video().Exists())
   {
-    list.insert(fileData.Metadata().Video().ToString());
+    list.insert(fileData.Metadata().Video());
   }
   if (fileData.Metadata().Thumbnail().Exists())
   {
-    list.insert(fileData.Metadata().Thumbnail().ToString());
+    list.insert(fileData.Metadata().Thumbnail());
   }
 
   return list;
@@ -245,7 +245,7 @@ bool GameFilesUtils::IsMediaShared(FileData& fileData, const Path& mediaPath)
   return false;
 }
 
-void GameFilesUtils::ExtractUselessFiles(const Path& path, HashSet<String>& list)
+void GameFilesUtils::ExtractUselessFiles(const Path& path, HashSet<Path>& list)
 {
   const String extension = path.Extension();
   if (extension == ".cue")
@@ -270,7 +270,7 @@ void GameFilesUtils::ExtractUselessFiles(const Path& path, HashSet<String>& list
   }
 }
 
-void GameFilesUtils::ExtractUselessFilesFromCue(const Path& path, HashSet<String>& list)
+void GameFilesUtils::ExtractUselessFilesFromCue(const Path& path, HashSet<Path>& list)
 {
   String file = Files::LoadFile(path);
   for (const String& line: file.Split('\n'))
@@ -281,7 +281,7 @@ void GameFilesUtils::ExtractUselessFilesFromCue(const Path& path, HashSet<String
     }
 }
 
-void GameFilesUtils::ExtractUselessFilesFromCcd(const Path& path, HashSet<String>& list)
+void GameFilesUtils::ExtractUselessFilesFromCcd(const Path& path, HashSet<Path>& list)
 {
   AddIfExist(path.ChangeExtension(".cue"), list);
   AddIfExist(path.ChangeExtension(".bin"), list);
@@ -289,7 +289,7 @@ void GameFilesUtils::ExtractUselessFilesFromCcd(const Path& path, HashSet<String
   AddIfExist(path.ChangeExtension(".img"), list);
 }
 
-void GameFilesUtils::ExtractUselessFilesFromM3u(const Path& path, HashSet<String>& list)
+void GameFilesUtils::ExtractUselessFilesFromM3u(const Path& path, HashSet<Path>& list)
 {
   String file = Files::LoadFile(path);
   for (String& line: file.Split('\n'))
@@ -303,7 +303,7 @@ void GameFilesUtils::ExtractUselessFilesFromM3u(const Path& path, HashSet<String
   }
 }
 
-void GameFilesUtils::ExtractUselessFilesFromGdi(const Path& path, HashSet<String>& list)
+void GameFilesUtils::ExtractUselessFilesFromGdi(const Path& path, HashSet<Path>& list)
 {
   String file = Files::LoadFile(path);
   for (const String& line: file.Split('\n'))
@@ -327,18 +327,18 @@ String GameFilesUtils::ExtractFileNameFromLine(const String& line)
   return "";
 }
 
-void GameFilesUtils::AddIfExist(const Path& path, HashSet<String>& list)
+void GameFilesUtils::AddIfExist(const Path& path, HashSet<Path>& list)
 {
   if (path.Exists())
-    list.insert(path.ToString());
+    list.insert(path);
 }
 
 void GameFilesUtils::DeleteAllFiles(FileData& fileData)
 {
 
-  HashSet<String> files;
-  HashSet<String> mediaFiles = GetMediaFiles(fileData);
-  files.insert(fileData.RomPath().ToString());
+  HashSet<Path> files;
+  HashSet<Path> mediaFiles = GetMediaFiles(fileData);
+  files.insert(fileData.RomPath());
 
   for (const auto& path: GetGameExtraFiles(fileData))
   {
@@ -358,7 +358,7 @@ void GameFilesUtils::DeleteAllFiles(FileData& fileData)
   DeleteSelectedFiles(fileData, files, mediaFiles);
 }
 
-void GameFilesUtils::DeleteSelectedFiles(FileData& fileData, HashSet<String>& paths, HashSet<String>& mediaPaths)
+void GameFilesUtils::DeleteSelectedFiles(FileData& fileData, HashSet<Path>& paths, HashSet<Path>& mediaPaths)
 {
   SystemData& systemData = fileData.System();
   { LOG(LogDebug) << "[DELETE] Begin delete of \"" << fileData.Name() << "\" deletion"; }

@@ -27,14 +27,14 @@ class EmulatorManager : public INoCopy
 
       private:
         //! Cached Overrides
-        static HashMap<Path, IniFile*> sCachedOverrides;
+        HashMap<Path, IniFile*> sCachedOverrides;
     };
 
     // Cache
     static OverrideCache sCache;
 
     //! Private constructor - everything is static
-    EmulatorManager() =default;
+    EmulatorManager() = default;
 
     /*!
      * @brief Get an unique key from the given system
@@ -50,7 +50,7 @@ class EmulatorManager : public INoCopy
      * @param core Core name to check
      * @return True if both emulator/core exist for the given system, false otherwise
      */
-    [[nodiscard]] static bool CheckEmulatorAndCore(const SystemData& system, const String& emulator, const String& core) ;
+    [[nodiscard]] static bool CheckEmulatorAndCore(const SystemData& system, const String& emulator, const String& core);
 
     /*!
      * @brief Try to guess either the emulator or the core name for the given system, using the following algorithm:
@@ -63,7 +63,7 @@ class EmulatorManager : public INoCopy
      * @param core Core name or empty
      * @return True if either core or emulator has been guessed, false otherwise
      */
-    static bool GuessEmulatorAndCore(const SystemData& system, String& emulator, String& core) ;
+    static bool GuessEmulatorAndCore(const SystemData& system, [[out]] String& emulator, [[out]] String& core);
 
     /*!
      * @brief Get default emulator/core for the given system
@@ -72,7 +72,7 @@ class EmulatorManager : public INoCopy
      * @param core Filled in Core name
      * @return True if emulator and core have been filled, false otherwise (error, non-existing system, ...)
      */
-    static bool GetSystemDefaultEmulator(const SystemData& system, String& emulator, String& core) ;
+    static bool GetSystemDefaultEmulator(const SystemData& system, [[out]] String& emulator, [[out]] String& core);
 
     /*!
      * @brief Try to override emulator/core from values from recalbox.conf file
@@ -80,7 +80,7 @@ class EmulatorManager : public INoCopy
      * @param emulator Emulator name to override if '<system>.emulator=value' exists in the configuration file
      * @param core Core name to override if '<system>.core=value' exists in the configuration file
      */
-    static void GetEmulatorFromConfigFile(const SystemData& system, String& emulator, String& core);
+    static void GetEmulatorFromConfigFile(const SystemData& system, [[out]] String& emulator, [[out]] String& core);
 
     /*!
      * @brief Try to get emulator/core override from the given game
@@ -88,7 +88,7 @@ class EmulatorManager : public INoCopy
      * @param emulator Emulator name to override with the one from game's metadata if non empty
      * @param core Core name to override with the one from game's metadata if non empty
      */
-    static void GetEmulatorFromGamelist(const FileData& game, String& emulator, String& core);
+    static void GetEmulatorFromGamelist(const FileData& game, [[out]] String& emulator, [[out]] String& core);
 
     /*!
      * @brief Try to guess emulator/core from known system subfolders
@@ -96,7 +96,7 @@ class EmulatorManager : public INoCopy
      * @param emulator Emulator name to override with the one from game's metadata if non empty
      * @param core Core name to override with the one from game's metadata if non empty
      */
-    static void GetEmulatorFromSubfolder(const FileData& game, String& emulator, String& core);
+    static void GetEmulatorFromSubfolder(const FileData& game, [[out]] String& emulator, [[out]] String& core);
 
     /*!
      * @brief Try to get emulator/core override from overrides files (.recalbox.conf) in the rom path
@@ -105,7 +105,7 @@ class EmulatorManager : public INoCopy
      * @param core Core name to override with the one(s) from override files if they exists
      * @return True if the emulator/core have been overriden, false otherwise
      */
-    static bool GetEmulatorFromOverride(const FileData& game, String& emulator, String& core);
+    static bool GetEmulatorFromOverride(const FileData& game, [[out]] String& emulator, [[out]] String& core);
 
     /*!
      * @brief Patch name if required (example: libretro-duckstation renamed libretro-swanstation in 7.2.1)
@@ -126,7 +126,7 @@ class EmulatorManager : public INoCopy
      * @param core Filled in Core name
      * @return True if emulator and core have been filled, false otherwise (error, non-existing system, ...)
      */
-    static bool GetDefaultEmulator(const SystemData& system, String& emulator, String& core) ;
+    static bool GetDefaultEmulator(const SystemData& system, [[out]] String& emulator, [[out]] String& core) ;
 
     /*!
      * @brief Get system emulator/core, including system configuration
@@ -135,7 +135,7 @@ class EmulatorManager : public INoCopy
      * @param core Filled in Core name
      * @return True if emulator and core have been filled, false otherwise (error, non-existing system, ...)
      */
-    static bool GetSystemEmulator(const SystemData& system, String& emulator, String& core);
+    static bool GetSystemEmulator(const SystemData& system, [[out]] String& emulator, [[out]] String& core);
 
     /*!
      * @brief Get final emulator/core names used to run the given game
@@ -145,7 +145,7 @@ class EmulatorManager : public INoCopy
      * @param core Core name
      * @return True if emulator/core have been filled properly, false otherwise (error, non-existing system, ...)
      */
-    static bool GetGameEmulatorOverriden(const FileData& game, String& emulator, String& core, bool& byOverride);
+    static bool GetGameEmulatorOverriden(const FileData& game, [[out]] String& emulator, [[out]] String& core, [[out]] bool& byOverride);
 
     /*!
      * @brief Get final emulator/core names used to run the given game
@@ -155,7 +155,7 @@ class EmulatorManager : public INoCopy
      * @param core Core name
      * @return True if emulator/core have been filled properly, false otherwise (error, non-existing system, ...)
      */
-    static bool GetGameEmulator(const FileData& game, String& emulator, String& core)
+    static bool GetGameEmulator(const FileData& game, [[out]] String& emulator, [[out]] String& core)
     {
       bool dummy;
       return GetGameEmulatorOverriden(game, emulator, core, dummy);
@@ -190,4 +190,13 @@ class EmulatorManager : public INoCopy
      * @return True if any of emulator/core has been overloaded in any config file
     */
     [[nodiscard]] static bool ConfigOverloaded(const FileData& game) ;
+
+    /*!
+     * @brief Get core information by emulato/core name
+     * @param system System to get emulator and core from
+     * @param emulator Emulator name
+     * @param core Core name
+     * @return CoreData. If lookup fail, return the first emulator/core available
+     */
+    static const EmulatorDescriptor::CoreData& CoreDataLookup(const SystemData& system, const String& emulator, const String& core);
 };

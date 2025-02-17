@@ -207,7 +207,7 @@ void SystemData::ParseGamelistXml(RootFolderData& root, FileData::StringMap& dop
 
     const Path relativeTo(root.RomPath());
     XmlNode games = gameList.child("gameList");
-    HashSet<String> blacklist;
+    HashSet<Path> blacklist;
 
     if (games != nullptr)
     {
@@ -242,7 +242,7 @@ void SystemData::ParseGamelistXml(RootFolderData& root, FileData::StringMap& dop
           if (ignoreList[p + fileName.length()] == ',')
             continue;
 
-        if (blacklist.contains(path.ToString()))
+        if (blacklist.contains(path))
           continue;
 
         FileData* file = LookupOrCreateGame(root, relativeTo, path, type, doppelgangerWatcher);
@@ -499,7 +499,15 @@ bool SystemData::HasVisibleGame() const
 bool SystemData::HasScrapableGame() const
 {
   for(const RootFolderData* root : mRootOfRoot.SubRoots())
-    if (root->HasSacrapableGame()) return true;
+    if (root->HasScrapableGame()) return true;
+
+  return false;
+}
+
+bool SystemData::HasTateGame() const
+{
+  for(const RootFolderData* root : mRootOfRoot.SubRoots())
+    if (root->HasTateGame()) return true;
 
   return false;
 }

@@ -347,7 +347,7 @@ class String : public std::string
           const char* p = mFormat.data();
           for(int start = (int)mFormat.find('{'); start != (int)std::string::npos; start = (int)mFormat.find('{', start + 1))
           {
-            if (start > 0 && p[start - 1] == '\'') continue; // escaped {
+            if (start > 0 && p[start - 1] == '\\') continue; // escaped {
             int offset = 0;
             int index = p[start + 1] - 0x30;
             if ((unsigned int)index > 9) continue; // first char is not a digit

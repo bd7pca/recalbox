@@ -156,7 +156,11 @@ void TextureResource::rasterizeAt(size_t width, size_t height)
 	mSourceSize.Set((float)width, (float)height);
 	data->setSourceSize((float)width, (float)height);
 	if (mForceLoad || (mTextureData != nullptr))
-		data->load();
+  {
+    data->load();
+    mSize.Set(data->width(), data->height());
+    mSourceSize.Set(data->sourceWidth(), data->sourceHeight());
+  }
 }
 
 size_t TextureResource::getTotalMemUsage()

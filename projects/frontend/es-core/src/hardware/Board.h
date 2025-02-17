@@ -27,6 +27,19 @@ class Board: public StaticLifeCycleControler<Board>
       delete &mCrtBoard;
     }
 
+    /*
+     * Getter helper
+     */
+
+    bool IsPC() { BoardType t = GetBoardType(); return t == BoardType::PCx86 || t == BoardType::PCx64; }
+    bool IsPi() { BoardType t = GetBoardType(); return t >= BoardType::Pi0 && t <= BoardType::PiUnknown; }
+    bool IsOdroid() { BoardType t = GetBoardType(); return t >= BoardType::OdroidAdvanceGo && t <= BoardType::OdroidUnknown; }
+    bool IsAnbernic() { BoardType t = GetBoardType(); return t >= BoardType::RG351V && t <= BoardType::AnbernicUnknown; }
+
+    /*
+     * Getter
+     */
+
     /*!
      * @brief Get board type
      * @return Board type
@@ -37,25 +50,25 @@ class Board: public StaticLifeCycleControler<Board>
      * @brief Get board name
      * @return Board name
      */
-    String GetBoardName();
+    static String GetBoardName();
 
     /*!
      * @brief Check if the current board is a home systme, connected on a home LCD screen or CRT
      * @return True if the current board is a home system
      */
-    bool IsHomeSystem() const { return !IsHandheldSystem(); }
+    static bool IsHomeSystem() { return !IsHandheldSystem(); }
 
     /*!
      * @brief Check if the current board is a handhelp system
      * @return True if the current board is a handhelp system
      */
-    bool IsHandheldSystem() const;
+    static bool IsHandheldSystem() ;
 
     /*!
      * @brief Get data bus size, 32 or 64 bits
      * @return Data bus size
      */
-    int GetDataBusSize();
+    static int GetDataBusSize();
 
     /*!
      * @brief Get memory in megabyte
@@ -74,7 +87,7 @@ class Board: public StaticLifeCycleControler<Board>
      * @brief Get Crt board interface
      * @return Crt board interface
      */
-    ICrtInterface& CrtBoard() const { return mCrtBoard; }
+    [[nodiscard]] ICrtInterface& CrtBoard() const { return mCrtBoard; }
 
     /*!
      * @brief Get brightness support
@@ -155,7 +168,7 @@ class Board: public StaticLifeCycleControler<Board>
     void StartGlobalBackgroundProcesses()
     {
       { LOG(LogInfo) << "[Hardware] Start global Hardware processes"; }
-      return mBoard.StartGlobalBackgroundProcesses();
+      mBoard.StartGlobalBackgroundProcesses();
     }
 
     /*!
@@ -165,7 +178,7 @@ class Board: public StaticLifeCycleControler<Board>
     void StopGlobalBackgroundProcesses()
     {
       { LOG(LogInfo) << "[Hardware] Stop global Hardware processes"; }
-      return mBoard.StopGlobalBackgroundProcesses();
+      mBoard.StopGlobalBackgroundProcesses();
     }
 
     /*!
@@ -176,7 +189,7 @@ class Board: public StaticLifeCycleControler<Board>
     void StartInGameBackgroundProcesses(Sdl2Runner& sdlRunner)
     {
       { LOG(LogInfo) << "[Hardware] Start in-game Hardware processes"; }
-      return mBoard.StartInGameBackgroundProcesses(sdlRunner);
+      mBoard.StartInGameBackgroundProcesses(sdlRunner);
     }
 
     /*!
@@ -187,7 +200,7 @@ class Board: public StaticLifeCycleControler<Board>
     void StopInGameBackgroundProcesses(Sdl2Runner& sdlRunner)
     {
       { LOG(LogInfo) << "[Hardware] Stop in-game Hardware processes"; }
-      return mBoard.StopInGameBackgroundProcesses(sdlRunner);
+      mBoard.StopInGameBackgroundProcesses(sdlRunner);
     }
 
     /*!
@@ -207,7 +220,7 @@ class Board: public StaticLifeCycleControler<Board>
     /*!
     * @return the rotation capabilities for tate mode
     */
-    RotationCapability GetRotationCapabilities() const
+    [[nodiscard]] RotationCapability GetRotationCapabilities() const
     {
       return mBoard.GetRotationCapabilities();
     }
@@ -215,7 +228,7 @@ class Board: public StaticLifeCycleControler<Board>
     /*!
     * @return if board supports vulkan
     */
-    bool HasVulkanSupport() const
+    [[nodiscard]] bool HasVulkanSupport() const
     {
       return mBoard.HasVulkanSupport();
     }
@@ -235,7 +248,7 @@ class Board: public StaticLifeCycleControler<Board>
     ICrtInterface& mCrtBoard;
 
     //! Get board interface
-    IBoardInterface& GetBoardInterface(HardwareMessageSender& messageSender);
+    IBoardInterface* GetBoardInterface(HardwareMessageSender& messageSender);
     
     /*!
      * Raspberry model (real models)

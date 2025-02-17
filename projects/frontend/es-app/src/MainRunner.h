@@ -135,7 +135,10 @@ class MainRunner
     //! Bluetooth Autopair Manager
     BTAutopairManager mBTAutopairManager;
 
-    bool shouldSwitchToPatronMusics;
+    //! Executable folder
+    Path mExecutableFolder;
+
+    bool mShouldSwitchToPatronMusics;
 
     /*!
      * @brief Reset last exit state

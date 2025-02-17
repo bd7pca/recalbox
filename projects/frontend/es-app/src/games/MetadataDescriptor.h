@@ -205,7 +205,6 @@ class MetadataDescriptor
       , mPublisher(0)
       , mPlayers((1 << 16) + 1)
       , mRomCrc32(0)
-      , mRegion()
       , mTotalPlayTime(0)
       , mRomPath(0)
       , mImagePath(0)

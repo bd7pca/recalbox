@@ -3,12 +3,13 @@
 #include <utils/Log.h>
 #include <cstring>
 
-Thread::Thread()
-  : mName(),
-    mHandle(0),
-    mId(0),
-    mIsRunning(false),
-    mIsDone(false)
+Thread::Thread(int relativePriority)
+  : mName()
+  , mHandle(0)
+  , mId(0)
+  , mPriority(relativePriority)
+  , mIsRunning(false)
+  , mIsDone(false)
 {
   static int sTotalCount = 0;
   memset(mName, 0, sizeof(mName));
@@ -23,13 +24,14 @@ Thread::~Thread()
   Stop();
 }
 
-void Thread::Start(const String& name)
+void Thread::Start(const String& name, int relativePriority)
 {
   Stop();
 
   if (!name.empty())
     strncpy(mName, name.c_str(), sizeof(mName) - 1);
 
+  if (relativePriority != 0) mPriority = relativePriority;
   mIsDone = false;
   mIsRunning = true;
   int err = pthread_create(&mHandle, nullptr, &Thread::StartThread, this);
@@ -69,6 +71,9 @@ void Thread::Join()
 void* Thread::StartThread(void* thread_)
 {
   Thread& thread = *((Thread*)(thread_));
+  if (thread.mPriority != 0)
+    if (nice(thread.mPriority) <0)
+    { LOG(LogError) << "[ThreadPool] Cannot change thread priority!"; }
   thread.mId = SelfId();
 
   { LOG(LogDebug) << "[Thread] Thread " << thread.mName << " started!"; }

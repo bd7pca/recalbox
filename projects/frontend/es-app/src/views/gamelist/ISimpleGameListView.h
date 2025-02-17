@@ -75,7 +75,7 @@ class ISimpleGameListView : public Gui
      */
     virtual void JumpToNextLetter(bool forward);
 
-    [[nodiscard]] const SystemData& System() const { return mSystem; }
+    [[nodiscard]] SystemData& System() const { return mSystem; }
 
     void updateInfoPanel();
 

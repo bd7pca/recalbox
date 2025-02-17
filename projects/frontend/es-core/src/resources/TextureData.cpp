@@ -6,6 +6,7 @@
 #include "nanosvg/nanosvg.h"
 #include "nanosvg/nanosvgrast.h"
 #include "hardware/Board.h"
+#include "Renderer.h"
 #include <vector>
 #include <cassert>
 #include <utils/math/Misc.h>
@@ -74,7 +75,12 @@ bool TextureData::initSVGFromMemory(const unsigned char* fileData, size_t length
   free(copy);
   if (svgImage == nullptr)
   {
-    { LOG(LogError) << "[TextureBeta] Error parsing SVG image."; }
+    { LOG(LogError) << "[TextureData] Error parsing SVG image."; }
+    return false;
+  }
+  if (svgImage->width == 0 && svgImage->height == 0)
+  {
+    { LOG(LogError) << "[TextureData] 0x0 SVG image."; }
     return false;
   }
 
@@ -84,14 +90,27 @@ bool TextureData::initSVGFromMemory(const unsigned char* fileData, size_t length
   {
     mSourceWidth = svgImage->width;
     mSourceHeight = svgImage->height;
+    // No more than the screen size
+    if (mSourceWidth > Renderer::Instance().DisplayWidthAsFloat() / 2)
+    {
+      mSourceWidth = Renderer::Instance().DisplayWidthAsFloat() / 2;
+      mSourceHeight = Math::round((mSourceWidth / svgImage->width) * svgImage->height);
+    }
+    if (mSourceHeight > Renderer::Instance().DisplayHeightAsFloat() / 2)
+    {
+      mSourceHeight = Renderer::Instance().DisplayHeightAsFloat() / 2;
+      mSourceWidth = Math::round((mSourceHeight / svgImage->height) * svgImage->width);
+    }
   }
   mWidth = (size_t)Math::round(mSourceWidth);
   mHeight = (size_t)Math::round(mSourceHeight);
 
+  bool scaleWidthOnly = false;
   if (mWidth == 0)
   {
     // auto scale width to keep aspect
     mWidth = (size_t)Math::round(((float)mHeight / svgImage->height) * svgImage->width);
+    scaleWidthOnly = true;
   }
   else if (mHeight == 0)
   {
@@ -99,10 +118,12 @@ bool TextureData::initSVGFromMemory(const unsigned char* fileData, size_t length
     mHeight = (size_t)Math::round(((float)mWidth / svgImage->width) * svgImage->height);
   }
 
+  if (mWidth > 4096 || mHeight > 4096)
+  { LOG(LogError) << "[TextureData] Abnormal image size: " << mWidth << " x " << mHeight; }
   unsigned char* dataRGBA = new unsigned char[mWidth * mHeight * 4];
 
   NSVGrasterizer* rast = nsvgCreateRasterizer();
-  float scale = Math::min((float)mHeight / svgImage->height, (float)mWidth / svgImage->width);
+  float scale = scaleWidthOnly ? (float)mWidth / svgImage->width : Math::min((float)mHeight / svgImage->height, (float)mWidth / svgImage->width);
   nsvgRasterize(rast, svgImage, 0, 0, scale, dataRGBA, (int)mWidth, (int)mHeight, (int)mWidth << 2);
   nsvgDeleteRasterizer(rast);
   nsvgDelete(svgImage);

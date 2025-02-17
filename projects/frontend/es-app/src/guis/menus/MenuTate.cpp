@@ -20,25 +20,8 @@ void MenuTate::BuildMenuItems()
   // Enable virtual system
   AddSwitch(_("ENABLE TATE VIRTUAL SYSTEM"), mOriginalTateEnabled, (int)Components::TateEnabled, this, _(MENUMESSAGE_TATE_VIRTUALSYSTEM_MSG));
 
-  class Filter : public IFilter
-  {
-    public:
-      bool ApplyFilter(const FileData& file) override
-      {
-        return file.Metadata().Rotation() == RotationType::Left ||
-               file.Metadata().Rotation() == RotationType::Right;
-      }
-  } filter;
-
   // Enable virtual system
-  bool hasTateGames = false;
-  for(const SystemData* system : mSystemManager.VisibleSystemList())
-    if (system->MasterRoot().HasFilteredItemsRecursively(&filter))
-    {
-      hasTateGames = true;
-      break;
-    }
-
+  bool hasTateGames = mSystemManager.HasVisibleTateGame();
 
   // Only tate games
   AddSwitch(_("DISPLAY ONLY TATE GAMES IN GAMELISTS"), mOriginalTateOnly, (int)Components::TateOnly, this, _(MENUMESSAGE_TATE_GAMELISTS_MSG),

@@ -1393,13 +1393,14 @@ FileData::List SystemManager::SearchTextInGames(FolderData::FastSearchContext co
 
   // Collect result
   FileData::List results;
-  for(int i = -1; ++i < resultIndexes.Count(); )
+  FileData::TopLevelFilter filter = FileData::BuildTopLevelFilter();
+  for(int i = -1; ++i < (int)resultIndexes.Count(); )
   {
     const MetadataStringHolder::IndexAndDistance& resultIndex = resultIndexes(i);
     FolderData::FastSearchItemSerie& serie = mFastSearchSeries[resultIndex.Context];
     for(FolderData::FastSearchItem* item = serie.Get(resultIndex.Index); item != nullptr; item = serie.Next(item))
-      if (item->Game != nullptr) results.Add((FileData*)item->Game);
-    if (results.Count() >= maxglobal) break;
+      if (item->Game != nullptr && item->Game->IsDisplayable(filter)) results.Add((FileData*)item->Game);
+    if ((int)results.Count() >= maxglobal) break;
   }
   { LOG(LogDebug) << "[Search] Final result: " << results.Count() << " games"; }
 
@@ -1892,4 +1893,12 @@ void SystemManager::ConfigurationCollectionArcadeManufacturersChanged(const Stri
                                                      SystemManager::Visibility::ShowAndSelect :
                                                      SystemManager::Visibility::Hide);
   }
+}
+
+bool SystemManager::HasVisibleTateGame() const
+{
+  for(const SystemData* system : mVisibleSystems)
+    if (system->HasTateGame())
+      return true;
+  return false;
 }

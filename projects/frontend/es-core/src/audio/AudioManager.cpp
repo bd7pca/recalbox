@@ -1,6 +1,7 @@
 #include "AudioManager.h"
 #include "music/RemotePlaylist.h"
 #include "patreon/PatronInfo.h"
+#include "themes/ThemeManager.h"
 
 #include <SDL.h>
 #include <views/SystemView.h>
@@ -336,3 +337,12 @@ bool AudioManager::IsPlaying()
   return mCurrentMusic != 0;
 }
 
+void AudioManager::ConfigurationAudioModeChanged(const AudioMode& audioMode)
+{
+  (void)audioMode;
+  const bool currentCanPlayMusic = AudioModeTools::CanPlayMusic();
+  if (!currentCanPlayMusic && AudioModeTools::CanPlayMusic())
+    AudioManager::Instance().StartPlaying(ThemeManager::Instance().Main());
+  else if (currentCanPlayMusic && !AudioModeTools::CanPlayMusic())
+    AudioManager::Instance().StopAll();
+}

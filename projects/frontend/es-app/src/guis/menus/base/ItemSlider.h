@@ -7,6 +7,7 @@
 #include <guis/menus/base/ISliderChanged.h>
 #include "help/Help.h"
 #include "utils/locale/LocaleHelper.h"
+#include <themes/MenuThemeDataCache.h>
 
 //! Submenu item
 class ItemSlider : public ItemBase

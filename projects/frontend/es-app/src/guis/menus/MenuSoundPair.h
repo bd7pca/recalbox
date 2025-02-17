@@ -6,8 +6,8 @@
 //
 #pragma once
 
-#include <guis/menus/base/Menu.h>
-#include <guis/GuiWaitLongExecution.h>
+#include "guis/menus/base/Menu.h"
+#include "guis/GuiWaitLongExecution.h"
 
 // Forward declaration
 class SystemManager;
@@ -44,7 +44,7 @@ class MenuSoundPair : public Menu
      * @brief Try to pair a device
      * @param from Source interface
      * @param parameter Device to pair
-     * @return True if the device is paired, fals eotherwise
+     * @return True if the device is paired, false otherwise
      */
     bool Execute(GuiWaitLongExecution<String, bool>& from, const String& parameter) override;
 

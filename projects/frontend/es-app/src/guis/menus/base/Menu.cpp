@@ -167,7 +167,7 @@ bool Menu::ProcessInput(const InputCompactEvent& event)
                                   PopupType::Help, false);
       return true;
     }
-    if (item.IsSelectable() && item.HasHelpUnselectableText())
+    if (item.HasHelpUnselectableText())
     {
       mWindow.InfoPopupAddRegular(mList->getSelected()->HelpUnselectableText(), RecalboxConf::Instance().GetPopupHelp(),
                                   PopupType::Help, false);

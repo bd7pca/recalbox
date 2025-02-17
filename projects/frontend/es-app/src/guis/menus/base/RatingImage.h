@@ -14,12 +14,12 @@ class RatingImage
      * @brief Constructor
      * @param image Image resource
      */
-    RatingImage(int height)
+    explicit RatingImage(int height)
       : mFilledStar(TextureResource::get(Path(":/star_filled.svg"), true, true, true))
       , mUnfilledStar(TextureResource::get(Path(":/star_unfilled.svg"), true, true, true))
-      , mLastX(0)
-      , mLastY(0)
-      , mLastValue(0)
+      , mLastX(-1)
+      , mLastY(-1)
+      , mLastValue(-1)
     {
       mStarHeight = height;
       mStarLineWidth = height * sStarCount;
@@ -28,9 +28,9 @@ class RatingImage
     }
 
     //! Width
-    int Width() const { return mStarLineWidth; }
+    [[nodiscard]] int Width() const { return mStarLineWidth; }
     //! Height
-    int Height() const { return mStarHeight; }
+    [[nodiscard]] int Height() const { return mStarHeight; }
 
     /*!
      * @brief Draw the nine patch image
