@@ -265,6 +265,18 @@ void SystemData::ParseGamelistXml(RootFolderData& root, FileData::StringMap& dop
   }
 }
 
+void SystemData::RemoveGamelistXml()
+{
+  for(const RootFolderData* root : mRootOfRoot.SubRoots())
+    if ((!root->ReadOnly() || root->PreInstalled()) && root->IsDirty())
+    {
+      // Delete xml
+      (void)GetGamelistPath(*root).Delete();
+      // Delete user data
+      (void)GetGamelistUserdataPath(*root, false).Delete();
+    }
+}
+
 void SystemData::UpdateGamelistXml()
 {
   // We do this by reading the XML again, adding changes and then writing it back,
@@ -272,7 +284,7 @@ void SystemData::UpdateGamelistXml()
   // We have the complete information for every game though, so we can simply remove a game
   // we already have in the system from the XML, and then add it back from its GameData information...
   for(const RootFolderData* root : mRootOfRoot.SubRoots())
-    if ((!root->ReadOnly() || root->PreInstalled()) && root->IsDirty())
+    if (!(root->ReadOnly() || root->PreInstalled()) && root->IsDirty())
       try
       {
         String userDataContent;
