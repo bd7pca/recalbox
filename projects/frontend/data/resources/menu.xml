@@ -154,7 +154,6 @@
 				<item id="ThemeOptGameView" caption="THEME'S GAMELISTVIEW LAYOUT" help="Select gamelist view layout from this theme." grayedHelp="This theme does not support gamelist view layouts" />
 				<item id="ThemeOptGameClip" caption="THEME'S GAMECLIPVIEW LAYOUT" help="Select gameclip view layout fr omthis theme." grayedHelp="This theme does not support gameclip view layouts" />
 			</menu>
-            <item id="SystemSorting" caption="SYSTEM SORTING" help="Default: use original or custom systemlist.xml order\nSystem Type: order by Console/Handheld/Computer/Arcade/Other\nRelease Date: order by release date asc\nManufacturer: order by manufacturer (e.g. Sega)\nSpecial Blend: Sort by type then Manufacturer then Release Date" />
 			<item id="QuickSelectSystem" caption="QUICK SYSTEM SELECT" help="When enabled, you can switch between systems while browsing a gamelist by pressing LEFT or RIGHT." />
 			<item id="OnScreenHelp" caption="ON-SCREEN HELP" help="Shows a help at the bottom of the screen which displays commands you can use." />
 			<item id="SwapValidateCancel" caption="SWAP VALIDATE/CANCEL BUTTONS" help="Allow to swap validate button B/X and cancel button B/O" />
@@ -167,31 +166,47 @@
 				<item id="PopupMusicOnOff" caption="SHOW MUSIC POPUPS" help="When enabled, show music information every time a new music starts." />
 				<item id="PopupNetplayOnOff" caption="SHOW NETPLAY POPUPS" help="When enabled, show netplay information every time a user starts a new game over internet." />
 			</menu>
-			<!--
-                GAME FILTER
-            -->
-			<menu id="GameFilters" caption="GAME FILTERS" help="Filter games to show only games you want to see and play." >
-				<item id="ShowOnlyLastVersions" caption="SHOW ONLY LATEST VERSION" help="Show only the very latest version of a given game, hiding all previous version/release. Particularly useful in TOSEC romsets." />
-				<item id="ShowOnlyFavorites" caption="SHOW ONLY FAVORITES" help="Show only favorites. May hide all systems with no favorite at all until you switch off this option." />
-				<item id="ShowFavoriteFirst" caption="SHOW FAVORITES FIRST" help="Display all favorites at the top of the game list." />
-				<item id="ShowHiddenGames" caption="SHOW HIDDEN GAMES" help="Force hidden game to show in gamelists." />
-				<item id="ShowMahjongCasino" caption="SHOW MAHJONG AND CASINO GAMES" help="Show or hide asian casino and mahjong games. You must scrape your game for this option to work." />
-				<item id="ShowAdultGames" caption="SHOW ADULT GAMES" help="Show or hide adult games. You must scrape your game for this option to work." />
-				<item id="ShowPreinstalledGames" caption="SHOW PREINSTALLED GAMES" help="Show or hide games distributed with Recalbox. But you don't want to do this: they are all excellent games!" />
-				<item id="Show3PlayerGames" caption="SHOW ONLY 3+ PLAYERS GAMES" help="Show only games playable with 3 or more players" />
-				<item id="ShowOnlyYoko" caption="SHOW ONLY YOKO (HORIZONTAL) GAMES" help="Show only YOKO (horizontal) games. Mutually exclusive with the option to show only TATE games." />
-				<item id="ShowOnlyTate" caption="SHOW ONLY TATE (VERTICAL) GAMES" help="Show only TATE (vertical) games. Mutually exclusive with the option to show only YOKO games." />
-				<item id="ShowNonGames" caption="SHOW ROMS MARKED AS NON-GAMES" help="Show or hide roms that are explicitly marked as non-game (application, utilities, ...). You must scrape your game for this option to work." />
-			</menu>
-			<item id="DisplayByFilename" caption="DISPLAY BY FILENAME" help="Display game by file name instead of game name." />
 			<item id="UpdateGamelists" caption="UPDATE GAMES LISTS" help="Updates the gamelists, if you added games since the last boot." />
-			<item id="HideSystems" caption="HIDE SYSTEMS INDIVIDUALLY" help="Hide or un-hide regular systems individually" />
     	</menu>
 		<!--
             SYSTEM LIST & GAME LISTS
         -->
     	<menu id="Lists" icon="Lists" caption="SYSTEM-LIST &amp; GAMELIST SETTINGS" if="!menu.bartop" help="Configure system and gamelist filters and options">
+			<header caption="SYSTEM LISTS" />
+			<item id="ShowSystems" caption="SHOW SYSTEMS" help="Show or hide systems individually" />
+			<item id="SystemSorting" caption="SYSTEM SORTING" help="Default: use original or custom systemlist.xml order\nSystem Type: order by Console/Handheld/Computer/Arcade/Other\nRelease Date: order by release date asc\nManufacturer: order by manufacturer (e.g. Sega)\nSpecial Blend: Sort by type then Manufacturer then Release Date" />
+			<header caption="VIRTUAL SYSTEMS" />
+			<item id="VirtualAllGames" caption="SHOW ALL-GAMES SYSTEM" help="Show a 'all-games' system with all games from all systems." />
+			<item id="VirtualMultiplayer" caption="SHOW MULTIPLAYER SYSTEM" help="Show multiplayer games (all games playable by two or more players)." />
+			<item id="VirtualLastPlayed" caption="SHOW LAST-PLAYED SYSTEM" help="Show last played games." />
+			<item id="VirtualLightgun" caption="SHOW LIGHTGUN SYSTEM" if="board.homeboard" help="Show all available games playable with a lightgun." />
+			<item id="VirtualPorts" caption="SHOW PORTS SYSTEM" help="Show a 'ports' system with all ports in the same place." />
+			<item id="VirtualPerGenre" caption="VIRTUAL SYSTEMS PER GENRE" help="Select vitual systems per genre to show." />
+			<header caption="ARCADE SYSTEMS" />
+			<item id="ArcadeAggregateEnable" caption="ENABLE AGGREGATED ARCADE SYSTEM" help="Shows the Arcade virtual system in the systems list." />
+			<item id="ArcadeAggregateNeoGeo" caption="INCLUDE NEO-GEO" help="Adds the Neo-Geo games into the Arcade virtual system." grayedHelp="Available only when aggregated arcade system is on" />
+			<item id="ArcadeAggregateOriginal" caption="HIDE ORIGINAL SYSTEMS" help="Hides the original arcade systems when the Arcade virtual system is enabled."  grayedHelp="Available only when aggregated arcade system is on" />
+			<item id="ArcadeManufacturerSystems" caption="MANUFACTURER VIRTUAL SYSTEMS" help="Select manufacturer virtual system to show in the system view (like CPS1/2/3, SEGA, TAITO, ...)" />
+			<header caption="GAMES" />
 			<item id="EnableFavorites" caption="ENABLE ADDING/REMOVING FAVORITES" help="Enable or disable adding/removing favorites in gamelist, search and other various places." />
+			<item id="ShowOnlyFavorites" caption="SHOW ONLY FAVORITES" help="Show only favorites. May hide all systems with no favorite at all until you switch off this option." />
+			<item id="ShowFavoriteFirst" caption="SHOW FAVORITES FIRST" help="Display all favorites at the top of the game list." />
+			<item id="ShowHiddenGames" caption="SHOW HIDDEN GAMES" help="Force hidden game to show in gamelists." />
+			<item id="ShowOnlyLastVersions" caption="SHOW ONLY LATEST VERSION" help="Show only the very latest version of a given game, hiding all previous version/release. Particularly useful in TOSEC romsets." />
+			<item id="ShowMahjongCasino" caption="SHOW MAHJONG AND CASINO GAMES" help="Show or hide asian casino and mahjong games. You must scrape your game for this option to work." />
+			<item id="ShowAdultGames" caption="SHOW ADULT GAMES" help="Show or hide adult games. You must scrape your game for this option to work." />
+			<item id="ShowPreinstalledGames" caption="SHOW PREINSTALLED GAMES" help="Show or hide games distributed with Recalbox. But you don't want to do this: they are all excellent games!" />
+			<item id="Show3PlayerGames" caption="SHOW ONLY 3+ PLAYERS GAMES" help="Show only games playable with 3 or more players" />
+			<item id="ShowOnlyYoko" caption="SHOW ONLY YOKO (HORIZONTAL) GAMES" help="Show only YOKO (horizontal) games. Mutually exclusive with the option to show only TATE games." />
+			<item id="ShowOnlyTate" caption="SHOW ONLY TATE (VERTICAL) GAMES" help="Show only TATE (vertical) games. Mutually exclusive with the option to show only YOKO games." />
+			<item id="ShowNonGames" caption="SHOW ROMS MARKED AS NON-GAMES" help="Show or hide roms that are explicitly marked as non-game (application, utilities, ...). You must scrape your game for this option to work." />
+			<item id="DisplayByFilename" caption="DISPLAY BY FILENAME" help="Display game by file name instead of game name." />
+			<header caption="ARCADE GAMES" />
+			<item id="ArcadeEnhancedView" caption="ENABLE ENHANCED VIEW" help="Enabled new arcade view with parent/clones sorted hierarchically." />
+			<item id="ArcadeFoldClones" caption="FOLD CLONES BY DEFAULT" help="Hide clones and orphaned games" />
+			<item id="ArcadeHideBios" caption="HIDE BIOS" help="Hide bios files" />
+			<item id="ArcadeHideNonWorking" caption="HIDE NON-WORKING GAMES" help="Hide unknown and non-working games" />
+			<item id="ArcadeUseOfficielNames" caption="ALWAYS USE OFFICIAL NAMES" help="Always use arcade names from official databases. Overwrite manual edition &amp; scraper results." />
     	</menu>
 		<!--
             IN-GAME SETTINGS
@@ -228,20 +243,8 @@
 			<item id="HashRoms" caption="HASH ROMS" caption2="RUN" help="Add hash of roms in your gamelists to have more accurate results in Netplay." />
 		</menu>
 		<!--
-            ARCADE SETTINGS
+            TATE SETTINGS
         -->
-    	<menu id="Arcade" icon="Arcade" caption="ARCADE SETTINGS" if="!menu.bartop" help="Manage all arcade options.">
-			<item id="ArcadeEnhancedView" caption="ENABLE ENHANCED VIEW" help="Enabled new arcade view with parent/clones sorted hierarchically." />
-			<item id="ArcadeFoldClones" caption="FOLD CLONES BY DEFAULT" help="Hide clones and orphaned games" />
-			<item id="ArcadeHideBios" caption="HIDE BIOS" help="Hide bios files" />
-			<item id="ArcadeHideNonWorking" caption="HIDE NON-WORKING GAMES" help="Hide unknown and non-working games" />
-			<item id="ArcadeUseOfficielNames" caption="ALWAYS USE OFFICIAL NAMES" help="Always use arcade names from official databases. Overwrite manual edition &amp; scraper results." />
-			<item id="ArcadeManufacturerSystems" caption="MANUFACTURER VIRTUAL SYSTEMS" help="Select manufacturer virtual system to show in the system view (like CPS1/2/3, SEGA, TAITO, ...)" />
-			<header caption="Aggregated Arcade System" />
-			<item id="ArcadeAggregateEnable" caption="ENABLE AGGREGATED ARCADE SYSTEM" help="Shows the Arcade virtual system in the systems list." />
-			<item id="ArcadeAggregateNeoGeo" caption="INCLUDE NEO-GEO" help="Adds the Neo-Geo games into the Arcade virtual system." />
-			<item id="ArcadeAggregateOriginal" caption="HIDE ORIGINAL SYSTEMS" help="Hides the original arcade systems when the Arcade virtual system is enabled." />
-    	</menu>
     	<menu id="Tate" icon="Tate" caption="TATE SETTINGS" if="!menu.bartop" help="Manage screen and game rotation options">
     	</menu>
 		<!--
@@ -261,17 +264,6 @@
 				<item id="BootOnGamelist" caption="BOOT ON GAMELIST" help="On boot, recalbox will show the list of games of the selected system rather than the system view." />
 				<item id="BootShowVideo" caption="BOOT VIDEOS" help="Enabled or disable videos on boot." />
 				<item id="HideSystemView" caption="HIDE SYSTEM VIEW" help="When activated, Recalbox boot on gamelist and goes not allow to move back to the system list." />
-			</menu>
-			<!--
-                VIRTUAL SYSTEMS
-            -->
-			<menu id="VirtualSystems" caption="VIRTUAL SYSTEMS" help="Select virtual systems to show.">
-				<item id="VirtualAllGames" caption="SHOW ALL-GAMES SYSTEM" help="Show a 'all-games' system with all games from all systems." />
-				<item id="VirtualMultiplayer" caption="SHOW MULTIPLAYER SYSTEM" help="Show multiplayer games (all games playable by two or more players)." />
-				<item id="VirtualLastPlayed" caption="SHOW LAST-PLAYED SYSTEM" help="Show last played games." />
-				<item id="VirtualLightgun" caption="SHOW LIGHTGUN SYSTEM" if="board.homeboard" help="Show all available games playable with a lightgun." />
-				<item id="VirtualPorts" caption="SHOW PORTS SYSTEM" help="Show a 'ports' system with all ports in the same place." />
-				<item id="VirtualPerGenre" caption="VIRTUAL SYSTEMS PER GENRE" help="Select vitual systems per genre to show." />
 			</menu>
 			<!--
                 GLOBAL RESOLUTIONS
@@ -406,7 +398,7 @@
 		<item id="JumpToLetter" caption="JUMP TO LETTER" help="Jump to the next games starting with the selected character." />
 		<item id="SearchInSystem" caption="SEARCH GAMES HERE" caption2="SEARCH" help="This option allows you to search games specifically in the current system only." />
         <item id="SortGames" caption="SORT GAMES BY" grayedif="system.isselfsorted" help="Select the way the game list is sorted (alphabetically, by notation...)." grayedHelp="This list has a natural order and can't be sorted." />
-		<menuref id="Arcade" grayedif="!system.isarcade" />
+		<!--menuref id="Arcade" grayedif="!system.isarcade" /-->
 		<item id="DecorateGames" caption="DECORATIONS" help="Select what kind of information you want to see on the right of your gamelist: regions flags, players or game genre." />
 		<item id="HighlightRegion" caption="HIGHLIGHT GAMES OF REGION..." help="Select a region to filter out games not matching the selected region." />
 		<item id="FlattenFolders" caption="FLATTEN FOLDERS" grayedif="system.isalwaysflat" help="Switch between seeing the folders structure and seeing all games in a flatten top level." grayedHelp="This system is either always flattened or cannot be flattened!" />

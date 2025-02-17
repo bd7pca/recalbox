@@ -90,10 +90,10 @@ class MenuDataProvider
     SelectorEntry<String>::List GetThemeTransitionEntries();
     // Get theme regions
     SelectorEntry<String>::List GetThemeRegionEntries();
+    //! Get hidable system list
+    SelectorEntry<SystemData*>::List GetSystemShown();
     //! Get System sorting list
     static SelectorEntry<SystemSorting>::List& GetSystemSortingEntries();
-    //! Get hidable system list
-    SelectorEntry<SystemData*>::List GetHidableSystems();
     //! Get manufacturer list
     static SelectorEntry<String>::List GetManufacturersVirtualEntries();
     //! Boot system list
@@ -140,7 +140,7 @@ class MenuDataProvider
     static SelectorEntry<Path>::List GetPatchEntries(FileData& game);
     //! Get game file list of the given game
     static SelectorEntry<Path>::List GetGameFilesToDelete(FileData& game);
-    //! Get media file list associatd to the gstatic static iven game
+    //! Get media file list associatd to the gstatic iven game
     static SelectorEntry<Path>::List GetMediaFilesToDelete(FileData& game);
     //! Get extra file list associatd to the given game
     static SelectorEntry<Path>::List GetExtraFilesToDelete(FileData& game);
