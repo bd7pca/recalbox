@@ -768,7 +768,7 @@ SystemData* SystemManager::CreateFavoriteSystem()
 
 SystemData* SystemManager::CreatePortsSystem()
 {
-  SystemData::DynamicVisibilityType isVisible = [this]{ return RecalboxConf::Instance().GetCollectionPorts() || GetVisibleRegularSystemCount() != 0; };
+  SystemData::DynamicVisibilityType isVisible = [this]{ return RecalboxConf::Instance().GetCollectionPorts() || GetVisibleRegularSystemCount() == 0; };
   SystemData::DynamicBelongingType belonging = [](const FileData* game) { (void)game; return false; };
   SystemDescriptor descriptor;
   descriptor.SetSystemInformation("8cfef2bd-83e8-460b-85e5-432d4efa5257", sPortsSystemShortName, sPortsSystemFullName)
