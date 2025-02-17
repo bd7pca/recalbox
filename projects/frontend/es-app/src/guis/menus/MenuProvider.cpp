@@ -880,7 +880,7 @@ void MenuProvider::MenuSwitchChanged(const ItemSwitch& item, bool& value, int id
     case MenuItemType::ArcadeHideBios: mConf.SetArcadeViewHideBios(value); break;
     case MenuItemType::ArcadeHideNonWorking: mConf.SetArcadeViewHideNonWorking(value); break;
     case MenuItemType::ArcadeUseOfficielNames: mConf.SetArcadeUseDatabaseNames(value); break;
-    case MenuItemType::ArcadeAggregateEnable: mConf.SetCollectionArcade(value).Save(); break;
+    case MenuItemType::ArcadeAggregateEnable: mConf.SetCollectionArcade(value).Save(); ((MenuBuilder&)item.Parent()).RequestMenuRefresh(); break;
     case MenuItemType::ArcadeAggregateNeoGeo: mConf.SetCollectionArcadeNeogeo(value).Save(); break;
     case MenuItemType::ArcadeAggregateOriginal: mConf.SetCollectionArcadeHideOriginals(value).Save(); break;
     case MenuItemType::BootOnKodi: mConf.SetKodiAtStartup(value).Save(); break;
@@ -1204,12 +1204,7 @@ void MenuProvider::MenuMultiChanged(const ItemSelectorBase<SystemData*>& item, i
       for(SystemData* system : item.AllUnselectedValues()) ScraperFactory::Instance().RemoveSystem(system);
       break;
     }
-    case MenuItemType::HideSystems:
-    {
-      for(SystemData* system : item.AllSelectedValues()) if (!mConf.GetSystemIgnore(*system)) mConf.SetSystemIgnore(*system, true);
-      for(SystemData* system : item.AllUnselectedValues()) if (mConf.GetSystemIgnore(*system)) mConf.SetSystemIgnore(*system, false);
-      break;
-    }
+    case MenuItemType::ShowSystems: mConf.SetSystemIgnore(*item.SelectedValue(), !item.SelectedState()); break;
     default:
       mWindow.displayMessage("[MenuProcessor] Unprocessed id " + MenuConverters::ItemToString((MenuItemType)id) + " in MenuMultiChanged<vector<SystemData*>> !");
   }
