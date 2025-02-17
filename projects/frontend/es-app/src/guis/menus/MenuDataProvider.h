@@ -79,7 +79,7 @@ class MenuDataProvider
     //! Getstatic  all system list as string
     SelectorEntry<String>::List GetSystemListAsString();
     //! Get all available themes
-    SelectorEntry<ThemeSpec>::List GetThemeEntries(WindowManager& window);
+    static SelectorEntry<ThemeSpec>::List GetThemeEntries(WindowManager& window);
     //! Get current theme
     ThemeSpec GetCurrentTheme();
     //! Get default theme
@@ -88,10 +88,10 @@ class MenuDataProvider
     SelectorEntry<String>::List GetThemeTransitionEntries();
     // Get theme regions
     SelectorEntry<String>::List GetThemeRegionEntries();
+    //! Get hidable system list
+    SelectorEntry<SystemData*>::List GetSystemShown();
     //! Get System sorting list
     static SelectorEntry<SystemSorting>::List& GetSystemSortingEntries();
-    //! Get hidable system list
-    SelectorEntry<SystemData*>::List GetHidableSystems();
     //! Get manufacturer list
     static SelectorEntry<String>::List GetManufacturersVirtualEntries();
     //! Boot system list
@@ -139,7 +139,7 @@ class MenuDataProvider
     //! Get game file list of the given game
     static SelectorEntry<Path>::List GetGameFilesToDelete(FileData& game);
     //! Get media file list associatd to the gstatic iven game
-    SelectorEntry<Path>::List GetMediaFilesToDelete(FileData& game);
+    static SelectorEntry<Path>::List GetMediaFilesToDelete(FileData& game);
     //! Get extra file list associatd to the given game
     static SelectorEntry<Path>::List GetExtraFilesToDelete(FileData& game);
     //! Get Save file list associatd to the gstatic iven game

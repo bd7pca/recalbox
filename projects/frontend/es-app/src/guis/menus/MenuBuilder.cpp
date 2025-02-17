@@ -497,7 +497,7 @@ void MenuBuilder::AddItem(const ItemDefinition& item)
     case MenuItemType::OSDClock: { AddSwitch(item, mConf.GetClock(), defaultGrayed); break; }
     case MenuItemType::DisplayByFilename: { AddSwitch(item, mConf.GetDisplayByFileName(), defaultGrayed); break; }
     case MenuItemType::UpdateGamelists: { AddAction(item, _("UPDATE!"), true, defaultGrayed); break; }
-    case MenuItemType::HideSystems: { AddMultiList<SystemData*>(item, mDataProvider.GetHidableSystems(), defaultGrayed); break; }
+    case MenuItemType::ShowSystems: { AddMultiList<SystemData*>(item, mDataProvider.GetSystemShown(), defaultGrayed); break; }
     case MenuItemType::ArcadeEnhancedView: { AddSwitch(item, mConf.GetArcadeViewEnhanced(), defaultGrayed); break; }
     case MenuItemType::ArcadeFoldClones: { AddSwitch(item, mConf.GetArcadeViewFoldClones(), defaultGrayed); break; }
     case MenuItemType::ArcadeHideBios: { AddSwitch(item, mConf.GetArcadeViewHideBios(), defaultGrayed); break; }
@@ -505,8 +505,8 @@ void MenuBuilder::AddItem(const ItemDefinition& item)
     case MenuItemType::ArcadeUseOfficielNames: { AddSwitch(item, mConf.GetArcadeUseDatabaseNames(), defaultGrayed); break; }
     case MenuItemType::ArcadeManufacturerSystems: { AddMultiList<String>(item, mDataProvider.GetManufacturersVirtualEntries(), defaultGrayed); break; }
     case MenuItemType::ArcadeAggregateEnable: { AddSwitch(item, mConf.GetCollectionArcade(), defaultGrayed); break; }
-    case MenuItemType::ArcadeAggregateNeoGeo: { AddSwitch(item, mConf.GetCollectionArcadeNeogeo(), defaultGrayed); break; }
-    case MenuItemType::ArcadeAggregateOriginal: { AddSwitch(item, mConf.GetCollectionArcadeHideOriginals(), defaultGrayed); break; }
+    case MenuItemType::ArcadeAggregateNeoGeo: { AddSwitch(item, mConf.GetCollectionArcadeNeogeo(), !mConf.GetCollectionArcade()); break; }
+    case MenuItemType::ArcadeAggregateOriginal: { AddSwitch(item, mConf.GetCollectionArcadeHideOriginals(), !mConf.GetCollectionArcade()); break; }
     case MenuItemType::BootOnKodi: { AddSwitch(item, mConf.GetKodiAtStartup(), defaultGrayed); break; }
     case MenuItemType::BootDoNotScan: { AddSwitch(item, mConf.GetStartupGamelistOnly(), defaultGrayed); break; }
     case MenuItemType::AllowBootOnGame: { AddSwitch(item, mConf.GetAutorunEnabled(), defaultGrayed); break; }

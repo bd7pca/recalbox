@@ -160,7 +160,12 @@ class Menu : public Gui
     /*!
      * @brief Rebuild the menu, for exemple if some option have changed and the menu needs to show the changes
      */
-    void RequestRebuildMenu() { mMenuInitialized = false; }
+    void RequestRebuildMenu(int index)
+    {
+      if (index < 0) index = mList->getCursorIndex();
+      mInitialIndex = index;
+      mMenuInitialized = false;
+    }
 
     /*!
      * @brief Add simpple header
@@ -626,6 +631,8 @@ class Menu : public Gui
     int mTextMargin;
     //! Margin from border to icon
     int mIconMargin;
+    //! Initial item index
+    int mInitialIndex;
     //! Menu initialized flag
     bool mMenuInitialized;
     //! Animated menu

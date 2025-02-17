@@ -163,7 +163,7 @@ enum class MenuItemType
   OSDClock,
   DisplayByFilename,
   UpdateGamelists,
-  HideSystems,
+  ShowSystems,
   ArcadeEnhancedView,
   ArcadeFoldClones,
   ArcadeHideBios,

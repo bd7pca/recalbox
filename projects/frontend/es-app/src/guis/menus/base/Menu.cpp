@@ -37,6 +37,7 @@ Menu::Menu(WindowManager& window, const InheritableContext& context, const Strin
   , mFooter(footer)
   , mTextMargin(3 + Renderer::Instance().DisplayWidthAsInt() / 320)
   , mIconMargin(3 + Renderer::Instance().DisplayWidthAsInt() / 320)
+  , mInitialIndex(0)
   , mMenuInitialized(false)
   , mAnimated(animated)
   , m240p(Renderer::Instance().Is240p())
@@ -220,6 +221,12 @@ void Menu::BuildMenu()
       else if (opened)
         mList->add(item->Label(), item, item->IsSelectable() ? MenuColors::sSelectableColor : MenuColors::sUnselectableColor, HorizontalAlignment::Left);
     }
+
+  // Initial index
+  if (mInitialIndex < 0) mInitialIndex = 0;
+  if (mInitialIndex >= mList->size()) mInitialIndex = mList->size() - 1;
+  if (mInitialIndex >= 0)
+    mList->setCursorIndex(mInitialIndex);
 }
 
 
