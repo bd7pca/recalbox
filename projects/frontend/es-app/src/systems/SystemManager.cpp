@@ -383,6 +383,8 @@ void SystemManager::PopulateVirtualSystem(SystemData* system)
 
 void SystemManager::PopulateRegularSystem(SystemData* system)
 {
+  if (!system->MustBeShown()) return;
+
   PortTypes port = PortTypes::None;
   if (system->Descriptor().IsPort())
     port = system->Descriptor().IsReadOnly() ? PortTypes::ShareInitOnly : PortTypes::ShareOnly;
@@ -1023,16 +1025,14 @@ bool SystemManager::LoadSystems(const DescriptorList& systemList, FileNotifier* 
   // Push system to process
   mSystemNameToSystemRootPath.clear();
   for (const SystemDescriptor& descriptor : systemList)
-    if (!RecalboxConf::Instance().AsBool(descriptor.Name() + ".ignore"))
-    {
-      // Store root path
-      mSystemNameToSystemRootPath[descriptor.RomPath().ToString()] = descriptor.Extension();
-      // Get weight
-      int weight = weights.GetInt(descriptor.FullName(), 0);
-      // Push weighted system
-      threadPool.PushFeed(descriptor, weight);
-    }
-    else { LOG(LogInfo) << "[System] " << descriptor.FullName() << " ignored in configuration."; }
+  {
+    // Store root path
+    mSystemNameToSystemRootPath[descriptor.RomPath().ToString()] = descriptor.Extension();
+    // Get weight
+    int weight = weights.GetInt(descriptor.FullName(), 0);
+    // Push weighted system
+    threadPool.PushFeed(descriptor, weight);
+  }
 
   // Initialize external mount points first so that they can be used in system loading
   InitializeMountPoints();

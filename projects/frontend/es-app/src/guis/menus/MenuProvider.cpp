@@ -725,6 +725,7 @@ SelectorEntry<SystemData*>::List MenuProvider::GetHidableSystems()
   for(SystemData* system : mSystemManager.AllSystems())
     if (!system->IsPorts() && !system->IsVirtual())
       result.push_back({ system->FullName(), system, mConf.GetSystemIgnore(*system) });
+  std::sort(result.begin(), result.end(), [](const SelectorEntry<SystemData*>& a, const SelectorEntry<SystemData*>& b) { return a.mText < b.mText; });
   return result;
 }
 
