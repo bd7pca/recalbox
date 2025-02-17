@@ -398,12 +398,13 @@ void SystemManager::PopulateRegularSystem(SystemData* system)
     { LOG(LogInfo) << "[System] Creating & populating system: " << system->Descriptor().FullName() << " (from " << rootPath.first << ')'; }
 
     // Populate items from disk
-    bool loadFromDisk = mForceReload || !RecalboxConf::Instance().GetStartupGamelistOnly();
+    bool loadFromDisk = mForceReload || !RecalboxConf::Instance().GetStartupGamelistOnly() || system->IsScreenshots();
     if (loadFromDisk)
       system->populateFolder(root, doppelgangerWatcher);
 
-    // Populate items from gamelist.xml
-    system->ParseGamelistXml(root, doppelgangerWatcher, mForceReload);
+    // Populate items from gamelist.xml except for screenshots
+    if (!system->IsScreenshots())
+      system->ParseGamelistXml(root, doppelgangerWatcher, mForceReload);
 
     #ifdef DEBUG
     { LOG(LogInfo) << "[System] " << root.CountAll(false, FileData::Filter::None) << " games found for " << system->Descriptor().FullName() << " in " << rootPath.first; }
@@ -1237,8 +1238,7 @@ SystemData& SystemManager::GetOrCreateSystem(const SystemDescriptor& descriptor)
 bool SystemManager::ThreadPoolRunJob(SystemData*& feed)
 {
   // Save changed game data back to xml
-  if (!feed->IsVirtual())
-    feed->UpdateGamelistXml();
+  feed->UpdateGamelistXml();
 
   return true;
 }
@@ -1253,8 +1253,10 @@ void SystemManager::UpdateAllGameLists()
   ThreadPool<SystemData*, bool> threadPool(this, "System-Save", false, 20);
   // Push system to process
   for(SystemData* system : mVisibleSystems)
-    if (!system->IsVirtual())
-      threadPool.PushFeed(system, 0);
+  {
+    if (system->IsScreenshots()) system->RemoveGamelistXml();
+    else if (!system->IsVirtual()) threadPool.PushFeed(system, 0);
+  }
   // Run the threadpool and automatically wait for all jobs to complete
   if (threadPool.PendingJobs() != 0)
     threadPool.Run(-2, false);
