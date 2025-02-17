@@ -19,6 +19,8 @@ class ThemeManager : public StaticLifeCycleControler<ThemeManager>
                    , public IThemeSwitchTick
 {
   public:
+    //! Recalbox theme compatibility
+    static constexpr int sRecalboxMinimumCompatibilityVersion = 0x902; // (Major << 8) + Minor
     //! Default theme folder
     static constexpr const char* sDefaultThemeFolder = "recalbox-next";
     //! Default theme file
@@ -85,6 +87,17 @@ class ThemeManager : public StaticLifeCycleControler<ThemeManager>
      * @param force True to force theme reload
      */
     void DoThemeChange(WindowManager* window, bool force = false);
+
+    /*!
+     * @brief Check theme compatibilityt, extract siplay name and optionnaly switch to the theme
+     * May notify the user of the compatibility lack when required to switch
+     * @param window Window manager
+     * @param themePath Theme path
+     * @param name Displayable name
+     * @param switchTheme True to switch to this theme
+     * @return True iof the theme is compatible, false eotherwise
+     */
+    bool AnalyseAndSwitch(WindowManager& window, const Path& themePath, [[out]] String& name, bool switchTheme);
 
     //! Get global variable resolver
     [[nodiscard]] const IGlobalVariableResolver& GlobalResolver() const { return mGlobalResolver; }

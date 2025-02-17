@@ -5,6 +5,7 @@
 #include "IBoardInterface.h"
 #include "hardware/crt/ICrtInterface.h"
 #include "Options.h"
+#include "Overclocking.h"
 #include <utils/cplusplus/StaticLifeCycleControler.h>
 #include <hardware/messaging/HardwareMessageSender.h>
 
@@ -39,6 +40,8 @@ class Board: public StaticLifeCycleControler<Board>
     /*
      * Getter
      */
+
+    Overclocking& GetOverclocking() { return mOverclocking; }
 
     /*!
      * @brief Get board type
@@ -246,6 +249,8 @@ class Board: public StaticLifeCycleControler<Board>
     IBoardInterface& mBoard;
     //! CRT Interface
     ICrtInterface& mCrtBoard;
+    //! Overclocking capabilities
+    Overclocking mOverclocking;
 
     //! Get board interface
     IBoardInterface* GetBoardInterface(HardwareMessageSender& messageSender);

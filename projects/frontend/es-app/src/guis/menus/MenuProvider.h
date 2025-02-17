@@ -12,10 +12,13 @@
 #include "usernotifications/NotificationManager.h"
 #include "guis/GuiScraperSingleGameRun.h"
 #include "themes/ThemeSpec.h"
+#include "MenuEventProcessor.h"
+#include "MenuPersistantData.h"
 #include <systems/SystemManager.h>
 #include <hardware/devices/storage/StorageDevices.h>
 #include <scraping/scrapers/ScrapingMethod.h>
 #include <guis/menus/MenuBuilder.h>
+#include <guis/menus/MenuDataProvider.h>
 #include <Upgrade.h>
 #include <hardware/Overclocking.h>
 #include <hardware/Case.h>
@@ -66,30 +69,17 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
                    , public IMultiSelectorChanged<RecalboxConf::GamelistDecoration>
 {
   public:
-    // Recalbox theme compatibility
-    static constexpr int sRecalboxMinimumCompatibilityVersion = 0x902; // (Major << 8) + Minor
-
-    //! Theme spec list
-    typedef std::vector<ThemeSpec> ThemeSpecList;
-
-    //! Persistant scraper data accross scraping sessions
-    struct ScraperPersistentData
-    {
-      Array<SystemData*> mSystems; //!< Selected systems
-      ScrapingMethod mMethod;      //!< Scraping method
-      ScraperPersistentData(ScrapingMethod method) : mSystems(256), mMethod(method) {}
-    };
-
     //! Constructor
     MenuProvider(WindowManager& window, SystemManager& systemManager, const Path& menuPath, IGlobalVariableResolver& resolver)
       : StaticLifeCycleControler<MenuProvider>("menuprovider")
+      , mDataProvider(mPersistantData, systemManager)
+      , mEventProcessor(mPersistantData)
       , mWindow(window)
       , mSystemManager(systemManager)
       , mResolver(resolver)
       , mConf(RecalboxConf::Instance())
       , mCrtConf(CrtConf::Instance())
       , mSender(*this)
-      , mScraperData(ScrapingMethod::AllIfNothingExists)
     {
       DeserializeMenus(menuPath);
     }
@@ -118,12 +108,6 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
     //! Get current system
     [[nodiscard]] ::SystemManager& SystemManager() const { return mSystemManager; }
 
-    //! Scraper data
-    const ScraperPersistentData ScraperData() const { return mScraperData; }
-
-    //! Overclocking
-    ::Overclocking& Overclocking() { return mOverclocking; }
-
     /*
      * Menu helpers
      */
@@ -135,147 +119,12 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
      */
     bool IsMenuUnselectable(MenuContainerType identifier);
 
-    //! Get storage devices
-    [[nodiscard]] const ::StorageDevices& StorageDevices() const { return mStorageDevices; }
-
     /*
      * Menu fillers
      */
 
     //! Get version string
     static String GetVersionString() { return Upgrade::Instance().CurrentVersion().Append(" (").Append(Board::Instance().GetBoardName()).Append(' ').Append(Board::Instance().GetDataBusSize()).Append("bits").Append(')'); }
-    //! Get Storage List
-    SelectorEntry<StorageDevices::Device>::List GetStorageEntries(int& currentIndex);
-    //! Get Culture List
-    static SelectorEntry<String>::List GetCultureEntries();
-    //! Get Keyboard List
-    static SelectorEntry<String>::List GetKeyboardEntries();
-    //! Get TimeZone List
-    static SelectorEntry<String>::List GetTimeZones();
-    //! Get resolution list for Kodi
-    SelectorEntry<String>::List GetKodiResolutionsEntries();
-    //! Get available scraping methods
-    static SelectorEntry<ScrapingMethod>::List GetScrapingMethods();
-    //! Get scrapable system list
-    SelectorEntry<SystemData*>::List GetScrapableSystemsEntries();
-    //! Get available scrappers
-    static SelectorEntry<ScraperType>::List GetScrapersEntries();
-    //! Get name retrieval methods when scraping
-    static SelectorEntry<ScraperNameOptions>::List GetScraperNameOptionsEntries();
-    //! Get available scraped image types
-    static SelectorEntry<ScreenScraperEnums::ScreenScraperImageType>::List GetScraperImagesEntries();
-    //! Get available scraped thumbnail types
-    static SelectorEntry<ScreenScraperEnums::ScreenScraperImageType>::List GetScraperThumbnailsEntries();
-    //! Get available scraped video types
-    static SelectorEntry<ScreenScraperEnums::ScreenScraperVideoType>::List GetScraperVideosEntries();
-    //! Get scraped region priority
-    static SelectorEntry<ScreenScraperEnums::ScreenScraperRegionPriority>::List GetScraperRegionOptionsEntries();
-    //! Get favorite region when scrping
-    static SelectorEntry<Regions::GameRegions>::List GetScraperRegionsEntries();
-    //! Get available scraped languages
-    static SelectorEntry<Languages>::List GetScraperLanguagesEntries();
-    //! Get scraper login
-    String GetScraperLogin(ScraperType type);
-    //! Get scraper password
-    String GetScraperPassword(ScraperType type);
-    //! Set scraper login
-    void SetScraperLogin(ScraperType type, const String& login);
-    //! Set scraper password
-    void SetScraperPassword(ScraperType type, const String& password);
-    //! Credential required for the current scraper?
-    bool HasScraperCredentials(ScraperType type);
-    //! Get Softpatching option list
-    static SelectorEntry<RecalboxConf::SoftPatching>::List& GetSoftpatchingEntries();
-    //! Get Bameboy mod entries
-    SelectorEntry<String>::List& GetSuperGameBoyEntries();
-    //! Get libretro ratios
-    SelectorEntry<String>::List GetRatioEntries();
-    //! Get Shaders List
-    static SelectorEntry<String>::List GetShadersEntries();
-    //! Get shader sets List
-    static SelectorEntry<String>::List& GetShaderPresetsEntries();
-    //! Get Netplay relay server list
-    SelectorEntry<RecalboxConf::Relay>::List& GetMitmEntries();
-    //! Get Update type List
-    static SelectorEntry<RecalboxConf::UpdateType>::List GetUpdateTypeEntries();
-    //! Get screensavers
-    SelectorEntry<RecalboxConf::Screensaver>::List GetTypeEntries();
-    //! Get all system list as string
-    SelectorEntry<String>::List GetSystemListAsString();
-    //! Get all available themes
-    SelectorEntry<ThemeSpec>::List GetThemeEntries();
-    //! Get current theme
-    ThemeSpec GetCurrentTheme();
-    //! Get default theme
-    ThemeSpec GetDefaultTheme();
-    // Get theme transitions
-    SelectorEntry<String>::List GetThemeTransitionEntries();
-    // Get theme regions
-    SelectorEntry<String>::List GetThemeRegionEntries();
-    //! Get theme display list
-    String GetDisplayList(ThemeData::Compatibility display);
-    //! Get theme resolution group list
-    String GetResolutionList(ThemeData::Resolutions resolutions);
-    //! Get System sorting list
-    static SelectorEntry<SystemSorting>::List& GetSystemSortingEntries();
-    //! Get hidable system list
-    SelectorEntry<SystemData*>::List GetHidableSystems();
-    //! Get manufacturer list
-    SelectorEntry<String>::List GetManufacturersVirtualEntries();
-    //! Boot system list
-    SelectorEntry<String>::List GetBootSystemEntries();
-    //! Game genre list for multiple selection
-    SelectorEntry<GameGenres>::List GetMultiGenreEntries();
-    //! Game genre list for single selection
-    SelectorEntry<GameGenres>::List GetSingleGenreEntries();
-    //! Get global resolution list
-    SelectorEntry<String>::List GetGlobalResolutionEntries();
-    //! Get frontend resolution list
-    SelectorEntry<String>::List GetResolutionEntries();
-    //! Get overclock list
-    SelectorEntry<Overclocking::Overclock>::List GetOverclockEntries();
-    //! Get emulator list for the given system
-    SelectorEntry<String>::List GetEmulatorEntries(const SystemData* system, String& emulatorAndCore, String& defaultEmulatorAndCore);
-    //! Get RGB Adapter
-    SelectorEntry<CrtAdapterType>::List GetDacEntries();
-    // Get Crt Frontend resolution
-    SelectorEntry<String>::List GetEsResolutionEntries();
-    //! Crt horizontal frequencies
-    static const SelectorEntry<ICrtInterface::HorizontalFrequency>::List& GetHorizontalOutputFrequency();
-    //! Get CRT's super resolution list
-    static const SelectorEntry<String>::List& GetSuperRezEntries();
-    //! Get CRT's scanline list
-    static const SelectorEntry<CrtScanlines>::List& GetScanlinesEntries();
-    //! Get Cases list
-    SelectorEntry<String>::List GetCasesEntries();
-    //! Get audio output list
-    static SelectorEntry<String>::List GetAudioOutputEntries();
-    //! Get audio mode list
-    static const SelectorEntry<AudioMode>::List& GetAudioModeEntries();
-    //! Get first game letters from the gamelist related to the given system
-    SelectorEntry<String::Unicode>::List GetLetterEntries(SystemData* system);
-    //! Get decorations list
-    SelectorEntry<RecalboxConf::GamelistDecoration>::List GetDecorationEntries(const SystemData& system);
-    //! Get region list
-    SelectorEntry<Regions::GameRegions>::List GetRegionEntries(const SystemData& system);
-    //! Get sort list according to the given system
-    SelectorEntry<FileSorts::Sorts>::List GetSortEntries(const SystemData& system);
-    //! Get the emulator/core list for the given game, and return default emulator/core in emulatorAndCore
-    SelectorEntry<String>::List GetEmulatorEntries(FileData& game, String& emulatorAndCore);
-    //! Get the list of available patches for the given game
-    SelectorEntry<Path>::List GetPatchEntries(FileData& game);
-    //! Get game file list of the given game
-    SelectorEntry<Path>::List GetGameFilesToDelete(FileData& game);
-    //! Get media file list associatd to the given game
-    SelectorEntry<Path>::List GetMediaFilesToDelete(FileData& game);
-    //! Get extra file list associatd to the given game
-    SelectorEntry<Path>::List GetExtraFilesToDelete(FileData& game);
-    //! Get Save file list associatd to the given game
-    SelectorEntry<Path>::List GetSaveFilesToDelete(FileData& game);
-    //! Get softpatch list for the given game
-    SelectorEntry<Path>::List GetPatchesEntries(FileData& game);
-    //! Get list of netplay passwords, including "none"
-    SelectorEntry<int>::List GetNetplayPasswords();
 
     //! Format system name with emulator/core
     String SystemNameWithEmulator(const SystemData* system);
@@ -300,6 +149,14 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
     //! Pointer to RecalboxConf::SetBool methods
     typedef RecalboxConf& (RecalboxConf::*SetBoolMethod)(const bool&);
 
+    //! Menu persistant data (used between menu instance or between construction & events)
+    MenuPersistantData mPersistantData;
+    //! Menu data provider
+    MenuDataProvider mDataProvider;
+    //! Menu event receiver & processor
+    MenuEventProcessor mEventProcessor;
+
+
     //! Window manager reference
     WindowManager& mWindow;
     //! SystemManager reference
@@ -314,27 +171,16 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
     //! Menus definititons id:definition
     HashMap<MenuContainerType, MenuDefinition> mMenuDefinitions;
 
-    // Message
+    //! Message
     SyncMessageSender<const ItemSelectorBase<ThemeSpec>*> mSender;
 
     /*
      * Object required by menus
      */
-
-    //! Storage devices
-    ::StorageDevices mStorageDevices;
-    //! Resolution Adapter
-    ResolutionAdapter mResolutionAdapter;
-
-    //! Persistant data accross scraping sessions
-    ScraperPersistentData mScraperData;
     //! Last selected theme
     ThemeSpec mLastSelectedTheme;
     //! User scripts
     ScriptDescriptorList mUserScripts;
-
-    // Overclocking
-    ::Overclocking mOverclocking;
 
     /*!
      * @brief Deserialize menu.xml
@@ -483,9 +329,6 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
      * @param inverted True to process the value as a inverted value when calling the setter
      */
     void CheckHighLevelFilter(bool& value, SetBoolMethod setter, const char* message, bool inverted);
-
-    //! Check theme compatibility
-    String CheckCompatibility(const Path& themePath, [[out]] bool& compatible, bool switchTheme);
 
     /*!
      * @brief Rebuild theme option items

@@ -888,4 +888,23 @@ bool ThemeData::FetchCompatibility(const Path& path, [[out]] ThemeData::Compatib
   return true;
 }
 
+String ThemeData::GetResolutionList(ThemeData::Resolutions resolutions)
+{
+  String result;
+  if ((resolutions & ThemeData::Resolutions::QVGA) != 0) result = "QVGA (240p)";
+  if ((resolutions & ThemeData::Resolutions::VGA ) != 0) { if (!result.empty()) result.Append(','); result.Append("VGA (480p)"); };
+  if ((resolutions & ThemeData::Resolutions::HD  ) != 0) { if (!result.empty()) result.Append(','); result.Append("HD (720p)"); };
+  if ((resolutions & ThemeData::Resolutions::FHD ) != 0) { if (!result.empty()) result.Append(','); result.Append("FHD (1080p)"); };
+  return result;
+}
+
+String ThemeData::GetDisplayList(ThemeData::Compatibility display)
+{
+  String result;
+  if ((display & ThemeData::Compatibility::Hdmi ) != 0) result = "HDMI";
+  if ((display & ThemeData::Compatibility::Crt  ) != 0) { if (!result.empty()) result.Append(','); result.Append("CRT"); };
+  if ((display & ThemeData::Compatibility::Jamma) != 0) { if (!result.empty()) result.Append(','); result.Append("JAMMA"); };
+  return result;
+}
+
 
