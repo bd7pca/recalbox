@@ -313,6 +313,11 @@ class SystemData : private INoCopy
     void UpdateGamelistXml();
 
     /*!
+     * @brief Remove gamelist xml file & backups
+     */
+    void RemoveGamelistXml();
+
+    /*!
      * @brief Update game list with a single game on top of the list
      * @param game game to insert or move
      */
