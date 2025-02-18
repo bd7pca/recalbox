@@ -47,5 +47,8 @@ class WizardAGO2: public WizardLanguage
 
     //! Called when z key event is received
     Move OnKeyReceived(int page, const InputCompactEvent& event) override;
+
+    //! Called when help is required
+    void OnHelpRequired(int page, Help& help) override;
 };
 
