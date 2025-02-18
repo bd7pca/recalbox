@@ -187,3 +187,5 @@ sdlpopConfigFile = CONF + '/sdlpop/sdlpop.ini'
 sdlpopControllersFile = CONF + '/sdlpop/gamecontrollerdb.txt'
 
 xemuConfig = CONF + '/xemu/xemu.toml'
+
+solarusControllersFile = HOME + '/.config/solarus/gamecontrollerdb.txt'
