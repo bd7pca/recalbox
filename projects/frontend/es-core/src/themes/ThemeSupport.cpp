@@ -13,7 +13,7 @@ void ThemeSupport::InitializeStatics()
   if (sInitialized) return;
   sInitialized = true;
 
-  // Intialise property name => type
+  // Initialise property name => type
   for(int i = (int)ThemePropertyName::Count__; --i >= 0;)
     switch((ThemePropertyName)i)
     {
@@ -53,12 +53,18 @@ void ThemeSupport::InitializeStatics()
       case ThemePropertyName::IconGames:
       case ThemePropertyName::IconKodi:
       case ThemePropertyName::IconL:
+      case ThemePropertyName::IconL2:
+      case ThemePropertyName::IconL2R2:
+      case ThemePropertyName::IconL3:
+      case ThemePropertyName::IconL3R3:
       case ThemePropertyName::IconLeftRight:
       case ThemePropertyName::IconLicense:
       case ThemePropertyName::IconLists:
       case ThemePropertyName::IconNetwork:
       case ThemePropertyName::IconQuit:
       case ThemePropertyName::IconR:
+      case ThemePropertyName::IconR2:
+      case ThemePropertyName::IconR3:
       case ThemePropertyName::IconRecalboxRGBDual:
       case ThemePropertyName::IconRestart:
       case ThemePropertyName::IconScraper:
@@ -341,7 +347,13 @@ HashMap<ThemeElementType, ThemePropertyNameBits>& ThemeSupport::ElementMap()
           ThemePropertyName::IconX,
           ThemePropertyName::IconY,
           ThemePropertyName::IconL,
+          ThemePropertyName::IconL2,
+          ThemePropertyName::IconL2R2,
+          ThemePropertyName::IconL3,
+          ThemePropertyName::IconL3R3,
           ThemePropertyName::IconR,
+          ThemePropertyName::IconR2,
+          ThemePropertyName::IconR3,
           ThemePropertyName::IconStart,
           ThemePropertyName::IconSelect,
         },
@@ -532,12 +544,18 @@ HashMap<String, ThemePropertyName>& ThemeSupport::PropertyName()
     { "iconGames", ThemePropertyName::IconGames },
     { "iconKodi", ThemePropertyName::IconKodi },
     { "iconL", ThemePropertyName::IconL },
+    { "iconL2", ThemePropertyName::IconL2 },
+    { "iconL2R2", ThemePropertyName::IconL2R2 },
+    { "iconL3", ThemePropertyName::IconL3 },
+    { "iconL3R3", ThemePropertyName::IconL3R3 },
     { "iconLeftRight", ThemePropertyName::IconLeftRight },
     { "iconLicense", ThemePropertyName::IconLicense },
     { "iconList", ThemePropertyName::IconLists },
     { "iconNetwork", ThemePropertyName::IconNetwork },
     { "iconQuit", ThemePropertyName::IconQuit },
     { "iconR", ThemePropertyName::IconR },
+    { "iconR2", ThemePropertyName::IconR2 },
+    { "iconR3", ThemePropertyName::IconR3 },
     { "iconRecalboxRGBDual", ThemePropertyName::IconRecalboxRGBDual },
     { "iconRestart", ThemePropertyName::IconRestart },
     { "iconScraper", ThemePropertyName::IconScraper },
@@ -634,12 +652,18 @@ String ThemeSupport::ReversePropertyName(ThemePropertyName name)
     { ThemePropertyName::IconGames, "iconGames" },
     { ThemePropertyName::IconKodi, "iconKodi" },
     { ThemePropertyName::IconL, "iconL" },
+    { ThemePropertyName::IconL2, "iconL2" },
+    { ThemePropertyName::IconL2R2, "iconL2R2" },
+    { ThemePropertyName::IconL3, "iconL3" },
+    { ThemePropertyName::IconL3R3, "iconL3R3" },
     { ThemePropertyName::IconLeftRight, "iconLeftRight" },
     { ThemePropertyName::IconLicense, "iconLicense" },
     { ThemePropertyName::IconLists, "iconList" },
     { ThemePropertyName::IconNetwork, "iconNetwork" },
     { ThemePropertyName::IconQuit, "iconQuit" },
     { ThemePropertyName::IconR, "iconR" },
+    { ThemePropertyName::IconR2, "iconR2" },
+    { ThemePropertyName::IconR3, "iconR3" },
     { ThemePropertyName::IconRecalboxRGBDual, "iconRecalboxRGBDual" },
     { ThemePropertyName::IconRestart, "iconRestart" },
     { ThemePropertyName::IconScraper, "iconScraper" },
