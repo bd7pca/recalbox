@@ -7,6 +7,7 @@
 
 #include "WizardAgo3.h"
 #include <RecalboxConf.h>
+#include <help/Help.h>
 
 Path WizardAgo3::OnImageRequired(int page)
 {
@@ -46,6 +47,24 @@ String WizardAgo3::OnTextRequired(int page)
   }
 
   return String();
+}
+
+void WizardAgo3::OnHelpRequired(int page, Help &help)
+{
+  switch((Pages)page)
+  {
+    case Pages::Intro: help.Set(Help::Valid(), _("OK")); help.Set(HelpType::UpDown, _("LANGUAGE")); break;
+    case Pages::StartButton: help.Set(HelpType::Start, _("START")); help.Set(HelpType::UpDown, _("LANGUAGE")); break;
+    case Pages::SelectButton: help.Set(HelpType::Select, _("SELECT")); help.Set(HelpType::UpDown, _("LANGUAGE")); break;
+    case Pages::L3R3: help.Set(HelpType::L3R3, _("L3/R3")); help.Set(HelpType::UpDown, _("LANGUAGE")); break;
+    case Pages::BrightnessButtons: help.Set(HelpType::UpDown, _("LANGUAGE")); break;
+    case Pages::VolumeButtons:
+    case Pages::PowerSuspend:
+    case Pages::PowerOff:
+    case Pages::Jack:
+    case Pages::Final: help.Set(Help::Valid(), _("OK")); help.Set(HelpType::UpDown, _("LANGUAGE")); break;
+    case Pages::Count: break;
+  }
 }
 
 SimpleWizardBase::Move WizardAgo3::OnKeyReceived(int page, const InputCompactEvent& event)
