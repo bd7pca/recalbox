@@ -9,7 +9,7 @@
 //! Help types
 enum class HelpType
 {
-  AllDirections,     //!< All 4 firections
+  AllDirections,     //!< All 4 directions
   UpDown,            //!< Up and Down
   LeftRight,         //!< Left and Right
   A,                 //!< Button A
@@ -19,7 +19,12 @@ enum class HelpType
   L,                 //!< Left Trigger
   R,                 //!< Right Trigger
   LR,                //!< Left/Right Trigger
+  L2,                //!< Left2 Trigger
+  R2,                //!< Right2 Trigger
   L2R2,              //!< Left2/Right2 Trigger
+  L3,                //!< Left3 Trigger
+  R3,                //!< Right3 Trigger
+  L3R3,              //!< Left3/Right3 Trigger
   Start,             //!< Start button
   Select,            //!< Select button
   Joy1AllDirections, //!< Joystick left - All directions
