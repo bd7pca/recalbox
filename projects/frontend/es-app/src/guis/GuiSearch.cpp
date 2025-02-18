@@ -340,9 +340,7 @@ void GuiSearch::PopulateGrid(const String& search)
 
   if (search.length()>2)
   {
-    SystemData* systemData = ViewController::Instance().CurrentView() == ViewType::GameList ?
-                             ViewController::Instance().CurrentSystem() :
-                             nullptr;
+
     if (mForcedOptions)
     {
       FileData::List results = mSystemManager.SearchTextInGames(mForcedContext, search, 100, nullptr);

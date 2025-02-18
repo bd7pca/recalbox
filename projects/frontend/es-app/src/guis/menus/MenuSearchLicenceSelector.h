@@ -19,6 +19,9 @@ class MenuSearchLicenceSelector : public Menu
     //! System manager reference
     SystemManager& mSystemManager;
 
+    //! System reference
+    SystemData* mSystemData;
+
     //! Build menu items
     void BuildMenuItems() final;
 

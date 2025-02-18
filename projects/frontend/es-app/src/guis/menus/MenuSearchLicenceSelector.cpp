@@ -15,7 +15,8 @@ MenuSearchLicenceSelector::MenuSearchLicenceSelector(WindowManager& window,
                                                      std::vector <String> licences)
   : Menu(window, InheritableContext(), _("SEARCH BY LICENCE"), GetFooter(game))
   , mLicences(std::move(licences))
-  , mSystemManager(systemManager)
+  , mSystemManager(systemManager),
+   mSystemData(&game.System())
 {}
 
 void MenuSearchLicenceSelector::BuildMenuItems()
@@ -44,7 +45,7 @@ void MenuSearchLicenceSelector::MenuActionTriggered(ItemAction& item, int id)
     {
       SearchForcedOptions forcedOptions = SearchForcedOptions(licence,
                                                               FolderData::FastSearchContext::Licences, true);
-      mWindow.pushGui(new GuiSearch(mWindow, mSystemManager, &forcedOptions));
+      mWindow.pushGui(new GuiSearch(mWindow, mSystemManager,mSystemData, &forcedOptions));
     }
   }
 }

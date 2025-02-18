@@ -504,6 +504,7 @@ class MetadataDescriptor
     [[nodiscard]] bool HasImage()     const { return (mImagePath     | mImageFile    ) > 0; }
     [[nodiscard]] bool HasThumnnail() const { return (mThumbnailPath | mThumbnailFile) > 0; }
     [[nodiscard]] bool HasVideo()     const { return (mVideoPath     | mVideoFile    ) > 0; }
+    [[nodiscard]] bool HasLicences()  const { return mLicences > 0; }
 
     /*
      * String accessors
