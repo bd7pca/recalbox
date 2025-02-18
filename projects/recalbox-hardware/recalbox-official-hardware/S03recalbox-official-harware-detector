@@ -76,6 +76,9 @@ if test "$1" == "start"; then
       mkdir -p /boot/crt/
       if ! grep "dtoverlay=${adapter}${dtbo_extra}" "${CRT_DAC_FILE}"; then
         echo -e "dtoverlay=${adapter}${dtbo_extra}" > "${CRT_DAC_FILE}"
+        if [ "$(getArchName)" == "rpi5_64" ]; then
+          echo -e "power_force_3v3_pwm=1" >> "${CRT_DAC_FILE}"
+        fi
         if grep -q "adapter.type = .\+" "${CONFIG}";then
             sed -i "s/adapter.type = .+/adapter.type = ${adapter}/g" "${CONFIG}"
         else
