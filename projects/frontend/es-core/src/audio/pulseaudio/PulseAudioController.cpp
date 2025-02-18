@@ -430,7 +430,7 @@ void PulseAudioController::AddSpecialPlaybacks(IAudioController::DeviceList& lis
     case BoardType::Pi4:
     case BoardType::Pi400:
     case BoardType::Pi5:
-    case BoardType::UnknownPi:
+    case BoardType::PiUnknown:
     case BoardType::PCx86:
     case BoardType::PCx64:
     default: break;
