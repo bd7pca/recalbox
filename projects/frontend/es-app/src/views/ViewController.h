@@ -266,13 +266,6 @@ class ViewController : public StaticLifeCycleControler<ViewController>
     Signal mSignal;
 
     /*!
-     * @brief  Check if softpatching is required and let the user select
-     * @param emulator Emulator data
-     * @result True if softpatching has been selected, false otherwise
-     */
-    bool CheckSoftPatching(const EmulatorData& emulator);
-
-    /*!
      * @brief Change the current view and store the previous
      * @param newViewMode New view mode
      * @param targetSystem Target system for view requiring a system
@@ -300,15 +293,56 @@ class ViewController : public StaticLifeCycleControler<ViewController>
     void LaunchActually(const EmulatorData& emulator);
 
     /*!
+     * @brief Check BIOS before running a game
+     * @param emulatorData Emulator data froo the target emulator
+     * @return True if we're waiting for a user interaction, false otherwise
+     */
+    bool CheckBios(const EmulatorData& emulatorData);
+
+    /*!
+     * @brief Check if the user is required to choose a refresh rate before running the selected game
+     * @return True if we're waiting for a user interaction, false otherwise
+     */
+    bool CheckRefreshRate();
+
+    /*!
+     * @brief Check if the user is required to choose a CRT Resolution before running the selected game
+     * @param emulator Emulator data from the target emulator
+     * @return True if we're waiting for a user interaction, false otherwise
+     */
+    bool CheckCRTResolution(const EmulatorData& emulator);
+
+    /*!
+     * @brief Check if the user is required to select a patch before running the selected game
+     * @param emulator Emulator data from the target emulator
+     * @return True if we're waiting for a user interaction, false otherwise
+     */
+    bool CheckSoftPatching(const EmulatorData& emulator);
+
+    /*!
+     * @brief Check if the user is required to select a gb/sgb mode before running the selected game
+     * @return True if we're waiting for a user interaction, false otherwise
+     */
+    bool CheckSuperGameboy();
+
+    /*!
+     * @brief Check if the user is required to select a save state before running the selected game
+     * @param emulator Emulator data from the target emulator
+     * @return True if we're waiting for a user interaction, false otherwise
+     */
+    bool CheckSaveStates(const EmulatorData& emulator);
+
+    /*!
+     * @brief Check if selected file extension is supported by the emulator
+     * @param emulatorData Emulator data from the target emulator
+     * @return True if we're waiting for a user interaction, false otherwise
+     */
+    bool CheckExtensions(const EmulatorData& emulatorData);
+
+    /*!
      * @brief Reset game filters
      */
     static void ResetFilters();
-
-    /*!
-     * @brief Check if no critical bios if missing for the given game
-     * @return True if evrything is ok, false otherwise
-     */
-    bool CheckBiosBeforeLaunch(EmulatorData& emulator);
 
     void playViewTransition();
 
