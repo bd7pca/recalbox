@@ -340,9 +340,8 @@ bool AudioManager::IsPlaying()
 void AudioManager::ConfigurationAudioModeChanged(const AudioMode& audioMode)
 {
   (void)audioMode;
-  const bool currentCanPlayMusic = AudioModeTools::CanPlayMusic();
-  if (!currentCanPlayMusic && AudioModeTools::CanPlayMusic())
+  if (!IsPlaying() && AudioModeTools::CanPlayMusic())
     AudioManager::Instance().StartPlaying(ThemeManager::Instance().Main());
-  else if (currentCanPlayMusic && !AudioModeTools::CanPlayMusic())
+  else if (IsPlaying() && !AudioModeTools::CanPlayMusic())
     AudioManager::Instance().StopAll();
 }
