@@ -43,7 +43,9 @@ for DIR in cheats \
            system/bluetooth \
            system/configs \
            system/logs \
-           system/upgrade
+           system/upgrade \
+	   saves/mame/mame0274 \
+	   saves/mame/mame0258
 do
     if test ! -e "$OUT""/""$DIR"
     then
