@@ -5,7 +5,7 @@
 ################################################################################
 
 # Romset 0.274 - don't forget to sync package arcade-dats
-LIBRETRO_MAME_VERSION = e7d5643bfe5ae552f193d752998d1ebac348f038
+LIBRETRO_MAME_VERSION = 0b42e882798b4c815eefcc0d1b6c228e807406eb
 LIBRETRO_MAME_SITE = $(call github,libretro,mame,$(LIBRETRO_MAME_VERSION))
 LIBRETRO_MAME_LICENSE = MAME
 LIBRETRO_MAME_NON_COMMERCIAL = y
