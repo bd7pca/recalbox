@@ -125,7 +125,7 @@ runInBackground() {
 
 # playVideoOnOneScreen
 #   play a video on a specific display
-# intput:
+# input:
 # * filename to play
 # * optins regarding output screen (--ao=alsa  --vo=drm  --drm-connector=1.DVI-I-1)
 playVideoOnOneScreen() {
@@ -149,14 +149,16 @@ playVideo() {
   local conn
   local resolution
   local drmmode=""
+  local rotate_option
 
   if [[ "$machineArch" =~ x86 ]]; then
     resolution="$($systemsetting -command load -key system.splash.resolution -source /boot/recalbox-backup.conf)"
     if [ "$resolution" != "" ] ; then drmmode="--drm-mode=$resolution" ; fi
-      # on x86 and x86_64, find connected monitors and play video on all of them
-      findConnectedConnectors |while read -r conn; do
-        playVideoOnOneScreen "$1" "--vo=drm $drmmode --drm-connector=$conn"
-      done
+    # on x86 and x86_64, find connected monitors and play video on all of them
+    findConnectedConnectors |while read -r conn; do
+      rotate_option=$(getRotation "$conn")
+      playVideoOnOneScreen "$1" "--vo=drm $drmmode --drm-connector=$conn --video-rotate=$rotate_option"
+    done
   elif [[ "$ARCH" == "rpi1" ]]; then
     # on rpi1 we need to force output
     playVideoOnOneScreen "$1" "--hwdec=auto -vo=rpi"
