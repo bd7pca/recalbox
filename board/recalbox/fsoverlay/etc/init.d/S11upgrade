@@ -23,7 +23,11 @@ clean_boot_update() {
 
 displayImage() {
   #fbv2 -k -i "$IMAGE_PATH/offline-install-0.jpg"
-  killall mpv; mpv $(getCrtMpvOptions) --image-display-duration="${2}" "${1}" &
+  killall mpv
+  findConnectedConnectors |while read -r conn; do
+    rotate_option=$(getRotation "$conn")
+    mpv $(getCrtMpvOptions) --image-display-duration="${2}" --video-rotate="${rotate_option}" "${1}" &
+  done
 }
 
 failed_clean_exit() {
