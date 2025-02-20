@@ -332,3 +332,22 @@ function getCurrentCrtDriDevice() {
   done
   return 1
 }
+# getRotation
+#   returns rotation in degrees to operate on video to make it appears correctly
+#   drm is checked for a given connector
+# input:
+# * drm connector
+# output:
+# * 0, 90 180 or 270
+getRotation() {
+  local conn="$1"
+  local panel_orientation
+  panel_orientation=$(recalbox-drm-info -d | grep "$conn" | cut -d : -f 4)
+  case "$panel_orientation" in
+    "Right Side Up") echo "90";;
+    "Left Side Up") echo "270";;
+    "Upside Down") echo "180";;
+   *) echo "0";;
+  esac
+}
+
