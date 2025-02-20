@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/bin/bash
 
 ### matchbox doesn't seems to correctly handle qt5 apps, at least for doplhin-emu,
 ### replace it with openbox: http://openbox.org/wiki/Main_Page
@@ -29,6 +29,29 @@ hhpc -i 5 &
 #
 export HOME=/recalbox/share/system
 export LC_ALL="${settings_lang}.UTF-8"
+
+# get global resolution
+global_resolution=$($systemsetting -command load -key global.videomode)
+declare -a xrandr_videomode
+declare -a global_videomode
+[ -n "$global_resolution" ] && global_videomode=("--mode" "$global_resolution") || global_videomode=("--preferred")
+
+# rotate & resize screens if needed
+while IFS=: read -r -a output; do
+  if xrandr | grep "${output[1]} disconnected"; then
+    continue
+  fi 
+  output_resolution=$($systemsetting -command load -key ${output[1]}.videomode)
+  [ -n "$output_resolution" ] && xrandr_videomode=("--mode" "$output_resolution") || xrandr_videomode=( "${global_videomode[@]}" )
+  case "${output[3]}" in
+          "Upside Down")   orientation="inverted";;
+          "Right Side Up") orientation="right";;
+          "Left Side Up")  orientation="left";;
+          *)               orientation="normal";;
+  esac
+  echo "setting: xrandr --output "${output[1]}" --rotate "$orientation" ${xrandr_videomode[*]}" >&2
+  xrandr --output "${output[1]}" --rotate "$orientation" ${xrandr_videomode[*]}
+done < <(recalbox-drm-info -x)
 
 ## without windowed, time must be sleeped to wait that matchbox ended to initialize :-(
 #exec emulationstation --windowed
