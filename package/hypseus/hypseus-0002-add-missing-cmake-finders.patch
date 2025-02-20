@@ -1,6 +1,16 @@
+From dc7d58cf1b4af75254d742f65960b31334b5679b Mon Sep 17 00:00:00 2001
+From: Pit64 <yrigaud@icloud.com>
+Date: Thu, 20 Feb 2025 00:41:56 +0100
+Subject: [PATCH] add missing cmake finders
+
+---
+ src/cmake/modules/FindSDL2MIXER.cmake | 49 +++++++++++++++++++++++++++
+ 1 file changed, 49 insertions(+)
+ create mode 100644 src/cmake/modules/FindSDL2MIXER.cmake
+
 diff --git a/src/cmake/modules/FindSDL2MIXER.cmake b/src/cmake/modules/FindSDL2MIXER.cmake
 new file mode 100644
-index 0000000..ce18011
+index 0000000..92d804c
 --- /dev/null
 +++ b/src/cmake/modules/FindSDL2MIXER.cmake
 @@ -0,0 +1,49 @@
@@ -53,3 +63,7 @@ index 0000000..ce18011
 +INCLUDE(FindPackageHandleStandardArgs)
 +
 +FIND_PACKAGE_HANDLE_STANDARD_ARGS(SDLMIXER REQUIRED_VARS SDLMIXER_INCLUDE_DIR SDLMIXER_LIBRARY)
+\ No newline at end of file
+-- 
+2.48.1
+
