@@ -116,7 +116,14 @@ function startMpvQueue {
                     video=$(head -n1 /tmp/.mpvqueuevideos)
                     cp /tmp/.mpvqueuevideos /tmp/.mpvqueuevideos.save
                     tail -n+2 /tmp/.mpvqueuevideos.save > /tmp/.mpvqueuevideos
-                    mpv $video
+                    (
+                      
+                      findConnectedConnectors |while read -r conn; do
+                        rotate_option=$(getRotation "$conn")
+                        mpv --video-rotate="${rotate_option}" $video &
+                      done
+                      wait
+                    )
                 fi
             fi
             sleep 1
