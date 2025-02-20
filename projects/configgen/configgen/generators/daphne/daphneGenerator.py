@@ -41,7 +41,8 @@ class DaphneGenerator(Generator):
                 "-retropath",
                 "-texturestream",
                 "-datadir", recalboxFiles.daphneDatadir,
-                "-homedir", homeDir]
+                "-homedir", homeDir,
+                "-singedir", homeDir]
 
             # If a bezel exists, apply it and resize screen to 4:3
             if os.path.exists(bezelFile):
