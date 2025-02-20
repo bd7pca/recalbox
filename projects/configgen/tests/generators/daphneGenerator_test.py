@@ -37,6 +37,7 @@ def test_simple_generate_singe_file(emulator, system, mocker):
                              "-texturestream",
                              '-datadir', '/usr/share/daphne',
                              '-homedir', 'path/to/test',
+                             '-singedir', 'path/to/test',
                              '-bezel', 'path/to/test/../bezels/test.png',
                              '-force_aspect_ratio',
                              '-vulkan',
@@ -52,7 +53,7 @@ def test_simple_generate_other_rom(emulator, system, controller_configuration):
                              '-fullscreen',
                              '-datadir', '/usr/share/daphne',
                              '-homedir', 'path/to/test',
-                              '-opengl',
+                             '-opengl',
                              ]
 
 
@@ -65,7 +66,7 @@ def test_simple_generate_rpi_resolution(emulator, system_xy, mocker):
                              '-fullscreen',
                              '-datadir', '/usr/share/daphne',
                              '-homedir', 'path/to/test',
-                              '-opengl',
+                             '-opengl',
                              '-x', '1920',
                              '-y', '1080'
                              ]
