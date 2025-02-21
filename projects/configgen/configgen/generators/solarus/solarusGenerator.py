@@ -5,6 +5,7 @@ from configgen.controllers.controller import ControllerPerPlayer
 from configgen.generators.Generator import Generator
 from configgen.generators.solarus.solarusControllers import SolarusControllers
 from configgen.settings.keyValueSettings import keyValueSettings
+import os
 
 
 class SolarusGenerator(Generator):
@@ -29,6 +30,12 @@ class SolarusGenerator(Generator):
 
         # Rom
         arguments.append(args.rom)
+
+        # Create the config file if it doesn't exist first
+        if not os.path.exists(recalboxFiles.solarusControllersFile):
+            os.makedirs(os.path.dirname(recalboxFiles.solarusControllersFile), exist_ok=True)
+            with open(recalboxFiles.solarusControllersFile, 'w') as file:
+                pass
 
         # General game controller database
         with open(recalboxFiles.solarusControllersFile, 'w') as f:
