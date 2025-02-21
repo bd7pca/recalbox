@@ -205,5 +205,4 @@ mednafenConfigFile = mednafenConfig + '/mednafen.cfg'
 vpinballRootFolder = CONF + '/vpinball'
 vpinballConfigFile = vpinballRootFolder + '/VPinballX-configgen.ini'
 
-
-
+solarusControllersFile = HOME + '/.config/solarus/gamecontrollerdb.txt'

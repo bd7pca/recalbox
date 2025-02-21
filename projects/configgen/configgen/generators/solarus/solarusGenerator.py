@@ -13,7 +13,7 @@ class SolarusGenerator(Generator):
 
         """
         Load, override keys and save back emulator's configuration file
-        This way, any modification is kept accross emulator launhes
+        This way, any modification is kept across emulator launches
         """
 
         # Default args
@@ -30,9 +30,14 @@ class SolarusGenerator(Generator):
         # Rom
         arguments.append(args.rom)
 
+        # General game controller database
+        with open(recalboxFiles.solarusControllersFile, 'w') as f:
+            for controller in playersControllers.values():
+                f.write(controller.generateSDLGameDBLine() + '\n')
+
         commandArray = [recalboxFiles.recalboxBins[system.Emulator]]
         commandArray.extend(arguments)
 
         if system.HasArgs: commandArray.extend(system.Args)
 
-        return Command(videomode=system.VideoMode, array=commandArray)
+        return Command(videomode=system.VideoMode, array=commandArray, env={"SDL_GAMECONTROLLERCONFIG": f"{recalboxFiles.solarusControllersFile}"})

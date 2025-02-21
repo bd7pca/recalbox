@@ -13,6 +13,7 @@ from tests.generators.FakeArguments import Arguments
 @pytest.fixture
 def emulator():
     solarusGenerator.recalboxFiles.solarusConfig = 'tests/tmp/solarus.conf'
+    solarusGenerator.recalboxFiles.solarusControllersFile = 'tests/tmp/recalbox/gamecontrollerdb.txt'
     return SolarusGenerator()
 
 
