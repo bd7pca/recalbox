@@ -4,12 +4,12 @@
 #
 ################################################################################
 
-# Commit of 2025/02/02
-CORSIXTH_VERSION = 8df046b4bf84e0d00356ca40a2041698fb967dbc
+# Commit of 2025/02/21
+CORSIXTH_VERSION = 82273234a003e8c2ebebd57f037136257a9a36fe
 CORSIXTH_SITE = $(call github,CorsixTH,CorsixTH,$(CORSIXTH_VERSION))
 CORSIXTH_LICENSE = GPL-2.1
 CORSIXTH_LICENSE_FILES = License.txt
-CORSIXTH_DEPENDENCIES = ffmpeg freetype lua lpeg luafilesystem sdl2 sdl2_mixer
+CORSIXTH_DEPENDENCIES = ffmpeg freetype lua luafilesystem lpeg luasocket luasec sdl2 sdl2_mixer
 
 CORSIXTH_CONF_OPTS += -DCMAKE_C_ARCHIVE_CREATE="<CMAKE_AR> qcs <TARGET> <LINK_FLAGS> <OBJECTS>"
 CORSIXTH_CONF_OPTS += -DCMAKE_C_ARCHIVE_FINISH=true

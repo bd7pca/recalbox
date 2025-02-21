@@ -16,7 +16,7 @@ SOLARUS_RECALBOX_LICENSE_FILES = license.txt license_gpl.txt
 #SOLARUS_RECALBOX_INSTALL_STAGING = YES
 
 SOLARUS_RECALBOX_DEPENDENCIES = libmodplug libogg libvorbis openal physfs sdl2 \
-	sdl2_image sdl2_ttf lua glm
+	sdl2_image sdl2_ttf recalbox-luajit glm
 
 ifeq ($(BR2_PACKAGE_HAS_LIBGL),y)
 SOLARUS_RECALBOX_DEPENDENCIES += libgl

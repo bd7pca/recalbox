@@ -66,6 +66,7 @@ as release notes for end user on a Recalbox upgrade.
 - Add new search aliases or licences
 - Add new sort groupy by alias
 - Add automatic bootloader upgrade at startup for RPi4 and RPi5
+- Add new port Corsix-TH (port of Theme Hospital)
 
 ### Improvements
 - Add gamelist decoration on the right side: regions flags, genre, players & support number

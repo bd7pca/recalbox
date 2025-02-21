@@ -195,9 +195,15 @@ sdlpopControllersFile = CONF + '/sdlpop/gamecontrollerdb.txt'
 xemuConfig = CONF + '/xemu/xemu.toml'
 
 openlaraControllersFile = CONF + '/openlara/gamecontrollerdb.txt'
+
 corsixthInterpreterFile = ROMS + '/ports/Theme Hospital/CorsixTH.Lua'
 corsixthConfigFile = HOME + '/configs/corsixth/config.txt'
+
 mednafenConfig = HOME + '/.mednafen'
 mednafenConfigFile = mednafenConfig + '/mednafen.cfg'
+
 vpinballRootFolder = CONF + '/vpinball'
 vpinballConfigFile = vpinballRootFolder + '/VPinballX-configgen.ini'
+
+
+
