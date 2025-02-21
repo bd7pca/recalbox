@@ -45,13 +45,13 @@ class OpenborControllers:
     @staticmethod
     def getConfigValue(controller: Controller, item: InputItem):
         index = int(OpenborControllers.JOYSTICK_FIRST_VALUE) + 1 + controller.SdlIndex * OpenborControllers.JOYSTICK_MAX_ITEM
-        if item.IsButton:       return index + item.Id
+        if item.IsButton:        return index + item.Id
         if item.IsAxis:
-            if item.Value < -1: return index + controller.ButtonCount + (item.Id * 2 + 0)
-            else:               return index + controller.ButtonCount + (item.Id * 2 + 1)
-        if item.IsHat:          return index + controller.ButtonCount + controller.AxisCount * 2 + \
+            if item.Value <= -1: return index + controller.ButtonCount + (item.Id * 2 + 0)
+            else:                return index + controller.ButtonCount + (item.Id * 2 + 1)
+        if item.IsHat:           return index + controller.ButtonCount + controller.AxisCount * 2 + \
                                        item.Id * 4 + OpenborControllers.HATBIT_TO_HATPOSITION[item.Value]
-        if item.IsKey:          return item.Id
+        if item.IsKey:           return item.Id
 
         raise TypeError
 
