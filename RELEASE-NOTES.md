@@ -4,7 +4,25 @@ This file will be processed and will be distributed with Recalbox Releases.
 The text, located between the first `## Version XXX` and the second one, will appear
 as release notes for end user on a Recalbox upgrade.
 
-## Version 10.0-alpha-15
+## Version 10.0-alpha-16
+- début de l'ajout du steamdeck (rotation de l'écran pour l'instant)
+- Ajout de mame 0.274
+- Correction des problèmes avec les systèmes cachés
+- Correction du système ports affiché même si on le désactivait
+- Correction du comportement du système Screenshots (il ne charge/sauve polus de gamelist, mais scanne son repertoire)
+- Aide contextuelle sur les menus grisés fonctionnelle
+- Index numerique dans les menus des password netplay fonctionnels
+- corrections des textes d'aides en majuscule
+- Menu Scrape auto fonctionnel
+- Rating fonctionnel sur les jeux non scrapés ou les ratings à 0.
+- Bump de Solarus
+- Bump de Hypseus avec support des jeux sur share externe
+- Fix du lancement de certains jeux sur pi5 avec lr-dosbox-pure
+- Ajout des boutons sur les wizards
+- Ajout de md5 supplémentaire pour le bios hng64
+- Fix sound playback selection in Sound Menu
+
+## Version 10.0-alpha-
 - Add libretro-b2 for BBC Micro system
 
 ## Version 10.0-alpha-14

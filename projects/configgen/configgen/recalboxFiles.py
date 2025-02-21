@@ -61,11 +61,8 @@ recalboxBins =\
     'xemu'        : '/usr/bin/xemu',
     'xroar'       : '/usr/bin/xroar',
     'vvvvvv'      : '/usr/bin/vvvvvv/VVVVVV',
-<<<<<<< HEAD
     'mednafen'    : '/usr/bin/mednafen',
-=======
     'vpinball'    : '/usr/bin/vpinball/VPinballX_GL',
->>>>>>> c9f20b65a5 (feat: add visual pinball standalone)
 }
 
 
