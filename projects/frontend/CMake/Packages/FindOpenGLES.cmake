@@ -36,9 +36,15 @@ ELSE (WIN32)
 
   IF (APPLE)
 
-        create_search_paths(/Developer/Platforms)
-        findpkg_framework(OpenGLES)
-    set(OPENGLES_gl_LIBRARY "-framework OpenGLES")
+    set(OPENGLES_SEARCH_PATHS
+      /Developer/Platforms
+      /System/Library/Frameworks
+      /Library/Frameworks
+    )
+
+    find_library(OPENGLES_FRAMEWORK OpenGLES
+      PATHS ${OPENGLES_SEARCH_PATHS}
+    )
 
   ELSE(APPLE)
 
