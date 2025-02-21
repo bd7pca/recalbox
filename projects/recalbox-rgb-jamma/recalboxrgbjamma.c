@@ -673,10 +673,120 @@ static struct config {
 } jamma_config;
 
 
+
+/* CONTROLS
+ *
+ * Chip 0 : address = 0x25
+ *                                    __________
+ *   P4K-LOCK            IO0-0  <--- |0        8| ---> IO1-0  P3K-B4
+ *   P4K-COIN            IO0-1  <--- |1        9| ---> IO1-1  P4K-B4
+ *   P4K-START           IO0-2  <--- |2       10| ---> IO1-2  P4K-B3
+ *   P4K-UP              IO0-3  <--- |3       11| ---> IO1-3  P4K-B2
+ *   P4K-DOWN            IO0-4  <--- |4       12| ---> IO1-4  P2-B3 (P2-Y)
+ *   P4K-LEFT            IO0-5  <--- |5       13| ---> IO1-5  P1-B3 (P1-Y)
+ *   P4K-RIGHT           IO0-6  <--- |6       14| ---> IO1-6  P2-B2 (P2-A)
+ *   P4K-B1              IO0-7  <--- |7       15| ---> IO1-7  P1-B2 (P1-A)
+ *                                    ‾‾‾‾‾‾‾‾‾‾
+ *
+ * Chip 1 : address = 0x24
+ *                                    __________
+ *   P2-B4 (P2-X)        IO0-0  <--- |16      24| ---> IO1-0  P1K-B4/P3-RIGHT
+ *   P1-B4 (P1-X)        IO0-1  <--- |17      25| ---> IO1-1  P1K-B5/P3-LEFT
+ *   P1-B5 (P1-L)        IO0-2  <--- |18      26| ---> IO1-2  P1K-B6/P3-DOWN
+ *   P2-B5 (P2-L)        IO0-3  <--- |19      27| ---> IO1-3  P2K-B4/P3-B1
+ *   P3K-B3              IO0-4  <--- |20      28| ---> IO1-4  P2K-B5/P3-B2
+ *   P3K-UP              IO0-5  <--- |21      29| ---> IO1-5  P2K-B6/P3-COIN
+ *   P3K-START           IO0-6  <--- |22      30| ---> IO1-6  P1-B6  (P1-R)
+ *   P3K-LOCK            IO0-7  <--- |23      31| ---> IO1-7  P2-B6  (P2-R)
+ *                                    ‾‾‾‾‾‾‾‾‾‾
+ *
+ * Chip 2 : address = 0x27
+ *                                    __________
+ *   P2-B1               IO0-0  <--- |32      40| ---> IO1-0  P1-UP
+ *   P1-B1               IO0-1  <--- |33      41| ---> IO1-1  P2-UP
+ *   P2-RIGHT            IO0-2  <--- |34      42| ---> IO1-2  P2-START
+ *   P1-RIGHT            IO0-3  <--- |35      43| ---> IO1-3  P1-START
+ *   P2-LEFT             IO0-4  <--- |36      44| ---> IO1-4  P2-COIN
+ *   P2-DOWN             IO0-5  <--- |37      45| ---> IO1-5  P1-COIN
+ *   P1-DOWN             IO0-6  <--- |38      46| ---> IO1-6  TEST
+ *   P1-LEFT             IO0-7  <--- |39      47| ---> IO1-7  SERVICE
+ *                                    ‾‾‾‾‾‾‾‾‾‾
+ *
+ * Chip 3 : address = 0x26
+ *                               __________
+ *                         <--- |0        8| ---> IO1-0     AMP_DISABLE
+ *   I2S_FILTER     IO0-1  <--- |1        9| ---> IO1-1     GAIN1
+ *   PI5_I2S        IO0-2  <--- |2       10| ---> IO1-2     GAIN0
+ *                  IO0-3  <--- |3       11| ---> IO1-3     EXTRA4
+ *                  IO0-4  <--- |4       12| ---> IO1-4     EXTRA3
+ *                  IO0-5  <--- |5       13| ---> IO1-5     EXTRA2
+ *                  IO0-6  <--- |6       14| ---> IO1-6     EXTRA1
+ *   VIDEO_BYPASS   IO0-7  <--- |7       15| ---> IO1-7     FAN
+ *                               ‾‾‾‾‾‾‾‾‾‾
+ *
+ *
+ * RGBJAMMA 2 - PROTO 1
+ * Chip 3 : address = 0x26
+ *                               __________
+ *   I2S_FILTER     IO0-1  <--- |0        8| ---> IO1-0     GPIO-CC-P1
+ *   PI5_I2S        IO0-1  <--- |1        9| ---> IO1-1     GPIO-CC-P2
+ *   I2CINT1        IO0-2  <--- |2       10| ---> IO1-2     VIDEO_BYPASS
+ *   VERSION0       IO0-3  <--- |3       11| ---> IO1-3     I2CINT3
+ *   VERSION1       IO0-4  <--- |4       12| ---> IO1-4     AMP_DISABLE
+ *   VERSION2       IO0-5  <--- |5       13| ---> IO1-5     GAIN1
+ *   VERSION3       IO0-6  <--- |6       14| ---> IO1-6     GAIN0
+ *   I2CINT2        IO0-7  <--- |7       15| ---> IO1-7     FAN
+ *                               ‾‾‾‾‾‾‾‾‾‾
+ *
+ *
+ * RGBJAMMA 2 - REV A
+ * Chip 3 : address = 0x26
+ *                               __________
+ *   PI5_I2S        IO0-1  <--- |0        8| ---> IO1-0     GPIO-CC-P1
+ *   I2CINT1        IO0-1  <--- |1        9| ---> IO1-1     GPIO-CC-P2
+ *   I2CINT2        IO0-2  <--- |2       10| ---> IO1-2     VIDEO_BYPASS
+ *   I2CINT3        IO0-3  <--- |3       11| ---> IO1-3     I2S_FILTER
+ *   VERSION0       IO0-4  <--- |4       12| ---> IO1-4     AMP_DISABLE
+ *   VERSION1       IO0-5  <--- |5       13| ---> IO1-5     GAIN1
+ *   VERSION2       IO0-6  <--- |6       14| ---> IO1-6     GAIN0
+ *   VERSION3       IO0-7  <--- |7       15| ---> IO1-7     FAN
+ *                               ‾‾‾‾‾‾‾‾‾‾
+ */
+
+/* EXPANDER */
+#define EXP_I2S_FILTER 0
+#define EXP_PI5_I2S 1
+#define EXP_CC_P1 2
+#define EXP_CC_P2 3
+#define EXP_VIDEO_BYPASS 4
+#define EXP_AMP_DISABLE 5
+#define EXP_GAIN1 6
+#define EXP_GAIN0 7
+#define EXP_FAN 8
 /* Expander INTERUPS */
-#define EXP_I2CINT1_GPIO 2
-#define EXP_I2CINT2_GPIO 7
+#define EXP_I2CINT1_GPIO 9
+#define EXP_I2CINT2_GPIO 10
 #define EXP_I2CINT3_GPIO 11
+
+#define RRGBJ1 0
+#define RRGBJ2PROTO1 1
+#define RRGBJ2REVA 2
+static bool is_rrgbj2(void) {
+  return jamma_config.version >= RRGBJ2PROTO1;
+}
+
+static uint8_t expander[3][12] = {
+    // RGB JAMMA 1
+    // EXP_I2S_FILTER, EXP_PI5_I2S, EXP_CC_P1, EXP_CC_P2, EXP_VIDEO_BYPASS, EXP_AMP_DISABLE, EXP_GAIN1, EXP_GAIN0, EXP_FAN, EXP_I2CINT1_GPIO, EXP_I2CINT2_GPIO, EXP_I2CINT3_GPIO
+    {  1             , 2          , -1       , -1       , 7               , 8              , 9        , 10       , 14     , -1              , -1              , -1                },
+    // RGB JAMMA 2 PROTO 1
+    // EXP_I2S_FILTER, EXP_PI5_I2S, EXP_CC_P1, EXP_CC_P2, EXP_VIDEO_BYPASS, EXP_AMP_DISABLE, EXP_GAIN1, EXP_GAIN0, EXP_FAN, EXP_I2CINT1_GPIO, EXP_I2CINT2_GPIO, EXP_I2CINT3_GPIO
+    {  0             , 1          , 8        , 9        , 10              , 12             , 13       , 14       , 15     , 2               , 7               , 11                },
+    // RGB JAMMA 2 REVA
+    // EXP_I2S_FILTER, EXP_PI5_I2S, EXP_CC_P1, EXP_CC_P2, EXP_VIDEO_BYPASS, EXP_AMP_DISABLE, EXP_GAIN1, EXP_GAIN0, EXP_FAN, EXP_I2CINT1_GPIO, EXP_I2CINT2_GPIO, EXP_I2CINT3_GPIO
+    {  11            ,  0         , 8        , 9        , 10              , 12             , 13       , 14       , 15     , 1               , 2               , 3                 },
+};
+
 
 static irqreturn_t pca953x_irq_handler(int irq, void *devid) {
 
@@ -696,30 +806,6 @@ static irqreturn_t pca953x_irq_handler(int irq, void *devid) {
   } else if (&chip->gpio_chip == jamma_config.expander) {
     DEBUG &&printk(KERN_INFO
                    "recalboxrgbjamma: IRQ triggered on expander (rrgbj2)\n");
-
-    // Read the first register of the expander (I2CINT1 and I2CINT2)
-
-
-//    TODO read only one bank or 3 bits
-//    struct pca953x_chip *chip = gpiochip_get_data(jamma_config.expander);
-//
-//    u8 regaddr = pca953x_recalc_addr(chip, chip->regs->input, 8);
-//    u8 value;
-//    int i, ret;
-//
-//    ret = regmap_bulk_read(chip->regmap, regaddr, &value, 1);
-//    if (ret < 0) {
-//      dev_err(&chip->client->dev, "failed reading register\n");
-//      return ret;
-//    }
-//    //DEBUG && printk(KERN_INFO "recalboxrgbjamma: reg = %d\n", value);
-//
-//
-//    if((value & 0x8) == 0){
-//      //DEBUG && printk(KERN_INFO "recalboxrgbjamma: chip 2 irq\n");
-//      process_inputs(jamma_config.gpio_chip_2);
-//    }
-
     unsigned long _mask = 0xFFFF;
     unsigned long _gpio_data = 0x0;
     bool read = false;
@@ -727,18 +813,18 @@ static irqreturn_t pca953x_irq_handler(int irq, void *devid) {
       printk(KERN_INFO "recalboxrgbjamma: unable to read registers on expander for interupts\n");
     }
     DEBUG && printk(KERN_INFO "recalboxrgbjamma: expander data = %04X\n", _gpio_data);
-    if ((_gpio_data & (1<<EXP_I2CINT1_GPIO)) == 0){
+    if ((_gpio_data & (1<<expander[jamma_config.version][EXP_I2CINT1_GPIO])) == 0){
       DEBUG && printk(KERN_INFO "recalboxrgbjamma: chip 0 irq\n");
       process_inputs(jamma_config.gpio_chip_0);
       read = true;
     }
-    if ((_gpio_data & (1<<EXP_I2CINT2_GPIO)) == 0){
+    if ((_gpio_data & (1<<expander[jamma_config.version][EXP_I2CINT2_GPIO])) == 0){
       DEBUG && printk(KERN_INFO "recalboxrgbjamma: chip 1 irq\n");
       process_inputs(jamma_config.gpio_chip_1);
       read = true;
 
     }
-    if ((_gpio_data & (1<<EXP_I2CINT3_GPIO)) == 0){
+    if ((_gpio_data & (1<<expander[jamma_config.version][EXP_I2CINT3_GPIO])) == 0){
       DEBUG && printk(KERN_INFO "recalboxrgbjamma: chip 2 irq\n");
       process_inputs(jamma_config.gpio_chip_2);
       read = true;
@@ -844,96 +930,6 @@ static int device_pca95xx_init(struct pca953x_chip *chip, u32 invert) {
 out:
   return ret;
 }
-
-
-
-/* CONTROLS
- *
- * Chip 0 : address = 0x25
- *                                    __________
- *   P4K-LOCK            IO0-0  <--- |0        8| ---> IO1-0  P3K-B4
- *   P4K-COIN            IO0-1  <--- |1        9| ---> IO1-1  P4K-B4
- *   P4K-START           IO0-2  <--- |2       10| ---> IO1-2  P4K-B3
- *   P4K-UP              IO0-3  <--- |3       11| ---> IO1-3  P4K-B2
- *   P4K-DOWN            IO0-4  <--- |4       12| ---> IO1-4  P2-B3 (P2-Y)
- *   P4K-LEFT            IO0-5  <--- |5       13| ---> IO1-5  P1-B3 (P1-Y)
- *   P4K-RIGHT           IO0-6  <--- |6       14| ---> IO1-6  P2-B2 (P2-A)
- *   P4K-B1              IO0-7  <--- |7       15| ---> IO1-7  P1-B2 (P1-A)
- *                                    ‾‾‾‾‾‾‾‾‾‾
- *
- * Chip 1 : address = 0x24
- *                                    __________
- *   P2-B4 (P2-X)        IO0-0  <--- |16      24| ---> IO1-0  P1K-B4/P3-RIGHT
- *   P1-B4 (P1-X)        IO0-1  <--- |17      25| ---> IO1-1  P1K-B5/P3-LEFT
- *   P1-B5 (P1-L)        IO0-2  <--- |18      26| ---> IO1-2  P1K-B6/P3-DOWN
- *   P2-B5 (P2-L)        IO0-3  <--- |19      27| ---> IO1-3  P2K-B4/P3-B1
- *   P3K-B3              IO0-4  <--- |20      28| ---> IO1-4  P2K-B5/P3-B2
- *   P3K-UP              IO0-5  <--- |21      29| ---> IO1-5  P2K-B6/P3-COIN
- *   P3K-START           IO0-6  <--- |22      30| ---> IO1-6  P1-B6  (P1-R)
- *   P3K-LOCK            IO0-7  <--- |23      31| ---> IO1-7  P2-B6  (P2-R)
- *                                    ‾‾‾‾‾‾‾‾‾‾
- *
- * Chip 2 : address = 0x27
- *                                    __________
- *   P2-B1               IO0-0  <--- |32      40| ---> IO1-0  P1-UP
- *   P1-B1               IO0-1  <--- |33      41| ---> IO1-1  P2-UP
- *   P2-RIGHT            IO0-2  <--- |34      42| ---> IO1-2  P2-START
- *   P1-RIGHT            IO0-3  <--- |35      43| ---> IO1-3  P1-START
- *   P2-LEFT             IO0-4  <--- |36      44| ---> IO1-4  P2-COIN
- *   P2-DOWN             IO0-5  <--- |37      45| ---> IO1-5  P1-COIN
- *   P1-DOWN             IO0-6  <--- |38      46| ---> IO1-6  TEST
- *   P1-LEFT             IO0-7  <--- |39      47| ---> IO1-7  SERVICE
- *                                    ‾‾‾‾‾‾‾‾‾‾
- *
- * Chip 3 : address = 0x26
- *                               __________
- *                         <--- |0        8| ---> IO1-0     AMP_DISABLE
- *   I2S_FILTER     IO0-1  <--- |1        9| ---> IO1-1     GAIN1
- *   PI5_I2S        IO0-2  <--- |2       10| ---> IO1-2     GAIN0
- *                  IO0-3  <--- |3       11| ---> IO1-3     EXTRA4
- *                  IO0-4  <--- |4       12| ---> IO1-4     EXTRA3
- *                  IO0-5  <--- |5       13| ---> IO1-5     EXTRA2
- *                  IO0-6  <--- |6       14| ---> IO1-6     EXTRA1
- *   VIDEO_BYPASS   IO0-7  <--- |7       15| ---> IO1-7     FAN
- *                               ‾‾‾‾‾‾‾‾‾‾
- *
- *
- * RGBJAMMA 2
- * Chip 3 : address = 0x26
- *                               __________
- *   I2S_FILTER     IO0-1  <--- |0        8| ---> IO1-0     GPIO-CC-P1
- *   PI5_I2S        IO0-1  <--- |1        9| ---> IO1-1     GPIO-CC-P2
- *   I2CINT1        IO0-2  <--- |2       10| ---> IO1-2     VIDEO_BYPASS
- *   VERSION0       IO0-3  <--- |3       11| ---> IO1-3     I2CINT3
- *   VERSION1       IO0-4  <--- |4       12| ---> IO1-4     AMP_DISABLE
- *   VERSION2       IO0-5  <--- |5       13| ---> IO1-5     GAIN1
- *   VERSION3       IO0-6  <--- |6       14| ---> IO1-6     GAIN0
- *   I2CINT2        IO0-7  <--- |7       15| ---> IO1-7     FAN
- */
-
-/* EXPANDER */
-#define EXP_I2S_FILTER 0
-#define EXP_PI5_I2S 1
-#define EXP_CC_P1 2
-#define EXP_CC_P2 3
-#define EXP_VIDEO_BYPASS 4
-#define EXP_AMP_DISABLE 5
-#define EXP_GAIN1 6
-#define EXP_GAIN0 7
-#define EXP_FAN 8
-
-#define RRGBJ1 0
-#define RRGBJ2 1
-
-static uint8_t expander[2][9] = {
-    // RGB JAMMA 1
-    // EXP_I2S_FILTER, EXP_PI5_I2S, EXP_CC_P1, EXP_CC_P2, EXP_VIDEO_BYPASS, EXP_AMP_DISABLE, EXP_GAIN1, EXP_GAIN0, EXP_FAN
-    {  1,               2,          -1,        -1,        7,                8,               9,         10,        14      },
-    // RGB JAMMA 2
-    // EXP_I2S_FILTER, EXP_PI5_I2S, EXP_CC_P1, EXP_CC_P2, EXP_VIDEO_BYPASS, EXP_AMP_DISABLE, EXP_GAIN1, EXP_GAIN0, EXP_FAN
-    {  0,              1,           8,         9,         10,               12,              13,        14,        15      }
-};
-
 
 #define MAX_PLAYERS 4
 
@@ -1407,21 +1403,21 @@ static bool meterdone1 = false;
 static bool meterdone2 = false;
 static void manage_coin_meters(u_int64_t *data_chips) {
   // Coin conter
-  if(jamma_config.coin_counter && jamma_config.version == RRGBJ2){
+  if(jamma_config.coin_counter && is_rrgbj2()){
     if(PRESSED(*data_chips, buttons_bits[PLAYER1][JAMMA_BTNS][JAMMA_BTN_COIN]) && !meterdone1) {
       DEBUG && printk(KERN_INFO "recalboxrgbjamma: manage_coin_meters: triggering coin meter P1\n");
-      pca953x_gpio_direction_output(jamma_config.expander, expander[RRGBJ2][EXP_CC_P1], 1);
-      WAIT_SYNC()
-      pca953x_gpio_direction_output(jamma_config.expander, expander[RRGBJ2][EXP_CC_P1], 0);
+      pca953x_gpio_direction_output(jamma_config.expander, expander[jamma_config.version][EXP_CC_P1], 1);
+      usleep_range(500000, 800000);
+      pca953x_gpio_direction_output(jamma_config.expander, expander[jamma_config.version][EXP_CC_P1], 0);
       meterdone1 = true;
     } else {
       meterdone1 = false;
     }
     if(PRESSED(*data_chips, buttons_bits[PLAYER2][JAMMA_BTNS][JAMMA_BTN_COIN]) && !meterdone2) {
       DEBUG && printk(KERN_INFO "recalboxrgbjamma: manage_coin_meters: triggering coin meter P2\n");
-      pca953x_gpio_direction_output(jamma_config.expander, expander[RRGBJ2][EXP_CC_P2], 1);
-      WAIT_SYNC()
-      pca953x_gpio_direction_output(jamma_config.expander, expander[RRGBJ2][EXP_CC_P2], 0);
+      pca953x_gpio_direction_output(jamma_config.expander, expander[jamma_config.version][EXP_CC_P2], 1);
+      usleep_range(500000, 800000);
+      pca953x_gpio_direction_output(jamma_config.expander, expander[jamma_config.version][EXP_CC_P2], 0);
       meterdone1 = true;
     } else {
       meterdone2 = false;
@@ -1750,6 +1746,8 @@ static int watch_configuration(void *idx) {
   return 0;
 }
 
+
+
 static int pca953x_probe(struct i2c_client *client) {
   struct pca953x_platform_data *pdata;
   struct pca953x_chip *chip;
@@ -1869,25 +1867,25 @@ static int pca953x_probe(struct i2c_client *client) {
     jamma_config.expander = &chip->gpio_chip;
     unsigned int is_pi5 = 0;
     of_property_read_u32(client->dev.of_node, "is_pi5", &is_pi5);
-    unsigned int rgbjamma2 = 0, rgbjamma_version;
-    of_property_read_u32(client->dev.of_node, "recalbox-rgb-jamma-2", &rgbjamma2);
-    jamma_config.version = rgbjamma2 ? RRGBJ2 : RRGBJ1;
+    unsigned int rgbjamma2version = 0;
+    of_property_read_u32(client->dev.of_node, "rev", &rgbjamma2version);
+    jamma_config.version = rgbjamma2version ? (rgbjamma2version == 1 ? RRGBJ2PROTO1 : RRGBJ2REVA): RRGBJ1;
     if (is_pi5 == 1) {
       dev_info(&client->dev, "We are on RPi5, switching to i2s\n");
       jamma_config.i2s = true;
     }
 
-    if(jamma_config.version == RRGBJ2) {
-      dev_info(&client->dev, "RECALBOX RGB JAMMA 2\n");
+    if(is_rrgbj2()) {
+      dev_info(&client->dev, "RECALBOX RGB JAMMA 2 (%d)\n", jamma_config.version);
       dev_info(&client->dev, "Setting expander gpio coin counter pins (gpio %d and %d)\n", expander[jamma_config.version][EXP_CC_P1], expander[jamma_config.version][EXP_CC_P2]);
       pca953x_gpio_direction_output(&chip->gpio_chip, expander[jamma_config.version][EXP_CC_P1], 0);
       pca953x_gpio_direction_output(&chip->gpio_chip, expander[jamma_config.version][EXP_CC_P2], 0);
-      dev_info(&client->dev, "Setting expander interupts (gpios %d, %d and %d)\n", EXP_I2CINT1_GPIO, EXP_I2CINT2_GPIO, EXP_I2CINT3_GPIO);
-      if (pca953x_gpio_direction_input(&chip->gpio_chip, EXP_I2CINT1_GPIO) != 0)
+      dev_info(&client->dev, "Setting expander interupts (gpios %d, %d and %d)\n", expander[jamma_config.version][EXP_I2CINT1_GPIO], expander[jamma_config.version][EXP_I2CINT2_GPIO], expander[jamma_config.version][EXP_I2CINT3_GPIO]);
+      if (pca953x_gpio_direction_input(&chip->gpio_chip, expander[jamma_config.version][EXP_I2CINT1_GPIO]) != 0)
         dev_err(&client->dev, "cannot set input for gpio EXP_I2CINT1_GPIO\n");
-      if (pca953x_gpio_direction_input(&chip->gpio_chip, EXP_I2CINT2_GPIO) != 0)
+      if (pca953x_gpio_direction_input(&chip->gpio_chip, expander[jamma_config.version][EXP_I2CINT2_GPIO]) != 0)
         dev_err(&client->dev, "cannot set input for gpio EXP_I2CINT2_GPIO\n");
-      if (pca953x_gpio_direction_input(&chip->gpio_chip, EXP_I2CINT3_GPIO) != 0)
+      if (pca953x_gpio_direction_input(&chip->gpio_chip, expander[jamma_config.version][EXP_I2CINT3_GPIO]) != 0)
         dev_err(&client->dev, "cannot set input for gpio EXP_I2CINT3_GPIO\n");
     }
     dev_info(&client->dev, "Setting expander gpio output pins\n");
@@ -1997,7 +1995,7 @@ static int pca953x_probe(struct i2c_client *client) {
       return -1;
     }
   }
-  if (jamma_config.version == RRGBJ2) {
+  if (is_rrgbj2()) {
     // Read once to reset interupts
     printk(KERN_INFO "recalboxrgbjamma: reseting interupts on expander\n");
     unsigned long gpio_values0 = 0xFFFF;
