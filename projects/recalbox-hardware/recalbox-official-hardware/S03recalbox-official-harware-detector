@@ -10,11 +10,13 @@ if [ -f "/sys/firmware/devicetree/base/panel_disp@1/compatible" ]; then
   grep -q "raspberrypi,7inch-dsi" "/sys/firmware/devicetree/base/panel_disp@1/compatible" && exit 0
 fi
 
-# RGB DUAL          = AUTO
-# RGB DUAL2 PROTO 1 = I2C0 - 0x20 - 0x.1
-# RGB DUAL2 PROTO 2 = I2C1 - 0x20 - 0x.2
-# RGB JAMMA         = I2C0 - 0x26 - 0xc
-# RGB JAMMA 2 REVA  = I2C1 - 0x26 - 0xc
+# RGB DUAL            = AUTO
+# RGB DUAL2 PROTO 1   = I2C0 - 0x20 - 0x.1
+# RGB DUAL2 PROTO 2   = I2C1 - 0x20 - 0x.2
+# RGB DUAL2 PROTO 4   = I2C1 - 0x20 - 0x.3
+# RGB JAMMA           = I2C0 - 0x26 - 0xc
+# RGB JAMMA 2 PROTO 1 = I2C1 - 0x26 - .1100...
+# RGB JAMMA 2 REVA    = I2C1 - 0x26 - 1000....
 
 if test "$1" == "start"; then
   source /recalbox/scripts/recalbox-utils.sh
@@ -40,6 +42,7 @@ if test "$1" == "start"; then
     if [[ $id =~ "0x1" ]]; then adapter="recalboxallinone"; fi
   else
     # RGBDUAL2 proto 1
+    # TODO reorder by priority
     id="$(timeout 2 i2cget -y "${i2c}" 0x20 1 b)"
     if [[ "$?" == "0" && "${id}" != "" ]]; then
       if [[ $id =~ 0x.1 ]]; then adapter="recalboxrgbdual2-proto1"; crt=true; fi
@@ -47,12 +50,20 @@ if test "$1" == "start"; then
       # RGBDUAL2 proto 2
       id="$(timeout 2 i2cget -y "1" 0x20 1 b)"
       if [[ "$?" == "0" && "${id}" != "" ]]; then
-        if [[ $id =~ 0x.2 ]]; then adapter="recalboxrgbdual2-proto2"; crt=true; fi
+        if [[ $id =~ 0x.2 ]]; then adapter="recalboxrgbdual2-proto2"; crt=true;
+        elif [[ $id =~ 0x.3 ]]; then adapter="recalboxrgbdual2-proto4"; crt=true; fi
       else
         # RGBJAMMA2
-        id="$(timeout 2 i2cget -y "1" 0x26 1 b)"
+        id="$(timeout 2 i2cget -y "1" 0x26 0 b)"
         if [[ "$?" == "0" && "${id}" != "" ]]; then
-          if [[ $id =~ 0x.c ]]; then adapter="recalboxrgbjamma2-reva"; dtbo_extra="${board}"; crt=true; fi
+          id=${id:2}
+          id=${id^^}
+          binaryId=$(echo "ibase=16 ; obase=2; ${id}" | bc)
+          if [[ $binaryId =~ 1000.... ]]; then
+            adapter="recalboxrgbjamma"; dtbo_extra="2${board},rev=2"; crt=true;
+          elif [[ $binaryId =~ .1100... ]]; then
+            adapter="recalboxrgbjamma"; dtbo_extra="2${board},rev=1"; crt=true;
+          fi
         fi
       fi
     fi
@@ -64,7 +75,7 @@ if test "$1" == "start"; then
     mkdir -p /tmp/recalboxhardware/
     echo "${id}" > "/tmp/recalboxhardware/${adapter}"
     mount -o remount,rw /boot
-    echo "S03recalbox-official-harware-detector ${adapter} detected ! (version: $(cat "/tmp/recalboxhardware/${adapter}"))" >> /boot/hardware.log
+    echo "S03recalbox-official-harware-detector ${adapter}${dtbo_extra} detected !" >> /boot/hardware.log
     mount -o remount,ro /boot
 
     # install

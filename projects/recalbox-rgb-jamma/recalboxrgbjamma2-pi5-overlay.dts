@@ -21,7 +21,6 @@
 	fragment@1 {
 		target-path = "/";
 		__overlay__ {
-
 			bridge: recalboxrgbjamma {
 				compatible = "raspberrypi,recalboxrgbdual";
 				#address-cells = <1>;
@@ -153,7 +152,7 @@
       status = "okay";
       pinctrl-names = "default";
       pinctrl-0 = <&rp1_i2c1_10_11>;
-      clock-frequency = <800000>;
+      clock-frequency = <400000>;
       read-timeout-ms = <50>;
 
       jammactrl_0: jammactrl_0@25 {
@@ -175,7 +174,8 @@
       jammaexpander: jammaexpander@26 {
         compatible = "raspberrypi,recalboxrgbjamma";
 		is_pi5 = <1>;
-	    recalbox-rgb-jamma-2 = <1>;
+		// Proto 1 = 1, rev A = 2
+	    rev = <2>;
         reg = <0x26>;
         status = "okay";
 		pinctrl-names = "default";
@@ -188,5 +188,6 @@
   };
   __overrides__ {
 	  baudrate = <&fragi2c>, "clock-frequency:0";
+	  rev = <&jammaexpander>, "rev:0";
   };
 };
