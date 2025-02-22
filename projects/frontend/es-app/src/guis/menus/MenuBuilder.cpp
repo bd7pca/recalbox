@@ -148,6 +148,7 @@ bool MenuBuilder::EvaluateIdentifier(const String& identifier)
     { "display.vga"            , [](MenuBuilder* This) { return This->mResolver.IsVGA(); } },
     { "display.hd"             , [](MenuBuilder* This) { return This->mResolver.IsHD(); } },
     { "display.fhd"            , [](MenuBuilder* This) { return This->mResolver.IsFHD(); } },
+    { "system.available"       , [](MenuBuilder* This) { return This->Context().HasSystem(); } },
     { "system.isvirtual"       , [](MenuBuilder* This) { return This->Context().HasSystem() ? This->Context().System()->IsVirtual() : false; } },
     { "system.isarcade"        , [](MenuBuilder* This) { return This->Context().HasSystem() ? This->Context().System()->IsArcade() : false; } },
     { "system.isport"          , [](MenuBuilder* This) { return This->Context().HasSystem() ? This->Context().System()->IsPorts() : false; } },
@@ -162,6 +163,7 @@ bool MenuBuilder::EvaluateIdentifier(const String& identifier)
     { "system.isalwaysflat"    , [](MenuBuilder* This) { return This->Context().HasSystem() ? This->Context().System()->IsAlwaysFlat() : false; } },
     { "system.isselfsorted"    , [](MenuBuilder* This) { return This->Context().HasSystem() ? This->Context().System()->IsSelfSorted() : false; } },
     { "system.hasdownloader"   , [](MenuBuilder* This) { return This->Context().HasSystem() ? (DownloaderManager::HasDownloader(*This->Context().System())) : false; } },
+    { "game.available"         , [](MenuBuilder* This) { return This->Context().HasGame(); } },
     { "game.isgame"            , [](MenuBuilder* This) { return This->Context().HasGame() ? This->Context().Game()->IsGame() : false; } },
     { "game.isfolder"          , [](MenuBuilder* This) { return This->Context().HasGame() ? This->Context().Game()->IsFolder() : false; } },
     { "game.isreadonly"        , [](MenuBuilder* This) { return This->Context().HasGame() ? This->Context().Game()->TopAncestor().ReadOnly() : false; } },
@@ -613,7 +615,6 @@ void MenuBuilder::AddItem(const ItemDefinition& item)
     case MenuItemType::SoundAudioOutput: { AddTask(new MenuTaskRefreshAudioOutputs(*AddList<String>(item, mProvider.GetAudioOutputEntries(), AudioController::Instance().GetActivePlaybackName(), String::Empty, defaultGrayed))); break; }
     case MenuItemType::SoundBTPairing: { AddAction(item, _("CONNECT"), true, defaultGrayed); break; }
     case MenuItemType::FlattenFolders: { AddSwitch(item, mConf.GetSystemFlatFolders(*Context().System()), defaultGrayed); break; }
-    case MenuItemType::FavoriteFirst: { AddSwitch(item, mConf.GetFavoritesFirst(), defaultGrayed); break; }
     case MenuItemType::DownloadSystemGames: { AddAction(item, _("DOWNLOAD"), true, defaultGrayed); break; }
     case MenuItemType::JumpToLetter: { AddList<String::Unicode>(item, mProvider.GetLetterEntries(Context().System()), String::UpperUnicode(Context().Game()->Name().ReadFirstUTF8()), 0, defaultGrayed); break; }
     case MenuItemType::SearchInSystem: { AddAction(item, _("SEARCH"), true, defaultGrayed); break; }

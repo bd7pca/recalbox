@@ -21,6 +21,7 @@ as release notes for end user on a Recalbox upgrade.
 - Ajout des boutons sur les wizards
 - Ajout de md5 supplémentaire pour le bios hng64
 - Fix sound playback selection in Sound Menu
+- Correction de l'option "Favorite First"
 
 ## Version 10.0-alpha-
 - Add libretro-b2 for BBC Micro system
