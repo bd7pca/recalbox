@@ -77,7 +77,6 @@ getCrtMpvOptions() {
       fi
     fi
   fi
-  echo "${command}"
 
   # Find the connected connector (contains VGA)
   local connector="$(findConnectedConnectors | grep VGA)"
