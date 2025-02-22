@@ -1,10 +1,9 @@
 ################################################################################
 #
-# luajit
+# recalbox-luajit
 #
 ################################################################################
 
-# Commit of 2025/01/17
 RECALBOX_LUAJIT_VERSION = 93162f34e7424cd0ea3c4046a9ffacce621626bc
 RECALBOX_LUAJIT_SITE = $(call github,openresty,luajit2,$(RECALBOX_LUAJIT_VERSION))
 RECALBOX_LUAJIT_LICENSE = MIT
