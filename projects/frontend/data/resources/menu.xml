@@ -86,36 +86,53 @@
 			<item id="UpdateStart" caption="DOWNLOAD AND UPDATE MY RECALBOX" caption2="GO!" help="Check if an update is available, and start the update process." grayedHelp="No update available yet." />
 		</menu>
 		<!--
-            CRT/JAMMA
+            CRT
         -->
-    	<menu id="Crt" icon="RRGBD" caption="RECALBOX RGB DUAL SETTINGS" altCaptionIf="hardware.jamma;RECALBOX RGB JAMMA SETTINGS" if="hardware.crt and !menu.bartop and !hardware.rrgbd2" help="Recalbox RGB Dual/Jamma options and configuration.">
-			<item id="CrtAdapter" caption="CRT ADAPTER" help="Enable RGB output for VGA666, PI2SCART, RGBPI." />
+		<menu id="Crt" icon="RRGBD" caption="RECALBOX RGB DUAL SETTINGS" if="!menu.bartop and hardware.rrgbd" help="Recalbox RGB Dual options and configuration.">
 			<item id="CrtMenuResolution" caption="MENU RESOLUTION" help="Select Recalbox's interface resolution. 480i is recommended for better details." />
 			<item id="CrtScreenType" caption="SCREEN TYPE" help="Select the type of your screen. If you don't know what you are doing, do not change this value." />
-			<item id="CrtForce50hz"  caption="FORCE 50HZ" />
+			<item id="CrtForce50hz" caption="FORCE 50HZ" />
 			<item id="CrtHDMIPriority" caption="PRIORITY TO HDMI" help="When a HDMI cable is connected, use HDMI output in priority." />
-			<item id="CrtSelectRefreshAtLaunch" if="!hardware.jamma" caption="SELECT GAME REFRESH RATE AT LAUNCH" help="Let you choice between 50Hz and 60Hz at launch, for compatible systems." />
+			<item id="CrtSelectRefreshAtLaunch" caption="SELECT GAME REFRESH RATE AT LAUNCH" help="Let you choice between 50Hz and 60Hz at launch, for compatible systems." />
 			<item id="CrtSelectResolutionAtLaunch" caption="SELECT GAME RESOLUTION AT LAUNCH" help="Let you choice between 240p, 480i, or 480p at launch, for compatible systems." />
 			<item id="CrtSuperrezMultiplier" caption="SUPERREZ MULTIPLIER" help="Superrez can increase image quality depending on your CRT." />
 			<item id="CrtForceJack" if="hardware.rrgbd" caption="FORCE SOUND ON JACK" help="Force sound on jack. Auto-enabled when 31kHz switch is ON" />
 			<header caption="31 KHZ" />
 			<item id="CrtScanline240in480" caption="SCANLINES FOR 240P GAMES IN 480" help="Add scanlines when running games in 480p on 31kHz screen." grayedHelp="You're not in 31khz mode" />
 			<item id="CrtDemo240" caption="RUN DEMOS IN 240P@120" help="Run the demos in 240p resolution on you 31kHz monitor." grayedHelp="You're not in 31khz mode" />
-			<header caption="JAMMA ONLY" />
-			<item id="JammaSound" caption="SOUND" if="hardware.jamma" help="Select sound output: JACK/MONO or JACK/JST. Jack always takes priority." />
-			<item id="JammaAmpBoost" caption="MONO AMP BOOST" if="hardware.jamma" help="Boost mono amp power. Use only if the sound level is too low." />
-			<item id="JammaPanelType" caption="PANEL TYPE" if="hardware.jamma" help="Number of button on your arcade cab panel." />
-			<item id="JammaNeogeoLayoutP1" caption="NEOGEO/PGM LAYOUT P1" if="hardware.jamma" help="Define the NEOGEO layout when playing NEOGEO games." />
-			<item id="JammaNeogeoLayoutP2" caption="NEOGEO/PGM LAYOUT P2" if="hardware.jamma" help="Define the NEOGEO layout when playing NEOGEO games." />
-			<item id="Jamma4PlayerMode" caption="4 PLAYERS MODE" if="hardware.jamma" help="4 player mode, with player 2 and 3 on CPS2 kickharness." />
-			<item id="JammaCredit" caption="START+BTN1 = CREDIT" if="hardware.jamma" help="Add a credit in game, pressing START + BTN1. Works for all players."/>
-			<item id="JammaHotkey" caption="START+BTN = HK+BTN" if="hardware.jamma" help="START + any button will send the HK+BTN event, so you can use special hotkey controls in emulators." />
-			<item id="JammaVolume" caption="START+UP/DOWN = VOLUME" if="hardware.jamma" help="START + UP and DOWN change the volume in frontend and in games." />
-			<item id="JammaExit" caption="START 3SEC = EXIT" if="hardware.jamma" help="Pressing START for 3sec will exit the game. If you disable this option, you will have to exit the game with SERVICE + TEST." />
-			<item id="JammaAutoFire" caption="START+BTN 5SEC = AUTO FIRE" if="hardware.jamma" help="Set auto fire for a button by pressing START + a button for 5 seconds" />
-			<item id="JammaDualJoystick" caption="DUAL JOYSTICKS" if="hardware.jamma" help="Load the dual joystick configuration on compatible games !" />
-			<item id="JammaPinE27" caption="PIN E/27 AS GND" if="hardware.jamma" help="On some cabs, the pins E/27 of the JAMMA are the common ground for controls. Enable this option if you have this configuration." />
-			<item id="JammaReset" caption="RESET JAMMA CONFIGURATION" caption2="RESET" if="hardware.jamma" help="Reset all previous options to their default values" />
+			<header caption="EXPERIMENTAL" />
+			<item id="CrtReducedLantency" caption="REDUCED LATENCY (EXPERIMENTAL)" help="Configure emulators to reduce latency." />
+			<item id="CrtRunAhead" caption="RUN AHEAD (EXPERIMENTAL)" help="Use run ahead to reduce latency. Can have undesired effect on some emulators." />
+			<item id="CrtScreenCalibration" caption="SCREEN CALIBRATION (COMING SOON)" help="Calibrate horizontal geometry (experimental feature)" />
+		</menu>
+		<!--
+            JAMMA
+        -->
+		<menu id="RGBJAMMA" icon="RRGBD" caption="RECALBOX RGB JAMMA SETTINGS" if="!menu.bartop and hardware.rrgbj" help="Recalbox RGB Jamma options and configuration.">
+			<item id="CrtMenuResolution" caption="MENU RESOLUTION" help="Select Recalbox's interface resolution. 480i is recommended for better details." />
+			<item id="CrtScreenType" caption="SCREEN TYPE" help="Select the type of your screen. If you don't know what you are doing, do not change this value." />
+			<item id="CrtForce50hz"  caption="FORCE 50HZ" />
+			<item id="CrtHDMIPriority" caption="PRIORITY TO HDMI" help="When a HDMI cable is connected, use HDMI output in priority." />
+			<item id="CrtSelectResolutionAtLaunch" caption="SELECT GAME RESOLUTION AT LAUNCH" help="Let you choice between 240p, 480i, or 480p at launch, for compatible systems." />
+			<item id="CrtSuperrezMultiplier" caption="SUPERREZ MULTIPLIER" help="Superrez can increase image quality depending on your CRT." />
+			<header caption="31 KHZ" />
+			<item id="CrtScanline240in480" caption="SCANLINES FOR 240P GAMES IN 480" help="Add scanlines when running games in 480p on 31kHz screen." grayedHelp="You're not in 31khz mode" />
+			<item id="CrtDemo240" caption="RUN DEMOS IN 240P@120" help="Run the demos in 240p resolution on you 31kHz monitor." grayedHelp="You're not in 31khz mode" />
+			<header caption="JAMMA OPTIONS" />
+			<item id="JammaSound" caption="SOUND" help="Select sound output: JACK/MONO or JACK/JST. Jack always takes priority." />
+			<item id="JammaAmpBoost" caption="MONO AMP BOOST" help="Boost mono amp power. Use only if the sound level is too low." />
+			<item id="JammaPanelType" caption="PANEL TYPE" help="Number of button on your arcade cab panel." />
+			<item id="JammaNeogeoLayoutP1" caption="NEOGEO/PGM LAYOUT P1" help="Define the NEOGEO layout when playing NEOGEO games." />
+			<item id="JammaNeogeoLayoutP2" caption="NEOGEO/PGM LAYOUT P2" help="Define the NEOGEO layout when playing NEOGEO games." />
+			<item id="Jamma4PlayerMode" caption="4 PLAYERS MODE" help="4 player mode, with player 2 and 3 on CPS2 kickharness." />
+			<item id="JammaCredit" caption="START+BTN1 = CREDIT" help="Add a credit in game, pressing START + BTN1. Works for all players."/>
+			<item id="JammaHotkey" caption="START+BTN = HK+BTN" help="START + any button will send the HK+BTN event, so you can use special hotkey controls in emulators." />
+			<item id="JammaVolume" caption="START+UP/DOWN = VOLUME" help="START + UP and DOWN change the volume in frontend and in games." />
+			<item id="JammaExit" caption="START 3SEC = EXIT" help="Pressing START for 3sec will exit the game. If you disable this option, you will have to exit the game with SERVICE + TEST." />
+			<item id="JammaAutoFire" caption="START+BTN 5SEC = AUTO FIRE" help="Set auto fire for a button by pressing START + a button for 5 seconds" />
+			<item id="JammaDualJoystick" caption="DUAL JOYSTICKS" help="Load the dual joystick configuration on compatible games !" />
+			<item id="JammaPinE27" caption="PIN E/27 AS GND" help="On some cabs, the pins E/27 of the JAMMA are the common ground for controls. Enable this option if you have this configuration." />
+			<item id="JammaReset" caption="RESET JAMMA CONFIGURATION" help="Reset all previous options to their default values" />
 			<header caption="EXPERIMENTAL" />
 			<item id="CrtReducedLantency" caption="REDUCED LATENCY (EXPERIMENTAL)" help="Configure emulators to reduce latency." />
 			<item id="CrtRunAhead" caption="RUN AHEAD (EXPERIMENTAL)" help="Use run ahead to reduce latency. Can have undesired effect on some emulators." />
@@ -157,11 +174,10 @@
 			<item id="PressTwice" caption="PRESS TWICE TO QUIT GAME" help="Press twice the buttons to end the game and go back to main menu." />
 			<item id="SuperGameboyMode" caption="GAME BOY MODE" help="Set the Super GameBoy mode for GameBoy games." />
 			<header caption="GAMES RENDERING" />
-			<item id="GameRatio" caption="GAME RATIO" if="!(hardware.crt or hardware.jamma)" help="The game ratio is the ratio between image width and image height. Use AUTO to let the emulator choose the original game ratio, that will give you the best retrogaming experience." />
+			<item id="GameRatio" caption="GAME RATIO" if="!(hardware.crt or hardware.rrgbj)" help="The game ratio is the ratio between image width and image height. Use AUTO to let the emulator choose the original game ratio, that will give you the best retrogaming experience." />
 			<item id="RecalboxOverlays" caption="RECALBOX OVERLAYS" help="On wide screens, display system images that wrap around emulated screen." />
-			<item id="Smooth" caption="SMOOTH GAMES" if="!hardware.crt" help="Smooth the game image. This option makes the image smoother, using bilinear filtering." />
-			<item id="IntegerScale" caption="INTEGER SCALE (PIXEL PERFECT)" altCaptionIf="hardware.crt and !hardware.jamma;HORIZONTAL INTEGER SCALE" if="!crt and !hardware.jamma" help="Integer scaling is scaling by a factor of a whole number, such as 2x, 3x, 4x, etc. This option scales the image up to the greatest integer scale below the set resolution. So for instance, if you set your fullscreen resolution to 1920x1080 and enable integer scaling, it will only scale a 320x240 image up to 1280x960, and leave black borders all around. This is to maintain a 1:1 pixel ratio with the original source image, so that pixels are not unevenly duplicated." />
-			<item id="ShaderSet" caption="SHADERS SET"  if="!hardware.crt" help="Shaders are like filters for the game rendering. You can select a shader set here, which is a collection of shaders selected for each system. You can also change the shader within the game with HOTKEY + L2 or HOTKEY + R2." />
+			<item id="Smooth" caption="SMOOTH GAMES" help="Smooth the game image. This option makes the image smoother, using bilinear filtering." />
+			<item id="IntegerScale" caption="INTEGER SCALE (PIXEL PERFECT)" altCaptionIf="hardware.crt and !hardware.rrgbj;HORIZONTAL INTEGER SCALE" if="!crt and !hardware.rrgbj" help="Integer scaling is scaling by a factor of a whole number, such as 2x, 3x, 4x, etc. This option scales the image up to the greatest integer scale below the set resolution. So for instance, if you set your fullscreen resolution to 1920x1080 and enable integer scaling, it will only scale a 320x240 image up to 1280x960, and leave black borders all around. This is to maintain a 1:1 pixel ratio with the original source image, so that pixels are not unevenly duplicated." />			<item id="ShaderSet" caption="SHADERS SET"  if="!hardware.crt" help="Shaders are like filters for the game rendering. You can select a shader set here, which is a collection of shaders selected for each system. You can also change the shader within the game with HOTKEY + L2 or HOTKEY + R2." />
 			<item id="AdvancedShaders" caption="ADVANCED SHADERS" if="!hardware.crt" help="Shaders are like filters for the game rendering. You can select a raw shader file here. This setting may be overloaded by shaderset if not definied to 'none'." />
 			<item id="HDMode" caption="HD MODE" if="!hardware.crt and (board.ispcboard or board.ispi5board)" help="Improves resolution on compatible 3d emulators. May have an impact on performance. (Dreamcast, Naomi, Atomiswave, Playstation, Saturn)" />
 			<item id="WideScreen" caption="WIDESCREEN (16/9)" if="(!hardware.crt or hardware.rrgbd2) and (board.ispcboard or board.ispi5board or board.ispi4board)" help="Enables 16:9 hacks for compatible emulators. May have an impact on performance. (Dreamcast, Naomi, Atomiswave, Snes, Megadrive)" />
@@ -384,7 +400,7 @@
 			<item id="EmulatorsReset" caption="RESET EMULATOR SETTINGS" caption2="RESET!" help="This option reset all emulator settings to their factory default. It does not affect any Recalbox setting." />
 			<item id="FactoryReset" caption="RESET TO FACTORY SETTINGS" caption2="RESET!" help="WARNING! This option erase all recalbox and emulator configurations! Use it carefully!" />
 			<header caption="HARDWARE" />
-			<menuref id="Crt" if="board.ispiboard and !hardware.rrgbd2" />
+			<menuref id="Crt" if="board.ispiboard and !hardware.rrgbd2 and !hardware.rrgbj and !hardware.rrgbd" />
 			<item id="Case" if="!case" caption="CASE MANAGEMENT" help="If you installed a case on your Recalbox, you can install or uninstall it in this. Some cases are detected automatically and will also be reported here." />
 			<item id="BootloaderUpdate" if="board.ispi4board or board.ispi5board" caption="BOOTLOADER UPDATE" caption2="UPDATE!" help="Update Pi4 / Pi400 or Pi5 bootloader if required." />
 			<item id="Overclock" caption="OVERCLOCK" help="Overclock your board to increase the performance.\nOverclock settings are tested and validated by the community. Keep in mind that overclocking your board can void your warranty." grayedHelp="Recalbox does not support overclocking for your board." />

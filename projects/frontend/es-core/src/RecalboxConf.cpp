@@ -34,7 +34,7 @@ RecalboxConf::UpdateType RecalboxConf::UpdateTypeFromString(const String& ut)
   if (ut == "alpha"       ) return UpdateType::Alpha;
   if (ut == "jamma"       ) return UpdateType::Jamma;
   if (ut == "jamma-early" ) return UpdateType::JammaEarly;
-  if (ut == "rrgbd2" )      return UpdateType::RRGBD2;
+  if (ut == "rrgbd2"      ) return UpdateType::RRGBD2;
   return UpdateType::Stable;
 }
 

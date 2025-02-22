@@ -139,7 +139,7 @@ bool MenuBuilder::EvaluateIdentifier(const String& identifier)
   static HashMap<String, IdentifierMethod> sMethodTable
   {
     { "hardware.crt"           , [](MenuBuilder* This) { return This->mResolver.HasCrt(); } },
-    { "hardware.jamma"         , [](MenuBuilder* This) { return This->mResolver.HasJamma(); } },
+    { "hardware.rrgbj"         , [](MenuBuilder* This) { return This->mResolver.HasJamma(); } },
     { "hardware.rrgbd"         , [](MenuBuilder* This) { return This->mResolver.HasRRGBD(); } },
     { "hardware.rrgbd2"        , [](MenuBuilder* This) { return This->mResolver.HasRRGBD2(); } },
     { "display.overscan"       , [](MenuBuilder* This) { return This->mResolver.HasCrt() && !This->mResolver.HasJamma(); } },
@@ -344,6 +344,7 @@ bool MenuBuilder::AddCustomSubMenu(const InheritableContext& itemContext, const 
     case MenuContainerType::Controllers:
     case MenuContainerType::Crt:
     case MenuContainerType::RGBDual2:
+    case MenuContainerType::RGBJAMMA:
     case MenuContainerType::UI:
     case MenuContainerType::Screensaver:
     case MenuContainerType::Theme:

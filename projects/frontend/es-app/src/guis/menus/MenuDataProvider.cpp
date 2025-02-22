@@ -296,10 +296,10 @@ SelectorEntry<RecalboxConf::UpdateType>::List MenuDataProvider::GetUpdateTypeEnt
 
   list.push_back({ "stable", RecalboxConf::UpdateType::Stable });
   list.push_back({ "patron", RecalboxConf::UpdateType::Patron });
+  list.push_back({ "rrgbd2" , RecalboxConf::UpdateType::RRGBD2 });
   #if defined(BETA) || defined(DEBUG)
   list.push_back({ "alpha" , RecalboxConf::UpdateType::Alpha });
   list.push_back({ "jamma" , RecalboxConf::UpdateType::Jamma });
-  list.push_back({ "rrgbd2" , RecalboxConf::UpdateType::RRGBD2 });
   #endif
 
   return list;
@@ -546,10 +546,10 @@ SelectorEntry<String>::List MenuDataProvider::GetEmulatorEntries(const SystemDat
 SelectorEntry<CrtAdapterType>::List MenuDataProvider::GetDacEntries()
 {
   SelectorEntry<CrtAdapterType>::List list;
-
-  if(Board::Instance().CrtBoard().GetCrtAdapter() == CrtAdapterType::RGBDual)
+  CrtAdapterType currentCrtBoard = Board::Instance().CrtBoard().GetCrtAdapter();
+  if(currentCrtBoard == CrtAdapterType::RGBDual || currentCrtBoard == CrtAdapterType::RGBDual2 || currentCrtBoard == CrtAdapterType::RGBJamma)
   {
-    list.push_back( { "Recalbox RGB Dual", CrtAdapterType::RGBDual, true } );
+    list.push_back( { Board::Instance().CrtBoard().Name(), currentCrtBoard, true } );
     return list;
   }
 

@@ -33,7 +33,6 @@ CrtAdapterType CrtConf::CrtAdapterFromString(const String& adapter)
   if (foundAdapter == "recalboxrgbdual2-proto1"     ) return CrtAdapterType::RGBDual2;
   if (foundAdapter == "recalboxrgbdual2-proto2"     ) return CrtAdapterType::RGBDual2;
   if (foundAdapter == "recalboxrgbjamma"            ) return CrtAdapterType::RGBJamma;
-  if (foundAdapter == "recalboxrgbjamma2-reva"      ) return CrtAdapterType::RGBJamma2;
   if (foundAdapter == "pi2scart"                    ) return CrtAdapterType::Pi2Scart;
   if (foundAdapter == "rgbpi"                       ) return CrtAdapterType::RGBPi;
   if (foundAdapter == "vga666"                      ) return CrtAdapterType::Vga666;
