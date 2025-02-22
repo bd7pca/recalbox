@@ -248,7 +248,6 @@ static const HashMap<String, MenuItemType> sStringToItemType
   { "SoundAudioOutput",             MenuItemType::SoundAudioOutput },
   { "SoundBTPairing",               MenuItemType::SoundBTPairing },
   { "FlattenFolders",               MenuItemType::FlattenFolders },
-  { "FavoriteFirst",                MenuItemType::FavoriteFirst },
   { "JumpToLetter",                 MenuItemType::JumpToLetter },
   { "SearchInSystem",               MenuItemType::SearchInSystem },
   { "SortGames",                    MenuItemType::SortGames },

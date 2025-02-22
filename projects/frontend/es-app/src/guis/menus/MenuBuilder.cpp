@@ -150,6 +150,8 @@ bool MenuBuilder::EvaluateIdentifier(const String& identifier)
     { "display.vga"            , [](MenuBuilder* This) { return This->mResolver.IsVGA(); } },
     { "display.hd"             , [](MenuBuilder* This) { return This->mResolver.IsHD(); } },
     { "display.fhd"            , [](MenuBuilder* This) { return This->mResolver.IsFHD(); } },
+    { "system.available"       , [](MenuBuilder* This) { return This->Context().HasSystem(); } },
+    { "game.available"         , [](MenuBuilder* This) { return This->Context().HasGame(); } },
     { "system.isvirtual"       , [](MenuBuilder* This) { return This->Context().HasSystem() && This->Context().System()->IsVirtual(); } },
     { "system.isarcade"        , [](MenuBuilder* This) { return This->Context().HasSystem() && This->Context().System()->IsArcade(); } },
     { "system.isport"          , [](MenuBuilder* This) { return This->Context().HasSystem() && This->Context().System()->IsPorts(); } },
@@ -751,7 +753,6 @@ void MenuBuilder::AddItem(const InheritableContext& context, const ItemDefinitio
     case MenuItemType::SoundAudioOutput: { AddTask(new MenuTaskRefreshAudioOutputs(*AddList<String>(context, item, MenuDataProvider::GetAudioOutputEntries(), AudioController::Instance().GetActivePlaybackName(), String::Empty, defaultGrayed))); break; }
     case MenuItemType::SoundBTPairing: { AddAction(context, item, true, defaultGrayed); break; }
     case MenuItemType::FlattenFolders: { AddSwitch(context, item, mConf.GetSystemFlatFolders(*Context().System()), defaultGrayed); break; }
-    case MenuItemType::FavoriteFirst: { AddSwitch(context, item, mConf.GetFavoritesFirst(), defaultGrayed); break; }
     case MenuItemType::JumpToLetter: { AddList<String::Unicode>(context, item, MenuDataProvider::GetLetterEntries(Context().System()), String::UpperUnicode(Context().Game()->Name().ReadFirstUTF8()), 0, defaultGrayed); break; }
     case MenuItemType::SearchInSystem: { AddAction(context, item, true, defaultGrayed); break; }
     case MenuItemType::SortGames: { AddList<FileSorts::Sorts>(context, item, MenuDataProvider::GetSortEntries(*Context().System()), mConf.GetSystemSort(*Context().System()), FileSorts::Sorts::FileNameAscending, defaultGrayed); break; }
