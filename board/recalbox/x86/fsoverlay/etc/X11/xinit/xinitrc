@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/bin/sh
 
 ### matchbox doesn't seems to correctly handle qt5 apps, at least for doplhin-emu,
 ### replace it with openbox: http://openbox.org/wiki/Main_Page
@@ -29,17 +29,6 @@ hhpc -i 5 &
 #
 export HOME=/recalbox/share/system
 export LC_ALL="${settings_lang}.UTF-8"
-
-# rotate screens if needed
-while IFS=: read -r -a output; do
-  case "${output[3]}" in
-	  "Upside Down")   orientation="inverted";;
-	  "Right Side Up") orientation="right";;
-	  "Left Side Up")  orientation="left";;
-	  *)               orientation="normal";;
-  esac
-  xrandr --output "${output[1]}" --auto --rotate "$orientation"
-done < <(recalbox-drm-info -x)
 
 ## without windowed, time must be sleeped to wait that matchbox ended to initialize :-(
 #exec emulationstation --windowed

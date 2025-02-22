@@ -125,7 +125,7 @@ runInBackground() {
 
 # playVideoOnOneScreen
 #   play a video on a specific display
-# input:
+# intput:
 # * filename to play
 # * optins regarding output screen (--ao=alsa  --vo=drm  --drm-connector=1.DVI-I-1)
 playVideoOnOneScreen() {
@@ -141,23 +141,6 @@ playVideoOnOneScreen() {
   runInBackground "$timeout" "${options[@]}" >/dev/null 2>&1 &
 }
 
-# getRotation
-#   returns rotation in degrees to operate on video to make it appears correctly
-#   drm is checked for a given connector
-# input:
-# * drm connector
-getRotation() {
-  local conn="$1"
-  local panel_orientation
-  panel_orientation=$(recalbox-drm-info -d | grep "$conn" | cut -d : -f 4)
-  case "$panel_orientation" in
-    "Right Side Up") echo "90";;
-    "Left Side Up") echo "270";;
-    "Upside Down") echo "180";;
-   *) echo "0";;
-  esac
-}
-
 # playVideo
 #   select all screen and run playVideoOnOneScreen for each connected screen
 # intput:
@@ -166,16 +149,14 @@ playVideo() {
   local conn
   local resolution
   local drmmode=""
-  local rotate_option
 
   if [[ "$machineArch" =~ x86 ]]; then
     resolution="$($systemsetting -command load -key system.splash.resolution -source /boot/recalbox-backup.conf)"
     if [ "$resolution" != "" ] ; then drmmode="--drm-mode=$resolution" ; fi
-    # on x86 and x86_64, find connected monitors and play video on all of them
-    findConnectedConnectors |while read -r conn; do
-      rotate_option=$(getRotation "$conn")
-      playVideoOnOneScreen "$1" "--vo=drm $drmmode --drm-connector=$conn --video-rotate=$rotate_option"
-    done
+      # on x86 and x86_64, find connected monitors and play video on all of them
+      findConnectedConnectors |while read -r conn; do
+        playVideoOnOneScreen "$1" "--vo=drm $drmmode --drm-connector=$conn"
+      done
   elif [[ "$ARCH" == "rpi1" ]]; then
     # on rpi1 we need to force output
     playVideoOnOneScreen "$1" "--hwdec=auto -vo=rpi"
