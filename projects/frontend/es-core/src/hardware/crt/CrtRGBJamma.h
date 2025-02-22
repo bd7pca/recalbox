@@ -39,8 +39,11 @@ class CrtRGBJamma : public ICrtInterface
       return configFreq;
     }
 
-    [[nodiscard]] bool HasInterlacedSupport() const override {
+    [[nodiscard]] bool IsV2() const {
       return std::filesystem::exists("/sys/firmware/devicetree/base/recalboxrgbjamma/recalbox-rgb-jamma-2");
+    }
+    [[nodiscard]] bool HasInterlacedSupport() const override {
+      return IsV2();
     }
 
     //! This adapter has no support of forced 50hz
@@ -49,7 +52,14 @@ class CrtRGBJamma : public ICrtInterface
     //! Get 50hz switch state
     bool MustForce50Hz() const override { return false; }
 
-    std::string& Name() const override { static std::string adapterString("Recalbox RGB JAMMA"); return adapterString; }
+    std::string& Name() const override
+    {
+      if (IsV2())
+      {
+        static std::string adapterString("Recalbox RGB JAMMA 2"); return adapterString;
+      }
+      static std::string adapterString("Recalbox RGB JAMMA"); return adapterString;
+    }
 
     std::string& ShortName() const override { static std::string adapterShortString("recalboxrgbjamma"); return adapterShortString; }
 

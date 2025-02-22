@@ -18,6 +18,7 @@ enum class MenuContainerType
   Controllers,
   Crt,
   RGBDual2,
+  RGBJAMMA,
   UI,
   Screensaver,
   Theme,

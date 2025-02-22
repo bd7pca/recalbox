@@ -16,10 +16,10 @@ SplashView::SplashView(WindowManager& window)
   , mSystemLoaded(0)
 {
   mIsRecalboxRGBHat = (Board::Instance().CrtBoard().GetCrtAdapter() == CrtAdapterType::RGBDual
-      || Board::Instance().CrtBoard().GetCrtAdapter() == CrtAdapterType::RGBJamma)
-      && Board::Instance().CrtBoard().IsCrtAdapterAttached();
-  mIsRGBJamma = Board::Instance().CrtBoard().GetCrtAdapter() == CrtAdapterType::RGBJamma
-      && Board::Instance().CrtBoard().IsCrtAdapterAttached();
+      || Board::Instance().CrtBoard().GetCrtAdapter() == CrtAdapterType::RGBDual2
+      || Board::Instance().CrtBoard().GetCrtAdapter() == CrtAdapterType::RGBJamma);
+
+  mIsRGBJamma = Board::Instance().CrtBoard().GetCrtAdapter() == CrtAdapterType::RGBJamma;
   mPosition.Set(0,0,0);
   mSize.Set(Renderer::Instance().DisplayWidthAsFloat(), Renderer::Instance().DisplayHeightAsFloat());
 
