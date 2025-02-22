@@ -265,6 +265,6 @@ class ScreenScraperApis
      */
     ScrapeResult GetMedia(const FileData& game, const String& mediaurl, const Path& to, long long& size);
 
-    String GetAllNames(const rapidjson::Value& array);
+    static String GetAllNames(const rapidjson::Value& array);
 };
 

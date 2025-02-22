@@ -255,6 +255,7 @@ enum class MenuItemType
   SortGames,
   DecorateGames,
   HighlightRegion,
+  AliasRegionPreferred,
   RunSaveStates,
   SetGameToBootOn,
   DeleteGame,

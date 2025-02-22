@@ -20,6 +20,7 @@ class DetailedGameListView : public ISimpleGameListView
                            , private RecalboxConf::ISystemGamelistDecorationNotification
                            , private RecalboxConf::ISystemSortNotification
                            , private RecalboxConf::ISystemRegionFilterNotification
+                           , private RecalboxConf::ISystemAliasPreferredRegionNotification
                            , private RecalboxConf::ISystemFlatFoldersNotification
                            , private RecalboxConf::IShowOnlyLatestVersionNotification
                            , private RecalboxConf::IFavoritesOnlyNotification
@@ -551,6 +552,12 @@ class DetailedGameListView : public ISimpleGameListView
      */
 
     void ConfigurationSystemRegionFilterChanged(const SystemData& system, const Regions::GameRegions& state) final { (void)state; RefreshRequiredIfSelf(system); }
+
+    /*
+    * RecalboxConf::SystemAliasPreferredRegion implementation
+    */
+
+    void ConfigurationSystemAliasPreferredRegionChanged(const SystemData& system, const Regions::GameRegions& state) final { (void)state; RefreshRequiredIfSelf(system); }
 
     /*
      * RecalboxConf::SystemFlatFoldersNotify implementation

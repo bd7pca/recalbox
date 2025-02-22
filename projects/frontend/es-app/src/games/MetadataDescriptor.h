@@ -548,11 +548,28 @@ class MetadataDescriptor
     [[nodiscard]] String TotalPlayTimeAsString()  const { return String(mTotalPlayTime);                        }
     [[nodiscard]] String LightgunLuminosityAsString()  const { return String(mLightgunLuminosity);                        }
 
+    [[nodiscard]] String AliasOrName(const String& region) const
+    {
+      if (!Aliases().empty())
+      {
+        for (auto& alias: Aliases().Split(("|")))
+        {
+          String search = "(";
+          search.Append(region).Append(")");
+
+          if (alias.Contains(search))
+            return alias.SubString(0, alias.size() - 4);
+        }
+    }
+
+      return MainAliasOrName();
+    }
+
     [[nodiscard]] String MainAliasOrName() const {
       if (!Aliases().empty()) {
-        int pos =Aliases().Find(" | ");
+        int pos =Aliases().Find("|");
         String alias = Aliases().SubString(0, pos);
-        return alias;
+        return alias.SubString(0, alias.size()-4);
       }
       return Name();
     }

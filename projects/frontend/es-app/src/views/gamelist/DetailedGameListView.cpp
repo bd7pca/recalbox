@@ -1068,19 +1068,23 @@ void DetailedGameListView::populateList(const FolderData& folder)
 
   // loop twice for set HasOtherVersions flag
   // use for sort by alias. if alone sort by name, otherwise sort by alias
+  Regions::GameRegions aliasPreferredRegion = Regions::Clamp(RecalboxConf::Instance().GetSystemAliasPreferredRegion(mSystem));
+  String confWantedAliasRegion = aliasPreferredRegion == Regions::GameRegions::Unknown ? "ss" : Regions::SerializeRegion(aliasPreferredRegion);
+
   if (IsSortByAlias())
   {
     mGamesByAlias.clear();
     for (FileData* item: items)
     {
-      const String alias = item->Metadata().MainAliasOrName();
+      const String alias = item->Metadata().AliasOrName(confWantedAliasRegion);
       mGamesByAlias[alias].Add(item);
     }
 
     for (FileData* item: items)
     {
-      const String alias = item->Metadata().MainAliasOrName();
+      const String alias = item->Metadata().AliasOrName(confWantedAliasRegion);
       item->SetHasOtherVersions(mGamesByAlias[alias].Count() > 1);
+      item->SetWantedAliasRegion(confWantedAliasRegion);
     }
   }
 
@@ -1150,7 +1154,7 @@ void DetailedGameListView::populateList(const FolderData& folder)
     mGamesByAlias.clear();
     for (FileData* item: items)
     {
-      const String alias = item->Metadata().MainAliasOrName();
+      const String alias = item->Metadata().AliasOrName(confWantedAliasRegion);
       mGamesByAlias[alias].Add(item);
     }
   }
@@ -1198,7 +1202,7 @@ void DetailedGameListView::populateList(const FolderData& folder)
           lastHeader = header;
         }
       // Store
-      if (lastHeader == nullptr || mGamesByAlias[item->Metadata().MainAliasOrName()].Count() < 2)
+      if (lastHeader == nullptr || mGamesByAlias[item->Metadata().AliasOrName(confWantedAliasRegion)].Count() < 2)
         mList.add(GetDisplayName(*item), item, colorIndexOffset + (item->IsFolder() ? FolderColor : GameColor), false);
       else if (lastHeader != nullptr && !lastHeader->IsFolded())
       {
@@ -1258,10 +1262,15 @@ void DetailedGameListView::setCursor(FileData* cursor)
 {
   if(!mList.setCursor(cursor, 0))
   {
+
+    // force unfold header is sort by alias
     if (IsSortByAlias())
     {
-      mHeaderMap[cursor->Metadata().MainAliasOrName()]->SetFolded(false);
+      Regions::GameRegions aliasPreferredRegion = Regions::Clamp(RecalboxConf::Instance().GetSystemAliasPreferredRegion(mSystem));
+      String confWantedAliasRegion = aliasPreferredRegion == Regions::GameRegions::Unknown ? "ss" : Regions::SerializeRegion(aliasPreferredRegion);
+      GetHeader(cursor->Metadata().AliasOrName(confWantedAliasRegion))->SetFolded(false);
     }
+
     populateList(mSystem.MasterRoot());
     mList.setCursor(cursor);
 
@@ -1562,13 +1571,14 @@ HeaderData* DetailedGameListView::NeedHeader(FileData* previous, FileData* next,
           return GetHeader(_("In alphabetical order"));
       }
 
-      String prevString = previous != nullptr ? previous->Metadata().MainAliasOrName().Trim().ToLowerCase() : "\t";
-      String nextString = next->Metadata().MainAliasOrName().Trim().ToLowerCase();
+      String prevString = previous != nullptr ? previous->Metadata().AliasOrName(previous->GetWantedAliasRegion()).Trim().ToLowerCase() : "\t";
+      String nextString = next->Metadata().AliasOrName(next->GetWantedAliasRegion()).Trim().ToLowerCase();
 
-      if (prevString != nextString && mGamesByAlias[next->Metadata().MainAliasOrName()].Count() > 1)
+      if (prevString != nextString && mGamesByAlias[next->Metadata().AliasOrName(next->GetWantedAliasRegion())].Count() > 1)
       {
-        String alias(next->Metadata().MainAliasOrName());
+        String alias(next->Metadata().AliasOrName(next->GetWantedAliasRegion()));
         if (alias.empty()) alias = _("Unknown alias");
+
         return GetAliasHeader(alias);
       }
       break;
@@ -1625,6 +1635,8 @@ HeaderData* DetailedGameListView::NeedHeader(FileData* previous, FileData* next,
 
 HeaderData* DetailedGameListView::GetHeader(const String& name)
 {
+
+
   HeaderData** header = mHeaderMap.try_get(name);
   if (header != nullptr) return *header;
 

@@ -360,15 +360,16 @@ String ScreenScraperApis::GetAllNames(const rapidjson::Value& array)
     {
       aliasesSet.insert(object["text"].GetString());
       aliases = object["text"].GetString();
+      aliases.Append("(ss)");
     }
 
   for(const auto& object : array.GetArray())
     if (strcmp(object["region"].GetString(), "ss") != 0 && !aliases.Contains(object["text"].GetString()))
     {
       if (!aliases.empty())
-        aliases.Append(" | ");
+        aliases.Append("|");
 
-      aliases.Append(object["text"].GetString());
+      aliases.Append(object["text"].GetString()).Append( "(").Append(object["region"].GetString()).Append(")");
     }
 
   return aliases;

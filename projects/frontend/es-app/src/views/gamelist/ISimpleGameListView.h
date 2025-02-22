@@ -173,6 +173,7 @@ class ISimpleGameListView : public Gui
         refreshList();
     }
 
+
   protected:
     /*!
      * @brief Called right after the constructor

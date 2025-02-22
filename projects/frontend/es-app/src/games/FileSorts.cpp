@@ -176,8 +176,8 @@ ImplementSortMethod(compareDevelopper)
 ImplementSortMethod(compareAlias)
 {
   CheckFoldersAndGames(file1, file2)
-  int result = unicodeCompareUppercase(file1.HasOtherVersion() ? file1.Metadata().MainAliasOrName().Trim() : file1.Name(),
-                                       file2.HasOtherVersion() ? file2.Metadata().MainAliasOrName().Trim() : file2.Name());
+  int result = unicodeCompareUppercase(file1.HasOtherVersion() ? file1.Metadata().AliasOrName(file1.GetWantedAliasRegion()).Trim() : file1.Name(),
+                                       file2.HasOtherVersion() ? file2.Metadata().AliasOrName(file2.GetWantedAliasRegion()).Trim() : file2.Name());
   if (result != 0) return result;
   return unicodeCompareUppercase(file1.Name(), file2.Name());
 }

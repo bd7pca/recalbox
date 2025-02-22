@@ -256,6 +256,7 @@ static const HashMap<String, MenuItemType> sStringToItemType
   { "SortGames",                    MenuItemType::SortGames },
   { "DecorateGames",                MenuItemType::DecorateGames },
   { "HighlightRegion",              MenuItemType::HighlightRegion },
+  { "AliasPreferredRegion",         MenuItemType::AliasRegionPreferred },
   { "RunSaveStates",                MenuItemType::RunSaveStates },
   { "SetGameToBootOn",              MenuItemType::SetGameToBootOn },
   { "DeleteGame",                   MenuItemType::DeleteGame },

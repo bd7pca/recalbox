@@ -623,6 +623,7 @@ void MenuBuilder::AddItem(const ItemDefinition& item)
     case MenuItemType::SortGames: { AddList<FileSorts::Sorts>(item, mProvider.GetSortEntries(*Context().System()), mConf.GetSystemSort(*Context().System()), FileSorts::Sorts::FileNameAscending, defaultGrayed); break; }
     case MenuItemType::DecorateGames: { AddMultiList<RecalboxConf::GamelistDecoration>(item, mProvider.GetDecorationEntries(*Context().System()), defaultGrayed); break; }
     case MenuItemType::HighlightRegion: { AddList<Regions::GameRegions>(item, mProvider.GetRegionEntries(*Context().System()), Regions::Clamp(mConf.GetSystemRegionFilter(*Context().System())), Regions::GameRegions::Unknown, defaultGrayed); break; }
+    case MenuItemType::AliasRegionPreferred: { AddList<Regions::GameRegions>(item, mProvider.GetRegionEntries(*Context().System()), Regions::Clamp(mConf.GetSystemAliasPreferredRegion(*Context().System())), Regions::GameRegions::Unknown, defaultGrayed); break; }
     case MenuItemType::RunSaveStates: { AddAction(item, _("SELECT"), true, defaultGrayed); break; }
     case MenuItemType::SetGameToBootOn: { AddSwitch(item, Context().Game()->RomPath().ToString() == mConf.GetAutorunGamePath(), defaultGrayed); break; }
     case MenuItemType::DeleteGame: { AddAction(item, _("DELETE").Append(" \uf1ca "), true, defaultGrayed); break; }
