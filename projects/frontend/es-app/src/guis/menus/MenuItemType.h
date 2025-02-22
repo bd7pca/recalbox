@@ -248,7 +248,6 @@ enum class MenuItemType
   SoundAudioOutput,
   SoundBTPairing,
   FlattenFolders,
-  FavoriteFirst,
   JumpToLetter,
   SearchInSystem,
   SortGames,
