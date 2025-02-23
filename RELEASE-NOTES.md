@@ -43,6 +43,7 @@ as release notes for end user on a Recalbox upgrade.
 - Change lr-hatari to lr-hatariB
 - Bump dolphin-emu and lr-dolphin with new version of vulkan 
 - Fix MSU support for libretro-genesisplusgx
+- Add new port Corsix-TH (port of Theme Hospital)
 
 ### Improvements
 - Add gamelist decoration on the right side: regions flags, genre, players & support number

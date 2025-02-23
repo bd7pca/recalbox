@@ -29,7 +29,7 @@ class GuiDownloader : public Gui
     ~GuiDownloader() override {}
 
     /*!
-     * @brief Check cancel bouton
+     * @brief Check cancel button
      * @param event Event to process
      * @return True/false
      */
