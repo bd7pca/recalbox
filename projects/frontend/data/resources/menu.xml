@@ -97,6 +97,8 @@
 			<item id="CrtSelectResolutionAtLaunch" caption="SELECT GAME RESOLUTION AT LAUNCH" help="Let you choice between 240p, 480i, or 480p at launch, for compatible systems." />
 			<item id="CrtSuperrezMultiplier" caption="SUPERREZ MULTIPLIER" help="Superrez can increase image quality depending on your CRT." />
 			<item id="CrtForceJack" if="hardware.rrgbd" caption="FORCE SOUND ON JACK" help="Force sound on jack. Auto-enabled when 31kHz switch is ON" />
+			<item id="CrtAvoidInterlaced" if="hardware.crtinterlaced" caption="AVOID INTERLACED MODES" help="Avoid interlaced mode for all games." />
+			<item id="CrtAvoidInterlacedTateOnYoko" if="hardware.crtinterlaced" caption="AVOID INTERLACED MODES FOR TATE GAMES ON YOKO" help="Avoid interlaced mode for tate (vertical) games on yoko (horizontal) screens." />
 			<header caption="31 KHZ" />
 			<item id="CrtScanline240in480" caption="SCANLINES FOR 240P GAMES IN 480" help="Add scanlines when running games in 480p on 31kHz screen." grayedHelp="You're not in 31khz mode" />
 			<item id="CrtDemo240" caption="RUN DEMOS IN 240P@120" help="Run the demos in 240p resolution on you 31kHz monitor." grayedHelp="You're not in 31khz mode" />
@@ -115,6 +117,8 @@
 			<item id="CrtHDMIPriority" caption="PRIORITY TO HDMI" help="When a HDMI cable is connected, use HDMI output in priority." />
 			<item id="CrtSelectResolutionAtLaunch" caption="SELECT GAME RESOLUTION AT LAUNCH" help="Let you choice between 240p, 480i, or 480p at launch, for compatible systems." />
 			<item id="CrtSuperrezMultiplier" caption="SUPERREZ MULTIPLIER" help="Superrez can increase image quality depending on your CRT." />
+			<item id="CrtAvoidInterlaced" caption="AVOID INTERLACED MODES" help="Avoid interlaced mode for all games." />
+			<item id="CrtAvoidInterlacedTateOnYoko" caption="AVOID INTERLACED MODES FOR TATE GAMES ON YOKO" help="Avoid interlaced mode for tate (vertical) games on yoko (horizontal) screens." />
 			<header caption="31 KHZ" />
 			<item id="CrtScanline240in480" caption="SCANLINES FOR 240P GAMES IN 480" help="Add scanlines when running games in 480p on 31kHz screen." grayedHelp="You're not in 31khz mode" />
 			<item id="CrtDemo240" caption="RUN DEMOS IN 240P@120" help="Run the demos in 240p resolution on you 31kHz monitor." grayedHelp="You're not in 31khz mode" />
@@ -149,6 +153,8 @@
 			<item id="CrtSelectSignalAtLaunch" caption="SELECT SIGNAL (RGB/COMPOSITE) AT LAUNCH" help="Let you choice between RGB Signal and composite signal at launch, for compatible systems." />
 			<item id="CrtSelectResolutionAtLaunch" caption="SELECT GAME RESOLUTION AT LAUNCH" help="Let you choice between 240p, 480i, or 480p at launch, for compatible systems." />
 			<item id="CrtSelectRefreshAtLaunch" caption="SELECT GAME REFRESH RATE AT LAUNCH" help="Let you choice between 50Hz and 60Hz at launch, for compatible systems." />
+			<item id="CrtAvoidInterlaced" caption="AVOID INTERLACED MODES" help="Avoid interlaced mode for all games." />
+			<item id="CrtAvoidInterlacedTateOnYoko" caption="AVOID INTERLACED MODES FOR TATE GAMES ON YOKO" help="Avoid interlaced mode for tate (vertical) games on yoko (horizontal) screens." />
 			<header caption="DIP SWITCHES"/>
 			<item id="CrtForce50hz"  caption="FORCED 50HZ" />
 			<item id="CrtForce31kHz"  caption="FORCED 31kHz" />

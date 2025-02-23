@@ -67,6 +67,8 @@ class CrtConf: public IniFile, public StaticLifeCycleControler<CrtConf>
     DefineGetterSetterGeneric(CrtConf, SystemCRTJammaDebounceTime, int, Int, sSystemCRTJammaDebounceTime, 10)
 
     DefineGetterSetterGeneric(CrtConf, SystemCRTScreenType, int, Int, sSystemCRTScreenType, 0)
+    DefineGetterSetterGeneric(CrtConf, SystemCRTAvoidInterlaced, bool, Bool, sSystemCRTAvoidInterlaced, false)
+    DefineGetterSetterGeneric(CrtConf, SystemCRTAvoidInterlacedOnTate, bool, Bool, sSystemCRTAvoidInterlacedOnTate, false)
 
 
     DefineCrtModeOffsetDeclaration(VerticalOffset, int, Int, sVerticalOffset)
@@ -94,6 +96,8 @@ class CrtConf: public IniFile, public StaticLifeCycleControler<CrtConf>
     static constexpr const char* sSystemCRTForceJack              = "audio.forcejack";
     static constexpr const char* sSystemCRTForceHDMI              = "video.forcehdmi";
     static constexpr const char* sSystemCRTScreenType             = "options.screen.type";
+    static constexpr const char* sSystemCRTAvoidInterlaced        = "options.video.avoidinterlaced";
+    static constexpr const char* sSystemCRTAvoidInterlacedOnTate  = "options.video.avoidinterlacedontate";
     static constexpr const char* sSystemCRTJammaAmpDisable        = "options.jamma.amp.disable";
     static constexpr const char* sSystemCRTJammaMonoAmpBoost      = "options.jamma.amp.boost";
     static constexpr const char* sSystemCRTJammaPanelButtons      = "options.jamma.controls.panel_buttons";

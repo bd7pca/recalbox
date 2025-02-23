@@ -110,6 +110,8 @@ class Emulator:
         self._crtsuperrez: CRTSuperRez = CRTSuperRez.x6
         self._crtsignaltype: CRTSignalType = CRTSignalType.RGB
         self._crtv2: bool = True
+        self._crtavoidinterlaced = False
+        self._crtavoidinterlacedtate = False
         self._jammalayoutp1 = ""
         self._jammalayoutp2 = ""
 
@@ -129,7 +131,7 @@ class Emulator:
         if result in ('1', "true", "True"): return True
         return False
 
-    def configure(self, recalboxOptions: keyValueSettings, arguments: ExtraArguments):
+    def configure(self, recalboxOptions: keyValueSettings, arguments: ExtraArguments, recalboxCrtOptions: keyValueSettings = keyValueSettings("")):
         # Overriding vars
         #self._emulator: str          = self.__guessBestStringValue(recalboxOptions, "emulator", self._emulator)
         #self._core: str              = self.__guessBestStringValue(recalboxOptions, "core", self._core)
@@ -198,6 +200,8 @@ class Emulator:
         self._crtsuperrez: CRTSuperRez = CRTSuperRez.fromString(arguments.crtsuperrez)
         self._crtsignaltype: CRTSignalType = CRTSignalType.fromString(arguments.crtsignaltype)
         self._crtscanlines = CRTScanlines.fromString(arguments.crtscanlines)
+        self._crtavoidinterlaced = recalboxCrtOptions.getBool("options.video.avoidinterlaced", False)
+        self._crtavoidinterlacedtate = recalboxCrtOptions.getBool("options.video.avoidinterlacedontate", False)
         self._jammalayoutp1 = arguments.jammalayoutp1
         self._jammalayoutp2 = arguments.jammalayoutp2
         # Computed vars
@@ -431,6 +435,12 @@ class Emulator:
     
     @property
     def CRTV2(self) -> bool: return self._crtv2
+
+    @property
+    def CRTAvoidInterlaced(self) -> bool: return self._crtavoidinterlaced
+
+    @property
+    def CRTAvoidInterlacedTate(self) -> bool: return self._crtavoidinterlacedtate
 
     @property
     def RecalboxExperimental(self) -> bool:

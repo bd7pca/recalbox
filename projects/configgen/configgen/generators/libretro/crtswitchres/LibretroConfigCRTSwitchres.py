@@ -112,14 +112,17 @@ class LibretroConfigCRTSwitchres:
                 config["video_vsync"] = '"false"'
 
         else:
-            if not system.CRTAdapter.supportsInterlaced():
+            if not system.CRTAdapter.supportsInterlaced() or system.CRTAvoidInterlaced:
                 print("[CRTSwitchres]: will avoid interlaced")
                 config["crt_switch_resolution_no_interlaced"] = 1
 
             match system.CRTScreenType:
                 case CRTScreenType.kHz15:
                     if system.CRTAdapter == CRTAdapter.RECALBOXRGBJAMMA:
-                        config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHz15Jamma.value
+                        if system.CRTResolutionType == CRTResolutionType.Force240:
+                            config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHz15Forced240p.value
+                        else:
+                            config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHz15Jamma.value
                     else:
                         if system.CRTVideoStandard == CRTVideoStandard.PAL:
                             config["crt_switch_resolution"] = RetroarchScreenTypeIndex.PAL.value
@@ -128,6 +131,10 @@ class LibretroConfigCRTSwitchres:
                                 config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHz15Forced240p.value
                             else:
                                 config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHz15.value
+                    if system.VerticalGame and system.CRTAvoidInterlacedTate:
+                            print("[CRTSwitchres]: will avoid interlaced on tate game")
+                            config["crt_switch_resolution_no_interlaced"] = 1
+                            config["video_smooth"] = '"true"'
                 case CRTScreenType.kHz31:
                     if system.CRTResolutionType == CRTResolutionType.DoubleFreq:
                         config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHz31at120.value

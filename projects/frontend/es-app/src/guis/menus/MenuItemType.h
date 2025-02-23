@@ -230,6 +230,8 @@ enum class MenuItemType
   CrtForceJack,
   CrtScanline240in480,
   CrtDemo240,
+  CrtAvoidInterlaced,
+  CrtAvoidInterlacedTateOnYoko,
   JammaSound,
   JammaAmpBoost,
   JammaPanelType,

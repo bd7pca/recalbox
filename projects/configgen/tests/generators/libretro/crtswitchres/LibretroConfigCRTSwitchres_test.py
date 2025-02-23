@@ -15,14 +15,18 @@ def before(mocker):
 
 def configureForCrt(emulator: Emulator, crtvideostandard="auto", crtresolutiontype="auto", crtscreentype="15kHz",
                     crtadaptor="recalboxrgbdual", crtregion="auto", crtscanlines="", rotation=0, verticalgame=False,
-                    crtsuperrez = "1", crtsignaltype = "RGB", lightgunluminosity = 0,widescreen=False
+                    crtsuperrez = "1", crtsignaltype = "RGB", lightgunluminosity = 0, widescreen=False, avoid_interlaced = False, avoid_interlaced_on_tate=False
                     ):
+    recalCrtConf = keyValueSettings("")
+    recalCrtConf.setBool("options.video.avoidinterlaced", avoid_interlaced)
+    recalCrtConf.setBool("options.video.avoidinterlacedontate", avoid_interlaced_on_tate)
     emulator.configure(keyValueSettings(""),
                        ExtraArguments("", "", "", "", "", "", "", "", "", crtvideostandard, crtresolutiontype,
                                       crtscreentype,
                                       crtadaptor, crtregion,
                                       crtscanlines, rotation=rotation, verticalgame=verticalgame,
-                                      crtsuperrez=crtsuperrez, crtsignaltype=crtsignaltype, lightgunluminosity=lightgunluminosity))
+                                      crtsuperrez=crtsuperrez, crtsignaltype=crtsignaltype, lightgunluminosity=lightgunluminosity),
+                       recalCrtConf)
     emulator.WideScreenMode = widescreen
     return emulator
 
@@ -438,3 +442,41 @@ def test_given_rpi5_and_rgbjamma2_should_not_disable_interlaced_on_rgb(mocker):
 
     assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHz15Jamma.value
     assert config_lines["crt_switch_resolution_no_interlaced"] == 0
+
+
+def test_given_rpi5_and_rrgbd2_and_disable_interlace_should_disable_interlaced_on_rgb(mocker):
+    emulator = configureForCrt(
+        Emulator(name='dreamcast', videoMode='1920x1080', ratio='auto', emulator='libretro', core='flycast'),
+        crtresolutiontype="auto", crtscreentype="kHz15", crtadaptor="recalboxrgbdual2", crtsuperrez="0", avoid_interlaced=True)
+    config_lines, core_config, pre, post = LibretroConfigCRTSwitchres().createConfigFor(emulator, "Sonic.chd")
+
+    assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHz15.value
+    assert config_lines["crt_switch_resolution_no_interlaced"] == 1
+
+def test_given_rpi5_and_rrgbd2_and_disable_interlace_on_tate_should_disable_interlaced_on_tate(mocker):
+    emulator = configureForCrt(
+        Emulator(name='dreamcast', videoMode='1920x1080', ratio='auto', emulator='libretro', core='flycast'),
+        crtresolutiontype="auto", crtscreentype="kHz15", crtadaptor="recalboxrgbdual2", crtsuperrez="0",
+        verticalgame=True, avoid_interlaced_on_tate=True)
+    config_lines, core_config, pre, post = LibretroConfigCRTSwitchres().createConfigFor(emulator, "Sonic.chd")
+
+    assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHz15.value
+    assert config_lines["crt_switch_resolution_no_interlaced"] == 1
+    assert config_lines["video_smooth"] == '"true"'
+
+def test_given_rpi5_and_rrgbd2_and_disable_interlace_on_tate_should_not_disable_interlaced_on_yoko_game(mocker):
+    emulator = configureForCrt(
+        Emulator(name='dreamcast', videoMode='1920x1080', ratio='auto', emulator='libretro', core='flycast'),
+        crtresolutiontype="auto", crtscreentype="kHz15", crtadaptor="recalboxrgbdual2", crtsuperrez="0", avoid_interlaced_on_tate=True)
+    config_lines, core_config, pre, post = LibretroConfigCRTSwitchres().createConfigFor(emulator, "Sonic.chd")
+
+    assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHz15.value
+    assert config_lines["crt_switch_resolution_no_interlaced"] == 0
+
+def test_given_rrgbj2_and_forcep_should_force240p_modes():
+    emulator = configureForCrt(
+        Emulator(name='dreamcast', videoMode='1920x1080', ratio='auto', emulator='libretro', core='flycast'),
+        crtresolutiontype="240", crtscreentype="kHz15", crtadaptor="recalboxrgbjamma", crtsuperrez="0")
+    config_lines, core_config, pre, post = LibretroConfigCRTSwitchres().createConfigFor(emulator, "Sonic.chd")
+
+    assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHz15Forced240p.value
