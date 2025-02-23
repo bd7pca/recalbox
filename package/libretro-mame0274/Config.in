@@ -1,4 +1,4 @@
-config BR2_PACKAGE_LIBRETRO_MAME
+config BR2_PACKAGE_LIBRETRO_MAME0274
 	bool "libretro-mame"
 	depends on BR2_PACKAGE_RETROARCH
 	depends on BR2_INSTALL_LIBSTDCPP
@@ -9,5 +9,5 @@ config BR2_PACKAGE_LIBRETRO_MAME
 
 	  http://www.libretro.com
 
-comment "LIBRETRO_MAME needs a toolchain w/ C++"
+comment "BR2_PACKAGE_LIBRETRO_MAME0274 needs a toolchain w/ C++"
 	depends on !BR2_INSTALL_LIBSTDCPP

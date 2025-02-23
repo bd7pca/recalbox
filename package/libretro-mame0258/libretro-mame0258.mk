@@ -83,7 +83,7 @@ define LIBRETRO_MAME0258_HISCORE
 	mkdir -p $(TARGET_DIR)/usr/share/libretro-mame/mame0258/plugins
 	cp -r $(@D)/plugins/* \
 		$(TARGET_DIR)/usr/share/libretro-mame/mame0258/plugins
-	cp $(LIBRETRO_MAME_PKGDIR)/plugin.ini \
+	cp $(LIBRETRO_MAME0258_PKGDIR)/plugin.ini \
 		$(TARGET_DIR)/usr/share/libretro-mame/mame0258/ini/
 endef
 
