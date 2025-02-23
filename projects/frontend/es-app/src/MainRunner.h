@@ -506,6 +506,9 @@ class MainRunner
     //! Has a CRT adapter active?
     [[nodiscard]] bool HasCrt() const final { return Board::Instance().CrtBoard().GetCrtAdapter() != CrtAdapterType::None && Renderer::Instance().Is480pOrLower(); }
 
+    //! Has a CRT adapter active?
+    [[nodiscard]] bool HasCrtInterlaced() const final { return Board::Instance().CrtBoard().HasInterlacedSupport(); }
+
     //! Has an RGB Dual adapter
     [[nodiscard]] bool HasRRGBD() const final { return Board::Instance().CrtBoard().GetCrtAdapter() == CrtAdapterType::RGBDual; }
 

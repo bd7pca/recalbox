@@ -20,6 +20,9 @@ class IGlobalVariableResolver
     //! Has a CRT adapter active?
     [[nodiscard]] virtual bool HasCrt() const = 0;
 
+    //! Has a CRT interlaced support
+    [[nodiscard]] virtual bool HasCrtInterlaced() const = 0;
+
     //! Has an RGB Dual adapter active?
     [[nodiscard]] virtual bool HasRRGBD() const = 0;
 

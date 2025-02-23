@@ -2,6 +2,7 @@
 from pathlib import Path
 from typing import Dict, List
 import configgen.recalboxFiles as recalboxFiles
+from configgen.settings.keyValueSettings import keyValueSettings
 
 lineAppleGeneratorOverride = None
 
@@ -246,7 +247,8 @@ def main(arguments) -> (int, bool):
     # A generator will configure its emulator, and return a command
     system = getDefaultEmulator(systemName, arguments.emulator, arguments.core, arguments.resolution, arguments.ratio)
     recalboxOptions, fixedScreenSize = loadRecalboxSettings(arguments.rom, system.Name)
-
+    recalboxCrtOptions = keyValueSettings("/boot/crt/recalbox-crt-options.cfg", True)
+    recalboxCrtOptions.loadFile()
     if arguments.crtadaptor is not None and len(arguments.crtadaptor) > 0:
         from configgen.crt.CRTEmulatorSelector import CRTEmulatorSelector
         system = CRTEmulatorSelector().chooseEmulatorAndCoreFor(system, arguments.rom)
@@ -255,7 +257,7 @@ def main(arguments) -> (int, bool):
         # Load recalbox.conf
 
         # Configure attributes
-        system.configure(recalboxOptions, arguments)
+        system.configure(recalboxOptions, arguments, recalboxCrtOptions)
 
         # Wrong way?
         if system.Emulator not in recalboxFiles.recalboxBins:

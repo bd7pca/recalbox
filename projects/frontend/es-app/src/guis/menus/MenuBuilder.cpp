@@ -139,6 +139,7 @@ bool MenuBuilder::EvaluateIdentifier(const String& identifier)
   static HashMap<String, IdentifierMethod> sMethodTable
   {
     { "hardware.crt"           , [](MenuBuilder* This) { return This->mResolver.HasCrt(); } },
+    { "hardware.crtinterlaced" , [](MenuBuilder* This) { return This->mResolver.HasCrtInterlaced(); } },
     { "hardware.rrgbj"         , [](MenuBuilder* This) { return This->mResolver.HasJamma(); } },
     { "hardware.rrgbd"         , [](MenuBuilder* This) { return This->mResolver.HasRRGBD(); } },
     { "hardware.rrgbd2"        , [](MenuBuilder* This) { return This->mResolver.HasRRGBD2(); } },
@@ -748,6 +749,8 @@ void MenuBuilder::AddItem(const InheritableContext& context, const ItemDefinitio
     case MenuItemType::CrtDemo240: { AddSwitch(context, item, mCrtConf.GetSystemCRTRunDemoIn240pOn31kHz(), Board::Instance().CrtBoard().GetHorizontalFrequency() < ICrtInterface::HorizontalFrequency::KHz31); break; }
     case MenuItemType::CrtWideScreen: { AddSwitch(context, item, mCrtConf.GetSystemCRTWideScreen(), defaultGrayed); break; }
     case MenuItemType::CrtSelectSignalAtLaunch: { AddSwitch(context, item, mCrtConf.GetSystemCRTSignalSelect(), defaultGrayed); break; }
+    case MenuItemType::CrtAvoidInterlaced: { AddSwitch(context, item, mCrtConf.GetSystemCRTAvoidInterlaced(), !Board::Instance().CrtBoard().HasInterlacedSupport()); break; }
+    case MenuItemType::CrtAvoidInterlacedTateOnYoko: { AddSwitch(context, item, mCrtConf.GetSystemCRTAvoidInterlacedOnTate(), !Board::Instance().CrtBoard().HasInterlacedSupport()); break; }
     case MenuItemType::JammaSound: { AddList<String>(context, item, { { "JACK/MONO", "0" }, { "JACK/PINS", "1" } }, CrtConf::Instance().GetSystemCRTJammaAmpDisable() ? "1" : "0", "0", defaultGrayed); break; }
     case MenuItemType::JammaAmpBoost: { AddList<String>(context, item, { { "default", "0" }, { "+6dB", "1" }, { "+12dB", "2" }, { "+16dB", "3" } }, CrtConf::Instance().GetSystemCRTJammaMonoAmpBoost(), "0", defaultGrayed); break;}
     case MenuItemType::JammaPanelType: { AddList<String>(context, item, { { "2 buttons", "2" }, { "3 buttons", "3" }, { "4 buttons", "4" }, { "5 buttons", "5" }, { "6 buttons", "6" } }, CrtConf::Instance().GetSystemCRTJammaPanelButtons(), "2", defaultGrayed); break; }
