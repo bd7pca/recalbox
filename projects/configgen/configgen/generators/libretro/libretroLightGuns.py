@@ -87,9 +87,10 @@ class libretroLightGun:
     __KEY_GAME_NAME = "Game"
 
     # constructor
-    def __init__(self, system: Emulator, rom: str, demo: bool, retroarchConfig: keyValueSettings, coreConfig: keyValueSettings):
+    def __init__(self, system: Emulator, rom: str, demo: bool, retroarchConfig: keyValueSettings, coreConfig: keyValueSettings, retroarchRemap: keyValueSettings):
         # initial settings
         self.__retroarchConfig: keyValueSettings = retroarchConfig
+        self.__retroarchRemap : keyValueSettings = retroarchRemap
         self.__coreConfig: keyValueSettings = coreConfig
         self.__System: Emulator = system
         self.__Rom: str = rom
@@ -163,7 +164,7 @@ class libretroLightGun:
             # check if we identified this index as not necessary
             if value < 0:
                 if self.__debug: self.__Log('Player #{} mouse index cancelled: input_player{}_mouse_index = {}'.format(player, player, value))
-                self.__retroarchConfig.setInt("input_libretro_device_p" + player, 0)
+                self.__retroarchRemap.setInt("input_libretro_device_p" + player, 0)
                 self.__retroarchConfig.setString("input_player" + player + "_gun_start", "nul")
                 self.__retroarchConfig.setString("input_player" + player + "_gun_select", "nul")
                 self.__retroarchConfig.setString("input_player" + player + "_select", "nul")
@@ -246,7 +247,10 @@ class libretroLightGun:
             index: int = int(value[4:]) - 1
             value = str(self.__MouseIndexByPlayer[index])
         if self.__debug: self.__Log("    {} = {} {}".format(name, value, "(was {})".format(prevValue) if value != prevValue else ""))
-        self.__retroarchConfig.setString(name, value)
+        if name.startswith("input_libretro_device_p"):
+            self.__retroarchRemap.setString(name, value)
+        else:
+            self.__retroarchConfig.setString(name, value)
 
     def __setEmulatorOptionsFromNode(self, rootNode: Element, emulatorNode: Element, guntype: str):
         for emulatorOptionsNode in rootNode.findall("emulatorOptions"):
@@ -326,9 +330,10 @@ class libretroLightGun:
             # Cancel Devices where mouse index is finally not set
             self.__cancelDevicesNotUsed()
 
-            # Save both configurations
+            # Save configurations
             self.__retroarchConfig.saveFile()
             self.__coreConfig.saveFile()
+            self.__retroarchRemap.saveFile()
 
             # Save lightgun dedicated emulator & core
             self.__System.ChangeEmulatorAndCore(emulatorNode.attrib["name"], emulatorNode.attrib["core"])
