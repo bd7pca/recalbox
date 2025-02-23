@@ -9,7 +9,7 @@
 
 enum class GenericDownloadingGameState
 {
-    Start,             // Init
+    Start,             //!< Init
     // Actions
     Downloading,       //!< Downloading games
     Extracting,        //!< Extracting
