@@ -58,6 +58,7 @@ as release notes for end user on a Recalbox upgrade.
 - Set flycastnext core as default core for dreamcast, naomi, atomis on RPi5
 - Move retroarch hotkey to F12 & qui key to Escape (use F12+Escape to quit)
 - Libretro-mame
+- Add new core : libretro-mame0274
   - Support Hiscore
   - Acces to service mode for rgb jamma
 
