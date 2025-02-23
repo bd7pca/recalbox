@@ -76,6 +76,7 @@ as release notes for end user on a Recalbox upgrade.
 - Initial system loading removes deleted files from gamelists
 - Set flycastnext core as default core for dreamcast, naomi, atomis on RPi5
 - Libretro-mame
+- Add new core : libretro-mame0274
   - Support Hiscore
   - Acces to service mode for rgb jamma
 
