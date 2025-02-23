@@ -176,12 +176,13 @@ class LibretroControllers:
         InputItem.ItemStart : 'start',
         InputItem.ItemSelect: 'select'
     }
-    def __init__(self, system: Emulator, recalboxOptions: keyValueSettings, retroarchConfig: keyValueSettings, coreSettings: keyValueSettings, controllers: ControllerPerPlayer, nodefaultkeymap: bool):
+    def __init__(self, system: Emulator, recalboxOptions: keyValueSettings, retroarchConfig: keyValueSettings, coreSettings: keyValueSettings, remap: keyValueSettings, controllers: ControllerPerPlayer, nodefaultkeymap: bool):
         self.system: Emulator = system
         self.recalboxOptions: keyValueSettings = recalboxOptions
         self.settings: keyValueSettings = retroarchConfig
         self.coreSettings: keyValueSettings = coreSettings
         self.controllers: ControllerPerPlayer = controllers
+        self.remap: keyValueSettings = remap
         self.nodefaultkeymap: bool = nodefaultkeymap
         self.retroarchspecials: Dict[int, str] = dict(LibretroControllers.retroarchspecialsnomenu)
         self.retroarchspecials[InputItem.ItemB] = 'menu_toggle'
@@ -223,25 +224,20 @@ class LibretroControllers:
     }
 
     # Fill controllers configuration
-    def fillControllersConfiguration(self) -> keyValueSettings:
+    def fillControllersConfiguration(self) -> (keyValueSettings, keyValueSettings):
         inputDriver: str = self.recalboxOptions.getString("global.inputdriver", self.recalboxOptions.getString(self.system.Name + ".inputdriver", 'auto'))
 
         # Cleanup all
         self.cleanUpControllers()
-
-        remapConfig = keyValueSettings(recalboxFiles.retroarchRemapCommon, True)
-        remapConfig.loadFile(True)
-        remapConfig.clear()
+        self.remap.clear()
 
         # Build configurations
         for player in self.controllers:
-            self.buildController(self.controllers[player], player, self.system, remapConfig)
+            self.buildController(self.controllers[player], player, self.system, self.remap)
 
         # Snes9x and snes9x2010 remap specific
         if len(self.controllers) > 2 and (self.system.Core == 'snes9x' or self.system.Core == 'snes9x2010'):
-            remapConfig.setInt("input_libretro_device_p2", 257)
-        remapConfig.saveFile()
-
+            self.remap.setInt("input_libretro_device_p2", 257)
         # Set Hotkey
         self.setHotKey()
 
@@ -249,7 +245,7 @@ class LibretroControllers:
         if inputDriver == "auto": inputDriver = self.getInputDriver()
         self.settings.setString("input_joypad_driver", inputDriver)
 
-        return self.settings
+        return self.settings, self.remap
 
     # Find the best driver for controllers
     def getInputDriver(self) -> str:
@@ -412,7 +408,9 @@ class LibretroControllers:
             settings.setString("input_player{}_r_y_plus_btn".format(playerIndex), '"8"')
             settings.setString("input_player{}_r_y_minus_btn".format(playerIndex), '"3"')
 
+
         # remap config
+        print("[libretroControllers] setting input_libretro_device_p{}={}".format(playerIndex, 1))
         remapConfig.setInt("input_libretro_device_p{}".format(playerIndex), 1)
         remapConfig.setString("input_player{}_analog_dpad_mode".format(playerIndex),
                               '"{}"'.format(self.getAnalogMode(controller, system)))
