@@ -81,6 +81,9 @@
       <option name="input_player2_gun_trigger_mbtn" value="1" guntype="dolphinbar" />
       <!-- Set index to GUNP1 on player 2 to have first wiimote as player 1 -->
       <option name="input_player2_mouse_index" value="GUNP1" />
+      <option name="video_max_swapchain_images" value="2" />
+      <option name="run_ahead_enabled" value="false" />
+      <option name="preemptive_frames_enable" value="true" />
     </emulatorOptions>
     <!-- MANDATORY: options common to this system -->
     <coreOptions filter="fceumm">
@@ -156,6 +159,9 @@
       <option name="input_player2_gun_trigger_mbtn" value="1" />
       <!-- Wiimote button A or c - aux when it's necessary as jump, rocket, etc... -->
       <option name="input_player2_gun_aux_a_mbtn" value="2" />
+      <option name="video_max_swapchain_images" value="2" />
+      <option name="run_ahead_enabled" value="false" />
+      <option name="preemptive_frames_enable" value="true" />
     </emulatorOptions>
     <!-- MANDATORY: options common to this system -->
     <coreOptions filter="snes9x">
@@ -418,9 +424,17 @@
   <system name="psx">
     <!-- MANDATORY: emulator and core selected for lightgun -->
     <emulatorList>
-      <emulator priority="1" name="libretro" core="mednafen_psx" corename="Beetle PSX" />
+      <emulator priority="1" name="libretro" core="pcsx_rearmed" corename="PCSX Rearmed" />
     </emulatorList>
-    <!-- MANDATORY: inputs common to this system -->
+    <!-- Specific pcsx_rearmed options (retroarch and core -->
+    <emulatorOptions filter="libretro">
+      <option name="video_max_swapchain_images" value="2" />
+      <option name="run_ahead_enabled" value="false" />
+      <option name="preemptive_frames_enable" value="true" />
+    </emulatorOptions>
+    <coreOptions filter="pcsx_rearmed">
+    </coreOptions>
+    <!-- End of Specific pcsx_rearmed options (retroarch and core -->
     <emulatorOptions filter="libretro" guntype="dolphinbar" >
       <!-- Wiimote button B / or Z if nunchunk a gun trigger -->
       <option name="input_player1_gun_trigger_mbtn" value="1" />
@@ -435,7 +449,7 @@
       <!-- unset not used inputs players 1 -->
       <option name="input_player2_gun_offscreen_shot_mbtn" value="nul" />
     </emulatorOptions>
-   	<!-- MANDATORY: core options common to this system -->
+    <!-- MANDATORY: core options common to this system -->
     <coreOptions filter="mednafen_psx">
       <option name="beetle_psx_gun_cursor" value="cross" guntype="dolphinbar" />
       <option name="beetle_psx_gun_cursor" value="off" guntype="guncon2" />
@@ -444,6 +458,7 @@
       <!-- for a best precision [quadratic, cubic, linear] -->
       <option name="beetle_psx_negcon_response" value="quadratic" />
     </coreOptions>
+
     <gameList> <!-- 1 or 2 players lightgun games on justifier Devices -->
       <emulatorOptions filter="libretro">
         <option name="input_libretro_device_p1" value="516" />
