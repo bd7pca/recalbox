@@ -506,11 +506,11 @@ class LibretroGenerator(Generator):
         configuration = libretroConfigurations.LibretroConfiguration(system, playersControllers, rom, demo,
                                                                      nodefaultkeymap, recalboxOptions)
         coreConfig = configuration.createCoreConfiguration()
-        retroarchConfig, retroarchOverrides = configuration.createRetroarchConfiguration()
+        retroarchConfig, retroarchOverrides, remapConfig = configuration.createRetroarchConfiguration()
 
         # setup wiimotes lightgun configuration
         from configgen.generators.libretro.libretroLightGuns import libretroLightGun
-        lightgunConfig = libretroLightGun(system, rom, demo, retroarchConfig, coreConfig)
+        lightgunConfig = libretroLightGun(system, rom, demo, retroarchConfig, coreConfig, remapConfig)
         lightgunConfig.createLightGunConfiguration()
 
         # tate mode config

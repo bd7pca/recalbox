@@ -27,8 +27,7 @@ class CRTEmulatorSelector:
                 selected_emulator = Emulator(system, emulator.Emulator, emulator.Core, emulator.VideoMode,
                                              emulator.Ratio)
 
-        recallog("Selected emulator for system {} : {} {} {}".format(emulator.Name, selected_emulator.Name,
-                                                                     selected_emulator.Emulator,
-                                                                     selected_emulator.Core), log_type="CRT")
+        print("[CRTEmulatorSelector]: selected emulator for system {} : {} {} {}"
+              .format(emulator.Name, selected_emulator.Name, selected_emulator.Emulator, selected_emulator.Core))
 
         return selected_emulator
