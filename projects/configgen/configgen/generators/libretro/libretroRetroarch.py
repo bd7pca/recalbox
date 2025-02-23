@@ -64,20 +64,6 @@ class LibretroRetroarch:
         'cdi',
     )
 
-    # Define the libretro device type corresponding to the libretro cores, when needed.
-    CORE_TO_PLAYER1_DEVICE: Dict[str, int] = \
-    {
-        'cap32': 513,
-        '81': 257,
-        'fuse': 513,
-        'atari800': 513
-    }
-    CORE_TO_PLAYER2_DEVICE: Dict[str, int] = \
-    {
-        'fuse': 513,
-        'atari800': 513
-    }
-
     # Netplay modes
     NETPLAY_MODES = ('host', 'client')
 
@@ -286,28 +272,6 @@ class LibretroRetroarch:
         # Save folders
         settings.setString("savestate_directory", recalboxFiles.savesDir + self.system.Name) \
                 .setString("savefile_directory", recalboxFiles.savesDir + self.system.Name)
-
-        # Extend Controller configurations
-        for i in range(1, 13):
-            settings.setInt("input_libretro_device_p{}".format(i), 1)
-        core = self.system.Core
-        # Generic
-        if core in self.CORE_TO_PLAYER1_DEVICE:
-          settings.setInt("input_libretro_device_p1", self.CORE_TO_PLAYER1_DEVICE[core])
-        if core in self.CORE_TO_PLAYER2_DEVICE:
-          settings.setInt("input_libretro_device_p2", self.CORE_TO_PLAYER2_DEVICE[core])
-        # Snes9x and snes9x2010 cases
-        if len(self.controllers) > 2 and (self.system.Core == 'snes9x' or self.system.Core == 'snes9x2010'):
-          settings.setInt("input_libretro_device_p2", self.CORE_TO_PLAYER2_DEVICE[core])
-        # Sens9x2010 case
-        if len(self.controllers) > 2 and self.system.Core == 'snes9x2010':
-            settings.setInt("input_libretro_device_p2", 257)
-        # Fuse case - Force keyboard as P3
-        if self.system.Core == 'fuse':
-            settings.setInt("input_libretro_device_p3", 259)
-        # 81 case - Force keyboard as P2
-        if self.system.Core == '81':
-            settings.setInt("input_libretro_device_p2", 259)
 
         # Retroachievements (not in demo mode!)
         hasRetroAch = self.system.Retroachievements and not self.demo
