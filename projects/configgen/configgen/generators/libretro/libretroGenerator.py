@@ -318,12 +318,14 @@ class LibretroGenerator(Generator):
         defaults = {
             "run_ahead_secondary_instance": "false",
             "run_ahead_enabled": "false",
-            "run_ahead_frames": "1"
+            "run_ahead_frames": "1",
+            "preemptive_frames_enable": "false"
         }
         activated = {
             "run_ahead_secondary_instance": "false",
             "run_ahead_enabled": "true",
-            "run_ahead_frames": "1"
+            "run_ahead_frames": "1",
+            "preemptive_frames_enable": "false"
         }
         RunAheadSupportedSystems = ["snes", "megadrive", "mastersystem", "nes", "gb", "gbc", "gamegear"]
         RunAheadSupportedCores = ["fbneo"]
@@ -508,11 +510,6 @@ class LibretroGenerator(Generator):
         coreConfig = configuration.createCoreConfiguration()
         retroarchConfig, retroarchOverrides, remapConfig = configuration.createRetroarchConfiguration()
 
-        # setup wiimotes lightgun configuration
-        from configgen.generators.libretro.libretroLightGuns import libretroLightGun
-        lightgunConfig = libretroLightGun(system, rom, demo, retroarchConfig, coreConfig, remapConfig)
-        lightgunConfig.createLightGunConfiguration()
-
         # tate mode config
         tateLRConfig, tateCoreConfig = LibretroGenerator.createTateModeConfiguration(system)
         for option in tateLRConfig.items():
@@ -553,6 +550,11 @@ class LibretroGenerator(Generator):
         for option in blitterCoreConfig.items():
             coreConfig.setString(option[0], option[1])
         coreConfig.saveFile()
+
+        # setup wiimotes lightgun configuration
+        from configgen.generators.libretro.libretroLightGuns import libretroLightGun
+        lightgunConfig = libretroLightGun(system, rom, demo, retroarchConfig, coreConfig, remapConfig)
+        lightgunConfig.createLightGunConfiguration()
 
         # Netplay (force in configfile nick and port)
         netplayConfig = LibretroGenerator.createNetplayConfig(system)
