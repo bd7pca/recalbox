@@ -29,6 +29,7 @@ class LibretroConfiguration:
         self.retroarchSettings = keyValueSettings("", True)
         self.retroarchOverrides = keyValueSettings("", True)
         self.coreSettings = keyValueSettings("", True)
+        self.remapSettings = keyValueSettings(recalboxFiles.retroarchRemapCommon, True)
         self.system: Emulator = system
         self.controllers: ControllerPerPlayer = controllers
         self.demo: bool = demo
@@ -43,7 +44,7 @@ class LibretroConfiguration:
     def overrideCoreConfigurationFiles(self, coreCustom: str):
         self.retroarchCoreCustomFile = coreCustom
 
-    def loadRetroarchConfigurations(self) -> keyValueSettings:
+    def loadRetroarchConfigurations(self) -> (keyValueSettings, keyValueSettings):
         retroarchConfig = self.retroarchSettings
         retroarchConfig.clear() \
                        .defineBool('true', 'false')
@@ -57,7 +58,8 @@ class LibretroConfiguration:
             retroarchConfig.changeSettingsFile(self.retroarchCustomFile)
             retroarchConfig.loadFile()
 
-        return retroarchConfig
+        self.remapSettings.loadFile()
+        return retroarchConfig, self.remapSettings
 
     def loadRetroarchOverrides(self) -> keyValueSettings:
         retroarchOverrides = self.retroarchOverrides
@@ -105,16 +107,16 @@ class LibretroConfiguration:
 
         return result
 
-    def createRetroarchConfiguration(self) -> (keyValueSettings, keyValueSettings):
+    def createRetroarchConfiguration(self) -> (keyValueSettings, keyValueSettings, keyValueSettings):
         # Load settings
-        retroarchConfig = self.loadRetroarchConfigurations()
+        retroarchConfig, retroarchRemap = self.loadRetroarchConfigurations()
 
         # Configure options
         from configgen.generators.libretro.libretroRetroarch import LibretroRetroarch
         retroarch = LibretroRetroarch(self.system, retroarchConfig, self.controllers, self.demo, self.recalboxOptions)
         retroarch.fillRetroarchConfiguration()
         # Configure controllers
-        controllers = LibretroControllers(self.system, self.recalboxOptions, retroarchConfig, self.coreSettings, self.controllers, self.nodefaultkeymap)
+        controllers = LibretroControllers(self.system, self.recalboxOptions, retroarchConfig, self.coreSettings, retroarchRemap, self.controllers, self.nodefaultkeymap)
         controllers.fillControllersConfiguration()
 
         # Save settings
@@ -129,8 +131,11 @@ class LibretroConfiguration:
         retroarchOverrides.changeSettingsFile(self.retroarchCustomOverrideFile)
         retroarchOverrides.saveFile()
 
+        # Save remap
+        retroarchRemap.saveFile()
+
         # Return file for testing purpose only
-        return retroarchConfig, retroarchOverrides
+        return retroarchConfig, retroarchOverrides, retroarchRemap
 
     def createCoreConfiguration(self) -> keyValueSettings:
         coreConfig = self.coreSettings
@@ -156,6 +161,7 @@ class LibretroConfiguration:
 
         # Return file for testing purpose only
         return coreConfig
+
 
     def getRetroarchConfigurationFileName(self) -> str:
         return self.retroarchSettings.SettingsFile
