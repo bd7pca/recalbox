@@ -1,3 +1,4 @@
+#!/usr/bin/env python
 from configgen.controllers.controller import ControllerPerPlayer
 
 

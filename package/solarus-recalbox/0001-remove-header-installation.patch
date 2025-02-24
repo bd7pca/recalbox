@@ -1,6 +1,17 @@
---- a/cmake/AddInstallTargets.cmake	2019-07-18 20:03:56.000000000 +0200
-+++ b/cmake/AddInstallTargets.cmake.new	2019-07-26 14:06:05.213022554 +0200
-@@ -24,13 +24,13 @@
+From 7d574aba3744af23185aafb8323e692fb3abd081 Mon Sep 17 00:00:00 2001
+From: Pit64 <yrigaud@icloud.com>
+Date: Mon, 17 Feb 2025 00:16:38 +0100
+Subject: [PATCH] Remove header installation
+
+---
+ cmake/AddInstallTargets.cmake | 18 +++++++++---------
+ 1 file changed, 9 insertions(+), 9 deletions(-)
+
+diff --git a/cmake/AddInstallTargets.cmake b/cmake/AddInstallTargets.cmake
+index 08fc5af6c..34f4a13ee 100644
+--- a/cmake/AddInstallTargets.cmake
++++ b/cmake/AddInstallTargets.cmake
+@@ -19,13 +19,13 @@ install(TARGETS solarus solarus-run
    RUNTIME DESTINATION ${SOLARUS_EXECUTABLE_INSTALL_DESTINATION}
  )
  # Install headers: useful for projects that use Solarus as a library.
@@ -23,3 +34,5 @@
 +#  install (FILES ${CMAKE_CURRENT_SOURCE_DIR}/solarus-run.6
 +#    DESTINATION ${SOLARUS_MANUAL_INSTALL_DESTINATION}/man6)
 +#endif(UNIX AND NOT APPLE)
+-- 
+2.48.1
