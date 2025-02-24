@@ -1252,7 +1252,7 @@ void SystemManager::UpdateAllGameLists()
   // Create automatic thread-pool
   ThreadPool<SystemData*, bool> threadPool(this, "System-Save", false, 20);
   // Push system to process
-  for(SystemData* system : mVisibleSystems)
+  for(SystemData* system : mAllSystems)
   {
     if (system->IsScreenshots()) system->RemoveGamelistXml();
     else if (!system->IsVirtual()) threadPool.PushFeed(system, 0);
