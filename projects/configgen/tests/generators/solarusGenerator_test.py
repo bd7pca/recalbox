@@ -5,14 +5,12 @@ import configgen.generators.solarus.solarusGenerator as solarusGenerator
 from configgen.generators.solarus.solarusGenerator import SolarusGenerator
 from configgen.settings.keyValueSettings import keyValueSettings
 
-import configgen.controllers.controller as controllersConfig
-
 from tests.generators.FakeArguments import Arguments
 
 
 @pytest.fixture
 def emulator():
-    solarusGenerator.recalboxFiles.solarusConfig = 'tests/tmp/solarus.conf'
+    solarusGenerator.SolarusGenerator.controllersFile = 'tests/tmp/recalbox/gamedbcontroller.txt'
     return SolarusGenerator()
 
 
