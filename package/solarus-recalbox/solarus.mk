@@ -4,8 +4,8 @@
 #
 ################################################################################
 
-SOLARUS_RECALBOX_SITE = https://gitlab.com/bkg2k/solarus.git
-SOLARUS_RECALBOX_VERSION = c37611629f0ecd3db53dd152c97c09532ba2f754
+SOLARUS_RECALBOX_SITE = https://gitlab.com/solarus-games/solarus.git
+SOLARUS_RECALBOX_VERSION = 1c3d82c4055bb5e40ebb32b6d53f7d95e60f7e22
 SOLARUS_RECALBOX_SITE_METHOD = git
 
 SOLARUS_RECALBOX_LICENSE = GPL-3.0 (code), CC-BY-SA-4.0 (Solarus logos and icons), \
@@ -17,6 +17,10 @@ SOLARUS_RECALBOX_LICENSE_FILES = license.txt license_gpl.txt
 
 SOLARUS_RECALBOX_DEPENDENCIES = libmodplug libogg libvorbis openal physfs sdl2 \
 	sdl2_image sdl2_ttf luajit glm
+
+define SOLARUS_RECALBOX_INSTALL_TARGET_CMDS
+	mkdir -p $(TARGET_DIR)/recalbox/share_init/system/.config/solarus
+endef
 
 ifeq ($(BR2_PACKAGE_HAS_LIBGL),y)
 SOLARUS_RECALBOX_DEPENDENCIES += libgl
