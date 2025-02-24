@@ -383,7 +383,8 @@ void SystemManager::PopulateVirtualSystem(SystemData* system)
 
 void SystemManager::PopulateRegularSystem(SystemData* system)
 {
-  if (!system->MustBeShown()) return;
+  // Individual ports must always be populated
+  if (!system->MustBeShown() && !system->Descriptor().IsPort()) return;
 
   PortTypes port = PortTypes::None;
   if (system->Descriptor().IsPort())
@@ -737,7 +738,7 @@ SystemData* SystemManager::CreateRegularSystem(const SystemDescriptor& systemDes
       bool includeNeogeo = RecalboxConf::Instance().GetCollectionArcadeNeogeo();
       return (!arcadeCollectionOn || !hideOriginals || !includeNeogeo) && !RecalboxConf::Instance().AsBool(ignoreKey);
     };
-  //else if (systemDescriptor.IsPort()) isVisible = [] { return false; }; // Ports are always invisible
+  else if (systemDescriptor.IsPort()) isVisible = [] { return false; }; // Ports are always invisible
   else isVisible = [ignoreKey] { return !RecalboxConf::Instance().AsBool(ignoreKey); };
 
   SystemData::DynamicBelongingType belonging = [](const FileData* game) { (void)game; return false; };
