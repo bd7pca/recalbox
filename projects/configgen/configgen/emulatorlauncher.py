@@ -144,6 +144,7 @@ def getGenerator(emulator):
     elif emulator == "vvvvvv":
         module = __import__("configgen.generators.vvvvvv.vvvvvvGenerator", fromlist=["VvvvvvGenerator"])
         generatorClass = getattr(module, "VvvvvvGenerator")
+        return generatorClass()
     elif emulator == "corsixth":
         module = __import__("configgen.generators.corsixth.corsixthGenerator", fromlist=["CorsixTHGenerator"])
         generatorClass = getattr(module, "CorsixTHGenerator")
