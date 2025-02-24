@@ -82,6 +82,7 @@ for FILE in music bios extractions kodi saves saves/amiga screenshots userscript
             system/.config/lirc/lircd.conf \
             system/.config/residualvm/residualvm.ini \
             system/.config/scummvm/scummvm.ini \
+            system/.config/solarus \
             system/.emulationstation/{es_input.cfg,es_settings.cfg} \
             system/{.hatari,.kodi,.atari800.cfg} \
             system/configs/{advancemame,corsixth,daphne,dolphin-emu,dosbox,fba,julius,kodi,moonlight,mupen64,openbor,openlara,ppsspp,reicast,retroarch,sdlpop,shadersets,xarcade2jstick,scummvm} \

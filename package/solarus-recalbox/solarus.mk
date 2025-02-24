@@ -4,8 +4,9 @@
 #
 ################################################################################
 
-SOLARUS_RECALBOX_SITE = https://gitlab.com/bkg2k/solarus.git
-SOLARUS_RECALBOX_VERSION = c37611629f0ecd3db53dd152c97c09532ba2f754
+# Commit of 2025/04/06
+SOLARUS_RECALBOX_SITE = https://gitlab.com/solarus-games/solarus.git
+SOLARUS_RECALBOX_VERSION = ce992fccb22d9f3eae1622b088c48d812d982dd8
 SOLARUS_RECALBOX_SITE_METHOD = git
 
 SOLARUS_RECALBOX_LICENSE = GPL-3.0 (code), CC-BY-SA-4.0 (Solarus logos and icons), \
