@@ -55,6 +55,7 @@ class Pcsx2Generator(Generator):
     @staticmethod
     def __CheckPs2Bios(rom: str) -> str:
         import os.path
+
         def Exists(romPath: str) -> bool:
             return os.path.exists(os.path.join(recalboxFiles.BIOS, "ps2", romPath))
 
@@ -105,7 +106,8 @@ class Pcsx2Generator(Generator):
                 return bios
         return ""
 
-    def __ConfigureReg(self):
+    @staticmethod
+    def __ConfigureReg():
         reg = keyValueSettings(Pcsx2Generator.pcsx2ConfigFileReg)
         reg.loadFile(True)
 
@@ -120,7 +122,8 @@ class Pcsx2Generator(Generator):
         # Save configuration
         reg.saveFile()
 
-    def __ConfigureCore(self):
+    @staticmethod
+    def __ConfigureCore():
         import multiprocessing
         NbCpu = multiprocessing.cpu_count()
 
@@ -193,7 +196,7 @@ class Pcsx2Generator(Generator):
         gs.setBool("UserHacks", True)
         gs.setInt("extrathreads", NbCpu - 2)
         gs.setInt("extrathreads_height", NbCpu - 2)
-        # overide user hack to default state
+        # override user hack to default state
         gs.setBool("UserHacks_SkipDraw", False)
         gs.setBool("UserHacks_SkipDraw_Offset", False)
 
