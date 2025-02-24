@@ -4,7 +4,11 @@ This file will be processed and will be distributed with Recalbox Releases.
 The text, located between the first `## Version XXX` and the second one, will appear
 as release notes for end user on a Recalbox upgrade.
 
-## Version 10.0-alpha-16
+## Version 10.0-alpha-16.1
+- Les favoris (et metadata en général) sont correctement sauvegardés dans les systèmes virtuels
+- Première passe de réorganisation des menus (déplacement des options system-list & gamelist dans le menu éponyme)
+
+### Version 10.0-alpha-16
 - début de l'ajout du steamdeck (rotation de l'écran pour l'instant)
 - Ajout de mame 0.274
 - Correction des problèmes avec les systèmes cachés

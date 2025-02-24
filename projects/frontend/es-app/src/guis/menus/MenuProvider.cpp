@@ -720,12 +720,12 @@ SelectorEntry<SystemSorting>::List& MenuProvider::GetSystemSortingEntries()
   return list;
 }
 
-SelectorEntry<SystemData*>::List MenuProvider::GetHidableSystems()
+SelectorEntry<SystemData*>::List MenuProvider::GetSystemShown()
 {
   SelectorEntry<SystemData*>::List result;
   for(SystemData* system : mSystemManager.AllSystems())
     if (!system->IsPorts() && !system->IsVirtual())
-      result.push_back({ system->FullName(), system, mConf.GetSystemIgnore(*system) });
+      result.push_back({ system->FullName(), system, !mConf.GetSystemIgnore(*system) });
   std::sort(result.begin(), result.end(), [](const SelectorEntry<SystemData*>& a, const SelectorEntry<SystemData*>& b) { return a.mText < b.mText; });
   return result;
 }
@@ -1717,7 +1717,7 @@ void MenuProvider::MenuSwitchChanged(const ItemSwitch& item, bool& value, int id
     case MenuItemType::ArcadeHideBios: mConf.SetArcadeViewHideBios(value); break;
     case MenuItemType::ArcadeHideNonWorking: mConf.SetArcadeViewHideNonWorking(value); break;
     case MenuItemType::ArcadeUseOfficielNames: mConf.SetArcadeUseDatabaseNames(value); break;
-    case MenuItemType::ArcadeAggregateEnable: mConf.SetCollectionArcade(value).Save(); break;
+    case MenuItemType::ArcadeAggregateEnable: mConf.SetCollectionArcade(value).Save(); ((MenuBuilder&)item.Parent()).RequestMenuRefresh(); break;
     case MenuItemType::ArcadeAggregateNeoGeo: mConf.SetCollectionArcadeNeogeo(value).Save(); break;
     case MenuItemType::ArcadeAggregateOriginal: mConf.SetCollectionArcadeHideOriginals(value).Save(); break;
     case MenuItemType::BootOnKodi: mConf.SetKodiAtStartup(value).Save(); break;
@@ -2037,10 +2037,10 @@ void MenuProvider::MenuMultiChanged(const ItemSelectorBase<SystemData*>& item, i
   switch((MenuItemType)id)
   {
     case MenuItemType::ScrapeSystems: mScraperData.mSystems = value; break;
-    case MenuItemType::HideSystems:
+    case MenuItemType::ShowSystems:
     {
-      for(SystemData* system : item.AllSelectedValues()) if (!mConf.GetSystemIgnore(*system)) mConf.SetSystemIgnore(*system, true);
-      for(SystemData* system : item.AllUnselectedValues()) if (mConf.GetSystemIgnore(*system)) mConf.SetSystemIgnore(*system, false);
+      for(SystemData* system : item.AllSelectedValues()) if (!mConf.GetSystemIgnore(*system)) mConf.SetSystemIgnore(*system, false);
+      for(SystemData* system : item.AllUnselectedValues()) if (mConf.GetSystemIgnore(*system)) mConf.SetSystemIgnore(*system, true);
       break;
     }
     default:

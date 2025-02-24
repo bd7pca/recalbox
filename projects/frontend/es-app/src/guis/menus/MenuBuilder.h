@@ -47,7 +47,7 @@ class MenuBuilder : public Menu
     /*!
      * @brief Request menu refresh to reflect item changes
      */
-    void RequestMenuRefresh() { RequestRebuildMenu(); }
+    void RequestMenuRefresh() { RequestRebuildMenu(-1); }
 
     /*
      * Getter

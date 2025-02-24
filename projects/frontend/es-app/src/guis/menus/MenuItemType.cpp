@@ -166,7 +166,7 @@ static const HashMap<String, MenuItemType> sStringToItemType
   { "OSDClock",                     MenuItemType::OSDClock },
   { "DisplayByFilename",            MenuItemType::DisplayByFilename },
   { "UpdateGamelists",              MenuItemType::UpdateGamelists },
-  { "HideSystems",                  MenuItemType::HideSystems },
+  { "ShowSystems",                  MenuItemType::ShowSystems },
   { "ArcadeEnhancedView",           MenuItemType::ArcadeEnhancedView },
   { "ArcadeFoldClones",             MenuItemType::ArcadeFoldClones },
   { "ArcadeHideBios",               MenuItemType::ArcadeHideBios },

@@ -219,7 +219,7 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
     //! Get System sorting list
     static SelectorEntry<SystemSorting>::List& GetSystemSortingEntries();
     //! Get hidable system list
-    SelectorEntry<SystemData*>::List GetHidableSystems();
+    SelectorEntry<SystemData*>::List GetSystemShown();
     //! Get manufacturer list
     SelectorEntry<String>::List GetManufacturersVirtualEntries();
     //! Boot system list
