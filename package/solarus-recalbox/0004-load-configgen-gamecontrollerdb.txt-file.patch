@@ -1,0 +1,25 @@
+From 1c07977d92823ccb160489a3e777760feb6b982d Mon Sep 17 00:00:00 2001
+From: Pit64 <yrigaud@icloud.com>
+Date: Fri, 2 May 2025 19:23:18 +0200
+Subject: [PATCH] load configgen gamecontrollerdb.txt file
+
+---
+ src/core/System.cpp | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/core/System.cpp b/src/core/System.cpp
+index a0e00f3b3..3f87979b0 100644
+--- a/src/core/System.cpp
++++ b/src/core/System.cpp
+@@ -68,7 +68,7 @@ void System::initialize(const Arguments& args, ResourceProvider& resource_provid
+ #endif
+ 
+   // configure a game controller database file if it exists
+-  const auto gcdb_filename = "gamecontrollerdb.txt";
++  const auto gcdb_filename = "/recalbox/share/system/.config/solarus/gamecontrollerdb.txt";
+   std::string gcdb_full_path;
+ 
+   // try the application base path first
+-- 
+2.49.0
+
