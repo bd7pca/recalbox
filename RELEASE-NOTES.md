@@ -52,6 +52,7 @@ as release notes for end user on a Recalbox upgrade.
 - Add rumble option in frontend
 - Move Amiga bios automatically into its directory
 - Simplified/improved Virtual Keyboard ergonomy & search window
+- Move retroarch hotkey to F12 & qui key to Escape (use F12+Escape to quit)
 
 ### Fixes
 - Fix hidden and/or empty being shown after some user operations
