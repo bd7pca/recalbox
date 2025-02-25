@@ -55,6 +55,7 @@ as release notes for end user on a Recalbox upgrade.
 - Initial system loading removes deleted files from gamelists
 - Simplified/improved Virtual Keyboard ergonomy & search window
 - Set flycastnext core as default core for dreamcast, naomi, atomis on RPi5
+- Move retroarch hotkey to F12 & qui key to Escape (use F12+Escape to quit)
 
 ### Fixes
 - Fix hidden and/or empty being shown after some user operations
