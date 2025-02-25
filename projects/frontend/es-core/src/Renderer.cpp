@@ -16,6 +16,9 @@ typedef GLint GLType;
 #error "No GL type defined"
 #endif
 
+float Renderer::mLastXTranslation = 0.f;
+float Renderer::mLastYTranslation = 0.f;
+
 #if defined(DEBUG) && !defined(USE_OPENGL_ES)
 
 static void APIENTRY GLDebugCallback(GLenum source,
@@ -328,33 +331,50 @@ bool Renderer::Initialize(int w, int h)
   glMatrixMode(GL_PROJECTION);
   glOrtho(0, w, h, 0, -1.0, 1.0);
 
-  //Todo sortir dans une methode
-  if(mRotate == RotationType::Right)
-  {
-    // Reverse virtual height and width
-    mVirtualViewportSize.Set(mVirtualViewportSize.y(), mVirtualViewportSize.x());
-    mVirtualViewportSizeFloat.Set(mVirtualViewportSizeFloat.y(), mVirtualViewportSizeFloat.x());
-    mScale.Set(mScale.y(), mScale.x());
-    glRotatef(90,0,0,1);
-    glTranslatef(0, -(float)mViewportSize.x(),0);
-  }
-  else if(mRotate == RotationType::Left)
-  {
-    mVirtualViewportSize.Set(mVirtualViewportSize.y(), mVirtualViewportSize.x());
-    mVirtualViewportSizeFloat.Set(mVirtualViewportSizeFloat.y(), mVirtualViewportSizeFloat.x());
-    mScale.Set(mScale.y(), mScale.x());
-    glRotatef(270,0,0,1);
-    glTranslatef(-(float)mViewportSize.y(),0,0);
-  }
-  else if(mRotate == RotationType::Upsidedown)
-  {
-    glRotatef(180,0,0,1);
-    glTranslatef(-(float)mViewportSize.x(),-(float)mViewportSize.y(),0);
-  }
-  glScalef(mScale.x(),mScale.y(),1);
+  RotateViewport();
+
+  glScalef(mScale.x(), mScale.y(), 1.f);
   glMatrixMode(GL_MODELVIEW);
   glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
+
+  // Push a default clipping so that any current clipping call will return a valid clipping
+  Clip(Rectangle(0, 0, mVirtualViewportSize.x(), mVirtualViewportSize.y()));
+
   return true;
+}
+
+void Renderer::RotateViewport()
+{
+  switch(mRotate)
+  {
+    case RotationType::Right:
+    {
+      // Reverse virtual height and width
+      mVirtualViewportSize.Set(mVirtualViewportSize.y(), mVirtualViewportSize.x());
+      mVirtualViewportSizeFloat.Set(mVirtualViewportSizeFloat.y(), mVirtualViewportSizeFloat.x());
+      mScale.Set(mScale.y(), mScale.x());
+      glRotatef(90,0,0,1);
+      glTranslatef(0, -(float)mViewportSize.x(),0);
+      break;
+    }
+    case RotationType::Left:
+    {
+      mVirtualViewportSize.Set(mVirtualViewportSize.y(), mVirtualViewportSize.x());
+      mVirtualViewportSizeFloat.Set(mVirtualViewportSizeFloat.y(), mVirtualViewportSizeFloat.x());
+      mScale.Set(mScale.y(), mScale.x());
+      glRotatef(270,0,0,1);
+      glTranslatef(-(float)mViewportSize.y(),0,0);
+      break;
+    }
+    case RotationType::Upsidedown:
+    {
+      glRotatef(180,0,0,1);
+      glTranslatef(-(float)mViewportSize.x(),-(float)mViewportSize.y(),0);
+      break;
+    }
+    case RotationType::None:
+    default: break;
+  }
 }
 
 void Renderer::Finalize()
@@ -414,12 +434,48 @@ void Renderer::PushClippingRect(Vector2i pos, Vector2i dim)
 
 void Renderer::Clip(const Rectangle& area)
 {
-  (void)area;
+  // Copy
+  Rectangle clip(area);
+  // Translate clipping rectangle into absolute screen coordinate
+  clip.Move(mLastXTranslation, mLastYTranslation);
+  // Reverse the rectangle to match the GL 0,0 in bottom left
+  clip.FlipOnScreen(mVirtualViewportSize.y());
+
+  // constraint the new clipping whithin the last clipping limits
+  if (!mClippings.Empty())
+    clip.Intersect(mClippings.Peek());
+
+  // Validate (ensure no negative values)
+  clip.Validate();
+
+  // Store new current clipping
+  mCurrentClipping = clip;
+  mCurrentClipping.FlipOnScreen(mVirtualViewportSize.y()); // Revert current clipping
+
+  // Clip!
+  mClippings.Push(clip);
+  glScissor((int)clip.Left(), (int)clip.Top(), (int)clip.Width(), (int)clip.Height());
+  glEnable(GL_SCISSOR_TEST);
 }
 
 void Renderer::Unclip()
 {
+  // Check
+  if (mClippings.Empty()) { LOG(LogError) << "Tried to popClipRect while the stack was empty!"; return; }
 
+  // Pop!
+  mClippings.Pop();
+
+  // No more clippings?
+  if (mClippings.Empty()) { glDisable(GL_SCISSOR_TEST); return; }
+
+  // Reclip using top clipping
+  Rectangle& clip = mClippings.Peek();
+  glScissor((int)clip.Left(), (int)clip.Top(), (int)clip.Width(), (int)clip.Height());
+
+  // Store new current clipping
+  mCurrentClipping = clip;
+  mCurrentClipping.FlipOnScreen(mVirtualViewportSize.y()); // Revert current clipping
 }
 
 void Renderer::PopClippingRect()
@@ -512,51 +568,51 @@ void Renderer::SetMatrix(const Transform4x4f& transform)
   glLoadMatrixf((float*) &transform);
 }
 
-Renderer::Error Renderer::UploadAlpha(GLuint id, int width, int height, const void* data)
+RenderingError Renderer::UploadAlpha(GLuint id, int width, int height, const void* data)
 {
   glBindTexture(GL_TEXTURE_2D, id);
-  if (glGetError() != GL_NO_ERROR) return Error::NoResource;
+  if (glGetError() != GL_NO_ERROR) return RenderingError::NoResource;
 
   glPixelStorei(GL_PACK_ALIGNMENT, 1);
   glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
 
   glTexImage2D(GL_TEXTURE_2D, 0, GL_ALPHA, width, height, 0, GL_ALPHA, GL_UNSIGNED_BYTE, data);
-  if (glGetError() == GL_OUT_OF_MEMORY) return Error::OutOfGPUMemory;
+  if (glGetError() == GL_OUT_OF_MEMORY) return RenderingError::OutOfGPUMemory;
 
-  return Error::NoError;
+  return RenderingError::NoError;
 }
 
-Renderer::Error Renderer::UploadRGBA(GLuint id, int width, int height, const void* data)
+RenderingError Renderer::UploadRGBA(GLuint id, int width, int height, const void* data)
 {
   glBindTexture(GL_TEXTURE_2D, id);
-  if (glGetError() != GL_NO_ERROR) return Error::NoResource;
+  if (glGetError() != GL_NO_ERROR) return RenderingError::NoResource;
 
   glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, data);
-  if (glGetError() == GL_OUT_OF_MEMORY) return Error::OutOfGPUMemory;
+  if (glGetError() == GL_OUT_OF_MEMORY) return RenderingError::OutOfGPUMemory;
 
-  return Error::NoError;
+  return RenderingError::NoError;
 }
 
-Renderer::Error Renderer::UploadAlphaPart(GLuint id, int x, int y, int width, int height, const void* data)
+RenderingError Renderer::UploadAlphaPart(GLuint id, int x, int y, int width, int height, const void* data)
 {
   glBindTexture(GL_TEXTURE_2D, id);
-  if (glGetError() != GL_NO_ERROR) return Error::NoResource;
+  if (glGetError() != GL_NO_ERROR) return RenderingError::NoResource;
 
   glTexSubImage2D(GL_TEXTURE_2D, 0, x, y, width, height, GL_ALPHA, GL_UNSIGNED_BYTE, data);
-  if (glGetError() == GL_OUT_OF_MEMORY) return Error::OutOfGPUMemory;
+  if (glGetError() == GL_OUT_OF_MEMORY) return RenderingError::OutOfGPUMemory;
 
-  return Error::NoError;
+  return RenderingError::NoError;
 }
 
-Renderer::Error Renderer::UploadRGBAPart(GLuint id, int x, int y, int width, int height, const void* data)
+RenderingError Renderer::UploadRGBAPart(GLuint id, int x, int y, int width, int height, const void* data)
 {
   glBindTexture(GL_TEXTURE_2D, id);
-  if (glGetError() != GL_NO_ERROR) return Error::NoResource;
+  if (glGetError() != GL_NO_ERROR) return RenderingError::NoResource;
 
   glTexSubImage2D(GL_TEXTURE_2D, 0, x, y, width, height, GL_RGBA, GL_UNSIGNED_BYTE, data);
-  if (glGetError() == GL_OUT_OF_MEMORY) return Error::OutOfGPUMemory;
+  if (glGetError() == GL_OUT_OF_MEMORY) return RenderingError::OutOfGPUMemory;
 
-  return Error::NoError;
+  return RenderingError::NoError;
 }
 
 void Renderer::DrawLines(const Vector2f coordinates[], const Colors::ColorARGB colors[], int count)

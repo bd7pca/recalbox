@@ -6,7 +6,7 @@
 #include <memory>
 #include "BaseOSD.h"
 #include "Options.h"
-#include <utils/gl/Rectangle.h>
+#include "rendering/opengl/Rectangle.h"
 #include <RecalboxConf.h>
 
 class FpsOSD : public BaseOSD

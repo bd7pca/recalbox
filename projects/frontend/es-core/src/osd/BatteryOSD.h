@@ -4,8 +4,8 @@
 #pragma once
 
 #include "BaseOSD.h"
-#include <utils/gl/Colors.h>
-#include <utils/gl/Rectangle.h>
+#include "rendering/opengl/Colors.h"
+#include "rendering/opengl/Rectangle.h"
 #include <RecalboxConf.h>
 #include <resources/Font.h>
 #include <memory>

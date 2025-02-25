@@ -9,9 +9,10 @@
 #include <utils/math/Vector2i.h>
 #include <utils/math/Transform4x4f.h>
 #include <utils/cplusplus/StaticLifeCycleControler.h>
-#include <utils/gl/Rectangle.h>
-#include <utils/gl/Vertex.h>
-#include <utils/gl/Colors.h>
+#include "rendering/opengl/Rectangle.h"
+#include "rendering/opengl/Colors.h"
+#include "rendering/RenderingError.h"
+#include "rendering/opengl/Vertex.h"
 #include <utils/storage/Stack.h>
 #include <hardware/RotationType.h>
 #include <stdint.h>
@@ -25,6 +26,9 @@ class Renderer : public StaticLifeCycleControler<Renderer>
   private:
     //! New clipping rectangle stack
     Stack<Rectangle> mClippings;
+    //! Current clipping rectangle
+    Rectangle mCurrentClipping;
+
     //! Clipping rectangle stack
     std::stack<Vector4i> mClippingStack;
 
@@ -51,6 +55,11 @@ class Renderer : public StaticLifeCycleControler<Renderer>
     bool mInitialCursorState;
     //! Windowed mode
     bool mWindowed;
+
+    //! Last X translation
+    static float mLastXTranslation;
+    //! Last Y translation
+    static float mLastYTranslation;
 
     /*!
      * @brief Create SDL display surface
@@ -80,16 +89,12 @@ class Renderer : public StaticLifeCycleControler<Renderer>
      */
     static void InformationLogs();
 
-  public:
-    //! Error status
-    enum class Error
-    {
-        NoError,        //!< Everything is fine
-        OutOfMemory,    //!< Out of memory (CPU)
-        OutOfGPUMemory, //!< Out of memory (GPU)
-        NoResource,     //!< File not found or unknown internal resource
-    };
+    /*!
+     * @brief Rotating the GL viewport of required
+     */
+    void RotateViewport();
 
+  public:
     static void ColorToByteArray(GLubyte* array, Colors::ColorARGB color)
     {
       #ifdef LITTLE_ENDIAN
@@ -181,6 +186,12 @@ class Renderer : public StaticLifeCycleControler<Renderer>
      * @brief Pop latest clipping rectangle
      */
     void Unclip();
+
+    /*!
+     * @brief Get current clipping
+     * @return Current
+     */
+    Rectangle CurrentClipping() const { return Rectangle(mCurrentClipping).Move(-mLastXTranslation, -mLastYTranslation); }
 
     /*
      * Drawing
@@ -292,7 +303,7 @@ class Renderer : public StaticLifeCycleControler<Renderer>
      * @param data Alpha bytes (1 byte = 1 pixel)
      * @return NoError or OutOfGPUMemory
      */
-    static Error UploadAlpha(GLuint id, int width, int height, const void* data);
+    static RenderingError UploadAlpha(GLuint id, int width, int height, const void* data);
 
     /*!
      * @brief Upload RGBA texture data to GPU memory
@@ -302,7 +313,7 @@ class Renderer : public StaticLifeCycleControler<Renderer>
      * @param data RGBA bytes (4 byte = 1 pixel)
      * @return NoError or OutOfGPUMemory
      */
-    static Error UploadRGBA(GLuint id, int width, int height, const void* data);
+    static RenderingError UploadRGBA(GLuint id, int width, int height, const void* data);
 
     /*!
      * @brief Upload Alpha texture data to GPU memory
@@ -312,7 +323,7 @@ class Renderer : public StaticLifeCycleControler<Renderer>
      * @param data Alpha bytes (1 byte = 1 pixel)
      * @return NoError or OutOfGPUMemory
      */
-    static Error UploadAlphaPart(GLuint id, int x, int y, int width, int height, const void* data);
+    static RenderingError UploadAlphaPart(GLuint id, int x, int y, int width, int height, const void* data);
 
     /*!
      * @brief Upload RGBA texture data to GPU memory
@@ -322,7 +333,7 @@ class Renderer : public StaticLifeCycleControler<Renderer>
      * @param data RGBA bytes (4 byte = 1 pixel)
      * @return NoError or OutOfGPUMemory
      */
-    static Error UploadRGBAPart(GLuint id, int x, int y, int width, int height, const void* data);
+    static RenderingError UploadRGBAPart(GLuint id, int x, int y, int width, int height, const void* data);
 
     /*!
      * @brief Build a GL color array

@@ -5,9 +5,9 @@
 
 #include <memory>
 #include <osd/BaseOSD.h>
-#include <utils/gl/Rectangle.h>
+#include "rendering/opengl/Rectangle.h"
 #include <components/ImageComponent.h>
-#include <utils/gl/Colors.h>
+#include "rendering/opengl/Colors.h"
 #include <bluetooth/IBluetoothDeviceStatusListener.h>
 
 class BluetoothOSD : public BaseOSD
