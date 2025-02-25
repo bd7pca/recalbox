@@ -9,20 +9,19 @@
 #include <guis/GuiArcadeVirtualKeyboard.h>
 #include <themes/ThemeData.h>
 #include <WindowManager.h>
+#include <rendering/fonts/FontManager.h>
 
 EditableComponent::EditableComponent(WindowManager& window)
   : Component(window)
   , mBackground(window, Path(":/textinput_ninepatch.png"))
-  , mFont(Font::get(FONT_SIZE_MEDIUM))
-  , mTextWidth(0)
-  , mTextHeight(0)
+  , mFont(&FontManager::Instance().FromDefault(FONT_SIZE_MEDIUM))
   , mInterface(nullptr)
+  , mTextWidth(0)
   , mIndentifier(0)
   , mColor(0x000000FF)
   , mOriginColor(0x000000FF)
   , mLineSpacing(1.5f)
-  , mHorizontalAlignment(TextAlignment::Left)
-  , mVerticalAlignment(TextAlignment::Center)
+  , mAlignment(::Alignment::CenterLeft)
   , mColorOpacity(0xFF)
   , mUppercase(false)
   , mAutoCalcExtentX(true)
@@ -35,59 +34,54 @@ EditableComponent::EditableComponent(WindowManager& window)
   mBackground.setEdgeColor(0xFFFFFF80/*0x00000020*/);
 }
 
-EditableComponent::EditableComponent(WindowManager&window, const String& editTitle, const String& text, const std::shared_ptr<Font>& font, unsigned int color, int id, IEditableComponent* interface, bool masked)
+EditableComponent::EditableComponent(WindowManager&window, const String& editTitle, const String& text, NewFont* font, unsigned int color, int id, IEditableComponent* interface, bool masked)
   : EditableComponent(window)
 {
   mMasked = masked;
   mIndentifier = id;
   mInterface = interface;
   mFont = font;
-  mOriginalText = text;
+  mText = text;
   mEditTitle = editTitle;
   mColor = color;
   mColorOpacity = (unsigned char)(color & 0xFF);
   mOriginColor = color;
-  onTextChanged();
 }
 
-EditableComponent::EditableComponent(WindowManager&window, const String& editTitle, const String& text, const std::shared_ptr<Font>& font, unsigned int color, const std::function<void(const String&)>& callback)
+EditableComponent::EditableComponent(WindowManager&window, const String& editTitle, const String& text, NewFont* font, unsigned int color, const std::function<void(const String&)>& callback)
   : EditableComponent(window)
 {
   mTextChanged = callback;
   mFont = font;
-  mOriginalText = text;
+  mText = text;
   mEditTitle = editTitle;
   mColor = color;
   mColorOpacity = (unsigned char)(color & 0xFF);
   mOriginColor = color;
-  onTextChanged();
 }
 
-EditableComponent::EditableComponent(WindowManager&window, const String& editTitle, const String& text, const std::shared_ptr<Font>& font, unsigned int color, TextAlignment align, const std::function<void(const String&)>& callback)
+EditableComponent::EditableComponent(WindowManager&window, const String& editTitle, const String& text, NewFont* font, unsigned int color, ::Alignment align, const std::function<void(const String&)>& callback)
   : EditableComponent(window)
 {
   mTextChanged = callback;
   mFont = font;
-  mOriginalText = text;
+  mText = text;
   mEditTitle = editTitle;
   mColor = color;
   mColorOpacity = (unsigned char)(color & 0xFF);
   mOriginColor = color;
-  mHorizontalAlignment = align;
-  onTextChanged();
+  mAlignment = align;
 }
 
 void EditableComponent::onSizeChanged()
 {
   mAutoCalcExtentX = (getSize().x() == 0);
   mAutoCalcExtentY = (getSize().y() == 0);
-  onTextChanged();
 }
 
-void EditableComponent::setFont(const std::shared_ptr<Font>& font)
+void EditableComponent::setFont(NewFont* font)
 {
   mFont = font;
-  onTextChanged();
 }
 
 void EditableComponent::setColor(unsigned int color)
@@ -114,14 +108,12 @@ void EditableComponent::setOpacity(unsigned char opacity)
 
 void EditableComponent::setText(const String& text)
 {
-  mOriginalText = text;
-  onTextChanged();
+  mText = text;
 }
 
 void EditableComponent::setUppercase(bool uppercase)
 {
   mUppercase = uppercase;
-  onTextChanged();
 }
 
 void EditableComponent::Render(const Transform4x4f& parentTrans)
@@ -136,117 +128,43 @@ void EditableComponent::Render(const Transform4x4f& parentTrans)
   mBackground.Render(trans);
 
   float yOff = 0;
-  switch(mVerticalAlignment)
+  switch(AlignmentExtractVertical(mAlignment))
   {
-    case TextAlignment::Top: yOff = 0; break;
-    case TextAlignment::Bottom: yOff = (getSize().y() - mTextHeight); break;
-    case TextAlignment::Center: yOff = (getSize().y() - mTextHeight) / 2.0f; break;
-    case TextAlignment::Left:
-    case TextAlignment::Right: break;
+    case VerticalAlignment::Center: yOff = (getSize().y() - mTextWidth) / 2.0f; break;
+    case VerticalAlignment::Bottom: yOff = (getSize().y() - mTextWidth); break;
+    case VerticalAlignment::Top:
+    default: break;
   }
   Vector3f off(mBackground.MargingX(), yOff, 0);
-
-  /*if (Settings::Instance().DebugText())
-  {
-    // draw the "textbox" area, what we are aligned within
-    Renderer::SetMatrix(trans);
-    Renderer::DrawRectangle(0.f, 0.f, mSize.x(), mSize.y(), 0xFF000033);
-  }*/
 
   trans.translate(off);
   trans.round();
   Renderer::SetMatrix(trans);
 
-  // draw the text area, where the text actually is going
-  /*if (Settings::Instance().DebugText())
-  {
-    float usableSize = mSize.x() - mBackground.MargingX() * 2;
-    switch(mHorizontalAlignment)
-    {
-      case TextAlignment::Left:
-        Renderer::DrawRectangle(mBackground.MargingX(), 0.0f, mTextCache->metrics.size.x(), mTextCache->metrics.size.y(), 0x00000033);
-        break;
-      case TextAlignment::Center:
-        Renderer::DrawRectangle(mBackground.MargingX() +(usableSize - mTextCache->metrics.size.x()) / 2.0f, 0.0f, mTextCache->metrics.size.x(), mTextCache->metrics.size.y(), 0x00000033);
-        break;
-      case TextAlignment::Right:
-        Renderer::DrawRectangle(mBackground.MargingX() + usableSize - mTextCache->metrics.size.x(), 0.0f, mTextCache->metrics.size.x(), mTextCache->metrics.size.y(), 0x00000033);
-        break;
-      case TextAlignment::Top:
-      case TextAlignment::Bottom:break;
-    }
-  }*/
-
-  mFont->RenderDirect(mDisplayableText, 0, 0, (mColor >> 8 << 8) | mOpacity, mTextWidth, mHorizontalAlignment, mLineSpacing);
+  mFont->DrawText(mText, 0, 0, (mColor & 0xFFFFFF00) | mOpacity, mAlignment);
 }
 
 void EditableComponent::calculateExtent()
 {
   if(mAutoCalcExtentX)
   {
-    mSize = mFont->sizeText(mDisplayableText, mLineSpacing) + mBackground.MargingX() * 2;
+    mSize = mFont->TextSize(mText) + mBackground.MargingX() * 2;
   }else{
     if(mAutoCalcExtentY)
     {
-      mSize[1] = mFont->sizeWrappedText(mDisplayableText, getSize().x(), mLineSpacing).y();
+      mSize.y() = mFont->SplitText(mUppercase ? mText.ToUpperCaseUTF8() : mText, mSize.x()).Chunks.Count() * mLineSpacing;
     }
   }
 }
 
-void EditableComponent::onTextChanged()
+void EditableComponent::setAlignment(::Alignment align)
 {
-  mDisplayableText = mMasked ? String('*', mOriginalText.size()) : (mUppercase ? mOriginalText.ToUpperCaseUTF8() : mOriginalText);
-  calculateExtent();
-  if (!mFont || mDisplayableText.empty()) return;
-
-  const bool isMultiline = (mSize.y() == 0 || mSize.y() > mFont->getHeight()*1.2f);
-  bool addAbbrev = false;
-  if (!isMultiline)
-  {
-    int newline = mDisplayableText.Find('\n');
-    if (newline >= 0) mDisplayableText = mDisplayableText.Delete(newline, INT32_MAX); // single line of text - stop at the first newline since it'll mess everything up
-    addAbbrev = newline >= 0;
-  }
-
-  Vector2f size = mFont->sizeText(mDisplayableText);
-  float usableSize = mSize.x() - mBackground.MargingX() * 2;
-  if(!isMultiline && (mSize.x() != 0) && (size.x() > usableSize || addAbbrev))
-  {
-    // abbreviate text
-    const String abbrev = "\u2026";
-    Vector2f abbrevSize = mFont->sizeText(abbrev);
-
-    while(!mDisplayableText.empty() && size.x() + abbrevSize.x() > usableSize)
-    {
-      size_t newSize = Font::getPrevCursor(mDisplayableText, mDisplayableText.size());
-      mDisplayableText.erase(newSize, mDisplayableText.size() - newSize);
-      size = mFont->sizeText(mDisplayableText);
-    }
-
-    mDisplayableText.Append(abbrev);
-
-    mTextWidth = size.x() - mBackground.MargingX() * 2;
-    mTextHeight = size.y();
-  }
-  else
-  {
-    mDisplayableText = mFont->wrapText(mDisplayableText, usableSize);
-    size = mFont->sizeWrappedText(mDisplayableText, usableSize, mLineSpacing);
-    mTextWidth = size.x();
-    mTextHeight = size.y();
-  }
-}
-
-void EditableComponent::setHorizontalAlignment(TextAlignment align)
-{
-  mHorizontalAlignment = align;
-  onTextChanged();
+  mAlignment = align;
 }
 
 void EditableComponent::setLineSpacing(float spacing)
 {
   mLineSpacing = spacing;
-  onTextChanged();
 }
 
 /*void EditableComponent::applyTheme(const ThemeData& theme, const String& view, const String& element, ThemeProperties properties)
@@ -263,11 +181,11 @@ void EditableComponent::setLineSpacing(float spacing)
   {
     String str = elem->AsString("alignment");
     if(str == "left")
-      setHorizontalAlignment(TextAlignment::Left);
+      setHorizontalAlignment(::Alignment::CenterLeft);
     else if(str == "center")
-      setHorizontalAlignment(TextAlignment::Center);
+      setHorizontalAlignment(::Alignment::Center);
     else if(str == "right")
-      setHorizontalAlignment(TextAlignment::Right);
+      setHorizontalAlignment(::Alignment::CenterRight);
     else
     { LOG(LogError) << "[EditableComponent] Unknown text alignment string: " << str; }
   }
@@ -286,7 +204,7 @@ void EditableComponent::setLineSpacing(float spacing)
 
 void EditableComponent::StartEditing()
 {
-  mTextBackup = mOriginalText;
+  mTextBackup = mText;
   mWindow.pushGui(new GuiArcadeVirtualKeyboard(mWindow, mEditTitle, mTextBackup, this));
 }
 

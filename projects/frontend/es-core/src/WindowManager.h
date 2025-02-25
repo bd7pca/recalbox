@@ -4,7 +4,6 @@
 #include <guis/Gui.h>
 #include <components/HelpComponent.h>
 #include <components/ImageComponent.h>
-#include <resources/Font.h>
 #include <input/InputManager.h>
 #include "guis/PopupType.h"
 #include "osd/OSDManager.h"
@@ -220,7 +219,7 @@ class WindowManager
     String::List mScrollMessages;
     String::List mScrollTitle;
 
-    std::vector<std::shared_ptr<Font> > mDefaultFonts;
+    std::vector<NewFont*> mDefaultFonts;
 
     int mAverageDeltaTime;
     unsigned int mTimeSinceLastInput;

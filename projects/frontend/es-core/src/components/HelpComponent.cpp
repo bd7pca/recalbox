@@ -3,6 +3,7 @@
 #include "components/HelpComponent.h"
 #include "Renderer.h"
 #include "views/ViewController.h"
+#include <rendering/fonts/FontManager.h>
 
 #define ICON_TEXT_SPACING (Renderer::Instance().Is480pOrLower() ? 2.0f : Math::max(Renderer::Instance().DisplayWidthAsFloat() * 0.004f, 2.0f)) // space between [icon] and [text] (px)
 #define ENTRY_SPACING Math::max(Renderer::Instance().DisplayWidthAsFloat() * 0.008f, 2.0f) // space between [text] and next [icon] (px)
@@ -251,7 +252,7 @@ void HelpComponent::OnApplyThemeElement(const ThemeElement& element, ThemeProper
   if(element.HasProperty(ThemePropertyName::TextColor)) mTextColor = (unsigned int)element.AsInt(ThemePropertyName::TextColor);
   if(element.HasProperty(ThemePropertyName::IconColor)) mIconColor = (unsigned int)element.AsInt(ThemePropertyName::IconColor);
   if(element.HasProperty(ThemePropertyName::FontSize) || element.HasProperty(ThemePropertyName::FontPath))
-    mFont = Font::getFromTheme(element, ThemePropertyCategory::All, mFont);
+    mFont = &FontManager::Instance().FromTheme(element, ThemePropertyCategory::All, mFont);
 
   if(element.HasProperty(ThemePropertyName::IconUpDown))          mImagesPath[(int)HelpType::UpDown]        = Path(element.AsString(ThemePropertyName::IconUpDown));
   if(element.HasProperty(ThemePropertyName::IconLeftRight))       mImagesPath[(int)HelpType::LeftRight]     = Path(element.AsString(ThemePropertyName::IconLeftRight));

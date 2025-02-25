@@ -12,6 +12,8 @@ struct Vertex
   public:
     static constexpr int sVertexPerTriangle = 3;
     static constexpr int sVertexPerRectangle = sVertexPerTriangle * 2;
+    typedef Vertex Triangle[sVertexPerTriangle];
+    typedef Vertex Rectangle[sVertexPerRectangle];
 
     struct Point
     {
@@ -38,8 +40,5 @@ struct Vertex
 
     //! Round target coordinates
     Vertex& Round() { Target.Round(); return *this; }
-
-    typedef Vertex Triangle[sVertexPerTriangle];
-    typedef Vertex Rectangle[sVertexPerRectangle];
 };
 

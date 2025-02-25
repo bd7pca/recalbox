@@ -3,7 +3,6 @@
 //
 #pragma once
 
-#include <resources/Font.h>
 #include <guis/Gui.h>
 #include "components/ImageComponent.h"
 #include "BaseOSD.h"

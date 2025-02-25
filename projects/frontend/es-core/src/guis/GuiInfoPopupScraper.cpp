@@ -12,6 +12,7 @@
 #include <components/ProgressBarComponent.h>
 #include <systems/SystemData.h>
 #include <themes/ThemeManager.h>
+#include <rendering/fonts/FontManager.h>
 
 String GuiInfoPopupScraper::mTextTemplate("Scraping game %VALUE%/%TOTAL%\n%SYSTEM%\n%NAME%");
 
@@ -27,18 +28,17 @@ float GuiInfoPopupScraper::AddComponents(WindowManager& window, ComponentGrid& g
   String iconText = "\uF1e4";
 
   const MenuThemeData& menuTheme = ThemeManager::Instance().Menu();
-  float hwSize = Math::min(Renderer::Instance().DisplayHeightAsFloat(), Renderer::Instance().DisplayWidthAsFloat());
-  unsigned int FONT_SIZE_ICON = (unsigned int)(0.04f * hwSize);
-  unsigned int FONT_SIZE_TEXT = (unsigned int)(0.02f * hwSize);
+  float fontSizeIcon = 0.04f;
+  float fontSizeText = 0.02f;
 
   if(Renderer::Instance().Is480pOrLower())
   {
-    FONT_SIZE_ICON = menuTheme.Text().font->getSize();
-    FONT_SIZE_TEXT = menuTheme.Text().font->getSize();
+    fontSizeIcon = menuTheme.Text().font->Height();
+    fontSizeText = menuTheme.Text().font->Height();
   }
 
-  mText        = std::make_shared<TextComponent>(window, mTextTemplate + '\n', Font::get((int)FONT_SIZE_TEXT), menuTheme.Text().color, TextAlignment::Top);
-  mIcon        = std::make_shared<TextComponent>(window, iconText, Font::get((int)FONT_SIZE_ICON), menuTheme.Text().color, TextAlignment::Left);
+  mText        = std::make_shared<TextComponent>(window, mTextTemplate + '\n', &FontManager::Instance().FromDefault(fontSizeText), menuTheme.Text().color, ::Alignment::TopCenter);
+  mIcon        = std::make_shared<TextComponent>(window, iconText, &FontManager::Instance().FromDefault(fontSizeIcon), menuTheme.Text().color, ::Alignment::CenterLeft);
   mProgressBar = std::make_shared<ProgressBarComponent>(window, 1);
   mImage       = std::make_shared<ImageComponent>(window);
   mNoImage     = std::make_shared<ImageComponent>(window);
@@ -51,7 +51,7 @@ float GuiInfoPopupScraper::AddComponents(WindowManager& window, ComponentGrid& g
 
   mText->setSize(maxWidth - mIcon->getSize().y(), 0);
   float msgHeight = Math::min(maxHeight, Math::max(mText->getSize().y(), mIcon->getSize().y()));
-  grid.setColWidthPerc(0, (float)(mIcon->getFont()->getSize() + paddingX) / maxWidth);
+  grid.setColWidthPerc(0, (float)(mIcon->getFont()->Height() + paddingX) / maxWidth);
   grid.setColWidthPerc(2, (msgHeight * 1.5f) / maxWidth);
   grid.setRowHeightPerc(1, 0.16f);
   mProgressBar->setSize(maxWidth, 0);
@@ -75,7 +75,7 @@ void GuiInfoPopupScraper::SetScrapedGame(const FileData& game, int value, int to
        .Replace("%TOTAL%", String(total))
        .Replace("%NAME%", game.Metadata().Name())
        .Replace("%SYSTEM%", game.System().FullName());
-    mText->setVerticalAlignment(TextAlignment::Top);
+    mText->setVerticalAlignment(::VerticalAlignment::Top);
     mText->setSize(Grid().getColWidth(1), Grid().getRowHeight(0));
     mText->setText(msg);
     mProgressBar->setSize(mProgressBar->getSize().x(), Grid().getSize().y() * 0.08f);
@@ -110,7 +110,7 @@ void GuiInfoPopupScraper::ScrapingComplete(ScrapeResult result)
       case ScrapeResult::FatalError: msg.Append("Errors occurred and prevented some games to get their metadata. Retry later."); break;
       default: break;
     }
-    mText->setVerticalAlignment(TextAlignment::Top);
+    mText->setVerticalAlignment(::VerticalAlignment::Top);
     mText->setSize(Grid().getColWidth(1), Grid().getRowHeight(0));
     mText->setText(msg);
     Grid().onSizeChanged();

@@ -4,7 +4,7 @@
 #include "components/base/Component.h"
 #include "components/NinePatchComponent.h"
 
-class Font;
+class NewFont;
 
 // Used to enter text.
 class TextEditComponent : public Component, public IVirtualKeyboardInterface
@@ -26,7 +26,7 @@ public:
 	String getValue() const override { return mText; }
 
 	inline bool isEditing() const { return mEditing; };
-	inline const std::shared_ptr<Font>& getFont() const { return mFont; }
+	inline const NewFont* getFont() const { return mFont; }
 
 	inline void setCursorChangedCallback(const std::function<void()>& callback) { mTextChangedCallback = callback; };
 
@@ -53,8 +53,7 @@ private:
 	void updateCursorRepeat(int deltaTime);
 	void moveCursor(int amt);
 
-	bool isMultiline();
-	Vector2f getTextAreaPos();
+	static Vector2f getTextAreaPos()  { static Vector2f result( TEXT_PADDING_HORIZ / 2.0f, TEXT_PADDING_VERT / 2.0f ); return result; }
 	Vector2f getTextAreaSize() const;
 
 	String mText;
@@ -73,7 +72,7 @@ private:
 
 	NinePatchComponent mBox;
 
-	std::shared_ptr<Font> mFont;
+	NewFont* mFont;
 
 
     /*

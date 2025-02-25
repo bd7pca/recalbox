@@ -49,7 +49,7 @@ class GuiBiosScan : public Gui, public IBiosScanReporting
     };
 
     //! Ubuntu condensed
-    std::shared_ptr<Font> mBoldCondensed;
+    NewFont* mBoldCondensed;
 
     //! "Window" background
     NinePatchComponent mBackground;

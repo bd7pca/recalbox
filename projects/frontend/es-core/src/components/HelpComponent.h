@@ -5,6 +5,7 @@
 #include "themes/IThemeSwitchable.h"
 #include "help/Help.h"
 #include "IViewChanged.h"
+#include <rendering/fonts/Font.h>
 #include "resources/TextureResource.h"
 
 class ComponentGrid;
@@ -24,7 +25,7 @@ class HelpComponent : public ThemableComponent
     [[nodiscard]] float Height() const { return (float)mHeight; }
 
     //! Get help bar font
-    [[nodiscard]] std::shared_ptr<Font> TextFont() const { return mFont; }
+    [[nodiscard]] NewFont* TextFont() const { return mFont; }
 
     /*!
      * @brief Called once per frame. Override to implement your own drawings.
@@ -88,7 +89,7 @@ class HelpComponent : public ThemableComponent
     //! Images for every single help type
     Path mImagesPath[(int)HelpType::__Count + 1];
     //! Text font
-    std::shared_ptr<Font> mFont;
+    NewFont* mFont;
     //! Position of help items
     Vector3f mPositionFromTheme;
     //! Position of help items

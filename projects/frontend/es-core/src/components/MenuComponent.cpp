@@ -9,9 +9,9 @@
 
 #define TITLE_VERT_PADDING (Renderer::Instance().DisplayHeightAsFloat()*0.0637f)
 
-#define TITLE_HEIGHT (mTitle->getFont()->getLetterHeight() + TITLE_VERT_PADDING)
+#define TITLE_HEIGHT (mTitle->getFont()->Height() + TITLE_VERT_PADDING)
 
-MenuComponent::MenuComponent(WindowManager& window, const String& title, const std::shared_ptr<Font>& titleFont)
+MenuComponent::MenuComponent(WindowManager& window, const String& title, NewFont* titleFont)
   : Component(window), mBackground(window), mGrid(window, Vector2i(1, 4)), mTimeAccumulator(0)
 {
   (void) titleFont;
@@ -34,16 +34,16 @@ MenuComponent::MenuComponent(WindowManager& window, const String& title, const s
   {
     mDateTime = std::make_shared<DateTimeComponent>(mWindow);
     mDateTime->setDisplayMode(DateTimeComponent::Display::RealTime);
-    mDateTime->setHorizontalAlignment(TextAlignment::Right);
+    mDateTime->setHorizontalAlignment(::HorizontalAlignment::Right);
     mDateTime->setFont(menuTheme.Text().font);
     mDateTime->setColor(menuTheme.Text().color);
-    headerGrid->setColWidthPerc(3, menuTheme.Text().font->sizeText("00:00:00").x() / MenuWidth());
+    headerGrid->setColWidthPerc(3, menuTheme.Text().font->TextWidth("00:00:00") / MenuWidth());
     headerGrid->setEntry(mDateTime, Vector2i(3, 0), false);
   }
 
   // set up title
   mTitle = std::make_shared<TextScrollComponent>(mWindow);
-  mTitle->setHorizontalAlignment(TextAlignment::Center);
+  mTitle->setAlignment(::Alignment::Center);
 
   setTitle(title, menuTheme.Title().font);
   mTitle->setColor(menuTheme.Title().color);
@@ -83,7 +83,7 @@ bool MenuComponent::ProcessInput(const InputCompactEvent& event)
 }
 
 
-void MenuComponent::setTitle(const String& title, const std::shared_ptr<Font>& font)
+void MenuComponent::setTitle(const String& title, NewFont* font)
 {
   mTitle->setText(title.ToUpperCaseUTF8());
   mTitle->setFont(font);
@@ -250,7 +250,7 @@ std::shared_ptr<ImageComponent> MenuComponent::MakeArrow(WindowManager& window)
   auto bracket = std::make_shared<ImageComponent>(window);
   bracket->setImage(menuTheme.Elements().FromType(MenuThemeData::IconElement::Type::Arrow));
   bracket->setColorShift(menuTheme.Text().color);
-  bracket->setResize(0, round(menuTheme.Text().font->getLetterHeight()));
+  bracket->setResize(0, round(menuTheme.Text().font->Height()));
 
   return bracket;
 }
@@ -272,7 +272,7 @@ void MenuComponent::UpdateMenuTheme(const MenuThemeData& theme)
 
   if (RecalboxConf::Instance().GetClock())
   {
-    mDateTime->setHorizontalAlignment(TextAlignment::Right);
+    mDateTime->setHorizontalAlignment(::HorizontalAlignment::Right);
     mDateTime->setFont(theme.Text().font);
     mDateTime->setColor(theme.Text().color);
   }

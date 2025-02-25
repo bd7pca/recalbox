@@ -24,7 +24,7 @@
 #define BUTTON_GRID_VERT_PADDING Renderer::Instance().DisplayHeightAsFloat() * 0.025f
 #define BUTTON_GRID_HORIZ_PADDING 10
 
-#define TITLE_HEIGHT (mTitle->getFont()->getLetterHeight() + TITLE_VERT_PADDING)
+#define TITLE_HEIGHT (mTitle->getFont()->Height() + TITLE_VERT_PADDING)
 
 GuiNetPlay::GuiNetPlay(WindowManager& window, SystemManager& systemManager)
   : Gui(window)
@@ -47,7 +47,7 @@ GuiNetPlay::GuiNetPlay(WindowManager& window, SystemManager& systemManager)
   mBackground.setEdgeColor(mMenuTheme.Background().color);
 
   mTitle = std::make_shared<TextComponent>(mWindow, _("NETPLAY"), mMenuTheme.Title().font,
-                                           mMenuTheme.Title().color, TextAlignment::Center);
+                                           mMenuTheme.Title().color, ::Alignment::Center);
   mGrid.setEntry(mTitle, Vector2i(0, 0), false);
 
   mButtons.push_back(std::make_shared<ButtonComponent>(mWindow, _("CLOSE"), _("CLOSE"), [this]
@@ -83,72 +83,72 @@ void GuiNetPlay::populateGrid()
 
       mMetaTextLblUsername = std::make_shared<TextComponent>(mWindow, "    " + _("Username") + " : ",
                                                              mMenuTheme.SmallText().font,
-                                                             mMenuTheme.SmallText().color, TextAlignment::Left);
+                                                             mMenuTheme.SmallText().color, ::Alignment::CenterLeft);
       mMetaTextUsername = std::make_shared<TextComponent>(mWindow, "", mMenuTheme.SmallText().font,
-                                                          mMenuTheme.SmallText().color, TextAlignment::Left);
+                                                          mMenuTheme.SmallText().color, ::Alignment::CenterLeft);
       mGridMetaRight->setEntry(mMetaTextLblUsername, Vector2i(0, 0), false, true);
       mGridMetaRight->setEntry(mMetaTextUsername, Vector2i(1, 0), false, true);
       mMetaTextLblCountry = std::make_shared<TextComponent>(mWindow, "    " + _("Country") + " : ",
                                                             mMenuTheme.SmallText().font,
-                                                            mMenuTheme.SmallText().color, TextAlignment::Left);
+                                                            mMenuTheme.SmallText().color, ::Alignment::CenterLeft);
       mMetaTextCountry = std::make_shared<TextComponent>(mWindow, "", mMenuTheme.SmallText().font,
-                                                         mMenuTheme.SmallText().color, TextAlignment::Left);
+                                                         mMenuTheme.SmallText().color, ::Alignment::CenterLeft);
       mGridMetaRight->setEntry(mMetaTextLblCountry, Vector2i(0, 1), false, true);
       mGridMetaRight->setEntry(mMetaTextCountry, Vector2i(1, 1), false, true);
       mMetaTextLblRomHash = std::make_shared<TextComponent>(mWindow, "    " + _("Rom hash") + " : ",
                                                             mMenuTheme.SmallText().font,
-                                                            mMenuTheme.SmallText().color, TextAlignment::Left);
+                                                            mMenuTheme.SmallText().color, ::Alignment::CenterLeft);
       mMetaTextRomHash = std::make_shared<TextComponent>(mWindow, "", mMenuTheme.SmallText().font,
-                                                         mMenuTheme.SmallText().color, TextAlignment::Left);
+                                                         mMenuTheme.SmallText().color, ::Alignment::CenterLeft);
       mGridMetaRight->setEntry(mMetaTextLblRomHash, Vector2i(0, 2), false, true);
       mGridMetaRight->setEntry(mMetaTextRomHash, Vector2i(1, 2), false, true);
       mMetaTextLblRomFile = std::make_shared<TextComponent>(mWindow, "    " + _("Rom file") + " : ",
                                                             mMenuTheme.SmallText().font,
-                                                            mMenuTheme.SmallText().color, TextAlignment::Left);
+                                                            mMenuTheme.SmallText().color, ::Alignment::CenterLeft);
       mMetaTextRomFile = std::make_shared<TextComponent>(mWindow, "", mMenuTheme.SmallText().font,
-                                                         mMenuTheme.SmallText().color, TextAlignment::Left);
+                                                         mMenuTheme.SmallText().color, ::Alignment::CenterLeft);
       mGridMetaRight->setEntry(mMetaTextLblRomFile, Vector2i(0, 3), false, true);
       mGridMetaRight->setEntry(mMetaTextRomFile, Vector2i(1, 3), false, true);
       mMetaTextLblCore = std::make_shared<TextComponent>(mWindow, "    " + _("Core") + " : ",
                                                          mMenuTheme.SmallText().font, mMenuTheme.SmallText().color,
-                                                         TextAlignment::Left);
+                                                         ::Alignment::CenterLeft);
       mMetaTextCore = std::make_shared<TextComponent>(mWindow, "", mMenuTheme.SmallText().font,
-                                                      mMenuTheme.SmallText().color, TextAlignment::Left);
+                                                      mMenuTheme.SmallText().color, ::Alignment::CenterLeft);
       mGridMetaRight->setEntry(mMetaTextLblCore, Vector2i(0, 4), false, true);
       mGridMetaRight->setEntry(mMetaTextCore, Vector2i(1, 4), false, true);
       mMetaTextLblCoreVer = std::make_shared<TextComponent>(mWindow, "    " + _("Core ver.") + " : ",
                                                             mMenuTheme.SmallText().font,
-                                                            mMenuTheme.SmallText().color, TextAlignment::Left);
+                                                            mMenuTheme.SmallText().color, ::Alignment::CenterLeft);
       mMetaTextCoreVer = std::make_shared<TextComponent>(mWindow, "", mMenuTheme.SmallText().font,
-                                                         mMenuTheme.SmallText().color, TextAlignment::Left);
+                                                         mMenuTheme.SmallText().color, ::Alignment::CenterLeft);
       mGridMetaRight->setEntry(mMetaTextLblCoreVer, Vector2i(0, 5), false, true);
       mGridMetaRight->setEntry(mMetaTextCoreVer, Vector2i(1, 5), false, true);
       mMetaTextLblLatency = std::make_shared<TextComponent>(mWindow, "    " + _("Latency") + " : ",
                                                             mMenuTheme.SmallText().font,
-                                                            mMenuTheme.SmallText().color, TextAlignment::Left);
+                                                            mMenuTheme.SmallText().color, ::Alignment::CenterLeft);
       mMetaTextLatency = std::make_shared<TextComponent>(mWindow, "", mMenuTheme.SmallText().font,
-                                                         mMenuTheme.SmallText().color, TextAlignment::Left);
+                                                         mMenuTheme.SmallText().color, ::Alignment::CenterLeft);
       mGridMetaRight->setEntry(mMetaTextLblLatency, Vector2i(0, 6), false, true);
       mGridMetaRight->setEntry(mMetaTextLatency, Vector2i(1, 6), false, true);
       mMetaTextLblRAVer = std::make_shared<TextComponent>(mWindow, "    " + _("RA ver.") + " : ",
                                                           mMenuTheme.SmallText().font, mMenuTheme.SmallText().color,
-                                                          TextAlignment::Left);
+                                                          ::Alignment::CenterLeft);
       mMetaTextRAVer = std::make_shared<TextComponent>(mWindow, "", mMenuTheme.SmallText().font,
-                                                       mMenuTheme.SmallText().color, TextAlignment::Left);
+                                                       mMenuTheme.SmallText().color, ::Alignment::CenterLeft);
       mGridMetaRight->setEntry(mMetaTextLblRAVer, Vector2i(0, 7), false, true);
       mGridMetaRight->setEntry(mMetaTextRAVer, Vector2i(1, 7), false, true);
       mMetaTextLblHostArch = std::make_shared<TextComponent>(mWindow, "    " + _("Host arch.") + " : ",
                                                              mMenuTheme.SmallText().font,
-                                                             mMenuTheme.SmallText().color, TextAlignment::Left);
+                                                             mMenuTheme.SmallText().color, ::Alignment::CenterLeft);
       mMetaTextHostArch = std::make_shared<TextComponent>(mWindow, "", mMenuTheme.SmallText().font,
-                                                          mMenuTheme.SmallText().color, TextAlignment::Left);
+                                                          mMenuTheme.SmallText().color, ::Alignment::CenterLeft);
       mGridMetaRight->setEntry(mMetaTextLblHostArch, Vector2i(0, 8), false, true);
       mGridMetaRight->setEntry(mMetaTextHostArch, Vector2i(1, 8), false, true);
       mMetaTextLblCanJoin = std::make_shared<TextComponent>(mWindow, "    " + _("Can join") + " : ",
                                                             mMenuTheme.SmallText().font,
-                                                            mMenuTheme.SmallText().color, TextAlignment::Left);
+                                                            mMenuTheme.SmallText().color, ::Alignment::CenterLeft);
       mMetaTextCanJoin = std::make_shared<TextComponent>(mWindow, "", mMenuTheme.SmallText().font,
-                                                         mMenuTheme.SmallText().color, TextAlignment::Left);
+                                                         mMenuTheme.SmallText().color, ::Alignment::CenterLeft);
       mGridMetaRight->setEntry(mMetaTextLblCanJoin, Vector2i(0, 10), false, true);
       mGridMetaRight->setEntry(mMetaTextCanJoin, Vector2i(1, 10), false, true);
       mGridMeta->setEntry(mGridMetaRight, Vector2i(1, 0), false, true, Vector2i(1, 1), Borders::Left);
@@ -166,7 +166,7 @@ void GuiNetPlay::populateGrid()
       row.Clear();
 
       ed = std::make_shared<TextComponent>(mWindow, GetFormattedName(game), mMenuTheme.Text().font, mMenuTheme.Text().color,
-                                           TextAlignment::Left);
+                                           ::Alignment::CenterLeft);
       row.addElement(ed, true);
       row.makeAcceptInputHandler([this]
                                  { launch(); });
@@ -200,7 +200,7 @@ void GuiNetPlay::populateGrid()
   else
   {
     auto text = std::make_shared<TextComponent>(mWindow, _("NO GAMES OR NO CONNECTION"), mMenuTheme.Text().font,
-                                                mMenuTheme.Text().color, TextAlignment::Center);
+                                                mMenuTheme.Text().color, ::Alignment::Center);
     mGrid.setEntry(text, Vector2i(0, 1), true);
   }
 }
@@ -308,7 +308,7 @@ const GuiNetPlay::CoreInfo& GuiNetPlay::GetCoreInfo(const String& name)
 
 float GuiNetPlay::getButtonGridHeight() const
 {
-  return (mButtonGrid ? mButtonGrid->getSize().y() : mMenuTheme.Text().font->getHeight() + BUTTON_GRID_VERT_PADDING);
+  return (mButtonGrid ? mButtonGrid->getSize().y() : mMenuTheme.Text().font->Height() + BUTTON_GRID_VERT_PADDING);
 }
 
 bool GuiNetPlay::ProcessInput(const InputCompactEvent& event)

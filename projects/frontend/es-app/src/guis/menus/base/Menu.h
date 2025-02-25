@@ -622,7 +622,7 @@ class Menu : public Gui
     //! Footer scoll component
     std::shared_ptr<TextScrollComponent> mFooterScroll;
     //! Title font
-    std::shared_ptr<Font> mTitleFont;
+    NewFont* mTitleFont;
     //! Title
     String mTitle;
     //! Footer

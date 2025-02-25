@@ -4,7 +4,7 @@
 #pragma once
 
 #include "components/base/ThemableComponent.h"
-#include "resources/Font.h"
+#include <rendering/fonts/Font.h>
 
 class ThemeData;
 
@@ -13,18 +13,16 @@ class TextScrollComponent : public ThemableComponent
   public:
     explicit TextScrollComponent(WindowManager& window);
 
-    TextScrollComponent(WindowManager& window, const String& text, const std::shared_ptr<Font>& font,
-                        unsigned int color);
+    TextScrollComponent(WindowManager& window, const String& text, NewFont* font, unsigned int color);
 
-    TextScrollComponent(WindowManager& window, const String& text, const std::shared_ptr<Font>& font,
-                        unsigned int color, TextAlignment align);
+    TextScrollComponent(WindowManager& window, const String& text, NewFont* font, unsigned int color, ::Alignment align);
 
-    TextScrollComponent(WindowManager& window, const String& text, const std::shared_ptr<Font>& font,
-                        unsigned int color, TextAlignment align, Vector3f pos, Vector2f size, unsigned int bgcolor);
+    TextScrollComponent(WindowManager& window, const String& text, NewFont* font, unsigned int color, ::Alignment align,
+                        Vector3f pos, Vector2f size, unsigned int bgcolor);
 
     ~TextScrollComponent() override = default;
 
-    void setFont(const std::shared_ptr<Font>& font);
+    void setFont(NewFont* font);
 
     void setUppercase(bool uppercase);
 
@@ -32,32 +30,27 @@ class TextScrollComponent : public ThemableComponent
 
     void setColor(unsigned int color) override;
 
-    inline void setOriginColor(unsigned int color)
-    { mOriginColor = color; }
+    inline void setOriginColor(unsigned int color) { mOriginColor = color; }
 
-    unsigned int getOriginColor() override
-    { return mOriginColor; }
+    unsigned int getOriginColor() override { return mOriginColor; }
 
-    void setHorizontalAlignment(TextAlignment align);
-
-    void setVerticalAlignment(TextAlignment align) { mVerticalAlignment = align; }
+    void setAlignment(::Alignment align);
 
     void setBackgroundColor(unsigned int color);
 
-    void setRenderBackground(bool render)
-    { mRenderBackground = render; }
+    void setRenderBackground(bool render) { mRenderBackground = render; }
 
     void Render(const Transform4x4f& parentTrans) override;
 
-    [[nodiscard]] String getValue() const override { return mOriginalText; }
+    String getValue() const override { return mText; }
 
     void setValue(const String& value) override { setText(value); }
 
-    [[nodiscard]] unsigned char getOpacity() const override { return (unsigned char) (mColor & 0xFF); }
+    unsigned char getOpacity() const override { return (unsigned char) (mColor & 0xFF); }
 
     void setOpacity(unsigned char opacity) override;
 
-    std::shared_ptr<Font> getFont() const { return mFont; }
+    NewFont* getFont() const { return mFont; }
 
     void Update(int deltaTime) override;
 
@@ -99,10 +92,8 @@ class TextScrollComponent : public ThemableComponent
 
     void onTextChanged();
 
-    std::shared_ptr<Font> mFont;
-
-    String mOriginalText;
-    String mDisplayableText;
+    NewFont* mFont;
+    String mText;
     ScrollSteps mStep;
     int mMarqueeTime;
     int mOffset;
@@ -113,8 +104,7 @@ class TextScrollComponent : public ThemableComponent
     unsigned int mBgColor;
     unsigned char mColorOpacity;
     unsigned char mBgColorOpacity;
-    TextAlignment mHorizontalAlignment;
-    TextAlignment mVerticalAlignment;
+    ::Alignment mAlignment;
     bool mRenderBackground;
     bool mUppercase;
 };

@@ -6,7 +6,7 @@
 #include "guis/Gui.h"
 #include "components/ImageComponent.h"
 #include "Renderer.h"
-#include "resources/Font.h"
+#include <rendering/fonts/FontManager.h>
 
 enum class CursorState
 {
@@ -81,7 +81,7 @@ class IList : public Gui
     unsigned char mTitleOverlayOpacity;
     unsigned int mTitleOverlayColor;
     ImageComponent mGradient;
-    std::shared_ptr<Font> mTitleOverlayFont;
+    NewFont* mTitleOverlayFont;
 
     const ScrollTierList& mTierList;
     const LoopType mLoopType;
@@ -103,7 +103,7 @@ class IList : public Gui
     {
       mGradient.setResize(Renderer::Instance().DisplayWidthAsFloat(), Renderer::Instance().DisplayHeightAsFloat());
       mGradient.setImage(Path(":/scroll_gradient.png"));
-      mTitleOverlayFont = Font::get(FONT_SIZE_LARGE);
+      mTitleOverlayFont = &FontManager::Instance().FromDefault(FONT_SIZE_LARGE);
     }
 
     IList(WindowManager& window, const ScrollTierList& tierList)
@@ -263,7 +263,7 @@ class IList : public Gui
         if ((*it).object == obj)
         {
           (*it).name = name;
-          (*it).data.textCache.reset();
+          (*it).data.textWidth = -1;
           return true;
         }
       }
@@ -280,6 +280,8 @@ class IList : public Gui
 
       auto& entry = mEntries[cursor];
       entry.name = name;
+      entry.data.textWidth = -1;
+
       return true;
     }
 
@@ -413,7 +415,7 @@ class IList : public Gui
       // we don't bother caching this because it's only two letters and will change pretty much every frame if we're scrolling
       const String text = extractFirstTwoAscii7Characters(getSelectedName());
 
-      Vector2f off = mTitleOverlayFont->sizeText(text);
+      Vector2f off = mTitleOverlayFont->TextSize(text);
       off[0] = (Renderer::Instance().DisplayWidthAsFloat() - off.x()) * 0.5f;
       off[1] = (Renderer::Instance().DisplayHeightAsFloat() - off.y()) * 0.5f;
 
@@ -422,7 +424,7 @@ class IList : public Gui
       mGradient.setOpacity(mTitleOverlayOpacity);
       mGradient.Render(identTrans);
 
-      mTitleOverlayFont->RenderDirect(text, off.x(), off.y(), 0xFFFFFF00 | mTitleOverlayOpacity);
+      mTitleOverlayFont->DrawText(text, off.x(), off.y(), 0xFFFFFF00 | mTitleOverlayOpacity, ::Alignment::Center); // relies on mGradient's render for Renderer::setMatrix()
     }
 
     void scroll(int amt)

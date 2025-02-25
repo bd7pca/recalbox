@@ -3,6 +3,7 @@
 #include "components/base/Component.h"
 #include "components/ImageComponent.h"
 #include "ISliderComponent.h"
+#include <rendering/fonts/Font.h>
 
 class Font;
 
@@ -53,9 +54,7 @@ private:
 	ImageComponent mKnob;
 
 	String mSuffix;
-	std::shared_ptr<Font> mFont;
-  int mTextWidth;
-  int mTextHeight;
+	NewFont* mFont;
 
 	std::function<void(const float&)> mSelectedChangedCallback;
 	ISliderComponent* mInterface;

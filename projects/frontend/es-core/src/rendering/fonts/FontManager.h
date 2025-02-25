@@ -8,10 +8,11 @@
 #include <rendering/fonts/Font.h>
 #include <rendering/fonts/IFontFaceProvider.h>
 #include "FontTemplate.h"
-//#include <ui/theme/fonts/FontTemplate.h>
-//#include <ui/theme/flatviews/ThemeFlatView.h>
+#include <themes/ThemeElement.h>
+#include <themes/PropertyCategories.h>
 
-class FontManager : public StaticLifeCycleControler<FontManager>, public IFontFaceProvider
+class FontManager : public StaticLifeCycleControler<FontManager>
+                  , public IFontFaceProvider
 {
   public:
     //! Constructor
@@ -41,9 +42,18 @@ class FontManager : public StaticLifeCycleControler<FontManager>, public IFontFa
     //! Clear all font's internal caches
     void ClearFontCaches();
 
+    /*!
+     * @brief Build new font from theme properties & optional original font
+     * @param elem Theme element
+     * @param properties Theme property category
+     * @param orig Original font
+     * @return New font
+     */
+    NewFont& FromTheme(const ThemeElement& elem, ThemePropertyCategory properties, NewFont* orig);
+
   private:
     //! Internal font w/ icons
-    static constexpr const char* sInternalFont = "/usr/share/fonts/truetype/Recalbox_icons.ttf";
+    static constexpr const char* sInternalFont = ":/Recalbox_icons.ttf";
     //! Default fixed font
     static constexpr const char* sFixedFont = "/usr/share/fonts/truetype/ubuntu/UbuntuMono-R.ttf";
 

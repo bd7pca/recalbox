@@ -28,6 +28,9 @@ class MarkdownText : public ThemableComponent
       , mText(text)
       , mColor(color)
       , mBackgroundColor(0)
+      , mTextWidth(0)
+      , mTextHeight(0)
+      , mInterlineRatio(0.1f)
       , mPadding(2.f)
       , mAlignment(alignment)
     {
@@ -39,10 +42,15 @@ class MarkdownText : public ThemableComponent
      */
 
     //! Get text
-    const String& Text() const { return mText; }
+    [[nodiscard]] const String& Text() const { return mText; }
 
     //! Get interline ratio
-    float Interline() const { return mInterlineRatio; }
+    [[nodiscard]] float Interline() const { return mInterlineRatio; }
+
+    //! Width
+    [[nodiscard]] int Width() const { return mTextWidth; }
+    //! Height
+    [[nodiscard]] int Height() const { return mTextHeight; }
 
     /*
      * Setters
@@ -69,6 +77,8 @@ class MarkdownText : public ThemableComponent
     };
 
   protected:
+    void onSizeChanged() override;
+
     /*!
      * @brief Called once per frame, after Update
      * Implement your own Render() to draw your own compponents or over-drawings

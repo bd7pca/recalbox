@@ -84,9 +84,9 @@ class ItemBar : public ItemBase
       (void)selected;
       int x = (int)(area.Right() - mDataProvider.Margin() - mTextWidth);
       int ratio = (int)((float)mTextWidth * mRatio);
-      Renderer::DrawRectangle(x + ratio, (int)(area.CenterY() - mDataProvider.IconHeight() / 2), mTextWidth - ratio, (int)mDataProvider.IconHeight(), 0xFFFFFF40);
-      Renderer::DrawRectangle(x, (int)(area.CenterY() - mDataProvider.IconHeight() / 2), ratio, (int)mDataProvider.IconHeight(), 0x00000040);
-      mTheme.Text().font->RenderDirect(mShortenedText, x, area.Top(), mForcedColor != 0 ? mForcedColor : color, (float)mTextWidth, TextAlignment::Center, mDataProvider.Spacing());
+      Renderer::DrawRectangle(x + ratio, (int)(area.YCenter() - mDataProvider.IconHeight() / 2), mTextWidth - ratio, (int)mDataProvider.IconHeight(), 0xFFFFFF40);
+      Renderer::DrawRectangle(x, (int)(area.YCenter() - mDataProvider.IconHeight() / 2), ratio, (int)mDataProvider.IconHeight(), 0x00000040);
+      mTheme.Text().font->DrawText(mShortenedText, x, area.YCenter(), mForcedColor != 0 ? mForcedColor : color, Alignment::CenterLeft);
     }
 
     /*!
@@ -105,9 +105,9 @@ class ItemBar : public ItemBase
     {
       if (mTextWidth == 0)
       {
-        mTextWidth = (int)Math::max(mTheme.Text().font->TextWidth(mOriginalText), mDataProvider.ItemWidth() / 2);
+        mTextWidth = (int)Math::max((float)mTheme.Text().font->TextWidth(mOriginalText), mDataProvider.ItemWidth() / 2);
         if (CalibrateLeftAndRightParts(labelWidth, mTextWidth, mDataProvider.Margin() * 2))
-          mShortenedText = mTheme.Text().font->ShortenText(mOriginalText, mTextWidth);
+          mShortenedText = mTheme.Text().font->TextEllipsis(mOriginalText, mTextWidth);
         else
           mShortenedText = mOriginalText;
       }

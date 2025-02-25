@@ -28,7 +28,7 @@ ISimpleGameListView::ISimpleGameListView(WindowManager& window, SystemManager& s
   mHeaderText.setText("Logo Text");
   mHeaderText.setSize(mSize.x(), 0);
   mHeaderText.setPosition(0, 0);
-  mHeaderText.setHorizontalAlignment(TextAlignment::Center);
+  mHeaderText.setAlignment(::Alignment::Center);
   mHeaderText.setDefaultZIndex(50);
 
   mHeaderImage.setResize(0, mSize.y() * 0.185f);

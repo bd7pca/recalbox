@@ -44,7 +44,7 @@ GuiBiosScan::GuiBiosScan(WindowManager& window, SystemManager& systemManager)
 
   // Bold condensed
   mBoldCondensed = isLowRes ? menuTheme.SmallText().font :
-                   Font::get(menuTheme.SmallText().font->getSize(), Path("/usr/share/fonts/truetype/ubuntu_condensed.ttf"));
+                   &FontManager::Instance().FromFile(Path("/usr/share/fonts/truetype/ubuntu_condensed.ttf"), menuTheme.SmallText().font->Height());
 
   // 7 x 15
   // +-+-------------------------------------------------+---------------+------------------------+--------------+----------------------+-+
@@ -89,11 +89,11 @@ GuiBiosScan::GuiBiosScan(WindowManager& window, SystemManager& systemManager)
    */
 
   // Title
-  mTitle = std::make_shared<TextComponent>(window, _("BIOS CHECKING"), menuTheme.Title().font, menuTheme.Title().color, TextAlignment::Center);
+  mTitle = std::make_shared<TextComponent>(window, _("BIOS CHECKING"), menuTheme.Title().font, menuTheme.Title().color, ::Alignment::Center);
   mGrid.setEntry(mTitle, Vector2i(1, 0), false, false, Vector2i(5,1) );
 
   // Header
-  mHeader = std::make_shared<TextScrollComponent>(window, "", menuTheme.Footer().font, menuTheme.Footer().color, TextAlignment::Center);
+  mHeader = std::make_shared<TextScrollComponent>(window, "", menuTheme.Footer().font, menuTheme.Footer().color, ::Alignment::Center);
   mGrid.setEntry(mHeader, Vector2i(1, 1), false, true, Vector2i(5,1) );
 
   // List
@@ -108,47 +108,47 @@ GuiBiosScan::GuiBiosScan(WindowManager& window, SystemManager& systemManager)
   mList->setColorAt(sColorIndexYellow, 0xFFFF0022); // Yellow
   mList->setColorAt(sColorIndexGreen, 0x00FF0022); // Greeen
   mList->setHorizontalMargin(Renderer::Instance().DisplayWidthAsFloat() * 0.95f * 0.01f);
-  mList->setSelectorHeight((float)menuTheme.SmallText().font->getSize() * 1.5f);
+  mList->setSelectorHeight((float)menuTheme.SmallText().font->Height() * 1.5f);
   mList->setCursorChangedCallback([this](const CursorState& state) { (void)state; UpdateBiosDetail(); });
   mGrid.setEntry(mList, Vector2i(1,2), true, false, Vector2i(1, 11));
 
   // Details components
-  mDetailSystemLabel = std::make_shared<TextComponent>(window, "", menuTheme.SmallText().font, menuTheme.SmallText().color, TextAlignment::Right);
-  mDetailSystemValue = std::make_shared<TextScrollComponent>(window, "", mBoldCondensed, menuTheme.SmallText().color, TextAlignment::Left);
-  mDetailCoreLabel = std::make_shared<TextComponent>(window, "", menuTheme.SmallText().font, menuTheme.SmallText().color, TextAlignment::Right);
-  mDetailCoreValue = std::make_shared<TextScrollComponent>(window, "", mBoldCondensed, menuTheme.SmallText().color, TextAlignment::Left);
-  mDetailPathLabel = std::make_shared<TextComponent>(window, "", menuTheme.SmallText().font, menuTheme.SmallText().color, TextAlignment::Right);
-  mDetailPathValue = std::make_shared<TextScrollComponent>(window, "", mBoldCondensed, menuTheme.SmallText().color, TextAlignment::Left);
-  mDetailMandatoryLabel = std::make_shared<TextScrollComponent>(window, "", menuTheme.SmallText().font, menuTheme.SmallText().color, TextAlignment::Right);
-  mDetailMandatoryValue = std::make_shared<TextComponent>(window, "", mBoldCondensed, menuTheme.SmallText().color, TextAlignment::Left);
-  mDetailHashMustMatchLabel = std::make_shared<TextScrollComponent>(window, "", menuTheme.SmallText().font, menuTheme.SmallText().color, TextAlignment::Right);
-  mDetailHashMustMatchValue = std::make_shared<TextComponent>(window, "", mBoldCondensed, menuTheme.SmallText().color, TextAlignment::Left);
-  mDetailFileFoundLabel = std::make_shared<TextScrollComponent>(window, "", menuTheme.SmallText().font, menuTheme.SmallText().color, TextAlignment::Right);
-  mDetailFileFoundValue = std::make_shared<TextComponent>(window, "", mBoldCondensed, menuTheme.SmallText().color, TextAlignment::Left);
-  mDetailHashIsMatchingLabel = std::make_shared<TextScrollComponent>(window, "", menuTheme.SmallText().font, menuTheme.SmallText().color, TextAlignment::Right);
-  mDetailHashIsMatchingValue = std::make_shared<TextComponent>(window, "", mBoldCondensed, menuTheme.SmallText().color, TextAlignment::Left);
-  mDetailText1Label = std::make_shared<TextComponent>(window, "", menuTheme.SmallText().font, menuTheme.SmallText().color, TextAlignment::Left);
+  mDetailSystemLabel = std::make_shared<TextComponent>(window, "", menuTheme.SmallText().font, menuTheme.SmallText().color, ::Alignment::CenterRight);
+  mDetailSystemValue = std::make_shared<TextScrollComponent>(window, "", mBoldCondensed, menuTheme.SmallText().color, ::Alignment::CenterLeft);
+  mDetailCoreLabel = std::make_shared<TextComponent>(window, "", menuTheme.SmallText().font, menuTheme.SmallText().color, ::Alignment::CenterRight);
+  mDetailCoreValue = std::make_shared<TextScrollComponent>(window, "", mBoldCondensed, menuTheme.SmallText().color, ::Alignment::CenterLeft);
+  mDetailPathLabel = std::make_shared<TextComponent>(window, "", menuTheme.SmallText().font, menuTheme.SmallText().color, ::Alignment::CenterRight);
+  mDetailPathValue = std::make_shared<TextScrollComponent>(window, "", mBoldCondensed, menuTheme.SmallText().color, ::Alignment::CenterLeft);
+  mDetailMandatoryLabel = std::make_shared<TextScrollComponent>(window, "", menuTheme.SmallText().font, menuTheme.SmallText().color, ::Alignment::CenterRight);
+  mDetailMandatoryValue = std::make_shared<TextComponent>(window, "", mBoldCondensed, menuTheme.SmallText().color, ::Alignment::CenterLeft);
+  mDetailHashMustMatchLabel = std::make_shared<TextScrollComponent>(window, "", menuTheme.SmallText().font, menuTheme.SmallText().color, ::Alignment::CenterRight);
+  mDetailHashMustMatchValue = std::make_shared<TextComponent>(window, "", mBoldCondensed, menuTheme.SmallText().color, ::Alignment::CenterLeft);
+  mDetailFileFoundLabel = std::make_shared<TextScrollComponent>(window, "", menuTheme.SmallText().font, menuTheme.SmallText().color, ::Alignment::CenterRight);
+  mDetailFileFoundValue = std::make_shared<TextComponent>(window, "", mBoldCondensed, menuTheme.SmallText().color, ::Alignment::CenterLeft);
+  mDetailHashIsMatchingLabel = std::make_shared<TextScrollComponent>(window, "", menuTheme.SmallText().font, menuTheme.SmallText().color, ::Alignment::CenterRight);
+  mDetailHashIsMatchingValue = std::make_shared<TextComponent>(window, "", mBoldCondensed, menuTheme.SmallText().color, ::Alignment::CenterLeft);
+  mDetailText1Label = std::make_shared<TextComponent>(window, "", menuTheme.SmallText().font, menuTheme.SmallText().color, ::Alignment::CenterLeft);
   mDetailText1ValueContainer = std::make_shared<ScrollableContainer>(window);
-  mDetailText1Value = std::make_shared<TextComponent>(window, "", mBoldCondensed, menuTheme.SmallText().color, TextAlignment::Left);
-  mDetailText2Label = std::make_shared<TextScrollComponent>(window, "", menuTheme.SmallText().font, menuTheme.SmallText().color, TextAlignment::Left);
+  mDetailText1Value = std::make_shared<TextComponent>(window, "", mBoldCondensed, menuTheme.SmallText().color, ::Alignment::CenterLeft);
+  mDetailText2Label = std::make_shared<TextScrollComponent>(window, "", menuTheme.SmallText().font, menuTheme.SmallText().color, ::Alignment::CenterLeft);
   mDetailText2ValueContainer = std::make_shared<ScrollableContainer>(window);
-  mDetailText2Value = std::make_shared<TextComponent>(window, "", mBoldCondensed, menuTheme.SmallText().color, TextAlignment::Left);
+  mDetailText2Value = std::make_shared<TextComponent>(window, "", mBoldCondensed, menuTheme.SmallText().color, ::Alignment::CenterLeft);
   mDetailText1ValueContainer->addChild(mDetailText1Value.get());
   mDetailText2ValueContainer->addChild(mDetailText2Value.get());
   mDetailStatusImage = std::make_shared<PictureComponent>(window);
 
-  mDetailBiosOkLabel = std::make_shared<TextComponent>(window, "", menuTheme.SmallText().font, menuTheme.SmallText().color, TextAlignment::Right);
-  mDetailBiosOkValue = std::make_shared<TextComponent>(window, "", mBoldCondensed, menuTheme.SmallText().color, TextAlignment::Left);
-  mDetailBiosUnsafeLabel = std::make_shared<TextComponent>(window, "", menuTheme.SmallText().font, menuTheme.SmallText().color, TextAlignment::Right);
-  mDetailBiosUnsafeValue = std::make_shared<TextComponent>(window, "", mBoldCondensed, menuTheme.SmallText().color, TextAlignment::Left);
-  mDetailBiosKOLabel = std::make_shared<TextComponent>(window, "", menuTheme.SmallText().font, menuTheme.SmallText().color, TextAlignment::Right);
-  mDetailBiosKOValue = std::make_shared<TextComponent>(window, "", mBoldCondensed, menuTheme.SmallText().color, TextAlignment::Left);
-  mDetailBiosMatchingLabel = std::make_shared<TextComponent>(window, "", menuTheme.SmallText().font, menuTheme.SmallText().color, TextAlignment::Right);
-  mDetailBiosMatchingValue = std::make_shared<TextComponent>(window, "", mBoldCondensed, menuTheme.SmallText().color, TextAlignment::Left);
-  mDetailBiosNotMatchingLabel = std::make_shared<TextComponent>(window, "", menuTheme.SmallText().font, menuTheme.SmallText().color, TextAlignment::Right);
-  mDetailBiosNotMatchingValue = std::make_shared<TextComponent>(window, "", mBoldCondensed, menuTheme.SmallText().color, TextAlignment::Left);
-  mDetailBiosNotFoundLabel = std::make_shared<TextComponent>(window, "", menuTheme.SmallText().font, menuTheme.SmallText().color, TextAlignment::Right);
-  mDetailBiosNotFoundValue = std::make_shared<TextComponent>(window, "", mBoldCondensed, menuTheme.SmallText().color, TextAlignment::Left);
+  mDetailBiosOkLabel = std::make_shared<TextComponent>(window, "", menuTheme.SmallText().font, menuTheme.SmallText().color, ::Alignment::CenterRight);
+  mDetailBiosOkValue = std::make_shared<TextComponent>(window, "", mBoldCondensed, menuTheme.SmallText().color, ::Alignment::CenterLeft);
+  mDetailBiosUnsafeLabel = std::make_shared<TextComponent>(window, "", menuTheme.SmallText().font, menuTheme.SmallText().color, ::Alignment::CenterRight);
+  mDetailBiosUnsafeValue = std::make_shared<TextComponent>(window, "", mBoldCondensed, menuTheme.SmallText().color, ::Alignment::CenterLeft);
+  mDetailBiosKOLabel = std::make_shared<TextComponent>(window, "", menuTheme.SmallText().font, menuTheme.SmallText().color, ::Alignment::CenterRight);
+  mDetailBiosKOValue = std::make_shared<TextComponent>(window, "", mBoldCondensed, menuTheme.SmallText().color, ::Alignment::CenterLeft);
+  mDetailBiosMatchingLabel = std::make_shared<TextComponent>(window, "", menuTheme.SmallText().font, menuTheme.SmallText().color, ::Alignment::CenterRight);
+  mDetailBiosMatchingValue = std::make_shared<TextComponent>(window, "", mBoldCondensed, menuTheme.SmallText().color, ::Alignment::CenterLeft);
+  mDetailBiosNotMatchingLabel = std::make_shared<TextComponent>(window, "", menuTheme.SmallText().font, menuTheme.SmallText().color, ::Alignment::CenterRight);
+  mDetailBiosNotMatchingValue = std::make_shared<TextComponent>(window, "", mBoldCondensed, menuTheme.SmallText().color, ::Alignment::CenterLeft);
+  mDetailBiosNotFoundLabel = std::make_shared<TextComponent>(window, "", menuTheme.SmallText().font, menuTheme.SmallText().color, ::Alignment::CenterRight);
+  mDetailBiosNotFoundValue = std::make_shared<TextComponent>(window, "", mBoldCondensed, menuTheme.SmallText().color, ::Alignment::CenterLeft);
 
   mDetailSystemLabel->setUppercase(true);
   mDetailCoreLabel->setUppercase(true);
@@ -197,7 +197,7 @@ GuiBiosScan::GuiBiosScan(WindowManager& window, SystemManager& systemManager)
   mGrid.setEntry(mDetailBiosNotFoundValue, Vector2i(5, 6), false, true, Vector2i(1,1));
 
   // Footer
-  mFooter = std::make_shared<TextScrollComponent>(window, "", menuTheme.Footer().font, menuTheme.Footer().color, TextAlignment::Center);
+  mFooter = std::make_shared<TextScrollComponent>(window, "", menuTheme.Footer().font, menuTheme.Footer().color, ::Alignment::Center);
   mGrid.setEntry(mFooter, Vector2i(1, 13), false, true, Vector2i(5,1) );
 
   // Buttons
@@ -228,20 +228,20 @@ void GuiBiosScan::onSizeChanged()
   mBackground.fitTo(mSize, Vector3f::Zero(), Vector2f(-32, -32));
 
   // Main grid
-  float titlePercent = mTitle->getFont()->getLetterHeight() * 2.6f / mSize.y();
-  float headerPercent = mHeader->getFont()->getLetterHeight() * 2.6f / mSize.y();
-  float footerPercent = mFooter->getFont()->getLetterHeight() * 2.6f / mSize.y();
-  float buttonPercent = (mButtonClose->getFont()->getHeight() * 1.6f) / mSize.y();
+  float titlePercent = mTitle->getFont()->Height() * 2.6f / mSize.y();
+  float headerPercent = mHeader->getFont()->Height() * 2.6f / mSize.y();
+  float footerPercent = mFooter->getFont()->Height() * 2.6f / mSize.y();
+  float buttonPercent = (mButtonClose->getFont()->Height() * 1.6f) / mSize.y();
 
   bool IsLowRes = Renderer::Instance().Is240p();
   float spacerPercent = IsLowRes ? 0.0f : 0.02f;
-  float systemPercent = mDetailSystemLabel->getFont()->getLetterHeight() * 2.6f / mSize.y();
-  float corePercent = mDetailCoreLabel->getFont()->getLetterHeight() * 2.6f / mSize.y();
-  float pathPercent = IsLowRes ? 0.001f : mDetailPathLabel->getFont()->getLetterHeight() * 2.6f / mSize.y();
-  float mandatoryPercent = mDetailMandatoryLabel->getFont()->getLetterHeight() * 2.6f / mSize.y();
-  float filePercent = mDetailFileFoundLabel->getFont()->getLetterHeight() * 2.6f / mSize.y();
-  float remarkPercent = mDetailText1Value->getFont()->getLetterHeight() * 8.6f / mSize.y();
-  float notePercent = IsLowRes ? 0.001f : mDetailText2Label->getFont()->getLetterHeight() * 2.6f / mSize.y();
+  float systemPercent = mDetailSystemLabel->getFont()->Height() * 2.6f / mSize.y();
+  float corePercent = mDetailCoreLabel->getFont()->Height() * 2.6f / mSize.y();
+  float pathPercent = IsLowRes ? 0.001f : mDetailPathLabel->getFont()->Height() * 2.6f / mSize.y();
+  float mandatoryPercent = mDetailMandatoryLabel->getFont()->Height() * 2.6f / mSize.y();
+  float filePercent = mDetailFileFoundLabel->getFont()->Height() * 2.6f / mSize.y();
+  float remarkPercent = mDetailText1Value->getFont()->Height() * 8.6f / mSize.y();
+  float notePercent = IsLowRes ? 0.001f : mDetailText2Label->getFont()->Height() * 2.6f / mSize.y();
   float remainingPercent = 1.0f - (titlePercent + headerPercent + spacerPercent * 3 + systemPercent + corePercent + pathPercent + mandatoryPercent + filePercent + remarkPercent + notePercent + footerPercent + buttonPercent);
   if (remainingPercent < 0.0f) remainingPercent = 0.001f;
 

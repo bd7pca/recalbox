@@ -21,8 +21,6 @@ SliderComponent::SliderComponent(WindowManager&window, float min, float max, flo
   , mOriginColor(0)
   , mKnob(window)
   , mSuffix(suffix)
-  , mTextWidth(0)
-  , mTextHeight(0)
   , mInterface(nullptr)
   , mIdentifier(0)
 {
@@ -38,7 +36,7 @@ SliderComponent::SliderComponent(WindowManager&window, float min, float max, flo
 	mKnob.setImage(menuTheme.Elements().FromType(MenuThemeData::IconElement::Type::Knob));
 	
 	mKnob.setColorShift(mColor);
-	setSize(Renderer::Instance().DisplayWidthAsFloat() * 0.15f, menuTheme.Text().font->getLetterHeight());
+	setSize(Renderer::Instance().DisplayWidthAsFloat() * 0.15f, menuTheme.Text().font->Height());
 }
 
 bool SliderComponent::ProcessInput(const InputCompactEvent& event)
@@ -83,16 +81,25 @@ void SliderComponent::Render(const Transform4x4f& parentTrans)
 
 	// render suffix
   String val(mValue, 0); val.Append(mSuffix);
-  mFont->RenderDirect(val, mSize.x() - mTextWidth, (mSize.y() - mTextHeight) / 2, mColor);
+  String max(mMax, 0); max.Append(mSuffix);
+  Vector2f textSize = mFont->TextSize(max);
+  mFont->DrawText(val, Rectangle(mSize.x() - textSize.x(), 0.f, mSize.x(), mSize.y()), mColor, ::Alignment::CenterRight);
 
-	float width = mSize.x() - mKnob.getSize().x() - (mTextWidth + 4);
+  /*mValueCache = std::shared_ptr<TextCache>(mFont->buildTextCache(val, mSize.x() - textSize.x(), (mSize.y() - textSize.y()) / 2, mColor));
+  mValueCache->metrics.size[0] = textSize.x(); // fudge the width
+	if(mValueCache)
+		mFont->renderTextCache(mValueCache.get());*/
 
 	//render line
+  float width = mSize.x() - mKnob.getSize().x() - (textSize.x() + 4);
 	const float lineWidth = 2;
-
 	Renderer::DrawRectangle(mKnob.getSize().x() / 2, mSize.y() / 2 - lineWidth / 2, width, lineWidth, mColor);
 
 	//render knob
+  mKnob.setResize(0, mSize.y() * 0.7f);
+  float lineLength = mSize.x() - mKnob.getSize().x() - (textSize.x() + 4);
+  float position = mMin >= 0 ? (mValue + mMin) / mMax : (mValue - mMin) / (mMax - mMin);
+  mKnob.setPosition(position * lineLength + mKnob.getSize().x()/2, mSize.y() / 2);
   mKnob.Render(trans);
 	
 	Component::renderChildren(trans);
@@ -134,20 +141,16 @@ void SliderComponent::onSizeChanged()
 
 void SliderComponent::updateSlider()
 {
-	// update suffix
-	if(mFont)
+	// update suffix textcache
+	/*if(mFont)
 	{
 		String max(mMax, 0); max.Append(mSuffix);
 		Vector2f textSize = mFont->sizeText(max);
-    mTextWidth = textSize.x();
-    mTextHeight = textSize.y();
-	}
 
-	// update knob position/size
-	mKnob.setResize(0, mSize.y() * 0.7f);
-	float lineLength = mSize.x() - mKnob.getSize().x() - (mTextWidth + 4);
-	float position = mMin >= 0 ? (mValue + mMin) / mMax : (mValue - mMin) / (mMax - mMin);
-	mKnob.setPosition(position * lineLength + mKnob.getSize().x()/2, mSize.y() / 2);
+		mValueCache = std::shared_ptr<TextCache>(mFont->buildTextCache(val, mSize.x() - textSize.x(), (mSize.y() - textSize.y()) / 2, mColor));
+		mValueCache->metrics.size[0] = textSize.x(); // fudge the width
+	}*/
+
 }
 
 bool SliderComponent::CollectHelpItems(Help& help)

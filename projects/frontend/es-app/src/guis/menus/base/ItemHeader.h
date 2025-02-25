@@ -97,28 +97,26 @@ class ItemHeader : public ItemBase
       (void)selected;
       color = selected ? mSectionTheme.selectedColor : mSectionTheme.color;
       int h = mIsLowRes ? 1 : 2;
-      switch(mSectionTheme.alignment)
+      switch(AlignmentExtractHorizontal(mSectionTheme.alignment))
       {
-        case TextAlignment::Left:
+        case HorizontalAlignment::Left:
         {
-          Renderer::DrawRectangle(mLabelWidth + mGap * 2 + 2, (int)area.CenterY() - h / 2, (int)area.Right() - (mLabelWidth + mGap * 2 + 2), h, color);
-          mSectionTheme.font->RenderDirect(mDisplayableLabel, mGap + 2, 0.f, color, mDataProvider.Spacing());
+          Renderer::DrawRectangle(mLabelWidth + mGap * 2 + 2, (int)area.YCenter() - h / 2, (int)area.Right() - (mLabelWidth + mGap * 2 + 2), h, color);
+          mSectionTheme.font->DrawText(mDisplayableLabel, mGap + 2, area.YCenter(), color, Alignment::CenterLeft);
           break;
         }
-        case TextAlignment::Right:
+        case HorizontalAlignment::Right:
         {
-          Renderer::DrawRectangle(2, (int)area.CenterY() - h / 2, (int)area.Right() - (mLabelWidth + mGap * 2 + 2), h, color);
-          mSectionTheme.font->RenderDirect(mDisplayableLabel, area.Right() - (mLabelWidth + mGap + 2), 0.f, color, mDataProvider.Spacing());
+          Renderer::DrawRectangle(2, (int)area.YCenter() - h / 2, (int)area.Right() - (mLabelWidth + mGap * 2 + 2), h, color);
+          mSectionTheme.font->DrawText(mDisplayableLabel, area.Right() - (mGap + 2), area.YCenter(), color, Alignment::CenterRight);
           break;
         }
-        case TextAlignment::Top:
-        case TextAlignment::Bottom:
-        case TextAlignment::Center:
+        case HorizontalAlignment::Center:
         {
           int lineLength = ((int)area.Right() - mLabelWidth) / 2 - (mGap + 2);
-          Renderer::DrawRectangle(2, (int)area.CenterY() - h / 2, lineLength, h, color);
-          Renderer::DrawRectangle(((int)area.Right() + mLabelWidth) / 2 + mGap, (int)area.CenterY() - h / 2, lineLength, h, color);
-          mSectionTheme.font->RenderDirect(mDisplayableLabel, (int)area.Right() / 2 - mLabelWidth / 2, 0.f, color, mDataProvider.Spacing());
+          Renderer::DrawRectangle(2, (int)area.YCenter() - h / 2, lineLength, h, color);
+          Renderer::DrawRectangle(((int)area.Right() + mLabelWidth) / 2 + mGap, (int)area.YCenter() - h / 2, lineLength, h, color);
+          mSectionTheme.font->DrawText(mDisplayableLabel, area.XCenter(), area.YCenter(), color, Alignment::Center);
           break;
         }
       }
@@ -147,10 +145,10 @@ class ItemHeader : public ItemBase
     //! Update Displayable Label
     void UpdateLabel()
     {
-      mDisplayableLabel = mSectionTheme.alignment == TextAlignment::Left ?
+      mDisplayableLabel = AlignmentExtractHorizontal(mSectionTheme.alignment) == HorizontalAlignment::Left ?
                           String(mLabel).Append(mIsOpened ? "▼ " : "◀ ") :
                           String(mIsOpened ? "▼ " : "◀ ").Append(mLabel);
-      mLabelWidth = (int)mSectionTheme.font->sizeText(mDisplayableLabel).x();
+      mLabelWidth = mSectionTheme.font->TextWidth(mDisplayableLabel);
     }
 
     //! Theme has changed - Force this item to recalibrate

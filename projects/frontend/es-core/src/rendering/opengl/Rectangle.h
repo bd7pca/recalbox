@@ -4,6 +4,7 @@
 #pragma once
 
 #include "utils/math/Vector2f.h"
+#include "utils/math/Vector2i.h"
 #include "utils/math/Misc.h"
 
 class Rectangle
@@ -41,6 +42,14 @@ class Rectangle
     {
     }
 
+    Rectangle(const Vector2i& topleft, const Vector2i& widthheight)
+      : mX((float)topleft.x())
+      , mY((float)topleft.y())
+      , mW((float)widthheight.x())
+      , mH((float)widthheight.y())
+    {
+    }
+
     Rectangle(float x, float y, float width, float height)
       : mX(x)
       , mY(y)
@@ -49,12 +58,12 @@ class Rectangle
     {
     }
 
-    float Left()   const { return mX; }
-    float Top()    const { return mY; }
-    float Right()  const { return mX + mW; }
-    float Bottom() const { return mY + mH; }
-    float Width()  const { return mW; }
-    float Height() const { return mH; }
+    [[nodiscard]] float Left()   const { return mX; }
+    [[nodiscard]] float Top()    const { return mY; }
+    [[nodiscard]] float Right()  const { return mX + mW; }
+    [[nodiscard]] float Bottom() const { return mY + mH; }
+    [[nodiscard]] float Width()  const { return mW; }
+    [[nodiscard]] float Height() const { return mH; }
 
     Rectangle& SetLeft(float x)
     {
@@ -197,26 +206,26 @@ class Rectangle
     Rectangle& MoveLeft(float delta)
     {
       mX += delta;
-      if ((mW -= delta) < 0.0f) mW = 0.0f;
+      if (mW -= delta; mW < 0.0f) mW = 0.0f;
       return *this;
     }
 
     Rectangle& MoveTop(float delta)
     {
       mY += delta;
-      if ((mH -= delta) < 0.0f) mH = 0.0f;
+      if (mH -= delta; mH < 0.0f) mH = 0.0f;
       return *this;
     }
 
     Rectangle& MoveRight(float delta)
     {
-      if ((mW += delta) < 0.0f) mW = 0.0f;
+      if (mW += delta; mW < 0.0f) mW = 0.0f;
       return *this;
     }
 
     Rectangle& MoveBottom(float delta)
     {
-      if ((mH += delta) < 0.0f) mH = 0.0f;
+      if (mH += delta; mH < 0.0f) mH = 0.0f;
       return *this;
     }
 
@@ -257,7 +266,7 @@ class Rectangle
       return *this;
     }
 
-    bool IsIn(float x, float y) const
+    [[nodiscard]] bool IsIn(float x, float y) const
     {
       return x >= mX && x < (mX + mW) && y >= mY && y < (mY + mH);
     }
@@ -302,11 +311,11 @@ class Rectangle
       return *this;
     }
 
-    bool IsValid() const { return mW > 0 && mH > 0; }
+    [[nodiscard]] bool IsValid() const { return mW > 0 && mH > 0; }
 
-    float XCenter() const { return mX + mW / 2.f; }
+    [[nodiscard]] float XCenter() const { return mX + mW / 2.f; }
 
-    float YCenter() const { return mY + mH / 2.f; }
+    [[nodiscard]] float YCenter() const { return mY + mH / 2.f; }
 
   private:
     float mX;

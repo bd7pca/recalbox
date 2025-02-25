@@ -6,6 +6,7 @@
 #include <help/Help.h>
 #include <utils/locale/LocaleHelper.h>
 #include "GuiArcadeVirtualKeyboard.h"
+#include <rendering/fonts/FontManager.h>
 
 const wchar_t* const GuiArcadeVirtualKeyboard::sWheels[sWheelCount] =
 {
@@ -40,10 +41,10 @@ GuiArcadeVirtualKeyboard::GuiArcadeVirtualKeyboard(WindowManager& window, const 
   , mMoveFast(false)
   , mMoveOn(false)
   , mValidateCallback(okCallback)
-  , mWheelFont(Font::get(GetFontSize(sWheelFontRatio), Path(":/vk.ttf")))
-  , mTitleFont(Font::get(GetFontSize(sTitleFontRatio), Path(":/ubuntu_condensed.ttf")))
-  , mTextFont(Font::get(GetFontSize(sTextFontRatio), Path(":/ubuntu_condensed.ttf")))
-  , mSelectedChar(TextureResource::get(Path(":/plaincircle30.png"), false, true, true))
+    mWheelFont(&FontManager::Instance().FromFile(Path(":/vk.ttf"), GetFontSize(sWheelFontRatio))),
+    mTitleFont(&FontManager::Instance().FromFile(Path(":/ubuntu_condensed.ttf"), GetFontSize(sTitleFontRatio))),
+    mTextFont(&FontManager::Instance().FromFile(Path(":/ubuntu_condensed.ttf"), GetFontSize(sTextFontRatio))),
+    mSelectedChar(TextureResource::get(Path(":/plaincircle30.png"), false, true, true))
 {
   ChangeWheel(0);
 
@@ -53,7 +54,7 @@ GuiArcadeVirtualKeyboard::GuiArcadeVirtualKeyboard(WindowManager& window, const 
   float centerX = Renderer::Instance().DisplayWidthAsFloat() / 2.0f;
   float centerY = Renderer::Instance().DisplayHeightAsFloat() / 2.0f;
 
-  float fontHeight  = (float)mTextFont->getMaxHeight();
+  float fontHeight  = (float)mTextFont->Height();
 
   mInnerEditor.x = centerX - (float)ray;
   mInnerEditor.y = centerY - (fontHeight / 2.0f);
@@ -330,8 +331,7 @@ void GuiArcadeVirtualKeyboard::Update(int deltaTime)
 
 void GuiArcadeVirtualKeyboard::RenderEditedString()
 {
-  Font::Glyph& findTheBaseline = mTextFont->Character('g');
-  float baseline = (findTheBaseline.texSize.y() * (float)findTheBaseline.texture->textureSize.y()) - findTheBaseline.bearing.y();
+  float baseline = mTextFont->TopToBaseline();
 
   float offsetX = mInnerEditor.x - mOffsetInPixel;
   float offsetY = mInnerEditor.y + mInnerEditor.h - baseline;
@@ -343,8 +343,7 @@ void GuiArcadeVirtualKeyboard::RenderEditedString()
   for(int i = 0; i < (int)mText.size(); i++)
   {
     unsigned int unicode = mText[i];
-    const Font::Glyph& glyph = mTextFont->Character(unicode);
-    float width = glyph.advance.x();
+    float width = mTextFont->CharWidth(unicode);
 
     // Inside selection?
     if (mCursor <= i && i < mCursor + mSelectionLength)
@@ -355,12 +354,12 @@ void GuiArcadeVirtualKeyboard::RenderEditedString()
     if (i == mCursor)
       Renderer::DrawRectangle(offsetX, mInnerEditor.y, width, mInnerEditor.h, cursorColor);
 
-    mTextFont->renderCharacter(unicode, offsetX + glyph.bearing.x(), offsetY - glyph.bearing.y(), 1.0f, 1.0f, sEditableTextColor);
+    mTextFont->DrawChar(unicode, offsetX, offsetY, sEditableTextColor, ::Alignment::CenterLeft);
     offsetX += width;
   }
   if (mCursor >= (int)mText.size())
   {
-    Renderer::DrawRectangle(offsetX, mInnerEditor.y, mTextFont->Character(32).advance.x(), mInnerEditor.h, cursorColor);
+    Renderer::DrawRectangle(offsetX, mInnerEditor.y, (float)mTextFont->CharWidth(32), mInnerEditor.h, cursorColor);
   }
 }
 
@@ -411,12 +410,12 @@ void GuiArcadeVirtualKeyboard::AdjustCursor(int cursorextend)
 {
   // Get cursor size - Use space char as template for cursor at end of string
   unsigned int unicode = (mCursor < (int)mText.size()) ? mText[mCursor] : 32;
-  float cursorWidth = mTextFont->Character(unicode).advance.x();
+  float cursorWidth = mTextFont->CharWidth(unicode);
 
   // Get current cursor position
   float cursorLeft = 0;
   for(int i = 0; i < mCursor; i++)
-    cursorLeft += mTextFont->Character(mText[i]).advance.x();
+    cursorLeft += mTextFont->CharWidth(mText[i]);
   float cursorRight = cursorLeft + cursorWidth;
 
   // Add extension
@@ -544,24 +543,20 @@ void GuiArcadeVirtualKeyboard::RenderWheelChar(const Wheel& wheel, double center
   float hr = 1.0f * sizeRatio * (float)(sizeratio * sizeratio);
 
   unsigned int unicode = (unsigned char)sWheels[wheel.mIndex][charindex];
-  Font::Glyph& glyph = mWheelFont->Character(unicode);
 
-  float glyphWidth = glyph.texSize.x() * (float)glyph.texture->textureSize.x();
-  float glyphHeight = glyph.texSize.y() * (float)glyph.texture->textureSize.y();
+  FontEffect effect;
+  effect.SetScaling(wr, hr);
 
-  x -= glyphWidth * wr / 2.0f;
-  y -= glyphHeight * hr / 2.0f;
+  mWheelFont->DrawChar(unicode, x - 2, y - 2, alpha, ::Alignment::Center, effect);
+  mWheelFont->DrawChar(unicode, x + 0, y - 2, alpha, ::Alignment::Center, effect);
+  mWheelFont->DrawChar(unicode, x + 2, y - 2, alpha, ::Alignment::Center, effect);
+  mWheelFont->DrawChar(unicode, x + 2, y + 0, alpha, ::Alignment::Center, effect);
+  mWheelFont->DrawChar(unicode, x + 2, y + 2, alpha, ::Alignment::Center, effect);
+  mWheelFont->DrawChar(unicode, x + 0, y + 2, alpha, ::Alignment::Center, effect);
+  mWheelFont->DrawChar(unicode, x - 2, y + 2, alpha, ::Alignment::Center, effect);
+  mWheelFont->DrawChar(unicode, x - 2, y + 0, alpha, ::Alignment::Center, effect);
 
-  mWheelFont->renderCharacter(unicode, x - 2, y - 2, wr, hr, alpha);
-  mWheelFont->renderCharacter(unicode, x + 0, y - 2, wr, hr, alpha);
-  mWheelFont->renderCharacter(unicode, x + 2, y - 2, wr, hr, alpha);
-  mWheelFont->renderCharacter(unicode, x + 2, y + 0, wr, hr, alpha);
-  mWheelFont->renderCharacter(unicode, x + 2, y + 2, wr, hr, alpha);
-  mWheelFont->renderCharacter(unicode, x + 0, y + 2, wr, hr, alpha);
-  mWheelFont->renderCharacter(unicode, x - 2, y + 2, wr, hr, alpha);
-  mWheelFont->renderCharacter(unicode, x - 2, y + 0, wr, hr, alpha);
-
-  mWheelFont->renderCharacter(unicode, x, y, wr, hr, color);
+  mWheelFont->DrawChar(unicode, x, y, color, ::Alignment::Center, effect);
 }
 
 void GuiArcadeVirtualKeyboard::RenderWheel(const Wheel& wheel, double raymultiplier)
@@ -606,17 +601,14 @@ void GuiArcadeVirtualKeyboard::RenderTextBox()
   Renderer::DrawRectangle(mOuterEditor.x, mOuterEditor.y, mOuterEditor.w, mOuterEditor.h, 0x00000080);
 
   // Render title
-  mTitleFont->RenderDirect(mTitle,
-                           mInnerEditor.x,
-                           mOuterEditor.y - mTitleFont->getMaxHeight() * 1.2f,
-                           sTitleTextColor, true);
+  mTitleFont->DrawText(mTitle, mInnerEditor.x, mOuterEditor.y - mTitleFont->Height() * 1.2f, sTitleTextColor, ::Alignment::TopLeft);
 
   // Clip text display
-  Renderer::Instance().PushClippingRect(Vector2i((int)mInnerEditor.x, (int)mInnerEditor.y), Vector2i((int)mInnerEditor.w, (int)mInnerEditor.h));
+  Renderer::Instance().Clip(::Rectangle(mInnerEditor.x, mInnerEditor.y, mInnerEditor.w, mInnerEditor.h));
   // Render text
   RenderEditedString();
   // Pop clip
-  Renderer::Instance().PopClippingRect();
+  Renderer::Instance().Unclip();
 }
 
 void GuiArcadeVirtualKeyboard::Render(const Transform4x4f& parentTrans)

@@ -1,22 +1,22 @@
 #pragma once
 
 #include <themes/ThemeData.h>
-#include <resources/Font.h>
 #include "utils/cplusplus/INoCopy.h"
+#include "rendering/fonts/Font.h"
 
 class MenuThemeData : private INoCopy
 {
   public:
     struct MenuElement
     {
-      TextAlignment alignment = TextAlignment::Left;
+      Alignment alignment = Alignment::CenterLeft;
       unsigned int color = 0xFFFFFFFF;
       unsigned int selectedColor = 0x808080FF;
       unsigned int selectorColor = 0xC0C0C0FF;
       unsigned int separatorColor = 0x404040FF;
       Path path;
       Path fadePath;
-      std::shared_ptr<Font> font;
+      NewFont* font;
     };
 
     struct MenuSize

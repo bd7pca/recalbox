@@ -272,7 +272,7 @@ class ItemSlider : public ItemBase
       Renderer::DrawRectangle(barStart, (int)area.CenterY() - 1, barSize, 2, color);
       int offset = (int)(((mValue - mMinimum) / (mMaximum - mMinimum)) * (float)barSize);
       Renderer::DrawTexture(*mKnob, barStart + offset - (mKnobWidth / 2), (int)area.CenterY() - mKnobHeight / 2, mKnobWidth, mKnobHeight, true, color);
-      mTheme.Text().font->RenderDirect(String(mValue, 0).Append(mSuffix), area.Right() - (mDataProvider.Margin() + (float)mTextSize), area.Top(), color, mDataProvider.Spacing());
+      mTheme.Text().font->DrawText(String(mValue, 0).Append(mSuffix), Rectangle(Math::round(area.Right() - (mDataProvider.Margin() + mTextSize)), area.Top(), mDataProvider.Margin() + mTextSize, area.Height()), color, Alignment::Center);
     }
 
     /*!

@@ -8,6 +8,7 @@
 #include <views/ViewController.h>
 #include <audio/AudioManager.h>
 #include "utils/locale/LocaleHelper.h"
+#include <rendering/fonts/FontManager.h>
 
 GameClipContainer::GameClipContainer(WindowManager& window)
   : Gui(window)
@@ -173,13 +174,13 @@ void GameClipContainer::initComponents()
   mImage.setDefaultZIndex(40);
   mImage.setThemeDisabled(false);
 
-  mGameName.setFont(Font::get(FONT_SIZE_MEDIUM));
+  mGameName.setFont(&FontManager::Instance().FromDefault(FONT_SIZE_MEDIUM));
   mGameName.setPosition(mSize.x() * 0.97f, mSize.y() * 0.91f);
   mGameName.setOrigin(1, 1);
   mGameName.setSize(mSize.x() * 0.6f, mSize.y() * 0.03f);
   mGameName.setZIndex(50);
   mGameName.setDefaultZIndex(50);
-  mGameName.setHorizontalAlignment(TextAlignment::Right);
+  mGameName.setHorizontalAlignment(::HorizontalAlignment::Right);
   mGameName.setColor(0xFFFFFFFF);
   mGameName.setThemeDisabled(false);
 
@@ -198,8 +199,8 @@ void GameClipContainer::initComponents()
   mSystemName.setSize(mSize.x() * 0.7f, mSize.y() * 0.03f);
   mSystemName.setZIndex(50);
   mSystemName.setDefaultZIndex(50);
-  mSystemName.setHorizontalAlignment(TextAlignment::Right);
-  mSystemName.setFont(Font::get(FONT_SIZE_SMALL));
+  mSystemName.setHorizontalAlignment(::HorizontalAlignment::Right);
+  mSystemName.setFont(&FontManager::Instance().FromDefault(FONT_SIZE_SMALL));
   mSystemName.setColor(0xFFFFFFFF);
   mSystemName.setThemeDisabled(false);
 
@@ -209,8 +210,8 @@ void GameClipContainer::initComponents()
   mReleaseDate.setZIndex(50);
   mReleaseDate.setDefaultZIndex(50);
   mReleaseDate.setOrigin(1, 1);
-  mReleaseDate.setHorizontalAlignment(TextAlignment::Right);
-  mReleaseDate.setFont(Font::get(FONT_SIZE_SMALL));
+  mReleaseDate.setHorizontalAlignment(::HorizontalAlignment::Right);
+  mReleaseDate.setFont(&FontManager::Instance().FromDefault(FONT_SIZE_SMALL));
   mReleaseDate.setColor(0xFFFFFFFF);
   mReleaseDate.setDisplayMode(DateTimeComponent::Display::Year);
   mReleaseDate.setThemeDisabled(false);
@@ -222,7 +223,7 @@ void GameClipContainer::initMDLabels()
 
   for (auto& textLabel : labels)
   {
-    textLabel->setFont(Font::get(FONT_SIZE_SMALL));
+    textLabel->setFont(&FontManager::Instance().FromDefault(FONT_SIZE_SMALL));
     textLabel->setThemeDisabled(true);
     textLabel->setDefaultZIndex(50);
   }
@@ -233,8 +234,8 @@ void GameClipContainer::initMDValues()
   std::vector<TextComponent*> labels = getMDLabels();
   std::vector<ThemableComponent*> values = getMDValues();
 
-  std::shared_ptr<Font> defaultFont = Font::get(FONT_SIZE_SMALL);
-  mRating.setSize(defaultFont->getHeight() * 5.0f, defaultFont->getHeight());
+  NewFont* defaultFont = &FontManager::Instance().FromDefault(FONT_SIZE_SMALL);
+  mRating.setSize(defaultFont->Height() * 5.0f, defaultFont->Height());
   mDeveloper.setFont(defaultFont);
   mPublisher.setFont(defaultFont);
   mGenre.setFont(defaultFont);

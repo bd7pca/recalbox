@@ -5,6 +5,7 @@
 #include "utils/locale/LocaleHelper.h"
 #include "themes/MenuThemeData.h"
 #include <themes/ThemeManager.h>
+#include <rendering/fonts/FontManager.h>
 
 DateTimeComponent::DateTimeComponent(WindowManager&window, Display dispMode)
   : ThemableComponent(window)
@@ -14,7 +15,7 @@ DateTimeComponent::DateTimeComponent(WindowManager&window, Display dispMode)
   , mRelativeUpdateAccumulator(0)
   , mColor(0x777777FF)
   , mOriginColor(0)
-  , mFont(Font::get(FONT_SIZE_SMALL, Path(FONT_PATH_LIGHT)))
+  , mFont(&FontManager::Instance().FromFile(Path(FONT_PATH_LIGHT), FONT_SIZE_SMALL))
   , mUppercase(false)
   , mAutoSize(true)
 {
@@ -123,19 +124,11 @@ void DateTimeComponent::Render(const Transform4x4f& parentTrans)
   if(mThemeDisabled) return;
 
 	Transform4x4f trans = parentTrans * getTransform();
-
-  // vertically center
-  Vector3f off(0, (mSize.y() - mFont->getMaxHeight()) / 2, 0);
-  trans.translate(off);
-  trans.round();
-
   Renderer::SetMatrix(trans);
-
-  std::shared_ptr<Font> font = getFont();
 
   Display mode = getCurrentDisplayMode();
   const String dispString = mUppercase ? getDisplayString(mode).UpperCase() : getDisplayString(mode);
-  font->RenderDirect(dispString, 0, 0, (mColor & 0xFFFFFF00) | getOpacity(), mSize.x(), mHorizontalAlignment);
+  mFont->DrawText(dispString, Rectangle(0.f, 0.f, mSize.x(), mSize.y()), mColor, AlignmentMergeVerticalAndHorizontal(::VerticalAlignment::Center, mHorizontalAlignment));
 
   if(mEditing)
   {
@@ -212,14 +205,6 @@ String DateTimeComponent::getDisplayString(Display mode) const
 	return "???";
 }
 
-std::shared_ptr<Font> DateTimeComponent::getFont() const
-{
-	if(mFont)
-		return mFont;
-
-	return Font::get(FONT_SIZE_MEDIUM);
-}
-
 void DateTimeComponent::updateTextCache()
 {
 	mFlag = !mFlag;
@@ -228,7 +213,7 @@ void DateTimeComponent::updateTextCache()
   const String dispString = mUppercase ? getDisplayString(mode).UpperCase() : getDisplayString(mode);
 	if(mAutoSize)
 	{
-		mSize = mFont->sizeText(dispString);
+		mSize = mFont->TextSize(dispString);
 
 		//mAutoSize = false;
 		if(getParent() != nullptr)
@@ -243,19 +228,19 @@ void DateTimeComponent::updateTextCache()
 
 	//month
 	Vector2f start(0, 0);
-	Vector2f end = mFont->sizeText(dispString.SubString(0, 2));
+	Vector2f end = mFont->TextSize(dispString.SubString(0, 2));
 	Vector2f diff = end - start;
 	mCursorBoxes.push_back(Vector4f(start[0], start[1], diff[0], diff[1]));
 
 	//day
-	start[0] = mFont->sizeText(dispString.SubString(0, 3)).x();
-	end = mFont->sizeText(dispString.SubString(0, 5));
+	start[0] = mFont->TextSize(dispString.SubString(0, 3)).x();
+	end = mFont->TextSize(dispString.SubString(0, 5));
 	diff = end - start;
 	mCursorBoxes.push_back(Vector4f(start[0], start[1], diff[0], diff[1]));
 
 	//year
-	start[0] = mFont->sizeText(dispString.SubString(0, 6)).x();
-	end = mFont->sizeText(dispString.SubString(0, 10));
+	start[0] = mFont->TextSize(dispString.SubString(0, 6)).x();
+	end = mFont->TextSize(dispString.SubString(0, 10));
 	diff = end - start;
 	mCursorBoxes.push_back(Vector4f(start[0], start[1], diff[0], diff[1]));
 
@@ -267,13 +252,13 @@ void DateTimeComponent::setColor(unsigned int color)
 	mColor = color;
 }
 
-void DateTimeComponent::setFont(const std::shared_ptr<Font>& font)
+void DateTimeComponent::setFont(NewFont* font)
 {
 	mFont = font;
 	updateTextCache();
 }
 
-void DateTimeComponent::setHorizontalAlignment(TextAlignment align)
+void DateTimeComponent::setHorizontalAlignment(::HorizontalAlignment align)
 {
 	mHorizontalAlignment = align;
 	updateTextCache();
@@ -324,16 +309,16 @@ void DateTimeComponent::OnApplyThemeElement(const ThemeElement& element, ThemePr
     if (element.HasProperty(ThemePropertyName::Alignment))
     {
       String str = element.AsString(ThemePropertyName::Alignment);
-      if (str == "left") setHorizontalAlignment(TextAlignment::Left);
-      else if (str == "center") setHorizontalAlignment(TextAlignment::Center);
-      else if (str == "right") setHorizontalAlignment(TextAlignment::Right);
+      if (str == "left") setHorizontalAlignment(::HorizontalAlignment::Left);
+      else if (str == "center") setHorizontalAlignment(::HorizontalAlignment::Center);
+      else if (str == "right") setHorizontalAlignment(::HorizontalAlignment::Right);
       else
       { LOG(LogError) << "[DateTimeComponent] Unknown text alignment string: " << str; }
     }
-    else setHorizontalAlignment(TextAlignment::Left);
+    else setHorizontalAlignment(::HorizontalAlignment::Left);
   }
 	if (hasFlag(properties, ThemePropertyCategory::ForceUppercase))
 		setUppercase(element.HasProperty(ThemePropertyName::ForceUppercase) && element.AsBool(ThemePropertyName::ForceUppercase));
 
-	setFont(Font::getFromTheme(element, properties, mFont));
+	setFont(&FontManager::Instance().FromTheme(element, properties, mFont));
 }

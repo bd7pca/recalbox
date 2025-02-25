@@ -8,6 +8,7 @@
 #include "Options.h"
 #include "rendering/opengl/Rectangle.h"
 #include <RecalboxConf.h>
+#include <rendering/fonts/Font.h>
 
 class FpsOSD : public BaseOSD
 {
@@ -59,7 +60,7 @@ class FpsOSD : public BaseOSD
     //! Options
     const Options& mOptions;
     //! FPS Font
-    std::shared_ptr<Font> mFPSFont;
+    NewFont* mFPSFont;
     //! FPS rectangle
     Rectangle mFPSArea;
     //! Frame timings start

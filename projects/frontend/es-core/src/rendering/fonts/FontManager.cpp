@@ -63,15 +63,15 @@ NewFont& FontManager::FromTemplate(const Path& fontFile, FontTemplate font, floa
            FromFile(properties.GetPath(), properties.HeightFactor() * factor);
   }
 
-  FontProperties properties(fontFile, 0.035);
+  FontProperties properties(fontFile, 0.035f);
   switch(font)
   {
-    case FontTemplate::Tiny:       properties = FontProperties(fontFile, 0.025); break;
+    case FontTemplate::Tiny:       properties = FontProperties(fontFile, 0.025f); break;
     case FontTemplate::Small:      break;
-    case FontTemplate::Medium:     properties = FontProperties(fontFile, 0.045); break;
-    case FontTemplate::Large:      properties = FontProperties(fontFile, 0.065); break;
-    case FontTemplate::Huge:       properties = FontProperties(fontFile, 0.085); break;
-    case FontTemplate::SmallFixed: properties = FontProperties(Path(sFixedFont), 0.035); break;
+    case FontTemplate::Medium:     properties = FontProperties(fontFile, 0.045f); break;
+    case FontTemplate::Large:      properties = FontProperties(fontFile, 0.065f); break;
+    case FontTemplate::Huge:       properties = FontProperties(fontFile, 0.085f); break;
+    case FontTemplate::SmallFixed: properties = FontProperties(Path(sFixedFont), 0.035f); break;
   }
   return fontFile.IsEmpty() ? FromDefault(properties.HeightFactor() * factor) :
          FromFile(properties.GetPath(), properties.HeightFactor() * factor);
@@ -91,6 +91,7 @@ NewFont& FontManager::FromFile(const Path& fontFile, float heightInScreenRatio)
     return **font;
 
   // Create & store new font
+  heightInPixel = Math::round(heightInPixel);
   NewFont* newFont = fontFile.IsEmpty() ? new NewFont(*this, heightInPixel) : new NewFont(*this, fontFile, heightInPixel);
   mFontCollection[fontIdentifier] = newFont;
   LOG(LogDebug) << "[Font] Created font " << fontFile.ToString() << ':' << heightInPixel;
@@ -143,3 +144,32 @@ void FontManager::ClearFontCaches()
     font.second->ClearCaches();
 }
 
+#include <themes/ThemeElement.h>
+#include <themes/PropertyCategories.h>
+
+NewFont& FontManager::FromTheme(const ThemeElement& elem, ThemePropertyCategory properties, NewFont* orig)
+{
+  if (!hasFlags(properties, ThemePropertyCategory::FontPath, ThemePropertyCategory::FontSize))
+    return *orig;
+
+  float size = (orig ? orig->RequestedHeight() : FONT_SIZE_MEDIUM);
+  Path path = (orig ? orig->GetPath() : Path::Empty);
+
+  if (hasFlag(properties, ThemePropertyCategory::FontSize) && elem.HasProperty(ThemePropertyName::FontSize))
+  {
+    size = elem.AsFloat(ThemePropertyName::FontSize);
+    if (size >= 1.f)
+    {
+      // As the size is given as an integer as the 240p size reference, we use it as absolute size.
+      // and then we adapt to the screen height (x1 up to 288p, x2 up to 576, ....)
+      size *= Math::ceil(Renderer::Instance().IsRotatedSide() ? Renderer::Instance().DisplayWidthAsFloat() / 288 : Renderer::Instance().DisplayHeightAsFloat() / 288);
+    }
+  }
+  if (hasFlag(properties, ThemePropertyCategory::FontPath) && elem.HasProperty(ThemePropertyName::FontPath))
+    path = Path(elem.AsString(ThemePropertyName::FontPath));
+
+  if (size >= 1.f)
+    size /= Math::min(Renderer::Instance().DisplayWidthAsFloat(), Renderer::Instance().DisplayHeightAsFloat());
+
+  return FromFile(path, size);
+}

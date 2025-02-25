@@ -12,10 +12,10 @@
 #include <proc/readproc.h>
 
 TextureManager::TextureManager()
-  : StaticLifeCycleControler<TextureManager>("TextureManager"),
-    mPool(this, "Texture", true),
-    mTexturesCache(128),
-    mTextures(128)
+  : StaticLifeCycleControler<TextureManager>("TextureManager")
+  , mPool(this, "Texture", true)
+  , mTexturesCache(128)
+  , mTextures()
 {
   // Run the thread pool for texture loading
   mPool.Run(-1, true);
@@ -50,12 +50,12 @@ bool TextureManager::UnloadTheOldest(bool cpu)
     if (cpu)
     {
       // CPU Loop
-      for (auto& texture : mTextures)
-        if (texture.second->LastUse() < oldest)
-          if (texture.second->CPUConsummed() > 0)
+      for (TextureHolder* texture : mTextures)
+        if (texture->LastUse() < oldest)
+          if (texture->CPUConsummed() > 0)
           {
-            oldest = texture.second->LastUse();
-            oldestTexture = texture.second;
+            oldest = texture->LastUse();
+            oldestTexture = texture;
             //LOG(LogDebug) << "Candidate: " << oldest << " - " << oldestTexture->CPUConsummed()
             //              << " - " << oldestTexture->FilePath().ToString();
           }
@@ -63,12 +63,12 @@ bool TextureManager::UnloadTheOldest(bool cpu)
     else
     {
       // GPU Loop
-      for (auto& texture : mTextures)
-        if (texture.second->LastUse() < oldest)
-          if (texture.second->GPUConsummed() > 0)
+      for (TextureHolder* texture : mTextures)
+        if (texture->LastUse() < oldest)
+          if (texture->GPUConsummed() > 0)
           {
-            oldest = texture.second->LastUse();
-            oldestTexture = texture.second;
+            oldest = texture->LastUse();
+            oldestTexture = texture;
             //LOG(LogDebug) << "Candidate: " << oldest << " - " << oldestTexture->GPUConsummed()
             //              << " - " << oldestTexture->FilePath().ToString();
           }
@@ -92,9 +92,9 @@ bool TextureManager::UnloadTheOldest(bool cpu)
 
 RenderingError TextureManager::ThreadPoolRunJob(Texture& feed)
 {
-  //#ifdef DEBUG
+  #ifdef DEBUG
   ShowStatistics();
-  //#endif
+  #endif
 
   //if (mTextures.size() > 10)
   //  UnloadTheOldest(false);
@@ -128,9 +128,9 @@ RenderingError TextureManager::ThreadPoolRunJob(Texture& feed)
         case RenderingError::NoResource: return RenderingError::NoResource;
       }
 
-      //#ifdef DEBUG
+      #ifdef DEBUG
       ShowStatistics();
-      //#endif
+      #endif
     }
 
   // Already loaded or in loading process
@@ -172,15 +172,15 @@ Texture TextureManager::Create(const Path& path, int targetWidth, int targetHeig
 void TextureManager::FreeAllCPUResources()
 {
   Mutex::AutoLock lock(mMutexStorage);
-  for (auto& texture : mTextures)
-    texture.second->FreeCPUCaches();
+  for (TextureHolder* texture : mTextures)
+    texture->FreeCPUCaches();
 }
 
 void TextureManager::FreeAllGPUResources()
 {
   Mutex::AutoLock lock(mMutexStorage);
-  for (auto& texture : mTextures)
-    texture.second->AsIUnloadable().Unload();
+  for (TextureHolder* texture : mTextures)
+    texture->AsIUnloadable().Unload();
 }
 
 void TextureManager::FreeAllResources()
@@ -217,15 +217,14 @@ void TextureManager::ShowStatistics()
       if (!texture.second.Valid())
         countInvalid++;
 
-    for (auto texture : mTextures)
+    for (TextureHolder* texture : mTextures)
     {
-      TextureHolder* t = texture.second;
-      countLoaded   += t->Status() == TextureHolder::Status::Loaded   ? 1 : 0;
-      countUnloaded += t->Status() == TextureHolder::Status::Unloaded ? 1 : 0;
-      countLoading  += t->Status() == TextureHolder::Status::Loading  ? 1 : 0;
-      countSVG      += t->IsSVG() ? 1 : 0;
-      estimatedCPUMemory += t->CPUConsummed();
-      estimatedGPUMemory += t->GPUConsummed();
+      countLoaded   += texture->Status() == TextureHolder::Status::Loaded   ? 1 : 0;
+      countUnloaded += texture->Status() == TextureHolder::Status::Unloaded ? 1 : 0;
+      countLoading  += texture->Status() == TextureHolder::Status::Loading  ? 1 : 0;
+      countSVG      += texture->IsSVG() ? 1 : 0;
+      estimatedCPUMemory += texture->CPUConsummed();
+      estimatedGPUMemory += texture->GPUConsummed();
     }
   }
   LOG(LogInfo) << "[Texture Statistics] Total: " << mTextures.size()
@@ -240,7 +239,7 @@ void TextureManager::TextureHolderCreated(TextureHolder* newTexture)
 {
   // Critical section: Read/write maps
   Mutex::AutoLock lock(mMutexStorage);
-  mTextures[newTexture] = newTexture;
+  mTextures.insert(newTexture);
 }
 
 void TextureManager::TextureHolderDestroyed(TextureHolder* textureDestroyed)
@@ -255,8 +254,8 @@ long long TextureManager::TotalCPUMemory()
   long long result = 0;
   // Critical section: Read/write maps
   Mutex::AutoLock lock(mMutexStorage);
-  for (auto texture : mTextures)
-    result += texture.second->CPUConsummed();
+  for (TextureHolder* texture : mTextures)
+    result += texture->CPUConsummed();
   return result;
 }
 
@@ -265,8 +264,8 @@ long long TextureManager::TotalGPUMemory()
   long long result = 0;
   // Critical section: Read/write maps
   Mutex::AutoLock lock(mMutexStorage);
-  for (auto texture : mTextures)
-    result += texture.second->GPUConsummed();
+  for (TextureHolder* texture : mTextures)
+    result += texture->GPUConsummed();
   return result;
 }
 

@@ -2,9 +2,9 @@
 
 #include "components/base/Component.h"
 #include <functional>
-#include "resources/Font.h"
 #include "components/NinePatchComponent.h"
 #include <utils/String.h>
+#include <rendering/fonts/Font.h>
 
 class ButtonComponent : public Component
 {
@@ -39,10 +39,10 @@ public:
   bool CollectHelpItems(Help& help) override;
 
   //! Get font
-  [[nodiscard]] std::shared_ptr<Font> getFont() const { return mFont; }
+  [[nodiscard]] NewFont* getFont() const { return mFont; }
 
 private:
-	std::shared_ptr<Font> mFont;
+	NewFont* mFont;
 	std::function<void()> mPressedFunc;
 
 	bool mFocused;

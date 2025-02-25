@@ -2,14 +2,14 @@
 
 #include "components/base/Component.h"
 #include <functional>
-#include "resources/Font.h"
 #include "components/NinePatchComponent.h"
 #include <utils/String.h>
+#include <rendering/fonts/Font.h>
 
 class ProgressBarComponent : public Component
 {
   private:
-    std::shared_ptr<Font> mFont;
+    NewFont* mFont;
 
     long long mMaxValue;
     long long mCurrentValue;

@@ -87,15 +87,14 @@ GuiScraperRun::GuiScraperRun(WindowManager& window, SystemManager& systemManager
   addChild(&mGrid);
 
   mIsProcessing = true;
-
   // set up grid
-  mTitle = std::make_shared<TextComponent>(mWindow, _("SCRAPING IN PROGRESS"), lowResolution ? menuTheme.Text().font : menuTheme.Title().font, menuTheme.Title().color, TextAlignment::Center);
+  mTitle = std::make_shared<TextComponent>(mWindow, _("SCRAPING IN PROGRESS"), lowResolution ? menuTheme.Text().font : menuTheme.Title().font, menuTheme.Title().color, ::Alignment::Center);
   mGrid.setEntry(mTitle, Vector2i(0, 0), false, true);
 
-  mSystem = std::make_shared<TextComponent>(mWindow, _("SYSTEM"), menuTheme.Text().font, menuTheme.Text().color, TextAlignment::Center);
+  mSystem = std::make_shared<TextComponent>(mWindow, _("SYSTEM"), menuTheme.Text().font, menuTheme.Text().color, ::Alignment::Center);
   mGrid.setEntry(mSystem, Vector2i(0, 1), false, true);
 
-  mSubtitle = std::make_shared<TextComponent>(mWindow, "", menuTheme.Footer().font, menuTheme.Footer().color, TextAlignment::Center);
+  mSubtitle = std::make_shared<TextComponent>(mWindow, "", menuTheme.Footer().font, menuTheme.Footer().color, ::Alignment::Center);
   mGrid.setEntry(mSubtitle, Vector2i(0, 2), false, true);
 
   mSearchComp = std::make_shared<ScraperSearchComponent>(mWindow,lowResolution);
@@ -113,11 +112,11 @@ GuiScraperRun::GuiScraperRun(WindowManager& window, SystemManager& systemManager
   mProgressGrid->setRowHeightPerc(1, 0.6f);
   mProgressGrid->setRowHeightPerc(2, 0.2f);
 
-  mTiming = std::make_shared<TextComponent>(mWindow, "", menuTheme.Footer().font, menuTheme.Text().color, TextAlignment::Center);
+  mTiming = std::make_shared<TextComponent>(mWindow, "", menuTheme.Footer().font, menuTheme.Text().color, ::Alignment::Center);
   mGrid.setEntry(mTiming, Vector2i(0, 5), false, true);
 
 
-  mDatabaseMessage = std::make_shared<TextComponent>(mWindow, "", menuTheme.Footer().font, menuTheme.Footer().color, TextAlignment::Center);
+  mDatabaseMessage = std::make_shared<TextComponent>(mWindow, "", menuTheme.Footer().font, menuTheme.Footer().color, ::Alignment::Center);
   if(!lowResolution)
     mGrid.setEntry(mDatabaseMessage, Vector2i(0, 6), false, true);
 
@@ -132,8 +131,8 @@ GuiScraperRun::GuiScraperRun(WindowManager& window, SystemManager& systemManager
   setSize(Renderer::Instance().DisplayWidthAsFloat() * 0.95f, Renderer::Instance().DisplayHeightAsFloat() * (lowResolution ? 0.78f : 0.849f));
   setPosition((Renderer::Instance().DisplayWidthAsFloat() - mSize.x()) / 2, (Renderer::Instance().DisplayHeightAsFloat() - mSize.y()) / 2);
 
-  // Final report component
-  mFinalReport = std::make_shared<TextComponent>(mWindow, _("subtitle text"), menuTheme.Footer().font, menuTheme.Text().color, TextAlignment::Center);
+	// Final report component
+  mFinalReport = std::make_shared<TextComponent>(mWindow, _("subtitle text"), menuTheme.Footer().font, menuTheme.Text().color, ::Alignment::Center);
 
   // Scripts
   NotificationManager::Instance().Notify(Notification::ScrapStart);
@@ -159,12 +158,12 @@ void GuiScraperRun::onSizeChanged()
 {
 	mBackground.fitTo(mSize, Vector3f::Zero(), Vector2f(-32, -32));
 
-	mGrid.setRowHeightPerc(0, mTitle->getFont()->getLetterHeight() * 2.0f / mSize.y(), false);
-	mGrid.setRowHeightPerc(1, (mSystem->getFont()->getLetterHeight() + 2.0f) / mSize.y(), false);
-	mGrid.setRowHeightPerc(2, mSubtitle->getFont()->getHeight() * 1.75f / mSize.y(), false);
+	mGrid.setRowHeightPerc(0, mTitle->getFont()->Height() * 2.0f / mSize.y(), false);
+	mGrid.setRowHeightPerc(1, (mSystem->getFont()->Height() + 2.0f) / mSize.y(), false);
+	mGrid.setRowHeightPerc(2, mSubtitle->getFont()->Height() * 1.75f / mSize.y(), false);
   mGrid.setRowHeightPerc(4, 0.04f, false);
-  mGrid.setRowHeightPerc(5, mTiming->getFont()->getHeight() * 1.5f / mSize.y(), false);
-  mGrid.setRowHeightPerc(6, mDatabaseMessage->getFont()->getHeight() * 1.5f / mSize.y(), false);
+  mGrid.setRowHeightPerc(5, mTiming->getFont()->Height() * 1.5f / mSize.y(), false);
+  mGrid.setRowHeightPerc(6, mDatabaseMessage->getFont()->Height() * 1.5f / mSize.y(), false);
   mGrid.setRowHeightPerc(7, mButtonGrid->getSize().y() / mSize.y(), false);
 	mGrid.setSize(mSize);
 }

@@ -15,7 +15,7 @@
 #define BUTTON_GRID_VERT_PADDING Renderer::Instance().DisplayHeightAsFloat() * 0.025f
 #define BUTTON_GRID_HORIZ_PADDING 10
 
-#define TITLE_HEIGHT (mTitle->getFont()->getLetterHeight() + TITLE_VERT_PADDING)
+#define TITLE_HEIGHT (mTitle->getFont()->Height() + TITLE_VERT_PADDING)
 
 GuiUpdateRecalbox::GuiUpdateRecalbox(WindowManager& window, const String& tarUrl, const String& imageUrl, const String& sha1Url, const String& newVersion)
   : Gui(window)
@@ -42,13 +42,13 @@ GuiUpdateRecalbox::GuiUpdateRecalbox(WindowManager& window, const String& tarUrl
   const float width = Renderer::Instance().DisplayWidthAsFloat() * (Renderer::Instance().Is480pOrLower() ? 0.8f : 0.6f);
 
   // Title
-  mTitle = std::make_shared<TextComponent>(mWindow, _("DOWNLOADING UPDATE..."), menuTheme.Title().font, menuTheme.Title().color, TextAlignment::Center);
+  mTitle = std::make_shared<TextComponent>(mWindow, _("DOWNLOADING UPDATE..."), menuTheme.Title().font, menuTheme.Title().color, ::Alignment::Center);
   mGrid.setEntry(mTitle, Vector2i(1, 0), false, false, Vector2i(1,1) );
 
   // Text
   String text = _("We're downloading Recalbox version %s!\n\nOnce the download is complete, Recalbox will reboot and start installing the new version.\nTypical installations take about 5-10mn. DO NOT reboot or power off Recalbox until the installation is complete.")
                      .Replace("%s", newVersion);
-  mText = std::make_shared<TextComponent>(mWindow, text, menuTheme.SmallText().font, menuTheme.SmallText().color, TextAlignment::Left);
+  mText = std::make_shared<TextComponent>(mWindow, text, menuTheme.SmallText().font, menuTheme.SmallText().color, ::Alignment::CenterLeft);
   mGrid.setEntry(mText, Vector2i(1, 1), false, false, Vector2i(1,1) );
 
   // Progress bar
@@ -56,7 +56,7 @@ GuiUpdateRecalbox::GuiUpdateRecalbox(WindowManager& window, const String& tarUrl
   mGrid.setEntry(mBar, Vector2i(1, 2), false, true, Vector2i(1,1) );
 
   // ETA
-  mEta = std::make_shared<TextComponent>(mWindow, _("START DOWNLOADING..."), menuTheme.SmallText().font, menuTheme.SmallText().color, TextAlignment::Left);
+  mEta = std::make_shared<TextComponent>(mWindow, _("START DOWNLOADING..."), menuTheme.SmallText().font, menuTheme.SmallText().color, ::Alignment::CenterLeft);
   mGrid.setEntry(mEta, Vector2i(1, 3), false, false, Vector2i(1,1) );
 
   // Background
@@ -70,9 +70,9 @@ GuiUpdateRecalbox::GuiUpdateRecalbox(WindowManager& window, const String& tarUrl
   mGrid.setColWidthPerc(2, 0.02f);
 
   // Set grid size
-  float titlePercent = (mTitle->getFont()->getLetterHeight() * 2.6f) / height;
+  float titlePercent = (mTitle->getFont()->Height() * 2.6f) / height;
   float pbPercent = 0.08f;
-  float etaPercent = (mEta->getFont()->getLetterHeight() * 3.6f) / height;
+  float etaPercent = (mEta->getFont()->Height() * 3.6f) / height;
   float textPercent = 1.0f - (titlePercent + pbPercent + etaPercent);
   constexpr float mainColWidth = 0.96f;
   constexpr float marginWidth = (1.0f - mainColWidth) / 2;

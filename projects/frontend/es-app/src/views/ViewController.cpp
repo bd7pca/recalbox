@@ -812,7 +812,7 @@ void ViewController::LaunchActually(const EmulatorData& emulator)
     // Build text
     String text = _("It seems that your game didn't start at all!\n\nIt's most likely due to either:\n- bad rom\n- missing/bad mandatory bios files\n- missing/bad optional BIOS files (but required for this very game)");
     // Show the dialog box
-    Gui* gui = new GuiMsgBox(mWindow, text, _("OK"), TextAlignment::Left);
+    Gui* gui = new GuiMsgBox(mWindow, text, _("OK"), ::Alignment::CenterLeft);
     mWindow.pushGui(gui);
   }
 

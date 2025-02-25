@@ -153,7 +153,7 @@ void DetailedGameListView::Initialize()
   mDescContainer.setDefaultZIndex(40);
   addChild(&mDescContainer);
 
-  mDescription.setFont(Font::get(FONT_SIZE_SMALL));
+  mDescription.setFont(&FontManager::Instance().FromDefault(FONT_SIZE_SMALL));
   mDescription.setSize(mDescContainer.getSize().x(), 0);
   mDescContainer.addChild(&mDescription);
 
@@ -174,7 +174,7 @@ void DetailedGameListView::SwitchToTheme(const ThemeData& theme, bool refreshOnl
   sortChildren();
 
   // Compute flag width
-  mFlagWidth = (int)(mList.getFont()->getHeight(1.f) * (71.f / 48.f));
+  mFlagWidth = (int)(mList.getFont()->Height() * (71.f / 48.f));
 
   for (int i = 0; i < (int)Regions::RegionPack::sMaxRegions; i++)
     mRegions[i].DoApplyThemeElement(theme, getName(), String("md_region").Append(i + 1).c_str(),
@@ -275,13 +275,13 @@ void DetailedGameListView::SwitchToTheme(const ThemeData& theme, bool refreshOnl
 
     mFolderName.setPosition(left, top);
     mFolderName.setZIndex(40);
-    mFolderName.setFont(Font::get(FONT_SIZE_EXTRASMALL));
+    mFolderName.setFont(&FontManager::Instance().FromDefault(FONT_SIZE_EXTRASMALL));
     mFolderName.setColor(0xFFFFFFFF);
 
     const unsigned int grid = 3; // 3 x 3
     const float relativeMarge = 0.1f;
 
-    float labelHeight = 2.5f * Font::get(FONT_SIZE_EXTRASMALL)->getLetterHeight();
+    float labelHeight = 2.5f * FontManager::Instance().FromDefault(FONT_SIZE_EXTRASMALL).Height();
     top += labelHeight;
 
     minSize = Math::min(size.x(), size.y() - labelHeight);
@@ -333,7 +333,7 @@ void DetailedGameListView::initMDLabels()
       pos = lc->getPosition() + Vector3f(0, lc->getSize().y() + rowPadding, 0);
     }
 
-    components[i]->setFont(Font::get(FONT_SIZE_SMALL));
+    components[i]->setFont(&FontManager::Instance().FromDefault(FONT_SIZE_SMALL));
     components[i]->setPosition(pos);
     components[i]->setDefaultZIndex(40);
   }
@@ -344,8 +344,8 @@ void DetailedGameListView::initMDValues()
   Array<TextComponent*> labels = getMDLabels();
   Array<ThemableComponent*> values = getMDValues();
 
-  std::shared_ptr<Font> defaultFont = Font::get(FONT_SIZE_SMALL);
-  mRating.setSize(defaultFont->getHeight() * 5.0f, defaultFont->getHeight());
+  NewFont* defaultFont = &FontManager::Instance().FromDefault(FONT_SIZE_SMALL);
+  mRating.setSize(defaultFont->Height() * 5.0f, defaultFont->Height());
   mReleaseDate.setFont(defaultFont);
   mDeveloper.setFont(defaultFont);
   mPublisher.setFont(defaultFont);
@@ -701,7 +701,7 @@ void DetailedGameListView::OverlayApply(const Transform4x4f& parentTrans, const 
   (void)parentTrans;
   (void)color;
 
-  int flagHeight = Math::roundi(mList.getFont()->getHeight(1.f));
+  int flagHeight = Math::roundi(mList.getFont()->Height());
 
   // Right part
   int w = Math::roundi(DetailedGameListView::OverlayGetRightOffset(data, labelWidth));
@@ -868,7 +868,7 @@ void DetailedGameListView::OverlayApply(const Transform4x4f& parentTrans, const 
       case FileSorts::Sorts::RatingAscending:
       case FileSorts::Sorts::RatingDescending:
       {
-        int h = Math::roundi(mList.getFont()->getHeight(1.f));
+        int h = Math::roundi(mList.getFont()->Height());
         int y = (int)(position.y() + ((size.y() - (float) h) / 2.f));
         mHeaderStars.setPosition(0, (float)y);
         mHeaderStars.setValue(1.f);
@@ -893,7 +893,7 @@ void DetailedGameListView::OverlayApply(const Transform4x4f& parentTrans, const 
         int playerMin = playerMinMax & 0xFFFF;
         std::shared_ptr<TextureResource>& playersTexture = mPictogramCaches.GetPlayers(playerMin, playerMax, flagHeight);
         // Draw
-        int h = Math::roundi(mList.getFont()->getHeight(1.f));
+        int h = Math::roundi(mList.getFont()->Height());
         int y = (int)(position.y() + ((size.y() - (float) h) / 2.f));
         Renderer::DrawTexture(*playersTexture, 0, y, mFlagWidth, h, true, 0xFFFFFFFF);
         break;
@@ -910,7 +910,7 @@ void DetailedGameListView::OverlayApply(const Transform4x4f& parentTrans, const 
         {
           std::shared_ptr<TextureResource>& genreTexture = mPictogramCaches.GetGenre(genre, flagHeight);
           // Draw
-          int h = Math::roundi(mList.getFont()->getHeight(1.f));
+          int h = Math::roundi(mList.getFont()->Height());
           int y = (int) (position.y() + ((size.y() - (float) h) / 2.f));
           Renderer::DrawTexture(*genreTexture, 0, y, mFlagWidth, h, true, 0xFFFFFFFF);
         }
@@ -954,7 +954,7 @@ float DetailedGameListView::OverlayGetLeftOffset(FileData* const& data, int labe
       case FileSorts::Sorts::RatingAscending:
       case FileSorts::Sorts::RatingDescending:
       {
-        mHeaderStars.setSize(0, mList.getFont()->getHeight(1.f));
+        mHeaderStars.setSize(0, mList.getFont()->Height());
         return mHeaderStars.getSize().x() + (float)mFlagMargin;
       }
       case FileSorts::Sorts::PlayersAscending:
@@ -1008,7 +1008,7 @@ float DetailedGameListView::OverlayGetRightOffset(FileData* const& data, int lab
   if ((hasFlag(mDecorations, RecalboxConf::GamelistDecoration::SupportNumber) && data->Metadata().HasSupportInformation()) ||
        hasFlag(mDecorations, RecalboxConf::GamelistDecoration::SupportType))
   {
-    int flagHeight = Math::roundi(mList.getFont()->getHeight(1.f));
+    int flagHeight = Math::roundi(mList.getFont()->Height());
     if (hasFlag(mDecorations, RecalboxConf::GamelistDecoration::SupportType))
     {
       if (data->Metadata().SupportType() != SupportTypes::Unknown)
@@ -1043,12 +1043,20 @@ DetailedGameListView::~DetailedGameListView()
 
 void DetailedGameListView::setRegions(FileData* file)
 {
+  for (int r = Regions::RegionPack::sMaxRegions; --r >= 0;)
+    if (Regions::GameRegions region = file->Metadata().Region().Regions[r]; region != Regions::GameRegions::Unknown)
+    {
+      int flagHeight = Math::roundi(mList.getFont()->Height());
+      std::shared_ptr<TextureResource>& flagTexture = mPictogramCaches.GetFlag(region, flagHeight);
+      mRegions[r].setImage(flagTexture);
+    }
+        else mRegions[r].setImage(Path::Empty);
   if (file != nullptr)
   {
     for (int r = Regions::RegionPack::sMaxRegions; --r >= 0;)
       if (Regions::GameRegions region = file->Metadata().Region().Regions[r]; region != Regions::GameRegions::Unknown)
       {
-        int flagHeight = Math::roundi(mList.getFont()->getHeight(1.f));
+        int flagHeight = Math::roundi(mList.getFont()->Height());
         std::shared_ptr<TextureResource>& flagTexture = mPictogramCaches.GetFlag(region, flagHeight);
         mRegions[r].setImage(flagTexture);
       }

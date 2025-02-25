@@ -22,7 +22,7 @@ SystemView::SystemView(WindowManager& window, SystemManager& systemManager, cons
   , mResolver(resolver)
   , mSystemManager(systemManager)
   , mCarousel()
-  , mSystemInfo(window, "SYSTEM INFO", Font::get(FONT_SIZE_SMALL), 0x33333300, TextAlignment::Center)
+  , mSystemInfo(window, "SYSTEM INFO", &FontManager::Instance().FromDefault(FONT_SIZE_SMALL), 0x33333300, ::Alignment::Center)
   , mProgressInterface(nullptr)
   , mSender(*this)
   , mSystemFromWitchToExtractData(nullptr)
@@ -38,19 +38,21 @@ SystemView::SystemView(WindowManager& window, SystemManager& systemManager, cons
   Start("system-info");
 }
 
-void SystemView::AlignComponent(CarouselType carouselType, TextAlignment alignment, Component* component)
+void SystemView::AlignComponent(CarouselType carouselType, ::Alignment alignment, Component* component)
 {
   if (carouselType == CarouselType::Vertical || carouselType == CarouselType::VerticalWheel)
   {
-    if      (alignment == TextAlignment::Left)  component->setOrigin(0, 0.5);
-    else if (alignment == TextAlignment::Right) component->setOrigin(1.0, 0.5);
+    ::HorizontalAlignment hz = AlignmentExtractHorizontal(alignment);
+    if      (hz == ::HorizontalAlignment::Left)  component->setOrigin(0, 0.5);
+    else if (hz == ::HorizontalAlignment::Right) component->setOrigin(1.0, 0.5);
     else                                         component->setOrigin(0.5, 0.5);
   }
   else
   {
-    if      (alignment == TextAlignment::Top)    component->setOrigin(0.5, 0);
-    else if (alignment == TextAlignment::Bottom) component->setOrigin(0.5, 1);
-    else                                          component->setOrigin(0.5, 0.5);
+    ::VerticalAlignment vt = AlignmentExtractVertical(alignment);
+    if      (vt == ::VerticalAlignment::Top)    component->setOrigin(0.5, 0);
+    else if (vt == ::VerticalAlignment::Bottom) component->setOrigin(0.5, 1);
+    else                                        component->setOrigin(0.5, 0.5);
   }
 }
 
@@ -101,14 +103,11 @@ void SystemView::AssignSystemLogo(const SystemData& system, const ThemeData& the
     entry.data.logo = std::shared_ptr<ImageComponent>(logo);
     if (!logo->hasImage() || isDefault)
     {
-      TextComponent* text = new TextComponent(mWindow, system.Name(), Font::get(FONT_SIZE_MEDIUM),
-                                              mCarousel.fontcolor ^ 0x80808000, TextAlignment::Center);
+      TextComponent* text = new TextComponent(mWindow, (it)->Name(), &FontManager::Instance().FromDefault(FONT_SIZE_MEDIUM),
+                                              mCarousel.fontcolor ^ 0x80808000, ::Alignment::Center);
       text->setSize(mCarousel.logoSize * mCarousel.logoScale);
-      entry.data.logotext = std::shared_ptr<TextComponent>(text);
-      if (mCarousel.type == CarouselType::Vertical || mCarousel.type == CarouselType::VerticalWheel)
-        text->setHorizontalAlignment(mCarousel.logoAlignment);
-      else
-        text->setVerticalAlignment(mCarousel.logoAlignment);
+      e.data.logotext = std::shared_ptr<TextComponent>(text);
+      text->setAlignment(mCarousel.logoAlignment);
     }
   }
   else if (internalLogoExists)
@@ -127,15 +126,12 @@ void SystemView::AssignSystemLogo(const SystemData& system, const ThemeData& the
     if (genre == GameGenres::None)
     {
       // no logo in theme; use text
-      entry.data.logo = nullptr;
-      TextComponent* text = new TextComponent(mWindow, system.FullName(), mCarousel.fontlarge, 0x000000FF,
-                                              TextAlignment::Center);
+      e.data.logo = nullptr;
+      TextComponent* text = new TextComponent(mWindow, (it)->FullName(), mCarousel.fontlarge, 0x000000FF,
+                                              ::Alignment::Center);
       text->setSize(mCarousel.logoSize * mCarousel.logoScale);
-      entry.data.logotext = std::shared_ptr<TextComponent>(text);
-      if (mCarousel.type == CarouselType::Vertical || mCarousel.type == CarouselType::VerticalWheel)
-        text->setHorizontalAlignment(mCarousel.logoAlignment);
-      else
-        text->setVerticalAlignment(mCarousel.logoAlignment);
+      e.data.logotext = std::shared_ptr<TextComponent>(text);
+      text->setAlignment(mCarousel.logoAlignment);
     }
     else
     {
@@ -146,14 +142,11 @@ void SystemView::AssignSystemLogo(const SystemData& system, const ThemeData& the
       logo->setImage(Genres::GetResourcePath(genre));
       entry.data.logo = std::shared_ptr<ImageComponent>(logo);
 
-      TextComponent* text = new TextComponent(mWindow, system.FullName(), mCarousel.fontmedium,
-                                              mCarousel.fontcolor, TextAlignment::Center);
+      TextComponent* text = new TextComponent(mWindow, (it)->FullName(), mCarousel.fontmedium,
+                                              mCarousel.fontcolor, ::Alignment::Center);
       text->setSize(mCarousel.logoSize * mCarousel.logoScale);
-      entry.data.logotext = std::shared_ptr<TextComponent>(text);
-      if (mCarousel.type == CarouselType::Vertical || mCarousel.type == CarouselType::VerticalWheel)
-        text->setHorizontalAlignment(mCarousel.logoAlignment);
-      else
-        text->setVerticalAlignment(mCarousel.logoAlignment);
+      e.data.logotext = std::shared_ptr<TextComponent>(text);
+      text->setAlignment(mCarousel.logoAlignment);
     }
   }
 
@@ -577,7 +570,7 @@ void SystemView::RefreshViewElements(const ThemeData& theme)
   {
     mSystemInfo.DoApplyThemeElement(theme, "system", "systemInfo", ThemePropertyCategory::All);
     if (!sysInfoElem->HasProperty(ThemePropertyName::Alignment))
-      mSystemInfo.setHorizontalAlignment(TextAlignment::Center);
+      mSystemInfo.setAlignment(::Alignment::Center);
   }
 
   mViewNeedsReload = false;
@@ -592,7 +585,7 @@ void SystemView::renderCarousel(const Transform4x4f& trans)
   carouselTrans.translate(Vector3f(mCarousel.origin.x() * mCarousel.size.x() * -1, mCarousel.origin.y() * mCarousel.size.y() * -1, 0.0f));
 
   Vector2f clipPos(carouselTrans.translation().x(), carouselTrans.translation().y());
-  Renderer::Instance().PushClippingRect(clipPos.toInt(), mCarousel.size.toInt());
+  Renderer::Instance().Clip(carouselTrans, mCarousel.size);
 
   Renderer::SetMatrix(carouselTrans);
   Renderer::DrawRectangle(0.0, 0.0, mCarousel.size.x(), mCarousel.size.y(), mCarousel.color);
@@ -605,38 +598,43 @@ void SystemView::renderCarousel(const Transform4x4f& trans)
   switch (mCarousel.type)
   {
     case CarouselType::VerticalWheel:
+    {
       yOff = (mCarousel.size.y() - mCarousel.logoSize.y()) / 2 - (mCamOffset * logoSpacing[1]);
-      if (mCarousel.logoAlignment == TextAlignment::Left)
-        xOff = mCarousel.logoSize.x() / 10;
-      else if (mCarousel.logoAlignment == TextAlignment::Right)
-        xOff = (float)(mCarousel.size.x() - (mCarousel.logoSize.x() * 1.1));
-      else
-        xOff = (mCarousel.size.x() - mCarousel.logoSize.x()) / 2;
+      switch (AlignmentExtractHorizontal(mCarousel.logoAlignment))
+      {
+        case HorizontalAlignment::Left: xOff = mCarousel.logoSize.x() / 10; break;
+        case HorizontalAlignment::Center: xOff = (mCarousel.size.x() - mCarousel.logoSize.x()) / 2;break;
+        case HorizontalAlignment::Right: xOff = (float) (mCarousel.size.x() - (mCarousel.logoSize.x() * 1.1));break;
+      }
       break;
+    }
     case CarouselType::Vertical:
-      logoSpacing[1] = ((mCarousel.size.y() - (mCarousel.logoSize.y() * (float)mCarousel.maxLogoCount)) / (float)(mCarousel.maxLogoCount)) + mCarousel.logoSize.y();
+    {
+      logoSpacing[1] = ((mCarousel.size.y() - (mCarousel.logoSize.y() * (float) mCarousel.maxLogoCount)) /
+                        (float) (mCarousel.maxLogoCount)) + mCarousel.logoSize.y();
       yOff = (mCarousel.size.y() - mCarousel.logoSize.y()) / 2 - (mCamOffset * logoSpacing[1]);
-
-      if (mCarousel.logoAlignment == TextAlignment::Left)
-        xOff = mCarousel.logoSize.x() / 10;
-      else if (mCarousel.logoAlignment == TextAlignment::Right)
-        xOff = (float)(mCarousel.size.x() - (mCarousel.logoSize.x() * 1.1));
-      else
-        xOff = (mCarousel.size.x() - mCarousel.logoSize.x()) / 2;
+      switch (AlignmentExtractHorizontal(mCarousel.logoAlignment))
+      {
+        case HorizontalAlignment::Left: xOff = mCarousel.logoSize.x() / 10; break;
+        case HorizontalAlignment::Center: xOff = (mCarousel.size.x() - mCarousel.logoSize.x()) / 2; break;
+        case HorizontalAlignment::Right: xOff = (float) (mCarousel.size.x() - (mCarousel.logoSize.x() * 1.1)); break;
+      }
       break;
+    }
     case CarouselType::Horizontal:
-      logoSpacing[0] = ((mCarousel.size.x() - (mCarousel.logoSize.x() * (float)mCarousel.maxLogoCount)) / (float)(mCarousel.maxLogoCount)) + mCarousel.logoSize.x();
+    {
+      logoSpacing[0] = ((mCarousel.size.x() - (mCarousel.logoSize.x() * (float) mCarousel.maxLogoCount)) /
+                        (float) (mCarousel.maxLogoCount)) + mCarousel.logoSize.x();
       xOff = (mCarousel.size.x() - mCarousel.logoSize.x()) / 2 - (mCamOffset * logoSpacing[0]);
-
-      if (mCarousel.logoAlignment == TextAlignment::Top)
-        yOff = mCarousel.logoSize.y() / 10;
-      else if (mCarousel.logoAlignment == TextAlignment::Bottom)
-        yOff = (float)(mCarousel.size.y() - (mCarousel.logoSize.y() * 1.1));
-      else
-        yOff = (mCarousel.size.y() - mCarousel.logoSize.y()) / 2;
+      switch (AlignmentExtractVertical(mCarousel.logoAlignment))
+      {
+        case VerticalAlignment::Top: yOff = mCarousel.logoSize.y() / 10; break;
+        case VerticalAlignment::Center: yOff = (mCarousel.size.y() - mCarousel.logoSize.y()) / 2; break;
+        case VerticalAlignment::Bottom: yOff = (float) (mCarousel.size.y() - (mCarousel.logoSize.y() * 1.1)); break;
+      }
       break;
-    default:
-      break;
+    }
+    default: break;
   }
 
   int center = (int)(mCamOffset);
@@ -699,7 +697,7 @@ void SystemView::renderCarousel(const Transform4x4f& trans)
       comp2->Render(logoTrans);
     }
   }
-  Renderer::Instance().PopClippingRect();
+  Renderer::Instance().Unclip();
 }
 
 void SystemView::renderInfoBar(const Transform4x4f& trans)
@@ -733,7 +731,7 @@ void SystemView::renderExtras(const Transform4x4f& trans, float lower, float upp
 {
   int extrasCenter = (int)mExtrasCamOffset;
 
-  Renderer::Instance().PushClippingRect(Vector2i::Zero(), mSize.toInt());
+  Renderer::Instance().ClipAbsolute(Rectangle(0.f, 0.f, mSize.x(), mSize.y()));
 
   // Adding texture loading buffers depending on scrolling speed and status
   int bufferIndex = Math::absi(getScrollingVelocity());
@@ -753,15 +751,15 @@ void SystemView::renderExtras(const Transform4x4f& trans, float lower, float upp
       else
         extrasTrans.translate(Vector3f(0, ((float)i - mExtrasCamOffset) * mSize.y(), 0));
 
-      Renderer::Instance().PushClippingRect(Vector2i((int)extrasTrans.translation()[0], (int)extrasTrans.translation()[1]), mSize.toInt());
+      Renderer::Instance().Clip(extrasTrans, mSize);
       SystemViewData& data = mEntries[index].data;
       for(ThemeExtras::Extra& extra : data.backgroundExtras->Extras())
         if (extra.Component().getZIndex() >= lower && extra.Component().getZIndex() < upper)
           extra.Component().Render(extrasTrans);
-      Renderer::Instance().PopClippingRect();
+      Renderer::Instance().Unclip();
     }
   }
-  Renderer::Instance().PopClippingRect();
+  Renderer::Instance().Unclip();
 }
 
 void SystemView::renderFade(const Transform4x4f& trans)
@@ -779,7 +777,7 @@ void  SystemView::getDefaultElements()
 {
   // Carousel
   mCarousel.type = CarouselType::Horizontal;
-  mCarousel.logoAlignment = TextAlignment::Center;
+  mCarousel.logoAlignment = ::Alignment::Center;
   mCarousel.size.x() = mSize.x();
   mCarousel.size.y() = 0.2325f * mSize.y();
   mCarousel.pos.x() = 0.0f;
@@ -799,11 +797,11 @@ void  SystemView::getDefaultElements()
   mCarousel.fontmedium = nullptr;
 
   // System Info Bar
-  mSystemInfo.setSize(mSize.x(), mSystemInfo.getFont()->getLetterHeight()*2.2f);
+  mSystemInfo.setSize(mSize.x(), mSystemInfo.getFont()->Height()*2.2f);
   mSystemInfo.setPosition(0, (mCarousel.pos.y() + mCarousel.size.y() - 0.2f));
   mSystemInfo.setBackgroundColor(0xDDDDDDD8);
-  mSystemInfo.setFont(Font::get(Renderer::Instance().Is480pOrLower() ? (int)FONT_SIZE_MEDIUM : (int)(0.035f * (Math::min(mSize.y(), mSize.x()))), Font::getDefaultPath()));
-  mSystemInfo.setHorizontalAlignment(TextAlignment::Center);
+  mSystemInfo.setFont(&FontManager::Instance().FromDefault(Renderer::Instance().Is480pOrLower() ? FONT_SIZE_MEDIUM : FONT_SIZE_SMALL));
+  mSystemInfo.setAlignment(::Alignment::Center);
   mSystemInfo.setColor(0x000000FF);
   mSystemInfo.setZIndex(50);
   mSystemInfo.setDefaultZIndex(50);
@@ -832,20 +830,29 @@ void SystemView::getCarouselFromTheme(const ThemeElement* elem)
     if (elem->HasProperty(ThemePropertyName::LogoRotationOrigin)) mCarousel.logoRotationOrigin = elem->AsVector(ThemePropertyName::LogoRotationOrigin);
     if (elem->HasProperty(ThemePropertyName::LogoAlignment))
     {
-      String align = elem->AsString(ThemePropertyName::LogoAlignment);
-      if (align == "left") mCarousel.logoAlignment = TextAlignment::Left;
-      else if (align == "right") mCarousel.logoAlignment = TextAlignment::Right;
-      else if (align == "top") mCarousel.logoAlignment = TextAlignment::Top;
-      else if (align == "bottom") mCarousel.logoAlignment = TextAlignment::Bottom;
-      else mCarousel.logoAlignment = TextAlignment::Center;
+      String str = elem->AsString(ThemePropertyName::LogoAlignment);
+      if      (str == "left")         mCarousel.logoAlignment = Alignment::CenterLeft;
+      else if (str == "center")       mCarousel.logoAlignment = Alignment::Center;
+      else if (str == "right")        mCarousel.logoAlignment = Alignment::CenterRight;
+      else if (str == "top")          mCarousel.logoAlignment = Alignment::Center;
+      else if (str == "bottom")       mCarousel.logoAlignment = Alignment::CenterRight;
+      else if (str == "topleft")      mCarousel.logoAlignment = Alignment::TopLeft;
+      else if (str == "topcenter")    mCarousel.logoAlignment = Alignment::TopCenter;
+      else if (str == "topright")     mCarousel.logoAlignment = Alignment::TopRight;
+      else if (str == "centerleft")   mCarousel.logoAlignment = Alignment::CenterLeft;
+      else if (str == "centerright")  mCarousel.logoAlignment = Alignment::CenterRight;
+      else if (str == "bottomleft")   mCarousel.logoAlignment = Alignment::BottomLeft;
+      else if (str == "bottomcenter") mCarousel.logoAlignment = Alignment::BottomCenter;
+      else if (str == "bottomright")  mCarousel.logoAlignment = Alignment::BottomRight;
+      else mCarousel.logoAlignment = ::Alignment::Center;
     }
-    mCarousel.fontlarge = Font::getFromTheme(*elem, ThemePropertyCategory::All, Font::get(FONT_SIZE_LARGE));
-    mCarousel.fontmedium = Font::getFromTheme(*elem, ThemePropertyCategory::All, Font::get(FONT_SIZE_MEDIUM));
+    mCarousel.fontlarge = &FontManager::Instance().FromTheme(*elem, ThemePropertyCategory::All, &FontManager::Instance().FromDefault(FONT_SIZE_LARGE));
+    mCarousel.fontmedium = &FontManager::Instance().FromTheme(*elem, ThemePropertyCategory::All, &FontManager::Instance().FromDefault(FONT_SIZE_MEDIUM));
     if (elem->HasProperty(ThemePropertyName::Link)) mCarousel.fontcolor = (unsigned int) elem->AsInt(ThemePropertyName::Link);
     else mCarousel.fontcolor = 0xE6E6E6FF;
   }
-  if (mCarousel.fontlarge == nullptr) mCarousel.fontlarge = Font::get(FONT_SIZE_LARGE);
-  if (mCarousel.fontmedium == nullptr) mCarousel.fontmedium = Font::get(FONT_SIZE_MEDIUM);
+  if (mCarousel.fontlarge == nullptr) mCarousel.fontlarge = &FontManager::Instance().FromDefault(FONT_SIZE_LARGE);
+  if (mCarousel.fontmedium == nullptr) mCarousel.fontmedium = &FontManager::Instance().FromDefault(FONT_SIZE_MEDIUM);
 }
 
 void SystemView::RemoveCurrentSystem()

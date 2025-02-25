@@ -67,7 +67,7 @@ private:
 					// add checkbox
 					auto checkbox = std::make_shared<ImageComponent>(mWindow);
 					checkbox->setImage(Path(e.selected ? CHECKED_PATH : UNCHECKED_PATH));
-					checkbox->setResize(0, font->getLetterHeight());
+					checkbox->setResize(0, font->Height());
 					checkbox->setColor(color);
 					row.addElement(checkbox, false);
 
@@ -160,18 +160,14 @@ public:
     , mMultiInterface(nullptr)
     , mMultiSelect(multiSelect)
 	{
-		std::shared_ptr<Font> font = nullptr;
     const MenuThemeData& menuTheme = ThemeManager::Instance().Menu();
-		if (font_size == FONT_SIZE_SMALL)
-			font = menuTheme.SmallText().font;
-		else
-			font = menuTheme.Text().font;
+    NewFont* font = (font_size == FONT_SIZE_SMALL) ? menuTheme.SmallText().font : menuTheme.Text().font;
     unsigned int color = menuTheme.Text().color;
 		mOriginColor = color;
 			
 		mText.setFont(font);
 		mText.setColor(color);
-		mText.setHorizontalAlignment(TextAlignment::Center);
+		mText.setHorizontalAlignment(::HorizontalAlignment::Center);
 		addChild(&mText);
 
 		if(mMultiSelect)
@@ -190,7 +186,7 @@ public:
 			addChild(&mRightArrow);
 		}
 
-		setSize(mLeftArrow.getSize().x() + mRightArrow.getSize().x(), font->getHeight());
+		setSize(mLeftArrow.getSize().x() + mRightArrow.getSize().x(), font->Height());
 	}
 
   OptionListComponent(WindowManager&window, const String& name, bool multiSelect)
@@ -206,14 +202,10 @@ public:
   // handles positioning/resizing of text and arrows
 	void onSizeChanged() override
 	{
-		mLeftArrow.setResize(0, mText.getFont()->getLetterHeight());
-		mRightArrow.setResize(0, mText.getFont()->getLetterHeight());
+		mLeftArrow.setResize(0, mText.getFont()->Height());
+		mRightArrow.setResize(0, mText.getFont()->Height());
 
-        /*if(mSize.x() < (mLeftArrow.getSize().x() + mRightArrow.getSize().x())) {
-			{ LOG(LogWarning) << "[OptionListComponent] too narrow!"; }
-        }*/
-
-		mText.setSize(mSize.x() - mLeftArrow.getSize().x() - mRightArrow.getSize().x(), mText.getFont()->getHeight());
+    mText.setSize(mSize.x() - mLeftArrow.getSize().x() - mRightArrow.getSize().x(), mText.getFont()->Height());
 
 		// position
 		mLeftArrow.setPosition(0, (mSize.y() - mLeftArrow.getSize().y()) / 2);

@@ -8,9 +8,9 @@
 
 #include <guis/IVirtualKeyboardInterface.h>
 #include "components/base/Component.h"
-#include "resources/Font.h"
 #include "NinePatchComponent.h"
 #include "IEditableComponent.h"
+#include <rendering/fonts/Font.h>
 
 class ThemeData;
 
@@ -18,33 +18,31 @@ class EditableComponent : public Component, private IVirtualKeyboardInterface
 {
   public:
     explicit EditableComponent(WindowManager&window);
-    EditableComponent(WindowManager&window, const String& editTitle, const String& text, const std::shared_ptr<Font>& font, unsigned int color, int id, IEditableComponent* interface, bool masked);
-    EditableComponent(WindowManager&window, const String& editTitle, const String& text, const std::shared_ptr<Font>& font, unsigned int color, const std::function<void(const String&)>& callback);
-    EditableComponent(WindowManager&window, const String& editTitle, const String& text, const std::shared_ptr<Font>& font, unsigned int color, TextAlignment align, const std::function<void(const String&)>& callback);
+    EditableComponent(WindowManager&window, const String& editTitle, const String& text, NewFont* font, unsigned int color, int id, IEditableComponent* interface, bool masked);
+    EditableComponent(WindowManager&window, const String& editTitle, const String& text, NewFont* font, unsigned int color, const std::function<void(const String&)>& callback);
+    EditableComponent(WindowManager&window, const String& editTitle, const String& text, NewFont* font, unsigned int color, ::Alignment align, const std::function<void(const String&)>& callback);
 
-    void setFont(const std::shared_ptr<Font>& font);
+    void setFont(NewFont*font);
     void setUppercase(bool uppercase);
     void onSizeChanged() override;
     void setText(const String& text);
     void setColor(unsigned int color) override;
-    inline void setOriginColor(unsigned int color) { mOriginColor = color; }
+    void setOriginColor(unsigned int color) { mOriginColor = color; }
     unsigned int getOriginColor() override { return mOriginColor; }
 
-    void setHorizontalAlignment(TextAlignment align);
-    void setVerticalAlignment(TextAlignment align) { mVerticalAlignment = align; }
+    void setAlignment(::Alignment align);
 
     void setLineSpacing(float spacing);
 
     void Render(const Transform4x4f& parentTrans) override;
 
-    String getValue() const override { return mOriginalText; }
     void setValue(const String& value) override { setText(value); }
 
     unsigned char getOpacity() const override {	return (unsigned char)(mColor & 0xFF); }
 
     void setOpacity(unsigned char opacity) override;
 
-    inline std::shared_ptr<Font> getFont() const { return mFont; }
+    NewFont* getFont() const { return mFont; }
 
     //void applyTheme(const ThemeData& theme, const String& view, const String& element, ThemeProperties properties) override;
 
@@ -54,25 +52,20 @@ class EditableComponent : public Component, private IVirtualKeyboardInterface
   private:
     void calculateExtent();
 
-    void onTextChanged();
-
     NinePatchComponent mBackground;
-    std::shared_ptr<Font> mFont;
-    int mTextWidth;
-    int mTextHeight;
-    String mOriginalText;
-    String mDisplayableText;
+    NewFont* mFont;
+    String mText;
     String mTextBackup;
     String mEditTitle;
     std::function<void(const String&)> mTextChanged;
     IEditableComponent* mInterface;
+    int mTextWidth;
     int mIndentifier;
     unsigned int mColor;
     unsigned int mOriginColor;
     float mMargin;
     float mLineSpacing;
-    TextAlignment mHorizontalAlignment;
-    TextAlignment mVerticalAlignment;
+    ::Alignment mAlignment;
     unsigned char mColorOpacity;
     bool mUppercase;
     bool mAutoCalcExtentX;

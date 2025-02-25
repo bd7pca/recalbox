@@ -68,7 +68,7 @@ GuiBluetoothDevices::~GuiBluetoothDevices()
 void GuiBluetoothDevices::BuildComponents()
 {
   // Title
-  mTitle = std::make_shared<TextComponent>(mWindow, _("PAIR BLUETOOTH CONTROLLERS"), mMenuTheme.Title().font, mMenuTheme.Title().color, TextAlignment::Center);
+  mTitle = std::make_shared<TextComponent>(mWindow, _("PAIR BLUETOOTH CONTROLLERS"), mMenuTheme.Title().font, mMenuTheme.Title().color, ::Alignment::Center);
   mGrid.setEntry(mTitle, Vector2i(1, 0), false, true, Vector2i(2, 1));
 
   // List
@@ -79,8 +79,8 @@ void GuiBluetoothDevices::BuildComponents()
   mList->setFocusGainedCallback([this] { FillDetails(); });
 
   // Details
-  mDetails = std::make_shared<TextComponent>(mWindow, "", mMenuTheme.Text().font, mMenuTheme.Text().color, TextAlignment::Left);
-  mDetails->setVerticalAlignment(TextAlignment::Top);
+  mDetails = std::make_shared<TextComponent>(mWindow, "", mMenuTheme.Text().font, mMenuTheme.Text().color, ::Alignment::CenterLeft);
+  mDetails->setVerticalAlignment(::VerticalAlignment::Top);
   mGrid.setEntry(mDetails, Vector2i(2, 1), false, true, Vector2i(1, 1));
 
   // Buttons
@@ -101,7 +101,7 @@ void GuiBluetoothDevices::onSizeChanged()
   mBackground.fitTo(mSize, Vector3f::Zero(), Vector2f(-32, -32));
 
   const float titleVerticalPadding = (Renderer::Instance().DisplayHeightAsFloat() * 0.0637f);
-  mGrid.setRowHeightPerc(0, (mTitle->getFont()->getLetterHeight() + titleVerticalPadding) / mSize.y());
+  mGrid.setRowHeightPerc(0, (mTitle->getFont()->Height() + titleVerticalPadding) / mSize.y());
   mGrid.setRowHeightPerc(1, 0.f);
   mGrid.setRowHeightPerc(2, 0.02f);
   mGrid.setRowHeightPerc(3, mButtons->getSize().y() / mSize.y());
@@ -142,7 +142,7 @@ void GuiBluetoothDevices::FillDeviceList()
     for (const auto& device : mDevices)
     {
       row.Clear();
-      std::shared_ptr<Component> ed = std::make_shared<TextComponent>(mWindow, ComposeName(device), mMenuTheme.Text().font, mMenuTheme.Text().color, TextAlignment::Left);
+      std::shared_ptr<Component> ed = std::make_shared<TextComponent>(mWindow, ComposeName(device), mMenuTheme.Text().font, mMenuTheme.Text().color, ::Alignment::CenterLeft);
       row.addElement(ed, true);
       mList->addRow(row, false, true);
     }
@@ -151,7 +151,7 @@ void GuiBluetoothDevices::FillDeviceList()
   }
   else
   {
-    std::shared_ptr<Component> ed = std::make_shared<TextComponent>(mWindow, _("NO DEVICE"), mMenuTheme.Text().font, mMenuTheme.Text().color, TextAlignment::Left);
+    std::shared_ptr<Component> ed = std::make_shared<TextComponent>(mWindow, _("NO DEVICE"), mMenuTheme.Text().font, mMenuTheme.Text().color, ::Alignment::CenterLeft);
     row.addElement(ed, true);
     mList->addRow(row, false, true);
   }

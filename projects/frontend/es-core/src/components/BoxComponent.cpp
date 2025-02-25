@@ -4,6 +4,7 @@
 
 #include "BoxComponent.h"
 #include <themes/ThemeData.h>
+#include <Renderer.h>
 
 void BoxComponent::Render(const Transform4x4f& parentTrans)
 {

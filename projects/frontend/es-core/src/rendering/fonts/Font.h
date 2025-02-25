@@ -11,6 +11,16 @@
 #include "FontEffect.h"
 #include "rendering/opengl/Colors.h"
 #include "rendering/opengl/Rectangle.h"
+#include <Renderer.h>
+
+#define FONT_SIZE_EXTRASMALL (0.030f)
+#define FONT_SIZE_SMALL (0.035f)
+#define FONT_SIZE_MEDIUM (0.045f)
+#define FONT_SIZE_LARGE (0.085f)
+
+#define FONT_PATH_LIGHT ":/ubuntu_condensed.ttf"
+#define FONT_PATH_REGULAR ":/ubuntu_condensed.ttf"
+#define FONT_PATH_CRT ":/f8bitfortressplus.ttf"
 
 class NewFont : private INoCopy
 {
@@ -94,6 +104,57 @@ class NewFont : private INoCopy
     int TextWidth(const Array<unsigned int>& unicodes, int start, int length, const FontEffect& effect);
 
     /*!
+     * @brief Truncate the string according to the given max width if required, and add ellipsis '…'
+     * @param string String to truncate
+     * @param maxWidth Maximum allowed width in pixel
+     * @return Truncated string or original string if the original string fits into the given width
+     */
+    String TextEllipsis(const String& string, int maxWidth)
+    {
+      return TextEllipsis(string, mDefaultEffect, maxWidth);
+    }
+
+    /*!
+     * @brief Truncate the string according to the given max width if required, and add ellipsis '…'
+     * @param string String to truncate
+     * @param effect Font effect
+     * @param maxWidth Maximum allowed width in pixel
+     * @return Truncated string or original string if the original string fits into the given width
+     */
+    String TextEllipsis(const String& string, const FontEffect& effect, int maxWidth);
+
+    /*!
+     * @brief Get the with in pixel of the given string
+     * @param string String to measure
+     * @return Width in pixel
+     */
+    Vector2f TextSize(const String& string)
+    {
+      return { (float)TextWidth(string.data(), 0, (int)string.length(), mDefaultEffect), (float)mRealMaxHeightInPixel };
+    }
+
+    /*!
+     * @brief Get the with in pixel of the given string
+     * @param string String to measure
+     * @return Width in pixel
+     */
+    Vector2f TextSize(const String& string, const FontEffect& effect)
+    {
+      return { (float)TextWidth(string.data(), 0, (int)string.length(), effect), (float)mRealMaxHeightInPixel };
+    }
+
+    /*!
+     * @brief Get the with in pixel of the given string
+     * @param string String to measure
+     * @param effect Font effect
+     * @return Width in pixel
+     */
+    Vector2f TextSize(const Array<unsigned int>& unicodes, int start, int length, const FontEffect& effect)
+    {
+      return { (float)TextWidth(unicodes, start, length, effect), (float)mRealMaxHeightInPixel };
+    }
+
+    /*!
      * @brief Get the with in pixel of the given string
      * @param string String to measure
      * @return Width in pixel
@@ -159,7 +220,7 @@ class NewFont : private INoCopy
      * @param alignment Horizontal alignment applied on X coordinate
      * @param effect Font effect
      */
-    void DrawText(const String& string, int start, int length, int x, int y, Colors::ColorARGB color, HorizontalAlignment alignment, const FontEffect& effect);
+    void DrawText(const String& string, int start, int length, int x, int y, Colors::ColorARGB color, ::Alignment alignment, const FontEffect& effect);
 
     /*!
      * @brief Draw a string at coordinate X, Y. The Y line is the baseline of the font, not the top!
@@ -169,7 +230,7 @@ class NewFont : private INoCopy
      * @param alignment Horizontal alignment applied on X coordinate
      * @param effect Font effect
      */
-    void DrawText(const String& string, int x, int y, Colors::ColorARGB color, HorizontalAlignment alignment, const FontEffect& effect)
+    void DrawText(const String& string, int x, int y, Colors::ColorARGB color, ::Alignment alignment, const FontEffect& effect)
     {
       DrawText(string.data(), 0, (int)string.length(), x, y, color, alignment, effect);
     }
@@ -181,7 +242,7 @@ class NewFont : private INoCopy
      * @param y Y coordinate to draw text to
      * @param alignment Horizontal alignment applied on X coordinate
      */
-    void DrawText(const String& string, int x, int y, Colors::ColorARGB color, HorizontalAlignment alignment)
+    void DrawText(const String& string, int x, int y, Colors::ColorARGB color, ::Alignment alignment)
     {
       DrawText(string, x, y, color, alignment, mDefaultEffect);
     }
@@ -193,7 +254,7 @@ class NewFont : private INoCopy
      * @param y Y coordinate to draw text to
      * @param alignment Horizontal alignment applied on X coordinate
      */
-    void DrawText(TextChunkList& strings, int x, int y, Colors::ColorARGB color, HorizontalAlignment alignment);
+    void DrawText(TextChunkList& strings, int x, int y, Colors::ColorARGB color, ::HorizontalAlignment alignment);
 
     /*!
      * @brief Draw a single line text in the given rectangle
@@ -257,10 +318,13 @@ class NewFont : private INoCopy
      * @param color Text color
      * @param alignment Text alignment inside the rectangle
      */
-    void DrawText(TextChunkList& strings, const Rectangle& into, float xoffset, float yoffset, Colors::ColorARGB color, ::Alignment alignment);
+    void DrawText(TextChunkList& strings, Rectangle& into, float xoffset, float yoffset, Colors::ColorARGB color, ::Alignment alignment);
+
+    //! Get requested height
+    int RequestedHeight() const { return mRequestedHeightInPixel; }
 
     //! Get maximum height (height of the higher character)
-    int MaxHeight() const { return mRealMaxHeightInPixel; }
+    int Height() const { return mRealMaxHeightInPixel; }
 
     //! Get maximum offset from the top to the baseline (from the higher character)
     int TopToBaseline() const { return mTopToBaseline; }
@@ -274,6 +338,9 @@ class NewFont : private INoCopy
     #ifdef DEBUG
     void RenderFontCache();
     #endif
+
+    //! Font path
+    const Path& GetPath() const { return mPath; }
 
   private:
     //! Face provider

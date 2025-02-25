@@ -15,6 +15,7 @@
 #include "utils/storage/BitArray.h"
 #include <guis/menus/base/IMenuInterface.h>
 #include <utils/cplusplus/IsPod.h>
+#include <rendering/fonts/Font.h>
 
 //! Callback interface from the GUI to this item
 template<typename T>class ISelectorGUIInterface
@@ -387,21 +388,23 @@ template<typename T> class ItemSelectorBase : public ItemBase
       int xRightArrow = area.Right() - mDataProvider.Margin() - mArrowWidth;
       int xText = xRightArrow - mMargin - mItemMaxWidth;
       int xLeftArrow = xText - mMargin - mArrowWidth;
-      int yArrows = area.CenterY() - mArrowHeight / 2;
+      int yArrows = area.YCenter() - mArrowHeight / 2;
       Renderer::DrawTexture(*mArrow, xRightArrow, yArrows, mArrowWidth, mArrowHeight, true, color);
       Renderer::DrawTexture(*mArrow, xLeftArrow, yArrows, mArrowWidth, mArrowHeight, true, false, true, color);
-      mButton.Render(Rectangle(xText - 2, 2, mItemMaxWidth + 4, area.Height() - 4), mDataProvider.Is240p() ? MenuColors::Alpha50Percent(color) : color);
+      mButton.Render(Rectangle(xText - 2, 2, mItemMaxWidth + 4, (int)area.Height() - 4), mDataProvider.Is240p() ? MenuColors::Alpha50Percent(color) : color);
       if (mMulti)
       {
-        Font& font = *mTheme.Text().font;
-        if (mTruncated) font.RenderDirect(font.ShortenText(mSummary, mItemMaxWidth), xText, 0, color, mItemMaxWidth, TextAlignment::Center, mDataProvider.Spacing());
-        else            font.RenderDirect(mSummary, xText, 0, color, mItemMaxWidth, TextAlignment::Center, mDataProvider.Spacing());
+        NewFont& font = *mTheme.Text().font;
+        // TODO: Store ellipsis text when mTruncated is computed
+        if (mTruncated) font.DrawText(font.TextEllipsis(mSummary, mItemMaxWidth), area, color, Alignment::Center);
+        else            font.DrawText(mSummary, area, color, Alignment::Center);
       }
       else
       {
-        Font& font = *mTheme.Text().font;
-        if (mTruncated) font.RenderDirect(font.ShortenText(mList[mLastSelectedIndex].mText, mItemMaxWidth), xText, 0, color, mItemMaxWidth, TextAlignment::Center, mDataProvider.Spacing());
-        else            font.RenderDirect(mList[mLastSelectedIndex].mText, xText, 0, color, mItemMaxWidth, TextAlignment::Center, mDataProvider.Spacing());
+        NewFont& font = *mTheme.Text().font;
+        // TODO: Store ellipsis text when mTruncated is computed
+        if (mTruncated) font.DrawText(font.TextEllipsis(mList[mLastSelectedIndex].mText, mItemMaxWidth), area, color, Alignment::Center);
+        else            font.DrawText(mList[mLastSelectedIndex].mText, area, color, Alignment::Center);
       }
     }
 
@@ -527,19 +530,20 @@ template<typename T> class ItemSelectorBase : public ItemBase
           Transform4x4f trans = parentTrans * getTransform();
           Renderer::SetMatrix(trans);
 
-          Vector2i screen(Renderer::Instance().DisplayWidthAsInt(), Renderer::Instance().DisplayHeightAsInt());
-          Renderer::Instance().PushClippingRect(Vector2i(0, (int)trans.translation().y() + mGrid.getRowHeight(0)), screen);
+          int screenWidth = Renderer::Instance().DisplayWidthAsInt();
+          int screenHeight = Renderer::Instance().DisplayHeightAsInt();
+          Renderer::Instance().Clip(Rectangle(0, (int)(trans.translation().y() + mGrid.getRowHeight(0)), screenWidth, screenHeight));
           // Render background
           mBackground.Render(Rectangle(-2, -2, mSize.x() + 4, mSize.y() + 4), mTheme.Background().color);
           // Pop clipping
-          Renderer::Instance().PopClippingRect();
+          Renderer::Instance().Unclip();
 
           // Get clipping area
-          Renderer::Instance().PushClippingRect(Vector2i(0, 0), Vector2i(screen.x(), (int)trans.translation().y() + mGrid.getRowHeight(0)));
+          Renderer::Instance().Clip(Rectangle(0, 0, screenWidth, (int)(trans.translation().y() + mGrid.getRowHeight(0))));
           // Redraw part of the background
           mBackground.Render(Rectangle(-2, -2, mSize.x() + 4, mSize.y() + 4), (mTheme.Text().selectorColor & 0xFFFFFF00) | (mTheme.Background().color & 0xFF));
           // Pop clipping
-          Renderer::Instance().PopClippingRect();
+          Renderer::Instance().Unclip();
 
           // Render grid
           Gui::Render(parentTrans);
@@ -583,7 +587,7 @@ template<typename T> class ItemSelectorBase : public ItemBase
         float TitleHeight() const
         {
           float padding = (Renderer::Instance().DisplayHeightAsFloat() * 0.03f);
-          return mTheme.Text().font->getLetterHeight() + padding;
+          return mTheme.Text().font->Height() + padding;
         }
 
         /// Calculate menu height
@@ -656,7 +660,7 @@ template<typename T> class ItemSelectorBase : public ItemBase
             // Lazy resources load
             if (mCheckBoxHeight == 0)
             {
-              mCheckBoxHeight = mTheme.SmallText().font->getMaxHeight();
+              mCheckBoxHeight = mTheme.SmallText().font->Height();
               if (!mUnselected) mUnselected = mDataProvider.Cache().GetElement(MenuThemeData::IconElement::Type::CheckBox, 0, mCheckBoxHeight);
               if (!mSelected) mSelected = mDataProvider.Cache().GetElement(MenuThemeData::IconElement::Type::CheckBoxFilled, 0, mCheckBoxHeight);
               mCheckBoxWidth = (mSelected->realWidth() * mCheckBoxHeight) / mSelected->realHeight();
@@ -736,7 +740,7 @@ template<typename T> class ItemSelectorBase : public ItemBase
       int width = 0;
       if (!mMulti)
       {
-        Font& font = *mTheme.Text().font;
+        NewFont& font = *mTheme.Text().font;
         for (const SelectorEntry<T>& entry: mList)
           if (int newWidth = (int)font.TextWidth(entry.mText); newWidth > width)
             width = newWidth;
@@ -898,7 +902,7 @@ template<typename T> ItemSelectorBase<T>::Selector::Selector(WindowManager& wind
 
   // set up title
   mTitle = std::make_shared<TextScrollComponent>(mWindow);
-  mTitle->setHorizontalAlignment(TextAlignment::Center);
+  mTitle->setHorizontalAlignment(Alignment::Center);
   mTitle->setText(String(' ').Append(item.Label()).Append(' ').ToUpperCaseUTF8());
   mTitle->setFont(mTheme.Text().font);
   mTitle->setColor(mTheme.Background().color);

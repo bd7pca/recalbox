@@ -1,11 +1,11 @@
 #pragma once
 
 #include <guis/Gui.h>
-#include <resources/Font.h>
 #include <resources/TextureResource.h>
 #include <utils/datetime/DateTime.h>
 #include <guis/IVirtualKeyboardInterface.h>
 #include <Renderer.h>
+#include <rendering/fonts/Font.h>
 
 class GuiArcadeVirtualKeyboard : public Gui
                                , public IVirtualKeyboardBase
@@ -166,11 +166,11 @@ class GuiArcadeVirtualKeyboard : public Gui
      */
 
     //! Big font to draw cirlce characters
-    std::shared_ptr<Font> mWheelFont;
+    NewFont* mWheelFont;
     //! Font used to draw Title text
-    std::shared_ptr<Font> mTitleFont;
+    NewFont* mTitleFont;
     //! Font used to draw text
-    std::shared_ptr<Font> mTextFont;
+    NewFont* mTextFont;
 
     //! Hold the image under the selected char
     std::shared_ptr<TextureResource> mSelectedChar;

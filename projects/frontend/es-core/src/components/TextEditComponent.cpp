@@ -1,7 +1,6 @@
 #include <guis/GuiArcadeVirtualKeyboard.h>
 #include "components/TextEditComponent.h"
 #include "utils/Log.h"
-#include "resources/Font.h"
 #include "WindowManager.h"
 #include "Renderer.h"
 
@@ -26,7 +25,7 @@ TextEditComponent::TextEditComponent(WindowManager&window)
 	
 	onFocusLost();
 
-	setSize(256, mFont->getHeight() + TEXT_PADDING_VERT);
+	setSize(256, mFont->Height() + TEXT_PADDING_VERT);
 }
 
 void TextEditComponent::onFocusGained()
@@ -63,12 +62,8 @@ void TextEditComponent::textInput(const char* text)
   mCursorRepeatDir = 0;
   if(text[0] == '\b')
   {
-    if(mCursor > 0)
-    {
-      size_t newCursor = Font::getPrevCursor(mText, mCursor);
-      mText.erase(mText.begin() + newCursor, mText.begin() + mCursor);
-      mCursor = newCursor;
-    }
+    if (mText.PreviousUTF8(mCursor))
+      mText.DeleteUTF8(mCursor);
   }
   else
   {
@@ -136,14 +131,13 @@ bool TextEditComponent::ProcessInput(const InputCompactEvent& event)
         if (pressed)
           if (mCursor < (int)mText.length())
           {
-            size_t newCursor = Font::getNextCursor(mText, mCursor);
-            mText.erase(mText.begin() + mCursor, mText.begin() + newCursor);
+            mText.DeleteUTF8(mCursor);
             onTextChanged();
           }
         break;
       }
       case SDLK_RETURN:
-      case SDLK_RETURN2: if (isMultiline()) textInput("\n"); else stopEditing(); break;
+      case SDLK_RETURN2: stopEditing(); break;
       case SDLK_ESCAPE: stopEditing(); break;
       case SDLK_LEFT:
       case SDLK_RIGHT:
@@ -181,7 +175,8 @@ void TextEditComponent::updateCursorRepeat(int deltaTime)
 
 void TextEditComponent::moveCursor(int amt)
 {
-	mCursor = Font::moveCursor(mText, mCursor, amt);
+  if (amt > 0) mText.DeleteUTF8(mCursor);
+  else if (amt < 0) { if (mText.PreviousUTF8(mCursor)) mText.DeleteUTF8(mCursor); }
 	onCursorChanged();
 }
 
@@ -197,10 +192,6 @@ void TextEditComponent::setCursor(size_t pos)
 
 void TextEditComponent::onTextChanged()
 {
-  Vector2f size = mFont->sizeText(mText);
-  mTextWidth = size.x();
-  mTextHeight = size.y();
-
 	if(mCursor > (int)mText.length())
 		mCursor = mText.length();
 
@@ -210,28 +201,15 @@ void TextEditComponent::onTextChanged()
 
 void TextEditComponent::onCursorChanged()
 {
-	if(isMultiline())
-	{
-		Vector2f textSize = mFont->getWrappedTextCursorOffset(mText, getTextAreaSize().x(), mCursor); 
+  Vector2f cursorPos = { (float)mFont->TextWidth(mText.SubString(0, mCursor)), 0 };
 
-		if(mScrollOffset.y() + getTextAreaSize().y() < textSize.y() + mFont->getHeight()) //need to scroll down?
-		{
-			mScrollOffset[1] = textSize.y() - getTextAreaSize().y() + mFont->getHeight();
-		}else if(mScrollOffset.y() > textSize.y()) //need to scroll up?
-		{
-			mScrollOffset[1] = textSize.y();
-		}
-	}else{
-		Vector2f cursorPos = mFont->sizeText(mText.SubString(0, mCursor));
-
-		if(mScrollOffset.x() + getTextAreaSize().x() < cursorPos.x())
-		{
-			mScrollOffset[0] = cursorPos.x() - getTextAreaSize().x();
-		}else if(mScrollOffset.x() > cursorPos.x())
-		{
-			mScrollOffset[0] = cursorPos.x();
-		}
-	}
+  if(mScrollOffset.x() + getTextAreaSize().x() < cursorPos.x())
+  {
+    mScrollOffset[0] = cursorPos.x() - getTextAreaSize().x();
+  }else if(mScrollOffset.x() > cursorPos.x())
+  {
+    mScrollOffset[0] = cursorPos.x();
+  }
 }
 
 void TextEditComponent::Render(const Transform4x4f& parentTrans)
@@ -243,37 +221,33 @@ void TextEditComponent::Render(const Transform4x4f& parentTrans)
 	// offset into our "text area" (padding)
 	trans.translation() += Vector3f(getTextAreaPos().x(), getTextAreaPos().y(), 0);
 
-	Vector2i clipPos((int)trans.translation().x(), (int)trans.translation().y());
-	Vector3f dimScaled = trans * Vector3f(getTextAreaSize().x(), getTextAreaSize().y(), 0); // use "text area" size for clipping
-	Vector2i clipDim((int)(dimScaled.x() - trans.translation().x()), (int)(dimScaled.y() - trans.translation().y()));
-	Renderer::Instance().PushClippingRect(clipPos, clipDim);
+  Renderer::Instance().Clip(trans, mSize);
 
-  Vector2f position = getTextAreaPos();
-  mFont->RenderDirect(mText, position.x() - (int)mScrollOffset.x(), position.y() - (int)mScrollOffset.y(), 0x77777700 | getOpacity());
+  //Vector2f position = getTextAreaPos();
+  //mFont->RenderDirect(mText, position.x() - (int)mScrollOffset.x(), position.y() - (int)mScrollOffset.y(), 0x77777700 | getOpacity());
+
+	Renderer::SetMatrix(trans);
+
+  mFont->DrawText(mText, Rectangle(0.f, 0.f, getTextAreaSize().x(), getTextAreaSize().y()), 0x77777700 | getOpacity(), ::Alignment::CenterLeft);
 
 	// pop the clip early to allow the cursor to be drawn outside of the "text area"
-	Renderer::Instance().PopClippingRect();
+	Renderer::Instance().Unclip();
 
 	// draw cursor
 	if(mEditing)
 	{
 		Vector2f cursorPos(0);
-		if(isMultiline())
-		{
-			cursorPos = mFont->getWrappedTextCursorOffset(mText, getTextAreaSize().x(), mCursor);
-		}else{
-			cursorPos = mFont->sizeText(mText.SubString(0, mCursor));
-			cursorPos[1] = 0;
-		}
+    cursorPos.x() = mFont->TextWidth(mText.SubString(0, mCursor));
+		cursorPos.y() = 0;
 
-		float cursorHeight = mFont->getHeight() * 0.8f;
-		Renderer::DrawRectangle(cursorPos.x(), cursorPos.y() + (mFont->getHeight() - cursorHeight) / 2, 2.0f, cursorHeight, 0x000000FF);
+		float cursorHeight = mFont->Height() * 0.8f;
+		Renderer::DrawRectangle(cursorPos.x(), cursorPos.y() + (mFont->Height() - cursorHeight) / 2, 2.0f, cursorHeight, 0x000000FF);
 	}
 }
 
-bool TextEditComponent::isMultiline()
+Vector2f TextEditComponent::getTextAreaSize() const
 {
-	return (getSize().y() > mFont->getHeight() * 1.25f);
+	return { mSize.x() - TEXT_PADDING_HORIZ, mSize.y() - TEXT_PADDING_VERT };
 }
 
 bool TextEditComponent::CollectHelpItems(Help& help)
@@ -286,7 +260,7 @@ bool TextEditComponent::CollectHelpItems(Help& help)
 	return true;
 }
 
-Vector2f TextEditComponent::getTextAreaSize() const
+/*Vector2f TextEditComponent::getTextAreaSize() const
 {
   return { mSize.x() - (TEXT_PADDING_HORIZ + mBox.MargingX() * 2), mSize.y() - (TEXT_PADDING_VERT + mBox.MargingY() * 2) };
 }
@@ -295,11 +269,11 @@ Vector2f TextEditComponent::getTextAreaPos()
 {
   Vector2f result( mBox.MargingX() + TEXT_PADDING_HORIZ / 2.0f, mBox.MargingY() + TEXT_PADDING_VERT / 2.0f );
   return result;
-}
+}*/
 
 int TextEditComponent::getTextHeight() const
 {
-  int h = Math::roundi(mFont->getSize() * 1.5f);
+  int h = Math::roundi(mFont->Height() * 1.5f);
   return h;
 }
 

@@ -11,6 +11,7 @@
 #include <guis/GuiInfoPopup.h>
 #include <themes/ThemeManager.h>
 #include "TextScrollComponent.h"
+#include <rendering/fonts/FontManager.h>
 
 class ButtonComponent;
 class ImageComponent;
@@ -18,9 +19,9 @@ class ImageComponent;
 class MenuComponent : public Component
 {
   public:
-    MenuComponent(WindowManager&window, const String& title, const std::shared_ptr<Font>& titleFont);
+    MenuComponent(WindowManager&window, const String& title, NewFont* titleFont);
     MenuComponent(WindowManager&window, const String& title)
-      : MenuComponent(window, title, Font::get(FONT_SIZE_LARGE))
+      : MenuComponent(window, title, &FontManager::Instance().FromDefault(FONT_SIZE_LARGE))
     {
     }
 
@@ -62,12 +63,12 @@ class MenuComponent : public Component
         auto icon = std::make_shared<ImageComponent>(mWindow);
         icon->setImage(iconPath);
         icon->setColorShift(menuTheme.Text().color);
-        icon->setResize(0, menuTheme.Text().font->getLetterHeight() * 1.25f);
+        icon->setResize(0, menuTheme.Text().font->Height() * 1.25f);
         row.addElement(icon, false, true);
 
         // spacer between icon and text
         auto spacer = std::make_shared<Component>(mWindow);
-        spacer->setSize(10.f + Math::round(menuTheme.Text().font->getLetterHeight() * 1.25f) - Math::round(icon->getSize().x()), 0);
+        spacer->setSize(10.f + Math::round(menuTheme.Text().font->Height() * 1.25f) - Math::round(icon->getSize().x()), 0);
         row.addElement(spacer, false, true);
       }
 
@@ -85,7 +86,7 @@ class MenuComponent : public Component
 
     void setFooter(const String& label);
 
-    void setTitle(const String& title, const std::shared_ptr<Font>& font = Font::get(FONT_SIZE_LARGE));
+    void setTitle(const String& title, NewFont* font = &FontManager::Instance().FromDefault(FONT_SIZE_LARGE));
 
     inline void setCursorToList() { mGrid.setCursorTo(mList); }
     inline void setCursorToList(int index) { mGrid.setCursorTo(mList); mList->setCursorIndex(index % mList->Count()); }

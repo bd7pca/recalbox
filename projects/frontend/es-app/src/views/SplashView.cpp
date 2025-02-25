@@ -5,13 +5,12 @@
 #include <Renderer.h>
 #include <utils/locale/LocaleHelper.h>
 #include "SplashView.h"
-
-#define FONT_SIZE_LOADING ((unsigned int)(0.065f * Math::min(Renderer::Instance().DisplayHeightAsFloat(), Renderer::Instance().DisplayWidthAsFloat())))
+#include <rendering/fonts/FontManager.h>
 
 SplashView::SplashView(WindowManager& window)
   : Gui(window)
   , mLogo(window, true, true)
-  , mLoading(window, _("LOADING..."), Font::get(FONT_SIZE_MEDIUM), 0)
+  , mLoading(window, _("LOADING..."), &FontManager::Instance().FromDefault(FONT_SIZE_MEDIUM), 0)
   , mSystemCount(0)
   , mSystemLoaded(0)
 {
@@ -28,7 +27,7 @@ SplashView::SplashView(WindowManager& window)
   mLogo.setPosition((Renderer::Instance().DisplayWidthAsFloat() - mLogo.getSize().x()) / 2,
                      (Renderer::Instance().DisplayHeightAsFloat() - mLogo.getSize().y()) / 2 * (mIsRGBJamma ? 1 : 0.6f));
 
-  mLoading.setHorizontalAlignment(TextAlignment::Center);
+  mLoading.setHorizontalAlignment(::HorizontalAlignment::Center);
   mLoading.setSize(Renderer::Instance().DisplayWidthAsFloat(), Renderer::Instance().DisplayHeightAsFloat() / 10.0f);
   mLoading.setPosition(0.0f, Renderer::Instance().DisplayHeightAsFloat() * 0.8f, 0.0f);
   mLoading.setColor(mIsRecalboxRGBHat ? 0x9A9A9AFF : 0x656565FF);

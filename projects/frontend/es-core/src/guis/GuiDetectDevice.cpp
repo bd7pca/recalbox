@@ -31,7 +31,7 @@ GuiDetectDevice::GuiDetectDevice(WindowManager& window, bool firstRun, const std
 	addChild(&mGrid);
 	
 	// title
-	mTitle = std::make_shared<TextComponent>(mWindow, firstRun ? _("WELCOME") : _("CONFIGURE INPUT"), menuTheme.Title().font, menuTheme.Title().color, TextAlignment::Center);
+	mTitle = std::make_shared<TextComponent>(mWindow, firstRun ? _("WELCOME") : _("CONFIGURE INPUT"), menuTheme.Title().font, menuTheme.Title().color, ::Alignment::Center);
 	//mGrid.setEntry(mTitle, Vector2i(0, 0), false, true, Vector2i(1, 1), GridFlags::BORDER_BOTTOM);
 	mGrid.setEntry(mTitle, Vector2i(0, 0), false, true);
 	
@@ -41,21 +41,21 @@ GuiDetectDevice::GuiDetectDevice(WindowManager& window, bool firstRun, const std
 	
 	if(numDevices > 0) deviceInfo = _N("%i GAMEPAD DETECTED", "%i GAMEPADS DETECTED", numDevices).Replace("%i", String(numDevices));
 	else               deviceInfo = _("NO GAMEPADS DETECTED");
-	mDeviceInfo = std::make_shared<TextComponent>(mWindow, deviceInfo, menuTheme.SmallText().font, menuTheme.SmallText().color, TextAlignment::Center);
+	mDeviceInfo = std::make_shared<TextComponent>(mWindow, deviceInfo, menuTheme.SmallText().font, menuTheme.SmallText().color, ::Alignment::Center);
 	mGrid.setEntry(mDeviceInfo, Vector2i(0, 1), false, true);
 
 	// message
-	mMsg1 = std::make_shared<TextComponent>(mWindow, _("HOLD A BUTTON ON YOUR DEVICE TO CONFIGURE IT."), menuTheme.SmallText().font, menuTheme.SmallText().color, TextAlignment::Center);
+	mMsg1 = std::make_shared<TextComponent>(mWindow, _("HOLD A BUTTON ON YOUR DEVICE TO CONFIGURE IT."), menuTheme.SmallText().font, menuTheme.SmallText().color, ::Alignment::Center);
 	mGrid.setEntry(mMsg1, Vector2i(0, 2), false, true);
 
-  mMsg2 = std::make_shared<TextComponent>(mWindow, _("PRESS ESC OR THE HOTKEY TO CANCEL."), menuTheme.SmallText().font, menuTheme.SmallText().color, TextAlignment::Center);
+  mMsg2 = std::make_shared<TextComponent>(mWindow, _("PRESS ESC OR THE HOTKEY TO CANCEL."), menuTheme.SmallText().font, menuTheme.SmallText().color, ::Alignment::Center);
 	mGrid.setEntry(mMsg2, Vector2i(0, 3), false, true);
 
 	// currently held device
-	mDeviceHeld = std::make_shared<TextComponent>(mWindow, "", menuTheme.Text().font, mColor, TextAlignment::Center);
+	mDeviceHeld = std::make_shared<TextComponent>(mWindow, "", menuTheme.Text().font, mColor, ::Alignment::Center);
 	mGrid.setEntry(mDeviceHeld, Vector2i(0, 4), false, true);
 
-	float y= ((mMsg1->getFont()->getHeight() * 4.0f) + mTitle->getFont()->getHeight() ) / Renderer::Instance().DisplayHeightAsFloat() + 0.08f;
+	float y= ((mMsg1->getFont()->Height() * 4.0f) + mTitle->getFont()->Height() ) / Renderer::Instance().DisplayHeightAsFloat() + 0.08f;
 
 	setSize(Renderer::Instance().Is480pOrLower() ? Renderer::Instance().DisplayWidthAsFloat() * 0.9f : Renderer::Instance().DisplayWidthAsFloat() * 0.6f, Renderer::Instance().DisplayHeightAsFloat() * y);
 	setPosition((Renderer::Instance().DisplayWidthAsFloat() - mSize.x()) / 2, (Renderer::Instance().DisplayHeightAsFloat() - mSize.y()) / 2);
@@ -67,11 +67,11 @@ void GuiDetectDevice::onSizeChanged()
 
 	// grid
 	mGrid.setSize(mSize);
-	mGrid.setRowHeightPerc(0, mTitle->getFont()->getHeight() / mSize.y());
-	mGrid.setRowHeightPerc(1, mDeviceInfo->getFont()->getHeight() / mSize.y());
-	mGrid.setRowHeightPerc(2, mMsg1->getFont()->getHeight() / mSize.y());
-	mGrid.setRowHeightPerc(3, mMsg2->getFont()->getHeight() / mSize.y());
-	mGrid.setRowHeightPerc(4, mDeviceHeld->getFont()->getHeight() *1.5f / mSize.y());
+	mGrid.setRowHeightPerc(0, mTitle->getFont()->Height() / mSize.y());
+	mGrid.setRowHeightPerc(1, mDeviceInfo->getFont()->Height() / mSize.y());
+	mGrid.setRowHeightPerc(2, mMsg1->getFont()->Height() / mSize.y());
+	mGrid.setRowHeightPerc(3, mMsg2->getFont()->Height() / mSize.y());
+	mGrid.setRowHeightPerc(4, mDeviceHeld->getFont()->Height() *1.5f / mSize.y());
 }
 
 

@@ -3,7 +3,7 @@
 //
 #pragma once
 
-#include <utils/gl/Rectangle.h>
+#include <rendering/opengl/Rectangle.h>
 
 class MenuThemeDataCache;
 class MenuThemeData;

@@ -59,7 +59,7 @@ WizardBase::WizardBase(WindowManager& window, const String& title, int pageCount
   //                                Auto size
 
   // Title
-  mTitle = std::make_shared<TextComponent>(window, _S(title), menuTheme.Title().font, menuTheme.Title().color, TextAlignment::Center);
+  mTitle = std::make_shared<TextComponent>(window, _S(title), menuTheme.Title().font, menuTheme.Title().color, ::Alignment::Center);
   mGrid.setEntry(mTitle, Vector2i(1, 0), false, true, Vector2i(10,1) );
 
   // Set Window position/size
@@ -72,8 +72,8 @@ WizardBase::WizardBase(WindowManager& window, const String& title, int pageCount
   // Sizes
   mGrid.setColWidthPerc(0, 0.04f, false);
   mGrid.setColWidthPerc(11, 0.04f, true);
-  mGrid.setRowHeightPerc(0, mTitle->getFont()->getLetterHeight() * 2.6f / mSize.y(), false);
-  mGrid.setRowHeightPerc(11, menuTheme.Text().font->getLetterHeight() * 2.6f / mSize.y(), false);
+  mGrid.setRowHeightPerc(0, mTitle->getFont()->Height() * 2.6f / mSize.y(), false);
+  mGrid.setRowHeightPerc(11, menuTheme.Text().font->Height() * 2.6f / mSize.y(), false);
   mGrid.setRowHeightPerc(12, 0.04f, true);
 
   //mGrid.SetColumnHighlight(true, 1, 10);

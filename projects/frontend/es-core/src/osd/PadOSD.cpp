@@ -4,12 +4,13 @@
 
 #include "PadOSD.h"
 #include <input/InputManager.h>
+#include <rendering/fonts/FontManager.h>
+#include <Renderer.h>
 
 PadOSD::PadOSD(WindowManager& window, Side side)
   : BaseOSD(window, side, true)
   , mMapper(InputManager::Instance().Mapper())
-  , mFont(Font::get(Renderer::Instance().DisplayHeightAsInt() / 32))
-  , mPadGlyph()
+  , mFont(&FontManager::Instance().FromDefault(1.f / 32.f))
   , mAlpha { sMinAlpha, sMinAlpha, sMinAlpha, sMinAlpha, sMinAlpha, sMinAlpha, sMinAlpha, sMinAlpha, sMinAlpha, sMinAlpha }
   , mPadChar(0)
   , mPadCount(0)
@@ -34,7 +35,6 @@ void PadOSD::UpdatePadIcon()
     case RecalboxConf::PadOSDType::Snes:
     default: break;
   }
-  mPadGlyph = mFont->Character(mPadChar);
 }
 
 bool PadOSD::ProcessInput(const InputCompactEvent& event)
@@ -64,18 +64,20 @@ void PadOSD::Render(const Transform4x4f& transform)
   static int flashing = 0;
   InputManager& inputManager = InputManager::Instance();
   int step = Renderer::Instance().DisplayHeightAsInt() / 32;
-  int w = (int) mPadGlyph.advance.x() + Renderer::Instance().DisplayWidthAsInt() / 160;
-  int bh = (int) mPadGlyph.bearing.y();
+  int w = (int) mFont->CharWidth(mPadChar) + Renderer::Instance().DisplayWidthAsInt() / 160;
+  int bh = 0;
   const InputMapper::PadList padList = mMapper.GetPads();
   for (int i = mPadCount; --i >= 0;)
   {
     int y = i * (step + 1);
-    mFont->renderCharacter(mPadChar, 0, (float) y, 1.f, 1.f, sColor | mAlpha[i]);
+    mFont->DrawChar(mPadChar, 0, y, sColor | mAlpha[i], ::Alignment::CenterLeft);
     InputDevice& device = inputManager.GetDeviceConfigurationFromIndex(padList[i].mIndex);
     if (device.HasBatteryLevel() && (device.BatteryLevel() > 15 || ((flashing >> 3) & 3) != 0))
     {
       float hr = (float) bh / (float) step;
-      mFont->renderCharacter(device.BatteryLevelIcon(), (float)w, (float) y, hr, hr, sColor | mAlpha[i]);
+      FontEffect effect;
+      effect.SetScaling(hr, hr);
+      mFont->DrawChar(device.BatteryLevelIcon(), w, y, sColor | mAlpha[i], ::Alignment::CenterLeft, effect);
     }
   }
   flashing++;
@@ -83,7 +85,7 @@ void PadOSD::Render(const Transform4x4f& transform)
 
 int PadOSD::OSDAreaWidth() const
 {
-  return 2 * (int) mPadGlyph.advance.x();
+  return 2 * (int) mFont->CharWidth(mPadChar);
 }
 
 int PadOSD::OSDAreaHeight() const

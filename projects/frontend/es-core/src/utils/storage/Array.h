@@ -296,15 +296,17 @@ template</*IsPod*/typename T> class Array : private Allocator
      */
     void ExpandTo(int size) { if (fCount < size) { Resize(size); fCount = size; } }
 
-    void Set(const T& item, int index)
+    Array& Set(const T& item, int index)
     {
       if (index < Capacity()) { if (index >= fCount) fCount = index + 1; __GET(index) = item; }
       else *Check(index, 1) = item;
+      return *this;
     }
-    void Add(const T& item)
+    Array& Add(const T& item)
     {
       if (fCount < Capacity()) __GET(fCount++) = item;
       else *Expand(fCount, 1) = item;
+      return *this;
     }
 
     bool Contains(const T* item)
@@ -376,10 +378,10 @@ template</*IsPod*/typename T> class Array : private Allocator
       }
     }
 
-    void AddItems(const T* item, int count) { T* insertAt = Expand(fCount, count); memcpy(insertAt, item, sizeof(T) * count); }
-    void Insert(const T& item, int index) { *Expand(index, 1) = item; }
-    void Insert(const T& item, int index, int count) { T* insertAt = Expand(index, count); for(; --count >= 0;) insertAt[count] = item; }
-    void InsertItems(const T* item, int index, int count) { T* insertAt = Expand(index, count); memcpy(insertAt, item, sizeof(T) * count); }
+    Array& AddItems(const T* item, int count) { T* insertAt = Expand(fCount, count); memcpy(insertAt, item, sizeof(T) * count); return *this; }
+    Array& Insert(const T& item, int index) { *Expand(index, 1) = item; return *this; }
+    Array& Insert(const T& item, int index, int count) { T* insertAt = Expand(index, count); for(; --count >= 0;) insertAt[count] = item; return *this; }
+    Array& InsertItems(const T* item, int index, int count) { T* insertAt = Expand(index, count); memcpy(insertAt, item, sizeof(T) * count); return *this; }
 
     void CopyFrom(const Array& source)                       { CopyFrom(source, fCount, 0, source.fCount); }
     void CopyFrom(const Array& source, int index)            { CopyFrom(source, index, 0, source.fCount); }

@@ -99,12 +99,12 @@ std::shared_ptr<TextComponent> GuiMenuBase::AddSubMenu(const String& label, Menu
     auto icon = std::make_shared<ImageComponent>(mWindow);
     icon->setImage(iconPath);
     icon->setColorShift(mTheme.Text().color);
-    icon->setResize(0, mTheme.Text().font->getLetterHeight() * 1.25f);
+    icon->setResize(0, mTheme.Text().font->Height() * 1.25f);
     row.addElement(icon, false, true);
 
     // spacer between icon and text
     auto spacer = std::make_shared<Component>(mWindow);
-    spacer->setSize(10.f + Math::round(mTheme.Text().font->getLetterHeight() * 1.25f) - Math::round(icon->getSize().x()), 0);
+    spacer->setSize(10.f + Math::round(mTheme.Text().font->Height() * 1.25f) - Math::round(icon->getSize().x()), 0);
     row.addElement(spacer, false, true);
   }
 
@@ -131,7 +131,7 @@ std::shared_ptr<TextComponent> GuiMenuBase::AddSubMenu(const String& label, Menu
 std::shared_ptr<RatingComponent> GuiMenuBase::AddRating(const String& text, float value, int id, IRatingComponent* interface, const String& help)
 {
   auto result = std::make_shared<RatingComponent>(mWindow, mTheme.Text().color, value);
-  result->setSize(0, mTheme.Text().font->getHeight() * 0.8f);
+  result->setSize(0, mTheme.Text().font->Height() * 0.8f);
   mMenu.addWithLabel(result, text, help);
   result->SetInterface(id, interface);
   return result;
@@ -209,8 +209,8 @@ std::shared_ptr<TextComponent> GuiMenuBase::AddText(const String& text, const St
 std::shared_ptr<EditableComponent> GuiMenuBase::AddEditable(const String& edittitle, const String& text, const String& value, int id, IEditableComponent* interface, const String& help, bool masked)
 {
   auto result = std::make_shared<EditableComponent>(mWindow, edittitle, value, mTheme.Text().font, mTheme.Text().color, id, interface, masked);
-  result->setSize(mMenu.getSize().x() / 3.f, mTheme.Text().font->getHeight());
-  result->setHorizontalAlignment(TextAlignment::Right);
+  result->setSize(mMenu.getSize().x() / 3.f, mTheme.Text().font->Height());
+  result->setAlignment(::Alignment::CenterRight);
   mMenu.addWithLabel(result, text, help, false, true, [result] { result->StartEditing(); });
   return result;
 }

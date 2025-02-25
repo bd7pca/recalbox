@@ -15,7 +15,7 @@
 #define BUTTON_GRID_VERT_PADDING Renderer::Instance().DisplayHeightAsFloat() * 0.025f
 #define BUTTON_GRID_HORIZ_PADDING 10
 
-#define TITLE_HEIGHT (mTitle->getFont()->getLetterHeight() + Renderer::Instance().DisplayHeightAsFloat()*0.0437f )
+#define TITLE_HEIGHT (mTitle->getFont()->Height() + Renderer::Instance().DisplayHeightAsFloat()*0.0437f )
 
 GuiSearch::GuiSearch(WindowManager& window, SystemManager& systemManager, SystemData* system, SearchForcedOptions* forcedOptions)
   : Gui(window)
@@ -73,7 +73,7 @@ void GuiSearch::initGridsNStuff()
   }
 
   mTitle = std::make_shared<TextComponent>(mWindow, _("SEARCH") + " : ", mMenuTheme.Text().font,
-                                           mMenuTheme.Text().color, TextAlignment::Right);
+                                           mMenuTheme.Text().color, ::Alignment::CenterRight);
 
   mGrid.setEntry(mTitle, Vector2i(0, 0), false, true, Vector2i(1, 1));
 
@@ -118,8 +118,7 @@ void GuiSearch::initGridsNStuff()
   mGridMeta = std::make_shared<ComponentGrid>(mWindow, Vector2i(4, 3));
   mGridMeta->setEntry(std::make_shared<Component>(mWindow), Vector2i(1, 0), false, false, Vector2i(1, 3));
   mGridMeta->setEntry(std::make_shared<Component>(mWindow), Vector2i(2, 0), false, false, Vector2i(2, 1));
-  mText = std::make_shared<TextComponent>(mWindow, "", mMenuTheme.Text().font,
-                                          mMenuTheme.Text().color, TextAlignment::Center);
+  mText = std::make_shared<TextComponent>(mWindow, "", mMenuTheme.Text().font, mMenuTheme.Text().color, ::Alignment::Center);
   mList = std::make_shared<ComponentList>(mWindow);
   mGridMeta->setEntry(mList, Vector2i(0, 0), true, true, Vector2i(1, 3));
 
@@ -152,13 +151,13 @@ void GuiSearch::initGridsNStuff()
   mGridLogoAndMD->setEntry(mGridLogo, Vector2i(0, 0), false, true, Vector2i(2, 1));
 
   mMDDeveloper = std::make_shared<TextComponent>(mWindow, "", mMenuTheme.SmallText().font,
-                                          mMenuTheme.SmallText().color, TextAlignment::Left);
+                                          mMenuTheme.SmallText().color, ::Alignment::CenterLeft);
   mMDDeveloperLabel = std::make_shared<TextComponent>(mWindow, "", mMenuTheme.SmallText().font,
-                                                      mMenuTheme.SmallText().color, TextAlignment::Left);
+                                                      mMenuTheme.SmallText().color, ::Alignment::CenterLeft);
   mMDPublisher = std::make_shared<TextComponent>(mWindow, "", mMenuTheme.SmallText().font,
-                                                 mMenuTheme.SmallText().color, TextAlignment::Left);
+                                                 mMenuTheme.SmallText().color, ::Alignment::CenterLeft);
   mMDPublisherLabel = std::make_shared<TextComponent>(mWindow, "", mMenuTheme.SmallText().font,
-                                                      mMenuTheme.SmallText().color, TextAlignment::Left);
+                                                      mMenuTheme.SmallText().color, ::Alignment::CenterLeft);
 
   mGridLogoAndMD->setEntry(mMDDeveloperLabel, Vector2i(0, 2), false, false, Vector2i(1, 1));
   mGridLogoAndMD->setEntry(mMDDeveloper, Vector2i(1, 2), false, true, Vector2i(1, 1));
@@ -208,7 +207,7 @@ GuiSearch::~GuiSearch()
 
 float GuiSearch::getButtonGridHeight() const
 {
-  return (mButtonGrid ? mButtonGrid->getSize().y() : mMenuTheme.Text().font->getHeight() + BUTTON_GRID_VERT_PADDING);
+  return (mButtonGrid ? mButtonGrid->getSize().y() : mMenuTheme.Text().font->Height() + BUTTON_GRID_VERT_PADDING);
 }
 
 bool GuiSearch::ProcessInput(const class InputCompactEvent & event)
@@ -382,7 +381,7 @@ void GuiSearch::PopulateGrid(const String& search)
 
         ed = std::make_shared<TextComponent>(mWindow, gameName, mMenuTheme.Text().font,
                                              mMenuTheme.Text().color,
-                                             TextAlignment::Left);
+                                             ::Alignment::CenterLeft);
         row.addElement(ed, true);
         row.makeAcceptInputHandler([this] { launch(); });
         mList->addRow(row, false, true);
@@ -449,7 +448,7 @@ void GuiSearch::populateGridMeta(int i)
   mMDDeveloperLabel->setText(_("Developer") + " : ");
   mMDPublisher->setText(mSearchResults[i]->Metadata().Publisher());
   mMDDeveloper->setText(mSearchResults[i]->Metadata().Developer());
-  float height = (mMDDeveloperLabel->getFont()->getLetterHeight() + 2) / mGridLogoAndMD->getSize().y();
+  float height = (mMDDeveloperLabel->getFont()->Height() + 2) / mGridLogoAndMD->getSize().y();
   mGridLogoAndMD->setRowHeightPerc(2, height);
   mGridLogoAndMD->setRowHeightPerc(4, height);
   int width = (int)Math::max(mMDDeveloperLabel->getSize().x(), mMDPublisherLabel->getSize().x());

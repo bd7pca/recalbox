@@ -1,7 +1,7 @@
 #pragma once
 
 #include <components/base/ThemableComponent.h>
-#include <resources/Font.h>
+#include "rendering/fonts/Font.h"
 
 class ThemeData;
 
@@ -14,14 +14,14 @@ class TextComponent : public ThemableComponent
 {
 public:
 	explicit TextComponent(WindowManager&window);
-  TextComponent(WindowManager&window, const String& text, const std::shared_ptr<Font>& font, unsigned int color);
-  TextComponent(WindowManager&window, const String& text, const std::shared_ptr<Font>& font, unsigned int color, TextAlignment align);
-	TextComponent(WindowManager&window, const String& text, const std::shared_ptr<Font>& font, unsigned int color, TextAlignment align,
+  TextComponent(WindowManager&window, const String& text, NewFont* font, unsigned int color);
+  TextComponent(WindowManager&window, const String& text, NewFont* font, unsigned int color, ::Alignment align);
+	TextComponent(WindowManager&window, const String& text, NewFont* font, unsigned int color, ::Alignment align,
                 Vector3f pos, Vector2f size, unsigned int bgcolor);
 
   ~TextComponent() override = default;
 
-	void setFont(const std::shared_ptr<Font>& font);
+	void setFont(NewFont* font);
 	void setUppercase(bool uppercase);
 	void onSizeChanged() override;
 	void setText(const String& text);
@@ -29,23 +29,23 @@ public:
 	inline void setOriginColor(unsigned int color) { mOriginColor = color; }
 	unsigned int getOriginColor() override { return mOriginColor; }
 
-  void setHorizontalAlignment(TextAlignment align);
-	void setVerticalAlignment(TextAlignment align) { mVerticalAlignment = align; }
+	void setAlignment(::Alignment align) { mAlignment = align; }
+  void setVerticalAlignment(::VerticalAlignment align) { mAlignment = AlignmentReplaceVertical(mAlignment, align); }
+  void setHorizontalAlignment(::HorizontalAlignment align) { mAlignment = AlignmentReplaceHorizontal(mAlignment, align); }
 
 	void setLineSpacing(float spacing);
 	void setBackgroundColor(unsigned int color);
 
 	void Render(const Transform4x4f& parentTrans) override;
 
-	[[nodiscard]] String getValue() const override { return mOriginalText; }
-  [[nodiscard]] const String& GetOriginalText() const { return mOriginalText; }
+	[[nodiscard]] String getValue() const override { return mText; }
 	void setValue(const String& value) override { setText(value); }
 
 	[[nodiscard]] unsigned char getOpacity() const override {	return (unsigned char)(mColor & 0xFF); }
 
   void setOpacity(unsigned char opacity) override;
 	
-	[[nodiscard]] inline std::shared_ptr<Font> getFont() const { return mFont; }
+	[[nodiscard]] NewFont* getFont() const { return mFont; }
 
     /*!
      * @brief Apply theme element to this text component
@@ -63,21 +63,17 @@ public:
 private:
 	void calculateExtent();
 
-	void onTextChanged();
-
-  std::shared_ptr<Font> mFont;
+  NewFont* mFont;
   int mTextWidth;
   int mTextHeight;
-  String mOriginalText;
-  String mDisplayableText;
+  String mText;
 	unsigned int mColor;
 	unsigned int mOriginColor;
 	unsigned int mBgColor;
   float mLineSpacing;
 	unsigned char mColorOpacity;
 	unsigned char mBgColorOpacity;
-  TextAlignment mHorizontalAlignment;
-  TextAlignment mVerticalAlignment;
+  ::Alignment mAlignment;
 	bool mUppercase;
 	bool mAutoCalcExtentX;
   bool mAutoCalcExtentY;

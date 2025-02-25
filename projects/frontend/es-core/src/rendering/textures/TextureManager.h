@@ -9,6 +9,7 @@
 #include "TextureHolder.h"
 #include "Texture.h"
 #include "utils/cplusplus/StaticLifeCycleControler.h"
+#include "utils/storage/Set.h"
 
 class TextureManager : public StaticLifeCycleControler<TextureManager>
                      , public IThreadPoolWorkerInterface<Texture, RenderingError>
@@ -21,7 +22,7 @@ class TextureManager : public StaticLifeCycleControler<TextureManager>
     HashMap<std::string, Texture> mTexturesCache;
 
     //! ALL Textures
-    HashMap<TextureHolder*, TextureHolder*> mTextures;
+    HashSet<TextureHolder*> mTextures;
 
     //! Storage protection
     Mutex mMutexStorage;
