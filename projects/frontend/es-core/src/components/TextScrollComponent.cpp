@@ -9,10 +9,11 @@
 #include "WindowManager.h"
 #include "themes/ThemeData.h"
 #include "utils/Files.h"
+#include <rendering/fonts/FontManager.h>
 
 TextScrollComponent::TextScrollComponent(WindowManager&window)
   : ThemableComponent(window)
-  , mFont(Font::get(FONT_SIZE_MEDIUM))
+  , mFont(&FontManager::Instance().FromDefault(FONT_SIZE_MEDIUM))
   , mStep(ScrollSteps::LeftPause)
   , mMarqueeTime(0)
   , mOffset(0)
@@ -23,8 +24,7 @@ TextScrollComponent::TextScrollComponent(WindowManager&window)
   , mBgColor(0)
   , mColorOpacity(0xFF)
   , mBgColorOpacity(0)
-  , mHorizontalAlignment(TextAlignment::Left)
-  , mVerticalAlignment(TextAlignment::Center)
+  , mAlignment(::Alignment::CenterLeft)
   , mRenderBackground(false)
   , mUppercase(false)
 {
@@ -32,30 +32,30 @@ TextScrollComponent::TextScrollComponent(WindowManager&window)
   mSize = Vector2f::Zero();
 }
 
-TextScrollComponent::TextScrollComponent(WindowManager&window, const String& text, const std::shared_ptr<Font>& font, unsigned int color)
+TextScrollComponent::TextScrollComponent(WindowManager&window, const String& text, NewFont* font, unsigned int color)
   : TextScrollComponent(window)
 {
   mFont = font;
-  mOriginalText = text;
+  mText = text;
   mColor = color;
   mColorOpacity = (unsigned char)(color & 0xFF);
   mOriginColor = color;
   onTextChanged();
 }
 
-TextScrollComponent::TextScrollComponent(WindowManager&window, const String& text, const std::shared_ptr<Font>& font, unsigned int color, TextAlignment align)
+TextScrollComponent::TextScrollComponent(WindowManager&window, const String& text, NewFont* font, unsigned int color, ::Alignment align)
   : TextScrollComponent(window)
 {
   mFont = font;
-  mOriginalText = text;
+  mText = text;
   mColor = color;
   mColorOpacity = (unsigned char)(color & 0xFF);
   mOriginColor = color;
-  mHorizontalAlignment = align;
+  mAlignment = align;
   onTextChanged();
 }
 
-TextScrollComponent::TextScrollComponent(WindowManager&window, const String& text, const std::shared_ptr<Font>& font, unsigned int color, TextAlignment align,
+TextScrollComponent::TextScrollComponent(WindowManager&window, const String& text, NewFont* font, unsigned int color, ::Alignment align,
                              Vector3f pos, Vector2f size, unsigned int bgcolor)
   : TextScrollComponent(window, text, font, color, align)
 {
@@ -65,7 +65,7 @@ TextScrollComponent::TextScrollComponent(WindowManager&window, const String& tex
   mSize = size;
 }
 
-void TextScrollComponent::setFont(const std::shared_ptr<Font>& font)
+void TextScrollComponent::setFont(NewFont* font)
 {
   mFont = font;
   onTextChanged();
@@ -105,7 +105,7 @@ void TextScrollComponent::setOpacity(unsigned char opacity)
 
 void TextScrollComponent::setText(const String& text)
 {
-  mOriginalText = text;
+  mText = text;
   onTextChanged();
 }
 
@@ -118,40 +118,41 @@ void TextScrollComponent::setUppercase(bool uppercase)
 void TextScrollComponent::Update(int deltaTime)
 {
   mOffset = 0;
-
-  int textWidth = mTextWidth;
-  int width = (int)mSize.x();
-  if (textWidth > width)
+  if (mTextWidth > mSize.x())
   {
-    switch (mStep)
+    int width = (int)mSize.x();
+    if (mTextWidth > width)
     {
-      case ScrollSteps::LeftPause:
+      switch (mStep)
       {
-        mOffset = 0;
-        if (mMarqueeTime > sScrollPause) { mMarqueeTime = 0; mStep = ScrollSteps::ScrollToRight; }
-        break;
-      }
-      case ScrollSteps::ScrollToRight:
-      {
-        mOffset = (mMarqueeTime * sScrollSpeed1) / 1000;
-        if (mOffset >= (int)(textWidth - width)) { mMarqueeTime = 0; mOffset = (int)(textWidth - width); mStep = ScrollSteps::RightPause;}
-        break;
-      }
-      case ScrollSteps::RightPause:
-      {
-        mOffset = (int)(textWidth - width);
-        if (mMarqueeTime > sScrollPause) { mMarqueeTime = 0; mStep = ScrollSteps::RollOver; }
-        break;
-      }
-      case ScrollSteps::RollOver:
-      {
-        mOffset = (int)(textWidth - width) + (mMarqueeTime * sScrollSpeed2) / 1000;
-        if (mOffset >= textWidth + (int)mSize.x() / 4) { mMarqueeTime = 0; mOffset = 0; mStep = ScrollSteps::LeftPause;}
-        break;
-      }
-      default: break;
+        case ScrollSteps::LeftPause:
+        {
+          mOffset = 0;
+          if (mMarqueeTime > sScrollPause) { mMarqueeTime = 0; mStep = ScrollSteps::ScrollToRight; }
+          break;
+        }
+        case ScrollSteps::ScrollToRight:
+        {
+          mOffset = (mMarqueeTime * sScrollSpeed1) / 1000;
+          if (mOffset >= (int)(mTextWidth - width)) { mMarqueeTime = 0; mOffset = (int)(mTextWidth - width); mStep = ScrollSteps::RightPause;}
+          break;
+        }
+        case ScrollSteps::RightPause:
+        {
+          mOffset = (int)(mTextWidth - width);
+          if (mMarqueeTime > sScrollPause) { mMarqueeTime = 0; mStep = ScrollSteps::RollOver; }
+          break;
+        }
+        case ScrollSteps::RollOver:
+        {
+          mOffset = (int)(mTextWidth - width) + (mMarqueeTime * sScrollSpeed2) / 1000;
+          if (mOffset >= mTextWidth + (int)mSize.x() / 4) { mMarqueeTime = 0; mOffset = 0; mStep = ScrollSteps::LeftPause;}
+          break;
+        }
+        default: break;
+      }       
+      mMarqueeTime += deltaTime;
     }
-    mMarqueeTime += deltaTime;
   }
 
   Component::Update(deltaTime);
@@ -166,64 +167,56 @@ void TextScrollComponent::Render(const Transform4x4f& parentTrans)
   if (mRenderBackground)
     Renderer::DrawRectangle(0.f, 0.f, mSize.x(), mSize.y(), mBgColor);
 
+  if (mText.empty()) return;
+
   float xOff = 0;
   float yOff = 0;
-  switch(mVerticalAlignment)
+  switch(AlignmentExtractVertical(mAlignment))
   {
-    case TextAlignment::Bottom: yOff = (getSize().y() - mTextHeight); break;
-    case TextAlignment::Center: yOff = (getSize().y() - mTextHeight) / 2.0f; break;
-    case TextAlignment::Top:
-    case TextAlignment::Left:
-    case TextAlignment::Right: break;
+    case ::VerticalAlignment::Center: yOff = (getSize().y() - mFont->Height()) / 2.0f; break;
+    case ::VerticalAlignment::Bottom: yOff = (getSize().y() - mFont->Height()); break;
+    case ::VerticalAlignment::Top:
+    default: break;
   }
-  switch(mHorizontalAlignment)
+  switch(AlignmentExtractHorizontal(mAlignment))
   {
-    case TextAlignment::Right: xOff = (getSize().x() - mTextWidth); break;
-    case TextAlignment::Center: if (mTextWidth <= mSize.x()) xOff = (getSize().x() - mTextWidth) / 2.0f; break;
-    case TextAlignment::Top:
-    case TextAlignment::Bottom:
-    case TextAlignment::Left: break;
+    case HorizontalAlignment::Center: if (mTextWidth <= mSize.x()) xOff = (getSize().x() - mTextWidth) / 2.0f; break;
+    case HorizontalAlignment::Right: xOff = (getSize().x() - mTextWidth); break;
+    case HorizontalAlignment::Left:break;
+    default: break;
   }
-  Vector2f off(xOff + (float)((mHorizontalAlignment == TextAlignment::Right) ? mOffset : - mOffset), yOff);
-  off.round();
+  Vector3f off(xOff + (float)((AlignmentExtractHorizontal(mAlignment) == HorizontalAlignment::Right) ? mOffset : - mOffset), yOff, 0);
 
   // Get clipping area
-  Vector2i clipPos((int)trans.translation().x(), (int)trans.translation().y());
-  Vector3f dimScaled = trans * Vector3f(mSize.x(), mSize.y(), 0);
-  Vector2i clipDim((int)(dimScaled.x() - trans.translation().x()), (int)(dimScaled.y() - trans.translation().y()));
-  Renderer::Instance().PushClippingRect(clipPos, clipDim);
+  Renderer::Instance().Clip(trans, mSize);
 
   // Render text
-  mFont->RenderDirect(mDisplayableText, off.x(), off.y(), (mColor >> 8 << 8) | mOpacity, mSize.x(), false);
+  trans.translate(off);
+  trans.round();
+  Renderer::SetMatrix(trans);
+  mFont->DrawText(mText, 0, 0, mColor, ::Alignment::TopLeft);
   if (mOffset != 0)
   {
     float subOffset = mTextWidth + mSize.x() / 4;
-    off.x() += mHorizontalAlignment == TextAlignment::Right ? -subOffset : subOffset;
-    mFont->RenderDirect(mDisplayableText, off.x(), off.y(), (mColor >> 8 << 8) | mOpacity, mSize.x(), false);
+    if (AlignmentExtractHorizontal(mAlignment) == ::HorizontalAlignment::Right) subOffset = -subOffset;
+    trans.translate(subOffset, 0);
+    trans.round();
+    Renderer::SetMatrix(trans);
+    mFont->DrawText(mText, 0, 0, mColor, ::Alignment::TopLeft);
   }
 
-  Renderer::Instance().PopClippingRect();
+  Renderer::Instance().Unclip();
 }
 
 void TextScrollComponent::onTextChanged()
 {
-  mDisplayableText = mUppercase ? mOriginalText.ToUpperCaseUTF8() : mOriginalText;
-  Vector2f size = mFont->sizeText(mDisplayableText);
-  mTextWidth = size.x();
-  mTextHeight = size.y();
+  mTextWidth = mFont->TextWidth(mUppercase ? mText.ToUpperCaseUTF8() : mText);
 }
 
-void TextScrollComponent::setHorizontalAlignment(TextAlignment align)
+void TextScrollComponent::setAlignment(::Alignment align)
 {
-  if (align != TextAlignment::Left &&
-      align != TextAlignment::Right &&
-      align != TextAlignment::Center)
-    align = TextAlignment::Left;
-  if (align != mHorizontalAlignment)
-  {
-    mHorizontalAlignment = align;
-    onTextChanged();
-  }
+  mAlignment = align;
+  onTextChanged();
 }
 
 void TextScrollComponent::OnApplyThemeElement(const ThemeElement& element, ThemePropertyCategory properties)
@@ -241,12 +234,22 @@ void TextScrollComponent::OnApplyThemeElement(const ThemeElement& element, Theme
     if (element.HasProperty(ThemePropertyName::Alignment))
     {
       String str = element.AsString(ThemePropertyName::Alignment);
-      if (str == "left") setHorizontalAlignment(TextAlignment::Left);
-      else if (str == "center") setHorizontalAlignment(TextAlignment::Center);
-      else if (str == "right") setHorizontalAlignment(TextAlignment::Right);
+      if      (str == "left")         mAlignment = Alignment::CenterLeft;
+      else if (str == "center")       mAlignment = Alignment::Center;
+      else if (str == "right")        mAlignment = Alignment::CenterRight;
+      else if (str == "top")          mAlignment = Alignment::Center;
+      else if (str == "bottom")       mAlignment = Alignment::CenterRight;
+      else if (str == "topleft")      mAlignment = Alignment::TopLeft;
+      else if (str == "topcenter")    mAlignment = Alignment::TopCenter;
+      else if (str == "topright")     mAlignment = Alignment::TopRight;
+      else if (str == "centerleft")   mAlignment = Alignment::CenterLeft;
+      else if (str == "centerright")  mAlignment = Alignment::CenterRight;
+      else if (str == "bottomleft")   mAlignment = Alignment::BottomLeft;
+      else if (str == "bottomcenter") mAlignment = Alignment::BottomCenter;
+      else if (str == "bottomright")  mAlignment = Alignment::BottomRight;
       else { LOG(LogError) << "[TextComponent] Unknown text alignment string: " << str; }
     }
-    else setHorizontalAlignment(TextAlignment::Left);
+    else setAlignment(::Alignment::CenterLeft);
   }
 
   if (hasFlag(properties, ThemePropertyCategory::Text | ThemePropertyCategory::Path))
@@ -259,5 +262,5 @@ void TextScrollComponent::OnApplyThemeElement(const ThemeElement& element, Theme
   if (hasFlag(properties, ThemePropertyCategory::ForceUppercase))
     setUppercase(element.HasProperty(ThemePropertyName::ForceUppercase) && element.AsBool(ThemePropertyName::ForceUppercase));
 
-  setFont(Font::getFromTheme(element, properties, mFont));
+  setFont(&FontManager::Instance().FromTheme(element, properties, mFont));
 }

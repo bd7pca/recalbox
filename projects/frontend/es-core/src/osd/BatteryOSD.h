@@ -7,8 +7,8 @@
 #include "rendering/opengl/Colors.h"
 #include "rendering/opengl/Rectangle.h"
 #include <RecalboxConf.h>
-#include <resources/Font.h>
 #include <memory>
+#include <rendering/fonts/Font.h>
 
 class BatteryOSD : public BaseOSD
                  , public IRecalboxConfChanged
@@ -45,7 +45,7 @@ class BatteryOSD : public BaseOSD
 
   private:
     //! FPS Font
-    std::shared_ptr<Font> mFont;
+    NewFont* mFont;
     //! FPS rectangle
     Rectangle mBatteryArea;
     //! Icon

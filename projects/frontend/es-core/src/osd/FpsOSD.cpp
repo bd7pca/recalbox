@@ -5,12 +5,12 @@
 #include <SDL_timer.h>
 #include "FpsOSD.h"
 #include <Renderer.h>
-#include <resources/Font.h>
+#include <rendering/fonts/FontManager.h>
 
 FpsOSD::FpsOSD(WindowManager& window, const Options& options, Side side)
   : BaseOSD(window, side, false)
   , mOptions(options)
-  , mFPSFont(Font::get(FONT_SIZE_SMALL, Path(FONT_PATH_REGULAR)))
+  , mFPSFont(&FontManager::Instance().FromFile(Path(FONT_PATH_REGULAR), FONT_SIZE_SMALL))
   , mFrameStart(0)
   , mFrameTimingComputations(0)
   , mFrameTimingTotal(0)
@@ -21,8 +21,8 @@ FpsOSD::FpsOSD(WindowManager& window, const Options& options, Side side)
   memset(mFrameTimingComputations, 0, sizeof(mFrameTimingComputations));
   memset(mFrameTimingTotal, 0, sizeof(mFrameTimingTotal));
 
-  Vector2f size = mFPSFont->sizeText(" 00.0 Fps (00.0%) ");
-  mFPSArea = Rectangle(0, 0, size.x(), size.y());
+  Vector2f size = mFPSFont->TextSize(" 00.0 Fps (00.0%) ");
+  mFPSArea = Rectangle(0.f, 0.f, size.x(), size.y());
 }
 
 void FpsOSD::RecordStopFrame()
@@ -72,6 +72,6 @@ void FpsOSD::Render(const Transform4x4f& parentTrans)
   float percent = CalculateFramePercentage();
   String s = (_F(" {0} Fps ({1}%) ") / _FOV(Frac, 1) / fps / percent).ToString();
   Renderer::DrawRectangle(mFPSArea, 0x000000C0);
-  mFPSFont->RenderDirect(s, mFPSArea.Left(), mFPSArea.Top(), 0xFFFFFFFF);
+  mFPSFont->DrawText(s, mFPSArea, 0xFFFFFFFF, ::Alignment::Center);
 }
 

@@ -3,11 +3,14 @@
 //
 
 #include "BatteryOSD.h"
+#include <rendering/fonts/FontManager.h>
+#include <hardware/Board.h>
+#include <Renderer.h>
 
 BatteryOSD::BatteryOSD(WindowManager& window, Side side)
   : BaseOSD(window, side, false)
-  , mFont(Font::get(Renderer::Instance().Is240p() ? (int)FONT_SIZE_LARGE : (int)FONT_SIZE_MEDIUM, Font::sRecalboxIconPath))
-  , mBatteryArea(mFont->sizeText("\uf1b4"))
+  , mFont(&FontManager::Instance().FromDefault(Renderer::Instance().Is240p() ? FONT_SIZE_LARGE : FONT_SIZE_MEDIUM))
+  , mBatteryArea(mFont->TextSize("\uf1b4"))
   , mIcon(0)
   , mColor(0)
   , mHasBattery(Board::Instance().HasBattery())
@@ -44,9 +47,9 @@ void BatteryOSD::Update(int deltaTime)
 void BatteryOSD::Render(const Transform4x4f& parentTrans)
 {
   (void)parentTrans;
-  mFont->renderCharacter(mIcon, 2, 1, 1.f, 1.f, 0xFF);
-  mFont->renderCharacter(mIcon, 0, 1, 1.f, 1.f, 0xFF);
-  mFont->renderCharacter(mIcon, 1, 2, 1.f, 1.f, 0xFF);
-  mFont->renderCharacter(mIcon, 1, 0, 1.f, 1.f, 0xFF);
-  mFont->renderCharacter(mIcon, 1, 1, 1.f, 1.f, mColor);
+  mFont->DrawChar(mIcon, 2, 1, 0xFF, ::Alignment::TopLeft);
+  mFont->DrawChar(mIcon, 0, 1, 0xFF, ::Alignment::TopLeft);
+  mFont->DrawChar(mIcon, 1, 2, 0xFF, ::Alignment::TopLeft);
+  mFont->DrawChar(mIcon, 1, 0, 0xFF, ::Alignment::TopLeft);
+  mFont->DrawChar(mIcon, 1, 1, mColor, ::Alignment::TopLeft);
 }

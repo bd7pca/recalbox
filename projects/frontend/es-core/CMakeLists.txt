@@ -15,6 +15,7 @@ list(APPEND CORE_SOURCES ${EMBEDDED_ASSET_SOURCES})
 
 set(FFMPEGLIBS avcodec avformat swresample avutil swscale avdevice)
 
+add_compile_definitions(FILE_CAN_ACCESS_RESOURCES=1)
 include_directories(${COMMON_INCLUDE_DIRS})
 add_library(es-core STATIC ${CORE_SOURCES} ${CORE_HEADERS})
 target_link_libraries(es-core ${COMMON_LIBRARIES} ${FFMPEGLIBS} resolv curl zip)

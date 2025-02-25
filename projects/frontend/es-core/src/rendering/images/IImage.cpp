@@ -16,10 +16,10 @@ bool IImage::LoadResource(ByteArray& to)
   if (path.ToChars()[0] == ':')
   {
     // Embedded
-    const auto& it = res2hMap.find(path.ToString());
-    if (it != res2hMap.end())
+    const Res2hEntry** found = res2hMap.try_get(path.ToString());
+    if (found != nullptr)
     {
-      const Res2hEntry& embeddedEntry = it->second;
+      const Res2hEntry& embeddedEntry = **found;
       { // Lock
         Mutex::AutoLock lock(mLocker);
         to.ExpandTo((int) embeddedEntry.size + 1);

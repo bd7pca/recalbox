@@ -4,13 +4,14 @@
 
 #include "ClockOsd.h"
 #include <themes/ThemeManager.h>
+#include <rendering/fonts/FontManager.h>
 
 ClockOSD::ClockOSD(WindowManager& window, Side side)
   : BaseOSD(window, side, false)
-  , mClockFont(Font::get(FONT_SIZE_SMALL, Path(FONT_PATH_REGULAR)))
+  , mClockFont(&FontManager::Instance().FromFile(Path(FONT_PATH_REGULAR), (FONT_SIZE_SMALL)))
 {
-  Vector2f size = mClockFont->sizeText(String(' ').Append(Clock()).Append(' '));
-  mClockArea = Rectangle(0, 0, size.x(), size.y());
+  Vector2f size = mClockFont->TextSize(String(' ').Append(Clock()).Append(' '));
+  mClockArea = Rectangle(0, 0, (int)size.x(), (int)size.y());
 }
 
 String ClockOSD::Clock()
@@ -24,6 +25,5 @@ void ClockOSD::Render(const Transform4x4f& parentTrans)
 {
   (void)parentTrans;
   //Renderer::DrawRectangle(mClockArea, 0x000000C0);
-  mClockFont->RenderDirect(Clock(), mClockArea.Left(), mClockArea.Top(), 0xFFFFFFFF);
+  mClockFont->DrawText(Clock(), mClockArea, 0xFFFFFFFF, ::Alignment::Center);
 }
-

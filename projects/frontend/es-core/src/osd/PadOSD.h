@@ -6,7 +6,7 @@
 #include <memory>
 #include "BaseOSD.h"
 #include <input/InputMapper.h>
-#include <resources/Font.h>
+#include <rendering/fonts/Font.h>
 
 class PadOSD : public BaseOSD
              , public IRecalboxConfChanged
@@ -65,9 +65,7 @@ class PadOSD : public BaseOSD
     InputMapper& mMapper;
 
     //! Pad Font
-    std::shared_ptr<Font> mFont;
-    //! Pad char glyph
-    Font::Glyph mPadGlyph;
+    NewFont* mFont;
     //! Pad Alpha
     int mAlpha[Input::sMaxInputDevices];
     //! Pad unicode char

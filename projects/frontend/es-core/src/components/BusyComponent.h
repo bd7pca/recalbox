@@ -24,11 +24,11 @@ class BusyComponent : public Component
 
     void Enable(bool enable) { mEnabled = enable; }
 
-    void SetFont(std::shared_ptr<Font> font)
-    {
-      mText->setFont(font);
-      onSizeChanged();
-    }
+  void SetFont(NewFont* font)
+  {
+    mText->setFont(font);
+    onSizeChanged();
+  }
 
     /*!
      * @brief Set main text

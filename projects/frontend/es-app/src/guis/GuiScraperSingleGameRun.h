@@ -50,12 +50,12 @@ template<class ContextType> class GuiScraperSingleGameRun : public Gui
 
       // row 0 is a spacer
 
-      mGameName = std::make_shared<TextComponent>(mWindow, game.RomPath().Filename().UpperCase(), menuTheme.Text().font, menuTheme.Text().color, TextAlignment::Center);
+      mGameName = std::make_shared<TextComponent>(mWindow, game.RomPath().Filename().UpperCase(), menuTheme.Text().font, menuTheme.Text().color, Alignment::Center);
       mGrid.setEntry(mGameName, Vector2i(0, 1), false, true);
 
       // row 2 is a spacer
 
-      mSystemName = std::make_shared<TextComponent>(mWindow, game.System().FullName().ToUpperCase(), menuTheme.SmallText().font, menuTheme.SmallText().color, TextAlignment::Center);
+      mSystemName = std::make_shared<TextComponent>(mWindow, game.System().FullName().ToUpperCase(), menuTheme.SmallText().font, menuTheme.SmallText().color, Alignment::Center);
       mGrid.setEntry(mSystemName, Vector2i(0, 3), false, true);
 
       // row 4 is a spacer
@@ -84,9 +84,9 @@ template<class ContextType> class GuiScraperSingleGameRun : public Gui
       mBox.fitTo(mSize, Vector3f::Zero(), Vector2f(-32, -32));
 
       mGrid.setRowHeightPerc(0, 0.04f, false);
-      mGrid.setRowHeightPerc(1, mGameName->getFont()->getLetterHeight() / mSize.y(), false); // game name
+      mGrid.setRowHeightPerc(1, mGameName->getFont()->Height() / mSize.y(), false); // game name
       mGrid.setRowHeightPerc(2, 0.04f, false);
-      mGrid.setRowHeightPerc(3, mSystemName->getFont()->getLetterHeight() / mSize.y(), false); // system name
+      mGrid.setRowHeightPerc(3, mSystemName->getFont()->Height() / mSize.y(), false); // system name
       mGrid.setRowHeightPerc(4, 0.04f, false);
       mGrid.setRowHeightPerc(6, mButtonGrid->getSize().y() / mSize.y(), false); // buttons
       mGrid.setSize(mSize);

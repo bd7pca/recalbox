@@ -5,13 +5,8 @@
 #include <utils/String.h>
 #include <memory>
 #include <audio/AudioManager.h>
-
-enum class HorizontalAlignment : char
-{
-    Left,
-    Center,
-    Right
-};
+#include "rendering/fonts/Alignment.h"
+#include <rendering/fonts/FontManager.h>
 
 struct TextListData
 {
@@ -60,7 +55,7 @@ public:
 
 	void SetOverlayInterface(ITextListComponentOverlay<T>* overlay) { mOverlay = overlay; }
 
-  [[nodiscard]] const std::shared_ptr<Font>& getFont() const { return mFont; }
+  [[nodiscard]] NewFont* getFont() const { return mFont; }
 
 	bool ProcessInput(const InputCompactEvent& event) override;
 	void Update(int deltaTime) override;
@@ -80,16 +75,15 @@ public:
 	void setAlignment(HorizontalAlignment align) { mAlignment = align; }
 	void setCursorChangedCallback(const std::function<void(CursorState)>& func) { mCursorChangedCallback = func; }
   void SetCursorChangedCallback(ITextListComponentInterface<T>* interface) { mCursorChangedCallbackInterface = interface; }
-	void setFont(const std::shared_ptr<Font>& font)
-	{
-		mFont = font;
-	}
+	void setFont(NewFont* font) { mFont = font; }
 
   [[nodiscard]] bool IsUppercase() const { return mUppercase; }
   void setUppercase(bool uppercase)
 	{
 		(void)uppercase;
 		mUppercase = true; // TODO: Check
+		for (auto& entry : mEntries)
+			entry.data.textWidth = -1;
 	}
 
   void setAutoAlternate(bool state) { mAutoAlternate = state; }
@@ -104,16 +98,21 @@ public:
 	void setLineSpacing(float lineSpacing) { mLineSpacing = lineSpacing; }
   void setHorizontalMargin(float horizontalMargin) { mHorizontalMargin = horizontalMargin; }
 
-  [[nodiscard]] float EntryHeight() const { return Math::round(mFont->getMaxHeight() * mLineSpacing); }
+  [[nodiscard]] float EntryHeight() const
+  {
+    int fontHeight = mFont->Height();
+    int extraSpace = Math::roundi(mFont->Height() * mLineSpacing) - fontHeight;
+    return (float)((fontHeight + extraSpace + 1) & -2);
+  }
   [[nodiscard]] float Spacing() const { return mLineSpacing; }
-  [[nodiscard]] float FontHeight() const { return mFont->getMaxHeight(); }
+  [[nodiscard]] float FontHeight() const { return mFont->Height(); }
   [[nodiscard]] unsigned int Color(unsigned int id) const { return mColors[id]; }
 
   [[nodiscard]] float getHorizontalMargin() const { return mHorizontalMargin; }
 
   protected:
-	void onScroll(int amt) override { (void)amt; AudioManager::Instance().PlaySound(mScrollSound); }
-	void onCursorChanged(const CursorState& state) override;
+    void onScroll(int amt) override { (void)amt; AudioManager::Instance().PlaySound(mScrollSound); }
+    void onCursorChanged(const CursorState& state) override;
 
     /*
      * Themable implementation
@@ -168,7 +167,7 @@ public:
 
   ImageComponent mSelectorImage;
   unsigned int mColors[COLOR_ID_COUNT];
-  std::shared_ptr<Font> mFont;
+  NewFont* mFont;
   std::function<void(CursorState state)> mCursorChangedCallback;
   ITextListComponentInterface<T>* mCursorChangedCallbackInterface;
   AudioManager::AudioHandle mScrollSound;
@@ -209,7 +208,7 @@ TextListComponent<T>::TextListComponent(WindowManager& window)
   , Themable(this)
   , mSelectorImage(window)
   , mColors{ 0x0000FFFF, 0x00FF00FF}
-  , mFont(Font::get(FONT_SIZE_MEDIUM))
+  , mFont(&FontManager::Instance().FromDefault(FONT_SIZE_MEDIUM))
   , mCursorChangedCallbackInterface(nullptr)
   , mScrollSound(0)
   , mOverlay(nullptr)
@@ -218,8 +217,8 @@ TextListComponent<T>::TextListComponent(WindowManager& window)
   , mMarqueeStep(MarqueeSteps::LeftPause)
   , mAlignment(HorizontalAlignment::Center)
   , mHorizontalMargin(0)
-  , mLineSpacing(1.5f)
-  , mSelectorHeight(EntryHeight())
+  , mLineSpacing(1.25f)
+  , mSelectorHeight(mLineSpacing)
   , mSelectorOffsetY(0)
   , mSelectorColor(0x000000FF)
   , mSelectedColor(0)
@@ -237,11 +236,10 @@ void TextListComponent<T>::Render(const Transform4x4f& parentTrans)
 {
 	Transform4x4f trans = parentTrans * getTransform();
   trans.round();
-	std::shared_ptr<Font>& font = mFont;
 
 	if(size() == 0) return;
 
-	const float entrySize = EntryHeight();
+	const float entrySize = mFont->Height() * mLineSpacing;
 
 	int startEntry = 0;
 
@@ -261,8 +259,7 @@ void TextListComponent<T>::Render(const Transform4x4f& parentTrans)
   // clip to inside margins
   Vector3f dim(mSize.x(), mSize.y(), 0);
   dim = trans * dim - trans.translation();
-  Renderer::Instance().PushClippingRect(Vector2i((int)(trans.translation().x()/* + mHorizontalMargin*/), (int)trans.translation().y()),
-                                        Vector2i((int)(dim.x() /*- mHorizontalMargin*/), (int)dim.y()));
+  Renderer::Instance().ClipAbsolute(Rectangle(trans.translation().x(), trans.translation().y(), dim.x(), dim.y()));
 
   // draw selector bar & background
   Renderer::SetMatrix(trans);
@@ -296,9 +293,9 @@ void TextListComponent<T>::Render(const Transform4x4f& parentTrans)
   for (int i = startEntry; i <= listCutoff; i++)
 	{
 		typename IList<TextListData, T>::Entry& entry = mEntries[i];
-    if (entry.data.textWidth < 0) entry.data.textWidth = mFont->sizeText(mUppercase ? entry.name.ToUpperCaseUTF8() : entry.name).x();
-
     unsigned int color = (mCursor == i && (mSelectedColor != 0)) ? mSelectedColor : mColors[mShiftSelectedTextColor && mCursor == i ? entry.data.colorId + 1 : entry.data.colorId];
+		if (entry.data.textWidth < 0)
+			entry.data.textWidth = mFont->TextWidth(mUppercase ? entry.name.ToUpperCaseUTF8() : entry.name);
 
     leftMargin = mHorizontalMargin;
     rightMargin = mHorizontalMargin;
@@ -310,46 +307,49 @@ void TextListComponent<T>::Render(const Transform4x4f& parentTrans)
       //if (leftMargin)
       if (leftMargin != previousLeftMargin || rightMargin != previousRightMargin)
       {
-        Renderer::Instance().PopClippingRect();
-        Renderer::Instance().PushClippingRect(Vector2i((int)(trans.translation().x() + leftMargin), (int)trans.translation().y()),
-                                              Vector2i((int)(dim.x() - (leftMargin + rightMargin)), (int)dim.y()));
+        Renderer::Instance().Unclip();
+        Renderer::Instance().ClipAbsolute(Rectangle(trans.translation().x() + leftMargin, trans.translation().y(), dim.x() - (leftMargin + rightMargin), dim.y()));
       }
       previousLeftMargin = leftMargin;
       previousRightMargin = rightMargin;
     }
 
-    Vector3f offset(leftMargin, y, 0);
-    Vector2f size(mSize.x() - (leftMargin + rightMargin), entrySize);
+    Rectangle textArea(leftMargin, y, mSize.x() - (leftMargin + rightMargin), entrySize);
+    //Vector3f offset(leftMargin, y, 0);
+    //Vector2f size(mSize.x() - (leftMargin + rightMargin), entrySize);
 
-    switch(entry.data.useHzAlignment ? entry.data.hzAlignement : mAlignment)
-		{
-      case HorizontalAlignment::Left: break;
-      case HorizontalAlignment::Center:
-        offset[0] += (size.x() - entry.data.textWidth) / 2;
-        if(offset[0] < mHorizontalMargin) offset[0] = mHorizontalMargin;
-        break;
-      case HorizontalAlignment::Right:
-        offset[0] += (size.x() - entry.data.textWidth);
-        if(offset[0] < mHorizontalMargin)	offset[0] = mHorizontalMargin;
-        break;
-		  default : break;
-		}
+    //switch(entry.data.useHzAlignment ? entry.data.hzAlignement : mAlignment)
+		//{
+    //  case HorizontalAlignment::Left: break;
+    //  case HorizontalAlignment::Center: offset[0] += (size.x() - entry.data.textWidth) / 2; if (offset[0] < mHorizontalMargin) offset[0] = mHorizontalMargin; break;
+    //  case HorizontalAlignment::Right: offset[0] += (size.x() - entry.data.textWidth); if (offset[0] < mHorizontalMargin)	offset[0] = mHorizontalMargin; break;
+		//  default : break;
+		//}
 
     // Draw text
-    if(mCursor == i) offset[0] -= mMarqueeOffset;
+    //if(mCursor == i) offset[0] -= mMarqueeOffset;
+    if (mCursor == i) textArea.Move(-mMarqueeOffset, 0);
 
-    font->RenderDirect(mUppercase ? entry.name.ToUpperCaseUTF8() : entry.name, offset.x(), y, color, mLineSpacing);
+		//Transform4x4f drawTrans = trans;
+		//drawTrans.translate(offset);
+		//Renderer::SetMatrix(drawTrans);
+    ::Alignment align = AlignmentMergeVerticalAndHorizontal(VerticalAlignment::Center, entry.data.useHzAlignment ? entry.data.hzAlignement : mAlignment);
+    mFont->DrawText(mUppercase ? entry.name.ToUpperCaseUTF8() : entry.name, textArea, color, align);
 
     if (mCursor == i && mMarqueeOffset > 0)
     {
-      offset[0] += entry.data.textWidth + mSize.x() / 4;
-      font->RenderDirect(mUppercase ? entry.name.ToUpperCaseUTF8() : entry.name, offset.x(), y, color, mLineSpacing);
+      //offset[0] += entry.data.textWidth / 4;
+      textArea.Move(entry.data.textWidth / 4, 0);
+      //drawTrans = trans;
+      //drawTrans.translate(offset);
+      //Renderer::SetMatrix(drawTrans);
+      mFont->DrawText(mUppercase ? entry.name.ToUpperCaseUTF8() : entry.name, textArea, color, align);
     }
 
     y += entrySize;
 	}
 
-  Renderer::Instance().PopClippingRect();
+  Renderer::Instance().Unclip();
 
   // Draw bar
   if (mShowBar || mBarTimer >= 0)
@@ -377,8 +377,7 @@ void TextListComponent<T>::Render(const Transform4x4f& parentTrans)
   // Overlay?
   if (mOverlay != nullptr)
   {
-    Renderer::Instance().PushClippingRect(Vector2i((int) (trans.translation().x()/* + mHorizontalMargin*/), (int) trans.translation().y()),
-                                          Vector2i((int) (dim.x() /*- mHorizontalMargin*/), (int) dim.y()));
+    Renderer::Instance().ClipAbsolute(Rectangle(trans.translation().x(), trans.translation().y(), dim.x(), dim.y()));
 
     // Draw overlay
     y = 0;
@@ -400,7 +399,7 @@ void TextListComponent<T>::Render(const Transform4x4f& parentTrans)
       y += entrySize;
     }
 
-    Renderer::Instance().PopClippingRect();
+    Renderer::Instance().Unclip();
   }
 
   listRenderTitleOverlay(trans);
@@ -456,10 +455,8 @@ void TextListComponent<T>::Update(int deltaTime)
 	listUpdate(deltaTime);
 	if(!isScrolling() && size() > 0)
 	{
-		// if we're not scrolling and this object's text goes outside our size, marquee it!
-    auto& entry = mEntries[mCursor];
-    int textWidth = entry.data.textWidth;
-    if (textWidth < 0) textWidth = entry.data.textWidth = mFont->sizeText(mUppercase ? entry.name.ToUpperCaseUTF8() : entry.name).x();
+		//if we're not scrolling and this object's text goes outside our size, marquee it!
+		const int textWidth = (int)(mEntries[mCursor].data.textWidth) + 1;
 
 		//it's long enough to marquee
     float fwidth = mSize.x() - 2 * mHorizontalMargin;
@@ -588,7 +585,7 @@ void TextListComponent<T>::OnApplyThemeElement(const ThemeElement& element, Them
 		if (element.HasProperty(ThemePropertyName::SecondaryColor)) setColorAt(1, (unsigned int)element.AsInt(ThemePropertyName::SecondaryColor));
 	}
 
-	setFont(Font::getFromTheme(element, properties, mFont));
+	setFont(&FontManager::Instance().FromTheme(element, properties, mFont));
 	
 	if (hasFlag(properties, ThemePropertyCategory::Sound) && element.HasProperty(ThemePropertyName::ScrollSound))
   {
@@ -617,7 +614,7 @@ void TextListComponent<T>::OnApplyThemeElement(const ThemeElement& element, Them
 	{
 		if(element.HasProperty(ThemePropertyName::LineSpacing)) setLineSpacing(element.AsFloat(ThemePropertyName::LineSpacing));
 		if(element.HasProperty(ThemePropertyName::SelectorHeight)) setSelectorHeight(element.AsFloat(ThemePropertyName::SelectorHeight) * Renderer::Instance().DisplayHeightAsFloat());
-		else setSelectorHeight(EntryHeight());
+		else setSelectorHeight(mFont->Height() * mLineSpacing);
     if(element.HasProperty(ThemePropertyName::SelectorOffsetY))
 		{
 			float scale = this->mParent ? this->mParent->getSize().y() : Renderer::Instance().DisplayHeightAsFloat();

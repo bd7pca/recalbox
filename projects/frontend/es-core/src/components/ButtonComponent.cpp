@@ -3,19 +3,18 @@
 #include "WindowManager.h"
 #include "themes/MenuThemeData.h"
 #include <themes/ThemeManager.h>
+#include <rendering/fonts/FontManager.h>
 
 ButtonComponent::ButtonComponent(WindowManager&window, const String& text, const String& helpText, const std::function<void()>& func, bool upperCase)
-  : Component(window)
-  , mFont(Font::get(FONT_SIZE_MEDIUM))
-  , mFocused(false)
-  , mEnabled(true)
-  , mTextColorFocused(0xFFFFFFFF), mTextColorUnfocused(0x777777FF)
-  , mModdedColor(0)
-  , mTextWidth(0)
-  , mTextHeight(0)
-  , mButton(":/button.png")
-  , mButton_filled(":/button_filled.png")
-  , mBox(window, mButton)
+  : Component(window),
+    mFont(&FontManager::Instance().FromDefault(FONT_SIZE_MEDIUM)),
+    mFocused(false),
+    mEnabled(true),
+    mTextColorFocused(0xFFFFFFFF), mTextColorUnfocused(0x777777FF),
+    mModdedColor(0),
+    mButton(":/button.png"),
+    mButton_filled(":/button_filled.png"),
+    mBox(window, mButton)
 {
   const MenuThemeData& menuTheme = ThemeManager::Instance().Menu();
 	mFont = menuTheme.Text().font;
@@ -57,14 +56,10 @@ void ButtonComponent::setText(const String& text, const String& helpText, bool u
 	mText = upperCase ? text.ToUpperCaseUTF8() : text;
 	mHelpText = helpText;
 
-  Vector2f size = mFont->sizeText(mText);
-  mTextWidth = (int)size.x();
-  mTextHeight = (int)size.y();
-
 	if (resize)
 	{
-		float minWidth = mFont->sizeText("DELETE").x() + 12;
-		setSize(Math::max((float)mTextWidth + 12, minWidth), (float)mTextHeight + 8);
+		float minWidth = mFont->TextSize("BUTON").x() + 12;
+		setSize(Math::max((float)mFont->TextWidth(mText) + 12.f, minWidth), mFont->Height() + 8);
 	}
 
 	if (doUpdateHelpPrompts)
@@ -73,12 +68,14 @@ void ButtonComponent::setText(const String& text, const String& helpText, bool u
 
 void ButtonComponent::autoSizeFont()
 {
-	if (mFont->sizeText(mText).x() + 6 > getSize().x()) {
-		mFont = Font::get(FONT_SIZE_SMALL);
+	if (mFont->TextWidth(mText) + 6 > getSize().x())
+  {
+		mFont = &FontManager::Instance().FromDefault(FONT_SIZE_SMALL);
 		onSizeChanged();
 	}
-	if (mFont->sizeText(mText).x() + 6 > getSize().x()) {
-		mFont = Font::get(FONT_SIZE_EXTRASMALL);
+	if (mFont->TextWidth(mText) + 6 > getSize().x())
+  {
+		mFont = &FontManager::Instance().FromDefault(FONT_SIZE_EXTRASMALL);
 		onSizeChanged();
 	}
 }
@@ -86,7 +83,7 @@ void ButtonComponent::autoSizeFont()
 bool ButtonComponent::isTextOverlapping()
 {
 	// + 2 to keep a small space between text and border
-	return mFont->sizeText(mText).x() + 2  > getSize().x();
+	return mFont->TextWidth(mText) + 2  > getSize().x();
 }
 
 void ButtonComponent::onFocusGained()
@@ -137,14 +134,8 @@ void ButtonComponent::Render(const Transform4x4f& parentTrans)
   Transform4x4f trans = (parentTrans * getTransform()).round();
 
   mBox.Render(trans);
+  mFont->DrawText(mText, Rectangle(0.f, 0.f, mSize.x(), mSize.y()), getCurTextColor(), ::Alignment::Center);
 
-  Vector3f centerOffset((mSize.x() - (float)mTextWidth) / 2, (mSize.y() - (float)mTextHeight) / 2, 0);
-  centerOffset.round();
-  trans = trans.translate(centerOffset);
-
-  Renderer::SetMatrix(trans);
-  mFont->RenderDirect(mText, 0, 0, getCurTextColor());
-  trans = trans.translate(-centerOffset);
 
 	renderChildren(trans);
 }

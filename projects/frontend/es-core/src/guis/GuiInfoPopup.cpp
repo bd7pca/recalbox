@@ -6,6 +6,7 @@
 //
 
 #include "GuiInfoPopup.h"
+#include "rendering/fonts/FontManager.h"
 #include <themes/MenuThemeData.h>
 #include <components/TextComponent.h>
 #include <themes/ThemeManager.h>
@@ -38,18 +39,17 @@ float GuiInfoPopup::AddComponents(WindowManager& window, ComponentGrid& grid, fl
   }
 
   const MenuThemeData& menuTheme = ThemeManager::Instance().Menu();
-  float hwSize = Math::min(Renderer::Instance().DisplayHeightAsFloat(), Renderer::Instance().DisplayWidthAsFloat());
-  unsigned int FONT_SIZE_ICON = (unsigned int)(0.04f * hwSize);
-  unsigned int FONT_SIZE_TEXT = (unsigned int)(0.02f * hwSize);
+  float FONT_SIZE_ICON = 0.04f;
+  float FONT_SIZE_TEXT = 0.02f;
 
   if(Renderer::Instance().Is480pOrLower())
   {
-    FONT_SIZE_ICON = menuTheme.Text().font->getSize();
-    FONT_SIZE_TEXT = menuTheme.Text().font->getSize();
+    FONT_SIZE_ICON = menuTheme.Text().font->Height();
+    FONT_SIZE_TEXT = menuTheme.Text().font->Height();
   }
 
-  mMsgText = std::make_shared<TextComponent>(window, mMessage, Font::get((int)FONT_SIZE_TEXT, menuTheme.Text().font->getPath()), menuTheme.Text().color, TextAlignment::Left);
-  mMsgIcon = std::make_shared<TextComponent>(window, iconText, Font::get((int)FONT_SIZE_ICON), menuTheme.Text().color, TextAlignment::Left);
+  mMsgText = std::make_shared<TextComponent>(window, mMessage, &FontManager::Instance().FromFile(menuTheme.Text().font->GetPath(), FONT_SIZE_TEXT), menuTheme.Text().color, ::Alignment::CenterLeft);
+  mMsgIcon = std::make_shared<TextComponent>(window, iconText, &FontManager::Instance().FromDefault(FONT_SIZE_ICON), menuTheme.Text().color, ::Alignment::CenterLeft);
 
   grid.setEntry(mMsgText, Vector2i(1, 0), false, false);
   grid.setEntry(mMsgIcon, Vector2i(0, 0), false, false);
@@ -65,7 +65,7 @@ float GuiInfoPopup::AddComponents(WindowManager& window, ComponentGrid& grid, fl
   {
     mMsgText->setSize(maxWidth - mMsgIcon->getSize().y(), 0);
     msgHeight = Math::min(maxHeight, Math::max(mMsgText->getSize().y(), mMsgIcon->getSize().y()));
-    grid.setColWidthPerc(0, (float)(mMsgIcon->getFont()->getSize() + paddingX) / maxWidth);
+    grid.setColWidthPerc(0, (float)(mMsgIcon->getFont()->Height() + paddingX) / maxWidth);
   }
 
   return msgHeight;

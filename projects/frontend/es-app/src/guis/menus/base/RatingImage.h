@@ -4,8 +4,8 @@
 #pragma once
 
 #include "resources/TextureResource.h"
-#include "utils/gl/Vertex.h"
-#include "utils/gl/Colors.h"
+#include "rendering/opengl/Vertex.h"
+#include "rendering/opengl/Colors.h"
 
 class RatingImage
 {

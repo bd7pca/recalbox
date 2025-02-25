@@ -48,7 +48,7 @@ ScraperSearchComponent::ScraperSearchComponent(WindowManager& window, bool lowRe
   //  0              1                            2                  3                   4                   5        6
   //  5%            30%                          15%                15%                 15%                 15%       5%
 
-  auto font = menuTheme.SmallText().font;
+  NewFont* font = menuTheme.SmallText().font;
   const unsigned int mdColor = menuTheme.Text().color;
   const unsigned int mdLblColor = menuTheme.Text().color;
 
@@ -72,12 +72,12 @@ ScraperSearchComponent::ScraperSearchComponent(WindowManager& window, bool lowRe
   mResultDesc->setSize(mDescContainer->getSize().x(), 0); // make desc text wrap at edge of container
 
   // Labels
-  mLabelDeveloper = std::make_shared<TextComponent>(mWindow, _("Developer").UpperCaseUTF8().Append(':'), font, mdLblColor, TextAlignment::Right);
-  mLabelPublisher = std::make_shared<TextComponent>(mWindow, _("Publisher").UpperCaseUTF8().Append(':'), font, mdLblColor, TextAlignment::Right);
-  mLabelGenre = std::make_shared<TextComponent>(mWindow, _("Genre").UpperCaseUTF8().Append(':'), font, mdLblColor, TextAlignment::Right);
-  mLabelRating = std::make_shared<TextComponent>(mWindow, _("Rating").UpperCaseUTF8().Append(':'), font, mdLblColor, TextAlignment::Right);
-  mLabelReleaseDate = std::make_shared<TextComponent>(mWindow, _("Released").UpperCaseUTF8().Append(':'), font, mdLblColor, TextAlignment::Right);
-  mLabelPlayers = std::make_shared<TextComponent>(mWindow, _("Players").UpperCaseUTF8().Append(':'), font, mdLblColor, TextAlignment::Right);
+  mLabelDeveloper = std::make_shared<TextComponent>(mWindow, _("Developer").UpperCaseUTF8().Append(':'), font, mdLblColor, ::Alignment::CenterRight);
+  mLabelPublisher = std::make_shared<TextComponent>(mWindow, _("Publisher").UpperCaseUTF8().Append(':'), font, mdLblColor, ::Alignment::CenterRight);
+  mLabelGenre = std::make_shared<TextComponent>(mWindow, _("Genre").UpperCaseUTF8().Append(':'), font, mdLblColor, ::Alignment::CenterRight);
+  mLabelRating = std::make_shared<TextComponent>(mWindow, _("Rating").UpperCaseUTF8().Append(':'), font, mdLblColor, ::Alignment::CenterRight);
+  mLabelReleaseDate = std::make_shared<TextComponent>(mWindow, _("Released").UpperCaseUTF8().Append(':'), font, mdLblColor, ::Alignment::CenterRight);
+  mLabelPlayers = std::make_shared<TextComponent>(mWindow, _("Players").UpperCaseUTF8().Append(':'), font, mdLblColor, ::Alignment::CenterRight);
   mGrid.setEntry(mLabelDeveloper, Vector2i(2, 1), false, false, Vector2i(1, 1));
   mGrid.setEntry(mLabelPublisher, Vector2i(2, 2), false, false, Vector2i(1, 1));
   mGrid.setEntry(mLabelGenre, Vector2i(2, 3), false, false, Vector2i(1, 1));
@@ -96,7 +96,7 @@ ScraperSearchComponent::ScraperSearchComponent(WindowManager& window, bool lowRe
   mGrid.setEntry(mValueRating, Vector2i(5, 1), false, false, Vector2i(1, 1));
   mValueReleaseDate = std::make_shared<DateTimeComponent>(mWindow);
   mValueReleaseDate->setColor(mdColor);
-  mValueReleaseDate->setHorizontalAlignment(TextAlignment::Left);
+  mValueReleaseDate->setHorizontalAlignment(::HorizontalAlignment::Left);
   mGrid.setEntry(mValueReleaseDate, Vector2i(5, 2), false, false, Vector2i(1, 1));
   mValuePlayers = std::make_shared<TextComponent>(mWindow, "", font, mdColor);
   mGrid.setEntry(mValuePlayers, Vector2i(5, 3), false, false, Vector2i(1, 1));
@@ -133,8 +133,8 @@ void ScraperSearchComponent::onSizeChanged()
 	// row heights
   const MenuThemeData& menuTheme = ThemeManager::Instance().Menu();
   auto font = menuTheme.SmallText().font;
-	float firstRowPercent = (mResultName->getFont()->getHeight() * 1.6f) / mGrid.getSize().y();
-  float textRowPercent  = (font->getHeight() * 1.6f) / mGrid.getSize().y();
+	float firstRowPercent = (mResultName->getFont()->Height() * 1.6f) / mGrid.getSize().y();
+  float textRowPercent  = (font->Height() * 1.6f) / mGrid.getSize().y();
   float otherRowPercent = (1.0f - (firstRowPercent + textRowPercent * 3.0f)) / 2.0f;
 	mGrid.setRowHeightPerc(0, firstRowPercent); // result name
   mGrid.setRowHeightPerc(1, textRowPercent);
@@ -151,20 +151,20 @@ void ScraperSearchComponent::onSizeChanged()
 	mResultDesc->setSize(mDescContainer->getSize().x(), 0); // make desc text wrap at edge of container
 
   // Resize Labels
-  mLabelDeveloper->setSize(mGrid.getColWidth(3) * boxartCellScale, mLabelDeveloper->getFont()->getHeight());
-  mLabelPublisher->setSize(mGrid.getColWidth(3) * boxartCellScale, mLabelPublisher->getFont()->getHeight());
-  mLabelGenre->setSize(mGrid.getColWidth(3) * boxartCellScale, mLabelGenre->getFont()->getHeight());
-  mLabelRating->setSize(mGrid.getColWidth(5) * boxartCellScale, mLabelRating->getFont()->getHeight());
-  mLabelReleaseDate->setSize(mGrid.getColWidth(5) * boxartCellScale, mLabelReleaseDate->getFont()->getHeight());
-  mLabelPlayers->setSize(mGrid.getColWidth(5) * boxartCellScale, mLabelPlayers->getFont()->getHeight());
+  mLabelDeveloper->setSize(mGrid.getColWidth(3) * boxartCellScale, mLabelDeveloper->getFont()->Height());
+  mLabelPublisher->setSize(mGrid.getColWidth(3) * boxartCellScale, mLabelPublisher->getFont()->Height());
+  mLabelGenre->setSize(mGrid.getColWidth(3) * boxartCellScale, mLabelGenre->getFont()->Height());
+  mLabelRating->setSize(mGrid.getColWidth(5) * boxartCellScale, mLabelRating->getFont()->Height());
+  mLabelReleaseDate->setSize(mGrid.getColWidth(5) * boxartCellScale, mLabelReleaseDate->getFont()->Height());
+  mLabelPlayers->setSize(mGrid.getColWidth(5) * boxartCellScale, mLabelPlayers->getFont()->Height());
 
   // Resize Values
-	mValueDeveloper->setSize(mGrid.getColWidth(3) * boxartCellScale, mValueDeveloper->getFont()->getHeight());
-  mValuePublisher->setSize(mGrid.getColWidth(3) * boxartCellScale, mValuePublisher->getFont()->getHeight());
-  mValueGenre->setSize(mGrid.getColWidth(3) * boxartCellScale, mValueGenre->getFont()->getHeight());
-  mValueRating->setSize(mGrid.getColWidth(5) * boxartCellScale, mValueDeveloper->getFont()->getHeight() * 0.65f);
-  mValueReleaseDate->setSize(mGrid.getColWidth(5) * boxartCellScale, mValueDeveloper->getFont()->getHeight());
-  mValuePlayers->setSize(mGrid.getColWidth(5) * boxartCellScale, mValuePublisher->getFont()->getHeight());
+	mValueDeveloper->setSize(mGrid.getColWidth(3) * boxartCellScale, mValueDeveloper->getFont()->Height());
+  mValuePublisher->setSize(mGrid.getColWidth(3) * boxartCellScale, mValuePublisher->getFont()->Height());
+  mValueGenre->setSize(mGrid.getColWidth(3) * boxartCellScale, mValueGenre->getFont()->Height());
+  mValueRating->setSize(mGrid.getColWidth(5) * boxartCellScale, mValueDeveloper->getFont()->Height() * 0.65f);
+  mValueReleaseDate->setSize(mGrid.getColWidth(5) * boxartCellScale, mValueDeveloper->getFont()->Height());
+  mValuePlayers->setSize(mGrid.getColWidth(5) * boxartCellScale, mValuePublisher->getFont()->Height());
 
   mGrid.onSizeChanged();
   if(!mLowResolution)

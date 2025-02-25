@@ -45,17 +45,17 @@ GuiInputConfig::GuiInputConfig(WindowManager&window, InputDevice* target, const 
   addChild(&mBackground);
   addChild(&mGrid);
 
-  mTitle = std::make_shared<TextComponent>(mWindow, _("CONFIGURING"), menuTheme.Title().font, menuTheme.Title().color, TextAlignment::Center);
+  mTitle = std::make_shared<TextComponent>(mWindow, _("CONFIGURING"), menuTheme.Title().font, menuTheme.Title().color, ::Alignment::Center);
   mGrid.setEntry(mTitle, Vector2i(0, 0), false, true);
 
   String deviceName = _("KEYBOARD");
   if (mTargetDevice->Identifier() != InputEvent::sKeyboardDevice)
     deviceName = _("GAMEPAD %i").Replace("%i", mTargetDevice->Name());
 
-  mSubtitle1 = std::make_shared<TextComponent>(mWindow, deviceName.UpperCaseUTF8(), menuTheme.Text().font, menuTheme.Footer().color, TextAlignment::Center);
+  mSubtitle1 = std::make_shared<TextComponent>(mWindow, deviceName.UpperCaseUTF8(), menuTheme.Text().font, menuTheme.Footer().color, ::Alignment::Center);
   mGrid.setEntry(mSubtitle1, Vector2i(0, 1), false, true);
 
-  mSubtitle2 = std::make_shared<TextComponent>(mWindow, "", menuTheme.SmallText().font, menuTheme.SmallText().color, TextAlignment::Center);
+  mSubtitle2 = std::make_shared<TextComponent>(mWindow, "", menuTheme.SmallText().font, menuTheme.SmallText().color, ::Alignment::Center);
   mGrid.setEntry(mSubtitle2, Vector2i(0, 2), false, true);
 
   mList = std::make_shared<ComponentList>(mWindow);
@@ -69,7 +69,7 @@ GuiInputConfig::GuiInputConfig(WindowManager&window, InputDevice* target, const 
     auto icon = std::make_shared<ImageComponent>(mWindow);
     icon->setImage(formInput.icon);
     icon->setColorShift(menuTheme.Text().color);
-    icon->setResize(0, menuTheme.Text().font->getLetterHeight() * 1.25f);
+    icon->setResize(0, menuTheme.Text().font->Height() * 1.25f);
     row.addElement(icon, false);
 
     // spacer between icon and text
@@ -80,7 +80,7 @@ GuiInputConfig::GuiInputConfig(WindowManager&window, InputDevice* target, const 
     auto text = std::make_shared<TextComponent>(mWindow, formInput.label, menuTheme.Text().font, menuTheme.Text().color);
     row.addElement(text, true);
 
-    auto mapping = std::make_shared<TextComponent>(mWindow, "", menuTheme.Text().font, menuTheme.Text().color, TextAlignment::Right);
+    auto mapping = std::make_shared<TextComponent>(mWindow, "", menuTheme.Text().font, menuTheme.Text().color, ::Alignment::CenterRight);
     row.addElement(mapping, true);
     mMappings.push_back(mapping);
 
@@ -202,9 +202,9 @@ void GuiInputConfig::onSizeChanged()
   // update grid
   mGrid.setSize(mSize);
 
-  mGrid.setRowHeightPerc(0, mTitle->getFont()->getHeight() / mSize.y());
-  mGrid.setRowHeightPerc(1, mSubtitle1->getFont()->getHeight() / mSize.y());
-  mGrid.setRowHeightPerc(2, mSubtitle2->getFont()->getHeight() / mSize.y());
+  mGrid.setRowHeightPerc(0, mTitle->getFont()->Height() / mSize.y());
+  mGrid.setRowHeightPerc(1, mSubtitle1->getFont()->Height() / mSize.y());
+  mGrid.setRowHeightPerc(2, mSubtitle2->getFont()->Height() / mSize.y());
   mGrid.setRowHeightPerc(4, mButtonGrid->getSize().y() / mSize.y());
 }
 

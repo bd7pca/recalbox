@@ -22,6 +22,7 @@ NewFont::NewFont(IFontFaceProvider& faceProvider, float heightInPixel)
   , mRowHeight(0)
   , mDefault(true)
 {
+  assert(heightInPixel > 0 && "Font heint <= 0 !");
   // Get font properties
   FT_Face face = FaceForChar(0);
   if (face != nullptr)
@@ -47,6 +48,7 @@ NewFont::NewFont(IFontFaceProvider& faceProvider, const Path& fontFile, float he
   , mRowHeight(0)
   , mDefault(false)
 {
+  assert(heightInPixel > 0 && "Font heint <= 0 !");
   // Get font properties
   FT_Face face = FaceForChar(0);
   if (face != nullptr)
@@ -68,13 +70,10 @@ Glyph* NewFont::Prepare(UnicodeChar unicode, bool embold)
   if (glyph != nullptr)
   {
     if (glyph->Ready()) return glyph;
-    else
-    {
-      // At least one texture of the font has been unloaded
-      // Remove all glyph cache to force everything to reload
-      LOG(LogWarning) << "[Font] Font texture unloaded - Reset caches!";
-      mGlyphStore.CleanUp();
-    }
+    // At least one texture of the font has been unloaded
+    // Remove all glyph cache to force everything to reload
+    LOG(LogWarning) << "[Font] Font texture unloaded - Reset caches!";
+    mGlyphStore.CleanUp();
   }
 
   // Get face for unicode chat
@@ -115,7 +114,7 @@ Glyph* NewFont::Prepare(UnicodeChar unicode, bool embold)
   // Create our glyph
   glyph = mGlyphStore.New(unicodeInternal)->Set(mCurrentTexture, mTextureWidth, mTextureHeight, mCursorX, mCursorY, faceGlyph, bitmapGlyph, embold);
   // Update cursor
-  mCursorX += (int)bitmapGlyph->bitmap.width;
+  mCursorX += (int)bitmapGlyph->bitmap.width + 1;
 
   // Free glyph
   FT_Done_Glyph(ownGlyph);
@@ -254,7 +253,8 @@ NewFont::TextChunkList NewFont::SplitText(const String& string, int startInStrin
     if (position >= end) break;                             // out of data w/o non-dead characters, exit
 
     // loop next characters until \n or reaching limits
-    float width = (float)offset, cutWidth = 0.f;            // Initialize width and width until last cut character
+    float width = (float)offset;                            // Initialize width and width until last cut character
+    float cutWidth = 0.f;
     float prevPeak = 0.f;
     position = start;                                       // Restart at last non-dead character
     for(;;)
@@ -271,7 +271,7 @@ NewFont::TextChunkList NewFont::SplitText(const String& string, int startInStrin
       if (glyph == nullptr) continue;                       // Bypass unknown character
       float advance = glyph->mAdvanceX * final.HorizontalScaling;
       float peak = (final.Inclination * glyph->mHP) * final.HorizontalScaling;
-      if ((width += advance) + peak > limit)
+      if (width += advance; width + peak > limit)
       {                                                     // Limit reached
         if (cut != 0) width = cutWidth;                     // Cut character has been recorded, take its width
         else
@@ -375,7 +375,8 @@ int NewFont::CharWidth(unsigned int unicode, const FontEffect& effect)
 
 int NewFont::TextWidth(const Array<unsigned int>& unicodes, int start, int length, const FontEffect& effect)
 {
-  float result = 0, width = 0;
+  float result = 0;
+  float width = 0;
   start = Math::clampi(start, 0, unicodes.Count());
   int end = Math::clampi(start + length, start, unicodes.Count());
   FontEffect::Final final = effect.Finalize();
@@ -394,7 +395,8 @@ int NewFont::TextWidth(const Array<unsigned int>& unicodes, int start, int lengt
 
 int NewFont::TextWidth(const String& string, int start, int length, const FontEffect& effect)
 {
-  float result = 0, width = 0;
+  float result = 0;
+  float width = 0;
   int end = start + length;
   FontEffect::Final final = effect.Finalize();
   for(int position = start; position < end; )
@@ -408,6 +410,36 @@ int NewFont::TextWidth(const String& string, int start, int length, const FontEf
     }
   }
   return Math::roundi(result);
+}
+
+String NewFont::TextEllipsis(const String& string, const FontEffect& effect, int maxWidth)
+{
+  String result;
+  float finalWidth = 0;
+  float width = 0;
+  int end = string.Count();
+  FontEffect::Final final = effect.Finalize();
+  const Glyph* ellipsis = Prepare(0x2026, final.Bold);
+  float ellipsisWidth = ellipsis->mAdvanceX * final.HorizontalScaling + (final.Inclination * ellipsis->mHP) * final.HorizontalScaling;
+  for(int position = 0; position < end; )
+  {
+    String::Unicode unicode = string.ReadUTF8(position);
+    const Glyph* glyph = Prepare(unicode, final.Bold);
+    if (glyph != nullptr)
+    {
+      width += glyph->mAdvanceX * final.HorizontalScaling;
+      float peak = (final.Inclination * glyph->mHP) * final.HorizontalScaling;
+      if (width + peak > finalWidth) finalWidth = width + peak;
+      if (finalWidth + ellipsisWidth > maxWidth)
+      {
+        result.AppendUTF8(unicode)
+              .AppendUTF8(0x2026);
+        break;
+      }
+    }
+    result.AppendUTF8(unicode);
+  }
+  return result;
 }
 
 void NewFont::DrawTextRaw(const String& string, int start, int length, int x, int y, Colors::ColorARGB color, const FontEffect& effect)
@@ -441,7 +473,7 @@ void NewFont::DrawTextRaw(const String& string, int start, int length, int x, in
 
     // Store 1st character
     int previousTexture = lastValidGlyph->mTexture.Identifier();
-    MapGlyphTexture(*lastValidGlyph, xf, yf, final, vertexes[0]);
+    MapGlyphTexture(*lastValidGlyph, /*Math::round(xf), Math::round(yf)*/ xf, yf, final, vertexes[0]);
     xf += lastValidGlyph->mAdvanceX * final.HorizontalScaling;
 
     // Seek next characters
@@ -456,7 +488,7 @@ void NewFont::DrawTextRaw(const String& string, int start, int length, int x, in
         position = previousPosition;
         break;
       }
-      MapGlyphTexture(*glyph, xf, yf, final, vertexes[index]);
+      MapGlyphTexture(*glyph, /*Math::round(xf), Math::round(yf)*/ xf, yf, final, vertexes[index]);
       xf += glyph->mAdvanceX * final.HorizontalScaling;
       if (++index == sCacheSize) break;
     }
@@ -467,13 +499,20 @@ void NewFont::DrawTextRaw(const String& string, int start, int length, int x, in
   }
 }
 
-void NewFont::DrawText(const String& string, int start, int length, int x, int y, Colors::ColorARGB color, HorizontalAlignment alignment, const FontEffect& effect)
+void NewFont::DrawText(const String& string, int start, int length, int x, int y, Colors::ColorARGB color, ::Alignment alignment, const FontEffect& effect)
 {
-  switch(alignment)
+  switch(AlignmentExtractHorizontal(alignment))
   {
     case HorizontalAlignment::Left: break;
     case HorizontalAlignment::Center: x-= TextWidth(string, start, length, effect) / 2; break;
     case HorizontalAlignment::Right: x -= TextWidth(string, start, length, effect); break;
+  }
+
+  switch(AlignmentExtractVertical(alignment))
+  {
+    case VerticalAlignment::Top: break;
+    case VerticalAlignment::Center: y -= mRealMaxHeightInPixel / 2; break;
+    case VerticalAlignment::Bottom: y -= mRealMaxHeightInPixel; break;
   }
 
   DrawTextRaw(string, start, length, x, y, color, effect);
@@ -505,7 +544,7 @@ void NewFont::DrawText(const String& string, int start, int length, const Rectan
   Renderer::Instance().Unclip();
 }
 
-void NewFont::DrawText(NewFont::TextChunkList& strings, int x, int y, Colors::ColorARGB color, HorizontalAlignment alignment)
+void NewFont::DrawText(NewFont::TextChunkList& strings, int x, int y, Colors::ColorARGB color, ::HorizontalAlignment alignment)
 {
   y += strings.Chunks.Count() * (mBottomToBaseline + mTopToBaseline);
   for(int i = strings.Chunks.Count(); --i >= 0; )
@@ -517,7 +556,7 @@ void NewFont::DrawText(NewFont::TextChunkList& strings, int x, int y, Colors::Co
   }
 }
 
-void NewFont::DrawText(NewFont::TextChunkList& strings, const Rectangle& into, float xoffset, float yoffset,
+void NewFont::DrawText(NewFont::TextChunkList& strings, Rectangle& into, float xoffset, float yoffset,
                        Colors::ColorARGB color, ::Alignment alignment)
 {
   // Position

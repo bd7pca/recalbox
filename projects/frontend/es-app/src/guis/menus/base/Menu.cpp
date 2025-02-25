@@ -32,7 +32,7 @@ Menu::Menu(WindowManager& window, const InheritableContext& context, const Strin
   , mCache(ThemeManager::Instance().MenuCache())
   , mBackground(window)
   , mGrid(window, Vector2i(1, 3))
-  , mTitleFont(Font::get(FONT_SIZE_LARGE))
+  , mTitleFont(&FontManager::Instance().FromDefault(FONT_SIZE_MEDIUM))
   , mTitle(title)
   , mFooter(footer)
   , mTextMargin(3 + Renderer::Instance().DisplayWidthAsInt() / 320)
@@ -51,7 +51,7 @@ Menu::Menu(WindowManager& window, const InheritableContext& context, const Strin
 
   // set up title
   mTitleScroll = std::make_shared<TextScrollComponent>(mWindow);
-  mTitleScroll->setHorizontalAlignment(TextAlignment::Center);
+  mTitleScroll->setAlignment(Alignment::Center);
   mTitleScroll->setText(title.ToUpperCaseUTF8());
 
   headerGrid->setEntry(mTitleScroll, Vector2i(1, 0), false, true, Vector2i(3, 1));
@@ -60,7 +60,7 @@ Menu::Menu(WindowManager& window, const InheritableContext& context, const Strin
   //  set up footer
   if (mFooter.empty()) mFooter = String("RECALBOX VERSION ").Append(PROGRAM_VERSION_STRING).Append(PatronInfo::Instance().IsPatron() ? " - PATRON FLAVOR": "").UpperCase();
   mFooterScroll = std::make_shared<TextScrollComponent>(mWindow);
-  mFooterScroll->setHorizontalAlignment(TextAlignment::Center);
+  mFooterScroll->setAlignment(Alignment::Center);
   mFooterScroll->setText(mFooter);
   mGrid.setEntry(mFooterScroll, Vector2i(0, 2), false, true);
 
@@ -244,12 +244,12 @@ void Menu::ItemSelectabilityChanged(ItemBase& itemChanged)
 float Menu::TitleHeight() const
 {
   float padding = (Renderer::Instance().DisplayHeightAsFloat() * 0.0637f);
-  return mTitleFont->getLetterHeight() + padding;
+  return mTitleFont->Height() + padding;
 }
 
 float Menu::FooterHeight() const
 {
-  return mTheme.Footer().font->getHeight();
+  return mTheme.Footer().font->Height();
 }
 
 Rectangle Menu::GetMenuMaximumArea() const

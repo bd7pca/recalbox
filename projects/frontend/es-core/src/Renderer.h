@@ -24,6 +24,9 @@ class Font;
 class Renderer : public StaticLifeCycleControler<Renderer>
 {
   private:
+    //! GL Context thread handle
+    pthread_t mGLContextThread;
+
     //! New clipping rectangle stack
     Stack<Rectangle> mClippings;
     //! Current clipping rectangle
@@ -164,23 +167,24 @@ class Renderer : public StaticLifeCycleControler<Renderer>
      */
 
     /*!
-     * @brief Push a new clipping rectangle
-     * @param pos Top/Left coordinates
-     * @param dim Width/Height
+     * @brief Push a new clipping rectangle relative to the whole screen
+     * @param area Rectangle in abslolute coordinates
      */
-    void PushClippingRect(Vector2i pos, Vector2i dim);
+    void ClipAbsolute(const Rectangle& area);
 
     /*!
-     * @brief Pop latest clipping rectangle
-     */
-    void PopClippingRect();
-
-    /*!
-     * @brief Push a new clipping rectangle
+     * @brief Push a new clipping rectangle relative to the last matrix
      * @param pos Top/Left coordinates
      * @param dim Width/Height
      */
     void Clip(const Rectangle& area);
+
+    /*!
+     * @brief Pus a new clip rectangle relative to tranformation and of the given size
+     * @param trans Transformation
+     * @param size Cliping size
+     */
+    void Clip(const Transform4x4f& trans, const Vector2f& size);
 
     /*!
      * @brief Pop latest clipping rectangle

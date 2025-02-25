@@ -128,9 +128,9 @@ class ItemEditable : public ItemBase
       mEditorBackground.Render(Rectangle(xBack - mEditorBackground.ChunkWidth(), 2, mTextWidth + mEditorBackground.ChunkWidth() * 2, mDataProvider.ItemHeight() - 4),
                                selected ? MenuColors::MergeColor(mTheme.Text().selectorColor, mTheme.Background().color) : mTheme.Background().color);
       String displayable = mMasked ?
-                           mTheme.Text().font->ShortenText(String('*', mEditedText.Count()), mTextWidth) :
-                           mTheme.Text().font->ShortenText(mEditedText, mTextWidth);
-      mTheme.Text().font->RenderDirect(displayable, xText, area.Top(), color, mDataProvider.Spacing());
+                           mTheme.Text().font->TextEllipsis(String('*', mEditedText.Count()), mTextWidth) :
+                           mTheme.Text().font->TextEllipsis(mEditedText, mTextWidth);
+      mTheme.Text().font->DrawText(displayable, Rectangle(xText, area.Top(), mTextWidth, area.Height()), color, Alignment::CenterLeft);
     }
 
     /*!

@@ -6,19 +6,19 @@
 #include <utils/locale/LocaleHelper.h>
 #include "GameClipNoVideoContainer.h"
 #include "Renderer.h"
+#include <rendering/fonts/FontManager.h>
 
 GameClipNoVideoContainer::GameClipNoVideoContainer(WindowManager& window)
   : Gui(window),
     mWarningText(window),
     mMire(window)
-
 {
   setSize(Renderer::Instance().DisplayWidthAsFloat(), Renderer::Instance().DisplayHeightAsFloat());
   
-  mWarningText.setFont(Font::get(FONT_SIZE_MEDIUM));
+  mWarningText.setFont(&FontManager::Instance().FromDefault(FONT_SIZE_MEDIUM));
   mWarningText.setPosition(mSize.x() / 2, mSize.y() / 2);
   mWarningText.setSize(0, 0);
-  mWarningText.setHorizontalAlignment(TextAlignment::Center);
+  mWarningText.setAlignment(::Alignment::Center);
   mWarningText.setOrigin(0.5f, 0.5f);
   mWarningText.setZIndex(50);
   mWarningText.setDefaultZIndex(50);

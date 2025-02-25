@@ -489,13 +489,10 @@ void MenuCRT::MenuActionTriggered(ItemAction& item, int id)
     else
     {
       mWindow.pushGui(new GuiMsgBox(mWindow, _("You will now calibrate different resolutions for your TV. Select the refresh rate according to what your TV supports.\nDuring the calibration, press B to validate, and A to cancel."),
-                                    _("60Hz & 50Hz"), [this] {ViewController::Instance().goToCrtView(CrtCalibrationView::CalibrationType::kHz15_60plus50Hz);
-          mWindow.CloseAll(); },
-                                    _("60Hz Only"), [this] {ViewController::Instance().goToCrtView(CrtCalibrationView::CalibrationType::kHz15_60Hz);
-          mWindow.CloseAll(); },
-                                    _("50Hz Only"), [this] {ViewController::Instance().goToCrtView(CrtCalibrationView::CalibrationType::kHz15_50Hz);
-          mWindow.CloseAll();},
-                                    TextAlignment::Center));
+                                    _("60Hz & 50Hz"), [this]{ ViewController::Instance().goToCrtView(CrtCalibrationView::CalibrationType::kHz15_60plus50Hz); mWindow.CloseAll(); },
+                                    _("60Hz Only"), [this]{ ViewController::Instance().goToCrtView(CrtCalibrationView::CalibrationType::kHz15_60Hz); mWindow.CloseAll(); },
+                                    _("50Hz Only"), [this]{ ViewController::Instance().goToCrtView(CrtCalibrationView::CalibrationType::kHz15_50Hz); mWindow.CloseAll();},
+                                    ::Alignment::Center));
     }
   }
   else if ((Components)id == Components::ResetJamma)

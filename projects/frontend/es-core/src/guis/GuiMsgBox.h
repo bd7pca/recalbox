@@ -1,9 +1,10 @@
+
 #pragma once
 
 #include <guis/Gui.h>
 #include <components/NinePatchComponent.h>
 #include <components/ComponentGrid.h>
-#include <resources/Font.h>
+#include "rendering/fonts/Alignment.h"
 
 class TextComponent;
 class ButtonComponent;
@@ -15,7 +16,7 @@ class GuiMsgBox : public Gui
               const String& name1, const std::function<void()>& func1,
               const String& name2, const std::function<void()>& func2,
               const String& name3, const std::function<void()>& func3,
-              TextAlignment align = TextAlignment::Center);
+              ::Alignment align = ::Alignment::Center);
     GuiMsgBox(WindowManager& window, const String& text,
               const String& name1, const std::function<void()>& func1,
               const String& name2, const std::function<void()>& func2);
@@ -23,7 +24,7 @@ class GuiMsgBox : public Gui
               const String& name1, const std::function<void()>& func1);
     GuiMsgBox(WindowManager& window, const String& text,
               const String& name1,
-              TextAlignment align);
+              ::Alignment align);
     GuiMsgBox(WindowManager& window, const String& text,
               const String& name1);
     GuiMsgBox(WindowManager& window, const String& text);
@@ -40,7 +41,7 @@ class GuiMsgBox : public Gui
 
     void CloseAndCall(const std::function<void()>& func);
 
-    void build(const String& text, TextAlignment align,
+    void build(const String& text, ::Alignment align,
                const String& name1, const std::function<void()>& func1,
                const String& name2, const std::function<void()>& func2,
                const String& name3, const std::function<void()>& func3);

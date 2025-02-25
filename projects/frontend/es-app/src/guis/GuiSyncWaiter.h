@@ -6,6 +6,7 @@
 #include <guis/Gui.h>
 #include <components/BusyComponent.h>
 #include <WindowManager.h>
+#include <Renderer.h>
 
 /*!
  * @brief Syncnronized operations waiter

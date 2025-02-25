@@ -53,7 +53,7 @@ SimpleWizardBase::SimpleWizardBase(WindowManager& window, const String& title, i
   //  2%          27%             2%                67%                   2%
 
   // Title
-  mTitle = std::make_shared<TextComponent>(window, _S(title), menuTheme.Title().font, menuTheme.Title().color, TextAlignment::Center);
+  mTitle = std::make_shared<TextComponent>(window, _S(title), menuTheme.Title().font, menuTheme.Title().color, ::Alignment::Center);
   mGrid.setEntry(mTitle, Vector2i(1, 0), false, true, Vector2i(3,1) );
 
   // Image
@@ -61,7 +61,7 @@ SimpleWizardBase::SimpleWizardBase(WindowManager& window, const String& title, i
   mGrid.setEntry(mImage, Vector2i(1, 1), false, true, Vector2i(1,1) );
 
   // Text
-  mText = std::make_shared<TextComponent>(window, "", menuTheme.Text().font, menuTheme.Text().color, TextAlignment::Center);
+  mText = std::make_shared<TextComponent>(window, "", menuTheme.Text().font, menuTheme.Text().color, ::Alignment::Center);
   mGrid.setEntry(mText, Vector2i(3, 1), false, true, Vector2i(1,1) );
 
   // Set Window position/size
@@ -77,7 +77,7 @@ SimpleWizardBase::SimpleWizardBase(WindowManager& window, const String& title, i
   mGrid.setColWidthPerc(2, 0.02f, false);
   mGrid.setColWidthPerc(3, 0.67f, false);
   mGrid.setColWidthPerc(4, 0.02f, true);
-  mGrid.setRowHeightPerc(0, mTitle->getFont()->getLetterHeight() * 2.6f / mSize.y(), false);
+  mGrid.setRowHeightPerc(0, mTitle->getFont()->Height() * 2.6f / mSize.y(), false);
   mGrid.setRowHeightPerc(1, 0.0f, false);
   mGrid.setRowHeightPerc(2, 0.04f, true);
   mGrid.SetColumnHighlight(true, 1, 1);

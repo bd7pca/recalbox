@@ -162,10 +162,7 @@ void ComponentList::Render(const Transform4x4f& parentTrans)
 	Transform4x4f trans = (parentTrans * getTransform()).round();
 
 	// clip everything to be inside our bounds
-	Vector3f dim(mSize.x(), mSize.y(), 0);
-	dim = trans * dim - trans.translation();
-	Renderer::Instance().PushClippingRect(Vector2i((int)trans.translation().x(), (int)trans.translation().y()),
-		Vector2i(Math::roundi(dim.x()), Math::roundi(dim.y() + 1)));
+  Renderer::Instance().Clip(trans, mSize);
 
 	// scroll the camera
 	trans.translate(Vector3f(0, -Math::round(mCameraOffset), 0));
@@ -225,7 +222,7 @@ void ComponentList::Render(const Transform4x4f& parentTrans)
 	}
 	Renderer::DrawRectangle(0.0f, y, mSize.x(), 1.0f, separatorColor);
 
-	Renderer::Instance().PopClippingRect();
+  Renderer::Instance().Unclip();
 }
 
 float ComponentList::getRowHeight(const ComponentListRow& row)

@@ -31,7 +31,7 @@ void MarkdownText::Render(const Transform4x4f& parentTrans)
   
   if (mFontHolder.IsValid()) // Do nothing until fonts are initialized
   {
-    Rectangle inner = Rectangle(mPosition.v2(), mSize).Contract(mPadding, mPadding);
+    Rectangle inner = Rectangle(0, 0, mSize.x(), mSize.y()).Contract(mPadding, mPadding);
     Renderer::Instance().Clip(inner);
 
     if ((mBackgroundColor & 0xFF) != 0)
@@ -58,23 +58,29 @@ void MarkdownText::Render(const Transform4x4f& parentTrans)
       effect.Reset();
       effect.SetBold(hasFlag(chunk.Draw, DrawingProperties::FontBold));
       effect.SetItalic(hasFlag(chunk.Draw, DrawingProperties::FontItalic));
-      if (hasFlag(chunk.Draw, DrawingProperties::Bullet))
-        chunk.Font->DrawText(sBullet, inner, (float)chunk.XOffset, (float)(chunk.YOffset + offset), color, Alignment::TopLeft, effect);
-      else
-        chunk.Font->DrawText(mText, chunk.OffsetInText, chunk.Length, inner, (float)chunk.XOffset, (float)(chunk.YOffset + offset), color, Alignment::TopLeft, effect);
 
-      // Stroke?
-      if (hasFlag(chunk.Draw, DrawingProperties::FontStrikeThru))
+      // Text
+      if ((float)(chunk.YOffset + offset) <= inner.Bottom() && (float)(chunk.YOffset + offset + chunk.Font->Height()) >= inner.Top())
       {
-        float Y = inner.Top() + (float)(chunk.YOffset + (chunk.Font->MaxHeight() >> 1)) + (float)offset;
-        Primitives::DrawRectangle(inner.Left() + (float)chunk.XOffset, Y, (float)chunk.Width, 1.f, color);
+        if (hasFlag(chunk.Draw, DrawingProperties::Bullet))
+          chunk.Font->DrawText(sBullet, inner, (float) chunk.XOffset, (float) (chunk.YOffset + offset), color, Alignment::TopLeft, effect);
+        else
+          chunk.Font->DrawText(mText, chunk.OffsetInText, chunk.Length, inner, (float) chunk.XOffset, (float) (chunk.YOffset + offset), color, Alignment::TopLeft, effect);
+
+        // Stroke?
+        if (hasFlag(chunk.Draw, DrawingProperties::FontStrikeThru))
+        {
+          float Y = inner.Top() + (float)(chunk.YOffset + (chunk.Font->Height() >> 1)) + (float)offset;
+          Primitives::DrawRectangle(inner.Left() + (float)chunk.XOffset, Y, (float)chunk.Width, 1.f, color);
+        }
       }
 
       // Separator?
       if (hasFlag(chunk.Draw, DrawingProperties::Separator))
       {
-        float Y = inner.Top() + (float)(chunk.YOffset + chunk.Font->MaxHeight() + (mFontHolder.Default().MaxHeight() >> 1)) + (float)offset;
-        Primitives::DrawRectangle(inner.Left(), Y, inner.Width(), 1.f, color);
+        float Y = inner.Top() + (float)(chunk.YOffset + chunk.Font->Height() + (mFontHolder.Default().Height() >> 1)) + (float)offset;
+        if (Y <= inner.Bottom() && Y >= inner.Top())
+          Primitives::DrawRectangle(inner.Left(), Y, inner.Width(), 1.f, color);
       }
     }
 
@@ -105,7 +111,7 @@ void MarkdownText::RebuildRequired()
     effect.SetItalic(item.IsItalic());
     // Get font
     NewFont& font = mFontHolder.GetFrom(item);
-    fontHeight = (int)((float)font.MaxHeight() * (mInterlineRatio + 1.f));
+    fontHeight = (int)((float)font.Height() * (mInterlineRatio + 1.f));
     // Bullets?
     if (item.HasBullet() || item.HasNumbered())
     {
@@ -159,9 +165,9 @@ void MarkdownText::RebuildRequired()
     // New line?
     if (item.HasNewLine()) { XOffset = bulletOffset = 0; YOffset += fontHeight; }
     // Empty line?
-    if (item.HasEmptyLine()) YOffset += mFontHolder.Default().MaxHeight();
+    if (item.HasEmptyLine()) YOffset += mFontHolder.Default().Height();
     // Separator?
-    if (item.HasHorizontalRule()) YOffset += mFontHolder.Default().MaxHeight();
+    if (item.HasHorizontalRule()) YOffset += mFontHolder.Default().Height();
   }
 
   if (AlignmentExtractHorizontal(mAlignment) != HorizontalAlignment::Left)
@@ -248,10 +254,19 @@ void MarkdownText::OnApplyThemeElement(const ThemeElement& element, ThemePropert
 
 void MarkdownText::GetAllFontsFrom(const Path& baseFontFile, const Path& fixedFontFile)
 {
-  mFontHolder = MarkdownFontHolder(FontManager::Instance().FromTemplate(baseFontFile, FontTemplate::Small),
+  mFontHolder = MarkdownFontHolder(FontManager::Instance().FromTemplate(baseFontFile, FontTemplate::Tiny),
                                    FontManager::Instance().FromTemplate(baseFontFile, FontTemplate::Huge),
                                    FontManager::Instance().FromTemplate(baseFontFile, FontTemplate::Large),
                                    FontManager::Instance().FromTemplate(baseFontFile, FontTemplate::Medium),
                                    FontManager::Instance().FromTemplate(baseFontFile, FontTemplate::Small),
                                    FontManager::Instance().FromTemplate(fixedFontFile, FontTemplate::SmallFixed));
+}
+
+void MarkdownText::onSizeChanged()
+{
+  if (mSize.y() == 0)
+  {
+    RebuildRequired();
+    mSize.y() = mTextHeight;
+  }
 }

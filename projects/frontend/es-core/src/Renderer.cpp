@@ -19,6 +19,12 @@ typedef GLint GLType;
 float Renderer::mLastXTranslation = 0.f;
 float Renderer::mLastYTranslation = 0.f;
 
+#ifdef DEBUG
+  #define CHECKGLCONTEXT assert(Renderer::Instance().mGLContextThread == pthread_self() && "Bad thread accessing GL methods !")
+#else
+  #define CHECKGLCONTEXT ;
+#endif
+
 #if defined(DEBUG) && !defined(USE_OPENGL_ES)
 
 static void APIENTRY GLDebugCallback(GLenum source,
@@ -206,7 +212,9 @@ bool Renderer::CreateSdlSurface(int width, int height)
     }
   }
 
+  // Create GL context & store thread id that created this context
   mSdlGLContext = SDL_GL_CreateContext(mSdlWindow);
+  mGLContextThread = pthread_self();
 
   // Log info
   InformationLogs();
@@ -390,56 +398,21 @@ void Renderer::BuildGLColorArray(GLubyte* ptr, Colors::ColorARGB color, int vert
     ((GLuint*) ptr)[i] = colorGl;
 }
 
-void Renderer::PushClippingRect(Vector2i pos, Vector2i dim)
+void Renderer::ClipAbsolute(const Rectangle& area)
 {
-  Vector4i box((int)((float)pos.x() * mScale.x()), (int)((float)pos.y()*mScale.y()), (int)((float)dim.x() * mScale.x()), (int)((float) dim.y()*mScale.y()));
-  if (box[2] == 0)
-    box[2] = mViewportSize.x() - box.x();
-  if (box[3] == 0)
-    box[3] = mViewportSize.y() - box.y();
-
-  switch(mRotate){
-    case RotationType::None: break;
-    case RotationType::Right: box = Vector4i(mViewportSize.x() - box.y()-box.w(),box.x(),box.w(),box.z()); break;
-    case RotationType::Upsidedown: box = Vector4i(mViewportSize.x() - box.x()-box.z(),mViewportSize.y() - box.y()- box.w(), box.z(), box.w()); break;
-    case RotationType::Left: box = Vector4i(box.y(),mViewportSize.y()-box.x()-box.z(),box.w(),box.z()); break;
-  }
-
-
-  //glScissor starts at the bottom left of the window
-  //so (0, 0, 1, 1) is the bottom left pixel
-  //everything else uses y+ = down, so flip it to be consistent
-  //rect.pos.y = Renderer::Instance().GetScreenHeight() - rect.pos.y - rect.size.y;
-  box[1] = mViewportSize.y() - box.y() - box[3];
-
-  //make sure the box fits within clipStack.top(), and clip further accordingly
-  if (!mClippingStack.empty())
-  {
-    Vector4i& top = mClippingStack.top();
-    if (top[0] > box[0]) box[0] = top[0];
-    if (top[1] > box[1]) box[1] = top[1];
-    if (top[0] + top[2] < box[0] + box[2])
-      box[2] = (top[0] + top[2]) - box[0];
-    if (top[1] + top[3] < box[1] + box[3])
-      box[3] = (top[1] + top[3]) - box[1];
-  }
-
-  if (box[2] < 0) box[2] = 0;
-  if (box[3] < 0) box[3] = 0;
-
-  mClippingStack.push(box);
-  glScissor(box[0], box[1], box[2], box[3]);
-  glEnable(GL_SCISSOR_TEST);
-}
-
-void Renderer::Clip(const Rectangle& area)
-{
+  CHECKGLCONTEXT;
   // Copy
   Rectangle clip(area);
-  // Translate clipping rectangle into absolute screen coordinate
-  clip.Move(mLastXTranslation, mLastYTranslation);
+  // Rotate
+  switch(mRotate)
+  {
+    case RotationType::None: break;
+    case RotationType::Right: clip = Rectangle(mViewportSize.x() - clip.Top() - clip.Bottom(), clip.Left(), clip.Bottom(), clip.Right()); break;
+    case RotationType::Upsidedown: clip = Rectangle(mViewportSize.x() - clip.Left() - clip.Right(), mViewportSize.y() - clip.Top() - clip.Bottom(), clip.Right(), clip.Bottom()); break;
+    case RotationType::Left: clip = Rectangle(clip.Top(), mViewportSize.y() - clip.Left() - clip.Right(), clip.Bottom(), clip.Right()); break;
+  }
   // Reverse the rectangle to match the GL 0,0 in bottom left
-  clip.FlipOnScreen(mVirtualViewportSize.y());
+  clip.FlipOnScreen(mViewportSize.y());
 
   // constraint the new clipping whithin the last clipping limits
   if (!mClippings.Empty())
@@ -450,7 +423,7 @@ void Renderer::Clip(const Rectangle& area)
 
   // Store new current clipping
   mCurrentClipping = clip;
-  mCurrentClipping.FlipOnScreen(mVirtualViewportSize.y()); // Revert current clipping
+  mCurrentClipping.FlipOnScreen(mViewportSize.y()); // Revert current clipping
 
   // Clip!
   mClippings.Push(clip);
@@ -458,8 +431,25 @@ void Renderer::Clip(const Rectangle& area)
   glEnable(GL_SCISSOR_TEST);
 }
 
+void Renderer::Clip(const Transform4x4f& trans, const Vector2f& size)
+{
+  Vector2i clipPos((int)trans.translation().x(), (int)trans.translation().y());
+  Vector3f dimScaled = trans * Vector3f(size.x(), size.y(), 0);
+  Vector2i clipDim((int)(dimScaled.x() - trans.translation().x()), (int)(dimScaled.y() - trans.translation().y()));
+
+  ClipAbsolute(Rectangle(clipPos, clipDim));
+}
+
+void Renderer::Clip(const Rectangle& area)
+{
+  // Translate clipping rectangle into absolute screen coordinate
+  ClipAbsolute(Rectangle(area).Move(mLastXTranslation, mLastYTranslation));
+}
+
 void Renderer::Unclip()
 {
+  CHECKGLCONTEXT;
+
   // Check
   if (mClippings.Empty()) { LOG(LogError) << "Tried to popClipRect while the stack was empty!"; return; }
 
@@ -475,31 +465,13 @@ void Renderer::Unclip()
 
   // Store new current clipping
   mCurrentClipping = clip;
-  mCurrentClipping.FlipOnScreen(mVirtualViewportSize.y()); // Revert current clipping
-}
-
-void Renderer::PopClippingRect()
-{
-  if (mClippingStack.empty())
-  {
-    { LOG(LogError) << "[Renderer] Tried to popClipRect while the stack was empty!"; }
-    return;
-  }
-
-  mClippingStack.pop();
-  if (mClippingStack.empty())
-  {
-    glDisable(GL_SCISSOR_TEST);
-  }
-  else
-  {
-    Vector4i top = mClippingStack.top();
-    glScissor(top[0], top[1], top[2], top[3]);
-  }
+  mCurrentClipping.FlipOnScreen(mViewportSize.y()); // Revert current clipping
 }
 
 GLuint Renderer::CreateGLTexture()
 {
+  CHECKGLCONTEXT;
+
   GLuint id = 0;
 
   glGenTextures(1, &id);
@@ -513,6 +485,8 @@ GLuint Renderer::CreateGLTexture()
 
 void Renderer::DestroyGLTexture(GLuint id)
 {
+  CHECKGLCONTEXT;
+
   glDeleteTextures(1, &id);
 }
 
@@ -531,6 +505,8 @@ Renderer::DrawRectangle(float x, float y, float w, float h, Colors::ColorARGB co
 
 void Renderer::DrawRectangle(int x, int y, int w, int h, Colors::ColorARGB color, GLenum blend_sfactor, GLenum blend_dfactor)
 {
+  CHECKGLCONTEXT;
+
   GLType points[12]
   {
     (GLType)x      , (GLType)y      ,
@@ -565,11 +541,17 @@ void Renderer::DrawRectangle(int x, int y, int w, int h, Colors::ColorARGB color
 
 void Renderer::SetMatrix(const Transform4x4f& transform)
 {
+  CHECKGLCONTEXT;
+
+  mLastXTranslation = transform.r3().x();
+  mLastYTranslation = transform.r3().y();
   glLoadMatrixf((float*) &transform);
 }
 
 RenderingError Renderer::UploadAlpha(GLuint id, int width, int height, const void* data)
 {
+  CHECKGLCONTEXT;
+
   glBindTexture(GL_TEXTURE_2D, id);
   if (glGetError() != GL_NO_ERROR) return RenderingError::NoResource;
 
@@ -584,6 +566,8 @@ RenderingError Renderer::UploadAlpha(GLuint id, int width, int height, const voi
 
 RenderingError Renderer::UploadRGBA(GLuint id, int width, int height, const void* data)
 {
+  CHECKGLCONTEXT;
+
   glBindTexture(GL_TEXTURE_2D, id);
   if (glGetError() != GL_NO_ERROR) return RenderingError::NoResource;
 
@@ -595,17 +579,22 @@ RenderingError Renderer::UploadRGBA(GLuint id, int width, int height, const void
 
 RenderingError Renderer::UploadAlphaPart(GLuint id, int x, int y, int width, int height, const void* data)
 {
+  CHECKGLCONTEXT;
+
   glBindTexture(GL_TEXTURE_2D, id);
   if (glGetError() != GL_NO_ERROR) return RenderingError::NoResource;
 
   glTexSubImage2D(GL_TEXTURE_2D, 0, x, y, width, height, GL_ALPHA, GL_UNSIGNED_BYTE, data);
-  if (glGetError() == GL_OUT_OF_MEMORY) return RenderingError::OutOfGPUMemory;
+  int err = glGetError();
+  if (err == GL_OUT_OF_MEMORY) return RenderingError::OutOfGPUMemory;
 
   return RenderingError::NoError;
 }
 
 RenderingError Renderer::UploadRGBAPart(GLuint id, int x, int y, int width, int height, const void* data)
 {
+  CHECKGLCONTEXT;
+
   glBindTexture(GL_TEXTURE_2D, id);
   if (glGetError() != GL_NO_ERROR) return RenderingError::NoResource;
 
@@ -617,6 +606,8 @@ RenderingError Renderer::UploadRGBAPart(GLuint id, int x, int y, int width, int 
 
 void Renderer::DrawLines(const Vector2f coordinates[], const Colors::ColorARGB colors[], int count)
 {
+  CHECKGLCONTEXT;
+
   glEnable(GL_BLEND);
   glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
   glEnableClientState(GL_VERTEX_ARRAY);
@@ -638,6 +629,8 @@ void Renderer::DrawRectangle(int x, int y, int w, int h,
                              Colors::ColorARGB bottomrightcolor,
                              Colors::ColorARGB bottomleftcolor)
 {
+  CHECKGLCONTEXT;
+
   GLType points[12]
   {
     (GLType)x      , (GLType)y      ,
@@ -679,6 +672,8 @@ void Renderer::DrawRectangle(int x, int y, int w, int h,
 
 void Renderer::DrawTexturedTriangles(GLuint id, const Vertex vertices[], const GLubyte colors[], int count, bool tiled)
 {
+  CHECKGLCONTEXT;
+
   if (id != 0)
     glBindTexture(GL_TEXTURE_2D, id);
 
@@ -709,6 +704,8 @@ void Renderer::DrawTexturedTriangles(GLuint id, const Vertex vertices[], const G
 
 void Renderer::DrawTexturedTriangles(GLuint id, const Vertex vertices[], Colors::ColorARGB color, int count, bool tiled)
 {
+  CHECKGLCONTEXT;
+
   if (id != 0)
     glBindTexture(GL_TEXTURE_2D, id);
 
@@ -743,6 +740,8 @@ void Renderer::DrawTexturedTriangles(GLuint id, const Vertex vertices[], Colors:
 
 void Renderer::DrawTexture(TextureResource& texture, int x, int y, int w, int h, bool keepratio)
 {
+  CHECKGLCONTEXT;
+
   if (keepratio && texture.realWidth() != 0 && texture.realHeight() != 0)
   {
     float areaRatio = (float)w / (float)h;
@@ -801,6 +800,8 @@ void Renderer::DrawTexture(TextureResource& texture, int x, int y, int w, int h,
 
 void Renderer::DrawTexture(TextureResource& texture, int x, int y, int w, int h, bool keepratio, unsigned char alpha)
 {
+  CHECKGLCONTEXT;
+
   if (keepratio && texture.realWidth() != 0 && texture.realHeight() != 0)
   {
     float areaRatio = (float)w / (float)h;
@@ -863,6 +864,8 @@ void Renderer::DrawTexture(TextureResource& texture, int x, int y, int w, int h,
 
 void Renderer::DrawTexture(TextureResource& texture, int x, int y, int w, int h, bool keepratio, Colors::ColorARGB color)
 {
+  CHECKGLCONTEXT;
+
   //DrawRectangle(x, y, w, h, 0xFF000040);
   if (keepratio && texture.realWidth() != 0 && texture.realHeight() != 0)
   {
@@ -929,6 +932,8 @@ void Renderer::DrawTexture(TextureResource& texture, int x, int y, int w, int h,
 
 void Renderer::DrawTexture(TextureResource& texture, int x, int y, int w, int h, bool flipX, bool flipY, bool keepratio, Colors::ColorARGB color)
 {
+  CHECKGLCONTEXT;
+
   //DrawRectangle(x, y, w, h, 0xFF000040);
   if (keepratio && texture.realWidth() != 0 && texture.realHeight() != 0)
   {
@@ -1003,6 +1008,8 @@ void Renderer::DrawTexture(TextureResource& texture, int x, int y, int w, int h,
                            Colors::ColorARGB topleftcolor, Colors::ColorARGB toprightcolor,
                            Colors::ColorARGB bottomrightcolor, Colors::ColorARGB bottomleftcolor)
 {
+  CHECKGLCONTEXT;
+
   if (keepratio && texture.realWidth() != 0 && texture.realHeight() != 0)
   {
     float areaRatio = (float)w / (float)h;
@@ -1079,6 +1086,8 @@ void Renderer::DrawTexture(TextureResource& texture, int x, int y, int w, int h,
                            Colors::ColorARGB bottomrightcolor, Colors::ColorARGB bottomleftcolor,
                            float topAlphaReflection, float bottomAlphaReflection)
 {
+  CHECKGLCONTEXT;
+
   if (keepratio && texture.realWidth() != 0 && texture.realHeight() != 0)
   {
     float areaRatio = (float)w / (float)h;

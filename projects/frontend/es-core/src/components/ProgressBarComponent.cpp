@@ -3,12 +3,13 @@
 #include "WindowManager.h"
 #include "themes/MenuThemeData.h"
 #include <themes/ThemeManager.h>
+#include <rendering/fonts/FontManager.h>
 
 ProgressBarComponent::ProgressBarComponent(WindowManager&window, long long maxvalue)
-  : Component(window),
-    mFont(Font::get(FONT_SIZE_MEDIUM)),
-    mMaxValue(1),
-    mCurrentValue(0)
+  : Component(window)
+  , mFont(&FontManager::Instance().FromDefault(FONT_SIZE_MEDIUM))
+  , mMaxValue(1)
+  , mCurrentValue(0)
 {
   const MenuThemeData& menuTheme = ThemeManager::Instance().Menu();
 	mFont = menuTheme.Text().font;

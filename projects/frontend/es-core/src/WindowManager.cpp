@@ -171,9 +171,9 @@ bool WindowManager::Initialize(unsigned int width, unsigned int height, bool ini
   //keep a reference to the default fonts, so they don't keep getting destroyed/recreated
   if (mDefaultFonts.empty())
   {
-    mDefaultFonts.push_back(Font::get(FONT_SIZE_SMALL));
-    mDefaultFonts.push_back(Font::get(FONT_SIZE_MEDIUM));
-    mDefaultFonts.push_back(Font::get(FONT_SIZE_LARGE));
+    mDefaultFonts.push_back(&FontManager::Instance().FromDefault(FONT_SIZE_SMALL));
+    mDefaultFonts.push_back(&FontManager::Instance().FromDefault(FONT_SIZE_MEDIUM));
+    mDefaultFonts.push_back(&FontManager::Instance().FromDefault(FONT_SIZE_LARGE));
   }
 
   mBackgroundOverlay.setResize(Renderer::Instance().DisplayWidthAsFloat(), Renderer::Instance().DisplayHeightAsFloat());
@@ -242,7 +242,7 @@ void WindowManager::Update(int deltaTime)
       mScrollMessages.pop_back();
       mScrollTitle.pop_back();
       pushGui(new GuiMsgBoxScroll(*this, title, message, _("OK"), []
-      {}, "", nullptr, "", nullptr, TextAlignment::Left));
+      {}, "", nullptr, "", nullptr, ::Alignment::TopLeft));
     }
   }
 

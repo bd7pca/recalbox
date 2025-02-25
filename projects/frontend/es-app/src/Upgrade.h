@@ -131,7 +131,7 @@ class Upgrade: public StaticLifeCycleControler<Upgrade>
         //! Default constructor
         UpdatePopup(WindowManager* window, Upgrade* upgrade, const String& message)
           : GuiMsgBoxScroll(*window, _("AN UPDATE IS AVAILABLE FOR YOUR RECALBOX"), message, _("LATER"), nullptr, _("UPDATE NOW"),
-                            std::bind(UpdatePopup::LaunchUpdate, window, upgrade), String::Empty, nullptr, TextAlignment::Left) {}
+                            std::bind(UpdatePopup::LaunchUpdate, window, upgrade), String::Empty, nullptr, Alignment::CenterLeft) {}
     };
 
     //! Release DNS

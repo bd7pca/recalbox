@@ -7,7 +7,8 @@
 #include "BaseOSD.h"
 #include "Options.h"
 #include <RecalboxConf.h>
-#include <utils/gl/Rectangle.h>
+#include <rendering/fonts/Font.h>
+#include <rendering/opengl/Rectangle.h>
 
 class ClockOSD : public BaseOSD
 {
@@ -40,7 +41,7 @@ class ClockOSD : public BaseOSD
 
   private:
     //! FPS Font
-    std::shared_ptr<Font> mClockFont;
+    NewFont* mClockFont;
     //! FPS rectangle
     Rectangle mClockArea;
 

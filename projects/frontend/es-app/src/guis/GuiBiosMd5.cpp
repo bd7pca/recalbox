@@ -74,11 +74,11 @@ void GuiBiosMd5::BuildUI()
   mBackground.setEdgeColor(menuTheme.Background().color);
 
   // Title
-  mTitle = std::make_shared<TextComponent>(mWindow, _("MD5 LIST"), menuTheme.Title().font, menuTheme.Title().color, TextAlignment::Center);
+  mTitle = std::make_shared<TextComponent>(mWindow, _("MD5 LIST"), menuTheme.Title().font, menuTheme.Title().color, ::Alignment::Center);
   mGrid.setEntry(mTitle, Vector2i(1, 0), false, false, Vector2i(1,1) );
 
   // Header
-  mHeader = std::make_shared<TextComponent>(mWindow, "", menuTheme.Footer().font, menuTheme.Footer().color, TextAlignment::Center);
+  mHeader = std::make_shared<TextComponent>(mWindow, "", menuTheme.Footer().font, menuTheme.Footer().color, ::Alignment::Center);
   mGrid.setEntry(mHeader, Vector2i(1, 1), false, false, Vector2i(1,1) );
 
   // List
@@ -93,7 +93,7 @@ void GuiBiosMd5::BuildUI()
   mList->setColorAt(sColorIndexGray, 0x00000022); // Yellow
   mList->setColorAt(sColorIndexGreen, 0x00FF0022); // Greeen
   mList->setHorizontalMargin(Renderer::Instance().DisplayWidthAsFloat() * 0.95f * 0.01f);
-  mList->setSelectorHeight((float)menuTheme.SmallText().font->getSize() * 1.5f);
+  mList->setSelectorHeight((float)menuTheme.SmallText().font->Height() * 1.5f);
   mGrid.setEntry(mList, Vector2i(1,2), true, false, Vector2i(1, 1));
 
   // Buttons
@@ -104,7 +104,7 @@ void GuiBiosMd5::BuildUI()
   mGrid.setEntry(mButtonGrid, Vector2i(1, 3), true, false, Vector2i(1,1));
 
   // Set Window position/size
-  float width = Math::max(menuTheme.SmallText().font->sizeText(String('0', 16)).x() * 2.5f, Renderer::Instance().DisplayWidthAsFloat() * 0.33f);
+  float width = Math::max(menuTheme.SmallText().font->TextWidth(String('0', 16)) * 2.5f, Renderer::Instance().DisplayWidthAsFloat() * 0.33f);
   setSize(width, Renderer::Instance().DisplayHeightAsFloat() * 0.849f);
   setPosition((Renderer::Instance().DisplayWidthAsFloat() - mSize.x()) / 2, (Renderer::Instance().DisplayHeightAsFloat() - mSize.y()) / 2);
 
@@ -117,8 +117,8 @@ void GuiBiosMd5::onSizeChanged()
   mBackground.fitTo(mSize, Vector3f::Zero(), Vector2f(-32, -32));
 
   // Set grid size
-  float titlePercent = mTitle->getFont()->getLetterHeight() * 2.6f / mSize.y();
-  float headerPercent = mHeader->getFont()->getLetterHeight() * 2.6f / mSize.y();
+  float titlePercent = mTitle->getFont()->Height() * 2.6f / mSize.y();
+  float headerPercent = mHeader->getFont()->Height() * 2.6f / mSize.y();
   float buttonPercent = (mButtonGrid->getSize().y() * 1.2f) / mSize.y();
 
   mGrid.setColWidthPerc(0, 0.02f, false);

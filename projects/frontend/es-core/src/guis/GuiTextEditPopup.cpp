@@ -21,7 +21,7 @@ GuiTextEditPopup::GuiTextEditPopup(WindowManager& window, const String& title, c
 	addChild(&mBackground);
 	addChild(&mGrid);
 
-	mTitle = std::make_shared<TextComponent>(mWindow, title.ToUpperCaseUTF8(), menuTheme.Title().font, menuTheme.Title().color, TextAlignment::Center);
+	mTitle = std::make_shared<TextComponent>(mWindow, title.ToUpperCaseUTF8(), menuTheme.Title().font, menuTheme.Title().color, ::Alignment::Center);
 
 	mText = std::make_shared<TextEditComponent>(mWindow);
 	mText->setValue(initValue);
@@ -39,12 +39,12 @@ GuiTextEditPopup::GuiTextEditPopup(WindowManager& window, const String& title, c
 	mGrid.setEntry(mText, Vector2i(0, 1), true, false, Vector2i(1, 1), Borders::Top | Borders::Bottom);
 	mGrid.setEntry(mButtonGrid, Vector2i(0, 2), true, false);
 
-	float textHeight = mText->getFont()->getHeight();
+	float textHeight = mText->getFont()->Height();
 	if(multiLine)
 		textHeight *= 6;
 	mText->setSize(0, textHeight);
 
-	setSize(Renderer::Instance().DisplayWidthAsFloat() * 0.5f, mTitle->getFont()->getHeight() + textHeight + mButtonGrid->getSize().y() + 40);
+	setSize(Renderer::Instance().DisplayWidthAsFloat() * 0.5f, mTitle->getFont()->Height() + textHeight + mButtonGrid->getSize().y() + 40);
 	setPosition((Renderer::Instance().DisplayWidthAsFloat() - mSize.x()) / 2, (Renderer::Instance().DisplayHeightAsFloat() - mSize.y()) / 2);
 }
 
@@ -55,7 +55,7 @@ void GuiTextEditPopup::onSizeChanged()
 	mText->setSize(mSize.x() - 40, mText->getSize().y());
 
 	// update grid
-	mGrid.setRowHeightPerc(0, mTitle->getFont()->getHeight() / mSize.y());
+	mGrid.setRowHeightPerc(0, mTitle->getFont()->Height() / mSize.y());
 	mGrid.setRowHeightPerc(2, mButtonGrid->getSize().y() / mSize.y());
 	mGrid.setSize(mSize);
 }

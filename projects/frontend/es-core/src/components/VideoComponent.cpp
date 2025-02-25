@@ -3,6 +3,7 @@
 #include <VideoEngine.h>
 #include <themes/ThemeData.h>
 #include <utils/locale/LocaleHelper.h>
+#include <Renderer.h>
 
 VideoComponent::VideoComponent(WindowManager& window, IVideoComponentAction* actionInterface)
   : ThemableComponent(window)

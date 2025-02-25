@@ -2,10 +2,11 @@
 #include "WindowManager.h"
 #include "themes/ThemeData.h"
 #include "utils/Files.h"
+#include <rendering/fonts/FontManager.h>
 
 TextComponent::TextComponent(WindowManager&window)
   : ThemableComponent(window)
-  , mFont(Font::get(FONT_SIZE_MEDIUM))
+  , mFont(&FontManager::Instance().FromDefault(FONT_SIZE_MEDIUM))
   , mTextWidth(0)
   , mTextHeight(0)
   , mColor(0x000000FF)
@@ -14,8 +15,7 @@ TextComponent::TextComponent(WindowManager&window)
   , mLineSpacing(1.5f)
   , mColorOpacity(0xFF)
   , mBgColorOpacity(0)
-  , mHorizontalAlignment(TextAlignment::Left)
-  , mVerticalAlignment(TextAlignment::Center)
+  , mAlignment(::Alignment::CenterLeft)
   , mUppercase(false)
   , mAutoCalcExtentX(true)
   , mAutoCalcExtentY(true)
@@ -25,30 +25,28 @@ TextComponent::TextComponent(WindowManager&window)
   mPosition = Vector3f::Zero();
   mSize = Vector2f::Zero();
 }
-TextComponent::TextComponent(WindowManager&window, const String& text, const std::shared_ptr<Font>& font, unsigned int color)
+TextComponent::TextComponent(WindowManager&window, const String& text, NewFont* font, unsigned int color)
   : TextComponent(window)
 {
   mFont = font;
-  mOriginalText = text;
+  mText = text;
   mColor = color;
   mColorOpacity = (unsigned char)(color & 0xFF);
   mOriginColor = color;
-  onTextChanged();
 }
 
-TextComponent::TextComponent(WindowManager&window, const String& text, const std::shared_ptr<Font>& font, unsigned int color, TextAlignment align)
+TextComponent::TextComponent(WindowManager&window, const String& text, NewFont* font, unsigned int color, ::Alignment align)
   : TextComponent(window)
 {
   mFont = font;
-  mOriginalText = text;
+  mText = text;
   mColor = color;
   mColorOpacity = (unsigned char)(color & 0xFF);
   mOriginColor = color;
-  mHorizontalAlignment = align;
-  onTextChanged();
+  mAlignment = align;
 }
 
-TextComponent::TextComponent(WindowManager&window, const String& text, const std::shared_ptr<Font>& font, unsigned int color, TextAlignment align,
+TextComponent::TextComponent(WindowManager&window, const String& text, NewFont* font, unsigned int color, ::Alignment align,
                              Vector3f pos, Vector2f size, unsigned int bgcolor)
   : TextComponent(window, text, font, color, align)
 {
@@ -62,16 +60,12 @@ void TextComponent::onSizeChanged()
 {
   mAutoCalcExtentX = (getSize().x() == 0);
   mAutoCalcExtentY = (getSize().y() == 0);
-  onTextChanged();
 }
 
-void TextComponent::setFont(const std::shared_ptr<Font>& font)
+void TextComponent::setFont(NewFont* font)
 {
   if (mFont != font)
-  {
     mFont = font;
-    onTextChanged();
-  }
 }
 
 void TextComponent::setColor(unsigned int color)
@@ -115,20 +109,12 @@ void TextComponent::setOpacity(unsigned char opacity)
 
 void TextComponent::setText(const String& text)
 {
-  if (mOriginalText != text)
-  {
-    mOriginalText = text;
-    onTextChanged();
-  }
+  mText = text;
 }
 
 void TextComponent::setUppercase(bool uppercase)
 {
-  if (uppercase != mUppercase)
-  {
-    mUppercase = uppercase;
-    onTextChanged();
-  }
+  mUppercase = uppercase;
 }
 
 void TextComponent::Render(const Transform4x4f& parentTrans)
@@ -136,129 +122,33 @@ void TextComponent::Render(const Transform4x4f& parentTrans)
   if(mThemeDisabled) return;
   
   Transform4x4f trans = parentTrans * getTransform();
-
-  if ((mBgColor & 0xFF) != 0)
-  {
-    Renderer::SetMatrix(trans);
-    Renderer::DrawRectangle(0.f, 0.f, mSize.x(), mSize.y(), mBgColor);
-  }
-
-  float yOff = 0;
-  switch(mVerticalAlignment)
-    {
-    case TextAlignment::Top:
-      yOff = 0;
-      break;
-    case TextAlignment::Bottom:
-      yOff = (getSize().y() - mTextHeight);
-      break;
-    case TextAlignment::Center:
-      yOff = (getSize().y() - mTextHeight) / 2.0f;
-      break;
-      case TextAlignment::Left:
-      case TextAlignment::Right: break;
-    }
-  Vector3f off(0, yOff, 0);
-
-  /*if (Settings::Instance().DebugText())
-  {
-    // draw the "textbox" area, what we are aligned within
-    Renderer::SetMatrix(trans);
-    Renderer::DrawRectangle(0.f, 0.f, mSize.x(), mSize.y(), 0xFF000033);
-  }*/
-
-  trans.translate(off);
-  trans.round();
   Renderer::SetMatrix(trans);
 
-  // draw the text area, where the text actually is going
-  /*if (Settings::Instance().DebugText())
-  {
-    switch(mHorizontalAlignment)
-    {
-    case TextAlignment::Left:
-      Renderer::DrawRectangle(0.0f, 0.0f, (float)mTextWidth, (float)mTextWidth, 0x00000033);
-      break;
-    case TextAlignment::Center:
-      Renderer::DrawRectangle((mSize.x() - mTextWidth) / 2.0f, 0.0f, (float)mTextWidth, (float)mTextHeight, 0x00000033);
-      break;
-    case TextAlignment::Right:
-      Renderer::DrawRectangle(mSize.x() - mTextWidth, 0.0f, (float)mTextWidth, (float)mTextHeight, 0x00000033);
-      break;
-      case TextAlignment::Top:
-      case TextAlignment::Bottom:break;
-    }
-  }*/
+  if ((mBgColor & 0xFF) != 0)
+    Renderer::DrawRectangle(0.f, 0.f, mSize.x(), mSize.y(), mBgColor);
 
-  mFont->RenderDirect(mDisplayableText, 0, 0, (mColor >> 8 << 8) | mOpacity, mSize.x(), mHorizontalAlignment, mLineSpacing);
+  mFont->DrawText(mUppercase ? mText.ToUpperCaseUTF8() : mText, Rectangle(0.f, 0.f, mSize.x(), mSize.y()), mColor, mAlignment);
 }
 
 void TextComponent::calculateExtent()
 {
-  if(mAutoCalcExtentX)
+  if (mAutoCalcExtentX)
   {
-    mSize = mFont->sizeText(mDisplayableText, mLineSpacing);
-  }else{
-    if(mAutoCalcExtentY)
-    {
-      mSize[1] = mFont->sizeWrappedText(mDisplayableText, getSize().x(), mLineSpacing).y();
-    }
-  }
-}
-
-void TextComponent::onTextChanged()
-{
-  mDisplayableText = mUppercase ? mOriginalText.ToUpperCaseUTF8() : mOriginalText;
-  calculateExtent();
-  if (!mFont || mDisplayableText.empty()) return;
-
-  const bool isMultiline = (mSize.y() == 0 || mSize.y() > mFont->getHeight()*1.2f);
-  bool addAbbrev = false;
-  if (!isMultiline)
-  {
-    int newline = mDisplayableText.Find('\n');
-    if (newline >= 0) mDisplayableText = mDisplayableText.Delete(newline, INT32_MAX); // single line of text - stop at the first newline since it'll mess everything up
-    addAbbrev = newline >= 0;
-  }
-
-  Vector2f size = mFont->sizeText(mDisplayableText);
-  if(!isMultiline && (mSize.x() != 0) && (size.x() > mSize.x() || addAbbrev))
-  {
-    // abbreviate text
-    const String abbrev = "\u2026";
-    Vector2f abbrevSize = mFont->sizeText(abbrev);
-
-    while(!mDisplayableText.empty() && size.x() + abbrevSize.x() > mSize.x())
-    {
-      size_t newSize = Font::getPrevCursor(mDisplayableText, mDisplayableText.size());
-      mDisplayableText.erase(newSize, mDisplayableText.size() - newSize);
-      size = mFont->sizeText(mDisplayableText);
-    }
-
-    mDisplayableText.Append(abbrev);
-
-    mTextWidth = size.x();
-    mTextHeight = size.y();
+    mSize = mFont->TextSize(mUppercase ? mText.ToUpperCaseUTF8() : mText);
   }
   else
   {
-    mDisplayableText = mFont->wrapText(mDisplayableText, mSize.x());
-    size = mFont->sizeWrappedText(mDisplayableText, getSize().x(), mLineSpacing);
-    mTextWidth = size.x();
-    mTextHeight = size.y();
+    if(mAutoCalcExtentY)
+    {
+      mSize.y() = mFont->SplitText(mUppercase ? mText.ToUpperCaseUTF8() : mText, mSize.x()).Chunks.Count() * mLineSpacing;
+      //mSize[1] = mFont->sizeWrappedText(mText, getSize().x(), mLineSpacing).y();
+    }
   }
-}
-
-void TextComponent::setHorizontalAlignment(TextAlignment align)
-{
-  mHorizontalAlignment = align;
-  onTextChanged();
 }
 
 void TextComponent::setLineSpacing(float spacing)
 {
   mLineSpacing = spacing;
-  onTextChanged();
 }
 
 void TextComponent::OnApplyThemeElement(const ThemeElement& element, ThemePropertyCategory properties)
@@ -274,12 +164,22 @@ void TextComponent::OnApplyThemeElement(const ThemeElement& element, ThemeProper
     if (element.HasProperty(ThemePropertyName::Alignment))
     {
       String str = element.AsString(ThemePropertyName::Alignment);
-      if (str == "left") setHorizontalAlignment(TextAlignment::Left);
-      else if (str == "center") setHorizontalAlignment(TextAlignment::Center);
-      else if (str == "right") setHorizontalAlignment(TextAlignment::Right);
+      if      (str == "left")         mAlignment = Alignment::CenterLeft;
+      else if (str == "center")       mAlignment = Alignment::Center;
+      else if (str == "right")        mAlignment = Alignment::CenterRight;
+      else if (str == "top")          mAlignment = Alignment::Center;
+      else if (str == "bottom")       mAlignment = Alignment::CenterRight;
+      else if (str == "topleft")      mAlignment = Alignment::TopLeft;
+      else if (str == "topcenter")    mAlignment = Alignment::TopCenter;
+      else if (str == "topright")     mAlignment = Alignment::TopRight;
+      else if (str == "centerleft")   mAlignment = Alignment::CenterLeft;
+      else if (str == "centerright")  mAlignment = Alignment::CenterRight;
+      else if (str == "bottomleft")   mAlignment = Alignment::BottomLeft;
+      else if (str == "bottomcenter") mAlignment = Alignment::BottomCenter;
+      else if (str == "bottomright")  mAlignment = Alignment::BottomRight;
       else { LOG(LogError) << "[TextComponent] Unknown text alignment string: " << str; }
     }
-    else setHorizontalAlignment(TextAlignment::Left);
+    else mAlignment = ::Alignment::CenterLeft;
   }
 
   if (hasFlag(properties, ThemePropertyCategory::Text | ThemePropertyCategory::Path))
@@ -295,5 +195,5 @@ void TextComponent::OnApplyThemeElement(const ThemeElement& element, ThemeProper
   if (hasFlag(properties, ThemePropertyCategory::LineSpacing))
     setLineSpacing(element.HasProperty(ThemePropertyName::LineSpacing) ? element.AsFloat(ThemePropertyName::LineSpacing) : 1.5f);
 
-  setFont(Font::getFromTheme(element, properties, mFont));
+  setFont(&FontManager::Instance().FromTheme(element, properties, mFont));
 }

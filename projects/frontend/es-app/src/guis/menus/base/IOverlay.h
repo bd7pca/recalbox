@@ -3,8 +3,8 @@
 //
 #pragma once
 
-#include <utils/gl/Rectangle.h>
-#include <utils/gl/Colors.h>
+#include <rendering/opengl/Rectangle.h>
+#include <rendering/opengl/Colors.h>
 
 // Forward declarations
 class Menu;

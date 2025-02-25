@@ -29,12 +29,14 @@
 #include "web/RestApiServer.h"
 #include "guis/wizards/WizardLite.h"
 #include "themes/ThemeManager.h"
-#include "themes/RemoteThemes.h"
 #include "network/Networks.h"
 #include "guis/GuiSearch.h"
 #include "guis/menus/modaltasks/MenuModalRescanRoms.h"
 #include "guis/menus/modaltasks/MenuModalRefreshGamelist.h"
 #include "guis/GuiInfoPopupSeamlessScraper.h"
+#include "rendering/textures/TextureManager.h"
+#include "rendering/fonts/FontManager.h"
+#include "guis/menus/modaltasks/MenuModalInitDevice.h"
 #include <utils/network/DnsClient.h>
 #include <music/RemotePlaylist.h>
 #include <hardware/devices/storage/StorageDevices.h>
@@ -75,9 +77,6 @@ MainRunner::~MainRunner()
 
 MainRunner::ExitState MainRunner::Run()
 {
-  RemoteThemes themes(nullptr);
-  themes.FetchRemoteThemes();
-
   try
   {
     // Hardware board
@@ -102,6 +101,8 @@ MainRunner::ExitState MainRunner::Run()
     // Shut-up joysticks :)
     SDL_JoystickEventState(SDL_DISABLE);
 
+    TextureManager textureManager;
+    FontManager fontManager;
     SystemManager systemManager(*this, *this);
     GameRunner gameRunner(nullptr, systemManager, *this);
     InputManager inputManager(this);
@@ -454,14 +455,14 @@ void MainRunner::CheckAlert(WindowManager& window, SystemManager& systemManager)
       String text = _("Your system has not enough memory to handle %SYSTEMS% systems. You should not exceed %MAXSYSTEMS% consoles/computers or you may face stability issues!\n\nYou can hide preinstalled games in UI SETTINGS menu to decrease active systems")
                     .Replace("%SYSTEMS%", String(realSystemCount))
                     .Replace("%MAXSYSTEMS%", String(maxSystem));
-      window.pushGui(new GuiMsgBoxScroll(window, _("WARNING! SYSTEM OVERLOAD!"), text, _("OK"), nullptr, "", nullptr, "", nullptr, TextAlignment::Left));
+      window.pushGui(new GuiMsgBoxScroll(window, _("WARNING! SYSTEM OVERLOAD!"), text, _("OK"), nullptr, "", nullptr, "", nullptr, ::Alignment::CenterLeft));
     }
     else if (systemManager.GameCount() > maxGames)
     {
       String text = _("Your system has not enough memory to handle %GAMES% games. You should not exceed %MAXGAMES% or you may face stability issues!")
                          .Replace("%GAMES%", String((int)systemManager.GameCount()))
                          .Replace("%MAXGAMES%", String(maxGames));
-      window.pushGui(new GuiMsgBoxScroll(window, _("WARNING! SYSTEM OVERLOAD!"), text, _("OK"), nullptr, "", nullptr, "", nullptr, TextAlignment::Left));
+      window.pushGui(new GuiMsgBoxScroll(window, _("WARNING! SYSTEM OVERLOAD!"), text, _("OK"), nullptr, "", nullptr, "", nullptr, ::Alignment::CenterLeft));
     }
   }
 }
@@ -558,7 +559,7 @@ void MainRunner::CheckUpdateMessage(WindowManager& window)
   {
     String changelog = Files::LoadFile(Path(Upgrade::sLocalReleaseNoteFile));
     String message = "Changes :\n" + changelog;
-    window.pushGui(new GuiMsgBoxScroll(window, _("THE SYSTEM IS UP TO DATE"), message, _("OK"), []{}, "", nullptr, "", nullptr, TextAlignment::Left));
+    window.pushGui(new GuiMsgBoxScroll(window, _("THE SYSTEM IS UP TO DATE"), message, _("OK"), []{}, "", nullptr, "", nullptr, ::Alignment::CenterLeft));
     (void)flag.Delete();
   }
 }
@@ -572,7 +573,7 @@ void MainRunner::CheckUpdateFailed(WindowManager& window)
     String version = Upgrade::Instance().CurrentVersion();
     String message = _("The upgrade process has failed. You are back on Recalbox %s.\nPlease retry to upgrade your Recalbox, and contact the team on https://forum.recalbox.com if the problem persists.")
                      .Replace("%s", version.c_str());
-    window.pushGui(new GuiMsgBoxScroll(window, _("THE UPGRADE HAS FAILED"), message, _("OK"), []{}, "", nullptr, "", nullptr, TextAlignment::Left));
+    window.pushGui(new GuiMsgBoxScroll(window, _("THE UPGRADE HAS FAILED"), message, _("OK"), []{}, "", nullptr, "", nullptr, ::Alignment::CenterLeft));
     (void)flag.Delete();
   }
 }
@@ -586,7 +587,7 @@ void MainRunner::CheckUpdateCorrupted(WindowManager& window)
     String version = Upgrade::Instance().CurrentVersion();
     String message = _("One or more files are corrupted. You are back on Recalbox %s.\nPlease retry to upgrade your Recalbox, check your Recalbox storage (SD Card, USB Key or hard drive).\nContact the team on https://forum.recalbox.com if the problem persists.")
                      .Replace("%s", version.c_str());
-    window.pushGui(new GuiMsgBoxScroll(window, _("THE UPGRADE IS CORRUPTED"), message, _("OK"), []{}, "", nullptr, "", nullptr, TextAlignment::Left));
+    window.pushGui(new GuiMsgBoxScroll(window, _("THE UPGRADE IS CORRUPTED"), message, _("OK"), []{}, "", nullptr, "", nullptr, ::Alignment::CenterLeft));
     (void)flag.Delete();
   }
 }
@@ -1045,7 +1046,7 @@ void MainRunner::NoRomPathFound(const DeviceMount& device)
       .Replace("%CANCEL%", _("CANCEL"));
   GuiMsgBox* msgBox = new GuiMsgBox(*mApplicationWindow, text, _("INITIALIZE"), initializeRoms,
                                                                _("MOVE SHARE"), moveShareFolder,
-                                                               _("CANCEL"), nullptr, TextAlignment::Left);
+                                                               _("CANCEL"), nullptr, ::Alignment::CenterLeft);
   mApplicationWindow->pushGui(msgBox);
 }
 

@@ -226,7 +226,7 @@ class ItemRating : public ItemBase
       Renderer::DrawTexture(*mKnob, barStart + offset, area.CenterY() - mKnobHeight / 2, mKnobWidth, mKnobHeight, true, color);
       mDataProvider.MenuTheme().Text().font->RenderDirect(String(mValue, 0).Append(mSuffix), (int)(area.Right() - (mDataProvider.Margin() + mTextSize)), area.Top(), color);
        */
-      mRating.Render(area.Right() - mDataProvider.Margin() * 2 - mRating.Width(), (int)area.CenterY() - mRating.Height() / 2, mValue, color);
+      mRating.Render(area.Right() - mDataProvider.Margin() * 2 - mRating.Width(), (int)area.YCenter() - mRating.Height() / 2, mValue, color);
     }
 
     /*!

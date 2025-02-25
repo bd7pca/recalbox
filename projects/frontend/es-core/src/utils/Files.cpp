@@ -6,10 +6,23 @@
 #include "fcntl.h"
 #include "unistd.h"
 #include <utils/String.h>
+#ifdef FILE_CAN_ACCESS_RESOURCES
+#include "../../../data/Resources.h"
+#endif
 
 ByteArray Files::LoadFile(const Path& path, bool appendZeroTerminal)
 {
   ByteArray result;
+
+  #ifdef FILE_CAN_ACCESS_RESOURCES
+  // Internal resources?
+  if (!path.IsEmpty() and path.ToChars()[0] == ':')
+  {
+    const Res2hEntry** found = res2hMap.try_get(path.ToString());
+    if (found != nullptr)
+      return ByteArray().AddItems((unsigned char*)(**found).data, (int)(**found).size).Add(0);
+  }
+  #endif
 
   if (path.Exists() && path.IsFile())
   {
@@ -43,6 +56,16 @@ ByteArray Files::LoadFile(const Path& path, bool appendZeroTerminal)
 String Files::LoadFile(const Path& path)
 {
   String result;
+
+  #ifdef FILE_CAN_ACCESS_RESOURCES
+  // Internal resources?
+  if (!path.IsEmpty() and path.ToChars()[0] == ':')
+  {
+    const Res2hEntry** found = res2hMap.try_get(path.ToString());
+    if (found != nullptr)
+      return String((char*)(**found).data, (int)(**found).size);
+  }
+  #endif
 
   if (path.Exists() && path.IsFile())
   {

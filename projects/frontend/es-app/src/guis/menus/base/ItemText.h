@@ -81,7 +81,7 @@ class ItemText : public ItemBase
       (void)labelWidth;
       (void)selected;
       int x = (int)(area.Right() - mDataProvider.Margin() - mTextWidth);
-      mTheme.Text().font->RenderDirect(mShortenedText, x, area.Top(), mForcedColor != 0 ? mForcedColor : color, mDataProvider.Spacing());
+      mTheme.Text().font->DrawText(mShortenedText, Rectangle(x, area.Top(), mTextWidth, area.Height()), mForcedColor != 0 ? mForcedColor : color, Alignment::CenterLeft);
     }
 
     /*!
@@ -102,7 +102,7 @@ class ItemText : public ItemBase
       {
         mTextWidth = mTheme.Text().font->TextWidth(mOriginalText);
         if (CalibrateLeftAndRightParts(labelWidth, mTextWidth, mDataProvider.Margin() * 2))
-          mShortenedText = mTheme.Text().font->ShortenText(mOriginalText, mTextWidth);
+          mShortenedText = mTheme.Text().font->TextEllipsis(mOriginalText, mTextWidth);
         else
           mShortenedText = mOriginalText;
       }

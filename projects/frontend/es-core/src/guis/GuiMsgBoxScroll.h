@@ -3,8 +3,8 @@
 #include <guis/Gui.h>
 #include <components/NinePatchComponent.h>
 #include <components/ComponentGrid.h>
-#include <resources/Font.h>
 #include <components/VerticalScrollableContainer.h>
+#include "components/MarkdownText.h"
 
 class TextComponent;
 class ButtonComponent;
@@ -45,6 +45,7 @@ class GuiMsgBoxScroll : public Gui
     {
     }
 
+  void Update(int deltaTime);
 	bool ProcessInput(const InputCompactEvent& event) override;
 	void onSizeChanged() override;
   bool CollectHelpItems(Help& help)  override { return mGrid.CollectHelpItems(help); }
@@ -58,11 +59,28 @@ class GuiMsgBoxScroll : public Gui
 	ComponentGrid mGrid;
 
 	std::shared_ptr<TextComponent> mTitle;
-	std::shared_ptr<TextComponent> mMsg;
+	std::shared_ptr<MarkdownText> mMsg;
 	std::vector< std::shared_ptr<ButtonComponent> > mButtons;
 	std::shared_ptr<ComponentGrid> mButtonGrid;
 	std::function<void()> mAcceleratorFunc;
-	std::shared_ptr<VerticalScrollableContainer> mMsgContainer;
 
   int mSpace;
+
+  enum class ScrollSteps
+  {
+    LeftPause,     //!< Start with a smart pause
+    ScrollToRight, //!< Scroll until th elast char is visible
+    RightPause,    //!< Smart pause again to let the user read the end
+    RollOver,      //!< Scroll until text #2 left part is on the start position and then restart
+  };
+
+  static constexpr int sScrollSpeed1 = 40; // In pixel per seconds
+  static constexpr int sScrollSpeed2 = 80; // In pixel per seconds
+  static constexpr int sScrollPause = 5000; // In milliseconds
+
+  int mScrollOffset;
+  int mScrollTime;
+  int mLastDirection;
+  ScrollSteps mScrollStep;
+  bool mAutoScroll;
 };

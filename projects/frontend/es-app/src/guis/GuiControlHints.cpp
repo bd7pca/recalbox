@@ -9,7 +9,6 @@
 #include <utils/storage/HashMap.h>
 #include <memory>
 #include <utils/math/Misc.h>
-#include <resources/Font.h>
 #include <Renderer.h>
 #include <utils/locale/LocaleHelper.h>
 #include <components/TextComponent.h>
@@ -159,10 +158,10 @@ GuiControlHints::GuiControlHints(WindowManager& window, const Path& romPath)
   mBackground.setCenterColor(menuTheme.Background().color);
   mBackground.setEdgeColor(menuTheme.Background().color);
 
-  const std::shared_ptr<Font>& font = mWindow.HelpBar().TextFont();;
+  NewFont* font = mWindow.HelpBar().TextFont();;
 
   // Keep in sync with HelpComponent to avoid rasterized svg to be stretched
-  const float height = Math::round(font->getLetterHeight() * 1.75f);
+  const float height = Math::round(font->Height() * 1.75f);
 
   // Some calculation to adapt row/column regarding the number of items
   float windowWidth = Renderer::Instance().DisplayWidthAsFloat() * 0.60f;
@@ -179,7 +178,7 @@ GuiControlHints::GuiControlHints(WindowManager& window, const Path& romPath)
   mGrid.SetRowHighlight(true, 2, mRows + 1);
   mGrid.SetColumnHighlight(false, 1, mColumns * 5);
 
-  mTitle = std::make_shared<TextComponent>(window, _("PAD TO KEYBOARD CONTROLS"), menuTheme.Title().font, menuTheme.Title().color, TextAlignment::Center);
+  mTitle = std::make_shared<TextComponent>(window, _("PAD TO KEYBOARD CONTROLS"), menuTheme.Title().font, menuTheme.Title().color, ::Alignment::Center);
   mGrid.setEntry(mTitle, { 1, 1 }, false, false, { mColumns * 5, 1});
 
   // Fill in the grid
@@ -194,7 +193,7 @@ GuiControlHints::GuiControlHints(WindowManager& window, const Path& romPath)
     if (comment == nullptr || comment->empty())
       comment = &defaultComment;
 
-    std::shared_ptr<TextComponent> padIndex = std::make_shared<TextComponent>(window, IconTextMap(item, padNumber), font, menuTheme.Text().color, TextAlignment::Right);
+    std::shared_ptr<TextComponent> padIndex = std::make_shared<TextComponent>(window, IconTextMap(item, padNumber), font, menuTheme.Text().color, ::Alignment::CenterRight);
     mGrid.setEntry(padIndex, { currentCol * 5 + 1, currentRow + 2 }, false, true, { 1, 1});
 
     Path iconPath(IconPathMap(item));
@@ -204,7 +203,7 @@ GuiControlHints::GuiControlHints(WindowManager& window, const Path& romPath)
     icon->setColorShift(menuTheme.Text().color);
     mGrid.setEntry(icon, { currentCol * 5 + 3, currentRow + 2}, false, false, { 1, 1});
 
-    std::shared_ptr<TextScrollComponent> text = std::make_shared<TextScrollComponent>(window, *comment, menuTheme.Text().font, menuTheme.Text().color, TextAlignment::Left);
+    std::shared_ptr<TextScrollComponent> text = std::make_shared<TextScrollComponent>(window, *comment, menuTheme.Text().font, menuTheme.Text().color, ::Alignment::CenterLeft);
     mGrid.setEntry(text, { currentCol * 5 + 5, currentRow + 2}, false, true, { 1, 1});
 
     if (++currentRow >= mRows)
@@ -215,8 +214,8 @@ GuiControlHints::GuiControlHints(WindowManager& window, const Path& romPath)
   }
 
   // Set Window position/size
-  float titleHeight = mTitle->getFont()->getLetterHeight() * 2.6f;
-  setSize(windowWidth, (float)mRows * (font->getLetterHeight() * 2.25f) + titleHeight + Renderer::Instance().DisplayHeightAsFloat() * 0.04f);
+  float titleHeight = mTitle->getFont()->Height() * 2.6f;
+  setSize(windowWidth, (float)mRows * (font->Height() * 2.25f) + titleHeight + Renderer::Instance().DisplayHeightAsFloat() * 0.04f);
   setPosition((Renderer::Instance().DisplayWidthAsFloat() - mSize.x()) / 2, (Renderer::Instance().DisplayHeightAsFloat() - mSize.y()) / 2);
 }
 
@@ -225,7 +224,7 @@ void GuiControlHints::onSizeChanged()
   mBackground.fitTo(mSize, Vector3f::Zero(), Vector2f(-32, -32));
 
   // Title height
-  float titlePercent = (mTitle->getFont()->getLetterHeight() * 2.6f) / mSize.y();
+  float titlePercent = (mTitle->getFont()->Height() * 2.6f) / mSize.y();
 
   // Set rows
   mGrid.setRowHeightPerc(0, 0.02, false);
@@ -235,8 +234,8 @@ void GuiControlHints::onSizeChanged()
     mGrid.setRowHeightPerc(i + 2, 0, false);
 
   // icon/padnumber width
-  const std::shared_ptr<Font>& font = mWindow.HelpBar().TextFont();
-  const float iconPercent = Math::round(font->getLetterHeight() * 2.0f) / mSize.x();
+  NewFont* font = mWindow.HelpBar().TextFont();
+  const float iconPercent = Math::round(font->Height() * 2.0f) / mSize.x();
 
   //  Set columns
   mGrid.setColWidthPerc(0, 0.02, false);

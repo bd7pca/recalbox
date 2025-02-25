@@ -34,13 +34,13 @@ struct SystemViewCarousel
 	Vector2f pos;
 	Vector2f size;
 	Vector2f origin;
-  std::shared_ptr<Font> fontlarge;
-  std::shared_ptr<Font> fontmedium;
+  NewFont* fontlarge;
+  NewFont* fontmedium;
   unsigned int fontcolor;
 	float logoScale;
 	float logoRotation;
 	Vector2f logoRotationOrigin;
-  TextAlignment logoAlignment;
+  ::Alignment logoAlignment;
 	unsigned int color;
 	int maxLogoCount; // number of logos shown on the carousel
 	Vector2f logoSize;
@@ -165,7 +165,7 @@ class SystemView : public IList<SystemViewData, SystemData*>
      * @param alignment Alignment to apply
      * @param component Component to align
      */
-    static void AlignComponent(CarouselType carouselType, TextAlignment alignment, Component* component);
+    static void AlignComponent(CarouselType carouselType, ::Alignment alignment, Component* component);
 
     /*!
      * @brief Set next system from witch to extract game information

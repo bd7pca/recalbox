@@ -33,8 +33,8 @@ bool WizardLite::OnComponentRequired(int page, int componentIndex, Rectangle& wh
         String text = _("Recalbox et Kubii vous remercient pour votre confiance !\n"
                         "\n"
                         "Profitons de ce premier lancement pour découvrir ensemble comment utiliser votre Recalbox.");
-        std::shared_ptr<TextComponent> textComponent = std::make_shared<TextComponent>(mWindow, text, menuTheme.Text().font, menuTheme.Text().color, TextAlignment::Left);
-        textComponent->setVerticalAlignment(TextAlignment::Top);
+        std::shared_ptr<TextComponent> textComponent = std::make_shared<TextComponent>(mWindow, text, menuTheme.Text().font, menuTheme.Text().color, ::Alignment::CenterLeft);
+        textComponent->setVerticalAlignment(::VerticalAlignment::Top);
         component = textComponent;
         where = Rectangle(3, 1, 7, 9);
         return true;
@@ -55,8 +55,8 @@ bool WizardLite::OnComponentRequired(int page, int componentIndex, Rectangle& wh
         String text = _("Vous pouvez naviguer dans les menus à l’aide de la croix directionnelle, sélectionner un système ou un jeu à l’aide du bouton B et en sortir à l’aide du bouton A.\n\n"
                         "Accédez au menu principal à l’aide du bouton START.\n"
                         "Pour sortir d’un jeu, appuyez simultanément sur les boutons SELECT et START");
-        std::shared_ptr<TextComponent> textComponent = std::make_shared<TextComponent>(mWindow, text, menuTheme.Text().font, menuTheme.Text().color, TextAlignment::Left);
-        textComponent->setVerticalAlignment(TextAlignment::Top);
+        std::shared_ptr<TextComponent> textComponent = std::make_shared<TextComponent>(mWindow, text, menuTheme.Text().font, menuTheme.Text().color, ::Alignment::CenterLeft);
+        textComponent->setVerticalAlignment(::VerticalAlignment::Top);
         component = textComponent;
         where = Rectangle(0, 0, 10, 5);
         return true;
@@ -76,8 +76,8 @@ bool WizardLite::OnComponentRequired(int page, int componentIndex, Rectangle& wh
         const MenuThemeData& menuTheme = ThemeManager::Instance().Menu();
         String text = _("Recalbox partage ses dossiers de roms, de bios et de sauvegardes sur le réseau local. Pour ajouter vos roms, rien de plus simple : sur votre ordinateur, recherchez votre “recalbox” dans les partages réseaux.\n"
                         "Accédez au dossier roms, et copiez ensuite votre jeu dans le dossier correspondant à son système. Par exemple, pour ajouter un jeu “NES”, copiez-le dans le dossier 'roms/nes'.");
-        std::shared_ptr<TextComponent> textComponent = std::make_shared<TextComponent>(mWindow, text, menuTheme.Text().font, menuTheme.Text().color, TextAlignment::Left);
-        textComponent->setVerticalAlignment(TextAlignment::Top);
+        std::shared_ptr<TextComponent> textComponent = std::make_shared<TextComponent>(mWindow, text, menuTheme.Text().font, menuTheme.Text().color, ::Alignment::CenterLeft);
+        textComponent->setVerticalAlignment(::VerticalAlignment::Top);
         component = textComponent;
         where = Rectangle(0, 0, 10, 5);
         return true;
@@ -98,8 +98,8 @@ bool WizardLite::OnComponentRequired(int page, int componentIndex, Rectangle& wh
         String text = _("Passez gratuitement à la version complète du système en connectant votre recalbox à internet et profitez de tous les émulateurs et de toutes les fonctionnalités !\n\n"
                         "Une fois votre Recalbox connectée, une mise à jour vous sera proposée automatiquement.\n\n"
                         "Retrouvez des infos utiles et des tutoriels sur recalbox.com, ou sur le wiki recalbox en scannant le qr code.");
-        std::shared_ptr<TextComponent> textComponent = std::make_shared<TextComponent>(mWindow, text, menuTheme.Text().font, menuTheme.Text().color, TextAlignment::Left);
-        textComponent->setVerticalAlignment(TextAlignment::Top);
+        std::shared_ptr<TextComponent> textComponent = std::make_shared<TextComponent>(mWindow, text, menuTheme.Text().font, menuTheme.Text().color, ::Alignment::CenterLeft);
+        textComponent->setVerticalAlignment(::VerticalAlignment::Top);
         component = textComponent;
         where = Rectangle(4, 0, 6, 10);
         return true;

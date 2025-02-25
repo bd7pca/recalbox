@@ -17,7 +17,7 @@ GuiMsgBox::GuiMsgBox(WindowManager& window, const String& text,
                      const String& name1, const std::function<void()>& func1,
                      const String& name2, const std::function<void()>& func2,
                      const String& name3, const std::function<void()>& func3,
-                     TextAlignment align)
+                     ::Alignment align)
   : GuiMsgBox(window)
 {
   build(text, align, name1, func1, name2, func2, name3, func3);
@@ -28,18 +28,18 @@ GuiMsgBox::GuiMsgBox(WindowManager& window, const String& text,
                      const String& name2, const std::function<void()>& func2)
   : GuiMsgBox(window)
 {
-  build(text, TextAlignment::Center, name1, func1, name2, func2, String(), nullptr);
+  build(text, ::Alignment::Center, name1, func1, name2, func2, String(), nullptr);
 }
 
 GuiMsgBox::GuiMsgBox(WindowManager& window, const String& text,
                      const String& name1, const std::function<void()>& func1)
   : GuiMsgBox(window)
 {
-  build(text, TextAlignment::Center, name1, func1, String(), nullptr, String(), nullptr);
+  build(text, ::Alignment::Center, name1, func1, String(), nullptr, String(), nullptr);
 }
 
 GuiMsgBox::GuiMsgBox(WindowManager& window, const String& text,
-                     const String& name1, TextAlignment align)
+                     const String& name1, ::Alignment align)
   : GuiMsgBox(window)
 {
   build(text, align, name1, nullptr, String(), nullptr, String(), nullptr);
@@ -49,16 +49,16 @@ GuiMsgBox::GuiMsgBox(WindowManager& window, const String& text,
                      const String& name1)
   : GuiMsgBox(window)
 {
-  build(text, TextAlignment::Center, name1, nullptr, String(), nullptr, String(), nullptr);
+  build(text, ::Alignment::Center, name1, nullptr, String(), nullptr, String(), nullptr);
 }
 
 GuiMsgBox::GuiMsgBox(WindowManager& window, const String& text)
   : GuiMsgBox(window)
 {
-  build(text, TextAlignment::Center, "OK", nullptr, String(), nullptr, String(), nullptr);
+  build(text, ::Alignment::Center, "OK", nullptr, String(), nullptr, String(), nullptr);
 }
 
-void GuiMsgBox::build(const String& text, TextAlignment align,
+void GuiMsgBox::build(const String& text, ::Alignment align,
                  const String& name1, const std::function<void()>& func1,
                  const String& name2, const std::function<void()>& func2,
                  const String& name3, const std::function<void()>& func3)
@@ -111,7 +111,7 @@ void GuiMsgBox::build(const String& text, TextAlignment align,
 
 	// now that we know width, we can find height
 	mMsg->setSize(width, 0); // mMsg->getSize.y() now returns the proper length
-	const float msgHeight = Math::max(Font::get(FONT_SIZE_LARGE)->getHeight(), mMsg->getSize().y() * 1.225f);
+	const float msgHeight = Math::max((float)FontManager::Instance().FromDefault(FONT_SIZE_LARGE).Height(), mMsg->getSize().y() * 1.225f);
 	setSize(width + (float)mSpace*2, msgHeight + mButtonGrid->getSize().y());
 
 	// center for good measure

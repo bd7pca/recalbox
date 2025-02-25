@@ -35,6 +35,12 @@ struct Vertex
     Point Target; //<! Target (Screen) coordinates
     Point Source; //<! Source (Texture) coordinates
 
+    // Move target
+    Vertex& Move(float dx, float dy) { Target.X += dx; Target.Y += dy; return *this; }
+
+    //! Round target coordinates
+    Vertex& Round() { Target.Round(); return *this; }
+
     void Reset() { Target.X = Target.Y = Source.X = Source.Y = 0.f; }
 };
 

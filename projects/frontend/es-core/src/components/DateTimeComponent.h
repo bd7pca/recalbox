@@ -1,8 +1,8 @@
 #pragma once
 
 #include "components/base/ThemableComponent.h"
-#include "resources/Font.h"
 #include <utils/datetime/DateTime.h>
+#include <rendering/fonts/Font.h>
 
 // Used to enter or display a specific point in time.
 class DateTimeComponent : public ThemableComponent
@@ -44,9 +44,9 @@ public:
 	void setColor(unsigned int color) final; // Text color.
 	inline void setOriginColor(unsigned int color){mOriginColor = color;};
 	inline unsigned int getOriginColor() override{return mOriginColor;};
-	void setFont(const std::shared_ptr<Font>& font); // Font to display with. Default is Font::get(FONT_SIZE_MEDIUM).
+	void setFont(NewFont* font); // Font to display with. Default is Font::get(FONT_SIZE_MEDIUM).
 	void setUppercase(bool uppercase); // Force text to be uppercase when in DISP_RELATIVE_TO_NOW mode.
-	void setHorizontalAlignment(TextAlignment align);
+	void setHorizontalAlignment(::HorizontalAlignment align);
 
     /*!
      * @brief Apply theme element to this date component
@@ -62,7 +62,7 @@ public:
     [[nodiscard]] ThemeElementType GetThemeElementType() const override { return ThemeElementType::DateTime; }
 
   private:
-	[[nodiscard]] std::shared_ptr<Font> getFont() const;
+	[[nodiscard]] NewFont* getFont() const { return mFont; }
 
 	[[nodiscard]] String getDisplayString(Display mode) const;
 	[[nodiscard]] Display getCurrentDisplayMode() const;
@@ -82,8 +82,8 @@ public:
 
 	unsigned int mColor;
 	unsigned int mOriginColor;
-	std::shared_ptr<Font> mFont;
-    TextAlignment mHorizontalAlignment = TextAlignment::Right;
+	NewFont* mFont;
+  ::HorizontalAlignment mHorizontalAlignment = ::HorizontalAlignment::Right;
 	bool mUppercase;
 
 	bool mAutoSize;

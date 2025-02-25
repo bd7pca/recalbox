@@ -20,7 +20,7 @@ GuiTextEditPopupKeyboard::GuiTextEditPopupKeyboard(WindowManager&window, const S
 	addChild(&mBackground);
 	addChild(&mGrid);
 
-	mTitle = std::make_shared<TextComponent>(mWindow, title.ToUpperCaseUTF8(), menuTheme.Title().font, menuTheme.Title().color, TextAlignment::Center);
+	mTitle = std::make_shared<TextComponent>(mWindow, title.ToUpperCaseUTF8(), menuTheme.Title().font, menuTheme.Title().color, ::Alignment::Center);
 
 	mText = std::make_shared<TextEditComponent>(mWindow);
 	mText->setValue(initValue);
@@ -134,13 +134,13 @@ GuiTextEditPopupKeyboard::GuiTextEditPopupKeyboard(WindowManager&window, const S
 	mGrid.setEntry(mButtons, Vector2i(0, 3), true, false);
 
 	// Determine size from text size
-	float textHeight = mText->getFont()->getHeight();
+	float textHeight = mText->getFont()->Height();
 	if (multiLine)
 		textHeight *= 6;
 	mText->setSize(gridWidth - 40, textHeight);
 
 	// Determine available free space to get a more airy grid
-	float height = mTitle->getFont()->getHeight() + textHeight + mKeyboardGrid->getSize().y() + (mMultiLine ? 0 : mButtons->getSize().y());
+	float height = mTitle->getFont()->Height() + textHeight + mKeyboardGrid->getSize().y() + (mMultiLine ? 0 : mButtons->getSize().y());
 	float padding = Math::min(40.0f, (screenHeightAvailable - height) * 0.75f);
 
 	// If multiline, set all size back to default, else draw size for keyboard.
@@ -173,10 +173,10 @@ void GuiTextEditPopupKeyboard::onSizeChanged()
 
 	mText->setSize(mSize.x() - 40, mText->getSize().y());
 
-	float fullHeight = mTitle->getFont()->getHeight() + mText->getSize().y() + mKeyboardGrid->getSize().y() + (mMultiLine ? 0 : mButtons->getSize().y());
+	float fullHeight = mTitle->getFont()->Height() + mText->getSize().y() + mKeyboardGrid->getSize().y() + (mMultiLine ? 0 : mButtons->getSize().y());
 
 	// update grid
-	mGrid.setRowHeightPerc(0, mTitle->getFont()->getHeight() / fullHeight);
+	mGrid.setRowHeightPerc(0, mTitle->getFont()->Height() / fullHeight);
 	mGrid.setRowHeightPerc(1, mText->getSize().y() / fullHeight);
 	mGrid.setRowHeightPerc(2, mKeyboardGrid->getSize().y() / fullHeight);
 	mGrid.setRowHeightPerc(3, mMultiLine ? 0 : mButtons->getSize().y() / fullHeight);

@@ -41,12 +41,11 @@ GuiMetaDataEd::GuiMetaDataEd(WindowManager& window,
   mBackground.setCenterColor(menuTheme.Background().color);
   mBackground.setEdgeColor(menuTheme.Background().color);
 
-  mTitle = std::make_shared<TextComponent>(mWindow, _("EDIT METADATA"), menuTheme.Title().font, menuTheme.Title().color,
-                                           TextAlignment::Center);
+  mTitle = std::make_shared<TextComponent>(mWindow, _("EDIT METADATA"), menuTheme.Title().font, menuTheme.Title().color, ::Alignment::Center);
   mSubtitle = std::make_shared<TextComponent>(mWindow, game.RomPath().Filename().UpperCase(),
-                                              menuTheme.Footer().font, menuTheme.Footer().color, TextAlignment::Center);
+                                              menuTheme.Footer().font, menuTheme.Footer().color, ::Alignment::Center);
   float y = 0;
-  y += mTitle->getFont()->getHeight() + mSubtitle->getFont()->getHeight();
+  y += mTitle->getFont()->Height() + mSubtitle->getFont()->Height();
   mHeaderGrid->setEntry(mTitle, Vector2i(0, 1), false, true);
   mHeaderGrid->setEntry(mSubtitle, Vector2i(0, 3), false, true);
 
@@ -88,7 +87,7 @@ GuiMetaDataEd::GuiMetaDataEd(WindowManager& window,
     auto lbl = std::make_shared<TextComponent>(mWindow, field.DisplayName().ToUpperCaseUTF8(), menuTheme.Text().font, menuTheme.Text().color);
 
     row.addElement(lbl, true); // label
-    y += lbl->getFont()->getHeight();
+    y += lbl->getFont()->Height();
 
     switch (field.EditType())
     {
@@ -197,7 +196,7 @@ GuiMetaDataEd::GuiMetaDataEd(WindowManager& window,
       case MetadataFieldDescriptor::EditableType::Text:
       {
         // MD_STRING
-        ed = std::make_shared<TextComponent>(window, "", menuTheme.Text().font, menuTheme.Text().color, TextAlignment::Right);
+        ed = std::make_shared<TextComponent>(window, "", menuTheme.Text().font, menuTheme.Text().color, ::Alignment::CenterRight);
         row.addElement(ed, true);
 
         auto spacer = std::make_shared<Component>(mWindow);
@@ -208,7 +207,7 @@ GuiMetaDataEd::GuiMetaDataEd(WindowManager& window,
 
         bracket->setImage(menuTheme.Elements().FromType(MenuThemeData::IconElement::Type::Arrow));
         bracket->setColorShift(menuTheme.Text().color);
-        bracket->setResize(Vector2f(0, lbl->getFont()->getLetterHeight()));
+        bracket->setResize(Vector2f(0, lbl->getFont()->Height()));
         row.addElement(bracket, false);
 
         bool multiLine = field.Type() == MetadataFieldDescriptor::DataType::Text;
@@ -250,13 +249,13 @@ GuiMetaDataEd::GuiMetaDataEd(WindowManager& window,
     ComponentListRow row;
     auto lbl = std::make_shared<TextComponent>(mWindow, _("MORE DETAILS"), menuTheme.Text().font, menuTheme.Text().color);
     row.addElement(lbl, true);
-    y += lbl->getFont()->getHeight();
+    y += lbl->getFont()->Height();
 
     auto bracket = std::make_shared<ImageComponent>(mWindow);
     bracket->setImage(menuTheme.Elements().FromType(MenuThemeData::IconElement::Type::Arrow));
     bracket->setColorShift(menuTheme.Text().color);
 
-    bracket->setResize(Vector2f(0, lbl->getFont()->getLetterHeight()));
+    bracket->setResize(Vector2f(0, lbl->getFont()->Height()));
     row.addElement(bracket, false);
 
     row.makeAcceptInputHandler([this]
@@ -329,8 +328,8 @@ void GuiMetaDataEd::onSizeChanged()
 
   mGrid.setSize(mSize);
 
-  const float titleHeight = mTitle->getFont()->getLetterHeight();
-  const float subtitleHeight = mSubtitle->getFont()->getLetterHeight();
+  const float titleHeight = mTitle->getFont()->Height();
+  const float subtitleHeight = mSubtitle->getFont()->Height();
   const float titleSubtitleSpacing = mSize.y() * 0.03f;
 
   mGrid.setRowHeightPerc(0, (titleHeight + titleSubtitleSpacing + subtitleHeight + TITLE_VERT_PADDING) / mSize.y());
