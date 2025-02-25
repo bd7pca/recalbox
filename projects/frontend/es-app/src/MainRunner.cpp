@@ -29,7 +29,7 @@
 #include "web/RestApiServer.h"
 #include "guis/wizards/WizardLite.h"
 #include "themes/ThemeManager.h"
-#include "guis/menus/modaltasks/MenuModalInitDevice.h"
+#include "themes/RemoteThemes.h"
 #include "network/Networks.h"
 #include "guis/GuiSearch.h"
 #include "guis/menus/modaltasks/MenuModalRescanRoms.h"
@@ -75,6 +75,9 @@ MainRunner::~MainRunner()
 
 MainRunner::ExitState MainRunner::Run()
 {
+  RemoteThemes themes(nullptr);
+  themes.FetchRemoteThemes();
+
   try
   {
     // Hardware board

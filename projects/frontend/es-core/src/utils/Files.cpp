@@ -7,6 +7,39 @@
 #include "unistd.h"
 #include <utils/String.h>
 
+ByteArray Files::LoadFile(const Path& path, bool appendZeroTerminal)
+{
+  ByteArray result;
+
+  if (path.Exists() && path.IsFile())
+  {
+    int fd = open(path.ToChars(), O_RDONLY);
+    if (fd >= 0)
+    {
+      long l = lseek(fd, 0, SEEK_END);
+      if (l > 0)
+      {
+        result.ExpandTo(l + 1);
+        lseek(fd, 0, SEEK_SET);
+        l = read(fd, (void*)result.ByteBufferReadWrite(), l);
+        if (l < 0) l = 0; // Return empty string on error
+      }
+      else if (l < 0)
+      {
+        unsigned char buffer[4096];
+        for(int r = 0; (r = (int)read(fd, buffer, sizeof(buffer))) > 0; )
+          result.AddItems(buffer, r);
+      }
+      close(fd);
+    }
+  }
+
+  if (appendZeroTerminal)
+    result.Add(0);
+
+  return result;
+}
+
 String Files::LoadFile(const Path& path)
 {
   String result;

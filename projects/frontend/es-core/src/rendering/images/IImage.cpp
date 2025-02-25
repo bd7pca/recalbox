@@ -1,0 +1,46 @@
+//
+// Created by bkg2k on 30/03/2021.
+//
+// As part of the RECALBOX Project
+// http://www.recalbox.com
+//
+
+#include <utils/Files.h>
+#include "IImage.h"
+#include "../../../../data/Resources.h"
+
+bool IImage::LoadResource(ByteArray& to)
+{
+  const Path& path = FilePath();
+  // Internal resource?
+  if (path.ToChars()[0] == ':')
+  {
+    // Embedded
+    const auto& it = res2hMap.find(path.ToString());
+    if (it != res2hMap.end())
+    {
+      const Res2hEntry& embeddedEntry = it->second;
+      { // Lock
+        Mutex::AutoLock lock(mLocker);
+        to.ExpandTo((int) embeddedEntry.size + 1);
+        memcpy(to.BufferReadWrite(), embeddedEntry.data, embeddedEntry.size);
+        to(embeddedEntry.size) = 0;
+      }
+      return true;
+    }
+  }
+  else
+  {
+    // Check & load resource
+    if (!path.Exists()) return false;
+    ByteArray content = Files::LoadFile(path, true);
+    if (content.Empty()) return false;
+
+    { // Lock
+      Mutex::AutoLock lock(mLocker);
+      to = std::move(content);
+      return true;
+    }
+  }
+  return false;
+}

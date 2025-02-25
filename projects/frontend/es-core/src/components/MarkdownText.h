@@ -1,0 +1,153 @@
+//
+// Created by bkg2k on 24/05/2021.
+//
+// As part of the RECALBOX Project
+// http://www.recalbox.com
+//
+
+#pragma once
+
+#include "rendering/opengl/Colors.h"
+#include "components/base/ThemableComponent.h"
+#include <rendering/fonts/Font.h>
+#include <rendering/fonts/MarkdownFontHolder.h>
+#include <utils/cplusplus/Bitflags.h>
+
+class MarkdownText : public ThemableComponent
+{
+  public:
+    /*!
+     * @brief Constructor
+     * @param text Text
+     * @param font Font template
+     * @param color Color template
+     * @param alignment Alignment
+     */
+    MarkdownText(WindowManager& window, const String& text, Colors::ColorARGB color, ::Alignment alignment)
+      : ThemableComponent(window)
+      , mText(text)
+      , mColor(color)
+      , mBackgroundColor(0)
+      , mPadding(2.f)
+      , mAlignment(alignment)
+    {
+      GetAllFontsFrom(Path::Empty, Path::Empty);
+    }
+
+    /*
+     * Accessors
+     */
+
+    //! Get text
+    const String& Text() const { return mText; }
+
+    //! Get interline ratio
+    float Interline() const { return mInterlineRatio; }
+
+    /*
+     * Setters
+     */
+
+    //! Set text
+    MarkdownText& SetText(const char* text) { SetText(String(text)); return *this; }
+    //! Set text
+    MarkdownText& SetText(const String& text);
+
+    //! Set interline ratio (in font height)
+    MarkdownText& SetInterline(float ratio) { mInterlineRatio = ratio; return *this; }
+
+    // Chunk properties
+    enum class DrawingProperties : unsigned char
+    {
+        None           = 0,
+        FontBold       = 1,  //!< Drow the chunk bold
+        FontItalic     = 2,  //!< Drow the chunk italic
+        FontStrikeThru = 4,  //!< Drow the chunk Stike thru
+        Separator      = 8,  //!< Draw a separator line after the chunk
+        Bullet         = 16, //!< Draw a bullet in front of this chunk
+        Numbered       = 32, //!< Draw a number in front of this chunk
+    };
+
+  protected:
+    /*!
+     * @brief Called once per frame, after Update
+     * Implement your own Render() to draw your own compponents or over-drawings
+     * First, execute: 	Transform4x4f trans = (parentTrans * getTransform()).round();
+	   *                  Renderer::setMatrix(trans);
+     * Then draw your components
+     * Finally, call your base.Render(trans) to draw animations and childrens
+     * @param parentTrans Transformation
+     */
+    void Render(const Transform4x4f& parentTrans) override;
+
+    /*!
+     * @brief Apply theme element to this text component
+     * @param element Theme element
+     * @param properties Properties to set
+     */
+    void OnApplyThemeElement(const ThemeElement& theme, ThemePropertyCategory properties) override;
+
+    /*!
+     * @brief Return theme element type
+     * @return Element type
+     */
+    [[nodiscard]] ThemeElementType GetThemeElementType() const override { return ThemeElementType::Text; }
+
+    //! Text
+    String mText;
+    //! Color
+    Colors::ColorARGB mColor;
+    //! Background Color
+    Colors::ColorARGB  mBackgroundColor;
+
+    //! Font holder
+    MarkdownFontHolder mFontHolder;
+
+  private:
+    static String sBullet;
+
+    // Chunk to draw
+    struct Chunk
+    {
+      NewFont* Font;          //!< Font used to draw this chunk
+      int XOffset;            //!< Offset from the left
+      int YOffset;            //!< Offset from the top
+      int Width;              //!< Width of the chunk
+      int OffsetInText;       //!< Start offset in text
+      int Length;             //!< Char length
+      unsigned char Number;   //!< Number to draw
+      DrawingProperties Draw; //!< Drawing properties of this chunk
+    } __attribute__((packed));
+
+    //! Text chunks
+    Array<Chunk> mChunks;
+    //! Text Width
+    int mTextWidth;
+    //! Text Height
+    int mTextHeight;
+    //! Interline1
+    float mInterlineRatio;
+    //! Padding
+    float mPadding;
+    //! Horizontal Alignment
+    ::Alignment mAlignment;
+
+    /*!
+     * @brief No rebuild required
+     */
+    void RebuildRequired();
+
+    /*!
+     * @brief Change chunk alignment
+     */
+    void RealignChunks();
+
+    /*!
+     * @brief Get all markdown font from
+     * @param baseFontFile Regular font
+     * @param fixedFontFile Fixed font
+     */
+    void GetAllFontsFrom(const Path& baseFontFile, const Path& fixedFontFile);
+};
+
+DEFINE_BITFLAG_ENUM(MarkdownText::DrawingProperties, unsigned char)

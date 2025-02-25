@@ -3,7 +3,7 @@
 #include "components/base/ThemableComponent.h"
 #include <memory>
 #include "resources/TextureResource.h"
-#include "utils/gl/Colors.h"
+#include "rendering/opengl/Colors.h"
 
 class ImageComponent : public ThemableComponent
 {

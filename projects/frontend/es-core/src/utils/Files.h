@@ -2,6 +2,7 @@
 
 #include <utils/os/fs/Path.h>
 #include <utils/String.h>
+#include <utils/storage/Array.h>
 
 class Files
 {
@@ -17,6 +18,13 @@ class Files
      * @return File content
      */
     static String LoadFile(const Path& path);
+
+    /*!
+     * @brief Load the whole content of a file into a string
+     * @param path File to load
+     * @return File content
+     */
+    static ByteArray LoadFile(const Path& path, bool appendZeroTerminal);
 
     /*!
      * @brief Load partial content of a file into a string

@@ -1,0 +1,84 @@
+//
+// Created by bkg2k on 10/12/2020.
+//
+#pragma once
+
+#include <utils/cplusplus/StaticLifeCycleControler.h>
+#include <utils/storage/HashMap.h>
+#include <rendering/fonts/Font.h>
+#include <rendering/fonts/IFontFaceProvider.h>
+#include "FontTemplate.h"
+//#include <ui/theme/fonts/FontTemplate.h>
+//#include <ui/theme/flatviews/ThemeFlatView.h>
+
+class FontManager : public StaticLifeCycleControler<FontManager>, public IFontFaceProvider
+{
+  public:
+    //! Constructor
+    FontManager();
+
+    //! Destructor
+    ~FontManager();
+
+    //! Get default font
+    NewFont& Default() { return FromFile(Path(), NewFont::sDefaultFontSize); }
+
+    //! Get default font
+    NewFont& FromDefault(float heightInScreenRatio) { return FromFile(Path(), heightInScreenRatio); }
+
+    //! Get font from specified file or resource
+    NewFont& FromFile(const Path& fineFile, float heightInScreenRatio);
+
+    //! Get font from specified template with factor
+    NewFont& FromTemplate(const Path& fontFile, FontTemplate font, float factor);
+
+    //! Get font from specified template
+    NewFont& FromTemplate(const Path& fontFile, FontTemplate font) { return FromTemplate(fontFile, font, 1.f); }
+
+    //! Get font from specified template
+    NewFont& FromTemplate(FontTemplate font) { return FromTemplate(Path::Empty, font, 1.f); }
+
+    //! Clear all font's internal caches
+    void ClearFontCaches();
+
+  private:
+    //! Internal font w/ icons
+    static constexpr const char* sInternalFont = "/usr/share/fonts/truetype/Recalbox_icons.ttf";
+    //! Default fixed font
+    static constexpr const char* sFixedFont = "/usr/share/fonts/truetype/ubuntu/UbuntuMono-R.ttf";
+
+    //! Fonts : Identifier/Font instance
+    HashMap<String, NewFont*> mFontCollection;
+    //! Fonts faces Identifier/Font face
+    HashMap<String, FT_Face> mFaceCollection;
+    //! Font data Path/Data
+    HashMap<String, String> mFaceData;
+
+    //! Free type library handler
+    FT_Library mLibrary;
+
+    /*!
+     * @brief Get an unique identifier for the given font & size
+     * @param fineFile Font path
+     * @param heightInPixel Font size
+     * @return Unique identifier
+     */
+    static String FormatIdentifier(const Path& fontFile, float heightInPixel);
+
+    /*
+     * IFontFaceProvider implementation
+     */
+
+    /*!
+     * @brief Get default font face
+     * @return Default font face - Never fails, always return a valid face
+     */
+    FT_Face GetDefaultFontFace(float heightInPixel) override { return GetFontFace(Path(), heightInPixel); }
+
+    /*!
+     * @brief Get specific font face
+     * @param path Font file path
+     * @return Font face - May be nullptr
+     */
+    FT_Face GetFontFace(const Path& path, float heightInPixel) override;
+};
