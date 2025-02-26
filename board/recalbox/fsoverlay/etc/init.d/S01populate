@@ -5,9 +5,15 @@ if [ "$1" != "start" ]; then
 fi
 
 # create system directories
-mkdir -p /var/lib/sixad/profiles /var/lib/samba/private /var/cache \
-         /var/lib/dbus /var/run /run/udev/ /var/log /var/db/dhcpcd
+mkdir -p /var/lib/sixad/profiles /var/lib/samba/private \
+         /var/cache /var/db /var/log /var/run \
+         /overlay/.configs/dbus /overlay/.configs/db/dhcpcd \
+         /run/udev/
 [ -n "$XDG_RUNTIME_DIR" ] && mkdir -p "$XDG_RUNTIME_DIR"
+
+# make links for persistent files
+ln -sf /overlay/.configs/dbus /var/lib/dbus
+ln -sf /overlay/.configs/db/dhcpcd /var/db/dhcpcd
 
 # sixad
 cp /etc/sixad.profile /var/lib/sixad/profiles/default
