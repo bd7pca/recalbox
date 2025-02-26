@@ -392,6 +392,7 @@ void DetailedGameListView::DoUpdateGameInformation(bool update)
 
     if (hasImage && isFolder)
     {
+      setRegions(nullptr); // No region for folders
       MoveToFadeOut(getFolderComponents());
       MoveToFadeOut(getGameComponents(false));
       MoveToFadeIn(getScrapedFolderComponents());
@@ -402,6 +403,7 @@ void DetailedGameListView::DoUpdateGameInformation(bool update)
     {
        if (isFolder)
        {
+         setRegions(nullptr); // No region for folders
          MoveToFadeIn(getFolderComponents());
          MoveToFadeOut(getGameComponents());
 
@@ -958,14 +960,19 @@ DetailedGameListView::~DetailedGameListView()
 
 void DetailedGameListView::setRegions(FileData* file)
 {
-  for (int r = Regions::RegionPack::sMaxRegions; --r >= 0;)
-    if (Regions::GameRegions region = file->Metadata().Region().Regions[r]; region != Regions::GameRegions::Unknown)
-    {
-      int flagHeight = Math::roundi(mList.getFont()->getHeight(1.f));
-      std::shared_ptr<TextureResource>& flagTexture = mPictogramCaches.GetFlag(region, flagHeight);
-      mRegions[r].setImage(flagTexture);
-    }
-    else mRegions[r].setImage(Path::Empty);
+  if (file != nullptr)
+  {
+    for (int r = Regions::RegionPack::sMaxRegions; --r >= 0;)
+      if (Regions::GameRegions region = file->Metadata().Region().Regions[r]; region != Regions::GameRegions::Unknown)
+      {
+        int flagHeight = Math::roundi(mList.getFont()->getHeight(1.f));
+        std::shared_ptr<TextureResource>& flagTexture = mPictogramCaches.GetFlag(region, flagHeight);
+        mRegions[r].setImage(flagTexture);
+      }
+      else mRegions[r].setImage(Path::Empty);
+  }
+  else for (int r = Regions::RegionPack::sMaxRegions; --r >= 0;)
+      mRegions[r].setImage(Path::Empty);
 }
 
 void DetailedGameListView::ScrapingStageCompleted(FileData* game, Stage stage, MetadataType changes)
