@@ -71,7 +71,7 @@ define LIBRETRO_MAME0274_BUILD_CMDS
 endef
 
 define LIBRETRO_MAME0274_INSTALL_TARGET_CMDS
-	$(call InstallArcadeFiles,libretro,mame,$(LIBRETRO_MAME0274_VERSION))
+	$(call InstallArcadeFiles,libretro,mame0274,$(LIBRETRO_MAME0274_VERSION))
 	$(INSTALL) -D $(@D)/mamearcade_libretro.so \
 		$(TARGET_DIR)/usr/lib/libretro/mame0274_libretro.so
 	mkdir -p $(TARGET_DIR)/recalbox/share_upgrade/bios/mame/samples
