@@ -1405,20 +1405,20 @@ static void manage_coin_meters(u_int64_t *data_chips) {
   // Coin conter
   if(jamma_config.coin_counter && is_rrgbj2()){
     if(PRESSED(*data_chips, buttons_bits[PLAYER1][JAMMA_BTNS][JAMMA_BTN_COIN]) && !meterdone1) {
-      DEBUG && printk(KERN_INFO "recalboxrgbjamma: manage_coin_meters: triggering coin meter P1\n");
+      printk(KERN_INFO "recalboxrgbjamma: manage_coin_meters: triggering coin meter P1\n");
       pca953x_gpio_direction_output(jamma_config.expander, expander[jamma_config.version][EXP_CC_P1], 1);
-      usleep_range(500000, 800000);
+      usleep_range(100000, 150000);
       pca953x_gpio_direction_output(jamma_config.expander, expander[jamma_config.version][EXP_CC_P1], 0);
       meterdone1 = true;
     } else {
       meterdone1 = false;
     }
     if(PRESSED(*data_chips, buttons_bits[PLAYER2][JAMMA_BTNS][JAMMA_BTN_COIN]) && !meterdone2) {
-      DEBUG && printk(KERN_INFO "recalboxrgbjamma: manage_coin_meters: triggering coin meter P2\n");
+      printk(KERN_INFO "recalboxrgbjamma: manage_coin_meters: triggering coin meter P2\n");
       pca953x_gpio_direction_output(jamma_config.expander, expander[jamma_config.version][EXP_CC_P2], 1);
-      usleep_range(500000, 800000);
+      usleep_range(100000, 150000);
       pca953x_gpio_direction_output(jamma_config.expander, expander[jamma_config.version][EXP_CC_P2], 0);
-      meterdone1 = true;
+      meterdone2 = true;
     } else {
       meterdone2 = false;
     }
