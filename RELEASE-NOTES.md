@@ -25,6 +25,7 @@ as release notes for end user on a Recalbox upgrade.
 - Add Tamagotchi (tamalibretro core)
 - Add NetPlay support for cores libretro-gpsp and libretro-dosbox-pure
 - Add original xbox emulator (xemu)
+- Add new Atari core, HatariB set as new default emulator for Atari ST(E)/Mega ST(E)/TT/Falcon
 
 ### Improvements
 - Add gamelist decoration on the right side: regions flags, genre & players
