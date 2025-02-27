@@ -16,7 +16,7 @@
 #include "systems/SystemManager.h"
 
 class GuiSearch : public Gui
-                , public IGuiArcadeVirtualKeyboardInterface
+                , public IVirtualKeyboardInterface
                 , private IReleaseGamesImmediately
 {
   public:
@@ -91,22 +91,13 @@ class GuiSearch : public Gui
      * @brief Called when the edited text change.
      * Current text is available from the Text() method.
      */
-    void ArcadeVirtualKeyboardTextChange(GuiArcadeVirtualKeyboard& vk, const String& text) final;
+    void VirtualKeyboardTextChange(IVirtualKeyboardBase& vk, const String& text) final;
 
     /*!
      * @brief Called when the edited text is validated (Enter or Start)
      * Current text is available from the Text() method.
      */
-    void ArcadeVirtualKeyboardValidated(GuiArcadeVirtualKeyboard& vk, const String& text) final;
-
-    /*!
-     * @brief Called when the edited text is cancelled.
-     */
-    void ArcadeVirtualKeyboardCanceled(GuiArcadeVirtualKeyboard& vk) final;
-
-    /*
-     * IReleaseGamesImmediately implementation
-     */
+    void VirtualKeyboardValidated(IVirtualKeyboardBase& vk, const String& text) final;
 
     /*!
      * @brief Implementation must release immediately all FileData* structures and all derivatives

@@ -13,7 +13,7 @@
 
 //! Submenu item
 class ItemEditable : public ItemBase
-                   , private IGuiArcadeVirtualKeyboardInterface
+                   , private IVirtualKeyboardInterface
 {
   public:
     ItemEditable(Menu& parent, WindowManager& window, IMenuInterface& dataProvider, const String& editTitle, const String& label, const MenuThemeData& theme, IEditableChanged* interface, int identifier, const String& text, bool masked, const String& help, bool unselectable, const String& helpUnselectable)
@@ -173,16 +173,11 @@ class ItemEditable : public ItemBase
      * @brief Called when the edited text change.
      * Current text is available from the Text() method.
      */
-    void ArcadeVirtualKeyboardTextChange(GuiArcadeVirtualKeyboard& vk, const String& text) final { (void)vk; mEditedText = text; }
+    void VirtualKeyboardTextChange(IVirtualKeyboardBase& vk, const String& text) final { (void)vk; mEditedText = text; }
 
     /*!
      * @brief Called when the edited text is validated (Enter or Start)
      * Current text is available from the Text() method.
      */
-    void ArcadeVirtualKeyboardValidated(GuiArcadeVirtualKeyboard& vk, const String& text) final { (void)vk; mOriginalText = text; Fire(); }
-
-    /*!
-     * @brief Called when the edited text is cancelled.
-     */
-    void ArcadeVirtualKeyboardCanceled(GuiArcadeVirtualKeyboard& vk) final { (void)vk; mEditedText = mOriginalText; }
+    void VirtualKeyboardValidated(IVirtualKeyboardBase& vk, const String& text) final { (void)vk; mOriginalText = text; Fire(); }
 };

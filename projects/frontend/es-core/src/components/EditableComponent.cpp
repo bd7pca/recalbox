@@ -290,13 +290,13 @@ void EditableComponent::StartEditing()
   mWindow.pushGui(new GuiArcadeVirtualKeyboard(mWindow, mEditTitle, mTextBackup, this));
 }
 
-void EditableComponent::ArcadeVirtualKeyboardTextChange(GuiArcadeVirtualKeyboard& vk, const String& text)
+void EditableComponent::VirtualKeyboardTextChange(IVirtualKeyboardBase& vk, const String& text)
 {
   (void)vk;
   setText(text);
 }
 
-void EditableComponent::ArcadeVirtualKeyboardValidated(GuiArcadeVirtualKeyboard& vk, const String& text)
+void EditableComponent::VirtualKeyboardValidated(IVirtualKeyboardBase& vk, const String& text)
 {
   (void)vk;
   (void)text;
@@ -307,10 +307,4 @@ void EditableComponent::ArcadeVirtualKeyboardValidated(GuiArcadeVirtualKeyboard&
     mInterface->EditableComponentTextChanged(mIndentifier, text);
     mParent->onSizeChanged();
   }
-}
-
-void EditableComponent::ArcadeVirtualKeyboardCanceled(GuiArcadeVirtualKeyboard& vk)
-{
-  (void)vk;
-  setText(mTextBackup);
 }

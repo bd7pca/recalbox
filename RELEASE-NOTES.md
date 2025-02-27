@@ -53,6 +53,7 @@ as release notes for end user on a Recalbox upgrade.
 - Move Amiga bios automatically into its directory
 - Gamelist updates no longer require to relaunch the frontend
 - Initial system loading removes deleted files from gamelists
+- Simplified/improved Virtual Keyboard ergonomy & search window
 
 ### Fixes
 - Fix hidden and/or empty being shown after some user operations
