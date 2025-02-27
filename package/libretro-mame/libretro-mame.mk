@@ -68,7 +68,8 @@ LIBRETRO_MAME_OPTS += RANLIB="$(TARGET_RANLIB)" AR="$(TARGET_AR)"
 define LIBRETRO_MAME_BUILD_CMDS
 	mkdir -p $(@D)/build/gmake/libretro/obj/x64/libretro/src/osd/retro
 	mkdir -p $(@D)/3rdparty/genie/build/gmake.linux/obj/Release/src/host
-	$(MAKE) -C $(@D)/ -f makefile $(LIBRETRO_MAME_OPTS)
+	# The build breaks on automatic thread selection, let's try with 2 in case it works (-j1 is really slow)
+	$(MAKE) -j2 -C $(@D)/ -f makefile $(LIBRETRO_MAME_OPTS)
 endef
 
 define LIBRETRO_MAME_INSTALL_TARGET_CMDS
