@@ -362,7 +362,7 @@
 		<!--
             EDIT METADATA
         -->
-		<menu id="EditGame" caption="EDIT GAME {GAME.NAME}" altCaptionIf="game.isfolder;EDIT FOLDER {GAME.NAME}" grayedif="game.isreadonly" help="Show options related to {GAME.NAME} and allow editing game metadata." grayedHelp="You cannot edit this game because it is a pre-installed game or it is stored on a read-only device" >
+		<menu id="EditGame" caption="EDIT GAME {GAME.NAME}" altCaptionIf="game.isfolder;EDIT FOLDER {GAME.NAME}" if="game.isgame or game.isfolder" grayedif="game.isreadonly" help="Show options related to {GAME.NAME} and allow editing game metadata." grayedHelp="You cannot edit this game because it is a pre-installed game or it is stored on a read-only device" >
 			<item id="MetadataSetEmulator" caption="RUN WITH" if="game.isgame" help="Select the emulator to use to run {GAME.NAME}" />
 			<item id="MetadataSoftpatching" caption="SET PATCH" if="game.isgame" grayedif="!game.hassoftpatch or !game.hassoftpatchcore" help="Select patch to use when running an emulator supporting softpatching." grayedHelp="Either the game has no patch or the emulator selected to run this game is not supporting softpatching." />
 			<item id="MetadataRatio" caption="Ratio" if="game.isgame" help="The game ratio is the ratio between image width and image height. Use AUTO to let the emulator choose the original game ratio, that will give you the best retrogaming experience." />
@@ -382,7 +382,7 @@
 			<item id="MetastatPlaycount" caption="PLAY COUNT" if="game.isgame" help="Show the number of times you played this game" />
 			<item id="MetastatLastplayed" caption="LAST PLAYED" if="game.isgame" help="Show the last date/time you played this game" />
 		</menu>
-		<item id="DeleteGame" caption="DELETE GAME {GAME.NAME}" altCaptionIf="system.isscreenshots;DELETE THIS SCREENSHOT" grayedif="game.isreadonly or game.isfolder" help="Delete game or screenshot physically on the storage. Allow keeping save, metadata and other related files individually." grayedHelp="You cannot delete this game because it is a pre-installed game or it is stored on a read-only device or it is a folder." />
+		<item id="DeleteGame" caption="DELETE GAME {GAME.NAME}" altCaptionIf="system.isscreenshots;DELETE THIS SCREENSHOT" if="game.isgame or game.isfolder" grayedif="game.isreadonly or game.isfolder" help="Delete game or screenshot physically on the storage. Allow keeping save, metadata and other related files individually." grayedHelp="You cannot delete this game because it is a pre-installed game or it is stored on a read-only device or it is a folder." />
 		<item id="SetGameToBootOn" caption="BOOT ON THIS GAME" grayedif="!game.isgame or !feature.bootongame" help="This option allows you to select the current game to boot on it directly when you turn on your Recalbox. Don't forget to enable the boot on game option!" grayedHelp="Boot on game is not enabled. To set a game to boot on, enable the appropriate option first." />
 		<item id="RunSaveStates" caption="RUN SAVE STATE" grayedif="!game.isgame or !game.hassavestate" help="Select, restore and run game in the selected save state." grayedHelp="No save state have been detected for the current selected game, or the current selected item is not a game." />
 		<item id="DownloadSystemGames" caption="DOWNLOAD GAMES" if="system.hasdownloader" help="This option allows you to download games for the current system." />

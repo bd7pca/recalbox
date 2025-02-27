@@ -148,6 +148,7 @@ BoardType Board::GetPiModel(unsigned int revision)
     case RaspberryModel::FourCM4: return BoardType::Pi4;
     case RaspberryModel::FourHundred: return BoardType::Pi400;
     case RaspberryModel::FiveB:
+    case RaspberryModel::FiveCM5Lite:
     case RaspberryModel::FiveCM5: return BoardType::Pi5;
     case RaspberryModel::FiveHundred: return BoardType::Pi500;
     case RaspberryModel::Alpha:
