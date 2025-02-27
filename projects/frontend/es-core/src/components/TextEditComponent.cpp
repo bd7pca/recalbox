@@ -94,18 +94,13 @@ void TextEditComponent::stopEditing()
   UpdateHelpBar();
 }
 
-void TextEditComponent::ArcadeVirtualKeyboardCanceled(GuiArcadeVirtualKeyboard& vk)
-{
-  (void)vk;
-}
-
-void TextEditComponent::ArcadeVirtualKeyboardValidated(GuiArcadeVirtualKeyboard& vk, const String& text)
+void TextEditComponent::VirtualKeyboardValidated(IVirtualKeyboardBase& vk, const String& text)
 {
   (void)vk;
   (void)text;
 }
 
-void TextEditComponent::ArcadeVirtualKeyboardTextChange(GuiArcadeVirtualKeyboard& vk, const String& text)
+void TextEditComponent::VirtualKeyboardTextChange(IVirtualKeyboardBase& vk, const String& text)
 {
   (void)vk;
   setValue(text);

@@ -6,7 +6,7 @@
 //
 #pragma once
 
-#include <guis/IGuiArcadeVirtualKeyboardInterface.h>
+#include <guis/IVirtualKeyboardInterface.h>
 #include "components/base/Component.h"
 #include "resources/Font.h"
 #include "NinePatchComponent.h"
@@ -14,7 +14,7 @@
 
 class ThemeData;
 
-class EditableComponent : public Component, private IGuiArcadeVirtualKeyboardInterface
+class EditableComponent : public Component, private IVirtualKeyboardInterface
 {
   public:
     explicit EditableComponent(WindowManager&window);
@@ -87,18 +87,13 @@ class EditableComponent : public Component, private IGuiArcadeVirtualKeyboardInt
      * @brief Called when the edited text change.
      * Current text is available from the Text() method.
      */
-    void ArcadeVirtualKeyboardTextChange(GuiArcadeVirtualKeyboard& vk, const String& text) final;
+    void VirtualKeyboardTextChange(IVirtualKeyboardBase& vk, const String& text) final;
 
     /*!
      * @brief Called when the edited text is validated (Enter or Start)
      * Current text is available from the Text() method.
      */
-    void ArcadeVirtualKeyboardValidated(GuiArcadeVirtualKeyboard& vk, const String& text) final;
-
-    /*!
-     * @brief Called when the edited text is cancelled.
-     */
-    void ArcadeVirtualKeyboardCanceled(GuiArcadeVirtualKeyboard& vk) final;
+    void VirtualKeyboardValidated(IVirtualKeyboardBase& vk, const String& text) final;
 };
 
 
