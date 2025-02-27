@@ -34,6 +34,7 @@ for DIR in cheats \
            themes \
            externals/{usb0,usb1,usb2,usb3,usb4,usb5,usb6,usb7,network0,network1,network2,network3} \
            system/.cache \
+           system/.config/htop \
            system/.config/lirc \
            system/.config/residualvm \
            system/.config/scummvm \
@@ -75,6 +76,7 @@ fi
 # the user can delete files, files will not be recreated
 recallog -s "${INIT_SCRIPT}" -t "POPULATE" "[4] - Copying share_init directories"
 for FILE in music bios extractions kodi saves saves/amiga screenshots userscripts \
+            system/.config/htop/htoprc \
             system/.config/lirc/lircd.conf \
             system/.config/residualvm/residualvm.ini \
             system/.config/scummvm/scummvm.ini \
