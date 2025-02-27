@@ -255,7 +255,7 @@ SelectorEntry<String>::List MenuDataProvider::GetRatioEntries()
   return list;
 }
 
-SelectorEntry<String>::List& MenuDataProvider::GetShaderPresetsEntries()
+SelectorEntry<String>::List& MenuDataProvider::GetShaderSetEntries()
 {
   static SelectorEntry<String>::List list
     {
