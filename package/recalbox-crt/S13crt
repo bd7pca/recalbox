@@ -291,7 +291,8 @@ function genericInstall {
     fi
     switchTo "CRT"
     configure_rbconf
-    configure_kodi
+    # Reactivate when confluence240p will be compatible again
+    #configure_kodi
 }
 
 function manageHDMIPriority {
