@@ -52,6 +52,7 @@ as release notes for end user on a Recalbox upgrade.
 - Add rumble option in frontend
 - Move Amiga bios automatically into its directory
 - Simplified/improved Virtual Keyboard ergonomy & search window
+- Set flycastnext core as default core for dreamcast, naomi, atomis on RPi5
 
 ### Fixes
 - Fix hidden and/or empty being shown after some user operations
