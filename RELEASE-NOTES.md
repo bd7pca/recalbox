@@ -51,6 +51,7 @@ as release notes for end user on a Recalbox upgrade.
 - Force analog mode on Naomi, Naomi GD and Naomi 2
 - Add rumble option in frontend
 - Move Amiga bios automatically into its directory
+- Simplified/improved Virtual Keyboard ergonomy & search window
 
 ### Fixes
 - Fix hidden and/or empty being shown after some user operations

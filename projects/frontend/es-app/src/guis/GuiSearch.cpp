@@ -430,16 +430,16 @@ void GuiSearch::GoToGame()
   }
 }
 
-void GuiSearch::ArcadeVirtualKeyboardTextChange(GuiArcadeVirtualKeyboard& /*vk*/, const String& text)
+void GuiSearch::VirtualKeyboardTextChange(IVirtualKeyboardBase& /*vk*/, const String& text)
 {
   mSearch->setValue(text);
   PopulateGrid(text);
 }
 
-void GuiSearch::ArcadeVirtualKeyboardValidated(GuiArcadeVirtualKeyboard& /*vk*/, const String& /*text*/)
+void GuiSearch::VirtualKeyboardValidated(IVirtualKeyboardBase& /*vk*/, const String& text)
 {
+  // If no text has been selected, close also the search gui
+  if (text.empty())
+    Close();
 }
 
-void GuiSearch::ArcadeVirtualKeyboardCanceled(GuiArcadeVirtualKeyboard& /*vk*/)
-{
-}

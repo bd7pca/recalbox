@@ -15,7 +15,7 @@
 #include <themes/MenuThemeData.h>
 #include "systems/SystemManager.h"
 
-class GuiSearch : public Gui, public IGuiArcadeVirtualKeyboardInterface
+class GuiSearch : public Gui, public IVirtualKeyboardInterface
 {
   public:
     GuiSearch(WindowManager& window, SystemManager& systemManager, SystemData* system);
@@ -89,18 +89,13 @@ class GuiSearch : public Gui, public IGuiArcadeVirtualKeyboardInterface
      * @brief Called when the edited text change.
      * Current text is available from the Text() method.
      */
-    void ArcadeVirtualKeyboardTextChange(GuiArcadeVirtualKeyboard& vk, const String& text) final;
+    void VirtualKeyboardTextChange(IVirtualKeyboardBase& vk, const String& text) final;
 
     /*!
      * @brief Called when the edited text is validated (Enter or Start)
      * Current text is available from the Text() method.
      */
-    void ArcadeVirtualKeyboardValidated(GuiArcadeVirtualKeyboard& vk, const String& text) final;
-
-    /*!
-     * @brief Called when the edited text is cancelled.
-     */
-    void ArcadeVirtualKeyboardCanceled(GuiArcadeVirtualKeyboard& vk) final;
+    void VirtualKeyboardValidated(IVirtualKeyboardBase& vk, const String& text) final;
 };
 
 
