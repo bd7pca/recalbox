@@ -173,6 +173,11 @@ class ISimpleGameListView : public Gui
         refreshList();
     }
 
+    /*!
+     * @brief Remove the current game if it's currently shown, then refresh the list
+     * @param game Game to remove
+     */
+    virtual void RemoveGame(FileData& game) = 0;
 
   protected:
     /*!

@@ -105,13 +105,13 @@ class MenuDataProvider
     //! Get frontend resolution list
     SelectorEntry<String>::List GetResolutionEntries();
     //! Get overcstatic static lock list
-    SelectorEntry<Overclocking::Overclock>::List GetOverclockEntries();
+    static SelectorEntry<Overclocking::Overclock>::List GetOverclockEntries();
     //! Get emulator list for the given system
     SelectorEntry<String>::List GetEmulatorEntries(const SystemData* system, String& emulatorAndCore, String& defaultEmulatorAndCore);
     //! Get RGstatic static static B Adapter
-    SelectorEntry<CrtAdapterType>::List GetDacEntries();
+    static SelectorEntry<CrtAdapterType>::List GetDacEntries();
     // Get Crt Frostatic ntend rstatic esolution
-    SelectorEntry<String>::List GetEsResolutionEntries();
+    static SelectorEntry<String>::List GetEsResolutionEntries();
     //! Crt horizontal frequencies
     static const SelectorEntry<ICrtInterface::HorizontalFrequency>::List& GetHorizontalOutputFrequency();
     //! Get CRT's super resolution list
@@ -119,7 +119,7 @@ class MenuDataProvider
     //! Get CRT's scanline list
     static const SelectorEntry<CrtScanlines>::List& GetScanlinesEntries();
     //! Get Cstatic ases list
-    SelectorEntry<String>::List GetCasesEntries();
+    static SelectorEntry<String>::List GetCasesEntries();
     //! Get audio output list
     static SelectorEntry<String>::List GetAudioOutputEntries();
     //! Get audio mode list
@@ -144,8 +144,8 @@ class MenuDataProvider
     static SelectorEntry<Path>::List GetExtraFilesToDelete(FileData& game);
     //! Get Save file list associatd to the gstatic iven game
     static SelectorEntry<Path>::List GetSaveFilesToDelete(FileData& game);
-    //! Get softpatch list for the gstatic iven game
-    SelectorEntry<Path>::List GetPatchesEntries(FileData& game);
+    //! Get softpatch list for the gstatic static iven game
+    static SelectorEntry<Path>::List GetPatchesEntries(FileData& game);
     //! Get list of netplay passwords, including "none"
     SelectorEntry<int>::List GetNetplayPasswords();
 
