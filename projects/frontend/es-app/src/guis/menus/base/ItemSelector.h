@@ -127,7 +127,7 @@ template<typename T> class ItemSelectorBase : public ItemBase
      * @param unselectable Grayed ?
      */
     ItemSelectorBase(Menu& parent, IMenuInterface& dataProvider, WindowManager& window, const String& label, const MenuThemeData& theme, IMultiSelectorChanged<T>* interface, int identifier, const List& values, const String& help, bool unselectable, const String& helpUnselectable)
-      : ItemBase(Type::List, parent, dataProvider, label, theme, identifier, help, unselectable, helpUnselectable)
+      : ItemBase(Type::Multi, parent, dataProvider, label, theme, identifier, help, unselectable, helpUnselectable)
       , mWindow(window)
       , mButton(dataProvider.Cache().GetElement(MenuThemeData::IconElement::Type::Button, 0, 0))
       , mSingleInterface(nullptr)
@@ -162,7 +162,7 @@ template<typename T> class ItemSelectorBase : public ItemBase
      * @param unselectable Grayed ?
      */
     ItemSelectorBase(Menu& parent, IMenuInterface& dataProvider, WindowManager& window, const String& label, const MenuThemeData& theme, IMultiSelectorChanged<T>* interface, int identifier, MenuThemeData::MenuIcons::Type icon, const List& values, const String& help, bool unselectable, const String& helpUnselectable)
-      : ItemBase(Type::List, parent, dataProvider, label, theme, identifier, icon, help, unselectable, helpUnselectable)
+      : ItemBase(Type::Multi, parent, dataProvider, label, theme, identifier, icon, help, unselectable, helpUnselectable)
       , mWindow(window)
       , mButton(dataProvider.Cache().GetElement(MenuThemeData::IconElement::Type::Button, 0, 0))
       , mSingleInterface(nullptr)
@@ -182,6 +182,9 @@ template<typename T> class ItemSelectorBase : public ItemBase
     {
       SetInitialIndexes();
       UpdateCount();
+      // Empty multi-list are automatically set to disabled
+      if (values.empty())
+        SetSelectable(false);
     }
 
     //! Destructor
@@ -303,6 +306,7 @@ template<typename T> class ItemSelectorBase : public ItemBase
      */
     bool ProcessInput(const InputCompactEvent& event) final
     {
+      if (mList.empty()) return false;
       if (event.ValidReleased()) ShowGUI();
       else if (!mMulti)
       {
@@ -731,7 +735,7 @@ template<typename T> class ItemSelectorBase : public ItemBase
       }
       else
       {
-        int maxChar = (int)log10((float)mList.size()) + 1;
+        int maxChar = (mList.empty() ? 0 : (int)log10((float)mList.size())) + 1;
         width = mTheme.Text().font->TextWidth(String('0', maxChar).Append('/').Append('0', maxChar).Append(' ').Append(_("SELECTED")));
       }
 

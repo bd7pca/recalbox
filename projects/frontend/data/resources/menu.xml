@@ -396,9 +396,9 @@
 		<menu id="DeleteAdvanced" caption="ADVANCED DELETE" help="Select files to delete one by one.">
 			<item id="DeleteSelectGameFiles" caption="GAME FILES (ROM, DISK IMAGE, TAPE, ...)" help="Select game files that are to be deleted one by one." />
 			<item id="DeleteSelectGameMedia" caption="MEDIA FILES" grayedif="!game.hasmediafiles" help="Select media files (images, video, ...) that will be deleted along with game files." grayedHelp="There is no media file associated to this game" />
-			<item id="DeleteSelectFileExtra" caption="CONFIGURATION AND PATCH FILES" grayedif="game.hasextrafiles" help="Select extra files to delete: configurations, overrides, patches, ..." grayedHelp="This is no extra file associated to this game" />
-			<item id="DeleteSelectFileSaves" caption="SAVE FILES" grayedif="game.hassavefiles"  help="Select save games and save states of {GAME.NAME} to delete" grayedHelp="This is no save game nor save state for this game" />
-			<item id="DeleteGo" caption="DELETE ALL FILES" help="Delete all files selected below" />
+			<item id="DeleteSelectFileExtra" caption="CONFIGURATION AND PATCH FILES" grayedif="!game.hasextrafiles" help="Select extra files to delete: configurations, overrides, patches, ..." grayedHelp="This is no extra file associated to this game" />
+			<item id="DeleteSelectFileSaves" caption="SAVE FILES" grayedif="!game.hassavefiles"  help="Select save games and save states of {GAME.NAME} to delete" grayedHelp="This is no save game nor save state for this game" />
+			<item id="DeleteGo" caption="DELETE SELECTED FILES" help="Delete all files selected below" />
 			<item id="DeleteCancel" caption="DON'T DELETE ANYTHING!" help="Cancel operation. Do not delete anything" />
 		</menu>
 		<item id="DeleteGo" caption="DELETE ALL FILES" help="Delete all files listed below" />

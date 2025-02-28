@@ -659,10 +659,10 @@ void MenuBuilder::AddItem(const ItemDefinition& item)
     case MenuItemType::DeleteGameMedia: { int count = GameFilesUtils::GetMediaFiles(*Context().Game()).size(); AddText(item, (_F(_N("{0} file", "{0} files", count)) / count).ToString(), defaultGrayed); break; }
     case MenuItemType::DeleteFileExtra: { int count = GameFilesUtils::GetGameExtraFiles(*Context().Game()).size(); AddText(item, (_F(_N("{0} file", "{0} files", count)) / count).ToString(), defaultGrayed); break; }
     case MenuItemType::DeleteFileSaves: { int count = GameFilesUtils::GetGameSaveFiles(*Context().Game()).size(); AddText(item, (_F(_N("{0} file", "{0} files", count)) / count).ToString(), defaultGrayed); break; }
-    case MenuItemType::DeleteSelectGameFiles: { AddMultiList<Path>(item, mDataProvider.GetGameFilesToDelete(*Context().Game()), defaultGrayed); break; }
-    case MenuItemType::DeleteSelectGameMedia: { AddMultiList<Path>(item, mDataProvider.GetMediaFilesToDelete(*Context().Game()), defaultGrayed); break; }
-    case MenuItemType::DeleteSelectFileExtra: { AddMultiList<Path>(item, mDataProvider.GetExtraFilesToDelete(*Context().Game()), defaultGrayed); break; }
-    case MenuItemType::DeleteSelectFileSaves: { AddMultiList<Path>(item, mDataProvider.GetSaveFilesToDelete(*Context().Game()), defaultGrayed); break; }
+    case MenuItemType::DeleteSelectGameFiles: { AddMultiList<Path>(item, mDataProvider.GetGameFilesToDelete(*Context().Game()), defaultGrayed, false, true); break; }
+    case MenuItemType::DeleteSelectGameMedia: { AddMultiList<Path>(item, mDataProvider.GetMediaFilesToDelete(*Context().Game()), defaultGrayed, false, true); break; }
+    case MenuItemType::DeleteSelectFileExtra: { AddMultiList<Path>(item, mDataProvider.GetExtraFilesToDelete(*Context().Game()), defaultGrayed, false, true); break; }
+    case MenuItemType::DeleteSelectFileSaves: { AddMultiList<Path>(item, mDataProvider.GetSaveFilesToDelete(*Context().Game()), defaultGrayed, false, true); break; }
     case MenuItemType::DeleteGo: { AddAction(item, "DELETE", true, defaultGrayed); break; }
     case MenuItemType::DeleteCancel: { AddAction(item, "CANCEL", false, defaultGrayed); break; }
     case MenuItemType::EnableFavorites: { AddSwitch(item, mConf.GetEnableEditFavorites(), defaultGrayed); break; }
@@ -819,10 +819,10 @@ ItemSelector<T>* MenuBuilder::AddList(const ItemDefinition& item, const Selector
 }
 
 template<class T>
-ItemSelector<T>* MenuBuilder::AddMultiList(const ItemDefinition& item, const SelectorEntry<T>::List& values, bool grayed, bool acceptDuplicates)
+ItemSelector<T>* MenuBuilder::AddMultiList(const ItemDefinition& item, const SelectorEntry<T>::List& values, bool grayed, bool acceptDuplicates, bool allowEmpty)
 {
   CheckDuplicate(item, acceptDuplicates);
-  ItemSelector<T>* object = Menu::AddMultiList<T>(item.Caption(this), (int)item.Type(), &mProvider, values, item.Help(), grayed, item.UnselectableHelp());
+  ItemSelector<T>* object = Menu::AddMultiList<T>(item.Caption(this), (int)item.Type(), &mProvider, values, item.Help(), grayed, item.UnselectableHelp(), allowEmpty);
   if (object != nullptr)
   {
     object->MergeContext(Context()).ReplaceParameters();

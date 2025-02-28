@@ -520,9 +520,9 @@ class Menu : public Gui
      * @param helpUnselectable Help string when the item is unselectable
      * @return OptionListComponent
      */
-    template<typename T> ItemSelector<T>* AddMultiList(const String& label, int id, IMultiSelectorChanged<T>* interface, const SelectorEntry<T>::List& entries, const String& help, bool unselectable = false, const String& helpUnselectable = String::Empty)
+    template<typename T> ItemSelector<T>* AddMultiList(const String& label, int id, IMultiSelectorChanged<T>* interface, const SelectorEntry<T>::List& entries, const String& help, bool unselectable = false, const String& helpUnselectable = String::Empty, bool allowEmpty = false)
     {
-      if (entries.empty()) return nullptr;
+      if (entries.empty() && !allowEmpty) return nullptr;
       ItemSelector<T>* item = new ItemSelector<T>(*this, *this, mWindow, label, mTheme, interface, id, entries, help, unselectable, helpUnselectable);
       mItems.Add(item);
       return item;
@@ -538,9 +538,9 @@ class Menu : public Gui
      * @param helpUnselectable Help string when the item is unselectable
      * @return Item
      */
-    template<typename T> ItemSelector<T>* AddMultiList(const String& label, int id, IMultiSelectorChanged<T>* interface, const SelectorEntry<T>::List& entries, bool unselectable = false, const String& helpUnselectable = String::Empty)
+    template<typename T> ItemSelector<T>* AddMultiList(const String& label, int id, IMultiSelectorChanged<T>* interface, const SelectorEntry<T>::List& entries, bool unselectable = false, const String& helpUnselectable = String::Empty, bool allowEmpty = false)
     {
-      return AddMultiList(label, id, interface, entries, String::Empty, unselectable, helpUnselectable);
+      return AddMultiList(label, id, interface, entries, String::Empty, unselectable, helpUnselectable, allowEmpty);
     }
 
     /*!

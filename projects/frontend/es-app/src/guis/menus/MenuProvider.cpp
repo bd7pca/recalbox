@@ -601,25 +601,29 @@ void MenuProvider::MenuActionTriggered(ItemAction& item, int id)
       HashSet<Path> list;
       HashSet<Path> mediaList;
       assert(item.Context().HasGame() && "No game context");
-      list.insert(item.Context().Game()->RomPath());
       if (CoItemExists(item, MenuItemType::DeleteSelectGameFiles)) for(const Path& path : CoItemAsMulti<Path>(item, MenuItemType::DeleteSelectGameFiles).AllSelectedValues()) list.insert(path);
-      else                                                         for(const Path& path : GameFilesUtils::GetGameSubFiles(*item.Context().Game())) list.insert(path);
+      else { list.insert(item.Context().Game()->RomPath());        for(const Path& path : GameFilesUtils::GetGameSubFiles(*item.Context().Game())) list.insert(path); }
       if (CoItemExists(item, MenuItemType::DeleteSelectGameMedia)) for(const Path& path : CoItemAsMulti<Path>(item, MenuItemType::DeleteSelectGameMedia).AllSelectedValues()) list.insert(path);
       else                                                         for(const Path& path : GameFilesUtils::GetMediaFiles(*item.Context().Game())) list.insert(path);
       if (CoItemExists(item, MenuItemType::DeleteSelectFileExtra)) for(const Path& path : CoItemAsMulti<Path>(item, MenuItemType::DeleteSelectFileExtra).AllSelectedValues()) list.insert(path);
       else                                                         for(const Path& path : GameFilesUtils::GetGameExtraFiles(*item.Context().Game())) list.insert(path);
       if (CoItemExists(item, MenuItemType::DeleteSelectFileSaves)) for(const Path& path : CoItemAsMulti<Path>(item, MenuItemType::DeleteSelectFileSaves).AllSelectedValues()) list.insert(path);
       else                                                         for(const Path& path : GameFilesUtils::GetGameSaveFiles(*item.Context().Game())) list.insert(path);
-      // Build message
-      String message = _("Game").Append(": ").Append(item.Context().Game()->Name()).Append('\n');
-      message.Append(_("You are about to delete this files, confirm ?"));
-      message.Append("\n\n");
-      for(const auto& path : list) message.Append(Path(path).Filename()).Append('\n');
-      for(const auto& path : mediaList) message.Append(Path(path).Filename()).Append('\n');
-      // Delete?
-      mWindow.pushGui((new GuiMsgBoxScroll(mWindow, _("DELETE ALL FILES, CONFIRM?"), message,
-                                           _("YES"), [&item, list, mediaList]{ GameFilesUtils::DeleteSelectedFiles(*item.Context().Game(), list, mediaList); item.Parent().Close(); },
-                                           _("NO"), nullptr, "", nullptr, TextAlignment::Left))->SetDefaultButton(1));
+      // No file selected?
+      if (list.empty() && mediaList.empty()) mWindow.pushGui((new GuiMsgBox(mWindow, _("No file selected,\nyou must at least choose one."), _("BACK"), TextAlignment::Left)));
+      else
+      {
+        // Build message
+        String message = _("Game").Append(": ").Append(item.Context().Game()->Name()).Append('\n');
+        message.Append(_("You are about to delete this files, confirm ?"));
+        message.Append("\n\n");
+        for (const auto& path: list) message.Append(Path(path).Filename()).Append('\n');
+        for (const auto& path: mediaList) message.Append(Path(path).Filename()).Append('\n');
+        // Delete?
+        mWindow.pushGui((new GuiMsgBoxScroll(mWindow, _("DELETE ALL FILES, CONFIRM?"), message,
+                                             _("YES"), [&item, list, mediaList]{ GameFilesUtils::DeleteSelectedFiles(*item.Context().Game(), list, mediaList); item.Parent().Close(); },
+                                             _("NO"), nullptr, "", nullptr, TextAlignment::Left))->SetDefaultButton(1));
+      }
       break;
     }
     case MenuItemType::DeleteCancel: { item.Parent().Close(); break; }
