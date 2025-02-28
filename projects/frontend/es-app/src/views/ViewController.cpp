@@ -1215,3 +1215,9 @@ void ViewController::ConfigurationArcadeViewEnhancedChanged(const bool& value)
     goToGameList(mCurrentSystem);
 }
 
+void ViewController::RemoveGame(FileData& game)
+{
+  for(const auto& gl : mGameListViews)
+    gl.second->RemoveGame(game);
+}
+

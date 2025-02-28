@@ -28,7 +28,18 @@ void ArcadeGameListView::populateList(const FolderData& folder)
   else folder.GetItemsTo(items, includesFilter, mSystem.Excludes(), true);
 
   // Check emptyness
-  if (items.Empty()) items.Add(&mEmptyListItem); // Insert "EMPTY SYSTEM" item
+  if (items.Empty())
+  {
+    // if the folder stack is not empty, move up
+    if (!mCursorStack.empty())
+    {
+      mCursorStack.pop();
+      populateList(*mCursorStack.top());
+      return;
+    }
+      // Otherwise, insert en emergency empty item
+    else items.Add(&mEmptyListItem); // Insert "EMPTY SYSTEM" item
+  }
 
   // Sort
   FileSorts::SortSets set = mSystem.IsVirtual() ? FileSorts::SortSets::MultiSystem :

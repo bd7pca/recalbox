@@ -358,7 +358,7 @@ void GameFilesUtils::DeleteAllFiles(FileData& fileData)
   DeleteSelectedFiles(fileData, files, mediaFiles);
 }
 
-void GameFilesUtils::DeleteSelectedFiles(FileData& fileData, HashSet<Path>& paths, HashSet<Path>& mediaPaths)
+void GameFilesUtils::DeleteSelectedFiles(FileData& fileData, const HashSet<Path>& paths, const HashSet<Path>& mediaPaths)
 {
   SystemData& systemData = fileData.System();
   { LOG(LogDebug) << "[DELETE] Begin delete of \"" << fileData.Name() << "\" deletion"; }
@@ -403,17 +403,16 @@ void GameFilesUtils::DeleteSelectedFiles(FileData& fileData, HashSet<Path>& path
     {
       (void)Path(mediaPath).Delete();
       { LOG(LogDebug) << "[DELETE] Game media file" << mediaPath << " has been deleted"; }
-
     }
     else
     { LOG(LogDebug) << "[DELETE] Game media file not exist or is shared" << mediaPath; }
-
   }
 
   // remmove fileData
   if (mainFileDeleted)
   {
     RootFolderData::DeleteChild(&fileData);
+    ViewController::Instance().RemoveGame(fileData);
     systemData.Manager().UpdateSystemsOnGameChange(&fileData, MetadataType::None, true);
     DeleteFoldersRecIfEmpty(fileData.Parent());
   }
