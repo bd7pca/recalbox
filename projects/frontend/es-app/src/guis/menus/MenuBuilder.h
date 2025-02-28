@@ -176,7 +176,7 @@ class MenuBuilder : public Menu
     //! List item helper
     template<class T> ItemSelector<T>* AddList(const ItemDefinition& item, const SelectorEntry<T>::List& values, const T& value, const T& defaultValue, bool grayed, bool acceptDuplicates = false);
     //! Multi List item helper
-    template<class T> ItemSelector<T>* AddMultiList(const ItemDefinition& item, const SelectorEntry<T>::List& values, bool grayed, bool acceptDuplicates = false);
+    template<class T> ItemSelector<T>* AddMultiList(const ItemDefinition& item, const SelectorEntry<T>::List& values, bool grayed, bool acceptDuplicates = false, bool allowEmpty = false);
 
     /*
      * Special item creation / Refresh
