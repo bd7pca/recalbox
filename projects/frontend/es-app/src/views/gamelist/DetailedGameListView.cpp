@@ -1426,10 +1426,10 @@ HeaderData* DetailedGameListView::NeedHeader(FileData* previous, FileData* next,
     case FileSorts::Sorts::PlayCountDescending:
     {
       static int sPow10[8] = { 1, 10, 100, 1000, 10000, 100000, 1 };
-      int previousLog = previous == nullptr ? -1 : (int)log10((float)previous->Metadata().PlayCount());
-      if (previousLog > 7) previousLog = 5;
+      int previousLog = previous == nullptr ? -1 : (int)log10((float)previous->Metadata().PlayCount() + 1);
+      previousLog = Math::clampi(previousLog, 0, 6);
       int previousValue = previous == nullptr ? -1 : previous->Metadata().PlayCount() / sPow10[previousLog];
-      int nextLog = (int)log10((float)next->Metadata().PlayCount());
+      int nextLog = (int)log10((float)next->Metadata().PlayCount() + 1);
       nextLog = Math::clampi(nextLog, 0, 6);
       int nextValue = next->Metadata().PlayCount() / sPow10[nextLog];
       if (previousLog != nextLog || previousValue != nextValue)
@@ -1673,16 +1673,19 @@ void DetailedGameListView::MoveToHeader(bool next)
 {
   int direction = next ? 1 : -1;
   int baseIndex = mList.getCursorIndex();
-  for(int index = baseIndex + direction; index != baseIndex; )
+  int index = baseIndex + direction;
+  if (index < 0) index = mList.Count() - 1;
+  if (index >= mList.Count()) index = 0;
+  while(index != baseIndex)
   {
-    if (index < 0) index = mList.Count() - 1;
-    if (index >= mList.Count()) index = 0;
     if (mList.getObjectAt(index)->IsHeader())
     {
       setCursorIndex(index);
       break;
     }
     index += direction;
+    if (index < 0) index = mList.Count() - 1;
+    if (index >= mList.Count()) index = 0;
   }
 }
 
