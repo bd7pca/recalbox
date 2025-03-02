@@ -118,8 +118,7 @@ GuiScraperRun::GuiScraperRun(WindowManager& window, SystemManager& systemManager
 
   std::vector<std::shared_ptr<ButtonComponent>> buttons
   {
-    mButton = std::make_shared<ButtonComponent>(mWindow, _("STOP"), _("stop (progress saved)"), std::bind(
-      &GuiScraperRun::TerminateScraping, this)),
+    mButton = std::make_shared<ButtonComponent>(mWindow, _("STOP"), _("stop (progress saved)"), std::bind( &GuiScraperRun::TerminateScraping, this)),
     mRunInBgButton = std::make_shared<ButtonComponent>(mWindow, _("RUN IN BACKGROUND"), _("RUN IN BACKGROUND"), [this] { GuiScraperRun::Hide(mWindow); })
   };
 	mButtonGrid = MenuComponent::MakeButtonGrid(mWindow, buttons);
@@ -136,7 +135,7 @@ GuiScraperRun::GuiScraperRun(WindowManager& window, SystemManager& systemManager
 
   // Create scraper and run!
 	mScraper = ScraperFactory::Instance().GetScraper(RecalboxConf::Instance().GetScraperSource(), freezer);
-	mScraper->RunOn(method, systems, this, (long long)RecalboxSystem::GetMinimumFreeSpaceOnSharePartition());
+	mScraper->RunOn(method, systems, this, RecalboxSystem::GetMinimumFreeSpaceOnSharePartition());
 }
 
 void GuiScraperRun::onSizeChanged()

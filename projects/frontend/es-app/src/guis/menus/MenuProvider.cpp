@@ -871,10 +871,13 @@ void MenuProvider::MenuSingleChanged(ItemSelectorBase<String>& item, int id, int
         EmulatorManager::GetDefaultEmulator(system, defaultEmulator, defaultEmulator);
         if (emulator == defaultEmulator && core == defaultCore) mConf.SetSystemEmulator(system, "").SetSystemCore(system, "").Save();
         else mConf.SetSystemEmulator(system, emulator).SetSystemCore(system, core).Save();
-        // Force refresh of gamelist
-        ViewController::Instance().ForceGamelistRefresh((SystemData&)system); // TODO: Add conf notification in ViewController or GamelistView
+        { LOG(LogError) << "[SystemConfigurationGui] Switching to " << emulator << " emulator and " << core << " core for system " << system.FullName(); }
       }
-      else { LOG(LogError) << "[SystemConfigurationGui] Error splitting emulator and core!"; }
+      else
+      {
+        mConf.DeleteSystemEmulator(system);
+        { LOG(LogError) << "[SystemConfigurationGui] Switching to default emulator and core for system " << system.FullName(); }
+      }
       break;
     }
     case MenuItemType::PerSystemRatio: { assert(item.Context().HasSystem() && "No system context"); mConf.SetSystemRatio(*item.Context().System(), value).Save(); break; }

@@ -12,6 +12,7 @@ class ArcadeGameListView : public DetailedGameListView
                          , private RecalboxConf::IArcadeUseDatabaseNamesNotification
                          , private RecalboxConf::IArcadeViewHideBiosNotification
                          , private RecalboxConf::IArcadeViewHideNonWorkingNotification
+                         , private RecalboxConf::ISystemEmulatorNotification
 {
   public:
     /*!
@@ -280,4 +281,16 @@ class ArcadeGameListView : public DetailedGameListView
      */
 
     void ConfigurationArcadeViewHideNonWorkingChanged(const bool& value) final { (void)value; ListRefreshRequired(); }
+
+    /*
+     * RecalboxConf::ISystemEmulatorNotification
+     */
+
+    void ConfigurationSystemEmulatorChanged(const SystemData& system, const String& value) final
+    {
+      (void)value;
+      // In Arcade view, emulator change may change the way games are listed, so refresh the list
+      if (&system == &mSystem)
+        ListRefreshRequired();
+    }
 };

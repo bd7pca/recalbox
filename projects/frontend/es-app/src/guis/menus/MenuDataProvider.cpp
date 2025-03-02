@@ -525,9 +525,10 @@ SelectorEntry<String>::List MenuDataProvider::GetEmulatorEntries(const SystemDat
 
   String currentEmulator(mConf.GetSystemEmulator(*system));
   String currentCore    (mConf.GetSystemCore(*system));
-  String dummy;
+  String defaultEmulator;
+  String defaultCore;
   MenuTools::EmulatorAndCoreList eList =
-    MenuTools::ListEmulatorAndCore(*system, dummy, dummy, currentEmulator, currentCore);
+    MenuTools::ListEmulatorAndCore(*system, defaultEmulator, defaultCore, currentEmulator, currentCore);
   if (!eList.empty())
     for (const MenuTools::EmulatorAndCore& emulator : eList)
     {
