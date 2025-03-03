@@ -263,6 +263,7 @@ void InputManager::LoadJoystickConfiguration(int index)
     if (autoConfigured)
     {
       autoConfigured = device.LoadAutoConfiguration(autoMapping);
+      WriteDeviceXmlConfiguration(device);
     }
   }
 
@@ -274,7 +275,7 @@ void InputManager::LoadJoystickConfiguration(int index)
                       << ", Axis: " << SDL_JoystickNumAxes(joy)
                       << ", Hats: " << SDL_JoystickNumHats(joy)
                       << ", Buttons: " << SDL_JoystickNumButtons(joy) << ')'; }
-  else {
+  else
     // Store
     { LOG(LogInfo) << "[Input] Added joystick " << SDL_JoystickName(joy)
                       << " (GUID: " << DeviceGUIDString(joy) << ", Instance ID: " << identifier
@@ -282,8 +283,6 @@ void InputManager::LoadJoystickConfiguration(int index)
                       << ", Axis: " << SDL_JoystickNumAxes(joy)
                       << ", Hats: " << SDL_JoystickNumHats(joy)
                       << ", Buttons: " << SDL_JoystickNumButtons(joy) << ')'; }
-    WriteDeviceXmlConfiguration(device);
-  }
 }
 
 int InputManager::ConfiguredControllersCount()
