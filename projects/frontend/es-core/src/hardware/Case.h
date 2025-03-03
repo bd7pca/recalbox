@@ -38,6 +38,7 @@ class Case
       MegaPiCase,
       SixtyFourPiCase,
       ArgonOne,
+      ArgonOneV3,
       RaspberryPiTouchDisplay,
       RecalboxRGBDualOrRGBHat,
       None,

@@ -25,6 +25,7 @@ bool Case::Install() const
     case CaseModel::SixtyFourPiCase:
     case CaseModel::PiStation:
     case CaseModel::ArgonOne:
+    case CaseModel::ArgonOneV3:
     case CaseModel::Nespi4CaseManual:
     case CaseModel::SuperPi4Case:
     case CaseModel::RaspberryPiTouchDisplay:
@@ -72,6 +73,7 @@ Case Case::FromShortName(const String& value)
   if (value == "MegaPiCase") return Create(CaseModel::MegaPiCase);
   if (value == "SixtyFourPiCase") return Create(CaseModel::SixtyFourPiCase);
   if (value == "ArgonOne") return Create(CaseModel::ArgonOne);
+  if (value == "ArgonOneV3") return Create(CaseModel::ArgonOneV3);
   if (value == "RaspberryPiTouchDisplay") return Create(CaseModel::RaspberryPiTouchDisplay);
   if (value == "rgbhat") return Create(CaseModel::RecalboxRGBDualOrRGBHat);
   return Create(CaseModel::None);
@@ -119,6 +121,8 @@ Case Case::Create(CaseModel model)
       return Case(CaseModel::SixtyFourPiCase, !CASE_DETECTION_AUTOMATIC, !MENU_SHUTDOWN_ENABLED, CASE_ROTATION_SUPPORTED, "64Pi Case (Retroflag)", "SixtyFourPiCase", "");
     case CaseModel::ArgonOne:
       return Case(CaseModel::ArgonOne, !CASE_DETECTION_AUTOMATIC, MENU_SHUTDOWN_ENABLED,CASE_ROTATION_SUPPORTED, "Argon One (Argon40)", "ArgonOne", "");
+    case CaseModel::ArgonOneV3:
+      return Case(CaseModel::ArgonOneV3, !CASE_DETECTION_AUTOMATIC, MENU_SHUTDOWN_ENABLED,CASE_ROTATION_SUPPORTED, "Argon One V3 for RPi5 (Argon40)", "ArgonOneV3", "");
     case CaseModel::RaspberryPiTouchDisplay:
       return Case(CaseModel::RaspberryPiTouchDisplay, !CASE_DETECTION_AUTOMATIC, MENU_SHUTDOWN_ENABLED,CASE_ROTATION_SUPPORTED, "Raspberry Pi Touch Display", "RaspberryPiTouchDisplay", "");
     case CaseModel::RecalboxRGBDualOrRGBHat:
@@ -141,6 +145,7 @@ std::vector<Case> Case::SupportedManualCases()
   {
     list.push_back(Case::Create(Case::CaseModel::RaspberryPiTouchDisplay));
     list.push_back(Case::Create(Case::CaseModel::SixtyFourPiCase));
+    list.push_back(Case::Create(Case::CaseModel::ArgonOneV3));
     list.push_back(Case::Create(Case::CaseModel::None));
   }
   else if (Board::Instance().GetBoardType() == BoardType::Pi4)
