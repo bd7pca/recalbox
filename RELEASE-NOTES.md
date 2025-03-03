@@ -4,6 +4,30 @@ This file will be processed and will be distributed with Recalbox Releases.
 The text, located between the first `## Version XXX` and the second one, will appear
 as release notes for end user on a Recalbox upgrade.
 
+## Version 10.0-alpha-17
+- Le système screenshot ne charge/sauve plus de gamelist.xml;il scanne toujours au démarrage
+- Le système port disparait bien quand il est décoché des systèmes actifs
+- Les système affichés (ancien "cacher les systèmes individuellement") fonctionne correctement
+- Correction du controle des extensions (pour l'arcade et d'autres cas ou la popup apparaissait)
+- Correction des drapeaux régions qui restaient en surimpression quand on passait d'un jeu à un repertoire
+- Correction de plusieurs bugs sur les tri (plantage, headers non triés, ...)
+- Changement de l'ergonomie du VK: A = back, le cancel disparait, et faire A sans avoir rien tapé ferme aussi la recherche.
+- Correction des ecritures inutiles du fichier es_inputs.cfg à chaque démarrage et pour chaque pad.
+- Correction des items menu edit/delete qui etaient actifs sur les headers des tri non alphabetiques
+- Le delete all-files et le delete avancés d'un jeu fonctionnent correctement
+- Correction des emulateurs par defaut qui avaient disparu de certains systèmes dans les parametres avancés
+- plus de nécessité de s'identifier après chaque reboot sur netflix (et youtube peut-être aussi) dans kodi
+- fix du mapping des manettes HORI Battle Pad (Zelda)
+- Ajout de Mame 0.274 dans les core disponible pour la ST-V
+- Remplacement de dwl par cage (affecte les emulateurs Wayland sur Pi5)
+- dolphin-qt6 sur Pi5
+- Correction de la confusion shader/shaderset dans les options emulateur
+- Ajout de l'add-on crunchyroll sur Kodi
+
+## Version 10.0-alpha-16.1
+- Les favoris (et metadata en général) sont correctement sauvegardés dans les systèmes virtuels
+- Première passe de réorganisation des menus (déplacement des options system-list & gamelist dans le menu éponyme)
+
 ## Version 10.0-alpha-15
 - Add libretro-b2 for BBC Micro system
 
