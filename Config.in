@@ -11,6 +11,10 @@ menu "Recalbox"
         source "$BR2_EXTERNAL_RECALBOX_PATH/package/libgo2/Config.in"
       endmenu
     endmenu
+    comment "Cases support"
+    menu "Cases"
+      source "$BR2_EXTERNAL_RECALBOX_PATH/package/hardware/argon40case/Config.in"
+    endmenu
   endmenu
   menu "GPU"
     comment "GPU specific options"
