@@ -12,7 +12,8 @@
 // Forward declaration
 class WindowManager;
 class MenuProvider;
-class MenuProcessor;
+class MenuDataProvider;
+class MenuEventProcessor;
 
 class MenuBuilder : public Menu
                   , public SimpleExpressionEvaluator::IIdentifierEvaluator
@@ -23,10 +24,14 @@ class MenuBuilder : public Menu
      * @param definition Menu definition
      * @param menuProcessor Menu event processor
      */
-    MenuBuilder(WindowManager& window, const InheritableContext& context, MenuProvider& provider, const MenuDefinition& definition, IGlobalVariableResolver& resolver, const ItemBase* parentItem)
+    MenuBuilder(WindowManager& window, const InheritableContext& context,
+                MenuProvider& provider, MenuDataProvider& dataProvider, MenuEventProcessor& eventProcessor,
+                const MenuDefinition& definition, IGlobalVariableResolver& resolver, const ItemBase* parentItem)
       : Menu(window, context, Extend(context, String('*').Append((parentItem != nullptr ? parentItem->Label() : definition.mCaption))), String::Empty, definition.mAnimated)
       , mCrtConf(CrtConf::Instance())
       , mProvider(provider)
+      , mDataProvider(dataProvider)
+      , mEventProcesor(eventProcessor)
       , mResolver(resolver)
       , mDefinition(definition)
       , mBeta(false)
@@ -76,6 +81,10 @@ class MenuBuilder : public Menu
     CrtConf& mCrtConf;
     //! Provider
     MenuProvider& mProvider;
+    //! Item data Provider
+    MenuDataProvider& mDataProvider;
+    //! Item event processor
+    MenuEventProcessor& mEventProcesor;
     //! Global resolver
     IGlobalVariableResolver& mResolver;
     //!< Definition

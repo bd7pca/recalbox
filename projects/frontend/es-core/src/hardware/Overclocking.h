@@ -55,7 +55,7 @@ class Overclocking
     [[nodiscard]] bool HasOverclocks() const { return !mOverclocks.empty(); }
 
     //! Get list
-    [[nodiscard]] const List& GetOverclockLost() const { return mOverclocks; }
+    [[nodiscard]] const List& GetOverclockList() const { return mOverclocks; }
 
     //! Install the given overclock
     static bool Install(const Overclock& oc);

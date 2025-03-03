@@ -6,6 +6,7 @@
 #include "RootFolders.h"
 #include "guis/GuiSyncWaiter.h"
 #include "utils/locale/LocaleHelper.h"
+#include "guis/GuiMsgBox.h"
 #include <systems/SystemData.h>
 
 ThemeManager::ThemeManager(IGlobalVariableResolver& globalResolver)
@@ -183,6 +184,59 @@ HashMap<String, Path> ThemeManager::AvailableThemes()
   return sets;
 }
 
+bool ThemeManager::AnalyseAndSwitch(WindowManager& window, const Path& themePath, [[out]] String& name, bool switchTheme)
+{
+  // Current state
+  bool tate = mGlobalResolver.IsTate();
+  ThemeData::Compatibility currentCompatibility = (mGlobalResolver.HasJamma() ? ThemeData::Compatibility::Jamma : ThemeData::Compatibility::None) |
+                                                  (mGlobalResolver.HasCrt() ? ThemeData::Compatibility::Crt : ThemeData::Compatibility::None) |
+                                                  (mGlobalResolver.HasHDMI() ? ThemeData::Compatibility::Hdmi : ThemeData::Compatibility::None);
+  ThemeData::Resolutions currentResolution = mGlobalResolver.IsQVGA() ? ThemeData::Resolutions::QVGA :
+                                             mGlobalResolver.IsVGA() ? ThemeData::Resolutions::VGA :
+                                             mGlobalResolver.IsHD() ? ThemeData::Resolutions::HD :
+                                             ThemeData::Resolutions::FHD;
 
+  // Fetched data
+  int recalboxVersion = 0; // Unknown version
+  int themeVersion = 0; // Unknown version
+  ThemeData::Compatibility compatibility = ThemeData::Compatibility::Hdmi;
+  ThemeData::Resolutions resolutions = ThemeData::Resolutions::HD | ThemeData::Resolutions::FHD;
+  String displayableName;
 
+  if (ThemeData::FetchCompatibility(themePath / ThemeManager::sRootThemeFile, compatibility, resolutions, displayableName, themeVersion, recalboxVersion))
+  {
+    bool compatible = ((currentCompatibility & compatibility) != 0) &&
+                      ((currentResolution & resolutions) != 0) &&
+                      (!tate || hasFlag(compatibility, ThemeData::Compatibility::Tate)) &&
+                      (recalboxVersion <= sRecalboxMinimumCompatibilityVersion);
+    if (switchTheme)
+    {
+      if (!compatible)
+      {
+        String modeIssue = (currentCompatibility & compatibility) == 0 ?
+                           String("- ").Append(_("You display {0} is not in the list of this theme's supported displays:"))
+                                       .Replace("{0}",ThemeData::GetDisplayList(currentCompatibility))
+                                       .Append(' ').Append(ThemeData::GetDisplayList(compatibility)).Append(String::CRLF) : String::Empty;
+        String resolutionIssue = (currentResolution & resolutions) == 0 ?
+                                 String("- ").Append(_("You current resolution {0} is not in the list of this theme's supported resolutions:"))
+                                             .Replace("{0}",ThemeData::GetResolutionList(currentResolution))
+                                             .Append(' ').Append(ThemeData::GetResolutionList(resolutions)).Append(String::CRLF) : String::Empty;
+        String tateIssue = tate && !hasFlag(compatibility, ThemeData::Compatibility::Tate) ?
+                           String("- ").Append(_("You're in TATE mode and this theme does not seem to support TATE.")).Append(String::CRLF) : String::Empty;
+        String message = _("This theme may have one or more compatibility issues with your current display:\n").Append(modeIssue).Append(resolutionIssue).Append(tateIssue).Append(String::CRLF).Append("Are you sure to activate this theme?");
+        window.pushGui(new GuiMsgBox(window, message, _("YES"), [&window]{ ThemeManager::Instance().DoThemeChange(&window); }, _("NO"), {}));
+      }
+      else
+      {
+        DoThemeChange(&window);
+      }
+    }
+    if (themeVersion != 0) displayableName.Append(" (").Append(themeVersion >> 8).Append('.').Append(themeVersion & 0xFF).Append(')');
 
+    name = displayableName;
+    return compatible;
+  }
+
+  name = "<not a theme>";
+  return false;
+}

@@ -131,7 +131,25 @@ class ThemeData
      */
     [[nodiscard]] String::List GetSubSetValues(const String& subset) const;
 
+    /*!
+     * @brief Get theme raw name (filename less extension)
+     * @return
+     */
     [[nodiscard]] const String& RawName() const { return mThemeName; }
+
+    /*!
+     * @brief Convert compatibility bitflag into a human-readable text
+     * @param display Display bitflag
+     * @return Stringized bitflag
+     */
+    static String GetDisplayList(Compatibility display);
+
+    /*!
+     * @brief Convert resolution bitflag into a human-readable text
+     * @param display Display bitflag
+     * @return Stringized bitflag
+     */
+    static String GetResolutionList(Resolutions resolutions);
 
   private:
     //! View content
