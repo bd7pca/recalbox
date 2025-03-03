@@ -54,3 +54,18 @@ def stripline(pattern, source):
         for line in lines:
             if line.strip("\n") != pattern:
                 f.write(line)
+
+
+# append source with pattern (at the end) if pattern not found
+def appendline(pattern: str, source: str):
+    found = False
+    with open(source, "r") as f:
+        lines = f.readlines()
+
+    with open(source, "w") as f:
+        for line in lines:
+            if line.strip("\n") == pattern:
+                found = True
+            f.write(line)
+        if not found:
+            f.write(f"{pattern}\n")
