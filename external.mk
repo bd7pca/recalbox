@@ -3,3 +3,4 @@ include $(BR2_EXTERNAL_RECALBOX_PATH)/package/compiler-commons/compiler-commons.
 include $(sort $(wildcard $(BR2_EXTERNAL_RECALBOX_PATH)/package/*/*.mk))
 include $(sort $(wildcard $(BR2_EXTERNAL_RECALBOX_PATH)/package/libraries/*/*.mk))
 include $(sort $(wildcard $(BR2_EXTERNAL_RECALBOX_PATH)/package/hardware/*/*.mk))
+include $(sort $(wildcard $(BR2_EXTERNAL_RECALBOX_PATH)/package/audio/*/*.mk))
