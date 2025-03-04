@@ -1,4 +1,10 @@
 menu "Recalbox"
+  menu "Audio"
+    comment "Audio specific options"
+    menu "alsa-ucm-conf"
+      source "$BR2_EXTERNAL_RECALBOX_PATH/package/audio/alsa-ucm-conf/Config.in"
+    endmenu
+  endmenu
   menu "Hardware"
     comment "Board specific options"
     menu "Rockchip"
