@@ -20,8 +20,6 @@ c17b2548c35cffbd487ade70e272015c  package/bcm2835/Config.in
 5a9deb88e7e597a746ee333e858caaca  package/binutils/binutils.mk
 62255bb520c60a3864a16c6e9fb3940b  package/bluez5_utils/bluez5_utils.hash
 da90ab5754ec8fcf94fb0dc8048ef344  package/bluez5_utils/bluez5_utils.mk
-faf08a205f1164af783126885f52805d  package/cage/cage.hash
-dd53398dbdb08ddb84ee4084818b2142  package/cage/cage.mk
 139c28fb0a041898208f176f918bf135  package/dhcpcd/dhcpcd.mk
 c445390118f5d058dd372a8b2beb25a8  package/dropbear/S50dropbear
 f8f1d83caf51791602eeefd554506bdf  package/ffmpeg/ffmpeg.mk
@@ -61,8 +59,6 @@ f976cbc5a7299cfc48ec83f255ddf85b  package/sdl2_mixer/sdl2_mixer.mk
 503c8043fd40aa5486cd99bc9ccfdc75  package/skeleton-init-common/skeleton-init-common.mk
 f3586b2f134ef6ef8f4b9ed2b8d03b6c  package/spirv-llvm-translator/spirv-llvm-translator.mk
 99028d214327d553f874843d456ef0d2  package/spirv-tools/spirv-tools.mk
-017839944b82f8d55f1a53fa35cf26a1  package/wayland/wayland.hash
-e5dcd6f5e632c3c6db8b2beef3f10368  package/wayland/wayland.mk
 332f068347b0f585827a44aa5442229e  package/vulkan-headers/vulkan-headers.hash
 e976c695dba9a44cf05b82c31d9aa70f  package/vulkan-headers/vulkan-headers.mk
 cda968895ea475556573b7ad22c207ef  package/vulkan-loader/vulkan-loader.hash
