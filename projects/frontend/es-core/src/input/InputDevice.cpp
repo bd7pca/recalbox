@@ -227,7 +227,7 @@ InputDevice::Entry InputDevice::GetMatchedEntry(InputEvent input) const
   std::vector<String> maps;
 
   for (int i = (int)Entry::__Count; --i >= 0; )
-    if ((mConfigurationBits & (1 << (int)i)) != 0)
+    if ((mConfigurationBits & (1 << i)) != 0)
     {
       const InputEvent& chk = mInputEvents[i];
 
@@ -483,7 +483,7 @@ void InputDevice::SaveToXml(pugi::xml_node parent) const
 
   for (int i = (int)Entry::__Count; --i >= 0; )
   {
-    if ((mConfigurationBits & (1 << (int)i)) == 0) continue;
+    if ((mConfigurationBits & (1 << i)) == 0) continue;
     const InputEvent& entry = mInputEvents[i];
 
     pugi::xml_node input = cfg.append_child("input");
@@ -523,7 +523,7 @@ int InputDevice::ConvertButtonToOnOff(int button, bool pressed, InputCompactEven
 {
   int elapsed = 0;
   for (int i = (int)Entry::__Count; --i >= 0; )
-    if ((mConfigurationBits & (1 << (int)i)) != 0)
+    if ((mConfigurationBits & (1 << i)) != 0)
       if (const InputEvent& config = mInputEvents[i]; config.Type() == InputEvent::EventType::Button)
         if (config.Id() == button)
           elapsed = SetEntry(ConvertEntry((Entry)i), pressed, on, off);
@@ -534,7 +534,7 @@ int InputDevice::ConvertKeyToOnOff(int key, bool pressed, InputCompactEvent::Ent
 {
   int elapsed = 0;
   for (int i = (int)Entry::__Count; --i >= 0; )
-    if ((mConfigurationBits & (1 << (int)i)) != 0)
+    if ((mConfigurationBits & (1 << i)) != 0)
       if (const InputEvent& config = mInputEvents[i]; config.Type() == InputEvent::EventType::Key)
         if (config.Id() == key)
           elapsed = SetEntry(ConvertEntry((Entry)i), pressed, on, off);
@@ -546,7 +546,7 @@ int InputDevice::ConvertHatToOnOff(int hat, int bits, InputCompactEvent::Entry& 
   int elapsed = 0;
   int previousBits = mPreviousHatsValues[hat];
   for (int i = (int)Entry::__Count; --i >= 0; )
-    if ((mConfigurationBits & (1 << (int)i)) != 0)
+    if ((mConfigurationBits & (1 << i)) != 0)
       if (const InputEvent& config = mInputEvents[i]; config.Type() == InputEvent::EventType::Hat && config.Id() == hat)
       {
         // Hat bits are matching, set the target direction
@@ -566,7 +566,7 @@ int InputDevice::ConvertAxisToOnOff(int axis, int value, InputCompactEvent::Entr
 {
   int elapsed = 0;
   for (int i = (int)Entry::__Count; --i >= 0; )
-    if ((mConfigurationBits & (1 << (int)i)) != 0)
+    if ((mConfigurationBits & (1 << i)) != 0)
       if (const InputEvent& config = mInputEvents[i]; config.Type() == InputEvent::EventType::Axis && config.Id() == axis)
       {
         // For axis, we must distinguish target axis from other binary targets.
@@ -618,7 +618,7 @@ int InputDevice::ConvertMouseButtonToOnOff(int button, bool pressed, InputCompac
 {
   int elapsed = 0;
   for (int i = (int)Entry::__Count; --i >= 0; )
-    if ((mConfigurationBits & (1 << (int)i)) != 0)
+    if ((mConfigurationBits & (1 << i)) != 0)
       if (const InputEvent& config = mInputEvents[i]; config.Type() == InputEvent::EventType::MouseButton)
         if (config.Id() == button)
           elapsed = SetEntry(ConvertEntry((Entry)i), pressed, on, off);
@@ -632,7 +632,7 @@ int InputDevice::ConvertMouseWheelToOnOff(int wheel, int direction, InputCompact
   if (stop) direction >>= 1;
   int elapsed = 0;
   for (int i = (int)Entry::__Count; --i >= 0; )
-    if ((mConfigurationBits & (1 << (int)i)) != 0)
+    if ((mConfigurationBits & (1 << i)) != 0)
       if (const InputEvent& config = mInputEvents[i]; config.Type() == InputEvent::EventType::MouseWheel)
         if (config.Id() == wheel)
           if (config.Value() == direction)
