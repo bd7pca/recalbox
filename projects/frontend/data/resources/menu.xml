@@ -11,8 +11,8 @@
 		QUICK MENU TO CHOOSE BETWEEN KODI & NETPLAY LOBBY
 	-->
 	<menu id="ChooseKodiLobby" caption="KODI/NETPLAY">
-		<item id="RunKodi" caption="KODI MEDIA CENTER" help="Start kodi media player." if="feature.kodienabled" />
-		<item id="OpenLobby" caption="NETPLAY LOBBY" />
+		<item id="RunKodi" caption="KODI MEDIA CENTER" caption2="RUN" help="Start kodi media player." if="feature.kodienabled" />
+		<item id="OpenLobby" caption="NETPLAY LOBBY" caption2="OPEN" />
 	</menu>
 	<!--
 		EDIT NETPLAY PASSWORDS
@@ -40,7 +40,7 @@
 					<item id="DeviceNetworkAccess" caption="NETWORK ACCESS" help="Access to this storage through your window network."/>
 					<item id="DeviceFS" caption="FILE SYSTEM" help="FileSystem"/>
 					<item id="DeviceUsable" caption="COMPATIBLE WITH RECALBOX?" help="Show if this storage is compatible with recalbox"/>
-					<item id="DeviceInitialize" caption="INSTALL RECALBOX ROM FOLDERS" help="Create rom structure so that this storage will be used by Recalbox on next boots." grayedHelp="You cannot initialize this storage, because either it is already initialized or it is not compatible."/>
+					<item id="DeviceInitialize" caption="INSTALL RECALBOX ROM FOLDERS" caption2="INITIALIZE!" help="Create rom structure so that this storage will be used by Recalbox on next boots." grayedHelp="You cannot initialize this storage, because either it is already initialized or it is not compatible."/>
 				</menu>
 			</menu>
 			<item id="Language" caption="LANGUAGE" reboot="true" help="Select your language. A reboot is required to set this configuration active." />
@@ -53,10 +53,10 @@
 		<menu id="Update" icon="Updates" caption="UPDATES" help="Manage your recalbox updates. Select the update type. Activate update check.">
 			<item id="UpdateCheck" caption="CHECK UPDATES PERIODICALLY" help="Automatically check if an update is available. If so, it notifies you with a message." />
 			<item id="UpdateAvailable" caption="AVAILABLE UPDATE" help="Shows available update version." />
-			<item id="UpdateChangelog" caption="SHOW NEW VERSION CHANGELOG" help="Shows available update changelog." />
-			<item id="UpdateStart" caption="DOWNLOAD AND UPDATE MY RECALBOX" help="Check if an update is available, and start the update process." grayedHelp="No update available yet." />
+			<item id="UpdateChangelog" caption="SHOW NEW VERSION CHANGELOG" caption2="SHOW" help="Shows available update changelog." />
+			<item id="UpdateStart" caption="DOWNLOAD AND UPDATE MY RECALBOX" caption2="GO!" help="Check if an update is available, and start the update process." grayedHelp="No update available yet." />
 			<item id="UpdateType" caption="UPDATE TYPE" help="Select update type" />
-			<item id="UpdateCheckNow" caption="CHECK FOR UPDATE NOW" help="Check if an update is available, right now." />
+			<item id="UpdateCheckNow" caption="CHECK FOR UPDATE NOW" caption2="CHECK" help="Check if an update is available, right now." />
 		</menu>
     	<menu id="Controllers" icon="Controllers" caption="CONTROLLER SETTINGS" if="!menu.bartop" help="Add and configure all your controllers.">
     	</menu>
@@ -90,11 +90,11 @@
 			<item id="JammaAutoFire" caption="START+BTN 5SEC = AUTO FIRE" if="hardware.jamma" help="Set auto fire for a button by pressing START + a button for 5 seconds" />
 			<item id="JammaDualJoystick" caption="DUAL JOYSTICKS" if="hardware.jamma" help="Load the dual joystick configuration on compatible games !" />
 			<item id="JammaPinE27" caption="PIN E/27 AS GND" if="hardware.jamma" help="On some cabs, the pins E/27 of the JAMMA are the common ground for controls. Enable this option if you have this configuration." />
-			<item id="JammaReset" caption="RESET JAMMA CONFIGURATION" if="hardware.jamma" help="Reset all previous options to their default values" />
+			<item id="JammaReset" caption="RESET JAMMA CONFIGURATION" caption2="RESET" if="hardware.jamma" help="Reset all previous options to their default values" />
 			<header caption="EXPERIMENTAL" />
 			<item id="CrtReducedLantency" caption="REDUCED LATENCY (EXPERIMENTAL)" help="Configure emulators to reduce latency." />
 			<item id="CrtRunAhead" caption="RUN AHEAD (EXPERIMENTAL)" help="Use run ahead to reduce latency. Can have undesired effect on some emulators." />
-			<item id="CrtScreenCalibration" caption="SCREEN CALIBRATION (COMING SOON)" help="Calibrate horizontal geometry (experimental feature)" />
+			<item id="CrtScreenCalibration" caption="SCREEN CALIBRATION (COMING SOON)" caption2="CALIBRATE" help="Calibrate horizontal geometry (experimental feature)" />
     	</menu>
 		<!--
             USER INTERFACE
@@ -196,7 +196,7 @@
 			<item id="NetplayPort" caption="PORT" help="Local port other players will connect to when hosting a Netplay session." />
 			<item id="NetplayRelay" caption="NETPLAY MITM" help="Enable or disable connections throught relay servers." />
 			<menuref id="NetplayPasswords" caption="PREDEFINED PASSWORDS" help="List of predefined passwords to use to protect access to your Netplay sessions." />
-			<item id="HashRoms" caption="HASH ROMS" help="Add hash of roms in your gamelists to have more accurate results in Netplay." />
+			<item id="HashRoms" caption="HASH ROMS" caption2="RUN" help="Add hash of roms in your gamelists to have more accurate results in Netplay." />
 		</menu>
 		<!--
             ARCADE SETTINGS
@@ -277,15 +277,15 @@
 				<item id="KodiOnX" caption="START KODI WITH X BUTTON" help="Use the X button to start Kodi." />
 			</menu>
 			<menu id="UserScripts" caption="USER SCRIPTS" help="Run your own scripts in shell or python">
-				<item id="UserScript" caption="{0}" help="Run custom script {0}" />
+				<item id="UserScript" caption="{0}" caption2="RUN" help="Run custom script {0}" />
 			</menu>
 			<item id="WebManagerEnable" caption="ENABLE WEB MANAGER" help="Enable or disable the Recalbox Manager.\nThe Recalbox Manager is a web application available on http://recalbox , if you are on windows, http://recalbox.local , if you are on Linux or Mac, or directly with your recalbox IP : http://192.168.1.XX.\nYou can configure many options from within the manager, and even manage games, saves, and scrapes!" />
-			<item id="EmulatorsReset" caption="RESET EMULATOR SETTINGS" help="This option reset all emulator settings to their factory default. It does not affect any Recalbox setting." />
-			<item id="FactoryReset" caption="RESET TO FACTORY SETTINGS" help="WARNING! This option erase all recalbox and emulator configurations! Use it carefully!" />
+			<item id="EmulatorsReset" caption="RESET EMULATOR SETTINGS" caption2="RESET!" help="This option reset all emulator settings to their factory default. It does not affect any Recalbox setting." />
+			<item id="FactoryReset" caption="RESET TO FACTORY SETTINGS" caption2="RESET!" help="WARNING! This option erase all recalbox and emulator configurations! Use it carefully!" />
 			<header caption="HARDWARE" />
 			<menuref id="Crt" if="board.ispiboard" />
 			<item id="Case" if="!case" caption="CASE MANAGEMENT" help="If you installed a case on your Recalbox, you can install or uninstall it in this. Some cases are detected automatically and will also be reported here." />
-			<item id="BootloaderUpdate" if="board.ispi4board or board.ispi5board" caption="BOOTLOADER UPDATE" help="Update Pi4 / Pi400 or Pi5 bootloader if required." />
+			<item id="BootloaderUpdate" if="board.ispi4board or board.ispi5board" caption="BOOTLOADER UPDATE" caption2="UPDATE!" help="Update Pi4 / Pi400 or Pi5 bootloader if required." />
 			<item id="Overclock" caption="OVERCLOCK" help="Overclock your board to increase the performance.\nOverclock settings are tested and validated by the community. Keep in mind that overclocking your board can void your warranty." grayedHelp="Recalbox does not support overclocking for your board." />
     	</menu>
 		<!--
@@ -296,7 +296,7 @@
 			<item id="SoundMusicVolume" caption="MUSIC VOLUME" help="Set the volume of the music in the frontend" />
 			<item id="SoundAudioMode" caption="AUDIO MODE" help="Select sound to play. Musics, videos sound, both or none" />
 			<item id="SoundAudioOutput" caption="OUTPUT DEVICE" if="!menu.bartop" help="Select your output device. Only HDMI and JACK are supported." />
-			<item id="SoundBTPairing" caption="PAIR A BLUETOOTH AUDIO DEVICE" help="Pair a bluetooth audio device. Put your device in discovery mode before starting." />
+			<item id="SoundBTPairing" caption="PAIR A BLUETOOTH AUDIO DEVICE" caption2="CONNECT" help="Pair a bluetooth audio device. Put your device in discovery mode before starting." />
     	</menu>
 		<!--
             NETWORK SETTINGS
@@ -310,7 +310,7 @@
 			<item id="NetworkPickSSID" caption="SELECT SSID" help="Select an available SSID." />
 			<item id="NetworkSSID" caption="WIFI SSID" bootConf="true" help="SSID (WIFI Name) of your network." />
 			<item id="NetworkPassword" caption="WIFI KEY" bootConf="true" help="Private key of your WIFI network." />
-			<item id="NetworkWPS" caption="AUTOMATIC WPS CONNECTION" help="If your Internet box has a WPS system, activate it and then click here!" />
+			<item id="NetworkWPS" caption="AUTOMATIC WPS CONNECTION" caption2="CONNECT" help="If your Internet box has a WPS system, activate it and then click here!" />
     	</menu>
 		<!--
             SCRAPER
@@ -319,7 +319,7 @@
 			<item id="ScrapeFrom" caption="SCRAPE FROM" help="Select a server to scrape from. The SCREENSCRAPER server is recommended and is based on www.screenscraper.fr and scrapes game data in your language, if available." />
 			<item id="ScrapeFilter" caption="FILTER" help="Allows you to scrap only non-scraped games or to scrap all games." />
 			<item id="ScrapeSystems" caption="SYSTEMS" help="Allows you to choose which systems you would like to scrap." />
-			<item id="ScrapeRun" caption="SCRAPE NOW" help="Run the scraper! The operation may take a while, however you can make it a background task and keep using Recalbox." />
+			<item id="ScrapeRun" caption="SCRAPE NOW" caption2="RUN" help="Run the scraper! The operation may take a while, however you can make it a background task and keep using Recalbox." />
 			<header caption="PATRON OPTIONS" />
 			<item id="ScrapeAuto" caption="AUTOMATIC SCRAPING" if="state.ispatron" help="Sets if the auto scraper is available or not. Auto scrap allows you to scrap games just by moving on them in gamelists." />
 			<header caption="OPTIONS" />
@@ -336,10 +336,11 @@
 			<item id="ScrapeOptionUsername" caption="USERNAME" help="user name for the selected scraper" grayedHelp="Username not required for the selected scraper" />
 			<item id="ScrapeOptionPassword" caption="PASSWORD" help="password for the selected scraper" grayedHelp="Password not required for the selected scraper" />
 		</menu>
-    	<item id="CheckBios" icon="Bios" caption="BIOS CHECKING" if="!menu.bartop" help="Scan and check all your BIOS files and report everything in a comprehensive way." />
+    	<item id="CheckBios" icon="Bios" caption="BIOS CHECKING" caption2="CHECK" if="!menu.bartop" help="Scan and check all your BIOS files and report everything in a comprehensive way." />
     	<menu id="Download" icon="Download" caption="DOWNLOAD CONTENTS" if="!menu.bartop" help="Download various free games and free contents!">
+			<item id="DownloadGamePack" caption="Download games for {SYSTEM.NAME}" caption2="DOWNLOAD" help="Download a pack of free games, game demos and homebrew for {SYSTEM.NAME}" />
     	</menu>
-    	<item id="ShowLicense" icon="License" caption="OPEN-SOURCE LICENSE" help="Shows the Recalbox license." />
+    	<item id="ShowLicense" icon="License" caption="OPEN-SOURCE LICENSE" caption2="SHOW" help="Shows the Recalbox license." />
     	<menuref id="Quit" />
 	</menu>
 	<!--
@@ -362,18 +363,18 @@
 			<item id="MetadataAdult" caption="Adult" if="game.isgame" help="Defines this game as an adult game or not." />
 			<item id="MetadataRotation" caption="Rotation" if="game.isgame" help="Defines the screen rotation of the game for tate usage." />
 			<header caption="Scraping" />
-			<item id="MetadataScrape" caption="SCRAPE" help="Scrape this game and fill in all metadata at once!" />
+			<item id="MetadataScrape" caption="SCRAPE" caption2="RUN" help="Scrape this game and fill in all metadata at once!" />
 			<header caption="Statistics" />
 			<item id="MetastatPlaytime" caption="TIME PLAYED" if="game.isgame" help="Show the total time you played this game" />
 			<item id="MetastatPlaycount" caption="PLAY COUNT" if="game.isgame" help="Show the number of times you played this game" />
 			<item id="MetastatLastplayed" caption="LAST PLAYED" if="game.isgame" help="Show the last date/time you played this game" />
 		</menu>
-		<item id="DeleteGame" caption="DELETE GAME {GAME.NAME}" altCaptionIf="system.isscreenshots;DELETE THIS SCREENSHOT" if="game.isgame or game.isfolder" grayedif="game.isreadonly or game.isfolder" help="Delete game or screenshot physically on the storage. Allow keeping save, metadata and other related files individually." grayedHelp="You cannot delete this game because it is a pre-installed game or it is stored on a read-only device or it is a folder." />
+		<item id="DeleteGame" caption="DELETE GAME {GAME.NAME}" caption2="DELETE {ICON.WARNING}" altCaptionIf="system.isscreenshots;DELETE THIS SCREENSHOT" if="game.isgame or game.isfolder" grayedif="game.isreadonly or game.isfolder" help="Delete game or screenshot physically on the storage. Allow keeping save, metadata and other related files individually." grayedHelp="You cannot delete this game because it is a pre-installed game or it is stored on a read-only device or it is a folder." />
 		<item id="SetGameToBootOn" caption="BOOT ON THIS GAME" grayedif="!game.isgame or !feature.bootongame" help="This option allows you to select the current game to boot on it directly when you turn on your Recalbox. Don't forget to enable the boot on game option!" grayedHelp="Boot on game is not enabled. To set a game to boot on, enable the appropriate option first." />
-		<item id="RunSaveStates" caption="RUN SAVE STATE" grayedif="!game.isgame or !game.hassavestate" help="Select, restore and run game in the selected save state." grayedHelp="No save state have been detected for the current selected game, or the current selected item is not a game." />
-		<item id="DownloadSystemGames" caption="DOWNLOAD GAMES" if="system.hasdownloader" help="This option allows you to download games for the current system." />
+		<item id="RunSaveStates" caption="RUN SAVE STATE" caption2="SELECT" grayedif="!game.isgame or !game.hassavestate" help="Select, restore and run game in the selected save state." grayedHelp="No save state have been detected for the current selected game, or the current selected item is not a game." />
+		<item id="DownloadGamePack" caption="DOWNLOAD GAMES" if="system.hasdownloader" help="This option allows you to download games for the current system." />
 		<item id="JumpToLetter" caption="JUMP TO LETTER" help="Jump to the next games starting with the selected character." />
-		<item id="SearchInSystem" caption="SEARCH GAMES HERE" help="This option allows you to search games specifically in the current system only." />
+		<item id="SearchInSystem" caption="SEARCH GAMES HERE" caption2="SEARCH" help="This option allows you to search games specifically in the current system only." />
         <item id="SortGames" caption="SORT GAMES BY" grayedif="system.isselfsorted" help="Select the way the game list is sorted (alphabetically, by notation...)." grayedHelp="This list has a natural order and can't be sorted." />
 		<menuref id="Arcade" grayedif="!system.isarcade" />
 		<item id="DecorateGames" caption="DECORATIONS" help="Select what kind of information you want to see on the right of your gamelist: regions flags, players or game genre." />
@@ -381,7 +382,7 @@
 		<item id="FlattenFolders" caption="FLATTEN FOLDERS" grayedif="system.isalwaysflat" help="Switch between seeing the folders structure and seeing all games in a flatten top level." grayedHelp="This system is either always flattened or cannot be flattened!" />
 		<item id="ShowOnlyFavorites" caption="SHOW ONLY FAVORITES" grayedif="system.isfavorites" help="Switch between seing or not only the favorites games. To add a game in the favorite list, select the game and toggle its state using 'Y'." grayedHelp="You can't hide favorites in the Favorite system!" />
 		<item id="FavoriteFirst" caption="FAVORITES FIRST" grayedif="system.isfavorites or system.isarcade" help="Display favorites at the top of gamelists." grayedHelp="Favorites are always fist in the Favorite system!" />
-		<item id="UpdateGamelists" caption="UPDATE GAMES LISTS" grayedif="system.isvirtual" help="Updates the gamelists, if you added games since the last boot." grayedHelp="Virtual systems cannot be updated. Update real systems instead." />
+		<item id="UpdateGamelists" caption="UPDATE GAMES LISTS" caption2="UPDATE!" grayedif="system.isvirtual" help="Updates the gamelists, if you added games since the last boot." grayedHelp="Virtual systems cannot be updated. Update real systems instead." />
 		<menuref id="Main" if="!nomenu" />
 		<menuref id="Quit" if="!nomenu" />
 	</menu>
@@ -398,25 +399,25 @@
 			<item id="DeleteSelectGameMedia" caption="MEDIA FILES" grayedif="!game.hasmediafiles" help="Select media files (images, video, ...) that will be deleted along with game files." grayedHelp="There is no media file associated to this game" />
 			<item id="DeleteSelectFileExtra" caption="CONFIGURATION AND PATCH FILES" grayedif="!game.hasextrafiles" help="Select extra files to delete: configurations, overrides, patches, ..." grayedHelp="This is no extra file associated to this game" />
 			<item id="DeleteSelectFileSaves" caption="SAVE FILES" grayedif="!game.hassavefiles"  help="Select save games and save states of {GAME.NAME} to delete" grayedHelp="This is no save game nor save state for this game" />
-			<item id="DeleteGo" caption="DELETE SELECTED FILES" help="Delete all files selected below" />
-			<item id="DeleteCancel" caption="DON'T DELETE ANYTHING!" help="Cancel operation. Do not delete anything" />
+			<item id="DeleteGo" caption="DELETE SELECTED FILES" caption2="DELETE" help="Delete all files selected below" />
+			<item id="DeleteCancel" caption="DON'T DELETE ANYTHING!" caption2="CANCEL" help="Cancel operation. Do not delete anything" />
 		</menu>
 		<item id="DeleteGo" caption="DELETE ALL FILES" help="Delete all files listed below" />
-		<item id="DeleteCancel" caption="DON'T DELETE ANYTHING!" help="Cancel operation. Do not delete anything" />
+		<item id="DeleteCancel" caption="DON'T DELETE ANYTHING!" caption2="CANCEL" help="Cancel operation. Do not delete anything" />
 	</menu>
 	<!--
 		SOFTPATCHING (AT GAME LAUNCH)
 	-->
 	<menu id="SelectSoftpatch" caption="SOFTPATCHING {GAME.NAME}" >
-		<item id="SoftpatchingRunOriginal" caption="ORIGINAL GAME" help="Run the original, unpatched game" />
-		<item id="SoftpatchingRunPatched" caption="PATCHED GAME" help="Run the game, patched with the selected patch" />
+		<item id="SoftpatchingRunOriginal" caption="ORIGINAL GAME" caption2="RUN" help="Run the original, unpatched game" />
+		<item id="SoftpatchingRunPatched" caption="PATCHED GAME" caption2="RUN" help="Run the game, patched with the selected patch" />
 		<item id="SoftpatchingSelectPatch" caption="SELECT PATCH TO APPLY" help="Select the path to apply" />
 	</menu>
 	<!--
 		NETPLAY HOST MENU (INITIATE GAME)
 	-->
 	<menu id="NetplayHost" caption="INITIATE {GAME.NAME} NETPLAY GAME">
-		<item id="NetplayStart" caption="START GAME" help="Launch the game and wait for other player to join" />
+		<item id="NetplayStart" caption="START GAME" caption2="START" help="Launch the game and wait for other player to join" />
 		<item id="NetplaySelectPlayerPassword" caption="CHOOSE PLAYER PASSWORD" help="Select password other player will have to use to join the game" />
 		<item id="NetplaySelectViewerPassword" caption="CHOOSE VIEWER PASSWORD" help="Select password other player will have to use to watch the game" />
 		<item id="NetplayCancel" caption="BACK" help="Do not initiate this game." />
@@ -426,8 +427,8 @@
 		NETPLAY CLIENT MENU (JOIN GAME)
 	-->
 	<menu id="NetplayClient" caption="JOIN {GAME.NAME} NETPLAY GAME">
-		<item id="NetplayJoinAsPlayer" caption="JOIN AS PLAYER" help="Join the game as a player." />
-		<item id="NetplayJoinAsViewer" caption="JOIN AS PLAYER" help="Join the game as a viewer. You can watch the game, but not participate." />
+		<item id="NetplayJoinAsPlayer" caption="JOIN AS PLAYER" caption2="JOIN" help="Join the game as a player." />
+		<item id="NetplayJoinAsViewer" caption="JOIN AS PLAYER" caption2="WATCH" help="Join the game as a viewer. You can watch the game, but not participate." />
 		<item id="NetplayUsePassword" caption="USE PASSWORD" help="Use the selected password to join the game." />
 		<item id="NetplayCancel" caption="BACK" help="Do not join this game." />
 		<menuref id="NetplayPasswords" />

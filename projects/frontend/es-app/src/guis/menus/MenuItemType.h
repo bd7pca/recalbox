@@ -246,7 +246,6 @@ enum class MenuItemType
   SoundBTPairing,
   FlattenFolders,
   FavoriteFirst,
-  DownloadSystemGames,
   JumpToLetter,
   SearchInSystem,
   SortGames,
@@ -292,6 +291,7 @@ enum class MenuItemType
   NetplayJoinAsPlayer,
   NetplayJoinAsViewer,
   NetplayUsePassword,
+  DownloadGamePack,
 };
 
 class MenuConverters

@@ -167,7 +167,8 @@ class MenuBuilder : public Menu
     //! Rating item helper
     ItemRating* AddRating(const ItemDefinition& item, float rating, bool grayed, bool acceptDuplicates = false);
     //! Action item helper
-    ItemAction* AddAction(const ItemDefinition& item, const String& action, bool positive, bool grayed, bool acceptDuplicates = false);
+    ItemAction* AddAction(const ItemDefinition& item, bool positive, bool grayed, bool acceptDuplicates = false);
+    ItemAction* AddAction(const ItemDefinition& item, bool positive, bool grayed, const InheritableContext& itemContext, bool acceptDuplicates = false);
     //! Editor item helper
     ItemEditable* AddEditor(const ItemDefinition& item, const String& editTitle, const String& text, bool masked, bool grayed, bool acceptDuplicates = false);
     ItemEditable* AddEditor(const ItemDefinition& item, const String& text, bool masked, bool grayed, bool acceptDuplicates = false);

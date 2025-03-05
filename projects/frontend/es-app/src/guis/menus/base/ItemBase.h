@@ -195,6 +195,9 @@ class ItemBase : public IOverlay
     //! Fire callback
     virtual void Fire() = 0;
 
+    //! Replace parameters in the given string
+    ItemBase& ReplaceParameters(String& to);
+
     //! Instruct inherited items the label has changed
     virtual void LabelChanged() = 0;
 

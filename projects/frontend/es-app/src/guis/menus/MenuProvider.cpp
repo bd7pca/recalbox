@@ -24,7 +24,6 @@
 #include "MenuTools.h"
 #include "MenuPads.h"
 #include "MenuTate.h"
-#include "MenuDownloadContents.h"
 #include "guis/menus/modaltasks/MenuModalHashRom.h"
 #include "guis/menus/modaltasks/MenuModalTaskWps.h"
 #include "guis/menus/modaltasks/MenuModalTaskWifi.h"
@@ -164,7 +163,7 @@ void MenuProvider::DeserializeMenuRef(const String& parentId, std::vector<ItemDe
 void MenuProvider::DeserializeItem(const String& parentId, std::vector<ItemDefinition>& items, const XmlNode& item)
 {
   // Syntax check
-  static Array<const char*> properties { "id", "caption", "altCaptionIf", "help" , "grayedHelp", "if", "grayedif", "icon", "relaunch", "reboot", "bootConf" };
+  static Array<const char*> properties { "id", "caption", "caption2", "altCaptionIf", "help" , "grayedHelp", "if", "grayedif", "icon", "relaunch", "reboot", "bootConf" };
   CheckProperties(parentId, properties, item);
 
   // Get & check attributes
@@ -176,6 +175,7 @@ void MenuProvider::DeserializeItem(const String& parentId, std::vector<ItemDefin
   String caption = Xml::AttributeAsString(item, "caption", "<MISSING CAPTION>");
   if (caption.empty()) { LOG(LogFatal) << "[MenuProvider] Item missing caption in parent menu " << parentId << '.'; }
   String altCaptionIf = Xml::AttributeAsString(item, "altCaptionIf", "");
+  String caption2 = Xml::AttributeAsString(item, "caption2", "");
   String help = Xml::AttributeAsString(item, "help", "");
   String grayedHelp = Xml::AttributeAsString(item, "grayedHelp", "");
   String condition = Xml::AttributeAsString(item, "if", "");
@@ -187,7 +187,7 @@ void MenuProvider::DeserializeItem(const String& parentId, std::vector<ItemDefin
 
   // Store
   MenuThemeData::MenuIcons::Type icon = MenuThemeData::MenuIcons::IconFromString(iconName);
-  items.push_back(ItemDefinition(type, icon, caption, altCaptionIf, help, grayedHelp, condition, grayedCondition, relaunch, reboot, bootConf));
+  items.push_back(ItemDefinition(type, icon, caption, caption2, altCaptionIf, help, grayedHelp, condition, grayedCondition, relaunch, reboot, bootConf));
 }
 
 void MenuProvider::DeserializeHeader(const String& parentId, std::vector<ItemDefinition>& items, const XmlNode& header)
@@ -251,7 +251,7 @@ void MenuProvider::SubMenuSelected(const ItemSubMenu& item, int id)
   // ------- TEMP CODE BEGIN
   if (menuType == MenuContainerType::Controllers) { mWindow.pushGui(new MenuPads(mWindow)); return; }
   if (menuType == MenuContainerType::Tate       ) { mWindow.pushGui(new MenuTate(mWindow, mSystemManager)); return; }
-  if (menuType == MenuContainerType::Download   ) { mWindow.pushGui(new MenuDownloadContents(mWindow, mSystemManager)); return; }
+  //if (menuType == MenuContainerType::Download   ) { mWindow.pushGui(new MenuDownloadContents(mWindow, mSystemManager)); return; }
   // ------- TEMP CODE ENDS
 
   BuildMenu(menuType, item.Context(), &item);
@@ -262,12 +262,6 @@ bool MenuProvider::IsMenuUnselectable(MenuContainerType identifier)
   (void)identifier;
   return false;
 }
-
-/*
- * ================================================================================================================
- * SELECTOR ITEM GETTERS
- * ================================================================================================================
- */
 
 /*
  * ================================================================================================================
@@ -572,7 +566,6 @@ void MenuProvider::MenuActionTriggered(ItemAction& item, int id)
     case MenuItemType::CrtScreenCalibration: { RunScreenCalibration(); break; }
     case MenuItemType::SoundBTPairing: { MenuModalScanSoundBT::CreateScanSoundBT(mWindow); break; }
     case MenuItemType::SearchInSystem: { assert(item.Context().HasSystem() && "No system context"); mWindow.pushGui(new GuiSearch(mWindow, mSystemManager, item.Context().System())); break; }
-    case MenuItemType::DownloadSystemGames: { assert(item.Context().HasSystem() && "No system context"); mWindow.pushGui(new GuiDownloader(mWindow, *item.Context().System(), mSystemManager)); break; }
     case MenuItemType::RunSaveStates: { assert(item.Context().HasGame() && "No game context"); mWindow.pushGui(new GuiSaveStates(mWindow, mSystemManager, *item.Context().Game(), nullptr, true)); break; }
     case MenuItemType::DeleteGame:
     {
@@ -670,6 +663,12 @@ void MenuProvider::MenuActionTriggered(ItemAction& item, int id)
                             password, password, (MenuItemType) id == MenuItemType::NetplayJoinAsViewer);
         ViewController::Instance().Launch(lobbyGame.mGame, data, Vector3f(), !ViewController::Instance().IsInVirtualSystem());
       }
+      break;
+    }
+    case MenuItemType::DownloadGamePack:
+    {
+      assert(item.Context().HasSystem() && "No system context");
+      mWindow.pushGui(new GuiDownloader(mWindow, *item.Context().System(), mSystemManager));
       break;
     }
     default:

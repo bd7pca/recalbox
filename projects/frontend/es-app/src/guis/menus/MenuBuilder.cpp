@@ -301,6 +301,7 @@ bool MenuBuilder::AddCustomSubMenu(const ItemDefinition& subMenuItem)
                                         .ReplaceParameters(mProvider.SystemNameWithEmulator(system), false);
       return true;
     }
+    case MenuContainerType::Download:
     case MenuContainerType::Main:
     case MenuContainerType::SystemSettings:
     case MenuContainerType::StorageList:
@@ -326,7 +327,6 @@ bool MenuBuilder::AddCustomSubMenu(const ItemDefinition& subMenuItem)
     case MenuContainerType::Sound:
     case MenuContainerType::Network:
     case MenuContainerType::Scraper:
-    case MenuContainerType::Download:
     case MenuContainerType::Gamelist:
     case MenuContainerType::Quit:
     case MenuContainerType::ChooseKodiLobby:
@@ -387,14 +387,14 @@ void MenuBuilder::AddItem(const ItemDefinition& item)
     case MenuItemType::Shutdown: /* fallthrough to Restart */
     case MenuItemType::FastShutdown: /* fallthrough to Restart */
     case MenuItemType::Restart: { AddAction(item, "", true, defaultGrayed); break; }
-    case MenuItemType::RunKodi: { AddAction(item, "RUN", true, defaultGrayed); break; }
-    case MenuItemType::OpenLobby: { AddAction(item, "OPEN", true, defaultGrayed); break; }
+    case MenuItemType::RunKodi: { AddAction(item, true, defaultGrayed); break; }
+    case MenuItemType::OpenLobby: { AddAction(item, true, defaultGrayed); break; }
     case MenuItemType::EnableKodi: { AddSwitch(item, mConf.GetKodiEnabled(), defaultGrayed); break; }
     case MenuItemType::KodiResolution: { AddList<String>(item, mDataProvider.GetKodiResolutionsEntries(), !mConf.IsDefinedKodiVideoMode() ? String::Empty : mConf.GetKodiVideoMode(), String::Empty, defaultGrayed); break; }
     case MenuItemType::KodiOnStartup: { AddSwitch(item, mConf.GetKodiAtStartup(), defaultGrayed); break; }
     case MenuItemType::KodiOnX: { AddSwitch(item, mConf.GetKodiXButton(), defaultGrayed); break; }
-    case MenuItemType::CheckBios: { AddAction(item, "CHECK", true, defaultGrayed); break; }
-    case MenuItemType::ShowLicense: { AddAction(item, "SHOW", true, defaultGrayed); break; }
+    case MenuItemType::CheckBios: { AddAction(item, true, defaultGrayed); break; }
+    case MenuItemType::ShowLicense: { AddAction(item, true, defaultGrayed); break; }
     case MenuItemType::ScrapeFrom: { AddList<ScraperType>(item, mDataProvider.GetScrapersEntries(), mConf.GetScraperSource(), ScraperType::ScreenScraper, defaultGrayed); break; }
     case MenuItemType::ScrapeAuto: { AddSwitch(item, mConf.GetScraperAuto(), defaultGrayed); break; }
     case MenuItemType::ScrapeOptionNameFrom: { AddList<ScraperNameOptions>(item, mDataProvider.GetScraperNameOptionsEntries(), mConf.GetScraperNameOptions(), ScraperNameOptions::GetFromScraper, defaultGrayed); break; }
@@ -423,7 +423,7 @@ void MenuBuilder::AddItem(const ItemDefinition& item)
     }
       case MenuItemType::ScrapeFilter: { AddList<ScrapingMethod>(item, mDataProvider.GetScrapingMethods(), ScraperFactory::Instance().ScrapingMethod(), ScrapingMethod::AllIfNothingExists, defaultGrayed); break; }
     case MenuItemType::ScrapeSystems: { AddMultiList<SystemData*>(item, mDataProvider.GetScrapableSystemsEntries(), defaultGrayed); break; }
-    case MenuItemType::ScrapeRun: { AddAction(item, "RUN", true, defaultGrayed); break; }
+    case MenuItemType::ScrapeRun: { AddAction(item, true, defaultGrayed); break; }
     case MenuItemType::Rewind: { AddSwitch(item, mConf.GetGlobalRewind(), defaultGrayed); break; }
     case MenuItemType::SoftPatching: { AddList<RecalboxConf::SoftPatching>(item, mDataProvider.GetSoftpatchingEntries(), mConf.GetGlobalSoftpatching(), RecalboxConf::SoftPatching::Disable, defaultGrayed); break; }
     case MenuItemType::ShowSaveStates: { AddSwitch(item, mConf.GetGlobalShowSaveStateBeforeRun(), defaultGrayed); break; }
@@ -447,13 +447,13 @@ void MenuBuilder::AddItem(const ItemDefinition& item)
     case MenuItemType::NetplayNickname: { AddEditor(item, mConf.GetNetplayLogin(), false, defaultGrayed); break; }
     case MenuItemType::NetplayPort: { AddEditor(item, String(mConf.GetNetplayPort()), false, defaultGrayed); break; }
     case MenuItemType::NetplayRelay: { AddList<RecalboxConf::Relay>(item, mDataProvider.GetMitmEntries(), mConf.GetNetplayRelay(), RecalboxConf::Relay::None, defaultGrayed); break; }
-    case MenuItemType::HashRoms: { AddAction(item, "RUN", true, defaultGrayed); break; }
+    case MenuItemType::HashRoms: { AddAction(item, true, defaultGrayed); break; }
     case MenuItemType::UpdateCheck: { AddSwitch(item, mConf.GetUpdatesEnabled(), defaultGrayed); break; }
     case MenuItemType::UpdateAvailable: { AddText(item, Upgrade::Instance().PendingUpdate() ? _("YES").Append(" (").Append(Upgrade::Instance().NewVersion()).Append(')') : _("NO")); break; }
-    case MenuItemType::UpdateChangelog: { AddAction(item, "SHOW", true, !Upgrade::Instance().PendingUpdate()); break; }
-    case MenuItemType::UpdateStart: { AddAction(item, "GO!", true, !Upgrade::Instance().PendingUpdate()); break; }
+    case MenuItemType::UpdateChangelog: { AddAction(item, true, !Upgrade::Instance().PendingUpdate()); break; }
+    case MenuItemType::UpdateStart: { AddAction(item, true, !Upgrade::Instance().PendingUpdate()); break; }
     case MenuItemType::UpdateType: { if (isBeta || PatronInfo::Instance().IsPatron()) AddList<RecalboxConf::UpdateType>(item, mDataProvider.GetUpdateTypeEntries(), mConf.GetUpdateType(), RecalboxConf::UpdateType::Stable, defaultGrayed); break; }
-    case MenuItemType::UpdateCheckNow: { AddAction(item, _("CHECK"), true, defaultGrayed); break; }
+    case MenuItemType::UpdateCheckNow: { AddAction(item, true, defaultGrayed); break; }
     case MenuItemType::NetworkStatus: { AddTask(new MenuTaskRefreshConnection(*AddText(item, _("NOT CONNECTED")))); break; }
     case MenuItemType::NetworkIP: { AddTask(new MenuTaskRefreshIP(*AddText(item, _("UNAVAILABLE")))); break; }
     case MenuItemType::NetworkHostname: { AddEditor(item, mConf.GetHostname(), false, defaultGrayed); break; }
@@ -461,7 +461,7 @@ void MenuBuilder::AddItem(const ItemDefinition& item)
     case MenuItemType::NetworkPickSSID: { AddTask(new MenuTaskRefreshSSID(*AddList<String>(item, { { _("NO WIFI ACCESS POINT"), String::Empty } }, String::Empty, String::Empty, defaultGrayed))); break; }
     case MenuItemType::NetworkSSID: { AddEditor(item, mConf.GetWifiSSID(), false, defaultGrayed); break; }
     case MenuItemType::NetworkPassword: { AddEditor(item, mConf.GetWifiKey(), true, defaultGrayed); break; }
-    case MenuItemType::NetworkWPS: { AddAction(item, _("CONNECT"), true, defaultGrayed); break; }
+    case MenuItemType::NetworkWPS: { AddAction(item, true, defaultGrayed); break; }
     case MenuItemType::ShowOnlyLastVersions: { AddSwitch(item, mConf.GetShowOnlyLatestVersion(), defaultGrayed); break; }
     case MenuItemType::ShowOnlyFavorites: { AddSwitch(item, mConf.GetFavoritesOnly(), defaultGrayed); break; }
     case MenuItemType::ShowFavoriteFirst: { AddSwitch(item, mConf.GetFavoritesFirst(), defaultGrayed); break; }
@@ -496,7 +496,7 @@ void MenuBuilder::AddItem(const ItemDefinition& item)
     case MenuItemType::SwapValidateCancel: { AddSwitch(item, mConf.GetSwapValidateAndCancel(), defaultGrayed); break; }
     case MenuItemType::OSDClock: { AddSwitch(item, mConf.GetClock(), defaultGrayed); break; }
     case MenuItemType::DisplayByFilename: { AddSwitch(item, mConf.GetDisplayByFileName(), defaultGrayed); break; }
-    case MenuItemType::UpdateGamelists: { AddAction(item, _("UPDATE!"), true, defaultGrayed); break; }
+    case MenuItemType::UpdateGamelists: { AddAction(item, true, defaultGrayed); break; }
     case MenuItemType::HideSystems: { AddMultiList<SystemData*>(item, mDataProvider.GetHidableSystems(), defaultGrayed); break; }
     case MenuItemType::ArcadeEnhancedView: { AddSwitch(item, mConf.GetArcadeViewEnhanced(), defaultGrayed); break; }
     case MenuItemType::ArcadeFoldClones: { AddSwitch(item, mConf.GetArcadeViewFoldClones(), defaultGrayed); break; }
@@ -539,11 +539,11 @@ void MenuBuilder::AddItem(const ItemDefinition& item)
     case MenuItemType::DeviceInitialize:
     {
       bool alreadyInitialized = mProvider.SystemManager().HasRomStructure(Path(Context().Device()->MountPoint));
-      AddAction(item, _("INITIALIZE!"), true, !(Context().Device()->RecalboxCompatible() && !alreadyInitialized)); break;
+      AddAction(item, true, !(Context().Device()->RecalboxCompatible() && !alreadyInitialized)); break;
     }
     case MenuItemType::WebManagerEnable: { AddSwitch(item, mConf.GetSystemManagerEnabled(), defaultGrayed); break; }
-    case MenuItemType::FactoryReset: { AddAction(item, _("RESET!"), true, defaultGrayed); break; }
-    case MenuItemType::EmulatorsReset: { AddAction(item, _("RESET!"), true, defaultGrayed); break; }
+    case MenuItemType::FactoryReset: { AddAction(item, true, defaultGrayed); break; }
+    case MenuItemType::EmulatorsReset: { AddAction(item, true, defaultGrayed); break; }
     case MenuItemType::Overclock: { AddList<Overclocking::Overclock>(item, mDataProvider.GetOverclockEntries(), Board::Instance().GetOverclocking().GetCurrentOverclock(), Board::Instance().GetOverclocking().NoOverclock(), defaultGrayed); break; }
     case MenuItemType::PerSystemEmulator: { String emulatorAndCore; String defaultEmulatorAndCore; AddList(item, mDataProvider.GetEmulatorEntries(Context().System(), emulatorAndCore, defaultEmulatorAndCore), emulatorAndCore, defaultEmulatorAndCore, defaultGrayed); break; }
     case MenuItemType::PerSystemRatio: { AddList(item, mDataProvider.GetRatioEntries(), mConf.GetSystemRatio(*Context().System()), String::Empty, defaultGrayed); break; }
@@ -552,7 +552,7 @@ void MenuBuilder::AddItem(const ItemDefinition& item)
     case MenuItemType::PerSystemAutoLoadSave: { AddSwitch(item, mConf.GetSystemAutoSave(*Context().System()), defaultGrayed); break; }
     case MenuItemType::PerSystemShaderSet: { AddList(item, mDataProvider.GetShadersEntries(), mConf.GetSystemShaderSet(*Context().System()), String::Empty, defaultGrayed); break; }
     case MenuItemType::PerSystemShaders: { AddList(item, mDataProvider.GetShaderPresetsEntries(), mConf.GetSystemShaders(*Context().System()), String("none"), defaultGrayed); break; }
-    case MenuItemType::BootloaderUpdate: { AddAction(item, _("UPDATE!"), true, defaultGrayed); break; }
+    case MenuItemType::BootloaderUpdate: { AddAction(item, true, defaultGrayed); break; }
     case MenuItemType::CrtAdapter: { AddList<CrtAdapterType>(item, mDataProvider.GetDacEntries(), mResolver.HasRRGBD() ? CrtAdapterType::RGBDual : CrtConf::Instance().GetSystemCRT(), CrtAdapterType::None, defaultGrayed); break; }
     case MenuItemType::CrtMenuResolution: { AddList<String>(item, mDataProvider.GetEsResolutionEntries(), mCrtConf.GetSystemCRTResolution(), "0", defaultGrayed); break; }
     case MenuItemType::CrtScreenType:
@@ -588,10 +588,10 @@ void MenuBuilder::AddItem(const ItemDefinition& item)
     case MenuItemType::JammaAutoFire: { AddSwitch(item, mCrtConf.GetSystemCRTJammaAutoFire(), defaultGrayed); break; }
     case MenuItemType::JammaDualJoystick: { AddSwitch(item, mCrtConf.GetSystemCRTJammaDualJoysticks(), defaultGrayed); break; }
     case MenuItemType::JammaPinE27: { AddSwitch(item, mCrtConf.GetSystemCRTJammaButtonsOnJamma() != "6", defaultGrayed); break; }
-    case MenuItemType::JammaReset: { AddAction(item, _("RESET"), true, defaultGrayed); break; }
+    case MenuItemType::JammaReset: { AddAction(item, true, defaultGrayed); break; }
     case MenuItemType::CrtReducedLantency: { AddSwitch(item, mConf.GetGlobalReduceLatency(), defaultGrayed); break; }
     case MenuItemType::CrtRunAhead: { AddSwitch(item, mConf.GetGlobalRunAhead(), defaultGrayed); break; }
-    case MenuItemType::CrtScreenCalibration: { AddAction(item, _("CALIBRATE"), true, defaultGrayed); break; }
+    case MenuItemType::CrtScreenCalibration: { AddAction(item, true, defaultGrayed); break; }
     case MenuItemType::Case: { AddList<String>(item, mDataProvider.GetCasesEntries(), Case::CurrentCase().ShortName(), String::Empty, false); break; }
     case MenuItemType::UserScript:
     {
@@ -601,7 +601,7 @@ void MenuBuilder::AddItem(const ItemDefinition& item)
         if ((script.mAttribute & (ScriptAttributes::Synced | ScriptAttributes::ReportProgress)) != 0) name.Append(' ');
         if (hasFlag(script.mAttribute, ScriptAttributes::Synced)) name.AppendUTF8(0xF1AF);
         if (hasFlag(script.mAttribute, ScriptAttributes::ReportProgress)) name.AppendUTF8(0xF1AE);
-        AddAction(item, _("RUN"), true, defaultGrayed)->ReplaceParameters(name, true).MergeContext(InheritableContext(&script));
+        AddAction(item, true, defaultGrayed)->ReplaceParameters(name, true).MergeContext(InheritableContext(&script));
       }
       break;
     }
@@ -609,18 +609,17 @@ void MenuBuilder::AddItem(const ItemDefinition& item)
     case MenuItemType::SoundMusicVolume: { AddTask(new MenuTaskSynchronizeVolumes(*AddSlider(item, 0.f, 100.f, 1.f, 80.f, (float)AudioController::Instance().GetMusicVolume(), "%", defaultGrayed), MenuTaskSynchronizeVolumes::VolumeType::Music)); break; }
     case MenuItemType::SoundAudioMode: { AddList<AudioMode>(item, mDataProvider.GetAudioModeEntries(), mConf.GetAudioMode(), AudioMode::MusicsXorVideosSound, defaultGrayed); break; }
     case MenuItemType::SoundAudioOutput: { AddTask(new MenuTaskRefreshAudioOutputs(*AddList<String>(item, mDataProvider.GetAudioOutputEntries(), AudioController::Instance().GetActivePlaybackName(), String::Empty, defaultGrayed))); break; }
-    case MenuItemType::SoundBTPairing: { AddAction(item, _("CONNECT"), true, defaultGrayed); break; }
+    case MenuItemType::SoundBTPairing: { AddAction(item, true, defaultGrayed); break; }
     case MenuItemType::FlattenFolders: { AddSwitch(item, mConf.GetSystemFlatFolders(*Context().System()), defaultGrayed); break; }
     case MenuItemType::FavoriteFirst: { AddSwitch(item, mConf.GetFavoritesFirst(), defaultGrayed); break; }
-    case MenuItemType::DownloadSystemGames: { AddAction(item, _("DOWNLOAD"), true, defaultGrayed); break; }
     case MenuItemType::JumpToLetter: { AddList<String::Unicode>(item, mDataProvider.GetLetterEntries(Context().System()), String::UpperUnicode(Context().Game()->Name().ReadFirstUTF8()), 0, defaultGrayed); break; }
-    case MenuItemType::SearchInSystem: { AddAction(item, _("SEARCH"), true, defaultGrayed); break; }
+    case MenuItemType::SearchInSystem: { AddAction(item, true, defaultGrayed); break; }
     case MenuItemType::SortGames: { AddList<FileSorts::Sorts>(item, mDataProvider.GetSortEntries(*Context().System()), mConf.GetSystemSort(*Context().System()), FileSorts::Sorts::FileNameAscending, defaultGrayed); break; }
     case MenuItemType::DecorateGames: { AddMultiList<RecalboxConf::GamelistDecoration>(item, mDataProvider.GetDecorationEntries(*Context().System()), defaultGrayed); break; }
     case MenuItemType::HighlightRegion: { AddList<Regions::GameRegions>(item, mDataProvider.GetRegionEntries(*Context().System()), Regions::Clamp(mConf.GetSystemRegionFilter(*Context().System())), Regions::GameRegions::Unknown, defaultGrayed); break; }
-    case MenuItemType::RunSaveStates: { AddAction(item, _("SELECT"), true, defaultGrayed); break; }
+    case MenuItemType::RunSaveStates: { AddAction(item, true, defaultGrayed); break; }
     case MenuItemType::SetGameToBootOn: { AddSwitch(item, Context().Game()->RomPath().ToString() == mConf.GetAutorunGamePath(), defaultGrayed); break; }
-    case MenuItemType::DeleteGame: { AddAction(item, _("DELETE").Append(" \uf1ca "), true, defaultGrayed); break; }
+    case MenuItemType::DeleteGame: { AddAction(item, true, defaultGrayed); break; }
     case MenuItemType::MetadataSetEmulator: { String emulatorAndCore; AddList<String>(item, mDataProvider.GetEmulatorEntries(*Context().Game(), emulatorAndCore), emulatorAndCore, emulatorAndCore, defaultGrayed); break; }
     case MenuItemType::MetadataSoftpatching: { AddList<Path>(item, mDataProvider.GetPatchEntries(*Context().Game()), Context().Game()->Metadata().LastPatch(), Path("original"), defaultGrayed); break; }
     case MenuItemType::MetadataRatio: { AddList<String>(item, mDataProvider.GetRatioEntries(), Context().Game()->Metadata().Ratio(), "auto", defaultGrayed); break; }
@@ -632,7 +631,7 @@ void MenuBuilder::AddItem(const ItemDefinition& item)
     case MenuItemType::MetadataHidden: { AddSwitch(item, Context().Game()->Metadata().Hidden(), defaultGrayed); break; }
     case MenuItemType::MetadataAdult: { AddSwitch(item, Context().Game()->Metadata().Adult(), defaultGrayed); break; }
     case MenuItemType::MetadataRotation: { AddSwitch(item, Context().Game()->Metadata().Rotation() != RotationType::None, defaultGrayed); break; }
-    case MenuItemType::MetadataScrape: { AddAction(item, _("RUN"), true, defaultGrayed); break; }
+    case MenuItemType::MetadataScrape: { AddAction(item, true, defaultGrayed); break; }
     case MenuItemType::MetastatPlaytime:
     {
       int seconds = Context().Game()->Metadata().TotalPlayTime();
@@ -663,11 +662,11 @@ void MenuBuilder::AddItem(const ItemDefinition& item)
     case MenuItemType::DeleteSelectGameMedia: { AddMultiList<Path>(item, mDataProvider.GetMediaFilesToDelete(*Context().Game()), defaultGrayed, false, true); break; }
     case MenuItemType::DeleteSelectFileExtra: { AddMultiList<Path>(item, mDataProvider.GetExtraFilesToDelete(*Context().Game()), defaultGrayed, false, true); break; }
     case MenuItemType::DeleteSelectFileSaves: { AddMultiList<Path>(item, mDataProvider.GetSaveFilesToDelete(*Context().Game()), defaultGrayed, false, true); break; }
-    case MenuItemType::DeleteGo: { AddAction(item, "DELETE", true, defaultGrayed); break; }
-    case MenuItemType::DeleteCancel: { AddAction(item, "CANCEL", false, defaultGrayed); break; }
+    case MenuItemType::DeleteGo: { AddAction(item, true, defaultGrayed); break; }
+    case MenuItemType::DeleteCancel: { AddAction(item, false, defaultGrayed); break; }
     case MenuItemType::EnableFavorites: { AddSwitch(item, mConf.GetEnableEditFavorites(), defaultGrayed); break; }
-    case MenuItemType::SoftpatchingRunOriginal: { AddAction(item, _("RUN"), true, defaultGrayed); break; }
-    case MenuItemType::SoftpatchingRunPatched: { AddAction(item, _("RUN"), true, defaultGrayed); break; }
+    case MenuItemType::SoftpatchingRunOriginal: { AddAction(item, true, defaultGrayed); break; }
+    case MenuItemType::SoftpatchingRunPatched: { AddAction(item, true, defaultGrayed); break; }
     case MenuItemType::SoftpatchingSelectPatch: { AddList<Path>(item, mDataProvider.GetPatchesEntries(*Context().Game()), Context().Game()->Metadata().LastPatch(), Path::Empty, defaultGrayed); break; }
     case MenuItemType::NetplayPassword:
     {
@@ -675,13 +674,25 @@ void MenuBuilder::AddItem(const ItemDefinition& item)
         AddEditor(item, ({ String pwd = mConf.GetNetplayPasswords(i); pwd.empty() ? DefaultPasswords::sDefaultPassword[i] : pwd; }), false, defaultGrayed, true)->MergeContext(InheritableContext(i));
       break;
     }
-    case MenuItemType::NetplayStart: { AddAction(item, "START", true, defaultGrayed); break; }
+    case MenuItemType::NetplayStart: { AddAction(item, true, defaultGrayed); break; }
     case MenuItemType::NetplaySelectPlayerPassword: { AddList<int>(item, mDataProvider.GetNetplayPasswords(), mConf.GetNetplayPasswordLastForPlayer(), -1, defaultGrayed); break; }
     case MenuItemType::NetplaySelectViewerPassword: { AddList<int>(item, mDataProvider.GetNetplayPasswords(), mConf.GetNetplayPasswordLastForViewer(), -1, defaultGrayed); break; }
-    case MenuItemType::NetplayCancel: { AddAction(item, "CANCEL", false, defaultGrayed); break; }
-    case MenuItemType::NetplayJoinAsPlayer: { AddAction(item, "JOIN", true, defaultGrayed); break; }
-    case MenuItemType::NetplayJoinAsViewer: { AddAction(item, "WATCH", true, defaultGrayed); break; }
+    case MenuItemType::NetplayCancel: { AddAction(item, false, defaultGrayed); break; }
+    case MenuItemType::NetplayJoinAsPlayer: { AddAction(item, true, defaultGrayed); break; }
+    case MenuItemType::NetplayJoinAsViewer: { AddAction(item, true, defaultGrayed); break; }
     case MenuItemType::NetplayUsePassword: { AddList<int>(item, mDataProvider.GetNetplayPasswords(), mConf.GetNetplayPasswordClient(), -1, defaultGrayed); break; }
+    case MenuItemType::DownloadGamePack:
+    {
+      // From a menu w/ global system context, add only once system
+      if (Context().HasSystem())
+        AddAction(item, true, defaultGrayed, false);
+      // Otherwise, add every single system with a downloader
+      else
+        for(SystemData* system : mProvider.SystemManager().AllSystems())
+          if (system->Descriptor().HasDownloader())
+            AddAction(item, true, defaultGrayed, InheritableContext(system), true);
+      break;
+    }
     case MenuItemType::_Error_:
     default: { LOG(LogFatal) << "[MenuProvider] Cannot create menu item: " << MenuConverters::ItemToString(item.Type()); break; }
   }
@@ -722,14 +733,19 @@ ItemBar* MenuBuilder::AddBar(const ItemDefinition& item, const String& text, flo
   return object;
 }
 
-ItemAction* MenuBuilder::AddAction(const ItemDefinition& item, const String& action, bool positive, bool grayed, bool acceptDuplicates)
+ItemAction* MenuBuilder::AddAction(const ItemDefinition& item, bool positive, bool grayed, const InheritableContext& itemContext, bool acceptDuplicates)
 {
   CheckDuplicate(item, acceptDuplicates);
-  ItemAction* object = Menu::AddAction(item.Icon(), item.Caption(this), _S(action), (int)item.Type(), positive, &mProvider, item.Help(), grayed, item.UnselectableHelp());
-  object->MergeContext(Context()).ReplaceParameters();
+  ItemAction* object = Menu::AddAction(item.Icon(), item.Caption(this), item.Caption2(), (int)item.Type(), positive, &mProvider, item.Help(), grayed, item.UnselectableHelp());
+  object->MergeContext(Context()).MergeContext(itemContext).ReplaceParameters();
   mItemsLinks[object] = &item;
   if (!acceptDuplicates) mItemsTypes[item.Type()] = object;
   return object;
+}
+
+ItemAction* MenuBuilder::AddAction(const ItemDefinition& item, bool positive, bool grayed, bool acceptDuplicates)
+{
+  return AddAction(item, positive, grayed, InheritableContext(), acceptDuplicates);
 }
 
 ItemSwitch* MenuBuilder::AddSwitch(const ItemDefinition& item, bool state, bool grayed, bool acceptDuplicates)

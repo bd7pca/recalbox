@@ -22,6 +22,7 @@ class ItemDefinition
 
   private:
     const String mCaption;                //!< Item/SubMenu/Header caption
+    const String mCaption2;               //!< Menu extra caption
     const String mCaptionIf;              //!< Conditional override captions
     const String mHelp;                   //!< Item/SubMenu regular help
     const String mUnselectableHelp;       //!< Item/SubMenu unselectable help
@@ -60,8 +61,9 @@ class ItemDefinition
      * @param unselectableHelp Help string when the item is grayed
      * @param condition Dynamic condition for the item to appear in the menu
      */
-    ItemDefinition(const MenuItemType itemType, MenuThemeData::MenuIcons::Type icon, const String& caption, const String& altCaptionIf, const String& help, const String& unselectableHelp, const String& condition, const String& grayedcondition, bool relaunch, bool reboot, bool bootConf)
+    ItemDefinition(const MenuItemType itemType, MenuThemeData::MenuIcons::Type icon, const String& caption, const String& caption2, const String& altCaptionIf, const String& help, const String& unselectableHelp, const String& condition, const String& grayedcondition, bool relaunch, bool reboot, bool bootConf)
       : mCaption(caption)
+      , mCaption2(caption2)
       , mCaptionIf(altCaptionIf)
       , mHelp(help)
       , mUnselectableHelp(unselectableHelp)
@@ -119,6 +121,7 @@ class ItemDefinition
     [[nodiscard]] bool Relaunch() const { return mRelaunch; }
     [[nodiscard]] bool BootConf() const { return mBootConf; }
     [[nodiscard]] const String& RawCaption() const { return mCaption; }
+    [[nodiscard]] String Caption2() const { return _S(mCaption2); }
     [[nodiscard]] String Caption(SimpleExpressionEvaluator::IIdentifierEvaluator* evaluator) const
     {
       if (!mCaptionIf.empty())
@@ -144,7 +147,7 @@ struct MenuDefinition
   const String mHelp;                                 //!< Item/SubMenu regular help
   const String mUnselectableHelp;                     //!< Item/SubMenu unselectable help
   const String mCondition;                            //!< Dynamic condition
-  const String mGrayedCondition;                            //!< Dynamic grayed condition
+  const String mGrayedCondition;                      //!< Dynamic grayed condition
   const enum class Footer { Recalbox, Game } mFooter; //!< Footer type
   MenuThemeData::MenuIcons::Type mIcon;               //!< Icon
   const MenuContainerType mType;                      //!< Menu type

@@ -247,7 +247,6 @@ static const HashMap<String, MenuItemType> sStringToItemType
   { "SoundBTPairing",               MenuItemType::SoundBTPairing },
   { "FlattenFolders",               MenuItemType::FlattenFolders },
   { "FavoriteFirst",                MenuItemType::FavoriteFirst },
-  { "DownloadSystemGames",          MenuItemType::DownloadSystemGames },
   { "JumpToLetter",                 MenuItemType::JumpToLetter },
   { "SearchInSystem",               MenuItemType::SearchInSystem },
   { "SortGames",                    MenuItemType::SortGames },
@@ -293,6 +292,7 @@ static const HashMap<String, MenuItemType> sStringToItemType
   { "NetplayJoinAsPlayer",          MenuItemType::NetplayJoinAsPlayer },
   { "NetplayJoinAsViewer",          MenuItemType::NetplayJoinAsViewer },
   { "NetplayUsePassword",           MenuItemType::NetplayUsePassword },
+  { "DownloadGamePack",             MenuItemType::DownloadGamePack },
 };
 
 MenuItemType MenuConverters::ItemFromString(const String& type)
