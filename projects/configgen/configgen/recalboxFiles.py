@@ -29,6 +29,7 @@ recalboxBins =\
     'corsixth'    : '/usr/bin/corsix-th',
     'daphne'      : '/usr/bin/hypseus',
     'dolphin'     : '/usr/bin/dolphin-emu-nogui',
+    'dolphin-qt'  : '/usr/bin/dolphin-emu',
     'dosbox'      : '/usr/bin/dosbox',
     'duckstation' : '/usr/bin/duckstation',
     'fba2x'       : '/usr/bin/fba2x',

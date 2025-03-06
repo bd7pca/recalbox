@@ -25,6 +25,10 @@ def getGenerator(emulator):
         module = __import__("configgen.generators.dolphin.dolphinGenerator", fromlist=["DolphinGenerator"])
         generatorClass = getattr(module, "DolphinGenerator")
         return generatorClass()
+    elif emulator == "dolphin-qt":
+        module = __import__("configgen.generators.dolphin.dolphinGenerator", fromlist=["DolphinGenerator"])
+        generatorClass = getattr(module, "DolphinGenerator")
+        return generatorClass()
     elif emulator == "ppsspp":
         module = __import__("configgen.generators.ppsspp.ppssppGenerator", fromlist=["PPSSPPGenerator"])
         generatorClass = getattr(module, "PPSSPPGenerator")
