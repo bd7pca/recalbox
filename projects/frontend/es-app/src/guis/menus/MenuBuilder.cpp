@@ -16,6 +16,7 @@
 #include "guis/menus/tasks/MenuTaskSynchronizeVolumes.h"
 #include "systems/DownloaderManager.h"
 #include "netplay/DefaultPasswords.h"
+#include "utils/SectionFile.h"
 #include <guis/menus/base/ItemText.h>
 #include <guis/menus/base/ItemSelector.h>
 #include <guis/menus/base/ItemSlider.h>
@@ -216,8 +217,19 @@ void MenuBuilder::BuildMenuItems()
   mItemsLinks.clear();
   ClearTasks();
 
+  BuildMenuItemsFrom(mDefinition);
+
+  if (Count() == 0)
+    Menu::AddText("EMPTY MENU", "CHECK MENU.XML!");
+  else
+    for(IMenuBackgroundTask* task : mTasks)
+      task->TaskStart();
+}
+
+void MenuBuilder::BuildMenuItemsFrom(const MenuDefinition& menuDefinition)
+{
   // Create items
-  for(const ItemDefinition& item : mDefinition.mItems)
+  for(const ItemDefinition& item : menuDefinition.mItems)
   {
     // Add item
     switch (item.Category())
@@ -229,20 +241,26 @@ void MenuBuilder::BuildMenuItems()
         // Custom create?
         if (!AddCustomSubMenu(item))
         {
-          ItemSubMenu* submenu = (item.Icon() != MenuThemeData::MenuIcons::Type::Unknown) ?
-                                 Menu::AddSubMenu(item.Caption(this), item.Icon(), (int)item.MenuType(), &mProvider, item.Help(), mProvider.IsMenuUnselectable(item.MenuType()), item.UnselectableHelp()) :
-                                 Menu::AddSubMenu(item.Caption(this), (int)item.MenuType(), &mProvider, item.Help(), mProvider.IsMenuUnselectable(item.MenuType()), item.UnselectableHelp());
-          // Merge context
-          submenu->MergeContext(Context()).ReplaceParameters();
+          if (item.MenuInclude())
+          {
+            if (!item.RawCaption().empty()) AddHeader(item.Caption(this));
+            BuildMenuItemsFrom(mProvider.GetMenuDefinition(item.MenuType()));
+          }
+          else
+          {
+            ItemSubMenu* submenu = (item.Icon() != MenuThemeData::MenuIcons::Type::Unknown) ?
+                                   Menu::AddSubMenu(item.Caption(this), item.Icon(), (int) item.MenuType(), &mProvider, item.Help(), mProvider.IsMenuUnselectable(item.MenuType()), item.UnselectableHelp()) :
+                                   Menu::AddSubMenu(item.Caption(this), (int) item.MenuType(), &mProvider, item.Help(),mProvider.IsMenuUnselectable(item.MenuType()), item.UnselectableHelp());
+            // Merge context
+            submenu->MergeContext(Context()).ReplaceParameters();
+          }
         }
         break;
       }
       case ItemDefinition::ItemCategory::Item:
       {
         // Condition?
-        if (item.HasCondition())
-          if (!SimpleExpressionEvaluator(*this).Evaluate(item.Condition()))
-            break;
+        if (item.HasCondition()) if (!SimpleExpressionEvaluator(*this).Evaluate(item.Condition())) break;
         AddItem(item);
         break;
       }
@@ -251,16 +269,15 @@ void MenuBuilder::BuildMenuItems()
         AddHeader(item.Caption(this));
         break;
       }
+      case ItemDefinition::ItemCategory::Setting:
+      {
+        AddSetting(item);
+        break;
+      }
       default:
       { LOG(LogFatal) << "[MenuProvider] Unknown menu item !"; }
     }
   }
-
-  if (Count() == 0)
-    Menu::AddText("EMPTY MENU", "CHECK MENU.XML!");
-  else
-    for(IMenuBackgroundTask* task : mTasks)
-      task->TaskStart();
 }
 
 void MenuBuilder::MenuItemShow(ItemBase& item)
@@ -337,10 +354,133 @@ bool MenuBuilder::AddCustomSubMenu(const ItemDefinition& subMenuItem)
     case MenuContainerType::SelectSoftpatch:
     case MenuContainerType::NetplayHost:
     case MenuContainerType::NetplayClient:
+    case MenuContainerType::EmulatorSpecificSettings:
       break;
     case MenuContainerType::_Error_: { LOG(LogFatal) << "[MenuBuilder] Pretty impossible to see this error :)"; }
   }
   return false;
+}
+
+void MenuBuilder::AddSetting(const ItemDefinition& item)
+{
+  assert(Context().HasSystem() && "Settings need system context !");
+
+  // Check emulator/core
+  const SystemData& system = *Context().System();
+  const EmulatorList& list = system.Descriptor().EmulatorTree();
+  bool belongsToSystem = false;
+  for(int e = list.Count(); --e >= 0; )
+    if (list.EmulatorAt(e).Name() == item.SettingEmulator())
+      if (list.EmulatorAt(e).HasCore(item.SettingCore()))
+      {
+        belongsToSystem = true;
+        break;
+      }
+  if (!belongsToSystem) return;
+
+  // Try to read value
+  String value;
+  if (item.SettingTargetFile().Exists())
+    switch(item.SettingFileType())
+    {
+      case ItemDefinition::FileType::SectionIni:
+      {
+        SectionFile f(item.SettingTargetFile(), true);
+        String section;
+        String key;
+        if (item.SettingKey().Extract('/', section, key, true)) value = f.AsString(section, key);
+        else value = f.AsString(key);
+        break;
+      }
+      case ItemDefinition::FileType::SimpleIni:
+      {
+        IniFile f(item.SettingTargetFile(), "MenuBuilder", true, false);
+        value = f.AsString(item.SettingKey());
+        break;
+      }
+      case ItemDefinition::FileType::Unknown:
+      default: { LOG(LogFatal) << "[MenuBuilder] Abnormal ItemDefinition::FileType::Unknown file type or unprocessed type found."; break; }
+    }
+  if (value.empty()) value = item.SettingDefault();
+
+  switch(item.SettingValueProps())
+  {
+    case ItemDefinition::SettingProps::Singlequoted: value.Trim('\''); break;
+    case ItemDefinition::SettingProps::DoubleQuoted: value.Trim('"'); break;
+    case ItemDefinition::SettingProps::None:
+    case ItemDefinition::SettingProps::Uppercase:
+    case ItemDefinition::SettingProps::Lowercase:
+    default: break;
+  }
+
+  // Get default grayed state
+  bool defaultGrayed = false;
+  if (item.HasGrayedCondition())
+    if (SimpleExpressionEvaluator(*this).Evaluate(item.GrayedCondition()))
+      defaultGrayed = true;
+
+  // Create menu item
+  switch(item.SettingValueType())
+  {
+    case ItemDefinition::SettingType::List:
+    {
+      String subItemValue;
+      String subItemDisplay;
+      SelectorEntry<String>::List subItems;
+      for(const String& subItem : item.SettingValues().Split('|', true))
+        if (subItem.Extract(':', subItemValue, subItemDisplay, true))
+          subItems.push_back({ subItemDisplay, subItemValue });
+        else
+          subItems.push_back({ subItem, subItem });
+      AddList<String>(item, subItems, value, item.SettingDefault(), defaultGrayed, true)->MergeContext(InheritableContext(&item.SettingDef()));;
+      break;
+    }
+    case ItemDefinition::SettingType::NumericBoolean:
+    {
+      AddSwitch(item, value == "1", defaultGrayed, true)->MergeContext(InheritableContext(&item.SettingDef()));
+      break;
+    }
+    case ItemDefinition::SettingType::TrueFalseBoolean:
+    {
+      AddSwitch(item, value.LowerCase() == "true", defaultGrayed, true)->MergeContext(InheritableContext(&item.SettingDef()));;
+      break;
+    }
+    case ItemDefinition::SettingType::YesNoBoolean:
+    {
+      AddSwitch(item, value.LowerCase() == "yes", defaultGrayed, true)->MergeContext(InheritableContext(&item.SettingDef()));;
+      break;
+    }
+    case ItemDefinition::SettingType::CustomBoolean:
+    {
+      String yes;
+      String no;
+      if (!item.SettingValues().Extract(':', yes, no, true)) { LOG(LogWarning) << "[MenuBuilder] Abnormal values for custom boolean setting: " << value; return; }
+      AddSwitch(item, value.LowerCase() == yes, defaultGrayed, true)->MergeContext(InheritableContext(&item.SettingDef()));;
+      break;
+    }
+    case ItemDefinition::SettingType::Range:
+    {
+      String::List limits = item.SettingValues().Split(':');
+      if (limits.size() < 2 or limits.size() > 4) { LOG(LogWarning) << "[MenuBuilder] Abnormal values for Range setting: " << value; return; }
+      float minRange = 0;
+      float maxRange = 1;
+      float step = 1;
+      String unit;
+      if (!limits[0].TryAsFloat(minRange)) { LOG(LogWarning) << "[MenuBuilder] Abnormal values for Range setting: " << value; return; }
+      if (!limits[1].TryAsFloat(maxRange)) { LOG(LogWarning) << "[MenuBuilder] Abnormal values for Range setting: " << value; return; }
+      if (limits.size() > 2)
+        if (!limits[2].TryAsFloat(step)) { LOG(LogWarning) << "[MenuBuilder] Abnormal values for Range setting: " << value; return; }
+      if (limits.size() > 3)
+      {
+        unit = limits[3];
+        if (unit.StartsWith('+')) { unit.TrimLeft('+'); value.Remove(unit); }
+      }
+      AddSlider(item, minRange, maxRange, step, item.SettingDefault().AsFloat(), value.Trim().AsFloat(), unit, defaultGrayed, true)->MergeContext(InheritableContext(&item.SettingDef()));;
+      break;
+    }
+    case ItemDefinition::SettingType::Unknown:
+    default: { LOG(LogFatal) << "[MenuBuilder] Abnormal ItemDefinition::SettingType::Unknown type or unprocessed type found."; break; }
+  }
 }
 
 void MenuBuilder::AddItem(const ItemDefinition& item)
@@ -693,6 +833,7 @@ void MenuBuilder::AddItem(const ItemDefinition& item)
             AddAction(item, true, defaultGrayed, InheritableContext(system), true);
       break;
     }
+    case MenuItemType::_Settings_:
     case MenuItemType::_Error_:
     default: { LOG(LogFatal) << "[MenuProvider] Cannot create menu item: " << MenuConverters::ItemToString(item.Type()); break; }
   }

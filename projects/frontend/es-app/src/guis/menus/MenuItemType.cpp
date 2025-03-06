@@ -48,7 +48,9 @@ MenuContainerType MenuConverters::MenuFromString(const String& type)
     { "NetplayPasswords",            MenuContainerType::NetplayPasswords },
     { "NetplayHost",                 MenuContainerType::NetplayHost },
     { "NetplayClient",               MenuContainerType::NetplayClient },
+    { "EmulatorSpecificSettings",    MenuContainerType::EmulatorSpecificSettings },
   };
+  if (type == "auto") { static int autoInc =0xFFFF; return (MenuContainerType)(++autoInc); }
   if (MenuContainerType* t = sStringToMenuType.try_get(type); t != nullptr) return *t;
   { LOG(LogFatal) << "[MenuProvider] Unknown menu ID " << type; }
   __builtin_unreachable();
@@ -309,3 +311,4 @@ String MenuConverters::ItemToString(MenuItemType type)
       return kv.first;
   return "Unknown";
 }
+

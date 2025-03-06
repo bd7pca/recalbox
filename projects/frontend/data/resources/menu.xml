@@ -1,5 +1,23 @@
 <menus>
 	<!--
+		EMULATOR SPECIFIC SETTINGS
+	-->
+	<menu id="EmulatorSpecificSettings">
+		<menu id="auto" caption="Libretro HatariB Settings" include="true">
+			<setting caption="Machine Type" core="libretro:hatari" file="$configs/retroarch/cores/retroarch-core-options.cfg" fileType="ini" key="hatari_machine" type="list" props="d" values="0:ST|1:Mega ST|2:STE|3:Mega STE|4:TT|5:Falcon" default="0" help="Choose the machine model to emulate. STE is a good choice for most games." />
+			<setting caption="Memory Size" core="libretro:hatari" file="$configs/retroarch/cores/retroarch-core-options.cfg" fileType="ini" key="hatari_memory" type="list" props="d" values="256:256 KB|512:512 KB|1024:1 MB|2048:2 MB|2560:2.5 MB|4096:4 MB|8192:8 MB|10240:10 MB|14336:14 MB" default="1024" help="Select the amount of memory. 1 MB is enough for gaming." />
+			<setting caption="Fast Floppy" core="libretro:hatari" file="$configs/retroarch/cores/retroarch-core-options.cfg" fileType="ini" key="hatari_fast_floppy" type="nbool" props="d" default="0" help="Set ON to accelerate the floppy disc emulation. May cause some games to fail !" />
+		</menu>
+		<menu id="auto" caption="Libretro Fuse Settings" include="true">
+			<setting caption="Machine Type" core="libretro:fuse" file="$configs/retroarch/cores/retroarch-core-options.cfg" fileType="ini" key="fuse_machine" type="list" props="d" values="Spectrum 48K|Spectrum 48K (NTSC)|Spectrum 128K|Spectrum +2|Spectrum +2A|Spectrum +3|Spectrum +3e|Spectrum SE|Timex TC2048|Timex TC2068|Timex TS2068|Spectrum 16K|Pentagon 128K|Pentagon 512K|Pentagon 1024|Scorpion 256K" default="Spectrum 128K" help="Choose the Sinclair machine (or clone) to emulate. The original Spectrum 128k is a good way to start." />
+			<setting caption="Fast Tape" core="libretro:fuse" file="$configs/retroarch/cores/retroarch-core-options.cfg" fileType="ini" key="fuse_fast_load" type="cbool" props="d" values="enabled:disabled" default="enabled" help="Set ON to accelerate the tape emulation. May cause some games to fail !" />
+		</menu>
+		<menu id="auto" caption="Libretro PX68K Settings" include="true">
+			<setting caption="Model/CPU Speed" core="libretro:px68k" file="$configs/retroarch/cores/retroarch-core-options.cfg" fileType="ini" key="px68k_cpuspeed" type="list" props="d" values="10Mhz:Models 1987-1990 @ 10Mhz(Original,ACE,PRO I&amp;II,EXPERT &amp; SUPER)|16Mhz:Models 1991-1992 @ 16Mhz (XVI &amp; Compact)|25Mhz:Models 1993 @ 25Mhz|33Mhz:Overclocked machine @ 33Mhz|66Mhz:Overclocked machine @ 66Mhz|100Mhz:Overclocked machine @ 100Mhz" default="10Mhz" help="Choose the CPU frequency to emulate. 10Mhz is the basic machine and will work for most of the games." />
+			<setting caption="Memory Size (in MB)" core="libretro:px68k" file="$configs/retroarch/cores/retroarch-core-options.cfg" fileType="ini" key="px68k_ramsize" type="range" props="d" values="1:12:1:+MB" default="2" help="Choose the amount of memory available. Most of the games will work with 2MB but some games may require 4MB." />
+		</menu>
+	</menu>
+	<!--
 		QUIT MENU
 	-->
 	<menu id="Quit" icon="Quit" caption="QUIT" help="Shows the quit menu to reboot or shutdown Recalbox.">
@@ -265,6 +283,7 @@
 					<item id="PerSystemAutoLoadSave" caption="AUTO SAVE/LOAD" help="Auto save the state when you quit a game, and auto load last saved state when you start a game." />
 					<item id="PerSystemShaderSet" caption="SHADERS SET" if="!hardware.crt" help="Shaders are like filters for the game rendering. You can select a shader set here, which is a collection of shaders selected for each system. You can also change the shader within the game with HOTKEY + L2 or HOTKEY + R2." />
 					<item id="PerSystemShaders" caption="SHADERS" if="!hardware.crt" help="Shaders are like filters for the game rendering. You can select a raw shader file here. This setting may be overloaded by shaderset if not definied to 'none'." />
+					<menuref id="EmulatorSpecificSettings" include="true"/>
 				</menu>
 			</menu>
 			<!--
