@@ -6,7 +6,7 @@
 //
 #pragma once
 
-#include <utils/Strings.h>
+#include <utils/String.h>
 
 class ISectionFileSpy
 {

@@ -17,26 +17,89 @@ class ItemDefinition
     {
       Item,
       SubMenu,
-      Header
+      Header,
+      Setting,
     };
 
-  private:
-    const String mCaption;                //!< Item/SubMenu/Header caption
-    const String mCaption2;               //!< Menu extra caption
-    const String mCaptionIf;              //!< Conditional override captions
-    const String mHelp;                   //!< Item/SubMenu regular help
-    const String mUnselectableHelp;       //!< Item/SubMenu unselectable help
-    const String mCondition;              //!< Dynamic condition
-    const String mGrayedCondition;        //!< Dynamic grayed condition
-    MenuThemeData::MenuIcons::Type mIcon; //!< Icon
-    const ItemCategory mType;             //!< Type
-    const MenuItemType mItemType;         //!< Item type
-    const MenuContainerType mMenuType;    //!< Submenu identifier
-    bool mReboot;                         //!< Must reboot on item change ?
-    bool mRelaunch;                       //!< Must relaunch on item change ?
-    bool mBootConf;                       //!< Changing this item requires to backup the conf in /boot ?
+    enum class SettingType
+    {
+      Unknown,
+      List,
+      NumericBoolean,
+      TrueFalseBoolean,
+      YesNoBoolean,
+      CustomBoolean,
+      Range,
+    };
 
-  public:
+    enum class SettingProps
+    {
+      None         = 0,
+      Singlequoted = 1,
+      DoubleQuoted = 2,
+      Uppercase    = 4,
+      Lowercase    = 8,
+    };
+
+    enum class FileType
+    {
+      Unknown,
+      SimpleIni,
+      SectionIni,
+    };
+
+    // Settings
+    struct SettingDefinition
+    {
+      String mEmulator;            //!< Emulator name
+      String mCore;                //!< Core name
+      const Path mTargetFile;      //!< Target settings file
+      const String mKey;           //!< Key to access in settings file
+      const String mValues;        //!< Possible values (if applicable)
+      const String mDefault;       //!< Default value if key or file do not exist
+      FileType mFileType;          //!< Target settings file type
+      SettingType mType;           //!< key/value type
+      SettingProps mProps;         //!< value properties
+
+      // Default constructor
+      SettingDefinition() : mFileType(FileType::Unknown), mType(SettingType::Unknown), mProps(SettingProps::None) {}
+
+      // Setting constructor
+      SettingDefinition(const String& core, const Path& file, FileType fileType, const String& key, SettingType settingType, SettingProps props, const String& values, const String& defaultValue)
+        : mTargetFile(file)
+        , mKey(key)
+        , mValues(values)
+        , mDefault(defaultValue)
+        , mFileType(fileType)
+        , mType(settingType)
+        , mProps(props)
+      {
+        if (!core.Extract(':', mEmulator, mCore, true))
+          mEmulator = mCore = core;
+      }
+    };
+
+    /*!
+     * @brief Convert file type from string to enum
+     * @param typeString Stringized filez type
+     * @return File type
+     */
+    static FileType FileTypeFromString(const String& typeString);
+
+    /*!
+     * @brief Convert setting type from string to enum
+     * @param typeString Stringized Setting type
+     * @return Setting type
+     */
+    static SettingType SettingTypeFromString(const String& settingTypeString);
+
+    /*!
+     * @brief Convert setting properties from string to enum
+     * @param properties Stringized properties
+     * @return Properties
+     */
+    static SettingProps SettingPropsFromString(const String& properties);
+
     /*!
      * @brief Header constructor
      * @param caption header caption
@@ -50,6 +113,7 @@ class ItemDefinition
       , mReboot(false)
       , mRelaunch(false)
       , mBootConf(false)
+      , mInclude(false)
     {}
 
     /*!
@@ -76,18 +140,19 @@ class ItemDefinition
       , mReboot(reboot)
       , mRelaunch(relaunch)
       , mBootConf(bootConf)
+      , mInclude(bootConf)
     {}
 
     /*!
      * @brief Submenu constructor
      * @param menu Menu identifier
-     * @param icon Icon name- empty fo rno icon
+     * @param icon Icon name - empty for no icon
      * @param caption Menu caption
      * @param help Regular help string
      * @param unselectableHelp Help string when the item is grayed
      * @param condition Dynamic condition for the submenu to appear in the menu
      */
-    ItemDefinition(const MenuContainerType& menu, MenuThemeData::MenuIcons::Type icon, const String& caption, const String& altCaptionIf, const String& help, const String& unselectableHelp, const String& condition, const String& grayedcondition)
+    ItemDefinition(const MenuContainerType& menu, MenuThemeData::MenuIcons::Type icon, const String& caption, const String& altCaptionIf, const String& help, const String& unselectableHelp, const String& condition, const String& grayedcondition, bool include)
       : mCaption(caption)
       , mCaptionIf(altCaptionIf)
       , mHelp(help)
@@ -101,7 +166,38 @@ class ItemDefinition
       , mReboot(false)
       , mRelaunch(false)
       , mBootConf(false)
+      , mInclude(include)
     {}
+
+    /*!
+     * @brief Setting constructor
+     * @param caption Menu caption
+     * @param help Regular help string
+     * @param core emulator:core
+     * @param file setting file path
+     * @param fileType file type
+     * @param key configuration key
+     * @param settingType configuration type
+     * @param values configuration possible values if applicable
+     * @param defaultValue configuration default value if the value does not exist in the file
+     */
+    ItemDefinition(const String& caption, const String& help, const String& grayedHelp, const String& condition, const String& grayedCondition, const String& core, const Path& file, FileType fileType, const String& key, SettingType settingType, SettingProps settingProps, const String& values, const String& defaultValue)
+      : mCaption(caption)
+      , mHelp(help)
+      , mUnselectableHelp(grayedHelp)
+      , mCondition(condition)
+      , mGrayedCondition(grayedCondition)
+      , mIcon(MenuThemeData::MenuIcons::Type::Unknown)
+      , mType(ItemCategory::Setting)
+      , mItemType(MenuItemType::_Settings_)
+      , mMenuType(MenuContainerType::_Error_)
+      , mReboot(false)
+      , mRelaunch(false)
+      , mBootConf(false)
+      , mInclude(false)
+      , mSetting(core, file, fileType, key, settingType, settingProps, values, defaultValue)
+    {
+    }
 
     /*
      * Accessors
@@ -112,9 +208,10 @@ class ItemDefinition
     [[nodiscard]] String Help() const { return _S(mHelp); }
     [[nodiscard]] String UnselectableHelp() const { return _S(mUnselectableHelp); }
     [[nodiscard]] MenuContainerType MenuType() const { return mMenuType; }
-    [[nodiscard]] String Condition() const { return mCondition; }
+    [[nodiscard]] bool MenuInclude() const { return mInclude; }
+    [[nodiscard]] const String& Condition() const { return mCondition; }
     [[nodiscard]] bool HasCondition() const { return !mCondition.empty(); }
-    [[nodiscard]] String GrayedCondition() const { return mGrayedCondition; }
+    [[nodiscard]] const String& GrayedCondition() const { return mGrayedCondition; }
     [[nodiscard]] bool HasGrayedCondition() const { return !mGrayedCondition.empty(); }
     [[nodiscard]] MenuThemeData::MenuIcons::Type Icon() const { return mIcon; }
     [[nodiscard]] bool Reboot() const { return mReboot; }
@@ -136,6 +233,37 @@ class ItemDefinition
       // No previous condition was true, take the caption
       return _S(mCaption);
     }
+
+    [[nodiscard]] const String& SettingEmulator() const { return mSetting.mEmulator; }
+    [[nodiscard]] const String& SettingCore() const { return mSetting.mCore; }
+    [[nodiscard]] const Path& SettingTargetFile() const { return mSetting.mTargetFile; }
+    [[nodiscard]] const String& SettingKey() const { return mSetting.mKey; }
+    [[nodiscard]] const String& SettingValues() const { return mSetting.mValues; }
+    [[nodiscard]] const String& SettingDefault() const { return mSetting.mDefault; }
+    [[nodiscard]] FileType SettingFileType() const { return mSetting.mFileType; }
+    [[nodiscard]] SettingType SettingValueType() const { return mSetting.mType; }
+    [[nodiscard]] SettingProps SettingValueProps() const { return mSetting.mProps; }
+
+    [[nodiscard]] const SettingDefinition& SettingDef() const { return mSetting; }
+
+  private:
+    // Menu items
+    const String mCaption;                //!< Item/SubMenu/Header/setting caption
+    const String mCaption2;               //!< Menu extra caption
+    const String mCaptionIf;              //!< Conditional override captions
+    const String mHelp;                   //!< Item/SubMenu regular help
+    const String mUnselectableHelp;       //!< Item/SubMenu unselectable help
+    const String mCondition;              //!< Dynamic condition
+    const String mGrayedCondition;        //!< Dynamic grayed condition
+    MenuThemeData::MenuIcons::Type mIcon; //!< Icon
+    const ItemCategory mType;             //!< Type
+    const MenuItemType mItemType;         //!< Item type
+    const MenuContainerType mMenuType;    //!< Submenu identifier
+    const bool mReboot;                   //!< Must reboot on item change ?
+    const bool mRelaunch;                 //!< Must relaunch on item change ?
+    const bool mBootConf;                 //!< Changing this item requires to backup the conf in /boot ?
+    const bool mInclude;                  //!< Include menu ? Valid only w/ sublenu item
+    SettingDefinition mSetting;           //!< Settings
 };
 
 // Single menu structure
@@ -152,9 +280,10 @@ struct MenuDefinition
   MenuThemeData::MenuIcons::Type mIcon;               //!< Icon
   const MenuContainerType mType;                      //!< Menu type
   const bool mAnimated;                               //!< Menu animation ?
+  const bool mInclude;                                //!< Include menu ?
 
   MenuDefinition(MenuContainerType type, MenuThemeData::MenuIcons::Type icon, const String& caption, const String& altCaptionIf, Footer footer, std::vector<ItemDefinition>&& items,
-                 const String& help, const String& unselectableHelp, const String& condition, const String& grayedcondition, bool animated)
+                 const String& help, const String& unselectableHelp, const String& condition, const String& grayedcondition, bool animated, bool include)
     : mItems(items)
     , mCaption(caption)
     , mCaptionIf(altCaptionIf)
@@ -166,6 +295,8 @@ struct MenuDefinition
     , mIcon(icon)
     , mType(type)
     , mAnimated(animated)
+    , mInclude(include)
   {}
 };
 
+DEFINE_BITFLAG_ENUM(ItemDefinition::SettingProps, int)

@@ -50,6 +50,12 @@ class MenuBuilder : public Menu
     void BuildMenuItems() final;
 
     /*!
+     * @brief Build menu from the given menu definition w/o clearing current menu
+     * allowing to include other menus
+     */
+    void BuildMenuItemsFrom(const MenuDefinition& menu);
+
+    /*!
      * @brief Request menu refresh to reflect item changes
      */
     void RequestMenuRefresh() { RequestRebuildMenu(-1); }
@@ -88,7 +94,7 @@ class MenuBuilder : public Menu
     //! Global resolver
     IGlobalVariableResolver& mResolver;
     //!< Definition
-    const MenuDefinition mDefinition;
+    const MenuDefinition& mDefinition;
 
     //! Background tasks
     Array<IMenuBackgroundTask*> mTasks;
@@ -142,6 +148,9 @@ class MenuBuilder : public Menu
 
     //! Add given item according to its type
     void AddItem(const ItemDefinition& item);
+
+    //! Add given setting according to its type
+    void AddSetting(const ItemDefinition& item);
 
     /*!
      * @brief Add custom submenu(s)

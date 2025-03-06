@@ -6,6 +6,8 @@
 //
 #pragma once
 
+class ItemSlider;
+
 class ISliderChanged
 {
   public:
@@ -17,5 +19,5 @@ class ISliderChanged
      * @param id Component id
      * @param value New value
      */
-    virtual void MenuSliderMoved(int id, float value) = 0;
+    virtual void MenuSliderMoved(ItemSlider& item, int id, float value) = 0;
 };

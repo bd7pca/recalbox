@@ -2147,8 +2147,9 @@ class String : public std::string
      */
     String& Remove(const String& s)
     {
-      for(int pos = 0; (pos = (int)find(s, pos)) != (int)std::string::npos; )
-        erase(pos, s.length());
+      if (!s.empty())
+        for(int pos = 0; (pos = (int)find(s, pos)) != (int)std::string::npos; )
+          erase(pos, s.length());
       return *this;
     }
 

@@ -50,12 +50,15 @@ enum class MenuContainerType
   NetplayHost,
   NetplayClient,
   PinballSettings,
+  EmulatorSpecificSettings,
 };
 
 enum class MenuItemType
 {
   // Special error type
   _Error_,
+  // Special type for settings
+  _Settings_,
   // Regular type
   RecalboxVersion,
   UsedShare,

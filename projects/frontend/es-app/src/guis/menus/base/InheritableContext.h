@@ -4,6 +4,7 @@
 #pragma once
 
 #include "hardware/devices/storage/StorageDevices.h"
+#include <guis/menus/MenuDefinition.h>
 
 //! Forward declarations
 class SystemData;
@@ -23,6 +24,7 @@ class InheritableContext
       , mScript(nullptr)
       , mSoftpatching(nullptr)
       , mLobbyGame(nullptr)
+      , mSetting(nullptr)
       , mIndex(0)
     {
       Merge(source);
@@ -38,6 +40,7 @@ class InheritableContext
       , mScript(nullptr)
       , mSoftpatching(nullptr)
       , mLobbyGame(nullptr)
+      , mSetting(nullptr)
       , mIndex(index)
     {}
 
@@ -49,6 +52,7 @@ class InheritableContext
       , mScript(nullptr)
       , mSoftpatching(nullptr)
       , mLobbyGame(nullptr)
+      , mSetting(nullptr)
       , mIndex(index)
     {}
 
@@ -60,6 +64,7 @@ class InheritableContext
       , mScript(nullptr)
       , mSoftpatching(nullptr)
       , mLobbyGame(nullptr)
+      , mSetting(nullptr)
       , mIndex(index)
     {}
 
@@ -71,6 +76,7 @@ class InheritableContext
       , mScript(nullptr)
       , mSoftpatching(nullptr)
       , mLobbyGame(nullptr)
+      , mSetting(nullptr)
       , mIndex(index)
     {}
 
@@ -82,6 +88,7 @@ class InheritableContext
       , mScript(script)
       , mSoftpatching(nullptr)
       , mLobbyGame(nullptr)
+      , mSetting(nullptr)
       , mIndex(index)
     {}
 
@@ -93,6 +100,7 @@ class InheritableContext
       , mScript(nullptr)
       , mSoftpatching(interface)
       , mLobbyGame(nullptr)
+      , mSetting(nullptr)
       , mIndex(index)
     {}
 
@@ -104,6 +112,19 @@ class InheritableContext
       , mScript(nullptr)
       , mSoftpatching(nullptr)
       , mLobbyGame(lobbyGame)
+      , mSetting(nullptr)
+      , mIndex(index)
+    {}
+
+    //! Setting
+    explicit InheritableContext(const ItemDefinition::SettingDefinition* setting, int index = 0)
+      : mSystemData(nullptr)
+      , mGameData(nullptr)
+      , mDevice(nullptr)
+      , mScript(nullptr)
+      , mSoftpatching(nullptr)
+      , mLobbyGame(nullptr)
+      , mSetting(setting)
       , mIndex(index)
     {}
 
@@ -121,6 +142,7 @@ class InheritableContext
       if (source.mScript != nullptr) mScript = source.mScript;
       if (source.mSoftpatching != nullptr) mSoftpatching = source.mSoftpatching;
       if (source.mLobbyGame != nullptr) mLobbyGame = source.mLobbyGame;
+      if (source.mSetting != nullptr) mSetting = source.mSetting;
       return *this;
     }
 
@@ -146,6 +168,8 @@ class InheritableContext
     [[nodiscard]] bool HasSoftpatching() const { return mSoftpatching != nullptr; }
     //! Has lobby game
     [[nodiscard]] bool HasLobbyGame() const { return mLobbyGame != nullptr; }
+    //! Has Setting
+    [[nodiscard]] bool HasSetting() const { return mSetting != nullptr; }
 
     //! Get system
     [[nodiscard]] int Index() const { return mIndex; }
@@ -161,6 +185,8 @@ class InheritableContext
     [[nodiscard]] ISoftPatchingNotifier* Softpatching() const { return mSoftpatching; }
     //! Get lobby game
     [[nodiscard]] LobbyGame* GameLobby() const { return mLobbyGame; }
+    //! Get setting
+    [[nodiscard]] const ItemDefinition::SettingDefinition* Setting() const { return mSetting; }
 
   private:
     //! System
@@ -175,6 +201,8 @@ class InheritableContext
     ISoftPatchingNotifier* mSoftpatching;
     //! Lobby
     LobbyGame* mLobbyGame;
+    //! Menu settings
+    const ItemDefinition::SettingDefinition* mSetting;
 
     //! Free index
     int mIndex;

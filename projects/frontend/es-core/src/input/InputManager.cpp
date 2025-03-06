@@ -344,6 +344,16 @@ InputCompactEvent InputManager::ManageKeyEvent(const SDL_KeyboardEvent& key, boo
         if (mShortcutInterface != nullptr) mShortcutInterface->ShortcutTriggered(IKeyboardShortcut::Shortcut::Refresh);
         return { InputCompactEvent::Entry::Nothing, InputCompactEvent::Entry::Nothing, 0, mKeyboard, event };
       }
+      case SDLK_F7:
+      {
+        if (mShortcutInterface != nullptr) mShortcutInterface->ShortcutTriggered(IKeyboardShortcut::Shortcut::MenuReload);
+        return { InputCompactEvent::Entry::Nothing, InputCompactEvent::Entry::Nothing, 0, mKeyboard, event };
+      }
+      case SDLK_F8:
+      {
+        if (mShortcutInterface != nullptr) mShortcutInterface->ShortcutTriggered(IKeyboardShortcut::Shortcut::MenuTemplate);
+        return { InputCompactEvent::Entry::Nothing, InputCompactEvent::Entry::Nothing, 0, mKeyboard, event };
+      }
       default: break;
     }
   }
