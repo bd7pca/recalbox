@@ -673,7 +673,7 @@ class LibretroGenerator(Generator):
         if core == "px68k":
             # Open configuration
             import os.path
-            x68kconfig = os.path.join(recalboxFiles.BIOS, "keropi/config")
+            x68kconfig = os.path.join(recalboxFiles.CONF, "x68000/px68k.ini")
             from configgen.settings.iniSettings import IniSettings
             settings = IniSettings(x68kconfig, False)
             # HDD or floppy disk?
