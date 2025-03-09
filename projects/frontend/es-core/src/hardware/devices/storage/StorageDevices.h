@@ -8,9 +8,10 @@
 
 #include <utils/String.h>
 #include "utils/Sizes.h"
+#include "utils/IniFile.h"
 #include <hardware/devices/mount/MountDevice.h>
 
-class StorageDevices
+class StorageDevices : public StaticLifeCycleControler<StorageDevices>
 {
   private:
     //! Size info
@@ -58,6 +59,7 @@ class StorageDevices
         , Size(0)
         , Free(0)
         , Current(false)
+        , ReadOnly(true)
       {}
 
       // Constructor
@@ -100,7 +102,7 @@ class StorageDevices
         return result;
       }
 
-      DeviceMount ToDeviceMount() const { return DeviceMount(Path(DevicePath), Path(MountPoint), DisplayableShortName(), FileSystem, ReadOnly ? "ro" : ""); }
+      [[nodiscard]] DeviceMount ToDeviceMount() const { return DeviceMount(Path(DevicePath), Path(MountPoint), DisplayableShortName(), FileSystem, ReadOnly ? "ro" : ""); }
 
       bool operator ==(const Device& right) const { return UUID == right.UUID; }
 
@@ -114,9 +116,6 @@ class StorageDevices
 
       [[nodiscard]] bool IsNTFS() const { return FileSystem == "ntfs"; }
     };
-
-    //! Constructor
-    StorageDevices();
 
     /*!
      * @brief Get storage device list
@@ -141,6 +140,12 @@ class StorageDevices
      * @return Device selected as share device
      */
     String GetShareDevice();
+
+    //! Refresh devices
+    StorageDevices& Refresh() { Initialize(); return *this; }
+
+    //! Constructor
+    StorageDevices();
 
   private:
     //! Share device key
