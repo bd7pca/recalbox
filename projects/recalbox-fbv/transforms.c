@@ -18,7 +18,15 @@
 */
 
 #include <stdlib.h>
+#include <string.h>
 #include <assert.h>
+
+typedef struct {
+  unsigned char r;
+  unsigned char g;
+  unsigned char b;
+} PIXEL;
+
 
 unsigned char* simple_resize(unsigned char* orgin, int ox, int oy, int dx, int dy)
 {
@@ -63,6 +71,44 @@ unsigned char* simple_resize(unsigned char* orgin, int ox, int oy, int dx, int d
     }
   }
   return (cr);
+}
+
+unsigned char* simple_rotate(unsigned char* image, int cols, int rows, int rotate)
+{
+  PIXEL* tmp_buffer;
+  PIXEL* origin = (PIXEL*)image;
+  PIXEL*o, *n;
+  int j = 0;
+  tmp_buffer = malloc(rows*cols*3);
+  if (tmp_buffer) {
+    for(int row=0; row < rows; row++) {
+      for(int col=0; col < cols; col++) {
+        o = origin+row*cols+col;
+        switch(rotate) {
+          case 0:
+            n = (tmp_buffer) + row*cols +col;
+            break;
+          case 1:
+            n = (tmp_buffer)+(col*rows) + (rows-row-1);
+            break;
+          case 2:
+            n = (tmp_buffer) + ((rows*cols)-1) - j;
+            j++;
+            break;
+          case 3:
+            n = (tmp_buffer) + (rows+row+1) + (col*rows);
+            j++;
+            break;
+        }
+        *n = *o;
+      }
+    }
+    memcpy(origin, tmp_buffer, rows*cols*3);
+    free(tmp_buffer);
+  }else {
+    return(NULL);
+  }
+  return (unsigned char*)origin;
 }
 
 unsigned char* alpha_resize(unsigned char* alpha, int ox, int oy, int dx, int dy)
