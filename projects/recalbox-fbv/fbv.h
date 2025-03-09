@@ -59,3 +59,4 @@ unsigned char * alpha_resize(unsigned char * alpha,int ox,int oy,int dx,int dy);
 unsigned char * color_average_resize(unsigned char * orgin,int ox,int oy,int dx,int dy);
 unsigned char * rotate(unsigned char *i, int ox, int oy, int rot);
 unsigned char * alpha_rotate(unsigned char *i, int ox, int oy, int rot);
+unsigned char * simple_rotate(unsigned char* origin, int rows, int cols, int rotate);
