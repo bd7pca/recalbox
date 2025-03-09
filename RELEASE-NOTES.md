@@ -17,6 +17,7 @@ as release notes for end user on a Recalbox upgrade.
 - Add Baolian Spinner support
 - Add DIY Spinner (Arduino) support
 - Add Recalbox Card Reader Support
+- Add Steam Deck LCD & OLED Support
 
 ### News
 - Add Theme Manager ! Install, uninstall & update themes from our online theme repository

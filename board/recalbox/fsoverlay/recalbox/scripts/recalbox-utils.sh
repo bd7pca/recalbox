@@ -41,22 +41,9 @@ doesBoardSupportExternalShare() {
   return 0
 }
 
-# Returns path to directory containing best resolution images
-# for current screen resolution
+# Returns path to directory containing images resources
 getInstallUpgradeImagePath() {
-  local MODEL
-  if [ "$(getArchName)" = "odroidgo2" ]; then
-    MODEL=$(tr '\0' '\n' </sys/firmware/devicetree/base/model)
-    case $MODEL in
-      *RG351P) echo "/recalbox/system/resources/320x480" ;;
-      *RG351V) echo "/recalbox/system/resources/640x480" ;;
-      *ODROID-GO2) echo "/recalbox/system/resources/320x480" ;;
-      *ODROID-GO3) echo "/recalbox/system/resources/480x854" ;;
-      *)           echo "/recalbox/system/resources" ;;
-    esac
-  else
-    echo "/recalbox/system/resources"
-  fi
+  echo "/recalbox/system/resources"
 }
 
 # Get the best CRT MPV Options
