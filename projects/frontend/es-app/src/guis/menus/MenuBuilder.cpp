@@ -293,7 +293,8 @@ bool MenuBuilder::AddCustomSubMenu(const ItemDefinition& subMenuItem)
   {
     case MenuContainerType::StorageDevice:
     {
-      for(const StorageDevices::Device& device : StorageDevices().GetStorageDevices())
+      StorageDevices& storages = StorageDevices::Instance().Refresh();
+      for(const StorageDevices::Device& device : storages.GetStorageDevices())
       {
         String p1;
         switch(device.Type)
@@ -506,7 +507,7 @@ void MenuBuilder::AddItem(const ItemDefinition& item)
     case MenuItemType::RecalboxVersion: { AddText(item, mProvider.GetVersionString()); break; }
     case MenuItemType::UsedShare:
     {
-      const StorageDevices::Device& share = StorageDevices().GetShareDevices().front();
+      const StorageDevices::Device share = StorageDevices::Instance().GetShareDevices().front();
       String text = _S((_F("{0} free of {1}") / share.HumanFree() / share.HumanSize())());
       AddBar(item, text, (float)share.Free / (float)share.Size, defaultGrayed);
       break;

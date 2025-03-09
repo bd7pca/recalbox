@@ -16,7 +16,8 @@
 #include <linux/hdreg.h>
 
 StorageDevices::StorageDevices()
-  : mBootConfiguration(BootConf::Instance())
+  : StaticLifeCycleControler<StorageDevices>("StorageDevs")
+  , mBootConfiguration(BootConf::Instance())
   , mShareInRAM(false)
 {
   Initialize();
@@ -24,6 +25,11 @@ StorageDevices::StorageDevices()
 
 void StorageDevices::Initialize()
 {
+  mShareDevices.clear();
+  mStorageDevices.clear();
+  mBootRoot.clear();
+  mShareInRAM = false;
+
   AnalyseMounts();
   String current = GetShareDevice();
 

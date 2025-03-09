@@ -948,7 +948,7 @@ void MenuProvider::MenuSingleChanged(ItemSelectorBase<StorageDevices::Device>& i
   (void)index;
   switch((MenuItemType)id)
   {
-    case MenuItemType::ShareDevice: StorageDevices().SetShareDevice(value); break;
+    case MenuItemType::ShareDevice: StorageDevices::Instance().SetShareDevice(value); break;
     default:
       mWindow.displayMessage("[MenuProcessor] Unprocessed id " + MenuConverters::ItemToString((MenuItemType)id) + " in MenuSingleChanged<StorageDevices::Device> !");
   }

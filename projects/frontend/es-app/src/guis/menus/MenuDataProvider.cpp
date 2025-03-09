@@ -19,7 +19,7 @@ SelectorEntry<StorageDevices::Device>::List MenuDataProvider::GetStorageEntries(
 {
   SelectorEntry<StorageDevices::Device>::List list;
   int index = 0;
-  for(const StorageDevices::Device& device : StorageDevices().GetShareDevices())
+  for(const StorageDevices::Device& device : StorageDevices::Instance().Refresh().GetStorageDevices())
   {
     String display = device.DisplayName;
     if (device.Size != 0)
