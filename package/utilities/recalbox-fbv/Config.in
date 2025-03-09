@@ -1,5 +1,5 @@
-config BR2_PACKAGE_FBV_RECALBOX
-	bool "fbv-recalbox"
+config BR2_PACKAGE_RECALBOX_FBV
+	bool "recalbox-fbv"
 	select BR2_PACKAGE_LIBPNG
 	select BR2_PACKAGE_JPEG
 	select BR2_PACKAGE_GIFLIB
