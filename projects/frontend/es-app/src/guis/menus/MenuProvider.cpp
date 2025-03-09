@@ -638,7 +638,7 @@ void MenuProvider::MenuActionTriggered(ItemAction& item, int id)
     case MenuItemType::ShowLicense: mWindow.pushGui(new GuiMsgBoxScroll(mWindow, "RECALBOX", GetText(), _("OK"), nullptr, "", nullptr, "", nullptr, TextAlignment::Left)); break;
     case MenuItemType::ScrapeRun:
     {
-      if (ScraperFactory::Instance().HasSystems())
+      if (!ScraperFactory::Instance().HasSystems())
         mWindow.pushGui(new GuiMsgBox(mWindow, _("Please select one or more systems to scrape!"), _("OK"), nullptr));
       else
         GuiScraperRun::CreateOrShow(mWindow, mSystemManager, ScraperFactory::Instance().SystemList(), ScraperFactory::Instance().ScrapingMethod(), &GameRunner::Instance(),
