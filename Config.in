@@ -66,6 +66,10 @@ menu "Recalbox"
       source "$BR2_EXTERNAL_RECALBOX_PATH/package/qt6tools/Config.in"
       source "$BR2_EXTERNAL_RECALBOX_PATH/package/qt6wayland/Config.in"
     endmenu
+    menu "Utilities"
+      comment "Utilities"
+      source "$BR2_EXTERNAL_RECALBOX_PATH/package/utilities/recalbox-fbv/Config.in"
+    endmenu
   endmenu
          source "$BR2_EXTERNAL_RECALBOX_PATH/package/evwait/Config.in"
          source "$BR2_EXTERNAL_RECALBOX_PATH/package/guichan/Config.in"
@@ -369,7 +373,6 @@ menu "Skins"
 endmenu
 endmenu
 menu "Utils"
-         source "$BR2_EXTERNAL_RECALBOX_PATH/package/fbv-recalbox/Config.in"
          source "$BR2_EXTERNAL_RECALBOX_PATH/package/hhpc/Config.in"
          source "$BR2_EXTERNAL_RECALBOX_PATH/package/hyperion/Config.in"
          source "$BR2_EXTERNAL_RECALBOX_PATH/package/jstest2/Config.in"
