@@ -75,6 +75,9 @@ class MednafenGenerator(Generator):
         if not os.path.exists(recalboxFiles.mednafenConfig):
             os.makedirs(recalboxFiles.mednafenConfig)
 
+        if os.path.exists(recalboxFiles.mednafenConfigFile):
+            os.remove(recalboxFiles.mednafenConfigFile)
+
         controllers = list()
         for index in playersControllers:
             controller = playersControllers[index]
