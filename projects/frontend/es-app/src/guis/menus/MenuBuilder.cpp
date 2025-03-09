@@ -360,6 +360,7 @@ bool MenuBuilder::AddCustomSubMenu(const ItemDefinition& subMenuItem)
     case MenuContainerType::NetplayHost:
     case MenuContainerType::NetplayClient:
     case MenuContainerType::EmulatorSpecificSettings:
+    case MenuContainerType::PinballSettings:
       break;
     case MenuContainerType::_Error_: { LOG(LogFatal) << "[MenuBuilder] Pretty impossible to see this error :)"; }
   }
