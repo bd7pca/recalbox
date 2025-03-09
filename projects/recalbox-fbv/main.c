@@ -28,6 +28,19 @@
 
 static int opt_clear = 1, opt_alpha = 0, opt_image_info = 1, opt_stretch = 0, opt_delay = 0, opt_enlarge = 0, opt_ignore_aspect = 0, opt_loop = 0;
 
+static int get_fbcon_rotate() {
+  char buffer[10];
+  FILE * fbcon_fh;
+  int rotate=0;
+  fbcon_fh = fopen("/sys/class/graphics/fbcon/rotate", "r");
+  if (fbcon_fh) {
+    fgets(buffer, 10, fbcon_fh);
+    rotate = atoi(buffer);
+    fclose(fbcon_fh);
+  }
+  return rotate;
+}
+
 static inline void do_enlarge(struct image* i, int screen_width, int screen_height, int ignoreaspect)
 {
   if (((i->width > screen_width) || (i->height > screen_height)) && (!ignoreaspect))
@@ -198,6 +211,18 @@ int show_image(char* filename)
   {
     fprintf(stderr, "%s: Image data is corrupt?\n", filename);
     goto error_mem;
+  }
+
+  // handle image rotation, depending of fbcon rotate property
+  int rotate = get_fbcon_rotate();
+  if (simple_rotate(image, x_size, y_size, rotate)) {
+    if (rotate == 1 || rotate == 3) {
+      int old_x = x_size;
+      x_size = y_size;
+      y_size = old_x;
+    }
+  }else {
+    printf("rotation not possible\n");
   }
 
   if (!opt_alpha)
