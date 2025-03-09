@@ -456,5 +456,7 @@ class LibretroRetroarch:
             settings.setString("system_directory", recalboxFiles.BIOS + "/nds")
         elif self.system.Name == 'saturn':
             settings.setString("system_directory", recalboxFiles.BIOS + "/saturn")
+        elif self.system.Name == 'stv':
+            settings.setString("system_directory", recalboxFiles.BIOS + "/saturn")
 
         print("Bios directory: {}".format(settings.getString("system_directory", recalboxFiles.BIOS)));
