@@ -26,7 +26,7 @@ def runCommand(command, args, demoStartButtons, recalboxOptions, fixedScreenSize
 
     match video_backend:
         case "wayland":
-            emulator_command: list = ["/usr/bin/cage", "--" ] + command.array
+            emulator_command: list = ["/usr/bin/cage", "--", " ".join('{}'.format(item.replace(' ','\ ')) for item in command.array)]
         case _:
             emulator_command: list = command.array
 
