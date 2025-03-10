@@ -9,6 +9,7 @@
 #include "MetadataStringHolder.h"
 #include "hardware/RotationType.h"
 #include "SupportSides.h"
+#include "systems/SupportType.h"
 
 //#define _METADATA_STATS_
 
@@ -52,19 +53,19 @@ class MetadataDescriptor
 
     // Please keep field ordered by type size to reduce alignment padding
     // 32 bits
-    unsigned int                  mTimeStamp;    //!< Scraping timestamp
-    MetadataStringHolder::Index32 mRomFile;      //!< Rom file
-    MetadataStringHolder::Index32 mName;         //!< Name as simple string
-    MetadataStringHolder::Index32 mDescription;  //!< Description, multiline text
-    MetadataStringHolder::Index32 mImageFile;    //!< Image file
-    MetadataStringHolder::Index32 mThumbnailFile;//!< Thumbnail file
-    MetadataStringHolder::Index32 mVideoFile;    //!< Video file
-    float                         mRating;       //!< Rating from 0.0 to 1.0
-    unsigned int                  mReleaseDate;  //!< Release data (epoch)
-    unsigned int                  mLastPlayed;   //!< Last time played (epoch)
-    MetadataStringHolder::Index32 mGenre;        //!< Genres, comma separated
-    MetadataStringHolder::Index32 mDeveloper;    //!< Developer name index
-    MetadataStringHolder::Index32 mPublisher;    //!< Publisher name index
+    unsigned int                  mTimeStamp;      //!< Scraping timestamp
+    MetadataStringHolder::Index32 mRomFile;        //!< Rom file
+    MetadataStringHolder::Index32 mName;           //!< Name as simple string
+    MetadataStringHolder::Index32 mDescription;    //!< Description, multiline text
+    MetadataStringHolder::Index32 mImageFile;      //!< Image file
+    MetadataStringHolder::Index32 mThumbnailFile;  //!< Thumbnail file
+    MetadataStringHolder::Index32 mVideoFile;      //!< Video file
+    float                         mRating;         //!< Rating from 0.0 to 1.0
+    unsigned int                  mReleaseDate;    //!< Release data (epoch)
+    unsigned int                  mLastPlayed;     //!< Last time played (epoch)
+    MetadataStringHolder::Index32 mGenre;          //!< Genres, comma separated
+    MetadataStringHolder::Index32 mDeveloper;      //!< Developer name index
+    MetadataStringHolder::Index32 mPublisher;      //!< Publisher name index
     int                           mPlayers;        //!< Players range: LSW:from - MSW:to (allow sorting by max players)
     int                           mRomCrc32;       //!< Rom Crc32
     Regions::RegionPack           mRegion;         //!< Rom/Game Region
@@ -85,15 +86,16 @@ class MetadataDescriptor
     // bit groups
     int                           mSupportIndex:5; //!< Support number (disk, tape, ...)
     int                           mSupportTotal:5; //!< Total Supports
+    SupportType                   mSupportType:4;  //!< Support type - Not persisted
     SupportSides                  mSupportSide:2;  //!< Support faces
     ItemType                      mType:3;         //!< Metadata type
     RotationType                  mRotation:2;     //!< Rotation flag
     bool                          mFavorite:1;     //!< Favorite game
     bool                          mHidden:1;       //!< Hidden game
     bool                          mAdult:1;        //!< Adult state
-    bool                          mLatestVerion:1; //!< Lastest version of this game?
+    bool                          mLatestVerion:1; //!< Latest version of this game?
     bool                          mPreinstalled:1; //!< Preinstalled game?
-    bool                          mNoGame:1;       //!< ?!
+    bool                          mNoGame:1;       //!< Nor a game (application, tools, ...)
     bool                          mDirty:1;        //!< Dirty flag (modified data flag)
     bool                          mPathValidated;  //!< File path has been validated during loading
 

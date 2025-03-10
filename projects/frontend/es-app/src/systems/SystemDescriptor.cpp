@@ -31,7 +31,7 @@ void SystemDescriptor::StoreExtensionTypes(const String& extensiontypes)
     }
 }
 
-SystemDescriptor::SupportType SystemDescriptor::LookupSupportType(const String& extension)
+SupportType SystemDescriptor::LookupSupportType(const String& extension)
 {
   long long int ext = ExtensionTo8Bytes(extension.ToTrimLeft('.').LowerCase());
   // Regular extension

@@ -711,7 +711,7 @@ void DetailedGameListView::OverlayApply(const Transform4x4f& parentTrans, const 
     }
 
     // Supports
-    if (hasFlag(mDecorations, RecalboxConf::GamelistDecoration::Support))
+    if (hasFlag(mDecorations, RecalboxConf::GamelistDecoration::SupportNumber))
       if (data->Metadata().HasSupportInformation())
       {
         // Right part
@@ -932,7 +932,7 @@ float DetailedGameListView::OverlayGetRightOffset(FileData* const& data, int lab
     result += mFlagWidth + mFlagMargin;
   if (hasFlag(mDecorations, RecalboxConf::GamelistDecoration::Genre))
     result += mFlagWidth + mFlagMargin;
-  if (hasFlag(mDecorations, RecalboxConf::GamelistDecoration::Support) && data->Metadata().HasSupportInformation())
+  if (hasFlag(mDecorations, RecalboxConf::GamelistDecoration::SupportNumber) && data->Metadata().HasSupportInformation())
   {
     int flagHeight = Math::roundi(mList.getFont()->getHeight(1.f));
     result += (int)mPictogramCaches.GetSupportRightPart(flagHeight)->realWidth();

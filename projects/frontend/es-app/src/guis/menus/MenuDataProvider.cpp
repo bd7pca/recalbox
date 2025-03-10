@@ -720,7 +720,8 @@ SelectorEntry<RecalboxConf::GamelistDecoration>::List MenuDataProvider::GetDecor
   list.push_back({ "Region flags", RecalboxConf::GamelistDecoration::Regions, hasFlag(decorations, RecalboxConf::GamelistDecoration::Regions) });
   list.push_back({ "Players", RecalboxConf::GamelistDecoration::Players, hasFlag(decorations, RecalboxConf::GamelistDecoration::Players) });
   list.push_back({ "Genres", RecalboxConf::GamelistDecoration::Genre, hasFlag(decorations, RecalboxConf::GamelistDecoration::Genre) });
-  list.push_back({ "Support numbers", RecalboxConf::GamelistDecoration::Support, hasFlag(decorations, RecalboxConf::GamelistDecoration::Support) });
+  list.push_back({ "Support numbers", RecalboxConf::GamelistDecoration::SupportNumber, hasFlag(decorations, RecalboxConf::GamelistDecoration::SupportNumber) });
+  list.push_back({ "Support types", RecalboxConf::GamelistDecoration::SupportType, hasFlag(decorations, RecalboxConf::GamelistDecoration::SupportType) });
   return list;
 }
 
