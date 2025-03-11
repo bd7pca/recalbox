@@ -31,6 +31,16 @@ class IScraperEngine : private INoCopy
     /*!
      * @brief Run the scraper using the given methods, on the given single game and report progress using notifyTarget
      * @param method Scraping method
+     * @param games Games to run the scraper on
+     * @param notifyTarget Interface for reporting scraping progression
+     * @return True if everything has been successful. False if cancelled, quota reached or fatal error occurred
+     */
+    virtual bool RunOn(ScrapingMethod method, FileData::List& games,
+                       INotifyScrapeResult* notifyTarget, long long diskMinimumFree) = 0;
+
+    /*!
+     * @brief Run the scraper using the given methods, on the given single game and report progress using notifyTarget
+     * @param method Scraping method
      * @param singleGame Single game to scrape
      * @param notifyTarget Interface for reporting scraping progression
      * @return True if everything has been successful. False if cancelled, quota reached or fatal error occurred

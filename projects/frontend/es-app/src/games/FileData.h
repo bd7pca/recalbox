@@ -127,6 +127,7 @@ class FileData
     [[nodiscard]] inline bool IsHeader() const { return mType == ItemType::Header; }
     [[nodiscard]] inline bool IsGame() const { return mType == ItemType::Game; }
     [[nodiscard]] inline bool IsFolder() const { return mType == ItemType::Folder || mType == ItemType::Root; }
+    [[nodiscard]] inline bool IsFolderOnly() const { return mType == ItemType::Folder; }
     [[nodiscard]] inline bool IsRoot() const { return mType == ItemType::Root; }
     [[nodiscard]] inline bool IsTopMostRoot() const { return mType == ItemType::Root && mParent == nullptr; }
 

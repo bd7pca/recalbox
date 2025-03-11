@@ -101,7 +101,7 @@ void GenericDownloader::DownloadAndInstall()
     if (mStopAsap) return;
     String ignoreList(',');
     ignoreList.Append(mSystem.Descriptor().IgnoredFiles()).Append(',');
-    targetRoot->PopulateRecursiveFolder(*targetRoot, mSystem.Descriptor().Extension().ToLowerCase(), ignoreList, doppleGanger);
+    targetRoot->PopulateRecursiveFolder(*targetRoot, mSystem.Descriptor().Extension().ToLowerCase(), ignoreList, doppleGanger, nullptr);
 
     for (const XmlNode fileNode: games.children())
     {

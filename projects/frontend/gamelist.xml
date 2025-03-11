@@ -1,0 +1,91 @@
+<?xml version="1.0"?>
+<gameList>
+	<game source="Recalbox" timestamp="0">
+		<hash>39C0FCF3</hash>
+		<genreid>2816</genreid>
+		<genre>Puzzle-Game-Puzzle-Game / Glide</genre>
+		<publisher>Libretro</publisher>
+		<developer>Gabriele Cirulli</developer>
+		<releasedate>20140301T000000</releasedate>
+		<image>/recalbox/share_init/roms/ports/2048/media/images/2048.png</image>
+		<desc>2048 is a single-player sliding block puzzle game designed by the Italian web developer Gabriele Cirulli. The game's objective is to slide numbered tiles on a grid to combine them to create a tile with the number 2048. However, one can continue to play the game after reaching the goal, creating tiles with larger numbers</desc>
+		<rating>0.60</rating>
+		<name>2048</name>
+		<path>/recalbox/share_init/roms/ports/2048/2048.game</path>
+	</game>
+	<game source="Recalbox" timestamp="0">
+		<name>Doom (Shareware)</name>
+		<path>/recalbox/share/roms/ports/Doom/Doom (Shareware).7z</path>
+	</game>
+	<game source="Recalbox" timestamp="0">
+		<name>SIGIL_v1_21</name>
+		<path>/recalbox/share/roms/ports/Doom/SIGIL_v1_21.wad</path>
+	</game>
+	<game source="Recalbox" timestamp="0">
+		<name>doom</name>
+		<path>/recalbox/share/roms/ports/Doom/doom.wad</path>
+	</game>
+	<game source="Recalbox" timestamp="0">
+		<genre>Action / Brick breaker</genre>
+		<publisher>Libretro</publisher>
+		<developer>Brad Parker</developer>
+		<releasedate>20210301T000000</releasedate>
+		<image>/recalbox/share_init/roms/ports/Gong/media/images/gong.png</image>
+		<desc>Gong is a game similar to the famous arcade game Pong. The game is inspired by table tennis viewed from above, and each player competes by moving the virtual racket up and down. The player can change the direction of the ball based on where the ball hits the racquet, as its speed gradually increases during the round.</desc>
+		<rating>0.90</rating>
+		<name>Pong</name>
+		<path>/recalbox/share_init/roms/ports/Gong/gong.game</path>
+	</game>
+	<game source="Recalbox" timestamp="0">
+		<hash>8DF4BD71</hash>
+		<players>1-8</players>
+		<genreid>1280</genreid>
+		<genre>Strategy</genre>
+		<publisher>Remdy Software</publisher>
+		<developer>Remdy Software</developer>
+		<releasedate>19990101T000000</releasedate>
+		<image>/recalbox/share_init/roms/ports/Mr. Boom/media/images/mrboom.png</image>
+		<desc>Bomberman clone. Gameplay is exactly the same and even the graphic style seems very similar to Bomberman.</desc>
+		<rating>0.80</rating>
+		<name>Mr. Boom</name>
+		<path>/recalbox/share_init/roms/ports/Mr. Boom/mrboom.game</path>
+	</game>
+	<game source="Recalbox" timestamp="0">
+		<name>Outrun</name>
+		<path>/recalbox/share/roms/ports/Out Run/Outrun.game</path>
+	</game>
+	<game source="Recalbox" timestamp="0">
+		<name>epr-10187</name>
+		<path>/recalbox/share/roms/ports/Out Run/epr-10187.88</path>
+	</game>
+	<game source="Recalbox" timestamp="0">
+		<name>pak0</name>
+		<path>/recalbox/share/roms/ports/Quake 2/pak0.pak</path>
+	</game>
+	<game source="Recalbox" timestamp="0">
+		<hash>74B76447</hash>
+		<genreid>257</genreid>
+		<genre>Platform</genre>
+		<publisher>Microplay Software</publisher>
+		<developer>Core Design</developer>
+		<releasedate>19890101T000000</releasedate>
+		<image>/recalbox/share_init/roms/ports/Rick Dangerous/media/images/Rick Dangerous.png</image>
+		<desc>You play Rick Dangerous, an Indiana Jones type who's on a quest to find the lost Coolu Amazon tribe.  However, his plane crashes in the middle of a bunch of crazed Coolus. Hopefully he's up to the challenge of escaping. If he is, he will find himself in the pyramid of Egypt with no easy way past leaders and their minions, and then engulfed in a web of traps in a Nazi base.Rick Dangerous is a platform game across over 100 screens, in which Rick has his gun in one hand, and dynamite sticks in another. You must take a methodical approach to clearing each screen, as there are traps in place which will need memorizing and preempting where possible. Use the dynamite wisely, for enemies you can't get into the purely-horizontal range of your gun.
+</desc>
+		<rating>0.90</rating>
+		<name>Rick Dangerous</name>
+		<path>/recalbox/share_init/roms/ports/Rick Dangerous/Rick Dangerous.zip</path>
+	</game>
+	<game source="Recalbox" timestamp="0">
+		<name>WOLF3D</name>
+		<path>/recalbox/share/roms/ports/Wolfenstein 3D/WOLF3D.EXE</path>
+	</game>
+	<game source="Recalbox" timestamp="0">
+		<name>CATALOG</name>
+		<path>/recalbox/share/roms/ports/Wolfenstein 3D/CATALOG.EXE</path>
+	</game>
+	<game source="Recalbox" timestamp="0">
+		<name>ecwolf</name>
+		<path>/recalbox/share/roms/ports/Wolfenstein 3D/ecwolf.pk3</path>
+	</game>
+</gameList>

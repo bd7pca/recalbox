@@ -129,9 +129,9 @@ template<typename T> class Queue : private Allocator
 
       // Contiguous block?
       int In = mIn; if (In == 0) In = Capacity();
-      if (mIn > mOut)
+      if (In > mOut)
       {
-        memcpy(&__GET(index), &__GET(index + 1), __OBJSZ * ((mIn - index) - 1));
+        memmove(&__GET(index), &__GET(index + 1), __OBJSZ * ((In - index) - 1));
         mIn = In - 1;
       }
       else
@@ -156,17 +156,18 @@ template<typename T> class Queue : private Allocator
       return Result;
     }
 
-    T Pop(T& thisone)
+    bool Pop(T& thisone)
     {
       if (mIn > mOut)
       {
         for (int Out = mOut; Out < mIn; Out++)
-          if (__GET(Out) == thisone) return PopAt(Out - mOut);
+          if (__GET(Out) == thisone) { (void)PopAt(Out - mOut); return true; }
       }
       for(int Out = Capacity(); --Out >= mOut; )
-        if (__GET(Out) == thisone) return PopAt(Out - mOut);
+        if (__GET(Out) == thisone) { (void)PopAt(Out - mOut); return true; }
       for(int Out = mIn; --Out >= 0; )
-        if (__GET(Out) == thisone) return PopAt(Capacity() - mOut + Out);
+        if (__GET(Out) == thisone) { (void)PopAt(Capacity() - mOut + Out); return true; }
+      return false;
     }
 
     bool Contains(const T& thisone) const

@@ -386,8 +386,8 @@ void ArcadeDatabaseManager::ReleaseGamesImmediatelyBelongingTo(SystemData* syste
     {
       const EmulatorDescriptor& emulator = mSystem.Descriptor().EmulatorTree().EmulatorAt(e);
       for (int c = emulator.CoreCount(); --c >= 0;)
-        if (!emulator.CoreFlatDatabase(c).empty())
-          if (String key = String(emulator.Name()).Append('|').Append(emulator.CoreNameAt(c)); mDatabases.contains(key))
+        if (!emulator.Core(c).FlatBaseName().empty())
+          if (String key = String(emulator.Name()).Append('|').Append(emulator.Core(c).Name()); mDatabases.contains(key))
           {
             delete mDatabases[key];
             mDatabases.erase(key);

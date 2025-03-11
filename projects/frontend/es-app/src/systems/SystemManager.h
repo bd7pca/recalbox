@@ -183,17 +183,6 @@ class SystemManager : private INoCopy // No copy allowed
     void InitializeMountPoints();
 
     /*!
-     * @brief Release all FileData* structure immediately
-     */
-    void ReleaseAllGames();
-
-    /*!
-     * @brief Release all FileData* structures belonging to one of the given systems immediately
-     * @param systems System list
-     */
-    void ReleaseAllGamesFrom(SystemData* system);
-
-    /*!
      * @brief Get valid rom source for the given system descriptor
      * @param systemDescriptor System descriptor
      * @return Rom source folders and associated RW/RO states
@@ -559,6 +548,25 @@ class SystemManager : private INoCopy // No copy allowed
 
     //! Destructor
     ~SystemManager() override = default;
+
+    /*!
+     * @brief Release all FileData* structure immediately
+     */
+    void ReleaseAllGames();
+
+    /*!
+     * @brief Rescan all games on all available storages
+     * Add & delete games
+     * @param system System to rescan
+     * @param scanInterface Scan interface for notification
+     */
+    void RescanSystem(SystemData* system, ISystemScan* scanInterface);
+
+    /*!
+     * @brief Release all FileData* structures belonging to one of the given systems immediately
+     * @param systems System list
+     */
+    void ReleaseAllGamesFrom(SystemData* system);
 
     //! Access Mount monitor
     MountMonitor& GetMountMonitor() { return mMountPointMonitoring; }

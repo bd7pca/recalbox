@@ -4,7 +4,7 @@
 #include "games/GameFilesUtils.h"
 #include <usernotifications/NotificationManager.h>
 
-SystemData::SystemData(SystemManager& systemManager, const SystemDescriptor& descriptor, DynamicVisibilityType visibility, DynamicBelongingType belonging, Properties properties)
+SystemData::SystemData(SystemManager& systemManager, const SystemDescriptor& descriptor, const DynamicVisibilityType& visibility, const DynamicBelongingType& belonging, Properties properties)
   : mSystemManager(systemManager)
   , mDescriptor(descriptor)
   , mRootOfRoot(mRootOfRoot, RootFolderData::Ownership::None, RootFolderData::Types::None, Path(), *this)
@@ -18,7 +18,7 @@ SystemData::SystemData(SystemManager& systemManager, const SystemDescriptor& des
 {
 }
 
-SystemData::SystemData(SystemManager& systemManager, const SystemDescriptor& descriptor, DynamicVisibilityType visibility, DynamicBelongingType belonging, Properties properties, MetadataType sensitivity, VirtualSystemType virtualType, FileSorts::Sorts fixedSort)
+SystemData::SystemData(SystemManager& systemManager, const SystemDescriptor& descriptor, const DynamicVisibilityType& visibility, const DynamicBelongingType& belonging, Properties properties, MetadataType sensitivity, VirtualSystemType virtualType, FileSorts::Sorts fixedSort)
   : mSystemManager(systemManager)
   , mDescriptor(descriptor)
   , mRootOfRoot(mRootOfRoot, RootFolderData::Ownership::None, RootFolderData::Types::None, Path(), *this)
@@ -32,18 +32,18 @@ SystemData::SystemData(SystemManager& systemManager, const SystemDescriptor& des
 {
 }
 
-void SystemData::populateFolder(RootFolderData& root, FileData::StringMap& doppelgangerWatcher)
+void SystemData::ScanStorageFolder(RootFolderData& folder, FileData::StringMap& doppelgangerWatcher, ISystemScan* scanInterface)
 {
-  { LOG(LogInfo) << "[Gamelist] " << root.System().FullName() << ": Searching games/roms in " << root.RomPath().ToString() << "..."; }
+  { LOG(LogInfo) << "[Gamelist] " << folder.System().FullName() << ": Searching games/roms in " << folder.RomPath().ToString() << "..."; }
 
   try
   {
     String ignoreList(','); ignoreList.Append(mDescriptor.IgnoredFiles()).Append(',');
-    root.PopulateRecursiveFolder(root, mDescriptor.Extension().ToLowerCase(), ignoreList, doppelgangerWatcher);
+    folder.PopulateRecursiveFolder(folder, mDescriptor.Extension().ToLowerCase(), ignoreList, doppelgangerWatcher, scanInterface);
   }
   catch (std::exception& ex)
   {
-    { LOG(LogError) << "[Gamelist] Reading folder \"" << root.RomPath().ToString() << "\" has raised an error!"; }
+    { LOG(LogError) << "[Gamelist] Reading folder \"" << folder.RomPath().ToString() << "\" has raised an error!"; }
     { LOG(LogError) << "[Gamelist] Exception: " << ex.what(); }
   }
 }
@@ -155,7 +155,7 @@ bool SystemData::ValidateContent(const String& content)
   return true;
 }
 
-void SystemData::ParseGamelistUserDataXml(RootFolderData& root, HashMap<String, String>& gameUserDataMap)
+void SystemData::ParseGamelistUserDataXml(RootFolderData& root, HashMap<String, String>& gameUserDataMap) const
 {
   Path iniPath = GetGamelistUserdataPath(root, false);
   String content;
