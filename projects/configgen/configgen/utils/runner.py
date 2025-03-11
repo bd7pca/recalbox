@@ -20,7 +20,7 @@ def runCommand(command, args, demoStartButtons, recalboxOptions, fixedScreenSize
         chosenMode = videoMode.setVideoMode(command.videomode, command.delay)
 
     video_backend: str = args.videobackend
-    if video_backend not in ["unknown", "default", "kms", "x11r7", "wayland"]:
+    if video_backend not in ["unknown", "default", "kms", "x11r7", "wayland", "dwl_cmd"]:
         video_backend = "default"
         print("Selected video backend: {}".format(video_backend))
 
@@ -34,6 +34,27 @@ def runCommand(command, args, demoStartButtons, recalboxOptions, fixedScreenSize
     import os
     command.env.update(os.environ)
     print("Running command: {}".format(" ".join(emulator_command)))
+
+    if video_backend == "dwl_cmd":
+        import time
+        display = {'DISPLAY': ':0'}
+        command.env.update(display)
+
+        # Run dwl process
+        dwl_cmd = ["/usr/bin/dwl"]
+        try:
+            import subprocess
+            proc_dwl = subprocess.Popen(
+                dwl_cmd,
+                bufsize=-1,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                cwd=command.cwdPath
+            )
+        except Exception as e:
+            print("Error running command!\nException: {}".format(e))
+
+        time.sleep(1)
 
     # Run emulator process
     try:
@@ -88,7 +109,7 @@ def runCommand(command, args, demoStartButtons, recalboxOptions, fixedScreenSize
         userWannaPlay = demo.userWannaPlay()
         del demo
 
-    if command.postExec is not None :
+    if command.postExec is not None:
         command.postExec()
 
     if not fixedScreenSize:
@@ -98,5 +119,8 @@ def runCommand(command, args, demoStartButtons, recalboxOptions, fixedScreenSize
 
     if userQuit: return USERQUIT
     if userWannaPlay: return USERWANNAPLAY
-    return exitcode
 
+    if video_backend == "dwl_cmd":
+        os.system('killall dwl')
+
+    return exitcode
