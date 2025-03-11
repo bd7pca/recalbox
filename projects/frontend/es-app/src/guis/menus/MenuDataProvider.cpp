@@ -104,13 +104,13 @@ SelectorEntry<String>::List MenuDataProvider::GetTimeZones()
   return result;
 }
 
-SelectorEntry<String>::List MenuDataProvider::GetKodiResolutionsEntries()
+SelectorEntry<String>::List MenuDataProvider::GetKodiResolutionsEntries(void* caller)
 {
   SelectorEntry<String>::List result;
 
   result.push_back({ _("NATIVE"), "default" });
   result.push_back({ _("USE GLOBAL"), "" });
-  for(const ResolutionAdapter::Resolution& resolution : mResolutionAdapter.Resolutions(false))
+  for(const ResolutionAdapter::Resolution& resolution : GetResolutions(caller, false))
   {
     String reso = resolution.ToRawString();
     result.push_back({ resolution.ToString(), reso });
@@ -476,10 +476,10 @@ SelectorEntry<GameGenres>::List MenuDataProvider::GetSingleGenreEntries()
   return list;
 }
 
-SelectorEntry<String>::List MenuDataProvider::GetGlobalResolutionEntries()
+SelectorEntry<String>::List MenuDataProvider::GetGlobalResolutionEntries(void* caller)
 {
   SelectorEntry<String>::List result;
-  for(const ResolutionAdapter::Resolution& resolution : mResolutionAdapter.Resolutions(true))
+  for(const ResolutionAdapter::Resolution& resolution : GetResolutions(caller, true))
   {
     String reso = resolution.ToRawString();
     result.push_back({ resolution.ToString(), reso });
@@ -487,12 +487,13 @@ SelectorEntry<String>::List MenuDataProvider::GetGlobalResolutionEntries()
   return result;
 }
 
-SelectorEntry<String>::List MenuDataProvider::GetResolutionEntries()
+SelectorEntry<String>::List MenuDataProvider::GetResolutionEntries(void* caller)
 {
   SelectorEntry<String>::List result;
-  result.push_back({ _("USE GLOBAL").Append(" (").Append(MenuTools::GetResolutionText(mConf.GetGlobalVideoMode())).Append(')'), "" });
-  result.push_back({ _("NATIVE").Append(" (").Append(MenuTools::GetResolutionText("default")).Append(')'), "default" });
-  for(const ResolutionAdapter::Resolution& resolution : mResolutionAdapter.Resolutions(true))
+  result.push_back({ _("USE GLOBAL").Append(" (").Append(GetResolutionText(mConf.GetGlobalVideoMode())).Append(')'), "" });
+  result.push_back({ _("NATIVE").Append(" (").Append(GetResolutionText("default")).Append(')'), "default" });
+
+  for(const ResolutionAdapter::Resolution& resolution : GetResolutions(caller, true))
   {
     String reso = resolution.ToRawString();
     result.push_back({ resolution.ToString(), reso });

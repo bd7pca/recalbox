@@ -137,6 +137,11 @@ MainRunner::ExitState MainRunner::Run()
     ApplicationWindow window(systemManager, mOptions, *this);
     if (!window.Initialize(mOptions.Width(), mOptions.Height(), false))
     { LOG(LogError) << "[Renderer] Window failed to initialize!"; return ExitState::FatalError; }
+
+    // Display "loading..." screen
+    window.RenderAll();
+
+    // Store window manager
     mApplicationWindow = &window;
     gameRunner.SetWindowManager(&window);
     mBluetooth.Register(&window.OSD().GetBluetoothOSD());
@@ -149,14 +154,11 @@ MainRunner::ExitState MainRunner::Run()
 
     // Initialize audio manager
     AudioManager audioManager(window);
+    PlayLoadingSound(audioManager);
 
     // Board-related background processes
     // Initialize here so that all global object are available
     board.StartGlobalBackgroundProcesses();
-
-    // Display "loading..." screen
-    window.RenderAll();
-    PlayLoadingSound(audioManager);
 
     if (!TryToLoadConfiguredSystems(systemManager, fileNotifier, sForceReloadFromDisk))
       return ExitState::FatalError;

@@ -52,7 +52,7 @@
 			<item id="UsedShare" caption="SHARE USAGE" help="Show how much space is used on your SHARE partition, located either on the SDCARD or on an external drive. The information shows how much GB are used and how much GB your storage has overall (example 13GB/26GB)."/>
 			<item id="ShareDevice" caption="SHARE PARTITION" reboot="true" help="Select an external drive to store your roms, saves, configurations etc.\nUse a FAT32 formatted drive. The system does not format the drive. On first boot, with this option enabled, recalbox will create a '/recalbox' folder with all system files inside." />
 			<menu id="StorageList" caption="AVAILABLE STORAGES" if="storage.hasextradevices" help="Show a list of storage available on your system. Select a storage to access extra information and available actions.">
-				<menu id="StorageDevice" caption="{0}" help="Get information about {0}">
+				<menu id="StorageDevice" foreach="devices.external" caption="{DEVICE.NAME}" help="Get information about {DEVICE.NAME}">
 					<item id="DeviceFreeSpace" caption="FREE SPACE" help="Display free space available on the device"/>
 					<item id="DeviceName" caption="STORAGE NAME" help="Display real device name"/>
 					<item id="DeviceNetworkAccess" caption="NETWORK ACCESS" help="Access to this storage through your window network."/>
@@ -269,13 +269,13 @@
 				<item id="ResolutionGlobal" caption="GLOBAL RESOLUTION" help="Global resolution is the resolution used by default when specific resolutions are undefined." />
 				<item id="ResolutionFrontEnd" caption="EMULATIONSTATION RESOLUTION" help="Select the resolution EmulationStation will use." />
 				<header caption="SYSTEM SPECIFIC RESOLUTIONS" />
-				<item id="ResolutionEmulators" caption="FOR {0}" help="Select the resolution used by the emulator '{0}'." />
+				<item id="ResolutionEmulators" foreach="systems.visible" caption="FOR {SYSTEM.NAME}" help="Select the resolution used by the emulator '{SYSTEM.NAME}'." />
 			</menu>
 			<!--
                 ADVANCED EMULATOR CONFIGURATION
             -->
-			<menu id="AdvancedEmulatorOptions" caption="ADVANCED EMULATOR CONFIGURATION" help="Override global options like emulator, core, ratio and more for each available system in your recalbox.">
-				<menu id="AdvancedEmulatorOptionsList" caption="{0}" help="Set options for system {0}">
+			<menu id="AdvancedEmulatorOptionsList" caption="ADVANCED EMULATOR CONFIGURATION" help="Override global options like emulator, core, ratio and more for each available system in your recalbox.">
+				<menu id="AdvancedSingleEmulatorOptions" foreach="systems.visible" caption="{SYSTEM.NAME} - {SYSTEM.DEFAULTEMULATOR}" help="Set options for system {SYSTEM.NAME}">
 					<item id="PerSystemEmulator" caption="Emulator" help="Select which emulator to use when you start a game for this system." />
 					<item id="PerSystemRatio" caption="GAME RATIO" if="!hardware.crt" help="The game ratio is the ratio between image width and image height. Use AUTO to let the emulator choose the original game ratio, that will give you the best retrogaming experience." />
 					<item id="PerSystemSmooth" caption="SMOOTH GAMES" if="!hardware.crt" help="Smooth the game image. This option makes the image smoother, using bilinear filtering." />
@@ -296,7 +296,7 @@
 				<item id="KodiOnX" caption="START KODI WITH X BUTTON" help="Use the X button to start Kodi." />
 			</menu>
 			<menu id="UserScripts" caption="USER SCRIPTS" help="Run your own scripts in shell or python">
-				<item id="UserScript" caption="{0}" caption2="RUN" help="Run custom script {0}" />
+				<item id="UserScript" foreach="scripts.all" caption="{SCRIPT.NAME}" caption2="RUN" help="Run custom script {SCRIPT.NAME}" />
 			</menu>
 			<item id="WebManagerEnable" caption="ENABLE WEB MANAGER" help="Enable or disable the Recalbox Manager.\nThe Recalbox Manager is a web application available on http://recalbox , if you are on windows, http://recalbox.local , if you are on Linux or Mac, or directly with your recalbox IP : http://192.168.1.XX.\nYou can configure many options from within the manager, and even manage games, saves, and scrapes!" />
 			<item id="EmulatorsReset" caption="RESET EMULATOR SETTINGS" caption2="RESET!" help="This option reset all emulator settings to their factory default. It does not affect any Recalbox setting." />
@@ -402,6 +402,7 @@
 		<item id="ShowOnlyFavorites" caption="SHOW ONLY FAVORITES" grayedif="system.isfavorites" help="Switch between seing or not only the favorites games. To add a game in the favorite list, select the game and toggle its state using 'Y'." grayedHelp="You can't hide favorites in the Favorite system!" />
 		<item id="FavoriteFirst" caption="FAVORITES FIRST" grayedif="system.isfavorites or system.isarcade" help="Display favorites at the top of gamelists." grayedHelp="Favorites are always fist in the Favorite system!" />
 		<item id="UpdateGamelists" caption="UPDATE GAMES LISTS" caption2="UPDATE!" grayedif="system.isvirtual" help="Updates the gamelists, if you added games since the last boot." grayedHelp="Virtual systems cannot be updated. Update real systems instead." />
+       	<menuref id="AdvancedSingleEmulatorOptions" caption="Advanced system settings" help="Set advanced settings for system {SYSTEM.NAME}" />
 		<menuref id="Main" if="!nomenu" />
 		<menuref id="Quit" if="!nomenu" />
 	</menu>

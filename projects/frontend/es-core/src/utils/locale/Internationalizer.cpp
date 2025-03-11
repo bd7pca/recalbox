@@ -263,7 +263,6 @@ String Internationalizer::GetText(const char* key, int keyLength)
             return String(Link.TranslatedString, Link.TranslatedLength);
     }
   }
-  { LOG(LogDebug) << "[Locale] " << sActiveLocale << " - Missing translation of '" << key << '\''; }
   if (Log::ReportingLevel(LogType::Generic) > LogLevel::LogInfo)
     LogUntranslatedMessage(key);
   return String(key, keyLength);
@@ -349,6 +348,7 @@ void Internationalizer::LogUntranslatedMessage(const char* key)
   if (sAlreadyLogged.contains(Key)) return;
   sAlreadyLogged.insert(Key);
 
+  { LOG(LogDebug) << "[Locale] " << sActiveLocale << " - Missing translation of '" << key << '\''; }
   String untranslated(LEGACY_STRING("\n#:\n"));
   untranslated.Append(LEGACY_STRING("msgid: \"")).Append(Key).Append(LEGACY_STRING("\"\n"));
   untranslated.Append(LEGACY_STRING("msgstr: \"\"\n"));

@@ -46,3 +46,19 @@ ItemDefinition::SettingProps ItemDefinition::SettingPropsFromString(const String
     }
   return props;
 }
+
+ItemDefinition::ForEach ItemDefinition::ForEachFromString(const String& forEach)
+{
+  static HashMap<String, ItemDefinition::ForEach> sStringToForEach
+  {
+    { "none",             ItemDefinition::ForEach::None },
+    { "systems.all",      ItemDefinition::ForEach::SystemAll },
+    { "systems.visible",  ItemDefinition::ForEach::SystemVisibles },
+    { "devices.all",      ItemDefinition::ForEach::DevicesAll },
+    { "devices.external", ItemDefinition::ForEach::DevicesExternals },
+    { "scripts.all",      ItemDefinition::ForEach::ScriptsAll },
+  };
+  if (ItemDefinition::ForEach* t = sStringToForEach.try_get(forEach); t != nullptr) return *t;
+  { LOG(LogFatal) << "[MenuProvider] Unknown foreach iterator " << forEach; }
+  __builtin_unreachable();
+}

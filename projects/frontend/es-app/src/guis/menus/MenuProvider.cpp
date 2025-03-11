@@ -95,7 +95,7 @@ void MenuProvider::DeserializeMenus(const Path& menuPath)
 void MenuProvider::DeserializeMenu(const String& parentId, const XmlNode& menu, std::vector<ItemDefinition>* parentItems)
 {
   // Syntax check
-  static Array<const char*> properties { "id", "caption", "altCaptionIf", "animated", "help" , "grayedHelp", "if", "grayedif", "icon", "include" };
+  static Array<const char*> properties { "id", "caption", "altCaptionIf", "animated", "help" , "grayedHelp", "foreach", "if", "grayedif", "icon", "include" };
   CheckProperties(parentId, properties, menu);
 
   String id = Xml::AttributeAsString(menu, "id", "");
@@ -112,6 +112,8 @@ void MenuProvider::DeserializeMenu(const String& parentId, const XmlNode& menu, 
   String condition = Xml::AttributeAsString(menu, "if", "");
   String grayedCondition = Xml::AttributeAsString(menu, "grayedif", "");
   String iconName = Xml::AttributeAsString(menu, "icon", "");
+  String stringForEach = Xml::AttributeAsString(menu, "foreach", "none");
+  ItemDefinition::ForEach forEach = ItemDefinition::ForEachFromString(stringForEach);
   bool include = Xml::AttributeAsBool(menu, "include", false);
 
   std::vector<ItemDefinition> items;
@@ -133,16 +135,15 @@ void MenuProvider::DeserializeMenu(const String& parentId, const XmlNode& menu, 
   }
 
   MenuThemeData::MenuIcons::Type icon = MenuThemeData::MenuIcons::IconFromString(iconName);
-  mMenuDefinitions.insert(type, MenuDefinition(type, icon, caption, altCaptionIf, MenuDefinition::Footer::Recalbox, std::move(items),
-                                               help, grayedHelp, condition, grayedCondition, animated, include));
+  mMenuDefinitions.insert(type, MenuDefinition(type, icon, caption, altCaptionIf, std::move(items), help, grayedHelp, forEach, condition, grayedCondition, animated, include));
   if (parentItems != nullptr)
-    parentItems->push_back(ItemDefinition(type, icon, caption, altCaptionIf, help, grayedHelp, condition, grayedCondition, include));
+    parentItems->push_back(ItemDefinition(type, icon, caption, altCaptionIf, help, grayedHelp, forEach, condition, grayedCondition, include));
 }
 
 void MenuProvider::DeserializeMenuRef(const String& parentId, std::vector<ItemDefinition>& items, const XmlNode& menuRef)
 {
   // Syntax check
-  static Array<const char*> properties { "id", "icon", "caption", "altCaptionIf", "if", "grayedif", "help", "grayedHelp", "include" };
+  static Array<const char*> properties { "id", "icon", "caption", "altCaptionIf", "foreach", "if", "grayedif", "help", "grayedHelp", "include" };
   CheckProperties(parentId, properties, menuRef);
 
   // Get & check attributes
@@ -164,16 +165,18 @@ void MenuProvider::DeserializeMenuRef(const String& parentId, std::vector<ItemDe
   String grayedHelp = Xml::AttributeAsString(menuRef, "grayedHelp", def->mUnselectableHelp);
   String condition = Xml::AttributeAsString(menuRef, "if", def->mCondition);
   String grayedCondition = Xml::AttributeAsString(menuRef, "grayedif", def->mGrayedCondition);
+  String stringForEach = Xml::AttributeAsString(menuRef, "foreach", "none");
+  ItemDefinition::ForEach forEach = ItemDefinition::ForEachFromString(stringForEach);
   bool   include = Xml::AttributeAsBool(menuRef, "include", def->mInclude);
 
   // Store
-  items.push_back(ItemDefinition(menu, icon, caption, altCaptionIf, help, grayedHelp, condition, grayedCondition, include));
+  items.push_back(ItemDefinition(menu, icon, caption, altCaptionIf, help, grayedHelp, forEach, condition, grayedCondition, include));
 }
 
 void MenuProvider::DeserializeItem(const String& parentId, std::vector<ItemDefinition>& items, const XmlNode& item)
 {
   // Syntax check
-  static const Array<const char*> properties { "id", "caption", "caption2", "altCaptionIf", "help" , "grayedHelp", "if", "grayedif", "icon", "relaunch", "reboot", "bootConf" };
+  static const Array<const char*> properties { "id", "caption", "caption2", "altCaptionIf", "help" , "grayedHelp", "foreach", "if", "grayedif", "icon", "relaunch", "reboot", "bootConf" };
   CheckProperties(parentId, properties, item);
 
   // Get & check attributes
@@ -191,13 +194,15 @@ void MenuProvider::DeserializeItem(const String& parentId, std::vector<ItemDefin
   String condition = Xml::AttributeAsString(item, "if", "");
   String grayedCondition = Xml::AttributeAsString(item, "grayedif", "");
   String iconName = Xml::AttributeAsString(item, "icon", "");
+  String stringForEach = Xml::AttributeAsString(item, "foreach", "none");
+  ItemDefinition::ForEach forEach = ItemDefinition::ForEachFromString(stringForEach);
   bool relaunch = Xml::AttributeAsBool(item, "relaunch", false);
   bool reboot = Xml::AttributeAsBool(item, "reboot", false);
   bool bootConf = Xml::AttributeAsBool(item, "bootConf", false);
 
   // Store
   MenuThemeData::MenuIcons::Type icon = MenuThemeData::MenuIcons::IconFromString(iconName);
-  items.push_back(ItemDefinition(type, icon, caption, caption2, altCaptionIf, help, grayedHelp, condition, grayedCondition, relaunch, reboot, bootConf));
+  items.push_back(ItemDefinition(type, icon, caption, caption2, altCaptionIf, help, grayedHelp, forEach, condition, grayedCondition, relaunch, reboot, bootConf));
 }
 
 void MenuProvider::DeserializeSetting(const String& parentId, std::vector<ItemDefinition>& items, const XmlNode& item)

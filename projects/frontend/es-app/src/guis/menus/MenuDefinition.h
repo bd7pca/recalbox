@@ -21,6 +21,16 @@ class ItemDefinition
       Setting,
     };
 
+    enum class ForEach
+    {
+      None,             //!< No iterator
+      SystemAll,        //!< Iterate on all systems
+      SystemVisibles,   //!< Iterate on visible systems
+      DevicesAll,       //!< Iterate on devices
+      DevicesExternals, //!< Iterate on external devices
+      ScriptsAll,       //!< Iterate on all scripts
+    };
+
     enum class SettingType
     {
       Unknown,
@@ -101,6 +111,13 @@ class ItemDefinition
     static SettingProps SettingPropsFromString(const String& properties);
 
     /*!
+     * @brief Convert foreach from string to enum
+     * @param properties Stringized foreach
+     * @return foreach enum
+     */
+    static ForEach ForEachFromString(const String& forEach);
+
+    /*!
      * @brief Header constructor
      * @param caption header caption
      */
@@ -110,6 +127,7 @@ class ItemDefinition
       , mType(ItemCategory::Header)
       , mItemType(MenuItemType::_Error_)
       , mMenuType(MenuContainerType::_Error_)
+      , mIterator(ForEach::None)
       , mReboot(false)
       , mRelaunch(false)
       , mBootConf(false)
@@ -125,7 +143,7 @@ class ItemDefinition
      * @param unselectableHelp Help string when the item is grayed
      * @param condition Dynamic condition for the item to appear in the menu
      */
-    ItemDefinition(const MenuItemType itemType, MenuThemeData::MenuIcons::Type icon, const String& caption, const String& caption2, const String& altCaptionIf, const String& help, const String& unselectableHelp, const String& condition, const String& grayedcondition, bool relaunch, bool reboot, bool bootConf)
+    ItemDefinition(const MenuItemType itemType, MenuThemeData::MenuIcons::Type icon, const String& caption, const String& caption2, const String& altCaptionIf, const String& help, const String& unselectableHelp, ForEach forEach, const String& condition, const String& grayedcondition, bool relaunch, bool reboot, bool bootConf)
       : mCaption(caption)
       , mCaption2(caption2)
       , mCaptionIf(altCaptionIf)
@@ -137,6 +155,7 @@ class ItemDefinition
       , mType(ItemCategory::Item)
       , mItemType(itemType)
       , mMenuType(MenuContainerType::_Error_)
+      , mIterator(forEach)
       , mReboot(reboot)
       , mRelaunch(relaunch)
       , mBootConf(bootConf)
@@ -152,7 +171,7 @@ class ItemDefinition
      * @param unselectableHelp Help string when the item is grayed
      * @param condition Dynamic condition for the submenu to appear in the menu
      */
-    ItemDefinition(const MenuContainerType& menu, MenuThemeData::MenuIcons::Type icon, const String& caption, const String& altCaptionIf, const String& help, const String& unselectableHelp, const String& condition, const String& grayedcondition, bool include)
+    ItemDefinition(const MenuContainerType& menu, MenuThemeData::MenuIcons::Type icon, const String& caption, const String& altCaptionIf, const String& help, const String& unselectableHelp, ForEach forEach, const String& condition, const String& grayedcondition, bool include)
       : mCaption(caption)
       , mCaptionIf(altCaptionIf)
       , mHelp(help)
@@ -163,6 +182,7 @@ class ItemDefinition
       , mType(ItemCategory::SubMenu)
       , mItemType(MenuItemType::_Error_)
       , mMenuType(menu)
+      , mIterator(forEach)
       , mReboot(false)
       , mRelaunch(false)
       , mBootConf(false)
@@ -191,6 +211,7 @@ class ItemDefinition
       , mType(ItemCategory::Setting)
       , mItemType(MenuItemType::_Settings_)
       , mMenuType(MenuContainerType::_Error_)
+      , mIterator(ForEach::None)
       , mReboot(false)
       , mRelaunch(false)
       , mBootConf(false)
@@ -214,6 +235,7 @@ class ItemDefinition
     [[nodiscard]] const String& GrayedCondition() const { return mGrayedCondition; }
     [[nodiscard]] bool HasGrayedCondition() const { return !mGrayedCondition.empty(); }
     [[nodiscard]] MenuThemeData::MenuIcons::Type Icon() const { return mIcon; }
+    [[nodiscard]] ForEach Iterator() const { return mIterator; }
     [[nodiscard]] bool Reboot() const { return mReboot; }
     [[nodiscard]] bool Relaunch() const { return mRelaunch; }
     [[nodiscard]] bool BootConf() const { return mBootConf; }
@@ -259,6 +281,7 @@ class ItemDefinition
     const ItemCategory mType;             //!< Type
     const MenuItemType mItemType;         //!< Item type
     const MenuContainerType mMenuType;    //!< Submenu identifier
+    const ForEach mIterator;              //!< Iterator
     const bool mReboot;                   //!< Must reboot on item change ?
     const bool mRelaunch;                 //!< Must relaunch on item change ?
     const bool mBootConf;                 //!< Changing this item requires to backup the conf in /boot ?
@@ -276,14 +299,14 @@ struct MenuDefinition
   const String mUnselectableHelp;                     //!< Item/SubMenu unselectable help
   const String mCondition;                            //!< Dynamic condition
   const String mGrayedCondition;                      //!< Dynamic grayed condition
-  const enum class Footer { Recalbox, Game } mFooter; //!< Footer type
   MenuThemeData::MenuIcons::Type mIcon;               //!< Icon
+  ItemDefinition::ForEach mIterator;                  //!< Iterator
   const MenuContainerType mType;                      //!< Menu type
   const bool mAnimated;                               //!< Menu animation ?
   const bool mInclude;                                //!< Include menu ?
 
-  MenuDefinition(MenuContainerType type, MenuThemeData::MenuIcons::Type icon, const String& caption, const String& altCaptionIf, Footer footer, std::vector<ItemDefinition>&& items,
-                 const String& help, const String& unselectableHelp, const String& condition, const String& grayedcondition, bool animated, bool include)
+  MenuDefinition(MenuContainerType type, MenuThemeData::MenuIcons::Type icon, const String& caption, const String& altCaptionIf, std::vector<ItemDefinition>&& items,
+                 const String& help, const String& unselectableHelp, ItemDefinition::ForEach forEach, const String& condition, const String& grayedcondition, bool animated, bool include)
     : mItems(items)
     , mCaption(caption)
     , mCaptionIf(altCaptionIf)
@@ -291,8 +314,8 @@ struct MenuDefinition
     , mUnselectableHelp(unselectableHelp)
     , mCondition(condition)
     , mGrayedCondition(grayedcondition)
-    , mFooter(footer)
     , mIcon(icon)
+    , mIterator(forEach)
     , mType(type)
     , mAnimated(animated)
     , mInclude(include)

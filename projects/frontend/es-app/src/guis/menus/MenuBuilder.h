@@ -27,7 +27,8 @@ class MenuBuilder : public Menu
     MenuBuilder(WindowManager& window, const InheritableContext& context,
                 MenuProvider& provider, MenuDataProvider& dataProvider, MenuEventProcessor& eventProcessor,
                 const MenuDefinition& definition, IGlobalVariableResolver& resolver, const ItemBase* parentItem)
-      : Menu(window, context, Extend(context, String('*').Append((parentItem != nullptr ? parentItem->Label() : definition.mCaption))), String::Empty, definition.mAnimated)
+      : Menu(window, context, Extend(context, parentItem != nullptr ? parentItem->Label() : definition.mCaption),
+             context.HasGame() ? context.Game()->Metadata().RomFileOnly().ToString() : String::Empty, definition.mAnimated)
       , mCrtConf(CrtConf::Instance())
       , mProvider(provider)
       , mDataProvider(dataProvider)
@@ -119,7 +120,7 @@ class MenuBuilder : public Menu
      * @param rawText Input text
      * @return Output text with special tags replaced
      */
-    String Extend(const InheritableContext& context, const String& rawText);
+    static String Extend(const InheritableContext& context, const String& rawText);
 
     //! Stop & clear tasks
     void ClearTasks();
@@ -147,17 +148,17 @@ class MenuBuilder : public Menu
      */
 
     //! Add given item according to its type
-    void AddItem(const ItemDefinition& item);
+    void AddItem(const InheritableContext& itemContext, const ItemDefinition& item);
 
     //! Add given setting according to its type
-    void AddSetting(const ItemDefinition& item);
+    void AddSetting(const InheritableContext& itemContext, const ItemDefinition& item);
 
     /*!
      * @brief Add custom submenu(s)
      * @param subMenuItem SubMenu item
      * @return True if one or more submenu item have been added, false otherwise
      */
-    bool AddCustomSubMenu(const ItemDefinition& subMenuItem);
+    bool AddCustomSubMenu(const InheritableContext& itemContext, const ItemDefinition& subMenuItem);
 
     /*!
      * @brief Called on every item when the menu is shown
@@ -166,27 +167,26 @@ class MenuBuilder : public Menu
     void MenuItemShow(ItemBase& item);
 
     //! Add submenu
-    ItemSubMenu* AddSubMenu(const ItemDefinition& item, bool grayed);
+    ItemSubMenu* AddSubMenu(const InheritableContext& itemContext, const ItemDefinition& item, bool grayed);
     //! Text item helper
-    ItemText* AddText(const ItemDefinition& item, const String& text, bool acceptDuplicates = false);
+    ItemText* AddText(const InheritableContext& itemContext, const ItemDefinition& item, const String& text, bool acceptDuplicates = false);
     //! Bar item helper
-    ItemBar* AddBar(const ItemDefinition& item, const String& text, float ratio, bool grayed, bool acceptDuplicates= false);
+    ItemBar* AddBar(const InheritableContext& itemContext, const ItemDefinition& item, const String& text, float ratio, bool grayed, bool acceptDuplicates= false);
     //! Switch item helper
-    ItemSwitch* AddSwitch(const ItemDefinition& item, bool state, bool grayed, bool acceptDuplicates = false);
+    ItemSwitch* AddSwitch(const InheritableContext& itemContext, const ItemDefinition& item, bool state, bool grayed, bool acceptDuplicates = false);
     //! Rating item helper
-    ItemRating* AddRating(const ItemDefinition& item, float rating, bool grayed, bool acceptDuplicates = false);
+    ItemRating* AddRating(const InheritableContext& itemContext, const ItemDefinition& item, float rating, bool grayed, bool acceptDuplicates = false);
     //! Action item helper
-    ItemAction* AddAction(const ItemDefinition& item, bool positive, bool grayed, bool acceptDuplicates = false);
-    ItemAction* AddAction(const ItemDefinition& item, bool positive, bool grayed, const InheritableContext& itemContext, bool acceptDuplicates = false);
+    ItemAction* AddAction(const InheritableContext& itemContext, const ItemDefinition& item, bool positive, bool grayed, bool acceptDuplicates = false);
     //! Editor item helper
-    ItemEditable* AddEditor(const ItemDefinition& item, const String& editTitle, const String& text, bool masked, bool grayed, bool acceptDuplicates = false);
-    ItemEditable* AddEditor(const ItemDefinition& item, const String& text, bool masked, bool grayed, bool acceptDuplicates = false);
+    ItemEditable* AddEditor(const InheritableContext& itemContext, const ItemDefinition& item, const String& editTitle, const String& text, bool masked, bool grayed, bool acceptDuplicates = false);
+    ItemEditable* AddEditor(const InheritableContext& itemContext, const ItemDefinition& item, const String& text, bool masked, bool grayed, bool acceptDuplicates = false);
     //! Slider helper
-    ItemSlider* AddSlider(const ItemDefinition& item, float min, float max, float inc, float defaultvalue, float value, const String& suffix, bool grayed, bool acceptDuplicates = false);
+    ItemSlider* AddSlider(const InheritableContext& itemContext, const ItemDefinition& item, float min, float max, float inc, float defaultvalue, float value, const String& suffix, bool grayed, bool acceptDuplicates = false);
     //! List item helper
-    template<class T> ItemSelector<T>* AddList(const ItemDefinition& item, const SelectorEntry<T>::List& values, const T& value, const T& defaultValue, bool grayed, bool acceptDuplicates = false);
+    template<class T> ItemSelector<T>* AddList(const InheritableContext& itemContext, const ItemDefinition& item, const SelectorEntry<T>::List& values, const T& value, const T& defaultValue, bool grayed, bool acceptDuplicates = false);
     //! Multi List item helper
-    template<class T> ItemSelector<T>* AddMultiList(const ItemDefinition& item, const SelectorEntry<T>::List& values, bool grayed, bool acceptDuplicates = false, bool allowEmpty = false);
+    template<class T> ItemSelector<T>* AddMultiList(const InheritableContext& itemContext, const ItemDefinition& item, const SelectorEntry<T>::List& values, bool grayed, bool acceptDuplicates = false, bool allowEmpty = false);
 
     /*
      * Special item creation / Refresh
@@ -198,7 +198,7 @@ class MenuBuilder : public Menu
      * @param selected Selected value
      * @param items Option set values
      */
-    void BuildThemeOptionSelector(const ItemDefinition& item, const String& selected, const String::List& items);
+    void BuildThemeOptionSelector(const InheritableContext& context, const ItemDefinition& item, const String& selected, const String::List& items);
 
     /*!
      * @brief Try to sort item list by their front numeric value when all items have numeric values
@@ -206,7 +206,7 @@ class MenuBuilder : public Menu
      * @param list String list to sort
      * @return Sorted list
      */
-    bool TrySortNumerically(SelectorEntry<String>::List& list);
+    static bool TrySortNumerically(SelectorEntry<String>::List& list);
 
     /*
      * SimpleExpressionEvaluator::IIdentifierEvaluator

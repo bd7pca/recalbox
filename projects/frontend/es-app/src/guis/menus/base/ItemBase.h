@@ -86,6 +86,13 @@ class ItemBase : public IOverlay
     void SetSelectable(bool selectable) { mIsUnselectable = !selectable; mDataProvider.ItemSelectabilityChanged(*this); }
 
     /*!
+     * @brief Replace {SYSTEM.NAME}, {GAME.NAME} & others, by the values from the given context
+     * @param from source Context
+     * @param to Destination string within which to replace parameters
+     */
+    static void ReplaceParameters(InheritableContext from, String& to);
+
+    /*!
      * @brief Replace {SYSTEM.NAME} and {GAME.NAME} by the values from the current context
      * @return This
      */

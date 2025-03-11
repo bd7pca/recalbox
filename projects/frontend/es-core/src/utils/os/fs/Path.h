@@ -172,8 +172,13 @@ class Path
      * @brief Return the filename: the last component of the path. /path/to/file.ext => file.ext
      * @return filename
      */
-
     [[nodiscard]] String Filename() const;
+
+    /*!
+     * @brief Return the filename without anything between () pr []
+     * @return Undecorated filename
+     */
+    [[nodiscard]] String FilenameWithoutDecorations() const;
 
     /*!
      * @brief Return the filename less the extension if any. /path/to/file.ext => file

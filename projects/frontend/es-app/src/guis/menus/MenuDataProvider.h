@@ -23,6 +23,8 @@ class MenuDataProvider
       , mPersistantData(persistantData)
       , mConf(RecalboxConf::Instance())
       , mCrtConf(CrtConf::Instance())
+      , mPreviousCaller(nullptr)
+      , mPreviousFilter(false)
     {
     }
 
@@ -39,7 +41,7 @@ class MenuDataProvider
     //! Get TimeZone List
     static SelectorEntry<String>::List GetTimeZones();
     //! Get resolution list for Kodi
-    SelectorEntry<String>::List GetKodiResolutionsEntries();
+    SelectorEntry<String>::List GetKodiResolutionsEntries(void* caller);
     //! Get available scraping methods
     static SelectorEntry<ScrapingMethod>::List GetScrapingMethods();
     //! Get scrapable system list
@@ -101,9 +103,9 @@ class MenuDataProvider
     //! Game genre list for single static selection
     static SelectorEntry<GameGenres>::List GetSingleGenreEntries();
     //! Get global resolution list
-    SelectorEntry<String>::List GetGlobalResolutionEntries();
+    SelectorEntry<String>::List GetGlobalResolutionEntries(void* caller);
     //! Get frontend resolution list
-    SelectorEntry<String>::List GetResolutionEntries();
+    SelectorEntry<String>::List GetResolutionEntries(void* caller);
     //! Get overcstatic static lock list
     static SelectorEntry<Overclocking::Overclock>::List GetOverclockEntries();
     //! Get emulator list for the given system
@@ -162,4 +164,44 @@ class MenuDataProvider
 
     //! Resolution Adapter
     ResolutionAdapter mResolutionAdapter;
+    //! Resolution cache ruler
+    void* mPreviousCaller;
+    //! Resolution cache ruler
+    bool mPreviousFilter;
+    //! Last resolution list
+    ResolutionAdapter::ResolutionList mResolutions;
+
+    //! Get resolution list
+    ResolutionAdapter::ResolutionList& GetResolutions(void* caller, bool filter)
+    {
+      if (caller != mPreviousCaller || filter != mPreviousFilter)
+      {
+        mPreviousCaller = caller;
+        mPreviousFilter = filter;
+        mResolutions = mResolutionAdapter.Resolutions(filter);
+      }
+      return mResolutions;
+    }
+
+    /*!
+     * @brief Adjust resolution text used in menu:
+     * - Empty resolution returns "UNSET"
+     * - "default" returns the native resolution
+     * - old RPi resolutions are returned as XxY
+     * - Any other string is return "as is"
+     * @param resolution
+     * @return Resolution string
+     */
+    String GetResolutionText(const String& resolution)
+    {
+      if (resolution.empty()) return _("UNSET");
+      if (resolution == "default")
+      {
+        ResolutionAdapter::Resolution res = mResolutionAdapter.DefaultResolution();
+        return String(res.Width).Append('x').Append(res.Height);
+      }
+      Resolutions::SimpleResolution res = Resolutions::ConvertSimpleResolution(resolution);
+      return String(res.Width).Append('x').Append(res.Height);
+    }
+
 };

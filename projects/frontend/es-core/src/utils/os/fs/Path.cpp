@@ -164,6 +164,37 @@ String Path::Filename() const
   return mPath;
 }
 
+String Path::FilenameWithoutDecorations() const
+{
+  String result(FilenameWithoutExtension());
+
+  // Remove () starting from the end to minimize char moves
+  for(int end = result.FindLast(')'); end >= 0; )
+  {
+    int start = result.FindLast('(', end);
+    if (start < 0) break;
+    while(result[++end] == ' '); // Trim right
+    while(start != 0 && result[--start] == ' '); // Trim left
+    ++start;
+    result.erase(start, end - start);
+    end = result.FindLast(')', start - 1);
+  }
+
+  // Remove [] starting from the end to minimize char moves
+  for(int end = result.FindLast(']'); end >= 0; )
+  {
+    int start = result.FindLast('[', end);
+    if (start < 0) break;
+    while(result[++end] == ' '); // Trim right
+    while(start != 0 && result[--start] == ' '); // Trim left
+    ++start;
+    result.erase(start, end - start);
+    end = result.FindLast(']', start - 1);
+  }
+
+  return result;
+}
+
 String Path::FilenameWithoutExtension() const
 {
   int start = 0;

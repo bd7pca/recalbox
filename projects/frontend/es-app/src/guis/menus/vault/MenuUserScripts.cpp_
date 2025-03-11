@@ -24,7 +24,7 @@ void MenuUserScripts::BuildMenuItems()
 
 String MenuUserScripts::ExtractScriptName(const Path& script, ScriptAttributes attributes)
 {
-  String name = GameFilesUtils::RemoveParenthesis(script.FilenameWithoutExtension());
+  String name = script.FilenameWithoutDecorations();
   if ((attributes & (ScriptAttributes::Synced | ScriptAttributes::ReportProgress)) != 0) name.Append(' ');
   if (hasFlag(attributes, ScriptAttributes::Synced)) name.AppendUTF8(0xF1AF);
   if (hasFlag(attributes, ScriptAttributes::ReportProgress)) name.AppendUTF8(0xF1AE);
