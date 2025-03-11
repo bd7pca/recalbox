@@ -48,6 +48,7 @@ as release notes for end user on a Recalbox upgrade.
 - Add new Atari core, HatariB set as new default emulator for Atari ST(E)/Mega ST(E)/TT/Falcon
 - Add AppleWin libretro core in Apple II system
 - Add libretro dolphin
+- Add Dolphin standalone for rpi4 and rpi5
 
 ### Improvements
 - Add gamelist decoration on the right side: regions flags, genre, players & support number
@@ -96,7 +97,7 @@ as release notes for end user on a Recalbox upgrade.
 - Bump vice
 - Bump sdlpop
 - Bump scummvm
-- Bump dolphine-emu
+- Bump dolphin-emu
 - Bump rb5000
 - Bump libretro-yabasanshiro
 - Bump libretro-vitaquake2
