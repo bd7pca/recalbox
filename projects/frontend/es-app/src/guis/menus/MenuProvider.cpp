@@ -549,20 +549,20 @@ void MenuProvider::SettingChanged(const ItemDefinition::SettingDefinition& setti
       if (setting.mKey.Extract('/', section, key, true))
       {
         f.SetAsString(section, key, finalValue).Save();
-        { LOG(LogDebug) << "[MenuProvider] Written emulato setting key/value [" << section << "]" << key << '/' << finalValue << " into file " << setting.mTargetFile; }
+        { LOG(LogDebug) << "[MenuProvider] Written emulator setting key/value [" << section << "]" << key << '/' << finalValue << " into file " << setting.mTargetFile; }
       }
       else
       {
         f.SetAsString(setting.mKey, finalValue).Save();
-        { LOG(LogDebug) << "[MenuProvider] Written emulato setting key/value " << setting.mKey << '/' << finalValue << " into file " << setting.mTargetFile; }
+        { LOG(LogDebug) << "[MenuProvider] Written emulator setting key/value " << setting.mKey << '/' << finalValue << " into file " << setting.mTargetFile; }
       }
 
       break;
     }
     case ItemDefinition::FileType::SimpleIni:
     {
-      SectionFile f(setting.mTargetFile, true);
-      f.SetAsString(setting.mKey, finalValue).Save();
+      IniFile f(setting.mTargetFile, "Writing setting", true, false);
+      f.SetString(setting.mKey, finalValue).Save();
       { LOG(LogDebug) << "[MenuProvider] Written emulator setting key/value " << setting.mKey << '/' << finalValue << " into file " << setting.mTargetFile; }
       break;
     }
