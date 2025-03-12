@@ -37,12 +37,12 @@ void SectionFile::Load()
   if (!mPrimary.IsEmpty())
   {
     loaded = Load(mPrimary, false);
-    { LOG(LogDebug) << "[SectionFile] Primary file " << mPrimary.ToString() << (loaded ? " loaded successfuly" : " not loaded!"); }
+    { LOG(LogDebug) << "[SectionFile] Primary file " << mPrimary.ToString() << (loaded ? " loaded successfully" : " not loaded!"); }
   }
   if (!loaded && !mFallback.IsEmpty())
   {
     mLoadedFromFallBack = loaded = Load(mFallback, true);
-    { LOG(LogDebug) << "[SectionFile] Fallback file " << mFallback.ToString() << (loaded ? " loaded successfuly" : " not loaded!"); }
+    { LOG(LogDebug) << "[SectionFile] Fallback file " << mFallback.ToString() << (loaded ? " loaded successfully" : " not loaded!"); }
   }
   if (mSpy != nullptr)
     mSpy->OnSectionFileLoad(loaded);
