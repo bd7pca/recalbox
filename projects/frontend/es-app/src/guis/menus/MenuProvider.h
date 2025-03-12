@@ -94,11 +94,12 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
       This.BuildMenu(identifier, context, nullptr);
     }
 
-    MenuDefinition* GetMenuDefinition(MenuContainerType menuType)
+    const MenuDefinition& GetMenuDefinition(MenuContainerType menuType)
     {
       MenuDefinition* menu = mMenuDefinitions.try_get(menuType);
-      if (menu == nullptr) { LOG(LogError) << "[MenuProvider] Unknown submenu identifier '" << (int)menuType; return nullptr; }
-      return menu;
+      if (menu != nullptr) return *menu;
+      { LOG(LogFatal) << "[MenuProvider] Unknown submenu identifier '" << (int)menuType; }
+      __builtin_unreachable();
     }
 
     /*
@@ -145,6 +146,10 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
      */
     const ScriptDescriptorList& LoadUserScripts();
 
+    #if defined(BETA) || defined(DEBUG)
+      void Reload() { DeserializeMenus(mMenuFilePath); }
+    #endif
+
   private:
     //! Pointer to RecalboxConf::SetBool methods
     typedef RecalboxConf& (RecalboxConf::*SetBoolMethod)(const bool&);
@@ -173,6 +178,9 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
 
     //! Message
     SyncMessageSender<const ItemSelectorBase<ThemeSpec>*> mSender;
+
+    //! Menu path
+    Path mMenuFilePath;
 
     /*
      * Object required by menus
@@ -211,6 +219,14 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
     void DeserializeItem(const String& parentId, std::vector<ItemDefinition>& items, const XmlNode& item);
 
     /*!
+     * @brief Deserialize single setting
+     * @param parentId parent menu identifier
+     * @param items Item list in which to add new deserialized item
+     * @param item Item xml node
+     */
+    void DeserializeSetting(const String& parentId, std::vector<ItemDefinition>& items, const XmlNode& item);
+
+    /*!
      * @brief Deserialize header
      * @param parentId parent menu identifier
      * @param items Item list in which to add new deserialized header
@@ -246,6 +262,13 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
      * @param node XML node to check
      */
     void CheckProperties(const String& parentId, const Array<const char*>& allowedProperties, const XmlNode& node);
+
+    /*!
+     * @brief Core setting changed
+     * @param setting Setting definition
+     * @param value New value
+     */
+    void SettingChanged(const ItemDefinition::SettingDefinition& setting, const String& value);
 
     /*
      * ISyncReceiveMessage<void> implementation
@@ -521,7 +544,7 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
     /*
      * Slider
      */
-    void MenuSliderMoved(int id, float value) final;
+    void MenuSliderMoved(ItemSlider& item, int id, float value) final;
 
     /*
      * ISingleSelectorChanged<Overclocking::Overclock>

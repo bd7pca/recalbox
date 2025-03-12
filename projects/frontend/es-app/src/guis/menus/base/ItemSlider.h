@@ -293,7 +293,7 @@ class ItemSlider : public ItemBase
     }
 
     //! Fire callback
-    void Fire() final { if (mInterface != nullptr) mInterface->MenuSliderMoved(Identifier(), mValue); }
+    void Fire() final { if (mInterface != nullptr) mInterface->MenuSliderMoved(*this, Identifier(), mValue); }
 
     //! Label changed
     void LabelChanged() final { }

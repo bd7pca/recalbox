@@ -125,6 +125,12 @@ class ViewController : public StaticLifeCycleControler<ViewController>
     //! Get current system
     [[nodiscard]] SystemData* CurrentSystem() const { assert(mCurrentViewType == ViewType::GameList || mCurrentViewType == ViewType::SystemList); return mCurrentSystem; }
 
+    /*!
+     * @brief Remove the given game from every single view in which it could show
+     * @param game Game to remove
+     */
+    void RemoveGame(FileData& game);
+
     /*
      * Gui implementation
      */

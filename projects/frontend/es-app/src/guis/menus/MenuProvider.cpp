@@ -15,7 +15,6 @@
 #include <Upgrade.h>
 #include <hardware/devices/storage/StorageDevices.h>
 #include <MainRunner.h>
-#include "scraping/ScraperFactory.h"
 #include "guis/GuiMsgBox.h"
 #include "guis/GuiNetPlay.h"
 #include "guis/GuiBiosScan.h"
@@ -24,7 +23,6 @@
 #include "MenuTools.h"
 #include "MenuPads.h"
 #include "MenuTate.h"
-#include "MenuDownloadContents.h"
 #include "guis/menus/modaltasks/MenuModalHashRom.h"
 #include "guis/menus/modaltasks/MenuModalTaskWps.h"
 #include "guis/menus/modaltasks/MenuModalTaskWifi.h"
@@ -39,12 +37,13 @@
 #include "guis/GuiDownloader.h"
 #include "guis/GuiSaveStates.h"
 #include "games/GameFilesUtils.h"
-#include "guis/GuiScraperSingleGameRun.h"
 #include "guis/menus/modaltasks/MenuModalEmulatorsReset.h"
 #include "netplay/DefaultPasswords.h"
+#include "utils/SectionFile.h"
 #include <systems/SystemManager.h>
 #include <guis/menus/base/ItemAction.h>
 #include <guis/menus/base/ItemSwitch.h>
+#include <guis/menus/base/ItemSlider.h>
 #include <guis/menus/base/ItemSelector.h>
 #include <guis/menus/base/ItemEditable.h>
 #include <guis/menus/base/ItemRating.h>
@@ -54,20 +53,26 @@
 
 void MenuProvider::DeserializeMenus(const Path& menuPath)
 {
+  mMenuDefinitions.clear();
+
+  Path betaPath("/recalbox/share/system/.emulationstation/menu.xml");
   // In debug mode, use the file in data/resource instead of the compiled one
-  const Path xmlPath = menuPath.Exists() ? menuPath : Path(":/menu.xml");
-  String xml = ResourceManager::getFileData(xmlPath);
+  if      (menuPath.Exists()) mMenuFilePath =menuPath;  // Take dev file first
+  else if (betaPath.Exists()) mMenuFilePath = betaPath; // Beta file optherwise
+  else    mMenuFilePath = Path(":/menu.xml");           // Internal file if no editable file exists
+  String xml = ResourceManager::getFileData(mMenuFilePath);
   if (xml.empty())
   {
-    { LOG(LogFatal) << "[MenuProvider] Cannot load " << xmlPath.ToString() << " file!"; }
+    { LOG(LogFatal) << "[MenuProvider] Cannot load " << mMenuFilePath << " file!"; }
     return;
   }
+  { LOG(LogDebug) << "[MenuProvider] Menu definitions loaded from " << mMenuFilePath; }
 
   XmlDocument gameList;
   XmlResult result = gameList.load_string(xml.data());
   if (!result)
   {
-    { LOG(LogFatal) << "[MenuProvider] Cannot parse " << xmlPath.ToString() << " file!"; }
+    { LOG(LogFatal) << "[MenuProvider] Cannot parse " << mMenuFilePath << " file!"; }
     return;
   }
 
@@ -79,7 +84,7 @@ void MenuProvider::DeserializeMenus(const Path& menuPath)
       if (name == "menu") DeserializeMenu("root", node, nullptr);
       else { LOG(LogFatal) << "[MenuProvider] Unknown menu node \"" << name << "\", skipping."; }
     }
-  else { LOG(LogFatal) << "[MenuProvider] No menu definition in \"" << xmlPath; }
+  else { LOG(LogFatal) << "[MenuProvider] No menu definition in \"" << mMenuFilePath; }
 
   // Post-processing
   CheckMenuReferences();
@@ -90,7 +95,7 @@ void MenuProvider::DeserializeMenus(const Path& menuPath)
 void MenuProvider::DeserializeMenu(const String& parentId, const XmlNode& menu, std::vector<ItemDefinition>* parentItems)
 {
   // Syntax check
-  static Array<const char*> properties { "id", "caption", "altCaptionIf", "animated", "help" , "grayedHelp", "if", "grayedif", "icon" };
+  static Array<const char*> properties { "id", "caption", "altCaptionIf", "animated", "help" , "grayedHelp", "foreach", "if", "grayedif", "icon", "include" };
   CheckProperties(parentId, properties, menu);
 
   String id = Xml::AttributeAsString(menu, "id", "");
@@ -107,6 +112,9 @@ void MenuProvider::DeserializeMenu(const String& parentId, const XmlNode& menu, 
   String condition = Xml::AttributeAsString(menu, "if", "");
   String grayedCondition = Xml::AttributeAsString(menu, "grayedif", "");
   String iconName = Xml::AttributeAsString(menu, "icon", "");
+  String stringForEach = Xml::AttributeAsString(menu, "foreach", "none");
+  ItemDefinition::ForEach forEach = ItemDefinition::ForEachFromString(stringForEach);
+  bool include = Xml::AttributeAsBool(menu, "include", false);
 
   std::vector<ItemDefinition> items;
   for (const XmlNode node: menu.children())
@@ -118,6 +126,8 @@ void MenuProvider::DeserializeMenu(const String& parentId, const XmlNode& menu, 
     else if (name == "menuref") DeserializeMenuRef(id, items, node);
     // Item
     else if (name == "item") DeserializeItem(id, items, node);
+    // Setting
+    else if (name == "setting") DeserializeSetting(id, items, node);
     // Header
     else if (name == "header") DeserializeHeader(id, items, node);
     // Error
@@ -125,16 +135,15 @@ void MenuProvider::DeserializeMenu(const String& parentId, const XmlNode& menu, 
   }
 
   MenuThemeData::MenuIcons::Type icon = MenuThemeData::MenuIcons::IconFromString(iconName);
-  mMenuDefinitions.insert(type, MenuDefinition(type, icon, caption, altCaptionIf, MenuDefinition::Footer::Recalbox, std::move(items),
-                                               help, grayedHelp, condition, grayedCondition, animated));
+  mMenuDefinitions.insert(type, MenuDefinition(type, icon, caption, altCaptionIf, std::move(items), help, grayedHelp, forEach, condition, grayedCondition, animated, include));
   if (parentItems != nullptr)
-    parentItems->push_back(ItemDefinition(type, icon, caption, altCaptionIf, help, grayedHelp, condition, grayedCondition));
+    parentItems->push_back(ItemDefinition(type, icon, caption, altCaptionIf, help, grayedHelp, forEach, condition, grayedCondition, include));
 }
 
 void MenuProvider::DeserializeMenuRef(const String& parentId, std::vector<ItemDefinition>& items, const XmlNode& menuRef)
 {
   // Syntax check
-  static Array<const char*> properties { "id", "icon", "caption", "altCaptionIf", "if", "grayedif", "help", "grayedHelp" };
+  static Array<const char*> properties { "id", "icon", "caption", "altCaptionIf", "foreach", "if", "grayedif", "help", "grayedHelp", "include" };
   CheckProperties(parentId, properties, menuRef);
 
   // Get & check attributes
@@ -156,15 +165,18 @@ void MenuProvider::DeserializeMenuRef(const String& parentId, std::vector<ItemDe
   String grayedHelp = Xml::AttributeAsString(menuRef, "grayedHelp", def->mUnselectableHelp);
   String condition = Xml::AttributeAsString(menuRef, "if", def->mCondition);
   String grayedCondition = Xml::AttributeAsString(menuRef, "grayedif", def->mGrayedCondition);
+  String stringForEach = Xml::AttributeAsString(menuRef, "foreach", "none");
+  ItemDefinition::ForEach forEach = ItemDefinition::ForEachFromString(stringForEach);
+  bool   include = Xml::AttributeAsBool(menuRef, "include", def->mInclude);
 
   // Store
-  items.push_back(ItemDefinition(menu, icon, caption, altCaptionIf, help, grayedHelp, condition, grayedCondition));
+  items.push_back(ItemDefinition(menu, icon, caption, altCaptionIf, help, grayedHelp, forEach, condition, grayedCondition, include));
 }
 
 void MenuProvider::DeserializeItem(const String& parentId, std::vector<ItemDefinition>& items, const XmlNode& item)
 {
   // Syntax check
-  static Array<const char*> properties { "id", "caption", "altCaptionIf", "help" , "grayedHelp", "if", "grayedif", "icon", "relaunch", "reboot", "bootConf" };
+  static const Array<const char*> properties { "id", "caption", "caption2", "altCaptionIf", "help" , "grayedHelp", "foreach", "if", "grayedif", "icon", "relaunch", "reboot", "bootConf" };
   CheckProperties(parentId, properties, item);
 
   // Get & check attributes
@@ -176,18 +188,71 @@ void MenuProvider::DeserializeItem(const String& parentId, std::vector<ItemDefin
   String caption = Xml::AttributeAsString(item, "caption", "<MISSING CAPTION>");
   if (caption.empty()) { LOG(LogFatal) << "[MenuProvider] Item missing caption in parent menu " << parentId << '.'; }
   String altCaptionIf = Xml::AttributeAsString(item, "altCaptionIf", "");
+  String caption2 = Xml::AttributeAsString(item, "caption2", "");
   String help = Xml::AttributeAsString(item, "help", "");
   String grayedHelp = Xml::AttributeAsString(item, "grayedHelp", "");
   String condition = Xml::AttributeAsString(item, "if", "");
   String grayedCondition = Xml::AttributeAsString(item, "grayedif", "");
   String iconName = Xml::AttributeAsString(item, "icon", "");
+  String stringForEach = Xml::AttributeAsString(item, "foreach", "none");
+  ItemDefinition::ForEach forEach = ItemDefinition::ForEachFromString(stringForEach);
   bool relaunch = Xml::AttributeAsBool(item, "relaunch", false);
   bool reboot = Xml::AttributeAsBool(item, "reboot", false);
   bool bootConf = Xml::AttributeAsBool(item, "bootConf", false);
 
   // Store
   MenuThemeData::MenuIcons::Type icon = MenuThemeData::MenuIcons::IconFromString(iconName);
-  items.push_back(ItemDefinition(type, icon, caption, altCaptionIf, help, grayedHelp, condition, grayedCondition, relaunch, reboot, bootConf));
+  items.push_back(ItemDefinition(type, icon, caption, caption2, altCaptionIf, help, grayedHelp, forEach, condition, grayedCondition, relaunch, reboot, bootConf));
+}
+
+void MenuProvider::DeserializeSetting(const String& parentId, std::vector<ItemDefinition>& items, const XmlNode& item)
+{
+  // Syntax check
+  static const Array<const char*> properties { "caption", "help", "grayedHelp", "if", "grayedIf", "core", "file", "fileType", "key", "type", "props", "values", "default" };
+  CheckProperties(parentId, properties, item);
+
+  // Get & check attributes
+  String caption = Xml::AttributeAsString(item, "caption", "<MISSING CAPTION>");
+  if (caption.empty()) { LOG(LogFatal) << "[MenuProvider] Setting missing caption in parent menu " << parentId << '.'; }
+  LOG(LogDebug) << "[MenuProvider] Deserialize setting " << caption;
+
+  String help = Xml::AttributeAsString(item, "help", "");
+  String grayedHelp = Xml::AttributeAsString(item, "grayedHelp", "");
+  String condition = Xml::AttributeAsString(item, "if", "");
+  String grayedCondition = Xml::AttributeAsString(item, "grayedif", "");
+  String core = Xml::AttributeAsString(item, "core", "");
+  if (core.empty()) { LOG(LogFatal) << "[MenuProvider] Setting missing core in parent menu " << parentId << '.'; }
+  String file = Xml::AttributeAsString(item, "file", "");
+  if (file.empty()) { LOG(LogFatal) << "[MenuProvider] Setting missing file in parent menu " << parentId << '.'; }
+  file.Replace("$home", "/recalbox/share/system")
+      .Replace("$bios", "/recalbox/share/bios")
+      .Replace("$saves", "/recalbox/share/saves")
+      .Replace("$configs", "/recalbox/share/system/configs")
+      .Replace("$.config", "/recalbox/share/system/.config");
+  String fileTypeString = Xml::AttributeAsString(item, "fileType", "");
+  ItemDefinition::FileType fileType = ItemDefinition::FileTypeFromString(fileTypeString);
+  String key = Xml::AttributeAsString(item, "key", "");
+  if (key.empty()) { LOG(LogFatal) << "[MenuProvider] Setting missing key in parent menu " << parentId << '.'; }
+  String typeString = Xml::AttributeAsString(item, "type", "");
+  ItemDefinition::SettingType type = ItemDefinition::SettingTypeFromString(typeString);
+  String propsString = Xml::AttributeAsString(item, "props", "");
+  ItemDefinition::SettingProps props = ItemDefinition::SettingPropsFromString(propsString);
+  String value = Xml::AttributeAsString(item, "values", "");
+  switch(type)
+  {
+    case ItemDefinition::SettingType::List: if (value.empty()) { LOG(LogFatal) << "[MenuProvider] Setting missing value in parent menu " << parentId << '.'; } break;
+    case ItemDefinition::SettingType::NumericBoolean:
+    case ItemDefinition::SettingType::TrueFalseBoolean:
+    case ItemDefinition::SettingType::YesNoBoolean:
+    case ItemDefinition::SettingType::Unknown:
+    default: break;
+  }
+
+  String defaultValue = Xml::AttributeAsString(item, "default", "");
+  if (defaultValue.empty()) { LOG(LogFatal) << "[MenuProvider] Setting missing default value in parent menu " << parentId << '.'; }
+
+  // Store
+  items.push_back(ItemDefinition(caption, help, grayedHelp, condition, grayedCondition, core, Path(file), fileType, key, type, props, value, defaultValue ));
 }
 
 void MenuProvider::DeserializeHeader(const String& parentId, std::vector<ItemDefinition>& items, const XmlNode& header)
@@ -251,7 +316,6 @@ void MenuProvider::SubMenuSelected(const ItemSubMenu& item, int id)
   // ------- TEMP CODE BEGIN
   if (menuType == MenuContainerType::Controllers) { mWindow.pushGui(new MenuPads(mWindow)); return; }
   if (menuType == MenuContainerType::Tate       ) { mWindow.pushGui(new MenuTate(mWindow, mSystemManager)); return; }
-  if (menuType == MenuContainerType::Download   ) { mWindow.pushGui(new MenuDownloadContents(mWindow, mSystemManager)); return; }
   // ------- TEMP CODE ENDS
 
   BuildMenu(menuType, item.Context(), &item);
@@ -262,12 +326,6 @@ bool MenuProvider::IsMenuUnselectable(MenuContainerType identifier)
   (void)identifier;
   return false;
 }
-
-/*
- * ================================================================================================================
- * SELECTOR ITEM GETTERS
- * ================================================================================================================
- */
 
 /*
  * ================================================================================================================
@@ -440,6 +498,77 @@ void MenuProvider::ScrapingComplete(FileData& game, MetadataType changedMetadata
 
 /*
  * ================================================================================================================
+ * SETTINGS EVENT PROCESSING
+ * ================================================================================================================
+ */
+
+void MenuProvider::SettingChanged(const ItemDefinition::SettingDefinition& setting, const String& value)
+{
+  // Make final value
+  String finalValue(value);
+  switch(setting.mType)
+  {
+    case ItemDefinition::SettingType::List:
+    case ItemDefinition::SettingType::NumericBoolean: break;
+    case ItemDefinition::SettingType::Range:
+    {
+      String::List limits = setting.mValues.Split(':');
+      if (limits.size() > 3)
+        if (limits[3].StartsWith('+')) { limits[3].TrimLeft('+'); finalValue.Append(limits[3]); }
+      break;
+    }
+    case ItemDefinition::SettingType::TrueFalseBoolean: finalValue = value == "1" ? "true" : "false"; break;
+    case ItemDefinition::SettingType::YesNoBoolean: finalValue = value == "1" ? "yes" : "no"; break;
+    case ItemDefinition::SettingType::CustomBoolean:
+    {
+      String yes;
+      String no;
+      if (!setting.mValues.Extract(':', yes, no, true)) { LOG(LogWarning) << "[MenuBuilder] Abnormal values property for custom boolean:" << setting.mValues; return; }
+      finalValue = value == "1" ? yes : no; break;
+    }
+    case ItemDefinition::SettingType::Unknown:
+    default: { LOG(LogFatal) << "[MenuBuilder] Abnormal ItemDefinition::SettingType::Unknown type or unprocessed type found."; break; }
+  }
+  // Apply properties
+  if ((setting.mProps & ItemDefinition::SettingProps::Lowercase) != 0) finalValue.LowerCase();
+  if ((setting.mProps & ItemDefinition::SettingProps::Uppercase) != 0) finalValue.UpperCase();
+  if ((setting.mProps & ItemDefinition::SettingProps::Singlequoted) != 0) finalValue.Insert(0, '\'').Append('\'');
+  if ((setting.mProps & ItemDefinition::SettingProps::DoubleQuoted) != 0) finalValue.Insert(0, '"').Append('"');
+  // Try to write value
+  switch(setting.mFileType)
+  {
+    case ItemDefinition::FileType::SectionIni:
+    {
+      SectionFile f(setting.mTargetFile, true);
+      String section;
+      String key;
+      if (setting.mKey.Extract('/', section, key, true))
+      {
+        f.SetAsString(section, key, finalValue).Save();
+        { LOG(LogDebug) << "[MenuProvider] Written emulato setting key/value [" << section << "]" << key << '/' << finalValue << " into file " << setting.mTargetFile; }
+      }
+      else
+      {
+        f.SetAsString(setting.mKey, finalValue).Save();
+        { LOG(LogDebug) << "[MenuProvider] Written emulato setting key/value " << setting.mKey << '/' << finalValue << " into file " << setting.mTargetFile; }
+      }
+
+      break;
+    }
+    case ItemDefinition::FileType::SimpleIni:
+    {
+      IniFile f(setting.mTargetFile, "Writing setting", true, false);
+      f.SetString(setting.mKey, finalValue).Save();
+      { LOG(LogDebug) << "[MenuProvider] Written emulato setting key/value " << setting.mKey << '/' << finalValue << " into file " << setting.mTargetFile; }
+      break;
+    }
+    case ItemDefinition::FileType::Unknown:
+    default: { LOG(LogFatal) << "[MenuBuilder] Abnormal ItemDefinition::FileType::Unknown file type or unprocessed type found."; break; }
+  }
+}
+
+/*
+ * ================================================================================================================
  * MENU EVENT PROCESSING
  * ================================================================================================================
  */
@@ -513,7 +642,7 @@ void MenuProvider::MenuActionTriggered(ItemAction& item, int id)
     case MenuItemType::ShowLicense: mWindow.pushGui(new GuiMsgBoxScroll(mWindow, "RECALBOX", GetText(), _("OK"), nullptr, "", nullptr, "", nullptr, TextAlignment::Left)); break;
     case MenuItemType::ScrapeRun:
     {
-      if (ScraperFactory::Instance().HasSystems())
+      if (!ScraperFactory::Instance().HasSystems())
         mWindow.pushGui(new GuiMsgBox(mWindow, _("Please select one or more systems to scrape!"), _("OK"), nullptr));
       else
         GuiScraperRun::CreateOrShow(mWindow, mSystemManager, ScraperFactory::Instance().SystemList(), ScraperFactory::Instance().ScrapingMethod(), &GameRunner::Instance(),
@@ -572,7 +701,6 @@ void MenuProvider::MenuActionTriggered(ItemAction& item, int id)
     case MenuItemType::CrtScreenCalibration: { RunScreenCalibration(); break; }
     case MenuItemType::SoundBTPairing: { MenuModalScanSoundBT::CreateScanSoundBT(mWindow); break; }
     case MenuItemType::SearchInSystem: { assert(item.Context().HasSystem() && "No system context"); mWindow.pushGui(new GuiSearch(mWindow, mSystemManager, item.Context().System())); break; }
-    case MenuItemType::DownloadSystemGames: { assert(item.Context().HasSystem() && "No system context"); mWindow.pushGui(new GuiDownloader(mWindow, *item.Context().System(), mSystemManager)); break; }
     case MenuItemType::RunSaveStates: { assert(item.Context().HasGame() && "No game context"); mWindow.pushGui(new GuiSaveStates(mWindow, mSystemManager, *item.Context().Game(), nullptr, true)); break; }
     case MenuItemType::DeleteGame:
     {
@@ -597,18 +725,33 @@ void MenuProvider::MenuActionTriggered(ItemAction& item, int id)
     case MenuItemType::MetadataScrape: { assert(item.Context().HasGame() && "No game context"); mWindow.pushGui(new GuiScraperSingleGameRun<Menu*>(mWindow, mSystemManager, *item.Context().Game(), &item.Parent(), this)); break;}
     case MenuItemType::DeleteGo:
     {
+      // Build lists
       HashSet<Path> list;
       HashSet<Path> mediaList;
       assert(item.Context().HasGame() && "No game context");
       if (CoItemExists(item, MenuItemType::DeleteSelectGameFiles)) for(const Path& path : CoItemAsMulti<Path>(item, MenuItemType::DeleteSelectGameFiles).AllSelectedValues()) list.insert(path);
-      else                                                         for(const Path& path : GameFilesUtils::GetGameSubFiles(*item.Context().Game())) list.insert(path);
+      else { list.insert(item.Context().Game()->RomPath());        for(const Path& path : GameFilesUtils::GetGameSubFiles(*item.Context().Game())) list.insert(path); }
       if (CoItemExists(item, MenuItemType::DeleteSelectGameMedia)) for(const Path& path : CoItemAsMulti<Path>(item, MenuItemType::DeleteSelectGameMedia).AllSelectedValues()) list.insert(path);
       else                                                         for(const Path& path : GameFilesUtils::GetMediaFiles(*item.Context().Game())) list.insert(path);
       if (CoItemExists(item, MenuItemType::DeleteSelectFileExtra)) for(const Path& path : CoItemAsMulti<Path>(item, MenuItemType::DeleteSelectFileExtra).AllSelectedValues()) list.insert(path);
       else                                                         for(const Path& path : GameFilesUtils::GetGameExtraFiles(*item.Context().Game())) list.insert(path);
       if (CoItemExists(item, MenuItemType::DeleteSelectFileSaves)) for(const Path& path : CoItemAsMulti<Path>(item, MenuItemType::DeleteSelectFileSaves).AllSelectedValues()) list.insert(path);
       else                                                         for(const Path& path : GameFilesUtils::GetGameSaveFiles(*item.Context().Game())) list.insert(path);
-      GameFilesUtils::DeleteSelectedFiles(*item.Context().Game(), list, mediaList);
+      // No file selected?
+      if (list.empty() && mediaList.empty()) mWindow.pushGui((new GuiMsgBox(mWindow, _("No file selected,\nyou must at least choose one."), _("BACK"), TextAlignment::Left)));
+      else
+      {
+        // Build message
+        String message = _("Game").Append(": ").Append(item.Context().Game()->Name()).Append('\n');
+        message.Append(_("You are about to delete this files, confirm ?"));
+        message.Append("\n\n");
+        for (const auto& path: list) message.Append(Path(path).Filename()).Append('\n');
+        for (const auto& path: mediaList) message.Append(Path(path).Filename()).Append('\n');
+        // Delete?
+        mWindow.pushGui((new GuiMsgBoxScroll(mWindow, _("DELETE ALL FILES, CONFIRM?"), message,
+                                             _("YES"), [&item, list, mediaList]{ GameFilesUtils::DeleteSelectedFiles(*item.Context().Game(), list, mediaList); item.Parent().Close(); },
+                                             _("NO"), nullptr, "", nullptr, TextAlignment::Left))->SetDefaultButton(1));
+      }
       break;
     }
     case MenuItemType::DeleteCancel: { item.Parent().Close(); break; }
@@ -655,6 +798,12 @@ void MenuProvider::MenuActionTriggered(ItemAction& item, int id)
                             password, password, (MenuItemType) id == MenuItemType::NetplayJoinAsViewer);
         ViewController::Instance().Launch(lobbyGame.mGame, data, Vector3f(), !ViewController::Instance().IsInVirtualSystem());
       }
+      break;
+    }
+    case MenuItemType::DownloadGamePack:
+    {
+      assert(item.Context().HasSystem() && "No system context");
+      mWindow.pushGui(new GuiDownloader(mWindow, *item.Context().System(), mSystemManager));
       break;
     }
     default:
@@ -792,6 +941,7 @@ void MenuProvider::MenuSwitchChanged(const ItemSwitch& item, bool& value, int id
     case MenuItemType::EnableFavorites: mConf.SetEnableEditFavorites(value); break;
     case MenuItemType::FlattenFolders: assert(item.Context().HasSystem() && "No system context"); mConf.SetSystemFlatFolders(*item.Context().System(), value); break;
     case MenuItemType::ScrapeAuto: mConf.SetScraperAuto(value); break;
+    case MenuItemType::_Settings_: assert(item.Context().HasSetting() && "No setting context"); SettingChanged(*item.Context().Setting(), value ? "1" : "0"); break;
     default:
       mWindow.displayMessage("[MenuProcessor] Unprocessed id " + MenuConverters::ItemToString((MenuItemType)id) + " in MenuSwitchChanged !");
   }
@@ -803,7 +953,7 @@ void MenuProvider::MenuSingleChanged(ItemSelectorBase<StorageDevices::Device>& i
   (void)index;
   switch((MenuItemType)id)
   {
-    case MenuItemType::ShareDevice: StorageDevices().SetShareDevice(value); break;
+    case MenuItemType::ShareDevice: StorageDevices::Instance().SetShareDevice(value); break;
     default:
       mWindow.displayMessage("[MenuProcessor] Unprocessed id " + MenuConverters::ItemToString((MenuItemType)id) + " in MenuSingleChanged<StorageDevices::Device> !");
   }
@@ -856,10 +1006,13 @@ void MenuProvider::MenuSingleChanged(ItemSelectorBase<String>& item, int id, int
         EmulatorManager::GetDefaultEmulator(system, defaultEmulator, defaultEmulator);
         if (emulator == defaultEmulator && core == defaultCore) mConf.SetSystemEmulator(system, "").SetSystemCore(system, "").Save();
         else mConf.SetSystemEmulator(system, emulator).SetSystemCore(system, core).Save();
-        // Force refresh of gamelist
-        ViewController::Instance().ForceGamelistRefresh((SystemData&)system); // TODO: Add conf notification in ViewController or GamelistView
+        { LOG(LogError) << "[SystemConfigurationGui] Switching to " << emulator << " emulator and " << core << " core for system " << system.FullName(); }
       }
-      else { LOG(LogError) << "[SystemConfigurationGui] Error splitting emulator and core!"; }
+      else
+      {
+        mConf.DeleteSystemEmulator(system);
+        { LOG(LogError) << "[SystemConfigurationGui] Switching to default emulator and core for system " << system.FullName(); }
+      }
       break;
     }
     case MenuItemType::PerSystemRatio: { assert(item.Context().HasSystem() && "No system context"); mConf.SetSystemRatio(*item.Context().System(), value).Save(); break; }
@@ -926,6 +1079,7 @@ void MenuProvider::MenuSingleChanged(ItemSelectorBase<String>& item, int id, int
       break;
     }
     case MenuItemType::MetadataRatio: { assert(item.Context().HasGame() && "No game context"); item.Context().Game()->Metadata().SetRatio(value); mSystemManager.UpdateSystemsOnGameChange(item.Context().Game(), MetadataType::Ratio, false); break; }
+    case MenuItemType::_Settings_: assert(item.Context().HasSetting() && "No setting context"); SettingChanged(*item.Context().Setting(), value); break;
     default:
       mWindow.displayMessage("[MenuProcessor] Unprocessed id " + MenuConverters::ItemToString((MenuItemType)id) + " in MenuSingleChanged<String> !");
   }
@@ -1097,7 +1251,7 @@ void MenuProvider::MenuSingleChanged(ItemSelectorBase<RecalboxConf::UpdateType>&
   }
 }
 
-void MenuProvider::MenuSliderMoved(int id, float value)
+void MenuProvider::MenuSliderMoved(ItemSlider& item, int id, float value)
 {
   switch((MenuItemType)id)
   {
@@ -1108,6 +1262,7 @@ void MenuProvider::MenuSliderMoved(int id, float value)
     case MenuItemType::Brightness: if (mConf.GetBrightness() != (int)value) { Board::Instance().SetBrightness((int) value); mConf.SetBrightness((int) value).Save(); } break;
     case MenuItemType::SoundSystemVolumem: if (int v = Math::roundi(value); AudioController::Instance().GetVolume() !=v) { AudioController::Instance().SetVolume(v); mConf.SetAudioVolume(v).Save(); } break;
     case MenuItemType::SoundMusicVolume: if (int v = Math::roundi(value); AudioController::Instance().GetMusicVolume() !=v) { AudioController::Instance().SetMusicVolume(v); mConf.SetAudioMusicVolume(v).Save(); } break;
+    case MenuItemType::_Settings_: assert(item.Context().HasSetting() && "No setting context"); SettingChanged(*item.Context().Setting(), String((int)value)); break;
     default:
       mWindow.displayMessage("[MenuProcessor] Unprocessed id " + MenuConverters::ItemToString((MenuItemType)id) + " in MenuSliderMoved !");
   }

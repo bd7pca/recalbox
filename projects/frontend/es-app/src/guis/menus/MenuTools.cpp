@@ -81,7 +81,8 @@ MenuTools::ListEmulatorAndCore(const SystemData& system, String& outDefaultEmula
 
   if (EmulatorManager::GetDefaultEmulator(system, outDefaultEmulator, outDefaultCore))
   {
-    bool selected = false;
+    result.push_back({ "DEFAULT", "DEFAULT", true });
+    //bool selected = false;
     if (emulator.empty()) emulator = outDefaultEmulator;
     if (core.empty()) core = outDefaultCore;
     for (const String& emulatorName : EmulatorManager::GetEmulators(system))
@@ -99,12 +100,11 @@ MenuTools::ListEmulatorAndCore(const SystemData& system, String& outDefaultEmula
         emulatorAndCore.Append(':').Append(coreName);
         bool match = emulatorName == emulator && coreName == core;
         if (match) { LOG(LogDebug) << "[GUI] Selected emulator/core: " << emulatorAndCore; }
-        selected |= match;
+        //selected |= match;
         // Add the entry
         result.push_back({ emulatorAndCore, displayName, match });
       }
-    if (!selected)
-      result.push_back({ "DEFAULT", "DEFAULT", true });
+    //if (!selected)
   }
   else { LOG(LogError) << "[GUI] Can't get default emulator/core for " << system.FullName(); }
 
@@ -145,14 +145,3 @@ MenuTools::ShaderList MenuTools::ListShaders()
   return result;
 }
 
-String MenuTools::GetResolutionText(const String& resolution)
-{
-  if (resolution.empty()) return _("UNSET");
-  if (resolution == "default")
-  {
-    ResolutionAdapter::Resolution res = ResolutionAdapter().DefaultResolution();
-    return String(res.Width).Append('x').Append(res.Height);
-  }
-  Resolutions::SimpleResolution res = Resolutions::ConvertSimpleResolution(resolution);
-  return String(res.Width).Append('x').Append(res.Height);
-}

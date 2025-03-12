@@ -358,7 +358,7 @@ void GameFilesUtils::DeleteAllFiles(FileData& fileData)
   DeleteSelectedFiles(fileData, files, mediaFiles);
 }
 
-void GameFilesUtils::DeleteSelectedFiles(FileData& fileData, HashSet<Path>& paths, HashSet<Path>& mediaPaths)
+void GameFilesUtils::DeleteSelectedFiles(FileData& fileData, const HashSet<Path>& paths, const HashSet<Path>& mediaPaths)
 {
   SystemData& systemData = fileData.System();
   { LOG(LogDebug) << "[DELETE] Begin delete of \"" << fileData.Name() << "\" deletion"; }
@@ -403,17 +403,16 @@ void GameFilesUtils::DeleteSelectedFiles(FileData& fileData, HashSet<Path>& path
     {
       (void)Path(mediaPath).Delete();
       { LOG(LogDebug) << "[DELETE] Game media file" << mediaPath << " has been deleted"; }
-
     }
     else
     { LOG(LogDebug) << "[DELETE] Game media file not exist or is shared" << mediaPath; }
-
   }
 
   // remmove fileData
   if (mainFileDeleted)
   {
     RootFolderData::DeleteChild(&fileData);
+    ViewController::Instance().RemoveGame(fileData);
     systemData.Manager().UpdateSystemsOnGameChange(&fileData, MetadataType::None, true);
     DeleteFoldersRecIfEmpty(fileData.Parent());
   }
@@ -449,35 +448,4 @@ void GameFilesUtils::DeleteFoldersRecIfEmpty(FolderData* folderData)
   { LOG(LogDebug) << "[DELETE] Directory " << currentFolder.ToString() << " is now empty and have been deleted"; }
 
   DeleteFoldersRecIfEmpty(parent);
-}
-
-String GameFilesUtils::RemoveParenthesis(const String& str)
-{
-  String s = str;
-
-  // Remove () starting from the end to minimize char moves
-  for(int end = s.FindLast(')'); end >= 0; )
-  {
-    int start = s.FindLast('(', end);
-    if (start < 0) break;
-    while(s[++end] == ' '); // Trim right
-    while(start != 0 && s[--start] == ' '); // Trim left
-    ++start;
-    s.erase(start, end - start);
-    end = s.FindLast(')', start - 1);
-  }
-
-  // Remove [] starting from the end to minimize char moves
-  for(int end = s.FindLast(']'); end >= 0; )
-  {
-    int start = s.FindLast('[', end);
-    if (start < 0) break;
-    while(s[++end] == ' '); // Trim right
-    while(start != 0 && s[--start] == ' '); // Trim left
-    ++start;
-    s.erase(start, end - start);
-    end = s.FindLast(']', start - 1);
-  }
-
-  return s;
 }

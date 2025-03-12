@@ -58,9 +58,15 @@ class DetailedGameListView : public ISimpleGameListView
 
     void refreshList() override
     {
+      // Get data & indexes
       FileData* currentItem = getCursor();
+      int index = getCursorIndex();
+      // Refresh list
       populateList(*mPopulatedFolder);
-      setCursor(currentItem);
+      // Try to set the old data. If it does not exist anymore, ajust index
+      if (!mList.setCursor(currentItem))
+        setCursorIndex(index);
+      // Ack list refresh
       ListRefreshed();
     }
 
@@ -132,6 +138,12 @@ class DetailedGameListView : public ISimpleGameListView
     void setCursor(FileData* file) override;
     void setCursorIndex(int index) override;
     void removeEntry(FileData* fileData) override;
+
+    /*!
+     * @brief Remove the current game if it's currently shown, then refresh the list
+     * @param game Game to remove
+     */
+    void RemoveGame(FileData& game) override;
 
     /*
      * Component override

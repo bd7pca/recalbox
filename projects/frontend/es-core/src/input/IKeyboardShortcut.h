@@ -12,6 +12,8 @@ class IKeyboardShortcut
       Quit,
       Refresh,
       Search,
+      MenuTemplate,
+      MenuReload,
     };
 
     //! default destructor

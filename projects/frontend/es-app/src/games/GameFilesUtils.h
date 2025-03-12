@@ -35,19 +35,12 @@ class GameFilesUtils
     static void AddIfExist(const Path& path, HashSet<Path>& list);
     static constexpr int sMaxGdiFileSize = (10 << 10); // 10 Kb
 
-    static void DeleteSelectedFiles(FileData& fileData, HashSet<Path>&, HashSet<Path>&);
+    static void DeleteSelectedFiles(FileData& fileData, const HashSet<Path>&, const HashSet<Path>&);
     static void DeleteAllFiles(FileData& fileData);
 
     static bool IsMediaShared(FileData& system, const Path& mediaPath);
 
     static void DeleteFoldersRecIfEmpty(FolderData* folderData);
-
-    /*!
-     * @brief Remove any character block between () or [], including enclosing characters
-     * @param str String to process
-     * @return Result string
-     */
-    static String RemoveParenthesis(const String& str);
 };
 
 

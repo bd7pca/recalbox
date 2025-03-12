@@ -31,7 +31,7 @@ enum class MenuContainerType
   BootSettings,
   VirtualSystems,
   Resolutions,
-  AdvancedEmulatorOptions,
+  AdvancedEmulatorOptionsList,
   Kodi,
   Sound,
   Network,
@@ -40,7 +40,7 @@ enum class MenuContainerType
   Gamelist,
   Quit,
   ChooseKodiLobby,
-  AdvancedEmulatorOptionsList,
+  AdvancedSingleEmulatorOptions,
   UserScripts,
   EditGame,
   DeleteOptions,
@@ -48,12 +48,15 @@ enum class MenuContainerType
   SelectSoftpatch,
   NetplayHost,
   NetplayClient,
+  EmulatorSpecificSettings,
 };
 
 enum class MenuItemType
 {
   // Special error type
   _Error_,
+  // Special type for settings
+  _Settings_,
   // Regular type
   RecalboxVersion,
   UsedShare,
@@ -246,7 +249,6 @@ enum class MenuItemType
   SoundBTPairing,
   FlattenFolders,
   FavoriteFirst,
-  DownloadSystemGames,
   JumpToLetter,
   SearchInSystem,
   SortGames,
@@ -292,6 +294,7 @@ enum class MenuItemType
   NetplayJoinAsPlayer,
   NetplayJoinAsViewer,
   NetplayUsePassword,
+  DownloadGamePack,
 };
 
 class MenuConverters

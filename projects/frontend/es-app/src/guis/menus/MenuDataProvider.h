@@ -23,6 +23,8 @@ class MenuDataProvider
       , mPersistantData(persistantData)
       , mConf(RecalboxConf::Instance())
       , mCrtConf(CrtConf::Instance())
+      , mPreviousCaller(nullptr)
+      , mPreviousFilter(false)
     {
     }
 
@@ -39,7 +41,7 @@ class MenuDataProvider
     //! Get TimeZone List
     static SelectorEntry<String>::List GetTimeZones();
     //! Get resolution list for Kodi
-    SelectorEntry<String>::List GetKodiResolutionsEntries();
+    SelectorEntry<String>::List GetKodiResolutionsEntries(void* caller);
     //! Get available scraping methods
     static SelectorEntry<ScrapingMethod>::List GetScrapingMethods();
     //! Get scrapable system list
@@ -79,7 +81,7 @@ class MenuDataProvider
     //! Getstatic  all system list as string
     SelectorEntry<String>::List GetSystemListAsString();
     //! Get all available themes
-    SelectorEntry<ThemeSpec>::List GetThemeEntries(WindowManager& window);
+    static SelectorEntry<ThemeSpec>::List GetThemeEntries(WindowManager& window);
     //! Get current theme
     ThemeSpec GetCurrentTheme();
     //! Get default theme
@@ -101,17 +103,17 @@ class MenuDataProvider
     //! Game genre list for single static selection
     static SelectorEntry<GameGenres>::List GetSingleGenreEntries();
     //! Get global resolution list
-    SelectorEntry<String>::List GetGlobalResolutionEntries();
+    SelectorEntry<String>::List GetGlobalResolutionEntries(void* caller);
     //! Get frontend resolution list
-    SelectorEntry<String>::List GetResolutionEntries();
+    SelectorEntry<String>::List GetResolutionEntries(void* caller);
     //! Get overcstatic static lock list
-    SelectorEntry<Overclocking::Overclock>::List GetOverclockEntries();
+    static SelectorEntry<Overclocking::Overclock>::List GetOverclockEntries();
     //! Get emulator list for the given system
     SelectorEntry<String>::List GetEmulatorEntries(const SystemData* system, String& emulatorAndCore, String& defaultEmulatorAndCore);
     //! Get RGstatic static static B Adapter
-    SelectorEntry<CrtAdapterType>::List GetDacEntries();
+    static SelectorEntry<CrtAdapterType>::List GetDacEntries();
     // Get Crt Frostatic ntend rstatic esolution
-    SelectorEntry<String>::List GetEsResolutionEntries();
+    static SelectorEntry<String>::List GetEsResolutionEntries();
     //! Crt horizontal frequencies
     static const SelectorEntry<ICrtInterface::HorizontalFrequency>::List& GetHorizontalOutputFrequency();
     //! Get CRT's super resolution list
@@ -119,7 +121,7 @@ class MenuDataProvider
     //! Get CRT's scanline list
     static const SelectorEntry<CrtScanlines>::List& GetScanlinesEntries();
     //! Get Cstatic ases list
-    SelectorEntry<String>::List GetCasesEntries();
+    static SelectorEntry<String>::List GetCasesEntries();
     //! Get audio output list
     static SelectorEntry<String>::List GetAudioOutputEntries();
     //! Get audio mode list
@@ -138,14 +140,14 @@ class MenuDataProvider
     static SelectorEntry<Path>::List GetPatchEntries(FileData& game);
     //! Get game file list of the given game
     static SelectorEntry<Path>::List GetGameFilesToDelete(FileData& game);
-    //! Get media file list associatd to the gstatic iven game
-    SelectorEntry<Path>::List GetMediaFilesToDelete(FileData& game);
+    //! Get media file list associatd to the gstatic static iven game
+    static SelectorEntry<Path>::List GetMediaFilesToDelete(FileData& game);
     //! Get extra file list associatd to the given game
     static SelectorEntry<Path>::List GetExtraFilesToDelete(FileData& game);
     //! Get Save file list associatd to the gstatic iven game
     static SelectorEntry<Path>::List GetSaveFilesToDelete(FileData& game);
-    //! Get softpatch list for the gstatic iven game
-    SelectorEntry<Path>::List GetPatchesEntries(FileData& game);
+    //! Get softpatch list for the gstatic static iven game
+    static SelectorEntry<Path>::List GetPatchesEntries(FileData& game);
     //! Get list of netplay passwords, including "none"
     SelectorEntry<int>::List GetNetplayPasswords();
 
@@ -162,4 +164,44 @@ class MenuDataProvider
 
     //! Resolution Adapter
     ResolutionAdapter mResolutionAdapter;
+    //! Resolution cache ruler
+    void* mPreviousCaller;
+    //! Resolution cache ruler
+    bool mPreviousFilter;
+    //! Last resolution list
+    ResolutionAdapter::ResolutionList mResolutions;
+
+    //! Get resolution list
+    ResolutionAdapter::ResolutionList& GetResolutions(void* caller, bool filter)
+    {
+      if (caller != mPreviousCaller || filter != mPreviousFilter)
+      {
+        mPreviousCaller = caller;
+        mPreviousFilter = filter;
+        mResolutions = mResolutionAdapter.Resolutions(filter);
+      }
+      return mResolutions;
+    }
+
+    /*!
+     * @brief Adjust resolution text used in menu:
+     * - Empty resolution returns "UNSET"
+     * - "default" returns the native resolution
+     * - old RPi resolutions are returned as XxY
+     * - Any other string is return "as is"
+     * @param resolution
+     * @return Resolution string
+     */
+    String GetResolutionText(const String& resolution)
+    {
+      if (resolution.empty()) return _("UNSET");
+      if (resolution == "default")
+      {
+        ResolutionAdapter::Resolution res = mResolutionAdapter.DefaultResolution();
+        return String(res.Width).Append('x').Append(res.Height);
+      }
+      Resolutions::SimpleResolution res = Resolutions::ConvertSimpleResolution(resolution);
+      return String(res.Width).Append('x').Append(res.Height);
+    }
+
 };

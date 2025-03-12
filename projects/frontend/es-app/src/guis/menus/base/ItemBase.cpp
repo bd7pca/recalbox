@@ -5,6 +5,9 @@
 #include <guis/menus/base/ItemBase.h>
 #include <guis/menus/base/IMenuInterface.h>
 #include <systems/SystemData.h>
+#include "emulators/EmulatorManager.h"
+#include "usernotifications/ScriptAttributes.h"
+#include "usernotifications/ScriptDescriptor.h"
 
 bool ItemBase::CalibrateLeftAndRightParts(int leftWidth, int& rightDynamicWidth, int rightStaticWidth)
 {
@@ -27,22 +30,63 @@ bool ItemBase::CalibrateLeftAndRightParts(int leftWidth, int& rightDynamicWidth,
   return false;
 }
 
-ItemBase& ItemBase::ReplaceParameters()
+
+void ItemBase::ReplaceParameters(InheritableContext from, String& to)
 {
   static String systemName("{SYSTEM.NAME}");
+  static String systemDefaultEmulator("{SYSTEM.DEFAULTEMULATOR}");
   static String gameName("{GAME.NAME}");
+  static String scriptName("{SCRIPT.NAME}");
+  static String deviceName("{DEVICE.NAME}");
   static String index("{INDEX}");
+  static String iconWarning("{ICON.WARNING}");
   static String unknownSystem("<No system available>");
   static String unknownGame("<No game available>");
-  mLabel.Replace(systemName, Context().HasSystem() ? Context().System()->Descriptor().FullName() : unknownSystem)
-        .Replace(gameName, Context().HasGame() ? Context().Game()->Name() : unknownGame)
-        .Replace(index, String(Context().Index()));
-  mHelp.Replace(systemName, Context().HasSystem() ? Context().System()->Descriptor().FullName() : unknownSystem)
-       .Replace(gameName, Context().HasGame() ? Context().Game()->Metadata().Name() : unknownGame)
-       .Replace(index, String(Context().Index()));
-  mHelpUnselectable.Replace(systemName, Context().HasSystem() ? Context().System()->Descriptor().FullName() : unknownSystem)
-                   .Replace(gameName, Context().HasGame() ? Context().Game()->Name() : unknownGame)
-                   .Replace(index, String(Context().Index()));
+  static String unknownScript("<No script available>");
+  static String unknownDevice("<No device available>");
+
+  to.Replace(systemName, from.HasSystem() ? from.System()->Descriptor().FullName() : unknownSystem)
+    .Replace(gameName, from.HasGame() ? from.Game()->Name() : unknownGame)
+    .Replace(gameName, from.HasDevice() ? from.Device()->DisplayableName() : unknownDevice)
+    .Replace(iconWarning, "\uf1ca")
+    .Replace(index, String(from.Index()));
+  if (to.Contains(scriptName))
+  {
+    if (from.HasScript())
+    {
+      const ScriptDescriptor& script = *from.Script();
+      String name = script.mPath.FilenameWithoutDecorations();
+      if ((script.mAttribute & (ScriptAttributes::Synced | ScriptAttributes::ReportProgress)) != 0) name.Append(' ');
+      if (hasFlag(script.mAttribute, ScriptAttributes::Synced)) name.AppendUTF8(0xF1AF);
+      if (hasFlag(script.mAttribute, ScriptAttributes::ReportProgress)) name.AppendUTF8(0xF1AE);
+      to.Replace(scriptName, name);
+    }
+    else to.Replace(scriptName, unknownScript);
+  }
+  if (to.Contains(systemDefaultEmulator))
+  {
+    if (from.HasSystem())
+    {
+      String emulator;
+      String core;
+      EmulatorManager::GetSystemEmulator(*from.System(), emulator, core);
+      to.Replace(systemDefaultEmulator, emulator == core ? core : emulator.Append(' ').Append(core));
+    }
+    else to.Replace(systemDefaultEmulator, unknownSystem);
+  }
+}
+
+ItemBase& ItemBase::ReplaceParameters(String& to)
+{
+  ReplaceParameters(Context(), to);
+  return *this;
+}
+
+ItemBase& ItemBase::ReplaceParameters()
+{
+  ReplaceParameters(mLabel);
+  ReplaceParameters(mHelp);
+  ReplaceParameters(mHelpUnselectable);
   mLabel.UpperCaseUTF8();
   //mHelp.UpperCaseUTF8();
   //mHelpUnselectable.UpperCaseUTF8();

@@ -31,6 +31,7 @@
 #include "themes/ThemeManager.h"
 #include "guis/menus/modaltasks/MenuModalInitDevice.h"
 #include "network/Networks.h"
+#include "guis/GuiSearch.h"
 #include <utils/network/DnsClient.h>
 #include <music/RemotePlaylist.h>
 #include <hardware/devices/storage/StorageDevices.h>
@@ -136,6 +137,11 @@ MainRunner::ExitState MainRunner::Run()
     ApplicationWindow window(systemManager, mOptions, *this);
     if (!window.Initialize(mOptions.Width(), mOptions.Height(), false))
     { LOG(LogError) << "[Renderer] Window failed to initialize!"; return ExitState::FatalError; }
+
+    // Display "loading..." screen
+    window.RenderAll();
+
+    // Store window manager
     mApplicationWindow = &window;
     gameRunner.SetWindowManager(&window);
     mBluetooth.Register(&window.OSD().GetBluetoothOSD());
@@ -148,14 +154,11 @@ MainRunner::ExitState MainRunner::Run()
 
     // Initialize audio manager
     AudioManager audioManager(window);
+    PlayLoadingSound(audioManager);
 
     // Board-related background processes
     // Initialize here so that all global object are available
     board.StartGlobalBackgroundProcesses();
-
-    // Display "loading..." screen
-    window.RenderAll();
-    PlayLoadingSound(audioManager);
 
     if (!TryToLoadConfiguredSystems(systemManager, fileNotifier, sForceReloadFromDisk))
       return ExitState::FatalError;
@@ -1126,8 +1129,34 @@ void MainRunner::ShortcutTriggered(IKeyboardShortcut::Shortcut shortcut)
     }
     case Shortcut::Search:
     {
-      // Todo search
+      //mApplicationWindow->pushGui(new GuiSearch(mApplicationWindow, mApplicationWindow.));
       break;
+    }
+    case Shortcut::MenuTemplate:
+    {
+      #if defined(BETA) || defined(DEBUG)
+      Path path("/recalbox/share/system/.emulationstation/menu.xml");
+      if (path.Exists())
+      {
+        mApplicationWindow->pushGui(new GuiMsgBox(*mApplicationWindow, "Overwrite existing file? You may loose your previous modifications !", "NO!", nullptr, "YES, OVERWRITE", [this, path] { (void)path.Delete(); ShortcutTriggered(Shortcut::MenuTemplate); } ));
+        return;
+      }
+      String content = ResourceManager::getFileData(Path(":/menu.xml"));
+      Files::SaveFile(path, content);
+      mApplicationWindow->displayMessage("Menu file saved to " + path.ToString());
+      break;
+      #endif
+    }
+    case Shortcut::MenuReload:
+    {
+      #if defined(BETA) || defined(DEBUG)
+      if (mApplicationWindow->HasGui()) mApplicationWindow->displayMessage("Please close all GUIs before reloading menus");
+      else
+      {
+        MenuProvider::Instance().Reload();
+        mApplicationWindow->displayMessage("Menu reloaded");
+      }
+      #endif
     }
   }
 }

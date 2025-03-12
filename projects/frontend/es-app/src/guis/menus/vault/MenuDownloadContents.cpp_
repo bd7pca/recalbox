@@ -4,7 +4,7 @@
 
 #include "MenuDownloadContents.h"
 #include "MenuDownloadGamePacks.h"
-#include <systems/SystemManager.h>
+#include "systems/SystemManager.h"
 
 MenuDownloadContents::MenuDownloadContents(WindowManager& window, SystemManager& systemManager)
   : Menu(window, InheritableContext(), _("DOWNLOAD CONTENTS"))

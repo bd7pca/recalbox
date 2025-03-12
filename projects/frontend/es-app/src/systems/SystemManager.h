@@ -12,6 +12,7 @@
 #include "VirtualSystemResult.h"
 #include "ISystemLoadingPhase.h"
 #include "ISystemChangeNotifier.h"
+#include "hardware/devices/storage/StorageDevices.h"
 
 class SystemManager : private INoCopy // No copy allowed
                     , public IThreadPoolWorkerInterface<SystemDescriptor, SystemData*> // Multi-threaded system loading
@@ -153,6 +154,9 @@ class SystemManager : private INoCopy // No copy allowed
     ISystemChangeNotifier* mSystemChangeNotifier;
 
     HashSet<String>& mWatcherIgnoredFiles;
+
+    //! Main device storage
+    StorageDevices mStorageDevices;
 
     //! The system manager is instructed to reload game list from disk, not only from gamelist.xml
     bool mForceReload;
@@ -555,7 +559,7 @@ class SystemManager : private INoCopy // No copy allowed
      * @brief Check if at least one visible system contains at least one Tate game
      * @return True if a tate game has been found, false otherwise
      */
-    bool HasVisibleTateGame() const;
+    [[nodiscard]] bool HasVisibleTateGame() const;
 
     /*!
      * @brief Set the progress interface

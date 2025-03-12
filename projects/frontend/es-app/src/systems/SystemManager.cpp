@@ -221,7 +221,7 @@ void SystemManager::BuildDynamicMetadata(SystemData& system)
           Path romPath = game.RomPath();
           String fileName = romPath.Filename();
           Versions::GameVersions version = Versions::ExtractGameVersionNoIntro(fileName);
-          String gameNameWithRegion = GameFilesUtils::RemoveParenthesis(fileName).Append(Regions::Serialize4Regions(Regions::ExtractRegionsFromNoIntroName(fileName)));
+          String gameNameWithRegion = romPath.FilenameWithoutDecorations().Append(Regions::Serialize4Regions(Regions::ExtractRegionsFromNoIntroName(fileName)));
 
           VersionedGame* previous = mHighestVersions.try_get(gameNameWithRegion);
           if (previous == nullptr)

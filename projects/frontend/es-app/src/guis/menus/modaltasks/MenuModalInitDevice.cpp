@@ -55,7 +55,7 @@ bool MenuModalInitDevice::TaskExecute(const DeviceInitializationParameters& para
       // Install new device
       { LOG(LogInfo) << "[MainRunner] USB Initialization: Setup boot device."; }
       SetText(_("Setting up boot device..."));
-      StorageDevices storages;
+      StorageDevices& storages = StorageDevices::Instance().Refresh();
       for(const StorageDevices::Device& storage : storages.GetShareDevices())
         if (storage.DevicePath == parameter.Device().Device().ToString())
         {
