@@ -421,8 +421,8 @@ void MenuBuilder::AddSetting(const InheritableContext& itemContext, const ItemDe
     case ItemDefinition::SettingProps::Singlequoted: value.Trim('\''); break;
     case ItemDefinition::SettingProps::DoubleQuoted: value.Trim('"'); break;
     case ItemDefinition::SettingProps::None:
-    case ItemDefinition::SettingProps::Uppercase:
-    case ItemDefinition::SettingProps::Lowercase:
+    case ItemDefinition::SettingProps::Uppercase: value.UpperCase(); break;
+    case ItemDefinition::SettingProps::Lowercase: value.LowerCase(); break;
     default: break;
   }
 
@@ -472,7 +472,7 @@ void MenuBuilder::AddSetting(const InheritableContext& itemContext, const ItemDe
       String yes;
       String no;
       if (!item.SettingValues().Extract(':', yes, no, true)) { LOG(LogWarning) << "[MenuBuilder] Abnormal values for custom boolean setting: " << value; return; }
-      AddSwitch(context, item, value.LowerCase() == yes, defaultGrayed, true);
+      AddSwitch(context, item, value.LowerCase() == yes.LowerCase(), defaultGrayed, true);
       break;
     }
     case ItemDefinition::SettingType::Range:
