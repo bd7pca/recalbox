@@ -196,6 +196,12 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
     void DeserializeMenus(const Path& menuPath);
 
     /*!
+     * @brief Deserialize menu.xml
+     * @return True if the operation is successfull, false otherwise
+     */
+    bool DeserializeXml(const Path& xmlPath);
+
+    /*!
      * @brief Deserialize single menu
      * @param menu Menu xml node
      * @param items Item list in which to add new deserialized submenu - null for top level menus menu
