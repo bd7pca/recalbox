@@ -58,8 +58,8 @@ void ButtonComponent::setText(const String& text, const String& helpText, bool u
 	mHelpText = helpText;
 
   Vector2f size = mFont->sizeText(mText);
-  mTextWidth = (float)size.x();
-  mTextHeight = (float)size.y();
+  mTextWidth = (int)size.x();
+  mTextHeight = (int)size.y();
 
 	if (resize)
 	{
@@ -93,12 +93,14 @@ void ButtonComponent::onFocusGained()
 {
 	mFocused = true;
 	updateImage();
+  mWindow.UpdateHelpSystem();
 }
 
 void ButtonComponent::onFocusLost()
 {
 	mFocused = false;
 	updateImage();
+  mWindow.UpdateHelpSystem();
 }
 
 void ButtonComponent::setEnabled(bool enabled)
@@ -136,7 +138,7 @@ void ButtonComponent::Render(const Transform4x4f& parentTrans)
 
   mBox.Render(trans);
 
-  Vector3f centerOffset((mSize.x() - mTextWidth) / 2, (mSize.y() - mTextHeight) / 2, 0);
+  Vector3f centerOffset((mSize.x() - (float)mTextWidth) / 2, (mSize.y() - (float)mTextHeight) / 2, 0);
   centerOffset.round();
   trans = trans.translate(centerOffset);
 
@@ -155,6 +157,7 @@ unsigned int ButtonComponent::getCurTextColor() const
 
 bool ButtonComponent::CollectHelpItems(Help& help)
 {
-	help.Set(Help::Valid(), mHelpText.empty() ? mText : mHelpText);
-	return true;
+  if (mFocused)
+    help.Set(Help::Valid(), mHelpText.empty() ? mText : mHelpText);
+  return true;
 }

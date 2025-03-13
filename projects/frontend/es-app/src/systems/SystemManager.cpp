@@ -386,7 +386,7 @@ void SystemManager::RescanSystem(SystemData* system, ISystemScan* scanInterface)
 {
   // No scan on virtual systems
   if (system->IsVirtual()) return;
-  
+
   if (scanInterface != nullptr)
     scanInterface->SystemScanStart(*system);
 

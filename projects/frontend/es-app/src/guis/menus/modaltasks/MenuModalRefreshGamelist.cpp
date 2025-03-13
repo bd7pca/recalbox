@@ -75,7 +75,7 @@ void MenuModalRefreshGamelist::SystemScanStart(const SystemData& system)
 
 void MenuModalRefreshGamelist::SystemScanProgress(const SystemData& system, const Path& path)
 {
-  SetText((_F(_("Scanning {0} - {1} Added - {2} Removed: ")) / system.FullName() / mCurrentAdded / mCurrentAdded)(), true);
+  SetText((_F(_("Scanning {0}... {1} Added - {2} Removed")) / system.FullName() / mCurrentAdded / mCurrentAdded)(), true);
   String spath(path.ToString());
   if (spath.StartsWith("/recalbox/share_init/")) spath.Remove(LEGACY_STRING("/recalbox/share_init/"));
   else if (spath.StartsWith("/recalbox/share/")) spath.Remove(LEGACY_STRING("/recalbox/share/"));
