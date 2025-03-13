@@ -49,19 +49,15 @@ class TextScrollComponent : public ThemableComponent
 
     void Render(const Transform4x4f& parentTrans) override;
 
-    String getValue() const override
-    { return mOriginalText; }
+    [[nodiscard]] String getValue() const override { return mOriginalText; }
 
-    void setValue(const String& value) override
-    { setText(value); }
+    void setValue(const String& value) override { setText(value); }
 
-    unsigned char getOpacity() const override
-    { return (unsigned char) (mColor & 0xFF); }
+    [[nodiscard]] unsigned char getOpacity() const override { return (unsigned char) (mColor & 0xFF); }
 
     void setOpacity(unsigned char opacity) override;
 
-    std::shared_ptr<Font> getFont() const
-    { return mFont; }
+    std::shared_ptr<Font> getFont() const { return mFont; }
 
     void Update(int deltaTime) override;
 
