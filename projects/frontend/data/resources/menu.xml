@@ -35,6 +35,10 @@
 			<setting caption="Score Size" core="vpinball:vpinball" file="$configs/recalbox/tmp-vpinball.ini" fileType="ini" key="score_size" type="list" default="1" values="1:x1|2:x2|3:x3" help="Choose size of score panel" />
 			<setting caption="Performance Profile" core="vpinball:vpinball" file="$configs/recalbox/tmp-vpinball.ini" fileType="ini" key="profile" type="list" default="1" values="1:Low|2:Medium|3:High" help="Choose performance profile" />
 		</menu>
+		<menu id="auto" caption="SCUMMVM Settings" include="true">
+			<setting caption="Subtitles" core="scummvm:scummvm" file="$config/recalbox/tmp-scummvm.ini" fileType="ini" key="subtitles" type="tbool" default="true" help="Enabled subtitles" />
+			<setting caption="Language" core="scummvm:scummvm" file="$config/recalbox/tmp-scummvm.ini" fileType="ini" key="language" type="list" default="true"  values="en:English|fr:French|de:German|pt:Portuguese|es:Spanish" help="Choose the language of game" />
+		</menu>
 	</menu>
 	<!--
 		QUIT MENU

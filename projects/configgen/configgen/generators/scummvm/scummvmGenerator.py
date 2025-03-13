@@ -4,6 +4,7 @@ from configgen.Emulator import Emulator
 from configgen.controllers.controller import Controller, ControllerPerPlayer
 from configgen.generators.Generator import Generator
 from configgen.settings.keyValueSettings import keyValueSettings
+from configgen.settings.iniSettings import IniSettings
 
 
 class ScummVMGenerator(Generator):
@@ -17,6 +18,16 @@ class ScummVMGenerator(Generator):
         # Find rom path
         import os.path
         lang = None
+        import configgen.recalboxFiles as recalboxFiles
+
+
+        if os.path.exists(recalboxFiles.HOME + '/configs/recalbox/tmp-scummvm.ini'):
+            settings = IniSettings(recalboxFiles.HOME + '/configs/recalbox/tmp-scummvm.ini', True)
+            language = settings.getString("language", "en")
+            subtitles = settings.getString("subtitles", "true")
+        else:
+            language = "en"
+            subtitles = "true"
 
         if os.path.isdir(args.rom):
             # rom is a directory: must contains a <game name>.scummvm/.residualvm file
@@ -41,10 +52,9 @@ class ScummVMGenerator(Generator):
             romName = os.path.splitext(os.path.basename(args.rom))[0]
 
         smooth = "--filtering" if system.Smooth else "--no-filtering"
-        import configgen.recalboxFiles as recalboxFiles
         commandArray = [recalboxFiles.recalboxBins[system.Emulator],
                         "--fullscreen",
-                        "--subtitles",
+                        "" if subtitles == "false" else "--subtitles" ,
                         "--joystick=0",
                         smooth,
                         "--extrapath=/usr/share/scummvm",
@@ -55,6 +65,8 @@ class ScummVMGenerator(Generator):
 
         if lang:
             commandArray.append("--language={}".format(lang))
+        else:
+            commandArray.append("--language={}".format(language))
 
         if system.HasArgs:
             commandArray.extend(system.Args)
