@@ -96,9 +96,9 @@ void BusyComponent::onSizeChanged()
 
   if(mSize.x() == 0 || mSize.y() == 0) return;
 
-  bool HasSub = !mSubText->GetOriginalText().empty();
+  bool HasSub = !mSubText->getValue().empty();
   const float middleSpacerWidth = 0.01f * Renderer::Instance().DisplayWidthAsFloat();
-  const float textHeight = mText->getFont()->getLetterHeight();
+  const float textHeight = mText->getFont()->Height();
   mText->setSize(0, textHeight);
   if (HasSub) mSubText->setSize(0, textHeight);
   float textWidth = Math::max(mText->getFont()->TextWidth(mText->getValue()),

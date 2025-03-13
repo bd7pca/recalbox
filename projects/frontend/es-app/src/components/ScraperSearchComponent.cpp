@@ -132,9 +132,9 @@ void ScraperSearchComponent::onSizeChanged()
 
 	// row heights
   const MenuThemeData& menuTheme = ThemeManager::Instance().Menu();
-  auto font = menuTheme.SmallText().font;
-	float firstRowPercent = (mResultName->getFont()->Height() * 1.6f) / mGrid.getSize().y();
-  float textRowPercent  = (font->Height() * 1.6f) / mGrid.getSize().y();
+  NewFont* font = menuTheme.SmallText().font;
+	float firstRowPercent = ((float)mResultName->getFont()->Height() * 1.6f) / mGrid.getSize().y();
+  float textRowPercent  = ((float)font->Height() * 1.6f) / mGrid.getSize().y();
   float otherRowPercent = (1.0f - (firstRowPercent + textRowPercent * 3.0f)) / 2.0f;
 	mGrid.setRowHeightPerc(0, firstRowPercent); // result name
   mGrid.setRowHeightPerc(1, textRowPercent);
@@ -151,20 +151,20 @@ void ScraperSearchComponent::onSizeChanged()
 	mResultDesc->setSize(mDescContainer->getSize().x(), 0); // make desc text wrap at edge of container
 
   // Resize Labels
-  mLabelDeveloper->setSize(mGrid.getColWidth(3) * boxartCellScale, mLabelDeveloper->getFont()->Height());
-  mLabelPublisher->setSize(mGrid.getColWidth(3) * boxartCellScale, mLabelPublisher->getFont()->Height());
-  mLabelGenre->setSize(mGrid.getColWidth(3) * boxartCellScale, mLabelGenre->getFont()->Height());
-  mLabelRating->setSize(mGrid.getColWidth(5) * boxartCellScale, mLabelRating->getFont()->Height());
-  mLabelReleaseDate->setSize(mGrid.getColWidth(5) * boxartCellScale, mLabelReleaseDate->getFont()->Height());
-  mLabelPlayers->setSize(mGrid.getColWidth(5) * boxartCellScale, mLabelPlayers->getFont()->Height());
+  mLabelDeveloper->setSize(mGrid.getColWidth(3) * boxartCellScale, (float)mLabelDeveloper->getFont()->Height());
+  mLabelPublisher->setSize(mGrid.getColWidth(3) * boxartCellScale, (float)mLabelPublisher->getFont()->Height());
+  mLabelGenre->setSize(mGrid.getColWidth(3) * boxartCellScale, (float)mLabelGenre->getFont()->Height());
+  mLabelRating->setSize(mGrid.getColWidth(5) * boxartCellScale, (float)mLabelRating->getFont()->Height());
+  mLabelReleaseDate->setSize(mGrid.getColWidth(5) * boxartCellScale, (float)mLabelReleaseDate->getFont()->Height());
+  mLabelPlayers->setSize(mGrid.getColWidth(5) * boxartCellScale, (float)mLabelPlayers->getFont()->Height());
 
   // Resize Values
-	mValueDeveloper->setSize(mGrid.getColWidth(3) * boxartCellScale, mValueDeveloper->getFont()->Height());
-  mValuePublisher->setSize(mGrid.getColWidth(3) * boxartCellScale, mValuePublisher->getFont()->Height());
-  mValueGenre->setSize(mGrid.getColWidth(3) * boxartCellScale, mValueGenre->getFont()->Height());
-  mValueRating->setSize(mGrid.getColWidth(5) * boxartCellScale, mValueDeveloper->getFont()->Height() * 0.65f);
-  mValueReleaseDate->setSize(mGrid.getColWidth(5) * boxartCellScale, mValueDeveloper->getFont()->Height());
-  mValuePlayers->setSize(mGrid.getColWidth(5) * boxartCellScale, mValuePublisher->getFont()->Height());
+	mValueDeveloper->setSize(mGrid.getColWidth(3) * boxartCellScale, (float)mValueDeveloper->getFont()->Height());
+  mValuePublisher->setSize(mGrid.getColWidth(3) * boxartCellScale, (float)mValuePublisher->getFont()->Height());
+  mValueGenre->setSize(mGrid.getColWidth(3) * boxartCellScale, (float)mValueGenre->getFont()->Height());
+  mValueRating->setSize(mGrid.getColWidth(5) * boxartCellScale, (float)mValueDeveloper->getFont()->Height() * 0.65f);
+  mValueReleaseDate->setSize(mGrid.getColWidth(5) * boxartCellScale, (float)mValueDeveloper->getFont()->Height());
+  mValuePlayers->setSize(mGrid.getColWidth(5) * boxartCellScale, (float)mValuePublisher->getFont()->Height());
 
   mGrid.onSizeChanged();
   if(!mLowResolution)

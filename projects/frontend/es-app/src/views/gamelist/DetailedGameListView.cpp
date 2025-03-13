@@ -153,7 +153,7 @@ void DetailedGameListView::Initialize()
   mDescContainer.setDefaultZIndex(40);
   addChild(&mDescContainer);
 
-  mDescription.setFont(&FontManager::Instance().FromDefault(FONT_SIZE_SMALL));
+  mDescription.setFont(&FontManager::Instance().FromDefault(FONT_SIZE_SMALL, false));
   mDescription.setSize(mDescContainer.getSize().x(), 0);
   mDescContainer.addChild(&mDescription);
 
@@ -275,13 +275,13 @@ void DetailedGameListView::SwitchToTheme(const ThemeData& theme, bool refreshOnl
 
     mFolderName.setPosition(left, top);
     mFolderName.setZIndex(40);
-    mFolderName.setFont(&FontManager::Instance().FromDefault(FONT_SIZE_EXTRASMALL));
+    mFolderName.setFont(&FontManager::Instance().FromDefault(FONT_SIZE_EXTRASMALL, false));
     mFolderName.setColor(0xFFFFFFFF);
 
     const unsigned int grid = 3; // 3 x 3
     const float relativeMarge = 0.1f;
 
-    float labelHeight = 2.5f * FontManager::Instance().FromDefault(FONT_SIZE_EXTRASMALL).Height();
+    float labelHeight = 2.5f * FontManager::Instance().FromDefault(FONT_SIZE_EXTRASMALL, false).Height();
     top += labelHeight;
 
     minSize = Math::min(size.x(), size.y() - labelHeight);
@@ -333,7 +333,7 @@ void DetailedGameListView::initMDLabels()
       pos = lc->getPosition() + Vector3f(0, lc->getSize().y() + rowPadding, 0);
     }
 
-    components[i]->setFont(&FontManager::Instance().FromDefault(FONT_SIZE_SMALL));
+    components[i]->setFont(&FontManager::Instance().FromDefault(FONT_SIZE_SMALL, false));
     components[i]->setPosition(pos);
     components[i]->setDefaultZIndex(40);
   }
@@ -344,7 +344,7 @@ void DetailedGameListView::initMDValues()
   Array<TextComponent*> labels = getMDLabels();
   Array<ThemableComponent*> values = getMDValues();
 
-  NewFont* defaultFont = &FontManager::Instance().FromDefault(FONT_SIZE_SMALL);
+  NewFont* defaultFont = &FontManager::Instance().FromDefault(FONT_SIZE_SMALL, false);
   mRating.setSize(defaultFont->Height() * 5.0f, defaultFont->Height());
   mReleaseDate.setFont(defaultFont);
   mDeveloper.setFont(defaultFont);
@@ -1043,14 +1043,6 @@ DetailedGameListView::~DetailedGameListView()
 
 void DetailedGameListView::setRegions(FileData* file)
 {
-  for (int r = Regions::RegionPack::sMaxRegions; --r >= 0;)
-    if (Regions::GameRegions region = file->Metadata().Region().Regions[r]; region != Regions::GameRegions::Unknown)
-    {
-      int flagHeight = Math::roundi(mList.getFont()->Height());
-      std::shared_ptr<TextureResource>& flagTexture = mPictogramCaches.GetFlag(region, flagHeight);
-      mRegions[r].setImage(flagTexture);
-    }
-        else mRegions[r].setImage(Path::Empty);
   if (file != nullptr)
   {
     for (int r = Regions::RegionPack::sMaxRegions; --r >= 0;)

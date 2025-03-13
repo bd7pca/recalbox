@@ -53,7 +53,7 @@ bool TextureHolder::UpdateFromRawData(const unsigned char* data, int width, int 
     // First time
     mWidth = width;
     mHeight = height;
-    mGLTextureID = Renderer::CreateGLTexture();
+    mGLTextureID = Renderer::CreateGLTexture((mProperties & Properties::NoFiltering) != 0);
   }
 
   {
@@ -172,7 +172,7 @@ RenderingError TextureHolder::Prepare()
   if ((mProperties & Properties::Free) != 0)
   {
     Mutex::AutoLock lock(mMutex);
-    mGLTextureID = Renderer::CreateGLTexture();
+    mGLTextureID = Renderer::CreateGLTexture((mProperties & Properties::NoFiltering) != 0);
 
     // Create area
     RenderingError error = ((mProperties & Properties::Alpha) != 0) ?
@@ -199,7 +199,7 @@ RenderingError TextureHolder::Prepare()
   // Normal texture: Upload RGB data
   { // Lock
     Mutex::AutoLock lock(mMutex);
-    mGLTextureID = Renderer::CreateGLTexture();
+    mGLTextureID = Renderer::CreateGLTexture((mProperties & Properties::NoFiltering) != 0);
 
     if (mImage.GetBitmapData().Count() < (mWidth * mHeight * 4)) return RenderingError::NoResource;
 

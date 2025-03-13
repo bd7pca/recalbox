@@ -14,7 +14,7 @@
 #include <guis/menus/MenuProvider.h>
 
 // buffer values for scrolling velocity (left, stopped, right)
-const int logoBuffersLeft[] = { -11, -9, -7, -5, -2, -1 };
+const int logoBuffersLeft[] = { -1, -2, -5, -7, -9, -11 };
 const int logoBuffersRight[] = { 1, 2, 5, 7, 9, 11 };
 
 SystemView::SystemView(WindowManager& window, SystemManager& systemManager, const IGlobalVariableResolver& resolver)
@@ -22,7 +22,7 @@ SystemView::SystemView(WindowManager& window, SystemManager& systemManager, cons
   , mResolver(resolver)
   , mSystemManager(systemManager)
   , mCarousel()
-  , mSystemInfo(window, "SYSTEM INFO", &FontManager::Instance().FromDefault(FONT_SIZE_SMALL), 0x33333300, ::Alignment::Center)
+  , mSystemInfo(window, "SYSTEM INFO", &FontManager::Instance().FromDefault(FONT_SIZE_SMALL, false), 0x33333300, ::Alignment::Center)
   , mProgressInterface(nullptr)
   , mSender(*this)
   , mSystemFromWitchToExtractData(nullptr)
@@ -103,10 +103,10 @@ void SystemView::AssignSystemLogo(const SystemData& system, const ThemeData& the
     entry.data.logo = std::shared_ptr<ImageComponent>(logo);
     if (!logo->hasImage() || isDefault)
     {
-      TextComponent* text = new TextComponent(mWindow, (it)->Name(), &FontManager::Instance().FromDefault(FONT_SIZE_MEDIUM),
+      TextComponent* text = new TextComponent(mWindow, system.Name(), &FontManager::Instance().FromDefault(FONT_SIZE_MEDIUM, false),
                                               mCarousel.fontcolor ^ 0x80808000, ::Alignment::Center);
       text->setSize(mCarousel.logoSize * mCarousel.logoScale);
-      e.data.logotext = std::shared_ptr<TextComponent>(text);
+      entry.data.logotext = std::shared_ptr<TextComponent>(text);
       text->setAlignment(mCarousel.logoAlignment);
     }
   }
@@ -126,11 +126,11 @@ void SystemView::AssignSystemLogo(const SystemData& system, const ThemeData& the
     if (genre == GameGenres::None)
     {
       // no logo in theme; use text
-      e.data.logo = nullptr;
-      TextComponent* text = new TextComponent(mWindow, (it)->FullName(), mCarousel.fontlarge, 0x000000FF,
+      entry.data.logo = nullptr;
+      TextComponent* text = new TextComponent(mWindow, system.FullName(), mCarousel.fontlarge, 0x000000FF,
                                               ::Alignment::Center);
       text->setSize(mCarousel.logoSize * mCarousel.logoScale);
-      e.data.logotext = std::shared_ptr<TextComponent>(text);
+      entry.data.logotext = std::shared_ptr<TextComponent>(text);
       text->setAlignment(mCarousel.logoAlignment);
     }
     else
@@ -142,10 +142,10 @@ void SystemView::AssignSystemLogo(const SystemData& system, const ThemeData& the
       logo->setImage(Genres::GetResourcePath(genre));
       entry.data.logo = std::shared_ptr<ImageComponent>(logo);
 
-      TextComponent* text = new TextComponent(mWindow, (it)->FullName(), mCarousel.fontmedium,
+      TextComponent* text = new TextComponent(mWindow, system.FullName(), mCarousel.fontmedium,
                                               mCarousel.fontcolor, ::Alignment::Center);
       text->setSize(mCarousel.logoSize * mCarousel.logoScale);
-      e.data.logotext = std::shared_ptr<TextComponent>(text);
+      entry.data.logotext = std::shared_ptr<TextComponent>(text);
       text->setAlignment(mCarousel.logoAlignment);
     }
   }
@@ -800,7 +800,7 @@ void  SystemView::getDefaultElements()
   mSystemInfo.setSize(mSize.x(), mSystemInfo.getFont()->Height()*2.2f);
   mSystemInfo.setPosition(0, (mCarousel.pos.y() + mCarousel.size.y() - 0.2f));
   mSystemInfo.setBackgroundColor(0xDDDDDDD8);
-  mSystemInfo.setFont(&FontManager::Instance().FromDefault(Renderer::Instance().Is480pOrLower() ? FONT_SIZE_MEDIUM : FONT_SIZE_SMALL));
+  mSystemInfo.setFont(&FontManager::Instance().FromDefault(Renderer::Instance().Is480pOrLower() ? FONT_SIZE_MEDIUM : FONT_SIZE_SMALL, false));
   mSystemInfo.setAlignment(::Alignment::Center);
   mSystemInfo.setColor(0x000000FF);
   mSystemInfo.setZIndex(50);
@@ -828,31 +828,14 @@ void SystemView::getCarouselFromTheme(const ThemeElement* elem)
     if (elem->HasProperty(ThemePropertyName::ZIndex)) mCarousel.zIndex = elem->AsFloat(ThemePropertyName::ZIndex);
     if (elem->HasProperty(ThemePropertyName::LogoRotation)) mCarousel.logoRotation = elem->AsFloat(ThemePropertyName::LogoRotation);
     if (elem->HasProperty(ThemePropertyName::LogoRotationOrigin)) mCarousel.logoRotationOrigin = elem->AsVector(ThemePropertyName::LogoRotationOrigin);
-    if (elem->HasProperty(ThemePropertyName::LogoAlignment))
-    {
-      String str = elem->AsString(ThemePropertyName::LogoAlignment);
-      if      (str == "left")         mCarousel.logoAlignment = Alignment::CenterLeft;
-      else if (str == "center")       mCarousel.logoAlignment = Alignment::Center;
-      else if (str == "right")        mCarousel.logoAlignment = Alignment::CenterRight;
-      else if (str == "top")          mCarousel.logoAlignment = Alignment::Center;
-      else if (str == "bottom")       mCarousel.logoAlignment = Alignment::CenterRight;
-      else if (str == "topleft")      mCarousel.logoAlignment = Alignment::TopLeft;
-      else if (str == "topcenter")    mCarousel.logoAlignment = Alignment::TopCenter;
-      else if (str == "topright")     mCarousel.logoAlignment = Alignment::TopRight;
-      else if (str == "centerleft")   mCarousel.logoAlignment = Alignment::CenterLeft;
-      else if (str == "centerright")  mCarousel.logoAlignment = Alignment::CenterRight;
-      else if (str == "bottomleft")   mCarousel.logoAlignment = Alignment::BottomLeft;
-      else if (str == "bottomcenter") mCarousel.logoAlignment = Alignment::BottomCenter;
-      else if (str == "bottomright")  mCarousel.logoAlignment = Alignment::BottomRight;
-      else mCarousel.logoAlignment = ::Alignment::Center;
-    }
-    mCarousel.fontlarge = &FontManager::Instance().FromTheme(*elem, ThemePropertyCategory::All, &FontManager::Instance().FromDefault(FONT_SIZE_LARGE));
-    mCarousel.fontmedium = &FontManager::Instance().FromTheme(*elem, ThemePropertyCategory::All, &FontManager::Instance().FromDefault(FONT_SIZE_MEDIUM));
+    if (elem->HasProperty(ThemePropertyName::LogoAlignment)) mCarousel.logoAlignment = elem->AsAlignment(ThemePropertyName::LogoAlignment);
+    mCarousel.fontlarge = &FontManager::Instance().FromTheme(*elem, ThemePropertyCategory::All, &FontManager::Instance().FromDefault(FONT_SIZE_LARGE, false));
+    mCarousel.fontmedium = &FontManager::Instance().FromTheme(*elem, ThemePropertyCategory::All, &FontManager::Instance().FromDefault(FONT_SIZE_MEDIUM, false));
     if (elem->HasProperty(ThemePropertyName::Link)) mCarousel.fontcolor = (unsigned int) elem->AsInt(ThemePropertyName::Link);
     else mCarousel.fontcolor = 0xE6E6E6FF;
   }
-  if (mCarousel.fontlarge == nullptr) mCarousel.fontlarge = &FontManager::Instance().FromDefault(FONT_SIZE_LARGE);
-  if (mCarousel.fontmedium == nullptr) mCarousel.fontmedium = &FontManager::Instance().FromDefault(FONT_SIZE_MEDIUM);
+  if (mCarousel.fontlarge == nullptr) mCarousel.fontlarge = &FontManager::Instance().FromDefault(FONT_SIZE_LARGE, false);
+  if (mCarousel.fontmedium == nullptr) mCarousel.fontmedium = &FontManager::Instance().FromDefault(FONT_SIZE_MEDIUM, false);
 }
 
 void SystemView::RemoveCurrentSystem()

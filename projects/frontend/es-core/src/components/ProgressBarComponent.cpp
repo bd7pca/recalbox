@@ -7,7 +7,7 @@
 
 ProgressBarComponent::ProgressBarComponent(WindowManager&window, long long maxvalue)
   : Component(window)
-  , mFont(&FontManager::Instance().FromDefault(FONT_SIZE_MEDIUM))
+  , mFont(&FontManager::Instance().FromDefault(FONT_SIZE_MEDIUM, false))
   , mMaxValue(1)
   , mCurrentValue(0)
 {

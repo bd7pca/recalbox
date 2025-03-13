@@ -81,7 +81,7 @@ class ItemText : public ItemBase
       (void)labelWidth;
       (void)selected;
       int x = (int)(area.Right() - mDataProvider.Margin() - mTextWidth);
-      mTheme.Text().font->DrawText(mShortenedText, Rectangle(x, area.Top(), mTextWidth, area.Height()), mForcedColor != 0 ? mForcedColor : color, Alignment::CenterLeft);
+      mTheme.Text().font->DrawText(mShortenedText, Rectangle((float)x, area.Top(), (float)mTextWidth, area.Height()), mForcedColor != 0 ? mForcedColor : color, Alignment::CenterLeft);
     }
 
     /*!

@@ -15,7 +15,7 @@ GameClipNoVideoContainer::GameClipNoVideoContainer(WindowManager& window)
 {
   setSize(Renderer::Instance().DisplayWidthAsFloat(), Renderer::Instance().DisplayHeightAsFloat());
   
-  mWarningText.setFont(&FontManager::Instance().FromDefault(FONT_SIZE_MEDIUM));
+  mWarningText.setFont(&FontManager::Instance().FromDefault(FONT_SIZE_MEDIUM, false));
   mWarningText.setPosition(mSize.x() / 2, mSize.y() / 2);
   mWarningText.setSize(0, 0);
   mWarningText.setAlignment(::Alignment::Center);

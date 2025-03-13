@@ -35,11 +35,11 @@ class ProgressBarComponent : public Component
 	    mCurrentValue = value;
     }
 
-    long long getMaxValue() const { return mMaxValue; }
+    [[nodiscard]] long long getMaxValue() const { return mMaxValue; }
 
-	  long long getCurrentValue() const { return mCurrentValue; }
+	  [[nodiscard]] long long getCurrentValue() const { return mCurrentValue; }
 
-	  String getText() const { return String((float)mCurrentValue * 100.0f / (float)mMaxValue, 2).Append('%'); }
+	  [[nodiscard]] String getText() const { return String((float)mCurrentValue * 100.0f / (float)mMaxValue, 2).Append('%'); }
 
     void Update(int deltaTime) override;
     void Render(const Transform4x4f& parentTrans) override;

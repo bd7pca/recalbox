@@ -10,7 +10,7 @@
 FpsOSD::FpsOSD(WindowManager& window, const Options& options, Side side)
   : BaseOSD(window, side, false)
   , mOptions(options)
-  , mFPSFont(&FontManager::Instance().FromFile(Path(FONT_PATH_REGULAR), FONT_SIZE_SMALL))
+  , mFPSFont(&FontManager::Instance().FromFile(Path(FONT_PATH_REGULAR), FONT_SIZE_SMALL, false))
   , mFrameStart(0)
   , mFrameTimingComputations(0)
   , mFrameTimingTotal(0)

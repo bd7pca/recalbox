@@ -10,7 +10,7 @@
 PadOSD::PadOSD(WindowManager& window, Side side)
   : BaseOSD(window, side, true)
   , mMapper(InputManager::Instance().Mapper())
-  , mFont(&FontManager::Instance().FromDefault(1.f / 32.f))
+  , mFont(&FontManager::Instance().FromDefault(1.f / 32.f, false))
   , mAlpha { sMinAlpha, sMinAlpha, sMinAlpha, sMinAlpha, sMinAlpha, sMinAlpha, sMinAlpha, sMinAlpha, sMinAlpha, sMinAlpha }
   , mPadChar(0)
   , mPadCount(0)

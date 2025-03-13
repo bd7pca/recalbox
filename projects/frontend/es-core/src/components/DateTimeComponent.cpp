@@ -9,15 +9,14 @@
 
 DateTimeComponent::DateTimeComponent(WindowManager&window, Display dispMode)
   : ThemableComponent(window)
-  , mEditing(false)
-  , mEditIndex(0)
   , mDisplayMode(dispMode)
   , mRelativeUpdateAccumulator(0)
   , mColor(0x777777FF)
   , mOriginColor(0)
-  , mFont(&FontManager::Instance().FromFile(Path(FONT_PATH_LIGHT), FONT_SIZE_SMALL))
+  , mFont(&FontManager::Instance().FromFile(Path(FONT_PATH_LIGHT), FONT_SIZE_SMALL, false))
   , mUppercase(false)
-  , mAutoSize(true)
+  , mAutoCalcExtentX(false)
+  , mAutoCalcExtentY(false)
 {
   const MenuThemeData& menuTheme = ThemeManager::Instance().Menu();
 	setFont(menuTheme.SmallText().font);
@@ -31,77 +30,6 @@ void DateTimeComponent::setDisplayMode(Display mode)
 {
 	mDisplayMode = mode;
 	updateTextCache();
-}
-
-bool DateTimeComponent::ProcessInput(const InputCompactEvent& event)
-{
-	if (event.ValidReleased())
-	{
-		if(mDisplayMode != Display::RelativeToNow) //don't allow editing for relative times
-			mEditing = !mEditing;
-
-		if(mEditing)
-		{
-			//started editing
-			mTimeBeforeEdit = mTime;
-		}
-
-		return true;
-	}
-
-	if(mEditing)
-	{
-		if (event.CancelReleased())
-		{
-			mEditing = false;
-			mTime = mTimeBeforeEdit;
-			updateTextCache();
-			return true;
-		}
-
-		int incDir = 0;
-		if (event.AnyUpPressed() || event.L1Pressed())
-			incDir = 1;
-		else if (event.AnyDownPressed() || event.R1Pressed())
-			incDir = -1;
-
-		if(incDir != 0)
-		{
-			if(mEditIndex == 0)
-			{
-        mTime.AddYears(incDir);
-			}
-			else if(mEditIndex == 1)
-			{
-        mTime.AddMonth(incDir);
-			}
-			else if(mEditIndex == 2)
-			{
-        mTime.AddDays(incDir);
-			}
-
-			updateTextCache();
-			return true;
-		}
-
-		if (event.AnyRightPressed())
-		{
-			mEditIndex++;
-			if(mEditIndex >= (int)mCursorBoxes.size())
-				mEditIndex--;
-			return true;
-		}
-		
-		if (event.AnyLeftPressed())
-		{
-			mEditIndex--;
-			if(mEditIndex < 0)
-				mEditIndex++;
-			return true;
-		}
-	}
-
-	return Component::ProcessInput(event);
 }
 
 void DateTimeComponent::Update(int deltaTime)
@@ -119,6 +47,14 @@ void DateTimeComponent::Update(int deltaTime)
   Component::Update(deltaTime);
 }
 
+void DateTimeComponent::calculateExtent(const String& text)
+{
+  if (mAutoCalcExtentX)
+    mSize = mFont->TextSize(mUppercase ? text.ToUpperCaseUTF8() : text);
+  else if(mAutoCalcExtentY)
+    mSize.y() = (float)mFont->SplitText(mUppercase ? text.ToUpperCaseUTF8() : text, (int)mSize.x()).Chunks.Count() * (float)mFont->Height();
+}
+
 void DateTimeComponent::Render(const Transform4x4f& parentTrans)
 {
   if(mThemeDisabled) return;
@@ -128,16 +64,9 @@ void DateTimeComponent::Render(const Transform4x4f& parentTrans)
 
   Display mode = getCurrentDisplayMode();
   const String dispString = mUppercase ? getDisplayString(mode).UpperCase() : getDisplayString(mode);
-  mFont->DrawText(dispString, Rectangle(0.f, 0.f, mSize.x(), mSize.y()), mColor, AlignmentMergeVerticalAndHorizontal(::VerticalAlignment::Center, mHorizontalAlignment));
-
-  if(mEditing)
-  {
-    if(mEditIndex >= 0 && (unsigned int)mEditIndex < mCursorBoxes.size())
-    {
-      Renderer::DrawRectangle((int)mCursorBoxes[mEditIndex][0], (int)mCursorBoxes[mEditIndex][1],
-        (int)mCursorBoxes[mEditIndex][2], (int)mCursorBoxes[mEditIndex][3], 0x00000022);
-    }
-  }
+  Rectangle area(0.f, 0.f, mSize.x(), mSize.y());
+  //Renderer::DrawRectangle(area, 0xFF000080);
+  mFont->DrawText(dispString, area, mColor, AlignmentMergeVerticalAndHorizontal(::VerticalAlignment::Center, mHorizontalAlignment));
 }
 
 void DateTimeComponent::setValue(const String& val)
@@ -163,15 +92,6 @@ String DateTimeComponent::getValue() const
 
 DateTimeComponent::Display DateTimeComponent::getCurrentDisplayMode() const
 {
-	/*if(mEditing)
-	{
-		if(mDisplayMode == DISP_RELATIVE_TO_NOW)
-		{
-			//TODO: if time component == 00:00:00, return DISP_DATE, else return DISP_DATE_TIME
-			return DISP_DATE;
-		}
-	}*/
-
 	return mDisplayMode;
 }
 
@@ -211,40 +131,7 @@ void DateTimeComponent::updateTextCache()
 
   Display mode = getCurrentDisplayMode();
   const String dispString = mUppercase ? getDisplayString(mode).UpperCase() : getDisplayString(mode);
-	if(mAutoSize)
-	{
-		mSize = mFont->TextSize(dispString);
-
-		//mAutoSize = false;
-		if(getParent() != nullptr)
-			getParent()->onSizeChanged();
-	}
-
-	//set up cursor positions
-	mCursorBoxes.clear();
-
-	if(dispString.empty() || mode == Display::RelativeToNow)
-		return;
-
-	//month
-	Vector2f start(0, 0);
-	Vector2f end = mFont->TextSize(dispString.SubString(0, 2));
-	Vector2f diff = end - start;
-	mCursorBoxes.push_back(Vector4f(start[0], start[1], diff[0], diff[1]));
-
-	//day
-	start[0] = mFont->TextSize(dispString.SubString(0, 3)).x();
-	end = mFont->TextSize(dispString.SubString(0, 5));
-	diff = end - start;
-	mCursorBoxes.push_back(Vector4f(start[0], start[1], diff[0], diff[1]));
-
-	//year
-	start[0] = mFont->TextSize(dispString.SubString(0, 6)).x();
-	end = mFont->TextSize(dispString.SubString(0, 10));
-	diff = end - start;
-	mCursorBoxes.push_back(Vector4f(start[0], start[1], diff[0], diff[1]));
-
-	//if mode == DISP_DATE_TIME do times too but I don't wanna do the logic for editing times because no one will ever use it so screw it
+  calculateExtent(dispString);
 }
 
 void DateTimeComponent::setColor(unsigned int color)
@@ -266,7 +153,8 @@ void DateTimeComponent::setHorizontalAlignment(::HorizontalAlignment align)
 
 void DateTimeComponent::onSizeChanged()
 {
-	mAutoSize = false;
+  mAutoCalcExtentX = (getSize().x() == 0);
+  mAutoCalcExtentY = (getSize().y() == 0);
 	updateTextCache();
 }
 
@@ -278,13 +166,6 @@ void DateTimeComponent::setUppercase(bool uppercase)
 
 void DateTimeComponent::OnApplyThemeElement(const ThemeElement& element, ThemePropertyCategory properties)
 {
-	// We set mAutoSize BEFORE calling GuiComponent::applyTheme because it calls
-	// setSize(), which will call updateTextCache(), which will reset mSize if 
-	// mAutoSize == true, ignoring the theme's value.
-  // #TODO: Hu? This doesn't make sense, mAutoSize is true if there is no size property
-	if (hasFlag(properties, ThemePropertyCategory::Size))
-		mAutoSize = !element.HasProperty(ThemePropertyName::Size);
-
 	if (hasFlag(properties, ThemePropertyCategory::Color))
 		setColor(element.HasProperty(ThemePropertyName::Color) ? (unsigned int)element.AsInt(ThemePropertyName::Color) : 0);
 

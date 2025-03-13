@@ -351,7 +351,7 @@ class Renderer : public StaticLifeCycleControler<Renderer>
      * @brief Create a new texture and return its GL Identifier
      * @return GL Texture identifier
      */
-    static GLuint CreateGLTexture();
+    static GLuint CreateGLTexture(bool nearest = false);
 
     /*!
      * @brief Destroy the texture associated to the given id

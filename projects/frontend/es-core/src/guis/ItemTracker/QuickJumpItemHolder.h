@@ -5,7 +5,7 @@
 
 #include <vector>
 #include <games/FileData.h>
-#include <resources/Font.h>
+#include <rendering/fonts/Font.h>
 
 class QuickJumpItemHolder
 {
@@ -134,7 +134,7 @@ class QuickJumpItemHolder
      * @brief Get largest text size, regarding the given font
      * @param font Font from which to calculate text size
      */
-    int GetLargestTextWidth(Font& font) const { return LargestTextWidth(font, mRoot); }
+    int GetLargestTextWidth(NewFont& font) const { return LargestTextWidth(font, mRoot); }
 
     //! Get total item count
     [[nodiscard]] int TotalItemCount() const { return ItemCount(mRoot); }
@@ -174,9 +174,9 @@ class QuickJumpItemHolder
      * @param root root node
      * @return Largest text size
      */
-    int LargestTextWidth(Font& font, const TrackedItem& root) const
+    int LargestTextWidth(NewFont& font, const TrackedItem& root) const
     {
-      int largest = root.Item() == nullptr ? 0 : (int)font.TextWidth(root.Display());
+      int largest = root.Item() == nullptr ? 0 : font.TextWidth(root.Display());
       for(const TrackedItem& item : root.Children())
         largest = Math::max(largest, LargestTextWidth(font, item));
       return largest;

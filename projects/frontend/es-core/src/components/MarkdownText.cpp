@@ -31,7 +31,7 @@ void MarkdownText::Render(const Transform4x4f& parentTrans)
   
   if (mFontHolder.IsValid()) // Do nothing until fonts are initialized
   {
-    Rectangle inner = Rectangle(0, 0, mSize.x(), mSize.y()).Contract(mPadding, mPadding);
+    Rectangle inner = Rectangle(0.f, 0.f, mSize.x(), mSize.y()).Contract(mPadding, mPadding);
     Renderer::Instance().Clip(inner);
 
     if ((mBackgroundColor & 0xFF) != 0)
@@ -218,24 +218,7 @@ void MarkdownText::OnApplyThemeElement(const ThemeElement& element, ThemePropert
 
   if(hasFlag(properties, ThemePropertyCategory::Alignment))
   {
-    if (element.HasProperty(ThemePropertyName::Alignment))
-    {
-      String str = element.AsString(ThemePropertyName::Alignment);
-      if      (str == "left")         mAlignment = Alignment::CenterLeft;
-      else if (str == "center")       mAlignment = Alignment::Center;
-      else if (str == "right")        mAlignment = Alignment::CenterRight;
-      else if (str == "top")          mAlignment = Alignment::Center;
-      else if (str == "bottom")       mAlignment = Alignment::CenterRight;
-      else if (str == "topleft")      mAlignment = Alignment::TopLeft;
-      else if (str == "topcenter")    mAlignment = Alignment::TopCenter;
-      else if (str == "topright")     mAlignment = Alignment::TopRight;
-      else if (str == "centerleft")   mAlignment = Alignment::CenterLeft;
-      else if (str == "centerright")  mAlignment = Alignment::CenterRight;
-      else if (str == "bottomleft")   mAlignment = Alignment::BottomLeft;
-      else if (str == "bottomcenter") mAlignment = Alignment::BottomCenter;
-      else if (str == "bottomright")  mAlignment = Alignment::BottomRight;
-      else { LOG(LogError) << "[TextComponent] Unknown text alignment string: " << str; }
-    }
+    if (element.HasProperty(ThemePropertyName::Alignment)) mAlignment = element.AsAlignment(ThemePropertyName::Alignment);
     else mAlignment = Alignment::TopLeft;
   }
 

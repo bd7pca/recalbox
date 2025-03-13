@@ -61,11 +61,12 @@ public:
     [[nodiscard]] ThemeElementType GetThemeElementType() const override { return ThemeElementType::Text; }
 
 private:
-	void calculateExtent();
+    void onTextChanged();
+
+    void calculateExtent();
 
   NewFont* mFont;
-  int mTextWidth;
-  int mTextHeight;
+  NewFont::TextChunkList mChunks;
   String mText;
 	unsigned int mColor;
 	unsigned int mOriginColor;

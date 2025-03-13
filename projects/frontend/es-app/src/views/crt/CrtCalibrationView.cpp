@@ -55,7 +55,6 @@ void CrtCalibrationView::Initialize(CalibrationType calibrationType)
 
 void CrtCalibrationView::Initialize()
 {
-
   mOriginalVOffset = CrtConf::Instance().GetCrtModeOffsetVerticalOffset(mSequence[mSequenceIndex]);
   mOriginalHOffset = CrtConf::Instance().GetCrtModeOffsetHorizontalOffset(mSequence[mSequenceIndex]);
   mOriginalViewportWidth = CrtConf::Instance().GetCrtViewportWidth(mSequence[mSequenceIndex]);
@@ -73,7 +72,7 @@ void CrtCalibrationView::Initialize()
   mPattern.setOrigin(.5f, .5f);
   mPattern.setPosition(Renderer::Instance().DisplayWidthAsFloat() / 2.f, Renderer::Instance().DisplayHeightAsFloat() / 2.f, .0f);
 
-  NewFont* font = &FontManager::Instance().FromFile(Path(FONT_PATH_CRT), 7 * Math::ceil(Renderer::Instance().DisplayHeightAsFloat() / 288.f));
+  NewFont* font = &FontManager::Instance().FromFile(Path(FONT_PATH_CRT), 7 * Math::ceil(Renderer::Instance().DisplayHeightAsFloat() / 288.f), false);
   mHorizontalOffsetText = std::make_shared<TextComponent>(mWindow, "H OFFSET", font, 0xFFFFFFFF);
   mVerticalOffsetText = std::make_shared<TextComponent>(mWindow, "V OFFSET", font, 0xFFFFFFFF);
   mViewportText = std::make_shared<TextComponent>(mWindow, "WIDTH", font, 0xFFFFFFFF);

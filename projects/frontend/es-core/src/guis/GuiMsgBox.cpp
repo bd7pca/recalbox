@@ -111,7 +111,7 @@ void GuiMsgBox::build(const String& text, ::Alignment align,
 
 	// now that we know width, we can find height
 	mMsg->setSize(width, 0); // mMsg->getSize.y() now returns the proper length
-	const float msgHeight = Math::max((float)FontManager::Instance().FromDefault(FONT_SIZE_LARGE).Height(), mMsg->getSize().y() * 1.225f);
+	const float msgHeight = Math::max((float)FontManager::Instance().FromDefault(FONT_SIZE_LARGE, false).Height(), mMsg->getSize().y() * 1.225f);
 	setSize(width + (float)mSpace*2, msgHeight + mButtonGrid->getSize().y());
 
 	// center for good measure

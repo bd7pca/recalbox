@@ -4,7 +4,7 @@
 #pragma once
 
 #include "utils/os/fs/Path.h"
-#include "utils/gl/Colors.h"
+#include "rendering/opengl/Colors.h"
 
 class QuickJumpTheme
 {

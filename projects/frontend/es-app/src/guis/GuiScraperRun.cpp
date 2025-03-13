@@ -158,12 +158,12 @@ void GuiScraperRun::onSizeChanged()
 {
 	mBackground.fitTo(mSize, Vector3f::Zero(), Vector2f(-32, -32));
 
-	mGrid.setRowHeightPerc(0, mTitle->getFont()->Height() * 2.0f / mSize.y(), false);
-	mGrid.setRowHeightPerc(1, (mSystem->getFont()->Height() + 2.0f) / mSize.y(), false);
-	mGrid.setRowHeightPerc(2, mSubtitle->getFont()->Height() * 1.75f / mSize.y(), false);
+	mGrid.setRowHeightPerc(0, (float)mTitle->getFont()->Height() / mSize.y(), false);
+	mGrid.setRowHeightPerc(1, ((float)mSystem->getFont()->Height() + 2.0f) / mSize.y(), false);
+	mGrid.setRowHeightPerc(2, (float)mSubtitle->getFont()->Height() * 1.2f / mSize.y(), false);
   mGrid.setRowHeightPerc(4, 0.04f, false);
-  mGrid.setRowHeightPerc(5, mTiming->getFont()->Height() * 1.5f / mSize.y(), false);
-  mGrid.setRowHeightPerc(6, mDatabaseMessage->getFont()->Height() * 1.5f / mSize.y(), false);
+  mGrid.setRowHeightPerc(5, (float)mTiming->getFont()->Height() / mSize.y(), false);
+  mGrid.setRowHeightPerc(6, (float)mDatabaseMessage->getFont()->Height() / mSize.y(), false);
   mGrid.setRowHeightPerc(7, mButtonGrid->getSize().y() / mSize.y(), false);
 	mGrid.setSize(mSize);
 }

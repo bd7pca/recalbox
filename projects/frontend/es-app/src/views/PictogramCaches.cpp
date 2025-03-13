@@ -54,8 +54,6 @@ std::shared_ptr<TextureResource>& PictogramCaches::GetPlayers(int playermin, int
       else resourceName.Append("plus");
     }
     resourceName.Append(".svg");
-    if (!ResourceManager::fileExists(Path(resourceName)))
-      printf("\n");
     // Load players
     std::shared_ptr<TextureResource> texture = TextureResource::get(Path(resourceName), false, true, true);
     texture->rasterizeAt(0, height);

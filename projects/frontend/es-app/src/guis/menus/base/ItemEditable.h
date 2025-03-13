@@ -125,12 +125,12 @@ class ItemEditable : public ItemBase
       (void)labelWidth;
       int xText = (int)(area.Right() - mDataProvider.Margin() - mEditorBackground.ChunkWidth() - mTextWidth);
       int xBack = xText - mEditorBackground.ChunkWidth();
-      mEditorBackground.Render(Rectangle(xBack - mEditorBackground.ChunkWidth(), 2, mTextWidth + mEditorBackground.ChunkWidth() * 2, mDataProvider.ItemHeight() - 4),
+      mEditorBackground.Render(Rectangle((float)(xBack - mEditorBackground.ChunkWidth()), 2.f, (float)(mTextWidth + mEditorBackground.ChunkWidth() * 2), mDataProvider.ItemHeight() - 4),
                                selected ? MenuColors::MergeColor(mTheme.Text().selectorColor, mTheme.Background().color) : mTheme.Background().color);
       String displayable = mMasked ?
                            mTheme.Text().font->TextEllipsis(String('*', mEditedText.Count()), mTextWidth) :
                            mTheme.Text().font->TextEllipsis(mEditedText, mTextWidth);
-      mTheme.Text().font->DrawText(displayable, Rectangle(xText, area.Top(), mTextWidth, area.Height()), color, Alignment::CenterLeft);
+      mTheme.Text().font->DrawText(displayable, Rectangle((float)xText, area.Top(), (float)mTextWidth, area.Height()), color, Alignment::CenterLeft);
     }
 
     /*!

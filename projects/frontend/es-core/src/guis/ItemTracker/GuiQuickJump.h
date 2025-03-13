@@ -39,7 +39,7 @@ class GuiQuickJump : public Gui
     //! Title scroll component
     std::shared_ptr<TextScrollComponent> mTitleScroll;
     //! Title font
-    std::shared_ptr<Font> mTitleFont;
+    NewFont* mTitleFont;
 
     //! List initialized ?
     bool mListInitialized;

@@ -6,9 +6,7 @@
 
 TextComponent::TextComponent(WindowManager&window)
   : ThemableComponent(window)
-  , mFont(&FontManager::Instance().FromDefault(FONT_SIZE_MEDIUM))
-  , mTextWidth(0)
-  , mTextHeight(0)
+  , mFont(&FontManager::Instance().FromDefault(FONT_SIZE_MEDIUM, false))
   , mColor(0x000000FF)
   , mOriginColor(0x000000FF)
   , mBgColor(0)
@@ -25,6 +23,7 @@ TextComponent::TextComponent(WindowManager&window)
   mPosition = Vector3f::Zero();
   mSize = Vector2f::Zero();
 }
+
 TextComponent::TextComponent(WindowManager&window, const String& text, NewFont* font, unsigned int color)
   : TextComponent(window)
 {
@@ -33,6 +32,7 @@ TextComponent::TextComponent(WindowManager&window, const String& text, NewFont* 
   mColor = color;
   mColorOpacity = (unsigned char)(color & 0xFF);
   mOriginColor = color;
+  onTextChanged();
 }
 
 TextComponent::TextComponent(WindowManager&window, const String& text, NewFont* font, unsigned int color, ::Alignment align)
@@ -44,6 +44,7 @@ TextComponent::TextComponent(WindowManager&window, const String& text, NewFont* 
   mColorOpacity = (unsigned char)(color & 0xFF);
   mOriginColor = color;
   mAlignment = align;
+  onTextChanged();
 }
 
 TextComponent::TextComponent(WindowManager&window, const String& text, NewFont* font, unsigned int color, ::Alignment align,
@@ -54,18 +55,21 @@ TextComponent::TextComponent(WindowManager&window, const String& text, NewFont* 
   mBgColorOpacity = (unsigned char)(bgcolor & 0xFF);
   mPosition = pos;
   mSize = size;
+  onTextChanged();
 }
 
 void TextComponent::onSizeChanged()
 {
   mAutoCalcExtentX = (getSize().x() == 0);
   mAutoCalcExtentY = (getSize().y() == 0);
+  onTextChanged();
 }
 
 void TextComponent::setFont(NewFont* font)
 {
   if (mFont != font)
     mFont = font;
+  onTextChanged();
 }
 
 void TextComponent::setColor(unsigned int color)
@@ -98,10 +102,10 @@ void TextComponent::setOpacity(unsigned char opacity)
     // of the opacity originally set with setColor() or setBackgroundColor().
 
     unsigned char o = (unsigned char) ((float) opacity / 255.f * (float) mColorOpacity);
-    mColor = (mColor & 0xFFFFFF00) | (unsigned char) o;
+    mColor = (mColor & 0xFFFFFF00) | o;
 
     unsigned char bgo = (unsigned char) ((float) opacity / 255.f * (float) mBgColorOpacity);
-    mBgColor = (mBgColor & 0xFFFFFF00) | (unsigned char) bgo;
+    mBgColor = (mBgColor & 0xFFFFFF00) | bgo;
 
     Component::setOpacity(opacity);
   }
@@ -110,11 +114,13 @@ void TextComponent::setOpacity(unsigned char opacity)
 void TextComponent::setText(const String& text)
 {
   mText = text;
+  onTextChanged();
 }
 
 void TextComponent::setUppercase(bool uppercase)
 {
   mUppercase = uppercase;
+  onTextChanged();
 }
 
 void TextComponent::Render(const Transform4x4f& parentTrans)
@@ -124,26 +130,42 @@ void TextComponent::Render(const Transform4x4f& parentTrans)
   Transform4x4f trans = parentTrans * getTransform();
   Renderer::SetMatrix(trans);
 
+  Rectangle area(0.f, 0.f, mSize.x(), mSize.y());
+  //Renderer::DrawRectangle(area, 0x00000080);
   if ((mBgColor & 0xFF) != 0)
-    Renderer::DrawRectangle(0.f, 0.f, mSize.x(), mSize.y(), mBgColor);
+    Renderer::DrawRectangle(area, mBgColor);
 
-  mFont->DrawText(mUppercase ? mText.ToUpperCaseUTF8() : mText, Rectangle(0.f, 0.f, mSize.x(), mSize.y()), mColor, mAlignment);
+  mFont->DrawText(mChunks, area, 0.f, 0.f, mColor, mAlignment);
 }
 
 void TextComponent::calculateExtent()
 {
   if (mAutoCalcExtentX)
-  {
     mSize = mFont->TextSize(mUppercase ? mText.ToUpperCaseUTF8() : mText);
-  }
-  else
+  else if(mAutoCalcExtentY)
+    mSize.y() = (float)mFont->SplitText(mUppercase ? mText.ToUpperCaseUTF8() : mText, (int)mSize.x()).Chunks.Count() * (float)mFont->Height();
+}
+
+void TextComponent::onTextChanged()
+{
+  String text = mUppercase ? mText.ToUpperCaseUTF8() : mText;
+  if (mFont == nullptr) return;
+
+  calculateExtent();
+
+  const bool isMultiline = (mSize.y() == 0 || mSize.y() > (float)mFont->Height() * 1.2f);
+  bool addAbbrev = false;
+  if (!isMultiline)
   {
-    if(mAutoCalcExtentY)
-    {
-      mSize.y() = mFont->SplitText(mUppercase ? mText.ToUpperCaseUTF8() : mText, mSize.x()).Chunks.Count() * mLineSpacing;
-      //mSize[1] = mFont->sizeWrappedText(mText, getSize().x(), mLineSpacing).y();
-    }
+    int newline = text.Find('\n');
+    addAbbrev = newline >= 0;
+    if (addAbbrev) text.Delete(newline, INT32_MAX); // single line of text - stop at the first newline since it'll mess everything up
   }
+
+  Vector2f size = mFont->TextSize(text);
+  if (!isMultiline && (mSize.x() != 0) && (size.x() > mSize.x() || addAbbrev))
+    text = mFont->TextEllipsis(text, (int)mSize.x()); // abbreviate text
+  mChunks = mFont->SplitText(text, (int)mSize.x());
 }
 
 void TextComponent::setLineSpacing(float spacing)
@@ -161,24 +183,7 @@ void TextComponent::OnApplyThemeElement(const ThemeElement& element, ThemeProper
 
   if(hasFlag(properties, ThemePropertyCategory::Alignment))
   {
-    if (element.HasProperty(ThemePropertyName::Alignment))
-    {
-      String str = element.AsString(ThemePropertyName::Alignment);
-      if      (str == "left")         mAlignment = Alignment::CenterLeft;
-      else if (str == "center")       mAlignment = Alignment::Center;
-      else if (str == "right")        mAlignment = Alignment::CenterRight;
-      else if (str == "top")          mAlignment = Alignment::Center;
-      else if (str == "bottom")       mAlignment = Alignment::CenterRight;
-      else if (str == "topleft")      mAlignment = Alignment::TopLeft;
-      else if (str == "topcenter")    mAlignment = Alignment::TopCenter;
-      else if (str == "topright")     mAlignment = Alignment::TopRight;
-      else if (str == "centerleft")   mAlignment = Alignment::CenterLeft;
-      else if (str == "centerright")  mAlignment = Alignment::CenterRight;
-      else if (str == "bottomleft")   mAlignment = Alignment::BottomLeft;
-      else if (str == "bottomcenter") mAlignment = Alignment::BottomCenter;
-      else if (str == "bottomright")  mAlignment = Alignment::BottomRight;
-      else { LOG(LogError) << "[TextComponent] Unknown text alignment string: " << str; }
-    }
+    if (element.HasProperty(ThemePropertyName::Alignment)) mAlignment = element.AsAlignment(ThemePropertyName::Alignment);
     else mAlignment = ::Alignment::CenterLeft;
   }
 

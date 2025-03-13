@@ -21,15 +21,15 @@ class MenuComponent : public Component
   public:
     MenuComponent(WindowManager&window, const String& title, NewFont* titleFont);
     MenuComponent(WindowManager&window, const String& title)
-      : MenuComponent(window, title, &FontManager::Instance().FromDefault(FONT_SIZE_LARGE))
+      : MenuComponent(window, title, &FontManager::Instance().FromDefault(FONT_SIZE_LARGE, false))
     {
     }
 
     void onSizeChanged() override;
 
-    inline void addRow(const ComponentListRow& row, bool setCursorHere = false, bool updateGeometry = true) { mList->addRow(row, setCursorHere, updateGeometry); if (updateGeometry) updateSize(); }
+    void addRow(const ComponentListRow& row, bool setCursorHere = false, bool updateGeometry = true) { mList->addRow(row, setCursorHere, updateGeometry); if (updateGeometry) updateSize(); }
 
-    inline void addRowWithHelp(ComponentListRow& row, const String& label, const String& help = "", bool setCursorHere = false, bool updateGeometry = true)
+    void addRowWithHelp(ComponentListRow& row, const String& label, const String& help = "", bool setCursorHere = false, bool updateGeometry = true)
     {
       if (!help.empty()) {
         row.makeHelpInputHandler(buildHelpGui(label, help));
@@ -37,7 +37,7 @@ class MenuComponent : public Component
       addRow(row, setCursorHere, updateGeometry);
     }
 
-    inline void addWithLabel(const std::shared_ptr<Component>& comp, const String& label, const String& help = "", bool setCursorHere = false, bool invert_when_selected = true, const std::function<void()>& acceptCallback = nullptr)
+    void addWithLabel(const std::shared_ptr<Component>& comp, const String& label, const String& help = "", bool setCursorHere = false, bool invert_when_selected = true, const std::function<void()>& acceptCallback = nullptr)
     {
       ComponentListRow row;
       const MenuThemeData& menuTheme = ThemeManager::Instance().Menu();
@@ -52,7 +52,7 @@ class MenuComponent : public Component
       addRow(row, setCursorHere, true);
     }
 
-    inline void addWithLabel(const std::shared_ptr<Component>& comp, const Path& iconPath, const String& label, const String& help)
+    void addWithLabel(const std::shared_ptr<Component>& comp, const Path& iconPath, const String& label, const String& help)
     {
       ComponentListRow row;
       const MenuThemeData& menuTheme = ThemeManager::Instance().Menu();
@@ -80,23 +80,21 @@ class MenuComponent : public Component
       addRow(row, false, true);
     }
 
-    void addHeader(const String& header);
-
     void addButton(const String& label, const String& helpText, const std::function<void()>& callback);
 
     void setFooter(const String& label);
 
-    void setTitle(const String& title, NewFont* font = &FontManager::Instance().FromDefault(FONT_SIZE_LARGE));
+    void setTitle(const String& title, NewFont* font = &FontManager::Instance().FromDefault(FONT_SIZE_LARGE, false));
 
-    inline void setCursorToList() { mGrid.setCursorTo(mList); }
-    inline void setCursorToList(int index) { mGrid.setCursorTo(mList); mList->setCursorIndex(index % mList->Count()); }
-    inline int getButtonsSize() { return (int)mButtons.size(); }
-    inline void setCursorToButtons() { assert(mButtonGrid); mGrid.setCursorTo(mButtonGrid); }
-    inline void setCursorToButton(int index) {
+    void setCursorToList() { mGrid.setCursorTo(mList); }
+    void setCursorToList(int index) { mGrid.setCursorTo(mList); mList->setCursorIndex(index % mList->Count()); }
+    int getButtonsSize() { return (int)mButtons.size(); }
+    void setCursorToButtons() { assert(mButtonGrid); mGrid.setCursorTo(mButtonGrid); }
+    void setCursorToButton(int index) {
         setCursorToButtons();
         mGrid.moveCursor(Vector2i(index, 0));
     }
-    inline void clear() { mList->clear(); }
+    void clear() { mList->clear(); }
 
     bool CollectHelpItems(Help& help) override;
 

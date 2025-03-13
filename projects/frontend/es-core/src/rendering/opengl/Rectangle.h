@@ -58,6 +58,14 @@ class Rectangle
     {
     }
 
+    Rectangle(int x, int y, int width, int height)
+      : mX((float)x)
+      , mY((float)y)
+      , mW((float)width)
+      , mH((float)height)
+    {
+    }
+
     [[nodiscard]] float Left()   const { return mX; }
     [[nodiscard]] float Top()    const { return mY; }
     [[nodiscard]] float Right()  const { return mX + mW; }

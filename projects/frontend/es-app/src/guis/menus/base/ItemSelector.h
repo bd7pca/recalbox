@@ -534,14 +534,14 @@ template<typename T> class ItemSelectorBase : public ItemBase
           int screenHeight = Renderer::Instance().DisplayHeightAsInt();
           Renderer::Instance().Clip(Rectangle(0, (int)(trans.translation().y() + mGrid.getRowHeight(0)), screenWidth, screenHeight));
           // Render background
-          mBackground.Render(Rectangle(-2, -2, mSize.x() + 4, mSize.y() + 4), mTheme.Background().color);
+          mBackground.Render(Rectangle(-2.f, -2.f, mSize.x() + 4, mSize.y() + 4), mTheme.Background().color);
           // Pop clipping
           Renderer::Instance().Unclip();
 
           // Get clipping area
           Renderer::Instance().Clip(Rectangle(0, 0, screenWidth, (int)(trans.translation().y() + mGrid.getRowHeight(0))));
           // Redraw part of the background
-          mBackground.Render(Rectangle(-2, -2, mSize.x() + 4, mSize.y() + 4), (mTheme.Text().selectorColor & 0xFFFFFF00) | (mTheme.Background().color & 0xFF));
+          mBackground.Render(Rectangle(-2.f, -2.f, mSize.x() + 4, mSize.y() + 4), (mTheme.Text().selectorColor & 0xFFFFFF00) | (mTheme.Background().color & 0xFF));
           // Pop clipping
           Renderer::Instance().Unclip();
 
@@ -902,7 +902,7 @@ template<typename T> ItemSelectorBase<T>::Selector::Selector(WindowManager& wind
 
   // set up title
   mTitle = std::make_shared<TextScrollComponent>(mWindow);
-  mTitle->setHorizontalAlignment(Alignment::Center);
+  mTitle->setAlignment(Alignment::Center);
   mTitle->setText(String(' ').Append(item.Label()).Append(' ').ToUpperCaseUTF8());
   mTitle->setFont(mTheme.Text().font);
   mTitle->setColor(mTheme.Background().color);

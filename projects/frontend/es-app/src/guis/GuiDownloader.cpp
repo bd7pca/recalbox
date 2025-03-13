@@ -48,9 +48,9 @@ GuiDownloader::GuiDownloader(WindowManager& window, SystemData& system, SystemMa
   mGrid.setColWidthPerc(2, 0.02f);
 
   // Set grid size
-  float titlePercent = (mTitle->getFont()->Height() * 2.6f) / height;
+  float titlePercent = ((float)mTitle->getFont()->Height() * 1.6f) / height;
   float pbPercent = 0.08f;
-  float etaPercent = (mEta->getFont()->Height() * 3.6f) / height;
+  float etaPercent = ((float)mEta->getFont()->Height() * 2.0f) / height;
   float textPercent = 1.0f - (titlePercent + pbPercent + etaPercent);
   constexpr float mainColWidth = 0.96f;
   constexpr float marginWidth = (1.0f - mainColWidth) / 2;

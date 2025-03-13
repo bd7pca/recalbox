@@ -8,12 +8,10 @@
 #include <views/ViewController.h>
 #include <guis/GuiMsgBoxScroll.h>
 #include <VideoEngine.h>
-#include <guis/GuiDetectDevice.h>
 #include <bios/BiosManager.h>
 #include <guis/GuiMsgBox.h>
 #include <scraping/ScraperFactory.h>
 #include <audio/AudioController.h>
-//#include <utils/os/system/ProcessTree.h>
 #include <recalbox/RecalboxSystem.h>
 #include <guis/wizards/WizardAgo2.h>
 #include <guis/wizards/WizardAgo3.h>
@@ -24,11 +22,9 @@
 #include "CommandThread.h"
 #include <netplay/NetPlayThread.h>
 #include "DemoMode.h"
-#include "RotationManager.h"
 #include "RootFolders.h"
 #include "web/RestApiServer.h"
 #include "guis/wizards/WizardLite.h"
-#include "themes/ThemeManager.h"
 #include "network/Networks.h"
 #include "guis/GuiSearch.h"
 #include "guis/menus/modaltasks/MenuModalRescanRoms.h"
@@ -39,8 +35,6 @@
 #include "guis/menus/modaltasks/MenuModalInitDevice.h"
 #include <utils/network/DnsClient.h>
 #include <music/RemotePlaylist.h>
-#include <hardware/devices/storage/StorageDevices.h>
-#include <guis/GuiInfoPopup.h>
 #include <scraping/ScraperSeamless.h>
 #include <sdl2/Sdl2Runner.h>
 #include <emulators/run/GameRunner.h>
@@ -48,6 +42,7 @@
 #include <patreon/PatronInfo.h>
 #include <guis/GuiScraperRun.h>
 #include <guis/menus/MenuProvider.h>
+//#include <utils/os/system/ProcessTree.h>
 
 MainRunner::ExitState MainRunner::sRequestedExitState = MainRunner::ExitState::Quit;
 bool MainRunner::sQuitRequested = false;
@@ -101,8 +96,6 @@ MainRunner::ExitState MainRunner::Run()
     // Shut-up joysticks :)
     SDL_JoystickEventState(SDL_DISABLE);
 
-    TextureManager textureManager;
-    FontManager fontManager;
     SystemManager systemManager(*this, *this);
     GameRunner gameRunner(nullptr, systemManager, *this);
     InputManager inputManager(this);
@@ -136,6 +129,8 @@ MainRunner::ExitState MainRunner::Run()
     // Initialize the renderer first,'cause many things depend on renderer width/height
     Renderer renderer(mOptions.Width(), mOptions.Height(), mOptions.Windowed(), RotationManager::GetSystemRotationOverride(mOptions));
     if (!renderer.Initialized()) { LOG(LogError) << "[Renderer] Error initializing the GL renderer."; return ExitState::FatalError; }
+    TextureManager textureManager;
+    FontManager fontManager;
 
     // Theme manager
     ThemeManager themeManager(*this);
@@ -460,7 +455,7 @@ void MainRunner::CheckAlert(WindowManager& window, SystemManager& systemManager)
     else if (systemManager.GameCount() > maxGames)
     {
       String text = _("Your system has not enough memory to handle %GAMES% games. You should not exceed %MAXGAMES% or you may face stability issues!")
-                         .Replace("%GAMES%", String((int)systemManager.GameCount()))
+                         .Replace("%GAMES%", String(systemManager.GameCount()))
                          .Replace("%MAXGAMES%", String(maxGames));
       window.pushGui(new GuiMsgBoxScroll(window, _("WARNING! SYSTEM OVERLOAD!"), text, _("OK"), nullptr, "", nullptr, "", nullptr, ::Alignment::CenterLeft));
     }
@@ -570,7 +565,7 @@ void MainRunner::CheckUpdateFailed(WindowManager& window)
   Path flag(sUpgradeFailedFlag);
   if (flag.Exists())
   {
-    String version = Upgrade::Instance().CurrentVersion();
+    String version = Upgrade::CurrentVersion();
     String message = _("The upgrade process has failed. You are back on Recalbox %s.\nPlease retry to upgrade your Recalbox, and contact the team on https://forum.recalbox.com if the problem persists.")
                      .Replace("%s", version.c_str());
     window.pushGui(new GuiMsgBoxScroll(window, _("THE UPGRADE HAS FAILED"), message, _("OK"), []{}, "", nullptr, "", nullptr, ::Alignment::CenterLeft));
@@ -584,7 +579,7 @@ void MainRunner::CheckUpdateCorrupted(WindowManager& window)
   Path flag(sUpgradeCorruptedFlag);
   if (flag.Exists())
   {
-    String version = Upgrade::Instance().CurrentVersion();
+    String version = Upgrade::CurrentVersion();
     String message = _("One or more files are corrupted. You are back on Recalbox %s.\nPlease retry to upgrade your Recalbox, check your Recalbox storage (SD Card, USB Key or hard drive).\nContact the team on https://forum.recalbox.com if the problem persists.")
                      .Replace("%s", version.c_str());
     window.pushGui(new GuiMsgBoxScroll(window, _("THE UPGRADE IS CORRUPTED"), message, _("OK"), []{}, "", nullptr, "", nullptr, ::Alignment::CenterLeft));
@@ -606,7 +601,7 @@ void MainRunner::PlayLoadingSound(AudioManager& audioManager)
 
 bool MainRunner::TryToLoadConfiguredSystems(SystemManager& systemManager)
 {
-  bool portable = BootConf::Instance().AsString("case") == "GPiV1:1" || Board::Instance().IsHandheldSystem();
+  bool portable = BootConf::Instance().AsString("case") == "GPiV1:1" || Board::IsHandheldSystem();
 
   if (!systemManager.LoadSystemConfigurations(portable))
   {
@@ -1218,7 +1213,7 @@ void MainRunner::SystemGamelistAltered(SystemData* system)
   mApplicationWindow->pushGui(new GuiMsgBoxScroll(*mApplicationWindow, _("GAMELIST MODIFIED!"), text,
                                                   _("UPDATE"), [this, system]{ MenuModalRefreshGamelist::CreateRefreshGamelistTask(*mApplicationWindow, system->Manager(), system->Manager().GetDirtyGamelistSystemList()); },
                                                   String::Empty, nullptr,
-                                                  String::Empty, nullptr, TextAlignment::Left));
+                                                  String::Empty, nullptr, ::Alignment::TopLeft));
 }
 
 void MainRunner::SystemRomFolderAltered(SystemData* system)
@@ -1232,5 +1227,5 @@ void MainRunner::SystemRomFolderAltered(SystemData* system)
   mApplicationWindow->pushGui(new GuiMsgBoxScroll(*mApplicationWindow, _("ROM FOLDERS MODIFIED!"), text,
                                                   _("UPDATE"), [this, system]{ MenuModalRescanRoms::CreateRescanRomsTask(*mApplicationWindow, system->Manager(), system->Manager().GetDirtyRomFolderSystemList()); },
                                                   _("LATER"), nullptr,
-                                                  String::Empty, nullptr, TextAlignment::Left));
+                                                  String::Empty, nullptr, ::Alignment::TopLeft));
 }

@@ -32,11 +32,11 @@ class FontProperties
      */
 
     // Gert file pathb
-    const Path& GetPath() const { return mFontPath; }
+    [[nodiscard]] const Path& GetPath() const { return mFontPath; }
     //! Get font height in percent of screen hieght
-    float HeightFactor() const { return mHeight; }
+    [[nodiscard]] float HeightFactor() const { return mHeight; }
     //! Get font height in pixels
-    float Height() const { return mHeight * Renderer::Instance().DisplayHeightAsFloat(); }
+    [[nodiscard]] float Height() const { return mHeight * Renderer::Instance().DisplayHeightAsFloat(); }
 
   private:
     Path mFontPath; //!< Font Path (empty = default fond)

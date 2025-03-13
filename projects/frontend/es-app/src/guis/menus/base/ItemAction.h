@@ -92,9 +92,9 @@ class ItemAction : public ItemBase
       (void)labelWidth;
       (void)selected;
       int xBack = area.Right() - mDataProvider.Margin() - mButtonFrame.ChunkWidth() - mButtonWidth;
-      mButtonFrame.Render(Rectangle(xBack - mButtonFrame.ChunkWidth(), 2, mButtonWidth + mButtonFrame.ChunkWidth() * 2, mDataProvider.ItemHeight() - 4),
+      mButtonFrame.Render(Rectangle((float)(xBack - mButtonFrame.ChunkWidth()), 2.f, (float)(mButtonWidth + mButtonFrame.ChunkWidth() * 2), mDataProvider.ItemHeight() - 4),
                           selected ? MenuColors::MergeColor(mTheme.Text().selectorColor, mTheme.Background().color) : mTheme.Background().color);
-      mTheme.Text().font->DrawText(mButtonText, Rectangle(xBack, area.Top(), mButtonWidth, area.Height()), color, Alignment::Center);
+      mTheme.Text().font->DrawText(mButtonText, Rectangle((float)xBack, area.Top(), (float)mButtonWidth, area.Height()), color, Alignment::Center);
     }
 
     /*!

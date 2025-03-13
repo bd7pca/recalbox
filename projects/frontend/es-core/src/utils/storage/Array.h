@@ -261,40 +261,40 @@ template</*IsPod*/typename T> class Array : private Allocator
     /*!
      * Clear the array and reset its size to zero
      */
-    void Clear() { Resize(0); fCount = 0; }
+    Array& Clear() { Resize(0); fCount = 0; return *this; }
 
     /*!
      * Delete item at the given index
      */
-    void Delete(int index) { Contract(index, 1); }
+    Array& Delete(int index) { Contract(index, 1); return *this; }
     /*!
      * @brief Delete items starting at the given index
      * @param index Startingindex
      * @param count Numbner of item to remove
      */
-    void Delete(int index, int count) { Contract(index, count); }
+    Array& Delete(int index, int count) { Contract(index, count); return *this; }
     /*!
      * @brief Delete last item
      */
-    void DeleteLast() { if (--fCount < 0) fCount = 0; }
+    Array& DeleteLast() { if (--fCount < 0) fCount = 0; return *this; }
 
     /*!
      * @brief Reserve memory if the current count if less than the requested size
      * @param size Preallocated amount of item
      */
-    void Reserve(int size) { if (size < fCount) this->Resize(size); }
+    Array& Reserve(int size) { if (size < fCount) this->Resize(size); return *this; }
 
     /*!
      * If the array size exceed the given size, it is truncated to the given size.
      * @param size Max size
      */
-    void TruncateTo(int size) { if (fCount > size) { Resize(size); fCount = size; } }
+    Array& TruncateTo(int size) { if (fCount > size) { Resize(size); fCount = size; } return *this; }
 
     /*!
      * If the array size is less than the given size, it is expanded to the given size.
      * @param size Max size
      */
-    void ExpandTo(int size) { if (fCount < size) { Resize(size); fCount = size; } }
+    Array& ExpandTo(int size) { if (fCount < size) { Resize(size); fCount = size; } return *this; }
 
     Array& Set(const T& item, int index)
     {

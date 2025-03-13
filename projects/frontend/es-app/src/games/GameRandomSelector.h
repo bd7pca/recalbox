@@ -81,8 +81,6 @@ class GameRandomSelector
          */
         static int GetSystemGameCount(const SystemData* system, IFilter& filter)
         {
-          if (system->FullName() == "EasyRPG")
-            printf("\n");
           int count = system->MasterRoot().CountFilteredItemsRecursively(&filter, false, true);
           { LOG(LogDebug) << "[GameRandomizer] System " << system->FullName() << ": " << count; }
           return count;

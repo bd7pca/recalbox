@@ -103,7 +103,7 @@ class IList : public Gui
     {
       mGradient.setResize(Renderer::Instance().DisplayWidthAsFloat(), Renderer::Instance().DisplayHeightAsFloat());
       mGradient.setImage(Path(":/scroll_gradient.png"));
-      mTitleOverlayFont = &FontManager::Instance().FromDefault(FONT_SIZE_LARGE);
+      mTitleOverlayFont = &FontManager::Instance().FromDefault(FONT_SIZE_LARGE, false);
     }
 
     IList(WindowManager& window, const ScrollTierList& tierList)
@@ -147,7 +147,7 @@ class IList : public Gui
       listInput(0);
     }
 
-    inline std::vector<UserData> getObjects()
+    std::vector<UserData> getObjects()
     {
       std::vector<UserData> objects;
       for (auto it = mEntries.begin(); it != mEntries.end(); it++)
@@ -157,7 +157,7 @@ class IList : public Gui
       return objects;
     }
 
-    inline Array<UserData> getObjectsArray()
+    Array<UserData> getObjectsArray()
     {
       Array<UserData> objects;
       for (auto it = mEntries.begin(); it != mEntries.end(); it++)
@@ -165,40 +165,40 @@ class IList : public Gui
       return objects;
     }
 
-    [[nodiscard]] inline int Count() const { return (int) mEntries.size(); }
+    [[nodiscard]] int Count() const { return (int) mEntries.size(); }
 
-    [[nodiscard]] inline bool IsEmpty() const { return mEntries.size() == 0; }
+    [[nodiscard]] bool IsEmpty() const { return mEntries.size() == 0; }
 
-    inline UserData& getObjectAt(int atIndex)
+    UserData& getObjectAt(int atIndex)
     {
       return mEntries[atIndex].object;
     }
 
-    inline const String& getSelectedName()
+    const String& getSelectedName()
     {
       assert(size() > 0);
       return mEntries[mCursor].name;
     }
 
-    inline const String& getNameAt(int index)
+    const String& getNameAt(int index)
     {
       assert(size() > 0);
       return mEntries[index].name;
     }
 
-    inline const UserData& getSelected() const
+    const UserData& getSelected() const
     {
       assert(size() > 0);
       return mEntries[mCursor].object;
     }
 
-    inline const  EntryData& getSelectedEntry() const
+    const  EntryData& getSelectedEntry() const
     {
       assert(size() > 0);
       return mEntries[mCursor].data;
     }
 
-    inline EntryData& getSelectedEntryAt(int index)
+    EntryData& getSelectedEntryAt(int index)
     {
       assert(size() > 0);
       return mEntries[index].data;
@@ -323,11 +323,11 @@ class IList : public Gui
       return false;
     }
 
-    [[nodiscard]] inline int size() const { return mEntries.size(); }
+    [[nodiscard]] int size() const { return mEntries.size(); }
 
-    [[nodiscard]] inline bool isEmpty() const { return mEntries.empty(); }
+    [[nodiscard]] bool isEmpty() const { return mEntries.empty(); }
 
-    [[nodiscard]] inline int getCursor() const { return mCursor; }
+    [[nodiscard]] int getCursor() const { return mCursor; }
 
   protected:
     void remove(typename std::vector<Entry>::iterator& it)
@@ -409,7 +409,7 @@ class IList : public Gui
     {
       (void) trans;
 
-      if (size() == 0 || !mTitleOverlayFont || mTitleOverlayOpacity == 0)
+      if (size() == 0 || mTitleOverlayFont == nullptr || mTitleOverlayOpacity == 0)
         return;
 
       // we don't bother caching this because it's only two letters and will change pretty much every frame if we're scrolling
