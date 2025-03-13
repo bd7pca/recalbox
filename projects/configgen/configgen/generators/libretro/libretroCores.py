@@ -325,9 +325,19 @@ class LibretroCores:
             coreSettings.setString("fbneo-diagnostic-input", '"L3"')
 
     def configureScummvm(self, coreSettings: keyValueSettings):
+        from configgen.settings.iniSettings import IniSettings
         import configgen.recalboxFiles as recalboxFiles
         import configparser
         import os.path
+
+        if os.path.exists(recalboxFiles.HOME + '/configs/recalbox/tmp-scummvm.ini'):
+            settings = IniSettings(recalboxFiles.HOME + '/configs/recalbox/tmp-scummvm.ini', True)
+            language = settings.getString("language", "en")
+            subtitles = settings.getString("subtitles", "true")
+        else:
+            language = "en"
+            subtitles = "true"
+
         scummvmSettings = configparser.ConfigParser(
                 strict=False, allow_no_value=True, empty_lines_in_values=False
             )
@@ -337,7 +347,7 @@ class LibretroCores:
             scummvmSettings.set("scummvm", "gui_scale", "200")
         else:
             scummvmSettings.set("scummvm", "gui_scale", "100")
-        scummvmSettings.set("scummvm", "subtitles", "true")
+        scummvmSettings.set("scummvm", "subtitles", subtitles)
         scummvmSettings.set("scummvm", "savepath", recalboxFiles.scummvmSaves)
         if scummvmSettings.get("scummvm", "mt32_device") == "fluidsynth":
             import configgen.recalboxFiles as recalboxFiles
@@ -353,7 +363,7 @@ class LibretroCores:
                         lang = s.split(":")[2]
                         scummvmSettings.set("scummvm", "language", lang)
                     else:
-                        scummvmSettings.remove_option("scummvm", "language")
+                        scummvmSettings.remove_option("scummvm", language)
         # if not scummvmSettings.has_section("keymapper"):
         #     scummvmSettings.add_section("keymapper")
         # scummvmSettings.set("keymapper", "keymap_engine-default_lclk", "SPACE")
