@@ -32,7 +32,6 @@ Menu::Menu(WindowManager& window, const InheritableContext& context, const Strin
   , mCache(ThemeManager::Instance().MenuCache())
   , mBackground(window)
   , mGrid(window, Vector2i(1, 3))
-  , mTitleFont(&FontManager::Instance().FromDefault(FONT_SIZE_MEDIUM))
   , mTitle(title)
   , mFooter(footer)
   , mTextMargin(3 + Renderer::Instance().DisplayWidthAsInt() / 320)
@@ -80,7 +79,7 @@ Menu::Menu(WindowManager& window, const InheritableContext& context, const Strin
 
 void Menu::ApplyTheme()
 {
-  mTitleScroll->setFont(mTitleFont);
+  mTitleScroll->setFont(mTheme.Title().font);
   mTitleScroll->setColor(mTheme.Title().color);
 
   mBackground.setImagePath(mTheme.Background().path);
@@ -243,13 +242,13 @@ void Menu::ItemSelectabilityChanged(ItemBase& itemChanged)
 
 float Menu::TitleHeight() const
 {
-  float padding = (Renderer::Instance().DisplayHeightAsFloat() * 0.0637f);
-  return mTitleFont->Height() + padding;
+  float padding = (Renderer::Instance().DisplayHeightAsFloat() * 0.0537f);
+  return (float)mTheme.Title().font->RequestedHeight() + padding;
 }
 
 float Menu::FooterHeight() const
 {
-  return mTheme.Footer().font->Height();
+  return (float)mTheme.Footer().font->Height();
 }
 
 Rectangle Menu::GetMenuMaximumArea() const

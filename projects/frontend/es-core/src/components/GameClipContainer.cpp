@@ -174,7 +174,7 @@ void GameClipContainer::initComponents()
   mImage.setDefaultZIndex(40);
   mImage.setThemeDisabled(false);
 
-  mGameName.setFont(&FontManager::Instance().FromDefault(FONT_SIZE_MEDIUM));
+  mGameName.setFont(&FontManager::Instance().FromDefault(FONT_SIZE_MEDIUM, false));
   mGameName.setPosition(mSize.x() * 0.97f, mSize.y() * 0.91f);
   mGameName.setOrigin(1, 1);
   mGameName.setSize(mSize.x() * 0.6f, mSize.y() * 0.03f);
@@ -200,7 +200,7 @@ void GameClipContainer::initComponents()
   mSystemName.setZIndex(50);
   mSystemName.setDefaultZIndex(50);
   mSystemName.setHorizontalAlignment(::HorizontalAlignment::Right);
-  mSystemName.setFont(&FontManager::Instance().FromDefault(FONT_SIZE_SMALL));
+  mSystemName.setFont(&FontManager::Instance().FromDefault(FONT_SIZE_SMALL, false));
   mSystemName.setColor(0xFFFFFFFF);
   mSystemName.setThemeDisabled(false);
 
@@ -211,7 +211,7 @@ void GameClipContainer::initComponents()
   mReleaseDate.setDefaultZIndex(50);
   mReleaseDate.setOrigin(1, 1);
   mReleaseDate.setHorizontalAlignment(::HorizontalAlignment::Right);
-  mReleaseDate.setFont(&FontManager::Instance().FromDefault(FONT_SIZE_SMALL));
+  mReleaseDate.setFont(&FontManager::Instance().FromDefault(FONT_SIZE_SMALL, false));
   mReleaseDate.setColor(0xFFFFFFFF);
   mReleaseDate.setDisplayMode(DateTimeComponent::Display::Year);
   mReleaseDate.setThemeDisabled(false);
@@ -223,7 +223,7 @@ void GameClipContainer::initMDLabels()
 
   for (auto& textLabel : labels)
   {
-    textLabel->setFont(&FontManager::Instance().FromDefault(FONT_SIZE_SMALL));
+    textLabel->setFont(&FontManager::Instance().FromDefault(FONT_SIZE_SMALL, false));
     textLabel->setThemeDisabled(true);
     textLabel->setDefaultZIndex(50);
   }
@@ -234,7 +234,7 @@ void GameClipContainer::initMDValues()
   std::vector<TextComponent*> labels = getMDLabels();
   std::vector<ThemableComponent*> values = getMDValues();
 
-  NewFont* defaultFont = &FontManager::Instance().FromDefault(FONT_SIZE_SMALL);
+  NewFont* defaultFont = &FontManager::Instance().FromDefault(FONT_SIZE_SMALL, false);
   mRating.setSize(defaultFont->Height() * 5.0f, defaultFont->Height());
   mDeveloper.setFont(defaultFont);
   mPublisher.setFont(defaultFont);

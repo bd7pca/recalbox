@@ -22,13 +22,22 @@ class FontManager : public StaticLifeCycleControler<FontManager>
     ~FontManager();
 
     //! Get default font
-    NewFont& Default() { return FromFile(Path(), NewFont::sDefaultFontSize); }
+    NewFont& Default() { return FromFile(Path(), NewFont::sDefaultFontSize, false); }
 
     //! Get default font
-    NewFont& FromDefault(float heightInScreenRatio) { return FromFile(Path(), heightInScreenRatio); }
+    NewFont& FromDefault(float size, bool sizeInPixels) { return FromFile(Path(), size, sizeInPixels); }
 
     //! Get font from specified file or resource
-    NewFont& FromFile(const Path& fineFile, float heightInScreenRatio);
+    NewFont& FromFile(const Path& fineFile, float size, bool sizeInPixels);
+
+    //! Get font from specified file or resource
+    NewFont& FromFont(const NewFont& from, float size, bool sizeInPixels);
+
+    //! Get default font
+    //NewFont& FromDefault(const NewFont& sizeTemplate);
+
+    //! Get font from specified file or resource
+    //NewFont& FromFile(const Path& fineFile, const NewFont& sizeTemplate);
 
     //! Get font from specified template with factor
     NewFont& FromTemplate(const Path& fontFile, FontTemplate font, float factor);

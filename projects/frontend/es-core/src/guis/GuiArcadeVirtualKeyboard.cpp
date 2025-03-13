@@ -41,10 +41,10 @@ GuiArcadeVirtualKeyboard::GuiArcadeVirtualKeyboard(WindowManager& window, const 
   , mMoveFast(false)
   , mMoveOn(false)
   , mValidateCallback(okCallback)
-    mWheelFont(&FontManager::Instance().FromFile(Path(":/vk.ttf"), GetFontSize(sWheelFontRatio))),
-    mTitleFont(&FontManager::Instance().FromFile(Path(":/ubuntu_condensed.ttf"), GetFontSize(sTitleFontRatio))),
-    mTextFont(&FontManager::Instance().FromFile(Path(":/ubuntu_condensed.ttf"), GetFontSize(sTextFontRatio))),
-    mSelectedChar(TextureResource::get(Path(":/plaincircle30.png"), false, true, true))
+  , mWheelFont(&FontManager::Instance().FromFile(Path(":/vk.ttf"), GetFontSize(sWheelFontRatio), false))
+  , mTitleFont(&FontManager::Instance().FromFile(Path(":/ubuntu_condensed.ttf"), GetFontSize(sTitleFontRatio), false))
+  , mTextFont(&FontManager::Instance().FromFile(Path(":/ubuntu_condensed.ttf"), GetFontSize(sTextFontRatio), false))
+  , mSelectedChar(TextureResource::get(Path(":/plaincircle30.png"), false, true, true))
 {
   ChangeWheel(0);
 

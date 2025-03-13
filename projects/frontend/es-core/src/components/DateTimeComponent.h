@@ -28,7 +28,6 @@ public:
 	void setValue(const DateTime& dt);
 	String getValue() const override;
 
-	bool ProcessInput(const InputCompactEvent& event) override;
 	void Update(int deltaTime) override;
 	void Render(const Transform4x4f& parentTrans) override;
 	void onSizeChanged() override;
@@ -62,31 +61,30 @@ public:
     [[nodiscard]] ThemeElementType GetThemeElementType() const override { return ThemeElementType::DateTime; }
 
   private:
-	[[nodiscard]] NewFont* getFont() const { return mFont; }
+    [[nodiscard]] NewFont* getFont() const { return mFont; }
 
-	[[nodiscard]] String getDisplayString(Display mode) const;
-	[[nodiscard]] Display getCurrentDisplayMode() const;
-	
-	void updateTextCache();
+    [[nodiscard]] String getDisplayString(Display mode) const;
+    [[nodiscard]] Display getCurrentDisplayMode() const;
 
-	DateTime mTime;
-	DateTime mTimeBeforeEdit;
+    void calculateExtent(const String& text);
 
-	bool mEditing;
-	int mEditIndex;
-	Display mDisplayMode;
+    void updateTextCache();
 
-	int mRelativeUpdateAccumulator;
+    DateTime mTime;
+    DateTime mTimeBeforeEdit;
 
-	std::vector<Vector4f> mCursorBoxes;
+    Display mDisplayMode;
 
-	unsigned int mColor;
-	unsigned int mOriginColor;
-	NewFont* mFont;
-  ::HorizontalAlignment mHorizontalAlignment = ::HorizontalAlignment::Right;
-	bool mUppercase;
+    int mRelativeUpdateAccumulator;
 
-	bool mAutoSize;
+    unsigned int mColor;
+    unsigned int mOriginColor;
+    NewFont* mFont;
+    ::HorizontalAlignment mHorizontalAlignment = ::HorizontalAlignment::Right;
+    bool mUppercase;
 
-	bool mFlag;
+    bool mAutoCalcExtentX;
+    bool mAutoCalcExtentY;
+
+    bool mFlag;
 };

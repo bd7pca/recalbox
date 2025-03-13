@@ -16,8 +16,7 @@ FontManager::FontManager()
   if (FT_Init_FreeType(&mLibrary) != 0)
   {
     mLibrary = nullptr;
-    LOG(LogError) << "[Font] Fatal Error initializing FreeType!";
-    exit(1);
+    { LOG(LogFatal) << "[Font] Fatal Error initializing FreeType!"; }
   }
 }
 
@@ -49,18 +48,18 @@ NewFont& FontManager::FromTemplate(const Path& fontFile, FontTemplate font, floa
 {
   if (Board::Instance().CrtBoard().IsCrtAdapterAttached())
   {
-    FontProperties properties(fontFile, 8);
+    FontProperties properties(fontFile, 7);
     switch(font)
     {
       case FontTemplate::Tiny:
       case FontTemplate::Small:      break;
-      case FontTemplate::Medium:     properties = FontProperties(fontFile, 16); break;
-      case FontTemplate::Large:      properties = FontProperties(fontFile, 24); break;
-      case FontTemplate::Huge:       properties = FontProperties(fontFile, 32); break;
+      case FontTemplate::Medium:     properties = FontProperties(fontFile, properties.HeightFactor() * 2); break;
+      case FontTemplate::Large:      properties = FontProperties(fontFile, properties.HeightFactor() * 3); break;
+      case FontTemplate::Huge:       properties = FontProperties(fontFile, properties.HeightFactor() * 4); break;
       case FontTemplate::SmallFixed: break;
     }
-    return fontFile.IsEmpty() ? FromDefault(properties.HeightFactor() * factor) :
-           FromFile(properties.GetPath(), properties.HeightFactor() * factor);
+    return fontFile.IsEmpty() ? FromDefault(properties.HeightFactor() * factor, false) :
+           FromFile(properties.GetPath(), properties.HeightFactor() * factor, false);
   }
 
   FontProperties properties(fontFile, 0.035f);
@@ -73,14 +72,19 @@ NewFont& FontManager::FromTemplate(const Path& fontFile, FontTemplate font, floa
     case FontTemplate::Huge:       properties = FontProperties(fontFile, 0.085f); break;
     case FontTemplate::SmallFixed: properties = FontProperties(Path(sFixedFont), 0.035f); break;
   }
-  return fontFile.IsEmpty() ? FromDefault(properties.HeightFactor() * factor) :
-         FromFile(properties.GetPath(), properties.HeightFactor() * factor);
+  return fontFile.IsEmpty() ? FromDefault(properties.HeightFactor() * factor, false) :
+         FromFile(properties.GetPath(), properties.HeightFactor() * factor, false);
 }
 
-NewFont& FontManager::FromFile(const Path& fontFile, float heightInScreenRatio)
+NewFont& FontManager::FromFont(const NewFont& from, float size, bool sizeInPixels)
+{
+  return FromFile(from.GetPath(), size, sizeInPixels);
+}
+
+NewFont& FontManager::FromFile(const Path& fontFile, float size, bool sizeInPixels)
 {
   float minScreen = Math::min(Renderer::Instance().DisplayWidthAsFloat(), Renderer::Instance().DisplayHeightAsFloat());
-  float heightInPixel = heightInScreenRatio < 1.f ? minScreen * heightInScreenRatio : heightInScreenRatio * Math::ceil(minScreen / 288.f);
+  float heightInPixel = sizeInPixels ? size : (size >= 1.f ? size * Math::ceil(minScreen / 288.f) : minScreen * size);
 
   // Get font identifier
   String fontIdentifier = FormatIdentifier(fontFile, heightInPixel);
@@ -144,16 +148,13 @@ void FontManager::ClearFontCaches()
     font.second->ClearCaches();
 }
 
-#include <themes/ThemeElement.h>
-#include <themes/PropertyCategories.h>
-
 NewFont& FontManager::FromTheme(const ThemeElement& elem, ThemePropertyCategory properties, NewFont* orig)
 {
-  if (!hasFlags(properties, ThemePropertyCategory::FontPath, ThemePropertyCategory::FontSize))
+  if (!hasFlags(properties, ThemePropertyCategory::FontPath, ThemePropertyCategory::FontSize) && orig != nullptr)
     return *orig;
 
-  float size = (orig ? orig->RequestedHeight() : FONT_SIZE_MEDIUM);
-  Path path = (orig ? orig->GetPath() : Path::Empty);
+  float size = (orig != nullptr ? (float)orig->RequestedHeight() : FONT_SIZE_MEDIUM);
+  Path path = (orig != nullptr ? orig->GetPath() : Path::Empty);
 
   if (hasFlag(properties, ThemePropertyCategory::FontSize) && elem.HasProperty(ThemePropertyName::FontSize))
   {
@@ -171,5 +172,5 @@ NewFont& FontManager::FromTheme(const ThemeElement& elem, ThemePropertyCategory 
   if (size >= 1.f)
     size /= Math::min(Renderer::Instance().DisplayWidthAsFloat(), Renderer::Instance().DisplayHeightAsFloat());
 
-  return FromFile(path, size);
+  return FromFile(path, size, false);
 }

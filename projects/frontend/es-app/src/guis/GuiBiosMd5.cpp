@@ -42,7 +42,7 @@ GuiBiosMd5::GuiBiosMd5(WindowManager& window, const Bios& bios)
 GuiBiosMd5::GuiBiosMd5(WindowManager& window, const BiosList& biosList)
   : Gui(window),
     mBackground(window, Path(":/frame.png")),
-    mGrid(window, Vector2i(3,4))
+    mGrid(window, Vector2i(3,2))
 {
   BuildUI();
 
@@ -96,15 +96,8 @@ void GuiBiosMd5::BuildUI()
   mList->setSelectorHeight((float)menuTheme.SmallText().font->Height() * 1.5f);
   mGrid.setEntry(mList, Vector2i(1,2), true, false, Vector2i(1, 1));
 
-  // Buttons
-  mButtonClose = std::make_shared<ButtonComponent>(mWindow, _("CLOSE"), _("CLOSE"), [this] { Close(); } );
-  std::vector<std::shared_ptr<ButtonComponent>> buttons;
-  buttons.push_back(mButtonClose);
-  mButtonGrid = MenuComponent::MakeButtonGrid(mWindow, buttons);
-  mGrid.setEntry(mButtonGrid, Vector2i(1, 3), true, false, Vector2i(1,1));
-
   // Set Window position/size
-  float width = Math::max(menuTheme.SmallText().font->TextWidth(String('0', 16)) * 2.5f, Renderer::Instance().DisplayWidthAsFloat() * 0.33f);
+  float width = Math::max((float)menuTheme.SmallText().font->TextWidth(String('0', 16)) * 2.5f, Renderer::Instance().DisplayWidthAsFloat() * 0.33f);
   setSize(width, Renderer::Instance().DisplayHeightAsFloat() * 0.849f);
   setPosition((Renderer::Instance().DisplayWidthAsFloat() - mSize.x()) / 2, (Renderer::Instance().DisplayHeightAsFloat() - mSize.y()) / 2);
 
@@ -117,24 +110,21 @@ void GuiBiosMd5::onSizeChanged()
   mBackground.fitTo(mSize, Vector3f::Zero(), Vector2f(-32, -32));
 
   // Set grid size
-  float titlePercent = mTitle->getFont()->Height() * 2.6f / mSize.y();
-  float headerPercent = mHeader->getFont()->Height() * 2.6f / mSize.y();
-  float buttonPercent = (mButtonGrid->getSize().y() * 1.2f) / mSize.y();
+  float titlePercent = (float)mTitle->getFont()->Height() * 1.6f / mSize.y();
+  float headerPercent = (float)mHeader->getFont()->Height() * 1.6f / mSize.y();
 
   mGrid.setColWidthPerc(0, 0.02f, false);
   mGrid.setColWidthPerc(1, 0.96f, false);
   mGrid.setColWidthPerc(2, 0.02f, false);
   mGrid.setRowHeightPerc(0, titlePercent, false);
   mGrid.setRowHeightPerc(1, headerPercent, false);
-  mGrid.setRowHeightPerc(2, 1.0f - (titlePercent + headerPercent + buttonPercent), false);
-  mGrid.setRowHeightPerc(3, buttonPercent, false);
+  mGrid.setRowHeightPerc(2, 1.0f - (titlePercent + headerPercent), false);
   mGrid.setSize(mSize);
 
   // Resize all components
   float marginPercent = 0.95f;
   mTitle->setSize(marginPercent * mGrid.getColWidth(1), mGrid.getRowHeight(0));
   mHeader->setSize(marginPercent * mGrid.getColWidth(1), mGrid.getRowHeight(1));
-  mButtonGrid->setSize(marginPercent * mGrid.getColWidth(1), mGrid.getRowHeight(3));
   // List need to be anchored to the grid manually
   mList->setPosition(mGrid.getColWidth(0), mGrid.getRowHeight(0, 1));
   mList->setSize(mGrid.getColWidth(1), mGrid.getRowHeight(2));

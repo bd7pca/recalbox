@@ -533,7 +533,7 @@ void MenuProvider::MenuActionTriggered(ItemAction& item, int id)
       if (CoItemExists(item, MenuItemType::DeleteSelectFileSaves)) for(const Path& path : CoItemAsMulti<Path>(item, MenuItemType::DeleteSelectFileSaves).AllSelectedValues()) list.insert(path);
       else                                                         for(const Path& path : GameFilesUtils::GetGameSaveFiles(*item.Context().Game())) list.insert(path);
       // No file selected?
-      if (list.empty() && mediaList.empty()) mWindow.pushGui((new GuiMsgBox(mWindow, _("No file selected,\nyou must at least choose one."), _("BACK"), TextAlignment::Left)));
+      if (list.empty() && mediaList.empty()) mWindow.pushGui((new GuiMsgBox(mWindow, _("No file selected,\nyou must at least choose one."), _("BACK"), Alignment::CenterLeft)));
       else
       {
         // Build message
@@ -545,7 +545,7 @@ void MenuProvider::MenuActionTriggered(ItemAction& item, int id)
         // Delete?
         mWindow.pushGui((new GuiMsgBoxScroll(mWindow, _("DELETE ALL FILES, CONFIRM?"), message,
                                              _("YES"), [&item, list, mediaList]{ GameFilesUtils::DeleteSelectedFiles(*item.Context().Game(), list, mediaList); item.Parent().Close(); },
-                                             _("NO"), nullptr, "", nullptr, TextAlignment::Left))->SetDefaultButton(1));
+                                             _("NO"), nullptr, "", nullptr, Alignment::CenterLeft))->SetDefaultButton(1));
       }
       break;
     }

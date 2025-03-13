@@ -5,6 +5,7 @@
 #include <themes/ThemeElement.h>
 #include <utils/math/Misc.h>
 #include "utils/Files.h"
+#include "Font.h_"
 
 FT_Library Font::sLibrary = nullptr;
 

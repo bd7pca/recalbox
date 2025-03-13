@@ -94,6 +94,7 @@ class TextScrollComponent : public ThemableComponent
 
     NewFont* mFont;
     String mText;
+    String mDisplayableText;
     ScrollSteps mStep;
     int mMarqueeTime;
     int mOffset;

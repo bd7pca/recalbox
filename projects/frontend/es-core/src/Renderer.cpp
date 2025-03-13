@@ -468,7 +468,7 @@ void Renderer::Unclip()
   mCurrentClipping.FlipOnScreen(mViewportSize.y()); // Revert current clipping
 }
 
-GLuint Renderer::CreateGLTexture()
+GLuint Renderer::CreateGLTexture(bool nearest)
 {
   CHECKGLCONTEXT;
 
@@ -477,8 +477,8 @@ GLuint Renderer::CreateGLTexture()
   glGenTextures(1, &id);
   glBindTexture(GL_TEXTURE_2D, id);
 
-  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, nearest ? GL_NEAREST : GL_LINEAR);
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, nearest ? GL_NEAREST : GL_LINEAR);
 
   return id;
 }
@@ -545,7 +545,7 @@ void Renderer::SetMatrix(const Transform4x4f& transform)
 
   mLastXTranslation = transform.r3().x();
   mLastYTranslation = transform.r3().y();
-  glLoadMatrixf((float*) &transform);
+  glLoadMatrixf((float*)&(Transform4x4f(transform).round()));
 }
 
 RenderingError Renderer::UploadAlpha(GLuint id, int width, int height, const void* data)
@@ -585,8 +585,7 @@ RenderingError Renderer::UploadAlphaPart(GLuint id, int x, int y, int width, int
   if (glGetError() != GL_NO_ERROR) return RenderingError::NoResource;
 
   glTexSubImage2D(GL_TEXTURE_2D, 0, x, y, width, height, GL_ALPHA, GL_UNSIGNED_BYTE, data);
-  int err = glGetError();
-  if (err == GL_OUT_OF_MEMORY) return RenderingError::OutOfGPUMemory;
+  if (glGetError() == GL_OUT_OF_MEMORY) return RenderingError::OutOfGPUMemory;
 
   return RenderingError::NoError;
 }

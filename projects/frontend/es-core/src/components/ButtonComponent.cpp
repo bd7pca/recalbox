@@ -7,7 +7,7 @@
 
 ButtonComponent::ButtonComponent(WindowManager&window, const String& text, const String& helpText, const std::function<void()>& func, bool upperCase)
   : Component(window),
-    mFont(&FontManager::Instance().FromDefault(FONT_SIZE_MEDIUM)),
+    mFont(&FontManager::Instance().FromDefault(FONT_SIZE_MEDIUM, false)),
     mFocused(false),
     mEnabled(true),
     mTextColorFocused(0xFFFFFFFF), mTextColorUnfocused(0x777777FF),
@@ -70,12 +70,12 @@ void ButtonComponent::autoSizeFont()
 {
 	if (mFont->TextWidth(mText) + 6 > getSize().x())
   {
-		mFont = &FontManager::Instance().FromDefault(FONT_SIZE_SMALL);
+		mFont = &FontManager::Instance().FromDefault(FONT_SIZE_SMALL, false);
 		onSizeChanged();
 	}
 	if (mFont->TextWidth(mText) + 6 > getSize().x())
   {
-		mFont = &FontManager::Instance().FromDefault(FONT_SIZE_EXTRASMALL);
+		mFont = &FontManager::Instance().FromDefault(FONT_SIZE_EXTRASMALL, false);
 		onSizeChanged();
 	}
 }

@@ -14,7 +14,7 @@ GuiQuickJump::GuiQuickJump(WindowManager& window, QuickJumpItemHolder& trackedIt
   , mInterface(quickJumpInterface)
   , mBackground(window)
   , mGrid(window, Vector2i(1, 2))
-  , mTitleFont(Font::get(FONT_SIZE_MEDIUM))
+  , mTitleFont(&FontManager::Instance().FromDefault(FONT_SIZE_MEDIUM, false))
   , mListInitialized(false)
 {
   addChild(&mBackground);
@@ -22,7 +22,7 @@ GuiQuickJump::GuiQuickJump(WindowManager& window, QuickJumpItemHolder& trackedIt
 
   // set up title
   mTitleScroll = std::make_shared<TextScrollComponent>(mWindow);
-  mTitleScroll->setHorizontalAlignment(TextAlignment::Center);
+  mTitleScroll->setAlignment(::Alignment::Center);
   mTitleScroll->setText(_("QUICK JUMP"));
 
   mGrid.setEntry(mTitleScroll, Vector2i(0, 0), false, true);
@@ -84,8 +84,8 @@ float GuiQuickJump::OverlayGetLeftOffset(QuickJumpItemHolder::TrackedItem* const
   switch(data->Deepness())
   {
     case QuickJumpItemHolder::ItemDeepness::Level0: break;
-    case QuickJumpItemHolder::ItemDeepness::Level1: return mTheme.SmallText().font->getMaxHeight();
-    case QuickJumpItemHolder::ItemDeepness::Level2: return mTheme.SmallText().font->getMaxHeight() * 2.f;
+    case QuickJumpItemHolder::ItemDeepness::Level1: return (float)mTheme.SmallText().font->Height();
+    case QuickJumpItemHolder::ItemDeepness::Level2: return (float)mTheme.SmallText().font->Height() * 2.f;
   }
   return 0;
 }
@@ -95,13 +95,13 @@ float GuiQuickJump::OverlayGetRightOffset(QuickJumpItemHolder::TrackedItem* cons
 float GuiQuickJump::TitleHeight() const
 {
   float padding = (Renderer::Instance().DisplayHeightAsFloat() * 0.03f);
-  return mTitleFont->getLetterHeight() + padding;
+  return (float)mTitleFont->Height() + padding;
 }
 
 float GuiQuickJump::ListWidth() const
 {
   int textWidth = mTrackedItems.GetLargestTextWidth(*mTheme.SmallText().font);
-  int titleWidth = (int)mTitleFont->TextWidth(mTitleScroll->getValue());
+  int titleWidth = mTitleFont->TextWidth(mTitleScroll->getValue());
   textWidth = Math::max(textWidth, titleWidth);
   return (float)Math::min(textWidth, Renderer::Instance().DisplayWidthAsInt() / 3);
 }

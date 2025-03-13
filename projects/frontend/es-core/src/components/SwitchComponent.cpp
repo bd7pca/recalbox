@@ -16,7 +16,7 @@ SwitchComponent::SwitchComponent(WindowManager&window)
 {
   const MenuThemeData& menuTheme = ThemeManager::Instance().Menu();
 	mImage.setImage(menuTheme.Elements().FromType(mState ? MenuThemeData::IconElement::Type::On : MenuThemeData::IconElement::Type::Off));
-	mImage.setResize(0, FontManager::Instance().FromDefault(FONT_SIZE_MEDIUM).Height() * (Renderer::Instance().Is240p() ? 1.4f : 1.0f));
+	mImage.setResize(0, (float)FontManager::Instance().FromDefault(FONT_SIZE_MEDIUM, false).Height() * (Renderer::Instance().Is240p() ? 1.4f : 1.0f));
 	mImage.setColorShift(menuTheme.Text().color);
 	mOriginColor = menuTheme.Text().color;
 	mSize = mImage.getSize();

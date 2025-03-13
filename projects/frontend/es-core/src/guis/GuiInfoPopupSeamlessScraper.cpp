@@ -13,6 +13,7 @@
 #include <systems/SystemData.h>
 #include <themes/ThemeManager.h>
 #include <scraping/ScraperSeamless.h>
+#include <rendering/fonts/FontManager.h>
 
 String GuiInfoPopupSeamlessScraper::mTextTemplate("Scraping game... %COUNT% yet to go.\n%SYSTEM%\n%NAME%");
 
@@ -30,18 +31,17 @@ float GuiInfoPopupSeamlessScraper::AddComponents(WindowManager& window, Componen
   String iconText = "\uF1e4";
 
   const MenuThemeData& menuTheme = ThemeManager::Instance().Menu();
-  float hwSize = Math::min(Renderer::Instance().DisplayHeightAsFloat(), Renderer::Instance().DisplayWidthAsFloat());
-  unsigned int FONT_SIZE_ICON = (unsigned int)(0.04f * hwSize);
-  unsigned int FONT_SIZE_TEXT = (unsigned int)(0.02f * hwSize);
+  float fontSizeIcon = 0.04f;
+  float fontSizeText = 0.02f;
 
   if(Renderer::Instance().Is480pOrLower())
   {
-    FONT_SIZE_ICON = menuTheme.Text().font->getSize();
-    FONT_SIZE_TEXT = menuTheme.Text().font->getSize();
+    fontSizeIcon = (float)menuTheme.Text().font->RequestedHeight();
+    fontSizeText = (float)menuTheme.Text().font->RequestedHeight();
   }
 
-  mText        = std::make_shared<TextComponent>(window, String("Starting background scraper...").Append(String::CRLF).Append(String::CRLF), Font::get((int)FONT_SIZE_TEXT), menuTheme.Text().color, TextAlignment::Top);
-  mIcon        = std::make_shared<TextComponent>(window, iconText, Font::get((int)FONT_SIZE_ICON), menuTheme.Text().color, TextAlignment::Left);
+  mText        = std::make_shared<TextComponent>(window, String("Starting background scraper...").Append(String::CRLF).Append(String::CRLF), &FontManager::Instance().FromDefault(fontSizeText, false), menuTheme.Text().color, ::Alignment::TopCenter);
+  mIcon        = std::make_shared<TextComponent>(window, iconText, &FontManager::Instance().FromDefault(fontSizeIcon, false), menuTheme.Text().color, ::Alignment::CenterLeft);
   mImage       = std::make_shared<ImageComponent>(window);
   mNoImage     = std::make_shared<ImageComponent>(window);
 
@@ -52,7 +52,7 @@ float GuiInfoPopupSeamlessScraper::AddComponents(WindowManager& window, Componen
 
   mText->setSize(maxWidth - mIcon->getSize().y(), 0);
   float msgHeight = Math::min(maxHeight, Math::max(mText->getSize().y(), mIcon->getSize().y()));
-  grid.setColWidthPerc(0, (float)(mIcon->getFont()->getSize() + paddingX) / maxWidth);
+  grid.setColWidthPerc(0, (float)(mIcon->getFont()->Height() + paddingX) / maxWidth);
   grid.setColWidthPerc(2, (msgHeight * 1.5f) / maxWidth);
   mImage->setResize(0.f, msgHeight * 0.9f);
   mNoImage->setResize(0.f, msgHeight * 0.9f);
@@ -69,7 +69,7 @@ void GuiInfoPopupSeamlessScraper::SetScrapeResult(const FileData& game)
     msg.Replace("%COUNT%", String(mCount))
        .Replace("%NAME%", game.Metadata().Name())
        .Replace("%SYSTEM%", game.System().FullName());
-    mText->setVerticalAlignment(TextAlignment::Top);
+    mText->setVerticalAlignment(::VerticalAlignment::Top);
     mText->setSize(Grid().getColWidth(1), Grid().getRowHeight(0));
     mText->setText(msg);
     mImage->setResize(0.f, Grid().getRowHeight(0)* 0.9f);
@@ -94,7 +94,7 @@ void GuiInfoPopupSeamlessScraper::SetScrapeEnd()
   {
     String msg("Scraping completed!");
     msg.Append(String::CRLF).Append(String::CRLF);
-    mText->setVerticalAlignment(TextAlignment::Top);
+    mText->setVerticalAlignment(::VerticalAlignment::Top);
     mText->setSize(Grid().getColWidth(1), Grid().getRowHeight(0));
     mText->setText(msg);
     Grid().onSizeChanged();

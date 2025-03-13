@@ -33,12 +33,12 @@ float GuiInfoPopupScraper::AddComponents(WindowManager& window, ComponentGrid& g
 
   if(Renderer::Instance().Is480pOrLower())
   {
-    fontSizeIcon = menuTheme.Text().font->Height();
-    fontSizeText = menuTheme.Text().font->Height();
+    fontSizeIcon = (float)menuTheme.Text().font->RequestedHeight();
+    fontSizeText = (float)menuTheme.Text().font->RequestedHeight();
   }
 
-  mText        = std::make_shared<TextComponent>(window, mTextTemplate + '\n', &FontManager::Instance().FromDefault(fontSizeText), menuTheme.Text().color, ::Alignment::TopCenter);
-  mIcon        = std::make_shared<TextComponent>(window, iconText, &FontManager::Instance().FromDefault(fontSizeIcon), menuTheme.Text().color, ::Alignment::CenterLeft);
+  mText        = std::make_shared<TextComponent>(window, mTextTemplate + '\n', &FontManager::Instance().FromDefault(fontSizeText, false), menuTheme.Text().color, ::Alignment::TopCenter);
+  mIcon        = std::make_shared<TextComponent>(window, iconText, &FontManager::Instance().FromDefault(fontSizeIcon, false), menuTheme.Text().color, ::Alignment::CenterLeft);
   mProgressBar = std::make_shared<ProgressBarComponent>(window, 1);
   mImage       = std::make_shared<ImageComponent>(window);
   mNoImage     = std::make_shared<ImageComponent>(window);

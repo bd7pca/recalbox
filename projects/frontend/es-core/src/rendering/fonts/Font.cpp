@@ -122,12 +122,37 @@ Glyph* NewFont::Prepare(UnicodeChar unicode, bool embold)
   return glyph;
 }
 
+FT_Face NewFont::FaceForCharFallback(UnicodeChar unicode)
+{
+  // Lookup in a list of known fonts
+  static Path originalPath[] =
+    {
+      Path(":/Recalbox_icons.ttf"),
+      Path(":/droidsansfallback.ttf"),// japanese, chinese, korean
+      Path(":/dejavusanscondensed.ttf"),
+      Path(":/ubuntu_condensed.ttf"),
+    };
+  for(const Path& path : originalPath)
+  {
+    FT_Face face = mFaceProvider.GetFontFace(path, mRequestedHeightInPixel);
+    if (face != nullptr)
+      if (unicode == 0 || FT_Get_Char_Index(face, unicode) != 0)
+        return face;
+  }
+
+  // No luck :(
+  //{ LOG(LogError) << "[Font] No font face available for unicode character " << unicode; }
+  return nullptr;
+}
+
 FT_Face NewFont::FaceForChar(UnicodeChar unicode)
 {
   if (!mDefault)
   {
     // Non default font may have a cached Face
-    if (mFace != nullptr) return mFace;
+    if (mFace != nullptr)
+      if (unicode == 0 || FT_Get_Char_Index(mFace, unicode) != 0)
+        return mFace;
 
     // Get from face provider and cache the new face
     // Face provider may return nullptr if the font file is not available
@@ -135,9 +160,7 @@ FT_Face NewFont::FaceForChar(UnicodeChar unicode)
     if (unicode == 0 || FT_Get_Char_Index(mFace, unicode) != 0)
       return mFace;
 
-    // That face does not contain the required char
-    //LOG(LogError) << "[Font] No font face available for unicode character " << unicode;
-    return nullptr;
+    return FaceForCharFallback(unicode);
   }
 
   // Lookup in default font first
@@ -146,24 +169,7 @@ FT_Face NewFont::FaceForChar(UnicodeChar unicode)
     if (unicode == 0 || FT_Get_Char_Index(face, unicode) != 0)
       return face;
 
-  // Loukup in a list of known fonts
-  static Path originalPath[] =
-  {
-    Path("/usr/share/fonts/truetype/DroidSansFallback.ttf"),// japanese, chinese, korean
-    Path("/usr/share/fonts/truetype/DejaVuSansCondensed.ttf"),
-    Path("/usr/share/fonts/truetype/ubuntu_condensed.ttf"),
-  };
-  for(const Path& path : originalPath)
-  {
-    face = mFaceProvider.GetFontFace(path, mRequestedHeightInPixel);
-    if (face != nullptr)
-      if (unicode == 0 || FT_Get_Char_Index(face, unicode) != 0)
-        return face;
-  }
-
-  // No luck :(
-  //LOG(LogError) << "[Font] No font face available for unicode character " << unicode;
-  return nullptr;
+  return FaceForCharFallback(unicode);
 }
 
 void NewFont::MakeRoomInTexture(FT_GlyphSlot glyph, int w, int h)
@@ -215,7 +221,11 @@ void NewFont::MakeNewTexture(FT_Face face)
   if (totalChars > 128)
     mTextureWidth /= totalChars / 128;
 
-  TextureHolder::Properties properties = TextureHolder::Properties::Free | TextureHolder::Properties::Alpha;
+  // Add empty lines
+
+  TextureHolder::Properties properties = TextureHolder::Properties::Free |
+                                         TextureHolder::Properties::Alpha |
+                                         TextureHolder::Properties::NoFiltering;
   mCurrentTexture = TextureManager::Instance().Create(Path::Empty, mTextureWidth, mTextureHeight, properties);
 }
 
@@ -230,7 +240,7 @@ void NewFont::RenderGlyphInTexture(FT_BitmapGlyph glyphBitmap)
 NewFont::TextChunkList NewFont::SplitText(const String& string, int startInString, int stringLength, int offset, int widthInPixel, const FontEffect& effect)
 {
   TextChunkList result;
-  result.RefString = String(string + startInString, stringLength);
+  result.RefString = string.SubString(startInString, stringLength);
   result.Effect = effect;
   FontEffect::Final final = effect.Finalize();
   offset = Math::clampi(offset, 0, widthInPixel - 1);
@@ -250,7 +260,7 @@ NewFont::TextChunkList NewFont::SplitText(const String& string, int startInStrin
         start = position;                                   // Make start following position to skip dead characters
         c = string.ReadUTF8(position);                      // Extract next character
       } while(c == ' ' || c == '\t' );                      // Repeat while the fetched char is a dead char
-    if (position >= end) break;                             // out of data w/o non-dead characters, exit
+    if (c == ' ' || c == '\t' ) break;                      // out of data w/o non-dead characters, exit
 
     // loop next characters until \n or reaching limits
     float width = (float)offset;                            // Initialize width and width until last cut character
@@ -302,8 +312,8 @@ NewFont::TextChunkList NewFont::SplitText(const String& string, int startInStrin
 
 void NewFont::MapGlyphTexture(const Glyph& glyph, float x, float y, const FontEffect::Final& final, Vertex::Rectangle& vertex)
 {
-  x += glyph.mBearingX * final.HorizontalScaling;
-  y -= glyph.mBearingY * final.VerticalScaling;
+  x += Math::round(glyph.mBearingX * final.HorizontalScaling);
+  y -= Math::round(glyph.mBearingY * final.VerticalScaling);
 
   // First target triangle and opposite corner
   vertex[0].Target.X = vertex[1].Target.X = x;
@@ -430,7 +440,7 @@ String NewFont::TextEllipsis(const String& string, const FontEffect& effect, int
       width += glyph->mAdvanceX * final.HorizontalScaling;
       float peak = (final.Inclination * glyph->mHP) * final.HorizontalScaling;
       if (width + peak > finalWidth) finalWidth = width + peak;
-      if (finalWidth + ellipsisWidth > maxWidth)
+      if (finalWidth + ellipsisWidth > (float)maxWidth)
       {
         result.AppendUTF8(unicode)
               .AppendUTF8(0x2026);
@@ -455,7 +465,7 @@ void NewFont::DrawTextRaw(const String& string, int start, int length, int x, in
 
   // Cache size
   static constexpr int sCacheSize = 512;
-  // Prepare 16 uninitialized vertexes
+  // Prepare uninitialized vertexes
   Vertex::Rectangle vertexes[sCacheSize];
 
   // Character display loop
@@ -556,7 +566,7 @@ void NewFont::DrawText(NewFont::TextChunkList& strings, int x, int y, Colors::Co
   }
 }
 
-void NewFont::DrawText(NewFont::TextChunkList& strings, Rectangle& into, float xoffset, float yoffset,
+void NewFont::DrawText(NewFont::TextChunkList& strings, const Rectangle& into, float xoffset, float yoffset,
                        Colors::ColorARGB color, ::Alignment alignment)
 {
   // Position
@@ -572,24 +582,24 @@ void NewFont::DrawText(NewFont::TextChunkList& strings, Rectangle& into, float x
   float totalHeight = (float)(strings.Chunks.Count() * mRealMaxHeightInPixel);
   switch(AlignmentExtractVertical(alignment))
   {
-    case VerticalAlignment::Top: y += (float)mTopToBaseline; break;
+    case VerticalAlignment::Top: break;
     case VerticalAlignment::Center: y += (into.Height() - totalHeight) / 2.f; break;
-    case VerticalAlignment::Bottom: y += into.Height() - totalHeight + (float)mTopToBaseline; break;
+    case VerticalAlignment::Bottom: y += into.Height() - totalHeight; break;
   }
+  y += (float)mTopToBaseline;
 
   Renderer::Instance().Clip(into);
-  y += totalHeight;
-  for(int i = strings.Chunks.Count(); --i >= 0; )
+  for(const TextChunk& chunk :  strings.Chunks)
   {
-    const TextChunk& chunk = strings.Chunks[i];
     // Get real x/y
     float xx = ((hz == HorizontalAlignment::Left ? x : x - (float)(hz == HorizontalAlignment::Center ? chunk.Width / 2 : chunk.Width)) + xoffset);
-    float yy = (y -= (float)mRealMaxHeightInPixel) + yoffset;
+    float yy = y + yoffset;
     // Y clipping
-    if (yy + (float)mBottomToBaseline < into.Top()) break; // Reverse draw => out of area
-    if (yy - (float)mTopToBaseline > into.Bottom()) continue; // Not yet into visible area
+    if (yy + (float)mBottomToBaseline < into.Top()) continue; // Not yet into visible area
+    if (yy - (float)mTopToBaseline > into.Bottom()) break;    // Reverse draw => out of area
     // Draw
     DrawTextRaw(strings.RefString.data(), chunk.Start, chunk.Length, (int)xx, (int)yy, color, strings.Effect);
+    y += (float)mRealMaxHeightInPixel;
   }
   Renderer::Instance().Unclip();
 }

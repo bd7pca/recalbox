@@ -208,7 +208,7 @@ TextListComponent<T>::TextListComponent(WindowManager& window)
   , Themable(this)
   , mSelectorImage(window)
   , mColors{ 0x0000FFFF, 0x00FF00FF}
-  , mFont(&FontManager::Instance().FromDefault(FONT_SIZE_MEDIUM))
+  , mFont(&FontManager::Instance().FromDefault(FONT_SIZE_MEDIUM, false))
   , mCursorChangedCallbackInterface(nullptr)
   , mScrollSound(0)
   , mOverlay(nullptr)
@@ -217,7 +217,7 @@ TextListComponent<T>::TextListComponent(WindowManager& window)
   , mMarqueeStep(MarqueeSteps::LeftPause)
   , mAlignment(HorizontalAlignment::Center)
   , mHorizontalMargin(0)
-  , mLineSpacing(1.25f)
+  , mLineSpacing(1.4f)
   , mSelectorHeight(mLineSpacing)
   , mSelectorOffsetY(0)
   , mSelectorColor(0x000000FF)
@@ -239,7 +239,7 @@ void TextListComponent<T>::Render(const Transform4x4f& parentTrans)
 
 	if(size() == 0) return;
 
-	const float entrySize = mFont->Height() * mLineSpacing;
+	const float entrySize = EntryHeight(); // Math::round(mFont->Height() * mLineSpacing);
 
 	int startEntry = 0;
 

@@ -41,6 +41,9 @@ class NewFont : private INoCopy
       String RefString;        //!< Reference string
       FontEffect Effect;       //!< Font effect
       Array<TextChunk> Chunks; //!< Chunks in the reference string
+
+      int Width() const { int w; for(const TextChunk& c : Chunks) w = Math::max(w, c.Width); return w; }
+      int Height(float lineScale) const { return Math::roundi((float)Chunks.Count() * lineScale); }
     };
 
     /*!
@@ -232,7 +235,7 @@ class NewFont : private INoCopy
      */
     void DrawText(const String& string, int x, int y, Colors::ColorARGB color, ::Alignment alignment, const FontEffect& effect)
     {
-      DrawText(string.data(), 0, (int)string.length(), x, y, color, alignment, effect);
+      DrawText(string, 0, (int)string.length(), x, y, color, alignment, effect);
     }
 
     /*!
@@ -318,19 +321,19 @@ class NewFont : private INoCopy
      * @param color Text color
      * @param alignment Text alignment inside the rectangle
      */
-    void DrawText(TextChunkList& strings, Rectangle& into, float xoffset, float yoffset, Colors::ColorARGB color, ::Alignment alignment);
+    void DrawText(TextChunkList& strings, const Rectangle& into, float xoffset, float yoffset, Colors::ColorARGB color, ::Alignment alignment);
 
     //! Get requested height
-    int RequestedHeight() const { return mRequestedHeightInPixel; }
+    [[nodiscard]] int RequestedHeight() const { return (int)mRequestedHeightInPixel; }
 
     //! Get maximum height (height of the higher character)
-    int Height() const { return mRealMaxHeightInPixel; }
+    [[nodiscard]] int Height() const { return mRealMaxHeightInPixel; }
 
     //! Get maximum offset from the top to the baseline (from the higher character)
-    int TopToBaseline() const { return mTopToBaseline; }
+    [[nodiscard]] int TopToBaseline() const { return mTopToBaseline; }
 
     //! Get maximum offset from the baseline to the bottom (from the higher character)
-    int BottomToBaseline() const { return mBottomToBaseline; }
+    [[nodiscard]] int BottomToBaseline() const { return mBottomToBaseline; }
 
     //! Clear all caches
     void ClearCaches();
@@ -340,7 +343,7 @@ class NewFont : private INoCopy
     #endif
 
     //! Font path
-    const Path& GetPath() const { return mPath; }
+    [[nodiscard]] const Path& GetPath() const { return mPath; }
 
   private:
     //! Face provider
@@ -382,10 +385,17 @@ class NewFont : private INoCopy
     bool mDefault;
 
     /*!
-     * @brief Get the most appropriate font face for the give chart
+     * @brief Get the most appropriate font face for the give char
      * @return Pre-configured font face
      */
     FT_Face FaceForChar(UnicodeChar);
+
+    /*!
+     * @brief Get the most appropriate font face for the give char
+     * If not found, look into default fonts
+     * @return Pre-configured font face
+     */
+    FT_Face FaceForCharFallback(UnicodeChar);
 
     /*!
      * @brief Make room in current texture to draw the new glyph

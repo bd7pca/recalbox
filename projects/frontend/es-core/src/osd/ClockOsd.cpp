@@ -8,7 +8,7 @@
 
 ClockOSD::ClockOSD(WindowManager& window, Side side)
   : BaseOSD(window, side, false)
-  , mClockFont(&FontManager::Instance().FromFile(Path(FONT_PATH_REGULAR), (FONT_SIZE_SMALL)))
+  , mClockFont(&FontManager::Instance().FromFile(Path(FONT_PATH_REGULAR), (FONT_SIZE_SMALL), false))
 {
   Vector2f size = mClockFont->TextSize(String(' ').Append(Clock()).Append(' '));
   mClockArea = Rectangle(0, 0, (int)size.x(), (int)size.y());

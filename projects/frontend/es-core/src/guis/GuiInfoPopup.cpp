@@ -44,12 +44,12 @@ float GuiInfoPopup::AddComponents(WindowManager& window, ComponentGrid& grid, fl
 
   if(Renderer::Instance().Is480pOrLower())
   {
-    FONT_SIZE_ICON = menuTheme.Text().font->Height();
-    FONT_SIZE_TEXT = menuTheme.Text().font->Height();
+    FONT_SIZE_ICON = menuTheme.Text().font->RequestedHeight();
+    FONT_SIZE_TEXT = menuTheme.Text().font->RequestedHeight();
   }
 
-  mMsgText = std::make_shared<TextComponent>(window, mMessage, &FontManager::Instance().FromFile(menuTheme.Text().font->GetPath(), FONT_SIZE_TEXT), menuTheme.Text().color, ::Alignment::CenterLeft);
-  mMsgIcon = std::make_shared<TextComponent>(window, iconText, &FontManager::Instance().FromDefault(FONT_SIZE_ICON), menuTheme.Text().color, ::Alignment::CenterLeft);
+  mMsgText = std::make_shared<TextComponent>(window, mMessage, &FontManager::Instance().FromFont(*menuTheme.Text().font, FONT_SIZE_TEXT, false), menuTheme.Text().color, ::Alignment::CenterLeft);
+  mMsgIcon = std::make_shared<TextComponent>(window, iconText, &FontManager::Instance().FromDefault(FONT_SIZE_ICON, false), menuTheme.Text().color, ::Alignment::CenterLeft);
 
   grid.setEntry(mMsgText, Vector2i(1, 0), false, false);
   grid.setEntry(mMsgIcon, Vector2i(0, 0), false, false);

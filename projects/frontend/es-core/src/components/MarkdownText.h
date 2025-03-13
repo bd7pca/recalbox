@@ -9,6 +9,7 @@
 
 #include "rendering/opengl/Colors.h"
 #include "components/base/ThemableComponent.h"
+#include "themes/ThemeManager.h"
 #include <rendering/fonts/Font.h>
 #include <rendering/fonts/MarkdownFontHolder.h>
 #include <utils/cplusplus/Bitflags.h>
@@ -34,7 +35,8 @@ class MarkdownText : public ThemableComponent
       , mPadding(2.f)
       , mAlignment(alignment)
     {
-      GetAllFontsFrom(Path::Empty, Path::Empty);
+      NewFont* font = ThemeManager::Instance().Menu().SmallText().font;
+      GetAllFontsFrom(font->GetPath(), font->GetPath());
     }
 
     /*

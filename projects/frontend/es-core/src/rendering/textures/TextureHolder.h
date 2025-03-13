@@ -30,6 +30,7 @@ class TextureHolder : private INoCopy, public IUnloadable
       Mutable       =  4, //!< Texture is a mutable texture, must not be cached
       Free          =  8, //!< Free texture, not loaded from file, created once, always available
       Alpha         = 16, //!< Alpha only texture (non ARGB). Only active when used with Free
+      NoFiltering   = 32, //!< Do not use bilinear filtering. Use nearest instead
     };
 
     //! Load status

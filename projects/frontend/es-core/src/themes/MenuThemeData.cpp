@@ -22,7 +22,7 @@ void MenuThemeData::Load(ThemeData& mainTheme)
 	if (const ThemeElement* elem = mainTheme.Element("menu", "menutitle", ThemeElementType::MenuText, ThemeElementType::None); elem != nullptr)
 	{
 		if(elem->HasProperty(ThemePropertyName::FontPath) || elem->HasProperty(ThemePropertyName::FontSize))
-			mTitle.font = &FontManager::Instance().FromTheme(*elem, ThemePropertyCategory::All, &FontManager::Instance().FromDefault(FONT_SIZE_LARGE));
+			mTitle.font = &FontManager::Instance().FromTheme(*elem, ThemePropertyCategory::All, &FontManager::Instance().FromDefault(FONT_SIZE_LARGE, false));
 		if(elem->HasProperty(ThemePropertyName::Color))
 			mTitle.color = (unsigned int)elem->AsInt(ThemePropertyName::Color);
 	}
@@ -30,7 +30,7 @@ void MenuThemeData::Load(ThemeData& mainTheme)
 	if (const ThemeElement* elem = mainTheme.Element("menu", "menufooter", ThemeElementType::MenuText, ThemeElementType::None); elem != nullptr)
 	{
     if(elem->HasProperty(ThemePropertyName::FontPath) || elem->HasProperty(ThemePropertyName::FontSize))
-			mFooter.font = &FontManager::Instance().FromTheme(*elem, ThemePropertyCategory::All, &FontManager::Instance().FromDefault(FONT_SIZE_SMALL));
+			mFooter.font = &FontManager::Instance().FromTheme(*elem, ThemePropertyCategory::All, &FontManager::Instance().FromDefault(FONT_SIZE_SMALL, false));
 		if(elem->HasProperty(ThemePropertyName::Color))
 			mFooter.color = (unsigned int)elem->AsInt(ThemePropertyName::Color);
 	}
@@ -38,7 +38,7 @@ void MenuThemeData::Load(ThemeData& mainTheme)
 	if (const ThemeElement* elem = mainTheme.Element("menu", "menutext", ThemeElementType::MenuText, ThemeElementType::None); elem != nullptr)
 	{
     if(elem->HasProperty(ThemePropertyName::FontPath) || elem->HasProperty(ThemePropertyName::FontSize))
-			mText.font = &FontManager::Instance().FromTheme(*elem, ThemePropertyCategory::All, &FontManager::Instance().FromDefault(FONT_SIZE_MEDIUM));
+			mText.font = &FontManager::Instance().FromTheme(*elem, ThemePropertyCategory::All, &FontManager::Instance().FromDefault(FONT_SIZE_MEDIUM, false));
 
 		if(elem->HasProperty(ThemePropertyName::Color))          mText.color = (unsigned int)elem->AsInt(ThemePropertyName::Color);
 		if(elem->HasProperty(ThemePropertyName::SeparatorColor)) mText.separatorColor = (unsigned int)elem->AsInt(ThemePropertyName::SeparatorColor);
@@ -66,7 +66,7 @@ void MenuThemeData::Load(ThemeData& mainTheme)
 	if (const ThemeElement* elem = mainTheme.Element("menu", "menutextsmall", ThemeElementType::MenuTextSmall, ThemeElementType::None); elem != nullptr)
 	{
     if(elem->HasProperty(ThemePropertyName::FontPath) || elem->HasProperty(ThemePropertyName::FontSize))
-      mTextSmall.font = &FontManager::Instance().FromTheme(*elem, ThemePropertyCategory::All, &FontManager::Instance().FromDefault(FONT_SIZE_SMALL));
+      mTextSmall.font = &FontManager::Instance().FromTheme(*elem, ThemePropertyCategory::All, &FontManager::Instance().FromDefault(FONT_SIZE_SMALL, false));
 
 		if(elem->HasProperty(ThemePropertyName::Color))         mTextSmall.color = (unsigned int)elem->AsInt(ThemePropertyName::Color);
 		if(elem->HasProperty(ThemePropertyName::SelectedColor)) mText.selectedColor = (unsigned int)elem->AsInt(ThemePropertyName::SelectedColor);
@@ -117,11 +117,11 @@ void MenuThemeData::Load(ThemeData& mainTheme)
 void MenuThemeData::Reset()
 {
   mBackground  = { Alignment::Center, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, Path(":/frame.png"), Path(":/scroll_gradient.png"), nullptr                     };
-  mTitle       = { Alignment::Center, 0x555555FF, 0x555555FF, 0x555555FF, 0xFFFFFFFF, Path::Empty        , Path::Empty                  , &FontManager::Instance().FromDefault(FONT_SIZE_LARGE)  };
-  mFooter      = { Alignment::Center, 0xC6C6C6FF, 0xC6C6C6FF, 0xC6C6C6FF, 0xFFFFFFFF, Path::Empty        , Path::Empty                  , &FontManager::Instance().FromDefault(FONT_SIZE_SMALL)  };
-  mText        = { Alignment::Center, 0x777777FF, 0xFFFFFFFF, 0x878787FF, 0xC6C7C6FF, Path::Empty        , Path::Empty                  , &FontManager::Instance().FromDefault(FONT_SIZE_MEDIUM) };
-  mSection     = { Alignment::Center, 0x7F3300FF, 0xFFFFFFFF, 0x878787FF, 0xC6C7C6FF, Path::Empty        , Path::Empty                  , &FontManager::Instance().FromDefault(FONT_SIZE_MEDIUM) };
-  mTextSmall   = { Alignment::Center, 0x777777FF, 0xFFFFFFFF, 0x878787FF, 0xC6C7C6FF, Path::Empty        , Path::Empty                  , &FontManager::Instance().FromDefault(FONT_SIZE_SMALL)  };
+  mTitle       = { Alignment::Center, 0x555555FF, 0x555555FF, 0x555555FF, 0xFFFFFFFF, Path::Empty        , Path::Empty                  , &FontManager::Instance().FromDefault(FONT_SIZE_LARGE, false)  };
+  mFooter      = { Alignment::Center, 0xC6C6C6FF, 0xC6C6C6FF, 0xC6C6C6FF, 0xFFFFFFFF, Path::Empty        , Path::Empty                  , &FontManager::Instance().FromDefault(FONT_SIZE_SMALL, false)  };
+  mText        = { Alignment::Center, 0x777777FF, 0xFFFFFFFF, 0x878787FF, 0xC6C7C6FF, Path::Empty        , Path::Empty                  , &FontManager::Instance().FromDefault(FONT_SIZE_MEDIUM, false) };
+  mSection     = { Alignment::Center, 0x7F3300FF, 0xFFFFFFFF, 0x878787FF, 0xC6C7C6FF, Path::Empty        , Path::Empty                  , &FontManager::Instance().FromDefault(FONT_SIZE_MEDIUM, false) };
+  mTextSmall   = { Alignment::Center, 0x777777FF, 0xFFFFFFFF, 0x878787FF, 0xC6C7C6FF, Path::Empty        , Path::Empty                  , &FontManager::Instance().FromDefault(FONT_SIZE_SMALL, false)  };
   mIconSet.Reset();
   mIconElement.Reset();
   mSize        = { .height =  0.85f };

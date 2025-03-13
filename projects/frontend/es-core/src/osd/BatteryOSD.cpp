@@ -9,7 +9,7 @@
 
 BatteryOSD::BatteryOSD(WindowManager& window, Side side)
   : BaseOSD(window, side, false)
-  , mFont(&FontManager::Instance().FromDefault(Renderer::Instance().Is240p() ? FONT_SIZE_LARGE : FONT_SIZE_MEDIUM))
+  , mFont(&FontManager::Instance().FromDefault(Renderer::Instance().Is240p() ? FONT_SIZE_LARGE : FONT_SIZE_MEDIUM, false))
   , mBatteryArea(mFont->TextSize("\uf1b4"))
   , mIcon(0)
   , mColor(0)

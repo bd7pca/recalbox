@@ -621,8 +621,6 @@ class Menu : public Gui
     std::shared_ptr<TextScrollComponent> mTitleScroll;
     //! Footer scoll component
     std::shared_ptr<TextScrollComponent> mFooterScroll;
-    //! Title font
-    NewFont* mTitleFont;
     //! Title
     String mTitle;
     //! Footer
@@ -694,8 +692,8 @@ class Menu : public Gui
     //! Resize inner components when this component is resized
     void onSizeChanged() override;
 
-    ////! Check th eitem at the given index and check if it's displayable or not
-    bool IsDisplayable(int index) const;
+    //! Check th eitem at the given index and check if it's displayable or not
+    [[nodiscard]] bool IsDisplayable(int index) const;
 
     /*
      * Overlay interface implementation

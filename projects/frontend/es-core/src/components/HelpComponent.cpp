@@ -58,7 +58,7 @@ HelpComponent::HelpComponent(WindowManager&window)
   , mScrollingLength(0)
   , mScrollingOffset(0)
   , mTextWidth { 0 }
-  , mFont(Font::get(FONT_SIZE_SMALL))
+  , mFont(&FontManager::Instance().FromDefault(FONT_SIZE_SMALL, false))
   , mPositionFromTheme(0.012f, 0.9515f, 0.f)
   , mSizeFromTheme(1, 1)
   , mTotalWidth(0)
@@ -79,8 +79,8 @@ void HelpComponent::Refresh(const Help& newHelpItems, bool force)
   mHelp = newHelpItems;
 	if(!RecalboxConf::Instance().GetShowHelp() || mHelp.Empty()) return;
 
-  const float height = Math::round(mFont->getLetterHeight() * 1.25f);
-  mHeight = (int)height;
+  const int height = mFont->Height();
+  mHeight = height;
   mTotalWidth = 0;
 
   for (int i = 0; i < Help::TypeCount(); ++i)
@@ -95,23 +95,23 @@ void HelpComponent::Refresh(const Help& newHelpItems, bool force)
           // Load Hotkey
           Path path = mImagesPath[hk].Exists() ? mImagesPath[hk] : IconPathMap().get_or_return_default(Help::TypeFromIndex(hk));
           mIcons[hk] = TextureResource::get(path, false, true, true);
-          mIcons[hk]->rasterizeAt(0, (int) height);
+          mIcons[hk]->rasterizeAt(0, height);
         }
-        iconWidth += (int) (mIcons[hk]->realWidth() * height / mIcons[hk]->realHeight());
+        iconWidth += Math::roundi(mIcons[hk]->realWidth());
       }
       if (!mIcons[i])
       {
         // Load button
         Path path = mImagesPath[i].Exists() ? mImagesPath[i] : IconPathMap().get_or_return_default(Help::TypeFromIndex(i));
         mIcons[i] = TextureResource::get(path, false, true, true);
-        mIcons[i]->rasterizeAt(0, (int)height);
+        mIcons[i]->rasterizeAt(0, height);
       }
-      iconWidth += (int)(mIcons[i]->realWidth() * height / mIcons[i]->realHeight());
+      iconWidth += Math::roundi(mIcons[i]->realWidth());
 
       // Compute width
       mTotalWidth += iconWidth;
       mTotalWidth += (int)ICON_TEXT_SPACING;
-      mTotalWidth += (mTextWidth[i] = Math::roundi(mFont->TextWidth(mHelp.Text(Help::TypeFromIndex(i)).ToUpperCaseUTF8())));
+      mTotalWidth += (mTextWidth[i] = mFont->TextWidth(mHelp.Text(Help::TypeFromIndex(i)).ToUpperCaseUTF8()));
       mTotalWidth += (int)ENTRY_SPACING;
     }
 
@@ -122,7 +122,7 @@ void HelpComponent::Refresh(const Help& newHelpItems, bool force)
   mScrolling = Scrolling::Initialize;
 
   setPosition(Vector3f(mPositionFromTheme.x() * Renderer::Instance().DisplayWidthAsFloat(), mPositionFromTheme.y() * Renderer::Instance().DisplayHeightAsFloat(), 0.0f));
-  setSize((float)mTotalWidth, height);
+  setSize((float)mTotalWidth, (float)height);
 }
 
 void HelpComponent::Render(const Transform4x4f& parentTrans)
@@ -131,16 +131,12 @@ void HelpComponent::Render(const Transform4x4f& parentTrans)
   {
     Transform4x4f trans = parentTrans * getTransform();
 
-    Vector2i clipPos((int)trans.translation().x(), 0);
-    Vector3f dimScaled = trans * Vector3f(mSizeFromTheme.x() * Renderer::Instance().DisplayWidthAsFloat(), mSize.y(), 0);
-    Vector2i clipDim((int)(dimScaled.x() - trans.translation().x()), Renderer::Instance().DisplayHeightAsInt());
+    //Renderer::Instance().Clip(trans, mSize);
 
     trans.translate({ (float)-mScrollingOffset, 0, 0 });
     Renderer::SetMatrix(trans);
 
-    Renderer::Instance().PushClippingRect(clipPos, clipDim);
-
-    const float height = Math::round(mFont->getLetterHeight() * 1.25f);
+    const int height = mFont->Height();
     int offset = 0;
     for (int i = 0; i < Help::TypeCount(); ++i)
       if (mHelp.IsSet(Help::TypeFromIndex(i)))
@@ -149,24 +145,22 @@ void HelpComponent::Render(const Transform4x4f& parentTrans)
         if (int hk = (int)HelpType::HotkeyCombo; i >= hk && mIcons[hk])
         {
           std::shared_ptr<TextureResource>& texture = mIcons[(int)HelpType::HotkeyCombo];
-          int w = Math::roundi(texture->realWidth() * height / texture->realHeight());
-          Renderer::DrawTexture(*texture, offset, 0, w, mHeight, true, mIconColor);
-          offset += w;
+          Renderer::DrawTexture(*texture, offset, 0, Math::roundi(texture->realWidth()), Math::roundi(texture->realHeight()), false, mIconColor);
+          offset += Math::roundi(texture->realWidth());
         }
         if (mIcons[i])
         {
           std::shared_ptr<TextureResource>& texture = mIcons[i];
-          int w = Math::roundi(texture->realWidth() * height / texture->realHeight());
-          Renderer::DrawTexture(*texture, offset, 0, w, mHeight, true, mIconColor);
-          offset += w;
+          Renderer::DrawTexture(*texture, offset, 0, Math::roundi(texture->realWidth()), Math::roundi(texture->realHeight()), false, mIconColor);
+          offset += Math::roundi(texture->realWidth());
         }
         offset += (int)ICON_TEXT_SPACING;
-        float y = (((height - mFont->getLetterHeight()) / 2.f));
-        mFont->RenderDirect(mHelp.Text(Help::TypeFromIndex(i)).ToUpperCaseUTF8(), (float)offset, y, mTextColor, true);
+        int y = 0; //(((height - mFont->Height()) / 2));
+        mFont->DrawText(mHelp.Text(Help::TypeFromIndex(i)).ToUpperCaseUTF8(),Rectangle(offset, y, mTextWidth[i], height), mTextColor, ::Alignment::TopLeft);
         offset += mTextWidth[i] + (int)ENTRY_SPACING;
       }
 
-    Renderer::Instance().PopClippingRect();
+    //Renderer::Instance().Unclip();
   }
 }
 

@@ -23,7 +23,7 @@ HashMap<Bios::ReportStatus, const char*> GuiBiosScan::sSuffixes(
 GuiBiosScan::GuiBiosScan(WindowManager& window, SystemManager& systemManager)
   : Gui(window),
     mBackground(window, Path(":/frame.png")),
-    mGrid(window, Vector2i(7,15)),
+    mGrid(window, Vector2i(7,14)),
     mBusyAnim(window),
     mSystemManager(systemManager),
     mScanInProgress(false),
@@ -44,7 +44,7 @@ GuiBiosScan::GuiBiosScan(WindowManager& window, SystemManager& systemManager)
 
   // Bold condensed
   mBoldCondensed = isLowRes ? menuTheme.SmallText().font :
-                   &FontManager::Instance().FromFile(Path("/usr/share/fonts/truetype/ubuntu_condensed.ttf"), menuTheme.SmallText().font->Height());
+                   &FontManager::Instance().FromFile(Path("/usr/share/fonts/truetype/ubuntu_condensed.ttf"), menuTheme.SmallText().font->Height(), true);
 
   // 7 x 15
   // +-+-------------------------------------------------+---------------+------------------------+--------------+----------------------+-+
@@ -78,8 +78,6 @@ GuiBiosScan::GuiBiosScan(WindowManager& window, SystemManager& systemManager)
   // | |                                                 |                                                                              | |
   // +-+-------------------------------------------------+---------------+------------------------+--------------+----------------------+-+
   // | |                                                         FOOTER                                                                 | | 13 = Font height
-  // +-+-------------------------------------------------+---------------+------------------------+--------------+----------------------+-+
-  // | |                                                         BUTTONS                                                                | | 14 = Button height
   // +-+-------------------------------------------------+---------------+------------------------+--------------+----------------------+-+
   //  0                        1                                 2                    3                   4                  5           6
   //  2%                      40%                               12%                  16%                 12%                16%          2%
@@ -200,16 +198,6 @@ GuiBiosScan::GuiBiosScan(WindowManager& window, SystemManager& systemManager)
   mFooter = std::make_shared<TextScrollComponent>(window, "", menuTheme.Footer().font, menuTheme.Footer().color, ::Alignment::Center);
   mGrid.setEntry(mFooter, Vector2i(1, 13), false, true, Vector2i(5,1) );
 
-  // Buttons
-  mButtonClose = std::make_shared<ButtonComponent>(mWindow, _("CLOSE"), _("CLOSE"), [this] { Close(); } );
-  std::vector<std::shared_ptr<ButtonComponent>> buttons;
-  buttons.push_back(mButtonClose);
-  mButtonGrid = MenuComponent::MakeButtonGrid(mWindow, buttons);
-  mGrid.setEntry(mButtonGrid, Vector2i(1, 14), true, true, Vector2i(5,1));
-
-  //mGrid.SetRowHighlight(true, 0, 14);
-  //mGrid.SetColumnHighlight(true, 0, 6);
-
   // Set Window position/size
   setSize(Renderer::Instance().DisplayWidthAsFloat() * 0.95f, Renderer::Instance().DisplayHeightAsFloat() * 0.849f);
   setPosition((Renderer::Instance().DisplayWidthAsFloat() - mSize.x()) / 2, (Renderer::Instance().DisplayHeightAsFloat() - mSize.y()) / 2);
@@ -227,22 +215,22 @@ void GuiBiosScan::onSizeChanged()
 {
   mBackground.fitTo(mSize, Vector3f::Zero(), Vector2f(-32, -32));
 
+  float factor = 1.6f;
   // Main grid
-  float titlePercent = mTitle->getFont()->Height() * 2.6f / mSize.y();
-  float headerPercent = mHeader->getFont()->Height() * 2.6f / mSize.y();
-  float footerPercent = mFooter->getFont()->Height() * 2.6f / mSize.y();
-  float buttonPercent = (mButtonClose->getFont()->Height() * 1.6f) / mSize.y();
+  float titlePercent = (float)mTitle->getFont()->Height() * factor / mSize.y();
+  float headerPercent = (float)mHeader->getFont()->Height() * factor / mSize.y();
+  float footerPercent = (float)mFooter->getFont()->Height() * factor / mSize.y();
 
   bool IsLowRes = Renderer::Instance().Is240p();
   float spacerPercent = IsLowRes ? 0.0f : 0.02f;
-  float systemPercent = mDetailSystemLabel->getFont()->Height() * 2.6f / mSize.y();
-  float corePercent = mDetailCoreLabel->getFont()->Height() * 2.6f / mSize.y();
-  float pathPercent = IsLowRes ? 0.001f : mDetailPathLabel->getFont()->Height() * 2.6f / mSize.y();
-  float mandatoryPercent = mDetailMandatoryLabel->getFont()->Height() * 2.6f / mSize.y();
-  float filePercent = mDetailFileFoundLabel->getFont()->Height() * 2.6f / mSize.y();
-  float remarkPercent = mDetailText1Value->getFont()->Height() * 8.6f / mSize.y();
-  float notePercent = IsLowRes ? 0.001f : mDetailText2Label->getFont()->Height() * 2.6f / mSize.y();
-  float remainingPercent = 1.0f - (titlePercent + headerPercent + spacerPercent * 3 + systemPercent + corePercent + pathPercent + mandatoryPercent + filePercent + remarkPercent + notePercent + footerPercent + buttonPercent);
+  float systemPercent = (float)mDetailSystemLabel->getFont()->Height() * factor / mSize.y();
+  float corePercent = (float)mDetailCoreLabel->getFont()->Height() * factor / mSize.y();
+  float pathPercent = IsLowRes ? 0.001f : (float)mDetailPathLabel->getFont()->Height() * factor / mSize.y();
+  float mandatoryPercent = (float)mDetailMandatoryLabel->getFont()->Height() * factor / mSize.y();
+  float filePercent = (float)mDetailFileFoundLabel->getFont()->Height() * factor / mSize.y();
+  float remarkPercent = (float)mDetailText1Value->getFont()->Height() * factor * 3.f / mSize.y();
+  float notePercent = IsLowRes ? 0.001f : (float)mDetailText2Label->getFont()->Height() * factor / mSize.y();
+  float remainingPercent = 1.0f - (titlePercent + headerPercent + spacerPercent * 3 + systemPercent + corePercent + pathPercent + mandatoryPercent + filePercent + remarkPercent + notePercent + footerPercent);
   if (remainingPercent < 0.0f) remainingPercent = 0.001f;
 
   mGrid.setSize(mSize);
@@ -260,7 +248,6 @@ void GuiBiosScan::onSizeChanged()
   mGrid.setRowHeightPerc(11, notePercent, true);
   mGrid.setRowHeightPerc(12, remainingPercent, true);
   mGrid.setRowHeightPerc(13, footerPercent, true);
-  mGrid.setRowHeightPerc(14, buttonPercent, true);
   mGrid.setColWidthPerc(0, 0.02f, true);
   mGrid.setColWidthPerc(1, 0.40f, true);
   mGrid.setColWidthPerc(2, 0.20f, true);
@@ -409,7 +396,7 @@ void GuiBiosScan::UpdateBiosList()
     SystemData* system = mSystemManager.SystemByName(biosList.Name());
     String prefix;
     if (system != nullptr) prefix = system->Descriptor().IconPrefix();
-    int headerIndex = (int)mList->size();
+    int headerIndex = mList->size();
     mList->add((!prefix.empty() ? prefix : "\uF200 ") + biosList.FullName().ToUpperCase(), ListContext(), sColorIndexNormal, -1, HorizontalAlignment::Left);
     ListContext headerContext = ListContext(&biosList, nullptr);
 
@@ -640,7 +627,7 @@ void GuiBiosScan::StartRescan()
 void GuiBiosScan::ScanProgress(const Bios& bios)
 {
   // Refresh only the bios under the cursor. The whole list is refreshed when the scan ends
-  for(int i = (int)mList->size(); --i >= 0; )
+  for(int i = mList->size(); --i >= 0; )
     if (mList->getObjectAt(i).mBios == &bios)
       mList->changeTextAt(i, bios.Filename().UpperCase().Append(sSuffixes[bios.LightStatus()]));
 }

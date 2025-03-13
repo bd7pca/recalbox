@@ -14,7 +14,7 @@
 EditableComponent::EditableComponent(WindowManager& window)
   : Component(window)
   , mBackground(window, Path(":/textinput_ninepatch.png"))
-  , mFont(&FontManager::Instance().FromDefault(FONT_SIZE_MEDIUM))
+  , mFont(&FontManager::Instance().FromDefault(FONT_SIZE_MEDIUM, false))
   , mInterface(nullptr)
   , mTextWidth(0)
   , mIndentifier(0)

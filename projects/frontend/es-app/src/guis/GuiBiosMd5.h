@@ -38,11 +38,6 @@ class GuiBiosMd5 : public Gui
     //! MD5 list
     std::shared_ptr<TextListComponent<bool>> mList;
 
-    //! Button grid
-    std::shared_ptr<ComponentGrid> mButtonGrid;
-    //! Button close
-    std::shared_ptr<ButtonComponent> mButtonClose;
-
     /*!
      * @brief Called when sizing window
      */

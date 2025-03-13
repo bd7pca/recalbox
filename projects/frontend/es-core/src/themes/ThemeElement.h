@@ -10,6 +10,7 @@
 #include "ElementTypes.h"
 #include "PropertyNames.h"
 #include "utils/storage/HashMap.h"
+#include "rendering/fonts/Alignment.h"
 
 class ThemeElement
 {
@@ -193,6 +194,30 @@ class ThemeElement
     {
       PropertyBag* bag = mProperties.try_get(name);
       return bag != nullptr ? bag->AsVector() : Vector2f(0.0f, 0.0f);
+    }
+
+    [[nodiscard]] Alignment AsAlignment(ThemePropertyName name) const
+    {
+      static HashMap<String, Alignment> sStringToAlignment
+      {
+        { "left"         , Alignment::CenterLeft },
+        { "right"        , Alignment::CenterRight },
+        { "top"          , Alignment::TopCenter },
+        { "bottom"       , Alignment::BottomCenter },
+        { "topleft"      , Alignment::TopLeft },
+        { "topcenter"    , Alignment::TopCenter },
+        { "topright"     , Alignment::TopRight },
+        { "centerleft"   , Alignment::CenterLeft },
+        { "center"       , Alignment::Center },
+        { "centerright"  , Alignment::CenterRight },
+        { "bottomleft"   , Alignment::BottomLeft },
+        { "bottomcenter" , Alignment::BottomCenter },
+        { "bottomright"  , Alignment::BottomRight },
+      };
+      PropertyBag* bag = mProperties.try_get(name);
+      if (bag == nullptr) return Alignment::TopLeft;
+      Alignment* result = sStringToAlignment.try_get(bag->AsString().LowerCase());
+      return result != nullptr ? *result : Alignment::CenterLeft;
     }
 
     [[nodiscard]] bool HasProperty(ThemePropertyName property) const { return mAvailableProperties.IsSet(property); }
