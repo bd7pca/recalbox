@@ -51,40 +51,42 @@
 #include <audio/AudioController.h>
 #include <scraping/ScraperSeamless.h>
 
-void MenuProvider::DeserializeMenus(const Path& menuPath)
+bool MenuProvider::DeserializeXml(const Path& xmlPath)
 {
-  mMenuDefinitions.clear();
+  mMenuFilePath = xmlPath;
 
-  Path betaPath("/recalbox/share/system/.emulationstation/menu.xml");
-  // In debug mode, use the file in data/resource instead of the compiled one
-  if      (menuPath.Exists()) mMenuFilePath =menuPath;  // Take dev file first
-  else if (betaPath.Exists()) mMenuFilePath = betaPath; // Beta file optherwise
-  else    mMenuFilePath = Path(":/menu.xml");           // Internal file if no editable file exists
-  String xml = ResourceManager::getFileData(mMenuFilePath);
-  if (xml.empty())
-  {
-    { LOG(LogFatal) << "[MenuProvider] Cannot load " << mMenuFilePath << " file!"; }
-    return;
-  }
+  String xml = ResourceManager::getFileData(xmlPath);
+  if (xml.empty()) return false;
   { LOG(LogDebug) << "[MenuProvider] Menu definitions loaded from " << mMenuFilePath; }
 
   XmlDocument gameList;
   XmlResult result = gameList.load_string(xml.data());
-  if (!result)
-  {
-    { LOG(LogFatal) << "[MenuProvider] Cannot parse " << mMenuFilePath << " file!"; }
-    return;
-  }
+  if (!result) { LOG(LogFatal) << "[MenuProvider] Cannot parse " << mMenuFilePath << " file!"; return false; }
 
   XmlNode menus = gameList.child("menus");
   if (menus != nullptr)
     for (const XmlNode node: menus.children())
     {
-      String name = node.name();
+      String name(node.name());
       if (name == "menu") DeserializeMenu("root", node, nullptr);
-      else { LOG(LogFatal) << "[MenuProvider] Unknown menu node \"" << name << "\", skipping."; }
+      else { LOG(LogError) << "[MenuProvider] Unknown menu node \"" << name << "\", skipping."; return false; }
     }
-  else { LOG(LogFatal) << "[MenuProvider] No menu definition in \"" << mMenuFilePath; }
+  else { LOG(LogError) << "[MenuProvider] No menu definition in \"" << mMenuFilePath; return false; }
+
+  return true;
+}
+
+void MenuProvider::DeserializeMenus(const Path& menuPath)
+{
+  mMenuDefinitions.clear();
+
+  Path betaPath("/recalbox/share/system/.emulationstation/menu.xml");
+  if (!DeserializeXml(menuPath))
+    #if defined(BETA) || defined(DEBUG)
+    if (!DeserializeXml(betaPath))
+    #endif
+      if (DeserializeXml(Path(":/menu.xml")))
+      { LOG(LogFatal) << "[MenuProvider] Failed to load a valid menu definition file !"; }
 
   // Post-processing
   CheckMenuReferences();
@@ -247,7 +249,6 @@ void MenuProvider::DeserializeSetting(const String& parentId, std::vector<ItemDe
     case ItemDefinition::SettingType::Unknown:
     default: break;
   }
-
   String defaultValue = Xml::AttributeAsString(item, "default", "");
   if (defaultValue.empty()) { LOG(LogFatal) << "[MenuProvider] Setting missing default value in parent menu " << parentId << '.'; }
 
@@ -1588,3 +1589,4 @@ void MenuProvider::MenuSingleChanged(ItemSelectorBase<int>& item, int id, int in
   }
 
 }
+
