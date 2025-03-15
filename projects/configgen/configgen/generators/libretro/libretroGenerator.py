@@ -142,6 +142,8 @@ class LibretroGenerator(Generator):
             if not found:
                 enable_config.setString("aspect_ratio_index", '0')
                 enable_config.setString("video_aspect_ratio_auto", 'false')
+            if system.VerticalGame:
+                enable_config.setString("aspect_ratio_index", '212121212121212121212121212121212121212121')
             enable_config.saveFile()
             configs.append("{}/enable_overlays.cfg".format(recalboxFiles.retroarchRoot))
 
