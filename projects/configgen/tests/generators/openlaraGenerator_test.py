@@ -20,4 +20,4 @@ def system():
 def test_simple_generate_openlara(emulator, system, controller_configuration):
     command = emulator.generate(system, controller_configuration, keyValueSettings("", False), Arguments('/path/to/test'))
     assert command.videomode == '1920x1080'
-    assert command.array == ['/usr/bin/openlara', '-d', '"/path/to"', '-f']
+    assert command.array == ['/usr/bin/openlara', '-d', '/path/to', '-f']
