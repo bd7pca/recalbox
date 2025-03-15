@@ -33,7 +33,7 @@ class OpenlaraGenerator(Generator):
 
         # Command line arguments
         commandArray = [recalboxFiles.recalboxBins[system.Emulator],
-            "-d", "\"" + romName + "\""]
+            "-d", "\"" + romName + "\"", "-f"]
 
         # Add extra arguments
         if system.HasArgs: commandArray.extend(system.Args)

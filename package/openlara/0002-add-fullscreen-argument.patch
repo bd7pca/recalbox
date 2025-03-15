@@ -1,0 +1,65 @@
+From efe17c6935840a903e02b65b3ee915f8250f850f Mon Sep 17 00:00:00 2001
+From: Pit64 <yrigaud@icloud.com>
+Date: Sat, 15 Mar 2025 11:05:05 +0100
+Subject: [PATCH] add fullscreen argument
+
+---
+ src/platform/sdl2/main.cpp | 18 +++++++++++-------
+ 1 file changed, 11 insertions(+), 7 deletions(-)
+
+diff --git a/src/platform/sdl2/main.cpp b/src/platform/sdl2/main.cpp
+index 6e719ab..06eeb80 100644
+--- a/src/platform/sdl2/main.cpp
++++ b/src/platform/sdl2/main.cpp
+@@ -489,6 +489,7 @@ void print_help(int argc, char **argv) {
+            argc ? argv[0] : "OpenLara");
+     puts("-d [DIRECTORY]  directory where data files are");
+     puts("-l [FILE]       load a specific level file");
++    puts("-f              launch in fullscreen mode");
+     puts("-h              print this help");
+ }
+ 
+@@ -498,17 +499,20 @@ int main(int argc, char **argv) {
+     char *lvlName = nullptr;
+ 
+     int option;
+-    while ((option = getopt(argc, argv, "hl:d:")) != -1) {
++    while ((option = getopt(argc, argv, "hfl:d:")) != -1) {
+         switch(option) {
+             case 'h':
+                 print_help(argc, argv);
+                 return 0;
+             case 'l':
+-               lvlName = optarg;
+-               break;
++                lvlName = optarg;
++                break;
+             case 'd':
+-               strncpy(contentDir, optarg, 254);
+-               break;
++                strncpy(contentDir, optarg, 254);
++                break;
++            case 'f':
++                fullscreen = true;
++                break;
+             case ':':
+                 printf("option %c needs a value\n", optopt);
+                 print_help(argc, argv);
+@@ -546,12 +550,12 @@ int main(int argc, char **argv) {
+     SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 24);
+     SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
+ 
+-    /* In GLES, start in fullscreen mode using the vide mode currently in use. */
++    /* In GLES, start in fullscreen mode using the video mode currently in use. */
+     sdl_window = SDL_CreateWindow(WND_TITLE, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
+ #ifdef _GAPI_GLES
+         sdl_displaymode.w, sdl_displaymode.h, SDL_WINDOW_OPENGL | SDL_WINDOW_SHOWN | SDL_WINDOW_FULLSCREEN_DESKTOP
+ #else
+-        WIN_W, WIN_H, SDL_WINDOW_OPENGL | SDL_WINDOW_SHOWN
++        WIN_W, WIN_H, SDL_WINDOW_OPENGL | SDL_WINDOW_SHOWN | (fullscreen ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0)
+ #endif
+     ); 
+  
+-- 
+2.49.0
+
