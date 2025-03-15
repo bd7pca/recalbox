@@ -87,7 +87,7 @@ void MenuProvider::DeserializeMenus(const Path& menuPath)
     #if defined(BETA) || defined(DEBUG)
     if (!DeserializeXml(betaPath))
     #endif
-      if (DeserializeXml(Path(":/menu.xml")))
+      if (!DeserializeXml(Path(":/menu.xml")))
       { LOG(LogFatal) << "[MenuProvider] Failed to load a valid menu definition file !"; }
 
   // Post-processing
