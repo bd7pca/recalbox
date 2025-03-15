@@ -194,8 +194,6 @@ import OverlayMessage from 'components/ui-kit/OverlayMessage.vue';
 import { storeToRefs } from 'pinia';
 import { useEmulationstationStore } from 'stores/configuration/emulationstation';
 import { useServerStore } from 'stores/server';
-import { useSystemsStore } from 'stores/systems';
-import { CurrentSystemMetaDataColors } from 'stores/types/emulationstation';
 import { Actions } from 'stores/types/mqtt';
 import { useRouter } from 'vue-router';
 
@@ -203,13 +201,8 @@ const router = useRouter();
 
 const serverStore = useServerStore();
 const emulationStationStore = useEmulationstationStore();
-const systemsStore = useSystemsStore();
 
-const { currentState } = storeToRefs(emulationStationStore);
-const { systems } = systemsStore;
-const themeRegion = systems.systems[0]?.themeRegion ?? 'eu';
-const colors = currentState.value.currentSystem?.metaData.colors[themeRegion as keyof CurrentSystemMetaDataColors];
-
+const { currentState, emulationstation } = storeToRefs(emulationStationStore);
 serverStore.available = true;
 function redirect() {
   if (currentState.value.currentSystem?.systemId === 'imageviewer') {
