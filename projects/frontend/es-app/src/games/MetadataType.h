@@ -45,7 +45,6 @@ enum class MetadataType : unsigned int
   Ratio       = 0x10000000, //!< Screen ratio
   LastPatch   = 0x20000000, //!< Last selected patch
   TimePlayed  = 0x40000000, //!< Time played in seconds
-  TimePlayed  = 0x40000000, //!< Time played in seconds
   LightgunLuminosity = 0x80000000, //!< Lightgun luminosity booster
 };
 

@@ -372,6 +372,7 @@ bool MenuBuilder::AddCustomSubMenu(const InheritableContext& itemContext, const 
     case MenuContainerType::NetplayHost:
     case MenuContainerType::NetplayClient:
     case MenuContainerType::EmulatorSpecificSettings:
+    case MenuContainerType::PinballSettings:
       break;
     case MenuContainerType::_Error_: { LOG(LogFatal) << "[MenuBuilder] Pretty impossible to see this error :)"; }
   }
@@ -820,18 +821,11 @@ void MenuBuilder::AddItem(const InheritableContext& context, const ItemDefinitio
         AddEditor(context, item, ({ String pwd = mConf.GetNetplayPasswords(i); pwd.empty() ? DefaultPasswords::sDefaultPassword[i] : pwd; }), false, defaultGrayed, true)->MergeContext(InheritableContext(i));
       break;
     }
-    case MenuItemType::NetplayStart: { AddAction(item, "START", true, defaultGrayed); break; }
-    case MenuItemType::NetplaySelectPlayerPassword: { AddList<int>(item, mDataProvider.GetNetplayPasswords(), mConf.GetNetplayPasswordLastForPlayer(), -1, defaultGrayed); break; }
-    case MenuItemType::NetplaySelectViewerPassword: { AddList<int>(item, mDataProvider.GetNetplayPasswords(), mConf.GetNetplayPasswordLastForViewer(), -1, defaultGrayed); break; }
-    case MenuItemType::NetplayCancel: { AddAction(item, "CANCEL", false, defaultGrayed); break; }
-    case MenuItemType::NetplayJoinAsPlayer: { AddAction(item, "JOIN", true, defaultGrayed); break; }
-    case MenuItemType::NetplayJoinAsViewer: { AddAction(item, "WATCH", true, defaultGrayed); break; }
-    case MenuItemType::NetplayUsePassword: { AddList<int>(item, mDataProvider.GetNetplayPasswords(), mConf.GetNetplayPasswordClient(), -1, defaultGrayed); break; }
-    case MenuItemType::VPCabinetMode: { AddSwitch(item, mConf.GetPinballCabinet(), false); break; }
-    case MenuItemType::VPEnableBallTrail: { AddSwitch(item, mConf.GetPinballTrail(), false); break; }
-    case MenuItemType::VPBackglassScreen: { AddList<String>(item, { { _("Screen #1"), "1"}, { _("Screen#2"), "2"} }, mConf.GetPinballBackglassScreen(), "1", false); break; }
-    case MenuItemType::VPBackglassResolution: { AddList<String>(item, { {_("1920x1080"), "1920x1080" }, {_("1280x1024"), "1280x1024" } }, mConf.GetPinballBackglassResolution(), "1920x1080", false); break; }
-    case MenuItemType::VPProfile: { AddList<String>(item, { { _("light"), "1" }, { _("normal"), "2" }, { _("max"), "3" } }, mConf.GetPinballProfile(), "1", false); break; }
+    case MenuItemType::VPCabinetMode: { AddSwitch(context, item, mConf.GetPinballCabinet(), defaultGrayed); break; }
+    case MenuItemType::VPEnableBallTrail: { AddSwitch(context, item, mConf.GetPinballTrail(), defaultGrayed); break; }
+    case MenuItemType::VPBackglassScreen: { AddList<String>(context, item, { { _("Screen #1"), "1"}, { _("Screen#2"), "2"} }, mConf.GetPinballBackglassScreen(), "1", defaultGrayed); break; }
+    case MenuItemType::VPBackglassResolution: { AddList<String>(context, item, { {_("1920x1080"), "1920x1080" }, {_("1280x1024"), "1280x1024" } }, mConf.GetPinballBackglassResolution(), "1920x1080", defaultGrayed); break; }
+    case MenuItemType::VPProfile: { AddList<String>(context, item, { { _("light"), "1" }, { _("normal"), "2" }, { _("max"), "3" } }, mConf.GetPinballProfile(), "1", defaultGrayed); break; }
     case MenuItemType::NetplayStart: { AddAction(context, item, true, defaultGrayed); break; }
     case MenuItemType::NetplaySelectPlayerPassword: { AddList<int>(context, item, mDataProvider.GetNetplayPasswords(), mConf.GetNetplayPasswordLastForPlayer(), -1, defaultGrayed); break; }
     case MenuItemType::NetplaySelectViewerPassword: { AddList<int>(context, item, mDataProvider.GetNetplayPasswords(), mConf.GetNetplayPasswordLastForViewer(), -1, defaultGrayed); break; }
@@ -851,7 +845,7 @@ void MenuBuilder::AddItem(const InheritableContext& context, const ItemDefinitio
             AddAction(context, item, true, defaultGrayed, true);
       break;
     }
-    case MenuItemType::LightgunsBoostLuminosity: { AddSlider(item, 0.f, 3.f, 1.f, 0.f,  (float)mConf.GetGlobalLightgunLuminosity(), "", defaultGrayed); break; }
+    case MenuItemType::LightgunsBoostLuminosity: { AddSlider(context, item, 0.f, 3.f, 1.f, 0.f,  (float)mConf.GetGlobalLightgunLuminosity(), "", defaultGrayed); break; }
     case MenuItemType::_Settings_:
     case MenuItemType::_Error_:
     default: { LOG(LogFatal) << "[MenuProvider] Cannot create menu item: " << MenuConverters::ItemToString(item.Type()); break; }
