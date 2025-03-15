@@ -20,7 +20,7 @@ ARGON40CASE_FONTS = font8x6.bin font16x12.bin font32x24.bin font64x48.bin font16
 define ARGON40CASE_INSTALL_TARGET_CMDS
 	mkdir -p $(TARGET_DIR)/etc/argon
 	$(foreach script, $(ARGON40CASE_PYTHON), \
-		$(INSTALL) $(ARGON40CASE_PKGDIR)/scripts/$(script) $(TARGET_DIR)/etc/argon/ \
+		$(INSTALL) $(ARGON40CASE_PKGDIR)/scripts/$(script) $(TARGET_DIR)/etc/argon/ && \
 		chmod +x $(TARGET_DIR)/etc/argon/$(script)
 	)
 
