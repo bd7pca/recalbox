@@ -62,7 +62,7 @@ menu "Recalbox"
     endmenu
     menu "Utilities"
       comment "Utilities"
-      source "$BR2_EXTERNAL_RECALBOX_PATH/package/recalbox-fbv/Config.in"
+      source "$BR2_EXTERNAL_RECALBOX_PATH/package/utilities/recalbox-fbv/Config.in"
     endmenu
   endmenu
          source "$BR2_EXTERNAL_RECALBOX_PATH/package/evwait/Config.in"
