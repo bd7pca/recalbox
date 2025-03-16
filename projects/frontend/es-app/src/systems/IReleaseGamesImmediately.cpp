@@ -5,3 +5,4 @@
 #include "IReleaseGamesImmediately.h"
 
 Array<IReleaseGamesImmediately*> IReleaseGamesImmediately::sRegisteredInterfaces;
+Mutex IReleaseGamesImmediately::sGuardian;

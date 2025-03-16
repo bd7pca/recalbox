@@ -7,14 +7,24 @@
 class SystemData;
 
 #include <utils/storage/Array.h>
+#include "utils/os/system/Mutex.h"
 
 class IReleaseGamesImmediately
 {
   public:
     //! Default constructor
-    IReleaseGamesImmediately() { if (!sRegisteredInterfaces.Contains(this)) sRegisteredInterfaces.Add(this); }
+    IReleaseGamesImmediately()
+    {
+      Mutex::AutoLock locker(sGuardian);
+      if (!sRegisteredInterfaces.Contains(this))
+        sRegisteredInterfaces.Add(this);
+    }
     //! Default destructor
-    virtual ~IReleaseGamesImmediately() { sRegisteredInterfaces.Remove(this); }
+    virtual ~IReleaseGamesImmediately()
+    {
+      Mutex::AutoLock locker(sGuardian);
+      sRegisteredInterfaces.Remove(this);
+    }
 
     /*!
      * @brief Implementation must release immediately all FileData* structures and all derivatives
@@ -36,4 +46,6 @@ class IReleaseGamesImmediately
   private:
     //! Registered listeners
     static Array<IReleaseGamesImmediately*> sRegisteredInterfaces;
+    //! Guardian
+    static Mutex sGuardian;
 };
