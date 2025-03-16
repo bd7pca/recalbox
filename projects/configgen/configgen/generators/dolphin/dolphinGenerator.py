@@ -179,7 +179,7 @@ class DolphinGenerator(Generator):
         resolution = ResolutionParser(system.VideoMode)
         if resolution.isSet and resolution.selfProcess:
             dolphinSettings.setString(self.SECTION_DISPLAY, "FullscreenResolution", resolution.string)
-            dolphinSettings.setBool(self.SECTION_ANALYTICS, "Fullscreen", True)
+            dolphinSettings.setBool(self.SECTION_DISPLAY, "Fullscreen", True)
         # Logging
         dolphinSettings.setBool(self.SECTION_DSP, "CaptureLog", args.verbose)
         # Force audio backend on Pulse Audio
