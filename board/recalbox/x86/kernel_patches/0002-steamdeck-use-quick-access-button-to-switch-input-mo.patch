@@ -1,7 +1,7 @@
-From a76251f7af25341d657d4f1967f7a448c8fe06ae Mon Sep 17 00:00:00 2001
+From e04ef6cb00e5df3959b6a52cae1254be315ff91f Mon Sep 17 00:00:00 2001
 From: David Barbion <davidb@230ruedubac.fr>
 Date: Tue, 11 Mar 2025 09:07:01 +0100
-Subject: [PATCH 2/3] steamdeck use quick access button to switch input mode
+Subject: [PATCH 2/4] steamdeck use quick access button to switch input mode
 
 ---
  drivers/hid/hid-steam.c | 4 ++--
