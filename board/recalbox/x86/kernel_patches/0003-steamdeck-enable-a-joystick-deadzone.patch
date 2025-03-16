@@ -1,7 +1,7 @@
-From db9a1731637b07fb419ef1c7fff429074de6a216 Mon Sep 17 00:00:00 2001
+From 46cbfe1da12d6f6e1f5e5ffd4eca15a18dfa541a Mon Sep 17 00:00:00 2001
 From: David Barbion <davidb@230ruedubac.fr>
 Date: Tue, 11 Mar 2025 09:07:29 +0100
-Subject: [PATCH 3/3] steamdeck enable a joystick deadzone
+Subject: [PATCH 3/4] steamdeck enable a joystick deadzone
 
 ---
  drivers/hid/hid-steam.c | 23 +++++++++++++++++++----
