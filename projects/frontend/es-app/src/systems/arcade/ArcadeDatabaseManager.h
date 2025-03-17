@@ -22,7 +22,7 @@ class ArcadeDatabaseManager : public IReleaseGamesImmediately
     explicit ArcadeDatabaseManager(SystemData& parentSystem);
 
     // Destructor
-    ~ArcadeDatabaseManager();
+    ~ArcadeDatabaseManager() override;
 
     /*!
      * @brief Load all arcade database

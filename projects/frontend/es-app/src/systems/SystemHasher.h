@@ -72,5 +72,5 @@ class SystemHasher : private Thread
     /*!
      * @brief Implementation must release immediately all FileData* structures and all derivatives
      */
-    void ReleaseGamesImmediatelyBelongingTo(SystemData* system) final;
+    void ReleaseGamesImmediatelyBelongingTo(SystemData* system) final { ReleaseAllGamesImmediately(); }
 };

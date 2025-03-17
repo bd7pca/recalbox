@@ -117,19 +117,3 @@ void SystemHasher::ReleaseAllGamesImmediately()
   // End aborption
   mAbort = false;
 }
-
-void SystemHasher::ReleaseGamesImmediatelyBelongingTo(SystemData* system)
-{
-  // Start aborption - regadgless of what system we are curently hashing
-  mAbort = true;
-  // Wait for hashing to terminate
-  mHashLocker.Lock();
-  mHashLocker.UnLock();
-  // Trash system from the queue
-  mLocker.Lock();
-  mQueue.Pop(system);
-  mLocker.UnLock();
-  // End aborption
-  mAbort = false;
-}
-
