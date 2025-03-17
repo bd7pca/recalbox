@@ -15,6 +15,8 @@ MenuModalRefreshGamelist::MenuModalRefreshGamelist(WindowManager& window, System
   , mSystems(systems)
   , mTotalAdded(0)
   , mTotalRemoved(0)
+  , mCurrentAdded(0)
+  , mCurrentRemoved(0)
 {
 }
 
@@ -26,8 +28,8 @@ bool MenuModalRefreshGamelist::TaskExecute(const SystemArray& systems)
   for(int i = mSystems.Count(); --i >= 0; )
     if (mSystems[i]->IsVirtual())
       mSystems.Delete(i);
-  if (systems.Count() == 1) mSystemManager.ReleaseAllGamesFrom(systems.First());
-  else mSystemManager.ReleaseAllGames();
+  if (systems.Count() == 1) mSystemManager.RequestExclusiveGameAccess(systems.First());
+  else mSystemManager.RequestExclusiveGameAccess();
 
   // Rescan disk, looking for new games
   for(SystemData* system : systems)
@@ -39,6 +41,11 @@ bool MenuModalRefreshGamelist::TaskExecute(const SystemArray& systems)
 void MenuModalRefreshGamelist::TaskComplete(const bool& result)
 {
   (void)result;
+
+  // Finalize
+  if (mSystems.Count() == 1) mSystemManager.EndOfExclusiveGameAccess(mSystems.First());
+  else mSystemManager.EndOfExclusiveGameAccess();
+
   // After work, refresh all lists by faking a Top filter refresh
   (void)mSystemManager.UpdatedTopLevelFilter();
 

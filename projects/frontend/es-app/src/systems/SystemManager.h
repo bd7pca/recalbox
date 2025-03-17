@@ -536,6 +536,7 @@ class SystemManager : private INoCopy // No copy allowed
      */
     explicit SystemManager(IRomFolderChangeNotification& interface, HashSet<String>& watcherIgnoredFiles)
       : mMountPointMonitoring(this)
+      , mHasher(*this)
       , mFastSearchCacheHash(0)
       , mProgressInterface(nullptr)
       , mLoadingPhaseInterface(nullptr)
@@ -554,7 +555,26 @@ class SystemManager : private INoCopy // No copy allowed
     /*!
      * @brief Release all FileData* structure immediately
      */
-    void ReleaseAllGames();
+    void RequestExclusiveGameAccess();
+
+    /*!
+     * @brief Release all FileData* structures belonging to one of the given systems immediately
+     * @param systems System
+     */
+    void RequestExclusiveGameAccess(SystemData* system);
+
+    /*!
+     * @brief End of exclusive access on game structure
+     * subscribers may restart their work
+     */
+    void EndOfExclusiveGameAccess();
+
+    /*!
+     * @brief End of exclusive access on game structure in the given system
+     * subscribers may restart their work
+     * @param systems System
+     */
+    void EndOfExclusiveGameAccess(SystemData* system);
 
     /*!
      * @brief Rescan all games on all available storages
@@ -563,12 +583,6 @@ class SystemManager : private INoCopy // No copy allowed
      * @param scanInterface Scan interface for notification
      */
     void RescanSystem(SystemData* system, ISystemScan* scanInterface);
-
-    /*!
-     * @brief Release all FileData* structures belonging to one of the given systems immediately
-     * @param systems System list
-     */
-    void ReleaseAllGamesFrom(SystemData* system);
 
     //! Access Mount monitor
     MountMonitor& GetMountMonitor() { return mMountPointMonitoring; }

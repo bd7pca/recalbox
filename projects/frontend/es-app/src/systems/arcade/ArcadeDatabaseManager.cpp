@@ -393,7 +393,13 @@ void ArcadeDatabaseManager::ReleaseGamesImmediatelyBelongingTo(SystemData* syste
             mDatabases.erase(key);
           }
     }
+  mReady = false;
 }
 
+void ArcadeDatabaseManager::EnfOfExclusiveGameProcessBelongingTo(SystemData* system)
+{
+  if (&mSystem == system || system == nullptr)
+    LoadDatabases();
+}
 
 

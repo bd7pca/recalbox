@@ -199,4 +199,14 @@ class ArcadeDatabaseManager : public IReleaseGamesImmediately
      * @brief Implementation must release immediately all FileData* structures and all derivatives
      */
     void ReleaseGamesImmediatelyBelongingTo(SystemData* system) final;
+
+    /*!
+     * @brief Implementation may restart game process from all systems
+     */
+    void EnfOfExclusiveGameProcess() final { EnfOfExclusiveGameProcessBelongingTo(nullptr); }
+
+    /*!
+     * @brief Implementation may restart game process from the given system
+     */
+    void EnfOfExclusiveGameProcessBelongingTo(SystemData* system) final;
 };

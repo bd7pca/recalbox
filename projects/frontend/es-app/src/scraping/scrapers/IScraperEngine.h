@@ -118,4 +118,14 @@ class IScraperEngine : private INoCopy
      * @brief Implementation must release immediately all FileData* structures and all derivatives
      */
     void ReleaseGamesImmediatelyBelongingTo(SystemData* system) final { (void)system; ReleaseAllGamesImmediately(); }
+
+    /*!
+     * @brief Implementation may restart game process from all systems
+     */
+    void EnfOfExclusiveGameProcess() final {};
+
+    /*!
+     * @brief Implementation may restart game process from the given system
+     */
+    void EnfOfExclusiveGameProcessBelongingTo(SystemData* system) final { (void)system; }
 };

@@ -3,9 +3,11 @@
 //
 
 #include "SystemHasher.h"
+#include "SystemManager.h"
 
-SystemHasher::SystemHasher()
-  : mAbort(false)
+SystemHasher::SystemHasher(SystemManager& systemManager)
+  : mSystemManager(systemManager)
+  , mAbort(false)
 {
   Thread::Start("Hasher");
 }
@@ -116,4 +118,10 @@ void SystemHasher::ReleaseAllGamesImmediately()
   mLocker.UnLock();
   // End aborption
   mAbort = false;
+}
+
+void SystemHasher::EnfOfExclusiveGameProcess()
+{
+  for(SystemData* system : mSystemManager.VisibleSystemList())
+    Push(system);
 }

@@ -36,6 +36,16 @@ class IReleaseGamesImmediately
      */
     virtual void ReleaseGamesImmediatelyBelongingTo(SystemData* system) = 0;
 
+    /*!
+     * @brief Implementation may restart game process from all systems
+     */
+    virtual void EnfOfExclusiveGameProcess() = 0;
+
+    /*!
+     * @brief Implementation may restart game process from the given system
+     */
+    virtual void EnfOfExclusiveGameProcessBelongingTo(SystemData* system) = 0;
+
     /*
      * Get registered interfaces
      */

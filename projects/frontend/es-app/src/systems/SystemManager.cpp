@@ -1955,14 +1955,26 @@ bool SystemManager::HasVisibleTateGame() const
   return false;
 }
 
-void SystemManager::ReleaseAllGamesFrom(SystemData* system)
+void SystemManager::RequestExclusiveGameAccess(SystemData* system)
 {
   for(IReleaseGamesImmediately* holder : IReleaseGamesImmediately::RegisteredInterfaces())
     holder->ReleaseGamesImmediatelyBelongingTo(system);
 }
 
-void SystemManager::ReleaseAllGames()
+void SystemManager::RequestExclusiveGameAccess()
 {
   for(IReleaseGamesImmediately* holder : IReleaseGamesImmediately::RegisteredInterfaces())
     holder->ReleaseAllGamesImmediately();
+}
+
+void SystemManager::EndOfExclusiveGameAccess(SystemData* system)
+{
+  for(IReleaseGamesImmediately* holder : IReleaseGamesImmediately::RegisteredInterfaces())
+    holder->EnfOfExclusiveGameProcessBelongingTo(system);
+}
+
+void SystemManager::EndOfExclusiveGameAccess()
+{
+  for(IReleaseGamesImmediately* holder : IReleaseGamesImmediately::RegisteredInterfaces())
+    holder->EnfOfExclusiveGameProcess();
 }
