@@ -560,8 +560,8 @@ void MenuProvider::SettingChanged(const ItemDefinition::SettingDefinition& setti
     }
     case ItemDefinition::FileType::SimpleIni:
     {
-      IniFile f(setting.mTargetFile, "Writing setting", true, false);
-      f.SetString(setting.mKey, finalValue).Save();
+      SectionFile f(setting.mTargetFile, true);
+      f.SetAsString(setting.mKey, finalValue).Save();
       { LOG(LogDebug) << "[MenuProvider] Written emulator setting key/value " << setting.mKey << '/' << finalValue << " into file " << setting.mTargetFile; }
       break;
     }
