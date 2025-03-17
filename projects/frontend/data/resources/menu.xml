@@ -420,8 +420,8 @@
 		<item id="ShowFavoriteFirst" caption="FAVORITES FIRST" grayedif="system.isfavorites or system.isarcade" help="Display favorites at the top of gamelists." grayedHelp="Favorites are always fist in the Favorite system!" />
 		<item id="UpdateGamelists" caption="UPDATE GAMES LISTS" caption2="UPDATE!" grayedif="system.isvirtual" help="Updates the gamelists, if you added games since the last boot." grayedHelp="Virtual systems cannot be updated. Update real systems instead." />
        	<menuref id="AdvancedSingleEmulatorOptions" caption="Advanced system settings" help="Set advanced settings for system {SYSTEM.NAME}" />
-		<menuref id="Main" if="!nomenu" />
-		<menuref id="Quit" if="!nomenu" />
+		<menuref id="Main" if="!menu.nomenu" />
+		<menuref id="Quit" if="!menu.nomenu" />
 	</menu>
 	<!--
 		GAME DELETE OPTIONS
