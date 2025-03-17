@@ -18,34 +18,32 @@ const wchar_t* const GuiArcadeVirtualKeyboard::sWheels[sWheelCount] =
 };
 
 GuiArcadeVirtualKeyboard::GuiArcadeVirtualKeyboard(WindowManager& window, const String& title, const String& initValue,
-                                                   IGuiArcadeVirtualKeyboardInterface* okCallback)
-  : Gui(window),
-    mSavedAngles(),
-    mTitle(title),
-    mCurrentWheel(),
-    mPreviousWheel(),
-    mWheelDimmingColor(0),
-    mWheelDimming(false),
-    mShown(false),
-    mCursor(0),
-    mSelectionLength(0),
-    mOffsetInPixel(0),
-    mCursorOn(false),
-    mCursorFast(false),
-    mCursorDirection(Direction::None),
-    mCursorTimerMs(0),
-    mWheelChangeAnimation(0),
-    mCharChangeAnimation(0),
-    mOuterEditor(),
-    mInnerEditor(),
-    mMoveDirection(Direction::None),
-    mMoveFast(false),
-    mMoveOn(false),
-    mValidateCallback(okCallback),
-    mWheelFont(Font::get(GetFontSize(sWheelFontRatio), Path(":/vk.ttf"))),
-    mTitleFont(Font::get(GetFontSize(sTitleFontRatio), Path(":/ubuntu_condensed.ttf"))),
-    mTextFont(Font::get(GetFontSize(sTextFontRatio), Path(":/ubuntu_condensed.ttf"))),
-    mSelectedChar(TextureResource::get(Path(":/plaincircle30.png"), false, true, true))
+                                                   IVirtualKeyboardInterface* okCallback)
+  : Gui(window)
+  , mSavedAngles()
+  , mTitle(title)
+  , mWheelDimmingColor(0)
+  , mWheelDimming(false)
+  , mShown(false)
+  , mCursor(0)
+  , mSelectionLength(0)
+  , mOffsetInPixel(0)
+  , mCursorOn(false)
+  , mCursorFast(false)
+  , mCursorDirection(Direction::None)
+  , mCursorTimerMs(0)
+  , mWheelChangeAnimation(0)
+  , mCharChangeAnimation(0)
+  , mOuterEditor()
+  , mInnerEditor()
+  , mMoveDirection(Direction::None)
+  , mMoveFast(false)
+  , mMoveOn(false)
+  , mValidateCallback(okCallback)
+  , mWheelFont(Font::get(GetFontSize(sWheelFontRatio), Path(":/vk.ttf")))
+  , mTitleFont(Font::get(GetFontSize(sTitleFontRatio), Path(":/ubuntu_condensed.ttf")))
+  , mTextFont(Font::get(GetFontSize(sTextFontRatio), Path(":/ubuntu_condensed.ttf")))
+  , mSelectedChar(TextureResource::get(Path(":/plaincircle30.png"), false, true, true))
 {
   ChangeWheel(0);
 
@@ -173,9 +171,9 @@ bool GuiArcadeVirtualKeyboard::ProcessInput(const InputCompactEvent& event)
     {
       case SDLK_BACKSPACE: if (released) Backspace(); break;
       case SDLK_DELETE: if (released) Delete(); break;
+      case SDLK_ESCAPE:
       case SDLK_RETURN:
       case SDLK_RETURN2: if (released) ValidateEditor(); break;
-      case SDLK_ESCAPE: if (released) CancelEditor(); break;
       case SDLK_LEFT: ChangeCursor(true, false, !released); break;
       case SDLK_RIGHT: ChangeCursor(false, false, !released); break;
     }
@@ -200,8 +198,7 @@ bool GuiArcadeVirtualKeyboard::ProcessInput(const InputCompactEvent& event)
     else if (event.J2Right()) ChangeCursor(false, true, event.J2RightPressed());
     // Edit
     else if (event.ValidReleased()) AddCharacter(GetSelectedCharacter());
-    else if (event.CancelReleased()) CancelEditor();
-    else if (event.StartReleased()) ValidateEditor();
+    else if (event.CancelReleased() || event.StartReleased()) ValidateEditor();
     else if (event.YPressed()) Backspace();
     else if (event.XPressed()) Delete();
   }
@@ -233,29 +230,18 @@ void GuiArcadeVirtualKeyboard::AddCharacter(unsigned int unicode)
   ResetCursorBlink();
 
   if (mValidateCallback != nullptr)
-    mValidateCallback->ArcadeVirtualKeyboardTextChange(*this, String::JoinUnicodes(mText));
-}
-
-void GuiArcadeVirtualKeyboard::CancelEditor()
-{
-  if (mValidateCallback != nullptr)
-    mValidateCallback->ArcadeVirtualKeyboardCanceled(*this);
-
-  Close();
-
-  if (mValidateCallback != nullptr)
-    mValidateCallback->ArcadeVirtualKeyboardHide(*this);
+    mValidateCallback->VirtualKeyboardTextChange(*this, String::JoinUnicodes(mText));
 }
 
 void GuiArcadeVirtualKeyboard::ValidateEditor()
 {
   if (mValidateCallback != nullptr)
-    mValidateCallback->ArcadeVirtualKeyboardValidated(*this, String::JoinUnicodes(mText));
+    mValidateCallback->VirtualKeyboardValidated(*this, String::JoinUnicodes(mText));
 
   Close();
 
   if (mValidateCallback != nullptr)
-    mValidateCallback->ArcadeVirtualKeyboardHide(*this);
+    mValidateCallback->VirtualKeyboardHide(*this);
 }
 
 void GuiArcadeVirtualKeyboard::Delete()
@@ -267,7 +253,7 @@ void GuiArcadeVirtualKeyboard::Delete()
     ResetCursorBlink();
 
     if (mValidateCallback != nullptr)
-      mValidateCallback->ArcadeVirtualKeyboardTextChange(*this, String::JoinUnicodes(mText));
+      mValidateCallback->VirtualKeyboardTextChange(*this, String::JoinUnicodes(mText));
   }
 }
 
@@ -281,7 +267,7 @@ void GuiArcadeVirtualKeyboard::Backspace()
     ResetCursorBlink();
 
     if (mValidateCallback != nullptr)
-      mValidateCallback->ArcadeVirtualKeyboardTextChange(*this, String::JoinUnicodes(mText));
+      mValidateCallback->VirtualKeyboardTextChange(*this, String::JoinUnicodes(mText));
   }
 }
 
@@ -665,7 +651,7 @@ void GuiArcadeVirtualKeyboard::Render(const Transform4x4f& parentTrans)
   if (!mShown)
   {
     if (mValidateCallback != nullptr)
-      mValidateCallback->ArcadeVirtualKeyboardShow(*this);
+      mValidateCallback->VirtualKeyboardShow(*this);
     mShown = true;
   }
 }
@@ -673,17 +659,16 @@ void GuiArcadeVirtualKeyboard::Render(const Transform4x4f& parentTrans)
 bool GuiArcadeVirtualKeyboard::CollectHelpItems(Help& help)
 {
   help.Clear()
-      .Set(Help::Valid(), _("SELECT"))
-      .Set(HelpType::Start, _("VALIDATE"))
-      .Set(Help::Cancel(), _("CANCEL"))
+      .Set(Help::Valid(), _("ADD CHARACTER"))
+      .Set(Help::Cancel(), _("CLOSE"))
       .Set(HelpType::X, _("DELETE"))
       .Set(HelpType::Y, _("BACKSPACE"))
       .Set(HelpType::LR, _("MOVE CURSOR"))
       .Set(HelpType::L2R2, _("FAST WHEEL"))
       .Set(HelpType::UpDown, _("CHANGE CHARSET"))
       .Set(HelpType::LeftRight, _("MOVE WHEEL"))
-      //.Set(HelpType::Joy1LeftRight, _("FAST WHEEL"))
-      .Set(HelpType::Joy2LeftRight, _("FAST CURSOR"));
+      /*.Set(HelpType::Joy1LeftRight, _("FAST WHEEL"))
+      .Set(HelpType::Joy2LeftRight, _("FAST CURSOR"))*/;
   return true;
 }
 

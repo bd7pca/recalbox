@@ -4,10 +4,11 @@
 #include <resources/Font.h>
 #include <resources/TextureResource.h>
 #include <utils/datetime/DateTime.h>
-#include <guis/IGuiArcadeVirtualKeyboardInterface.h>
+#include <guis/IVirtualKeyboardInterface.h>
 #include <Renderer.h>
 
 class GuiArcadeVirtualKeyboard : public Gui
+                               , public IVirtualKeyboardBase
 {
   private:
     //! Wheel information holder
@@ -158,7 +159,7 @@ class GuiArcadeVirtualKeyboard : public Gui
     bool mMoveOn;
 
     //! Validation callback
-    IGuiArcadeVirtualKeyboardInterface* mValidateCallback;
+    IVirtualKeyboardInterface* mValidateCallback;
 
     /*
      * UI Components
@@ -322,11 +323,6 @@ class GuiArcadeVirtualKeyboard : public Gui
     void AddCharacter(unsigned int unicode);
 
     /*!
-     * @brief Cancel the editor
-     */
-    void CancelEditor();
-
-    /*!
      * @brief Validate the editor
      */
     void ValidateEditor();
@@ -405,7 +401,7 @@ class GuiArcadeVirtualKeyboard : public Gui
      * @param okCallback Callback interface
      */
     GuiArcadeVirtualKeyboard(WindowManager& window, const String& title, const String& initValue,
-                             IGuiArcadeVirtualKeyboardInterface* okCallback);
+                             IVirtualKeyboardInterface* okCallback);
 
     /*!
      * @brief Destructor

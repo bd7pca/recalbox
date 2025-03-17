@@ -1,13 +1,13 @@
 #pragma once
 
-#include <guis/IGuiArcadeVirtualKeyboardInterface.h>
+#include <guis/IVirtualKeyboardInterface.h>
 #include "components/base/Component.h"
 #include "components/NinePatchComponent.h"
 
 class Font;
 
 // Used to enter text.
-class TextEditComponent : public Component, public IGuiArcadeVirtualKeyboardInterface
+class TextEditComponent : public Component, public IVirtualKeyboardInterface
 {
 public:
 	explicit TextEditComponent(WindowManager&window);
@@ -84,16 +84,11 @@ private:
    * @brief Called when the edited text change.
    * Current text is available from the Text() method.
    */
-    void ArcadeVirtualKeyboardTextChange(GuiArcadeVirtualKeyboard& vk, const String& text) override;
+    void VirtualKeyboardTextChange(IVirtualKeyboardBase& vk, const String& text) override;
 
     /*!
      * @brief Called when the edited text is validated (Enter or Start)
      * Current text is available from the Text() method.
      */
-    void ArcadeVirtualKeyboardValidated(GuiArcadeVirtualKeyboard& vk, const String& text) override;
-
-    /*!
-     * @brief Called when the edited text is cancelled.
-     */
-    void ArcadeVirtualKeyboardCanceled(GuiArcadeVirtualKeyboard& vk) override;
+    void VirtualKeyboardValidated(IVirtualKeyboardBase& vk, const String& text) override;
 };
