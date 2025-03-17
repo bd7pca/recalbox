@@ -836,13 +836,13 @@ void MenuBuilder::AddItem(const InheritableContext& context, const ItemDefinitio
     case MenuItemType::DownloadGamePack:
     {
       // From a menu w/ global system context, add only once system
-      if (Context().HasSystem())
+      if (context.HasSystem())
         AddAction(context, item, true, defaultGrayed, false);
       // Otherwise, add every single system with a downloader
       else
         for(SystemData* system : mProvider.SystemManager().AllSystems())
           if (system->Descriptor().HasDownloader())
-            AddAction(context, item, true, defaultGrayed, true);
+            AddAction(InheritableContext(context).Merge(InheritableContext(system)), item, true, defaultGrayed, true);
       break;
     }
     case MenuItemType::LightgunsBoostLuminosity: { AddSlider(context, item, 0.f, 3.f, 1.f, 0.f,  (float)mConf.GetGlobalLightgunLuminosity(), "", defaultGrayed); break; }
