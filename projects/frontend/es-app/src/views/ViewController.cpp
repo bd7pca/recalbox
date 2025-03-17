@@ -505,7 +505,7 @@ bool ViewController::CheckExtensions(const EmulatorData& emulator)
         return true;
       }
     }
-    if (ext == ".zip")
+    else if (ext == ".zip")
     {
       ext.Insert(0, ' ').Append(' ');
       String extensions(' '); extensions.Append(emulator.CoreInfo().Extensions()).Append(' ');
