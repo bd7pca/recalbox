@@ -4,6 +4,19 @@ This file will be processed and will be distributed with Recalbox Releases.
 The text, located between the first `## Version XXX` and the second one, will appear
 as release notes for end user on a Recalbox upgrade.
 
+## Version 10.0-alpha-18.2
+- Dolphin toujours en fullscreen
+- Erreur de noms dans les download de contenus et dans l'affichages des devices (variables non remplacées) (GohanSenior)
+- Correction du check d'extension avec les ports (GohanSenior)
+- Correction d'un crash possible au lancement d'une MAJ de gamelist (Bounitos)
+- Correction des menus Main & Quit qui apparaissaient même en nomenu
+- Correction des settings emulateurs pas toujours appliqués
+- Correction des settings HatariB
+- Correction des systèmes arcades qui disparaissaient après une MAJ de leur gamelist
+
+## Version 10.0-alpha-18.1
+- Crash aléatoire au boot d'ES corrigé
+
 ## Version 10.0-alpha-18
 - Ajouts de settings émulateurs dans ES pour:
   - libretro-HatariB (AtariST) - depuis les beta 17
