@@ -409,7 +409,7 @@ void MenuBuilder::AddSetting(const InheritableContext& itemContext, const ItemDe
       }
       case ItemDefinition::FileType::SimpleIni:
       {
-        IniFile f(item.SettingTargetFile(), "MenuBuilder", true, false);
+        SectionFile f(item.SettingTargetFile(), true);
         value = f.AsString(item.SettingKey());
         break;
       }

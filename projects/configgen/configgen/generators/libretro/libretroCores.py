@@ -119,6 +119,7 @@ class LibretroCores:
 
     def configureAtariSTNew(self, coreSettings: keyValueSettings):
         # Machine list as defined in HatariB core
+        MACHINE_UNKNOWN = -1
         MACHINE_ST = 0
         MACHINE_MEGA_ST = 1
         MACHINE_STE = 2
@@ -150,14 +151,17 @@ class LibretroCores:
             "falcon": MACHINE_FALCON,
             "atari-falcon": MACHINE_FALCON,
         }
-        defaultMachine: int = MACHINE_ST
+        defaultMachine: int = MACHINE_UNKNOWN
         romLower: str = self.rom.lower()
         for key in machines:
             if key in romLower:
                 defaultMachine: int = machines[key]
                 break
-        coreSettings.setInt("hatarib_machine", defaultMachine)
-        print("MACHINE: {}".format(defaultMachine))
+        if not defaultMachine == MACHINE_UNKNOWN:
+            coreSettings.setInt("hatarib_machine", defaultMachine)
+            print("MACHINE: {}".format(defaultMachine))
+        else:
+            defaultMachine = coreSettings.getInt("hatarib_machine", MACHINE_ST)
 
         # Select bios
         subdir: str = "atarist"
@@ -182,6 +186,7 @@ class LibretroCores:
 
     def configureAtariST(self, _):
         # MAchines as defined in old Hatari core
+        MACHINE_UNKNOWN = -1
         MACHINE_ST = 0
         MACHINE_STE = 1
         MACHINE_TT = 2
@@ -215,14 +220,15 @@ class LibretroCores:
             "falcon": MACHINE_FALCON,
             "atari-falcon": MACHINE_FALCON,
         }
-        defaultMachine: int = MACHINE_ST
+        defaultMachine: int = MACHINE_UNKNOWN
         romLower: str = self.rom.lower()
         for key in machines:
             if key in romLower:
                 defaultMachine: int = machines[key]
                 break
-        print("MACHINE: {}".format(defaultMachine))
-        atariStSettings.setString("System", "nMachineType", str(defaultMachine))
+        if not defaultMachine == MACHINE_UNKNOWN:
+            print("MACHINE: {}".format(defaultMachine))
+            atariStSettings.setString("System", "nMachineType", str(defaultMachine))
 
         # Select bios
         import os

@@ -104,6 +104,7 @@ class HatariGenerator(Generator):
     @staticmethod
     def SetMachineAndBios(config: IniSettings, rom: str):
         # Machine list
+        MACHINE_UNKNOWN = -1
         MACHINE_ST = 0
         MACHINE_MEGA_ST = 1
         MACHINE_STE = 2
@@ -135,14 +136,17 @@ class HatariGenerator(Generator):
             "falcon": MACHINE_FALCON,
             "atari-falcon": MACHINE_FALCON,
         }
-        defaultMachine: int = MACHINE_ST
+        defaultMachine: int = MACHINE_UNKNOWN
         romLower: str = rom.lower()
         for key in machines:
             if key in romLower:
                 defaultMachine: int = machines[key]
                 break
-        config.setInt("System", "nMachineType", defaultMachine)
-        print("MACHINE: {}".format(defaultMachine))
+        if not defaultMachine == MACHINE_UNKNOWN:
+            config.setInt("System", "nMachineType", defaultMachine)
+            print("MACHINE: {}".format(defaultMachine))
+        else:
+            defaultMachine = coreSettings.getInt("hatarib_machine", MACHINE_ST)
 
         # Select bios
         subdir: str = "atarist"
