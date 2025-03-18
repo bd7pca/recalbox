@@ -34,6 +34,7 @@ float GuiInfoPopup::AddComponents(WindowManager& window, ComponentGrid& grid, fl
     case PopupType::Scraper  : iconText = "\uF1e4"; break;
     case PopupType::Bluetooth: iconText = "\uF1da"; break;
     case PopupType::None:
+    case PopupType::End:
     default: break;
   }
 
