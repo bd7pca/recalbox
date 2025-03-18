@@ -392,7 +392,7 @@
 		<item id="HighlightRegion" caption="HIGHLIGHT GAMES OF REGION..." help="Select a region to filter out games not matching the selected region." />
 		<item id="FlattenFolders" caption="FLATTEN FOLDERS" grayedif="system.isalwaysflat" help="Switch between seeing the folders structure and seeing all games in a flatten top level." grayedHelp="This system is either always flattened or cannot be flattened!" />
 		<item id="ShowOnlyFavorites" caption="SHOW ONLY FAVORITES" grayedif="system.isfavorites" help="Switch between seing or not only the favorites games. To add a game in the favorite list, select the game and toggle its state using 'Y'." grayedHelp="You can't hide favorites in the Favorite system!" />
-		<item id="FavoriteFirst" caption="FAVORITES FIRST" grayedif="system.isfavorites or system.isarcade" help="Display favorites at the top of gamelists." grayedHelp="Favorites are always fist in the Favorite system!" />
+		<item id="ShowFavoriteFirst" caption="FAVORITES FIRST" grayedif="system.isfavorites or system.isarcade" help="Display favorites at the top of gamelists." grayedHelp="Favorites are always fist in the Favorite system!" />
 		<item id="UpdateGamelists" caption="UPDATE GAMES LISTS" caption2="UPDATE!" grayedif="system.isvirtual" help="Updates the gamelists, if you added games since the last boot." grayedHelp="Virtual systems cannot be updated. Update real systems instead." />
        	<menuref id="AdvancedSingleEmulatorOptions" caption="Advanced system settings" help="Set advanced settings for system {SYSTEM.NAME}" />
 		<menuref id="Main" if="!nomenu" />

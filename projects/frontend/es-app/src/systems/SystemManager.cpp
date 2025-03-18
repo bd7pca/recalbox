@@ -383,8 +383,11 @@ void SystemManager::PopulateVirtualSystem(SystemData* system)
 
 void SystemManager::PopulateRegularSystem(SystemData* system)
 {
-  // Individual ports must always be populated
-  if (!system->MustBeShown() && !system->Descriptor().IsPort()) return;
+  // Load system?
+  if (!system->MustBeShown() &&           // Hidden system are not loaded yet
+      !system->Descriptor().IsPort() &&   // But ports are always loaded
+      !system->IsTrueArcade())            // And true arcade systems must me loaded to enable virtual systems
+    return;
 
   PortTypes port = PortTypes::None;
   if (system->Descriptor().IsPort())
@@ -535,13 +538,16 @@ void SystemManager::PopulateArcadeSystem(SystemData* systemArcade)
     FileData::StringMap doppelganger;
     bool includeNeogeo = RecalboxConf::Instance().GetCollectionArcadeNeogeo();
     for (SystemData* arcade: mAllSystems)
-      if (arcade->Descriptor().IsTrueArcade() || (includeNeogeo && arcade->Descriptor().Name() == "neogeo"))
-      {
-        candidates.Add(arcade);
-        // doppleganger must be built using file only
-        // Let the virtual system re-create all intermediate folder and destroy them properly
-        arcade->BuildDoppelgangerMap(doppelganger, false);
-      }
+      // Check the ignore flag anyway to not add systems that have been explicitely hidden
+      // MustBeShown can't be trusted in such case because of 'hide originals"
+      if (!RecalboxConf::Instance().GetSystemIgnore(*arcade))
+        if (arcade->Descriptor().IsTrueArcade() || (includeNeogeo && arcade->Descriptor().Name() == "neogeo"))
+        {
+          candidates.Add(arcade);
+          // doppleganger must be built using file only
+          // Let the virtual system re-create all intermediate folder and destroy them properly
+          arcade->BuildDoppelgangerMap(doppelganger, false);
+        }
 
     PopulateVirtualSystemWithSystem(systemArcade, candidates, doppelganger, true);
   }
