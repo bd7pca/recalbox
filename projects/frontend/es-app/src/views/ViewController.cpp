@@ -524,7 +524,7 @@ bool ViewController::CheckExtensions(const EmulatorData& emulator)
         Zip zip(mGameToLaunch->RomPath());
         bool compatible = extensions.empty(); // No extension to check == compatible
         for (int i = zip.Count(); --i >= 0;)
-          if (extensions.Contains(String(' ').Append(zip.FileName(i).Extension()).Append(' ')))
+          if (extensions.Contains(String(' ').Append(zip.FileName(i).Extension().LowerCase()).Append(' ')))
             compatible = true;
         if (!compatible)
         {
@@ -550,8 +550,8 @@ bool ViewController::CheckExtensions(const EmulatorData& emulator)
       if (!extensions.empty()) extensions.Insert(0, ' ').Append(' ');
       SevenZipInspector zip(mGameToLaunch->RomPath());
       bool compatible = extensions.empty(); // No extension to check == compatible
-      for(int i = zip.AllFiles().size(); --i >= 0;)
-        if (String extFile = String(' ').Append(zip.AllFiles()[i].Extension()).Append(' ');
+      for(int i = (int)zip.AllFiles().size(); --i >= 0;)
+        if (String extFile = String(' ').Append(zip.AllFiles()[i].Extension().LowerCase()).Append(' ');
           extensions.Contains(extFile))
           compatible = true;
       if (!compatible)
