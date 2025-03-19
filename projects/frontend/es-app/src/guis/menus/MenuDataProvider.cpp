@@ -385,12 +385,13 @@ SelectorEntry<SystemSorting>::List& MenuDataProvider::GetSystemSortingEntries()
   return list;
 }
 
-SelectorEntry<SystemData*>::List MenuDataProvider::GetHidableSystems()
+SelectorEntry<SystemData*>::List MenuDataProvider::GetSystemShown()
 {
   SelectorEntry<SystemData*>::List result;
   for(SystemData* system : mSystemManager.AllSystems())
     if (!system->IsPorts() && !system->IsVirtual())
-      result.push_back({ system->FullName(), system, mConf.GetSystemIgnore(*system) });
+      result.push_back({ system->FullName(), system, !mConf.GetSystemIgnore(*system) });
+  std::sort(result.begin(), result.end(), [](const SelectorEntry<SystemData*>& a, const SelectorEntry<SystemData*>& b) { return a.mText < b.mText; });
   return result;
 }
 
@@ -719,7 +720,8 @@ SelectorEntry<RecalboxConf::GamelistDecoration>::List MenuDataProvider::GetDecor
   list.push_back({ "Region flags", RecalboxConf::GamelistDecoration::Regions, hasFlag(decorations, RecalboxConf::GamelistDecoration::Regions) });
   list.push_back({ "Players", RecalboxConf::GamelistDecoration::Players, hasFlag(decorations, RecalboxConf::GamelistDecoration::Players) });
   list.push_back({ "Genres", RecalboxConf::GamelistDecoration::Genre, hasFlag(decorations, RecalboxConf::GamelistDecoration::Genre) });
-  list.push_back({ "Support numbers", RecalboxConf::GamelistDecoration::Support, hasFlag(decorations, RecalboxConf::GamelistDecoration::Support) });
+  list.push_back({ "Support numbers", RecalboxConf::GamelistDecoration::SupportNumber, hasFlag(decorations, RecalboxConf::GamelistDecoration::SupportNumber) });
+  list.push_back({ "Support types", RecalboxConf::GamelistDecoration::SupportType, hasFlag(decorations, RecalboxConf::GamelistDecoration::SupportType) });
   return list;
 }
 
@@ -758,9 +760,10 @@ SelectorEntry<String>::List MenuDataProvider::GetEmulatorEntries(FileData& game,
 
   String currentEmulator(game.Metadata().Emulator());
   String currentCore    (game.Metadata().Core());
-  String dummy;
+  String defaultEmulator;
+  String defaultCore;
   MenuTools::EmulatorAndCoreList eList =
-    MenuTools::ListGameEmulatorAndCore(game, dummy, dummy, currentEmulator, currentCore);
+    MenuTools::ListGameEmulatorAndCore(game, defaultEmulator, defaultCore, currentEmulator, currentCore);
   for (const MenuTools::EmulatorAndCore& emulator : eList)
   {
     list.push_back({ emulator.Displayable, emulator.Identifier });

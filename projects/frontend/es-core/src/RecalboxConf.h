@@ -99,11 +99,12 @@ class RecalboxConf: public IniFile, public StaticLifeCycleControler<RecalboxConf
 
     enum class GamelistDecoration
     {
-      None    = 0, //!< Nothing
-      Regions = 1, //!< Region flags
-      Players = 2, //!< Players
-      Genre   = 4, //!< normalized genre
-      Support = 8, //!< Support numbers
+      None          = 0, //!< Nothing
+      Regions       = 1, //!< Region flags
+      Players       = 2, //!< Players
+      Genre         = 4, //!< normalized genre
+      SupportNumber = 8, //!< Support numbers
+      SupportType   = 16,//!< Support type
     };
 
 

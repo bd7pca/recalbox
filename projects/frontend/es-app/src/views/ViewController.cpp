@@ -361,26 +361,6 @@ void ViewController::Launch(FileData* game, const GameLinkedData& data, const Ve
   LaunchCheck();
 }
 
-bool ViewController::CheckBiosBeforeLaunch(EmulatorData& emulator)
-{
-  const BiosList& biosList = BiosManager::Instance().SystemBios(mGameToLaunch->System().Name());
-  if (biosList.HasBiosKoFor(emulator.Emulator(), emulator.Core()) != 0)
-  {
-    // Build emulator name
-    String emulatorString = emulator.Emulator();
-    if (emulator.Emulator() != emulator.Core()) emulatorString.Append('/').Append(emulator.Core());
-    // Build text
-    String text = _("At least one mandatory BIOS is missing for %emulator%!\nYour game '%game%' will very likely not run at all until required BIOS are put in the expected folder.\n\nDo you want to launch the game anyway?")
-                  .Replace("%emulator%", emulatorString)
-                  .Replace("%game%", mGameToLaunch->Name());
-    // Show the dialog box
-    Gui* gui = new GuiMsgBox(mWindow, text, _("YES"), [this] { LaunchCheck(); }, _("NO"), nullptr);
-    mWindow.pushGui(gui);
-    return false;
-  }
-  return true;
-}
-
 void ViewController::FastMenuLineSelected(int menuIndex, int itemIndex)
 {
   switch((FastMenuType)menuIndex)
@@ -482,151 +462,33 @@ void ViewController::SoftPatchingSelected(const Path& path)
   LaunchCheck();
 }
 
-bool ViewController::CheckSoftPatching(const EmulatorData& emulator)
+bool ViewController::CheckBios(const EmulatorData& emulator)
 {
-  if (bool coreIsSoftpatching = mGameToLaunch->System().Descriptor().IsSoftpatching(emulator.Emulator(), emulator.Core()); coreIsSoftpatching)
-    switch(RecalboxConf::Instance().GetGlobalSoftpatching())
+  // Check bios
+  if ((mCheckFlags & LaunchCheckFlags::Bios) == 0)
+  {
+    mCheckFlags |= LaunchCheckFlags::Bios;
+    const BiosList& biosList = BiosManager::Instance().SystemBios(mGameToLaunch->System().Name());
+    if (biosList.HasBiosKoFor(emulator.Emulator(), emulator.Core()) != 0)
     {
-      case RecalboxConf::SoftPatching::Auto:
-      {
-        if (!GameFilesUtils::HasAutoPatch(mGameToLaunch))
-        {
-          Path priorityPath = GameFilesUtils::GetSubDirPriorityPatch(mGameToLaunch);
-          if (!priorityPath.IsEmpty() && priorityPath.Exists())
-            mGameLinkedData.ConfigurablePatch().SetPatchPath(priorityPath);
-        }
-        break;
-      }
-      case RecalboxConf::SoftPatching::LaunchLast:
-      {
-        Path lastPatchPath = mGameToLaunch->Metadata().LastPatch();
-
-        if (lastPatchPath.Exists())
-        {
-          mGameLinkedData.ConfigurablePatch().SetPatchPath(lastPatchPath);
-          break;
-        }
-        else if (lastPatchPath.Filename() == "original")
-        {
-          mGameLinkedData.ConfigurablePatch().SetDisabledSoftPatching(true);
-          break;
-        }
-        // if no patch are configured yet go to next SoftPatching::Select case
-        [[fallthrough]];
-      }
-      case RecalboxConf::SoftPatching::Select:
-      {
-        std::vector<Path> patches = GameFilesUtils::GetSoftPatches(mGameToLaunch);
-        if (!mGameLinkedData.ConfigurablePatch().IsConfigured() && !patches.empty())
-        {
-          //mWindow.pushGui(new MenuSoftpatchingLauncher(mWindow, *mGameToLaunch, std::move(patches), this));
-          MenuProvider::ShowMenu(MenuContainerType::SelectSoftpatch, InheritableContext(&mGameToLaunch->System(), mGameToLaunch, this));
-          return true;
-        }
-        break;
-      }
-      case RecalboxConf::SoftPatching::Disable:
-      default:
-      {
-        mGameLinkedData.ConfigurablePatch().SetDisabledSoftPatching(true);
-        break;
-      }
+      // Build emulator name
+      String emulatorString = emulator.Emulator();
+      if (emulator.Emulator() != emulator.Core()) emulatorString.Append('/').Append(emulator.Core());
+      // Build text
+      String text = _("At least one mandatory BIOS is missing for %emulator%!\nYour game '%game%' will very likely not run at all until required BIOS are put in the expected folder.\n\nDo you want to launch the game anyway?")
+        .Replace("%emulator%", emulatorString)
+        .Replace("%game%", mGameToLaunch->Name());
+      // Show the dialog box
+      Gui* gui = new GuiMsgBox(mWindow, text, _("YES"), [this] { LaunchCheck(); }, _("NO"), nullptr);
+      mWindow.pushGui(gui);
+      return true;
     }
-
-  // No soft patching
+  }
   return false;
 }
 
-void ViewController::LaunchCheck()
+bool ViewController::CheckExtensions(const EmulatorData& emulator)
 {
-  EmulatorData emulator = EmulatorManager::GetGameEmulator(*mGameToLaunch);
-  if (!emulator.IsValid())
-  {
-    { LOG(LogError) << "[ViewController] Empty emulator/core when running " << mGameToLaunch->RomPath().ToString() << '!'; }
-    return;
-  }
-
-  // Check bios
-  if ((mCheckFlags & LaunchCheckFlags::Bios) == 0)
-    if (mCheckFlags |= LaunchCheckFlags::Bios; !CheckBiosBeforeLaunch(emulator))
-      return;
-
-  // Refresh rate choice
-  if ((mCheckFlags & LaunchCheckFlags::Frequency) == 0)
-    if (mCheckFlags |= LaunchCheckFlags::Frequency; mGameLinkedData.Crt().IsRegionOrStandardConfigured())
-      if (mGameLinkedData.Crt().MustChoosePALorNTSC(mGameToLaunch->System()))
-      {
-        if (mGameToLaunch->System().Name() == "megadrive")
-          mWindow.pushGui(new FastMenuList(mWindow, this, _("Game refresh rate"), mGameToLaunch->Name(),
-                                           (int) FastMenuType::FrequenciesMulti60,
-                                           {{_("AUTO")},
-                                               {_("60Hz (US)")},
-                                               {_("60Hz (JP)")},
-                                               {_("50Hz (EU)")}}, mFrequencyLastChoiceMulti60));
-        else
-          mWindow.pushGui(new FastMenuList(mWindow, this, _("Game refresh rate"), mGameToLaunch->Name(),
-                                           (int) FastMenuType::Frequencies,
-                                           {{_("AUTO")},
-                                               {_("60Hz")},
-                                               {_("50Hz")}}, mFrequencyLastChoice));
-        return;
-      }
-
-  // CRT Resolution choice
-  if ((mCheckFlags & LaunchCheckFlags::CrtResolution) == 0)
-  {
-    if (mCheckFlags |= LaunchCheckFlags::CrtResolution; mGameLinkedData.Crt().IsForceResolutionSelectionConfigured())
-    {
-      //const bool is31kHz = Board::Instance().CrtBoard().GetHorizontalFrequency() == ICrtInterface::HorizontalFrequency::KHz31;
-      if (mGameLinkedData.Crt().MustChooseResolution(mGameToLaunch, emulator))
-      {
-        if(Board::Instance().CrtBoard().GetHorizontalFrequency() == ICrtInterface::HorizontalFrequency::KHz31)
-        {
-          mWindow.pushGui(new FastMenuList(mWindow, this, _("Game resolution"), mGameToLaunch->Name(),
-                                              (int) FastMenuType::CrtResolution,
-                                              {{"240p@120"},{"480p"}}, mResolutionLastChoice));
-        }
-        if(Board::Instance().CrtBoard().GetHorizontalFrequency() >= ICrtInterface::HorizontalFrequency::KHzMulti1531)
-        {
-          mWindow.pushGui(new FastMenuList(mWindow, this, _("Game resolution"), mGameToLaunch->Name(),
-                                              (int) FastMenuType::CrtResolution,
-                                              {{"auto"}, {"240p"}, {"480p"}}, mResolutionLastChoice));
-        }
-        if(Board::Instance().CrtBoard().GetHorizontalFrequency() == ICrtInterface::HorizontalFrequency::KHzMulti1525 ||
-           Board::Instance().CrtBoard().GetHorizontalFrequency() == ICrtInterface::HorizontalFrequency::KHz15)
-        {
-          mWindow.pushGui(new FastMenuList(mWindow, this, _("Game resolution"), mGameToLaunch->Name(),
-                                              (int) FastMenuType::CrtResolution,
-                                              {{"auto"},{"240p"}}, mResolutionLastChoice));
-        }
-        return;
-      }
-    }
-  }
-
-
-  if ((mCheckFlags & LaunchCheckFlags::SoftPatching) == 0)
-    if (mCheckFlags |= LaunchCheckFlags::SoftPatching; CheckSoftPatching(emulator))
-      return;
-
-  // SuperGameBoy choice
-  if ((mCheckFlags & LaunchCheckFlags::SuperGameboy) == 0)
-    if(mCheckFlags |= LaunchCheckFlags::SuperGameboy; mGameLinkedData.SuperGameBoy().ShouldAskForSuperGameBoy(mGameToLaunch->System()))
-    {
-      mWindow.pushGui(new FastMenuList(mWindow, this, _("GameBoy Mode"), mGameToLaunch->Name(), (int)FastMenuType::SuperGameboy,
-                                       { { "GameBoy", _("Start the game standard Game Boy mode") }, { "SuperGameBoy", _("Start the game in Super Game Boy mode") } }, mSuperGameboyLastChoice));
-      return;
-    }
-
-  // Save state slot
-  if ((mCheckFlags & LaunchCheckFlags::SaveState) == 0)
-    if (mCheckFlags |= LaunchCheckFlags::SaveState; emulator.IsLibretro() && RecalboxConf::Instance().GetGlobalShowSaveStateBeforeRun())
-      if (!GameFilesUtils::GetGameSaveStateFiles(*mGameToLaunch).empty())
-      {
-        mWindow.pushGui(new GuiSaveStates(mWindow, mSystemManager, *mGameToLaunch, this, false));
-        return;
-      }
-
   // Extension check
   if ((mCheckFlags & LaunchCheckFlags::Extension) == 0)
   {
@@ -640,10 +502,10 @@ void ViewController::LaunchCheck()
       {
         String text = (_F(_("The emulator selected to launch {0} does not support file '{1}'. Would you like to run the game anyway, even though there's a high chance it will not work?")) / mGameToLaunch->Name() / executable).ToString();
         mWindow.pushGui((new GuiMsgBox(mWindow, text, _("YES"), [this] { LaunchCheck(); }, _("NO"), nullptr))->SetDefaultButton(1));
-        return;
+        return true;
       }
     }
-    if (ext == ".zip")
+    else if (ext == ".zip")
     {
       ext.Insert(0, ' ').Append(' ');
       String extensions(' '); extensions.Append(emulator.CoreInfo().Extensions()).Append(' ');
@@ -652,21 +514,24 @@ void ViewController::LaunchCheck()
       {
         String text = (_F(_("The emulator selected to launch {0} does not support zipped files/roms. Would you like to run the game anyway, even though there's a high chance it will not work?")) / mGameToLaunch->Name()).ToString();
         mWindow.pushGui((new GuiMsgBox(mWindow, text, _("YES"), [this] { LaunchCheck(); }, _("NO"), nullptr))->SetDefaultButton(1));
-        return;
+        return true;
       }
       // Check extension in the zip itself
-      extensions.Remove(".zip").Remove(".7z").Trim();
-      if (!extensions.empty()) extensions.Insert(1, ' ').Append(' ');
-      Zip zip(mGameToLaunch->RomPath());
-      bool compatible = extensions.empty(); // No extension to check == compatible
-      for(int i = zip.Count(); --i >= 0;)
-        if (extensions.Contains(String(' ').Append(zip.FileName(i).Extension()).Append(' ')))
-          compatible = true;
-      if (!compatible)
+      if (!mGameToLaunch->System().IsArcade())
       {
-        String text = (_F(_("This zipped game does not contain any file supported by the selected emulator. Would you like to run the game anyway, even though there's a high chance it will not work?")) / mGameToLaunch->Name()).ToString();
-        mWindow.pushGui((new GuiMsgBox(mWindow, text, _("YES"), [this] { LaunchCheck(); }, _("NO"), nullptr))->SetDefaultButton(1));
-        return;
+        extensions.Remove(".zip").Remove(".7z").Trim();
+        if (!extensions.empty()) extensions.Insert(0, ' ').Append(' ');
+        Zip zip(mGameToLaunch->RomPath());
+        bool compatible = extensions.empty(); // No extension to check == compatible
+        for (int i = zip.Count(); --i >= 0;)
+          if (extensions.Contains(String(' ').Append(zip.FileName(i).Extension().LowerCase()).Append(' ')))
+            compatible = true;
+        if (!compatible)
+        {
+          String text = (_F(_("This zipped game does not contain any file supported by the selected emulator. Would you like to run the game anyway, even though there's a high chance it will not work?")) / mGameToLaunch->Name()).ToString();
+          mWindow.pushGui((new GuiMsgBox(mWindow, text, _("YES"), [this]{ LaunchCheck(); }, _("NO"), nullptr))->SetDefaultButton(1));
+          return true;
+        }
       }
     }
     else if (ext == ".7z")
@@ -678,22 +543,22 @@ void ViewController::LaunchCheck()
       {
         String text = (_F(_("The emulator selected to launch {0} does not support 7zipped files/roms. Would you like to run the game anyway, even though there's a high chance it will not work?")) / mGameToLaunch->Name()).ToString();
         mWindow.pushGui((new GuiMsgBox(mWindow, text, _("YES"), [this] { LaunchCheck(); }, _("NO"), nullptr))->SetDefaultButton(1));
-        return;
+        return true;
       }
       // Check extension in the zip itself
       extensions.Remove(".zip").Remove(".7z").Trim();
-      if (!extensions.empty()) extensions.Insert(1, ' ').Append(' ');
+      if (!extensions.empty()) extensions.Insert(0, ' ').Append(' ');
       SevenZipInspector zip(mGameToLaunch->RomPath());
       bool compatible = extensions.empty(); // No extension to check == compatible
-      for(int i = zip.AllFiles().size(); --i >= 0;)
-        if (String extFile = String(' ').Append(zip.AllFiles()[i].Extension()).Append(' ');
-            extensions.Contains(extFile))
+      for(int i = (int)zip.AllFiles().size(); --i >= 0;)
+        if (String extFile = String(' ').Append(zip.AllFiles()[i].Extension().LowerCase()).Append(' ');
+          extensions.Contains(extFile))
           compatible = true;
       if (!compatible)
       {
         String text = (_F(_("This 7zipped game does not contain any file supported by the selected emulator. Would you like to run the game anyway, even though there's a high chance it will not work?")) / mGameToLaunch->Name()).ToString();
         mWindow.pushGui((new GuiMsgBox(mWindow, text, _("YES"), [this] { LaunchCheck(); }, _("NO"), nullptr))->SetDefaultButton(1));
-        return;
+        return true;
       }
     }
     else
@@ -704,10 +569,183 @@ void ViewController::LaunchCheck()
       {
         String text = (_F(_("The emulator selected to launch {0} does not support file extension '{1}'. Would you like to run the game anyway, even though there's a high chance it will not work?")) / mGameToLaunch->Name() / ext).ToString();
         mWindow.pushGui((new GuiMsgBox(mWindow, text, _("YES"), [this] { LaunchCheck(); }, _("NO"), nullptr))->SetDefaultButton(1));
-        return;
+        return true;
       }
     }
   }
+
+  return false;
+}
+
+bool ViewController::CheckRefreshRate()
+{
+  if ((mCheckFlags & LaunchCheckFlags::Frequency) == 0)
+    if (mCheckFlags |= LaunchCheckFlags::Frequency; mGameLinkedData.Crt().IsRegionOrStandardConfigured())
+      if (mGameLinkedData.Crt().MustChoosePALorNTSC(mGameToLaunch->System()))
+      {
+        if (mGameToLaunch->System().Name() == "megadrive")
+          mWindow.pushGui(new FastMenuList(mWindow, this, _("Game refresh rate"), mGameToLaunch->Name(),
+                                           (int) FastMenuType::FrequenciesMulti60,
+                                           {{_("AUTO")},
+                                            {_("60Hz (US)")},
+                                            {_("60Hz (JP)")},
+                                            {_("50Hz (EU)")}}, mFrequencyLastChoiceMulti60));
+        else
+          mWindow.pushGui(new FastMenuList(mWindow, this, _("Game refresh rate"), mGameToLaunch->Name(),
+                                           (int) FastMenuType::Frequencies,
+                                           {{_("AUTO")},
+                                            {_("60Hz")},
+                                            {_("50Hz")}}, mFrequencyLastChoice));
+        return true;
+      }
+  return false;
+}
+
+bool ViewController::CheckCRTResolution(const EmulatorData& emulator)
+{
+  if ((mCheckFlags & LaunchCheckFlags::CrtResolution) == 0)
+  {
+    if (mCheckFlags |= LaunchCheckFlags::CrtResolution; mGameLinkedData.Crt().IsForceResolutionSelectionConfigured())
+    {
+      //const bool is31kHz = Board::Instance().CrtBoard().GetHorizontalFrequency() == ICrtInterface::HorizontalFrequency::KHz31;
+      if (mGameLinkedData.Crt().MustChooseResolution(mGameToLaunch, emulator))
+      {
+        if(Board::Instance().CrtBoard().GetHorizontalFrequency() == ICrtInterface::HorizontalFrequency::KHz31)
+        {
+          mWindow.pushGui(new FastMenuList(mWindow, this, _("Game resolution"), mGameToLaunch->Name(),
+                                           (int) FastMenuType::CrtResolution,
+                                           {{"240p@120"},{"480p"}}, mResolutionLastChoice));
+        }
+        if(Board::Instance().CrtBoard().GetHorizontalFrequency() >= ICrtInterface::HorizontalFrequency::KHzMulti1531)
+        {
+          mWindow.pushGui(new FastMenuList(mWindow, this, _("Game resolution"), mGameToLaunch->Name(),
+                                           (int) FastMenuType::CrtResolution,
+                                           {{"auto"}, {"240p"}, {"480p"}}, mResolutionLastChoice));
+        }
+        if(Board::Instance().CrtBoard().GetHorizontalFrequency() == ICrtInterface::HorizontalFrequency::KHzMulti1525 ||
+           Board::Instance().CrtBoard().GetHorizontalFrequency() == ICrtInterface::HorizontalFrequency::KHz15)
+        {
+          mWindow.pushGui(new FastMenuList(mWindow, this, _("Game resolution"), mGameToLaunch->Name(),
+                                           (int) FastMenuType::CrtResolution,
+                                           {{"auto"},{"240p"}}, mResolutionLastChoice));
+        }
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+bool ViewController::CheckSoftPatching(const EmulatorData& emulator)
+{
+  if ((mCheckFlags & LaunchCheckFlags::SoftPatching) == 0)
+  {
+    mCheckFlags |= LaunchCheckFlags::SoftPatching;
+    if (bool coreIsSoftpatching = mGameToLaunch->System().Descriptor().IsSoftpatching(emulator.Emulator(), emulator.Core()); coreIsSoftpatching)
+      switch(RecalboxConf::Instance().GetGlobalSoftpatching())
+      {
+        case RecalboxConf::SoftPatching::Auto:
+        {
+          if (!GameFilesUtils::HasAutoPatch(mGameToLaunch))
+          {
+            Path priorityPath = GameFilesUtils::GetSubDirPriorityPatch(mGameToLaunch);
+            if (!priorityPath.IsEmpty() && priorityPath.Exists())
+              mGameLinkedData.ConfigurablePatch().SetPatchPath(priorityPath);
+          }
+          break;
+        }
+        case RecalboxConf::SoftPatching::LaunchLast:
+        {
+          Path lastPatchPath = mGameToLaunch->Metadata().LastPatch();
+
+          if (lastPatchPath.Exists())
+          {
+            mGameLinkedData.ConfigurablePatch().SetPatchPath(lastPatchPath);
+            break;
+          }
+          else if (lastPatchPath.Filename() == "original")
+          {
+            mGameLinkedData.ConfigurablePatch().SetDisabledSoftPatching(true);
+            break;
+          }
+          // if no patch are configured yet go to next SoftPatching::Select case
+          [[fallthrough]];
+        }
+        case RecalboxConf::SoftPatching::Select:
+        {
+          std::vector<Path> patches = GameFilesUtils::GetSoftPatches(mGameToLaunch);
+          if (!mGameLinkedData.ConfigurablePatch().IsConfigured() && !patches.empty())
+          {
+            //mWindow.pushGui(new MenuSoftpatchingLauncher(mWindow, *mGameToLaunch, std::move(patches), this));
+            MenuProvider::ShowMenu(MenuContainerType::SelectSoftpatch, InheritableContext(&mGameToLaunch->System(), mGameToLaunch, this));
+            return true;
+          }
+          break;
+        }
+        case RecalboxConf::SoftPatching::Disable:
+        default:
+        {
+          mGameLinkedData.ConfigurablePatch().SetDisabledSoftPatching(true);
+          break;
+        }
+      }
+  }
+
+  // No soft patching
+  return false;
+}
+
+bool ViewController::CheckSuperGameboy()
+{
+  // SuperGameBoy choice
+  if ((mCheckFlags & LaunchCheckFlags::SuperGameboy) == 0)
+    if(mCheckFlags |= LaunchCheckFlags::SuperGameboy; mGameLinkedData.SuperGameBoy().ShouldAskForSuperGameBoy(mGameToLaunch->System()))
+    {
+      mWindow.pushGui(new FastMenuList(mWindow, this, _("GameBoy Mode"), mGameToLaunch->Name(), (int)FastMenuType::SuperGameboy,
+                                       { { "GameBoy", _("Start the game standard Game Boy mode") }, { "SuperGameBoy", _("Start the game in Super Game Boy mode") } }, mSuperGameboyLastChoice));
+      return true;
+    }
+  return false;
+}
+
+bool ViewController::CheckSaveStates(const EmulatorData& emulator)
+{
+  // Save state slot
+  if ((mCheckFlags & LaunchCheckFlags::SaveState) == 0)
+    if (mCheckFlags |= LaunchCheckFlags::SaveState; emulator.IsLibretro() && RecalboxConf::Instance().GetGlobalShowSaveStateBeforeRun())
+      if (!GameFilesUtils::GetGameSaveStateFiles(*mGameToLaunch).empty())
+      {
+        mWindow.pushGui(new GuiSaveStates(mWindow, mSystemManager, *mGameToLaunch, this, false));
+        return true;
+      }
+  return false;
+}
+
+void ViewController::LaunchCheck()
+{
+  EmulatorData emulator = EmulatorManager::GetGameEmulator(*mGameToLaunch);
+  if (!emulator.IsValid())
+  {
+    { LOG(LogError) << "[ViewController] Empty emulator/core when running " << mGameToLaunch->RomPath().ToString() << '!'; }
+    return;
+  }
+
+  // Check BIOS
+  if (CheckBios(emulator)) return;
+  // Check extension
+  if (CheckExtensions(emulator)) return;
+
+  // Refresh rate choice ?
+  if (CheckRefreshRate()) return;
+  // CRT Resolution choice ?
+  if (CheckCRTResolution(emulator)) return;
+  // Softpatching choice ?
+  if (CheckSoftPatching(emulator)) return;
+  // GB/SGB Choice ?
+  if (CheckSuperGameboy()) return;
+  // Save state choice ?
+  if (CheckSaveStates(emulator)) return;
+
 
   LaunchAnimated(emulator);
 }

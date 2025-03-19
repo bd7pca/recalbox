@@ -150,6 +150,8 @@ bool MenuBuilder::EvaluateIdentifier(const String& identifier)
     { "display.vga"            , [](MenuBuilder* This) { return This->mResolver.IsVGA(); } },
     { "display.hd"             , [](MenuBuilder* This) { return This->mResolver.IsHD(); } },
     { "display.fhd"            , [](MenuBuilder* This) { return This->mResolver.IsFHD(); } },
+    { "system.available"       , [](MenuBuilder* This) { return This->Context().HasSystem(); } },
+    { "game.available"         , [](MenuBuilder* This) { return This->Context().HasGame(); } },
     { "system.isvirtual"       , [](MenuBuilder* This) { return This->Context().HasSystem() && This->Context().System()->IsVirtual(); } },
     { "system.isarcade"        , [](MenuBuilder* This) { return This->Context().HasSystem() && This->Context().System()->IsArcade(); } },
     { "system.isport"          , [](MenuBuilder* This) { return This->Context().HasSystem() && This->Context().System()->IsPorts(); } },
@@ -654,7 +656,7 @@ void MenuBuilder::AddItem(const InheritableContext& context, const ItemDefinitio
     case MenuItemType::OSDClock: { AddSwitch(context, item, mConf.GetClock(), defaultGrayed); break; }
     case MenuItemType::DisplayByFilename: { AddSwitch(context, item, mConf.GetDisplayByFileName(), defaultGrayed); break; }
     case MenuItemType::UpdateGamelists: { AddAction(context, item, true, defaultGrayed); break; }
-    case MenuItemType::HideSystems: { AddMultiList<SystemData*>(context, item, mDataProvider.GetHidableSystems(), defaultGrayed); break; }
+    case MenuItemType::ShowSystems: { AddMultiList<SystemData*>(context, item, mDataProvider.GetSystemShown(), defaultGrayed); break; }
     case MenuItemType::ArcadeEnhancedView: { AddSwitch(context, item, mConf.GetArcadeViewEnhanced(), defaultGrayed); break; }
     case MenuItemType::ArcadeFoldClones: { AddSwitch(context, item, mConf.GetArcadeViewFoldClones(), defaultGrayed); break; }
     case MenuItemType::ArcadeHideBios: { AddSwitch(context, item, mConf.GetArcadeViewHideBios(), defaultGrayed); break; }
@@ -662,8 +664,8 @@ void MenuBuilder::AddItem(const InheritableContext& context, const ItemDefinitio
     case MenuItemType::ArcadeUseOfficielNames: { AddSwitch(context, item, mConf.GetArcadeUseDatabaseNames(), defaultGrayed); break; }
     case MenuItemType::ArcadeManufacturerSystems: { AddMultiList<String>(context, item, MenuDataProvider::GetManufacturersVirtualEntries(), defaultGrayed); break; }
     case MenuItemType::ArcadeAggregateEnable: { AddSwitch(context, item, mConf.GetCollectionArcade(), defaultGrayed); break; }
-    case MenuItemType::ArcadeAggregateNeoGeo: { AddSwitch(context, item, mConf.GetCollectionArcadeNeogeo(), defaultGrayed); break; }
-    case MenuItemType::ArcadeAggregateOriginal: { AddSwitch(context, item, mConf.GetCollectionArcadeHideOriginals(), defaultGrayed); break; }
+    case MenuItemType::ArcadeAggregateNeoGeo: { AddSwitch(context, item, mConf.GetCollectionArcadeNeogeo(), !mConf.GetCollectionArcade()); break; }
+    case MenuItemType::ArcadeAggregateOriginal: { AddSwitch(context, item, mConf.GetCollectionArcadeHideOriginals(), !mConf.GetCollectionArcade()); break; }
     case MenuItemType::BootOnKodi: { AddSwitch(context, item, mConf.GetKodiAtStartup(), defaultGrayed); break; }
     case MenuItemType::BootDoNotScan: { AddSwitch(context, item, mConf.GetStartupGamelistOnly(), defaultGrayed); break; }
     case MenuItemType::AllowBootOnGame: { AddSwitch(context, item, mConf.GetAutorunEnabled(), defaultGrayed); break; }
@@ -751,7 +753,6 @@ void MenuBuilder::AddItem(const InheritableContext& context, const ItemDefinitio
     case MenuItemType::SoundAudioOutput: { AddTask(new MenuTaskRefreshAudioOutputs(*AddList<String>(context, item, MenuDataProvider::GetAudioOutputEntries(), AudioController::Instance().GetActivePlaybackName(), String::Empty, defaultGrayed))); break; }
     case MenuItemType::SoundBTPairing: { AddAction(context, item, true, defaultGrayed); break; }
     case MenuItemType::FlattenFolders: { AddSwitch(context, item, mConf.GetSystemFlatFolders(*Context().System()), defaultGrayed); break; }
-    case MenuItemType::FavoriteFirst: { AddSwitch(context, item, mConf.GetFavoritesFirst(), defaultGrayed); break; }
     case MenuItemType::JumpToLetter: { AddList<String::Unicode>(context, item, MenuDataProvider::GetLetterEntries(Context().System()), String::UpperUnicode(Context().Game()->Name().ReadFirstUTF8()), 0, defaultGrayed); break; }
     case MenuItemType::SearchInSystem: { AddAction(context, item, true, defaultGrayed); break; }
     case MenuItemType::SortGames: { AddList<FileSorts::Sorts>(context, item, MenuDataProvider::GetSortEntries(*Context().System()), mConf.GetSystemSort(*Context().System()), FileSorts::Sorts::FileNameAscending, defaultGrayed); break; }

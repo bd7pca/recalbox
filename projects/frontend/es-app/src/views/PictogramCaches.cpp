@@ -39,6 +39,7 @@ std::shared_ptr<TextureResource>& PictogramCaches::GetPlayers(int playermin, int
   // Some control first
   if (playermin == 0xFFFF) { playermin = playermax; playermax = 0; }
   playermin = Math::clampi(playermin, 1, 12);
+  playermax = Math::clampi(playermax, 1, 13);
   if (playermax < playermin && playermax != 0) playermax = playermin;
 
   int playerMinMax = (playermin << 16) | playermax;
@@ -48,24 +49,15 @@ std::shared_ptr<TextureResource>& PictogramCaches::GetPlayers(int playermin, int
     String resourceName(":/players/");
     resourceName.Append(playermin);
     if (playermin != playermax)
-      switch(playermin)
-      {
-        case 1:
-        case 2:
-        case 3:
-        case 4: if (playermax > playermin) resourceName.Append("to").Append(playermax); else resourceName.Append("plus"); break;
-        case 5:
-        case 6:
-        case 7:
-        case 8:
-        case 9:
-        case 10:
-        case 11: if (playermax == playermin) resourceName.Append("plus"); break;
-        case 12:
-        default: break;
-      }
+    {
+      if (playermax <= 12) resourceName.Append("to").Append(playermax);
+      else resourceName.Append("plus");
+    }
+    resourceName.Append(".svg");
+    if (!ResourceManager::fileExists(Path(resourceName)))
+      printf("\n");
     // Load players
-    std::shared_ptr<TextureResource> texture = TextureResource::get(Path(resourceName.Append(".svg")), false, true, true);
+    std::shared_ptr<TextureResource> texture = TextureResource::get(Path(resourceName), false, true, true);
     texture->rasterizeAt(0, height);
     mPlayersToTextures.insert(playerMinMax, texture);
     pPlayers = mPlayersToTextures.try_get(playerMinMax);

@@ -383,6 +383,12 @@ void SystemManager::PopulateVirtualSystem(SystemData* system)
 
 void SystemManager::PopulateRegularSystem(SystemData* system)
 {
+  // Load system?
+  if (!system->MustBeShown() &&           // Hidden system are not loaded yet
+      !system->Descriptor().IsPort() &&   // But ports are always loaded
+      !system->IsTrueArcade())            // And true arcade systems must me loaded to enable virtual systems
+    return;
+
   PortTypes port = PortTypes::None;
   if (system->Descriptor().IsPort())
     port = system->Descriptor().IsReadOnly() ? PortTypes::ShareInitOnly : PortTypes::ShareOnly;
@@ -398,12 +404,13 @@ void SystemManager::PopulateRegularSystem(SystemData* system)
     { LOG(LogInfo) << "[System] Creating & populating system: " << system->Descriptor().FullName() << " (from " << rootPath.first << ')'; }
 
     // Populate items from disk
-    bool loadFromDisk = mForceReload || !RecalboxConf::Instance().GetStartupGamelistOnly();
+    bool loadFromDisk = mForceReload || !RecalboxConf::Instance().GetStartupGamelistOnly() || system->IsScreenshots();
     if (loadFromDisk)
       system->populateFolder(root, doppelgangerWatcher);
 
-    // Populate items from gamelist.xml
-    system->ParseGamelistXml(root, doppelgangerWatcher, mForceReload);
+    // Populate items from gamelist.xml except for screenshots
+    if (!system->IsScreenshots())
+      system->ParseGamelistXml(root, doppelgangerWatcher, mForceReload);
 
     #ifdef DEBUG
     { LOG(LogInfo) << "[System] " << root.CountAll(false, FileData::Filter::None) << " games found for " << system->Descriptor().FullName() << " in " << rootPath.first; }
@@ -531,13 +538,16 @@ void SystemManager::PopulateArcadeSystem(SystemData* systemArcade)
     FileData::StringMap doppelganger;
     bool includeNeogeo = RecalboxConf::Instance().GetCollectionArcadeNeogeo();
     for (SystemData* arcade: mAllSystems)
-      if (arcade->Descriptor().IsTrueArcade() || (includeNeogeo && arcade->Descriptor().Name() == "neogeo"))
-      {
-        candidates.Add(arcade);
-        // doppleganger must be built using file only
-        // Let the virtual system re-create all intermediate folder and destroy them properly
-        arcade->BuildDoppelgangerMap(doppelganger, false);
-      }
+      // Check the ignore flag anyway to not add systems that have been explicitely hidden
+      // MustBeShown can't be trusted in such case because of 'hide originals"
+      if (!RecalboxConf::Instance().GetSystemIgnore(*arcade))
+        if (arcade->Descriptor().IsTrueArcade() || (includeNeogeo && arcade->Descriptor().Name() == "neogeo"))
+        {
+          candidates.Add(arcade);
+          // doppleganger must be built using file only
+          // Let the virtual system re-create all intermediate folder and destroy them properly
+          arcade->BuildDoppelgangerMap(doppelganger, false);
+        }
 
     PopulateVirtualSystemWithSystem(systemArcade, candidates, doppelganger, true);
   }
@@ -767,7 +777,7 @@ SystemData* SystemManager::CreateFavoriteSystem()
 
 SystemData* SystemManager::CreatePortsSystem()
 {
-  SystemData::DynamicVisibilityType isVisible = [this]{ return RecalboxConf::Instance().GetCollectionPorts() || GetVisibleRegularSystemCount() != 0; };
+  SystemData::DynamicVisibilityType isVisible = [this]{ return RecalboxConf::Instance().GetCollectionPorts() || GetVisibleRegularSystemCount() == 0; };
   SystemData::DynamicBelongingType belonging = [](const FileData* game) { (void)game; return false; };
   SystemDescriptor descriptor;
   descriptor.SetSystemInformation("8cfef2bd-83e8-460b-85e5-432d4efa5257", sPortsSystemShortName, sPortsSystemFullName)
@@ -1022,16 +1032,14 @@ bool SystemManager::LoadSystems(const DescriptorList& systemList, FileNotifier* 
   // Push system to process
   mSystemNameToSystemRootPath.clear();
   for (const SystemDescriptor& descriptor : systemList)
-    if (!RecalboxConf::Instance().AsBool(descriptor.Name() + ".ignore"))
-    {
-      // Store root path
-      mSystemNameToSystemRootPath[descriptor.RomPath().ToString()] = descriptor.Extension();
-      // Get weight
-      int weight = weights.GetInt(descriptor.FullName(), 0);
-      // Push weighted system
-      threadPool.PushFeed(descriptor, weight);
-    }
-    else { LOG(LogInfo) << "[System] " << descriptor.FullName() << " ignored in configuration."; }
+  {
+    // Store root path
+    mSystemNameToSystemRootPath[descriptor.RomPath().ToString()] = descriptor.Extension();
+    // Get weight
+    int weight = weights.GetInt(descriptor.FullName(), 0);
+    // Push weighted system
+    threadPool.PushFeed(descriptor, weight);
+  }
 
   // Initialize external mount points first so that they can be used in system loading
   InitializeMountPoints();
@@ -1237,8 +1245,7 @@ SystemData& SystemManager::GetOrCreateSystem(const SystemDescriptor& descriptor)
 bool SystemManager::ThreadPoolRunJob(SystemData*& feed)
 {
   // Save changed game data back to xml
-  if (!feed->IsVirtual())
-    feed->UpdateGamelistXml();
+  feed->UpdateGamelistXml();
 
   return true;
 }
@@ -1252,9 +1259,11 @@ void SystemManager::UpdateAllGameLists()
   // Create automatic thread-pool
   ThreadPool<SystemData*, bool> threadPool(this, "System-Save", false, 20);
   // Push system to process
-  for(SystemData* system : mVisibleSystems)
-    if (!system->IsVirtual())
-      threadPool.PushFeed(system, 0);
+  for(SystemData* system : mAllSystems)
+  {
+    if (system->IsScreenshots()) system->RemoveGamelistXml();
+    else if (!system->IsVirtual()) threadPool.PushFeed(system, 0);
+  }
   // Run the threadpool and automatically wait for all jobs to complete
   if (threadPool.PendingJobs() != 0)
     threadPool.Run(-2, false);

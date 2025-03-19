@@ -204,6 +204,8 @@ template<typename T> class ItemSelectorBase : public ItemBase
     [[nodiscard]] int SelectedIndex() const { return mLastSelectedIndex; }
     //! Last selected value (or modified in multi-lists)
     [[nodiscard]] T SelectedValue() const { return mList[mLastSelectedIndex].mValue; }
+    //! Is the current selection, selected (multi-lists)
+    [[nodiscard]] bool SelectedState() const { return mList[mLastSelectedIndex].mSelected; }
 
     //! Selected value list. Contains always one item in single lists
     [[nodiscard]] std::vector<T> AllSelectedValues() const

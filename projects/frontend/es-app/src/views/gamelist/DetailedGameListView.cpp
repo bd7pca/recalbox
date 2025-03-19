@@ -392,6 +392,7 @@ void DetailedGameListView::DoUpdateGameInformation(bool update)
 
     if (hasImage && isFolder)
     {
+      setRegions(nullptr); // No region for folders
       MoveToFadeOut(getFolderComponents());
       MoveToFadeOut(getGameComponents(false));
       MoveToFadeIn(getScrapedFolderComponents());
@@ -402,6 +403,7 @@ void DetailedGameListView::DoUpdateGameInformation(bool update)
     {
        if (isFolder)
        {
+         setRegions(nullptr); // No region for folders
          MoveToFadeIn(getFolderComponents());
          MoveToFadeOut(getGameComponents());
 
@@ -709,7 +711,7 @@ void DetailedGameListView::OverlayApply(const Transform4x4f& parentTrans, const 
     }
 
     // Supports
-    if (hasFlag(mDecorations, RecalboxConf::GamelistDecoration::Support))
+    if (hasFlag(mDecorations, RecalboxConf::GamelistDecoration::SupportNumber))
       if (data->Metadata().HasSupportInformation())
       {
         // Right part
@@ -930,7 +932,7 @@ float DetailedGameListView::OverlayGetRightOffset(FileData* const& data, int lab
     result += mFlagWidth + mFlagMargin;
   if (hasFlag(mDecorations, RecalboxConf::GamelistDecoration::Genre))
     result += mFlagWidth + mFlagMargin;
-  if (hasFlag(mDecorations, RecalboxConf::GamelistDecoration::Support) && data->Metadata().HasSupportInformation())
+  if (hasFlag(mDecorations, RecalboxConf::GamelistDecoration::SupportNumber) && data->Metadata().HasSupportInformation())
   {
     int flagHeight = Math::roundi(mList.getFont()->getHeight(1.f));
     result += (int)mPictogramCaches.GetSupportRightPart(flagHeight)->realWidth();
@@ -958,14 +960,19 @@ DetailedGameListView::~DetailedGameListView()
 
 void DetailedGameListView::setRegions(FileData* file)
 {
-  for (int r = Regions::RegionPack::sMaxRegions; --r >= 0;)
-    if (Regions::GameRegions region = file->Metadata().Region().Regions[r]; region != Regions::GameRegions::Unknown)
-    {
-      int flagHeight = Math::roundi(mList.getFont()->getHeight(1.f));
-      std::shared_ptr<TextureResource>& flagTexture = mPictogramCaches.GetFlag(region, flagHeight);
-      mRegions[r].setImage(flagTexture);
-    }
-    else mRegions[r].setImage(Path::Empty);
+  if (file != nullptr)
+  {
+    for (int r = Regions::RegionPack::sMaxRegions; --r >= 0;)
+      if (Regions::GameRegions region = file->Metadata().Region().Regions[r]; region != Regions::GameRegions::Unknown)
+      {
+        int flagHeight = Math::roundi(mList.getFont()->getHeight(1.f));
+        std::shared_ptr<TextureResource>& flagTexture = mPictogramCaches.GetFlag(region, flagHeight);
+        mRegions[r].setImage(flagTexture);
+      }
+      else mRegions[r].setImage(Path::Empty);
+  }
+  else for (int r = Regions::RegionPack::sMaxRegions; --r >= 0;)
+      mRegions[r].setImage(Path::Empty);
 }
 
 void DetailedGameListView::ScrapingStageCompleted(FileData* game, Stage stage, MetadataType changes)
@@ -1430,10 +1437,10 @@ HeaderData* DetailedGameListView::NeedHeader(FileData* previous, FileData* next,
     case FileSorts::Sorts::PlayCountDescending:
     {
       static int sPow10[8] = { 1, 10, 100, 1000, 10000, 100000, 1 };
-      int previousLog = previous == nullptr ? -1 : (int)log10((float)previous->Metadata().PlayCount());
-      if (previousLog > 7) previousLog = 5;
+      int previousLog = previous == nullptr ? -1 : (int)log10((float)previous->Metadata().PlayCount() + 1);
+      previousLog = Math::clampi(previousLog, 0, 6);
       int previousValue = previous == nullptr ? -1 : previous->Metadata().PlayCount() / sPow10[previousLog];
-      int nextLog = (int)log10((float)next->Metadata().PlayCount());
+      int nextLog = (int)log10((float)next->Metadata().PlayCount() + 1);
       nextLog = Math::clampi(nextLog, 0, 6);
       int nextValue = next->Metadata().PlayCount() / sPow10[nextLog];
       if (previousLog != nextLog || previousValue != nextValue)
@@ -1677,16 +1684,19 @@ void DetailedGameListView::MoveToHeader(bool next)
 {
   int direction = next ? 1 : -1;
   int baseIndex = mList.getCursorIndex();
-  for(int index = baseIndex + direction; index != baseIndex; )
+  int index = baseIndex + direction;
+  if (index < 0) index = mList.Count() - 1;
+  if (index >= mList.Count()) index = 0;
+  while(index != baseIndex)
   {
-    if (index < 0) index = mList.Count() - 1;
-    if (index >= mList.Count()) index = 0;
     if (mList.getObjectAt(index)->IsHeader())
     {
       setCursorIndex(index);
       break;
     }
     index += direction;
+    if (index < 0) index = mList.Count() - 1;
+    if (index >= mList.Count()) index = 0;
   }
 }
 
