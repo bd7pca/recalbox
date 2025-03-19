@@ -17,7 +17,7 @@
               help
             >
               <template v-slot:help>
-                {{ $t('patreon.privatekey.help') }}
+                {{ t('patreon.privatekey.help') }}
               </template>
             </WrappedTextInput>
             <WrappedSelect
@@ -30,7 +30,7 @@
               help
             >
               <template v-slot:help>
-                {{ $t('patreon.scraper.source.help') }}
+                {{ t('patreon.scraper.source.help') }}
               </template>
             </WrappedSelect>
             <WrappedToggle
@@ -42,7 +42,7 @@
               help
             >
               <template v-slot:help>
-                {{ $t('patreon.scraper.auto.help') }}
+                {{ t('patreon.scraper.auto.help') }}
               </template>
             </WrappedToggle>
             <WrappedToggle
@@ -54,7 +54,7 @@
               help
             >
               <template v-slot:help>
-                {{ $t('patreon.music.remoteplaylist.enable.help') }}
+                {{ t('patreon.music.remoteplaylist.enable.help') }}
               </template>
             </WrappedToggle>
           </template>
@@ -73,6 +73,9 @@ import { storeToRefs } from 'pinia';
 import { usePatreonStore } from 'stores/configuration/patreon';
 import { useMusicStore } from 'stores/configuration/music';
 import { useScraperStore } from 'stores/configuration/scraper';
+import { useI18n } from 'vue-i18n';
+
+const { t } = useI18n({ useScope: 'global' });
 
 const patreonStore = usePatreonStore();
 patreonStore.fetch();

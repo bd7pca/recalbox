@@ -26,13 +26,12 @@ yarn
 # or
 npm install
 
-For dev mode : set the env var 'API_URL' & 'MQTT_URL' in quasar.conf.js
-For build : set the env var 'API_URL' & 'MQTT_URL' in your server config
+For build : set the env var 'API_IP' in your server config
 ```
 
 ## Create .env file on project root with your local API IP
 ```bash
-API_IP=192.168.1.19
+API_IP=recalbox.local
 ```
 
 ## Start the app in development mode (hot-code reloading, error reporting, etc.)

@@ -18,19 +18,19 @@
       >
         <q-route-tab
           :to="{ name: 'system' }"
-          :label="$t('settings.menu.system')"
+          :label="t('settings.menu.system')"
           icon="mdi-server"
           name="system"
         />
         <q-route-tab
           :to="{ name: 'audio' }"
-          :label="$t('settings.menu.audio')"
+          :label="t('settings.menu.audio')"
           icon="mdi-volume-high"
           name="audio"
         />
         <q-route-tab
           :to="{ name: 'network' }"
-          :label="$t('settings.menu.network')"
+          :label="t('settings.menu.network')"
           icon="mdi-wifi"
           name="network"
         />
@@ -110,6 +110,9 @@ import { useGlobalStore } from 'stores/configuration/global';
 import { useHatStore } from 'stores/configuration/hat';
 import { storeToRefs } from 'pinia';
 import { useArchitectureStore } from 'stores/architecture';
+import { useI18n } from 'vue-i18n';
+
+const { t } = useI18n({ useScope: 'global' });
 
 useSystemStore().fetchOptions();
 

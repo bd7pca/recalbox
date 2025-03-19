@@ -16,7 +16,7 @@
             v-if="audio.bgmusic"
           >
             <template v-slot:help>
-              {{ $t('settings.audio.backgroundMusic.help') }}
+              {{ t('settings.audio.backgroundMusic.help') }}
             </template>
           </WrappedToggle>
         </template>
@@ -33,7 +33,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('settings.audio.audioOutput.help') }}
+              {{ t('settings.audio.audioOutput.help') }}
             </template>
           </WrappedSelect>
         </template>
@@ -51,7 +51,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('settings.audio.volume.help') }}
+              {{ t('settings.audio.volume.help') }}
             </template>
           </WrappedSlider>
         </template>
@@ -69,7 +69,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('settings.audio.music.volume.help') }}
+              {{ t('settings.audio.music.volume.help') }}
             </template>
           </WrappedSlider>
         </template>
@@ -86,13 +86,13 @@
             help
           >
             <template v-slot:help>
-              {{ $t('settings.audio.mode.help.title') }}
+              {{ t('settings.audio.mode.help.title') }}
               <ul>
-                <li v-html="$t('settings.audio.mode.help.0')"></li>
-                <li v-html="$t('settings.audio.mode.help.1')"></li>
-                <li v-html="$t('settings.audio.mode.help.2')"></li>
-                <li v-html="$t('settings.audio.mode.help.3')"></li>
-                <li v-html="$t('settings.audio.mode.help.4')"></li>
+                <li v-html="t('settings.audio.mode.help.0')"></li>
+                <li v-html="t('settings.audio.mode.help.1')"></li>
+                <li v-html="t('settings.audio.mode.help.2')"></li>
+                <li v-html="t('settings.audio.mode.help.3')"></li>
+                <li v-html="t('settings.audio.mode.help.4')"></li>
               </ul>
             </template>
           </WrappedSelect>
@@ -109,6 +109,9 @@ import WrappedToggle from 'components/ui-kit/WrappedToggle.vue';
 import { useAudioStore } from 'stores/configuration/audio';
 import { storeToRefs } from 'pinia';
 import WrappedSlider from 'components/ui-kit/WrappedSlider.vue';
+import { useI18n } from 'vue-i18n';
+
+const { t } = useI18n({ useScope: 'global' });
 
 const audioStore = useAudioStore();
 audioStore.fetch();

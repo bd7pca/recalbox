@@ -20,7 +20,7 @@
           readonly
         />
         <div class="title">
-          {{ $t(title) }}
+          {{ t(title) }}
         </div>
       </div>
     </div>
@@ -29,9 +29,12 @@
 
 <script lang="ts" setup>
 import { toRefs } from 'vue';
+import { useI18n } from 'vue-i18n';
+
+const { t } = useI18n({ useScope: 'global' });
 
 const props = defineProps({
-  title: { type: String },
+  title: { type: String, default: '' },
   percent: { type: Number, default: 0 },
 });
 

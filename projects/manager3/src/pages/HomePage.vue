@@ -10,7 +10,7 @@
     </div>
     <div class="row stats">
       <div class="vertical-middle text-center preview self-center">
-        {{ $t('home.preview.title') }}
+        {{ t('home.preview.title') }}
         <span class="arrow-right"><q-icon name="mdi-chevron-right"/></span>
         <span class="arrow-bottom"><q-icon name="mdi-chevron-down"/></span>
       </div>
@@ -52,6 +52,9 @@ import { useSystemsStore } from 'stores/systems';
 import SystemView from 'components/home/SystemView.vue';
 import GameView from 'components/home/GameView.vue';
 import { useRomsStore } from 'stores/roms';
+import { useI18n } from 'vue-i18n';
+
+const { t } = useI18n({ useScope: 'global' });
 
 const { getSystemsListCount } = useSystemsStore();
 useSystemsStore().fetch();

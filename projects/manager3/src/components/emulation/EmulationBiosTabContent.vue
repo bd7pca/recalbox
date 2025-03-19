@@ -30,7 +30,7 @@
               content-class="bg-primary"
               content-style="font-size: 16px"
             >
-              {{ $t('emulation.bios.tooltips.redFilter.label') }}
+              {{ t('emulation.bios.tooltips.redFilter.label') }}
             </q-tooltip>
           </q-btn>
           <q-btn
@@ -47,7 +47,7 @@
               content-class="bg-primary"
               content-style="font-size: 16px"
             >
-              {{ $t('emulation.bios.tooltips.orangeFilter.label') }}
+              {{ t('emulation.bios.tooltips.orangeFilter.label') }}
             </q-tooltip>
           </q-btn>
           <q-btn
@@ -64,7 +64,7 @@
               content-class="bg-primary"
               content-style="font-size: 16px"
             >
-              {{ $t('emulation.bios.tooltips.greenFilter.label') }}
+              {{ t('emulation.bios.tooltips.greenFilter.label') }}
             </q-tooltip>
           </q-btn>
           <q-btn
@@ -81,7 +81,7 @@
               content-class="bg-primary"
               content-style="font-size: 16px"
             >
-              {{ $t('emulation.bios.help.tooltip') }}
+              {{ t('emulation.bios.help.tooltip') }}
             </q-tooltip>
           </q-btn>
         </template>
@@ -100,11 +100,11 @@
               content-class="bg-primary"
               content-style="font-size: 16px"
             >
-              {{ $t('emulation.bios.tooltips.refresh.label') }}
+              {{ t('emulation.bios.tooltips.refresh.label') }}
             </q-tooltip>
           </q-btn>
           <q-input
-            :placeholder="$t('general.tables.searchLabel')"
+            :placeholder="t('general.tables.searchLabel')"
             debounce="300"
             dense
             standout="bg-primary text-white"
@@ -218,7 +218,7 @@
                     content-class="bg-primary"
                     content-style="font-size: 16px"
                   >
-                    {{ $t('emulation.bios.tooltips.green') }}
+                    {{ t('emulation.bios.tooltips.green') }}
                   </q-tooltip>
                 </q-icon>
               </span>
@@ -230,7 +230,7 @@
                     content-class="bg-primary"
                     content-style="font-size: 16px"
                   >
-                    {{ $t('emulation.bios.tooltips.yellow') }}
+                    {{ t('emulation.bios.tooltips.yellow') }}
                   </q-tooltip>
                 </q-icon>
               </span>
@@ -242,7 +242,7 @@
                     content-class="bg-primary"
                     content-style="font-size: 16px"
                   >
-                    {{ $t('emulation.bios.tooltips.red') }}
+                    {{ t('emulation.bios.tooltips.red') }}
                   </q-tooltip>
                 </q-icon>
               </span>
@@ -262,7 +262,7 @@
 <!--                    content-class="bg-primary"-->
 <!--                    content-style="font-size: 16px"-->
 <!--                  >-->
-<!--                    {{ $t('emulation.bios.tooltips.delete') }}-->
+<!--                    {{ t('emulation.bios.tooltips.delete') }}-->
 <!--                  </q-tooltip>-->
 <!--                </q-btn>-->
 <!--              </span>-->
@@ -274,7 +274,7 @@
           <div class="full-width row flex-center text-accent q-gutter-md q-ma-md">
             <q-icon name="mdi-emoticon-sad-outline" size="2em"/>
             <span>
-              {{ $t('general.tables.noDataMessage') + ' ' + message }}
+              {{ `${t('general.tables.noDataMessage')} ${message}` }}
             </span>
             <q-icon :name="filter ? 'mdi-layers-search-outline' : icon" size="2em"/>
           </div>
@@ -308,7 +308,7 @@
       <q-dialog transition-hide="flip-up" transition-show="flip-down" v-model="helpOpen">
         <q-card class="bg-primary text-white md5-dialog-card">
           <q-toolbar>
-            <q-toolbar-title>{{ $t('emulation.bios.help.title') }}</q-toolbar-title>
+            <q-toolbar-title>{{ t('emulation.bios.help.title') }}</q-toolbar-title>
           </q-toolbar>
 
           <q-card-section class="q-pt-none">
@@ -441,7 +441,7 @@ function getBreadCrumbIcon(column: BiosColumn, pathNode: string) {
 //         'confirm-open',
 //         this.remove,
 //         'mdi-alert-box-outline',
-//         this.$t('emulation.bios.dialogs.remove.text'),
+//         t('emulation.bios.dialogs.remove.text'),
 //       )
 //     },
 //     remove() {

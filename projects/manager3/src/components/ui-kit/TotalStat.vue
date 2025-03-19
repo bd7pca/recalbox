@@ -9,13 +9,16 @@
     <div class="col q-pa-md statContainer total">
       <div class="badge">
         <div
-          :class="'circle-container' + (route ? ' hover' : '')"
+          :class="[
+            'circle-container',
+            route ? 'hover' : ''
+          ]"
           @click="click"
         >
           <div class="circle">
             <div class="value">{{ value }}</div>
             <div class="title">
-              {{ $t(title) }}
+              {{ t(title) }}
             </div>
           </div>
         </div>
@@ -26,12 +29,14 @@
 
 <script lang="ts" setup>
 import { toRefs } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 
+const { t } = useI18n({ useScope: 'global' });
 const router = useRouter();
 
 const props = defineProps({
-  title: { type: String },
+  title: { type: String, default: '' },
   value: { type: Number, default: 0 },
   route: { type: String },
 });

@@ -15,7 +15,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('settings.network.server.hostname.help') }}
+              {{ t('settings.network.server.hostname.help') }}
             </template>
           </WrappedTextInput>
         </template>
@@ -31,7 +31,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('settings.network.wifi.help') }}
+              {{ t('settings.network.wifi.help') }}
             </template>
           </WrappedToggle>
 
@@ -47,7 +47,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('settings.network.wifi.priority.help') }}
+              {{ t('settings.network.wifi.priority.help') }}
             </template>
           </WrappedSlider>
 
@@ -63,7 +63,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('settings.network.wifi.region.help') }}
+              {{ t('settings.network.wifi.region.help') }}
             </template>
           </WrappedSelect>
 
@@ -78,7 +78,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('settings.network.wifi.ip.help') }}
+              {{ t('settings.network.wifi.ip.help') }}
             </template>
           </WrappedTextInput>
 
@@ -91,7 +91,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('settings.network.wifi.netmask.help') }}
+              {{ t('settings.network.wifi.netmask.help') }}
             </template>
           </WrappedTextInput>
 
@@ -104,7 +104,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('settings.network.wifi.gateway.help') }}
+              {{ t('settings.network.wifi.gateway.help') }}
             </template>
           </WrappedTextInput>
 
@@ -117,7 +117,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('settings.network.wifi.nameservers.help') }}
+              {{ t('settings.network.wifi.nameservers.help') }}
             </template>
           </WrappedTextInput>
 
@@ -167,7 +167,7 @@
                     help
                   >
                     <template v-slot:help>
-                      {{ $t('settings.network.wifi.ssid.help') }}
+                      {{ t('settings.network.wifi.ssid.help') }}
                     </template>
                   </WrappedTextInput>
                   <WrappedTextInput
@@ -180,7 +180,7 @@
                     help
                     >
                     <template v-slot:help>
-                      {{ $t('settings.network.wifi.key.help') }}
+                      {{ t('settings.network.wifi.key.help') }}
                     </template>
                   </WrappedTextInput>
                 </q-tab-panel>
@@ -195,7 +195,7 @@
                     api-key="ssid"
                   >
                     <template v-slot:help>
-                      {{ $t('settings.network.wifi.ssid.help') }}
+                      {{ t('settings.network.wifi.ssid.help') }}
                     </template>
                   </WrappedTextInput>
                   <WrappedTextInput
@@ -208,7 +208,7 @@
                     api-key="key"
                   >
                     <template v-slot:help>
-                      {{ $t('settings.network.wifi.key.help') }}
+                      {{ t('settings.network.wifi.key.help') }}
                     </template>
                   </WrappedTextInput>
                 </q-tab-panel>
@@ -223,7 +223,7 @@
                     api-key="ssid"
                   >
                     <template v-slot:help>
-                      {{ $t('settings.network.wifi.ssid.help') }}
+                      {{ t('settings.network.wifi.ssid.help') }}
                     </template>
                   </WrappedTextInput>
                   <WrappedTextInput
@@ -236,7 +236,7 @@
                     api-key="key"
                   >
                     <template v-slot:help>
-                      {{ $t('settings.network.wifi.key.help') }}
+                      {{ t('settings.network.wifi.key.help') }}
                     </template>
                   </WrappedTextInput>
                 </q-tab-panel>
@@ -262,6 +262,9 @@ import { useWifi3Store } from 'stores/configuration/wifi3';
 import { ref } from 'vue';
 import { storeToRefs } from 'pinia';
 import FormFragmentContainer from 'components/ui-kit/FormFragmentContainer.vue';
+import { useI18n } from 'vue-i18n';
+
+const { t } = useI18n({ useScope: 'global' });
 
 const systemStore = useSystemStore();
 systemStore.fetch();

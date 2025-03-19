@@ -4,7 +4,7 @@
 <template>
   <q-select
     :name="label"
-    :label="$t(label)"
+    :label="t(label)"
     :options="options"
     class="q-mb-md"
     standout="bg-primary text-white"
@@ -32,7 +32,7 @@
     <template v-slot:no-option>
       <q-item>
         <q-item-section>
-          {{ $t('components.wrappedSelect.noResults') }}
+          {{ t('components.wrappedSelect.noResults') }}
         </q-item-section>
       </q-item>
     </template>
@@ -49,6 +49,9 @@
 <script lang="ts" setup>
 import { computed, toRefs } from 'vue';
 import HelpButton from 'components/ui-kit/HelpButton.vue';
+import { useI18n } from 'vue-i18n';
+
+const { t } = useI18n({ useScope: 'global' });
 
 const props = defineProps({
   label: { type: String, required: true },

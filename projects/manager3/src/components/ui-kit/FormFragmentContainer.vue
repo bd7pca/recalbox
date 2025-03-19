@@ -4,7 +4,7 @@
 <template>
   <div class="row items-stretch line">
     <div class="col-12 col-md-4 title vertical-middle text-right">
-      {{ $t(title) }}
+      {{ t(title) }}
     </div>
     <div class="col-12 col-md-8 content">
       <slot name="content"></slot>
@@ -14,6 +14,9 @@
 
 <script lang="ts" setup>
 import { toRefs } from 'vue';
+import { useI18n } from 'vue-i18n';
+
+const { t } = useI18n({ useScope: 'global' });
 
 const props = defineProps({
   title: { type: String, required: true, default: 'title' },

@@ -5,7 +5,7 @@
   <div class="col col-xs-12 col-sm-12 col-md-12">
     <q-toggle
       :name="label"
-      :label="$t(label)"
+      :label="t(label)"
       class="q-mb-md"
       v-model="enabled"
       v-bind="$attrs"
@@ -24,6 +24,9 @@
 <script lang="ts" setup>
 import { computed, toRefs } from 'vue';
 import HelpButton from 'components/ui-kit/HelpButton.vue';
+import { useI18n } from 'vue-i18n';
+
+const { t } = useI18n({ useScope: 'global' });
 
 const props = defineProps({
   label: { type: String, required: true },

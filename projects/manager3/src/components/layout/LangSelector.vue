@@ -7,7 +7,7 @@
       <q-icon name="mdi-translate"/>
     </q-item-section>
     <q-item-section>
-      {{ $t(getTitle()) }}
+      {{ t(getTitle()) }}
     </q-item-section>
     <q-menu auto-close>
       <q-list>
@@ -20,13 +20,13 @@
         >
           <q-item-section avatar>
             <q-img
-              :alt="$t(langOption.label)"
+              :alt="t(langOption.label)"
               :img-style="{ backgroundSize: 'inherit' }"
-              :src="'images/flags/' + langOption.value + '.png'"
+              :src="`images/flags/${langOption.value}.png`"
             />
           </q-item-section>
           <q-item-section>
-            <q-item-label>{{ $t(langOption.label) }}</q-item-label>
+            <q-item-label>{{ t(langOption.label) }}</q-item-label>
           </q-item-section>
         </q-item>
       </q-list>
@@ -38,7 +38,7 @@
 import { Quasar, LocalStorage, useQuasar } from 'quasar';
 import { useI18n } from 'vue-i18n';
 
-const { locale } = useI18n({ useScope: 'global' });
+const { locale, t } = useI18n({ useScope: 'global' });
 const lang = useQuasar().lang.getLocale();
 const langOptions = [
   { value: 'en-US', label: 'i18nMenu.english' },
@@ -50,7 +50,7 @@ function isSelected(value: string) {
 function getTitle() {
   return (langOptions.find(
     (option) => option.value === locale.value,
-  ))?.label;
+  ))?.label || '';
 }
 async function select(langValue: string) {
   try {
