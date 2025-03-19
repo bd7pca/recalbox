@@ -27,7 +27,12 @@ const HashMap<HelpType, Path>& HelpComponent::IconPathMap()
     { HelpType::L,                 Path(":/help/button_l.svg") },
     { HelpType::R,                 Path(":/help/button_r.svg") },
     { HelpType::LR,                Path(":/help/button_lr.svg") },
+    { HelpType::L2,                Path(":/help/button_l2.svg") },
+    { HelpType::R2,                Path(":/help/button_r2.svg") },
     { HelpType::L2R2,              Path(":/help/button_l2r2.svg") },
+    { HelpType::L3,                Path(":/help/button_l3.svg") },
+    { HelpType::R3,                Path(":/help/button_r3.svg") },
+    { HelpType::L3R3,              Path(":/help/button_l3r3.svg") },
     { HelpType::Joy1AllDirections, Path(":/help/joystick_all_L.svg") },
     { HelpType::Joy1UpDown,        Path(":/help/joystick_updown_L.svg") },
     { HelpType::Joy1LeftRight,     Path(":/help/joystick_leftright_L.svg") },
@@ -219,6 +224,12 @@ void HelpComponent::OnApplyThemeElement(const ThemeElement& element, ThemeProper
   if(element.HasProperty(ThemePropertyName::IconY))               mImagesPath[(int)HelpType::Y]             = Path(element.AsString(ThemePropertyName::IconY));
   if(element.HasProperty(ThemePropertyName::IconL))               mImagesPath[(int)HelpType::L]             = Path(element.AsString(ThemePropertyName::IconL));
   if(element.HasProperty(ThemePropertyName::IconR))               mImagesPath[(int)HelpType::R]             = Path(element.AsString(ThemePropertyName::IconR));
+  if(element.HasProperty(ThemePropertyName::IconL2))              mImagesPath[(int)HelpType::L2]            = Path(element.AsString(ThemePropertyName::IconL2));
+  if(element.HasProperty(ThemePropertyName::IconR2))              mImagesPath[(int)HelpType::R2]            = Path(element.AsString(ThemePropertyName::IconR2));
+  if(element.HasProperty(ThemePropertyName::IconL2R2))            mImagesPath[(int)HelpType::L2R2]          = Path(element.AsString(ThemePropertyName::IconL2R2));
+  if(element.HasProperty(ThemePropertyName::IconL3))              mImagesPath[(int)HelpType::L3]            = Path(element.AsString(ThemePropertyName::IconL3));
+  if(element.HasProperty(ThemePropertyName::IconR3))              mImagesPath[(int)HelpType::R3]            = Path(element.AsString(ThemePropertyName::IconR3));
+  if(element.HasProperty(ThemePropertyName::IconL3R3))            mImagesPath[(int)HelpType::L3R3]          = Path(element.AsString(ThemePropertyName::IconL3R3));
   if(element.HasProperty(ThemePropertyName::IconStart))           mImagesPath[(int)HelpType::Start]         = Path(element.AsString(ThemePropertyName::IconStart));
   if(element.HasProperty(ThemePropertyName::IconSelect))          mImagesPath[(int)HelpType::Select]        = Path(element.AsString(ThemePropertyName::IconSelect));
 }
