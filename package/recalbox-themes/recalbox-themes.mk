@@ -8,7 +8,7 @@ ifneq ($(GITLAB_TOKEN_THEMES),)
 RECALBOX_THEMES_VERSION = f7a5dd61df1f630e85c1a68f8fdeb88c745971aa
 RECALBOX_THEMES_SITE = https://gitlab-ci-token:$(GITLAB_TOKEN_THEMES)@gitlab.com/recalbox/recalbox-themes-prime
 else
-RECALBOX_THEMES_VERSION = 6ade73382648e87ce0a146fb14ee895b2eab5c9f
+RECALBOX_THEMES_VERSION = 3ec0bcd63a159568845136f68c10008ec4362897
 RECALBOX_THEMES_SITE = https://gitlab.com/recalbox/recalbox-themes
 endif
 RECALBOX_THEMES_SITE_METHOD = git
