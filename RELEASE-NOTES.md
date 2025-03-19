@@ -6,6 +6,7 @@ as release notes for end user on a Recalbox upgrade.
 
 ## Version 10.0-alpha-15
 - Add libretro-b2 for BBC Micro system
+- Add libretro-dice for machines without any type of CPU
 
 ## Version 10.0-alpha-14
 
