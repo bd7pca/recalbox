@@ -77,7 +77,14 @@
               :props="props"
               v-for="col in props.cols"
             >
-              <span v-if="col.name === 'rating'">
+              <span v-if="col.name === 'favorite'">
+                <q-icon
+                  :name="col.value ? 'mdi-star' : 'mdi-star-outline'"
+                  color="accent"
+                  size="2em"
+                />
+              </span>
+              <span v-else-if="col.name === 'rating'">
                 <q-rating
                   :model-value="col.value * 5"
                   class=“no-shadow”
@@ -88,7 +95,7 @@
                 />
               </span>
               <span v-else-if="col.name === 'genre'">
-                {{ (col.value).replaceAll(',', ', ') }}
+                {{ col.value?.replaceAll(',', ', ') }}
               </span>
               <span v-else>
                 {{ col.value }}
@@ -128,15 +135,16 @@
 import { useRomsStore } from 'stores/roms';
 import { useSystemsStore } from 'stores/systems';
 import { computed, ref } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { useRouter, useRoute } from 'vue-router';
 import { apiUrl } from 'boot/axios';
 import { storeToRefs } from 'pinia';
-import { useEmulationstationStore } from 'stores/configuration/emulationstation';
 
 const systemsStore = useSystemsStore();
 const { systems } = systemsStore;
 const router = useRouter();
 const { system } = useRoute().params;
+const { t } = useI18n({ useScope: 'global' });
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 let logoUrl: any = null;
@@ -148,7 +156,7 @@ if (systems.systems.length === 0) {
 if (systems.systems.length > 0) {
   logoUrl = computed(() => {
     const filteredSystems = systems.systems.filter((s) => s.name === useRoute().params.system);
-    return `${apiUrl}/systems/${filteredSystems[0].themeFolder}/resource/${useEmulationstationStore().themeRegion}/svg/logo`;
+    return `${apiUrl}/systems/${filteredSystems[0].themeFolder}/resource/${filteredSystems[0].themeRegion}/svg/logo`;
   });
 }
 
@@ -157,22 +165,54 @@ romsStore.fetchBySystem(system as string);
 
 const columns = [
   {
-    name: 'nom', required: true, align: 'left', label: 'Nom', field: 'name', sortable: true,
+    name: 'favorite',
+    align: 'left',
+    label: t('emulation.roms.columns.favorite'),
+    field: 'favorite',
+    sortable: true,
   },
   {
-    name: 'editeur', align: 'left', label: 'Éditeur', field: 'publisher', sortable: true,
+    name: 'nom',
+    required: true,
+    align: 'left',
+    label: t('emulation.roms.columns.name'),
+    field: 'name',
+    sortable: true,
   },
   {
-    name: 'developpeur', align: 'left', label: 'Développeur', field: 'developer', sortable: true,
+    name: 'editeur',
+    align: 'left',
+    label: t('emulation.roms.columns.publisher'),
+    field: 'publisher',
+    sortable: true,
   },
   {
-    name: 'genre', align: 'left', label: 'Genre', field: 'genre', sortable: true,
+    name: 'developpeur',
+    align: 'left',
+    label: t('emulation.roms.columns.developer'),
+    field: 'developer',
+    sortable: true,
   },
   {
-    name: 'joueurs', align: 'center', label: 'Joueurs', field: 'players', sortable: true,
+    name: 'genre',
+    align: 'left',
+    label: t('emulation.roms.columns.genre'),
+    field: 'genre',
+    sortable: true,
   },
   {
-    name: 'rating', align: 'center', label: 'Note', field: 'rating', sortable: true,
+    name: 'joueurs',
+    align: 'center',
+    label: t('emulation.roms.columns.players'),
+    field: 'players',
+    sortable: true,
+  },
+  {
+    name: 'rating',
+    align: 'center',
+    label: t('emulation.roms.columns.rating'),
+    field: 'rating',
+    sortable: true,
   },
 ];
 const table = ref({

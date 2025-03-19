@@ -529,7 +529,7 @@
           "help": "Cette option vous permet de choisir quel système sera sélectionné au démarrage."
         },
         "startFromFirstSystem": {
-          "label": "Démarrer sur la liste de jeux du premier système (ou de celui sélectionné)",
+          "label": "Démarrer sur les jeux du premier système (ou de celui en cours)",
           "help": "Cette option vous permet de choisir si vous souhaitez démarrer directement sur la liste de jeux du premier système (ou celui sélectionné)."
         },
         "disableSystemSelection": {
@@ -1087,6 +1087,15 @@
       }
     },
     "roms": {
+      "columns": {
+        "favorite": "Favori",
+        "name": "Nom",
+        "publisher": "Éditeur",
+        "developer": "Développeur",
+        "genre": "Genre",
+        "players": "Joueurs",
+        "rating": "Note"
+      },
       "dialogs": {
         "remove": {
           "text": "Êtes-vous certain de vouloir supprimer cette ROM ?"
@@ -1225,6 +1234,9 @@
       "tooltips": {
         "hasNetplay": {
           "label": "Afficher uniquement les systèmes compatibles Netplay"
+        },
+        "all": {
+          "label": "Afficher tous les systèmes"
         }
       }
     }

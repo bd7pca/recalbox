@@ -42,7 +42,7 @@ const props = defineProps({
   label: { type: String, required: true },
   help: { type: Boolean, default: false },
   warning: { type: Boolean },
-  options: { type: Object, required: true, default() { return []; } },
+  options: { type: Object, required: true, default() { return {}; } },
   setter: { type: Function, required: true },
   getter: { type: Object, required: true },
   apiKey: { type: String, required: true },

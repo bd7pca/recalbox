@@ -63,8 +63,9 @@
   </div>
   <div class="informations">
     <AnimatedLines
-      v-if="currentState.currentSystem"
-      :colors="currentState.currentSystem.metaData.colors[themeRegion] ?? currentState.currentSystem.metaData.colors.eu"
+      v-if="currentState.currentSystem && colors"
+      :colors="currentState.currentSystem.metaData.colors[emulationstation['theme.region'].value]
+      ?? currentState.currentSystem.metaData.colors.eu"
     />
     <OverlayMessage
       background
@@ -193,6 +194,8 @@ import OverlayMessage from 'components/ui-kit/OverlayMessage.vue';
 import { storeToRefs } from 'pinia';
 import { useEmulationstationStore } from 'stores/configuration/emulationstation';
 import { useServerStore } from 'stores/server';
+import { useSystemsStore } from 'stores/systems';
+import { CurrentSystemMetaDataColors } from 'stores/types/emulationstation';
 import { Actions } from 'stores/types/mqtt';
 import { useRouter } from 'vue-router';
 
@@ -200,8 +203,13 @@ const router = useRouter();
 
 const serverStore = useServerStore();
 const emulationStationStore = useEmulationstationStore();
+const systemsStore = useSystemsStore();
 
-const { currentState } = storeToRefs(emulationStationStore);
+const { currentState, emulationstation } = storeToRefs(emulationStationStore);
+const { systems } = systemsStore;
+const themeRegion = systems.systems[0]?.themeRegion ?? 'eu';
+const colors = currentState.value.currentSystem?.metaData.colors[themeRegion as keyof CurrentSystemMetaDataColors];
+
 serverStore.available = true;
 function redirect() {
   if (currentState.value.currentSystem?.systemId === 'imageviewer') {
