@@ -577,7 +577,7 @@ void MenuBuilder::AddItem(const InheritableContext& context, const ItemDefinitio
     {
       if (!mItemsTypes.contains(MenuItemType::ScrapeFrom)) { LOG(LogError) << "[MenuBuilder] MenuItemType::ScrapeOptionPassword must be created AFTER MenuItemType::ScrapeFrom."; }
       ScraperType type = mItemsTypes[MenuItemType::ScrapeFrom]->AsList<ScraperType>()->SelectedValue();
-      AddEditor(context, item, ScraperFactory::GetPassword(type), false, !ScraperFactory::HasCredentials(type));
+      AddEditor(context, item, ScraperFactory::GetPassword(type), true, !ScraperFactory::HasCredentials(type));
       break;
     }
       case MenuItemType::ScrapeFilter: { AddList<ScrapingMethod>(context, item, MenuDataProvider::GetScrapingMethods(), ScraperFactory::Instance().ScrapingMethod(), ScrapingMethod::AllIfNothingExists, defaultGrayed); break; }
