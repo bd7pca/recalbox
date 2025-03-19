@@ -47,7 +47,7 @@ void ItemBase::ReplaceParameters(InheritableContext from, String& to)
 
   to.Replace(systemName, from.HasSystem() ? from.System()->Descriptor().FullName() : unknownSystem)
     .Replace(gameName, from.HasGame() ? from.Game()->Name() : unknownGame)
-    .Replace(gameName, from.HasDevice() ? from.Device()->DisplayableName() : unknownDevice)
+    .Replace(deviceName, from.HasDevice() ? from.Device()->DisplayableName() : unknownDevice)
     .Replace(iconWarning, "\uf1ca")
     .Replace(index, String(from.Index()));
   if (to.Contains(scriptName))

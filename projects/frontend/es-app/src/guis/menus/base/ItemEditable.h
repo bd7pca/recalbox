@@ -43,7 +43,7 @@ class ItemEditable : public ItemBase
     {}
 
     //! Get texte
-    const String& Text() const { return mEditedText; }
+    [[nodiscard]] const String& Text() const { return mEditedText; }
 
     /*!
      * @brief Set new text

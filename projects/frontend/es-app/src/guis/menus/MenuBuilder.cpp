@@ -409,7 +409,7 @@ void MenuBuilder::AddSetting(const InheritableContext& itemContext, const ItemDe
       }
       case ItemDefinition::FileType::SimpleIni:
       {
-        IniFile f(item.SettingTargetFile(), "MenuBuilder", true, false);
+        SectionFile f(item.SettingTargetFile(), true);
         value = f.AsString(item.SettingKey());
         break;
       }
@@ -423,8 +423,8 @@ void MenuBuilder::AddSetting(const InheritableContext& itemContext, const ItemDe
     case ItemDefinition::SettingProps::Singlequoted: value.Trim('\''); break;
     case ItemDefinition::SettingProps::DoubleQuoted: value.Trim('"'); break;
     case ItemDefinition::SettingProps::None:
-    case ItemDefinition::SettingProps::Uppercase:
-    case ItemDefinition::SettingProps::Lowercase:
+    case ItemDefinition::SettingProps::Uppercase: value.UpperCase(); break;
+    case ItemDefinition::SettingProps::Lowercase: value.LowerCase(); break;
     default: break;
   }
 
@@ -474,7 +474,7 @@ void MenuBuilder::AddSetting(const InheritableContext& itemContext, const ItemDe
       String yes;
       String no;
       if (!item.SettingValues().Extract(':', yes, no, true)) { LOG(LogWarning) << "[MenuBuilder] Abnormal values for custom boolean setting: " << value; return; }
-      AddSwitch(context, item, value.LowerCase() == yes, defaultGrayed, true);
+      AddSwitch(context, item, value.LowerCase() == yes.LowerCase(), defaultGrayed, true);
       break;
     }
     case ItemDefinition::SettingType::Range:
@@ -577,7 +577,7 @@ void MenuBuilder::AddItem(const InheritableContext& context, const ItemDefinitio
     {
       if (!mItemsTypes.contains(MenuItemType::ScrapeFrom)) { LOG(LogError) << "[MenuBuilder] MenuItemType::ScrapeOptionPassword must be created AFTER MenuItemType::ScrapeFrom."; }
       ScraperType type = mItemsTypes[MenuItemType::ScrapeFrom]->AsList<ScraperType>()->SelectedValue();
-      AddEditor(context, item, ScraperFactory::GetPassword(type), false, !ScraperFactory::HasCredentials(type));
+      AddEditor(context, item, ScraperFactory::GetPassword(type), true, !ScraperFactory::HasCredentials(type));
       break;
     }
       case MenuItemType::ScrapeFilter: { AddList<ScrapingMethod>(context, item, MenuDataProvider::GetScrapingMethods(), ScraperFactory::Instance().ScrapingMethod(), ScrapingMethod::AllIfNothingExists, defaultGrayed); break; }
@@ -825,13 +825,13 @@ void MenuBuilder::AddItem(const InheritableContext& context, const ItemDefinitio
     case MenuItemType::DownloadGamePack:
     {
       // From a menu w/ global system context, add only once system
-      if (Context().HasSystem())
+      if (context.HasSystem())
         AddAction(context, item, true, defaultGrayed, false);
       // Otherwise, add every single system with a downloader
       else
         for(SystemData* system : mProvider.SystemManager().AllSystems())
           if (system->Descriptor().HasDownloader())
-            AddAction(context, item, true, defaultGrayed, true);
+            AddAction(InheritableContext(context).Merge(InheritableContext(system)), item, true, defaultGrayed, true);
       break;
     }
     case MenuItemType::_Settings_:

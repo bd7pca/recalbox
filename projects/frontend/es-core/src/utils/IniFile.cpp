@@ -60,6 +60,7 @@ bool IniFile::ValidateContent(const String& content)
         if (!key.empty())
           if (key.find_first_not_of(sAllowedCharacters) == String::npos) continue; // ok !
       }
+    { LOG(LogDebug) << "[IniFile] Line not validated: " << line; }
     faults++;
   }
 

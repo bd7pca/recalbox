@@ -440,6 +440,8 @@ template<typename T> class ItemSelectorBase : public ItemBase
       private:
         //! Main component grid
         ComponentGrid mGrid;
+        //! Main component grid
+        std::shared_ptr<TextScrollComponent> mTitle;
         //! List component
         std::shared_ptr<TextListComponent<SelectorEntry<T>*>> mItemList;
 
@@ -595,10 +597,11 @@ template<typename T> class ItemSelectorBase : public ItemBase
         {
           int maxWidth = 0;
           for(const SelectorEntry<T>& entry : mList)
-            if (int w = mTheme.SmallText().font->TextWidth(entry.mText);
-                w > maxWidth)
-              maxWidth = w;
+            if (int w = mTheme.SmallText().font->TextWidth(entry.mText); w > maxWidth) maxWidth = w;
+          if (int w = mTheme.Text().font->TextWidth(mTitle->getValue()); w > maxWidth) maxWidth = w;
           maxWidth += mDataProvider.Margin() * 2;
+          if (maxWidth > Renderer::Instance().DisplayWidthAsInt() / 2)
+            maxWidth = Renderer::Instance().DisplayWidthAsInt() / 2;
           if (mMulti) maxWidth += mDataProvider.Margin() + mCheckBoxWidth;
           return (float)maxWidth;
         }
@@ -890,12 +893,12 @@ template<typename T> ItemSelectorBase<T>::Selector::Selector(WindowManager& wind
   addChild(&mGrid);
 
   // set up title
-  std::shared_ptr<TextScrollComponent> scrolltitle = std::make_shared<TextScrollComponent>(mWindow);
-  scrolltitle->setHorizontalAlignment(TextAlignment::Center);
-  scrolltitle->setText(String(' ').Append(item.Label()).Append(' ').ToUpperCaseUTF8());
-  scrolltitle->setFont(mTheme.Text().font);
-  scrolltitle->setColor(mTheme.Background().color);
-  mGrid.setEntry(scrolltitle, Vector2i(0, 0), false, true);
+  mTitle = std::make_shared<TextScrollComponent>(mWindow);
+  mTitle->setHorizontalAlignment(TextAlignment::Center);
+  mTitle->setText(String(' ').Append(item.Label()).Append(' ').ToUpperCaseUTF8());
+  mTitle->setFont(mTheme.Text().font);
+  mTitle->setColor(mTheme.Background().color);
+  mGrid.setEntry(mTitle, Vector2i(0, 0), false, true);
 
   // set up list
   mItemList = std::make_shared<TextListComponent<SelectorEntry<T>*>>(mWindow);
