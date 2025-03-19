@@ -64,7 +64,8 @@
   <div class="informations">
     <AnimatedLines
       v-if="currentState.currentSystem && colors"
-      :colors="colors"
+      :colors="currentState.currentSystem.metaData.colors[emulationstation['theme.region'].value]
+      ?? currentState.currentSystem.metaData.colors.eu"
     />
     <OverlayMessage
       background
@@ -204,7 +205,7 @@ const serverStore = useServerStore();
 const emulationStationStore = useEmulationstationStore();
 const systemsStore = useSystemsStore();
 
-const { currentState } = storeToRefs(emulationStationStore);
+const { currentState, emulationstation } = storeToRefs(emulationStationStore);
 const { systems } = systemsStore;
 const themeRegion = systems.systems[0]?.themeRegion ?? 'eu';
 const colors = currentState.value.currentSystem?.metaData.colors[themeRegion as keyof CurrentSystemMetaDataColors];

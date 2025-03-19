@@ -60,13 +60,40 @@
         <q-icon name="mdi-ghost-off-outline"/>
       </template>
     </OverlayMessage>
-    <div class="screen">
-      <q-img
-        v-if="currentState.currentRom"
-        :src="currentState.currentRom?.imagePath"
-        spinner-color="white"
-        fit="contain"
-      />
+    <div v-if="currentState.currentRom !== null" class="screen">
+      <transition
+        appear
+        enter-active-class="animated slideInUp"
+      >
+        <q-img
+          v-if="currentState.currentRom?.metaData?.availableMedia.hasImage"
+          :src="currentState.currentRom?.imagePath"
+          spinner-color="white"
+          fit="contain"
+        />
+      </transition>
+      <div
+        class="image-placeholder"
+        v-if="!currentState.currentRom?.metaData?.availableMedia.hasImage"
+      >
+        <transition
+          appear
+          enter-active-class="animated slideInUp"
+        >
+          <q-img
+            v-if="currentState.currentSystem"
+            class="console"
+            :src="currentState.currentSystem?.consolePath"
+            spinner-color="white"
+          />
+        </transition>
+        <transition
+          appear
+          enter-active-class="animated slideInRight"
+        >
+          <div class="title">{{ currentState.currentRom?.metaData?.name }}</div>
+        </transition>
+      </div>
     </div>
   </div>
   <q-dialog
