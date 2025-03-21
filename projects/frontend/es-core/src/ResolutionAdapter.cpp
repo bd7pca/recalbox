@@ -21,164 +21,169 @@
 
 const ResolutionAdapter::ResolutionList& ResolutionAdapter::GetResolutionDetailedList(bool filterHighResolutions)
 {
-  mResolutionsDetailed.clear();
+  { LOG(LogDebug) << "[ResolutionAdapter] Getting resolution from sdl"; }
 
-  int dummy = 0;
-  bool strict = false;
-  GetMaximumResolution(dummy, dummy, strict);
-
-  { LOG(LogDebug) << "[DRM] Enumerating resolution list. High resolution filtering is: " << (filterHighResolutions ? "ON" : "OFF"); }
-
-  Path connectorMainPath("/dev/dri");
-  Path::PathList connectorList = connectorMainPath.GetDirectoryContent();
-
-  int connectedMonitors = 0;
-  for(const Path& connectorPath : connectorList)
+  if (mResolutionsDetailed.empty())
   {
-    // Open connector
-    int fd = open(connectorPath.ToChars(), O_RDWR);
-    if (fd < 0) continue; // Error opening connector
+    int dummy = 0;
+    bool strict = false;
+    GetMaximumResolution(dummy, dummy, strict);
 
-    // Get connector resources
-    drmModeResPtr resource = drmModeGetResources(fd);
-    if (resource != nullptr)
+    { LOG(LogDebug) << "[DRM] Enumerating resolution list. High resolution filtering is: " << (filterHighResolutions ? "ON" : "OFF"); }
+
+    Path connectorMainPath("/dev/dri");
+    Path::PathList connectorList = connectorMainPath.GetDirectoryContent();
+
+    int connectedMonitors = 0;
+    for(const Path& connectorPath : connectorList)
     {
-      { LOG(LogDebug) << "[DRM] Open card '" << connectorPath.ToString() << "' with " << resource->count_connectors << " connectors"; }
-      // Run through connectors
-      for(int connectorIndex = 0; connectorIndex < resource->count_connectors; ++connectorIndex)
-      {
-       // Get connectors
-        drmModeConnectorPtr connector = drmModeGetConnector(fd, resource->connectors[connectorIndex]);
-        if (connector != nullptr)
-        {
-          { LOG(LogDebug) << "[DRM]   Open connector #" << connectorIndex << " - Connected " << (connector->connection == DRM_MODE_CONNECTED ? "Yes" : "No"); }
+      // Open connector
+      int fd = open(connectorPath.ToChars(), O_RDWR);
+      if (fd < 0) continue; // Error opening connector
 
-          /*
-           * If filtering is on, check if default (or element zero if no explicit default)
-           * has been filtered. This will change the way we're searching for default resolution
-           */
-          if (connector->connection == DRM_MODE_CONNECTED)
+      // Get connector resources
+      drmModeResPtr resource = drmModeGetResources(fd);
+      if (resource != nullptr)
+      {
+        { LOG(LogDebug) << "[DRM] Open card '" << connectorPath.ToString() << "' with " << resource->count_connectors << " connectors"; }
+        // Run through connectors
+        for(int connectorIndex = 0; connectorIndex < resource->count_connectors; ++connectorIndex)
+        {
+         // Get connectors
+          drmModeConnectorPtr connector = drmModeGetConnector(fd, resource->connectors[connectorIndex]);
+          if (connector != nullptr)
           {
-            bool hasDefaultElement = false;
-            bool firstElementHasBeenFiltered = false;
-            bool defaultElementHasBeenFiltered = false;
-            if (filterHighResolutions)
+            { LOG(LogDebug) << "[DRM]   Open connector #" << connectorIndex << " - Connected " << (connector->connection == DRM_MODE_CONNECTED ? "Yes" : "No"); }
+
+            /*
+             * If filtering is on, check if default (or element zero if no explicit default)
+             * has been filtered. This will change the way we're searching for default resolution
+             */
+            if (connector->connection == DRM_MODE_CONNECTED)
+            {
+              bool hasDefaultElement = false;
+              bool firstElementHasBeenFiltered = false;
+              bool defaultElementHasBeenFiltered = false;
+              if (filterHighResolutions)
+                for (int m = 0; m < connector->count_modes; ++m)
+                {
+                  drmModeModeInfo& mode = connector->modes[m];
+                  if ((mode.type & DRM_MODE_TYPE_PREFERRED) != 0) hasDefaultElement = true;
+                  if (FilterHighResolution(mode.hdisplay, mode.vdisplay))
+                  {
+                    if (m == 0) firstElementHasBeenFiltered = true;
+                    if ((mode.type & DRM_MODE_TYPE_PREFERRED) != 0) defaultElementHasBeenFiltered = true;
+                  }
+                }
+              /*
+               * No true default element?
+               * if the first element (considered as default) has been filtered then set the defaultElementHasBeenFiltered
+               * so that the following code just deal with *one* composite flag
+               */
+              if (!hasDefaultElement)
+                if (firstElementHasBeenFiltered)
+                  defaultElementHasBeenFiltered = true;
+
+              /*
+               * But if the default resolution has not been filtered out (either true or element 0)
+               * reset the filter
+              */
+              if (defaultElementHasBeenFiltered && !strict)
+              {
+                filterHighResolutions = false;
+                { LOG(LogDebug) << "[DRM]     Default item filtered & strict mode is off: reset filter"; }
+              }
+
+              // List & record modes
+              int defaultModeIndex = -1;
               for (int m = 0; m < connector->count_modes; ++m)
               {
-                drmModeModeInfo& mode = connector->modes[m];
-                if ((mode.type & DRM_MODE_TYPE_PREFERRED) != 0) hasDefaultElement = true;
-                if (FilterHighResolution(mode.hdisplay, mode.vdisplay))
-                {
-                  if (m == 0) firstElementHasBeenFiltered = true;
-                  if ((mode.type & DRM_MODE_TYPE_PREFERRED) != 0) defaultElementHasBeenFiltered = true;
-                }
+                drmModeModeInfo &mode = connector->modes[m];
+                // Out of bounds?
+                if (filterHighResolutions)
+                  if (FilterHighResolution(mode.hdisplay, mode.vdisplay))
+                    continue;
+                if ((mode.type & DRM_MODE_TYPE_PREFERRED) != 0) defaultModeIndex = (int)mResolutionsDetailed.size();
+                mResolutionsDetailed.push_back({connectedMonitors, mode.hdisplay, mode.vdisplay, -1, (int) mode.vrefresh,
+                                       (mode.flags & DRM_MODE_FLAG_INTERLACE) != 0,
+                                       (mode.type & DRM_MODE_TYPE_PREFERRED) != 0});
+                { LOG(LogDebug) << "[DRM]     Mode #" << m << " : " << mResolutionsDetailed.back().ToString(); }
               }
-            /*
-             * No true default element?
-             * if the first element (considered as default) has been filtered then set the defaultElementHasBeenFiltered
-             * so that the following code just deal with *one* composite flag
-             */
-            if (!hasDefaultElement)
-              if (firstElementHasBeenFiltered)
-                defaultElementHasBeenFiltered = true;
 
-            /*
-             * But if the default resolution has not been filtered out (either true or element 0)
-             * reset the filter
-            */
-            if (defaultElementHasBeenFiltered && !strict)
-            {
-              filterHighResolutions = false;
-              { LOG(LogDebug) << "[DRM]     Default item filtered & strict mode is off: reset filter"; }
+              // Nothing found
+              if (defaultModeIndex < 0)
+              {
+                // Default behavior is to just take the first element
+                defaultModeIndex = 0;
+
+                // Store
+                Resolution& r = mResolutionsDetailed[defaultModeIndex];
+                { LOG(LogDebug) << "[DRM]     Setting non desktop default resolution: " << r.Width << 'x' << r.Height; }
+                r.IsDefault = true;
+              }
+
+              // Inc connected monitors index
+              connectedMonitors++;
             }
-
-            // List & record modes
-            int defaultModeIndex = -1;
-            for (int m = 0; m < connector->count_modes; ++m)
-            {
-              drmModeModeInfo &mode = connector->modes[m];
-              // Out of bounds?
-              if (filterHighResolutions)
-                if (FilterHighResolution(mode.hdisplay, mode.vdisplay))
-                  continue;
-              if ((mode.type & DRM_MODE_TYPE_PREFERRED) != 0) defaultModeIndex = (int)mResolutionsDetailed.size();
-              mResolutionsDetailed.push_back({connectedMonitors, mode.hdisplay, mode.vdisplay, -1, (int) mode.vrefresh,
-                                     (mode.flags & DRM_MODE_FLAG_INTERLACE) != 0,
-                                     (mode.type & DRM_MODE_TYPE_PREFERRED) != 0});
-              { LOG(LogDebug) << "[DRM]     Mode #" << m << " : " << mResolutionsDetailed.back().ToString(); }
-            }
-
-            // Nothing found
-            if (defaultModeIndex < 0)
-            {
-              // Default behavior is to just take the first element
-              defaultModeIndex = 0;
-
-              // Store
-              Resolution& r = mResolutionsDetailed[defaultModeIndex];
-              { LOG(LogDebug) << "[DRM]     Setting non desktop default resolution: " << r.Width << 'x' << r.Height; }
-              r.IsDefault = true;
-            }
-
-            // Inc connected monitors index
-            connectedMonitors++;
+            else { LOG(LogDebug) << "[DRM]   Skipping unconnected connector " << connectorIndex; }
+            // Free connector
+            drmModeFreeConnector(connector);
           }
-          else { LOG(LogDebug) << "[DRM]   Skipping unconnected connector " << connectorIndex; }
-          // Free connector
-          drmModeFreeConnector(connector);
+          else { LOG(LogDebug) << "[DRM]   Error opening connector " << connectorIndex; }
         }
-        else { LOG(LogDebug) << "[DRM]   Error opening connector " << connectorIndex; }
+        // Free resources
+        drmModeFreeResources(resource);
       }
-      // Free resources
-      drmModeFreeResources(resource);
+      else { LOG(LogDebug) << "[DRM] Error opening card '" << connectorPath.ToString() << '\''; }
+
+      close(fd);
     }
-    else { LOG(LogDebug) << "[DRM] Error opening card '" << connectorPath.ToString() << '\''; }
 
-    close(fd);
-  }
-
-  // Horizontal screens?
-  switch(Board::Instance().GetBoardType())
-  {
-    case BoardType::RG351P:
-    case BoardType::OdroidAdvanceGo:
-    case BoardType::OdroidAdvanceGoSuper:
+    // Horizontal screens?
+    switch(Board::Instance().GetBoardType())
     {
-      for(Resolution& r : mResolutionsDetailed)
+      case BoardType::RG351P:
+      case BoardType::OdroidAdvanceGo:
+      case BoardType::OdroidAdvanceGoSuper:
       {
-        int tmp = r.Height;
-        r.Height = r.Width;
-        r.Width = tmp;
+        for (Resolution& r: mResolutionsDetailed)
+        {
+          int tmp = r.Height;
+          r.Height = r.Width;
+          r.Width = tmp;
+        }
+        break;
       }
-      break;
+      case BoardType::OdroidUnknown:
+      case BoardType::AnbernicUnknown:
+      case BoardType::UndetectedYet:
+      case BoardType::Unknown:
+      case BoardType::Pi0:
+      case BoardType::Pi02:
+      case BoardType::Pi1:
+      case BoardType::Pi2:
+      case BoardType::Pi3:
+      case BoardType::Pi3plus:
+      case BoardType::Pi4:
+      case BoardType::Pi400:
+      case BoardType::Pi5:
+      case BoardType::Pi500:
+      case BoardType::PiUnknown:
+      case BoardType::PCx86:
+      case BoardType::PCx64:
+      case BoardType::RG351V:
+      case BoardType::RG353P:
+      case BoardType::RG353V:
+      case BoardType::RG353M:
+      case BoardType::RG503:
+      default: break;
     }
-    case BoardType::UndetectedYet:
-    case BoardType::Unknown:
-    case BoardType::Pi0:
-    case BoardType::Pi02:
-    case BoardType::Pi1:
-    case BoardType::Pi2:
-    case BoardType::Pi3:
-    case BoardType::Pi3plus:
-    case BoardType::Pi4:
-    case BoardType::Pi400:
-    case BoardType::Pi5:
-    case BoardType::Pi500:
-    case BoardType::PiUnknown:
-    case BoardType::PCx86:
-    case BoardType::PCx64:
-    case BoardType::RG351V:
-    case BoardType::RG353P:
-    case BoardType::RG353V:
-    case BoardType::RG353M:
-    case BoardType::RG503:
-    default: break;
-  }
 
-  if (mResolutionsDetailed.empty() && filterHighResolutions)
-  {
-    { LOG(LogDebug) << "[DRM] No resolution available with filtering on. Trying w/o filter."; }
-    return GetResolutionDetailedList(false);
+    if (mResolutionsDetailed.empty() && filterHighResolutions)
+    {
+      { LOG(LogDebug) << "[DRM] No resolution available with filtering on. Trying w/o filter."; }
+      return GetResolutionDetailedList(false);
+    }
   }
 
   return mResolutionsDetailed;
