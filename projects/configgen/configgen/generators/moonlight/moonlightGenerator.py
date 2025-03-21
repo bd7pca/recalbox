@@ -1,10 +1,10 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 from configgen.Command import Command
 import configgen.recalboxFiles as recalboxFiles
 from configgen.Emulator import Emulator
 from configgen.crt.CRTTypes import CRTVideoStandard
 from configgen.generators.Generator import Generator, ControllerPerPlayer
-from configgen.settings import keyValueSettings
+from configgen.settings.keyValueSettings import keyValueSettings
 import os
 
 from configgen.utils.videoMode import deleteCrtDesktopRes
@@ -38,7 +38,7 @@ class MoonlightGenerator(Generator):
         commandArray.append(gameName)
         return Command(videomode='default', array=commandArray, env={"XDG_DATA_DIRS": recalboxFiles.CONF}, postExec=[deleteCrtDesktopRes])
 
-    def getRealGameNameAndArgument(self, rom: str) -> (str, str):
+    def getRealGameNameAndArgument(self, rom: str) -> tuple[str, str]:
         # Rom's basename without extension
         import os
         romName = os.path.splitext(os.path.basename(rom))[0]
@@ -55,14 +55,14 @@ class MoonlightGenerator(Generator):
                     confFile = recalboxFiles.moonlightConfig
                 if gfeRom == romName:
                     f.close()
-                    return [gfeGame, confFile]
+                    return gfeGame, confFile
             else:
                 gfeRom, gfeGame, confFile = line.rstrip().split(';')
                 streamHost = self.getStreamHostFromConfig(confFile)
                 if gfeRom == romName:
                     # return it
                     f.close()
-                    return [gfeGame, streamHost]
+                    return gfeGame, streamHost
         # If nothing is found (old gamelist file format ?)
         return gfeGame, recalboxFiles.moonlightConfig
 

@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 from typing import List
 
 from configgen.Command import Command
@@ -69,7 +69,7 @@ class SupermodelGenerator(Generator):
         currentDsb = supermodelSettings.getInt("no-dsb", 0)
         return ["-no-dsb"] if currentDsb == 1 else ["-dsb"]
 
-    ## added in version r818 define new or old sound engine
+    # added in version r818 define new or old sound engine
     @staticmethod
     def GetSoundEngine(_) -> List[str]:
         supermodelSettings = keyValueSettings(SupermodelGenerator.configFile)
@@ -78,7 +78,7 @@ class SupermodelGenerator(Generator):
         return ["-new-scsp"] if soundType == 0 else ["-legacy-scsp"]
 
     @staticmethod
-    def FindResolution(system: Emulator) -> (int, int, bool):
+    def FindResolution(system: Emulator) -> tuple[int, int, bool]:
         # get current resolution.
         rez = getCrtResolutionDetail(system)
         if rez:
@@ -182,13 +182,13 @@ class SupermodelGenerator(Generator):
 
     @staticmethod
     def GetEngine(_) -> List[str]:
-        # Set new3d engine only if you have a nvidia driver else use legacy3d engine
+        # Set new3d engine only if user have an nvidia driver else use legacy3d engine
         # Is nVidia driver on?
         import platform
         arch = platform.machine()
         hasNVidia = False
         if arch == "x86_64":
-            # check if we have nvidia driver
+            # check if user have an nvidia driver
             import os
             if os.path.exists("/etc/modprobe.d/blacklist.conf"):
                 with open("/etc/modprobe.d/blacklist.conf") as f:

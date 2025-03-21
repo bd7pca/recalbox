@@ -1,7 +1,6 @@
+#!/usr/bin/env python3
 import os
-
 import pytest
-
 from configgen.Emulator import Emulator, ExtraArguments
 import configgen.controllers.controller as controllersConfig
 from configgen.generators.libretro.libretroControllers import LibretroControllers
@@ -21,7 +20,7 @@ def test_given_rumble_on_playstation_then_set_core_option(controller_configurati
     extraArgs = ExtraArguments('1920x1080', "", "", "", "", "", "", "", "", "", "", "", "")
     psx.configure(recalboxConf, extraArgs)
 
-    config = lrControllers.fillControllersConfiguration()
+    config = lrControllers.fillControllersConfiguration()  # NOQA
     assert coreSettings.getString('pcsx_rearmed_vibration', "") == '"enabled"'
 
 @pytest.mark.usefixtures("controller_configuration")
@@ -36,5 +35,5 @@ def test_given_rumble_disabled_on_playstation_then_set_core_option_to_disabled(c
     extraArgs = ExtraArguments('1920x1080', "", "", "", "", "", "", "", "", "", "", "", "")
     psx.configure(recalboxConf, extraArgs)
 
-    config = lrControllers.fillControllersConfiguration()
+    config = lrControllers.fillControllersConfiguration()  # NOQA
     assert coreSettings.getString('pcsx_rearmed_vibration', "") == '"disabled"'

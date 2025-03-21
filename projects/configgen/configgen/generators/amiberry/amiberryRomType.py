@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 from enum import IntEnum
 
 
@@ -22,7 +22,7 @@ class RomType(IntEnum):
         return False
 
     @staticmethod
-    def Identify(rom: str) -> (str, int, bool):
+    def Identify(rom: str) -> tuple[str, 'RomType', bool]:
         import os
         romGame, romExt = os.path.splitext(rom)
 

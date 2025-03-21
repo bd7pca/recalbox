@@ -1,14 +1,13 @@
-#!/usr/bin/env python
-from __future__ import  annotations
-
+#!/usr/bin/env python3
+from __future__ import annotations
 from typing import Dict
 
 
 class keyValueSettings:
-    def __init__(self, settingsFile: str, extraSpaces = False):
+    def __init__(self, settingsFile: str, extraSpaces: bool = False):
         self.__settingsFile: str = settingsFile
         self.__settings: Dict[str, str] = {} 
-        self.__extraSpaces = extraSpaces # Allow 'key = value' instead of 'key=value' on writing.
+        self.__extraSpaces = extraSpaces  # Allow 'key = value' instead of 'key=value' on writing.
         self.__true = '1'
         self.__false = '0'
         self.__readSettings = dict()

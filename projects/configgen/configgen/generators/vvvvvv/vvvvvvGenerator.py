@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 from configgen.Command import Command
 import configgen.recalboxFiles as recalboxFiles
 from configgen.Emulator import Emulator
@@ -10,7 +11,7 @@ class VvvvvvGenerator(Generator):
     def generate(self, system: Emulator, playersControllers: ControllerPerPlayer, recalboxOptions: keyValueSettings, args,) -> Command:
         """
         Load, override keys and save back emulator's configuration file
-        This way, any modification is kept accross emulator launhes
+        This way, any modification is kept across emulator launches
         """
 
         commandArray = [

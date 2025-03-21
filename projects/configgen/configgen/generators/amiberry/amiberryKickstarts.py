@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 import configgen.recalboxFiles as recalboxFiles
 from configgen.generators.amiberry.amiberryRomType import RomType
 from configgen.generators.amiberry.amiberrySubSystems import SubSystems
@@ -91,9 +91,9 @@ class KickstartManager:
         biosFile = None
         extFile = None
         needExt = False
-        tuppleArray = KickstartManager.BIOS_PER_SYSTEM[subsystem]
+        tupleArray = KickstartManager.BIOS_PER_SYSTEM[str(subsystem)]
         import os
-        for tupple in tuppleArray:
+        for tupple in tupleArray:
             romTypes, biosList = tupple
             if romtype in romTypes:
                 for biosCouple in biosList:
@@ -129,7 +129,7 @@ class KickstartManager:
         # Last check
         if biosFile is None:
             raise Exception("No BIOS found")
-        # If an extened bios is required, it's not worth going further w/o it
+        # If an extended bios is required, it's not worth going further w/o it
         if extFile is None and needExt:
             raise Exception("Extended BIOS not found")
 

@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 from configgen.Command import Command
 import configgen.recalboxFiles as recalboxFiles
 from configgen.Emulator import Emulator
@@ -7,14 +8,17 @@ from configgen.settings.keyValueSettings import keyValueSettings
 
 class OpenborGenerator(Generator):
 
+    configFile = recalboxFiles.CONF + 'openbor/default.cfg'
+    configOriginFile = recalboxFiles.CONF + 'openbor/default.cfg.origin'
+
     def generate(self, system: Emulator, playersControllers: ControllerPerPlayer, recalboxOptions: keyValueSettings, args) -> Command:
 
         """
         Load, override keys and save back emulator's configuration file
-        This way, any modification is kept accross emulator launhes
+        This way, any modification is kept across emulator launches
         """
 
-        settings = keyValueSettings(recalboxFiles.openborConfigOrigin)
+        settings = keyValueSettings(self.configOriginFile)
         settings.loadFile(True)
 
         # Forced values
@@ -34,7 +38,7 @@ class OpenborGenerator(Generator):
         controllers = OpenborControllers(playersControllers)
         controllers.addControllers(settings)
 
-        settings.changeSettingsFile(recalboxFiles.openborConfig)
+        settings.changeSettingsFile(self.configFile)
         settings.saveFile()
 
         commandArray = [recalboxFiles.recalboxBins[system.Emulator], args.rom]

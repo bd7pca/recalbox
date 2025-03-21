@@ -1,6 +1,7 @@
+#!/usr/bin/env python3
 import typing
 from dataclasses import dataclass
-from enum import Enum, StrEnum
+from enum import StrEnum
 
 
 class CRTResolution(StrEnum):
@@ -68,6 +69,7 @@ class CRTSuperRez(StrEnum):
         if value == "2560":
             return CRTSuperRez.x8
         return CRTSuperRez.x6
+
 
 CRTConfigurationByResolution = dict[str, dict[str, int]]
 

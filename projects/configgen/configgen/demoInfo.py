@@ -1,3 +1,6 @@
+#!/usr/bin/env python3
+from typing import List
+
 class demoInformation:
 
     # Information game from ES
@@ -43,6 +46,7 @@ class demoInformation:
         self.font2 = self.pygame.font.Font(self.FONT_PATH, self.fontHeight)
 
         import random
+        self.__MSGS: List[bytes] = []
         self.msg = self.__MSGS[random.randint(0, len(self.__MSGS) - 1)]
         self.fileName = os.path.basename(__file__).rstrip('c')
 
@@ -70,7 +74,7 @@ class demoInformation:
         if image is not None:
             # Stretch and keep aspect ratio
             ih = int((h * 9) / 20)
-            iw = int((image.get_width() * ih ) / image.get_height())
+            iw = int((image.get_width() * ih) / image.get_height())
             #print("W / H = {}/{}".format(w,h))
             #print("iW/iH = {}/{}".format(iw,ih))
             return self.pygame.transform.smoothscale(image, (iw, ih))
@@ -97,10 +101,10 @@ class demoInformation:
             return result.decode('utf-8')
 
         # display text
-        self.displayText(screen, "Recalbox was playing...", int(h / 4), self.font1, (255,255,255))
-        self.displayText(screen, self.gameName, int(h / 4) + self.fontHeight + self.fontMargin, self.font2, (255,255,196))
-        self.displayText(screen, getMsg(self.msg, self.fileName), self.fontHeight + self.fontMargin, self.font1, (255,128,128))
-        self.displayText(screen, self.systemName, int(h / 4) + (self.fontHeight + self.fontMargin) * 2, self.font1, (255,255,128))
+        self.displayText(screen, "Recalbox was playing...", int(h / 4), self.font1, (255, 255, 255))
+        self.displayText(screen, self.gameName, int(h / 4) + self.fontHeight + self.fontMargin, self.font2, (255, 255, 196))
+        self.displayText(screen, getMsg(self.msg, self.fileName), self.fontHeight + self.fontMargin, self.font1, (255, 128, 128))
+        self.displayText(screen, self.systemName, int(h / 4) + (self.fontHeight + self.fontMargin) * 2, self.font1, (255, 255, 128))
 
     @staticmethod
     def displayText(screen, text, yoffset, font, color):
@@ -155,7 +159,7 @@ class demoInformation:
         except self.pygame.error:
             return None
 
-    __MSGS = [ __MSG3, __MSG5, __MSG1, __MSG4, __MSG2]
+    __MSGS = [__MSG3, __MSG5, __MSG1, __MSG4, __MSG2]
 
     def loadGameData(self):
         from configgen.settings.keyValueSettings import keyValueSettings
@@ -168,6 +172,7 @@ class demoInformation:
         del gameInfo
 
         return systemName, gameName, gameImagePath
+
 
 if __name__ == '__main__':
     demo = demoInformation()

@@ -1,16 +1,13 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 import os
-import subprocess
 from typing import List, Dict, Any
 
 import configgen.recalboxFiles as recalboxFiles
 from configgen.Command import Command
 from configgen.Emulator import Emulator
 from configgen.generators.Generator import Generator, ControllerPerPlayer
-from configgen.generators.libretro.libretroRetroarch import LibretroRetroarch
 from configgen.settings.keyValueSettings import keyValueSettings
 from configgen.utils.AutoBlitter import AutoBlitter
-from configgen.utils.Rotation import Rotation
 import configgen.generators.libretro.libretroConfigurations as libretroConfigurations
 from configgen.utils.Vulkan import Vulkan
 from configgen.utils.architecture import Architecture
@@ -20,8 +17,8 @@ from configgen.utils.resolutions import ResolutionParser
 class LibretroGenerator(Generator):
 
     # Main entry of the module
-    def config_upgrade(self, version: str) -> bool:
-        import configgen.generators.libretro.libretroConfigurations as libretroConfigurations
+    @staticmethod
+    def config_upgrade(version: str) -> bool:
         return libretroConfigurations.LibretroConfiguration.updateLibretroConfig(version)
 
     # Build command line arguments for Netplay
@@ -43,11 +40,14 @@ class LibretroGenerator(Generator):
             # port and nick are now directly in config file (see createNetplayConfig)
 
         return result
+
     @staticmethod
-    def createNetplayConfig(system: Emulator) -> (Dict[str, Any], Dict[str, Any]):
-        config = {}
-        config["netplay_ip_port"] = system.NetplayPort
-        config["netplay_nickname"] = '"{}"'.format(system.NetplayUsername)
+    def createNetplayConfig(system: Emulator) -> dict[str, Any]:
+        config: dict[str, Any] = {
+            "netplay_ip_port": system.NetplayPort,
+            "netplay_nickname": 'f"{system.NetplayUsername}"'
+        }
+
         return config
 
     # Overlay management
@@ -109,7 +109,7 @@ class LibretroGenerator(Generator):
         return configs
 
     # Build appendable configurations files argument
-    def getAppendConfigs(self, system: Emulator, rom: str, externalOverrides: str, recalboxOptions: keyValueSettings) -> \
+    def getAppendConfigs(self, system: Emulator, rom: str, externalOverrides: str) -> \
             List[str]:
         # Extra configs
         configs = []
@@ -171,7 +171,7 @@ class LibretroGenerator(Generator):
 
     # Create crt configuration
     @staticmethod
-    def createCrtConfiguration(system: Emulator, rom: str, recalboxOptions: keyValueSettings,
+    def createCrtConfiguration(system: Emulator, rom: str,
                                retroarchConfig: keyValueSettings, coreConfig: keyValueSettings,
                                retroarchOverrides: keyValueSettings):
         # recalbox-crt-options.cfg options
@@ -211,7 +211,7 @@ class LibretroGenerator(Generator):
 
     # Create tate mode configuration
     @staticmethod
-    def createTateModeConfiguration(system: Emulator) -> (Dict[str, Any], Dict[str, Any]):
+    def createTateModeConfiguration(system: Emulator) -> tuple[Dict[str, Any], Dict[str, Any]]:
         config = {
             "video_allow_rotate": '"true"',
             "input_overlay_auto_rotate": "true",
@@ -265,7 +265,7 @@ class LibretroGenerator(Generator):
                 currentColumns = 2
             if ratio <= 1.34:
                 currentColumns = 0
-        config: Dict[str, Any] = {"genesis_plus_gx_wide_h40_extra_columns": "{}".format(currentColumns) }
+        config: Dict[str, Any] = {"genesis_plus_gx_wide_h40_extra_columns": "{}".format(currentColumns)}
         return config
 
     @staticmethod
@@ -273,18 +273,17 @@ class LibretroGenerator(Generator):
         return {"reicast_widescreen_hack": '"enabled"' if system.WideScreenMode else '"disabled"'}
 
     @staticmethod
-    def createHDWidescreenConfig(system: Emulator) -> (Dict[str, Any], Dict[str, Any], str):
+    def createHDWidescreenConfig(system: Emulator) -> tuple[Dict[str, Any], Dict[str, Any], str]:
         libretroConfig: Dict[str, Any] = {}
         coreConfig: Dict[str, Any] = {}
-        choosenCore = system.Core
+        chosenCore = system.Core
 
         # Skip widescreen when tate
         system.WideScreenMode = system.WideScreenMode and not system.Rotation.isTate()
 
-
         # HD
         systemsToHdCore = {"dreamcast": "flycast", "naomi": "flycast", "atomiswave": "flycast", "psx": "pcsx_rearmed",
-                                       "saturn": "yabasanshiro", "n64": "parallel_n64"}
+                           "saturn": "yabasanshiro", "n64": "parallel_n64"}
         hdCoreToCoreConfig = {
             "flycast":
                 [
@@ -304,37 +303,37 @@ class LibretroGenerator(Generator):
             "parallel_n64":
                 [
                     {"parallel-n64-parallel-rdp-upscaling": '"4x"', "parallel-n64-screensize": '"1440x1080"'},
-                    {"parallel-n64-parallel-rdp-upscaling": '"2x"', "parallel-n64-screensize": '"640x480"' },
+                    {"parallel-n64-parallel-rdp-upscaling": '"2x"', "parallel-n64-screensize": '"640x480"'},
                 ]
         }
 
         if system.Name in systemsToHdCore:
             if system.HDMode:
-                choosenCore = systemsToHdCore[system.Name]
-                print("[Configgen.libretroGenerator] Setting new core for hdmode : {}".format(choosenCore))
-            if choosenCore in hdCoreToCoreConfig:
-                for config in hdCoreToCoreConfig[choosenCore][0 if system.HDMode else 1].items():
+                chosenCore = systemsToHdCore[system.Name]
+                print("[Configgen.libretroGenerator] Setting new core for hdmode : {}".format(chosenCore))
+            if chosenCore in hdCoreToCoreConfig:
+                for config in hdCoreToCoreConfig[chosenCore][0 if system.HDMode else 1].items():
                     coreConfig[config[0]] = config[1]
 
         # Widescreen
         # Skip widescreen when tate
         system.WideScreenMode = system.WideScreenMode and not system.Rotation.isTate()
         systemsToWideScreenCore = {"snes": "bsneshd", "megadrive": "genesisplusgxwide", "dreamcast": "flycast",
-                                       "naomi": "flycast", "atomiswave": "flycast"}
+                                   "naomi": "flycast", "atomiswave": "flycast"}
         widescreenCoreToCoreConfig = {"bsneshd": LibretroGenerator.configureBsnesHD,
                                       "genesisplusgxwide": LibretroGenerator.configureGenesisWide,
                                       "flycast": LibretroGenerator.configureFlycastWide}
         if system.Name in systemsToWideScreenCore:
             if system.WideScreenMode:
-                choosenCore = systemsToWideScreenCore[system.Name]
-                print("[Configgen.libretroGenerator] Setting new core for widescreenmode : {}".format(choosenCore))
-            if choosenCore in widescreenCoreToCoreConfig:
-                for config in widescreenCoreToCoreConfig[choosenCore](system).items():
+                chosenCore = systemsToWideScreenCore[system.Name]
+                print("[Configgen.libretroGenerator] Setting new core for widescreenmode : {}".format(chosenCore))
+            if chosenCore in widescreenCoreToCoreConfig:
+                for config in widescreenCoreToCoreConfig[chosenCore](system).items():
                     coreConfig[config[0]] = config[1]
 
-        # Update system wide widescreen if the widescreen is really activated
-        system.WideScreenMode = system.WideScreenMode and choosenCore in widescreenCoreToCoreConfig.keys()
-        return libretroConfig, coreConfig, choosenCore
+        # Update system widescreen if the widescreen is really activated
+        system.WideScreenMode = system.WideScreenMode and chosenCore in widescreenCoreToCoreConfig.keys()
+        return libretroConfig, coreConfig, chosenCore
 
     # Create run ahead configuration
     @staticmethod
@@ -370,10 +369,10 @@ class LibretroGenerator(Generator):
             "video_max_swapchain_images": "2",
             "video_frame_delay_auto": "true",
         }
-        ReduceLatencyupportedSystems = ["snes", "megadrive", "mastersystem", "nes", "gb", "gbc", "gamegear"]
-        ReduceLatencyupportedCores = ["fbneo"]
+        ReduceLatencySupportedSystems = ["snes", "megadrive", "mastersystem", "nes", "gb", "gbc", "gamegear"]
+        ReduceLatencySupportedCores = ["fbneo"]
         configToSet = activated if system.ReduceLatency and (
-                system.Name in ReduceLatencyupportedSystems or system.Core in ReduceLatencyupportedCores) else defaults
+                system.Name in ReduceLatencySupportedSystems or system.Core in ReduceLatencySupportedCores) else defaults
         for option in configToSet.items():
             retroarchConfig.setString(option[0], option[1])
         retroarchConfig.saveFile()
@@ -407,12 +406,12 @@ class LibretroGenerator(Generator):
         retroarchConfig.saveFile()
 
     @staticmethod
-    def createFBNeoBlitterConfig(system: Emulator, rom: str) -> (Dict[str, str]):
+    def createFBNeoBlitterConfig(system: Emulator, rom: str) -> dict[str, str]:
         romName = os.path.basename(rom).removesuffix(".zip")
 
         recalboxBlitterConfig = {
             "mmpork": [60, 53],
-            "deathsml": [53,57],
+            "deathsml": [53, 57],
             "dsmbl": [53, 57],
             "espgal2": [45, 55],
             "espgal2a": [45, 55],
@@ -427,35 +426,35 @@ class LibretroGenerator(Generator):
         }
 
         vikuBlitterConfig = {
-            "akatana": [40,63],
-            "ddpdfk": [40,59],
-            "ddpdfk10": [40,59],
-            "ddpsdoj": [40,57],
-            "deathsml": [45,57],
-            "dfkbl": [40,58],
-            "dsmbl": [45,58],
-            "espgal2": [40,62],
-            "espgal2a": [40,62],
-            "espgal2b": [40,62],
-            "futari10": [40,54],
-            "futari15": [40,54],
-            "futari15a": [40,54],
-            "futaribl": [40,54],
-            "futariblj": [40,54],
-            "ibara": [40,53],
-            "ibarablk": [40,53],
-            "ibarablka": [40,53],
-            "ibarao": [40,53],
-            "mmmbanc": [40,53],
-            "mmpork": [40,53],
-            "mushisam": [40,57],
-            "mushisama": [40,57],
-            "mushisamb": [40,57],
-            "pinkswts": [40,57],
-            "pinkswtsa": [40,57],
-            "pinkswtsb": [40,57],
-            "pinkswtssc": [40,57],
-            "pinkswtsx": [40,57],
+            "akatana": [40, 63],
+            "ddpdfk": [40, 59],
+            "ddpdfk10": [40, 59],
+            "ddpsdoj": [40, 57],
+            "deathsml": [45, 57],
+            "dfkbl": [40, 58],
+            "dsmbl": [45, 58],
+            "espgal2": [40, 62],
+            "espgal2a": [40, 62],
+            "espgal2b": [40, 62],
+            "futari10": [40, 54],
+            "futari15": [40, 54],
+            "futari15a": [40, 54],
+            "futaribl": [40, 54],
+            "futariblj": [40, 54],
+            "ibara": [40, 53],
+            "ibarablk": [40, 53],
+            "ibarablka": [40, 53],
+            "ibarao": [40, 53],
+            "mmmbanc": [40, 53],
+            "mmpork": [40, 53],
+            "mushisam": [40, 57],
+            "mushisama": [40, 57],
+            "mushisamb": [40, 57],
+            "pinkswts": [40, 57],
+            "pinkswtsa": [40, 57],
+            "pinkswtsb": [40, 57],
+            "pinkswtssc": [40, 57],
+            "pinkswtsx": [40, 57],
         }
         if system.Core == "fbneo" and system.AutoBlitter != AutoBlitter.Noone:
             if system.AutoBlitter == AutoBlitter.Recalbox and romName in recalboxBlitterConfig:
@@ -471,95 +470,12 @@ class LibretroGenerator(Generator):
                 }
         return {"fbneo-cpu-speed-adjust": '"100%"'}
 
-    @staticmethod
-    def createRumbleconfiguration(system: Emulator, config: keyValueSettings) -> (Dict[str, Any], Dict[str, Any]):
-        retroarchConfig: Dict[str, Any] = {}
-        coreConfig: Dict[str, Any] = {}
-
-        # DualShock
-        rumbleRetroarchConfig = {
-            "pcsx_rearmed":
-                [
-                    '517',
-                    '1'
-                ],
-            "mednafen_psx_hw":
-                [
-                    '517',
-                    '1'
-                ],
-            "mednafen_psx":
-                [
-                    '517',
-                    '1'
-                ],
-            "swanstation":
-                [
-                    '261',
-                    '1'
-                ]
-        }
-
-        rumbleCoreConfig = {
-            "dolphin":
-                [
-                    {"dolphin_enable_rumble": '"enabled"'},
-                    {"dolphin_enable_rumble": '"disabled"'}
-                ],
-            "flycast":
-                [
-                    {"reicast_enable_purupuru": '"enabled"'},
-                    {"reicast_enable_purupuru": '"disabled"'}
-                ],
-            "flycast-next":
-                [
-                    {"reicast_enable_purupuru": '"enabled"'},
-                    {"reicast_enable_purupuru": '"disabled"'}
-                ],
-            "mupen64plus_next":
-                [
-                    {"mupen64plus-pak1": '"rumble"'},
-                    {"mupen64plus-pak1": '"memory"'}
-                ],
-            "parallel_n64":
-                [
-                    {"parallel-n64-pak1": '"rumble"'},
-                    {"parallel-n64-pak1": '"memory"'}
-                ],
-            "pcsx_rearmed":
-                [
-                    {"pcsx_rearmed_vibration": '"enabled"'},
-                    {"pcsx_rearmed_vibration": '"disabled"'}
-                ],
-            "pcsx2":
-                [
-                    {"pcsx2_rumble_enable": '"enabled"'},
-                    {"pcsx2_rumble_enable": '"disabled"'}
-                ],
-            "swanstation":
-                [
-                    {"swanstation_Controller_EnableRumble": '"true"'},
-                    {"swanstation_Controller_EnableRumble": '"false"'}
-                ]
-        }
-
-        nbPlayers = config.getOptionByRegex('input_libretro_device_p\d+$')
-
-        if system.Core in rumbleRetroarchConfig:
-            for player in nbPlayers.items():
-                retroarchConfig[player[0]] = rumbleRetroarchConfig[system.Core][0 if system.Rumble else 1]
-
-        if system.Core in rumbleCoreConfig:
-            for config in rumbleCoreConfig[system.Core][0 if system.Rumble else 1].items():
-                coreConfig[config[0]] = config[1]
-
-        return retroarchConfig, coreConfig
-
     # recalbox-crt-options.cfg options
     # Create configuration file
     @staticmethod
     def createConfigurationFile(system: Emulator, playersControllers: ControllerPerPlayer, rom: str, demo: bool,
-                                nodefaultkeymap: bool, recalboxOptions: keyValueSettings) -> (str, str, List[str]):
+                                nodefaultkeymap: bool, recalboxOptions: keyValueSettings) -> tuple[
+                                str, str, list[str], Any | None, Any | None]:
         # Setup system configuration
         configuration = libretroConfigurations.LibretroConfiguration(system, playersControllers, rom, demo,
                                                                      nodefaultkeymap, recalboxOptions)
@@ -597,8 +513,8 @@ class LibretroGenerator(Generator):
         pre = None
         post = None
         if system.CRTEnabled:
-            pre, post = LibretroGenerator.createCrtConfiguration(system, rom, recalboxOptions, retroarchConfig, coreConfig,
-                                                     retroarchOverrides)
+            pre, post = LibretroGenerator.createCrtConfiguration(system, rom, retroarchConfig, coreConfig,
+                                                                 retroarchOverrides)
 
         # Latency config
         LibretroGenerator.createReduceLatencyConfiguration(system, retroarchConfig)
@@ -611,8 +527,8 @@ class LibretroGenerator(Generator):
         coreConfig.saveFile()
 
         # setup wiimotes lightgun configuration
-        from configgen.generators.libretro.libretroLightGuns import libretroLightGun
-        lightgunConfig = libretroLightGun(system, rom, demo, retroarchConfig, coreConfig, remapConfig)
+        from configgen.generators.libretro.libretroLightGuns import LibretroLightGun
+        lightgunConfig = LibretroLightGun(system, rom, demo, retroarchConfig, coreConfig, remapConfig)
         lightgunConfig.createLightGunConfiguration()
 
         # Netplay (force in configfile nick and port)
@@ -655,9 +571,9 @@ class LibretroGenerator(Generator):
 
         # Set recalbox default config file if no user defined one
         newConfigFileName, overrideFileName, commandArgs, pre, post = self.createConfigurationFile(system, playersControllers,
-                                                                                        args.rom, args.demo,
-                                                                                        args.nodefaultkeymap,
-                                                                                        recalboxOptions)
+                                                                                                   args.rom, args.demo,
+                                                                                                   args.nodefaultkeymap,
+                                                                                                   recalboxOptions)
         configFileName = system.ConfigFile if system.HasConfigFile else newConfigFileName
 
         # Manage special scummvm roms
@@ -677,6 +593,7 @@ class LibretroGenerator(Generator):
 
         # The command to run
         commandArray = [recalboxFiles.recalboxBins[system.Emulator]]
+
         # Verbose?
         if args.verbose:
             commandArray.extend(["--verbose"])
@@ -704,7 +621,7 @@ class LibretroGenerator(Generator):
         # Core & config
         commandArray.extend(["-L", retroarchCore, "--config", configFileName])
         # Extra configs - pass in-place override last
-        commandArray.extend(self.getAppendConfigs(system, rom, overrideFileName, recalboxOptions))
+        commandArray.extend(self.getAppendConfigs(system, rom, overrideFileName))
         # Netplay mode
         commandArray.extend(self.getNetplayArguments(system))
         # Converted command args

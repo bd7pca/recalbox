@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 #
 # Check and build an existing chain of override file
 #

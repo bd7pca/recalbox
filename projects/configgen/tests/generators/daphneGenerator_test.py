@@ -1,29 +1,23 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 import pytest
 from configgen.Emulator import Emulator
 import configgen.generators.daphne.daphneControllers as daphneGenerator
 from configgen.generators.daphne.daphneGenerator import DaphneGenerator
 from configgen.settings.keyValueSettings import keyValueSettings
-
-import configgen.controllers.controller as controllersConfig
 from tests.generators.FakeArguments import Arguments
-from configgen.utils.Vulkan import Vulkan
 
 @pytest.fixture
-def emulator(fake_process):
-    daphneGenerator.recalboxFiles.daphneInputIni = 'tests/tmp/dapinput.ini'
+def emulator():
+    daphneGenerator.daphneInputIni = 'tests/tmp/dapinput.ini'
     return DaphneGenerator()
-
 
 @pytest.fixture
 def system():
     return Emulator(name='daphne', videoMode='16', ratio='auto', emulator='daphne', core='daphne')
 
-
 @pytest.fixture
 def system_xy():
     return Emulator(name='daphne', videoMode='1920x1080', ratio='auto', emulator='daphne', core='daphne')
-
 
 def test_simple_generate_singe_file(emulator, system, mocker):
     mocker.patch("os.path.exists", return_value=True)
@@ -43,7 +37,6 @@ def test_simple_generate_singe_file(emulator, system, mocker):
                              '-vulkan',
                              ]
 
-
 @pytest.mark.usefixtures("controller_configuration")
 def test_simple_generate_other_rom(emulator, system, controller_configuration):
     command = emulator.generate(system, controller_configuration, keyValueSettings("", False), Arguments('path/to/test'))
@@ -55,7 +48,6 @@ def test_simple_generate_other_rom(emulator, system, controller_configuration):
                              '-homedir', 'path/to/test',
                              '-opengl',
                              ]
-
 
 def test_simple_generate_rpi_resolution(emulator, system_xy, mocker):
     mocker.patch("configgen.utils.architecture.Architecture", return_value="rpi3")

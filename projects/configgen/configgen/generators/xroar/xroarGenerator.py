@@ -1,21 +1,23 @@
+#!/usr/bin/env python3
 from configgen.Emulator import Emulator
 from configgen.controllers.controller import ControllerPerPlayer
 from configgen.generators.Generator import Generator
 from configgen.Command import Command
 from configgen.settings.keyValueSettings import keyValueSettings
+import configgen.recalboxFiles as recalboxFiles
 
 
 class XroarGenerator(Generator):
+
+    snapshotFolder = recalboxFiles.SAVES + "/{system}/snapshots"
+    printerFolder = recalboxFiles.SAVES + "/{system}/printer"
 
     def generate(self, system: Emulator, playersControllers: ControllerPerPlayer, recalboxOptions: keyValueSettings, args) -> Command:
 
         # Make save dir
         import os
-        import configgen.recalboxFiles as recalboxFiles
-        snapshotFolder: str = os.path.join(recalboxFiles.SAVES, args.system, "snapshots")
-        printerFolder: str = os.path.join(recalboxFiles.SAVES, args.system, "printer")
-        if not os.path.exists(snapshotFolder): os.makedirs(name=snapshotFolder, exist_ok=True)
-        if not os.path.exists(printerFolder): os.makedirs(name=printerFolder, exist_ok=True)
+        if not os.path.exists(self.snapshotFolder): os.makedirs(name=self.snapshotFolder, exist_ok=True)
+        if not os.path.exists(self.printerFolder): os.makedirs(name=self.printerFolder, exist_ok=True)
 
         # Global parameters
         from typing import List
@@ -23,7 +25,7 @@ class XroarGenerator(Generator):
         commandArray: List[str] = [recalboxFiles.recalboxBins[system.Emulator],
                                    "-vo", "sdl", "-ui", "sdl", "-ao", "pulse",
                                    "-rompath", os.path.join(recalboxFiles.BIOS, args.system),
-                                   "-snappath", os.path.join(snapshotFolder, snapFile)]
+                                   "-snappath", os.path.join(self.snapshotFolder, snapFile)]
 
         # Config file?
         from configgen.settings.configOverriding import buildOverrideChain
@@ -36,7 +38,7 @@ class XroarGenerator(Generator):
             if args.system == "dragon": defaultMachine = "dragon64"
             if args.system == "trs80coco": defaultMachine = "coco2b"
 
-            # Try identify machine folder
+            # Try to identify machine folder
             from typing import Dict
             machines: Dict[str, str] = \
             {
@@ -58,7 +60,7 @@ class XroarGenerator(Generator):
                 "/coco2bus/": "coco2bus",
                 "/coco2-ntsc/": "coco2bus",
                 "/coco2b-ntsc/": "coco2bus",
-                "(coco 3)": "coco3p", # Coco3 roms from archive site are tagged "(coco 3)"
+                "(coco 3)": "coco3p",  # Coco3 roms from archive site are tagged "(coco 3)"
                 "/coco3/": "coco3p",
                 "/coco3b/": "coco3p",
                 "/coco3-pal/": "coco3p",
@@ -80,7 +82,7 @@ class XroarGenerator(Generator):
 
         # Printer output
         printerFile = os.path.basename(args.rom) + ".txt"
-        commandArray.extend(["-lp-file", os.path.join(printerFolder, printerFile)])
+        commandArray.extend(["-lp-file", os.path.join(self.printerFolder, printerFile)])
 
         # Bilinear filtering
         if system.Smooth:
@@ -89,8 +91,8 @@ class XroarGenerator(Generator):
         # HK+Start
         for controller in playersControllers.values():
             if controller.PlayerIndex == 1:
-                if controller.HasHotkey: commandArray.extend(["-joy-start", str(controller.Hotkey.Id)])
-                if controller.HasStart : commandArray.extend(["-joy-hotkey", str(controller.Start.Id)])
+                if controller.HasHotkey: commandArray.extend(["-joy-hotkey", str(controller.Hotkey.Id)])
+                if controller.HasStart : commandArray.extend(["-joy-start", str(controller.Start.Id)])
 
         # envvars
         commandEnv = {}

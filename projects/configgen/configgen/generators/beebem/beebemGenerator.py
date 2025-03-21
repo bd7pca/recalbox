@@ -1,5 +1,5 @@
+#!/usr/bin/env python3
 import os
-
 from configgen.controllers.inputItem import InputItem
 from configgen.settings.keyValueSettings import keyValueSettings
 from configgen.generators.Generator import Generator, ControllerPerPlayer
@@ -12,7 +12,8 @@ class BeebemGenerator(Generator):
 
     __BEEBEM_CONFIGFILE = os.path.join(recalboxFiles.HOME, ".config/beebem/beebem.cfg")
 
-    def __BuildITem(self, into: keyValueSettings, name: str, base: str, item: InputItem):
+    @staticmethod
+    def __BuildITem(into: keyValueSettings, name: str, base: str, item: InputItem):
         # Type
         if item.IsButton: into.setString(base + "type." + name, "button")
         elif item.IsAxis: into.setString(base + "type." + name, "axis")
@@ -62,8 +63,8 @@ class BeebemGenerator(Generator):
         settings.setBool("devices.idedrive.enable", False)
         settings.setBool("devices.printer.enable", False)
 
-        # Try identify machine folder
-        defaultMachine: str = "B" # BBC Model B by default
+        # Try to identify machine folder
+        defaultMachine: str = "B"  # BBC Model B by default
         from typing import Dict
         machines: Dict[str, str] = \
         {

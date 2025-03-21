@@ -1,14 +1,16 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 from configgen.Command import Command
 from configgen.Emulator import Emulator
+import configgen.recalboxFiles as recalboxFiles
 from configgen.controllers.controller import Controller, ControllerPerPlayer
 from configgen.generators.Generator import Generator
 from configgen.settings.keyValueSettings import keyValueSettings
-from configgen.settings.iniSettings import IniSettings
 from configgen.utils.videoMode import deleteCrtDesktopRes
 
 
 class ScummVMGenerator(Generator):
+
+    savesFolder = recalboxFiles.SAVES + '/scummvm'
 
     # Main entry of the module
     # Return scummvm command
@@ -18,7 +20,6 @@ class ScummVMGenerator(Generator):
 
         # Find rom path
         import os.path
-        import configgen.recalboxFiles as recalboxFiles
         from configgen.utils.videoMode import createCrtDesktopRes, getCrtResolution
         rez = getCrtResolution(system)
         createCrtDesktopRes(rez, system)
@@ -31,19 +32,18 @@ class ScummVMGenerator(Generator):
             subtitles = settings.getString("subtitles", "true")
 
         if os.path.isdir(args.rom):
-            # rom is a directory: must contains a <game name>.scummvm/.residualvm file
+            # rom is a directory: must contain a <game name>.scummvm/.residualvm file
             romPath = args.rom
             romExt = os.path.splitext(romPath)[1]
             import glob
 
             romFile = glob.glob(romPath + "/*" + romExt)[0]
             romName = os.path.splitext(os.path.basename(romFile))[0]
-            engine = False
             if os.path.isfile(romFile):
                 with open(romFile, 'r') as f:
                     s = str(f.read())
                     if len(s.split(":")) > 1:
-                        engine = s.split(":")[0]
+                        engine: str = s.split(":")[0]
                         romName = engine + ":" + romName
                     if len(s.split(":")) > 2:
                         language = s.split(":")[2].rstrip()
@@ -58,7 +58,7 @@ class ScummVMGenerator(Generator):
                         "--joystick=0",
                         smooth,
                         "--extrapath=/usr/share/scummvm",
-                        "--savepath=" + recalboxFiles.scummvmSaves,
+                        "--savepath=" + self.savesFolder,
                         "--path=" "{}" "".format(romPath)]
         if system.ShaderSet == 'scanlines':
             commandArray.append("--gfx-mode=DotMatrix")

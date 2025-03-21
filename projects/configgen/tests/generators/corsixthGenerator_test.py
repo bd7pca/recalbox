@@ -1,12 +1,10 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 import pytest
 from configgen.Emulator import Emulator
 import configgen.generators.corsixth.corsixthGenerator as corsixTHGenerator
 from configgen.generators.corsixth.corsixthGenerator import CorsixTHGenerator
 from configgen.settings.keyValueSettings import keyValueSettings
-
 from tests.generators.FakeArguments import Arguments
-
 
 @pytest.fixture
 def emulator():

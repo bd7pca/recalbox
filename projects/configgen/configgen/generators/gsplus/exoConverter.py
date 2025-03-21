@@ -1,16 +1,15 @@
+#!/usr/bin/env python3
 import argparse
 import os
 import shutil
 from typing import List
-
-from configgen.emulatorlauncher import recalboxFiles
 from configgen.settings.keyValueSettings import keyValueSettings
 
 
 def Convert(inPath: str, outPath: str, folders: List[str]):
     for folder in folders:
         source: str = os.path.join(inPath, folder)
-        # Config.txt available?
+        # Config.txt available ?
         configList: List[str] = [f for f in os.listdir(source) if os.path.isfile(os.path.join(source, f)) and os.path.splitext(f)[1] == ".txt"]
         if len(configList) > 0:
             index: int = 1
@@ -32,8 +31,8 @@ def Convert(inPath: str, outPath: str, folders: List[str]):
                                 try:
                                     shutil.copyfile(os.path.join(source, romfile), os.path.join(outPath, newName))
                                     print("[eXoConverter]     Copied : {}".format('.' + romfile))
-                                except:
-                                    print("[eXoConverter]     ERROR, file not found! {}".format(newName))
+                                except Exception as e:
+                                    print(f"[eXoConverter]     ERROR, file not found! {newName}: {e}")
                     # Adjust bios
                     bios = settings.getString("g_cfg_rom_path", "")
                     if bios != "":
@@ -74,6 +73,6 @@ if __name__ == '__main__':
     arguments = parser.parse_args()
 
     gameFolders = GetGamesFolders(arguments.i)
-    print("[eXoConverter] {} Geme folder found".format(len(gameFolders)))
+    print("[eXoConverter] {} Game folder found".format(len(gameFolders)))
     Convert(arguments.i, arguments.o, gameFolders)
     pass

@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 from configgen.Command import Command
 import configgen.recalboxFiles as recalboxFiles
 from configgen.Emulator import Emulator
@@ -37,7 +37,7 @@ class SolarusGenerator(Generator):
         # Create the config file if it doesn't exist first
         if not os.path.exists(self.controllersFile):
             os.makedirs(os.path.dirname(self.controllersFile), exist_ok=True)
-            with open(self.controllersFile, 'w') as file:
+            with open(self.controllersFile, 'w') as file:  # NOQA
                 pass
 
         # General game controller database

@@ -1,7 +1,6 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 import shutil
 from pathlib import Path
-
 import pytest
 import configgen.generators.libretro.libretroConfigurations as libretroConfigurations
 import configgen.generators.libretro.libretroGenerator as libretroGenerator
@@ -17,9 +16,8 @@ from tests.Givens import givenThoseFiles
 from tests.generators.FakeArguments import Arguments
 from unittest.mock import MagicMock, patch
 
-
 def function_returning_list():
-    return ('toto')
+    return 'toto'
 
 @pytest.fixture
 def emulator():
@@ -35,7 +33,6 @@ def emulator():
 
     return LibretroGenerator()
 
-
 @pytest.fixture
 def emulator_mayflash():
     libretroLightGuns.recalboxFiles.esLightGun = 'tests/tmp/lightgun.xml'
@@ -47,11 +44,9 @@ def emulator_mayflash():
 
     return LibretroGenerator()
 
-
 @pytest.fixture
 def system_nes():
     return Emulator(name='nes', videoMode='1920x1080', ratio='auto', emulator='libretro', core='fceumm')
-
 
 @pytest.fixture
 def system_gb_with_overlays():
@@ -61,21 +56,17 @@ def system_gb_with_overlays():
     gb.configure(recalbox_conf, ExtraArguments("", "", "", "", "", "", "", "", "", "", "", "", ""))
     return gb
 
-
 @pytest.fixture
 def system_snes():
     return Emulator(name='snes', videoMode='1920x1080', ratio='auto', emulator='libretro', core='snes9x')
-
 
 @pytest.fixture
 def system_px68k():
     return Emulator(name='x68000', videoMode='1920x1080', ratio='auto', emulator='libretro', core='px68k')
 
-
 @pytest.fixture
 def system_quasi88():
     return Emulator(name='pc88', videoMode='1920x1080', ratio='auto', emulator='libretro', core='quasi88')
-
 
 @pytest.mark.usefixtures("controller_configuration")
 def test_simple_generate_snes(emulator, system_snes, controller_configuration):
@@ -86,7 +77,6 @@ def test_simple_generate_snes(emulator, system_snes, controller_configuration):
                              '--config', 'tests/tmp/ra-custom.cfg',
                              '--appendconfig', 'tests/tmp/ra-custom.cfg.overrides.cfg',
                              'path/to/test']
-
 
 @pytest.mark.usefixtures("controller_configuration")
 def test_simple_generate_nes_mayflash(emulator_mayflash, system_nes, controller_configuration, mocker):
@@ -99,7 +89,6 @@ def test_simple_generate_nes_mayflash(emulator_mayflash, system_nes, controller_
                              '--appendconfig', 'tests/tmp/ra-custom.cfg.overrides.cfg',
                              'path/to/duckhunt']
 
-
 @pytest.mark.usefixtures("controller_configuration")
 def test_simple_generate_px68k_hdd(emulator, system_px68k, controller_configuration, mocker):
     mocker.patch('os.path.getsize', return_value=2097152)
@@ -110,7 +99,6 @@ def test_simple_generate_px68k_hdd(emulator, system_px68k, controller_configurat
                              '--config', 'tests/tmp/ra-custom.cfg',
                              '--appendconfig', 'tests/tmp/ra-custom.cfg.overrides.cfg',
                              'path/to/test']
-
 
 @pytest.mark.usefixtures("controller_configuration")
 def test_simple_generate_px68k_floppy(emulator, system_px68k, controller_configuration, mocker):
@@ -123,7 +111,6 @@ def test_simple_generate_px68k_floppy(emulator, system_px68k, controller_configu
                              '--appendconfig', 'tests/tmp/ra-custom.cfg.overrides.cfg',
                              'path/to/test']
 
-
 @pytest.mark.usefixtures("controller_configuration")
 def test_simple_generate_quasi88(emulator, system_quasi88, controller_configuration):
     command = emulator.generate(system_quasi88, controller_configuration, keyValueSettings("", False),
@@ -133,7 +120,6 @@ def test_simple_generate_quasi88(emulator, system_quasi88, controller_configurat
                              '--config', 'tests/tmp/ra-custom.cfg',
                              '--appendconfig', 'tests/tmp/ra-custom.cfg.overrides.cfg',
                              'path/to/test']
-
 
 @pytest.mark.usefixtures("controller_configuration")
 def test_simple_generate_quasi88_multi_disk_1(emulator, system_quasi88, controller_configuration, mocker):
@@ -155,7 +141,6 @@ def test_simple_generate_quasi88_multi_disk_1(emulator, system_quasi88, controll
                              'path/to/test(Disk 4 of 5).zip',
                              'path/to/test(Disk 5 of 5).zip']
 
-
 @pytest.mark.usefixtures("controller_configuration")
 def test_simple_generate_quasi88_multi_disk_2(emulator, system_quasi88, controller_configuration, mocker):
     mocker.patch("glob.glob", return_value=['path/to/test(Disk 1 of 5)(Disk A).zip',
@@ -175,7 +160,6 @@ def test_simple_generate_quasi88_multi_disk_2(emulator, system_quasi88, controll
                              'path/to/test(Disk 3 of 5)(Disk C).zip',
                              'path/to/test(Disk 4 of 5)(Disk D).zip',
                              'path/to/test(Disk 5 of 5)(Disk E).zip']
-
 
 # @pytest.mark.usefixtures("controller_configuration")
 # def test_crt_enabled_create_mode_configuration(mocker, emulator, system_snes, controller_configuration):
@@ -199,7 +183,6 @@ def test_simple_generate_quasi88_multi_disk_2(emulator, system_quasi88, controll
 #     assert 'video_refresh_rate_ntsc = "60.1"' in generated_config
 #     assert 'video_refresh_rate_pal = "50.1"' in generated_config
 
-
 # @pytest.mark.usefixtures("controller_configuration")
 # def test_crt_enabled_create_overlay_configuration(mocker, emulator, system_gb_with_overlays, controller_configuration):
 #     recalbox_conf = keyValueSettings("", True)
@@ -220,9 +203,8 @@ def test_simple_generate_quasi88_multi_disk_2(emulator, system_quasi88, controll
 #                                              Arguments('path/to/rom'))
 #     assert "/recalbox/share_init/240poverlays/gb/gb.cfg" in commandLine.array[6]
 
-
 @pytest.mark.usefixtures("controller_configuration")
-def test_sgb_enabled_configure_core_for_sgb(mocker, emulator, controller_configuration):
+def test_sgb_enabled_configure_core_for_sgb(emulator, controller_configuration):
     recalbox_conf = keyValueSettings("", True)
 
     gb = Emulator(name='gb', videoMode='1920x1080', ratio='auto', emulator='libretro', core='gb')
@@ -238,9 +220,8 @@ def test_sgb_enabled_configure_core_for_sgb(mocker, emulator, controller_configu
     assert 'mgba_sgb_borders = "ON"' in coreConf
     assert 'mesen-s_gbmodel = "Super Game Boy"' in coreConf
 
-
 @pytest.mark.usefixtures("controller_configuration")
-def test_sgb_disabled_configure_core_for_sgb(mocker, emulator, controller_configuration):
+def test_sgb_disabled_configure_core_for_sgb(emulator, controller_configuration):
     recalbox_conf = keyValueSettings("", True)
     recalbox_conf.setString("global.ratio", "auto")
     gb = Emulator(name='gb', videoMode='1920x1080', ratio='auto', emulator='libretro', core='gb')
@@ -282,7 +263,6 @@ def test_naomi2_on_rpi5_set_alpha_sorting_per_strip(mocker, emulator, controller
     assert 'reicast_anisotropic_filtering = "4"' in coreConf
     assert 'reicast_sh4clock = "200"' in coreConf
 
-
 def test_hd_mode_change_core(mocker, emulator, controller_configuration):
     mocker.patch('configgen.utils.architecture.Architecture.isPi5', return_value=True)
 
@@ -300,7 +280,6 @@ def test_hd_mode_change_core(mocker, emulator, controller_configuration):
     assert 'reicast_internal_resolution = "1024x768"' in coreConf
     assert 'reicast_widescreen_hack = "enabled"' in coreConf
     assert '/usr/lib/libretro/flycast_libretro.so' in command.array
-
 
 def test_widescreen_mode_disabled_tate(mocker, emulator, controller_configuration):
     mocker.patch('configgen.utils.architecture.Architecture.isPi5', return_value=True)
@@ -320,4 +299,3 @@ def test_widescreen_mode_disabled_tate(mocker, emulator, controller_configuratio
     assert 'reicast_internal_resolution = "1024x768"' in coreConf
     assert 'reicast_widescreen_hack = "disabled"' in coreConf
     assert '/usr/lib/libretro/flycast_libretro.so' in command.array
-

@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 from typing import List
 
 from configgen.generators.amiberry.amiberrySubSystems import SubSystems
@@ -21,8 +21,8 @@ class ConfigGenerator:
         self.settings.changeSettingsFile(self.settingsFileName)
         self.settings.saveFile()
 
-    def SetDefaults(self, subsystem):
-        self.settings.setBool("whdload_showsplash",False)
+    def SetDefaults(self):
+        self.settings.setBool("whdload_showsplash", False)
         self.settings.setInt("whdload_configdelay", 0)
         self.settings.setBool("synchronize_clock", True)
 
@@ -321,6 +321,3 @@ class ConfigGenerator:
         if manager.NeedExtendedBIOS:
             extended = manager.GetExtendedBIOS
             self.settings.setString("kickstart_ext_rom_file", extended)
-
-
-

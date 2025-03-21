@@ -1,5 +1,5 @@
+#!/usr/bin/env python3
 from typing import List, Dict
-
 from configgen import recalboxFiles
 from configgen.Emulator import Emulator
 from configgen.controllers.controller import ControllerPerPlayer
@@ -11,8 +11,8 @@ from configgen.settings.keyValueSettings import keyValueSettings
 
 class DuckstationGenerator(Generator):
 
-    SETTINGS_FILE:str = recalboxFiles.HOME + "/.config/duckstation/settings.ini"
-    DATABASE_FILE:str = recalboxFiles.HOME + "/.config/duckstation/gamecontrollerdb.txt"
+    SETTINGS_FILE: str = recalboxFiles.HOME + "/.config/duckstation/settings.ini"
+    DATABASE_FILE: str = recalboxFiles.HOME + "/.config/duckstation/gamecontrollerdb.txt"
 
     SDL_CONTROLLER_BUTTON_A: int = 0
     SDL_CONTROLLER_BUTTON_B: int = 1
@@ -92,38 +92,38 @@ class DuckstationGenerator(Generator):
 
         # Controllers
         for index in range(8):
-            duckController: str = "Controller{}".format(index+1) # duckstation pad index
+            duckController: str = "Controller{}".format(index+1)  # duckstation pad index
             if index+1 in playersControllers:
-              controller = playersControllers[index+1]
-              cs: str = "Controller{}/".format(controller.SdlIndex)                   # physical (sdl) pad index
-              # Digital or analog?
-              configFile.setString(duckController, "Type", "AnalogController" if controller.HasJoy1Left else "DigitalController")
-              configFile.setBool(duckController, "AnalogDPadInDigitalMode", controller.HasJoy1Left)
-              # Digital part
-              if controller.HasUp      : configFile.setString(duckController, "ButtonUp"      , cs + self.__BuildButton(self.SDL_CONTROLLER_BUTTON_DPAD_UP))
-              if controller.HasRight   : configFile.setString(duckController, "ButtonRight"   , cs + self.__BuildButton(self.SDL_CONTROLLER_BUTTON_DPAD_RIGHT))
-              if controller.HasDown    : configFile.setString(duckController, "ButtonDown"    , cs + self.__BuildButton(self.SDL_CONTROLLER_BUTTON_DPAD_DOWN))
-              if controller.HasLeft    : configFile.setString(duckController, "ButtonLeft"    , cs + self.__BuildButton(self.SDL_CONTROLLER_BUTTON_DPAD_LEFT))
-              if controller.HasSelect  : configFile.setString(duckController, "ButtonSelect"  , cs + self.__BuildButton(self.SDL_CONTROLLER_BUTTON_BACK))
-              if controller.HasStart   : configFile.setString(duckController, "ButtonStart"   , cs + self.__BuildButton(self.SDL_CONTROLLER_BUTTON_START))
-              if controller.HasB       : configFile.setString(duckController, "ButtonCross"   , cs + self.__BuildButton(self.SDL_CONTROLLER_BUTTON_A))
-              if controller.HasA       : configFile.setString(duckController, "ButtonCircle"  , cs + self.__BuildButton(self.SDL_CONTROLLER_BUTTON_B))
-              if controller.HasX       : configFile.setString(duckController, "ButtonTriangle", cs + self.__BuildButton(self.SDL_CONTROLLER_BUTTON_Y))
-              if controller.HasY       : configFile.setString(duckController, "ButtonSquare"  , cs + self.__BuildButton(self.SDL_CONTROLLER_BUTTON_X))
-              if controller.HasL1      : configFile.setString(duckController, "ButtonL1"      , cs + self.__BuildButton(self.SDL_CONTROLLER_BUTTON_LEFTSHOULDER))
-              if controller.HasR1      : configFile.setString(duckController, "ButtonR1"      , cs + self.__BuildButton(self.SDL_CONTROLLER_BUTTON_RIGHTSHOULDER))
-              if controller.HasL2      : configFile.setString(duckController, "ButtonL2"      , cs + self.__BuildAxis(self.SDL_CONTROLLER_AXIS_TRIGGERLEFT, 1))
-              if controller.HasR2      : configFile.setString(duckController, "ButtonR2"      , cs + self.__BuildAxis(self.SDL_CONTROLLER_AXIS_TRIGGERRIGHT, 1))
-              # Analog part
-              if controller.HasJoy1Left: configFile.setString(duckController, "AxisLeftX"     , cs + self.__BuildAxis(self.SDL_CONTROLLER_AXIS_LEFTX, 0))
-              if controller.HasJoy1Up  : configFile.setString(duckController, "AxisLeftY"     , cs + self.__BuildAxis(self.SDL_CONTROLLER_AXIS_LEFTY, 0))
-              if controller.HasJoy2Left: configFile.setString(duckController, "AxisRightX"    , cs + self.__BuildAxis(self.SDL_CONTROLLER_AXIS_RIGHTX, 0))
-              if controller.HasJoy2Up  : configFile.setString(duckController, "AxisRightY"    , cs + self.__BuildAxis(self.SDL_CONTROLLER_AXIS_RIGHTY, 0))
-              # Hotkey for player one?
-              if controller.PlayerIndex == 1:
-                  if controller.HasHotkey: configFile.setString(duckController, "ButtonHotkey"  , cs + self.__BuildButton(self.SDL_CONTROLLER_BUTTON_GUIDE))
+                controller = playersControllers[index+1]
+                cs: str = "Controller{}/".format(controller.SdlIndex)  # physical (sdl) pad index
+                # Digital or analog?
+                configFile.setString(duckController, "Type", "AnalogController" if controller.HasJoy1Left else "DigitalController")
+                configFile.setBool(duckController, "AnalogDPadInDigitalMode", controller.HasJoy1Left)
+                # Digital part
+                if controller.HasUp      : configFile.setString(duckController, "ButtonUp"      , cs + self.__BuildButton(self.SDL_CONTROLLER_BUTTON_DPAD_UP))
+                if controller.HasRight   : configFile.setString(duckController, "ButtonRight"   , cs + self.__BuildButton(self.SDL_CONTROLLER_BUTTON_DPAD_RIGHT))
+                if controller.HasDown    : configFile.setString(duckController, "ButtonDown"    , cs + self.__BuildButton(self.SDL_CONTROLLER_BUTTON_DPAD_DOWN))
+                if controller.HasLeft    : configFile.setString(duckController, "ButtonLeft"    , cs + self.__BuildButton(self.SDL_CONTROLLER_BUTTON_DPAD_LEFT))
+                if controller.HasSelect  : configFile.setString(duckController, "ButtonSelect"  , cs + self.__BuildButton(self.SDL_CONTROLLER_BUTTON_BACK))
+                if controller.HasStart   : configFile.setString(duckController, "ButtonStart"   , cs + self.__BuildButton(self.SDL_CONTROLLER_BUTTON_START))
+                if controller.HasB       : configFile.setString(duckController, "ButtonCross"   , cs + self.__BuildButton(self.SDL_CONTROLLER_BUTTON_A))
+                if controller.HasA       : configFile.setString(duckController, "ButtonCircle"  , cs + self.__BuildButton(self.SDL_CONTROLLER_BUTTON_B))
+                if controller.HasX       : configFile.setString(duckController, "ButtonTriangle", cs + self.__BuildButton(self.SDL_CONTROLLER_BUTTON_Y))
+                if controller.HasY       : configFile.setString(duckController, "ButtonSquare"  , cs + self.__BuildButton(self.SDL_CONTROLLER_BUTTON_X))
+                if controller.HasL1      : configFile.setString(duckController, "ButtonL1"      , cs + self.__BuildButton(self.SDL_CONTROLLER_BUTTON_LEFTSHOULDER))
+                if controller.HasR1      : configFile.setString(duckController, "ButtonR1"      , cs + self.__BuildButton(self.SDL_CONTROLLER_BUTTON_RIGHTSHOULDER))
+                if controller.HasL2      : configFile.setString(duckController, "ButtonL2"      , cs + self.__BuildAxis(self.SDL_CONTROLLER_AXIS_TRIGGERLEFT, 1))
+                if controller.HasR2      : configFile.setString(duckController, "ButtonR2"      , cs + self.__BuildAxis(self.SDL_CONTROLLER_AXIS_TRIGGERRIGHT, 1))
+                # Analog part
+                if controller.HasJoy1Left: configFile.setString(duckController, "AxisLeftX"     , cs + self.__BuildAxis(self.SDL_CONTROLLER_AXIS_LEFTX, 0))
+                if controller.HasJoy1Up  : configFile.setString(duckController, "AxisLeftY"     , cs + self.__BuildAxis(self.SDL_CONTROLLER_AXIS_LEFTY, 0))
+                if controller.HasJoy2Left: configFile.setString(duckController, "AxisRightX"    , cs + self.__BuildAxis(self.SDL_CONTROLLER_AXIS_RIGHTX, 0))
+                if controller.HasJoy2Up  : configFile.setString(duckController, "AxisRightY"    , cs + self.__BuildAxis(self.SDL_CONTROLLER_AXIS_RIGHTY, 0))
+                # Hotkey for player one?
+                if controller.PlayerIndex == 1:
+                    if controller.HasHotkey: configFile.setString(duckController, "ButtonHotkey", cs + self.__BuildButton(self.SDL_CONTROLLER_BUTTON_GUIDE))
             else:
-              configFile.setString(duckController, "Type", "None")
+                configFile.setString(duckController, "Type", "None")
 
         # Save config
         configFile.saveFile()

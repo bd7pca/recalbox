@@ -1,7 +1,6 @@
+#!/usr/bin/env python3
 import typing
-from dataclasses import dataclass
 from enum import Enum, StrEnum
-
 from configgen.utils.architecture import Architecture
 
 

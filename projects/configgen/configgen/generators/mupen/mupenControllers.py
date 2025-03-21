@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 from typing import Dict
 from configgen.controllers.controller import InputItem, Controller, ControllerPerPlayer
 from configgen.settings.iniSettings import IniSettings
@@ -8,15 +8,19 @@ import configgen.recalboxFiles as recalboxFiles
 # http://mupen64plus.org/wiki/index.php?title=Mupen64Plus_Plugin_Parameters
 
 # Mupen doesn't like to have 2 buttons mapped for N64 pad entry. That's why r2 is commented for now. 1 axis and 1 button is ok
-mupenHatToAxis = { 1: 'Up', 2: 'Right', 4: 'Down', 8: 'Left'}
+mupenHatToAxis = {1: 'Up', 2: 'Right', 4: 'Down', 8: 'Left'}
 mupenDoubleAxis = {0: 'X Axis', 1: 'Y Axis'}
+
+inputFile = recalboxFiles.CONF + '/mupen64/InputAutoCfg.ini'
+mappingUser = recalboxFiles.CONF + '/mupen64/input.xml'
+mappingSystem = recalboxFiles.HOME_INIT + 'configs/mupen64/input.xml'
 
 def getMupenMappingFile() -> str:
     import os
-    if os.path.exists(recalboxFiles.mupenMappingUser):
-        return recalboxFiles.mupenMappingUser
+    if os.path.exists(mappingUser):
+        return mappingUser
     else:
-        return recalboxFiles.mupenMappingSystem
+        return mappingSystem
 
 def getMupenMapping() -> Dict[str, str]:
     from xml.dom import minidom
@@ -33,7 +37,7 @@ def getMupenMapping() -> Dict[str, str]:
 # Write a configuration for a specified controller
 def writeControllersConfig(controllers: ControllerPerPlayer):
     # Do not load previous file
-    padConfig = IniSettings(recalboxFiles.mupenInput)
+    padConfig = IniSettings(inputFile)
     padConfig.loadFile(True) \
              .defineBool('True', 'False')
 
@@ -47,23 +51,23 @@ def writeControllersConfig(controllers: ControllerPerPlayer):
     padConfig.saveFile()
 
 def defineControllerKeys(controller: Controller) -> Dict[str, str]:
-    mupenmapping: Dict[str, str] = getMupenMapping()
+    mupenMapping: Dict[str, str] = getMupenMapping()
 
     # config holds the final pad configuration in the mupen style
     # ex: config['DPad U'] = "button(1)"
-    config: Dict[str, str] = {'AnalogDeadzone': mupenmapping['AnalogDeadzone']}
+    config: Dict[str, str] = {'AnalogDeadzone': mupenMapping['AnalogDeadzone']}
 
     for item in controller.AvailableInput:
-        if item.Name in mupenmapping and len(mupenmapping[item.Name]) != 0:
-            value = setControllerLine(mupenmapping, item, mupenmapping[item.Name])
+        if item.Name in mupenMapping and len(mupenMapping[item.Name]) != 0:
+            value = setControllerLine(mupenMapping, item, mupenMapping[item.Name])
             # Handle multiple inputs for a single N64 Pad inp
-            if mupenmapping[item.Name] not in config: config[mupenmapping[item.Name]] = value
-            else:                                     config[mupenmapping[item.Name]] += ' ' + value
+            if mupenMapping[item.Name] not in config: config[mupenMapping[item.Name]] = value
+            else:                                     config[mupenMapping[item.Name]] += ' ' + value
 
     # Big dirty hack : handle when the pad has no analog sticks. Only Start A, B, L and R survive from the previous configuration
     if "X Axis" not in config and "Y Axis" not in config:
         # remap Z Trig
-        config['Z Trig'] = setControllerLine(mupenmapping, controller.X, "Z Trig")
+        config['Z Trig'] = setControllerLine(mupenMapping, controller.X, "Z Trig")
         # remove C Button U and R
         if 'C Button U' in config: del config['C Button U']
         if 'C Button R' in config: del config['C Button R']
@@ -77,18 +81,19 @@ def defineControllerKeys(controller: Controller) -> Dict[str, str]:
             config['X Axis'] = "hat({} {} {})".format(controller.Left.Id, mupenHatToAxis[controller.Left.Value], mupenHatToAxis[controller.Right.Value])
             config['Y Axis'] = "hat({} {} {})".format(controller.Up.Id, mupenHatToAxis[controller.Up.Value], mupenHatToAxis[controller.Down.Value])
         elif controller.Left.IsAxis:
-            config['X Axis'] = setControllerLine(mupenmapping, controller.Left, "X Axis")
-            config['Y Axis'] = setControllerLine(mupenmapping, controller.Up, "Y Axis")
+            config['X Axis'] = setControllerLine(mupenMapping, controller.Left, "X Axis")
+            config['Y Axis'] = setControllerLine(mupenMapping, controller.Up, "Y Axis")
         elif controller.Left.IsButton:
             config['X Axis'] = "button({},{})".format(controller.Left.Id, controller.Right.Id)
             config['Y Axis'] = "button({},{})".format(controller.Up.Id, controller.Down.Id)
 
     if controller.DeviceName == 'Nintendo Switch N64 Controller':
         # Specific case for the official N64 controller for Nintendo Switch
-        config['C Button U'] = "button(3)";
-        config['C Button D'] = "button(8)";
-        config['C Button L'] = "button(2)";
-        config['C Button R'] = "button(9)";
+        # To remove once the frontend can fully configure N64 controllers
+        config['C Button U'] = "button(3)"
+        config['C Button D'] = "button(8)"
+        config['C Button L'] = "button(2)"
+        config['C Button R'] = "button(9)"
     return config
 
 

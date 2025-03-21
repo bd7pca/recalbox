@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 import typing
 
 from configgen.Emulator import Emulator
@@ -51,8 +52,8 @@ RegionToCoreRegionMap = {
 
 
 class LibretroCoreConfigCRT:
-
-    def createConfigFor(self, system: Emulator) -> typing.Dict[str, str]:
+    @staticmethod
+    def createConfigFor(system: Emulator) -> typing.Dict[str, str]:
         lines = dict()
         if system.Name in ["mastersystem", "segacd", "sg1000", "megadrive"]:
             lines["genesis_plus_gx_overscan"] = '"top/bottom"'

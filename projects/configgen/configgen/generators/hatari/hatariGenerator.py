@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 import os
 from typing import List, Dict
 
@@ -60,19 +61,19 @@ class HatariGenerator(Generator):
             if player == 1:  # Joystick 0 post is for mouse, so just start from 1 (= player 1)
                 joystick: str = "Joystick{}".format(player)
                 # Type
-                config.setInt(joystick, "nJoyId", player - 1) # TODO: Replace with SdlIndex
-                config.setInt(joystick, "nJoystickMode", 1) # Real joystick
+                config.setInt(joystick, "nJoyId", player - 1)  # TODO: Replace with SdlIndex
+                config.setInt(joystick, "nJoystickMode", 1)  # Real joystick
                 # Buttons
                 if controller.HasHotkey: config.setInt(joystick, "nHotKey"   , controller.Hotkey.Id)
                 if controller.HasStart : config.setInt(joystick, "nStartKey" , controller.Start.Id)
                 if controller.HasA     : config.setInt(joystick, "nButton1"  , controller.A.Id)
                 if controller.HasB     : config.setInt(joystick, "nButton2"  , controller.B.Id)
                 if controller.HasX     : config.setInt(joystick, "nButton3"  , controller.X.Id)
-                # Axis/Hats are automatically managed by the emulator. Add only buitton DPad
-                if controller.HasUp    and controller.Up.IsButton   : config.setInt(joystick, "nDPadUp"   , controller.Up.Id)
+                # Axis/Hats are automatically managed by the emulator. Add only button DPad
+                if controller.HasUp and controller.Up.IsButton      : config.setInt(joystick, "nDPadUp"   , controller.Up.Id)
                 if controller.HasRight and controller.Right.IsButton: config.setInt(joystick, "nDPadRight", controller.Right.Id)
-                if controller.HasDown  and controller.Down.IsButton : config.setInt(joystick, "nDPadDown" , controller.Down.Id)
-                if controller.HasLeft  and controller.Left.IsButton : config.setInt(joystick, "nDPadLeft" , controller.Left.Id)
+                if controller.HasDown and controller.Down.IsButton  : config.setInt(joystick, "nDPadDown" , controller.Down.Id)
+                if controller.HasLeft and controller.Left.IsButton  : config.setInt(joystick, "nDPadLeft" , controller.Left.Id)
 
     @staticmethod
     def SetAutoQuit(config: IniSettings):
@@ -112,7 +113,7 @@ class HatariGenerator(Generator):
         MACHINE_TT = 4
         MACHINE_FALCON = 5
 
-        # Try identify machine folder
+        # Try to identify machine folder
         machines: Dict[str, int] = \
         {
             "atari-st": MACHINE_ST,
@@ -146,7 +147,7 @@ class HatariGenerator(Generator):
             config.setInt("System", "nMachineType", defaultMachine)
             print("MACHINE: {}".format(defaultMachine))
         else:
-            defaultMachine = coreSettings.getInt("hatarib_machine", MACHINE_ST)
+            defaultMachine = config.getInt("System", "nMachineType", MACHINE_ST)
 
         # Select bios
         subdir: str = "atarist"

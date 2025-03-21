@@ -1,6 +1,6 @@
+#!/usr/bin/env python3
 from dataclasses import dataclass
-from enum import Enum
-from typing import List, Union
+from typing import List
 
 from configgen.controllers.JammaLayout import JammaLayout
 from configgen.crt.CRTTypes import CRTHandheldFormat
@@ -13,21 +13,21 @@ from configgen.utils.Rotation import Rotation
 
 @dataclass
 class ExtraArguments:
-     resolution:str
+     resolution: str
      ratio: str
-     hash:str
-     netplay:str
-     netplay_ip:str
-     netplay_port:str
-     netplay_playerpassword:str
-     netplay_viewerpassword:str
-     netplay_vieweronly:str
-     crtvideostandard:str
-     crtresolutiontype:str
-     crtscreentype:str
-     crtadaptor:str
-     crtregion:str = "auto"
-     crtscanlines:str = ""
+     hash: str
+     netplay: str
+     netplay_ip: str
+     netplay_port: str
+     netplay_playerpassword: str
+     netplay_viewerpassword: str
+     netplay_vieweronly: str
+     crtvideostandard: str
+     crtresolutiontype: str
+     crtscreentype: str
+     crtadaptor: str
+     crtregion: str = "auto"
+     crtscanlines: str = ""
      rotation: int = 0
      rotatecontrols: bool = False
      verticalgame: bool = False
@@ -74,7 +74,7 @@ class Emulator:
         self._rumble: bool = False
         self._extraArgs: str = ""  # Extra parameters from systemlist.xml commands
         self._configArgs: str = ""  # Extra parameters from recalbox.conf
-        self._args: List[str] = [] # Array representation of ExtraArgs + ConfigArgs
+        self._args: List[str] = []  # Array representation of ExtraArgs + ConfigArgs
 
         # Vars straight from recalbox.conf
         self._netplayNick: str = "Recalbox Anonymous"
@@ -146,25 +146,25 @@ class Emulator:
         self._shaderFile: str        = self.__guessBestStringValue(recalboxOptions, "shaders", self._shaderFile)
         self._shaderSet: str         = self.__guessBestStringValue(recalboxOptions, "shaderset", self._shaderSet)
         self._configFile: str        = self.__guessBestStringValue(recalboxOptions, "configfile", self._configFile)
-        self._showFPS: bool          = self.__guessBestBoolValue  (recalboxOptions, "showfps", self._showFPS)
-        self._smooth: bool           = self.__guessBestBoolValue  (recalboxOptions, "smooth", self._smooth)
-        self._rewind: bool           = self.__guessBestBoolValue  (recalboxOptions, "rewind", self._rewind)
-        self._autoSave: bool         = self.__guessBestBoolValue  (recalboxOptions, "autosave", self._autoSave)
-        self._integerScale: bool     = self.__guessBestBoolValue  (recalboxOptions, "integerscale", self._integerScale)
-        self._hdmode: bool           = self.__guessBestBoolValue  (recalboxOptions, "hdmode", self._hdmode)
-        self._widescreenmode: bool   = self.__guessBestBoolValue  (recalboxOptions, "widescreenmode", self._widescreenmode)
-        self._vulkandriver: bool     = self.__guessBestBoolValue  (recalboxOptions, "vulkandriver", self._vulkandriver)
-        self._quitTwice: bool        = self.__guessBestBoolValue  (recalboxOptions, "quitpresstwice", self._quitTwice)
-        self._recalboxOverlays: bool = self.__guessBestBoolValue  (recalboxOptions, "recalboxoverlays", self._recalboxOverlays)
-        self._netplay: bool          = self.__guessBestBoolValue  (recalboxOptions, "netplay", self._netplay)
-        self._translate: bool        = self.__guessBestBoolValue  (recalboxOptions, "translate", self._translate)
-        self._runAhead: bool         = self.__guessBestBoolValue  (recalboxOptions, "runahead", self._runAhead)
-        self._reduceLatency: bool    = self.__guessBestBoolValue  (recalboxOptions, "reducelatency", self._reduceLatency)
+        self._showFPS: bool          = self.__guessBestBoolValue(recalboxOptions, "showfps", self._showFPS)
+        self._smooth: bool           = self.__guessBestBoolValue(recalboxOptions, "smooth", self._smooth)
+        self._rewind: bool           = self.__guessBestBoolValue(recalboxOptions, "rewind", self._rewind)
+        self._autoSave: bool         = self.__guessBestBoolValue(recalboxOptions, "autosave", self._autoSave)
+        self._integerScale: bool     = self.__guessBestBoolValue(recalboxOptions, "integerscale", self._integerScale)
+        self._hdmode: bool           = self.__guessBestBoolValue(recalboxOptions, "hdmode", self._hdmode)
+        self._widescreenmode: bool   = self.__guessBestBoolValue(recalboxOptions, "widescreenmode", self._widescreenmode)
+        self._vulkandriver: bool     = self.__guessBestBoolValue(recalboxOptions, "vulkandriver", self._vulkandriver)
+        self._quitTwice: bool        = self.__guessBestBoolValue(recalboxOptions, "quitpresstwice", self._quitTwice)
+        self._recalboxOverlays: bool = self.__guessBestBoolValue(recalboxOptions, "recalboxoverlays", self._recalboxOverlays)
+        self._netplay: bool          = self.__guessBestBoolValue(recalboxOptions, "netplay", self._netplay)
+        self._translate: bool        = self.__guessBestBoolValue(recalboxOptions, "translate", self._translate)
+        self._runAhead: bool         = self.__guessBestBoolValue(recalboxOptions, "runahead", self._runAhead)
+        self._reduceLatency: bool    = self.__guessBestBoolValue(recalboxOptions, "reducelatency", self._reduceLatency)
         self._translateAPIKey: str   = self.__guessBestStringValue(recalboxOptions, "translate.apikey", self._translateAPIKey)
         self._translateURL: str      = self.__guessBestStringValue(recalboxOptions, "translate.url", self._translateURL)
         self._translateFrom: str     = self.__guessBestStringValue(recalboxOptions, "translate.from", self._translateFrom)
         self._translateTo: str       = self.__guessBestStringValue(recalboxOptions, "translate.to", recalboxOptions.getString("system.language", self._translateTo))
-        self._rumble: bool           = self.__guessBestBoolValue  (recalboxOptions, "rumble", self._rumble)
+        self._rumble: bool           = self.__guessBestBoolValue(recalboxOptions, "rumble", self._rumble)
         self._extraArgs: str         = self.__guessBestStringValue(recalboxOptions, "extra", self._extraArgs)
         self._configArgs: str        = self.__guessBestStringValue(recalboxOptions, "args", self._configArgs)
 
@@ -212,7 +212,7 @@ class Emulator:
         self._jammalayoutp1 = arguments.jammalayoutp1
         self._jammalayoutp2 = arguments.jammalayoutp2
         # Computed vars
-        self._netplay               = arguments.netplay in ("host", "client")
+        self._netplay = arguments.netplay in ("host", "client")
 
         # Other Args
         self._sgb: bool = arguments.sgb
@@ -465,7 +465,7 @@ class Emulator:
     def VerticalGame(self) -> bool: return self._verticalgame or self.Name == "vectrex"
 
     @property
-    def LighgunLuminosity(self) -> int: return self._lightgunluminosity
+    def LightgunLuminosity(self) -> int: return self._lightgunluminosity
 
     @property
     def SuperGameBoy(self) -> bool: return self._sgb

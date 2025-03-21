@@ -1,10 +1,9 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 import os
 
 import configgen.recalboxFiles as recalboxFiles
 from xml.etree import ElementTree as ET
 
-from configgen.Emulator import Emulator
 from configgen.controllers.controller import Controller, InputItem, ControllerPerPlayer
 
 kodiMapping = {
@@ -42,7 +41,7 @@ def getFormattedAxis(inpt: InputItem, controller: Controller):
 
 
 def getControllerName(device: str):
-    parts: [str] = device.split("/")
+    parts: list[str] = device.split("/")
     index: str = parts[len(parts) - 1]
     sysFile = "/sys/class/input/{}/device/name".format(index)
     if os.path.isfile(sysFile):
@@ -63,7 +62,6 @@ def writeKodiControllersConfig(controllers: ControllerPerPlayer):
         nbAxis = controller.getTotalAxisNumber()
         xmlFileName = recalboxFiles.kodiJoystick + "/{}_{}b_{}a.xml".format(controller.DeviceName.strip().replace(' ', '_').replace(':', '_'), nbButtons, nbAxis)
 
-        from xml.etree import ElementTree as ET
         buttonmap = ET.Element("buttonmap")
         controllerName = getControllerName(controller.DevicePath)
         if controllerName == "":
@@ -111,9 +109,9 @@ def writeKodiControllersConfig(controllers: ControllerPerPlayer):
                         ET.SubElement(rightstick, "up", axis=upaxis)
                         ET.SubElement(rightstick, "down", axis=downaxis)
                 else:
-                    print("Unsupportted " + item.TypeName + " " + item.Name)
+                    print("Unsupported " + item.TypeName + " " + item.Name)
             else:
-                print("Unsupportted " + item.TypeName + " " + item.Name)
+                print("Unsupported " + item.TypeName + " " + item.Name)
 
         # Need to write this string to a file
         with open(xmlFileName, "w") as f:
@@ -199,6 +197,7 @@ def writeKodiAdvancedSettingsConfig(architecture: str, resolution: str):
 
 
 def kodiAdvancedSettingsSetter(wanted_configuration):
+    tree = None
     try:
         tree = ET.parse(recalboxFiles.kodiAdvancedSettings)
         advanced_settings = tree.getroot()
@@ -220,6 +219,7 @@ def kodiAdvancedSettingsSetter(wanted_configuration):
 
     try:
         tree.write(recalboxFiles.kodiAdvancedSettings)
-    except:
+    except Exception as e:
+        print(f"Error writing XML: {e}")
         with open(recalboxFiles.kodiAdvancedSettings, "wb") as fh:
             fh.write(ET.tostring(advanced_settings, encoding="UTF-8"))

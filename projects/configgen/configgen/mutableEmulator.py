@@ -1,7 +1,7 @@
+#!/usr/bin/env python3
 # Exists to allow direct overriding of Emulator properties
 # for test purpose only
 from __future__ import annotations
-
 from configgen.Emulator import Emulator
 
 

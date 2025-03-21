@@ -1,11 +1,13 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
+from abc import ABC
 from configgen.Emulator import Emulator
-from configgen.generators.Generator import Generator, ControllerPerPlayer
+from configgen.generators.Generator import Generator
 from configgen.utils.resolutions import ResolutionParser
 
 
-class KodiResolution(Generator):
-    def transform(self, system: Emulator) -> str:
+class KodiResolution(Generator, ABC):
+    @staticmethod
+    def transform(system: Emulator) -> str:
         resolution = ResolutionParser(system.VideoMode)
         if not resolution.isSet:
             return ""

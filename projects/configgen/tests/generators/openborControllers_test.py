@@ -1,15 +1,11 @@
-#!/usr/bin/env python
-
-from pprint import pprint
+#!/usr/bin/env python3
 import shutil
 import configgen.controllers.controller as controllersConfig
 from configgen.generators.openbor.openborControllers import OpenborControllers
 from configgen.settings.keyValueSettings import keyValueSettings
 import pytest
 
-
 controllersConfig.esInputs = "tests/resources/es_input.cfg"
-
 
 @pytest.fixture
 def openbor_controller_init(self):
@@ -20,11 +16,9 @@ def openbor_controller_init(self):
         controllersConfig.Controller.LoadControllerConfigurationFromFile()
     )
 
-
 @pytest.fixture
 def settings():
     return keyValueSettings("/tmp/dumb")
-
 
 @pytest.mark.usefixtures("controller_configuration")
 def test_openborControllers(controller_configuration, settings):

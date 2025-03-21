@@ -1,11 +1,11 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 from typing import Dict
 
 import configgen.recalboxFiles as recalboxFiles
 
 # This configgen is based on PPSSPP 1.2.2. Therefore, all code/github references are valid at this version, and may not be valid with later updates
 
-# PPSSPP internal "NKCodes" https://github.com/hrydgard/ppsspp/blob/master/ext/native/inp/keycodes.h#L198
+# PPSSPP internal "NKCodes" https://github.com/hrydgard/ppsspp/blob/master/Common/Input/KeyCodes.h
 # Will later be used to convert SDL inp ids
 from configgen.controllers.inputItem import InputItem
 from configgen.controllers.controller import Controller
@@ -119,7 +119,7 @@ ppssppMapping: Dict[int, Dict[int, str]] = \
     InputItem.ItemDown:      {InputItem.TypeHat: 'Down',  InputItem.TypeAxis: 'Down',  InputItem.TypeButton: 'Down'},
     InputItem.ItemLeft:      {InputItem.TypeHat: 'Left',  InputItem.TypeAxis: 'Left',  InputItem.TypeButton: 'Left'},
     InputItem.ItemRight:     {InputItem.TypeHat: 'Right', InputItem.TypeAxis: 'Right', InputItem.TypeButton: 'Right'},
-    # Need to add pseudo inputs as PPSSPP doesn't manually invert axises, and these are not referenced in es_input.cfg
+    # Need to add pseudo inputs as PPSSPP doesn't manually invert axes, and these are not referenced in es_input.cfg
     InputItem.ItemJoy1Right: {InputItem.TypeAxis: 'An.Right'},
     InputItem.ItemJoy1Down:  {InputItem.TypeAxis: 'An.Down'},
     InputItem.ItemJoy2Right: {InputItem.TypeAxis: 'RightAn.Right'},

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-## Released version: 1.7
+## Released version: 1.8
 
 ##Versions history:
 ##
@@ -12,7 +12,7 @@
 ##        <platform>naomigd</platform>
 ##    </system>
 ##
-## V1.2: to manage group of games with dedicated inputs/options/emulator/core - new tag <games> is mandatory but we could have several by system
+## V1.2: to manage group of games with dedicated inputs/options/emulator/core - new tag <games> is mandatory, but we could have several by system
 ## example :
 ##    <games>
 ##      <emulator name="libretro">
@@ -30,7 +30,7 @@
 ##        </game>
 ##    </games>
 ##
-## V1.3: For mame: to manage priority of core selected depending of systems availability
+## V1.3: For mame: to manage priority of core selected depending on systems availability
 ## example: (possible in system, games and game level)
 ## if mame, we search emulator by emulator already selected with the good romset.
 ## <system>
@@ -52,7 +52,7 @@
 ## d) bug corrected: replace of re.search by IN command for search in nodes of gamelist.xml and using encoding to UTF-8
 ##
 ## V1.5:
-## Usage of keyword value from CGF file to be replace dynamically by index (event value) of mouse found.
+## Usage of keyword value from CGF file to be replaced dynamically by index (event value) of mouse found.
 ## a) KEYWORDS list to replace dynamically:
 ## GUNP1 or gunp1
 ## GUNP2 or gunp2
@@ -68,19 +68,18 @@
 ## V1.6.5 : Cleaning + deactivate log by default + to support some keyboards including mouse and identified differently by retroarch (now, we count only header values as js + input + event to anticipate indexation)
 ## V1.6.6 : To support "!" characters in filename to search (remove of _ in regex also)
 ## v1.7   : Optimize
-## V1.8 TO DO: to integrate a popup to inform about buttons to use from wiimote
+## V1.8   : Add Guncon2 support
+## TO DO: to integrate a popup to inform about buttons to use from wiimote
 from typing import Optional
 from xml.etree.ElementTree import Element
-
-from pyudev.device._device import Properties
-
+from pyudev.device._device import Properties  # noqa - disable PyCharm warning here
 from configgen.Emulator import Emulator
 import configgen.recalboxFiles as recalboxFiles
 from configgen.crt.CRTTypes import CRTSuperRez
 from configgen.settings.keyValueSettings import keyValueSettings
 
 
-class libretroLightGun:
+class LibretroLightGun:
 
     # Information game from ES
     __GAME_INFO_PATH = "/tmp/es_state.inf"
@@ -99,12 +98,13 @@ class libretroLightGun:
         self.__MouseIndexByPlayer = [0, -1, -1, -1]
         self.__debug: bool = True
 
-    def __Log(self, txt: str):
+    @staticmethod
+    def __Log(txt: str):
         print("[Configgen.LightGun] " + txt)
 
     @staticmethod
     def __getOrDefault(props: Properties, key: str, default: str) -> str:
-        if key in props: return props[key];
+        if key in props: return props[key]
         return default
 
     def __findDolphinBarIndexes(self) -> bool:
@@ -142,13 +142,12 @@ class libretroLightGun:
         if self.__debug: self.__Log("  Found {} Guncons among {} Mouses".format(player, mouseIndex))
         return player != 0
 
-
     # Find game name from /tmp/es_state.inf
     def __getGameNameFromESState(self) -> str:
         from configgen.settings.keyValueSettings import keyValueSettings
-        gameInfo = keyValueSettings(libretroLightGun.__GAME_INFO_PATH, False)
+        gameInfo = keyValueSettings(LibretroLightGun.__GAME_INFO_PATH, False)
         gameInfo.loadFile(True)
-        gameName = gameInfo.getString(libretroLightGun.__KEY_GAME_NAME, "")
+        gameName = gameInfo.getString(LibretroLightGun.__KEY_GAME_NAME, "")
         del gameInfo
         if gameName != '':
             if self.__debug: self.__Log('Game name found, the game name is :' + gameName)
@@ -206,7 +205,7 @@ class libretroLightGun:
                         return emulatorNode
                 elif self.__System.Core == emulatorNode.attrib["core"]:
                     return emulatorNode
-        # Lookup lowest priority
+        # Lookup for the lowest priority
         priority: int = -1
         chosenNode: Optional[Element] = None
         for emulatorListNode in systemNode.findall("emulatorList"):
@@ -218,7 +217,7 @@ class libretroLightGun:
         return chosenNode
 
     # Lookup game - return game node
-    def __lookupGame(self, system: Element, requestedGameName: str) -> (Optional[Element], Optional[Element]):
+    def __lookupGame(self, system: Element, requestedGameName: str) -> tuple[Optional[Element], Optional[Element]]:
         bestMatchingLength: int = 0
         gameNode: Optional[Element] = None
         gameListNode: Optional[Element] = None
@@ -226,7 +225,7 @@ class libretroLightGun:
             ##initial value for matching follow-up
             for game in games.findall('game'):
                 currentName: str = game.attrib['name']
-                ##as optional we have to avoid error if doesn't exist or empty
+                ##as optional we have to avoid error if it doesn't exist or empty
                 tested: bool = (game.attrib["tested"] == "true") if 'tested' in game.attrib else True
                 if requestedGameName.find(currentName) >= 0 and tested:
                     # Matching found - keep seeking for the best matching
@@ -245,10 +244,10 @@ class libretroLightGun:
             if coreFilter == "*" or coreFilter == emulatorNode.attrib["core"]:
                 for option in coreOptionsNode.findall('option'):
                     guntypeFilter: str = option.attrib["guntype"] if "guntype" in option.attrib else "*"
-                    if (guntypeFilter == "*" or guntypeFilter == guntype):
+                    if guntypeFilter == "*" or guntypeFilter == guntype:
                         self.__coreConfig.setString(option.attrib["name"], '"' + option.attrib["value"] + '"')
 
-    # Set inputs depending of keyword set or simple value
+    # Set inputs depending on keyword set or simple value
     def __setOption(self, name: str, value: str):
         prevValue = value
         value: str = value.strip().lower()
@@ -268,7 +267,7 @@ class libretroLightGun:
             if (guntypeFilter == "*" or guntypeFilter == guntype) and (emulatorFilter == "*" or emulatorFilter == emulatorNode.attrib["name"]):
                 for option in emulatorOptionsNode.findall('option'):
                     guntypeFilter: str = option.attrib["guntype"] if "guntype" in option.attrib else "*"
-                    if (guntypeFilter == "*" or guntypeFilter == guntype):
+                    if guntypeFilter == "*" or guntypeFilter == guntype:
                         self.__setOption(option.attrib["name"], option.attrib["value"])
 
     def __setConfigurationFromNode(self, stage: str, rootNode: Element, emulatorNode: Element, emulatorOptions: bool, coreOptions: bool, updateEmulatorAndCore: bool, guntype: str) -> Element:
@@ -318,7 +317,7 @@ class libretroLightGun:
             return False
         if self.__debug: self.__Log('System matched in database: ' + system_name)
 
-        # Lookup best emulator/core: either the user choice or the best choice regarding priorities
+        # Lookup for the best emulator/core: either the user choice or the best choice regarding priorities
         emulatorNode: Optional[Element] = self.__lookupCore(system)
         if self.__debug: self.__Log('  Emulator changed to: {} / {}'.format(emulatorNode.attrib["name"], emulatorNode.attrib["core"]))
 

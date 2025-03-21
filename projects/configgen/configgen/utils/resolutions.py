@@ -1,5 +1,5 @@
+#!/usr/bin/env python3
 import re
-
 from configgen.utils.architecture import Architecture
 
 
@@ -207,22 +207,22 @@ class ResolutionParser:
         "wquxga": (3840, 2400),
     }
 
-    __Width = 0  # type: int
-    __Height = 0  # type: int
-    __Progressive: bool = True  # type: bool
+    __Width: int = 0
+    __Height: int = 0
+    __Progressive: bool = True
 
-    def __init__(self, resolution): # type: (str) -> None
+    def __init__(self, resolution: str) -> None:
         self.__parse(resolution)
         self.__architecture = Architecture()
 
-    def __parse(self, resolution): # type: (str) -> None
+    def __parse(self, resolution: str) -> None:
         if len(resolution) > 0 and resolution not in ("auto", "default"):
             if not self.__parseNamedResolutions(resolution):
                 if not self.__parseWidthHeight(resolution):
                     if not self.__parseTvServiceResolution(resolution):
                         print("Unknown resolution: {}".format(resolution))
 
-    def __parseNamedResolutions(self, resolution): # type: (str) -> bool
+    def __parseNamedResolutions(self, resolution: str) -> bool:
         if resolution in self.__NAMED:
             (w, h) = self.__NAMED[resolution]
             self.__Width = w
@@ -230,7 +230,7 @@ class ResolutionParser:
             return True
         return False
 
-    def __parseTvServiceResolution(self, resolution): # type: (str) -> bool
+    def __parseTvServiceResolution(self, resolution: str) -> bool:
         try:
             (mode, sindex, _) = resolution.split(' ')
             index = int(sindex)
@@ -250,11 +250,13 @@ class ResolutionParser:
         self.__Width = 0
         self.__Height = 0
         return False
-    def __parseWidthHeight(self, resolution): # type: (str) -> bool
+
+    def __parseWidthHeight(self, resolution: str) -> bool:
         try:
             wh = resolution.split('x')
             if len(wh) == 2:
                 w = int(wh[0])
+                h = int(wh[1])
                 m = re.search(r"(\d+)(.?)", wh[1])
                 if m:
                     if m.group(2) and m.group(2) == "i":
@@ -272,27 +274,28 @@ class ResolutionParser:
         return False
 
     @property
-    def isSet(self): # type: () -> bool
+    def isSet(self) -> bool:
         return self.__Width != 0 and self.__Height != 0
 
     @property
-    def selfProcess(self): # type: () -> bool
+    def selfProcess(self) -> bool:
         return not self.__architecture.isSupportingTvService
 
     @property
-    def width(self): # type: () -> int
+    def width(self) -> int:
         return self.__Width
 
     @property
-    def height(self): # type: () -> int
+    def height(self) -> int:
         return self.__Height
+
     @property
-    def progressive(self): # type: () -> bool
+    def progressive(self) -> bool:
         return self.__Progressive
 
     @property
-    def string(self): # type: () -> str
+    def string(self) -> str:
         return "{}x{}".format(self.__Width, self.__Height)
 
-    def ratio(self): # type: () -> float
+    def ratio(self) -> float:
         return self.__Width / self.__Height if self.isSet else 1

@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 from configgen.Emulator import Emulator
 from configgen.crt.CRTTypes import CRTAdapter
 from configgen.settings.keyValueSettings import keyValueSettings
@@ -135,7 +136,7 @@ class LibretroCores:
         MACHINE_TT = 4
         MACHINE_FALCON = 5
 
-        # Try identify machine folder
+        # Try to identify machine folder
         machines: dict[str, int] = \
         {
             "atari-st": MACHINE_ST,
@@ -209,7 +210,7 @@ class LibretroCores:
 
         # Auto set machine
         from typing import Dict
-        # Try identify machine folder
+        # Try to identify machine folder
         machines: Dict[str, int] = \
         {
             "atari-st": MACHINE_ST,
@@ -296,7 +297,8 @@ class LibretroCores:
     def configureSg1000(coreSettings: keyValueSettings):
         coreSettings.setString("bluemsx_msxtype", "SEGA - SC-3000")
 
-    def configureNaomi2(self, coreSettings: keyValueSettings):
+    @staticmethod
+    def configureNaomi2(coreSettings: keyValueSettings):
         if Architecture().isPi5:
             coreSettings.setString("reicast_alpha_sorting", '"per-strip (fast, least accurate)"')
             coreSettings.setString("reicast_anisotropic_filtering", '"2"')
@@ -335,7 +337,6 @@ class LibretroCores:
             coreSettings.setString("fbneo-diagnostic-input", '"None"')
 
     def configureScummvm(self, coreSettings: keyValueSettings):
-        from configgen.settings.iniSettings import IniSettings
         import configgen.recalboxFiles as recalboxFiles
         import configparser
         import os.path
@@ -465,9 +466,16 @@ class LibretroCores:
         {
             "bluemsx" : LibretroCores.configureBlueMSX,
             "dolphin": LibretroCores.configureDolphin,
+            "dosbox_pure" : LibretroCores.configureDosBoxPure,
+            "fbneo": self.configureFBNeo,
+            "flycast": self.configureFlycast,
+            "flycast-next": self.configureFlycast,
+            "hatari": self.configureAtariST,
+            "hatarib": self.configureAtariSTNew,
             "mame2003_plus": LibretroCores.configureMAME2003plus,
             "mame": LibretroCores.configureMAME,
             "mupen64plus_nx" : LibretroCores.configureMUPEN64,
+            "np2kai" : LibretroCores.configureNPKAI,
             "opera": LibretroCores.configureOpera,
             "parallel_n64": LibretroCores.configurePARALLELN64,
             "np2kai" : LibretroCores.configureNPKAI,
@@ -495,25 +503,25 @@ class LibretroCores:
         # Specific configuration handlers per system
         specificSystemHandlers =\
         {
+            "64dd"         : LibretroCores.configure64DD,
             "amiga600"     : LibretroCores.configureAmiga600,
             "amiga1200"    : LibretroCores.configureAmiga1200,
             "amigacdtv"    : LibretroCores.configureAmigaCDTV,
             "amigacd32"    : LibretroCores.configureAmigaCD32,
+            "amstradcpc"   : LibretroCores.configureAmstradCPC,
             "atari5200"    : LibretroCores.configureAtari5200,
             "atari800"     : LibretroCores.configureAtari800,
-            "amstradcpc"   : LibretroCores.configureAmstradCPC,
             "gx4000"       : LibretroCores.configureAmstradGX4000,
-            "spectravideo" : LibretroCores.configureSpectravideo,
-            "64dd"         : LibretroCores.configure64DD,
             "msx1"         : LibretroCores.configureMsx1,
             "msx2"         : LibretroCores.configureMsx2,
             "msxturbor"    : LibretroCores.configureMsxTurboR,
-            "pc98"         : LibretroCores.configureNPKAI,
+            "naomi2"       : LibretroCores.configureNaomi2,
             "odyssey2"     : LibretroCores.configureOdyssey2,
-            "videopacplus" : LibretroCores.configureVideoPacPlus,
-            "sg1000"       : LibretroCores.configureSg1000,
-            "naomi2"       : self.configureNaomi2,
+            "pc98"         : LibretroCores.configureNPKAI,
             "saturn"       : self.configureSaturn,
+            "sg1000"       : LibretroCores.configureSg1000,
+            "spectravideo" : LibretroCores.configureSpectravideo,
+            "videopacplus" : LibretroCores.configureVideoPacPlus,
         }
 
         # Get handler and execute

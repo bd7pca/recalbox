@@ -1,16 +1,15 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 import pytest
 from configgen.Emulator import Emulator
 import configgen.generators.sdlpop.sdlpopGenerator as sdlpopGenerator
 from configgen.generators.sdlpop.sdlpopGenerator import SdlpopGenerator
 from configgen.settings.keyValueSettings import keyValueSettings
-import configgen.controllers.controller as controllersConfig
 from tests.generators.FakeArguments import Arguments
 
 @pytest.fixture
 def emulator():
-    sdlpopGenerator.recalboxFiles.sdlpopConfigFile = 'tests/tmp/sdlpop.cfg'
-    sdlpopGenerator.recalboxFiles.sdlpopControllersFile = 'tests/tmp/recalbox/gamecontrollerdb.txt'
+    sdlpopGenerator.SdlpopGenerator.configFile = 'tests/tmp/sdlpop.ini'
+    sdlpopGenerator.SdlpopGenerator.controllersFile = 'tests/tmp/recalbox/gamecontrollerdb.txt'
     return SdlpopGenerator()
 
 @pytest.fixture

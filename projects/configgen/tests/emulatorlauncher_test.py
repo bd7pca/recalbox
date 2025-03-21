@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 import pytest
 
 import configgen.emulatorlauncher as emulatorlauncher

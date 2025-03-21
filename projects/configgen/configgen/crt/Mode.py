@@ -1,4 +1,6 @@
+#!/usr/bin/env python3
 import re
+import typing
 
 from configgen.crt.CRTTypes import CRTResolution
 
@@ -18,6 +20,8 @@ class Mode:
         self.interlaced: int = 0
         self.clock: int = 0
         self.ratio: int = 0
+        self.hfreq: float = 0
+        self.hactive: int = 0
         self.emulator_refresh: str = emulator_refresh
         if timings != "":
             self.parse(timings)
@@ -58,5 +62,5 @@ class Mode:
     def __repr__(self):
         return self.timings()
 
-    def extractCRTResolution(self) -> [int, int]:
+    def extractCRTResolution(self) -> typing.Optional["CRTResolution"]:
         return CRTResolution.fromResolution(self.width, self.height, self.framerate, self.interlaced == 1)

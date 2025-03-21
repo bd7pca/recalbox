@@ -8,6 +8,8 @@ GlideN64FBEmulation_whitelist = ["ocarina", "empire", "pokemon", "rayman", "dona
 GLideN64LegacyBlending_blacklist = ["empire", "beetle", "donkey", "zelda", "bomberman", "party"]
 GLideN64NativeResolution_blacklist = ["majora"]
 
+savesFolder = recalboxFiles.SAVES + '/n64'
+
 def writeMupenConfig(system: Emulator, controllers: ControllerPerPlayer, rom: str, mupenSettings: IniSettings):
 
     __setPaths(mupenSettings)
@@ -26,9 +28,9 @@ def writeMupenConfig(system: Emulator, controllers: ControllerPerPlayer, rom: st
     romName = os.path.basename(rom)
 
     # Crop resulted image.
-    mupenSettings.setInt('Video-Rice', 'CropMode', 1) # This option no longer exist!
+    mupenSettings.setInt('Video-Rice', 'CropMode', 1)  # This option no longer exist!
     # Size of texture cache in megabytes.
-    mupenSettings.setInt('Video-Rice', 'CacheSize', 100) # This option no longer exist!
+    mupenSettings.setInt('Video-Rice', 'CacheSize', 100)  # This option no longer exist!
     # Bilinear filtering mode.
     mupenSettings.setInt('Video-GLideN64', 'bilinearMode', 1)
     # Enable color buffer copy to RDRAM.
@@ -101,22 +103,23 @@ def __writeHotKeyConfig(controllers: ControllerPerPlayer, mupenSettings: IniSett
                 mupenSettings.setString(section, 'Joy Mapping Reset', "\"J{}{}/{}\"".format(controller.SdlIndex, __createButtonCode(controller.Hotkey), __createButtonCode(controller.A)))
 
 
-def __createButtonCode(button: InputItem) -> str:
-    if button.IsAxis:   return 'A' + str(button.Id) + ('-' if button.Value < 0 else '+')
+def __createButtonCode(button: InputItem) -> str | None:
+    if button.IsAxis  : return 'A' + str(button.Id) + ('-' if button.Value < 0 else '+')
     if button.IsButton: return 'B' + str(button.Id)
-    if button.IsHat:    return 'H' + str(button.Id) + 'V' + str(button.Value)
+    if button.IsHat   : return 'H' + str(button.Id) + 'V' + str(button.Value)
+    return None
 
 
 def __setPaths(mupenSettings: IniSettings):
     section = 'Core'
     mupenSettings.setString(section, 'ScreenshotPath', recalboxFiles.SCREENSHOTS)
-    mupenSettings.setString(section, 'SaveStatePath', recalboxFiles.mupenSaves)
-    mupenSettings.setString(section, 'SaveSRAMPath', recalboxFiles.mupenSaves)
+    mupenSettings.setString(section, 'SaveStatePath', savesFolder)
+    mupenSettings.setString(section, 'SaveSRAMPath', savesFolder)
 
 def __setIpl64DD(system: Emulator, mupenSettings: IniSettings):
     #Set ipl only for n64
     section = '64DD'
     if system.Name == "64dd":
-        mupenSettings.setString(section, "IPL-ROM", "/recalbox/share/bios/64DD_IPL.bin")
+        mupenSettings.setString(section, "IPL-ROM", "/recalbox/share/bios/Mupen64plus/IPL.n64")
     elif system.Name == "n64":
         mupenSettings.setString(section, "IPL-ROM", "")

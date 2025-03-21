@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 from configgen.Command import Command
 import configgen.recalboxFiles as recalboxFiles
 from configgen.Emulator import Emulator
@@ -7,14 +8,16 @@ from configgen.settings.keyValueSettings import keyValueSettings
 
 class OricutronGenerator(Generator):
 
+    configFile = recalboxFiles.HOME + '/.config/oricutron.cfg'
+
     def generate(self, system: Emulator, playersControllers: ControllerPerPlayer, recalboxOptions: keyValueSettings, args) -> Command:
 
         """
         Load, override keys and save back emulator's configuration file
-        This way, any modification is kept accross emulator launhes
+        This way, any modification is kept across emulator launches
         """
 
-        settings = keyValueSettings(recalboxFiles.oricutronConfig)
+        settings = keyValueSettings(self.configFile)
         settings.loadFile(True)\
                 .defineBool('yes', 'no')
 
@@ -52,11 +55,11 @@ class OricutronGenerator(Generator):
 
         # default values
         settings.setDefaultString("machine", "atmos") \
-                .setDefaultBool  ("lightpen", True) \
-                .setDefaultInt   ("rampattern", 1) \
+                .setDefaultBool("lightpen", True) \
+                .setDefaultInt("rampattern", 1) \
                 .setDefaultString("serial", "modem") \
                 .setDefaultString("serial_address", "$31c") \
-                .setDefaultBool  ("aratio", True)
+                .setDefaultBool("aratio", True)
 
         settings.setBool("scanlines", False)
         if system.ShaderSet == 'scanlines':
@@ -78,8 +81,8 @@ class OricutronGenerator(Generator):
         arguments = ["--tape" if romType == ".tap" else "--disk", args.rom]
 
         commandArray = [recalboxFiles.recalboxBins[system.Emulator],
-                        "--turbotape", "on",  # One of the only options not available in config file
-                        "--vsynchack", "on"  # This one too
+                        "--turbotape", "on",  # One of the options not available in config file
+                        "--vsynchack", "on"   # This one too
                         ]
         commandArray.extend(arguments)
         if system.HasArgs: commandArray.extend(system.Args)

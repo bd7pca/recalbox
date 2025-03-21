@@ -1,8 +1,5 @@
-from os.path import exists
-
+#!/usr/bin/env python3
 from configgen.Emulator import Emulator
-from configgen.crt.CRTConfigParser import CRTScreenType
-from configgen.crt.CRTTypes import CRTResolution
 from configgen.crt.Mode import Mode
 from configgen.utils.recallog import recallog
 
@@ -11,11 +8,12 @@ class CRTModeOffsetter:
 
     switchFile = "/sys/devices/platform/recalboxrgbdual/dipswitch-50hz/value"
 
-    def findOffsetsFromMode(self, mode: Mode, system: Emulator) -> [int, int]:
+    @staticmethod
+    def findOffsetsFromMode(mode: Mode, system: Emulator) -> tuple[int, int]:
         resolution = mode.extractCRTResolution()
         if resolution:
             return system.CRTHorizontalOffset(resolution), system.CRTVerticalOffset(resolution)
-        return [0, 0]
+        return 0, 0
 
     def processMode(self, mode: Mode, system: Emulator) -> Mode:
         # Todo remove when we will have a specific screen for pal calibration
@@ -44,5 +42,5 @@ class CRTModeOffsetter:
         mode.v_front_porch -= vertical
         mode.v_back_porch += vertical
 
-        recallog("Offseting mode: {} {}".format(horizontal, vertical), log_type="CRT")
+        recallog("Offsetting mode: {} {}".format(horizontal, vertical), log_type="CRT")
         return mode

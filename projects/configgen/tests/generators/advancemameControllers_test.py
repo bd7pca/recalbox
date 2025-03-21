@@ -1,19 +1,16 @@
-#!/usr/bin/env python
-
-import shutil
-import unittest
+#!/usr/bin/env python3
 import configgen.generators.advancemame.advMameControllers as advMameControllers
-import configgen.controllers.controller as controllersConfig
 import pytest
-
 
 @pytest.mark.usefixtures("controller_configuration")
 def test_generateCombo(controller_configuration):
+    advMameControllers.configFile = 'tests/tmp/advmame.rc'
+    advMameControllers.configFileOrigin = 'tests/resources/advmame.rc.origin'
     controllerConfig = advMameControllers.getControllerConfig(controller_configuration[1])
     print("controllerConfig: {}".format(controllerConfig))
     import pprint
     pprint.pprint(controllerConfig)
-    assert(controllerConfig == {
+    assert (controllerConfig == {
         'input_map[coin1]': 'joystick_button[0,8]',
         'input_map[p1_button10]': 'joystick_button[0,12]',
         'input_map[p1_button1]': 'joystick_button[0,0]',

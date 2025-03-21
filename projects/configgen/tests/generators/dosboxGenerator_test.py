@@ -1,23 +1,19 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 import pytest
 from configgen.Emulator import Emulator
 import configgen.generators.dosbox.dosboxGenerator as dosboxGenerator
 from configgen.generators.dosbox.dosboxGenerator import DosBoxGenerator
 from configgen.settings.keyValueSettings import keyValueSettings
-
 from tests.generators.FakeArguments import Arguments
-
 
 @pytest.fixture
 def emulator():
-    dosboxGenerator.recalboxFiles.dosboxConfig = 'tests/tmp/dosbox.conf'
+    dosboxGenerator.DosBoxGenerator.configFile = 'tests/tmp/dosbox.conf'
     return DosBoxGenerator()
-
 
 @pytest.fixture
 def system():
     return Emulator(name='dos', videoMode='1920x1080', ratio='auto', emulator='dosbox', core='dosbox')
-
 
 def test_simple_generate(emulator, system):
     command = emulator.generate(system, dict(), keyValueSettings("", False), Arguments('path/to/test'))

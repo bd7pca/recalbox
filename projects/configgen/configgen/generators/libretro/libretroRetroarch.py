@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 from typing import List
 
 import configgen.recalboxFiles as recalboxFiles
@@ -9,7 +10,7 @@ from configgen.settings.keyValueSettings import keyValueSettings
 class LibretroRetroarch:
 
     # Warning: The values in the array must be exactly at the same index than
-    # https://github.com/libretro/RetroArch/blob/master/retroarch.c#L3042
+    # https://github.com/libretro/RetroArch/blob/master/gfx/video_defines.h#L38
     RATIO_INDEXES: List[str] = \
     [
         "4/3",
@@ -411,6 +412,8 @@ class LibretroRetroarch:
                 settings.setString("system_directory", recalboxFiles.BIOS + "/intellivision")
             case 'gambatte':
                 settings.setString("system_directory", recalboxFiles.BIOS + "/" + self.system.Name)
+            case 'geargrafx':
+                settings.setString("system_directory", recalboxFiles.BIOS + "/pcenginecd")
             case 'gearsystem':
                 settings.setString("system_directory", recalboxFiles.BIOS + "/" + self.system.Name)
             case 'genesisplusgx':
@@ -425,8 +428,6 @@ class LibretroRetroarch:
                 settings.setString("system_directory", recalboxFiles.BIOS + "/pcfx")
             case 'mednafen_supergrafx':
                 settings.setString("system_directory", recalboxFiles.BIOS + "/" + self.system.Name)
-            case 'geargrafx':
-                settings.setString("system_directory", recalboxFiles.BIOS + "/pcenginecd")
             case 'mesen_s':
                 if self.system.SuperGameBoy:
                     settings.setString("system_directory", recalboxFiles.BIOS + "/sgb")

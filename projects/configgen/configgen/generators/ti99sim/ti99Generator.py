@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 from configgen.Emulator import Emulator
 from configgen.controllers.controller import ControllerPerPlayer
 from configgen.generators.Generator import Generator

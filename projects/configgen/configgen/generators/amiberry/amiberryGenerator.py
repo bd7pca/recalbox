@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 from typing import List, Dict
 
 from configgen.Command import Command
@@ -13,12 +13,14 @@ from configgen.settings.keyValueSettings import keyValueSettings
 
 class AmiberryGenerator(Generator):
 
+    amiberryMountPoint = '/tmp/amiga'
+
     # Generate RP9 Arguments
     @staticmethod
     def getRP9Arguments(rom: str, system: SubSystems, _) -> List[str]:
         if system in SubSystems.COMPUTERS:
             # Package are self-configured so just return the package AS the config file
-            # Add -G to force amiberry to run immediately. Otherwise the GUI is shown for some reasons
+            # Add -G to force amiberry to run immediately. Otherwise, the GUI is shown for some reason
             return ["-config", rom, "-G"]
         raise Exception("PACKAGE not allowed on non-computer devices")
 
@@ -36,7 +38,7 @@ class AmiberryGenerator(Generator):
         if system in SubSystems.COMPUTERS:
             # Prepare final save folder
             import os.path
-            sourceSaveFolder = os.path.join(recalboxFiles.amiberryMountPoint, "whdboot/save-data/Savegames")
+            sourceSaveFolder = os.path.join(AmiberryGenerator.amiberryMountPoint, "whdboot/save-data/Savegames")
             finalSaveFolder = os.path.join(recalboxFiles.SAVES, str(system), "whdl")
             import subprocess
             subprocess.check_output(["mkdir", "-p", finalSaveFolder])
@@ -44,7 +46,7 @@ class AmiberryGenerator(Generator):
             # Copy whdl structure
             if os.path.islink(sourceSaveFolder):
                 os.remove(sourceSaveFolder)  # Remove soft link
-            subprocess.check_output(["cp", "-r", "/usr/share/amiberry/whdboot", recalboxFiles.amiberryMountPoint])
+            subprocess.check_output(["cp", "-r", "/usr/share/amiberry/whdboot", AmiberryGenerator.amiberryMountPoint])
 
             # Delete save-game and redirect to finalSaveFolder
             os.removedirs(sourceSaveFolder)  # Remove true directory
@@ -53,7 +55,7 @@ class AmiberryGenerator(Generator):
 
             # Create symlinks
             from configgen.generators.amiberry.amiberryKickstarts import KickstartManager
-            KickstartManager.GenerateWHDSymLinks(os.path.join(recalboxFiles.amiberryMountPoint, "whdboot/save-data/Kickstarts"))
+            KickstartManager.GenerateWHDSymLinks(os.path.join(AmiberryGenerator.amiberryMountPoint, "whdboot/save-data/Kickstarts"))
 
             # Do not use ["-autowhdload=" + rom] cause it requires a special game configuration
             return []
@@ -65,9 +67,9 @@ class AmiberryGenerator(Generator):
         import os.path
         volumes = \
         [
-            "rw,DH0:DH0:{},10".format(os.path.join(recalboxFiles.amiberryMountPoint, "whdboot/boot-data.zip")),
+            "rw,DH0:DH0:{},10".format(os.path.join(AmiberryGenerator.amiberryMountPoint, "whdboot/boot-data.zip")),
             "rw,DH1:games:{},0".format(rom),
-            "rw,DH2:saves:{},0".format(os.path.join(recalboxFiles.amiberryMountPoint, "whdboot/save-data/")),
+            "rw,DH2:saves:{},0".format(os.path.join(AmiberryGenerator.amiberryMountPoint, "whdboot/save-data/")),
         ]
         with open(settingFiles, "a") as sf:
             index = 0
@@ -127,7 +129,7 @@ class AmiberryGenerator(Generator):
         rom, romType, romHasUAE = RomType.Identify(args.rom)
 
         # Get subsystem - Force A1200 with WHDL
-        subSystem = SubSystems.A1200 if romType == RomType.WHDL else system.Name
+        subSystem = SubSystems.A1200 if romType == RomType.WHDL else getattr(SubSystems, system.Name.upper())
         needSlowCPU = system.Name != subSystem
 
         # Generate global config file
@@ -135,11 +137,11 @@ class AmiberryGenerator(Generator):
         globalOverride = os.path.join(os.path.dirname(rom), ".amiberry.conf")
         from configgen.generators.amiberry.amiberryGlobalConfig import AmiberryGlobalConfig
         globalConfig = AmiberryGlobalConfig(globalOverride,
-                                            os.path.join(recalboxFiles.amiberryMountPoint, "conf/amiberry.conf"))
+                                            os.path.join(self.amiberryMountPoint, "conf/amiberry.conf"))
         globalConfig.createGlobalSettings(args.verbose, system.ShaderSet == 'scanlines')
 
         # Build default command
-        settingsFullPath = os.path.join(recalboxFiles.amiberryMountPoint, "conf/default.uae")
+        settingsFullPath = os.path.join(self.amiberryMountPoint, "conf/default.uae")
         commandArray = [recalboxFiles.recalboxBins[system.Emulator]]
 
         # Prepare configuration file
@@ -149,7 +151,7 @@ class AmiberryGenerator(Generator):
         configFile = ConfigGenerator(settingsFullPath)
 
         # Load default settings
-        configFile.SetDefaults(subSystem)
+        configFile.SetDefaults()
         configFile.SetDefaultPath(subSystem)
         configFile.SetUI(AmiberryGenerator.GetKeyboardLayout(recalboxOptions), system.ShowFPS)
         configFile.SetInput(subSystem)
@@ -208,6 +210,6 @@ class AmiberryGenerator(Generator):
             AmiberryGenerator.AddWHDLVolumes(settingsFullPath, rom)
 
         return Command(videomode=system.VideoMode, array=commandArray,
-                               env={"SDL_VIDEO_GL_DRIVER": "/usr/lib/libGLESv2.so",
-                                    "SDL_VIDEO_EGL_DRIVER": "/usr/lib/libEGL.so"},
-                               cwdPath=recalboxFiles.amiberryMountPoint, postExec=None)
+                       env={"SDL_VIDEO_GL_DRIVER": "/usr/lib/libGLESv2.so",
+                            "SDL_VIDEO_EGL_DRIVER": "/usr/lib/libEGL.so"},
+                       cwdPath=self.amiberryMountPoint, postExec=None)

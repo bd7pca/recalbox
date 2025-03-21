@@ -1,9 +1,6 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 from typing import Dict
-
 from configgen.Emulator import Emulator
-
-# return true if the option is considered enabled (for boolean options)
 from configgen.settings.iniSettings import IniSettings
 
 sectionGraphics = 'Graphics'

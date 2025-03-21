@@ -1,15 +1,11 @@
-#!/usr/bin/env python
-from pathlib import Path
+#!/usr/bin/env python3
 from typing import Dict, List
 import configgen.recalboxFiles as recalboxFiles
 from configgen.settings.keyValueSettings import keyValueSettings
-from configgen.utils.videoMode import deleteCrtDesktopRes
-
-lineAppleGeneratorOverride = None
 
 def getGenerator(emulator):
 
-    # We use a if...elif...else structure in order to instantiate the strict minimum required for an emulator
+    # We use an if...elif...else structure in order to instantiate the strict minimum required for an emulator
     # and minimize static imports that are very time consuming, specially on low-end boards
     if emulator == "advancemame":
         module = __import__("configgen.generators.advancemame.advMameGenerator", fromlist=["AdvMameGenerator"])
@@ -128,7 +124,6 @@ def getGenerator(emulator):
     else:
         print("Missing generator for {}".format(emulator))
         raise ValueError
-        pass
 
     return generatorClass()
 
@@ -193,7 +188,7 @@ def loadRecalboxSettings(rom, systemname):
 
     return settings, fixedScreenSize
 
-def main(arguments) -> (int, bool):
+def main(arguments) -> tuple[int, bool]:
 
     import os
     from configgen.controllers.controller import Controller, ControllerPerPlayer
@@ -251,48 +246,6 @@ def main(arguments) -> (int, bool):
         import sys
         sys.stderr.write("Unknown system: {}".format(systemName))
         return 1, True
-
-
-'''
-Upgrade all generators user's configuration files with new values added
-to their system configuration file upgraded by S11Share:do_upgrade()
-
-Args:
-    version (str): New Recalbox version
-
-Returns (bool):
-    Returns True if all generators sucessfully handled the upgraded.
-'''
-def config_upgrade(version):
-    emulatorList = \
-    (
-     "advancemame",
-     "amiberry",
-     "daphne",
-     "dolphin",
-     "dosbox",
-     "fba2x",
-     "gsplus",
-     "kodi",
-     "libretro",
-     "moonlight",
-     "mupen64plus",
-     "oricutron",
-     "pcsx2",
-     "pcsx_rearmed",
-     "pisnes",
-     "ppsspp",
-     "reicast",
-     "scummvm",
-     "simcoupe",
-     "supermodel",
-     "vice"
-    )
-
-    res = True
-    for emulator in emulatorList:
-        res &= getGenerator(emulator).config_upgrade(version)
-    return res
 
 
 if __name__ == '__main__':
@@ -361,4 +314,3 @@ if __name__ == '__main__':
         import time
         time.sleep(0.5)
     exit(exitcode)
-

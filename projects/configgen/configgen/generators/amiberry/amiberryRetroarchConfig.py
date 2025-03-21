@@ -1,12 +1,14 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 from typing import Dict
 
 from configgen.controllers.controller import InputItem, Controller
 
-'''
+"""
 This file mimic the retroarch config, using a separate configuration file for every controller
-'''
+"""
 class AmiberryRetroarchConfig:
+
+    amiberryMountPoint = '/tmp/amiga'
 
     controlsAmiberryToRecalbox: Dict[str, int] = \
     {
@@ -44,7 +46,7 @@ class AmiberryRetroarchConfig:
         "input_r_x_plus_axis" : InputItem.ItemJoy2Right,
     }
 
-    dpadToJostickAmiberry: Dict[str, str] = \
+    dpadToJoystickAmiberry: Dict[str, str] = \
     {
         "input_l_y_minus_axis": "input_up_btn",
         "input_l_y_plus_axis" : "input_down_btn",
@@ -63,9 +65,8 @@ class AmiberryRetroarchConfig:
     def __init__(self, controller: Controller):
         self.controller = controller
         from configgen.settings.keyValueSettings import keyValueSettings
-        import configgen.recalboxFiles as recalboxFiles
         import os
-        self.settings = keyValueSettings(os.path.join(recalboxFiles.amiberryMountPoint, "conf", self.sanitizeFilename(controller.DeviceName) + ".cfg"), True)
+        self.settings = keyValueSettings(os.path.join(self.amiberryMountPoint, "conf", self.sanitizeFilename(controller.DeviceName) + ".cfg"), True)
 
     @staticmethod
     def sanitizeFilename(filename: str):
@@ -74,13 +75,14 @@ class AmiberryRetroarchConfig:
         return filename
 
     @staticmethod
-    def getInputValue(recalboxInput: InputItem) -> str:
+    def getInputValue(recalboxInput: InputItem) -> str | None:
         if recalboxInput.IsButton or recalboxInput.IsKey:
             return str(recalboxInput.Id)
         if recalboxInput.IsAxis:
             return ('-' if recalboxInput.Value < 0 else '+') + str(recalboxInput.Id)
         if recalboxInput.IsHat:
             return "h" + str(recalboxInput.Id) + AmiberryRetroarchConfig.HatsRecalboxToAmiberry[recalboxInput.Value]
+        return None
 
     def generateConfiguration(self):
         # generate all controls but joysticks
@@ -105,8 +107,8 @@ class AmiberryRetroarchConfig:
 
         # When dpad is axis and there are no other joystick available, remap dpad to joystick
         if isAxis and not hasJoystick:
-            for destination in AmiberryRetroarchConfig.dpadToJostickAmiberry:
-                source = AmiberryRetroarchConfig.dpadToJostickAmiberry[destination]
+            for destination in AmiberryRetroarchConfig.dpadToJoystickAmiberry:
+                source = AmiberryRetroarchConfig.dpadToJoystickAmiberry[destination]
                 self.settings.setString(destination, self.settings.getString(source, ""))
                 self.settings.setString(source, '"999"')
 

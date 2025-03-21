@@ -1,9 +1,11 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 from typing import Dict, Optional, Tuple
 
 import configgen.recalboxFiles as recalboxFiles
 from configgen.controllers.inputItem import InputItem
 from configgen.controllers.controller import ControllerPerPlayer
+
+daphneInputIni = recalboxFiles.CONF + '/daphne/dapinput.ini'
 
 keyboard_keys: Dict[str, str] =\
 {
@@ -56,10 +58,10 @@ joystick_keys: Dict[str, Optional[int]] = \
     "KEY_TILT":       None
 }
 joystick_axis: Dict[str, Optional[Tuple[int]]] = {
-    "KEY_UP":         ( InputItem.ItemJoy1Up   , InputItem.ItemUp    ),
-    "KEY_DOWN":       ( InputItem.ItemJoy1Down , InputItem.ItemDown  ),
-    "KEY_LEFT":       ( InputItem.ItemJoy1Left , InputItem.ItemLeft  ),
-    "KEY_RIGHT":      ( InputItem.ItemJoy1Right, InputItem.ItemRight ),
+    "KEY_UP":         (InputItem.ItemJoy1Up   , InputItem.ItemUp),
+    "KEY_DOWN":       (InputItem.ItemJoy1Down , InputItem.ItemDown),
+    "KEY_LEFT":       (InputItem.ItemJoy1Left , InputItem.ItemLeft),
+    "KEY_RIGHT":      (InputItem.ItemJoy1Right, InputItem.ItemRight),
     "KEY_BUTTON1":    None,
     "KEY_BUTTON2":    None,
     "KEY_BUTTON3":    None,
@@ -83,7 +85,7 @@ joystick_axis: Dict[str, Optional[Tuple[int]]] = {
 # Create the controller configuration file
 def generateControllerConfig(_, controllers: ControllerPerPlayer):
     from configgen.settings.iniSettings import IniSettings
-    config = IniSettings(recalboxFiles.daphneInputIni, True)
+    config = IniSettings(daphneInputIni, True)
 
     # Format is KEY=keyboard1 keyboard2 joystick_btn joystick_axis
     # keyboard1 and keyboard2 are hardcoded values (see above)

@@ -1,4 +1,5 @@
-from enum import Enum, IntEnum
+#!/usr/bin/env python3
+from enum import IntEnum
 
 class Rotation(IntEnum):
     none = 0

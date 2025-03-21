@@ -1,33 +1,37 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 from __future__ import division
 import os
 import sys
-
-
-# Set a specific video mode
 from configgen.settings.keyValueSettings import keyValueSettings
 from configgen.Emulator import Emulator
 
 
+# Set a specific video mode
 def setVideoMode(videoMode: str, delay=0.5):
     # The user mentioned default for the videomode
     # video mode can be default, a "CEA 4 HDMI" like, a hdmi_cvt pattern or even a hdmi_timings pattern
     # Anything else should result in a crash
     if videoMode == "default":
         return "default"
+
     videoMode = videoMode.strip()
+
     if videoMode == "auto":
         videoSetting = checkAutoMode()
+
         # autoMode can have replied "default"
         if videoSetting == "default":
             return "default"
+
         cmd = createVideoModeLine(videoSetting)
     elif "auto" in videoMode:
         realSetting = videoMode.split(' ', 1)[1]
         videoSetting = checkAutoMode(realSetting)
+
         # autoMode can have replied "default"
         if videoSetting == "default":
             return "default"
+
         cmd = createVideoModeLine(videoSetting)
     else:
         cmd = createVideoModeLine(videoMode)
@@ -47,10 +51,13 @@ def createVideoModeLine(videoMode):
     # pattern (CEA|DMT) [0-9]{1,2} HDMI
     if re.match("^(CEA|DMT) [0-9]{1,2}( HDMI)?$", videoMode):
         return "tvservice -e '{}'".format(videoMode)
+
     if re.match("^hdmi_cvt [0-9 ]{10,20}$", videoMode):
         return "vcgencmd {} && tvservice -e 'DMT 87'".format(videoMode)
+
     if re.match("^hdmi_timings [0-9 ]{48,58}$", videoMode):
         return "vcgencmd {} && tvservice -e 'DMT 87'".format(videoMode)
+
     print("{} is not a valid video mode, abort".format(videoMode))
     return ''
 
@@ -58,11 +65,13 @@ def createVideoModeLine(videoMode):
 # Set a specific video mode
 def isSupported(group="CEA", mode='', drive="HDMI"):
     groups = ['CEA', 'DMT']
+
     if group not in groups:
         print("Error: {} is an unknown group. Can't switch to {} {} {}".format(group, group, mode, drive))
         sys.exit(1)
 
     drives = ['HDMI', 'DVI']
+
     if drive not in drives:
         print("Error: {} is an unknown drive. Can't switch to {} {} {}".format(drive, group, mode, drive))
         sys.exit(1)
@@ -84,7 +93,7 @@ def isSupported(group="CEA", mode='', drive="HDMI"):
 
 
 # Switch to preferred mode
-def setPrefered(recalboxOptions: keyValueSettings):
+def setPreferred(recalboxOptions: keyValueSettings):
     esVideoMode = recalboxOptions.getString("system.es.videomode", "")
     # Scary bug in tvservice : setting preferred mode on composite makes CEA 1 DVI !
     # See https://github.com/raspberrypi/firmware/issues/901
@@ -108,15 +117,17 @@ def checkAutoMode(expectedMode=None):
     proc = subprocess.Popen(["tvservice -s"], stdout=subprocess.PIPE, shell=True)
     (out, err) = proc.communicate()
 
-    # This one does match what i need ! Everything ! Passes the 5 cases listed above
+    # This one does match what I need ! Everything ! Passes the 5 cases listed above
     import re
     regex = r".*\[([A-Z]{3,4}) ?(.*[^0-9:]?) ?([0-9]{1,2})?:?([0-9]{1,2})?\], ([0-9]{3,4})x([0-9]{3,4}) @ ([0-9.]{1,6})Hz, (progressive|interlaced).*"
 
     matches = re.match(str(regex), str(out))
+
     if not matches:
         # We should log the out var and log that it doesn't match any known pattern
         print('auto mode -> had to set default')
         return "default"
+
     drive, details, wRatio, hRatio, width, height, refreshRate, progressiveOrInterlace = matches.groups()
 
     # Now the magic
@@ -124,14 +135,16 @@ def checkAutoMode(expectedMode=None):
     if drive not in ["HDMI", "DVI"]:
         print("{} is not among HDMI/DVI, fallback to default".format(drive))
         return "default"
+
     if expectedMode is not None:
         try:
             autoGroup, autoMode, autoDrive = expectedMode.split()
-        except:
+        except Exception:
             print("{} is not a valid format".format(expectedMode))
             raise
     else:
         autoGroup, autoMode, autoDrive = ['CEA', 4, drive]
+
     if isSupported(autoGroup, autoMode, autoDrive):
         print("auto mode -> {} {} {} is valid".format(autoGroup, autoMode, autoDrive))
         return "{} {} {}".format(autoGroup, autoMode, autoDrive)
@@ -189,6 +202,7 @@ def getCurrentFramebufferResolution():
     f = open("/sys/devices/virtual/graphics/fbcon/rotate", "r")
     rotate = f.readline().rstrip()
     f.close()
+
     if rotate == "1" or rotate == "3":
         return int(height), int(width)
     else:
@@ -202,7 +216,7 @@ def getCrtResolution(system: Emulator) -> str|None:
     return "{}x{}{}".format(res[0], res[1], "i" if res[2] else "")
 
 ### Return the width, height and if mode is interlaced (True = interlaced, False = progressive)
-def getCrtResolutionDetail(system) -> (int, int, bool):
+def getCrtResolutionDetail(system) -> tuple[int, int, bool] | None:
     from configgen.crtswitchres.CRTTypes import CRTResolutionType, CRTScreenType
     if system.CRTAdapter == "none":
         return None
@@ -245,12 +259,11 @@ def getCrtResolutionDetail(system) -> (int, int, bool):
             return None
 
 def createCrtDesktopRes(res, system):
-    from configgen.crtswitchres.CRTTypes import CRTAdapter
     if system.CRTEnabled and res:
         with open("/tmp/crtdesktopres", "a") as f:
             f.write(res)
 
+
 def deleteCrtDesktopRes():
     if os.path.exists("/tmp/crtdesktopres"):
         os.remove("/tmp/crtdesktopres")
-

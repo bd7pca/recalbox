@@ -1,6 +1,4 @@
-#!/usr/bin/env python
-from threading import Thread
-from time import sleep
+#!/usr/bin/env python3
 
 proc = None
 
@@ -16,12 +14,15 @@ def runCommand(command, args, demoStartButtons, recalboxOptions, fixedScreenSize
     from configgen.utils.architecture import Architecture
     arch = Architecture()
     chosenMode = 'default'
+    emulator_command: list[str] = []
+
     if not fixedScreenSize and arch.isSupportingTvService:
         print("Calling tvservice")
         import configgen.utils.videoMode as videoMode
         chosenMode = videoMode.setVideoMode(command.videomode, command.delay)
 
     video_backend: str = args.videobackend
+
     if video_backend not in ["unknown", "default", "kms", "x11r7", "wayland"]:
         video_backend = "default"
         print("Selected video backend: {}".format(video_backend))
@@ -94,8 +95,9 @@ def runCommand(command, args, demoStartButtons, recalboxOptions, fixedScreenSize
 
     userQuit = False
     userWannaPlay = False
+
     if args.demo:
-        userQuit = demo.userQuitted()
+        userQuit = demo.userLeft()
         userWannaPlay = demo.userWannaPlay()
         del demo
 
@@ -107,9 +109,9 @@ def runCommand(command, args, demoStartButtons, recalboxOptions, fixedScreenSize
     if not fixedScreenSize:
         if chosenMode != 'default':
             import configgen.utils.videoMode as videoMode
-            videoMode.setPrefered(recalboxOptions)
+            videoMode.setPreferred(recalboxOptions)
 
     if userQuit: return USERQUIT
     if userWannaPlay: return USERWANNAPLAY
-    return exitcode
 
+    return exitcode

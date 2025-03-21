@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 import typing
 
 from configgen.Emulator import Emulator
@@ -61,8 +62,8 @@ RegionToCoreRegionMap = {
 
 
 class LibretroCoreConfigCRTSwitchres:
-
-    def createConfigFor(self, system: Emulator) -> typing.Dict[str, str]:
+    @staticmethod
+    def createConfigFor(system: Emulator) -> typing.Dict[str, str]:
         lines = dict()
         if system.Core == "genesisplusgx":
             lines["genesis_plus_gx_overscan"] = '"full"'

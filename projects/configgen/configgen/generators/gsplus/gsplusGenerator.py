@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 from typing import List
 
 from configgen.Command import Command
@@ -9,6 +10,8 @@ from configgen.controllers.controller import Controller, InputItem, ControllerPe
 
 
 class GSplusGenerator(Generator):
+
+    configFile = recalboxFiles.HOME + '/.config/gsplus.cfg'
 
     # Collect disks
     @staticmethod
@@ -93,14 +96,14 @@ class GSplusGenerator(Generator):
     def generate(self, system: Emulator, playersControllers: ControllerPerPlayer, recalboxOptions: keyValueSettings, args):
         """
         Load, override keys and save back emulator's configuration file
-        This way, any modification is kept accross emulator launches
+        This way, any modification is kept across emulator launches
         """
 
         slot: int = -1
         if ".gsplus" in args.rom:
             settings = keyValueSettings(args.rom, True)
             settings.loadFile(True)
-            settings.changeSettingsFile(recalboxFiles.gsplusConfig)
+            settings.changeSettingsFile(self.configFile)
 
             # Adjust BIOS path
             import os
@@ -122,7 +125,7 @@ class GSplusGenerator(Generator):
 
         else:
             # Load config file
-            settings = keyValueSettings(recalboxFiles.gsplusConfig, True)
+            settings = keyValueSettings(self.configFile, True)
             settings.loadFile(True)
 
             # Reset drive slots
@@ -177,7 +180,7 @@ class GSplusGenerator(Generator):
         # Default options
         options = ["-fullscreen",
                    "-ssdir", recalboxFiles.SCREENSHOTS,
-                   "-config", recalboxFiles.gsplusConfig,
+                   "-config", self.configFile,
                    "-mem", "14680064"]
         if slot >= 0:
             options.extend(["-slot", str(slot)])

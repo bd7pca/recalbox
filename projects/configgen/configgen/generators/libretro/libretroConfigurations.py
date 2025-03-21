@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 
 import configgen.recalboxFiles as recalboxFiles
 from configgen.Emulator import Emulator
@@ -44,7 +44,7 @@ class LibretroConfiguration:
     def overrideCoreConfigurationFiles(self, coreCustom: str):
         self.retroarchCoreCustomFile = coreCustom
 
-    def loadRetroarchConfigurations(self) -> (keyValueSettings, keyValueSettings):
+    def loadRetroarchConfigurations(self) -> tuple[keyValueSettings, keyValueSettings]:
         retroarchConfig = self.retroarchSettings
         retroarchConfig.clear() \
                        .defineBool('true', 'false')
@@ -95,7 +95,7 @@ class LibretroConfiguration:
 
         # Starting from Retroarch 1.7.8, the shaders are now managed by a new automatic overall/core/game system
         # and the old video_shader key is no longer used.
-        # The we have to convert the old key into a new overriding command line argument.
+        # Then we have to convert the old key into a new overriding command line argument.
         # That way the users can use both system:
         # - Internal Retroarch configuration/override
         # - Recalbox configuration and overrides
@@ -107,7 +107,7 @@ class LibretroConfiguration:
 
         return result
 
-    def createRetroarchConfiguration(self) -> (keyValueSettings, keyValueSettings, keyValueSettings):
+    def createRetroarchConfiguration(self) -> tuple[keyValueSettings, keyValueSettings, keyValueSettings]:
         # Load settings
         retroarchConfig, retroarchRemap = self.loadRetroarchConfigurations()
 
@@ -170,19 +170,19 @@ class LibretroConfiguration:
         return self.retroarchOverrides.SettingsFile
 
     @staticmethod
-    def updateLibretroConfig(version: str):
+    def updateLibretroConfig(version: str) -> bool:
         returnValue = True
         returnValue = LibretroConfiguration.removeLibretroConfigUnwantedOptions(version) and returnValue
         returnValue = LibretroConfiguration.updateLibretroConfigCustom(version) and returnValue
         return returnValue
 
     @staticmethod
-    def updateLibretroConfigCustom(_):
+    def updateLibretroConfigCustom(_) -> bool:
         # Version is unused so far, but who knows, one day
         try:
             # Load new initial settings
             initialSettings = keyValueSettings(recalboxFiles.retroarchInitCustomOrigin, True)
-            initialSettings.loadFile(True)
+            initialSettings.loadFile()
             # Load template settings and override new initial settings
             initialSettings.changeSettingsFile(recalboxFiles.retroarchCustomOrigin)
             initialSettings.loadFile(False)
@@ -192,14 +192,14 @@ class LibretroConfiguration:
             initialSettings.loadFile(False)
             initialSettings.saveFile()
 
-            print("LibretroConfig 's configuration successfully upgraded")
+            print("LibretroConfig's configuration successfully upgraded")
             return True
         except IOError:
-            print("Libretro update failed !")
+            print("Libretro update failed!")
             return False
 
     @staticmethod
-    def removeLibretroConfigUnwantedOptions(_):
+    def removeLibretroConfigUnwantedOptions(_) -> bool:
         unwantedOptions = ['extraction_directory']
 
         try:

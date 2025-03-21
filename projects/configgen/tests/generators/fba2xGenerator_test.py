@@ -1,12 +1,10 @@
-#!/usr/bin/env python
-
+#!/usr/bin/env python3
 import shutil
 import unittest
 from configgen.Emulator import Emulator
 import configgen.generators.fba2x.fba2xGenerator as fba2xGenerator
 from configgen.generators.fba2x.fba2xGenerator import Fba2xGenerator
 from configgen.settings.keyValueSettings import keyValueSettings
-
 from tests.generators.FakeArguments import Arguments
 
 FBA2X_CUSTOM_CFG_FILE = 'tests/tmp/fba2x.cfg'
@@ -16,8 +14,8 @@ FBA2X_ORIGIN_CFG_FILE = 'tests/resources/fba2x.cfg.origin'
 class TestFBAGenerator(unittest.TestCase):
     def setUp(self):
         # Injecting test file
-        fba2xGenerator.recalboxFiles.fbaCustom = FBA2X_CUSTOM_CFG_FILE
-        fba2xGenerator.recalboxFiles.fbaCustomOrigin = FBA2X_ORIGIN_CFG_FILE
+        fba2xGenerator.Fba2xGenerator.customFile = FBA2X_CUSTOM_CFG_FILE
+        fba2xGenerator.Fba2xGenerator.customOriginFile = FBA2X_ORIGIN_CFG_FILE
         self.fba2xGen = Fba2xGenerator()
         self.system = Emulator(name='fba', videoMode='4', ratio='auto', emulator='fba2x', core='fba2x')
         # Cloning config files

@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 from typing import List, Dict
 
 from configgen.Command import Command
@@ -5,10 +6,12 @@ import configgen.recalboxFiles as recalboxFiles
 from configgen.Emulator import Emulator
 from configgen.controllers.inputItem import InputItem
 from configgen.generators.Generator import Generator, ControllerPerPlayer
-from configgen.settings import keyValueSettings
+from configgen.settings.keyValueSettings import keyValueSettings
 
 
 class PcsxGenerator(Generator):
+
+    configFile = recalboxFiles.CONF + '/pcsx/pcsx.cfg'
 
     RECALBOX_TO_PCSX_BUTTON_MAPPING: Dict[int, str] = \
     {
@@ -25,11 +28,11 @@ class PcsxGenerator(Generator):
     }
 
     @staticmethod
-    def Loadconfiguration() -> List[str]:
+    def LoadConfiguration() -> List[str]:
         # Load configuration without 'bind...' lines
         config = []
         try:
-            with open(recalboxFiles.pcsxConfigFile) as lines:
+            with open(PcsxGenerator.configFile) as lines:
                 for line in lines:
                     if not line.startswith("bind"):
                         config.append(line)
@@ -42,12 +45,12 @@ class PcsxGenerator(Generator):
     def SaveConfiguration(config: List[str]):
         # Force path creation
         import os
-        configPath = os.path.dirname(recalboxFiles.pcsxConfigFile)
+        configPath = os.path.dirname(PcsxGenerator.configFile)
         if not os.path.exists(configPath):
             os.makedirs(configPath)
 
         # Save configuration back
-        with open(recalboxFiles.pcsxConfigFile, "w+") as lines:
+        with open(PcsxGenerator.configFile, "w+") as lines:
             for line in config:
                 lines.write(line + '\n')
 
@@ -55,18 +58,25 @@ class PcsxGenerator(Generator):
     def ButtonChar(button: int) -> str:
         return '\\' + hex(button + 0xA0)[1:]
 
-    def EvdevGetJoystickName(self, path):
-        import fcntl
-        buf = ' ' * 128
-        fd = open(path)
-        joystick = fcntl.ioctl(fd, 0x80804506, buf)
-        fd.close()
+    @staticmethod
+    def EvdevGetJoystickName(path):
+        # import fcntl
+        # buf = ' ' * 128
+        # fd = open(path)
+        # joystick = fcntl.ioctl(fd, 0x80804506, buf)
+        # fd.close()
+        #
+        # return joystick.decode('utf-8').rstrip().replace('\x00', '')
 
-        return joystick.decode('utf-8').rstrip().replace('\x00', '')
+        import fcntl
+        buf = bytearray(128)
+        with open(path, "rb") as fd:
+            fcntl.ioctl(fd, 0x80804506, buf)
+        return buf.split(b'\0', 1)[0].decode('utf-8')
 
     def generate(self, system: Emulator, playersControllers: ControllerPerPlayer, recalboxOptions: keyValueSettings, args) -> Command:
 
-        config = PcsxGenerator.Loadconfiguration()
+        config = PcsxGenerator.LoadConfiguration()
 
         # controller settings
         for index in playersControllers:

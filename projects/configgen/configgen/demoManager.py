@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 import threading
 import os
 import struct
@@ -132,7 +132,7 @@ class DemoTimer(threading.Thread):
     def __del__(self):
         del self.inputs
 
-    def userQuitted(self):
+    def userLeft(self):
         return self.userQuit
 
     def userWantedToPlay(self):
@@ -147,7 +147,7 @@ class DemoTimer(threading.Thread):
 
         # Wait for the process to quit
         if self.proc.poll() is None:
-            duration = 10 * int(1.0 / refresh) # 10 seconds waiting for process death
+            duration = 10 * int(1.0 / refresh)  # 10 seconds waiting for process death
             Log("Wait for terminate")
             while duration > 0:
                 duration -= 1
@@ -186,9 +186,9 @@ class DemoTimer(threading.Thread):
                     break
                 # Not yet in outscreen?
                 if outScreen is None:
-                    # Process quitted prematurely?
+                    # Process quit prematurely?
                     if self.proc.poll() is not None:
-                        Log("Emulator quitted prematurely")
+                        Log("Emulator quit prematurely")
                         break
                     # Outscreen?
                     if duration < outDuration:
@@ -233,9 +233,9 @@ class DemoManager:
             self.thread.join()
             del self.thread
 
-    def userQuitted(self):
+    def userLeft(self):
         if self.thread is not None:
-            return self.thread.userQuitted()
+            return self.thread.userLeft()
         return False
 
     def userWannaPlay(self):

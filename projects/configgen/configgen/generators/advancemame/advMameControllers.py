@@ -1,38 +1,41 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 from typing import Dict, Tuple
 
 import configgen.recalboxFiles as recalboxFiles
 from configgen.Emulator import Emulator
 from configgen.controllers.controller import InputItem, Controller, ControllerPerPlayer
 
+configFile = recalboxFiles.CONF + '/advancemame/advmame.rc'
+configFileOrigin = recalboxFiles.CONF + '/advancemame/advmame.rc.origin'
+
 advanceMapping: Dict[int, Tuple[str]] = \
 {
-    InputItem.ItemA        : ( 'p{}_button2', ),
-    InputItem.ItemB        : ( 'p{}_button1', 'ui_select' ),
-    InputItem.ItemX        : ( 'p{}_button4', ),
-    InputItem.ItemY        : ( 'p{}_button3', ),
-    InputItem.ItemStart    : ( 'start{}', ),
-    InputItem.ItemSelect   : ( 'coin{}', ),
+    InputItem.ItemA        : ('p{}_button2', ),
+    InputItem.ItemB        : ('p{}_button1', 'ui_select'),
+    InputItem.ItemX        : ('p{}_button4', ),
+    InputItem.ItemY        : ('p{}_button3', ),
+    InputItem.ItemStart    : ('start{}', ),
+    InputItem.ItemSelect   : ('coin{}', ),
     #~ 'hotkey' :        '',
-    InputItem.ItemL1       : ( 'p{}_button5', ),
-    InputItem.ItemR1       : ( 'p{}_button6', ),
-    InputItem.ItemUp       : ( 'p{}_up',    'ui_up' ),
-    InputItem.ItemDown     : ( 'p{}_down',  'ui_down' ),
-    InputItem.ItemLeft     : ( 'p{}_left',  'ui_left' ),
-    InputItem.ItemRight    : ( 'p{}_right', 'ui_right' ),
-    InputItem.ItemJoy1Up   : ( 'p{}_up',    'p{}_doubleleft_up',    'ui_up'    ),
-    InputItem.ItemJoy1Down : ( 'p{}_down',  'p{}_doubleleft_down',  'ui_down'  ),
-    InputItem.ItemJoy1Left : ( 'p{}_left',  'p{}_doubleleft_left',  'ui_left'  ),
-    InputItem.ItemJoy1Right: ( 'p{}_right', 'p{}_doubleleft_right', 'ui_right' ),
-    InputItem.ItemJoy2Up   : ( 'p{}_doubleright_up', ),
-    InputItem.ItemJoy2Down : ( 'p{}_doubleright_down', ),
-    InputItem.ItemJoy2Left : ( 'p{}_doubleright_left', ),
-    InputItem.ItemJoy2Right: ( 'p{}_doubleright_right', ),
-    InputItem.ItemL2       : ( 'p{}_button7', ),
+    InputItem.ItemL1       : ('p{}_button5', ),
+    InputItem.ItemR1       : ('p{}_button6', ),
+    InputItem.ItemUp       : ('p{}_up',    'ui_up'),
+    InputItem.ItemDown     : ('p{}_down',  'ui_down'),
+    InputItem.ItemLeft     : ('p{}_left',  'ui_left'),
+    InputItem.ItemRight    : ('p{}_right', 'ui_right'),
+    InputItem.ItemJoy1Up   : ('p{}_up',    'p{}_doubleleft_up',    'ui_up'),
+    InputItem.ItemJoy1Down : ('p{}_down',  'p{}_doubleleft_down',  'ui_down'),
+    InputItem.ItemJoy1Left : ('p{}_left',  'p{}_doubleleft_left',  'ui_left'),
+    InputItem.ItemJoy1Right: ('p{}_right', 'p{}_doubleleft_right', 'ui_right'),
+    InputItem.ItemJoy2Up   : ('p{}_doubleright_up', ),
+    InputItem.ItemJoy2Down : ('p{}_doubleright_down', ),
+    InputItem.ItemJoy2Left : ('p{}_doubleright_left', ),
+    InputItem.ItemJoy2Right: ('p{}_doubleright_right', ),
+    InputItem.ItemL2       : ('p{}_button7', ),
     #~ 'r2' :            'p{}_button8',
-    InputItem.ItemR2       : ( 'ui_configure', ),
-    InputItem.ItemL3       : ( 'p{}_button9', ),
-    InputItem.ItemR3       : ( 'p{}_button10', )
+    InputItem.ItemR2       : ('ui_configure', ),
+    InputItem.ItemL3       : ('p{}_button9', ),
+    InputItem.ItemR3       : ('p{}_button10', )
 }
 
 advanceCombo: Dict[int, str] =\
@@ -64,14 +67,14 @@ def writeConfig(system: Emulator, controllers: ControllerPerPlayer, args):
         ctrlConfig: Dict[str, str] = getControllerConfig(controller)
         finalConfig: Dict[str, str] = intelligentExtend(finalConfig, ctrlConfig)
 
-    with open(recalboxFiles.advancemameConfig, 'w') as f:
+    with open(configFile, 'w') as f:
         for key in sorted(finalConfig):
             f.write("{} {}\n".format(key, finalConfig[key]))
 
 
 def getDefaultConfig() -> Dict[str, str]:
     # Open the default file
-    with open(recalboxFiles.advancemameConfigOrigin) as f:
+    with open(configFileOrigin) as f:
         # read the values
         content = f.readlines()
 
@@ -124,7 +127,7 @@ def intelligentExtend(sourceDict: Dict[str, str], mergeDict: Dict[str, str]) -> 
         sourceDict = intelligentAppend(sourceDict, index, value)
     return sourceDict
 
-def generateButton(joyIndex: int, inputObject: InputItem) -> str:
+def generateButton(joyIndex: int, inputObject: InputItem) -> str | None:
     #~ http://www.advancemame.it/doc-advmame#8.9.6
     if inputObject.IsButton:
         return "joystick_button[{},{}]".format(joyIndex, inputObject.Id)
@@ -142,6 +145,7 @@ def generateButton(joyIndex: int, inputObject: InputItem) -> str:
             return "joystick_digital[{},1,0,1]".format(joyIndex)
         elif inputObject.IsRight:
             return "joystick_digital[{},1,0,0]".format(joyIndex)
+    return None
 
 
 def generateCombo(joyIndex: int, inputObject: InputItem, hkInputObject: InputItem) -> str:

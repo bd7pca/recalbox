@@ -1,5 +1,4 @@
-#!/usr/bin/python
-import inspect
+#!/usr/bin/env python3
 import os
 
 

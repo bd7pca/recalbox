@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 from __future__ import annotations
 from typing import Dict, List, Any
 
@@ -53,7 +54,7 @@ class Parser:
     def Parse(self) -> Namespace:
         import sys
         args: List[str] = sys.argv  # raw argument list
-        result: Dict[str, Any] = {} # result dictionnary
+        result: Dict[str, Any] = {}  # result dictionary
 
         # Parse
         index: int = 1
@@ -62,7 +63,7 @@ class Parser:
             cmd: str = args[index]
             if cmd[0] == '-': cmd = cmd[1:]
             index += 1
-            if not cmd in self.__commands:
+            if cmd not in self.__commands:
                 if cmd in self.__processed: self.__Error("Command '{}' found twice.".format(cmd))
                 else:                       self.__Error("Unknown command '{}'".format(cmd))
             command: ParserCommand = self.__commands[cmd]
@@ -98,7 +99,7 @@ class Parser:
         return namespace
 
     def __Error(self, error: str):
-        print("Error: " +error)
+        print("Error: " + error)
         self.__Help()
         exit(-1)
 

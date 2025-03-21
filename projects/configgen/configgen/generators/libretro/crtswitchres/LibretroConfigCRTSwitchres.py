@@ -1,4 +1,4 @@
-import subprocess
+#!/usr/bin/env python3
 import typing
 import pathlib
 
@@ -14,7 +14,8 @@ import configgen.recalboxFiles as recalboxFiles
 
 class LibretroConfigCRTSwitchres:
 
-    def manage_scanlines(self, system: Emulator, config: typing.Dict[str, str]):
+    @staticmethod
+    def manage_scanlines(system: Emulator, config: typing.Dict[str, str]):
         if system.CRTScanlines != CRTScanlines.NONE:
             if (system.CRTScreenType == CRTScreenType.kHz31 and (system.CRTResolutionType == CRTResolutionType.Force480 or system.CRTResolutionType == CRTResolutionType.Auto)) \
                     or (system.CRTScreenType == CRTScreenType.kHzTriFreq or system.CRTScreenType == CRTScreenType.kHzMulti1531) and system.CRTResolutionType == CRTResolutionType.Force480:
@@ -24,11 +25,14 @@ class LibretroConfigCRTSwitchres:
                     config.update({"video_shader_dir": '"/recalbox/share/shaders/"'})
                     config.update({"video_shader": 'rrgbd-scanlines-{}.glslp'.format(system.CRTScanlines)})
 
-    def manage_lightgun_luminosity(self, system: Emulator, config:typing.Dict[str, str]):
-        if system.CRTScreenType != CRTScreenType.kHz31 and system.LighgunLuminosity > 0:
+    @staticmethod
+    def manage_lightgun_luminosity(system: Emulator, config: typing.Dict[str, str]):
+        if system.CRTScreenType != CRTScreenType.kHz31 and system.LightgunLuminosity > 0:
             config.update({"video_driver": '"gl"'})
             config.update({"video_shader_enable": '"true"'})
             config.update({"video_shader_dir": '"/recalbox/share/shaders/"'})
+            config.update({"video_shader": 'lightguns-lumi-{}.glslp'.format(system.LightgunLuminosity)})
+
             config.update({"video_shader": 'lightguns-lumi-{}.glslp'.format(system.LighgunLuminosity)})
 
     def create_switchres_ini(self, system: Emulator, config:typing.Dict[str, str], switchres_config: typing.Dict[str, str]):
@@ -38,6 +42,8 @@ class LibretroConfigCRTSwitchres:
                 ini_switchres.write("{}     {}\n".format(key, item))
 
     def createConfigFor(self, system: Emulator, rom: str) -> (typing.Dict[str, any], typing.Dict[str, any], [any], [any]):
+        # Argument rom is not used here but given from 55 tests, keeping it here
+        # Adding "noqa" to avoid PyCharm to mark romName as not used
         config: typing.Dict[str, any] = {"aspect_ratio_index": "22",
                                          "video_aspect_ratio_auto": 'true',
                                          "crt_switch_timings_pal": "",

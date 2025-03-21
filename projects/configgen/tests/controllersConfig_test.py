@@ -1,5 +1,4 @@
-#!/usr/bin/env python
-import os
+#!/usr/bin/env python3
 import unittest
 import configgen.controllers.controller as controllersConfig
 from configgen.controllers.inputItem import InputItem

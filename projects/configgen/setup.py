@@ -1,6 +1,6 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 
-from distutils.core import setup
+from setuptools import setup
 setup(name='recalbox-configgen',
       version='1.0',
       py_modules=['configgen'],

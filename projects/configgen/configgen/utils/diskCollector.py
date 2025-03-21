@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 from typing import List
 
 
@@ -72,7 +73,7 @@ class DiskCollector:
         return glob.glob(diskPattern)
 
     @staticmethod
-    def scanDisk(rom: str) -> (bool, int, str, str):
+    def scanDisk(rom: str) -> tuple[bool, int, str, str]:
         try:
             romlower = rom.lower().replace('[', '(').replace(']', ')')
             start = romlower.find('(disk ')

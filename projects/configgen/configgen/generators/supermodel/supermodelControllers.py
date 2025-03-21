@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 from typing import Dict
 
 from configgen.controllers.controller import Controller, InputItem
@@ -359,8 +359,6 @@ def generateControllerConfig(self, playersControllers: ControllerPerPlayer):
         else:
             return ''
 
-        raise TypeError
-
     # Load Configuration
     from configgen.settings.iniSettings import IniSettings
     supermodelControllersSettings = IniSettings(controlsFile, True)
@@ -370,7 +368,7 @@ def generateControllerConfig(self, playersControllers: ControllerPerPlayer):
     supermodelSettings.loadFile(True)
 
     # Set default configuration
-    # set emulated Net options desactived on default doesn't work on linux at the moment
+    # set emulated Net options disabled on default doesn't work on linux at the moment
     # Network board - experimental build for win32 only
     supermodelControllersSettings.setString(self.SECTION_GLOBAL, "AddressOut", '"127.0.0.1"') \
                                  .setInt(self.SECTION_GLOBAL, "Network", 0) \
@@ -507,9 +505,9 @@ def generateControllerConfig(self, playersControllers: ControllerPerPlayer):
                 supermodelControllersSettings.setString(self.SECTION_GLOBAL, x, '"{}_{}"'.format(padIndex, getConfigValueJ2(inp)))
 
         if pad.PlayerIndex == 2 and is_guncon:
-            padIndexj1 = 'JOY{}'.format(pad.SdlIndex + 1)
+            padIndexJ1 = 'JOY{}'.format(pad.SdlIndex + 1)
             for x in GUNCON_JOY:
-                supermodelControllersSettings.setString(self.SECTION_GLOBAL, x, '"{}_{},{}_{}"'.format(padIndexj1, GUNCON_JOY[x], padIndex, GUNCON_JOY[x]))
+                supermodelControllersSettings.setString(self.SECTION_GLOBAL, x, '"{}_{},{}_{}"'.format(padIndexJ1, GUNCON_JOY[x], padIndex, GUNCON_JOY[x]))
 
         if pad.PlayerIndex == 2 and is_jamma:
             for x in JAMMA_CONTROL_P2:

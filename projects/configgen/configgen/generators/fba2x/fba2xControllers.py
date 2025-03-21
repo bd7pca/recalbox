@@ -1,6 +1,5 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 from typing import Dict
-
 from configgen.controllers.inputItem import InputItem
 from configgen.controllers.controller import Controller, ControllerPerPlayer
 from configgen.settings.iniSettings import IniSettings
@@ -55,7 +54,7 @@ def generateControllerConfig(player: int, controller: Controller, special6: bool
     if controller.HasStart : config['START_{}'.format(player)] = controller.Start.Id
     if controller.HasSelect: config['SELECT_{}'.format(player)] = controller.Select.Id
 
-    # Hotcket & quit for player 1
+    # Hotkey & quit for player 1
     if player == 1:
         if controller.HasHotkey: config['HOTKEY'] = controller.Hotkey.Id
         if controller.HasStart : config['QUIT'] = controller.Start.Id

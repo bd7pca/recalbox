@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 from __future__ import annotations
 from typing import Dict, List, Optional, ValuesView
 
@@ -13,7 +13,9 @@ esInputs = recalboxFiles.esInputs
 
 
 def getControllerIndex(node_path: str) -> int:
-    '''return the position of the named joystick, the retroarch way'''
+    """
+    Return the position of the named joystick, the retroarch way
+    """
     try:
         context = pyudev.Context()
     except Exception as e:
@@ -38,11 +40,11 @@ class Controller:
         self.__type: str = typeName
         self.__deviceName: str = deviceName
         self.__guid: str = guid
-        self.__sdlIndex: int = sdlIndex       # SDL index - starting from 0
-        self.__udevIndex: int = udevIndex     # udev index - starting from 0
-        self.__playerIndex: int = playerIndex # Player index - starting from 1
-        self.__naturalIndex: int = 0          # Natural index - starting from 0
-        self.__devicePath:str = devicePath
+        self.__sdlIndex: int = sdlIndex        # SDL index - starting from 0
+        self.__udevIndex: int = udevIndex      # udev index - starting from 0
+        self.__playerIndex: int = playerIndex  # Player index - starting from 1
+        self.__naturalIndex: int = 0           # Natural index - starting from 0
+        self.__devicePath: str = devicePath
         self.__axesCount: int = axesCount
         self.__hatsCount: int = hatsCount
         self.__buttonsCount: int = buttonCount
@@ -221,21 +223,21 @@ class Controller:
     def HasKey(self, item: int) -> bool: return item in self.__inputCapabilities[libevdev.EV_KEY.value]
 
     OppositeHat: Dict[int, int] = {
-         1 :  4,
-         2 :  8,
-         3 : 12,
-         4 :  1,
-         5 :  0, # Not possible
-         6 :  9,
-         7 :  0, # Not possible
-         8 :  2,
-         9 :  6,
-        10 :  0, # Not possible
-        11 :  0, # Not possible
-        12 :  3,
-        13 :  0, # Not possible
-        14 :  0, # Not possible
-        15 :  0, # Not possible
+         1  :  4,
+         2  :  8,
+         3  : 12,
+         4  :  1,
+         5  :  0,  # Not possible
+         6  :  9,
+         7  :  0,  # Not possible
+         8  :  2,
+         9  :  6,
+         10 :  0,  # Not possible
+         11 :  0,  # Not possible
+         12 :  3,
+         13 :  0,  # Not possible
+         14 :  0,  # Not possible
+         15 :  0,  # Not possible
     }
 
     def generateSDLGameDBLine(self, platform: bool = True):
@@ -313,9 +315,9 @@ class Controller:
     @staticmethod
     def __CompositeIdentifierFrom(guid: str, axeCount: int, hatCount: int, buttonCount: int) -> str:
         return "{}-{}:{}:{}".format(guid,
-                                       str(axeCount) if axeCount >= 0 else '*',
-                                       str(hatCount) if hatCount >= 0 else '*',
-                                       str(buttonCount) if buttonCount >= 0 else '*')
+                                    str(axeCount) if axeCount >= 0 else '*',
+                                    str(hatCount) if hatCount >= 0 else '*',
+                                    str(buttonCount) if buttonCount >= 0 else '*')
 
     def __CompositeIdentifier(self) -> str:
         return "{}-{}:{}:{}".format(self.__guid, self.__axesCount, self.__hatsCount, self.__buttonsCount)
@@ -329,7 +331,7 @@ class Controller:
                              InputItem.ItemJoy2Up, InputItem.ItemJoy2Left)
 
     @staticmethod
-    def __CreateOpposite(item: InputItem) -> (int, InputItem):
+    def __CreateOpposite(item: InputItem) -> tuple[int, InputItem]:
         opposites: Dict[int, int] = \
         {
             InputItem.ItemJoy1Up  : InputItem.ItemJoy1Down ,
@@ -374,11 +376,21 @@ class Controller:
                 itemId    = inp.get("id"   , None)
                 itemValue = inp.get("value", None)
                 itemCode  = inp.get("code" , None)
-                if itemName  is None: print("[Controller] Missing name in pad definition");  continue;
-                if itemType  is None: print("[Controller] Missing type in pad definition");  continue;
-                if itemId    is None: print("[Controller] Missing id in pad definition");    continue;
-                if itemValue is None: print("[Controller] Missing value in pad definition"); continue;
-                if itemCode  is None: print("[Controller] Missing code in pad definition");  continue;
+                if itemName is None:
+                    print("[Controller] Missing name in pad definition")
+                    continue
+                if itemType is None:
+                    print("[Controller] Missing type in pad definition")
+                    continue
+                if itemId is None:
+                    print("[Controller] Missing id in pad definition")
+                    continue
+                if itemValue is None:
+                    print("[Controller] Missing value in pad definition")
+                    continue
+                if itemCode is None:
+                    print("[Controller] Missing code in pad definition")
+                    continue
 
                 # Store input item
                 inputItem = InputItem(itemName, itemType, int(itemId), int(itemValue), int(itemCode))
@@ -423,7 +435,7 @@ class Controller:
             nbaxes: int    = Controller.__LoadIntFromKwargs('p{}nbaxes'.format(i), -1, **kwargs)
             dev: str       = Controller.__LoadStrFromKwargs('p{}devicepath'.format(i), "missing-device", **kwargs)
             guid: str      = Controller.__LoadStrFromKwargs('p{}guid'.format(i), "missing-guid", **kwargs)
-            name: str      = Controller.__LoadStrFromKwargs('p{}name'.format(i), "missong-name", **kwargs)
+            name: str      = Controller.__LoadStrFromKwargs('p{}name'.format(i), "missing-name", **kwargs)
             index: int     = Controller.__LoadIntFromKwargs('p{}index'.format(i), -1, **kwargs)
 
             udevIndex = getControllerIndex(dev)
@@ -502,7 +514,7 @@ class Controller:
         return None
 
     @staticmethod
-    def GenerateSDLGameDatabase(controllers, outputFile ="/tmp/gamecontrollerdb.txt"):
+    def GenerateSDLGameDatabase(controllers, outputFile="/tmp/gamecontrollerdb.txt"):
         finalData = ["# Recalbox controller list"]
         for idx, controller in controllers.items(): finalData.append(controller.generateSDLGameDBLine())
         with open(outputFile, "w") as text_file: text_file.write("\n".join(finalData))
@@ -523,6 +535,7 @@ class Controller:
         except Exception as e:
             print(e)
         return capabilities
+
 
 # Type def for convenience
 ControllerCollection = Dict[str, Controller]

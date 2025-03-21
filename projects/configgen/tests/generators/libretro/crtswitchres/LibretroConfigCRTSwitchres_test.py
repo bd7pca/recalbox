@@ -1,5 +1,4 @@
-from unittest.mock import patch, PropertyMock
-
+#!/usr/bin/env python3
 import pytest
 from configgen.Emulator import Emulator, ExtraArguments
 from configgen.crt.RGBDual2 import RGBDual2
@@ -7,7 +6,6 @@ from configgen.crtswitchres.CRTTypes import RetroarchScreenTypeIndex
 from configgen.generators.libretro.crtswitchres.LibretroConfigCRTSwitchres import LibretroConfigCRTSwitchres
 from configgen.settings.keyValueSettings import keyValueSettings
 from tests.Givens import givenThoseFiles
-
 
 @pytest.fixture(autouse=True)
 def before(mocker):
@@ -32,8 +30,6 @@ def configureForCrt(emulator: Emulator, crtvideostandard="auto", crtresolutionty
                        recalCrtConf)
     emulator.WideScreenMode = widescreen
     return emulator
-
-
 
 def test_given_15khz_on_dual_should_enable_retroarch_switchres():
     emulator = configureForCrt(
@@ -79,7 +75,7 @@ def test_given_rpi4_should_not_disable_interlaced(mocker):
     assert config_lines["crt_switch_resolution_super"] == "0"
     assert config_lines["crt_switch_resolution_no_interlaced"] == 0
 
-def test_given_tate_game_on_rotated_screen_should_rotate(mocker):
+def test_given_tate_game_on_rotated_screen_should_rotate():
     emulator = configureForCrt(
         Emulator(name='fbneo', videoMode='1920x1080', ratio='auto', emulator='libretro', core='fbneo'),
         rotation= 3, verticalgame=True)
@@ -87,7 +83,7 @@ def test_given_tate_game_on_rotated_screen_should_rotate(mocker):
 
     assert config_lines["video_rotation"] == 3
 
-def test_given_tate_game_on_yoko_screen_should_not_rotate(mocker):
+def test_given_tate_game_on_yoko_screen_should_not_rotate():
     emulator = configureForCrt(
         Emulator(name='fbneo', videoMode='1920x1080', ratio='auto', emulator='libretro', core='fbneo'),
         rotation=0, verticalgame=True)
@@ -95,7 +91,7 @@ def test_given_tate_game_on_yoko_screen_should_not_rotate(mocker):
 
     assert config_lines["video_rotation"] == 0
 
-def test_given_yoko_game_on_tate_screen_should_rotate(mocker):
+def test_given_yoko_game_on_tate_screen_should_rotate():
     emulator = configureForCrt(
         Emulator(name='fbneo', videoMode='1920x1080', ratio='auto', emulator='libretro', core='fbneo'),
         rotation=3, verticalgame=False)
@@ -104,7 +100,7 @@ def test_given_yoko_game_on_tate_screen_should_rotate(mocker):
     assert config_lines["video_rotation"] == 3
 
 
-def test_given_kHz15_screen_and_auto_resolution_then_configure_switchres(mocker):
+def test_given_kHz15_screen_and_auto_resolution_then_configure_switchres():
     emulator = configureForCrt(
         Emulator(name='fbneo', videoMode='1920x1080', ratio='auto', emulator='libretro', core='fbneo'),
         crtscreentype="kHz15", crtresolutiontype="auto", crtsuperrez="1920")
@@ -114,7 +110,7 @@ def test_given_kHz15_screen_and_auto_resolution_then_configure_switchres(mocker)
     assert config_lines["crt_switch_resolution_super"] == "1920"
     assert config_lines["crt_switch_resolution_no_interlaced"] == 0
 
-def test_given_kHz31_screen_and_auto_resolution_then_configure_switchres(mocker):
+def test_given_kHz31_screen_and_auto_resolution_then_configure_switchres():
     emulator = configureForCrt(
         Emulator(name='fbneo', videoMode='1920x1080', ratio='auto', emulator='libretro', core='fbneo'),
         crtscreentype="kHz31", crtresolutiontype="auto", crtsuperrez="1920")
@@ -124,7 +120,7 @@ def test_given_kHz31_screen_and_auto_resolution_then_configure_switchres(mocker)
     assert config_lines["crt_switch_resolution_super"] == "1920"
     assert config_lines["crt_switch_resolution_no_interlaced"] == 0
 
-def test_given_kHz31_screen_and_doublefreq_resolution_then_configure_switchres(mocker):
+def test_given_kHz31_screen_and_doublefreq_resolution_then_configure_switchres():
     emulator = configureForCrt(
         Emulator(name='fbneo', videoMode='1920x1080', ratio='auto', emulator='libretro', core='fbneo'),
         crtscreentype="kHz31", crtresolutiontype="doublefreq")
@@ -133,8 +129,7 @@ def test_given_kHz31_screen_and_doublefreq_resolution_then_configure_switchres(m
     assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHz31at120.value
     assert config_lines["video_black_frame_insertion"] == '"1"'
 
-
-def test_given_kHz31_yoko_screen_and_yoko_game_480p_and_scanlines_then_configure_scanlines(mocker):
+def test_given_kHz31_yoko_screen_and_yoko_game_480p_and_scanlines_then_configure_scanlines():
     emulator = configureForCrt(
         Emulator(name='fbneo', videoMode='1920x1080', ratio='auto', emulator='libretro', core='fbneo'),
         crtscreentype="kHz31", crtresolutiontype="480", crtscanlines="heavy")
@@ -145,7 +140,7 @@ def test_given_kHz31_yoko_screen_and_yoko_game_480p_and_scanlines_then_configure
     assert config_lines["video_shader_dir"] == '"/recalbox/share/shaders/"'
     assert config_lines["video_shader"] == 'rrgbd-scanlines-heavy.glslp'
 
-def test_given_kHz31_tate_screen_and_yoko_game_480p_and_scanlines_then_skip_scanlines(mocker):
+def test_given_kHz31_tate_screen_and_yoko_game_480p_and_scanlines_then_skip_scanlines():
     emulator = configureForCrt(
         Emulator(name='fbneo', videoMode='1920x1080', ratio='auto', emulator='libretro', core='fbneo'),
         crtscreentype="kHz31", crtresolutiontype="480", crtscanlines="heavy", verticalgame=False, rotation=3)
@@ -154,7 +149,7 @@ def test_given_kHz31_tate_screen_and_yoko_game_480p_and_scanlines_then_skip_scan
     assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHz31.value
     assert config_lines["video_shader_enable"] == '"false"'
 
-def test_given_kHz31_yoko_screen_and_tate_game_480p_and_scanlines_then_skip_scanlines(mocker):
+def test_given_kHz31_yoko_screen_and_tate_game_480p_and_scanlines_then_skip_scanlines():
     emulator = configureForCrt(
         Emulator(name='fbneo', videoMode='1920x1080', ratio='auto', emulator='libretro', core='fbneo'),
         crtscreentype="kHz31", crtresolutiontype="480", crtscanlines="heavy", verticalgame=True, rotation=0)
@@ -163,7 +158,7 @@ def test_given_kHz31_yoko_screen_and_tate_game_480p_and_scanlines_then_skip_scan
     assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHz31.value
     assert config_lines["video_shader_enable"] == '"false"'
 
-def test_given_kHz15_and_scanlines_then_skip_scanlines(mocker):
+def test_given_kHz15_and_scanlines_then_skip_scanlines():
     emulator = configureForCrt(
         Emulator(name='fbneo', videoMode='1920x1080', ratio='auto', emulator='libretro', core='fbneo'),
         crtscreentype="kHz15", crtresolutiontype="auto", crtscanlines="heavy")
@@ -172,7 +167,7 @@ def test_given_kHz15_and_scanlines_then_skip_scanlines(mocker):
     assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHz15.value
     assert config_lines["video_shader_enable"] == '"false"'
 
-def test_given_multi1531_and_auto_res_then_use_auto(mocker):
+def test_given_multi1531_and_auto_res_then_use_auto():
     emulator = configureForCrt(
         Emulator(name='fbneo', videoMode='1920x1080', ratio='auto', emulator='libretro', core='fbneo'),
         crtscreentype="kHzMulti1531", crtresolutiontype="auto", crtscanlines="heavy")
@@ -180,7 +175,7 @@ def test_given_multi1531_and_auto_res_then_use_auto(mocker):
 
     assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHz15.value
 
-def test_given_multi1531_and_480p_res_then_use_480p(mocker):
+def test_given_multi1531_and_480p_res_then_use_480p():
     emulator = configureForCrt(
         Emulator(name='fbneo', videoMode='1920x1080', ratio='auto', emulator='libretro', core='fbneo'),
         crtscreentype="kHzMulti1531", crtresolutiontype="480", crtscanlines="heavy")
@@ -188,7 +183,7 @@ def test_given_multi1531_and_480p_res_then_use_480p(mocker):
 
     assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHz31.value
 
-def test_given_multi1525_and_auto_res_then_use_auto(mocker):
+def test_given_multi1525_and_auto_res_then_use_auto():
     emulator = configureForCrt(
         Emulator(name='fbneo', videoMode='1920x1080', ratio='auto', emulator='libretro', core='fbneo'),
         crtscreentype="kHzMulti1525", crtresolutiontype="auto", crtscanlines="heavy")
@@ -196,7 +191,7 @@ def test_given_multi1525_and_auto_res_then_use_auto(mocker):
 
     assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHz15.value
 
-def test_given_multi1525_and_240p_res_then_use_240p(mocker):
+def test_given_multi1525_and_240p_res_then_use_240p():
     emulator = configureForCrt(
         Emulator(name='fbneo', videoMode='1920x1080', ratio='auto', emulator='libretro', core='fbneo'),
         crtscreentype="kHzMulti1525", crtresolutiontype="240", crtscanlines="heavy")
@@ -204,7 +199,7 @@ def test_given_multi1525_and_240p_res_then_use_240p(mocker):
 
     assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHz15ForcedProgressive.value
 
-def test_given_trisync_and_auto_res_then_use_auto(mocker):
+def test_given_trisync_and_auto_res_then_use_auto():
     emulator = configureForCrt(
         Emulator(name='fbneo', videoMode='1920x1080', ratio='auto', emulator='libretro', core='fbneo'),
         crtscreentype="kHzTriFreq", crtresolutiontype="auto", crtscanlines="heavy")
@@ -212,7 +207,7 @@ def test_given_trisync_and_auto_res_then_use_auto(mocker):
 
     assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHz15.value
 
-def test_given_trisync_and_240p_res_then_use_240p(mocker):
+def test_given_trisync_and_240p_res_then_use_240p():
     emulator = configureForCrt(
         Emulator(name='fbneo', videoMode='1920x1080', ratio='auto', emulator='libretro', core='fbneo'),
         crtscreentype="kHzTriFreq", crtresolutiontype="240", crtscanlines="heavy")
@@ -220,7 +215,7 @@ def test_given_trisync_and_240p_res_then_use_240p(mocker):
 
     assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHz15ForcedProgressive.value
 
-def test_given_trisync_and_480p_res_then_use_480p(mocker):
+def test_given_trisync_and_480p_res_then_use_480p():
     emulator = configureForCrt(
         Emulator(name='fbneo', videoMode='1920x1080', ratio='auto', emulator='libretro', core='fbneo'),
         crtscreentype="kHzTriFreq", crtresolutiontype="480", crtscanlines="heavy")
@@ -228,7 +223,7 @@ def test_given_trisync_and_480p_res_then_use_480p(mocker):
 
     assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHz31.value
 
-def test_given_trisync_and_force480p_res_then_use_scanlines(mocker):
+def test_given_trisync_and_force480p_res_then_use_scanlines():
     emulator = configureForCrt(
         Emulator(name='fbneo', videoMode='1920x1080', ratio='auto', emulator='libretro', core='fbneo'),
         crtscreentype="kHzTriFreq", crtresolutiontype="480", crtscanlines="heavy")
@@ -238,7 +233,6 @@ def test_given_trisync_and_force480p_res_then_use_scanlines(mocker):
     assert config_lines["video_shader_enable"] == '"true"'
     assert config_lines["video_shader_dir"] == '"/recalbox/share/shaders/"'
     assert config_lines["video_shader"] == 'rrgbd-scanlines-heavy.glslp'
-
 
 # Force 50Hz
 def test_given_rrgb2_forced_50hz_then_should_choose_pal_mode_on_rgb():
@@ -268,7 +262,6 @@ def test_given_forced_video_standard_should_force_snes9x_core_region():
     assert core_config["snes9x_region"] == '"pal"'
 
 # Missing tests about each video standard, the code has been copied from old crt system, so it was tested
-
 def test_given_jap_region_should_force_genesisplusgx_core_region():
     emulator = configureForCrt(
         Emulator(name='megadrive', videoMode='1920x1080', ratio='auto', emulator='libretro', core='genesisplusgx'),
@@ -384,7 +377,6 @@ def test_given_rrgb2_and_widescreen_and_composite_then_set_ratio_to_43_and_video
     assert pre == [RGBDual2.setRatioWide, RGBDual2.setVideoComposite]
     assert post == [RGBDual2.setRatioDefault, RGBDual2.setVideoDefault]
 
-
 # Force 50Hz
 def test_given_rrgb2_forced_50hz_then_should_choose_pal_mode_on_composite():
     emulator = configureForCrt(
@@ -399,7 +391,6 @@ def test_given_rrgb2_forced_50hz_then_should_choose_pal_mode_on_composite():
     assert config_lines["video_scale_integer"] == '"true"'
     assert config_lines["aspect_ratio_index"] == '"20"'
     assert config_lines["video_aspect_ratio"] == '"2.83"'
-
 
 # force 240p mode with 240 lines (and not 256 lines)
 def test_given_480p_game_then_should_choose_240p_mode():
@@ -422,7 +413,7 @@ def test_given_rpi5_and_rgb_dual_2_proto1_should_disable_interlaced_on_rgb(mocke
     assert config_lines["crt_switch_resolution_super"] == "0"
     assert config_lines["crt_switch_resolution_no_interlaced"] == 1
 
-def test_given_composite_and_hd_selected_should_use_composite_interlaced(mocker):
+def test_given_composite_and_hd_selected_should_use_composite_interlaced():
     emulator = configureForCrt(
         Emulator(name='snes', videoMode='1920x1080', ratio='auto', emulator='libretro', core='snes9x'),
         crtresolutiontype="480", crtscreentype="kHz15", crtadaptor="recalboxrgbdual2", crtsuperrez="0",
@@ -435,7 +426,6 @@ def test_given_composite_and_hd_selected_should_use_composite_interlaced(mocker)
     assert config_lines["video_scale_integer"] == '"true"'
     assert config_lines["video_vsync"] == '"false"'
 
-
 def test_given_rpi5_and_rgbjamma2_should_not_disable_interlaced_on_rgb(mocker):
     givenThoseFiles(mocker, {"/sys/firmware/devicetree/base/recalboxrgbjamma/recalbox-rgb-jamma-2": ""})
     emulator = configureForCrt(
@@ -446,8 +436,7 @@ def test_given_rpi5_and_rgbjamma2_should_not_disable_interlaced_on_rgb(mocker):
     assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHz15Jamma.value
     assert config_lines["crt_switch_resolution_no_interlaced"] == 0
 
-
-def test_given_rpi5_and_rrgbd2_and_disable_interlace_should_disable_interlaced_on_rgb(mocker):
+def test_given_rpi5_and_rrgbd2_and_disable_interlace_should_disable_interlaced_on_rgb():
     emulator = configureForCrt(
         Emulator(name='dreamcast', videoMode='1920x1080', ratio='auto', emulator='libretro', core='flycast'),
         crtresolutiontype="auto", crtscreentype="kHz15", crtadaptor="recalboxrgbdual2", crtsuperrez="0", avoid_interlaced=True)
@@ -456,7 +445,7 @@ def test_given_rpi5_and_rrgbd2_and_disable_interlace_should_disable_interlaced_o
     assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHz15.value
     assert config_lines["crt_switch_resolution_no_interlaced"] == 1
 
-def test_given_rpi5_and_rrgbd2_and_disable_interlace_on_tate_should_disable_interlaced_on_tate(mocker):
+def test_given_rpi5_and_rrgbd2_and_disable_interlace_on_tate_should_disable_interlaced_on_tate():
     emulator = configureForCrt(
         Emulator(name='dreamcast', videoMode='1920x1080', ratio='auto', emulator='libretro', core='flycast'),
         crtresolutiontype="auto", crtscreentype="kHz15", crtadaptor="recalboxrgbdual2", crtsuperrez="0",
@@ -467,11 +456,29 @@ def test_given_rpi5_and_rrgbd2_and_disable_interlace_on_tate_should_disable_inte
     assert config_lines["crt_switch_resolution_no_interlaced"] == 1
     assert config_lines["video_smooth"] == '"true"'
 
+def test_given_rpi5_and_rrgbd2_and_disable_interlace_on_handheld_should_disable_interlaced_on_handhelds():
+    emulator = configureForCrt(
+        Emulator(name='gb', videoMode='1920x1080', ratio='auto', emulator='libretro', core='gambatte'),
+        crtresolutiontype="auto", crtscreentype="kHz15", crtadaptor="recalboxrgbdual2", crtsuperrez="0",
+        avoid_interlaced_on_tate_and_handhelds=True)
+    config_lines, core_config, pre, post = LibretroConfigCRTSwitchres().createConfigFor(emulator, "Mario.gb")
 
+    assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHz15.value
+    assert config_lines["crt_switch_resolution_no_interlaced"] == 1
+    assert config_lines["video_smooth"] == '"true"'
 
+def test_given_rpi5_and_rrgbd2_and_disable_interlace_on_handheld_should_not_enable_smooth_on_31khz():
+    emulator = configureForCrt(
+        Emulator(name='gb', videoMode='1920x1080', ratio='auto', emulator='libretro', core='gambatte'),
+        crtresolutiontype="auto", crtscreentype="kHz31", crtadaptor="recalboxrgbdual2", crtsuperrez="0",
+        avoid_interlaced_on_tate_and_handhelds=True)
+    config_lines, core_config, pre, post = LibretroConfigCRTSwitchres().createConfigFor(emulator, "Mario.gb")
 
+    assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHz31.value
+    assert config_lines["crt_switch_resolution_no_interlaced"] == 0
+    assert config_lines["video_smooth"] == '"false"'
 
-def test_given_rpi5_and_rrgbd2_and_disable_interlace_on_tate_should_not_disable_interlaced_on_yoko_game(mocker):
+def test_given_rpi5_and_rrgbd2_and_disable_interlace_on_tate_should_not_disable_interlaced_on_yoko_game():
     emulator = configureForCrt(
         Emulator(name='dreamcast', videoMode='1920x1080', ratio='auto', emulator='libretro', core='flycast'),
         crtresolutiontype="auto", crtscreentype="kHz15", crtadaptor="recalboxrgbdual2", crtsuperrez="0", avoid_interlaced_on_tate_and_handhelds=True)
@@ -496,6 +503,13 @@ def test_given_crt_should_disable_threaded_video():
 
     assert config_lines["video_threaded"] == '"false"'
 
+def test_given_handhelds_on_15khz_should_disable_vsync():
+    emulator = configureForCrt(
+        Emulator(name='gb', videoMode='1920x1080', ratio='auto', emulator='libretro', core='gambatte'),
+        crtresolutiontype="auto", crtscreentype="kHz15", crtadaptor="recalboxrgbdual2", crtsuperrez="0")
+    config_lines, core_config, pre, post = LibretroConfigCRTSwitchres().createConfigFor(emulator, "SML.gb")
+
+    assert config_lines["video_vsync"] == '"false"'
 
 def test_given_240_on_kHzMulti1531_should_force15khz_with_no_interlaced():
     emulator = configureForCrt(
@@ -504,7 +518,6 @@ def test_given_240_on_kHzMulti1531_should_force15khz_with_no_interlaced():
     config_lines, core_config, pre, post = LibretroConfigCRTSwitchres().createConfigFor(emulator, "Sonic.chd")
 
     assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHz15ForcedProgressive.value
-
 
 def test_given_480i_on_kHzMulti1531_should_force15khz_with_interlaced():
     emulator = configureForCrt(

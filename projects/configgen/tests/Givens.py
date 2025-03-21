@@ -1,5 +1,5 @@
+#!/usr/bin/env python3
 import builtins
-from pathlib import Path
 from typing import Dict
 from unittest.mock import mock_open
 

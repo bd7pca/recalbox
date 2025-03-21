@@ -1,7 +1,6 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 from typing import Dict, List
 
-from configgen import recalboxFiles
 from configgen.Emulator import Emulator
 from configgen.controllers.JammaLayout import JammaLayout
 from configgen.controllers.controller import Controller, InputItem, ControllerPerPlayer
@@ -29,7 +28,7 @@ class LibretroControllers:
         InputItem.ItemJoy2Left: 'r_x'
     }
 
-# The tate mode on a handheld makes joy 2 the first joystick
+    # The tate mode on a handheld makes joy 2 the first joystick
     retroarchjoysticksTate: Dict[int, str] = \
     {
         InputItem.ItemJoy2Left  : 'l_y',
@@ -210,15 +209,15 @@ class LibretroControllers:
     # Not a list but a dict to start from 1 as controllers
     CORE_TO_PLAYER_DEVICE: Dict[int, Dict[str, int]] = {
         1: {
-            'cap32': 513,
-            '81': 257,
-            'fuse': 513,
+            'cap32'   : 513,
+            '81'      : 257,
+            'fuse'    : 513,
             'atari800': 513
         },
         2: {
-            'fuse': 513,
+            'fuse'    : 513,
             'atari800': 513,
-            '81': 259,
+            '81'      : 259,
         },
         3: {
             'fuse': 259,
@@ -235,7 +234,7 @@ class LibretroControllers:
     ]
 
     # Fill controllers configuration
-    def fillControllersConfiguration(self) -> (keyValueSettings, keyValueSettings):
+    def fillControllersConfiguration(self) -> tuple[keyValueSettings, keyValueSettings]:
         inputDriver: str = self.recalboxOptions.getString("global.inputdriver", self.recalboxOptions.getString(self.system.Name + ".inputdriver", 'auto'))
 
         # Cleanup all
@@ -319,7 +318,7 @@ class LibretroControllers:
         return 'standard'
 
     # Returns the value to write in retroarch config file, depending on the type
-    def getConfigValue(self, controller_id: int, inp: InputItem) -> str:
+    def getConfigValue(self, controller_id: int, inp: InputItem) -> str | int:
         if inp.IsButton or inp.IsKey:
             if controller_id not in self.button_mapping or inp.Code not in self.button_mapping[controller_id]:
                 print(f"warning: wrong controller_id ({controller_id}) or inp.Code ({inp.Code})")
@@ -397,7 +396,7 @@ class LibretroControllers:
             if specials == "nomenu":
                 specialMap = self.retroarchspecialsnomenu
             elif specials == "default":
-                    specialMap = self.jammaspecials if is_jamma else self.retroarchspecials
+                specialMap = self.jammaspecials if is_jamma else self.retroarchspecials
             for item in specialMap:
                 if controller.HasInput(item):
                     value: str = specialMap[item]
@@ -440,7 +439,7 @@ class LibretroControllers:
         remapConfig.setString("input_remap_port_p{}".format(playerIndex), '"{}"'.format(playerIndex-1))
 
         if is_jamma:
-            remapConfig.setString("input_libretro_device_p{}".format(playerIndex), system.JammaLayoutP2.toRetroarchDeviceType(system.Name) if playerIndex == 2 else system.JammaLayoutP1.toRetroarchDeviceType(system.Name) )
+            remapConfig.setString("input_libretro_device_p{}".format(playerIndex), system.JammaLayoutP2.toRetroarchDeviceType(system.Name) if playerIndex == 2 else system.JammaLayoutP1.toRetroarchDeviceType(system.Name))
         else:
             if playerIndex in self.CORE_TO_PLAYER_DEVICE and system.Core in self.CORE_TO_PLAYER_DEVICE[playerIndex]:
                 remapConfig.setInt("input_libretro_device_p{}".format(playerIndex),
@@ -448,10 +447,10 @@ class LibretroControllers:
             # Rumble
             if not is_jamma:
                 rumbleRemapConfig = {
-                    "pcsx_rearmed"   : ['517', '1'],
-                    "mednafen_psx_hw": ['517', '1'],
-                    "mednafen_psx"   : ['517', '1'],
-                    "swanstation"    : ['261', '1']
+                    "pcsx_rearmed"   : [517, '1'],
+                    "mednafen_psx_hw": [517, '1'],
+                    "mednafen_psx"   : [517, '1'],
+                    "swanstation"    : [261, '1']
                 }
 
                 rumbleCoreConfig = {
@@ -504,35 +503,6 @@ class LibretroControllers:
                 if system.Core in rumbleCoreConfig:
                     for config in rumbleCoreConfig[system.Core][0 if system.Rumble else 1].items():
                         self.coreSettings.setString(config[0], config[1])
-
-        # Configure Spinner and Trackball
-        if self.system.Core == "fbneo" or self.system.Name == "mame":
-            import os
-            import re
-            mouse_controllers = list()
-            pattern = re.compile("mouse[0-9]*")
-            dir = "/dev/input/"
-            if os.path.isdir(dir):
-                for filepath in os.listdir(dir):
-                    if pattern.match(filepath):
-                        mouse_controllers.append(filepath)
-
-            if len(mouse_controllers) >= playerIndex:
-                import pyudev
-                context = pyudev.Context()
-                mouse = pyudev.Devices.from_name(context, 'input', mouse_controllers[(playerIndex - 1)])
-                if mouse.get("ID_MODEL") in self.SPINNER:
-                    if self.system.Core == "fbneo":
-                        remapConfig.setInt("input_libretro_device_p{}".format(playerIndex), 773)
-                        self.coreSettings.setString("fbneo-analog-speed", '"25%"')
-                elif mouse.get("ID_MODEL") in self.SPINNER_WITH_FIVE_BTN:
-                    if self.system.Core == "fbneo":
-                        remapConfig.setInt("input_libretro_device_p{}".format(playerIndex), 514)
-                        self.coreSettings.setString("fbneo-analog-speed", '"25%"')
-                    settings.setString("input_player{}_start_mbtn".format(playerIndex), '"5"')
-                    settings.setString("input_player{}_select_mbtn".format(playerIndex), '"4"')
-                    settings.setString("input_enable_hotkey_mbtn".format(playerIndex), '"3"')
-                    settings.setString("input_exit_emulator_mbtn".format(playerIndex), '"5"')
 
     @staticmethod
     def _MapSdl2ControllerButtons(controller: Controller) -> dict:

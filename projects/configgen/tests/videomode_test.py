@@ -1,6 +1,5 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 import pytest
-
 import configgen.utils.videoMode as videomode
 
 

@@ -1,7 +1,9 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 
 
 class AmiberryGlobalConfig:
+
+    amiberryMountPoint = '/tmp/amiga'
 
     def __init__(self, userGlobalSettingsFile, finalGlobalSettingsFile):
         self.globalSettingsFile = finalGlobalSettingsFile
@@ -13,7 +15,7 @@ class AmiberryGlobalConfig:
         settings = keyValueSettings(self.userSettingsFile)
         settings.loadFile(True).defineBool('yes', 'no')
 
-        # Set default settings if they do not exists
+        # Set default settings if they do not exist
         settings.setDefaultBool("read_config_descriptions", True)
         settings.setDefaultBool("write_logfile", verbose)
         settings.setDefaultBool("scanlines_by_default", scanline)
@@ -34,9 +36,9 @@ class AmiberryGlobalConfig:
         # Forced values
         import configgen.recalboxFiles as recalboxFiles
         settings.setInt("quickstart", 1)
-        settings.setString("path", recalboxFiles.amiberryMountPoint)
-        settings.setString("config_path", recalboxFiles.amiberryMountPoint + "/conf")
-        settings.setString("controllers_path", recalboxFiles.amiberryMountPoint + "/conf")
+        settings.setString("path", self.amiberryMountPoint)
+        settings.setString("config_path", self.amiberryMountPoint + "/conf")
+        settings.setString("controllers_path", self.amiberryMountPoint + "/conf")
         settings.setString("retroarch_config", recalboxFiles.retroarchCustom)
         settings.setString("rom_path", recalboxFiles.BIOS + '/')
 
@@ -44,7 +46,7 @@ class AmiberryGlobalConfig:
         settings.changeSettingsFile(self.globalSettingsFile)
         settings.saveFile()
 
-        # Hack the settings to add non-unique key/value tupples
+        # Hack the settings to add non-unique key/value tuples
         with open(self.globalSettingsFile, "a") as sf:
             from configgen.generators.amiberry.amiberryKickstarts import KickstartManager
             sf.write("ROMs=" + str(len(KickstartManager.BIOS_LIST)) + '\n')
@@ -53,5 +55,5 @@ class AmiberryGlobalConfig:
                 import os
                 path = os.path.join(recalboxFiles.BIOS, rom)
                 sf.write("ROMName=" + name + '\n')
-                sf.write("ROMPath=" + path + '\n')
+                sf.write("ROMPath=" + str(path) + '\n')
                 sf.write("ROMType=" + str(itype) + '\n')

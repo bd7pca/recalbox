@@ -1,3 +1,5 @@
+#!/usr/bin/env python3
+
 default_player = {
     "SoundDevice": "-1",
     "BGSet": "2",

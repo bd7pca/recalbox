@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 from unittest.mock import MagicMock
 import pytest
 import configgen.controllers.controller as controllersConfig

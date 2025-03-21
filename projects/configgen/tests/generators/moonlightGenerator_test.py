@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 import pytest
 import shutil
 import os
@@ -6,12 +6,8 @@ from configgen.Emulator import Emulator
 import configgen.generators.moonlight.moonlightGenerator as moonlightGenerator
 from configgen.generators.moonlight.moonlightGenerator import MoonlightGenerator
 from configgen.settings.keyValueSettings import keyValueSettings
-
-import configgen.controllers.controller as controllersConfig
-
 from tests.generators.FakeArguments import Arguments
 from pathlib import Path
-
 
 @pytest.fixture
 def emulator():
@@ -23,11 +19,9 @@ def emulator():
     shutil.copyfile('tests/resources/moonlight/gamelist.txt', 'tests/tmp/moonlight/gamelist.txt')
     return MoonlightGenerator()
 
-
 @pytest.fixture
 def system():
     return Emulator(name='moonlight', videoMode='1920x1080', ratio='auto', emulator='moonlight', core='moonlight')
-
 
 @pytest.mark.usefixtures("controller_configuration")
 def test_simple_generate_moonlight_embedded(emulator, system, controller_configuration):
@@ -37,7 +31,6 @@ def test_simple_generate_moonlight_embedded(emulator, system, controller_configu
     assert command.array == ['/usr/bin/moonlight', 'stream',
                              '-config', 'tests/resources/moonlight/moonlight.conf',
                              '-app', 'SOMEGAME']
-
 
 @pytest.mark.usefixtures("controller_configuration")
 def test_simple_generate_moonlight_qt(emulator, system, controller_configuration):

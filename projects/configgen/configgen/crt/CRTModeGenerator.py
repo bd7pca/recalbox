@@ -1,10 +1,12 @@
+#!/usr/bin/env python3
 from configgen.crt.Mode import Mode
 from configgen.crt.MonitorRange import MonitorRange
 
 
 class CRTModeGenerator:
 
-    def modeline_get_line_params(self, t_mode: Mode, m_range: MonitorRange) -> int:
+    @staticmethod
+    def modeline_get_line_params(t_mode: Mode, m_range: MonitorRange) -> float:
 
         h_front_porch_min: float = m_range.h_front_porch * .90
         h_sync_pulse_min: float = m_range.h_sync_pulse * .90
@@ -39,7 +41,8 @@ class CRTModeGenerator:
         t_mode.h_back_porch = int(hht - t_mode.width - t_mode.h_front_porch - t_mode.h_sync)
         return hht
 
-    def total_lines_for_yres(self, yres: int, vfreq: float, m_range: MonitorRange, scan_factor: int) -> int:
+    @staticmethod
+    def total_lines_for_yres(yres: int, vfreq: float, m_range: MonitorRange, scan_factor: int) -> int:
         vvt = max(yres / scan_factor + round(
             vfreq * yres / (scan_factor * (1.0 - vfreq * m_range.vertical_blank)) * m_range.vertical_blank, 0), 1)
         while (vfreq * vvt < m_range.h_freq_min) and (vfreq * (vvt + 1) < m_range.h_freq_max):

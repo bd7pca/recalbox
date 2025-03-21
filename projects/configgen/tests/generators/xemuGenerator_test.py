@@ -16,11 +16,9 @@ def emulator():
     shutil.copyfile('tests/resources/xemu_eeprom.bin', 'tests/tmp/xemu_eeprom.bin')
     return XemuGenerator()
 
-
 @pytest.fixture
 def system():
     return Emulator(name='xbox', videoMode='16', ratio='auto', emulator='xemu', core='xemu')
-
 
 def test_simple_generate(emulator, system, mocker):
     mocker.patch("os.path.exists", return_value=True)

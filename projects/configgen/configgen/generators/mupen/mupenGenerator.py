@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 from configgen.Command import Command
 from configgen.Emulator import Emulator
 import configgen.recalboxFiles as recalboxFiles
@@ -8,6 +8,10 @@ from configgen.settings.keyValueSettings import keyValueSettings
 
 
 class MupenGenerator(Generator):
+
+    configFolder = recalboxFiles.CONF + '/mupen64/'
+    customConfigFile = configFolder + 'mupen64plus.cfg'
+
     # Main entry of the module
     # Configure mupen and return a command
     def generate(self, system: Emulator, playersControllers: ControllerPerPlayer, recalboxOptions: keyValueSettings, args) -> Command:
@@ -15,7 +19,7 @@ class MupenGenerator(Generator):
         # Settings recalbox default config file if no user defined one
         if not system.HasConfigFile:
             # Load config
-            mupenSettings = IniSettings(recalboxFiles.mupenCustom, True)
+            mupenSettings = IniSettings(MupenGenerator.customConfigFile, True)
             mupenSettings.loadFile(True) \
                          .defineBool('True', 'False')
             # Write configuration file
@@ -32,8 +36,8 @@ class MupenGenerator(Generator):
         commandArray = [recalboxFiles.recalboxBins[system.Emulator],
                         "--corelib", "/usr/lib/libmupen64plus.so.2.0.0",
                         "--gfx", "/usr/lib/mupen64plus/mupen64plus-video-{}.so".format(system.Core),
-                        "--configdir", recalboxFiles.mupenConf,
-                        "--datadir", recalboxFiles.mupenConf,
+                        "--configdir", self.configFolder,
+                        "--datadir", self.configFolder,
                         "--sshotdir", recalboxFiles.SCREENSHOTS]
 
         # Screen resolution
@@ -50,6 +54,4 @@ class MupenGenerator(Generator):
 
         commandArray.append(args.rom)
 
-        return Command(videomode=system.VideoMode,
-                               array=commandArray,
-                               env=commandEnv)
+        return Command(videomode=system.VideoMode, array=commandArray, env=commandEnv)

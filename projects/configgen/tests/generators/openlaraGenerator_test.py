@@ -1,10 +1,9 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 import pytest
 from configgen.Emulator import Emulator
 import configgen.generators.openlara.openlaraGenerator as openlaraGenerator
 from configgen.generators.openlara.openlaraGenerator import OpenlaraGenerator
 from configgen.settings.keyValueSettings import keyValueSettings
-
 from tests.generators.FakeArguments import Arguments
 
 @pytest.fixture

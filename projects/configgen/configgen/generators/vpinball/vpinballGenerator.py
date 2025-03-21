@@ -1,14 +1,15 @@
+#!/usr/bin/env python3
 import os
 import configparser
 import shutil
 import subprocess
+import sys
 from configgen.utils.architecture import Architecture
 from configgen.Command import Command
 import configgen.recalboxFiles as recalboxFiles
 from configgen.Emulator import Emulator
 from configgen.controllers.controller import ControllerPerPlayer
 from configgen.generators.Generator import Generator
-from configgen.generators.vpinball.vpinballControllers import VpinballControllers
 from configgen.generators.vpinball.vpinballConfig import VpinballConfig
 from configgen.settings.keyValueSettings import keyValueSettings
 from configgen.utils.recallog import recallog
@@ -21,21 +22,25 @@ from configgen.generators.vpinball.vpinballOptions import (
 
 
 class VpinballGenerator(Generator):
-    def get_b2s_size(self, xsize):
+    @staticmethod
+    def get_b2s_size(xsize):
         size = [128, 32]
         width = size[0] * xsize
         height = size[1] * xsize
         return width, height
 
-    def get_b2s_x(self, scr1Res, scr2Res, b2sXsize):
+    @staticmethod
+    def get_b2s_x(scr1Res, scr2Res, b2sXsize):
         windowx = (int(scr1Res) + (int(scr2Res) / 2)) - (int(b2sXsize / 2))
         return windowx
 
-    def load_settings(self, section, settings, file):
+    @staticmethod
+    def load_settings(section, settings, file):
         for x, y in settings.items():
             file.set(section, x, y)
 
-    def get_monitors(self):
+    @staticmethod
+    def get_monitors():
         output = [
             l for l in subprocess.check_output(["xrandr"]).decode("utf-8").splitlines()
         ]
@@ -44,8 +49,10 @@ class VpinballGenerator(Generator):
     def generate(self, system: Emulator, playersControllers: ControllerPerPlayer, recalboxOptions: keyValueSettings, args) -> Command:
         """
         Load, override keys and save back emulator's configuration file
-        This way, any modification is kept accross emulator launhes
+        This way, any modification is kept across emulator launches
         """
+        vpinballSettings = None
+        screen1Resolution = None
 
         recalconf = keyValueSettings(recalboxFiles.recalboxConf)
         recalconf.loadFile(True)
@@ -61,7 +68,7 @@ class VpinballGenerator(Generator):
 
         if os.path.exists(recalboxFiles.vpinballRootFolder + "/VPinballX-custom.ini"):
             recallog("*** Using Custom VPinballX.ini file ***")
-            recalboxFiles.vpinballConfigFile = recalboxFiles + "/VPinballX-custom.ini"
+            recalboxFiles.vpinballConfigFile = recalboxFiles.vpinballConfigFile + "/VPinballX-custom.ini"
         else:
             try:
                 vpinballSettings = configparser.ConfigParser(
@@ -82,15 +89,15 @@ class VpinballGenerator(Generator):
                 vpinballSettings.add_section("Player")
 
             vpinball_mode = "desktop"
-            ballTrail = recalconf.getBool("pinball.ball_trail", 0)
+            ballTrail = recalconf.getBool("pinball.ball_trail", False)
             b2sSize = int(recalconf.getString("pinball.score_size", "8"))
             screen1 = recalconf.getString("pinball.screen1", "None")
             screen2 = recalconf.getString("pinball.screen2", "None")
             profile = recalconf.getString("pinball.profile", "1")
-            autoConf = recalconf.getBool("pinball.autoconf", "0")
+            autoConf = recalconf.getBool("pinball.autoconf", False)
             if Architecture().isX64:
                 if len(self.get_monitors()) >= 2:
-                    cabinetMode = recalconf.getBool("pinball.cabinet", 0)
+                    cabinetMode = recalconf.getBool("pinball.cabinet", False)
                 else:
                     cabinetMode = 0
             else:
@@ -115,7 +122,7 @@ class VpinballGenerator(Generator):
                         "pinball.screen1.resolution", "1920x1080"
                     ).split("x")
                 if screen2 == "None":
-                    os.exit(1)
+                    sys.exit(1)
                 else:
                     vpinball_mode = "cabinet"
                     screen2Resolution = recalconf.getString(
@@ -176,16 +183,10 @@ class VpinballGenerator(Generator):
 
 
         # Default args
-        arguments = [
-            "-PrefPath",
-            recalboxFiles.vpinballRootFolder,
-            "-Ini",
-            recalboxFiles.vpinballConfigFile,
-            "-play",
-        ]
+        arguments = ["-PrefPath", recalboxFiles.vpinballRootFolder, "-Ini", recalboxFiles.vpinballConfigFile, "-play",
+                     args.rom]
 
         # Rom
-        arguments.append(args.rom)
 
         commandArray = [recalboxFiles.recalboxBins[system.Emulator]]
         commandArray.extend(arguments)

@@ -1,11 +1,7 @@
-from typing import Optional, Dict
-from unittest.mock import mock_open
-import pytest
-
+#!/usr/bin/env python3
 from configgen.Emulator import Emulator, ExtraArguments
 from configgen.generators.libretro.libretroGenerator import LibretroGenerator
 from configgen.settings.keyValueSettings import keyValueSettings
-
 
 def configure(system: Emulator, widescreen=False, hd=False, rotation=0):
     opts = keyValueSettings("")
@@ -14,8 +10,7 @@ def configure(system: Emulator, widescreen=False, hd=False, rotation=0):
     system.configure(opts, ExtraArguments('1920x1080', "", "", "", "", "", "", "", "", "", "", "", "", rotation=rotation))
     return system
 
-
-def test_given_widescreen_mode_select_genesiswide_on_megadrive(mocker):
+def test_given_widescreen_mode_select_genesiswide_on_megadrive():
     libretroConfig, coreConfig, newCore = LibretroGenerator().createHDWidescreenConfig(
         configure(
             Emulator(name='megadrive', videoMode='1920x1080', ratio='auto', emulator='libretro', core='picodrive'),
@@ -31,7 +26,7 @@ def test_given_widescreen_mode_select_genesiswide_on_megadrive(mocker):
     )
     assert coreConfig["genesis_plus_gx_wide_h40_extra_columns"] == '0'
 
-def test_given_widescreen_mode_select_bsneshd_on_snes(mocker):
+def test_given_widescreen_mode_select_bsneshd_on_snes():
     libretroConfig, coreConfig, newCore = LibretroGenerator().createHDWidescreenConfig(configure(
         Emulator(name='snes', videoMode='1920x1080', ratio='auto', emulator='libretro', core='snes9x'),
         widescreen=True))
@@ -48,7 +43,7 @@ def test_given_widescreen_mode_select_bsneshd_on_snes(mocker):
     assert coreConfig["bsnes_mode7_scale"] == '"1x"'
     assert coreConfig["bsnes_mode7_wsobj"] == '"safe"'
 
-def test_given_widescreen_mode_select_and_configure_flycast(mocker):
+def test_given_widescreen_mode_select_and_configure_flycast():
     libretroConfig, coreConfig, newCore = LibretroGenerator().createHDWidescreenConfig(
         configure(
             Emulator(name='dreamcast', videoMode='1920x1080', ratio='auto', emulator='libretro', core='whatever'),
@@ -65,7 +60,7 @@ def test_given_widescreen_mode_select_and_configure_flycast(mocker):
     assert coreConfig["reicast_widescreen_hack"] == '"disabled"'
 
 
-def test_given_hd_mode_select_and_configure_flycast(mocker):
+def test_given_hd_mode_select_and_configure_flycast():
     libretroConfig, coreConfig, newCore = LibretroGenerator().createHDWidescreenConfig(configure(
         Emulator(name='dreamcast', videoMode='1920x1080', ratio='auto', emulator='libretro', core='whatever'),
         hd=True))
@@ -79,7 +74,7 @@ def test_given_hd_mode_select_and_configure_flycast(mocker):
     assert coreConfig["reicast_internal_resolution"] == '"640x480"'
     assert coreConfig["reicast_cable_type"] == '"VGA (RGB)"'
 
-def test_given_hd_mode_select_and_configure_pcsx_rearmed(mocker):
+def test_given_hd_mode_select_and_configure_pcsx_rearmed():
     libretroConfig, coreConfig, newCore = LibretroGenerator().createHDWidescreenConfig(configure(
         Emulator(name='psx', videoMode='1920x1080', ratio='auto', emulator='libretro', core='whatever'),
         hd=True))
@@ -91,7 +86,7 @@ def test_given_hd_mode_select_and_configure_pcsx_rearmed(mocker):
         hd=False))
     assert coreConfig["pcsx_rearmed_neon_enhancement_enable"] == '"disabled"'
 
-def test_given_hd_mode_select_and_configure_yabasanshiro(mocker):
+def test_given_hd_mode_select_and_configure_yabasanshiro():
     libretroConfig, coreConfig, newCore = LibretroGenerator().createHDWidescreenConfig(configure(
         Emulator(name='saturn', videoMode='1920x1080', ratio='auto', emulator='libretro', core='whatever'),
         hd=True))
@@ -103,7 +98,7 @@ def test_given_hd_mode_select_and_configure_yabasanshiro(mocker):
         hd=False))
     assert coreConfig["yabasanshiro_resolution_mode"] == '"1x"'
 
-def test_given_widescreen_and_tate_disable(mocker):
+def test_given_widescreen_and_tate_disable():
     libretroConfig, coreConfig, newCore = LibretroGenerator().createHDWidescreenConfig(configure(
         Emulator(name='saturn', videoMode='1920x1080', ratio='auto', emulator='libretro', core='whatever'),
         widescreen=True, rotation=1))

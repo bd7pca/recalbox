@@ -1,18 +1,21 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
+import configgen.recalboxFiles as recalboxFiles
 from configgen.Command import Command
 from configgen.Emulator import Emulator
 from configgen.controllers.controller import ControllerPerPlayer
 from configgen.generators.Generator import Generator
 from configgen.settings.keyValueSettings import keyValueSettings
-from pyudev.device._device import Properties
+from pyudev.device._device import Properties  # noqa - disable PyCharm warning here
 from configgen.utils.Vulkan import Vulkan
 from configgen.utils.videoMode import createCrtDesktopRes, getCrtResolution, deleteCrtDesktopRes
 
 class DaphneGenerator(Generator):
 
+    daphneDatadir = '/usr/share/daphne'
+
     @staticmethod
     def getOrDefault(props: Properties, key: str, default: str) -> str:
-        if key in props: return props[key];
+        if key in props: return props[key]
         return default
 
     # Main entry of the module
@@ -25,25 +28,25 @@ class DaphneGenerator(Generator):
 
         import os.path
         romName = os.path.splitext(os.path.basename(args.rom))[0]
-        homeDir = args.rom.replace("/" + romName + ".daphne", "");
+        homeDir = args.rom.replace("/" + romName + ".daphne", "")
         bezelFile = args.rom + "/../bezels/" + romName + ".png"
         frameFile = args.rom + "/" + romName + ".txt"
         commandsFile = args.rom + "/" + romName + ".commands"
         singeFile = args.rom + "/" + romName + ".singe"
         # the command to run
-        import configgen.recalboxFiles as recalboxFiles
         if os.path.exists(singeFile):
             # for a singe game
             commandArray = [recalboxFiles.recalboxBins[system.Emulator],
-                "singe", "vldp",
-                "-framefile", frameFile,
-                "-fullscreen",
-                "-script", singeFile,
-                "-retropath",
-                "-texturestream",
-                "-datadir", recalboxFiles.daphneDatadir,
-                "-homedir", homeDir,
-                "-singedir", homeDir]
+                            "singe", "vldp",
+                            "-framefile", frameFile,
+                            "-fullscreen",
+                            "-script", singeFile,
+                            "-retropath",
+                            "-texturestream",
+                            "-datadir", self.daphneDatadir,
+                            "-homedir", homeDir,
+                            "-singedir", homeDir
+]
 
             # If a bezel exists, apply it and resize screen to 4:3
             if os.path.exists(bezelFile):
@@ -52,7 +55,7 @@ class DaphneGenerator(Generator):
             # Define argument if DolphinBars are found for a specific list of games only
             lst = ['crimepatrol-hd', 'drugwars-hd', 'johnnyrock-hd', 'johnnyrocknoir', 'lbh-hd', 'maddog-hd', 'maddog2-hd', 'spacepirates-hd']
             if romName in lst:
-                # Find if there some DolphinBars
+                # Find if there are some DolphinBars
                 print('[Configgen.LightGun] Seeking for Dolphinbars...')
                 import pyudev
                 player: int = 0
@@ -61,7 +64,7 @@ class DaphneGenerator(Generator):
                     if device.sys_name.startswith("event"):
                         if self.getOrDefault(device.properties, "ID_SERIAL", "") == "HJZ_Mayflash_Wiimote_PC_Adapter":
                             player += 1
-                        print("[Configgen.LightGun] Found mouse #{} : {}".format(mouseIndex, self.getOrDefault(device.properties, "ID_SERIAL", "Unknown")));
+                        print("[Configgen.LightGun] Found mouse #{} : {}".format(mouseIndex, self.getOrDefault(device.properties, "ID_SERIAL", "Unknown")))
                         mouseIndex += 1
                 print("[Configgen.LightGun] Found {} DolphinBars among {} Mouses".format(player, mouseIndex))
                 if player > 0:
@@ -71,11 +74,11 @@ class DaphneGenerator(Generator):
         else:
             # for a classical game
             commandArray = [recalboxFiles.recalboxBins[system.Emulator],
-                romName, "vldp",
-                "-framefile", frameFile,
-                "-fullscreen",
-                "-datadir", recalboxFiles.daphneDatadir,
-                "-homedir", homeDir]
+                            romName, "vldp",
+                            "-framefile", frameFile,
+                            "-fullscreen",
+                            "-datadir", self.daphneDatadir,
+                            "-homedir", homeDir]
 
             # If a bezel exists, apply it and resize screen to 4:3
             if os.path.exists(bezelFile):

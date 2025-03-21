@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 from configgen.Command import Command
 from configgen.Emulator import Emulator
 from configgen.controllers.controller import ControllerPerPlayer
@@ -9,13 +9,15 @@ import configgen.recalboxFiles as recalboxFiles
 
 class AdvMameGenerator(Generator):
 
+    configFile = recalboxFiles.CONF + '/advancemame/advmame.rc'
+
     # Main entry of the module
     def generate(self, system: Emulator, playersControllers: ControllerPerPlayer, recalboxOptions: keyValueSettings, args) -> Command:
         import os.path
         romName = os.path.basename(os.path.splitext(args.rom)[0])
         commandArray = [recalboxFiles.recalboxBins[system.Emulator]]
 
-        configFile: str = system.ConfigFile if system.HasConfigFile else recalboxFiles.advancemameConfig
+        configFile: str = system.ConfigFile if system.HasConfigFile else self.configFile
         if not system.HasConfigFile:
             import configgen.generators.advancemame.advMameControllers as advMameControllers
             advMameControllers.writeConfig(system, playersControllers, args)

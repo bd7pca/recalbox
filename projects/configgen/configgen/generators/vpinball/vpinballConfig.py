@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 from __future__ import annotations
 import os
 import hashlib
@@ -14,6 +14,7 @@ class VpinballConfig:
         self.url = "https://raw.githubusercontent.com/beudbeud/vpconfig/refs/heads/main"
         self.json_file = recalboxFiles.CONF + "cache.json"
 
+    @staticmethod
     def file_as_bytes(file):
         with file:
             return file.read()
@@ -42,7 +43,7 @@ class VpinballConfig:
         open(self.json_file, "wb").write(r.content)
 
     def get_ini(self):
-        if os.path.exist(self.json_file):
+        if os.path.exists(self.json_file):
             self.download_cache()
         md5 = self.get_md5(self.rom)
         self.find_config(md5, self.mode)

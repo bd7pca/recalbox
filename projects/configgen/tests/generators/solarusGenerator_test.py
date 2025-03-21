@@ -1,23 +1,19 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 import pytest
 from configgen.Emulator import Emulator
 import configgen.generators.solarus.solarusGenerator as solarusGenerator
 from configgen.generators.solarus.solarusGenerator import SolarusGenerator
 from configgen.settings.keyValueSettings import keyValueSettings
-
 from tests.generators.FakeArguments import Arguments
-
 
 @pytest.fixture
 def emulator():
     solarusGenerator.SolarusGenerator.controllersFile = 'tests/tmp/recalbox/gamedbcontroller.txt'
     return SolarusGenerator()
 
-
 @pytest.fixture
 def system():
     return Emulator(name='solarus', videoMode='1920x1080', ratio='auto', emulator='solarus', core='solarus')
-
 
 @pytest.mark.usefixtures("controller_configuration")
 def test_simple_generate_solarus(emulator, system, controller_configuration):

@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 from configgen.Command import Command
 import configgen.recalboxFiles as recalboxFiles
 from configgen.Emulator import Emulator
@@ -7,25 +8,27 @@ from configgen.settings.keyValueSettings import keyValueSettings
 
 class SimCoupeGenerator(Generator):
 
+    configFile = recalboxFiles.HOME + '/.simcoupe/SimCoupe.cfg'
+
     def generate(self, system: Emulator, playersControllers: ControllerPerPlayer, recalboxOptions: keyValueSettings, args) -> Command:
 
         """
         Load, override keys and save back emulator's configuration file
-        This way, any modification is kept accross emulator launches
+        This way, any modification is kept across emulator launches
         """
 
-        settings = keyValueSettings(recalboxFiles.simcoupeConfig)
+        settings = keyValueSettings(self.configFile)
         settings.loadFile(True)
 
-        settings.setInt("filtergui", 1)                                  # Nice looking GUI
-        settings.setString("inpath", recalboxFiles.ROMS + "/samcoupe")   # default input path
-        settings.setString("outpath", recalboxFiles.SAVES + "/samcoupe") # default output path
-        settings.setString("disk1", args.rom)                            # rom
-        settings.setString("fullscreen", "Yes")                          # Fullscreen
-        settings.setString("firstrun", "No")                             # no first-launch nag-screen #1
-        settings.setInt("cfgversion", 4)                                 # no first launch nag-screen #2
+        settings.setInt("filtergui", 1)                             # Nice looking GUI
+        settings.setString("inpath", recalboxFiles.ROMS + "/samcoupe")    # default input path
+        settings.setString("outpath", recalboxFiles.SAVES + "/samcoupe")  # default output path
+        settings.setString("disk1", args.rom)                             # rom
+        settings.setString("fullscreen", "Yes")                     # Fullscreen
+        settings.setString("firstrun", "No")                        # no first-launch nag-screen #1
+        settings.setInt("cfgversion", 4)                            # no first launch nag-screen #2
         smooth = "yes" if system.Smooth else "no"
-        settings.setString("filter", smooth)                             # Bilinear filtering
+        settings.setString("filter", smooth)                              # Bilinear filtering
 
         settings.setString("scanlines", "no")
         if system.ShaderSet == 'scanlines':

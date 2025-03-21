@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 from __future__ import annotations
 from typing import Dict
 
@@ -69,12 +70,12 @@ class InputItemMeta(type):
     __ITEM_DPAD_RIGHT = 16
     __ITEM_JOY1_UP    = 17
     __ITEM_JOY1_LEFT  = 18
-    __ITEM_JOY1_DOWN  = 19 # Virtual item
-    __ITEM_JOY1_RIGHT = 20 # Virtual item
+    __ITEM_JOY1_DOWN  = 19  # Virtual item
+    __ITEM_JOY1_RIGHT = 20  # Virtual item
     __ITEM_JOY2_UP    = 21
     __ITEM_JOY2_LEFT  = 22
-    __ITEM_JOY2_DOWN  = 23 # Virtual item
-    __ITEM_JOY2_RIGHT = 24 # Virtual item
+    __ITEM_JOY2_DOWN  = 23  # Virtual item
+    __ITEM_JOY2_RIGHT = 24  # Virtual item
     __ITEM_LUMUP      = 25
     __ITEM_LUMDOWN    = 26
     __ITEM_VOLUP      = 27
@@ -84,85 +85,85 @@ class InputItemMeta(type):
     # Item readonly access
 
     @property
-    def ItemA(cls) -> int: return cls.__ITEM_A;
+    def ItemA(cls) -> int: return cls.__ITEM_A
 
     @property
-    def ItemB(cls) -> int: return cls.__ITEM_B;
+    def ItemB(cls) -> int: return cls.__ITEM_B
 
     @property
-    def ItemX(cls) -> int: return cls.__ITEM_X;
+    def ItemX(cls) -> int: return cls.__ITEM_X
 
     @property
-    def ItemY(cls) -> int: return cls.__ITEM_Y;
+    def ItemY(cls) -> int: return cls.__ITEM_Y
 
     @property
-    def ItemStart(cls) -> int: return cls.__ITEM_START;
+    def ItemStart(cls) -> int: return cls.__ITEM_START
 
     @property
-    def ItemSelect(cls) -> int: return cls.__ITEM_SELECT;
+    def ItemSelect(cls) -> int: return cls.__ITEM_SELECT
 
     @property
-    def ItemHotkey(cls) -> int: return cls.__ITEM_HOTKEY;
+    def ItemHotkey(cls) -> int: return cls.__ITEM_HOTKEY
 
     @property
-    def ItemL1(cls) -> int: return cls.__ITEM_L1;
+    def ItemL1(cls) -> int: return cls.__ITEM_L1
 
     @property
-    def ItemR1(cls) -> int: return cls.__ITEM_R1;
+    def ItemR1(cls) -> int: return cls.__ITEM_R1
 
     @property
-    def ItemL2(cls) -> int: return cls.__ITEM_L2;
+    def ItemL2(cls) -> int: return cls.__ITEM_L2
 
     @property
-    def ItemR2(cls) -> int: return cls.__ITEM_R2;
+    def ItemR2(cls) -> int: return cls.__ITEM_R2
 
     @property
-    def ItemL3(cls) -> int: return cls.__ITEM_L3;
+    def ItemL3(cls) -> int: return cls.__ITEM_L3
 
     @property
-    def ItemR3(cls) -> int: return cls.__ITEM_R3;
+    def ItemR3(cls) -> int: return cls.__ITEM_R3
 
     @property
-    def ItemUp(cls) -> int: return cls.__ITEM_DPAD_UP;
+    def ItemUp(cls) -> int: return cls.__ITEM_DPAD_UP
 
     @property
-    def ItemLeft(cls) -> int: return cls.__ITEM_DPAD_LEFT;
+    def ItemLeft(cls) -> int: return cls.__ITEM_DPAD_LEFT
 
     @property
-    def ItemDown(cls) -> int: return cls.__ITEM_DPAD_DOWN;
+    def ItemDown(cls) -> int: return cls.__ITEM_DPAD_DOWN
 
     @property
-    def ItemRight(cls) -> int: return cls.__ITEM_DPAD_RIGHT;
+    def ItemRight(cls) -> int: return cls.__ITEM_DPAD_RIGHT
 
     @property
-    def ItemJoy1Up(cls) -> int: return cls.__ITEM_JOY1_UP;
+    def ItemJoy1Up(cls) -> int: return cls.__ITEM_JOY1_UP
 
     @property
-    def ItemJoy1Left(cls) -> int: return cls.__ITEM_JOY1_LEFT;
+    def ItemJoy1Left(cls) -> int: return cls.__ITEM_JOY1_LEFT
 
     @property
-    def ItemJoy1Down(cls) -> int: return cls.__ITEM_JOY1_DOWN;
+    def ItemJoy1Down(cls) -> int: return cls.__ITEM_JOY1_DOWN
 
     @property
-    def ItemJoy1Right(cls) -> int: return cls.__ITEM_JOY1_RIGHT;
+    def ItemJoy1Right(cls) -> int: return cls.__ITEM_JOY1_RIGHT
 
     @property
-    def ItemJoy2Up(cls) -> int: return cls.__ITEM_JOY2_UP;
+    def ItemJoy2Up(cls) -> int: return cls.__ITEM_JOY2_UP
 
     @property
-    def ItemJoy2Left(cls) -> int: return cls.__ITEM_JOY2_LEFT;
+    def ItemJoy2Left(cls) -> int: return cls.__ITEM_JOY2_LEFT
 
     @property
-    def ItemJoy2Down(cls) -> int: return cls.__ITEM_JOY2_DOWN;
+    def ItemJoy2Down(cls) -> int: return cls.__ITEM_JOY2_DOWN
 
     @property
-    def ItemJoy2Right(cls) -> int: return cls.__ITEM_JOY2_RIGHT;
+    def ItemJoy2Right(cls) -> int: return cls.__ITEM_JOY2_RIGHT
 
     @property
-    def ItemFirst(cls) -> int: return cls.__ITEM_FIRST;
+    def ItemFirst(cls) -> int: return cls.__ITEM_FIRST
 
     @property
-    def ItemLast(cls) -> int: return cls.__ITEM_LAST;
+    def ItemLast(cls) -> int: return cls.__ITEM_LAST
 
     # Converter
     __NAME_TO_ITEM: Dict[str, int] = \
@@ -176,8 +177,8 @@ class InputItemMeta(type):
         'hotkey'        : __ITEM_HOTKEY,
         'l1'            : __ITEM_L1,
         'r1'            : __ITEM_R1,
-        'pageup'        : __ITEM_L1, # Old name
-        'pagedown'      : __ITEM_R1, # Old name
+        'pageup'        : __ITEM_L1,  # Old name
+        'pagedown'      : __ITEM_R1,  # Old name
         'l2'            : __ITEM_L2,
         'r2'            : __ITEM_R2,
         'l3'            : __ITEM_L3,
@@ -201,7 +202,7 @@ class InputItemMeta(type):
     }
 
     @property
-    def ConverterNameToItem(cls) -> Dict[str, int]: return cls.__NAME_TO_ITEM;
+    def ConverterNameToItem(cls) -> Dict[str, int]: return cls.__NAME_TO_ITEM
 
     __ITEM_TO_NAME: Dict[int, str] = \
     {
@@ -237,10 +238,10 @@ class InputItemMeta(type):
     }
 
     @property
-    def ConverterItemToName(cls) -> Dict[int, str]: return cls.__ITEM_TO_NAME;
+    def ConverterItemToName(cls) -> Dict[int, str]: return cls.__ITEM_TO_NAME
 
     __ITEM_TO_GAMEDB_NAME: Dict[int, str] = \
-     {
+    {
         __ITEM_A         : 'b',
         __ITEM_B         : 'a',
         __ITEM_X         : 'y',
@@ -270,10 +271,10 @@ class InputItemMeta(type):
         __ITEM_LUMDOWN   : '',
         __ITEM_VOLUP     : '',
         __ITEM_VOLDOWN   : '',
-     }
+    }
 
     @property
-    def ConverterItemToGameDBName(cls) -> Dict[int, str]: return cls.__ITEM_TO_GAMEDB_NAME;
+    def ConverterItemToGameDBName(cls) -> Dict[int, str]: return cls.__ITEM_TO_GAMEDB_NAME
 
 
 class InputItem(metaclass=InputItemMeta):
@@ -448,5 +449,6 @@ class InputItem(metaclass=InputItemMeta):
     def clone(self, newName: str, newValue: int):
         result = InputItem(newName, "clone", self.__id, newValue, self.__code)
         result.__type = self.__type
+
 
 InputCollection = Dict[int, InputItem]

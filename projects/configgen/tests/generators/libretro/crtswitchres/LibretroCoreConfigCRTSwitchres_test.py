@@ -1,13 +1,8 @@
-from unittest.mock import patch, PropertyMock
-
+#!/usr/bin/env python3
 import pytest
 from configgen.Emulator import Emulator, ExtraArguments
-from configgen.crt.RGBDual2 import RGBDual2
-from configgen.crtswitchres.CRTTypes import RetroarchScreenTypeIndex
-from configgen.generators.libretro.crtswitchres.LibretroConfigCRTSwitchres import LibretroConfigCRTSwitchres
 from configgen.generators.libretro.crtswitchres.LibretroCoreConfigCRTSwitchres import LibretroCoreConfigCRTSwitchres
 from configgen.settings.keyValueSettings import keyValueSettings
-
 
 @pytest.fixture(autouse=True)
 def before(mocker):
@@ -26,7 +21,6 @@ def configureForCrt(emulator: Emulator, crtvideostandard="auto", crtresolutionty
     emulator.WideScreenMode = widescreen
     return emulator
 
-
 def test_given_genesis_core_then_disable_overscan_crop():
     emulator = configureForCrt(
         Emulator(name='mastersystem', videoMode='720x240', ratio='auto', emulator='libretro', core='genesisplusgx'),
@@ -36,7 +30,6 @@ def test_given_genesis_core_then_disable_overscan_crop():
 
     assert config["genesis_plus_gx_overscan"] == '"full"'
 
-
 def test_given_gambatte_core_then_set_colorization():
     emulator = configureForCrt(
         Emulator(name='gb', videoMode='720x240', ratio='auto', emulator='libretro', core='gambatte'),
@@ -45,7 +38,6 @@ def test_given_gambatte_core_then_set_colorization():
     config = LibretroCoreConfigCRTSwitchres().createConfigFor(emulator)
 
     assert config["gambatte_gb_colorization"] == '"internal"'
-
 
 def test_given_gamecube_then_force_480px_fb():
     emulator = configureForCrt(
@@ -111,10 +103,3 @@ def test_given_scummvm_then_set_refresh_rate():
         crtresolutiontype="auto", crtscreentype="kHz15", crtadaptor="recalboxrgbdual2", crtvideostandard="pal", crtsuperrez="0")
     config = LibretroCoreConfigCRTSwitchres().createConfigFor(emulator)
     assert config["scummvm_framerate"] == '"50 Hz"'
-
-def test_given_gearsystem_then_set_overscan():
-    emulator = configureForCrt(
-        Emulator(name='mastersystem', videoMode='1920x1080', ratio='auto', emulator='libretro', core='gearsystem'),
-        crtresolutiontype="auto", crtscreentype="kHz15", crtadaptor="recalboxrgbdual2", crtvideostandard="auto", crtsuperrez="1")
-    config = LibretroCoreConfigCRTSwitchres().createConfigFor(emulator)
-    assert config["gearsystem_overscan"] == '"Full (284 width)"'

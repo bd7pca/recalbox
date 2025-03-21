@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 from typing import Dict
 
 from configgen.Command import Command
@@ -10,6 +11,8 @@ from configgen.settings.keyValueSettings import keyValueSettings
 
 
 class PisnesGenerator(Generator):
+
+    configFile = recalboxFiles.CONF + '/pisnes/snes9x.cfg'
 
     RECALBOX_TO_PBCS_BUTTON_MAPPING: Dict[int, str] = \
     {
@@ -32,9 +35,9 @@ class PisnesGenerator(Generator):
     SECTION_GFX  = "Graphics"
 
     @staticmethod
-    def Loadconfiguration() -> IniSettings:
+    def LoadConfiguration() -> IniSettings:
         # Load configuration
-        config = IniSettings(recalboxFiles.pisnesConfigFile, False)
+        config = IniSettings(PisnesGenerator.configFile, False)
         config.loadFile(True)
 
         return config
@@ -43,7 +46,7 @@ class PisnesGenerator(Generator):
     def SaveConfiguration(config):
         # Force path creation
         import os
-        configPath = os.path.dirname(recalboxFiles.pisnesConfigFile)
+        configPath = os.path.dirname(PisnesGenerator.configFile)
         if not os.path.exists(configPath):
             os.makedirs(configPath)
 
@@ -52,7 +55,7 @@ class PisnesGenerator(Generator):
 
     def generate(self, system: Emulator, playersControllers: ControllerPerPlayer, recalboxOptions: keyValueSettings, args) -> Command:
 
-        config = PisnesGenerator.Loadconfiguration()
+        config = PisnesGenerator.LoadConfiguration()
 
         # Path settings
         config.setString(self.SECTION_PATH, "RomFolder", recalboxFiles.ROMS + "/snes")
@@ -70,7 +73,7 @@ class PisnesGenerator(Generator):
                 for item in controller.AvailableInput:
                     if item.Item in self.RECALBOX_TO_PBCS_BUTTON_MAPPING:
                         value: str = self.RECALBOX_TO_PBCS_BUTTON_MAPPING[item.Item]
-                        if item.IsButton: # Axis/Hat won't work :(
+                        if item.IsButton:  # Axis/Hat won't work :(
                             config.setInt(self.SECTION_PAD, "{}_{}".format(value, player), item.Id)
 
         PisnesGenerator.SaveConfiguration(config)

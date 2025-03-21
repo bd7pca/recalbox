@@ -1,14 +1,13 @@
-#!/usr/bin/env python
-from __future__ import  annotations
-
+#!/usr/bin/env python3
+from __future__ import annotations
 from typing import Dict
 
 
 class IniSettings:
-    def __init__(self, settingsFile, extraSpaces = False):
+    def __init__(self, settingsFile, extraSpaces: bool = False):
         self.settingsFile = settingsFile
         self.regions: Dict[str, Dict[str, str]] = dict()
-        self.extraSpaces = extraSpaces # Allow 'key = value' instead of 'key=value' on writing.
+        self.extraSpaces = extraSpaces  # Allow 'key = value' instead of 'key=value' on writing.
         self.__true = '1'
         self.__false = '0'
 
@@ -61,10 +60,17 @@ class IniSettings:
                 return region[item].strip('"') == self.__true
         return default
 
+    def getFloat(self, section: str, item: str, default: float) -> float:
+        if section in self.regions:
+            region = self.regions[section]
+            if item in region:
+                return float(region[item].strip('"'))
+        return default
+
     def hasRegion(self, section: str) -> bool:
         return section in self.regions
 
-    def hasOption(self, section:str, item: str) -> bool:
+    def hasOption(self, section: str, item: str) -> bool:
         if section in self.regions:
             if item in self.regions[section]:
                 return True
@@ -94,6 +100,13 @@ class IniSettings:
             self.regions[section] = {}
         region = self.regions[section]
         region[item] = self.__true if value else self.__false
+        return self
+
+    def setFloat(self, section: str, item: str, value: float) -> IniSettings:
+        if section not in self.regions:
+            self.regions[section] = {}
+        region = self.regions[section]
+        region[item] = str(value)
         return self
 
     def items(self, section: str):
@@ -137,7 +150,7 @@ class IniSettings:
                         sf.write((key + "=" + str(region[key]) + '\n').encode("utf-8"))
         return self
 
-    def loadFile(self, clear = False) -> IniSettings:
+    def loadFile(self, clear: bool = False) -> IniSettings:
         import re
         try:
             if clear:

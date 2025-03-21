@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 from configgen.Command import Command
 import configgen.recalboxFiles as recalboxFiles
 from configgen.Emulator import Emulator
@@ -8,6 +8,10 @@ from configgen.settings.keyValueSettings import keyValueSettings
 
 
 class Fba2xGenerator(Generator):
+
+    customFile = recalboxFiles.CONF + '/fba/fba2x.cfg'
+    customOriginFile = recalboxFiles.CONF + '/fba/fba2x.cfg.origin'
+
     # Main entry of the module
     # Configure fba and return a command
     def generate(self, system: Emulator, playersControllers: ControllerPerPlayer, recalboxOptions: keyValueSettings, args) -> Command:
@@ -16,9 +20,9 @@ class Fba2xGenerator(Generator):
         configFile = system.ConfigFile
         if not system.HasConfigFile:
             # Using recalbox config file
-            configFile = recalboxFiles.fbaCustom
+            configFile = Fba2xGenerator.customFile
             from configgen.settings.iniSettings import IniSettings
-            fbaSettings = IniSettings(recalboxFiles.fbaCustomOrigin, False)
+            fbaSettings = IniSettings(Fba2xGenerator.customOriginFile, False)
             fbaSettings.loadFile(True)
             fbaSettings.changeSettingsFile(configFile)
 

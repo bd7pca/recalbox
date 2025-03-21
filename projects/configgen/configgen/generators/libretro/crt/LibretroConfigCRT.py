@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 import typing
 from pathlib import Path
 
@@ -21,11 +22,11 @@ class LibretroConfigCRT:
         self.crt_mode_processor = crt_mode_processor
         self.v2 = v2
 
-    arcade_cores: [str] = ["fbneo", "mame2003", "mame2010", "mame2003_plus", "mame2015", "mame"]
+    arcade_cores: typing.List[str] = ["fbneo", "mame2003", "mame2010", "mame2003_plus", "mame2015", "mame"]
 
-    def createConfigForMode(self, region: str, mode: Mode, viewport_width: int, viewport_height: int, game_is_tate: int, system_rotation: Rotation, k31:bool=False, forceFullAndIntegerScale:bool=False) -> \
-            typing.Dict[
-                str, typing.Any]:
+    @staticmethod
+    def createConfigForMode(region: str, mode: Mode, viewport_width: int, viewport_height: int, game_is_tate: int, system_rotation: Rotation, k31: bool = False, forceFullAndIntegerScale: bool = False) -> \
+            typing.Dict[str, typing.Any]:
         config: typing.Dict[str, typing.Any] = {}
         if region == "all":
             config["crt_switch_timings_pal"] = '"' + mode.timings() + '"'
@@ -41,9 +42,9 @@ class LibretroConfigCRT:
         extension = ["_ntsc", "_pal"] if region == "all" else ["_" + region]
 
         if ((system_rotation.value == Rotation.none or system_rotation.value == Rotation.upsidedown) and not game_is_tate) \
-                or ((system_rotation.value == Rotation.left or system_rotation.value == Rotation.right) and game_is_tate):
+            or ((system_rotation.value == Rotation.left or system_rotation.value == Rotation.right) and game_is_tate):
             # we are in a yoko game on a yoko screen, or tate game on tate screen
-            if forceFullAndIntegerScale :
+            if forceFullAndIntegerScale:
                 if k31 or (viewport_height == 0 or viewport_height == mode.height):
                     config["aspect_ratio_index"] = '24'
                     config["video_scale_integer"] = '"true"'
@@ -57,7 +58,7 @@ class LibretroConfigCRT:
         final_y = (mode.height - viewport_height) // 2 if viewport_height > 0 else 0
 
         # Tate viewport calculation
-        if (system_rotation.value == Rotation.left or system_rotation.value == Rotation.right):
+        if system_rotation.value == Rotation.left or system_rotation.value == Rotation.right:
             if game_is_tate:
                 if not k31:
                     final_width = mode.width
@@ -65,7 +66,7 @@ class LibretroConfigCRT:
                     final_x = (mode.width - final_width) // 2
                     final_y = 0
             else:
-                final_width = mode.height * (3/4) * (mode.width//(mode.height*4/3))
+                final_width = mode.height * (3 / 4) * (mode.width // (mode.height * 4 / 3))
                 final_height = mode.height
                 final_x = (mode.width - final_width) // 2
                 final_y = 0
@@ -79,7 +80,7 @@ class LibretroConfigCRT:
             config["video_smooth"] = '"true"'
             if viewport_height + viewport_width == 0 or k31:
                 # Change the ratio to 3/4
-                final_width = mode.height * (3/4) * (mode.width//(mode.height*4/3))
+                final_width = mode.height * (3 / 4) * (mode.width // (mode.height * 4 / 3))
                 final_height = mode.height
                 final_x = (mode.width - final_width) // 2
                 final_y = 0
@@ -93,8 +94,7 @@ class LibretroConfigCRT:
         # Setting values
         for region in extension:
             config["custom_viewport_width" + region] = final_width
-            config[
-                "custom_viewport_height" + region] = final_height
+            config["custom_viewport_height" + region] = final_height
             config["custom_viewport_x" + region] = final_x
             config["custom_viewport_y" + region] = final_y
             # For arcade, the viewport info by region seems not selected sometimes on retroarch so we set default values
@@ -102,7 +102,8 @@ class LibretroConfigCRT:
             config["custom_viewport_y"] = final_y
         return config
 
-    def select_width(self, system: Emulator, mode_viewport_width: int, mode: Mode, gameIsTate: int = 0):
+    @staticmethod
+    def select_width(system: Emulator, mode_viewport_width: int, mode: Mode, gameIsTate: int = 0):
         # Vertical game plus tate mode
         if gameIsTate and (system.Rotation == 1 or system.Rotation == 3):
             return 0
@@ -116,7 +117,8 @@ class LibretroConfigCRT:
             return mode_viewport_width
         return 1840 + (system.CRTViewportWidth(mode.extractCRTResolution()) * 6)
 
-    def get_default_mode_name_for_config(self, screentype: CRTScreenType, region: CRTVideoStandard,
+    @staticmethod
+    def get_default_mode_name_for_config(screentype: CRTScreenType, region: CRTVideoStandard,
                                          resolutiontype: CRTResolutionType):
         if screentype == CRTScreenType.k31:
             if resolutiontype == CRTResolutionType.DoubleFreq:
@@ -130,8 +132,6 @@ class LibretroConfigCRT:
                 return "default:pal:288@50"
 
     def get_best_dimensions_for_arcade(self, system: Emulator, game: str, core: str):
-        width = 0
-        height = 0
         arcade_config = self.crt_config_parser.findArcadeGame(game, core)
         if arcade_config is None:
             for otherCore in self.arcade_cores:
@@ -161,9 +161,7 @@ class LibretroConfigCRT:
             return 1920, 0
         return 0, 0
 
-    def get_best_dimensions_for_default(self, system: Emulator, game: str = "", core: str = "") -> (int, int):
-        width = 0
-        height = 0
+    def get_best_dimensions_for_default(self, system: Emulator, game: str = "", core: str = "") -> tuple[int, int]:
         for region in [CRTVideoStandard.ALL, CRTVideoStandard.NTSC, CRTVideoStandard.PAL]:
             if game != "" and core in self.arcade_cores:
                 return self.get_best_dimensions_for_arcade(system, game, core)
@@ -193,7 +191,7 @@ class LibretroConfigCRT:
                                 config: typing.Dict[str, str | float | int]) -> typing.Dict[str, str | float | int]:
         game_config: CRTArcadeGameV2 = self.crt_config_parser.findArcadeGameV2(game_name, core)
         #
-        game_width_pp: int = (game_config.width) * system.CRTSuperrez.multiplier()
+        game_width_pp: int = game_config.width * system.CRTSuperrez.multiplier()
         # will be replaced when ES can generate modes
         viewport_width = system.CRTViewportWidth(
             CRTResolution.fromResolution(game_width_pp, game_config.height, game_config.vfreq, False)) * 4
@@ -234,12 +232,14 @@ class LibretroConfigCRT:
 
         return config
 
-    def manage_scanlines(self, system: Emulator, config:typing.Dict[str, str], vertical: bool):
+    @staticmethod
+    def manage_scanlines(system: Emulator, config: typing.Dict[str, str], vertical: bool):
         if system.CRTScreenType == CRTScreenType.k31 and system.CRTScanlines != CRTScanlines.NONE and system.CRTResolutionType == CRTResolutionType.Progressive:
             if (system.Rotation.isTate() and vertical) or (not system.Rotation.isTate() and not vertical):
                 config.update({"video_shader_enable": '"true"'})
                 config.update({"video_shader_dir": '"/recalbox/share/shaders/"'})
-                config.update({"video_shader": '/recalbox/share/shaders/rrgbd-scanlines-{}.glslp'.format(system.CRTScanlines)})
+                config.update(
+                    {"video_shader": '/recalbox/share/shaders/rrgbd-scanlines-{}.glslp'.format(system.CRTScanlines)})
 
     def createConfigFor(self, system: Emulator, rom: str) -> typing.Dict[str, str]:
         config: typing.Dict[str, str] = {"aspect_ratio_index": "23",
@@ -298,20 +298,20 @@ class LibretroConfigCRT:
         if config_core == "mame2015" or config_core == "mame":
             config_core = "mame2010"
 
-        forceIntergerScale = system.IntegerScale
+        forceIntegerScale = system.IntegerScale
         if system.Name in ["psx", "saturn"]:
-            forceIntergerScale = True
+            forceIntegerScale = True
             if system.CRTScreenType == CRTScreenType.k31:
                 config["video_scale_integer_overscale"] = '"true"'
         if system.CRTAdapter == CRTAdapter.RECALBOXRGBJAMMA:
-            forceIntergerScale = True
+            forceIntegerScale = True
             # Always force ntsc, because arcade monitors are 60HZ only
             system.CRTVideoStandard = CRTVideoStandard.NTSC
 
         # Arcade
         if core in self.arcade_cores and system.Name != "neogeocd":
             if self.v2:
-                # Debrayage en V2
+                # Clutch release in V2
                 return self.__configureArcadeGameV2(system, config_core, game_name, config)
             else:
                 game_config: CRTArcadeMode = self.crt_config_parser.findArcadeGame(game_name, config_core)
@@ -333,7 +333,7 @@ class LibretroConfigCRT:
                                                      gameIsTate,
                                                      system.Rotation,
                                                      k31=system.CRTScreenType == CRTScreenType.k31,
-                                                     forceFullAndIntegerScale=forceIntergerScale)
+                                                     forceFullAndIntegerScale=forceIntegerScale)
                         )
                     recallog("Setting 31kHz mode {} for arcade game".format(system.CRTResolutionType), log_type="CRT")
                     default = False
@@ -352,9 +352,9 @@ class LibretroConfigCRT:
 
                             recallog(
                                 "Setting CRT mode for {} arcade game {} running with {} : {}".format("tate" if gameIsTate else "yoko",
-                                                                                                        game_name,
-                                                                                                        core,
-                                                                                                        mode_id),
+                                                                                                     game_name,
+                                                                                                     core,
+                                                                                                     mode_id),
                                 log_type="CRT")
 
                             config.update(
@@ -362,7 +362,7 @@ class LibretroConfigCRT:
                                                          self.select_width(system, game_config[2], mode, gameIsTate),
                                                          game_config[3], gameIsTate, system.Rotation,
                                                          k31=system.CRTScreenType == CRTScreenType.k31,
-                                                         forceFullAndIntegerScale=forceIntergerScale))
+                                                         forceFullAndIntegerScale=forceIntegerScale))
                             default = False
                         else:
                             recallog("Game configuration not found for {}".format(game_name), log_type="CRT")
@@ -386,7 +386,7 @@ class LibretroConfigCRT:
                             self.createConfigForMode(region, mode,
                                                      self.select_width(system, system_config.viewport_width, mode, system.VerticalGame),
                                                      system_config.viewport_height, system.VerticalGame, system.Rotation,
-                                                     k31=False, forceFullAndIntegerScale=forceIntergerScale))
+                                                     k31=False, forceFullAndIntegerScale=forceIntegerScale))
                         default = False
                     else:
                         recallog(
@@ -412,7 +412,7 @@ class LibretroConfigCRT:
                                                      self.select_width(system, system_config.viewport_width, mode, system.VerticalGame),
                                                      system_config.viewport_height, system.VerticalGame, system.Rotation,
                                                      k31=system.CRTScreenType == CRTScreenType.k31,
-                                                     forceFullAndIntegerScale=forceIntergerScale))
+                                                     forceFullAndIntegerScale=forceIntegerScale))
                     default = False
         if default:
             recallog("Setting CRT default modes for {} on {}".format(game_name, system.Name), log_type="CRT")
@@ -427,7 +427,7 @@ class LibretroConfigCRT:
                         self.createConfigForMode(region, self.crt_mode_processor.processMode(
                             self.crt_config_parser.loadMode(defaultMode), system),
                                                  width, height, system.VerticalGame, system.Rotation,
-                                                 k31=system.CRTScreenType == CRTScreenType.k31, forceFullAndIntegerScale=forceIntergerScale))
+                                                 k31=system.CRTScreenType == CRTScreenType.k31, forceFullAndIntegerScale=forceIntegerScale))
                     recallog("Setting mode {} for {} with width {}".format(defaultMode, region, width), log_type="CRT")
 
             else:
@@ -442,7 +442,7 @@ class LibretroConfigCRT:
                             self.crt_config_parser.loadMode(defaultMode), system),
                                                  width, height, system.VerticalGame, system.Rotation,
                                                  k31=system.CRTScreenType == CRTScreenType.k31,
-                                                 forceFullAndIntegerScale=forceIntergerScale))
+                                                 forceFullAndIntegerScale=forceIntegerScale))
                     recallog("Setting mode {} for {} with width {}".format(defaultMode, region, width), log_type="CRT")
         if system.Name in ["wswan", "wswanc"]:
             config["video_vsync"] = '"false"'

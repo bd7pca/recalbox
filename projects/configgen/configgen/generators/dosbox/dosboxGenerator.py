@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 from configgen.Command import Command
 import configgen.recalboxFiles as recalboxFiles
 from configgen.Emulator import Emulator
@@ -9,6 +9,8 @@ from configgen.settings.keyValueSettings import keyValueSettings
 
 class DosBoxGenerator(Generator):
 
+    configFile = recalboxFiles.CONF + '/dosbox/dosbox.conf'
+
     # Main entry of the module
     # Return command
     def generate(self, system: Emulator, playersControllers: ControllerPerPlayer, recalboxOptions: keyValueSettings, args) -> Command:
@@ -18,12 +20,12 @@ class DosBoxGenerator(Generator):
         gameConfFile = gameDir + "/dosbox.cfg"
 
         commandArray = [recalboxFiles.recalboxBins[system.Emulator],
-			"-userconf",
-            "-fullscreen",
-			"-exit", 
-			"""{}""".format(batFile),
-			"-c", """set ROOT={}""".format(gameDir),
-			"-vkeybd", "/usr/share/dosbox"]
+                        "-userconf",
+                        "-fullscreen",
+                        "-exit",
+                        """{}""".format(batFile),
+                        "-c", """set ROOT={}""".format(gameDir),
+                        "-vkeybd", "/usr/share/dosbox"]
 
         if system.ShaderSet == 'scanlines':
             commandArray.append("-forcescaler")
@@ -36,7 +38,7 @@ class DosBoxGenerator(Generator):
         resolution = ResolutionParser(system.VideoMode)
         if resolution.isSet and resolution.selfProcess:
             extraConf = "[sdl]\nfullscreen=true\nvsync=true\nfullresolution={}\n".format(resolution.string)
-            extraConfPath = recalboxFiles.dosboxConfig + ".extra"
+            extraConfPath = self.configFile + ".extra"
             with open(extraConfPath, "w") as f:
                 f.write(extraConf)
             commandArray.append("-conf")
@@ -47,8 +49,8 @@ class DosBoxGenerator(Generator):
         if os.path.isfile(gameConfFile):
             commandArray.append("""{}""".format(gameConfFile))
         else:
-            commandArray.append("""{}""".format(recalboxFiles.dosboxConfig))
+            commandArray.append("""{}""".format(self.configFile))
 
         if system.HasArgs: commandArray.extend(system.Args)
 
-        return Command(videomode='default', array=commandArray, env={"SDL_VIDEO_GL_DRIVER":"/usr/lib/libGLESv2.so"})
+        return Command(videomode='default', array=commandArray, env={"SDL_VIDEO_GL_DRIVER": "/usr/lib/libGLESv2.so"})

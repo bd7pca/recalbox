@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 from configgen.Command import Command
 import configgen.recalboxFiles as recalboxFiles
 from configgen.Emulator import Emulator
@@ -7,6 +8,8 @@ from configgen.settings.keyValueSettings import keyValueSettings
 
 class FrotzGenerator(Generator):
 
+    configFile = recalboxFiles.HOME + '/.config/frotz/frotz.conf'
+
     def generate(self, system: Emulator, playersControllers: ControllerPerPlayer, recalboxOptions: keyValueSettings, args) -> Command:
 
         """
@@ -15,13 +18,13 @@ class FrotzGenerator(Generator):
         """
 
         from configgen.settings.iniSettings import IniSettings
-        settings = IniSettings(recalboxFiles.frotzConfig, True)
+        settings = IniSettings(self.configFile, True)
         settings.loadFile(True)\
                 .defineBool('on', 'no')
 
         # List of available colors:
         # 0: black, 1: red, 2: green, 3: yellow,4: blue,5: magenta, 6: cyan,
-        # 7: white, 8: light grey, 9: medium grey, 10: dark grey
+        # 7: white, 8: light grey, 9: medium gray, 10: dark gray
 
         # Set foreground color
         settings.setInt("Display", "Foreground", 7)
@@ -33,7 +36,7 @@ class FrotzGenerator(Generator):
         settings.setInt("Display", "Show More Prompts", 1)
 
         # Set gamma
-        settings.setInt("Display", "Gamma", 2.2)
+        settings.setFloat("Display", "Gamma", 2.2)
 
         # Set scaling X
         settings.setInt("Display", "Infocom V6 Scaling X", 2)
@@ -74,7 +77,7 @@ class FrotzGenerator(Generator):
         settings.saveFile()
 
         commandArray = [recalboxFiles.recalboxBins[system.Emulator],
-                        "-C", recalboxFiles.frotzConfig, "-F",
+                        "-C", self.configFile, "-F",
                         args.rom
                         ]
 

@@ -1,8 +1,8 @@
-
+#!/usr/bin/env python3
 
 class Architecture:
 
-    __Arch = "Unknown"  # type: str
+    __Arch: str = "Unknown"
 
     def __init__(self):
         self.__getArch()
@@ -24,49 +24,49 @@ class Architecture:
         return self.__Arch
 
     @property
-    def isPi0or1(self):
+    def isPi0or1(self) -> bool:
         return self.__Arch == "rpi1"
 
     @property
-    def isPi2(self):
+    def isPi2(self) -> bool:
         return self.__Arch == "rpi2"
 
     @property
-    def isPi3(self):
+    def isPi3(self) -> bool:
         return self.__Arch == "rpi3"
 
     @property
-    def isPi4(self):
+    def isPi4(self) -> bool:
         return self.__Arch == "rpi4" or self.__Arch == "rpi4_64"
 
     @property
-    def isPi5(self):
+    def isPi5(self) -> bool:
         return self.__Arch == "rpi5" or self.__Arch == "rpi5_64"
 
     @property
-    def isXu4(self):
+    def isXu4(self) -> bool:
         return self.__Arch == "odroidxu4"
 
     @property
-    def isGoa2(self):
+    def isGoa2(self) -> bool:
         return self.__Arch == "odroidgo2"
 
     @property
-    def isGoa3(self):
+    def isGoa3(self) -> bool:
         return self.__Arch == "odroidgo3"
 
     @property
-    def isX86(self):
+    def isX86(self) -> bool:
         return self.__Arch == "x86"
 
     @property
-    def isX64(self):
+    def isX64(self) -> bool:
         return self.__Arch == "x86_64"
 
     @property
-    def isRg353x(self):
+    def isRg353x(self) -> bool:
         return self.__Arch == "rg353x"
 
     @property
-    def isSupportingTvService(self):
+    def isSupportingTvService(self) -> bool:
         return self.isPi0or1 or self.isPi2

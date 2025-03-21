@@ -1,10 +1,11 @@
+#!/usr/bin/env python3
 from configgen.Emulator import Emulator
-from configgen.utils.recallog import recallog
 
 
 class CRTEmulatorSelector:
 
-    def chooseEmulatorAndCoreFor(self, emulator: Emulator, rom: str) -> Emulator:
+    @staticmethod
+    def chooseEmulatorAndCoreFor(emulator: Emulator, rom: str) -> Emulator:
         selected_emulator = emulator
 
         if emulator.Name == "240ptestsuite":
@@ -12,7 +13,7 @@ class CRTEmulatorSelector:
                 ".nes": "nes",
                 ".sfc": "snes",
                 ".bin": "megadrive",
-                ".gb": "gb",
+                ".gb" : "gb",
                 ".gba": "gba",
                 ".cdi": "dreamcast",
                 ".pce": "pcengine",

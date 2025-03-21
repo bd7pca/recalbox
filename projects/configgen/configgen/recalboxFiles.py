@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 HOME_INIT = '/recalbox/share_init/system/'
 HOME = '/recalbox/share/system'
 CONF = HOME + '/configs'
@@ -63,7 +63,6 @@ recalboxBins =\
     'xroar'       : '/usr/bin/xroar',
 }
 
-
 retroarchRoot = CONF + '/retroarch'
 retroarchCustom = retroarchRoot + '/retroarchcustom.cfg'
 retroarchCustomOrigin = retroarchRoot + "/retroarchcustom.cfg.origin"
@@ -77,28 +76,15 @@ retroarchCores = "/usr/lib/libretro/"
 shadersRoot = "/recalbox/share/shaders/"
 shadersExt = '.gplsp'
 libretroExt = '_libretro.so'
-screenshotsDir = "/recalbox/share/screenshots/"
-savesDir = "/recalbox/share/saves/"
+screenshotsDir = SCREENSHOTS + "/"
+savesDir = SAVES + "/"
 
-fbaRoot = CONF + '/fba/'
-fbaCustom = fbaRoot + 'fba2x.cfg'
-fbaCustomOrigin = fbaRoot + 'fba2x.cfg.origin'
-
-
-mupenConf = CONF + '/mupen64/'
-mupenCustom = mupenConf + "mupen64plus.cfg"
-mupenInput = mupenConf + "InputAutoCfg.ini"
-mupenSaves = SAVES + "/n64"
-mupenMappingUser = mupenConf + 'input.xml'
-mupenMappingSystem = '/recalbox/share_init/system/configs/mupen64/input.xml'
-
-shaderPresetRoot = "/recalbox/share_init/system/configs/shadersets/"
+shaderPresetRoot = HOME_INIT + "configs/shadersets/"
 
 kodiJoystick = HOME + '/.kodi/userdata/addon_data/peripheral.joystick/resources/buttonmaps/xml/linux/'
 kodiAdvancedSettings = HOME + '/.kodi/userdata/advancedsettings.xml'
-kodiMappingUser = CONF + '/kodi/input.xml'
-kodiMappingSystem = '/recalbox/share_init/system/configs/kodi/input.xml'
-
+kodiMappingUser    = CONF + '/kodi/input.xml'
+kodiMappingSystem  = HOME_INIT + 'configs/kodi/input.xml'
 
 moonlightCustom = CONF+'/moonlight'
 moonlightConfig = moonlightCustom + '/moonlight.conf'
@@ -129,51 +115,15 @@ scummvmSaves = SAVES + '/scummvm'
 libretroScummvmConfig = CONF + '/scummvm/libretro-scummvm.ini'
 libretroScummvmBios = BIOS + '/scummvm/extra'
 
-simcoupeConfig = HOME + '/.simcoupe/SimCoupe.cfg'
-
-viceConfig = CONF + "/vice/vice.conf"
-
-advancemameConfig = CONF + '/advancemame/advmame.rc'
-advancemameConfigOrigin = CONF + '/advancemame/advmame.rc.origin'
-
-amiberryMountPoint = '/tmp/amiga'
-amiberrySaves = SAVES
-
-daphneInputIni = CONF + '/daphne/dapinput.ini'
-daphneHomedir = ROMS + '/daphne'
-daphneDatadir = '/usr/share/daphne'
-
-oricutronConfig = HOME + '/.config/oricutron.cfg'
-
-openborConfig = HOME + '/configs/openbor/default.cfg'
-openborConfigOrigin = HOME + '/configs/openbor/default.cfg.origin'
-
-gsplusConfig = HOME + '/.config/gsplus.cfg'
-
 atari800CustomConfig = HOME + '/.atari800.cfg'
 
 hatariCustomConfig = HOME + '/.hatari/hatari.cfg'
 
-duckstationConfig = HOME + "/.config/duckstation/settings.ini"
-
-pcsxRootFolder = '/recalbox/share/system/configs/pcsx'
-pcsxConfigFile = pcsxRootFolder + '/pcsx.cfg'
-
-pisnesRootFolder = '/recalbox/share/system/configs/pisnes'
-pisnesConfigFile = pisnesRootFolder + '/snes9x.cfg'
-
 crtFilesRootFolder = '/recalbox/system/configs/crt/'
-crtUserFilesRootFolder = '/recalbox/share/system/configs/crt/'
+crtUserFilesRootFolder = CONF + '/crt/'
 
 minivmacRomFile = '/tmp/minivmac.cmd'
 minivmacOsFile = BIOS + '/macintosh/MinivMacBootv2.dsk'
-
-frotzConfig = HOME + '/.config/frotz/frotz.conf'
-
-sdlpopConfigFile = CONF + '/sdlpop/sdlpop.ini'
-sdlpopControllersFile = CONF + '/sdlpop/gamecontrollerdb.txt'
-
-xemuConfig = CONF + '/xemu/xemu.toml'
 
 vpinballRootFolder = CONF + '/vpinball'
 vpinballConfigFile = vpinballRootFolder + '/VPinballX-configgen.ini'
