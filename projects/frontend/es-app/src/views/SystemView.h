@@ -65,8 +65,8 @@ class SystemView : public IList<SystemViewData, SystemData*>
     //! Destructor
     ~SystemView() override { Thread::Stop(); }
 
-    void onShow() override {	mShowing = true; }
-    void onHide() override {	mShowing = false; }
+    void onShow() override { mShowing = true; }
+    void onHide() override { mShowing = false; stopScrolling(); }
 
     void goToSystem(SystemData* system, bool animate);
 
