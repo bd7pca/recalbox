@@ -180,6 +180,17 @@ class WindowManager
      */
     void NotifyViewChanges();
 
+  protected:
+    /*!
+     * Inherited class may know if a Gui poped up
+     */
+    virtual void FirstGuiOpened() {}
+
+    /*!
+     * Inherited class may know if the last Gui closed
+     */
+    virtual void LastGuiClosed() {}
+
   private:
     //! Maximum popup info
     static constexpr int sMaxInfoPopups = 10;

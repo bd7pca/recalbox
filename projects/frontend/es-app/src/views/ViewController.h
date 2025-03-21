@@ -98,9 +98,9 @@ class ViewController : public StaticLifeCycleControler<ViewController>
      */
     void BackToPreviousView();
 
-    bool IsInVirtualSystem() const { return isViewing(ViewType::GameList) && mCurrentSystem != nullptr && mCurrentSystem->IsVirtual(); }
+    [[nodiscard]] bool IsInVirtualSystem() const { return isViewing(ViewType::GameList) && mCurrentSystem != nullptr && mCurrentSystem->IsVirtual(); }
 
-    [[nodiscard]] inline bool isViewing(ViewType viewing) const { return mCurrentViewType == viewing; }
+    [[nodiscard]] bool isViewing(ViewType viewing) const { return mCurrentViewType == viewing; }
 
     bool CollectHelpItems(Help& help) override;
 
@@ -111,6 +111,16 @@ class ViewController : public StaticLifeCycleControler<ViewController>
     [[nodiscard]] Gui& CurrentUi() const { return *mCurrentView; }
 
     void ToggleFavorite(FileData* game, bool forceStatus = false, bool forcedStatus = false);
+
+    /*!
+     * Window manager told us that a GUI has popup up over the current view
+     */
+    void FirstGuiOpened();
+
+    /*!
+     * Window manager told us that the last GUI closed and make our current view fully visible
+     */
+    void LastGuiClosed();
 
     /*!
      * @brief Get the progress interface

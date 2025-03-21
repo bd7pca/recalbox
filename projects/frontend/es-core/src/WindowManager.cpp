@@ -44,6 +44,7 @@ bool WindowManager::UpdateHelpSystem()
 
 void WindowManager::pushGui(Gui* gui)
 {
+  if (!HasGui()) FirstGuiOpened();
   bool hadGui = false;
   if (Gui* top = peekGui(); top != nullptr) { top->onHide(); hadGui = true; }
   mGuiStack.Push(gui);
@@ -65,6 +66,7 @@ bool WindowManager::RemoveGui(Gui* gui)
     }
   if (Gui* top = peekGui(); top != nullptr && top != previousTop) top->onShow();
   if (!HasGui()) NotifyViewChanges();
+  if (result && !HasGui()) LastGuiClosed();
   return result;
 }
 
@@ -88,6 +90,7 @@ void WindowManager::deleteClosePendingGui()
     UpdateHelpSystem();
     if (!HasGui()) NotifyViewChanges();
   }
+  if (deleted && !HasGui()) LastGuiClosed();
 }
 
 void WindowManager::deleteAllGui()
@@ -103,6 +106,7 @@ void WindowManager::deleteAllGui()
     delete gui;
   }
   mGuiStack.Clear();
+  LastGuiClosed();
 }
 
 void WindowManager::displayMessage(const String& message, bool urgent)

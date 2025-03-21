@@ -104,6 +104,8 @@ class DetailedGameListView : public ISimpleGameListView
     void launch(FileData* game) override;
     void clean() override { mVideo.setVideo(Path::Empty); }
 
+    void StopListScrolling() override { mList.stopScrolling(); };
+
     /*!
      * @brief Get display name of the given game
      * @param game Game

@@ -1259,3 +1259,15 @@ void ViewController::RemoveGame(FileData& game)
     gl.second->RemoveGame(game);
 }
 
+void ViewController::FirstGuiOpened()
+{
+  if (mCurrentView != nullptr)
+    mCurrentView->onHide();
+}
+
+void ViewController::LastGuiClosed()
+{
+  if (mCurrentView != nullptr)
+    mCurrentView->onShow();
+}
+

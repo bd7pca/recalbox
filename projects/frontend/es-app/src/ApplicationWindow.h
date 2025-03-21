@@ -29,6 +29,16 @@ class ApplicationWindow: public WindowManager
      */
     bool UpdateHelpSystem() override;
 
+    /*!
+     * Inherited class may know if a Gui poped up
+     */
+    virtual void FirstGuiOpened() { mViewController.FirstGuiOpened(); }
+
+    /*!
+     * Inherited class may know if the last Gui closed
+     */
+    virtual void LastGuiClosed() { mViewController.LastGuiClosed(); }
+
   public:
     /*!
      * @brief Constructor

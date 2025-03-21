@@ -57,6 +57,11 @@ class ISimpleGameListView : public Gui
 
     bool CollectHelpItems(Help& help) override;
 
+    void onHide() override { StopListScrolling(); }
+
+    //! Implementation must stop any move
+    virtual void StopListScrolling() = 0;
+
     /*!
      * @brief Get available initials of games from the current gamelist
      * @return Unicode character array
