@@ -22,6 +22,20 @@ struct TextListData
   bool useHzAlignment;
 };
 
+template <typename T> class ITextListComponentInterface
+{
+  public:
+    //! Default destructor
+    virtual ~ITextListComponentInterface() = default;
+
+    /*!
+     * @brief Called when the cursor move to a new position
+     * @param index New position index
+     * @param data New position user data
+     */
+    virtual void OnCursorChanged(int index, T data) = 0;
+};
+
 //A graphical list. Supports multiple colors for rows and scrolling.
 template <typename T>
 class TextListComponent : public IList<TextListData, T>
@@ -62,16 +76,17 @@ public:
   //! Get alignment
   [[nodiscard]] HorizontalAlignment Alignment() const { return mAlignment; }
 
-  inline void setSelectedAt(int index, const T& object) { mEntries[index].object = object; }
-	inline void setAlignment(HorizontalAlignment align) { mAlignment = align; }
-	inline void setCursorChangedCallback(const std::function<void(CursorState)>& func) { mCursorChangedCallback = func; }
-	inline void setFont(const std::shared_ptr<Font>& font)
+  void setSelectedAt(int index, const T& object) { mEntries[index].object = object; }
+	void setAlignment(HorizontalAlignment align) { mAlignment = align; }
+	void setCursorChangedCallback(const std::function<void(CursorState)>& func) { mCursorChangedCallback = func; }
+  void SetCursorChangedCallback(ITextListComponentInterface<T>* interface) { mCursorChangedCallbackInterface = interface; }
+	void setFont(const std::shared_ptr<Font>& font)
 	{
 		mFont = font;
 	}
 
-  inline bool IsUppercase() const { return mUppercase; }
-  inline void setUppercase(bool uppercase)
+  [[nodiscard]] bool IsUppercase() const { return mUppercase; }
+  void setUppercase(bool uppercase)
 	{
 		(void)uppercase;
 		mUppercase = true; // TODO: Check
@@ -79,22 +94,22 @@ public:
 
   void setAutoAlternate(bool state) { mAutoAlternate = state; }
   void setShiftSelectedTextColor(bool invert) { mShiftSelectedTextColor = invert; }
-	inline void setSelectorHeight(float selectorScale) { mSelectorHeight = (selectorScale != 0) ? selectorScale : EntryHeight(); }
-	inline void setSelectorOffsetY(float selectorOffsetY) { mSelectorOffsetY = selectorOffsetY; }
-	inline void setSelectorColor(unsigned int color) { mSelectorColor = color; updateBarColor(); }
-	inline void setSelectedColor(unsigned int color) { mSelectedColor = color; updateBarColor(); }
-	inline void setScrollSound(AudioManager::AudioHandle sound) { mScrollSound = sound; }
-	inline void setColorAt(unsigned int id, unsigned int color) { mColors[id] = color; }
-	inline void setSound(AudioManager::AudioHandle sound) { mScrollSound = sound; }
-	inline void setLineSpacing(float lineSpacing) { mLineSpacing = lineSpacing; }
-  inline void setHorizontalMargin(float horizontalMargin) { mHorizontalMargin = horizontalMargin; }
+	void setSelectorHeight(float selectorScale) { mSelectorHeight = (selectorScale != 0) ? selectorScale : EntryHeight(); }
+	void setSelectorOffsetY(float selectorOffsetY) { mSelectorOffsetY = selectorOffsetY; }
+	void setSelectorColor(unsigned int color) { mSelectorColor = color; updateBarColor(); }
+	void setSelectedColor(unsigned int color) { mSelectedColor = color; updateBarColor(); }
+	void setScrollSound(AudioManager::AudioHandle sound) { mScrollSound = sound; }
+	void setColorAt(unsigned int id, unsigned int color) { mColors[id] = color; }
+	void setSound(AudioManager::AudioHandle sound) { mScrollSound = sound; }
+	void setLineSpacing(float lineSpacing) { mLineSpacing = lineSpacing; }
+  void setHorizontalMargin(float horizontalMargin) { mHorizontalMargin = horizontalMargin; }
 
-  [[nodiscard]] inline float EntryHeight() const { return Math::round(mFont->getMaxHeight() * mLineSpacing); }
-  [[nodiscard]] inline float Spacing() const { return mLineSpacing; }
-  [[nodiscard]] inline float FontHeight() const { return mFont->getMaxHeight(); }
-  [[nodiscard]] inline unsigned int Color(unsigned int id) const { return mColors[id]; }
+  [[nodiscard]] float EntryHeight() const { return Math::round(mFont->getMaxHeight() * mLineSpacing); }
+  [[nodiscard]] float Spacing() const { return mLineSpacing; }
+  [[nodiscard]] float FontHeight() const { return mFont->getMaxHeight(); }
+  [[nodiscard]] unsigned int Color(unsigned int id) const { return mColors[id]; }
 
-  [[nodiscard]] inline float getHorizontalMargin() const { return mHorizontalMargin; }
+  [[nodiscard]] float getHorizontalMargin() const { return mHorizontalMargin; }
 
   protected:
 	void onScroll(int amt) override { (void)amt; AudioManager::Instance().PlaySound(mScrollSound); }
@@ -155,6 +170,7 @@ public:
   unsigned int mColors[COLOR_ID_COUNT];
   std::shared_ptr<Font> mFont;
   std::function<void(CursorState state)> mCursorChangedCallback;
+  ITextListComponentInterface<T>* mCursorChangedCallbackInterface;
   AudioManager::AudioHandle mScrollSound;
 
   ITextListComponentOverlay<T>* mOverlay;
@@ -194,6 +210,7 @@ TextListComponent<T>::TextListComponent(WindowManager& window)
   , mSelectorImage(window)
   , mColors{ 0x0000FFFF, 0x00FF00FF}
   , mFont(Font::get(FONT_SIZE_MEDIUM))
+  , mCursorChangedCallbackInterface(nullptr)
   , mScrollSound(0)
   , mOverlay(nullptr)
   , mMarqueeOffset(0)
@@ -555,8 +572,9 @@ void TextListComponent<T>::onCursorChanged(const CursorState& state)
 	mMarqueeOffset = 0;
 	mMarqueeTime = 0;
 
-	if(mCursorChangedCallback)
-		mCursorChangedCallback(state);
+  if(mCursorChangedCallback) mCursorChangedCallback(state);
+  if (!mEntries.empty())
+    if (mCursorChangedCallbackInterface != nullptr) mCursorChangedCallbackInterface->OnCursorChanged(mCursor, mEntries[mCursor].object);
 }
 
 template <typename T>

@@ -8,6 +8,8 @@
 #include "SlowDataInformation.h"
 #include "views/PictogramCaches.h"
 #include "GamelistViewType.h"
+#include "guis/ItemTracker/QuickJumpItemHolder.h"
+#include "guis/ItemTracker/IQuickJumpTracker.h"
 #include <systems/SystemData.h>
 
 class SystemManager;
@@ -24,6 +26,7 @@ enum class FileChangeType
 
 class ISimpleGameListView : public Gui
                           , private IThemeSwitchable
+                          , private IQuickJumpTracker
 {
   public:
     enum class Change
@@ -35,6 +38,8 @@ class ISimpleGameListView : public Gui
     ISimpleGameListView(WindowManager& window, SystemManager& systemManager, SystemData& system, const IGlobalVariableResolver& resolver, PictogramCaches& flagCache);
 
     ~ISimpleGameListView() override = default;
+
+    void ShowQuickJump();
 
     /*!
      * @brief Get Arcade interface
@@ -61,18 +66,6 @@ class ISimpleGameListView : public Gui
 
     //! Implementation must stop any move
     virtual void StopListScrolling() = 0;
-
-    /*!
-     * @brief Get available initials of games from the current gamelist
-     * @return Unicode character array
-     */
-    virtual Array<String::Unicode> GetAvailableLetters();
-
-    /*!
-     * @brief Move to the given letter in the gamelist
-     * @param unicode Unicode letter to move to
-     */
-    virtual void JumpToLetter(unsigned int unicode);
 
     /*!
      * @brief Move to next or previous letter in the gamelist
@@ -134,7 +127,12 @@ class ISimpleGameListView : public Gui
      */
     virtual void ReturnedFromGame(FileData* game) { (void)game; }
 
-    virtual FileData::List getFileDataList() = 0;
+    /*!
+     * @brief Implementation may return a filelist than may be used to quick move or jump.
+     * ArcadeView for exemple may choose to return parent-only items.
+     * @return List of FileData
+     */
+    virtual FileData::List GetHighLevelFileList() = 0;
 
     /*!
      * @brief Must be called right after the constructor
@@ -196,6 +194,16 @@ class ISimpleGameListView : public Gui
 
     virtual FileData* getEmptyListItem() = 0;
 
+    /*!
+     * @brief Get raw text display name w/o any icon or decoration
+     * @param game Game from wich to get the name
+     * @return Raw display name
+     */
+    virtual String GetRawDisplayName(const FileData& game) = 0;
+
+    // Configuration cache
+    RecalboxConf& mConf;
+
     //! Flag texture cache
     PictogramCaches& mPictogramCaches;
 
@@ -214,6 +222,9 @@ class ISimpleGameListView : public Gui
     ThemeExtras mThemeExtras;
 
     std::stack<FolderData*> mCursorStack;
+
+    //! Item tracker
+    QuickJumpItemHolder mTrackedItems;
 
     /*
      * IThemeSwitchable
@@ -245,4 +256,15 @@ class ISimpleGameListView : public Gui
 
     //! Is this the favorite gamelist?
     bool IsFavoriteSystem() { return mSystem.IsFavorite(); }
+
+
+    /*
+     * IQuickJump§Tracker implementation
+     */
+
+    /*!
+     * @brief Called when the user select a new item to move to
+     * @param item Item to move to
+     */
+    void QuickJumpTo(FileData* item) override;
 };
