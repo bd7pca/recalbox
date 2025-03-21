@@ -695,23 +695,6 @@ const SelectorEntry<AudioMode>::List& MenuDataProvider::GetAudioModeEntries()
   return list;
 }
 
-SelectorEntry<String::Unicode>::List MenuDataProvider::GetLetterEntries(SystemData* system)
-{
-  SelectorEntry<String::Unicode>::List list;
-
-  // Get available letters
-  ISimpleGameListView* gamelist = ViewController::Instance().GetOrCreateGamelistView(system, false);
-  Array<String::Unicode> letters = gamelist->GetAvailableLetters();
-  if (!letters.Empty())
-  {
-    // Build list
-    for (String::Unicode unicode : letters)
-      list.push_back({ String(unicode, 1), unicode });
-  }
-
-  return list;
-}
-
 SelectorEntry<RecalboxConf::GamelistDecoration>::List MenuDataProvider::GetDecorationEntries(const SystemData& system)
 {
   (void)system;

@@ -179,16 +179,13 @@ String ArcadeGameListView::getArcadeItemIcon(const ArcadeTupple& game)
   return result.Append(' ');
 }
 
-String ArcadeGameListView::GetDisplayName(const ArcadeTupple& game)
+FileData::List ArcadeGameListView::GetHighLevelFileList()
 {
-  if (RecalboxConf::Instance().GetArcadeUseDatabaseNames() && game.mArcade != nullptr)
-    return game.mArcade->ArcadeName();
-  return RecalboxConf::Instance().GetDisplayByFileName() ? game.mGame->Metadata().RomFileOnly().ToString() : game.mGame->Name(); // TODO: Use gugue new displayable name ASAP
-}
-
-String ArcadeGameListView::GetIconifiedDisplayName(const ArcadeTupple& game)
-{
-  return getArcadeItemIcon(game).Append(GetDisplayName(game));
+  FileData::List items;
+  for (const ParentTupple& parent : mGameList)
+    if (parent.mCloneList == nullptr)
+      items.Add(parent.mGame);
+  return items;
 }
 
 void ArcadeGameListView::BuildAndSortArcadeGames(FileData::List& items, FileSorts::ComparerArcade comparer, bool ascending)
@@ -435,61 +432,11 @@ void ArcadeGameListView::Unfold()
   // Set cursor
   setCursor(item);
 }
-
-Array<String::Unicode> ArcadeGameListView::GetAvailableLetters()
-{
-  constexpr int UnicodeSize = 0x10000;
-  FileData::List files = getFileDataList(); // All file
-  Array<unsigned int> unicode;        // 1 bit per unicode char used
-  unicode.ExpandTo(UnicodeSize / (sizeof(unsigned int) * 8));
-
-  for (auto* file : files)
-    if (file->IsGame())
-    {
-      const ArcadeTupple& currentArcade = Lookup(*file);
-      if (currentArcade.mArcade != nullptr && currentArcade.mArcade->Hierarchy() == ArcadeGame::Type::Clone) continue; // Skip clones
-
-      // Tag every first characters from every game name
-      String::Unicode wc = String::UpperUnicode(file->Name().ReadFirstUTF8());
-      if (wc < UnicodeSize) // Ignore extended unicodes
-        unicode((int)(wc >> 5)) |= 1 << (wc & 0x1F);
-    }
-
-  // Rebuild a self-sorted unicode list with all tagged characters
-  int unicodeOffset = 0;
-  Array<String::Unicode> result;
-  for(unsigned int i : unicode)
-  {
-    if (i != 0)
-      for (int bit = 0; bit < 32; ++bit)
-        if (((i >> bit) & 1) != 0)
-          result.Add(unicodeOffset + bit);
-    unicodeOffset += 32;
-  }
-
-  return result;
-}
-
-void ArcadeGameListView::JumpToLetter(unsigned int unicode)
-{
-  for(int c = 0; c < (int)getCursorIndexMax(); ++c)
-    if (getDataAt(c)->IsGame())
-    {
-      const ArcadeTupple& currentArcade = Lookup(*getDataAt(c));
-      if (currentArcade.mArcade != nullptr && currentArcade.mArcade->Hierarchy() == ArcadeGame::Type::Clone) continue; // Skip clones
-      if (String::UpperUnicode(LookupDisplayName(*getDataAt(c)).ReadFirstUTF8()) == unicode)
-      {
-        setCursor(getDataAt(c));
-        break;
-      }
-    }
-}
-
 void ArcadeGameListView::JumpToNextLetter(bool forward)
 {
   const ArcadeTupple& baseArcade = Lookup(*getCursor());
   const FileData* baseGame = baseArcade.mArcade != nullptr && baseArcade.mArcade->Hierarchy() == ArcadeGame::Type::Clone ? baseArcade.mArcade->Parent() : getCursor();
-  UnicodeChar baseChar = String::UpperUnicode(LookupDisplayName(*baseGame).ReadFirstUTF8());
+  UnicodeChar baseChar = String::UpperUnicode(GetRawDisplayName(*baseGame).ReadFirstUTF8());
   int max = getCursorIndexMax() + 1;
   int step = max + (forward ? 1 : -1);
 
@@ -498,31 +445,12 @@ void ArcadeGameListView::JumpToNextLetter(bool forward)
   {
     const ArcadeTupple& currentArcade = Lookup(*getDataAt(i));
     if (currentArcade.mArcade != nullptr && currentArcade.mArcade->Hierarchy() == ArcadeGame::Type::Clone) continue; // Skip clones
-    if (String::UpperUnicode(LookupDisplayName(*getDataAt(i)).ReadFirstUTF8()) != baseChar)
+    if (String::UpperUnicode(GetRawDisplayName(*getDataAt(i)).ReadFirstUTF8()) != baseChar)
     {
       setCursorIndex(i);
       break;
     }
   }
-}
-
-const ArcadeTupple& ArcadeGameListView::Lookup(const FileData& item)
-{
-  for(const ParentTupple& parent : mGameList)
-    if (parent.mGame == &item) return parent;
-    else if (parent.mCloneList != nullptr)
-      for(const ArcadeTupple& clone : *parent.mCloneList)
-        if (clone.mGame == &item)
-          return clone;
-
-  { LOG(LogError) << "[ArcadeGameListView] Lookup FileData failed for game " << item.Name(); }
-  static ArcadeTupple nullTupple(nullptr, nullptr);
-  return nullTupple;
-}
-
-String ArcadeGameListView::LookupDisplayName(const FileData& item)
-{
-  return GetDisplayName(Lookup(item));
 }
 
 std::vector<ArcadeDatabase::Manufacturer> ArcadeGameListView::GetManufacturerList() const
@@ -544,6 +472,37 @@ int ArcadeGameListView::GetGameCountForManufacturer(int driverIndex) const
         if (clone.mArcade->LimitedManufacturer().Contains(driverIndex)) count++;
   }
   return count;
+}
+
+const ArcadeTupple& ArcadeGameListView::Lookup(const FileData& item)
+{
+  for(const ParentTupple& parent : mGameList)
+    if (parent.mGame == &item) return parent;
+    else if (parent.mCloneList != nullptr)
+      for(const ArcadeTupple& clone : *parent.mCloneList)
+        if (clone.mGame == &item)
+          return clone;
+
+  { LOG(LogError) << "[ArcadeGameListView] Lookup FileData failed for game " << item.Name(); }
+  static ArcadeTupple nullTupple(nullptr, nullptr);
+  return nullTupple;
+}
+
+String ArcadeGameListView::GetRawDisplayName(const FileData& game)
+{
+  return GetDisplayName(Lookup(game));
+}
+
+String ArcadeGameListView::GetDisplayName(const ArcadeTupple& game)
+{
+  if (RecalboxConf::Instance().GetArcadeUseDatabaseNames() && game.mArcade != nullptr)
+    return game.mArcade->ArcadeName();
+  return RecalboxConf::Instance().GetDisplayByFileName() ? game.mGame->Metadata().RomFileOnly().ToString() : game.mGame->Name(); // TODO: Use gugue new displayable name ASAP
+}
+
+String ArcadeGameListView::GetIconifiedDisplayName(const ArcadeTupple& game)
+{
+  return getArcadeItemIcon(game).Append(GetDisplayName(game));
 }
 
 String ArcadeGameListView::GetDisplayName(FileData& game)
@@ -581,4 +540,5 @@ void ArcadeGameListView::RefreshItem(FileData* game)
   if (index < 0) { LOG(LogError) << "[DetailedGameListView] Trying to refresh a not found item"; return; }
   mList.changeTextAt(index, GetDisplayName(*game));
 }
+
 

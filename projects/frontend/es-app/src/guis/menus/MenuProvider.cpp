@@ -597,6 +597,14 @@ void MenuProvider::MenuActionTriggered(ItemAction& item, int id)
       mWindow.pushGui(new GuiDownloader(mWindow, *item.Context().System(), mSystemManager));
       break;
     }
+    case MenuItemType::JumpToLetter:
+    {
+      mWindow.CloseAll();
+      assert(item.Context().HasSystem() && "No system context");
+      ISimpleGameListView* gamelist = ViewController::Instance().GetOrCreateGamelistView(item.Context().System(), false);
+      gamelist->ShowQuickJump();
+      break;
+    }
     default:
       mWindow.displayMessage("[MenuProcessor] Unprocessed id " + MenuConverters::ItemToString((MenuItemType)id) + " in MenuActionTriggered !");
   }
@@ -1268,16 +1276,9 @@ void MenuProvider::MenuSingleChanged(ItemSelectorBase<String::Unicode>& item, in
 {
   (void)item;
   (void)index;
+  (void)value;
   switch((MenuItemType)id)
   {
-    case MenuItemType::JumpToLetter:
-    {
-      assert(item.Context().HasSystem() && "No system context");
-      ISimpleGameListView* gamelist = ViewController::Instance().GetOrCreateGamelistView(item.Context().System(), false);
-      gamelist->JumpToLetter(value);
-      //RefreshGameMenuContext();
-      break;
-    }
     default:
       mWindow.displayMessage("[MenuProcessor] Unprocessed id " + MenuConverters::ItemToString((MenuItemType)id) + " in MenuSingleChanged<String::Unicode> !");
   }

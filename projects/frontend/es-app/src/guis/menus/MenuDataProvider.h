@@ -126,8 +126,6 @@ class MenuDataProvider
     static SelectorEntry<String>::List GetAudioOutputEntries();
     //! Get audio mode list
     static const SelectorEntry<AudioMode>::List& GetAudioModeEntries();
-    //! Get first game letters from the gamelist related to the given system
-    static SelectorEntry<String::Unicode>::List GetLetterEntries(SystemData* system);
     //! Get decorations list
     SelectorEntry<RecalboxConf::GamelistDecoration>::List GetDecorationEntries(const SystemData& system);
     //! Get region list
