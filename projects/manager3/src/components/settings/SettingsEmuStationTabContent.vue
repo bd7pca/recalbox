@@ -16,7 +16,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('settings.emustation.display.videomode.help') }}
+              {{ t('settings.emustation.display.videomode.help') }}
             </template>
           </WrappedSelect>
           <WrappedToggle
@@ -28,7 +28,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('settings.emustation.display.force43.help') }}
+              {{ t('settings.emustation.display.force43.help') }}
             </template>
           </WrappedToggle>
         </template>
@@ -45,11 +45,11 @@
             help
           >
             <template v-slot:help>
-              {{ $t('settings.emustation.menus.menuStyle.help.availableOptions') }}
+              {{ t('settings.emustation.menus.menuStyle.help.availableOptions') }}
               <ul>
-                <li v-html="$t('settings.emustation.menus.menuStyle.help.bartop')"></li>
-                <li v-html="$t('settings.emustation.menus.menuStyle.help.default')"></li>
-                <li v-html="$t('settings.emustation.menus.menuStyle.help.none')"></li>
+                <li v-html="t('settings.emustation.menus.menuStyle.help.bartop')"></li>
+                <li v-html="t('settings.emustation.menus.menuStyle.help.default')"></li>
+                <li v-html="t('settings.emustation.menus.menuStyle.help.none')"></li>
               </ul>
             </template>
           </WrappedSelect>
@@ -66,7 +66,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('settings.emustation.menus.systemSelectedAsDefault.help') }}
+              {{ t('settings.emustation.menus.systemSelectedAsDefault.help') }}
             </template>
           </WrappedSelect>
 
@@ -81,7 +81,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('settings.emustation.menus.startFromFirstSystem.help') }}
+              {{ t('settings.emustation.menus.startFromFirstSystem.help') }}
             </template>
           </WrappedToggle>
           <WrappedToggle
@@ -93,7 +93,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('settings.emustation.menus.disableSystemSelection.help') }}
+              {{ t('settings.emustation.menus.disableSystemSelection.help') }}
             </template>
           </WrappedToggle>
           <WrappedToggle
@@ -105,7 +105,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('settings.emustation.menus.quickSystemSelect.help') }}
+              {{ t('settings.emustation.menus.quickSystemSelect.help') }}
             </template>
           </WrappedToggle>
           <WrappedSelect
@@ -118,17 +118,17 @@
             help
           >
             <template v-slot:help>
-              {{ $t('settings.emustation.menus.systemsorting.help.availableOptions') }}
+              {{ t('settings.emustation.menus.systemsorting.help.availableOptions') }}
               <ul>
-                <li v-html="$t('settings.emustation.menus.systemsorting.help.0')"></li>
-                <li v-html="$t('settings.emustation.menus.systemsorting.help.1')"></li>
-                <li v-html="$t('settings.emustation.menus.systemsorting.help.2')"></li>
-                <li v-html="$t('settings.emustation.menus.systemsorting.help.3')"></li>
-                <li v-html="$t('settings.emustation.menus.systemsorting.help.4')"></li>
-                <li v-html="$t('settings.emustation.menus.systemsorting.help.5')"></li>
-                <li v-html="$t('settings.emustation.menus.systemsorting.help.6')"></li>
-                <li v-html="$t('settings.emustation.menus.systemsorting.help.7')"></li>
-                <li v-html="$t('settings.emustation.menus.systemsorting.help.8')"></li>
+                <li v-html="t('settings.emustation.menus.systemsorting.help.0')"></li>
+                <li v-html="t('settings.emustation.menus.systemsorting.help.1')"></li>
+                <li v-html="t('settings.emustation.menus.systemsorting.help.2')"></li>
+                <li v-html="t('settings.emustation.menus.systemsorting.help.3')"></li>
+                <li v-html="t('settings.emustation.menus.systemsorting.help.4')"></li>
+                <li v-html="t('settings.emustation.menus.systemsorting.help.5')"></li>
+                <li v-html="t('settings.emustation.menus.systemsorting.help.6')"></li>
+                <li v-html="t('settings.emustation.menus.systemsorting.help.7')"></li>
+                <li v-html="t('settings.emustation.menus.systemsorting.help.8')"></li>
               </ul>
             </template>
           </WrappedSelect>
@@ -141,7 +141,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('settings.emustation.menus.showOnlyScrapedGames.help') }}
+              {{ t('settings.emustation.menus.showOnlyScrapedGames.help') }}
             </template>
           </WrappedToggle>
           <WrappedToggle
@@ -153,7 +153,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('settings.emustation.menus.clock.help') }}
+              {{ t('settings.emustation.menus.clock.help') }}
             </template>
           </WrappedToggle>
         </template>
@@ -170,7 +170,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('settings.emustation.filters.showonlylatestversion.help') }}
+              {{ t('settings.emustation.filters.showonlylatestversion.help') }}
             </template>
           </WrappedToggle>
           <WrappedToggle
@@ -182,7 +182,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('settings.emustation.filters.favoritesonly.help') }}
+              {{ t('settings.emustation.filters.favoritesonly.help') }}
             </template>
           </WrappedToggle>
           <WrappedToggle
@@ -194,7 +194,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('settings.emustation.filters.showhidden.help') }}
+              {{ t('settings.emustation.filters.showhidden.help') }}
             </template>
           </WrappedToggle>
           <WrappedToggle
@@ -206,7 +206,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('settings.emustation.filters.filteradultgames.help') }}
+              {{ t('settings.emustation.filters.filteradultgames.help') }}
             </template>
           </WrappedToggle>
           <WrappedToggle
@@ -218,7 +218,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('settings.emustation.filters.hidepreinstalledgames.help') }}
+              {{ t('settings.emustation.filters.hidepreinstalledgames.help') }}
             </template>
           </WrappedToggle>
           <WrappedToggle
@@ -230,7 +230,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('settings.emustation.filters.hidenogames.help') }}
+              {{ t('settings.emustation.filters.hidenogames.help') }}
             </template>
           </WrappedToggle>
           <WrappedToggle
@@ -242,7 +242,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('settings.emustation.filters.displaybyfilename.help') }}
+              {{ t('settings.emustation.filters.displaybyfilename.help') }}
             </template>
           </WrappedToggle>
         </template>
@@ -260,7 +260,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('settings.emustation.virtualsystems.allgames.help') }}
+              {{ t('settings.emustation.virtualsystems.allgames.help') }}
             </template>
           </WrappedToggle>
           <WrappedToggle
@@ -272,7 +272,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('settings.emustation.virtualsystems.multiplayer.help') }}
+              {{ t('settings.emustation.virtualsystems.multiplayer.help') }}
             </template>
           </WrappedToggle>
           <WrappedToggle
@@ -284,7 +284,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('settings.emustation.virtualsystems.lastplayed.help') }}
+              {{ t('settings.emustation.virtualsystems.lastplayed.help') }}
             </template>
           </WrappedToggle>
           <WrappedToggle
@@ -296,7 +296,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('settings.emustation.virtualsystems.lightgun.help') }}
+              {{ t('settings.emustation.virtualsystems.lightgun.help') }}
             </template>
           </WrappedToggle>
           <WrappedToggle
@@ -308,7 +308,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('settings.emustation.virtualsystems.ports.help') }}
+              {{ t('settings.emustation.virtualsystems.ports.help') }}
             </template>
           </WrappedToggle>
           <WrappedToggle
@@ -320,7 +320,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('settings.emustation.virtualsystems.tate.help') }}
+              {{ t('settings.emustation.virtualsystems.tate.help') }}
             </template>
           </WrappedToggle>
           <WrappedToggle
@@ -332,7 +332,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('settings.emustation.tateonly.help') }}
+              {{ t('settings.emustation.tateonly.help') }}
             </template>
           </WrappedToggle>
         </template>
@@ -349,7 +349,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('settings.emustation.theme.folder.help') }}
+              {{ t('settings.emustation.theme.folder.help') }}
             </template>
           </WrappedSelect>
           <WrappedSelect
@@ -362,11 +362,11 @@
             help
           >
             <template v-slot:help>
-              {{ $t('settings.emustation.theme.transition.help.availableOptions') }}
+              {{ t('settings.emustation.theme.transition.help.availableOptions') }}
               <ul>
-                <li v-html="$t('settings.emustation.theme.transition.help.0')"></li>
-                <li v-html="$t('settings.emustation.theme.transition.help.1')"></li>
-                <li v-html="$t('settings.emustation.theme.transition.help.2')"></li>
+                <li v-html="t('settings.emustation.theme.transition.help.0')"></li>
+                <li v-html="t('settings.emustation.theme.transition.help.1')"></li>
+                <li v-html="t('settings.emustation.theme.transition.help.2')"></li>
               </ul>
             </template>
           </WrappedSelect>
@@ -380,7 +380,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('settings.emustation.theme.region.help') }}
+              {{ t('settings.emustation.theme.region.help') }}
             </template>
           </WrappedSelect>
           <WrappedToggle
@@ -392,10 +392,10 @@
             help
           >
             <template v-slot:help>
-              {{ $t('settings.emustation.theme.carousel.help.availableOptions') }}
+              {{ t('settings.emustation.theme.carousel.help.availableOptions') }}
               <ul>
-                <li v-html="$t('settings.emustation.theme.carousel.help.0')"></li>
-                <li v-html="$t('settings.emustation.theme.carousel.help.1')"></li>
+                <li v-html="t('settings.emustation.theme.carousel.help.0')"></li>
+                <li v-html="t('settings.emustation.theme.carousel.help.1')"></li>
               </ul>
             </template>
           </WrappedToggle>
@@ -412,7 +412,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('settings.emustation.popups.showhelp.help') }}
+              {{ t('settings.emustation.popups.showhelp.help') }}
             </template>
           </WrappedToggle>
           <WrappedSlider
@@ -427,7 +427,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('settings.emustation.popups.popup.help.help') }}
+              {{ t('settings.emustation.popups.popup.help.help') }}
             </template>
           </WrappedSlider>
           <WrappedSlider
@@ -442,7 +442,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('settings.emustation.popups.popup.music.help') }}
+              {{ t('settings.emustation.popups.popup.music.help') }}
             </template>
           </WrappedSlider>
           <WrappedSlider
@@ -457,7 +457,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('settings.emustation.popups.popup.netplay.help') }}
+              {{ t('settings.emustation.popups.popup.netplay.help') }}
             </template>
           </WrappedSlider>
         </template>
@@ -475,6 +475,9 @@ import { useSystemStore } from 'stores/configuration/system';
 import WrappedSlider from 'components/ui-kit/WrappedSlider.vue';
 import FormFragmentContainer from 'components/ui-kit/FormFragmentContainer.vue';
 import { useGlobalStore } from 'stores/configuration/global';
+import { useI18n } from 'vue-i18n';
+
+const { t } = useI18n({ useScope: 'global' });
 
 const emulationstationStore = useEmulationstationStore();
 emulationstationStore.fetch();

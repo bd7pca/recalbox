@@ -13,7 +13,7 @@
         help
       >
         <template v-slot:help>
-          {{ $t('emulation.global.netplay.activate.help') }}
+          {{ t('emulation.global.netplay.activate.help') }}
         </template>
       </WrappedToggle>
       <WrappedTextInput
@@ -26,7 +26,7 @@
         help
       >
         <template v-slot:help>
-          {{ $t('emulation.global.netplay.nickname.help') }}
+          {{ t('emulation.global.netplay.nickname.help') }}
         </template>
       </WrappedTextInput>
       <WrappedTextInput
@@ -38,7 +38,7 @@
         help
       >
         <template v-slot:help>
-          {{ $t('emulation.global.netplay.port.help') }}
+          {{ t('emulation.global.netplay.port.help') }}
         </template>
       </WrappedTextInput>
       <WrappedSelect
@@ -51,7 +51,7 @@
         help
       >
         <template v-slot:help>
-          {{ $t('emulation.global.netplay.relay.help') }}
+          {{ t('emulation.global.netplay.relay.help') }}
         </template>
       </WrappedSelect>
       <WrappedTextInput
@@ -63,7 +63,7 @@
         help
       >
         <template v-slot:help>
-          {{ $t('emulation.global.netplay.lobby.help') }}
+          {{ t('emulation.global.netplay.lobby.help') }}
         </template>
       </WrappedTextInput>
     </template>
@@ -77,6 +77,9 @@ import WrappedSelect from 'components/ui-kit/WrappedSelect.vue';
 import { useGlobalStore } from 'stores/configuration/global';
 import { storeToRefs } from 'pinia';
 import FormFragmentContainer from 'components/ui-kit/FormFragmentContainer.vue';
+import { useI18n } from 'vue-i18n';
+
+const { t } = useI18n({ useScope: 'global' });
 
 const globalStore = useGlobalStore();
 globalStore.fetch();

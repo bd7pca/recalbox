@@ -13,7 +13,7 @@
         help
       >
         <template v-slot:help>
-          {{ $t('emulation.global.retroachievements.activate.help') }}
+          {{ t('emulation.global.retroachievements.activate.help') }}
         </template>
       </WrappedToggle>
 
@@ -28,7 +28,7 @@
         help
       >
         <template v-slot:help>
-          {{ $t('emulation.global.retroachievements.username.help') }}
+          {{ t('emulation.global.retroachievements.username.help') }}
         </template>
       </WrappedTextInput>
       <WrappedTextInput
@@ -41,7 +41,7 @@
         help
       >
         <template v-slot:help>
-          {{ $t('emulation.global.retroachievements.password.help') }}
+          {{ t('emulation.global.retroachievements.password.help') }}
         </template>
       </WrappedTextInput>
 
@@ -57,7 +57,7 @@
         help
       >
         <template v-slot:help>
-          <div v-html="$t('emulation.global.retroachievements.hardcore.help')"></div>
+          <div v-html="t('emulation.global.retroachievements.hardcore.help')"></div>
         </template>
       </WrappedToggle>
     </template>
@@ -70,6 +70,9 @@ import WrappedToggle from 'components/ui-kit/WrappedToggle.vue';
 import { useGlobalStore } from 'stores/configuration/global';
 import { storeToRefs } from 'pinia';
 import FormFragmentContainer from 'components/ui-kit/FormFragmentContainer.vue';
+import { useI18n } from 'vue-i18n';
+
+const { t } = useI18n({ useScope: 'global' });
 
 const globalStore = useGlobalStore();
 globalStore.fetch();

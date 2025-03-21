@@ -17,11 +17,11 @@
       content-class="bg-primary"
       content-style="font-size: 16px"
     >
-      {{ $t('general.helpButton.tooltip') }}
+      {{ t('general.helpButton.tooltip') }}
     </q-tooltip>
   </q-btn>
   <q-dialog transition-hide="slide-down" transition-show="slide-up" v-model="helpOpen">
-    <q-card :class="className + ' background help-dialog'">
+    <q-card :class="`${className} background help-dialog`">
       <q-card-section class="text-justify" style="white-space: pre-line;">
         <slot name="help"></slot>
       </q-card-section>
@@ -31,6 +31,9 @@
 
 <script lang="ts" setup>
 import { ref, toRefs } from 'vue';
+import { useI18n } from 'vue-i18n';
+
+const { t } = useI18n({ useScope: 'global' });
 
 const helpOpen = ref<boolean>(false);
 

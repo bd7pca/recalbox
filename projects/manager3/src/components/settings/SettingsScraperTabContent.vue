@@ -17,11 +17,11 @@
               help
             >
               <template v-slot:help>
-                {{ $t('settings.scraper.settings.getNameFrom.help.availableOptions') }}
+                {{ t('settings.scraper.settings.getNameFrom.help.availableOptions') }}
                 <ul>
-                  <li v-html="$t('settings.scraper.settings.getNameFrom.help.0')"></li>
-                  <li v-html="$t('settings.scraper.settings.getNameFrom.help.1')"></li>
-                  <li v-html="$t('settings.scraper.settings.getNameFrom.help.2')"></li>
+                  <li v-html="t('settings.scraper.settings.getNameFrom.help.0')"></li>
+                  <li v-html="t('settings.scraper.settings.getNameFrom.help.1')"></li>
+                  <li v-html="t('settings.scraper.settings.getNameFrom.help.2')"></li>
                 </ul>
               </template>
             </WrappedSelect>
@@ -42,7 +42,7 @@
               help
             >
               <template v-slot:help>
-                {{ $t('settings.scraper.screenscraper.medias.media.help') }}
+                {{ t('settings.scraper.screenscraper.medias.media.help') }}
               </template>
             </WrappedSelect>
             <WrappedSelect
@@ -56,7 +56,7 @@
               help
             >
               <template v-slot:help>
-                {{ $t('settings.scraper.screenscraper.medias.thumbnail.help') }}
+                {{ t('settings.scraper.screenscraper.medias.thumbnail.help') }}
               </template>
             </WrappedSelect>
             <WrappedSelect
@@ -70,7 +70,7 @@
               help
             >
               <template v-slot:help>
-                {{ $t('settings.scraper.screenscraper.medias.video.help') }}
+                {{ t('settings.scraper.screenscraper.medias.video.help') }}
               </template>
             </WrappedSelect>
             <WrappedToggle
@@ -82,7 +82,7 @@
               help
             >
               <template v-slot:help>
-                {{ $t('settings.scraper.screenscraper.medias.maps.help') }}
+                {{ t('settings.scraper.screenscraper.medias.maps.help') }}
               </template>
             </WrappedToggle>
             <WrappedToggle
@@ -94,7 +94,7 @@
               help
             >
               <template v-slot:help>
-                {{ $t('settings.scraper.screenscraper.medias.manual.help') }}
+                {{ t('settings.scraper.screenscraper.medias.manual.help') }}
               </template>
             </WrappedToggle>
             <WrappedToggle
@@ -106,7 +106,7 @@
               help
             >
               <template v-slot:help>
-                {{ $t('settings.scraper.screenscraper.medias.p2k.help') }}
+                {{ t('settings.scraper.screenscraper.medias.p2k.help') }}
               </template>
             </WrappedToggle>
           </div>
@@ -126,7 +126,7 @@
               help
             >
               <template v-slot:help>
-                {{ $t('settings.scraper.screenscraper.auth.user.help') }}
+                {{ t('settings.scraper.screenscraper.auth.user.help') }}
               </template>
             </WrappedTextInput>
             <WrappedTextInput
@@ -139,7 +139,7 @@
               help
             >
             <template v-slot:help>
-              {{ $t('settings.scraper.screenscraper.auth.password.help') }}
+              {{ t('settings.scraper.screenscraper.auth.password.help') }}
             </template>
             </WrappedTextInput>
           </div>
@@ -158,7 +158,7 @@
               help
             >
             <template v-slot:help>
-              {{ $t('settings.scraper.screenscraper.i18n.language.help') }}
+              {{ t('settings.scraper.screenscraper.i18n.language.help') }}
             </template>
             </WrappedSelect>
             <WrappedSelect
@@ -171,7 +171,7 @@
               help
             >
             <template v-slot:help>
-              {{ $t('settings.scraper.screenscraper.i18n.region.help') }}
+              {{ t('settings.scraper.screenscraper.i18n.region.help') }}
             </template>
             </WrappedSelect>
             <WrappedSelect
@@ -184,10 +184,10 @@
               help
             >
               <template v-slot:help>
-                {{ $t('settings.scraper.screenscraper.i18n.regionPriority.help.title') }}
+                {{ t('settings.scraper.screenscraper.i18n.regionPriority.help.title') }}
                 <ul>
-                  <li v-html="$t('settings.scraper.screenscraper.i18n.regionPriority.help.0')"></li>
-                  <li v-html="$t('settings.scraper.screenscraper.i18n.regionPriority.help.1')"></li>
+                  <li v-html="t('settings.scraper.screenscraper.i18n.regionPriority.help.0')"></li>
+                  <li v-html="t('settings.scraper.screenscraper.i18n.regionPriority.help.1')"></li>
                 </ul>
               </template>
             </WrappedSelect>
@@ -205,6 +205,9 @@ import { storeToRefs } from 'pinia';
 import WrappedSelect from 'components/ui-kit/WrappedSelect.vue';
 import WrappedTextInput from 'components/ui-kit/WrappedTextInput.vue';
 import WrappedToggle from 'components/ui-kit/WrappedToggle.vue';
+import { useI18n } from 'vue-i18n';
+
+const { t } = useI18n({ useScope: 'global' });
 
 const scraperStore = useScraperStore();
 scraperStore.fetch();

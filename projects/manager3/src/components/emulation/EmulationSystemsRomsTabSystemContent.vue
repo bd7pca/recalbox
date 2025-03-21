@@ -25,7 +25,7 @@
             @click="() => router.go(-1)"
             style="margin-right: 1em;"
           >
-            {{$t('general.return')}}
+            {{t('general.return')}}
           </q-btn>
           <q-img
             class="logo"
@@ -35,7 +35,7 @@
         </template>
         <template v-slot:top-right>
           <q-input
-            :placeholder="$t('general.tables.searchLabel')"
+            :placeholder="t('general.tables.searchLabel')"
             debounce="300"
             dense
             standout="bg-primary text-white"
@@ -120,7 +120,7 @@
           <div class="full-width row flex-center text-accent q-gutter-md q-ma-md">
             <q-icon name="mdi-emoticon-sad-outline" size="2em"/>
             <span>
-              {{$t('general.tables.noDataMessage') + ' ' + message }}
+              {{ `${t('general.tables.noDataMessage')} ${message}` }}
             </span>
             <q-icon :name="filter ? 'mdi-layers-search-outline' : icon" size="2em"/>
           </div>

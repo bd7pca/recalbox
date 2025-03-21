@@ -15,7 +15,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('emulation.controllers.bluetooth.enabled.help') }}
+              {{ t('emulation.controllers.bluetooth.enabled.help') }}
             </template>
           </WrappedToggle>
           <WrappedToggle
@@ -27,7 +27,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('emulation.controllers.bluetooth.ertm.help') }}
+              {{ t('emulation.controllers.bluetooth.ertm.help') }}
             </template>
           </WrappedToggle>
           <WrappedToggle
@@ -39,7 +39,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('emulation.controllers.bluetooth.autopaironboot.help') }}
+              {{ t('emulation.controllers.bluetooth.autopaironboot.help') }}
             </template>
           </WrappedToggle>
         </template>
@@ -55,7 +55,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('emulation.controllers.swapvalidateandcancel.enabled.help') }}
+              {{ t('emulation.controllers.swapvalidateandcancel.enabled.help') }}
             </template>
           </WrappedToggle>
         </template>
@@ -71,7 +71,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('emulation.controllers.rumble.enabled.help') }}
+              {{ t('emulation.controllers.rumble.enabled.help') }}
             </template>
           </WrappedToggle>
         </template>
@@ -87,7 +87,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('emulation.controllers.osd.enabled.help') }}
+              {{ t('emulation.controllers.osd.enabled.help') }}
             </template>
           </WrappedToggle>
           <WrappedSelect
@@ -100,7 +100,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('emulation.controllers.osd.type.help') }}
+              {{ t('emulation.controllers.osd.type.help') }}
             </template>
           </WrappedSelect>
         </template>
@@ -117,11 +117,11 @@
             help
           >
             <template v-slot:help>
-              {{ $t('emulation.controllers.inputdriver.help.availableOptions') }}
+              {{ t('emulation.controllers.inputdriver.help.availableOptions') }}
               <ul>
-                <li v-html="$t('emulation.controllers.inputdriver.help.0')"></li>
-                <li v-html="$t('emulation.controllers.inputdriver.help.1')"></li>
-                <li v-html="$t('emulation.controllers.inputdriver.help.2')"></li>
+                <li v-html="t('emulation.controllers.inputdriver.help.0')"></li>
+                <li v-html="t('emulation.controllers.inputdriver.help.1')"></li>
+                <li v-html="t('emulation.controllers.inputdriver.help.2')"></li>
               </ul>
             </template>
           </WrappedSelect>
@@ -138,7 +138,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('emulation.controllers.db9.enabled.help') }}
+              {{ t('emulation.controllers.db9.enabled.help') }}
             </template>
           </WrappedToggle>
           <WrappedTextInput
@@ -150,7 +150,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('emulation.controllers.db9.settings.help') }}
+              {{ t('emulation.controllers.db9.settings.help') }}
             </template>
           </WrappedTextInput>
         </template>
@@ -168,7 +168,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('emulation.controllers.gamecon.enabled.help') }}
+              {{ t('emulation.controllers.gamecon.enabled.help') }}
             </template>
           </WrappedToggle>
           <WrappedTextInput
@@ -180,7 +180,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('emulation.controllers.gamecon.settings.help') }}
+              {{ t('emulation.controllers.gamecon.settings.help') }}
             </template>
           </WrappedTextInput>
         </template>
@@ -196,7 +196,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('emulation.controllers.gpio.enabled.help') }}
+              {{ t('emulation.controllers.gpio.enabled.help') }}
             </template>
           </WrappedToggle>
           <WrappedTextInput
@@ -208,7 +208,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('emulation.controllers.gpio.settings.help') }}
+              {{ t('emulation.controllers.gpio.settings.help') }}
             </template>
           </WrappedTextInput>
         </template>
@@ -224,7 +224,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('emulation.controllers.ps3.enabled.help') }}
+              {{ t('emulation.controllers.ps3.enabled.help') }}
             </template>
           </WrappedToggle>
           <WrappedSelect
@@ -237,11 +237,11 @@
             help
           >
             <template v-slot:help>
-              {{ $t('emulation.controllers.ps3.driver.help') }}
+              {{ t('emulation.controllers.ps3.driver.help') }}
               <ul>
-                <li v-html="$t('emulation.controllers.ps3.driver.0')"></li>
-                <li v-html="$t('emulation.controllers.ps3.driver.1')"></li>
-                <li v-html="$t('emulation.controllers.ps3.driver.2')"></li>
+                <li v-html="t('emulation.controllers.ps3.driver.0')"></li>
+                <li v-html="t('emulation.controllers.ps3.driver.1')"></li>
+                <li v-html="t('emulation.controllers.ps3.driver.2')"></li>
               </ul>
             </template>
           </WrappedSelect>
@@ -258,7 +258,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('emulation.controllers.steam.enabled.help') }}
+              {{ t('emulation.controllers.steam.enabled.help') }}
             </template>
           </WrappedToggle>
         </template>
@@ -274,7 +274,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('emulation.controllers.xarcade.enabled.help') }}
+              {{ t('emulation.controllers.xarcade.enabled.help') }}
             </template>
           </WrappedToggle>
         </template>
@@ -290,7 +290,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('emulation.controllers.joycond.enabled.help') }}
+              {{ t('emulation.controllers.joycond.enabled.help') }}
             </template>
           </WrappedToggle>
         </template>
@@ -310,6 +310,9 @@ import { useControllersStore } from 'stores/configuration/controllers';
 import { useGlobalStore } from 'stores/configuration/global';
 import { useEmulationstationStore } from 'stores/configuration/emulationstation';
 import { useArchitectureStore } from 'stores/architecture';
+import { useI18n } from 'vue-i18n';
+
+const { t } = useI18n({ useScope: 'global' });
 
 const controllersStore = useControllersStore();
 controllersStore.fetch();

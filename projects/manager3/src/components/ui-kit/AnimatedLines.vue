@@ -5,7 +5,7 @@
   <div class="animatedLines">
     <div
       v-for="(color, index) in colors"
-      :class="'animatedLine ' + index"
+      :class="`animatedLine ${index}`"
       :key="color"
       :style="{ backgroundColor: color }"
     />

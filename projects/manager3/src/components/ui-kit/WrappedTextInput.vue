@@ -5,7 +5,7 @@
   <q-form autocomplete="off">
     <q-input
       :name="label"
-      :label="$t(label)"
+      :label="t(label)"
       dense
       standout="bg-primary text-white"
       v-model="text"
@@ -35,6 +35,9 @@
 <script lang="ts" setup>
 import { toRefs, ref, computed } from 'vue';
 import HelpButton from 'components/ui-kit/HelpButton.vue';
+import { useI18n } from 'vue-i18n';
+
+const { t } = useI18n({ useScope: 'global' });
 
 const props = defineProps({
   label: { type: String, required: true },

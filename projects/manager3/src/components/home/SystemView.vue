@@ -10,7 +10,7 @@
   <div class="header">
     <div class="title">
       <q-icon name="icon-emustation" size="md"/>
-      {{ $t('home.system.title') }}
+      {{ t('home.system.title') }}
     </div>
     <div class="controls">
       <q-btn flat rounded square icon="mdi-restart" text-color="warning" @click="serverStore.esReboot()">
@@ -20,7 +20,7 @@
           content-class="bg-primary"
           content-style="font-size: 16px"
         >
-          {{ $t('home.system.es.restart') }}
+          {{ t('home.system.es.restart') }}
         </q-tooltip>
       </q-btn>
 <!--      <q-btn-->
@@ -38,7 +38,7 @@
 <!--          content-class="bg-primary"-->
 <!--          content-style="font-size: 16px"-->
 <!--        >-->
-<!--          {{ $t('home.system.es.start') }}-->
+<!--          {{ t('home.system.es.start') }}-->
 <!--        </q-tooltip>-->
 <!--      </q-btn>-->
 <!--      <q-btn-->
@@ -56,7 +56,7 @@
 <!--          content-class="bg-primary"-->
 <!--          content-style="font-size: 16px"-->
 <!--        >-->
-<!--          {{ $t('home.system.es.stop') }}-->
+<!--          {{ t('home.system.es.stop') }}-->
 <!--        </q-tooltip>-->
 <!--      </q-btn>-->
     </div>
@@ -108,7 +108,7 @@
             />
           </q-item-section>
           <q-item-section>
-            <q-item-label>{{ $t('home.system.manufacturer') }}</q-item-label>
+            <q-item-label>{{ t('home.system.manufacturer') }}</q-item-label>
             <q-item-label caption>{{currentState.currentSystem.metaData.system.manufacturer}}</q-item-label>
           </q-item-section>
         </q-item>
@@ -122,7 +122,7 @@
             />
           </q-item-section>
           <q-item-section>
-            <q-item-label>{{ $t('home.system.yearOfRelease') }}</q-item-label>
+            <q-item-label>{{ t('home.system.yearOfRelease') }}</q-item-label>
             <q-item-label caption>{{currentState.currentSystem.metaData.system.yearOfRelease}}</q-item-label>
           </q-item-section>
         </q-item>
@@ -136,7 +136,7 @@
             />
           </q-item-section>
           <q-item-section>
-            <q-item-label>{{ $t('home.system.cpu') }}</q-item-label>
+            <q-item-label>{{ t('home.system.cpu') }}</q-item-label>
             <q-item-label caption>{{currentState.currentSystem.metaData.system.cpu}}</q-item-label>
           </q-item-section>
         </q-item>
@@ -150,7 +150,7 @@
             />
           </q-item-section>
           <q-item-section>
-            <q-item-label>{{ $t('home.system.ram') }}</q-item-label>
+            <q-item-label>{{ t('home.system.ram') }}</q-item-label>
             <q-item-label caption>{{currentState.currentSystem.metaData.system.ram}}</q-item-label>
           </q-item-section>
         </q-item>
@@ -164,7 +164,7 @@
             />
           </q-item-section>
           <q-item-section>
-            <q-item-label>{{ $t('home.system.gpu') }}</q-item-label>
+            <q-item-label>{{ t('home.system.gpu') }}</q-item-label>
             <q-item-label caption>{{currentState.currentSystem.metaData.system.gpu}}</q-item-label>
           </q-item-section>
         </q-item>
@@ -178,7 +178,7 @@
             />
           </q-item-section>
           <q-item-section>
-            <q-item-label>{{ $t('home.system.soundChip') }}</q-item-label>
+            <q-item-label>{{ t('home.system.soundChip') }}</q-item-label>
             <q-item-label caption>{{currentState.currentSystem.metaData.system.soundChip}}</q-item-label>
           </q-item-section>
         </q-item>
@@ -197,7 +197,10 @@ import { useServerStore } from 'stores/server';
 import { useSystemsStore } from 'stores/systems';
 import { CurrentSystemMetaDataColors } from 'stores/types/emulationstation';
 import { Actions } from 'stores/types/mqtt';
+import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
+
+const { t } = useI18n({ useScope: 'global' });
 
 const router = useRouter();
 

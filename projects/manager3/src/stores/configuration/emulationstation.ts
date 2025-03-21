@@ -9,7 +9,6 @@ import {
   GLOBAL,
   SYSTEMS,
 } from 'src/router/api.routes';
-import { formatStringList } from 'src/utils/formatStringList';
 import { systemsMetaData } from 'src/utils/systemsMetaData';
 import { ApiProviderStore } from 'stores/plugins/apiProviderStorePlugin';
 import { FetchOptionsStore } from 'stores/plugins/fetchOptionsStorePlugin';
@@ -240,7 +239,7 @@ export const useEmulationstationStore = defineStore('emulationstation', {
     popupNetplayOptions: (state) => state._emulationstationOptions['popoup.netplay'],
     systemsortingOptions: (state) => state._emulationstationOptions.systemsorting.allowedStringList.sort(),
     virtualArcadeManufacturersOptions: (state) => state._emulationstationOptions['virtualarcade.manufacturers'].allowedStringList.sort(),
-    padsOsdTypeOptions: (state) => formatStringList(state._emulationstationOptions['pads.osd.type']),
+    padsOsdTypeOptions: (state) => state._emulationstationOptions['pads.osd.type'].allowedStringList.sort(),
   },
 
   actions: {

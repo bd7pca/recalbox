@@ -15,7 +15,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('settings.kodi.status.enableKodi.help') }}
+              {{ t('settings.kodi.status.enableKodi.help') }}
             </template>
           </WrappedToggle>
           <WrappedToggle
@@ -27,7 +27,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('settings.kodi.status.kodiAtStartup.help') }}
+              {{ t('settings.kodi.status.kodiAtStartup.help') }}
             </template>
           </WrappedToggle>
           <WrappedToggle
@@ -39,7 +39,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('settings.kodi.status.launchWithX.help') }}
+              {{ t('settings.kodi.status.launchWithX.help') }}
             </template>
           </WrappedToggle>
         </template>
@@ -57,7 +57,7 @@
               help
             >
               <template v-slot:help>
-                {{ $t('settings.kodi.video.select.options.help') }}
+                {{ t('settings.kodi.video.select.options.help') }}
               </template>
             </WrappedSelect>
           </div>
@@ -79,11 +79,11 @@
               help
             >
               <template v-slot:help>
-                {{ $t('settings.kodi.network.waitMode.help.availableOptions') }}
+                {{ t('settings.kodi.network.waitMode.help.availableOptions') }}
                 <ul>
-                  <li v-html="$t('settings.kodi.network.waitMode.help.required')"></li>
-                  <li v-html="$t('settings.kodi.network.waitMode.help.wish')"></li>
-                  <li v-html="$t('settings.kodi.network.waitMode.help.nonce')"></li>
+                  <li v-html="t('settings.kodi.network.waitMode.help.required')"></li>
+                  <li v-html="t('settings.kodi.network.waitMode.help.wish')"></li>
+                  <li v-html="t('settings.kodi.network.waitMode.help.nonce')"></li>
                 </ul>
               </template>
             </WrappedSelect>
@@ -100,7 +100,7 @@
               help
             >
             <template v-slot:help>
-              {{ $t('settings.kodi.network.waitHost.help') }}
+              {{ t('settings.kodi.network.waitHost.help') }}
             </template>
             </WrappedTextInput>
 
@@ -115,7 +115,7 @@
               help
             >
               <template v-slot:help>
-                {{ $t('settings.kodi.network.waitTime.help') }}
+                {{ t('settings.kodi.network.waitTime.help') }}
               </template>
             </WrappedTextInput>
           </div>
@@ -132,6 +132,9 @@ import FormFragmentContainer from 'components/ui-kit/FormFragmentContainer.vue';
 import WrappedSelect from 'components/ui-kit/WrappedSelect.vue';
 import WrappedTextInput from 'components/ui-kit/WrappedTextInput.vue';
 import WrappedToggle from 'components/ui-kit/WrappedToggle.vue';
+import { useI18n } from 'vue-i18n';
+
+const { t } = useI18n({ useScope: 'global' });
 
 const kodiStore = useKodiStore();
 kodiStore.fetch();

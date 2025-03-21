@@ -16,7 +16,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('settings.system.internationalization.langSelect.help') }}
+              {{ t('settings.system.internationalization.langSelect.help') }}
             </template>
           </WrappedSelect>
           <WrappedSelect
@@ -29,7 +29,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('settings.system.internationalization.keyboardSelect.help') }}
+              {{ t('settings.system.internationalization.keyboardSelect.help') }}
             </template>
           </WrappedSelect>
           <WrappedSelect
@@ -42,7 +42,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('settings.system.internationalization.timeZoneSelect.help') }}
+              {{ t('settings.system.internationalization.timeZoneSelect.help') }}
             </template>
           </WrappedSelect>
         </template>
@@ -60,9 +60,9 @@
             help
           >
             <template v-slot:help>
-              {{ $t('settings.system.externalScreen.prefered.help.availableOptions') }}
+              {{ t('settings.system.externalScreen.prefered.help.availableOptions') }}
               <br /><br />
-              {{ $t('settings.system.externalScreen.prefered.help.0') }}
+              {{ t('settings.system.externalScreen.prefered.help.0') }}
             </template>
           </WrappedTextInput>
           <WrappedTextInput
@@ -75,9 +75,9 @@
             help
           >
             <template v-slot:help>
-              {{ $t('settings.system.externalScreen.forceresolution.help.availableOptions') }}
+              {{ t('settings.system.externalScreen.forceresolution.help.availableOptions') }}
               <br /><br />
-              {{ $t('settings.system.externalScreen.forceresolution.help.0') }}
+              {{ t('settings.system.externalScreen.forceresolution.help.0') }}
             </template>
           </WrappedTextInput>
           <WrappedTextInput
@@ -90,9 +90,9 @@
             help
           >
             <template v-slot:help>
-              {{ $t('settings.system.externalScreen.forcefrequency.help.availableOptions') }}
+              {{ t('settings.system.externalScreen.forcefrequency.help.availableOptions') }}
               <br /><br />
-              {{ $t('settings.system.externalScreen.forcefrequency.help.0') }}
+              {{ t('settings.system.externalScreen.forcefrequency.help.0') }}
             </template>
           </WrappedTextInput>
         </template>
@@ -109,7 +109,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('settings.system.splashScreen.enabled.help') }}
+              {{ t('settings.system.splashScreen.enabled.help') }}
             </template>
           </WrappedToggle>
           <WrappedSlider
@@ -125,11 +125,11 @@
             help
           >
             <template v-slot:help>
-              {{ $t('settings.system.splashScreen.splashLength.help.availableOptions') }}
+              {{ t('settings.system.splashScreen.splashLength.help.availableOptions') }}
               <ul>
-                <li v-html="$t('settings.system.splashScreen.splashLength.help.0')"></li>
-                <li v-html="$t('settings.system.splashScreen.splashLength.help.1')"></li>
-                <li v-html="$t('settings.system.splashScreen.splashLength.help.2')"></li>
+                <li v-html="t('settings.system.splashScreen.splashLength.help.0')"></li>
+                <li v-html="t('settings.system.splashScreen.splashLength.help.1')"></li>
+                <li v-html="t('settings.system.splashScreen.splashLength.help.2')"></li>
               </ul>
             </template>
           </WrappedSlider>
@@ -144,11 +144,11 @@
             help
           >
             <template v-slot:help>
-              {{ $t('settings.system.splashScreen.splashSelect.help.availableOptions') }}
+              {{ t('settings.system.splashScreen.splashSelect.help.availableOptions') }}
               <ul>
-                <li v-html="$t('settings.system.splashScreen.splashSelect.help.0')"></li>
-                <li v-html="$t('settings.system.splashScreen.splashSelect.help.1')"></li>
-                <li v-html="$t('settings.system.splashScreen.splashSelect.help.2')"></li>
+                <li v-html="t('settings.system.splashScreen.splashSelect.help.0')"></li>
+                <li v-html="t('settings.system.splashScreen.splashSelect.help.1')"></li>
+                <li v-html="t('settings.system.splashScreen.splashSelect.help.2')"></li>
               </ul>
             </template>
           </WrappedSelect>
@@ -167,11 +167,11 @@
             help
           >
             <template v-slot:help>
-              {{ $t('settings.system.specialKey.help.availableOptions') }}
+              {{ t('settings.system.specialKey.help.availableOptions') }}
               <ul>
-                <li v-html="$t('settings.system.specialKey.help.default')"></li>
-                <li v-html="$t('settings.system.specialKey.help.nomenu')"></li>
-                <li v-html="$t('settings.system.specialKey.help.none')"></li>
+                <li v-html="t('settings.system.specialKey.help.default')"></li>
+                <li v-html="t('settings.system.specialKey.help.nomenu')"></li>
+                <li v-html="t('settings.system.specialKey.help.none')"></li>
               </ul>
             </template>
           </WrappedSelect>
@@ -189,7 +189,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('settings.system.updates.enabled.help') }}
+              {{ t('settings.system.updates.enabled.help') }}
             </template>
           </WrappedToggle>
         </template>
@@ -207,7 +207,7 @@
             warning
           >
             <template v-slot:help>
-              {{ $t('settings.system.debuglogs.help') }}
+              {{ t('settings.system.debuglogs.help') }}
             </template>
           </WrappedToggle>
         </template>
@@ -225,7 +225,7 @@
             warning
           >
             <template v-slot:help>
-              {{ $t('settings.system.hat.wpaf.enabled.help') }}
+              {{ t('settings.system.hat.wpaf.enabled.help') }}
             </template>
           </WrappedToggle>
           <WrappedSelect
@@ -240,13 +240,13 @@
             warning
           >
             <template v-slot:help>
-              {{ $t('settings.system.hat.wpaf.board.help.availableOptions') }}
+              {{ t('settings.system.hat.wpaf.board.help.availableOptions') }}
               <ul>
-                <li v-html="$t('settings.system.hat.wpaf.board.help.0')"></li>
-                <li v-html="$t('settings.system.hat.wpaf.board.help.1')"></li>
-                <li v-html="$t('settings.system.hat.wpaf.board.help.2')"></li>
-                <li v-html="$t('settings.system.hat.wpaf.board.help.3')"></li>
-                <li v-html="$t('settings.system.hat.wpaf.board.help.4')"></li>
+                <li v-html="t('settings.system.hat.wpaf.board.help.0')"></li>
+                <li v-html="t('settings.system.hat.wpaf.board.help.1')"></li>
+                <li v-html="t('settings.system.hat.wpaf.board.help.2')"></li>
+                <li v-html="t('settings.system.hat.wpaf.board.help.3')"></li>
+                <li v-html="t('settings.system.hat.wpaf.board.help.4')"></li>
               </ul>
             </template>
           </WrappedSelect>
@@ -268,7 +268,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('settings.system.brightness.help') }}
+              {{ t('settings.system.brightness.help') }}
             </template>
           </WrappedSlider>
         </template>
@@ -285,7 +285,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('settings.system.minitft.help') }}
+              {{ t('settings.system.minitft.help') }}
             </template>
           </WrappedToggle>
         </template>
@@ -303,17 +303,17 @@
             help
           >
             <template v-slot:help>
-              {{ $t('settings.system.power.switch.help.availableOptions') }}
+              {{ t('settings.system.power.switch.help.availableOptions') }}
               <ul>
-                <li v-html="$t('settings.system.power.switch.help.0')"></li>
-                <li v-html="$t('settings.system.power.switch.help.1')"></li>
-                <li v-html="$t('settings.system.power.switch.help.2')"></li>
-                <li v-html="$t('settings.system.power.switch.help.3')"></li>
-                <li v-html="$t('settings.system.power.switch.help.4')"></li>
-                <li v-html="$t('settings.system.power.switch.help.5')"></li>
-                <li v-html="$t('settings.system.power.switch.help.6')"></li>
-                <li v-html="$t('settings.system.power.switch.help.7')"></li>
-                <li v-html="$t('settings.system.power.switch.help.8')"></li>
+                <li v-html="t('settings.system.power.switch.help.0')"></li>
+                <li v-html="t('settings.system.power.switch.help.1')"></li>
+                <li v-html="t('settings.system.power.switch.help.2')"></li>
+                <li v-html="t('settings.system.power.switch.help.3')"></li>
+                <li v-html="t('settings.system.power.switch.help.4')"></li>
+                <li v-html="t('settings.system.power.switch.help.5')"></li>
+                <li v-html="t('settings.system.power.switch.help.6')"></li>
+                <li v-html="t('settings.system.power.switch.help.7')"></li>
+                <li v-html="t('settings.system.power.switch.help.8')"></li>
               </ul>
             </template>
           </WrappedSelect>
@@ -331,7 +331,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('settings.system.battery.hidden.help') }}
+              {{ t('settings.system.battery.hidden.help') }}
             </template>
           </WrappedToggle>
         </template>
@@ -349,7 +349,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('settings.system.services.managerEnabled.help') }}
+              {{ t('settings.system.services.managerEnabled.help') }}
             </template>
           </WrappedToggle>
           <WrappedToggle
@@ -361,7 +361,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('settings.system.services.sambaEnabled.help') }}
+              {{ t('settings.system.services.sambaEnabled.help') }}
             </template>
           </WrappedToggle>
           <WrappedToggle
@@ -373,7 +373,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('settings.system.services.virtualGamepadsEnabled.help') }}
+              {{ t('settings.system.services.virtualGamepadsEnabled.help') }}
             </template>
           </WrappedToggle>
           <WrappedToggle
@@ -385,7 +385,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('settings.system.services.sshEnabled.help') }}
+              {{ t('settings.system.services.sshEnabled.help') }}
             </template>
           </WrappedToggle>
         </template>
@@ -404,7 +404,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('settings.system.screensaver.time.help') }}
+              {{ t('settings.system.screensaver.time.help') }}
             </template>
           </WrappedSlider>
           <WrappedSelect
@@ -417,12 +417,12 @@
             help
           >
             <template v-slot:help>
-              {{ $t('settings.system.screensaver.type.help.availableOptions') }}
+              {{ t('settings.system.screensaver.type.help.availableOptions') }}
               <ul>
-                <li v-html="$t('settings.system.screensaver.type.help.dim')"></li>
-                <li v-html="$t('settings.system.screensaver.type.help.black')"></li>
-                <li v-html="$t('settings.system.screensaver.type.help.demo')"></li>
-                <li v-html="$t('settings.system.screensaver.type.help.gameclip')"></li>
+                <li v-html="t('settings.system.screensaver.type.help.dim')"></li>
+                <li v-html="t('settings.system.screensaver.type.help.black')"></li>
+                <li v-html="t('settings.system.screensaver.type.help.demo')"></li>
+                <li v-html="t('settings.system.screensaver.type.help.gameclip')"></li>
               </ul>
             </template>
           </WrappedSelect>
@@ -436,7 +436,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('settings.system.screensaver.demo.systemlist.help') }}
+              {{ t('settings.system.screensaver.demo.systemlist.help') }}
             </template>
           </WrappedMultipleSelect>
           <WrappedSlider
@@ -451,7 +451,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('settings.system.screensaver.demo.duration.help') }}
+              {{ t('settings.system.screensaver.demo.duration.help') }}
             </template>
           </WrappedSlider>
           <WrappedSlider
@@ -466,7 +466,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('settings.system.screensaver.demo.infoscreenduration.help') }}
+              {{ t('settings.system.screensaver.demo.infoscreenduration.help') }}
             </template>
           </WrappedSlider>
           <WrappedToggle
@@ -478,7 +478,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('settings.system.screensaver.gameclip.showhelpitems.help') }}
+              {{ t('settings.system.screensaver.gameclip.showhelpitems.help') }}
             </template>
           </WrappedToggle>
           <WrappedToggle
@@ -490,7 +490,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('settings.system.screensaver.gameclip.showclippingitem.help') }}
+              {{ t('settings.system.screensaver.gameclip.showclippingitem.help') }}
             </template>
           </WrappedToggle>
         </template>
@@ -507,7 +507,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('settings.system.secondminitft.enabled.help') }}
+              {{ t('settings.system.secondminitft.enabled.help') }}
             </template>
           </WrappedToggle>
           <WrappedSelect
@@ -521,10 +521,10 @@
             help
           >
             <template v-slot:help>
-              {{ $t('settings.system.secondminitft.type.help.availableOptions') }}
+              {{ t('settings.system.secondminitft.type.help.availableOptions') }}
               <ul>
-                <li v-html="$t('settings.system.secondminitft.type.help.0')"></li>
-                <li v-html="$t('settings.system.secondminitft.type.help.1')"></li>
+                <li v-html="t('settings.system.secondminitft.type.help.0')"></li>
+                <li v-html="t('settings.system.secondminitft.type.help.1')"></li>
               </ul>
             </template>
           </WrappedSelect>
@@ -539,10 +539,10 @@
             help
           >
             <template v-slot:help>
-              {{ $t('settings.system.secondminitft.resolution.help.availableOptions') }}
+              {{ t('settings.system.secondminitft.resolution.help.availableOptions') }}
               <ul>
-                <li v-html="$t('settings.system.secondminitft.resolution.help.0')"></li>
-                <li v-html="$t('settings.system.secondminitft.resolution.help.1')"></li>
+                <li v-html="t('settings.system.secondminitft.resolution.help.0')"></li>
+                <li v-html="t('settings.system.secondminitft.resolution.help.1')"></li>
               </ul>
             </template>
           </WrappedSelect>
@@ -556,7 +556,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('settings.system.secondminitft.imageenlargeenabled.help') }}
+              {{ t('settings.system.secondminitft.imageenlargeenabled.help') }}
             </template>
           </WrappedToggle>
           <WrappedToggle
@@ -569,7 +569,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('settings.system.secondminitft.imagealphaenabled.help') }}
+              {{ t('settings.system.secondminitft.imagealphaenabled.help') }}
             </template>
           </WrappedToggle>
           <WrappedToggle
@@ -582,7 +582,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('settings.system.secondminitft.imagestretchenabled.help') }}
+              {{ t('settings.system.secondminitft.imagestretchenabled.help') }}
             </template>
           </WrappedToggle>
           <WrappedToggle
@@ -595,7 +595,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('settings.system.secondminitft.imageignoreaspectenabled.help') }}
+              {{ t('settings.system.secondminitft.imageignoreaspectenabled.help') }}
             </template>
           </WrappedToggle>
           <WrappedToggle
@@ -608,7 +608,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('settings.system.secondminitft.disablevideoines.help') }}
+              {{ t('settings.system.secondminitft.disablevideoines.help') }}
             </template>
           </WrappedToggle>
           <WrappedSlider
@@ -624,7 +624,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('settings.system.screensaver.demo.duration.help') }}
+              {{ t('settings.system.screensaver.demo.duration.help') }}
             </template>
           </WrappedSlider>
           <WrappedToggle
@@ -637,7 +637,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('settings.system.secondminitft.usemarquee.help') }}
+              {{ t('settings.system.secondminitft.usemarquee.help') }}
             </template>
           </WrappedToggle>
           <WrappedToggle
@@ -650,7 +650,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('settings.system.secondminitft.sleepenabled.help') }}
+              {{ t('settings.system.secondminitft.sleepenabled.help') }}
             </template>
           </WrappedToggle>
         </template>
@@ -673,6 +673,9 @@ import { useGlobalStore } from 'stores/configuration/global';
 import WrappedSlider from 'components/ui-kit/WrappedSlider.vue';
 import WrappedTextInput from 'components/ui-kit/WrappedTextInput.vue';
 import { useArchitectureStore } from 'stores/architecture';
+import { useI18n } from 'vue-i18n';
+
+const { t } = useI18n({ useScope: 'global' });
 
 const updateStore = useUpdatesStore();
 updateStore.fetch();

@@ -14,7 +14,7 @@
     style="margin-right: 1em;"
   >
     <q-tooltip class="bg-primary" anchor="top middle" self="bottom middle" :offset="[10, 10]">
-      {{ $t('general.virtualDevices.tooltip') }}
+      {{ t('general.virtualDevices.tooltip') }}
     </q-tooltip>
   </q-btn>
 </template>

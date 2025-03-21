@@ -2,7 +2,7 @@
   <div class="header">
     <div class="title">
       <q-icon name="icon-emustation" size="md"/>
-      {{ $t('home.game.title') }}
+      {{ t('home.game.title') }}
     </div>
     <div class="controls">
       <q-btn
@@ -19,7 +19,7 @@
           content-class="bg-primary"
           content-style="font-size: 16px"
         >
-          {{ $t('home.game.metaData.iconLabel') }}
+          {{ t('home.game.metaData.iconLabel') }}
         </q-tooltip>
       </q-btn>
 <!--      <q-btn-->
@@ -37,7 +37,7 @@
 <!--          content-class="bg-primary"-->
 <!--          content-style="font-size: 16px"-->
 <!--        >-->
-<!--          {{ $t('home.game.stop') }}-->
+<!--          {{ t('home.game.stop') }}-->
 <!--        </q-tooltip>-->
 <!--      </q-btn>-->
     </div>
@@ -113,25 +113,25 @@
             <tr
               v-if="currentState.currentRom?.metaData?.publisher"
             >
-              <td>{{ $t('home.game.metaData.modal.publisher') }}</td>
+              <td>{{ t('home.game.metaData.modal.publisher') }}</td>
               <td class="value">{{ currentState.currentRom?.metaData?.publisher }}</td>
             </tr>
             <tr
               v-if="currentState.currentRom?.metaData?.developer"
             >
-              <td>{{ $t('home.game.metaData.modal.developer') }}</td>
+              <td>{{ t('home.game.metaData.modal.developer') }}</td>
               <td class="value">{{ currentState.currentRom?.metaData?.developer }}</td>
             </tr>
             <tr
               v-if="currentState.currentRom?.metaData?.releaseDate"
             >
-              <td>{{ $t('home.game.metaData.modal.releaseDate') }}</td>
-              <td class="value">{{ new Date(currentState.currentRom?.metaData?.releaseDate * 1000).toLocaleDateString($i18n.locale) }}</td>
+              <td>{{ t('home.game.metaData.modal.releaseDate') }}</td>
+              <td class="value">{{ new Date(currentState.currentRom?.metaData?.releaseDate * 1000).toLocaleDateString(locale) }}</td>
             </tr>
             <tr
               v-if="currentState.currentRom?.metaData?.rating"
             >
-              <td>{{ $t('home.game.metaData.modal.rating') }}</td>
+              <td>{{ t('home.game.metaData.modal.rating') }}</td>
               <td class="value">
                 <q-rating
                   :model-value="currentState.currentRom?.metaData?.rating * 5"
@@ -144,14 +144,14 @@
               </td>
             </tr>
             <tr>
-              <td>{{ $t('home.game.metaData.modal.players') }}</td>
+              <td>{{ t('home.game.metaData.modal.players') }}</td>
               <td class="value">
                 {{ currentState.currentRom?.metaData?.players.min }}
                 - {{ currentState.currentRom?.metaData?.players.max }}
               </td>
             </tr>
             <tr>
-              <td>{{ $t('home.game.metaData.modal.genres') }}</td>
+              <td>{{ t('home.game.metaData.modal.genres') }}</td>
               <td class="value">{{ currentState.currentRom?.metaData?.genres.free }}</td>
             </tr>
           </tbody>
@@ -168,6 +168,9 @@ import { storeToRefs } from 'pinia';
 import { useEmulationstationStore } from 'stores/configuration/emulationstation';
 import { Actions } from 'stores/types/mqtt';
 import { ref } from 'vue';
+import { useI18n } from 'vue-i18n';
+
+const { locale, t } = useI18n({ useScope: 'global' });
 
 const emulationStationStore = useEmulationstationStore();
 const { currentState } = storeToRefs(emulationStationStore);

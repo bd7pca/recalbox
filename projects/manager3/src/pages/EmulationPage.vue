@@ -18,37 +18,37 @@
       >
         <q-route-tab
           :to="{ name: 'global' }"
-          :label="$t('emulation.menu.global')"
+          :label="t('emulation.menu.global')"
           icon="mdi-sony-playstation"
           name="global"
         />
         <q-route-tab
           :to="{ name: 'netplay' }"
-          :label="$t('emulation.menu.netplay')"
+          :label="t('emulation.menu.netplay')"
           icon="mdi-lan-connect"
           name="netplay"
         />
         <q-route-tab
           :to="{ name: 'retroachievements' }"
-          :label="$t('emulation.menu.retroachievements')"
+          :label="t('emulation.menu.retroachievements')"
           icon="mdi-trophy"
           name="retroachievements"
         />
         <q-route-tab
           :to="{ name: 'bios' }"
-          :label="$t('emulation.menu.bios')"
+          :label="t('emulation.menu.bios')"
           icon="mdi-heart-pulse"
           name="bios"
         />
         <q-route-tab
           :to="{ name: 'systems-parent' }"
-          :label="$t('emulation.menu.systems')"
+          :label="t('emulation.menu.systems')"
           icon="mdi-television-classic"
           name="systems"
         />
         <q-route-tab
           :to="{ name: 'controllers' }"
-          :label="$t('emulation.menu.controllers')"
+          :label="t('emulation.menu.controllers')"
           icon="mdi-gamepad-variant-outline"
           name="controllers"
         />
@@ -91,6 +91,9 @@ import { useControllersStore } from 'stores/configuration/controllers';
 import { useEmulationstationStore } from 'stores/configuration/emulationstation';
 import { useSystemStore } from 'stores/configuration/system';
 import { useTateStore } from 'stores/configuration/tate';
+import { useI18n } from 'vue-i18n';
+
+const { t } = useI18n({ useScope: 'global' });
 
 useGlobalStore().fetchOptions();
 useControllersStore().fetchOptions();

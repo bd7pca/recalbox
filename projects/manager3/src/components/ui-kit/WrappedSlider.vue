@@ -8,7 +8,7 @@
     </q-item-section>
     <q-item-section>
       <q-badge color="white" class="text-primary" v-if="label" style="padding: 2px 0">
-        {{ $t(label) }}
+        {{ t(label) }}
       </q-badge>
       <q-slider
         :name="label"
@@ -34,6 +34,9 @@
 <script lang="ts" setup>
 import { computed, toRefs } from 'vue';
 import HelpButton from 'components/ui-kit/HelpButton.vue';
+import { useI18n } from 'vue-i18n';
+
+const { t } = useI18n({ useScope: 'global' });
 
 const props = defineProps({
   label: { type: String },

@@ -15,13 +15,16 @@
       <q-icon :name="icon"/>
     </q-item-section>
     <q-item-section>
-      {{ $t(title) }}
+      {{ t(title) }}
     </q-item-section>
   </q-item>
 </template>
 
 <script lang="ts" setup>
 import { toRefs } from 'vue';
+import { useI18n } from 'vue-i18n';
+
+const { t } = useI18n({ useScope: 'global' });
 
 const props = defineProps({
   title: { type: String, default: '' },

@@ -16,7 +16,7 @@
       @click="useServerStore().supportArchive()"
       color="secondary"
       icon="mdi-bash"
-      :label="$t('general.server.supportArchive.title')"
+      :label="t('general.server.supportArchive.title')"
       label-position="left"
       square
     />
@@ -32,7 +32,7 @@
       @click="useServerStore().reboot()"
       color="secondary"
       icon="mdi-restart"
-      :label="$t('general.server.reboot.title')"
+      :label="t('general.server.reboot.title')"
       label-position="left"
       square
     />
@@ -40,7 +40,7 @@
       @click="useServerStore().shutdown()"
       color="secondary"
       icon="mdi-stop"
-      :label="$t('general.server.shutdown.title')"
+      :label="t('general.server.shutdown.title')"
       label-position="left"
       square
     />
@@ -48,7 +48,7 @@
       @click="useServerStore().esReboot()"
       color="secondary"
       icon="mdi-restart"
-      :label="$t('home.system.es.restart')"
+      :label="t('home.system.es.restart')"
       label-position="left"
       square
     />
@@ -56,7 +56,7 @@
       @click="useServerStore().esShutdown()"
       color="secondary"
       icon="mdi-stop"
-      :label="$t('home.system.es.stop')"
+      :label="t('home.system.es.stop')"
       label-position="left"
       square
     />
@@ -82,6 +82,9 @@ import { ref, toRefs } from 'vue';
 import VersionsList from 'components/layout/VersionsList.vue';
 import { useVersionsStore } from 'stores/versions';
 import { useServerStore } from 'stores/server';
+import { useI18n } from 'vue-i18n';
+
+const { t } = useI18n({ useScope: 'global' });
 
 useVersionsStore().fetch();
 

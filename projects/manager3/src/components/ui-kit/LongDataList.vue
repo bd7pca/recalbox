@@ -7,7 +7,7 @@
   >
     <div
       :key="index"
-      @click="copy(index + ' : ' + value)"
+      @click="copy(`${index} : ${value}`)"
       class="row version-line"
       v-for="(value, index) in data"
     >

@@ -33,13 +33,13 @@
               content-class="bg-primary"
               content-style="font-size: 16px"
             >
-              {{ $t(filterButtons.hasNetplay ? 'emulation.systems.tooltips.all.label': 'emulation.systems.tooltips.hasNetplay.label') }}
+              {{ t(filterButtons.hasNetplay ? 'emulation.systems.tooltips.all.label': 'emulation.systems.tooltips.hasNetplay.label') }}
             </q-tooltip>
           </q-btn>
         </template>
         <template v-slot:top-right>
           <q-input
-            :placeholder="$t('general.tables.searchLabel')"
+            :placeholder="t('general.tables.searchLabel')"
             debounce="300"
             dense
             standout="bg-primary text-white"
@@ -61,7 +61,7 @@
 
         <template v-slot:item="props">
           <div
-            @click="() => $router.push(
+            @click="() => router.push(
               { name: 'systems-system', params: { system: props.row.name }}
             )"
             class="q-pa-xs col-xs-12 col-sm-6 col-md-2 col-lg-2 grid-style-transition"
@@ -70,7 +70,7 @@
               <q-card-section>
                 <div class="background"></div>
                 <q-img
-                  :src="api + '/systems/' + props.row.themeFolder + '/resource/' + props.row.themeRegion + '/svg/logo'"
+                  :src="`${api}/systems/${props.row.themeFolder}/resource/${props.row.themeRegion}/svg/logo`"
                   spinner-color="$light-blue"
                   :ratio="16/9"
                   fit="contain"
@@ -86,7 +86,7 @@
           <div class="full-width row flex-center text-accent q-gutter-md q-ma-md">
             <q-icon name="mdi-emoticon-sad-outline" size="2em"/>
             <span>
-              {{$t('general.tables.noDataMessage') + ' ' + message }}
+              {{ `${t('general.tables.noDataMessage')} ${message}` }}
             </span>
             <q-icon :name="filter ? 'mdi-layers-search-outline' : icon" size="2em"/>
           </div>
@@ -102,6 +102,11 @@ import { System } from 'stores/types/systems';
 import { computed, reactive, ref } from 'vue';
 import { storeToRefs } from 'pinia';
 import { apiUrl } from 'boot/axios';
+import { useI18n } from 'vue-i18n';
+import { useRouter } from 'vue-router';
+
+const router = useRouter();
+const { t } = useI18n({ useScope: 'global' });
 
 const systemsStore = useSystemsStore();
 const { filteredSystemsList } = storeToRefs(systemsStore);

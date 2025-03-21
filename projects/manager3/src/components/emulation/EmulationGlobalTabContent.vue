@@ -16,7 +16,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('emulation.global.display.ratio.help') }}
+              {{ t('emulation.global.display.ratio.help') }}
             </template>
           </WrappedSelect>
           <WrappedSelect
@@ -29,7 +29,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('emulation.global.display.videomode.help') }}
+              {{ t('emulation.global.display.videomode.help') }}
             </template>
           </WrappedSelect>
           <q-separator/>
@@ -42,7 +42,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('emulation.global.display.shaders.help') }}
+              {{ t('emulation.global.display.shaders.help') }}
             </template>
           </WrappedToggle>
           <WrappedSelect
@@ -55,12 +55,12 @@
             help
           >
             <template v-slot:help>
-              {{ $t('emulation.global.display.shaderset.help.availableShaders') }}
+              {{ t('emulation.global.display.shaderset.help.availableShaders') }}
               <ul>
-                <li v-html="$t('emulation.global.display.shaderset.help.custom')"></li>
-                <li v-html="$t('emulation.global.display.shaderset.help.none')"></li>
-                <li v-html="$t('emulation.global.display.shaderset.help.retro')"></li>
-                <li v-html="$t('emulation.global.display.shaderset.help.scanlines')"></li>
+                <li v-html="t('emulation.global.display.shaderset.help.custom')"></li>
+                <li v-html="t('emulation.global.display.shaderset.help.none')"></li>
+                <li v-html="t('emulation.global.display.shaderset.help.retro')"></li>
+                <li v-html="t('emulation.global.display.shaderset.help.scanlines')"></li>
               </ul>
             </template>
           </WrappedSelect>
@@ -75,7 +75,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('emulation.global.display.customshaders.help') }}
+              {{ t('emulation.global.display.customshaders.help') }}
             </template>
           </WrappedSelect>
           <q-separator/>
@@ -88,7 +88,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('emulation.global.display.integerscale.help') }}
+              {{ t('emulation.global.display.integerscale.help') }}
             </template>
           </WrappedToggle>
           <WrappedToggle
@@ -100,7 +100,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('emulation.global.display.smooth.help') }}
+              {{ t('emulation.global.display.smooth.help') }}
             </template>
           </WrappedToggle>
           <WrappedToggle
@@ -112,7 +112,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('emulation.global.display.recalboxoverlays.help') }}
+              {{ t('emulation.global.display.recalboxoverlays.help') }}
             </template>
           </WrappedToggle>
           <WrappedToggle
@@ -124,7 +124,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('emulation.global.display.showfps.help') }}
+              {{ t('emulation.global.display.showfps.help') }}
             </template>
           </WrappedToggle>
           <WrappedToggle
@@ -136,7 +136,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('emulation.global.display.vulkandriver.help') }}
+              {{ t('emulation.global.display.vulkandriver.help') }}
             </template>
           </WrappedToggle>
 
@@ -153,7 +153,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('emulation.global.saves.autosave.help') }}
+              {{ t('emulation.global.saves.autosave.help') }}
             </template>
           </WrappedToggle>
           <WrappedToggle
@@ -165,7 +165,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('emulation.global.saves.showsavestatebeforerun.help') }}
+              {{ t('emulation.global.saves.showsavestatebeforerun.help') }}
             </template>
           </WrappedToggle>
         </template>
@@ -181,7 +181,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('emulation.global.security.quitpresstwice.help') }}
+              {{ t('emulation.global.security.quitpresstwice.help') }}
             </template>
           </WrappedToggle>
         </template>
@@ -197,7 +197,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('emulation.global.autorun.enabled.help') }}
+              {{ t('emulation.global.autorun.enabled.help') }}
             </template>
           </WrappedToggle>
         </template>
@@ -214,12 +214,12 @@
             help
           >
             <template v-slot:help>
-              {{ $t('emulation.global.tate.gamerotation.help.availableOptions') }}
+              {{ t('emulation.global.tate.gamerotation.help.availableOptions') }}
               <ul>
-                <li v-html="$t('emulation.global.tate.gamerotation.help.0')"></li>
-                <li v-html="$t('emulation.global.tate.gamerotation.help.1')"></li>
-                <li v-html="$t('emulation.global.tate.gamerotation.help.2')"></li>
-                <li v-html="$t('emulation.global.tate.gamerotation.help.3')"></li>
+                <li v-html="t('emulation.global.tate.gamerotation.help.0')"></li>
+                <li v-html="t('emulation.global.tate.gamerotation.help.1')"></li>
+                <li v-html="t('emulation.global.tate.gamerotation.help.2')"></li>
+                <li v-html="t('emulation.global.tate.gamerotation.help.3')"></li>
               </ul>
             </template>
           </WrappedSelect>
@@ -238,7 +238,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('emulation.global.virtualarcade.activate.help') }}
+              {{ t('emulation.global.virtualarcade.activate.help') }}
             </template>
           </WrappedToggle>
           <WrappedToggle
@@ -250,7 +250,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('emulation.global.virtualarcade.includeNeogeo.help') }}
+              {{ t('emulation.global.virtualarcade.includeNeogeo.help') }}
             </template>
           </WrappedToggle>
           <WrappedToggle
@@ -262,7 +262,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('emulation.global.virtualarcade.hideOriginals.help') }}
+              {{ t('emulation.global.virtualarcade.hideOriginals.help') }}
             </template>
           </WrappedToggle>
           <WrappedToggle
@@ -274,7 +274,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('emulation.global.arcade.view.enhanced.help') }}
+              {{ t('emulation.global.arcade.view.enhanced.help') }}
             </template>
           </WrappedToggle>
           <WrappedToggle
@@ -286,7 +286,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('emulation.global.arcade.view.hideclones.help') }}
+              {{ t('emulation.global.arcade.view.hideclones.help') }}
             </template>
           </WrappedToggle>
           <WrappedToggle
@@ -298,7 +298,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('emulation.global.arcade.view.hidebios.help') }}
+              {{ t('emulation.global.arcade.view.hidebios.help') }}
             </template>
           </WrappedToggle>
           <WrappedToggle
@@ -310,7 +310,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('emulation.global.arcade.view.hidenonworking.help') }}
+              {{ t('emulation.global.arcade.view.hidenonworking.help') }}
             </template>
           </WrappedToggle>
           <WrappedToggle
@@ -322,7 +322,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('emulation.global.arcade.usedatabasenames.help') }}
+              {{ t('emulation.global.arcade.usedatabasenames.help') }}
             </template>
           </WrappedToggle>
           <WrappedMultipleSelect
@@ -335,7 +335,7 @@
             help
           >
             <template v-slot:help> -->
-              {{ $t('emulation.global.virtualarcade.manufacturers.help') }}
+              {{ t('emulation.global.virtualarcade.manufacturers.help') }}
             </template>
           </WrappedMultipleSelect>
         </template>
@@ -351,7 +351,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('emulation.global.translation.translate.help') }}
+              {{ t('emulation.global.translation.translate.help') }}
             </template>
           </WrappedToggle>
 
@@ -365,7 +365,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('emulation.global.translation.translateFrom.help') }}
+              {{ t('emulation.global.translation.translateFrom.help') }}
             </template>
           </WrappedSelect>
 
@@ -379,7 +379,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('emulation.global.translation.translateTo.help') }}
+              {{ t('emulation.global.translation.translateTo.help') }}
             </template>
           </WrappedSelect>
 
@@ -392,7 +392,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('emulation.global.translation.translateApiKey.help') }}
+              {{ t('emulation.global.translation.translateApiKey.help') }}
             </template>
           </WrappedTextInput>
 
@@ -405,7 +405,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('emulation.global.translation.translateUrl.help') }}
+              {{ t('emulation.global.translation.translateUrl.help') }}
             </template>
           </WrappedTextInput>
         </template>
@@ -422,7 +422,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('emulation.global.rewind.help') }}
+              {{ t('emulation.global.rewind.help') }}
             </template>
           </WrappedToggle>
         </template>
@@ -439,12 +439,12 @@
             help
           >
             <template v-slot:help>
-              {{ $t('emulation.global.softpatching.select.help.availableOptions') }}
+              {{ t('emulation.global.softpatching.select.help.availableOptions') }}
               <ul>
-                <li v-html="$t('emulation.global.softpatching.select.help.0')"></li>
-                <li v-html="$t('emulation.global.softpatching.select.help.1')"></li>
-                <li v-html="$t('emulation.global.softpatching.select.help.2')"></li>
-                <li v-html="$t('emulation.global.softpatching.select.help.3')"></li>
+                <li v-html="t('emulation.global.softpatching.select.help.0')"></li>
+                <li v-html="t('emulation.global.softpatching.select.help.1')"></li>
+                <li v-html="t('emulation.global.softpatching.select.help.2')"></li>
+                <li v-html="t('emulation.global.softpatching.select.help.3')"></li>
               </ul>
             </template>
           </WrappedSelect>
@@ -465,6 +465,9 @@ import { storeToRefs } from 'pinia';
 import FormFragmentContainer from 'components/ui-kit/FormFragmentContainer.vue';
 import { useAutorunStore } from 'stores/configuration/autorun';
 import { useTateStore } from 'stores/configuration/tate';
+import { useI18n } from 'vue-i18n';
+
+const { t } = useI18n({ useScope: 'global' });
 
 const globalStore = useGlobalStore();
 globalStore.fetch();
