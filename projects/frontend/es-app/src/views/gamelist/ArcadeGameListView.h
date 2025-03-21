@@ -66,6 +66,12 @@ class ArcadeGameListView : public DetailedGameListView
     String mDefaultCore;
 
     /*!
+     * @brief Return parent only list
+     * @return FileData list
+     */
+    FileData::List GetHighLevelFileList() override;
+
+    /*!
      * @brief Get Arcade interface
      * @return Arcade interface
      */
@@ -135,6 +141,13 @@ class ArcadeGameListView : public DetailedGameListView
     String GetDisplayName(FileData& game) override;
 
     /*!
+     * @brief Get raw text display name w/o any icon or decoration
+     * @param game Game from wich to get the name
+     * @return Raw display name
+     */
+    String GetRawDisplayName(const FileData& game) override;
+
+    /*!
      * @brief Get display name of the given game w/icons
      * @param database Arcade Database
      * @param game Game
@@ -149,18 +162,6 @@ class ArcadeGameListView : public DetailedGameListView
     static Regions::List AvailableRegionsInGames(ParentTuppleList& list);
 
     /*!
-     * @brief Get available initials of games from the current gamelist
-     * @return Unicode character array
-     */
-    Array<String::Unicode> GetAvailableLetters() override;
-
-    /*!
-     * @brief Jump to the first game starting with the given unicode char, from the cursor
-     * @param unicode Unicode char to lookup
-     */
-    void JumpToLetter(unsigned int unicode) override;
-
-    /*!
      * @brief Jump to next/previous letter forward or backward
      * @param forward True to jump forward, false to jump backward
      */
@@ -172,13 +173,6 @@ class ArcadeGameListView : public DetailedGameListView
      * @return ArcadeTupple (or empty ArcadeTupple if the lookup fails!)
      */
     const ArcadeTupple& Lookup(const FileData& item);
-
-    /*!
-     * @brief Lookup display name of the given item
-     * @param item game
-     * @return Display name
-     */
-    String LookupDisplayName(const FileData& item);
 
     //! Fold all parents
     void FoldAll();

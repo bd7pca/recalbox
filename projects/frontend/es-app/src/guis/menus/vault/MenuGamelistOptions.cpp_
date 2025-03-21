@@ -180,22 +180,6 @@ SelectorEntry<RecalboxConf::GamelistDecoration>::List MenuGamelistOptions::GetDe
   return list;
 }
 
-SelectorEntry<String::Unicode>::List MenuGamelistOptions::GetLetterEntries()
-{
-  SelectorEntry<String::Unicode>::List list;
-
-  // Get available letters
-  Array<String::Unicode> letters = mGamelist.GetAvailableLetters();
-  if (!letters.Empty())
-  {
-    // Build list
-    for (String::Unicode unicode : letters)
-      list.push_back({ String(unicode, 1), unicode });
-  }
-
-  return list;
-}
-
 /*void MenuGamelistOptions::Delete(FileData& game)
 {
   (void)game.RomPath().Delete();

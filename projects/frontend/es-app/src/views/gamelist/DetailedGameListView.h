@@ -70,7 +70,7 @@ class DetailedGameListView : public ISimpleGameListView
       ListRefreshed();
     }
 
-    FileData::List getFileDataList() override { return mList.getObjectsArray(); }
+    FileData::List GetHighLevelFileList() override { return mList.getObjectsArray(); }
 
     /*!
      * @brief Get available regions from the current game list
@@ -111,6 +111,12 @@ class DetailedGameListView : public ISimpleGameListView
      * @return Final display name
      */
     virtual String GetDisplayName(FileData& game);
+
+    /*!
+     * @brief Get raw text display name w/o any icon or decoration
+     * @return Raw display name
+     */
+    String GetRawDisplayName(const FileData& game) override;
 
     /*!
      * @brief Get description of the given game

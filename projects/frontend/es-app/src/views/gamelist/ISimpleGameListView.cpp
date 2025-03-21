@@ -6,10 +6,12 @@
 #include "views/MenuFilter.h"
 #include "guis/menus/MenuProvider.h"
 #include "network/Networks.h"
+#include "guis/ItemTracker/GuiQuickJump.h"
 #include <usernotifications/NotificationManager.h>
 
 ISimpleGameListView::ISimpleGameListView(WindowManager& window, SystemManager& systemManager, SystemData& system, const IGlobalVariableResolver& resolver, PictogramCaches& flagCache)
   : Gui(window)
+  , mConf(RecalboxConf::Instance())
   , mPictogramCaches(flagCache)
   , mResolver(resolver)
   , mSystem(system)
@@ -92,6 +94,13 @@ bool ISimpleGameListView::ProcessInput(const InputCompactEvent& event)
 {
   bool hideSystemView = RecalboxConf::Instance().GetStartupHideSystemView();
   FileData* cursor = getCursor();
+
+  // *TEMP* USE SELECT TO OPEN FAST TRACKER
+  if (event.SelectReleased())
+  {
+    ShowQuickJump();
+    return true;
+  }
 
   // RUN GAME or ENTER FOLDER
   if (event.ValidReleased())
@@ -294,52 +303,21 @@ bool ISimpleGameListView::CollectHelpItems(Help& help)
   return true;
 }
 
-Array<String::Unicode> ISimpleGameListView::GetAvailableLetters()
-{
-  constexpr int UnicodeSize = 0x10000;
-  FileData::List files = getFileDataList(); // All file
-  Array<unsigned int> unicode;        // 1 bit per unicode char used
-  unicode.ExpandTo(UnicodeSize / (sizeof(unsigned int) * 8));
-
-  for (auto* file : files)
-    if (file->IsGame())
-    {
-      // Tag every first characters from every game name
-      String::Unicode wc = String::UpperUnicode(file->Name().ReadFirstUTF8());
-      if (wc < UnicodeSize) // Ignore extended unicodes
-        unicode((int)(wc >> 5)) |= 1 << (wc & 0x1F);
-    }
-
-  // Rebuild a self-sorted unicode list with all tagged characters
-  int unicodeOffset = 0;
-  Array<String::Unicode> result;
-  for(unsigned int i : unicode)
-  {
-    if (i != 0)
-      for (int bit = 0; bit < 32; ++bit)
-        if (((i >> bit) & 1) != 0)
-          result.Add(unicodeOffset + bit);
-    unicodeOffset += 32;
-  }
-
-  return result;
-}
-
 void ISimpleGameListView::JumpToNextLetter(bool forward)
 {
   int cursorIndex = getCursorIndex();
-  UnicodeChar baseChar = String::UpperUnicode(getCursor()->Name().ReadFirstUTF8()); // Change to dynamic naming ASAP
+  String::Unicode baseChar = String::UpperUnicode(GetRawDisplayName(*getCursor()).ReadFirstUTF8()); // Change to dynamic naming ASAP
   int max = getCursorIndexMax() + 1;
   int step = max + (forward ? 1 : -1);
 
   for(int i = cursorIndex; (i = (i + step) % max) != cursorIndex; )
-    if (String::UpperUnicode(getDataAt(i)->Name().ReadFirstUTF8()) != baseChar) // Change to dynamic naming ASAP
+    if (String::Unicode unicode = String::UpperUnicode(GetRawDisplayName(*getDataAt(i)).ReadFirstUTF8()); unicode != baseChar) // Change to dynamic naming ASAP
     {
       if (!forward) // In backward move, go to the latest same letter
       {
-        baseChar = String::UpperUnicode(getDataAt(i)->Name().ReadFirstUTF8());
+        baseChar = unicode;
         for(int j = i; (j = (j + step) % max) != cursorIndex; )
-          if (String::UpperUnicode(getDataAt(j)->Name().ReadFirstUTF8()) == baseChar) i = j;
+          if (String::UpperUnicode(GetRawDisplayName(*getDataAt(j)).ReadFirstUTF8()) == baseChar) i = j;
           else break;
       }
       setCursorIndex(i);
@@ -347,14 +325,18 @@ void ISimpleGameListView::JumpToNextLetter(bool forward)
     }
 }
 
-void ISimpleGameListView::JumpToLetter(unsigned int unicode)
+void ISimpleGameListView::QuickJumpTo(FileData* item)
 {
-  for(int c = 0; c < (int)getCursorIndexMax(); ++c)
-    if (getDataAt(c)->IsGame())
-      if (String::UpperUnicode(getDataAt(c)->Name().ReadFirstUTF8()) == unicode) // Change to dynamic naming ASAP
-      {
-        setCursor(getDataAt(c));
-        break;
-      }
+  // Quick jump onto item
+  setCursor(item);
+}
+
+void ISimpleGameListView::ShowQuickJump()
+{
+  mTrackedItems.Initialize(getCursor());
+  for(FileData* item : GetHighLevelFileList())
+    mTrackedItems.AddCandidate(GetRawDisplayName(*item), item);
+  mTrackedItems.Finalize();
+  mWindow.pushGui(new GuiQuickJump(mWindow, mTrackedItems, *this));
 }
 
