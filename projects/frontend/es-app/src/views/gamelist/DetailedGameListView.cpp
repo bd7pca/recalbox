@@ -1089,12 +1089,17 @@ String DetailedGameListView::getItemIcon(const FileData& item)
   return String();
 }
 
+String DetailedGameListView::GetRawDisplayName(const FileData& game)
+{
+  return mConf.GetDisplayByFileName() ? game.Metadata().RomFileOnly().ToString() : game.Name();
+}
+
 String DetailedGameListView::GetDisplayName(FileData& game)
 {
   // Select Icon
   String result = getItemIcon(game);
   // Get name
-  result.Append(RecalboxConf::Instance().GetDisplayByFileName() ? game.Metadata().RomFileOnly().FilenameWithoutExtension() : game.Name());
+  result.Append(GetRawDisplayName(game));
   return result;
 }
 

@@ -407,7 +407,7 @@
 		<item id="SetGameToBootOn" caption="BOOT ON THIS GAME" grayedif="!game.isgame or !feature.bootongame" help="This option allows you to select the current game to boot on it directly when you turn on your Recalbox. Don't forget to enable the boot on game option!" grayedHelp="Boot on game is not enabled. To set a game to boot on, enable the appropriate option first." />
 		<item id="RunSaveStates" caption="RUN SAVE STATE" caption2="SELECT" grayedif="!game.isgame or !game.hassavestate" help="Select, restore and run game in the selected save state." grayedHelp="No save state have been detected for the current selected game, or the current selected item is not a game." />
 		<item id="DownloadGamePack" caption="DOWNLOAD GAMES" if="system.hasdownloader" help="This option allows you to download games for the current system." />
-		<item id="JumpToLetter" caption="JUMP TO LETTER" help="Jump to the next games starting with the selected character." />
+		<item id="JumpToLetter" caption="JUMP TO LETTER" caption2="JUMP" help="Open the Quick Jump selector." />
 		<item id="SearchInSystem" caption="SEARCH GAMES HERE" caption2="SEARCH" help="This option allows you to search games specifically in the current system only." />
         <item id="SearchOtherVersion" caption="SEARCH OTHER VERSIONS" grayedif="!game.isgame" help="This option allows search other versions of a game." />
         <item id="SearchByLicence" caption="SEARCH BY LICENCE" grayedif="!game.isgame or !game.hasslicences" help="This option allows search others games with the same licence." />
