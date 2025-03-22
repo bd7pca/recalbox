@@ -53,6 +53,7 @@ class LibretroConfigCRTSwitchres:
                                          "video_fullscreen_y": '',
                                          "menu_driver": '"rgui"',
                                          "video_shader_enable": '"false"',
+                                         "video_threaded": '"false"',
                                          "video_vsync": '"true"',
                                          "video_black_frame_insertion": '"0"',
                                          "audio_driver": '"pulse"',
