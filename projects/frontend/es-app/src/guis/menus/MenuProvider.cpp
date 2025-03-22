@@ -1393,10 +1393,11 @@ void MenuProvider::MenuSingleChanged(ItemSelectorBase<Overclocking::Overclock>& 
   {
     case MenuItemType::Overclock:
     {
+      MenuBuilder* parent = (MenuBuilder*)&item.Parent();
       if (value.Hazardous())
         mWindow.pushGui(new GuiMsgBox(mWindow, _("TURBO AND EXTREM OVERCLOCK PRESETS MAY CAUSE SYSTEM UNSTABILITIES, SO USE THEM AT YOUR OWN RISK.\nIF YOU CONTINUE, THE SYSTEM WILL REBOOT NOW."),
-                        _("YES"), [this, value] { Overclocking().Install(value); MainRunner::RequestQuit(MainRunner::ExitState::NormalReboot); }, _("NO"), nullptr));
-      else { Overclocking().Install(value); MainRunner::RequestQuit(MainRunner::ExitState::NormalReboot); }
+                        _("YES"), [value, parent] { Overclocking::Install(value); parent->RequestReboot(); }, _("NO"), nullptr));
+      else { Overclocking::Install(value); parent->RequestReboot(); }
       break;
     }
     default:
