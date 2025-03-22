@@ -35,6 +35,7 @@ define RECALBOX_RGB_DUAL_INSTALL_TARGET_CMDS
 	$(INSTALL) -D -m 0644 $(@D)/recalboxrgbdual2-proto1.dtbo $(BINARIES_DIR)/boot-data/overlays/recalboxrgbdual2-proto1.dtbo
 	$(INSTALL) -D -m 0644 $(@D)/recalboxrgbdual2-proto2.dtbo $(BINARIES_DIR)/boot-data/overlays/recalboxrgbdual2-proto2.dtbo
 	$(INSTALL) -D -m 0644 $(@D)/recalboxrgbdual2-proto3.dtbo $(BINARIES_DIR)/boot-data/overlays/recalboxrgbdual2-proto3.dtbo
+	$(INSTALL) -D -m 0644 $(@D)/recalboxrgbdual2-proto3.dtbo $(BINARIES_DIR)/boot-data/overlays/recalboxrgbdual2-proto4.dtbo
 	$(INSTALL) -D -m 0644 $(@D)/recalboxrgbdual2-video.dtbo $(BINARIES_DIR)/boot-data/overlays/recalboxrgbdual2-video.dtbo
 endef
 
