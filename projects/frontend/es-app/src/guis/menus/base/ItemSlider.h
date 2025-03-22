@@ -177,7 +177,7 @@ class ItemSlider : public ItemBase
         mSustainedFired = false;
         return true;
       }
-      else if (event.L2Released())
+      if (event.L2Released())
       {
         float previous = mValue;
         mValue = mMinimum;
@@ -185,7 +185,7 @@ class ItemSlider : public ItemBase
         mSustainedFired = false;
         return true;
       }
-      else if (event.R2Released())
+      if (event.R2Released())
       {
         float previous = mValue;
         mValue = mMaximum;
@@ -193,21 +193,21 @@ class ItemSlider : public ItemBase
         mSustainedFired = false;
         return true;
       }
-      else if (event.AnyLeftPressed())
+      if (event.AnyLeftPressed())
       {
         mSustainedIncrement = -mIncrement;
         mSustainedTimeLimit = sSustainedTimeFirst;
         mSustainedFired = false;
         return true;
       }
-      else if (event.AnyRightPressed())
+      if (event.AnyRightPressed())
       {
         mSustainedIncrement = mIncrement;
         mSustainedTimeLimit = sSustainedTimeFirst;
         mSustainedFired = false;
         return true;
       }
-      else if (event.AnyLeftReleased() || event.AnyRightReleased())
+      if (event.AnyLeftReleased() || event.AnyRightReleased())
       {
         if (!mSustainedFired)
         {
@@ -267,12 +267,12 @@ class ItemSlider : public ItemBase
       (void)labelWidth;
       (void)selected;
       LoadKnob();
-      int barStart = (int)(area.Right() - (mDataProvider.Margin() * 2 + mTextSize + mSliderWidth + mKnobWidth / 2));
-      int barSize = mSliderWidth - mKnobWidth;
+      int barStart = (int)area.Right() - ((int)mDataProvider.Margin() * 2 + mTextSize + mSliderWidth + (mKnobWidth / 2));
+      int barSize = mSliderWidth;
       Renderer::DrawRectangle(barStart, (int)area.CenterY() - 1, barSize, 2, color);
-      int offset = (int)((mValue / (mMaximum - mMinimum)) * barSize);
-      Renderer::DrawTexture(*mKnob, barStart + offset, area.CenterY() - mKnobHeight / 2, mKnobWidth, mKnobHeight, true, color);
-      mTheme.Text().font->RenderDirect(String(mValue, 0).Append(mSuffix), (int)(area.Right() - (mDataProvider.Margin() + mTextSize)), area.Top(), color, mDataProvider.Spacing());
+      int offset = (int)(((mValue - mMinimum) / (mMaximum - mMinimum)) * (float)barSize);
+      Renderer::DrawTexture(*mKnob, barStart + offset - (mKnobWidth / 2), (int)area.CenterY() - mKnobHeight / 2, mKnobWidth, mKnobHeight, true, color);
+      mTheme.Text().font->RenderDirect(String(mValue, 0).Append(mSuffix), area.Right() - (mDataProvider.Margin() + (float)mTextSize), area.Top(), color, mDataProvider.Spacing());
     }
 
     /*!
@@ -289,7 +289,7 @@ class ItemSlider : public ItemBase
     {
       (void)labelWidth;
       LoadKnob();
-      return mSliderWidth;
+      return (float)mSliderWidth;
     }
 
     //! Fire callback
@@ -310,9 +310,9 @@ class ItemSlider : public ItemBase
       mTextSize = (int)mTheme.Text().font->TextWidth(String((int)mMaximum).Append(mSuffix));
 
       // Lnob
-      mKnobHeight = mDataProvider.FontHeight() * 0.7f;
+      mKnobHeight = (int)(mDataProvider.FontHeight() * 0.7f);
       mKnob = mDataProvider.Cache().GetElement(MenuThemeData::IconElement::Type::Knob, 0, mKnobHeight);
-      mKnobWidth = (mKnob->realWidth() * mKnobHeight) / mKnob->realHeight();
-      mSliderWidth = Math::max(mDataProvider.ItemWidth() / 5, mDataProvider.Margin() * 2 + mKnobWidth * 2) + mDataProvider.Margin() + mTextSize;
+      mKnobWidth = (int)((mKnob->realWidth() * (float)mKnobHeight) / mKnob->realHeight());
+      mSliderWidth = (int)Math::max(mDataProvider.ItemWidth() / 5, mDataProvider.Margin() * 2 + (float)mKnobWidth * 2) + (int)mDataProvider.Margin() + mTextSize;
     }
 };
