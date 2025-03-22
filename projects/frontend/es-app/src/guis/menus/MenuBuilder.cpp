@@ -139,7 +139,6 @@ bool MenuBuilder::EvaluateIdentifier(const String& identifier)
   static HashMap<String, IdentifierMethod> sMethodTable
   {
     { "hardware.crt"           , [](MenuBuilder* This) { return This->mResolver.HasCrt(); } },
-    { "hardware.crt"           , [](MenuBuilder* This) { return This->mResolver.HasCrt(); } },
     { "hardware.jamma"         , [](MenuBuilder* This) { return This->mResolver.HasJamma(); } },
     { "hardware.rrgbd"         , [](MenuBuilder* This) { return This->mResolver.HasRRGBD(); } },
     { "display.overscan"       , [](MenuBuilder* This) { return This->mResolver.HasCrt() && !This->mResolver.HasJamma(); } },
