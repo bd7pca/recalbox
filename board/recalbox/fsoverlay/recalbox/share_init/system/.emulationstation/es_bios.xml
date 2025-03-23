@@ -613,4 +613,9 @@
   <system fullname="Tamagotchi" platform="tamagotchi">
     <bios path="/recalbox/share/roms/ports/tamagotchi/tama.b" md5="3fce172403c27274e59723bbb9f6d8e9" core="libretro/tamalibretro" />
   </system>
+  <system fullname="ST-V" platform="stv">
+    <bios path="stv/epr-20091.ic8" md5="34175c7ad31acbe44f2baccc7ea065c7" core="mednafen" note="Required for Japan-region ST-V games." />
+    <bios path="stv/epr-17952a.ic8" md5="249b67334cfae53810c1d1e3b93957a3" core="mednafen" note="Required for North America/US-region ST-V games." />
+    <bios path="stv/epr-17954a.ic8" md5="ba2cb634c15e59d7ea5552729306f2ef" core="mednafen" note="Required for Europe-region ST-V games." />
+  </system>
 </biosList>

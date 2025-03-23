@@ -149,6 +149,10 @@ def getGenerator(emulator):
         module = __import__("configgen.generators.xemu.xemuGenerator", fromlist=["XemuGenerator"])
         generatorClass = getattr(module, "XemuGenerator")
         return generatorClass()
+    elif emulator == "mednafen":
+        module = __import__("configgen.generators.mednafen.mednafenGenerator", fromlist=["MednafenGenerator"])
+        generatorClass = getattr(module, "MednafenGenerator")
+        return generatorClass()
     else:
         print("Missing generator for {}".format(emulator))
         raise ValueError
