@@ -239,8 +239,8 @@ class MetadataDescriptor
       , mPreinstalled(false)
       , mNoGame(false)
       , mDirty(false)
-      , mPathValidated(false)
       , mLightgunLuminosity(0)
+      , mPathValidated(false)
     {
       SetRomPath(path);
       SetName(defaultName);
