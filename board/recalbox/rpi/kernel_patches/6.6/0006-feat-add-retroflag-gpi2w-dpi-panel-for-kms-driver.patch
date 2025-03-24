@@ -1,7 +1,7 @@
-From 4cd6d5b255965c95b1682d2c4cc3c75d285e29cf Mon Sep 17 00:00:00 2001
+From 53234d2fae860ab15ba0dbe1bfd524338a88d7cb Mon Sep 17 00:00:00 2001
 From: David Barbion <davidb@230ruedubac.fr>
 Date: Fri, 6 Jan 2023 21:04:11 +0100
-Subject: [PATCH 7/8] feat: add retroflag gpi2w dpi panel for kms driver
+Subject: [PATCH 6/7] feat: add retroflag gpi2w dpi panel for kms driver
 
 ---
  arch/arm/boot/dts/overlays/Makefile           |  1 +
@@ -11,10 +11,10 @@ Subject: [PATCH 7/8] feat: add retroflag gpi2w dpi panel for kms driver
  create mode 100644 arch/arm/boot/dts/overlays/vc4-kms-dpi-retroflag-gpi2w-overlay.dts
 
 diff --git a/arch/arm/boot/dts/overlays/Makefile b/arch/arm/boot/dts/overlays/Makefile
-index 6975e3c89f62..c309bd6b413d 100644
+index 4e42577b4867..e1443b9264aa 100644
 --- a/arch/arm/boot/dts/overlays/Makefile
 +++ b/arch/arm/boot/dts/overlays/Makefile
-@@ -303,6 +303,7 @@ dtbo-$(CONFIG_ARCH_BCM2835) += \
+@@ -311,6 +311,7 @@ dtbo-$(CONFIG_ARCH_BCM2835) += \
  	vc4-kms-dpi-panel.dtbo \
  	vc4-kms-dpi-piboydmg.dtbo \
  	vc4-kms-dpi-a030vvn01-0.dtbo \
@@ -73,10 +73,10 @@ index 000000000000..473a9f812087
 +       };
 +};
 diff --git a/drivers/gpu/drm/panel/panel-simple.c b/drivers/gpu/drm/panel/panel-simple.c
-index 9c9c86b0485e..fa8d53e90a0a 100644
+index 3dd5027e5a2d..9d5f40cfe22b 100644
 --- a/drivers/gpu/drm/panel/panel-simple.c
 +++ b/drivers/gpu/drm/panel/panel-simple.c
-@@ -2286,6 +2286,32 @@ static const struct panel_desc auo_a030vvn01 = {
+@@ -2278,6 +2278,32 @@ static const struct panel_desc auo_a030vvn01 = {
  	.connector_type = DRM_MODE_CONNECTOR_DPI,
  };
  
@@ -109,7 +109,7 @@ index 9c9c86b0485e..fa8d53e90a0a 100644
  static const struct display_timing innolux_at056tn53v1_timing = {
  	.pixelclock = { 39700000, 39700000, 39700000},
  	.hactive = { 640, 640, 640 },
-@@ -4430,6 +4456,9 @@ static const struct of_device_id platform_of_match[] = {
+@@ -4426,6 +4452,9 @@ static const struct of_device_id platform_of_match[] = {
  	}, {
  		.compatible = "auo,a030vvn01",
  		.data = &auo_a030vvn01,
@@ -120,5 +120,5 @@ index 9c9c86b0485e..fa8d53e90a0a 100644
  		.compatible = "innolux,at056tn53v1",
  		.data = &innolux_at056tn53v1,
 -- 
-2.44.0
+2.45.2
 
