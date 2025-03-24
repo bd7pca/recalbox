@@ -53,6 +53,9 @@ HelpComponent::HelpComponent(WindowManager&window)
   , mScrollingOffset(0)
   , mFont(Font::get(FONT_SIZE_SMALL))
   , mPositionFromTheme(0.012f, 0.9515f, 0.f)
+  , mSizeFromTheme(1, 1)
+  , mTotalWidth(0)
+  , mHeight(0)
   , mIconColor(0x777777FF)
   , mTextColor(0x777777FF)
 {
@@ -100,13 +103,15 @@ void HelpComponent::Refresh(const Help& newHelpItems, bool force)
     }
 
   // Set this component place & saze
+  mTotalWidth = (int)width;
+  mHeight = (int)height;
   setPosition(Vector3f(mPositionFromTheme.x() * Renderer::Instance().DisplayWidthAsFloat(), mPositionFromTheme.y() * Renderer::Instance().DisplayHeightAsFloat(), 0.0f));
   setSize(width, height);
 
   // Set grid take all available space in this component
   mGrid.setPosition(0, 0);
 	mGrid.setSize(width, height);
-  mScrollingLength = Math::roundi(width) - (Renderer::Instance().DisplayWidthAsInt() - Math::roundi(2.0f * mPosition.x()));
+  mScrollingLength = Math::roundi(width - Renderer::Instance().DisplayWidthAsFloat() * mSizeFromTheme.x());
   mScrollingOffset = 0;
   mScrollingTimeAccumulator = 0;
   mScrolling = Scrolling::Initialize;
@@ -133,9 +138,21 @@ void HelpComponent::setOpacity(unsigned char opacity)
 
 void HelpComponent::Render(const Transform4x4f& parentTrans)
 {
-	Transform4x4f trans = (parentTrans * getTransform()).translate({ (float)-mScrollingOffset, 0, 0 });
+
 	if (mGrid.EntryCount() != 0)
+  {
+    Transform4x4f trans = parentTrans * getTransform();
+
+    Vector2i clipPos((int)trans.translation().x(), (int)trans.translation().y());
+    Vector3f dimScaled = trans * Vector3f(mSizeFromTheme.x() * Renderer::Instance().DisplayWidthAsFloat(), mSize.y(), 0);
+    Vector2i clipDim((int)(dimScaled.x() - trans.translation().x()), (int)(dimScaled.y() - trans.translation().y()));
+
+    trans.translate({ (float)-mScrollingOffset, 0, 0 });
+
+    Renderer::Instance().PushClippingRect(clipPos, clipDim);
     mGrid.Render(trans);
+    Renderer::Instance().PopClippingRect();
+  }
 }
 
 void HelpComponent::Update(int deltaTime)
@@ -204,11 +221,17 @@ void HelpComponent::SwitchToTheme(const ThemeData& theme, bool refreshOnly, IThe
 void HelpComponent::OnApplyThemeElement(const ThemeElement& element, ThemePropertyCategory properties)
 {
   (void)properties;
+
+  // Reset size to its calculated size cause the caller already read & set the size property
+  setSize((float)mTotalWidth, (float)mHeight);
+
   for(int i=Help::TypeCount(); --i>=0; )
     mImagesPath[i] = Path(IconPathMap().get_or_return_default(Help::TypeFromIndex(i)));
 
   if(element.HasProperty(ThemePropertyName::Pos)) mPositionFromTheme = Vector3f(element.AsVector(ThemePropertyName::Pos));
   else                                            mPositionFromTheme = Vector3f(0.012f, 0.9515f, 0.f);
+  if(element.HasProperty(ThemePropertyName::Size)) mSizeFromTheme = Vector2f(element.AsVector(ThemePropertyName::Size));
+  else                                             mSizeFromTheme = Vector2f(1.f - mPositionFromTheme.x(), 1);
 
   if(element.HasProperty(ThemePropertyName::TextColor)) mTextColor = (unsigned int)element.AsInt(ThemePropertyName::TextColor);
   if(element.HasProperty(ThemePropertyName::IconColor)) mIconColor = (unsigned int)element.AsInt(ThemePropertyName::IconColor);
