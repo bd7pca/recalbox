@@ -74,7 +74,9 @@ void SystemView::addSystem(SystemData * it)
     logo->setKeepRatio(true);
     logo->DoApplyThemeElement((it)->Theme(), "system", "logo", ThemePropertyCategory::Path);
     e.data.logo = std::shared_ptr<ImageComponent>(logo);
-    if ((it)->ThemeFolder() == "default") // #TODO: Wrong identification of default theme. Fetch info from the theme itself
+    if (!logo->hasImage() ||
+        logo->getImagePath().FilenameWithoutExtension().LowerCase() == "default" ||
+        logo->getImagePath().ToString().ToLowerCase().Contains("/default/"))
     {
       TextComponent* text = new TextComponent(mWindow, (it)->Name(), Font::get(FONT_SIZE_MEDIUM),
                                               mCarousel.fontcolor ^ 0x80808000, TextAlignment::Center);
