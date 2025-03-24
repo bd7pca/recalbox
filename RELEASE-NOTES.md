@@ -4,9 +4,85 @@ This file will be processed and will be distributed with Recalbox Releases.
 The text, located between the first `## Version XXX` and the second one, will appear
 as release notes for end user on a Recalbox upgrade.
 
+## Version 10.0-alpha-19
+- Fix astrocity arcade joystick
+- Dosbox-pure minibump to restore the lost "force 60fps" option
+- Dolphin-QT working again on PC
+- PCSX2 working again on PC
+- Fix ArgonOne v3 support
+- Fix WII language auto-assign & auto-ratio regarding the screen resolution
+- QuickJump option (SELECT in gamelist or "Jump to letter" in menu)
+- Fix unlimited scrolling when update window pops up while scrolling
+- Fix latency in emulator resolution menu on non-PC boards
+- Fix sliders w/ non-zero as minimum values (X68000 RAM in px68k advanced settings for example)
+- Fix smooth option still appearing when hooked on CRTs
+- Fix reboot request in O/C menu
+- Fix final rom count when refreshing gamelists
+- Add automatic detection of file add/de/move in rom folder: ES asks for rescan
+- Add automatic detection of gamelists alteration: ES asks for reload
+- Themes: fix default system
+- Themes: fix helpbar position & size definiton + clipping and scroll asjustment
+- Themes: clear image cache when forcing theme reload with F5.
+
+## Version 10.0-alpha-18.2
+- Dolphin toujours en fullscreen
+- Erreur de noms dans les download de contenus et dans l'affichages des devices (variables non remplacées) (GohanSenior)
+- Correction du check d'extension avec les ports (GohanSenior)
+- Correction d'un crash possible au lancement d'une MAJ de gamelist (Bounitos)
+- Correction des menus Main & Quit qui apparaissaient même en nomenu
+- Correction des settings emulateurs pas toujours appliqués
+- Correction des settings HatariB
+- Correction des systèmes arcades qui disparaissaient après une MAJ de leur gamelist
+
+## Version 10.0-alpha-18.1
+- Crash aléatoire au boot d'ES corrigé
+
+## Version 10.0-alpha-18
+- Ajouts de settings émulateurs dans ES pour:
+  - libretro-HatariB (AtariST) - depuis les beta 17
+  - libretro-px68k (X68000)
+  - libretro-fuze (ZX-Spectrum)
+  - PPSSPP (PSP)
+  - Dolphin-QT (GC)
+  - XEmu (XBox)
+- Steamdeck:
+  - "écran fantome" dans le bon sens
+  - Du son !
+  - Des contrôles qui fonctionnent
+- Ajout support Argon One V3
+- Dolphin-QT fonctionel sur Pi5
+- MAJ des Gamelist à la vollée + scraping des nouveaux jeux détectés
+- Pas d'explosion ES en cas de mauvais menu.xml chargé (valables uniquement pour ceux modifiables par les betas/devs) 
+- Quelques petits fix sur la cosmetiques des menus
+- OpenLara en fullscreen
+- Fix des jeux TATE + Ovelrays
+
+## Version 10.0-alpha-17
+- Le système screenshot ne charge/sauve plus de gamelist.xml;il scanne toujours au démarrage
+- Le système port disparait bien quand il est décoché des systèmes actifs
+- Les système affichés (ancien "cacher les systèmes individuellement") fonctionne correctement
+- Correction du controle des extensions (pour l'arcade et d'autres cas ou la popup apparaissait)
+- Correction des drapeaux régions qui restaient en surimpression quand on passait d'un jeu à un repertoire
+- Correction de plusieurs bugs sur les tri (plantage, headers non triés, ...)
+- Changement de l'ergonomie du VK: A = back, le cancel disparait, et faire A sans avoir rien tapé ferme aussi la recherche.
+- Correction des ecritures inutiles du fichier es_inputs.cfg à chaque démarrage et pour chaque pad.
+- Correction des items menu edit/delete qui etaient actifs sur les headers des tri non alphabetiques
+- Le delete all-files et le delete avancés d'un jeu fonctionnent correctement
+- Correction des emulateurs par defaut qui avaient disparu de certains systèmes dans les parametres avancés
+- plus de nécessité de s'identifier après chaque reboot sur netflix (et youtube peut-être aussi) dans kodi
+- fix du mapping des manettes HORI Battle Pad (Zelda)
+- Ajout de Mame 0.274 dans les core disponible pour la ST-V
+- Remplacement de dwl par cage (affecte les emulateurs Wayland sur Pi5)
+- dolphin-qt6 sur Pi5
+- Correction de la confusion shader/shaderset dans les options emulateur
+- Ajout de l'add-on crunchyroll sur Kodi
+
+## Version 10.0-alpha-16.1
+- Les favoris (et metadata en général) sont correctement sauvegardés dans les systèmes virtuels
+- Première passe de réorganisation des menus (déplacement des options system-list & gamelist dans le menu éponyme)
+
 ## Version 10.0-alpha-15
 - Add libretro-b2 for BBC Micro system
-- Add libretro-dice for machines without any type of CPU
 
 ## Version 10.0-alpha-14
 
