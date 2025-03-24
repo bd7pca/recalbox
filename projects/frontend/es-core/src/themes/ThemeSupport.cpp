@@ -335,6 +335,7 @@ HashMap<ThemeElementType, ThemePropertyNameBits>& ThemeSupport::ElementMap()
         ThemeElementType::HelpSystem,
         {
           ThemePropertyName::Pos,
+          ThemePropertyName::Size,
           ThemePropertyName::TextColor,
           ThemePropertyName::IconColor,
           ThemePropertyName::FontPath,
