@@ -20,6 +20,11 @@ class SystemData : private INoCopy
                  , public SecuredFile::IValidationInterface
 {
   public:
+    //! Gamelist filename
+    static String sGameListName;
+    //! User Gamelist filename
+    static String sUserGameListName;
+
     //! Dynamic visibility function type
     typedef std::function<bool()> DynamicVisibilityType;
     //! Dynamic belonging function type
@@ -46,6 +51,9 @@ class SystemData : private INoCopy
     //! Parent manager
     SystemManager& mSystemManager;
 
+    //! File watcher
+    FileSystemWatcher mFileWatcher;
+
     //! Descriptor
     SystemDescriptor mDescriptor;
     //! Root folders - Children are top level visible game/folder of the system
@@ -64,6 +72,17 @@ class SystemData : private INoCopy
     DynamicVisibilityType mVisibility;
     //! Should belong to me, external implementation
     DynamicBelongingType mShouldBelongToMe;
+
+    /*!
+     * @brief Lookup all folder and add them to the watcher so than any
+     * alteration of rom folder will be caught
+     */
+    void WatchAllRomFolders();
+
+    /*!
+     * @brief Watch all gamelist and user data so that any modification will be caught
+     */
+    void WatchAllGamelists();
 
     /*!
      * @brief Populate the system using all available folder/games by gathering recursively
@@ -110,7 +129,7 @@ class SystemData : private INoCopy
      * @param doppelgangerWatcher Maps to avoid duplicate entries
      * @param forceCheckFile True to force to check if file exists
      */
-    void ParseGamelistXml(RootFolderData& root, FileData::StringMap& doppelgangerWatcher, bool forceCheckFile);
+    void ParseGamelistXml(RootFolderData& root, FileData::StringMap& doppelgangerWatcher);
 
     /*!
      * @brief Load extra userdata
@@ -151,7 +170,39 @@ class SystemData : private INoCopy
      */
     RootFolderData& LookupOrCreateRootFolder(const Path& startpath, RootFolderData::Ownership childownership, RootFolderData::Types type);
 
+    /*!
+     * @brief Watch file moves in the given folder
+     * @param path Path to watch
+     */
+    void AddRomFolderWatch(const Path& path);
+
+    /*!
+     * @brief Watch gamelist alterations
+     * @param path Gamelist Path to watch
+     */
+    void AddGamelistWatch(const Path& path);
+
   public:
+    /*!
+     * @brief Auto pause watcher, when doing file operations
+     */
+    class PausedWatcher
+    {
+      public:
+        //! Constructor
+        explicit PausedWatcher(SystemData& system) : mSystem(system) { system.mFileWatcher.Pause(); }
+        //! Destructor
+        ~PausedWatcher() { mSystem.mFileWatcher.Resume(); }
+      private:
+        SystemData& mSystem; //!< Related system
+    };
+
+    //! Pause all file watches
+    void PauseFileWatcher() { mFileWatcher.Pause(); }
+
+    //! Resume previously paused file watches
+    void ResumeFileWatcher() { mFileWatcher.Resume(); }
+
     //! Load arcade databases
     void LoadArcadeDatabase() { mArcadeDatabases.LoadDatabases(); }
 

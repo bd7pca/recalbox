@@ -142,7 +142,7 @@ void Menu::RebootPending(WindowManager* window)
 
 void Menu::Relaunch()
 {
-  MainRunner::RequestQuit(MainRunner::ExitState::Relaunch, true);
+  MainRunner::RequestQuit(MainRunner::ExitState::Relaunch);
 }
 
 void Menu::RequestRelaunch()

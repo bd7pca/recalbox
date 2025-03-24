@@ -32,6 +32,8 @@
 #include "guis/menus/modaltasks/MenuModalInitDevice.h"
 #include "network/Networks.h"
 #include "guis/GuiSearch.h"
+#include "guis/menus/modaltasks/MenuModalRescanRoms.h"
+#include "guis/menus/modaltasks/MenuModalRefreshGamelist.h"
 #include <utils/network/DnsClient.h>
 #include <music/RemotePlaylist.h>
 #include <hardware/devices/storage/StorageDevices.h>
@@ -46,7 +48,6 @@
 
 MainRunner::ExitState MainRunner::sRequestedExitState = MainRunner::ExitState::Quit;
 bool MainRunner::sQuitRequested = false;
-bool MainRunner::sForceReloadFromDisk = false;
 
 MainRunner::MainRunner(const String& executablePath, int runCount, char** environment, const Options& options)
   : mOptions(options)
@@ -97,9 +98,11 @@ MainRunner::ExitState MainRunner::Run()
     // Shut-up joysticks :)
     SDL_JoystickEventState(SDL_DISABLE);
 
-    SystemManager systemManager(*this, mIgnoredFiles);
+    SystemManager systemManager(*this, *this);
     GameRunner gameRunner(nullptr, systemManager, *this);
-    FileNotifier fileNotifier;
+    FileSystemWatcher fileNotifier;
+    FileSystemWatcherHub fileHub;
+    fileHub.AddWatcher(fileNotifier, *this);
     InputManager inputManager(this);
     inputManager.Initialize();
 
@@ -111,7 +114,6 @@ MainRunner::ExitState MainRunner::Run()
       if (RecalboxConf::Instance().GetAutorunEnabled() && !RecalboxConf::Instance().GetAutorunGamePath().empty())
       {
         systemManager.LoadSingleSystemConfigurations(RecalboxConf::Instance().GetAutorunSystemUUID());
-        ResetForceReloadState();
         FileData *game = systemManager.LookupGameByFilePath(RecalboxConf::Instance().GetAutorunGamePath());
         if (game != nullptr && inputManager.ConfiguredControllersCount() > 0)
         {
@@ -160,9 +162,8 @@ MainRunner::ExitState MainRunner::Run()
     // Initialize here so that all global object are available
     board.StartGlobalBackgroundProcesses();
 
-    if (!TryToLoadConfiguredSystems(systemManager, fileNotifier, sForceReloadFromDisk))
+    if (!TryToLoadConfiguredSystems(systemManager))
       return ExitState::FatalError;
-    ResetForceReloadState();
 
     // Scrapers
     ScraperFactory scraperFactory;
@@ -220,15 +221,14 @@ MainRunner::ExitState MainRunner::Run()
       CreateReadyFlagFile();
       Path externalNotificationFolder = Path(sQuitNow).Directory();
       (void)externalNotificationFolder.CreatePath();
-      fileNotifier.WatchFile(externalNotificationFolder)
-                  .SetEventNotifier(EventType::CloseWrite | EventType::Remove | EventType::Create, this);
+      fileNotifier.WatchFile(externalNotificationFolder, EventType::CloseWrite | EventType::Remove | EventType::Create);
 
       // Main SDL loop
-      exitState = MainLoop(window, systemManager, fileNotifier, mSyncMessageFactory);
+      exitState = MainLoop(window, systemManager, mSyncMessageFactory);
 
       GuiScraperRun::Abort();
       ResetExitState();
-      fileNotifier.ResetEventNotifier();
+      fileNotifier.RemoveAllWatches();
       DeleteReadyFlagFile();
       window.deleteAllGui();
     }
@@ -300,7 +300,7 @@ void MainRunner::DeleteReadyFlagFile()
   (void)ready.Delete();
 }
 
-MainRunner::ExitState MainRunner::MainLoop(ApplicationWindow& window, SystemManager& systemManager, FileNotifier& fileNotifier, SyncMessageFactory& syncMessageFactory)
+MainRunner::ExitState MainRunner::MainLoop(ApplicationWindow& window, SystemManager& systemManager, SyncMessageFactory& syncMessageFactory)
 {
   // Allow joystick event
   SDL_JoystickEventState(SDL_ENABLE);
@@ -314,7 +314,6 @@ MainRunner::ExitState MainRunner::MainLoop(ApplicationWindow& window, SystemMana
   for(;;)
   {
     // File watching
-    fileNotifier.CheckAndDispatch();
     InputManager::Instance().WatchJoystickAddRemove(&window);
 
     // Sync'ed message
@@ -404,7 +403,7 @@ MainRunner::ExitState MainRunner::MainLoop(ApplicationWindow& window, SystemMana
         String text = (mPendingExit == PendingExit::GamelistChanged) ?
           _("EmulationStation has detected external changes on a gamelist file.\nTo avoid loss of data, EmulationStation is about to relaunch and reload all files.") :
           _("EmulationStation has detected external changes on a theme file.\nTo avoid loss of data, EmulationStation is about to relaunch and reload all files.");
-        GuiMsgBox* msgBox = new GuiMsgBox(window, text, _("OK"), [] { RequestQuit(ExitState::Relaunch, true); });
+        GuiMsgBox* msgBox = new GuiMsgBox(window, text, _("OK"), [] { RequestQuit(ExitState::Relaunch); });
         window.pushGui(msgBox);
         break;
       }
@@ -563,11 +562,11 @@ void MainRunner::PlayLoadingSound(AudioManager& audioManager)
   }
 }
 
-bool MainRunner::TryToLoadConfiguredSystems(SystemManager& systemManager, FileNotifier& gamelistWatcher, bool forceReloadFromDisk)
+bool MainRunner::TryToLoadConfiguredSystems(SystemManager& systemManager)
 {
   bool portable = BootConf::Instance().AsString("case") == "GPiV1:1" || Board::Instance().IsHandheldSystem();
 
-  if (!systemManager.LoadSystemConfigurations(gamelistWatcher, forceReloadFromDisk, portable))
+  if (!systemManager.LoadSystemConfigurations(portable))
   {
     { LOG(LogError) << "[MainRunner] Error while parsing systems configuration file!"; }
     { LOG(LogError) << "[MainRunner] IT LOOKS LIKE YOUR SYSTEMS CONFIGURATION FILE HAS NOT BEEN SET UP OR IS INVALID. YOU'LL NEED TO DO THIS BY HAND, UNFORTUNATELY.\n\n"
@@ -684,11 +683,10 @@ void MainRunner::SetLocale(const String& executablePath)
   { LOG(LogWarning) << "[Locale] No locale found. Default text used."; }
 }
 
-void MainRunner::RequestQuit(MainRunner::ExitState requestedState, bool forceReloadFromDisk)
+void MainRunner::RequestQuit(MainRunner::ExitState requestedState)
 {
   sQuitRequested = true;
   sRequestedExitState = requestedState;
-  sForceReloadFromDisk = forceReloadFromDisk;
 }
 
 bool MainRunner::DoWeHaveToUpdateGamelist(MainRunner::ExitState state)
@@ -707,8 +705,9 @@ bool MainRunner::DoWeHaveToUpdateGamelist(MainRunner::ExitState state)
   return false;
 }
 
-void MainRunner::FileSystemWatcherNotification(EventType event, const Path& path, const DateTime& time)
+void MainRunner::FileSystemWatcherNotification(FileSystemWatcher& source, const Path& path, EventType event, const DateTime& time)
 {
+  (void)source;
   (void)time;
 
   if (path == sQuitNow)
@@ -718,17 +717,6 @@ void MainRunner::FileSystemWatcherNotification(EventType event, const Path& path
   {
     if (((event & EventType::Create) != 0) && (path == sQuitNow))
       mPendingExit = PendingExit::MustExit;
-    else if ((event & (EventType::Remove | EventType::CloseWrite)) != 0)
-    {
-      if(IsFileIgnored(path.ToString()))
-        return;
-
-      String name = path.Filename();
-      if (name == "gamelist.xml" || name == "gamelist.zip")
-        mPendingExit = PendingExit::GamelistChanged;
-      else if (path.ToString().Find("themes") >= 0)
-        mPendingExit = PendingExit::ThemeChanged;
-    }
   }
 }
 
@@ -981,7 +969,7 @@ void MainRunner::RomPathAdded(const DeviceMount& device)
                      .Replace("%NAME%", device.Name());
   if (device.ReadOnly())
     text.Append(_("\nWARNING: You device may not have been properly unplugged and has consistency errors. As a result, it's been mounted as read-only. You should plug your device in a Window PC and use the repair tool."));
-  GuiMsgBox* msgBox = new GuiMsgBox(*mApplicationWindow, text, _("OK"), [] { RequestQuit(ExitState::Relaunch, true); }, _("LATER"), []{});
+  GuiMsgBox* msgBox = new GuiMsgBox(*mApplicationWindow, text, _("OK"), [] { RequestQuit(ExitState::Relaunch); }, _("LATER"), []{});
   mApplicationWindow->pushGui(msgBox);
 }
 
@@ -989,7 +977,7 @@ void MainRunner::RomPathRemoved(const DeviceMount& device)
 {
   (void)device;
   String text = _("A device containing roms has been unplugged! EmulationStation must relaunch to remove unavailable games.");
-  GuiMsgBox* msgBox = new GuiMsgBox(*mApplicationWindow, text, _("OK"), [] { RequestQuit(ExitState::Relaunch, true); }, _("LATER"), []{});
+  GuiMsgBox* msgBox = new GuiMsgBox(*mApplicationWindow, text, _("OK"), [] { RequestQuit(ExitState::Relaunch); }, _("LATER"), []{});
   mApplicationWindow->pushGui(msgBox);
 }
 
@@ -1176,4 +1164,30 @@ void MainRunner::ResolveVariableIn(String& string)
         .Replace("$tateright", IsTateLeft() ? "yes" : "no")
         .Replace("$overscan", HasCrt() && !HasJamma() ? "yes" : "no")
         .Replace("$resolution", resolution);
+}
+
+void MainRunner::SystemGamelistAltered(SystemData* system)
+{
+  String text = (_F(_("A gamelist file has been altered manually or by an application external to Recalbox.\n"
+                      "\n"
+                      "In order not to lose any data, this file will be reloaded as soon as you click on the 'update' button.\n"
+                      "If several files have been modified when you click on 'update', all the systems concerned will be updated. No reboot is required.")) / system->FullName())();
+  mApplicationWindow->pushGui(new GuiMsgBoxScroll(*mApplicationWindow, _("GAMELIST MODIFIED!"), text,
+                                                  _("UPDATE"), [this, system]{ MenuModalRefreshGamelist::CreateRefreshGamelistTask(*mApplicationWindow, system->Manager(), system->Manager().GetDirtyGamelistSystemList()); },
+                                                  String::Empty, nullptr,
+                                                  String::Empty, nullptr, TextAlignment::Left));
+}
+
+void MainRunner::SystemRomFolderAltered(SystemData* system)
+{
+  String text = (_F(_("Changes have been detected in a roms directory on system {0}.\n"
+                      "\n"
+                      "Wait for your file operations to finish, then click on the 'update' button to update your roms in Recalbox.\n"
+                      "No restart is required, and if you've added roms, you'll be able to scrape them at the end of the update.\n"
+                      "\n"
+                      "If you add roms to several systems, they will all be updated when you click on the 'update' button.")) / system->FullName())();
+  mApplicationWindow->pushGui(new GuiMsgBoxScroll(*mApplicationWindow, _("ROM FOLDERS MODIFIED!"), text,
+                                                  _("UPDATE"), [this, system]{ MenuModalRescanRoms::CreateRescanRomsTask(*mApplicationWindow, system->Manager(), system->Manager().GetDirtyRomFolderSystemList()); },
+                                                  _("LATER"), nullptr,
+                                                  String::Empty, nullptr, TextAlignment::Left));
 }

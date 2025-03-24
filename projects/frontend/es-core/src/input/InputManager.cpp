@@ -31,8 +31,8 @@ InputManager::InputManager(IKeyboardShortcut* interface)
   // Create keyboard
   LoadDefaultKeyboardConfiguration();
   // Watcher
-  mFileNotifier.SetEventNotifier(EventType::Remove | EventType::Create, this);
-  mFileNotifier.WatchFile(Path("/dev/input"));
+  mWatcher.WatchFile(Path("/dev/input"), EventType::Remove | EventType::Create);
+  mHub.AddWatcher(mWatcher, *this);
   // Add mapper to pad change callbacks
   mNotificationInterfaces.Add(&mMapper);
 }
@@ -603,8 +603,9 @@ void InputManager::RemoveNotificationInterface(IInputChange* interface)
     mNotificationInterfaces.Delete(index);
 }
 
-void InputManager::FileSystemWatcherNotification(EventType event, const Path& path, const DateTime& time)
+void InputManager::FileSystemWatcherNotification(FileSystemWatcher& source, const Path& path, EventType event, const DateTime& time)
 {
+  (void)source;
   (void)time;
   { LOG(LogWarning) << "[/dev/input] Event " << (int)event << " : " << path.ToString(); }
   if (path.Filename().StartsWith("js"))
@@ -617,7 +618,6 @@ void InputManager::FileSystemWatcherNotification(EventType event, const Path& pa
 
 void InputManager::WatchJoystickAddRemove(WindowManager* window)
 {
-  mFileNotifier.CheckAndDispatch();
   if (mJoystickChangePending)
   {
     // Reset Joystick to force refresh

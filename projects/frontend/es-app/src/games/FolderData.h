@@ -586,6 +586,12 @@ class FolderData : public FileData
     void InvalidateAll();
 
     /*!
+     * @brief Validate all games & folder
+     * Used before gamelist rescan
+     */
+    void ValidateAll();
+
+    /*!
      * @brief Rebuild a complete map path/FileData recursively
      * @param doppelganger Map to fill in
      * @param includefolder include folder or not

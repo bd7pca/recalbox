@@ -418,6 +418,38 @@ void SystemManager::RescanSystem(SystemData* system, ISystemScan* scanInterface)
 
   if (scanInterface != nullptr)
     scanInterface->SystemScanEnd(*system);
+
+  // Unset dirty rom folders
+  mDirtyRomFolders.erase(system);
+}
+
+void SystemManager::RescanGamelists(SystemData* system)
+{
+  // No scan on virtual systems
+  if (system->IsVirtual()) return;
+
+  PortTypes port = PortTypes::None;
+  if (system->Descriptor().IsPort())
+    port = system->Descriptor().IsReadOnly() ? PortTypes::ShareInitOnly : PortTypes::ShareOnly;
+
+  for(const auto& rootPath : GetRomSource(system->Descriptor(), port))
+  {
+    RootFolderData& root = system->LookupOrCreateRootFolder(Path(rootPath.first),
+                                                            RootFolderData::Ownership::All,
+                                                            rootPath.second ? RootFolderData::Types::ReadOnly : RootFolderData::Types::None);
+    FileData::StringMap doppelgangerWatcher;
+    root.BuildDoppelgangerMap(doppelgangerWatcher, true);
+    { LOG(LogInfo) << "[System] Reload system gamelist: " << system->Descriptor().FullName() << " (from " << rootPath.first << ')'; }
+
+    // Validate all game already in ram
+    root.ValidateAll();
+    // Then scan gamelist & userlist
+    system->ParseGamelistXml(root, doppelgangerWatcher);
+    // Then remove invalid games, even if the user added them manually
+    root.RemoveInvalids(nullptr);
+  }
+
+  mDirtyGamelists.erase(system);
 }
 
 void SystemManager::PopulateRegularSystem(SystemData* system)
@@ -442,20 +474,32 @@ void SystemManager::PopulateRegularSystem(SystemData* system)
     { LOG(LogInfo) << "[System] Populating system: " << system->Descriptor().FullName() << " (from " << rootPath.first << ')'; }
 
     // Populate items from disk
-    bool loadFromDisk = mForceReload || !RecalboxConf::Instance().GetStartupGamelistOnly() || system->IsScreenshots();
+    bool loadFromDisk = !RecalboxConf::Instance().GetStartupGamelistOnly() || system->IsScreenshots();
     if (loadFromDisk)
     {
       root.InvalidateAll();
       system->ScanStorageFolder(root, doppelgangerWatcher, nullptr);
+      // Unset dirty rom folder
+      mDirtyRomFolders.erase(system);
     }
 
     // Populate items from gamelist.xml except for screenshots
     if (!system->IsScreenshots())
-      system->ParseGamelistXml(root, doppelgangerWatcher, mForceReload);
+    {
+      system->ParseGamelistXml(root, doppelgangerWatcher);
+      // Unsert dirty gamelists
+      mDirtyGamelists.erase(system);
+    }
 
     // Wipe invalidated games (still in the XML list, but bo longer on disk)
     if (loadFromDisk)
       root.RemoveInvalids(nullptr);
+
+    // Watch all rom folder & gamelists
+    system->WatchAllRomFolders();
+    system->WatchAllGamelists();
+    mHub.AddWatcher(system->mFileWatcher, *this);
+    mWatcherToSystem[&system->mFileWatcher] = system;
 
     #ifdef DEBUG
     { LOG(LogInfo) << "[System] " << root.CountAll(false, FileData::Filter::None) << " games found for " << system->Descriptor().FullName() << " in " << rootPath.first; }
@@ -1007,19 +1051,9 @@ SystemData* SystemManager::ThreadPoolRunJob(SystemDescriptor& systemDescriptor)
   return nullptr;
 }
 
-void SystemManager::WatchGameList(FileNotifier& gamelistWatcher)
-{
-  for(SystemData* system : mAllSystems)
-    for(const Path& path : system->WritableGamelists())
-      if (path.Exists())
-        gamelistWatcher.WatchFile(path);
-}
-
 // Creates systems from information located in a config file
-bool SystemManager::LoadSystemConfigurations(FileNotifier& gamelistWatcher, bool forceReloadFromDisk, bool portableSystem)
+bool SystemManager::LoadSystemConfigurations(bool portableSystem)
 {
-  mForceReload = forceReloadFromDisk;
-
   // Remove any existing system & save (useful to save autorun game metadata)
   DeleteAllSystems(true);
 
@@ -1037,13 +1071,11 @@ bool SystemManager::LoadSystemConfigurations(FileNotifier& gamelistWatcher, bool
     if (SystemDescriptor descriptor; deserializer.Deserialize(index, descriptor))
       list.push_back(descriptor);
 
-  return LoadSystems(list, &gamelistWatcher, portableSystem, false);
+  return LoadSystems(list, portableSystem, false);
 }
 
 bool SystemManager::LoadSingleSystemConfigurations(const String& UUID)
 {
-  mForceReload = false;
-
   SystemDeserializer deserializer;
   bool loaded = deserializer.LoadSystems();
   // Is there at least
@@ -1059,10 +1091,10 @@ bool SystemManager::LoadSingleSystemConfigurations(const String& UUID)
       if (descriptor.GUID() == UUID)
         list.push_back(descriptor);
 
-  return LoadSystems(list, nullptr, false, true);
+  return LoadSystems(list, false, true);
 }
 
-bool SystemManager::LoadSystems(const DescriptorList& systemList, FileNotifier* gamelistWatcher, bool portableSystem, bool novirtuals)
+bool SystemManager::LoadSystems(const DescriptorList& systemList, bool portableSystem, bool novirtuals)
 {
   // Phase #1
   NotifyLoadingPhase(ISystemLoadingPhase::Phase::RegularSystems);
@@ -1135,10 +1167,6 @@ bool SystemManager::LoadSystems(const DescriptorList& systemList, FileNotifier* 
   // Sort systems based on conf option
   mOriginalOrderedSystems = mAllSystems;
   SystemSorting();
-
-  // Add gamelist watching
-  if (gamelistWatcher != nullptr)
-    WatchGameList(*gamelistWatcher);
 
   // Finalize arcade loading
   ArcadeDatabaseManager::Finalize();
@@ -1979,4 +2007,50 @@ void SystemManager::EndOfExclusiveGameAccess()
 {
   for(IReleaseGamesImmediately* holder : IReleaseGamesImmediately::RegisteredInterfaces())
     holder->EnfOfExclusiveGameProcess();
+}
+
+void SystemManager::FileSystemWatcherNotification(FileSystemWatcher& source, const Path& path, EventType event, const DateTime& time)
+{
+  (void)time;
+
+  String filename = path.Filename();
+  bool isGamelist = filename == SystemData::sGameListName || filename == SystemData::sUserGameListName;
+
+  SystemData** systemProbe = mWatcherToSystem.try_get(&source);
+  if (systemProbe == nullptr)
+  { LOG(LogError) << "[SystemManager] Unable to retrieve source system from event on file: " << path; return; }
+  SystemData* system = *systemProbe;
+
+  if (!isGamelist)
+  {
+    if (!system->IsScreenshots())
+      if (String extensions = String(' ').Append(system->Descriptor().Extension()).Append(' '); extensions.Contains(path.Extension()))
+      {
+        bool emptyBefore = mDirtyRomFolders.empty();
+        mDirtyRomFolders.insert(system);
+        if (emptyBefore) mSystemAlteredInterface.SystemRomFolderAltered(system);
+      }
+  }
+  else if ((event & (EventType::Modify | EventType::RemoveSelf | EventType::Create | EventType::MoveSelf)) != 0)
+  {
+    bool emptyBefore = mDirtyGamelists.empty();
+    mDirtyGamelists.insert(system);
+    if (emptyBefore) mSystemAlteredInterface.SystemGamelistAltered(system);
+  }
+}
+
+Array<SystemData*> SystemManager::GetDirtyRomFolderSystemList() const
+{
+  Array<SystemData*> result;
+  for(SystemData* system : mDirtyRomFolders)
+    result.Add(system);
+  return result;
+}
+
+Array<SystemData*> SystemManager::GetDirtyGamelistSystemList() const
+{
+  Array<SystemData*> result;
+  for(SystemData* system : mDirtyGamelists)
+    result.Add(system);
+  return result;
 }

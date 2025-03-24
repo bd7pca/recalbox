@@ -9,9 +9,8 @@
 #include "utils/locale/LocaleHelper.h"
 
 Wasm4Downloader::Wasm4Downloader(SystemData& wasm4, IGuiDownloaderUpdater& updater)
-  : BaseSystemDownloader(updater)
+  : BaseSystemDownloader(wasm4, updater)
   , mSender(*this)
-  , mSystem(wasm4)
   , mTotalSize(0)
   , mCurrentSize(0)
   , mGames(0)
