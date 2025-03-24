@@ -132,6 +132,12 @@ class HelpComponent : public ThemableComponent
     std::shared_ptr<Font> mFont;
     //! Position of help items
     Vector3f mPositionFromTheme;
+    //! Position of help items
+    Vector2f mSizeFromTheme;
+    //! Computed width
+    int mTotalWidth;
+    //! Computed width
+    int mHeight;
     //! Icon color
     unsigned int mIconColor;
     //! Text color
