@@ -1001,6 +1001,16 @@ void FolderData::InvalidateAll()
   }
 }
 
+void FolderData::ValidateAll()
+{
+  Metadata().Validate();
+  for (FileData* fd : mChildren)
+  {
+    if (fd->IsGame()) fd->Metadata().Validate();
+    if (fd->IsFolder()) CastFolder(fd)->ValidateAll();
+  }
+}
+
 int FolderData::GetFoldersRecursivelyTo(FileData::List& to) const
 {
   if (IsTopMostRoot())

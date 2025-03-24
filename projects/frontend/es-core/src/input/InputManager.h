@@ -6,10 +6,10 @@
 #include <input/OrderedDevices.h>
 #include <utils/os/fs/watching/FileSystemWatcher.h>
 #include <utils/os/fs/watching/IFileSystemWatcherNotification.h>
-#include <utils/os/fs/watching/FileNotifier.h>
 #include "IInputChange.h"
 #include <input/InputMapper.h>
 #include "IKeyboardShortcut.h"
+#include "utils/os/fs/watching/FileSystemWatcherHub.h"
 
 class WindowManager;
 
@@ -199,7 +199,9 @@ class InputManager : public StaticLifeCycleControler<InputManager>
     InputMapper mMapper;
 
     //! /dev/input watcher
-    FileNotifier mFileNotifier;
+    FileSystemWatcher mWatcher;
+    //! watcher reader/dispatcher
+    FileSystemWatcherHub mHub;
 
     //! Shortcut interface
     IKeyboardShortcut* mShortcutInterface;
@@ -309,7 +311,7 @@ class InputManager : public StaticLifeCycleControler<InputManager>
      * @param path Path
      * @param time Timestamp
      */
-    void FileSystemWatcherNotification(EventType event, const Path& path, const DateTime& time) override;
+    void FileSystemWatcherNotification(FileSystemWatcher& source, const Path& path, EventType event, const DateTime& time) override;
 
     /*
      * SecuredFile::IValidationInterface implementation

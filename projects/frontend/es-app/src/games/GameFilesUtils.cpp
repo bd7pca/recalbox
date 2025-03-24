@@ -335,7 +335,6 @@ void GameFilesUtils::AddIfExist(const Path& path, HashSet<Path>& list)
 
 void GameFilesUtils::DeleteAllFiles(FileData& fileData)
 {
-
   HashSet<Path> files;
   HashSet<Path> mediaFiles = GetMediaFiles(fileData);
   files.insert(fileData.RomPath());
@@ -361,6 +360,8 @@ void GameFilesUtils::DeleteAllFiles(FileData& fileData)
 void GameFilesUtils::DeleteSelectedFiles(FileData& fileData, const HashSet<Path>& paths, const HashSet<Path>& mediaPaths)
 {
   SystemData& systemData = fileData.System();
+  SystemData::PausedWatcher pause(systemData);
+
   { LOG(LogDebug) << "[DELETE] Begin delete of \"" << fileData.Name() << "\" deletion"; }
   if (paths.empty() && mediaPaths.empty())
   {
@@ -421,14 +422,6 @@ void GameFilesUtils::DeleteSelectedFiles(FileData& fileData, const HashSet<Path>
     //clean gamelist metadata
     fileData.Metadata().SetDirty();
   }
-
-  /*if (!systemData.HasVisibleGame())
-  {
-    { LOG(LogDebug) << "[DELETE] System " << systemData.Name() << " has no more visible games"; }
-    ViewController::Instance().getSystemListView().RemoveCurrentSystem();
-    SystemData* prev = ViewController::Instance().getSystemListView().Prev();
-    ViewController::Instance().goToSystemView(prev);
-  }*/
 
   systemData.UpdateGamelistXml();
 }
