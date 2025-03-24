@@ -40,7 +40,7 @@ class GenericDownloader : public BaseSystemDownloader
 
   private:
     //! Game fetching URL
-    static constexpr const char* sRepoBaseURL = "https://gitlab.com/recalbox/packages/game-providers/%s/-/archive/main/wasp4-main.zip";
+    static constexpr const char* sRepoBaseURL = "https://gitlab.com/recalbox/packages/game-providers/%s/-/archive/main/%s-main.zip";
 
     //! Http request object
     HttpClient mRequest;
@@ -50,9 +50,6 @@ class GenericDownloader : public BaseSystemDownloader
 
     //! Time reference
     DateTime mTimeReference;
-
-    //! Wasm4 system reference
-    SystemData& mSystem;
 
     //! File length
     long long mTotalSize;

@@ -13,10 +13,9 @@ class SystemManager;
 typedef Array<SystemData*> SystemArray;
 
 class MenuModalRefreshGamelist : private IMenuModalTask<SystemArray, bool>
-                               , private ISystemScan
 {
   public:
-    static void CreateDeviceInitializer(WindowManager& window, SystemManager& systemManager, const SystemArray& systems)
+    static void CreateRefreshGamelistTask(WindowManager& window, SystemManager& systemManager, const SystemArray& systems)
     {
       // Create new instance
       IMenuModalTask* task = new MenuModalRefreshGamelist(window, systemManager, systems);
@@ -32,16 +31,6 @@ class MenuModalRefreshGamelist : private IMenuModalTask<SystemArray, bool>
     SystemManager& mSystemManager;
     //! System list to refresh
     SystemArray mSystems;
-    //! List of added games for optional scraping
-    FileData::List mAddedGames;
-    //! Total Added
-    int mTotalAdded;
-    //! Total Removed
-    int mTotalRemoved;
-    //! Currently added
-    int mCurrentAdded;
-    //! Currently removed Removed
-    int mCurrentRemoved;
 
     //! Constructor
     explicit MenuModalRefreshGamelist(WindowManager& window, SystemManager& systemManager, const SystemArray & systems);
@@ -63,44 +52,4 @@ class MenuModalRefreshGamelist : private IMenuModalTask<SystemArray, bool>
      * @param result Result state
      */
     void TaskComplete(const bool& result) final;
-
-    /*
-     * ISystemScan interface implementation
-     */
-
-    /*!
-     * @brief Initiate the system scan
-     * @param system System being scanned
-     */
-    void SystemScanStart(const SystemData& system) final;
-
-    /*!
-     * @brief Called once per file being scanned during all the scan process
-     * @param system System being scanned
-     * @param added Games added so far
-     * @param removed Games removed so far
-     */
-    void SystemScanProgress(const SystemData& system, const Path& path) final;
-
-    /*!
-     * @brief Called once per added file
-     * @param system Target system
-     * @param path Fullpath of added game
-     * @param game Added game structure
-     */
-    void SystemScanGameAdded(const SystemData& system, Path& path, FileData& game) final;
-
-    /*!
-     * @brief Called once per removed file
-     * @param system Target system
-     * @param game Removed game structure
-     */
-    void SystemScanGameRemoved(const SystemData& system, FileData& game) final;
-
-    /*!
-     * @brief Called at the end of scanning process
-     * @param added Total added games
-     * @param removed Total removed games
-     */
-    void SystemScanEnd(SystemData& system) final;
 };

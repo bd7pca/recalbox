@@ -6,7 +6,6 @@
 #include <ApplicationWindow.h>
 #include <utils/cplusplus/INoCopy.h>
 #include <utils/os/fs/watching/IFileSystemWatcherNotification.h>
-#include <utils/os/fs/watching/FileNotifier.h>
 #include <usernotifications/NotificationManager.h>
 #include <guis/GuiWaitLongExecution.h>
 #include <emulators/run/GameRunner.h>
@@ -46,6 +45,7 @@ class MainRunner
   , public IBiosScanReporting
   , public IKeyboardShortcut
   , public IGlobalVariableResolver
+  , public ISystemAlteredInterface
 {
   public:
     //! Pending Exit
@@ -100,8 +100,6 @@ class MainRunner
     static ExitState sRequestedExitState;
     //! Quit request
     static bool sQuitRequested;
-    //! Force reload list requested
-    static bool sForceReloadFromDisk;
 
     //! Inter-thread messaging system
     SyncMessageFactory mSyncMessageFactory;
@@ -129,9 +127,6 @@ class MainRunner
     //! Known removed devices
     HashSet<String> mRemovedDevices;
 
-    //! Ignored files
-    HashSet<String> mIgnoredFiles;
-
     //! Bluetooth Autopair Manager
     BTAutopairManager mBTAutopairManager;
 
@@ -144,11 +139,6 @@ class MainRunner
      * @brief Reset last exit state
      */
     static void ResetExitState() { sQuitRequested = false; }
-
-    /*!
-     * @brief Reset last exit state
-     */
-    static void ResetForceReloadState() { sForceReloadFromDisk = false; }
 
     /*!
      * @brief Display Intro
@@ -168,11 +158,10 @@ class MainRunner
     /*!
      * @brief Try loading system configuration.
      * @param systemManager System manager instance
-     * @param gamelistWatcher FileNotifier to fill in with gamelist path
      * @param forceReloadFromDisk force reloading game list from disk
      * @return True if there is at least one system loaded
      */
-    static bool TryToLoadConfiguredSystems(SystemManager& systemManager, FileNotifier& gamelistWatcher, bool forceReloadFromDisk);
+    static bool TryToLoadConfiguredSystems(SystemManager& systemManager);
 
     /*!
      * @brief Check if Recalbox has been updated and push a display changelog popup
@@ -225,11 +214,10 @@ class MainRunner
      * @brief Main SDL event loop w/ UI update/refresh
      * @param window Main window
      * @param systemManager System Manager
-     * @param fileNotifier gamelist file notifier
      * @param syncMessageFactory Syn'ed message factory
      * @return Exit state
      */
-    ExitState MainLoop(ApplicationWindow& window, SystemManager& systemManager, FileNotifier& fileNotifier, SyncMessageFactory& syncMessageFactory);
+    ExitState MainLoop(ApplicationWindow& window, SystemManager& systemManager, SyncMessageFactory& syncMessageFactory);
 
     /*!
      * @brief Process general special inputs
@@ -259,7 +247,7 @@ class MainRunner
      * IFileSystemWatcherNotification implementation
      */
 
-    void FileSystemWatcherNotification(EventType event, const Path& path, const DateTime& time) final;
+    void FileSystemWatcherNotification(FileSystemWatcher& source, const Path& path, EventType event, const DateTime& time) final;
 
     /*
      * IHardwareEvents implementation
@@ -368,16 +356,6 @@ class MainRunner
      */
     void PlaylistReady() override;
 
-    bool IsFileIgnored(const String& path)
-    {
-      bool isIgnored = mIgnoredFiles.contains(path);
-      if(isIgnored) {
-        mIgnoredFiles.erase(path);
-      }
-
-      return isIgnored;
-    }
-
     /*
      * IBiosScanReporting implementation
      */
@@ -392,6 +370,22 @@ class MainRunner
      * @brief Report the bios scan is complete
      */
     void ScanComplete() override;
+
+    /*
+     * ISystemAlterted implementation
+     */
+
+    /*!
+     * @brief Instruct the callee that a system gamelist has been altered
+     * @param system First system whose gamelist has been altered
+     */
+    void SystemGamelistAltered(SystemData* system) final;
+
+    /*!
+     * @brief Instruct the callee that a system rom folder has been altered
+     * @param system First system whose roms have been altered
+     */
+    void SystemRomFolderAltered(SystemData* system) final;
 
   public:
     /*!
@@ -416,7 +410,7 @@ class MainRunner
      * @param requestedState Requested Exit State
      * @param forceReloadFromDisk Force reload gamelist from disk
      */
-    static void RequestQuit(ExitState requestedState, bool forceReloadFromDisk = false);
+    static void RequestQuit(ExitState requestedState);
 
     /*!
      * @brief Set the system locale
@@ -542,5 +536,4 @@ class MainRunner
 
     //! Is Resolution higher than HD?
     [[nodiscard]] bool IsNoMenuMode() const final { return RecalboxConf::Instance().GetMenuType() >= RecalboxConf::Menu::None; };
-
 };

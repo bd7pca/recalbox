@@ -4,6 +4,9 @@
 #include "games/GameFilesUtils.h"
 #include <usernotifications/NotificationManager.h>
 
+String SystemData::sGameListName("gamelist.xml");
+String SystemData::sUserGameListName("gamelist-userdata.ini");
+
 SystemData::SystemData(SystemManager& systemManager, const SystemDescriptor& descriptor, const DynamicVisibilityType& visibility, const DynamicBelongingType& belonging, Properties properties)
   : mSystemManager(systemManager)
   , mDescriptor(descriptor)
@@ -32,6 +35,23 @@ SystemData::SystemData(SystemManager& systemManager, const SystemDescriptor& des
 {
 }
 
+void SystemData::WatchAllGamelists()
+{
+  // Add all folders to the local watcher
+  for (const FileData* subfolder: mRootOfRoot.GetAllFolders())
+    AddRomFolderWatch(subfolder->RomPath());
+}
+
+void SystemData::WatchAllRomFolders()
+{
+  // Add all folders to the local watcher
+  for (const RootFolderData* root: mRootOfRoot.SubRoots())
+  {
+    AddGamelistWatch(GetGamelistPath(*root));
+    AddGamelistWatch(GetGamelistUserdataPath(*root, false));
+  }
+}
+
 void SystemData::ScanStorageFolder(RootFolderData& folder, FileData::StringMap& doppelgangerWatcher, ISystemScan* scanInterface)
 {
   { LOG(LogInfo) << "[Gamelist] " << folder.System().FullName() << ": Searching games/roms in " << folder.RomPath().ToString() << "..."; }
@@ -53,7 +73,7 @@ Path SystemData::GetGamelistUserdataPath(const RootFolderData& root, bool forceF
   String romPath = root.RomPath().ToString();
   if (root.PreInstalled()) romPath.Replace("/share_init/", "/share/");
   Path intermediate(root.PreInstalled() ? "preinstalled" : ".");
-  Path filePath = Path(romPath) / intermediate / "gamelist-userdata.ini";
+  Path filePath = Path(romPath) / intermediate / sUserGameListName;
 
   if (forceFolderCreation)
     if (!filePath.Directory().Exists())
@@ -64,7 +84,7 @@ Path SystemData::GetGamelistUserdataPath(const RootFolderData& root, bool forceF
 
 Path SystemData::GetGamelistPath(const RootFolderData& root)
 {
-  Path filePath = root.RomPath() / "gamelist.xml";
+  Path filePath = root.RomPath() / sGameListName;
 
   if (!filePath.Directory().Exists())
     (void)filePath.Directory().CreatePath();
@@ -183,7 +203,7 @@ void SystemData::ParseGamelistUserDataXml(RootFolderData& root, HashMap<String, 
   }
 }
 
-void SystemData::ParseGamelistXml(RootFolderData& root, FileData::StringMap& doppelgangerWatcher, bool forceCheckFile)
+void SystemData::ParseGamelistXml(RootFolderData& root, FileData::StringMap& doppelgangerWatcher)
 {
   try
   {
@@ -231,9 +251,6 @@ void SystemData::ParseGamelistXml(RootFolderData& root, FileData::StringMap& dop
         if (stringRelativePath.StartsWith("./", 2)) stringRelativePath.Delete(0, 2);
         Path relativePath(stringRelativePath);
         Path path = relativeTo / relativePath;
-        if (forceCheckFile)
-          if (!path.Exists())
-            continue;
 
         // Force to hide ignored files
         const String fileName = path.Filename();
@@ -345,14 +362,19 @@ void SystemData::UpdateGamelistXml()
          */
         Path xmlWritePath(GetGamelistPath(*root));
         (void) xmlWritePath.Directory().CreatePath();
-        mSystemManager.AddWatcherIgnoredFiles(xmlWritePath.ToString());
         document.save(Writer);
+
+        // Pause file watching before writing to being fooled by our own writes
+        mFileWatcher.Pause();
 
         // Save
         if (!root->PreInstalled())
           (void)SecuredFile::SaveSecuredFile(xmlWritePath, Writer.mOutput, String(FullName()).Append(" gamelist"), true, this);
         if (!userDataContent.empty())
           (void)SecuredFile::SaveSecuredFile(GetGamelistUserdataPath(*root, true), userDataContent, String(FullName()).Append(" gamelist user data"), true, nullptr);
+
+        // Re-enable file watching
+        mFileWatcher.Resume();
       }
       catch (std::exception& e)
       {
@@ -623,4 +645,23 @@ void SystemData::RemoveArcadeReference(const FileData& game)
 bool SystemData::Rotatable() const
 {
   return mDescriptor.Name() == SystemManager::sTateSystemShortName;
+}
+
+void SystemData::AddRomFolderWatch(const Path& path)
+{
+  if (path.Exists())
+    mFileWatcher.WatchFile(path, EventType::Remove |  // Rom or dir has been removed or moved to another fs
+                                  EventType::Create |  // Rom or dir has been created
+                                  EventType::Move |  // Rom inside dir, or dir has been moved
+                                  EventType::MoveSelf |  // dir has been moved
+                                  EventType::RemoveSelf); // dir has been deleted
+}
+
+void SystemData::AddGamelistWatch(const Path& path)
+{
+  if (path.Exists())
+    mFileWatcher.WatchFile(path, EventType::RemoveSelf |  // Gamelist has been deleted
+                                  EventType::Create |  // Gamelist has been created (copied/moved)
+                                  EventType::MoveSelf |  // Gamelist has been moved
+                                  EventType::Modify); // Gamelist has been altered
 }

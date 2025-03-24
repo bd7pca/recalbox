@@ -13,11 +13,13 @@
 #include "ISystemLoadingPhase.h"
 #include "ISystemChangeNotifier.h"
 #include "hardware/devices/storage/StorageDevices.h"
+#include "ISystemAlteredInterface.h"
 
 class SystemManager : private INoCopy // No copy allowed
                     , public IThreadPoolWorkerInterface<SystemDescriptor, SystemData*> // Multi-threaded system loading
                     , public IThreadPoolWorkerInterface<SystemData*, bool> // Multi-threaded system unloading
                     , public IThreadPoolWorkerInterface<VirtualSystemDescriptor, VirtualSystemResult> // Multi-threaded system unloading
+                    , public IFileSystemWatcherNotification
                     , public IMountMonitorNotifications
                     , public ISlowSystemOperation
                     , public RecalboxConf::ISystemIgnoreNotification
@@ -153,13 +155,19 @@ class SystemManager : private INoCopy // No copy allowed
     //! Interface for system changes
     ISystemChangeNotifier* mSystemChangeNotifier;
 
-    HashSet<String>& mWatcherIgnoredFiles;
-
     //! Main device storage
     StorageDevices mStorageDevices;
 
-    //! The system manager is instructed to reload game list from disk, not only from gamelist.xml
-    bool mForceReload;
+    //! System watcher hub
+    FileSystemWatcherHub mHub;
+    //! Watcher per system for fast lookup
+    HashMap<FileSystemWatcher*, SystemData*> mWatcherToSystem;
+    //! Dirty rom folder by systems
+    HashSet<SystemData*> mDirtyRomFolders;
+    //! Dirty gamelists by systems
+    HashSet<SystemData*> mDirtyGamelists;
+    //! User interaction interface
+    ISystemAlteredInterface& mSystemAlteredInterface;
 
     /*!
      * @brief Check if there are at least one file from the given path whose extension is in the given set
@@ -530,11 +538,23 @@ class SystemManager : private INoCopy // No copy allowed
         void SystemShownWithNoGames(SystemData* system) override { (void)system; LOG(LogError) << "NullSystemChangeNotifier::SystemShownWithNoGames called!"; }
     } mNullSystemChangeNotifier;
 
+    /*
+     * IFileSystemWatcherNotification implementation
+     */
+
+    /*!
+     * @brief At least one event occured on the given file path
+     * @param path File or folder
+     * @param event Events occurred
+     * @param time Date time of the event
+     */
+    void FileSystemWatcherNotification(FileSystemWatcher& source, const Path& path, EventType event, const DateTime& time) final;
+
   public:
     /*!
      * @brief constructor
      */
-    explicit SystemManager(IRomFolderChangeNotification& interface, HashSet<String>& watcherIgnoredFiles)
+    explicit SystemManager(IRomFolderChangeNotification& interface, ISystemAlteredInterface& altered)
       : mMountPointMonitoring(this)
       , mHasher(*this)
       , mFastSearchCacheHash(0)
@@ -542,8 +562,7 @@ class SystemManager : private INoCopy // No copy allowed
       , mLoadingPhaseInterface(nullptr)
       , mRomFolderChangeNotificationInterface(interface)
       , mSystemChangeNotifier(&mNullSystemChangeNotifier)
-      , mWatcherIgnoredFiles(watcherIgnoredFiles)
-      , mForceReload(false)
+      , mSystemAlteredInterface(altered)
     {
       MetadataDescriptor::InitializeDefaultMetadata();
       MetadataDescriptor::InitializeHolders();
@@ -555,26 +574,26 @@ class SystemManager : private INoCopy // No copy allowed
     /*!
      * @brief Release all FileData* structure immediately
      */
-    void RequestExclusiveGameAccess();
+    static void RequestExclusiveGameAccess();
 
     /*!
      * @brief Release all FileData* structures belonging to one of the given systems immediately
      * @param systems System
      */
-    void RequestExclusiveGameAccess(SystemData* system);
+    static void RequestExclusiveGameAccess(SystemData* system);
 
     /*!
      * @brief End of exclusive access on game structure
      * subscribers may restart their work
      */
-    void EndOfExclusiveGameAccess();
+    static void EndOfExclusiveGameAccess();
 
     /*!
      * @brief End of exclusive access on game structure in the given system
      * subscribers may restart their work
      * @param systems System
      */
-    void EndOfExclusiveGameAccess(SystemData* system);
+    static void EndOfExclusiveGameAccess(SystemData* system);
 
     /*!
      * @brief Rescan all games on all available storages
@@ -583,6 +602,25 @@ class SystemManager : private INoCopy // No copy allowed
      * @param scanInterface Scan interface for notification
      */
     void RescanSystem(SystemData* system, ISystemScan* scanInterface);
+
+    /*!
+     * @brief Rescan all games from gamelists
+     * Update metadata
+     * @param system System to rescan
+     */
+    void RescanGamelists(SystemData* system);
+
+    /*!
+     * @brief Get array of system w/ at least one dirty rom folder
+     * @return Dirty rom folder system list
+     */
+    [[nodiscard]] Array<SystemData*> GetDirtyRomFolderSystemList() const;
+
+    /*!
+     * @brief Get array of system w/ at least one dirty gamelist
+     * @return Dirty gamelist system list
+     */
+    [[nodiscard]] Array<SystemData*> GetDirtyGamelistSystemList() const;
 
     //! Access Mount monitor
     MountMonitor& GetMountMonitor() { return mMountPointMonitoring; }
@@ -680,11 +718,10 @@ class SystemManager : private INoCopy // No copy allowed
 
     /*!
      * @brief Load the system config file at getConfigPath(). Returns true if no errors were encountered. An example will be written if the file doesn't exist.
-     * @param gamelistWatcher FileNotifier to fill in with gamelist path
      * @param ForeReload force reloading from disk
      * @param portableSystem true if the current board is a portable system and does not need lightgun
      */
-    bool LoadSystemConfigurations(FileNotifier& gamelistWatcher, bool ForeReload, bool portableSystem);
+    bool LoadSystemConfigurations(bool portableSystem);
 
     /*!
      * @brief Load a single system to get mgame metadata in autorun mode
@@ -695,11 +732,10 @@ class SystemManager : private INoCopy // No copy allowed
     /*!
      * @brief Load akk systems from the descriptor list
      * @param systemList System to load
-     * @param gamelistWatcher FileNotifier to fill in with gamelist path
      * @param portableSystem true if the current board is a portable system and does not need lightgun
      * @param novirtuals True to bypass virtual system loading (only useful for fast system loading in autorun mode)
      */
-    bool LoadSystems(const DescriptorList& systemList, FileNotifier* gamelistWatcher, bool portableSystem, bool novirtuals);
+    bool LoadSystems(const DescriptorList& systemList, bool portableSystem, bool novirtuals);
 
     /*!
      * @brief Build all virtual systems
@@ -716,12 +752,6 @@ class SystemManager : private INoCopy // No copy allowed
      * @return True if the given Virtual system needs to be refreshed, false otherwise
      */
     [[nodiscard]] bool VirtualSystemNeedRefresh(const DescriptorList& systemList, VirtualSystemType type) const;
-
-    /*!
-     * @brief Set file watching on all gamelist so that the frontend may know if they have been modified from elsewhere
-     * @param gamelistWatcher file notifier instance
-     */
-    void WatchGameList(FileNotifier& gamelistWatcher);
 
     /*!
      * @brief Get total games
@@ -819,8 +849,6 @@ class SystemManager : private INoCopy // No copy allowed
      * @return True if th  path have been created successfully, false otherwise
      */
     static bool CreateRomFoldersIn(const DeviceMount& device);
-
-    void AddWatcherIgnoredFiles(const String& path) { mWatcherIgnoredFiles.insert(path); }
 
     /*!
      * @brief Get an existing system or create it if it does not exists!

@@ -9,9 +9,8 @@
 #include "utils/hash/Crc32.h"
 
 GenericDownloader::GenericDownloader(SystemData& system, IGuiDownloaderUpdater& updater)
-  : BaseSystemDownloader(updater)
+  : BaseSystemDownloader(system, updater)
   , mSender(*this)
-  , mSystem(system)
   , mTotalSize(0)
   , mCurrentSize(0)
   , mGames(0)

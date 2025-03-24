@@ -56,9 +56,6 @@ class Wasm4Downloader : public BaseSystemDownloader
     //! Time reference
     DateTime mTimeReference;
 
-    //! Wasm4 system reference
-    SystemData& mSystem;
-
     //! File length
     long long mTotalSize;
     //! Downloaded length
