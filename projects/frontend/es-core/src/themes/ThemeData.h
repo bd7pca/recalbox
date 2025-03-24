@@ -241,7 +241,14 @@ class ThemeData
 
     bool parseSubset(const pugi::xml_node& node);
 
-    void resolveSystemVariable(const String& systemThemeFolder, [[out]] String& path, String& randomPath);
+    /*!
+     * @brief Replace variables in path
+     * @param refPath Reference path (for relative path)
+     * @param systemThemeFolder System folder name
+     * @param path Path to replace variables in
+     * @param randomPath Random path for spécial random path feature
+     */
+    void resolveSystemVariable(const Path& refPath, const String& systemThemeFolder, [[out]] String& path, String& randomPath);
 
     static void PickRandomPath(String& value, String& randomPath);
 

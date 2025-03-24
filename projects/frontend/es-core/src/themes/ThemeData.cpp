@@ -163,7 +163,7 @@ void ThemeData::parseIncludes(const pugi::xml_node& root)
       {
         pugi::xml_attribute pathAttribute = node.attribute("path");
         String str = (bool)pathAttribute ? pathAttribute.as_string() : node.text().get();
-        resolveSystemVariable(mSystemThemeFolder, str, mRandomPath);
+        resolveSystemVariable(mIncludePathStack.back().Directory(), mSystemThemeFolder, str, mRandomPath);
         str.Trim();
         //workaround for an issue in parseincludes introduced by variable implementation
         if (!str.Contains("//"))
@@ -381,13 +381,13 @@ void ThemeData::parseProperty(const String& elementName, ThemePropertyName prope
     }
     case ThemePropertyType::String:
     {
-      resolveSystemVariable(mSystemThemeFolder, value, mRandomPath);
+      resolveSystemVariable(mIncludePathStack.back().Directory(), mSystemThemeFolder, value, mRandomPath);
       element.AddStringProperty(propertyName, value);
       break;
     }
     case ThemePropertyType::Path:
     {
-      resolveSystemVariable(mSystemThemeFolder, value, mRandomPath);
+      resolveSystemVariable(mIncludePathStack.back().Directory(), mSystemThemeFolder, value, mRandomPath);
       Path path = Path(value).ToAbsolute(mIncludePathStack.back().Directory());
       if (ResourceManager::fileExists(path))
         element.AddStringProperty(propertyName, path.ToString());
@@ -622,12 +622,23 @@ void ThemeData::Reset()
   mRandomPath.clear();
 }
 
-void ThemeData::resolveSystemVariable(const String& systemThemeFolder, [[in,out]] String& path, String& randomPath)
+void ThemeData::resolveSystemVariable(const Path& refPath, const String& systemThemeFolder, [[in,out]] String& path, String& randomPath)
 {
   if (path.Contains('$'))
   {
-    path.Replace("$system", systemThemeFolder)
-        .Replace("$language", mLangageCode)
+    if (path.Contains("$system"))
+    {
+      Path systemPath(String(path).Replace("$system", systemThemeFolder));
+      if (!systemPath.IsAbsolute()) systemPath = systemPath.ToAbsolute(refPath);
+      if (!systemPath.Exists())
+      {
+        Path defaultPath(String(path).Replace("$system", ThemeManager::sDefaultSystemThemeFolder));
+        if (!defaultPath.IsAbsolute()) defaultPath = defaultPath.ToAbsolute(refPath);
+        path.Replace("$system", ThemeManager::sDefaultSystemThemeFolder);
+      }
+      else path.Replace("$system", systemThemeFolder);
+    }
+    path.Replace("$language", mLangageCode)
         .Replace("$country", mCountryCode);
     mGlobalResolver.ResolveVariableIn(path);
     if (mSystem != nullptr)
