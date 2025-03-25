@@ -10,7 +10,7 @@ export interface SystemConfigResponse {
   };
   'splash.length': {
     exist: boolean;
-    value: string;
+    value: number;
   };
   'splash.select': {
     exist: boolean;

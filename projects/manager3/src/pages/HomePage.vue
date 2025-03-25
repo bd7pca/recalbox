@@ -18,14 +18,14 @@
       <q-separator/>
 
       <TotalStat
-        :key="stat.key"
-        v-bind="stat"
-        v-for="stat in totals"
+        v-bind="total"
+        v-for="total in totals"
+        :key="total.key"
       />
       <SystemStat
-        :key="stat.key"
-        v-bind="stat"
-        v-for="stat in percents"
+        v-bind="percent"
+        v-for="percent in percents"
+        :key="percent.key"
       />
     </div>
 

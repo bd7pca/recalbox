@@ -1,12 +1,15 @@
 {
   "compilerOptions": {
+    "resolveJsonModule": true,
     "target": "ES2020",
     "module": "ESNext",
     "moduleResolution": "Node",
     "lib": ["dom", "dom.iterable", "esnext"],
     "baseUrl": ".",
     "paths": {
-      "@/*": ["src/*"]
+      "@/*": ["src/*"],
+      "stores/*": ["src/stores/*"],
+      "boot/*": ["src/boot/*"]
     },
     "esModuleInterop": true,
     "skipLibCheck": true,

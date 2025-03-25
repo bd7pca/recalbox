@@ -82,13 +82,13 @@
           </div>
         </template>
 
-        <template v-slot:no-data="{ icon, message, filter }">
+        <template v-slot:no-data="{ icon, message }">
           <div class="full-width row flex-center text-accent q-gutter-md q-ma-md">
             <q-icon name="mdi-emoticon-sad-outline" size="2em"/>
             <span>
               {{ `${t('general.tables.noDataMessage')} ${message}` }}
             </span>
-            <q-icon :name="filter ? 'mdi-layers-search-outline' : icon" size="2em"/>
+            <q-icon :name="table.filter ? 'mdi-layers-search-outline' : icon" size="2em"/>
           </div>
         </template>
       </q-table>
@@ -104,6 +104,7 @@ import { storeToRefs } from 'pinia';
 import { apiUrl } from 'boot/axios';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
+import type { QTableColumn } from 'quasar';
 
 const router = useRouter();
 const { t } = useI18n({ useScope: 'global' });
@@ -112,7 +113,7 @@ const systemsStore = useSystemsStore();
 const { filteredSystemsList } = storeToRefs(systemsStore);
 
 const api: string|undefined = apiUrl;
-const columns = computed(() => [
+const columns = computed<QTableColumn<System>[]>(() => [
   {
     name: 'desc',
     required: true,

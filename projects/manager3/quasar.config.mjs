@@ -75,6 +75,11 @@ export default configure((ctx) => ({
 
   // Full list of options: https://v2.quasar.dev/quasar-cli-webpack/quasar-config-js#Property%3A-build
   build: {
+    target: {
+      browser: ['es2022', 'firefox115', 'chrome115', 'safari14'],
+      node: 'node20',
+    },
+    extendViteConf(viteConf, { isServer, isClient }) {},
     viteVuePluginOptions,
     vitePlugins,
     useFilenameHashes,
@@ -127,13 +132,6 @@ export default configure((ctx) => ({
 
     // Options below are automatically set depending on the env, set them if you want to override
     // extractCSS: false,
-
-    // https://v2.quasar.dev/quasar-cli-webpack/handling-webpack
-    // "chain" is a webpack-chain object https://github.com/neutrinojs/webpack-chain
-    chainWebpack(chain) {
-      const nodePolyfillWebpackPlugin = require('node-polyfill-webpack-plugin');
-      chain.plugin('node-polyfill').use(nodePolyfillWebpackPlugin);
-    },
   },
 
   // Full list of options: https://v2.quasar.dev/quasar-cli-webpack/quasar-config-js#Property%3A-devServer

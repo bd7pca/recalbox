@@ -158,7 +158,7 @@
                 <q-breadcrumbs gutter="xs">
                   <q-breadcrumbs-el
                     :key="pathNode"
-                    v-for="pathNode in col.value.split('/')"
+                    v-for="pathNode in (typeof col.value === 'string' ? col.value.split('/') : [])"
                   >
                     <q-btn
                       :label="pathNode"
@@ -270,13 +270,13 @@
           </q-tr>
         </template>
 
-        <template v-slot:no-data="{ icon, message, filter }">
+        <template v-slot:no-data="{ icon, message }: { icon: string, message: string }">
           <div class="full-width row flex-center text-accent q-gutter-md q-ma-md">
             <q-icon name="mdi-emoticon-sad-outline" size="2em"/>
             <span>
               {{ `${t('general.tables.noDataMessage')} ${message}` }}
             </span>
-            <q-icon :name="filter ? 'mdi-layers-search-outline' : icon" size="2em"/>
+            <q-icon :name="table.filter ? 'mdi-layers-search-outline' : icon" size="2em"/>
           </div>
         </template>
 
@@ -322,10 +322,11 @@
 </template>
 
 <script lang="ts" setup>
+import { QTableColumn } from 'quasar';
 import { useBiosStore } from 'stores/bios';
 import { copy } from 'src/utils/copy';
 import { storeToRefs } from 'pinia';
-import { BiosColumn } from 'stores/types/misc';
+import { BiosEntry } from 'stores/types/misc';
 import {
   computed,
   ref,
@@ -340,7 +341,7 @@ const biosStore = useBiosStore();
 biosStore.fetch();
 const { biosList } = storeToRefs(biosStore);
 
-const columns = computed(() => [
+const columns = computed<QTableColumn<BiosEntry>[]>(() => [
   {
     name: 'system',
     required: true,
@@ -420,16 +421,22 @@ function refresh() {
   biosStore.fetch();
 }
 
-function isBios(column: BiosColumn, pathNode: string) {
-  return column.value.split('/').slice(-1).pop() === pathNode;
+function isBios(value: string, pathNode: string) {
+  if (typeof value !== 'string') return false;
+  return value.split('/').slice(-1).pop() === pathNode;
 }
 
-function getBiosClass(column: BiosColumn, pathNode: string) {
-  return isBios(column, pathNode) ? 'path bios copy-to-clipboard' : 'path copy-to-clipboard';
+function getBiosClass(value: string, pathNode: string) {
+  if (typeof value !== 'string') return false;
+  return isBios(value, pathNode)
+    ? 'path bios copy-to-clipboard'
+    : 'path copy-to-clipboard';
 }
 
-function getBreadCrumbIcon(column: BiosColumn, pathNode: string) {
-  return isBios(column, pathNode) ? 'mdi-chip' : 'mdi-folder-open-outline';
+function getBreadCrumbIcon(value: string, pathNode: string) {
+  return isBios(value, pathNode)
+    ? 'mdi-chip'
+    : 'mdi-folder-open-outline';
 }
 //   methods: {
 //     openUpload() {
@@ -452,6 +459,9 @@ function getBreadCrumbIcon(column: BiosColumn, pathNode: string) {
 </script>
 
 <style lang="sass">
+.q-btn
+  font-weight: normal
+
 .copy-to-clipboard
   font-weight: inherit
   text-transform: inherit

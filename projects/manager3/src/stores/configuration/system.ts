@@ -81,7 +81,7 @@ export const useSystemStore = defineStore('system', {
         value: false,
       },
       'splash.length': {
-        value: '-1',
+        value: -1,
       },
       'splash.select': {
         value: 'all',

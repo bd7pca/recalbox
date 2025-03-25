@@ -13,7 +13,7 @@
     :model-value="model"
   >
     <q-fab-action
-      @click="() => openURL(urls.patreon)"
+      @click="() => urls.patreon && openURL(urls.patreon)"
       color="secondary"
       icon="mdi-patreon"
       label="Patreon"
@@ -21,7 +21,7 @@
       square
     />
     <q-fab-action
-      @click="() => openURL(urls.gitlab)"
+      @click="() => urls.gitlab && openURL(urls.gitlab)"
       color="secondary"
       icon="mdi-gitlab"
       label="Gitlab"
@@ -29,7 +29,7 @@
       square
     />
     <q-fab-action
-      @click="() => openURL(urls.forum)"
+      @click="() => urls.forum && openURL(urls.forum)"
       color="secondary"
       icon="mdi-forum"
       label="Forum"
@@ -37,7 +37,7 @@
       square
     />
     <q-fab-action
-      @click="() => openURL(urls.wiki)"
+      @click="() => urls.wiki && openURL(urls.wiki)"
       class="wiki"
       color="secondary"
       icon="icon-gitbook"
@@ -46,7 +46,7 @@
       square
     />
     <q-fab-action
-      @click="() => openURL(urls.discord)"
+      @click="() => urls.discord && openURL(urls.discord)"
       color="secondary"
       icon="mdi-discord"
       label="Discord"
@@ -59,10 +59,7 @@
 <script lang="ts" setup>
 import { openURL } from 'quasar';
 import { toRefs } from 'vue';
-
-interface URL {
-  [key: string]: string|undefined;
-}
+import { URL } from 'stores/types/misc';
 
 const urls: URL = {
   discord: process.env.DISCORD_URL,
