@@ -4,13 +4,13 @@
 #
 ################################################################################
 
-#ifneq ($(GITLAB_TOKEN_THEMES),)
-#RECALBOX_THEMES_VERSION = e53d29b0262e0ab3276cf54fad6b2f37c4a37f8f
-#RECALBOX_THEMES_SITE = https://gitlab-ci-token:$(GITLAB_TOKEN_THEMES)@gitlab.com/recalbox/recalbox-themes-prime
-#else
-RECALBOX_THEMES_VERSION = 61f570c6fa9ac7915a527e093ace33ede446184b
-RECALBOX_THEMES_SITE = https://gitlab.com/mittonk/recalbox-themes
-#endif
+ifneq ($(GITLAB_TOKEN_THEMES),)
+RECALBOX_THEMES_VERSION = e53d29b0262e0ab3276cf54fad6b2f37c4a37f8f
+RECALBOX_THEMES_SITE = https://gitlab-ci-token:$(GITLAB_TOKEN_THEMES)@gitlab.com/recalbox/recalbox-themes-prime
+else
+RECALBOX_THEMES_VERSION = 6ade73382648e87ce0a146fb14ee895b2eab5c9f
+RECALBOX_THEMES_SITE = https://gitlab.com/recalbox/recalbox-themes
+endif
 RECALBOX_THEMES_SITE_METHOD = git
 RECALBOX_THEMES_LICENSE = CC-BY-NC-ND-4.0
 
