@@ -2,17 +2,24 @@
  * @author Nicolas TESSIER aka Asthonishia
  */
 import { LocalStorage, Quasar } from 'quasar';
+import type { QuasarLanguage } from 'quasar';
 
-export default async () => {
-  const langIso = LocalStorage.getItem('locale') ? LocalStorage.getItem('locale') === 'fr-fr' ? 'fr' : 'en-us' : 'en-us';
+const langMap: Record<string, () => Promise<{ default: QuasarLanguage }>> = {
+  fr: () => import('quasar/lang/fr'),
+  'fr-fr': () => import('quasar/lang/fr'),
+  en: () => import('quasar/lang/en-US'),
+  'en-us': () => import('quasar/lang/en-US'),
+};
+
+export default async (): Promise<void> => {
+  const iso = LocalStorage.getItem('locale') ?? 'en-us';
+  const langIso = iso === 'fr-fr' ? 'fr' : 'en-us';
+  const load = langMap[langIso] || langMap['en-us'];
 
   try {
-    await import(`quasar/lang/${langIso}`)
-      .then((lang): void => {
-        Quasar.lang.set(lang.default);
-      });
+    const { default: lang } = await load();
+    Quasar.lang.set(lang);
   } catch (err) {
-    // Requested Quasar Language Pack does not exist,
-    // let's not break the app, so catching error
+    console.warn('⚠️ Failed to load Quasar language pack:', langIso, err);
   }
 };

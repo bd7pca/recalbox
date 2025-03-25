@@ -37,6 +37,8 @@
 <script lang="ts" setup>
 import { Quasar, LocalStorage, useQuasar } from 'quasar';
 import { useI18n } from 'vue-i18n';
+import langEn from 'quasar/lang/en-US';
+import langFr from 'quasar/lang/fr';
 
 const { locale, t } = useI18n({ useScope: 'global' });
 const lang = useQuasar().lang.getLocale();
@@ -44,30 +46,42 @@ const langOptions = [
   { value: 'en-US', label: 'i18nMenu.english' },
   { value: 'fr', label: 'i18nMenu.french' },
 ];
+const supportedLangs = ['en-US', 'fr'] as const;
+type SupportedLang = typeof supportedLangs[number];
+
+function sanitizeLang(value: string): SupportedLang {
+  return supportedLangs.includes(value as SupportedLang)
+    ? (value as SupportedLang)
+    : 'en-US'; // fallback si langue inconnue
+}
+
 function isSelected(value: string) {
   return value === locale.value ? 'text-accent' : '';
 }
+
 function getTitle() {
   return (langOptions.find(
     (option) => option.value === locale.value,
   ))?.label || '';
 }
+
 async function select(langValue: string) {
   try {
-    const langIso = langValue === 'fr-fr' ? 'fr' : langValue;
+    const langIso = sanitizeLang(langValue);
 
-    locale.value = langValue; // Update translation locale
-    LocalStorage.set('locale', langValue); // Persist locale on LocalStorage to apply on refresh
+    locale.value = langValue;
+    LocalStorage.set('locale', langValue);
 
-    await import(
-      /* webpackInclude: /(fr|en-US)\.js$/ */
-      `quasar/lang/${langIso}`
-    ).then((language) => {
-      Quasar.lang.set(language.default); // Update Quasar components translation
-    });
+    // Import manuel + map
+    const quasarLangMap = {
+      'en-US': langEn,
+      fr: langFr,
+    };
+
+    Quasar.lang.set(quasarLangMap[langIso]);
   } catch (error) {
-    // eslint-disable-next-line no-console
     console.log(error);
   }
 }
+
 </script>
