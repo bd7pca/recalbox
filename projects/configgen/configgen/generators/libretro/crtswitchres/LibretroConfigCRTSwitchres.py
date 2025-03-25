@@ -85,6 +85,7 @@ class LibretroConfigCRTSwitchres:
                 pre.append(RGBDual2.setRatioStandard)
             post.append(RGBDual2.setRatioDefault)
 
+        # Composite
         if system.CRTAdapter == CRTAdapter.RECALBOXRGBDUAL2 and system.CRTSignal == CRTSignalType.Composite:
             pre.append(RGBDual2.setVideoComposite)
             post.append(RGBDual2.setVideoDefault)
@@ -112,6 +113,7 @@ class LibretroConfigCRTSwitchres:
                 config["video_scale_integer"] = '"true"'
                 config["video_vsync"] = '"false"'
 
+        # RGB
         else:
             if not system.CRTAdapter.supportsInterlaced() or system.CRTAvoidInterlaced:
                 print("[CRTSwitchres]: will avoid interlaced")
@@ -136,6 +138,9 @@ class LibretroConfigCRTSwitchres:
                             print("[CRTSwitchres]: will avoid interlaced on tate game")
                             config["crt_switch_resolution_no_interlaced"] = 1
                             config["video_smooth"] = '"true"'
+                    # Disable VSYNC on handhelds (because of switchres and exotic refresh rates)
+                    if system.Name in ["gb", "gbc", "gamegear", "megaduck", "pico8", "tic80", "wswan", "wswanc"]:
+                        config["video_vsync"] = '"false"'
                 case CRTScreenType.kHz31:
                     if system.CRTResolutionType == CRTResolutionType.DoubleFreq:
                         config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHz31at120.value

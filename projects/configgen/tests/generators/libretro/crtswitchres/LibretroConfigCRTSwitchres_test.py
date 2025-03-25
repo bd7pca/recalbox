@@ -488,3 +488,12 @@ def test_given_crt_should_disable_threaded_video():
     config_lines, core_config, pre, post = LibretroConfigCRTSwitchres().createConfigFor(emulator, "Sonic.chd")
 
     assert config_lines["video_threaded"] == '"false"'
+
+
+def test_given_handhelds_on_15khz_should_disable_vsync():
+    emulator = configureForCrt(
+        Emulator(name='gb', videoMode='1920x1080', ratio='auto', emulator='libretro', core='gambatte'),
+        crtresolutiontype="auto", crtscreentype="kHz15", crtadaptor="recalboxrgbdual2", crtsuperrez="0")
+    config_lines, core_config, pre, post = LibretroConfigCRTSwitchres().createConfigFor(emulator, "SML.gb")
+
+    assert config_lines["video_vsync"] == '"false"'
