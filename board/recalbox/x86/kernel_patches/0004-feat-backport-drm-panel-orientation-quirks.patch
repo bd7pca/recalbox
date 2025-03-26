@@ -1,7 +1,7 @@
-From fbd6c374fd69fec3f65e8e50a14a15beb5614cbb Mon Sep 17 00:00:00 2001
+From 5bcf94cefa2ce2e3759005a98ab3cf7b7e058690 Mon Sep 17 00:00:00 2001
 From: David Barbion <davidb@230ruedubac.fr>
 Date: Sun, 16 Mar 2025 20:16:41 +0100
-Subject: [PATCH 4/4] feat: backport drm panel orientation quirks
+Subject: [PATCH 4/5] feat: backport drm panel orientation quirks
 
 ---
  .../gpu/drm/drm_panel_orientation_quirks.c    | 34 ++++++++++++++++++-
@@ -77,5 +77,5 @@ index aa93129c3397..0830cae9a4d0 100644
 +MODULE_DESCRIPTION("Quirks for non-normal panel orientation");
  MODULE_LICENSE("Dual MIT/GPL");
 -- 
-2.48.1
+2.49.0
 
