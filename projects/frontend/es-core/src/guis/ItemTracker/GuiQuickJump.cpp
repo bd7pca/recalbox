@@ -47,7 +47,7 @@ void GuiQuickJump::ApplyTheme()
   mTitleScroll->setFont(mTitleFont);
   mTitleScroll->setColor(0xFFFFFFFF);
 
-  mBackground.setImagePath(Path(Renderer::Instance().Is480pOrLower() ? ":/borderframe240p..png" : ":/borderframe.png"));
+  mBackground.setImagePath(Path(Renderer::Instance().Is480pOrLower() ? ":/borderframe240p.png" : ":/borderframe.png"));
   mBackground.setCenterColor(0xFFFFFFFF);
   mBackground.setEdgeColor(0xFFFFFFFF);
 
@@ -209,7 +209,7 @@ bool GuiQuickJump::ProcessInput(const InputCompactEvent& event)
     mList->setCursorIndex(0);
     return true;
   }
-  if (event.X())
+  if (event.Y())
   {
     mList->setCursorIndex(mList->size() - 1);
     return true;
