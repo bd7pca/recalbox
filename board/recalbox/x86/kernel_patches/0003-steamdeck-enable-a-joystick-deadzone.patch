@@ -1,53 +1,38 @@
-From 46cbfe1da12d6f6e1f5e5ffd4eca15a18dfa541a Mon Sep 17 00:00:00 2001
+From 79d82c853d645f2a012d2d2ac90da03016224af6 Mon Sep 17 00:00:00 2001
 From: David Barbion <davidb@230ruedubac.fr>
 Date: Tue, 11 Mar 2025 09:07:29 +0100
-Subject: [PATCH 3/4] steamdeck enable a joystick deadzone
+Subject: [PATCH 3/5] steamdeck enable a joystick deadzone
 
 ---
- drivers/hid/hid-steam.c | 23 +++++++++++++++++++----
- 1 file changed, 19 insertions(+), 4 deletions(-)
+ drivers/hid/hid-steam.c | 8 ++++----
+ 1 file changed, 4 insertions(+), 4 deletions(-)
 
 diff --git a/drivers/hid/hid-steam.c b/drivers/hid/hid-steam.c
-index 78ee2daac6bd..039fd84823a9 100644
+index 78ee2daac6bd..5e0c2f6d5a5d 100644
 --- a/drivers/hid/hid-steam.c
 +++ b/drivers/hid/hid-steam.c
-@@ -1472,6 +1472,7 @@ static void steam_do_deck_input_event(struct steam_device *steam,
- 		struct input_dev *input, u8 *data)
- {
- 	u8 b8, b9, b10, b11, b13, b14;
-+	s16 x, y;
- 	bool lpad_touched, rpad_touched;
- 
- 	b8 = data[8];
-@@ -1511,10 +1512,24 @@ static void steam_do_deck_input_event(struct steam_device *steam,
- 		input_report_abs(input, ABS_HAT1Y, 0);
+@@ -757,8 +757,8 @@ static int steam_input_register(struct steam_device *steam)
+ 		input_set_capability(input, EV_KEY, BTN_GEAR_UP);
  	}
  
--	input_report_abs(input, ABS_X, steam_le16(data + 48));
--	input_report_abs(input, ABS_Y, -steam_le16(data + 50));
--	input_report_abs(input, ABS_RX, steam_le16(data + 52));
--	input_report_abs(input, ABS_RY, -steam_le16(data + 54));
-+	// set a left joystick dead zone
-+	x = steam_le16(data+48);
-+	y = -steam_le16(data+50);
-+	if (abs(x) < 1024)
-+	  x = 0;
-+	if (abs(y) < 1024)
-+	  y = 0;
-+	input_report_abs(input, ABS_X, x);
-+	input_report_abs(input, ABS_Y, y);
-+	// set a right joystick dead zone
-+	x = steam_le16(data+52);
-+	y = -steam_le16(data+54);
-+	if (abs(x) < 1024)
-+	  x = 0;
-+	if (abs(y) < 1024)
-+	  y = 0;
-+	input_report_abs(input, ABS_RX, x);
-+	input_report_abs(input, ABS_RY, y);
+-	input_set_abs_params(input, ABS_X, -32767, 32767, 0, 0);
+-	input_set_abs_params(input, ABS_Y, -32767, 32767, 0, 0);
++	input_set_abs_params(input, ABS_X, -32767, 32767, 0, 2048);
++	input_set_abs_params(input, ABS_Y, -32767, 32767, 0, 2048);
  
- 	input_report_abs(input, ABS_HAT2Y, steam_le16(data + 44));
- 	input_report_abs(input, ABS_HAT2X, steam_le16(data + 46));
+ 	input_set_abs_params(input, ABS_HAT0X, -32767, 32767,
+ 			STEAM_PAD_FUZZ, 0);
+@@ -769,8 +769,8 @@ static int steam_input_register(struct steam_device *steam)
+ 		input_set_abs_params(input, ABS_HAT2Y, 0, 32767, 0, 0);
+ 		input_set_abs_params(input, ABS_HAT2X, 0, 32767, 0, 0);
+ 
+-		input_set_abs_params(input, ABS_RX, -32767, 32767, 0, 0);
+-		input_set_abs_params(input, ABS_RY, -32767, 32767, 0, 0);
++		input_set_abs_params(input, ABS_RX, -32767, 32767, 0, 2048);
++		input_set_abs_params(input, ABS_RY, -32767, 32767, 0, 2048);
+ 
+ 		input_set_abs_params(input, ABS_HAT1X, -32767, 32767,
+ 				STEAM_PAD_FUZZ, 0);
 -- 
 2.48.1
 
