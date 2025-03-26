@@ -76,10 +76,13 @@ ArcadeDatabase* ArcadeDatabaseManager::LoadFlatDatabase([[maybe_unused]] const S
       void Parse(FileData& game) override
       {
         if (game.IsGame())
+        {
+          FileData::AutoGuard locker(game);
           mMap[game.Metadata().RomFileOnly().FilenameWithoutExtension()].Add(&game);
+        }
       }
   } Mapper(map);
-  mSystem.MasterRoot().ParseAllItems(Mapper);
+  mSystem.MasterRoot().ParseAllItems(Mapper, true);
 
   // Prepare raw manufacturers
   ManufacturerMap rawManufacturers;
@@ -184,16 +187,17 @@ void ArcadeDatabaseManager::DeserializeTo(Array<ArcadeGame>& games, const String
 
     // Lookup parent
     FileData* parent = nullptr;
-    Path childFolder(realGame->Metadata().RomFolderOnly());
     if (parentPackage != nullptr)
-      for(int p = parentPackage->Count(); --p >= 0;)
+    {
+      realGame->Lock(); Path childFolder(realGame->Metadata().RomFolderOnly()); realGame->Unlock();
+      for (int p = parentPackage->Count(); --p >= 0;)
         // If a parent & a child live in the same folder, they are parent/clone
-        if (parentPackage->Game(p)->Metadata().RomFolderOnly() == childFolder)
+        if (FileData::AutoGuard locker(*parentPackage->Game(p)); parentPackage->Game(p)->Metadata().RomFolderOnly() == childFolder)
         {
           parent = parentPackage->Game(p);
           break;
         }
-
+    }
     // Get game data
     RotationType rotation = RotationUtils::FromAngle(fields[fRotation]);
     ArcadeGame::Type type = ArcadeGame::TypeFromString(fields[fType], parent != nullptr);
@@ -203,7 +207,7 @@ void ArcadeDatabaseManager::DeserializeTo(Array<ArcadeGame>& games, const String
 
     // TATE information is applied forcibly in the metadata, overwriting all user information,
     // because arcade database information is more reliable.
-    realGame->Metadata().SetRotation(rotation);
+    ExecuteLocked(*realGame, realGame->Meta().SetRotation(rotation));
 
     games.Add(ArcadeGame(realGame, parent, fields[fName], rawManufacturers, type, status, rotation, width, height));
   }
@@ -302,6 +306,7 @@ void ArcadeDatabaseManager::AssignNames()
         String emulator;
         String core;
         if (game.IsGame())
+        {
           // Game is unamed?
           if (String name = game.Metadata().Name(); name.empty() || name == game.Metadata().RomFileOnly().FilenameWithoutExtension())
             // Get emulator & core for this game, regarding all default and override configurations
@@ -310,11 +315,12 @@ void ArcadeDatabaseManager::AssignNames()
               if (ArcadeDatabase** gameDatabase = mDatabase.try_get(emulator.Append('|').Append(core)); gameDatabase != nullptr)
                 // Has Game a matching ArcadeGame?
                 if (const ArcadeGame* arcadeGame = (*gameDatabase)->LookupGame(game); arcadeGame != nullptr)
-                  game.Metadata().SetName(arcadeGame->ArcadeName());
+                  game.Meta().SetName(arcadeGame->ArcadeName());
+        }
       }
   } Rename(mDatabases);
 
-  mSystem.MasterRoot().ParseAllItems(Rename);
+  mSystem.MasterRoot().ParseAllItems(Rename, true);
 }
 
 const ArcadeDatabase* ArcadeDatabaseManager::LookupDatabase() const

@@ -127,12 +127,14 @@ template<class ContextType> class GuiScraperSingleGameRun : public Gui
         case ScraperNameOptions::GetFromScraper: break;
         case ScraperNameOptions::GetFromFilename:
         {
-          result->Metadata().SetName(result->RomPath().FilenameWithoutExtension());
+          FileData::AutoGuard locker(*result);
+          result->Meta().SetName(result->RomPath().FilenameWithoutExtension());
           break;
         }
         case ScraperNameOptions::GetFromFilenameUndecorated:
         {
-          ScraperFactory::ExtractFileNameUndecorated(*result);
+          FileData::AutoGuard locker(*result);
+          result->Meta().SetName(ScraperFactory::ExtractFileNameUndecorated(*result));
           break;
         }
       }

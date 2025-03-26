@@ -177,6 +177,7 @@ bool GameRunner::RunGame(FileData& game, const EmulatorData& emulator, const Gam
   SubSystemPrepareForRun();
 
   Path path(game.RomPath());
+  int gameduration = -1;
   int exitCode = -1;
   {
     Sdl2Runner sdl2Runner;
@@ -192,9 +193,9 @@ bool GameRunner::RunGame(FileData& game, const EmulatorData& emulator, const Gam
 
     Board::Instance().SetCPUGovernance(GetGovernance(core));
     Board::Instance().StartInGameBackgroundProcesses(sdl2Runner);
-    fputs("==============================================\n", stdout);
+    (void)fputs("==============================================\n", stdout);
 
-    auto start = std::chrono::steady_clock::now();
+    DateTime start;
 
     // Start game thread
     ThreadRunner gameRunner(sdl2Runner, command, debug);
@@ -202,31 +203,29 @@ bool GameRunner::RunGame(FileData& game, const EmulatorData& emulator, const Gam
     sdl2Runner.Run();
     exitCode = gameRunner.ExitCode();
 
-    auto end = std::chrono::steady_clock::now();
-    long gameDuration = std::chrono::duration_cast<std::chrono::seconds>(end - start).count();
+    gameduration = (int)(DateTime() - start).TotalSeconds();
 
-    fputs("==============================================\n", stdout);
+    (void)fputs("==============================================\n", stdout);
     Board::Instance().StopInGameBackgroundProcesses(sdl2Runner);
     Board::Instance().SetFrontendCPUGovernor();
     NotificationManager::Instance().Notify(game, Notification::EndGame);
     padToKeyboard.StopMapping();
 
     if (exitCode != 0) { LOG(LogWarning) << "[Run] Non-Zero exit code " << exitCode << " !"; }
-    else
-    {
-      LOG(LogInfo) << "[Run] No error running " << path.ToString();
-      // Update time played
-      game.Metadata().SetTotalPlayTime(game.Metadata().TotalPlayTime() + (int) gameDuration);
-    }
+    else { LOG(LogInfo) << "[Run] No error running " << path.ToString(); }
   }
 
   SubSystemRestore();
 
-  // Update number of times the game has been launched
-  game.Metadata().IncPlayCount();
-
-  // Update last played time
-  game.Metadata().SetLastPlayedNow();
+  {
+    FileData::AutoGuard locker(game);
+    // Update game duration
+    if (gameduration > 0) game.Meta().SetTotalPlayTime(game.Meta().TotalPlayTime() + gameduration);
+    // Update number of times the game has been launched
+    game.Meta().IncPlayCount();
+    // Update last played time
+    game.Meta().SetLastPlayedNow();
+  }
 
   return exitCode == 0;
 }

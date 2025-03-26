@@ -118,7 +118,7 @@ class DetailedGameListView : public ISimpleGameListView
      * @param game Game
      * @return Description
      */
-    virtual String GetDescription(FileData& game) { return game.Metadata().Description(); }
+    virtual String GetDescription(FileData& game) { return LockedExpression(game, game.Meta().Description()); }
 
     FileData* getCursor() override { return mList.getSelected(); }
     int getCursorIndex() override { return mList.getCursorIndex(); }

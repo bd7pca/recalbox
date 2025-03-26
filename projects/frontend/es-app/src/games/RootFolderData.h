@@ -97,6 +97,7 @@ class RootFolderData : public FolderData
     //! Has sub root?
     [[nodiscard]] bool HasSubRoots() const
     {
+      AutoGuard locker(*this);
       for(FileData* child : mChildren)
         if (child->IsRoot())
           return true;
@@ -107,6 +108,7 @@ class RootFolderData : public FolderData
     [[nodiscard]] std::vector<RootFolderData*> SubRoots() const
     {
       std::vector<RootFolderData*> roots;
+      AutoGuard locker(*this);
       for(FileData* child : mChildren)
         if (child->IsRoot())
           roots.push_back((RootFolderData*)child);
@@ -117,19 +119,19 @@ class RootFolderData : public FolderData
      * @brief Add Sub-root
      * @param subroot Sub-root to add
      */
-    void AddSubRoot(RootFolderData* subroot) { AddChild(subroot, true); }
+    void AddSubRoot(RootFolderData* subroot) { AutoGuard locker(*this); AddChild(subroot, true); }
 
     /*!
-     * @brief Get deleted children
-     * @return Deleted children
+     * @brief Check if the given child is deleted
+     * @return True if the child is in the pending delete list
      */
-    [[nodiscard]] const HashSet<FileData*>& GetDeletedChildren() const { return mDeletedChildren; }
+    [[nodiscard]] bool IsDeletedChildren(FileData* file) const { AutoGuard locker(*this); return mDeletedChildren.contains(file); }
 
     /*!
      * @brief Check if this root has deleted children
      * @return True if it has deleted children, false otherwise
      */
-    [[nodiscard]] bool HasDeletedChildren() const { return !mDeletedChildren.empty(); }
+    [[nodiscard]] bool HasDeletedChildren() const { AutoGuard locker(*this); return !mDeletedChildren.empty(); }
 
     /*!
      * @brief Delete child or grand-child
@@ -137,8 +139,8 @@ class RootFolderData : public FolderData
      */
     static void DeleteChild(FileData* file)
     {
-      file->TopAncestor().mDeletedChildren.insert(file);
-      file->Parent()->RemoveChild(file);
+      { AutoGuard locker(file->TopAncestor()); file->TopAncestor().mDeletedChildren.insert(file); }
+      { FileData::AutoGuard locker(*file); file->Parent()->RemoveChild(file); }
     }
 
   private:

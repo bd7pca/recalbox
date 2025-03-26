@@ -41,7 +41,7 @@ class GameClipView : public Gui
         Filter() : mFilter(FileData::BuildTopLevelFilter()) {}
         [[nodiscard]] bool ApplyFilter(const FileData& file) override
         {
-          return  !file.Metadata().VideoAsString().empty() && file.IsDisplayable(mFilter);
+          return  !file.Meta().VideoAsString().empty() && file.IsDisplayable(mFilter);
         }
     } mFilter;
 

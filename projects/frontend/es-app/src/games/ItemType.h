@@ -4,8 +4,8 @@
 enum class ItemType : char
 {
   Game,
-  Folder,
-  Root,
   Empty,
   Header,
+  Folder,
+  Root,
 };

@@ -75,7 +75,7 @@ const HashMap<ScraperType, String>& ScraperFactory::GetScraperList()
   return _List;
 }
 
-void ScraperFactory::ExtractFileNameUndecorated(FileData& game)
+String ScraperFactory::ExtractFileNameUndecorated(FileData& game)
 {
   String name = game.RomPath().FilenameWithoutExtension();
 
@@ -95,13 +95,5 @@ void ScraperFactory::ExtractFileNameUndecorated(FileData& game)
     name.erase(pos, end - pos + 1);
   }
 
-  game.Metadata().SetName(name.Trim());
+  return name;
 }
-
-void ScraperFactory::ExtractRegionFromFilename(FileData& game)
-{
-  Regions::RegionPack region = Regions::ExtractRegionsFromFileName(game.RomPath());
-  if (region.HasRegion())
-    game.Metadata().SetRegion(region);
-}
-

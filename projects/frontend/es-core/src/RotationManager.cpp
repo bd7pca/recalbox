@@ -56,7 +56,7 @@ RotationType RotationManager::ShouldRotateGame(const FileData& game)
     gameRotation = GetSystemRotation();
     {LOG(LogDebug) << "[RotationManager] System rotation is set, setting game rotation to " << RotationUtils::StringValue(gameRotation);}
   }
-  else if(game.Metadata().Rotation() != RotationType::None || game.System().Name() == "vectrex")
+  else if (LockedExpression(game, game.Meta().Rotation()) != RotationType::None || game.System().Name() == "vectrex")
   {
     const RotationCapability cap = Board::Instance().GetRotationCapabilities();
     // The board should be able to rotate, either the config has been set by user, either we use the automatic capability
@@ -110,8 +110,10 @@ RotationType RotationManager::GetSystemRotation()
   return BootConf::Instance().GetRotation();
 }
 
-bool RotationManager::IsVerticalGame(const FileData& game){
-  return game.Metadata().Rotation() == RotationType::Left || game.Metadata().Rotation() == RotationType::Right;
+bool RotationManager::IsVerticalGame(const FileData& game)
+{
+  RotationType rotation = LockedExpression(game, game.Meta().Rotation());
+  return rotation == RotationType::Left || rotation == RotationType::Right;
 }
 
 bool RotationManager::IsTateOnYokoOrYokoOnTate(const FileData& game){

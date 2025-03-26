@@ -34,7 +34,7 @@ SystemData::SystemData(SystemManager& systemManager, const SystemDescriptor& des
 
 void SystemData::populateFolder(RootFolderData& root, FileData::StringMap& doppelgangerWatcher)
 {
-  { LOG(LogInfo) << "[Gamelist] " << root.System().FullName() << ": Searching games/roms in " << root.RomPath().ToString() << "..."; }
+  { FolderData::AutoGuard locker(root); LOG(LogInfo) << "[Gamelist] " << root.System().FullName() << ": Searching games/roms in " << root.RomPath().ToString() << "..."; }
 
   try
   {
@@ -50,7 +50,7 @@ void SystemData::populateFolder(RootFolderData& root, FileData::StringMap& doppe
 
 Path SystemData::GetGamelistUserdataPath(const RootFolderData& root, bool forceFolderCreation)
 {
-  String romPath = root.RomPath().ToString();
+  root.Lock(); String romPath = root.RomPath().ToString(); root.Unlock();
   if (root.PreInstalled()) romPath.Replace("/share_init/", "/share/");
   Path intermediate(root.PreInstalled() ? "preinstalled" : ".");
   Path filePath = Path(romPath) / intermediate / "gamelist-userdata.ini";
@@ -64,7 +64,7 @@ Path SystemData::GetGamelistUserdataPath(const RootFolderData& root, bool forceF
 
 Path SystemData::GetGamelistPath(const RootFolderData& root)
 {
-  Path filePath = root.RomPath() / "gamelist.xml";
+  root.Lock(); Path filePath = root.RomPath() / "gamelist.xml"; root.Unlock();
 
   if (!filePath.Directory().Exists())
     (void)filePath.Directory().CreatePath();
@@ -205,7 +205,7 @@ void SystemData::ParseGamelistXml(RootFolderData& root, FileData::StringMap& dop
 
     String ignoreList(','); ignoreList.Append(mDescriptor.IgnoredFiles()).Append(',');
 
-    const Path relativeTo(root.RomPath());
+    root.Lock(); const Path relativeTo(root.RomPath()); root.Unlock();
     XmlNode games = gameList.child("gameList");
     HashSet<Path> blacklist;
 
@@ -254,7 +254,10 @@ void SystemData::ParseGamelistXml(RootFolderData& root, FileData::StringMap& dop
 
         // load the metadata
         String* userData = gameUserDataMap.try_get(relativePath.ToString());
-        file->Metadata().Deserialize(fileNode, userData != nullptr ? *userData : String::Empty, relativeTo);
+        {
+          FileData::AutoGuard locker(*file);
+          file->Metadata().Deserialize(fileNode, userData != nullptr ? *userData : String::Empty, relativeTo);
+        }
       }
     }
   }
@@ -320,8 +323,7 @@ void SystemData::UpdateGamelistXml()
         for (FileData* file : fileList)
         {
           Path path(file->RomPath());
-          if (root->GetDeletedChildren().contains(file))
-            continue;
+          //if (root->GetDeletedChildren().contains(file)) continue;
           String userData;
           file->Metadata().Serialize(gameList, userData, path, rootPath);
           file->Metadata().UnsetDirty();
@@ -435,16 +437,22 @@ void SystemData::UpdateLastPlayedGame(FileData& updated)
 RootFolderData* SystemData::GetRootFolder(RootFolderData::Types type)
 {
   for(RootFolderData* rootFolder : mRootOfRoot.SubRoots())
+  {
+    FolderData::AutoGuard locker(*rootFolder);
     if (rootFolder->RootType() == type)
       return rootFolder;
+  }
   return nullptr;
 }
 
 RootFolderData* SystemData::GetRootFolder(const Path& root)
 {
   for(RootFolderData* rootFolder : mRootOfRoot.SubRoots())
+  {
+    FolderData::AutoGuard locker(*rootFolder);
     if (rootFolder->RomPath() == root)
       return rootFolder;
+  }
   return nullptr;
 }
 

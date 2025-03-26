@@ -65,6 +65,7 @@ GameClipContainer::GameClipContainer(WindowManager& window)
 
   addChild(&mDescContainer);
   mDescContainer.addChild(&mDescription);
+  addChild(&mFavoriteIcon);
 
   // values
   addChild(&mGameName);
@@ -368,15 +369,6 @@ void GameClipContainer::Render(const Transform4x4f& parentTrans)
     mVideo.Render(parentTrans);
     return;
   }
-  mFavorite.setValue(mGame->Metadata().FavoriteAsString());
-  if(mGame->Metadata().Favorite())
-  {
-    addChild(&mFavoriteIcon);
-  }
-  else
-  {
-    removeChild(&mFavoriteIcon);
-  }
 
   Vector2f videoCenter = mVideo.getCenter();
   //ThemeData theme = mGame->System().Theme();
@@ -428,21 +420,60 @@ void GameClipContainer::setGameInfo(FileData* game)
 
   SwitchToTheme(mSystem->Theme(), true, nullptr);
 
-  mSystemName.setValue(mGame->System().FullName());
-  mGameName.setValue(mGame->Metadata().Name());
-  mRating.setValue(mGame->Metadata().RatingAsString());
-  mReleaseDate.setValue(mGame->Metadata().ReleaseDateAsString());
-  mDeveloper.setValue(mGame->Metadata().Developer());
-  mPublisher.setValue(mGame->Metadata().Publisher());
-  mGenre.setValue(mGame->Metadata().Genre());
-  mPlayers.setValue(mGame->Metadata().PlayersAsString());
-  mLastPlayed.setValue(mGame->Metadata().LastPlayedAsString());
-  mPlayCount.setValue(mGame->Metadata().PlayCountAsString());
-  mVideo.setVideo(mGame->Metadata().Video(), 0, 1, AudioModeTools::CanDecodeVideoSound());
+  bool isFavorite = false;
+  String name;
+  String rating;
+  String releaseDate;
+  String developer;
+  String publisher;
+  String genre;
+  String players;
+  String lastPlayed;
+  String playCount;
+  String description;
+  Path video;
+  Path image;
+  Path thumbnail;
 
-  mImage.setImage(mGame->Metadata().Image());
-  mThumbnail.setImage(mGame->Metadata().Thumbnail());
-  mDescription.setText(mGame->Metadata().Description());
+
+  { // Locked section
+    FileData::AutoGuard locker(*mGame);
+    MetadataDescriptor& meta = mGame->Meta();
+
+    isFavorite = meta.Favorite();
+    name = meta.Name();
+    rating = meta.RatingAsString();
+    releaseDate = meta.ReleaseDateAsString();
+    developer = meta.Developer();
+    publisher = meta.Publisher();
+    genre = meta.Genre();
+    players = meta.PlayersAsString();
+    lastPlayed = meta.LastPlayedAsString();
+    playCount = meta.PlayCountAsString();
+    video = meta.Video();
+    image = meta.Image();
+    thumbnail = meta.Thumbnail();
+    description = meta.Description();
+  }
+
+  mFavorite.setValue(isFavorite ? _("YES") : _("NO"));
+  mFavoriteIcon.setThemeDisabled(!isFavorite);
+
+  mSystemName.setValue(mSystem->FullName());
+  mGameName.setValue(name);
+  mRating.setValue(rating);
+  mReleaseDate.setValue(releaseDate);
+  mDeveloper.setValue(developer);
+  mPublisher.setValue(publisher);
+  mGenre.setValue(genre);
+  mPlayers.setValue(players);
+  mLastPlayed.setValue(lastPlayed);
+  mPlayCount.setValue(playCount);
+  mVideo.setVideo(video, 0, 1, AudioModeTools::CanDecodeVideoSound());
+
+  mImage.setImage(image);
+  mThumbnail.setImage(thumbnail);
+  mDescription.setText(description);
   mDescContainer.reset();
 
   mLblFavorite.setText(_("Favorite") + ": ");
@@ -467,7 +498,7 @@ bool GameClipContainer::CollectHelpItems(Help& help)
     help.Set(Help::Cancel(), _("QUIT"))
         .Set(HelpType::Start, _("LAUNCH"));
     if (RecalboxConf::Instance().GetEnableEditFavorites())
-      help.Set(HelpType::Y, mGame->Metadata().Favorite() ? _("Remove from favorite") : _( "Favorite"));
+      help.Set(HelpType::Y, LockedExpression(*mGame, mGame->Meta().Favorite()) ? _("Remove from favorite") : _( "Favorite"));
     help.Set(HelpType::LeftRight, _("CHANGE"))
         .Set(HelpType::Select, _("GO TO GAME"));
   }

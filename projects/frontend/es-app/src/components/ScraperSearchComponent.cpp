@@ -178,21 +178,46 @@ void ScraperSearchComponent::UpdateInfoPane(const FileData* game)
 {
 	if (game != nullptr)
 	{
-		mResultName->setText(game->Name().ToUpperCaseUTF8());
-		mResultDesc->setText(game->Metadata().Description().ToUpperCaseUTF8());
+    String name;
+    String description;
+    Path image;
+    float rating = 0;
+    String releaseDate;
+    String developer;
+    String publisher;
+    String genre;
+    String players;
+
+    { // Locked section
+      FileData::AutoGuard locker(*game);
+
+      const MetadataDescriptor& meta = game->Meta();
+      name = game->Name();
+      description = meta.Description();
+      image = meta.Image();
+      if (image.IsEmpty()) image = meta.Thumbnail();
+      rating = meta.Rating();
+      releaseDate = meta.ReleaseDateAsString();
+      developer = meta.Developer();
+      publisher = meta.Publisher();
+      genre = meta.Genre();
+      players = meta.PlayersAsString();
+    }
+
+		mResultName->setText(name.UpperCaseUTF8());
+		mResultDesc->setText(description.UpperCaseUTF8());
 		mDescContainer->reset();
 
 		// Image
-		Path image = game->Metadata().Image().IsEmpty() ? game->Metadata().Thumbnail() : game->Metadata().Image();
     mResultThumbnail->setImage(image);
 
     // metadata
-		mValueRating->setValue(game->Metadata().Rating());
-		mValueReleaseDate->setValue(game->Metadata().ReleaseDateAsString().ToUpperCase());
-		mValueDeveloper->setText(game->Metadata().Developer().ToUpperCaseUTF8());
-		mValuePublisher->setText(game->Metadata().Publisher().ToUpperCaseUTF8());
-		mValueGenre->setText(game->Metadata().Genre().ToUpperCaseUTF8());
-		mValuePlayers->setText(game->Metadata().PlayersAsString().ToUpperCase());
+		mValueRating->setValue(rating);
+		mValueReleaseDate->setValue(releaseDate.UpperCase());
+		mValueDeveloper->setText(developer.UpperCaseUTF8());
+		mValuePublisher->setText(publisher.UpperCaseUTF8());
+		mValueGenre->setText(genre.UpperCaseUTF8());
+		mValuePlayers->setText(players.UpperCase());
 		mGrid.onSizeChanged();
 	}
 	else

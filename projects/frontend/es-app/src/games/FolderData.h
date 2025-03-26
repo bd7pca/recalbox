@@ -21,16 +21,33 @@ class FolderData : public FileData
     //! Random generator
     static std::mt19937 sRandomGenerator;
 
+    //! Used internally to auto check locks
+    FileData::List Children() { CheckLock(); return mChildren; }
+
+    //! Used internally to auto check locks
+    int ChildrenCount() { CheckLock(); return mChildren.Count(); }
+
+    //! Used internally to auto check locks
+    FileData* FirstChild() { CheckLock(); return mChildren[0]; }
+
   protected:
     //! Current folder child list
     FileData::List mChildren;
+    //! Metadata, children & children's metadata guardian
+    Mutex& mGuardian;
+    #ifdef DEBUG
+    int mLockCount;
+    #endif
 
     /*!
      * Constructor
      */
     FolderData(RootFolderData& topAncestor, const Path& startpath)
       : FileData(ItemType::Root, startpath, topAncestor)
-      , mChildren()
+      , mGuardian(*new Mutex())
+      #ifdef DEBUG
+      , mLockCount(0)
+      #endif
     {
     }
 
@@ -38,7 +55,7 @@ class FolderData : public FileData
      * Clear the internal child lists without destroying them.
      * Used by inherited class that store children object without ownership
      */
-    void ClearChildList() { mChildren.Clear(); }
+    void ClearChildList() { AutoGuard locker(*this); mChildren.Clear(); }
 
     /*!
      * @brief Clear the internal child list recusively but the folders
@@ -95,7 +112,7 @@ class FolderData : public FileData
      * @param includes Count only items matching these filters
      * @return Total amount of items (not including folders!)
      */
-    int countItemsRecursively(IFilter* filter, bool includefolders) const;
+    int countItemsRecursively(IFilter* filter, bool includefolders, bool autolock) const;
 
     /*!
      * Get all items
@@ -196,8 +213,7 @@ class FolderData : public FileData
       public:
         //! Constructor
         FastSearchItemSerie()
-          : mItems()
-          , mValid(false)
+          : mValid(false)
         {
         }
 
@@ -258,7 +274,10 @@ class FolderData : public FileData
      */
     FolderData(const Path& startpath, RootFolderData& topAncestor)
       : FileData(ItemType::Folder, startpath, topAncestor)
-      , mChildren()
+      , mGuardian(*new Mutex())
+      #ifdef DEBUG
+      , mLockCount(0)
+      #endif
     {
     }
 
@@ -266,6 +285,31 @@ class FolderData : public FileData
      * Desctructor
      */
     ~FolderData() override;
+
+    //! Lock self & childrens
+    void FolderLock() const
+    {
+      mGuardian.Lock();
+      #ifdef DEBUG
+      ++((FolderData*)this)->mLockCount;
+      #endif
+    }
+
+    //! Unlock self & childrens
+    void FolderUnlock() const
+    {
+      #ifdef DEBUG
+      --((FolderData*)this)->mLockCount;
+      #endif
+      mGuardian.UnLock();
+    }
+
+    void FolderCheckLock() const
+    {
+      #ifdef DEBUG
+      assert(mLockCount > 0 && "UnlockedObject access!");
+      #endif
+    }
 
     /*!
      * Add a child item to the current folder
@@ -291,7 +335,7 @@ class FolderData : public FileData
      * Return true if this FileData is a folder and has at lease one child
      * @return Boolean result
      */
-    [[nodiscard]] bool HasChildren() const { return !mChildren.Empty(); }
+    [[nodiscard]] bool HasChildren() const { CheckLock(); return !mChildren.Empty(); }
 
     /*!
      * @brief Shuffle list content
@@ -301,7 +345,7 @@ class FolderData : public FileData
     /*!
      * @brief Shuffle folder content
      */
-    void Shuffle() { Shuffle(mChildren); }
+    void Shuffle() { AutoGuard locker(*this); Shuffle(mChildren); }
 
     /*!
      * Lookup for a given game in the current tree
@@ -315,16 +359,9 @@ class FolderData : public FileData
      * @param filteredExtensions Filter files that do not match this extension list (casee sensitive)
      * @param systemData System to attach to
      * @param doppelgangerWatcher Map used to check duplicate games
+     * @return Immediate children count
      */
-    void PopulateRecursiveFolder(RootFolderData& root, const String& filteredExtensions, const String& ignoreList, FileData::StringMap& doppelgangerWatcher);
-
-    /*!
-     * Get next favorite game, starting from the reference entry
-     * The method seek for next favorite forth, then back.
-     * @param reference Position to start from
-     * @return Next favorite FileData, or nullptr if no favorite is available
-     */
-    FileData* GetNextFavoriteTo(FileData* reference);
+    int PopulateRecursiveFolder(RootFolderData& root, const String& filteredExtensions, const String& ignoreList, FileData::StringMap& doppelgangerWatcher);
 
     /*!
      * Lookup for a given game in the current tree
@@ -422,12 +459,6 @@ class FolderData : public FileData
     [[nodiscard]] int CountAllGamesAndFavoritesAndHidden(Filter excludes, int& favorites, int& hidden) const { return countAllGamesAndFavoritesAndHidden(excludes, favorites, hidden); }
 
     /*!
-     * Return true if at least one game in the three has more metadata than just path & names
-     * @return True if detailed data are available
-     */
-    [[nodiscard]] bool HasDetailedData() const;
-
-    /*!
      * Return true if the current folder contains the given item
      * @param item item to seek for
      * @param recurse True to search in subfolders
@@ -446,8 +477,10 @@ class FolderData : public FileData
     /*!
      * @brief Run through all item recursively and call the Parser interface on each item
      * @param parser Parser interface
+     * @param autolock If true, folders are locked before calling the interface with themselves or children
+     * removing the need for implementations to lock at a per fileData basis
      */
-    void ParseAllItems(IParser& parser);
+    void ParseAllItems(IParser& parser, bool autolock);
 
     /*!
      * Count filtered items recursively starting from the current folder
@@ -455,36 +488,8 @@ class FolderData : public FileData
      * @param includefolders True to include subfolders in the result
      * @return List of filtered items
      */
-    [[nodiscard]] int CountFilteredItemsRecursively(Filter filters, Filter excludes, bool includefolders) const { return countItemsRecursively(filters, excludes, includefolders); }
-    /*!
-     * Count filtered items recursively starting from the current folder
-     * @param filters Filter to apply
-     * @param includefolders True to include subfolders in the result
-     * @return List of filtered items
-     */
-    int CountFilteredItemsRecursively(IFilter* filters, bool includefolders) const { return countItemsRecursively(filters, includefolders); }
+    int CountFilteredItemsRecursively(IFilter* filters, bool includefolders, bool autolock) const { return countItemsRecursively(filters, includefolders, autolock); }
 
-    /*!
-     * Count filtered items from the current folder
-     * @param filters Filter to apply
-     * @param includefolders True to include subfolders in the result
-     * @return List of filtered items
-     */
-    [[nodiscard]] int CountFilteredItems(Filter filters, Filter excludes, bool includefolders) const { return countItems(filters, excludes, includefolders); }
-    /*!
-     * Count displayable items (normal + favorites) recursively starting from the current folder
-     * @param includefolders True to include subfolders in the resulting list
-     * @return Number of displayable items
-     */
-    [[nodiscard]] int CountAllDisplayableItemsRecursively(bool includefolders) const { return countItemsRecursively(Filter::Normal | Filter::Favorite, Filter::None, includefolders); }
-
-    /*!
-     * Get filtered items recursively starting from the current folder
-     * @param filters Filter to apply
-     * @param includefolders True to include subfolders in the resulting list
-     * @return List of filtered items
-     */
-    [[nodiscard]] FileData::List GetFilteredItemsRecursively(Filter filters, Filter excludes, bool includefolders) const;
     /*!
      * Get filtered items recursively starting from the current folder
      * @param includefolders True to include subfolders in the resulting list
@@ -497,44 +502,13 @@ class FolderData : public FileData
      * @return List of filtered items
      */
     [[nodiscard]] FileData::List GetAllItemsRecursively(bool includefolders, Filter excludes) const;
-    /*!
-     * Get all displayable items (normal + favorites) recursively starting from the current folder
-     * @param includefolders True to include subfolders in the resulting list
-     * @return List of filtered items
-     */
-    [[nodiscard]] FileData::List GetAllDisplayableItemsRecursively(bool includefolders, Filter excludes) const;
-    /*!
-     * Get all favorite items recursively starting from the current folder
-     * @param includefolders True to include subfolders in the resulting list
-     * @return List of filtered items
-     */
-    [[nodiscard]] FileData::List GetAllFavoritesRecursively(bool includefolders, Filter excludes) const;
 
-    /*!
-     * Get filtered items from the current folder
-     * @param filters Filter to apply
-     * @param includefolders True to include subfolders in the resulting list
-     * @return List of filtered items
-     */
-    [[nodiscard]] FileData::List GetFilteredItems(Filter filters, Filter excludes, bool includefolders) const;
     /*!
      * Get all items from the current folder
      * @param includefolders True to include subfolders in the resulting list
      * @return List of filtered items
      */
     [[nodiscard]] FileData::List GetAllItems(bool includefolders, Filter excludes) const;
-    /*!
-     * Get all displayable items (normal + favorites) from the current folder
-     * @param includefolders True to include subfolders in the resulting list
-     * @return List of filtered items
-     */
-    [[nodiscard]] FileData::List GetAllDisplayableItems(bool includefolders, Filter excludes) const;
-    /*!
-     * Get all favorite items from the current folder
-     * @param includefolders True to include subfolders in the resulting list
-     * @return List of filtered items
-     */
-    [[nodiscard]] FileData::List GetAllFavorites(bool includefolders, Filter excludes) const;
 
     /*!
      * @brief Get all folders recursively
@@ -542,12 +516,6 @@ class FolderData : public FileData
      */
     [[nodiscard]] FileData::List GetAllFolders() const;
 
-    /*!
-     * @brief Get all folders recursively - Root hierarchy aware methods!
-     * @param to List to fill in
-     * @return Folder count
-     */
-    int GetFoldersRecursivelyTo(FileData::List& to) const;
     /*!
      * Get filtered items recursively. - Root hierarchy aware methods!
      * @param to List to fill

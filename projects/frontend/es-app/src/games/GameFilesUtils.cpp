@@ -360,6 +360,8 @@ void GameFilesUtils::DeleteAllFiles(FileData& fileData)
 
 void GameFilesUtils::DeleteSelectedFiles(FileData& fileData, const HashSet<Path>& paths, const HashSet<Path>& mediaPaths)
 {
+  FileData::AutoGuard locker(fileData); // Lock the game until it is deleted
+
   SystemData& systemData = fileData.System();
   { LOG(LogDebug) << "[DELETE] Begin delete of \"" << fileData.Name() << "\" deletion"; }
   if (paths.empty() && mediaPaths.empty())
@@ -383,19 +385,19 @@ void GameFilesUtils::DeleteSelectedFiles(FileData& fileData, const HashSet<Path>
   for (const auto& mediaPath: mediaPaths)
   {
     Path path = Path(mediaPath);
-    if (path == fileData.Metadata().Image())
+    if (path == fileData.Meta().Image())
     {
-      fileData.Metadata().SetImagePath(Path::Empty);
+      fileData.Meta().SetImagePath(Path::Empty);
       mediaIsDirty = true;
     }
-    if (path == fileData.Metadata().Video().ToString())
+    if (path == fileData.Meta().Video().ToString())
     {
-      fileData.Metadata().SetVideoPath(Path::Empty);
+      fileData.Meta().SetVideoPath(Path::Empty);
       mediaIsDirty = true;
     }
-    if (path == fileData.Metadata().Thumbnail().ToString())
+    if (path == fileData.Meta().Thumbnail().ToString())
     {
-      fileData.Metadata().SetThumbnailPath(Path::Empty);
+      fileData.Meta().SetThumbnailPath(Path::Empty);
       mediaIsDirty = true;
     }
 
@@ -419,7 +421,7 @@ void GameFilesUtils::DeleteSelectedFiles(FileData& fileData, const HashSet<Path>
   else if (mediaIsDirty)
   {
     //clean gamelist metadata
-    fileData.Metadata().SetDirty();
+    fileData.Meta().SetDirty();
   }
 
   /*if (!systemData.HasVisibleGame())

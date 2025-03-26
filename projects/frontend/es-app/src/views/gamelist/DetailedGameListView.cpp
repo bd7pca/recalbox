@@ -506,7 +506,7 @@ void DetailedGameListView::setGameInfo(FileData* file, bool update)
   (void)update;
   setRegions(file);
 
-  MetadataDescriptor& meta = file->Metadata();
+  MetadataDescriptor meta = LockedExpression(*file, file->Meta());
   mRating.setValue(meta.RatingAsString());
   if (meta.ReleaseDateEpoc() != 0) mReleaseDate.setValue(meta.ReleaseDate());
   else mReleaseDate.setValue(_("UNKNOWN"));
@@ -1032,15 +1032,16 @@ void DetailedGameListView::OnGameSelected()
 
 String DetailedGameListView::getItemIcon(const FileData& item)
 {
+  FileData::AutoGuard locker(item);
   // Crossed out eye for hidden things
-  if (item.Metadata().Hidden()) return "\uF070 ";
+  if (item.Meta().Hidden()) return "\uF070 ";
   // System icon, for Favorite games
-  if ((item.IsGame()) && (mSystem.IsVirtual() || item.Metadata().Favorite()))
+  if ((item.IsGame()) && (mSystem.IsVirtual() || item.Meta().Favorite()))
     return item.System().Descriptor().IconPrefix();
   // Open folder for folders
   if (item.IsFolder()) return "\uF07C ";
 
-  return String();
+  return String::Empty;
 }
 
 String DetailedGameListView::GetDisplayName(FileData& game)
@@ -1048,7 +1049,7 @@ String DetailedGameListView::GetDisplayName(FileData& game)
   // Select Icon
   String result = getItemIcon(game);
   // Get name
-  result.Append(RecalboxConf::Instance().GetDisplayByFileName() ? game.Metadata().RomFileOnly().ToString() : game.Name());
+  result.Append(RecalboxConf::Instance().GetDisplayByFileName() ? LockedExpression(game, game.Meta().RomFileOnly().ToString()) : game.Name());
   return result;
 }
 
@@ -1080,7 +1081,7 @@ void DetailedGameListView::populateList(const FolderData& folder)
       return;
     }
     // Otherwise, insert en emergency empty item
-    else items.Add(&mEmptyListItem); // Insert "EMPTY SYSTEM" item
+    items.Add(&mEmptyListItem); // Insert "EMPTY SYSTEM" item
   }
 
   // Sort
@@ -1145,26 +1146,33 @@ void DetailedGameListView::populateList(const FolderData& folder)
   HeaderData* lastHeader = nullptr;
 
   bool hasTopFavorites = false;
+  FileData::LockedOnce lockedOnce;
   if (RecalboxConf::Instance().GetFavoritesFirst())
   {
     // Has any favorite?
     for(int t = items.Count() - 1, i = (items.Count() + 1) / 2; --i >= 0; )
-      if (items[i]->Metadata().Favorite() || items[t - i]->Metadata().Favorite()) { hasTopFavorites = true; break; }
+    {
+      items[i]->LockOnce(lockedOnce);
+      items[t - i]->LockOnce(lockedOnce);
+      if (items[i]->Meta().Favorite() || items[t - i]->Meta().Favorite()) { hasTopFavorites = true; break; }
+    }
     // If we have favorite + favorite first + descending order, move favorites on top
     if (hasTopFavorites && !sorts.IsAscending(sort))
     {
       int favoriteCount = 0;
       int favoriteBase = 0;
       for(int i = items.Count(); --i >= 0; )
-        if (items[i]->Metadata().Favorite())
+        if (items[i]->LockOnce(lockedOnce); items[i]->Meta().Favorite())
         {
           for(int j = i + 1; --j >= 0; )
-            if (items[j]->Metadata().Favorite()) { favoriteCount++; favoriteBase = j; }
+            if (items[j]->LockOnce(lockedOnce); items[j]->Meta().Favorite()) { favoriteCount++; favoriteBase = j; }
             else break;
           break;
         }
       for(int i = favoriteCount; --i >= 0; ) items.Swap(i, favoriteBase + i);
     }
+    // Unlock all
+    FileData::UnlockAll(lockedOnce);
   }
 
   if (IsSortByAlias())
@@ -1179,15 +1187,17 @@ void DetailedGameListView::populateList(const FolderData& folder)
 
   for (FileData* item : items)
   {
+    // Lock on demand
+    item->LockOnce(lockedOnce);
     // Region filtering?
     int colorIndexOffset = BaseColor;
     if (activeRegionFiltering)
-      if (!Regions::IsIn4Regions(item->Metadata().Region().Pack, currentRegion))
+      if (!Regions::IsIn4Regions(item->Meta().Region().Pack, currentRegion))
         colorIndexOffset = HighlightColor;
     // Tate filtering
-    if (onlyTate && !RotationUtils::IsTate(item->Metadata().Rotation())) continue;
+    if (onlyTate && !RotationUtils::IsTate(item->Meta().Rotation())) continue;
     // Yoko filtering
-    if (onlyYoko && RotationUtils::IsTate(item->Metadata().Rotation())) continue;
+    if (onlyYoko && RotationUtils::IsTate(item->Meta().Rotation())) continue;
 
     if (!IsSortByAlias())
     {
@@ -1241,6 +1251,8 @@ void DetailedGameListView::populateList(const FolderData& folder)
     if (item->IsGame())
       previous = item;
   }
+  // Unlock all
+  FileData::UnlockAll(lockedOnce);
 }
 
 void DetailedGameListView::setCursorIndex(int index)
@@ -1250,6 +1262,7 @@ void DetailedGameListView::setCursorIndex(int index)
 
   mList.setCursorIndex(index);
 }
+
 void DetailedGameListView::setCursorStack(FileData* cursor)
 {
   std::stack<FolderData*> reverseCursorStack;

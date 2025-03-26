@@ -26,7 +26,6 @@ GuiMetaDataEd::GuiMetaDataEd(WindowManager& window,
     mSystemManager(systemManager),
     mBackground(window, Path(":/frame.png")),
     mGrid(window, Vector2i(1, 3)),
-    mMetaData(game.Metadata()),
     mGameListView(gamelistview),
     mActions(actions)
 {

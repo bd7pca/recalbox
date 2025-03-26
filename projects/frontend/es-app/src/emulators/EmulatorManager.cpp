@@ -109,7 +109,9 @@ void EmulatorManager::GetEmulatorFromSubfolder(const FileData& game, [[out]] Str
   {
     // Make rom path relative to the system folder
     bool ok;
+    game.Lock(); game.TopAncestor().Lock();
     Path relative = game.RomPath().MakeRelative(game.TopAncestor().RomPath(), ok);
+    game.Unlock(); game.TopAncestor().Unlock();
     if(game.Type() == ItemType::Game)
       relative = relative.Directory();
     // Run through foldert and try to detect a known one
@@ -183,10 +185,17 @@ void EmulatorManager::GetEmulatorFromConfigFile(const SystemData& system, [[out]
 void EmulatorManager::GetEmulatorFromGamelist(const FileData& game, [[out]] String& emulator, [[out]] String& core)
 {
   // Get configured emulator/core iif they are both not empty
-  if (!game.Metadata().Core().empty() && !game.Metadata().Emulator().empty())
+  game.Lock();
+  String rawemulator;
+  String rawcore;
+  { // Locked section
+    FileData::AutoGuard locker(game);
+    rawemulator = game.Meta().Emulator();
+    rawcore = game.Meta().Core();
+  }
+  game.Unlock();
+  if (!rawcore.empty() && !rawemulator.empty())
   {
-    String rawemulator = game.Metadata().Emulator();
-    String rawcore = game.Metadata().Core();
     PatchNames(rawemulator, rawcore);
 
     if (CheckEmulatorAndCore(game.System(), rawemulator, rawcore))
@@ -218,11 +227,11 @@ bool EmulatorManager::GetEmulatorFromOverride(const FileData& game, [[out]] Stri
   String keyCore = game.System().Name() + ".core";
 
   // Get game directory
-  Path romPath(game.RomPath());
+  game.Lock(); Path romPath(game.RomPath()); game.Unlock();
   Path path = game.IsGame() ? romPath.Directory() : romPath;
   // Run through all folder starting from root
   int count = path.ItemCount();
-  int start = game.IsRoot() ? count : game.TopAncestor().RomPath().ItemCount();
+  int start = game.IsRoot() ? count : ({ FileData::AutoGuard locker(game.TopAncestor()); game.TopAncestor().RomPath().ItemCount(); });
   for (int i = start; i <= count; ++i)
   {
     const IniFile& configuration = sCache.Get(Path(path.UptoItem(i)) / ".recalbox.conf");

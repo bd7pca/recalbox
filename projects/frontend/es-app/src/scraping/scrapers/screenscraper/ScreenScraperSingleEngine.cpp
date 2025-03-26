@@ -118,7 +118,7 @@ ScrapeResult ScreenScraperSingleEngine::Scrape(ScrapingMethod method, FileData& 
     mStageInterface->ScrapingStageCompleted(&game, IScraperEngineStage::Stage::Completed, MetadataType::None);
 
   // Stop
-  game.Metadata().SetTimeStamp();
+  ExecuteLocked(game, game.Meta().SetTimeStamp());
   mRunning = false;
   return result;
 }
@@ -302,98 +302,110 @@ MetadataType ScreenScraperSingleEngine::StoreTextData(ScrapingMethod method, con
 {
   MetadataType result = MetadataType::None;
   bool noKeep = method != ScrapingMethod::CompleteAndKeepExisting;
-  // Name always scraped
-  if (!sourceData.mName.empty())
-  {
-    game.Metadata().SetName(sourceData.mName);
-    mTextInfo++;
-    result |= MetadataType::Name;
-  }
 
+  { // Locked section
+    FileData::AutoGuard locker(game);
 
-  if (!sourceData.mAliases.empty())
-  {
-    game.Metadata().SetAliases(sourceData.mAliases);
-    mTextInfo++;
-  }
-
-  if (!sourceData.mLicences.empty())
-  {
-    game.Metadata().SetLicences(sourceData.mLicences);
-    mTextInfo++;
-  }
-
-  // Store data only if they are not empty and not scraped if method is IncompleteKeep
-  if (!sourceData.mSynopsis.empty())
-    if (game.Metadata().IsDefaultDescription() || noKeep)
+    // Name always scraped
+    if (!sourceData.mName.empty())
     {
-      game.Metadata().SetDescription(sourceData.mSynopsis);
+      game.Meta().SetName(sourceData.mName);
       mTextInfo++;
-      result |= MetadataType::Synopsis;
+      result |= MetadataType::Name;
     }
-  if (!sourceData.mPublisher.empty())
-    if (game.Metadata().IsDefaultPublisher() || noKeep)
+    // Aliases always scraped
+    if (!sourceData.mAliases.empty())
     {
-      game.Metadata().SetPublisher(sourceData.mPublisher);
+      game.Metadata().SetAliases(sourceData.mAliases);
       mTextInfo++;
-      result |= MetadataType::Publisher;
     }
-  if (!sourceData.mDeveloper.empty())
-    if (game.Metadata().IsDefaultDeveloper() || noKeep)
+    // Licenses always scraped too
+    if (!sourceData.mLicences.empty())
     {
-      game.Metadata().SetDeveloper(sourceData.mDeveloper);
+      game.Metadata().SetLicences(sourceData.mLicences);
       mTextInfo++;
-      result |= MetadataType::Developer;
     }
-  if (!sourceData.mPlayers.empty())
-    if (game.Metadata().IsDefaultPlayerRange() || noKeep)
+    // Store data only if they are not empty and not scraped if method is IncompleteKeep
+    if (!sourceData.mSynopsis.empty())
+      if (game.Meta().IsDefaultDescription() || noKeep)
+      {
+        game.Meta().SetDescription(sourceData.mSynopsis);
+        mTextInfo++;
+        result |= MetadataType::Synopsis;
+      }
+    if (!sourceData.mPublisher.empty())
+      if (game.Meta().IsDefaultPublisher() || noKeep)
+      {
+        game.Meta().SetPublisher(sourceData.mPublisher);
+        mTextInfo++;
+        result |= MetadataType::Publisher;
+      }
+    if (!sourceData.mDeveloper.empty())
+      if (game.Meta().IsDefaultDeveloper() || noKeep)
+      {
+        game.Meta().SetDeveloper(sourceData.mDeveloper);
+        mTextInfo++;
+        result |= MetadataType::Developer;
+      }
+    if (!sourceData.mPlayers.empty())
+      if (game.Meta().IsDefaultPlayerRange() || noKeep)
+      {
+        game.Meta().SetPlayersAsString(sourceData.mPlayers);
+        mTextInfo++;
+        result |= MetadataType::Players;
+      }
+    if (sourceData.mReleaseDate.ToEpochTime() != 0)
+      if (game.Meta().IsDefaultReleaseDateEpoc() || noKeep)
+      {
+        game.Meta().SetReleaseDate(sourceData.mReleaseDate);
+        mTextInfo++;
+        result |= MetadataType::ReleaseDate;
+      }
+    if (sourceData.mRating != 0.0f)
+      if (game.Meta().IsDefaultRating() || noKeep)
+      {
+        game.Meta().SetRating(sourceData.mRating);
+        mTextInfo++;
+        result |= MetadataType::Rating;
+      }
+    if (!sourceData.mGenre.empty())
+      if (game.Meta().IsDefaultGenre() || noKeep)
+      {
+        game.Meta().SetGenre(sourceData.mGenre);
+        mTextInfo++;
+        result |= MetadataType::Genre;
+      }
+    if (sourceData.mGenreId != GameGenres::None)
+      if (game.Meta().IsDefaultGenreId() || noKeep)
+      {
+        game.Meta().SetGenreId(sourceData.mGenreId);
+        game.Meta().SetAdult(sourceData.mAdult);
+        mTextInfo++;
+        result |= MetadataType::GenreId;
+      }
+    if (sourceData.mRegions.HasRegion())
+      if (!game.Meta().IsDefaultRegion() || noKeep)
+      {
+        game.Meta().SetRegion(sourceData.mRegions);
+        mTextInfo++;
+        result |= MetadataType::Region;
+      }
+    if (!sourceData.mCrc.empty()) // Always set CRC if not empty
     {
-      game.Metadata().SetPlayersAsString(sourceData.mPlayers);
+      game.Meta().SetRomCrc32AsString(sourceData.mCrc);
       mTextInfo++;
-      result |= MetadataType::Players;
+      result |= MetadataType::Crc32;
     }
-  if (sourceData.mReleaseDate.ToEpochTime() != 0)
-    if (game.Metadata().IsDefaultReleaseDateEpoc() || noKeep)
+    // Store Rotation information
+    if (!sourceData.mRotation.empty() &&
+        game.Meta().IsDefaultTate() &&
+        game.System().IsTrueArcade())
     {
-      game.Metadata().SetReleaseDate(sourceData.mReleaseDate);
+      game.Meta().SetRotation(RotationUtils::FromAngle(sourceData.mRotation));
       mTextInfo++;
-      result |= MetadataType::ReleaseDate;
+      result |= MetadataType::Rotation;
     }
-  if (sourceData.mRating != 0.0f)
-    if (game.Metadata().IsDefaultRating() || noKeep)
-    {
-      game.Metadata().SetRating(sourceData.mRating);
-      mTextInfo++;
-      result |= MetadataType::Rating;
-    }
-  if (!sourceData.mGenre.empty())
-    if (game.Metadata().IsDefaultGenre() || noKeep)
-    {
-      game.Metadata().SetGenre(sourceData.mGenre);
-      mTextInfo++;
-      result |= MetadataType::Genre;
-    }
-  if (sourceData.mGenreId !=  GameGenres::None)
-    if (game.Metadata().IsDefaultGenreId() || noKeep)
-    {
-      game.Metadata().SetGenreId(sourceData.mGenreId);
-      game.Metadata().SetAdult(sourceData.mAdult);
-      mTextInfo++;
-      result |= MetadataType::GenreId;
-    }
-  if (sourceData.mRegions.HasRegion())
-    if (!game.Metadata().IsDefaultRegion() || noKeep)
-    {
-      game.Metadata().SetRegion(sourceData.mRegions);
-      mTextInfo++;
-      result |= MetadataType::Region;
-    }
-  if (!sourceData.mCrc.empty()) // Always set CRC if not empty
-  {
-    game.Metadata().SetRomCrc32AsString(sourceData.mCrc);
-    mTextInfo++;
-    result |= MetadataType::Crc32;
-  }
+  } // End of locked section
 
   // Store P2k file
   if (!sourceData.mP2k.empty())
@@ -405,15 +417,6 @@ MetadataType ScreenScraperSingleEngine::StoreTextData(ScrapingMethod method, con
       mTextInfo++;
       result |= MetadataType::P2K;
     }
-  }
-  // Store Rotation information
-  if (!sourceData.mRotation.empty() &&
-      game.Metadata().IsDefaultTate() &&
-      game.System().IsTrueArcade())
-  {
-    game.Metadata().SetRotation(RotationUtils::FromAngle(sourceData.mRotation));
-    mTextInfo++;
-    result |= MetadataType::Rotation;
   }
 
   return result;
@@ -428,7 +431,7 @@ ScrapeResult ScreenScraperSingleEngine::DownloadMedia(const Path& AbsoluteImageP
   {
     if (pathSetter != nullptr)
     {
-      (game.Metadata().*pathSetter)(AbsoluteImagePath);
+      ExecuteLocked(game, (game.Meta().*pathSetter)(AbsoluteImagePath));
       pathHasBeenSet = true;
     }
     return ScrapeResult::Ok;
@@ -443,7 +446,7 @@ ScrapeResult ScreenScraperSingleEngine::DownloadMedia(const Path& AbsoluteImageP
       {
         if (pathSetter != nullptr && size != 0) // Ensure the media has a valid size before setting the path
         {
-          (game.Metadata().*pathSetter)(AbsoluteImagePath);
+          ExecuteLocked(game, (game.Meta().*pathSetter)(AbsoluteImagePath));
           pathHasBeenSet = true;
         }
         if(mediaType == MediaType::Image) mImages++;
@@ -477,7 +480,7 @@ ScreenScraperSingleEngine::DownloadAndStoreMedia(FileData& game, bool noKeep, co
 
   if (pathSetter != nullptr)
   {
-    (game.Metadata().*pathSetter)(path);
+    ExecuteLocked(game,; (game.Meta().*pathSetter)(path));
     pathHasBeenSet = true;
   }
   return ScrapeResult::Ok;

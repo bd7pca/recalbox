@@ -149,12 +149,10 @@ class ScraperFactory : public StaticLifeCycleControler<ScraperFactory>
     static const HashMap<ScraperType, String>& GetScraperList();
 
     /*
-     * Don't know what those methods are f***** doing here :)
+     * #TODO: Don't know what those methods are f***** doing here :)
      */
 
-    static void ExtractFileNameUndecorated(FileData& game);
-
-    static void ExtractRegionFromFilename(FileData& game);
+    static String ExtractFileNameUndecorated(FileData& game);
 
   private:
     // Persistant data

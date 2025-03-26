@@ -7,6 +7,11 @@
 #include "MetadataDescriptor.h"
 #include "ItemType.h"
 #include "utils/cplusplus/Bitflags.h"
+#include <utils/storage/Set.h>
+
+// Usefull macros
+#define LockedStatement(fileData, executor) do{ (fileData).Lock(); executor; (fileData).Unlock(); }while(false)
+#define LockedExpression(fileData, expression) ({ (fileData).Lock(); auto expressionResult = (expression); (fileData).Unlock(); expressionResult; })
 
 // Forward declarations
 class SystemData;
@@ -17,6 +22,18 @@ class RootFolderData;
 class FileData
 {
   public:
+    // Auto guard
+    class AutoGuard
+    {
+      public:
+        //! Constructor
+        explicit AutoGuard(const FileData& fileData) : mFileData(fileData) { fileData.Lock(); }
+        //! Destructor
+        ~AutoGuard() { mFileData.Unlock(); }
+      private:
+        const FileData& mFileData;
+    };
+
     typedef HashMap<String, FileData*> StringMap;
     typedef Array<FileData*> List;
     typedef Array<const FileData*> ConstList;
@@ -64,14 +81,6 @@ class FileData
       All           = 7, //!< All attributes
     };
 
-    //! Precalc properties
-    enum class InternalProperties : char
-    {
-       None         = 0, //!< No properties
-       Preinstalled = 1, //!< It's a preinstalled game if path contains 'share_init'
-       NotAGame     = 2, //!< It's not a game if filename contains '[BIOS]' or 'ZZZ'
-    };
-
   protected:
     //! Top ancestor (link to system)
     RootFolderData& mTopAncestor;
@@ -79,7 +88,6 @@ class FileData
     FolderData* mParent;
     //! Item type - Const ensure mType cannot be modified after being set by the constructor, so that it's alays safe to use c-style cast for FolderData sub-class.
     const ItemType mType;
-    const InternalProperties mProperties;
 
     /*!
      * Constructor for subclasses only
@@ -96,10 +104,10 @@ class FileData
     bool mHasOtherVersions = false;
     String mWantedAliasRegion = "ss";
 
-    //! Get properties from the given path
-    static InternalProperties BuildProperties(const Path& path);
-
   public:
+    //! Type for mass locking
+    typedef HashSet<FolderData*> LockedOnce;
+
     /*!
      * Constructor
      * @param path Item path on filesystem
@@ -110,78 +118,105 @@ class FileData
     //! Destructor
     virtual ~FileData() = default;
 
+    // DEBUG ONLY: Check the parent is locked
+    #ifdef DEBUG
+    void CheckLock() const;
+    #else
+    void CheckLock() const {}
+    #endif
+
+    //! Lock this object for exclusive access
+    void Lock() const;
+
+    //! Unlock this object
+    void Unlock() const;
+
+    /*!
+     * @brief Lock current filedata's parent iif not already in the given set, and update the set
+     * @param lockedOnce Set of already-locked folderdata
+     */
+    void LockOnce(LockedOnce& lockedOnce) const;
+
+    /*!
+     * @brief Unlock all folderdata in the given set
+     * @param lockedOnce Set of locked folderdata
+     */
+    static void UnlockAll(LockedOnce& lockedOnce);
+
     /*
      * Getters
      */
 
-    [[nodiscard]] virtual String Name() const { return mMetadata.Name(); }
-    [[nodiscard]] inline String Hash() const { return mMetadata.RomCrc32AsString(); }
-    [[nodiscard]] inline ItemType Type() const { return mType; }
-    [[nodiscard]] inline Path RomPath() const { return mMetadata.Rom(); }
-    [[nodiscard]] inline FolderData* Parent() const { return mParent; }
-    [[nodiscard]] inline RootFolderData& TopAncestor() const { return mTopAncestor; }
+    [[nodiscard]] virtual String Name() const { CheckLock(); return mMetadata.Name(); }
+    [[nodiscard]] String Hash() const { CheckLock(); return mMetadata.RomCrc32AsString(); }
+    [[nodiscard]] ItemType Type() const { return mType; }
+    [[nodiscard]] Path RomPath() const { CheckLock(); return mMetadata.Rom(); }
+    [[nodiscard]] FolderData* Parent() const { return mParent; }
+    [[nodiscard]] RootFolderData& TopAncestor() const { return mTopAncestor; }
     [[nodiscard]] SystemData& System() const;
+    //! Check if we have a CRC32. Keep it unprotected to avoid over-locking object as it's a non critical data
+    [[nodiscard]] bool HasCrc32() const { return mMetadata.RomCrc32() != 0; }
 
     /*
      * Booleans
      */
 
-    [[nodiscard]] inline bool IsEmpty() const { return mType == ItemType::Empty; }
-    [[nodiscard]] inline bool IsHeader() const { return mType == ItemType::Header; }
-    [[nodiscard]] inline bool IsGame() const { return mType == ItemType::Game; }
-    [[nodiscard]] inline bool IsFolder() const { return mType == ItemType::Folder || mType == ItemType::Root; }
-    [[nodiscard]] inline bool IsRoot() const { return mType == ItemType::Root; }
-    [[nodiscard]] inline bool IsTopMostRoot() const { return mType == ItemType::Root && mParent == nullptr; }
-    [[nodiscard]] inline bool HasOtherVersion() const { return mHasOtherVersions ; }
-    [[nodiscard]] inline String GetWantedAliasRegion() const { return mWantedAliasRegion ; }
+    [[nodiscard]] bool IsEmpty() const { return mType == ItemType::Empty; }
+    [[nodiscard]] bool IsHeader() const { return mType == ItemType::Header; }
+    [[nodiscard]] bool IsGame() const { return mType == ItemType::Game; }
+    [[nodiscard]] bool IsFolder() const { return mType == ItemType::Folder || mType == ItemType::Root; }
+    [[nodiscard]] bool IsRoot() const { return mType == ItemType::Root; }
+    [[nodiscard]] bool IsTopMostRoot() const { return mType == ItemType::Root && mParent == nullptr; }
+    [[nodiscard]] bool HasOtherVersion() const { return mHasOtherVersions ; }
+    [[nodiscard]] String GetWantedAliasRegion() const { return mWantedAliasRegion ; }
 
     /*
      * Setters
      */
 
-    inline void SetParent(FolderData* parent) { mParent = parent; }
+    /*!
+     * @brief Set this' parent. Can only be set by a folder and never modified
+     * @param parent Parent
+     */
+    void SetParent(FolderData* parent) { mParent = parent; }
 
-    inline void SetHasOtherVersions(bool hasOtherVersions) { mHasOtherVersions = hasOtherVersions; }
-    inline void SetWantedAliasRegion(String wantedAliasRegion) { mWantedAliasRegion = wantedAliasRegion; }
+    void SetHasOtherVersions(bool hasOtherVersions) { mHasOtherVersions = hasOtherVersions; }
+    void SetWantedAliasRegion(String wantedAliasRegion) { mWantedAliasRegion = wantedAliasRegion; }
     /*!
      * Get Thumbnail path if there is one, or Image path.
      * @return file path (may be empty)
      */
-    /*!
-     * Get Thumbnail path if there is one, or Image path.
-     * @return file path (may be empty)
-     */
-    [[nodiscard]] Path ThumbnailOrImagePath() const { return mMetadata.HasThumnnail() ? mMetadata.Thumbnail() : mMetadata.Image(); }
+    [[nodiscard]] Path ThumbnailOrImagePath() const { CheckLock(); return mMetadata.HasThumnnail() ? mMetadata.Thumbnail() : mMetadata.Image(); }
 
     /*!
      * Return true if at least one image is available (thumbnail or regular image)
      * @return Boolean result
      */
-    [[nodiscard]] bool HasThumbnailOrImage() const { return (mMetadata.HasThumnnail() || mMetadata.HasImage()); }
+    [[nodiscard]] bool HasThumbnailOrImage() const { CheckLock(); return (mMetadata.HasThumnnail() || mMetadata.HasImage()); }
 
     /*!
      * const Metadata accessor for Read operations
      * @return const Metadata object
      */
-    [[nodiscard]] const MetadataDescriptor& Metadata() const { return mMetadata; }
+    [[nodiscard]] const MetadataDescriptor& Meta() const { CheckLock(); return mMetadata; }
 
     /*!
      * Metadata accessor for Write operations only
      * @return Writable Metadata object
      */
-    MetadataDescriptor& Metadata() { return mMetadata; }
+    MetadataDescriptor& Meta() { CheckLock(); return mMetadata; }
 
     /*!
      * @brief Get Pad2Keyboard configuration file path
      * @return Pad2Keyboard configuration file path
      */
-    [[nodiscard]] Path P2KPath() const { Path p(RomPath()); return p.ChangeExtension(p.Extension() + ".p2k.cfg"); }
+    [[nodiscard]] Path P2KPath() const { CheckLock(); Path p(RomPath()); return p.ChangeExtension(p.Extension() + ".p2k.cfg"); }
 
     /*!
      * @brief Get recalbox.conf configuration file path
      * @return recalbox.conf configuration file path
      */
-    [[nodiscard]] Path RecalboxConfPath() const { Path p(RomPath()); return p.ChangeExtension(p.Extension() + ".recalbox.conf"); }
+    [[nodiscard]] Path RecalboxConfPath() const { CheckLock(); Path p(RomPath()); return p.ChangeExtension(p.Extension() + ".recalbox.conf"); }
 
       /*!
        * @brief Check if Pad2Keyboard configuration file exists
@@ -199,7 +234,7 @@ class FileData
      * @brief Get region string
      * @return
      */
-    String Regions();
+    //String Regions();
 
     /*!
      * @brief Check if file data can be displayable
@@ -221,7 +256,6 @@ class FileData
     static TopLevelFilter BuildTopLevelFilter();
 };
 
-DEFINE_BITFLAG_ENUM(FileData::InternalProperties, int)
 DEFINE_BITFLAG_ENUM(FileData::TopLevelFilter, int)
 DEFINE_BITFLAG_ENUM(FileData::Filter, int)
 DEFINE_BITFLAG_ENUM(FileData::SearchAttributes, int)

@@ -68,12 +68,21 @@ void GuiInfoPopupScraper::SetScrapedGame(const FileData& game, int value, int to
 {
   if (Initialized())
   {
+    String name;
+    Path image;
+    { // Locked section
+      FileData::AutoGuard locker(game);
+      name = game.Meta().Name();
+      image = game.Meta().Image();
+      if (image.IsEmpty()) image = game.Meta().Thumbnail();
+    }
+
     mProgressBar->setMaxValue(total);
     mProgressBar->setCurrentValue(value);
     String msg(mTextTemplate);
     msg.Replace("%VALUE%", String(value))
        .Replace("%TOTAL%", String(total))
-       .Replace("%NAME%", game.Metadata().Name())
+       .Replace("%NAME%", name)
        .Replace("%SYSTEM%", game.System().FullName());
     mText->setVerticalAlignment(TextAlignment::Top);
     mText->setSize(Grid().getColWidth(1), Grid().getRowHeight(0));
@@ -81,16 +90,9 @@ void GuiInfoPopupScraper::SetScrapedGame(const FileData& game, int value, int to
     mProgressBar->setSize(mProgressBar->getSize().x(), Grid().getSize().y() * 0.08f);
     mImage->setResize(0.f, Grid().getRowHeight(0)* 0.9f);
     mNoImage->setResize(0.f, Grid().getRowHeight(0)* 0.9f);
-    const MetadataDescriptor& meta = game.Metadata();
-    mImage->SetVisible(true);
-    mNoImage->SetVisible(false);
-    if      (!meta.Image().IsEmpty())     mImage->setImage(meta.Image());
-    else if (!meta.Thumbnail().IsEmpty()) mImage->setImage(meta.Thumbnail());
-    else
-    {
-      mImage->SetVisible(false);
-      mNoImage->SetVisible(true);
-    }
+    mImage->SetVisible(!image.IsEmpty());
+    mNoImage->SetVisible(image.IsEmpty());
+    if (!image.IsEmpty()) mImage->setImage(image);
     Grid().onSizeChanged();
   }
 }

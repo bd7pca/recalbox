@@ -64,12 +64,12 @@ void SystemManager::CheckAutoScraping(SystemData& system)
         if (game.IsGame())
           if (game.Metadata().Image().IsEmpty())
             if (game.RomPath().Extension().LowerCase() == png)
-              game.Metadata().SetImagePath(game.RomPath());
+              game.Meta().SetImagePath(game.RomPath());
       }
   } autoScraper;
 
   if ((system.IsAutoScrapable()))
-    system.MasterRoot().ParseAllItems(autoScraper);
+    system.MasterRoot().ParseAllItems(autoScraper, true);
 }
 
 void SystemManager::CheckFolderOverriding(SystemData& system)
@@ -126,23 +126,24 @@ void SystemManager::CheckFolderOverriding(SystemData& system)
       void Parse(FileData& game) override
       {
         if (!game.IsFolder()) return;
+
         Path romPath = game.RomPath();
         // Override image
         Path fullPath = romPath / ".folder.picture.png";
-        if (!fullPath.Exists()) return;
+        if (!fullPath.Exists())
+          ExecuteLocked(game, game.Meta().SetVolatileImagePath(fullPath));
 
-        game.Metadata().SetVolatileImagePath(fullPath);
         fullPath = romPath / ".folder.description.txt";
         String text = Files::LoadFile(fullPath);
         if (text.empty()) return;
 
         text = LocalizedText(text);
-        if (text.length() != 0)
-          game.Metadata().SetVolatileDescription(text);
+        if (!text.empty())
+          ExecuteLocked(game, game.Meta().SetVolatileDescription(text));
       }
   } overrider;
 
-  system.MasterRoot().ParseAllItems(overrider);
+  system.MasterRoot().ParseAllItems(overrider, false);
 }
 
 void SystemManager::BuildRegionData(SystemData& system)
@@ -164,34 +165,29 @@ void SystemManager::BuildRegionData(SystemData& system)
 
       void Parse(FileData& game) override
       {
-        if (game.IsGame())
-          if (!game.Metadata().Region().HasRegion())
+        if (!game.IsGame()) return;
+        if (game.Metadata().Region().HasRegion()) return;
+        if (game.System().IsTrueArcade() && !game.System().ArcadeDatabases().IsEmpty())
+        {
+          if (const FolderData* folder = game.Parent(); folder != mLastFolder)
           {
-            if (game.System().IsTrueArcade() && !game.System().ArcadeDatabases().IsEmpty())
-            {
-              if (const FolderData* folder = game.Parent(); folder != mLastFolder)
-              {
-                mLastDatabase = mSystem.ArcadeDatabases().LookupDatabase(*folder);
-                mLastFolder = folder;
-              }
-              if (mLastDatabase != nullptr)
-              {
-                bool nudity = false;
-                if (const ArcadeGame* arcade = mLastDatabase->LookupGame(game); arcade != nullptr)
-                {
-                  game.Metadata().SetRegion(Regions::ExtractRegionsFromArcadeName(arcade->ArcadeName(), nudity));
-                  if (nudity) game.Metadata().SetAdult(true);
-                }
-              }
-              else { LOG(LogError) << "[SystemManager] No arcade database for " << game.RomPath(); }
-            }
-            else
-              game.Metadata().SetRegion(Regions::ExtractRegionsFromFileName(game.RomPath()));
+            mLastDatabase = mSystem.ArcadeDatabases().LookupDatabase(*folder);
+            mLastFolder = folder;
           }
+          if (mLastDatabase == nullptr) { LOG(LogError) << "[SystemManager] No arcade database for " << game.RomPath(); return; }
+          bool nudity = false;
+          if (const ArcadeGame* arcade = mLastDatabase->LookupGame(game); arcade != nullptr)
+          {
+            game.Meta().SetRegion(Regions::ExtractRegionsFromArcadeName(arcade->ArcadeName(), nudity));
+            if (nudity) game.Meta().SetAdult(true);
+          }
+          return;
+        }
+        game.Meta().SetRegion(Regions::ExtractRegionsFromFileName(game.RomPath()));
       }
   } regionMetadata(system);
 
-  system.MasterRoot().ParseAllItems(regionMetadata);
+  system.MasterRoot().ParseAllItems(regionMetadata, true);
 }
 
 void SystemManager::BuildDynamicMetadata(SystemData& system)
@@ -226,13 +222,13 @@ void SystemManager::BuildDynamicMetadata(SystemData& system)
           VersionedGame* previous = mHighestVersions.try_get(gameNameWithRegion);
           if (previous == nullptr)
           {
-            game.Metadata().SetLatestVersion(true);
+            game.Meta().SetLatestVersion(true);
             mHighestVersions.insert_or_assign(gameNameWithRegion, VersionedGame(game, version));
           }
           else if (version > previous->Version)
           {
-            previous->Game->Metadata().SetLatestVersion(false);
-            game.Metadata().SetLatestVersion(true);
+            previous->Game->Meta().SetLatestVersion(false);
+            game.Meta().SetLatestVersion(true);
             mHighestVersions.insert_or_assign(gameNameWithRegion, VersionedGame(game, version));
           }
 
@@ -246,30 +242,30 @@ void SystemManager::BuildDynamicMetadata(SystemData& system)
               {
                 int number = 0;
                 if (fileName.TryAsInt(pos +  6, ' ', number) || fileName.TryAsInt(pos +  6, ')', number))
-                  game.Metadata().SetSupportIndex(number);
+                  game.Meta().SetSupportIndex(number);
                 if (pos = fileName.Find(LEGACY_STRING("of "), pos + 7); pos > 0)
-                  if (fileName.TryAsInt(pos +  3, ')', number)) game.Metadata().SetSupportTotal(number);
+                  if (fileName.TryAsInt(pos +  3, ')', number)) game.Meta().SetSupportTotal(number);
                 break;
               }
               case 'k': // Disk
               {
                 int number = 0;
                 if (fileName.TryAsInt(pos +  6, ' ', number) || fileName.TryAsInt(pos +  6, ')', number))
-                  game.Metadata().SetSupportIndex(number);
+                  game.Meta().SetSupportIndex(number);
                 if (pos = fileName.Find(LEGACY_STRING("of "), pos + 7); pos > 0)
                 {
-                  if (fileName.TryAsInt(pos +  3, ')', number)) game.Metadata().SetSupportTotal(number);
+                  if (fileName.TryAsInt(pos +  3, ')', number)) game.Meta().SetSupportTotal(number);
                   else if (fileName.TryAsInt(pos +  3, ' ', number))
                   {
-                    game.Metadata().SetSupportTotal(number);
+                    game.Meta().SetSupportTotal(number);
                     if (pos = fileName.Find(LEGACY_STRING("side "), pos + 4); pos > 0)
                     {
                       switch(fileName[pos + 5])
                       {
                         case 'a':
-                        case '1': game.Metadata().SetSupportSide(SupportSides::A); break;
+                        case '1': game.Meta().SetSupportSide(SupportSides::A); break;
                         case 'b':
-                        case '2': game.Metadata().SetSupportSide(SupportSides::B); break;
+                        case '2': game.Meta().SetSupportSide(SupportSides::B); break;
                         default: break;
                       }
                     }
@@ -285,20 +281,20 @@ void SystemManager::BuildDynamicMetadata(SystemData& system)
             switch(fileName[pos + 6])
             {
               case 'a':
-              case '1': game.Metadata().SetSupportSide(SupportSides::A); break;
+              case '1': game.Meta().SetSupportSide(SupportSides::A); break;
               case 'b':
-              case '2': game.Metadata().SetSupportSide(SupportSides::B); break;
+              case '2': game.Meta().SetSupportSide(SupportSides::B); break;
               default: break;
             }
           }
 
           // Not a game?
-          game.Metadata().SetNoGame(game.Name().StartsWith(LEGACY_STRING("ZZZ")) || fileName.Contains(LEGACY_STRING("[BIOS]")));
+          game.Meta().SetNoGame(game.Name().StartsWith(LEGACY_STRING("ZZZ")) || fileName.Contains(LEGACY_STRING("[BIOS]")));
         }
       }
   } dynamicMetadata;
 
-  system.MasterRoot().ParseAllItems(dynamicMetadata);
+  system.MasterRoot().ParseAllItems(dynamicMetadata, true);
 }
 
 void SystemManager::MakeSystemVisible(SystemData* system)
@@ -709,7 +705,11 @@ void SystemManager::PopulateVirtualSystemWithSystem(SystemData* system, const Li
       {
         { LOG(LogWarning) << "[System] Add games from " << source->Name() << " into " << system->FullName(); }
         for (auto* fd : all)
-          system->LookupOrCreateGame(root, fd->TopAncestor().RomPath(), fd->RomPath(), fd->Type(), doppelganger);
+        {
+          fd->TopAncestor().Lock(); Path ancestorPath(fd->TopAncestor().RomPath()); fd->TopAncestor().Unlock();
+          fd->Lock(); Path path(fd->RomPath()); fd->Unlock();
+          system->LookupOrCreateGame(root, ancestorPath, path, fd->Type(), doppelganger);
+        }
       }
 }
 
@@ -720,7 +720,11 @@ void SystemManager::PopulateVirtualSystemWithGames(SystemData* system, const Fil
     RootFolderData& root = system->CreateRootFolder(Path(), RootFolderData::Ownership::FolderOnly, RootFolderData::Types::Virtual);
     { LOG(LogWarning) << "[System] Add " << games.Count() << " games into " << system->FullName(); }
     for (auto* fd : games)
-      system->LookupOrCreateGame(root, fd->TopAncestor().RomPath(), fd->RomPath(), fd->Type(), doppelganger);
+    {
+      fd->TopAncestor().Lock(); Path ancestorPath(fd->TopAncestor().RomPath()); fd->TopAncestor().Unlock();
+      fd->Lock(); Path path(fd->RomPath()); fd->Unlock();
+      system->LookupOrCreateGame(root, ancestorPath, path, fd->Type(), doppelganger);
+    }
   }
 }
 

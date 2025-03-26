@@ -4,22 +4,14 @@
 
 #include <utils/Zip.h>
 #include <utils/hash/Crc32File.h>
+#include <games/FolderData.h>
 
 FileData::FileData(ItemType type, const Path& path, RootFolderData& ancestor)
 	: mTopAncestor(ancestor)
   , mParent(nullptr)
   , mType(type)
-  , mProperties(BuildProperties(path))
   , mMetadata(path, type != ItemType::Root ? GameAdapter::RawDisplayName(ancestor.System(), path) : path.FilenameWithoutExtension(), type)
 {
-}
-
-FileData::InternalProperties FileData::BuildProperties(const Path& path)
-{
-  InternalProperties props = InternalProperties::None;
-  if (path.ToString().StartsWith(LEGACY_STRING("ZZZ")) || path.ToString().Contains(LEGACY_STRING("[BIOS]"))) props |= InternalProperties::NotAGame;
-  if (path.ToString().Contains(LEGACY_STRING("share_init"))) props |= InternalProperties::Preinstalled;
-  return props;
 }
 
 FileData::FileData(const Path& path, RootFolderData& ancestor) : FileData(ItemType::Game, path, ancestor)
@@ -28,6 +20,7 @@ FileData::FileData(const Path& path, RootFolderData& ancestor) : FileData(ItemTy
 
 bool FileData::HasP2K() const
 {
+  CheckLock();
   // Check game file
   Path p2k(P2KPath());
   if (p2k.Exists()) return true;
@@ -47,7 +40,10 @@ SystemData& FileData::System() const
 
 FileData& FileData::CalculateHash()
 {
+  Lock();
+  if (mMetadata.RomCrc32() != 0) return *this;
   Path path(mMetadata.Rom());
+  Unlock();
 
   if (mType != ItemType::Game) return *this;
   if (path.Size() > (20 << 20)) return *this; // Ignore file larger than 20Mb
@@ -58,7 +54,7 @@ FileData& FileData::CalculateHash()
     Zip zip(path);
     if (zip.Count() == 1)
     {
-      mMetadata.SetRomCrc32(zip.Crc32(0));
+      Lock(); mMetadata.SetRomCrc32(zip.Crc32(0)); Unlock();
       done = true;
     }
   }
@@ -68,28 +64,27 @@ FileData& FileData::CalculateHash()
     // Hash file
     unsigned int result = 0;
     if (Crc32File(path).Crc32(result))
-      mMetadata.SetRomCrc32((int) result);
+    { Lock(); mMetadata.SetRomCrc32((int) result); Unlock(); }
   }
 
   return *this;
 }
 
-String FileData::Regions()
+/*String FileData::Regions()
 {
+  CheckLock();
   String fileName = mMetadata.RomFileOnly().ToString();
   Regions::RegionPack regions = Regions::ExtractRegionsFromNoIntroName(fileName);
-  if (!regions.HasRegion())
-    regions = Regions::ExtractRegionsFromTosecName(fileName);
-  if (!regions.HasRegion())
-    regions = Regions::ExtractRegionsFromName(Name());
-  if (!regions.HasRegion())
-    regions = Metadata().Region();
+  if (!regions.HasRegion()) regions = Regions::ExtractRegionsFromTosecName(fileName);
+  if (!regions.HasRegion()) regions = Regions::ExtractRegionsFromName(Name());
+  if (!regions.HasRegion()) regions = Meta().Region();
 
   return Regions::Serialize4Regions(regions.Sort());
-}
+}*/
 
 bool FileData::IsDisplayable(TopLevelFilter topfilter) const
 {
+  CheckLock();
   // A folder is not displayable if there is no game inside
   if (IsFolder()) return false;
 
@@ -125,3 +120,41 @@ FileData::TopLevelFilter FileData::BuildTopLevelFilter()
 
   return result;
 }
+
+#ifdef DEBUG
+void FileData::CheckLock() const
+{
+  if (mType >= ItemType::Folder) ((FolderData&)*this).FolderCheckLock();
+  else if (mParent != nullptr) mParent->FolderCheckLock();
+}
+#endif
+
+void FileData::Lock() const
+{
+  if (mType >= ItemType::Folder) ((FolderData*)this)->FolderLock();
+  else if (mParent != nullptr) mParent->FolderLock();
+}
+
+void FileData::Unlock() const
+{
+  if (mType >= ItemType::Folder) ((FolderData*)this)->FolderUnlock();
+  else if (mParent != nullptr) mParent->FolderUnlock();
+}
+
+void FileData::LockOnce(FileData::LockedOnce& lockedOnce) const
+{
+  FolderData* folder = (mType >= ItemType::Folder) ? ((FolderData*)this) : Parent();
+  if (!lockedOnce.contains(folder))
+  {
+    folder->Lock();
+    lockedOnce.insert(folder);
+  }
+}
+
+void FileData::UnlockAll(FileData::LockedOnce& lockedOnce)
+{
+  for(FolderData* folder : lockedOnce)
+    folder->FolderUnlock();
+  lockedOnce.clear();
+}
+

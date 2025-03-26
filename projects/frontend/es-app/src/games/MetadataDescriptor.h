@@ -13,20 +13,12 @@
 #include "utils/String.h"
 
 
-//#define _METADATA_STATS_
-
 // Forward declaration (MetadataFieldDescriptor must include MetadataDescriptor)
 class MetadataFieldDescriptor;
 
 class MetadataDescriptor
 {
   private:
-    #ifdef _METADATA_STATS_
-    static int LivingClasses;
-    static int LivingFolders;
-    static int LivingGames;
-    #endif
-
     //! Game node <game></game>
     static const String GameNodeIdentifier;
     //! Folder node <folder></folder>
@@ -240,183 +232,7 @@ class MetadataDescriptor
     {
       SetRomPath(path);
       SetName(defaultName);
-      #ifdef _METADATA_STATS_
-      LivingClasses++;
-      if (_Type == ItemType::Game) LivingGames++;
-      if (_Type == ItemType::Folder) LivingFolders++;
-      #endif
       UnsetDirty();
-    }
-
-    /*!
-     * Move constructor
-     * @param source  Source to move data from
-     */
-    MetadataDescriptor(const MetadataDescriptor& source) noexcept
-    #ifdef _METADATA_STATS_
-      : mName(source.mName),
-        mAlias(source.mSSName),
-        mDescription(source.mDescription),
-        mImageFile(source.mImageFile),
-        mThumbnailFile(source.mThumbnailFile),
-        mVideoFile(source.mVideoFile),
-        mRating(source.mRating),
-        mReleaseDate(source.mReleaseDate),
-        mLastPlayed(source.mLastPlayed),
-        mGenre(source.mGenre),
-        mDeveloper(source.mDeveloper),
-        mPublisher(source.mPublisher),
-        mRegion(source.mRegion),
-        mPlayers(source.mPlayers),
-        mRomCrc32(source.mRomCrc32),
-        mImagePath(source.mImagePath),
-        mThumbnailPath(source.mThumbnailPath),
-        mVideoPath(source.mVideoPath),
-        mEmulator(source.mEmulator),
-        mCore(source.mCore),
-        mPlaycount(source.mPlaycount),
-        mGenreId(source.mGenreId),
-        mRatio(source.mRatio),
-        mTimeStamp(source.mTimeStamp),
-        mFavorite(source.mFavorite),
-        mHidden(source.mHidden),
-        mAdult(source.mAdult),
-        mLatestVerion(source.mLatestVerion),
-        mNoGame(source.mNoGame),
-        mDirty(source.mDirty),
-        mType(source.mType),
-        mRotation(source.mRotation),
-        mTimePlayed(source.mTimePlayed),
-    {
-      LivingClasses++;
-      if (_Type == ItemType::Game) LivingGames++;
-      if (_Type == ItemType::Folder) LivingFolders++;
-    }
-    #else
-      = default;
-    #endif
-
-    /*!
-     * Assignment operator - Required by STL objects since a copy operator is defined
-     * @param source Source to copy data from
-     */
-    MetadataDescriptor& operator = (const MetadataDescriptor& source)
-    {
-      if (&source == this) return *this;
-
-      #ifdef _METADATA_STATS_
-      LivingClasses--;
-      if (_Type == ItemType::Game) LivingGames--;
-      if (_Type == ItemType::Folder) LivingFolders--;
-      #endif
-
-      mRomFile       = source.mRomFile      ;
-      mRomPath       = source.mRomPath      ;
-      mName          = source.mName         ;
-      mAliases       = source.mAliases      ;
-      mLicences      = source.mLicences     ;
-      mDescription   = source.mDescription  ;
-      mImagePath     = source.mImagePath    ;
-      mImageFile     = source.mImageFile    ;
-      mThumbnailPath = source.mThumbnailPath;
-      mThumbnailFile = source.mThumbnailFile;
-      mVideoPath     = source.mVideoPath    ;
-      mVideoFile     = source.mVideoFile    ;
-      mGenre         = source.mGenre        ;
-      mEmulator      = source.mEmulator     ;
-      mCore          = source.mCore         ;
-      mRatio         = source.mRatio        ;
-      mDeveloper     = source.mDeveloper    ;
-      mPublisher     = source.mPublisher    ;
-      mRegion        = source.mRegion       ;
-      mRating        = source.mRating       ;
-      mGenreId       = source.mGenreId      ;
-      mPlayers       = source.mPlayers      ;
-      mReleaseDate   = source.mReleaseDate  ;
-      mPlayCount     = source.mPlayCount    ;
-      mLastPlayed    = source.mLastPlayed   ;
-      mRomCrc32      = source.mRomCrc32     ;
-      mFavorite      = source.mFavorite     ;
-      mHidden        = source.mHidden       ;
-      mAdult         = source.mAdult        ;
-      mDirty         = source.mDirty        ;
-      mLatestVerion  = source.mLatestVerion ;
-      mPreinstalled  = source.mPreinstalled ;
-      mNoGame        = source.mNoGame       ;
-      mType          = source.mType         ;
-      mRotation      = source.mRotation     ;
-      mTotalPlayTime = source.mTotalPlayTime;
-      mSupportIndex  = source.mSupportIndex ;
-      mSupportTotal  = source.mSupportTotal ;
-      mSupportSide   = source.mSupportSide  ;
-
-      #ifdef _METADATA_STATS_
-      if (_Type == ItemType::Game) LivingGames++;
-      if (_Type == ItemType::Folder) LivingFolders++;
-      #endif
-
-      return *this;
-    }
-
-    /*!
-     * Move operator
-     * @param source Source to move data from
-     */
-    MetadataDescriptor& operator = (MetadataDescriptor&& source) noexcept
-    {
-      #ifdef _METADATA_STATS_
-      LivingClasses--;
-      if (_Type == ItemType::Game) LivingGames--;
-      if (_Type == ItemType::Folder) LivingFolders--;
-      #endif
-
-      mRomFile       = source.mRomFile      ;
-      mRomPath       = source.mRomPath      ;
-      mName          = source.mName         ;
-      mAliases       = source.mAliases      ;
-      mLicences      = source.mLicences     ;
-      mDescription   = source.mDescription  ;
-      mImagePath     = source.mImagePath    ;
-      mImageFile     = source.mImageFile    ;
-      mThumbnailPath = source.mThumbnailPath;
-      mThumbnailFile = source.mThumbnailFile;
-      mVideoPath     = source.mVideoPath    ;
-      mVideoFile     = source.mVideoFile    ;
-      mEmulator      = source.mEmulator     ;
-      mCore          = source.mCore         ;
-      mLastPatchPath = source.mLastPatchPath;
-      mLastPatchFile = source.mLastPatchFile;
-      mRatio         = source.mRatio        ;
-      mGenre         = source.mGenre        ;
-      mDeveloper     = source.mDeveloper    ;
-      mPublisher     = source.mPublisher    ;
-      mRating        = source.mRating       ;
-      mGenreId       = source.mGenreId      ;
-      mPlayers       = source.mPlayers      ;
-      mReleaseDate   = source.mReleaseDate  ;
-      mPlayCount     = source.mPlayCount    ;
-      mLastPlayed    = source.mLastPlayed   ;
-      mRomCrc32      = source.mRomCrc32     ;
-      mFavorite      = source.mFavorite     ;
-      mHidden        = source.mHidden       ;
-      mAdult         = source.mAdult        ;
-      mDirty         = source.mDirty        ;
-      mLatestVerion  = source.mLatestVerion ;
-      mPreinstalled  = source.mPreinstalled ;
-      mNoGame        = source.mNoGame       ;
-      mType          = source.mType         ;
-      mRotation      = source.mRotation     ;
-      mTotalPlayTime = source.mTotalPlayTime;
-      mSupportIndex  = source.mSupportIndex ;
-      mSupportTotal  = source.mSupportTotal ;
-      mSupportSide   = source.mSupportSide  ;
-
-      #ifdef _METADATA_STATS_
-      if (_Type == ItemType::Game) LivingGames++;
-      if (_Type == ItemType::Folder) LivingFolders++;
-      #endif
-
-      return *this;
     }
 
     /*!

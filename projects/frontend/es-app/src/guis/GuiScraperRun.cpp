@@ -180,12 +180,14 @@ void GuiScraperRun::GameResult(int index, int total, FileData* result, MetadataT
     case ScraperNameOptions::GetFromScraper: break;
     case ScraperNameOptions::GetFromFilename:
     {
-      result->Metadata().SetName(result->RomPath().FilenameWithoutExtension());
+      FileData::AutoGuard loker(*result);
+      result->Meta().SetName(result->RomPath().FilenameWithoutExtension());
       break;
     }
     case ScraperNameOptions::GetFromFilenameUndecorated:
     {
-      ScraperFactory::ExtractFileNameUndecorated(*result);
+      FileData::AutoGuard loker(*result);
+      result->Meta().SetName(ScraperFactory::ExtractFileNameUndecorated(*result));
       break;
     }
   }

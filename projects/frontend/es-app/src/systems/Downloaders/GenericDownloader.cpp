@@ -111,7 +111,8 @@ void GenericDownloader::DownloadAndInstall()
         Path path = output / Xml::AsString(fileNode, "path", "");
         FileData game(path, *targetRoot);
         // ...and deserialize metadata into
-        game.Metadata().Deserialize(fileNode, "", output);
+        FileData::AutoGuard locker(game);
+        game.Meta().Deserialize(fileNode, "", output);
         // Lookup real game
         FileData* realGame = targetRoot->LookupGameByFilePath(path.ToString());
         if (realGame == nullptr)
@@ -119,11 +120,11 @@ void GenericDownloader::DownloadAndInstall()
         else
         {
           // Merge data from
-          realGame->Metadata().Merge(game.Metadata());
+          realGame->Meta().Merge(game.Meta());
           // Special process for game name
           String name(realGame->Name());
           if (name.empty() || name == realGame->RomPath().FilenameWithoutExtension())
-            realGame->Metadata().SetName(game.Name());
+            realGame->Meta().SetName(game.Name());
         }
       }
       mCurrentSize++;

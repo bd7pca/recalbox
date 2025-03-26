@@ -37,7 +37,7 @@ void SystemHasher::CheckMissingHashes(SystemData& system)
       {
         if (!mHasher.IsRunning()) return;
         if (game.IsGame())
-          if (game.Metadata().RomCrc32() == 0)
+          if (!game.HasCrc32())
           {
             game.CalculateHash();
             mCount++;
@@ -53,7 +53,7 @@ void SystemHasher::CheckMissingHashes(SystemData& system)
     if (system.Descriptor().HasNetPlayCores())
     {
       DateTime start;
-      system.MasterRoot().ParseAllItems(missingHashes);
+      system.MasterRoot().ParseAllItems(missingHashes, false);
       if (missingHashes.MissingHashesFound())
       { LOG(LogInfo) << "[SystemHasher] Calculated " << missingHashes.HashCount() << " missing hashes of " << system.FullName() << ". Took " << (DateTime() - start).TotalMilliseconds() << "ms."; }
     }

@@ -90,5 +90,5 @@ class HeaderData : public FileData
     //! is alias
     bool mIsAlias = false;
 
-    using FileData::Metadata;
+    using FileData::Meta;
 };

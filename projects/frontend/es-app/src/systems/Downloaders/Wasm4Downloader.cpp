@@ -96,15 +96,18 @@ void Wasm4Downloader::DownloadAndInstall()
     FileData* game = targetRoot->LookupGameByFilePath(kv.first.ToString());
     if (game != nullptr)
     {
-      // Name
-      if (game->Metadata().Name().empty()) game->Metadata().SetName(kv.first.FilenameWithoutExtension());
-      // Image
-      if (game->Metadata().Image().IsEmpty() && props.png >= 0)
-      {
-        Path imageOutput = (output / "media" / "images" / kv.first.Filename()).ChangeExtension(".png");
-        (void)imageOutput.Directory().CreatePath();
-        Files::SaveFile(imageOutput, zip.Content(props.png));
-        game->Metadata().SetImagePath(imageOutput);
+      { // Locked section
+        FileData::AutoGuard locker(*game);
+        // Name
+        if (game->Meta().Name().empty()) game->Meta().SetName(kv.first.FilenameWithoutExtension());
+        // Image
+        if (game->Meta().Image().IsEmpty() && props.png >= 0)
+        {
+          Path imageOutput = (output / "media" / "images" / kv.first.Filename()).ChangeExtension(".png");
+          (void) imageOutput.Directory().CreatePath();
+          Files::SaveFile(imageOutput, zip.Content(props.png));
+          game->Meta().SetImagePath(imageOutput);
+        }
       }
       // Author / Description / Data
       if (props.md >= 0)
@@ -127,12 +130,12 @@ void Wasm4Downloader::DownloadAndInstall()
             if (breakers == 2)
               desc.Append(line.Replace('(', ' ').Remove(").").Remove(')').Remove('[').Remove("# ").Replace(']', ':').Append(String::CRLF));
           }
-        if (game->Metadata().Description().empty() && !desc.empty())
-          game->Metadata().SetDescription(desc);
-        if (game->Metadata().Developer().empty() && !author.empty())
-          game->Metadata().SetDeveloper(author);
-        if (game->Metadata().ReleaseDate().Year() < 2000 && !date.IsZero())
-          game->Metadata().SetReleaseDate(date);
+        { // Locked section
+          FileData::AutoGuard locker(*game);
+          if (game->Meta().Description().empty() && !desc.empty())        game->Meta().SetDescription(desc);
+          if (game->Meta().Developer().empty() && !author.empty())        game->Meta().SetDeveloper(author);
+          if (game->Meta().ReleaseDate().Year() < 2000 && !date.IsZero()) game->Meta().SetReleaseDate(date);
+        }
       }
     }
     else { LOG(LogError) << "[Wasm4Downloader] Game " << kv.first.ToString() << " not found in gamelist!"; }

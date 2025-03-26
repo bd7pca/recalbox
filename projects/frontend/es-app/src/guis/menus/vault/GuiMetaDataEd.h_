@@ -42,7 +42,6 @@ class GuiMetaDataEd : public Gui, public GuiScraperSingleGameRun<bool>::IScrapin
     std::vector<std::shared_ptr<Component>> mEditors;
     std::vector<const MetadataFieldDescriptor*> mMetaDataEditable;
 
-    MetadataDescriptor& mMetaData;
     ISimpleGameListView* mGameListView;
     IMetaDataAction* mActions;
 
