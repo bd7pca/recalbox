@@ -71,7 +71,7 @@ class MenuDataProvider
     //! Get Shaders List
     static SelectorEntry<String>::List GetShadersEntries();
     //! Get shader sets List
-    static SelectorEntry<String>::List& GetShaderPresetsEntries();
+    static SelectorEntry<String>::List& GetShaderSetEntries();
     //! Get Netplay relay server list
     static SelectorEntry<RecalboxConf::Relay>::List& GetMitmEntries();
     //! Get Update type List

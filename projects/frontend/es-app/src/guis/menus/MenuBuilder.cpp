@@ -593,7 +593,7 @@ void MenuBuilder::AddItem(const InheritableContext& context, const ItemDefinitio
     case MenuItemType::RecalboxOverlays: { AddSwitch(context, item, mConf.GetGlobalRecalboxOverlays(), defaultGrayed); break; }
     case MenuItemType::Smooth: { AddSwitch(context, item, mConf.GetGlobalSmooth(), defaultGrayed); break;}
     case MenuItemType::IntegerScale: { AddSwitch(context, item, mConf.GetGlobalIntegerScale(), defaultGrayed); break; }
-    case MenuItemType::ShaderSet: { AddList<String>(context, item, MenuDataProvider::GetShaderPresetsEntries(), mConf.GetGlobalShaderSet(), "none", defaultGrayed); break; }
+    case MenuItemType::ShaderSet: { AddList<String>(context, item, MenuDataProvider::GetShaderSetEntries(), mConf.GetGlobalShaderSet(), "none", defaultGrayed); break; }
     case MenuItemType::AdvancedShaders:{ AddList<String>(context, item, MenuDataProvider::GetShadersEntries(), mConf.GetGlobalShaders(), "", defaultGrayed); break; }
     case MenuItemType::HDMode:{ AddSwitch(context, item, mConf.GetGlobalHDMode(), defaultGrayed); break; }
     case MenuItemType::WideScreen: { AddSwitch(context, item, mConf.GetGlobalWidescreenMode(), defaultGrayed); break; }
@@ -703,8 +703,8 @@ void MenuBuilder::AddItem(const InheritableContext& context, const ItemDefinitio
     case MenuItemType::PerSystemSmooth: { AddSwitch(context, item, mConf.GetSystemSmooth(*Context().System()), defaultGrayed); break; }
     case MenuItemType::PerSystemRewind: { AddSwitch(context, item, mConf.GetSystemRewind(*Context().System()), defaultGrayed); break; }
     case MenuItemType::PerSystemAutoLoadSave: { AddSwitch(context, item, mConf.GetSystemAutoSave(*Context().System()), defaultGrayed); break; }
-    case MenuItemType::PerSystemShaderSet: { AddList(context, item, MenuDataProvider::GetShadersEntries(), mConf.GetSystemShaderSet(*Context().System()), String::Empty, defaultGrayed); break; }
-    case MenuItemType::PerSystemShaders: { AddList(context, item, MenuDataProvider::GetShaderPresetsEntries(), mConf.GetSystemShaders(*Context().System()), String("none"), defaultGrayed); break; }
+    case MenuItemType::PerSystemShaderSet: { AddList(context, item, MenuDataProvider::GetShaderSetEntries(), mConf.GetSystemShaderSet(*Context().System()), String::Empty, defaultGrayed); break; }
+    case MenuItemType::PerSystemShaders: { AddList(context, item, MenuDataProvider::GetShadersEntries(), mConf.GetSystemShaders(*Context().System()), String("none"), defaultGrayed); break; }
     case MenuItemType::BootloaderUpdate: { AddAction(context, item, true, defaultGrayed); break; }
     case MenuItemType::CrtAdapter: { AddList<CrtAdapterType>(context, item, MenuDataProvider::GetDacEntries(), mResolver.HasRRGBD() ? CrtAdapterType::RGBDual : CrtConf::Instance().GetSystemCRT(), CrtAdapterType::None, defaultGrayed); break; }
     case MenuItemType::CrtMenuResolution: { AddList<String>(context, item, MenuDataProvider::GetEsResolutionEntries(), mCrtConf.GetSystemCRTResolution(), "0", defaultGrayed); break; }
