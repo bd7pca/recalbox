@@ -118,8 +118,9 @@ void EmulatorManager::GetEmulatorFromSubfolder(const FileData& game, [[out]] Str
       {
         static HashMap<String, String> folderToEmulatorCore
         {
-          { "mame", "libretro|mame" },
-          { "mame-latest", "libretro|mame" },
+          { "mame", "libretro|mame0258" },
+          { "mame-latest", "libretro|mame0258" },
+          { "mame0274", "libretro|mame0274" },
           { "mame2000", "libretro|mame2000" },
           { "mame 2000", "libretro|mame2000" },
           { "mame2003", "libretro|mame2003" },
@@ -136,6 +137,8 @@ void EmulatorManager::GetEmulatorFromSubfolder(const FileData& game, [[out]] Str
           { "mame 2015", "libretro|mame2015" },
           { "mame2016", "libretro|mame2016" },
           { "mame 2016", "libretro|mame2016" },
+          { "mame0258", "libretro|mame0258" },
+          { "mame 0258", "libretro|mame0258" },
           { "advancemame", "advancemame|advancemame" },
         };
         if (String* result = folderToEmulatorCore.try_get(relative.Item(i).LowerCase()); result != nullptr)

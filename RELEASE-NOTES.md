@@ -68,6 +68,10 @@ as release notes for end user on a Recalbox upgrade.
 - Move Amiga bios automatically into its directory
 - Simplified/improved Virtual Keyboard ergonomy & search window
 - Move retroarch hotkey to F12 & qui key to Escape (use F12+Escape to quit)
+- Libretro-mame
+- Add new core : libretro-mame0274
+  - Support Hiscore
+  - Acces to service mode for rgb jamma
 
 ### Fixes
 - Fix hidden and/or empty being shown after some user operations
@@ -102,6 +106,8 @@ as release notes for end user on a Recalbox upgrade.
 - Bump Kodi plugins
 - Bump libretro-vice
 - Bump libretro-px68k
+- Bump lr-vice
+- Bump lr-mame to 0.274
 
 ## Version 9.2.3-Pulstar
 
