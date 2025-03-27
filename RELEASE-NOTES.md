@@ -25,6 +25,7 @@ as release notes for end user on a Recalbox upgrade.
 - Add RPi5 2GB support
 - Add 64Pi Case support
 - Add RPi500 support
+- Add Argon 40 ArgonOne v3 for RPi5 support
 
 ### News
 - New menus design, better, faster, stronger !
