@@ -48,6 +48,7 @@ as release notes for end user on a Recalbox upgrade.
 - Add new port Openlara (port of Tomb Raider)
 - Add libretro-dice for machines without any type of CPU
 - Add Visual Pinball for rpi5 and X86
+- Add Sega ST-V virtual system
 
 ### Improvements
 - Add gamelist decoration on the right side: regions flags, genre, players, support number & sypport types
