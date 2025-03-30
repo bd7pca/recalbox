@@ -540,8 +540,11 @@ class MetadataDescriptor
     [[nodiscard]] String RotationAsString()    const { return RotationUtils::StringValue(mRotation); }
     [[nodiscard]] String TotalPlayTimeAsString()  const { return String(mTotalPlayTime);                        }
 
-    [[nodiscard]] String AliasOrName(const String& region) const
+    [[nodiscard]] String AliasOrName(const Regions::GameRegions aliasPreferredRegion) const
     {
+
+      String region = aliasPreferredRegion == Regions::GameRegions::Unknown ? "ss" : Regions::SerializeRegion(aliasPreferredRegion);
+
       if (!Aliases().empty())
       {
         for (auto& alias: Aliases().Split(("|")))
@@ -558,9 +561,10 @@ class MetadataDescriptor
     }
 
     [[nodiscard]] String MainAliasOrName() const {
-      if (!Aliases().empty()) {
-        int pos =Aliases().Find("|");
-        String alias = Aliases().SubString(0, pos);
+      String aliases = Aliases();
+      if (!aliases.empty()) {
+        int pos = aliases.Find("|");
+        String alias = aliases.SubString(0, pos);
         return alias.SubString(0, alias.size()-4);
       }
       return Name();

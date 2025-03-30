@@ -5,6 +5,7 @@
 bool FileSorts::sUseDatabaseNames = false;
 bool FileSorts::sUseFileName = false;
 bool FileSorts::sUseTopFavorites = false;
+Regions::GameRegions FileSorts::sAliasPreferredRegion = Regions::GameRegions::Unknown;
 
 void FileSorts::Initialize()
 {
@@ -176,8 +177,8 @@ ImplementSortMethod(compareDevelopper)
 ImplementSortMethod(compareAlias)
 {
   CheckFoldersAndGames(file1, file2)
-  int result = unicodeCompareUppercase(file1.HasOtherVersion() ? file1.Metadata().AliasOrName(file1.GetWantedAliasRegion()).Trim() : file1.Name(),
-                                       file2.HasOtherVersion() ? file2.Metadata().AliasOrName(file2.GetWantedAliasRegion()).Trim() : file2.Name());
+  int result = unicodeCompareUppercase(file1.HasOtherVersion() ? file1.Metadata().AliasOrName(sAliasPreferredRegion).Trim() : file1.Name(),
+                                       file2.HasOtherVersion() ? file2.Metadata().AliasOrName(sAliasPreferredRegion).Trim() : file2.Name());
   if (result != 0) return result;
   return unicodeCompareUppercase(file1.Name(), file2.Name());
 }
@@ -360,11 +361,12 @@ bool FileSorts::IsAscending(FileSorts::Sorts sort)
 }
 
 
-FileSorts::Comparer FileSorts::ComparerFromSort(FileSorts::Sorts sort)
+FileSorts::Comparer FileSorts::ComparerFromSort(FileSorts::Sorts sort, SystemData& mSystem)
 {
   // Lazy initialization
   sUseFileName = RecalboxConf::Instance().GetDisplayByFileName();
   sUseTopFavorites = RecalboxConf::Instance().GetFavoritesFirst();
+  sAliasPreferredRegion = Regions::Clamp(RecalboxConf::Instance().GetSystemAliasPreferredRegion(mSystem));
 
   for(const FileSorts::SortType& sortType : mAllSorts)
     if (sortType.mSort == sort)
