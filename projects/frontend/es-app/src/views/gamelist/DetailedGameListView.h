@@ -20,7 +20,6 @@ class DetailedGameListView : public ISimpleGameListView
                            , private RecalboxConf::ISystemGamelistDecorationNotification
                            , private RecalboxConf::ISystemSortNotification
                            , private RecalboxConf::ISystemRegionFilterNotification
-                           , private RecalboxConf::ISystemAliasPreferredRegionNotification
                            , private RecalboxConf::ISystemFlatFoldersNotification
                            , private RecalboxConf::IShowOnlyLatestVersionNotification
                            , private RecalboxConf::IFavoritesOnlyNotification
@@ -237,8 +236,6 @@ class DetailedGameListView : public ISimpleGameListView
     //! Current sort
     FileSorts::Sorts mSort;
 
-    HashMap<String, FileData::List> mGamesByAlias;
-
     //! Current gamelist decorations
     RecalboxConf::GamelistDecoration mDecorations;
 
@@ -348,6 +345,7 @@ class DetailedGameListView : public ISimpleGameListView
     }
 
     FileData* getEmptyListItem() override { return &mEmptyListItem; }
+    FileData::List getHeaderGames(const String& name);
 
     Array<ThemableComponent*> getFolderComponents();
     Array<ThemableComponent*> getGameComponents(bool includeMainComponents = true);
@@ -384,6 +382,8 @@ class DetailedGameListView : public ISimpleGameListView
      * @param path Path of folder images
      */
     void SetFolderInfo(FolderData* folder, int count, const FolderImagesPath& path);
+
+    void SetHeaderInfo(FileData* header, const FileData::List& games);
 
     /*!
      * @brief Check if the game has P2k
@@ -430,15 +430,6 @@ class DetailedGameListView : public ISimpleGameListView
      * @return HeaderData instance
      */
     HeaderData* GetHeader(const String& name);
-
-    /*!
- * @brief Create or get a named header
- * @param name Header name
- * @param folded Header folded
- * @return HeaderData instance
- */
-
-    HeaderData* GetAliasHeader(const String& name);
 
     /*!
      * @brief Create or get a named header
@@ -574,12 +565,6 @@ class DetailedGameListView : public ISimpleGameListView
     void ConfigurationSystemRegionFilterChanged(const SystemData& system, const Regions::GameRegions& state) final { (void)state; RefreshRequiredIfSelf(system); }
 
     /*
-    * RecalboxConf::SystemAliasPreferredRegion implementation
-    */
-
-    void ConfigurationSystemAliasPreferredRegionChanged(const SystemData& system, const Regions::GameRegions& state) final { (void)state; RefreshRequiredIfSelf(system); }
-
-    /*
      * RecalboxConf::SystemFlatFoldersNotify implementation
      */
 
@@ -650,6 +635,4 @@ class DetailedGameListView : public ISimpleGameListView
      */
 
     void ConfigurationHideNoGamesChanged(const bool& value) final { (void)value; ListRefreshRequired(); }
-
-    bool IsSortByAlias();
 };

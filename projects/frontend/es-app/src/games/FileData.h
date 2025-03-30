@@ -89,9 +89,6 @@ class FileData
     //! Metadata
     MetadataDescriptor mMetadata;
 
-    bool mHasOtherVersions = false;
-    String mWantedAliasRegion = "ss";
-
   public:
     //! Type for mass locking
     typedef HashSet<FolderData*> LockedOnce;
@@ -131,8 +128,6 @@ class FileData
     [[nodiscard]] bool IsFolderOnly() const { return mType == ItemType::Folder; }
     [[nodiscard]] bool IsRoot() const { return mType == ItemType::Root; }
     [[nodiscard]] bool IsTopMostRoot() const { return mType == ItemType::Root && mParent == nullptr; }
-    [[nodiscard]] bool HasOtherVersion() const { return mHasOtherVersions ; }
-    [[nodiscard]] String GetWantedAliasRegion() const { return mWantedAliasRegion ; }
 
     /*
      * Setters
@@ -144,8 +139,6 @@ class FileData
      */
     void SetParent(FolderData* parent) { mParent = parent; }
 
-    void SetHasOtherVersions(bool hasOtherVersions) { mHasOtherVersions = hasOtherVersions; }
-    void SetWantedAliasRegion(String wantedAliasRegion) { mWantedAliasRegion = wantedAliasRegion; }
     /*!
      * Get Thumbnail path if there is one, or Image path.
      * @return file path (may be empty)
