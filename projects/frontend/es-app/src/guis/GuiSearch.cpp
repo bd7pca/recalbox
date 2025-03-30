@@ -373,11 +373,12 @@ void GuiSearch::PopulateGrid(const String& search)
       mText->setValue("");
       ComponentListRow row;
       std::shared_ptr<Component> ed;
+      bool displayByFileName = RecalboxConf::Instance().GetDisplayByFileName();
       for (auto *game : mSearchResults)
       {
         row.Clear();
         String gameName(game->System().Descriptor().IconPrefix());
-        gameName.Append(game->Metadata().Name());
+        gameName.Append(displayByFileName ? game->Metadata().RomFileOnly().FilenameWithoutExtension() : game->Name());
 
         ed = std::make_shared<TextComponent>(mWindow, gameName, mMenuTheme.Text().font,
                                              mMenuTheme.Text().color,
@@ -428,7 +429,8 @@ void GuiSearch::populateGridMeta(int i)
   mResultThumbnail->setImage(mSearchResults[i]->Metadata().Image());
   mResultThumbnail->setResize(mGridMeta->getColWidth(2) * 0.9f, mGridMeta->getRowHeight(1)*0.9f);
   mResultThumbnail->setKeepRatio(true);
-  mResultVideo->setVideo(mSearchResults[i]->Metadata().Video(), 2000, 1);
+  // todo asap fix playing video if video was playing already in gamelistView
+  //mResultVideo->setVideo(mSearchResults[i]->Metadata().Video(), 2000, 1);
   mResultVideo->setResize(mGridMeta->getColWidth(2) * 0.9f, mGridMeta->getRowHeight(1)*0.9f);
   mResultVideo->setKeepRatio(true);
 

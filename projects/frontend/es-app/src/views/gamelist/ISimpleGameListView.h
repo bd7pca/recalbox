@@ -248,15 +248,14 @@ class ISimpleGameListView : public Gui
      */
     void ListRefreshed() { mListRefreshRequired = false; }
 
+    //! Is this the favorite gamelist?
+    bool IsFavoriteSystem() { return mSystem.IsFavorite(); }
+
   private:
     //! Is list moving vertically?
     bool mVerticalMove;
     //! List need list refresh ?
     bool mListRefreshRequired;
-
-    //! Is this the favorite gamelist?
-    bool IsFavoriteSystem() { return mSystem.IsFavorite(); }
-
 
     /*
      * IQuickJump§Tracker implementation

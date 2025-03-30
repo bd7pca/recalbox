@@ -448,7 +448,6 @@ class RecalboxConf: public IniFile, public StaticLifeCycleControler<RecalboxConf
     DefineEmulationStationSystemGetterSetterDeclaration(FlatFolders, bool, Bool, sSystemFlatFolders)
     DefineEmulationStationSystemGetterSetterNumericEnumDeclaration(Sort, FileSorts::Sorts)
     DefineEmulationStationSystemGetterSetterNumericEnumDeclaration(RegionFilter, Regions::GameRegions)
-    DefineEmulationStationSystemGetterSetterNumericEnumDeclaration(AliasPreferredRegion, Regions::GameRegions)
 
     #undef DefineGetterSetter
     #undef DefineListGetterSetter
@@ -477,7 +476,6 @@ class RecalboxConf: public IniFile, public StaticLifeCycleControler<RecalboxConf
     static constexpr const char* sSystemFilterAdult          = "filteradultgames";
     static constexpr const char* sDisplayByFileName          = "displaybyfilename";
     static constexpr const char* sSystemRegionFilter         = "regionfilter";
-    static constexpr const char* sSystemAliasPreferredRegion = "aliaspreferredregion";
     static constexpr const char* sSystemFlatFolders          = "flatfolders";
     static constexpr const char* sSystemSort                 = "sort";
     static constexpr const char* sSystemDemoInclude          = "demo.include";

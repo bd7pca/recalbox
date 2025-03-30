@@ -154,19 +154,25 @@ void ScreenScraperApis::DeserializeGameInformationInner(const rapidjson::Value& 
   if (json.HasMember("familles"))
   {
     String families;
+    HashSet<String> familiesSet;
     for(const auto& famille : json["familles"].GetArray())
     {
       if (famille.HasMember("noms"))
         for (const auto& nom: famille["noms"].GetArray())
           if (nom.HasMember("text"))
           {
-            if (!families.empty())
-              families.Append(" | ");
-            families.Append(nom["text"].GetString());
+            familiesSet.insert(nom["text"].GetString());
           }
-
-      game.mLicences = families;
     }
+
+    for (auto& family : familiesSet)
+    {
+      if (!families.empty())
+        families.Append(" | ");
+      families.Append(family);
+    }
+
+    game.mLicences = families;
   }
 
   if (json.HasMember("synopsis"))
