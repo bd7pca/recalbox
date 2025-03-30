@@ -119,7 +119,7 @@ class ThemeElement
               {
                 int pos = mString.Find(' ');
                 if (pos >= 0)
-                  if (mString.TryAsFloat((int) pos + 1, 0, y))
+                  if (mString.TryAsFloat(pos + 1, 0, y))
                     return { x, y };
               }
               break;
