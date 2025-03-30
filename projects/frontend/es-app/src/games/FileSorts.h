@@ -5,6 +5,7 @@
 #include <systems/arcade/ArcadeTupple.h>
 #include <utils/cplusplus/StaticLifeCycleControler.h>
 #include <utils/cplusplus/INoCopy.h>
+#include "games/classifications/Regions.h"
 
 class FileSorts : public StaticLifeCycleControler<FileSorts>
 {
@@ -72,6 +73,8 @@ class FileSorts : public StaticLifeCycleControler<FileSorts>
     static bool sUseFileName;
     //! Saved flag: sort favorite first
     static bool sUseTopFavorites;
+
+    static Regions::GameRegions sAliasPreferredRegion;
 
     //! Sort record
     struct SortType
@@ -194,7 +197,7 @@ class FileSorts : public StaticLifeCycleControler<FileSorts>
      * @param sort Sort to get method from
      * @return Sort name
      */
-    Comparer ComparerFromSort(Sorts sort);
+    Comparer ComparerFromSort(Sorts sort, SystemData& mSystem);
 
     /*!
      * @brief Get sort compare method for arcade systems

@@ -1095,26 +1095,24 @@ void DetailedGameListView::populateList(const FolderData& folder)
   // loop twice for set HasOtherVersions flag
   // use for sort by alias. if alone sort by name, otherwise sort by alias
   Regions::GameRegions aliasPreferredRegion = Regions::Clamp(RecalboxConf::Instance().GetSystemAliasPreferredRegion(mSystem));
-  String confWantedAliasRegion = aliasPreferredRegion == Regions::GameRegions::Unknown ? "ss" : Regions::SerializeRegion(aliasPreferredRegion);
 
   if (IsSortByAlias())
   {
     mGamesByAlias.clear();
     for (FileData* item: items)
     {
-      const String alias = item->Metadata().AliasOrName(confWantedAliasRegion);
+      const String alias = item->Metadata().AliasOrName(aliasPreferredRegion);
       mGamesByAlias[alias].Add(item);
     }
 
     for (FileData* item: items)
     {
-      const String alias = item->Metadata().AliasOrName(confWantedAliasRegion);
+      const String alias = item->Metadata().AliasOrName(aliasPreferredRegion);
       item->SetHasOtherVersions(mGamesByAlias[alias].Count() > 1);
-      item->SetWantedAliasRegion(confWantedAliasRegion);
     }
   }
 
-  FolderData::Sort(items, sorts.ComparerFromSort(sort), sorts.IsAscending(sort));
+  FolderData::Sort(items, sorts.ComparerFromSort(sort, mSystem), sorts.IsAscending(sort));
 
   // Region filtering?
   Regions::GameRegions currentRegion = Regions::Clamp(RecalboxConf::Instance().GetSystemRegionFilter(mSystem));
@@ -1172,7 +1170,7 @@ void DetailedGameListView::populateList(const FolderData& folder)
     mGamesByAlias.clear();
     for (FileData* item: items)
     {
-      const String alias = item->Metadata().AliasOrName(confWantedAliasRegion);
+      const String alias = item->Metadata().AliasOrName(aliasPreferredRegion);
       mGamesByAlias[alias].Add(item);
     }
   }
@@ -1193,7 +1191,7 @@ void DetailedGameListView::populateList(const FolderData& folder)
     {
       // Header?
       if (item->IsGame())
-        if (HeaderData* header = NeedHeader(previous, item, hasTopFavorites); header != nullptr)
+        if (HeaderData* header = NeedHeader(previous, item, hasTopFavorites, aliasPreferredRegion); header != nullptr)
         {
           mList.add(header->Name(leftIcon), header, GameColor, HeaderColor, headerAlignment);
           lastHeader = header;
@@ -1205,9 +1203,9 @@ void DetailedGameListView::populateList(const FolderData& folder)
     else {
       // Header?
       if (item->IsGame())
-        if (HeaderData* header = NeedHeader(previous, item, hasTopFavorites); header != nullptr)
+        if (HeaderData* header = NeedHeader(previous, item, hasTopFavorites, aliasPreferredRegion); header != nullptr)
         {
-          if (header->IsAlias())
+          if (header->IsAliasHeader())
           {
             if (header->IsFolded())
               mList.add(header->Name(true), header, GameColor, HeaderColor, HorizontalAlignment::Left);
@@ -1220,11 +1218,11 @@ void DetailedGameListView::populateList(const FolderData& folder)
           lastHeader = header;
         }
       // Store
-      if (lastHeader == nullptr || mGamesByAlias[item->Metadata().AliasOrName(confWantedAliasRegion)].Count() < 2)
+      if (lastHeader == nullptr || mGamesByAlias[item->Metadata().AliasOrName(aliasPreferredRegion)].Count() < 2)
         mList.add(GetDisplayName(*item), item, colorIndexOffset + (item->IsFolder() ? FolderColor : GameColor), false);
       else if (lastHeader != nullptr && !lastHeader->IsFolded())
       {
-        if (lastHeader->IsAlias())
+        if (lastHeader->IsAliasHeader())
         {
 
           mList.add("  \u2022 " + GetDisplayName(*item), item,
@@ -1278,6 +1276,7 @@ void DetailedGameListView::setCursorStack(FileData* cursor)
 
 void DetailedGameListView::setCursor(FileData* cursor)
 {
+
   if(!mList.setCursor(cursor, 0))
   {
 
@@ -1285,8 +1284,7 @@ void DetailedGameListView::setCursor(FileData* cursor)
     if (IsSortByAlias())
     {
       Regions::GameRegions aliasPreferredRegion = Regions::Clamp(RecalboxConf::Instance().GetSystemAliasPreferredRegion(mSystem));
-      String confWantedAliasRegion = aliasPreferredRegion == Regions::GameRegions::Unknown ? "ss" : Regions::SerializeRegion(aliasPreferredRegion);
-      GetHeader(cursor->Metadata().AliasOrName(confWantedAliasRegion))->SetFolded(false);
+      GetHeader(cursor->Metadata().AliasOrName(aliasPreferredRegion))->SetFolded(false);
     }
 
     populateList(mSystem.MasterRoot());
@@ -1441,7 +1439,7 @@ void DetailedGameListView::BuildVideoLinks(const ThemeData& theme)
       }
 }
 
-HeaderData* DetailedGameListView::NeedHeader(FileData* previous, FileData* next, bool hasTopFavorites)
+HeaderData* DetailedGameListView::NeedHeader(FileData* previous, FileData* next, bool hasTopFavorites, Regions::GameRegions aliasPreferredRegion)
 {
   // Favorites
   if (hasTopFavorites)
@@ -1589,12 +1587,12 @@ HeaderData* DetailedGameListView::NeedHeader(FileData* previous, FileData* next,
           return GetHeader(_("In alphabetical order"));
       }
 
-      String prevString = previous != nullptr ? previous->Metadata().AliasOrName(previous->GetWantedAliasRegion()).Trim().ToLowerCase() : "\t";
-      String nextString = next->Metadata().AliasOrName(next->GetWantedAliasRegion()).Trim().ToLowerCase();
+      String prevString = previous != nullptr ? previous->Metadata().AliasOrName(aliasPreferredRegion).Trim().ToLowerCase() : "\t";
+      String nextString = next->Metadata().AliasOrName(aliasPreferredRegion).Trim().ToLowerCase();
 
-      if (prevString != nextString && mGamesByAlias[next->Metadata().AliasOrName(next->GetWantedAliasRegion())].Count() > 1)
+      if (prevString != nextString && mGamesByAlias[next->Metadata().AliasOrName(aliasPreferredRegion)].Count() > 1)
       {
-        String alias(next->Metadata().AliasOrName(next->GetWantedAliasRegion()));
+        String alias(next->Metadata().AliasOrName(aliasPreferredRegion));
         if (alias.empty()) alias = _("Unknown alias");
 
         return GetAliasHeader(alias);
@@ -1666,7 +1664,7 @@ HeaderData* DetailedGameListView::GetAliasHeader(const String& name)
   HeaderData** header = mHeaderMap.try_get(name);
   if (header != nullptr) return *header;
 
-  return mHeaderMap[name] = new HeaderData(name, mSystem, true, true);
+  return mHeaderMap[name] = new HeaderData(name, mSystem, true, ItemType::AliasHeader);
 }
 
 HeaderData* DetailedGameListView::GetHeader(const String& name, int data)
