@@ -50,6 +50,7 @@ as release notes for end user on a Recalbox upgrade.
 - Add Sega ST-V virtual system
 - Add automatic bootloader upgrade at startup for RPi4 and RPi5
 - Add Kodi Crunchyroll plugin
+- Add Orange PVR plugin
 
 ### Improvements
 - New original system logos in the Frontend !
