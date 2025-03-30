@@ -8,4 +8,5 @@ enum class ItemType : char
   Root,
   Empty,
   Header,
+  AliasHeader,
 };

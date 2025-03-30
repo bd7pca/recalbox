@@ -921,7 +921,6 @@ void MenuProvider::MenuSingleChanged(ItemSelectorBase<Regions::GameRegions>& ite
   {
     case MenuItemType::ScrapeOptionRegionFavorite: mConf.SetScreenScraperRegion(value).Save(); break;
     case MenuItemType::HighlightRegion: assert(item.Context().HasSystem() && "No system context"); mConf.SetSystemRegionFilter(*item.Context().System(), value).Save(); break;
-    case MenuItemType::AliasRegionPreferred: assert(item.Context().HasSystem() && "No system context"); mConf.SetSystemAliasPreferredRegion(*item.Context().System(), value).Save(); break;
     default:
       mWindow.displayMessage("[MenuProcessor] Unprocessed id " + MenuConverters::ItemToString((MenuItemType)id) + " in MenuSingleChanged<Regions::GameRegions> !");
   }
