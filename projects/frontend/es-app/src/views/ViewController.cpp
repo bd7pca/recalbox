@@ -469,7 +469,7 @@ bool ViewController::CheckBios(const EmulatorData& emulator)
   {
     mCheckFlags |= LaunchCheckFlags::Bios;
     const BiosList& biosList = BiosManager::Instance().SystemBios(mGameToLaunch->System().Name());
-    if (biosList.HasBiosKoFor(emulator.Emulator(), emulator.Core()) != 0)
+    if (biosList.HasBiosKoFor(emulator.Emulator(), emulator.Core()))
     {
       // Build emulator name
       String emulatorString = emulator.Emulator();
@@ -663,7 +663,7 @@ bool ViewController::CheckSoftPatching(const EmulatorData& emulator)
             mGameLinkedData.ConfigurablePatch().SetPatchPath(lastPatchPath);
             break;
           }
-          else if (lastPatchPath.Filename() == "original")
+          if (lastPatchPath.Filename() == "original")
           {
             mGameLinkedData.ConfigurablePatch().SetDisabledSoftPatching(true);
             break;
@@ -1155,11 +1155,12 @@ void ViewController::Run()
       else if (item->IsFolder())
       {
         FolderData* folder = (FolderData*)item;
-        int count = folder->CountAll(false, folder->System().Excludes());
+        int count = folder->CountAll(true, folder->System().Excludes());
 
         class Filter : public IFilter
         {
           private:
+            HashSet<Path> mDups;
             Path mPath[sFoldersMaxGameImageCount];
             int mCount;
 
@@ -1170,7 +1171,11 @@ void ViewController::Run()
             {
               if (mCount < sFoldersMaxGameImageCount)
                 if (file.HasThumbnailOrImage())
-                  mPath[mCount++] = file.ThumbnailOrImagePath();
+                  if (Path p(file.ThumbnailOrImagePath()); !mDups.contains(p))
+                  {
+                    mDups.insert(p);
+                    mPath[mCount++] = p;
+                  }
               return false;
             }
 
