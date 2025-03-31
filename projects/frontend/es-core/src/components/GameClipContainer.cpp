@@ -368,15 +368,6 @@ void GameClipContainer::Render(const Transform4x4f& parentTrans)
     mVideo.Render(parentTrans);
     return;
   }
-  mFavorite.setValue(mGame->Metadata().FavoriteAsString());
-  if(mGame->Metadata().Favorite())
-  {
-    addChild(&mFavoriteIcon);
-  }
-  else
-  {
-    removeChild(&mFavoriteIcon);
-  }
 
   Vector2f videoCenter = mVideo.getCenter();
   //ThemeData theme = mGame->System().Theme();
@@ -427,6 +418,16 @@ void GameClipContainer::setGameInfo(FileData* game)
   mSystem = &mGame->System();
 
   SwitchToTheme(mSystem->Theme(), true, nullptr);
+
+  mFavorite.setValue(mGame->Metadata().FavoriteAsString());
+  if(mGame->Metadata().Favorite())
+  {
+    addChild(&mFavoriteIcon);
+  }
+  else
+  {
+    removeChild(&mFavoriteIcon);
+  }
 
   mSystemName.setValue(mGame->System().FullName());
   mGameName.setValue(mGame->Metadata().Name());
