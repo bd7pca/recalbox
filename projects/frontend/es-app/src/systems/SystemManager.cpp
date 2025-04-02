@@ -70,7 +70,7 @@ void SystemManager::CheckAutoScraping(SystemData& system)
   } autoScraper;
 
   if ((system.IsAutoScrapable()))
-    system.MasterRoot().ParseAllItems(autoScraper);
+    system.MasterRoot().ParseAllItems(autoScraper, true);
 }
 
 void SystemManager::CheckFolderOverriding(SystemData& system)
@@ -138,12 +138,12 @@ void SystemManager::CheckFolderOverriding(SystemData& system)
         if (text.empty()) return;
 
         text = LocalizedText(text);
-        if (text.length() != 0)
+        if (!text.empty())
           game.Metadata().SetVolatileDescription(text);
       }
   } overrider;
 
-  system.MasterRoot().ParseAllItems(overrider);
+  system.MasterRoot().ParseAllItems(overrider, false);
 }
 
 void SystemManager::BuildRegionData(SystemData& system)
@@ -192,7 +192,7 @@ void SystemManager::BuildRegionData(SystemData& system)
       }
   } regionMetadata(system);
 
-  system.MasterRoot().ParseAllItems(regionMetadata);
+  system.MasterRoot().ParseAllItems(regionMetadata, true);
 }
 
 void SystemManager::BuildDynamicMetadata(SystemData& system)
@@ -299,7 +299,7 @@ void SystemManager::BuildDynamicMetadata(SystemData& system)
       }
   } dynamicMetadata;
 
-  system.MasterRoot().ParseAllItems(dynamicMetadata);
+  system.MasterRoot().ParseAllItems(dynamicMetadata, true);
 }
 
 void SystemManager::MakeSystemVisible(SystemData* system)
@@ -745,7 +745,7 @@ void SystemManager::PopulateArcadeManufacturersSystem(SystemData* system)
         for (const RootFolderData* root: regular->MasterRoot().SubRoots())
           if (!root->Virtual())
           {
-            FileData::List list = root->GetFilteredItemsRecursively(&filter, true);
+            FileData::List list = root->GetFilteredItemsRecursively(&filter, true, true);
             allGames.CopyFrom(list);
           }
         // dopplegagner must be build using file only
@@ -770,7 +770,7 @@ void SystemManager::PopulateMetaSystemWithFilter(SystemData* system, IFilter* fi
       for (const RootFolderData* root : regular->MasterRoot().SubRoots())
         if (!root->Virtual())
         {
-          FileData::List list = root->GetFilteredItemsRecursively(filter, true);
+          FileData::List list = root->GetFilteredItemsRecursively(filter, true, true);
           allGames.CopyFrom(list);
         }
       // doppleganger must be built using file only
@@ -1168,9 +1168,6 @@ bool SystemManager::LoadSystems(const DescriptorList& systemList, bool portableS
   mOriginalOrderedSystems = mAllSystems;
   SystemSorting();
 
-  // Finalize arcade loading
-  ArcadeDatabaseManager::Finalize();
-
   // Phase #3
   NotifyLoadingPhase(ISystemLoadingPhase::Phase::Completed);
   ThreadPoolTick(1, 1);
@@ -1426,7 +1423,7 @@ FileData::List SystemManager::SearchTextInGames(FolderData::FastSearchContext co
 
   // Fast search into metadata, collecting index and distances
   { LOG(LogDebug) << "[Search] Start searching for '" << lowercaseText << '\''; }
-  MetadataStringHolder::FoundTextList resultIndexes(1024, 1024);
+  StringHolderTypes::FoundTextList resultIndexes(1024, 1024);
   switch(context)
   {
     case FolderData::FastSearchContext::Name       : MetadataDescriptor::SearchInNames(lowercaseText, resultIndexes, (int)FolderData::FastSearchContext::Name); break;
@@ -1449,7 +1446,7 @@ FileData::List SystemManager::SearchTextInGames(FolderData::FastSearchContext co
   { LOG(LogDebug) << "[Search] Found " << resultIndexes.Count() << " matching file/folders"; }
 
   // Remove dups by index. Higher index are removed so that the lowest distances remain
-  resultIndexes.Sort([](const MetadataStringHolder::IndexAndDistance& a, const MetadataStringHolder::IndexAndDistance& b) -> int { return a.Index - b.Index; });
+  resultIndexes.Sort([](const StringHolderTypes::IndexAndDistance& a, const StringHolderTypes::IndexAndDistance& b) -> int { return a.Index - b.Index; });
   for(int i = resultIndexes.Count() - 1; --i >= 0;)
     if (resultIndexes(i).Index == resultIndexes(i + 1).Index)
     {
@@ -1458,7 +1455,7 @@ FileData::List SystemManager::SearchTextInGames(FolderData::FastSearchContext co
     }
   { LOG(LogDebug) << "[Search] " << resultIndexes.Count() << " remaining matching file/folders after removing duplicates"; }
   // Sort first: Distance
-  resultIndexes.Sort([](const MetadataStringHolder::IndexAndDistance& a, const MetadataStringHolder::IndexAndDistance& b) -> int { return a.Distance - b.Distance; });
+  resultIndexes.Sort([](const StringHolderTypes::IndexAndDistance& a, const StringHolderTypes::IndexAndDistance& b) -> int { return a.Distance - b.Distance; });
 
   // Build searchable system list
   Array<const SystemData*> searchableSystems(mVisibleSystems.Count());
@@ -1477,13 +1474,13 @@ FileData::List SystemManager::SearchTextInGames(FolderData::FastSearchContext co
   // Collect result
   FileData::List results;
   FileData::TopLevelFilter filter = FileData::BuildTopLevelFilter();
-  for(int i = -1; ++i < (int)resultIndexes.Count(); )
+  for(int i = -1; ++i < resultIndexes.Count(); )
   {
-    const MetadataStringHolder::IndexAndDistance& resultIndex = resultIndexes(i);
+    const StringHolderTypes::IndexAndDistance& resultIndex = resultIndexes(i);
     FolderData::FastSearchItemSerie& serie = mFastSearchSeries[resultIndex.Context];
     for(FolderData::FastSearchItem* item = serie.Get(resultIndex.Index); item != nullptr; item = serie.Next(item))
       if (item->Game != nullptr && item->Game->IsDisplayable(filter)) results.Add((FileData*)item->Game);
-    if ((int)results.Count() >= maxglobal) break;
+    if (results.Count() >= maxglobal) break;
   }
   { LOG(LogDebug) << "[Search] Final result: " << results.Count() << " games"; }
 
@@ -1515,7 +1512,7 @@ void SystemManager::SystemSorting()
       mVisibleSystems.Add(system);
 }
 
-void SystemManager::CreateFastSearchCache(const MetadataStringHolder::FoundTextList& resultIndexes, const Array<const SystemData*>& searchableSystems, FolderData::FastSearchContext context)
+void SystemManager::CreateFastSearchCache(const StringHolderTypes::FoundTextList& resultIndexes, const Array<const SystemData*>& searchableSystems, FolderData::FastSearchContext context)
 
 {
   // Calculate searchable system hash

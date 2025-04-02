@@ -395,7 +395,7 @@ class SystemData : private INoCopy
      * @param indexes item indexes resulting from a fast search
      * @param games Resulting game list
      */
-    void LookupGames(FolderData::FastSearchContext context, const MetadataStringHolder::IndexAndDistance& index, FileData::List& games) const;
+    void LookupGames(FolderData::FastSearchContext context, const StringHolderTypes::IndexAndDistance& index, FileData::List& games) const;
 
     /*!
      * @brief Fill in the given Item series with all filedata recursively
