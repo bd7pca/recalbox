@@ -128,13 +128,6 @@ dolphinHKeys   = dolphinConfig + '/Hotkeys.ini'
 dolphinGFX     = dolphinConfig + '/GFX.ini'
 dolphinSYSCONF = dolphinData + '/Wii/shared2/sys/SYSCONF'
 
-ppssppConf = CONF + '/ppsspp/PSP/SYSTEM'
-ppssppControlsIni = ppssppConf + '/controls.ini'
-ppssppControls = CONF + '/ppsspp/gamecontrollerdb.txt'
-ppssppControlsInit = HOME_INIT + 'configs/ppsspp/PSP/SYSTEM/controls.ini'
-ppssppConfig = ppssppConf + '/ppsspp.ini'
-ppssppSaves = SAVES + '/psp'
-
 dosboxCustom = CONF + '/dosbox'
 dosboxConfig = dosboxCustom + '/dosbox.conf'
 

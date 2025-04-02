@@ -36,7 +36,6 @@ as release notes for end user on a Recalbox upgrade.
 - Add Dolphin standalone for rpi4 and rpi5
 - Add guncon2 support for CRT tvs
 - Add libretro-b2 for BBC Micro system
-- Add 64Pi Case support
 - Add mednafen for ST-V system
 - Add Plex plugin for Kodi
 - Fix highscore for lr-mame and add access to dip switch for RGB JAMMA
@@ -52,7 +51,7 @@ as release notes for end user on a Recalbox upgrade.
 - Add sort by playing time & sort by regions
 - Remove overscan option in frontend
 - Add automatic multitap support on snes
-- User data in gamelists are noow saved separately, allowing to:
+- User data in gamelists are now saved separately, allowing to:
   - use external scraper w/o loosing your favorites, emulators configurations, etc.
   - add preinstalled game in favorite list or even hide them individually
 - Add support of WiiWares games
@@ -74,10 +73,14 @@ as release notes for end user on a Recalbox upgrade.
 - Libretro-mame
 - Add new core : libretro-mame0274
   - Support Hiscore
-  - Acces to service mode for rgb jamma
+  - Access to service mode for rgb jamma
 - Improve bluetooth, automatic reconnection of sound and game controllers on reboot
 - Add medium preset for overclocking for rpi5 (2600 Mhz)
 - Set flycastnext core as default core for dreamcast, naomi, atomis on RPi5
+- Added emulator options in frontend for systems:
+  - PSP (PPSSPP)
+  - Gamecube/Wii (Dolphin)
+  - Xbox (Xemu)
 
 ### Fixes
 - Fix hidden and/or empty being shown after some user operations
@@ -117,6 +120,7 @@ as release notes for end user on a Recalbox upgrade.
 - Bump lr-parallel-n64
 - Bump lr-pcsx-rearmed
 - Bump lr-sameboy (move to official repo)
+- Bump hypseus-singe
 
 ## Version 9.2.3-Pulstar
 
