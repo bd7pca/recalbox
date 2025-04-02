@@ -1181,7 +1181,7 @@ void ViewController::Run()
 
             Path& GetPath(int index) { return mPath[index]; }
         } filter;
-        folder->CountFilteredItemsRecursively(&filter, false);
+        folder->CountFilteredItemsRecursively(&filter, false, true);
 
         // Store results
         mLocker.Lock();

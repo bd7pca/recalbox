@@ -57,7 +57,7 @@ void SystemHasher::CheckMissingHashes(SystemData& system)
     {
       DateTime start;
       mHashLocker.Lock();
-      system.MasterRoot().ParseAllItems(missingHashes);
+      system.MasterRoot().ParseAllItems(missingHashes, false);
       mHashLocker.UnLock();
       if (missingHashes.MissingHashesFound())
       { LOG(LogInfo) << "[SystemHasher] Calculated " << missingHashes.HashCount() << " missing hashes of " << system.FullName() << ". Took " << (DateTime() - start).TotalMilliseconds() << "ms."; }

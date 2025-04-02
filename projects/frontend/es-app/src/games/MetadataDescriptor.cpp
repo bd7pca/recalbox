@@ -6,16 +6,16 @@
 const String MetadataDescriptor::GameNodeIdentifier("game");
 const String MetadataDescriptor::FolderNodeIdentifier("folder");
 
-MetadataStringHolder MetadataDescriptor::sNameHolder(1 << 20, 128 << 10);
-MetadataStringHolder MetadataDescriptor::sDescriptionHolder(1 << 20, 128 << 10);
-MetadataStringHolder MetadataDescriptor::sDeveloperHolder(64 << 10, 32 << 10);
-MetadataStringHolder MetadataDescriptor::sPublisherHolder(64 << 10, 32 << 10);
-MetadataStringHolder MetadataDescriptor::sGenreHolder(64 << 10, 32 << 10);
-MetadataStringHolder MetadataDescriptor::sEmulatorHolder(2 << 10, 1 << 10);
-MetadataStringHolder MetadataDescriptor::sCoreHolder(2 << 10, 1 << 10);
-MetadataStringHolder MetadataDescriptor::sRatioHolder(1 << 10, 1 << 10);
-MetadataStringHolder MetadataDescriptor::sPathHolder(64 << 10, 32 << 10);
-MetadataStringHolder MetadataDescriptor::sFileHolder(128 << 10, 32 << 10);
+MetadataStringHolder<16> MetadataDescriptor::sNameHolder(1 << 20, 128 << 10);
+MetadataStringHolder<16> MetadataDescriptor::sDescriptionHolder(1 << 20, 128 << 10);
+MetadataStringHolder<12> MetadataDescriptor::sDeveloperHolder(64 << 10, 32 << 10);
+MetadataStringHolder<12> MetadataDescriptor::sPublisherHolder(64 << 10, 32 << 10);
+MetadataStringHolder<12> MetadataDescriptor::sGenreHolder(64 << 10, 32 << 10);
+MetadataStringHolder<8>  MetadataDescriptor::sEmulatorHolder(2 << 10, 1 << 10);
+MetadataStringHolder<8>  MetadataDescriptor::sCoreHolder(2 << 10, 1 << 10);
+MetadataStringHolder<8>  MetadataDescriptor::sRatioHolder(1 << 10, 1 << 10);
+MetadataStringHolder<12> MetadataDescriptor::sPathHolder(64 << 10, 32 << 10);
+MetadataStringHolder<16> MetadataDescriptor::sFileHolder(128 << 10, 32 << 10);
 
 #ifdef _METADATA_STATS_
 int MetadataDescriptor::LivingClasses = 0;
@@ -406,20 +406,6 @@ void MetadataDescriptor::Merge(const MetadataDescriptor& sourceMetadata)
   }
 }
 
-void MetadataDescriptor::InitializeHolders()
-{
-  sNameHolder.Initialize();
-  sDescriptionHolder.Initialize();
-  sPublisherHolder.Initialize();
-  sDeveloperHolder.Initialize();
-  sGenreHolder.Initialize();
-  sRatioHolder.Initialize();
-  sCoreHolder.Initialize();
-  sEmulatorHolder.Initialize();
-  sPathHolder.Initialize();
-  sFileHolder.Initialize();
-}
-
 void MetadataDescriptor::CleanupHolders()
 {
   LOG(LogDebug) << "[MetadataDescriptor] Name storage: "        << sNameHolder.StorageSize()          << " - object count: " << sNameHolder.ObjectCount()       ;
@@ -432,16 +418,25 @@ void MetadataDescriptor::CleanupHolders()
   LOG(LogDebug) << "[MetadataDescriptor] Emulator storage: "    << sEmulatorHolder.StorageSize()      << " - object count: " << sEmulatorHolder.ObjectCount()   ;
   LOG(LogDebug) << "[MetadataDescriptor] Path storage: "        << sPathHolder.StorageSize()          << " - object count: " << sPathHolder.ObjectCount()       ;
   LOG(LogDebug) << "[MetadataDescriptor] File storage: "        << sFileHolder.StorageSize()          << " - object count: " << sFileHolder.ObjectCount()       ;
-
-  sNameHolder.Finalize();
-  sDescriptionHolder.Finalize();
-  sPublisherHolder.Finalize();
-  sDeveloperHolder.Finalize();
-  sGenreHolder.Finalize();
-  sRatioHolder.Finalize();
-  sCoreHolder.Finalize();
-  sEmulatorHolder.Finalize();
-  sPathHolder.Finalize();
-  sFileHolder.Finalize();
+  LOG(LogDebug) << "[MetadataDescriptor] Total storage: "       << (sNameHolder.StorageSize() +
+                                                                    sDescriptionHolder.StorageSize() +
+                                                                    sPublisherHolder.StorageSize() +
+                                                                    sDeveloperHolder.StorageSize() +
+                                                                    sGenreHolder.StorageSize() +
+                                                                    sRatioHolder.StorageSize() +
+                                                                    sCoreHolder.StorageSize() +
+                                                                    sEmulatorHolder.StorageSize() +
+                                                                    sPathHolder.StorageSize() +
+                                                                    sFileHolder.StorageSize());
+  LOG(LogDebug) << "[MetadataDescriptor] Total objects: "       << (sNameHolder.ObjectCount() +
+                                                                    sDescriptionHolder.ObjectCount() +
+                                                                    sPublisherHolder.ObjectCount() +
+                                                                    sDeveloperHolder.ObjectCount() +
+                                                                    sGenreHolder.ObjectCount() +
+                                                                    sRatioHolder.ObjectCount() +
+                                                                    sCoreHolder.ObjectCount() +
+                                                                    sEmulatorHolder.ObjectCount() +
+                                                                    sPathHolder.ObjectCount() +
+                                                                    sFileHolder.ObjectCount());
 }
 

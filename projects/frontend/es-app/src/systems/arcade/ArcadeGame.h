@@ -195,9 +195,6 @@ class ArcadeGame
       return Status::Unknown;
     }
 
-    //! Finalize the Name Holder once all database have been loaded
-    static void Finalize() { sNameHolder.Finalize(); }
-
   private:
     const FileData*           mGame;          //!< Game reference - cannot be null
     const FileData*           mParent;        //!< Parent reference or null
@@ -211,5 +208,5 @@ class ArcadeGame
     unsigned short            mHeight;
 
     //! Arcade name string holder
-    static MetadataStringHolder sNameHolder;
+    static MetadataStringHolder<16> sNameHolder;
 } __attribute__((packed));

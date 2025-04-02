@@ -33,60 +33,60 @@ class MetadataDescriptor
     static const String FolderNodeIdentifier;
 
     //! Game name string holder
-    static MetadataStringHolder sNameHolder;
+    static MetadataStringHolder<16> sNameHolder;
     //! Description string holder
-    static MetadataStringHolder sDescriptionHolder;
+    static MetadataStringHolder<16> sDescriptionHolder;
     //! Developer string holder
-    static MetadataStringHolder sDeveloperHolder;
+    static MetadataStringHolder<12> sDeveloperHolder;
     //! Publisher string holder
-    static MetadataStringHolder sPublisherHolder;
+    static MetadataStringHolder<12> sPublisherHolder;
     //! Publisher string holder
-    static MetadataStringHolder sGenreHolder;
+    static MetadataStringHolder<12> sGenreHolder;
     //! Publisher string holder
-    static MetadataStringHolder sEmulatorHolder;
+    static MetadataStringHolder<8> sEmulatorHolder;
     //! Publisher string holder
-    static MetadataStringHolder sCoreHolder;
+    static MetadataStringHolder<8> sCoreHolder;
     //! Publisher string holder
-    static MetadataStringHolder sRatioHolder;
+    static MetadataStringHolder<8> sRatioHolder;
     //! Path string holder
-    static MetadataStringHolder sPathHolder;
+    static MetadataStringHolder<12> sPathHolder;
     //! File string holder
-    static MetadataStringHolder sFileHolder;
+    static MetadataStringHolder<16> sFileHolder;
 
     // Please keep field ordered by type size to reduce alignment padding
     // 32 bits
     unsigned int                  mTimeStamp;      //!< Scraping timestamp
-    MetadataStringHolder::Index32 mRomFile;        //!< Rom file
-    MetadataStringHolder::Index32 mName;           //!< Name as simple string
-    MetadataStringHolder::Index32 mAliases;        //!< Aliasess
-    MetadataStringHolder::Index32 mLicences;       //!< Licences,
-    MetadataStringHolder::Index32 mDescription;    //!< Description, multiline text
-    MetadataStringHolder::Index32 mImageFile;      //!< Image file
-    MetadataStringHolder::Index32 mThumbnailFile;  //!< Thumbnail file
-    MetadataStringHolder::Index32 mVideoFile;      //!< Video file
+    StringHolderTypes::Index32    mRomFile;        //!< Rom file
+    StringHolderTypes::Index32    mName;           //!< Name as simple string
+    StringHolderTypes::Index32    mAliases;        //!< Aliasess
+    StringHolderTypes::Index32    mLicences;       //!< Licences,
+    StringHolderTypes::Index32    mDescription;    //!< Description, multiline text
+    StringHolderTypes::Index32    mImageFile;      //!< Image file
+    StringHolderTypes::Index32    mThumbnailFile;  //!< Thumbnail file
+    StringHolderTypes::Index32    mVideoFile;      //!< Video file
     float                         mRating;         //!< Rating from 0.0 to 1.0
     unsigned int                  mReleaseDate;    //!< Release data (epoch)
     unsigned int                  mLastPlayed;     //!< Last time played (epoch)
-    MetadataStringHolder::Index32 mGenre;          //!< Genres, comma separated
-    MetadataStringHolder::Index32 mDeveloper;      //!< Developer name index
-    MetadataStringHolder::Index32 mPublisher;      //!< Publisher name index
+    StringHolderTypes::Index32    mGenre;          //!< Genres, comma separated
+    StringHolderTypes::Index32    mDeveloper;      //!< Developer name index
+    StringHolderTypes::Index32    mPublisher;      //!< Publisher name index
     int                           mPlayers;        //!< Players range: LSW:from - MSW:to (allow sorting by max players)
     int                           mRomCrc32;       //!< Rom Crc32
     Regions::RegionPack           mRegion;         //!< Rom/Game Region
     int                           mTotalPlayTime;  //<! Game tota play time
     // 16 bits
-    MetadataStringHolder::Index16 mRomPath;        //!< Rom path
-    MetadataStringHolder::Index16 mImagePath;      //!< Image path
-    MetadataStringHolder::Index16 mThumbnailPath;  //!< Thumbnail path
-    MetadataStringHolder::Index16 mVideoPath;      //!< Video path
-    MetadataStringHolder::Index16 mEmulator;       //!< Specific emulator
-    MetadataStringHolder::Index16 mCore;           //!< Specific core
-    MetadataStringHolder::Index16 mLastPatchPath;  //!< Last patch path
-    MetadataStringHolder::Index16 mLastPatchFile;  //!< Last patch file
+    StringHolderTypes::Index16    mRomPath;        //!< Rom path
+    StringHolderTypes::Index16    mImagePath;      //!< Image path
+    StringHolderTypes::Index16    mThumbnailPath;  //!< Thumbnail path
+    StringHolderTypes::Index16    mVideoPath;      //!< Video path
+    StringHolderTypes::Index16    mEmulator;       //!< Specific emulator
+    StringHolderTypes::Index16    mCore;           //!< Specific core
+    StringHolderTypes::Index16    mLastPatchPath;  //!< Last patch path
+    StringHolderTypes::Index16    mLastPatchFile;  //!< Last patch file
     short                         mPlayCount;      //!< Play counter
     GameGenres                    mGenreId;        //!< Normalized Genre
     // 8 bits
-    MetadataStringHolder::Index8  mRatio;          //!< Specific screen ratio
+    StringHolderTypes::Index8     mRatio;          //!< Specific screen ratio
     // bit groups
     int                           mSupportIndex:5; //!< Support number (disk, tape, ...)
     int                           mSupportTotal:5; //!< Total Supports
@@ -188,11 +188,6 @@ class MetadataDescriptor
      * @brief Cleanup temporary data
      */
     static void CleanupHolders();
-
-    /*!
-     * @brief Initialize Holder, starting with no data at all
-     */
-    static void InitializeHolders();
 
     /*!
      * Default constructor
@@ -552,6 +547,23 @@ class MetadataDescriptor
     [[nodiscard]] String TotalPlayTimeAsString()  const { return String(mTotalPlayTime);                        }
     [[nodiscard]] String LightgunLuminosityAsString()  const { return String(mLightgunLuminosity);                        }
 
+    [[nodiscard]] String AliasOrName(const String& region) const
+    {
+      if (!Aliases().empty())
+      {
+        for (auto& alias: Aliases().Split(("|")))
+        {
+          String search = "(";
+          search.Append(region).Append(")");
+
+          if (alias.Contains(search))
+            return alias.SubString(0, alias.Count() - 4);
+        }
+    }
+
+      return MainAliasOrName();
+    }
+
     [[nodiscard]] String MainAliasOrName() const {
       String aliases = Aliases();
       if (!aliases.empty()) {
@@ -686,7 +698,7 @@ class MetadataDescriptor
     [[nodiscard]] bool IsDefaultLicences()        const { return Default().mLicences == mLicences;       }
     [[nodiscard]] bool IsDefaultEmulator()        const { return Default().mEmulator == mEmulator;       }
     [[nodiscard]] bool IsDefaultCore()            const { return Default().mCore == mCore;               }
-    [[nodiscard]] bool IsDefaultRatio()           const { return Default().mRatio == mRatio;           }
+    [[nodiscard]] bool IsDefaultRatio()           const { return Default().mRatio == mRatio;             }
     [[nodiscard]] bool IsDefaultDescription()     const { return Default().mDescription == mDescription; }
     [[nodiscard]] bool IsDefaultImage()           const { return Default().mImageFile == mImageFile && Default().mImagePath == mImagePath; }
     [[nodiscard]] bool IsDefaultThumbnail()       const { return Default().mThumbnailFile == mThumbnailFile && Default().mThumbnailPath == mThumbnailPath; }
@@ -741,13 +753,13 @@ class MetadataDescriptor
      * Index accessors
      */
 
-    [[nodiscard]] MetadataStringHolder::Index32 FileIndex() const { return mRomFile; }
-    [[nodiscard]] MetadataStringHolder::Index32 NameIndex() const { return mName; }
-    [[nodiscard]] MetadataStringHolder::Index32 AliasesIndex() const { return mAliases; }
-    [[nodiscard]] MetadataStringHolder::Index32 LicencesIndex() const { return mLicences; }
-    [[nodiscard]] MetadataStringHolder::Index32 DescriptionIndex() const { return mDescription; }
-    [[nodiscard]] MetadataStringHolder::Index32 DeveloperIndex() const { return mDeveloper; }
-    [[nodiscard]] MetadataStringHolder::Index32 PublisherIndex() const { return mPublisher; }
+    [[nodiscard]] StringHolderTypes::Index32 FileIndex() const { return mRomFile; }
+    [[nodiscard]] StringHolderTypes::Index32 NameIndex() const { return mName; }
+    [[nodiscard]] StringHolderTypes::Index32 AliasesIndex() const { return mAliases; }
+    [[nodiscard]] StringHolderTypes::Index32 LicencesIndex() const { return mLicences; }
+    [[nodiscard]] StringHolderTypes::Index32 DescriptionIndex() const { return mDescription; }
+    [[nodiscard]] StringHolderTypes::Index32 DeveloperIndex() const { return mDeveloper; }
+    [[nodiscard]] StringHolderTypes::Index32 PublisherIndex() const { return mPublisher; }
 
     static int FileIndexCount() { return sFileHolder.ObjectCount(); }
     static int NameIndexCount() { return sNameHolder.ObjectCount(); }
@@ -759,46 +771,46 @@ class MetadataDescriptor
      * Search
      */
 
-    [[nodiscard]] bool IsMatchingFileIndex(MetadataStringHolder::Index32 index) const { return mRomFile == index; }
-    [[nodiscard]] bool IsMatchingNameIndex(MetadataStringHolder::Index32 index) const { return mName == index; }
-    [[nodiscard]] bool IsMatchingDescriptionIndex(MetadataStringHolder::Index32 index) const { return mDescription == index; }
-    [[nodiscard]] bool IsMatchingDeveloperIndex(MetadataStringHolder::Index32 index) const { return mDeveloper == index; }
-    [[nodiscard]] bool IsMatchingPublisherIndex(MetadataStringHolder::Index32 index) const { return mPublisher == index; }
+    [[nodiscard]] bool IsMatchingFileIndex(StringHolderTypes::Index32 index) const { return mRomFile == index; }
+    [[nodiscard]] bool IsMatchingNameIndex(StringHolderTypes::Index32 index) const { return mName == index; }
+    [[nodiscard]] bool IsMatchingDescriptionIndex(StringHolderTypes::Index32 index) const { return mDescription == index; }
+    [[nodiscard]] bool IsMatchingDeveloperIndex(StringHolderTypes::Index32 index) const { return mDeveloper == index; }
+    [[nodiscard]] bool IsMatchingPublisherIndex(StringHolderTypes::Index32 index) const { return mPublisher == index; }
 
     /*!
      * @brief Search text in game names
      * @param originaltext Text to search for
      * @param output Result container
      */
-    static void SearchInNames(const String& originaltext, MetadataStringHolder::FoundTextList& output, int context) { return sNameHolder.FindText(originaltext, output, context); }
+    static void SearchInNames(const String& originaltext, StringHolderTypes::FoundTextList& output, int context) { sNameHolder.FindText(originaltext, output, context); }
 
     /*!
      * @brief Search text in descriptions
      * @param originaltext Text to search for
      * @param output Result container
      */
-    static void SearchInDescription(const String& originaltext, MetadataStringHolder::FoundTextList& output, int context) { return sDescriptionHolder.FindText(originaltext, output, context); }
+    static void SearchInDescription(const String& originaltext, StringHolderTypes::FoundTextList& output, int context) { sDescriptionHolder.FindText(originaltext, output, context); }
 
     /*!
      * @brief Search text in developer names
      * @param originaltext Text to search for
      * @param output Result container
      */
-    static void SearchInDeveloper(const String& originaltext, MetadataStringHolder::FoundTextList& output, int context) { return sDeveloperHolder.FindText(originaltext, output, context); }
+    static void SearchInDeveloper(const String& originaltext, StringHolderTypes::FoundTextList& output, int context) { sDeveloperHolder.FindText(originaltext, output, context); }
 
     /*!
      * @brief Search text in publisher names
      * @param originaltext Text to search for
      * @param output Result container
      */
-    static void SearchInPublisher(const String& originaltext, MetadataStringHolder::FoundTextList& output, int context) { return sPublisherHolder.FindText(originaltext, output, context); }
+    static void SearchInPublisher(const String& originaltext, StringHolderTypes::FoundTextList& output, int context) { sPublisherHolder.FindText(originaltext, output, context); }
 
     /*!
      * @brief Search text in file names
      * @param originaltext Text to search for
      * @param output Result container
      */
-    static void SearchInPath(const String& originaltext, MetadataStringHolder::FoundTextList& output, int context) { return sFileHolder.FindText(originaltext, output, context); }
+    static void SearchInPath(const String& originaltext, StringHolderTypes::FoundTextList& output, int context) { sFileHolder.FindText(originaltext, output, context); }
 
     /*
      * Part comparers
