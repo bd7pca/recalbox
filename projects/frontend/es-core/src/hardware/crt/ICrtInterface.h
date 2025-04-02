@@ -118,14 +118,26 @@ class ICrtInterface
     virtual HorizontalFrequency GetHorizontalFrequency() const = 0;
 
     /*!
-     * @brief Check if the adapter has forced 50hs support
+     * @brief Check if the adapter has forced 50hz support
      * @return True if the adapter support forcing 50hz mode, false otherwise
      */
-    virtual bool HasForced50hzSupport() const = 0;
+    virtual bool HasForced50hzSupport() const { return false; }
+
+    /*!
+     * @brief Check if the adapter has forced 31khz support
+     * @return True if the adapter support forcing 31khz mode, false otherwise
+     */
+    virtual bool HasForced31khzSupport() const { return false; }
+
+    /*!
+     * @brief Check if the adapter has forced composite support
+     * @return True if the adapter support forcing composite mode, false otherwise
+     */
+    virtual bool HasForcedCompositeSupport() const { return false; }
 
     /*!
      * @brief Check if the adapter force 50hz mode
-     * @return True if the adapter force 50hz mode, otherwize automatic mode
+     * @return True if the adapter force 50hz mode, otherwise automatic mode
      */
     virtual bool MustForce50Hz() const = 0;
 

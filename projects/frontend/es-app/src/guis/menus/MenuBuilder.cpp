@@ -725,19 +725,19 @@ void MenuBuilder::AddItem(const InheritableContext& context, const ItemDefinitio
     case MenuItemType::CrtForce50hz:
     {
         String result(Board::Instance().CrtBoard().MustForce50Hz() ? _("ON") : _("OFF"));
-        if (Board::Instance().CrtBoard().HasForced50hzSupport()) AddText(context,item, result);
+        if (Board::Instance().CrtBoard().HasForced50hzSupport()) AddText(context, item, result);
         break;
     }
     case MenuItemType::CrtForce31kHz:
     {
       String result(Board::Instance().CrtBoard().MustForce31kHz() ? _("ON") : _("OFF"));
-      if (Board::Instance().CrtBoard().HasForced50hzSupport()) AddText(context,item, result);
+      if (Board::Instance().CrtBoard().HasForced31khzSupport()) AddText(context, item, result);
       break;
     }
     case MenuItemType::CrtForceComposite:
     {
-      String result(Board::Instance().CrtBoard().MustForce31kHz() ? _("ON") : _("OFF"));
-      if (Board::Instance().CrtBoard().HasForced50hzSupport()) AddText(context,item, result);
+      String result(Board::Instance().CrtBoard().MustForceComposite() ? _("ON") : _("OFF"));
+      if (Board::Instance().CrtBoard().HasForcedCompositeSupport()) AddText(context, item, result);
       break;
     }
     case MenuItemType::CrtHDMIPriority: { AddSwitch(context, item, mCrtConf.GetSystemCRTForceHDMI(), defaultGrayed); break; }
