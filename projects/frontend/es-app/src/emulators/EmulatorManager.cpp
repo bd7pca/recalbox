@@ -120,7 +120,7 @@ void EmulatorManager::GetEmulatorFromSubfolder(const FileData& game, [[out]] Str
         {
           { "mame", "libretro|mame0258" },
           { "mame-latest", "libretro|mame0258" },
-          { "mame0274", "libretro|mame0274" },
+          { "mame0277", "libretro|mame0277" },
           { "mame2000", "libretro|mame2000" },
           { "mame 2000", "libretro|mame2000" },
           { "mame2003", "libretro|mame2003" },
