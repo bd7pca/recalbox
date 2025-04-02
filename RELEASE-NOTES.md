@@ -79,6 +79,7 @@ as release notes for end user on a Recalbox upgrade.
   - Support Hiscore
   - Acces to service mode for rgb jamma
 - Improve bluetooth, automatic reconnection of sound and game controllers on reboot
+- Add medium preset for overclocking for rpi5 (2600 Mhz)
 
 ### Fixes
 - Fix hidden and/or empty being shown after some user operations
