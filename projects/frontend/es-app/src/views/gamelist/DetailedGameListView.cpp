@@ -388,6 +388,7 @@ void DetailedGameListView::DoUpdateGameInformation(bool update)
   else
   {
     const bool isFolder = file->IsFolder();
+    const bool isHeader = file->IsHeader();
     const bool hasImage = !file->Metadata().Image().IsEmpty();
 
     if (hasImage && isFolder)
@@ -401,13 +402,14 @@ void DetailedGameListView::DoUpdateGameInformation(bool update)
     }
     else
     {
-       if (isFolder)
+       if (isFolder || isHeader)
        {
-         setRegions(nullptr); // No region for folders
+         setRegions(nullptr); // No region for folder
          MoveToFadeIn(getFolderComponents());
          MoveToFadeOut(getGameComponents());
 
-         if (file != mLastCursorItem) ViewController::Instance().FetchSlowDataFor(file);
+         if (file != mLastCursorItem)
+           SetHeaderInfo(file, getHeaderGames(file->Name()));
        }
        else
        {
@@ -427,12 +429,41 @@ void DetailedGameListView::DoUpdateGameInformation(bool update)
   {
     if (file->IsGame())
       ViewController::Instance().FetchSlowDataFor(file);
-    else if (file->IsFolder()) // Kill video on multi-thumbnail folder
+    else if (file->IsFolder() || file->IsHeader()) // Kill video on multi-thumbnail folder
       mVideo.setVideo(Path::Empty);
   }
 
   // Update last procesed item
   mLastCursorItem = file;
+}
+
+FileData::List DetailedGameListView::getHeaderGames(const String& name)
+{
+  FileData::List children;
+
+  if (IsSortByAlias())
+  {
+    for (auto& fileData : mGamesByAlias.get_or_return_default(name))
+      children.Add(fileData);
+
+    return children;
+
+  }
+
+  String lastHeader;
+  for (auto& fileData : mList.getObjectsArray())
+  {
+    if (fileData->IsHeader())
+    {
+      lastHeader = fileData->Name();
+      continue;
+    }
+
+    if (lastHeader == name)
+      children.Add(fileData);
+  }
+
+  return children;
 }
 
 Array<ThemableComponent*> DetailedGameListView::getFolderComponents()
@@ -479,6 +510,31 @@ void DetailedGameListView::SetFolderInfo(FolderData* folder, int count, const Fo
 
   for (int i = sFoldersMaxGameImageCount; --i >= 0;)
     mFolderContent[i]->setImage(path[i]);
+}
+
+void DetailedGameListView::SetHeaderInfo(FileData* header, FileData::List games)
+{
+  String gameCount(_N("%i GAME AVAILABLE", "%i GAMES AVAILABLE", games.Count()));
+  gameCount.Replace("%i", String(games.Count()));
+  mFolderName.setText(header->Name() + " - " + gameCount);
+
+  // remove duplicate imag
+  HashSet<Path> images;
+  for (auto& game : games) {
+    if (!game->Metadata().Image().IsEmpty())
+      images.insert(game->ThumbnailOrImagePath());
+  }
+
+  for (int i = sFoldersMaxGameImageCount; --i >= 0;)
+    mFolderContent[i]->setImage(nullptr);
+
+  int i = 0;
+  for (auto& path : images) {
+    if (i == sFoldersMaxGameImageCount)
+      return;
+    mFolderContent[i]->setImage(path);
+    i++;
+  }
 }
 
 void DetailedGameListView::SetImageFading(FileData* game, bool videoStillRunning)

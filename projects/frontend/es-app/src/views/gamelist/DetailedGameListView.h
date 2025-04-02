@@ -342,6 +342,7 @@ class DetailedGameListView : public ISimpleGameListView
     }
 
     FileData* getEmptyListItem() override { return &mEmptyListItem; }
+    FileData::List getHeaderGames(const String& name);
 
     Array<ThemableComponent*> getFolderComponents();
     Array<ThemableComponent*> getGameComponents(bool includeMainComponents = true);
@@ -378,6 +379,8 @@ class DetailedGameListView : public ISimpleGameListView
      * @param path Path of folder images
      */
     void SetFolderInfo(FolderData* folder, int count, const FolderImagesPath& path);
+
+    void SetHeaderInfo(FileData* header, FileData::List games);
 
     /*!
      * @brief Check if the game has P2k
