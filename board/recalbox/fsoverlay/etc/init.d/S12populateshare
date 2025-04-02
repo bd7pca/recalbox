@@ -45,7 +45,7 @@ for DIR in cheats \
            system/configs/recalbox \
            system/logs \
            system/upgrade \
-	   saves/mame/mame0274 \
+	   saves/mame/mame0277 \
 	   saves/mame/mame0258
 do
     if test ! -e "$OUT""/""$DIR"
