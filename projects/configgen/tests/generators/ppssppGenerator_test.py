@@ -15,10 +15,9 @@ from tests.generators.FakeArguments import Arguments
 
 @pytest.fixture
 def emulator():
-    ppssppGenerator.recalboxFiles.ppssppControls = 'tests/tmp/ppsspp-gamecontrollerdb.cfg'
-    ppssppConfig.recalboxFiles.ppssppConfig = 'tests/tmp/ppsspp.ini'
-    ppssppControllers.recalboxFiles.ppssppControlsInit = 'tests/resources/ppsspp-controls.ini'
-    ppssppControllers.recalboxFiles.ppssppControlsIni = 'tests/tmp/ppsspp-controls.ini'
+    ppssppGenerator.PPSSPPGenerator.controlsFile = 'tests/tmp/ppsspp-gamecontrollerdb.cfg'
+    ppssppConfig.configFile = 'tests/tmp/ppsspp.ini'
+    ppssppControllers.configFileName = 'tests/tmp/ppsspp-controls.ini'
     shutil.copyfile('tests/resources/ppsspp-controls.ini', 'tests/tmp/ppsspp-controls.ini')
     return PPSSPPGenerator()
 

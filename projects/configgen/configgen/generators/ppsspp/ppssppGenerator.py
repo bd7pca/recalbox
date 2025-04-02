@@ -7,6 +7,10 @@ from configgen.settings.keyValueSettings import keyValueSettings
 
 
 class PPSSPPGenerator(Generator):
+
+    controlsFile = recalboxFiles.CONF + '/ppsspp/gamecontrollerdb.txt'
+    savesFolder = recalboxFiles.SAVES + '/psp'
+
     # Main entry of the module
     # Configure ppsspp and return a command
     def generate(self, system: Emulator, playersControllers: ControllerPerPlayer, recalboxOptions: keyValueSettings, args) -> Command:
@@ -22,7 +26,7 @@ class PPSSPPGenerator(Generator):
                     continue
                 import configgen.generators.ppsspp.ppssppControllers as ppssppControllers
                 ppssppControllers.generateControllerConfig(controller)
-                cfgFile = open(recalboxFiles.ppssppControls, "w")
+                cfgFile = open(self.controlsFile, "w")
                 cfgFile.write(controller.generateSDLGameDBLine())
                 cfgFile.close()
                 break
@@ -35,4 +39,4 @@ class PPSSPPGenerator(Generator):
         commandArray.append(args.rom)
         # The next line is a reminder on how to quit PPSSPP with just the HK
         #commandArray = [recalboxFiles.recalboxBins[system.Emulator], rom, "--escape-exit"]
-        return Command(videomode=system.VideoMode, array=commandArray, env={"XDG_CONFIG_HOME":recalboxFiles.ppssppSaves, "SDL_VIDEO_GL_DRIVER": "/usr/lib/libGLESv2.so", "SDL_VIDEO_EGL_DRIVER": "/usr/lib/libEGL.so", "PPSSPP_GAME_CONTROLLER_DB_PATH": recalboxFiles.ppssppControls}, delay=1)
+        return Command(videomode=system.VideoMode, array=commandArray, env={"XDG_CONFIG_HOME": self.savesFolder, "SDL_VIDEO_GL_DRIVER": "/usr/lib/libGLESv2.so", "SDL_VIDEO_EGL_DRIVER": "/usr/lib/libEGL.so", "PPSSPP_GAME_CONTROLLER_DB_PATH": self.controlsFile}, delay=1)

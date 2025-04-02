@@ -64,17 +64,17 @@ sdlIndexToIdPad: Dict[int, int] = \
 # See https://github.com/hrydgard/ppsspp/blob/master/SDL/SDLJoystick.h#L91
 sdlNameToNKCode: Dict[int, int] = \
 {
-    InputItem.ItemB      : NKCODE_BUTTON_2, # A
-    InputItem.ItemA      : NKCODE_BUTTON_3, # B
-    InputItem.ItemY      : NKCODE_BUTTON_4, # X
-    InputItem.ItemX      : NKCODE_BUTTON_1, # Y
-    InputItem.ItemSelect : NKCODE_BUTTON_9, # SELECT/BACK
-    InputItem.ItemHotkey : NKCODE_BACK, # GUIDE
-    InputItem.ItemStart  : NKCODE_BUTTON_10, # START
-    # "7" : NKCODE_BUTTON_?, # L3, unsued
-    # "8" : NKCODE_BUTTON_?, # R3, unsued
-    InputItem.ItemL1     : NKCODE_BUTTON_6, # L
-    InputItem.ItemR1     : NKCODE_BUTTON_5, # R
+    InputItem.ItemB      : NKCODE_BUTTON_2,   # A
+    InputItem.ItemA      : NKCODE_BUTTON_3,   # B
+    InputItem.ItemY      : NKCODE_BUTTON_4,   # X
+    InputItem.ItemX      : NKCODE_BUTTON_1,   # Y
+    InputItem.ItemSelect : NKCODE_BUTTON_9,   # SELECT/BACK
+    InputItem.ItemHotkey : NKCODE_BACK,       # GUIDE
+    InputItem.ItemStart  : NKCODE_BUTTON_10,  # START
+    # "7" : NKCODE_BUTTON_?, # L3, unused
+    # "8" : NKCODE_BUTTON_?, # R3, unused
+    InputItem.ItemL1     : NKCODE_BUTTON_6,   # L
+    InputItem.ItemR1     : NKCODE_BUTTON_5,   # R
     InputItem.ItemUp     : NKCODE_DPAD_UP,
     InputItem.ItemDown   : NKCODE_DPAD_DOWN,
     InputItem.ItemLeft   : NKCODE_DPAD_LEFT,
@@ -101,29 +101,29 @@ SDLJoyAxisMap: Dict[int, int] = \
 
 ppssppMapping: Dict[int, Dict[int, str]] = \
 {
-    InputItem.ItemA :        { InputItem.TypeButton: 'Circle' },
-    InputItem.ItemB :        { InputItem.TypeButton: 'Cross' },
-    InputItem.ItemX :        { InputItem.TypeButton: 'Triangle' },
-    InputItem.ItemY :        { InputItem.TypeButton: 'Square' },
-    InputItem.ItemStart :    { InputItem.TypeButton: 'Start' },
-    InputItem.ItemSelect :   { InputItem.TypeButton: 'Select' },
-    InputItem.ItemHotkey :   { InputItem.TypeButton: 'Pause' },
-    InputItem.ItemL1 :       { InputItem.TypeButton: 'L' },
-    InputItem.ItemR1 :       { InputItem.TypeButton: 'R' },
-    InputItem.ItemJoy1Left : { InputItem.TypeAxis  : 'An.Left' },
-    InputItem.ItemJoy1Up :   { InputItem.TypeAxis  : 'An.Up' },
-    InputItem.ItemJoy2Left : { InputItem.TypeAxis  : 'RightAn.Left' },
-    InputItem.ItemJoy2Up :   { InputItem.TypeAxis  : 'RightAn.Up' },
+    InputItem.ItemA:         {InputItem.TypeButton: 'Circle'},
+    InputItem.ItemB:         {InputItem.TypeButton: 'Cross'},
+    InputItem.ItemX:         {InputItem.TypeButton: 'Triangle'},
+    InputItem.ItemY:         {InputItem.TypeButton: 'Square'},
+    InputItem.ItemStart:     {InputItem.TypeButton: 'Start'},
+    InputItem.ItemSelect:    {InputItem.TypeButton: 'Select'},
+    InputItem.ItemHotkey:    {InputItem.TypeButton: 'Pause'},
+    InputItem.ItemL1:        {InputItem.TypeButton: 'L'},
+    InputItem.ItemR1:        {InputItem.TypeButton: 'R'},
+    InputItem.ItemJoy1Left:  {InputItem.TypeAxis  : 'An.Left'},
+    InputItem.ItemJoy1Up:    {InputItem.TypeAxis  : 'An.Up'},
+    InputItem.ItemJoy2Left:  {InputItem.TypeAxis  : 'RightAn.Left'},
+    InputItem.ItemJoy2Up:    {InputItem.TypeAxis  : 'RightAn.Up'},
     # The DPAD can be an axis (for gpio sticks for example) or a hat
-    InputItem.ItemUp :       { InputItem.TypeHat: 'Up',    InputItem.TypeAxis: 'Up',    InputItem.TypeButton: 'Up' },
-    InputItem.ItemDown :     { InputItem.TypeHat: 'Down',  InputItem.TypeAxis: 'Down',  InputItem.TypeButton: 'Down' },
-    InputItem.ItemLeft :     { InputItem.TypeHat: 'Left',  InputItem.TypeAxis: 'Left',  InputItem.TypeButton: 'Left' },
-    InputItem.ItemRight :    { InputItem.TypeHat: 'Right', InputItem.TypeAxis: 'Right', InputItem.TypeButton: 'Right' },
+    InputItem.ItemUp:        {InputItem.TypeHat: 'Up',    InputItem.TypeAxis: 'Up',    InputItem.TypeButton: 'Up'},
+    InputItem.ItemDown:      {InputItem.TypeHat: 'Down',  InputItem.TypeAxis: 'Down',  InputItem.TypeButton: 'Down'},
+    InputItem.ItemLeft:      {InputItem.TypeHat: 'Left',  InputItem.TypeAxis: 'Left',  InputItem.TypeButton: 'Left'},
+    InputItem.ItemRight:     {InputItem.TypeHat: 'Right', InputItem.TypeAxis: 'Right', InputItem.TypeButton: 'Right'},
     # Need to add pseudo inputs as PPSSPP doesn't manually invert axises, and these are not referenced in es_input.cfg
-    InputItem.ItemJoy1Right :{ InputItem.TypeAxis: 'An.Right' },
-    InputItem.ItemJoy1Down : { InputItem.TypeAxis: 'An.Down' },
-    InputItem.ItemJoy2Right :{ InputItem.TypeAxis: 'RightAn.Right' },
-    InputItem.ItemJoy2Down : { InputItem.TypeAxis: 'RightAn.Down' }
+    InputItem.ItemJoy1Right: {InputItem.TypeAxis: 'An.Right'},
+    InputItem.ItemJoy1Down:  {InputItem.TypeAxis: 'An.Down'},
+    InputItem.ItemJoy2Right: {InputItem.TypeAxis: 'RightAn.Right'},
+    InputItem.ItemJoy2Down:  {InputItem.TypeAxis: 'RightAn.Down'}
 }
 
 
@@ -131,7 +131,7 @@ ppssppMapping: Dict[int, Dict[int, str]] = \
 # returns its name
 def generateControllerConfig(controller: Controller):
     # Set config file name
-    configFileName = recalboxFiles.ppssppControlsIni
+    configFileName = recalboxFiles.CONF + '/ppsspp/PSP/SYSTEM/controls.ini'
     configFile = IniSettings(configFileName, True)
     configFile.loadFile(True)
     # As we start with the default ini file, no need to create the section
@@ -151,15 +151,15 @@ def generateControllerConfig(controller: Controller):
             configFile.setString(section, var, val)
 
         elif item.IsAxis:
-            nkAxisId = SDLJoyAxisMap[item.Id] # Get the axis code
-            pspcode: int = axisToCode(nkAxisId, item.Value) # Apply the magic axis formula
+            nkAxisId = SDLJoyAxisMap[item.Id]  # Get the axis code
+            pspcode: int = axisToCode(nkAxisId, item.Value)  # Apply the magic axis formula
             val: str = optionValue(configFile, section, var, "{}-{}".format(deviceIdPad, pspcode))
             configFile.setString(section, var, val)
 
         elif item.IsHat and item.Item in SDLHatMap:
             var: str = ppssppMapping[item.Item][item.Type]
             pspcode: int = SDLHatMap[item.Item]
-            val: str = "{}-{}".format( deviceIdPad, pspcode )
+            val: str = "{}-{}".format(deviceIdPad, pspcode)
             val: str = optionValue(configFile, section, var, val)
             configFile.setString(section, var, val)
         
@@ -182,4 +182,3 @@ def optionValue(config: IniSettings, section: str, option: str, value: str) -> s
         return "{},{}".format(config.getString(section, option, ""), value)
     else:
         return value
-
