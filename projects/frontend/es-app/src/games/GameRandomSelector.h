@@ -62,7 +62,7 @@ class GameRandomSelector
           : mIndex(0)
         {
           // Load games
-          mGames = system->MasterRoot().GetFilteredItemsRecursively(&filter, false);
+          mGames = system->MasterRoot().GetFilteredItemsRecursively(&filter, false, true);
           // Initialize randomize
           std::uniform_int_distribution<int> randomizer(0, mGames.Count() - 1);
           // Randomize list
@@ -83,7 +83,7 @@ class GameRandomSelector
         {
           if (system->FullName() == "EasyRPG")
             printf("\n");
-          int count = system->MasterRoot().CountFilteredItemsRecursively(&filter, false);
+          int count = system->MasterRoot().CountFilteredItemsRecursively(&filter, false, true);
           { LOG(LogDebug) << "[GameRandomizer] System " << system->FullName() << ": " << count; }
           return count;
         }

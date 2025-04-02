@@ -11,19 +11,22 @@
 
 #define CastFolder(f) ((FolderData*)(f))
 
+#define LockCopy(x) Lock(); FileData::List x(mChildren); Unlock()
+
 FolderData::~FolderData()
 {
+  Lock();
   for (FileData* fd : mChildren)
-  {
     delete fd;
-  }
   mChildren.Clear();
+  Unlock();
+  delete &mGuardian;
 }
 
 void FolderData::AddChild(FileData* file, bool lukeImYourFather)
 {
+  AutoGuard locker(*this);
   assert(file->Parent() == nullptr || !lukeImYourFather);
-
   mChildren.Add(file);
   if (lukeImYourFather)
     file->SetParent(this);
@@ -31,18 +34,32 @@ void FolderData::AddChild(FileData* file, bool lukeImYourFather)
 
 void FolderData::RemoveChild(const FileData* file)
 {
+  AutoGuard locker(*this);
   mChildren.Remove((FileData*)file);
 }
 
 bool FolderData::RemoveChildRecursively(const FileData* item)
 {
   // Recurse
-  bool found = false;
-  for(int i = mChildren.Count(); --i >= 0; )
-    if (FileData* child = mChildren[i]; child->IsGame() && item == child) { mChildren.Delete(i); found = true; }
-    else if (child->IsFolder())
-      if (CastFolder(child)->RemoveChildRecursively(item)) found = true;
-  return found;
+  AutoGuard locker(*this);
+  if (mChildren.Remove((FileData*)item)) return true;
+  for(FileData* fd : mChildren)
+    if (fd->IsFolder())
+      if (CastFolder(fd)->RemoveChildRecursively(item)) return true;
+  return false;
+}
+
+void FolderData::ClearSubChildList()
+{
+  AutoGuard locker(*this);
+  for (int i = mChildren.Count(); --i >= 0; )
+  {
+    const FileData* fd = mChildren[i];
+    if (fd->IsFolder())
+      CastFolder(fd)->ClearSubChildList();
+    else
+      mChildren(i) = nullptr;
+  }
 }
 
 static bool IsMatching(const String& fileWoExt, const String& extension, const String& extensionList)
@@ -74,18 +91,19 @@ static bool IsMatching(const String& fileWoExt, const String& extension, const S
          ((filePos + file.size() == extensionList.size()) || (p[filePos + file.size()] == ' '));
 }
 
-void FolderData::PopulateRecursiveFolder(RootFolderData& root, const String& originalFilteredExtensions, const String& ignoreList, FileData::StringMap& doppelgangerWatcher, ISystemScan* scanInterface)
+int FolderData::PopulateRecursiveFolder(RootFolderData& root, const String& originalFilteredExtensions, const String& ignoreList, FileData::StringMap& doppelgangerWatcher, ISystemScan* scanInterface)
 {
-  const Path folderPath(RomPath());
+  int count = 0;
+  Lock(); const Path folderPath(RomPath()); Unlock();
   if (!folderPath.IsDirectory())
   {
     { LOG(LogWarning) << "[FolderData] Error - folder with path \"" << folderPath.ToString() << "\" is not a directory!"; }
-    return;
+    return 0;
   }
 
   // media folder?
   if (folderPath.FilenameWithoutExtension() == "media")
-    return;
+    return 0;
 
   //make sure that this isn't a symlink to a thing we already have
   if (folderPath.IsSymLink())
@@ -93,7 +111,7 @@ void FolderData::PopulateRecursiveFolder(RootFolderData& root, const String& ori
     // if this symlink resolves to somewhere that's at the beginning of our path, it's gonna recurse
     Path canonical = folderPath.ToCanonical();
     if (folderPath.ToString().compare(0, canonical.ToString().size(), canonical.ToChars()) == 0)
-    { LOG(LogWarning) << "[FolderData] Skipping infinitely recursive symlink \"" << folderPath.ToString() << "\""; return; }
+    { LOG(LogWarning) << "[FolderData] Skipping infinitely recursive symlink \"" << folderPath.ToString() << "\""; return 0; }
   }
 
   // Subsystem override
@@ -166,6 +184,7 @@ void FolderData::PopulateRecursiveFolder(RootFolderData& root, const String& ori
           {
             scanInterface->SystemScanGameAdded(root.System(), filePath, *newGame);
           }
+          ++count;
         }
         else // Game is found again during a rescan, validate
           (*doppelGanger)->Metadata().Validate();
@@ -180,16 +199,17 @@ void FolderData::PopulateRecursiveFolder(RootFolderData& root, const String& ori
         {
           FolderData* newFolder = new FolderData(filePath, root);
           newFolder->Metadata().Validate();
-          newFolder->PopulateRecursiveFolder(root, filteredExtensions, ignoreList, doppelgangerWatcher, scanInterface);
+          int subCount = newFolder->PopulateRecursiveFolder(root, filteredExtensions, ignoreList, doppelgangerWatcher, scanInterface);
 
           //ignore folders that do not contain games
-          if (newFolder->HasChildren())
+          if (subCount != 0)
           {
             const String key = newFolder->RomPath().ToString();
-            if (doppelgangerWatcher.find(key) == doppelgangerWatcher.end())
+            if (!doppelgangerWatcher.contains(key))
             {
               AddChild(newFolder, true);
               doppelgangerWatcher[key] = newFolder;
+              ++count;
             }
           }
           else delete newFolder;
@@ -206,6 +226,7 @@ void FolderData::PopulateRecursiveFolder(RootFolderData& root, const String& ori
   // If a SystemScan interface is available, remove invalidated now
   if (scanInterface != nullptr)
     RemoveInvalids(scanInterface);
+  return count;
 }
 
 void FolderData::ExtractUselessFiles(const Path::PathList& items, FileSet& blacklist)
@@ -213,26 +234,10 @@ void FolderData::ExtractUselessFiles(const Path::PathList& items, FileSet& black
   for (const Path& filePath : items)
   {
     const String extension = filePath.Extension();
-    if(extension == ".cue")
-    {
-      ExtractUselessFilesFromCue(filePath, blacklist);
-      continue;
-    }
-    if(extension == ".ccd")
-    {
-      ExtractUselessFilesFromCcd(filePath, blacklist);
-      continue;
-    }
-    if(extension == ".gdi" && filePath.Size() <= sMaxGdiFileSize)
-    {
-      ExtractUselessFilesFromGdi(filePath, blacklist);
-      continue;
-    }
-    if(extension == ".m3u")
-    {
-      ExtractUselessFilesFromM3u(filePath, blacklist);
-      continue;
-    }
+    if      (extension == ".cue") ExtractUselessFilesFromCue(filePath, blacklist);
+    else if (extension == ".ccd") ExtractUselessFilesFromCcd(filePath, blacklist);
+    else if (extension == ".gdi" && filePath.Size() <= sMaxGdiFileSize) ExtractUselessFilesFromGdi(filePath, blacklist);
+    else if (extension == ".m3u") ExtractUselessFilesFromM3u(filePath, blacklist);
   }
 }
 
@@ -287,8 +292,8 @@ void FolderData::ExtractFileNameFromLine(const String& line, FileSet& list)
 int FolderData::getAllFoldersRecursively(FileData::List& to) const
 {
   int gameCount = 0;
-  for (FileData* fd : mChildren)
-  {
+  LockCopy(children);
+  for (FileData* fd : children)
     if (fd->IsFolder())
     {
       to.Add(fd);
@@ -296,8 +301,7 @@ int FolderData::getAllFoldersRecursively(FileData::List& to) const
       if (CastFolder(fd)->getAllFoldersRecursively(to) > 1)
         to.Insert(fd, position); // Include folders iif it contains more than one game.
     }
-    else if (fd->IsGame()) gameCount++;
-  }
+    else if (fd->IsGame()) ++gameCount;
   return gameCount;
 }
 
@@ -308,35 +312,23 @@ FileData::List FolderData::GetAllFolders() const
   return result;
 }
 
-void FolderData::ClearSubChildList()
-{
-  for (int i = mChildren.Count(); --i >= 0; )
-  {
-    const FileData* fd = mChildren[i];
-    if (fd->IsFolder())
-      CastFolder(fd)->ClearSubChildList();
-    else
-      mChildren(i) = nullptr;
-  }
-}
-
 void FolderData::BuildDoppelgangerMap(FileData::StringMap& doppelganger, bool includefolder) const
 {
+  AutoGuard locker(*this);
   for (FileData* fd : mChildren)
   {
     if (fd->IsFolder())
     {
       CastFolder(fd)->BuildDoppelgangerMap(doppelganger, includefolder);
-      if (includefolder)
-        doppelganger[fd->RomPath().ToString()] = fd;
+      if (includefolder) doppelganger[fd->RomPath().ToString()] = fd;
     }
-    else
-      doppelganger[fd->RomPath().ToString()] = fd;
+    else doppelganger[fd->RomPath().ToString()] = fd;
   }
 }
 
 bool FolderData::HasMissingHashRecursively()
 {
+  AutoGuard locker(*this);
   for (FileData* fd : mChildren)
     if (fd->IsFolder())
     {
@@ -351,7 +343,8 @@ bool FolderData::HasMissingHashRecursively()
 
 void FolderData::CalculateMissingHashRecursively()
 {
-  for (FileData* fd : mChildren)
+  LockCopy(children);
+  for (FileData* fd : children)
     if (fd->IsFolder())
       CastFolder(fd)->CalculateMissingHashRecursively();
     else if (fd->IsGame())
@@ -362,6 +355,7 @@ void FolderData::CalculateMissingHashRecursively()
 int FolderData::getMissingHashRecursively(FileData::List& to) const
 {
   int gameCount = 0;
+  AutoGuard locker(*this);
   for (FileData* fd : mChildren)
   {
     if (fd->IsFolder())
@@ -370,30 +364,51 @@ int FolderData::getMissingHashRecursively(FileData::List& to) const
       if (fd->Metadata().RomCrc32() == 0)
       {
         to.Add(fd);
-        gameCount++;
+        ++gameCount;
       }
   }
   return gameCount;
 }
 
-int FolderData::getItemsRecursively(FileData::List& to, IFilter* filter, bool includefolders) const
+int FolderData::getItemsRecursively(FileData::List& to, IFilter* filter, bool includefolders, bool autolock) const
 {
   int gameCount = 0;
-  for (FileData* fd : mChildren)
+  if (autolock)
   {
-    if (fd->IsFolder())
+    AutoGuard locker(*this);
+    for (FileData* fd: mChildren)
     {
-      if (CastFolder(fd)->getItemsRecursively(to, filter, includefolders) > 1)
-        if (includefolders)
-          to.Add(fd); // Include folders iif it contains more than one game.
-    }
-    else if (fd->IsGame())
-    {
-      if (filter->ApplyFilter(*fd))
+      if (fd->IsFolder())
       {
-        to.Add(fd);
-        gameCount++;
+        if (CastFolder(fd)->getItemsRecursively(to, filter, includefolders, autolock) > 1)
+          if (includefolders)
+            to.Add(fd); // Include folders iif it contains more than one game.
       }
+      else if (fd->IsGame())
+        if (filter->ApplyFilter(*fd))
+        {
+          to.Add(fd);
+          ++gameCount;
+        }
+    }
+  }
+  else
+  {
+    LockCopy(children);
+    for (FileData* fd: children)
+    {
+      if (fd->IsFolder())
+      {
+        if (CastFolder(fd)->getItemsRecursively(to, filter, includefolders, autolock) > 1)
+          if (includefolders)
+            to.Add(fd); // Include folders iif it contains more than one game.
+      }
+      else if (fd->IsGame())
+        if (filter->ApplyFilter(*fd))
+        {
+          to.Add(fd);
+          ++gameCount;
+        }
     }
   }
   return gameCount;
@@ -402,43 +417,59 @@ int FolderData::getItemsRecursively(FileData::List& to, IFilter* filter, bool in
 int FolderData::getItemsRecursively(FileData::List& to, Filter includes, Filter excludes, bool includefolders) const
 {
   int gameCount = 0;
+  AutoGuard locker(*this);
   for (FileData* fd : mChildren)
   {
     if (fd->IsFolder())
     {
       if (CastFolder(fd)->getItemsRecursively(to, includes, excludes, includefolders) > 1)
-        if (includefolders)
-          to.Add(fd); // Include folders iif it contains more than one game.
+        if (includefolders) to.Add(fd); // Include folders iif it contains more than one game.
     }
     else if (fd->IsGame())
-    {
-      if(IsFiltered(fd, includes, excludes))
+      if (IsFiltered(fd, includes, excludes))
       {
         to.Add(fd);
-        gameCount++;
+        ++gameCount;
       }
-    }
   }
   return gameCount;
 }
 
-int FolderData::countItemsRecursively(IFilter* filter, bool includefolders) const
+int FolderData::countItemsRecursively(IFilter* filter, bool includefolders, bool autolock) const
 {
   int result = 0;
-  for (FileData* fd : mChildren)
+  if (autolock)
   {
-    if (fd->IsFolder())
+    AutoGuard locker(*this);
+    for (FileData* fd: mChildren)
     {
-      int subCount = CastFolder(fd)->countItemsRecursively(filter, includefolders);
-      result += subCount;
-      if (subCount > 1)
-        if (includefolders)
-          result++; // Include folders iif it contains more than one game.
+      if (fd->IsFolder())
+      {
+        int subCount = CastFolder(fd)->countItemsRecursively(filter, includefolders, autolock);
+        if (result += subCount; subCount > 1)
+          if (includefolders)
+            result++; // Include folders iif it contains more than one game.
+      }
+      else if (fd->IsGame())
+        if (filter->ApplyFilter(*fd))
+          result++;
     }
-    else if (fd->IsGame())
+  }
+  else
+  {
+    LockCopy(children);
+    for (FileData* fd: children)
     {
-      if (filter->ApplyFilter(*fd))
-        result++;
+      if (fd->IsFolder())
+      {
+        int subCount = CastFolder(fd)->countItemsRecursively(filter, includefolders, autolock);
+        if (result += subCount; subCount > 1)
+          if (includefolders)
+            result++; // Include folders iif it contains more than one game.
+      }
+      else if (fd->IsGame())
+        if (filter->ApplyFilter(*fd))
+          result++;
     }
   }
   return result;
@@ -447,6 +478,7 @@ int FolderData::countItemsRecursively(IFilter* filter, bool includefolders) cons
 int FolderData::countAllGamesAndFavoritesAndHidden(Filter excludes, int& favorites, int& hidden) const
 {
   int result = 0;
+  AutoGuard locker(*this);
   for (FileData* fd : mChildren)
   {
     if (fd->IsFolder())
@@ -456,7 +488,7 @@ int FolderData::countAllGamesAndFavoritesAndHidden(Filter excludes, int& favorit
     }
     else if (fd->IsGame())
     {
-      if(IsFiltered(fd, Filter::Normal | Filter::Favorite, excludes))
+      if (IsFiltered(fd, Filter::Normal | Filter::Favorite, excludes))
       {
         if (fd->Metadata().Favorite()) favorites++;
         result++;
@@ -470,6 +502,7 @@ int FolderData::countAllGamesAndFavoritesAndHidden(Filter excludes, int& favorit
 int FolderData::countItemsRecursively(Filter includes, Filter excludes, bool includefolders) const
 {
   int result = 0;
+  AutoGuard locker(*this);
   for (FileData* fd : mChildren)
   {
     if (fd->IsFolder())
@@ -481,10 +514,8 @@ int FolderData::countItemsRecursively(Filter includes, Filter excludes, bool inc
           result++; // Include folders iif it contains more than one game.
     }
     else if (fd->IsGame())
-    {
-      if(IsFiltered(fd, includes, excludes))
+      if (IsFiltered(fd, includes, excludes))
         result++;
-    }
   }
   return result;
 }
@@ -492,79 +523,91 @@ int FolderData::countItemsRecursively(Filter includes, Filter excludes, bool inc
 int FolderData::countAllRecursively() const
 {
   int result = 0;
+  AutoGuard locker(*this);
   for (FileData* fd : mChildren)
-  {
     if (fd->IsFolder()) result += CastFolder(fd)->countAllRecursively();
     else if (fd->IsGame()) result++;
-  }
   return result;
 }
 
 bool FolderData::HasGame() const
 {
-  for(FileData* fd : mChildren)
-  {
+  AutoGuard locker(*this);
+  for (FileData* fd : mChildren)
     if (fd->IsGame() || (fd->IsFolder() && CastFolder(fd)->HasGame()))
       return true;
-  }
   return false;
 }
 
 bool FolderData::HasVisibleGame(FileData::TopLevelFilter filter) const
 {
+  AutoGuard locker(*this);
   for (FileData* fd : mChildren)
-  {
-    if ( (fd->IsGame() && fd->IsDisplayable(filter)) || (fd->IsFolder() && CastFolder(fd)->HasVisibleGame(filter)))
+    if ((fd->IsGame() && fd->IsDisplayable(filter)) || (fd->IsFolder() && CastFolder(fd)->HasVisibleGame(filter)))
       return true;
-  }
   return false;
 }
 
 bool FolderData::HasScrapableGame() const
 {
+  if (TopAncestor().ReadOnly() || TopAncestor().PreInstalled()) return false;
+  AutoGuard locker(*this);
   for (FileData* fd : mChildren)
-  {
-    if ( (fd->IsGame() && !fd->TopAncestor().PreInstalled() && !fd->TopAncestor().ReadOnly()) ||
-         (fd->IsFolder() && CastFolder(fd)->HasScrapableGame()))
+    if ( (fd->IsGame()) || (fd->IsFolder() && CastFolder(fd)->HasScrapableGame()))
       return true;
-  }
   return false;
 }
 
 bool FolderData::HasTateGame() const
 {
+  AutoGuard locker(*this);
   for (FileData* fd : mChildren)
-  {
     if ( (fd->IsGame() && (fd->Metadata().Rotation() == RotationType::Left || fd->Metadata().Rotation() == RotationType::Right)) ||
-         (fd->IsFolder() && CastFolder(fd)->HasScrapableGame()))
+         (fd->IsFolder() && CastFolder(fd)->HasTateGame()))
       return true;
-  }
   return false;
 }
 
 bool FolderData::HasVisibleGameWithVideo(TopLevelFilter filter) const
 {
-    for (FileData* fd : mChildren)
+  LockCopy(children);
+  for (FileData* fd : children)
+    if (fd->IsGame() && !fd->IsDisplayable(filter))
     {
-        if ( ((fd->IsGame() && !fd->IsDisplayable(filter)) && !fd->Metadata().VideoAsString().empty() &&
-        fd->Metadata().Video().Exists()) || (fd->IsFolder() && CastFolder(fd)->HasVisibleGameWithVideo(filter)))
-            return true;
+      Path video(fd->Metadata().Video());
+      if (!video.IsEmpty() && video.Exists()) return true;
     }
-    return false;
+    else if (fd->IsFolder() && CastFolder(fd)->HasVisibleGameWithVideo(filter)) return true;
+  return false;
 }
 
-bool FolderData::HasFilteredItemsRecursively(IFilter* filter) const
+bool FolderData::HasFilteredItemsRecursively(IFilter* filter, bool autolock) const
 {
-  for (FileData* fd : mChildren)
+  if (autolock)
   {
-    if (fd->IsFolder())
-    {
-      if (CastFolder(fd)->HasFilteredItemsRecursively(filter))
-        return true;
-    }
-    else if (fd->IsGame())
-      if (filter->ApplyFilter(*fd))
-        return true;
+    AutoGuard locker(*this);
+    for (FileData* fd: mChildren)
+      if (fd->IsFolder())
+      {
+        if (CastFolder(fd)->HasFilteredItemsRecursively(filter, autolock))
+          return true;
+      }
+      else if (fd->IsGame())
+        if (filter->ApplyFilter(*fd))
+          return true;
+  }
+  else
+  {
+    LockCopy(children);
+    for (FileData* fd: children)
+      if (fd->IsFolder())
+      {
+        if (CastFolder(fd)->HasFilteredItemsRecursively(filter, autolock))
+          return true;
+      }
+      else if (fd->IsGame())
+        if (filter->ApplyFilter(*fd))
+          return true;
   }
   return false;
 }
@@ -572,6 +615,7 @@ bool FolderData::HasFilteredItemsRecursively(IFilter* filter) const
 int FolderData::getItems(FileData::List& to, Filter includes, Filter excludes, bool includefolders) const
 {
   int gameCount = 0;
+  AutoGuard locker(*this);
   for (FileData* fd : mChildren)
   {
     if (fd->IsFolder())
@@ -579,29 +623,31 @@ int FolderData::getItems(FileData::List& to, Filter includes, Filter excludes, b
       FolderData* folder = CastFolder(fd);
       // Seek for isolated file
       FileData* isolatedFile = nullptr;
-      while((folder->mChildren.Count() == 1) && folder->mChildren[0]->IsFolder()) folder = CastFolder(folder->mChildren[0]);
-      if (folder->mChildren.Count() == 1)
+      folder->Lock();
+      while ((folder->ChildrenCount() == 1) && folder->FirstChild()->IsFolder())
       {
-        FileData* item = folder->mChildren[0];
-        if (item->IsGame())
-        {
-          if(IsFiltered(fd, includes, excludes))
-            isolatedFile = item;
-        }
+        FolderData* subFolder = CastFolder(folder->FirstChild());;
+        folder->Unlock();
+        folder = subFolder;
+        folder->Lock();
       }
+      if (folder->ChildrenCount() == 1)
+      {
+        FileData* item = folder->FirstChild();
+        if (item->IsGame())
+          if (IsFiltered(fd, includes, excludes))
+            isolatedFile = item;
+      }
+      folder->Unlock();
       if (isolatedFile != nullptr) to.Add(isolatedFile);
-      else
-      if (includefolders)
+      else if (includefolders)
         if (folder->countItems(includes, excludes, includefolders ) > 0) // Only add if it contains at leas one game
           to.Add(fd);
     }
-    else
+    else if(IsFiltered(fd, includes, excludes))
     {
-      if(IsFiltered(fd, includes, excludes))
-      {
-        to.Add(fd);
-        gameCount++;
-      }
+      to.Add(fd);
+      gameCount++;
     }
   }
   return gameCount;
@@ -610,6 +656,7 @@ int FolderData::getItems(FileData::List& to, Filter includes, Filter excludes, b
 int FolderData::countItems(Filter includes, Filter excludes, bool includefolders) const
 {
   int result = 0;
+  AutoGuard locker(*this);
   for (FileData* fd : mChildren)
   {
     if (fd->IsFolder())
@@ -617,16 +664,23 @@ int FolderData::countItems(Filter includes, Filter excludes, bool includefolders
       FolderData* folder = CastFolder(fd);
       // Seek for isolated file
       FileData* isolatedFile = nullptr;
-      while((folder->mChildren.Count() == 1) && folder->mChildren[0]->IsFolder()) folder = CastFolder(folder->mChildren[0]);
-      if (folder->mChildren.Count() == 1)
+      folder->Lock();
+      while((folder->ChildrenCount() == 1) && folder->FirstChild()->IsFolder())
       {
-        FileData* item = folder->mChildren[0];
+        folder->Lock();
+        folder = CastFolder(folder->FirstChild());
+        folder->Unlock();
+      }
+      if (folder->ChildrenCount() == 1)
+      {
+        FileData* item = folder->FirstChild();
         if (item->IsGame())
         {
           if(IsFiltered(fd, includes, excludes))
             isolatedFile = item;
         }
       }
+      folder->Unlock();
       if (isolatedFile != nullptr) result++;
       else
         if (includefolders)
@@ -635,88 +689,65 @@ int FolderData::countItems(Filter includes, Filter excludes, bool includefolders
     }
     else if (fd->IsGame())
     {
-      if(IsFiltered(fd, includes, excludes))
+      if (IsFiltered(fd, includes, excludes))
         result++;
     }
   }
   return result;
 }
 
-void FolderData::ParseAllItems(IParser& parser)
+void FolderData::ParseAllItems(IParser& parser, bool autolock)
 {
-  for (FileData* fd : mChildren)
+  if (autolock)
+  {
+    AutoGuard locker(*this);
+    for (FileData* fd : mChildren)
+    {
+      parser.Parse(*fd);
+      if (fd->IsFolder()) CastFolder(fd)->ParseAllItems(parser, autolock);
+    }
+    return;
+  }
+  LockCopy(children);
+  for (FileData* fd : children)
   {
     parser.Parse(*fd);
-    if (fd->IsFolder())
-    {
-      FolderData* folder = CastFolder(fd);
-      folder->ParseAllItems(parser);
-    }
+    if (fd->IsFolder()) CastFolder(fd)->ParseAllItems(parser, autolock);
   }
 }
 
 bool FolderData::IsFiltered(FileData* fd, FileData::Filter includes, FileData::Filter excludes)
 {
   Filter currentIncludes = Filter::None;
-  if (fd->Metadata().Favorite())
-    currentIncludes |= Filter::Favorite;
-  if (currentIncludes == 0)
-    currentIncludes = Filter::Normal;
+  if (fd->Metadata().Favorite())                         currentIncludes |= Filter::Favorite;
+  if (currentIncludes == 0)                              currentIncludes = Filter::Normal;
 
   Filter currentExcludes = Filter::None;
-  if (fd->Metadata().Hidden())
-    currentExcludes |= Filter::Hidden;
-  if (fd->Metadata().NoGame())
-    currentExcludes |= Filter::NoGame;
-  if (!fd->Metadata().LatestVersion())
-    currentExcludes |= Filter::NotLatest;
-  if (fd->TopAncestor().PreInstalled())
-    currentExcludes |= Filter::PreInstalled;
-  if (!fd->System().IncludeAdultGames() && fd->Metadata().Adult())
-    currentExcludes |= Filter::Adult;
-  if (fd->Metadata().GenreId() == GameGenres::Board || fd->Metadata().GenreId() == GameGenres::Trivia || fd->Metadata().GenreId() == GameGenres::Casino)
-    currentExcludes |= Filter::Board;
-  if (!RotationUtils::IsTate(fd->Metadata().Rotation()))
-    currentExcludes |= Filter::Yoko;
-  if (fd->Metadata().PlayerMax() < 3)
-    currentExcludes |= Filter::OneAndTwoPlayers;
-  if (RotationUtils::IsTate(fd->Metadata().Rotation()))
-    currentExcludes |= Filter::Tate;
+  if (fd->Metadata().Hidden())                           currentExcludes |= Filter::Hidden;
+  if (fd->Metadata().NoGame())                           currentExcludes |= Filter::NoGame;
+  if (!fd->Metadata().LatestVersion())                   currentExcludes |= Filter::NotLatest;
+  if (fd->TopAncestor().PreInstalled())                  currentExcludes |= Filter::PreInstalled;
+  if (!fd->System().IncludeAdultGames() &&
+      fd->Metadata().Adult())                            currentExcludes |= Filter::Adult;
+  if (fd->Metadata().GenreId() == GameGenres::Board ||
+      fd->Metadata().GenreId() == GameGenres::Trivia ||
+      fd->Metadata().GenreId() == GameGenres::Casino)    currentExcludes |= Filter::Board;
+  if (!RotationUtils::IsTate(fd->Metadata().Rotation())) currentExcludes |= Filter::Yoko;
+  if (fd->Metadata().PlayerMax() < 3)                    currentExcludes |= Filter::OneAndTwoPlayers;
+  if (RotationUtils::IsTate(fd->Metadata().Rotation()))  currentExcludes |= Filter::Tate;
 
   return ((currentIncludes & includes) != 0 && (currentExcludes & excludes) == 0);
 }
 
-bool FolderData::HasDetailedData() const
-{
-  for (FileData* fd : mChildren)
-  {
-    if (fd->IsFolder())
-    {
-      FolderData* folder = CastFolder(fd);
-      if (folder->HasDetailedData())
-        return true;
-    }
-    else
-    {
-      const MetadataDescriptor& metadata = fd->Metadata();
-      if (!metadata.Image().IsEmpty()) return true;
-      if (!metadata.Thumbnail().IsEmpty()) return true;
-      if (!metadata.Description().empty()) return true;
-      if (!metadata.Publisher().empty()) return true;
-      if (!metadata.Developer().empty()) return true;
-      if (!metadata.Genre().empty()) return true;
-    }
-  }
-  return false;
-}
-
 bool FolderData::LookupGame(const FileData* game) const
 {
+  AutoGuard locker(*this);
   for (FileData* fd : mChildren)
   {
-    bool found = fd == game;
-    if (fd->IsFolder()) found |= (CastFolder(fd)->LookupGame(game));
-    if (found) return true;
+    if (fd == game) return true;
+    if (fd->IsFolder())
+      if (CastFolder(fd)->LookupGame(game))
+        return true;
   }
   return false;
 }
@@ -724,11 +755,9 @@ bool FolderData::LookupGame(const FileData* game) const
 FileData* FolderData::LookupGame(const String& item, SearchAttributes attributes, const String& path) const
 {
   // Recursively look for the game in subfolders too
+  AutoGuard locker(*this);
   for (FileData* fd : mChildren)
   {
-    Path filePath(fd->RomPath());
-    String filename = path.empty() ? filePath.ToString() : path + '/' + filePath.Filename();
-
     if (fd->IsFolder())
     {
       FolderData* folder = CastFolder(fd);
@@ -738,10 +767,11 @@ FileData* FolderData::LookupGame(const String& item, SearchAttributes attributes
     }
     else
     {
-      if ((attributes & SearchAttributes::ByHash) != 0 && fd->Metadata().RomCrc32AsString() == item)
-          return fd;
-      if ((attributes & SearchAttributes::ByNameWithExt) != 0 && strcasecmp(filename.c_str(), item.c_str()) == 0)
-          return fd;
+      Path filePath(fd->RomPath());
+      String filename = path.empty() ? filePath.ToString() : path + '/' + filePath.Filename();
+
+      if ((attributes & SearchAttributes::ByHash) != 0 && fd->Metadata().RomCrc32AsString() == item) return fd;
+      if ((attributes & SearchAttributes::ByNameWithExt) != 0 && strcasecmp(filename.c_str(), item.c_str()) == 0) return fd;
       if ((attributes & SearchAttributes::ByName) != 0)
         if (strcasecmp((path.empty() ? filePath.FilenameWithoutExtension() : path + '/' + filePath.FilenameWithoutExtension()).c_str(), item.c_str()) == 0)
           return fd;
@@ -753,6 +783,7 @@ FileData* FolderData::LookupGame(const String& item, SearchAttributes attributes
 FileData* FolderData::LookupGameByFilePath(const String& filepath) const
 {
   // Recursively look for the game in subfolders too
+  AutoGuard locker(*this);
   for (FileData* fd : mChildren)
     if (fd->IsFolder())
     {
@@ -772,6 +803,7 @@ FileData* FolderData::LookupGameByCRC32(int crc32) const
 {
   if (crc32 == 0) return nullptr;
   // Recursively look for the game in subfolders too
+  AutoGuard locker(*this);
   for (FileData* fd : mChildren)
     if (fd->IsFolder())
     {
@@ -783,29 +815,6 @@ FileData* FolderData::LookupGameByCRC32(int crc32) const
     else
       if (crc32 == fd->Metadata().RomCrc32())
         return fd;
-
-  return nullptr;
-}
-
-FileData* FolderData::GetNextFavoriteTo(FileData* reference)
-{
-  // Look for position index. If not found, start from the begining
-  int position = 0;
-  for (int i = mChildren.Count(); --i >= 0; )
-    if (mChildren[i] == reference)
-    {
-      position = i;
-      break;
-    }
-
-  // Look forward
-  for (int i = position; i < mChildren.Count(); i++)
-    if (mChildren[i]->Metadata().Favorite())
-      return mChildren[i];
-  // Look backward
-  for (int i = position; --i >= 0; )
-    if (mChildren[i]->Metadata().Favorite())
-      return mChildren[i];
 
   return nullptr;
 }
@@ -861,67 +870,30 @@ void FolderData::QuickSortDescending(FileData::List& items, int low, int high, F
 
 bool FolderData::Contains(const FileData* item, bool recurse) const
 {
+  AutoGuard locker(*this);
   for (FileData* fd : mChildren)
   {
     if ((fd->IsFolder()) && recurse)
-    {
       if (Contains(fd, true)) return true;
-    }
     if (fd == item) return true;
   }
   return false;
 }
 
-FileData::List FolderData::GetFilteredItemsRecursively(IFilter* filter, bool includefolders) const
+FileData::List FolderData::GetFilteredItemsRecursively(IFilter* filter, bool includefolders, bool autolock) const
 {
   FileData::List result;
   result.Reserve(countItemsRecursively(Filter::All, System().Excludes(), includefolders)); // Allocate once
-  getItemsRecursively(result, filter, includefolders);
+  getItemsRecursively(result, filter, includefolders, autolock);
 
   return result;
 }
 
-FileData::List FolderData::GetFilteredItemsRecursively(Filter filters, Filter excludes, bool includefolders) const
-{
-  FileData::List result;
-  result.Reserve(countItemsRecursively(filters, excludes, includefolders)); // Allocate once
-  getItemsRecursively(result, filters, excludes, includefolders);
-
-  return result;
-}
-
-FileData::List FolderData::GetAllItemsRecursively(bool includefolders,Filter excludes) const
+FileData::List FolderData::GetAllItemsRecursively(bool includefolders, Filter excludes) const
 {
   FileData::List result;
   result.Reserve(countItemsRecursively(Filter::All, excludes, includefolders)); // Allocate once
   getItemsRecursively(result, Filter::All, excludes, includefolders);
-
-  return result;
-}
-
-FileData::List FolderData::GetAllDisplayableItemsRecursively(bool includefolders, Filter excludes) const
-{
-  FileData::List result;
-  result.Reserve(countItemsRecursively(Filter::Normal | Filter::Favorite, excludes, includefolders)); // Allocate once
-  getItemsRecursively(result, Filter::Normal | Filter::Favorite, excludes, includefolders);
-
-  return result;
-}
-
-FileData::List FolderData::GetAllFavoritesRecursively(bool includefolders, Filter excludes) const
-{
-  FileData::List result;
-  result.Reserve(countItemsRecursively(Filter::Favorite, excludes, includefolders)); // Allocate once
-  getItemsRecursively(result, Filter::Favorite, excludes, includefolders);
-
-  return result;
-}
-
-FileData::List FolderData::GetFilteredItems(Filter filters, Filter excludes, bool includefolders) const
-{
-  FileData::List result;
-  result.Reserve(countItems(filters, excludes, includefolders)); // Allocate once
-  getItems(result, filters, excludes, includefolders);
 
   return result;
 }
@@ -935,34 +907,14 @@ FileData::List FolderData::GetAllItems(bool includefolders, Filter excludes) con
   return result;
 }
 
-FileData::List FolderData::GetAllDisplayableItems(bool includefolders, Filter excludes) const
-{
-  FileData::List result;
-  result.Reserve(countItems(Filter::Normal | Filter::Favorite, excludes, includefolders)); // Allocate once
-  getItems(result, Filter::Normal | Filter::Favorite, excludes, includefolders);
-
-  return result;
-}
-
-FileData::List FolderData::GetAllFavorites(bool includefolders, Filter excludes) const
-{
-  FileData::List result;
-  result.Reserve(countItems(Filter::Favorite, excludes, includefolders)); // Allocate once
-  getItems(result, Filter::Favorite, excludes, includefolders);
-
-  return result;
-}
-
 bool FolderData::IsDirty() const
 {
-  if (TopAncestor().HasDeletedChildren())
-    return true;
+  if (TopAncestor().HasDeletedChildren()) return true;
+  AutoGuard locker(*this);
   for (FileData* fd : mChildren)
   {
-    if (fd->IsFolder() && CastFolder(fd)->IsDirty())
-      return true;
-    if (fd->Metadata().IsDirty())
-      return true;
+    if (fd->Metadata().IsDirty()) return true;
+    if (fd->IsFolder() && CastFolder(fd)->IsDirty()) return true;
   }
   return false;
 }
@@ -1050,131 +1002,116 @@ int FolderData::GetItemsTo(FileData::List& to, FileData::Filter includes, FileDa
   return getItems(to, includes, excludes, includefolders);
 }
 
-void FolderData::LookupGamesFromPath(const MetadataStringHolder::IndexAndDistance& index, FileData::List& games) const
+void FolderData::LookupGamesFromPath(const StringHolderTypes::IndexAndDistance& index, FileData::List& games) const
 {
-  for(FileData* game : mChildren)
-    if (game->IsFolder()) CastFolder(game)->LookupGamesFromPath(index, games);
-    else if (game->Metadata().IsMatchingFileIndex(index.Index))
-        games.Add(game);
+  AutoGuard locker(*this);
+  for (FileData* fd : mChildren)
+    if (fd->IsFolder()) CastFolder(fd)->LookupGamesFromPath(index, games);
+    else if (fd->Metadata().IsMatchingFileIndex(index.Index))
+      games.Add(fd);
 }
 
-void FolderData::LookupGamesFromName(const MetadataStringHolder::IndexAndDistance& index, FileData::List& games) const
+void FolderData::LookupGamesFromName(const StringHolderTypes::IndexAndDistance& index, FileData::List& games) const
 {
-  for(FileData* game : mChildren)
-    if (game->IsFolder()) CastFolder(game)->LookupGamesFromName(index, games);
-    else if (game->Metadata().IsMatchingNameIndex(index.Index))
-          games.Add(game);
+  AutoGuard locker(*this);
+  for (FileData* fd : mChildren)
+    if (fd->IsFolder()) CastFolder(fd)->LookupGamesFromName(index, games);
+    else if (fd->Metadata().IsMatchingNameIndex(index.Index))
+      games.Add(fd);
 }
 
-//void FolderData::LookupGamesFromAliases(const MetadataStringHolder::IndexAndDistance& index, FileData::List& games) const
-//{
-//  for(FileData* game : mChildren)
-//    if (game->IsFolder()) CastFolder(game)->LookupGamesFromAliases(index, games);
-//    else if (game->Metadata().IsMatchingAliasIndex(index.Index))
-//      games.Add(game);
-//}
-
-//void FolderData::LookupGamesFromLicences(const MetadataStringHolder::IndexAndDistance& index, FileData::List& games) const
-//{
-//  for(FileData* game : mChildren)
-//    if (game->IsFolder()) CastFolder(game)->LookupGamesFromLicences(index, games);
-//    else if (game->Metadata().IsMatchingLicencesIndex(index.Index))
-//      games.Add(game);
-//}
-
-void FolderData::LookupGamesFromDescription(const MetadataStringHolder::IndexAndDistance& index, FileData::List& games) const
+void FolderData::LookupGamesFromDescription(const StringHolderTypes::IndexAndDistance& index, FileData::List& games) const
 {
-  for(FileData* game : mChildren)
-    if (game->IsFolder()) CastFolder(game)->LookupGamesFromDescription(index, games);
-    else if (game->Metadata().IsMatchingDescriptionIndex(index.Index))
-          games.Add(game);
+  AutoGuard locker(*this);
+  for (FileData* fd : mChildren)
+    if (fd->IsFolder()) CastFolder(fd)->LookupGamesFromDescription(index, games);
+    else if (fd->Metadata().IsMatchingDescriptionIndex(index.Index))
+      games.Add(fd);
 }
 
-void FolderData::LookupGamesFromDeveloper(const MetadataStringHolder::IndexAndDistance& index, FileData::List& games) const
+void FolderData::LookupGamesFromDeveloper(const StringHolderTypes::IndexAndDistance& index, FileData::List& games) const
 {
-  for(FileData* game : mChildren)
-    if (game->IsFolder()) CastFolder(game)->LookupGamesFromDeveloper(index, games);
-    else if (game->Metadata().IsMatchingDeveloperIndex(index.Index))
-          games.Add(game);
+  AutoGuard locker(*this);
+  for (FileData* fd : mChildren)
+    if (fd->IsFolder()) CastFolder(fd)->LookupGamesFromDeveloper(index, games);
+    else if (fd->Metadata().IsMatchingDeveloperIndex(index.Index))
+      games.Add(fd);
 }
 
 void
-FolderData::LookupGamesFromPublisher(const MetadataStringHolder::IndexAndDistance& index, FileData::List& games) const
+FolderData::LookupGamesFromPublisher(const StringHolderTypes::IndexAndDistance& index, FileData::List& games) const
 {
-  for(FileData* game : mChildren)
-    if (game->IsFolder()) CastFolder(game)->LookupGamesFromPublisher(index, games);
-    else if (game->Metadata().IsMatchingPublisherIndex(index.Index))
-          games.Add(game);
+  AutoGuard locker(*this);
+  for (FileData* fd : mChildren)
+    if (fd->IsFolder()) CastFolder(fd)->LookupGamesFromPublisher(index, games);
+    else if (fd->Metadata().IsMatchingPublisherIndex(index.Index))
+      games.Add(fd);
 }
 
-void FolderData::LookupGamesFromAll(const MetadataStringHolder::IndexAndDistance& index, FileData::List& games) const
+void FolderData::LookupGamesFromAll(const StringHolderTypes::IndexAndDistance& index, FileData::List& games) const
 {
-  for(FileData* game : mChildren)
-    if (game->IsFolder()) CastFolder(game)->LookupGamesFromAll(index, games);
-    else
-      switch ((FastSearchContext) index.Context)
-      {
-        case FastSearchContext::Path:
-          if (game->Metadata().IsMatchingFileIndex(index.Index)) games.Add(game);
-          break;
-        case FastSearchContext::Name:
-          if (game->Metadata().IsMatchingNameIndex(index.Index)) games.Add(game);
-          break;
-        case FastSearchContext::Description:
-          if (game->Metadata().IsMatchingDescriptionIndex(index.Index)) games.Add(game);
-          break;
-        case FastSearchContext::Developer:
-          if (game->Metadata().IsMatchingDeveloperIndex(index.Index)) games.Add(game);
-          break;
-        case FastSearchContext::Publisher:
-          if (game->Metadata().IsMatchingPublisherIndex(index.Index)) games.Add(game);
-          break;
-        case FastSearchContext::Licences :
-        case FastSearchContext::All:
-        default: break;
-      }
+  AutoGuard locker(*this);
+  for (FileData* fd : mChildren)
+    if (fd->IsFolder()) CastFolder(fd)->LookupGamesFromAll(index, games);
+    else switch ((FastSearchContext) index.Context)
+    {
+      case FastSearchContext::Path: if (fd->Metadata().IsMatchingFileIndex(index.Index)) games.Add(fd); break;
+      case FastSearchContext::Name: if (fd->Metadata().IsMatchingNameIndex(index.Index)) games.Add(fd); break;
+      case FastSearchContext::Description: if (fd->Metadata().IsMatchingDescriptionIndex(index.Index)) games.Add(fd); break;
+      case FastSearchContext::Developer: if (fd->Metadata().IsMatchingDeveloperIndex(index.Index)) games.Add(fd); break;
+      case FastSearchContext::Publisher: if (fd->Metadata().IsMatchingPublisherIndex(index.Index)) games.Add(fd); break;
+      case FastSearchContext::All:
+      case FastSearchContext::Licences :
+      default: break;
+    }
 }
 
 void FolderData::BuildFastSearchSeriesPath(FolderData::FastSearchItemSerie& into) const
 {
-  for(const FileData* game : mChildren)
-    if (game->IsFolder()) CastFolder(game)->BuildFastSearchSeriesPath(into);
-    else into.Set(game, game->Metadata().FileIndex());
+  AutoGuard locker(*this);
+  for (FileData* fd : mChildren)
+    if (fd->IsFolder()) CastFolder(fd)->BuildFastSearchSeriesPath(into);
+    else into.Set(fd, fd->Metadata().FileIndex());
 }
 
 void FolderData::BuildFastSearchSeriesName(FolderData::FastSearchItemSerie& into) const
 {
-  for(const FileData* game : mChildren)
-    if (game->IsFolder()) CastFolder(game)->BuildFastSearchSeriesName(into);
-    else  into.Set(game, !game->Metadata().Aliases().empty() ? game->Metadata().AliasesIndex() : game->Metadata().NameIndex());
+  AutoGuard locker(*this);
+  for (FileData* fd : mChildren)
+    if (fd->IsFolder()) CastFolder(fd)->BuildFastSearchSeriesName(into);
+    else  into.Set(fd, !fd->Metadata().Aliases().empty() ? fd->Metadata().AliasesIndex() : fd->Metadata().NameIndex());
 }
 
 void FolderData::BuildFastSearchSeriesLicences(FolderData::FastSearchItemSerie& into) const
 {
-  for(const FileData* game : mChildren)
-    if (game->IsFolder()) CastFolder(game)->BuildFastSearchSeriesLicences(into);
-    else into.Set(game, game->Metadata().LicencesIndex());
+  AutoGuard locker(*this);
+  for(const FileData* fd : mChildren)
+    if (fd->IsFolder()) CastFolder(fd)->BuildFastSearchSeriesLicences(into);
+    else into.Set(fd, fd->Metadata().LicencesIndex());
 }
 
 void FolderData::BuildFastSearchSeriesDescription(FolderData::FastSearchItemSerie& into) const
 {
-  for(const FileData* game : mChildren)
-    if (game->IsFolder()) CastFolder(game)->BuildFastSearchSeriesDescription(into);
-    else into.Set(game, game->Metadata().DescriptionIndex());
+  AutoGuard locker(*this);
+  for (FileData* fd : mChildren)
+    if (fd->IsFolder()) CastFolder(fd)->BuildFastSearchSeriesDescription(into);
+    else into.Set(fd, fd->Metadata().DescriptionIndex());
 }
 
 void FolderData::BuildFastSearchSeriesDeveloper(FolderData::FastSearchItemSerie& into) const
 {
-  for(const FileData* game : mChildren)
-    if (game->IsFolder()) CastFolder(game)->BuildFastSearchSeriesDeveloper(into);
-    else into.Set(game, game->Metadata().DeveloperIndex());
+  AutoGuard locker(*this);
+  for (FileData* fd : mChildren)
+    if (fd->IsFolder()) CastFolder(fd)->BuildFastSearchSeriesDeveloper(into);
+    else into.Set(fd, fd->Metadata().DeveloperIndex());
 }
 
 void FolderData::BuildFastSearchSeriesPublisher(FolderData::FastSearchItemSerie& into) const
 {
-  for(const FileData* game : mChildren)
-    if (game->IsFolder()) CastFolder(game)->BuildFastSearchSeriesPublisher(into);
-    else into.Set(game, game->Metadata().PublisherIndex());
+  AutoGuard locker(*this);
+  for (FileData* fd : mChildren)
+    if (fd->IsFolder()) CastFolder(fd)->BuildFastSearchSeriesPublisher(into);
+    else into.Set(fd, fd->Metadata().PublisherIndex());
 }
 
 std::random_device FolderData::sRandomDevice;

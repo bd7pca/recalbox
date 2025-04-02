@@ -7,6 +7,11 @@
 #include "MetadataDescriptor.h"
 #include "ItemType.h"
 #include "utils/cplusplus/Bitflags.h"
+#include <utils/storage/Set.h>
+
+// Usefull macros
+#define LockedStatement(fileData, executor) do{ (fileData).Lock(); executor; (fileData).Unlock(); }while(false)
+#define LockedExpression(fileData, expression) ({ (fileData).Lock(); auto expressionResult = (expression); (fileData).Unlock(); expressionResult; })
 
 // Forward declarations
 class SystemData;
@@ -64,14 +69,6 @@ class FileData
       All           = 7, //!< All attributes
     };
 
-    //! Precalc properties
-    enum class InternalProperties : char
-    {
-       None         = 0, //!< No properties
-       Preinstalled = 1, //!< It's a preinstalled game if path contains 'share_init'
-       NotAGame     = 2, //!< It's not a game if filename contains '[BIOS]' or 'ZZZ'
-    };
-
   protected:
     //! Top ancestor (link to system)
     RootFolderData& mTopAncestor;
@@ -79,7 +76,6 @@ class FileData
     FolderData* mParent;
     //! Item type - Const ensure mType cannot be modified after being set by the constructor, so that it's alays safe to use c-style cast for FolderData sub-class.
     const ItemType mType;
-    const InternalProperties mProperties;
 
     /*!
      * Constructor for subclasses only
@@ -96,10 +92,10 @@ class FileData
     bool mHasOtherVersions = false;
     String mWantedAliasRegion = "ss";
 
-    //! Get properties from the given path
-    static InternalProperties BuildProperties(const Path& path);
-
   public:
+    //! Type for mass locking
+    typedef HashSet<FolderData*> LockedOnce;
+
     /*!
      * Constructor
      * @param path Item path on filesystem
@@ -115,39 +111,41 @@ class FileData
      */
 
     [[nodiscard]] virtual String Name() const { return mMetadata.Name(); }
-    [[nodiscard]] inline String Hash() const { return mMetadata.RomCrc32AsString(); }
-    [[nodiscard]] inline ItemType Type() const { return mType; }
-    [[nodiscard]] inline Path RomPath() const { return mMetadata.Rom(); }
-    [[nodiscard]] inline FolderData* Parent() const { return mParent; }
-    [[nodiscard]] inline RootFolderData& TopAncestor() const { return mTopAncestor; }
+    [[nodiscard]] String Hash() const { return mMetadata.RomCrc32AsString(); }
+    [[nodiscard]] ItemType Type() const { return mType; }
+    [[nodiscard]] Path RomPath() const { return mMetadata.Rom(); }
+    [[nodiscard]] FolderData* Parent() const { return mParent; }
+    [[nodiscard]] RootFolderData& TopAncestor() const { return mTopAncestor; }
     [[nodiscard]] SystemData& System() const;
+    //! Check if we have a CRC32. Keep it unprotected to avoid over-locking object as it's a non critical data
+    [[nodiscard]] bool HasCrc32() const { return mMetadata.RomCrc32() != 0; }
 
     /*
      * Booleans
      */
 
-    [[nodiscard]] inline bool IsEmpty() const { return mType == ItemType::Empty; }
-    [[nodiscard]] inline bool IsHeader() const { return mType == ItemType::Header; }
-    [[nodiscard]] inline bool IsGame() const { return mType == ItemType::Game; }
-    [[nodiscard]] inline bool IsFolder() const { return mType == ItemType::Folder || mType == ItemType::Root; }
-    [[nodiscard]] inline bool IsFolderOnly() const { return mType == ItemType::Folder; }
-    [[nodiscard]] inline bool IsRoot() const { return mType == ItemType::Root; }
-    [[nodiscard]] inline bool IsTopMostRoot() const { return mType == ItemType::Root && mParent == nullptr; }
-    [[nodiscard]] inline bool HasOtherVersion() const { return mHasOtherVersions ; }
-    [[nodiscard]] inline String GetWantedAliasRegion() const { return mWantedAliasRegion ; }
+    [[nodiscard]] bool IsEmpty() const { return mType == ItemType::Empty; }
+    [[nodiscard]] bool IsHeader() const { return mType == ItemType::Header; }
+    [[nodiscard]] bool IsGame() const { return mType == ItemType::Game; }
+    [[nodiscard]] bool IsFolder() const { return mType == ItemType::Folder || mType == ItemType::Root; }
+    [[nodiscard]] bool IsFolderOnly() const { return mType == ItemType::Folder; }
+    [[nodiscard]] bool IsRoot() const { return mType == ItemType::Root; }
+    [[nodiscard]] bool IsTopMostRoot() const { return mType == ItemType::Root && mParent == nullptr; }
+    [[nodiscard]] bool HasOtherVersion() const { return mHasOtherVersions ; }
+    [[nodiscard]] String GetWantedAliasRegion() const { return mWantedAliasRegion ; }
 
     /*
      * Setters
      */
 
-    inline void SetParent(FolderData* parent) { mParent = parent; }
-
-    inline void SetHasOtherVersions(bool hasOtherVersions) { mHasOtherVersions = hasOtherVersions; }
-    inline void SetWantedAliasRegion(String wantedAliasRegion) { mWantedAliasRegion = wantedAliasRegion; }
     /*!
-     * Get Thumbnail path if there is one, or Image path.
-     * @return file path (may be empty)
+     * @brief Set this' parent. Can only be set by a folder and never modified
+     * @param parent Parent
      */
+    void SetParent(FolderData* parent) { mParent = parent; }
+
+    void SetHasOtherVersions(bool hasOtherVersions) { mHasOtherVersions = hasOtherVersions; }
+    void SetWantedAliasRegion(String wantedAliasRegion) { mWantedAliasRegion = wantedAliasRegion; }
     /*!
      * Get Thumbnail path if there is one, or Image path.
      * @return file path (may be empty)
@@ -200,7 +198,7 @@ class FileData
      * @brief Get region string
      * @return
      */
-    String Regions();
+    //String Regions();
 
     /*!
      * @brief Check if file data can be displayable
@@ -222,7 +220,6 @@ class FileData
     static TopLevelFilter BuildTopLevelFilter();
 };
 
-DEFINE_BITFLAG_ENUM(FileData::InternalProperties, int)
 DEFINE_BITFLAG_ENUM(FileData::TopLevelFilter, int)
 DEFINE_BITFLAG_ENUM(FileData::Filter, int)
 DEFINE_BITFLAG_ENUM(FileData::SearchAttributes, int)

@@ -605,7 +605,7 @@ FileData::Filter SystemData::Excludes() const
   return excludesFilter;
 }
 
-void SystemData::LookupGames(FolderData::FastSearchContext context, const MetadataStringHolder::IndexAndDistance& index, FileData::List& games) const
+void SystemData::LookupGames(FolderData::FastSearchContext context, const StringHolderTypes::IndexAndDistance& index, FileData::List& games) const
 {
   for(const RootFolderData* root : mRootOfRoot.SubRoots())
     switch(context)

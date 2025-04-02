@@ -4,4 +4,4 @@
 
 #include <systems/arcade/ArcadeGame.h>
 
-MetadataStringHolder ArcadeGame::sNameHolder(1024, 1024);
+MetadataStringHolder<16> ArcadeGame::sNameHolder(1024, 1024);

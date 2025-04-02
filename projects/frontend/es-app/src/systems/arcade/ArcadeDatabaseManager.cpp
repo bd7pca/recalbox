@@ -79,7 +79,7 @@ ArcadeDatabase* ArcadeDatabaseManager::LoadFlatDatabase([[maybe_unused]] const S
           mMap[game.Metadata().RomFileOnly().FilenameWithoutExtension()].Add(&game);
       }
   } Mapper(map);
-  mSystem.MasterRoot().ParseAllItems(Mapper);
+  mSystem.MasterRoot().ParseAllItems(Mapper, true);
 
   // Prepare raw manufacturers
   ManufacturerMap rawManufacturers;
@@ -314,7 +314,7 @@ void ArcadeDatabaseManager::AssignNames()
       }
   } Rename(mDatabases);
 
-  mSystem.MasterRoot().ParseAllItems(Rename);
+  mSystem.MasterRoot().ParseAllItems(Rename, true);
 }
 
 const ArcadeDatabase* ArcadeDatabaseManager::LookupDatabase() const
