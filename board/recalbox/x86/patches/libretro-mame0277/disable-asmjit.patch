@@ -1,0 +1,75 @@
+From b4e1f5f1b50fd3402232dd0385cac021ba488db6 Mon Sep 17 00:00:00 2001
+From: Vas Crabb <vas@vastheman.com>
+Date: Thu, 1 May 2025 23:31:40 +1000
+Subject: [PATCH] Only link asmjit if native DRCs are built.
+
+---
+ scripts/src/cpu.lua  | 25 +++++++++++++------------
+ scripts/src/main.lua |  2 +-
+ 2 files changed, 14 insertions(+), 13 deletions(-)
+
+diff --git a/scripts/src/cpu.lua b/scripts/src/cpu.lua
+index 65ebc2eacdb85..cb130e07527b8 100644
+--- a/scripts/src/cpu.lua
++++ b/scripts/src/cpu.lua
+@@ -21,9 +21,10 @@ for i, v in ipairs(DRC_CPUS) do
+ 		break
+ 	end
+ end
++CPU_INCLUDE_DRC_NATIVE = CPU_INCLUDE_DRC and (not _OPTIONS["FORCE_DRC_C_BACKEND"]) and ((_OPTIONS["PLATFORM"] == "x86") or (_OPTIONS["PLATFORM"] == "arm64"))
+ 
+ 
+-if (CPU_INCLUDE_DRC) then
++if CPU_INCLUDE_DRC then
+ 	files {
+ 		MAME_DIR .. "src/devices/cpu/drcbec.cpp",
+ 		MAME_DIR .. "src/devices/cpu/drcbec.h",
+@@ -41,16 +42,16 @@ if (CPU_INCLUDE_DRC) then
+ 		MAME_DIR .. "src/devices/cpu/x86log.h",
+ 		MAME_DIR .. "src/devices/cpu/drcumlsh.h",
+ 	}
+-	if (not _OPTIONS["FORCE_DRC_C_BACKEND"]) and ((_OPTIONS["PLATFORM"] == "x86") or (_OPTIONS["PLATFORM"] == "arm64")) then
+-		files {
+-			MAME_DIR .. "src/devices/cpu/drcbearm64.cpp",
+-			MAME_DIR .. "src/devices/cpu/drcbearm64.h",
+-			MAME_DIR .. "src/devices/cpu/drcbex64.cpp",
+-			MAME_DIR .. "src/devices/cpu/drcbex64.h",
+-			MAME_DIR .. "src/devices/cpu/drcbex86.cpp",
+-			MAME_DIR .. "src/devices/cpu/drcbex86.h",
+-		}
+-	end
++end
++if CPU_INCLUDE_DRC_NATIVE then
++	files {
++		MAME_DIR .. "src/devices/cpu/drcbearm64.cpp",
++		MAME_DIR .. "src/devices/cpu/drcbearm64.h",
++		MAME_DIR .. "src/devices/cpu/drcbex64.cpp",
++		MAME_DIR .. "src/devices/cpu/drcbex64.h",
++		MAME_DIR .. "src/devices/cpu/drcbex86.cpp",
++		MAME_DIR .. "src/devices/cpu/drcbex86.h",
++	}
+ end
+ 
+ --------------------------------------------------
+@@ -1295,7 +1296,7 @@ end
+ -- Beware that opt_tool can set the value, so we want both to be executed always
+ local want_disasm_i86  = opt_tool(CPUS, "I86")
+ local want_disasm_i386 = opt_tool(CPUS, "I386")
+-if want_disasm_i86 or want_disasm_i386 or CPU_INCLUDE_DRC then
++if want_disasm_i86 or want_disasm_i386 or CPU_INCLUDE_DRC_NATIVE then
+ 	table.insert(disasm_files , MAME_DIR .. "src/devices/cpu/i386/i386dasm.cpp")
+ 	table.insert(disasm_files , MAME_DIR .. "src/devices/cpu/i386/i386dasm.h")
+ end
+diff --git a/scripts/src/main.lua b/scripts/src/main.lua
+index d5f94bb60bdac..7b1971d0da18d 100644
+--- a/scripts/src/main.lua
++++ b/scripts/src/main.lua
+@@ -151,7 +151,7 @@ end
+ 		ext_lib("jpeg"),
+ 		"7z",
+ 	}
+-if not _OPTIONS["FORCE_DRC_C_BACKEND"] then
++if CPU_INCLUDE_DRC_NATIVE then
+ 	links {
+ 		"asmjit",
+ 	}
