@@ -16,10 +16,11 @@ define RECALBOX_RGB_DUAL_BUILD_CMDS
 	$(HOST_DIR)/bin/linux-dtc $(@D)/headphones-overlay.dts -o $(@D)/headphones.dtbo
 	$(HOST_DIR)/bin/linux-dtc $(@D)/recalboxrgbdual2-proto1-overlay.dts -o $(@D)/recalboxrgbdual2-proto1.dtbo
 	$(TARGET_CPP) -nostdinc -undef -x assembler-with-cpp -I$(LINUX_DIR)/include/ $(@D)/recalboxrgbdual2-proto2-overlay.dts $(@D)/recalboxrgbdual2-proto2-overlay.dtspp
-	$(TARGET_CPP) -nostdinc -undef -x assembler-with-cpp -I$(LINUX_DIR)/include/ $(@D)/recalboxrgbdual2-proto3-overlay.dts $(@D)/recalboxrgbdual2-proto3-overlay.dtspp
 	$(HOST_DIR)/bin/linux-dtc $(@D)/recalboxrgbdual2-proto2-overlay.dtspp -o $(@D)/recalboxrgbdual2-proto2.dtbo
+	$(TARGET_CPP) -nostdinc -undef -x assembler-with-cpp -I$(LINUX_DIR)/include/ $(@D)/recalboxrgbdual2-proto3-overlay.dts $(@D)/recalboxrgbdual2-proto3-overlay.dtspp
 	$(HOST_DIR)/bin/linux-dtc $(@D)/recalboxrgbdual2-proto3-overlay.dtspp -o $(@D)/recalboxrgbdual2-proto3.dtbo
-	$(HOST_DIR)/bin/linux-dtc $(@D)/recalboxrgbdual2-video-overlay.dts -o $(@D)/recalboxrgbdual2-video.dtbo
+	$(TARGET_CPP) -nostdinc -undef -x assembler-with-cpp -I$(LINUX_DIR)/include/ $(@D)/recalboxrgbdual2-video-overlay.dts $(@D)/recalboxrgbdual2-video-overlay.dtspp
+	$(HOST_DIR)/bin/linux-dtc $(@D)/recalboxrgbdual2-video-overlay.dtspp -o $(@D)/recalboxrgbdual2-video.dtbo
 endef
 
 ifeq ($(BR2_PACKAGE_RECALBOX_TARGET_RPI5_64),y)
