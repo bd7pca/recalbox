@@ -347,18 +347,22 @@ template</*IsPod*/typename T> class Array : private Allocator
       return -1;
     }
 
-    void Remove(const T* item)
+    bool Remove(const T* item)
     {
+      bool found = false;
       for(int i = fCount; --i >= 0; )
         if (__GET(i) == *item)
-          Delete(i);
+        { Delete(i); found = true; }
+      return found;
     }
 
-    void Remove(const T& item)
+    bool Remove(const T& item)
     {
+      bool found = false;
       for(int i = fCount; --i >= 0; )
         if (__GET(i) == item)
-          Delete(i);
+        { Delete(i); found = true; }
+      return found;
     }
 
     void Swap(int left, int right)

@@ -4,22 +4,14 @@
 
 #include <utils/Zip.h>
 #include <utils/hash/Crc32File.h>
+#include <games/FolderData.h>
 
 FileData::FileData(ItemType type, const Path& path, RootFolderData& ancestor)
 	: mTopAncestor(ancestor)
   , mParent(nullptr)
   , mType(type)
-  , mProperties(BuildProperties(path))
   , mMetadata(path, type != ItemType::Root ? GameAdapter::RawDisplayName(ancestor.System(), path) : path.FilenameWithoutExtension(), type)
 {
-}
-
-FileData::InternalProperties FileData::BuildProperties(const Path& path)
-{
-  InternalProperties props = InternalProperties::None;
-  if (path.ToString().StartsWith(LEGACY_STRING("ZZZ")) || path.ToString().Contains(LEGACY_STRING("[BIOS]"))) props |= InternalProperties::NotAGame;
-  if (path.ToString().Contains(LEGACY_STRING("share_init"))) props |= InternalProperties::Preinstalled;
-  return props;
 }
 
 FileData::FileData(const Path& path, RootFolderData& ancestor) : FileData(ItemType::Game, path, ancestor)
@@ -47,6 +39,7 @@ SystemData& FileData::System() const
 
 FileData& FileData::CalculateHash()
 {
+  if (mMetadata.RomCrc32() != 0) return *this;
   Path path(mMetadata.Rom());
 
   if (mType != ItemType::Game) return *this;
@@ -67,26 +60,23 @@ FileData& FileData::CalculateHash()
   {
     // Hash file
     unsigned int result = 0;
-    if (Crc32File(path).Crc32(result))
-      mMetadata.SetRomCrc32((int) result);
+    if (Crc32File(path).Crc32(result)) mMetadata.SetRomCrc32((int) result);
   }
 
   return *this;
 }
 
-String FileData::Regions()
+/*String FileData::Regions()
 {
+  CheckLock();
   String fileName = mMetadata.RomFileOnly().ToString();
   Regions::RegionPack regions = Regions::ExtractRegionsFromNoIntroName(fileName);
-  if (!regions.HasRegion())
-    regions = Regions::ExtractRegionsFromTosecName(fileName);
-  if (!regions.HasRegion())
-    regions = Regions::ExtractRegionsFromName(Name());
-  if (!regions.HasRegion())
-    regions = Metadata().Region();
+  if (!regions.HasRegion()) regions = Regions::ExtractRegionsFromTosecName(fileName);
+  if (!regions.HasRegion()) regions = Regions::ExtractRegionsFromName(Name());
+  if (!regions.HasRegion()) regions = Meta().Region();
 
   return Regions::Serialize4Regions(regions.Sort());
-}
+}*/
 
 bool FileData::IsDisplayable(TopLevelFilter topfilter) const
 {
@@ -125,3 +115,4 @@ FileData::TopLevelFilter FileData::BuildTopLevelFilter()
 
   return result;
 }
+
