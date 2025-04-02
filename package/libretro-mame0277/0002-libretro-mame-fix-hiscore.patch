@@ -57,7 +57,7 @@
 +      {
 +         snprintf(tmp_dir, sizeof(tmp_dir), "%s%c%s%c%s",
 +               "/usr/share/libretro-mame",
-+               slash, "mame0274", slash, dir_name[i]);
++               slash, "mame0276", slash, dir_name[i]);
 +      }
  
        Add_Option((char*)(tmp_dir));
@@ -69,7 +69,7 @@
  
  	local function get_data_path()
 -		return manager.machine.options.entries.homepath:value():match('([^;]+)') .. '/hiscore'
-+		return '/recalbox/share/saves/mame/mame0274/hiscore'
++		return '/recalbox/share/saves/mame/mame0276/hiscore'
  	end
  
  	-- configuration
