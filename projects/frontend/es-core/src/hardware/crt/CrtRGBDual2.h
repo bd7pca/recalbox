@@ -64,6 +64,8 @@ class CrtRGBDual2 : public ICrtInterface
 
     //! This adapter has support of forced 50hz
     [[nodiscard]] bool HasForced50hzSupport() const override { return true; }
+    [[nodiscard]] bool HasForced31khzSupport() const override { return true; }
+    [[nodiscard]] bool HasForcedCompositeSupport() const override { return true; }
 
     //! Get 50hz switch state
     [[nodiscard]] bool MustForce50Hz() const override { return GetRGBDual50hzSwitchState(); }
