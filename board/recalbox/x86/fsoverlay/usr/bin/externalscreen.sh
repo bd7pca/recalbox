@@ -20,6 +20,13 @@ PREFERED=$(recalbox_settings -command load -key system.externalscreen.prefered)
 FORCE_RES=$(recalbox_settings -command load -key system.externalscreen.forceresolution)
 FORCE_FREQ=$(recalbox_settings -command load -key system.externalscreen.forcefrequency)
 
+# Configure output for pinball
+CABINET=$(recalbox_settings -command load -key pinball.cabinet)
+if [[ "$CABINET" -eq 1 ]]; then
+  PREFERED=$(recalbox_settings -command load -key pinball.screen1)
+  FORCE_RES=$(recalbox_settings -command load -key pinball.screen1.resolution)
+fi
+
 if [ -n "$PREFERED" ]; then
   PREFERED_CONNECTED=$(echo "$OUTPUT_MAXRES" | grep "$PREFERED" | awk 'BEGIN {FS=";"} {print $1}')
 fi

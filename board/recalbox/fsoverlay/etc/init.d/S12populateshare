@@ -42,6 +42,7 @@ for DIR in cheats \
            system/.emulationstation/themes \
            system/bluetooth \
            system/configs \
+           system/configs/recalbox \
            system/logs \
            system/upgrade \
 	   saves/mame/mame0274 \
