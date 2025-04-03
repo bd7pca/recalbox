@@ -25,6 +25,16 @@
 		<menu id="auto" caption="Xemu Settings" include="true">
 			<setting caption="Resolution" core="xemu" file="$configs/xemu/xemu.toml" fileType="sini" key="display.quality/surface_scale" type="list" values="1:1x|2:2x|3:3x|4:4x|5:5x|6:6x|7:7x|8:8x|9:9x|10:10x" default="1" help="Choose the internal resolution of the Xbox." />
 		</menu>
+		<menu id="auto" caption="Visual Pinball Settings" include="true">
+			<setting caption="Table Screen" core="vpinball:vpinball" if="board.ispcboard" file="$home/recalbox.conf" fileType="ini" key="system.externalscreen.prefered" type="list" default="None" values=":None|eDP:eDP|HDMI-A-0:HDMI-A-0" help="Choose screen and resolution" />
+			<setting caption="Table Resolution" core="vpinball:vpinball" if="board.ispcboard" file="$home/recalbox.conf" fileType="ini" key="system.externalscreen.forceresolution" type="list" default="None" values="1920x1080|1280x1024" help="Choose screen and resolution" />
+			<setting caption="Backglass Screen" core="vpinball:vpinball" if="board.ispcboard" file="$home/recalbox.conf" fileType="ini" key="pinball.screen2" type="list" default="None" values=":None|eDP:eDP|HDMI-A-0:HDMI-A-0" help="Choose screen and resolution" />
+			<setting caption="Backglass Resolution" core="vpinball:vpinball" if="board.ispcboard" file="$configs/recalbox/tmp-vpinball.ini" fileType="ini" key="pinball.screen2" type="list" default="None" values="1920x1080|1280x1024" help="Choose screen and resolution" />
+			<setting caption="Multiscreen Mode" core="vpinball:vpinball" if="board.ispcboard" file="$home/recalbox.conf" fileType="ini" key="pinball.cabinet" type="nbool" default="0" help="Enbale Cabinet Mode" />
+			<setting caption="Ball Trail" core="vpinball:vpinball" file="$configs/recalbox/tmp-vpinball.ini" fileType="ini" key="ball_trail" type="nbool" default="0" help="Enable Ball trail" />
+			<setting caption="Score Size" core="vpinball:vpinball" file="$configs/recalbox/tmp-vpinball.ini" fileType="ini" key="score_size" type="list" default="1" values="1:x1|2:x2|3:x3" help="Choose size of score panel" />
+			<setting caption="Performance Profile" core="vpinball:vpinball" file="$configs/recalbox/tmp-vpinball.ini" fileType="ini" key="profile" type="list" default="1" values="1:Low|2:Medium|3:High" help="Choose performance profile" />
+		</menu>
 	</menu>
 	<!--
 		QUIT MENU
@@ -318,16 +328,6 @@
 				<item id="BootOnGamelist" caption="BOOT ON GAMELIST" help="On boot, recalbox will show the list of games of the selected system rather than the system view." />
 				<item id="BootShowVideo" caption="BOOT VIDEOS" help="Enabled or disable videos on boot." />
 				<item id="HideSystemView" caption="HIDE SYSTEM VIEW" help="When activated, Recalbox boot on gamelist and goes not allow to move back to the system list." />
-			</menu>
-			<!--
-                PINBALL
-            -->
-			<menu id="PinballSettings" caption="PINBALL SETTINGS" if="pcboard or pi5board" help="Settings of Visual Pinball">
-				<item id="VPCabinetMode" caption="ENABLE CABINET MODE" help="Enable cabinet mode" />
-				<item id="VPEnableBallTrail" caption="ENABLE BALL TRAIL" help="Enable ball trail" />
-				<item id="VPBackglassScreen" caption="BACKGLASS SCREEN" help="Please complete documentation" />
-				<item id="VPBackglassResolution" caption="BACKGLASS RESOLUTION" help="Please complete documentation" />
-				<item id="VPProfile" caption="PROFILE" help="Please complete documentation" />
 			</menu>
 			<!--
                 GLOBAL RESOLUTIONS
