@@ -5,7 +5,7 @@
 ################################################################################
 
 # Version: Commits on Apr 5, 2024
-LIBDMDUTIL_VERSION = bad83bc73e635d18524ca07753e6770be124cd71
+LIBDMDUTIL_VERSION = f54f084e995782948d30554391ea57a02010d3db
 LIBDMDUTIL_SITE = $(call github,vpinball,libdmdutil,$(LIBDMDUTIL_VERSION))
 LIBDMDUTIL_LICENSE = BSD-3-Clause
 LIBDMDUTIL_LICENSE_FILES = LICENSE
