@@ -9,6 +9,12 @@ from configgen.generators.Generator import Generator
 from configgen.generators.vpinball.vpinballControllers import VpinballControllers
 from configgen.settings.keyValueSettings import keyValueSettings
 from configgen.utils.recallog import recallog
+from configgen.generators.vpinball.vpinballOptions import (
+    default_player,
+    default_standalone,
+    default_fss,
+    profile_perf,
+)
 
 
 class VpinballGenerator(Generator):
@@ -22,6 +28,10 @@ class VpinballGenerator(Generator):
         windowx = (int(scr1Res) + (int(scr2Res) / 2)) - (int(b2sXsize / 2))
         return windowx
 
+    def load_settings(self, section, settings, file):
+        for x, y in settings.items():
+            file.set(section, x, y)
+
     def generate(self, system: Emulator, playersControllers: ControllerPerPlayer, recalboxOptions: keyValueSettings, args) -> Command:
         """
         Load, override keys and save back emulator's configuration file
@@ -30,9 +40,10 @@ class VpinballGenerator(Generator):
 
         recalconf = keyValueSettings(recalboxFiles.recalboxConf)
         recalconf.loadFile(True)
-        conf = keyValueSettings("/recalbox/share/system/configs/recalbox/tmp-vpinball.ini")
+        conf = keyValueSettings(
+            "/recalbox/share/system/configs/recalbox/tmp-vpinball.ini"
+        )
         conf.loadFile(True)
-        have_custom = False
 
         if not os.path.exists(recalboxFiles.vpinballRootFolder):
             os.makedirs(recalboxFiles.vpinballRootFolder)
@@ -43,12 +54,10 @@ class VpinballGenerator(Generator):
                 recalboxFiles.vpinballConfigFile,
             )
 
-        if os.path.exists(recalboxFiles.vpinballRootFolder + '/VPinballX-custom.ini'):
+        if os.path.exists(recalboxFiles.vpinballRootFolder + "/VPinballX-custom.ini"):
             recallog("*** Using Custom VPinballX.ini file ***")
-            have_custom = True
-            recalboxFiles.vpinballConfigFile = recalboxFiles + '/VPinballX-custom.ini'
-
-        if not have_custom:
+            recalboxFiles.vpinballConfigFile = recalboxFiles + "/VPinballX-custom.ini"
+        else:
             try:
                 vpinballSettings = configparser.ConfigParser(
                     strict=False, allow_no_value=True, empty_lines_in_values=False
@@ -67,6 +76,7 @@ class VpinballGenerator(Generator):
             if not vpinballSettings.has_section("Player"):
                 vpinballSettings.add_section("Player")
 
+            vpinball_mode = "desktop"
             ballTrail = conf.getBool("ball_trail", 0)
             cabinetMode = recalconf.getBool("pinball.cabinet", 0)
             b2sSize = int(conf.getString("score_size", "1"))
@@ -76,93 +86,71 @@ class VpinballGenerator(Generator):
             xB2sSize = [290, 75]
 
             if screen1 != "None":
-                screen1Resolution = recalconf.getString("system.externalscreen.forceresolution", "1920x1080").split('x')
+                screen1Resolution = recalconf.getString(
+                    "system.externalscreen.forceresolution", "1920x1080"
+                ).split("x")
+
+            self.load_settings("Player", default_player, vpinballSettings)
+            self.load_settings("Standalone", default_standalone, vpinballSettings)
+            self.load_settings("Player", profile_perf[profile], vpinballSettings)
 
             if ballTrail:
                 vpinballSettings.set("Player", "BallTrail", "1")
                 vpinballSettings.set("Player", "BallTrailStrength", "0.5")
-            else:
-                vpinballSettings.set("Player", "BallTrail", "")
-                vpinballSettings.set("Player", "BallTrailStrength", "")
 
-            vpinballSettings.set("Player", "SoundDevice", "-1")
-            vpinballSettings.set("Player", "BGSet", "0")
-            vpinballSettings.set("Standalone", "PinMAMEWindow", "0")
-            vpinballSettings.set("Standalone", "PinMAMEWindowX", "")
-            vpinballSettings.set("Standalone", "PinMAMEWindowY", "")
-            vpinballSettings.set("Standalone", "PinMAMEWindowWidth", "")
-            vpinballSettings.set("Standalone", "PinMAMEWindowHeight", "")
-            vpinballSettings.set("Standalone", "PinMAMEWindowRotation", "0")
-            vpinballSettings.set("Standalone", "B2SHideB2SDMD", "1")
-            vpinballSettings.set("Standalone", "B2SHideDMD", "1")
-            vpinballSettings.set("Standalone", "B2SWindows", "1")
-            vpinballSettings.set("Standalone", "B2SBackglassX", "")
-            vpinballSettings.set("Standalone", "B2SBackglassY", "")
-            vpinballSettings.set("Standalone", "B2SBackglassWidth", "0")
-            vpinballSettings.set("Standalone", "B2SBackglassHeight", "0")
-            vpinballSettings.set("Standalone", "FlexDMDWindowX", "")
-            vpinballSettings.set("Standalone", "FlexDMDWindowY", "")
-            vpinballSettings.set("Standalone", "FlexDMDWindowWidth", "")
-            vpinballSettings.set("Standalone", "FlexDMDWindowHeight", "")
-            vpinballSettings.set("Standalone", "FlexDMDWindowRotation", "0")
-
-            if system.Rotation.value > 0 and screen2 == "None":
+            if system.Rotation.value > 0 and not cabinetMode:
+                vpinball_mode = "FSS"
                 vpinballSettings.set("Player", "BGSet", "1")
-                vpinballSettings.set("Standalone", "PinMAMEWindow", "1")
-                vpinballSettings.set("Standalone", "PinMAMEWindowRotation", "3")
-                vpinballSettings.set("Standalone", "FlexDMDWindowRotation", "3")
-                vpinballSettings.set("Standalone", "FlexDMDWindowWidth", "75")
-                vpinballSettings.set("Standalone", "FlexDMDWindowHeight", "290")
-                vpinballSettings.set("Standalone", "PinMAMEWindowWidth", "75")
-                vpinballSettings.set("Standalone", "PinMAMEWindowHeight", "290")
+                self.load_settings("Standalone", default_fss, vpinballSettings)
 
-            if cabinetMode and system.Rotation.value > 0 and screen2 != "None":
-                screen2Resolution = conf.getString("screen2_res", "1920x1080").split('x')
-                if b2sSize != 1:
-                    xB2sSize = self.get_b2s_size(b2sSize)
-                B2sWindowX = self.get_b2s_x(screen1Resolution[0], screen2Resolution[0], xB2sSize[0])
-                vpinballSettings.set("Player", "BGSet", "1")
-                vpinballSettings.set("Standalone", "B2SBackglassX", screen1Resolution[0])
-                vpinballSettings.set("Standalone", "B2SBackglassY", "0")
-                vpinballSettings.set("Standalone", "B2SBackglassWidth", screen2Resolution[0])
-                vpinballSettings.set("Standalone", "B2SBackglassHeight", screen2Resolution[1])
-                vpinballSettings.set("Standalone", "PinMAMEWindowX", str(int(B2sWindowX)))
-                vpinballSettings.set("Standalone", "PinMAMEWindowY", str(int(screen2Resolution[1]) * 0.8))
-                vpinballSettings.set("Standalone", "PinMAMEWindowWidth", str(xB2sSize[0]))
-                vpinballSettings.set("Standalone", "PinMAMEWindowHeight", str(xB2sSize[1]))
-                vpinballSettings.set("Standalone", "FlexDMDWindowX", str(int(B2sWindowX)))
-                vpinballSettings.set("Standalone", "FlexDMDWindowY", str(int(screen2Resolution[1]) * 0.8))
-                vpinballSettings.set("Standalone", "FlexDMDWindowWidth", str(xB2sSize[0]))
-                vpinballSettings.set("Standalone", "FlexDMDWindowHeight", str(xB2sSize[1]))
-                vpinballSettings.set("Standalone", "B2SWindows", "1")
+            if cabinetMode and system.Rotation.value > 0:
+                if screen2 == "None":
+                    os.exit(1)
+                else:
+                    vpinball_mode = "cabinet"
+                    screen2Resolution = conf.getString("screen2_res", "1920x1080").split("x")
+                    if b2sSize != 1:
+                        xB2sSize = self.get_b2s_size(b2sSize)
+                    B2sWindowX = self.get_b2s_x(
+                        screen1Resolution[0], screen2Resolution[0], xB2sSize[0]
+                    )
+                    vpinballSettings.set("Player", "BGSet", "1")
+                    cabinet_settings = {
+                            "B2SWindows": "1",
+                            "B2SHideGrill": "0",
+                            "B2SBackglassX": screen1Resolution[0],
+                            "B2SBackglassY": "0",
+                            "B2SBackglassWidth": screen2Resolution[0],
+                            "B2SBackglassHeight": screen2Resolution[1],
+                            "PUPBackglassWindowX": screen1Resolution[0],
+                            "PUPBackglassWindowY": "0",
+                            "PUPBackglassWindowWidth": screen2Resolution[0],
+                            "PUPBackglassWindowHeight": screen2Resolution[1],
+                            "PinMAMEWindow": "1",
+                            "PinMAMEWindowX": str(int(B2sWindowX)),
+                            "PinMAMEWindowY": str(int(screen2Resolution[1]) * 0.8),
+                            "PinMAMEWindowWidth": str(xB2sSize[0]),
+                            "PinMAMEWindowHeight": str(xB2sSize[1]),
+                            "FlexDMDWindowX": str(int(B2sWindowX)),
+                            "FlexDMDWindowY": str(int(screen2Resolution[1]) * 0.8),
+                            "FlexDMDWindowWidth": str(xB2sSize[0]),
+                            "FlexDMDWindowHeight": str(xB2sSize[1]),
+                    }
+                    self.load_settings("Standalone", cabinet_settings, vpinballSettings)
 
-            if profile == "1":
-                vpinballSettings.set("Player", "FXAA", "0")
-                vpinballSettings.set("Player", "Sharpen", "0")
-                vpinballSettings.set("Player", "DisableAO", "1")
-                vpinballSettings.set("Player", "DynamicAO", "0")
-                vpinballSettings.set("Player", "SSRefl", "0")
-                vpinballSettings.set("Player", "PFReflection", "3")
-                vpinballSettings.set("Player", "ForceAnisotropicFiltering", "0")
-                vpinballSettings.set("Player", "AlphaRampAccuracy", "5")
-            elif profile == "2":
-                vpinballSettings.set("Player", "FXAA", "")
-                vpinballSettings.set("Player", "Sharpen", "")
-                vpinballSettings.set("Player", "DisableAO", "")
-                vpinballSettings.set("Player", "DynamicAO", "")
-                vpinballSettings.set("Player", "SSRefl", "")
-                vpinballSettings.set("Player", "PFReflection", "")
-                vpinballSettings.set("Player", "ForceAnisotropicFiltering", "")
-                vpinballSettings.set("Player", "AlphaRampAccuracy", "")
-            elif profile == "3":
-                vpinballSettings.set("Player", "FXAA", "3")
-                vpinballSettings.set("Player", "Sharpen", "2")
-                vpinballSettings.set("Player", "DisableAO", "0")
-                vpinballSettings.set("Player", "DynamicAO", "1")
-                vpinballSettings.set("Player", "SSRefl", "1")
-                vpinballSettings.set("Player", "PFReflection", "5")
-                vpinballSettings.set("Player", "ForceAnisotropicFiltering", "1")
-                vpinballSettings.set("Player", "AlphaRampAccuracy", "10")
+            path_rom = args.rom.rpartition("/")[0]
+            rom_name = args.rom.rpartition(".")[0]
+
+            if os.path.isdir(path_rom + "/override"):
+                if os.path.exists(path_rom + "/override/" + vpinball_mode + ".ini"):
+                    recallog("*** Load override settings ***")
+                    shutil.copy(
+                        path_rom + "/override/" + vpinball_mode + ".ini",
+                        rom_name + ".ini",
+                    )
+                else:
+                    if os.path.exists(rom_name + ".ini"):
+                        os.remove(rom_name + ".ini")
 
             with open(recalboxFiles.vpinballConfigFile, "w") as configfile:
                 vpinballSettings.write(configfile)
