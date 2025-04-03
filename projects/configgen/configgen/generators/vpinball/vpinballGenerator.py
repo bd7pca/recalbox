@@ -149,8 +149,14 @@ class VpinballGenerator(Generator):
                         rom_name + ".ini",
                     )
                 else:
-                    if os.path.exists(rom_name + ".ini"):
-                        os.remove(rom_name + ".ini")
+                    if os.path.exists(path_rom + "/override/default.ini"):
+                        shutil.copy(
+                            path_rom + "/override/default.ini",
+                            rom_name + ".ini",
+                        )
+                    else:
+                        if os.path.exists(rom_name + ".ini"):
+                            os.remove(rom_name + ".ini")
 
             with open(recalboxFiles.vpinballConfigFile, "w") as configfile:
                 vpinballSettings.write(configfile)
