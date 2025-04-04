@@ -713,6 +713,10 @@ void DetailedGameListView::OverlayApply(const Transform4x4f& parentTrans, const 
     // Color shift
     bool fade = data != getCursor();
 
+    /*
+     * ----------- Fixed length decorations
+     */
+
     // Genre
     if (hasFlag(mDecorations, RecalboxConf::GamelistDecoration::Genre))
       if (data->Metadata().GenreId() != GameGenres::None)
@@ -741,6 +745,25 @@ void DetailedGameListView::OverlayApply(const Transform4x4f& parentTrans, const 
                             HalfColor(mDecorationPlayersTemplate.BottomLeftColor(), fade));
       x -= mFlagMargin;
     }
+
+    // Support type
+    if (hasFlag(mDecorations, RecalboxConf::GamelistDecoration::SupportType))
+      if (data->Metadata().SupportType() != SupportTypes::Unknown)
+      {
+        // Draw side
+        std::shared_ptr<TextureResource>& typeTexture = mPictogramCaches.GetSupportType(data->Metadata().SupportType(), flagHeight);
+        x -= (int)typeTexture->realWidth();
+        Renderer::DrawTexture(*typeTexture, x, y, (int)typeTexture->realWidth(), flagHeight, true,
+                              HalfColor(mDecorationFlagsTemplate.TopLeftColor(), fade),
+                              HalfColor(mDecorationFlagsTemplate.TopRightColor(), fade),
+                              HalfColor(mDecorationFlagsTemplate.BottomRightColor(), fade),
+                              HalfColor(mDecorationFlagsTemplate.BottomLeftColor(), fade));
+        x -= mFlagMargin;
+      }
+
+    /*
+     * ----------- Variable length decorations
+     */
 
     // Regions
     if (hasFlag(mDecorations, RecalboxConf::GamelistDecoration::Regions))
@@ -982,22 +1005,32 @@ float DetailedGameListView::OverlayGetRightOffset(FileData* const& data, int lab
     result += mFlagWidth + mFlagMargin;
   if (hasFlag(mDecorations, RecalboxConf::GamelistDecoration::Genre))
     result += mFlagWidth + mFlagMargin;
-  if (hasFlag(mDecorations, RecalboxConf::GamelistDecoration::SupportNumber) && data->Metadata().HasSupportInformation())
+  if ((hasFlag(mDecorations, RecalboxConf::GamelistDecoration::SupportNumber) && data->Metadata().HasSupportInformation()) ||
+       hasFlag(mDecorations, RecalboxConf::GamelistDecoration::SupportType))
   {
     int flagHeight = Math::roundi(mList.getFont()->getHeight(1.f));
-    result += (int)mPictogramCaches.GetSupportRightPart(flagHeight)->realWidth();
-    if (data->Metadata().SupportTotal() != 0)
+    if (hasFlag(mDecorations, RecalboxConf::GamelistDecoration::SupportType))
     {
-      result += (int)mPictogramCaches.GetSupportNumber(data->Metadata().SupportTotal(), flagHeight)->realWidth();
-      if (data->Metadata().SupportIndex() != 0 || data->Metadata().SupportSide() != SupportSides::None)
-        result += (int)mPictogramCaches.GetSupportSeparator(flagHeight)->realWidth();
+      if (data->Metadata().SupportType() != SupportTypes::Unknown)
+        result += (int) mPictogramCaches.GetSupportType(data->Metadata().SupportType(), flagHeight)->realWidth();
     }
-    if (data->Metadata().SupportSide() != SupportSides::None)
-      result += (int)mPictogramCaches.GetSupportSide(data->Metadata().SupportSide(), flagHeight)->realWidth();
-    if (data->Metadata().SupportIndex() != 0)
-      result += (int)mPictogramCaches.GetSupportNumber(data->Metadata().SupportIndex(), flagHeight)->realWidth();
-    result += (int)mPictogramCaches.GetSupportLeftPart(flagHeight)->realWidth() + mFlagMargin;
+    if (hasFlag(mDecorations, RecalboxConf::GamelistDecoration::SupportNumber))
+    {
+      result += (int) mPictogramCaches.GetSupportRightPart(flagHeight)->realWidth();
+      if (data->Metadata().SupportTotal() != 0)
+      {
+        result += (int) mPictogramCaches.GetSupportNumber(data->Metadata().SupportTotal(), flagHeight)->realWidth();
+        if (data->Metadata().SupportIndex() != 0 || data->Metadata().SupportSide() != SupportSides::None)
+          result += (int) mPictogramCaches.GetSupportSeparator(flagHeight)->realWidth();
+      }
+      if (data->Metadata().SupportSide() != SupportSides::None)
+        result += (int) mPictogramCaches.GetSupportSide(data->Metadata().SupportSide(), flagHeight)->realWidth();
+      if (data->Metadata().SupportIndex() != 0)
+        result += (int) mPictogramCaches.GetSupportNumber(data->Metadata().SupportIndex(), flagHeight)->realWidth();
+      result += (int) mPictogramCaches.GetSupportLeftPart(flagHeight)->realWidth() + mFlagMargin;
+    }
   }
+
   return (float)result;
 }
 
@@ -1131,7 +1164,7 @@ void DetailedGameListView::populateList(const FolderData& folder)
       return;
     }
     // Otherwise, insert en emergency empty item
-    else items.Add(&mEmptyListItem); // Insert "EMPTY SYSTEM" item
+    items.Add(&mEmptyListItem); // Insert "EMPTY SYSTEM" item
   }
 
   // Sort

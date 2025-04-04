@@ -371,6 +371,7 @@ bool Board::IsHandheldSystem()
     case Case::CaseModel::SuperPiCase:
     case Case::CaseModel::MegaPiCase:
     case Case::CaseModel::ArgonOne:
+    case Case::CaseModel::ArgonOneV3:
     case Case::CaseModel::RaspberryPiTouchDisplay:
     case Case::CaseModel::RecalboxRGBDualOrRGBHat:
     case Case::CaseModel::SixtyFourPiCase:

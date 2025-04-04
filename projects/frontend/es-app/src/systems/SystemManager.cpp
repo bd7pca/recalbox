@@ -293,6 +293,8 @@ void SystemManager::BuildDynamicMetadata(SystemData& system)
             }
           }
 
+          game.Metadata().SetSupportType(game.System().Descriptor().LookupSupportType(romPath.Extension()));
+
           // Not a game?
           game.Metadata().SetNoGame(game.Name().StartsWith(LEGACY_STRING("ZZZ")) || fileName.Contains(LEGACY_STRING("[BIOS]")));
         }
@@ -334,8 +336,8 @@ void SystemManager::InitializeSystem(SystemData* system)
   {
     if (!system->IsVirtual())
     {
-      // Hashing
-      mHasher.Push(system);
+      // Automatic data completion
+      mDataCompleter.Push(system);
       // Game In Png?
       CheckAutoScraping(*system);
       // Overrides?
@@ -1344,7 +1346,7 @@ void SystemManager::UpdateAllGameLists()
 
 void SystemManager::DeleteAllSystems(bool updateGamelists)
 {
-  mHasher.MustQuit();
+  //mDataCompleter.MustQuit();
 
   if (updateGamelists && !mAllSystems.Empty())
     UpdateAllGameLists();
@@ -1472,6 +1474,8 @@ FileData::List SystemManager::SearchTextInGames(FolderData::FastSearchContext co
   { LOG(LogDebug) << "[Search] Fast lookup cache built in " << ((DateTime() - start).TotalMilliseconds()) << "ms"; }
 
   // Collect result
+  struct IntermediateResult { int distance; FileData* game; };
+  std::vector<IntermediateResult> intermediateResults;
   FileData::List results;
   FileData::TopLevelFilter filter = FileData::BuildTopLevelFilter();
   for(int i = -1; ++i < resultIndexes.Count(); )
@@ -1479,10 +1483,15 @@ FileData::List SystemManager::SearchTextInGames(FolderData::FastSearchContext co
     const StringHolderTypes::IndexAndDistance& resultIndex = resultIndexes(i);
     FolderData::FastSearchItemSerie& serie = mFastSearchSeries[resultIndex.Context];
     for(FolderData::FastSearchItem* item = serie.Get(resultIndex.Index); item != nullptr; item = serie.Next(item))
-      if (item->Game != nullptr && item->Game->IsDisplayable(filter)) results.Add((FileData*)item->Game);
-    if (results.Count() >= maxglobal) break;
+      if (item->Game != nullptr && item->Game->IsDisplayable(filter)) intermediateResults.push_back({resultIndex.Distance, (FileData*)item->Game });
+    if ((int)intermediateResults.size() >= maxglobal) break;
   }
-  { LOG(LogDebug) << "[Search] Final result: " << results.Count() << " games"; }
+  { LOG(LogDebug) << "[Search] Final result: " << intermediateResults.size() << " games"; }
+
+  // Final sort & copy
+  std::sort(intermediateResults.begin(), intermediateResults.end(), [](const IntermediateResult& a, const IntermediateResult& b) { return a.distance == b.distance ? a.game->Name() < b.game->Name() : a.distance < b.distance;  });
+  for(const IntermediateResult& inter : intermediateResults)
+    results.Add(inter.game);
 
   return results;
 }

@@ -21,7 +21,7 @@ void SystemDescriptor::StoreExtensionTypes(const String& extensiontypes)
   for(const String& group : extensiontypes.Split(','))
     if (group.Extract('=', key, value, true))
     {
-      SupportType type = ConvertSupportType(value);
+      SupportTypes type = ConvertSupportType(value);
       for(const String& extension: key.Split('|'))
         mExtensionTypes.Add({ ExtensionTo8Bytes(extension), type });
     }
@@ -31,7 +31,7 @@ void SystemDescriptor::StoreExtensionTypes(const String& extensiontypes)
     }
 }
 
-SupportType SystemDescriptor::LookupSupportType(const String& extension)
+SupportTypes SystemDescriptor::LookupSupportType(const String& extension) const
 {
   long long int ext = ExtensionTo8Bytes(extension.ToTrimLeft('.').LowerCase());
   // Regular extension
@@ -43,5 +43,5 @@ SupportType SystemDescriptor::LookupSupportType(const String& extension)
     if (e.mExtension == '*')
       return e.mType;
   // Unknown
-  return SupportType::Unknown;
+  return SupportTypes::Unknown;
 }

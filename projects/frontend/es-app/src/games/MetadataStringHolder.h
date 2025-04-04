@@ -253,7 +253,7 @@ class MetadataStringHolder
 
     /*!
      * @brief Get the index of the sub-string at the given char position from metastring
-     * @param pos Char position in the metastringh
+     * @param pos Char position in the metastring
      * @return Index or -1 if the position is OOB
      */
     StringHolderTypes::IndexAndDistance IndexFromPos(int pos, int context)
@@ -263,11 +263,11 @@ class MetadataStringHolder
       // Last item? (avoid the end computation in the main loop)
       if (pos >= mIndexes.Last()) return { mIndexes.Count() - 1, (short)(pos - mIndexes.Last()), (short)context };
 
-      for(int left = 0, right = mIndexes.Count() - 2; ; )
+      for(int left = 0, right = mIndexes.Count() - 1; ; )
       {
         int pivot = (left + right) >> 1;
         if (pos < mIndexes[pivot]) right = pivot;
-        else if (pos >= mIndexes[pivot + 1]) left = pivot;
+        else if (pos >= mIndexes[pivot + 1]) left = pivot + 1;
         else return { pivot, (short)(pos - mIndexes[pivot]), (short)context };
       }
     }

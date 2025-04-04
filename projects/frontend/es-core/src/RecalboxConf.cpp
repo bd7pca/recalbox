@@ -229,6 +229,7 @@ RecalboxConf::GamelistDecoration RecalboxConf::GamelistDecorationFromString(cons
   GamelistDecoration result = GamelistDecoration::None;
   for(const String& item : gameDecoration.Split(','))
   {
+    if (item == "types") result |= GamelistDecoration::SupportType;
     if (item == "supports") result |= GamelistDecoration::SupportNumber;
     if (item == "regions") result |= GamelistDecoration::Regions;
     if (item == "players") result |= GamelistDecoration::Players;
@@ -238,10 +239,11 @@ RecalboxConf::GamelistDecoration RecalboxConf::GamelistDecorationFromString(cons
   return result;
 }
 
-const String RecalboxConf::GamelistDecorationFromEnum(RecalboxConf::GamelistDecoration gameDecoration)
+String RecalboxConf::GamelistDecorationFromEnum(RecalboxConf::GamelistDecoration gameDecoration)
 {
   String result;
-  if (hasFlag(gameDecoration, GamelistDecoration::SupportNumber)) result.Append("supports");
+  if (hasFlag(gameDecoration, GamelistDecoration::SupportType)) result.Append("types");
+  if (hasFlag(gameDecoration, GamelistDecoration::SupportNumber)) { if (!result.empty()) result.Append(','); result.Append("supports"); }
   if (hasFlag(gameDecoration, GamelistDecoration::Regions)) { if (!result.empty()) result.Append(','); result.Append("regions"); }
   if (hasFlag(gameDecoration, GamelistDecoration::Players)) { if (!result.empty()) result.Append(','); result.Append("players"); }
   if (hasFlag(gameDecoration, GamelistDecoration::Genre)) { if (!result.empty()) result.Append(','); result.Append("genre"); }
