@@ -59,7 +59,9 @@ class MenuDataProvider
     //! Get scraped region priority
     static SelectorEntry<ScreenScraperEnums::ScreenScraperRegionPriority>::List GetScraperRegionOptionsEntries();
     //! Get favorite region when scrping
-    static SelectorEntry<Regions::GameRegions>::List GetScraperRegionsEntries();
+    static SelectorEntry<Regions::GameRegions>::List GetRegionEntries(bool allowNone);
+    //! Get ordered master region list
+    static SelectorEntry<Regions::OrderedMasterRegions>::List GetMasterRegionEntries();
     //! Get available scraped languages
     static SelectorEntry<Languages>::List GetScraperLanguagesEntries();
     //! Get Softpatching option list

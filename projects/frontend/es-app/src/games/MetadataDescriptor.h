@@ -59,6 +59,7 @@ class MetadataDescriptor
     StringHolderTypes::Index32    mRomFile;        //!< Rom file
     StringHolderTypes::Index32    mName;           //!< Name as simple string
     StringHolderTypes::Index32    mAliases;        //!< Aliasess
+    StringHolderTypes::Index32    mSSAlias;        //!< ScreenScraper-only alias
     StringHolderTypes::Index32    mLicences;       //!< Licences,
     StringHolderTypes::Index32    mDescription;    //!< Description, multiline text
     StringHolderTypes::Index32    mImageFile;      //!< Image file
@@ -89,21 +90,22 @@ class MetadataDescriptor
     StringHolderTypes::Index8     mRatio;          //!< Specific screen ratio
     // bit groups
     int                           mSupportIndex:5; //!< Support number (disk, tape, ...)  - Not persisted
-    int                           mSupportTotal:5; //!< Total Supports  - Not persisted
-    SupportTypes                  mSupportType:4;  //!< Support type - Not persisted
-    SupportSides                  mSupportSide:2;  //!< Support faces - Not persisted
     ItemType                      mType:3;         //!< Metadata type
-    RotationType                  mRotation:2;     //!< Rotation flag
+    int                           mSupportTotal:5; //!< Total Supports  - Not persisted
     bool                          mFavorite:1;     //!< Favorite game
     bool                          mHidden:1;       //!< Hidden game
     bool                          mAdult:1;        //!< Adult state
+    SupportSides                  mSupportSide:2;  //!< Support faces - Not persisted
+    RotationType                  mRotation:2;     //!< Rotation flag
+    SupportTypes                  mSupportType:4;  //!< Support type - Not persisted
+    int                           mLightgunLuminosity:4; //!< LightGunLuminosity. First bit is to check if default, last 3 bits is the value : 0000 = default 0, 1000 = 0 forced
     bool                          mLatestVerion:1; //!< Latest version of this game?
     bool                          mPreinstalled:1; //!< Preinstalled game?
     bool                          mNoGame:1;       //!< Nor a game (application, tools, ...)
-    bool                          mDirty:1;        //!< Dirty flag (modified data flag)
-    int                           mLightgunLuminosity:4; //!< LightGunLuminosity. First bit is to check if default, last 3 bits is the value : 0000 = default 0, 1000 = 0 forced
+    bool                          mHasFavoriteChild:1;
     bool                          mPathValidated:1;//!< File path has been validated during loading
 
+    bool                          mDirty:1;        //!< Dirty flag (modified data flag)
     bool                          mDirtyEnabled:1; //!< Allow disabling dirtiness temporarily
 
     //! Default value storage for fast default detection
@@ -199,6 +201,7 @@ class MetadataDescriptor
       , mRomFile(0)
       , mName(0)
       , mAliases(0)
+      , mSSAlias(0)
       , mLicences(0)
       , mDescription(0)
       , mImageFile(0)
@@ -225,20 +228,21 @@ class MetadataDescriptor
       , mGenreId(GameGenres::None)
       , mRatio(0)
       , mSupportIndex(0)
-      , mSupportTotal(0)
-      , mSupportType(SupportTypes::Unknown)
-      , mSupportSide(SupportSides::None)
       , mType(type)
-      , mRotation(RotationType::None)
+      , mSupportTotal(0)
       , mFavorite(false)
       , mHidden(false)
       , mAdult(false)
+      , mSupportSide(SupportSides::None)
+      , mRotation(RotationType::None)
+      , mSupportType(SupportTypes::Unknown)
+      , mLightgunLuminosity(0)
       , mLatestVerion(false)
       , mPreinstalled(false)
       , mNoGame(false)
-      , mDirty(false)
-      , mLightgunLuminosity(0)
+      , mHasFavoriteChild(false)
       , mPathValidated(false)
+      , mDirty(false)
       , mDirtyEnabled(false)
     {
       SetRomPath(path);
@@ -258,7 +262,8 @@ class MetadataDescriptor
     MetadataDescriptor(const MetadataDescriptor& source) noexcept
     #ifdef _METADATA_STATS_
       : mName(source.mName),
-        mAlias(source.mSSName),
+        mAlias(source.mAlias),
+        mSSAlias(source.mSSAlias),
         mDescription(source.mDescription),
         mImageFile(source.mImageFile),
         mThumbnailFile(source.mThumbnailFile),
@@ -290,6 +295,8 @@ class MetadataDescriptor
         mType(source.mType),
         mRotation(source.mRotation),
         mTimePlayed(source.mTimePlayed),
+        mHasFavoriteChild(false)
+
     {
       LivingClasses++;
       if (_Type == ItemType::Game) LivingGames++;
@@ -317,6 +324,7 @@ class MetadataDescriptor
       mRomPath       = source.mRomPath      ;
       mName          = source.mName         ;
       mAliases       = source.mAliases      ;
+      mSSAlias       = source.mSSAlias      ;
       mLicences      = source.mLicences     ;
       mDescription   = source.mDescription  ;
       mImagePath     = source.mImagePath    ;
@@ -380,6 +388,7 @@ class MetadataDescriptor
       mRomPath       = source.mRomPath      ;
       mName          = source.mName         ;
       mAliases       = source.mAliases      ;
+      mSSAlias       = source.mSSAlias      ;
       mLicences      = source.mLicences     ;
       mDescription   = source.mDescription  ;
       mImagePath     = source.mImagePath    ;
@@ -470,6 +479,7 @@ class MetadataDescriptor
     [[nodiscard]] Path         RomFileOnly()   const { return sFileHolder.GetPath(mRomFile);        }
     [[nodiscard]] String       Name()          const { return sNameHolder.GetString(mName);                 }
     [[nodiscard]] String       Aliases()       const { return sNameHolder.GetString(mAliases);              }
+    [[nodiscard]] String       SSAlias()       const { return sNameHolder.GetString(mSSAlias);              }
     [[nodiscard]] String       Licences()      const { return sNameHolder.GetString(mLicences);             }
     [[nodiscard]] String       Description()   const { return sDescriptionHolder.GetString(mDescription);   }
     [[nodiscard]] Path         Image()         const { return sPathHolder.GetPath(mImagePath) / sFileHolder.GetString(mImageFile); }
@@ -495,6 +505,7 @@ class MetadataDescriptor
     [[nodiscard]] Regions::RegionPack Region()         const { return mRegion;                           }
     [[nodiscard]] int                RomCrc32()        const { return mRomCrc32;                         }
     [[nodiscard]] bool               Favorite()        const { return mFavorite;                         }
+    [[nodiscard]] bool               AnyFavorite()     const { return mFavorite || mHasFavoriteChild;    }
     [[nodiscard]] bool               Hidden()          const { return mHidden;                           }
     [[nodiscard]] bool               Adult()           const { return mAdult;                            }
     [[nodiscard]] bool               LatestVersion()   const { return mLatestVerion;                     }
@@ -506,6 +517,8 @@ class MetadataDescriptor
     [[nodiscard]] int                SupportIndex()    const { return mSupportIndex;                     }
     [[nodiscard]] int                SupportTotal()    const { return mSupportTotal;                     }
     [[nodiscard]] SupportSides       SupportSide()     const { return mSupportSide;                      }
+    [[nodiscard]] bool               HasFavoriteChild()const { return mHasFavoriteChild;                 }
+
     [[nodiscard]] int            LightgunLuminosity()  const { return mLightgunLuminosity & 0x3;         }
     [[nodiscard]] SupportTypes       SupportType()     const { return mSupportType;                      }
 
@@ -525,6 +538,7 @@ class MetadataDescriptor
     [[nodiscard]] String RomAsString()         const { return (sPathHolder.GetPath(mRomPath) / sFileHolder.GetString(mRomFile)).ToString(); }
     [[nodiscard]] String NameAsString()        const { return sNameHolder.GetString(mName);                 }
     [[nodiscard]] String AliasesAsString()     const { return sNameHolder.GetString(mAliases);              }
+    [[nodiscard]] String SSAliasAsString()     const { return sNameHolder.GetString(mSSAlias);              }
     [[nodiscard]] String LicencesAsString()    const { return sNameHolder.GetString(mLicences);             }
     [[nodiscard]] String EmulatorAsString()    const { return sEmulatorHolder.GetString(mEmulator);         }
     [[nodiscard]] String CoreAsString()        const { return sCoreHolder.GetString(mCore);                 }
@@ -557,13 +571,9 @@ class MetadataDescriptor
     [[nodiscard]] String SupportIndexAsString() const { return String(mSupportIndex);                     }
     [[nodiscard]] String SupportTotalAsString() const { return String(mSupportTotal);                     }
 
-    [[nodiscard]] String MainAliasOrName() const {
-      String aliases = Aliases();
-      if (!aliases.empty()) {
-        int pos = aliases.Find("|");
-        String alias = aliases.SubString(0, pos);
-        return alias.SubString(0, (int)alias.size()-4);
-      }
+    [[nodiscard]] String MainAliasOrName() const
+    {
+      if (SSAliasIndex() != 0) return SSAlias();
       return Name();
     }
 
@@ -592,7 +602,7 @@ class MetadataDescriptor
     void SetRatio(const String& ratio)                  { CheckValueAndSet(mRatio, ratio=="auto" ? sRatioHolder.AddString8(String::Empty) : mRatio = sRatioHolder.AddString8(ratio)); }
     void SetGenre(const String& genre)                  { CheckValueAndSet(mGenre, sGenreHolder.AddString32(genre)); }
     void SetName(const String& name)                    { CheckValueAndSet(mName, sNameHolder.AddString32(name)); }
-    void SetAliases(const String& aliases)              { CheckValueAndSet(mAliases, sNameHolder.AddString32(aliases)); }
+    void SetAliases(const String& aliases)              { CheckValueAndSet(mAliases, sNameHolder.AddString32(aliases)); if (int pos = aliases.Find('|'); pos >= 0) CheckValueAndSet(mSSAlias, sNameHolder.AddString32(aliases.SubString(0, pos))); }
     void SetLicences(const String& licences)            { CheckValueAndSet(mLicences, sNameHolder.AddString32(licences)); }
     void SetDescription(const String& description)      { CheckValueAndSet(mDescription, sDescriptionHolder.AddString32(description)); }
     void SetReleaseDate(const DateTime& releaseDate)    { CheckValueAndSet(mReleaseDate, releaseDate.ToEpochTime()); }
@@ -618,6 +628,8 @@ class MetadataDescriptor
     void SetSupportIndex(int index)                     { mSupportIndex = index;                                                      }
     void SetSupportTotal(int total)                     { mSupportTotal = total;                                                      }
     void SetSupportSide(SupportSides side)              { mSupportSide  = side;                                                       }
+    void SetHasFavoriteChild(bool hasFavoriteChild)     { mHasFavoriteChild = hasFavoriteChild;                                       }
+
     void SetSupportType(SupportTypes type)              { mSupportType  = type;                                                       }
 
     //! Disable dirtiness until EnableDirtiness is called
@@ -705,6 +717,7 @@ class MetadataDescriptor
 
     [[nodiscard]] bool IsDirty()  const { return mDirty; }
     [[nodiscard]] bool HasSupportInformation() const { return mSupportSide != SupportSides::None || mSupportIndex != 0; }
+    [[nodiscard]] bool IsFirstOrUniqueSupport() const { return mSupportSide == SupportSides::A || mSupportIndex == 1; }
 
     /*
      * Special modifiers
@@ -732,6 +745,7 @@ class MetadataDescriptor
     [[nodiscard]] StringHolderTypes::Index32 FileIndex() const { return mRomFile; }
     [[nodiscard]] StringHolderTypes::Index32 NameIndex() const { return mName; }
     [[nodiscard]] StringHolderTypes::Index32 AliasesIndex() const { return mAliases; }
+    [[nodiscard]] StringHolderTypes::Index32 SSAliasIndex() const { return mSSAlias; }
     [[nodiscard]] StringHolderTypes::Index32 LicencesIndex() const { return mLicences; }
     [[nodiscard]] StringHolderTypes::Index32 DescriptionIndex() const { return mDescription; }
     [[nodiscard]] StringHolderTypes::Index32 DeveloperIndex() const { return mDeveloper; }
