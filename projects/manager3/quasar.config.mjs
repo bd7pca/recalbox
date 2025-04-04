@@ -16,11 +16,20 @@
 /* eslint func-names: 0 */
 /* eslint global-require: 0 */
 
-require('dotenv').config();
+import dotenv from 'dotenv';
+import { configure } from 'quasar/wrappers';
 
-const { configure } = require('quasar/wrappers');
+dotenv.config();
 
-module.exports = configure((ctx) => ({
+const viteVuePluginOptions = {
+  reactivityTransform: true,
+};
+
+const vitePlugins = [];
+const useFilenameHashes = true;
+const polyfillModulePreload = true;
+
+export default configure((ctx) => ({
   // https://v2.quasar.dev/quasar-cli-webpack/supporting-ts
   supportTS: {
     tsCheckerConfig: {
@@ -66,6 +75,10 @@ module.exports = configure((ctx) => ({
 
   // Full list of options: https://v2.quasar.dev/quasar-cli-webpack/quasar-config-js#Property%3A-build
   build: {
+    viteVuePluginOptions,
+    vitePlugins,
+    useFilenameHashes,
+    polyfillModulePreload,
     vueRouterMode: 'hash', // available values: 'hash', 'history'
     env: ctx.dev
       ? { // so on dev we'll have
@@ -109,10 +122,7 @@ module.exports = configure((ctx) => ({
     // Applies only if "transpile" is set to true.
     // transpileDependencies: [],
 
-    // rtl: true, // https://quasar.dev/options/rtl-support
     // preloadChunks: true,
-    // showProgress: false,
-    // gzip: true,
     // analyze: true,
 
     // Options below are automatically set depending on the env, set them if you want to override
@@ -128,9 +138,6 @@ module.exports = configure((ctx) => ({
 
   // Full list of options: https://v2.quasar.dev/quasar-cli-webpack/quasar-config-js#Property%3A-devServer
   devServer: {
-    server: {
-      type: 'http',
-    },
     port: 8080,
     open: true, // opens browser window automatically
   },
@@ -278,18 +285,6 @@ module.exports = configure((ctx) => ({
       // https://www.electron.build/configuration/configuration
 
       appId: 'recalbox-manager-v3-webpack',
-    },
-
-    // "chain" is a webpack-chain object https://github.com/neutrinojs/webpack-chain
-    chainWebpackMain(/* chain */) {
-      // do something with the Electron main process Webpack cfg
-      // extendWebpackMain also available besides this chainWebpackMain
-    },
-
-    // "chain" is a webpack-chain object https://github.com/neutrinojs/webpack-chain
-    chainWebpackPreload(/* chain */) {
-      // do something with the Electron main process Webpack cfg
-      // extendWebpackPreload also available besides this chainWebpackPreload
     },
   },
 }));
