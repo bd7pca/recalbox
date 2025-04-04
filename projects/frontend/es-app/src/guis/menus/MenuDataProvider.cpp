@@ -201,7 +201,7 @@ SelectorEntry<ScreenScraperEnums::ScreenScraperRegionPriority>::List MenuDataPro
   return list;
 }
 
-SelectorEntry<Regions::GameRegions>::List MenuDataProvider::GetScraperRegionsEntries()
+SelectorEntry<Regions::GameRegions>::List MenuDataProvider::GetRegionEntries()
 {
   SelectorEntry<Regions::GameRegions>::List list;
   for(Regions::GameRegions region : Regions::AvailableRegions())
