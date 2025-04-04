@@ -28,6 +28,18 @@ class Versions
       Beta6 = 26,
       Beta7 = 27,
       Beta8 = 28,
+      Beta9 = 29,
+
+      Alt  = 50,
+      Alt1 = 51,
+      Alt2 = 52,
+      Alt3 = 53,
+      Alt4 = 54,
+      Alt5 = 55,
+      Alt6 = 56,
+      Alt7 = 57,
+      Alt8 = 58,
+      Alt9 = 58,
 
       None = 50,
 
@@ -40,6 +52,7 @@ class Versions
       Rev6 = 106,
       Rev7 = 107,
       Rev8 = 108,
+      Rev9 = 109,
 
       RevA = 201,
       RevB = 202,

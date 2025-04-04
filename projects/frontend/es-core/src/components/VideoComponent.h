@@ -85,7 +85,7 @@ class VideoComponent : public ThemableComponent
     //! Keep ratio ?
     bool mKeepRatio;
 
-    //! High reolution timer for time computations
+    //! High resolution timer for time computations
     HighResolutionTimer mTimer;
 
     /*!
