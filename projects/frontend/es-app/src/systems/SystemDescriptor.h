@@ -6,7 +6,7 @@
 #include <utils/os/fs/Path.h>
 #include <emulators/EmulatorList.h>
 #include "utils/storage/Array.h"
-#include "SupportType.h"
+#include "SupportTypes.h"
 
 class SystemDescriptor
 {
@@ -275,14 +275,14 @@ class SystemDescriptor
      * @param extension file extension
      * @return Support type
      */
-    SupportType LookupSupportType(const String& extension);
+    [[nodiscard]] SupportTypes LookupSupportType(const String& extension) const;
 
   private:
     //! Extension to type structure
     struct ExtToType
     {
       long long int mExtension; //!< Extension in it's straight 8 bytes max form
-      SupportType   mType;      //!< Support type
+      SupportTypes   mType;      //!< Support type
     };
 
     static String      mDefaultCommand;  //!< Default command
@@ -345,19 +345,19 @@ class SystemDescriptor
       return result;
     }
 
-    static SupportType ConvertSupportType(const String& supportType)
+    static SupportTypes ConvertSupportType(const String& supportType)
     {
-      SupportType result = SupportType::Unknown;
-      if      (supportType == "cart" ) result = SupportType::Cartridge;
-      else if (supportType == "cd"   ) result = SupportType::CD;
-      else if (supportType == "hd"   ) result = SupportType::HDD;
-      else if (supportType == "file" ) result = SupportType::FilesAndFolders;
-      else if (supportType == "tape" ) result = SupportType::Tape;
-      else if (supportType == "qd"   ) result = SupportType::QuickDisk;
-      else if (supportType == "fd3"  ) result = SupportType::Floppy3;
-      else if (supportType == "fd35" ) result = SupportType::Floppy35;
-      else if (supportType == "fd525") result = SupportType::Floppy525;
-      else if (supportType == "pcb"  ) result = SupportType::PCB;
+      SupportTypes result = SupportTypes::Unknown;
+      if      (supportType == "cart" ) result = SupportTypes::Cartridge;
+      else if (supportType == "cd"   ) result = SupportTypes::CD;
+      else if (supportType == "hd"   ) result = SupportTypes::HDD;
+      else if (supportType == "file" ) result = SupportTypes::FilesAndFolders;
+      else if (supportType == "tape" ) result = SupportTypes::Tape;
+      else if (supportType == "qd"   ) result = SupportTypes::QuickDisk;
+      else if (supportType == "fd3"  ) result = SupportTypes::Floppy3;
+      else if (supportType == "fd35" ) result = SupportTypes::Floppy35;
+      else if (supportType == "fd525") result = SupportTypes::Floppy525;
+      else if (supportType == "pcb"  ) result = SupportTypes::PCB;
       else { LOG(LogError) << "[SystemDescriptor] Unknown support type " << supportType << " !"; }
       return result;
     }
