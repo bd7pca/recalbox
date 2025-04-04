@@ -1177,6 +1177,21 @@ void DetailedGameListView::populateList(const FolderData& folder)
   FolderData::Sort(items, sorts.ComparerFromSort(sort), sorts.IsAscending(sort));
   mSort = sort;
 
+  // loop twice for set HasOtherVersions flag
+  // use for sort by alias. if alone sort by name, otherwise sort by alias
+  Regions::GameRegions firstPreferredRegion = Regions::Clamp(RecalboxConf::Instance().GetRomPreferredRegion());
+  Regions::GameRegions secondPreferredRegion = Regions::Clamp(RecalboxConf::Instance().GetRomSecondPreferredRegion());
+
+  bool isOneGameOneRomMode = !IsFavoriteSystem() && RecalboxConf::Instance().GetOneGameOneRom();
+  if (isOneGameOneRomMode)
+  {
+    // compute one game on rom structs parent and children and filter only parent items
+    items = GeneratePreferredOneGameOneRoms(items, firstPreferredRegion, secondPreferredRegion, sorts);
+
+  }
+  // sort them
+  FolderData::Sort(items, sorts.ComparerFromSort(sort), sorts.IsAscending(sort));
+
   // Region filtering?
   Regions::GameRegions currentRegion = Regions::Clamp(RecalboxConf::Instance().GetSystemRegionFilter(mSystem));
   bool activeRegionFiltering = false;
@@ -1210,17 +1225,17 @@ void DetailedGameListView::populateList(const FolderData& folder)
   {
     // Has any favorite?
     for(int t = items.Count() - 1, i = (items.Count() + 1) / 2; --i >= 0; )
-      if (items[i]->Metadata().Favorite() || items[t - i]->Metadata().Favorite()) { hasTopFavorites = true; break; }
+      if (ItemIsFavorite(items[i], isOneGameOneRomMode) || ItemIsFavorite(items[t - i], isOneGameOneRomMode)) { hasTopFavorites = true; break; }
     // If we have favorite + favorite first + descending order, move favorites on top
     if (hasTopFavorites && !sorts.IsAscending(sort))
     {
       int favoriteCount = 0;
       int favoriteBase = 0;
       for(int i = items.Count(); --i >= 0; )
-        if (items[i]->Metadata().Favorite())
+        if (ItemIsFavorite(items[i], isOneGameOneRomMode))
         {
           for(int j = i + 1; --j >= 0; )
-            if (items[j]->Metadata().Favorite()) { favoriteCount++; favoriteBase = j; }
+            if (ItemIsFavorite(items[j], isOneGameOneRomMode)) { favoriteCount++; favoriteBase = j; }
             else break;
           break;
         }
@@ -1230,6 +1245,7 @@ void DetailedGameListView::populateList(const FolderData& folder)
 
   for (FileData* item : items)
   {
+    String name = item->Name();
     // Region filtering?
     int colorIndexOffset = BaseColor;
     if (activeRegionFiltering)
@@ -1241,14 +1257,33 @@ void DetailedGameListView::populateList(const FolderData& folder)
     if (onlyYoko && RotationUtils::IsTate(item->Metadata().Rotation())) continue;
     // Header?
     if (item->IsGame())
-      if (HeaderData* header = NeedHeader(previous, item, hasTopFavorites); header != nullptr)
+      if (HeaderData* header = NeedHeader(previous, item, hasTopFavorites, isOneGameOneRomMode); header != nullptr)
       {
         mList.add(header->Name(leftIcon), header, GameColor, HeaderColor, headerAlignment);
         lastHeader = header;
       }
     // Store
     if (lastHeader == nullptr || !lastHeader->IsFolded())
-      mList.add(GetDisplayName(*item), item, colorIndexOffset + (item->IsFolder() ? FolderColor : GameColor), false);
+    {
+      if (isOneGameOneRomMode)
+      {
+        // get children if exist and display them if unfolded
+        OneGameOneRom* oneGameOneRom = mOneGameOnRomByAlias[item->Metadata().MainAliasOrName()];
+        bool isFolded = oneGameOneRom->mFolded;
+        String itemName = isFolded ? "▶ " + GetDisplayName(*item) : "▼ " +GetDisplayName(*item);
+
+        mList.add(oneGameOneRom->mChildren.Count() > 0 ? itemName : GetDisplayName(*item), item, colorIndexOffset + (item->IsFolder() ? FolderColor : GameColor), false);
+
+        if (!isFolded)
+          for (auto& child: oneGameOneRom->mChildren)
+          {
+            mList.add("    \u2022 " + GetDisplayName(*child), child, colorIndexOffset + GameColor, false);
+          }
+      }
+      else
+        mList.add(GetDisplayName(*item), item, colorIndexOffset + (item->IsFolder() ? FolderColor : GameColor), false);
+    }
+
     if (item->IsGame())
       previous = item;
   }
@@ -1291,6 +1326,16 @@ void DetailedGameListView::setCursor(FileData* cursor)
 {
   if(!mList.setCursor(cursor, 0))
   {
+    if (cursor->IsGame() && !IsFavoriteSystem() && RecalboxConf::Instance().GetOneGameOneRom())
+    {
+      String alias = cursor->Metadata().MainAliasOrName();
+      OneGameOneRom* oneGameOneRom = mOneGameOnRomByAlias[alias];
+      if (cursor != oneGameOneRom->mParent)
+      {
+        oneGameOneRom->mFolded = false;
+      }
+    }
+
     populateList(mSystem.MasterRoot());
     mList.setCursor(cursor);
 
@@ -1443,19 +1488,19 @@ void DetailedGameListView::BuildVideoLinks(const ThemeData& theme)
       }
 }
 
-HeaderData* DetailedGameListView::NeedHeader(FileData* previous, FileData* next, bool hasTopFavorites)
+HeaderData* DetailedGameListView::NeedHeader(FileData* previous, FileData* next, bool hasTopFavorites, bool isOneGameOneRom)
 {
   // Favorites
   if (hasTopFavorites)
   {
-    if (next->Metadata().Favorite())
+    if (ItemIsFavorite(next, isOneGameOneRom))
     {
-      if (previous == nullptr || (!previous->Metadata().Favorite() && next->Metadata().Favorite()))
+      if (previous == nullptr || (!ItemIsFavorite(previous, isOneGameOneRom) && ItemIsFavorite(next, isOneGameOneRom)))
         return GetHeader(_("Favorites"));
       return nullptr;
     }
     // Leaving favorite zone: reset prevous has if it is the first encountered game
-    if (previous != nullptr && previous->Metadata().Favorite())
+    if (previous != nullptr && ItemIsFavorite(previous, isOneGameOneRom))
       previous = nullptr;
   }
 
@@ -1468,7 +1513,7 @@ HeaderData* DetailedGameListView::NeedHeader(FileData* previous, FileData* next,
       if (hasTopFavorites)
       {
         // Leavinf favorite area
-        if ((previous != nullptr && previous->Metadata().Favorite() && !next->Metadata().Favorite()) ||
+        if ((previous != nullptr && ItemIsFavorite(previous, isOneGameOneRom) && !ItemIsFavorite(next, isOneGameOneRom)) ||
             // List has favorites but not at top
             (previous == nullptr))
           return GetHeader(_("In alphabetical order"));
@@ -1678,6 +1723,48 @@ bool DetailedGameListView::ProcessInput(const InputCompactEvent& event)
   {
     if (event.HotkeyL2Released()) { ChangeSort(false); return true; }
     if (event.HotkeyR2Released()) { ChangeSort(true); return true; }
+
+    FileData* item = getCursor();
+    bool vertical = event.HotkeyDownReleased() || event.HotkeyUpReleased();
+    if (item->IsGame() && !IsFavoriteSystem() && RecalboxConf::Instance().GetOneGameOneRom())
+    {
+      if (event.HotkeyLeftReleased() && !vertical)
+      {
+        OneGameOneRom* oneGameOneRom = mOneGameOnRomByAlias[item->Metadata().MainAliasOrName()];
+        oneGameOneRom->mFolded = true;
+        populateList(*mPopulatedFolder);
+        setCursor(oneGameOneRom->mParent);
+        return true;
+      }
+      if (event.HotkeyRightReleased() && !vertical)
+      {
+        OneGameOneRom* oneGameOneRom = mOneGameOnRomByAlias[item->Metadata().MainAliasOrName()];
+        oneGameOneRom->mFolded = false;
+        populateList(*mPopulatedFolder);
+        setCursor(item);
+        return true;
+      }
+    }
+    if (event.HotkeyUpReleased() && !IsFavoriteSystem() && RecalboxConf::Instance().GetOneGameOneRom())
+    {
+      for (auto& alias : mAliases)
+      {
+        mOneGameOnRomByAlias[alias]->mFolded = true;
+      }
+      populateList(*mPopulatedFolder);
+      setCursor(item);
+      return true;
+    }
+    if (event.HotkeyDownReleased() && !IsFavoriteSystem() && RecalboxConf::Instance().GetOneGameOneRom())
+    {
+      for (auto& alias : mAliases)
+      {
+        mOneGameOnRomByAlias[alias]->mFolded = false;
+      }
+      populateList(*mPopulatedFolder);
+      setCursor(item);
+      return true;
+    }
   }
 
   return ISimpleGameListView::ProcessInput(event);
@@ -1871,4 +1958,165 @@ void DetailedGameListView::RemoveGame(FileData& game)
   // If the list contains the given game, remove it and request list refresh
   if (mList.remove(&game))
     ListRefreshRequired();
+}
+
+FileData::List DetailedGameListView::GeneratePreferredOneGameOneRoms(const FileData::List&  items, Regions::GameRegions firstPreferredRegion, Regions::GameRegions secondPreferredRegion, FileSorts& sorts)
+{
+  FileData::List filteredGames;
+
+  FileData::List parents;
+  HashMap<String, FileData::List> gamesByAlias;
+  mAliases.clear();
+  for (FileData* item: items)
+  {
+    const String alias = item->Metadata().MainAliasOrName();
+    gamesByAlias[alias].Add(item);
+    mAliases.insert(alias);
+  }
+
+  for (auto& alias : mAliases)
+  {
+    FileData::List byAlias = gamesByAlias.get_or_return_default(alias);
+    bool found = false;
+    FileData* parent;
+
+    // choose with region 1rst favorite region and is latestversion
+    for (auto& game: byAlias)
+    {
+      if (Regions::IsIn4Regions(game->Metadata().Region().Pack, firstPreferredRegion) && !found)
+      {
+        parent = game;
+        parents.Add(parent);
+        found = true;
+        break;
+      }
+    }
+
+    // choose with region 1rst favorite region if not latest version
+    for (auto& game: byAlias)
+    {
+      if (Regions::IsIn4Regions(game->Metadata().Region().Pack, firstPreferredRegion) && game->Metadata().LatestVersion() && !found)
+      {
+        parent = game;
+        found = true;
+        break;
+      }
+    }
+
+    // choose with region 2nd favorite region and if latest version
+    for (auto& game: byAlias)
+    {
+      if (Regions::IsIn4Regions(game->Metadata().Region().Pack, secondPreferredRegion) && game->Metadata().LatestVersion() && !found)
+      {
+        parent = game;
+        parents.Add(parent);
+        found = true;
+        break;
+      }
+    }
+
+    // choose with region 2nd favorite region if not latest version
+    for (auto& game: byAlias)
+    {
+      if (Regions::IsIn4Regions(game->Metadata().Region().Pack, secondPreferredRegion) && !found)
+      {
+        parent = game;
+        parents.Add(parent);
+        found = true;
+        break;
+      }
+    }
+
+    // choose with region WOR
+    for (auto& game: byAlias)
+    {
+      if (Regions::IsIn4Regions(game->Metadata().Region().Pack, Regions::GameRegions::WOR) && !found)
+      {
+        parent = game;
+        parents.Add(parent);
+        found = true;
+        break;
+      }
+    }
+
+    // choose with region US
+    for (auto& game: byAlias)
+    {
+      if (Regions::IsIn4Regions(game->Metadata().Region().Pack, Regions::GameRegions::US) && !found)
+      {
+        parent = game;
+        parents.Add(parent);
+        found = true;
+        break;
+      }
+    }
+
+    // choose with region JP
+    for (auto& game: byAlias)
+    {
+      if (Regions::IsIn4Regions(game->Metadata().Region().Pack, Regions::GameRegions::JP) && !found)
+      {
+        parent = game;
+        parents.Add(parent);
+        found = true;
+        break;
+      }
+
+      // choose fisrt one..
+      if (!found)
+      {
+        parent = byAlias[0];
+        parents.Add(parent);
+        found = true;
+      }
+
+    }
+
+    // change with another way to pick game
+    if (!found) parent = byAlias[0];
+
+    FileData::List children;
+    for (auto& game : gamesByAlias[alias])
+    {
+      if (game == parent)
+        continue;
+
+      children.Add(game);
+    }
+
+    bool hasFavoriteChild = false;
+    for (auto& child : children)
+      if (child->Metadata().Favorite())
+      {
+        hasFavoriteChild = true;
+        break;
+      }
+    parent->Metadata().SetHasFavoriteChild(hasFavoriteChild);
+
+
+    FileSorts::Sorts sort = FileSorts::Sorts::RegionAscending;
+    FolderData::Sort(children, sorts.ComparerFromSort(sort), sorts.IsAscending(sort));
+
+    OneGameOneRom* oneGameOneRom = mOneGameOnRomByAlias.get_or_return_default(alias);
+    if (oneGameOneRom == nullptr)
+    {
+      oneGameOneRom = new OneGameOneRom(parent, children);
+      mOneGameOnRomByAlias[alias] = oneGameOneRom;
+    }
+    else
+    {
+      oneGameOneRom->mParent = parent;
+      oneGameOneRom->mChildren = children;
+    }
+  }
+
+  return parents;
+}
+
+bool DetailedGameListView::ItemIsFavorite(FileData* game, bool isOneGameOneRom)
+{
+  if (!isOneGameOneRom) return game->Metadata().Favorite();
+
+  OneGameOneRom* oneGameOneRom = mOneGameOnRomByAlias.get_or_return_default(game->Metadata().MainAliasOrName());
+  return oneGameOneRom->HasFavorite();
 }

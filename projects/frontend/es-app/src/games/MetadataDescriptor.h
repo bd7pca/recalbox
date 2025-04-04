@@ -101,6 +101,7 @@ class MetadataDescriptor
     bool                          mPreinstalled:1; //!< Preinstalled game?
     bool                          mNoGame:1;       //!< Nor a game (application, tools, ...)
     bool                          mDirty:1;        //!< Dirty flag (modified data flag)
+    bool                          mHasFavoriteChild:1;
     int                           mLightgunLuminosity:4; //!< LightGunLuminosity. First bit is to check if default, last 3 bits is the value : 0000 = default 0, 1000 = 0 forced
     bool                          mPathValidated:1;//!< File path has been validated during loading
 
@@ -237,6 +238,7 @@ class MetadataDescriptor
       , mPreinstalled(false)
       , mNoGame(false)
       , mDirty(false)
+      , mHasFavoriteChild(false)
       , mLightgunLuminosity(0)
       , mPathValidated(false)
       , mDirtyEnabled(false)
@@ -290,6 +292,8 @@ class MetadataDescriptor
         mType(source.mType),
         mRotation(source.mRotation),
         mTimePlayed(source.mTimePlayed),
+        mHasFavoriteChild(false)
+
     {
       LivingClasses++;
       if (_Type == ItemType::Game) LivingGames++;
@@ -505,6 +509,8 @@ class MetadataDescriptor
     [[nodiscard]] int                SupportIndex()    const { return mSupportIndex;                     }
     [[nodiscard]] int                SupportTotal()    const { return mSupportTotal;                     }
     [[nodiscard]] SupportSides       SupportSide()     const { return mSupportSide;                      }
+    [[nodiscard]] bool               HasFavoriteChild()const { return mHasFavoriteChild;                 }
+
     [[nodiscard]] int            LightgunLuminosity()  const { return mLightgunLuminosity & 0x3;         }
     [[nodiscard]] SupportTypes       SupportType()     const { return mSupportType;                      }
 
@@ -613,6 +619,8 @@ class MetadataDescriptor
     void SetSupportIndex(int index)                     { mSupportIndex = index;                                                      }
     void SetSupportTotal(int total)                     { mSupportTotal = total;                                                      }
     void SetSupportSide(SupportSides side)              { mSupportSide  = side;                                                       }
+    void SetHasFavoriteChild(bool hasFavoriteChild)     { mHasFavoriteChild = hasFavoriteChild;                                       }
+
     void SetSupportType(SupportTypes type)              { mSupportType  = type;                                                       }
 
     //! Disable dirtiness until EnableDirtiness is called

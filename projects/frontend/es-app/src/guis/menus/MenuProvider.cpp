@@ -665,6 +665,13 @@ void MenuProvider::MenuSwitchChanged(const ItemSwitch& item, bool& value, int id
     case MenuItemType::OnScreenHelp: mConf.SetShowHelp(value).Save(); break;
     case MenuItemType::SwapValidateCancel: mConf.SetSwapValidateAndCancel(value).Save(); mWindow.UpdateHelpSystem(); break;
     case MenuItemType::OSDClock: mConf.SetClock(value).Save(); break;
+    case MenuItemType::OneGameOneRom:
+    {
+      mConf.SetOneGameOneRom(value).Save();
+      ViewController::Instance().GetOrCreateGamelistView(ViewController::Instance().CurrentSystem())->refreshList();
+      ViewController::Instance().InvalidateAllGamelistsExcept(nullptr);
+      break;
+    }
     case MenuItemType::DisplayByFilename:
     {
       mConf.SetDisplayByFileName(value).Save();
@@ -932,6 +939,8 @@ void MenuProvider::MenuSingleChanged(ItemSelectorBase<Regions::GameRegions>& ite
   switch((MenuItemType)id)
   {
     case MenuItemType::ScrapeOptionRegionFavorite: mConf.SetScreenScraperRegion(value).Save(); break;
+    case MenuItemType::RomPreferredRegion: mConf.SetRomPreferredRegion(value).Save(); break;
+    case MenuItemType::RomSecondPreferredRegion: mConf.SetRomSecondPreferredRegion(value).Save(); break;
     case MenuItemType::HighlightRegion: assert(item.Context().HasSystem() && "No system context"); mConf.SetSystemRegionFilter(*item.Context().System(), value).Save(); break;
     default:
       mWindow.displayMessage("[MenuProcessor] Unprocessed id " + MenuConverters::ItemToString((MenuItemType)id) + " in MenuSingleChanged<Regions::GameRegions> !");

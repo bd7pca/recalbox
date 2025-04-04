@@ -13,6 +13,36 @@
 #include <games/EmptyData.h>
 #include <scraping/scrapers/IScraperEngineStage.h>
 
+#include <utility>
+
+struct OneGameOneRom
+{
+  FileData* mParent;
+  FileData::List mChildren;
+  bool mFolded;   //!< True if the parent is folded
+
+  OneGameOneRom(FileData* parent, FileData::List  children) :
+    mParent(parent),
+    mChildren(std::move(children)),
+    mFolded(true)
+  {}
+
+  bool HasFavorite()
+  {
+    if (mParent->Metadata().Favorite())
+      return true;
+
+    for (auto& child : mChildren)
+    {
+      if (child->Metadata().Favorite())
+        return true;
+    }
+
+    return false;
+  }
+
+};
+
 class DetailedGameListView : public ISimpleGameListView
                            , public ITextListComponentOverlay<FileData*>
                            , private IScraperEngineStage
@@ -63,6 +93,13 @@ class DetailedGameListView : public ISimpleGameListView
       int index = getCursorIndex();
       // Refresh list
       populateList(*mPopulatedFolder);
+
+      // if 1G1R
+      if (!IsFavoriteSystem() && RecalboxConf::Instance().GetOneGameOneRom())
+      {
+        setCursor(currentItem);
+      }
+
       // Try to set the old data. If it does not exist anymore, ajust index
       if (!mList.setCursor(currentItem))
         setCursorIndex(index);
@@ -235,6 +272,10 @@ class DetailedGameListView : public ISimpleGameListView
 
     //! Current sort
     FileSorts::Sorts mSort;
+
+    HashMap<String, FileData::List> mGamesByAlias;
+    HashSet<String> mAliases;
+    HashMap<String, OneGameOneRom*> mOneGameOnRomByAlias;
 
     //! Current gamelist decorations
     RecalboxConf::GamelistDecoration mDecorations;
@@ -422,7 +463,7 @@ class DetailedGameListView : public ISimpleGameListView
      * @param hasTopFavorites instruct the method that the list has at least one favorite on top or bottom
      * @return No null header pointer if a header is required, nullptr otherwise
      */
-    HeaderData* NeedHeader(FileData* previous, FileData* next, bool hasTopFavorites);
+    HeaderData* NeedHeader(FileData* previous, FileData* next, bool hasTopFavorites, bool isOneGameOneRom);
 
     /*!
      * @brief Create or get a named header
@@ -635,4 +676,8 @@ class DetailedGameListView : public ISimpleGameListView
      */
 
     void ConfigurationHideNoGamesChanged(const bool& value) final { (void)value; ListRefreshRequired(); }
+
+    FileData::List GeneratePreferredOneGameOneRoms(const FileData::List&  items, Regions::GameRegions firstPreferredRegion, Regions::GameRegions secondPreferredRegion, FileSorts& sorts);
+
+    bool ItemIsFavorite(FileData* game, bool isOneGameOneRom);
 };
