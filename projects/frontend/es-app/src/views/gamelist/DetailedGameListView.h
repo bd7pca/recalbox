@@ -561,7 +561,7 @@ class DetailedGameListView : public ISimpleGameListView
      * RecalboxConf::ISystemGamelistDecorationNotification implementation
      */
 
-    void ConfigurationSystemGamelistDecorationChanged(const SystemData& system, const RecalboxConf::GamelistDecoration& value) final { (void)value; RefreshRequiredIfSelf(system); }
+    void ConfigurationSystemGamelistDecorationChanged(const SystemData& system, const RecalboxConf::GamelistDecoration& value) final { if (&system == &mSystem) mDecorations = value; }
 
     /*
      * RecalboxConf::ISystemSortNotification implementation

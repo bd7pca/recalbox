@@ -7,7 +7,7 @@
 #include <utils/os/system/IThreadPoolWorkerInterface.h>
 #include <views/IProgressInterface.h>
 #include "IRomFolderChangeNotification.h"
-#include "SystemHasher.h"
+#include "SystemDataCompleter.h"
 #include "VirtualSystemDescriptor.h"
 #include "VirtualSystemResult.h"
 #include "ISystemLoadingPhase.h"
@@ -129,7 +129,7 @@ class SystemManager : private INoCopy // No copy allowed
     Mutex mEmulatorGuard;
 
     //! Hasher
-    SystemHasher mHasher;
+    SystemDataCompleter mDataCompleter;
 
     //! Visible system, including virtual system (Arcade)
     List mVisibleSystems;
@@ -556,7 +556,6 @@ class SystemManager : private INoCopy // No copy allowed
      */
     explicit SystemManager(IRomFolderChangeNotification& interface, ISystemAlteredInterface& altered)
       : mMountPointMonitoring(this)
-      , mHasher(*this)
       , mFastSearchCacheHash(0)
       , mProgressInterface(nullptr)
       , mLoadingPhaseInterface(nullptr)

@@ -293,6 +293,8 @@ void SystemManager::BuildDynamicMetadata(SystemData& system)
             }
           }
 
+          game.Metadata().SetSupportType(game.System().Descriptor().LookupSupportType(romPath.Extension()));
+
           // Not a game?
           game.Metadata().SetNoGame(game.Name().StartsWith(LEGACY_STRING("ZZZ")) || fileName.Contains(LEGACY_STRING("[BIOS]")));
         }
@@ -334,8 +336,8 @@ void SystemManager::InitializeSystem(SystemData* system)
   {
     if (!system->IsVirtual())
     {
-      // Hashing
-      mHasher.Push(system);
+      // Automatic data completion
+      mDataCompleter.Push(system);
       // Game In Png?
       CheckAutoScraping(*system);
       // Overrides?
@@ -1344,7 +1346,7 @@ void SystemManager::UpdateAllGameLists()
 
 void SystemManager::DeleteAllSystems(bool updateGamelists)
 {
-  mHasher.MustQuit();
+  //mDataCompleter.MustQuit();
 
   if (updateGamelists && !mAllSystems.Empty())
     UpdateAllGameLists();

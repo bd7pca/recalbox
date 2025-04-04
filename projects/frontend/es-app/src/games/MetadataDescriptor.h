@@ -9,7 +9,7 @@
 #include "MetadataStringHolder.h"
 #include "hardware/RotationType.h"
 #include "SupportSides.h"
-#include "systems/SupportType.h"
+#include "systems/SupportTypes.h"
 #include "utils/String.h"
 
 
@@ -88,10 +88,10 @@ class MetadataDescriptor
     // 8 bits
     StringHolderTypes::Index8     mRatio;          //!< Specific screen ratio
     // bit groups
-    int                           mSupportIndex:5; //!< Support number (disk, tape, ...)
-    int                           mSupportTotal:5; //!< Total Supports
-    SupportType                   mSupportType:4;  //!< Support type - Not persisted
-    SupportSides                  mSupportSide:2;  //!< Support faces
+    int                           mSupportIndex:5; //!< Support number (disk, tape, ...)  - Not persisted
+    int                           mSupportTotal:5; //!< Total Supports  - Not persisted
+    SupportTypes                  mSupportType:4;  //!< Support type - Not persisted
+    SupportSides                  mSupportSide:2;  //!< Support faces - Not persisted
     ItemType                      mType:3;         //!< Metadata type
     RotationType                  mRotation:2;     //!< Rotation flag
     bool                          mFavorite:1;     //!< Favorite game
@@ -223,6 +223,7 @@ class MetadataDescriptor
       , mRatio(0)
       , mSupportIndex(0)
       , mSupportTotal(0)
+      , mSupportType(SupportTypes::Unknown)
       , mSupportSide(SupportSides::None)
       , mType(type)
       , mRotation(RotationType::None)
@@ -482,7 +483,7 @@ class MetadataDescriptor
     [[nodiscard]] int                PlayCount()       const { return mPlayCount;                        }
     [[nodiscard]] unsigned int       LastPlayedEpoc()  const { return mLastPlayed;                       }
     [[nodiscard]] DateTime           LastPlayed()      const { return DateTime((long long)mLastPlayed);  }
-    [[nodiscard]] Regions::RegionPack Region()          const { return mRegion;                           }
+    [[nodiscard]] Regions::RegionPack Region()         const { return mRegion;                           }
     [[nodiscard]] int                RomCrc32()        const { return mRomCrc32;                         }
     [[nodiscard]] bool               Favorite()        const { return mFavorite;                         }
     [[nodiscard]] bool               Hidden()          const { return mHidden;                           }
@@ -491,10 +492,11 @@ class MetadataDescriptor
     [[nodiscard]] bool               NoGame()          const { return mNoGame;                           }
     [[nodiscard]] GameGenres         GenreId()         const { return mGenreId;                          }
     [[nodiscard]] RotationType       Rotation()        const { return mRotation;                         }
-    [[nodiscard]] int                TotalPlayTime()      const { return mTotalPlayTime;                       }
+    [[nodiscard]] int                TotalPlayTime()   const { return mTotalPlayTime;                    }
     [[nodiscard]] int                SupportIndex()    const { return mSupportIndex;                     }
     [[nodiscard]] int                SupportTotal()    const { return mSupportTotal;                     }
     [[nodiscard]] SupportSides       SupportSide()     const { return mSupportSide;                      }
+    [[nodiscard]] SupportTypes       SupportType()     const { return mSupportType;                      }
 
     /*
      * Validators
@@ -515,7 +517,7 @@ class MetadataDescriptor
     [[nodiscard]] String LicencesAsString()    const { return sNameHolder.GetString(mLicences);             }
     [[nodiscard]] String EmulatorAsString()    const { return sEmulatorHolder.GetString(mEmulator);         }
     [[nodiscard]] String CoreAsString()        const { return sCoreHolder.GetString(mCore);                 }
-    [[nodiscard]] String RatioAsString()       const { return sRatioHolder.GetString(mRatio); }
+    [[nodiscard]] String RatioAsString()       const { return sRatioHolder.GetString(mRatio);               }
     [[nodiscard]] String DescriptionAsString() const { return sDescriptionHolder.GetString(mDescription);   }
     [[nodiscard]] String ImageAsString()       const { return (sPathHolder.GetPath(mImagePath) / sFileHolder.GetString(mImageFile)).ToString(); }
     [[nodiscard]] String ThumbnailAsString()   const { return (sPathHolder.GetPath(mThumbnailPath) / sFileHolder.GetString(mThumbnailFile)).ToString(); }
@@ -546,7 +548,7 @@ class MetadataDescriptor
 
       if (!Aliases().empty())
       {
-        for (auto& alias: Aliases().Split(("|")))
+        for (auto& alias: Aliases().Split('|'))
         {
           String search = "(";
           search.Append(region).Append(")");
@@ -633,6 +635,7 @@ class MetadataDescriptor
     void SetSupportIndex(int index)                     { mSupportIndex = index;                                                      }
     void SetSupportTotal(int total)                     { mSupportTotal = total;                                                      }
     void SetSupportSide(SupportSides side)              { mSupportSide  = side;                                                       }
+    void SetSupportType(SupportTypes type)              { mSupportType  = type;                                                       }
 
     // Special setter to force dirty
     void SetDirty() { mDirty = true; }

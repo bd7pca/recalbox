@@ -3,7 +3,7 @@
 //
 #pragma once
 
-enum class SupportType
+enum class SupportTypes : unsigned char
 {
   Unknown        , //!< Unknown support type
   Cartridge      , //!< Cartridge
