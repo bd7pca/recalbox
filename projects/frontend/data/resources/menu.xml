@@ -254,6 +254,10 @@
 			<item id="ShowOnlyTate" caption="SHOW ONLY TATE (VERTICAL) GAMES" help="Show only TATE (vertical) games. Mutually exclusive with the option to show only YOKO games." />
 			<item id="ShowNonGames" caption="SHOW ROMS MARKED AS NON-GAMES" help="Show or hide roms that are explicitly marked as non-game (application, utilities, ...). You must scrape your game for this option to work." />
 			<item id="DisplayByFilename" caption="DISPLAY BY FILENAME" help="Display game by file name instead of game name." />
+			<item id="OneGameOneRom" caption="ONE GAME ONE ROM" help="Display only one rom|disk image for a game from your preferred region." />
+			<item id="RomPreferredRegion" caption="1G1R - 1RST PREFERRED REGION" help="Choose you preferred region for 1G1R filtering" />
+			<item id="RomSecondPreferredRegion" caption="1G1R - 2ND PREFERRED REGION" help="Choose you second preferred region for 1G1R filtering" />
+
 			<header caption="ARCADE SYSTEMS" />
 			<item id="ArcadeAggregateEnable" caption="ENABLE AGGREGATED ARCADE SYSTEM" help="Shows the Arcade virtual system in the systems list." />
 			<item id="ArcadeAggregateNeoGeo" caption="INCLUDE NEO-GEO" help="Adds the Neo-Geo games into the Arcade virtual system." grayedHelp="Available only when aggregated arcade system is on" />

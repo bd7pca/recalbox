@@ -27,9 +27,8 @@ as release notes for end user on a Recalbox upgrade.
 - Add Tamagotchi (tamalibretro core)
 - Add NetPlay support for cores libretro-gpsp and libretro-dosbox-pure
 - Add original xbox emulator (xemu)
-- Add new aliases and licences
-- Add new search aliases or licences
-- Add new sort groupy by alias
+- Add new search by aliases or licences
+- Add new One Game One Rom filter
 - Add new Atari core, HatariB set as new default emulator for Atari ST(E)/Mega ST(E)/TT/Falcon
 - Add AppleWin libretro core in Apple II system
 - Add libretro dolphin
