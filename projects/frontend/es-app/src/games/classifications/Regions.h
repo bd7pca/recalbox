@@ -8,6 +8,43 @@
 class Regions
 {
   public:
+    enum class OrderedMasterRegions
+    {
+      WorUsEuJp,
+      WorUsJpEu,
+      WorEuUsJp,
+      WorEuJpUs,
+      WorJpUsEu,
+      WorJpEuUs,
+      UsWorEuJp,
+      UsWorJpEu,
+      UsEuWorJp,
+      UsEuJpWor,
+      UsJpWorEu,
+      UsJpEuWor,
+      EuWorUsJp,
+      EuWorJpUs,
+      EuUsWorJp,
+      EuUsJpWor,
+      EuJpWorUs,
+      EuJpUsWor,
+      JpWorUsEu,
+      JpWorEuUs,
+      JpUsWorEu,
+      JpUsEuWor,
+      JpEuWorUs,
+      JpEuUsWor,
+      AsiWorUsEuJp,
+      AsiWorUsJpEu,
+      AsiWorJpUsEu,
+      AsiWorJpEuUs,
+      AmeWorUsEuJp,
+      AmeWorEuUsJp,
+      AmeUsWorEuJp,
+      AmeEuWorUsJp,
+      __Count,
+    };
+
     enum class GameRegions : unsigned char
     {
       Unknown = 0, // Unknown/unset region
@@ -283,7 +320,7 @@ class Regions
         Pack = source.Pack;
       }
       //! = operator
-      RegionPack& operator =(const RegionPack& right) { Pack = right.Pack; return *this; }
+      RegionPack& operator =(const RegionPack& right) { if (this != &right) Pack = right.Pack; return *this; }
 
       //! Push a new region in an empty slot
       RegionPack& Push(GameRegions region)
@@ -316,7 +353,7 @@ class Regions
           unsigned char i1 = (unsigned char) (pack >> 8);
           unsigned char i2 = (unsigned char) (pack >> 16);
           unsigned char i3 = (unsigned char) (pack >> 24);
-          #define __SwapByte(a, b) { unsigned char c = b; b = a; a = c; }
+          #define __SwapByte(a, b) { unsigned char c = (b); (b) = (a); (a) = c; }
           if (i0 < i1) __SwapByte(i0, i1)
           if (i2 < i3) __SwapByte(i2, i3)
           if (i0 < i2) __SwapByte(i0, i2)
@@ -328,7 +365,7 @@ class Regions
             if (pack <<= 8; (pack >> 24) == 0)
               if (pack <<= 8; (pack >> 24) == 0)
                 pack <<= 8;
-          Pack = pack;
+          Pack = (int)pack;
         }
         return *this;
       }
@@ -424,7 +461,7 @@ class Regions
      * @param regions Compact regions (1 per byte)
      * @return String representation, comma separated
      */
-    static String Serialize4Regions(Regions::RegionPack regions);
+    static String Serialize4Regions(const Regions::RegionPack& regions);
 
     /*!
      * @brief Extract one region from file name
@@ -457,6 +494,28 @@ class Regions
      * @return true if region is in regions
      */
     static bool IsIn4Regions(unsigned int regions, GameRegions region);
+
+    /*!
+     * @brief Convert aggregated ordered master regions into 4 to 5 regions in the lower bytes of the given int64
+     * @param master Ordered master regions
+     * @param regions Output variable
+     * @return Number of regions in output variable regions
+     */
+    static int OrderedMasterRegionsTo8Regions(OrderedMasterRegions master, [[out]] long long int& regions);
+
+    /*!
+     * @brief Convert ordered master region to a displayable string
+     * @param master Ordered master region to convert
+     * @return Displayable string
+     */
+    static const String& OrderedMasterRegionsFromEnum(OrderedMasterRegions master);
+
+    /*!
+     * @brief Convert string to ordered master rtegions enum
+     * @param master Ordered master region to convert
+     * @return Enum or default value
+     */
+    static Regions::OrderedMasterRegions OrderedMasterRegionsFromString(const String& master);
 
     static GameRegions GameRegionsFromString(const String& gameRegions);
     static const String& GameRegionsFromEnum(GameRegions gameRegions);

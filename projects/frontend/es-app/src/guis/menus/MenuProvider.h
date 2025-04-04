@@ -44,6 +44,7 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
                    , public ISingleSelectorChanged<ScreenScraperEnums::ScreenScraperRegionPriority>
                    , public ISingleSelectorChanged<Languages>
                    , public ISingleSelectorChanged<Regions::GameRegions>
+                   , public ISingleSelectorChanged<Regions::OrderedMasterRegions>
                    , public ISingleSelectorChanged<ScraperNameOptions>
                    , public ISingleSelectorChanged<ScraperType>
                    , public ISingleSelectorChanged<ScrapingMethod>
@@ -390,6 +391,12 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
      */
 
     void MenuSingleChanged(ItemSelectorBase<Regions::GameRegions>& item, int id, int index, const Regions::GameRegions& value) final;
+
+    /*
+     * ISingleSelectorChanged<Regions::OrderedMasterRegions> implementations
+     */
+
+    void MenuSingleChanged(ItemSelectorBase<Regions::OrderedMasterRegions>& item, int id, int index, const Regions::OrderedMasterRegions& value) final;
 
     /*
      * ISingleSelectorChanged<Languages> implementations

@@ -255,6 +255,9 @@ class RecalboxConf: public IniFile, public StaticLifeCycleControler<RecalboxConf
     DefineGetterSetterEnum(AudioMode, AudioMode, sAudioOptions, AudioModeTools::AudioMode)
     DefineGetterSetterEnum(SystemSorting, SystemSorting, sSystemSorting, SystemSorting)
     DefineGetterSetterEnum(UpdateType, UpdateType, sUpdateType, UpdateType)
+    DefineGetterSetterEnum(RomPreferredRegion, Regions::GameRegions, sRomPreferredRegion, Regions::GameRegions)
+    DefineGetterSetterEnum(RomSecondPreferredRegion, Regions::GameRegions, sRomSecondPreferredRegion, Regions::GameRegions)
+    DefineGetterSetterEnum(RomPreferredFallback, Regions::OrderedMasterRegions, sRomPreferredFallback, Regions::OrderedMasterRegions)
 
     DefineGetterSetter(DebugLogs, bool, Bool, sDebugLogs, false)
 
@@ -306,6 +309,7 @@ class RecalboxConf: public IniFile, public StaticLifeCycleControler<RecalboxConf
     DefineGetterSetter(FavoritesOnly, bool, Bool, sFavoritesOnly, false)
     DefineGetterSetter(FavoritesFirst, bool, Bool, sFavoritesFirst, false)
     DefineGetterSetter(ShowHidden, bool, Bool, sShowHidden, false)
+    DefineGetterSetter(OneGameOneRom, bool, Bool, sOneGameOneRom, false)
     DefineGetterSetter(DisplayByFileName, bool, Bool, sDisplayByFileName, false)
     DefineGetterSetter(ShowOnlyLatestVersion, bool, Bool, sShowOnlyLatestVersion, false)
     DefineGetterSetter(HideNoGames, bool, Bool, sHideNoGames, false)
@@ -482,7 +486,6 @@ class RecalboxConf: public IniFile, public StaticLifeCycleControler<RecalboxConf
     static constexpr const char* sSystemShaders              = "shaders";
     static constexpr const char* sSystemShaderSet            = "shaderset";
     static constexpr const char* sSystemFilterAdult          = "filteradultgames";
-    static constexpr const char* sDisplayByFileName          = "displaybyfilename";
     static constexpr const char* sSystemRegionFilter         = "regionfilter";
     static constexpr const char* sSystemFlatFolders          = "flatfolders";
     static constexpr const char* sSystemSort                 = "sort";
@@ -645,6 +648,11 @@ class RecalboxConf: public IniFile, public StaticLifeCycleControler<RecalboxConf
     static constexpr const char* sStartupSelectedSystem      = "emulationstation.selectedsystem";
     static constexpr const char* sStartupStartOnGamelist     = "emulationstation.bootongamelist";
     static constexpr const char* sStartupHideSystemView      = "emulationstation.hidesystemview";
+    static constexpr const char* sOneGameOneRom              = "emulationstation.onegameonerom";
+    static constexpr const char* sRomPreferredRegion         = "emulationstation.rompreferredregion";
+    static constexpr const char* sRomSecondPreferredRegion   = "emulationstation.romsecondpreferredregion";
+    static constexpr const char* sRomPreferredFallback       = "emulationstation.rompreferredfallback";
+    static constexpr const char* sDisplayByFileName          = "emulationstation.displaybyfilename";
 
     static constexpr const char* sMenuType                   = "emulationstation.menu";
     static constexpr const char* sHideSystemView             = "emulationstation.hidesystemview";

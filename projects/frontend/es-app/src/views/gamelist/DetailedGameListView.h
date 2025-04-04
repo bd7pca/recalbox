@@ -13,6 +13,36 @@
 #include <games/EmptyData.h>
 #include <scraping/scrapers/IScraperEngineStage.h>
 
+#include <utility>
+
+struct OneGameOneRom
+{
+  FileData* mParent;
+  FileData::List mChildren;
+  bool mFolded;   //!< True if the parent is folded
+
+  OneGameOneRom(FileData* parent, FileData::List&& children) :
+    mParent(parent),
+    mChildren(std::move(children)),
+    mFolded(true)
+  {
+    mParent->Metadata().SetHasFavoriteChild(HasFavorite());
+  }
+
+  bool HasFavorite()
+  {
+    if (mParent->Metadata().Favorite())
+      return true;
+
+    for (FileData* child : mChildren)
+      if (child->Metadata().Favorite())
+        return true;
+
+    return false;
+  }
+
+};
+
 class DetailedGameListView : public ISimpleGameListView
                            , public ITextListComponentOverlay<FileData*>
                            , private IScraperEngineStage
@@ -20,6 +50,10 @@ class DetailedGameListView : public ISimpleGameListView
                            , private RecalboxConf::ISystemGamelistDecorationNotification
                            , private RecalboxConf::ISystemSortNotification
                            , private RecalboxConf::ISystemRegionFilterNotification
+                           , private RecalboxConf::IRomPreferredRegionNotification
+                           , private RecalboxConf::IRomSecondPreferredRegionNotification
+                           , private RecalboxConf::IRomPreferredFallbackNotification
+                           , private RecalboxConf::IOneGameOneRomNotification
                            , private RecalboxConf::ISystemFlatFoldersNotification
                            , private RecalboxConf::IShowOnlyLatestVersionNotification
                            , private RecalboxConf::IFavoritesOnlyNotification
@@ -32,6 +66,7 @@ class DetailedGameListView : public ISimpleGameListView
                            , private RecalboxConf::IShowOnlyYokoGamesNotification
                            , private RecalboxConf::IShowOnlyTateGamesNotification
                            , private RecalboxConf::IHideNoGamesNotification
+                           , private RecalboxConf::IDisplayByFileNameNotification
 {
   public:
     DetailedGameListView(WindowManager& window, SystemManager& systemManager, SystemData& system, const IGlobalVariableResolver& resolver, PictogramCaches& pictogramCache);
@@ -54,7 +89,17 @@ class DetailedGameListView : public ISimpleGameListView
     [[nodiscard]] int Count() const override { return mList.Count(); };
     [[nodiscard]] bool IsEmpty() const override { return mList.IsEmpty(); };
 
+    /*!
+     * @brief Rebuild the current gamelist according to the give folder
+     * @param folder Game folder
+     */
     void populateList(const FolderData& folder) override;
+
+    /*!
+     * @brief Refresh the UI list w/ what have been built in populateList
+     * @param target Try to set the curser to the given target after refresh
+     */
+    void BuildList(FileData* target);
 
     void refreshList() override
     {
@@ -63,6 +108,13 @@ class DetailedGameListView : public ISimpleGameListView
       int index = getCursorIndex();
       // Refresh list
       populateList(*mPopulatedFolder);
+
+      // if 1G1R
+      if (!IsFavoriteSystem() && RecalboxConf::Instance().GetOneGameOneRom())
+      {
+        setCursor(currentItem);
+      }
+
       // Try to set the old data. If it does not exist anymore, ajust index
       if (!mList.setCursor(currentItem))
         setCursorIndex(index);
@@ -227,6 +279,10 @@ class DetailedGameListView : public ISimpleGameListView
 
     //! HeaderData map
     HashMap<String, HeaderData*> mHeaderMap;
+    //! Game list
+    FileData::List mGamelist;
+    //! One Game One rom links
+    HashMap<FileData*, OneGameOneRom*> m1G1R;
 
     //! Flag width not included any margin
     int mFlagWidth;
@@ -243,6 +299,13 @@ class DetailedGameListView : public ISimpleGameListView
     FileData* mLastCursorItem;
     //! Current game P2K status
     bool mLastCursorItemHasP2K;
+
+    //! Free 1G1R hashmap
+    void Free1G1R()
+    {
+      for(auto& it : m1G1R) delete it.second;
+      m1G1R.clear();
+    }
 
     /*!
      * @brief Move a component into the fade-in list, removing it from the fade-out list if it was in.
@@ -479,6 +542,12 @@ class DetailedGameListView : public ISimpleGameListView
     void Unfold();
     */
 
+    /*!
+     * @brief Build a list of 1G1R structure in the natural sort order and remove child from the given list
+     * @param items Game list
+     */
+    void GeneratePreferredOneGameOneRoms(FileData::List& items);
+
     /*
      * ITextListComponentOverlay<FileData*> implementation
      */
@@ -565,6 +634,26 @@ class DetailedGameListView : public ISimpleGameListView
     void ConfigurationSystemRegionFilterChanged(const SystemData& system, const Regions::GameRegions& state) final { (void)state; RefreshRequiredIfSelf(system); }
 
     /*
+     * RecalboxConf::RomPreferredRegion implementation
+     */
+    void ConfigurationRomPreferredRegionChanged(const Regions::GameRegions& state) final { (void)state; ListRefreshRequired(); }
+
+    /*
+     * RecalboxConf::RomSecondPreferredRegion implementation
+     */
+    void ConfigurationRomSecondPreferredRegionChanged(const Regions::GameRegions& state) final { (void)state; ListRefreshRequired(); }
+
+    /*
+     * RecalboxConf::RomPreferredFallback implementation
+     */
+    void ConfigurationRomPreferredFallbackChanged(const Regions::OrderedMasterRegions& state) final { (void)state; ListRefreshRequired(); }
+
+    /*
+     * RecalboxConf::OneGameOneRom implementation
+     */
+    void ConfigurationOneGameOneRomChanged(const bool& state) final { (void)state; ListRefreshRequired(); }
+
+    /*
      * RecalboxConf::SystemFlatFoldersNotify implementation
      */
 
@@ -635,4 +724,10 @@ class DetailedGameListView : public ISimpleGameListView
      */
 
     void ConfigurationHideNoGamesChanged(const bool& value) final { (void)value; ListRefreshRequired(); }
+
+    /*
+     * RecalboxConf::DisplayByFileNameNotification
+     */
+
+    void ConfigurationDisplayByFileNameChanged(const bool& state) final { (void)state; ListRefreshRequired(); }
 };
