@@ -47,7 +47,8 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, toRefs } from 'vue';
+import { SelectOption } from 'stores/types/misc';
+import { computed, PropType, toRefs } from 'vue';
 import HelpButton from 'components/ui-kit/HelpButton.vue';
 import { useI18n } from 'vue-i18n';
 
@@ -57,7 +58,7 @@ const props = defineProps({
   label: { type: String, required: true },
   help: { type: Boolean, default: false },
   warning: { type: Boolean },
-  options: { type: Object, required: true, default() { return {}; } },
+  options: { type: Array as PropType<SelectOption[]>, required: true, default: () => [] },
   setter: { type: Function, required: true },
   getter: { type: Object, required: true },
   apiKey: { type: String, required: true },

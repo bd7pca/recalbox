@@ -87,7 +87,7 @@
               <span v-else-if="col.name === 'rating'">
                 <q-rating
                   :model-value="col.value * 5"
-                  class=“no-shadow”
+                  class="no-shadow"
                   color="accent"
                   readonly
                   size="1em"
@@ -116,13 +116,13 @@
           </q-tr>
         </template>
 
-        <template v-slot:no-data="{ icon, message, filter }">
+        <template v-slot:no-data="{ icon, message }">
           <div class="full-width row flex-center text-accent q-gutter-md q-ma-md">
             <q-icon name="mdi-emoticon-sad-outline" size="2em"/>
             <span>
               {{ `${t('general.tables.noDataMessage')} ${message}` }}
             </span>
-            <q-icon :name="filter ? 'mdi-layers-search-outline' : icon" size="2em"/>
+            <q-icon :name="table.filter ? 'mdi-layers-search-outline' : icon" size="2em"/>
           </div>
         </template>
 
@@ -132,8 +132,10 @@
 </template>
 
 <script lang="ts" setup>
+import { QTableColumn } from 'quasar';
 import { useRomsStore } from 'stores/roms';
 import { useSystemsStore } from 'stores/systems';
+import { RomEntry } from 'stores/types/misc';
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter, useRoute } from 'vue-router';
@@ -143,7 +145,8 @@ import { storeToRefs } from 'pinia';
 const systemsStore = useSystemsStore();
 const { systems } = systemsStore;
 const router = useRouter();
-const { system } = useRoute().params;
+const route = useRoute();
+const system = computed(() => route.params.system as string);
 const { t } = useI18n({ useScope: 'global' });
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -155,15 +158,17 @@ if (systems.systems.length === 0) {
 
 if (systems.systems.length > 0) {
   logoUrl = computed(() => {
-    const filteredSystems = systems.systems.filter((s) => s.name === useRoute().params.system);
-    return `${apiUrl}/systems/${filteredSystems[0].themeFolder}/resource/${filteredSystems[0].themeRegion}/svg/logo`;
+    const found = systems.systems.find((s) => s.name === system.value);
+    return found
+      ? `${apiUrl}/systems/${found.themeFolder}/resource/${found.themeRegion}/svg/logo`
+      : '';
   });
 }
 
 const romsStore = useRomsStore();
-romsStore.fetchBySystem(system as string);
+romsStore.fetchBySystem(system.value);
 
-const columns = [
+const columns = computed((): QTableColumn<RomEntry>[] => [
   {
     name: 'favorite',
     align: 'left',
@@ -214,7 +219,7 @@ const columns = [
     field: 'rating',
     sortable: true,
   },
-];
+]);
 const table = ref({
   filter: '',
   pagination: {
