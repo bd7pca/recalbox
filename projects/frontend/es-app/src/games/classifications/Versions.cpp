@@ -24,6 +24,21 @@ String& Versions::Serialize(Versions::GameVersions versions)
        {GameVersions::Beta3, "beta 3"},
        {GameVersions::Beta4, "beta 4"},
        {GameVersions::Beta5, "beta 5"},
+       {GameVersions::Beta6, "beta 6"},
+       {GameVersions::Beta7, "beta 7"},
+       {GameVersions::Beta8, "beta 8"},
+       {GameVersions::Beta9, "beta 9"},
+
+       {GameVersions::Alt, "alt"},
+       {GameVersions::Alt1, "alt 1"},
+       {GameVersions::Alt2, "alt 2"},
+       {GameVersions::Alt3, "alt 3"},
+       {GameVersions::Alt4, "alt 4"},
+       {GameVersions::Alt5, "alt 5"},
+       {GameVersions::Alt6, "alt 6"},
+       {GameVersions::Alt7, "alt 7"},
+       {GameVersions::Alt8, "alt 8"},
+       {GameVersions::Alt9, "alt 9"},
 
        {GameVersions::Rev, "rev"},
        {GameVersions::Rev1, "rev 1"},
@@ -31,12 +46,19 @@ String& Versions::Serialize(Versions::GameVersions versions)
        {GameVersions::Rev3, "rev 3"},
        {GameVersions::Rev4, "rev 4"},
        {GameVersions::Rev5, "rev 5"},
+       {GameVersions::Rev6, "rev 6"},
+       {GameVersions::Rev7, "rev 7"},
+       {GameVersions::Rev8, "rev 8"},
+       {GameVersions::Rev9, "rev 9"},
 
        {GameVersions::RevA, "rev a"},
        {GameVersions::RevB, "rev b"},
        {GameVersions::RevC, "rev c"},
        {GameVersions::RevD, "rev d"},
        {GameVersions::RevE, "rev e"},
+       {GameVersions::RevF, "rev f"},
+       {GameVersions::RevG, "rev g"},
+       {GameVersions::RevH, "rev h"},
 
        {GameVersions::V1_1, "v1.1"},
        {GameVersions::V1_2, "v1.2"},
@@ -88,6 +110,21 @@ Versions::GameVersions Versions::Deserialize(const String& tag)
       {"beta 3",  GameVersions::Beta3},
       {"beta 4",  GameVersions::Beta4},
       {"beta 5",  GameVersions::Beta5},
+      {"beta 6",  GameVersions::Beta6},
+      {"beta 7",  GameVersions::Beta7},
+      {"beta 8",  GameVersions::Beta8},
+      {"beta 9",  GameVersions::Beta9},
+
+      {"alt",   GameVersions::Alt},
+      {"alt 1", GameVersions::Alt1},
+      {"alt 2",  GameVersions::Alt2},
+      {"alt 3",  GameVersions::Alt3},
+      {"alt 4",  GameVersions::Alt4},
+      {"alt 5",  GameVersions::Alt5},
+      {"alt 6",  GameVersions::Alt6},
+      {"alt 7",  GameVersions::Alt7},
+      {"alt 8",  GameVersions::Alt8},
+      {"alt 9",  GameVersions::Alt9},
 
       {"rev",    GameVersions::Rev},
       {"rev 1",  GameVersions::Rev1},
@@ -95,12 +132,19 @@ Versions::GameVersions Versions::Deserialize(const String& tag)
       {"rev 3",   GameVersions::Rev3},
       {"rev 4",   GameVersions::Rev4},
       {"rev 5",   GameVersions::Rev5},
+      {"rev 6",   GameVersions::Rev6},
+      {"rev 7",   GameVersions::Rev7},
+      {"rev 8",   GameVersions::Rev8},
+      {"rev 9",   GameVersions::Rev9},
 
       {"rev a",  GameVersions::RevA},
       {"rev b",   GameVersions::RevB},
       {"rev c",   GameVersions::RevC},
       {"rev d",   GameVersions::RevD},
       {"rev e",   GameVersions::RevE},
+      {"rev f",   GameVersions::RevF},
+      {"rev g",   GameVersions::RevG},
+      {"rev h",   GameVersions::RevH},
 
       {"v1.1",  GameVersions::V1_1},
       {"v1.2",  GameVersions::V1_2},
@@ -150,5 +194,21 @@ Versions::GameVersions Versions::ExtractGameVersionNoIntro(const String& filenam
     if(gameVersions != GameVersions::Unknown)
       return gameVersions;
   }
+
+  for(int end = 0;;)
+  {
+    int begin = filename.Find('[', end);
+    if (begin < 0) break;
+    end = filename.Find(']', begin);
+    if (end < 0) break;
+
+    String tag = filename.SubString(begin +1, end - begin - 1).LowerCase();
+    if (tag.empty()) break;
+
+    GameVersions gameVersions = Deserialize(tag);
+    if(gameVersions != GameVersions::Unknown)
+      return gameVersions;
+  }
+
   return GameVersions::None;
 }
