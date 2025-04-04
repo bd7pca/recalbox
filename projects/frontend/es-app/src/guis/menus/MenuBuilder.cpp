@@ -551,7 +551,8 @@ void MenuBuilder::AddItem(const InheritableContext& context, const ItemDefinitio
     case MenuItemType::ScrapeOptionVideo: { AddList<ScreenScraperEnums::ScreenScraperVideoType>(context, item, MenuDataProvider::GetScraperVideosEntries(), mConf.GetScreenScraperVideo(), ScreenScraperEnums::ScreenScraperVideoType::None, defaultGrayed); break; }
     case MenuItemType::ScrapeOptionThumb: { AddList<ScreenScraperEnums::ScreenScraperImageType>(context, item, MenuDataProvider::GetScraperThumbnailsEntries(), mConf.GetScreenScraperThumbnail(), ScreenScraperEnums::ScreenScraperImageType::None, defaultGrayed); break; }
     case MenuItemType::ScrapeOptionRegionPriority: { AddList<ScreenScraperEnums::ScreenScraperRegionPriority>(context, item, MenuDataProvider::GetScraperRegionOptionsEntries(), mConf.GetScreenScraperRegionPriority(), ScreenScraperEnums::ScreenScraperRegionPriority::DetectedRegion, defaultGrayed); break; }
-    case MenuItemType::ScrapeOptionRegionFavorite: { AddList<Regions::GameRegions>(context, item, MenuDataProvider::GetScraperRegionsEntries(), mConf.GetScreenScraperRegion(), Regions::GameRegions::WOR, defaultGrayed); break; }
+    case MenuItemType::ScrapeOptionRegionFavorite: { AddList<Regions::GameRegions>(context, item,
+                                                                                   MenuDataProvider::GetRegionEntries(), mConf.GetScreenScraperRegion(), Regions::GameRegions::WOR, defaultGrayed); break; }
     case MenuItemType::ScrapeOptionLanguageFavorite: { AddList<Languages>(context, item, MenuDataProvider::GetScraperLanguagesEntries(), LanguagesTools::GetScrapingLanguage(), Languages::EN, defaultGrayed); break; }
     case MenuItemType::ScrapeOptionManual: { AddSwitch(context, item, mConf.GetScreenScraperWantManual(), defaultGrayed); break; }
     case MenuItemType::ScrapeOptionMap: { AddSwitch(context, item, mConf.GetScreenScraperWantMaps(), defaultGrayed); break; }
@@ -641,6 +642,9 @@ void MenuBuilder::AddItem(const InheritableContext& context, const ItemDefinitio
     case MenuItemType::OnScreenHelp: { AddSwitch(context, item, mConf.GetShowHelp(), defaultGrayed); break; }
     case MenuItemType::SwapValidateCancel: { AddSwitch(context, item, mConf.GetSwapValidateAndCancel(), defaultGrayed); break; }
     case MenuItemType::OSDClock: { AddSwitch(context, item, mConf.GetClock(), defaultGrayed); break; }
+    case MenuItemType::OneGameOneRom: { AddSwitch(context, item, mConf.GetOneGameOneRom(), defaultGrayed); break; }
+    case MenuItemType::RomPreferredRegion: { AddList<Regions::GameRegions>(context, item, MenuDataProvider::GetRegionEntries(), Regions::Clamp(mConf.GetRomPreferredRegion()), Regions::GameRegions::EU, defaultGrayed); break; }
+    case MenuItemType::RomSecondPreferredRegion: { AddList<Regions::GameRegions>(context, item, MenuDataProvider::GetRegionEntries(), Regions::Clamp(mConf.GetRomSecondPreferredRegion()), Regions::GameRegions::EU, defaultGrayed); break; }
     case MenuItemType::DisplayByFilename: { AddSwitch(context, item, mConf.GetDisplayByFileName(), defaultGrayed); break; }
     case MenuItemType::UpdateGamelists: { AddAction(context, item, true, defaultGrayed); break; }
     case MenuItemType::ShowSystems: { AddMultiList<SystemData*>(context, item, mDataProvider.GetSystemShown(), defaultGrayed); break; }
