@@ -72,6 +72,14 @@ class PictogramCaches
      */
     std::shared_ptr<TextureResource>& GetSupportNumber(int number, int height);
 
+    /*!
+     * @brief Get support type icon
+     * @param type Support type
+     * @param height Target height for rasterization
+     * @return support type texture
+     */
+    std::shared_ptr<TextureResource>& GetSupportType(SupportTypes type, int height);
+
     //! Clean all flags to free memory
     void Clear()
     {
@@ -80,6 +88,7 @@ class PictogramCaches
       mPlayersToTextures.clear();
       mSupportNumberToTextures.clear();
       mSupportSideToTextures.clear();
+      mSupportTypeToTextures.clear();
       mSupportLeft = nullptr;
       mSupportRight = nullptr;
       mSupportSeparator = nullptr;
@@ -102,6 +111,8 @@ class PictogramCaches
     std::shared_ptr<TextureResource> mSupportRight;
     //! Support separator
     std::shared_ptr<TextureResource> mSupportSeparator;
+    //! Support size textures
+    HashMap<SupportTypes, std::shared_ptr<TextureResource>> mSupportTypeToTextures;
     //! Hashmap locker
     Mutex mLocker;
 };

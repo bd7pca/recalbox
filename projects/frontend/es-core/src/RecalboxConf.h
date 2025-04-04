@@ -722,7 +722,7 @@ class RecalboxConf: public IniFile, public StaticLifeCycleControler<RecalboxConf
     static PadOSDType PadOSDTypeFromString(const String& pad);
     static const String& PadOSDTypeFromEnum(PadOSDType type);
     static GamelistDecoration GamelistDecorationFromString(const String& gameDecoration);
-    static const String GamelistDecorationFromEnum(GamelistDecoration gameDecoration);
+    static String GamelistDecorationFromEnum(GamelistDecoration gameDecoration);
 };
 
 DEFINE_BITFLAG_ENUM(RecalboxConf::GamelistDecoration, int)

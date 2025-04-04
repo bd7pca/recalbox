@@ -1535,7 +1535,7 @@ void MenuProvider::MenuMultiChanged(const ItemSelectorBase<RecalboxConf::Gamelis
       assert(item.Context().HasSystem() && "No system context");
       RecalboxConf::GamelistDecoration decorations = RecalboxConf::GamelistDecoration::None;
       for (RecalboxConf::GamelistDecoration deco: value) decorations |= deco;
-      mConf.SetSystemGamelistDecoration(*item.Context().System(), decorations);
+      mConf.SetSystemGamelistDecoration(*item.Context().System(), decorations).Save();
       break;
     }
     default:
