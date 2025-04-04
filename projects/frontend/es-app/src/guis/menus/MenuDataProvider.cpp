@@ -201,14 +201,26 @@ SelectorEntry<ScreenScraperEnums::ScreenScraperRegionPriority>::List MenuDataPro
   return list;
 }
 
-SelectorEntry<Regions::GameRegions>::List MenuDataProvider::GetScraperRegionsEntries()
+SelectorEntry<Regions::GameRegions>::List MenuDataProvider::GetRegionEntries(bool allowNone)
 {
   SelectorEntry<Regions::GameRegions>::List list;
   for(Regions::GameRegions region : Regions::AvailableRegions())
   {
-    if(Regions::GameRegions::Unknown == region) continue;
-    list.push_back({ Regions::RegionFullName(region), region });
+    if (Regions::GameRegions::Unknown == region)
+    {
+      if (allowNone) list.push_back({ _("NONE"), region });
+    }
+    else
+      list.push_back({ Regions::RegionFullName(region), region });
   }
+  return list;
+}
+
+SelectorEntry<Regions::OrderedMasterRegions>::List MenuDataProvider::GetMasterRegionEntries()
+{
+  SelectorEntry<Regions::OrderedMasterRegions>::List list;
+  for(int i = 0; i < (int)Regions::OrderedMasterRegions::__Count; ++i)
+    list.push_back({ Regions::OrderedMasterRegionsFromEnum((Regions::OrderedMasterRegions)i), (Regions::OrderedMasterRegions)i });
   return list;
 }
 

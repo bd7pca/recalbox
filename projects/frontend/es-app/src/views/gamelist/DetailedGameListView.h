@@ -13,11 +13,45 @@
 #include <games/EmptyData.h>
 #include <scraping/scrapers/IScraperEngineStage.h>
 
+#include <utility>
+
+struct OneGameOneRom
+{
+  FileData* mParent;
+  FileData::List mChildren;
+  bool mFolded;   //!< True if the parent is folded
+
+  OneGameOneRom(FileData* parent, FileData::List&& children) :
+    mParent(parent),
+    mChildren(std::move(children)),
+    mFolded(true)
+  {
+    mParent->Metadata().SetHasFavoriteChild(HasFavorite());
+  }
+
+  bool HasFavorite()
+  {
+    if (mParent->Metadata().Favorite())
+      return true;
+
+    for (FileData* child : mChildren)
+      if (child->Metadata().Favorite())
+        return true;
+
+    return false;
+  }
+
+};
+
 class DetailedGameListView : public ISimpleGameListView
                            , private IScraperEngineStage
                            , private IVideoComponentAction
                            , private RecalboxConf::ISystemSortNotification
                            , private RecalboxConf::ISystemRegionFilterNotification
+                           , private RecalboxConf::IRomPreferredRegionNotification
+                           , private RecalboxConf::IRomSecondPreferredRegionNotification
+                           , private RecalboxConf::IRomPreferredFallbackNotification
+                           , private RecalboxConf::IOneGameOneRomNotification
                            , private RecalboxConf::ISystemFlatFoldersNotification
                            , private RecalboxConf::IShowOnlyLatestVersionNotification
                            , private RecalboxConf::IFavoritesOnlyNotification
@@ -30,6 +64,7 @@ class DetailedGameListView : public ISimpleGameListView
                            , private RecalboxConf::IShowOnlyYokoGamesNotification
                            , private RecalboxConf::IShowOnlyTateGamesNotification
                            , private RecalboxConf::IHideNoGamesNotification
+                           , private RecalboxConf::IDisplayByFileNameNotification
 {
   public:
     DetailedGameListView(WindowManager& window, SystemManager& systemManager, SystemData& system, const IGlobalVariableResolver& resolver, PictogramCaches& pictogramCache);
@@ -49,7 +84,20 @@ class DetailedGameListView : public ISimpleGameListView
 
     void DoUpdateGameInformation(bool update) final;
 
+    //[[nodiscard]] int Count() const override { return Gamelist().Count(); };
+    //[[nodiscard]] bool IsEmpty() const override { return mList.IsEmpty(); };
+
+    /*!
+     * @brief Rebuild the current gamelist according to the give folder
+     * @param folder Game folder
+     */
     void populateList(const FolderData& folder) override;
+
+    /*!
+     * @brief Refresh the UI list w/ what have been built in populateList
+     * @param target Try to set the curser to the given target after refresh
+     */
+    void BuildList(FileData* target);
 
     void refreshList() override
     {
@@ -58,6 +106,7 @@ class DetailedGameListView : public ISimpleGameListView
       int index = Gamelist().GetSelectedGameIndex();
       // Refresh list
       populateList(*mPopulatedFolder);
+
       // Try to set the old data. If it does not exist anymore, ajust index
       if (!Gamelist().SetSelectedGame(currentItem))
         Gamelist().SetSelectedGameIndex(index);
@@ -217,6 +266,10 @@ class DetailedGameListView : public ISimpleGameListView
 
     //! HeaderData map
     HashMap<String, HeaderData*> mHeaderMap;
+    //! Game list
+    FileData::List mGamelist;
+    //! One Game One rom links
+    HashMap<FileData*, OneGameOneRom*> m1G1R;
 
     //! Current sort
     FileSorts::Sorts mSort;
@@ -225,6 +278,13 @@ class DetailedGameListView : public ISimpleGameListView
     FileData* mLastCursorItem;
     //! Current game P2K status
     bool mLastCursorItemHasP2K;
+
+    //! Free 1G1R hashmap
+    void Free1G1R()
+    {
+      for(auto& it : m1G1R) delete it.second;
+      m1G1R.clear();
+    }
 
     /*!
      * @brief Move a component into the fade-in list, removing it from the fade-out list if it was in.
@@ -354,6 +414,12 @@ class DetailedGameListView : public ISimpleGameListView
     void UpdateSlowData(const SlowDataInformation& info) override;
 
     /*!
+     * @brief Build a list of 1G1R structure in the natural sort order and remove child from the given list
+     * @param items Game list
+     */
+    void GeneratePreferredOneGameOneRoms(FileData::List& items);
+
+    /*!
      * @brief Display folder info
      * @param folder Folder
      * @param count Game count in folder
@@ -454,7 +520,7 @@ class DetailedGameListView : public ISimpleGameListView
      * @param game Game on which the fold action has been performed
      * @param index Item index
      */
-    void OnFoldGame(IGamelistContainer& /*caller*/, FileData* /*game*/, int /*index*/) override { /*Gugu code 1G1R */ }
+    void OnFoldGame(IGamelistContainer& caller, FileData* game, int index) override;
 
     /*!
      * @brief The user just performed an unfold action on a game
@@ -462,19 +528,19 @@ class DetailedGameListView : public ISimpleGameListView
      * @param game Game on which the unfold action has been performed
      * @param index Item index
      */
-    void OnUnfoldGame(IGamelistContainer& /*caller*/, FileData* /*game*/, int /*index*/) override { /*Gugu code 1G1R */ }
+    void OnUnfoldGame(IGamelistContainer& caller, FileData* game, int index) override;
 
     /*!
      * @brief The user performed a fold all game action
      * @param caller Calling gamelist implementation
      */
-    void OnFoldAllGame(IGamelistContainer& /*caller*/) override { /*Gugu code 1G1R */ }
+    void OnFoldAllGame(IGamelistContainer& caller) override;
 
     /*!
      * @brief The user performed an unfold all game action
      * @param caller Calling gamelist implementation
      */
-    void OnUnfoldAllGame(IGamelistContainer& /*caller*/) override { /*Gugu code 1G1R */ }
+    void OnUnfoldAllGame(IGamelistContainer& caller) override;
 
     /*
      * IScrapeEngineStage implementation
@@ -528,6 +594,26 @@ class DetailedGameListView : public ISimpleGameListView
      */
 
     void ConfigurationSystemRegionFilterChanged(const SystemData& system, const Regions::GameRegions& state) final { (void)state; RefreshRequiredIfSelf(system); }
+
+    /*
+     * RecalboxConf::RomPreferredRegion implementation
+     */
+    void ConfigurationRomPreferredRegionChanged(const Regions::GameRegions& state) final { (void)state; ListRefreshRequired(); }
+
+    /*
+     * RecalboxConf::RomSecondPreferredRegion implementation
+     */
+    void ConfigurationRomSecondPreferredRegionChanged(const Regions::GameRegions& state) final { (void)state; ListRefreshRequired(); }
+
+    /*
+     * RecalboxConf::RomPreferredFallback implementation
+     */
+    void ConfigurationRomPreferredFallbackChanged(const Regions::OrderedMasterRegions& state) final { (void)state; ListRefreshRequired(); }
+
+    /*
+     * RecalboxConf::OneGameOneRom implementation
+     */
+    void ConfigurationOneGameOneRomChanged(const bool& state) final { (void)state; ListRefreshRequired(); }
 
     /*
      * RecalboxConf::SystemFlatFoldersNotify implementation
@@ -600,4 +686,10 @@ class DetailedGameListView : public ISimpleGameListView
      */
 
     void ConfigurationHideNoGamesChanged(const bool& value) final { (void)value; ListRefreshRequired(); }
+
+    /*
+     * RecalboxConf::DisplayByFileNameNotification
+     */
+
+    void ConfigurationDisplayByFileNameChanged(const bool& state) final { (void)state; ListRefreshRequired(); }
 };

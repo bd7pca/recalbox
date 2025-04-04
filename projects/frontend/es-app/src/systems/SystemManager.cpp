@@ -221,8 +221,8 @@ void SystemManager::BuildDynamicMetadata(SystemData& system)
         if (game.IsGame() && !game.TopAncestor().ReadOnly())
         {
           // Highest version
-          Path romPath = game.RomPath();
-          String fileName = romPath.Filename();
+          Path romPath(game.Metadata().RomFileOnly());
+          String fileName(romPath.ToString());
           Versions::GameVersions version = Versions::ExtractGameVersionNoIntro(fileName);
           String gameNameWithRegion = romPath.FilenameWithoutDecorations().Append(Regions::Serialize4Regions(Regions::ExtractRegionsFromNoIntroName(fileName)));
 
@@ -259,6 +259,8 @@ void SystemManager::BuildDynamicMetadata(SystemData& system)
                 int number = 0;
                 if (fileName.TryAsInt(pos +  6, ' ', number) || fileName.TryAsInt(pos +  6, ')', number))
                   game.Metadata().SetSupportIndex(number);
+                else if (int c = fileName[pos + 6] | 32; c >= 'a' && c <= 'z')
+                  game.Metadata().SetSupportIndex(number = c - 'a' + 1);
                 if (pos = fileName.Find(LEGACY_STRING("of "), pos + 7); pos > 0)
                 {
                   if (fileName.TryAsInt(pos +  3, ')', number)) game.Metadata().SetSupportTotal(number);
@@ -278,6 +280,8 @@ void SystemManager::BuildDynamicMetadata(SystemData& system)
                     }
                   }
                 }
+                /*else if (game.Metadata().SupportTotal() < number)
+                  game.Metadata().SetSupportTotal(number);*/
                 break;
               }
               default: break;
