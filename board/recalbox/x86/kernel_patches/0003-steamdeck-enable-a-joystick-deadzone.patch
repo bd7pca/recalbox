@@ -34,5 +34,5 @@ index 78ee2daac6bd..5e0c2f6d5a5d 100644
  		input_set_abs_params(input, ABS_HAT1X, -32767, 32767,
  				STEAM_PAD_FUZZ, 0);
 -- 
-2.48.1
+2.49.0
 

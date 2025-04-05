@@ -77,5 +77,5 @@ index aa93129c3397..0830cae9a4d0 100644
 +MODULE_DESCRIPTION("Quirks for non-normal panel orientation");
  MODULE_LICENSE("Dual MIT/GPL");
 -- 
-2.48.1
+2.49.0
 

@@ -1,4 +1,4 @@
-From 7b5e233f0a4324fe5f38556d4c3a21a29456cb34 Mon Sep 17 00:00:00 2001
+From b798a2f59bb11f45b196ace52750bd497c951833 Mon Sep 17 00:00:00 2001
 From: David Barbion <davidb@230ruedubac.fr>
 Date: Wed, 26 Mar 2025 21:32:47 +0100
 Subject: [PATCH 5/5] set trigget to class ABS_Z and ABS_RZ events
@@ -8,7 +8,7 @@ Subject: [PATCH 5/5] set trigget to class ABS_Z and ABS_RZ events
  1 file changed, 6 insertions(+), 6 deletions(-)
 
 diff --git a/drivers/hid/hid-steam.c b/drivers/hid/hid-steam.c
-index 5e0c2f6d5a5d..057e6bf7219f 100644
+index 5e0c2f6d5a5d..94364e95deb4 100644
 --- a/drivers/hid/hid-steam.c
 +++ b/drivers/hid/hid-steam.c
 @@ -766,8 +766,8 @@ static int steam_input_register(struct steam_device *steam)
@@ -40,10 +40,10 @@ index 5e0c2f6d5a5d..057e6bf7219f 100644
 -	input_report_abs(input, ABS_HAT2Y, steam_le16(data + 44));
 -	input_report_abs(input, ABS_HAT2X, steam_le16(data + 46));
 +	input_report_abs(input, ABS_Z, steam_le16(data + 44));
-+	input_report_abs(input, ABS_ZX, steam_le16(data + 46));
++	input_report_abs(input, ABS_RZ, steam_le16(data + 46));
  
  	input_event(input, EV_KEY, BTN_TR2, !!(b8 & BIT(0)));
  	input_event(input, EV_KEY, BTN_TL2, !!(b8 & BIT(1)));
 -- 
-2.48.1
+2.49.0
 
