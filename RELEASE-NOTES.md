@@ -4,6 +4,20 @@ This file will be processed and will be distributed with Recalbox Releases.
 The text, located between the first `## Version XXX` and the second one, will appear
 as release notes for end user on a Recalbox upgrade.
 
+## Version 10.0-alpha-20
+- Fix dolphin hotkeys
+- Auto-load controllers profile on dolphin
+- Fix pcsx2 save states
+- Auto choose language in psp
+- ST-V is now virtual system
+- Add medium overclock for Pi5 (CPU: 2400Mhz, GPU: 1000Mhz)
+- AddOrange PVR plug for Kodi
+- Fix plugin Plex for Kodi
+- Mupen plus next is now the default n64 emulator for pi5
+- Libretro parallel is back on pi, but is slower
+
+
+
 ## Version 10.0-alpha-15
 - Add libretro-b2 for BBC Micro system
 - Add libretro-dice for machines without any type of CPU

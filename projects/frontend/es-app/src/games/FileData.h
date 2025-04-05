@@ -124,7 +124,7 @@ class FileData
      */
 
     [[nodiscard]] bool IsEmpty() const { return mType == ItemType::Empty; }
-    [[nodiscard]] bool IsHeader() const { return mType == ItemType::Header; }
+    [[nodiscard]] bool IsHeader() const { return mType == ItemType::Header || mType == ItemType::AliasHeader; }
     [[nodiscard]] bool IsAliasHeader() const { return mType == ItemType::AliasHeader; }
     [[nodiscard]] bool IsGame() const { return mType == ItemType::Game; }
     [[nodiscard]] bool IsFolder() const { return mType == ItemType::Folder || mType == ItemType::Root; }
@@ -132,7 +132,6 @@ class FileData
     [[nodiscard]] bool IsRoot() const { return mType == ItemType::Root; }
     [[nodiscard]] bool IsTopMostRoot() const { return mType == ItemType::Root && mParent == nullptr; }
     [[nodiscard]] bool HasOtherVersion() const { return mHasOtherVersions ; }
-    [[nodiscard]] String GetWantedAliasRegion() const { return mWantedAliasRegion ; }
 
     /*
      * Setters
@@ -145,10 +144,6 @@ class FileData
      * @brief Set this' parent. Can only be set by a folder and never modified
      * @param parent Parent
      */
-    void SetParent(FolderData* parent) { mParent = parent; }
-
-    void SetHasOtherVersions(bool hasOtherVersions) { mHasOtherVersions = hasOtherVersions; }
-    void SetWantedAliasRegion(String wantedAliasRegion) { mWantedAliasRegion = wantedAliasRegion; }
     /*!
      * Get Thumbnail path if there is one, or Image path.
      * @return file path (may be empty)
