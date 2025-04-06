@@ -40,8 +40,6 @@ class LibretroCores:
         coreSettings.setString("parallel-n64-64dd-hardware", '"disabled"')
         coreSettings.setString("parallel-n64-gfxplugin", '"auto"')
         coreSettings.setString("parallel-n64-alt-map", '"disabled"')
-        if Architecture().isPi5:
-            coreSettings.setString("parallel-n64-cpucore", '"cached_interpreter"')
 
     @staticmethod
     def configureMUPEN64(coreSettings: keyValueSettings):

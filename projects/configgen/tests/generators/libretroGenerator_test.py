@@ -321,14 +321,3 @@ def test_widescreen_mode_disabled_tate(mocker, emulator, controller_configuratio
     assert 'reicast_widescreen_hack = "disabled"' in coreConf
     assert '/usr/lib/libretro/flycast_libretro.so' in command.array
 
-
-def test_given_rpi5_and_n64_parallel_then_avoid_dynarec(mocker, emulator, controller_configuration):
-    mocker.patch('configgen.utils.architecture.Architecture.isPi5', return_value=True)
-
-    recalbox_conf = keyValueSettings("", True)
-    n64 = Emulator(name='n64', videoMode='1920x1080', ratio='auto', emulator='libretro', core='parallel_n64')
-    n64.configure(recalbox_conf, ExtraArguments("", "", "", "", "", "", "", "", "", "", "", "", ""))
-    emulator.generate(n64, controller_configuration, recalbox_conf, Arguments('path/to/rom.zip'))
-
-    coreConf = Path(libretroConfigurations.recalboxFiles.retroarchCoreCustom).read_text()
-    assert 'parallel-n64-cpucore = "cached_interpreter"' in coreConf
