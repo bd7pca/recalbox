@@ -1199,7 +1199,7 @@ void DetailedGameListView::populateList(const FolderData& folder)
   HeaderData* lastHeader = nullptr;
 
   bool hasTopFavorites = false;
-  if (RecalboxConf::Instance().GetFavoritesFirst())
+  if (!IsFavoriteSystem() && RecalboxConf::Instance().GetFavoritesFirst())
   {
     // Has any favorite?
     for(int t = items.Count() - 1, i = (items.Count() + 1) / 2; --i >= 0; )
