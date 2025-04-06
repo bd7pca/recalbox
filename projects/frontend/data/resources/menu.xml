@@ -16,8 +16,11 @@
 			<setting caption="Model/CPU Speed" core="libretro:px68k" file="$configs/retroarch/cores/retroarch-core-options.cfg" fileType="ini" key="px68k_cpuspeed" type="list" props="d" values="10Mhz:Models 1987-1990 @ 10Mhz(Original,ACE,PRO I&amp;II,EXPERT &amp; SUPER)|16Mhz:Models 1991-1992 @ 16Mhz (XVI &amp; Compact)|25Mhz:Models 1993 @ 25Mhz|33Mhz:Overclocked machine @ 33Mhz|66Mhz:Overclocked machine @ 66Mhz|100Mhz:Overclocked machine @ 100Mhz" default="10Mhz" help="Choose the CPU frequency to emulate. 10Mhz is the basic machine and will work for most of the games." />
 			<setting caption="Memory Size (in MB)" core="libretro:px68k" file="$configs/retroarch/cores/retroarch-core-options.cfg" fileType="ini" key="px68k_ramsize" type="range" props="d" values="1:12:1:+MB" default="2" help="Choose the amount of memory available. Most of the games will work with 2MB but some games may require 4MB." />
 		</menu>
-		<menu id="auto" caption="Dolphin-QT Settings" include="true">
-			<setting caption="Dual CPU" core="dolphin-qt" file="$configs/dolphin-emu/Dolphin.ini" fileType="sini" key="Core/CPUThread" type="cbool" values="True:False" default="False" help="Choose to enable this option if it may improve the performance of some rare games, but at the expense of others that are incompatible." />
+		<menu id="auto" caption="Dolphin-GUI Settings" include="true">
+			<setting caption="Dual CPU" core="dolphin-gui" file="$configs/dolphin-emu/Dolphin.ini" fileType="sini" key="Core/CPUThread" type="cbool" values="True:False" default="False" help="Choose to enable this option if it may improve the performance of some rare games, but at the expense of others that are incompatible." />
+		</menu>
+		<menu id="auto" caption="Dolphin Settings" include="true">
+			<setting caption="Dual CPU" core="dolphin" file="$configs/dolphin-emu/Dolphin.ini" fileType="sini" key="Core/CPUThread" type="cbool" values="True:False" default="False" help="Choose to enable this option if it may improve the performance of some rare games, but at the expense of others that are incompatible." />
 		</menu>
 		<menu id="auto" caption="PPSSPP Settings" include="true">
 			<setting caption="Resolution" core="ppsspp" file="$configs/ppsspp/PSP/SYSTEM/ppsspp.ini" fileType="sini" key="Graphics/InternalResolution" type="list" values="0:Automatic (1:1)|1:PSP x1|2:PSP x2|3:PSP x3|4:PSP x4 (1080p)|5:PSP x5|6:PSP x6|7:PSP x7|8:PSP x8 (4k)|9:PSP x9|10:PSP x10" default="0" help="Choose the internal resolution of the PSP." />
