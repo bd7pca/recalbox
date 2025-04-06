@@ -111,7 +111,7 @@ class Emulator:
         self._crtsignaltype: CRTSignalType = CRTSignalType.RGB
         self._crtv2: bool = True
         self._crtavoidinterlaced = False
-        self._crtavoidinterlacedtate = False
+        self._crtavoidinterlacedtatehandhelds = False
         self._jammalayoutp1 = ""
         self._jammalayoutp2 = ""
 
@@ -201,7 +201,7 @@ class Emulator:
         self._crtsignaltype: CRTSignalType = CRTSignalType.fromString(arguments.crtsignaltype)
         self._crtscanlines = CRTScanlines.fromString(arguments.crtscanlines)
         self._crtavoidinterlaced = recalboxCrtOptions.getBool("options.video.avoidinterlaced", False)
-        self._crtavoidinterlacedtate = recalboxCrtOptions.getBool("options.video.avoidinterlacedontate", False)
+        self._crtavoidinterlacedtatehandhelds = recalboxCrtOptions.getBool("options.video.avoidinterlacedontatehandhelds", False)
         self._jammalayoutp1 = arguments.jammalayoutp1
         self._jammalayoutp2 = arguments.jammalayoutp2
         # Computed vars
@@ -440,7 +440,7 @@ class Emulator:
     def CRTAvoidInterlaced(self) -> bool: return self._crtavoidinterlaced
 
     @property
-    def CRTAvoidInterlacedTate(self) -> bool: return self._crtavoidinterlacedtate
+    def CRTAvoidInterlacedTateHandhelds(self) -> bool: return self._crtavoidinterlacedtatehandhelds
 
     @property
     def RecalboxExperimental(self) -> bool:

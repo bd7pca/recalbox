@@ -119,6 +119,7 @@ class LibretroConfigCRTSwitchres:
                 print("[CRTSwitchres]: will avoid interlaced")
                 config["crt_switch_resolution_no_interlaced"] = 1
 
+            specificHandhelds = ["gb", "gbc", "gamegear", "megaduck", "pico8", "tic80", "wswan", "wswanc"]
             match system.CRTScreenType:
                 case CRTScreenType.kHz15:
                     if system.CRTAdapter == CRTAdapter.RECALBOXRGBJAMMA:
@@ -134,12 +135,13 @@ class LibretroConfigCRTSwitchres:
                                 config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHz15Forced240p.value
                             else:
                                 config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHz15.value
-                    if system.VerticalGame and system.CRTAvoidInterlacedTate:
+                    if system.CRTAvoidInterlacedTateHandhelds:
+                        if system.VerticalGame or system.Name in specificHandhelds:
                             print("[CRTSwitchres]: will avoid interlaced on tate game")
                             config["crt_switch_resolution_no_interlaced"] = 1
                             config["video_smooth"] = '"true"'
                     # Disable VSYNC on handhelds (because of switchres and exotic refresh rates)
-                    if system.Name in ["gb", "gbc", "gamegear", "megaduck", "pico8", "tic80", "wswan", "wswanc"]:
+                    if system.Name in specificHandhelds:
                         config["video_vsync"] = '"false"'
                 case CRTScreenType.kHz31:
                     if system.CRTResolutionType == CRTResolutionType.DoubleFreq:
