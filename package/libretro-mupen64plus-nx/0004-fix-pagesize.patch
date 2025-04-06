@@ -1,0 +1,11 @@
+--- a/mupen64plus-core/src/device/r4300/new_dynarec/new_dynarec.c	2025-04-06 11:32:23.526503234 +0200
++++ b/mupen64plus-core/src/device/r4300/new_dynarec/new_dynarec.c	2025-04-06 11:30:27.273791437 +0200
+@@ -8632,7 +8632,7 @@
+ 
+ /**** Recompiler ****/
+ #ifdef HAVE_LIBNX
+-ALIGN(4096, char jit_memory[33554432]) __attribute__((section(".text")));
++ALIGN(16384, char jit_memory[33554432]) __attribute__((section(".text")));
+ #endif
+ void new_dynarec_init(void)
+ {
