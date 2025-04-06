@@ -231,7 +231,7 @@ enum class MenuItemType
   CrtScanline240in480,
   CrtDemo240,
   CrtAvoidInterlaced,
-  CrtAvoidInterlacedTateOnYoko,
+  CrtAvoidInterlacedTateOnYokoAndHandhelds,
   JammaSound,
   JammaAmpBoost,
   JammaPanelType,
