@@ -38,6 +38,7 @@ def test_given_widescreen_mode_select_bsneshd_on_snes(mocker):
     assert newCore == "bsneshd"
     assert coreConfig["bsnes_mode7_wsMode"] == '"all"'
     assert coreConfig["bsnes_mode7_scale"] == '"1x"'
+    assert coreConfig["bsnes_mode7_wsobj"] == '"unsafe"'
 
     libretroConfig, coreConfig, newCore = LibretroGenerator().createHDWidescreenConfig(configure(
         Emulator(name='snes', videoMode='1920x1080', ratio='auto', emulator='libretro', core='bsneshd'),
@@ -45,6 +46,8 @@ def test_given_widescreen_mode_select_bsneshd_on_snes(mocker):
     assert newCore == "bsneshd"
     assert coreConfig["bsnes_mode7_wsMode"] == '"none"'
     assert coreConfig["bsnes_mode7_scale"] == '"1x"'
+    assert coreConfig["bsnes_mode7_wsobj"] == '"safe"'
+
 def test_given_widescreen_mode_select_and_configure_flycast(mocker):
     libretroConfig, coreConfig, newCore = LibretroGenerator().createHDWidescreenConfig(
         configure(

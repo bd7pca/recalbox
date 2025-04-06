@@ -232,7 +232,11 @@ class LibretroGenerator(Generator):
 
     @staticmethod
     def configureBsnesHD(system: Emulator) -> Dict[str, Any]:
-        return {"bsnes_mode7_scale": '"1x"', "bsnes_mode7_wsMode": '"all"' if system.WideScreenMode else '"none"'}
+        return {
+            "bsnes_mode7_scale": '"1x"',
+            "bsnes_mode7_wsMode": '"all"' if system.WideScreenMode else '"none"',
+            "bsnes_mode7_wsobj": '"unsafe"' if system.WideScreenMode else '"safe"'
+        }
 
     @staticmethod
     def configureGenesisWide(system: Emulator) -> Dict[str, Any]:
