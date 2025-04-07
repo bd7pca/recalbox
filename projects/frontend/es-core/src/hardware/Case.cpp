@@ -124,7 +124,7 @@ Case Case::Create(CaseModel model)
     case CaseModel::ArgonOneV3:
       return Case(CaseModel::ArgonOneV3, !CASE_DETECTION_AUTOMATIC, MENU_SHUTDOWN_ENABLED,CASE_ROTATION_SUPPORTED, "Argon One V3 for RPi5 (Argon40)", "ArgonOneV3", "");
     case CaseModel::RaspberryPiTouchDisplay:
-      return Case(CaseModel::RaspberryPiTouchDisplay, !CASE_DETECTION_AUTOMATIC, MENU_SHUTDOWN_ENABLED,CASE_ROTATION_SUPPORTED, "Raspberry Pi Touch Display", "RaspberryPiTouchDisplay", "");
+      return Case(CaseModel::RaspberryPiTouchDisplay, CASE_DETECTION_AUTOMATIC, MENU_SHUTDOWN_ENABLED,CASE_ROTATION_SUPPORTED, "Raspberry Pi Touch Display", "RaspberryPiTouchDisplay", "");
     case CaseModel::RecalboxRGBDualOrRGBHat:
       return Case(CaseModel::RecalboxRGBDualOrRGBHat, CASE_DETECTION_AUTOMATIC, MENU_SHUTDOWN_ENABLED, CASE_ROTATION_SUPPORTED, "Recalbox RGB Dual or RGB Hat", "rgbhat", "");
   }
