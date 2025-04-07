@@ -168,7 +168,7 @@ index 0000000000..3658eee8da
 +WindowSystemInfo PlatformDRM::GetWindowSystemInfo() const
 +{
 +  WindowSystemInfo wsi;
-+  wsi.type = WindowSystemType::DRM;
++  wsi.type = WindowSystemType::Libretro;
 +  wsi.display_connection = nullptr;
 +  wsi.render_window = nullptr;
 +  wsi.render_surface = nullptr;
@@ -236,7 +236,7 @@ index 589d9a447b..4e1b5b3915 100644
 +                                            const WindowSystemInfo& wsi)
  {
 +#if defined(VK_USE_PLATFORM_DISPLAY_KHR)
-+if (wsi.type == WindowSystemType::DRM)
++if (wsi.type == WindowSystemType::Libretro)
 +{
 +  // Get the first display
 +  uint32_t display_count = 1;
@@ -428,7 +428,7 @@ index c6ff5e148d..23fcecfe3d 100644
    }
  #endif
 +#if defined(VK_USE_PLATFORM_DISPLAY_KHR)
-+  if (wstype == WindowSystemType::DRM)
++  if (wstype == WindowSystemType::Libretro)
 +  {
 +    if (!AddExtension(VK_KHR_DISPLAY_EXTENSION_NAME, true))
 +    {
