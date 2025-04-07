@@ -25,6 +25,9 @@ initramfs boot/initrd.gz
 # force hdmi while the tv can take time before sending the signal on the hdmi output
 hdmi_force_hotplug=0
 
+# automatically load overlays for detected DSI displays
+display_auto_detect=1
+
 [pi0]
 gpu_mem=128
 
