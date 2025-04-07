@@ -140,6 +140,16 @@ def DetectPiBoyXRSCase():
         return cases.PIBOY_XRS
     return cases.NONE
 
+
+def DetectRaspberryPiTouchDisplay():
+    logger.hardlog("Trying rpi 7\" display")
+    try:
+        with open("/sys/firmware/devicetree/base/panel_disp@1/compatible", "r") as f:
+            if f.readline().find("7inch-dsi") >= 0:
+                return cases.RPITOUCHDISPLAY
+    except:
+        pass
+    return cases.NONE
 # --------- Main
 
 manualCases = (cases.SUPERPI4CASE, cases.NESPI4MANUAL, cases.PISTATION, cases.ARGONONE, cases.ARGONONEV3, cases.NESPICASEPLUS, cases.SUPERPICASE, cases.MEGAPICASE, cases.RPITOUCHDISPLAY)
@@ -172,6 +182,9 @@ def Identify(previousCase):
 
     if board in ("rpi3", "rpi4", "rpi4_64") and case in (cases.NONE, cases.PIBOY_XRS):
         case = DetectPiBoyXRSCase()
+
+    if board in ("rpi3", "rpi4", "rpi4_64", "rpi5_64") and case in (cases.NONE, cases.RPITOUCHDISPLAY):
+        case = DetectRaspberryPiTouchDisplay()
 
     return case
 

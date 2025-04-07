@@ -13,8 +13,6 @@ class Install(InstallBase):
         logger.hardlog("Installing Raspberry Pi Touch Display Case hardware")
         try:
             os.system("mount -o remount,rw /boot")
-            if os.system('echo -e "\\ndtoverlay=vc4-kms-dsi-7inch" >> /boot/recalbox-user-config.txt') != 0:
-                raise "error adding dtoverlay to recalbox-user-config.txt"
             sed(' *video=[^ ]+', '', '/boot/cmdline.txt')
             sed('noswap', 'noswap video=DSI-1:800x480@60,rotate=180', '/boot/cmdline.txt')
         except Exception as e:
@@ -36,9 +34,6 @@ class Install(InstallBase):
         try:
             os.system("mount -o remount,rw /boot")
             # Uninstall /boot/recalbox-user-config.txt
-            if os.system('sed -i "/dtoverlay=vc4-kms-dsi-7inch/d" /boot/recalbox-user-config.txt') != 0:
-                raise "Raspberry Pi Touch Display: Error removing kms driver"
-            logger.hardlog("Raspberry Pi Touch Display: kms driver removed")
             sed(' *video=[^ ]+', '', '/boot/cmdline.txt')
         except Exception as e:
             logger.hardlog("Raspberry Pi Touch Display: Exception = {}".format(e))
