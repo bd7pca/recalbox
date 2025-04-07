@@ -34,6 +34,15 @@ LIBRETRO_DOLPHIN_CONF_OPTS += -DENABLE_X11=OFF
 LIBRETRO_DOLPHIN_DEPENDENCIES += vulkan-headers
 endif
 
+ifeq ($(BR2_PACKAGE_RECALBOX_HAS_VULKAN),y)
+DOLPHIN_EMU_DEPENDENCIES += vulkan-headers
+DOLPHIN_EMU_CONF_OPTS += -DENABLE_VULKAN=ON
+endif
+
+ifeq ($(BR2_aarch64),y)
+DOLPHIN_EMU_CONF_OPTS += -DENABLE_DRM=ON
+endif
+
 define LIBRETRO_DOLPHIN_INSTALL_TARGET_CMDS
 	$(INSTALL) -D $(@D)/dolphin_libretro.so \
 		$(TARGET_DIR)/usr/lib/libretro/dolphin_libretro.so

@@ -1,0 +1,21 @@
+--- a/Source/Core/DolphinLibretro/Video.cpp	2024-12-04 00:11:00.000000000 +0100
++++ b/Source/Core/DolphinLibretro/Video.cpp	2025-04-07 11:31:54.651846968 +0200
+@@ -91,6 +91,9 @@
+       return true;
+     }
+     break;
++  case RETRO_HW_CONTEXT_VULKAN:
++    Config::SetBase(Config::MAIN_GFX_BACKEND, "Vulkan");
++    break;
+   default:
+     break;
+   }
+@@ -111,6 +114,8 @@
+       return;
+     if (SetHWRender(RETRO_HW_CONTEXT_OPENGLES3))
+       return;
++    if (SetHWRender(RETRO_HW_CONTEXT_VULKAN))
++      return;
+   }
+ 
+   hw_render.context_type = RETRO_HW_CONTEXT_NONE;
