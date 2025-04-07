@@ -1104,7 +1104,7 @@ String DetailedGameListView::GetDisplayName(FileData& game)
   // Select Icon
   String result = getItemIcon(game);
   // Get name
-  result.Append(RecalboxConf::Instance().GetDisplayByFileName() ? game.Metadata().RomFileOnly().ToString() : game.Name());
+  result.Append(RecalboxConf::Instance().GetDisplayByFileName() ? game.Metadata().RomFileOnly().FilenameWithoutExtension() : game.Name());
   return result;
 }
 
