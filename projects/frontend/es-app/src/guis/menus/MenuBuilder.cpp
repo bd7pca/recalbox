@@ -613,7 +613,7 @@ void MenuBuilder::AddItem(const InheritableContext& context, const ItemDefinitio
     case MenuItemType::UpdateStart: { AddAction(context, item, true, !Upgrade::Instance().PendingUpdate()); break; }
     case MenuItemType::UpdateType: { if (isBeta || PatronInfo::Instance().IsPatron()) AddList<RecalboxConf::UpdateType>(context, item, MenuDataProvider::GetUpdateTypeEntries(), mConf.GetUpdateType(), RecalboxConf::UpdateType::Stable, defaultGrayed); break; }
     case MenuItemType::UpdateCheckNow: { AddAction(context, item, true, defaultGrayed); break; }
-    case MenuItemType::NetworkStatus: { AddTask(new MenuTaskRefreshConnection(*AddText(context, item, _("NOT CONNECTED")))); break; }
+    case MenuItemType::NetworkStatus: { AddTask(new MenuTaskRefreshConnection(*AddText(context, item, _("TESTING CONNECTION...")))); break; }
     case MenuItemType::NetworkIP: { AddTask(new MenuTaskRefreshIP(*AddText(context, item, _("UNAVAILABLE")))); break; }
     case MenuItemType::NetworkHostname: { AddEditor(context, item, mConf.GetHostname(), false, defaultGrayed); break; }
     case MenuItemType::NetworkEnableWIFI: { AddSwitch(context, item, mConf.GetWifiEnabled(), defaultGrayed); break; }
