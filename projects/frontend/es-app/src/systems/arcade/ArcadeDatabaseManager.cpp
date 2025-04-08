@@ -17,8 +17,14 @@ ArcadeDatabaseManager::ArcadeDatabaseManager(SystemData& parentSystem)
 
 ArcadeDatabaseManager::~ArcadeDatabaseManager()
 {
+  UnloadDatabases();
+}
+
+void ArcadeDatabaseManager::UnloadDatabases()
+{
   for(const auto& kv : mDatabases)
     delete kv.second;
+  mReady = false;
 }
 
 void ArcadeDatabaseManager::LoadDatabases()
@@ -377,29 +383,3 @@ const ArcadeDatabase* ArcadeDatabaseManager::LookupDatabaseFor(const String& emu
   if (database != nullptr) return *database;
   return nullptr;
 }
-
-void ArcadeDatabaseManager::ReleaseGamesImmediatelyBelongingTo(SystemData* system)
-{
-  // Run through system emulators
-  if (&mSystem == system || system == nullptr)
-    for(int e = mSystem.Descriptor().EmulatorTree().Count(); --e >= 0;)
-    {
-      const EmulatorDescriptor& emulator = mSystem.Descriptor().EmulatorTree().EmulatorAt(e);
-      for (int c = emulator.CoreCount(); --c >= 0;)
-        if (!emulator.Core(c).FlatBaseName().empty())
-          if (String key = String(emulator.Name()).Append('|').Append(emulator.Core(c).Name()); mDatabases.contains(key))
-          {
-            delete mDatabases[key];
-            mDatabases.erase(key);
-          }
-    }
-  mReady = false;
-}
-
-void ArcadeDatabaseManager::EnfOfExclusiveGameProcessBelongingTo(SystemData* system)
-{
-  if (&mSystem == system || system == nullptr)
-    LoadDatabases();
-}
-
-

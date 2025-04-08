@@ -7,12 +7,11 @@
 #include "ArcadeGame.h"
 #include "utils/storage/Set.h"
 #include "ArcadeDatabase.h"
-#include "systems/IReleaseGamesImmediately.h"
 
 // Forward declaration
 class SystemData;
 
-class ArcadeDatabaseManager : public IReleaseGamesImmediately
+class ArcadeDatabaseManager
 {
   public:
     /*!
@@ -22,12 +21,17 @@ class ArcadeDatabaseManager : public IReleaseGamesImmediately
     explicit ArcadeDatabaseManager(SystemData& parentSystem);
 
     // Destructor
-    ~ArcadeDatabaseManager() override;
+    ~ArcadeDatabaseManager();
 
     /*!
      * @brief Load all arcade database
      */
     void LoadDatabases();
+
+    /*!
+     * @brief Unload all arcade database
+     */
+    void UnloadDatabases();
 
     /*!
      * @brief Lookup an arcade database for the current system
@@ -180,28 +184,4 @@ class ArcadeDatabaseManager : public IReleaseGamesImmediately
      * regarding the core the game is assigned to (default, or forced in any way)
      */
     void AssignNames();
-
-    /*
-     * IReleaseGamesImmediately implementation
-     */
-
-    /*!
-     * @brief Implementation must release immediately all FileData* structures and all derivatives
-     */
-    void ReleaseAllGamesImmediately() final { ReleaseGamesImmediatelyBelongingTo(nullptr); }
-
-    /*!
-     * @brief Implementation must release immediately all FileData* structures and all derivatives
-     */
-    void ReleaseGamesImmediatelyBelongingTo(SystemData* system) final;
-
-    /*!
-     * @brief Implementation may restart game process from all systems
-     */
-    void EnfOfExclusiveGameProcess() final { EnfOfExclusiveGameProcessBelongingTo(nullptr); }
-
-    /*!
-     * @brief Implementation may restart game process from the given system
-     */
-    void EnfOfExclusiveGameProcessBelongingTo(SystemData* system) final;
 };

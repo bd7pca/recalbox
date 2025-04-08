@@ -28,8 +28,6 @@ bool MenuModalRescanRoms::TaskExecute(const SystemArray& systems)
   for(int i = mSystems.Count(); --i >= 0; )
     if (mSystems[i]->IsVirtual())
       mSystems.Delete(i);
-  if (systems.Count() == 1) SystemManager::RequestExclusiveGameAccess(systems.First());
-  else SystemManager::RequestExclusiveGameAccess();
 
   // Rescan disk, looking for new games
   for(SystemData* system : systems)
@@ -41,10 +39,6 @@ bool MenuModalRescanRoms::TaskExecute(const SystemArray& systems)
 void MenuModalRescanRoms::TaskComplete(const bool& result)
 {
   (void)result;
-
-  // Finalize
-  if (mSystems.Count() == 1) SystemManager::EndOfExclusiveGameAccess(mSystems.First());
-  else SystemManager::EndOfExclusiveGameAccess();
 
   // After work, refresh all lists by faking a Top filter refresh
   (void)mSystemManager.UpdatedTopLevelFilter();

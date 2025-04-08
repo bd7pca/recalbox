@@ -14,7 +14,7 @@ void MenuTaskRefreshConnection::TaskRun()
   ping_host_add(pinger, "google.com");
   ping_host_add(pinger, "8.8.8.8");
   ping_setopt(pinger, PING_OPT_TIMEOUT, &timeout);
-  
+
   while(Running())
   {
     for(int i = mLastPingStatus ? 100 : 25; --i >= 0; )

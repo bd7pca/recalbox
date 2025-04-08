@@ -16,7 +16,6 @@
 
 class GuiSearch : public Gui
                 , public IVirtualKeyboardInterface
-                , private IReleaseGamesImmediately
 {
   public:
     GuiSearch(WindowManager& window, SystemManager& systemManager, SystemData* system, SearchForcedOptions* forcedOptions = nullptr);
@@ -86,7 +85,6 @@ class GuiSearch : public Gui
     FolderData::FastSearchContext mForcedContext = FolderData::FastSearchContext::Name;
     bool mForcedOptions;
 
-
     //! Just-open flag
     bool mJustOpen;
 
@@ -101,24 +99,4 @@ class GuiSearch : public Gui
      * Current text is available from the Text() method.
      */
     void VirtualKeyboardValidated(IVirtualKeyboardBase& vk, const String& text) final;
-
-    /*!
-     * @brief Implementation must release immediately all FileData* structures and all derivatives
-     */
-    void ReleaseAllGamesImmediately() final { Close(); }
-
-    /*!
-     * @brief Implementation must release immediately all FileData* structures and all derivatives
-     */
-    void ReleaseGamesImmediatelyBelongingTo(SystemData* system) final { (void)system; ReleaseAllGamesImmediately(); }
-
-    /*!
-     * @brief Implementation may restart game process from all systems
-     */
-    void EnfOfExclusiveGameProcess() final {};
-
-    /*!
-     * @brief Implementation may restart game process from the given system
-     */
-    void EnfOfExclusiveGameProcessBelongingTo(SystemData* system) final { (void)system; }
 };
