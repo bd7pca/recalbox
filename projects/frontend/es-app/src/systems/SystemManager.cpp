@@ -164,7 +164,7 @@ void SystemManager::BuildRegionData(SystemData& system)
 
       void Parse(FileData& game) override
       {
-        if (game.IsGame())
+        if (game.IsGame() && !game.TopAncestor().ReadOnly())
           if (!game.Metadata().Region().HasRegion())
           {
             if (game.System().IsTrueArcade() && !game.System().ArcadeDatabases().IsEmpty())
@@ -215,7 +215,7 @@ void SystemManager::BuildDynamicMetadata(SystemData& system)
     public:
       void Parse(FileData& game) override
       {
-        if (game.IsGame())
+        if (game.IsGame() && !game.TopAncestor().ReadOnly())
         {
           // Highest version
           Path romPath = game.RomPath();
@@ -1061,7 +1061,7 @@ SystemData* SystemManager::ThreadPoolRunJob(SystemDescriptor& systemDescriptor)
 bool SystemManager::LoadSystemConfigurations(bool portableSystem)
 {
   // Remove any existing system & save (useful to save autorun game metadata)
-  DeleteAllSystems(true);
+  DeleteAllSystems(true, false);
 
   SystemDeserializer deserializer;
   bool loaded = deserializer.LoadSystems();
@@ -1348,9 +1348,10 @@ void SystemManager::UpdateAllGameLists()
   { LOG(LogInfo) << "[System] Gamelist update time: " << String((stop-start).TotalMilliseconds()) << "ms"; }
 }
 
-void SystemManager::DeleteAllSystems(bool updateGamelists)
+void SystemManager::DeleteAllSystems(bool updateGamelists, bool stopDataCompleter)
 {
-  //mDataCompleter.MustQuit();
+  if (stopDataCompleter)
+    mDataCompleter.Stop();
 
   if (updateGamelists && !mAllSystems.Empty())
     UpdateAllGameLists();
@@ -2011,15 +2012,22 @@ void SystemManager::FileSystemWatcherNotification(FileSystemWatcher& source, con
   { LOG(LogError) << "[SystemManager] Unable to retrieve source system from event on file: " << path; return; }
   SystemData* system = *systemProbe;
 
+  if (system->IsScreenshots()) return;
+
   if (!isGamelist)
   {
-    if (!system->IsScreenshots())
-      if (String extensions = String(' ').Append(system->Descriptor().Extension()).Append(' '); extensions.Contains(path.Extension()))
-      {
-        bool emptyBefore = mDirtyRomFolders.empty();
-        mDirtyRomFolders.insert(system);
-        if (emptyBefore) mSystemAlteredInterface.SystemRomFolderAltered(system);
-      }
+    if (path.IsDirectory())
+    {
+      bool emptyBefore = mDirtyRomFolders.empty();
+      mDirtyRomFolders.insert(system);
+      if (emptyBefore) mSystemAlteredInterface.SystemRomFolderAltered(system);
+    }
+    else if (String extensions = String(' ').Append(system->Descriptor().Extension()).Append(' '); !path.Extension().empty() && extensions.Contains(path.Extension()))
+    {
+      bool emptyBefore = mDirtyRomFolders.empty();
+      mDirtyRomFolders.insert(system);
+      if (emptyBefore) mSystemAlteredInterface.SystemRomFolderAltered(system);
+    }
   }
   else if ((event & (EventType::Modify | EventType::RemoveSelf | EventType::Create | EventType::MoveSelf)) != 0)
   {

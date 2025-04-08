@@ -16,7 +16,7 @@
 String GuiInfoPopupScraper::mTextTemplate("Scraping game %VALUE%/%TOTAL%\n%SYSTEM%\n%NAME%");
 
 GuiInfoPopupScraper::GuiInfoPopupScraper(WindowManager& window)
-  : GuiInfoPopupBase(window, true, 0x7FFFFFF, PopupType::Scraper, 3, 2, 1.6f)
+  : GuiInfoPopupBase(window, true, -1, PopupType::Scraper, 3, 2, 1.6f)
 {
 }
 

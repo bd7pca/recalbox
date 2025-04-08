@@ -164,7 +164,7 @@ bool Renderer::CreateSdlSurface(int width, int height)
                                 SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED,
                                 mViewportSize.x(),
                                 mViewportSize.y(),
-                                flags);
+                                flags | SDL_WINDOW_ALWAYS_ON_TOP);
 
   if (mSdlWindow == nullptr)
   {

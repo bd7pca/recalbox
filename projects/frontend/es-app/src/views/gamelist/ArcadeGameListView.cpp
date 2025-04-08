@@ -38,7 +38,7 @@ void ArcadeGameListView::populateList(const FolderData& folder)
       return;
     }
       // Otherwise, insert en emergency empty item
-    else items.Add(&mEmptyListItem); // Insert "EMPTY SYSTEM" item
+    items.Add(&mEmptyListItem); // Insert "EMPTY SYSTEM" item
   }
 
   // Sort
@@ -56,8 +56,15 @@ void ArcadeGameListView::BuildList()
   mList.clear();
   mHeaderText.setText(mSystem.FullName());
 
+  // Empty gamelist might be caused by the lack of database, so fallback to normal view
+  if (mGameList.empty())
+  {
+    DetailedGameListView::populateList(*mPopulatedFolder);
+    return;
+  }
+
   // Region filtering?
-  Regions::GameRegions currentRegion = Regions::Clamp((Regions::GameRegions)RecalboxConf::Instance().GetSystemRegionFilter(mSystem));
+  Regions::GameRegions currentRegion = Regions::Clamp(RecalboxConf::Instance().GetSystemRegionFilter(mSystem));
   bool activeRegionFiltering = false;
   if (currentRegion != Regions::GameRegions::Unknown)
   {
@@ -188,7 +195,7 @@ FileData::List ArcadeGameListView::GetHighLevelFileList()
   return items;
 }
 
-void ArcadeGameListView::BuildAndSortArcadeGames(FileData::List& items, FileSorts::ComparerArcade comparer, bool ascending)
+bool ArcadeGameListView::BuildAndSortArcadeGames(FileData::List& items, FileSorts::ComparerArcade comparer, bool ascending)
 {
   // Split lists
   ParentTuppleList parents;
@@ -207,7 +214,7 @@ void ArcadeGameListView::BuildAndSortArcadeGames(FileData::List& items, FileSort
   {
     mDatabase = mSystem.ArcadeDatabases().LookupDatabase(*mPopulatedFolder, mDefaultEmulator, mDefaultCore);
     if (mDatabase == nullptr || !mDatabase->IsValid())
-      return DetailedGameListView::populateList(*mPopulatedFolder);
+      return false;
   }
 
   // Get initial fold status
@@ -287,6 +294,8 @@ void ArcadeGameListView::BuildAndSortArcadeGames(FileData::List& items, FileSort
 
   // For virtual arcade systems, cleanup database
   if (mSystem.IsVirtualArcade()) mDatabase = nullptr;
+
+  return true;
 }
 
 void ArcadeGameListView::AddSortedCategories(const std::vector<ParentTuppleList*>& categoryLists, FileSorts::ComparerArcade comparer, bool ascending)

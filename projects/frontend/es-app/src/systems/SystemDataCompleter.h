@@ -24,7 +24,7 @@ class SystemDataCompleter : private Thread
     void Push(FileData* system);
 
     //! Application is about to quit - stop any processing asap
-    void MustQuit();
+    void Stop();
 
   private:
     //! Working signal

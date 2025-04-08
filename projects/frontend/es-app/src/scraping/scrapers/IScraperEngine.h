@@ -96,7 +96,7 @@ class IScraperEngine : private INoCopy
     /*!
      * @brief Virtual destructor
      */
-    ~IScraperEngine() = default;
+    virtual ~IScraperEngine() = default;
 
     /*!
      * @brief Stop notifications (Nullify INotifyScrapeResult)

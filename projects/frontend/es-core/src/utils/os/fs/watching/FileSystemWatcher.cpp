@@ -80,6 +80,19 @@ void FileSystemWatcher::WatchFile(const Path& file, EventType events)
   else { LOG(LogError) << "[FileWatcher] Can´t watch Path! Path does not exist. Path: " << file.ToString(); }
 }
 
+void FileSystemWatcher::RemoveWatchStartingWith(const Path& path)
+{
+  HashSet<Path> removed;
+  {
+    Mutex::AutoLock locker(mGuardian);
+    for (const auto& it: mPathToHandle)
+      if (it.first.StartWidth(path))
+        removed.insert(it.first);
+  }
+  for(Path& p : removed)
+    RemoveWatch(p);
+}
+
 bool FileSystemWatcher::RemoveWatch(const Path& path)
 {
   {
@@ -140,6 +153,7 @@ void FileSystemWatcher::ReadEventsFromBuffer(int length, std::queue<FileSystemEv
     if ((event->mask & IN_IGNORED) != 0u)
     {
       i += (int)(EVENT_SIZE + event->len);
+      Mutex::AutoLock locker(mGuardian);
       mPathToHandle.erase(HandleToPath(event->wd));
       mHandleToPath.erase(event->wd);
       continue;
@@ -148,8 +162,16 @@ void FileSystemWatcher::ReadEventsFromBuffer(int length, std::queue<FileSystemEv
     Path path = HandleToPath(event->wd) / String(event->len != 0 ? event->name : "");
     if (!path.IsEmpty())
     {
-      if (path.IsDirectory()) event->mask |= IN_ISDIR;
-      to.push(FileSystemEvent(event->wd, (EventType) event->mask, path, DateTime()));
+      if (path.IsDirectory())
+      {
+        // If the event occurs on a new subdirectory, watch it !
+        Mutex::AutoLock locker(mGuardian);
+        // Lookup parent event
+        EventType* types = mPathToEvents.try_get(path.Directory());
+        if (types != nullptr) WatchFile(path, *types);
+        event->mask |= IN_ISDIR;
+      }
+      to.push(FileSystemEvent(event->wd, (EventType)event->mask, path, DateTime()));
     }
     i += (int)(EVENT_SIZE + event->len);
   }

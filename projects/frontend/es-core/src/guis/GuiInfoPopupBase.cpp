@@ -17,11 +17,11 @@ GuiInfoPopupBase::GuiInfoPopupBase(WindowManager& window, bool selfProcessed, in
   , mType(icon)
   , mCorner(Corner::TopRight)
   , mTargetOffset(0)
-  , mDuration(duration * 1000)
+  , mDuration(duration < 0 ? -1 : duration * 1000)
+  , mFadeTimeAccumulator(0)
   , mMaxAlpha(0xFF)
-  , mStartTime(0)
   , mWidthRatio(widthRatio)
-  , mRunning(true)
+  , mState(State::FadeIn)
   , mInitialized(false)
   , mSelfProcessed(selfProcessed)
 {
@@ -59,9 +59,6 @@ void GuiInfoPopupBase::Initialize()
   mFrame.setEdgeColor(mFrameColor);
   mFrame.fitTo(mGrid.getSize(), Vector3f::Zero(), Vector2f(-32, -32));
   addChild(&mFrame);
-
-  // we only init the actual time when we first start to render
-  mStartTime = 0;
 
   addChild(&mGrid);
 }
@@ -104,44 +101,38 @@ void GuiInfoPopupBase::Update(int delta)
     }
   }
 
-  // Update fade and timer
-	int curTime = (int)SDL_GetTicks();
-
-	// we only init the actual time when we first start to render
-	if(mStartTime == 0)
-	{
-		mStartTime = curTime;
-	}
-
-	int alpha = 0;
-
-	// compute fade in effect
-	if ((curTime - mStartTime > mDuration) || // we're past the popup duration, no need to render
-	    (curTime < mStartTime))               // if SDL reset
-	{
-		mRunning = false;
-		return;
-	}
-	if (curTime - mStartTime <= 500)
-	{
-		alpha = ((curTime - mStartTime)*255/500);
-	}
-	else if (curTime - mStartTime < mDuration - 500)
-	{
-		alpha = 255;
-	}
-	else
-	{
-		alpha = ((-(curTime - mStartTime - mDuration)*255)/500);
-	}
-
-	if (alpha > mMaxAlpha) alpha = mMaxAlpha;
-
-	mGrid.setOpacity(alpha);
-
-	// apply fade in effect to popup frame
-	mFrame.setEdgeColor((mFrameColor & 0xffffff00) | alpha);
-	mFrame.setCenterColor((mFrameColor & 0xffffff00) | alpha);
+  // Process life cycle
+  switch(mState)
+  {
+    case State::FadeIn:
+    {
+      mFadeTimeAccumulator += delta;
+      int alpha = Math::clampi((mFadeTimeAccumulator * mMaxAlpha) / sFadeTime, 0, 255);
+      mGrid.setOpacity(alpha);
+      mFrame.setEdgeColor((mFrameColor & 0xffffff00) | alpha);
+      mFrame.setCenterColor((mFrameColor & 0xffffff00) | alpha);
+      if (mFadeTimeAccumulator >= sFadeTime) SetState(State::Running);
+      break;
+    }
+    case State::Running:
+    {
+      if (mDuration >= 0)
+        if (mDuration -= delta; mDuration < 0)
+          SetState(State::FadeOut);
+      break;
+    }
+    case State::FadeOut:
+    {
+      mFadeTimeAccumulator += delta;
+      int alpha = 255 - Math::clampi((mFadeTimeAccumulator * mMaxAlpha) / sFadeTime, 0, 255);
+      mGrid.setOpacity(alpha);
+      mFrame.setEdgeColor((mFrameColor & 0xffffff00) | alpha);
+      mFrame.setCenterColor((mFrameColor & 0xffffff00) | alpha);
+      if (mFadeTimeAccumulator >= sFadeTime) SetState(State::Stopped);
+      break;
+    }
+    case State::Stopped: break;
+  }
 }
 
 void GuiInfoPopupBase::SlideOffset(int size)

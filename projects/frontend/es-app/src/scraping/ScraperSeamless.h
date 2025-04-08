@@ -16,6 +16,7 @@
 #include <RecalboxConf.h>
 #include <SDL_timer.h>
 #include <scraping/ScraperSeamlessMessage.h>
+#include "INotifySeamlessScrapeResult.h"
 
 // Forward declaration
 class SystemManager;
@@ -44,19 +45,33 @@ class ScraperSeamless : public IThreadPoolWorkerInterface<FileData*, FileData*>
     /*!
      * @brief Push a new candidate to scraping
      * @param game Game to check/scrape
+     * @param interface Callback interface
      */
     void Push(FileData* game, IScraperEngineStage* interface);
 
+    /*!
+     * @brief Push game list
+     * @param games game list
+     * @param interface Callback interface
+     * @param yetToGoInterface Global count interface
+     */
+    void Push(FileData::List& game, IScraperEngineStage* interface, INotifySeamlessScrapeResult* yetToGoInterface);
+
     //! Check if the given game is currently scraping
-    bool IsScraping(FileData* game) const { return mRunningScrapes.contains(game); }
+    bool IsScraping(FileData* game)
+    {
+      Mutex::AutoLock locker(mRunningScrapesLoker);
+      return mRunningScrapes.contains(game);
+    }
 
     /*!
      * @brief Get how long the given game is scraping
      * @param game Game to check
      * @return Elapsed time in ms, or -1 if the given game is not currently scraping
      */
-    int HowLong(FileData* game) const
+    int HowLong(FileData* game)
     {
+      Mutex::AutoLock locker(mRunningScrapesLoker);
       Information* result = mRunningScrapes.try_get(game);
       return result != nullptr ? (int)(SDL_GetTicks() - (*result).StartTick) : -1;
     }
@@ -65,8 +80,9 @@ class ScraperSeamless : public IThreadPoolWorkerInterface<FileData*, FileData*>
     //! Storage class
     struct Information
     {
-      unsigned long long StartTick;  //!< Timestamp of scrape start
-      IScraperEngineStage* Interface; //!< Callback interface
+      unsigned long long StartTick;                  //!< Timestamp of scrape start
+      IScraperEngineStage* Interface;                //!< Game callback interface
+      INotifySeamlessScrapeResult* YetToGoInterface; //!< Global interface (scrape count only)
     };
 
     //! Recalbox configuration
@@ -95,11 +111,23 @@ class ScraperSeamless : public IThreadPoolWorkerInterface<FileData*, FileData*>
     ThreadPool<FileData*, FileData*> mPool;
 
     /*!
-     * @brief Pop game from the scrape set
-     * @param game Game to pop
-     * @result Callback interface for the given game
+     * @brief Get progress interface for the given game
+     * @param game Game to retrieve interface from
+     * @result Progress interface for the given game
      */
-    IScraperEngineStage* Pop(FileData* game, bool remove);
+    IScraperEngineStage* GetInterface(FileData* game);
+
+    /*!
+     * @brief Get global count interface for the given game
+     * @param game Game to retrieve interface from
+     * @result Progress interface for the given game
+     */
+    INotifySeamlessScrapeResult* GetYetToGoInterface(FileData* game);
+
+    /*!
+     * @brief Remove the given game from internal list
+     */
+    void RemoveGame(FileData* game);
 
     /*!
      * @brief Get a free engine index
