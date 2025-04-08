@@ -24,15 +24,6 @@ class HeaderData : public FileData
     {
     }
 
-    //!  Constructor
-    HeaderData(const String& name, SystemData& system, bool folded, ItemType itemType)
-      : FileData(itemType, Path::Empty, system.MasterRoot())
-      , mName(name)
-      , mInt(0)
-      , mFloat(0.f)
-      , mFolded(folded)
-    {
-    }
     //! Constructor
     HeaderData(const String& name, SystemData& system, int idata, float fdata)
       : FileData(ItemType::Header, Path::Empty, system.MasterRoot())

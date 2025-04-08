@@ -37,8 +37,6 @@ class FileSorts : public StaticLifeCycleControler<FileSorts>
       PlayersDescending,       //!< By number of players then by filename, 2-1
       DeveloperAscending,      //!< By developer then by filename, A-Z
       DeveloperDescending,     //!< By developer then by filename, Z-A
-      AliasAscending,          //!< By alias then by filename, A-Z
-      AliasDescending,         //!< By alias then by filename, Z-A
       PublisherAscending,      //!< By publisher then by filename, A-Z
       PublisherDescending,     //!< By publisher then by filename, Z-A
       GenreAscending,          //!< By normalized genre (genreid) then by filename, EnumFirst-EnumLast
@@ -73,8 +71,6 @@ class FileSorts : public StaticLifeCycleControler<FileSorts>
     static bool sUseFileName;
     //! Saved flag: sort favorite first
     static bool sUseTopFavorites;
-
-    static Regions::GameRegions sAliasPreferredRegion;
 
     //! Sort record
     struct SortType
@@ -152,7 +148,6 @@ class FileSorts : public StaticLifeCycleControler<FileSorts>
     DeclareSortMethodPrototype(compareLastPlayed)
     DeclareSortMethodPrototype(compareNumberPlayers)
     DeclareSortMethodPrototype(compareDevelopper)
-    DeclareSortMethodPrototype(compareAlias)
     DeclareSortMethodPrototype(comparePublisher)
     DeclareSortMethodPrototype(compareGenre)
     DeclareSortMethodPrototype(compareReleaseDate)
@@ -197,7 +192,7 @@ class FileSorts : public StaticLifeCycleControler<FileSorts>
      * @param sort Sort to get method from
      * @return Sort name
      */
-    Comparer ComparerFromSort(Sorts sort, SystemData& mSystem);
+    Comparer ComparerFromSort(Sorts sort);
 
     /*!
      * @brief Get sort compare method for arcade systems

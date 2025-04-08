@@ -540,26 +540,6 @@ class MetadataDescriptor
     [[nodiscard]] String RotationAsString()    const { return RotationUtils::StringValue(mRotation); }
     [[nodiscard]] String TotalPlayTimeAsString()  const { return String(mTotalPlayTime);                        }
 
-    [[nodiscard]] String AliasOrName(const Regions::GameRegions aliasPreferredRegion) const
-    {
-
-      String region = aliasPreferredRegion == Regions::GameRegions::Unknown ? "ss" : Regions::SerializeRegion(aliasPreferredRegion);
-
-      if (!Aliases().empty())
-      {
-        for (auto& alias: Aliases().Split(("|")))
-        {
-          String search = "(";
-          search.Append(region).Append(")");
-
-          if (alias.Contains(search))
-            return alias.SubString(0, alias.size() - 4);
-        }
-    }
-
-      return MainAliasOrName();
-    }
-
     [[nodiscard]] String MainAliasOrName() const {
       String aliases = Aliases();
       if (!aliases.empty()) {
@@ -569,7 +549,6 @@ class MetadataDescriptor
       }
       return Name();
     }
-
 
     /*
      * Setters

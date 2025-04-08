@@ -20,7 +20,6 @@ class DetailedGameListView : public ISimpleGameListView
                            , private RecalboxConf::ISystemGamelistDecorationNotification
                            , private RecalboxConf::ISystemSortNotification
                            , private RecalboxConf::ISystemRegionFilterNotification
-                           , private RecalboxConf::ISystemAliasPreferredRegionNotification
                            , private RecalboxConf::ISystemFlatFoldersNotification
                            , private RecalboxConf::IShowOnlyLatestVersionNotification
                            , private RecalboxConf::IFavoritesOnlyNotification
@@ -231,8 +230,6 @@ class DetailedGameListView : public ISimpleGameListView
     //! Current sort
     FileSorts::Sorts mSort;
 
-    HashMap<String, FileData::List> mGamesByAlias;
-
     //! Current gamelist decorations
     RecalboxConf::GamelistDecoration mDecorations;
 
@@ -419,7 +416,7 @@ class DetailedGameListView : public ISimpleGameListView
      * @param hasTopFavorites instruct the method that the list has at least one favorite on top or bottom
      * @return No null header pointer if a header is required, nullptr otherwise
      */
-    HeaderData* NeedHeader(FileData* previous, FileData* next, bool hasTopFavorites, Regions::GameRegions aliasPreferredRegion);
+    HeaderData* NeedHeader(FileData* previous, FileData* next, bool hasTopFavorites);
 
     /*!
      * @brief Create or get a named header
@@ -427,15 +424,6 @@ class DetailedGameListView : public ISimpleGameListView
      * @return HeaderData instance
      */
     HeaderData* GetHeader(const String& name);
-
-    /*!
- * @brief Create or get a named header
- * @param name Header name
- * @param folded Header folded
- * @return HeaderData instance
- */
-
-    HeaderData* GetAliasHeader(const String& name);
 
     /*!
      * @brief Create or get a named header
@@ -571,12 +559,6 @@ class DetailedGameListView : public ISimpleGameListView
     void ConfigurationSystemRegionFilterChanged(const SystemData& system, const Regions::GameRegions& state) final { (void)state; RefreshRequiredIfSelf(system); }
 
     /*
-    * RecalboxConf::SystemAliasPreferredRegion implementation
-    */
-
-    void ConfigurationSystemAliasPreferredRegionChanged(const SystemData& system, const Regions::GameRegions& state) final { (void)state; RefreshRequiredIfSelf(system); }
-
-    /*
      * RecalboxConf::SystemFlatFoldersNotify implementation
      */
 
@@ -647,6 +629,4 @@ class DetailedGameListView : public ISimpleGameListView
      */
 
     void ConfigurationHideNoGamesChanged(const bool& value) final { (void)value; ListRefreshRequired(); }
-
-    bool IsSortByAlias();
 };

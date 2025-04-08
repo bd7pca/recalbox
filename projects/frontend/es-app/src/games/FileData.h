@@ -93,8 +93,6 @@ class FileData
     //! Metadata
     MetadataDescriptor mMetadata;
 
-    bool mHasOtherVersions;
-
     //! Get properties from the given path
     static InternalProperties BuildProperties(const Path& path);
 
@@ -126,13 +124,11 @@ class FileData
      */
 
     [[nodiscard]] inline bool IsEmpty() const { return mType == ItemType::Empty; }
-    [[nodiscard]] inline bool IsHeader() const { return mType == ItemType::Header || mType == ItemType::AliasHeader; }
-    [[nodiscard]] inline bool IsAliasHeader() const { return mType == ItemType::AliasHeader; }
+    [[nodiscard]] inline bool IsHeader() const { return mType == ItemType::Header; }
     [[nodiscard]] inline bool IsGame() const { return mType == ItemType::Game; }
     [[nodiscard]] inline bool IsFolder() const { return mType == ItemType::Folder || mType == ItemType::Root; }
     [[nodiscard]] inline bool IsRoot() const { return mType == ItemType::Root; }
     [[nodiscard]] inline bool IsTopMostRoot() const { return mType == ItemType::Root && mParent == nullptr; }
-    [[nodiscard]] inline bool HasOtherVersion() const { return mHasOtherVersions ; }
 
     /*
      * Setters
@@ -140,11 +136,6 @@ class FileData
 
     inline void SetParent(FolderData* parent) { mParent = parent; }
 
-    inline void SetHasOtherVersions(bool hasOtherVersions) { mHasOtherVersions = hasOtherVersions; }
-    /*!
-     * Get Thumbnail path if there is one, or Image path.
-     * @return file path (may be empty)
-     */
     /*!
      * Get Thumbnail path if there is one, or Image path.
      * @return file path (may be empty)
