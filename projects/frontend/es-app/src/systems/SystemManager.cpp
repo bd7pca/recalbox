@@ -9,7 +9,6 @@
 #include "games/classifications/Versions.h"
 #include "utils/hash/Crc32.h"
 #include "games/GameFilesUtils.h"
-#include "IReleaseGamesImmediately.h"
 #include <systems/arcade/ArcadeVirtualSystems.h>
 #include <utils/os/system/ThreadPool.h>
 #include <utils/os/fs/StringMapFile.h>
@@ -418,6 +417,11 @@ void SystemManager::RescanSystem(SystemData* system, ISystemScan* scanInterface)
     #endif
   }
 
+  // Refresh what needs to be
+  system->RefreshArcadeDatabase();
+  mDataCompleter.Push(system);
+
+  // Callback
   if (scanInterface != nullptr)
     scanInterface->SystemScanEnd(*system);
 
@@ -1993,30 +1997,6 @@ bool SystemManager::HasVisibleTateGame() const
     if (system->HasTateGame())
       return true;
   return false;
-}
-
-void SystemManager::RequestExclusiveGameAccess(SystemData* system)
-{
-  for(IReleaseGamesImmediately* holder : IReleaseGamesImmediately::RegisteredInterfaces())
-    holder->ReleaseGamesImmediatelyBelongingTo(system);
-}
-
-void SystemManager::RequestExclusiveGameAccess()
-{
-  for(IReleaseGamesImmediately* holder : IReleaseGamesImmediately::RegisteredInterfaces())
-    holder->ReleaseAllGamesImmediately();
-}
-
-void SystemManager::EndOfExclusiveGameAccess(SystemData* system)
-{
-  for(IReleaseGamesImmediately* holder : IReleaseGamesImmediately::RegisteredInterfaces())
-    holder->EnfOfExclusiveGameProcessBelongingTo(system);
-}
-
-void SystemManager::EndOfExclusiveGameAccess()
-{
-  for(IReleaseGamesImmediately* holder : IReleaseGamesImmediately::RegisteredInterfaces())
-    holder->EnfOfExclusiveGameProcess();
 }
 
 void SystemManager::FileSystemWatcherNotification(FileSystemWatcher& source, const Path& path, EventType event, const DateTime& time)

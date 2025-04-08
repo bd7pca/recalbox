@@ -206,6 +206,12 @@ class SystemData : private INoCopy
     //! Load arcade databases
     void LoadArcadeDatabase() { mArcadeDatabases.LoadDatabases(); }
 
+    void RefreshArcadeDatabase()
+    {
+      mArcadeDatabases.UnloadDatabases();
+      mArcadeDatabases.LoadDatabases();
+    }
+
     //! Get Arcade database manager
     [[nodiscard]] const ArcadeDatabaseManager& ArcadeDatabases() const { return mArcadeDatabases; }
 
