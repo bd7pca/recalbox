@@ -570,30 +570,6 @@ class SystemManager : private INoCopy // No copy allowed
     ~SystemManager() override = default;
 
     /*!
-     * @brief Release all FileData* structure immediately
-     */
-    static void RequestExclusiveGameAccess();
-
-    /*!
-     * @brief Release all FileData* structures belonging to one of the given systems immediately
-     * @param systems System
-     */
-    static void RequestExclusiveGameAccess(SystemData* system);
-
-    /*!
-     * @brief End of exclusive access on game structure
-     * subscribers may restart their work
-     */
-    static void EndOfExclusiveGameAccess();
-
-    /*!
-     * @brief End of exclusive access on game structure in the given system
-     * subscribers may restart their work
-     * @param systems System
-     */
-    static void EndOfExclusiveGameAccess(SystemData* system);
-
-    /*!
      * @brief Rescan all games on all available storages
      * Add & delete games
      * @param system System to rescan

@@ -82,6 +82,8 @@ as release notes for end user on a Recalbox upgrade.
 - Improve bluetooth, automatic reconnection of sound and game controllers on reboot
 - Gamelist updates no longer require to relaunch the frontend
 - Initial system loading removes deleted files from gamelists
+- The frontend now detects file changes in rom folders and prompts for updating gamelists
+- The frontend new detects external changes on gamelistxml and prompts for reload
 
 ### Fixes
 - Fix hidden and/or empty being shown after some user operations

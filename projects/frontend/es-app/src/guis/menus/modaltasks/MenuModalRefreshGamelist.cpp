@@ -24,8 +24,6 @@ bool MenuModalRefreshGamelist::TaskExecute(const SystemArray& systems)
   for(int i = mSystems.Count(); --i >= 0; )
     if (mSystems[i]->IsVirtual())
       mSystems.Delete(i);
-  if (systems.Count() == 1) SystemManager::RequestExclusiveGameAccess(systems.First());
-  else SystemManager::RequestExclusiveGameAccess();
 
   // Reload gamelists
   for(SystemData* system : systems)
@@ -40,10 +38,6 @@ bool MenuModalRefreshGamelist::TaskExecute(const SystemArray& systems)
 void MenuModalRefreshGamelist::TaskComplete(const bool& result)
 {
   (void)result;
-
-  // Finalize
-  if (mSystems.Count() == 1) SystemManager::EndOfExclusiveGameAccess(mSystems.First());
-  else SystemManager::EndOfExclusiveGameAccess();
 
   // After work, refresh all lists by faking a Top filter refresh
   (void)mSystemManager.UpdatedTopLevelFilter();
