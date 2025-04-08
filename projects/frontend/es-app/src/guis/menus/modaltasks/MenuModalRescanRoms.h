@@ -24,9 +24,6 @@ class MenuModalRescanRoms : private IMenuModalTask<SystemArray, bool>
       task->StartTask();
     }
 
-    //! Scrape new games
-    static void RunScraper(WindowManager& window, SystemManager& systemManager, FileData::List games);
-
   private:
     //! System manager reference
     SystemManager& mSystemManager;
@@ -103,4 +100,7 @@ class MenuModalRescanRoms : private IMenuModalTask<SystemArray, bool>
      * @param removed Total removed games
      */
     void SystemScanEnd(SystemData& system) final;
+
+    //! Scrape new games
+    static void RunScraper(FileData::List games);
 };

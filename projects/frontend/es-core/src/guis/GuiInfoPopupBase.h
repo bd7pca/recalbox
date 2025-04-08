@@ -53,6 +53,16 @@ class GuiInfoPopupBase : public Gui
     void Update(int delta) override;
     void Render(const Transform4x4f& parentTrans) override;
 
+    /*!
+     * @brief Stop this popup immediately
+     */
+    void Stop() { mRunning = false; };
+
+    /*!
+     * @brief Restart this popup immediately
+     */
+    void Restart() { mRunning = true; };
+
   protected:
     /*!
      * @brief Protected constructor
@@ -66,18 +76,13 @@ class GuiInfoPopupBase : public Gui
     GuiInfoPopupBase(WindowManager& window, bool selfProcessed, int duration, PopupType icon, int gridWidth, int gridHeight, float widthRatio);
 
     /*!
-     * @brief Stop this popup immediately
-     */
-    inline void stop() { mRunning = false; };
-
-    /*!
      * @brief Allow inherited classes to acces Grid
      * @return Grid component
      */
     ComponentGrid& Grid() { return mGrid; }
 
     //! Check if the class is initialized
-    bool Initialized() const { return mInitialized; }
+    [[nodiscard]] bool Initialized() const { return mInitialized; }
 
     /*!
      * @brief Inherited class must use this method to add their components into the grid

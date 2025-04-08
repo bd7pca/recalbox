@@ -44,19 +44,32 @@ class ScraperSeamless : public IThreadPoolWorkerInterface<FileData*, FileData*>
     /*!
      * @brief Push a new candidate to scraping
      * @param game Game to check/scrape
+     * @param interface Callback interface
      */
     void Push(FileData* game, IScraperEngineStage* interface);
 
+    /*!
+     * @brief Push game list
+     * @param games game list
+     * @param interface Callback interface
+     */
+    void Push(FileData::List& game, IScraperEngineStage* interface);
+
     //! Check if the given game is currently scraping
-    bool IsScraping(FileData* game) const { return mRunningScrapes.contains(game); }
+    bool IsScraping(FileData* game)
+    {
+      Mutex::AutoLock locker(mRunningScrapesLoker);
+      return mRunningScrapes.contains(game);
+    }
 
     /*!
      * @brief Get how long the given game is scraping
      * @param game Game to check
      * @return Elapsed time in ms, or -1 if the given game is not currently scraping
      */
-    int HowLong(FileData* game) const
+    int HowLong(FileData* game)
     {
+      Mutex::AutoLock locker(mRunningScrapesLoker);
       Information* result = mRunningScrapes.try_get(game);
       return result != nullptr ? (int)(SDL_GetTicks() - (*result).StartTick) : -1;
     }

@@ -17,7 +17,7 @@ GuiInfoPopupBase::GuiInfoPopupBase(WindowManager& window, bool selfProcessed, in
   , mType(icon)
   , mCorner(Corner::TopRight)
   , mTargetOffset(0)
-  , mDuration(duration * 1000)
+  , mDuration(duration < 0 ? -1 : duration * 1000)
   , mMaxAlpha(0xFF)
   , mStartTime(0)
   , mWidthRatio(widthRatio)

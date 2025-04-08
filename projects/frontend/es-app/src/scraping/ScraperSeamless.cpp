@@ -73,6 +73,19 @@ void ScraperSeamless::ScrapingStageCompleted(FileData* game, Stage stage, Metada
   mSender.Send({ game, stage, changes });
 }
 
+void ScraperSeamless::Push(FileData::List& games, IScraperEngineStage* interface)
+{
+  // Scrape
+  unsigned int ticks = SDL_GetTicks();
+  Mutex::AutoLock locker(mRunningScrapesLoker);
+  for(FileData* game : games)
+    if (!mRunningScrapes.contains(game))
+    {
+      mRunningScrapes.insert(game, { ticks, interface });
+      mPool.PushFeed(game);
+    }
+}
+
 void ScraperSeamless::Push(FileData* game, IScraperEngineStage* interface)
 {
   if (PatronInfo::Instance().IsPatron() && !game->TopAncestor().ReadOnly() && RecalboxConf::Instance().GetScraperAuto())
@@ -85,8 +98,8 @@ void ScraperSeamless::Push(FileData* game, IScraperEngineStage* interface)
       Mutex::AutoLock locker(mRunningScrapesLoker);
       if (!mRunningScrapes.contains(game))
       {
-        mPool.PushFeed(game);
         mRunningScrapes.insert(game, { SDL_GetTicks(), interface });
+        mPool.PushFeed(game);
       }
     }
   }
