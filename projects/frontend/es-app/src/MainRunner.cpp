@@ -34,6 +34,7 @@
 #include "guis/GuiSearch.h"
 #include "guis/menus/modaltasks/MenuModalRescanRoms.h"
 #include "guis/menus/modaltasks/MenuModalRefreshGamelist.h"
+#include "guis/GuiInfoPopupSeamlessScraper.h"
 #include <utils/network/DnsClient.h>
 #include <music/RemotePlaylist.h>
 #include <hardware/devices/storage/StorageDevices.h>
@@ -200,6 +201,7 @@ MainRunner::ExitState MainRunner::Run()
 
       // Seamless scraper
       ScraperSeamless seamlessScraper;
+      GuiInfoPopupSeamlessScraper seamlessScraperUI(window);
 
       // Input ok?
       InitializeUserInterface(window);
@@ -243,7 +245,7 @@ MainRunner::ExitState MainRunner::Run()
     audioManager.StopAll();
     mNotificationManager.Notify(Notification::Stop, String(mRunCount));
     window.GoToQuitScreen();
-    systemManager.DeleteAllSystems(DoWeHaveToUpdateGamelist(exitState));
+    systemManager.DeleteAllSystems(DoWeHaveToUpdateGamelist(exitState), true);
     WindowManager::Finalize();
     mApplicationWindow = nullptr;
 

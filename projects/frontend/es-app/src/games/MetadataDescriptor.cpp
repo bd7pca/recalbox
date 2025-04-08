@@ -33,8 +33,8 @@ const MetadataFieldDescriptor* MetadataDescriptor::GetMetadataFieldDescriptors(I
       {
         MetadataFieldDescriptor("path"       , ""     , _("Path")        , _("enter game path")             , MetadataType::Path        ,MetadataFieldDescriptor::DataType::Path   , MetadataFieldDescriptor::EditableType::None   , &MetadataDescriptor::IsDefaultRom            , &MetadataDescriptor::RomAsString          , &MetadataDescriptor::SetRomPathAsString      , false, true , false),
         MetadataFieldDescriptor("name"       , ""     , _("Name")        , _("enter game name")             , MetadataType::Name        ,MetadataFieldDescriptor::DataType::String , MetadataFieldDescriptor::EditableType::Text   , &MetadataDescriptor::IsDefaultName           , &MetadataDescriptor::NameAsString         , &MetadataDescriptor::SetName                 , false, true , false),
-        MetadataFieldDescriptor("aliases"    , ""     , _("Aliases")     , _("enter game aliases")          , MetadataType::Name        , MetadataFieldDescriptor::DataType::String, MetadataFieldDescriptor::EditableType::Text   ,&MetadataDescriptor::IsDefaultAliases         ,&MetadataDescriptor::AliasesAsString       , &MetadataDescriptor::SetAliases                 , false, true, false),
-        MetadataFieldDescriptor("licences"   , ""     , _("Licences")    , _("enter game licences")         , MetadataType::Name        , MetadataFieldDescriptor::DataType::String, MetadataFieldDescriptor::EditableType::Text   ,&MetadataDescriptor::IsDefaultLicences        ,&MetadataDescriptor::LicencesAsString      , &MetadataDescriptor::SetLicences                , false, true, false),
+        MetadataFieldDescriptor("aliases"    , ""     , _("Aliases")     , _("enter game aliases")          , MetadataType::Name        ,MetadataFieldDescriptor::DataType::String , MetadataFieldDescriptor::EditableType::Text   , &MetadataDescriptor::IsDefaultAliases        , &MetadataDescriptor::AliasesAsString      , &MetadataDescriptor::SetAliases              , false, true , false),
+        MetadataFieldDescriptor("licences"   , ""     , _("Licences")    , _("enter game licences")         , MetadataType::Name        ,MetadataFieldDescriptor::DataType::String , MetadataFieldDescriptor::EditableType::Text   , &MetadataDescriptor::IsDefaultLicences       , &MetadataDescriptor::LicencesAsString     , &MetadataDescriptor::SetLicences             , false, true , false),
         MetadataFieldDescriptor("rating"     , "0.0"  , _("Rating")      , _("enter rating")                , MetadataType::Rating      ,MetadataFieldDescriptor::DataType::Rating , MetadataFieldDescriptor::EditableType::Rating , &MetadataDescriptor::IsDefaultRating         , &MetadataDescriptor::RatingAsString       , &MetadataDescriptor::SetRatingAsString       , false, true , false),
         MetadataFieldDescriptor("favorite"   , "false", _("Favorite")    , _("enter favorite")              , MetadataType::Favorite    ,MetadataFieldDescriptor::DataType::Bool   , MetadataFieldDescriptor::EditableType::Switch , &MetadataDescriptor::IsDefaultFavorite       , &MetadataDescriptor::FavoriteAsString     , &MetadataDescriptor::SetFavoriteAsString     , false, true , true ),
         MetadataFieldDescriptor("hidden"     , "false", _("Hidden")      , _("set hidden")                  , MetadataType::Hidden      ,MetadataFieldDescriptor::DataType::Bool   , MetadataFieldDescriptor::EditableType::Switch , &MetadataDescriptor::IsDefaultHidden         , &MetadataDescriptor::HiddenAsString       , &MetadataDescriptor::SetHiddenAsString       , false, true , true ),
@@ -96,6 +96,7 @@ const MetadataDescriptor& MetadataDescriptor::Default()
 
   if (!initialized)
   {
+    defaultData.DisableDirtiness();
     int count = 0;
     const MetadataFieldDescriptor* fields = GetMetadataFieldDescriptors(ItemType::Game, count);
 
@@ -109,6 +110,7 @@ const MetadataDescriptor& MetadataDescriptor::Default()
       (defaultData.*field.SetValueMethod())(value);
     }
     initialized = true;
+    defaultData.EnableDirtiness();
   }
 
   return defaultData;
@@ -327,19 +329,14 @@ bool MetadataDescriptor::Deserialize(const XmlNode from, const String& userData,
     if (field.Type() == MetadataFieldDescriptor::DataType::Path)
       value = Path(value).ToAbsolute(relativeTo).ToString();
 
-    // Set value!
+    // Set value - Disable dirtiness to not override any previous dirty state
+    DisableDirtiness();
     (this->*field.SetValueMethod())(value);
+    EnableDirtiness();
   }
 
   // Control name
-  if (mName < 0)
-  {
-    // Extract default name
-    String defaultName = sFileHolder.GetString(mRomFile);
-    mName = sNameHolder.AddString32(defaultName);
-    mDirty = true;
-  }
-  else mDirty = false;
+  if (mName <= 0) SetName(sFileHolder.GetString(mRomFile));
 
   return true;
 }

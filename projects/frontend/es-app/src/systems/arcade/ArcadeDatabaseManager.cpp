@@ -209,7 +209,13 @@ void ArcadeDatabaseManager::DeserializeTo(Array<ArcadeGame>& games, const String
 
     // TATE information is applied forcibly in the metadata, overwriting all user information,
     // because arcade database information is more reliable.
-    realGame->Metadata().SetRotation(rotation);
+    if (realGame->Metadata().Rotation() != rotation)
+      if (rotation != RotationType::None)
+      {
+        realGame->Metadata().DisableDirtiness();
+        realGame->Metadata().SetRotation(rotation);
+        realGame->Metadata().EnableDirtiness();
+      }
 
     games.Add(ArcadeGame(realGame, parent, fields[fName], rawManufacturers, type, status, rotation, width, height));
   }

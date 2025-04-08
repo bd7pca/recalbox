@@ -16,10 +16,18 @@ class FileData;
 
 struct ScrapeSeamlessMessage
 {
+  //! Message type
+  enum class Types
+  {
+    GameProgress, //!< Game scraping progress message
+    GlobalCount,  //!< Global remaining coutn message
+  };
   //! Game reference
   FileData* mGame;
   //! Scraping stage
   IScraperEngineStage::Stage mStage;
   //! Changes
   MetadataType mChanges;
+  //! Type
+  Types mType;
 };

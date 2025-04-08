@@ -74,9 +74,15 @@ class FileSystemWatcher
     bool RemoveWatch(const Path& path);
 
     /*!
-     * @brief Remove all watches
+     * @brief Remove all watched path
      */
     void RemoveAllWatches();
+
+    /*!
+     * @brief Remove watched path that starts with the given path
+     * @param path Path to remove
+     */
+    void RemoveWatchStartingWith(const Path& path);
 
     //! Pause all events until Resume is called
     void Pause();

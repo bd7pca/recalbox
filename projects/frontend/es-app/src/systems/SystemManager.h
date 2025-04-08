@@ -688,7 +688,7 @@ class SystemManager : private INoCopy // No copy allowed
      * @brief Delete all systems and all sub-objects
      * @param updateGamelists
      */
-    void DeleteAllSystems(bool updateGamelists);
+    void DeleteAllSystems(bool updateGamelists, bool stopDataCompleter);
 
     /*!
      * @brief Load the system config file at getConfigPath(). Returns true if no errors were encountered. An example will be written if the file doesn't exist.

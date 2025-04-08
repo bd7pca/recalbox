@@ -102,7 +102,9 @@ class MetadataDescriptor
     bool                          mNoGame:1;       //!< Nor a game (application, tools, ...)
     bool                          mDirty:1;        //!< Dirty flag (modified data flag)
     int                           mLightgunLuminosity:4; //!< LightGunLuminosity. First bit is to check if default, last 3 bits is the value : 0000 = default 0, 1000 = 0 forced
-    bool                          mPathValidated;  //!< File path has been validated during loading
+    bool                          mPathValidated:1;//!< File path has been validated during loading
+
+    bool                          mDirtyEnabled:1; //!< Allow disabling dirtiness temporarily
 
     //! Default value storage for fast default detection
     static const MetadataDescriptor& Default();
@@ -237,15 +239,16 @@ class MetadataDescriptor
       , mDirty(false)
       , mLightgunLuminosity(0)
       , mPathValidated(false)
+      , mDirtyEnabled(false)
     {
       SetRomPath(path);
       SetName(defaultName);
+      EnableDirtiness();
       #ifdef _METADATA_STATS_
       LivingClasses++;
       if (_Type == ItemType::Game) LivingGames++;
       if (_Type == ItemType::Folder) LivingFolders++;
       #endif
-      UnsetDirty();
     }
 
     /*!
@@ -582,59 +585,46 @@ class MetadataDescriptor
      * Setters
      */
 
-    void SetRomPath(const Path& image)
-    {
-      mRomPath = sPathHolder.AddString16(image.Directory().ToString());
-      mRomFile = sFileHolder.AddString32(image.Filename());
-      mDirty = true;
-    }
-    void SetImagePath(const Path& image)
-    {
-      mImagePath = sPathHolder.AddString16(image.Directory().ToString());
-      mImageFile = sFileHolder.AddString32(image.Filename());
-      mDirty = true;
-    }
-    void SetThumbnailPath(const Path& thumbnail)
-    {
-      mThumbnailPath = sPathHolder.AddString16(thumbnail.Directory().ToString());
-      mThumbnailFile = sFileHolder.AddString32(thumbnail.Filename());
-      mDirty = true;
-    }
-    void SetVideoPath(const Path& video)
-    {
-      mVideoPath = sPathHolder.AddString16(video.Directory().ToString());
-      mVideoFile = sFileHolder.AddString32(video.Filename());
-      mDirty = true;
-    }
-    void SetLastPatch(const Path& patch)
-    {
-      mLastPatchPath = sPathHolder.AddString16(patch.Directory().ToString());
-      mLastPatchFile = sFileHolder.AddString16(patch.Filename());
-      mDirty = true;
-    }
-    void SetEmulator(const String& emulator)            { mEmulator     = sEmulatorHolder.AddString16(emulator);       mDirty = true; }
-    void SetCore(const String& core)                    { mCore         = sCoreHolder.AddString16(core);               mDirty = true; }
-    void SetRatio(const String& ratio)                  { if (ratio=="auto") mRatio = sRatioHolder.AddString8(String::Empty); mRatio = sRatioHolder.AddString8(ratio); mDirty = true; }
-    void SetGenre(const String& genre)                  { mGenre        = sGenreHolder.AddString32(genre);             mDirty = true; }
-    void SetName(const String& name)                    { mName         = sNameHolder.AddString32(name);               mDirty = true; }
-    void SetAliases(const String& aliases)              { mAliases      = sNameHolder.AddString32(aliases);            mDirty = true; }
-    void SetLicences(const String& licences)            { mLicences      = sNameHolder.AddString32(licences);          mDirty = true; }
-    void SetDescription(const String& description)      { mDescription  = sDescriptionHolder.AddString32(description); mDirty = true; }
-    void SetReleaseDate(const DateTime& releasedate)    { mReleaseDate  = (int)releasedate.ToEpochTime();              mDirty = true; }
-    void SetDeveloper(const String& developer)          { mDeveloper    = sDeveloperHolder.AddString32(developer);     mDirty = true; }
-    void SetPublisher(const String& publisher)          { mPublisher    = sPublisherHolder.AddString32(publisher);     mDirty = true; }
-    void SetRating(float rating)                        { mRating       = rating;                                      mDirty = true; }
-    void SetPlayers(int min, int max)                   { mPlayers      = (max << 16) + min;                           mDirty = true; }
-    void SetRegion(const Regions::RegionPack& regions)  { mRegion       = regions; mRegion.Sort();                     mDirty = true; }
-    void SetRomCrc32(int romcrc32)                      { mRomCrc32     = romcrc32;                                    mDirty = true; }
-    void SetFavorite(bool favorite)                     { mFavorite     = favorite;                                    mDirty = true; }
-    void SetHidden(bool hidden)                         { mHidden       = hidden;                                      mDirty = true; }
-    void SetAdult(bool adult)                           { mAdult        = adult;                                       mDirty = true; }
-    void SetGenreId(GameGenres genre)                   { mGenreId      = genre;                                       mDirty = true; }
-    void SetRotation(RotationType rotation)             { mRotation     = rotation;                                    mDirty = true; }
-    void SetTotalPlayTime(int timePlayed)               { mTotalPlayTime= timePlayed;                                  mDirty = true; }
-    void SetLightgunLuminosity(int lumi)                { mLightgunLuminosity = lumi | 4;                              mDirty = true; }
+    #define CheckValueAndSet(var, value) do{ if (auto v = value; var != v) { var = v; SetDirty(); } }while(false)
 
+    #define CheckPathAndSet(varp, varf, path) \
+    do{ \
+      StringHolderTypes::Index16 p = (varp); \
+      StringHolderTypes::Index32 f = (varf); \
+      varp = sPathHolder.AddString16((path).Directory().ToString()); \
+      varf = sFileHolder.AddString32((path).Filename()); \
+      if (varp != p || mRomFile != f) SetDirty();                   \
+    }while(false)
+
+    void SetRomPath(const Path& rom)                    { CheckPathAndSet(mRomPath, mRomFile, rom); }
+    void SetImagePath(const Path& image)                { CheckPathAndSet(mImagePath, mImageFile, image); }
+    void SetThumbnailPath(const Path& thumbnail)        { CheckPathAndSet(mThumbnailPath, mThumbnailFile, thumbnail); }
+    void SetVideoPath(const Path& video)                { CheckPathAndSet(mVideoPath, mVideoFile, video); }
+    void SetLastPatch(const Path& patch)                { CheckPathAndSet(mLastPatchPath, mLastPatchFile, patch); }
+    void SetEmulator(const String& emulator)            { CheckValueAndSet(mEmulator, sEmulatorHolder.AddString16(emulator)); }
+    void SetCore(const String& core)                    { CheckValueAndSet(mCore, sCoreHolder.AddString16(core)); }
+    void SetRatio(const String& ratio)                  { CheckValueAndSet(mRatio, ratio=="auto" ? sRatioHolder.AddString8(String::Empty) : mRatio = sRatioHolder.AddString8(ratio)); }
+    void SetGenre(const String& genre)                  { CheckValueAndSet(mGenre, sGenreHolder.AddString32(genre)); }
+    void SetName(const String& name)                    { CheckValueAndSet(mName, sNameHolder.AddString32(name)); }
+    void SetAliases(const String& aliases)              { CheckValueAndSet(mAliases, sNameHolder.AddString32(aliases)); }
+    void SetLicences(const String& licences)            { CheckValueAndSet(mLicences, sNameHolder.AddString32(licences)); }
+    void SetDescription(const String& description)      { CheckValueAndSet(mDescription, sDescriptionHolder.AddString32(description)); }
+    void SetReleaseDate(const DateTime& releaseDate)    { CheckValueAndSet(mReleaseDate, releaseDate.ToEpochTime()); }
+    void SetDeveloper(const String& developer)          { CheckValueAndSet(mDeveloper, sDeveloperHolder.AddString32(developer)); }
+    void SetPublisher(const String& publisher)          { CheckValueAndSet(mPublisher, sPublisherHolder.AddString32(publisher)); }
+    void SetRating(float rating)                        { CheckValueAndSet(mRating, rating); }
+    void SetPlayers(int min, int max)                   { CheckValueAndSet(mPlayers, (max << 16) + min); }
+    void SetRegion(const Regions::RegionPack& regions)  { CheckValueAndSet(mRegion, ({ Regions::RegionPack r = regions; r.Sort(); })); }
+    void SetRomCrc32(int romcrc32)                      { CheckValueAndSet(mRomCrc32, romcrc32); }
+    void SetFavorite(bool favorite)                     { CheckValueAndSet(mFavorite, favorite); }
+    void SetHidden(bool hidden)                         { CheckValueAndSet(mHidden, hidden); }
+    void SetAdult(bool adult)                           { CheckValueAndSet(mAdult, adult); }
+    void SetGenreId(GameGenres genre)                   { CheckValueAndSet(mGenreId, genre); }
+    void SetRotation(RotationType rotation)             { CheckValueAndSet(mRotation, rotation); }
+    void SetTotalPlayTime(int timePlayed)               { CheckValueAndSet(mTotalPlayTime, timePlayed); }
+    void SetPlayCount(int playCount)                    { CheckValueAndSet(mPlayCount, (short)playCount); }
+    void SetLastPlayedDate(const DateTime& lastPlayed)  { CheckValueAndSet(mLastPlayed, lastPlayed.ToEpochTime()); }
+    void SetLightgunLuminosity(int lumi)                { CheckValueAndSet(mLightgunLuminosity, lumi | 4); }
     // Volatiles flags - no dirtiness
     void SetPreinstalled(bool preinstalled)             { mPreinstalled = preinstalled;                                               }
     void SetLatestVersion(bool latestVersion)           { mLatestVerion = latestVersion;                                              }
@@ -644,8 +634,13 @@ class MetadataDescriptor
     void SetSupportSide(SupportSides side)              { mSupportSide  = side;                                                       }
     void SetSupportType(SupportTypes type)              { mSupportType  = type;                                                       }
 
+    //! Disable dirtiness until EnableDirtiness is called
+    void DisableDirtiness() { mDirtyEnabled = false; }
+    //! Enable dirtiness (enabled by default)
+    void EnableDirtiness() { mDirtyEnabled = true; }
+
     // Special setter to force dirty
-    void SetDirty() { mDirty = true; }
+    void SetDirty() { if (mDirtyEnabled) mDirty = true; }
     void UnsetDirty() { mDirty = false; }
 
     // Validation
@@ -657,8 +652,8 @@ class MetadataDescriptor
      * Volatile setters - do not set the Dirty flag for auto-saving
      */
 
-    void SetVolatileDescription(const String& description) { bool dirty = mDirty; SetDescription(description); mDirty = dirty; }
-    void SetVolatileImagePath(const Path& image) { bool dirty = mDirty; SetImagePath(image); mDirty = dirty; }
+    void SetVolatileDescription(const String& description) { DisableDirtiness(); SetDescription(description); EnableDirtiness(); }
+    void SetVolatileImagePath(const Path& image) { DisableDirtiness(); SetImagePath(image); EnableDirtiness(); }
 
     /*
      * String setters
@@ -669,30 +664,20 @@ class MetadataDescriptor
     void SetImagePathAsString(const String& image)         { SetImagePath(Path(image));         }
     void SetThumbnailPathAsString(const String& thumbnail) { SetThumbnailPath(Path(thumbnail)); }
     void SetVideoPathAsString(const String& video)         { SetVideoPath(Path(video));         }
-    void SetReleaseDateAsString(const String& releasedate)
-    {
-      DateTime st;
-      mReleaseDate = DateTime::FromCompactISO6801(releasedate, st) ? (int)st.ToEpochTime() : 0;
-      mDirty = true;
-    }
-    void SetLastPlayedAsString(const String& lastplayed)
-    {
-      DateTime st;
-      mLastPlayed = DateTime::FromCompactISO6801(lastplayed, st) ? (int)st.ToEpochTime() : 0;
-      mDirty = true;
-    }
+    void SetReleaseDateAsString(const String& releasedate) { static DateTime zero(0LL); DateTime st; SetReleaseDate(DateTime::FromCompactISO6801(releasedate, st) ? st : zero); }
+    void SetLastPlayedAsString(const String& lastplayed)   { static DateTime zero(0LL); DateTime st; SetLastPlayedDate(DateTime::FromCompactISO6801(lastplayed, st) ? st : zero); }
     void SetRatingAsString(const String& rating)           { float f = 0.0f; if (StringToFloat(rating, f)) SetRating(f);              }
     void SetPlayersAsString(const String& players)         { if (!RangeToInt(players, mPlayers)) SetPlayers(1, 1);                    }
     void SetFavoriteAsString(const String& favorite)       { SetFavorite(favorite == "true");                                         }
     void SetHiddenAsString(const String& hidden)           { SetHidden(hidden == "true");                                             }
-    void SetAdultAsString(const String& adult)             { SetAdult(adult == "true");                                             }
-    void SetRomCrc32AsString(const String& romcrc32)       { int c = 0; if (HexToInt(romcrc32, c)) SetRomCrc32(c);                        }
-    void SetPlayCountAsString(const String& playcount)     { int p = 0; if (StringToInt(playcount, p)) { mPlayCount = (short)p; mDirty = true; } }
-    void SetGenreIdAsString(const String& genre)           { int g = 0; if (StringToInt(genre, g)) { mGenreId = (GameGenres)g; mDirty = true; } }
-    void SetRegionAsString(const String& region)           { mRegion = Regions::Deserialize4Regions(region); mRegion.Sort(); mDirty = true; }
-    void SetRotationAsString(const String& rotation)       { mRotation = RotationUtils::FromString(rotation); mDirty = true;}
-    void SetTotalPlayTimeAsString(const String& timePlayed)   { int u = 0; if (StringToInt(timePlayed, u)) { mTotalPlayTime = u; mDirty = true; } }
-    void SetLightgunLuminosityAsString(const String& luminosity)   { int u = 0; if (StringToInt(luminosity, u)) { mLightgunLuminosity = u; mDirty = true; } }
+    void SetAdultAsString(const String& adult)             { SetAdult(adult == "true");                                               }
+    void SetRomCrc32AsString(const String& romcrc32)       { int c = 0; if (HexToInt(romcrc32, c)) SetRomCrc32(c);                    }
+    void SetPlayCountAsString(const String& playcount)     { int p = 0; if (StringToInt(playcount, p)) SetPlayCount(p);               }
+    void SetGenreIdAsString(const String& genre)           { int g = 0; if (StringToInt(genre, g)) SetGenreId((GameGenres)g);         }
+    void SetRegionAsString(const String& region)           { SetRegion(Regions::Deserialize4Regions(region).Sort());                  }
+    void SetRotationAsString(const String& rotation)       { SetRotation(RotationUtils::FromString(rotation));                        }
+    void SetTotalPlayTimeAsString(const String& timePlayed){ int u = 0; if (StringToInt(timePlayed, u)) SetTotalPlayTime(u);          }
+    void SetLightgunLuminosityAsString(const String& luminosity) { int u = 0; if (StringToInt(luminosity, u)) SetLightgunLuminosity(u); }
     /*
      * Defaults
      */
@@ -739,8 +724,8 @@ class MetadataDescriptor
      * Special modifiers
      */
 
-    void IncPlayCount() { mPlayCount++; mDirty = true; }
-    void SetLastPlayedNow() { mLastPlayed = (unsigned int)DateTime().ToEpochTime(); mDirty = true; }
+    void IncPlayCount() { mPlayCount++; SetDirty(); }
+    void SetLastPlayedNow() { mLastPlayed = (unsigned int)DateTime().ToEpochTime(); SetDirty(); }
 
 
     /*

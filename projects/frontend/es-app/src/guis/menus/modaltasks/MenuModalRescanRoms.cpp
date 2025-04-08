@@ -8,6 +8,7 @@
 #include <systems/SystemManager.h>
 #include <scraping/ScraperFactory.h>
 #include <emulators/run/GameRunner.h>
+#include <guis/GuiInfoPopupSeamlessScraper.h>
 
 MenuModalRescanRoms::MenuModalRescanRoms(WindowManager& window, SystemManager& systemManager, const SystemArray& systems)
   : IMenuModalTask<SystemArray, bool>(window, _("Refreshing gamelists..."), systems)
@@ -61,11 +62,9 @@ void MenuModalRescanRoms::TaskComplete(const bool& result)
   else
   {
     // Prapare capture variable as pointers to avoid capturing this
-    WindowManager* window = &mWindow;
-    SystemManager* systemManager = &mSystemManager;
     FileData::List games = std::move(mAddedGames);
     mWindow.pushGui(new GuiMsgBoxScroll(mWindow, _("GAMELIST UPDATE COMPLETED"), modalText, _("LATER"), nullptr,
-                                        _("SCRAPE NOW"),[window, systemManager, games] { MenuModalRescanRoms::RunScraper(*window, *systemManager, games); }));
+                                        _("SCRAPE NOW"),[games] { MenuModalRescanRoms::RunScraper(games); }));
   }
 }
 
@@ -89,8 +88,8 @@ void MenuModalRescanRoms::SystemScanGameAdded(const SystemData& system, Path& pa
 {
   (void)system;
   (void)path;
-  mTotalAdded ++;
-  mCurrentAdded ++;
+  mTotalAdded++;
+  mCurrentAdded++;
   if (!game.System().IsScreenshots())
     mAddedGames.Add(&game);
 }
@@ -99,8 +98,8 @@ void MenuModalRescanRoms::SystemScanGameRemoved(const SystemData& system, FileDa
 {
   (void)system;
   (void)game;
-  mTotalRemoved ++;
-  mCurrentRemoved ++;
+  mTotalRemoved++;
+  mCurrentRemoved++;
 }
 
 void MenuModalRescanRoms::SystemScanEnd(SystemData& system)
@@ -114,8 +113,8 @@ void MenuModalRescanRoms::SystemScanEnd(SystemData& system)
   }
 }
 
-void MenuModalRescanRoms::RunScraper(WindowManager& window, SystemManager& systemManager, FileData::List games)
+void MenuModalRescanRoms::RunScraper(FileData::List games)
 {
-  GuiScraperRun::CreateOrShow(window, systemManager, games, ScraperFactory::Instance().ScrapingMethod(), &GameRunner::Instance(), Renderer::Instance().Is480pOrLower());
+  GuiInfoPopupSeamlessScraper::Instance().AddGames(games);
 }
 

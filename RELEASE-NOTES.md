@@ -47,7 +47,7 @@ as release notes for end user on a Recalbox upgrade.
 - Add new port Openlara (port of Tomb Raider)
 
 ### Improvements
-- Add gamelist decoration on the right side: regions flags, genre, players & support number
+- Add gamelist decoration on the right side: regions flags, genre, players, support number & sypport types
 - Add sort by playing time & sort by regions
 - Remove overscan option in frontend
 - Add automatic multitap support on snes
@@ -81,10 +81,12 @@ as release notes for end user on a Recalbox upgrade.
   - PSP (PPSSPP)
   - Gamecube/Wii (Dolphin)
   - Xbox (Xemu)
-- Gamelist updates no longer require to relaunch the frontend
-- Initial system loading removes deleted files from gamelists
-- The frontend now detects file changes in rom folders and prompts for updating gamelists
-- The frontend new detects external changes on gamelistxml and prompts for reload
+- Lots of improvements in Gamelist updates:
+  - No longer requires frontend reboot
+  - Initial gamelist loading automatically removes deleted games 
+  - The frontend detects file changes in rom folders and prompts for updating gamelists
+  - The frontend new detects external changes on gamelistxml and prompts for reload
+  - Updating gamelists detects added games and prompt for immediate scraping of new games ion background
 
 ### Fixes
 - Fix hidden and/or empty being shown after some user operations

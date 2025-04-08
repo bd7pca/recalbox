@@ -53,24 +53,61 @@ FileData* ScraperSeamless::ThreadPoolRunJob(FileData*& feed)
   FreeEngine(engineIndex);
 
   { LOG(LogDebug) << "[SeamlessScraping] Stop scraping of " << feed->RomPath().ToString(); }
+  // Pop & remove game whatever the scraper returned
+  mSender.Send({ feed, Stage::Completed, MetadataType::None, ScrapeSeamlessMessage::Types::GlobalCount });
 
   return feed;
 }
 
 void ScraperSeamless::ReceiveSyncMessage(const ScrapeSeamlessMessage& message)
 {
-  FileData* game = message.mGame;
-  IScraperEngineStage::Stage stage = message.mStage;
-  IScraperEngineStage* interface = Pop(game, stage == IScraperEngineStage::Stage::Completed);
-  MetadataType changes = message.mChanges;
-  if (game != nullptr && interface != nullptr)
-    interface->ScrapingStageCompleted(game, stage, changes);
+  if (message.mType == ScrapeSeamlessMessage::Types::GameProgress)
+  {
+    // Status message
+    FileData* game = message.mGame;
+    IScraperEngineStage::Stage stage = message.mStage;
+    IScraperEngineStage* interface = GetInterface(game);
+    MetadataType changes = message.mChanges;
+    if (game != nullptr && interface != nullptr)
+      interface->ScrapingStageCompleted(game, stage, changes);
+  }
+  else if (message.mType == ScrapeSeamlessMessage::Types::GlobalCount)
+  {
+    FileData* game = message.mGame;
+    INotifySeamlessScrapeResult* interface = GetYetToGoInterface(game);
+    RemoveGame(game);
+    // Count message
+    if (interface != nullptr)
+    {
+      mRunningScrapesLoker.Lock();
+      int count = (int) mRunningScrapes.size();
+      mRunningScrapesLoker.UnLock();
+      interface->ScrapeCountYetToGo(count);
+    }
+  }
+  else { LOG(LogError) << "[ScraperSeamless] Unprocessed message type: " << (int)message.mType; }
 }
 
 void ScraperSeamless::ScrapingStageCompleted(FileData* game, Stage stage, MetadataType changes)
 {
   // Send result to main thread
-  mSender.Send({ game, stage, changes });
+  mSender.Send({ game, stage, changes, ScrapeSeamlessMessage::Types::GameProgress });
+}
+
+void ScraperSeamless::Push(FileData::List& games, IScraperEngineStage* interface, INotifySeamlessScrapeResult* yetToGoInterface)
+{
+  // Scrape
+  unsigned int ticks = SDL_GetTicks();
+  Mutex::AutoLock locker(mRunningScrapesLoker);
+  for(FileData* game : games)
+    if (!mRunningScrapes.contains(game))
+    {
+      mRunningScrapes.insert(game, { ticks, interface, yetToGoInterface });
+      mPool.PushFeed(game);
+    }
+  // Reset "initial" count
+  if (yetToGoInterface != nullptr)
+    yetToGoInterface->ScrapeCountYetToGo((int)mRunningScrapes.size());
 }
 
 void ScraperSeamless::Push(FileData* game, IScraperEngineStage* interface)
@@ -85,22 +122,32 @@ void ScraperSeamless::Push(FileData* game, IScraperEngineStage* interface)
       Mutex::AutoLock locker(mRunningScrapesLoker);
       if (!mRunningScrapes.contains(game))
       {
+        mRunningScrapes.insert(game, { SDL_GetTicks(), interface, nullptr });
         mPool.PushFeed(game);
-        mRunningScrapes.insert(game, { SDL_GetTicks(), interface });
       }
     }
   }
 }
 
-IScraperEngineStage* ScraperSeamless::Pop(FileData* game, bool remove)
+IScraperEngineStage* ScraperSeamless::GetInterface(FileData* game)
 {
   Mutex::AutoLock locker(mRunningScrapesLoker);
   Information* result = mRunningScrapes.try_get(game);
-  if (result != nullptr)
-  {
-    if (remove) mRunningScrapes.erase(game);
-    return (*result).Interface;
-  }
-  { LOG(LogError) << "[SeamlessScraping] Key " << game->RomPath().ToString() << " not found in scraping map!"; }
+  if (result != nullptr) return result->Interface;
   return nullptr;
+}
+
+INotifySeamlessScrapeResult* ScraperSeamless::GetYetToGoInterface(FileData* game)
+{
+  Mutex::AutoLock locker(mRunningScrapesLoker);
+  Information* result = mRunningScrapes.try_get(game);
+  if (result != nullptr) return result->YetToGoInterface;
+  return nullptr;
+}
+
+void ScraperSeamless::RemoveGame(FileData* game)
+{
+  Mutex::AutoLock locker(mRunningScrapesLoker);
+  Information* result = mRunningScrapes.try_get(game);
+  if (result != nullptr) mRunningScrapes.erase(game);
 }

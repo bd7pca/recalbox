@@ -105,9 +105,9 @@ class ArcadeGameListView : public DetailedGameListView
      * @param items Unsorted games
      * @param database Arcade database
      * @param ascending True for an ascending sort, false for a descending sort
-     * @return Sorted items
+     * @return True if Arcade games habe been filled, false if no database matches the folder emulator
      */
-    void BuildAndSortArcadeGames(FileData::List& items, FileSorts::ComparerArcade comparer, bool ascending);
+    bool BuildAndSortArcadeGames(FileData::List& items, FileSorts::ComparerArcade comparer, bool ascending);
 
     /*!
      * @brief Add a complete sorted lists of arcade tupple to the gamelist
