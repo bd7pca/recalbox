@@ -1,4 +1,4 @@
-From f618195730ce1fff118b0aaa7228a1b3035e7d65 Mon Sep 17 00:00:00 2001
+From a7f3fc691676860a98441209964c53fc8b1aac03 Mon Sep 17 00:00:00 2001
 From: Pit64 <yrigaud@icloud.com>
 Date: Mon, 31 Mar 2025 20:05:51 +0200
 Subject: [PATCH] add hotkeys on nogui
@@ -6,11 +6,11 @@ Subject: [PATCH] add hotkeys on nogui
 ---
  Source/Core/Core/HW/GCPadEmu.cpp              |  4 ++
  Source/Core/Core/HW/GCPadEmu.h                |  1 +
- Source/Core/DolphinNoGUI/PlatformDRM.cpp      | 67 +++++++++++++++++++
- Source/Core/DolphinNoGUI/PlatformX11.cpp      | 67 +++++++++++++++++++
+ Source/Core/DolphinNoGUI/PlatformDRM.cpp      | 56 +++++++++++++++++++
+ Source/Core/DolphinNoGUI/PlatformX11.cpp      | 56 +++++++++++++++++++
  .../ControllerInterface/Pipes/Pipes.cpp       |  4 +-
  Source/Core/InputCommon/GCPadStatus.h         |  1 +
- 6 files changed, 142 insertions(+), 2 deletions(-)
+ 6 files changed, 120 insertions(+), 2 deletions(-)
 
 diff --git a/Source/Core/Core/HW/GCPadEmu.cpp b/Source/Core/Core/HW/GCPadEmu.cpp
 index 0058bc74e4..f8bb53de82 100644
@@ -54,7 +54,7 @@ index 2555ee05b1..c2230a606a 100644
    // i18n: The left trigger button (labeled L on real controllers)
    static constexpr const char* L_DIGITAL = _trans("L");
 diff --git a/Source/Core/DolphinNoGUI/PlatformDRM.cpp b/Source/Core/DolphinNoGUI/PlatformDRM.cpp
-index 3658eee8da..7d5d22d07d 100644
+index 3658eee8da..f46b571411 100644
 --- a/Source/Core/DolphinNoGUI/PlatformDRM.cpp
 +++ b/Source/Core/DolphinNoGUI/PlatformDRM.cpp
 @@ -11,6 +11,12 @@
@@ -70,7 +70,7 @@ index 3658eee8da..7d5d22d07d 100644
  #include <climits>
  #include <cstdio>
  #include <thread>
-@@ -38,9 +44,70 @@ void PlatformDRM::MainLoop()
+@@ -38,9 +44,59 @@ void PlatformDRM::MainLoop()
  {
    while (IsRunning())
    {
@@ -98,12 +98,12 @@ index 3658eee8da..7d5d22d07d 100644
 +          hotkey = 0;
 +        }
 +
-+        if( (x.button & PAD_BUTTON_Y) == PAD_BUTTON_Y) {
++        if( (x.button & PAD_BUTTON_X) == PAD_BUTTON_X) {
 +          State::Load(Core::System::GetInstance(), slot);
 +          hotkey = 0;
 +        }
 +
-+        if( (x.button & PAD_BUTTON_B) == PAD_BUTTON_B) {
++        if( (x.button & PAD_BUTTON_Y) == PAD_BUTTON_Y) {
 +          State::Save(Core::System::GetInstance(), slot);
 +          hotkey = 0;
 +        }
@@ -124,17 +124,6 @@ index 3658eee8da..7d5d22d07d 100644
 +          Core::SaveScreenShot();
 +          hotkey = 0;
 +        }
-+
-+        if( (x.button & PAD_TRIGGER_R) == PAD_TRIGGER_R) {
-+          if(stereo == 0) {
-+            Config::SetCurrent(Config::GFX_STEREO_MODE, StereoMode::SBS);
-+            stereo = 1;
-+          } else {
-+            Config::SetCurrent(Config::GFX_STEREO_MODE, StereoMode::Off);
-+            stereo = 0;
-+          }
-+          hotkey = 0;
-+        }
 +      }
 +    }
 +
@@ -142,7 +131,7 @@ index 3658eee8da..7d5d22d07d 100644
      std::this_thread::sleep_for(std::chrono::milliseconds(1));
    }
 diff --git a/Source/Core/DolphinNoGUI/PlatformX11.cpp b/Source/Core/DolphinNoGUI/PlatformX11.cpp
-index 8fed2c8c87..586f431a57 100644
+index 8fed2c8c87..5fee462784 100644
 --- a/Source/Core/DolphinNoGUI/PlatformX11.cpp
 +++ b/Source/Core/DolphinNoGUI/PlatformX11.cpp
 @@ -17,6 +17,12 @@ static constexpr auto X_None = None;
@@ -158,7 +147,7 @@ index 8fed2c8c87..586f431a57 100644
  #include <climits>
  #include <cstdio>
  #include <cstring>
-@@ -152,8 +158,69 @@ void PlatformX11::MainLoop()
+@@ -152,8 +158,58 @@ void PlatformX11::MainLoop()
  {
    while (IsRunning())
    {
@@ -186,12 +175,12 @@ index 8fed2c8c87..586f431a57 100644
 +          hotkey = 0;
 +        }
 +
-+        if ((x.button & PAD_BUTTON_Y) == PAD_BUTTON_Y) {
++        if ((x.button & PAD_BUTTON_X) == PAD_BUTTON_X) {
 +          State::Load(Core::System::GetInstance(), slot);
 +          hotkey = 0;
 +        }
 +
-+        if ((x.button & PAD_BUTTON_B) == PAD_BUTTON_B) {
++        if ((x.button & PAD_BUTTON_Y) == PAD_BUTTON_Y) {
 +          State::Save(Core::System::GetInstance(), slot);
 +          hotkey = 0;
 +        }
@@ -210,17 +199,6 @@ index 8fed2c8c87..586f431a57 100644
 +
 +        if ((x.button & PAD_TRIGGER_L) == PAD_TRIGGER_L) {
 +          Core::SaveScreenShot();
-+          hotkey = 0;
-+        }
-+
-+        if ((x.button & PAD_TRIGGER_R) == PAD_TRIGGER_R) {
-+          if (stereo == 0) {
-+            Config::SetCurrent(Config::GFX_STEREO_MODE, StereoMode::SBS);
-+            stereo = 1;
-+          } else {
-+            Config::SetCurrent(Config::GFX_STEREO_MODE, StereoMode::Off);
-+            stereo = 0;
-+          }
 +          hotkey = 0;
 +        }
 +      }
