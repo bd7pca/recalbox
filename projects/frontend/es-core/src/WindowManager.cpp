@@ -208,9 +208,9 @@ bool WindowManager::ProcessInput(const InputCompactEvent& event)
   mOSD.ProcessInput(event);
 
   mTimeSinceLastInput = 0;
-  if (peekGui() != nullptr)
+  if (Gui* gui = peekGui(); gui != nullptr)
   {
-    peekGui()->ProcessInput(event);
+    gui->ProcessInput(event);
     // Top Gui always consume events
     return true;
   }
@@ -218,6 +218,7 @@ bool WindowManager::ProcessInput(const InputCompactEvent& event)
   if (KonamiCode(event))
   {
     // Surprise!
+    RecalboxConf::Instance().SetMenuType(RecalboxConf::Menu::Default);
   }
 
   return false;
@@ -283,7 +284,7 @@ void WindowManager::Render(Transform4x4f& transform)
   // draw only bottom and top of GuiStack (if they are different)
   if (!mGuiStack.Empty())
   {
-    int stackSize = (int)mGuiStack.Count();
+    int stackSize = mGuiStack.Count();
     Gui* previous = stackSize > 1 ? mGuiStack[stackSize - 2] : nullptr;
     Gui* top = mGuiStack.Peek();
 

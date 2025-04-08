@@ -278,9 +278,10 @@ float Menu::MenuHeight() const
 
 void Menu::SetMenuSize(bool doNotAnimate)
 {
+  bool doAnimate = mAnimated && !doNotAnimate;
   setSize(MenuWidth(), MenuHeight());
   setPosition((Renderer::Instance().DisplayWidthAsFloat() - getWidth()) / 2.f,
-              mAnimated ? Renderer::Instance().DisplayHeightAsFloat()
+              doAnimate ? Renderer::Instance().DisplayHeightAsFloat()
                         : (Renderer::Instance().DisplayHeightAsFloat() - getHeight()) / 2.f);
 
   if (mAnimated && !doNotAnimate)
