@@ -1126,6 +1126,7 @@ void MainRunner::ShortcutTriggered(IKeyboardShortcut::Shortcut shortcut)
     {
       ResourceManager::getInstance()->unloadAll();
       ThemeManager::Instance().DoThemeChange(mApplicationWindow, true);
+      ResourceManager::getInstance()->reloadAll();
       break;
     }
     case Shortcut::Search:
