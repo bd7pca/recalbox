@@ -373,11 +373,12 @@ void GuiSearch::PopulateGrid(const String& search)
       mText->setValue("");
       ComponentListRow row;
       std::shared_ptr<Component> ed;
+      bool displayByFileName = RecalboxConf::Instance().GetDisplayByFileName();
       for (auto *game : mSearchResults)
       {
         row.Clear();
         String gameName(game->System().Descriptor().IconPrefix());
-        gameName.Append(game->Metadata().Name());
+        gameName.Append(displayByFileName ? game->Metadata().RomFileOnly().FilenameWithoutExtension() : game->Name());
 
         ed = std::make_shared<TextComponent>(mWindow, gameName, mMenuTheme.Text().font,
                                              mMenuTheme.Text().color,
