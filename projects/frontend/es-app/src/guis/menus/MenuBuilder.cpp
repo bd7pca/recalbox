@@ -746,7 +746,7 @@ void MenuBuilder::AddItem(const InheritableContext& context, const ItemDefinitio
     case MenuItemType::CrtSuperrezMultiplier: { AddList<String>(context, item, MenuDataProvider::GetSuperRezEntries(), mCrtConf.GetSystemCRTSuperrez(), mCrtConf.GetSystemCRTSuperrezDefault(),  defaultGrayed); break; }
     case MenuItemType::CrtForceJack: { AddSwitch(context, item, mCrtConf.GetSystemCRTForceJack(), defaultGrayed); break; }
     case MenuItemType::CrtScanline240in480: { AddList<CrtScanlines>(context, item, MenuDataProvider::GetScanlinesEntries(), mCrtConf.GetSystemCRTScanlines31kHz(), CrtScanlines::None, Board::Instance().CrtBoard().GetHorizontalFrequency() < ICrtInterface::HorizontalFrequency::KHz31); break;}
-    case MenuItemType::CrtDemo240: { AddSwitch(context, item, mCrtConf.GetSystemCRTRunDemoIn240pOn31kHz(), Board::Instance().CrtBoard().GetHorizontalFrequency() < ICrtInterface::HorizontalFrequency::KHz31); break; }
+    case MenuItemType::CrtDemoAuto240: { AddSwitch(context, item, mCrtConf.GetSystemCRTRunDemoAndAutoIn240pOn31kHz(), Board::Instance().CrtBoard().GetHorizontalFrequency() < ICrtInterface::HorizontalFrequency::KHz31); break; }
     case MenuItemType::CrtWideScreen: { AddSwitch(context, item, mCrtConf.GetSystemCRTWideScreen(), defaultGrayed); break; }
     case MenuItemType::CrtSelectSignalAtLaunch: { AddSwitch(context, item, mCrtConf.GetSystemCRTSignalSelect(), defaultGrayed); break; }
     case MenuItemType::CrtAvoidInterlaced: { AddSwitch(context, item, mCrtConf.GetSystemCRTAvoidInterlaced(), !Board::Instance().CrtBoard().HasInterlacedSupport()); break; }

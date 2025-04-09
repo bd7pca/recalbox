@@ -119,7 +119,13 @@ MainRunner::ExitState MainRunner::Run()
         if (game != nullptr && inputManager.ConfiguredControllersCount() > 0)
         {
           autoRunSystem = &(game->System());
-          gameRunner.RunGame(*game, EmulatorManager::GetGameEmulator(*game), GameLinkedData());
+          GameLinkedData data = GameLinkedData();
+          // Start game in 240p@120Hz if the option has been set
+          if (Board::Instance().CrtBoard().Has120HzSupport()
+            && Board::Instance().CrtBoard().GetHorizontalFrequency() >= ICrtInterface::HorizontalFrequency::KHz31
+            && CrtConf::Instance().GetSystemCRTRunDemoAndAutoIn240pOn31kHz())
+            data.ConfigurableCrt().ConfigureForceResolution(CrtData::CrtMode::DoubleFreq);
+          gameRunner.RunGame(*game, EmulatorManager::GetGameEmulator(*game), data);
         }
         else
           { LOG(LogInfo) << "[MainRunner] Will not boot on game as game = null or no configured controllers found"; }

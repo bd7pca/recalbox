@@ -43,7 +43,7 @@ class CrtConf: public IniFile, public StaticLifeCycleControler<CrtConf>
     DefineGetterSetterGeneric(CrtConf, SystemCRTGameRegionSelect, bool, Bool, sSystemCRTGameRegionSelect, false)
     DefineGetterSetterGeneric(CrtConf, SystemCRTGameResolutionSelect, bool, Bool, sSystemCRTGameResolutionSelect, true)
     DefineGetterSetterGeneric(CrtConf, SystemCRTSignalSelect, bool, Bool, sSystemCRTSignalSelect, false)
-    DefineGetterSetterGeneric(CrtConf, SystemCRTRunDemoIn240pOn31kHz, bool, Bool, sSystemCRTRunDemoIn240pOn31kHz, false)
+    DefineGetterSetterGeneric(CrtConf, SystemCRTRunDemoAndAutoIn240pOn31kHz, bool, Bool, sSystemCRTRunDemoAndAutoIn240pOn31kHz, false)
     DefineGetterSetterEnumGeneric(CrtConf, SystemCRTScanlines31kHz, CrtScanlines, sSystemCRTScanlines31kHz, CrtScanlines)
     DefineGetterSetterGeneric(CrtConf, SystemCRTExtended15KhzRange, bool, Bool, sSystemCRTExtended15KhzRange, false)
     DefineGetterSetterGeneric(CrtConf, SystemCRTWideScreen, bool, Bool, sSystemCRTWidescreen, false)
@@ -89,7 +89,7 @@ class CrtConf: public IniFile, public StaticLifeCycleControler<CrtConf>
     static constexpr const char* sSystemCRTSignalSelect           = "options.signalselect";
     static constexpr const char* sSystemCRTUseV2                  = "options.usev2";
     static constexpr const char* sSystemCRTSuperrez               = "options.superrez";
-    static constexpr const char* sSystemCRTRunDemoIn240pOn31kHz   = "options.31khz.demo240pOn31khz";
+    static constexpr const char* sSystemCRTRunDemoAndAutoIn240pOn31kHz   = "options.31khz.demo240pOn31khz";
     static constexpr const char* sSystemCRTScanlines31kHz         = "options.31khz.scanlines";
     static constexpr const char* sSystemCRTExtended15KhzRange     = "options.15khz.extendedrange";
     static constexpr const char* sSystemCRTWidescreen             = "options.video.widescreen";

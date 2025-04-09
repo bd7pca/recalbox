@@ -101,7 +101,7 @@
 			<item id="CrtAvoidInterlacedTateOnYokoAndHandhelds" if="hardware.crtinterlaced" caption="AVOID INTERLACED MODES FOR TATE GAMES ON YOKO AND HANDHELDS" help="Avoid interlaced mode for tate (vertical) games on yoko (horizontal) screens, and for handhelds consoles." />
 			<header caption="31 KHZ" />
 			<item id="CrtScanline240in480" caption="SCANLINES FOR 240P GAMES IN 480" help="Add scanlines when running games in 480p on 31kHz screen." grayedHelp="You're not in 31khz mode" />
-			<item id="CrtDemo240" caption="RUN DEMOS IN 240P@120" help="Run the demos in 240p resolution on you 31kHz monitor." grayedHelp="You're not in 31khz mode" />
+			<item id="CrtDemoAuto240" caption="RUN DEMOS AND AUTOBOOT GAMES IN 240P@120" help="Run the demos and autoboot games in 240p resolution on you 31kHz monitor." grayedHelp="You're not in 31khz mode" />
 			<header caption="EXPERIMENTAL" />
 			<item id="CrtReducedLantency" caption="REDUCED LATENCY (EXPERIMENTAL)" help="Configure emulators to reduce latency." />
 			<item id="CrtRunAhead" caption="RUN AHEAD (EXPERIMENTAL)" help="Use run ahead to reduce latency. Can have undesired effect on some emulators." />
@@ -121,7 +121,7 @@
 			<item id="CrtAvoidInterlacedTateOnYokoAndHandhelds" if="hardware.crtinterlaced" caption="AVOID INTERLACED MODES FOR TATE GAMES ON YOKO AND HANDHELDS" help="Avoid interlaced mode for tate (vertical) games on yoko (horizontal) screens, and for handhelds consoles." />
 			<header caption="31 KHZ" />
 			<item id="CrtScanline240in480" caption="SCANLINES FOR 240P GAMES IN 480" help="Add scanlines when running games in 480p on 31kHz screen." grayedHelp="You're not in 31khz mode" />
-			<item id="CrtDemo240" caption="RUN DEMOS IN 240P@120" help="Run the demos in 240p resolution on you 31kHz monitor." grayedHelp="You're not in 31khz mode" />
+			<item id="CrtDemoAuto240" caption="RUN DEMOS AND AUTOBOOT GAMES IN 240P@120" help="Run the demos and autoboot games in 240p resolution on you 31kHz monitor." grayedHelp="You're not in 31khz mode" />
 			<header caption="JAMMA OPTIONS" />
 			<item id="JammaSound" caption="SOUND" help="Select sound output: JACK/MONO or JACK/JST. Jack always takes priority." />
 			<item id="JammaAmpBoost" caption="MONO AMP BOOST" help="Boost mono amp power. Use only if the sound level is too low." />
@@ -161,7 +161,7 @@
 			<item id="CrtForceComposite"  caption="FORCED COMPOSITE" />
 			<header caption="31 KHZ" />
 			<item id="CrtScanline240in480" caption="SCANLINES FOR 240P GAMES IN 480" help="Add scanlines when running games in 480p on 31kHz screen." grayedHelp="You're not in 31khz mode" />
-			<item id="CrtDemo240" caption="RUN DEMOS IN 240P@120" help="Run the demos in 240p resolution on you 31kHz monitor." grayedHelp="You're not in 31khz mode" />
+			<item id="CrtDemoAuto240" caption="RUN DEMOS AND AUTOBOOT GAMES IN 240P@120" help="Run the demos and autoboot games in 240p resolution on you 31kHz monitor." grayedHelp="You're not in 31khz mode" />
 			<header caption="ADVANCED" />
 			<item id="CrtSuperrezMultiplier" caption="SUPERREZ MULTIPLIER" help="Superrez can increase image quality depending on your CRT." />
 			<header caption="EXPERIMENTAL" />

@@ -229,7 +229,7 @@ enum class MenuItemType
   CrtSuperrezMultiplier,
   CrtForceJack,
   CrtScanline240in480,
-  CrtDemo240,
+  CrtDemoAuto240,
   CrtAvoidInterlaced,
   CrtAvoidInterlacedTateOnYokoAndHandhelds,
   JammaSound,
