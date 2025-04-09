@@ -727,7 +727,7 @@ void MenuProvider::MenuSwitchChanged(const ItemSwitch& item, bool& value, int id
     case MenuItemType::CrtSelectResolutionAtLaunch: mCrtConf.SetSystemCRTGameResolutionSelect(value).Save(); break;
     case MenuItemType::CrtSelectSignalAtLaunch: mCrtConf.SetSystemCRTSignalSelect(value).Save(); break;
     case MenuItemType::CrtForceJack: mCrtConf.SetSystemCRTForceJack(value).Save(); break;
-    case MenuItemType::CrtDemo240: mCrtConf.SetSystemCRTRunDemoIn240pOn31kHz(value).Save(); break;
+    case MenuItemType::CrtDemoAuto240: mCrtConf.SetSystemCRTRunDemoAndAutoIn240pOn31kHz(value).Save(); break;
     case MenuItemType::CrtReducedLantency: mConf.SetGlobalReduceLatency(value).Save(); break;
     case MenuItemType::CrtRunAhead: mConf.SetGlobalRunAhead(value).Save(); break;
     case MenuItemType::CrtAvoidInterlaced: mCrtConf.SetSystemCRTAvoidInterlaced(value).Save(); break;
