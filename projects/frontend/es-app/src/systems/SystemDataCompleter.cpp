@@ -18,14 +18,14 @@ SystemDataCompleter::~SystemDataCompleter()
 
 bool SystemDataCompleter::CheckHashFor(FileData& game)
 {
-  if (game.IsGame())
+  if (game.IsGame() && !game.TopAncestor().ReadOnly())
     if (game.Metadata().RomCrc32() == 0) { game.CalculateHash(); return true; }
   return false;
 }
 
 bool SystemDataCompleter::CheckSupportTypeFor(FileData& game)
 {
-  if (game.IsGame())
+  if (game.IsGame() && !game.TopAncestor().ReadOnly())
     if (game.Metadata().SupportType() == SupportTypes::Unknown)
     {
       Path path(game.Metadata().Rom());
@@ -148,6 +148,7 @@ void SystemDataCompleter::Run()
   {
     // Wait until a job is queued
     mSignal.WaitSignal();
+    if (!IsRunning()) return;
 
     // Dequeue game
     mLocker.Lock();
@@ -156,6 +157,7 @@ void SystemDataCompleter::Run()
     if (game !=  nullptr)
     {
       { LOG(LogDebug) << "[SystemDataCompleter] Start completing data of " << game->Name(); }
+      if (!IsRunning()) return;
       CompleteGameData(*game);
     }
     mLocker.UnLock();
@@ -168,6 +170,7 @@ void SystemDataCompleter::Run()
     if (system !=  nullptr)
     {
       { LOG(LogDebug) << "[SystemDataCompleter] Start checking hash of " << system->FullName(); }
+      if (!IsRunning()) return;
       CompleteSystemData(*system);
     }
   }
@@ -178,6 +181,7 @@ void SystemDataCompleter::Push(FileData* game)
   mLocker.Lock();
   mFileQueue.Push(game);
   mLocker.UnLock();
+  mSignal.Fire();
 }
 
 void SystemDataCompleter::Push(SystemData* system)
@@ -188,7 +192,7 @@ void SystemDataCompleter::Push(SystemData* system)
   mSignal.Fire();
 }
 
-void SystemDataCompleter::MustQuit()
+void SystemDataCompleter::Stop()
 {
   Thread::Stop();
 }

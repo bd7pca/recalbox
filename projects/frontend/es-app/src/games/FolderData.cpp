@@ -176,7 +176,7 @@ int FolderData::PopulateRecursiveFolder(RootFolderData& root, const String& orig
         if (doppelGanger == nullptr)
         {
           FileData* newGame = new FileData(filePath, root);
-          newGame->Metadata().SetDirty();
+          //newGame->Metadata().SetDirty();
           newGame->Metadata().Validate();
           AddChild(newGame, true);
           doppelgangerWatcher[filePath.ToString()] = newGame;

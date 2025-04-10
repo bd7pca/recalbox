@@ -164,7 +164,7 @@ void SystemManager::BuildRegionData(SystemData& system)
 
       void Parse(FileData& game) override
       {
-        if (game.IsGame())
+        if (game.IsGame() && !game.TopAncestor().ReadOnly())
           if (!game.Metadata().Region().HasRegion())
           {
             if (game.System().IsTrueArcade() && !game.System().ArcadeDatabases().IsEmpty())
@@ -215,7 +215,7 @@ void SystemManager::BuildDynamicMetadata(SystemData& system)
     public:
       void Parse(FileData& game) override
       {
-        if (game.IsGame())
+        if (game.IsGame() && !game.TopAncestor().ReadOnly())
         {
           // Highest version
           Path romPath = game.RomPath();
@@ -1061,7 +1061,7 @@ SystemData* SystemManager::ThreadPoolRunJob(SystemDescriptor& systemDescriptor)
 bool SystemManager::LoadSystemConfigurations(bool portableSystem)
 {
   // Remove any existing system & save (useful to save autorun game metadata)
-  DeleteAllSystems(true);
+  DeleteAllSystems(true, false);
 
   SystemDeserializer deserializer;
   bool loaded = deserializer.LoadSystems();
@@ -1348,9 +1348,10 @@ void SystemManager::UpdateAllGameLists()
   { LOG(LogInfo) << "[System] Gamelist update time: " << String((stop-start).TotalMilliseconds()) << "ms"; }
 }
 
-void SystemManager::DeleteAllSystems(bool updateGamelists)
+void SystemManager::DeleteAllSystems(bool updateGamelists, bool stopDataCompleter)
 {
-  //mDataCompleter.MustQuit();
+  if (stopDataCompleter)
+    mDataCompleter.Stop();
 
   if (updateGamelists && !mAllSystems.Empty())
     UpdateAllGameLists();

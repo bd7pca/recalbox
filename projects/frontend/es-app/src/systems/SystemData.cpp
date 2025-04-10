@@ -301,85 +301,86 @@ void SystemData::UpdateGamelistXml()
   // We have the complete information for every game though, so we can simply remove a game
   // we already have in the system from the XML, and then add it back from its GameData information...
   for(const RootFolderData* root : mRootOfRoot.SubRoots())
-    if (!(root->ReadOnly() || root->PreInstalled()) && root->IsDirty())
-      try
-      {
-        String userDataContent;
+    if (!(root->ReadOnly() || root->PreInstalled()))
+    {
+      Path xmlPath = GetGamelistPath(*root);
+      Path userDataPath = GetGamelistUserdataPath(*root, true);
 
-        /*
-         * Get all folder & games in a flat storage
-         */
-        FileData::List fileList = root->GetAllItemsRecursively(true, FileData::Filter::None);
-        FileData::List folderList = root->GetAllFolders();
-        // Nothing to process?
-        if (fileList.Empty() && !root->HasDeletedChildren())
-          return;
-
-        /*
-         * Create gamelist
-         */
-        Path xmlReadPath = GetGamelistPath(*root);
-        XmlDocument document;
-        XmlNode gameList = document.append_child("gameList");
-
-        /*
-         * Serialize folder and game nodes
-         */
-        Path rootPath = root->RomPath();
-        bool dummy;
-        for (const FileData* folder : folderList)
+      if (root->IsDirty() || !xmlPath.Exists())
+        try
         {
-          String userData;
-          folder->Metadata().Serialize(gameList, userData, folder->RomPath(), rootPath);
-          if (!userData.empty())
-            userDataContent.Append(folder->RomPath().MakeRelative(rootPath, dummy).ToString()).Append(':').Append(userData).Append('\n');
+          String userDataContent;
+
+          /*
+           * Get all folder & games in a flat storage
+           */
+          FileData::List fileList = root->GetAllItemsRecursively(true, FileData::Filter::None);
+          FileData::List folderList = root->GetAllFolders();
+          // Nothing to process?
+          if (fileList.Empty() && !root->HasDeletedChildren())
+            return;
+
+          /*
+           * Create gamelist
+           */
+          XmlDocument document;
+          XmlNode gameList = document.append_child("gameList");
+
+          /*
+           * Serialize folder and game nodes
+           */
+          Path rootPath = root->RomPath();
+          bool dummy;
+          for (const FileData* folder: folderList)
+          {
+            String userData;
+            folder->Metadata().Serialize(gameList, userData, folder->RomPath(), rootPath);
+            if (!userData.empty()) userDataContent.Append(folder->RomPath().MakeRelative(rootPath, dummy).ToString()).Append(':').Append(userData).Append('\n');
+          }
+          for (FileData* file: fileList)
+          {
+            Path path(file->RomPath());
+            if (root->GetDeletedChildren().contains(file))
+              continue;
+            String userData;
+            file->Metadata().Serialize(gameList, userData, path, rootPath);
+            file->Metadata().UnsetDirty();
+            if (!userData.empty()) userDataContent.Append(path.MakeRelative(rootPath, dummy).ToString()).Append(':').Append(userData).Append('\n');
+          }
+
+          /*
+           * Custom thread-safe writer
+           */
+          struct XmlWriter : public pugi::xml_writer
+          {
+            String mOutput;
+
+            void write(const void* data, size_t size) override
+            { mOutput.Append((const char*) data, (int) size); }
+          } Writer;
+
+          /*
+           * Write the list.
+           * At this point, we're sure at least one node has been updated (or added and updated).
+           */
+          (void) xmlPath.Directory().CreatePath();
+          document.save(Writer);
+
+          // Pause file watching before writing to being fooled by our own writes
+          mFileWatcher.Pause();
+
+          // Save
+          if (!root->PreInstalled()) (void)SecuredFile::SaveSecuredFile(xmlPath, Writer.mOutput, String(FullName()).Append(" gamelist"), true, this);
+          if (!userDataContent.empty()) (void)SecuredFile::SaveSecuredFile(userDataPath, userDataContent, String(FullName()).Append(" gamelist user data"), true, nullptr);
+
+          // Re-enable file watching
+          mFileWatcher.Resume();
         }
-        for (FileData* file : fileList)
+        catch (std::exception& e)
         {
-          Path path(file->RomPath());
-          if (root->GetDeletedChildren().contains(file))
-            continue;
-          String userData;
-          file->Metadata().Serialize(gameList, userData, path, rootPath);
-          file->Metadata().UnsetDirty();
-          if (!userData.empty())
-            userDataContent.Append(path.MakeRelative(rootPath, dummy).ToString()).Append(':').Append(userData).Append('\n');
+          { LOG(LogError) << "[Gamelist] Something went wrong while saving " << FullName() << " : " << e.what(); }
         }
-
-        /*
-         * Custom thread-safe writer
-         */
-        struct XmlWriter : public pugi::xml_writer
-        {
-          String mOutput;
-          void write(const void* data, size_t size) override { mOutput.Append((const char*)data, (int)size); }
-        }
-        Writer;
-
-        /*
-         * Write the list.
-         * At this point, we're sure at least one node has been updated (or added and updated).
-         */
-        Path xmlWritePath(GetGamelistPath(*root));
-        (void) xmlWritePath.Directory().CreatePath();
-        document.save(Writer);
-
-        // Pause file watching before writing to being fooled by our own writes
-        mFileWatcher.Pause();
-
-        // Save
-        if (!root->PreInstalled())
-          (void)SecuredFile::SaveSecuredFile(xmlWritePath, Writer.mOutput, String(FullName()).Append(" gamelist"), true, this);
-        if (!userDataContent.empty())
-          (void)SecuredFile::SaveSecuredFile(GetGamelistUserdataPath(*root, true), userDataContent, String(FullName()).Append(" gamelist user data"), true, nullptr);
-
-        // Re-enable file watching
-        mFileWatcher.Resume();
-      }
-      catch (std::exception& e)
-      {
-        { LOG(LogError) << "[Gamelist] Something went wrong while saving " << FullName() << " : " << e.what(); }
-      }
+    }
 }
 
 bool SystemData::IsAutoScrapable() const

@@ -245,7 +245,7 @@ MainRunner::ExitState MainRunner::Run()
     audioManager.StopAll();
     mNotificationManager.Notify(Notification::Stop, String(mRunCount));
     window.GoToQuitScreen();
-    systemManager.DeleteAllSystems(DoWeHaveToUpdateGamelist(exitState));
+    systemManager.DeleteAllSystems(DoWeHaveToUpdateGamelist(exitState), true);
     WindowManager::Finalize();
     mApplicationWindow = nullptr;
 
