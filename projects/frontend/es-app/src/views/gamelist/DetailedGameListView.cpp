@@ -1577,32 +1577,6 @@ HeaderData* DetailedGameListView::NeedHeader(FileData* previous, FileData* next,
       }
       break;
     }
-    case FileSorts::Sorts::AliasAscending:
-    case FileSorts::Sorts::AliasDescending:
-    {
-
-      if (hasTopFavorites)
-      {
-        // Leavinf favorite area
-        if (previous != nullptr && previous->Metadata().Favorite() && !next->Metadata().Favorite())
-          return GetHeader(_("In alphabetical order"));
-          // List has favorites but not at top
-        if (previous == nullptr)
-          return GetHeader(_("In alphabetical order"));
-      }
-
-      String prevString = previous != nullptr ? previous->Metadata().AliasOrName(previous->GetWantedAliasRegion()).Trim().ToLowerCase() : "\t";
-      String nextString = next->Metadata().AliasOrName(next->GetWantedAliasRegion()).Trim().ToLowerCase();
-
-      if (prevString != nextString && mGamesByAlias[next->Metadata().AliasOrName(next->GetWantedAliasRegion())].Count() > 1)
-      {
-        String alias(next->Metadata().AliasOrName(next->GetWantedAliasRegion()));
-        if (alias.empty()) alias = _("Unknown alias");
-
-        return GetAliasHeader(alias);
-      }
-      break;
-    }
     case FileSorts::Sorts::PublisherAscending:
     case FileSorts::Sorts::PublisherDescending:
     {

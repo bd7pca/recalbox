@@ -10,7 +10,7 @@
 #include "utils/hash/Crc32.h"
 
 ThemeHospitalDownloader::ThemeHospitalDownloader(SystemData& themehospital, IGuiDownloaderUpdater& updater)
-  : BaseSystemDownloader(updater)
+  : BaseSystemDownloader(themehospital, updater)
   , mSender(*this)
   , mSystem(themehospital)
   , mTotalSize(0)
@@ -101,7 +101,7 @@ void ThemeHospitalDownloader::DownloadAndInstall()
     if (mStopAsap) return;
     String ignoreList(',');
     ignoreList.Append(mSystem.Descriptor().IgnoredFiles()).Append(',');
-    targetRoot->PopulateRecursiveFolder(*targetRoot, mSystem.Descriptor().Extension().ToLowerCase(), ignoreList, doppleGanger);
+    targetRoot->PopulateRecursiveFolder(*targetRoot, mSystem.Descriptor().Extension().ToLowerCase(), ignoreList, doppleGanger, nullptr);
 
     for (const XmlNode fileNode: games.children())
     {

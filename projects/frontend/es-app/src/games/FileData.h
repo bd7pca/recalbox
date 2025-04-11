@@ -90,7 +90,6 @@ class FileData
     MetadataDescriptor mMetadata;
 
     //! Get properties from the given path
-    static InternalProperties BuildProperties(const Path& path);
     bool mHasOtherVersions = false;
     String mWantedAliasRegion = "ss";
 

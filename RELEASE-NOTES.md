@@ -4,6 +4,26 @@ This file will be processed and will be distributed with Recalbox Releases.
 The text, located between the first `## Version XXX` and the second one, will appear
 as release notes for end user on a Recalbox upgrade.
 
+## Version 10.0-alpha-21
+
+- Ajout des icônes manquantes dans les ports
+- Les combinaisons avec Hotkey fonctionnent correctement sur Dolphin
+- Rebump de lr-dosbox-pure pour corriger une boucle infinie sous certaines conditions
+- Ajout du support de RetroAchievements depuis l'interface
+- Correction de l'affichage des folders / header (affichage 0 jeux dans l'Alpha 20 + pas d'image)
+- Correction du freeze quand on entrait dans certains répertoires
+- Correction d'un problème mémoire avec certains svg minifiés
+- Le scraper qui se déclenche après un refresh de liste dynamique d'affiche maintenant dans une mini popup à droite (comme le scraper normal en mode background)
+- Le scraper après un refresh dynamique est réentrant: les jeux s'ajoute à la suite de ceux en cours de scraping - le scraper ne freeze plus
+- Correction de la sauvegarde systématique de toutes, ou quasiment toutes les listes de jeux en sortie d'ES
+- Correction d'un problème lié à la metadata "rotation" en provenance des databases arcade (flat dats)
+- Correction d'un problème d'arrêt d'ES
+- Désormais, toutes les taches de fond peuvent travailler sur les jeux en simultané sans se marcher sur les pieds ou provoquer des plantages (c'est peut-être un détail pour vous, mais pour moi ça veut dire beaucoup 🎶 )
+- Quand on entre dans le menu réseau, le test de connection affiche "TESTING CONNECTION..." jusqu'à ce qu'il ait un résultat positif ou négatif
+- Fix définitif du freeze de la recherche (Thanks @gugue) et reproductibilité des résultats sur une même recherche (c'était pas le cas avant, problème relevé par GohanSenior)
+- Fix de certains icones de la décorations "Support Type"
+- Reduction de la taille de l'image aprés bump des firmwares linux
+
 ## Version 10.0-alpha-15
 - Add libretro-b2 for BBC Micro system
 - Add libretro-dice for machines without any type of CPU
