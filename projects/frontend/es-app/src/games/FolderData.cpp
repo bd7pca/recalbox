@@ -667,9 +667,10 @@ int FolderData::countItems(Filter includes, Filter excludes, bool includefolders
       folder->Lock();
       while((folder->ChildrenCount() == 1) && folder->FirstChild()->IsFolder())
       {
-        folder->Lock();
-        folder = CastFolder(folder->FirstChild());
+        FolderData* nextFolder = CastFolder(folder->FirstChild());
         folder->Unlock();
+        folder = nextFolder;
+        folder->Lock();
       }
       if (folder->ChildrenCount() == 1)
       {
