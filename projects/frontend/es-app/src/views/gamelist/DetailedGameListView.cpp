@@ -388,6 +388,7 @@ void DetailedGameListView::DoUpdateGameInformation(bool update)
   else
   {
     const bool isFolder = file->IsFolder();
+    const bool isHeader = file->IsHeader();
     const bool hasImage = !file->Metadata().Image().IsEmpty();
 
     if (hasImage && isFolder)
@@ -401,13 +402,23 @@ void DetailedGameListView::DoUpdateGameInformation(bool update)
     }
     else
     {
-       if (isFolder)
+       if (isHeader)
        {
          setRegions(nullptr); // No region for folders
          MoveToFadeIn(getFolderComponents());
          MoveToFadeOut(getGameComponents());
 
-         if (file != mLastCursorItem) ViewController::Instance().FetchSlowDataFor(file);
+         if (file != mLastCursorItem)
+           SetHeaderInfo(file, getHeaderGames(file->Name()));
+       }
+       else if (isFolder)
+       {
+         setRegions(nullptr); // No region for folders
+         MoveToFadeIn(getFolderComponents());
+         MoveToFadeOut(getGameComponents());
+
+         if (file != mLastCursorItem)
+           ViewController::Instance().FetchSlowDataFor(file);
        }
        else
        {
@@ -500,29 +511,24 @@ void DetailedGameListView::SetFolderInfo(FolderData* folder, int count, const Fo
     mFolderContent[i]->setImage(path[i]);
 }
 
-void DetailedGameListView::SetHeaderInfo(FileData* header, FileData::List games)
+void DetailedGameListView::SetHeaderInfo(FileData* header, const FileData::List& games)
 {
   String gameCount(_N("%i GAME AVAILABLE", "%i GAMES AVAILABLE", games.Count()));
   gameCount.Replace("%i", String(games.Count()));
   mFolderName.setText(header->Name() + " - " + gameCount);
 
-  // remove duplicate imag
-  HashSet<Path> images;
-  for (auto& game : games) {
-    if (!game->Metadata().Image().IsEmpty())
-      images.insert(game->ThumbnailOrImagePath());
-  }
-
-  for (int i = sFoldersMaxGameImageCount; --i >= 0;)
-    mFolderContent[i]->setImage(nullptr);
-
   int i = 0;
-  for (auto& path : images) {
-    if (i == sFoldersMaxGameImageCount)
-      return;
-    mFolderContent[i]->setImage(path);
-    i++;
-  }
+  HashSet<Path> dups;
+  for (const FileData* game : games)
+    if (Path p(game->ThumbnailOrImagePath()); !p.IsEmpty() && !dups.contains(p))
+    {
+      dups.insert(p);
+      mFolderContent[i]->setImage(p);
+      if (++i == sFoldersMaxGameImageCount) break;
+    }
+
+  while(i < sFoldersMaxGameImageCount)
+    mFolderContent[i++]->setImage(nullptr);
 }
 
 void DetailedGameListView::SetImageFading(FileData* game, bool videoStillRunning)

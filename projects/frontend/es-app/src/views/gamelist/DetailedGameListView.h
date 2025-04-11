@@ -377,7 +377,7 @@ class DetailedGameListView : public ISimpleGameListView
      */
     void SetFolderInfo(FolderData* folder, int count, const FolderImagesPath& path);
 
-    void SetHeaderInfo(FileData* header, FileData::List games);
+    void SetHeaderInfo(FileData* header, const FileData::List& games);
 
     /*!
      * @brief Check if the game has P2k
