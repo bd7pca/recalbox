@@ -94,6 +94,7 @@ static struct sconfig {
   int desktop_res;
   bool widescreen;
   bool avoid_interlaced;
+  bool force_composite;
 } config;
 
 enum ModeIds {
@@ -500,6 +501,10 @@ static int dpidac_load_config(const char *configfile) {
                   gpiod_set_value_cansleep(config.gpioOutWideScreen.gpio, config.widescreen);
                 }
             }
+            if (strcmp(optionname, "options.dual2.forcecomposite") == 0 && (optionvalue == 1) != config.force_composite) {
+                printk(KERN_INFO "[RECALBOXRGBDUAL]: V2 screen: setting force_composite to %d\n", optionvalue);
+                config.force_composite = optionvalue == 1;
+            }
           }
           /*for(modeId = 0; modeId < ModeCount; modeId++){
             sprintf(optionbuffer, "mode.offset.%s.verticaloffset", ModeNames[modeId]);
@@ -740,6 +745,7 @@ static int dpidac_probe(struct platform_device *pdev) {
   config.desktop_res = 0;
   config.screentype = Auto;
   config.widescreen = false;
+  config.force_composite = false;
 
   config.avoid_interlaced = false;
 
@@ -966,7 +972,11 @@ static int dpidac_probe(struct platform_device *pdev) {
       config.gpioInComposite.gpio_state = gpiod_get_value_cansleep(config.gpioInComposite.gpio);
       gpiod_export(config.gpioInComposite.gpio, false);
       gpiod_export_link(&pdev->dev, "dipswitch-composite", config.gpioInComposite.gpio);
-      if(config.gpioInComposite.gpio_state == 0){
+      if(config.gpioInComposite.gpio_state == 0 || config.force_composite){
+        if (config.force_composite) {
+          // Set the IN gpio to low to make composite system wide
+          gpiod_direction_output(config.gpioInComposite.gpio, 0);
+        }
         printk(KERN_INFO "[RECALBOXRGBDUAL]: V2 - Forcing gpioOutComposite, disabling RGB.");
         gpiod_set_value_cansleep(config.gpioOutComposite.gpio, 1);
         gpiod_set_value_cansleep(config.gpioOutRGBBlanking.gpio, 1);

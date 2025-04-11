@@ -731,6 +731,7 @@ void MenuProvider::MenuSwitchChanged(const ItemSwitch& item, bool& value, int id
     case MenuItemType::CrtReducedLantency: mConf.SetGlobalReduceLatency(value).Save(); break;
     case MenuItemType::CrtRunAhead: mConf.SetGlobalRunAhead(value).Save(); break;
     case MenuItemType::CrtAvoidInterlaced: mCrtConf.SetSystemCRTAvoidInterlaced(value).Save(); break;
+    case MenuItemType::CrtForceComposite: mCrtConf.SetSystemCRTForceComposite(value).Save(); break;
     case MenuItemType::CrtAvoidInterlacedTateOnYokoAndHandhelds: mCrtConf.SetSystemCRTAvoidInterlacedOnTateOnYokoAndHandhelds(value).Save(); break;
     case MenuItemType::SetGameToBootOn:
     {
@@ -828,6 +829,7 @@ void MenuProvider::MenuSingleChanged(ItemSelectorBase<String>& item, int id, int
     case MenuItemType::PerSystemShaders: { assert(item.Context().HasSystem() && "No system context"); mConf.SetSystemShaders(*item.Context().System(), value).Save(); break; }
     case MenuItemType::CrtMenuResolution: { mCrtConf.SetSystemCRTResolution(value).Save(); break; }
     case MenuItemType::CrtSuperrezMultiplier: { mCrtConf.SetSystemCRTSuperrez(value).Save(); break; }
+    case MenuItemType::CrtCompositeStandard: { mCrtConf.SetSystemCRTCompositeStandard(value).Save(); break; }
     case MenuItemType::JammaSound: mCrtConf.SetSystemCRTJammaAmpDisable(value == "1").Save(); break;
     case MenuItemType::JammaAmpBoost: mCrtConf.SetSystemCRTJammaMonoAmpBoost(value).Save(); break;
     case MenuItemType::JammaPanelType: mCrtConf.SetSystemCRTJammaPanelButtons(value).Save(); break;
