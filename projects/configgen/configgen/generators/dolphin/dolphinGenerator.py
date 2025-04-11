@@ -12,6 +12,7 @@ class DolphinGenerator(Generator):
 
     iniFile = recalboxFiles.CONF + '/dolphin-emu/Dolphin.ini'
     gfxFile = recalboxFiles.CONF + '/dolphin-emu/GFX.ini'
+    retroAchievementsFile = recalboxFiles.CONF + '/dolphin-emu/RetroAchievements.ini'
     sysconfFile = recalboxFiles.SAVES + '/dolphin-emu/Wii/shared2/sys/SYSCONF'
 
     # Game Ratio
@@ -102,6 +103,8 @@ class DolphinGenerator(Generator):
     ## Setting on GFX.ini
     SECTION_SETTINGS = "Settings"
     SECTION_HARDWARE = "Hardware"
+    ## Setting in Retroachievements.ini
+    SECTION_ACHIEVEMENTS = "Achievements"
 
     # Get keyboard layout
     @staticmethod
@@ -300,6 +303,25 @@ class DolphinGenerator(Generator):
         # Save configuration
         gfxSettings.saveFile()
 
+    def retroAchievementsConfiguration(self, system: Emulator, demo: bool):
+        # Not compatible for Wii, Retroachievements should be enabled and not running from a demo
+        hasRAEnabled = system.Retroachievements and system.Name == "gamecube" and not demo
+
+        from configgen.settings.iniSettings import IniSettings
+        retroAchievementsSettings = IniSettings(DolphinGenerator.retroAchievementsFile, True)
+        retroAchievementsSettings.loadFile(True) \
+                                 .defineBool('True', 'False')
+
+        retroAchievementsSettings.setBool(self.SECTION_ACHIEVEMENTS, "Enabled", hasRAEnabled)
+        retroAchievementsSettings.setBool(self.SECTION_ACHIEVEMENTS, "HardcoreEnabled", False)
+        retroAchievementsSettings.setString(self.SECTION_ACHIEVEMENTS, "Username", system.RetroachievementsUsername)
+        retroAchievementsSettings.setBool(self.SECTION_ACHIEVEMENTS, "ProgressEnabled", True)
+
+        if hasRAEnabled and system.RetroachievementsHardcore:
+            retroAchievementsSettings.setBool(self.SECTION_ACHIEVEMENTS, "HardcoreEnabled", True)
+
+        retroAchievementsSettings.saveFile()
+
     def generate(self, system: Emulator, playersControllers: ControllerPerPlayer, recalboxOptions: keyValueSettings, args) -> Command:
         if not system.HasConfigFile:
             # Controllers
@@ -308,6 +330,7 @@ class DolphinGenerator(Generator):
 
             self.mainConfiguration(system, args)
             self.gfxConfiguration(system)
+            self.retroAchievementsConfiguration(system, args.demo)
 
         # Use Vulkan if available or use OpenGL
         if Vulkan.vulkanAvailable():
