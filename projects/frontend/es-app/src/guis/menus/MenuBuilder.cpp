@@ -722,24 +722,26 @@ void MenuBuilder::AddItem(const InheritableContext& context, const ItemDefinitio
       else AddText(context, item, ICrtInterface::HorizontalFrequencyToHumanReadable(Board::Instance().CrtBoard().GetHorizontalFrequency()));
       break;
     }
-    case MenuItemType::CrtForce50hz:
+    case MenuItemType::CrtForced50hzDip:
     {
         String result(Board::Instance().CrtBoard().MustForce50Hz() ? _("ON") : _("OFF"));
         if (Board::Instance().CrtBoard().HasForced50hzSupport()) AddText(context, item, result);
         break;
     }
-    case MenuItemType::CrtForce31kHz:
+    case MenuItemType::CrtForced31kHzDip:
     {
       String result(Board::Instance().CrtBoard().MustForce31kHz() ? _("ON") : _("OFF"));
       if (Board::Instance().CrtBoard().HasForced31khzSupport()) AddText(context, item, result);
       break;
     }
-    case MenuItemType::CrtForceComposite:
+    case MenuItemType::CrtForcedCompositeDip:
     {
       String result(Board::Instance().CrtBoard().MustForceComposite() ? _("ON") : _("OFF"));
       if (Board::Instance().CrtBoard().HasForcedCompositeSupport()) AddText(context, item, result);
       break;
     }
+    case MenuItemType::CrtForceComposite: { AddSwitch(context, item, mCrtConf.GetSystemCRTForceComposite(), defaultGrayed); break; }
+    case MenuItemType::CrtCompositeStandard: { AddList<String>(context, item, { { "NTSC", "0" }, { "NTSC 4.43", "1" }, { "NTSC-J", "2" }, { "PAL", "3" } }, mCrtConf.GetSystemCRTCompositeStandard(), mCrtConf.GetSystemCRTCompositeStandardDefault(),  defaultGrayed); break; }
     case MenuItemType::CrtHDMIPriority: { AddSwitch(context, item, mCrtConf.GetSystemCRTForceHDMI(), defaultGrayed); break; }
     case MenuItemType::CrtSelectRefreshAtLaunch: { AddSwitch(context, item, mCrtConf.GetSystemCRTGameRegionSelect(), defaultGrayed); break; }
     case MenuItemType::CrtSelectResolutionAtLaunch: { AddSwitch(context, item, mCrtConf.GetSystemCRTGameResolutionSelect(), defaultGrayed); break; }

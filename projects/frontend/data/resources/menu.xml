@@ -91,7 +91,6 @@
 		<menu id="Crt" icon="RRGBD" caption="RECALBOX RGB DUAL SETTINGS" if="!menu.bartop and hardware.rrgbd" help="Recalbox RGB Dual options and configuration.">
 			<item id="CrtMenuResolution" caption="MENU RESOLUTION" help="Select Recalbox's interface resolution. 480i is recommended for better details." />
 			<item id="CrtScreenType" caption="SCREEN TYPE" help="Select the type of your screen. If you don't know what you are doing, do not change this value." />
-			<item id="CrtForce50hz" caption="FORCE 50HZ" />
 			<item id="CrtHDMIPriority" caption="PRIORITY TO HDMI" help="When a HDMI cable is connected, use HDMI output in priority." />
 			<item id="CrtSelectRefreshAtLaunch" caption="SELECT GAME REFRESH RATE AT LAUNCH" help="Let you choice between 50Hz and 60Hz at launch, for compatible systems." />
 			<item id="CrtSelectResolutionAtLaunch" caption="SELECT GAME RESOLUTION AT LAUNCH" help="Let you choice between 240p, 480i, or 480p at launch, for compatible systems." />
@@ -113,7 +112,6 @@
 		<menu id="RGBJAMMA" icon="RRGBD" caption="RECALBOX RGB JAMMA SETTINGS" if="!menu.bartop and hardware.rrgbj" help="Recalbox RGB Jamma options and configuration.">
 			<item id="CrtMenuResolution" caption="MENU RESOLUTION" help="Select Recalbox's interface resolution. 480i is recommended for better details." />
 			<item id="CrtScreenType" caption="SCREEN TYPE" help="Select the type of your screen. If you don't know what you are doing, do not change this value." />
-			<item id="CrtForce50hz"  caption="FORCE 50HZ" />
 			<item id="CrtHDMIPriority" caption="PRIORITY TO HDMI" help="When a HDMI cable is connected, use HDMI output in priority." />
 			<item id="CrtSelectResolutionAtLaunch" caption="SELECT GAME RESOLUTION AT LAUNCH" help="Let you choice between 240p, 480i, or 480p at launch, for compatible systems." />
 			<item id="CrtSuperrezMultiplier" caption="SUPERREZ MULTIPLIER" help="Superrez can increase image quality depending on your CRT." />
@@ -148,6 +146,8 @@
 		<menu id="RGBDual2" icon="RRGBD" caption="RECALBOX RGB DUAL 2 SETTINGS" if="hardware.rrgbd2 and !menu.bartop" help="Recalbox RGB Dual 2 options and configuration.">
 			<item id="CrtMenuResolution" relaunch="true" caption="MENU RESOLUTION" help="Select Recalbox's interface resolution." />
 			<item id="CrtScreenType" reboot="true" caption="SCREEN TYPE" help="Select the type of your screen. If you don't know what you are doing, do not change this value." />
+			<item id="CrtForceComposite" reboot="true" caption="FORCE COMPOSITE" help="Force composite output (On SCART, RCA and JACK)." />
+			<item id="CrtCompositeStandard" reboot="true" caption="COMPOSITE SIGNAL STANDARD" help="When using composite, selects the composite signal standard for your region." />
 			<item id="CrtWideScreen" relaunch="true" caption="16/9 CRT TV" help="Check if you have 16/9 CRT TV." />
 			<item id="CrtHDMIPriority" caption="PRIORITY TO HDMI" help="When a HDMI cable is connected, use HDMI output in priority." />
 			<item id="CrtSelectSignalAtLaunch" caption="SELECT SIGNAL (RGB/COMPOSITE) AT LAUNCH" help="Let you choice between RGB Signal and composite signal at launch, for compatible systems." />
@@ -156,9 +156,9 @@
 			<item id="CrtAvoidInterlaced" caption="AVOID INTERLACED MODES" help="Avoid interlaced mode for all games." />
 			<item id="CrtAvoidInterlacedTateOnYokoAndHandhelds" if="hardware.crtinterlaced" caption="AVOID INTERLACED MODES FOR TATE GAMES ON YOKO AND HANDHELDS" help="Avoid interlaced mode for tate (vertical) games on yoko (horizontal) screens, and for handhelds consoles." />
 			<header caption="DIP SWITCHES"/>
-			<item id="CrtForce50hz"  caption="FORCED 50HZ" />
-			<item id="CrtForce31kHz"  caption="FORCED 31kHz" />
-			<item id="CrtForceComposite"  caption="FORCED COMPOSITE" />
+			<item id="CrtForced50hzDip"  caption="FORCED 50HZ DIP SWITCH" />
+			<item id="CrtForced31kHzDip"  caption="FORCED 31kHz DIP SWITCH" />
+			<item id="CrtForcedCompositeDip"  caption="FORCED COMPOSITE DIP SWITCH" />
 			<header caption="31 KHZ" />
 			<item id="CrtScanline240in480" caption="SCANLINES FOR 240P GAMES IN 480" help="Add scanlines when running games in 480p on 31kHz screen." grayedHelp="You're not in 31khz mode" />
 			<item id="CrtDemoAuto240" caption="RUN DEMOS AND AUTOBOOT GAMES IN 240P@120" help="Run the demos and autoboot games in 240p resolution on you 31kHz monitor." grayedHelp="You're not in 31khz mode" />

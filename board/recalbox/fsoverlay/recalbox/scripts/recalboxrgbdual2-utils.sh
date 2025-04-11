@@ -5,7 +5,11 @@ function switchToVec {
     dtoverlay -r recalboxrgbdual2-video
     echo 1 >  /sys/devices/platform/recalboxrgbdual2/rgbd2-rgblanking/value
     echo 1 >  /sys/devices/platform/recalboxrgbdual2/rgbd2-composite/value
-    dtoverlay recalboxrgbdual2-video vec
+    compositestd="0"
+    if grep -q "options.dual2.compositestandard = ." /boot/crt/recalbox-crt-options.cfg; then
+      compositestd=$(grep "options.dual2.compositestandard = ." /boot/crt/recalbox-crt-options.cfg | sed 's/\(.*\)\(.\)/\2/')
+    fi
+    dtoverlay recalboxrgbdual2-video vec tv_mode="${compositestd}"
     mpv --vo=drm --drm-mode=help
   fi
 }
