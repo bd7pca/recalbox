@@ -2,7 +2,7 @@
 
 #include <mutex>
 #include "platform_gl.h"
-#include <nanosvg/nanosvg.h>
+//#include <nanosvg/nanosvg.h>
 #include <utils/os/fs/Path.h>
 
 class TextureResource;
