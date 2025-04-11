@@ -6,7 +6,7 @@
     fragment@0 {
         target = <&gpio>;
         __overlay__ {
-            control_gpio: control_gpio_conf {
+            rp1_gpio: rp1_gpio_conf {
                 brcm,pins = <11 10>; // 11 = #RGB_BLANKING, 10 = DAC_ENABLE
                 brcm,function = <1>; // OUT
                 brcm,pull = <0>;
@@ -27,9 +27,9 @@
                 // Remove for proto 2
                 avoid_interlaced = <1>;
 
-                control-gpios = <&gpio 11 0>,<&gpio 10 0>;
+                rp1-gpios = <&gpio 11 0>,<&gpio 10 0>;
                 pca-gpios = <&pca 5 0>,<&pca 6 0>,<&pca 2 0>,<&pca 3 0>,<&pca 4 0>,<&pca 14 0>;
-                pinctrl-0 = <&control_gpio>;
+                pinctrl-0 = <&rp1_gpio>;
                 pinctrl-names = "default";
 
                 ports {
