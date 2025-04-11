@@ -8,7 +8,7 @@
     fragment@0 {
         target = <&gpio>;
         __overlay__ {
-            control_gpio: control_gpio_conf {
+            rp1_gpio: rp1_gpio_conf {
                 brcm,pins = <0 26>; // 0 = AUDIO_ENABLE, 26 = GPIO-SCART-12V (widescreen)
                 brcm,function = <1 1>; // OUT
                 brcm,pull = <0 0>;
@@ -25,14 +25,14 @@
                 #size-cells = <0>;
 
                 vc4-vga666-mode = <6>;
-                recalbox-rgb-dual-2-proto3 = <1>;
+                recalbox-rgb-dual-2 = <3>;
 
                 // RPI GPIOS  = audio_enable, 26 = GPIO-SCART-12V
                 control-gpios = <&gpio 0 0>, <&gpio 26 1>;
 
                 // TCA GPIOS = filter_bypass, force_50Hz, force_31kHz, force_comp, scart_comp,  rgb_disable, dac_enable,  scart_enable, csync_rpi5
                 pca-gpios    = <&pca 1 0>,    <&pca 2 0>, <&pca 3 0>,  <&pca 4 0>,  <&pca 6 0>, <&pca 12 0>, <&pca 13 0>, <&pca 14 1>,  <&pca 15 0>;
-                pinctrl-0 = <&control_gpio>;
+                pinctrl-0 = <&rp1_gpio>;
                 pinctrl-names = "default";
 
                 ports {
