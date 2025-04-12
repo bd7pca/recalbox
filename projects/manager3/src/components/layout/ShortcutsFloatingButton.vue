@@ -3,6 +3,7 @@
 -->
 <template>
   <q-fab
+    ref="menu"
     color="white"
     direction="up"
     flat
@@ -10,8 +11,6 @@
     id="help-button"
     square
     vertical-actions-align="right"
-    @update:model-value="update"
-    :model-value="model"
     style="margin-right: 1em;"
   >
     <q-fab-action
@@ -59,8 +58,9 @@
 </template>
 
 <script lang="ts" setup>
-import { openURL } from 'quasar';
-import { toRefs } from 'vue';
+import { onClickOutside } from '@vueuse/core';
+import { openURL, QFab } from 'quasar';
+import { ref } from 'vue';
 import { URL } from 'stores/types/misc';
 
 const urls: URL = {
@@ -70,18 +70,14 @@ const urls: URL = {
   gitlab: process.env.GITLAB_URL,
   patreon: process.env.PATREON_URL,
 };
-const emit = defineEmits(['toggle']);
 
-const props = defineProps({
-  model: { type: Boolean, required: true },
+const menu = ref<InstanceType<typeof QFab> | null>(null);
+
+onClickOutside(menu, () => {
+  if (menu.value) {
+    menu.value.hide();
+  }
 });
-
-const { model } = toRefs(props);
-
-function update(value: boolean) {
-  emit('toggle', { label: 'shortcutsButton', value });
-}
-
 </script>
 
 <style lang="sass">

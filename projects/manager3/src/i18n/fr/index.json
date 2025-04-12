@@ -1133,7 +1133,7 @@
         "title": "OSD",
         "enabled": {
           "label": "Toujours afficher l'OSD de la manette",
-          "help": "Cette option vous permet de définir si vous souhaitez afficher les représentation des manettes en haut à gauche de votre écran."
+          "help": "Cette option vous permet de définir si vous souhaitez afficher les représentations des manettes en haut à gauche de votre écran."
         },
         "type": {
           "label": "Type de manette OSD",

@@ -3,6 +3,7 @@
 -->
 <template>
   <q-fab
+    ref="menu"
     color="white"
     direction="up"
     flat
@@ -10,8 +11,6 @@
     id="help-button"
     square
     vertical-actions-align="right"
-    @update:model-value="update"
-    :model-value="model"
     :offset="[18, 18]"
   >
     <q-fab-action
@@ -23,7 +22,7 @@
       square
     />
     <q-fab-action
-      @click="() => open = true"
+      @click="() => openVersions = true"
       color="secondary"
       icon="mdi-source-branch"
       label="Versions"
@@ -66,7 +65,7 @@
   <q-dialog
     transition-hide="slide-down"
     transition-show="slide-up"
-    v-model="open"
+    v-model="openVersions"
     class="versions-dialog"
   >
     <q-card
@@ -81,7 +80,9 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, toRefs } from 'vue';
+import { onClickOutside } from '@vueuse/core';
+import { QFab } from 'quasar';
+import { ref } from 'vue';
 import VersionsList from 'components/layout/VersionsList.vue';
 import { useVersionsStore } from 'stores/common/versions';
 import { useServerStore } from 'stores/server';
@@ -91,18 +92,14 @@ const { t } = useI18n({ useScope: 'global' });
 
 useVersionsStore().fetch();
 
-const props = defineProps({
-  model: { type: Boolean, required: true },
+const openVersions = ref(false);
+const menu = ref<InstanceType<typeof QFab> | null>(null);
+
+onClickOutside(menu, () => {
+  if (menu.value) {
+    menu.value.hide();
+  }
 });
-
-const { model } = toRefs(props);
-
-const open = ref<boolean>(false);
-const emit = defineEmits(['toggle']);
-
-function update(value: boolean) {
-  emit('toggle', { label: 'helpButton', value });
-}
 </script>
 
 <style lang="sass">

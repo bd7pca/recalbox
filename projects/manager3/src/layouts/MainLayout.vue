@@ -9,8 +9,8 @@
         <q-toolbar-title />
         <MobileScreenshotButton />
         <!-- <MobileVirtualDevicesButton /> -->
-        <MobileShortcutsButton :model="shortcutsButtonOpeningStatus" @toggle="toggle" />
-        <MobileHelpButton :model="helpButtonOpeningStatus" @toggle="toggle" />
+        <MobileShortcutsButton />
+        <MobileHelpButton />
       </q-toolbar>
     </q-header>
 
@@ -47,8 +47,8 @@
         <div class="help-menu-container">
           <ScreenshotFloatingButton />
           <!-- <VirtualDevicesFloatingButton /> -->
-          <ShortcutsFloatingButton :model="shortcutsButtonOpeningStatus" @toggle="toggle" />
-          <HelpFloatingButton :model="helpButtonOpeningStatus" @toggle="toggle" />
+          <ShortcutsFloatingButton />
+          <HelpFloatingButton />
         </div>
       </q-page-sticky>
     </q-page-container>
@@ -107,8 +107,6 @@ const menuLinks: GlobalMenuLink[] = [
   },
 ];
 const websiteUrl = process.env.WEBSITE_URL;
-const shortcutsButtonOpeningStatus = ref(false);
-const helpButtonOpeningStatus = ref(false);
 
 useSystemsStore().fetch().then(() => {
   const emulationStationStore = useEmulationstationStore();
@@ -118,18 +116,6 @@ useSystemsStore().fetch().then(() => {
     emulationStationStore.fetchStatus();
   }
 });
-
-function toggle(event: { label: string; value: boolean; }) {
-  if (event.label === 'shortcutsButton') {
-    shortcutsButtonOpeningStatus.value = event.value;
-    helpButtonOpeningStatus.value = false;
-    return;
-  }
-  if (event.label === 'helpButton') {
-    helpButtonOpeningStatus.value = event.value;
-    shortcutsButtonOpeningStatus.value = false;
-  }
-}
 </script>
 
 <style lang="sass">

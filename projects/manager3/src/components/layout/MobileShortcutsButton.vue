@@ -3,14 +3,13 @@
 -->
 <template>
   <q-fab
+    ref="menu"
     color="secondary"
     direction="down"
     flat
     square
     icon="mdi-web"
     vertical-actions-align="right"
-    @update:model-value="update"
-    :model-value="model"
   >
     <q-fab-action
       @click="() => urls.patreon && openURL(urls.patreon)"
@@ -57,9 +56,10 @@
 </template>
 
 <script lang="ts" setup>
-import { openURL } from 'quasar';
-import { toRefs } from 'vue';
+import { onClickOutside } from '@vueuse/core';
+import { openURL, QFab } from 'quasar';
 import { URL } from 'stores/types/misc';
+import { ref } from 'vue';
 
 const urls: URL = {
   discord: process.env.DISCORD_URL,
@@ -68,18 +68,14 @@ const urls: URL = {
   gitlab: process.env.GITLAB_URL,
   patreon: process.env.PATREON_URL,
 };
-const emit = defineEmits(['toggle']);
 
-const props = defineProps({
-  model: { type: Boolean, required: true },
+const menu = ref<InstanceType<typeof QFab> | null>(null);
+
+onClickOutside(menu, () => {
+  if (menu.value) {
+    menu.value.hide();
+  }
 });
-
-const { model } = toRefs(props);
-
-function update(value: boolean) {
-  emit('toggle', { label: 'shortcutsButton', value });
-}
-
 </script>
 
 <style lang="sass">
