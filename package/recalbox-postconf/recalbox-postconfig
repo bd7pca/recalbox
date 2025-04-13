@@ -67,6 +67,14 @@ if os.path.isfile(data_file):
         recalconf.setOption("system.timezone", userconf["timezone"])
         recalconf.safeSaveFile()
 
+    if "keyboard" in userconf:
+        if "layout" in userconf["keyboard"]:
+            recallog("Configuration keyboard layout")
+            recalconf.setOption(
+                "system.kblayout", userconf["keyboard"]["layout"]
+            )
+            recalconf.safeSaveFile()
+
     if "runcmd" in userconf:
         recallog("Configuration keyboard layout")
         recalconf.setOption(
