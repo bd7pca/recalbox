@@ -17,4 +17,5 @@ enum class VirtualSystemType
   Arcade,              //!< Arcade global system
   Tate,                //!< Tate system
   ArcadeManufacturers, //!< Arcade manufacturers (or publishers)
+  Collections,          //!< Collections
 };

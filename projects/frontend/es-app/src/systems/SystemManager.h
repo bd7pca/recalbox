@@ -273,6 +273,12 @@ class SystemManager : private INoCopy // No copy allowed
     SystemData* CreateArcadeManufacturersSystem(const String& manufacturer);
 
     /*!
+    * @brief Create Collections systems
+    * @return New Collection system list
+    */
+    SystemData* CreateCollectionsSystem();
+
+    /*!
      * @brief Manager hiden ports' sub-systems
      */
     void ManagePortsVirtualSystem();
@@ -358,6 +364,12 @@ class SystemManager : private INoCopy // No copy allowed
      * @param systemPorts Arcade Manufacturers system
      */
     void PopulateArcadeManufacturersSystem(SystemData* systemArcade);
+
+    /*!
+    * @brief Populate Collections system
+    * @param systemPorts Arcade Manufacturers system
+    */
+    void PopulateCollectionsSystem(SystemData* systemArcade);
 
     /*!
      * @brief Generic method to pupulate a virtual system using contents from a list of regular systems
@@ -1013,4 +1025,6 @@ class SystemManager : private INoCopy // No copy allowed
      */
 
     void ConfigurationCollectionPortsChanged(const bool& value) final { UpdateVirtualSystemsVisibility(VirtualSystemType::Ports, value ? SystemManager::Visibility::ShowAndSelect : SystemManager::Visibility::Hide); }
+
+    void PopulateColSystem(SystemData* system);
 };

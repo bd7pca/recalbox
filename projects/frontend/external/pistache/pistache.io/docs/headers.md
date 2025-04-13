@@ -15,7 +15,7 @@ Inspired by the [Rust](https://www.rust-lang.org) eco-system and [Hyper](https:/
 
 Instead, objects give the compiler the ability to catch errors directly at compile-time, as the user can not add or request a header through its name: it has to use the whole **type**. Types being enforced at compile-time, it helps reducing common typo errors.
 
-With Pistache, each HTTP Header is a class that inherits from the `Http::Header` base class and use the `NAME()` macro to define the name of the header. List of all headers inside an HTTP request or response are stored inside an internal [`std::unordered_map`](https://en.cppreference.com/w/cpp/container/unordered_map), wrapped in an `Header::Collection` class. Invidual headers can be retrieved or added to this object through the whole type of the header:
+With Pistache, each HTTP Header is a class that inherits from the `Http::Header` base class and use the `NAME()` macro to define the name of the header. List of all headers inside an HTTP request or response are stored inside an internal [`std::unordered_map`](https://en.cppreference.com/w/cpp/container/unordered_map), wrapped in an `Header::Collections` class. Invidual headers can be retrieved or added to this object through the whole type of the header:
 
 ```cpp
 auto headers = request.headers();
@@ -109,11 +109,11 @@ You should always provide a default constructor for your header so that it can b
 
 :::
 
-Now, the `XProtocolVersion` can be retrieved and added like any other header in the `Header::Collection` class.
+Now, the `XProtocolVersion` can be retrieved and added like any other header in the `Header::Collections` class.
 
 :::note Unknown headers
 
-Headers that are not known to the registry system are stored as a raw pair of strings in the `Collection` class. `getRaw()` can be used to retrieve a raw header:
+Headers that are not known to the registry system are stored as a raw pair of strings in the `Collections` class. `getRaw()` can be used to retrieve a raw header:
 
 ```cpp
 auto myHeader = request.headers().getRaw("x-raw-header");

@@ -122,7 +122,7 @@ class SystemData : private INoCopy
      * @param doppelgangerWatcher Maps to avoid duplicate entries
      * @return Existing or newly created FileData
      */
-    FileData* LookupOrCreateGame(RootFolderData& topAncestor, const Path& rootPath, const Path& path, ItemType type, FileData::StringMap& doppelgangerWatcher) const;
+    FileData* LookupOrCreateGame(RootFolderData& topAncestor, const Path& rootPath, const Path& path, ItemType type, FileData::StringMap& doppelgangerWatcher, FolderData* virtualFolder = nullptr) const;
 
     /*!
      * @brief Parse xml gamelist files and add games to the current system

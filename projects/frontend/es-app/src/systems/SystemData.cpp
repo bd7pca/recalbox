@@ -99,7 +99,7 @@ Path SystemData::GetGamelistPath(const RootFolderData& root)
   return filePath;
 }
 
-FileData* SystemData::LookupOrCreateGame(RootFolderData& topAncestor, const Path& rootPath, const Path& path, ItemType type, FileData::StringMap& doppelgangerWatcher) const
+FileData* SystemData::LookupOrCreateGame(RootFolderData& topAncestor, const Path& rootPath, const Path& path, ItemType type, FileData::StringMap& doppelgangerWatcher, FolderData* virtualFolder) const
 {
   if (!path.StartWidth(rootPath))
   {
@@ -141,7 +141,14 @@ FileData* SystemData::LookupOrCreateGame(RootFolderData& topAncestor, const Path
         else if (game != nullptr && isVirtual)
         {
           // Add existing game & remove from doppleganger
-          treeNode->AddChild(game, false);
+          if (virtualFolder == nullptr)
+            treeNode->AddChild(game, false);
+          else
+          {
+            virtualFolder->AddChild(game, false);
+            if (virtualFolder->Parent()== nullptr)
+              treeNode->AddChild(virtualFolder, true);
+          }
           doppelgangerWatcher.erase(key);
         }
         return game;
