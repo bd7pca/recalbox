@@ -5,6 +5,7 @@
 #include "themes/IThemeSwitchable.h"
 #include "help/Help.h"
 #include "IViewChanged.h"
+#include "resources/TextureResource.h"
 
 class ComponentGrid;
 
@@ -20,7 +21,7 @@ class HelpComponent : public ThemableComponent
     explicit HelpComponent(WindowManager&window);
 
     //! Get help bar height
-    [[nodiscard]] float Height() const { return mGrid.getSize().y() + 0.5f; }
+    [[nodiscard]] float Height() const { return (float)mHeight; }
 
     //! Get help bar font
     [[nodiscard]] std::shared_ptr<Font> TextFont() const { return mFont; }
@@ -43,8 +44,6 @@ class HelpComponent : public ThemableComponent
      */
     void Render(const Transform4x4f& parent) final;
 
-    void setOpacity(unsigned char opacity) final;
-
     /*!
      * @brief Refresh the help component with new items
      * @param newHelpItems New help items
@@ -52,23 +51,58 @@ class HelpComponent : public ThemableComponent
      */
     void Refresh(const Help& newHelpItems, bool force);
 
-    /*
-     * IThemeSwitchable implementation
-     */
+  private:
+    static constexpr int sPauseTime = 5000;
 
-    /*!
-     * @brief Implementation istruct the Theme switcher to use a specific system theme
-     * Returning nullptr means the global theme will be used
-     * @return SystemData or nullptr
-     */
-    [[nodiscard]] SystemData* SystemTheme() const override { return nullptr; }
+    //! Scrolling state for very long help systems
+    enum class Scrolling
+    {
+      Initialize,    //!< Initialization frame
+      PauseLeft,     //!< Paused left for X seconds
+      ScrollToRight, //!< Scrolling to the right
+      PauseRight,    //!< Paused right for X seconds
+      ScrollToLeft,  //!< Scrolling to the left
+    };
 
-    /*!
-     * @brief Called when theme switch.
-     * @param theme New Theme
-     * @param refreshOnly True if we need to refresh components only
-     */
-    void SwitchToTheme(const ThemeData& theme, bool refreshOnly, IThemeSwitchTick* interface) override;
+    //! Internal image map
+    static const HashMap<HelpType, Path>& IconPathMap();
+
+    //! Previous Help object
+    Help mHelp;
+
+  	//! Scrolling
+  	Scrolling mScrolling;
+
+  	//! Scrolling time accumulator
+  	int mScrollingTimeAccumulator;
+  	//! Scrolling length
+  	int mScrollingLength;
+  	//! Scrolling offset
+  	int mScrollingOffset;
+
+    //! Images for every single help type
+    std::shared_ptr<TextureResource> mIcons[(int)HelpType::__Count + 1];
+    //! Text width for evbery single text
+    int mTextWidth[(int)HelpType::__Count + 1];
+
+    //! Images for every single help type
+    Path mImagesPath[(int)HelpType::__Count + 1];
+    //! Text font
+    std::shared_ptr<Font> mFont;
+    //! Position of help items
+    Vector3f mPositionFromTheme;
+    //! Position of help items
+    Vector2f mSizeFromTheme;
+    //! Computed width
+    int mTotalWidth;
+    //! Computed width
+    int mHeight;
+    //! Icon color
+    unsigned int mIconColor;
+    //! Text color
+    unsigned int mTextColor;
+
+    void PurgeCache();
 
     /*
      * Themable implemantation
@@ -94,52 +128,22 @@ class HelpComponent : public ThemableComponent
      */
     void ViewChanged(ViewType currentView, bool hasWindowOver) override;
 
-  private:
-    static constexpr int sPauseTime = 5000;
+    /*
+     * IThemeSwitchable implementation
+     */
 
-    //! Scrolling state for very long help systems
-    enum class Scrolling
-    {
-      Initialize,    //!< Initialization frame
-      PauseLeft,     //!< Paused left for X seconds
-      ScrollToRight, //!< Scrolling to the right
-      PauseRight,    //!< Paused right for X seconds
-      ScrollToLeft,  //!< Scrolling to the left
-    };
+    /*!
+     * @brief Implementation istruct the Theme switcher to use a specific system theme
+     * Returning nullptr means the global theme will be used
+     * @return SystemData or nullptr
+     */
+    [[nodiscard]] SystemData* SystemTheme() const override { return nullptr; }
 
-    //! Internal image map
-    static const HashMap<HelpType, Path>& IconPathMap();
+    /*!
+     * @brief Called when theme switch.
+     * @param theme New Theme
+     * @param refreshOnly True if we need to refresh components only
+     */
+    void SwitchToTheme(const ThemeData& theme, bool refreshOnly, IThemeSwitchTick* interface) override;
 
-    //! Previous Help object
-    Help mHelp;
-
-    //! Grid component, 4 cells per Help item
-  	ComponentGrid mGrid;
-
-  	//! Scrolling
-  	Scrolling mScrolling;
-
-  	//! Scrolling time accumulator
-  	int mScrollingTimeAccumulator;
-  	//! Scrolling length
-  	int mScrollingLength;
-  	//! Scrolling offset
-  	int mScrollingOffset;
-
-    //! Images for every single help type
-    Path mImagesPath[(int)HelpType::__Count + 1];
-    //! Text font
-    std::shared_ptr<Font> mFont;
-    //! Position of help items
-    Vector3f mPositionFromTheme;
-    //! Position of help items
-    Vector2f mSizeFromTheme;
-    //! Computed width
-    int mTotalWidth;
-    //! Computed width
-    int mHeight;
-    //! Icon color
-    unsigned int mIconColor;
-    //! Text color
-    unsigned int mTextColor;
 };
