@@ -12,7 +12,7 @@ class DownloaderManager
   public:
     /*!
      * @brief Constructor
-     * @param system System from whitch to get a downloader, if available
+     * @param system System from which to get a downloader, if available
      */
     DownloaderManager();
 
