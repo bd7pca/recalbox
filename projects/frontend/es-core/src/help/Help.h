@@ -9,31 +9,40 @@
 //! Help types
 enum class HelpType
 {
-  AllDirections,     //!< All 4 directions
-  UpDown,            //!< Up and Down
-  LeftRight,         //!< Left and Right
-  A,                 //!< Button A
-  B,                 //!< Button B
-  X,                 //!< Button X
-  Y,                 //!< Button Y
-  L,                 //!< Left Trigger
-  R,                 //!< Right Trigger
-  LR,                //!< Left/Right Trigger
-  L2,                //!< Left2 Trigger
-  R2,                //!< Right2 Trigger
-  L2R2,              //!< Left2/Right2 Trigger
-  L3,                //!< Left3 Trigger
-  R3,                //!< Right3 Trigger
-  L3R3,              //!< Left3/Right3 Trigger
-  Start,             //!< Start button
-  Select,            //!< Select button
-  Joy1AllDirections, //!< Joystick left - All directions
-  Joy1UpDown,        //!< Joystick left - Up and Down
-  Joy1LeftRight,     //!< Joystick left - Left and Right
-  Joy2AllDirections, //!< Joystick right - All directions
-  Joy2UpDown,        //!< Joystick right - Up and Down
-  Joy2LeftRight,     //!< Joystick right - Left and Right
-  __Count,           //!< Total count of elements
+  AllDirections,          //!< All 4 directions
+  UpDown,                 //!< Up and Down
+  LeftRight,              //!< Left and Right
+  A,                      //!< Button A
+  B,                      //!< Button B
+  X,                      //!< Button X
+  Y,                      //!< Button Y
+  L,                      //!< Left Trigger
+  R,                      //!< Right Trigger
+  LR,                     //!< Left/Right Trigger
+  L2,                     //!< Left2 Trigger
+  R2,                     //!< Right2 Trigger
+  L2R2,                   //!< Left2/Right2 Trigger
+  L3,                     //!< Left3 Trigger
+  R3,                     //!< Right3 Trigger
+  L3R3,                   //!< Left3/Right3 Trigger
+  Start,                  //!< Start button
+  Select,                 //!< Select button
+  Joy1AllDirections,      //!< Joystick left - All directions
+  Joy1UpDown,             //!< Joystick left - Up and Down
+  Joy1LeftRight,          //!< Joystick left - Left and Right
+  Joy2AllDirections,      //!< Joystick right - All directions
+  Joy2UpDown,             //!< Joystick right - Up and Down
+  Joy2LeftRight,          //!< Joystick right - Left and Right
+  HotkeyCombo,            //!< HK icon for combo
+  HkUpDown,               //!< Up and Down
+  HkLeftRight,            //!< Left and Right
+  HkA,                    //!< Button A
+  HkB,                    //!< Button B
+  HkX,                    //!< Button X
+  HkY,                    //!< Button Y
+  HkL,                    //!< Left Trigger
+  HkR,                    //!< Right Trigger
+  __Count,                //!< Total count of elements
 };
 
 class Help
@@ -42,7 +51,7 @@ class Help
     //! All type's texts
     String mTexts[(int)HelpType::__Count + 1];
     //! Active help types (bitmask of (1 << HelpTypes))
-    int mMask;
+    long long int mMask;
 
   public:
     /*!

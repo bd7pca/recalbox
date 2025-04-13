@@ -5,6 +5,7 @@
 #include "themes/IThemeSwitchable.h"
 #include "help/Help.h"
 #include "IViewChanged.h"
+#include "resources/TextureResource.h"
 
 class ComponentGrid;
 
@@ -20,7 +21,7 @@ class HelpComponent : public ThemableComponent
     explicit HelpComponent(WindowManager&window);
 
     //! Get help bar height
-    [[nodiscard]] float Height() const { return mGrid.getSize().y() + 0.5f; }
+    [[nodiscard]] float Height() const { return (float)mHeight; }
 
     //! Get help bar font
     [[nodiscard]] std::shared_ptr<Font> TextFont() const { return mFont; }
@@ -42,8 +43,6 @@ class HelpComponent : public ThemableComponent
      * @param parentTrans Transformation
      */
     void Render(const Transform4x4f& parent) final;
-
-    void setOpacity(unsigned char opacity) final;
 
     /*!
      * @brief Refresh the help component with new items
@@ -113,9 +112,6 @@ class HelpComponent : public ThemableComponent
     //! Previous Help object
     Help mHelp;
 
-    //! Grid component, 4 cells per Help item
-  	ComponentGrid mGrid;
-
   	//! Scrolling
   	Scrolling mScrolling;
 
@@ -125,6 +121,11 @@ class HelpComponent : public ThemableComponent
   	int mScrollingLength;
   	//! Scrolling offset
   	int mScrollingOffset;
+
+    //! Images for every single help type
+    std::shared_ptr<TextureResource> mIcons[(int)HelpType::__Count + 1];
+    //! Text width for evbery single text
+    int mTextWidth[(int)HelpType::__Count + 1];
 
     //! Images for every single help type
     Path mImagesPath[(int)HelpType::__Count + 1];

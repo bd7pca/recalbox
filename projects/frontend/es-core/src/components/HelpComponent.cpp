@@ -2,11 +2,7 @@
 #include <utils/cplusplus/StaticLifeCycleControler.h>
 #include "components/HelpComponent.h"
 #include "Renderer.h"
-#include "components/ImageComponent.h"
-#include "components/TextComponent.h"
 #include "views/ViewController.h"
-#include <themes/ThemeManager.h>
-#include <WindowManager.h>
 
 #define ICON_TEXT_SPACING (Renderer::Instance().Is480pOrLower() ? 2.0f : Math::max(Renderer::Instance().DisplayWidthAsFloat() * 0.004f, 2.0f)) // space between [icon] and [text] (px)
 #define ENTRY_SPACING Math::max(Renderer::Instance().DisplayWidthAsFloat() * 0.008f, 2.0f) // space between [text] and next [icon] (px)
@@ -39,6 +35,15 @@ const HashMap<HelpType, Path>& HelpComponent::IconPathMap()
     { HelpType::Joy2AllDirections, Path(":/help/joystick_all_R.svg") },
     { HelpType::Joy2UpDown,        Path(":/help/joystick_updown_R.svg") },
     { HelpType::Joy2LeftRight,     Path(":/help/joystick_leftright_R.svg") },
+    { HelpType::HotkeyCombo,       Path(":/help/button_hotkey.svg") },
+    { HelpType::HkUpDown,          Path(":/help/dpad_updown.svg") },
+    { HelpType::HkLeftRight,       Path(":/help/dpad_leftright.svg") },
+    { HelpType::HkA,               Path(":/help/button_a.svg") },
+    { HelpType::HkB,               Path(":/help/button_b.svg") },
+    { HelpType::HkX,               Path(":/help/button_x.svg") },
+    { HelpType::HkY,               Path(":/help/button_y.svg") },
+    { HelpType::HkL,               Path(":/help/button_l.svg") },
+    { HelpType::HkR,               Path(":/help/button_r.svg") },
   };
   return sIconPathMap;
 }
@@ -46,11 +51,12 @@ const HashMap<HelpType, Path>& HelpComponent::IconPathMap()
 HelpComponent::HelpComponent(WindowManager&window)
   : ThemableComponent(window)
   , IViewChanged(window)
-  , mGrid(mWindow, Vector2i((int)Help::TypeCount() * 4, 1))
+  //, mGrid(mWindow, Vector2i(Help::TypeCount() * 5, 1))
   , mScrolling(Scrolling::Initialize)
   , mScrollingTimeAccumulator(0)
   , mScrollingLength(0)
   , mScrollingOffset(0)
+  , mTextWidth { 0 }
   , mFont(Font::get(FONT_SIZE_SMALL))
   , mPositionFromTheme(0.012f, 0.9515f, 0.f)
   , mSizeFromTheme(1, 1)
@@ -67,97 +73,100 @@ void HelpComponent::Refresh(const Help& newHelpItems, bool force)
   if (mHelp.Equals(newHelpItems) && !force)
     return;
 
-  mGrid.ClearEntries();
+  // Empty Help?
+  //mGrid.ClearEntries();
   mHelp = newHelpItems;
-	if(!RecalboxConf::Instance().GetShowHelp() || mHelp.Empty())
-		return;
+	if(!RecalboxConf::Instance().GetShowHelp() || mHelp.Empty()) return;
 
-	const std::shared_ptr<Font>& font = mFont;
+  const float height = mFont->getLetterHeight() * 1.25f;
+  mHeight = (int)height;
+  mTotalWidth = 0;
 
-	// [icon] [spacer1] [text] [spacer2]
-	std::vector< std::shared_ptr<ImageComponent> > icons;
-	std::vector< std::shared_ptr<TextComponent> > labels;
-
-	float width = 0;
-	const float height = Math::round(font->getLetterHeight() * 1.25f);
-	for (int i = 0; i < Help::TypeCount(); ++i)
+  for (int i = 0; i < Help::TypeCount(); ++i)
     if (mHelp.IsSet(Help::TypeFromIndex(i)))
     {
-      auto icon = std::make_shared<ImageComponent>(mWindow);
-      const Path imagePath = mImagesPath[i];
-      icon->setImage(imagePath);
-      if (!ResourceManager::fileExists(imagePath))
+      // If the type is equal or higher than HotkCombo, the hotkey icon is required
+      if (int hk = (int)HelpType::HotkeyCombo; i >= hk && !mIcons[hk])
       {
-        { LOG(LogError) << "[HelpComponent] Icon image not found for item " << i; }
-        icon->setImage(IconPathMap().get_or_return_default(Help::TypeFromIndex(i)));
+        // Load Hotkey
+        Path path = mImagesPath[hk].Exists() ? mImagesPath[hk] : IconPathMap().get_or_return_default(Help::TypeFromIndex(hk));
+        mIcons[hk] = TextureResource::get(path, false, true, true);
+        mIcons[hk]->rasterizeAt(0, (int)height);
+      }
+      if (!mIcons[i])
+      {
+        // Load button
+        Path path = mImagesPath[i].Exists() ? mImagesPath[i] : IconPathMap().get_or_return_default(Help::TypeFromIndex(i));
+        mIcons[i] = TextureResource::get(path, false, true, true);
+        mIcons[i]->rasterizeAt(0, (int)height);
       }
 
-      icon->setColorShift(mIconColor);
-      icon->setResize(0, height);
-      icons.push_back(icon);
-
-      auto lbl = std::make_shared<TextComponent>(mWindow, mHelp.Text(Help::TypeFromIndex(i)).ToUpperCaseUTF8(), font, mTextColor);
-      labels.push_back(lbl);
-
-      width += icon->getSize().x() + lbl->getSize().x() + ICON_TEXT_SPACING + ENTRY_SPACING;
+      // Compute width
+      if (i >= (int)HelpType::HotkeyCombo) mTotalWidth += (int)mIcons[(int)HelpType::HotkeyCombo]->realWidth();
+      mTotalWidth += Math::roundi(mIcons[i]->realWidth());
+      mTotalWidth += (int)ICON_TEXT_SPACING;
+      mTotalWidth += (mTextWidth[i] = Math::roundi(mFont->TextWidth(mHelp.Text(Help::TypeFromIndex(i)).ToUpperCaseUTF8())));
+      mTotalWidth += (int)ENTRY_SPACING;
     }
 
-  // Set this component place & saze
-  mTotalWidth = (int)width;
-  mHeight = (int)height;
-  setPosition(Vector3f(mPositionFromTheme.x() * Renderer::Instance().DisplayWidthAsFloat(), mPositionFromTheme.y() * Renderer::Instance().DisplayHeightAsFloat(), 0.0f));
-  setSize(width, height);
-
-  // Set grid take all available space in this component
-  mGrid.setPosition(0, 0);
-	mGrid.setSize(width, height);
-  mScrollingLength = Math::roundi(width - Renderer::Instance().DisplayWidthAsFloat() * mSizeFromTheme.x());
+  // Reset scrolling
+  mScrollingLength = mTotalWidth - Math::roundi(Renderer::Instance().DisplayWidthAsFloat() * mSizeFromTheme.x());
   mScrollingOffset = 0;
   mScrollingTimeAccumulator = 0;
   mScrolling = Scrolling::Initialize;
-	for (int i = 0; i < (int)icons.size(); i++)
-	{
-		const int col = i*4;
-		mGrid.setColWidthPerc(col, (icons[i]->getSize().x() / width));
-		mGrid.setColWidthPerc(col + 1, (ICON_TEXT_SPACING / width));
-		mGrid.setColWidthPerc(col + 2, (labels[i]->getSize().x() / width));
-    mGrid.setColWidthPerc(col + 3, (ENTRY_SPACING / width));
 
-		mGrid.setEntry(icons[i], Vector2i(col, 0), false, false);
-		mGrid.setEntry(labels[i], Vector2i(col + 2, 0), false, false);
-	}
-}
-
-void HelpComponent::setOpacity(unsigned char opacity)
-{
-	Component::setOpacity(opacity);
-
-	for (int i = (int)mGrid.getChildCount(); --i >= 0; )
-		mGrid.getChild(i)->setOpacity(opacity);
+  setPosition(Vector3f(mPositionFromTheme.x() * Renderer::Instance().DisplayWidthAsFloat(), mPositionFromTheme.y() * Renderer::Instance().DisplayHeightAsFloat(), 0.0f));
+  setSize((float)mTotalWidth, height);
 }
 
 void HelpComponent::Render(const Transform4x4f& parentTrans)
 {
-
-	if (mGrid.EntryCount() != 0)
+	if (mTotalWidth > 0)
   {
     Transform4x4f trans = parentTrans * getTransform();
 
-    Vector2i clipPos((int)trans.translation().x(), (int)trans.translation().y());
+    Vector2i clipPos((int)trans.translation().x(), 0);
     Vector3f dimScaled = trans * Vector3f(mSizeFromTheme.x() * Renderer::Instance().DisplayWidthAsFloat(), mSize.y(), 0);
-    Vector2i clipDim((int)(dimScaled.x() - trans.translation().x()), (int)(dimScaled.y() - trans.translation().y()));
+    Vector2i clipDim((int)(dimScaled.x() - trans.translation().x()), Renderer::Instance().DisplayHeightAsInt());
 
     trans.translate({ (float)-mScrollingOffset, 0, 0 });
+    Renderer::SetMatrix(trans);
 
     Renderer::Instance().PushClippingRect(clipPos, clipDim);
-    mGrid.Render(trans);
+
+    const float height = Math::round(mFont->getLetterHeight() * 1.25f);
+    int offset = 0;
+    for (int i = 0; i < Help::TypeCount(); ++i)
+      if (mHelp.IsSet(Help::TypeFromIndex(i)))
+      {
+        // If the type is equal or higher than HotkCombo, the hotkey icon is required
+        if (int hk = (int)HelpType::HotkeyCombo; i >= hk && mIcons[hk])
+        {
+          std::shared_ptr<TextureResource>& texture = mIcons[(int)HelpType::HotkeyCombo];
+          int y = (int)(((height - texture->realHeight()) / 2.f));
+          Renderer::DrawTexture(*texture, offset, y, (int)texture->realWidth(), (int)texture->realHeight(), true, mIconColor);
+          offset += Math::roundi(texture->realWidth());
+        }
+        if (mIcons[i])
+        {
+          std::shared_ptr<TextureResource>& texture = mIcons[i];
+          int y = (int)(((height - texture->realHeight()) / 2.f));
+          Renderer::DrawTexture(*texture, offset, y, (int)texture->realWidth(), (int)texture->realHeight(), true, mIconColor);
+          offset += Math::roundi(texture->realWidth());
+        }
+        offset += (int)ICON_TEXT_SPACING;
+        float y = (((height - mFont->getLetterHeight()) / 2.f));
+        mFont->RenderDirect(mHelp.Text(Help::TypeFromIndex(i)).ToUpperCaseUTF8(), (float)offset, y, mTextColor, true);
+        offset += mTextWidth[i] + (int)ENTRY_SPACING;
+      }
+
     Renderer::Instance().PopClippingRect();
   }
 }
 
 void HelpComponent::Update(int deltaTime)
 {
-  if (mGrid.EntryCount() != 0)
+  if (mTotalWidth > 0)
     if (mScrollingLength > 10)
       switch(mScrolling)
       {
