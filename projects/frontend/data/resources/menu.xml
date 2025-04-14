@@ -28,6 +28,7 @@
 		<menu id="auto" caption="SCUMMVM Settings" include="true">
 			<setting caption="Subtitles" core="scummvm:scummvm" file="$config/recalbox/tmp-scummvm.ini" fileType="ini" key="subtitles" type="tbool" default="true" help="Enabled subtitles" />
 			<setting caption="Language" core="scummvm:scummvm" file="$config/recalbox/tmp-scummvm.ini" fileType="ini" key="language" type="list" default="true"  values="en:English|fr:French|de:German|pt:Portuguese|es:Spanish" help="Choose the language of game" />
+		</menu>
 		<menu id="auto" caption="Visual Pinball Settings" include="true">
 			<setting caption="Table Screen" core="vpinball:vpinball" if="board.ispcboard" file="$home/recalbox.conf" fileType="ini" key="system.externalscreen.prefered" type="list" default="None" values=":None|eDP:eDP|HDMI-A-0:HDMI-A-0" help="Choose screen and resolution" />
 			<setting caption="Table Resolution" core="vpinball:vpinball" if="board.ispcboard" file="$home/recalbox.conf" fileType="ini" key="system.externalscreen.forceresolution" type="list" default="None" values="1920x1080|1280x1024" help="Choose screen and resolution" />
