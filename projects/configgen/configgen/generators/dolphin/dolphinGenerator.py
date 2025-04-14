@@ -31,6 +31,18 @@ class DolphinGenerator(Generator):
         "16/9": 1
     }
 
+    # GUI Language
+    # Keep it in sync with frontend keyboards
+    SYSTEM_LANGUAGES = \
+    {
+        "de": "de",
+        "dk": "da",
+        "es": "es",
+        "fr": "fr",
+        "it": "it",
+        "us": "en",
+    }
+
     # Gamecube languages
     GAMECUBE_LANGUAGES = \
     {
@@ -212,6 +224,7 @@ class DolphinGenerator(Generator):
         language = self.GetLanguage()
         systemLanguage = self.GetEmulationstationLanguage()
         gamecubeLanguage = self.GAMECUBE_LANGUAGES[language] if language in self.GAMECUBE_LANGUAGES else 0
+        systemLanguage = self.SYSTEM_LANGUAGES[language] if language in self.SYSTEM_LANGUAGES else "en"
         # Get Netplay configs
         nickname = self.GetNetplay()
         lobbyServer = self.NETPLAY_SERVERS[systemLanguage] if systemLanguage in self.NETPLAY_SERVERS else None
@@ -263,7 +276,7 @@ class DolphinGenerator(Generator):
         dolphinSettings.setString(self.SECTION_GENERAL, "ISOPath1", "/recalbox/share/roms/wii")
         dolphinSettings.setBool(self.SECTION_GENERAL, "RecursiveISOPaths", True)
         # Interface
-        dolphinSettings.setString(self.SECTION_INTERFACE, "LanguageCode", language)
+        dolphinSettings.setString(self.SECTION_INTERFACE, "LanguageCode", systemLanguage)
         dolphinSettings.setBool(self.SECTION_INTERFACE, "AutoHideCursor", True)
         dolphinSettings.setBool(self.SECTION_INTERFACE, "ConfirmStop", False)
         # Netplay
