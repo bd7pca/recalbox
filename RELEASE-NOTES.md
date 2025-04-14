@@ -24,6 +24,15 @@ as release notes for end user on a Recalbox upgrade.
 - Fix de certains icones de la décorations "Support Type"
 - Reduction de la taille de l'image aprés bump des firmwares linux
 
+## Version 10.0-alpha-21.1
+- Fix des logos noirs (styles css à nouveau ok dans les svg)
+- Fix de la largeur des popups scrapers dans les resolutions  240/480p
+- Fix de la popup scraper qui ne se fermait pas
+- Correction du choix de la langue dans Dolphin
+- Fix support oggvorbis dans lr-scummvm (A golden Wake)
+- Fix configuration du clavier avec pi imager 1.9.0
+- Update de vpinball
+
 ## Version 10.0-alpha-15
 - Add libretro-b2 for BBC Micro system
 - Add libretro-dice for machines without any type of CPU
