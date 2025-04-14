@@ -96,7 +96,8 @@ void WindowManager::deleteClosePendingGui()
 void WindowManager::deleteAllGui()
 {
   for(int i = mInfoPopups.Count(); --i >= 0; )
-    delete mInfoPopups[i];
+    if (!mInfoPopups[i]->SelfProcessed())
+      delete mInfoPopups[i];
   mInfoPopups.Clear();
 
   for(int i = mGuiStack.Count(); --i >= 0;)
@@ -525,7 +526,7 @@ void WindowManager::InfoPopupsUpdate(int delta)
     for(int i = mInfoPopups.Count(); --i >= 0;)
     {
       mInfoPopups[i]->Update(delta);
-      if (mInfoPopups[i]->TimeOut() && !mInfoPopups[i]->SelfProcessed())
+      if (mInfoPopups[i]->TimeOut())
         InfoPopupsRemove(i);
     }
 }

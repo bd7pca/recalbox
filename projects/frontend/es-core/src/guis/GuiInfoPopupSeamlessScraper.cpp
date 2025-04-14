@@ -18,7 +18,7 @@ String GuiInfoPopupSeamlessScraper::mTextTemplate("Scraping game %VALUE%/%TOTAL%
 
 GuiInfoPopupSeamlessScraper::GuiInfoPopupSeamlessScraper(WindowManager& window)
   : StaticLifeCycleControler("SeamlessUI")
-  , GuiInfoPopupBase(window, true, -1, PopupType::Scraper, 3, 2, 1.6f)
+  , GuiInfoPopupBase(window, true, -1, PopupType::Scraper, 3, 2, Renderer::Instance().Is480pOrLower() ? 1.f : 1.6f)
   , mCounter(0)
   , mTotal(0)
 {
@@ -118,9 +118,13 @@ void GuiInfoPopupSeamlessScraper::ScrapingStageCompleted(FileData* game, IScrape
   (void)changes;
   if (mGamesToScrape.Contains(game))
   {
-    SetScrapeResult(*game, ++mCounter, mTotal);
-    if (mCounter >= mTotal)
-      Stop();
+    SetScrapeResult(*game, mCounter + 1, mTotal);
+    if (stage == IScraperEngineStage::Stage::Completed && ++mCounter >= mTotal)
+    {
+      SetScrapeEnd();
+      mTotal = mCounter = 0;
+      Stop(5000);
+    }
   }
 }
 
@@ -138,10 +142,12 @@ void GuiInfoPopupSeamlessScraper::AddGames(FileData::List& games)
     // Add games to current scrape
     mTotal += games.Count();
     mGamesToScrape.AddItems(games.BufferReadOnly(), games.Count());
+    Restart();
   }
 
-  // Call the scraper
-  ScraperSeamless::Instance().Push(games, this);
+  Restart();
   // Pops up or restart the UI
   mWindow.InfoPopupAdd(this, true);
+  // Call the scraper
+  ScraperSeamless::Instance().Push(games, this);
 }

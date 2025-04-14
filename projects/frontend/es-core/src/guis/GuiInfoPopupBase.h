@@ -56,12 +56,16 @@ class GuiInfoPopupBase : public Gui
     /*!
      * @brief Stop this popup immediately
      */
-    void Stop() { mRunning = false; };
+    void Stop(int inMs)
+    {
+      mStartTime = (int) SDL_GetTicks();
+      mDuration = inMs;
+    }
 
     /*!
      * @brief Restart this popup immediately
      */
-    void Restart() { mRunning = true; };
+    void Restart() { mRunning = true; mDuration = -1; }
 
   protected:
     /*!

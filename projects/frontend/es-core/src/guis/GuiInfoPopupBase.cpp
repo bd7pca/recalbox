@@ -115,25 +115,23 @@ void GuiInfoPopupBase::Update(int delta)
 
 	int alpha = 0;
 
-	// compute fade in effect
-	if ((curTime - mStartTime > mDuration) || // we're past the popup duration, no need to render
-	    (curTime < mStartTime))               // if SDL reset
-	{
-		mRunning = false;
-		return;
-	}
-	if (curTime - mStartTime <= 500)
-	{
-		alpha = ((curTime - mStartTime)*255/500);
-	}
-	else if (curTime - mStartTime < mDuration - 500)
-	{
-		alpha = 255;
-	}
-	else
-	{
-		alpha = ((-(curTime - mStartTime - mDuration)*255)/500);
-	}
+  // end ?
+  if (mDuration >= 0)
+    if ((curTime - mStartTime > mDuration) || // we're past the popup duration, no need to render
+        (curTime < mStartTime))               // if SDL reset
+    {
+      mRunning = false;
+      return;
+    }
+
+  // compute fade in effect
+	if (curTime - mStartTime <= 500) alpha = ((curTime - mStartTime)*255/500);
+  else if (mDuration >= 0)
+  {
+    if (curTime - mStartTime < mDuration - 500) alpha = 255;
+    else alpha = ((-(curTime - mStartTime - mDuration) * 255) / 500);
+  }
+  else alpha = 255;
 
 	if (alpha > mMaxAlpha) alpha = mMaxAlpha;
 
