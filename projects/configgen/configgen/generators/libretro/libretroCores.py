@@ -342,9 +342,11 @@ class LibretroCores:
         scummvmSettings.read(recalboxFiles.libretroScummvmConfig)
         scummvmSettings.set("scummvm", "extrapath", recalboxFiles.libretroScummvmBios)
         if self.system.CRTEnabled:
-            scummvmSettings.set("scummvm", "gui_scale", "200")
+            coreSettings.setString("scummvm_gui_h_res", '"240"')
+            coreSettings.setString("scummvm_gui_aspect_ratio", '"0"')
         else:
-            scummvmSettings.set("scummvm", "gui_scale", "100")
+            coreSettings.setString("scummvm_gui_h_res", '"720"')
+            coreSettings.setString("scummvm_gui_aspect_ratio", '"1"')
         scummvmSettings.set("scummvm", "subtitles", subtitles)
         scummvmSettings.set("scummvm", "savepath", recalboxFiles.scummvmSaves)
         if scummvmSettings.get("scummvm", "mt32_device") == "fluidsynth":

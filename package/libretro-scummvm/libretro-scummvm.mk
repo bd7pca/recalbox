@@ -5,7 +5,7 @@
 ################################################################################
 
 # Release version 2.9.0 - Commit version of 04/24/2024
-LIBRETRO_SCUMMVM_VERSION = 7310d4e9f5d11553c6c5499911bd2f9b8ff3db3b
+LIBRETRO_SCUMMVM_VERSION = 9d31b31c179fd4a43f7cfc383a3435a9070c6aa8
 LIBRETRO_SCUMMVM_SITE = $(call github,libretro,scummvm,$(LIBRETRO_SCUMMVM_VERSION))
 LIBRETRO_SCUMMVM_LICENSE = GPL2
 LIBRETRO_SCUMMVM_LICENSE_FILES = COPYING
@@ -31,18 +31,7 @@ ifeq ($(BR2_ARCH_IS_64),y)
 LIBRETRO_SCUMMVM_OPTS += BUILD_64BIT=1
 endif
 
-LIBRETRO_SCUMMVM_OPTS += USE_MT32EMU=1 \
-			 USE_SYSTEM_fluidsynth=1 \
-			 USE_SYSTEM_FLAC=1 \
-			 USE_SYSTEM_vorbis=1 \
-			 USE_SYSTEM_z=1 \
-			 USE_SYSTEM_mad=1 \
-			 USE_SYSTEM_faad=1 \
-			 USE_SYSTEM_png=1 \
-			 USE_SYSTEM_jpeg=1 \
-			 USE_SYSTEM_theora=1 \
-			 USE_SYSTEM_freetype=1 \
-			 USE_SYSTEM_fribidi=1
+LIBRETRO_SCUMMVM_OPTS += USE_MT32EMU=1
 
 define LIBRETRO_SCUMMVM_BUILD_CMDS
 	CFLAGS="$(TARGET_CFLAGS) $(LIBRETRO_SCUMMVM_CFLAGS_SO)" \
