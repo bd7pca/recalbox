@@ -1295,10 +1295,10 @@ void MenuProvider::MenuSliderMoved(ItemSlider& item, int id, float value)
     case MenuItemType::PopupHelpDuration: mConf.SetPopupHelp((int)value).Save(); break;
     case MenuItemType::PopupMusic: mConf.SetPopupMusic((int)value).Save(); break;
     case MenuItemType::PopupNetplay: mConf.SetPopupNetplay((int)value).Save(); break;
-    case MenuItemType::LightgunsBoostLuminosity: mConf.SetGlobalLightgunLuminosity((int)value).Save(); break;
     case MenuItemType::Brightness: if (mConf.GetBrightness() != (int)value) { Board::Instance().SetBrightness((int) value); mConf.SetBrightness((int) value).Save(); } break;
     case MenuItemType::SoundSystemVolumem: if (int v = Math::roundi(value); AudioController::Instance().GetVolume() !=v) { AudioController::Instance().SetVolume(v); mConf.SetAudioVolume(v).Save(); } break;
     case MenuItemType::SoundMusicVolume: if (int v = Math::roundi(value); AudioController::Instance().GetMusicVolume() !=v) { AudioController::Instance().SetMusicVolume(v); mConf.SetAudioMusicVolume(v).Save(); } break;
+    case MenuItemType::MetadataLightgunsBoostLuminosity: assert(item.Context().HasGame() && "No game context"); item.Context().Game()->Metadata().SetLightgunLuminosity(value); mSystemManager.UpdateSystemsOnGameChange(item.Context().Game(), MetadataType::LightgunLuminosity, false); break;
     case MenuItemType::_Settings_: assert(item.Context().HasSetting() && "No setting context"); SettingChanged(*item.Context().Setting(), String((int)value)); break;
     default:
       mWindow.displayMessage("[MenuProcessor] Unprocessed id " + MenuConverters::ItemToString((MenuItemType)id) + " in MenuSliderMoved !");

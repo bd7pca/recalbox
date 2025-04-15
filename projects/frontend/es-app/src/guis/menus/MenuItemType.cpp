@@ -49,7 +49,6 @@ MenuContainerType MenuConverters::MenuFromString(const String& type)
     { "NetplayHost",                   MenuContainerType::NetplayHost },
     { "NetplayClient",                 MenuContainerType::NetplayClient },
     { "EmulatorSpecificSettings",      MenuContainerType::EmulatorSpecificSettings },
-    { "Lightguns",                     MenuContainerType::LightGuns },
   };
   if (type == "auto") { static int autoInc =0xFFFF; return (MenuContainerType)(++autoInc); }
   if (MenuContainerType* t = sStringToMenuType.try_get(type); t != nullptr) return *t;
@@ -297,7 +296,7 @@ static const HashMap<String, MenuItemType> sStringToItemType
   { "NetplayJoinAsViewer",          MenuItemType::NetplayJoinAsViewer },
   { "NetplayUsePassword",           MenuItemType::NetplayUsePassword },
   { "DownloadGamePack",             MenuItemType::DownloadGamePack },
-  { "LightgunsBoostLuminosity",     MenuItemType::LightgunsBoostLuminosity },
+  { "MetadataLightgunsBoostLuminosity",     MenuItemType::MetadataLightgunsBoostLuminosity },
 };
 
 MenuItemType MenuConverters::ItemFromString(const String& type)
