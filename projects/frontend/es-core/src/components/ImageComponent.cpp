@@ -208,6 +208,9 @@ void ImageComponent::Render(const Transform4x4f& parentTrans)
       Colors::ColorRGBA bottomLeftColor = (mBottomLeftColor & 0xFFFFFF00) | (int)((float)(mBottomLeftColor & 0xFF) * alpha);
       Colors::ColorRGBA bottomRightColor = (mBottomRightColor & 0xFFFFFF00) | (int)((float)(mBottomRightColor & 0xFF) * alpha);
 
+      if (mKeepRatio)
+        mKeepRatio = true;
+
       Renderer::DrawTexture(*mTexture, 0, 0, (int)mSize.x(), (int)mSize.y(),
                             mKeepRatio, mFlipX, mFlipY,
                             topLeftColor, topRightColor, bottomRightColor, bottomLeftColor,
@@ -260,9 +263,10 @@ void ImageComponent::OnApplyThemeElement(const ThemeElement& element, ThemePrope
   {
     Vector2f scale = getParent() != nullptr ? getParent()->getSize() : Vector2f(
       Renderer::Instance().DisplayWidthAsFloat(), Renderer::Instance().DisplayHeightAsFloat());
+
+    setKeepRatio(element.HasProperty(ThemePropertyName::KeepRatio) && element.AsBool(ThemePropertyName::KeepRatio));
     if (element.HasProperty(ThemePropertyName::Size))
     {
-      setKeepRatio(false);
       setResize(element.AsVector(ThemePropertyName::Size) * scale);
     }
     else if (element.HasProperty(ThemePropertyName::MaxSize))
@@ -270,8 +274,6 @@ void ImageComponent::OnApplyThemeElement(const ThemeElement& element, ThemePrope
       setKeepRatio(true);
       setResize(element.AsVector(ThemePropertyName::MaxSize) * scale);
     }
-    if (element.HasProperty(ThemePropertyName::KeepRatio))
-      setKeepRatio(element.AsBool(ThemePropertyName::KeepRatio));
   }
 
   if (hasFlag(properties, ThemePropertyCategory::Effects))
