@@ -143,16 +143,16 @@ void HelpComponent::Render(const Transform4x4f& parentTrans)
         if (int hk = (int)HelpType::HotkeyCombo; i >= hk && mIcons[hk])
         {
           std::shared_ptr<TextureResource>& texture = mIcons[(int)HelpType::HotkeyCombo];
-          int y = (int)(((height - texture->realHeight()) / 2.f));
-          Renderer::DrawTexture(*texture, offset, y, (int)texture->realWidth(), (int)texture->realHeight(), true, mIconColor);
-          offset += Math::roundi(texture->realWidth());
+          int w = (int)(texture->realWidth() * height / texture->realHeight());
+          Renderer::DrawTexture(*texture, offset, 0, w, mHeight, true, mIconColor);
+          offset += w;
         }
         if (mIcons[i])
         {
           std::shared_ptr<TextureResource>& texture = mIcons[i];
-          int y = (int)(((height - texture->realHeight()) / 2.f));
-          Renderer::DrawTexture(*texture, offset, y, (int)texture->realWidth(), (int)texture->realHeight(), true, mIconColor);
-          offset += Math::roundi(texture->realWidth());
+          int w = (int)(texture->realWidth() * height / texture->realHeight());
+          Renderer::DrawTexture(*texture, offset, 0, w, mHeight, true, mIconColor);
+          offset += w;
         }
         offset += (int)ICON_TEXT_SPACING;
         float y = (((height - mFont->getLetterHeight()) / 2.f));
@@ -222,6 +222,7 @@ void HelpComponent::SwitchToTheme(const ThemeData& theme, bool refreshOnly, IThe
 {
   (void)theme; // Always use main theme
   (void)refreshOnly; // Always rebuild, this is fast
+  PurgeCache();
   ViewChanged(ViewController::Instance().CurrentView(), mWindow.HasGui());
   Refresh(mHelp, true);
   (void)interface;
@@ -297,5 +298,11 @@ void HelpComponent::ViewChanged(ViewType currentView, bool hasWindowOver)
     }
   }
   DoApplyThemeElement(*theme, viewName, "help", ThemePropertyCategory::All);
+}
+
+void HelpComponent::PurgeCache()
+{
+  for(std::shared_ptr<TextureResource>& icon : mIcons)
+    icon = nullptr;
 }
 

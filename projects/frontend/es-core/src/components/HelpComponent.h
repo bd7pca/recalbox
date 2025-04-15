@@ -51,48 +51,6 @@ class HelpComponent : public ThemableComponent
      */
     void Refresh(const Help& newHelpItems, bool force);
 
-    /*
-     * IThemeSwitchable implementation
-     */
-
-    /*!
-     * @brief Implementation istruct the Theme switcher to use a specific system theme
-     * Returning nullptr means the global theme will be used
-     * @return SystemData or nullptr
-     */
-    [[nodiscard]] SystemData* SystemTheme() const override { return nullptr; }
-
-    /*!
-     * @brief Called when theme switch.
-     * @param theme New Theme
-     * @param refreshOnly True if we need to refresh components only
-     */
-    void SwitchToTheme(const ThemeData& theme, bool refreshOnly, IThemeSwitchTick* interface) override;
-
-    /*
-     * Themable implemantation
-     */
-
-    /*!
-     * @brief Called when a theme element is applyed on the current component.
-     * @param element Element instance
-     * @param properties Properties to update
-     */
-    void OnApplyThemeElement(const ThemeElement& element, ThemePropertyCategory properties) override;
-
-    /*!
-     * @brief Return theme element type
-     * @return Element type
-     */
-    [[nodiscard]] ThemeElementType GetThemeElementType() const override { return ThemeElementType::HelpSystem; }
-
-    /*!
-     * @brief A view or a window visibility has changed
-     * @param currentView Current view
-     * @param hasWindowOver Has window over the current view?
-     */
-    void ViewChanged(ViewType currentView, bool hasWindowOver) override;
-
   private:
     static constexpr int sPauseTime = 5000;
 
@@ -143,4 +101,49 @@ class HelpComponent : public ThemableComponent
     unsigned int mIconColor;
     //! Text color
     unsigned int mTextColor;
+
+    void PurgeCache();
+
+    /*
+     * Themable implemantation
+     */
+
+    /*!
+     * @brief Called when a theme element is applyed on the current component.
+     * @param element Element instance
+     * @param properties Properties to update
+     */
+    void OnApplyThemeElement(const ThemeElement& element, ThemePropertyCategory properties) override;
+
+    /*!
+     * @brief Return theme element type
+     * @return Element type
+     */
+    [[nodiscard]] ThemeElementType GetThemeElementType() const override { return ThemeElementType::HelpSystem; }
+
+    /*!
+     * @brief A view or a window visibility has changed
+     * @param currentView Current view
+     * @param hasWindowOver Has window over the current view?
+     */
+    void ViewChanged(ViewType currentView, bool hasWindowOver) override;
+
+    /*
+     * IThemeSwitchable implementation
+     */
+
+    /*!
+     * @brief Implementation istruct the Theme switcher to use a specific system theme
+     * Returning nullptr means the global theme will be used
+     * @return SystemData or nullptr
+     */
+    [[nodiscard]] SystemData* SystemTheme() const override { return nullptr; }
+
+    /*!
+     * @brief Called when theme switch.
+     * @param theme New Theme
+     * @param refreshOnly True if we need to refresh components only
+     */
+    void SwitchToTheme(const ThemeData& theme, bool refreshOnly, IThemeSwitchTick* interface) override;
+
 };
