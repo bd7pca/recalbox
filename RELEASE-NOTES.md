@@ -4,21 +4,6 @@ This file will be processed and will be distributed with Recalbox Releases.
 The text, located between the first `## Version XXX` and the second one, will appear
 as release notes for end user on a Recalbox upgrade.
 
-## Version 10.0-alpha-15
-- Add libretro-b2 for BBC Micro system
-
-## Version 10.0-alpha-14
-
-- Add 64Pi Case support
-- Fix reset factory
-- Add mednafen for ST-V system
-- Fix safe shutdown for GPI Case
-- Add Plex plugin for Kodi
-- Fix highscore for lr-mame and add access to dip switch for RGB Jamma
-- Change lr-hatari to lr-hatariB
-- Bump dolphin-emu and lr-dolphin with new version of vulkan 
-- Fix MSU support for libretro-genesisplusgx
-
 ## Version 10
 
 ### Hardware
@@ -49,6 +34,15 @@ as release notes for end user on a Recalbox upgrade.
 - Add AppleWin libretro core in Apple II system
 - Add libretro dolphin
 - Add Dolphin standalone for rpi4 and rpi5
+- Add guncon2 support for CRT tvs
+- Add libretro-b2 for BBC Micro system
+- Add 64Pi Case support
+- Add mednafen for ST-V system
+- Add Plex plugin for Kodi
+- Fix highscore for lr-mame and add access to dip switch for RGB JAMMA
+- Change lr-hatari to lr-hatariB
+- Bump dolphin-emu and lr-dolphin with new version of vulkan 
+- Fix MSU support for libretro-genesisplusgx
 
 ### Improvements
 - Add gamelist decoration on the right side: regions flags, genre, players & support number
@@ -377,7 +371,6 @@ as release notes for end user on a Recalbox upgrade.
 - Add libretro-mojozork as Z-Machine core
 - Add libretro-supafaust core for Snes
 - Add support for break key for pad2keyboard
-- Add guncon2 support for CRT tvs
 
 ### Bumps
 - Bump FBneo to aad581
