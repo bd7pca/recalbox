@@ -624,8 +624,7 @@ class MetadataDescriptor
     void SetTotalPlayTime(int timePlayed)               { CheckValueAndSet(mTotalPlayTime, timePlayed); }
     void SetPlayCount(int playCount)                    { CheckValueAndSet(mPlayCount, (short)playCount); }
     void SetLastPlayedDate(const DateTime& lastPlayed)  { CheckValueAndSet(mLastPlayed, lastPlayed.ToEpochTime()); }
-    void SetLightgunLuminosity(int lumi)                { mLightgunLuminosity = lumi | 4; mDirty = true; }
-
+    void SetLightgunLuminosity(int lumi)                { CheckValueAndSet(mLightgunLuminosity, lumi | 4); }
     // Volatiles flags - no dirtiness
     void SetPreinstalled(bool preinstalled)             { mPreinstalled = preinstalled;                                               }
     void SetLatestVersion(bool latestVersion)           { mLatestVerion = latestVersion;                                              }
@@ -678,7 +677,7 @@ class MetadataDescriptor
     void SetRegionAsString(const String& region)           { SetRegion(Regions::Deserialize4Regions(region).Sort());                  }
     void SetRotationAsString(const String& rotation)       { SetRotation(RotationUtils::FromString(rotation));                        }
     void SetTotalPlayTimeAsString(const String& timePlayed){ int u = 0; if (StringToInt(timePlayed, u)) SetTotalPlayTime(u);          }
-    void SetLightgunLuminosityAsString(const String& luminosity)   { int u = 0; if (StringToInt(luminosity, u)) SetLightgunLuminosity(u); }
+    void SetLightgunLuminosityAsString(const String& luminosity) { int u = 0; if (StringToInt(luminosity, u)) SetLightgunLuminosity(u); }
     /*
      * Defaults
      */

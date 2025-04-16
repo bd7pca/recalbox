@@ -148,8 +148,14 @@ void FileSystemWatcher::ReadEventsFromBuffer(int length, std::queue<FileSystemEv
     Path path = HandleToPath(event->wd) / String(event->len != 0 ? event->name : "");
     if (!path.IsEmpty())
     {
-      if (path.IsDirectory()) event->mask |= IN_ISDIR;
-      to.push(FileSystemEvent(event->wd, (EventType) event->mask, path, DateTime()));
+      if (path.IsDirectory())
+      {
+        // If the event occurs on a new subdirectory, watch it !
+        if (!mPathToEvents.contains(path))
+          WatchFile(path, (EventType)event->mask);
+        event->mask |= IN_ISDIR;
+      }
+      to.push(FileSystemEvent(event->wd, (EventType)event->mask, path, DateTime()));
     }
     i += (int)(EVENT_SIZE + event->len);
   }

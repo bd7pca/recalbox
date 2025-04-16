@@ -2012,15 +2012,25 @@ void SystemManager::FileSystemWatcherNotification(FileSystemWatcher& source, con
   { LOG(LogError) << "[SystemManager] Unable to retrieve source system from event on file: " << path; return; }
   SystemData* system = *systemProbe;
 
+  if (system->IsScreenshots()) return;
+
   if (!isGamelist)
   {
-    if (!system->IsScreenshots())
-      if (String extensions = String(' ').Append(system->Descriptor().Extension()).Append(' '); extensions.Contains(path.Extension()))
+    if (path.IsDirectory())
+    {
+      if ((event & (EventType::MoveSelf | EventType::RemoveSelf | EventType::MovedFrom | EventType::MovedTo)) != 0)
       {
-        bool emptyBefore = mDirtyRomFolders.empty();
-        mDirtyRomFolders.insert(system);
-        if (emptyBefore) mSystemAlteredInterface.SystemRomFolderAltered(system);
+        bool emptyBefore = mDirtyGamelists.empty();
+        mDirtyGamelists.insert(system);
+        if (emptyBefore) mSystemAlteredInterface.SystemGamelistAltered(system);
       }
+    }
+    else if (String extensions = String(' ').Append(system->Descriptor().Extension()).Append(' '); !path.Extension().empty() && extensions.Contains(path.Extension()))
+    {
+      bool emptyBefore = mDirtyRomFolders.empty();
+      mDirtyRomFolders.insert(system);
+      if (emptyBefore) mSystemAlteredInterface.SystemRomFolderAltered(system);
+    }
   }
   else if ((event & (EventType::Modify | EventType::RemoveSelf | EventType::Create | EventType::MoveSelf)) != 0)
   {
