@@ -41,7 +41,7 @@ float GuiInfoPopupSeamlessScraper::AddComponents(WindowManager& window, Componen
     FONT_SIZE_TEXT = menuTheme.Text().font->getSize();
   }
 
-  mText        = std::make_shared<TextComponent>(window, mTextTemplate + '\n', Font::get((int)FONT_SIZE_TEXT), menuTheme.Text().color, TextAlignment::Top);
+  mText        = std::make_shared<TextComponent>(window, "Starting background scraper...", Font::get((int)FONT_SIZE_TEXT), menuTheme.Text().color, TextAlignment::Top);
   mIcon        = std::make_shared<TextComponent>(window, iconText, Font::get((int)FONT_SIZE_ICON), menuTheme.Text().color, TextAlignment::Left);
   mProgressBar = std::make_shared<ProgressBarComponent>(window, 1);
   mImage       = std::make_shared<ImageComponent>(window);
