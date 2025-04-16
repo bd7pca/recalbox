@@ -4,6 +4,12 @@ This file will be processed and will be distributed with Recalbox Releases.
 The text, located between the first `## Version XXX` and the second one, will appear
 as release notes for end user on a Recalbox upgrade.
 
+## Version 10.0-alpha-21.2
+- Fix du scrolling de la HelpBar
+- Fix de la popup du scrapper post update gamelist (Sylvano à toi de retester ;) )
+- Configuration de VPinball améliorée
+- Amélioration des menus en 240p
+
 ## Version 10.0-alpha-21.1
 - Fix des logos noirs (styles css à nouveau ok dans les svg)
 - Fix de la largeur des popups scrapers dans les resolutions  240/480p
