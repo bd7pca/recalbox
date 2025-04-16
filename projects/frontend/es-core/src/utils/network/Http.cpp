@@ -125,7 +125,7 @@ size_t HttpClient::DoDataReceived(const char* data, int length)
   if (mContentLength == 0)
   {
     double contentLength = 0;
-    curl_easy_getinfo(mHandle, CURLINFO_CONTENT_LENGTH_DOWNLOAD_T, &contentLength);
+    curl_easy_getinfo(mHandle, CURLINFO_CONTENT_LENGTH_DOWNLOAD, &contentLength);
     mContentLength = (long long)contentLength;
   }
 
