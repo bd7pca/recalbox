@@ -86,12 +86,14 @@ void HelpComponent::Refresh(const Help& newHelpItems, bool force)
     if (mHelp.IsSet(Help::TypeFromIndex(i)))
     {
       // If the type is equal or higher than HotkCombo, the hotkey icon is required
+      int iconWidth = 0;
       if (int hk = (int)HelpType::HotkeyCombo; i >= hk && !mIcons[hk])
       {
         // Load Hotkey
         Path path = mImagesPath[hk].Exists() ? mImagesPath[hk] : IconPathMap().get_or_return_default(Help::TypeFromIndex(hk));
         mIcons[hk] = TextureResource::get(path, false, true, true);
         mIcons[hk]->rasterizeAt(0, (int)height);
+        iconWidth += (int)(mIcons[hk]->realWidth() * height / mIcons[hk]->realHeight());
       }
       if (!mIcons[i])
       {
@@ -99,18 +101,18 @@ void HelpComponent::Refresh(const Help& newHelpItems, bool force)
         Path path = mImagesPath[i].Exists() ? mImagesPath[i] : IconPathMap().get_or_return_default(Help::TypeFromIndex(i));
         mIcons[i] = TextureResource::get(path, false, true, true);
         mIcons[i]->rasterizeAt(0, (int)height);
+        iconWidth += (int)(mIcons[i]->realWidth() * height / mIcons[i]->realHeight());
       }
 
       // Compute width
-      if (i >= (int)HelpType::HotkeyCombo) mTotalWidth += (int)mIcons[(int)HelpType::HotkeyCombo]->realWidth();
-      mTotalWidth += Math::roundi(mIcons[i]->realWidth());
+      mTotalWidth += iconWidth;
       mTotalWidth += (int)ICON_TEXT_SPACING;
       mTotalWidth += (mTextWidth[i] = Math::roundi(mFont->TextWidth(mHelp.Text(Help::TypeFromIndex(i)).ToUpperCaseUTF8())));
       mTotalWidth += (int)ENTRY_SPACING;
     }
 
   // Reset scrolling
-  mScrollingLength = mTotalWidth - Math::roundi(Renderer::Instance().DisplayWidthAsFloat() * mSizeFromTheme.x());
+  mScrollingLength = mTotalWidth - (int)(mSizeFromTheme.x() * Renderer::Instance().DisplayWidthAsFloat());
   mScrollingOffset = 0;
   mScrollingTimeAccumulator = 0;
   mScrolling = Scrolling::Initialize;

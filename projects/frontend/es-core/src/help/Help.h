@@ -97,7 +97,7 @@ class Help
      */
     [[nodiscard]] bool IsSet(HelpType type) const
     {
-      return (mMask & (1 << (int)type)) != 0;
+      return (mMask & (1LL << (int)type)) != 0;
     }
 
     [[nodiscard]] const String& Text(HelpType type) const
