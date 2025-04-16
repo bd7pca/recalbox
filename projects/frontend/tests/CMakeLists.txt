@@ -5,7 +5,16 @@ file(GLOB GOOGLETEST_SOURCES googletest/src/gtest-all.cc)
 file(GLOB_RECURSE TESTS_SOURCES tests/*.cpp)
 
 # Tested code & dependencies
-file(GLOB_RECURSE TESTED_PATH ../es-app/src/games/classifications/*.cpp ../es-core/src/utils/*.cpp ../es-core/src/RootFolders.cpp ../external/7zip/*.c)
+file(GLOB_RECURSE TESTED_PATH
+        ../es-app/src/games/classifications/*.cpp
+        ../es-core/src/utils/*.cpp
+        ../es-core/src/RootFolders.cpp
+        ../external/7zip/*.c
+        ../es-app/src/guis/menus/MenuDeserializer.cpp
+        ../es-app/src/guis/menus/MenuItemType.cpp
+        ../es-app/src/guis/menus/MenuDefinition.cpp
+        ../external/pugixml/src/pugixml.cpp
+)
 # All tested code
 set(ALL_TESTED_SOURCES ${TESTED_PATH})
 
@@ -18,6 +27,7 @@ include_directories(
         ../es-core/src
         ../es-app/src
         ../external
+        ../external/pugixml
         googletest/include
         googletest
 )
@@ -30,4 +40,5 @@ add_executable(
         ${ALL_TESTED_SOURCES}
 )
 
+target_compile_definitions(emulationstation_test PUBLIC TEST_ONLY=1)
 target_link_libraries(emulationstation_test pthread ${SDL2_LIBRARY} curl zip resolv ${UDEV_LIBRARIES} ${LIBLZMA_LIBRARIES})

@@ -304,6 +304,8 @@ void MenuBuilder::BuildMenuItemsFrom(const MenuDefinition& menuDefinition)
         }
         case ItemDefinition::ItemCategory::Setting:
         {
+          // Condition?
+          if (item.HasCondition()) if (!SimpleExpressionEvaluator(*this).Evaluate(item.Condition())) break;
           AddSetting(context, item);
           break;
         }

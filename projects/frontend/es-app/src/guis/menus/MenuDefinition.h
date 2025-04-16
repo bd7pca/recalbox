@@ -3,11 +3,42 @@
 //
 #pragma once
 
-#include "utils/String.h"
-#include "themes/MenuThemeData.h"
 #include "MenuItemType.h"
-#include "utils/eval/SimpleExpressionEvaluator.h"
-#include "utils/locale/LocaleHelper.h"
+#include <utils/String.h>
+#include <utils/eval/SimpleExpressionEvaluator.h>
+#include <utils/locale/LocaleHelper.h>
+#include <utils/cplusplus/Bitflags.h>
+
+#ifndef TEST_ONLY
+  #include "themes/MenuThemeData.h"
+  #define SelectedMenuIconType MenuThemeData::MenuIcons::Type
+#else
+enum class SelectedMenuIconType
+{
+  Unknown = -1,
+  Kodi = 0,
+  System,
+  RecalboxRGBDual,
+  Updates,
+  InGame,
+  Controllers,
+  Ui,
+  Download,
+  Arcade,
+  Tate,
+  Sound,
+  Network,
+  Scraper,
+  Advanced,
+  Quit,
+  Restart,
+  Shutdown,
+  Fastshutdown,
+  License,
+  Lists,
+  Bios,
+};
+#endif
 
 // Single item definition
 class ItemDefinition
@@ -123,7 +154,7 @@ class ItemDefinition
      */
     explicit ItemDefinition(const String& caption)
       : mCaption(caption)
-      , mIcon(MenuThemeData::MenuIcons::Type::Unknown)
+      , mIcon(SelectedMenuIconType::Unknown)
       , mType(ItemCategory::Header)
       , mItemType(MenuItemType::_Error_)
       , mMenuType(MenuContainerType::_Error_)
@@ -143,7 +174,7 @@ class ItemDefinition
      * @param unselectableHelp Help string when the item is grayed
      * @param condition Dynamic condition for the item to appear in the menu
      */
-    ItemDefinition(const MenuItemType itemType, MenuThemeData::MenuIcons::Type icon, const String& caption, const String& caption2, const String& altCaptionIf, const String& help, const String& unselectableHelp, ForEach forEach, const String& condition, const String& grayedcondition, bool relaunch, bool reboot, bool bootConf)
+    ItemDefinition(const MenuItemType itemType, SelectedMenuIconType icon, const String& caption, const String& caption2, const String& altCaptionIf, const String& help, const String& unselectableHelp, ForEach forEach, const String& condition, const String& grayedcondition, bool relaunch, bool reboot, bool bootConf)
       : mCaption(caption)
       , mCaption2(caption2)
       , mCaptionIf(altCaptionIf)
@@ -171,7 +202,7 @@ class ItemDefinition
      * @param unselectableHelp Help string when the item is grayed
      * @param condition Dynamic condition for the submenu to appear in the menu
      */
-    ItemDefinition(const MenuContainerType& menu, MenuThemeData::MenuIcons::Type icon, const String& caption, const String& altCaptionIf, const String& help, const String& unselectableHelp, ForEach forEach, const String& condition, const String& grayedcondition, bool include)
+    ItemDefinition(const MenuContainerType& menu, SelectedMenuIconType icon, const String& caption, const String& altCaptionIf, const String& help, const String& unselectableHelp, ForEach forEach, const String& condition, const String& grayedcondition, bool include)
       : mCaption(caption)
       , mCaptionIf(altCaptionIf)
       , mHelp(help)
@@ -207,7 +238,7 @@ class ItemDefinition
       , mUnselectableHelp(grayedHelp)
       , mCondition(condition)
       , mGrayedCondition(grayedCondition)
-      , mIcon(MenuThemeData::MenuIcons::Type::Unknown)
+      , mIcon(SelectedMenuIconType::Unknown)
       , mType(ItemCategory::Setting)
       , mItemType(MenuItemType::_Settings_)
       , mMenuType(MenuContainerType::_Error_)
@@ -234,7 +265,7 @@ class ItemDefinition
     [[nodiscard]] bool HasCondition() const { return !mCondition.empty(); }
     [[nodiscard]] const String& GrayedCondition() const { return mGrayedCondition; }
     [[nodiscard]] bool HasGrayedCondition() const { return !mGrayedCondition.empty(); }
-    [[nodiscard]] MenuThemeData::MenuIcons::Type Icon() const { return mIcon; }
+    [[nodiscard]] SelectedMenuIconType Icon() const { return mIcon; }
     [[nodiscard]] ForEach Iterator() const { return mIterator; }
     [[nodiscard]] bool Reboot() const { return mReboot; }
     [[nodiscard]] bool Relaunch() const { return mRelaunch; }
@@ -277,7 +308,7 @@ class ItemDefinition
     const String mUnselectableHelp;       //!< Item/SubMenu unselectable help
     const String mCondition;              //!< Dynamic condition
     const String mGrayedCondition;        //!< Dynamic grayed condition
-    MenuThemeData::MenuIcons::Type mIcon; //!< Icon
+    SelectedMenuIconType mIcon; //!< Icon
     const ItemCategory mType;             //!< Type
     const MenuItemType mItemType;         //!< Item type
     const MenuContainerType mMenuType;    //!< Submenu identifier
@@ -299,13 +330,13 @@ struct MenuDefinition
   const String mUnselectableHelp;                     //!< Item/SubMenu unselectable help
   const String mCondition;                            //!< Dynamic condition
   const String mGrayedCondition;                      //!< Dynamic grayed condition
-  MenuThemeData::MenuIcons::Type mIcon;               //!< Icon
+  SelectedMenuIconType mIcon;               //!< Icon
   ItemDefinition::ForEach mIterator;                  //!< Iterator
   const MenuContainerType mType;                      //!< Menu type
   const bool mAnimated;                               //!< Menu animation ?
   const bool mInclude;                                //!< Include menu ?
 
-  MenuDefinition(MenuContainerType type, MenuThemeData::MenuIcons::Type icon, const String& caption, const String& altCaptionIf, std::vector<ItemDefinition>&& items,
+  MenuDefinition(MenuContainerType type, SelectedMenuIconType icon, const String& caption, const String& altCaptionIf, std::vector<ItemDefinition>&& items,
                  const String& help, const String& unselectableHelp, ItemDefinition::ForEach forEach, const String& condition, const String& grayedcondition, bool animated, bool include)
     : mItems(items)
     , mCaption(caption)

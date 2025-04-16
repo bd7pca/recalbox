@@ -14,6 +14,7 @@
 #include "themes/ThemeSpec.h"
 #include "MenuEventProcessor.h"
 #include "MenuPersistantData.h"
+#include "MenuDeserializer.h"
 #include <systems/SystemManager.h>
 #include <hardware/devices/storage/StorageDevices.h>
 #include <scraping/scrapers/ScrapingMethod.h>
@@ -80,8 +81,9 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
       , mConf(RecalboxConf::Instance())
       , mCrtConf(CrtConf::Instance())
       , mSender(*this)
+      , mMenuFilePath(menuPath)
     {
-      DeserializeMenus(menuPath);
+      mDeserializer.DeserializeMenus(menuPath);
     }
 
     /*!
@@ -96,7 +98,7 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
 
     const MenuDefinition& GetMenuDefinition(MenuContainerType menuType)
     {
-      MenuDefinition* menu = mMenuDefinitions.try_get(menuType);
+      const MenuDefinition* menu = mDeserializer.MenuDefinitions().try_get(menuType);
       if (menu != nullptr) return *menu;
       { LOG(LogFatal) << "[MenuProvider] Unknown submenu identifier '" << (int)menuType; }
       __builtin_unreachable();
@@ -147,7 +149,7 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
     const ScriptDescriptorList& LoadUserScripts();
 
     #if defined(BETA) || defined(DEBUG)
-      void Reload() { DeserializeMenus(mMenuFilePath); }
+      void Reload() { mDeserializer.DeserializeMenus(mMenuFilePath); }
     #endif
 
   private:
@@ -173,8 +175,8 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
     //! Crt configuration reference
     CrtConf& mCrtConf;
 
-    //! Menus definititons id:definition
-    HashMap<MenuContainerType, MenuDefinition> mMenuDefinitions;
+    //! Menu deserializer
+    MenuDeserializer mDeserializer;
 
     //! Message
     SyncMessageSender<const ItemSelectorBase<ThemeSpec>*> mSender;
@@ -191,61 +193,6 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
     ScriptDescriptorList mUserScripts;
 
     /*!
-     * @brief Deserialize menu.xml
-     */
-    void DeserializeMenus(const Path& menuPath);
-
-    /*!
-     * @brief Deserialize menu.xml
-     * @return True if the operation is successfull, false otherwise
-     */
-    bool DeserializeXml(const Path& xmlPath);
-
-    /*!
-     * @brief Deserialize single menu
-     * @param menu Menu xml node
-     * @param items Item list in which to add new deserialized submenu - null for top level menus menu
-     */
-    void DeserializeMenu(const String& parentId, const XmlNode& menu, std::vector<ItemDefinition>* items);
-
-    /*!
-     * @brief Deserialize menu reference
-     * @param parentId parent menu identifier
-     * @param items Item list in which to add new deserialized reference
-     * @param menuRef menu reference node
-     */
-    void DeserializeMenuRef(const String& parentId, std::vector<ItemDefinition>& items, const XmlNode& menuRef);
-
-    /*!
-     * @brief Deserialize single item
-     * @param parentId parent menu identifier
-     * @param items Item list in which to add new deserialized item
-     * @param item Item xml node
-     */
-    void DeserializeItem(const String& parentId, std::vector<ItemDefinition>& items, const XmlNode& item);
-
-    /*!
-     * @brief Deserialize single setting
-     * @param parentId parent menu identifier
-     * @param items Item list in which to add new deserialized item
-     * @param item Item xml node
-     */
-    void DeserializeSetting(const String& parentId, std::vector<ItemDefinition>& items, const XmlNode& item);
-
-    /*!
-     * @brief Deserialize header
-     * @param parentId parent menu identifier
-     * @param items Item list in which to add new deserialized header
-     * @param header Header xml node
-     */
-    void DeserializeHeader(const String& parentId, std::vector<ItemDefinition>& items, const XmlNode& header);
-
-    /*!
-     * @brief Check all submenu reference and verify reference ID are existing menus
-     */
-    void CheckMenuReferences();
-
-    /*!
      * @brief Build & display a menu from a string identifier
      * @param identifier Menu identifier
      * @param context Context to merge
@@ -260,14 +207,6 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
      * @param itemParent Item that created this menu - may be null
      */
     void BuildMenu(const MenuDefinition& definition, const InheritableContext& context, const ItemBase* itemParent);
-
-    /*!
-     * @brief Check an item against allowed properties. Fail if at least one attribute is unknown
-     * @param parentId Parent menu id
-     * @param allowedProperties List of allowed properties
-     * @param node XML node to check
-     */
-    void CheckProperties(const String& parentId, const Array<const char*>& allowedProperties, const XmlNode& node);
 
     /*!
      * @brief Core setting changed

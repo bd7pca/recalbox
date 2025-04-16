@@ -3,6 +3,8 @@
 //
 
 #include "MenuDefinition.h"
+#include <utils/storage/HashMap.h>
+#include <utils/Log.h>
 
 ItemDefinition::FileType ItemDefinition::FileTypeFromString(const String& typeString)
 {

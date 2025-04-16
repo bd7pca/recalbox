@@ -30,7 +30,7 @@ class SimpleExpressionEvaluator
      * @brief Constructor
      * @param identifierEvaluator Interface to
      */
-    SimpleExpressionEvaluator(IIdentifierEvaluator& identifierEvaluator)
+    explicit SimpleExpressionEvaluator(IIdentifierEvaluator& identifierEvaluator)
       : mEvaluator(identifierEvaluator)
     {}
 
