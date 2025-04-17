@@ -323,7 +323,7 @@
 
 <script lang="ts" setup>
 import { QTableColumn } from 'quasar';
-import { useBiosStore } from 'stores/bios';
+import { useBiosStore } from 'stores/emulation/bios';
 import { copy } from 'src/utils/copy';
 import { storeToRefs } from 'pinia';
 import { BiosEntry } from 'stores/types/misc';

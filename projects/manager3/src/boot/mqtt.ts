@@ -3,8 +3,8 @@
  */
 import mqtt from 'mqtt';
 import { useEmulationstationStore } from 'stores/configuration/emulationstation';
-import { useMonitoringStore } from 'stores/monitoring';
-import { Actions, EventResponse, MonitoringResponse } from 'stores/types/mqtt';
+import { useMonitoringStore } from 'stores/common/monitoring';
+import { Actions, EventResponse, MonitoringResponse } from 'stores/common/monitoring.d';
 
 const options: { clientId: string } = {
   clientId: `mqttjs_${Math.random().toString(16).substring(2, 8)}`,

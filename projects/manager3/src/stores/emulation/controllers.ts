@@ -8,7 +8,7 @@ import { FetchStore } from 'stores/plugins/fetchStorePlugin';
 import { PostStore } from 'stores/plugins/postStorePlugin';
 import {
   ControllersConfigOptionsResponse, ControllersConfigResponse,
-} from 'stores/types/controllers';
+} from 'stores/emulation/controllers.d';
 
 export interface ControllersStoreState extends FetchStore, PostStore, FetchOptionsStore {
   _baseUrl: string;

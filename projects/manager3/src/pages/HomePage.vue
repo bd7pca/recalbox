@@ -43,15 +43,15 @@
 </template>
 
 <script lang="ts" setup>
-import { useMonitoringStore } from 'src/stores/monitoring';
+import { useMonitoringStore } from 'src/stores/common/monitoring';
 import { HomeStat } from 'stores/types/misc';
 import { computed } from 'vue';
 import SystemStat from 'components/ui-kit/PercentStat.vue';
 import TotalStat from 'components/ui-kit/TotalStat.vue';
-import { useSystemsStore } from 'stores/systems';
+import { useSystemsStore } from 'stores/emulation/systems';
 import SystemView from 'components/home/SystemView.vue';
 import GameView from 'components/home/GameView.vue';
-import { useRomsStore } from 'stores/roms';
+import { useRomsStore } from 'stores/emulation/roms';
 import { useI18n } from 'vue-i18n';
 
 const { t } = useI18n({ useScope: 'global' });

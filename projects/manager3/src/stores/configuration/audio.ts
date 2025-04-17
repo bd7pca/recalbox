@@ -6,7 +6,7 @@ import { formatStringList } from 'src/utils/formatStringList';
 import { FetchOptionsStore } from 'stores/plugins/fetchOptionsStorePlugin';
 import { FetchStore } from 'stores/plugins/fetchStorePlugin';
 import { PostStore } from 'stores/plugins/postStorePlugin';
-import { AudioConfigOptionsResponse, AudioConfigResponse } from 'stores/types/audio';
+import { AudioConfigOptionsResponse, AudioConfigResponse } from 'stores/configuration/audio.d';
 import { CONFIGURATION } from 'src/router/api.routes';
 
 export interface AudioStoreState extends FetchStore, PostStore, FetchOptionsStore {

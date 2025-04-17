@@ -1,4 +1,4 @@
-import { CurrentSystemMetaData } from 'stores/types/emulationstation';
+import { CurrentSystemMetaData } from 'stores/configuration/emulationstation.d';
 
 type SystemsMetaData = Record<string, CurrentSystemMetaData>
 

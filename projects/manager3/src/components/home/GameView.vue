@@ -166,7 +166,7 @@ import AnimatedSleepEmote from 'components/ui-kit/AnimatedSleepEmote.vue';
 import OverlayMessage from 'components/ui-kit/OverlayMessage.vue';
 import { storeToRefs } from 'pinia';
 import { useEmulationstationStore } from 'stores/configuration/emulationstation';
-import { Actions } from 'stores/types/mqtt';
+import { Actions } from 'stores/common/monitoring.d';
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 

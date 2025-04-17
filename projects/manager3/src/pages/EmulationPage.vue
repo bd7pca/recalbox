@@ -87,7 +87,7 @@
 <script lang="ts" setup>
 import { useGlobalStore } from 'stores/configuration/global';
 import { ref } from 'vue';
-import { useControllersStore } from 'stores/configuration/controllers';
+import { useControllersStore } from 'stores/emulation/controllers';
 import { useEmulationstationStore } from 'stores/configuration/emulationstation';
 import { useSystemStore } from 'stores/configuration/system';
 import { useTateStore } from 'stores/configuration/tate';

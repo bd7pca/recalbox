@@ -10,7 +10,7 @@ import { PostStore } from 'stores/plugins/postStorePlugin';
 import {
   SystemConfigOptionsResponse,
   SystemConfigResponse,
-} from 'stores/types/system';
+} from 'stores/configuration/system.d';
 
 export interface SystemStoreState extends FetchStore, PostStore, FetchOptionsStore {
   _baseUrl: string;

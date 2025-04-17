@@ -14,14 +14,14 @@ import { ApiProviderStore } from 'stores/plugins/apiProviderStorePlugin';
 import { FetchOptionsStore } from 'stores/plugins/fetchOptionsStorePlugin';
 import { FetchStore } from 'stores/plugins/fetchStorePlugin';
 import { PostStore } from 'stores/plugins/postStorePlugin';
-import { useSystemsStore } from 'stores/systems';
+import { useSystemsStore } from 'stores/emulation/systems';
 import {
   EmulationStationConfigOptionsResponse,
   EmulationStationConfigResponse,
   EmulationStationCurrentState,
   RomMetaData,
-} from 'stores/types/emulationstation';
-import { Actions, EventResponse } from 'stores/types/mqtt';
+} from 'stores/configuration/emulationstation.d';
+import { Actions, EventResponse } from 'stores/common/monitoring.d';
 
 const api: string|undefined = apiUrl;
 

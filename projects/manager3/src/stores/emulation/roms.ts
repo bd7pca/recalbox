@@ -3,7 +3,7 @@
  */
 import { defineStore } from 'pinia';
 import { getPath, ROMS, SYSTEMS } from 'src/router/api.routes';
-import { Rom } from 'src/stores/types/roms';
+import { Rom } from 'src/stores/emulation/roms.d';
 import { ApiProviderStore } from 'stores/plugins/apiProviderStorePlugin';
 
 export interface RomsStoreState extends ApiProviderStore {

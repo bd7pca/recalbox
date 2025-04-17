@@ -4,9 +4,8 @@
 import { defineStore } from 'pinia';
 import { MONITORING } from 'src/router/api.routes';
 import { FetchStore } from 'stores/plugins/fetchStorePlugin';
-import { MonitoringResponse } from 'stores/types/mqtt';
+import { MonitoringResponse, StoragesResponse } from 'stores/common/monitoring.d';
 import { toRaw } from 'vue';
-import { StoragesResponse } from 'stores/types/storages';
 
 export interface MonitoringStoreState extends FetchStore {
   _baseUrl: string;

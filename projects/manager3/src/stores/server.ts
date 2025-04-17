@@ -4,7 +4,7 @@
 import { defineStore } from 'pinia';
 import { SYSTEM } from 'src/router/api.routes';
 import { Api80ProviderStore } from 'stores/plugins/api80ProviderStorePlugin';
-import { ServerResponse } from 'stores/types/server';
+import { ServerResponse } from 'stores/server.d';
 
 export interface ServerStoreState extends Api80ProviderStore {
   available: boolean;

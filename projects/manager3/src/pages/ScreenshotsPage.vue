@@ -130,11 +130,11 @@
 
 <script lang="ts" setup>
 import { ref } from 'vue';
-import { useMediaStore } from 'stores/media';
+import { useMediaStore } from 'stores/common/media';
 import { storeToRefs } from 'pinia';
 import { useI18n } from 'vue-i18n';
 import { openURL, useQuasar } from 'quasar';
-import { MediaType } from 'stores/types/medias';
+import { MediaType } from 'stores/common/media.d';
 
 const { t } = useI18n({ useScope: 'global' });
 

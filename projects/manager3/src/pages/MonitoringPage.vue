@@ -18,7 +18,7 @@
 </template>
 
 <script lang="ts" setup>
-import { useMonitoringStore } from 'stores/monitoring';
+import { useMonitoringStore } from 'stores/common/monitoring';
 import { storeToRefs } from 'pinia';
 import { computed } from 'vue';
 import CPUChartContent from 'components/monitoring/CPUChartContent.vue';

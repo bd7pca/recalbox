@@ -10,7 +10,7 @@ import { PostStore } from 'stores/plugins/postStorePlugin';
 import {
   ScraperConfigOptionsResponse,
   ScraperConfigResponse,
-} from 'stores/types/scraper';
+} from 'stores/configuration/scraper.d';
 
 export interface ScraperStoreState extends FetchStore, PostStore, FetchOptionsStore {
   _baseUrl: string;

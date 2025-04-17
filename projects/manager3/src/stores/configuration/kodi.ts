@@ -7,7 +7,7 @@ import { formatStringList } from 'src/utils/formatStringList';
 import { FetchOptionsStore } from 'stores/plugins/fetchOptionsStorePlugin';
 import { FetchStore } from 'stores/plugins/fetchStorePlugin';
 import { PostStore } from 'stores/plugins/postStorePlugin';
-import { KodiConfigOptionsResponse, KodiConfigResponse } from 'stores/types/kodi';
+import { KodiConfigOptionsResponse, KodiConfigResponse } from 'stores/configuration/kodi.d';
 
 export interface KodiStoreState extends FetchStore, PostStore, FetchOptionsStore {
   _baseUrl: string;

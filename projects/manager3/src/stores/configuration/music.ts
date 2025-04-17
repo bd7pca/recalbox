@@ -8,7 +8,7 @@ import { PostStore } from 'stores/plugins/postStorePlugin';
 import {
   MusicConfigOptionsResponse,
   MusicConfigResponse,
-} from 'stores/types/music';
+} from 'stores/configuration/music.d';
 
 export interface MusicStoreState extends FetchStore, PostStore {
   _baseUrl: string;

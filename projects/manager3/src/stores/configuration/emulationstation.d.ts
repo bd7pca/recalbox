@@ -2,7 +2,7 @@
  * @author Nicolas TESSIER aka Asthonishia
  */
 import { SimpleStringListObject, StringListObject } from 'stores/types/misc';
-import { Actions } from 'stores/types/mqtt';
+import { Actions } from 'stores/monitoring.d';
 
 export interface EmulationStationConfigResponse {
   bootongamelist: {

@@ -100,7 +100,7 @@
 <script lang="ts" setup>
 import LongDataList from 'components/ui-kit/LongDataList.vue';
 import { copy } from 'src/utils/copy';
-import { useVersionsStore } from 'stores/versions';
+import { useVersionsStore } from 'stores/common/versions';
 import { storeToRefs } from 'pinia';
 
 const versionsStore = useVersionsStore();

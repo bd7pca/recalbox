@@ -6,7 +6,7 @@ import { MEDIA } from 'src/router/api.routes';
 import { date } from 'quasar';
 import { ApiProviderStore } from 'stores/plugins/apiProviderStorePlugin';
 import { FetchStore } from 'stores/plugins/fetchStorePlugin';
-import { MediasResponse, Screenshot, MediaType } from 'stores/types/medias';
+import { MediasResponse, Screenshot, MediaType } from 'stores/common/media.d';
 import { apiUrl } from 'boot/axios';
 
 export interface MediaStoreState extends FetchStore, ApiProviderStore {

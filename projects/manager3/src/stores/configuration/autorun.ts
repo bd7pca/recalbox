@@ -9,7 +9,7 @@ import { PostStore } from 'stores/plugins/postStorePlugin';
 import {
   AutorunConfigOptionsResponse,
   AutorunConfigResponse,
-} from 'stores/types/autorun';
+} from 'stores/configuration/autorun.d';
 
 export interface AutorunStoreState extends FetchStore, PostStore, FetchOptionsStore {
   _baseUrl: string;

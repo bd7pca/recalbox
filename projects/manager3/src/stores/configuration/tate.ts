@@ -6,7 +6,7 @@ import { CONFIGURATION } from 'src/router/api.routes';
 import { FetchOptionsStore } from 'stores/plugins/fetchOptionsStorePlugin';
 import { FetchStore } from 'stores/plugins/fetchStorePlugin';
 import { PostStore } from 'stores/plugins/postStorePlugin';
-import { TateConfigOptionsResponse, TateConfigResponse } from 'stores/types/tate';
+import { TateConfigOptionsResponse, TateConfigResponse } from 'stores/configuration/tate.d';
 
 export interface TateStoreState extends FetchStore, PostStore, FetchOptionsStore {
   _baseUrl: string;

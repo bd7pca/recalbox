@@ -9,7 +9,7 @@ import { PostStore } from 'stores/plugins/postStorePlugin';
 import {
   HatConfigOptionsResponse,
   HatConfigResponse,
-} from 'stores/types/hat';
+} from 'stores/configuration/hat.d';
 
 export interface HatStoreState extends FetchStore, PostStore, FetchOptionsStore {
   _baseUrl: string;

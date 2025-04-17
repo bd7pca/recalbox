@@ -5,7 +5,7 @@ import { defineStore } from 'pinia';
 import { CONFIGURATION } from 'src/router/api.routes';
 import { FetchStore } from 'stores/plugins/fetchStorePlugin';
 import { PostStore } from 'stores/plugins/postStorePlugin';
-import { HyperionConfigResponse } from 'stores/types/hyperion';
+import { HyperionConfigResponse } from 'stores/configuration/hyperion.d';
 
 export interface HyperionStoreState extends FetchStore, PostStore {
   _baseUrl: string;

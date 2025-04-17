@@ -80,7 +80,7 @@
 <script lang="ts" setup>
 import { ref, toRefs } from 'vue';
 import VersionsList from 'components/layout/VersionsList.vue';
-import { useVersionsStore } from 'stores/versions';
+import { useVersionsStore } from 'stores/common/versions';
 import { useServerStore } from 'stores/server';
 import { useI18n } from 'vue-i18n';
 

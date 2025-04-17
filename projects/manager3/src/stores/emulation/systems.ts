@@ -5,7 +5,7 @@ import { defineStore } from 'pinia';
 import { SYSTEMS } from 'src/router/api.routes';
 import { FetchStore } from 'stores/plugins/fetchStorePlugin';
 import { toRaw } from 'vue';
-import { SystemsResponse, Type } from 'stores/types/systems';
+import { SystemsResponse, Type } from 'stores/emulation/systems.d';
 
 export interface SystemsStoreState extends FetchStore {
   _baseUrl: string;

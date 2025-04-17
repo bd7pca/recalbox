@@ -61,7 +61,7 @@ import MobileScreenshotButton from 'components/layout/MobileScreenshotButton.vue
 import MobileShortcutsButton from 'components/layout/MobileShortcutsButton.vue';
 // import MobileVirtualDevicesButton from 'components/layout/MobileVirtualDevicesButton.vue';
 import { useEmulationstationStore } from 'stores/configuration/emulationstation';
-import { useSystemsStore } from 'stores/systems';
+import { useSystemsStore } from 'stores/emulation/systems';
 import { GlobalMenuLink } from 'stores/types/misc';
 import { ref } from 'vue';
 import ShortcutsFloatingButton from 'components/layout/ShortcutsFloatingButton.vue';

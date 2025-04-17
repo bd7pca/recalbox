@@ -8,7 +8,7 @@ import { PostStore } from 'stores/plugins/postStorePlugin';
 import {
   PatreonConfigOptionsResponse,
   PatreonConfigResponse,
-} from 'stores/types/patreon';
+} from 'stores/configuration/patreon.d';
 
 export interface PatreonStoreState extends FetchStore, PostStore {
   _baseUrl: string;

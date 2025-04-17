@@ -306,7 +306,7 @@ import WrappedTextInput from 'components/ui-kit/WrappedTextInput.vue';
 import WrappedToggle from 'components/ui-kit/WrappedToggle.vue';
 import { storeToRefs } from 'pinia';
 import { BOARDS } from 'src/utils/constants';
-import { useControllersStore } from 'stores/configuration/controllers';
+import { useControllersStore } from 'stores/emulation/controllers';
 import { useGlobalStore } from 'stores/configuration/global';
 import { useEmulationstationStore } from 'stores/configuration/emulationstation';
 import { useArchitectureStore } from 'stores/architecture';

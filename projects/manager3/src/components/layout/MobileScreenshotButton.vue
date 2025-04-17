@@ -10,5 +10,5 @@
 </template>
 
 <script lang="ts" setup>
-import { useMediaStore } from 'stores/media';
+import { useMediaStore } from 'stores/common/media';
 </script>

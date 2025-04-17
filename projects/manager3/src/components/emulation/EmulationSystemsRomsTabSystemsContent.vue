@@ -97,8 +97,8 @@
 </template>
 
 <script lang="ts" setup>
-import { useSystemsStore } from 'stores/systems';
-import { System } from 'stores/types/systems';
+import { useSystemsStore } from 'stores/emulation/systems';
+import { System } from 'stores/emulation/systems.d';
 import { computed, reactive, ref } from 'vue';
 import { storeToRefs } from 'pinia';
 import { apiUrl } from 'boot/axios';

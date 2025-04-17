@@ -9,7 +9,7 @@ import { PostStore } from 'stores/plugins/postStorePlugin';
 import {
   UpdatesConfigOptionsResponse,
   UpdatesConfigResponse,
-} from 'stores/types/updates';
+} from 'stores/configuration/updates.d';
 
 export interface UpdatesStoreState extends FetchStore, PostStore, FetchOptionsStore {
   _baseUrl: string;

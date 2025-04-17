@@ -194,9 +194,9 @@ import OverlayMessage from 'components/ui-kit/OverlayMessage.vue';
 import { storeToRefs } from 'pinia';
 import { useEmulationstationStore } from 'stores/configuration/emulationstation';
 import { useServerStore } from 'stores/server';
-import { useSystemsStore } from 'stores/systems';
-import { CurrentSystemMetaDataColors } from 'stores/types/emulationstation';
-import { Actions } from 'stores/types/mqtt';
+import { useSystemsStore } from 'stores/emulation/systems';
+import { CurrentSystemMetaDataColors } from 'stores/configuration/emulationstation.d';
+import { Actions } from 'stores/common/monitoring.d';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 

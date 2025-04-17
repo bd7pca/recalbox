@@ -9,7 +9,7 @@ import { PostStore } from 'stores/plugins/postStorePlugin';
 import {
   GlobalConfigOptionsResponse,
   GlobalConfigResponse,
-} from 'stores/types/global';
+} from 'stores/configuration/global.d';
 
 export interface GlobalStoreState extends FetchStore, PostStore, FetchOptionsStore {
   _baseUrl: string;

@@ -133,8 +133,8 @@
 
 <script lang="ts" setup>
 import { QTableColumn } from 'quasar';
-import { useRomsStore } from 'stores/roms';
-import { useSystemsStore } from 'stores/systems';
+import { useRomsStore } from 'stores/emulation/roms';
+import { useSystemsStore } from 'stores/emulation/systems';
 import { RomEntry } from 'stores/types/misc';
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
