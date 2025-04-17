@@ -25,7 +25,7 @@ Upgrade::Upgrade(WindowManager& window, bool firstRun)
   , mWindow(window)
   , mSender(*this)
   , mFirstRun(firstRun)
-  , mManualCheckPending(false)
+  , mManualCheckInterface(nullptr)
 {
   Thread::Start("Upgrade");
 }
@@ -48,7 +48,7 @@ void Upgrade::Run()
     while (IsRunning())
     {
       if (mSignal.WaitSignal(waitForSeconds * 1000LL))
-        if (!mManualCheckPending)
+        if (mManualCheckInterface == nullptr)
           return;
 
       // Next checks, once an hour
@@ -60,6 +60,7 @@ void Upgrade::Run()
         if (mSignal.WaitSignal(5000LL)) return;
         if (Networks::Instance().HasIP(Networks::IPVersion::Both, Networks::Interfaces::Both)) break;
       }
+      if (!IsRunning()) return;
 
       // Do we have to update?
       mRemoteVersion = GetRemoteVersion();
@@ -67,6 +68,7 @@ void Upgrade::Run()
       mRemoteReleaseNote = GetRemoteReleaseVersion();
       mLocalReleaseNote = Files::LoadFile(Path(sLocalReleaseNoteFile)).Trim();
 
+      bool hasUpdate = false;
       if (ValidateVersion(mRemoteVersion))
       {
         if (mRemoteVersion != mLocalVersion)
@@ -81,7 +83,7 @@ void Upgrade::Run()
           mPopupMessage += _("You're strongly recommended to update your Recalbox.\nNo support will be provided for older versions!");
 
           // Message box only if the option is on
-          if (RecalboxConf::Instance().GetUpdatesEnabled() || mManualCheckPending)
+          if (RecalboxConf::Instance().GetUpdatesEnabled() && mManualCheckInterface == nullptr)
           {
             while (mWindow.HasGui() || mWindow.isSleeping())
               Thread::Sleep(5000);
@@ -98,24 +100,14 @@ void Upgrade::Run()
               mMessageBoxMessage += mRemoteReleaseNote;
             }
           }
-
-          mSender.Send(true);
-          // Reset manual check
-          mManualCheckPending = false;
+          hasUpdate = true;
         }
-        else
-        {
-          { LOG(LogInfo) << "[Update] Remote version match local version. No update."; }
-          if (mManualCheckPending)
-          {
-            mMessageBoxMessage = (_F(_("Remote version {0} match the currently running version. No update required.")) / mRemoteVersion).ToString();
-            mSender.Send(false);
-          }
-          // Reset manual check
-          mManualCheckPending = false;
-        }
+        else { LOG(LogInfo) << "[Update] Remote version match local version. No update."; }
       }
       else { LOG(LogError) << "[Update] Invalid remote version! " << mRemoteVersion; }
+
+      if (mManualCheckInterface != nullptr || hasUpdate)
+        mSender.Send(hasUpdate);
     }
   }
   catch(std::exception& ex)
@@ -127,6 +119,13 @@ void Upgrade::Run()
 
 void Upgrade::ReceiveSyncMessage(bool updateAvaiable)
 {
+  if (mManualCheckInterface != nullptr)
+  {
+    mManualCheckInterface->ManualCheckResponse(updateAvaiable, NewVersion());
+    mManualCheckInterface = nullptr;
+    return;
+  }
+
   // Volatile popup
   if (updateAvaiable)
     mWindow.InfoPopupAdd(new GuiInfoPopup(mWindow, mPopupMessage, 10, PopupType::Recalbox));
@@ -304,8 +303,8 @@ String Upgrade::GetRemoteReleaseVersion()
   return releaseNote;
 }
 
-void Upgrade::DoManualCheck()
+void Upgrade::DoManualCheck(IManualUpdateCheckInterface* callback)
 {
-  mManualCheckPending = true;
+  mManualCheckInterface = callback;
   mSignal.Fire();
 }

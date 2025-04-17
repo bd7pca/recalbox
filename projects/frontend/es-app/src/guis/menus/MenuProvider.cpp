@@ -43,6 +43,7 @@
 #include "MenuSearchLicenceSelector.h"
 #include "guis/menus/modaltasks/MenuModalRefreshGamelist.h"
 #include "guis/menus/modaltasks/MenuModalRescanRoms.h"
+#include "guis/menus/modaltasks/MenuModalUpdateCheck.h"
 #include <systems/SystemManager.h>
 #include <guis/menus/base/ItemAction.h>
 #include <guis/menus/base/ItemSwitch.h>
@@ -664,7 +665,7 @@ void MenuProvider::MenuActionTriggered(ItemAction& item, int id)
       break;
     }
     case MenuItemType::UpdateStart: mWindow.pushGui(new GuiUpdateRecalbox(mWindow, Upgrade::Instance().TarUrl(), Upgrade::Instance().ImageUrl(), Upgrade::Instance().HashUrl(), Upgrade::Instance().NewVersion())); break;
-    case MenuItemType::UpdateCheckNow: Upgrade::Instance().DoManualCheck(); break;
+    case MenuItemType::UpdateCheckNow: MenuModalUpdateCheck::InitiateManualUpdateCheck(mWindow, (MenuBuilder&)item.Parent()); break;
     case MenuItemType::NetworkWPS: MenuModalTaskWPS::CreateWPS(mWindow, CoItemAsEditor(item, MenuItemType::NetworkSSID), CoItemAsEditor(item, MenuItemType::NetworkPassword)); break;
     case MenuItemType::UpdateGamelists:
     {

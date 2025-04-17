@@ -8,6 +8,7 @@
 #include <guis/GuiUpdateRecalbox.h>
 #include <WindowManager.h>
 #include "utils/locale/LocaleHelper.h"
+#include "IManualUpdateCheckInterface.h"
 
 // Forward declaration
 class WindowManager;
@@ -48,13 +49,13 @@ class Upgrade: public StaticLifeCycleControler<Upgrade>
      * @brief Return trimmed current version.
      * @return Current version
      */
-    String CurrentVersion() { return Files::LoadFile(Path(sLocalVersionFile)).Trim(" \t\r\n"); }
+    static String CurrentVersion() { return Files::LoadFile(Path(sLocalVersionFile)).Trim(" \t\r\n"); }
 
     /*!
      * @brief Return trimmed current version.
      * @return Current version
      */
-    String CurrentArch() { return Files::LoadFile(Path(sLocalArchFile)).Trim(" \t\r\n").Replace('_', '/'); }
+    static String CurrentArch() { return Files::LoadFile(Path(sLocalArchFile)).Trim(" \t\r\n").Replace('_', '/'); }
 
     /*!
      * @brief Return remote releasenote
@@ -98,7 +99,7 @@ class Upgrade: public StaticLifeCycleControler<Upgrade>
     /*!
      * @brief Check if an update is available, immediately
      */
-    void DoManualCheck();
+    void DoManualCheck(IManualUpdateCheckInterface* callback);
 
   private:
     class UpdatePopup : public GuiMsgBoxScroll
@@ -168,7 +169,7 @@ class Upgrade: public StaticLifeCycleControler<Upgrade>
     bool mFirstRun;
 
     //! Manual check required
-    bool mManualCheckPending;
+    IManualUpdateCheckInterface* mManualCheckInterface;
 
     /*
      * Thread implementation
@@ -216,7 +217,7 @@ class Upgrade: public StaticLifeCycleControler<Upgrade>
      * @param version Version to validate
      * @return True if the given version has been identified as valid, false otherwise
      */
-    bool ValidateVersion(const String& version);
+    static bool ValidateVersion(const String& version);
 };
 
 

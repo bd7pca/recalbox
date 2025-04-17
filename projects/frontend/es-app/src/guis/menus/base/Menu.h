@@ -99,7 +99,7 @@ class Menu : public Gui
      * Context
      */
 
-    const InheritableContext& Context() const { return mContext; }
+    [[nodiscard]] const InheritableContext& Context() const { return mContext; }
 
     /*
      * Work with items
@@ -121,25 +121,25 @@ class Menu : public Gui
      */
 
     //! Total item height
-    float ItemHeight() const final { return mList->EntryHeight(); }
+    [[nodiscard]] float ItemHeight() const final { return mList->EntryHeight(); }
 
     //! Total item height
-    float ItemWidth() const final { return mList->getWidth(); }
+    [[nodiscard]] float ItemWidth() const final { return mList->getWidth(); }
 
     //! Front Icon height
-    float IconHeight() const final { return mList->EntryHeight() * 0.7f; }
+    [[nodiscard]] float IconHeight() const final { return mList->EntryHeight() * 0.7f; }
 
     //! Font height
-    float FontHeight() const final { return mList->FontHeight(); }
+    [[nodiscard]] float FontHeight() const final { return mList->FontHeight(); }
 
     //! Margin
-    float Margin() const final { return mTextMargin; }
+    [[nodiscard]] float Margin() const final { return mTextMargin; }
 
     //! Texture cache
-    MenuThemeDataCache& Cache() const final { return mCache; };
+    [[nodiscard]] MenuThemeDataCache& Cache() const final { return mCache; };
 
     //! Get maximum menu area
-    Rectangle GetMenuMaximumArea() const final;
+    [[nodiscard]] Rectangle GetMenuMaximumArea() const final;
 
     //! Get font spacing for drawing
     [[nodiscard]] float Spacing() const final { return mList->Spacing(); };
