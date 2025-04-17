@@ -2018,12 +2018,9 @@ void SystemManager::FileSystemWatcherNotification(FileSystemWatcher& source, con
   {
     if (path.IsDirectory())
     {
-      if ((event & (EventType::MoveSelf | EventType::RemoveSelf | EventType::MovedFrom | EventType::MovedTo)) != 0)
-      {
-        bool emptyBefore = mDirtyGamelists.empty();
-        mDirtyGamelists.insert(system);
-        if (emptyBefore) mSystemAlteredInterface.SystemGamelistAltered(system);
-      }
+      bool emptyBefore = mDirtyGamelists.empty();
+      mDirtyRomFolders.insert(system);
+      if (emptyBefore) mSystemAlteredInterface.SystemRomFolderAltered(system);
     }
     else if (String extensions = String(' ').Append(system->Descriptor().Extension()).Append(' '); !path.Extension().empty() && extensions.Contains(path.Extension()))
     {

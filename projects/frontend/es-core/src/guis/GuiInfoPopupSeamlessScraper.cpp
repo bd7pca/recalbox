@@ -111,15 +111,15 @@ void GuiInfoPopupSeamlessScraper::SetScrapeEnd()
   }
 }
 
-void GuiInfoPopupSeamlessScraper::ScrapingStageCompleted(FileData* game, IScraperEngineStage::Stage stage,
-                                                         MetadataType changes)
+void GuiInfoPopupSeamlessScraper::ScrapingStageCompleted(FileData* game, IScraperEngineStage::Stage stage, MetadataType changes)
 {
   (void)stage;
   (void)changes;
+  SetScrapeResult(*game, mCounter, mTotal);
   if (mGamesToScrape.Contains(game))
   {
-    SetScrapeResult(*game, mCounter + 1, mTotal);
-    if (stage == IScraperEngineStage::Stage::Completed && ++mCounter >= mTotal)
+    mGamesToScrape.Remove(game);
+    if (++mCounter >= mTotal)
     {
       SetScrapeEnd();
       mTotal = mCounter = 0;
@@ -142,7 +142,6 @@ void GuiInfoPopupSeamlessScraper::AddGames(FileData::List& games)
     // Add games to current scrape
     mTotal += games.Count();
     mGamesToScrape.AddItems(games.BufferReadOnly(), games.Count());
-    Restart();
   }
 
   Restart();

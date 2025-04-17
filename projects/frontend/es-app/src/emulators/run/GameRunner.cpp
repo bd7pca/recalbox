@@ -203,11 +203,13 @@ bool GameRunner::RunGame(FileData& game, const EmulatorData& emulator, const Gam
 
     auto start = std::chrono::steady_clock::now();
 
+    game.System().PauseFileWatcher();
     // Start game thread
     ThreadRunner gameRunner(sdl2Runner, command, debug);
     // Start sdl2 loop
     sdl2Runner.Run();
     exitCode = gameRunner.ExitCode();
+    game.System().ResumeFileWatcher();
 
     auto end = std::chrono::steady_clock::now();
     long gameDuration = std::chrono::duration_cast<std::chrono::seconds>(end - start).count();
