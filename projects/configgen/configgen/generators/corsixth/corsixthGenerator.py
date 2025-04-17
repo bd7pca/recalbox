@@ -61,11 +61,6 @@ class CorsixTHGenerator(Generator):
         language = self.GetLanguage()
         gameLanguage = self.LANGUAGES[language] if language in self.LANGUAGES else "english"
         
-        # Create the config file if it doesn't exist first, avoiding a bug on first play
-        if not os.path.exists(self.configFile):
-            with open(self.configFile, 'w'):
-                pass
-
         # Config file
         conf = keyValueSettings(self.configFile, True)
         conf.loadFile(True).defineBool('true', 'false')
