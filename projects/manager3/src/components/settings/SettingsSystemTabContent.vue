@@ -674,8 +674,18 @@ import WrappedSlider from 'components/ui-kit/WrappedSlider.vue';
 import WrappedTextInput from 'components/ui-kit/WrappedTextInput.vue';
 import { useArchitectureStore } from 'stores/architecture';
 import { useI18n } from 'vue-i18n';
+import { Boards } from '@/utils/constants';
 
 const { t } = useI18n({ useScope: 'global' });
+const {
+  ODROID_GO2,
+  ODROID_XU4,
+  RG353X,
+  RPI_1,
+  RPI_3,
+  RPI_4_64,
+  RPI_5_64,
+} = Boards;
 
 const updateStore = useUpdatesStore();
 updateStore.fetch();
@@ -727,11 +737,11 @@ architectureStore.fetch();
 const { architecture } = storeToRefs(architectureStore);
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
-const isWpafAvailable = (arch: string) => false; // ['rpi3', 'rpi4_64', 'rpi5_64'].includes(arch);
-const isBrightnessAvailable = (arch: string) => ['odroidgo2', 'rg353x'].includes(arch);
-const isFbcpAvailable = (arch: string) => ['rpi1', 'rpi3', 'rpi4_64', 'rpi5_64'].includes(arch);
-const isPowerSwitchAvailable = (arch: string) => ['rpi1', 'rpi3', 'rpi4_64', 'rpi5_64'].includes(arch);
-const isSecondMiniTftAvailable = (arch: string) => ['odroidxu4', 'rpi1', 'rpi3', 'rpi4_64', 'rpi5_64'].includes(arch);
+const isWpafAvailable = (arch: string) => false; // [RPI_3, RPI_4_64, RPI_5_64].includes(arch);
+const isBrightnessAvailable = (arch: string) => [ODROID_GO2, RG353X].includes(arch as Boards);
+const isFbcpAvailable = (arch: string) => [RPI_1, RPI_3, RPI_4_64, RPI_5_64].includes(arch as Boards);
+const isPowerSwitchAvailable = (arch: string) => [RPI_1, RPI_3, RPI_4_64, RPI_5_64].includes(arch as Boards);
+const isSecondMiniTftAvailable = (arch: string) => [ODROID_XU4, RPI_1, RPI_3, RPI_4_64, RPI_5_64].includes(arch as Boards);
 
 </script>
 
