@@ -10,15 +10,15 @@ export default {
       {
         // Remove if using `const enums`
         // See https://kulshekhar.github.io/ts-jest/docs/getting-started/options/isolatedModules/
-        isolatedModules: true,
+        // isolatedModules: true,
       },
     ],
   },
   moduleNameMapper: {
-    "^stores/(.+)$": "<rootDir>/src/stores/$1",
-    "^boot/(.+)$": "<rootDir>/src/boot/$1",
-    "^components/(.+)$": "<rootDir>/src/components/$1",
-    "^src/utils/(.+)$": "<rootDir>/src/utils/$1",
+    '^stores/(.+)$': '<rootDir>/src/stores/$1',
+    '^boot/(.+)$': '<rootDir>/src/boot/$1',
+    '^components/(.+)$': '<rootDir>/src/components/$1',
+    '^src/utils/(.+)$': '<rootDir>/src/utils/$1',
   },
   globals: {
     'vue-jest': {
