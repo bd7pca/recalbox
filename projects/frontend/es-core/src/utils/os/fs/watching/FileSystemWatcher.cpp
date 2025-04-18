@@ -140,6 +140,7 @@ void FileSystemWatcher::ReadEventsFromBuffer(int length, std::queue<FileSystemEv
     if ((event->mask & IN_IGNORED) != 0u)
     {
       i += (int)(EVENT_SIZE + event->len);
+      Mutex::AutoLock locker(mGuardian);
       mPathToHandle.erase(HandleToPath(event->wd));
       mHandleToPath.erase(event->wd);
       continue;
@@ -151,8 +152,10 @@ void FileSystemWatcher::ReadEventsFromBuffer(int length, std::queue<FileSystemEv
       if (path.IsDirectory())
       {
         // If the event occurs on a new subdirectory, watch it !
-        if (!mPathToEvents.contains(path))
-          WatchFile(path, (EventType)event->mask);
+        Mutex::AutoLock locker(mGuardian);
+        // Lookup parent event
+        EventType* types = mPathToEvents.try_get(path.Directory());
+        if (types != nullptr) WatchFile(path, *types);
         event->mask |= IN_ISDIR;
       }
       to.push(FileSystemEvent(event->wd, (EventType)event->mask, path, DateTime()));

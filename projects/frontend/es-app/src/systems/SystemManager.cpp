@@ -2018,7 +2018,7 @@ void SystemManager::FileSystemWatcherNotification(FileSystemWatcher& source, con
   {
     if (path.IsDirectory())
     {
-      bool emptyBefore = mDirtyGamelists.empty();
+      bool emptyBefore = mDirtyRomFolders.empty();
       mDirtyRomFolders.insert(system);
       if (emptyBefore) mSystemAlteredInterface.SystemRomFolderAltered(system);
     }

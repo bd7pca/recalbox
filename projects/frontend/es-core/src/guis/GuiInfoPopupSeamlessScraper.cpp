@@ -14,13 +14,11 @@
 #include <themes/ThemeManager.h>
 #include <scraping/ScraperSeamless.h>
 
-String GuiInfoPopupSeamlessScraper::mTextTemplate("Scraping game %VALUE%/%TOTAL%\n%SYSTEM%\n%NAME%");
+String GuiInfoPopupSeamlessScraper::mTextTemplate("Scraping game... %COUNT% yet to go.\n%SYSTEM%\n%NAME%");
 
 GuiInfoPopupSeamlessScraper::GuiInfoPopupSeamlessScraper(WindowManager& window)
   : StaticLifeCycleControler("SeamlessUI")
-  , GuiInfoPopupBase(window, true, -1, PopupType::Scraper, 3, 2, Renderer::Instance().Is480pOrLower() ? 1.f : 1.6f)
-  , mCounter(0)
-  , mTotal(0)
+  , GuiInfoPopupBase(window, true, -1, PopupType::Scraper, 3, 1, Renderer::Instance().Is480pOrLower() ? 1.f : 1.6f)
 {
 }
 
@@ -43,7 +41,6 @@ float GuiInfoPopupSeamlessScraper::AddComponents(WindowManager& window, Componen
 
   mText        = std::make_shared<TextComponent>(window, "Starting background scraper...", Font::get((int)FONT_SIZE_TEXT), menuTheme.Text().color, TextAlignment::Top);
   mIcon        = std::make_shared<TextComponent>(window, iconText, Font::get((int)FONT_SIZE_ICON), menuTheme.Text().color, TextAlignment::Left);
-  mProgressBar = std::make_shared<ProgressBarComponent>(window, 1);
   mImage       = std::make_shared<ImageComponent>(window);
   mNoImage     = std::make_shared<ImageComponent>(window);
 
@@ -51,14 +48,11 @@ float GuiInfoPopupSeamlessScraper::AddComponents(WindowManager& window, Componen
   grid.setEntry(mText       , Vector2i(1, 0), false, false);
   grid.setEntry(mImage      , Vector2i(2, 0), false, false);
   grid.setEntry(mNoImage    , Vector2i(2, 0), false, false);
-  grid.setEntry(mProgressBar, Vector2i(0, 1), false, false, Vector2i(3, 1));
 
   mText->setSize(maxWidth - mIcon->getSize().y(), 0);
   float msgHeight = Math::min(maxHeight, Math::max(mText->getSize().y(), mIcon->getSize().y()));
   grid.setColWidthPerc(0, (float)(mIcon->getFont()->getSize() + paddingX) / maxWidth);
   grid.setColWidthPerc(2, (msgHeight * 1.5f) / maxWidth);
-  grid.setRowHeightPerc(1, 0.16f);
-  mProgressBar->setSize(maxWidth, 0);
   mImage->setResize(0.f, msgHeight * 0.9f);
   mNoImage->setResize(0.f, msgHeight * 0.9f);
   mNoImage->setImage(Path(":/no_image.png"));
@@ -68,21 +62,17 @@ float GuiInfoPopupSeamlessScraper::AddComponents(WindowManager& window, Componen
   return msgHeight * 1.16f;
 }
 
-void GuiInfoPopupSeamlessScraper::SetScrapeResult(const FileData& game, int value, int total)
+void GuiInfoPopupSeamlessScraper::SetScrapeResult(const FileData& game, int value)
 {
   if (Initialized())
   {
-    mProgressBar->setMaxValue(total);
-    mProgressBar->setCurrentValue(value);
     String msg(mTextTemplate);
-    msg.Replace("%VALUE%", String(value))
-       .Replace("%TOTAL%", String(total))
+    msg.Replace("%COUNT%", String(value))
        .Replace("%NAME%", game.Metadata().Name())
        .Replace("%SYSTEM%", game.System().FullName());
     mText->setVerticalAlignment(TextAlignment::Top);
     mText->setSize(Grid().getColWidth(1), Grid().getRowHeight(0));
     mText->setText(msg);
-    mProgressBar->setSize(mProgressBar->getSize().x(), Grid().getSize().y() * 0.08f);
     mImage->setResize(0.f, Grid().getRowHeight(0)* 0.9f);
     mNoImage->setResize(0.f, Grid().getRowHeight(0)* 0.9f);
     const MetadataDescriptor& meta = game.Metadata();
@@ -115,14 +105,13 @@ void GuiInfoPopupSeamlessScraper::ScrapingStageCompleted(FileData* game, IScrape
 {
   (void)stage;
   (void)changes;
-  SetScrapeResult(*game, mCounter, mTotal);
-  if (mGamesToScrape.Contains(game))
+  SetScrapeResult(*game, (int)mGamesToScrape.size());
+  if (mGamesToScrape.contains(game))
   {
-    mGamesToScrape.Remove(game);
-    if (++mCounter >= mTotal)
+    mGamesToScrape.erase(game);
+    if (mGamesToScrape.empty())
     {
       SetScrapeEnd();
-      mTotal = mCounter = 0;
       Stop(5000);
     }
   }
@@ -130,19 +119,9 @@ void GuiInfoPopupSeamlessScraper::ScrapingStageCompleted(FileData* game, IScrape
 
 void GuiInfoPopupSeamlessScraper::AddGames(FileData::List& games)
 {
-  if (mTotal == 0)
-  {
-    // New scrape
-    mCounter = 0;
-    mTotal = games.Count();
-    mGamesToScrape = games;
-  }
-  else
-  {
-    // Add games to current scrape
-    mTotal += games.Count();
-    mGamesToScrape.AddItems(games.BufferReadOnly(), games.Count());
-  }
+  // New scrape
+  for(FileData* game : games)
+    mGamesToScrape.insert(game);
 
   Restart();
   // Pops up or restart the UI

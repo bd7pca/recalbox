@@ -45,23 +45,16 @@ class GuiInfoPopupSeamlessScraper : public StaticLifeCycleControler<GuiInfoPopup
     std::shared_ptr<ImageComponent> mImage;
     //! No Image
     std::shared_ptr<ImageComponent> mNoImage;
-    //! Progress bar
-    std::shared_ptr<ProgressBarComponent> mProgressBar;
 
     //! Game to scrape
-    FileData::List mGamesToScrape;
-    //! progression Counter
-    int mCounter;
-    //! progression total
-    int mTotal;
+    HashSet<FileData*> mGamesToScrape;
 
     /*!
      * @brief Refresh game informations
      * @param game FileData
      * @param value current game
-     * @param total total game
      */
-    void SetScrapeResult(const FileData& game, int value, int total);
+    void SetScrapeResult(const FileData& game, int value);
 
     /*!
      * @brief Scraping completed
