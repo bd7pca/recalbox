@@ -54,6 +54,7 @@
       </template>
     </OverlayMessage>
     <OverlayMessage
+      class="sleep-mode"
       v-else-if="currentState.currentRom === null"
     >
       <template v-slot:content>
@@ -179,6 +180,20 @@ const infoOpen = ref<boolean>(false);
 </script>
 
 <style lang="sass" scoped>
+body.body--dark
+  .header
+    border-bottom: 2px solid $dark-grey-strong
+
+    .title
+      color: $dark-grey-light
+
+      .q-icon
+        color: $dark-grey-light
+
+  .sleep-mode
+    .q-icon
+      color: $dark-grey-strong
+
 .value
   padding-left: 2em
 

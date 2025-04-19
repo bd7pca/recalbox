@@ -23,6 +23,23 @@
           {{ t('home.system.es.restart') }}
         </q-tooltip>
       </q-btn>
+      <q-btn
+        flat
+        rounded
+        square
+        icon="mdi-play"
+        :text-color="!serverStore.available ? 'positive' : 'secondary'"
+        @click="$q.dark.toggle()"
+      >
+        <q-tooltip
+          class="bg-primary"
+          :offset="[10, 10]"
+          content-class="bg-primary"
+          content-style="font-size: 16px"
+        >
+          {{ t('home.system.es.start') }}
+        </q-tooltip>
+      </q-btn>
 <!--      <q-btn-->
 <!--        flat-->
 <!--        rounded-->
@@ -191,11 +208,14 @@ import AnimatedLines from 'components/ui-kit/AnimatedLines.vue';
 import AnimatedSleepEmote from 'components/ui-kit/AnimatedSleepEmote.vue';
 import OverlayMessage from 'components/ui-kit/OverlayMessage.vue';
 import { storeToRefs } from 'pinia';
+import { useQuasar } from 'quasar';
 import { useEmulationstationStore } from 'stores/configuration/emulationstation';
 import { useServerStore } from 'stores/server';
 import { Actions } from 'stores/common/monitoring.d';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
+
+const $q = useQuasar();
 
 const { t } = useI18n({ useScope: 'global' });
 
@@ -221,6 +241,16 @@ function redirect() {
 </script>
 
 <style lang="sass" scoped>
+body.body--dark
+  .header
+    border-bottom: 2px solid $dark-grey-strong
+
+    .title
+      color: $dark-grey-light
+
+      .q-icon
+        color: $dark-grey-light
+
 .consoleContainer
   position: absolute
   bottom: 1em

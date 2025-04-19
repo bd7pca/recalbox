@@ -21,7 +21,11 @@ const {
 const classes = computed(() => `overlayMessage${background.value ? ' background' : ''}`);
 </script>
 
-<style lang="sass">
+<style lang="sass" scoped>
+body.body--dark
+  .background
+    background: rgba($dark-grey-medium, .8)
+
 .background
   background: rgba($rc-light-grey, .8)
 

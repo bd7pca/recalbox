@@ -5,7 +5,8 @@
   <q-page class="background home">
     <div class="header">
       <div class="background-container">
-        <img src="../assets/recalbox.svg" alt="Recalbox" />
+        <img v-if="!Dark.isActive" src="../assets/recalbox.svg" alt="Recalbox" />
+        <img v-else src="../assets/recalbox-dark.svg" alt="Recalbox" />
       </div>
     </div>
     <div class="row stats">
@@ -43,6 +44,7 @@
 </template>
 
 <script lang="ts" setup>
+import { Dark } from 'quasar';
 import { useMonitoringStore } from 'src/stores/common/monitoring';
 import { HomeStat } from 'stores/types/misc';
 import { computed } from 'vue';
@@ -89,6 +91,28 @@ const percents = computed<HomeStat[]>(() => [
 </script>
 
 <style lang="sass" scoped>
+body.body--dark
+  .stats
+    background: $dark-grey-strong
+    hr
+      background: $dark-grey-medium
+    .preview
+      color: $dark-grey-light
+
+  .home
+    .header
+      background-image: linear-gradient(to right, $dark-grey-strong, $dark-grey-light)
+
+    .system, .game, .system:after
+      background: $dark-grey-medium
+
+    .system
+      border-right: 2px solid $dark-grey-strong
+
+    .system:after
+      border-top: 2px solid $dark-grey-strong
+      border-right: 2px solid $dark-grey-strong
+
 .home
   height: 100%
 

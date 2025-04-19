@@ -119,6 +119,15 @@ useSystemsStore().fetch().then(() => {
 </script>
 
 <style lang="sass">
+body.body--dark
+  .menu
+    background: $dark-grey-strong
+    border-right: 1px solid $dark-grey-medium
+
+  .help-menu-container
+    background-color: rgba($dark-grey-strong, .8)
+    border-radius: 4px
+
 header
   button
     i

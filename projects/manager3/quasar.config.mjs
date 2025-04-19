@@ -149,6 +149,9 @@ export default configure((ctx) => ({
         spinnerSize: 140,
         customClass: 'custom-loader',
       },
+      dark: {
+        dark: 'auto', // <--- enable dark mode by default
+      },
     },
     lang: 'fr', // Quasar language pack
 

@@ -10,7 +10,7 @@
     color="white"
     id="virtual-devices-button"
     @click="useMediaStore().takeScreenshot()"
-    style="margin-right: 1em;"
+    style="margin-right: 1em; border-radius: 4px;"
   >
     <q-tooltip class="bg-primary" anchor="top middle" self="bottom middle" :offset="[10, 10]">
       {{ t('emulation.screenshots.tooltip') }}

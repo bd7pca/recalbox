@@ -203,3 +203,10 @@ $icon-recalbox-buttons: "\e905"
 
   .home .home-emustation
     height: calc(100vh - 292px - 5em)
+
+// Dark mode
+body.body--dark
+  .background
+    &:before
+      color: rgba($dark-grey-light, .8)
+      z-index: 1

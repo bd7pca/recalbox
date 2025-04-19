@@ -39,6 +39,26 @@ const {
 </script>
 
 <style lang="sass">
+body.body--dark
+  .menu
+    .q-link
+      color: $dark-grey-light
+
+      &:hover
+        color: $accent
+
+    .q-router-link--active
+      color: $accent
+
+      i
+        color: $accent
+
+    .q-router-link--active:after
+      color: $dark-grey-light
+
+    .q-separator--horizontal
+      background: $dark-grey-medium
+
 .menu
   //aside
   .q-link
