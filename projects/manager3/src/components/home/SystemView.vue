@@ -63,9 +63,8 @@
   </div>
   <div class="informations">
     <AnimatedLines
-      v-if="currentState.currentSystem && colors"
-      :colors="currentState.currentSystem.metaData.colors[emulationstation['theme.region'].value]
-      ?? currentState.currentSystem.metaData.colors.eu"
+      :colors="currentState.currentSystem?.metaData.colors[emulationstation['theme.region'].value]
+      ?? currentState.currentSystem?.metaData.colors.eu"
     />
     <OverlayMessage
       background
@@ -194,8 +193,6 @@ import OverlayMessage from 'components/ui-kit/OverlayMessage.vue';
 import { storeToRefs } from 'pinia';
 import { useEmulationstationStore } from 'stores/configuration/emulationstation';
 import { useServerStore } from 'stores/server';
-import { useSystemsStore } from 'stores/emulation/systems';
-import { CurrentSystemMetaDataColors } from 'stores/configuration/emulationstation.d';
 import { Actions } from 'stores/common/monitoring.d';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
@@ -206,12 +203,8 @@ const router = useRouter();
 
 const serverStore = useServerStore();
 const emulationStationStore = useEmulationstationStore();
-const systemsStore = useSystemsStore();
 
 const { currentState, emulationstation } = storeToRefs(emulationStationStore);
-const { systems } = systemsStore;
-const themeRegion = systems.systems[0]?.themeRegion ?? 'eu';
-const colors = currentState.value.currentSystem?.metaData.colors[themeRegion as keyof CurrentSystemMetaDataColors];
 
 serverStore.available = true;
 function redirect() {

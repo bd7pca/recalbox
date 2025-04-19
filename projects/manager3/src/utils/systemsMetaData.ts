@@ -2005,6 +2005,20 @@ export const systemsMetaData: SystemsMetaData = {
       },
     },
   },
+  caesar3: {
+    system: {
+      developers: 'Impressions games',
+      yearOfRelease: '1998',
+    },
+    colors: {
+      eu: {
+        band1: '#33709F',
+        band2: '#DFDED1',
+        band3: '#D37112',
+        band4: '#A63417',
+      },
+    },
+  },
   lynx: {
     system: {
       manufacturer: 'Epyx / Atari',
