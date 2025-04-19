@@ -674,7 +674,7 @@ import WrappedSlider from 'components/ui-kit/WrappedSlider.vue';
 import WrappedTextInput from 'components/ui-kit/WrappedTextInput.vue';
 import { useArchitectureStore } from 'stores/architecture';
 import { useI18n } from 'vue-i18n';
-import { Boards } from '@/utils/constants';
+import { Boards } from 'src/utils/constants';
 
 const { t } = useI18n({ useScope: 'global' });
 const {
