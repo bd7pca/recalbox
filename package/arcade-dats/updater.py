@@ -59,6 +59,11 @@ class Updater:
         "mame0258"   : SystemDescriptor("mame"       , "libretro-mame0258"     , ["mame0258"]                                , "https://www.progettosnaps.net/dats/MAME/packs/MAME_Dats_258.7z"       , ["MAME 0.258 (arcade).dat", "MAME 0.258 (Arcade).dat"]),
         "pifba"      : SystemDescriptor("pifba"      , "pifba"                 , ["pifba"]                                   , "packages:pifba"                                                      , ["fba_rb.dat"]),
         "fbneo"      : SystemDescriptor("fbneo"      , "libretro-fbneo"        , ["fbneo"]                                   , "https://github.com/libretro/FBNeo/archive/{}.tar.gz"                 , ["dats/FinalBurn Neo (ClrMame Pro XML, Arcade only).dat"]),
+        "dice"      : SystemDescriptor("dice"      , "libretro-dice"        ,
+                                       ["dice"]
+                                       ,
+                                       "https://github.com/mittonk/dice-libretro/archive/{}.tar.gz"
+                                       , ["dice_xml.dat"]),
         "supermodel" : SystemDescriptor("supermodel" , "supermodel"            , ["supermodel"]                              , "", []),
         "flycast"    : SystemDescriptor("flycast"    , "libretro-flycast"      , ["naomi", "naomigd", "atomiswave"], "", []),
         "flycast-next" : SystemDescriptor("flycast-next"    , "libretro-flycast-next"      , ["naomi", "naomigd", "atomiswave", "naomi2"], "", []),
