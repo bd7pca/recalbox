@@ -20,7 +20,7 @@
       >
         <template v-slot:top-left>
           <q-btn
-            :color="filterButtons.hasNetplay ? 'accent' : 'light-blue'"
+            :color="filterButtons.hasNetplay ? 'accent' : Dark.isActive ? '$dark-grey-light' : 'light-blue'"
             @click="filterButtons.hasNetplay = !filterButtons.hasNetplay"
             flat
             icon="mdi-lan-connect"
@@ -105,6 +105,7 @@ import { apiUrl } from 'boot/axios';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 import type { QTableColumn } from 'quasar';
+import { Dark } from 'quasar';
 
 const router = useRouter();
 const { t } = useI18n({ useScope: 'global' });
@@ -146,6 +147,18 @@ const SystemsList = computed(() => {
 </script>
 
 <style lang="sass">
+body.body--dark
+  .systems
+    .table-container
+      background: $dark-grey-strong
+
+      .card-container
+        padding: 0 12px
+
+        .card
+          background: $dark-grey-medium
+          color: $dark-grey-light
+
 .systems
   .table-container
     margin: 0 8px 74px

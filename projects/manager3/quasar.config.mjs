@@ -152,6 +152,12 @@ export default configure((ctx) => ({
       dark: {
         dark: 'auto', // <--- enable dark mode by default
       },
+      brand: {
+        'dark-grey-light': '#3C435A',
+        'dark-grey-medium': '#1D2333',
+        'dark-grey-strong': '#161B28',
+        'dark-grey-stronger': '#0D101A',
+      },
     },
     lang: 'fr', // Quasar language pack
 

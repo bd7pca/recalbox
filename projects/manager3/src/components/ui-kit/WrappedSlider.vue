@@ -7,7 +7,12 @@
       <q-icon color="accent" :name="icon" />
     </q-item-section>
     <q-item-section>
-      <q-badge color="white" class="text-primary" v-if="label" style="padding: 2px 0">
+      <q-badge
+        :color="`${Dark.isActive ? 'dark-grey-strong' : 'white'}`"
+        class="text-primary"
+        v-if="label"
+        style="padding: 2px 0"
+      >
         {{ t(label) }}
       </q-badge>
       <q-slider
@@ -35,6 +40,7 @@
 import { computed, toRefs } from 'vue';
 import HelpButton from 'components/ui-kit/HelpButton.vue';
 import { useI18n } from 'vue-i18n';
+import { Dark } from 'quasar';
 
 const { t } = useI18n({ useScope: 'global' });
 

@@ -5,14 +5,16 @@
   <apexchart
     :options="options"
     :series="data"
-    height="100%"
+    height="508"
   />
 </template>
 
 <script lang="ts" setup>
 import { computed, toRefs } from 'vue';
-import { getCssVar } from 'quasar';
+import { getCssVar, useQuasar } from 'quasar';
 import { useI18n } from 'vue-i18n';
+
+const $q = useQuasar();
 
 const { t } = useI18n({ useScope: 'global' });
 
@@ -29,10 +31,17 @@ const options = computed(() => ({
       show: false,
     },
     zoom: { enabled: false },
-    height: 'auto',
   },
   xaxis: {
     type: 'category',
+    axisBorder: {
+      show: true,
+      color: $q.dark.isActive ? '#3C435A' : '',
+    },
+    axisTicks: {
+      show: true,
+      color: $q.dark.isActive ? '#3C435A' : '',
+    },
   },
   responsive: [
     {
@@ -53,6 +62,9 @@ const options = computed(() => ({
     },
     min: 0,
     max: 100,
+  },
+  grid: {
+    borderColor: $q.dark.isActive ? '#3C435A' : '#F4F5F7',
   },
   colors: [getCssVar('accent')],
   fill: {

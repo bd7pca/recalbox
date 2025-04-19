@@ -417,32 +417,33 @@ const filteredBiosList = computed(() => {
   return list;
 });
 
-function refresh() {
+const refresh = () => {
   biosStore.fetch();
-}
+};
 
-function isBios(value: string, pathNode: string) {
+const isBios = (value: string, pathNode: string) => {
   if (typeof value !== 'string') return false;
   return value.split('/').slice(-1).pop() === pathNode;
-}
+};
 
-function getBiosClass(value: string, pathNode: string) {
+const getBiosClass = (value: string, pathNode: string) => {
   if (typeof value !== 'string') return false;
   return isBios(value, pathNode)
     ? 'path bios copy-to-clipboard'
     : 'path copy-to-clipboard';
-}
+};
 
-function getBreadCrumbIcon(value: string, pathNode: string) {
+const getBreadCrumbIcon = (value: string, pathNode: string) => {
   return isBios(value, pathNode)
     ? 'mdi-chip'
     : 'mdi-folder-open-outline';
-}
-//   methods: {
-//     openUpload() {
+};
+
+//     const openUpload = () => {
 //       this.$root.$emit('open-upload', 'bios');
-//     },
-//     openConfirm(slug) {
+//     };
+
+//     const openConfirm = (slug) => {
 //       this.selectedSlug = slug
 //       this.$root.$emit(
 //         'confirm-open',
@@ -450,15 +451,24 @@ function getBreadCrumbIcon(value: string, pathNode: string) {
 //         'mdi-alert-box-outline',
 //         t('emulation.bios.dialogs.remove.text'),
 //       )
-//     },
-//     remove() {
+//     };
+
+//     const remove = () => {
 //       this.$store.dispatch('bios/remove', this.selectedSlug)
 //       this.selectedSlug = ''
-//     },
-//   },
+//     };
 </script>
 
 <style lang="sass">
+body.body--dark
+  .q-table__card
+    background: $dark-grey-strong
+
+    .q-table
+      color: $dark-grey-light
+
+
+
 .q-btn
   font-weight: normal
 

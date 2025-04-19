@@ -83,6 +83,10 @@
     "english": "Anglais",
     "french": "Français"
   },
+  "darkModeMenu": {
+    "darkMode": "Mode sombre",
+    "lightMode": "Mode clair"
+  },
   "menu": {
     "home": "Accueil",
     "monitoring": "Monitoring",

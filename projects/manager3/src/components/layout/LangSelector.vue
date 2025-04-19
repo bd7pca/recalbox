@@ -49,23 +49,23 @@ const langOptions = [
 const supportedLangs = ['en-US', 'fr'] as const;
 type SupportedLang = typeof supportedLangs[number];
 
-function sanitizeLang(value: string): SupportedLang {
+const sanitizeLang = (value: string): SupportedLang => {
   return supportedLangs.includes(value as SupportedLang)
     ? (value as SupportedLang)
     : 'en-US'; // fallback si langue inconnue
-}
+};
 
-function isSelected(value: string) {
+const isSelected = (value: string) => {
   return value === locale.value ? 'text-accent' : '';
-}
+};
 
-function getTitle() {
+const getTitle = () => {
   return (langOptions.find(
     (option) => option.value === locale.value,
   ))?.label || '';
-}
+};
 
-async function select(langValue: string) {
+const select = async (langValue: string) => {
   try {
     const langIso = sanitizeLang(langValue);
 
@@ -82,6 +82,5 @@ async function select(langValue: string) {
   } catch (error) {
     console.log(error);
   }
-}
-
+};
 </script>

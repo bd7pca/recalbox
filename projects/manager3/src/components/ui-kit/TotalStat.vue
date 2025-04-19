@@ -45,16 +45,32 @@ const {
   title, value, route,
 } = toRefs(props);
 
-function click() {
+const click = () => {
   if (route?.value) {
     router.push(
       { name: route.value },
     );
   }
-}
+};
 </script>
 
 <style lang="sass" scoped>
+body.body--dark
+  .statContainer
+    .badge
+      .circle-container
+        background-color: $dark-grey-strong
+
+        .value,
+        .title
+          color: white
+          text-shadow: -1px 0 $dark-grey-stronger, 0 1px $dark-grey-stronger, 1px 0 $dark-grey-stronger, 0 -1px $dark-grey-stronger
+
+    .hover
+      &:hover
+        cursor: pointer
+        background-color: $dark-grey-medium
+
 .statContainer
   display: flex
   justify-content: center
@@ -62,6 +78,7 @@ function click() {
 
   .badge
     .circle-container
+      transition: background-color 0.2s ease, transform 0.2s ease
       background-color: $light-blue
       height: 120px
       width: 120px

@@ -23,23 +23,6 @@
           {{ t('home.system.es.restart') }}
         </q-tooltip>
       </q-btn>
-      <q-btn
-        flat
-        rounded
-        square
-        icon="mdi-play"
-        :text-color="!serverStore.available ? 'positive' : 'secondary'"
-        @click="$q.dark.toggle()"
-      >
-        <q-tooltip
-          class="bg-primary"
-          :offset="[10, 10]"
-          content-class="bg-primary"
-          content-style="font-size: 16px"
-        >
-          {{ t('home.system.es.start') }}
-        </q-tooltip>
-      </q-btn>
 <!--      <q-btn-->
 <!--        flat-->
 <!--        rounded-->
@@ -80,6 +63,8 @@
   </div>
   <div class="informations">
     <AnimatedLines
+      v-if="currentState.currentSystem?.metaData.colors[emulationstation['theme.region'].value]
+      || currentState.currentSystem?.metaData.colors.eu"
       :colors="currentState.currentSystem?.metaData.colors[emulationstation['theme.region'].value]
       ?? currentState.currentSystem?.metaData.colors.eu"
     />
@@ -94,6 +79,7 @@
       </template>
     </OverlayMessage>
     <OverlayMessage
+      class="server-off"
       v-else-if="currentState.currentSystem === null"
     >
       <template v-slot:content>
@@ -117,7 +103,7 @@
         <q-item v-if="currentState.currentSystem.metaData.system.manufacturer">
           <q-item-section top avatar>
             <q-avatar
-              color="white"
+              :color="Dark.isActive ? 'dark-grey-strong' : 'white'"
               square
               rounded
               icon="mdi-factory"
@@ -131,7 +117,7 @@
         <q-item v-if="currentState.currentSystem.metaData.system.yearOfRelease">
           <q-item-section top avatar>
             <q-avatar
-              color="white"
+              :color="Dark.isActive ? 'dark-grey-strong' : 'white'"
               square
               rounded
               icon="mdi-calendar-month-outline"
@@ -145,7 +131,7 @@
         <q-item v-if="currentState.currentSystem.metaData.system.cpu">
           <q-item-section top avatar>
             <q-avatar
-              color="white"
+              :color="Dark.isActive ? 'dark-grey-strong' : 'white'"
               square
               rounded
               icon="mdi-cpu-32-bit"
@@ -159,7 +145,7 @@
         <q-item v-if="currentState.currentSystem.metaData.system.ram">
           <q-item-section top avatar>
             <q-avatar
-              color="white"
+              :color="Dark.isActive ? 'dark-grey-strong' : 'white'"
               square
               rounded
               icon="mdi-memory"
@@ -173,7 +159,7 @@
         <q-item v-if="currentState.currentSystem.metaData.system.gpu">
           <q-item-section top avatar>
             <q-avatar
-              color="white"
+              :color="Dark.isActive ? 'dark-grey-strong' : 'white'"
               square
               rounded
               icon="mdi-expansion-card-variant"
@@ -187,7 +173,7 @@
         <q-item v-if="currentState.currentSystem.metaData.system.soundChip">
           <q-item-section top avatar>
             <q-avatar
-              color="white"
+              :color="Dark.isActive ? 'dark-grey-strong' : 'white'"
               square
               rounded
               icon="mdi-toslink"
@@ -208,14 +194,12 @@ import AnimatedLines from 'components/ui-kit/AnimatedLines.vue';
 import AnimatedSleepEmote from 'components/ui-kit/AnimatedSleepEmote.vue';
 import OverlayMessage from 'components/ui-kit/OverlayMessage.vue';
 import { storeToRefs } from 'pinia';
-import { useQuasar } from 'quasar';
 import { useEmulationstationStore } from 'stores/configuration/emulationstation';
 import { useServerStore } from 'stores/server';
 import { Actions } from 'stores/common/monitoring.d';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
-
-const $q = useQuasar();
+import { Dark } from 'quasar';
 
 const { t } = useI18n({ useScope: 'global' });
 
@@ -227,7 +211,7 @@ const emulationStationStore = useEmulationstationStore();
 const { currentState, emulationstation } = storeToRefs(emulationStationStore);
 
 serverStore.available = true;
-function redirect() {
+const redirect = () => {
   if (currentState.value.currentSystem?.systemId === 'imageviewer') {
     router.push(
       { name: 'screenshots' },
@@ -237,7 +221,7 @@ function redirect() {
       { name: 'systems-system', params: { system: currentState.value.currentSystem?.systemId } },
     );
   }
-}
+};
 </script>
 
 <style lang="sass" scoped>
@@ -250,6 +234,14 @@ body.body--dark
 
       .q-icon
         color: $dark-grey-light
+
+  .server-off
+    .q-icon
+      color: $dark-grey-strong
+
+  .consoleContainer
+    .console
+      opacity: .2
 
 .consoleContainer
   position: absolute

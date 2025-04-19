@@ -57,15 +57,16 @@ const keyboardOptions = [
 ];
 const keyboardDisplay = ref(keyboardOptions[1]);
 
-function handleShift() {
+const handleShift = () => {
   if (keyboard) {
     const currentLayout = keyboard.options.layoutName;
     keyboard.setOptions({
       layoutName: currentLayout === 'default' ? 'shift' : 'default',
     });
   }
-}
-function onKeyPress(button: string) {
+};
+
+const onKeyPress = (button: string) => {
   client.publish(String(process.env.MQTT_VD_EVENTS_KEYBOARD_CHANNEL), `${button}, 1`);
   if (
     button === '{shift}'
@@ -73,15 +74,16 @@ function onKeyPress(button: string) {
     || button === '{shiftright}'
     || button === '{capslock}'
   ) { handleShift(); }
-}
-function onKeyReleased(button: string) {
+};
+
+const onKeyReleased = (button: string) => {
   client.publish(String(process.env.MQTT_VD_EVENTS_KEYBOARD_CHANNEL), `${button}, 0`);
   if (
     button === '{shift}'
     || button === '{shiftleft}'
     || button === '{shiftright}'
   ) { handleShift(); }
-}
+};
 
 const commonKeyboardOptions = {
   onKeyPress: (button: string) => onKeyPress(button),
@@ -116,11 +118,11 @@ onMounted(() => {
   });
 });
 
-function switchLayout(value: string) {
+const switchLayout = (value: string) => {
   if (keyboard && keyboardNumPadEnd) {
     keyboard.setOptions({ display: keyboardLayouts[value].keyboard.display });
   }
-}
+};
 </script>
 
 <style lang="sass">

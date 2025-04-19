@@ -39,7 +39,13 @@ const areaChartData = computed<object[]>(() => [
 ]);
 </script>
 
-<style lang="sass">
+<style lang="sass" scoped>
+body.body--dark
+  .monitoring
+    .charts-container
+      .col
+        background: $dark-grey-strong
+
 .monitoring
   &:before
     content: "\F076A"
@@ -57,37 +63,13 @@ const areaChartData = computed<object[]>(() => [
 
   .cores-usage
     flex: 2
-    min-height: 508px
 
   .disks-usage
     flex: 1
     padding: .5em
 
-    .progress
-      border: 1px solid $rc-input-grey
-
-      .q-linear-progress__model
-        opacity: .5
-
-      .progress-text
-        height: 100%
-        line-height: 28px
-        font-size: .4em
-        color: $primary
-
-        span
-          vertical-align: middle
-
-      i
-        font-size: .7em
-        margin-left: .2em
-        margin-right: .2em
-
 @media(max-width: 950px)
   .monitoring
-    .cores-usage
-      min-height: initial
-
     .charts-container
       flex-direction: column
 </style>

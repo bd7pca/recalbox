@@ -8,9 +8,9 @@
       enter-active-class="animated slideInDown"
     >
       <q-tabs
-        active-color="primary"
+        active-color="accent"
         align="justify"
-        class="text-grey"
+        :class="Dark.isActive ? 'text-dark-grey-light' : 'text-grey'"
         dense
         indicator-color="accent"
         inline-label
@@ -92,6 +92,7 @@ import { useEmulationstationStore } from 'stores/configuration/emulationstation'
 import { useSystemStore } from 'stores/configuration/system';
 import { useTateStore } from 'stores/configuration/tate';
 import { useI18n } from 'vue-i18n';
+import { Dark } from 'quasar';
 
 const { t } = useI18n({ useScope: 'global' });
 

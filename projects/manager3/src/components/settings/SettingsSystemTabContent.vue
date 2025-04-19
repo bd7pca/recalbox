@@ -744,18 +744,3 @@ const isPowerSwitchAvailable = (arch: string) => [RPI_1, RPI_3, RPI_4_64, RPI_5_
 const isSecondMiniTftAvailable = (arch: string) => [ODROID_XU4, RPI_1, RPI_3, RPI_4_64, RPI_5_64].includes(arch as Boards);
 
 </script>
-
-<style lang="sass" scoped>
-.settings
-  .q-tab-panels
-    .line
-      margin-bottom: 1em
-      background: white
-
-  @media(max-width: 700px)
-    .settings
-      .q-tab-panels
-        .line
-          .title
-            text-align: right
-</style>

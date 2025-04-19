@@ -17,7 +17,6 @@
       </div>
       <q-separator vertical/>
       <q-separator/>
-
       <TotalStat
         v-bind="total"
         v-for="total in totals"
@@ -101,7 +100,7 @@ body.body--dark
 
   .home
     .header
-      background-image: linear-gradient(to right, $dark-grey-strong, $dark-grey-light)
+      background-image: linear-gradient(to right, $dark-grey-strong, $dark-grey-light-medium)
 
     .system, .game, .system:after
       background: $dark-grey-medium
@@ -118,6 +117,7 @@ body.body--dark
 
   &:before
     content: "\F056E"
+    z-index: 1
 
   .header
     height: 5em
@@ -231,6 +231,15 @@ body.body--dark
         display: none
 
 @media(max-width: 950px)
+  body.body--dark
+    .home
+      .emustation
+        .system
+          border-right: 0
+
+        .game
+          border-top: 2px solid $dark-grey-strong
+
   .home
     .emustation
       height: 100vh

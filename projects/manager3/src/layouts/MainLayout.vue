@@ -8,6 +8,7 @@
         <q-btn @click="leftDrawerOpen = !leftDrawerOpen" flat icon="mdi-menu"/>
         <q-toolbar-title />
         <MobileScreenshotButton />
+        <ModeSelectorFloatingButton />
         <!-- <MobileVirtualDevicesButton /> -->
         <MobileShortcutsButton />
         <MobileHelpButton />
@@ -46,6 +47,7 @@
       <q-page-sticky :offset="[18, 18]" position="bottom-right" class="desktop-only">
         <div class="help-menu-container">
           <ScreenshotFloatingButton />
+          <ModeSelectorFloatingButton />
           <!-- <VirtualDevicesFloatingButton /> -->
           <ShortcutsFloatingButton />
           <HelpFloatingButton />
@@ -56,6 +58,7 @@
 </template>
 
 <script lang="ts" setup>
+import ModeSelectorFloatingButton from 'components/layout/ModeSelectorFloatingButton.vue';
 import MobileHelpButton from 'components/layout/MobileHelpButton.vue';
 import MobileScreenshotButton from 'components/layout/MobileScreenshotButton.vue';
 import MobileShortcutsButton from 'components/layout/MobileShortcutsButton.vue';
@@ -120,13 +123,32 @@ useSystemsStore().fetch().then(() => {
 
 <style lang="sass">
 body.body--dark
+  ::-webkit-scrollbar-track
+    background: $dark-grey-medium
+
+  ::-webkit-scrollbar-thumb
+    background: $dark-grey-stronger
+
+  .q-header
+    background: $dark-grey-stronger
+    color: $dark-grey-light
+
+  .q-page-container
+    background: $dark-grey-medium
+
   .menu
-    background: $dark-grey-strong
+    background: $dark-grey-stronger
     border-right: 1px solid $dark-grey-medium
 
   .help-menu-container
-    background-color: rgba($dark-grey-strong, .8)
+    background-color: rgba($dark-grey-stronger, .8)
     border-radius: 4px
+
+    .text-white
+      color: $dark-grey-light!important
+
+      &:hover
+        color: white!important
 
 header
   button

@@ -13,7 +13,7 @@
   >
     <q-fab-action
       @click="useServerStore().supportArchive()"
-      color="secondary"
+      :color="Dark.isActive ? 'dark-grey-stronger' : 'secondary'"
       icon="mdi-bash"
       :label="t('general.server.supportArchive.title')"
       label-position="left"
@@ -21,7 +21,7 @@
     />
     <q-fab-action
       @click="() => openVersions = true"
-      color="secondary"
+      :color="Dark.isActive ? 'dark-grey-stronger' : 'secondary'"
       icon="mdi-source-branch"
       label="Versions"
       label-position="left"
@@ -29,7 +29,7 @@
     />
     <q-fab-action
       @click="useServerStore().reboot()"
-      color="secondary"
+      :color="Dark.isActive ? 'dark-grey-stronger' : 'secondary'"
       icon="mdi-restart"
       :label="t('general.server.reboot.title')"
       label-position="left"
@@ -37,7 +37,7 @@
     />
     <q-fab-action
       @click="useServerStore().shutdown()"
-      color="secondary"
+      :color="Dark.isActive ? 'dark-grey-stronger' : 'secondary'"
       icon="mdi-stop"
       :label="t('general.server.shutdown.title')"
       label-position="left"
@@ -45,7 +45,7 @@
     />
     <q-fab-action
       @click="useServerStore().esReboot()"
-      color="secondary"
+      :color="Dark.isActive ? 'dark-grey-stronger' : 'secondary'"
       icon="mdi-restart"
       :label="t('home.system.es.restart')"
       label-position="left"
@@ -53,7 +53,7 @@
     />
     <q-fab-action
       @click="useServerStore().esShutdown()"
-      color="secondary"
+      :color="Dark.isActive ? 'dark-grey-stronger' : 'secondary'"
       icon="mdi-stop"
       :label="t('home.system.es.stop')"
       label-position="left"
@@ -78,7 +78,7 @@
 
 <script lang="ts" setup>
 import { onClickOutside } from '@vueuse/core';
-import { QFab } from 'quasar';
+import { Dark, QFab } from 'quasar';
 import { ref } from 'vue';
 import VersionsList from 'components/layout/VersionsList.vue';
 import { useVersionsStore } from 'stores/common/versions';

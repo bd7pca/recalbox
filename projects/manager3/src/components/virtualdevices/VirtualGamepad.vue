@@ -132,9 +132,9 @@
 <script lang="ts" setup>
 import client from 'boot/mqtt';
 
-function press(button: string) {
+const press = (button: string) => {
   client.publish(String(process.env.MQTT_VD_EVENTS_GAMEPAD_CHANNEL), `${button}, 1`);
-}
+};
 </script>
 
 <style lang="sass">

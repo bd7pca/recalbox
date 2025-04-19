@@ -151,7 +151,7 @@ const videoType = ref('');
 
 const displayGrid = ref(true);
 
-function open(type: string, url: string) {
+const open = (type: string, url: string) => {
   if (type === MediaType.image) {
     mediaPath.value = url;
     openImage.value = true;
@@ -160,9 +160,9 @@ function open(type: string, url: string) {
     openVideo.value = true;
     videoType.value = type;
   }
-}
+};
 
-function openDeleteConfirm(name: string) {
+const openDeleteConfirm = (name: string) => {
   $q.dialog({
     class: 'delete-dialog-card',
     dark: true,
@@ -174,7 +174,7 @@ function openDeleteConfirm(name: string) {
   }).onOk(() => {
     mediaStore.delete(name);
   });
-}
+};
 
 const columns = [
   {
@@ -193,6 +193,12 @@ const initialPagination = {
 </script>
 
 <style lang="sass">
+body.body--dark
+  .screenshots
+    .screenshot
+      .absolute-bottom
+        background: rgba($dark-grey-strong, .47) !important
+
 .screenshots
   padding: 0 8px 100px 8px
 

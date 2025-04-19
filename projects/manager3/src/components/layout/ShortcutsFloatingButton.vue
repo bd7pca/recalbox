@@ -15,7 +15,7 @@
   >
     <q-fab-action
       @click="() => urls.patreon && openURL(urls.patreon)"
-      color="secondary"
+      :color="Dark.isActive ? 'dark-grey-stronger' : 'secondary'"
       icon="mdi-patreon"
       label="Patreon"
       label-position="left"
@@ -23,7 +23,7 @@
     />
     <q-fab-action
       @click="() => urls.gitlab && openURL(urls.gitlab)"
-      color="secondary"
+      :color="Dark.isActive ? 'dark-grey-stronger' : 'secondary'"
       icon="mdi-gitlab"
       label="Gitlab"
       label-position="left"
@@ -31,7 +31,7 @@
     />
     <q-fab-action
       @click="() => urls.forum && openURL(urls.forum)"
-      color="secondary"
+      :color="Dark.isActive ? 'dark-grey-stronger' : 'secondary'"
       icon="mdi-forum"
       label="Forum"
       label-position="left"
@@ -40,7 +40,7 @@
     <q-fab-action
       @click="() => urls.wiki && openURL(urls.wiki)"
       class="wiki"
-      color="secondary"
+      :color="Dark.isActive ? 'dark-grey-stronger' : 'secondary'"
       icon="icon-gitbook"
       label="Documentation"
       label-position="left"
@@ -48,7 +48,7 @@
     />
     <q-fab-action
       @click="() => urls.discord && openURL(urls.discord)"
-      color="secondary"
+      :color="Dark.isActive ? 'dark-grey-stronger' : 'secondary'"
       icon="mdi-discord"
       label="Discord"
       label-position="left"
@@ -59,7 +59,7 @@
 
 <script lang="ts" setup>
 import { onClickOutside } from '@vueuse/core';
-import { openURL, QFab } from 'quasar';
+import { openURL, Dark, QFab } from 'quasar';
 import { ref } from 'vue';
 import { URL } from 'stores/types/misc';
 

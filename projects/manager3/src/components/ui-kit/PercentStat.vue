@@ -11,11 +11,11 @@
         <q-knob
           :thickness="1"
           class="percent"
-          color="secondary"
+          :color="Dark.isActive ? 'dark-grey-medium' : 'secondary'"
           font-size="1rem"
           show-value
           size="120px"
-          track-color="light-blue"
+          :track-color="Dark.isActive ? 'dark-grey-light' : 'light-blue'"
           v-model="percent"
           readonly
         />
@@ -30,6 +30,7 @@
 <script lang="ts" setup>
 import { toRefs } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { Dark } from 'quasar';
 
 const { t } = useI18n({ useScope: 'global' });
 
@@ -44,6 +45,17 @@ const {
 </script>
 
 <style lang="sass" scoped>
+body.body--dark
+  .statContainer
+    .badge
+      .percent
+        color: white
+        text-shadow: -1px 0 $dark-grey-stronger, 0 1px $dark-grey-stronger, 1px 0 $dark-grey-stronger, 0 -1px $dark-grey-stronger
+
+      .title
+        color: white
+        text-shadow: -1px 0 $dark-grey-stronger, 0 1px $dark-grey-stronger, 1px 0 $dark-grey-stronger, 0 -1px $dark-grey-stronger
+
 .statContainer
   display: flex
   justify-content: center

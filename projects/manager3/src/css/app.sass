@@ -204,9 +204,76 @@ $icon-recalbox-buttons: "\e905"
   .home .home-emustation
     height: calc(100vh - 292px - 5em)
 
+// Custom background et text classes
+.text-dark-grey-light
+  color: $dark-grey-light !important
+
+.text-dark-grey-medium
+  color: $dark-grey-medium !important
+
+.text-dark-grey-strong
+  color: $dark-grey-strong !important
+
+.text-dark-grey-stronger
+  color: $dark-grey-stronger !important
+
+.bg-dark-grey-light
+  background-color: $dark-grey-light !important
+
+.bg-dark-grey-medium
+  background-color: $dark-grey-medium !important
+
+.bg-dark-grey-strong
+  background-color: $dark-grey-strong !important
+
+.bg-dark-grey-stronger
+  background-color: $dark-grey-stronger !important
+  color: white
+
 // Dark mode
+.q-dark
+  color: $dark-grey-light
+
+.q-separator--dark
+  background: $dark-grey-light
+
 body.body--dark
+  body
+    color: $dark-grey-light
+
+  .text-primary
+    color: $dark-grey-light!important
+
+  .bg-primary
+    background: $dark-grey-stronger!important
+
+  .q-dark
+    color: $dark-grey-light
+
+  .q-table tbody td
+    border-color: $dark-grey-medium
+
+  .q-table--dark th, .q-table--dark .q-table__bottom
+    border-color: $dark-grey-stronger
+
   .background
     &:before
-      color: rgba($dark-grey-light, .8)
-      z-index: 1
+      color: rgba($dark-grey-light, .2)
+
+  .q-tabs
+    background: $dark-grey-strong
+
+  .q-field--standout.q-field--dark .q-field__control
+    background: $dark-grey-medium
+
+  .q-slider--dark .q-slider__inner
+    background: $dark-grey-medium
+
+  .q-field__marginal
+    color: $dark-grey-light
+
+  .q-toggle__inner:not(.q-toggle__inner--truthy) .q-toggle__thumb::after
+    background: $dark-grey-light
+
+  .q-field--dark:not(.q-field--highlighted) .q-field__label
+    color: $dark-grey-light

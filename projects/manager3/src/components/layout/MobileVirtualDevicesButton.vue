@@ -25,7 +25,7 @@ const systemStore = useSystemStore();
 systemStore.fetch();
 const { system } = storeToRefs(systemStore);
 
-function show(display: boolean) {
+const show = (display: boolean) => {
   $q.bottomSheet({
     message: t('general.virtualDevices.title'),
     class: 'virtual-devices-menu',
@@ -55,7 +55,7 @@ function show(display: boolean) {
     const routeData = router.resolve({ name: button.route });
     window.open(routeData.href, '_blank');
   });
-}
+};
 </script>
 
 <style lang="sass">

@@ -3,7 +3,7 @@
 -->
 <template>
   <q-btn
-    :color="warning ? 'warning' : 'light-blue'"
+    :color="warning ? 'warning' : (Dark.isActive ? 'dark-grey-light' : 'light-blue')"
     @click="() => helpOpen = true"
     flat
     :icon="warning ? 'mdi-alert' : 'mdi-help-circle-outline'"
@@ -32,6 +32,7 @@
 <script lang="ts" setup>
 import { ref, toRefs } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { Dark } from 'quasar';
 
 const { t } = useI18n({ useScope: 'global' });
 
@@ -48,6 +49,13 @@ const className = `bg-primary text-white ${warning.value ? 'help-dialog-card-war
 </script>
 
 <style lang="sass">
+body.body--dark
+  .help-dialog
+    background: $dark-grey-strong!important
+
+    &:before
+      color: $dark-grey-stronger
+
 @keyframes helpDialogSlidein
   from
     right: -10rem

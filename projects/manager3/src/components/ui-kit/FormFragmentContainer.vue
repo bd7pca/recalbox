@@ -26,6 +26,13 @@ const { title } = toRefs(props);
 </script>
 
 <style lang="sass">
+body.body--dark
+  .line
+    background: $dark-grey-strong!important
+
+    .title
+      color: $dark-grey-light
+
 .line
   margin: 0 8px 1em
   background: white

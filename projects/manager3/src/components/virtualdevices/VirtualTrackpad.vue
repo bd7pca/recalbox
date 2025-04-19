@@ -13,11 +13,11 @@ import client from 'boot/mqtt';
 let x = 0;
 let y = 0;
 
-function updateCoordinates(event: { offsetX: number; offsetY: number; }) {
+const updateCoordinates = (event: { offsetX: number; offsetY: number; }) => {
   x = event.offsetX;
   y = event.offsetY;
   client.publish(String(process.env.MQTT_VD_EVENTS_TOUCHPAD_CHANNEL), `${x}, ${y}`);
-}
+};
 </script>
 
 <style lang="sass">

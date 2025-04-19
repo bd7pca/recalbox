@@ -13,8 +13,10 @@
 
 <script lang="ts" setup>
 import { computed, toRefs } from 'vue';
-import { date, getCssVar } from 'quasar';
+import { date, getCssVar, useQuasar } from 'quasar';
 import { useI18n } from 'vue-i18n';
+
+const $q = useQuasar();
 
 const { t } = useI18n({ useScope: 'global' });
 
@@ -30,6 +32,7 @@ const options = computed(() => ({
     animations: { enabled: false, easing: 'linear', dynamicAnimation: { speed: 1000 } },
     toolbar: { show: false },
     zoom: { enabled: false },
+    foreColor: $q.dark.isActive ? '#3C435A' : '',
   },
   dataLabels: { enabled: false },
   tooltip: { enabled: false },
@@ -57,6 +60,14 @@ const options = computed(() => ({
     },
   ],
   xaxis: {
+    axisBorder: {
+      show: true,
+      color: $q.dark.isActive ? '#3C435A' : '',
+    },
+    axisTicks: {
+      show: true,
+      color: $q.dark.isActive ? '#3C435A' : '',
+    },
     labels: {
       formatter(value: number, timestamp: number) {
         return date.formatDate(timestamp, 'HH:mm:ss');
@@ -66,19 +77,24 @@ const options = computed(() => ({
     tooltip: { enabled: false },
   },
   grid: {
+    borderColor: $q.dark.isActive ? '#3C435A' : '#F4F5F7',
     show: true,
     strokeDashArray: 0,
     position: 'back',
     xaxis: { lines: { show: true } },
     yaxis: { lines: { show: true } },
-    row: { colors: ['#ffffff'], opacity: 0.5 },
-    column: { colors: ['#ffffff'], opacity: 0.5 },
+    row: { opacity: 0 },
+    column: { opacity: 0 },
   },
   legend: { show: false },
 }));
 </script>
 
 <style lang="sass">
+body.body--dark
+  .chart-cpu
+    background: $dark-grey-strong
+
 .chart-cpu
   width: 100%
   background: white

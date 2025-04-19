@@ -46,3 +46,12 @@ const enabled = computed({
   set: (selected) => setter.value({ [apiKey.value]: selected }),
 });
 </script>
+
+<style lang="sass">
+body.body--dark
+  .q-toggle__track
+    background: $dark-grey-light
+
+  .q-toggle__thumb:after
+
+</style>

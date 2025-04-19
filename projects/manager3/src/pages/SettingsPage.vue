@@ -8,9 +8,9 @@
       enter-active-class="animated slideInDown"
     >
       <q-tabs
-        active-color="primary"
+        active-color="accent"
         align="justify"
-        class="text-grey"
+        :class="Dark.isActive ? 'text-dark-grey-light' : 'text-grey'"
         dense
         indicator-color="accent"
         inline-label
@@ -111,6 +111,7 @@ import { useHatStore } from 'stores/configuration/hat';
 import { storeToRefs } from 'pinia';
 import { useArchitectureStore } from 'stores/architecture';
 import { useI18n } from 'vue-i18n';
+import { Dark } from 'quasar';
 
 const { t } = useI18n({ useScope: 'global' });
 
@@ -135,6 +136,19 @@ const tab = ref<string>('system');
 </script>
 
 <style lang="sass">
+.settings
+  .q-tab-panels
+    .line
+      margin-bottom: 1em
+      background: white
+
+  @media(max-width: 700px)
+    .settings
+      .q-tab-panels
+        .line
+          .title
+            text-align: right
+
 .settings
   &:before
     content: "\F0493"

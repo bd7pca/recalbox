@@ -12,6 +12,7 @@
         square
         icon="mdi-information"
         @click="() => infoOpen = true"
+        :color="Dark.isActive ? 'dark-grey-light' : ''"
       >
         <q-tooltip
           class="bg-primary"
@@ -170,6 +171,7 @@ import { useEmulationstationStore } from 'stores/configuration/emulationstation'
 import { Actions } from 'stores/common/monitoring.d';
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { Dark } from 'quasar';
 
 const { locale, t } = useI18n({ useScope: 'global' });
 
@@ -224,6 +226,7 @@ body.body--dark
   padding: 0 1em
   height: 100%
   align-items: center
+  z-index: 1
 
   .screen
     position: relative
