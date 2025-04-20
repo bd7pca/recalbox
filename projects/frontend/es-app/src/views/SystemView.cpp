@@ -14,8 +14,8 @@
 #include <guis/menus/MenuProvider.h>
 
 // buffer values for scrolling velocity (left, stopped, right)
-const int logoBuffersLeft[] = { -5, -2, -1 };
-const int logoBuffersRight[] = { 1, 2, 5 };
+const int logoBuffersLeft[] = { -11, -9, -7, -5, -2, -1 };
+const int logoBuffersRight[] = { 1, 2, 5, 7, 9, 11 };
 
 SystemView::SystemView(WindowManager& window, SystemManager& systemManager, const IGlobalVariableResolver& resolver)
   : IList<SystemViewData, SystemData*>(window, LIST_SCROLL_STYLE_SLOW, LoopType::Always)
@@ -247,13 +247,15 @@ bool SystemView::ProcessInput(const InputCompactEvent& event)
         break;
       }
     }
+    if (event.L1Pressed()) { listInput(-5); return true; }
+    if (event.R1Pressed()) { listInput(5); return true; }
     if (event.ValidReleased())
     {
       stopScrolling();
       ViewController::Instance().goToGameList(getSelected());
       return true;
     }
-    if (event.YReleased())
+    if (event.HotkeyYReleased())
     {
       switch(RecalboxConf::Instance().GetScreenSaverType())
       {
@@ -314,13 +316,13 @@ bool SystemView::ProcessInput(const InputCompactEvent& event)
       return true;
     }
 
-    if (event.R1Released() && MenuFilter::ShouldDisplayMenu(MenuFilter::Menu::Search))
+    if (event.YReleased() && MenuFilter::ShouldDisplayMenu(MenuFilter::Menu::Search))
     {
       mWindow.pushGui(new GuiSearch(mWindow, mSystemManager, nullptr));
       return true;
     }
 
-  if (event.AnyDirectionReleased())
+  if (event.AnyDirectionReleased() || event.L1Released() || event.R1Released())
     listInput(0);
 
   return Component::ProcessInput(event);
@@ -451,7 +453,8 @@ void SystemView::Render(const Transform4x4f& parentTrans)
 bool SystemView::CollectHelpItems(Help& help)
 {
   help.Set(mCarousel.type == CarouselType::Vertical ? HelpType::UpDown : HelpType::LeftRight, _("CHOOSE"))
-      .Set(Help::Valid(), _("SELECT"));
+      .Set(Help::Valid(), _("SELECT"))
+      .Set(HelpType::LR, _("MOVE 5 BY 5"));
 
   if (MenuFilter::ShouldEnableFeature(MenuFilter::Kodi) && RecalboxConf::Instance().GetKodiXButton() && MenuFilter::ShouldEnableFeature(MenuFilter::Kodi))
     help.Set(HelpType::X, RecalboxConf::Instance().GetNetplayEnabled() ? _("KODI/NETPLAY") : _("START KODI"));
@@ -465,12 +468,12 @@ bool SystemView::CollectHelpItems(Help& help)
     help.Set(HelpType::Start, _("MENU"));
 
   if(MenuFilter::ShouldDisplayMenu(MenuFilter::Search))
-    help.Set(HelpType::R, _("SEARCH"));
+    help.Set(HelpType::Y, _("SEARCH"));
 
   switch(RecalboxConf::Instance().GetScreenSaverType())
   {
-    case RecalboxConf::Screensaver::Demo: help.Set(HelpType::Y, _("demo")); break;
-    case RecalboxConf::Screensaver::Gameclip: help.Set(HelpType::Y, _("gameclip")); break;
+    case RecalboxConf::Screensaver::Demo: help.Set(HelpType::HkY, _("demo")); break;
+    case RecalboxConf::Screensaver::Gameclip: help.Set(HelpType::HkY, _("gameclip")); break;
     case RecalboxConf::Screensaver::Black:
     case RecalboxConf::Screensaver::Dim:
     case RecalboxConf::Screensaver::Suspend:
@@ -618,7 +621,7 @@ void SystemView::renderCarousel(const Transform4x4f& trans)
   int logoCount = Math::min(mCarousel.maxLogoCount, (int)mEntries.size());
 
   // Adding texture loading buffers depending on scrolling speed and status
-  int bufferIndex = getScrollingVelocity() + 1;
+  int bufferIndex = Math::absi(getScrollingVelocity());
 
   int bufferLeft = logoBuffersLeft[bufferIndex];
   int bufferRight = logoBuffersRight[bufferIndex];
@@ -687,7 +690,7 @@ void SystemView::UpdateExtra(int deltaTime)
 {
   int extrasCenter = (int)mExtrasCamOffset;
   // Adding texture loading buffers depending on scrolling speed and status
-  int bufferIndex = getScrollingVelocity() + 1;
+  int bufferIndex = Math::absi(getScrollingVelocity());
   for (int i = extrasCenter + logoBuffersLeft[bufferIndex]; i <= extrasCenter + logoBuffersRight[bufferIndex]; i++)
   {
     int index = i;
@@ -711,7 +714,7 @@ void SystemView::renderExtras(const Transform4x4f& trans, float lower, float upp
   Renderer::Instance().PushClippingRect(Vector2i::Zero(), mSize.toInt());
 
   // Adding texture loading buffers depending on scrolling speed and status
-  int bufferIndex = getScrollingVelocity() + 1;
+  int bufferIndex = Math::absi(getScrollingVelocity());
 
   for (int i = extrasCenter + logoBuffersLeft[bufferIndex]; i <= extrasCenter + logoBuffersRight[bufferIndex]; i++)
   {
