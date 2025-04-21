@@ -78,8 +78,8 @@ int FileSorts::compareFoldersAndGames(const FileData& fd1, const FileData& fd2)
   {
     if (sUseTopFavorites && f1 == ItemType::Game)
     {
-      bool fv1 = fd1.Metadata().Favorite();
-      bool fv2 = fd2.Metadata().Favorite();
+      bool fv1 = fd1.Metadata().Favorite() || fd1.Metadata().HasFavoriteChild();
+      bool fv2 = fd2.Metadata().Favorite() || fd2.Metadata().HasFavoriteChild();
       if (fv1 == fv2) return 0; // Both are favorites or not
       if (fv1) return -1;       // fv1 is favorite, fv2 is not
       return 1;                 // fv2 is favorite, fv1 is not
@@ -168,7 +168,7 @@ ImplementSortMethod(compareDevelopper)
   CheckFoldersAndGames(file1, file2)
   int result = unicodeCompareUppercase(file1.Metadata().Developer().Trim(), file2.Metadata().Developer().Trim());
   if (result != 0) return result;
-  return compareFileName(file1, file2);
+  return unicodeCompareUppercase(file1.Name(), file2.Name());
 }
 
 ImplementSortMethod(comparePublisher)

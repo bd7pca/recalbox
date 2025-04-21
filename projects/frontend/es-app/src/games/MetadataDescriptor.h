@@ -102,6 +102,7 @@ class MetadataDescriptor
     bool                          mNoGame:1;       //!< Nor a game (application, tools, ...)
     bool                          mDirty:1;        //!< Dirty flag (modified data flag)
     int                           mLightgunLuminosity:4; //!< LightGunLuminosity. First bit is to check if default, last 3 bits is the value : 0000 = default 0, 1000 = 0 forced
+    bool                          mHasFavoriteChild:1;
 
     //! Default value storage for fast default detection
     static const MetadataDescriptor& Default();
@@ -239,6 +240,7 @@ class MetadataDescriptor
       , mNoGame(false)
       , mDirty(false)
       , mLightgunLuminosity(0)
+      , mHasFavoriteChild(false)
     {
       SetRomPath(path);
       SetName(defaultName);
@@ -289,6 +291,8 @@ class MetadataDescriptor
         mType(source.mType),
         mRotation(source.mRotation),
         mTimePlayed(source.mTimePlayed),
+        mHasFavoriteChild(false)
+
     {
       LivingClasses++;
       if (_Type == ItemType::Game) LivingGames++;
@@ -503,6 +507,8 @@ class MetadataDescriptor
     [[nodiscard]] int                SupportTotal()    const { return mSupportTotal;                     }
     [[nodiscard]] SupportSides       SupportSide()     const { return mSupportSide;                      }
     [[nodiscard]] int            LightgunLuminosity()  const { return mLightgunLuminosity & 0x3;         }
+    [[nodiscard]] bool               HasFavoriteChild()const { return mHasFavoriteChild;                 }
+
 
     /*
      * Validators
@@ -622,6 +628,8 @@ class MetadataDescriptor
     void SetSupportIndex(int index)                     { mSupportIndex = index;                                                      }
     void SetSupportTotal(int total)                     { mSupportTotal = total;                                                      }
     void SetSupportSide(SupportSides side)              { mSupportSide  = side;                                                       }
+    void SetHasFavoriteChild(bool hasFavoriteChild)     { mHasFavoriteChild = hasFavoriteChild;                                       }
+
 
     // Special setter to force dirty
     void SetDirty() { mDirty = true; }
