@@ -127,7 +127,7 @@
           </WrappedSelect>
         </template>
       </FormFragmentContainer>
-      <FormFragmentContainer title="emulation.controllers.db9.title" v-if="isDB9Available(architecture.arch)">
+      <FormFragmentContainer title="emulation.controllers.db9.title" v-if="isBoard(architecture.arch) && isDB9Available(architecture.arch)">
         <template v-slot:content>
           <WrappedToggle
             label="emulation.controllers.db9.enabled.label"
@@ -157,7 +157,7 @@
       </FormFragmentContainer>
     </div>
     <div class="col col-xs-12 col-sm-12 col-md-6">
-      <FormFragmentContainer title="emulation.controllers.gamecon.title" v-if="isGameconAvailable(architecture.arch)">
+      <FormFragmentContainer title="emulation.controllers.gamecon.title" v-if="isBoard(architecture.arch) && isGameconAvailable(architecture.arch)">
         <template v-slot:content>
           <WrappedToggle
             label="emulation.controllers.gamecon.enabled.label"
@@ -185,7 +185,7 @@
           </WrappedTextInput>
         </template>
       </FormFragmentContainer>
-      <FormFragmentContainer title="emulation.controllers.gpio.title" v-if="isGPIOAvailable(architecture.arch)">
+      <FormFragmentContainer title="emulation.controllers.gpio.title" v-if="isBoard(architecture.arch) && isGPIOAvailable(architecture.arch)">
         <template v-slot:content>
           <WrappedToggle
             label="emulation.controllers.gpio.enabled.label"
@@ -305,7 +305,7 @@ import WrappedSelect from 'components/ui-kit/WrappedSelect.vue';
 import WrappedTextInput from 'components/ui-kit/WrappedTextInput.vue';
 import WrappedToggle from 'components/ui-kit/WrappedToggle.vue';
 import { storeToRefs } from 'pinia';
-import { BOARDS } from 'src/utils/constants';
+import { Boards, BOARDS, isBoard } from 'src/utils/constants';
 import { useControllersStore } from 'stores/emulation/controllers';
 import { useGlobalStore } from 'stores/configuration/global';
 import { useEmulationstationStore } from 'stores/configuration/emulationstation';
@@ -330,7 +330,7 @@ const architectureStore = useArchitectureStore();
 architectureStore.fetch();
 const { architecture } = storeToRefs(architectureStore);
 
-const isDB9Available = (arch: string) => BOARDS.includes(arch);
-const isGameconAvailable = (arch: string) => BOARDS.includes(arch);
-const isGPIOAvailable = (arch: string) => BOARDS.includes(arch);
+const isDB9Available = (arch: Boards) => BOARDS.includes(arch);
+const isGameconAvailable = (arch: Boards) => BOARDS.includes(arch);
+const isGPIOAvailable = (arch: Boards) => BOARDS.includes(arch);
 </script>

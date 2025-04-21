@@ -43,8 +43,10 @@ export const useMonitoringStore = defineStore('monitoring', {
         let result: {used: number, size: number} = { used: 0, size: 0 };
 
         Object.keys(storages).map((key): {used: number, size: number} => {
-          if (storages[key].recalbox === 'share') {
-            result = toRaw(storages[key]);
+          const s = storages[key];
+
+          if (s.recalbox === 'share') {
+            result = { used: s.used, size: s.size };
           }
           return { used: 0, size: 0 };
         });

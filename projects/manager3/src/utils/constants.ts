@@ -21,3 +21,5 @@ export const BOARDS = [
   Boards.RPI_ZERO_2LEGACY,
   Boards.X86_64,
 ];
+
+export const isBoard = (value: string): value is Boards => Object.values(Boards).includes(value as Boards);

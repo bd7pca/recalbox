@@ -52,7 +52,7 @@
           icon="mdi-kodi"
           label="Kodi"
           name="kodi"
-          v-if="isKodiAvailable(architecture.arch)"
+          v-if="isBoard(architecture.arch) && isKodiAvailable(architecture.arch)"
         />
 <!--        <q-route-tab -->
 <!--          :to="{ name: 'hyperion' }" -->
@@ -97,7 +97,7 @@
 </template>
 
 <script lang="ts" setup>
-import { BOARDS } from 'src/utils/constants';
+import { Boards, BOARDS, isBoard } from 'src/utils/constants';
 import { ref } from 'vue';
 import { useSystemStore } from 'stores/configuration/system';
 import { useUpdatesStore } from 'stores/configuration/updates';
@@ -129,7 +129,7 @@ const architectureStore = useArchitectureStore();
 architectureStore.fetch();
 const { architecture } = storeToRefs(architectureStore);
 
-const isKodiAvailable = (arch: string) => BOARDS.includes(arch);
+const isKodiAvailable = (arch: Boards) => BOARDS.includes(arch);
 
 const tab = ref<string>('system');
 </script>
