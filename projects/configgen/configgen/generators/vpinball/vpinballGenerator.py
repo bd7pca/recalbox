@@ -2,6 +2,7 @@ import os
 import configparser
 import shutil
 from screeninfo import get_monitors
+from configgen.utils.architecture import Architecture
 from configgen.Command import Command
 import configgen.recalboxFiles as recalboxFiles
 from configgen.Emulator import Emulator
@@ -84,8 +85,11 @@ class VpinballGenerator(Generator):
             screen2 = recalconf.getString("pinball.screen2", "None")
             profile = conf.getString("profile", "1")
             xB2sSize = [290, 75]
-            if len(get_monitors()) >= 2:
-                cabinetMode = recalconf.getBool("pinball.cabinet", 0)
+            if Architecture().isX64:
+                if len(get_monitors()) >= 2:
+                    cabinetMode = recalconf.getBool("pinball.cabinet", 0)
+                else:
+                    cabinetMode = 0
             else:
                 cabinetMode = 0
 
