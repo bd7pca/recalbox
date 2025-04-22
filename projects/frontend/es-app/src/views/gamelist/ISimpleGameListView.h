@@ -257,10 +257,6 @@ class ISimpleGameListView : public Gui
     //! List need list refresh ?
     bool mListRefreshRequired;
 
-    //! Is this the favorite gamelist?
-    bool IsFavoriteSystem() { return mSystem.IsFavorite(); }
-
-
     /*
      * IQuickJump§Tracker implementation
      */

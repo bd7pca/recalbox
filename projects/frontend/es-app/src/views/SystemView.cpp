@@ -453,7 +453,7 @@ void SystemView::Render(const Transform4x4f& parentTrans)
 bool SystemView::CollectHelpItems(Help& help)
 {
   help.Set(mCarousel.type == CarouselType::Vertical ? HelpType::UpDown : HelpType::LeftRight, _("CHOOSE"))
-      .Set(Help::Valid(), _("SELECT"));
+      .Set(Help::Valid(), _("SELECT"))
       .Set(HelpType::LR, _("MOVE 5 BY 5"));
 
   if (MenuFilter::ShouldEnableFeature(MenuFilter::Kodi) && RecalboxConf::Instance().GetKodiXButton() && MenuFilter::ShouldEnableFeature(MenuFilter::Kodi))

@@ -4,6 +4,14 @@ This file will be processed and will be distributed with Recalbox Releases.
 The text, located between the first `## Version XXX` and the second one, will appear
 as release notes for end user on a Recalbox upgrade.
 
+## Version 10 Alpha 22
+- Correction de la popup de scraping en fond aprés un rescan des roms (again!)
+- Correction des sous-répertoire de `media` detecté comme une modification de repertoire roms
+- Changement ergonomique mineurs sur la liste système:
+  - Gameclip/Demo passe de Y à HK+Y
+  - Search passe de R à Y
+  - L/R permettent de se déplacer rapidement dans la liste système
+
 ## Version 10
 
 ### Hardware

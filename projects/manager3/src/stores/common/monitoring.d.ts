@@ -62,7 +62,6 @@ export interface EventResponse {
   Game: Game;
 }
 
-
 export interface Storage {
   recalbox: string;
   devicebus: string;

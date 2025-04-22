@@ -4960,6 +4960,10 @@ msgstr "SHOW ONLY TATE (VERTICAL) GAMES"
 msgid "Show only tate (vertical) games in gamelists."
 msgstr "Show only tate (vertical) games in gamelists."
 
+#
+msgid "The bootloader of your Raspberry Pi has been automatically updated."
+msgstr ""
+
 #~ msgid "OVERSCAN"
 #~ msgstr "OVERSCAN"
 
