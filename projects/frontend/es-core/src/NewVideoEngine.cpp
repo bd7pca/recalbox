@@ -7,22 +7,21 @@
 
 #include <SDL_audio.h>
 #include <utils/datetime/HighResolutionTimer.h>
-#include "VideoEngine.h"
+#include "NewVideoEngine.h"
 
 #define PIXEL_FORMAT AV_PIX_FMT_RGBA
 
 #define RETURN_ERROR(x, y) do{ LOG(LogError) << "[Video Engine]" << x; return y; }while(false)
 
-static unsigned char converted_data[(192000 * 3) / 2];
-static unsigned char* converted = &converted_data[0];
+unsigned char NewVideoEngine::mConvertedData[(192000 * 3) / 2];
+unsigned char* NewVideoEngine::mConvertedDataPointer = &NewVideoEngine::mConvertedData[0];
 
-static void ClearAudioBuffers()
+void NewVideoEngine::ClearAudioBuffers()
 {
-  memset(converted_data, 0, sizeof(converted_data));
+  memset(mConvertedData, 0, sizeof(mConvertedData));
 }
 
-
-static int NanoSleep(long long nanoseconds)
+int NewVideoEngine::NanoSleep(long long nanoseconds)
 {
   static timespec remaining;
   if (nanoseconds < 1000000000LL)
@@ -36,11 +35,11 @@ static int NanoSleep(long long nanoseconds)
     timespec delay = { (int)(nanoseconds / 1000000000LL), (int)(nanoseconds % 1000000000LL) };
     nanosleep(&delay, &remaining);
   }
-  // Return fractionnal or remaining time
-  return remaining.tv_nsec;
+  // Return fractional or remaining time
+  return (int)remaining.tv_nsec;
 }
 
-static char* FourCCToString(unsigned int fourcc)
+char* NewVideoEngine::FourCCToString(unsigned int fourcc)
 {
   static char FCC[5] = { 0, 0, 0, 0, 0 };
   FCC[0] = (char)fourcc;
@@ -51,12 +50,11 @@ static char* FourCCToString(unsigned int fourcc)
   return FCC;
 }
 
-void VideoEngine::AudioPacketQueue::Enqueue(const AVPacket* packet)
+void NewVideoEngine::AudioPacketQueue::Enqueue(const AVPacket* packet)
 {
-  AVPacketList* elt = nullptr;
   AVPacket pkt;
   if (av_packet_ref(&pkt, packet) != 0) return;
-  elt = (AVPacketList*)av_malloc(sizeof(AVPacketList));
+  AVPacketList* elt = (AVPacketList*)av_malloc(sizeof(AVPacketList));
   if (elt == nullptr) return;
   elt->pkt = pkt;
   elt->next = nullptr;
@@ -72,7 +70,7 @@ void VideoEngine::AudioPacketQueue::Enqueue(const AVPacket* packet)
   mMutex.UnLock();
 }
 
-bool VideoEngine::AudioPacketQueue::Dequeue(AVPacket& pkt)
+bool NewVideoEngine::AudioPacketQueue::Dequeue(AVPacket& pkt)
 {
   bool result = false;
 
@@ -93,140 +91,90 @@ bool VideoEngine::AudioPacketQueue::Dequeue(AVPacket& pkt)
   return result;
 }
 
-VideoEngine::VideoEngine()
-  : StaticLifeCycleControler<VideoEngine>("VideoEngine")
-  , mIsPlaying(false)
+NewVideoEngine::NewVideoEngine()
+ : mVideoChanged(false)
+ , mVideoIsPlaying(false)
 {
   StartEngine();
 }
 
-bool VideoEngine::CheckPendingMessages()
-{
-  Mutex::AutoLock sync(mQueueSyncer);
-  return !mPendingMessages.Empty();
-}
-
-bool VideoEngine::GetNextOrder(VideoEngine::OrderMessage& output)
-{
-  while(IsRunning())
-  {
-    { // Check last message - Pop & recycle previous message if it's a pending play message
-      Mutex::AutoLock sync(mQueueSyncer);
-      if (!mPendingMessages.Empty())
-      {
-        output = *mPendingMessages.Peek();
-        mMessageProvider.Recycle(mPendingMessages.Pop());
-        return true;
-      }
-    }
-    // No message yet, wait for the next
-    mSignal.WaitSignal();
-  }
-  return false;
-}
-
-void VideoEngine::Run()
+void NewVideoEngine::Run()
 {
   try
   {
-    OrderMessage nextMessage;
     while(IsRunning())
-      if (GetNextOrder(nextMessage)) // Blocking operation
-        switch(nextMessage.GetOrder())
-        {
-          case Order::Play:
-          {
-            // Video changed?
-            if (nextMessage.GetPath() == mFileName) FinalizeDecoder();
-            // Entre play loop
-            mFileName = nextMessage.GetPath();
-            if (InitializeDecoder())
-            {
-              mIsPlaying = true;
-              // Play until next message
-              { LOG(LogDebug) << "[Video Engine] is playing " << mFileName.ToString(); }
-              DecodeFrames(nextMessage.GetDecodeAudio());
-            }
-            else { LOG(LogDebug) << "[Video Engine] got an error playing " << mFileName.ToString(); }
-            break;
-          }
-          case Order::Stop:
-          {
-            mIsPlaying = false;
-            mFileName = Path();
-            FinalizeDecoder();
-            mWaitForStop.Fire();
-            break;
-          }
-          case Order::None:
-          default: break;
-        }
+    {
+      Path currentVideo;
+      mGuardian.Lock();
+      currentVideo = mFileName;
+      mVideoChanged = false;
+      mGuardian.UnLock();
+
+      // Wait video
+      if (currentVideo.IsEmpty())
+      {
+        mSignal.WaitSignal();
+        continue;
+      }
+
+      // Enter play loop
+      if (InitializeDecoder())
+      {
+        // Play until next message
+        { LOG(LogDebug) << "[Video Engine] is playing " << currentVideo.ToString(); }
+        mVideoIsPlaying = true;
+        DecodeFrames(true); // #TODO: Process audio flag
+        mVideoIsPlaying = false;
+      }
+      else
+      {
+        { LOG(LogDebug) << "[Video Engine] got an error playing " << currentVideo.ToString(); }
+        StopVideo();
+        break;
+      }
+      FinalizeDecoder();
+    }
   }
   catch(const std::exception& e)
   {
     { LOG(LogError) << "[Video Engine] fatal exception: " << e.what() << ". Engine stopped until next ES launch!"; }
+    FinalizeDecoder();
   }
-  FinalizeDecoder();
 }
 
-void VideoEngine::PlayVideo(const Path& videopath, bool decodeAudio)
+void NewVideoEngine::PlayVideo(const Path& videopath, bool decodeAudio)
 {
   #ifdef OPTION_RECALBOX_NO_AUDIO
   decodeAudio = false;
   #endif
   { LOG(LogDebug) << "[Video Engine] Request to play " << videopath.ToString(); }
 
-  { // Check last message - Pop & recycle previous message if it's a pending play message
-    Mutex::AutoLock sync(mQueueSyncer);
-    if (!mPendingMessages.Empty())
-      if (mPendingMessages.Peek()->GetOrder() == Order::Play)
-        mMessageProvider.Recycle(mPendingMessages.Pop());
-  }
+  mGuardian.Lock();
+  mFileName = videopath;
+  mVideoChanged = true;
+  mGuardian.UnLock();
 
-  // Create new message
-  OrderMessage* message = mMessageProvider.Obtain();
-  message->Set(Order::Play, videopath, decodeAudio);
-  { // Post
-    Mutex::AutoLock sync(mQueueSyncer);
-    mPendingMessages.Push(message);
-    mSignal.Fire();
-  }
+  mSignal.Fire();
 }
 
-void VideoEngine::StopVideo(bool waitforstop)
+void NewVideoEngine::StopVideo()
 {
   { LOG(LogDebug) << "[Video Engine] Request to stop playing " << mFileName.ToString(); }
 
-  { // Check last message - Pop & recycle previous message if it's a pending play message
-    Mutex::AutoLock sync(mQueueSyncer);
-    if (!mPendingMessages.Empty())
-      if (mPendingMessages.Peek()->GetOrder() == Order::Stop)
-        mMessageProvider.Recycle(mPendingMessages.Pop());
-  }
+  mGuardian.Lock();
+  mFileName = Path::Empty;
+  mVideoChanged = true;
+  mGuardian.UnLock();
 
-  // Create new message
-  OrderMessage* message = mMessageProvider.Obtain();
-  message->Set(Order::Stop);
-  { // Post
-    Mutex::AutoLock sync(mQueueSyncer);
-    mPendingMessages.Push(message);
-    mSignal.Fire();
-  }
   if(mTexture.isLoaded())
   {
     AquireTexture();
     mTexture.reset();
     ReleaseTexture();
   }
-
-  // Wait?
-  if (mIsPlaying && waitforstop)
-    mWaitForStop.WaitSignal(2000); // Not longer than 2s or something is going really wrong
-  // Force a signal reset so that a non waiting stop does not unlock the next waiting stop
-  mWaitForStop.Reset();
 }
 
-bool VideoEngine::InitializeDecoder()
+bool NewVideoEngine::InitializeDecoder()
 {
   // Initialize FFMpeg engine
   static bool FFMpegInitialized = false;
@@ -280,8 +228,8 @@ bool VideoEngine::InitializeDecoder()
     if (avcodec_open2(mContext.AudioCodecContext, mContext.AudioCodec, nullptr) != 0) RETURN_ERROR("Error opening audio codec", false);
     mContext.ResamplerContext = swr_alloc();
     if (mContext.ResamplerContext == nullptr) RETURN_ERROR("Error allocating audio resampler context", false);
-    av_opt_set_channel_layout(mContext.ResamplerContext, "in_channel_layout", mContext.AudioCodecContext->channel_layout, 0);
-    av_opt_set_channel_layout(mContext.ResamplerContext, "out_channel_layout", mContext.AudioCodecContext->channel_layout, 0);
+    av_opt_set_channel_layout(mContext.ResamplerContext, "in_channel_layout", (int64_t)mContext.AudioCodecContext->channel_layout, 0);
+    av_opt_set_channel_layout(mContext.ResamplerContext, "out_channel_layout", (int64_t)mContext.AudioCodecContext->channel_layout, 0);
     av_opt_set_int(mContext.ResamplerContext, "in_sample_rate", mContext.AudioCodecContext->sample_rate, 0);
     av_opt_set_int(mContext.ResamplerContext, "out_sample_rate", mContext.AudioCodecContext->sample_rate, 0);
     av_opt_set_sample_fmt(mContext.ResamplerContext, "in_sample_fmt", mContext.AudioCodecContext->sample_fmt, 0);
@@ -353,7 +301,7 @@ bool VideoEngine::InitializeDecoder()
   return true;
 }
 
-int VideoEngine::DecodeAudioFrame(AVCodecContext& audioContext, unsigned char* buffer, int /*size*/)
+int NewVideoEngine::DecodeAudioFrame(AVCodecContext& audioContext, unsigned char* buffer, int /*size*/)
 {
   static AVPacket packet;
   static AVFrame* frame = av_frame_alloc();
@@ -376,12 +324,12 @@ int VideoEngine::DecodeAudioFrame(AVCodecContext& audioContext, unsigned char* b
     int nbFrame = frame->nb_samples;
     int outSize = av_samples_get_buffer_size(nullptr, audioContext.channels, nbFrame, AV_SAMPLE_FMT_FLT,
                                              1);
-    ret = swr_convert(mContext.ResamplerContext, &converted, nbFrame,
+    ret = swr_convert(mContext.ResamplerContext, &mConvertedDataPointer, nbFrame,
                       (const uint8_t **) &frame->data[0], nbFrame);
 
     if (ret < 0) continue;
 
-    memcpy(buffer, converted_data, outSize);
+    memcpy(buffer, mConvertedData, outSize);
     dataSize = outSize;
 
     // No data yet, get more frames
@@ -394,7 +342,7 @@ int VideoEngine::DecodeAudioFrame(AVCodecContext& audioContext, unsigned char* b
   return dataSize;
 }
 
-void VideoEngine::DecodeAudioFrameOnDemand(uint8_t * stream, int len)
+void NewVideoEngine::DecodeAudioFrameOnDemand(uint8_t * stream, int len)
 {
   static unsigned char AudioBuffer[(192000 * 3) / 2];
   static unsigned int AudioBufferSize = 0;
@@ -424,7 +372,7 @@ void VideoEngine::DecodeAudioFrameOnDemand(uint8_t * stream, int len)
   }
 }
 
-TextureData& VideoEngine::GetDisplayableFrame()
+TextureData& NewVideoEngine::GetDisplayableFrame()
 {
   int frame = ((int)mContext.FrameInUse ^ 1) & 1;
   mContext.FrammeRGBLocker[frame].Lock();
@@ -441,15 +389,27 @@ TextureData& VideoEngine::GetDisplayableFrame()
   return mTexture;
 }
 
-void VideoEngine::DecodeFrames(bool decodeAudio)
+void NewVideoEngine::DecodeFrames(bool decodeAudio)
 {
   int VideoFrameCount = 0;
   int AudioFrameCount = 0;
   AVPacket packet;
   HighResolutionTimer timer;
   timer.Initialize(0);
-  while(!CheckPendingMessages())
+  while(IsRunning() && !mVideoChanged)
   {
+    // Freeze when no heartbeat has been received
+    if (mHeartbeat.GetMilliSeconds() >= sMaxTimeBetweenHeartbeat)
+    {
+      if(mTexture.isLoaded())
+      {
+        AquireTexture();
+        mTexture.reset();
+        ReleaseTexture();
+      }
+      mUnfreezeSignal.WaitSignal();
+    }
+
     int error = av_read_frame(mContext.AudioVideoContext, &packet);
 
     // Loop ?
@@ -501,7 +461,7 @@ void VideoEngine::DecodeFrames(bool decodeAudio)
   }
 }
 
-void VideoEngine::FinalizeDecoder()
+void NewVideoEngine::FinalizeDecoder()
 {
   if (mContext.IsInitialied())
   {

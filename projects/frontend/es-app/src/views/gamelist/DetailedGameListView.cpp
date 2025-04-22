@@ -1,5 +1,4 @@
 #include <RecalboxConf.h>
-#include <VideoEngine.h>
 #include "views/gamelist/DetailedGameListView.h"
 #include "animations/LambdaAnimation.h"
 #include "scraping/ScraperSeamless.h"
@@ -381,7 +380,6 @@ void DetailedGameListView::DoUpdateGameInformation(bool update)
   // Reset null game
   if (file == nullptr)
   {
-    VideoEngine::Instance().StopVideo(false);
     MoveToFadeOut(getFolderComponents());
     MoveToFadeOut(getGameComponents());
   }
@@ -597,7 +595,6 @@ void DetailedGameListView::setScrapedFolderInfo(FileData* file)
 
 void DetailedGameListView::launch(FileData* game)
 {
-  VideoEngine::Instance().StopVideo(true);
   mVideo.setVideo(Path::Empty);
 
   Vector3f target(Renderer::Instance().DisplayWidthAsFloat() / 2.0f, Renderer::Instance().DisplayHeightAsFloat() / 2.0f, 0);

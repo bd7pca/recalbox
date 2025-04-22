@@ -6,7 +6,6 @@
 #include <utils/Files.h>
 #include <systems/SystemData.h>
 #include <systems/SystemManager.h>
-#include <VideoEngine.h>
 #include <sys/wait.h>
 #include "NotificationManager.h"
 #include <spawn.h>

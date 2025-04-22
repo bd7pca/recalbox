@@ -1,6 +1,5 @@
 #include <components/VideoComponent.h>
 #include <audio/AudioManager.h>
-#include <VideoEngine.h>
 #include <themes/ThemeData.h>
 #include <utils/locale/LocaleHelper.h>
 #include <Renderer.h>
@@ -29,10 +28,10 @@ VideoComponent::VideoComponent(WindowManager& window, IVideoComponentAction* act
 
 void VideoComponent::resize()
 {
-  VideoEngine::Instance().AquireTexture();
-  TextureData& texture = VideoEngine::Instance().GetDisplayableFrame();
+  mVideoEngine.AquireTexture();
+  TextureData& texture = mVideoEngine.GetDisplayableFrame();
   const Vector2f textureSize((float)texture.width(), (float)texture.height());
-  VideoEngine::Instance().ReleaseTexture();
+  mVideoEngine.ReleaseTexture();
 
   if (textureSize.isZero()) return;
 
@@ -90,7 +89,7 @@ void VideoComponent::setVideo(const Path& path, int delay, int loops, bool decod
   if (path != mVideoPath || mVideoDelay != delay || mVideoLoop != loops || mDecodeAudio != decodeAudio)
   {
     AudioManager::ResumeMusicIfNecessary();
-    VideoEngine::Instance().StopVideo(true);
+    mVideoEngine.StopVideo();
     mVideoPath = path;
     mVideoDelay = delay;
     mVideoLoop = loops;
@@ -104,7 +103,7 @@ void VideoComponent::setVideo(const Path& path, bool decodeAudio)
   if (path != mVideoPath || mDecodeAudio != decodeAudio)
   {
     AudioManager::ResumeMusicIfNecessary();
-    VideoEngine::Instance().StopVideo(true);
+    mVideoEngine.StopVideo();
     mVideoPath = path;
     mDecodeAudio = decodeAudio;
     ResetAnimations();
@@ -239,8 +238,7 @@ void VideoComponent::ResetAnimations()
   //{ LOG(LogDebug) << "[VideoComponent] Timer reseted: State::Uninitialized " + DateTime().ToPreciseTimeStamp(); }
 
   // Stop the video
-  if (VideoEngine::Instance().IsPlaying())
-    VideoEngine::Instance().StopVideo(false);
+  mVideoEngine.StopVideo();
 }
 
 double VideoComponent::ProcessEffect(int elapsedms, bool in)
@@ -257,8 +255,7 @@ double VideoComponent::ProcessEffect(int elapsedms, bool in)
     case Effect::Fade:
     case Effect::BreakingNews:
     {
-      if (linear < 0.0) linear = 0.0;
-      if (linear > 1.0) linear = 1.0;
+      linear = Math::clampf(linear, 0.0, 1.0);
       return linear;
     }
     case Effect::None:
@@ -283,14 +280,14 @@ bool VideoComponent::ProcessDisplay(double& effect)
       else
         mEffect = Effect::None;
       // Start video if it's not started yet
-      VideoEngine::Instance().PlayVideo(mVideoPath, mDecodeAudio);
+      mVideoEngine.PlayVideo(mVideoPath, mDecodeAudio);
       mState = State::WaitForVideoToStart;
       mTimer.Initialize(0);
       //{  LOG(LogDebug) << "[VideoComponent] Timer reseted: State::InitializeVideo " << DateTime().ToPreciseTimeStamp() << " elapsed: "  << elapsed; }
     }
 
   if (mState == State::WaitForVideoToStart)
-    if (VideoEngine::Instance().IsPlaying())
+    if (mVideoEngine.IsPlaying())
     {
       resize();
       mState = State::StartVideo;
@@ -319,7 +316,7 @@ bool VideoComponent::ProcessDisplay(double& effect)
     video = true;
     effect = 1.0;
     int elapsed = mTimer.GetMilliSeconds();
-    if ((mVideoLoop > 0) && (elapsed >= VideoEngine::Instance().GetVideoDurationMs() * mVideoLoop - mVideoEffect))
+    if ((mVideoLoop > 0) && (elapsed >= mVideoEngine.GetVideoDurationMs() * mVideoLoop - mVideoEffect))
     {
       mState = State::StopVideo;
       mTimer.Initialize(0);
@@ -336,7 +333,7 @@ bool VideoComponent::ProcessDisplay(double& effect)
     if (elapsed >= mVideoEffect || mEffect == Effect::None)
     {
       mState = State::InitializeVideo;
-      VideoEngine::Instance().StopVideo(false);
+      mVideoEngine.StopVideo();
       AudioManager::ResumeMusicIfNecessary();
       mTimer.Initialize(0);
       //{ LOG(LogDebug) << "[VideoComponent] Timer reseted: State::DisplayImage " + DateTime().ToPreciseTimeStamp() << " elapsed: " << elapsed; }
@@ -349,6 +346,7 @@ bool VideoComponent::ProcessDisplay(double& effect)
 
 void VideoComponent::Update(int elapsed)
 {
+  mVideoEngine.Heartbeat();
   Component::Update(elapsed);
 }
 
@@ -361,10 +359,10 @@ void VideoComponent::Render(const Transform4x4f& parentTrans)
 
   if (display)
   {
-    VideoEngine::Instance().AquireTexture();
-    TextureData& videoFrame = VideoEngine::Instance().GetDisplayableFrame();
+    mVideoEngine.AquireTexture();
+    TextureData& videoFrame = mVideoEngine.GetDisplayableFrame();
     videoFrame.uploadAndBind();
-    VideoEngine::Instance().ReleaseTexture();
+    mVideoEngine.ReleaseTexture();
 
     // Bounds
     updateVertices(effect);
@@ -453,8 +451,8 @@ void VideoComponent::OnApplyThemeElement(const ThemeElement& element, ThemePrope
         else if (animation.Trim() == "breakingnews") mAllowedEffects |= AllowedEffects::BreakingNews;
     }
     else mAllowedEffects = AllowedEffects::All;
-    mVideoLoop = element.HasProperty(ThemePropertyName::Loops) ? (int)element.AsInt(ThemePropertyName::Loops) : DEFAULT_VIDEOLOOP;
-    mVideoDelay = element.HasProperty(ThemePropertyName::Delay) ? (int)element.AsInt(ThemePropertyName::Delay) : DEFAULT_VIDEODELAY;
+    mVideoLoop = element.HasProperty(ThemePropertyName::Loops) ? element.AsInt(ThemePropertyName::Loops) : DEFAULT_VIDEOLOOP;
+    mVideoDelay = element.HasProperty(ThemePropertyName::Delay) ? element.AsInt(ThemePropertyName::Delay) : DEFAULT_VIDEODELAY;
   }
   else
   {

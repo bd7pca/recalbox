@@ -10,7 +10,6 @@
 #include "GuiSearch.h"
 #include "views/MenuFilter.h"
 #include "guis/menus/MenuProvider.h"
-#include <VideoEngine.h>
 
 #define BUTTON_GRID_VERT_PADDING Renderer::Instance().DisplayHeightAsFloat() * 0.025f
 #define BUTTON_GRID_HORIZ_PADDING 10
@@ -480,7 +479,6 @@ void GuiSearch::launch()
 {
   if (mList->size() != 0)
   {
-    VideoEngine::Instance().StopVideo(true);
     mResultVideo->setVideo(Path::Empty, 0, 0);
 
     int index = mList->getCursor();
@@ -493,7 +491,6 @@ void GuiSearch::GoToGame()
 {
   if (mList->size() != 0)
   {
-    VideoEngine::Instance().StopVideo(true);
     mResultVideo->setVideo(Path::Empty, 0, 0);
 
     int index = mList->getCursor();

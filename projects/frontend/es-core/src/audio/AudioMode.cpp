@@ -3,7 +3,6 @@
 //
 
 #include <RecalboxConf.h>
-#include <VideoEngine.h>
 #include "AudioMode.h"
 #include "AudioManager.h"
 #include <views/ViewController.h>

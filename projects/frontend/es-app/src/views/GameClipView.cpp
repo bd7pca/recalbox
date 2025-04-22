@@ -2,7 +2,6 @@
 // Created by gugue_U on 17/10/2020
 //
 
-#include <VideoEngine.h>
 #include <recalbox/RecalboxSystem.h>
 #include "GameClipView.h"
 #include <views/ViewController.h>
@@ -29,9 +28,7 @@ GameClipView::GameClipView(WindowManager& window, SystemManager& systemManager)
 
 void GameClipView::Reset()
 {
-  if (VideoEngine::IsInstantiated())
-    VideoEngine::Instance().StopVideo(true);
-
+  mGameClipContainer.CleanVideo();
   mGameRandomSelector.Initialize();
 
   mHistoryPosition = 0;
@@ -115,14 +112,14 @@ void GameClipView::Update(int elapsed)
       if (!mGame->Metadata().Video().Exists() ||  mTimer.GetMilliSeconds() > 3000)
       {
         { LOG(LogDebug) << "[GameClip] Video do not start for game: " << mGame->Metadata().VideoAsString(); }
-        VideoEngine::Instance().StopVideo(false);
+        mGameClipContainer.CleanVideo();
         mState = State::NoGameSelected;
         return;
       }
-      if (VideoEngine::Instance().IsPlaying())
+      if (mGameClipContainer.IsPlaying())
       {
         NotificationManager::Instance().Notify(*mGame, Notification::StartGameClip);
-        mVideoDuration = VideoEngine::Instance().GetVideoDurationMs();
+        mVideoDuration = mGameClipContainer.GetVideoDurationMs();
         if (Direction::Next == mDirection && mHistoryPosition == 0)
           InsertIntoHistory(mGame);
         mState = State::Playing;
@@ -227,8 +224,6 @@ void GameClipView::StartGameClip()
 void GameClipView::StopGameClipView()
 {
   NotificationManager::Instance().Notify(Notification::StopGameClip);
-  if (State::EmptyPlayList != mState)
-    VideoEngine::Instance().StopVideo(true);
   mGameClipContainer.CleanVideo();
 }
 
@@ -239,7 +234,7 @@ void GameClipView::ChangeGameClip(Direction direction)
 
   mDirection = direction;
   mState = State::NoGameSelected;
-  VideoEngine::Instance().StopVideo(true);
+  mGameClipContainer.CleanVideo();
 }
 
 bool GameClipView::CollectHelpItems(Help& help)

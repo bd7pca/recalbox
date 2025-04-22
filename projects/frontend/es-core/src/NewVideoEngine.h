@@ -10,10 +10,8 @@
 #include <utils/os/system/Mutex.h>
 #include <utils/os/system/Signal.h>
 #include <utils/cplusplus/StaticLifeCycleControler.h>
-#include <utils/storage/MessageFactory.h>
 #include <SDL_system.h>
 #include <resources/TextureData.h>
-#include <utils/storage/Queue.h>
 
 extern "C"
 {
@@ -26,31 +24,69 @@ extern "C"
 #include <libswscale/swscale.h>          // libavfilter-dev
 }
 
-class VideoEngine : public StaticLifeCycleControler<VideoEngine>, private Thread
+class NewVideoEngine : private Thread
 {
   public:
-    /*!
-     * @brief Current player state
-     */
-    enum class PlayerState
-    {
-      Idle,         // Do nothing, sleep
-      StartPending, // Initializing the video
-      Playing,      // Currently playing
-      Paused,       // Pause flag
-      StopPending,  // Currently playing but must stop asap and return idle
-      Error,        // video is in error
-    };
+    static constexpr int sMaxTimeBetweenHeartbeat = 30;
 
     /*!
-     * @brief Simple order sent to th eplayer
+     * @brief Default constructor
      */
-    enum class Order
+    NewVideoEngine();
+
+    /*!
+     * @brief Destructor
+     */
+    ~NewVideoEngine() override
     {
-      None,  //!< Emptuy order
-      Play,  //!< Play a video
-      Stop,  //!< Stop video
-    };
+      StopVideo();
+    }
+
+    /*!
+     * @brief Start playing a video file
+     * If a video is already playing, a call to stop is performed playing the new video
+     * @param videopath Path to the video file ot play
+     */
+    void PlayVideo(const Path& videopath, bool decodeAudio = false);
+
+    /*!
+     * @brief Stop the currently playing video file.
+     * Does nothing if no file is actually playing
+     */
+    void StopVideo();
+
+    /*!
+     * @brief Reset heartbeat timer
+     * If the heartbeat timer is not reset within 30ms, the video player stops and wait for a new heatbeet
+     */
+    void Heartbeat()
+    {
+      if (mHeartbeat.GetMilliSeconds() >= sMaxTimeBetweenHeartbeat)
+        mUnfreezeSignal.Fire();
+      mHeartbeat.Initialize(0);
+    }
+
+    //! Check if the video is playing
+    [[nodiscard]] bool IsPlaying() const { return mVideoIsPlaying; }
+
+    /*!
+     * @brief Return true if the engine is in idle state
+     * @return True if in idle state, false otherwise
+     */
+    [[nodiscard]] int GetVideoDurationMs() const { return mVideoIsPlaying ? mContext.TotalTime : 0; }
+
+    /*!
+     * @brief Get current image of the current playing video
+     * This must be called fr
+     * @return TextureData containing last image
+     */
+    TextureData& GetDisplayableFrame();
+
+    //! Lock texture for thread safety
+    void AquireTexture() { mTextureSyncer.Lock(); }
+
+    //! Release texture
+    void ReleaseTexture() { mTextureSyncer.UnLock(); }
 
   private:
     /*!
@@ -216,54 +252,24 @@ class VideoEngine : public StaticLifeCycleControler<VideoEngine>, private Thread
           FrammeRGBLocker[1].UnLock();
         }
 
-        bool IsInitialied() const { return AudioVideoContext != nullptr; }
+        [[nodiscard]] bool IsInitialied() const { return AudioVideoContext != nullptr; }
     };
 
-    /*!
-     * @brief Order message
-     */
-    class OrderMessage
-    {
-      public:
-        //! Default constructor
-        OrderMessage() : mOrder(Order::Stop), mDecodeAudio(true) {}
-        //! Copy constructor
-        OrderMessage(const OrderMessage& source) : mOrder(source.GetOrder()), mVideoPath(source.mVideoPath), mDecodeAudio(source.mDecodeAudio) {}
-        //! Copy operator
-        OrderMessage& operator = (const OrderMessage& source)
-        {
-          if (&source != this)
-          {
-            mOrder = source.GetOrder();
-            mVideoPath = source.mVideoPath;
-            mDecodeAudio = source.mDecodeAudio;
-          }
-          return *this;
-        }
-        //! Set properties
-        void Set(Order order, const Path& videoPath, bool decodeAudio) { mOrder = order; mVideoPath = videoPath; mDecodeAudio = decodeAudio; }
-        //! Set properties
-        void Set(Order order) { mOrder = order; }
-
-        [[nodiscard]] Order GetOrder() const { return mOrder; }
-        [[nodiscard]] const Path& GetPath() const { return mVideoPath; }
-        [[nodiscard]] bool GetDecodeAudio() const { return mDecodeAudio; }
-
-      private:
-        Order mOrder;
-        Path mVideoPath;
-        bool mDecodeAudio;
-    };
+    static constexpr int SDL_AUDIO_BUFFER_SIZE = 4096;
 
     //! Signal used to unlock the thread and actually run the video decoding
     Signal mSignal;
     //! Signal used to instruct other thread a video has been stopped
-    Signal mWaitForStop;
+    Signal mUnfreezeSignal;
+
+    //! Path protector
+    Mutex mGuardian;
     //! Video filename
     Path mFileName;
-
-    //! Is playing?
-    volatile bool mIsPlaying;
+    //! Video changed flag
+    volatile bool mVideoChanged;
+    //! Video is playing
+    volatile bool mVideoIsPlaying;
 
     //! Global context
     PlayerContext mContext;
@@ -272,14 +278,13 @@ class VideoEngine : public StaticLifeCycleControler<VideoEngine>, private Thread
     //! Texture protector
     Mutex mTextureSyncer;
 
-    //! Order message provider
-    MessageFactory<OrderMessage> mMessageProvider;
-    //! Order Queue
-    Queue<OrderMessage*> mPendingMessages;
-    //! Queue protector
-    Mutex mQueueSyncer;
+    //! Last heartbeat timer
+    HighResolutionTimer mHeartbeat;
 
-    static constexpr int SDL_AUDIO_BUFFER_SIZE = 4096;
+    //! Audio buffer
+    static unsigned char mConvertedData[(192000 * 3) / 2];
+    //! Audio buffer pointer
+    static unsigned char* mConvertedDataPointer;
 
     /*!
      * Thread main loop
@@ -296,7 +301,7 @@ class VideoEngine : public StaticLifeCycleControler<VideoEngine>, private Thread
 
     static void AudioCallback(void *userdata, unsigned char* stream, int len)
     {
-      ((VideoEngine*)userdata)->DecodeAudioFrameOnDemand(stream, len);
+      ((NewVideoEngine*)userdata)->DecodeAudioFrameOnDemand(stream, len);
     }
 
     bool InitializeDecoder();
@@ -310,76 +315,22 @@ class VideoEngine : public StaticLifeCycleControler<VideoEngine>, private Thread
     void FinalizeDecoder();
 
     /*!
-     * @brief Check if there is at least one pending message in the queue
-     * @return True if at least one pending message is in the queue, fals otherwise
-     */
-    bool CheckPendingMessages();
-
-    /*!
-     * @brief Pop next message out of the order queue.
-     * @param output Ouput message to fill in with the first message availablein the queue
-     * @return True if the output contains a valid message, false otherwise
-     */
-    bool GetNextOrder(OrderMessage& output);
-
-    /*!
      * @brief Start the video engine. After calling this method, the player is ready to play video
      */
     void StartEngine() { Thread::Start("VideoEngine"); }
 
-  public:
-    /*!
-     * @brief Default constructor
-     */
-    VideoEngine();
+    //! Empty audio buffers to avoid start noise
+    static void ClearAudioBuffers();
 
     /*!
-     * @brief Destructor
+     * @brief Sleep the requested nanoseconds
+     * @param nanoseconds Nanoseconds to sleep
+     * @return Nanosecond remaining if the sleep exited before the given time
      */
-    ~VideoEngine() override
-    {
-      StopVideo(true);
-      Thread::Stop();
-    }
+    static int NanoSleep(long long nanoseconds);
 
-    /*!
-     * @brief Start playing a video file
-     * If a video is already playing, a call to stop is performed playing the new video
-     * @param videopath Path to the video file ot play
-     */
-    void PlayVideo(const Path& videopath, bool decodeAudio = false);
-
-    /*!
-     * @brief Stop the currently playing video file.
-     * Does nothing if no file is actually playing
-     * @param waitforstop wait for the playing video to stop
-     */
-    void StopVideo(bool waitforstop);
-
-    /*!
-     * @brief Get current image of the current playing video
-     * This must be called fr
-     * @return TextureData containing last image
-     */
-    TextureData& GetDisplayableFrame();
-
-    /*!
-     * @brief Return true if the player is actually playing a video
-     * @return True if a video is playing, false otherwise
-     */
-    [[nodiscard]] bool IsPlaying() const { return mIsPlaying; }
-
-    /*!
-     * @brief Return true if the engine is in idle state
-     * @return True if in idle state, false otherwise
-     */
-    [[nodiscard]] int GetVideoDurationMs() const { return IsPlaying() ? mContext.TotalTime : 0; }
-
-    //! Lock texture for thread safety
-    void AquireTexture() { mTextureSyncer.Lock(); }
-
-    //! Release texture
-    void ReleaseTexture() { mTextureSyncer.UnLock(); }
+    //! Convert fourCC code to char* string
+    static char* FourCCToString(unsigned int fourcc);
 };
 
 #pragma GCC diagnostic pop

@@ -96,6 +96,10 @@ class GameClipContainer : public Gui
 
     void CleanVideo();
 
+    [[nodiscard]] bool IsPlaying() const { return mVideo.isDiplayed(); }
+
+    [[nodiscard]] int GetVideoDurationMs() const { return mVideo.GetVideoDurationMs(); }
+
     Vector2f getVideoCenter();
 
     bool CollectHelpItems(Help& help) override;

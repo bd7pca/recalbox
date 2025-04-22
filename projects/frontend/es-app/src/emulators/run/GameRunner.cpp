@@ -9,7 +9,6 @@
 #include <padtokeyboard/PadToKeyboardManager.h>
 #include <usernotifications/NotificationManager.h>
 #include <utils/cplusplus/StaticLifeCycleControler.h>
-#include <VideoEngine.h>
 #include <input/InputMapper.h>
 #include <utils/Files.h>
 #include <sdl2/Sdl2Runner.h>
@@ -242,9 +241,8 @@ bool GameRunner::RunGame(FileData& game, const EmulatorData& emulator, const Gam
 
 void GameRunner::SubSystemPrepareForRun()
 {
-  if(mWindowManager != nullptr) {
-    if (VideoEngine::IsInstantiated())
-      VideoEngine::Instance().StopVideo(false);
+  if(mWindowManager != nullptr)
+  {
     AudioManager::Instance().Deactivate();
     WindowManager::Finalize();
   }

@@ -7,7 +7,7 @@
 #include <audio/AudioManager.h>
 #include <views/ViewController.h>
 #include <guis/GuiMsgBoxScroll.h>
-#include <VideoEngine.h>
+#include <guis/GuiDetectDevice.h>
 #include <bios/BiosManager.h>
 #include <guis/GuiMsgBox.h>
 #include <scraping/ScraperFactory.h>
@@ -199,9 +199,6 @@ MainRunner::ExitState MainRunner::Run()
       // Start the socket server
       { LOG(LogDebug) << "[MainRunner] Launching Command thread"; }
       CommandThread commandThread(systemManager);
-      // Start Video engine
-      { LOG(LogDebug) << "[MainRunner] Launching Video engine"; }
-      VideoEngine videoEngine;
       // Start Netplay thread
       { LOG(LogDebug) << "[MainRunner] Launching Netplay thread"; }
       NetPlayThread netPlayThread(window);

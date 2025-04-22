@@ -6,6 +6,7 @@
 #include "resources/TextureResource.h"
 #include "IVideoComponentAction.h"
 #include <rendering/opengl/Vertex.h>
+#include "NewVideoEngine.h"
 
 class VideoComponent : public ThemableComponent
 {
@@ -67,6 +68,9 @@ class VideoComponent : public ThemableComponent
     unsigned int mColorShift;
 
     unsigned char mFadeOpacity;
+
+    // Video engine
+    NewVideoEngine mVideoEngine;
 
     //! Time to vidéo
     int mVideoDelay;
@@ -171,7 +175,9 @@ class VideoComponent : public ThemableComponent
 
     bool CollectHelpItems(Help& help) override;
 
-    bool isDiplayed() { return mState == State::DisplayVideo; }
+    [[nodiscard]] bool isDiplayed() const { return mState == State::DisplayVideo; }
+
+    [[nodiscard]] int GetVideoDurationMs() const { return mVideoEngine.GetVideoDurationMs(); }
 
     static constexpr int DEFAULT_VIDEODELAY = 2000;
     static constexpr int DEFAULT_VIDEOEFFET = 500;
