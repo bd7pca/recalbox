@@ -264,14 +264,15 @@ void ImageComponent::OnApplyThemeElement(const ThemeElement& element, ThemePrope
     Vector2f scale = getParent() != nullptr ? getParent()->getSize() : Vector2f(
       Renderer::Instance().DisplayWidthAsFloat(), Renderer::Instance().DisplayHeightAsFloat());
 
-    setKeepRatio(element.HasProperty(ThemePropertyName::KeepRatio) && element.AsBool(ThemePropertyName::KeepRatio));
+    setKeepRatio((element.HasProperty(ThemePropertyName::KeepRatio) && element.AsBool(ThemePropertyName::KeepRatio)) ||
+                   element.HasProperty(ThemePropertyName::MaxSize));
     if (element.HasProperty(ThemePropertyName::Size))
     {
       setResize(element.AsVector(ThemePropertyName::Size) * scale);
     }
     else if (element.HasProperty(ThemePropertyName::MaxSize))
     {
-      setKeepRatio(true);
+      //setKeepRatio(true);
       setResize(element.AsVector(ThemePropertyName::MaxSize) * scale);
     }
   }
