@@ -68,6 +68,23 @@ class FileSystemWatcher
     void WatchFile(const Path& file, EventType events);
 
     /*!
+     * @brief Add an ignored file or folder
+     * @param path Path to ignore
+     */
+    void AddIgnoredPath(const Path& path);
+
+    /*!
+     * @brief Remove an ignored file or folder
+     * @param path Ignored Path
+     */
+    void RemoveIgnoredPath(const Path& path);
+
+    /*!
+     * @brief Clear the list of ignored files
+     */
+    void RemoveAllIgnoredPath();
+
+    /*!
      * @brief Remove watched path
      * @param path Path to remove
      */
@@ -140,6 +157,7 @@ class FileSystemWatcher
     HashMap<int, Path> mHandleToPath;        //!< Handle to path map
     HashMap<Path, int> mPathToHandle;        //!< Path to handle map
     HashMap<Path, EventType> mPathToEvents;  //!< Path to event map
+    HashSet<Path> mIgnoredPath;              //!< Ignored file or folders
 
     //! Polling bloc (1 = read event one by one)
     epoll_event mEpollEvents[MAX_EPOLL_EVENTS];

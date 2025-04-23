@@ -2016,6 +2016,7 @@ void SystemManager::FileSystemWatcherNotification(FileSystemWatcher& source, con
 
   if (!isGamelist)
   {
+    { LOG(LogInfo) << "[SystemManager] Rom folder << " << path << " has been altered."; }
     if (path.IsDirectory())
     {
       bool emptyBefore = mDirtyRomFolders.empty();
@@ -2031,6 +2032,7 @@ void SystemManager::FileSystemWatcherNotification(FileSystemWatcher& source, con
   }
   else if ((event & (EventType::Modify | EventType::RemoveSelf | EventType::Create | EventType::MoveSelf)) != 0)
   {
+    { LOG(LogInfo) << "[SystemManager] Gamelist << " << path << " has been altered."; }
     bool emptyBefore = mDirtyGamelists.empty();
     mDirtyGamelists.insert(system);
     if (emptyBefore) mSystemAlteredInterface.SystemGamelistAltered(system);

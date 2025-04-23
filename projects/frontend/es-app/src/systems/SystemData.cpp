@@ -53,7 +53,7 @@ void SystemData::WatchAllRomFolders()
     // Add root rom folder
     AddRomFolderWatch(subfolder->RomPath());
     // Remove media folder explicitely
-    mFileWatcher.RemoveWatchStartingWith(subfolder->RomPath() / "media");
+    mFileWatcher.AddIgnoredPath(subfolder->RomPath() / "media");
   }
 }
 

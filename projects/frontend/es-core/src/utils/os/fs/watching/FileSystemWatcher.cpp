@@ -160,7 +160,7 @@ void FileSystemWatcher::ReadEventsFromBuffer(int length, std::queue<FileSystemEv
     }
 
     Path path = HandleToPath(event->wd) / String(event->len != 0 ? event->name : "");
-    if (!path.IsEmpty())
+    if (!path.IsEmpty() && !mIgnoredPath.contains(path))
     {
       if (path.IsDirectory())
       {
@@ -198,5 +198,24 @@ void FileSystemWatcher::RemoveAllWatches()
   Mutex::AutoLock locker(mGuardian);
   Pause();
   mPathToEvents.clear();
+}
+
+void FileSystemWatcher::AddIgnoredPath(const Path& path)
+{
+  Mutex::AutoLock locker(mGuardian);
+  mIgnoredPath.insert(path);
+  RemoveWatchStartingWith(path);
+}
+
+void FileSystemWatcher::RemoveIgnoredPath(const Path& path)
+{
+  Mutex::AutoLock locker(mGuardian);
+  mIgnoredPath.erase(path);
+}
+
+void FileSystemWatcher::RemoveAllIgnoredPath()
+{
+  Mutex::AutoLock locker(mGuardian);
+  mIgnoredPath.clear();
 }
 
