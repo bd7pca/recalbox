@@ -15,9 +15,9 @@
   >
     <q-fab-action
       @click="useServerStore().resetFactory()"
-      color="secondary"
+      :color="Dark.isActive ? 'dark-grey-stronger' : 'secondary'"
       icon="mdi-history"
-      :label="$t('general.server.resetFactory.title')"
+      :label="t('general.server.resetFactory.title')"
       label-position="left"
       square
     />
