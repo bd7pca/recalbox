@@ -1,6 +1,0 @@
-config BR2_PACKAGE_PYTHON_SCREENINFO
-	bool "python-screeninfo"
-	help
-	  Fetch location and size of physical screens.
-
-	  https://github.com/rr-/screeninfo
