@@ -1,6 +1,7 @@
 import os
 import configparser
 import shutil
+import subprocess
 from configgen.utils.architecture import Architecture
 from configgen.Command import Command
 import configgen.recalboxFiles as recalboxFiles
@@ -32,6 +33,10 @@ class VpinballGenerator(Generator):
     def load_settings(self, section, settings, file):
         for x, y in settings.items():
             file.set(section, x, y)
+
+    def get_monitors(self):
+        output = [l for l in subprocess.check_output(["xrandr"]).decode("utf-8").splitlines()]
+        return [l.split()[0] for l in output if " connected " in l]
 
     def generate(self, system: Emulator, playersControllers: ControllerPerPlayer, recalboxOptions: keyValueSettings, args) -> Command:
         """
@@ -85,8 +90,7 @@ class VpinballGenerator(Generator):
             profile = conf.getString("profile", "1")
             xB2sSize = [290, 75]
             if Architecture().isX64:
-                from screeninfo import get_monitors
-                if len(get_monitors()) >= 2:
+                if len(self.get_monitors()) >= 2:
                     cabinetMode = recalconf.getBool("pinball.cabinet", 0)
                 else:
                     cabinetMode = 0
