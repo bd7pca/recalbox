@@ -3,12 +3,9 @@
  */
 import { defineStore } from 'pinia';
 import { CONFIGURATION } from 'src/router/api.routes';
-import { FetchOptionsStore } from 'stores/plugins/fetchOptionsStorePlugin';
-import { FetchStore } from 'stores/plugins/fetchStorePlugin';
-import { PostStore } from 'stores/plugins/postStorePlugin';
 import { TateConfigOptionsResponse, TateConfigResponse } from 'stores/configuration/tate.d';
 
-export interface TateStoreState extends FetchStore, PostStore, FetchOptionsStore {
+export interface TateStoreState {
   _baseUrl: string;
   _tateOptions: TateConfigOptionsResponse;
   tate: TateConfigResponse;
@@ -30,6 +27,6 @@ export const useTateStore = defineStore('tate', {
   } as TateStoreState),
 
   getters: {
-    gameRotationOptions: (state) => state._tateOptions.gamerotation.allowedStringList,
+    gameRotationOptions: (state) => state._tateOptions.gamerotation,
   },
 });
