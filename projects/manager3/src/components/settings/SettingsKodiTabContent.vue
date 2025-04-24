@@ -120,6 +120,7 @@
 </template>
 
 <script lang="ts" setup>
+import { useTools } from 'composables/useTools';
 import { useKodiStore } from 'stores/configuration/kodi';
 import { storeToRefs } from 'pinia';
 import FormFragmentContainer from 'components/ui-kit/FormFragmentContainer.vue';
@@ -130,13 +131,14 @@ import { useI18n } from 'vue-i18n';
 import { computed } from 'vue';
 
 const { t } = useI18n({ useScope: 'global' });
+const { translatedAllowedStringListToSelectOptions } = useTools();
 
 const kodiStore = useKodiStore();
 kodiStore.fetch();
 const { videoModeOptions, waitModeOptions, kodi } = storeToRefs(kodiStore);
 
-const translatedWaitModeOptions = computed(() => waitModeOptions.value.map((option) => ({
-  value: option,
-  label: t(`settings.kodi.network.waitMode.options.${option}`),
-})));
+const translatedWaitModeOptions = computed(() => translatedAllowedStringListToSelectOptions(
+  'settings.kodi.network.waitMode.options',
+  waitModeOptions.value,
+));
 </script>

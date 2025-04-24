@@ -48,7 +48,6 @@ let keyboardControlPad: Keyboard | null = null;
 let keyboardArrows: Keyboard | null = null;
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 let keyboardNumPad: Keyboard | null = null;
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
 let keyboardNumPadEnd: Keyboard | null = null;
 
 const keyboardOptions = [
