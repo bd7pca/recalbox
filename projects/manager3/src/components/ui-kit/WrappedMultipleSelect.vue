@@ -18,12 +18,12 @@
     <template v-slot:option="{ itemProps, opt, selected, toggleOption }">
       <q-item v-bind="itemProps">
         <q-item-section>
-          <q-item-label v-html="opt" />
+          <q-item-label v-html="opt.label" />
         </q-item-section>
         <q-item-section side>
           <q-checkbox
             :model-value="selected"
-            @update:model-value="toggleOption(opt)"
+            @update:model-value="toggleOption(opt.value)"
             color="accent"
           />
         </q-item-section>

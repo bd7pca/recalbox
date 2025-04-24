@@ -4,12 +4,10 @@
 import { defineStore } from 'pinia';
 import { MEDIA } from 'src/router/api.routes';
 import { date } from 'quasar';
-import { ApiProviderStore } from 'stores/plugins/apiProviderStorePlugin';
-import { FetchStore } from 'stores/plugins/fetchStorePlugin';
 import { MediasResponse, Screenshot, MediaType } from 'stores/common/media.d';
 import { apiUrl } from 'boot/axios';
 
-export interface MediaStoreState extends FetchStore, ApiProviderStore {
+export interface MediaStoreState {
   _baseUrl: string;
   media: MediasResponse;
 }
@@ -100,8 +98,7 @@ export const useMediaStore = defineStore('media', {
         const response = await this._apiProvider.post(MEDIA.takeScreenshot);
         this.media = response.data;
       } catch (error) {
-        // eslint-disable-next-line no-console
-        console.log(error);
+        console.error(error);
       }
     },
     async delete(screenshotName: string) {
@@ -109,8 +106,7 @@ export const useMediaStore = defineStore('media', {
         const response = await this._apiProvider.delete(MEDIA.delete + screenshotName);
         this.media = response.data;
       } catch (error) {
-        // eslint-disable-next-line no-console
-        console.log(error);
+        console.error(error);
       }
     },
   },

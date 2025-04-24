@@ -24,6 +24,7 @@
         label
         :model-value="value"
         @change="selected => {value = selected}"
+        :disable="disable"
       />
     </q-item-section>
     <q-item-section side v-if="help" style="padding-left: 6px">
@@ -55,10 +56,11 @@ const props = defineProps({
   step: { type: Number, default: 1 },
   max: { type: Number, default: 100 },
   icon: { type: String },
+  disable: { type: Boolean, default: false },
 });
 
 const {
-  label, help, warning, getter, setter, apiKey, min, step, max,
+  label, help, warning, getter, setter, apiKey, min, step, max, disable,
 } = toRefs(props);
 
 const value = computed({
