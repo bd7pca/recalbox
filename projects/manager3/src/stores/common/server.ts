@@ -3,10 +3,9 @@
  */
 import { defineStore } from 'pinia';
 import { SYSTEM } from 'src/router/api.routes';
-import { Api80ProviderStore } from 'stores/plugins/api80ProviderStorePlugin';
-import { ServerResponse } from 'stores/server.d';
+import { ServerResponse } from 'stores/common/server.d';
 
-export interface ServerStoreState extends Api80ProviderStore {
+export interface ServerStoreState {
   available: boolean;
   server: ServerResponse;
 }
@@ -24,16 +23,14 @@ export const useServerStore = defineStore('server', {
       try {
         await this._api80Provider.post(SYSTEM.reboot);
       } catch (error) {
-        // eslint-disable-next-line no-console
-        console.log(error);
+        console.error(error);
       }
     },
     async shutdown(): Promise<void> {
       try {
         await this._api80Provider.post(SYSTEM.shutdown);
       } catch (error) {
-        // eslint-disable-next-line no-console
-        console.log(error);
+        console.error(error);
       }
     },
 
@@ -42,8 +39,7 @@ export const useServerStore = defineStore('server', {
         await this._api80Provider.post(SYSTEM.es.start);
         this.available = true;
       } catch (error) {
-        // eslint-disable-next-line no-console
-        console.log(error);
+        console.error(error);
       }
     },
     async esShutdown(): Promise<void> {
@@ -51,8 +47,7 @@ export const useServerStore = defineStore('server', {
         await this._api80Provider.post(SYSTEM.es.stop);
         this.available = false;
       } catch (error) {
-        // eslint-disable-next-line no-console
-        console.log(error);
+        console.error(error);
       }
     },
     async esReboot(): Promise<void> {
@@ -60,8 +55,7 @@ export const useServerStore = defineStore('server', {
         await this._api80Provider.post(SYSTEM.es.restart);
         this.available = true;
       } catch (error) {
-        // eslint-disable-next-line no-console
-        console.log(error);
+        console.error(error);
       }
     },
     async supportArchive(): Promise<void> {
@@ -69,8 +63,7 @@ export const useServerStore = defineStore('server', {
         const response = await this._api80Provider.get(SYSTEM.supportArchive);
         this.server = response.data;
       } catch (error) {
-        // eslint-disable-next-line no-console
-        console.log(error);
+        console.error(error);
       }
     },
     async resetFactory(): Promise<void> {
