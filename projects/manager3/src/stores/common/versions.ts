@@ -3,10 +3,9 @@
  */
 import { defineStore } from 'pinia';
 import { GLOBAL } from 'src/router/api.routes';
-import { FetchStore } from 'stores/plugins/fetchStorePlugin';
 import { VersionsResponse } from 'stores/common/versions.d';
 
-export interface VersionsStoreState extends FetchStore {
+export interface VersionsStoreState {
   _baseUrl: string;
   versions: VersionsResponse;
 }

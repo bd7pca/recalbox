@@ -27,8 +27,10 @@
 </template>
 
 <script lang="ts" setup>
-import { copy } from 'src/utils/copy';
 import { toRefs } from 'vue';
+import { useTools } from 'composables/useTools';
+
+const { copy } = useTools();
 
 const props = defineProps({
   height: { type: String },

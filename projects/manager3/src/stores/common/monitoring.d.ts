@@ -95,7 +95,7 @@ export interface Temperature {
 
 export interface MonitoringResponse {
   timestamp: string;
-  cpus: Cpu[],
+  cpus: Cpu,
   memory: Memory;
   temperature: Temperature;
 }

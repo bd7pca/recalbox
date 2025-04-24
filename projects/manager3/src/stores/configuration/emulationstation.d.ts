@@ -361,6 +361,7 @@ export interface EmulationStationConfigOptionsResponse {
   'virtualarcade.manufacturers': {
     type: string;
     allowedStringList: string[];
+    displayableStringList: string[];
   };
   debuglogs: {
     type: string;
