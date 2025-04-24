@@ -1,25 +1,27 @@
 import { i18n } from 'boot/i18n';
 import { copyToClipboard, Notify } from 'quasar';
 import { SimpleStringListObject, StringListObject } from 'stores/types/misc';
+import { t } from 'src/boot/i18n';
 
 export const useTools = () => {
   const copy = (content: string) => {
-    copyToClipboard(content).then(() => {
-      Notify.create({
-        message: i18n.global.t('general.copyToClipboard'),
-        color: 'primary',
-        icon: 'mdi-clipboard-check',
+    copyToClipboard(content)
+      .then(() => {
+        Notify.create({
+          message: i18n.global.t('general.copyToClipboard'),
+          color: 'positive',
+          icon: 'mdi-clipboard-check',
+        });
+      }, (error) => {
+        Notify.create({
+          message: error,
+          type: 'negative',
+          icon: 'mdi-alert-outline',
+        });
       });
-    }, (error) => {
-      Notify.create({
-        message: error,
-        color: 'negative',
-        icon: 'mdi-alert-outline',
-      });
-    });
   };
 
-  const allowedStringListToSelectOptions = (stringListObject: SimpleStringListObject) => stringListObject.allowedStringList.map(
+  const allowedStringListToSelectOptions = (stringListObject: SimpleStringListObject) => stringListObject.allowedStringList.sort().map(
     (value) => (
       {
         value,
@@ -28,7 +30,17 @@ export const useTools = () => {
     ),
   );
 
-  const displayableStringListToSelectOptions = (stringListObject: StringListObject) => stringListObject.displayableStringList.map(
+  const translatedAllowedStringListToSelectOptions = (
+    translationKey: string,
+    stringListObject: SimpleStringListObject,
+  ) => stringListObject.allowedStringList.sort()
+    .filter((value) => value.trim() !== '')
+    .map((value) => ({
+      value,
+      label: t(`${translationKey}.${value.replace(/\u00a0/g, '')}`),
+    }));
+
+  const displayableStringListToSelectOptions = (stringListObject: StringListObject) => stringListObject.allowedStringList.map(
     (value, index) => (
       {
         value,
@@ -39,7 +51,8 @@ export const useTools = () => {
 
   return {
     copy,
-    allowedStringListToSelectOptions,
     displayableStringListToSelectOptions,
+    allowedStringListToSelectOptions,
+    translatedAllowedStringListToSelectOptions,
   };
 };
