@@ -8,7 +8,7 @@
         :columns="columns"
         :rows="filteredBiosList"
         :filter="table.filter"
-        :pagination="table.pagination"
+        v-model:pagination="table.pagination"
         binary-state-sort
         dense
         flat
@@ -163,12 +163,12 @@
                     <q-btn
                       :label="pathNode"
                       @click="copy(pathNode)"
-                      :class="getBiosClass(col, pathNode)"
+                      :class="getBiosClass(col.value, pathNode)"
                       color="primary"
                       dense
                       flat
                       size="md"
-                      :icon="getBreadCrumbIcon(col, pathNode)"
+                      :icon="getBreadCrumbIcon(col.value, pathNode)"
                     />
                   </q-breadcrumbs-el>
                 </q-breadcrumbs>
@@ -324,16 +324,20 @@
 <script lang="ts" setup>
 import { QTableColumn } from 'quasar';
 import { useBiosStore } from 'stores/emulation/bios';
-import { copy } from 'src/utils/copy';
 import { storeToRefs } from 'pinia';
 import { BiosEntry } from 'stores/types/misc';
 import {
   computed,
   ref,
   reactive,
+  onMounted,
+  onBeforeUnmount,
 } from 'vue';
 import { useI18n } from 'vue-i18n';
 import EmulationBiosTabHelpContent from 'components/emulation/EmulationBiosTabHelpContent.vue';
+import { useTools } from 'composables/useTools';
+
+const { copy } = useTools();
 
 const { t } = useI18n({ useScope: 'global' });
 
@@ -389,6 +393,9 @@ const columns = computed<QTableColumn<BiosEntry>[]>(() => [
   },
 ]);
 
+const rowHeight = 41;
+const tableMargin = 250;
+
 // const selectedSlug = ref('');
 const md5Open = ref(false);
 const helpOpen = ref(false);
@@ -398,7 +405,8 @@ const filterButtons = reactive({
   yellowFilter: true,
   greenFilter: true,
 });
-const table = ref({
+
+const table = reactive({
   filter: '',
   pagination: {
     rowsPerPage: 15,
@@ -421,22 +429,20 @@ const refresh = () => {
   biosStore.fetch();
 };
 
-const isBios = (value: string, pathNode: string) => {
-  if (typeof value !== 'string') return false;
-  return value.split('/').slice(-1).pop() === pathNode;
-};
+const isBios = (value: string, pathNode: string) => value.split('/').slice(-1).pop() === pathNode;
 
-const getBiosClass = (value: string, pathNode: string) => {
-  if (typeof value !== 'string') return false;
-  return isBios(value, pathNode)
-    ? 'path bios copy-to-clipboard'
-    : 'path copy-to-clipboard';
-};
+const getBiosClass = (value: string, pathNode: string) => (isBios(value, pathNode)
+  ? 'path bios copy-to-clipboard'
+  : 'path copy-to-clipboard');
 
-const getBreadCrumbIcon = (value: string, pathNode: string) => {
-  return isBios(value, pathNode)
-    ? 'mdi-chip'
-    : 'mdi-folder-open-outline';
+const getBreadCrumbIcon = (value: string, pathNode: string) => (isBios(value, pathNode)
+  ? 'mdi-chip'
+  : 'mdi-folder-open-outline');
+
+const updateRowsPerPage = () => {
+  const height = window.innerHeight;
+  const availableHeight = height - tableMargin;
+  table.pagination.rowsPerPage = Math.max(5, Math.floor(availableHeight / rowHeight));
 };
 
 //     const openUpload = () => {
@@ -457,6 +463,15 @@ const getBreadCrumbIcon = (value: string, pathNode: string) => {
 //       this.$store.dispatch('bios/remove', this.selectedSlug)
 //       this.selectedSlug = ''
 //     };
+
+onMounted(() => {
+  updateRowsPerPage();
+  window.addEventListener('resize', updateRowsPerPage);
+});
+
+onBeforeUnmount(() => {
+  window.removeEventListener('resize', updateRowsPerPage);
+});
 </script>
 
 <style lang="sass">
@@ -466,8 +481,6 @@ body.body--dark
 
     .q-table
       color: $dark-grey-light
-
-
 
 .q-btn
   font-weight: normal

@@ -3,14 +3,11 @@
  */
 import { defineStore } from 'pinia';
 import { CONFIGURATION } from 'src/router/api.routes';
-import { FetchOptionsStore } from 'stores/plugins/fetchOptionsStorePlugin';
-import { FetchStore } from 'stores/plugins/fetchStorePlugin';
-import { PostStore } from 'stores/plugins/postStorePlugin';
 import {
   PinballConfigOptionsResponse, PinballConfigResponse,
 } from 'stores/emulation/pinball.d';
 
-export interface PinballStoreState extends FetchStore, PostStore, FetchOptionsStore {
+export interface PinballStoreState {
   _baseUrl: string;
   _pinballOptions: PinballConfigOptionsResponse;
   pinball: PinballConfigResponse;
