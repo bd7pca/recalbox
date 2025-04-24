@@ -62,18 +62,21 @@ import ModeSelectorFloatingButton from 'components/layout/ModeSelectorFloatingBu
 import MobileHelpButton from 'components/layout/MobileHelpButton.vue';
 import MobileScreenshotButton from 'components/layout/MobileScreenshotButton.vue';
 import MobileShortcutsButton from 'components/layout/MobileShortcutsButton.vue';
+import { EventBus } from 'quasar';
 // import MobileVirtualDevicesButton from 'components/layout/MobileVirtualDevicesButton.vue';
 import { useEmulationstationStore } from 'stores/configuration/emulationstation';
 import { useSystemsStore } from 'stores/emulation/systems';
 import { GlobalMenuLink } from 'stores/types/misc';
-import { ref } from 'vue';
+import { inject, ref } from 'vue';
 import ShortcutsFloatingButton from 'components/layout/ShortcutsFloatingButton.vue';
 import MenuLink from 'components/ui-kit/MenuLink.vue';
 import LangSelector from 'components/layout/LangSelector.vue';
 // import VirtualDevicesFloatingButton from 'components/layout/VirtualDevicesFloatingButton.vue';
 import ScreenshotFloatingButton from 'components/layout/ScreenshotFloatingButton.vue';
 import HelpFloatingButton from 'components/layout/HelpFloatingButton.vue';
+import { useKonamiCode } from 'composables/useKonamiCode';
 
+const bus = inject<EventBus>('bus');
 const leftDrawerOpen = ref<boolean>(false);
 const miniState = ref<boolean>(true);
 const menuLinks: GlobalMenuLink[] = [
@@ -111,6 +114,8 @@ const menuLinks: GlobalMenuLink[] = [
 ];
 const websiteUrl = process.env.WEBSITE_URL;
 
+useKonamiCode();
+
 useSystemsStore().fetch().then(() => {
   const emulationStationStore = useEmulationstationStore();
   emulationStationStore.fetch();
@@ -119,6 +124,12 @@ useSystemsStore().fetch().then(() => {
     emulationStationStore.fetchStatus();
   }
 });
+
+if (bus) {
+  bus.on('konami-code', () => {
+    console.info('✨ Konami code !');
+  });
+}
 </script>
 
 <style lang="sass">

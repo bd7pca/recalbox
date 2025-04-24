@@ -468,6 +468,7 @@
 <script lang="ts" setup>
 import WrappedSelect from 'components/ui-kit/WrappedSelect.vue';
 import WrappedToggle from 'components/ui-kit/WrappedToggle.vue';
+import { useTools } from 'composables/useTools';
 import { useEmulationstationStore } from 'stores/configuration/emulationstation';
 import { storeToRefs } from 'pinia';
 import { useSystemStore } from 'stores/configuration/system';
@@ -479,6 +480,7 @@ import { useI18n } from 'vue-i18n';
 import { computed } from 'vue';
 
 const { t } = useI18n({ useScope: 'global' });
+const { translatedAllowedStringListToSelectOptions } = useTools();
 
 const emulationstationStore = useEmulationstationStore();
 emulationstationStore.fetch();
@@ -510,23 +512,28 @@ const frontendStore = useFrontendStore();
 frontendStore.fetch();
 const { frontend } = storeToRefs(frontendStore);
 
-const translatedMenuOptions = computed(() => menuOptions.value.map((option) => ({
-  value: option,
-  label: t(`settings.emustation.menus.menuStyle.options.${option}`),
-})));
+const translatedMenuOptions = computed(() => translatedAllowedStringListToSelectOptions(
+  'settings.emustation.menus.menuStyle.options',
+  menuOptions.value,
+));
 
-const translatedSystemSortingOptions = computed(() => systemSortingOptions.value.map((option) => ({
-  value: option,
-  label: t(`settings.emustation.menus.systemsorting.options.${option}`),
-})));
+const translatedSystemSortingOptions = computed(() => translatedAllowedStringListToSelectOptions(
+  'settings.emustation.menus.systemsorting.options',
+  systemSortingOptions.value,
+));
 
-const translatedThemeTransitionOptions = computed(() => themeTransitionOptions.value.map((option) => ({
-  value: option,
-  label: t(`settings.emustation.theme.transition.options.${option}`),
-})));
+const translatedThemeTransitionOptions = computed(() => translatedAllowedStringListToSelectOptions(
+  'settings.emustation.theme.transition.options',
+  themeTransitionOptions.value,
+));
 
-const translatedThemeRegionOptions = computed(() => themeRegionOptions.value.map((option) => ({
-  value: option,
-  label: t(`settings.emustation.theme.region.options.${option}`),
-})));
+const translatedThemeRegionOptions = computed(() => translatedAllowedStringListToSelectOptions(
+  'settings.emustation.theme.region.options',
+  themeRegionOptions.value,
+));
 </script>
+
+<style lang="sass" scoped>
+.q-tab-panel > .row
+  margin-bottom: 5em
+</style>

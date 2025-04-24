@@ -3,10 +3,9 @@
  */
 import { defineStore } from 'pinia';
 import { GLOBAL } from 'src/router/api.routes';
-import { FetchStore } from 'stores/plugins/fetchStorePlugin';
-import { ArchitectureResponse } from 'stores/architecture.d';
+import { ArchitectureResponse } from 'stores/common/architecture.d';
 
-export interface ArchitectureStoreState extends FetchStore {
+export interface ArchitectureStoreState {
   _baseUrl: string;
   architecture: ArchitectureResponse;
 }
