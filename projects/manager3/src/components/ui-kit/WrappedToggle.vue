@@ -51,7 +51,4 @@ const enabled = computed({
 body.body--dark
   .q-toggle__track
     background: $dark-grey-light
-
-  .q-toggle__thumb:after
-
 </style>
