@@ -1,14 +1,9 @@
 /**
  * @author Nicolas TESSIER aka Asthonishia
  */
-import { PiniaPluginContext } from 'pinia';
+import { PiniaCustomProperties, PiniaPluginContext } from 'pinia';
 
-export interface PostStore {
-  post(): Promise<void>;
-}
-
-// eslint-disable-next-line consistent-return
-const PostStorePlugin = (context: PiniaPluginContext) => {
+const PostStorePlugin = (context: PiniaPluginContext): void | Partial<PiniaCustomProperties> => {
   const allowedStores = [
     'audio',
     'autorun',
@@ -39,12 +34,13 @@ const PostStorePlugin = (context: PiniaPluginContext) => {
           const response = await context.store._apiProvider.post(context.store._baseUrl, data);
           context.store[context.store.$id] = response.data;
         } catch (error) {
-          // eslint-disable-next-line no-console
-          console.log(error);
+          console.error(error);
         }
       },
     };
   }
+
+  return undefined;
 };
 
 export default PostStorePlugin;
