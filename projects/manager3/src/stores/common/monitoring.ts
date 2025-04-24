@@ -3,17 +3,15 @@
  */
 import { defineStore } from 'pinia';
 import { MONITORING } from 'src/router/api.routes';
-import { FetchStore } from 'stores/plugins/fetchStorePlugin';
 import { MonitoringResponse, StoragesResponse } from 'stores/common/monitoring.d';
-import { toRaw } from 'vue';
 
-export interface MonitoringStoreState extends FetchStore {
+export interface MonitoringStoreState {
   _baseUrl: string;
   monitoring: StoragesResponse;
   metrics: {
-    temperatures: [];
-    memory: [];
-    cores: [];
+    temperatures: number[][];
+    memory: number[][];
+    cores: { x: string; y: number }[];
   };
 }
 
@@ -59,9 +57,7 @@ export const useMonitoringStore = defineStore('monitoring', {
         ...this.metrics.temperatures,
         [
           (new Date(message.timestamp)).getTime(),
-          // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-          // @ts-ignore
-          parseFloat(message.temperature.temperatures.shift().toFixed(0)) ?? 0,
+          parseFloat((message.temperature.temperatures.shift() ?? 0).toFixed(0)),
         ],
       ];
 
@@ -70,11 +66,7 @@ export const useMonitoringStore = defineStore('monitoring', {
         [
           (new Date(message.timestamp)).getTime(),
           parseFloat(
-            ((
-              // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-              // @ts-ignore
-              (message.memory.total - message.memory.available.shift()) / message.memory.total
-            ) * 100).toFixed(0),
+            (((message.memory.total - (message.memory.available.shift() ?? 0)) / message.memory.total) * 100).toFixed(0),
           ),
         ],
       ];
@@ -82,15 +74,11 @@ export const useMonitoringStore = defineStore('monitoring', {
       const cores: { x: string, y: number }[] = Object.keys(message.cpus).map(
         (core): { x: string, y: number } => ({
           x: `Core ${core}`,
-          // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-          // @ts-ignore
-          y: parseFloat(message.cpus[core as keyof typeof message.cpus].consumption.shift().toFixed(0)),
+          y: parseFloat((message.cpus[core].consumption.shift() ?? 0).toFixed(0)),
         }),
       );
 
       this.$patch({
-        // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-        // @ts-ignore
         metrics: {
           cores,
           temperatures: temperatures.slice(-30),

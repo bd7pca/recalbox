@@ -3,14 +3,12 @@
  */
 import { defineStore } from 'pinia';
 import { CONFIGURATION } from 'src/router/api.routes';
-import { FetchStore } from 'stores/plugins/fetchStorePlugin';
-import { PostStore } from 'stores/plugins/postStorePlugin';
 import {
   LircdConfigOptionsResponse,
   LircdConfigResponse,
 } from 'stores/configuration/lircd.d';
 
-export interface LircdStoreState extends FetchStore, PostStore {
+export interface LircdStoreState {
   _baseUrl: string;
   _lircdOptions: LircdConfigOptionsResponse;
   lircd: LircdConfigResponse;
