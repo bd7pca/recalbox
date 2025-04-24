@@ -3,14 +3,12 @@
  */
 import { defineStore } from 'pinia';
 import { CONFIGURATION } from 'src/router/api.routes';
-import { FetchStore } from 'stores/plugins/fetchStorePlugin';
-import { PostStore } from 'stores/plugins/postStorePlugin';
 import {
   FrontendConfigOptionsResponse,
   FrontendConfigResponse,
 } from 'stores/configuration/frontend.d';
 
-export interface FrontendStoreState extends FetchStore, PostStore {
+export interface FrontendStoreState {
   _baseUrl: string;
   _frontendOptions: FrontendConfigOptionsResponse;
   frontend: FrontendConfigResponse;

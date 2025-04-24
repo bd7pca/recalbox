@@ -1,14 +1,9 @@
 /**
  * @author Nicolas TESSIER aka Asthonishia
  */
-import { PiniaPluginContext } from 'pinia';
+import { PiniaCustomProperties, PiniaPluginContext } from 'pinia';
 
-export interface FetchOptionsStore {
-  fetchOptions(): Promise<void>;
-}
-
-// eslint-disable-next-line consistent-return
-const FetchOptionsStorePlugin = (context: PiniaPluginContext) => {
+const FetchOptionsStorePlugin = (context: PiniaPluginContext): void | Partial<PiniaCustomProperties> => {
   const allowedStores = [
     'audio',
     'autorun',
@@ -34,12 +29,13 @@ const FetchOptionsStorePlugin = (context: PiniaPluginContext) => {
           const response = await context.store._apiProvider.options(context.store._baseUrl);
           context.store[`_${context.store.$id}Options`] = response.data;
         } catch (error) {
-          // eslint-disable-next-line no-console
-          console.log(error);
+          console.error(error);
         }
       },
     };
   }
+
+  return undefined;
 };
 
 export default FetchOptionsStorePlugin;

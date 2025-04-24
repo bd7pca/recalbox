@@ -99,16 +99,20 @@
 import FormFragmentContainer from 'components/ui-kit/FormFragmentContainer.vue';
 import WrappedSelect from 'components/ui-kit/WrappedSelect.vue';
 import WrappedToggle from 'components/ui-kit/WrappedToggle.vue';
+import { useTools } from 'composables/useTools';
 import { useAudioStore } from 'stores/configuration/audio';
 import { storeToRefs } from 'pinia';
 import WrappedSlider from 'components/ui-kit/WrappedSlider.vue';
 import { useI18n } from 'vue-i18n';
 import { computed } from 'vue';
 
+const { translatedAllowedStringListToSelectOptions } = useTools();
+
 const { t } = useI18n({ useScope: 'global' });
 
 const audioStore = useAudioStore();
 audioStore.fetch();
+
 const {
   deviceOptions,
   volumeOptions,
@@ -117,8 +121,8 @@ const {
   audio,
 } = storeToRefs(audioStore);
 
-const translatedModeOptions = computed(() => modeOptions.value.map((option) => ({
-  value: option,
-  label: t(`settings.audio.mode.options.${option}`),
-})));
+const translatedModeOptions = computed(() => translatedAllowedStringListToSelectOptions(
+  'settings.audio.mode.options',
+  modeOptions.value,
+));
 </script>

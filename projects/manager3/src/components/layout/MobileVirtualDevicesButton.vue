@@ -30,7 +30,6 @@ const show = (display: boolean) => {
     message: t('general.virtualDevices.title'),
     class: 'virtual-devices-menu',
     grid: display,
-    dark: true,
     actions: [
       {
         label: t('general.virtualDevices.keyboard'),
