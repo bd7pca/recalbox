@@ -2,19 +2,16 @@
  * @author Nicolas TESSIER aka Asthonishia
  */
 import { defineStore } from 'pinia';
-import { useTools } from 'src/composables/useTools';
 import { CONFIGURATION } from 'src/router/api.routes';
-import { FetchOptionsStore } from 'stores/plugins/fetchOptionsStorePlugin';
-import { FetchStore } from 'stores/plugins/fetchStorePlugin';
-import { PostStore } from 'stores/plugins/postStorePlugin';
 import {
   SystemConfigOptionsResponse,
   SystemConfigResponse,
 } from 'stores/configuration/system.d';
+import { useTools } from 'composables/useTools';
 
-const { displayableStringListToSelectOptions } = useTools();
+const { displayableStringListToSelectOptions, allowedStringListToSelectOptions } = useTools();
 
-export interface SystemStoreState extends FetchStore, PostStore, FetchOptionsStore {
+export interface SystemStoreState {
   _baseUrl: string;
   _systemOptions: SystemConfigOptionsResponse;
   system: SystemConfigResponse;
@@ -133,14 +130,14 @@ export const useSystemStore = defineStore('system', {
   getters: {
     languageOptions: (state) => displayableStringListToSelectOptions(state._systemOptions.language),
     kblayoutOptions: (state) => displayableStringListToSelectOptions(state._systemOptions.kblayout),
-    timezoneOptions: (state) => state._systemOptions.timezone.allowedStringList.sort(),
-    specialkeysOptions: (state) => state._systemOptions['emulators.specialkeys'].allowedStringList.sort(),
+    timezoneOptions: (state) => allowedStringListToSelectOptions(state._systemOptions.timezone),
+    specialkeysOptions: (state) => state._systemOptions['emulators.specialkeys'],
     esVideomodeOptions: (state) => displayableStringListToSelectOptions(state._systemOptions['es.videomode']),
     splashLengthOptions: (state) => state._systemOptions['splash.length'],
-    splashSelectOptions: (state) => state._systemOptions['splash.select'].allowedStringList.sort(),
-    powerSwitchOptions: (state) => state._systemOptions['power.switch'].allowedStringList.sort(),
-    secondminitftTypeOptions: (state) => state._systemOptions['secondminitft.type'].allowedStringList.sort(),
-    secondminitftResolutionOptions: (state) => state._systemOptions['secondminitft.resolution'].allowedStringList,
+    splashSelectOptions: (state) => state._systemOptions['splash.select'],
+    powerSwitchOptions: (state) => state._systemOptions['power.switch'],
+    secondminitftTypeOptions: (state) => state._systemOptions['secondminitft.type'],
+    secondminitftResolutionOptions: (state) => state._systemOptions['secondminitft.resolution'],
     secondminitftBacklightDurationOptions: (state) => state._systemOptions['secondminitft.backlightcontrol'],
   },
 });
