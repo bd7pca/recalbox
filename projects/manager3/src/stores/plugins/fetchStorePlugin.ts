@@ -1,14 +1,9 @@
 /**
  * @author Nicolas TESSIER aka Asthonishia
  */
-import { PiniaPluginContext } from 'pinia';
+import { PiniaCustomProperties, PiniaPluginContext } from 'pinia';
 
-export interface FetchStore {
-  fetch(): Promise<void>;
-}
-
-// eslint-disable-next-line consistent-return
-const FetchStorePlugin = (context: PiniaPluginContext) => {
+const FetchStorePlugin = (context: PiniaPluginContext): void | Partial<PiniaCustomProperties> => {
   const allowedStores = [
     'architecture',
     'audio',
@@ -48,12 +43,13 @@ const FetchStorePlugin = (context: PiniaPluginContext) => {
           const response = await context.store._apiProvider.get(context.store._baseUrl);
           context.store[context.store.$id] = response.data;
         } catch (error) {
-          // eslint-disable-next-line no-console
-          console.log(error);
+          console.error(error);
         }
       },
     };
   }
+
+  return undefined;
 };
 
 export default FetchStorePlugin;

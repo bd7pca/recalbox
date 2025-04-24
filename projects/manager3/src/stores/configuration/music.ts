@@ -3,14 +3,12 @@
  */
 import { defineStore } from 'pinia';
 import { CONFIGURATION } from 'src/router/api.routes';
-import { FetchStore } from 'stores/plugins/fetchStorePlugin';
-import { PostStore } from 'stores/plugins/postStorePlugin';
 import {
   MusicConfigOptionsResponse,
   MusicConfigResponse,
 } from 'stores/configuration/music.d';
 
-export interface MusicStoreState extends FetchStore, PostStore {
+export interface MusicStoreState {
   _baseUrl: string;
   _musicOptions: MusicConfigOptionsResponse;
   music: MusicConfigResponse;

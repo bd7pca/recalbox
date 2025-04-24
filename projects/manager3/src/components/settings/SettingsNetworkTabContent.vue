@@ -285,3 +285,8 @@ const { wifi3 } = storeToRefs(wifi3Store);
 const tab = ref<string>('wifi_1');
 const splitterModel = ref<number>(20);
 </script>
+
+<style lang="sass" scoped>
+.q-tab-panel > .row
+  margin-bottom: 5em
+</style>

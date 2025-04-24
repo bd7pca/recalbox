@@ -4,9 +4,8 @@
 import { defineStore } from 'pinia';
 import { getPath, ROMS, SYSTEMS } from 'src/router/api.routes';
 import { Rom } from 'src/stores/emulation/roms.d';
-import { ApiProviderStore } from 'stores/plugins/apiProviderStorePlugin';
 
-export interface RomsStoreState extends ApiProviderStore {
+export interface RomsStoreState {
   roms: Rom[]|[],
   total: number,
 }
@@ -20,24 +19,18 @@ export const useRomsStore = defineStore('roms', {
   actions: {
     async getRomsCount() {
       try {
-        // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-        // @ts-ignore
         const response = await this._apiProvider.get(ROMS.total);
         this.total = response.data.total;
       } catch (error) {
-        // eslint-disable-next-line no-console
-        console.log(error);
+        console.error(error);
       }
     },
     async fetchBySystem(system: string) {
       try {
-        // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-        // @ts-ignore
         const response = await this._apiProvider.get(getPath(SYSTEMS.roms, { systemName: system }));
         this.roms = response.data.roms;
       } catch (error) {
-        // eslint-disable-next-line no-console
-        console.log(error);
+        console.error(error);
       }
     },
   },
