@@ -451,7 +451,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('emulation.global.lightgun.luminosity.help') }}
+              {{ t('emulation.global.lightgun.luminosity.help') }}
             </template>
           </WrappedSlider>
         </template>

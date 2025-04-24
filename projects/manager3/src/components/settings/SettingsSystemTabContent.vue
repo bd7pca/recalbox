@@ -194,7 +194,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('settings.system.updates.type.help') }}
+              {{ t('settings.system.updates.type.help') }}
             </template>
           </WrappedSelect>
         </template>

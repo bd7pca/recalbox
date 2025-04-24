@@ -156,7 +156,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('settings.emustation.menus.enableeditfavorites.help') }}
+              {{ t('settings.emustation.menus.enableeditfavorites.help') }}
             </template>
           </WrappedToggle>
         </template>
