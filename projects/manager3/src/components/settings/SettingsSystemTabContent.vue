@@ -639,6 +639,7 @@
 import WrappedSelect from 'components/ui-kit/WrappedSelect.vue';
 import WrappedToggle from 'components/ui-kit/WrappedToggle.vue';
 import FormFragmentContainer from 'components/ui-kit/FormFragmentContainer.vue';
+import { useTools } from 'composables/useTools';
 import { useSystemStore } from 'stores/configuration/system';
 import { useUpdatesStore } from 'stores/configuration/updates';
 import { useEmulationstationStore } from 'stores/configuration/emulationstation';
@@ -648,12 +649,13 @@ import WrappedMultipleSelect from 'components/ui-kit/WrappedMultipleSelect.vue';
 import { useGlobalStore } from 'stores/configuration/global';
 import WrappedSlider from 'components/ui-kit/WrappedSlider.vue';
 import WrappedTextInput from 'components/ui-kit/WrappedTextInput.vue';
-import { useArchitectureStore } from 'stores/architecture';
+import { useArchitectureStore } from 'stores/common/architecture';
 import { useI18n } from 'vue-i18n';
 import { Boards } from 'src/utils/constants';
 import { computed } from 'vue';
 
 const { t } = useI18n({ useScope: 'global' });
+const { translatedAllowedStringListToSelectOptions } = useTools();
 const {
   ODROID_GO2,
   ODROID_XU4,
@@ -720,38 +722,43 @@ const isFbcpAvailable = (arch: string) => [RPI_1, RPI_3, RPI_4_64, RPI_5_64].inc
 const isPowerSwitchAvailable = (arch: string) => [RPI_1, RPI_3, RPI_4_64, RPI_5_64].includes(arch as Boards);
 const isSecondMiniTftAvailable = (arch: string) => [ODROID_XU4, RPI_1, RPI_3, RPI_4_64, RPI_5_64].includes(arch as Boards);
 
-const translatedSplashSelectOptions = computed(() => splashSelectOptions.value.map((option) => ({
-  value: option,
-  label: t(`settings.system.splashScreen.splashSelect.options.${option}`),
-})));
+const translatedSplashSelectOptions = computed(() => translatedAllowedStringListToSelectOptions(
+  'settings.system.splashScreen.splashSelect.options',
+  splashSelectOptions.value,
+));
 
-const translatedSpecialkeysOptions = computed(() => specialkeysOptions.value.map((option) => ({
-  value: option,
-  label: t(`settings.system.specialKey.options.${option}`),
-})));
+const translatedSpecialkeysOptions = computed(() => translatedAllowedStringListToSelectOptions(
+  'settings.system.specialKey.options',
+  specialkeysOptions.value,
+));
 
-const translatedPowerSwitchOptions = computed(() => powerSwitchOptions.value.map((option) => ({
-  value: option,
-  label: t(`settings.system.power.switch.options.${option}`),
-})));
+const translatedPowerSwitchOptions = computed(() => translatedAllowedStringListToSelectOptions(
+  'settings.system.power.switch.options',
+  powerSwitchOptions.value,
+));
 
-const translatedScreensaverTypeOptions = computed(() => screensaverTypeOptions.value.map((option) => ({
-  value: option,
-  label: t(`settings.system.screensaver.type.options.${option}`),
-})));
+const translatedScreensaverTypeOptions = computed(() => translatedAllowedStringListToSelectOptions(
+  'settings.system.screensaver.type.options',
+  screensaverTypeOptions.value,
+));
 
-const translatedSecondminitftTypeOptions = computed(() => secondminitftTypeOptions.value.map((option) => ({
-  value: option,
-  label: t(`settings.system.secondminitft.type.options.${option}`),
-})));
+const translatedSecondminitftTypeOptions = computed(() => translatedAllowedStringListToSelectOptions(
+  'settings.system.secondminitft.type.options',
+  secondminitftTypeOptions.value,
+));
 
-const translatedSecondminitftResolutionOptions = computed(() => secondminitftResolutionOptions.value.map((option) => ({
-  value: option,
-  label: t(`settings.system.secondminitft.resolution.options.${option}`),
-})));
+const translatedSecondminitftResolutionOptions = computed(() => translatedAllowedStringListToSelectOptions(
+  'settings.system.secondminitft.resolution.options',
+  secondminitftResolutionOptions.value,
+));
 
-const translatedHatBoardOptions = computed(() => boardOptions.value.map((option) => ({
-  value: option,
-  label: t(`settings.system.hat.wpaf.board.options.${option}`),
-})));
+const translatedHatBoardOptions = computed(() => translatedAllowedStringListToSelectOptions(
+  'settings.system.hat.wpaf.board.options',
+  boardOptions.value,
+));
 </script>
+
+<style lang="sass" scoped>
+.q-tab-panel > .row
+  margin-bottom: 5em
+</style>

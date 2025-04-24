@@ -1,3 +1,19 @@
+import 'pinia';
+import { AxiosInstance } from 'axios';
+import { Router } from 'vue-router';
+
+declare module 'pinia' {
+  export interface PiniaCustomProperties {
+    readonly router: Router;
+    readonly _apiProvider: AxiosInstance;
+    readonly _api80Provider: AxiosInstance;
+    readonly _httpClientProvider: AxiosInstance;
+    post: (data: Record<string, unknown>) => Promise<void>;
+    fetch: () => Promise<void>;
+    fetchOptions(): Promise<void>;
+  }
+}
+
 export interface BiosColumn {
   name: string;
   align: string;
@@ -19,7 +35,7 @@ export interface SimpleStringListObject {
   allowedStringList: string[];
 }
 
-export interface StringListObject extends SimpleStringListObject{
+export interface StringListObject extends SimpleStringListObject {
   displayableStringList: string[];
 }
 

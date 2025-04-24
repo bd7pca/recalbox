@@ -3,15 +3,12 @@
  */
 import { defineStore } from 'pinia';
 import { CONFIGURATION } from 'src/router/api.routes';
-import { FetchOptionsStore } from 'stores/plugins/fetchOptionsStorePlugin';
-import { FetchStore } from 'stores/plugins/fetchStorePlugin';
-import { PostStore } from 'stores/plugins/postStorePlugin';
 import {
   AutorunConfigOptionsResponse,
   AutorunConfigResponse,
 } from 'stores/configuration/autorun.d';
 
-export interface AutorunStoreState extends FetchStore, PostStore, FetchOptionsStore {
+export interface AutorunStoreState {
   _baseUrl: string;
   _autorunOptions: AutorunConfigOptionsResponse;
   autorun: AutorunConfigResponse;
