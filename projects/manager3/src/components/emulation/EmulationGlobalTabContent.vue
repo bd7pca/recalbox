@@ -461,6 +461,7 @@ import WrappedMultipleSelect from 'components/ui-kit/WrappedMultipleSelect.vue';
 import WrappedTextInput from 'components/ui-kit/WrappedTextInput.vue';
 import WrappedToggle from 'components/ui-kit/WrappedToggle.vue';
 import WrappedSlider from 'components/ui-kit/WrappedSlider.vue';
+import { useTools } from 'composables/useTools';
 import { useGlobalStore } from 'stores/configuration/global';
 import { useEmulationstationStore } from 'stores/configuration/emulationstation';
 import { storeToRefs } from 'pinia';
@@ -468,9 +469,10 @@ import FormFragmentContainer from 'components/ui-kit/FormFragmentContainer.vue';
 import { useAutorunStore } from 'stores/configuration/autorun';
 import { useTateStore } from 'stores/configuration/tate';
 import { useI18n } from 'vue-i18n';
-import { computed, watch } from 'vue';
+import { computed } from 'vue';
 
 const { t } = useI18n({ useScope: 'global' });
+const { translatedAllowedStringListToSelectOptions } = useTools();
 
 const globalStore = useGlobalStore();
 globalStore.fetch();
@@ -500,30 +502,35 @@ const tateStore = useTateStore();
 tateStore.fetch();
 const { tate, gameRotationOptions } = storeToRefs(tateStore);
 
+const translatedVirtualArcadeManufacturersOptions = computed(() => {
+  return translatedAllowedStringListToSelectOptions(
+    'emulation.global.virtualarcade.manufacturers.options',
+    virtualArcadeManufacturersOptions.value,
+  );
+});
 
-const translatedVirtualArcadeManufacturersOptions = computed(() => virtualArcadeManufacturersOptions.value.map((option) => ({
-  value: option,
-  label: t(`emulation.global.virtualarcade.manufacturers.options.${option.replace(/\u00a0/g, '')}`),
-})));
+const translatedGlobalRatioOptions = computed(() => translatedAllowedStringListToSelectOptions(
+  'emulation.global.display.ratio.options',
+  ratioOptions.value,
+));
 
-const translatedGlobalRatioOptions = computed(() => ratioOptions.value.map((option) => ({
-  value: option,
-  label: t(`emulation.global.display.ratio.options.${option}`),
-})));
+const translatedGlobalShadersetOptions = computed(() => translatedAllowedStringListToSelectOptions(
+  'emulation.global.display.shaderset.options',
+  shadersetOptions.value,
+));
 
-const translatedGlobalShadersetOptions = computed(() => shadersetOptions.value.map((option) => ({
-  value: option,
-  label: t(`emulation.global.display.shaderset.options.${option}`),
-})));
+const translatedTateGamerotationOptions = computed(() => translatedAllowedStringListToSelectOptions(
+  'emulation.global.tate.gamerotation.options',
+  gameRotationOptions.value,
+));
 
-const translatedTateGamerotationOptions = computed(() => gameRotationOptions.value.map((option) => ({
-  value: option,
-  label: t(`emulation.global.tate.gamerotation.options.${option}`),
-})));
-
-const translatedGlobalSoftpatchingOptions = computed(() => softpatchingOptions.value.map((option) => ({
-  value: option,
-  label: t(`emulation.global.softpatching.select.options.${option}`),
-})));
-
+const translatedGlobalSoftpatchingOptions = computed(() => translatedAllowedStringListToSelectOptions(
+  'emulation.global.softpatching.select.options',
+  softpatchingOptions.value,
+));
 </script>
+
+<style lang="sass" scoped>
+.q-tab-panel > .row
+  margin-bottom: 5em
+</style>

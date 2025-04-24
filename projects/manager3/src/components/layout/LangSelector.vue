@@ -49,21 +49,15 @@ const langOptions = [
 const supportedLangs = ['en-US', 'fr'] as const;
 type SupportedLang = typeof supportedLangs[number];
 
-const sanitizeLang = (value: string): SupportedLang => {
-  return supportedLangs.includes(value as SupportedLang)
-    ? (value as SupportedLang)
-    : 'en-US'; // fallback si langue inconnue
-};
+const sanitizeLang = (value: string): SupportedLang => (supportedLangs.includes(value as SupportedLang)
+  ? (value as SupportedLang)
+  : 'en-US'); // fallback si langue inconnue
 
-const isSelected = (value: string) => {
-  return value === locale.value ? 'text-accent' : '';
-};
+const isSelected = (value: string) => (value === locale.value ? 'text-accent' : '');
 
-const getTitle = () => {
-  return (langOptions.find(
-    (option) => option.value === locale.value,
-  ))?.label || '';
-};
+const getTitle = () => (langOptions.find(
+  (option) => option.value === locale.value,
+))?.label || '';
 
 const select = async (langValue: string) => {
   try {
@@ -80,7 +74,7 @@ const select = async (langValue: string) => {
 
     Quasar.lang.set(quasarLangMap[langIso]);
   } catch (error) {
-    console.log(error);
+    console.error(error);
   }
 };
 </script>
