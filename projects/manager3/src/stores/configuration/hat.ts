@@ -3,15 +3,15 @@
  */
 import { defineStore } from 'pinia';
 import { CONFIGURATION } from 'src/router/api.routes';
-import { FetchOptionsStore } from 'stores/plugins/fetchOptionsStorePlugin';
-import { FetchStore } from 'stores/plugins/fetchStorePlugin';
-import { PostStore } from 'stores/plugins/postStorePlugin';
 import {
   HatConfigOptionsResponse,
   HatConfigResponse,
 } from 'stores/configuration/hat.d';
+import { useTools } from 'composables/useTools';
 
-export interface HatStoreState extends FetchStore, PostStore, FetchOptionsStore {
+const { allowedStringListToSelectOptions } = useTools();
+
+export interface HatStoreState {
   _baseUrl: string;
   _hatOptions: HatConfigOptionsResponse;
   hat: HatConfigResponse;
@@ -33,6 +33,6 @@ export const useHatStore = defineStore('hat', {
   } as HatStoreState),
 
   getters: {
-    boardOptions: (state) => state._hatOptions['wpaf.board'].allowedStringList,
+    boardOptions: (state) => allowedStringListToSelectOptions(state._hatOptions['wpaf.board']),
   },
 });

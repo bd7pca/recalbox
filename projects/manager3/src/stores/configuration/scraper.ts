@@ -2,19 +2,16 @@
  * @author Nicolas TESSIER aka Asthonishia
  */
 import { defineStore } from 'pinia';
-import { useTools } from 'src/composables/useTools';
 import { CONFIGURATION } from 'src/router/api.routes';
-import { FetchOptionsStore } from 'stores/plugins/fetchOptionsStorePlugin';
-import { FetchStore } from 'stores/plugins/fetchStorePlugin';
-import { PostStore } from 'stores/plugins/postStorePlugin';
+import { useTools } from 'composables/useTools';
 import {
   ScraperConfigOptionsResponse,
   ScraperConfigResponse,
 } from 'stores/configuration/scraper.d';
 
-const { displayableStringListToSelectOptions } = useTools();
+const { displayableStringListToSelectOptions, allowedStringListToSelectOptions } = useTools();
 
-export interface ScraperStoreState extends FetchStore, PostStore, FetchOptionsStore {
+export interface ScraperStoreState {
   _baseUrl: string;
   _scraperOptions: ScraperConfigOptionsResponse;
   scraper: ScraperConfigResponse;
@@ -80,13 +77,13 @@ export const useScraperStore = defineStore('scraper', {
   } as ScraperStoreState),
 
   getters: {
-    mediaOptions: (state) => state._scraperOptions['screenscraper.media'].allowedStringList,
+    mediaOptions: (state) => allowedStringListToSelectOptions(state._scraperOptions['screenscraper.media']),
     languageOptions: (state) => displayableStringListToSelectOptions(state._scraperOptions['screenscraper.language']),
     regionOptions: (state) => displayableStringListToSelectOptions(state._scraperOptions['screenscraper.region']),
-    thumbnailOptions: (state) => state._scraperOptions['screenscraper.thumbnail'].allowedStringList,
-    videoOptions: (state) => state._scraperOptions['screenscraper.video'].allowedStringList,
+    thumbnailOptions: (state) => allowedStringListToSelectOptions(state._scraperOptions['screenscraper.thumbnail']),
+    videoOptions: (state) => allowedStringListToSelectOptions(state._scraperOptions['screenscraper.video']),
     getNameFromOptions: (state) => state._scraperOptions.getnamefrom.allowedStringList,
     sourceOptions: (state) => displayableStringListToSelectOptions(state._scraperOptions.source),
-    regionPriorityOptions: (state) => state._scraperOptions['screenscraper.regionPriority'].allowedStringList,
+    regionPriorityOptions: (state) => allowedStringListToSelectOptions(state._scraperOptions['screenscraper.regionPriority']),
   },
 });

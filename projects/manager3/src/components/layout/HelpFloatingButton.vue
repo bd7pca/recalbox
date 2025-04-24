@@ -22,7 +22,7 @@
       square
     />
     <q-fab-action
-      @click="useServerStore().supportArchive()"
+      @click="supportArchive()"
       :color="Dark.isActive ? 'dark-grey-stronger' : 'secondary'"
       icon="mdi-bash"
       :label="t('general.server.supportArchive.title')"
@@ -38,7 +38,7 @@
       square
     />
     <q-fab-action
-      @click="useServerStore().reboot()"
+      @click="reboot()"
       :color="Dark.isActive ? 'dark-grey-stronger' : 'secondary'"
       icon="mdi-restart"
       :label="t('general.server.reboot.title')"
@@ -46,7 +46,7 @@
       square
     />
     <q-fab-action
-      @click="useServerStore().shutdown()"
+      @click="shutdown()"
       :color="Dark.isActive ? 'dark-grey-stronger' : 'secondary'"
       icon="mdi-stop"
       :label="t('general.server.shutdown.title')"
@@ -54,7 +54,7 @@
       square
     />
     <q-fab-action
-      @click="useServerStore().esReboot()"
+      @click="esReboot()"
       :color="Dark.isActive ? 'dark-grey-stronger' : 'secondary'"
       icon="mdi-restart"
       :label="t('home.system.es.restart')"
@@ -62,7 +62,7 @@
       square
     />
     <q-fab-action
-      @click="useServerStore().esShutdown()"
+      @click="esShutdown()"
       :color="Dark.isActive ? 'dark-grey-stronger' : 'secondary'"
       icon="mdi-stop"
       :label="t('home.system.es.stop')"
@@ -93,10 +93,13 @@ import { Dark, QFab, useQuasar } from 'quasar';
 import { ref } from 'vue';
 import VersionsList from 'components/layout/VersionsList.vue';
 import { useVersionsStore } from 'stores/common/versions';
-import { useServerStore } from 'stores/server';
+import { useServerStore } from 'stores/common/server';
 import { useI18n } from 'vue-i18n';
 
 const { t } = useI18n({ useScope: 'global' });
+const {
+  supportArchive, reboot, shutdown, esReboot, esShutdown,
+} = useServerStore();
 
 const $q = useQuasar();
 

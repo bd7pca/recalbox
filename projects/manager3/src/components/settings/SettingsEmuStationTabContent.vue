@@ -530,3 +530,8 @@ const translatedThemeRegionOptions = computed(() => themeRegionOptions.value.map
   label: t(`settings.emustation.theme.region.options.${option}`),
 })));
 </script>
+
+<style lang="sass" scoped>
+.q-tab-panel > .row
+  margin-bottom: 5em
+</style>

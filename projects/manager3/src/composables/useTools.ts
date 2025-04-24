@@ -4,19 +4,20 @@ import { SimpleStringListObject, StringListObject } from 'stores/types/misc';
 
 export const useTools = () => {
   const copy = (content: string) => {
-    copyToClipboard(content).then(() => {
-      Notify.create({
-        message: i18n.global.t('general.copyToClipboard'),
-        color: 'primary',
-        icon: 'mdi-clipboard-check',
+    copyToClipboard(content)
+      .then(() => {
+        Notify.create({
+          message: i18n.global.t('general.copyToClipboard'),
+          color: 'positive',
+          icon: 'mdi-clipboard-check',
+        });
+      }, (error) => {
+        Notify.create({
+          message: error,
+          type: 'negative',
+          icon: 'mdi-alert-outline',
+        });
       });
-    }, (error) => {
-      Notify.create({
-        message: error,
-        color: 'negative',
-        icon: 'mdi-alert-outline',
-      });
-    });
   };
 
   const allowedStringListToSelectOptions = (stringListObject: SimpleStringListObject) => stringListObject.allowedStringList.map(
@@ -28,7 +29,7 @@ export const useTools = () => {
     ),
   );
 
-  const displayableStringListToSelectOptions = (stringListObject: StringListObject) => stringListObject.displayableStringList.map(
+  const displayableStringListToSelectOptions = (stringListObject: StringListObject) => stringListObject.allowedStringList.map(
     (value, index) => (
       {
         value,
@@ -39,7 +40,7 @@ export const useTools = () => {
 
   return {
     copy,
-    allowedStringListToSelectOptions,
     displayableStringListToSelectOptions,
+    allowedStringListToSelectOptions,
   };
 };

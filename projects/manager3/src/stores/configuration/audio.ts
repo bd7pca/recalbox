@@ -2,16 +2,13 @@
  * @author Nicolas TESSIER aka Asthonishia
  */
 import { defineStore } from 'pinia';
-import { useTools } from 'src/composables/useTools';
-import { FetchOptionsStore } from 'stores/plugins/fetchOptionsStorePlugin';
-import { FetchStore } from 'stores/plugins/fetchStorePlugin';
-import { PostStore } from 'stores/plugins/postStorePlugin';
 import { AudioConfigOptionsResponse, AudioConfigResponse } from 'stores/configuration/audio.d';
 import { CONFIGURATION } from 'src/router/api.routes';
+import { useTools } from 'composables/useTools';
 
-const { displayableStringListToSelectOptions } = useTools();
+const { displayableStringListToSelectOptions, allowedStringListToSelectOptions } = useTools();
 
-export interface AudioStoreState extends FetchStore, PostStore, FetchOptionsStore {
+export interface AudioStoreState {
   _baseUrl: string;
   _audioOptions: AudioConfigOptionsResponse;
   audio: AudioConfigResponse;
@@ -51,6 +48,6 @@ export const useAudioStore = defineStore('audio', {
     deviceOptions: (state) => displayableStringListToSelectOptions(state._audioOptions.device),
     volumeOptions: (state) => state._audioOptions.volume,
     musicVolumeOptions: (state) => state._audioOptions['music.volume'],
-    modeOptions: (state) => state._audioOptions.mode.allowedStringList,
+    modeOptions: (state) => allowedStringListToSelectOptions(state._audioOptions.mode),
   },
 });

@@ -315,7 +315,7 @@ import { Boards, BOARDS, isBoard } from 'src/utils/constants';
 import { useControllersStore } from 'stores/emulation/controllers';
 import { useGlobalStore } from 'stores/configuration/global';
 import { useEmulationstationStore } from 'stores/configuration/emulationstation';
-import { useArchitectureStore } from 'stores/architecture';
+import { useArchitectureStore } from 'stores/common/architecture';
 import { useLircdStore } from 'stores/configuration/lircd';
 import { useI18n } from 'vue-i18n';
 import { computed } from 'vue';
@@ -361,3 +361,8 @@ const translatedPs3driverOptions = computed(() => ps3driverOptions.value.map((op
   label: t(`emulation.controllers.ps3.driver.options.${option}`),
 })));
 </script>
+
+<style lang="sass" scoped>
+.q-tab-panel > .row
+  margin-bottom: 5em
+</style>

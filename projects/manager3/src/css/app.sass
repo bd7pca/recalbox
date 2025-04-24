@@ -148,8 +148,6 @@ $icon-recalbox-buttons: "\e905"
   text-shadow: 0 0 4px #112131
 
 // Tab Panel
-.q-tab-panels
-  padding-bottom: 5em
 
 .q-tab-panel
   padding: 16px 8px
@@ -233,6 +231,7 @@ $icon-recalbox-buttons: "\e905"
 // Dark mode
 .q-dark
   color: $dark-grey-light
+  background: $dark-grey-medium
 
 .q-separator--dark
   background: $dark-grey-light
@@ -277,3 +276,13 @@ body.body--dark
 
   .q-field--dark:not(.q-field--highlighted) .q-field__label
     color: $dark-grey-light
+
+  .q-field--standout.q-field--dark.q-field--highlighted .q-field__native
+    color: $dark-grey-light
+
+  .q-field--standout.q-field--dark.q-field--highlighted .q-field__append
+    color: $dark-grey-light
+
+  .q-menu--dark
+    border: 1px solid $dark-grey-strong
+    box-shadow: none

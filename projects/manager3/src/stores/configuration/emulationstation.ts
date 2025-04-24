@@ -10,10 +10,6 @@ import {
   SYSTEMS,
 } from 'src/router/api.routes';
 import { systemsMetaData } from 'src/utils/systemsMetaData';
-import { ApiProviderStore } from 'stores/plugins/apiProviderStorePlugin';
-import { FetchOptionsStore } from 'stores/plugins/fetchOptionsStorePlugin';
-import { FetchStore } from 'stores/plugins/fetchStorePlugin';
-import { PostStore } from 'stores/plugins/postStorePlugin';
 import { useSystemsStore } from 'stores/emulation/systems';
 import {
   EmulationStationConfigOptionsResponse,
@@ -22,10 +18,13 @@ import {
   RomMetaData,
 } from 'stores/configuration/emulationstation.d';
 import { Actions, EventResponse } from 'stores/common/monitoring.d';
+import { useTools } from 'composables/useTools';
+
+const { allowedStringListToSelectOptions } = useTools();
 
 const api: string|undefined = apiUrl;
 
-export interface EmulationStationStoreState extends FetchStore, PostStore, FetchOptionsStore, ApiProviderStore {
+export interface EmulationStationStoreState {
   _baseUrl: string;
   _emulationstationOptions: EmulationStationConfigOptionsResponse;
   emulationstation: EmulationStationConfigResponse;
@@ -222,21 +221,20 @@ export const useEmulationstationStore = defineStore('emulationstation', {
   } as EmulationStationStoreState),
 
   getters: {
-    menuOptions: (state) => state._emulationstationOptions.menu.allowedStringList,
-    selectedsystemOptions: (state) => state._emulationstationOptions.selectedsystem.allowedStringList.sort(),
+    menuOptions: (state) => allowedStringListToSelectOptions(state._emulationstationOptions.menu),
+    selectedsystemOptions: (state) => allowedStringListToSelectOptions(state._emulationstationOptions.selectedsystem),
     screensaverTimeOptions: (state) => state._emulationstationOptions['screensaver.time'],
-    screensaverTypeOptions: (state) => state._emulationstationOptions['screensaver.type'].allowedStringList,
-    themeFolderOptions: (state) => state._emulationstationOptions['theme.folder'].allowedStringList.sort(),
-    systemSortingOptions: (state) => state._emulationstationOptions.systemsorting.allowedStringList,
-    themeTransitionOptions: (state) => state._emulationstationOptions['theme.transition'].allowedStringList,
-    themeRegionOptions: (state) => state._emulationstationOptions['theme.region'].allowedStringList,
+    screensaverTypeOptions: (state) => allowedStringListToSelectOptions(state._emulationstationOptions['screensaver.type']),
+    themeFolderOptions: (state) => allowedStringListToSelectOptions(state._emulationstationOptions['theme.folder']),
+    themeTransitionOptions: (state) => allowedStringListToSelectOptions(state._emulationstationOptions['theme.transition']),
+    themeRegionOptions: (state) => allowedStringListToSelectOptions(state._emulationstationOptions['theme.region']),
     brightnessOptions: (state) => state._emulationstationOptions.brightness,
     popupHelpOptions: (state) => state._emulationstationOptions['popoup.help'],
     popupMusicOptions: (state) => state._emulationstationOptions['popoup.music'],
     popupNetplayOptions: (state) => state._emulationstationOptions['popoup.netplay'],
-    systemsortingOptions: (state) => state._emulationstationOptions.systemsorting.allowedStringList.sort(),
-    virtualArcadeManufacturersOptions: (state) => state._emulationstationOptions['virtualarcade.manufacturers'].allowedStringList.sort(),
-    padsOsdTypeOptions: (state) => state._emulationstationOptions['pads.osd.type'].allowedStringList.sort(),
+    systemsortingOptions: (state) => allowedStringListToSelectOptions(state._emulationstationOptions.systemsorting),
+    virtualArcadeManufacturersOptions: (state) => allowedStringListToSelectOptions(state._emulationstationOptions['virtualarcade.manufacturers']),
+    padsOsdTypeOptions: (state) => allowedStringListToSelectOptions(state._emulationstationOptions['pads.osd.type']),
   },
 
   actions: {
@@ -329,8 +327,7 @@ export const useEmulationstationStore = defineStore('emulationstation', {
         );
         result = response.data;
       } catch (error) {
-        // eslint-disable-next-line no-console
-        console.log(error);
+        console.error(error);
       }
       return result;
     },
@@ -341,8 +338,7 @@ export const useEmulationstationStore = defineStore('emulationstation', {
 
         this.updateStatus(status);
       } catch (error) {
-        // eslint-disable-next-line no-console
-        console.log(error);
+        console.error(error);
       }
     },
   },

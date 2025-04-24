@@ -527,3 +527,8 @@ const translatedGlobalSoftpatchingOptions = computed(() => softpatchingOptions.v
 })));
 
 </script>
+
+<style lang="sass" scoped>
+.q-tab-panel > .row
+  margin-bottom: 5em
+</style>

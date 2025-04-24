@@ -3,15 +3,15 @@
  */
 import { defineStore } from 'pinia';
 import { CONFIGURATION } from 'src/router/api.routes';
-import { FetchOptionsStore } from 'stores/plugins/fetchOptionsStorePlugin';
-import { FetchStore } from 'stores/plugins/fetchStorePlugin';
-import { PostStore } from 'stores/plugins/postStorePlugin';
 import {
   GlobalConfigOptionsResponse,
   GlobalConfigResponse,
 } from 'stores/configuration/global.d';
+import { useTools } from 'composables/useTools';
 
-export interface GlobalStoreState extends FetchStore, PostStore, FetchOptionsStore {
+const { allowedStringListToSelectOptions } = useTools();
+
+export interface GlobalStoreState {
   _baseUrl: string;
   _globalOptions: GlobalConfigOptionsResponse;
   global: GlobalConfigResponse;
@@ -185,17 +185,17 @@ export const useGlobalStore = defineStore('global', {
   } as GlobalStoreState),
 
   getters: {
-    ratioOptions: (state) => state._globalOptions.ratio.allowedStringList,
-    shadersetOptions: (state) => state._globalOptions.shaderset.allowedStringList,
-    shadersetfileOptions: (state) => state._globalOptions['shaderset.file'].allowedStringList.sort(),
-    translateFromOptions: (state) => state._globalOptions['translate.from'].allowedStringList.sort(),
-    translateToOptions: (state) => state._globalOptions['translate.to'].allowedStringList.sort(),
-    videomodeOptions: (state) => state._globalOptions.videomode.allowedStringList.sort(),
+    ratioOptions: (state) => allowedStringListToSelectOptions(state._globalOptions.ratio),
+    shadersetOptions: (state) => allowedStringListToSelectOptions(state._globalOptions.shaderset),
+    shadersetfileOptions: (state) => allowedStringListToSelectOptions(state._globalOptions['shaderset.file']),
+    translateFromOptions: (state) => allowedStringListToSelectOptions(state._globalOptions['translate.from']),
+    translateToOptions: (state) => allowedStringListToSelectOptions(state._globalOptions['translate.to']),
+    videomodeOptions: (state) => allowedStringListToSelectOptions(state._globalOptions.videomode),
     demoInfoscreendurationOptions: (state) => state._globalOptions['demo.infoscreenduration'],
     demoDurationOptions: (state) => state._globalOptions['demo.duration'],
-    demoSystemlistOptions: (state) => state._globalOptions['demo.systemlist'].allowedStringList.sort(),
-    netplayRelayOptions: (state) => state._globalOptions['netplay.relay'].allowedStringList,
-    softpatchingOptions: (state) => state._globalOptions.softpatching.allowedStringList,
-    inputdriverOptions: (state) => state._globalOptions.inputdriver.allowedStringList.sort(),
+    demoSystemlistOptions: (state) => allowedStringListToSelectOptions(state._globalOptions['demo.systemlist']),
+    netplayRelayOptions: (state) => allowedStringListToSelectOptions(state._globalOptions['netplay.relay']),
+    softpatchingOptions: (state) => allowedStringListToSelectOptions(state._globalOptions.softpatching),
+    inputdriverOptions: (state) => allowedStringListToSelectOptions(state._globalOptions.inputdriver),
   },
 });

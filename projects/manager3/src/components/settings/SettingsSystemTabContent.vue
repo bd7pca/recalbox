@@ -648,7 +648,7 @@ import WrappedMultipleSelect from 'components/ui-kit/WrappedMultipleSelect.vue';
 import { useGlobalStore } from 'stores/configuration/global';
 import WrappedSlider from 'components/ui-kit/WrappedSlider.vue';
 import WrappedTextInput from 'components/ui-kit/WrappedTextInput.vue';
-import { useArchitectureStore } from 'stores/architecture';
+import { useArchitectureStore } from 'stores/common/architecture';
 import { useI18n } from 'vue-i18n';
 import { Boards } from 'src/utils/constants';
 import { computed } from 'vue';
@@ -755,3 +755,8 @@ const translatedHatBoardOptions = computed(() => boardOptions.value.map((option)
   label: t(`settings.system.hat.wpaf.board.options.${option}`),
 })));
 </script>
+
+<style lang="sass" scoped>
+.q-tab-panel > .row
+  margin-bottom: 5em
+</style>
