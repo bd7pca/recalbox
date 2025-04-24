@@ -699,9 +699,9 @@
           "title": "Get names from",
           "help": "This option allows you to choose how you would like to get game names.",
           "options": {
-            "0": "Scraper results",
-            "1": "Filename",
-            "2": "Filename undecorated"
+            "0": "From scrapper result (default)",
+            "1": "From filename",
+            "2": "From filename undecorated (i.e: (text) and [text] removed)"
           }
         }
       },
