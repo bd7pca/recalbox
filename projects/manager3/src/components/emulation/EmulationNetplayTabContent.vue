@@ -74,6 +74,7 @@
 import WrappedToggle from 'components/ui-kit/WrappedToggle.vue';
 import WrappedTextInput from 'components/ui-kit/WrappedTextInput.vue';
 import WrappedSelect from 'components/ui-kit/WrappedSelect.vue';
+import { useTools } from 'composables/useTools';
 import { useGlobalStore } from 'stores/configuration/global';
 import { storeToRefs } from 'pinia';
 import FormFragmentContainer from 'components/ui-kit/FormFragmentContainer.vue';
@@ -81,6 +82,7 @@ import { useI18n } from 'vue-i18n';
 import { computed } from 'vue';
 
 const { t } = useI18n({ useScope: 'global' });
+const { translatedAllowedStringListToSelectOptions } = useTools();
 
 const globalStore = useGlobalStore();
 globalStore.fetch();
@@ -89,10 +91,10 @@ const {
   global,
 } = storeToRefs(globalStore);
 
-const translatedNetplayRelayOptions = computed(() => netplayRelayOptions.value.map((option) => ({
-  value: option,
-  label: t(`emulation.global.netplay.relay.options.${option}`),
-})));
+const translatedNetplayRelayOptions = computed(() => translatedAllowedStringListToSelectOptions(
+  'emulation.global.netplay.relay.options',
+  netplayRelayOptions.value,
+));
 </script>
 
 <style lang="sass">

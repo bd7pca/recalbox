@@ -3,12 +3,12 @@
  */
 import { defineStore } from 'pinia';
 import { CONFIGURATION } from 'src/router/api.routes';
-import { FetchOptionsStore } from 'stores/plugins/fetchOptionsStorePlugin';
-import { FetchStore } from 'stores/plugins/fetchStorePlugin';
-import { PostStore } from 'stores/plugins/postStorePlugin';
 import { WifiConfigOptionsResponse, WifiConfigResponse } from 'stores/configuration/wifi.d';
+import { useTools } from 'composables/useTools';
 
-export interface WifiStoreState extends FetchStore, PostStore, FetchOptionsStore {
+const { allowedStringListToSelectOptions } = useTools();
+
+export interface WifiStoreState {
   _baseUrl: string;
   _wifiOptions: WifiConfigOptionsResponse;
   wifi: WifiConfigResponse;
@@ -50,7 +50,7 @@ export const useWifiStore = defineStore('wifi', {
   } as WifiStoreState),
 
   getters: {
-    regionOptions: (state) => state._wifiOptions.region.allowedStringList.sort(),
+    regionOptions: (state) => allowedStringListToSelectOptions(state._wifiOptions.region),
     priorityOptions: (state) => state._wifiOptions.priority,
   },
 });
