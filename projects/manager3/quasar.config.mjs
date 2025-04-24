@@ -52,6 +52,7 @@ export default configure((ctx) => ({
     'quasar-lang-pack',
     'mqtt',
     'apexcharts',
+    'event-bus',
   ],
 
   // https://v2.quasar.dev/quasar-cli-webpack/quasar-config-js#Property%3A-css
@@ -79,7 +80,14 @@ export default configure((ctx) => ({
       browser: ['es2022', 'firefox115', 'chrome115', 'safari14'],
       node: 'node20',
     },
-    extendViteConf(viteConf, { isServer, isClient }) {},
+    extendViteConf(viteConf, { isServer, isClient }) {
+      viteConf.resolve = {
+        alias: {
+          ...(viteConf.resolve?.alias || {}),
+          composables: '/src/composables',
+        },
+      };
+    },
     viteVuePluginOptions,
     vitePlugins,
     useFilenameHashes,
