@@ -165,7 +165,6 @@ const open = (type: string, url: string) => {
 const openDeleteConfirm = (name: string) => {
   $q.dialog({
     class: 'delete-dialog-card',
-    dark: true,
     message: t('emulation.screenshots.dialogs.remove.text'),
     cancel: true,
     persistent: true,

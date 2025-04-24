@@ -3,10 +3,9 @@
  */
 import { defineStore } from 'pinia';
 import { BIOS } from 'src/router/api.routes';
-import { FetchStore } from 'stores/plugins/fetchStorePlugin';
 import { Bios, BiosResponse } from 'stores/emulation/bios.d';
 
-export interface BiosStoreState extends FetchStore {
+export interface BiosStoreState {
   _baseUrl: string;
   bios: BiosResponse;
 }

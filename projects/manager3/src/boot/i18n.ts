@@ -65,3 +65,4 @@ export default boot(async ({ app }) => {
 });
 
 export { i18n };
+export const t = i18n.global.t.bind(i18n.global);

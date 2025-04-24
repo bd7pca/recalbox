@@ -109,7 +109,7 @@ import { useWifiStore } from 'stores/configuration/wifi';
 import { useGlobalStore } from 'stores/configuration/global';
 import { useHatStore } from 'stores/configuration/hat';
 import { storeToRefs } from 'pinia';
-import { useArchitectureStore } from 'stores/architecture';
+import { useArchitectureStore } from 'stores/common/architecture';
 import { useI18n } from 'vue-i18n';
 import { Dark } from 'quasar';
 
