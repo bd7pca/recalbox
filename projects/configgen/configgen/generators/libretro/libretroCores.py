@@ -328,47 +328,49 @@ class LibretroCores:
         import configparser
         import os.path
 
-        if os.path.exists(recalboxFiles.HOME + '/configs/recalbox/tmp-scummvm.ini'):
-            settings = IniSettings(recalboxFiles.HOME + '/configs/recalbox/tmp-scummvm.ini', True)
-            language = settings.getString("language", "en")
-            subtitles = settings.getString("subtitles", "true")
-        else:
-            language = "en"
-            subtitles = "true"
-
+        language = None
+        subtitles = None
         scummvmSettings = configparser.ConfigParser(
                 strict=False, allow_no_value=True, empty_lines_in_values=False
             )
+        scummvmSettings.remove_option("scummvm", "subtitles")
+        scummvmSettings.remove_option("scummvm", "language")
+
+        if os.path.exists(recalboxFiles.HOME + '/configs/recalbox/tmp-scummvm.ini'):
+            settings = IniSettings(recalboxFiles.HOME + '/configs/recalbox/tmp-scummvm.ini', True)
+            language = settings.getString("language", None)
+            subtitles = settings.getString("subtitles", None)
+
         scummvmSettings.read(recalboxFiles.libretroScummvmConfig)
         scummvmSettings.set("scummvm", "extrapath", recalboxFiles.libretroScummvmBios)
+        scummvmSettings.set("scummvm", "savepath", recalboxFiles.scummvmSaves)
+
         if self.system.CRTEnabled:
             coreSettings.setString("scummvm_gui_h_res", '"240"')
             coreSettings.setString("scummvm_gui_aspect_ratio", '"0"')
         else:
             coreSettings.setString("scummvm_gui_h_res", '"720"')
             coreSettings.setString("scummvm_gui_aspect_ratio", '"1"')
-        scummvmSettings.set("scummvm", "subtitles", subtitles)
-        scummvmSettings.set("scummvm", "savepath", recalboxFiles.scummvmSaves)
+
         if scummvmSettings.get("scummvm", "mt32_device") == "fluidsynth":
-            import configgen.recalboxFiles as recalboxFiles
             scummvmSettings.set("scummvm", "soundfont", recalboxFiles.libretroScummvmBios + "/Roland_SC-55.sf2")
+
         if os.path.isdir(self.rom):
             scummfiles = [fn for fn in os.listdir(self.rom) if fn.endswith('.scummvm')]
             if len(scummfiles) == 1:
                 rom = os.path.join(self.rom, scummfiles[0])
-            if os.path.isfile(rom):
-                with open(rom, 'rb') as f:
-                    s = str(f.read())
-                    if len(s.split(":")) > 2:
-                        lang = s.split(":")[2]
-                        scummvmSettings.set("scummvm", "language", lang)
-                    else:
-                        scummvmSettings.remove_option("scummvm", language)
-        # if not scummvmSettings.has_section("keymapper"):
-        #     scummvmSettings.add_section("keymapper")
-        # scummvmSettings.set("keymapper", "keymap_engine-default_lclk", "SPACE")
-        # scummvmSettings.set("keymapper", "keymap_gui_intrct", "RETURN")
-        # scummvmSettings.set("keymapper", "keymap_gui_CLOS", "SPACE")
+                if os.path.isfile(rom):
+                    with open(rom, 'rb') as f:
+                        s = str(f.read())
+                        if len(s.split(":")) > 2:
+                            language = s.split(":")[2]
+
+        if subtitles:
+            scummvmSettings.set("scummvm", "subtitles", subtitles)
+
+        if language:
+            scummvmSettings.set("scummvm", "language", language)
+
         with open(recalboxFiles.libretroScummvmConfig, 'w') as f:
             scummvmSettings.write(f)
 

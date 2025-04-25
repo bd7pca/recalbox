@@ -17,17 +17,15 @@ class ScummVMGenerator(Generator):
 
         # Find rom path
         import os.path
-        lang = None
         import configgen.recalboxFiles as recalboxFiles
 
+        language = None
+        subtitles = None
 
         if os.path.exists(recalboxFiles.HOME + '/configs/recalbox/tmp-scummvm.ini'):
             settings = IniSettings(recalboxFiles.HOME + '/configs/recalbox/tmp-scummvm.ini', True)
             language = settings.getString("language", "en")
             subtitles = settings.getString("subtitles", "true")
-        else:
-            language = "en"
-            subtitles = "true"
 
         if os.path.isdir(args.rom):
             # rom is a directory: must contains a <game name>.scummvm/.residualvm file
@@ -45,7 +43,7 @@ class ScummVMGenerator(Generator):
                         engine = s.split(":")[0]
                         romName = engine + ":" + romName
                     if len(s.split(":")) > 2:
-                        lang = s.split(":")[2].rstrip()
+                        language = s.split(":")[2].rstrip()
         else:
             # rom is a file: split in directory and file name
             romPath = os.path.dirname(args.rom)
@@ -54,7 +52,7 @@ class ScummVMGenerator(Generator):
         smooth = "--filtering" if system.Smooth else "--no-filtering"
         commandArray = [recalboxFiles.recalboxBins[system.Emulator],
                         "--fullscreen",
-                        "" if subtitles == "false" else "--subtitles" ,
+                        "" if subtitles == "false" else "--subtitles",
                         "--joystick=0",
                         smooth,
                         "--extrapath=/usr/share/scummvm",
@@ -63,9 +61,7 @@ class ScummVMGenerator(Generator):
         if system.ShaderSet == 'scanlines':
             commandArray.append("--gfx-mode=DotMatrix")
 
-        if lang:
-            commandArray.append("--language={}".format(lang))
-        else:
+        if language:
             commandArray.append("--language={}".format(language))
 
         if system.HasArgs:
