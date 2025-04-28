@@ -1,4 +1,4 @@
-From 1525bf3ad4083253ab78e8c39ac60725979e1fff Mon Sep 17 00:00:00 2001
+From 8a643691a8b39fc7ab7bc4bf21a57ad8490aea07 Mon Sep 17 00:00:00 2001
 From: David Barbion <davidb@230ruedubac.fr>
 Date: Tue, 7 Jan 2025 23:15:48 +0100
 Subject: [PATCH 2/3] disable ohci usb device
@@ -21,5 +21,5 @@ index b76fe7faf50e..7fba104e90ec 100644
  
  &usb_host1_xhci {
 -- 
-2.48.1
+2.49.0
 

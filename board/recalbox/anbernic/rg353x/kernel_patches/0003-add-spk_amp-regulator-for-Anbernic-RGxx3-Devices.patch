@@ -1,27 +1,17 @@
-From 09d298a016243063fd45f051e53c5720020ff3b1 Mon Sep 17 00:00:00 2001
+From 20cc17d3d2a69292828b6c30b21fa325c49812ef Mon Sep 17 00:00:00 2001
 From: David Barbion <davidb@230ruedubac.fr>
 Date: Thu, 23 Jan 2025 00:02:03 +0100
 Subject: [PATCH 3/3] add spk_amp regulator for Anbernic RGxx3 Devices
 
 ---
- arch/arm64/boot/dts/rockchip/rk3566-anbernic-rg353p.dts  | 3 ++-
- arch/arm64/boot/dts/rockchip/rk3566-anbernic-rg353ps.dts | 2 +-
- arch/arm64/boot/dts/rockchip/rk3566-anbernic-rg503.dts   | 3 ++-
- 3 files changed, 5 insertions(+), 3 deletions(-)
+ arch/arm64/boot/dts/rockchip/rk3566-anbernic-rg353p.dts | 1 +
+ arch/arm64/boot/dts/rockchip/rk3566-anbernic-rg503.dts  | 1 +
+ 2 files changed, 2 insertions(+)
 
 diff --git a/arch/arm64/boot/dts/rockchip/rk3566-anbernic-rg353p.dts b/arch/arm64/boot/dts/rockchip/rk3566-anbernic-rg353p.dts
-index a73cf30801ec..20f600e1ceb3 100644
+index b80b6b593ce4..a82c2d9c8d84 100644
 --- a/arch/arm64/boot/dts/rockchip/rk3566-anbernic-rg353p.dts
 +++ b/arch/arm64/boot/dts/rockchip/rk3566-anbernic-rg353p.dts
-@@ -43,7 +43,7 @@ sound {
- 		simple-audio-card,name = "rk817_ext";
- 		simple-audio-card,aux-devs = <&spk_amp>;
- 		simple-audio-card,format = "i2s";
--		simple-audio-card,hp-det-gpio = <&gpio4 RK_PC6 GPIO_ACTIVE_HIGH>;
-+		simple-audio-card,hp-det-gpios = <&gpio4 RK_PC6 GPIO_ACTIVE_HIGH>;
- 		simple-audio-card,mclk-fs = <256>;
- 		simple-audio-card,widgets =
- 			"Microphone", "Mic Jack",
 @@ -74,6 +74,7 @@ spk_amp: audio-amplifier {
  		pinctrl-0 = <&spk_amp_enable_h>;
  		pinctrl-names = "default";
@@ -30,32 +20,10 @@ index a73cf30801ec..20f600e1ceb3 100644
  	};
  };
  
-diff --git a/arch/arm64/boot/dts/rockchip/rk3566-anbernic-rg353ps.dts b/arch/arm64/boot/dts/rockchip/rk3566-anbernic-rg353ps.dts
-index ca5284e4807d..4fb712fe918c 100644
---- a/arch/arm64/boot/dts/rockchip/rk3566-anbernic-rg353ps.dts
-+++ b/arch/arm64/boot/dts/rockchip/rk3566-anbernic-rg353ps.dts
-@@ -42,7 +42,7 @@ sound {
- 		simple-audio-card,name = "rk817_ext";
- 		simple-audio-card,aux-devs = <&spk_amp>;
- 		simple-audio-card,format = "i2s";
--		simple-audio-card,hp-det-gpio = <&gpio4 RK_PC6 GPIO_ACTIVE_HIGH>;
-+		simple-audio-card,hp-det-gpios = <&gpio4 RK_PC6 GPIO_ACTIVE_HIGH>;
- 		simple-audio-card,mclk-fs = <256>;
- 		simple-audio-card,widgets =
- 			"Microphone", "Mic Jack",
 diff --git a/arch/arm64/boot/dts/rockchip/rk3566-anbernic-rg503.dts b/arch/arm64/boot/dts/rockchip/rk3566-anbernic-rg503.dts
-index 74cf313e0635..4e62b4568c65 100644
+index 4dcc0ea4cf0f..4e62b4568c65 100644
 --- a/arch/arm64/boot/dts/rockchip/rk3566-anbernic-rg503.dts
 +++ b/arch/arm64/boot/dts/rockchip/rk3566-anbernic-rg503.dts
-@@ -132,7 +132,7 @@ sound {
- 		simple-audio-card,name = "rk817_ext";
- 		simple-audio-card,aux-devs = <&spk_amp>;
- 		simple-audio-card,format = "i2s";
--		simple-audio-card,hp-det-gpio = <&gpio4 RK_PC6 GPIO_ACTIVE_HIGH>;
-+		simple-audio-card,hp-det-gpios = <&gpio4 RK_PC6 GPIO_ACTIVE_HIGH>;
- 		simple-audio-card,mclk-fs = <256>;
- 		simple-audio-card,widgets =
- 			"Microphone", "Mic Jack",
 @@ -163,6 +163,7 @@ spk_amp: audio-amplifier {
  		pinctrl-0 = <&spk_amp_enable_h>;
  		pinctrl-names = "default";
@@ -65,5 +33,5 @@ index 74cf313e0635..4e62b4568c65 100644
  };
  
 -- 
-2.48.1
+2.49.0
 

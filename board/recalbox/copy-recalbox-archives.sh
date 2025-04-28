@@ -152,7 +152,8 @@ case "${RECALBOX_TARGET}" in
 	cp "${BR2_EXTERNAL_RECALBOX_PATH}/board/recalbox/anbernic/boot-640x480.ppm" "${BINARIES_DIR}/boot-data/boot.ppm" || exit 1
   for dtb in rk3566-anbernic-rg353ps.dtb rk3566-anbernic-rg353vs.dtb   rk3566-anbernic-rg503.dtb \
              rk3566-anbernic-rg353p.dtb  rk3566-anbernic-rg353v.dtb    rk3566-powkiddy-rk2023.dtb \
-             rk3566-powkiddy-rgb30.dtb   rk3566-powkiddy-rgb10max3.dtb; do
+             rk3566-powkiddy-rgb30.dtb   rk3566-powkiddy-rgb10max3.dtb rk3566-powkiddy-rgb20sx \
+             rk3566-anbernic-rg-arc-d    rk3566-anbernic-rg-arc-s; do
 	  cp "${BINARIES_DIR}/${dtb}" "${BINARIES_DIR}/boot-data/boot/dtb/rockchip/" || exit 1
   done
 	cp "${BINARIES_DIR}/initrd.gz" "${BINARIES_DIR}/boot-data/boot/initrd.gz" || exit 1
