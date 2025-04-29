@@ -1,12 +1,3 @@
-From 64461917ccdcb5deac1dacd9f7d5f2fb6a788959 Mon Sep 17 00:00:00 2001
-From: Bkg2k <bkg2k9@gmail.com>
-Date: Tue, 9 Nov 2021 12:31:18 +0100
-Subject: [PATCH 6/6] disable ffmpeg postproc
-
----
- cmake/Modules/FindFFmpeg.cmake | 3 ---
- 1 file changed, 3 deletions(-)
-
 diff --git a/cmake/Modules/FindFFmpeg.cmake b/cmake/Modules/FindFFmpeg.cmake
 index 648c0bacf3..bafeadd6fa 100644
 --- a/cmake/Modules/FindFFmpeg.cmake
@@ -35,6 +26,3 @@ index 648c0bacf3..bafeadd6fa 100644
  set(_FFmpeg_HEADER_swresample swresample)
  set(_FFmpeg_HEADER_swscale swscale)
  
--- 
-2.46.0
-
