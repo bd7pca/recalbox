@@ -9,6 +9,7 @@ from configgen.Emulator import Emulator
 from configgen.controllers.controller import ControllerPerPlayer
 from configgen.generators.Generator import Generator
 from configgen.generators.vpinball.vpinballControllers import VpinballControllers
+from configgen.generators.vpinball.vpinballConfig import VpinballConfig
 from configgen.settings.keyValueSettings import keyValueSettings
 from configgen.utils.recallog import recallog
 from configgen.generators.vpinball.vpinballOptions import (
@@ -21,7 +22,7 @@ from configgen.generators.vpinball.vpinballOptions import (
 
 class VpinballGenerator(Generator):
     def get_b2s_size(self, xsize):
-        size = [290, 75]
+        size = [128, 32]
         width = size[0] * xsize
         height = size[1] * xsize
         return width, height
@@ -35,7 +36,9 @@ class VpinballGenerator(Generator):
             file.set(section, x, y)
 
     def get_monitors(self):
-        output = [l for l in subprocess.check_output(["xrandr"]).decode("utf-8").splitlines()]
+        output = [
+            l for l in subprocess.check_output(["xrandr"]).decode("utf-8").splitlines()
+        ]
         return [l.split()[0] for l in output if " connected " in l]
 
     def generate(self, system: Emulator, playersControllers: ControllerPerPlayer, recalboxOptions: keyValueSettings, args) -> Command:
@@ -80,11 +83,11 @@ class VpinballGenerator(Generator):
 
             vpinball_mode = "desktop"
             ballTrail = recalconf.getBool("pinball.ball_trail", 0)
-            b2sSize = int(recalconf.getString("pinball.score_size", "1"))
+            b2sSize = int(recalconf.getString("pinball.score_size", "8"))
             screen1 = recalconf.getString("pinball.screen1", "None")
             screen2 = recalconf.getString("pinball.screen2", "None")
             profile = recalconf.getString("pinball.profile", "1")
-            xB2sSize = [290, 75]
+            autoConf = recalconf.getBool("pinball.autoconf", "0")
             if Architecture().isX64:
                 if len(self.get_monitors()) >= 2:
                     cabinetMode = recalconf.getBool("pinball.cabinet", 0)
@@ -92,7 +95,6 @@ class VpinballGenerator(Generator):
                     cabinetMode = 0
             else:
                 cabinetMode = 0
-
 
             self.load_settings("Player", default_player, vpinballSettings)
             self.load_settings("Standalone", default_standalone, vpinballSettings)
@@ -116,9 +118,10 @@ class VpinballGenerator(Generator):
                     os.exit(1)
                 else:
                     vpinball_mode = "cabinet"
-                    screen2Resolution = recalconf.getString("pinball.screen2.resolution", "1920x1080").split("x")
-                    if b2sSize != 1:
-                        xB2sSize = self.get_b2s_size(b2sSize)
+                    screen2Resolution = recalconf.getString(
+                        "pinball.screen2.resolution", "1920x1080"
+                    ).split("x")
+                    xB2sSize = self.get_b2s_size(b2sSize)
                     B2sWindowX = self.get_b2s_x(
                         screen1Resolution[0], screen2Resolution[0], xB2sSize[0]
                     )
@@ -146,9 +149,11 @@ class VpinballGenerator(Generator):
                     }
                     self.load_settings("Standalone", cabinet_settings, vpinballSettings)
 
+            if autoConf:
+                VpinballConfig(args.rom, vpinball_mode)
+
             path_rom = args.rom.rpartition("/")[0]
             rom_name = args.rom.rpartition(".")[0]
-
             if os.path.isdir(path_rom + "/override"):
                 if os.path.exists(path_rom + "/override/" + vpinball_mode + ".ini"):
                     recallog("*** Load override settings ***")
@@ -168,6 +173,7 @@ class VpinballGenerator(Generator):
 
             with open(recalboxFiles.vpinballConfigFile, "w") as configfile:
                 vpinballSettings.write(configfile)
+
 
         # Default args
         arguments = [

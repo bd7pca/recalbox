@@ -58,14 +58,10 @@ recalboxBins =\
     'supermodel'  : '/usr/bin/supermodel',
     'ti99sim'     : '/usr/bin/ti99sim/ti99sim-sdl',
     'vice'        : '/usr/bin/x64',
+    'vpinball'    : '/usr/bin/vpinball/VPinballX_GL',
     'vvvvvv'      : '/usr/bin/vvvvvv/VVVVVV',
     'xemu'        : '/usr/bin/xemu',
     'xroar'       : '/usr/bin/xroar',
-<<<<<<< HEAD
-=======
-    'vvvvvv'      : '/usr/bin/vvvvvv/VVVVVV',
-    'vpinball'    : '/usr/bin/vpinball/VPinballX_GL',
->>>>>>> 5efc725032 (feat: add visual pinball standalone)
 }
 
 

@@ -27,10 +27,10 @@ default_fss = {
     "FlexDMDWindow": "1",
     "PinMAMEWindowRotation": "3",
     "FlexDMDWindowRotation": "3",
-    "FlexDMDWindowWidth": "75",
-    "FlexDMDWindowHeight": "290",
-    "PinMAMEWindowWidth": "75",
-    "PinMAMEWindowHeight": "290",
+    "FlexDMDWindowWidth": "64",
+    "FlexDMDWindowHeight": "256",
+    "PinMAMEWindowWidth": "64",
+    "PinMAMEWindowHeight": "256",
 }
 
 profile_perf = {
