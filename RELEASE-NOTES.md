@@ -4,6 +4,12 @@ This file will be processed and will be distributed with Recalbox Releases.
 The text, located between the first `## Version XXX` and the second one, will appear
 as release notes for end user on a Recalbox upgrade.
 
+## Version 10 Alpha 22.2
+- Correction du scrolling de la helpbar
+- Augmentation de la limite texture pour palier au problème du move 5 par 5 (@Bounitos, à toi de tester!)
+- Raccourcis Retroarch (dont le HK+Start!) à nouveau disponibles sur PPSSPP, à vos tests!
+- Correction du scrape tamagoshi
+
 ## Version 10 Alpha 22
 - Correction de la popup de scraping en fond aprés un rescan des roms (again!)
 - Correction des sous-répertoire de `media` detecté comme une modification de repertoire roms
