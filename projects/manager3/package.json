@@ -33,7 +33,6 @@
   },
   "devDependencies": {
     "@quasar/app-vite": "^2.2.0",
-    "@quasar/app-webpack": "^3.15.1",
     "@quasar/quasar-app-extension-testing": "^2.2.0",
     "@quasar/quasar-app-extension-testing-unit-jest": "^3.0.3",
     "@types/jest": "^29.5.14",
