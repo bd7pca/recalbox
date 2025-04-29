@@ -9,162 +9,133 @@ def getGenerator(emulator):
 
     # We use a if...elif...else structure in order to instantiate the strict minimum required for an emulator
     # and minimize static imports that are very time consuming, specially on low-end boards
-    if emulator == "libretro":
-        module = __import__("configgen.generators.libretro.libretroGenerator", fromlist=["LibretroGenerator"])
-        generatorClass = getattr(module, "LibretroGenerator")
-        return generatorClass()
-    elif emulator == "mupen64plus":
-        module = __import__("configgen.generators.mupen.mupenGenerator", fromlist=["MupenGenerator"])
-        generatorClass = getattr(module, "MupenGenerator")
-        return generatorClass()
-    elif emulator == "reicast":
-        module = __import__("configgen.generators.reicast.reicastGenerator", fromlist=["ReicastGenerator"])
-        generatorClass = getattr(module, "ReicastGenerator")
-        return generatorClass()
-    elif emulator == "dolphin":
-        module = __import__("configgen.generators.dolphin.dolphinGenerator", fromlist=["DolphinGenerator"])
-        generatorClass = getattr(module, "DolphinGenerator")
-        return generatorClass()
-    elif emulator == "dolphin-qt":
-        module = __import__("configgen.generators.dolphin.dolphinGenerator", fromlist=["DolphinGenerator"])
-        generatorClass = getattr(module, "DolphinGenerator")
-        return generatorClass()
-    elif emulator == "ppsspp":
-        module = __import__("configgen.generators.ppsspp.ppssppGenerator", fromlist=["PPSSPPGenerator"])
-        generatorClass = getattr(module, "PPSSPPGenerator")
-        return generatorClass()
+    if emulator == "advancemame":
+        module = __import__("configgen.generators.advancemame.advMameGenerator", fromlist=["AdvMameGenerator"])
+        generatorClass = getattr(module, "AdvMameGenerator")
     elif emulator == "amiberry":
         module = __import__("configgen.generators.amiberry.amiberryGenerator", fromlist=["AmiberryGenerator"])
         generatorClass = getattr(module, "AmiberryGenerator")
-        return generatorClass()
+    elif emulator == "beebem":
+        module = __import__("configgen.generators.beebem.beebemGenerator", fromlist=["BeebemGenerator"])
+        generatorClass = getattr(module, "BeebemGenerator")
+    elif emulator == "corsixth":
+        module = __import__("configgen.generators.corsixth.corsixthGenerator", fromlist=["CorsixTHGenerator"])
+        generatorClass = getattr(module, "CorsixTHGenerator")
     elif emulator == "daphne":
         module = __import__("configgen.generators.daphne.daphneGenerator", fromlist=["DaphneGenerator"])
         generatorClass = getattr(module, "DaphneGenerator")
-        return generatorClass()
-    elif emulator == "scummvm":
-        module = __import__("configgen.generators.scummvm.scummvmGenerator", fromlist=["ScummVMGenerator"])
-        generatorClass = getattr(module, "ScummVMGenerator")
-        return generatorClass()
+    elif emulator == "dolphin":
+        module = __import__("configgen.generators.dolphin.dolphinGenerator", fromlist=["DolphinGenerator"])
+        generatorClass = getattr(module, "DolphinGenerator")
+    elif emulator == "dolphin-gui":
+        module = __import__("configgen.generators.dolphin.dolphinGenerator", fromlist=["DolphinGenerator"])
+        generatorClass = getattr(module, "DolphinGenerator")
     elif emulator == "dosbox":
         module = __import__("configgen.generators.dosbox.dosboxGenerator", fromlist=["DosBoxGenerator"])
         generatorClass = getattr(module, "DosBoxGenerator")
-        return generatorClass()
-    elif emulator == "advancemame":
-        module = __import__("configgen.generators.advancemame.advMameGenerator", fromlist=["AdvMameGenerator"])
-        generatorClass = getattr(module, "AdvMameGenerator")
-        return generatorClass()
-    elif emulator == "simcoupe":
-        module = __import__("configgen.generators.simcoupe.simcoupeGenerator", fromlist=["SimCoupeGenerator"])
-        generatorClass = getattr(module, "SimCoupeGenerator")
-        return generatorClass()
+    elif emulator == "duckstation":
+        module = __import__("configgen.generators.duckstation.duckstationGenerator", fromlist=["DuckstationGenerator"])
+        generatorClass = getattr(module, "DuckstationGenerator")
+    elif emulator == "fba2x":
+        module = __import__("configgen.generators.fba2x.fba2xGenerator", fromlist=["Fba2xGenerator"])
+        generatorClass = getattr(module, "Fba2xGenerator")
+    elif emulator == "frotz":
+        module = __import__("configgen.generators.frotz.frotzGenerator", fromlist=["FrotzGenerator"])
+        generatorClass = getattr(module, "FrotzGenerator")
     elif emulator == "gsplus":
         module = __import__("configgen.generators.gsplus.gsplusGenerator", fromlist=["GSplusGenerator"])
         generatorClass = getattr(module, "GSplusGenerator")
-        return generatorClass()
-    elif emulator == "oricutron":
-        module = __import__("configgen.generators.oricutron.oricutronGenerator", fromlist=["OricutronGenerator"])
-        generatorClass = getattr(module, "OricutronGenerator")
-        return generatorClass()
+    elif emulator == "hatari":
+        module = __import__("configgen.generators.hatari.hatariGenerator", fromlist=["HatariGenerator"])
+        generatorClass = getattr(module, "HatariGenerator")
+    elif emulator == "julius":
+        module = __import__("configgen.generators.julius.juliusGenerator", fromlist=["JuliusGenerator"])
+        generatorClass = getattr(module, "JuliusGenerator")
+    elif emulator == "kodi":
+        module = __import__("configgen.generators.kodi.kodiGenerator", fromlist=["KodiGenerator"])
+        generatorClass = getattr(module, "KodiGenerator")
+    elif emulator == "libretro":
+        module = __import__("configgen.generators.libretro.libretroGenerator", fromlist=["LibretroGenerator"])
+        generatorClass = getattr(module, "LibretroGenerator")
     elif emulator == "linapple":
         if lineAppleGeneratorOverride is not None:
             return lineAppleGeneratorOverride
         module = __import__("configgen.generators.linapple.linappleGenerator", fromlist=["LinappleGenerator"])
         generatorClass = getattr(module, "LinappleGenerator")
-        import os
-        return generatorClass(os.path.join(recalboxFiles.HOME_INIT, '.linapple'),
-                              os.path.join(recalboxFiles.HOME     , '.linapple'))
-    elif emulator == "kodi":
-        module = __import__("configgen.generators.kodi.kodiGenerator", fromlist=["KodiGenerator"])
-        generatorClass = getattr(module, "KodiGenerator")
-        return generatorClass()
-    elif emulator == "fba2x":
-        module = __import__("configgen.generators.fba2x.fba2xGenerator", fromlist=["Fba2xGenerator"])
-        generatorClass = getattr(module, "Fba2xGenerator")
-        return generatorClass()
     elif emulator == "moonlight":
         module = __import__("configgen.generators.moonlight.moonlightGenerator", fromlist=["MoonlightGenerator"])
         generatorClass = getattr(module, "MoonlightGenerator")
-        return generatorClass()
-    elif emulator == "vice":
-        module = __import__("configgen.generators.vice.viceGenerator", fromlist=["ViceGenerator"])
-        generatorClass = getattr(module, "ViceGenerator")
-        return generatorClass()
-    elif emulator == "pcsx_rearmed":
-        module = __import__("configgen.generators.pcsx.pcsxGenerator", fromlist=["PcsxGenerator"])
-        generatorClass = getattr(module, "PcsxGenerator")
-        return generatorClass()
+    elif emulator == "mupen64plus":
+        module = __import__("configgen.generators.mupen.mupenGenerator", fromlist=["MupenGenerator"])
+        generatorClass = getattr(module, "MupenGenerator")
     elif emulator == "openbor":
         module = __import__("configgen.generators.openbor.openborGenerator", fromlist=["OpenborGenerator"])
         generatorClass = getattr(module, "OpenborGenerator")
-        return generatorClass()
-    elif emulator == "sdlpop":
-        module = __import__("configgen.generators.sdlpop.sdlpopGenerator", fromlist=["SdlpopGenerator"])
-        generatorClass = getattr(module, "SdlpopGenerator")
-        return generatorClass()
-    elif emulator == "solarus":
-        module = __import__("configgen.generators.solarus.solarusGenerator", fromlist=["SolarusGenerator"])
-        generatorClass = getattr(module, "SolarusGenerator")
-        return generatorClass()
-    elif emulator == "pisnes":
-        module = __import__("configgen.generators.pisnes.pisnesGenerator", fromlist=["PisnesGenerator"])
-        generatorClass = getattr(module, "PisnesGenerator")
-        return generatorClass()
-    elif emulator == "supermodel":
-        module = __import__("configgen.generators.supermodel.supermodelGenerator", fromlist=["SupermodelGenerator"])
-        generatorClass = getattr(module, "SupermodelGenerator")
-        return generatorClass()
-    elif emulator == "xroar":
-        module = __import__("configgen.generators.xroar.xroarGenerator", fromlist=["XroarGenerator"])
-        generatorClass = getattr(module, "XroarGenerator")
-        return generatorClass()
-    elif emulator == "ti99sim":
-        module = __import__("configgen.generators.ti99sim.ti99Generator", fromlist=["TI99Generator"])
-        generatorClass = getattr(module, "TI99Generator")
-        return generatorClass()
-    elif emulator == "hatari":
-        module = __import__("configgen.generators.hatari.hatariGenerator", fromlist=["HatariGenerator"])
-        generatorClass = getattr(module, "HatariGenerator")
-        return generatorClass()
-    elif emulator == "duckstation":
-        module = __import__("configgen.generators.duckstation.duckstationGenerator", fromlist=["DuckstationGenerator"])
-        generatorClass = getattr(module, "DuckstationGenerator")
-        return generatorClass()
-    elif emulator == "beebem":
-        module = __import__("configgen.generators.beebem.beebemGenerator", fromlist=["BeebemGenerator"])
-        generatorClass = getattr(module, "BeebemGenerator")
-        return generatorClass()
-    elif emulator == "pcsx2":
-        module = __import__("configgen.generators.pcsx2.pcsx2Generator", fromlist=["Pcsx2Generator"])
-        generatorClass = getattr(module, "Pcsx2Generator")
-        return generatorClass()
-    elif emulator == "frotz":
-        module = __import__("configgen.generators.frotz.frotzGenerator", fromlist=["FrotzGenerator"])
-        generatorClass = getattr(module, "FrotzGenerator")
-        return generatorClass()
-    elif emulator == "corsixth":
-        module = __import__("configgen.generators.corsixth.corsixthGenerator", fromlist=["CorsixTHGenerator"])
-        generatorClass = getattr(module, "CorsixTHGenerator")
-        return generatorClass()
-    elif emulator == "julius":
-        module = __import__("configgen.generators.julius.juliusGenerator", fromlist=["JuliusGenerator"])
-        generatorClass = getattr(module, "JuliusGenerator")
-        return generatorClass()
     elif emulator == "openlara":
         module = __import__("configgen.generators.openlara.openlaraGenerator", fromlist=["OpenlaraGenerator"])
         generatorClass = getattr(module, "OpenlaraGenerator")
-        return generatorClass()
+    elif emulator == "oricutron":
+        module = __import__("configgen.generators.oricutron.oricutronGenerator", fromlist=["OricutronGenerator"])
+        generatorClass = getattr(module, "OricutronGenerator")
+    elif emulator == "pcsx_rearmed":
+        module = __import__("configgen.generators.pcsx.pcsxGenerator", fromlist=["PcsxGenerator"])
+        generatorClass = getattr(module, "PcsxGenerator")
+    elif emulator == "pcsx2":
+        module = __import__("configgen.generators.pcsx2.pcsx2Generator", fromlist=["Pcsx2Generator"])
+        generatorClass = getattr(module, "Pcsx2Generator")
+    elif emulator == "pisnes":
+        module = __import__("configgen.generators.pisnes.pisnesGenerator", fromlist=["PisnesGenerator"])
+        generatorClass = getattr(module, "PisnesGenerator")
+    elif emulator == "ppsspp":
+        module = __import__("configgen.generators.ppsspp.ppssppGenerator", fromlist=["PPSSPPGenerator"])
+        generatorClass = getattr(module, "PPSSPPGenerator")
+    elif emulator == "rb5000":
+        module = __import__("configgen.generators.rb5000.rb5000Generator", fromlist=["RB5000Generator"])
+        generatorClass = getattr(module, "RB5000Generator")
+    elif emulator == "reicast":
+        module = __import__("configgen.generators.reicast.reicastGenerator", fromlist=["ReicastGenerator"])
+        generatorClass = getattr(module, "ReicastGenerator")
+    elif emulator == "scummvm":
+        module = __import__("configgen.generators.scummvm.scummvmGenerator", fromlist=["ScummVMGenerator"])
+        generatorClass = getattr(module, "ScummVMGenerator")
+    elif emulator == "sdlpop":
+        module = __import__("configgen.generators.sdlpop.sdlpopGenerator", fromlist=["SdlpopGenerator"])
+        generatorClass = getattr(module, "SdlpopGenerator")
+    elif emulator == "simcoupe":
+        module = __import__("configgen.generators.simcoupe.simcoupeGenerator", fromlist=["SimCoupeGenerator"])
+        generatorClass = getattr(module, "SimCoupeGenerator")
+    elif emulator == "solarus":
+        module = __import__("configgen.generators.solarus.solarusGenerator", fromlist=["SolarusGenerator"])
+        generatorClass = getattr(module, "SolarusGenerator")
+    elif emulator == "supermodel":
+        module = __import__("configgen.generators.supermodel.supermodelGenerator", fromlist=["SupermodelGenerator"])
+        generatorClass = getattr(module, "SupermodelGenerator")
+    elif emulator == "ti99sim":
+        module = __import__("configgen.generators.ti99sim.ti99Generator", fromlist=["TI99Generator"])
+        generatorClass = getattr(module, "TI99Generator")
+    elif emulator == "vice":
+        module = __import__("configgen.generators.vice.viceGenerator", fromlist=["ViceGenerator"])
+        generatorClass = getattr(module, "ViceGenerator")
     elif emulator == "vvvvvv":
         module = __import__("configgen.generators.vvvvvv.vvvvvvGenerator", fromlist=["VvvvvvGenerator"])
         generatorClass = getattr(module, "VvvvvvGenerator")
-        return generatorClass()
+    elif emulator == "xroar":
+        module = __import__("configgen.generators.xroar.xroarGenerator", fromlist=["XroarGenerator"])
+        generatorClass = getattr(module, "XroarGenerator")
     elif emulator == "xemu":
         module = __import__("configgen.generators.xemu.xemuGenerator", fromlist=["XemuGenerator"])
         generatorClass = getattr(module, "XemuGenerator")
-        return generatorClass()
     else:
         print("Missing generator for {}".format(emulator))
         raise ValueError
         pass
+
+    if emulator == "linapple":
+        import os
+        return generatorClass(os.path.join(recalboxFiles.HOME_INIT, '.linapple'),
+                              os.path.join(recalboxFiles.HOME, '.linapple'))
+    else:
+        return generatorClass()
 
 
 # List emulators with their cores rest mupen64, scummvm
