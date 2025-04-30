@@ -280,7 +280,7 @@ class LibretroGenerator(Generator):
             "parallel_n64":
                 [
                     {"parallel-n64-parallel-rdp-upscaling": '"4x"', "parallel-n64-screensize": '"1440x1080"'},
-                    {"parallel-n64-parallel-rdp-upscaling": '"1x"', "parallel-n64-screensize": '"320x240"' },
+                    {"parallel-n64-parallel-rdp-upscaling": '"2x"', "parallel-n64-screensize": '"640x480"' },
                 ]
         }
 
