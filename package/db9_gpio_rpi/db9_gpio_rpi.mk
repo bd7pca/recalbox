@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-DB9_GPIO_RPI_VERSION = v1.3.1
+DB9_GPIO_RPI_VERSION = v1.3.2
 DB9_GPIO_RPI_SITE = https://gitlab.com/recalbox/db9_gpio_rpi.git
 DB9_GPIO_RPI_LICENSE = COPYRIGHT
 
