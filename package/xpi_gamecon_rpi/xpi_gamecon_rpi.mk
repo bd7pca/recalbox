@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-XPI_GAMECON_RPI_VERSION = v1.0
+XPI_GAMECON_RPI_VERSION = v1.2
 XPI_GAMECON_RPI_SITE = https://gitlab.com/recalbox/packages/hardware/xpi_gamecon_rpi.git
 XPI_GAMECON_RPI_SITE_METHOD = git
 XPI_GAMECON_RPI_DEPENDENCIES = linux
