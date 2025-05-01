@@ -1145,15 +1145,13 @@ static int dpidac_probe(struct platform_device *pdev) {
   return 0;
 }
 
-static int dpidac_remove(struct platform_device *pdev) {
+static void dpidac_remove(struct platform_device *pdev) {
   if (config.config_thread != NULL && kthread_stop(config.config_thread)) {
     printk("[RECALBOXRGBDUAL]: can't stop config thread");
   }
 
   struct dpidac *vga = platform_get_drvdata(pdev);
   drm_bridge_remove(&vga->bridge);
-
-  return 0;
 }
 
 static const struct of_device_id dpidac_match[] = {
