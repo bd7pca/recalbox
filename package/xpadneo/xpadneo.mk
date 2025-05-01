@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-XPADNEO_VERSION = 9b3b6968304d75faca00d1cead63f89e8895195f
+XPADNEO_VERSION = cd256807c5f916735ae18749c43d5b0bd73240fa
 XPADNEO_SITE = https://github.com/atar-axis/xpadneo
 XPADNEO_SITE_METHOD = git
 XPADNEO_LICENSE = GPL-3.0
