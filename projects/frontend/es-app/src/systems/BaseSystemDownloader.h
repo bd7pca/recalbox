@@ -5,6 +5,7 @@
 
 #include <guis/IGuiDownloaderUpdater.h>
 #include "utils/os/system/Thread.h"
+#include "views/ViewController.h"
 
 class BaseSystemDownloader : private Thread
                            , ISyncMessageReceiver<void>
@@ -36,8 +37,8 @@ class BaseSystemDownloader : private Thread
     void StartDownload(const char* name)
     {
       // start the thread if not aleady done
-      Thread::Start(name);
       mSystem.PauseFileWatcher();
+      Thread::Start(name);
     };
 
     /*!
@@ -81,5 +82,6 @@ class BaseSystemDownloader : private Thread
     {
       Completed(mStopAsap);
       mSystem.ResumeFileWatcher();
+      ViewController::Instance().ForceGamelistRefresh(mSystem);
     }
 };
