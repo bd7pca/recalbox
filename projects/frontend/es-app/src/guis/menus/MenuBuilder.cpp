@@ -831,7 +831,7 @@ void MenuBuilder::AddItem(const InheritableContext& context, const ItemDefinitio
     {
       // From a menu w/ global system context, add only once system
       if (context.HasSystem())
-        AddAction(context, item, true, defaultGrayed, false);
+        AddAction(context, item, true, !context.System()->Descriptor().HasDownloader(), false);
       // Otherwise, add every single system with a downloader
       else
         for(SystemData* system : mProvider.SystemManager().AllSystems())
