@@ -45,10 +45,10 @@ float GuiInfoPopupSeamlessScraper::AddComponents(WindowManager& window, Componen
   mImage       = std::make_shared<ImageComponent>(window);
   mNoImage     = std::make_shared<ImageComponent>(window);
 
-  grid.setEntry(mIcon       , Vector2i(0, 0), false, false);
-  grid.setEntry(mText       , Vector2i(1, 0), false, false);
-  grid.setEntry(mImage      , Vector2i(2, 0), false, false);
-  grid.setEntry(mNoImage    , Vector2i(2, 0), false, false);
+  grid.setEntry(mIcon       , Vector2i(0, 0), false, true);
+  grid.setEntry(mText       , Vector2i(1, 0), false, true);
+  grid.setEntry(mImage      , Vector2i(2, 0), false, true);
+  grid.setEntry(mNoImage    , Vector2i(2, 0), false, true);
 
   mText->setSize(maxWidth - mIcon->getSize().y(), 0);
   float msgHeight = Math::min(maxHeight, Math::max(mText->getSize().y(), mIcon->getSize().y()));
