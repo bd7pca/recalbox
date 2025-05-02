@@ -1821,7 +1821,7 @@ bool SystemManager::UpdateSystemsOnSingleGameChanges(FileData* target, MetadataT
     {
       // Game already in this system?
       bool isAlreadyIn = system->MasterRoot().LookupGame(target);
-      bool shouldBeIn = system->ShouldBelongToMe(target);
+      bool shouldBeIn = system->ShouldBelongToMe(target) && !target->Metadata().Hidden();
       // Process only changed states & ignore equal states
       if (isAlreadyIn && !shouldBeIn) // Must remove
       {
@@ -1850,6 +1850,14 @@ bool SystemManager::UpdateSystemsOnSingleGameChanges(FileData* target, MetadataT
         else { addedSystems.Add(system); LogSystemAdded(system); }
         result = true;
       }
+    }
+    // Special case of hidden metadata
+    else if ((changes & MetadataType::Hidden) != 0 && &target->System() == system)
+    {
+      // In what list must we add the system?
+      if (system->HasGame()) modifiedSystems.Add(system);
+      else { removedSystems.Add(system); LogSystemRemoved(system); }
+      result = true;
     }
 
   return result;
