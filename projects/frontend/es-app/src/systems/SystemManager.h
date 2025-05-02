@@ -507,7 +507,7 @@ class SystemManager : private INoCopy // No copy allowed
      */
 
     static void LogSystemAdded(SystemData* system) { LOG(LogInfo) << "[SystemManager] System " << system->FullName() << " becomes visible."; }
-    static void LogSystemRemoved(SystemData* system) { LOG(LogInfo) << "[SystemManager] System " << system->FullName() << " becomes INvisible."; }
+    static void LogSystemRemoved(SystemData* system) { LOG(LogInfo) << "[SystemManager] System " << system->FullName() << " becomes Invisible."; }
     static void LogSystemGameAdded(SystemData* system, FileData* game) { LOG(LogWarning) << "[SystemManager] Metadata changed. Add " << game->Name() << " into " << system->FullName(); }
     static void LogSystemGameRemoved(SystemData* system, FileData* game) { LOG(LogWarning) << "[SystemManager] Metadata changed. Remove " << game->Name() << " from " << system->FullName(); }
 
