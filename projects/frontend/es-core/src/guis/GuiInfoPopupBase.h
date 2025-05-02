@@ -76,8 +76,8 @@ class GuiInfoPopupBase : public Gui
       {
         case State::FadeIn:
         case State::Running: mDuration = -1; break;
-        case State::FadeOut: mState = State::FadeIn; mFadeTimeAccumulator = sFadeTime - mFadeTimeAccumulator; break;
-        case State::Stopped: mState = State::FadeIn; mFadeTimeAccumulator = 0; break;
+        case State::FadeOut: mState = State::FadeIn; mFadeTimeAccumulator = sFadeTime - mFadeTimeAccumulator; mDuration = -1; break;
+        case State::Stopped: mState = State::FadeIn; mFadeTimeAccumulator = 0; mDuration = -1; break;
       }
     }
 
