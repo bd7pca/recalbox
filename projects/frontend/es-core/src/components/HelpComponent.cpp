@@ -78,7 +78,7 @@ void HelpComponent::Refresh(const Help& newHelpItems, bool force)
   mHelp = newHelpItems;
 	if(!RecalboxConf::Instance().GetShowHelp() || mHelp.Empty()) return;
 
-  const float height = mFont->getLetterHeight() * 1.25f;
+  const float height = Math::round(mFont->getLetterHeight() * 1.25f);
   mHeight = (int)height;
   mTotalWidth = 0;
 
@@ -148,14 +148,14 @@ void HelpComponent::Render(const Transform4x4f& parentTrans)
         if (int hk = (int)HelpType::HotkeyCombo; i >= hk && mIcons[hk])
         {
           std::shared_ptr<TextureResource>& texture = mIcons[(int)HelpType::HotkeyCombo];
-          int w = (int)(texture->realWidth() * height / texture->realHeight());
+          int w = Math::roundi(texture->realWidth() * height / texture->realHeight());
           Renderer::DrawTexture(*texture, offset, 0, w, mHeight, true, mIconColor);
           offset += w;
         }
         if (mIcons[i])
         {
           std::shared_ptr<TextureResource>& texture = mIcons[i];
-          int w = (int)(texture->realWidth() * height / texture->realHeight());
+          int w = Math::roundi(texture->realWidth() * height / texture->realHeight());
           Renderer::DrawTexture(*texture, offset, 0, w, mHeight, true, mIconColor);
           offset += w;
         }
