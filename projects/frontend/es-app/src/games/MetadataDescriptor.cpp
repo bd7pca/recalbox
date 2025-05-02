@@ -394,7 +394,7 @@ void MetadataDescriptor::Merge(const MetadataDescriptor& sourceMetadata)
     const MetadataFieldDescriptor& field = fields[count];
 
     // Get/Set if current field is the default value
-    if ((this->*field.IsDefaultValueMethod())())
+    if (!(this->*field.IsDefaultValueMethod())())
     {
       (this->*field.SetValueMethod())((sourceMetadata.*field.GetValueMethod())());
       // A field has been copied. Set the dirty flag
