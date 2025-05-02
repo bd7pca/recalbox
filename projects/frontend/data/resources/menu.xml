@@ -361,7 +361,7 @@
 		</menu>
     	<item id="CheckBios" icon="Bios" caption="BIOS CHECKING" caption2="CHECK" if="!menu.bartop" help="Scan and check all your BIOS files and report everything in a comprehensive way." />
     	<menu id="Download" icon="Download" caption="DOWNLOAD CONTENTS" if="!menu.bartop" help="Download various free games and free contents!">
-			<item id="DownloadGamePack" caption="Download games for {SYSTEM.NAME}" caption2="DOWNLOAD" help="Download a pack of free games, game demos and homebrew for {SYSTEM.NAME}" />
+			<item id="DownloadGamePack" caption="Download games for {SYSTEM.NAME}" caption2="DOWNLOAD" help="Download a pack of free games, game demos and homebrew for {SYSTEM.NAME}" grayedHelp="No content available yet for {SYSTEM.NAME}!" />
     	</menu>
     	<item id="ShowLicense" icon="License" caption="OPEN-SOURCE LICENSE" caption2="SHOW" help="Shows the Recalbox license." />
 		<!--
