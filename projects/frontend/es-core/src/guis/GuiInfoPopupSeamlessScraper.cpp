@@ -40,7 +40,7 @@ float GuiInfoPopupSeamlessScraper::AddComponents(WindowManager& window, Componen
     FONT_SIZE_TEXT = menuTheme.Text().font->getSize();
   }
 
-  mText        = std::make_shared<TextComponent>(window, "Starting background scraper...", Font::get((int)FONT_SIZE_TEXT), menuTheme.Text().color, TextAlignment::Top);
+  mText        = std::make_shared<TextComponent>(window, String("Starting background scraper...").Append(String::CRLF).Append(String::CRLF), Font::get((int)FONT_SIZE_TEXT), menuTheme.Text().color, TextAlignment::Top);
   mIcon        = std::make_shared<TextComponent>(window, iconText, Font::get((int)FONT_SIZE_ICON), menuTheme.Text().color, TextAlignment::Left);
   mImage       = std::make_shared<ImageComponent>(window);
   mNoImage     = std::make_shared<ImageComponent>(window);
@@ -57,8 +57,6 @@ float GuiInfoPopupSeamlessScraper::AddComponents(WindowManager& window, Componen
   mImage->setResize(0.f, msgHeight * 0.9f);
   mNoImage->setResize(0.f, msgHeight * 0.9f);
   mNoImage->setImage(Path(":/no_image.png"));
-
-  mText->setText("Scraper starting...");
 
   return msgHeight * 1.16f;
 }
@@ -94,7 +92,8 @@ void GuiInfoPopupSeamlessScraper::SetScrapeEnd()
 {
   if (Initialized())
   {
-    String msg("Scraping completed!\n\n");
+    String msg("Scraping completed!");
+    msg.Append(String::CRLF).Append(String::CRLF);
     mText->setVerticalAlignment(TextAlignment::Top);
     mText->setSize(Grid().getColWidth(1), Grid().getRowHeight(0));
     mText->setText(msg);
