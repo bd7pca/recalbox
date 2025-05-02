@@ -30,6 +30,9 @@ SystemManager::RomSources SystemManager::GetRomSource(const SystemDescriptor& sy
     {
       // Share roms
       root = Path(String(systemDescriptor.RomPath().ToString()).Replace(rootTag, sShareRomRoot));
+      // If port are not RO, ensure the Writable folder exists so that copying or downloading content is possible
+      if (systemDescriptor.IsPort()) (void)root.CreatePath();
+
       if (root.Exists()) roots[root.ToString()] = false;
       // External mount points
       for(const Path& externalRoms : mMountPoints)
@@ -548,11 +551,12 @@ void SystemManager::PopulatePortsSystem(SystemData* systemPorts)
     List ports;
     FileData::StringMap doppelganger;
     for (SystemData* system : mAllSystems)
-      if (system->Descriptor().IsPort() && system->HasGame())
-      {
-        ports.Add(system);
-        system->BuildDoppelgangerMap(doppelganger, false);
-      }
+      if (system->Descriptor().IsPort())
+        if (system->HasGame())
+        {
+          ports.Add(system);
+          system->BuildDoppelgangerMap(doppelganger, false);
+        }
     // Not empty?
     if (!ports.Empty())
     {
