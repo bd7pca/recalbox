@@ -834,6 +834,12 @@ class SystemManager : private INoCopy // No copy allowed
     SystemData& GetOrCreateSystem(const SystemDescriptor& descriptor);
 
     /*!
+     * @brief Regenerate ports system by cleaning up the whole system before
+     * reinseterting all port systems
+     */
+    void RegeneratePortsSystem();
+
+    /*!
      * @brief Called when something moved, either in games metadata or in gamelist (game removed)
      * This method update internal systems and provide the caller with a liste of added or removed systems
      * @param target Game whose metadata have been modified or game deleted. May be nullptr is more than one game changed
