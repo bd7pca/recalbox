@@ -535,7 +535,7 @@ void SystemManager::RegeneratePortsSystem()
     if (system->VirtualType() == VirtualSystemType::Ports)
     {
       // Delete all games from the system
-      FileData::List games = system->MasterRoot().GetAllItems(false, FileData::Filter::None);
+      FileData::List games = system->MasterRoot().GetAllItemsRecursively(false, FileData::Filter::None);
       for(FileData* game : games)
         RootFolderData::DeleteChild(game);
       // Recreate inner games

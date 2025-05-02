@@ -33,7 +33,8 @@ void GenericDownloader::DownloadAndInstall()
       output = root->RomPath();
       targetRoot = root;
     }
-  if (output.IsEmpty()) { mSender.Send(GenericDownloadingGameState::WriteOnlyShare); return; }
+  // Check folder existence
+  if (targetRoot == nullptr) { mSender.Send(GenericDownloadingGameState::WriteOnlyShare); return; }
 
   // Get destination filename
   Path destination("/recalbox/share/system/download.tmp");
