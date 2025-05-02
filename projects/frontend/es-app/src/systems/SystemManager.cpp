@@ -525,6 +525,21 @@ void SystemManager::PopulateFavoriteSystem(SystemData* system)
       }
 }
 
+void SystemManager::RegeneratePortsSystem()
+{
+  // Lookup system
+  for(SystemData* system : mAllSystems)
+    if (system->VirtualType() == VirtualSystemType::Ports)
+    {
+      // Delete all games from the system
+      FileData::List games = system->MasterRoot().GetAllItems(false, FileData::Filter::None);
+      for(FileData* game : games)
+        RootFolderData::DeleteChild(game);
+      // Recreate inner games
+      PopulatePortsSystem(system);
+    }
+}
+
 void SystemManager::PopulatePortsSystem(SystemData* systemPorts)
 {
   if (systemPorts->MustBeShown())

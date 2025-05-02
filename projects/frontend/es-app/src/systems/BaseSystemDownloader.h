@@ -82,6 +82,8 @@ class BaseSystemDownloader : private Thread
     {
       Completed(mStopAsap);
       mSystem.ResumeFileWatcher();
+      if (mSystem.VirtualType() == VirtualSystemType::Ports)
+        mSystem.Manager().RegeneratePortsSystem();
       ViewController::Instance().ForceGamelistRefresh(mSystem);
     }
 };
