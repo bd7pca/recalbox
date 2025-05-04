@@ -4,13 +4,11 @@ This file will be processed and will be distributed with Recalbox Releases.
 The text, located between the first `## Version XXX` and the second one, will appear
 as release notes for end user on a Recalbox upgrade.
 
-## Version 10-alpha-23
-- Correction de sicones tronqués d'un pixel dans la helpbar
-- Mise à jour immediat des gamelists après un téléchargement de contenu
-- Correction du menu de téléchargement de contenu visible dans les systèmes ou il n'y a pas de contenu téléchargeable
-- Correction des derniers problèmes avec la popup de scraper après MAJ des listes
-- Correction du menu "cacher" dans les option des jeux
-- Correction du rafraichissement des ports après téléchargement de contenus relarif aux ports (VVVVVV, Theme Hospital, ...)
+## Version 10-alpha-23.1
+- Fix Solarus controls
+- Fix listings in webmanager
+- Fix dark mode in confirmation popups in webmanager
+- Fix subtitles for ScummVM cores/emulators
 
 ## Version 10
 
