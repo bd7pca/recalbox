@@ -1,6 +1,7 @@
 import { i18n } from 'boot/i18n';
 import { copyToClipboard, Notify } from 'quasar';
 import { SimpleStringListObject, StringListObject } from 'stores/types/misc';
+import { t } from 'src/boot/i18n';
 
 export const useTools = () => {
   const copy = (content: string) => {
@@ -20,7 +21,7 @@ export const useTools = () => {
       });
   };
 
-  const allowedStringListToSelectOptions = (stringListObject: SimpleStringListObject) => stringListObject.allowedStringList.map(
+  const allowedStringListToSelectOptions = (stringListObject: SimpleStringListObject) => stringListObject.allowedStringList.sort().map(
     (value) => (
       {
         value,
@@ -28,6 +29,16 @@ export const useTools = () => {
       }
     ),
   );
+
+  const translatedAllowedStringListToSelectOptions = (
+    translationKey: string,
+    stringListObject: SimpleStringListObject,
+  ) => stringListObject.allowedStringList.sort()
+    .filter((value) => value.trim() !== '')
+    .map((value) => ({
+      value,
+      label: t(`${translationKey}.${value.replace(/\u00a0/g, '')}`),
+    }));
 
   const displayableStringListToSelectOptions = (stringListObject: StringListObject) => stringListObject.allowedStringList.map(
     (value, index) => (
@@ -42,5 +53,6 @@ export const useTools = () => {
     copy,
     displayableStringListToSelectOptions,
     allowedStringListToSelectOptions,
+    translatedAllowedStringListToSelectOptions,
   };
 };

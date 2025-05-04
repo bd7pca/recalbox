@@ -51,6 +51,6 @@ export const useKodiStore = defineStore('kodi', {
 
   getters: {
     videoModeOptions: (state) => displayableStringListToSelectOptions(state._kodiOptions.videomode),
-    waitModeOptions: (state) => allowedStringListToSelectOptions(state._kodiOptions['network.waitmode']),
+    waitModeOptions: (state) => state._kodiOptions['network.waitmode'],
   },
 });

@@ -161,7 +161,7 @@
             help
           >
             <template v-slot:help>
-              {{ $t('emulation.controllers.lircd.enabled.help') }}
+              {{ t('emulation.controllers.lircd.enabled.help') }}
             </template>
           </WrappedToggle>
         </template>
@@ -310,6 +310,7 @@ import FormFragmentContainer from 'components/ui-kit/FormFragmentContainer.vue';
 import WrappedSelect from 'components/ui-kit/WrappedSelect.vue';
 import WrappedTextInput from 'components/ui-kit/WrappedTextInput.vue';
 import WrappedToggle from 'components/ui-kit/WrappedToggle.vue';
+import { useTools } from 'composables/useTools';
 import { storeToRefs } from 'pinia';
 import { Boards, BOARDS, isBoard } from 'src/utils/constants';
 import { useControllersStore } from 'stores/emulation/controllers';
@@ -321,6 +322,7 @@ import { useI18n } from 'vue-i18n';
 import { computed } from 'vue';
 
 const { t } = useI18n({ useScope: 'global' });
+const { translatedAllowedStringListToSelectOptions } = useTools();
 
 const controllersStore = useControllersStore();
 controllersStore.fetch();
@@ -346,20 +348,20 @@ const isDB9Available = (arch: Boards) => BOARDS.includes(arch);
 const isGameconAvailable = (arch: Boards) => BOARDS.includes(arch);
 const isGPIOAvailable = (arch: Boards) => BOARDS.includes(arch);
 
-const translatedPadsOsdTypeOptions = computed(() => padsOsdTypeOptions.value.map((option) => ({
-  value: option,
-  label: t(`emulation.controllers.osd.type.options.${option}`),
-})));
+const translatedPadsOsdTypeOptions = computed(() => translatedAllowedStringListToSelectOptions(
+  'emulation.controllers.osd.type.options',
+  padsOsdTypeOptions.value,
+));
 
-const translatedInputdriverOptions = computed(() => inputdriverOptions.value.map((option) => ({
-  value: option,
-  label: t(`emulation.controllers.inputdriver.options.${option}`),
-})));
+const translatedInputdriverOptions = computed(() => translatedAllowedStringListToSelectOptions(
+  'emulation.controllers.inputdriver.options',
+  inputdriverOptions.value,
+));
 
-const translatedPs3driverOptions = computed(() => ps3driverOptions.value.map((option) => ({
-  value: option,
-  label: t(`emulation.controllers.ps3.driver.options.${option}`),
-})));
+const translatedPs3driverOptions = computed(() => translatedAllowedStringListToSelectOptions(
+  'emulation.controllers.ps3.driver.options',
+  ps3driverOptions.value,
+));
 </script>
 
 <style lang="sass" scoped>

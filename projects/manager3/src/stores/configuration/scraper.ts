@@ -77,13 +77,13 @@ export const useScraperStore = defineStore('scraper', {
   } as ScraperStoreState),
 
   getters: {
-    mediaOptions: (state) => allowedStringListToSelectOptions(state._scraperOptions['screenscraper.media']),
+    mediaOptions: (state) => state._scraperOptions['screenscraper.media'],
     languageOptions: (state) => displayableStringListToSelectOptions(state._scraperOptions['screenscraper.language']),
     regionOptions: (state) => displayableStringListToSelectOptions(state._scraperOptions['screenscraper.region']),
-    thumbnailOptions: (state) => allowedStringListToSelectOptions(state._scraperOptions['screenscraper.thumbnail']),
-    videoOptions: (state) => allowedStringListToSelectOptions(state._scraperOptions['screenscraper.video']),
-    getNameFromOptions: (state) => state._scraperOptions.getnamefrom.allowedStringList,
+    thumbnailOptions: (state) => state._scraperOptions['screenscraper.thumbnail'],
+    videoOptions: (state) => state._scraperOptions['screenscraper.video'],
+    getNameFromOptions: (state) => state._scraperOptions.getnamefrom,
     sourceOptions: (state) => displayableStringListToSelectOptions(state._scraperOptions.source),
-    regionPriorityOptions: (state) => allowedStringListToSelectOptions(state._scraperOptions['screenscraper.regionPriority']),
+    regionPriorityOptions: (state) => state._scraperOptions['screenscraper.regionPriority'],
   },
 });

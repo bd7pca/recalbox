@@ -20,7 +20,7 @@ import {
 import { Actions, EventResponse } from 'stores/common/monitoring.d';
 import { useTools } from 'composables/useTools';
 
-const { allowedStringListToSelectOptions } = useTools();
+const { allowedStringListToSelectOptions, displayableStringListToSelectOptions } = useTools();
 
 const api: string|undefined = apiUrl;
 
@@ -63,6 +63,7 @@ export const useEmulationstationStore = defineStore('emulationstation', {
       },
       'virtualarcade.manufacturers': {
         allowedStringList: [''],
+        displayableStringList: [''],
       },
       'pads.osd.type': {
         allowedStringList: [''],
@@ -221,20 +222,20 @@ export const useEmulationstationStore = defineStore('emulationstation', {
   } as EmulationStationStoreState),
 
   getters: {
-    menuOptions: (state) => allowedStringListToSelectOptions(state._emulationstationOptions.menu),
+    menuOptions: (state) => state._emulationstationOptions.menu,
     selectedsystemOptions: (state) => allowedStringListToSelectOptions(state._emulationstationOptions.selectedsystem),
     screensaverTimeOptions: (state) => state._emulationstationOptions['screensaver.time'],
-    screensaverTypeOptions: (state) => allowedStringListToSelectOptions(state._emulationstationOptions['screensaver.type']),
+    screensaverTypeOptions: (state) => state._emulationstationOptions['screensaver.type'],
     themeFolderOptions: (state) => allowedStringListToSelectOptions(state._emulationstationOptions['theme.folder']),
-    themeTransitionOptions: (state) => allowedStringListToSelectOptions(state._emulationstationOptions['theme.transition']),
-    themeRegionOptions: (state) => allowedStringListToSelectOptions(state._emulationstationOptions['theme.region']),
+    themeTransitionOptions: (state) => state._emulationstationOptions['theme.transition'],
+    themeRegionOptions: (state) => state._emulationstationOptions['theme.region'],
     brightnessOptions: (state) => state._emulationstationOptions.brightness,
     popupHelpOptions: (state) => state._emulationstationOptions['popoup.help'],
     popupMusicOptions: (state) => state._emulationstationOptions['popoup.music'],
     popupNetplayOptions: (state) => state._emulationstationOptions['popoup.netplay'],
-    systemsortingOptions: (state) => allowedStringListToSelectOptions(state._emulationstationOptions.systemsorting),
-    virtualArcadeManufacturersOptions: (state) => allowedStringListToSelectOptions(state._emulationstationOptions['virtualarcade.manufacturers']),
-    padsOsdTypeOptions: (state) => allowedStringListToSelectOptions(state._emulationstationOptions['pads.osd.type']),
+    systemSortingOptions: (state) => state._emulationstationOptions.systemsorting,
+    virtualArcadeManufacturersOptions: (state) => state._emulationstationOptions['virtualarcade.manufacturers'],
+    padsOsdTypeOptions: (state) => state._emulationstationOptions['pads.osd.type'],
   },
 
   actions: {

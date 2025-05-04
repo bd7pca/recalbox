@@ -4,9 +4,7 @@
 import { defineStore } from 'pinia';
 import { CONFIGURATION } from 'src/router/api.routes';
 import { TateConfigOptionsResponse, TateConfigResponse } from 'stores/configuration/tate.d';
-import { useTools } from 'composables/useTools';
 
-const { allowedStringListToSelectOptions } = useTools();
 
 export interface TateStoreState {
   _baseUrl: string;
@@ -30,6 +28,6 @@ export const useTateStore = defineStore('tate', {
   } as TateStoreState),
 
   getters: {
-    gameRotationOptions: (state) => allowedStringListToSelectOptions(state._tateOptions.gamerotation),
+    gameRotationOptions: (state) => state._tateOptions.gamerotation,
   },
 });

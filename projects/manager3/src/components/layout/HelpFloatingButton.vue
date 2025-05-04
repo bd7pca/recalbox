@@ -117,7 +117,6 @@ onClickOutside(menu, () => {
 const openResetFactoryConfirm = () => {
   $q.dialog({
     class: 'delete-dialog-card',
-    dark: true,
     message: t('general.server.resetFactory.confirmation'),
     cancel: true,
     persistent: true,

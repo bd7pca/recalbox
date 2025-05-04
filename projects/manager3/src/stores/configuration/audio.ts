@@ -48,6 +48,6 @@ export const useAudioStore = defineStore('audio', {
     deviceOptions: (state) => displayableStringListToSelectOptions(state._audioOptions.device),
     volumeOptions: (state) => state._audioOptions.volume,
     musicVolumeOptions: (state) => state._audioOptions['music.volume'],
-    modeOptions: (state) => allowedStringListToSelectOptions(state._audioOptions.mode),
+    modeOptions: (state) => state._audioOptions.mode,
   },
 });

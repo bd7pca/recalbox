@@ -6,9 +6,6 @@ import { CONFIGURATION } from 'src/router/api.routes';
 import {
   ControllersConfigOptionsResponse, ControllersConfigResponse,
 } from 'stores/emulation/controllers.d';
-import { useTools } from 'composables/useTools';
-
-const { allowedStringListToSelectOptions } = useTools();
 
 export interface ControllersStoreState {
   _baseUrl: string;
@@ -74,6 +71,6 @@ export const useControllersStore = defineStore('controllers', {
   } as ControllersStoreState),
 
   getters: {
-    ps3driverOptions: (state) => allowedStringListToSelectOptions(state._controllersOptions['ps3.driver']),
+    ps3driverOptions: (state) => state._controllersOptions['ps3.driver'],
   },
 });

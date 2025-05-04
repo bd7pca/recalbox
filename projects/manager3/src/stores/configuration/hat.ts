@@ -9,7 +9,6 @@ import {
 } from 'stores/configuration/hat.d';
 import { useTools } from 'composables/useTools';
 
-const { allowedStringListToSelectOptions } = useTools();
 
 export interface HatStoreState {
   _baseUrl: string;
@@ -33,6 +32,6 @@ export const useHatStore = defineStore('hat', {
   } as HatStoreState),
 
   getters: {
-    boardOptions: (state) => allowedStringListToSelectOptions(state._hatOptions['wpaf.board']),
+    boardOptions: (state) => state._hatOptions['wpaf.board'],
   },
 });

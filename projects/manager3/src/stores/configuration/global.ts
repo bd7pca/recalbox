@@ -185,8 +185,8 @@ export const useGlobalStore = defineStore('global', {
   } as GlobalStoreState),
 
   getters: {
-    ratioOptions: (state) => allowedStringListToSelectOptions(state._globalOptions.ratio),
-    shadersetOptions: (state) => allowedStringListToSelectOptions(state._globalOptions.shaderset),
+    ratioOptions: (state) => state._globalOptions.ratio,
+    shadersetOptions: (state) => state._globalOptions.shaderset,
     shadersetfileOptions: (state) => allowedStringListToSelectOptions(state._globalOptions['shaderset.file']),
     translateFromOptions: (state) => allowedStringListToSelectOptions(state._globalOptions['translate.from']),
     translateToOptions: (state) => allowedStringListToSelectOptions(state._globalOptions['translate.to']),
@@ -194,8 +194,8 @@ export const useGlobalStore = defineStore('global', {
     demoInfoscreendurationOptions: (state) => state._globalOptions['demo.infoscreenduration'],
     demoDurationOptions: (state) => state._globalOptions['demo.duration'],
     demoSystemlistOptions: (state) => allowedStringListToSelectOptions(state._globalOptions['demo.systemlist']),
-    netplayRelayOptions: (state) => allowedStringListToSelectOptions(state._globalOptions['netplay.relay']),
-    softpatchingOptions: (state) => allowedStringListToSelectOptions(state._globalOptions.softpatching),
-    inputdriverOptions: (state) => allowedStringListToSelectOptions(state._globalOptions.inputdriver),
+    netplayRelayOptions: (state) => state._globalOptions['netplay.relay'],
+    softpatchingOptions: (state) => state._globalOptions.softpatching,
+    inputdriverOptions: (state) => state._globalOptions.inputdriver,
   },
 });

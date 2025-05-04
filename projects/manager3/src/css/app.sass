@@ -148,9 +148,17 @@ $icon-recalbox-buttons: "\e905"
   text-shadow: 0 0 4px #112131
 
 // Tab Panel
-
 .q-tab-panel
   padding: 16px 8px
+
+// QDialog
+.q-dialog
+  .q-card
+    background: $primary
+    color: white
+
+    button
+      color: white!important
 
 // QSeparator
 .q-separator
@@ -286,3 +294,8 @@ body.body--dark
   .q-menu--dark
     border: 1px solid $dark-grey-strong
     box-shadow: none
+
+  .q-dialog
+    .q-card
+      background: $dark-grey-strong
+      color: white

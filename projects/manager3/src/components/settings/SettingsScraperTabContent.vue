@@ -191,6 +191,7 @@
 
 <script lang="ts" setup>
 import FormFragmentContainer from 'components/ui-kit/FormFragmentContainer.vue';
+import { useTools } from 'composables/useTools';
 import { useScraperStore } from 'stores/configuration/scraper';
 import { storeToRefs } from 'pinia';
 import WrappedSelect from 'components/ui-kit/WrappedSelect.vue';
@@ -200,6 +201,7 @@ import { useI18n } from 'vue-i18n';
 import { computed } from 'vue';
 
 const { t } = useI18n({ useScope: 'global' });
+const { translatedAllowedStringListToSelectOptions } = useTools();
 
 const scraperStore = useScraperStore();
 scraperStore.fetch();
@@ -214,31 +216,30 @@ const {
   regionPriorityOptions,
 } = storeToRefs(scraperStore);
 
-const translatedGetNameFromOptions = computed(() => getNameFromOptions.value.map((option) => ({
-  value: option,
-  label: t(`settings.scraper.settings.getNameFrom.options.${option}`),
-})));
+const translatedGetNameFromOptions = computed(() => translatedAllowedStringListToSelectOptions(
+  'settings.scraper.settings.getNameFrom.options',
+  getNameFromOptions.value,
+));
 
-const translatedMediaFromOptions = computed(() => mediaOptions.value.map((option) => ({
-  value: option,
-  label: t(`settings.scraper.screenscraper.medias.media.options.${option}`),
-})));
+const translatedMediaFromOptions = computed(() => translatedAllowedStringListToSelectOptions(
+  'settings.scraper.screenscraper.medias.media.options',
+  mediaOptions.value,
+));
 
-const translatedThumbnailOptions = computed(() => thumbnailOptions.value.map((option) => ({
-  value: option,
-  label: t(`settings.scraper.screenscraper.medias.thumbnail.options.${option}`),
-})));
+const translatedThumbnailOptions = computed(() => translatedAllowedStringListToSelectOptions(
+  'settings.scraper.screenscraper.medias.thumbnail.options',
+  thumbnailOptions.value,
+));
 
-const translatedVideoOptions = computed(() => videoOptions.value.map((option) => ({
-  value: option,
-  label: t(`settings.scraper.screenscraper.medias.video.options.${option}`),
-})));
+const translatedVideoOptions = computed(() => translatedAllowedStringListToSelectOptions(
+  'settings.scraper.screenscraper.medias.video.options',
+  videoOptions.value,
+));
 
-const translatedRegionPriorityOptions = computed(() => regionPriorityOptions.value.map((option) => ({
-  value: option,
-  label: t(`settings.scraper.screenscraper.i18n.regionPriority.options.${option}`),
-})));
-
+const translatedRegionPriorityOptions = computed(() => translatedAllowedStringListToSelectOptions(
+  'settings.scraper.screenscraper.i18n.regionPriority.options',
+  regionPriorityOptions.value,
+));
 </script>
 
 <style lang="sass" scoped>
