@@ -329,17 +329,15 @@ class LibretroCores:
         import os.path
 
         language = None
-        subtitles = None
+        subtitles = "true"
         scummvmSettings = configparser.ConfigParser(
-                strict=False, allow_no_value=True, empty_lines_in_values=False
+                strict=False, allow_no_value=False, empty_lines_in_values=False
             )
-        scummvmSettings.remove_option("scummvm", "subtitles")
-        scummvmSettings.remove_option("scummvm", "language")
+        scummvmSettings.read(recalboxFiles.libretroScummvmConfig)
 
         if os.path.exists(recalboxFiles.HOME + '/configs/recalbox/tmp-scummvm.ini'):
-            settings = IniSettings(recalboxFiles.HOME + '/configs/recalbox/tmp-scummvm.ini', True)
-            language = settings.getString("language", None)
-            subtitles = settings.getString("subtitles", None)
+            settings = keyValueSettings(recalboxFiles.HOME + '/configs/recalbox/tmp-scummvm.ini', True).loadFile(False)
+            subtitles = settings.getString("subtitles", "true")
 
         scummvmSettings.read(recalboxFiles.libretroScummvmConfig)
         scummvmSettings.set("scummvm", "extrapath", recalboxFiles.libretroScummvmBios)
@@ -363,16 +361,17 @@ class LibretroCores:
                     with open(rom, 'rb') as f:
                         s = str(f.read())
                         if len(s.split(":")) > 2:
-                            language = s.split(":")[2]
+                            language = s.split(":")[2][:2]
 
-        if subtitles:
-            scummvmSettings.set("scummvm", "subtitles", subtitles)
+        scummvmSettings.set("scummvm", "subtitles", subtitles)
 
         if language:
             scummvmSettings.set("scummvm", "language", language)
+        else:
+            scummvmSettings.remove_option("scummvm", "language")
 
         with open(recalboxFiles.libretroScummvmConfig, 'w') as f:
-            scummvmSettings.write(f)
+            scummvmSettings.write(f, space_around_delimiters=False)
 
     def configureSaturn(self, coreSettings: keyValueSettings):
         core = self.system.Core

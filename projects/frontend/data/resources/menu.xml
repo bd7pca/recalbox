@@ -27,7 +27,6 @@
 		</menu>
 		<menu id="auto" caption="SCUMMVM Settings" include="true">
 			<setting caption="Subtitles" core="scummvm:scummvm" file="$configs/recalbox/tmp-scummvm.ini" fileType="ini" key="subtitles" type="tbool" default="true" help="Enabled subtitles" />
-			<setting caption="Language" core="scummvm:scummvm" file="$configs/recalbox/tmp-scummvm.ini" fileType="ini" key="language" type="list" default="true"  values="en:English|fr:French|de:German|pt:Portuguese|es:Spanish" help="Choose the language of game" />
 		</menu>
 		<!--
 		<menu id="auto" caption="Visual Pinball Settings" include="true">

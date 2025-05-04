@@ -20,11 +20,10 @@ class ScummVMGenerator(Generator):
         import configgen.recalboxFiles as recalboxFiles
 
         language = None
-        subtitles = None
+        subtitles = "true"
 
         if os.path.exists(recalboxFiles.HOME + '/configs/recalbox/tmp-scummvm.ini'):
-            settings = IniSettings(recalboxFiles.HOME + '/configs/recalbox/tmp-scummvm.ini', True)
-            language = settings.getString("language", "en")
+            settings = keyValueSettings(recalboxFiles.HOME + '/configs/recalbox/tmp-scummvm.ini', True).loadFile(False)
             subtitles = settings.getString("subtitles", "true")
 
         if os.path.isdir(args.rom):
@@ -52,7 +51,6 @@ class ScummVMGenerator(Generator):
         smooth = "--filtering" if system.Smooth else "--no-filtering"
         commandArray = [recalboxFiles.recalboxBins[system.Emulator],
                         "--fullscreen",
-                        "" if subtitles == "false" else "--subtitles",
                         "--joystick=0",
                         smooth,
                         "--extrapath=/usr/share/scummvm",
@@ -60,6 +58,9 @@ class ScummVMGenerator(Generator):
                         "--path=" "{}" "".format(romPath)]
         if system.ShaderSet == 'scanlines':
             commandArray.append("--gfx-mode=DotMatrix")
+
+        if subtitles == "true":
+            commandArray.append("--subtitles")
 
         if language:
             commandArray.append("--language={}".format(language))
