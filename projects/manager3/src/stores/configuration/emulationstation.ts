@@ -20,7 +20,7 @@ import {
 import { Actions, EventResponse } from 'stores/common/monitoring.d';
 import { useTools } from 'composables/useTools';
 
-const { allowedStringListToSelectOptions, displayableStringListToSelectOptions } = useTools();
+const { allowedStringListToSelectOptions } = useTools();
 
 const api: string|undefined = apiUrl;
 

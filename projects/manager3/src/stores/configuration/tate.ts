@@ -5,7 +5,6 @@ import { defineStore } from 'pinia';
 import { CONFIGURATION } from 'src/router/api.routes';
 import { TateConfigOptionsResponse, TateConfigResponse } from 'stores/configuration/tate.d';
 
-
 export interface TateStoreState {
   _baseUrl: string;
   _tateOptions: TateConfigOptionsResponse;

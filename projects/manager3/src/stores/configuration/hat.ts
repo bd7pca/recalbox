@@ -7,8 +7,6 @@ import {
   HatConfigOptionsResponse,
   HatConfigResponse,
 } from 'stores/configuration/hat.d';
-import { useTools } from 'composables/useTools';
-
 
 export interface HatStoreState {
   _baseUrl: string;

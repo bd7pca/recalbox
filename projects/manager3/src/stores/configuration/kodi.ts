@@ -6,7 +6,7 @@ import { CONFIGURATION } from 'src/router/api.routes';
 import { KodiConfigOptionsResponse, KodiConfigResponse } from 'stores/configuration/kodi.d';
 import { useTools } from 'composables/useTools';
 
-const { displayableStringListToSelectOptions, allowedStringListToSelectOptions } = useTools();
+const { displayableStringListToSelectOptions } = useTools();
 
 export interface KodiStoreState {
   _baseUrl: string;

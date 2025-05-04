@@ -6,7 +6,7 @@ import { AudioConfigOptionsResponse, AudioConfigResponse } from 'stores/configur
 import { CONFIGURATION } from 'src/router/api.routes';
 import { useTools } from 'composables/useTools';
 
-const { displayableStringListToSelectOptions, allowedStringListToSelectOptions } = useTools();
+const { displayableStringListToSelectOptions } = useTools();
 
 export interface AudioStoreState {
   _baseUrl: string;

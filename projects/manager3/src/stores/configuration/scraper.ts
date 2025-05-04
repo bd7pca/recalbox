@@ -9,7 +9,7 @@ import {
   ScraperConfigResponse,
 } from 'stores/configuration/scraper.d';
 
-const { displayableStringListToSelectOptions, allowedStringListToSelectOptions } = useTools();
+const { displayableStringListToSelectOptions } = useTools();
 
 export interface ScraperStoreState {
   _baseUrl: string;
