@@ -94,7 +94,7 @@ getCrtMpvOptions() {
 # findConnectedConnectors
 #   returns a list of connected connectors (using mpv)
 findConnectedConnectors() {
-  grep -l ^connected /sys/class/drm/card*/status | sed 's/.*card\([0-9]\+\)-\([^\/]\+\).*/\1.\2/'
+  grep -l ^connected /sys/class/drm/card*/status | sed 's/.*card\([0-9]\+\)-\([^\/]\+\).*/\2/'
 }
 
 isLowDef() {
