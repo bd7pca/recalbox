@@ -101,7 +101,8 @@ as release notes for end user on a Recalbox upgrade.
 - Fix user selected ratio per game
 - Fix Supermodel config and configgen files (Thanks AxelR !)
 - Fix bios scanner slowing down startup when running on large files
-- Fix enable RetroAchievements for new systems 
+- Fix enable RetroAchievements for new systems
+- Fix moonlight embedded script
 
 ### Bumps
 - Bump retroarch to 1.19.1
@@ -136,6 +137,7 @@ as release notes for end user on a Recalbox upgrade.
 - Bump lr-sameboy (move to official repo)
 - Bump hypseus-singe
 - Bump Solarus to version 2.0
+- Bump moonlight embedded
 
 ## Version 9.2.3-Pulstar
 
