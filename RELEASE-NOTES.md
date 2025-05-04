@@ -88,6 +88,7 @@ as release notes for end user on a Recalbox upgrade.
   - The frontend detects file changes in rom folders and prompts for updating gamelists
   - The frontend new detects external changes on gamelistxml and prompts for reload
   - Updating gamelists detects added games and prompt for immediate scraping of new games ion background
+- Better support for newer rg353m (no more downclock needed)
 
 ### Fixes
 - Fix hidden and/or empty being shown after some user operations
