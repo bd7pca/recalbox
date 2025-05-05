@@ -117,23 +117,25 @@ function unconfigure_rbconf {
 }
 
 function unconfigureCRT {
-    recallog -s "S13crt" -t "CRT" "Clearing CRT filesToSave"
-    mount -o remount,rw /boot
-    rm -f "${RRGBDUAL_LASTBOOT}"
-    rm -f "${RRGBDUAL_31KHZ_LASTBOOT}"
-    rm -f "${RRGBDUAL_CURRENT_VIDEO_CONFIG}"
-
-    sed -i "/audio\.forcejack = 1/d" "${CRT_OPTIONS_FILE}"
-    rm "${CRT_DAC_FILE}"
-    # In case of manual selection before the detection of Recalbox RGB Dual
-    sed -i "/adapter\.type = */d" "${CRT_OPTIONS_FILE}"
-    mount -o remount,ro /boot
+    return 0
+#    recallog -s "S13crt" -t "CRT" "Clearing CRT filesToSave"
+#    mount -o remount,rw /boot
+#    rm -f "${RRGBDUAL_LASTBOOT}"
+#    rm -f "${RRGBDUAL_31KHZ_LASTBOOT}"
+#    rm -f "${RRGBDUAL_CURRENT_VIDEO_CONFIG}"
+#
+#    sed -i "/audio\.forcejack = 1/d" "${CRT_OPTIONS_FILE}"
+#    rm "${CRT_DAC_FILE}"
+#    # In case of manual selection before the detection of Recalbox RGB Dual
+#    sed -i "/adapter\.type = */d" "${CRT_OPTIONS_FILE}"
+#    mount -o remount,ro /boot
 }
 
 function configure_kodi {
-    recallog -s "S13crt" -t "CRT" "Adding skin configuration in Kodi"
-    echo "" >>"${KODI_GUI_FILE}"
-    sed -i 's|<setting id="lookandfeel.skin".*>skin.estuary</setting>|<setting id="lookandfeel.skin">skin.confluence.480</setting>|g' "${KODI_GUI_FILE}"
+    return 0
+    #recallog -s "S13crt" -t "CRT" "Adding skin configuration in Kodi"
+    #echo "" >>"${KODI_GUI_FILE}"
+    #sed -i 's|<setting id="lookandfeel.skin".*>skin.estuary</setting>|<setting id="lookandfeel.skin">skin.confluence.480</setting>|g' "${KODI_GUI_FILE}"
 }
 
 function unconfigure_kodi {
