@@ -14,7 +14,7 @@ class FileSystemWatcherHub : private Thread
                            , private ISyncMessageReceiver<void>
 {
   public:
-    FileSystemWatcherHub();
+    FileSystemWatcherHub(const String& name);
 
     ~FileSystemWatcherHub() override;
 

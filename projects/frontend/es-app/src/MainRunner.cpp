@@ -101,9 +101,6 @@ MainRunner::ExitState MainRunner::Run()
 
     SystemManager systemManager(*this, *this);
     GameRunner gameRunner(nullptr, systemManager, *this);
-    FileSystemWatcher fileNotifier;
-    FileSystemWatcherHub fileHub;
-    fileHub.AddWatcher(fileNotifier, *this);
     InputManager inputManager(this);
     inputManager.Initialize();
 
@@ -168,6 +165,11 @@ MainRunner::ExitState MainRunner::Run()
 
     // Scrapers
     ScraperFactory scraperFactory;
+
+    // External notification by file
+    FileSystemWatcher fileNotifier;
+    FileSystemWatcherHub fileHub("ExtNotfWatch");
+    fileHub.AddWatcher(fileNotifier, *this);
 
     ExitState exitState = ExitState::Quit;
     try
