@@ -5,15 +5,19 @@
 #include "FileSystemWatcherHub.h"
 #include <utils/storage/Array.h>
 
-FileSystemWatcherHub::FileSystemWatcherHub()
+FileSystemWatcherHub::FileSystemWatcherHub(const String& name)
   : mSender(*this)
 {
-  Thread::Start("SysWatchHub");
+  Thread::Start(name);
 }
 
 FileSystemWatcherHub::~FileSystemWatcherHub()
 {
-  Thread::Stop();
+  {
+    Mutex::AutoLock locker(mGuardian);
+    mWatchersToNotifiers.clear();
+  }
+  //Thread::Stop();
 }
 
 void FileSystemWatcherHub::AddWatcher(FileSystemWatcher& watcher, IFileSystemWatcherNotification& notifier)
@@ -46,12 +50,14 @@ void FileSystemWatcherHub::Run()
     Thread::Sleep(1000);
     Mutex::AutoLock locker(mGuardian);
     FileSystemEvent event;
-    for(const auto& it : mWatchersToNotifiers)
-      while(it.first->GetNextEvent(event))
-      {
-        mQueuedMessage.push({ event, it.first, it.second });
-        mSender.Send();
-      }
+    if (IsRunning())
+      for(const auto& it : mWatchersToNotifiers)
+        if (IsRunning())
+          while(it.first->GetNextEvent(event))
+          {
+            mQueuedMessage.push({ event, it.first, it.second });
+            mSender.Send();
+          }
   }
 }
 
@@ -61,7 +67,8 @@ void FileSystemWatcherHub::ReceiveSyncMessage()
   while(!mQueuedMessage.empty())
   {
     QueuedEvent e = mQueuedMessage.front();
-    e.notifier->FileSystemWatcherNotification(*e.source, e.event.Target(), e.event.Events(), e.event.TimeStamp());
+    if (IsRunning())
+      e.notifier->FileSystemWatcherNotification(*e.source, e.event.Target(), e.event.Events(), e.event.TimeStamp());
     mQueuedMessage.pop();
   }
 }
