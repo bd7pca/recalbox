@@ -561,6 +561,7 @@ class SystemManager : private INoCopy // No copy allowed
       , mLoadingPhaseInterface(nullptr)
       , mRomFolderChangeNotificationInterface(interface)
       , mSystemChangeNotifier(&mNullSystemChangeNotifier)
+      , mHub("RomAndListWatch")
       , mSystemAlteredInterface(altered)
     {
       MetadataDescriptor::InitializeDefaultMetadata();
