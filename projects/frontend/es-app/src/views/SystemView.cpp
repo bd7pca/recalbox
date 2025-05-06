@@ -67,16 +67,42 @@ void SystemView::addSystem(SystemData * it)
 
   // make logo
   const ThemeElement* logoElement = theme.Element("system", "logo", ThemeElementType::Image, ThemeElementType::None);
-  if(logoElement != nullptr && logoElement->HasProperties())
+  bool hasLogo = logoElement != nullptr && logoElement->HasProperty(ThemePropertyName::Path);
+  Path logoPath = hasLogo ? logoElement->AsPath(ThemePropertyName::Path) : Path::Empty;
+  // Theme logo
+  bool isDefault = hasLogo && ( logoPath.FilenameWithoutExtension().LowerCase() == "default" || logoPath.ToString().ToLowerCase().Contains("/default/") );
+  bool fileExists = hasLogo && logoPath.Exists();
+  // Full Localized logo
+  RecalboxConf& conf = RecalboxConf::Instance();
+  Path internalLogoPath = Path("/recalbox/system/resources/logos") / (String(it->Name()).Append('-').Append(conf.GetSystemLanguage()).Append(".svg"));
+  bool internalLogoExists = internalLogoPath.Exists();
+  // Language only Localized logo
+  if (!internalLogoExists)
+  {
+    internalLogoPath = Path("/recalbox/system/resources/logos") / (String(it->Name()).Append('-').Append(conf.GetSystemLanguage().SubString(0, 2)).Append(".svg"));
+    internalLogoExists = internalLogoPath.Exists();
+  }
+  // Regionalized logo
+  if (!internalLogoExists)
+  {
+    internalLogoPath = Path("/recalbox/system/resources/logos") / (String(it->Name()).Append('-').Append(conf.GetThemeRegion()).Append(".svg"));
+    internalLogoExists = internalLogoPath.Exists();
+  }
+  // Default logo
+  if (!internalLogoExists)
+  {
+    internalLogoPath = Path("/recalbox/system/resources/logos") / (String(it->Name()).Append(".svg"));
+    internalLogoExists = internalLogoPath.Exists();
+  }
+
+  if (fileExists && !(isDefault && internalLogoExists))
   {
     ImageComponent* logo = new ImageComponent(mWindow, false, false);
     logo->setResize(mCarousel.logoSize * mCarousel.logoScale);
     logo->setKeepRatio(true);
     logo->DoApplyThemeElement((it)->Theme(), "system", "logo", ThemePropertyCategory::Path);
     e.data.logo = std::shared_ptr<ImageComponent>(logo);
-    if (!logo->hasImage() ||
-        logo->getImagePath().FilenameWithoutExtension().LowerCase() == "default" ||
-        logo->getImagePath().ToString().ToLowerCase().Contains("/default/"))
+    if (!logo->hasImage() || isDefault)
     {
       TextComponent* text = new TextComponent(mWindow, (it)->Name(), Font::get(FONT_SIZE_MEDIUM),
                                               mCarousel.fontcolor ^ 0x80808000, TextAlignment::Center);
@@ -87,6 +113,14 @@ void SystemView::addSystem(SystemData * it)
       else
         text->setVerticalAlignment(mCarousel.logoAlignment);
     }
+  }
+  else if (internalLogoExists)
+  {
+    ImageComponent* logo = new ImageComponent(mWindow, false, false);
+    logo->setResize(mCarousel.logoSize * mCarousel.logoScale);
+    logo->setKeepRatio(true);
+    logo->setImage(internalLogoPath);
+    e.data.logo = std::shared_ptr<ImageComponent>(logo);
   }
   else
   {
@@ -111,6 +145,7 @@ void SystemView::addSystem(SystemData * it)
       ImageComponent* logo = new ImageComponent(mWindow, false, false);
       logo->setResize(mCarousel.logoSize * mCarousel.logoScale);
       logo->setKeepRatio(true);
+      logo->setColor(0xFF);
       logo->setImage(Genres::GetResourcePath(genre));
       e.data.logo = std::shared_ptr<ImageComponent>(logo);
 
