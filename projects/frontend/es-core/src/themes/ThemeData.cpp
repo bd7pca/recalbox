@@ -634,7 +634,8 @@ void ThemeData::resolveSystemVariable(const Path& refPath, const String& systemT
       {
         Path defaultPath(String(path).Replace("$system", ThemeManager::sDefaultSystemThemeFolder));
         if (!defaultPath.IsAbsolute()) defaultPath = defaultPath.ToAbsolute(refPath);
-        path.Replace("$system", ThemeManager::sDefaultSystemThemeFolder);
+        if (defaultPath.Exists()) path.Replace("$system", ThemeManager::sDefaultSystemThemeFolder);
+        else path.Replace("$system", systemThemeFolder);
       }
       else path.Replace("$system", systemThemeFolder);
     }
