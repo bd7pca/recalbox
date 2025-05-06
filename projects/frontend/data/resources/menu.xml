@@ -45,7 +45,7 @@
 	<!--
 		QUIT MENU
 	-->
-	<menu id="Quit" icon="Quit" caption="QUIT" help="Shows the quit menu to reboot or shutdown Recalbox.">
+	<menu id="Quit" caption="QUIT" help="Shows the quit menu to reboot or shutdown Recalbox.">
 		<item id="Shutdown" icon="Shutdown" caption="SHUTDOWN RECALBOX" if="!board.haspowerbutton" help="Shutdown Recalbox. All pending operations are completed before Recalbox is switched off" />
 		<item id="FastShutdown" icon="FastShutdown" caption="FAST SHUTDOWN RECALBOX" if="!board.haspowerbutton" help="Quickly shutdown Recalbox. All pending operations are ignored and no change is saved!" />
 		<item id="Restart" icon="Restart" caption="RESTART RECALBOX" help="Reboot Recalbox. All pending operations are completed before Recalbox restarts" />
@@ -380,7 +380,7 @@
 			<item id="BootloaderUpdate" if="board.ispi4board or board.ispi5board" caption="BOOTLOADER UPDATE" caption2="UPDATE!" help="Update Pi4 / Pi400 or Pi5 bootloader if required." />
 			<item id="Overclock" caption="OVERCLOCK" help="Overclock your board to increase the performance.\nOverclock settings are tested and validated by the community. Keep in mind that overclocking your board can void your warranty." grayedHelp="Recalbox does not support overclocking for your board." />
 		</menu>
-    	<menuref id="Quit" />
+    	<menuref id="Quit" icon="Quit" />
 	</menu>
 	<!--
 		GAMELIST MENU
