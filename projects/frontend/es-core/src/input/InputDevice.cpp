@@ -666,6 +666,7 @@ InputCompactEvent InputDevice::ConvertToCompact(const InputEvent& event)
   // Process extended
   if ((on & InputCompactEvent::Entry::Hotkey) != 0)
   {
+    mKillSelect = false;
     mHotkeyState = true;
     if (IsHotKeyAndSelectKeysTheSame() && (on & InputCompactEvent::Entry::Select) != 0)
       on &= ~InputCompactEvent::Entry::Select;
@@ -675,6 +676,9 @@ InputCompactEvent InputDevice::ConvertToCompact(const InputEvent& event)
     // Keep special keys in the low dword
     on  = ( on & InputCompactEvent::Entry::AllSpecials) | (( on << 32) & ~InputCompactEvent::Entry::HotkeyAllSpecials);
     off = (off & InputCompactEvent::Entry::AllSpecials) | ((off << 32) & ~InputCompactEvent::Entry::HotkeyAllSpecials);
+    // Anihilate select if a combination is detected
+    if (IsHotKeyAndSelectKeysTheSame() && ((off | on) & InputCompactEvent::Entry::HotkeyAll) != 0)
+      mKillSelect = true;
   }
   if ((off & InputCompactEvent::Entry::Hotkey) != 0)
   {
@@ -683,6 +687,7 @@ InputCompactEvent InputDevice::ConvertToCompact(const InputEvent& event)
     {
       if (mKillSelect) off &= ~InputCompactEvent::Entry::Select; // Kill select from the off events
       else on |= InputCompactEvent::Entry::Select;  // Add select to the on event to make on/off in the same event
+      mKillSelect = false;
     }
   }
 

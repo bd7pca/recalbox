@@ -74,8 +74,9 @@ class InputCompactEvent
       HotkeyJ2Down      = 0x0100000000000000,
       Reserved          = 0x8000000000000000,
 
-      AllSpecials       = (EntryType)Hotkey | (EntryType)Select | (EntryType)NeedConfiguration,
-      HotkeyAllSpecials = (EntryType)InvalidHotkey | (EntryType)InvalidSelect | (EntryType)Reserved,
+      AllSpecials       = Hotkey | Select | NeedConfiguration,
+      HotkeyAllSpecials = InvalidHotkey | InvalidSelect | Reserved,
+      AllKeys           = 0x00000000FFFFFFFF ^ AllSpecials,
       HotkeyAll         = 0xFFFFFFFF00000000 ^ HotkeyAllSpecials,
     };
 
