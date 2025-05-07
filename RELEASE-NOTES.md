@@ -4,6 +4,20 @@ This file will be processed and will be distributed with Recalbox Releases.
 The text, located between the first `## Version XXX` and the second one, will appear
 as release notes for end user on a Recalbox upgrade.
 
+## Version 10-alpha-24
+- Ajout du support du RGB DUAL 2
+
+Version 10-alpha-23.2
+- Fix shutdown sur Pi3
+- Fix icone manette bluetouth écrasé
+- Fix icone quit manquant dans le menu principal
+
+Version 10-alpha-23.1
+- Fix Solarus controls
+- Fix listings in webmanager
+- Fix dark mode in confirmation popups in webmanager
+- Fix subtitles for ScummVM cores/emulators
+
 ## Version 10
 
 ### Hardware
