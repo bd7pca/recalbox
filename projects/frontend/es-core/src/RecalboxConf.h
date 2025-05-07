@@ -50,9 +50,8 @@ class RecalboxConf: public IniFile, public StaticLifeCycleControler<RecalboxConf
       Stable,     //!< Stable release
       Patron,     //!< Patreon versions
       Alpha,      //!< Alpha versions
-      Jamma,      //!< Specila jamma versions
-      JammaEarly, //!< Specila early jamma versions
       RRGBD2,
+      PatronAlpha,
     };
 
     enum class Menu
