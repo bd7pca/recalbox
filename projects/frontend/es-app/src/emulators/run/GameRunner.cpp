@@ -358,7 +358,7 @@ bool GameRunner::RunKodi()
   {
     const bool is15Khz = crtBoard.GetHorizontalFrequency() == ICrtInterface::HorizontalFrequency::KHz15;
     if(is15Khz){
-      if(kodiVideoMode == "default"){
+      if(kodiVideoMode == "default" && crtBoard.HasInterlacedSupport()){
         if(crtBoard.MustForce50Hz()){
           command.Append(" -resolution ").Append("768x576i");
         }else {
