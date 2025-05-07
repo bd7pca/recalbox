@@ -4,8 +4,8 @@
 #
 ################################################################################
 
-# Commit version 27/11/2024
-RPI_EEPROM_VERSION = 9621ef6a92ac3d6fd447b67b543e82587f5e0d16
+# Commit version 21/03/2025
+RPI_EEPROM_VERSION = 1bd0a1052b2e74d7af04de18d30b5edb12d8a423
 RPI_EEPROM_SITE = $(call github,raspberrypi,rpi-eeprom,$(RPI_EEPROM_VERSION))
 RPI_EEPROM_LICENSE = BSD-3-Clause
 RPI_EEPROM_LICENSE_FILES = LICENCE
@@ -17,16 +17,15 @@ define RPI_EEPROM_INSTALL_TARGET_CMDS
 	$(INSTALL) -D -m 0755 $(@D)/rpi-eeprom-digest $(TARGET_DIR)/usr/bin
 	$(INSTALL) -D -m 0755 $(@D)/rpi-eeprom-update $(TARGET_DIR)/usr/bin
 	$(INSTALL) -D -m 0744 $(RPI_EEPROM_PKGDIR)/S01rpieeprom $(TARGET_DIR)/etc/init.d/
+	mkdir -p $(TARGET_DIR)/usr/lib/firmware/raspberrypi/bootloader/
 endef
 
 ifeq ($(BR2_PACKAGE_RECALBOX_TARGET_RPI5_64),y)
-RPI_EEPROM_INSTALL_TARGET_CMDS += && $(INSTALL) -d $(TARGET_DIR)/lib/firmware/raspberrypi/bootloader/ && cp -r $(@D)/firmware-2712/* $(TARGET_DIR)/lib/firmware/raspberrypi/bootloader/
-# Specific firmware untill eeprom version > 2024-12-07 is set to default
-RPI_EEPROM_INSTALL_TARGET_CMDS += && $(INSTALL) -d $(TARGET_DIR)/lib/firmware/raspberrypi/bootloader/ && cp $(@D)/firmware-2712/latest/pieeprom-2024-11-27.bin $(TARGET_DIR)/lib/firmware/raspberrypi/bootloader/default/pieeprom-2024-11-27.bin
+RPI_EEPROM_INSTALL_TARGET_CMDS += && $(INSTALL) -d $(TARGET_DIR)/lib/firmware/raspberrypi/bootloader/ && cp -r $(@D)/firmware-2712/* $(TARGET_DIR)/usr/lib/firmware/raspberrypi/bootloader/
 endif
 
 ifeq ($(BR2_PACKAGE_RECALBOX_TARGET_RPI4_64),y)
-RPI_EEPROM_INSTALL_TARGET_CMDS += && $(INSTALL) -d $(TARGET_DIR)/lib/firmware/raspberrypi/bootloader/ && cp -r $(@D)/firmware-2711/* $(TARGET_DIR)/lib/firmware/raspberrypi/bootloader/
+RPI_EEPROM_INSTALL_TARGET_CMDS += && $(INSTALL) -d $(TARGET_DIR)/lib/firmware/raspberrypi/bootloader/ && cp -r $(@D)/firmware-2711/* $(TARGET_DIR)/usr/lib/firmware/raspberrypi/bootloader/
 endif
 
 $(eval $(generic-package))
