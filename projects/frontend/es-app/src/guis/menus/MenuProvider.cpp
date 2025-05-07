@@ -1180,7 +1180,7 @@ void MenuProvider::MenuMultiChanged(const ItemSelectorBase<GameGenres>& item, in
       // Build list & save
       String::List list;
       for (GameGenres gg: value) list.push_back(SystemManager::BuildGenreSystemName(gg));
-      mConf.SetCollectionGenre(list);
+      mConf.SetCollectionGenre(list).Save();
 
       // Refresh systems
       for (GameGenres ug: item.AllUnselectedValues())
