@@ -35,7 +35,8 @@
 #define LINE_SIZE_MAX 256
 
 static char read_buf[READ_SIZE_MAX];
-static const char *timings_path = "/boot/crt/timings.txt";
+static const char *timings_path = "/boot/crt/timings";
+static const char *desktop_mode_path = "/tmp/crtdesktopres";
 static const char *config_path = "/boot/crt/recalbox-crt-options.cfg";
 
 // Global config
@@ -394,6 +395,49 @@ static struct drm_display_mode *dpidac_display_mode_from_timings(struct drm_conn
   return NULL;
 }
 
+int load_forced_desktop(int * width, int * height) {
+  struct file *fp = NULL;
+  ssize_t read_size = 0;
+  size_t cursor = 0;
+  char line[16];
+  size_t line_start = 0;
+  size_t line_len = 0;
+  int scanret = 0;
+
+  int readWidth = 0, readHeight = 0;
+  fp = filp_open(desktop_mode_path, O_RDONLY, 0);
+  if (IS_ERR(fp) || !fp) {
+    return 0;
+  }
+
+  read_size = kernel_read(fp, &read_buf, READ_SIZE_MAX, &fp->f_pos);
+  if (read_size <= 0) {
+    filp_close(fp, NULL);
+    return 0;
+  }
+  filp_close(fp, NULL);
+  for (cursor = 0; cursor < read_size; cursor++) {
+    line[cursor - line_start] = read_buf[cursor];
+    line_len++;
+    if (line_len >= LINE_SIZE_MAX || read_buf[cursor] == '\n' || read_buf[cursor] == '\0' || cursor == read_size-1) {
+      if (line_len > 1 && line[0] != '#') {
+        if(line[line_len - 1] == '\n')
+          line[line_len - 1] = '\0';
+        scanret = sscanf(line, "%dx%d", &readWidth, &readHeight);
+        if (scanret == 2) {
+          *width = readWidth;
+          *height = readHeight;
+          return 1;
+        }
+      }
+      line_start += line_len;
+      line_len = 0;
+      memset(line, 0, 16);
+    }
+  }
+  return 0;
+}
+
 int dpidac_load_timings(struct drm_connector *connector) {
   struct file *fp = NULL;
   ssize_t read_size = 0;
@@ -579,6 +623,10 @@ static int dpidac_get_modes(struct drm_connector *connector) {
   } else {
     int modecount = 0;
     int default_res = config.desktop_res;
+    int desktopWidth, desktopHeight;
+    if(load_forced_desktop(&desktopWidth, &desktopHeight)){
+      default_res = desktopHeight;
+    }
     if(default_res == 0){
       if(config.gpioIn31kHz.gpio_state == 0 || config.screentype == KHz31 || config.screentype == KHzMulti1531 || config.screentype == KHzTriFreq)
         default_res = 480;
@@ -615,11 +663,11 @@ static int dpidac_get_modes(struct drm_connector *connector) {
       if (config.gpioIn50Hz.gpio_state == 0) {
         // 50hz
         printk(KERN_INFO "[RECALBOXRGBDUAL]: only 50Hz modes will be available\n");
-        dpidac_apply_module_mode(connector, p384x288, true);
+        dpidac_apply_module_mode(connector, p384x288, default_res != 576);
         dpidac_apply_module_mode(connector, p1920x288, false);
         modecount += 2;
         if(!config.avoid_interlaced) {
-          dpidac_apply_module_mode(connector, i768x576, false);
+          dpidac_apply_module_mode(connector, i768x576, default_res == 576);
           modecount += 1;
           return modecount;
         }
@@ -629,12 +677,12 @@ static int dpidac_get_modes(struct drm_connector *connector) {
         dpidac_apply_module_mode(connector, isRGBJAMMA() ? p320x240jamma: p320x240, default_res == 240);
         dpidac_apply_module_mode(connector, p1920x240, false);
         dpidac_apply_module_mode(connector, p1920x224, false);
-        dpidac_apply_module_mode(connector, p384x288, false);
+        dpidac_apply_module_mode(connector, p384x288, default_res == 288);
         dpidac_apply_module_mode(connector, p1920x288, false);
         modecount += 5;
         if(!config.avoid_interlaced && (config.screentype == KHz15 || config.screentype == Auto)) {
-          dpidac_apply_module_mode(connector, i640x480, false);
-          dpidac_apply_module_mode(connector, i768x576, false);
+          dpidac_apply_module_mode(connector, i640x480, default_res == 480);
+          dpidac_apply_module_mode(connector, i768x576, default_res == 576);
           modecount += 2;
         }
         return modecount;
