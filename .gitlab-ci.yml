@@ -336,7 +336,7 @@ release prod:
     refs:
       - tags
     variables:
-      - $CI_COMMIT_TAG !~ /alpha/i && $CI_COMMIT_TAG !~ /recalboxrgbdual/i && $CI_COMMIT_TAG !~ /patron/i
+      - $CI_COMMIT_TAG !~ /alpha/i && $CI_COMMIT_TAG !~ /patron/i
   when: manual
   variables:
     DEPLOY_TYPE: prod
@@ -355,6 +355,17 @@ release alpha:
     BUCKET: recalbox-archive-alpha
   environment:
     name: alpha/${CI_COMMIT_REF_SLUG}
+
+release patron alpha:
+  <<: *release_definition
+  only:
+    - tags
+  when: manual
+  variables:
+    DEPLOY_TYPE: review
+    BUCKET: recalbox-archive-patron-alpha
+  environment:
+    name: patron-alpha/${CI_COMMIT_REF_SLUG}
 
 release patron:
   <<: *release_definition
