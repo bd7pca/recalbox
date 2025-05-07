@@ -150,12 +150,20 @@ String Upgrade::GetDomainName()
   if (update == RecalboxConf::UpdateType::Patron)
     update = RecalboxConf::UpdateType::Stable;
   // And if we are a patron, we can upgrade
-  if (PatronInfo::Instance().IsPatron()
-      && update != RecalboxConf::UpdateType::Alpha
-      && update != RecalboxConf::UpdateType::Jamma
-      && update != RecalboxConf::UpdateType::JammaEarly
-      && update != RecalboxConf::UpdateType::RRGBD2)
-    update = RecalboxConf::UpdateType::Patron;
+  if (PatronInfo::Instance().IsPatron())
+  {
+    if ( update != RecalboxConf::UpdateType::Alpha
+      && update != RecalboxConf::UpdateType::RRGBD2
+      && update != RecalboxConf::UpdateType::PatronAlpha)
+      update = RecalboxConf::UpdateType::Patron;
+    else
+      { LOG(LogDebug) << "[Update] Patron connected but the patron update channel has not been set" ; }
+  }
+  else if (update == RecalboxConf::UpdateType::PatronAlpha)
+  {
+    { LOG(LogDebug) << "[Update] patron-alpha channel selected, but not a patron will not upgrade" ; }
+    return "";
+  }
   String target(RecalboxConf::UpdateTypeFromEnum(update));
   String domain(target);
   domain.Append(sUpgradeDNS);
@@ -306,6 +314,7 @@ String Upgrade::GetRemoteReleaseVersion()
 
 void Upgrade::DoManualCheck(IManualUpdateCheckInterface* callback)
 {
+  mDomainName = "";
   mManualCheckInterface = callback;
   mSignal.Fire();
 }
