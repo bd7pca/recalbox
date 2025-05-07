@@ -6,7 +6,29 @@
 / {
     compatible = "brcm,bcm2712";
 
+    // Config Chip
     fragment@0 {
+        target = <&i2c1>;
+        __overlay__ {
+            #address-cells = <1>;
+            #size-cells = <0>;
+            status = "okay";
+            pinctrl-names = "default";
+            pinctrl-0 = <&rp1_i2c1_10_11>;
+            clock-frequency = <100000>;
+            read-timeout-ms = <50>;
+
+            pca: pca@20 {
+                compatible = "nxp,pca9555";
+                reg = <0x20>;
+                gpio-controller;
+                #gpio-cells = <2>;
+                status = "okay";
+            };
+        };
+    };
+
+    fragment@1 {
         target = <&gpio>;
         __overlay__ {
             rp1_gpio: rp1_gpio_conf {
@@ -17,7 +39,7 @@
         };
     };
 
-    fragment@1 {
+    fragment@2 {
         target-path = "/";
         __overlay__ {
 
@@ -63,7 +85,7 @@
         };
     };
 
-    fragment@2 {
+    fragment@3 {
         target = <&dpi>;
         __overlay__  {
             // Not enabled by default, see rgbdualvideo.dtbo
@@ -78,7 +100,7 @@
         };
     };
 
-    fragment@3 {
+    fragment@4 {
         target = <&gpio>;
         __overlay__ {
             vga666_mode6_pins: vga666_mode6_pins {
@@ -97,7 +119,7 @@
 
 
     // I2S audio
-    fragment@4 {
+    fragment@5 {
         target = <&rp1_gpio>;
         __overlay__ {
             rp1_i2s0_dual: rp1_i2s0_dual {
@@ -107,7 +129,7 @@
             };
         };
     };
-    fragment@5 {
+    fragment@6{
         target = <&i2s_clk_producer>;
         __overlay__ {
             pinctrl-names = "default";
@@ -117,7 +139,7 @@
     };
 
 
-    fragment@6 {
+    fragment@7 {
         target = <&sound>;
         __overlay__ {
             compatible = "simple-audio-card";
@@ -137,7 +159,7 @@
         };
     };
 
-    fragment@7 {
+    fragment@8 {
         target-path = "/";
         __overlay__ {
             codec_out: recalbox_i2s {
@@ -148,27 +170,6 @@
         };
     };
 
-    // Config Chip
-    fragment@8 {
-        target = <&i2c1>;
-        __overlay__ {
-            #address-cells = <1>;
-            #size-cells = <0>;
-            status = "okay";
-            pinctrl-names = "default";
-            pinctrl-0 = <&rp1_i2c1_10_11>;
-            clock-frequency = <100000>;
-            read-timeout-ms = <50>;
-
-            pca: pca@20 {
-                compatible = "nxp,pca9555";
-                reg = <0x20>;
-                gpio-controller;
-                #gpio-cells = <2>;
-                status = "okay";
-            };
-        };
-    };
 
     // Overrides for different protos
 
