@@ -30,11 +30,10 @@ String RecalboxConf::GetCountry()
 
 RecalboxConf::UpdateType RecalboxConf::UpdateTypeFromString(const String& ut)
 {
-  if (ut == "patron"      ) return UpdateType::Patron;
-  if (ut == "alpha"       ) return UpdateType::Alpha;
-  if (ut == "jamma"       ) return UpdateType::Jamma;
-  if (ut == "jamma-early" ) return UpdateType::JammaEarly;
-  if (ut == "rrgbd2"      ) return UpdateType::RRGBD2;
+  if (ut == "patron"            ) return UpdateType::Patron;
+  if (ut == "patron-alpha"      ) return UpdateType::PatronAlpha;
+  if (ut == "alpha"             ) return UpdateType::Alpha;
+  if (ut == "rrgbd2"            ) return UpdateType::RRGBD2;
   return UpdateType::Stable;
 }
 
@@ -43,9 +42,8 @@ const String& RecalboxConf::UpdateTypeFromEnum(UpdateType type)
   switch(type)
   {
     case UpdateType::Patron: { static String s("patron"); return s; }
+    case UpdateType::PatronAlpha: { static String s("patron-alpha"); return s; }
     case UpdateType::Alpha: { static String s("alpha"); return s; }
-    case UpdateType::Jamma: { static String s("jamma"); return s; }
-    case UpdateType::JammaEarly: { static String s("jamma-early"); return s; }
     case UpdateType::RRGBD2: { static String s("rrgbd2"); return s; }
     case UpdateType::Stable:
     default: break;
