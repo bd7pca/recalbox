@@ -364,6 +364,8 @@ void ViewController::Launch(FileData* game, const GameLinkedData& data, const Ve
 
 void ViewController::FastMenuLineSelected(int menuIndex, int itemIndex)
 {
+  if (itemIndex == -1)
+    return;
   switch((FastMenuType)menuIndex)
   {
     case FastMenuType::Frequencies:
@@ -420,7 +422,7 @@ void ViewController::FastMenuLineSelected(int menuIndex, int itemIndex)
       {
         static CrtData::CrtMode KHzMulti1531modes[] =
           {
-            CrtData::CrtMode::Auto, CrtData::CrtMode::Force240, CrtData::CrtMode::Force480
+            CrtData::CrtMode::Auto, CrtData::CrtMode::Force240, CrtData::CrtMode::Force480, CrtData::CrtMode::Force480i
           };
         res = KHzMulti1531modes[itemIndex];
       }
@@ -653,16 +655,25 @@ bool ViewController::CheckCRTResolution(const EmulatorData& emulator)
         }
         if(Board::Instance().CrtBoard().GetHorizontalFrequency() >= ICrtInterface::HorizontalFrequency::KHzMulti1531)
         {
-          mWindow.pushGui(new FastMenuList(mWindow, this, _("Game resolution"), mGameToLaunch->Name(),
+           if (mGameLinkedData.Crt().GameIsHD(*mGameToLaunch, emulator))
+           {
+            mWindow.pushGui(new FastMenuList(mWindow, this, _("Game resolution"), mGameToLaunch->Name(),
                                               (int) FastMenuType::CrtResolution,
-                                              {{"auto"}, {"240p"}, {"480p"}}, mResolutionLastChoice));
+                                              {{"AUTO"}, {"240p"}, {"480p"}, {"480i"}}, mResolutionLastChoice));
+           }
+           else
+           {
+             mWindow.pushGui(new FastMenuList(mWindow, this, _("Game resolution"), mGameToLaunch->Name(),
+                                               (int) FastMenuType::CrtResolution,
+                                               {{"AUTO"},  {"240p"}, {"480p"}}, mResolutionLastChoice));
+           }
         }
         if(Board::Instance().CrtBoard().GetHorizontalFrequency() == ICrtInterface::HorizontalFrequency::KHzMulti1525 ||
            Board::Instance().CrtBoard().GetHorizontalFrequency() == ICrtInterface::HorizontalFrequency::KHz15)
         {
           mWindow.pushGui(new FastMenuList(mWindow, this, _("Game resolution"), mGameToLaunch->Name(),
                                               (int) FastMenuType::CrtResolution,
-                                              {{"auto"}, {"240p"}, {"480i"}}, mResolutionLastChoice));
+                                              {{"AUTO"}, {"240p"}, {"480i"}}, mResolutionLastChoice));
         }
         return true;
       }
