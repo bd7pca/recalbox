@@ -134,6 +134,7 @@ class CRTResolutionType(StrEnum):
     Auto = "auto"
     Force240 = "240"
     Force480 = "480"
+    Force480i = "480i"
     DoubleFreq = "doublefreq"
 
     @classmethod
