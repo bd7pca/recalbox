@@ -172,9 +172,9 @@ MainRunner::ExitState MainRunner::Run()
     // Scrapers
     ScraperFactory scraperFactory;
 
-    // External notification by file
-    FileSystemWatcher fileNotifier;
+    // External notification by file - hub always declared before watcher
     FileSystemWatcherHub fileHub("ExtNotfWatch");
+    FileSystemWatcher fileNotifier;
     fileHub.AddWatcher(fileNotifier, *this);
 
     ExitState exitState = ExitState::Quit;
