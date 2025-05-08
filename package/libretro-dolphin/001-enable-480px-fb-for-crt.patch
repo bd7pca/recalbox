@@ -1,0 +1,100 @@
+diff --git a/Source/Core/DolphinLibretro/Boot.cpp b/Source/Core/DolphinLibretro/Boot.cpp
+index 5e8ac6f8..6378ca4e 100644
+--- a/Source/Core/DolphinLibretro/Boot.cpp
++++ b/Source/Core/DolphinLibretro/Boot.cpp
+@@ -31,6 +31,7 @@
+ #include <filesystem>
+ namespace fs = std::filesystem;
+ #endif
++extern u32 EFB_HEIGHT;
+ 
+ namespace Libretro
+ {
+@@ -121,6 +122,7 @@ bool retro_load_game(const struct retro_game_info* game)
+ 
+   Config::SetBase(Config::GFX_WIDESCREEN_HACK, Libretro::Options::WidescreenHack);
+   Config::SetBase(Config::GFX_EFB_SCALE, Libretro::Options::efbScale);
++  EFB_HEIGHT = Libretro::Options::efbHeight;
+   Config::SetBase(Config::GFX_ASPECT_RATIO, AspectMode::Stretch);
+   Config::SetBase(Config::GFX_BACKEND_MULTITHREADING, false);
+   Config::SetBase(Config::GFX_SHADER_COMPILATION_MODE, Libretro::Options::shaderCompilationMode);
+diff --git a/Source/Core/DolphinLibretro/Options.cpp b/Source/Core/DolphinLibretro/Options.cpp
+index 54fea7bc..a49d7455 100644
+--- a/Source/Core/DolphinLibretro/Options.cpp
++++ b/Source/Core/DolphinLibretro/Options.cpp
+@@ -113,6 +113,7 @@ Option<bool>::Option(const char* id, const char* name, bool initial) : m_id(id),
+ }
+ 
+ Option<std::string> renderer("dolphin_renderer", "Renderer", {"Hardware", "Software"});
++Option<u32> efbHeight("dolphin_efb_height", "EFB Height", {{"528", 528}, {"480", 480}});
+ Option<int> efbScale("dolphin_efb_scale", "Internal Resolution", 1,
+                      {"x1 (640 x 528)", "x2 (1280 x 1056)", "x3 (1920 x 1584)", "x4 (2560 x 2112)",
+                       "x5 (3200 x 2640)", "x6 (3840 x 3168)"});
+diff --git a/Source/Core/DolphinLibretro/Options.h b/Source/Core/DolphinLibretro/Options.h
+index da14c5d8..cb82db24 100644
+--- a/Source/Core/DolphinLibretro/Options.h
++++ b/Source/Core/DolphinLibretro/Options.h
+@@ -90,6 +90,7 @@ private:
+ };
+ 
+ extern Option<std::string> renderer;
++extern Option<u32> efbHeight;
+ extern Option<int> efbScale;
+ extern Option<bool> Widescreen;
+ extern Option<bool> WidescreenHack;
+diff --git a/Source/Core/VideoBackends/Software/EfbInterface.cpp b/Source/Core/VideoBackends/Software/EfbInterface.cpp
+index 399e0bb5..2e12ae17 100644
+--- a/Source/Core/VideoBackends/Software/EfbInterface.cpp
++++ b/Source/Core/VideoBackends/Software/EfbInterface.cpp
+@@ -20,7 +20,7 @@
+ 
+ namespace EfbInterface
+ {
+-static std::array<u8, EFB_WIDTH * EFB_HEIGHT * 6> efb;
++static std::array<u8, EFB_WIDTH * EFB_MAX_HEIGHT * 6> efb;
+ 
+ static std::array<u32, PQ_NUM_MEMBERS> perf_values;
+ 
+@@ -31,7 +31,7 @@ static inline u32 GetColorOffset(u16 x, u16 y)
+ 
+ static inline u32 GetDepthOffset(u16 x, u16 y)
+ {
+-  constexpr u32 depth_buffer_start = EFB_WIDTH * EFB_HEIGHT * 3;
++  u32 depth_buffer_start = EFB_WIDTH * EFB_HEIGHT * 3;
+ 
+   return (x + y * EFB_WIDTH) * 3 + depth_buffer_start;
+ }
+diff --git a/Source/Core/VideoCommon/VideoCommon.h b/Source/Core/VideoCommon/VideoCommon.h
+index 517e8b3e..89965091 100644
+--- a/Source/Core/VideoCommon/VideoCommon.h
++++ b/Source/Core/VideoCommon/VideoCommon.h
+@@ -5,6 +5,7 @@
+ 
+ #include <algorithm>
+ #include <bit>
++#include "Core/Config/GraphicsSettings.h"
+ 
+ #include "Common/BitUtils.h"
+ #include "Common/CommonTypes.h"
+@@ -13,7 +14,8 @@
+ 
+ // These are accurate (disregarding AA modes).
+ constexpr u32 EFB_WIDTH = 640u;
+-constexpr u32 EFB_HEIGHT = 528u;
++constexpr u32 EFB_MAX_HEIGHT = 480u;
++extern u32 EFB_HEIGHT;
+ 
+ // Max XFB width is 720. You can only copy out 640 wide areas of efb to XFB
+ // so you need multiple copies to do the full width.
+diff --git a/Source/Core/VideoCommon/VideoConfig.cpp b/Source/Core/VideoCommon/VideoConfig.cpp
+index 8ca1f4ec..04cf143a 100644
+--- a/Source/Core/VideoCommon/VideoConfig.cpp
++++ b/Source/Core/VideoCommon/VideoConfig.cpp
+@@ -37,6 +37,7 @@
+ VideoConfig g_Config;
+ VideoConfig g_ActiveConfig;
+ static bool s_has_registered_callback = false;
++u32 EFB_HEIGHT = EFB_MAX_HEIGHT;
+ 
+ static bool IsVSyncActive(bool enabled)
+ {
