@@ -30,6 +30,8 @@
     <option name="input_player1_b_btn" value="2" />
     <option name="input_player1_gun_shot_mbtn" value="nul" />
     <option name="input_player1_gun_offscreen_shot_mbtn" value="nul" />
+    <option name="input_exit_emulator_btn" value="7" />
+    <option name="input_enable_hotkey_btn" value="6" />
   </emulatorOptions>
   <emulatorOptions filter="libretro" guntype="dolphinbar">
     <option name="input_player1_gun_start" value="enter" />

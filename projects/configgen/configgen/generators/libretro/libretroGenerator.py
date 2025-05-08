@@ -460,14 +460,6 @@ class LibretroGenerator(Generator):
                 }
         return {"fbneo-cpu-speed-adjust": '"100%"'}
 
-
-        for i in range(1, len(remapConfigDevice) + 1):
-            value = config.getInt("input_player{}_analog_dpad_mode".format(i), 0)
-            remapConfig.setString("input_player{}_analog_dpad_mode".format(i), '"' + str(value) + '"')
-            remapConfig.setString("input_remap_port_p{}".format(i), '"' + str(i - 1) + '"' )
-
-        remapConfig.saveFile()
-
     @staticmethod
     def createRumbleconfiguration(system: Emulator, config: keyValueSettings) -> (Dict[str, Any], Dict[str, Any]):
         retroarchConfig: Dict[str, Any] = {}
