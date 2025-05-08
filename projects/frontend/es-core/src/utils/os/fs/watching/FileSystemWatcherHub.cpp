@@ -13,16 +13,14 @@ FileSystemWatcherHub::FileSystemWatcherHub(const String& name)
 
 FileSystemWatcherHub::~FileSystemWatcherHub()
 {
-  {
-    Mutex::AutoLock locker(mGuardian);
-    mWatchersToNotifiers.clear();
-  }
-  //Thread::Stop();
+  Mutex::AutoLock locker(mGuardian);
+  mWatchersToNotifiers.clear();
 }
 
 void FileSystemWatcherHub::AddWatcher(FileSystemWatcher& watcher, IFileSystemWatcherNotification& notifier)
 {
   Mutex::AutoLock locker(mGuardian);
+  watcher.SetUnregisterInterface(this);
   mWatchersToNotifiers[&watcher] = &notifier;
 }
 
@@ -52,12 +50,11 @@ void FileSystemWatcherHub::Run()
     FileSystemEvent event;
     if (IsRunning())
       for(const auto& it : mWatchersToNotifiers)
-        if (IsRunning())
-          while(it.first->GetNextEvent(event))
-          {
-            mQueuedMessage.push({ event, it.first, it.second });
-            mSender.Send();
-          }
+        while(IsRunning() && it.first->GetNextEvent(event))
+        {
+          mQueuedMessage.push({ event, it.first, it.second });
+          mSender.Send();
+        }
   }
 }
 
