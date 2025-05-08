@@ -9,9 +9,11 @@
 #include "utils/os/system/Thread.h"
 #include "utils/os/system/Mutex.h"
 #include "utils/sync/SyncMessageSender.h"
+#include "IUnregisterFileWatcher.h"
 
 class FileSystemWatcherHub : private Thread
                            , private ISyncMessageReceiver<void>
+                           , public IUnregisterFileWatcher
 {
   public:
     FileSystemWatcherHub(const String& name);
@@ -53,4 +55,10 @@ class FileSystemWatcherHub : private Thread
      */
 
     void ReceiveSyncMessage() final;
+
+    /*
+     * IUnregisterFileWatcher
+     */
+
+    void UnregisterFileWatcher(FileSystemWatcher* fileWatcherToUnregister) final { RemoveWatcher(*fileWatcherToUnregister); }
 };

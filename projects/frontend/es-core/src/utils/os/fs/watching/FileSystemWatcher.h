@@ -11,6 +11,7 @@
 #include "FileSystemEvent.h"
 #include "utils/storage/Set.h"
 #include "utils/os/system/Mutex.h"
+#include "IUnregisterFileWatcher.h"
 
 /*!
  * @eventMask
@@ -52,6 +53,11 @@ class FileSystemWatcher
      * @brief Default destructor
      */
     ~FileSystemWatcher();
+
+    /*!
+     * @brief Set Unregister interface
+     */
+     void SetUnregisterInterface(IUnregisterFileWatcher* unregisterInterface) { mUnregisterInterface = unregisterInterface; }
 
     /*!
      * @brief Recursively add every single file from the given path to the watch list
@@ -151,6 +157,9 @@ class FileSystemWatcher
 
     //! Guardian
     Mutex mGuardian;
+
+    //! Unregister interface
+    IUnregisterFileWatcher* mUnregisterInterface;
 
     unsigned char mEventBuffer[MAX_EVENTS * (EVENT_SIZE + 16)];
     std::queue<FileSystemEvent> mEventQueue; //!< Recorded events

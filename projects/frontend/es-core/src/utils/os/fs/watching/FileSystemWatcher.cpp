@@ -8,7 +8,8 @@
 #include <cstring>
 
 FileSystemWatcher::FileSystemWatcher()
-  : mEventBuffer()
+  : mUnregisterInterface(nullptr)
+  , mEventBuffer()
   , mEpollEvents{}
   , mInotifyEpollEvent()
   , mInotifyFd(0)
@@ -30,6 +31,10 @@ FileSystemWatcher::FileSystemWatcher()
 
 FileSystemWatcher::~FileSystemWatcher()
 {
+  // Unregister first
+  if (mUnregisterInterface != nullptr)
+    mUnregisterInterface->UnregisterFileWatcher(this);
+
   Pause();
 
   epoll_ctl(mEpollFd, EPOLL_CTL_DEL, mInotifyFd, nullptr);
