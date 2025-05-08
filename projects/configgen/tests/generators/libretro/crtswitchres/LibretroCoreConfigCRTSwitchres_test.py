@@ -47,3 +47,10 @@ def test_given_gambatte_core_then_set_colorization():
     assert config["gambatte_gb_colorization"] == '"internal"'
 
 
+def test_given_gamecube_then_force_480px_fb():
+    emulator = configureForCrt(
+        Emulator(name='gamecube', videoMode='1920x1080', ratio='auto', emulator='libretro', core='dolphin'),
+        crtresolutiontype="480i", crtscreentype="15kHz", crtadaptor="recalboxrgbdual2", crtsuperrez="0")
+    config = LibretroCoreConfigCRTSwitchres().createConfigFor(emulator)
+
+    assert config["dolphin_efb_height"] == '480'
