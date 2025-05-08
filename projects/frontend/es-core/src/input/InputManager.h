@@ -198,10 +198,10 @@ class InputManager : public StaticLifeCycleControler<InputManager>
     //! Input mapper (must be initialized after mNotificationInterfaces)
     InputMapper mMapper;
 
-    //! /dev/input watcher
-    FileSystemWatcher mWatcher;
     //! watcher reader/dispatcher
     FileSystemWatcherHub mHub;
+    //! /dev/input watcher
+    FileSystemWatcher mWatcher;
 
     //! Shortcut interface
     IKeyboardShortcut* mShortcutInterface;
