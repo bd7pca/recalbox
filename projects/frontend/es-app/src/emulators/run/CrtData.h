@@ -34,17 +34,17 @@ class CrtData
     {
       Auto, //!< Automatic selection for the screen. Will take in account the screen capabilities
       Force240, //!< Force 240p (on 15khz screen -> avoid interlaced, on Multisync force 240p)
+      Force480i, //<! Force 480i mode
       Force480, //<! Force 480 mode on 31kHz screens, and let emulator choose 480i when supported
       DoubleFreq //<! Force 240p@120Hz on 31Khz screens
     };
-
-
 
     static std::string CrtModeToString(CrtMode mode) {
       switch (mode)
       {
         case CrtMode::Force240: return "240";
         case CrtMode::Force480: return "480";
+        case CrtMode::Force480i: return "480i";
         case CrtMode::DoubleFreq: return "doublefreq";
         case CrtMode::Auto:
         default: return "auto";
