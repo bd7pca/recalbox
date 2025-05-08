@@ -547,3 +547,4 @@ def test_given_480i_on_kHzTriFreq_should_force15khz_with_interlaced():
     config_lines, core_config, pre, post = LibretroConfigCRTSwitchres().createConfigFor(emulator, "Sonic.chd")
 
     assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHz15.value
+
