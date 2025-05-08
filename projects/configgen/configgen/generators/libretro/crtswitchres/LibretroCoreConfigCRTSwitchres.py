@@ -110,6 +110,7 @@ class LibretroCoreConfigCRTSwitchres:
         # if system.Name in ["dreamcast", "naomi", "naomigd", "atomiswave"]:
         lines["reicast_internal_resolution"] = '"{}"'.format("640x480")
         lines["reicast_cable_type"] = '"TV (RGB)"'
+        lines["dolphin_efb_height"] = '480'
         #
         if system.Core in VideoStandardToRegionMap:
             if system.CRTVideoStandard in VideoStandardToRegionMap[system.Core]["values"]:
