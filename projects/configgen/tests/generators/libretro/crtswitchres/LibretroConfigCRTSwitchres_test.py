@@ -215,7 +215,7 @@ def test_given_trisync_and_240p_res_then_use_240p(mocker):
         crtscreentype="kHzTriFreq", crtresolutiontype="240", crtscanlines="heavy")
     config_lines, core_config, pre, post = LibretroConfigCRTSwitchres().createConfigFor(emulator, "Mario.smc")
 
-    assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHz15.value
+    assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHz15Forced240p.value
 
 def test_given_trisync_and_480p_res_then_use_480p(mocker):
     emulator = configureForCrt(
@@ -522,3 +522,28 @@ def test_given_handhelds_on_15khz_should_disable_vsync():
 
     assert config_lines["video_vsync"] == '"false"'
 
+
+def test_given_240_on_kHzMulti1531_should_force15khz_with_no_interlaced():
+    emulator = configureForCrt(
+        Emulator(name='dreamcast', videoMode='1920x1080', ratio='auto', emulator='libretro', core='flycast'),
+        crtresolutiontype="240", crtscreentype="kHzMulti1531", crtadaptor="recalboxrgbdual2", crtsuperrez="0")
+    config_lines, core_config, pre, post = LibretroConfigCRTSwitchres().createConfigFor(emulator, "Sonic.chd")
+
+    assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHz15Forced240p.value
+
+
+def test_given_480i_on_kHzMulti1531_should_force15khz_with_interlaced():
+    emulator = configureForCrt(
+        Emulator(name='dreamcast', videoMode='1920x1080', ratio='auto', emulator='libretro', core='flycast'),
+        crtresolutiontype="480i", crtscreentype="kHzMulti1531", crtadaptor="recalboxrgbdual2", crtsuperrez="0")
+    config_lines, core_config, pre, post = LibretroConfigCRTSwitchres().createConfigFor(emulator, "Sonic.chd")
+
+    assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHz15.value
+
+def test_given_480i_on_kHzTriFreq_should_force15khz_with_interlaced():
+    emulator = configureForCrt(
+        Emulator(name='dreamcast', videoMode='1920x1080', ratio='auto', emulator='libretro', core='flycast'),
+        crtresolutiontype="480i", crtscreentype="kHzTriFreq", crtadaptor="recalboxrgbdual2", crtsuperrez="0")
+    config_lines, core_config, pre, post = LibretroConfigCRTSwitchres().createConfigFor(emulator, "Sonic.chd")
+
+    assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHz15.value
