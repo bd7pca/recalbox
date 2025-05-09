@@ -13,6 +13,10 @@
     :clearable="clearable"
     multiple
     dense
+    option-value="value"
+    option-label="label"
+    emit-value
+    map-options
   >
     <template v-slot:selected-item />
     <template v-slot:option="{ itemProps, opt, selected, toggleOption }">

@@ -2,14 +2,14 @@
  * @author Nicolas TESSIER aka Asthonishia
  */
 import { defineStore } from 'pinia';
+import { useTools } from 'src/composables/useTools';
 import { CONFIGURATION } from 'src/router/api.routes';
 import {
   GlobalConfigOptionsResponse,
   GlobalConfigResponse,
 } from 'stores/configuration/global.d';
-import { useTools } from 'composables/useTools';
 
-const { allowedStringListToSelectOptions } = useTools();
+const { allowedStringListToSelectOptions, displayableStringListToSelectOptions } = useTools();
 
 export interface GlobalStoreState {
   _baseUrl: string;
@@ -22,10 +22,10 @@ export const useGlobalStore = defineStore('global', {
     _baseUrl: CONFIGURATION.global,
     _globalOptions: {
       ratio: {
-        allowedStringList: [''],
+        allowedStringList: [] as string[],
       },
       shaderset: {
-        allowedStringList: [''],
+        allowedStringList: [] as string[],
       },
       'shaderset.file': {
         allowedStringList: [''],
@@ -49,16 +49,14 @@ export const useGlobalStore = defineStore('global', {
         higherValue: 600,
       },
       'demo.systemlist': {
-        allowedStringList: [''],
+        allowedStringList: [] as string[],
+        displayableStringList: [''],
       },
       'netplay.relay': {
-        allowedStringList: [''],
+        allowedStringList: [] as string[],
       },
       softpatching: {
-        allowedStringList: [''],
-      },
-      inputdriver: {
-        allowedStringList: [''],
+        allowedStringList: [] as string[],
       },
       'netplay.port': {
         lowerValue: 1,
@@ -70,6 +68,9 @@ export const useGlobalStore = defineStore('global', {
       'lightgun.luminosity': {
         lowerValue: 0,
         higherValue: 3,
+      },
+      autoblitter: {
+        allowedStringList: [] as string[],
       },
     },
     global: {
@@ -112,9 +113,6 @@ export const useGlobalStore = defineStore('global', {
       'retroachievements.password': {
         value: '',
       },
-      inputdriver: {
-        value: 'auto',
-      },
       'demo.systemlist': {
         value: '3do,amigacd32,atari2600,atari5200,atari7800,daphne,fbneo,fds,gamegear,gba,lynx,mame,mastersystem,megadrive,neogeo,nes,ngpc,pcengine,sega32x,sg1000,snes',
       },
@@ -126,6 +124,12 @@ export const useGlobalStore = defineStore('global', {
       },
       'translate.to': {
         value: 'auto',
+      },
+      'translate.apikey': {
+        value: 'RECALBOX',
+      },
+      'translate.url': {
+        value: '',
       },
       netplay: {
         value: true,
@@ -181,6 +185,9 @@ export const useGlobalStore = defineStore('global', {
       'lightgun.luminosity': {
         value: 0,
       },
+      autoblitter: {
+        value: 'recalbox',
+      },
     },
   } as GlobalStoreState),
 
@@ -193,9 +200,10 @@ export const useGlobalStore = defineStore('global', {
     videomodeOptions: (state) => allowedStringListToSelectOptions(state._globalOptions.videomode),
     demoInfoscreendurationOptions: (state) => state._globalOptions['demo.infoscreenduration'],
     demoDurationOptions: (state) => state._globalOptions['demo.duration'],
-    demoSystemlistOptions: (state) => allowedStringListToSelectOptions(state._globalOptions['demo.systemlist']),
+    demoSystemlistOptions: (state) => displayableStringListToSelectOptions(state._globalOptions['demo.systemlist']),
     netplayRelayOptions: (state) => state._globalOptions['netplay.relay'],
     softpatchingOptions: (state) => state._globalOptions.softpatching,
-    inputdriverOptions: (state) => state._globalOptions.inputdriver,
+    inputdriverOptions: (state) => state._globalOptions.inputdriver.allowedStringList.sort(),
+    autoblitterOptions: (state) => state._globalOptions.autoblitter,
   },
 });

@@ -9,6 +9,7 @@
 #include <mqtt/MqttClient.h>
 #include <web/server/handlers/providers/EmulationStationWatcher.h>
 #include "systems/SystemManager.h"
+#include "systems/SystemData.h"
 
 class RequestHandler : public IRouter
 {
