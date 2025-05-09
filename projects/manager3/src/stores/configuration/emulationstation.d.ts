@@ -1,7 +1,7 @@
 /**
  * @author Nicolas TESSIER aka Asthonishia
  */
-import { SimpleStringListObject } from 'stores/types/misc';
+import { StringListObject, SimpleStringListObject } from 'stores/types/misc';
 import { Actions } from 'stores/monitoring.d';
 
 export interface EmulationStationConfigResponse {
@@ -219,7 +219,7 @@ export interface EmulationStationConfigOptionsResponse {
     type: string;
     value: boolean;
   };
-  selectedsystem: SimpleStringListObject;
+  selectedsystem: StringListObject;
   'collection.multiplayer': {
     type: string;
     value: boolean;
