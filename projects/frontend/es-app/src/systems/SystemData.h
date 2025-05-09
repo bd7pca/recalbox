@@ -329,7 +329,7 @@ class SystemData : private INoCopy
     //! Is this system the "Favorite" system?
     [[nodiscard]] bool IsFavorite() const;
 
-    //! Is this system is a "Port" system?
+    //! Is this system the "Ports" system?
     [[nodiscard]] bool IsPorts() const;
 
     //! Is this system the main "Ports" system?
@@ -344,7 +344,7 @@ class SystemData : private INoCopy
     //! Is this system virtual?
     [[nodiscard]] bool IsVirtual() const;
 
-    //! Is this system selt sorted
+    //! Is this system self sorted
     [[nodiscard]] bool IsSelfSorted() const;
 
     //! Is this system always flat?

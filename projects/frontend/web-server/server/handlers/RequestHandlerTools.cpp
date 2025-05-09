@@ -4,9 +4,11 @@
 //
 
 #include <pistache/include/pistache/router.h>
+#include "utils/Files.h"
 #include <utils/Log.h>
 #include "RequestHandlerTools.h"
 #include "Mime.h"
+#include <recalbox/BootConf.h>
 
 using namespace Pistache;
 
@@ -170,4 +172,65 @@ void RequestHandlerTools::GetSystemResourcePath(Path &path, const String& filena
 bool RequestHandlerTools::MakeBootReadWrite()
 {
   return system("mount -o remount,rw /boot") == 0;
+}
+
+Path RequestHandlerTools::sFlagPath("/overlay/.configs/.files-pending");
+
+HashMap<Path, Path> RequestHandlerTools::sBackups
+{
+  {
+    Path("/recalbox/share/system/configs/retroarch/retroarchcustom.cfg.origin"),
+    Path("/overlay/.configs/.retroarchcustom.cfg.origin.backup")
+  },
+};
+
+bool RequestHandlerTools::ResetFactory()
+{
+  String::List deleteMe({
+    "/recalbox/share/system",      // Recalbox & emulator configurations
+    "/overlay/upper/*",            // System overlay
+    "/overlay/.configs/*",         // System configurations
+    "/overlay/upper.old",          // System overlay backup
+    "/overlay/.config",            // Old system configurations
+    "/boot/recalbox-backup.conf",  // Recalbox configuration backup
+    "/boot/crt/",                  // CRT Configuration
+  });
+
+  // Backup some files
+  bool written = false;
+  for(const auto& it : sBackups)
+    if (it.first.Exists())
+    {
+      Files::SaveFile(it.second, Files::LoadFile(it.first));
+      if (!written) { Files::SaveFile(sFlagPath, "1"); written = true; }
+    }
+
+  // Make boot partition writable
+  if (!RequestHandlerTools::MakeBootReadWrite())
+  {
+    LOG(LogError) << "[ResetFactory] Error making boot r/w";
+    return false;
+  }
+
+  // delete all required folder/files
+  for(const String& path : deleteMe)
+    if (system(String("rm -rf ").Append(path).data()) != 0)
+    { LOG(LogError) << "[ResetFactory] Error removing folder " << path; }
+
+  IniFile recalboxBoot(Path("/boot/recalbox-boot.conf"), "BootConf class - Recalbox-boot", false, true);
+  // Reset rotation
+  recalboxBoot.SetString("screen.rotation", "0");
+  // Reset case
+  recalboxBoot.SetString("case", "");
+
+  recalboxBoot.Save();
+
+  // Reset!
+  if (system("shutdown -r now") != 0)
+  {
+    LOG(LogError) << "[ResetFactory] Error rebooting system";
+    return false;
+  }
+
+  return true;
 }

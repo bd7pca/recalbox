@@ -1,7 +1,7 @@
 /**
  * @author Nicolas TESSIER aka Asthonishia
  */
-import { StringListObject } from 'stores/types/misc';
+import { StringListObject, SimpleStringListObject } from 'stores/types/misc';
 
 export interface KodiConfigResponse {
   enabled: {
@@ -55,8 +55,5 @@ export interface KodiConfigOptionsResponse {
     type: string;
   };
   videomode: StringListObject;
-  'network.waitmode': {
-    type: string;
-    allowedStringList: string[];
-  };
+  'network.waitmode': SimpleStringListObject;
 }

@@ -154,9 +154,34 @@
             help
           >
             <template v-slot:help>
-              {{ t('settings.emustation.menus.enableeditfavorites.help') }}
+              {{ t('settings.emustation.menus.listfastmovenabled.help') }}
             </template>
           </WrappedToggle>
+          <WrappedToggle
+            label="settings.emustation.menus.listfastmovenabled.label"
+            :getter="frontend.listfastmovenabled"
+            :setter="frontendStore.post"
+            apiKey="listfastmovenabled"
+            v-if="frontend.listfastmovenabled"
+            help
+          >
+            <template v-slot:help>
+              {{ t('settings.emustation.menus.listfastmovenabled.help') }}
+            </template>
+          </WrappedToggle>
+          <WrappedSelect
+            label="settings.emustation.menus.gameTransition.label"
+            :options="translatedGameTransitionOptions"
+            :getter="emulationstation['game.transition']"
+            :setter="emulationstationStore.post"
+            apiKey="game.transition"
+            v-if="emulationstation['game.transition']"
+            help
+          >
+            <template v-slot:help>
+              {{ t('settings.emustation.menus.gameTransition.help') }}
+            </template>
+          </WrappedSelect>
         </template>
       </FormFragmentContainer>
 
@@ -223,6 +248,42 @@
             </template>
           </WrappedToggle>
           <WrappedToggle
+            label="settings.emustation.filters.showonly3plusplayers.label"
+            :getter="emulationstation.showonly3plusplayers"
+            :setter="emulationstationStore.post"
+            apiKey="showonly3plusplayers"
+            v-if="emulationstation.showonly3plusplayers"
+            help
+          >
+            <template v-slot:help>
+              {{ t('settings.emustation.filters.showonly3plusplayers.help') }}
+            </template>
+          </WrappedToggle>
+          <WrappedToggle
+            label="settings.emustation.filters.yokoonly.label"
+            :getter="emulationstation.yokoonly"
+            :setter="emulationstationStore.post"
+            apiKey="yokoonly"
+            v-if="emulationstation.yokoonly"
+            help
+          >
+            <template v-slot:help>
+              {{ t('settings.emustation.filters.yokoonly.help') }}
+            </template>
+          </WrappedToggle>
+          <WrappedToggle
+            label="settings.emustation.filters.tateonly.label"
+            :getter="emulationstation.tateonly"
+            :setter="emulationstationStore.post"
+            apiKey="tateonly"
+            v-if="emulationstation.tateonly"
+            help
+          >
+            <template v-slot:help>
+              {{ t('settings.emustation.filters.tateonly.help') }}
+            </template>
+          </WrappedToggle>
+          <WrappedToggle
             label="settings.emustation.filters.hidenogames.label"
             :getter="emulationstation.hidenogames"
             :setter="emulationstationStore.post"
@@ -236,10 +297,10 @@
           </WrappedToggle>
           <WrappedToggle
             label="settings.emustation.filters.displaybyfilename.label"
-            :getter="system.displaybyfilename"
-            :setter="systemStore.post"
+            :getter="emulationstation.displaybyfilename"
+            :setter="emulationstationStore.post"
             apiKey="displaybyfilename"
-            v-if="system.displaybyfilename"
+            v-if="emulationstation.displaybyfilename"
             help
           >
             <template v-slot:help>
@@ -461,6 +522,61 @@
           </WrappedSlider>
         </template>
       </FormFragmentContainer>
+      <FormFragmentContainer title="settings.emustation.onegameonerom.title">
+        <template v-slot:content>
+          <WrappedToggle
+            label="settings.emustation.onegameonerom.onegameonerom.label"
+            :getter="emulationstation.onegameonerom"
+            :setter="emulationstationStore.post"
+            apiKey="onegameonerom"
+            v-if="emulationstation.onegameonerom"
+            help
+          >
+            <template v-slot:help>
+              {{ t('settings.emustation.onegameonerom.onegameonerom.help') }}
+            </template>
+          </WrappedToggle>
+          <WrappedSelect
+            label="settings.emustation.onegameonerom.rompreferredregion.label"
+            :options="translatedRomPreferredRegionOptions"
+            :getter="emulationstation.rompreferredregion"
+            :setter="emulationstationStore.post"
+            apiKey="rompreferredregion"
+            v-if="emulationstation.rompreferredregion"
+            help
+          >
+            <template v-slot:help>
+              {{ t('settings.emustation.onegameonerom.rompreferredregion.help') }}
+            </template>
+          </WrappedSelect>
+          <WrappedSelect
+            label="settings.emustation.onegameonerom.romsecondpreferredregion.label"
+            :options="translatedRomSecondPreferredRegionOptions"
+            :getter="emulationstation.romsecondpreferredregion"
+            :setter="emulationstationStore.post"
+            apiKey="romsecondpreferredregion"
+            v-if="emulationstation.romsecondpreferredregion"
+            help
+          >
+            <template v-slot:help>
+              {{ t('settings.emustation.onegameonerom.romsecondpreferredregion.help') }}
+            </template>
+          </WrappedSelect>
+          <WrappedSelect
+            label="settings.emustation.onegameonerom.rompreferredfallback.label"
+            :options="romPreferredFallbackOptions"
+            :getter="emulationstation.rompreferredfallback"
+            :setter="emulationstationStore.post"
+            apiKey="rompreferredfallback"
+            v-if="emulationstation.rompreferredfallback"
+            help
+          >
+            <template v-slot:help>
+              {{ t('settings.emustation.onegameonerom.rompreferredfallback.help') }}
+            </template>
+          </WrappedSelect>
+        </template>
+      </FormFragmentContainer>
     </div>
   </div>
 </template>
@@ -498,6 +614,10 @@ const {
   popupMusicOptions,
   popupNetplayOptions,
   systemSortingOptions,
+  romPreferredRegionOptions,
+  romSecondPreferredRegionOptions,
+  romPreferredFallbackOptions,
+  gameTransitionOptions,
   emulationstation,
 } = storeToRefs(emulationstationStore);
 const { esVideomodeOptions, system } = storeToRefs(systemStore);
@@ -530,6 +650,21 @@ const translatedThemeTransitionOptions = computed(() => translatedAllowedStringL
 const translatedThemeRegionOptions = computed(() => translatedAllowedStringListToSelectOptions(
   'settings.emustation.theme.region.options',
   themeRegionOptions.value,
+));
+
+const translatedRomPreferredRegionOptions = computed(() => translatedAllowedStringListToSelectOptions(
+  'regions.list',
+  romPreferredRegionOptions.value
+));
+
+const translatedRomSecondPreferredRegionOptions = computed(() => translatedAllowedStringListToSelectOptions(
+  'regions.list',
+  romSecondPreferredRegionOptions.value
+));
+
+const translatedGameTransitionOptions = computed(() => translatedAllowedStringListToSelectOptions(
+  'settings.emustation.menus.gameTransition.options',
+  gameTransitionOptions.value,
 ));
 </script>
 

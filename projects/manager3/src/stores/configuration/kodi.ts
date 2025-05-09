@@ -22,15 +22,15 @@ export const useKodiStore = defineStore('kodi', {
         allowedChars: '',
       },
       'network.waitmode': {
-        allowedStringList: [''],
+        allowedStringList: [] as string[],
       },
       'network.waittime': {
         lowerValue: 0,
         higherValue: 2147483647,
       },
       videomode: {
-        allowedStringList: [''],
-        displayableStringList: [''],
+        allowedStringList: [] as string[],
+        displayableStringList: [] as string[],
       },
     },
     kodi: {
@@ -45,6 +45,9 @@ export const useKodiStore = defineStore('kodi', {
       },
       videomode: {
         value: '',
+      },
+      'network.waitmode': {
+        value: 'required',
       },
     },
   } as KodiStoreState),
