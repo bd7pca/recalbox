@@ -1,7 +1,7 @@
 import typing
 
 from configgen.Emulator import Emulator
-from configgen.crtswitchres.CRTTypes import CRTVideoStandard, CRTRegion
+from configgen.crtswitchres.CRTTypes import CRTVideoStandard, CRTRegion, CRTScreenType, CRTResolutionType
 
 VideoStandardToRegionMap = {
     "genesisplusgx":
@@ -111,6 +111,13 @@ class LibretroCoreConfigCRTSwitchres:
         lines["reicast_internal_resolution"] = '"{}"'.format("640x480")
         lines["reicast_cable_type"] = '"TV (RGB)"'
         lines["dolphin_efb_height"] = '480'
+
+        if system.Core == "cap32":
+            if system.CRTResolutionType != CRTResolutionType.Force240 and system.CRTScreenType >= CRTScreenType.kHz31:
+                lines["cap32_scr_crop"] = '"enabled"'
+            else:
+                lines["cap32_scr_crop"] = '"disabled"'
+
         #
         if system.Core in VideoStandardToRegionMap:
             if system.CRTVideoStandard in VideoStandardToRegionMap[system.Core]["values"]:
