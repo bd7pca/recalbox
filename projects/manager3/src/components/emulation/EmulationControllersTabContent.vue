@@ -105,23 +105,6 @@
           </WrappedSelect>
         </template>
       </FormFragmentContainer>
-      <FormFragmentContainer title="emulation.controllers.inputdriver.title">
-        <template v-slot:content>
-          <WrappedSelect
-            label="emulation.controllers.inputdriver.label"
-            :options="translatedInputdriverOptions"
-            :getter="global.inputdriver"
-            :setter="globalStore.post"
-            apiKey="inputdriver"
-            v-if="global.inputdriver"
-            help
-          >
-            <template v-slot:help>
-              {{ t('emulation.controllers.inputdriver.help') }}
-            </template>
-          </WrappedSelect>
-        </template>
-      </FormFragmentContainer>
       <FormFragmentContainer title="emulation.controllers.db9.title" v-if="isBoard(architecture.arch) && isDB9Available(architecture.arch)">
         <template v-slot:content>
           <WrappedToggle
@@ -330,7 +313,7 @@ const { ps3driverOptions, controllers } = storeToRefs(controllersStore);
 
 const globalStore = useGlobalStore();
 globalStore.fetch();
-const { inputdriverOptions, global } = storeToRefs(globalStore);
+const { global } = storeToRefs(globalStore);
 
 const emulationstationStore = useEmulationstationStore();
 emulationstationStore.fetch();
@@ -351,11 +334,6 @@ const isGPIOAvailable = (arch: Boards) => BOARDS.includes(arch);
 const translatedPadsOsdTypeOptions = computed(() => translatedAllowedStringListToSelectOptions(
   'emulation.controllers.osd.type.options',
   padsOsdTypeOptions.value,
-));
-
-const translatedInputdriverOptions = computed(() => translatedAllowedStringListToSelectOptions(
-  'emulation.controllers.inputdriver.options',
-  inputdriverOptions.value,
 ));
 
 const translatedPs3driverOptions = computed(() => translatedAllowedStringListToSelectOptions(
