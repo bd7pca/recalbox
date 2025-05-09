@@ -5,6 +5,7 @@
 #include "MenuModalRescanRoms.h"
 #include "guis/GuiMsgBoxScroll.h"
 #include "guis/GuiScraperRun.h"
+#include "patreon/PatronInfo.h"
 #include <systems/SystemManager.h>
 #include <scraping/ScraperFactory.h>
 #include <emulators/run/GameRunner.h>
@@ -57,7 +58,7 @@ void MenuModalRescanRoms::TaskComplete(const bool& result)
     modalText.Append(String::CRLF).Append(String::CRLF)
              .Append(_("Would you like to scrape newly added games now, using your current scraper configuration?"));
 
-  if (mTotalAdded == 0)
+  if (mTotalAdded == 0 || !PatronInfo::Instance().IsPatron())
     mWindow.pushGui(new GuiMsgBoxScroll(mWindow, _("GAMELIST UPDATE COMPLETED"), modalText, _("OK"), nullptr));
   else
   {
