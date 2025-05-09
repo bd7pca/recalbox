@@ -22,6 +22,9 @@ export const useFrontendStore = defineStore('frontend', {
       enableeditfavorites: {
         value: true,
       },
+      listfastmovenabled: {
+        value: true,
+      },
     },
   } as FrontendStoreState),
 

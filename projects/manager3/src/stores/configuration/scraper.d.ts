@@ -1,7 +1,7 @@
 /**
  * @author Nicolas TESSIER aka Asthonishia
  */
-import { StringListObject } from 'stores/types/misc';
+import { StringListObject, SimpleStringListObject } from 'stores/types/misc';
 
 export interface ScraperConfigResponse {
   'screenscraper.password': {
@@ -14,7 +14,7 @@ export interface ScraperConfigResponse {
   };
   extractregionfromfilename: {
     exist: boolean;
-    value: boolean;
+    value: string;
   };
   getnamefrom: {
     exist: boolean;
@@ -70,27 +70,15 @@ export interface ScraperConfigOptionsResponse {
   'screenscraper.password': {
     type: string;
   };
-  'screenscraper.media': {
-    type: string;
-    allowedStringList: string[];
-  };
+  'screenscraper.media': SimpleStringListObject;
   extractregionfromfilename: {
     type: string;
   };
-  getnamefrom: {
-    type: string;
-    allowedStringList: string[];
-  };
+  getnamefrom: SimpleStringListObject;
   'screenscraper.language': StringListObject;
   'screenscraper.region': StringListObject;
-  'screenscraper.thumbnail': {
-    type: string;
-    allowedStringList: string[];
-  };
-  'screenscraper.video': {
-    type: string;
-    allowedStringList: string[];
-  };
+  'screenscraper.thumbnail': SimpleStringListObject;
+  'screenscraper.video': SimpleStringListObject;
   'screenscraper.maps': {
     type: string;
   };
@@ -107,8 +95,5 @@ export interface ScraperConfigOptionsResponse {
   'screenscraper.p2k': {
     type: string;
   };
-  'screenscraper.regionPriority': {
-    type: string;
-    allowedStringList: string[];
-  };
+  'screenscraper.regionPriority': SimpleStringListObject;
 }

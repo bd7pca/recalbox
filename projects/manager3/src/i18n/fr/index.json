@@ -472,6 +472,14 @@
       },
       "wifi": {
         "title": "Wi-Fi",
+        "enabled": {
+          "label": "Activer le Wi-Fi",
+          "help": "Attention, si vous vous trompez dans vos informations vous risquez de ne plus pouvoir accéder à votre recalbox par le wifi.\n\nLes clés sont chiffrées et ne sont donc pas réaffichées dans les champs. Cela ne veut pas dire que la valeur n'est pas renseignée ! Si vous renseignez une valeur, cela écrasera la précédente."
+        },
+        "connect": {
+          "label": "Connecter automatiquement au Wi-Fi",
+          "help": "Cette option vous permet de connecter automatiquement au Wi-Fi."
+        },
         "region": {
           "title": "Indicatif pays du wifi",
           "help": "La valeur par défaut est JP car ce pays est le plus permissif en ce qui concerne le wifi."
@@ -496,8 +504,6 @@
           "title": "Priorité",
           "help": "Cette option vous permet de modifier la priorité de votre connexion wifi."
         },
-        "toggleButtonLabel": "Activer le Wi-Fi",
-        "help": "Attention, si vous vous trompez dans vos informations vous risquez de ne plus pouvoir accéder à votre recalbox par le wifi.\n\nLes clés sont chiffrées et ne sont donc pas réaffichées dans les champs. Cela ne veut pas dire que la valeur n'est pas renseignée ! Si vous renseignez une valeur, cela écrasera la précédente.",
         "ssid": {
           "title": "SSID",
           "help": "Cette option vous permet de renseigner le nom de votre connexion wifi."
@@ -573,6 +579,19 @@
         "enableeditfavorites": {
           "label": "Activer la modification des favoris",
           "help": "Cette option vous permet d'activer la possibilité d'ajouter ou de supprimer les favoris."
+        },
+        "listfastmovenabled": {
+          "label": "Activer le défilement rapide dans la liste de jeux",
+          "help": "Cette option vous permet d'activer la possibilité de défiler rapidement ou non dans les listes de jeux."
+        },
+        "gameTransition": {
+          "label": "Style de transition pour le lancement des jeux",
+          "options": {
+            "zoom": "Zoom",
+            "fade": "Fade",
+            "instant": "Instantanée"
+          },
+          "help": "Cette option vous permet de définir le style de transition au lancement des jeux."
         }
       },
       "filters": {
@@ -596,6 +615,18 @@
         "hidepreinstalledgames": {
           "label": "Cacher les jeux pré-installés",
           "help": "Cette option vous permet d'activer ou de désactiver l'affichage des jeux pré-installés."
+        },
+        "showonly3plusplayers": {
+          "label": "Afficher uniquement les jeux pour 3 joueurs ou plus",
+          "help": "Cette option vous permet d'activer ou de désactiver l'affichage uniquement des jeux pour 3 joueurs ou plus dans chaque système."
+        },
+        "yokoonly": {
+          "label": "Afficher uniquement les jeux Yoko",
+          "help": "Cette option vous permet d'activer ou de désactiver l'affichage uniquement des jeux Yoko dans chaque système."
+        },
+        "tateonly": {
+          "label": "Afficher uniquement les jeux Tate",
+          "help": "Cette option vous permet d'activer ou de désactiver l'affichage uniquement des jeux Tate dans chaque système."
         },
         "hidenogames": {
           "label": "Cacher les non-jeux",
@@ -662,7 +693,7 @@
           "help": "Cette option vous permet de choisir la région à utiliser avec les thèmes pour afficher les logos des systèmes correspondants."
         },
         "carousel": {
-          "label": "Animation du bandeau",
+          "label": "Animation du carrousel",
           "help": {
             "availableOptions": "Cette option vous permet de choisir la façon dont s'effectue l'animation pendant le déplacement entre systèmes. Options disponibles :",
             "0": "Si ceci est activé, la transition entre les systèmes sera animée.",
@@ -689,6 +720,25 @@
             "label": "Durée d'affichage de la popup de netplay",
             "help": "Cette option vous permet de choisir en secondes le temps d'affichage de la popup de netplay."
           }
+        }
+      },
+      "onegameonerom": {
+        "title": "One Game One Rom (1G1R)",
+        "onegameonerom": {
+          "label": "Activer le mode One Game One Rom",
+          "help": "Cette option vous permet d'activer ou de désactiver le mode One Game One Rom."
+        },
+        "rompreferredregion": {
+          "label": "Région prioritaire",
+          "help": "Cette option vous permet de choisir la région préférée à utiliser."
+        },
+        "romsecondpreferredregion": {
+          "label": "Seconde région prioritaire",
+          "help": "Cette option vous permet de choisir la région secondaire préférée à utiliser."
+        },
+        "rompreferredfallback": {
+          "label": "Troisième région prioritaire",
+          "help": "Cette option vous permet de choisir la région de fallback à utiliser."
         }
       }
     },
@@ -915,12 +965,12 @@
           "help": "Cette option vous permet, si vous avez choisi d'utiliser un shader personnalisé, de choisir un shader à utiliser."
         },
         "integerscale": {
-          "label": "Activer le pixel perfect",
+          "label": "Ajuster l'échelle (pixel parfait)",
           "help": "Cette option vous permet d'activer ou de désactiver la mise à l'échelle de vos jeux. Ce mode de mise à l'échelle de l'image \"Pixel Perfect\" consiste à obtenir le rendu exact des jeux sur un écran moderne."
         },
         "smooth": {
           "title": "Lissage des jeux",
-          "label": "Activer le lissage des jeux",
+          "label": "Lisser les jeux",
           "help": "Cette option vous permet de lisser le rendu vidéo de vos jeux."
         },
         "recalboxoverlays": {
@@ -934,6 +984,14 @@
         "vulkandriver": {
           "label": "Activer le pilote vidéo Vulkan",
           "help": "Cette option vous permet d'activer ou de désactiver l'utilisation du pilote vidéo Vulkan."
+        },
+        "hdmode": {
+          "label": "Mode HD",
+          "help": "Cette option vous permet d'activer ou de désactiver le mode HD."
+        },
+        "widescreenmode": {
+          "label": "Mode écran large",
+          "help": "Cette option vous permet d'activer ou de désactiver le mode Widescreen."
         }
       },
       "saves": {
@@ -1070,6 +1128,15 @@
         "usedatabasenames": {
           "label": "Toujours utiliser les noms officiels",
           "help": "Cette option vous permet d'activer ou de désactiver la possibilité d'utiliser les noms officiels des jeux arcade."
+        },
+        "autoblitter": {
+          "label": "Auto Blitter (FBNeo / MAME)",
+          "options": {
+            "none": "Aucun",
+            "recalbox": "Recalbox",
+            "viku": "Viku"
+          },
+          "help": "Cette option vous permet d'activer le blitter automatique et les paramètres CPU. Peut améliorer la précision d'émulation des jeux comme Cave."
         }
       },
       "translation": {
@@ -1362,16 +1429,6 @@
           "label": "Activer les vibrations",
           "help": "Cette option permet d'activer les vibrations sur les manettes compatibles."
         }
-      },
-      "inputdriver": {
-        "title": "Pilote",
-        "label": "Pilote de manette",
-        "options": {
-          "auto": "Automatique",
-          "sdl2": "SDL2",
-          "udev": "Udev"
-        },
-        "help": "Cette option vous permet de choisir le pilote à utiliser pour vos manettes."
       }
     },
     "screenshots": {
@@ -1416,6 +1473,42 @@
           "help": "Cette option vous permet de désactiver la playlist des musiques."
         }
       }
+    }
+  },
+  "regions": {
+    "list": {
+      "ame": "Amérique latine",
+      "asi": "Asie",
+      "au": "Australie",
+      "br": "Brésil",
+      "bg": "Bulgarie",
+      "ca": "Canada",
+      "cl": "Chili",
+      "cn": "Chine",
+      "cz": "République Tchèque",
+      "de": "Allemagne",
+      "dk": "Danemark",
+      "eu": "Europe",
+      "es": "Espagne",
+      "fi": "Finlande",
+      "fr": "France",
+      "gr": "Grèce",
+      "hu": "Hongrie",
+      "il": "Israel",
+      "it": "Italie",
+      "jp": "Japon",
+      "kr": "Corée",
+      "none": "Aucun",
+      "nl": "Pays Bas",
+      "no": "Norvège",
+      "nz": "Nouvelle Zélande",
+      "pl": "Pologne",
+      "pt": "Portugal",
+      "ru": "Russie",
+      "se": "Suède",
+      "uk": "Royaume-Uni",
+      "us": "USA",
+      "wor": "Monde"
     }
   }
 }
