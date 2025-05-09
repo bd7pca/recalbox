@@ -57,6 +57,8 @@ class CrtRGBDual2 : public ICrtInterface
     //! Return select output frequency
     [[nodiscard]] HorizontalFrequency GetHorizontalFrequency() const override {
       HorizontalFrequency configFreq = static_cast<HorizontalFrequency>(CrtConf::Instance().GetSystemCRTScreenType());
+      if(GetRGBDualCompositeSwitchState())
+        return HorizontalFrequency::KHz15;
       if(configFreq != ICrtInterface::HorizontalFrequency::Auto)
         return configFreq;
       return GetRGBDual31khzSwitchState() ? HorizontalFrequency::KHz31 : HorizontalFrequency::KHz15;
