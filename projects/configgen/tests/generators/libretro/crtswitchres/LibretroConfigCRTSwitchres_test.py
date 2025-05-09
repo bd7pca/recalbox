@@ -556,3 +556,4 @@ def test_given_dreamcast_game_on_31kHz_240pat120hz_force240pat120():
 
     assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHz31at120.value
 
+
