@@ -135,6 +135,7 @@ const { translatedAllowedStringListToSelectOptions } = useTools();
 
 const kodiStore = useKodiStore();
 kodiStore.fetch();
+kodiStore.fetchOptions();
 const { videoModeOptions, waitModeOptions, kodi } = storeToRefs(kodiStore);
 
 const translatedWaitModeOptions = computed(() => translatedAllowedStringListToSelectOptions(

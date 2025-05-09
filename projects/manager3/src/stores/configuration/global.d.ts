@@ -168,6 +168,14 @@ export interface GlobalConfigResponse {
     exist: boolean;
     value: number;
   };
+  autoblitter: {
+    exist: boolean;
+    value: string;
+  };
+  crthandheldformat: {
+    exist: boolean;
+    value: string;
+  };
 }
 
 export interface GlobalConfigOptionsResponse {
@@ -189,10 +197,7 @@ export interface GlobalConfigOptionsResponse {
     lowerValue: number;
     higherValue: number;
   };
-  shaderset: {
-    type: string;
-    allowedStringList: string[];
-  };
+  shaderset: SimpleStringListObject;
   'netplay.lobby': {
     type: string;
   };
@@ -225,24 +230,14 @@ export interface GlobalConfigOptionsResponse {
   'retroachievements.hardcore': {
     type: string;
   };
-  ratio: {
-    type: string;
-    allowedStringList: string[];
-  };
+  ratio: SimpleStringListObject;
   smooth: {
     type: string;
   };
-  'demo.systemlist': SimpleStringListObject;
-  'netplay.relay': {
-    type: string;
-    allowedStringList: string[];
-  };
+  'demo.systemlist': StringListObject;
+  'netplay.relay': SimpleStringListObject;
   rewind: {
     type: string;
-  };
-  inputdriver: {
-    type: string;
-    allowedStringList: string[];
   };
   integerscale: {
     type: string;
@@ -256,10 +251,7 @@ export interface GlobalConfigOptionsResponse {
   'show.savestate.before.run': {
     type: string;
   };
-  softpatching: {
-    type: string;
-    allowedStringList: string[];
-  };
+  softpatching: SimpleStringListObject;
   configfile: {
     type: string;
   };
@@ -301,4 +293,6 @@ export interface GlobalConfigOptionsResponse {
     lowerValue: number;
     higherValue: number;
   };
+  autoblitter: SimpleStringListObject;
+  crthandheldformat: SimpleStringListObject;
 }
