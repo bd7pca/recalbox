@@ -662,7 +662,7 @@
           "help": "Cette option vous permet de choisir la région à utiliser avec les thèmes pour afficher les logos des systèmes correspondants."
         },
         "carousel": {
-          "label": "Animation du bandeau",
+          "label": "Animation du carrousel",
           "help": {
             "availableOptions": "Cette option vous permet de choisir la façon dont s'effectue l'animation pendant le déplacement entre systèmes. Options disponibles :",
             "0": "Si ceci est activé, la transition entre les systèmes sera animée.",
@@ -915,12 +915,12 @@
           "help": "Cette option vous permet, si vous avez choisi d'utiliser un shader personnalisé, de choisir un shader à utiliser."
         },
         "integerscale": {
-          "label": "Activer le pixel perfect",
+          "label": "Ajuster l'échelle (pixel parfait)",
           "help": "Cette option vous permet d'activer ou de désactiver la mise à l'échelle de vos jeux. Ce mode de mise à l'échelle de l'image \"Pixel Perfect\" consiste à obtenir le rendu exact des jeux sur un écran moderne."
         },
         "smooth": {
           "title": "Lissage des jeux",
-          "label": "Activer le lissage des jeux",
+          "label": "Lisser les jeux",
           "help": "Cette option vous permet de lisser le rendu vidéo de vos jeux."
         },
         "recalboxoverlays": {
@@ -934,6 +934,14 @@
         "vulkandriver": {
           "label": "Activer le pilote vidéo Vulkan",
           "help": "Cette option vous permet d'activer ou de désactiver l'utilisation du pilote vidéo Vulkan."
+        },
+        "hdmode": {
+          "label": "Mode HD",
+          "help": "Cette option vous permet d'activer ou de désactiver le mode HD."
+        },
+        "widescreenmode": {
+          "label": "Mode écran large",
+          "help": "Cette option vous permet d'activer ou de désactiver le mode Widescreen."
         }
       },
       "saves": {
@@ -1070,6 +1078,15 @@
         "usedatabasenames": {
           "label": "Toujours utiliser les noms officiels",
           "help": "Cette option vous permet d'activer ou de désactiver la possibilité d'utiliser les noms officiels des jeux arcade."
+        },
+        "autoblitter": {
+          "label": "Auto Blitter (FBNeo / MAME)",
+          "options": {
+            "none": "Aucun",
+            "recalbox": "Recalbox",
+            "viku": "Viku"
+          },
+          "help": "Cette option vous permet d'activer le blitter automatique et les paramètres CPU. Peut améliorer la précision d'émulation des jeux comme Cave."
         }
       },
       "translation": {
@@ -1362,16 +1379,6 @@
           "label": "Activer les vibrations",
           "help": "Cette option permet d'activer les vibrations sur les manettes compatibles."
         }
-      },
-      "inputdriver": {
-        "title": "Pilote",
-        "label": "Pilote de manette",
-        "options": {
-          "auto": "Automatique",
-          "sdl2": "SDL2",
-          "udev": "Udev"
-        },
-        "help": "Cette option vous permet de choisir le pilote à utiliser pour vos manettes."
       }
     },
     "screenshots": {

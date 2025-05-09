@@ -14,7 +14,7 @@ export interface ScraperConfigResponse {
   };
   extractregionfromfilename: {
     exist: boolean;
-    value: boolean;
+    value: string;
   };
   getnamefrom: {
     exist: boolean;

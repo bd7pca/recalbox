@@ -13,10 +13,10 @@ Ces settings sont dit "déclaratifs", c'est-à-dire qu'ils ne sont pas hardcodé
 
 # Fonctionnement interne et edition
 
-Ces settings sont déclarés dans le XML des menus, dans un menu spécial. Pour ES, ce sont des entrées menu standard sur lesquelles il doit executer des operations spéciale lorsque le menu est créé et lorsqu'on change une entrée.
+Ces settings sont déclarés dans le XML des menus, dans un menu spécial. Pour ES, ce sont des entrées menu standard sur lesquelles il doit exécuter des operations spéciale lorsque le menu est créé et lorsqu'on change une entrée.
 
 Le XML de déclaration des menus est embarqué dans ES et ne peut donc être modifié, mais... on a prévu des raccourcis claviers (il vous en faudra donc un) pour générer un fichier réel qui sera modifiable et qui sera chargé en priorité par ES:
-- **ALT+F8** : Ecrit le fichier XML à l'emplacement `/recalbox/share/system/.emulationstation/menu.xml` (ou `\\RECALBOX\system\.emulationstation\menu.xml`). Si le fichier existe déjà, il vous demandera confirmation pour l'écraser, donc pas de risque de perdre vos settings par inadvertance.
+- **ALT+F8** : Modifie le fichier XML à l'emplacement `/recalbox/share/system/.emulationstation/menu.xml` (ou `\\RECALBOX\system\.emulationstation\menu.xml`). Si le fichier existe déjà, il vous demandera confirmation pour l'écraser, donc pas de risque de perdre vos settings par inadvertance.
 - **ALT+F7** : Recharge les menus. Il ne doit y avoir aucun menu ou fenêtre (bios/Scrape, ...) à l'écran. Si c'est le cas, il vous sera demandé de tout fermer avant de recommencer.
 
 Ces raccourcis ne fonctionnent **que sur les alphas**.
@@ -45,7 +45,7 @@ La zone qui nous intéresse se situe en début de fichier :
 	</menu>
 ```
 
-## Editer des options ou en rajouter
+## Modifier des options ou en rajouter
 
 Si vous voulez rajouter une option ou modifier une option existante, repérez le menu qui vous intéresse grace au nom de l'émulateur dans le `caption`
 Si vous voulez rajouter un set d'options inexistantes pour un core/émulateur, commencez par ajouter une entrée menu comma ça :
@@ -55,7 +55,7 @@ Si vous voulez rajouter un set d'options inexistantes pour un core/émulateur, c
 	-->
 	<menu id="EmulatorSpecificSettings">
 	  ...
-		<menu id="auto" caption="Emulateur PS12 Standalone" include="true">
+		<menu id="auto" caption="Émulateur PS12 Standalone" include="true">
 		</menu>
 	</menu>
 ```
@@ -73,11 +73,11 @@ Pour ajouter une option, on va ajouter une entrée `<setting ... />` avec une s�
 	-->
 	<menu id="EmulatorSpecificSettings">
 	  ...
-		<menu id="auto" caption="Emulateur PS12 Standalone" include="true">
+		<menu id="auto" caption="Émulateur PS12 Standalone" include="true">
             <setting caption="To infinite and beyond!" core="ps12" file="$config/ps12/ps12.ini" fileType="sini" key="youredreaming.rts" type="bool" default="0" help="Activate RTX on all GPU!" />
             <setting caption="PS13 compatibility" core="ps12" file="$config/ps12/ps12.ini" fileType="sini" key="youredreaming.ps5" type="bool" default="0" help="Activate compatibility with PS13 and even PS14 games" />
             <setting caption="Internal HDD Capacity in TB" core="ps12" file="$config/ps12/ps12.ini" fileType="sini" key="youredreaming.hdd" type="range" values="1:128:1" default="0" help="Define the emulated internal HDD capacity in TeraByte" />
-            <setting caption="Scaclines" core="ps12" file="$config/ps12/ps12.ini" fileType="sini" key="youredreaming.scanlines" type="list" values="0:What? Scanlines in HDMI 16K ?!|1:Soft scanlines|2:Heavy scanlines" default="2" help="Run PS12 like in good ol'times :D" />
+            <setting caption="Scanlines" core="ps12" file="$config/ps12/ps12.ini" fileType="sini" key="youredreaming.scanlines" type="list" values="0:What? Scanlines in HDMI 16K ?!|1:Soft scanlines|2:Heavy scanlines" default="2" help="Run PS12 like in good ol'times :D" />
 		</menu>
 	</menu>
 ```
@@ -100,11 +100,11 @@ Pour ajouter une option, on va ajouter une entrée `<setting ... />` avec une s�
 
 ### Raccourcis utilisables dans la propriété `file`
 
-- `$home` equivaut à `/recalbox/share/system`, certains standalone mettent leur fichier de config ici
-- `$bios` equivaut à `/recalbox/share/bios` au cas où certains émulateurs iraient encore mettre des choses dans les bios :)
-- `$saves` equivaut à `/recalbox/share/saves` pareil, au cas où des émulateurs iraient écrire des settings dans les saves
-- `$configs` equivaut à `/recalbox/share/system/configs`, c'est là où on trouvera beaucoup de fichier de config
-- `$.config` equivaut à `/recalbox/share/system/.config`, idem
+- `$home` équivaut à `/recalbox/share/system`, certains standalone mettent leur fichier de config ici
+- `$bios` équivaut à `/recalbox/share/bios` au cas où certains émulateurs iraient encore mettre des choses dans les bios :)
+- `$saves` équivaut à `/recalbox/share/saves` pareil, au cas où des émulateurs iraient écrire des settings dans les saves
+- `$configs` équivaut à `/recalbox/share/system/configs`, c'est là où on trouvera beaucoup de fichier de config
+- `$.config` équivaut à `/recalbox/share/system/.config`, idem
 
 ### Detail du type de fichier
 
@@ -118,9 +118,9 @@ Ces deux types devraient pouvoir gérer la très grande majorité des fichiers d
 
 Les type de valeurs sont à choisir parmi :
 - `list` : un choix parmi une liste de valeurs
-- `bool` : Choix binaire, dont les valeurs sont obligatoirement 0 ou 1
-- `ybool` : Choix binaire dont les valeurs sont `yes` et `no`
-- `tbool` : Choix binaire dont les valeurs sont obligatoirement `true` et `false`
+- `nbool` : Choix binaire, dont les valeurs sont obligatoirement 0 ou 1.
+- `ybool` : Choix binaire dont les valeurs sont `yes` et `no`.
+- `tbool` : Choix binaire dont les valeurs sont obligatoirement `true` et `false`.
 - `cbool` : Choix binaire dont les valeurs sont définies par la propriété `values`
 - `range` : Valeur entière variant entre un minimum et un maximum avec un pas de 1 ou plus.
 
@@ -128,8 +128,8 @@ Ces différents types devraient permettre de gérer tous les cas de figure, mais
 
 ### Détail de le propriété `props`
 
-Les propriété sont une série de caractères, determinant la façon dont la valeur va être lue et surtout écrite.
-`props` peut donc contenir un ou plusieurs caractères, parmi:
+Les propriétés sont une série de caractères, determinant la façon dont la valeur va être lue et surtout écrite.
+`props` peut donc contenir un ou plusieurs caractères, parmi :
 - `q` : Simple quote. La valeur est écrite entre ''
 - `d` : Double quote. La valeur est écrite entre ""
 - `u` : Uppercase. La valeur est convertie en majuscule avant écriture. Intéressant pour les booléens dont les valeurs sont `TRUE` et `FALSE` par exemple
@@ -154,9 +154,9 @@ Q: Que faire si mon setting n'apparait pas ?
 
 A: Commencer par verifier le contenu de `core`. Si c'est bon, vérifiez les logs, vous avez certainement commis une erreur et le setting est invalide.
 
-Q: L'émulateur qui m'interesse a un type de fichier qui n'est ni un `ini`, ni un `sini`, que faire?
+Q: L'émulateur qui m'intéresse a un type de fichier qui n'est ni un `ini`, ni un `sini`, que faire ?
 
-A: Demander a BK si c'est gérable et si on peut ajouter cve type de fichier
+A: Demander a BK si c'est gérable et si on peut ajouter ce type de fichier
 
 Q: Je n'arrive pas à ...
 
