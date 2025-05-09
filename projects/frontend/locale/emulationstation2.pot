@@ -5203,3 +5203,7 @@ msgstr ""
 #
 msgid "The bootloader of your Raspberry Pi has been automatically updated."
 msgstr ""
+
+#
+msgid "Arcade"
+msgstr ""

@@ -112,7 +112,7 @@ const { t } = useI18n({ useScope: 'global' });
 
 const audioStore = useAudioStore();
 audioStore.fetch();
-
+audioStore.fetchOptions();
 const {
   deviceOptions,
   volumeOptions,

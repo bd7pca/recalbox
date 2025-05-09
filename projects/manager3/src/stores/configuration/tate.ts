@@ -16,7 +16,7 @@ export const useTateStore = defineStore('tate', {
     _baseUrl: CONFIGURATION.tate,
     _tateOptions: {
       gamerotation: {
-        allowedStringList: [''],
+        allowedStringList: [] as string[],
       },
     },
     tate: {

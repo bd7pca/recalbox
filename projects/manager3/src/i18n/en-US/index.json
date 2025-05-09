@@ -915,7 +915,7 @@
           "help": "This option allows you, you you selected to use a custom shader, to choose a shader to use."
         },
         "integerscale": {
-          "label": "Enables pixel perfect",
+          "label": "Pixel perfect",
           "help": "This option allows you to enable or disable pixel perfect image scaling. Activating the \"Pixel Perfect\" image scaling mode which is to get the exact rendering of the games on a modern screen."
         },
         "smooth": {
@@ -934,6 +934,14 @@
         "vulkandriver": {
           "label": "Enables video driver Vulkan",
           "help": "This option allows you to enable or disable the usage of the video driver Vulkan."
+        },
+        "hdmode": {
+          "label": "HD mode",
+          "help": "This option allows you to enable or disable the HD mode."
+        },
+        "widescreenmode": {
+          "label": "Widescreen mode",
+          "help": "This option allows you to enable or disable the Widescreen mode."
         }
       },
       "saves": {
@@ -1070,6 +1078,15 @@
         "usedatabasenames": {
           "label": "Always use official names",
           "help": "This option allows you to enable or disable the use of official names."
+        },
+        "autoblitter": {
+          "label": "Auto Blitter (FBNeo / MAME)",
+          "options": {
+            "none": "None",
+            "recalbox": "Recalbox",
+            "viku": "Viku"
+          },
+          "help": "This option allows you to enable automatic blitter and CPU settings. Can enhance emulation precision on games like Cave."
         }
       },
       "translation": {
@@ -1362,16 +1379,6 @@
           "label": "Enable rumble",
           "help": "This option allows you to enable rumble on compatibles controllers."
         }
-      },
-      "inputdriver": {
-        "title": "Driver",
-        "label": "Controller driver",
-        "options": {
-          "auto": "Auto",
-          "sdl2": "SDL2",
-          "udev": "Udev"
-        },
-        "help": "This option allows you to choose the driver to use for your controllers."
       }
     },
     "screenshots": {

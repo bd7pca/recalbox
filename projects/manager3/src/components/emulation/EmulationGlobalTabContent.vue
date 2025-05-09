@@ -134,6 +134,32 @@
             </template>
           </WrappedToggle>
 
+          <WrappedToggle
+            label="emulation.global.display.hdmode.label"
+            :getter="global.hdmode"
+            :setter="globalStore.post"
+            apiKey="hdmode"
+            v-if="global.hdmode"
+            help
+          >
+            <template v-slot:help>
+              {{ t('emulation.global.display.hdmode.help') }}
+            </template>
+          </WrappedToggle>
+
+          <WrappedToggle
+            label="emulation.global.display.widescreenmode.label"
+            :getter="global.widescreenmode"
+            :setter="globalStore.post"
+            apiKey="widescreenmode"
+            v-if="global.widescreenmode"
+            help
+          >
+            <template v-slot:help>
+              {{ t('emulation.global.display.widescreenmode.help') }}
+            </template>
+          </WrappedToggle>
+          
         </template>
       </FormFragmentContainer>
       <FormFragmentContainer title="emulation.global.saves.title">
@@ -313,6 +339,19 @@
               {{ t('emulation.global.arcade.usedatabasenames.help') }}
             </template>
           </WrappedToggle>
+          <WrappedSelect
+            label="emulation.global.arcade.autoblitter.label"
+            :options="translatedAutoblitterOptions"
+            :getter="global.autoblitter"
+            :setter="globalStore.post"
+            apiKey="autoblitter"
+            v-if="global.autoblitter"
+            help
+          >
+            <template v-slot:help>
+              {{ t('emulation.global.arcade.autoblitter.help') }}
+            </template>
+          </WrappedSelect>
           <WrappedMultipleSelect
             label="emulation.global.virtualarcade.manufacturers.label"
             :options="translatedVirtualArcadeManufacturersOptions"
@@ -484,6 +523,7 @@ const {
   translateToOptions,
   videomodeOptions,
   softpatchingOptions,
+  autoblitterOptions,
   global,
 } = storeToRefs(globalStore);
 
@@ -500,7 +540,9 @@ const { autorun } = storeToRefs(autorunStore);
 
 const tateStore = useTateStore();
 tateStore.fetch();
+tateStore.fetchOptions();
 const { tate, gameRotationOptions } = storeToRefs(tateStore);
+
 
 const translatedVirtualArcadeManufacturersOptions = computed(() => {
   return translatedAllowedStringListToSelectOptions(
@@ -526,8 +568,14 @@ const translatedTateGamerotationOptions = computed(() => translatedAllowedString
 
 const translatedGlobalSoftpatchingOptions = computed(() => translatedAllowedStringListToSelectOptions(
   'emulation.global.softpatching.select.options',
-  softpatchingOptions.value,
+  softpatchingOptions.value
 ));
+
+const translatedAutoblitterOptions = computed(() => translatedAllowedStringListToSelectOptions(
+  'emulation.global.arcade.autoblitter.options',
+  autoblitterOptions.value,
+));
+
 </script>
 
 <style lang="sass" scoped>
