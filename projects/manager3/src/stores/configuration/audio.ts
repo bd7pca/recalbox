@@ -19,8 +19,8 @@ export const useAudioStore = defineStore('audio', {
     _baseUrl: CONFIGURATION.audio,
     _audioOptions: {
       device: {
-        allowedStringList: [''],
-        displayableStringList: [''],
+        allowedStringList: [] as string[],
+        displayableStringList: [] as string[],
       },
       volume: {
         lowerValue: 0,
@@ -31,7 +31,7 @@ export const useAudioStore = defineStore('audio', {
         higherValue: 100,
       },
       mode: {
-        allowedStringList: [''],
+        allowedStringList: [] as string[],
       },
     },
     audio: {
