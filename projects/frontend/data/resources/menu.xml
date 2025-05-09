@@ -190,7 +190,7 @@
 			<item id="CrtAvoidInterlacedTateOnYokoAndHandhelds" if="hardware.crtinterlaced" caption="AVOID INTERLACED MODES FOR TATE GAMES ON YOKO AND HANDHELDS" help="Avoid interlaced mode for tate (vertical) games on yoko (horizontal) screens, and for handhelds consoles." />
 			<header caption="DIP SWITCHES"/>
 			<item id="CrtForced50hzDip"  caption="FORCED 50HZ DIP SWITCH" />
-			<item id="CrtForced31kHzDip"  caption="FORCED 31kHz DIP SWITCH" />
+			<item id="CrtForced31kHzDip"  caption="FORCED 31kHz/MULTISYNC DIP SWITCH" />
 			<item id="CrtForcedCompositeDip"  caption="FORCED COMPOSITE DIP SWITCH" />
 			<header caption="31 KHZ" />
 			<item id="CrtScanline240in480" caption="SCANLINES FOR 240P GAMES IN 480" help="Add scanlines when running games in 480p on 31kHz screen." grayedHelp="You're not in 31khz mode" />
