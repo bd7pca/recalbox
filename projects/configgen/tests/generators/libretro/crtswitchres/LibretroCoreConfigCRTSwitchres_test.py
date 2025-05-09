@@ -54,3 +54,29 @@ def test_given_gamecube_then_force_480px_fb():
     config = LibretroCoreConfigCRTSwitchres().createConfigFor(emulator)
 
     assert config["dolphin_efb_height"] == '480'
+
+def test_given_cpc_game_on_31kHz_remove_overscan():
+    emulator = configureForCrt(
+        Emulator(name='amstradcpc', videoMode='1920x1080', ratio='auto', emulator='libretro', core='cap32'),
+        crtresolutiontype="480", crtscreentype="kHz31", crtadaptor="recalboxrgbdual2", crtsuperrez="0")
+    config = LibretroCoreConfigCRTSwitchres().createConfigFor(emulator)
+    assert config["cap32_scr_crop"] == '"enabled"'
+
+    emulator = configureForCrt(
+        Emulator(name='amstradcpc', videoMode='1920x1080', ratio='auto', emulator='libretro', core='cap32'),
+        crtresolutiontype="auto", crtscreentype="kHz31", crtadaptor="recalboxrgbdual2", crtsuperrez="0")
+    config = LibretroCoreConfigCRTSwitchres().createConfigFor(emulator)
+    assert config["cap32_scr_crop"] == '"enabled"'
+
+    emulator = configureForCrt(
+        Emulator(name='amstradcpc', videoMode='1920x1080', ratio='auto', emulator='libretro', core='cap32'),
+        crtresolutiontype="auto", crtscreentype="kHzTriFreq", crtadaptor="recalboxrgbdual2", crtsuperrez="0")
+    config = LibretroCoreConfigCRTSwitchres().createConfigFor(emulator)
+    assert config["cap32_scr_crop"] == '"enabled"'
+
+    emulator = configureForCrt(
+        Emulator(name='amstradcpc', videoMode='1920x1080', ratio='auto', emulator='libretro', core='cap32'),
+        crtresolutiontype="auto", crtscreentype="kHz15", crtadaptor="recalboxrgbdual2", crtsuperrez="0")
+    config = LibretroCoreConfigCRTSwitchres().createConfigFor(emulator)
+    assert config["cap32_scr_crop"] == '"disabled"'
+
