@@ -158,7 +158,7 @@
             </WrappedSelect>
             <WrappedSelect
               label="settings.scraper.screenscraper.i18n.region.title"
-              :options="regionOptions"
+              :options="translatesRegionOptions"
               :getter="scraper['screenscraper.region']"
               :setter="scraperStore.post"
               apiKey="screenscraper.region"
@@ -234,6 +234,11 @@ const translatedThumbnailOptions = computed(() => translatedAllowedStringListToS
 const translatedVideoOptions = computed(() => translatedAllowedStringListToSelectOptions(
   'settings.scraper.screenscraper.medias.video.options',
   videoOptions.value,
+));
+
+const translatesRegionOptions = computed(() => translatedAllowedStringListToSelectOptions(
+  'regions.list',
+  regionOptions.value
 ));
 
 const translatedRegionPriorityOptions = computed(() => translatedAllowedStringListToSelectOptions(
