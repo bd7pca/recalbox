@@ -54,6 +54,10 @@ export interface WifiConfigResponse extends WifiBaseConfigResponse {
     exist: boolean;
     value: string;
   };
+  connect: {
+    exist: boolean;
+    value: boolean;
+  };
 }
 
 export interface WifiConfigOptionsResponse extends WifiBaseConfigOptionsResponse {
@@ -81,5 +85,9 @@ export interface WifiConfigOptionsResponse extends WifiBaseConfigOptionsResponse
   nameservers: {
     type: string;
     allowedChars: string;
+  };
+  connect: {
+    type: string;
+    value: boolean;
   };
 }

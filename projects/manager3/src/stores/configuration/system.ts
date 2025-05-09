@@ -33,7 +33,7 @@ export const useSystemStore = defineStore('system', {
         allowedStringList: [''],
       },
       'emulators.specialkeys': {
-        allowedStringList: [''],
+        allowedStringList: [] as string[],
       },
       'es.videomode': {
         allowedStringList: [''],
@@ -44,16 +44,16 @@ export const useSystemStore = defineStore('system', {
         higherValue: 300,
       },
       'splash.select': {
-        allowedStringList: [''],
+        allowedStringList: [] as string[],
       },
       'power.switch': {
-        allowedStringList: [''],
+        allowedStringList: [] as string[],
       },
       'secondminitft.type': {
-        allowedStringList: [''],
+        allowedStringList: [] as string[],
       },
       'secondminitft.resolution': {
-        allowedStringList: [''],
+        allowedStringList: [] as string[],
       },
       'secondminitft.backlightcontrol': {
         lowerValue: 0,
@@ -104,9 +104,6 @@ export const useSystemStore = defineStore('system', {
         value: true,
       },
       'secondminitft.enabled': {
-        value: false,
-      },
-      displaybyfilename: {
         value: false,
       },
       kblayout: {

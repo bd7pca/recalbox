@@ -7,10 +7,17 @@ export interface FrontendConfigResponse {
     exist: boolean;
     value: boolean;
   };
+  listfastmovenabled: {
+    exist: boolean;
+    value: boolean;
+  };
 }
 
 export interface FrontendConfigOptionsResponse {
   enableeditfavorites: {
+    type: string;
+  };
+  listfastmovenabled: {
     type: string;
   };
 }

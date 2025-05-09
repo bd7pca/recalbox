@@ -22,10 +22,10 @@ export const useScraperStore = defineStore('scraper', {
     _baseUrl: CONFIGURATION.scraper,
     _scraperOptions: {
       'screenscraper.media': {
-        allowedStringList: [''],
+        allowedStringList: [] as string[],
       },
       getnamefrom: {
-        allowedStringList: [''],
+        allowedStringList: [] as string[],
       },
       'screenscraper.language': {
         allowedStringList: [''],
@@ -36,22 +36,26 @@ export const useScraperStore = defineStore('scraper', {
         displayableStringList: [''],
       },
       'screenscraper.thumbnail': {
-        allowedStringList: [''],
+        allowedStringList: [] as string[],
       },
       'screenscraper.video': {
-        allowedStringList: [''],
+        allowedStringList: [] as string[],
       },
       source: {
         allowedStringList: [''],
         displayableStringList: [''],
       },
       'screenscraper.regionPriority': {
-        allowedStringList: [''],
+        allowedStringList: [] as string[],
       },
     },
     scraper: {
-      getnamefrom: {},
-      extractregionfromfilename: {},
+      getnamefrom: {
+        value: '0',
+      },
+      extractregionfromfilename: {
+        value: '1',
+      },
       source: {
         value: 'ScreenScraper',
       },
@@ -73,13 +77,22 @@ export const useScraperStore = defineStore('scraper', {
       'screenscraper.p2k': {
         value: false,
       },
+      'screenscraper.regionPriority': {
+        value: 'DetectedRegion',
+      },
+      'screenscraper.language': {
+        value: 'fr',
+      },
+      'screenscraper.region': {
+        value: 'wor',
+      },
     },
   } as ScraperStoreState),
 
   getters: {
     mediaOptions: (state) => state._scraperOptions['screenscraper.media'],
     languageOptions: (state) => displayableStringListToSelectOptions(state._scraperOptions['screenscraper.language']),
-    regionOptions: (state) => displayableStringListToSelectOptions(state._scraperOptions['screenscraper.region']),
+    regionOptions: (state) => state._scraperOptions['screenscraper.region'],
     thumbnailOptions: (state) => state._scraperOptions['screenscraper.thumbnail'],
     videoOptions: (state) => state._scraperOptions['screenscraper.video'],
     getNameFromOptions: (state) => state._scraperOptions.getnamefrom,

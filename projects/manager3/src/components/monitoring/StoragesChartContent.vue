@@ -15,7 +15,7 @@
     <div class="absolute-full flex items-center">
       <q-icon :name="item.icon" color="secondary"/>
       <div class="progress-text">
-        {{ item.recalbox }} | {{ (item.used * 100).toFixed(2) }}%
+        {{ item.recalbox }} | {{ (item.used * 100).toFixed(2) }}% | {{ item.label }}
       </div>
     </div>
   </q-linear-progress>
@@ -44,6 +44,7 @@ const items = computed(() => {
         icon: 'mdi-harddisk',
         mount: storages[key].mount,
         used: storages[key].used / storages[key].size,
+        label: storages[key].label,
       },
     };
   });

@@ -4,6 +4,7 @@
 import { LocalStorage, Quasar } from 'quasar';
 import type { QuasarLanguage } from 'quasar';
 
+// Map des langues supportées
 const langMap: Record<string, () => Promise<{ default: QuasarLanguage }>> = {
   fr: () => import('quasar/lang/fr'),
   'fr-fr': () => import('quasar/lang/fr'),
@@ -12,15 +13,15 @@ const langMap: Record<string, () => Promise<{ default: QuasarLanguage }>> = {
 };
 
 export default async (): Promise<void> => {
-  const iso = LocalStorage.getItem('locale') ?? 'en-us';
-  const langIso = iso === 'fr-fr' ? 'fr' : 'en-us';
-  const load = langMap[langIso] || langMap['en-us'];
+  const locale = (LocalStorage.getItem('locale') as string | null) ?? 'en-us';
+  const normalizedLocale = locale.toLowerCase();
+  const loader = langMap[normalizedLocale] || langMap['en-us'];
 
   try {
-    const { default: lang } = await load();
+    const { default: lang } = await loader();
     Quasar.lang.set(lang);
   } catch (err) {
     // eslint-disable-next-line no-console
-    console.warn('⚠️ Failed to load Quasar language pack:', langIso, err);
+    console.warn('⚠️ Failed to load Quasar language pack:', locale, err);
   }
 };

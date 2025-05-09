@@ -23,7 +23,7 @@
       <FormFragmentContainer title="settings.network.wifi.title">
         <template v-slot:content>
           <WrappedToggle
-            label="settings.network.wifi.toggleButtonLabel"
+            label="settings.network.wifi.enabled.label"
             :getter="wifi.enabled"
             :setter="wifiStore.post"
             apiKey="enabled"
@@ -31,7 +31,20 @@
             help
           >
             <template v-slot:help>
-              {{ t('settings.network.wifi.help') }}
+              {{ t('settings.network.wifi.enabled.help') }}
+            </template>
+          </WrappedToggle>
+
+          <WrappedToggle
+            label="settings.network.wifi.connect.label"
+            :getter="wifi.connect"
+            :setter="wifiStore.post"
+            apiKey="connect"
+            v-if="wifi.connect"
+            help
+          >
+            <template v-slot:help>
+              {{ t('settings.network.wifi.connect.help') }}
             </template>
           </WrappedToggle>
 

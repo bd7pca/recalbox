@@ -37,6 +37,9 @@ export const useWifiStore = defineStore('wifi', {
       nameservers: {
         allowedChars: '',
       },
+      connect: {
+        value: false,
+      },
     },
     wifi: {
       enabled: {
@@ -46,6 +49,9 @@ export const useWifiStore = defineStore('wifi', {
         value: 'JP',
       },
       priority: {},
+      connect: {
+        value: false,
+      },
     },
   } as WifiStoreState),
 
