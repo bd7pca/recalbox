@@ -636,10 +636,11 @@ static int dpidac_get_modes(struct drm_connector *connector) {
         default_res = 240;
     }
     // 31khz modes
-    if ((config.gpioIn31kHz.gpio_state == 0 && (config.screentype == Auto || config.screentype == KHz15))
+    if (config.gpioIn31kHz.gpio_state == 0 && (
+        config.screentype == Auto
         || config.screentype == KHzTriFreq
         || config.screentype == KHzMulti1531
-        || config.screentype == KHz31) {
+        || config.screentype == KHz31)) {
       printk(KERN_INFO "[RECALBOXRGBDUAL]: 31kHz modes will be available\n");
       dpidac_apply_module_mode(connector, p640x480, config.screentype == KHz31 || default_res != 240);
       dpidac_apply_module_mode(connector, p1920x480, false);
@@ -659,7 +660,7 @@ static int dpidac_get_modes(struct drm_connector *connector) {
     }
 
     // 15kHz modes (avoided only on 31kHz only screens)
-    if(config.screentype != KHz31 && !((config.screentype == Auto || config.screentype == KHz15) && config.gpioIn31kHz.gpio_state == 0)) {
+    if(config.screentype != KHz31 && !(config.screentype == Auto && config.gpioIn31kHz.gpio_state == 0)) {
       if (config.gpioIn50Hz.gpio_state == 0) {
         // 50hz
         printk(KERN_INFO "[RECALBOXRGBDUAL]: only 50Hz modes will be available\n");
