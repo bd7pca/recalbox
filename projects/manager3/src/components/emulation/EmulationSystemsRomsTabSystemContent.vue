@@ -91,7 +91,8 @@
                   color="accent"
                   readonly
                   size="1em"
-                  icon="stars"
+                  icon="star"
+                  icon-half="star_half"
                 />
               </span>
               <span v-else-if="col.name === 'genre'">
@@ -248,4 +249,19 @@ const { roms } = storeToRefs(romsStore);
     @media(max-width: 700px)
       .search
         flex: 5
+
+body.body--dark
+  .q-table
+    color: $dark-white
+
+  .q-table__bottom
+    .q-table__control
+      color: $dark-white
+
+      .q-btn
+        .q-icon
+          color: $dark-white
+
+  .q-select__dropdown-icon
+    color: $dark-white
 </style>

@@ -49,6 +49,12 @@ void RequestHandler::Versions(const Rest::Request& request, Http::ResponseWriter
   String linuxVersion = Files::LoadFile(Path("/proc/version"));
   int p = linuxVersion.Find('('); if (p >= 0) linuxVersion = linuxVersion.SubString(0, p).Trim();
 
+  // Sort cores alphabetically
+  String::List sortedKeys;
+  for(const auto& core : cores)
+    sortedKeys.push_back(core.first);
+  std::sort(sortedKeys.begin(), sortedKeys.end());
+
   // Build final version object
   JSONBuilder json;
   json.Open()
@@ -57,7 +63,10 @@ void RequestHandler::Versions(const Rest::Request& request, Http::ResponseWriter
       .Field("linux", linuxVersion)
       .OpenObject("libretro")
         .Field("retroarch", retroarchVersion)
-        .Field("cores", cores)
+        .OpenObject("cores");
+          for(const String& key : sortedKeys)
+            json.Field(key.c_str(), cores[key]);
+        json.CloseObject()
       .CloseObject()
       .Close();
 
@@ -68,7 +77,7 @@ void RequestHandler::Architecture(const Rest::Request& request, Http::ResponseWr
 {
   RequestHandlerTools::LogRoute(request, "Architecture");
 
-  String arch = RequestHandlerTools::GetArchitecture();
+  const String& arch = RequestHandlerTools::GetArchitecture();
 
   JSONBuilder json;
   json.Open()
@@ -220,8 +229,8 @@ void RequestHandler::BiosGetSystem(const Rest::Request& request, Http::ResponseW
     mBiosManager.LoadFromFile();
   mBiosManager.Scan(nullptr, true);
 
-  String systemName = Url::URLDecode(request.splatAt(0).name());
-  BiosList list = mBiosManager.SystemBios(systemName);
+  const String systemName = Url::URLDecode(request.splatAt(0).name());
+  const BiosList list = mBiosManager.SystemBios(systemName);
   // Empty system does not have a name => not found
   if (list.Name() == systemName)
     RequestHandlerTools::Send(response, Http::Code::Ok, RequestHandlerTools::SerializeBiosListToJSON(list), Mime::Json);
@@ -521,9 +530,21 @@ void RequestHandler::RomsGetTotal(const Rest::Request& request, Http::ResponseWr
 {
   RequestHandlerTools::LogRoute(request, "RomsGetTotal");
 
+  const SystemData* allGamesSystem = mSystemManager.VirtualSystemByType(VirtualSystemType::AllGames);
+  const FileData::TopLevelFilter filter = FileData::BuildTopLevelFilter();
+
+  int totalGames = 0;
+  if (allGamesSystem != nullptr)
+  {
+    const FileData::List allGames = allGamesSystem->getAllGames();
+    for (const FileData* game : allGames)
+      if (game->IsDisplayable(filter))
+        totalGames++;
+  }
+
   JSONBuilder result;
   result.Open()
-      .Field("total", mSystemManager.GameCount())
+      .Field("total", totalGames)
       .Close();
 
   RequestHandlerTools::Send(response, Http::Code::Ok, result, Mime::Json);

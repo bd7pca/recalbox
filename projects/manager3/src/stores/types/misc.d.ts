@@ -79,4 +79,5 @@ export interface Item {
   icon: string;
   mount: string;
   used: number;
+  label?: string;
 }

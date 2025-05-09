@@ -9,13 +9,18 @@ class RequestHandlerTools
 {
   private:
     /*!
-     * @brief Get suported syetem list
+     * @brief Get supported system list
      * @return Systems' short names list
      */
     static String GetCommandOutput(const String& command);
 
     static void SetHeaders(Pistache::Http::ResponseWriter& response);
 
+    //! Flag path
+    static Path sFlagPath;
+
+    //! Static map of file being saved before a reset factory for reinstallation
+    static HashMap<Path, Path> sBackups;
   public:
     static constexpr const char* sSupportArchivePath = "/recalbox/share/saves/%FILE%";
     /*!
@@ -96,4 +101,9 @@ class RequestHandlerTools
      * @return
      */
     static bool MakeBootReadWrite();
+
+    /*!
+     * @brief Performs a reset factory
+     */
+    static bool ResetFactory();
 };
