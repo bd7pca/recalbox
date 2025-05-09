@@ -28,7 +28,7 @@
                 recalbox-rgb-dual-2 = <2>;
 
                 // RPI GPIOS  = audio_enable
-                control-gpios = <&gpio 0 0>;
+                rp1-gpios = <&gpio 0 0>;
 
                 // TCA GPIOS = filter_bypass, force_50Hz, force_31kHz, force_comp, scart_wide, scart_comp, scart_disable, rgb_disable, dac_enable,  csync_rpi5
                 pca-gpios    = <&pca 1 0>,    <&pca 2 0>, <&pca 3 0>,  <&pca 4 0>, <&pca 5 0>, <&pca 6 0>, <&pca 7 0>,    <&pca 12 0>, <&pca 13 0>, <&pca 15 0>;
