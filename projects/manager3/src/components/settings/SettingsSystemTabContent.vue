@@ -688,6 +688,7 @@ const {
 
 const globalStore = useGlobalStore();
 globalStore.fetch();
+globalStore.fetchOptions();
 const {
   demoInfoscreendurationOptions,
   demoDurationOptions,
@@ -697,6 +698,7 @@ const {
 
 const emulationstationStore = useEmulationstationStore();
 emulationstationStore.fetch();
+emulationstationStore.fetchOptions();
 const {
   screensaverTimeOptions,
   screensaverTypeOptions,

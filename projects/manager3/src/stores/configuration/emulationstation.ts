@@ -9,6 +9,7 @@ import {
   GLOBAL,
   SYSTEMS,
 } from 'src/router/api.routes';
+import { useTools } from 'src/composables/useTools';
 import { systemsMetaData } from 'src/utils/systemsMetaData';
 import { useSystemsStore } from 'stores/emulation/systems';
 import {
@@ -18,10 +19,10 @@ import {
   RomMetaData,
 } from 'stores/configuration/emulationstation.d';
 import { Actions, EventResponse } from 'stores/common/monitoring.d';
-import { useTools } from 'composables/useTools';
 
 const { allowedStringListToSelectOptions } = useTools();
 
+const { displayableStringListToSelectOptions } = useTools();
 const api: string|undefined = apiUrl;
 
 export interface EmulationStationStoreState {
@@ -36,7 +37,7 @@ export const useEmulationstationStore = defineStore('emulationstation', {
     _baseUrl: CONFIGURATION.emustation,
     _emulationstationOptions: {
       'screensaver.type': {
-        allowedStringList: [''],
+        allowedStringList: [] as string[],
       },
       'screensaver.time': {
         lowerValue: 0,
@@ -59,29 +60,29 @@ export const useEmulationstationStore = defineStore('emulationstation', {
         higherValue: 10,
       },
       systemsorting: {
-        allowedStringList: [''],
+        allowedStringList: [] as string[],
       },
       'virtualarcade.manufacturers': {
-        allowedStringList: [''],
-        displayableStringList: [''],
+        allowedStringList: [] as string[],
       },
       'pads.osd.type': {
-        allowedStringList: [''],
+        allowedStringList: [] as string[],
       },
       menu: {
-        allowedStringList: [''],
+        allowedStringList: [] as string[],
       },
       selectedsystem: {
-        allowedStringList: [''],
+        allowedStringList: [] as string[],
+        displayableStringList: [] as string[],
       },
       'theme.folder': {
         allowedStringList: [''],
       },
       'theme.transition': {
-        allowedStringList: [''],
+        allowedStringList: [] as string[],
       },
       'theme.region': {
-        allowedStringList: [''],
+        allowedStringList: [] as string[],
       },
     },
     emulationstation: {
@@ -223,7 +224,7 @@ export const useEmulationstationStore = defineStore('emulationstation', {
 
   getters: {
     menuOptions: (state) => state._emulationstationOptions.menu,
-    selectedsystemOptions: (state) => allowedStringListToSelectOptions(state._emulationstationOptions.selectedsystem),
+    selectedsystemOptions: (state) => displayableStringListToSelectOptions(state._emulationstationOptions.selectedsystem),
     screensaverTimeOptions: (state) => state._emulationstationOptions['screensaver.time'],
     screensaverTypeOptions: (state) => state._emulationstationOptions['screensaver.type'],
     themeFolderOptions: (state) => allowedStringListToSelectOptions(state._emulationstationOptions['theme.folder']),
@@ -285,8 +286,8 @@ export const useEmulationstationStore = defineStore('emulationstation', {
         if (storeSystem) {
           currentSystem = {
             logoPath: `${api}/systems/${storeSystem.name.replace('\u00a0', '')}/resource/${storeSystem.themeRegion}/svg/logo`,
-            consolePath: `${api}/systems/${storeSystem.themeFolder}/resource/${storeSystem.themeRegion}/svg/console`,
-            gamePath: `${api}/systems/${storeSystem.themeFolder}/resource/${storeSystem.themeRegion}/svg/game`,
+            consolePath: `${api}/systems/${storeSystem.name.replace('\u00a0', '')}/resource/${storeSystem.themeRegion}/svg/console`,
+            gamePath: `${api}/systems/${storeSystem.name.replace('\u00a0', '')}/resource/${storeSystem.themeRegion}/svg/game`,
             name: status.System.System,
             systemId: status.System.SystemId,
             metaData: systemsMetaData[status.System.SystemId.replace('\u00a0', '')],
@@ -296,9 +297,9 @@ export const useEmulationstationStore = defineStore('emulationstation', {
             const metaData = await this.fetchRomMetaData(status.System.SystemId, encodedGamePath);
             currentRom = {
               name: status.Game.Game,
-              imagePath: `${api}/systems/${storeSystem.name}/roms/metadata/image/${encodedGamePath}`,
-              thumbnailPath: `${api}/systems/${storeSystem.name}/roms/metadata/thumbnail/${encodedGamePath}`,
-              videoPath: `${api}/systems/${storeSystem.name}/roms/metadata/video/${encodedGamePath}`,
+              imagePath: `${api}/systems/${storeSystem.name.replace('\u00a0', '')}/roms/metadata/image/${encodedGamePath}`,
+              thumbnailPath: `${api}/systems/${storeSystem.name.replace('\u00a0', '')}/roms/metadata/thumbnail/${encodedGamePath}`,
+              videoPath: `${api}/systems/${storeSystem.name.replace('\u00a0', '')}/roms/metadata/video/${encodedGamePath}`,
               developer: status.Game.Developer,
               publisher: status.Game.Publisher,
               players: status.Game.Players,
