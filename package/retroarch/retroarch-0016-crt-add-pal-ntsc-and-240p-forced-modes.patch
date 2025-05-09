@@ -1,15 +1,15 @@
-From a1c2048e1aa7a7cbf116dd7f4faf1f8bd25bdbb4 Mon Sep 17 00:00:00 2001
+From 02b0298ef8a595ef740731d66dd4a3c3b146f43f Mon Sep 17 00:00:00 2001
 From: digitalLumberjack <digitallumberjack@gmail.com>
 Date: Thu, 5 Dec 2024 19:31:20 +0100
 Subject: [PATCH] crt: add pal, ntsc, and 240p forced modes
 
 ---
- deps/switchres/monitor.cpp |  7 ++++++-
+ deps/switchres/monitor.cpp | 10 +++++++---
  gfx/video_crt_switch.c     | 12 ++++++++++++
- 2 files changed, 18 insertions(+), 1 deletion(-)
+ 2 files changed, 19 insertions(+), 3 deletions(-)
 
 diff --git a/deps/switchres/monitor.cpp b/deps/switchres/monitor.cpp
-index 3d73b37025..0433e18ba5 100644
+index 3d73b37025..30df956772 100644
 --- a/deps/switchres/monitor.cpp
 +++ b/deps/switchres/monitor.cpp
 @@ -150,9 +150,14 @@ int monitor_set_preset(const char *type, monitor_range *range)
@@ -28,6 +28,16 @@ index 3d73b37025..0433e18ba5 100644
  	// Arcade 15.7-16.5 kHz - extended resolution
  	else if (!strcmp(type, "arcade_15ex"))
  	{
+@@ -281,8 +286,7 @@ int monitor_set_preset(const char *type, monitor_range *range)
+ 	else if (!strcmp(type, "pc_31_120"))
+ 	{
+ 		monitor_fill_range(&range[0], "31400-31600, 100-130, 0.671, 2.683, 3.353, 0.034, 0.101, 0.436, 0, 0, 200, 256, 0, 0");
+-		monitor_fill_range(&range[1], "31400-31600, 50-65, 0.671, 2.683, 3.353, 0.034, 0.101, 0.436, 0, 0, 400, 512, 0, 0");
+-		return 2;
++		return 1;
+ 	}
+ 	// PC CRT 70kHz/120Hz
+ 	else if (!strcmp(type, "pc_70_120"))
 diff --git a/gfx/video_crt_switch.c b/gfx/video_crt_switch.c
 index 96ed742ca8..880eb2bc77 100644
 --- a/gfx/video_crt_switch.c
@@ -52,5 +62,5 @@ index 96ed742ca8..880eb2bc77 100644
              break;
           default:
 -- 
-2.43.0
+2.45.2
 
