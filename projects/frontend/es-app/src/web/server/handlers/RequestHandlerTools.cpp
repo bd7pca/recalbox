@@ -15,6 +15,8 @@
 #include <utils/Zip.h>
 #include <patreon/PatronInfo.h>
 #include <hardware/Board.h>
+#include "RecalboxConf.h"
+#include <utils/locale/LocaleHelper.h>
 
 using namespace Pistache;
 
@@ -58,6 +60,7 @@ JSONBuilder RequestHandlerTools::BuildPartitionObject(const DeviceInfo& info, co
         .Field("filesystemtype", info.FileSystemType)
         .Field("size", info.Size << 10)
         .Field("used", info.Used << 10)
+        .Field("label", info.Label)
         .Close();
   return result;
 }
@@ -82,6 +85,8 @@ void RequestHandlerTools::GetDevicePropertiesOf(DeviceInfo& info)
       info.Model = string.SubString(pos + 1);
     else if (string.StartsWith(LEGACY_STRING("ID_FS_TYPE=")))
       info.FileSystemType = string.SubString(pos + 1);
+    else if (string.StartsWith(LEGACY_STRING("ID_FS_LABEL=")))
+      info.Label = string.SubString(pos + 1);
   }
   // Try to get missing info
   if (info.Mount.StartsWith("/dev/mmcblk"))
@@ -642,7 +647,6 @@ const HashMap<String, Validator>& RequestHandlerTools::SelectConfigurationKeySet
         { "retroachievements.hardcore", Validator(true) },
         { "retroachievements.username", Validator() },
         { "retroachievements.password", Validator() },
-        { "inputdriver"               , Validator(false, { "auto", "udev", "sdl2"}) },
         { "demo.systemlist"           , Validator(GetSupportedSystemList(manager), true) },
         { "demo.duration"             , Validator(30, 600) },
         { "demo.infoscreenduration"   , Validator(5, 30) },
@@ -670,6 +674,7 @@ const HashMap<String, Validator>& RequestHandlerTools::SelectConfigurationKeySet
         { "vulkandriver"              , Validator(true) },
         { "rumble"                    , Validator(true) },
         { "lightgun.luminosity"       , Validator(0, 3) },
+        { "autoblitter"               , Validator(false, { "none", "recalbox", "viku" }) },
       });
 
       return sList;
@@ -767,10 +772,10 @@ const HashMap<String, Validator>& RequestHandlerTools::SelectConfigurationKeySet
     {
       static HashMap<String, Validator> sList
       ({
-        { "screen1", Validator(false, { ":None", "eDP:eDP", "HDMI-A-0:HDMI-A-0" }) }, //<! table
-        { "screen1.resolution", Validator() }, //<! table
-        { "screen2", Validator(false, { ":None", "eDP:eDP", "HDMI-A-0:HDMI-A-0" }) }, //<! backglass
-        { "screen2.resolution", Validator() }, //<! backglass
+        { "screen1", Validator(GetAvailableScreens(), false) }, //<! table
+        { "screen1.resolution", Validator() },                  //<! table
+        { "screen2", Validator(GetAvailableScreens(), false) }, //<! backglass
+        { "screen2.resolution", Validator() },                  //<! backglass
         { "cabinet", Validator(true) },
       });
 
@@ -897,6 +902,7 @@ void RequestHandlerTools::SetKeyValues(const String& domain, const HashMap<Strin
             RequestHandlerTools::Send(response, Http::Code::Bad_Request, "Key '" + shortKey + "' has an invalid value!", Mime::PlainText);
             return;
           }
+          default: break;
         }
         Validator* validator = keys.try_get(shortKey);
         if (validator != nullptr)
@@ -959,14 +965,46 @@ void RequestHandlerTools::DeleteKeyValues(const String& domain, const HashMap<St
   RequestHandlerTools::Send(response, Http::Code::Bad_Request, "JSON Parsing error", Mime::PlainText);
 }
 
-const String::List& RequestHandlerTools::GetSupportedSystemList(SystemManager& manager)
+HashMap<String, String> RequestHandlerTools::GetSupportedSystemList(const SystemManager& manager)
 {
-  static String::List result;
+  static HashMap<String, String> result;
 
   if (result.empty())
   {
     for(const SystemData* system : manager.AllSystems())
-      result.push_back(system->Name());
+      if (system->HasVisibleGame())
+      {
+        // Don't add system with 0 game in it
+        if (system->Name().Contains(SystemManager::sArcadeManufacturerPrefix))
+        {
+          // Add 'Arcade' prefix to identify virtual arcade systems and use its real name
+          String manufacturerKey = system->Name()
+            .SubString(String(SystemManager::sArcadeManufacturerPrefix).Count())
+            .Replace('-', '\\');
+
+          String displayName = system->FullName();
+          for (const auto& pair : ArcadeVirtualSystems::GetVirtualArcadeSystemListExtended())
+          {
+            if (pair.first == manufacturerKey)
+            {
+              displayName = pair.second;
+              break;
+            }
+          }
+
+          String identifier = _("Arcade").ToLowerCase().ToUpperCase(0, 1).Append(" - ").Append(displayName);
+          result.insert_unique({ system->Name(), identifier });
+        }
+        else if (system->Name().Contains(SystemManager::sGenrePrefix))
+        {
+          // Add 'Genre' prefix to identify virtual genre systems
+          String identifier = _("Genre").ToLowerCase().ToUpperCase(0, 1).Append(" - ").Append(system->FullName().ToUpperCase(0, 1));
+          result.insert_unique({ system->Name(), identifier });
+        }
+        else if (!system->IsPorts())
+          // Add real system without distinct ports
+          result.insert_unique({ system->Name(), system->FullName() });
+      }
   }
 
   return result;
@@ -1024,11 +1062,11 @@ String RequestHandlerTools::GetCommandOutput(const String& command)
 HashMap<String, String> RequestHandlerTools::GetAvailableGlobalResolutions()
 {
   static HashMap<String, String> sResolutions;
-  ResolutionAdapter resolutionAdapter;
 
   if (sResolutions.empty())
   {
-    sResolutions.insert_unique("default", "NATIVE");
+    ResolutionAdapter resolutionAdapter;
+    sResolutions.insert_unique("default", _("NATIVE"));
     for(const ResolutionAdapter::Resolution& resolution : resolutionAdapter.Resolutions(true))
     {
       String reso = resolution.ToRawString();
@@ -1042,12 +1080,12 @@ HashMap<String, String> RequestHandlerTools::GetAvailableGlobalResolutions()
 HashMap<String, String> RequestHandlerTools::GetAvailableFrontEndResolutions()
 {
   static HashMap<String, String> sResolutions;
-  ResolutionAdapter resolutionAdapter;
 
   if (sResolutions.empty())
   {
-    sResolutions.insert_unique("", "USE GLOBAL");
-    sResolutions.insert_unique("default", "NATIVE");
+    ResolutionAdapter resolutionAdapter;
+    sResolutions.insert_unique("", _("USE GLOBAL"));
+    sResolutions.insert_unique("default", _("NATIVE"));
     for(const ResolutionAdapter::Resolution& resolution : resolutionAdapter.Resolutions(true))
     {
       String reso = resolution.ToRawString();
@@ -1503,18 +1541,32 @@ HashMap<String, String> RequestHandlerTools::GetAvailableScreensavers()
   return sScreensavers;
 }
 
+HashMap<String, String> RequestHandlerTools::GetAvailableScreens()
+{
+  // Until there is a way to get screen names
+  static HashMap<String, String> sScreens({
+    { "None", "None" },
+    { "eDP", "eDP" },
+    { "HDMI-A-0", "HDMI-A-0" },
+  });
+
+  return sScreens;
+}
+
 HashMap<String, String> RequestHandlerTools::GetUpdateTypeEntries()
 {
-  static HashMap<String, String> sUpdateTypes({
-    { "stable", "Stable" },
-    { "patron", "Patron" },
+  HashMap<String, String> sUpdateTypes({
+    { "stable", RecalboxConf::UpdateTypeFromEnum(RecalboxConf::UpdateType::Stable) },
+    { "patron", RecalboxConf::UpdateTypeFromEnum(RecalboxConf::UpdateType::Patron) },
+    { "patron-alpha", RecalboxConf::UpdateTypeFromEnum(RecalboxConf::UpdateType::PatronAlpha) },
   });
 
   if (RecalboxConf::Instance().GetUpdateType() == RecalboxConf::UpdateType::Alpha)
-    sUpdateTypes.insert_unique({ "alpha", "Alpha" });
-  if (RecalboxConf::Instance().GetUpdateType() == RecalboxConf::UpdateType::RRGBD2)
-    sUpdateTypes.insert_unique({ "rrgbd2", "RRGBD2" });
+    sUpdateTypes.insert_unique({ "alpha", RecalboxConf::UpdateTypeFromEnum(RecalboxConf::UpdateType::Alpha) });
 
+  if (RecalboxConf::Instance().GetUpdateType() == RecalboxConf::UpdateType::RRGBD2)
+    sUpdateTypes.insert_unique({ "rrgbd2", RecalboxConf::UpdateTypeFromEnum(RecalboxConf::UpdateType::RRGBD2) });
+  
   return sUpdateTypes;
 }
 
@@ -1629,14 +1681,10 @@ Path RequestHandlerTools::GetCompressedBiosFolder()
   return destination;
 }
 
-bool RequestHandlerTools::IsValidSystem(const String& system, SystemManager& manager)
+bool RequestHandlerTools::IsValidSystem(const String& system, const SystemManager& manager)
 {
-  String::List systemList = RequestHandlerTools::GetSupportedSystemList(manager);
-  for(const String& s : systemList)
-    if (s == system)
-      return true;
-
-  return false;
+  HashMap<String, String> systemList = RequestHandlerTools::GetSupportedSystemList(manager);
+  return systemList.contains(system);
 }
 
 bool
@@ -1679,7 +1727,7 @@ RequestHandlerTools::GetUploadedFile(const Rest::Request& request, String& filen
           if (headerStart != String::npos && headerStart < headerStop)
           {
             fileNameStart += (sizeof(GUF_FILENAME) - 1);
-            size_t fileNameStop = request.body().find('"', fileNameStart);
+            const size_t fileNameStop = request.body().find('"', fileNameStart);
             if (fileNameStop != String::npos && fileNameStop < headerStop)
             {
               // Extract filename
@@ -1711,7 +1759,7 @@ bool RequestHandlerTools::ExtractArray(const Rest::Request& request, String::Lis
     if (json.GetType() == rapidjson::Type::kArrayType)
     {
       for (const auto& key : json.GetArray())
-        result.push_back(key.GetString());
+        result.emplace_back(key.GetString());
       return true;
     }
 
@@ -1731,7 +1779,8 @@ FileData* RequestHandlerTools::GetGame(SystemManager& manager, const String& sys
 void RequestHandlerTools::SendGameResource(SystemManager& manager, const String& systemName, const String& gameFullPath, Media media,
                                            Pistache::Http::ResponseWriter& response)
 {
-  if (FileData* game = RequestHandlerTools::GetGame(manager, systemName, gameFullPath); game != nullptr)
+  FileData* game = RequestHandlerTools::GetGame(manager, systemName, gameFullPath);
+  if (game != nullptr)
   {
     Path mediaPath;
     switch(media)
@@ -1739,8 +1788,8 @@ void RequestHandlerTools::SendGameResource(SystemManager& manager, const String&
       case Media::Image: mediaPath = game->Metadata().Image(); break;
       case Media::Thumbnail: mediaPath = game->Metadata().Thumbnail(); break;
       case Media::Video: mediaPath = game->Metadata().Video(); break;
-      case Media::Map: break;
-      case Media::Manual: break;
+      case Media::Map:
+      case Media::Manual:
       default: break;
     }
     SendMedia(mediaPath, response);
@@ -1752,7 +1801,8 @@ void RequestHandlerTools::SendGameMetadataInformation(SystemManager& manager,
                                                      const String& systemName, const String& gameFullPath,
                                                      Http::ResponseWriter& response)
 {
-  if (FileData* game = RequestHandlerTools::GetGame(manager, systemName, gameFullPath); game != nullptr)
+  FileData* game = RequestHandlerTools::GetGame(manager, systemName, gameFullPath);
+  if (game != nullptr)
   {
     JSONBuilder result;
     MetadataDescriptor& meta = game->Metadata();

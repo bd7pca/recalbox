@@ -168,6 +168,10 @@ export interface GlobalConfigResponse {
     exist: boolean;
     value: number;
   };
+  autoblitter: {
+    exist: boolean;
+    value: string;
+  };
 }
 
 export interface GlobalConfigOptionsResponse {
@@ -232,7 +236,7 @@ export interface GlobalConfigOptionsResponse {
   smooth: {
     type: string;
   };
-  'demo.systemlist': SimpleStringListObject;
+  'demo.systemlist': StringListObject;
   'netplay.relay': {
     type: string;
     allowedStringList: string[];
@@ -301,4 +305,5 @@ export interface GlobalConfigOptionsResponse {
     lowerValue: number;
     higherValue: number;
   };
+  autoblitter: SimpleStringListObject;
 }
