@@ -86,6 +86,7 @@ const { translatedAllowedStringListToSelectOptions } = useTools();
 
 const globalStore = useGlobalStore();
 globalStore.fetch();
+globalStore.fetchOptions();
 const {
   netplayRelayOptions,
   global,

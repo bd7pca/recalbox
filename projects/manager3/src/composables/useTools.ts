@@ -40,6 +40,8 @@ export const useTools = () => {
       label: t(`${translationKey}.${value.replace(/\u00a0/g, '')}`),
     }));
 
+  const stripLeadingIcon = (text: string) => text.replace(/^[^\p{L}\p{N}]+/u, '').trim();
+
   const displayableStringListToSelectOptions = (stringListObject: StringListObject) => stringListObject.allowedStringList.map(
     (value, index) => (
       {
@@ -47,7 +49,7 @@ export const useTools = () => {
         label: stringListObject.displayableStringList[index],
       }
     ),
-  ).sort((a, b) => a.label.localeCompare(b.label));
+  ).sort((a, b) => stripLeadingIcon(a.label).localeCompare(stripLeadingIcon(b.label)));
 
   return {
     copy,

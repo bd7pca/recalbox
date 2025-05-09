@@ -472,6 +472,14 @@
       },
       "wifi": {
         "title": "Wi-Fi",
+        "enabled": {
+          "label": "Enable Wi-Fi",
+          "help": "Please note: any misconfiguration would lead to your recalbox being unavailable on the network.\n\nThe passwords are encrypted and are not re-displayed. This does not mean that the fields are emtpy! If you enter a new value, it will overwrite the old one."
+        },
+        "connect": {
+          "label": "Connect automatically to Wi-Fi",
+          "help": "This option allows you to connect automatically to Wi-Fi."
+        },
         "region": {
           "title": "Wifi country code",
           "help": "The default value is JP because this country is the most permissive for wifi."
@@ -496,8 +504,6 @@
           "title": "Priority",
           "help": "This option allows you to edit the priority of your wifi connection."
         },
-        "toggleButtonLabel": "Enable Wi-Fi",
-        "help": "Please note: any misconfiguration would lead to your recalbox being unavailable on the network.\n\nThe passwords are encrypted and are not re-displayed. This does not mean that the fields are emtpy! If you enter a new value, it will overwrite the old one.",
         "ssid": {
           "title": "SSID",
           "help": "This option allows you to fill the name of your wifi connection."
@@ -573,6 +579,19 @@
         "enableeditfavorites": {
           "label": "Enable edit favorites",
           "help": "This option allows you to enable or not the possibility to add or remove favorites."
+        },
+        "listfastmovenabled": {
+          "label": "Enable fast scroll in game list",
+          "help": "This option allows you to enable or disable fast scroll in game list."
+        },
+        "gameTransition": {
+          "label": "Game transition style",
+          "options": {
+            "zoom": "Zoom",
+            "fade": "Fade",
+            "instant": "Instant"
+          },
+          "help": "This option allows you to define the style of transition when launching games."
         }
       },
       "filters": {
@@ -596,6 +615,18 @@
         "hidepreinstalledgames": {
           "label": "Hide preinstalled games",
           "help": "This option allows you to enable or disable showing preinstalled games."
+        },
+        "showonly3plusplayers": {
+          "label": "Show only games for 3 players or more",
+          "help": "This option allows you to enable or disable showing only games for 3 players or more in each system."
+        },
+        "yokoonly": {
+          "label": "Show only Yoko games",
+          "help": "This option allows you to enable or disable showing only Yoko games in each system."
+        },
+        "tateonly": {
+          "label": "Show only Tate games",
+          "help": "This option allows you to enable or disable showing only Tate games in each system."
         },
         "hidenogames": {
           "label": "Hide no games",
@@ -689,6 +720,25 @@
             "label": "Durée d'affichage de la popup de netplay",
             "help": "This option allows you to change the netplay popup display time period."
           }
+        }
+      },
+      "onegameonerom": {
+        "title": "One Game One Rom (1G1R)",
+        "onegameonerom": {
+          "label": "Enable One Game One Rom",
+          "help": "This option allows you to enable or disable One Game One Rom."
+        },
+        "rompreferredregion": {
+          "label": "Preferred region",
+          "help": "This option allows you to choose the preferred region to use."
+        },
+        "romsecondpreferredregion": {
+          "label": "Second preferred region",
+          "help": "This option allows you to choose the second preferred region to use."
+        },
+        "rompreferredfallback": {
+          "label": "Preferred fallback region",
+          "help": "This option allows you to choose the preferred fallback region to use."
         }
       }
     },
@@ -915,7 +965,7 @@
           "help": "This option allows you, you you selected to use a custom shader, to choose a shader to use."
         },
         "integerscale": {
-          "label": "Enables pixel perfect",
+          "label": "Pixel perfect",
           "help": "This option allows you to enable or disable pixel perfect image scaling. Activating the \"Pixel Perfect\" image scaling mode which is to get the exact rendering of the games on a modern screen."
         },
         "smooth": {
@@ -934,6 +984,14 @@
         "vulkandriver": {
           "label": "Enables video driver Vulkan",
           "help": "This option allows you to enable or disable the usage of the video driver Vulkan."
+        },
+        "hdmode": {
+          "label": "HD mode",
+          "help": "This option allows you to enable or disable the HD mode."
+        },
+        "widescreenmode": {
+          "label": "Widescreen mode",
+          "help": "This option allows you to enable or disable the Widescreen mode."
         }
       },
       "saves": {
@@ -1070,6 +1128,15 @@
         "usedatabasenames": {
           "label": "Always use official names",
           "help": "This option allows you to enable or disable the use of official names."
+        },
+        "autoblitter": {
+          "label": "Auto Blitter (FBNeo / MAME)",
+          "options": {
+            "none": "None",
+            "recalbox": "Recalbox",
+            "viku": "Viku"
+          },
+          "help": "This option allows you to enable automatic blitter and CPU settings. Can enhance emulation precision on games like Cave."
         }
       },
       "translation": {
@@ -1362,16 +1429,6 @@
           "label": "Enable rumble",
           "help": "This option allows you to enable rumble on compatibles controllers."
         }
-      },
-      "inputdriver": {
-        "title": "Driver",
-        "label": "Controller driver",
-        "options": {
-          "auto": "Auto",
-          "sdl2": "SDL2",
-          "udev": "Udev"
-        },
-        "help": "This option allows you to choose the driver to use for your controllers."
       }
     },
     "screenshots": {
@@ -1416,6 +1473,42 @@
           "help": "This option allows you to disable music playlist."
         }
       }
+    }
+  },
+  "regions": {
+    "list": {
+      "ame": "America",
+      "asi": "Asia",
+      "au": "Australia",
+      "br": "Brazil",
+      "bg": "Bulgaria",
+      "ca": "Canada",
+      "cl": "Chile",
+      "cn": "China",
+      "cz": "Czech Republic",
+      "de": "Germany",
+      "dk": "Denmark",
+      "eu": "Europe",
+      "es": "Spain",
+      "fi": "Finland",
+      "fr": "France",
+      "gr": "Greece",
+      "hu": "Hungary",
+      "il": "Israel",
+      "it": "Italy",
+      "jp": "Japan",
+      "kr": "Korea",
+      "None": "None",
+      "nl": "Netherlands",
+      "no": "Norway",
+      "nz": "New Zealand",
+      "pl": "Poland",
+      "pt": "Portugal",
+      "ru": "Russia",
+      "se": "Sweden",
+      "uk": "United Kingdom",
+      "us": "United States",
+      "wor": "World"
     }
   }
 }

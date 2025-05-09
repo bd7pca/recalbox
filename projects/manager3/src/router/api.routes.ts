@@ -24,6 +24,7 @@ export const BIOS = {
 export const CONFIGURATION = {
   audio: '/configuration/audio',
   autorun: '/configuration/autorun',
+  cardreader: '/configuration/cardreader',
   controllers: '/configuration/controllers',
   emustation: '/configuration/emulationstation',
   frontend: '/configuration/frontend',
