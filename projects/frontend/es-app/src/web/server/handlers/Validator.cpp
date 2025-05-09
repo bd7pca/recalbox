@@ -113,7 +113,18 @@ String::List Validator::StringList() const
 {
   if (mType == Types::StringPicker ||
       mType == Types::StringMultiPicker)
-    return mList.ToTrim('|').Split('|');
+  {
+    String::List result = mList.Split('|');
+
+    if (!result.empty())
+      result.erase(result.begin());
+
+    if (!result.empty() && result.back().empty())
+      result.erase(result.end() - 1);
+
+    return result;
+  }
+
   return String::List();
 }
 
@@ -121,7 +132,18 @@ String::List Validator::DisplayList() const
 {
   if (mType == Types::StringPicker ||
       mType == Types::StringMultiPicker)
-    return mDisplay.ToTrim('|').Split('|');
+  {
+    String::List result = mDisplay.Split('|');
+
+    if (!result.empty())
+      result.erase(result.begin());
+
+    if (!result.empty() && result.back().empty())
+      result.erase(result.end() - 1);
+
+    return result;
+  }
+
   return String::List();
 }
 

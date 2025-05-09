@@ -18,7 +18,7 @@ export const useControllersStore = defineStore('controllers', {
     _baseUrl: CONFIGURATION.controllers,
     _controllersOptions: {
       'ps3.driver': {
-        allowedStringList: [''],
+        allowedStringList: [] as string[],
       },
     },
     controllers: {
