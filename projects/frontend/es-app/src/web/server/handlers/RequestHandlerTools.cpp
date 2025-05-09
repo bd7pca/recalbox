@@ -15,6 +15,10 @@
 #include <utils/Zip.h>
 #include <patreon/PatronInfo.h>
 #include <hardware/Board.h>
+#include "RecalboxConf.h"
+#include <utils/locale/LocaleHelper.h>
+#include "themes/ThemeSpec.h"
+#include "hardware/cardreader/CardReader.h"
 
 using namespace Pistache;
 
@@ -58,6 +62,7 @@ JSONBuilder RequestHandlerTools::BuildPartitionObject(const DeviceInfo& info, co
         .Field("filesystemtype", info.FileSystemType)
         .Field("size", info.Size << 10)
         .Field("used", info.Used << 10)
+        .Field("label", info.Label)
         .Close();
   return result;
 }
@@ -82,6 +87,8 @@ void RequestHandlerTools::GetDevicePropertiesOf(DeviceInfo& info)
       info.Model = string.SubString(pos + 1);
     else if (string.StartsWith(LEGACY_STRING("ID_FS_TYPE=")))
       info.FileSystemType = string.SubString(pos + 1);
+    else if (string.StartsWith(LEGACY_STRING("ID_FS_LABEL=")))
+      info.Label = string.SubString(pos + 1);
   }
   // Try to get missing info
   if (info.Mount.StartsWith("/dev/mmcblk"))
@@ -350,31 +357,33 @@ const HashMap<String, Validator>& RequestHandlerTools::SelectConfigurationKeySet
     Tate,
     Lircd,
     Pinball,
+    CardReader,
   };
 
   static HashMap<String, Namespace> sConverter
   ({
-     { "system"          , Namespace::System },
-     { "emulationstation", Namespace::EmulationStation },
-     { "frontend"        , Namespace::Frontend },
-     { "scraper"         , Namespace::Scraper },
-     { "kodi"            , Namespace::Kodi },
-     { "hyperion"        , Namespace::Hyperion },
-     { "audio"           , Namespace::Audio },
-     { "wifi"            , Namespace::Wifi },
-     { "wifi2"           , Namespace::Wifi2 },
-     { "wifi3"           , Namespace::Wifi3 },
-     { "controllers"     , Namespace::Controllers },
-     { "updates"         , Namespace::Updates },
-     { "global"          , Namespace::Global },
-     { "specific"        , Namespace::Specific },
-     { "patron"          , Namespace::Patron },
-     { "music"           , Namespace::Music },
-     { "hat"             , Namespace::Hat },
-     { "autorun"         , Namespace::Autorun },
-     { "tate"            , Namespace::Tate },
-     { "lircd"           , Namespace::Lircd },
-     { "pinball"         , Namespace::Pinball },
+    { "system"          , Namespace::System },
+    { "emulationstation", Namespace::EmulationStation },
+    { "frontend"        , Namespace::Frontend },
+    { "scraper"         , Namespace::Scraper },
+    { "kodi"            , Namespace::Kodi },
+    { "hyperion"        , Namespace::Hyperion },
+    { "audio"           , Namespace::Audio },
+    { "wifi"            , Namespace::Wifi },
+    { "wifi2"           , Namespace::Wifi2 },
+    { "wifi3"           , Namespace::Wifi3 },
+    { "controllers"     , Namespace::Controllers },
+    { "updates"         , Namespace::Updates },
+    { "global"          , Namespace::Global },
+    { "specific"        , Namespace::Specific },
+    { "patron"          , Namespace::Patron },
+    { "music"           , Namespace::Music },
+    { "hat"             , Namespace::Hat },
+    { "autorun"         , Namespace::Autorun },
+    { "tate"            , Namespace::Tate },
+    { "lircd"           , Namespace::Lircd },
+    { "pinball"         , Namespace::Pinball },
+    { "cardreader"      , Namespace::CardReader },
   });
 
   Namespace* pns = sConverter.try_get(_namespace);
@@ -386,37 +395,36 @@ const HashMap<String, Validator>& RequestHandlerTools::SelectConfigurationKeySet
     {
       static HashMap<String, Validator> sList
       ({
-         { "power.switch"                          , Validator(false, { "ATX_RASPI_R2_6", "MAUSBERRY", "REMOTEPIBOARD_2003", "REMOTEPIBOARD_2005", "WITTYPI", "PIN56ONOFF", "PIN56PUSH", "PIN356ONOFFRESET", "PIN356PUSHRESET" }) },
-         { "fbcp.enabled"                          , Validator(true) },
-         { "splash.length"                         , Validator(-1, 300) },
-         { "splash.select"                         , Validator(false, { "all", "recalbox", "custom" }) },
-         { "manager.enabled"                       , Validator(true) },
-         { "es.videomode"                          , Validator(GetAvailableFrontEndResolutions(), false) },
-         { "emulators.specialkeys"                 , Validator(false, { "default", "nomenu", "none" }) },
-         { "hostname"                              , Validator("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_") },
-         { "samba.enabled"                         , Validator(true) },
-         { "virtual-gamepads.enabled"              , Validator(true) },
-         { "ssh.enabled"                           , Validator(true) },
-         { "language"                              , Validator(GetAvailableLanguages(), false) },
-         { "kblayout"                              , Validator(GetAvailableKeyboardLayout(), false) },
-         { "timezone"                              , Validator(GetAvailableTimeZone(), false) },
-         { "secondminitft.enabled"                 , Validator(true) },
-         { "secondminitft.type"                    , Validator(false, { "overlay", "default" }) },
-         { "secondminitft.resolution"              , Validator(false, { "240p", "320p" }) },
-         { "secondminitft.imagestretchenabled"     , Validator(true) },
-         { "secondminitft.imageenlargeenabled"     , Validator(true) },
-         { "secondminitft.imagealphaenabled"       , Validator(true) },
-         { "secondminitft.imageignoreaspectenabled", Validator(true) },
-         { "secondminitft.disablevideoines"        , Validator(true) },
-         { "secondminitft.backlightcontrol"        , Validator(0, 100) },
-         { "secondminitft.usemarquee"              , Validator(true) },
-         { "secondminitft.sleepenabled"            , Validator(true) },
-         { "externalscreen.prefered"               , Validator("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.-_") },
-         { "externalscreen.forceresolution"        , Validator("0123456789x") },
-         { "externalscreen.forcefrequency"         , Validator("0123456789.") },
-         { "es.force43"                            , Validator(true) },
-         { "splash.enabled"                        , Validator(true) },
-         { "displaybyfilename"                     , Validator(true) },
+        { "power.switch"                          , Validator(false, { "ATX_RASPI_R2_6", "MAUSBERRY", "REMOTEPIBOARD_2003", "REMOTEPIBOARD_2005", "WITTYPI", "PIN56ONOFF", "PIN56PUSH", "PIN356ONOFFRESET", "PIN356PUSHRESET" }) },
+        { "fbcp.enabled"                          , Validator(true) },
+        { "splash.length"                         , Validator(-1, 300) },
+        { "splash.select"                         , Validator(false, { "all", "recalbox", "custom" }) },
+        { "manager.enabled"                       , Validator(true) },
+        { "es.videomode"                          , Validator(GetAvailableFrontEndResolutions(), false) },
+        { "emulators.specialkeys"                 , Validator(false, { "default", "nomenu", "none" }) },
+        { "hostname"                              , Validator("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_") },
+        { "samba.enabled"                         , Validator(true) },
+        { "virtual-gamepads.enabled"              , Validator(true) },
+        { "ssh.enabled"                           , Validator(true) },
+        { "language"                              , Validator(GetAvailableLanguages(), false) },
+        { "kblayout"                              , Validator(GetAvailableKeyboardLayout(), false) },
+        { "timezone"                              , Validator(GetAvailableTimeZone(), false) },
+        { "secondminitft.enabled"                 , Validator(true) },
+        { "secondminitft.type"                    , Validator(false, { "overlay", "default" }) },
+        { "secondminitft.resolution"              , Validator(false, { "240p", "320p" }) },
+        { "secondminitft.imagestretchenabled"     , Validator(true) },
+        { "secondminitft.imageenlargeenabled"     , Validator(true) },
+        { "secondminitft.imagealphaenabled"       , Validator(true) },
+        { "secondminitft.imageignoreaspectenabled", Validator(true) },
+        { "secondminitft.disablevideoines"        , Validator(true) },
+        { "secondminitft.backlightcontrol"        , Validator(0, 100) },
+        { "secondminitft.usemarquee"              , Validator(true) },
+        { "secondminitft.sleepenabled"            , Validator(true) },
+        { "externalscreen.prefered"               , Validator("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.-_") },
+        { "externalscreen.forceresolution"        , Validator("0123456789x") },
+        { "externalscreen.forcefrequency"         , Validator("0123456789.") },
+        { "es.force43"                            , Validator(true) },
+        { "splash.enabled"                        , Validator(true) },
        });
 
       return sList;
@@ -425,63 +433,72 @@ const HashMap<String, Validator>& RequestHandlerTools::SelectConfigurationKeySet
     {
       static HashMap<String, Validator> sList
       ({
-         { "menu"                        , Validator(false, { "default", "bartop", "none" }) },
-         { "selectedsystem"              , Validator(GetSupportedSystemList(manager), false) },
-         { "bootongamelist"              , Validator(true) },
-         { "hidesystemview"              , Validator(true) },
-         { "gamelistonly"                , Validator(true) },
-         { "forcebasicgamelistview"      , Validator(true) },
-         { "filteradultgames"            , Validator(true) },
-         { "clock"                       , Validator(true) },
-         { "favoritesonly"               , Validator(true) },
-         { "screensaver.time"            , Validator(0, 30) },
-         { "screensaver.type"            , Validator(GetAvailableScreensavers(), false) },
-         { "showgameclipclippingitem"    , Validator(true) },
-         { "showgamecliphelpitems"       , Validator(true) },
-         { "theme.folder"                , Validator(GetAvailableThemes(), false) },
-         { "collection.allgames"         , Validator(true) },
-         { "collection.multiplayer"      , Validator(true) },
-         { "collection.lastplayed"       , Validator(true) },
-         { "collection.tate"             , Validator(true) },
-         { "virtualarcade"               , Validator(true) },
-         { "virtualarcade.includeneogeo" , Validator(true) },
-         { "virtualarcade.hideoriginals" , Validator(true) },
-         { "collection.ports.hide"       , Validator(true) },
-         { "collection.lightgun.hide"    , Validator(true) },
-         { "quicksystemselect"           , Validator(true) },
-         { "showhelp"                    , Validator(true) },
-         { "popoup.help"                 , Validator(0, 10) },
-         { "popoup.music"                , Validator(0, 10) },
-         { "popoup.netplay"              , Validator(0, 10) },
-         { "systemsorting"               , Validator(false, { "default", "name", "releasedate", "1type2name", "1type2releasedate", "1manufacturer2name", "1manufacturer2releasedate", "1type2manufacturer3name", "1type2manufacturer3releasedate" }) },
-         { "theme.carousel"              , Validator(true) },
-         { "theme.transition"            , Validator(false, { "slide", "instant", "fade" }) },
-         { "theme.region"                , Validator(false, { "eu", "jp", "us" }) },
-         { "brightness"                  , Validator(0, 8) },
-         { "showhidden"                  , Validator(true) },
-         { "showonlylatestversion"       , Validator(true) },
-         { "hidenogames"                 , Validator(true) },
-         { "arcade.view.hidenonworking"  , Validator(true) },
-         { "arcade.view.enhanced"        , Validator(true) },
-         { "arcade.view.hideclones"      , Validator(true) },
-         { "arcade.view.hidebios"        , Validator(true) },
-         { "arcade.usedatabasenames"     , Validator(true) },
-         { "virtualarcade.manufacturers" , Validator(GetArcadeManufacturerList(), true) },
-         { "pad0"                        , Validator("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopwrstuvwxyz0123456789: ") },
-         { "pad1"                        , Validator("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopwrstuvwxyz0123456789: ") },
-         { "pad2"                        , Validator("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopwrstuvwxyz0123456789: ") },
-         { "pad3"                        , Validator("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopwrstuvwxyz0123456789: ") },
-         { "pad4"                        , Validator("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopwrstuvwxyz0123456789: ") },
-         { "pad5"                        , Validator("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopwrstuvwxyz0123456789: ") },
-         { "pad6"                        , Validator("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopwrstuvwxyz0123456789: ") },
-         { "pad7"                        , Validator("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopwrstuvwxyz0123456789: ") },
-         { "pad8"                        , Validator("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopwrstuvwxyz0123456789: ") },
-         { "debuglogs"                   , Validator(true) },
-         { "pads.osd"                    , Validator(true) },
-         { "pads.osd.type"               , Validator(false, { "dreamcast", "megadrive", "nintendo64", "playstation", "snes", "xbox" }) },
-         { "tateonly"                    , Validator(true) },
-         { "battery.hidden"              , Validator(true) },
-         { "favoritesfirst"              , Validator(true) },
+        { "menu"                        , Validator(false, { "default", "bartop", "none" }) },
+        { "selectedsystem"              , Validator(GetSupportedSystemList(manager), false) },
+        { "bootongamelist"              , Validator(true) },
+        { "hidesystemview"              , Validator(true) },
+        { "gamelistonly"                , Validator(true) },
+        { "forcebasicgamelistview"      , Validator(true) },
+        { "filteradultgames"            , Validator(true) },
+        { "clock"                       , Validator(true) },
+        { "favoritesonly"               , Validator(true) },
+        { "screensaver.time"            , Validator(0, 30) },
+        { "screensaver.type"            , Validator(GetAvailableScreensavers(), false) },
+        { "showgameclipclippingitem"    , Validator(true) },
+        { "showgamecliphelpitems"       , Validator(true) },
+        { "theme.folder"                , Validator(GetAvailableThemes(), false) },
+        { "collection.allgames"         , Validator(true) },
+        { "collection.multiplayer"      , Validator(true) },
+        { "collection.lastplayed"       , Validator(true) },
+        { "collection.tate"             , Validator(true) },
+        { "virtualarcade"               , Validator(true) },
+        { "virtualarcade.includeneogeo" , Validator(true) },
+        { "virtualarcade.hideoriginals" , Validator(true) },
+        { "collection.ports.hide"       , Validator(true) },
+        { "collection.lightgun.hide"    , Validator(true) },
+        { "quicksystemselect"           , Validator(true) },
+        { "showhelp"                    , Validator(true) },
+        { "popoup.help"                 , Validator(0, 10) },
+        { "popoup.music"                , Validator(0, 10) },
+        { "popoup.netplay"              , Validator(0, 10) },
+        { "systemsorting"               , Validator(false, { "default", "name", "releasedate", "1type2name", "1type2releasedate", "1manufacturer2name", "1manufacturer2releasedate", "1type2manufacturer3name", "1type2manufacturer3releasedate" }) },
+        { "theme.carousel"              , Validator(true) },
+        { "theme.transition"            , Validator(false, { "slide", "instant", "fade" }) },
+        { "theme.region"                , Validator(false, { "eu", "jp", "us" }) },
+        { "brightness"                  , Validator(0, 8) },
+        { "showhidden"                  , Validator(true) },
+        { "showonlylatestversion"       , Validator(true) },
+        { "hidenogames"                 , Validator(true) },
+        { "arcade.view.hidenonworking"  , Validator(true) },
+        { "arcade.view.enhanced"        , Validator(true) },
+        { "arcade.view.hideclones"      , Validator(true) },
+        { "arcade.view.hidebios"        , Validator(true) },
+        { "arcade.usedatabasenames"     , Validator(true) },
+        { "virtualarcade.manufacturers" , Validator(GetArcadeManufacturerList(), true) },
+        { "pad0"                        , Validator("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopwrstuvwxyz0123456789: ") },
+        { "pad1"                        , Validator("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopwrstuvwxyz0123456789: ") },
+        { "pad2"                        , Validator("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopwrstuvwxyz0123456789: ") },
+        { "pad3"                        , Validator("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopwrstuvwxyz0123456789: ") },
+        { "pad4"                        , Validator("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopwrstuvwxyz0123456789: ") },
+        { "pad5"                        , Validator("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopwrstuvwxyz0123456789: ") },
+        { "pad6"                        , Validator("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopwrstuvwxyz0123456789: ") },
+        { "pad7"                        , Validator("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopwrstuvwxyz0123456789: ") },
+        { "pad8"                        , Validator("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopwrstuvwxyz0123456789: ") },
+        { "debuglogs"                   , Validator(true) },
+        { "pads.osd"                    , Validator(true) },
+        { "pads.osd.type"               , Validator(false, { "dreamcast", "megadrive", "nintendo64", "playstation", "snes", "xbox" }) },
+        { "tateonly"                    , Validator(true) },
+        { "battery.hidden"              , Validator(true) },
+        { "favoritesfirst"              , Validator(true) },
+        { "onegameonerom"               , Validator(true) },
+        { "rompreferredregion"          , Validator(GetRegionEntries(false), false) },
+        { "romsecondpreferredregion"    , Validator(GetRegionEntries(true), false) },
+        { "rompreferredfallback"        , Validator(GetOneGameOneRomPreferedFallback(), false) },
+        { "displaybyfilename"           , Validator(true) },
+        { "game.transition"             , Validator(false, { "zoom", "fade", "instant" }) },
+        { "hideboardgames"              , Validator(true) },
+        { "showonly3plusplayers"        , Validator(true) },
+        { "yokoonly"                    , Validator(true) },
        });
 
       return sList;
@@ -491,6 +508,7 @@ const HashMap<String, Validator>& RequestHandlerTools::SelectConfigurationKeySet
       static HashMap<String, Validator> sList
       ({
         { "enableeditfavorites", Validator(true) },
+        { "listfastmovenabled" , Validator(true) },
       });
 
       return sList;
@@ -503,7 +521,7 @@ const HashMap<String, Validator>& RequestHandlerTools::SelectConfigurationKeySet
         { "getnamefrom"                 , Validator(false, { "0", "1", "2" }) },
         { "source"                      , Validator(GetAvailableScrapers(), false) },
         { "auto"                        , Validator(true) },
-        { "screenscraper.region"        , Validator(GetScraperRegions(), false) },
+        { "screenscraper.region"        , Validator(GetRegionEntries(false), false) },
         { "screenscraper.language"      , Validator(GetScraperLanguages(), false) },
         { "screenscraper.media"         , Validator(false, { "InGameScreenShot", "TitleScreenshot", "ClearLogo", "Marquee", "Box2D", "Box3D", "MixV1", "MixV2" }) },
         { "screenscraper.thumbnail"     , Validator(false, { "InGameScreenShot", "TitleScreenshot", "ClearLogo", "Marquee", "Box2D", "Box3D", "MixV1", "MixV2" }) },
@@ -537,7 +555,7 @@ const HashMap<String, Validator>& RequestHandlerTools::SelectConfigurationKeySet
     {
       static HashMap<String, Validator> sList
       ({
-        { "enabled"         , Validator(true) },
+        { "enabled", Validator(true) },
       });
 
       return sList;
@@ -555,6 +573,7 @@ const HashMap<String, Validator>& RequestHandlerTools::SelectConfigurationKeySet
         { "netmask"    , Validator("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.-") },
         { "nameservers", Validator("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.-") },
         { "priority"   , Validator(0, 20) },
+        { "connect"    , Validator(true) },
       });
 
       return sList;
@@ -642,7 +661,6 @@ const HashMap<String, Validator>& RequestHandlerTools::SelectConfigurationKeySet
         { "retroachievements.hardcore", Validator(true) },
         { "retroachievements.username", Validator() },
         { "retroachievements.password", Validator() },
-        { "inputdriver"               , Validator(false, { "auto", "udev", "sdl2"}) },
         { "demo.systemlist"           , Validator(GetSupportedSystemList(manager), true) },
         { "demo.duration"             , Validator(30, 600) },
         { "demo.infoscreenduration"   , Validator(5, 30) },
@@ -670,6 +688,8 @@ const HashMap<String, Validator>& RequestHandlerTools::SelectConfigurationKeySet
         { "vulkandriver"              , Validator(true) },
         { "rumble"                    , Validator(true) },
         { "lightgun.luminosity"       , Validator(0, 3) },
+        { "autoblitter"               , Validator(false, { "none", "recalbox", "viku" }) },
+        { "crthandheldformat"         , Validator(false, { "fullscreen", "original" }) }, //<! RRGBD2
       });
 
       return sList;
@@ -692,7 +712,6 @@ const HashMap<String, Validator>& RequestHandlerTools::SelectConfigurationKeySet
         { "demo.include"              , Validator(true) }, //<! Include system to the demo screensaver
         { "demo.duration"             , Validator(30, 600) }, //<! Duration of the demo for the current system
         { "ignore"                    , Validator(true) }, //<! Ignore to display the specific system
-        { "displaybyfilenames"        , Validator(true) },
         { "filteradultnames"          , Validator(true) },
         { "regionfilter"              , Validator(GetAvailableRegionFilter(), false) },
         { "flatfolders"               , Validator(true) },
@@ -767,11 +786,23 @@ const HashMap<String, Validator>& RequestHandlerTools::SelectConfigurationKeySet
     {
       static HashMap<String, Validator> sList
       ({
-        { "screen1", Validator(false, { ":None", "eDP:eDP", "HDMI-A-0:HDMI-A-0" }) }, //<! table
+        { "screen1"           , Validator(GetAvailableScreens(), false) }, //<! table
         { "screen1.resolution", Validator() }, //<! table
-        { "screen2", Validator(false, { ":None", "eDP:eDP", "HDMI-A-0:HDMI-A-0" }) }, //<! backglass
+        { "screen2"           , Validator(GetAvailableScreens(), false) }, //<! backglass
         { "screen2.resolution", Validator() }, //<! backglass
-        { "cabinet", Validator(true) },
+        { "cabinet"           , Validator(true) },
+      });
+
+      return sList;
+    }
+    case Namespace::CardReader:
+    {
+      static HashMap<String, Validator> sList
+      ({
+        { "consolemode"     , Validator(true) },
+        { "consolemodeexit" , Validator(GetCRConsoleModeExit(), false) },
+        // { "consolemodevideo", Validator(GetCRConsoleModeVideo(), false) },
+        { "consolemodesound", Validator(GetCRConsoleModeSound(), false) },
       });
 
       return sList;
@@ -897,6 +928,7 @@ void RequestHandlerTools::SetKeyValues(const String& domain, const HashMap<Strin
             RequestHandlerTools::Send(response, Http::Code::Bad_Request, "Key '" + shortKey + "' has an invalid value!", Mime::PlainText);
             return;
           }
+          default: break;
         }
         Validator* validator = keys.try_get(shortKey);
         if (validator != nullptr)
@@ -959,14 +991,46 @@ void RequestHandlerTools::DeleteKeyValues(const String& domain, const HashMap<St
   RequestHandlerTools::Send(response, Http::Code::Bad_Request, "JSON Parsing error", Mime::PlainText);
 }
 
-const String::List& RequestHandlerTools::GetSupportedSystemList(SystemManager& manager)
+HashMap<String, String> RequestHandlerTools::GetSupportedSystemList(const SystemManager& manager)
 {
-  static String::List result;
+  static HashMap<String, String> result;
 
   if (result.empty())
   {
     for(const SystemData* system : manager.AllSystems())
-      result.push_back(system->Name());
+      if (system->HasVisibleGame())
+      {
+        // Don't add system with 0 game in it
+        if (system->Name().Contains(SystemManager::sArcadeManufacturerPrefix))
+        {
+          // Add 'Arcade' prefix to identify virtual arcade systems and use its real name
+          String manufacturerKey = system->Name()
+            .SubString(String(SystemManager::sArcadeManufacturerPrefix).Count())
+            .Replace('-', '\\');
+
+          String displayName = system->FullName();
+          for (const auto& pair : ArcadeVirtualSystems::GetVirtualArcadeSystemListExtended())
+          {
+            if (pair.first == manufacturerKey)
+            {
+              displayName = pair.second;
+              break;
+            }
+          }
+
+          String identifier = _("Arcade").ToLowerCase().ToUpperCase(0, 1).Append(" - ").Append(displayName);
+          result.insert_unique({ system->Name(), identifier });
+        }
+        else if (system->Name().Contains(SystemManager::sGenrePrefix))
+        {
+          // Add 'Genre' prefix to identify virtual genre systems
+          String identifier = _("Genre").ToLowerCase().ToUpperCase(0, 1).Append(" - ").Append(system->FullName().ToUpperCase(0, 1));
+          result.insert_unique({ system->Name(), identifier });
+        }
+        else if (!system->IsPorts())
+          // Add real system without distinct ports
+          result.insert_unique({ system->Name(), system->FullName() });
+      }
   }
 
   return result;
@@ -1024,11 +1088,11 @@ String RequestHandlerTools::GetCommandOutput(const String& command)
 HashMap<String, String> RequestHandlerTools::GetAvailableGlobalResolutions()
 {
   static HashMap<String, String> sResolutions;
-  ResolutionAdapter resolutionAdapter;
 
   if (sResolutions.empty())
   {
-    sResolutions.insert_unique("default", "NATIVE");
+    ResolutionAdapter resolutionAdapter;
+    sResolutions.insert_unique("default", _("NATIVE"));
     for(const ResolutionAdapter::Resolution& resolution : resolutionAdapter.Resolutions(true))
     {
       String reso = resolution.ToRawString();
@@ -1042,12 +1106,12 @@ HashMap<String, String> RequestHandlerTools::GetAvailableGlobalResolutions()
 HashMap<String, String> RequestHandlerTools::GetAvailableFrontEndResolutions()
 {
   static HashMap<String, String> sResolutions;
-  ResolutionAdapter resolutionAdapter;
 
   if (sResolutions.empty())
   {
-    sResolutions.insert_unique("", "USE GLOBAL");
-    sResolutions.insert_unique("default", "NATIVE");
+    ResolutionAdapter resolutionAdapter;
+    sResolutions.insert_unique("", _("USE GLOBAL"));
+    sResolutions.insert_unique("default", _("NATIVE"));
     for(const ResolutionAdapter::Resolution& resolution : resolutionAdapter.Resolutions(true))
     {
       String reso = resolution.ToRawString();
@@ -1099,42 +1163,19 @@ const String::List& RequestHandlerTools::GetAvailableTimeZone()
   return output;
 }
 
-HashMap<String, String> RequestHandlerTools::GetScraperRegions()
+String::List RequestHandlerTools::GetRegionEntries(const bool allowNone)
 {
-  static HashMap<String, String> sRegions
-  ({
-    { "wor", "World"          },
-    { "us",  "USA"            },
-    { "eu",  "Europe"         },
-    { "ame", "Latin America"  },
-    { "asi", "Asia"           },
-    { "au",  "Australia"      },
-    { "br",  "Brazil"         },
-    { "bg",  "Bulgaria"       },
-    { "ca",  "Canada"         },
-    { "cl",  "Chile"          },
-    { "cn",  "China"          },
-    { "cz",  "Czechia"        },
-    { "dk",  "Denmark"        },
-    { "fi",  "Finland"        },
-    { "fr",  "France"         },
-    { "de",  "Germany"        },
-    { "gr",  "Greece"         },
-    { "hu",  "Hungary"        },
-    { "il",  "Israel"         },
-    { "it",  "Italy"          },
-    { "kr",  "Korea"          },
-    { "jp",  "Japan"          },
-    { "nl",  "Netherlands"    },
-    { "nz",  "New Zealand"    },
-    { "no",  "Norway"         },
-    { "pl",  "Poland"         },
-    { "pt",  "Portugal"       },
-    { "ru",  "Russia"         },
-    { "es",  "Spain"          },
-    { "se",  "Sweden"         },
-    { "uk",  "United Kingdom" },
-  });
+  String::List sRegions;
+
+  for (const Regions::GameRegions region : Regions::AvailableRegions())
+  {
+    if (Regions::GameRegions::Unknown == region)
+    {
+      if (allowNone) sRegions.push_back("none");
+    }
+    else
+      sRegions.push_back(Regions::GameRegionsFromEnum(region));
+  }
 
   return sRegions;
 }
@@ -1503,18 +1544,32 @@ HashMap<String, String> RequestHandlerTools::GetAvailableScreensavers()
   return sScreensavers;
 }
 
+HashMap<String, String> RequestHandlerTools::GetAvailableScreens()
+{
+  // Until there is a way to get screen names
+  static HashMap<String, String> sScreens({
+    { "None", "None" },
+    { "eDP", "eDP" },
+    { "HDMI-A-0", "HDMI-A-0" },
+  });
+
+  return sScreens;
+}
+
 HashMap<String, String> RequestHandlerTools::GetUpdateTypeEntries()
 {
-  static HashMap<String, String> sUpdateTypes({
-    { "stable", "Stable" },
-    { "patron", "Patron" },
+  HashMap<String, String> sUpdateTypes({
+    { "stable", RecalboxConf::UpdateTypeFromEnum(RecalboxConf::UpdateType::Stable) },
+    { "patron", RecalboxConf::UpdateTypeFromEnum(RecalboxConf::UpdateType::Patron) },
+    { "patron-alpha", RecalboxConf::UpdateTypeFromEnum(RecalboxConf::UpdateType::PatronAlpha) },
   });
 
   if (RecalboxConf::Instance().GetUpdateType() == RecalboxConf::UpdateType::Alpha)
-    sUpdateTypes.insert_unique({ "alpha", "Alpha" });
-  if (RecalboxConf::Instance().GetUpdateType() == RecalboxConf::UpdateType::RRGBD2)
-    sUpdateTypes.insert_unique({ "rrgbd2", "RRGBD2" });
+    sUpdateTypes.insert_unique({ "alpha", RecalboxConf::UpdateTypeFromEnum(RecalboxConf::UpdateType::Alpha) });
 
+  if (RecalboxConf::Instance().GetUpdateType() == RecalboxConf::UpdateType::RRGBD2)
+    sUpdateTypes.insert_unique({ "rrgbd2", RecalboxConf::UpdateTypeFromEnum(RecalboxConf::UpdateType::RRGBD2) });
+  
   return sUpdateTypes;
 }
 
@@ -1528,6 +1583,82 @@ HashMap<String, String> RequestHandlerTools::GetAvailableScrapers()
     sPatronInfos.insert_unique({ "Recalbox", "Recalbox" });
 
   return sPatronInfos;
+}
+
+String::List RequestHandlerTools::GetOneGameOneRomPreferedFallback()
+{
+  static String::List sFallbacks
+  ({
+    "World > USA > Europe > Japan",
+    "World > USA > Japan > Europe",
+    "World > Europe > USA > Japan",
+    "World > Europe > Japan > USA",
+    "World > Japan > USA > Europe",
+    "World > Japan > Europe > USA",
+    "USA > World > Europe > Japan",
+    "USA > World > Japan > Europe",
+    "USA > Europe > World > Japan",
+    "USA > Europe > Japan > World",
+    "USA > Japan > World > Europe",
+    "USA > Japan > Europe > World",
+    "Europe > World > USA > Japan",
+    "Europe > World > Japan > USA",
+    "Europe > USA > World > Japan",
+    "Europe > USA > Japan > World",
+    "Europe > Japan > World > USA",
+    "Europe > Japan > USA > World",
+    "Japan > World > USA > Europe",
+    "Japan > World > Europe > USA",
+    "Japan > USA > World > Europe",
+    "Japan > USA > Europe > World",
+    "Japan > Europe > World > USA",
+    "Japan > Europe > USA > World",
+    "Asia > World > USA > Europe > Japan",
+    "Asia > World > USA > Japan > Europe",
+    "Asia > World > Japan > USA > Europe",
+    "Asia > World > Japan > Europe > USA",
+    "Latin America > World > USA > Europe > Japan",
+    "Latin America > World > Europe > USA > Japan",
+    "Latin America > USA > World > Europe > Japan",
+    "Latin America > Europe > World > USA > Japan",
+  });
+
+  return sFallbacks;
+}
+
+HashMap<String, String> RequestHandlerTools::GetCRConsoleModeExit()
+{
+  static HashMap<String, String> sCRConsoleModeExit
+  ({
+    { "HK + START" , "hkstart"   },
+    { "START 5 SEC", "start5sec" }
+  });
+
+  return sCRConsoleModeExit;
+}
+
+// HashMap<String, String> RequestHandlerTools::GetCRConsoleModeVideo()
+// {
+//   static HashMap<String, String> sCRConsoleModeVideo;
+//
+//   for (const auto& file : Path(CardReader::VideoPath).GetDirectoryContent(false))
+//     if (file.Extension() == ".mp4")
+//       sCRConsoleModeVideo.insert_unique(file.FilenameWithoutExtension(), file.FilenameWithoutExtension());
+//   if (sCRConsoleModeVideo.empty())
+//     sCRConsoleModeVideo.insert_unique("NONE", "none");
+//
+//   return sCRConsoleModeVideo;
+// }
+
+HashMap<String, String> RequestHandlerTools::GetCRConsoleModeSound()
+{
+  static HashMap<String, String> sCRConsoleModeSound
+  ({
+  { "Bios"          , "bios"  },
+  { "Recalbox Music", "music" }
+  });
+
+  return sCRConsoleModeSound;
 }
 
 HashMap<String, String> RequestHandlerTools::GetAvailableKeyboardLayout()
@@ -1575,14 +1706,49 @@ String::List RequestHandlerTools::GetAvailableShaders()
     path.erase(0, commonPartLength);
 
   return result;
-}
-
-String::List RequestHandlerTools::GetAvailableThemes()
+}HashMap<String, String> RequestHandlerTools::GetAvailableThemes()
 {
   ThemeManager::ThemeList themeSets = ThemeManager::AvailableThemes();
-  String::List result;
-  for (const auto& theme : themeSets)
-    result.push_back(theme.first);
+
+  // Sort names
+  std::vector<ThemeSpec> list;
+  for (const auto& theme : themeSets) list.push_back({ theme.first, theme.second });
+  std::sort(list.begin(), list.end(), [](const ThemeSpec& a, const ThemeSpec& b) { return a.Name.ToLowerCase() < b.Name.ToLowerCase(); });
+
+  // Get current state from global resolver for compatibility check
+  const auto& resolver = ThemeManager::Instance().GlobalResolver();
+  const bool tate = resolver.IsTate();
+  const ThemeData::Compatibility currentCompatibility = (resolver.HasJamma() ? ThemeData::Compatibility::Jamma : ThemeData::Compatibility::None) |
+                                                        (resolver.HasCrt() ? ThemeData::Compatibility::Crt : ThemeData::Compatibility::None) |
+                                                        (resolver.HasHDMI() ? ThemeData::Compatibility::Hdmi : ThemeData::Compatibility::None);
+  const ThemeData::Resolutions currentResolution = resolver.IsQVGA() ? ThemeData::Resolutions::QVGA :
+                                                   resolver.IsVGA() ? ThemeData::Resolutions::VGA :
+                                                   resolver.IsHD() ? ThemeData::Resolutions::HD :
+                                                   ThemeData::Resolutions::FHD;
+
+  HashMap<String, String> result;
+  for (const ThemeSpec& theme : list)
+  {
+    ThemeData::Compatibility compatibility;
+    ThemeData::Resolutions resolutions;
+    String displayableName;
+    String author;
+    int version, recalboxVersion;
+
+    if (ThemeData::FetchCompatibility(theme.FolderPath / ThemeManager::sRootThemeFile,
+                                   compatibility, resolutions, displayableName,
+                                   author, version, recalboxVersion))
+    {
+      const bool compatible = ((currentCompatibility & compatibility) != ThemeData::Compatibility::None) &&
+                              ((currentResolution & resolutions) != ThemeData::Resolutions::None) &&
+                              (!tate || hasFlag(compatibility, ThemeData::Compatibility::Tate)) &&
+                              (recalboxVersion >= 9);
+
+      displayableName.Insert(0, compatible ? "\u2713 " : "\u26a0 ");
+
+      result.insert_unique(theme.FolderPath.Filename(), std::move(displayableName));
+    }
+  }
 
   return result;
 }
@@ -1629,14 +1795,10 @@ Path RequestHandlerTools::GetCompressedBiosFolder()
   return destination;
 }
 
-bool RequestHandlerTools::IsValidSystem(const String& system, SystemManager& manager)
+bool RequestHandlerTools::IsValidSystem(const String& system, const SystemManager& manager)
 {
-  String::List systemList = RequestHandlerTools::GetSupportedSystemList(manager);
-  for(const String& s : systemList)
-    if (s == system)
-      return true;
-
-  return false;
+  HashMap<String, String> systemList = RequestHandlerTools::GetSupportedSystemList(manager);
+  return systemList.contains(system);
 }
 
 bool
@@ -1679,7 +1841,7 @@ RequestHandlerTools::GetUploadedFile(const Rest::Request& request, String& filen
           if (headerStart != String::npos && headerStart < headerStop)
           {
             fileNameStart += (sizeof(GUF_FILENAME) - 1);
-            size_t fileNameStop = request.body().find('"', fileNameStart);
+            const size_t fileNameStop = request.body().find('"', fileNameStart);
             if (fileNameStop != String::npos && fileNameStop < headerStop)
             {
               // Extract filename
@@ -1711,7 +1873,7 @@ bool RequestHandlerTools::ExtractArray(const Rest::Request& request, String::Lis
     if (json.GetType() == rapidjson::Type::kArrayType)
     {
       for (const auto& key : json.GetArray())
-        result.push_back(key.GetString());
+        result.emplace_back(key.GetString());
       return true;
     }
 
@@ -1731,7 +1893,8 @@ FileData* RequestHandlerTools::GetGame(SystemManager& manager, const String& sys
 void RequestHandlerTools::SendGameResource(SystemManager& manager, const String& systemName, const String& gameFullPath, Media media,
                                            Pistache::Http::ResponseWriter& response)
 {
-  if (FileData* game = RequestHandlerTools::GetGame(manager, systemName, gameFullPath); game != nullptr)
+  FileData* game = RequestHandlerTools::GetGame(manager, systemName, gameFullPath);
+  if (game != nullptr)
   {
     Path mediaPath;
     switch(media)
@@ -1739,8 +1902,8 @@ void RequestHandlerTools::SendGameResource(SystemManager& manager, const String&
       case Media::Image: mediaPath = game->Metadata().Image(); break;
       case Media::Thumbnail: mediaPath = game->Metadata().Thumbnail(); break;
       case Media::Video: mediaPath = game->Metadata().Video(); break;
-      case Media::Map: break;
-      case Media::Manual: break;
+      case Media::Map:
+      case Media::Manual:
       default: break;
     }
     SendMedia(mediaPath, response);
@@ -1752,7 +1915,8 @@ void RequestHandlerTools::SendGameMetadataInformation(SystemManager& manager,
                                                      const String& systemName, const String& gameFullPath,
                                                      Http::ResponseWriter& response)
 {
-  if (FileData* game = RequestHandlerTools::GetGame(manager, systemName, gameFullPath); game != nullptr)
+  FileData* game = RequestHandlerTools::GetGame(manager, systemName, gameFullPath);
+  if (game != nullptr)
   {
     JSONBuilder result;
     MetadataDescriptor& meta = game->Metadata();

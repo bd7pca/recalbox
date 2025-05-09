@@ -124,10 +124,6 @@ export interface SystemConfigResponse {
     exist: boolean;
     value: boolean;
   };
-  displaybyfilename: {
-    exist: boolean;
-    value: boolean;
-  };
 }
 
 export interface SystemConfigOptionsResponse {
@@ -224,9 +220,6 @@ export interface SystemConfigOptionsResponse {
     type: string;
   };
   'splash.enabled': {
-    type: string;
-  };
-  displaybyfilename: {
     type: string;
   };
 }

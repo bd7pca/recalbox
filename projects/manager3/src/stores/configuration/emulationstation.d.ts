@@ -1,7 +1,7 @@
 /**
  * @author Nicolas TESSIER aka Asthonishia
  */
-import { SimpleStringListObject } from 'stores/types/misc';
+import { StringListObject, SimpleStringListObject } from 'stores/types/misc';
 import { Actions } from 'stores/monitoring.d';
 
 export interface EmulationStationConfigResponse {
@@ -193,6 +193,42 @@ export interface EmulationStationConfigResponse {
     exist: boolean;
     value: boolean;
   };
+  onegameonerom: {
+    exist: boolean;
+    value: boolean;
+  };
+  rompreferredregion: {
+    exist: boolean;
+    value: string;
+  };
+  romsecondpreferredregion: {
+    exist: boolean;
+    value: string;
+  };
+  rompreferredfallback: {
+    exist: boolean;
+    value: string;
+  };
+  displaybyfilename: {
+    exist: boolean;
+    value: boolean;
+  };
+  'game.transition': {
+    exist: boolean;
+    value: string;
+  };
+  hideboardgames: {
+    exist: boolean;
+    value: boolean;
+  };
+  showonly3plusplayers: {
+    exist: boolean;
+    value: boolean;
+  };
+  yokoonly: {
+    exist: boolean;
+    value: boolean;
+  };
 }
 
 export interface EmulationStationConfigOptionsResponse {
@@ -211,15 +247,12 @@ export interface EmulationStationConfigOptionsResponse {
     type: string;
     value: boolean;
   };
-  menu: {
-    type: string;
-    allowedStringList: string[];
-  };
+  menu: SimpleStringListObject;
   'collection.lastplayed': {
     type: string;
     value: boolean;
   };
-  selectedsystem: SimpleStringListObject;
+  selectedsystem: StringListObject;
   'collection.multiplayer': {
     type: string;
     value: boolean;
@@ -253,11 +286,8 @@ export interface EmulationStationConfigOptionsResponse {
     lowerValue: number;
     higherValue: number;
   };
-  'screensaver.type': {
-    type: string;
-    allowedStringList: string[];
-  };
-  'theme.folder': SimpleStringListObject;
+  'screensaver.type': SimpleStringListObject;
+  'theme.folder': StringListObject;
   'collection.tate': {
     type: string;
     value: boolean;
@@ -305,22 +335,13 @@ export interface EmulationStationConfigOptionsResponse {
     lowerValue: number;
     higherValue: number;
   };
-  systemsorting: {
-    type: string;
-    allowedStringList: string[];
-  };
+  systemsorting: SimpleStringListObject;
   'theme.carousel': {
     type: string;
     value: boolean;
   };
-  'theme.transition': {
-    type: string;
-    allowedStringList: string[];
-  };
-  'theme.region': {
-    type: string;
-    allowedStringList: string[];
-  };
+  'theme.transition': SimpleStringListObject;
+  'theme.region': SimpleStringListObject;
   brightness: {
     type: string;
     lowerValue: number;
@@ -358,11 +379,7 @@ export interface EmulationStationConfigOptionsResponse {
     type: string;
     value: boolean;
   };
-  'virtualarcade.manufacturers': {
-    type: string;
-    allowedStringList: string[];
-    displayableStringList: string[];
-  };
+  'virtualarcade.manufacturers': StringListObject;
   debuglogs: {
     type: string;
     value: boolean;
@@ -371,15 +388,36 @@ export interface EmulationStationConfigOptionsResponse {
     type: string;
     value: boolean;
   };
-  'pads.osd.type': {
-    type: string;
-    allowedStringList: string[];
-  };
+  'pads.osd.type': SimpleStringListObject;
   tateonly: {
     type: string;
     value: boolean;
   };
   'battery.hidden': {
+    type: string;
+    value: boolean;
+  };
+  onegameonerom: {
+    type: string;
+    value: boolean;
+  };
+  rompreferredregion: StringListObject;
+  romsecondpreferredregion: StringListObject;
+  rompreferredfallback: SimpleStringListObject;
+  displaybyfilename: {
+    type: string;
+    value: boolean;
+  };
+  'game.transition': SimpleStringListObject;
+  hideboardgames: {
+    type: string;
+    value: boolean;
+  };
+  showonly3plusplayers: {
+    type: string;
+    value: boolean;
+  };
+  yokoonly: {
     type: string;
     value: boolean;
   };
