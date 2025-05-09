@@ -66,8 +66,8 @@ const select = async (langValue: string) => {
     locale.value = langValue;
     LocalStorage.set('locale', langValue);
 
-    // Import manuel + map
-    const quasarLangMap = {
+    // Map des packs de langue Quasar
+    const quasarLangMap: Record<SupportedLang, typeof langEn> = {
       'en-US': langEn,
       fr: langFr,
     };
