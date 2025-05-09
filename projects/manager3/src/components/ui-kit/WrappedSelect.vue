@@ -64,3 +64,12 @@ const value = computed({
   set: (selected) => setter.value({ [apiKey?.value]: selected === null ? '' : selected }),
 });
 </script>
+
+<style lang="sass">
+body.body--dark
+  .q-item--active
+    color: $dark-white
+  
+  .q-field--standout.q-field--dark.q-field--highlighted .q-field__native
+    color: $dark-white
+</style>

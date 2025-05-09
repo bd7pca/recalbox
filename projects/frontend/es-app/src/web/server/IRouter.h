@@ -389,12 +389,12 @@ class IRouter
       Rest::Routes::Options(mRouter, "/api/configuration/system/*", Rest::Routes::bind(&IRouter::SystemConfigurationOptions, this));
       Rest::Routes::Delete(mRouter, "/api/configuration/system/*", Rest::Routes::bind(&IRouter::SystemConfigurationDelete, this));
       // Screenshots/Videos
-      Rest::Routes::Options(mRouter, "/api/media/*", Rest::Routes::bind(&IRouter::MediaOptions, this));
       Rest::Routes::Get(mRouter, "/api/media", Rest::Routes::bind(&IRouter::MediaGetList, this));
-      Rest::Routes::Delete(mRouter, "/api/media/*", Rest::Routes::bind(&IRouter::MediaDelete, this));
-      Rest::Routes::Post(mRouter, "/api/media/takescreenshot", Rest::Routes::bind(&IRouter::MediaTakeScreenshot, this));
       Rest::Routes::Get(mRouter, "/api/media/*", Rest::Routes::bind(&IRouter::MediaGet, this));
+      Rest::Routes::Options(mRouter, "/api/media/*", Rest::Routes::bind(&IRouter::MediaOptions, this));
+      Rest::Routes::Delete(mRouter, "/api/media/*", Rest::Routes::bind(&IRouter::MediaDelete, this));
       Rest::Routes::Get(mRouter, "/api/media/screenshot/*", Rest::Routes::bind(&IRouter::MediaGetScreenshot, this));
+      Rest::Routes::Post(mRouter, "/api/media/takescreenshot", Rest::Routes::bind(&IRouter::MediaTakeScreenshot, this));
       // Roms
       Rest::Routes::Get(mRouter, "/api/roms/total", Rest::Routes::bind(&IRouter::RomsGetTotal, this));
       Rest::Routes::Get(mRouter, "/api/systems/*/roms", Rest::Routes::bind(&IRouter::RomsGetList, this));

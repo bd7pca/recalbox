@@ -141,15 +141,19 @@
                   color="accent"
                   readonly
                   size="1em"
-                  icon="stars"
+                  icon="star"
+                  icon-half="star_half"
                 />
               </td>
             </tr>
             <tr>
               <td>{{ t('home.game.metaData.modal.players') }}</td>
               <td class="value">
-                {{ currentState.currentRom?.metaData?.players.min }}
-                - {{ currentState.currentRom?.metaData?.players.max }}
+                {{
+                  currentState.currentRom?.metaData?.players.min === currentState.currentRom?.metaData?.players.max
+                    ? currentState.currentRom?.metaData?.players.min
+                    : `${currentState.currentRom?.metaData?.players.min} - ${currentState.currentRom?.metaData?.players.max}`
+                }}
               </td>
             </tr>
             <tr>
@@ -218,6 +222,9 @@ body.body--dark
 
     .q-icon
       margin-right: .2em
+
+  .controls
+    z-index: 2
 
 .informations
   position: relative
