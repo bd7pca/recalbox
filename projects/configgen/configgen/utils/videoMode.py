@@ -6,6 +6,7 @@ import sys
 
 # Set a specific video mode
 from configgen.settings.keyValueSettings import keyValueSettings
+from configgen.Emulator import Emulator
 
 
 def setVideoMode(videoMode: str, delay=0.5):
@@ -191,3 +192,46 @@ def getCurrentFramebufferResolution():
         return int(height), int(width)
     else:
         return int(width), int(height)
+
+
+def getCrtResolution(system):
+    from configgen.crtswitchres.CRTTypes import CRTResolutionType, CRTScreenType
+    match system.CRTScreenType:
+        case system.CRTScreenType.kHz15:
+            if system.CRTResolutionType == CRTResolutionType.Force240 or system.CRTResolutionType == CRTResolutionType.Auto:
+                return "320x240"
+            if system.CRTResolutionType == CRTResolutionType.Force480:
+                return "640x480"
+        case CRTScreenType.kHz31:
+            if system.CRTResolutionType == CRTResolutionType.DoubleFreq:
+                return "640x480"
+        case CRTScreenType.kHzMulti1525:
+            if system.CRTResolutionType == CRTResolutionType.Force240 or system.CRTResolutionType == CRTResolutionType.Auto:
+                return "320x240"
+            if system.CRTResolutionType == CRTResolutionType.Force480:
+                return "640x480"
+        case CRTScreenType.kHzMulti1531:
+            if system.CRTResolutionType == CRTResolutionType.Force480 or system.CRTResolutionType == CRTResolutionType.Auto:
+                return "640x480"
+            elif system.CRTResolutionType == CRTResolutionType.Force240:
+                return "320x240"
+            elif system.CRTResolutionType == CRTResolutionType.Force480i:
+                return "640x480"
+            else:
+                return "640x480"
+        case CRTScreenType.kHzTriFreq:
+            if system.CRTResolutionType == CRTResolutionType.Force240:
+                return "320x240"
+            elif system.CRTResolutionType == CRTResolutionType.Force480:
+                return "640x480"
+            elif system.CRTResolutionType == CRTResolutionType.Force480i:
+                return "640x480"
+            else:
+                return "640x480"
+
+
+def createCrtDesktopRes(res, system):
+    from configgen.crtswitchres.CRTTypes import CRTAdapter
+    if system.CRTAdapter == CRTAdapter.RECALBOXRGBDUAL2:
+        with open("/tmp/crtdesktopres", "a") as f:
+            f.write(res)
