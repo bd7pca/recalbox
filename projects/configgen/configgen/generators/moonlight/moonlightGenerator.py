@@ -14,6 +14,8 @@ class MoonlightGenerator(Generator):
     def generate(self, system: Emulator, playersControllers: ControllerPerPlayer, recalboxOptions: keyValueSettings, args) -> Command:
         outputFile = recalboxFiles.moonlightCustom + '/gamecontrollerdb.txt'
         from configgen.controllers.controller import Controller
+        from configgen.utils.videoMode import createCrtDesktopRes
+        createCrtDesktopRes("768x576", system)
         Controller.GenerateSDLGameDatabase(playersControllers, outputFile)
         (gameName, argument) = self.getRealGameNameAndArgument(args.rom)
         if self.isEmbedded():
