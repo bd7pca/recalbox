@@ -204,6 +204,7 @@ def loadRecalboxSettings(rom, systemname):
 
 def main(arguments) -> (int, bool):
 
+    import os
     from configgen.controllers.controller import Controller, ControllerPerPlayer
     demoStartButtons: Dict[str, int] = Controller.LoadDemoControllerConfigurations(**vars(arguments)) if arguments.demo else {}
     playersControllers: ControllerPerPlayer = Controller.LoadUserControllerConfigurations(**vars(arguments)) if not arguments.demo else {}
@@ -213,7 +214,6 @@ def main(arguments) -> (int, bool):
     # Cleanup extraction folder
     if arguments.demo:
         import shutil
-        import os
         shutil.rmtree("/recalbox/share/extractions/")
         os.mkdir("/recalbox/share/extractions/")
 
@@ -238,6 +238,9 @@ def main(arguments) -> (int, bool):
             import sys
             sys.stderr.write("ERROR : {} is not a known emulator".format(system.Emulator))
             return 2, True
+
+        if os.path.exists("/tmp/crtdesktopres"):
+            os.remove("/tmp/crtdesktopres")
 
         # Generate all the config files required by the selected emulator
         command = getGenerator(system.Emulator).generate(system, playersControllers, recalboxOptions, arguments)
