@@ -18,6 +18,9 @@ class ScummVMGenerator(Generator):
         # Find rom path
         import os.path
         import configgen.recalboxFiles as recalboxFiles
+        from configgen.utils.videoMode import createCrtDesktopRes, getCrtResolution
+        rez = getCrtResolution(system)
+        createCrtDesktopRes(rez, system)
 
         language = None
         subtitles = "true"
