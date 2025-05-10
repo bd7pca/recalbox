@@ -56,24 +56,23 @@ class MetadataDescriptor
     // Please keep field ordered by type size to reduce alignment padding
     // 32 bits
     unsigned int                  mTimeStamp;      //!< Scraping timestamp
-    StringHolderTypes::Index32    mRomFile;        //!< Rom file
-    StringHolderTypes::Index32    mName;           //!< Name as simple string
-    StringHolderTypes::Index32    mAliases;        //!< Aliasess
-    StringHolderTypes::Index32    mLicences;       //!< Licences,
-    StringHolderTypes::Index32    mDescription;    //!< Description, multiline text
-    StringHolderTypes::Index32    mImageFile;      //!< Image file
-    StringHolderTypes::Index32    mThumbnailFile;  //!< Thumbnail file
-    StringHolderTypes::Index32    mVideoFile;      //!< Video file
-    float                         mRating;         //!< Rating from 0.0 to 1.0
-    unsigned int                  mReleaseDate;    //!< Release data (epoch)
-    unsigned int                  mLastPlayed;     //!< Last time played (epoch)
+    StringHolderTypes::Index32    mRomFile:24;     //!< Rom file
+    StringHolderTypes::Index32    mName:24;        //!< Name as simple string
+    StringHolderTypes::Index32    mAliases:24;     //!< Aliasess
+    StringHolderTypes::Index32    mLicences:24;    //!< Licences,
+    StringHolderTypes::Index32    mDescription:24; //!< Description, multiline text
+    StringHolderTypes::Index32    mImageFile:24;   //!< Image file
+    StringHolderTypes::Index32    mThumbnailFile:24; //!< Thumbnail file
+    StringHolderTypes::Index32    mVideoFile:24;   //!< Video file
     StringHolderTypes::Index32    mGenre;          //!< Genres, comma separated
     StringHolderTypes::Index32    mDeveloper;      //!< Developer name index
     StringHolderTypes::Index32    mPublisher;      //!< Publisher name index
-    int                           mPlayers;        //!< Players range: LSW:from - MSW:to (allow sorting by max players)
-    int                           mRomCrc32;       //!< Rom Crc32
     Regions::RegionPack           mRegion;         //!< Rom/Game Region
-    int                           mTotalPlayTime;  //<! Game tota play time
+    float                         mRating;         //!< Rating from 0.0 to 1.0
+    unsigned int                  mReleaseDate;    //!< Release data (epoch)
+    unsigned int                  mLastPlayed;     //!< Last time played (epoch)
+    unsigned int                  mTotalPlayTime;  //!< Game total play time
+    int                           mRomCrc32;       //!< Rom Crc32
     // 16 bits
     StringHolderTypes::Index16    mRomPath;        //!< Rom path
     StringHolderTypes::Index16    mImagePath;      //!< Image path
@@ -83,7 +82,8 @@ class MetadataDescriptor
     StringHolderTypes::Index16    mCore;           //!< Specific core
     StringHolderTypes::Index16    mLastPatchPath;  //!< Last patch path
     StringHolderTypes::Index16    mLastPatchFile;  //!< Last patch file
-    short                         mPlayCount;      //!< Play counter
+    unsigned short                mPlayers;        //!< Players range: LSB:from - MSB:to (allow sorting by max players)
+    unsigned short                mPlayCount;      //!< Play counter
     GameGenres                    mGenreId;        //!< Normalized Genre
     // 8 bits
     StringHolderTypes::Index8     mRatio;          //!< Specific screen ratio
@@ -122,14 +122,14 @@ class MetadataDescriptor
      * @param range Integer range: Highest into MSB, Lowest into LSB
      * @return Converted string
      */
-    static String IntToRange(int range);
+    static String IntToRange(unsigned short range);
     /*!
      * Convert a range X-Y to an int: Highest into MSB, Lowest into LSB (allow sorting by highest value)
      * @param range Range string
      * @param to destination int
      * @return True if the operation is successful. False otherwise.
      */
-    static bool RangeToInt(const String& range, int& to);
+    static bool RangeToInt(const String& range, unsigned short& to);
     /*!
      * Convert int32 to Hexadecimal string
      * @param from Int32 value to convert to string
@@ -173,7 +173,7 @@ class MetadataDescriptor
      * @param data userData to split
      * @param map Map to fill
      */
-    void BuildUserDataMap(const String& data, HashMap<String, String>& map);
+    static void BuildUserDataMap(const String& data, HashMap<String, String>& map);
 
   public:
     /*!
@@ -204,15 +204,14 @@ class MetadataDescriptor
       , mImageFile(0)
       , mThumbnailFile(0)
       , mVideoFile(0)
-      , mRating(0.0f)
-      , mReleaseDate(0)
-      , mLastPlayed(0)
       , mGenre(0)
       , mDeveloper(0)
       , mPublisher(0)
-      , mPlayers((1 << 16) + 1)
-      , mRomCrc32(0)
+      , mRating(0.0f)
+      , mReleaseDate(0)
+      , mLastPlayed(0)
       , mTotalPlayTime(0)
+      , mRomCrc32(0)
       , mRomPath(0)
       , mImagePath(0)
       , mThumbnailPath(0)
@@ -221,6 +220,7 @@ class MetadataDescriptor
       , mCore()
       , mLastPatchPath(0)
       , mLastPatchFile(0)
+      , mPlayers((1 << 8) + 1)
       , mPlayCount(0)
       , mGenreId(GameGenres::None)
       , mRatio(0)
@@ -484,9 +484,9 @@ class MetadataDescriptor
     [[nodiscard]] Path         LastPatch()     const {return sPathHolder.GetPath(mLastPatchPath) / sFileHolder.GetString(mLastPatchFile); }
 
     [[nodiscard]] float              Rating()          const { return mRating;                           }
-    [[nodiscard]] int                PlayerRange()     const { return mPlayers;                          }
-    [[nodiscard]] int                PlayerMax()       const { return mPlayers >> 16;                    }
-    [[nodiscard]] int                PlayerMin()       const { return mPlayers & 0xFFFF;                 }
+    [[nodiscard]] unsigned short     PlayerRange()     const { return mPlayers;                          }
+    [[nodiscard]] int                PlayerMax()       const { return (int)(mPlayers >> 8);              }
+    [[nodiscard]] int                PlayerMin()       const { return (int)(mPlayers & 0xFF);            }
     [[nodiscard]] unsigned int       ReleaseDateEpoc() const { return mReleaseDate;                      }
     [[nodiscard]] DateTime           ReleaseDate()     const { return DateTime((long long)mReleaseDate); }
     [[nodiscard]] int                PlayCount()       const { return mPlayCount;                        }
@@ -501,7 +501,7 @@ class MetadataDescriptor
     [[nodiscard]] bool               NoGame()          const { return mNoGame;                           }
     [[nodiscard]] GameGenres         GenreId()         const { return mGenreId;                          }
     [[nodiscard]] RotationType       Rotation()        const { return mRotation;                         }
-    [[nodiscard]] int                TotalPlayTime()   const { return mTotalPlayTime;                    }
+    [[nodiscard]] int                TotalPlayTime()   const { return (int)mTotalPlayTime;               }
     [[nodiscard]] int                SupportIndex()    const { return mSupportIndex;                     }
     [[nodiscard]] int                SupportTotal()    const { return mSupportTotal;                     }
     [[nodiscard]] SupportSides       SupportSide()     const { return mSupportSide;                      }
@@ -555,7 +555,7 @@ class MetadataDescriptor
     [[nodiscard]] String MainAliasOrName() const {
       String aliases = Aliases();
       if (!aliases.empty()) {
-        int pos = aliases.Find("|");
+        int pos = aliases.Find('|');
         String alias = aliases.SubString(0, pos);
         return alias.SubString(0, (int)alias.size()-4);
       }
@@ -594,7 +594,8 @@ class MetadataDescriptor
     void SetDeveloper(const String& developer)          { CheckValueAndSet(mDeveloper, sDeveloperHolder.AddString32(developer)); }
     void SetPublisher(const String& publisher)          { CheckValueAndSet(mPublisher, sPublisherHolder.AddString32(publisher)); }
     void SetRating(float rating)                        { CheckValueAndSet(mRating, rating); }
-    void SetPlayers(int min, int max)                   { CheckValueAndSet(mPlayers, (max << 16) + min); }
+    void SetPlayers(int min, int max)                   { CheckValueAndSet(mPlayers, (max << 8) + min); }
+    void SetPlayersRaw(unsigned short maxmin)           { CheckValueAndSet(mPlayers, maxmin); }
     void SetRegion(const Regions::RegionPack& regions)  { CheckValueAndSet(mRegion, ({ Regions::RegionPack r = regions; r.Sort(); })); }
     void SetRomCrc32(int romcrc32)                      { CheckValueAndSet(mRomCrc32, romcrc32); }
     void SetFavorite(bool favorite)                     { CheckValueAndSet(mFavorite, favorite); }
@@ -602,7 +603,7 @@ class MetadataDescriptor
     void SetAdult(bool adult)                           { CheckValueAndSet(mAdult, adult); }
     void SetGenreId(GameGenres genre)                   { CheckValueAndSet(mGenreId, genre); }
     void SetRotation(RotationType rotation)             { CheckValueAndSet(mRotation, rotation); }
-    void SetTotalPlayTime(int timePlayed)               { CheckValueAndSet(mTotalPlayTime, timePlayed); }
+    void SetTotalPlayTime(unsigned short timePlayed)    { CheckValueAndSet(mTotalPlayTime, timePlayed); }
     void SetPlayCount(int playCount)                    { CheckValueAndSet(mPlayCount, (short)playCount); }
     void SetLastPlayedDate(const DateTime& lastPlayed)  { CheckValueAndSet(mLastPlayed, lastPlayed.ToEpochTime()); }
     void SetLightgunLuminosity(int lumi)                { CheckValueAndSet(mLightgunLuminosity, lumi | 4); }
@@ -648,7 +649,7 @@ class MetadataDescriptor
     void SetReleaseDateAsString(const String& releasedate) { static DateTime zero(0LL); DateTime st; SetReleaseDate(DateTime::FromCompactISO6801(releasedate, st) ? st : zero); }
     void SetLastPlayedAsString(const String& lastplayed)   { static DateTime zero(0LL); DateTime st; SetLastPlayedDate(DateTime::FromCompactISO6801(lastplayed, st) ? st : zero); }
     void SetRatingAsString(const String& rating)           { float f = 0.0f; if (StringToFloat(rating, f)) SetRating(f);              }
-    void SetPlayersAsString(const String& players)         { if (!RangeToInt(players, mPlayers)) SetPlayers(1, 1);                    }
+    void SetPlayersAsString(const String& players)         { unsigned short maxmin = 0; if (RangeToInt(players, maxmin)) SetPlayersRaw(maxmin); else SetPlayers(1, 1); }
     void SetFavoriteAsString(const String& favorite)       { SetFavorite(favorite == "true");                                         }
     void SetHiddenAsString(const String& hidden)           { SetHidden(hidden == "true");                                             }
     void SetAdultAsString(const String& adult)             { SetAdult(adult == "true");                                               }
@@ -788,5 +789,5 @@ class MetadataDescriptor
      */
 
     [[nodiscard]] bool AreRomEqual(const MetadataDescriptor& other) const { return mRomFile == other.mRomFile && mRomPath == other.mRomPath; }
-};
+} __attribute((packed));
 

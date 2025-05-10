@@ -379,7 +379,7 @@ class Regions
             count++;
         return count;
       }
-    };
+    } __attribute((packed));
 
     //! Region list
     typedef std::vector<GameRegions> List;

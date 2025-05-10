@@ -116,10 +116,10 @@ const MetadataDescriptor& MetadataDescriptor::Default()
   return defaultData;
 }
 
-String MetadataDescriptor::IntToRange(int range)
+String MetadataDescriptor::IntToRange(unsigned short range)
 {
-  int max = range >> 16;
-  int min = range & 0xFFFF;
+  int max = (int)(range >> 8);
+  int min = (int)(range & 0xFF);
 
   // min = max, only one number
   if (min == max) return String(max);
@@ -127,7 +127,7 @@ String MetadataDescriptor::IntToRange(int range)
   String value = String(max);
 
   // min or more range
-  if (min == 0xFFFF)
+  if (min == 0xFF)
   {
     value += '+';
   }
@@ -139,14 +139,14 @@ String MetadataDescriptor::IntToRange(int range)
   return value;
 }
 
-bool MetadataDescriptor::RangeToInt(const String& range, int& to)
+bool MetadataDescriptor::RangeToInt(const String& range, [[in, out]] unsigned short& to)
 {
   // max+ (min+)
   int p = range.Find('+');
   if (p >= 0)
   {
     if (!StringToInt(range, p, 0, '+')) return false;
-    to = (p << 16) + 0xFFFF;
+    to = (p << 8) + 0xFF;
     return true;
   }
 
@@ -155,7 +155,7 @@ bool MetadataDescriptor::RangeToInt(const String& range, int& to)
   if (p < 0)
   {
     if (!StringToInt(range, p)) return false;
-    to = (p << 16) + p;
+    to = (p << 8) + p;
     return true;
   }
 
@@ -163,7 +163,7 @@ bool MetadataDescriptor::RangeToInt(const String& range, int& to)
   int min = 0; if (!StringToInt(range, min, 0, '-')) return false;
   int max = 0; if (!StringToInt(range, max, p + 1, 0  )) return false;
   if (min > max) { min = min ^ max; max = max ^ min; min = min ^ max; }
-  to = (max << 16) + min;
+  to = (max << 8) + min;
   return true;
 }
 
