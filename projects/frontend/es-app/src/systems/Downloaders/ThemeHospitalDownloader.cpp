@@ -26,7 +26,7 @@ void ThemeHospitalDownloader::DownloadAndInstall()
   { LOG(LogDebug) << "[ThemeHospitalDownloader] Download files for " << mSystem.FullName(); }
 
   // Seek for the right folder
-  const RootFolderData& roots = mSystem.MasterRoot();
+  const MasterRootFolderData& roots = mSystem.MasterRoot();
   RootFolderData* targetRoot = nullptr;
   Path output;
   for(RootFolderData* root : roots.SubRoots())

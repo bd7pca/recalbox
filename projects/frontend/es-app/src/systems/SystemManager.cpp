@@ -1375,8 +1375,23 @@ void SystemManager::DeleteAllSystems(bool updateGamelists, bool stopDataComplete
   if (updateGamelists && !mAllSystems.Empty())
     UpdateAllGameLists();
 
+  // Delete virtual system first
+  // since referenced item may be accesses from both regular & virtual systems during destruction
+  for(int i = mAllSystems.Count(); --i >= 0; )
+    if (SystemData*& system = mAllSystems(i); system->IsVirtual())
+    {
+      { LOG(LogTrace) << "[SystemManager] Destroying virtual system: " << system->Name(); }
+      delete system;
+      system = nullptr;
+    }
+
+  // Then delete regular systems
   for(SystemData* system : mAllSystems)
-    delete system;
+    if (system != nullptr && !system->IsVirtual())
+    {
+      { LOG(LogTrace) << "[SystemManager] Destroying regular system: " << system->Name(); }
+      delete system;
+    }
 
   mVisibleSystems.Clear();
   mAllSystems.Clear();

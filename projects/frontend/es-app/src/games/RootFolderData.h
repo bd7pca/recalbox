@@ -38,13 +38,6 @@ class RootFolderData : public FolderData
      */
     ~RootFolderData() override
     {
-      // Destroy any subroot first
-      for(RootFolderData* root : SubRoots())
-      {
-        RemoveChild(root);
-        delete root;
-      }
-
       // Then remaining items
       switch(mChildOwnership)
       {
@@ -94,31 +87,6 @@ class RootFolderData : public FolderData
     //! Preinstalled folder?
     [[nodiscard]] bool PreInstalled() const { return mPreinstalled; }
 
-    //! Has sub root?
-    [[nodiscard]] bool HasSubRoots() const
-    {
-      for(FileData* child : mChildren)
-        if (child->IsRoot())
-          return true;
-      return false;
-    }
-
-    //! Get sub-root folders
-    [[nodiscard]] std::vector<RootFolderData*> SubRoots() const
-    {
-      std::vector<RootFolderData*> roots;
-      for(FileData* child : mChildren)
-        if (child->IsRoot())
-          roots.push_back((RootFolderData*)child);
-      return roots;
-    }
-
-    /*!
-     * @brief Add Sub-root
-     * @param subroot Sub-root to add
-     */
-    void AddSubRoot(RootFolderData* subroot) { AddChild(subroot, true); }
-
     /*!
      * @brief Get deleted children
      * @return Deleted children
@@ -141,6 +109,10 @@ class RootFolderData : public FolderData
       file->Parent()->RemoveChild(file);
     }
 
+  protected:
+    // Hide addChild from public access
+    using FolderData::AddChild;
+
   private:
     //! Deleted children list
     HashSet<FileData*> mDeletedChildren;
@@ -152,7 +124,4 @@ class RootFolderData : public FolderData
     Types mType;
     //! Preinstalled folder?
     bool mPreinstalled;
-
-    // Hide addChild
-    using FolderData::AddChild;
 };

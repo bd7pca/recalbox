@@ -11,6 +11,7 @@
 #include "VirtualSystemType.h"
 #include "themes/ThemeManager.h"
 #include "utils/SecuredFile.h"
+#include "games/MasterRootFolderData.h"
 #include <systems/SystemDataBase.h>
 
 class SystemManager;
@@ -57,7 +58,7 @@ class SystemData : private INoCopy
     //! Descriptor
     SystemDescriptor mDescriptor;
     //! Root folders - Children are top level visible game/folder of the system
-    RootFolderData mRootOfRoot;
+    MasterRootFolderData mRootOfRoot;
     //! Is this system the favorite system?
     Properties mProperties;
     //! Fixed sort
@@ -225,12 +226,12 @@ class SystemData : private INoCopy
      * @brief Get master root
      * @return Master root
      */
-    RootFolderData& MasterRoot() { return mRootOfRoot; }
+    MasterRootFolderData& MasterRoot() { return mRootOfRoot; }
     /*!
      * @brief Get master root - const version
      * @return Master root
      */
-    [[nodiscard]] const RootFolderData& MasterRoot() const { return mRootOfRoot; }
+    [[nodiscard]] const MasterRootFolderData& MasterRoot() const { return mRootOfRoot; }
 
     /*!
      * @brief Get system descriptor
