@@ -4,7 +4,9 @@ This file will be processed and will be distributed with Recalbox Releases.
 The text, located between the first `## Version XXX` and the second one, will appear
 as release notes for end user on a Recalbox upgrade.
 
-## Version 10-alpha-25-rrgbd2
+## Version 10-alpha-25-rrgbd2-4
+
+- Add moonlight support
 
 CRT:
 - Show screen type selection in menu only when multisync dipswitch is ON
