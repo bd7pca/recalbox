@@ -311,7 +311,7 @@ void SystemData::UpdateGamelistXml()
       Path xmlPath = GetGamelistPath(*root);
       Path userDataPath = GetGamelistUserdataPath(*root, true);
 
-      if (root->IsDirty() || !xmlPath.Exists())
+      if (root->IsDirty() || root->HasDeletedChildren() || !xmlPath.Exists())
         try
         {
           String userDataContent;
