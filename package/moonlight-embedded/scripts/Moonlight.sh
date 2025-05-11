@@ -89,21 +89,11 @@ mlPair() {
   # Check $1 : IP or parameter or empty
   # and fill up internal variables
   isIp "$1" > /dev/null
-  if [ $? = 0 ]; then
-    # IP mode : means the user may want to play through WAN, so don't look for any hostname
-    echo "IP mode"
-    mlIp="$1"
-    mlHost="$1"
-    mlConf="$moonlightConf/moonlight-$mlIp.conf"
-    mlKeydir="$moonlightConf/keydir-$mlIp"
-  else
-    #HOSTNAME mode
-    echo "Hostname mode"
-    mlHost="$1"
-    mlIp=$(avahiToIp "$1")
-    mlConf="$moonlightConf/moonlight-$mlHost.conf"
-    mlKeydir="$moonlightConf/keydir-$mlHost"
-  fi
+  # IP mode : means the user may want to play through WAN, so don't look for any hostname
+  echo "IP mode"
+  mlIp="$moonlight_ip"
+  mlConf="$moonlightConf/moonlight-$mlIp.conf"
+  mlKeydir="$moonlightConf/keydir-$mlIp"
         
   echo "$mlHost($mlIp) $mlConf | $mlKeydir"
   
@@ -166,6 +156,7 @@ scrape() {
 
   while read line
   do
+    echo "Scraping games $gamename ..."
     # Get the real game name, not the moonlight link + prepare xml game data
     moonlightfilename=$(echo $line | cut -d ';' -f 1)
     xmlfilename=/tmp/${moonlightfilename}.xml
@@ -229,7 +220,6 @@ case $1 in
     check_adress $1
     echo "Fetching games from $moonlight_ip ..."
     createRomLinks
-    echo "Scraping games ..."
     scrape $moonlight_ip
     ;;
   pair)
