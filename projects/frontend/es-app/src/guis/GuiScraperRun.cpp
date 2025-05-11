@@ -307,6 +307,14 @@ void GuiScraperRun::ScrapingComplete(ScrapeResult reason, MetadataType changedMe
   // Update popup
   mPopup.ScrapingComplete(reason);
 
+  // Save all gamelists
+  {
+    GuiSyncWaiter waiter(mWindow, _("Saving gamelists..."));
+    waiter.Show();
+    mSystemManager.UpdateAllGameLists();
+    waiter.Hide();
+  }
+
   // Refresh systems
   switch(reason)
   {
