@@ -969,7 +969,7 @@ int FolderData::GetFoldersRecursivelyTo(FileData::List& to) const
   if (IsTopMostRoot())
   {
     int count = 0;
-    for (const RootFolderData* root : ((RootFolderData*) this)->SubRoots())
+    for (const RootFolderData* root : ((MasterRootFolderData*) this)->SubRoots())
       count += root->getAllFoldersRecursively(to);
     return count;
   }
@@ -982,7 +982,7 @@ int FolderData::GetItemsRecursivelyTo(FileData::List& to, FileData::Filter inclu
   if (IsTopMostRoot())
   {
     int count = 0;
-    for (const RootFolderData* root : ((RootFolderData*) this)->SubRoots())
+    for (const RootFolderData* root : ((MasterRootFolderData*) this)->SubRoots())
       count += root->getItemsRecursively(to, includes, excludes, includefolders);
     return count;
   }
@@ -995,7 +995,7 @@ int FolderData::GetItemsTo(FileData::List& to, FileData::Filter includes, FileDa
   if (IsTopMostRoot())
   {
     int count = 0;
-    for (const RootFolderData* root : ((RootFolderData*) this)->SubRoots())
+    for (const RootFolderData* root : ((MasterRootFolderData*) this)->SubRoots())
       count += root->getItems(to, includes, excludes, includefolders);
     return count;
   }
