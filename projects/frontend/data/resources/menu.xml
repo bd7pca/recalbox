@@ -225,6 +225,7 @@
 			<header caption="SYSTEM LISTS" />
 			<item id="ShowSystems" caption="SHOW SYSTEMS" help="Show or hide systems individually" />
 			<item id="SystemSorting" caption="SYSTEM SORTING" help="Default: use original or custom systemlist.xml order\nSystem Type: order by Console/Handheld/Computer/Arcade/Other\nRelease Date: order by release date asc\nManufacturer: order by manufacturer (e.g. Sega)\nSpecial Blend: Sort by type then Manufacturer then Release Date" />
+			<item id="UpdateGamelists" caption="UPDATE GAMES LISTS" help="Updates the gamelists, if you added games since the last boot." />
 			<header caption="VIRTUAL SYSTEMS" />
 			<item id="VirtualAllGames" caption="SHOW ALL-GAMES SYSTEM" help="Show a 'all-games' system with all games from all systems." />
 			<item id="VirtualMultiplayer" caption="SHOW MULTIPLAYER SYSTEM" help="Show multiplayer games (all games playable by two or more players)." />
@@ -232,11 +233,6 @@
 			<item id="VirtualLightgun" caption="SHOW LIGHTGUN SYSTEM" if="board.homeboard" help="Show all available games playable with a lightgun." />
 			<item id="VirtualPorts" caption="SHOW PORTS SYSTEM" help="Show a 'ports' system with all ports in the same place." />
 			<item id="VirtualPerGenre" caption="VIRTUAL SYSTEMS PER GENRE" help="Select vitual systems per genre to show." />
-			<header caption="ARCADE SYSTEMS" />
-			<item id="ArcadeAggregateEnable" caption="ENABLE AGGREGATED ARCADE SYSTEM" help="Shows the Arcade virtual system in the systems list." />
-			<item id="ArcadeAggregateNeoGeo" caption="INCLUDE NEO-GEO" help="Adds the Neo-Geo games into the Arcade virtual system." grayedHelp="Available only when aggregated arcade system is on" />
-			<item id="ArcadeAggregateOriginal" caption="HIDE ORIGINAL SYSTEMS" help="Hides the original arcade systems when the Arcade virtual system is enabled."  grayedHelp="Available only when aggregated arcade system is on" />
-			<item id="ArcadeManufacturerSystems" caption="MANUFACTURER VIRTUAL SYSTEMS" help="Select manufacturer virtual system to show in the system view (like CPS1/2/3, SEGA, TAITO, ...)" />
 			<header caption="GAMES" />
 			<item id="EnableFavorites" caption="ENABLE ADDING/REMOVING FAVORITES" help="Enable or disable adding/removing favorites in gamelist, search and other various places." />
 			<item id="ShowOnlyFavorites" caption="SHOW ONLY FAVORITES" help="Show only favorites. May hide all systems with no favorite at all until you switch off this option." />
@@ -251,6 +247,11 @@
 			<item id="ShowOnlyTate" caption="SHOW ONLY TATE (VERTICAL) GAMES" help="Show only TATE (vertical) games. Mutually exclusive with the option to show only YOKO games." />
 			<item id="ShowNonGames" caption="SHOW ROMS MARKED AS NON-GAMES" help="Show or hide roms that are explicitly marked as non-game (application, utilities, ...). You must scrape your game for this option to work." />
 			<item id="DisplayByFilename" caption="DISPLAY BY FILENAME" help="Display game by file name instead of game name." />
+			<header caption="ARCADE SYSTEMS" />
+			<item id="ArcadeAggregateEnable" caption="ENABLE AGGREGATED ARCADE SYSTEM" help="Shows the Arcade virtual system in the systems list." />
+			<item id="ArcadeAggregateNeoGeo" caption="INCLUDE NEO-GEO" help="Adds the Neo-Geo games into the Arcade virtual system." grayedHelp="Available only when aggregated arcade system is on" />
+			<item id="ArcadeAggregateOriginal" caption="HIDE ORIGINAL SYSTEMS" help="Hides the original arcade systems when the Arcade virtual system is enabled."  grayedHelp="Available only when aggregated arcade system is on" />
+			<item id="ArcadeManufacturerSystems" caption="MANUFACTURER VIRTUAL SYSTEMS" help="Select manufacturer virtual system to show in the system view (like CPS1/2/3, SEGA, TAITO, ...)" />
 			<header caption="ARCADE GAMES" />
 			<item id="ArcadeEnhancedView" caption="ENABLE ENHANCED VIEW" help="Enabled new arcade view with parent/clones sorted hierarchically." />
 			<item id="ArcadeFoldClones" caption="FOLD CLONES BY DEFAULT" help="Hide clones and orphaned games" />
@@ -299,7 +300,6 @@
 				<item id="PopupMusicOnOff" caption="SHOW MUSIC POPUPS" help="When enabled, show music information every time a new music starts." />
 				<item id="PopupNetplayOnOff" caption="SHOW NETPLAY POPUPS" help="When enabled, show netplay information every time a user starts a new game over internet." />
 			</menu>
-			<item id="UpdateGamelists" caption="UPDATE GAMES LISTS" help="Updates the gamelists, if you added games since the last boot." />
 		</menu>
 		<!--
             TATE SETTINGS
