@@ -11,6 +11,7 @@ from simplify import Simplifier
 
 class Updater:
 
+    mameVersion = "mame0277"
     sMameDir = "/tmp"
     sMameZip = os.path.join(sMameDir, "mame.zip")
     sMameUrl = "https://progettosnaps.net/dats/MAME/packs/MAME_Dats_{}.7z"
@@ -55,8 +56,8 @@ class Updater:
         "mame2003+"  : SystemDescriptor("mame2003+"  , "libretro-mame2003-plus", ["mame2003-plus"]                           , "https://github.com/libretro/mame2003-plus-libretro/archive/{}.tar.gz", ["metadata/mame2003-plus.xml"]),
         "mame2010"   : SystemDescriptor("mame2010"   , "libretro-mame2010"     , ["mame2010"]                                , "https://github.com/libretro/mame2010-libretro/archive/{}.tar.gz"     , ["metadata/mame2010.xml"]),
         "mame2015"   : SystemDescriptor("mame2015"   , "libretro-mame2015"     , ["mame2015"]                                , "https://github.com/libretro/mame2015-libretro/archive/{}.tar.gz"     , ["metadata/mame2015-xml.zip"]),
-        "mame0277"   : SystemDescriptor("mame"       , "libretro-mame0277"     , ["mame0277"]                                , "https://www.progettosnaps.net/dats/MAME/packs/MAME_Dats_{}.7z"       , ["MAME 0.{} (arcade).dat", "MAME 0.{} (Arcade).dat"]),
-        "mame0258"   : SystemDescriptor("mame"       , "libretro-mame0258"     , ["mame0258"]                                , "https://www.progettosnaps.net/dats/MAME/packs/MAME_Dats_258.7z"       , ["MAME 0.258 (arcade).dat", "MAME 0.258 (Arcade).dat"]),
+        "{}".format(mameVersion)   : SystemDescriptor("{}".format(mameVersion)       , "libretro-{}".format(mameVersion)     , ["{}".format(mameVersion)]                                , "https://www.progettosnaps.net/dats/MAME/packs/MAME_Dats_{}.7z"       , ["MAME 0.{} (arcade).dat", "MAME 0.{} (Arcade).dat"]),
+        "mame0258"   : SystemDescriptor("mame0258"       , "libretro-mame0258"     , ["mame0258"]                                , "https://www.progettosnaps.net/dats/MAME/packs/MAME_Dats_258.7z"       , ["MAME 0.258 (arcade).dat", "MAME 0.258 (Arcade).dat"]),
         "pifba"      : SystemDescriptor("pifba"      , "pifba"                 , ["pifba"]                                   , "packages:pifba"                                                      , ["fba_rb.dat"]),
         "fbneo"      : SystemDescriptor("fbneo"      , "libretro-fbneo"        , ["fbneo"]                                   , "https://github.com/libretro/FBNeo/archive/{}.tar.gz"                 , ["dats/FinalBurn Neo (ClrMame Pro XML, Arcade only).dat"]),
         "dice"       : SystemDescriptor("dice"       , "libretro-dice"         , ["dice"]                                    , "https://github.com/mittonk/dice-libretro/archive/{}.tar.gz"          , ["dice_xml.dat"]),
@@ -138,7 +139,7 @@ class Updater:
             for subsystem in descriptor.Systems:
                 destination: str = os.path.join(self.__us, "precompiled", subsystem + '-' + systemVersion + ".dat")
                 if not os.path.exists(destination):
-                    if subsystem == "mame":
+                    if subsystem == self.mameVersion:
                         #systemVersion = systemVersion[2:]
                         systemVersion: str = self.extractVersion(os.path.join(self.__package, "arcade-dats"))
                     url: str = descriptor.UrlTemplate.format(systemVersion)
