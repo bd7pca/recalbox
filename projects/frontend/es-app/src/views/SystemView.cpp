@@ -54,17 +54,33 @@ void SystemView::AlignComponent(CarouselType carouselType, TextAlignment alignme
   }
 }
 
-void SystemView::addSystem(SystemData * it)
+bool SystemView::GetDefaultSystemLogo(const SystemData& system, Path& path)
 {
-  const ThemeData& theme = (it)->Theme();
+  // Full Localized logo
+  RecalboxConf& conf = RecalboxConf::Instance();
+  path = Path("/recalbox/system/resources/logos") / (String(system.Name()).Append('-').Append(conf.GetSystemLanguage()).Append(".svg"));
+  bool result = path.Exists();
+  // Language only Localized logo
+  if (!result)
+  {
+    path = Path("/recalbox/system/resources/logos") / (String(system.Name()).Append('-').Append(conf.GetSystemLanguage().SubString(0, 2)).Append(".svg"));
+    // Regionalized logo
+    if (result = path.Exists();!result)
+    {
+      path = Path("/recalbox/system/resources/logos") / (String(system.Name()).Append('-').Append(conf.GetThemeRegion()).Append(".svg"));
+      // Default logo
+      if (result = path.Exists();!result)
+      {
+        path = Path("/recalbox/system/resources/logos") / (String(system.Name()).Append(".svg"));
+        result = path.Exists();
+      }
+    }
+  }
+  return result;
+}
 
-  if (mViewNeedsReload)
-    RefreshViewElements(theme);
-
-  Entry e;
-  e.name = (it)->Name();
-  e.object = it;
-
+void SystemView::AssignSystemLogo(const SystemData& system, const ThemeData& theme, Entry& entry)
+{
   // make logo
   const ThemeElement* logoElement = theme.Element("system", "logo", ThemeElementType::Image, ThemeElementType::None);
   bool hasLogo = logoElement != nullptr && logoElement->HasProperty(ThemePropertyName::Path);
@@ -73,41 +89,22 @@ void SystemView::addSystem(SystemData * it)
   bool isDefault = hasLogo && ( logoPath.FilenameWithoutExtension().LowerCase() == "default" || logoPath.ToString().ToLowerCase().Contains("/default/") );
   bool fileExists = hasLogo && logoPath.Exists();
   // Full Localized logo
-  RecalboxConf& conf = RecalboxConf::Instance();
-  Path internalLogoPath = Path("/recalbox/system/resources/logos") / (String(it->Name()).Append('-').Append(conf.GetSystemLanguage()).Append(".svg"));
-  bool internalLogoExists = internalLogoPath.Exists();
-  // Language only Localized logo
-  if (!internalLogoExists)
-  {
-    internalLogoPath = Path("/recalbox/system/resources/logos") / (String(it->Name()).Append('-').Append(conf.GetSystemLanguage().SubString(0, 2)).Append(".svg"));
-    internalLogoExists = internalLogoPath.Exists();
-  }
-  // Regionalized logo
-  if (!internalLogoExists)
-  {
-    internalLogoPath = Path("/recalbox/system/resources/logos") / (String(it->Name()).Append('-').Append(conf.GetThemeRegion()).Append(".svg"));
-    internalLogoExists = internalLogoPath.Exists();
-  }
-  // Default logo
-  if (!internalLogoExists)
-  {
-    internalLogoPath = Path("/recalbox/system/resources/logos") / (String(it->Name()).Append(".svg"));
-    internalLogoExists = internalLogoPath.Exists();
-  }
+  Path internalLogoPath;
+  bool internalLogoExists = GetDefaultSystemLogo(system, internalLogoPath);
 
   if (fileExists && !(isDefault && internalLogoExists))
   {
     ImageComponent* logo = new ImageComponent(mWindow, false, false);
     logo->setResize(mCarousel.logoSize * mCarousel.logoScale);
     logo->setKeepRatio(true);
-    logo->DoApplyThemeElement((it)->Theme(), "system", "logo", ThemePropertyCategory::Path);
-    e.data.logo = std::shared_ptr<ImageComponent>(logo);
+    logo->DoApplyThemeElement(theme, "system", "logo", ThemePropertyCategory::Path);
+    entry.data.logo = std::shared_ptr<ImageComponent>(logo);
     if (!logo->hasImage() || isDefault)
     {
-      TextComponent* text = new TextComponent(mWindow, (it)->Name(), Font::get(FONT_SIZE_MEDIUM),
+      TextComponent* text = new TextComponent(mWindow, system.Name(), Font::get(FONT_SIZE_MEDIUM),
                                               mCarousel.fontcolor ^ 0x80808000, TextAlignment::Center);
       text->setSize(mCarousel.logoSize * mCarousel.logoScale);
-      e.data.logotext = std::shared_ptr<TextComponent>(text);
+      entry.data.logotext = std::shared_ptr<TextComponent>(text);
       if (mCarousel.type == CarouselType::Vertical || mCarousel.type == CarouselType::VerticalWheel)
         text->setHorizontalAlignment(mCarousel.logoAlignment);
       else
@@ -120,21 +117,21 @@ void SystemView::addSystem(SystemData * it)
     logo->setResize(mCarousel.logoSize * mCarousel.logoScale);
     logo->setKeepRatio(true);
     logo->setImage(internalLogoPath);
-    e.data.logo = std::shared_ptr<ImageComponent>(logo);
+    entry.data.logo = std::shared_ptr<ImageComponent>(logo);
   }
   else
   {
-    String systemName = it->Name();
+    String systemName = system.Name();
     systemName.Remove(SystemManager::sGenrePrefix);
     GameGenres genre = Genres::LookupFromName(systemName);
     if (genre == GameGenres::None)
     {
       // no logo in theme; use text
-      e.data.logo = nullptr;
-      TextComponent* text = new TextComponent(mWindow, (it)->FullName(), mCarousel.fontlarge, 0x000000FF,
+      entry.data.logo = nullptr;
+      TextComponent* text = new TextComponent(mWindow, system.FullName(), mCarousel.fontlarge, 0x000000FF,
                                               TextAlignment::Center);
       text->setSize(mCarousel.logoSize * mCarousel.logoScale);
-      e.data.logotext = std::shared_ptr<TextComponent>(text);
+      entry.data.logotext = std::shared_ptr<TextComponent>(text);
       if (mCarousel.type == CarouselType::Vertical || mCarousel.type == CarouselType::VerticalWheel)
         text->setHorizontalAlignment(mCarousel.logoAlignment);
       else
@@ -147,18 +144,32 @@ void SystemView::addSystem(SystemData * it)
       logo->setKeepRatio(true);
       logo->setColor(0xFF);
       logo->setImage(Genres::GetResourcePath(genre));
-      e.data.logo = std::shared_ptr<ImageComponent>(logo);
+      entry.data.logo = std::shared_ptr<ImageComponent>(logo);
 
-      TextComponent* text = new TextComponent(mWindow, (it)->FullName(), mCarousel.fontmedium,
+      TextComponent* text = new TextComponent(mWindow, system.FullName(), mCarousel.fontmedium,
                                               mCarousel.fontcolor, TextAlignment::Center);
       text->setSize(mCarousel.logoSize * mCarousel.logoScale);
-      e.data.logotext = std::shared_ptr<TextComponent>(text);
+      entry.data.logotext = std::shared_ptr<TextComponent>(text);
       if (mCarousel.type == CarouselType::Vertical || mCarousel.type == CarouselType::VerticalWheel)
         text->setHorizontalAlignment(mCarousel.logoAlignment);
       else
         text->setVerticalAlignment(mCarousel.logoAlignment);
     }
   }
+}
+
+void SystemView::addSystem(SystemData * it)
+{
+  const ThemeData& theme = (it)->Theme();
+
+  if (mViewNeedsReload)
+    RefreshViewElements(theme);
+
+  Entry e;
+  e.name = (it)->Name();
+  e.object = it;
+
+  AssignSystemLogo(*it, it->Theme(), e);
 
   if (e.data.logo)
   {
@@ -523,9 +534,7 @@ void SystemView::SwitchToTheme(const ThemeData& uselessTheme, bool refreshOnly, 
   (void)uselessTheme;
 
   // Refrehs view elements
-  //DateTime starts;
   RefreshViewElements(ThemeManager::Instance().Main());
-  //{ LOG(LogWarning) << "RefreshViewElement " << (DateTime() - starts).ToMillisecondsString() << " ms"; }
 
   // Refresh systems
   for(auto& entry : mEntries)
@@ -534,33 +543,12 @@ void SystemView::SwitchToTheme(const ThemeData& uselessTheme, bool refreshOnly, 
     const ThemeData& theme = ThemeManager::Instance().System(entry.object);
     SystemViewData& data = entry.data;
 
-    // Refresh logo properties
-    if (data.logo != nullptr)
-    {
-      data.logo->setResize(mCarousel.logoSize * mCarousel.logoScale);
-      data.logo->setKeepRatio(true);
-      data.logo->DoApplyThemeElement(theme, "system", "logo", ThemePropertyCategory::All);
-      AlignComponent(mCarousel.type, mCarousel.logoAlignment, data.logo.get());
-      Vector2f denormalized = mCarousel.logoSize * data.logo->getOrigin();
-      data.logo->setPosition(denormalized.x(), denormalized.y(), 0.0);
-    }
-
-    // Refresh theme properties
-    if (data.logotext != nullptr)
-    {
-      data.logotext->setSize(mCarousel.logoSize * mCarousel.logoScale);
-      if (mCarousel.type == CarouselType::Vertical || mCarousel.type == CarouselType::VerticalWheel)
-        data.logotext->setHorizontalAlignment(mCarousel.logoAlignment);
-      else data.logotext->setVerticalAlignment(mCarousel.logoAlignment);
-      AlignComponent(mCarousel.type, mCarousel.logoAlignment, data.logotext.get());
-      Vector2f denormalized = mCarousel.logoSize * data.logotext->getOrigin();
-      data.logotext->setPosition(denormalized.x(), denormalized.y(), 0.0);
-    }
+    // Reassign logo properties
+    AssignSystemLogo(*entry.object, theme, entry);
 
     // Refresh extras
     if (refreshOnly)
     {
-      //data.backgroundExtras->AssignExtras(theme.GetExtras("system", mWindow), true);
       theme.RefreshExtraProperties(data.backgroundExtras->Extras(), "system");
     }
     else
@@ -569,7 +557,6 @@ void SystemView::SwitchToTheme(const ThemeData& uselessTheme, bool refreshOnly, 
       data.backgroundExtras->AssignExtras(theme, "system", theme.GetExtras("system", mWindow, nullptr), false);
       data.backgroundExtras->setSize(mSize);
     }
-    //{ LOG(LogWarning) << "Refresh " << entry.object->FullName() << " : " << (DateTime() - start).ToMillisecondsString() << " ms"; }
     interface->ThemeSwitchTick();
   }
 
@@ -808,6 +795,8 @@ void  SystemView::getDefaultElements()
   mCarousel.logoSize.y() = 0.155f * (Math::min(mSize.y(), mSize.x()));
   mCarousel.maxLogoCount = 3;
   mCarousel.zIndex = 40;
+  mCarousel.fontlarge = nullptr;
+  mCarousel.fontmedium = nullptr;
 
   // System Info Bar
   mSystemInfo.setSize(mSize.x(), mSystemInfo.getFont()->getLetterHeight()*2.2f);
@@ -978,4 +967,5 @@ void SystemView::ReceiveSyncMessage(const SystemGameCount& data)
     setAnimation(infoFadeIn, 800, nullptr, false, 2);
   }
 }
+
 
