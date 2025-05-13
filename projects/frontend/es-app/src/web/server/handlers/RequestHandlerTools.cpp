@@ -105,6 +105,13 @@ void RequestHandlerTools::GetSystemResourcePath(Path& regionPath, Path& basePath
   basePath = baseString;
 }
 
+void RequestHandlerTools::GetLogoResourcePath(Path& path, const String& system)
+{
+  String logoString(sLogoPath);
+  logoString.Replace("%SYSTEM%", system);
+  path = logoString;
+}
+
 JSONBuilder RequestHandlerTools::SerializeBiosToJSON(const Bios& bios)
 {
   return JSONBuilder().Open()
