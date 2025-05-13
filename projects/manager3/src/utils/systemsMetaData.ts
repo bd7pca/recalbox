@@ -1360,24 +1360,6 @@ export const systemsMetaData: SystemsMetaData = {
       },
     },
   },
-  cavestory: {
-    system: {
-      designer: 'Daisuke Amaya',
-      developers: 'Studio Pixel',
-      type: 'Freeware platform-adventure',
-      origin: 'Japan',
-      englishTranslation: 'Aeon Genesis Translations',
-      yearOfRelease: '2004',
-    },
-    colors: {
-      eu: {
-        band1: '#648DBD',
-        band2: '#B63523',
-        band3: '#6F1312',
-        band4: '#182142',
-      },
-    },
-  },
   tic80: {
     system: {
       manufacturer: 'Vadim Grigoruk',
@@ -1988,34 +1970,6 @@ export const systemsMetaData: SystemsMetaData = {
         band2: '#F0C73B',
         band3: '#4F8E5C',
         band4: '#2C2D2C',
-      },
-    },
-  },
-  doom: {
-    system: {
-      developers: 'id Software',
-      yearOfRelease: '1993',
-    },
-    colors: {
-      eu: {
-        band1: '#33709F',
-        band2: '#DFDED1',
-        band3: '#D37112',
-        band4: '#A63417',
-      },
-    },
-  },
-  caesar3: {
-    system: {
-      developers: 'Impressions games',
-      yearOfRelease: '1998',
-    },
-    colors: {
-      eu: {
-        band1: '#33709F',
-        band2: '#DFDED1',
-        band3: '#D37112',
-        band4: '#A63417',
       },
     },
   },
