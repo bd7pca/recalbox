@@ -145,6 +145,22 @@ class SystemView : public IList<SystemViewData, SystemData*>
     bool mLaunchKodi;
 
     /*!
+     * @brief Get default logo for the given system
+     * @param system System from which to retrieve logo
+     * @param path Output path of the logo
+     * @return True if a default logo has been found
+     */
+    bool GetDefaultSystemLogo(const SystemData& system, [[out]] Path& path);
+
+    /*!
+     * @brief Assign a system logo to the given system entry
+     * @param system System from which to retrieve logo
+     * @param theme Theme to apply
+     * @param entry System entry to fill in
+     */
+    void AssignSystemLogo(const SystemData& system, const ThemeData& theme, Entry& entry);
+
+    /*!
      * @brief Check and apply alignment to the given component regarding carousel type
      * @param alignment Alignment to apply
      * @param component Component to align
@@ -206,5 +222,4 @@ class SystemView : public IList<SystemViewData, SystemData*>
      * @param refreshOnly True if we need to refresh the current view only
      */
     void SwitchToTheme(const ThemeData& theme, bool refreshOnly, IThemeSwitchTick* interface) override;
-
 };
