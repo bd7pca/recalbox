@@ -24,7 +24,8 @@ MESA3D_DEPENDENCIES = \
 	host-python-pyyaml \
 	expat \
 	libdrm \
-	zlib
+	zlib \
+	xlib_libxshmfence
 
 MESA3D_CONF_OPTS = \
 	-Dgallium-opencl=disabled \
