@@ -87,6 +87,8 @@ class RequestHandlerTools
     static constexpr const char* sSystemResourceRegionPath = "/recalbox/share_init/system/.emulationstation/themes/recalbox-next/%SYSTEM%/data/%REGION%/%FILE%";
     //! Basic System resource path
     static constexpr const char* sSystemResourceBasePath = "/recalbox/share_init/system/.emulationstation/themes/recalbox-next/%SYSTEM%/data/%FILE%";
+    //! Logo path
+    static constexpr const char* sLogoPath = "/recalbox/system/resources/logos/%SYSTEM%.svg";
     //! Key option for theme
     static constexpr const char* sThemeKeyValue = "emulationstation.theme.%NAME%.%KEY%";
 
@@ -175,9 +177,18 @@ class RequestHandlerTools
      * @brief Build system resource path, both region-based and basic
      * @param regionPath Output region-based path
      * @param basePath Output base path
+     * @param system System name
+     * @param region Region name
      * @param resourceFileName Target filename
      */
     static void GetSystemResourcePath(Path& regionPath, Path& basePath, const String& system, const String& region, const char* resourceFileName);
+
+    /*!
+     * @brief Build system logo resource path
+     * @param path Output path
+     * @param system System name
+     */
+    static void GetLogoResourcePath(Path& path, const String& system);
 
     /*!
      * @brief Execute external command
