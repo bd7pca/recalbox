@@ -40,7 +40,10 @@ be6ac651da6356e2ce471d6c3d4dc2d8  package/llvm-project/llvm/Config.in
 38a00ce9a91212eeb814cb4f7b38173e  package/llvm-project/llvm/llvm.hash
 64b2fa393cafff6958f4bfd2b9e30f24  package/luajit/Config.in
 e135d51d57e1d2a13110ad411fb88dfc  package/mesa3d-headers/mesa3d-headers.mk
+a8d9861d7f26b168b3a104e6b46b6737  package/mesa3d/0001-meson-Set-proper-value-for-LIBCLC_INCLUDEDIR.patch
 43c3f173bb600176635f60f8f106f935  package/mesa3d/0002-vc4-add-meson-option-to-disable-optional-neon-suppor.patch
+b17e97b82a8258a86cd952eb7aa7078a  package/mesa3d/0003-src-util-rand_xor-Include-stddef.h-to-fix-build-erro.patch
+fdebedec61730e0904f7a2c95f38ce2e  package/mesa3d/0004-Fix-uClibc-build.patch
 ed6723404b629755642d93306effccf3  package/mesa3d/Config.in
 56c99af2aaeed83c243e7455722db56f  package/mesa3d/mesa3d.hash
 ff9e11eba41f7142fb7f3baad789cb16  package/mesa3d/mesa3d.mk
@@ -62,6 +65,8 @@ f3586b2f134ef6ef8f4b9ed2b8d03b6c  package/spirv-llvm-translator/spirv-llvm-trans
 332f068347b0f585827a44aa5442229e  package/vulkan-headers/vulkan-headers.hash
 e976c695dba9a44cf05b82c31d9aa70f  package/vulkan-headers/vulkan-headers.mk
 cda968895ea475556573b7ad22c207ef  package/vulkan-loader/vulkan-loader.hash
+c617700c4655dc91ad9ba6377b85add7  package/wayland-protocols/wayland-protocols.hash
+da3d91f2b99563cf43fe0a5aa855ef91  package/wayland-protocols/wayland-protocols.mk
 7d75ef4bb83efa9de526c3d1ba09884e  package/wlroots/Config.in
 2cf0c56bbf21a27a146c534f0c4b5fbb  package/wlroots/wlroots.hash
 7deca18b80b621e96934bb187cdc54fe  package/wlroots/wlroots.mk
