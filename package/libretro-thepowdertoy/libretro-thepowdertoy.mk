@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-LIBRETRO_THEPOWDERTOY_VERSION = 1f58ea93445672e5f9219ff47b268e27e06d2387
+LIBRETRO_THEPOWDERTOY_VERSION = 5d9c749780063b87bd62ddb025dee4241f196f26
 LIBRETRO_THEPOWDERTOY_SITE = https://github.com/libretro/ThePowderToy.git
 LIBRETRO_THEPOWDERTOY_LICENSE = GPLv3
 LIBRETRO_THEPOWDERTOY_SITE_METHOD=git
