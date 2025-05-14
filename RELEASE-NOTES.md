@@ -52,6 +52,7 @@ as release notes for end user on a Recalbox upgrade.
 - Add automatic bootloader upgrade at startup for RPi4 and RPi5
 
 ### Improvements
+- New original system logos in the Frontend !
 - Add gamelist decoration on the right side: regions flags, genre, players, support number & sypport types
 - Add script for support of Retroflag GPI Case 2 (at boot only) 
   - unset in-case pad when HDMI is connected
