@@ -51,6 +51,7 @@ as release notes for end user on a Recalbox upgrade.
 - Add Sega ST-V virtual system
 
 ### Improvements
+- New original system logos in the Frontend !
 - Add gamelist decoration on the right side: regions flags, genre, players, support number & sypport types
 - Add sort by playing time & sort by regions
 - Remove overscan option in frontend
