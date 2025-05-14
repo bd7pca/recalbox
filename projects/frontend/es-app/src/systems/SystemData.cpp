@@ -306,14 +306,18 @@ void SystemData::UpdateGamelistXml()
   // We have the complete information for every game though, so we can simply remove a game
   // we already have in the system from the XML, and then add it back from its GameData information...
   for(const RootFolderData* root : mRootOfRoot.SubRoots())
+  {
+    //{ LOG(LogDebug) << "[UpdateGamelistXml] System " << Name() << " - Root " << root->RomPath() << " - RO: " << (root->ReadOnly() ? 'T' : 'F') << " - PI: " << (root->PreInstalled() ? 'T' : 'F') << " - Dirty: " << (root->IsDirty() ? 'T' : 'F')<< " - DC: " << (root->HasDeletedChildren() ? 'T' : 'F'); }
     if (!(root->ReadOnly() || root->PreInstalled()))
     {
       Path xmlPath = GetGamelistPath(*root);
       Path userDataPath = GetGamelistUserdataPath(*root, true);
+      //{ LOG(LogDebug) << "[UpdateGamelistXml] System " << Name() << " - XmlPath " << xmlPath; }
 
       if (root->IsDirty() || root->HasDeletedChildren() || !xmlPath.Exists())
         try
         {
+          //{ LOG(LogDebug) << "[UpdateGamelistXml] System " << Name() << " - XmlPath exists: " << xmlPath.Exists(); }
           String userDataContent;
 
           /*
@@ -323,7 +327,7 @@ void SystemData::UpdateGamelistXml()
           FileData::List folderList = root->GetAllFolders();
           // Nothing to process?
           if (fileList.Empty() && !root->HasDeletedChildren())
-            return;
+            continue;
 
           /*
            * Create gamelist
@@ -386,6 +390,7 @@ void SystemData::UpdateGamelistXml()
           { LOG(LogError) << "[Gamelist] Something went wrong while saving " << FullName() << " : " << e.what(); }
         }
     }
+  }
 }
 
 bool SystemData::IsAutoScrapable() const
