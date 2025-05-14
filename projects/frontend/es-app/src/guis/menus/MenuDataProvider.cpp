@@ -21,7 +21,7 @@ SelectorEntry<StorageDevices::Device>::List MenuDataProvider::GetStorageEntries(
   int index = 0;
   for(const StorageDevices::Device& device : StorageDevices::Instance().Refresh().GetStorageDevices())
   {
-    String display = device.DisplayName;
+    String display = device.DisplayableName();
     if (device.Size != 0)
       display.Append(" (").Append(_("Free"))
              .Append(' ').Append(device.HumanFree())
