@@ -83,7 +83,9 @@ if os.path.isfile(data_file):
         recalconf.safeSaveFile()
 
     try:
+        os.system("mount -o remount,rw /boot")
         os.remove(data_file)
+        os.system("mount -o remount,ro /boot")
     except OSError as error:
         recallog(error)
 
@@ -123,7 +125,9 @@ for network_file in network_files:
             recalconf.safeSaveFile()
             subprocess.run(["/etc/init.d/S09wifi", "start"])
         try:
+            os.system("mount -o remount,rw /boot")
             os.remove(network_file)
+            os.system("mount -o remount,ro /boot")
         except OSError as error:
             recallog(error)
 
