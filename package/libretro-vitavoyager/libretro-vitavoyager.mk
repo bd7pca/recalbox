@@ -23,6 +23,9 @@ endef
 define LIBRETRO_VITAVOYAGER_INSTALL_TARGET_CMDS
 	$(INSTALL) -D $(@D)/vitavoyager_libretro.so \
 		$(TARGET_DIR)/usr/lib/libretro/vitavoyager_libretro.so
+	mkdir -p "$(TARGET_DIR)/recalbox/share_upgrade/roms/ports/Star Trek Voyager"
+	cp -R $(@D)/data/voyager/baseEF "$(TARGET_DIR)/recalbox/share_upgrade/roms/ports/Star Trek Voyager"
+	mkdir -p "$(TARGET_DIR)/recalbox/share_upgrade/roms/ports/Star Trek Voyager/baseEF/scripts"
 endef
 
 $(eval $(generic-package))
