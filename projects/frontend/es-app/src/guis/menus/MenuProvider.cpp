@@ -1014,7 +1014,23 @@ void MenuProvider::MenuMultiChanged(const ItemSelectorBase<SystemData*>& item, i
       for(SystemData* system : item.AllUnselectedValues()) ScraperFactory::Instance().RemoveSystem(system);
       break;
     }
-    case MenuItemType::ShowSystems: mConf.SetSystemIgnore(*item.SelectedValue(), !item.SelectedState()); break;
+    case MenuItemType::ShowSystems:
+    {
+      if (index >= 0) mConf.SetSystemIgnore(*item.SelectedValue(), !item.SelectedState());
+      else
+      {
+        if (!value.empty())
+          for (SystemData* system: value)
+            mConf.SetSystemIgnore(*system, false);
+        else
+        {
+          for (SystemData* system: item.AllUnselectedValues())
+            if (system->Manager().VisibleSystemList().Contains(system))
+              mConf.SetSystemIgnore(*system, true);
+        }
+      }
+      break;
+    }
     default:
       mWindow.displayMessage("[MenuProcessor] Unprocessed id " + MenuConverters::ItemToString((MenuItemType)id) + " in MenuMultiChanged<vector<SystemData*>> !");
   }

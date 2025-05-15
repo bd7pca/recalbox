@@ -866,12 +866,13 @@ template<typename T> class ItemSelectorBase : public ItemBase
     void ItemChangedAll(bool selected) final
     {
       if (!mMulti) return;
-      // Select/Unsellect all
+      // Select/Unselect all
       for(Entry& entry : mList)
         entry.mSelected = selected;
       // Count
-      if (mMulti) UpdateCount();
+      UpdateCount();
       // Callback
+      mLastSelectedIndex = -1;
       Fire();
     }
 };
