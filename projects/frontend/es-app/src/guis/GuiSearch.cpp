@@ -219,7 +219,7 @@ bool GuiSearch::ProcessInput(const class InputCompactEvent & event)
     Close();
     return true;
   }
-  if (event.R1Released() && !mForcedOptions)
+  if (event.StartReleased() && !mForcedOptions)
   {
     mWindow.pushGui(new GuiArcadeVirtualKeyboard(mWindow, _("SEARCH"), mSearch->getValue(), this));
     return true;
@@ -298,7 +298,7 @@ bool GuiSearch::CollectHelpItems(Help& help)
     help.Set(HelpType::LeftRight, _("SEARCH IN..."))
         .Set(HelpType::UpDown, _("SELECT"))
         .Set(Help::Cancel(), _("BACK"))
-        .Set(HelpType::R, _("KEYBOARD"));
+        .Set(HelpType::Start, _("KEYBOARD"));
     if (!mList->isEmpty())
     {
       help.Set(Help::Valid(), _("LAUNCH"))
