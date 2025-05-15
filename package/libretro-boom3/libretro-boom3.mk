@@ -20,6 +20,8 @@ endef
 define LIBRETRO_BOOM3_INSTALL_TARGET_CMDS
 	$(INSTALL) -D $(@D)/neo/boom3_libretro.so \
 		$(TARGET_DIR)/usr/lib/libretro/boom3_libretro.so
+	mkdir -p "$(TARGET_DIR)/recalbox/share_upgrade/roms/ports/Doom 3"
+	cp -R $(@D)/base "$(TARGET_DIR)/recalbox/share_upgrade/roms/ports/Doom 3"
 endef
 
 $(eval $(generic-package))
