@@ -4,148 +4,379 @@ This file will be processed and will be distributed with Recalbox Releases.
 The text, located between the first `## Version XXX` and the second one, will appear
 as release notes for end user on a Recalbox upgrade.
 
-## Version 10
+## Version 10.0-patron-1
+English :
+
+### Key Features
+* Gamecube added on Raspberry Pi 5
+* XBOX added on PC
+* VPinball added on RPi5 and PC
+* New options for customizing your interface (sorting, icons, systems displayed...)
+* Automatic controller vibration support
+* Dynamic resolutions on RGB JAMMA / DUAL
+* Mame 0.274 with enhanced 2D and 3D performance on Pi5 and PC
+
+
 ### Hardware
-- Add RPi5 2GB support
-- Add 64Pi Case support
-- Add RPi500 support
-- Add Argon 40 ArgonOne v3 for RPi5 support
-- Add RGB DUAL 2 Support
+* Added support for Retroflag 64Pi Case
+* Added support for RPi500 and CM5
+* Added support for Argon 40 and ArgonOne v3 for RPi5
+* Added GunCon2 support for CRT TVs (experimental)
+* Improved support for newer rg353m (no more sub-cadence required)
+
+
+### Interface
+* New system logos :
+  * New original logos for virtual systems by genre as well as for Favorites, All Games, Multiplayer, Lightgun and Last Played Games
+  * Massive update of system logos, more attractive, more understandable and closer to the logos of the original machines!
+  * Translated logos: the system logos for Favorites, All Games, Multiplayers and Last Games Played are now in French if you set the Recalbox language to FR. Other languages will follow.
+* New menu design
+* Menu reorganization:
+  * New “System & Game Lists” menu, which brings together in one place all the options that affect systems and games.
+  * New separators to group options by theme
+* Extension check when launching games to avoid running emulators on incompatible file extensions
+* Addition of an option to enable/disable the addition/deletion of favorites (enabled by default)
+* Sorting other than alphabetical now displays separators in game lists, allowing you to easily locate games according to the selected sort.
+* Reintroduction of Favorites at the top of the game list (new option)
+* All systems can be hidden individually
+* New searches to find games from the same license (e.g. all Zelda games), or games with different names in different languages/regions (e.g. Megaman X / Rockman X) - Requires rescraping!
+* Addition of various information icons in game lists, in addition to the region flags: genre, number of players, media type, media no.
+* New sorting options available:
+  * Sort by region
+  * Sorting by playing time
+* User data in game lists are now saved separately, enabling :
+  * use an external scraper without losing your favorites, emulator settings, etc.
+  * Add pre-installed games to the favorites list, or even hide them individually.
+* Add emulator options in the frontend for :
+  * PSP (PPSSPP)
+  * Gamecube/Wii (Dolphin)
+  * Xbox (Xemu)
+  * ScummVM (ScummVM)
+  * Atari (lr-Hatari & lr-HatariB)
+  * X68000 (lr-pc68k)
+* Fixed bios scanner that could slow down startup
+* Fixed hidden and/or empty items displayed after certain user operations
+* Simplification/improvement of virtual keyboard and search window ergonomics
+* Improvements to game list updates:
+  * No longer requires interface restart
+  * Initial loading of game list automatically removes non-existent games
+  * The interface now detects file changes in roms folders and offers to update game lists (except in network directories).
+  * Interface now detects external changes to my gamelist.xml and suggests reloading (except in network directories)
+  * Game list update now detects added games and offers immediate background scraping of new games (PATRON option only)
+* Correction of user-selected ratio per game
+* WebManager: “Dark mode” added (Dark theme)
+* Removal of obsolete “Overscan” option
+
+
+### New systems / emulators
+* Gamecube & Wii: 3 emulators available on RPi5 and PC
+  * Libretro dolphin
+  * Dolphin (without GUI)
+  * Dolphin-GUI
+  * Experimental Wii support on Pi5 (poor performance)
+* Libretro mame0274
+  * With support for saving HighScores
+  * Service menu access for Recalbox RGB JAMMA (with dedicated button)
+  * Enormous performance gains on 2D and 3D games compared with Mame 0.258
+* Vpinball (vpinball emulator - pi5 / pc)
+* Xbox - XEmu emulator for PC
+* Dice - core libretro DICE (Discrete Integrated Circuit Emulator) - Arcade emulators from the 70s.
+* Atari ST - Libretro HatariB (all boards) - Support for all Atari machines.
+* Apple 2 - Libretro AppleWin (all boards) - Support for all Apple machines and hard disks.
+* BBCMicro - Libretro-b2 (all boards) - Sound available
+
+
+### New ports
+* VVVVVV (VVVVV emulator - all boards)
+* Tamagotchi (Libretro tama core - all boards)
+* Theme Hospital (Corsix-TH emulator - pi4 / pi5 / pc)
+* Caesar 3 (Julius emulator - all boards)
+* Tomb Raider (OpenLara emulator - pi5 / pc)
+
+
+### RGB Dual/Jamma
+* Dynamic resolution support (changing resolutions during gameplay)
+* Support for native resolutions (Superrez Multiplier = NATIVE in RGB menu)
+* Support for 24 kHz screens on Recalbox RGB JAMMA
+* Ratio activation/correction on retroarch notifications
+* Correction of 240p@120Hz refresh rate for many games
+* HDMI support added to Recalbox RGB JAMMA
+* HDMI priority option added for RGB JAMMA/DUAL
+
+
+### Updates
+* Retroarch updated to 1.19.1
+* xone updated (xbox joystick driver)
+* Update nvidia drivers
+* libretro-mame2000 updated
+* Update libretro-snes9x2002 (SNES)
+* Update mupen64plus (N64)
+* Update ppsspp (PSP)
+* vice update (C64)
+* Updated sdlpop (Port - Prince Of Persia)
+* scummvm update
+* Update dolphin-emu (and switch to 2 separate emulators, with and without interface)
+* Update rb5000 (VG5000)
+* Update libretro-yabasanshiro (Saturn)
+* Update libretro-vitaquake2 (Quake II)
+* Updated libretro-snes9x (SNES)
+* Updated libretro-picodrive (Megadrive)
+* Update from libretro-mupen64plux-nx (N64)
+* Update from libretro-fceumm (NES)
+* libretro-ecwolf updated (Port - Wolfenstein 3D)
+* Updated libretro-bluemsx (MSX)
+* Updated libretro-dosbox-pure (DOS)
+* Updated libretro-ppsspp (PSP)
+* libretro-vice update (C64)
+* Update libretro-px68k (X68000)
+* Update lr-parallel-n64 (N64)
+* Update lr-pcsx-rearmed (PSX)
+* Updated lr-sameboy (moved to official repository)
+* Updated hypseus-singe (LaserDisc)
+* Update Solarus to version 2.0
+* Update moonlight embedded
+
+
+### Kodi
+* Upgrade to Kodi 21
+* Plugins added
+* Crunchyroll
+* PVR FreeBox
+
 
 ### News
-- New menus design, better, faster, stronger !
-- Add extension check when launching games to prevent running emulators on incompatible file extensions
-- Add option to enable/disable adding/removing favorites with Y button in various places (enabled by default) 
-- Add meaningfull headers when using sorts other than alphabetical order
-- Reintroduced Favorites on top of gamelist as an option
-- Add new menu to hide systems individually
-- Add user script menu to run scripts from the interface
-- Add Hyper Neo-Geo 64 virtual system
-- Add VVVVVV port
-- Add support customize iso from Raspberry Pi Imager (add sshkey, wifi, hostname and password)
-- Add manual script runnable from Recalbox interface
-- Add Tamagotchi (tamalibretro core)
-- Add NetPlay support for cores libretro-gpsp and libretro-dosbox-pure
-- Add original xbox emulator (xemu)
-- Add new aliases and licences
-- Add new search aliases or licences
-- Add new sort groupy by alias
-- Add new Atari core, HatariB set as new default emulator for Atari ST(E)/Mega ST(E)/TT/Falcon
-- Add AppleWin libretro core in Apple II system
-- Add libretro dolphin
-- Add Dolphin standalone for rpi4 and rpi5
-- Add guncon2 support for CRT tvs
-- Add libretro-b2 for BBC Micro system
-- Add mednafen for ST-V system
-- Add Plex plugin for Kodi
-- Fix highscore for lr-mame and add access to dip switch for RGB JAMMA
-- Change lr-hatari to lr-hatariB
-- Bump dolphin-emu and lr-dolphin with new version of vulkan 
-- Fix MSU support for libretro-genesisplusgx
-- Add new port Corsix-TH (port of Theme Hospital)
-- Add new port Julius (port of Caesar III)
-- Add new port Openlara (port of Tomb Raider)
-- Add libretro-dice for machines without any type of CPU
-- Add Visual Pinball for rpi5 and X86
-- Add Sega ST-V virtual system
-- Add automatic bootloader upgrade at startup for RPi4 and RPi5
-- Add Kodi Crunchyroll plugin
+* New rolling update system for Mame and FBNeo:
+  * When a new version of Recalbox is released, if Mame/FBNeo are updated, the version supported until then is kept as a secondary core that you can select in the emulator options. It will not be removed until the next version of Recalbox. This gives you enough time for a stable version of Recalbox to update your sets.
+* Added support for image customization from Raspberry Pi Imager:
+  * Wifi configuration
+  * Host name configuration
+  * Root password configuration
+  * Keyboard configuration
+  * ssh key configuration, so you don't need a password to connect via ssh
+* New Hyper Neo-Geo 64 virtual system (mame system games)
+* New Sega ST-V virtual system (mame system games)
+* NetPlay support added for libretro-gpsp (GBA) and libretro dosbox-pure (DOS) cores
+* Added vibration support in games
+* MSU support fixed for libretro-genesisplusgx
+* Added automatic multitap support on snes
+* Added support for WiiWares games
+* L2/R2 buttons moved to L1/R1 on Dreamcast if controller doesn't have L2/R2
+* Improved support for removable/internal disks (SATA/NVME, USB, MMC).
+  * Better naming of network shares
+  * All external storage is now shared on the network (previously only the first USB stick was shared on the network).
+* Analog mode added on Naomi, Naomi GD and Naomi 2
+* Amiga bios now move automatically to their own directory
+* Move RetroArch shortcut key to F12 and exit key to Esc (use F12 + Esc to exit)
+* Improved Bluetooth, automatic reconnection of sound and game controllers on reboot
+* Addition of a “Medium” preset for RPi5 overclocking (2600 Mhz / 900MHz)
+* Libretro Flycast-next core becomes default core for Dreamcast, Naomi, Atomiswave on RPi5
+* Supermodel games launch corrected
+* Viku presets added for blitter/cpu settings on FBNeo (allows more accurate emulation on cave games)
+* Each player's controller configuration is respected in NETPLAY
+* Automatic bootloader update on Raspberry Pi 4 and 5 when Recalbox is updated (performance gain on Raspberry Pi 5 of around 10% since bootloader factory).
 
-### Improvements
-- New original system logos in the Frontend !
-- Add gamelist decoration on the right side: regions flags, genre, players, support number & sypport types
-- Add script for support of Retroflag GPI Case 2 (at boot only) 
-  - unset in-case pad when HDMI is connected
-  - audio switching between in-case and HDMI
-  - Switch to recalbox-next theme when docked
-- Add gamelist decoration on the right side: regions flags, genre & players
-- Add sort by playing time & sort by regions
-- Remove overscan option in frontend
-- Add automatic multitap support on snes
-- User data in gamelists are now saved separately, allowing to:
-  - use external scraper w/o loosing your favorites, emulators configurations, etc.
-  - add preinstalled game in favorite list or even hide them individually
-- Add support of WiiWares games
-- Move L2/R2 buttons to L1/R1 on Dreamcast if controller doesn't have L2/R2
-- RGB Dual/Jamma
-  - New CRT mode management with dynamic resolutions
-  - Support for 24kHz on Jamma
-  - Enable retroarch notifications
-  - Add priority to HDMI on Recalbox RGB DUAL and JAMMA
-- Added options into configgen for Amiga systems
-- Improved removable/internal disk support (SATA/NVME, USB, MMC).
-  - better network share naming
-  - all external storages are now shared on the network (was only first USB key before)
-- Force analog mode on Naomi, Naomi GD and Naomi 2
-- Add rumble option in frontend
-- Move Amiga bios automatically into its directory
-- Simplified/improved Virtual Keyboard ergonomy & search window
-- Move retroarch hotkey to F12 & qui key to Escape (use F12+Escape to quit)
-- Libretro-mame
-- Add new core : libretro-mame0274
-  - Support Hiscore
-  - Access to service mode for rgb jamma
-- Improve bluetooth, automatic reconnection of sound and game controllers on reboot
-- Add medium preset for overclocking for rpi5 (2600 Mhz)
-- Set flycastnext core as default core for dreamcast, naomi, atomis on RPi5
-- Added emulator options in frontend for systems:
-  - PSP (PPSSPP)
-  - Gamecube/Wii (Dolphin)
-  - Xbox (Xemu)
-- Lots of improvements in Gamelist updates:
-  - No longer requires frontend reboot
-  - Initial gamelist loading automatically removes deleted games 
-  - The frontend detects file changes in rom folders and prompts for updating gamelists
-  - The frontend new detects external changes on gamelistxml and prompts for reload
-  - Updating gamelists detects added games and prompt for immediate scraping of new games ion background
-- Better support for newer rg353m (no more downclock needed)
-- Libretro Scummvm
-  - Enable subtitle
-  - Possibility to choose language inside .scummvm file
 
-### Fixes
-- Fix hidden and/or empty being shown after some user operations
-- Fix user selected ratio per game
-- Fix Supermodel config and configgen files (Thanks AxelR !)
-- Fix bios scanner slowing down startup when running on large files
-- Fix enable RetroAchievements for new systems
-- Fix moonlight embedded script
-- Fix user overlays prevents games from working on 4/3 screen (for handled cases with dock)
+### Known bugs / Missing features
+* Dreamcast being fixed on Pi3
+* Webmanager being fixed on Pi3
+* Mario Kart Double Dash & Resident Evil 4 visual bugs on RPi 5 (fix coming soon in Patron 2)
+* Moonlight-QT removed, moonlight coming back very soon
+* Experimental ports, to be tested together:
+  * Doom 3 (pc)
+  * Minecraft (all boards except existing, working pc)
+  * Quake 3 (PC)
+  * Star Trek Voyager (PC)
+  * The Powder Toy (all boards)
+* CRT: calibration menu missing, coming soon.
+* Logos off-center after interface option modification (change of themes, choice of region...) requiring a reboot.
 
-### Bumps
-- Bump retroarch to 1.19.1
-- Bump xone (xbox joystick driver)
-- Bump nvidia drivers
-- Bump libretro-mame2000
-- Bump libretro-snes9x2002
-- Bump mupen64plus
-- Bump ppsspp
-- Bump vice
-- Bump sdlpop
-- Bump scummvm
-- Bump dolphin-emu
-- Bump rb5000
-- Bump libretro-yabasanshiro
-- Bump libretro-vitaquake2
-- Bump libretro-snes9x
-- Bump libretro-picodrive
-- Bump libretro-mupen64plux-nx
-- Bump libretro-fceumm
-- Bump libretro-ecwolf
-- Bump libretro-bluemsx
-- Bump libretro-dosbox-pure
-- Bump libretro-ppsspp
-- Bump Kodi plugins
-- Bump libretro-vice
-- Bump libretro-px68k
-- Bump lr-vice
-- Bump lr-mame to 0.274
-- Bump lr-parallel-n64
-- Bump lr-pcsx-rearmed
-- Bump lr-sameboy (move to official repo)
-- Bump hypseus-singe
-- Bump Solarus to version 2.0
-- Bump moonlight embedded
+
+--- Français ---
+
+
+### Key Features
+* Ajout de la Gamecube sur Raspberry Pi 5
+* Ajout de la XBOX (PC)
+* Ajout de VPinball (RPi5, PC)
+* Nouvelles options pour customiser votre interface (tri, icônes, systèmes affichés…)
+* Support automatique des vibrations de la manette
+* Résolutions dynamiques (RGB JAMMA / DUAL)
+* Mame 0.274 avec performance 2D et 3D accrue sur Pi5 et PC.
+
+
+### Matériel
+* Ajout de la prise en charge du boîtier Retroflag 64Pi Case
+* Ajout de la prise en charge du RPi500 et du CM5
+* Ajout de la prise en charge de l'Argon 40 et de ArgonOne v3 pour RPi5
+* Ajout de la prise en charge GunCon2 pour les téléviseurs CRT (experimental)
+* Meilleure prise en charge des rg353m plus récentes (plus de sous-cadencement nécessaire)
+
+
+### Interface
+* Nouveaux logos systèmes :
+  * Nouveaux logos originaux pour les systèmes virtuels par genre ainsi que pour les Favoris, Tous les jeux, Multijoueurs, Lightgun et Derniers jeux joués
+  * Mise à jour massive des logos systèmes, plus jolis, plus compréhensibles et plus proches des logos des machines d’origine !
+  * Logos traduits : les logos des systèmes Favoris, Tous les jeux, Multijoueurs et Derniers jeux joués sont désormais en français si vous mettez la langue de Recalbox en FR. D’autres langues suivront.
+* Nouveau design graphique des menus
+* Réorganisation des menus :
+  * Nouveau menu “List système & listes de jeux”, qui réunit au même endroit, toutes les options qui agissent sur les systèmes et les jeux
+  * Nouveaux séparateurs pour regrouper les options par thèmes
+* Vérification de l'extension lors du lancement des jeux pour éviter d'exécuter des émulateurs sur des extensions de fichiers incompatibles
+* Ajout d'une option pour activer/désactiver l'ajout/suppression des favoris (activé par défaut)
+* Les tris autres que le tri alphabétique affichent désormais des séparateurs dans les listes de jeux, vous permettant de repérer facilement les jeux en fonction du tri choisi
+* Réintroduction des Favoris en haut de la liste de jeux (nouvelle option)
+* Possibilité de masquer tous les systèmes individuellement
+* Nouvelles recherches pour trouver les jeux d’une même licence (tous les jeux Zelda par exemple), ou les jeux ayant des noms différents selon les langues/régions (Megaman X / Rockman X par exemple) — Nécessite un rescraping !
+* Ajout de diverses informations sous formes d'icônes dans les listes de jeux, en plus de la région : genre, nombre de joueurs, type de support, n° de support
+* Nouveaux tris disponibles :
+  * Tri par région
+  * Tri par temps de jeu
+* Les données utilisateur dans les listes de jeux sont maintenant sauvegardées séparément, permettant :
+  * d’utiliser un scraper externe sans perdre vos favoris, configurations d'émulateurs, etc.
+  * d’ajouter des jeux préinstallés dans la liste des favoris ou même les masquer individuellement
+* Ajout d'options d'émulateur dans le frontend pour les systèmes :
+  * PSP (PPSSPP)
+  * Gamecube/Wii (Dolphin)
+  * Xbox (Xemu)
+  * ScummVM (ScummVM)
+  * Atari (lr-Hatari & lr-HatariB)
+  * X68000 (lr-pc68k)
+* Correction du scanner de bios qui pouvait ralentir le démarrage
+* Correction des éléments cachés et/ou vides affichés après certaines opérations utilisateur
+* Simplification/amélioration de l'ergonomie du clavier virtuel et de la fenêtre de recherche
+* Améliorations dans les mises à jour de la liste de jeux :
+  * Ne nécessite plus de redémarrage de l’interface
+  * Le chargement initial de la liste de jeux supprime automatiquement les jeux inexistants
+  * L’interface détecte les changements de fichiers dans les dossiers de roms et propose de mettre à jour les listes de jeux (hors répertoires réseaux)
+  * L’interface détecte maintenant les changements externes sur mes gamelist.xml et propose de recharger (hors répertoires réseaux)
+  * La mise à jour des listes de jeux détecte les jeux ajoutés et propose un scraping immédiat des nouveaux jeux en arrière-plan (Option PATRON uniquement)
+* Correction du ratio sélectionné par l'utilisateur par jeu
+* WebManager: ajout du “Dark mode” (Thème foncé)
+* Suppression de l'option obsolète “Overscan”
+
+
+### Nouveaux systèmes / émulateurs
+* Gamecube & Wii : 3 émulateurs disponibles sur RPi5 et PC
+  * Libretro dolphin
+  * Dolphin (sans GUI)
+  * Dolphin-GUI
+  * Support de la Wii expérimental sur Pi5 (mauvaises perfs)
+* Libretro mame0274
+  * Avec prise en charge de la sauvegarde des HighScores
+  * Accès au menu service pour Recalbox RGB JAMMA (avec le bouton dédié)
+  * Gain de performances énorme sur les jeux 2D et 3D face à Mame 0.258
+* Vpinball (émulateur vpinball - pi5 / pc)
+* Xbox - Émulateur XEmu pour PC
+* Dice - core libretro DICE (Discrete Integrated Circuit Emulator) - Émulateurs de borne d’arcade des années 70.
+* Atari ST - Libretro HatariB (toutes boards) - Support de toutes les machines Atari
+* Apple 2 - Libretro AppleWin (toutes boards) - Support de toutes les machines Apple et support disques durs
+* BBCMicro - Libretro-b2 (toutes boards) - Son disponible
+
+
+### Nouveaux ports
+* VVVVVV (émulateur VVVVVV - toutes boards)
+* Tamagotchi (core Libretro tama - toutes boards)
+* Theme Hospital (émulateur Corsix-TH - pi4 / pi5 / pc)
+* Caesar 3 (émulateur Julius - toutes boards)
+* Tomb Raider (émulateur OpenLara - pi5 / pc)
+
+
+### RGB Dual/Jamma
+* Support des résolutions dynamiques (changement de résolutions durant le jeu)
+* Support des résolutions natives (Superrez Multiplier  = NATIVE dans le menu RGB)
+* Prise en charge des écrans 24 kHz sur Recalbox RGB JAMMA
+* Activation/correction du ratio sur les notifications retroarch
+* Correction du taux de rafraîchissement de nombreux jeux en 240p@120Hz
+* Ajout du support du HDMI sur Recalbox RGB JAMMA
+* Ajout de l’option “Priorité au HDMI” pour RGB JAMMA/DUAL
+
+
+### Mises à jour
+* Mise à jour de Retroarch à 1.19.1
+* Mise à jour de xone (pilote de joystick xbox)
+* Mise à jour des pilotes nvidia
+* Mise à jour de libretro-mame2000
+* Mise à jour de libretro-snes9x2002 (SNES)
+* Mise à jour de mupen64plus (N64)
+* Mise à jour de ppsspp (PSP)
+* Mise à jour de vice (C64)
+* Mise à jour de sdlpop (Port - Prince Of Persia)
+* Mise à jour de scummvm
+* Mise à jour de dolphin-emu (et passage en 2 émulateurs séparés, avec et sans interface)
+* Mise à jour de rb5000 (VG5000)
+* Mise à jour de libretro-yabasanshiro (Saturn)
+* Mise à jour de libretro-vitaquake2 (Quake II)
+* Mise à jour de libretro-snes9x (SNES)
+* Mise à jour de libretro-picodrive (Megadrive)
+* Mise à jour de libretro-mupen64plux-nx (N64)
+* Mise à jour de libretro-fceumm (NES)
+* Mise à jour de libretro-ecwolf (Port - Wolfenstein 3D)
+* Mise à jour de libretro-bluemsx (MSX)
+* Mise à jour de libretro-dosbox-pure (DOS)
+* Mise à jour de libretro-ppsspp (PSP)
+* Mise à jour de libretro-vice (C64)
+* Mise à jour de libretro-px68k (X68000)
+* Mise à jour de lr-parallel-n64 (N64)
+* Mise à jour de lr-pcsx-rearmed (PSX)
+* Mise à jour de lr-sameboy (déplacement vers le dépôt officiel)
+* Mise à jour de hypseus-singe (LaserDisc)
+* Mise à jour de Solarus à la version 2.0
+* Mise à jour de moonlight embedded
+
+
+### Kodi
+* Passage à Kodi 21
+* Ajout des plugins
+  * Crunchyroll
+  * PVR FreeBox
+
+
+### News
+* Nouveau système de “rolling update” pour Mame et FBNeo:
+  * À la sortie d’une nouvelle version de Recalbox, si Mame/FBNeo sont mis à jour, la version supportée jusque-là est conservée en tant que core secondaire que vous pouvez sélectionner dans les options des émulateurs. Il ne sera supprimé qu'à la version suivante de Recalbox. Cela vous laisse le temps d’une version stable de Recalbox pour mettre à jour vos sets.
+* Ajout de la prise en charge de la personnalisation de l’image depuis Raspberry Pi Imager :
+  * Configuration du Wifi
+  * Configuration du nom d'hôte
+  * Configuration du mot de passe root
+  * Configuration du clavier
+  * Configuration de la clé ssh permettant de se passer du mot de passe pour se connecter via ssh
+* Nouveau système virtuel Hyper Neo-Geo 64 (jeux du système mame)
+* Nouveau système virtuel Sega ST-V (jeux du système mame)
+* Ajout de la prise en charge NetPlay pour les cores libretro-gpsp (GBA) et libretro dosbox-pure (DOS)
+* Ajout du support des vibrations dans les jeux
+* Correction de la prise en charge MSU pour libretro-genesisplusgx
+* Ajout de la prise en charge automatique du multitap sur snes
+* Ajout de la prise en charge des jeux WiiWares
+* Déplacement des boutons L2/R2 vers L1/R1 sur Dreamcast si le contrôleur n'a pas de L2/R2
+* Amélioration de la prise en charge des disques amovibles/internes (SATA/NVME, USB, MMC).
+  * Meilleur nommage des partages réseau
+  * Tous les stockages externes sont maintenant partagés sur le réseau (seule la première clé USB était partagé sur le réseau avant)
+* Ajout du mode analogique sur Naomi, Naomi GD et Naomi 2
+* Déplacement automatique du bios Amiga dans son répertoire
+* Déplacement de la touche de raccourci de RetroArch vers F12 et de la touche de sortie vers Echap (utiliser F12 + Echap pour quitter)
+* Amélioration du Bluetooth, reconnexion automatique du son et des contrôleurs de jeu au redémarrage
+* Ajout d'un préréglage “Medium” pour l'overclocking pour RPi5 (2600 Mhz / 900MHz)
+* Le core libretro Flycast-next devient le core par défaut pour Dreamcast, Naomi, Atomiswave sur RPi5
+* Correction du lancement des jeux Supermodel
+* Ajout des presets de Viku pour les blitter/cpu settings sur FBNeo (permet une émulation plus précise sur les jeux cave)
+* La configuration des contrôleurs de chaque joueur est respectée en NETPLAY
+* Mise à jour automatique du bootloader des Raspberry Pi 4 et 5 lors d’une mise à jour de Recalbox (gain de performance sur Raspberry Pi 5 de l’ordre de 10% depuis le bootloader factory)
+
+
+### Bugs connus / Features manquantes
+* Dreamcast en cours de correction sur Pi3
+* Webmanager en cours de correction sur Pi3
+* Mario Kart Double Dash & Resident Evil 4 avec bugs visuels sur RPi 5 (fix à venir pour la patron 2)
+* Retrait de Moonlight-QT, moonlight revient très vite
+* Ports expérimentaux, à tester ensemble :
+  * Doom 3 (pc)
+  * Minecraft (toutes boards sauf pc déjà existant et fonctionnel)
+  * Quake 3 (pc)
+  * Star Trek Voyager (pc)
+  * The Powder Toy (toutes boards)
+* CRT : menu de calibrage manquant, arrive bientôt.
+* Décentrage des logos après une modification d’option d’interface (changement de thèmes, choix de la région…) nécessitant un redémarrage
+
 
 ## Version 9.2.3-Pulstar
 
