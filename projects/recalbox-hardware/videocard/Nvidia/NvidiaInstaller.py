@@ -202,7 +202,7 @@ class NvidiaInstaller:
                 (
                     extra_search_path + "/libnvidia-egl-wayland.so",
                     LIBRARY_DIR + "/libnvidia-egl-wayland.so",
-                    ["1.1.7", "1.1.9"],
+                    ["1.1.7", "1.1.9", "1.1.13", "1.1.18"],
                 ),
                 (extra_search_path + "/libGLX.so", LIBRARY_DIR + "/libGLX.so", ["0"]),
                 (
@@ -273,17 +273,17 @@ class NvidiaInstaller:
                 (
                     extra_search_path + "/libnvidia-egl-gbm.so",
                     LIBRARY_DIR + "/libnvidia-egl-gbm.so",
-                    ["1.1.1"],
+                    ["1.1.1", "1.1.2"],
                 ),
                 (
                     extra_search_path + "/libnvidia-egl-xcb.so",
                     LIBRARY_DIR + "/libnvidia-egl-xcb.so",
-                    ["1"],
+                    ["1", "1.0.0"],
                 ),
                 (
                     extra_search_path + "/libnvidia-egl-xlib.so",
                     LIBRARY_DIR + "/libnvidia-egl-xlib.so",
-                    ["1"],
+                    ["1", "1.0.0"],
                 ),
                 (
                     extra_search_path + "/libnvidia-gpucomp.so",
