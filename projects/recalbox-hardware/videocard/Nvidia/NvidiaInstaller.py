@@ -202,7 +202,7 @@ class NvidiaInstaller:
                 (
                     extra_search_path + "/libnvidia-egl-wayland.so",
                     LIBRARY_DIR + "/libnvidia-egl-wayland.so",
-                    ["1.1.7", "1.1.9"],
+                    ["1.1.7", "1.1.9", "1.1.13", "1.1.18"],
                 ),
                 (extra_search_path + "/libGLX.so", LIBRARY_DIR + "/libGLX.so", ["0"]),
                 (
