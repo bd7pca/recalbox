@@ -1,17 +1,17 @@
-From a0ab1f7e69297b9e11ad9da4f5c2f40dec99700d Mon Sep 17 00:00:00 2001
+From a1086ccec2103fa0139c517bb8941eb9202d67bc Mon Sep 17 00:00:00 2001
 From: David Barbion <davidb@230ruedubac.fr>
 Date: Tue, 11 Mar 2025 09:05:32 +0100
-Subject: [PATCH 1/5] steamdeck enable gamepad on startup
+Subject: [PATCH 1/4] steamdeck enable gamepad on startup
 
 ---
  drivers/hid/hid-steam.c | 1 +
  1 file changed, 1 insertion(+)
 
 diff --git a/drivers/hid/hid-steam.c b/drivers/hid/hid-steam.c
-index b08a5ab58528..afc928b03091 100644
+index 10460b7bde1a..aa8965251a2e 100644
 --- a/drivers/hid/hid-steam.c
 +++ b/drivers/hid/hid-steam.c
-@@ -1117,6 +1117,7 @@ static int steam_probe(struct hid_device *hdev,
+@@ -1247,6 +1247,7 @@ static int steam_probe(struct hid_device *hdev,
  	spin_lock_init(&steam->lock);
  	mutex_init(&steam->report_mutex);
  	steam->quirks = id->driver_data;
