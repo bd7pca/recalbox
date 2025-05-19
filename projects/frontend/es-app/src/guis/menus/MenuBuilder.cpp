@@ -624,7 +624,7 @@ void MenuBuilder::AddItem(const InheritableContext& context, const ItemDefinitio
     case MenuItemType::NetworkIP: { AddTask(new MenuTaskRefreshIP(*AddText(context, item, _("UNAVAILABLE")))); break; }
     case MenuItemType::NetworkHostname: { AddEditor(context, item, mConf.GetHostname(), false, defaultGrayed); break; }
     case MenuItemType::NetworkEnableWIFI: { AddSwitch(context, item, mConf.GetWifiEnabled(), defaultGrayed); break; }
-    case MenuItemType::NetworkPickSSID: { AddTask(new MenuTaskRefreshSSID(*AddList<String>(context, item, { { _("NO WIFI ACCESS POINT"), String::Empty } }, String::Empty, String::Empty, defaultGrayed))); break; }
+    case MenuItemType::NetworkPickSSID: { AddTask(new MenuTaskRefreshSSID(*AddList<String>(context, item, { { _("NO WIFI ACCESS POINT"), String::Empty } }, mConf.GetWifiSSID(), String::Empty, defaultGrayed))); break; }
     case MenuItemType::NetworkSSID: { AddEditor(context, item, mConf.GetWifiSSID(), false, defaultGrayed); break; }
     case MenuItemType::NetworkPassword: { AddEditor(context, item, mConf.GetWifiKey(), true, defaultGrayed); break; }
     case MenuItemType::NetworkWPS: { AddAction(context, item, true, defaultGrayed); break; }
