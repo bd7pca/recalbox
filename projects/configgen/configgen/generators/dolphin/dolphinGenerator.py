@@ -89,6 +89,14 @@ class DolphinGenerator(Generator):
         # North America
         "US": "NA",
     }
+
+    # Rom paths
+    ROM_PATHS = \
+    {
+        "0": "/recalbox/share/roms/gamecube",
+        "1": "/recalbox/share/roms/wii"
+    }
+
     ## Setting on dolphin.ini
     SECTION_ANALYTICS = "Analytics"
     SECTION_BTPASSTHROUGH = "BluetoothPassthrough"
@@ -219,6 +227,10 @@ class DolphinGenerator(Generator):
         biosGamecube = self.CheckGamecubeIpl()
         ## set Gamecube Wii U adapter
         padsGamecube = self.SetGamecubeWiiUAdapter()
+        # Get current rom path
+        import os
+        romName = os.path.basename(args.rom)
+        homeDir = args.rom.replace("/" + romName, "")
         
         # Load Configuration
         from configgen.settings.iniSettings import IniSettings
@@ -258,9 +270,13 @@ class DolphinGenerator(Generator):
         # GameList
         dolphinSettings.setBool(self.SECTION_GAMELIST, "ColumnID", True)
         # General
-        dolphinSettings.setInt(self.SECTION_GENERAL, "ISOPaths", 2)
-        dolphinSettings.setString(self.SECTION_GENERAL, "ISOPath0", "/recalbox/share/roms/gamecube")
-        dolphinSettings.setString(self.SECTION_GENERAL, "ISOPath1", "/recalbox/share/roms/wii")
+        dolphinSettings.setString(self.SECTION_GENERAL, "ISOPath0", self.ROM_PATHS['0'])
+        dolphinSettings.setString(self.SECTION_GENERAL, "ISOPath1", self.ROM_PATHS['1'])
+        if homeDir not in self.ROM_PATHS.values():
+            dolphinSettings.setString(self.SECTION_GENERAL, "ISOPath2", homeDir)
+            dolphinSettings.setInt(self.SECTION_GENERAL, "ISOPaths", 3)
+        else:
+            dolphinSettings.setInt(self.SECTION_GENERAL, "ISOPaths", 2)
         dolphinSettings.setBool(self.SECTION_GENERAL, "RecursiveISOPaths", True)
         # Interface
         dolphinSettings.setString(self.SECTION_INTERFACE, "LanguageCode", language)
