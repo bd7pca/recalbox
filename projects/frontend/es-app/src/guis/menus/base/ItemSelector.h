@@ -188,7 +188,7 @@ template<typename T> class ItemSelectorBase : public ItemBase
     }
 
     //! Destructor
-    ~ItemSelectorBase()
+    ~ItemSelectorBase() override
     {
       // Fire immediately if a delayed timer is still active
       if (mQuickSelectionTimer > 0) Fire();
@@ -231,6 +231,7 @@ template<typename T> class ItemSelectorBase : public ItemBase
      */
     ItemSelectorBase<T>& ChangeSelectionItems(const List& values, const T& initialValue, const T& defaultValue)
     {
+      mArrowHeight = 0; // Force graphic recalibration
       mList = UppercaseOnce(values);
       SelectSingleValue(initialValue, defaultValue, false);
       return *this;
@@ -243,6 +244,7 @@ template<typename T> class ItemSelectorBase : public ItemBase
      */
     ItemSelectorBase<T>& ChangeSelectionItems(const List& values, const T& defaultValue)
     {
+      mArrowHeight = 0; // Force graphic recalibration
       T previousValue = mList[mLastSelectedIndex].mValue;
       mList = UppercaseOnce(values);
       SelectSingleValue(previousValue, defaultValue, false);
@@ -257,6 +259,7 @@ template<typename T> class ItemSelectorBase : public ItemBase
      */
     ItemSelectorBase<T>& ChangeSelectionItems(const List& values)
     {
+      mArrowHeight = 0; // Force graphic recalibration
       T previousValue = mList[mLastSelectedIndex].mValue;
       mList = UppercaseOnce(values);
       T defaultValue = mList.front().mValue;
