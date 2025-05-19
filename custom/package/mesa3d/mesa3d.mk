@@ -24,7 +24,7 @@ MESA3D_DEPENDENCIES = \
 	host-python-pyyaml \
 	expat \
 	libdrm \
-	zlib \
+	zlib
 
 MESA3D_CONF_OPTS = \
 	-Dgallium-opencl=disabled \
@@ -84,7 +84,6 @@ endif
 ifeq ($(BR2_PACKAGE_XORG7),y)
 MESA3D_DEPENDENCIES += xlib_libxshmfence
 endif
-
 
 # Drivers
 
