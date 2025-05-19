@@ -156,6 +156,20 @@ void SystemView::AssignSystemLogo(const SystemData& system, const ThemeData& the
         text->setVerticalAlignment(mCarousel.logoAlignment);
     }
   }
+
+  if (entry.data.logo)
+  {
+    AlignComponent(mCarousel.type, mCarousel.logoAlignment, entry.data.logo.get());
+    Vector2f denormalized = mCarousel.logoSize * entry.data.logo->getOrigin();
+    entry.data.logo->setPosition(denormalized.x(), denormalized.y(), 0.0);
+  }
+
+  if (entry.data.logotext)
+  {
+    AlignComponent(mCarousel.type, mCarousel.logoAlignment, entry.data.logotext.get());
+    Vector2f denormalized = mCarousel.logoSize * entry.data.logotext->getOrigin();
+    entry.data.logotext->setPosition(denormalized.x(), denormalized.y(), 0.0);
+  }
 }
 
 void SystemView::addSystem(SystemData * it)
@@ -170,20 +184,6 @@ void SystemView::addSystem(SystemData * it)
   e.object = it;
 
   AssignSystemLogo(*it, it->Theme(), e);
-
-  if (e.data.logo)
-  {
-    AlignComponent(mCarousel.type, mCarousel.logoAlignment, e.data.logo.get());
-    Vector2f denormalized = mCarousel.logoSize * e.data.logo->getOrigin();
-    e.data.logo->setPosition(denormalized.x(), denormalized.y(), 0.0);
-  }
-
-  if (e.data.logotext)
-  {
-    AlignComponent(mCarousel.type, mCarousel.logoAlignment, e.data.logotext.get());
-    Vector2f denormalized = mCarousel.logoSize * e.data.logotext->getOrigin();
-    e.data.logotext->setPosition(denormalized.x(), denormalized.y(), 0.0);
-  }
 
   e.data.backgroundExtras = std::make_shared<ThemeExtras>(mWindow);
   e.data.backgroundExtras->AssignExtras((it)->Theme(), "system", (it)->Theme().GetExtras("system", mWindow, nullptr), false);
