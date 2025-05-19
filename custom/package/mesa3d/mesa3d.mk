@@ -25,7 +25,6 @@ MESA3D_DEPENDENCIES = \
 	expat \
 	libdrm \
 	zlib \
-	xlib_libxshmfence
 
 MESA3D_CONF_OPTS = \
 	-Dgallium-opencl=disabled \
@@ -81,6 +80,11 @@ MESA3D_CONF_OPTS += -Dgallium-vc4-neon=auto
 else
 MESA3D_CONF_OPTS += -Dgallium-vc4-neon=disabled
 endif
+
+ifeq ($(BR2_PACKAGE_XORG7),y)
+MESA3D_DEPENDENCIES += xlib_libxshmfence
+endif
+
 
 # Drivers
 
