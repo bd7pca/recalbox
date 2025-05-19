@@ -1694,12 +1694,61 @@ SystemManager::RomStructure SystemManager::CheckMountPoint(const Path& root, Pat
             {
               { LOG(LogInfo) << "[SystemManager] " << systemPath.ToString() << " identified as a valid rom folder"; }
               outputRomPath = main;
+              CompleteRomStructure(main);
               return RomStructure::Filled;
             }
             { LOG(LogInfo) << "[SystemManager] " << systemPath.ToString() << " is a valid but empty rom folder"; }
           }
 
   return result;
+}
+
+void SystemManager::CompleteRomStructure(const Path& target)
+{
+  static Path shareInit("/recalbox/share_init/roms");
+  static Path shareUpgrade("/recalbox/share_upgrade/roms");
+
+  for(const auto& it : mSystemNameToSystemRootPath)
+  {
+    Path targetRoms(String(it.first).Replace(sRootTag, target.ToString()));
+    Path shareInitRoms(String(it.first).Replace(sRootTag, shareInit.ToString()));
+    Path shareUpgradeRoms(String(it.first).Replace(sRootTag, shareUpgrade.ToString()));
+    // missing path ?
+    bool exists = false;
+    if (exists = targetRoms.Exists(); !exists)
+    {
+      if (exists = targetRoms.CreatePath(); exists) { LOG(LogInfo) << "[SystemManager] External share roms folder created: " << targetRoms; }
+      else { LOG(LogError) << "[SystemManager] Cannot create external share folder " << targetRoms; }
+    }
+    // copy helpful files
+    if (exists)
+    {
+      // Get files to copy from from upgrade
+      Path::PathList list = shareUpgradeRoms.GetDirectoryContent(true);
+      for(const Path& path : list)
+        if (bool dummy; path.IsDirectory())
+        {
+          // create subdirectories
+          if (Path subfolder(target / path.MakeRelative(shareUpgrade, dummy)); !subfolder.Exists())
+          {
+            if (subfolder.CreatePath()) { LOG(LogInfo) << "[SystemManager] External share subfolder created: " << subfolder; }
+            else { LOG(LogError) << "[SystemManager] Cannot create external share subfolder " << subfolder; }
+          }
+        }
+        else
+        {
+          // Readme ?
+          if (String fileName(path.Filename()); fileName.StartsWith('_') || fileName == ".p2k.cfg")
+          {
+            if (Path targetFile(target / path.MakeRelative(shareUpgrade, dummy)); !targetFile.Exists())
+            {
+              if (Files::CopyFile(path, targetFile)) { LOG(LogInfo) << "[SystemManager] File copied to " << targetFile; }
+              else { LOG(LogError) << "[SystemManager] Cannot create/copy file to " << targetFile; }
+            }
+          }
+        }
+    }
+  }
 }
 
 void SystemManager::InitializeMountPoints()

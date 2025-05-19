@@ -186,6 +186,12 @@ class SystemManager : private INoCopy // No copy allowed
     RomStructure CheckMountPoint(const Path& root, Path& romPath);
 
     /*!
+     * @brief Check rom structure in the target path and complete missing folders/files
+     * @param target Root target path to complete
+     */
+    void CompleteRomStructure(const Path& target);
+
+    /*!
      * @brief Initialize initial mount points
      */
     void InitializeMountPoints();
