@@ -146,6 +146,7 @@ as release notes for end user on a Recalbox upgrade.
 - Bump Solarus to version 2.0
 - Bump moonlight embedded
 - Bump supermodel
+- Bump Mesa3D to 25.1.0 for rpi4 and rpi5
 
 ## Version 9.2.3-Pulstar
 
