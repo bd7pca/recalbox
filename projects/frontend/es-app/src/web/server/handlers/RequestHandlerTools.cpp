@@ -107,9 +107,25 @@ void RequestHandlerTools::GetSystemResourcePath(Path& regionPath, Path& basePath
 
 void RequestHandlerTools::GetLogoResourcePath(Path& path, const String& system)
 {
+  RecalboxConf& conf = RecalboxConf::Instance();
+
+  // Full localized logo
   String logoString(sLogoPath);
-  logoString.Replace("%SYSTEM%", system);
-  path = logoString;
+  logoString.Replace("%SYSTEM%", String(system).Append('-').Append(conf.GetSystemLanguage()));
+  if (Path(logoString).Exists()) { path = sLogoPath; return;; }
+
+  // Language only localized logo
+  logoString.Assign(sLogoPath);
+  logoString.Replace("%SYSTEM%", String(system).Append('-').Append(conf.GetSystemLanguage().SubString(0, 2)));
+  if (Path(logoString).Exists()) { path = sLogoPath; return; }
+
+  // Regionalized logo
+  logoString.Assign(sLogoPath);
+  logoString.Replace("%SYSTEM%", String(system).Append('-').Append(conf.GetThemeRegion()));
+  if (Path(logoString).Exists()) { path = sLogoPath; return; }
+
+  // Default logo
+  path = logoString.Replace("%SYSTEM%", system);
 }
 
 JSONBuilder RequestHandlerTools::SerializeBiosToJSON(const Bios& bios)
