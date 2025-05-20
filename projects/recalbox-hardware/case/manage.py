@@ -165,10 +165,10 @@ def Identify(previousCase):
     with open("/recalbox/recalbox.arch", "r") as sf:
         board = sf.readline()
 
-    if board in ("rpi0", "rpi1", "rpi3", "rpizero2legacy"):
+    if board in ("rpi0", "rpi1", "rpi3", "rpizero2"):
         case = DetectGPiCase()
 
-    if board in ("rpizero2"):
+    if board in ("rpizero2") and case in (cases.NONE):
         case = DetectGPiCase2W()
 
     if board in ("rpi4", "rpi4_64"):
