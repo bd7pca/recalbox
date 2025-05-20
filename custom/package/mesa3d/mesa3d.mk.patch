@@ -1,5 +1,5 @@
 diff --git a/package/mesa3d/mesa3d.mk b/package/mesa3d/mesa3d.mk
-index ce460c4475..bd4a5c569b 100644
+index ce460c4475..1660355f3d 100644
 --- a/package/mesa3d/mesa3d.mk
 +++ b/package/mesa3d/mesa3d.mk
 @@ -5,7 +5,11 @@
@@ -7,7 +7,7 @@ index ce460c4475..bd4a5c569b 100644
  
  # When updating the version, please also update mesa3d-headers
 -MESA3D_VERSION = 24.0.9
-+ifeq ($(BR2_PACKAGE_RECALBOX_TARGET_RPI4_64)$(BR2_PACKAGE_RECALBOX_TARGET_RPI5_64),yy)
++ifeq ($(BR2_PACKAGE_RECALBOX_TARGET_RPI4_64)$(BR2_PACKAGE_RECALBOX_TARGET_RPI5_64),y)
 +MESA3D_VERSION = 25.1.0
 +else
 +MESA3D_VERSION = 24.2.6
@@ -31,12 +31,12 @@ index ce460c4475..bd4a5c569b 100644
 +	-Dmicrosoft-clc=disabled \
  	-Dpower8=disabled
  
-+ifeq (!$(BR2_PACKAGE_RECALBOX_TARGET_RPI4_64)$(BR2_PACKAGE_RECALBOX_TARGET_RPI5_64),yy)
++ifeq (!$(BR2_PACKAGE_RECALBOX_TARGET_RPI4_64)$(BR2_PACKAGE_RECALBOX_TARGET_RPI5_64),y)
 +MESA3D_CONF_OPTS += \
 +	-Dgallium-omx=disabled \
 +	-Dopencl-spirv=false
 +endif
-+ifeq (!$(BR2_PACKAGE_RECALBOX_TARGET_RPI4_64)$(BR2_PACKAGE_RECALBOX_TARGET_RPI5_64),yy)
++ifeq (!$(BR2_PACKAGE_RECALBOX_TARGET_RPI4_64)$(BR2_PACKAGE_RECALBOX_TARGET_RPI5_64),y)
  ifeq ($(BR2_PACKAGE_MESA3D_DRIVER)$(BR2_PACKAGE_XORG7),yy)
  MESA3D_CONF_OPTS += -Ddri3=enabled
  MESA3D_DEPENDENCIES += xlib_libxshmfence
