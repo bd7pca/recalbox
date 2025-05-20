@@ -10,11 +10,11 @@
 ++++++++++++++++++++++++++++++++  package/spirv-llvm-translator/Config.in
 --------------------------------  package/bluez5_utils/0001-configure.ac-Fix-disable-cups.patch
 --------------------------------  package/bluez5_utils/0002-configure.ac-fix-sixaxis-build-without-tools.patch
---------------------------------  package/wlroots/0001-Add-feature-macros-to-more-C-files-.patch
 --------------------------------  package/mesa3d/0001-meson-Set-proper-value-for-LIBCLC_INCLUDEDIR.patch
 --------------------------------  package/mesa3d/0002-vc4-add-meson-option-to-disable-optional-neon-suppor.patch
 --------------------------------  package/mesa3d/0003-src-util-rand_xor-Include-stddef.h-to-fix-build-erro.patch
 --------------------------------  package/mesa3d/0004-Fix-uClibc-build.patch
+--------------------------------  package/wlroots/0001-Add-feature-macros-to-more-C-files-.patch
 4c323a0fc6461ab2af66e1282fe4585a  linux/Config.in
 cb5b6a8c509a930d8e9815f97855613b  linux/linux.mk
 e18acb2d94df50bf67ca15ebc33ef590  package/Config.in
