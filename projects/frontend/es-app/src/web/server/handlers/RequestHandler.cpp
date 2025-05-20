@@ -288,9 +288,8 @@ void RequestHandler::SystemsResourceGetLogo(const Rest::Request& request, Http::
   RequestHandlerTools::LogRoute(request, "SystemsResourceGetLogo");
 
   Path first;
-  Path second;
   RequestHandlerTools::GetLogoResourcePath(first, Url::URLDecode(request.splatAt(0).name()));
-  RequestHandlerTools::SendResource(first, second, response, Mime::ImageSvg);
+  RequestHandlerTools::SendResource(first, response, Mime::ImageSvg);
 }
 
 void RequestHandler::ConfigurationGet(const Rest::Request& request, Http::ResponseWriter response)
