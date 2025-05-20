@@ -107,9 +107,26 @@ void RequestHandlerTools::GetSystemResourcePath(Path& regionPath, Path& basePath
 
 void RequestHandlerTools::GetLogoResourcePath(Path& path, const String& system)
 {
+  RecalboxConf& conf = RecalboxConf::Instance();
+
+  // Full localized logo
   String logoString(sLogoPath);
-  logoString.Replace("%SYSTEM%", system);
-  path = logoString;
+  logoString.Replace("%SYSTEM%", String(system).Append('-').Append(conf.GetSystemLanguage()));
+  if (Path(logoString).Exists()) { path = logoString; return;; }
+
+  // Language only localized logo
+  logoString.Assign(sLogoPath);
+  logoString.Replace("%SYSTEM%", String(system).Append('-').Append(conf.GetSystemLanguage().SubString(0, 2)));
+  if (Path(logoString).Exists()) { path = logoString; return; }
+
+  // Regionalized logo
+  logoString.Assign(sLogoPath);
+  logoString.Replace("%SYSTEM%", String(system).Append('-').Append(conf.GetThemeRegion()));
+  if (Path(logoString).Exists()) { path = logoString; return; }
+
+  // Default logo
+  logoString.Assign(sLogoPath);
+  path = logoString.Replace("%SYSTEM%", system);
 }
 
 JSONBuilder RequestHandlerTools::SerializeBiosToJSON(const Bios& bios)
@@ -1492,10 +1509,10 @@ HashMap<String, String> RequestHandlerTools::GetUpdateTypeEntries()
     { "patron", "Patron" },
   });
 
-  #if defined(BETA) || defined(DEBUG)
+  if (RecalboxConf::Instance().GetUpdateType() == RecalboxConf::UpdateType::Alpha)
     sUpdateTypes.insert_unique({ "alpha", "Alpha" });
-    sUpdateTypes.insert_unique({ "jamma", "Jamma" });
-  #endif
+  if (RecalboxConf::Instance().GetUpdateType() == RecalboxConf::UpdateType::RRGBD2)
+    sUpdateTypes.insert_unique({ "rrgbd2", "RRGBD2" });
 
   return sUpdateTypes;
 }
