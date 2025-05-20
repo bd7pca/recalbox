@@ -70,7 +70,7 @@
               <q-card-section>
                 <div class="background"></div>
                 <q-img
-                  :src="`${api}/systems/${props.row.themeFolder}/resource/${props.row.themeRegion}/svg/logo`"
+                  :src="`${api}/systems/${props.row.name}/resource/${props.row.themeRegion}/svg/logo`"
                   spinner-color="$light-blue"
                   :ratio="16/9"
                   fit="contain"
