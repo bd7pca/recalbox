@@ -160,7 +160,7 @@ if (systems.systems.length > 0) {
   logoUrl = computed(() => {
     const found = systems.systems.find((s) => s.name === system.value);
     return found
-      ? `${apiUrl}/systems/${found.themeFolder}/resource/${found.themeRegion}/svg/logo`
+      ? `${apiUrl}/systems/${found.name}/resource/${found.themeRegion}/svg/logo`
       : '';
   });
 }
