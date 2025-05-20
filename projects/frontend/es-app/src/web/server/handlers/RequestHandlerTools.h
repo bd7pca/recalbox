@@ -15,6 +15,7 @@
 #include <games/FileData.h>
 #include <audio/AudioController.h>
 #include "ResolutionAdapter.h"
+#include "RecalboxConf.h"
 
 class RequestHandlerTools
 {
