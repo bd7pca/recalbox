@@ -1,5 +1,9 @@
 #!/bin/bash
 
+if test "$1" != "start"; then
+  exit 0
+fi
+
 declare -A ES_CONFIG=(
     ["emulationstation.theme.folder"]="recalbox-240p"
     ["emulationstation.screensaver.type"]="demo"
