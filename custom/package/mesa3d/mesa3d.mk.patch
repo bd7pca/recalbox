@@ -1,5 +1,5 @@
 diff --git a/package/mesa3d/mesa3d.mk b/package/mesa3d/mesa3d.mk
-index ce460c4475..d3e57c20bc 100644
+index ce460c4475..c1edc61fb1 100644
 --- a/package/mesa3d/mesa3d.mk
 +++ b/package/mesa3d/mesa3d.mk
 @@ -5,7 +5,11 @@
@@ -15,7 +15,7 @@ index ce460c4475..d3e57c20bc 100644
  MESA3D_SOURCE = mesa-$(MESA3D_VERSION).tar.xz
  MESA3D_SITE = https://archive.mesa3d.org
  MESA3D_LICENSE = MIT, SGI, Khronos
-@@ -21,21 +25,33 @@ MESA3D_DEPENDENCIES = \
+@@ -21,20 +25,34 @@ MESA3D_DEPENDENCIES = \
  	host-bison \
  	host-flex \
  	host-python-mako \
@@ -41,17 +41,18 @@ index ce460c4475..d3e57c20bc 100644
  MESA3D_CONF_OPTS += -Ddri3=enabled
  MESA3D_DEPENDENCIES += xlib_libxshmfence
  else
++ifeq (!$(BR2_PACKAGE_RECALBOX_TARGET_RPI4_64)$(BR2_PACKAGE_RECALBOX_TARGET_RPI5_64),y)
  MESA3D_CONF_OPTS += -Ddri3=disabled
  endif
- 
++endif
++
 +ifeq ($(BR2_PACKAGE_RECALBOX_TARGET_RPI4_64)$(BR2_PACKAGE_RECALBOX_TARGET_RPI5_64),y)
 +MESA3D_DEPENDENCIES += xlib_libxshmfence
 +endif
-+
+ 
  ifeq ($(BR2_PACKAGE_MESA3D_LLVM),y)
  MESA3D_DEPENDENCIES += host-llvm llvm
- MESA3D_MESON_EXTRA_BINARIES += llvm-config='$(STAGING_DIR)/usr/bin/llvm-config'
-@@ -50,14 +66,9 @@ else
+@@ -50,14 +68,9 @@ else
  MESA3D_CONF_OPTS += -Dllvm=disabled
  endif
  
@@ -66,7 +67,7 @@ index ce460c4475..d3e57c20bc 100644
  endif
  
  ifeq ($(BR2_PACKAGE_MESA3D_NEEDS_ELFUTILS),y)
-@@ -99,20 +110,24 @@ MESA3D_GALLIUM_DRIVERS-$(BR2_PACKAGE_MESA3D_GALLIUM_DRIVER_FREEDRENO) += freedre
+@@ -99,20 +112,24 @@ MESA3D_GALLIUM_DRIVERS-$(BR2_PACKAGE_MESA3D_GALLIUM_DRIVER_FREEDRENO) += freedre
  MESA3D_GALLIUM_DRIVERS-$(BR2_PACKAGE_MESA3D_GALLIUM_DRIVER_I915)     += i915
  MESA3D_GALLIUM_DRIVERS-$(BR2_PACKAGE_MESA3D_GALLIUM_DRIVER_IRIS)     += iris
  MESA3D_GALLIUM_DRIVERS-$(BR2_PACKAGE_MESA3D_GALLIUM_DRIVER_LIMA)     += lima
@@ -92,7 +93,7 @@ index ce460c4475..d3e57c20bc 100644
  MESA3D_VULKAN_DRIVERS-$(BR2_PACKAGE_MESA3D_VULKAN_DRIVER_SWRAST) += swrast
  
  ifeq ($(BR2_PACKAGE_MESA3D_GALLIUM_DRIVER),)
-@@ -126,6 +141,19 @@ MESA3D_CONF_OPTS += \
+@@ -126,6 +143,19 @@ MESA3D_CONF_OPTS += \
  	-Dgallium-extra-hud=true
  endif
  
@@ -112,7 +113,7 @@ index ce460c4475..d3e57c20bc 100644
  ifeq ($(BR2_PACKAGE_MESA3D_VULKAN_DRIVER),)
  MESA3D_CONF_OPTS += \
  	-Dvulkan-drivers=
-@@ -133,6 +161,9 @@ else
+@@ -133,6 +163,9 @@ else
  MESA3D_DEPENDENCIES += host-python-glslang
  MESA3D_CONF_OPTS += \
  	-Dvulkan-drivers=$(subst $(space),$(comma),$(MESA3D_VULKAN_DRIVERS-y))
@@ -122,7 +123,7 @@ index ce460c4475..d3e57c20bc 100644
  endif
  
  # APIs
-@@ -251,12 +282,33 @@ endif
+@@ -251,12 +284,33 @@ endif
  ifeq ($(BR2_PACKAGE_LIBGLVND),y)
  ifneq ($(BR2_PACKAGE_MESA3D_OPENGL_GLX)$(BR2_PACKAGE_MESA3D_OPENGL_EGL),)
  MESA3D_DEPENDENCIES += libglvnd
