@@ -28,8 +28,6 @@ class RecalboxSystem
 
     static bool isFreeSpaceUnderLimit(long long size);
 
-    static std::vector<String> getAvailableWiFiSSID(bool activateWifi);
-
     static bool getWifiWps();
 
     static bool saveWifiWps();
@@ -40,27 +38,10 @@ class RecalboxSystem
 
     static bool kodiExists();
 
-    static bool enableWifi(String ssid, String key);
+    static bool enableWifi();
 
     static bool disableWifi();
 
-    /*!
-     * @brief Chech if the interface has a valid IP
-     * @param onlyWIFI false = all interface, true = wlan0 only
-     * @return True if the interface has a valid IP
-     */
-/*    static bool hasIpAdress(bool onlyWIFI);
-
-    static String getIpAddress();
-
-    static bool getIpV4Address(String& result);
-
-    static bool getIpV4WirelessAddress(String& result);
-
-    static bool getIpV6Address(String& result);
-
-    static bool getIpV6WirelessAddress(String& result);
-*/
     static std::vector<String> scanBluetooth();
 
     static bool pairBluetooth(const String& basic_string);

@@ -86,7 +86,10 @@ void Networks::CollectWLANInterfaces()
 
   mWlanInterfaces.clear();
   for(const Path& path : list)
+  {
     mWlanInterfaces.push_back(path.Filename());
+    { LOG(LogInfo) << "[Networks] WIFI Interface: " << path.Filename(); }
+  }
 }
 
 void Networks::StartScan()

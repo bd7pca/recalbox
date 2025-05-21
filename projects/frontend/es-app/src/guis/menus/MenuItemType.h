@@ -130,6 +130,7 @@ enum class MenuItemType
   NetworkHostname,
   NetworkIP,
   NetworkEnableWIFI,
+  NetworkConnect,
   NetworkPickSSID,
   NetworkSSID,
   NetworkPassword,

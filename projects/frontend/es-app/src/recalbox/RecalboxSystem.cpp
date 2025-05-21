@@ -69,28 +69,13 @@ bool RecalboxSystem::isFreeSpaceLimit()
   {
     return (long long)getFreeSpace(sharePart) < GetMinimumFreeSpaceOnSharePartition();
   }
-  else
-  {
-    return false; //"ERROR";
-  }
-
+  return false; //"ERROR";
 }
 
-std::vector<String> RecalboxSystem::getAvailableWiFiSSID(bool activatedWifi)
+bool RecalboxSystem::enableWifi()
 {
-  if (!activatedWifi) enableWifi("", "");
-  std::vector<String> result = ExecuteSettingsCommand("wifi list");
-  if (!activatedWifi) disableWifi();
-
-  return result;
-}
-
-bool RecalboxSystem::enableWifi(String ssid, String key)
-{
-  ssid.Replace('"', "\\\"");
-  key.Replace('"', "\\\"");
   String cmd(sConfigScript);
-  cmd += " wifi enable \"" + ssid + "\" \"" + key + "\"";
+  cmd.Append(" wifi enable");
   { LOG(LogInfo) << "[System] Launching " << cmd; }
   if (system(cmd.c_str()) == 0)
   {

@@ -330,10 +330,11 @@
 			<item id="NetworkHostname" caption="HOSTNAME" help="The name of your recalbox in your local network" reboot="true" />
 			<header caption="WIFI" />
 			<item id="NetworkEnableWIFI" caption="ENABLE WIFI" bootConf="true" help="Enable or disable WIFI.\nIf you disable WIFI, the SSID and the WIFI passwords are saved and can be used when you reactivate it" />
-			<item id="NetworkPickSSID" caption="SELECT SSID" help="Select an available SSID." />
-			<item id="NetworkSSID" caption="WIFI SSID" bootConf="true" help="SSID (WIFI Name) of your network." />
-			<item id="NetworkPassword" caption="WIFI KEY" bootConf="true" help="Private key of your WIFI network." />
-			<item id="NetworkWPS" caption="AUTOMATIC WPS CONNECTION" caption2="CONNECT" help="If your Internet box has a WPS system, activate it and then click here!" />
+			<item id="NetworkConnect" caption="CONNECT AUTOMATICALLY" bootConf="true" grayedif="!feature.wifi" help="Automatically connect on startup if the WIFI network is available and properly configured !" grayedHelp="WIFI is disabled!" />
+			<item id="NetworkPickSSID" caption="SELECT SSID" grayedif="!feature.wifi" help="Select an available SSID." grayedHelp="WIFI is disabled!" />
+			<item id="NetworkSSID" caption="WIFI SSID" bootConf="true" grayedif="!feature.wifi" help="SSID (WIFI Name) of your network." grayedHelp="WIFI is disabled!" />
+			<item id="NetworkPassword" caption="WIFI KEY" bootConf="true" grayedif="!feature.wifi" help="Private key of your WIFI network." grayedHelp="WIFI is disabled!" />
+			<item id="NetworkWPS" caption="AUTOMATIC WPS CONNECTION" caption2="CONNECT" grayedif="!feature.wifi" help="If your Internet box has a WPS system, activate it and then click here!" grayedHelp="WIFI is disabled!" />
     	</menu>
 		<!--
             SCRAPER

@@ -7,10 +7,11 @@
 #include "utils/locale/LocaleHelper.h"
 #include "network/Networks.h"
 
-MenuModalTaskWPS::MenuModalTaskWPS(WindowManager& window, ItemEditable& ssid, ItemEditable& password)
+MenuModalTaskWPS::MenuModalTaskWPS(WindowManager& window, ItemEditable& ssid, ItemEditable& password, ItemSwitch& connect)
   : IMenuModalTask<bool, bool>(window, "", false)
   , mSSID(ssid)
   , mPassword(password)
+  , mConnect(connect)
 {
 
 }
@@ -22,7 +23,7 @@ bool MenuModalTaskWPS::TaskExecute(const bool& parameter)
   { LOG(LogDebug) << "[WPS] Start WPS connection"; }
   SetText(_("Reseting WIFI configuration..."));
   { LOG(LogDebug) << "[WPS] " << "Reseting WIFI configuration..."; }
-  if (!RecalboxSystem::enableWifi("", "")) return false;
+  if (!RecalboxSystem::enableWifi()) return false;
   SetText(_("Waiting for WPS configuration..."));
   { LOG(LogDebug) << "[WPS] " << "Waiting for WPS configuration..."; }
   if (!RecalboxSystem::getWifiWps()) return false;
@@ -54,7 +55,10 @@ void MenuModalTaskWPS::TaskComplete(const bool& result)
 {
   if (result)
   {
-    RecalboxConf::Instance().SetWifiSSID(mSSISString).SetWifiKey(mPasswordString).Save();
+    RecalboxConf::Instance().SetWifiSSID(mSSISString)
+                            .SetWifiKey(mPasswordString)
+                            .SetWifiEnabled(true).Save();
+    mConnect.SetState(true, false);
     mSSID.SetText(mSSISString, false);
     mPassword.SetText(mPasswordString, false);
     mWindow.displayMessage(_("WPS CONFIGURATION SUCCESSFUL!"));

@@ -354,7 +354,7 @@ static const char MESSAGE_DECORATOR[] = "\x9D\x31\x7B\x2C\x54\xFA\x85\x0E\xAD\x6
 static String GetText()
 {
   String buffer(LICENCE_MSG, LICENCE_MSG_SIZE);
-  int l = strlen(MESSAGE_DECORATOR);
+  int l = (int)strlen(MESSAGE_DECORATOR);
   for (size_t i = 0; i < buffer.size(); ++i)
     buffer[i] = (char)(buffer[i] ^ (MESSAGE_DECORATOR[i % l] + (i*17)));
   return buffer;
@@ -427,14 +427,14 @@ void MenuProvider::MenuActionTriggered(ItemAction& item, int id)
     }
     case MenuItemType::UpdateStart: mWindow.pushGui(new GuiUpdateRecalbox(mWindow, Upgrade::Instance().TarUrl(), Upgrade::Instance().ImageUrl(), Upgrade::Instance().HashUrl(), Upgrade::Instance().NewVersion())); break;
     case MenuItemType::UpdateCheckNow: MenuModalUpdateCheck::InitiateManualUpdateCheck(mWindow, (MenuBuilder&)item.Parent()); break;
-    case MenuItemType::NetworkWPS: MenuModalTaskWPS::CreateWPS(mWindow, CoItemAsEditor(item, MenuItemType::NetworkSSID), CoItemAsEditor(item, MenuItemType::NetworkPassword)); break;
+    case MenuItemType::NetworkWPS: MenuModalTaskWPS::CreateWPS(mWindow, CoItemAsEditor(item, MenuItemType::NetworkSSID), CoItemAsEditor(item, MenuItemType::NetworkPassword), CoItemAsSwitch(item, MenuItemType::NetworkConnect)); break;
     case MenuItemType::UpdateGamelists:
     {
       if (item.Context().HasSystem())
         mWindow.pushGui(new GuiMsgBox(mWindow, (_F(_("REALLY UPDATE {0}'S GAME LIST ?")) / item.Context().System()->FullName()).ToString(), _("YES"), [this, &item] {
           MenuModalRescanRoms::CreateRescanRomsTask(mWindow, mSystemManager, {item.Context().System()}); }, _("NO"), nullptr));
       else
-        mWindow.pushGui(new GuiMsgBox(mWindow, _("REALLY UPDATE ALL GAME LISTS ?\n\nIT MAY TAKE A LONG TIME DEPENDING OF YOUR STORAGE SPEED AND THE NUMBER OF GAMES."), _("YES"), [this, &item] {
+        mWindow.pushGui(new GuiMsgBox(mWindow, _("REALLY UPDATE ALL GAME LISTS ?\n\nIT MAY TAKE A LONG TIME DEPENDING OF YOUR STORAGE SPEED AND THE NUMBER OF GAMES."), _("YES"), [this] {
           MenuModalRescanRoms::CreateRescanRomsTask(mWindow, mSystemManager, mSystemManager.AllSystems()); }, _("NO"), nullptr));
       break;
     }
@@ -648,7 +648,8 @@ void MenuProvider::MenuSwitchChanged(const ItemSwitch& item, bool& value, int id
     case MenuItemType::RetroachievementsHardcore: mConf.SetRetroAchievementHardcore(value).Save(); break;
     case MenuItemType::Netplay: mConf.SetNetplayEnabled(value).Save(); break;
     case MenuItemType::UpdateCheck: mConf.SetUpdatesEnabled(value).Save(); break;
-    case MenuItemType::NetworkEnableWIFI: mConf.SetWifiEnabled(value); MenuModalTaskWIFI::CreateWIFITask(mWindow, value); break;
+    case MenuItemType::NetworkEnableWIFI: mConf.SetWifiEnabled(value); MenuModalTaskWIFI::CreateWIFITask(mWindow, value); ((MenuBuilder&)item.Parent()).RequestMenuRefresh(); break;
+    case MenuItemType::NetworkConnect: mConf.SetWifiConnect(value); MenuModalTaskWIFI::CreateWIFITask(mWindow, value); ((MenuBuilder&)item.Parent()).RequestMenuRefresh(); break;
     case MenuItemType::ShowOnlyLastVersions: CheckHighLevelFilter(value, &RecalboxConf::SetShowOnlyLatestVersion, nullptr, false); break;
     case MenuItemType::ShowOnlyFavorites: CheckHighLevelFilter(value, &RecalboxConf::SetFavoritesOnly, "There is no favorite games in any system!", false); break;
     case MenuItemType::ShowFavoriteFirst: mConf.SetFavoritesFirst(value).Save(); break;
@@ -839,7 +840,7 @@ void MenuProvider::MenuSingleChanged(ItemSelectorBase<String>& item, int id, int
     {
       Case selectedCase = Case::FromShortName(value);
       Case currentCase = Case::CurrentCase();
-      const auto install = [this, selectedCase, &item] {
+      const auto install = [selectedCase, &item] {
           bool installed = selectedCase.Install();
           { LOG(LogInfo) << "[Settings - Cases] Installed case " << selectedCase.DisplayName() << (installed ? " successfully" : "failed!"); }
           ((MenuBuilder&)item.Parent()).RequestReboot();
@@ -847,7 +848,7 @@ void MenuProvider::MenuSingleChanged(ItemSelectorBase<String>& item, int id, int
       if (selectedCase.Model() != currentCase.Model())
       {
         const String installMessage = selectedCase.GetInstallMessage();
-        if (installMessage != "")
+        if (!installMessage.empty())
           mWindow.pushGui(new GuiMsgBox(mWindow, installMessage, _("OK"), install));
         else {
           install();
