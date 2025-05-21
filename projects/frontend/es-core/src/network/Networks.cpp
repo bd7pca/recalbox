@@ -110,7 +110,7 @@ void Networks::CollectResults()
     String::List list = Execute(String("wpa_cli -i ").Append(interface).Append(" scan_result"));
     if (!list.empty()) list.erase(list.begin());
     for (String line: list)
-      if (String::List parts = line.Trim().Replace('\t', ' ').Split(' ', true); parts.size() >= 5 && !HotspotNames.contains(parts[4]))
+      if (String::List parts = line.Trim().Replace('\t', ' ').Split(' ', 5, true); parts.size() >= 5 && !HotspotNames.contains(parts[4]))
       {
         newList.push_back(HotSpot(parts[4], ConvertLevel(parts[2]), parts[3] != "[ESS]", parts[1].AsInt() >= 5000));
         HotspotNames.insert(parts[4]);
