@@ -7,9 +7,14 @@
 
 void MenuTaskRefreshSSID::TaskRun()
 {
+  // Register to receive scan message
   Networks::Instance().Register(this);
   Networks::Instance().SetScan(true);
+
+  // Just wait for the thread to end
   while(Running()) Thread::Sleep(20);
+
+  // Stop registering scan messages
   Networks::Instance().Unregister(this);
   Networks::Instance().SetScan(false);
 }

@@ -130,6 +130,7 @@ static const HashMap<String, MenuItemType> sStringToItemType
   { "NetworkHostname",              MenuItemType::NetworkHostname },
   { "NetworkIP",                    MenuItemType::NetworkIP },
   { "NetworkEnableWIFI",            MenuItemType::NetworkEnableWIFI },
+  { "NetworkConnect",               MenuItemType::NetworkConnect },
   { "NetworkPickSSID",              MenuItemType::NetworkPickSSID },
   { "NetworkSSID",                  MenuItemType::NetworkSSID },
   { "NetworkPassword",              MenuItemType::NetworkPassword },

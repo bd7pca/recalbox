@@ -15,20 +15,24 @@ MenuModalTaskWIFI::MenuModalTaskWIFI(WindowManager& window, bool activate)
 
 bool MenuModalTaskWIFI::TaskExecute(const bool& activate)
 {
+  // No config? exit immediately
+  RecalboxConf& conf = RecalboxConf::Instance();
+  bool hasConfig = conf.GetWifiConnect() && !conf.GetWifiSSID().empty() && !conf.GetWifiKey().empty();
+
   // Disconnect ?
   if (!activate)
   {
-    SetText(_("Disconnecting from WIFI..."));
+    SetText(hasConfig ? _("Disconnecting from WIFI...") : _("Disabling WIFI..."));
     Thread::Sleep(1000);
     return RecalboxSystem::disableWifi();
   }
 
   // Connect/Reconnect
-  SetText(_("Connecting to WIFI..."));
+  SetText(hasConfig ? _("Connecting to WIFI...") : _("Enabling WIFI..."));
   RecalboxSystem::disableWifi();
-  if (!RecalboxSystem::enableWifi("", "")) return false;
+  if (!RecalboxSystem::enableWifi()) return false;
   // No config? exit immediately
-  if (RecalboxConf::Instance().GetWifiSSID().empty() || RecalboxConf::Instance().GetWifiKey().empty()) return true;
+  if (!hasConfig) return true;
   // Wait 10s for IP
   for(int i = 15 * (1000 / 20); --i >= 0; Thread::Sleep(20))
   {
@@ -42,8 +46,8 @@ void MenuModalTaskWIFI::TaskComplete(const bool& result)
 {
   if (mActivate)
   {
-    bool hasConfig = !RecalboxConf::Instance().GetWifiSSID().empty() &&
-                     !RecalboxConf::Instance().GetWifiKey().empty();
-    mWindow.displayMessage(result ? _("WIFI CONNECTION OK!") : (hasConfig ? _("WIFI CONNECTION ERROR !\nPlease check your SSID and Password.") : _("WIFI INITIALIZATION FAILURE")));
+    RecalboxConf& conf = RecalboxConf::Instance();
+    bool hasConfig = conf.GetWifiConnect() && !conf.GetWifiSSID().empty() && !conf.GetWifiKey().empty();
+    if (hasConfig) mWindow.displayMessage(result ? _("WIFI CONNECTION OK!") : _("CONNECTION ERROR !\nPlease check your SSID and Password."));
   }
 }

@@ -257,6 +257,7 @@ class RecalboxConf: public IniFile, public StaticLifeCycleControler<RecalboxConf
     DefineGetterSetter(Hostname, String, String, sHostname, "RECALBOX")
 
     DefineGetterSetter(WifiEnabled, bool, Bool, sWifiEnabled, false)
+    DefineGetterSetter(WifiConnect, bool, Bool, sWifiConnect, true)
     DefineGetterSetter(WifiSSID, String, String, sWifiSSID, "")
     DefineGetterSetter(WifiKey, String, String, sWifiKey, "")
 
@@ -533,6 +534,7 @@ class RecalboxConf: public IniFile, public StaticLifeCycleControler<RecalboxConf
     static constexpr const char* sHostname                   = "system.hostname";
 
     static constexpr const char* sWifiEnabled                = "wifi.enabled";
+    static constexpr const char* sWifiConnect                = "wifi.connect";
     static constexpr const char* sWifiSSID                   = "wifi.ssid";
     static constexpr const char* sWifiKey                    = "wifi.key";
 

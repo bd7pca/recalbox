@@ -4,28 +4,31 @@
 #pragma once
 
 #include <guis/menus/base/ItemEditable.h>
+#include <guis/menus/base/ItemSwitch.h>
 #include <WindowManager.h>
 #include "IMenuModelTask.h"
 
 class MenuModalTaskWPS : private IMenuModalTask<bool, bool>
 {
   public:
-    static void CreateWPS(WindowManager& window, ItemEditable& ssid, ItemEditable& password)
+    static void CreateWPS(WindowManager& window, ItemEditable& ssid, ItemEditable& password, ItemSwitch& connect)
     {
       // Create new instance
-      IMenuModalTask* task = new MenuModalTaskWPS(window, ssid, password);
+      IMenuModalTask* task = new MenuModalTaskWPS(window, ssid, password, connect);
       window.pushGui(task);
       task->StartTask();
     }
 
   private:
     //! Constructor
-    MenuModalTaskWPS(WindowManager& window, ItemEditable& ssid, ItemEditable& password);
+    MenuModalTaskWPS(WindowManager& window, ItemEditable& ssid, ItemEditable& password, ItemSwitch& connect);
 
     //! SSID editor item
     ItemEditable& mSSID;
     //! Password editor item
     ItemEditable& mPassword;
+    //! Password editor item
+    ItemSwitch& mConnect;
     //! WPS returned SSID
     String mSSISString;
     //! WPS returned PSK
