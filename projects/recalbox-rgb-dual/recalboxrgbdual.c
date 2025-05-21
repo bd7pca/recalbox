@@ -993,6 +993,7 @@ static int dpidac_probe(struct platform_device *pdev) {
 
   config.gpioIn50Hz.gpio_state = 1;
   config.gpioIn31kHz.gpio_state = 1;
+  config.config_thread = NULL;
 
   of_property_read_u32(vga->bridge.of_node, "avoid_interlaced", &avoid_interlaced);
   if (avoid_interlaced == 1) {
@@ -1145,7 +1146,7 @@ static int dpidac_probe(struct platform_device *pdev) {
 }
 
 static void dpidac_remove(struct platform_device *pdev) {
-  if (kthread_stop(config.config_thread)) {
+  if (config.config_thread != NULL && kthread_stop(config.config_thread)) {
     printk("[RECALBOXRGBDUAL]: can't stop config thread");
   }
 
