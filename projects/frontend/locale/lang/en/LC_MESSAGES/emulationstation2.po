@@ -438,7 +438,7 @@ msgid "ENABLE WIFI"
 msgstr "ENABLE WI-FI"
 
 msgid "WIFI SSID"
-msgstr "NETWORK NAME"
+msgstr "WIFI SSID"
 
 msgid "MANUAL INPUT"
 msgstr "MANUAL INPUT"
