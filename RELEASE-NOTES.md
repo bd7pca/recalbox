@@ -4,7 +4,24 @@ This file will be processed and will be distributed with Recalbox Releases.
 The text, located between the first `## Version XXX` and the second one, will appear
 as release notes for end user on a Recalbox upgrade.
 
+## Version 10 Patron 1.1 Alpha 1
+
+- Correction du mapping par defaut de l'Odroid Go Super
+- Correction des logos systèmes décentrés après avoir modifié les options de thème ou la region.
+- Correction des textes qui sortaient des listes de selections
+- Auto-selection du SSID courrant dans les resultat du scan des hotspot WIFI (Menu reseau > Select SSID)
+- Scan des hotspot WIFI fonctionnel quand on active le WIFI dans le menu network
+- Wording anglais modifié (NETWORK NAME => WIFI SSID)
+- WIFI et connexion WIFI sont maintenants séparés.
+- Creation automatique des repertoires/fichiers manquants sur les share/externes:
+  - Repertoire roms manquants
+  - Fichiers readme manquants (\_*.txt)
+  - Fichiers globaux Pad-2-Keyboard (.p2k.cfg)
+- Bump plugins Netflix et Youtube pour Kodi.
+- Correction de certains logos manquants dans le WebManager
+
 ## Version 10
+
 ### Hardware
 - Add RPi5 2GB support
 - Add 64Pi Case support
