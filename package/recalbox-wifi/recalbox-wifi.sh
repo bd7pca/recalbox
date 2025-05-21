@@ -136,10 +136,14 @@ configure_interface() {
   wpa_cli -i "$interface" set country "$settings_region"
 
   cleanup_interface "$interface"
+
+  settings_connect=$("$system_setting" -command load -key "wifi.connect" -source "$config_file" -default "1")
   # iterate through all network ...
-  for i in {1..3}; do
-    rb_wifi_configure "$i" "$interface"
-  done
+  if [[ "$settings_connect" == "1" ]]; then
+    for i in {1..3}; do
+      rb_wifi_configure "$i" "$interface"
+    done
+  fi
 
   # write wpa_supplicant configuration
   echo -n "Saving wifi configuration:"
