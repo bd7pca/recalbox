@@ -46,6 +46,7 @@ MESA3D_CONF_OPTS += -Ddri3=enabled
 MESA3D_DEPENDENCIES += xlib_libxshmfence
 else
 MESA3D_CONF_OPTS += -Ddri3=disabled
+endif
 
 ifeq ($(BR2_PACKAGE_RECALBOX_TARGET_RPI4_64)$(BR2_PACKAGE_RECALBOX_TARGET_RPI5_64),y)
 MESA3D_DEPENDENCIES += xlib_libxshmfence
