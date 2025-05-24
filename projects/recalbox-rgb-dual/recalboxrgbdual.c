@@ -636,7 +636,7 @@ static int dpidac_get_modes(struct drm_connector *connector) {
         default_res = 240;
     }
     // 31khz modes
-    if (config.gpioIn31kHz.gpio_state == 0 && (
+    if ((config.gpioIn31kHz.gpio_state == 0 || isRGBJAMMA()) && (
         config.screentype == Auto
         || config.screentype == KHzTriFreq
         || config.screentype == KHzMulti1531
