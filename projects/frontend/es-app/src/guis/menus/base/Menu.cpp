@@ -158,6 +158,7 @@ bool Menu::ProcessInput(const InputCompactEvent& event)
   if (event.StartReleased()) { mWindow.CloseAll(); return true; }
 
   // Get selected item
+  if (mList->isEmpty()) return false;
   const ItemBase& item = *mList->getSelected();
   // Help
   if (event.YPressed())
