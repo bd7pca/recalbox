@@ -4,6 +4,47 @@ This file will be processed and will be distributed with Recalbox Releases.
 The text, located between the first `## Version XXX` and the second one, will appear
 as release notes for end user on a Recalbox upgrade.
 
+## Version 10.0-patron-1.1-alpha-2
+
+English:
+- Correction of 31kHz modes for Recalbox RGB DUAL and JAMMA
+- Bump of YouTube and Netflix extensions on Kodi
+
+French:
+- Correction des modes 31kHz pour Recalbox RGB DUAL et JAMMA
+- Bump des extensions YouTube et Netflix sur Kodi
+
+
+### Version 10.0-patron-1.1-alpha-1
+
+English:
+- Odroid Go Super default mapping fixed
+- Fixed off-center system logos after changing theme options or region.
+- Correction of texts coming out of selection lists
+- Auto-selection of current SSID in WIFI hotspot scan results (Menu reseau > Select SSID)
+- WIFI hotspot scan works when WIFI is enabled in network menu
+- Modified English wording (NETWORK NAME => WIFI SSID)
+- WIFI and WIFI connection are now separate.
+- Automatic creation of missing directories/files on share/external:
+  - Missing roms directories
+  - Missing readme files (.txt)
+  - Pad-2-Keyboard global files (.p2k.cfg)
+- Fixed some missing logos in WebManager
+
+Français :
+- Correction du mapping par defaut de l'Odroid Go Super
+- Correction des logos systèmes décentrés après avoir modifié les options de thème ou la region.
+- Correction des textes qui sortaient des listes de selections
+- Auto-selection du SSID courrant dans les resultat du scan des hotspot WIFI (Menu reseau > Select SSID)
+- Scan des hotspot WIFI fonctionnel quand on active le WIFI dans le menu network
+- Wording anglais modifié (NETWORK NAME => WIFI SSID)
+- WIFI et connexion WIFI sont maintenants séparés.
+- Creation automatique des repertoires/fichiers manquants sur les share/externes:
+  - Repertoire roms manquants
+  - Fichiers readme manquants (.txt)
+  - Fichiers globaux Pad-2-Keyboard (.p2k.cfg)
+- Correction de certains logos manquants dans le WebManager
+
 ## Version 10
 ### Hardware
 - Add RPi5 2GB support
