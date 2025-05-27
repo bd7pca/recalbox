@@ -229,14 +229,18 @@ void MarkdownParser::ParseText(const char* line, int start, int end, MarkdownIte
     // Fixed font
     if (c1 == '`') { start = ParseAntiQuote(line, start, end); continue; }
 
+    // Underscore italic + underline
+    if      (c1 == c2 && c1 == c3 && c1 == '_') { RecordItalicUnderlineTriUnderscore(indexes, start); start += 2; }
+    // Simple underscore
+    else if (c1 == c2 && c1 == '_') { RecordUnderlineUnderscore(indexes, start); ++start; }
     // Simple italic
-    if (c1 == '_') RecordItalicUnderscore(indexes, start);
+    else if (c1 == '_') RecordItalicUnderscore(indexes, start);
     // Strike thru
-    else if (c1 == c2 && c1 == '~') { RecordStrikeThruTilda(indexes, start); start++; }
+    else if (c1 == c2 && c1 == '~') { RecordStrikeThruTilda(indexes, start); ++start; }
     // Star italic + bold
     else if (c1 == c2 && c1 == c3 && c1 == '*') { RecordBoldItalicTristar(indexes, start); start += 2; }
     // Double star Bold
-    else if (c1 == c2 && c1 == '*') { RecordBoldStar(indexes, start); start++; }
+    else if (c1 == c2 && c1 == '*') { RecordBoldStar(indexes, start); ++start; }
     // Single star Italic
     else if (c1 == '*') RecordItalicStar(indexes, start);
   }
@@ -275,7 +279,7 @@ int MarkdownParser::TokensToItems(int index, const char* line, MarkdownItem::Dec
   int start = current.StartOffset + current.MarkerSize;
   int stop = current.StopOffset - current.MarkerSize;
 
-  while(currentIndex < (int)mTokens.Count())
+  while(currentIndex < mTokens.Count())
   {
     const MarkdownParser::Token& next = mTokens(currentIndex);
     if (next.StartOffset > stop) break;
@@ -321,14 +325,14 @@ void MarkdownParser::RecordItalicUnderscore(Indexes& indexes, int start)
 
 void MarkdownParser::RecordStrikeThruTilda(MarkdownParser::Indexes& indexes, int start)
 {
-  if (indexes.LastStrike < 0)
+  if (indexes.LastOpenStrike < 0)
   {
-    indexes.LastStrike = mTokens.Count();
+    indexes.LastOpenStrike = mTokens.Count();
     mTokens.Add({ (unsigned short)start, 0, MarkdownItem::FontType::StrikeThru, '~', 2 });
   }
   else
   {
-    mTokens(indexes.LastStrike).StopOffset = (unsigned short)(start + 1);
+    mTokens(indexes.LastOpenStrike).StopOffset = (unsigned short)(start + 1);
     indexes.CloseStrikeThru();
   }
 }
@@ -444,6 +448,88 @@ void MarkdownParser::RecordItalicStar(MarkdownParser::Indexes& indexes, int star
       bold.StopOffset = start;
       bold.Type = MarkdownItem::FontType::Italic;
       indexes.CloseItalicStar();
+    }
+  }
+}
+
+void MarkdownParser::RecordItalicUnderlineTriUnderscore(MarkdownParser::Indexes& indexes, int start)
+{
+  // Close a one underscore Italic
+  if (indexes.LastOpenItalicUnder >= 0 && indexes.LastOpenUnderline < 0)
+  {
+    mTokens(indexes.LastOpenItalicUnder).StopOffset = (unsigned short)start;
+    indexes.CloseItalicUnder();
+  }
+  // Close a double underscore underline
+  else if (indexes.LastOpenUnderline < 0 && indexes.LastOpenItalicUnder >= 0)
+  {
+    mTokens(indexes.LastOpenUnderline).StopOffset = (unsigned short)(start + 1);
+    indexes.CloseUnderline();
+  }
+  // Close both italic & bold
+  else if (indexes.LastOpenUnderline >= 0 && indexes.LastOpenItalicUnder >= 0)
+  {
+    // Triunderscore also
+    if (indexes.LastOpenUnderline == indexes.LastOpenItalicUnder)
+    {
+      mTokens(indexes.LastOpenUnderline).StopOffset = (unsigned short)(start + 2);
+      indexes.CloseUnderline();
+      indexes.CloseItalicUnder();
+    }
+    // Underline opened last
+    else if (indexes.LastOpenUnderline > indexes.LastOpenItalicUnder)
+    {
+      mTokens(indexes.LastOpenUnderline).StopOffset = (unsigned short)(start + 1);
+      mTokens(indexes.LastOpenItalicUnder).StopOffset = (unsigned short)(start + 2);
+      indexes.CloseUnderline();
+      indexes.CloseItalicUnder();
+    }
+    // Italic opened last
+    else
+    {
+      mTokens(indexes.LastOpenItalicUnder).StopOffset = (unsigned short)start;
+      mTokens(indexes.LastOpenUnderline).StopOffset = (unsigned short)(start + 2);
+      indexes.CloseItalicUnder();
+      indexes.CloseUnderline();
+    }
+  }
+  // Open italic & bold
+  else
+  {
+    indexes.LastOpenItalicUnder = indexes.LastOpenUnderline = mTokens.Count();
+    mTokens.Add({ (unsigned short)start, 0, MarkdownItem::FontType::Italic | MarkdownItem::FontType::Underline, '_', 3 });
+  }
+}
+
+void MarkdownParser::RecordUnderlineUnderscore(MarkdownParser::Indexes& indexes, int start)
+{
+  // Open new bold
+  if (indexes.LastOpenUnderline < 0)
+  {
+    indexes.LastOpenUnderline = mTokens.Count();
+    mTokens.Add({ (unsigned short)start, 0, MarkdownItem::FontType::Bold, '_', 2 });
+  }
+  else // Close bold
+  {
+    // Last bold is a bold-only index?
+    if (mTokens[indexes.LastOpenUnderline].Type == MarkdownItem::FontType::Bold)
+    {
+      mTokens(indexes.LastOpenUnderline).StopOffset = (unsigned short)(start + 1);
+      indexes.CloseUnderline();
+    }
+    else // Or a multi-type
+    {
+      mTokens.Insert(mTokens[indexes.LastOpenUnderline], indexes.LastOpenUnderline);
+      MarkdownParser::Token& italic = mTokens(indexes.LastOpenUnderline);
+      MarkdownParser::Token& underline = mTokens(indexes.LastOpenUnderline + 1);
+      // Made the first an italic only marker
+      italic.Type = MarkdownItem::FontType::Italic;
+      italic.MarkerSize = 1;
+      // Made the second a bold only and close it
+      underline.StartOffset++;
+      underline.StopOffset = start + 1;
+      underline.Type = MarkdownItem::FontType::Underline;
+      indexes.CloseUnderline();
     }
   }
 }
