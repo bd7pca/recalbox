@@ -181,9 +181,10 @@ class SystemManager : private INoCopy // No copy allowed
      * @brief Check if the root folder contains at least a valid rom path and return it
      * @param root Root mount point
      * @param romPath Output rom path found
+     * @param readonly The root path is readonly
      * @return True if a rom path has been found and stored in romPath. False otherwise
      */
-    RomStructure CheckMountPoint(const Path& root, Path& romPath);
+    RomStructure CheckMountPoint(const Path& root, Path& romPath, bool readonly);
 
     /*!
      * @brief Check rom structure in the target path and complete missing folders/files
@@ -607,7 +608,7 @@ class SystemManager : private INoCopy // No copy allowed
     MountMonitor& GetMountMonitor() { return mMountPointMonitoring; }
 
     //! Check if a given folder as a rom structure or not
-    bool HasRomStructure(const Path& path) { Path dummy; return CheckMountPoint(path, dummy) != RomStructure::None; }
+    bool HasRomStructure(const Path& path, bool readonly) { Path dummy; return CheckMountPoint(path, dummy, readonly) != RomStructure::None; }
 
     /*!
      * @brief Check if at least one visible system contains at least one Tate game

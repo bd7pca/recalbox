@@ -700,7 +700,7 @@ void MenuBuilder::AddItem(const InheritableContext& context, const ItemDefinitio
     case MenuItemType::DeviceUsable: { AddText(context, item, Context().Device()->RecalboxCompatible() ? (Context().Device()->IsNTFS() ? _("YES, BUT NOT RECOMMENDED") : _("YES")) : _("NO")); break; }
     case MenuItemType::DeviceInitialize:
     {
-      bool alreadyInitialized = mProvider.SystemManager().HasRomStructure(Path(Context().Device()->MountPoint));
+      bool alreadyInitialized = mProvider.SystemManager().HasRomStructure(Path(Context().Device()->MountPoint), Context().Device()->ReadOnly);
       AddAction(context, item, true, !Context().Device()->RecalboxCompatible() || alreadyInitialized); break;
     }
     case MenuItemType::WebManagerEnable: { AddSwitch(context, item, mConf.GetSystemManagerEnabled(), defaultGrayed); break; }
