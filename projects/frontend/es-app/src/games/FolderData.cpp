@@ -296,7 +296,6 @@ int FolderData::getAllFoldersRecursively(FileData::List& to) const
   for (FileData* fd : children)
     if (fd->IsFolder())
     {
-      to.Add(fd);
       int position = to.Count(); // TOOD: Check if the insert is necessary
       if (CastFolder(fd)->getAllFoldersRecursively(to) > 1)
         to.Insert(fd, position); // Include folders iif it contains more than one game.

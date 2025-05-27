@@ -55,7 +55,8 @@ void FileSystemWatcher::WatchDirectoryRecursively(const Path& path, EventType ev
     {
       Path::PathList list = path.GetDirectoryContent();
       for (const Path& p : list)
-        WatchDirectoryRecursively(p, events);
+        if (p.IsDirectory())
+          WatchDirectoryRecursively(p, events);
     }
   }
   else { LOG(LogError) << "[FileWatcher] Can´t watch Path! Path does not exist. Path: " + path.ToString(); }
