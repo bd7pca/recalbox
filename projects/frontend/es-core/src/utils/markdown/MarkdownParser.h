@@ -24,20 +24,21 @@ class MarkdownParser
 
     void Parse(const String& markdownText);
 
-    int ItemCount() const { return (int)mItems.size(); }
+    [[nodiscard]] int ItemCount() const { return (int)mItems.size(); }
 
-    const MarkdownItem& Item(int index) const { return (unsigned int)index < mItems.size() ? mItems[index] : sNullItem; }
+    [[nodiscard]] const MarkdownItem& Item(int index) const { return (unsigned int)index < mItems.size() ? mItems[index] : sNullItem; }
 
   private:
-    struct Token // Height byte structure
+    //! Height byte structure
+    struct Token
     {
-      unsigned short StartOffset;  // Start char (including marker)
-      unsigned short StopOffset;   // Total length (including marker)
-      MarkdownItem::FontType Type; // Type of font change
-      char Marker;                 // Marker type (avoir */_ mixes)
-      char MarkerSize;             // Marker size (1 or 2 chars)
+      unsigned short StartOffset;  //!< Start char (including marker)
+      unsigned short StopOffset;   //!< Total length (including marker)
+      MarkdownItem::FontType Type; //!< Type of font change
+      char Marker;                 //!< Marker type (avoir */_ mixes)
+      char MarkerSize;             //!< Marker size (1 or 2 chars)
 
-      bool Contains(const Token& token) const
+      [[nodiscard]] bool Contains(const Token& token) const
       {
         return token.StartOffset > StartOffset &&
                token.StopOffset < StopOffset;
@@ -49,20 +50,23 @@ class MarkdownParser
       int LastOpenBold;
       int LastOpenItalicStar;
       int LastOpenItalicUnder;
-      int LastStrike;
+      int LastOpenStrike;
+      int LastOpenUnderline;
 
       Indexes()
         : LastOpenBold(-1)
         , LastOpenItalicStar(-1)
         , LastOpenItalicUnder(-1)
-        , LastStrike(-1)
+        , LastOpenStrike(-1)
+        , LastOpenUnderline(-1)
       {}
 
       void CloseBold()
       {
         if (LastOpenItalicStar > LastOpenBold) LastOpenItalicStar = -1;
         if (LastOpenItalicUnder > LastOpenBold) LastOpenItalicUnder = -1;
-        if (LastStrike > LastOpenBold) LastStrike = -1;
+        if (LastOpenStrike > LastOpenBold) LastOpenStrike = -1;
+        if (LastOpenUnderline > LastOpenBold) LastOpenUnderline = -1;
         LastOpenBold = -1;
       }
 
@@ -70,7 +74,8 @@ class MarkdownParser
       {
         if (LastOpenBold > LastOpenItalicStar) LastOpenBold = -1;
         if (LastOpenItalicUnder > LastOpenItalicStar) LastOpenItalicUnder = -1;
-        if (LastStrike > LastOpenItalicStar) LastStrike = -1;
+        if (LastOpenStrike > LastOpenItalicStar) LastOpenStrike = -1;
+        if (LastOpenUnderline > LastOpenItalicStar) LastOpenUnderline = -1;
         LastOpenItalicStar = -1;
       }
 
@@ -78,16 +83,27 @@ class MarkdownParser
       {
         if (LastOpenBold > LastOpenItalicUnder) LastOpenBold = -1;
         if (LastOpenItalicStar > LastOpenItalicUnder) LastOpenItalicStar = -1;
-        if (LastStrike > LastOpenItalicUnder) LastStrike = -1;
+        if (LastOpenStrike > LastOpenItalicUnder) LastOpenStrike = -1;
+        if (LastOpenUnderline > LastOpenItalicUnder) LastOpenUnderline = -1;
         LastOpenItalicUnder = -1;
       }
 
       void CloseStrikeThru()
       {
-        if (LastOpenBold > LastStrike) LastOpenBold = -1;
-        if (LastOpenItalicStar > LastStrike) LastOpenItalicStar = -1;
-        if (LastOpenItalicUnder > LastStrike) LastOpenItalicUnder = -1;
-        LastStrike = -1;
+        if (LastOpenBold > LastOpenStrike) LastOpenBold = -1;
+        if (LastOpenItalicStar > LastOpenStrike) LastOpenItalicStar = -1;
+        if (LastOpenItalicUnder > LastOpenStrike) LastOpenItalicUnder = -1;
+        if (LastOpenUnderline > LastOpenStrike) LastOpenUnderline = -1;
+        LastOpenStrike = -1;
+      }
+
+      void CloseUnderline()
+      {
+        if (LastOpenBold > LastOpenUnderline) LastOpenBold = -1;
+        if (LastOpenItalicStar > LastOpenUnderline) LastOpenItalicStar = -1;
+        if (LastOpenItalicUnder > LastOpenUnderline) LastOpenItalicUnder = -1;
+        if (LastOpenStrike > LastOpenUnderline) LastOpenStrike = -1;
+        LastOpenUnderline = -1;
       }
     };
 
@@ -121,6 +137,10 @@ class MarkdownParser
     /*
      * Tokens
      */
+
+    void RecordItalicUnderlineTriUnderscore(Indexes& indexes, int start);
+
+    void RecordUnderlineUnderscore(Indexes& indexes, int start);
 
     void RecordItalicUnderscore(Indexes& indexes, int start);
 

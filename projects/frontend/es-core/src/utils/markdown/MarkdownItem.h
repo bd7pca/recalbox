@@ -36,38 +36,41 @@ class MarkdownItem
       Bold       = 1,
       Italic     = 2,
       StrikeThru = 4,
-      Fixed      = 8,
+      Underline  = 8,
+      Fixed      = 16,
     };
 
     //! Get text start index
-    int TextStartIndex() const { return mTextStart; }
+    [[nodiscard]] int TextStartIndex() const { return mTextStart; }
     //! Get text e,d index
-    int TextEndIndex() const { return mTextEnd; }
+    [[nodiscard]] int TextEndIndex() const { return mTextEnd; }
 
     //! Get header type. 0 = normal text, X = header X
-    int Header() const { return (int)mFontSize; }
+    [[nodiscard]] int Header() const { return (int)mFontSize; }
 
     //! Check if the current text needs to be preceded by a right tabulation + a bullet
-    bool HasBullet() const { return ((int)mDecoration & (int)Decorations::Bullet) != 0; }
+    [[nodiscard]] bool HasBullet() const { return ((int)mDecoration & (int)Decorations::Bullet) != 0; }
     //! Check if the current text needs to be preceded by a right tabulation + a number
-    bool HasNumbered() const { return ((int)mDecoration & (int)Decorations::Numbered) != 0; }
+    [[nodiscard]] bool HasNumbered() const { return ((int)mDecoration & (int)Decorations::Numbered) != 0; }
     //! Check if the current text needs a new line after
-    bool HasNewLine() const { return ((int)mDecoration & (int)Decorations::NewLine) != 0; }
+    [[nodiscard]] bool HasNewLine() const { return ((int)mDecoration & (int)Decorations::NewLine) != 0; }
     //! Check if the current text needs an empty line after
-    bool HasEmptyLine() const { return ((int)mDecoration & (int)Decorations::EmptyLine) != 0; }
+    [[nodiscard]] bool HasEmptyLine() const { return ((int)mDecoration & (int)Decorations::EmptyLine) != 0; }
     //! Check if the current text needs a new line + horizontal rule + new line
-    bool HasHorizontalRule() const { return ((int)mDecoration & (int)Decorations::HorizontalRule) != 0; }
+    [[nodiscard]] bool HasHorizontalRule() const { return ((int)mDecoration & (int)Decorations::HorizontalRule) != 0; }
 
     //! Check if the current text must be rendered bold
-    bool IsBold() const { return ((int)mFontType & (int)FontType::Bold) != 0; }
+    [[nodiscard]] bool IsBold() const { return ((int)mFontType & (int)FontType::Bold) != 0; }
     //! Check if the current text must be rendered italic
-    bool IsItalic() const { return ((int)mFontType & (int)FontType::Italic) != 0; }
+    [[nodiscard]] bool IsItalic() const { return ((int)mFontType & (int)FontType::Italic) != 0; }
     //! Check if the current text must be struck thru
-    bool IsStrikeTrhu() const { return ((int)mFontType & (int)FontType::StrikeThru) != 0; }
-    //! Check if the current text must be struck thru
-    bool IsFixed() const { return ((int)mFontType & (int)FontType::Fixed) != 0; }
+    [[nodiscard]] bool IsStrikeTrhu() const { return ((int)mFontType & (int)FontType::StrikeThru) != 0; }
+    //! Check if the current text must be fixed font
+    [[nodiscard]] bool IsFixed() const { return ((int)mFontType & (int)FontType::Fixed) != 0; }
+    //! Check if the current text must be underline
+    [[nodiscard]] bool IsUnderline() const { return ((int)mFontType & (int)FontType::Underline) != 0; }
 
-    int Number() const { return mNumber; }
+    [[nodiscard]] int Number() const { return mNumber; }
 
   private:
     // Allow Parser to access private member
