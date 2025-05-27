@@ -48,10 +48,12 @@ void SystemData::WatchAllGamelists()
 void SystemData::WatchAllRomFolders()
 {
   // Add all folders to the local watcher
-  for (const FileData* subfolder: mRootOfRoot.SubRoots())
+  for (const FolderData* subfolder: mRootOfRoot.SubRoots())
   {
-    // Add root rom folder
     AddRomFolderWatch(subfolder->RomPath());
+    // Add root rom folder
+    for(const FileData* folder : subfolder->GetAllFolders())
+      AddRomFolderWatch(folder->RomPath());
     // Remove media folder explicitely
     mFileWatcher.AddIgnoredPath(subfolder->RomPath() / "media");
   }
@@ -661,18 +663,18 @@ bool SystemData::Rotatable() const
 void SystemData::AddRomFolderWatch(const Path& path)
 {
   if (path.Exists())
-    mFileWatcher.WatchDirectoryRecursively(path, EventType::Remove |  // Rom or dir has been removed or moved to another fs
-                                                 EventType::Create |  // Rom or dir has been created
-                                                 EventType::Move |  // Rom inside dir, or dir has been moved
-                                                 EventType::MoveSelf |  // dir has been moved
-                                                 EventType::RemoveSelf); // dir has been deleted
+    mFileWatcher.WatchFile(path, EventType::Remove |  // Rom or dir has been removed or moved to another fs
+                                 EventType::Create |  // Rom or dir has been created
+                                 EventType::Move |  // Rom inside dir, or dir has been moved
+                                 EventType::MoveSelf |  // dir has been moved
+                                 EventType::RemoveSelf); // dir has been deleted
 }
 
 void SystemData::AddGamelistWatch(const Path& path)
 {
   if (path.Exists())
     mFileWatcher.WatchFile(path, EventType::RemoveSelf |  // Gamelist has been deleted
-                                  EventType::Create |  // Gamelist has been created (copied/moved)
-                                  EventType::MoveSelf |  // Gamelist has been moved
-                                  EventType::Modify); // Gamelist has been altered
+                                 EventType::Create |  // Gamelist has been created (copied/moved)
+                                 EventType::MoveSelf |  // Gamelist has been moved
+                                 EventType::Modify); // Gamelist has been altered
 }
