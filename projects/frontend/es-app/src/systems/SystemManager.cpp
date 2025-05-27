@@ -1623,7 +1623,7 @@ void SystemManager::NotifyDeviceUnmount(const DeviceMount& mountpoint)
 void SystemManager::NotifyDeviceMount(const DeviceMount& mountpoint)
 {
   Path romPath;
-  switch(CheckMountPoint(mountpoint.MountPoint(), romPath))
+  switch(CheckMountPoint(mountpoint.MountPoint(), romPath, mountpoint.ReadOnly()))
   {
     case RomStructure::None:
     {
@@ -1667,7 +1667,7 @@ bool SystemManager::HasFileWithExt(const Path& path, HashSet<String>& extensionS
   return found;
 }
 
-SystemManager::RomStructure SystemManager::CheckMountPoint(const Path& root, Path& outputRomPath)
+SystemManager::RomStructure SystemManager::CheckMountPoint(const Path& root, Path& outputRomPath, bool readonly)
 {
   static const Path pathes[] =
   {
@@ -1694,7 +1694,7 @@ SystemManager::RomStructure SystemManager::CheckMountPoint(const Path& root, Pat
             {
               { LOG(LogInfo) << "[SystemManager] " << systemPath.ToString() << " identified as a valid rom folder"; }
               outputRomPath = main;
-              CompleteRomStructure(main);
+              if (!readonly) CompleteRomStructure(main);
               return RomStructure::Filled;
             }
             { LOG(LogInfo) << "[SystemManager] " << systemPath.ToString() << " is a valid but empty rom folder"; }
@@ -1757,7 +1757,7 @@ void SystemManager::InitializeMountPoints()
 
   Path romPath;
   for(const DeviceMount& root : mMountPointMonitoring.MountPoints())
-    if (CheckMountPoint(root.MountPoint(), romPath) == RomStructure::Filled)
+    if (CheckMountPoint(root.MountPoint(), romPath, root.ReadOnly()) == RomStructure::Filled)
     {
       mMountPoints.push_back(romPath);
       { LOG(LogDebug) << "[SystemManager] Got: " << romPath.ToString() << " as a valid rom folder";  }
