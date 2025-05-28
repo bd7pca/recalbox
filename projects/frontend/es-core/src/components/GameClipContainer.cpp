@@ -106,7 +106,7 @@ GameClipContainer::GameClipContainer(WindowManager& window)
 void GameClipContainer::initComponents()
 {
   // init all labels and values with theme default values
-  // and disabled them for default view "fullsceen"
+  // and disabled them for default view "fullscreen"
   initMDValues();
   initMDLabels();
 
@@ -465,7 +465,7 @@ bool GameClipContainer::CollectHelpItems(Help& help)
     help.Set(Help::Cancel(), _("QUIT"))
         .Set(HelpType::Start, _("LAUNCH"));
     if (RecalboxConf::Instance().GetEnableEditFavorites())
-      help.Set(HelpType::Y, mGame->Metadata().Favorite() ? _("Remove from favorite") : _( "Favorite"));
+      help.Set(HelpType::Y, mGame->Metadata().Favorite() ? _("Remove from favorite") : _("Favorite"));
     help.Set(HelpType::LeftRight, _("CHANGE"))
         .Set(HelpType::Select, _("GO TO GAME"));
   }
