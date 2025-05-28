@@ -455,7 +455,7 @@ void MenuCRT::MenuActionTriggered(ItemAction& item, int id)
   {
     if (Renderer::Instance().IsRotatedSide())
     {
-      mWindow.pushGui(new GuiMsgBox(mWindow, _("Screen calibration only available in YOKO mode."), _("Ok"), [] {}));
+      mWindow.pushGui(new GuiMsgBox(mWindow, _("Screen calibration only available in YOKO mode."), _("OK"), [] {}));
       return;
     }
     if (Board::Instance().CrtBoard().GetHorizontalFrequency() == ICrtInterface::HorizontalFrequency::KHz31)
