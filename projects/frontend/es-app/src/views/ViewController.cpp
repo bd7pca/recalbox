@@ -89,7 +89,7 @@ void ViewController::goToStart()
 
   if (selectedSystem == nullptr)
   {
-    mWindow.pushGui(new GuiMsgBox(mWindow, "Your filters preferences hide all your games !\nThe filters will be reseted and recalbox will be reloaded.", _("OK"), [] { ResetFilters();}));
+    mWindow.pushGui(new GuiMsgBox(mWindow, _("Your filters preferences hide all your games !\nThe filters will be reset and recalbox will be reloaded."), _("OK"), [] { ResetFilters();}));
     return;
   }
 
@@ -115,7 +115,7 @@ bool ViewController::CheckFilters()
   if(mSystemManager.FirstNonEmptySystem() == nullptr)
   {
     ResetFilters();
-    mWindow.pushGui(new GuiMsgBox(mWindow, "Your filters preferences hide all your games !\nAll filters have been reseted.", _("OK"), []{}));
+    mWindow.pushGui(new GuiMsgBox(mWindow, _("Your filters preferences hide all your games !\nAll filters have been reset."), _("OK"), []{}));
     return false;
   }
   return true;
@@ -648,8 +648,8 @@ bool ViewController::CheckRefreshRate()
           mWindow.pushGui(new FastMenuList(mWindow, this, _("Game refresh rate"), mGameToLaunch->Name(),
                                            (int) FastMenuType::Frequencies,
                                            {{_("AUTO")},
-                                            {_("60Hz")},
-                                            {_("50Hz")}}, mFrequencyLastChoice));
+                                            {"60Hz"},
+                                            {"50Hz"}}, mFrequencyLastChoice));
         return true;
       }
   return false;
