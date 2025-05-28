@@ -14,7 +14,7 @@
 #include <themes/ThemeManager.h>
 #include <rendering/fonts/FontManager.h>
 
-String GuiInfoPopupScraper::mTextTemplate("Scraping game %VALUE%/%TOTAL%\n%SYSTEM%\n%NAME%");
+String GuiInfoPopupScraper::mTextTemplate(_("Scraping game %VALUE%/%TOTAL%\n%SYSTEM%\n%NAME%"));
 
 GuiInfoPopupScraper::GuiInfoPopupScraper(WindowManager& window)
   : GuiInfoPopupBase(window, true, -1, PopupType::Scraper, 3, 2, 1.6f)
@@ -61,7 +61,7 @@ float GuiInfoPopupScraper::AddComponents(WindowManager& window, ComponentGrid& g
   mNoImage->setResize(0.f, msgHeight * 0.9f);
   mNoImage->setImage(Path(":/no_image.png"), false);
 
-  mText->setText("Scraper starting...");
+  mText->setText(_("Scraper starting..."));
 
   return msgHeight * 1.16f;
 }
@@ -101,15 +101,15 @@ void GuiInfoPopupScraper::ScrapingComplete(ScrapeResult result)
 {
   if (Initialized())
   {
-    String msg("Scraping completed!\n\n");
+    String msg(_("Scraping completed!").Append("\n\n"));
     switch(result)
     {
-      case ScrapeResult::Ok: msg.Append("All games scraped successfully."); break;
-      case ScrapeResult::QuotaReached: msg.Append("You reached your daily quota. Retry tomorrow."); break;
-      case ScrapeResult::DiskFull: msg.Append("Your disk is full Pleas make room before trying again."); break;
+      case ScrapeResult::Ok: msg.Append(_("All games scraped successfully.")); break;
+      case ScrapeResult::QuotaReached: msg.Append(_("You reached your daily quota. Retry tomorrow.")); break;
+      case ScrapeResult::DiskFull: msg.Append(_("Your disk is full Pleas make room before trying again.")); break;
       case ScrapeResult::NotScraped:
       case ScrapeResult::NotFound:
-      case ScrapeResult::FatalError: msg.Append("Errors occurred and prevented some games to get their metadata. Retry later."); break;
+      case ScrapeResult::FatalError: msg.Append(_("Errors occurred and prevented some games to get their metadata. Retry later.")); break;
       default: break;
     }
     mText->setVerticalAlignment(::VerticalAlignment::Top);

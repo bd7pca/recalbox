@@ -201,12 +201,12 @@ void Wasm4Downloader::ReceiveSyncMessage(const Wasm4DownloadingGameState& code)
     }
     case Wasm4DownloadingGameState::WriteOnlyShare:
     {
-      mUpdater.UpdateETAText("Can't write games to share!");
+      mUpdater.UpdateETAText(_("Can't write games to share!"));
       break;
     }
     case Wasm4DownloadingGameState::DownloadError:
     {
-      mUpdater.UpdateETAText("Error downloading games! Retry later.");
+      mUpdater.UpdateETAText(_("Error downloading games! Retry later."));
       break;
     }
   }

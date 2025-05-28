@@ -724,10 +724,10 @@ const SelectorEntry<CrtScanlines>::List& MenuDataProvider::GetScanlinesEntries()
 {
   static SelectorEntry<CrtScanlines>::List list
     {
-      { "NONE", CrtScanlines::None },
-      { "LIGHT", CrtScanlines::Light },
-      { "MEDIUM", CrtScanlines::Medium },
-      { "HEAVY", CrtScanlines::Heavy },
+      { _("NONE"), CrtScanlines::None },
+      { _("LIGHT"), CrtScanlines::Light },
+      { _("MEDIUM"), CrtScanlines::Medium },
+      { _("HEAVY"), CrtScanlines::Heavy },
     };
   return list;
 }
@@ -770,11 +770,11 @@ SelectorEntry<RecalboxConf::GamelistDecoration>::List MenuDataProvider::GetDecor
   (void)system;
   SelectorEntry<RecalboxConf::GamelistDecoration>::List list;
   RecalboxConf::GamelistDecoration decorations = mConf.GetSystemGamelistDecoration(*ViewController::Instance().CurrentSystem());
-  list.push_back({ "Region flags", RecalboxConf::GamelistDecoration::Regions, hasFlag(decorations, RecalboxConf::GamelistDecoration::Regions) });
-  list.push_back({ "Players", RecalboxConf::GamelistDecoration::Players, hasFlag(decorations, RecalboxConf::GamelistDecoration::Players) });
-  list.push_back({ "Genres", RecalboxConf::GamelistDecoration::Genre, hasFlag(decorations, RecalboxConf::GamelistDecoration::Genre) });
-  list.push_back({ "Support numbers", RecalboxConf::GamelistDecoration::SupportNumber, hasFlag(decorations, RecalboxConf::GamelistDecoration::SupportNumber) });
-  list.push_back({ "Support types", RecalboxConf::GamelistDecoration::SupportType, hasFlag(decorations, RecalboxConf::GamelistDecoration::SupportType) });
+  list.push_back({ _("Region flags"), RecalboxConf::GamelistDecoration::Regions, hasFlag(decorations, RecalboxConf::GamelistDecoration::Regions) });
+  list.push_back({ _("Players"), RecalboxConf::GamelistDecoration::Players, hasFlag(decorations, RecalboxConf::GamelistDecoration::Players) });
+  list.push_back({ _("Genres"), RecalboxConf::GamelistDecoration::Genre, hasFlag(decorations, RecalboxConf::GamelistDecoration::Genre) });
+  list.push_back({ _("Support numbers"), RecalboxConf::GamelistDecoration::SupportNumber, hasFlag(decorations, RecalboxConf::GamelistDecoration::SupportNumber) });
+  list.push_back({ _("Support types"), RecalboxConf::GamelistDecoration::SupportType, hasFlag(decorations, RecalboxConf::GamelistDecoration::SupportType) });
   return list;
 }
 
