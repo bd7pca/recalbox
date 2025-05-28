@@ -361,7 +361,7 @@
 				<header caption="{THEME.NAME} CONFIGURATION" />
 				<item id="ThemeOptions" foreach="theme.options" caption="Select {THEME.OPTION.NAME}" help="{THEME.OPTION.HELP}" />
 			</menu>
-			<item id="QuickSelectSystem" caption="QUICK SYSTEM SELECT" help="When enabled, you can switch between systems while browsing a gamelist by pressing LEFT or RIGHT." />
+			<item id="QuickSelectSystem" caption="ENABLE SIDE NAVIGATION IN GAME LISTS" help="When enabled, you can switch between systems while browsing a gamelist by pressing LEFT or RIGHT." />
 			<item id="GameTransition" caption="GAME LAUNCH TRANSITION STYLE" help="Select the type of transition when you launch a game. INSTANT will do nothing, FADE will fade to dark, and SLIDE will zoom and on the game cover." />
 			<item id="ListFastMoveEnabled" caption="ENABLE FAST MOVE IN GAMELIST" help="When enabled, keep up/down for some seconds makes the list to scroll very fast" />
 			<item id="OnScreenHelp" caption="ON-SCREEN HELP" help="Shows a help at the bottom of the screen which displays commands you can use." />

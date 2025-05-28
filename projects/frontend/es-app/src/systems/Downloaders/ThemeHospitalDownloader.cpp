@@ -194,12 +194,12 @@ void ThemeHospitalDownloader::ReceiveSyncMessage(const ThemeHospitalDownloadingG
     }
     case ThemeHospitalDownloadingGameState::WriteOnlyShare:
     {
-      mUpdater.UpdateETAText("Can't write game to share!");
+      mUpdater.UpdateETAText(_("Can't write game to share!"));
       break;
     }
     case ThemeHospitalDownloadingGameState::DownloadError:
     {
-      mUpdater.UpdateETAText("Error downloading game! Retry later.");
+      mUpdater.UpdateETAText(_("Error downloading game! Retry later."));
       break;
     }
   }

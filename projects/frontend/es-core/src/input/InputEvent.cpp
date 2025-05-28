@@ -6,6 +6,7 @@
 #include <utils/Log.h>
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_joystick.h>
+#include "utils/locale/LocaleHelper.h"
 
 String InputEvent::TypeToString(EventType type)
 {
@@ -63,8 +64,8 @@ String InputEvent::ToString() const
 {
   switch (mType)
   {
-    case EventType::Button:      return String("Button ").Append(mId).Append(' ').Append(mValue != 0 ? "pressed" : "released");
-    case EventType::Axis:        return String("Axis ").Append(mId).Append((mValue > 0 ? '+' : '-'));
+    case EventType::Button:      return String(_("Button ")).Append(mId).Append(' ').Append(mValue != 0 ? _("pressed") : _("released"));
+    case EventType::Axis:        return String(_("Axis ")).Append(mId).Append((mValue > 0 ? '+' : '-'));
     case EventType::Hat:         return String("Hat ").Append(mId).Append(' ').Append(HatDir(mValue));
     case EventType::Key:         return String("Key ").Append(SDL_GetKeyName((SDL_Keycode)mId));
     case EventType::MouseButton: return String("mbutton ").Append(mId).Append(' ').Append(mValue != 0 ? "pressed" : "released");
@@ -78,10 +79,10 @@ String InputEvent::ToString() const
 String InputEvent::HatDir(int val)
 {
   String result;
-  if ((val & SDL_HAT_UP) != 0)    result.Append("up");
-  if ((val & SDL_HAT_DOWN) != 0)  result.Append(result.empty() ? "" : "+").Append("down");
-  if ((val & SDL_HAT_LEFT) != 0)  result.Append(result.empty() ? "" : "+").Append("left");
-  if ((val & SDL_HAT_RIGHT) != 0) result.Append(result.empty() ? "" : "+").Append("right");
+  if ((val & SDL_HAT_UP) != 0)    result.Append(_("UP"));
+  if ((val & SDL_HAT_DOWN) != 0)  result.Append(result.empty() ? "" : "+").Append(_("DOWN"));
+  if ((val & SDL_HAT_LEFT) != 0)  result.Append(result.empty() ? "" : "+").Append(_("LEFT"));
+  if ((val & SDL_HAT_RIGHT) != 0) result.Append(result.empty() ? "" : "+").Append(_("RIGHT"));
   if (result.empty()) result = "center";
   return result;
 }
