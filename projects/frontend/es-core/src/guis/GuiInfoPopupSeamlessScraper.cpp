@@ -102,7 +102,7 @@ void GuiInfoPopupSeamlessScraper::SetScrapeEnd()
 {
   if (Initialized())
   {
-    String msg("Scraping completed!");
+    String msg(_("Scraping completed!"));
     msg.Append(String::CRLF).Append(String::CRLF);
     mText->setVerticalAlignment(::VerticalAlignment::Top);
     mText->setSize(Grid().getColWidth(1), Grid().getRowHeight(0));

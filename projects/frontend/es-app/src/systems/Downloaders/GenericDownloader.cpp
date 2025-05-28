@@ -194,12 +194,12 @@ void GenericDownloader::ReceiveSyncMessage(const GenericDownloadingGameState &co
     }
     case GenericDownloadingGameState::WriteOnlyShare:
     {
-      mUpdater.UpdateETAText("Can't write games to share!");
+      mUpdater.UpdateETAText(_("Can't write games to share!"));
       break;
     }
     case GenericDownloadingGameState::DownloadError:
     {
-      mUpdater.UpdateETAText("Error downloading games! Retry later.");
+      mUpdater.UpdateETAText(_("Error downloading games! Retry later."));
       break;
     }
   }
