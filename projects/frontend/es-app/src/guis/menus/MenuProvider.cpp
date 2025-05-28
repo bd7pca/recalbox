@@ -243,7 +243,7 @@ void MenuProvider::RunScreenCalibration()
   else
   {
     mWindow.pushGui(new GuiMsgBox(mWindow, _("You will now calibrate different resolutions for your TV. Select the refresh rate according to what your TV supports.\nDuring the calibration, press B to validate, and A to cancel."),
-                                  _("60Hz & 50Hz"), [this] { ViewController::Instance().goToCrtView(CrtCalibrationView::CalibrationType::kHz15_60plus50Hz); mWindow.CloseAll(); },
+                                  ("60Hz & 50Hz"), [this] { ViewController::Instance().goToCrtView(CrtCalibrationView::CalibrationType::kHz15_60plus50Hz); mWindow.CloseAll(); },
                                   _("60Hz Only"), [this] { ViewController::Instance().goToCrtView(CrtCalibrationView::CalibrationType::kHz15_60Hz); mWindow.CloseAll(); },
                                   _("50Hz Only"), [this] { ViewController::Instance().goToCrtView(CrtCalibrationView::CalibrationType::kHz15_50Hz); mWindow.CloseAll();},
                                   Alignment::Center));
@@ -388,7 +388,7 @@ void MenuProvider::MenuEditableChanged(ItemEditable& item, int id, const String&
     case MenuItemType::NetplayPassword:
     {
       if (!newText.empty()) mConf.SetNetplayPasswords(id, newText).Save();
-      else { mWindow.displayMessage("Passwords cannot be empty ! Replaced with default value."); item.SetText(DefaultPasswords::sDefaultPassword[item.Context().Index()], false); }
+      else { mWindow.displayMessage(_("Passwords cannot be empty ! Replaced with default value.")); item.SetText(DefaultPasswords::sDefaultPassword[item.Context().Index()], false); }
       break;
     }
     default:

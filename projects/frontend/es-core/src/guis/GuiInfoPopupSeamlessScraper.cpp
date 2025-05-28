@@ -16,7 +16,7 @@
 #include <scraping/ScraperSeamless.h>
 #include <rendering/fonts/FontManager.h>
 
-String GuiInfoPopupSeamlessScraper::mTextTemplate("Scraping game... %COUNT% yet to go.\n%SYSTEM%\n%NAME%");
+String GuiInfoPopupSeamlessScraper::mTextTemplate(_("Scraping game... %COUNT% yet to go.\n%SYSTEM%\n%NAME%"));
 String GuiInfoPopupSeamlessScraper::mTextTemplateCRT("Scraping game... %COUNT% yet to go.");
 
 GuiInfoPopupSeamlessScraper::GuiInfoPopupSeamlessScraper(WindowManager& window)
@@ -102,7 +102,7 @@ void GuiInfoPopupSeamlessScraper::SetScrapeEnd()
 {
   if (Initialized())
   {
-    String msg("Scraping completed!");
+    String msg(_("Scraping completed!"));
     msg.Append(String::CRLF).Append(String::CRLF);
     mText->setVerticalAlignment(::VerticalAlignment::Top);
     mText->setSize(Grid().getColWidth(1), Grid().getRowHeight(0));

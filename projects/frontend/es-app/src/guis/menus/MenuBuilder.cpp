@@ -244,7 +244,7 @@ void MenuBuilder::BuildMenuItemsFrom(const MenuDefinition& menuDefinition)
     // Loop
     do
     {
-      // Inhgerit context from the menu
+      // Inherit context from the menu
       InheritableContext context(Context());
       // Then merge appropriate context data
       switch(item.Iterator())
@@ -527,7 +527,7 @@ void MenuBuilder::AddItem(const InheritableContext& context, const ItemDefinitio
     case MenuItemType::UsedShare:
     {
       const StorageDevices::Device share = StorageDevices::Instance().GetShareDevices().front();
-      String text = _S((_F("{0} free of {1}") / share.HumanFree() / share.HumanSize())());
+      String text = _S((_F(_("{0} free of {1}")) / share.HumanFree() / share.HumanSize())());
       AddBar(context, item, text, (float)share.Free / (float)share.Size, defaultGrayed);
       break;
     }
@@ -689,7 +689,7 @@ void MenuBuilder::AddItem(const InheritableContext& context, const ItemDefinitio
     case MenuItemType::ResolutionGlobal: { AddList<String>(context, item, mDataProvider.GetGlobalResolutionEntries(this), mConf.GetGlobalVideoMode(), ResolutionAdapter().DefaultResolution().ToString(), defaultGrayed); break; }
     case MenuItemType::ResolutionFrontEnd: { AddList<String>(context, item, mDataProvider.GetResolutionEntries(this), mConf.GetEmulationstationVideoMode(), String::Empty, defaultGrayed); break; }
     case MenuItemType::ResolutionEmulators: { assert(context.HasSystem() && "No system context"); AddList<String>(context, item, mDataProvider.GetResolutionEntries(this), mConf.GetSystemVideoModeNoDefault(*context.System()), String::Empty, defaultGrayed, true); break; }
-    case MenuItemType::DeviceFreeSpace: { AddBar(context, item, (_F("{0} FREE") / Context().Device()->HumanFree())(), 1.0f - (float)((double)Context().Device()->Free / (double)Context().Device()->Size), defaultGrayed); break; }
+    case MenuItemType::DeviceFreeSpace: { AddBar(context, item, (_F(_("{0} FREE")) / Context().Device()->HumanFree())(), 1.0f - (float)((double)Context().Device()->Free / (double)Context().Device()->Size), defaultGrayed); break; }
     case MenuItemType::DeviceName: { AddText(context, item, Context().Device()->DisplayableShortName())->Parent().SetTitle(Context().Device()->DisplayableShortName()); break; }
     case MenuItemType::DeviceFS: { AddText(context, item, Context().Device()->FileSystem); break; }
     case MenuItemType::DeviceNetworkAccess: { AddText(context, item, Context().Device()->MountPoint.empty() ? _("NO ACCESS") : String(R"(\\RECALBOX\share\externals\)").Append(Path(Context().Device()->MountPoint).Filename())); break; }
@@ -872,7 +872,7 @@ void MenuBuilder::AddItem(const InheritableContext& context, const ItemDefinitio
 /*
  * Following method store & check menu items
  * Most of the menu items need to be singletons and are so checked against duplication
- * However some contextualized items **are** duplicated and reconized only by their context
+ * However some contextualized items **are** duplicated and recognized only by their context
  * Such items do not need to be checked and are not stored in type => item map so that they cannot be retrieved
  * later using their identifier.
  */
@@ -888,7 +888,7 @@ void MenuBuilder::CheckDuplicate(const ItemDefinition& item, bool acceptDuplicat
 {
   if (!acceptDuplicates)
    if (mItemsTypes.contains(item.Type()))
-      { LOG(LogFatal) << "[MenuBuildert] Item of type " << (int)item.Type() << " captionned '" << item.RawCaption() << "' is duplicated in current menu!"; }
+      { LOG(LogFatal) << "[MenuBuilder] Item of type " << (int)item.Type() << " captioned '" << item.RawCaption() << "' is duplicated in current menu!"; }
 }
 
 ItemText* MenuBuilder::AddText(const InheritableContext& itemContext, const ItemDefinition& item, const String& text, bool acceptDuplicates)
