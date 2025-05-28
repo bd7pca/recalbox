@@ -22,7 +22,7 @@ void RecalboxStorageWatcher::CheckStorageFreeSpace(WindowManager& window, MountM
       long long limit = (device->MountPoint() == MountMonitor::sSharePath) ? sShareRequiredMinimumFreeSize : sStorageRequiredMinimumFreeSize;
       if (device->FreeSize() < limit)
       {
-        String text = _("Free space on device %NAME% has bone under %LIMIT%!\nYou should try to free some space quickly!");
+        String text = _("Free space on device %NAME% has gone under %LIMIT%!\nYou should try to free some space quickly!");
         text.Replace("%NAME%", device->DisplayableDeviceName())
             .Replace("%LIMIT%", Sizes(limit).ToHumanSize());
         window.InfoPopupAdd(new GuiInfoPopup(window, text, 30, PopupType::Warning));
