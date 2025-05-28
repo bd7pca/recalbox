@@ -18,7 +18,7 @@ class WizardRG353X : public WizardLanguage
         Intro,
         VolumeButtons,
         FunctionKey,
-        BritghtnessButtons,
+        BrightnessButtons,
         PowerSuspend,
         PowerOff,
         Final,
@@ -44,4 +44,7 @@ class WizardRG353X : public WizardLanguage
 
     //! Called when z key event is received
     Move OnKeyReceived(int page, const InputCompactEvent& event) override;
+
+    //! Called when help is required
+    void OnHelpRequired(int page, Help& help) override;
 };

@@ -232,7 +232,7 @@ bool ThemeManager::AnalyseAndSwitch(WindowManager& window, const Path& themePath
                            String("- ").Append(_("You're in TATE mode and this theme does not seem to support TATE.")).Append(String::CRLF) : String::Empty;
         String versionIssue = (recalboxVersion < sRecalboxMinimumCompatibilityVersion) ?
                               String("- ").Append(_("The theme version is too old and the theme may not work properly.")).Append(String::CRLF) : String::Empty;
-        String message = _("This theme may have one or more compatibility issues with your current display:\n").Append(modeIssue).Append(resolutionIssue).Append(tateIssue).Append(versionIssue).Append(String::CRLF).Append("Are you sure to activate this theme?");
+        String message = _("This theme may have one or more compatibility issues with your current display:\n").Append(modeIssue).Append(resolutionIssue).Append(tateIssue).Append(versionIssue).Append(String::CRLF).Append(_("Are you sure to activate this theme?"));
         String themeName = themePath.Filename();
         window.pushGui(new GuiMsgBox(window, message, _("YES"), [&window, themeName]{ RecalboxConf::Instance().SetThemeFolder(themeName).Save(); ThemeManager::Instance().DoThemeChange(&window); }, _("NO"), {}));
       }
