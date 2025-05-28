@@ -4964,93 +4964,618 @@ msgstr "Show only tate (vertical) games in gamelists."
 msgid "The bootloader of your Raspberry Pi has been automatically updated."
 msgstr ""
 
-#~ msgid "OVERSCAN"
-#~ msgstr "OVERSCAN"
+#
+msgid "Deprecated"
+msgstr ""
 
-#~ msgid ""
-#~ "Enable or disable overscan.\n"
-#~ "Overscan can help you, if you have a black border, or if the image is "
-#~ "bigger than your screen. Before setting the overscan, try to configure "
-#~ "your TV to have a 1:1 pixel output.\n"
-#~ "More overscan settings can be defined in the boot.txt file, available "
-#~ "when you plug your SD card into your computer."
-#~ msgstr ""
-#~ "Enable or disable overscan.\n"
-#~ "Overscan can help if you have a black border, or if the image is bigger "
-#~ "than your screen. Before setting overscan, try to configure your TV to "
-#~ "have a 1:1 pixel ratio.\n"
-#~ "More overscan settings can be defined in the boot.txt file, which are "
-#~ "available when you plug your SD card into your computer."
+#
+msgid "QUICK JUMP"
+msgstr ""
 
-#~ msgid ""
-#~ "Set the screensaver behavior. DIM will reduce the screen light, and BLACK "
-#~ "will turn the screen black."
-#~ msgstr ""
-#~ "Set the screensaver behavior. DIM will reduce the screen light, and BLACK "
-#~ "will turn the screen black."
+#
+msgid "FOLD/UNFOLD"
+msgstr ""
 
-#~ msgid ""
-#~ "Scraping complete! {PROCESSED} games processed.\n"
-#~ "\n"
-#~ "{SUCCESS} game(s) scraped or updated\n"
-#~ "{NOTFOUND} game(s) not found...\n"
-#~ "{ERRORS} request/download errors\n"
-#~ "\n"
-#~ "{TEXTINFO} Text information updated\n"
-#~ "{IMAGES} images and {VIDEOS} videos downloaded\n"
-#~ "{MEDIASIZE} of media saved\n"
-#~ "Now, EmulationStation is going to relaunch to update all gamelists."
-#~ msgstr ""
-#~ "Scraping complete! {PROCESSED} games processed.\n"
-#~ "\n"
-#~ "{SUCCESS} game(s) scraped or updated.\n"
-#~ "{NOTFOUND} game(s) not found...\n"
-#~ "{ERRORS} request/download errors.\n"
-#~ "\n"
-#~ "{TEXTINFO} text information updated.\n"
-#~ "{IMAGES} images and {VIDEOS} videos downloaded.\n"
-#~ "{MEDIASIZE} of media saved."
+#
+msgid "FAST MOVE"
+msgstr ""
 
-#~ msgid ""
-#~ "WARNING: You device may not have been properly unplugged and has "
-#~ "consistency errors. As a result, it's been mounted as read-only. You "
-#~ "should plug your device in a Window PC and use the repair tool."
-#~ msgstr ""
-#~ "WARNING: You device may not have been properly unplugged and has "
-#~ "consistency errors. As a result, it's been mounted as read-only. You "
-#~ "should plug your device in a Windows PC and use the repair tool."
+#
+msgid "BOTTOM"
+msgstr ""
 
-#~ msgid "Show a 'ports' system with all ports in the same place.msgstr\""
-#~ msgstr "Show a 'ports' system with all ports in the same place"
+#
+msgid "TOP"
+msgstr ""
 
-#~ msgid ""
-#~ "Choose strategy\n"
-#~ "\n"
-#~ msgstr "Choose strategy"
+#
+msgid "UNFOLD"
+msgstr ""
 
-#~ msgid ""
-#~ "AUTO: auto apply default patch\n"
-#~ "\n"
-#~ msgstr "AUTO: auto apply default patch"
+#
+msgid "ADD CHARACTER"
+msgstr ""
 
-#~ msgid ""
-#~ "LAUNCH LAST: always launch the last one (can be modified in edit game "
-#~ "menu)\n"
-#~ "\n"
-#~ msgstr ""
-#~ "LAUNCH LAST: always launch the last one (can be modified in edit game "
-#~ "menu)"
+#
+msgid "GAMELIST MODIFIED!"
+msgstr ""
 
-#~ msgid ""
-#~ "SELECT: choose manually which patch to apply. Default one or patches in "
-#~ "[ROM_NAME]-patches directory\n"
-#~ "\n"
-#~ msgstr ""
-#~ "SELECT: choose manually which patch to apply. Default one or patches in "
-#~ "[ROM_NAME]-patches directory"
+#
+msgid "ROM FOLDERS MODIFIED!"
+msgstr ""
 
-#~ msgid "DISABLED: never apply patch"
-#~ msgstr "DISABLED: never apply patch"
+#
+msgid "TOTAL PLAYING TIME"
+msgstr ""
 
-#~ msgid "Specific options or arcade system views."
-#~ msgstr "Specific options or arcade system views."
+#
+msgid "OPTION NOT AVAILABLE"
+msgstr ""
+
+#
+msgid "Screen calibration only available in YOKO mode."
+msgstr ""
+
+#
+msgid "REALLY UPDATE {0}'S GAME LIST ?"
+msgstr ""
+
+#
+msgid ""
+"REALLY UPDATE ALL GAME LISTS ?\n"
+"\n"
+"IT MAY TAKE A LONG TIME DEPENDING OF YOUR STORAGE SPEED AND THE NUMBER OF "
+"GAMES."
+msgstr ""
+
+#
+msgid "Do you want to enable the 3+ player filter for all the games ?"
+msgstr ""
+
+#
+msgid "Do you want to disable the 3+ player filter for all the games ?"
+msgstr ""
+
+#
+msgid ""
+"Make sure to check the compatibility of your hardware before changing the "
+"recalbox refresh rate. Are you sure you want to switch the display mode to"
+msgstr ""
+
+#
+msgid "PAIR"
+msgstr ""
+
+#
+msgid "JOIN GAME"
+msgstr ""
+
+#
+msgid "RUN"
+msgstr ""
+
+#
+msgid "Run the scraper !"
+msgstr ""
+
+#
+msgid "DON'T DELETE ANYTHING!"
+msgstr ""
+
+#
+msgid "SHOW FAVORITES FIRST"
+msgstr ""
+
+#
+msgid ""
+"Shutdown Recalbox. All pending operations are completed before Recalbox is "
+"switched off"
+msgstr ""
+
+#
+msgid ""
+"Quickly shutdown Recalbox. All pending operations are ignored and no change "
+"is saved!"
+msgstr ""
+
+#
+msgid ""
+"Reboot Recalbox. All pending operations are completed before Recalbox "
+"restarts"
+msgstr ""
+
+#
+msgid "USE PLAYER PASSWORD"
+msgstr ""
+
+#
+msgid "START GAME"
+msgstr ""
+
+#
+msgid "CONNECT"
+msgstr ""
+
+#
+msgid "Run the original, unpatched game"
+msgstr ""
+
+#
+msgid "Run the game, patched with the selected patch"
+msgstr ""
+
+#
+msgid "Hide {0}"
+msgstr ""
+
+#
+msgid "USER SCRIPTS"
+msgstr ""
+
+#
+msgid "CHECK FOR UPDATE NOW"
+msgstr ""
+
+#
+msgid "Username not required for the selected scraper"
+msgstr ""
+
+#
+msgid "Password not required for the selected scraper"
+msgstr ""
+
+#
+msgid "NEOGEO/PGM LAYOUT P1"
+msgstr ""
+
+#
+msgid "NEOGEO/PGM LAYOUT P2"
+msgstr ""
+
+#
+msgid "DEBOUNCE TIME (MS)"
+msgstr ""
+
+#
+msgid "START+UP/DOWN = VOLUME"
+msgstr ""
+
+#
+msgid "DUAL JOYSTICKS"
+msgstr ""
+
+#
+msgid "RESET"
+msgstr ""
+
+#
+msgid "SCREEN CALIBRATION (COMING SOON)"
+msgstr ""
+
+#
+msgid "Not implemented yet."
+msgstr ""
+
+#
+msgid "CLOCK OSD"
+msgstr ""
+
+#
+msgid "HIDE SYSTEMS INDIVIDUALLY"
+msgstr ""
+
+#
+msgid "Hide or un-hide regular systems individually"
+msgstr ""
+
+#
+msgid "Script {0} started successfully!"
+msgstr ""
+
+#
+msgid "Running {0}..."
+msgstr ""
+
+#
+msgid "Script execution complete"
+msgstr ""
+
+#
+msgid "Script {0} has failed!"
+msgstr ""
+
+#
+msgid "With the following Error output:"
+msgstr ""
+
+#
+msgid "Script {0} executed successfully!"
+msgstr ""
+
+#
+msgid "With the following output:"
+msgstr ""
+
+#
+msgid "DOWNLOAD"
+msgstr ""
+
+#
+msgid "SEARCH OTHER VERSIONS"
+msgstr ""
+
+#
+msgid "SEARCH BY LICENCE"
+msgstr ""
+
+#
+msgid "DECORATIONS"
+msgstr ""
+
+#
+msgid "SHOW FOLDER CONTENTS"
+msgstr ""
+
+#
+msgid "UNSET"
+msgstr ""
+
+#
+msgid "RUMBLE"
+msgstr ""
+
+#
+msgid "Search games by licence"
+msgstr ""
+
+#
+msgid ""
+"There is no TATE game available in your gamelists. Add TATE games and/or run "
+"the scraper to update TATE information"
+msgstr ""
+
+#
+msgid "ALL YOUR EMULATOR SETTINGS HAVE BEEN RESET TO THEIR FACTORY DEFAULTS."
+msgstr ""
+
+#
+msgid ""
+"SOME ERROR OCCURRED WHILE RESETING ALL YOUR EMULATOR SETTINGS.\n"
+"\n"
+"IF YOU STILL HAVE ISSUES WITH SOME EMULATORS, REBOOT YOUR RECALBOX AND TRY "
+"RESETING EMULATOR SETTINGS AGAIN."
+msgstr ""
+
+#
+msgid "CHECKING UPDATE..."
+msgstr ""
+
+#
+msgid "FACTORY RESET IN PROGRESS"
+msgstr ""
+
+#
+msgid ""
+"YOU'RE ONE CLICK AWAY FROM RESETTING YOUR EMULATOR SETTINGS TO FACTORY "
+"DEFAULTS!\n"
+"\n"
+"ARE YOU REALLY SURE YOU WANT TO DO THIS?"
+msgstr ""
+
+#
+msgid ""
+"RESET EMULATOR SETTINGS\n"
+"\n"
+"YOU'RE ABOUT TO RESET ALL EMULATOR SETTINGS TO THEIR DEFAULT VALUES.\n"
+"YOU RECALBOX SETTINGS AND FILES WON'T BE AFFECTED.\n"
+"\n"
+"THIS OPERATION CANNOT BE UNDONE!\n"
+"ARE YOU SURE YOU WANT TO RESET ALL YOUR EMULATOR SETTINGS?"
+msgstr ""
+
+#
+msgid "EMULATOR SETTINGS RESET IN PROGRESS"
+msgstr ""
+
+#
+msgid "Refreshing gamelists..."
+msgstr ""
+
+#
+msgid "Preparing gamelists..."
+msgstr ""
+
+#
+msgid "Scan completed for system {0}."
+msgstr ""
+
+#
+msgid "Scan completed for all your systems."
+msgstr ""
+
+#
+msgid "No game has been removed from your gamelists"
+msgstr ""
+
+#
+msgid "No game has been added to your gamelists"
+msgstr ""
+
+#
+msgid ""
+"Would you like to scrape newly added games now, using your current scraper "
+"configuration?"
+msgstr ""
+
+#
+msgid "GAMELIST UPDATE COMPLETED"
+msgstr ""
+
+#
+msgid "Scanning {0} - 0 Added  - 0 Removed"
+msgstr ""
+
+#
+msgid "Scanning {0}... {1} Added - {2} Removed"
+msgstr ""
+
+#
+msgid "Saving gamelist for {0}..."
+msgstr ""
+
+#
+msgid "Added games: {0} - Removed games: {1}"
+msgstr ""
+
+#
+msgid "WIFI CONNECTION OK!"
+msgstr ""
+
+#
+msgid ""
+"WIFI CONNECTION ERROR !\n"
+"Please check your SSID and Password."
+msgstr ""
+
+#
+msgid "WIFI INITIALIZATION FAILURE"
+msgstr ""
+
+#
+msgid "Initializing roms folders on device"
+msgstr ""
+
+#
+msgid "Moving share to device"
+msgstr ""
+
+#
+msgid "A new version {0} is available!"
+msgstr ""
+
+#
+msgid "No new version available yet."
+msgstr ""
+
+#
+msgid "Reloading {0} gamelist..."
+msgstr ""
+
+#
+msgid "Recalbox interface must restart to apply your changes."
+msgstr ""
+
+#
+msgid "TESTING CONNECTION..."
+msgstr ""
+
+#
+msgid "UNAVAILABLE"
+msgstr ""
+
+#
+msgid "NO WIFI ACCESS POINT"
+msgstr ""
+
+#
+msgid "NO ACCESS"
+msgstr ""
+
+#
+msgid "YES, BUT NOT RECOMMENDED"
+msgstr ""
+
+#
+msgid "CANCEL SELECTION"
+msgstr ""
+
+#
+msgid "MOVE"
+msgstr ""
+
+#
+msgid "MIN/MAX"
+msgstr ""
+
+#
+msgid "TOGGLE"
+msgstr ""
+
+#
+msgid "SELECTED"
+msgstr ""
+
+#
+msgid "OPEN"
+msgstr ""
+
+#
+msgid "RECALBOX (DEFAULT)"
+msgstr ""
+
+#
+msgid "VIKU"
+msgstr ""
+
+#
+msgid "LICENCE"
+msgstr ""
+
+#
+msgid "GAME {0} OF {1}"
+msgstr ""
+
+#
+msgid "Saving gamelists..."
+msgstr ""
+
+#
+msgid "DOWNLOADING GAME FOR %s"
+msgstr ""
+
+#
+msgid ""
+"Downloading ThemeHospital demo game from the official site. Please wait..."
+msgstr ""
+
+#
+msgid "Extracting... found 1 game"
+msgstr ""
+
+#
+msgid ""
+"There is no network available.\n"
+"Please connect your recalbox and try again."
+msgstr ""
+
+#
+msgid "In alphabetical order"
+msgstr ""
+
+#
+msgid "RATED {0} / 10"
+msgstr ""
+
+#
+msgid "NOT RATED"
+msgstr ""
+
+#
+msgid "Never played"
+msgstr ""
+
+#
+msgid "Just a few minutes"
+msgstr ""
+
+#
+msgid "Less than an hour"
+msgstr ""
+
+#
+msgid "{0} hours"
+msgstr ""
+
+#
+msgid "One player"
+msgstr ""
+
+#
+msgid "{0} Players"
+msgstr ""
+
+#
+msgid "Unknown developer"
+msgstr ""
+
+#
+msgid "Unknown publisher"
+msgstr ""
+
+#
+msgid "Release date unknown"
+msgstr ""
+
+#
+msgid "Year {0}"
+msgstr ""
+
+#
+msgid "NO REGION"
+msgstr ""
+
+#
+msgid ""
+"Game are now sorted\n"
+"by {0}"
+msgstr ""
+
+#
+msgid "{0} Years ago..."
+msgstr ""
+
+#
+msgid "{0} Month ago..."
+msgstr ""
+
+#
+msgid "{0} Days ago..."
+msgstr ""
+
+#
+msgid "{0} Hours ago..."
+msgstr ""
+
+#
+msgid "A short while ago"
+msgstr ""
+
+#
+msgid ""
+"The emulator selected to launch {0} does not support file '{1}'. Would you "
+"like to run the game anyway, even though there's a high chance it will not "
+"work?"
+msgstr ""
+
+#
+msgid ""
+"The emulator selected to launch {0} does not support zipped files/roms. "
+"Would you like to run the game anyway, even though there's a high chance it "
+"will not work?"
+msgstr ""
+
+#
+msgid ""
+"This zipped game does not contain any file supported by the selected "
+"emulator. Would you like to run the game anyway, even though there's a high "
+"chance it will not work?"
+msgstr ""
+
+#
+msgid ""
+"The emulator selected to launch {0} does not support 7zipped files/roms. "
+"Would you like to run the game anyway, even though there's a high chance it "
+"will not work?"
+msgstr ""
+
+#
+msgid ""
+"This 7zipped game does not contain any file supported by the selected "
+"emulator. Would you like to run the game anyway, even though there's a high "
+"chance it will not work?"
+msgstr ""
+
+#
+msgid ""
+"The emulator selected to launch {0} does not support file extension '{1}'. "
+"Would you like to run the game anyway, even though there's a high chance it "
+"will not work?"
+msgstr ""
+
+#
+msgid "Signal"
+msgstr ""
+
+#
+msgid "MOVE 5 BY 5"
+msgstr ""
