@@ -56,7 +56,7 @@ void WizardAgo3::OnHelpRequired(int page, Help &help)
     case Pages::Intro: help.Set(Help::Valid(), _("OK")); help.Set(HelpType::UpDown, _("LANGUAGE")); break;
     case Pages::StartButton: help.Set(HelpType::Start, _("START")); help.Set(HelpType::UpDown, _("LANGUAGE")); break;
     case Pages::SelectButton: help.Set(HelpType::Select, _("SELECT")); help.Set(HelpType::UpDown, _("LANGUAGE")); break;
-    case Pages::L3R3: help.Set(HelpType::L3R3, _("L3/R3")); help.Set(HelpType::UpDown, _("LANGUAGE")); break;
+    case Pages::L3R3: help.Set(HelpType::L3R3, "L3/R3"); help.Set(HelpType::UpDown, _("LANGUAGE")); break;
     case Pages::BrightnessButtons: help.Set(HelpType::UpDown, _("LANGUAGE")); break;
     case Pages::VolumeButtons:
     case Pages::PowerSuspend:
