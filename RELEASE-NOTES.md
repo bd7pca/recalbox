@@ -4,19 +4,9 @@ This file will be processed and will be distributed with Recalbox Releases.
 The text, located between the first `## Version XXX` and the second one, will appear
 as release notes for end user on a Recalbox upgrade.
 
-## Version 10.0-patron-1.1-alpha-3
+## Version 10.0-special-rrgbd2-jamma2-1
 
-English:
-- Fixed ES crash on menu opening + moving
-- Fixed slow startup
-- Fixed "DO NOT SCAN NEW ROMS" option
-- Fixed update of missing directories/readme/p2k on readonly media
-
-French:
-- Correction d'un crash ES sur ouverture de menu + déplacement
-- Correction de la lenteur au démarrage
-- Correction de l'option "DO NOT SCAN NEW ROMS"
-- Correction de la MAJ des repertoires/readme/p2k manquants sur les supports en readonly
+Special version for RGB JAMMA 2
 
 ### Version 10.0-patron-1.1-alpha-2
 
