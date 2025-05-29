@@ -317,7 +317,9 @@ void AudioManager::ReceiveSyncMessage()
   if (mCurrentMusicSource == MusicSource::RemoteTrack)
     RemotePlaylist::Instance().TrackConsumed();
   mCurrentMusic = 0;
-  PlayRandomMusic();
+
+  if (AudioModeTools::CanPlayMusic())
+    PlayRandomMusic();
 }
 
 void AudioManager::PauseMusicIfNecessary()
