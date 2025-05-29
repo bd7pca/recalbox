@@ -1,7 +1,7 @@
-From 02b0298ef8a595ef740731d66dd4a3c3b146f43f Mon Sep 17 00:00:00 2001
+From 7694700159f02f1259ab1db325ccfd8eee9d0dde Mon Sep 17 00:00:00 2001
 From: digitalLumberjack <digitallumberjack@gmail.com>
 Date: Thu, 5 Dec 2024 19:31:20 +0100
-Subject: [PATCH] crt: add pal, ntsc, and 240p forced modes
+Subject: [PATCH 16/16] crt: add pal, ntsc, and 240p forced modes
 
 ---
  deps/switchres/monitor.cpp | 10 +++++++---
@@ -39,10 +39,10 @@ index 3d73b37025..30df956772 100644
  	// PC CRT 70kHz/120Hz
  	else if (!strcmp(type, "pc_70_120"))
 diff --git a/gfx/video_crt_switch.c b/gfx/video_crt_switch.c
-index 96ed742ca8..880eb2bc77 100644
+index 5ed19df00d..f64add94fc 100644
 --- a/gfx/video_crt_switch.c
 +++ b/gfx/video_crt_switch.c
-@@ -209,6 +209,18 @@ static bool crt_sr2_init(videocrt_switch_t *p_switch,
+@@ -212,6 +212,18 @@ static bool crt_sr2_init(videocrt_switch_t *p_switch,
             RARCH_LOG("[CRT]: CRT Mode: %d - arcade_15_no_50 \n", crt_mode);
             break;
           case 8:

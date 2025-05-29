@@ -1,7 +1,7 @@
-From 86821677f3edb56f65c511742a1a1445842a8c19 Mon Sep 17 00:00:00 2001
+From a77f992ca232cf7a472d2306f89f4638d82e49be Mon Sep 17 00:00:00 2001
 From: Bkg2k <bkg2k9@gmail.com>
 Date: Wed, 23 Feb 2022 09:42:42 +0100
-Subject: [PATCH 03/12] mark frontend with @recalbox
+Subject: [PATCH 04/16] mark frontend with @recalbox
 
 ---
  network/netplay/netplay_defines.h  | 2 +-
@@ -9,7 +9,7 @@ Subject: [PATCH 03/12] mark frontend with @recalbox
  2 files changed, 2 insertions(+), 2 deletions(-)
 
 diff --git a/network/netplay/netplay_defines.h b/network/netplay/netplay_defines.h
-index 50c0307c47..bca050d370 100644
+index ba3042dcd7..c3e9e6a5af 100644
 --- a/network/netplay/netplay_defines.h
 +++ b/network/netplay/netplay_defines.h
 @@ -32,7 +32,7 @@
@@ -20,12 +20,12 @@ index 50c0307c47..bca050d370 100644
 +#define NETPLAY_HOST_STR_LEN     40
  #define NETPLAY_HOST_LONGSTR_LEN 256
  
- #define NETPLAY_MITM_SERVERS 5
+ #define NETPLAY_MITM_SERVERS 6
 diff --git a/network/netplay/netplay_frontend.c b/network/netplay/netplay_frontend.c
-index f7c01e8cd6..facf46afaf 100644
+index 6ae97c757c..52dc297ada 100644
 --- a/network/netplay/netplay_frontend.c
 +++ b/network/netplay/netplay_frontend.c
-@@ -8352,7 +8352,7 @@ static void netplay_announce(netplay_t *netplay)
+@@ -8653,7 +8653,7 @@ static void netplay_announce(netplay_t *netplay)
           frontend_architecture_tmp, sizeof(frontend_architecture_tmp));
     if (frontend_drv)
     {
@@ -35,5 +35,5 @@ index f7c01e8cd6..facf46afaf 100644
        net_http_urlencode(&frontend_ident, buf);
     }
 -- 
-2.43.0
+2.45.2
 
