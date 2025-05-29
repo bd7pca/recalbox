@@ -1,17 +1,17 @@
-From 26349333567c0868f60ea129bb4e463776c60aed Mon Sep 17 00:00:00 2001
+From 9eb193a015998425f9d1990b838e5cf9fb2673c7 Mon Sep 17 00:00:00 2001
 From: Bkg2k <bkg2k9@gmail.com>
 Date: Wed, 23 Feb 2022 10:02:49 +0100
-Subject: [PATCH 08/12] enable switchres kms
+Subject: [PATCH 09/16] enable switchres kms
 
 ---
  Makefile.common | 4 ++++
  1 file changed, 4 insertions(+)
 
 diff --git a/Makefile.common b/Makefile.common
-index fd5df1b27a..4c994cfe83 100644
+index aafadafe48..babbe95588 100644
 --- a/Makefile.common
 +++ b/Makefile.common
-@@ -2311,6 +2311,10 @@ ifeq ($(HAVE_CRTSWITCHRES), 1)
+@@ -2524,6 +2524,10 @@ ifeq ($(HAVE_CRTSWITCHRES), 1)
           OBJ += $(DEPS_DIR)/switchres/custom_video_xrandr.o
           DEFINES += -DSR_WITH_XRANDR
        endif
@@ -23,5 +23,5 @@ index fd5df1b27a..4c994cfe83 100644
     ifneq ($(findstring Win32,$(OS)),)
        DEFINES += -DSR_WIN32_STATIC
 -- 
-2.43.0
+2.45.2
 
