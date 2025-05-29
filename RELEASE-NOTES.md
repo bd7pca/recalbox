@@ -110,6 +110,7 @@ as release notes for end user on a Recalbox upgrade.
 - Fix bios scanner slowing down startup when running on large files
 - Fix enable RetroAchievements for new systems
 - Fix moonlight embedded script
+- Fix arcade joysticks gpio on RPi4
 
 ### Bumps
 - Bump retroarch to 1.19.1
