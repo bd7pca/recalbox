@@ -320,3 +320,11 @@ getRotation() {
   esac
 }
 
+useWayland() {
+  count=$(ps aux | grep dwl | grep -v grep | wc -l)
+  if [ "$count" -gt "0" ]; then
+    return 0
+  else
+    return 1
+  fi
+}
