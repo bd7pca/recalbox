@@ -4,34 +4,15 @@ This file will be processed and will be distributed with Recalbox Releases.
 The text, located between the first `## Version XXX` and the second one, will appear
 as release notes for end user on a Recalbox upgrade.
 
-## Version 10.0-patron-1.1-alpha-3
+## Version 10.0-patron-1.1
 
 English:
 - Fixed ES crash on menu opening + moving
 - Fixed slow startup
 - Fixed "DO NOT SCAN NEW ROMS" option
 - Fixed update of missing directories/readme/p2k on readonly media
-
-French:
-- Correction d'un crash ES sur ouverture de menu + déplacement
-- Correction de la lenteur au démarrage
-- Correction de l'option "DO NOT SCAN NEW ROMS"
-- Correction de la MAJ des repertoires/readme/p2k manquants sur les supports en readonly
-
-### Version 10.0-patron-1.1-alpha-2
-
-English:
 - Correction of 31kHz modes for Recalbox RGB DUAL and JAMMA
 - Bump of YouTube and Netflix extensions on Kodi
-
-French:
-- Correction des modes 31kHz pour Recalbox RGB DUAL et JAMMA
-- Bump des extensions YouTube et Netflix sur Kodi
-
-
-### Version 10.0-patron-1.1-alpha-1
-
-English:
 - Odroid Go Super default mapping fixed
 - Fixed off-center system logos after changing theme options or region.
 - Correction of texts coming out of selection lists
@@ -44,8 +25,15 @@ English:
   - Missing readme files (.txt)
   - Pad-2-Keyboard global files (.p2k.cfg)
 - Fixed some missing logos in WebManager
+- Fixed reboot on RGB DUAL and JAMMA
 
-Français :
+French:
+- Correction d'un crash ES sur ouverture de menu + déplacement
+- Correction de la lenteur au démarrage
+- Correction de l'option "DO NOT SCAN NEW ROMS"
+- Correction de la MAJ des repertoires/readme/p2k manquants sur les supports en readonly
+- Correction des modes 31kHz pour Recalbox RGB DUAL et JAMMA
+- Bump des extensions YouTube et Netflix sur Kodi
 - Correction du mapping par defaut de l'Odroid Go Super
 - Correction des logos systèmes décentrés après avoir modifié les options de thème ou la region.
 - Correction des textes qui sortaient des listes de selections
@@ -58,6 +46,7 @@ Français :
   - Fichiers readme manquants (.txt)
   - Fichiers globaux Pad-2-Keyboard (.p2k.cfg)
 - Correction de certains logos manquants dans le WebManager
+- Correction du reboot sur RGB DUAL and JAMMA
 
 ## Version 10
 ### Hardware
