@@ -1,7 +1,7 @@
-From e2310f3be73cdec5e7ce8c492d802b87341116cf Mon Sep 17 00:00:00 2001
+From 90cf44341c8e12ab5aa667d43cee1c59803710d4 Mon Sep 17 00:00:00 2001
 From: digitalLumberjack <digitallumberjack@gmail.com>
 Date: Mon, 8 May 2023 21:22:41 +0200
-Subject: [PATCH 10/12] activate overlay auto rotation when video rotate
+Subject: [PATCH 11/16] activate overlay auto rotation when video rotate
 
 ---
  input/input_driver.c  | 18 ++++++++++++------
@@ -11,10 +11,10 @@ Subject: [PATCH 10/12] activate overlay auto rotation when video rotate
  4 files changed, 17 insertions(+), 7 deletions(-)
 
 diff --git a/input/input_driver.c b/input/input_driver.c
-index 97b00561f7..ac64689864 100644
+index 03767c49d2..a6d5bb0987 100644
 --- a/input/input_driver.c
 +++ b/input/input_driver.c
-@@ -2835,6 +2835,7 @@ static void input_overlay_free(input_overlay_t *ol)
+@@ -3023,6 +3023,7 @@ static void input_overlay_free(input_overlay_t *ol)
  void input_overlay_auto_rotate_(
        unsigned video_driver_width,
        unsigned video_driver_height,
@@ -22,7 +22,7 @@ index 97b00561f7..ac64689864 100644
        bool input_overlay_enable,
        input_overlay_t *ol)
  {
-@@ -2848,7 +2849,9 @@ void input_overlay_auto_rotate_(
+@@ -3036,7 +3037,9 @@ void input_overlay_auto_rotate_(
        return;
  
     /* Get current screen orientation */
@@ -33,7 +33,7 @@ index 97b00561f7..ac64689864 100644
        screen_orientation = OVERLAY_ORIENTATION_LANDSCAPE;
  
     /* Get orientation of active overlay */
-@@ -2858,6 +2861,8 @@ void input_overlay_auto_rotate_(
+@@ -3046,6 +3049,8 @@ void input_overlay_auto_rotate_(
           active_overlay_orientation = OVERLAY_ORIENTATION_LANDSCAPE;
        else if (strstr(ol->active->name, "portrait"))
           active_overlay_orientation = OVERLAY_ORIENTATION_PORTRAIT;
@@ -42,7 +42,7 @@ index 97b00561f7..ac64689864 100644
        else /* Sanity check */
           return;
     }
-@@ -2881,10 +2886,12 @@ void input_overlay_auto_rotate_(
+@@ -3069,10 +3074,12 @@ void input_overlay_auto_rotate_(
        if (!string_is_empty(desc->next_index_name))
        {
           bool next_overlay_found = false;
@@ -58,7 +58,7 @@ index 97b00561f7..ac64689864 100644
  
           if (next_overlay_found)
           {
-@@ -4986,8 +4993,7 @@ static void input_overlay_enable_(bool enable)
+@@ -5180,8 +5187,7 @@ static void input_overlay_enable_(bool enable)
  
        if (auto_rotate)
           input_overlay_auto_rotate_(
@@ -91,10 +91,10 @@ index b6a6083f57..010314f9dc 100644
        input_overlay_t *ol);
  
 diff --git a/retroarch.c b/retroarch.c
-index eef9430929..f83914276d 100644
+index ade323f64b..da45a6876f 100644
 --- a/retroarch.c
 +++ b/retroarch.c
-@@ -3986,6 +3986,7 @@ bool command_event(enum event_command cmd, void *data)
+@@ -3971,6 +3971,7 @@ bool command_event(enum event_command cmd, void *data)
                       input_overlay_auto_rotate_(
                             video_st->width,
                             video_st->height,
@@ -103,10 +103,10 @@ index eef9430929..f83914276d 100644
                             ol);
           }
 diff --git a/runloop.c b/runloop.c
-index a4bc004f26..264f7039e5 100644
+index 55313076f0..fb36f758c9 100644
 --- a/runloop.c
 +++ b/runloop.c
-@@ -5645,6 +5645,7 @@ static enum runloop_state_enum runloop_check_state(
+@@ -5691,6 +5691,7 @@ static enum runloop_state_enum runloop_check_state(
              input_overlay_auto_rotate_(
                    video_st->width,
                    video_st->height,
@@ -115,5 +115,5 @@ index a4bc004f26..264f7039e5 100644
                    input_st->overlay_ptr);
  
 -- 
-2.43.0
+2.45.2
 
