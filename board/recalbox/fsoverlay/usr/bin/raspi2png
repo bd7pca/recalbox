@@ -1,5 +1,5 @@
 #!/bin/bash
-
+set -x
 source /recalbox/scripts/recalbox-utils.sh
 
 ARCH=$(getArchName)
@@ -12,10 +12,16 @@ case "$ARCH" in
       /usr/bin/ffmpeg -f x11grab -framerate 1 -video_size "$(DISPLAY=:0 xrandr |grep \* |awk '{print $1}')" -i :0.0 -vframes 1 -vcodec png "$2"
     ;;
   *)
-      /usr/bin/kmsgrab "$2"
+      if currentVideoOnCRT; then
+	/usr/bin/ffmpeg -device /dev/dri/card2 -f kmsgrab -i - -vf 'hwdownload,format=bgr0' -framerate 1 -frames:v 1 "$2"
+        /usr/bin/ffmpeg -i "$2" -vf scale=320:240 /tmp/temp.png && mv -f /tmp/temp.png "$2"
+      elif useWayland; then
+	grim "$2"
+      else
+        /usr/bin/kmsgrab "$2"
+      fi
       if [ "$ARCH" = "odroidgo2" ] && [ $? -eq 0 ]; then
         ffmpeg -y -i "$2" -vf transpose=1 /tmp/temp.png && mv -f /tmp/temp.png "$2"
       fi
     ;;
 esac
-
