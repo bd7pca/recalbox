@@ -66,11 +66,11 @@ if [ "$command" == "module" ];then
     modulename="$extra1"
     map="$extra2 $extra3 $extra4"
     # remove in all cases
-    rmmod /lib/modules/`uname -r`/extra/${modulename}.ko 2>&1 | recallog -s "${INIT_SCRIPT}" -t "MODULES"
+    rmmod /lib/modules/`uname -r`/updates/${modulename}.ko 2>&1 | recallog -s "${INIT_SCRIPT}" -t "MODULES"
 
     if [ "$mode" == "load" ];then
         echo "`logtime` : loading module $modulename args = $map" 2>&1 | recallog -s "${INIT_SCRIPT}" -t "MODULES"
-        insmod /lib/modules/`uname -r`/extra/${modulename}.ko $map 2>&1 | recallog -s "${INIT_SCRIPT}" -t "MODULES"
+        insmod /lib/modules/`uname -r`/updates/${modulename}.ko $map 2>&1 | recallog -s "${INIT_SCRIPT}" -t "MODULES"
     [ "$?" ] || exit 1
     fi
     exit 0
