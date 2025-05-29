@@ -1,7 +1,7 @@
-From ce5d84b146afede65e32aabdea4e15cf04001813 Mon Sep 17 00:00:00 2001
+From ce0a7b26170f53c0ed33d03557fb505cf27d5ca9 Mon Sep 17 00:00:00 2001
 From: Bkg2k <bkg2k9@gmail.com>
 Date: Wed, 23 Feb 2022 09:31:32 +0100
-Subject: [PATCH 02/12] add command line hash option
+Subject: [PATCH 03/16] add command line hash option
 
 ---
  retroarch.c          |  9 ++++++++-
@@ -10,10 +10,10 @@ Subject: [PATCH 02/12] add command line hash option
  3 files changed, 37 insertions(+), 8 deletions(-)
 
 diff --git a/retroarch.c b/retroarch.c
-index 1551e7cf77..7a9eb7eb1b 100644
+index 1577940750..6f94e5a134 100644
 --- a/retroarch.c
 +++ b/retroarch.c
-@@ -285,6 +285,7 @@ enum
+@@ -291,6 +291,7 @@ enum
     RA_OPT_EOF_EXIT,
     RA_OPT_LOG_FILE,
     RA_OPT_MAX_FRAMES,
@@ -21,16 +21,16 @@ index 1551e7cf77..7a9eb7eb1b 100644
     RA_OPT_MAX_FRAMES_SCREENSHOT,
     RA_OPT_MAX_FRAMES_SCREENSHOT_PATH,
     RA_OPT_SET_SHADER,
-@@ -6345,6 +6346,8 @@ static void retroarch_print_help(const char *arg0)
+@@ -6530,6 +6531,8 @@ static void retroarch_print_help(const char *arg0)
           "Picks a username (for use with netplay). Not mandatory.\n"
           "      --check-frames=NUMBER      "
           "Check frames when using netplay.\n"
 +         "      --hash=HASH                "
 +         "Force a ROM hash. Not mandatory.\n"
-          , sizeof(buf));
+          , sizeof(buf) - _len);
  #ifdef HAVE_NETWORK_CMD
-    strlcat(buf,
-@@ -6682,6 +6685,7 @@ static bool retroarch_parse_input_and_config(
+    _len += strlcpy(buf + _len,
+@@ -6890,6 +6893,7 @@ static bool retroarch_parse_input_and_config(
  #endif /* HAVE_XDELTA */
        { "no-patch",           0, NULL, RA_OPT_NO_PATCH },
  #endif /* HAVE_PATCH */
@@ -38,7 +38,7 @@ index 1551e7cf77..7a9eb7eb1b 100644
        { "detach",             0, NULL, 'D' },
        { "features",           0, NULL, RA_OPT_FEATURES },
        { "subsystem",          1, NULL, RA_OPT_SUBSYSTEM },
-@@ -7191,7 +7195,10 @@ static bool retroarch_parse_input_and_config(
+@@ -7401,7 +7405,10 @@ static bool retroarch_parse_input_and_config(
                 configuration_set_string(settings,
                       settings->paths.username, optarg);
                 break;
@@ -49,24 +49,24 @@ index 1551e7cf77..7a9eb7eb1b 100644
 +               break;
              case RA_OPT_SIZE:
                 if (sscanf(optarg, "%ux%u",
-                         &recording_st->width,
+                         &rec_st->width, &rec_st->height) != 2)
 diff --git a/runloop.h b/runloop.h
-index 9b66c39fe0..5fe479a4bc 100644
+index 40f104e28b..986a644e77 100644
 --- a/runloop.h
 +++ b/runloop.h
-@@ -296,6 +296,7 @@ struct runloop
-       char ips[8192];
-       char xdelta[8192];
-       char label[8192];
+@@ -297,6 +297,7 @@ struct runloop
+       char ips      [PATH_MAX_LENGTH*2];
+       char xdelta   [PATH_MAX_LENGTH*2];
+       char label    [PATH_MAX_LENGTH*2];
 +      uint32_t hash;
     } name;
  
     bool missing_bios;
 diff --git a/tasks/task_content.c b/tasks/task_content.c
-index de2fcf8c9f..edfa5a752c 100644
+index 6fb9f22f4c..19bb8726bd 100644
 --- a/tasks/task_content.c
 +++ b/tasks/task_content.c
-@@ -690,6 +690,7 @@ static bool content_file_load_into_memory(
+@@ -684,6 +684,7 @@ static bool content_file_load_into_memory(
  
     *data                 = NULL;
     *data_size            = 0;
@@ -74,7 +74,7 @@ index de2fcf8c9f..edfa5a752c 100644
  
     RARCH_LOG("[Content]: %s: \"%s\".\n",
           msg_hash_to_str(MSG_LOADING_CONTENT_FILE), content_path);
-@@ -745,6 +746,7 @@ static bool content_file_load_into_memory(
+@@ -739,6 +740,7 @@ static bool content_file_load_into_memory(
            * actually needed */
           if (content_compressed || has_patch)
           {
@@ -82,7 +82,7 @@ index de2fcf8c9f..edfa5a752c 100644
              p_content->rom_crc = encoding_crc32(0, content_data,
                    (size_t)content_size);
              RARCH_LOG("[Content]: CRC32: 0x%x.\n",
-@@ -761,7 +763,16 @@ static bool content_file_load_into_memory(
+@@ -755,7 +757,16 @@ static bool content_file_load_into_memory(
           }
        }
        else
@@ -100,15 +100,15 @@ index de2fcf8c9f..edfa5a752c 100644
     }
  
     *data      = content_data;
-@@ -949,6 +960,7 @@ static bool content_file_load(
+@@ -941,6 +952,7 @@ static bool content_file_load(
+ {
     size_t i;
-    char msg[1024];
     retro_ctx_load_content_info_t load_info;
 +   runloop_state_t *runloop_st                 = runloop_state_get_ptr();
     bool used_vfs_fallback_copy                = false;
  #ifdef __WINRT__
     rarch_system_info_t *sys_info              = &runloop_state_get_ptr()->system;
-@@ -1105,14 +1117,23 @@ static bool content_file_load(
+@@ -1097,14 +1109,23 @@ static bool content_file_load(
              if (i == 0)
              {
                 /* If we have a media type, ignore CRC32 calculation. */
@@ -139,5 +139,5 @@ index de2fcf8c9f..edfa5a752c 100644
           }
        }
 -- 
-2.43.0
+2.45.2
 
