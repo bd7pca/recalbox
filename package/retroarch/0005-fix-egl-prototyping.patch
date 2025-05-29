@@ -1,7 +1,7 @@
-From 452cca707b2531dc038f0fa5dc36597a6ea71107 Mon Sep 17 00:00:00 2001
+From 48856eef3716d723e800c4f6adeffd837eb823ea Mon Sep 17 00:00:00 2001
 From: Bkg2k <bkg2k9@gmail.com>
 Date: Wed, 23 Feb 2022 09:43:37 +0100
-Subject: [PATCH 04/12] fix egl prototyping
+Subject: [PATCH 05/16] fix egl prototyping
 
 ---
  gfx/drivers_context/vc_egl_ctx.c | 3 +++
@@ -22,5 +22,5 @@ index 05c8287b56..feff460ee6 100644
  static enum gfx_ctx_api vc_api = GFX_CTX_NONE;
  
 -- 
-2.43.0
+2.45.2
 
