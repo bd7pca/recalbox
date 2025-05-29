@@ -1,12 +1,12 @@
-From c93a6a0e5d4c658e562981fab0aa501b2e308166 Mon Sep 17 00:00:00 2001
+From 9c4a356d48c6ebb695309bdcc485df1a2aa84c56 Mon Sep 17 00:00:00 2001
 From: Bkg2k <bkg2k9@gmail.com>
 Date: Wed, 23 Feb 2022 10:09:09 +0100
-Subject: [PATCH 09/12] use core refresh rate for kms mode selection
+Subject: [PATCH 10/16] use core refresh rate for kms mode selection
 
 ---
  gfx/drivers_context/drm_ctx.c | 1 +
- retroarch.c                   | 8 ++++++--
- 2 files changed, 7 insertions(+), 2 deletions(-)
+ retroarch.c                   | 8 +++++++-
+ 2 files changed, 8 insertions(+), 1 deletion(-)
 
 diff --git a/gfx/drivers_context/drm_ctx.c b/gfx/drivers_context/drm_ctx.c
 index 935e549b7e..717dad8687 100644
@@ -21,10 +21,10 @@ index 935e549b7e..717dad8687 100644
     drm->fb_height                  = g_drm_mode->vdisplay;
  
 diff --git a/retroarch.c b/retroarch.c
-index 7a9eb7eb1b..eef9430929 100644
+index 6f94e5a134..ade323f64b 100644
 --- a/retroarch.c
 +++ b/retroarch.c
-@@ -1601,7 +1601,9 @@ void drivers_init(
+@@ -1535,7 +1535,9 @@ void drivers_init(
     audio_driver_state_t *audio_st    = audio_state_get_ptr();
     input_driver_state_t *input_st    = input_state_get_ptr();
     video_driver_state_t *video_st    = video_state_get_ptr();
@@ -35,17 +35,17 @@ index 7a9eb7eb1b..eef9430929 100644
     microphone_driver_state_t *mic_st = microphone_state_get_ptr();
  #endif
  #ifdef HAVE_MENU
-@@ -1625,7 +1627,9 @@ void drivers_init(
-    if (menu_st)
+@@ -1560,6 +1562,10 @@ void drivers_init(
        menu_st->flags             |= MENU_ST_FLAG_DATA_OWN;
  #endif
--
+ 
 +   if(core_fps > 0.0) {
 +      settings->floats.video_refresh_rate = core_fps < 40 ? core_fps * 2 : core_fps;
 +   }
-    if (flags & (DRIVER_VIDEO_MASK | DRIVER_AUDIO_MASK))
-       driver_adjust_system_rates(runloop_st, video_st, settings,
-                                  settings->bools.vrr_runloop_enable,
++
+    /* Initialize video driver */
+    if (flags & DRIVER_VIDEO_MASK)
+    {
 -- 
-2.43.0
+2.45.2
 
