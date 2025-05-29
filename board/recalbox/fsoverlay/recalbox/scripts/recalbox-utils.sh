@@ -313,3 +313,11 @@ function isRecalboxRGBDUAL2ForceComposite {
 function isRecalboxRGBDUAL2Force50Hz {
   grep -q "0" /sys/devices/platform/recalboxrgbdual2/dipswitch-50hz/value
 }
+useWayland() {
+  count=$(ps aux | grep dwl | grep -v grep | wc -l)
+  if [ "$count" -gt "0" ]; then
+    return 0
+  else
+    return 1
+  fi
+}
