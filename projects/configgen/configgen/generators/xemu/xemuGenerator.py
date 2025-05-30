@@ -44,7 +44,10 @@ class XemuGenerator(Generator):
         xemuSettings.setString(self.SECTION_SYS_FILES, "bootrom_path", f"'{self.biosPath}/mcpx_1.0.bin'")
         xemuSettings.setString(self.SECTION_SYS_FILES, "hdd_path", f"'{self.savePath}/xbox_hdd.qcow2'")
         xemuSettings.setString(self.SECTION_SYS_FILES, "eeprom_path", f"'{self.savePath}/xemu_eeprom.bin'")
-        xemuSettings.setString(self.SECTION_SYS_FILES, "dvd_path", "'" + str(args.rom) + "'")
+
+        # Escape rom name for games with ' in their names like "Doom 3 (Europe) (En,Fr,Es,It) (Limited Collector's Edition)"
+        escaped_rom_path = str(args.rom).replace('\\', '\\\\').replace('"', '\\"')
+        xemuSettings.setString(self.SECTION_SYS_FILES, "dvd_path", f"\"{escaped_rom_path}\"")
 
         # Audio
         xemuSettings.setBool(self.SECTION_AUDIO, "use_dsp", False)
