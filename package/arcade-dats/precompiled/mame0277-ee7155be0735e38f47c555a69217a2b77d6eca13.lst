@@ -817,7 +817,7 @@ airdueljm72|Air Duel (Japan, M72 hardware)|clone|irem/m72.cpp|270|384|256|55.017
 airduelm72|Air Duel (World, M72 hardware)|clone|irem/m72.cpp|270|384|256|55.017606||airduel|good|Irem\M72
 airduelu|Air Duel (US location test, M82 hardware)|clone|irem/m72.cpp|270|384|256|55.017606||airduel|good|Irem\M72
 airlbios|NAOMI Airline Pilots (deluxe) BIOS|bios|sega/naomi.cpp|0|640|480|61.702586||||Sega
-airrace|Air Race (prototype)|parent|atari/atarisy4.cpp|0|512|384|60,006001|||imperfect|Atari
+airrace|Air Race (prototype)|parent|atari/atarisy4.cpp|0|512|384|60.006001|||imperfect|Atari
 airraid|Air Raid (Single PCB)|parent|seibu/airraid.cpp|270|256|224|60.000000|||preliminary|Seibu
 airraid_vid|Seibu Air Raid Video|device|seibu/airraid_dev.cpp|0|256|224|60.000000||||
 airtrix|Air Trix (Rev A)|parent|sega/hikaru.cpp|0|640|480|60.000000|hikaru||preliminary|Sega
@@ -4085,7 +4085,7 @@ crzybugs103jp|Crazy Bugs (V103JP)|clone|igs/igs_m027xa.cpp|0|512|240|60.000000||
 crzybugs200us|Crazy Bugs (V200US)|clone|igs/igs_m027xa.cpp|0|512|240|60.000000||crzybugs|imperfect|IGS
 crzybugs202us|Crazy Bugs (V202US)|clone|igs/igs_m027xa.cpp|0|512|240|60.000000||crzybugs|imperfect|IGS
 crzyddz|Crazy Dou Di Zhu|parent|sealy/sealy.cpp|0|512|256|60.000000|||preliminary|Sealy
-crzyddz2|Crazy Dou Di Zhu II|parent|misc/menghong.cpp|0|320|240|60.054442|||preliminary|Sealy
+crzyddz2|Crazy Dou Di Zhu II|parent||||||||preliminary|Sealy
 crzytaxi|Crazy Taxi|parent|sega/naomi.cpp|0|640|480|61.702586|naomi||preliminary|Sega
 cs10_sps|Casino Strip X (Poker version, for Sony LD)|parent|misc/statriv2.cpp|0|320|240|59.992284|||preliminary|Status Games
 cs11_sps|Casino Strip XI (Poker version, for Sony LD, set 1)|parent|misc/statriv2.cpp|0|320|240|59.992284|||preliminary|Status Games
@@ -5463,16 +5463,16 @@ dynwarjr|Tenchi wo Kurau (Japan Resale Ver.)|clone|capcom/cps1.cpp|0|384|224|59.
 dzigzag|Zig Zag (Dig Dug hardware)|clone|namco/galaga.cpp|90|288|224|60.606061||digdug|good|
 e05a03|Epson E05A03 Gate Array|device|devices/machine/e05a03.cpp||||||||
 e05a30|Epson E05A30 Gate Array|device|devices/machine/e05a30.cpp||||||||
-e116t|hyperstone E1-16T|device|devices/cpu/e132xs/e132xs.cpp||||||||
+e116t|hyperstone E1-16T|device|||||||||
 e116xs|hyperstone E1-16XS|device|devices/cpu/e132xs/e132xs.cpp||||||||
 e116xsr|hyperstone E1-16XSR|device|devices/cpu/e132xs/e132xs.cpp||||||||
-e116xt|hyperstone E1-16XT|device|devices/cpu/e132xs/e132xs.cpp||||||||
-e132n|hyperstone E1-32N|device|devices/cpu/e132xs/e132xs.cpp||||||||
-e132t|hyperstone E1-32T|device|devices/cpu/e132xs/e132xs.cpp||||||||
-e132xn|hyperstone E1-32XN|device|devices/cpu/e132xs/e132xs.cpp||||||||
+e116xt|hyperstone E1-16XT|device|||||||||
+e132n|hyperstone E1-32N|device|||||||||
+e132t|hyperstone E1-32T|device|||||||||
+e132xn|hyperstone E1-32XN|device|||||||||
 e132xs|hyperstone E1-32XS|device|devices/cpu/e132xs/e132xs.cpp||||||||
 e132xsr|hyperstone E1-32XSR|device|devices/cpu/e132xs/e132xs.cpp||||||||
-e132xt|hyperstone E1-32XT|device|devices/cpu/e132xs/e132xs.cpp||||||||
+e132xt|hyperstone E1-32XT|device|||||||||
 eagle|Eagle (set 1)|clone|galaxian/galaxian.cpp|90|768|224|60.606061||mooncrst|good|Centuri/Nichibutsu
 eagle2|Eagle (set 2)|clone|galaxian/galaxian.cpp|90|768|224|60.606061||mooncrst|good|Centuri/Nichibutsu
 eagle3|Eagle (set 3)|clone|galaxian/galaxian.cpp|90|768|224|60.606061||mooncrst|good|Centuri/Nichibutsu
@@ -22621,7 +22621,7 @@ namcos2_roz|Namco System 2 ROZ (C102)|device|namco/namcos2_roz.cpp||||||||
 namcos2_sprite|Namco System 2 Sprites (C106,C134,C135,C146)|device|namco/namcos2_sprite.cpp||||||||
 namcos2_sprite_finallap|Namco System 2 Sprites (C106,C134,C135,C146) (Final Lap)|device|namco/namcos2_sprite.cpp||||||||
 namcos2_sprite_metalhawk|Namco System 2 Sprites (C106,C134,C135,C146) (Metal Hawk)|device|namco/namcos2_sprite.cpp||||||||
-namcostr|Namco Stars|parent|seta/seta2.cpp|0|384|240|60.000000|||preliminary|Namco
+namcostr|Namco Stars|parent|seta/seta2.cpp|0|320|240|60.000000|||preliminary|Namco
 nameclub|Name Club (J 960315 V1.000)|parent|sega/stv.cpp|0|352|224|59.764802|stvbios||preliminary|Sega\STV
 namenayo|Namennayo (Japan)|parent|galaxian/galaxian.cpp|0|768|224|60.606061|||good|Cat's
 nametune|Name That Tune (Bally, 3/31/86)|parent|midway/balsente.cpp|0|256|240|59.185606|||good|Bally/Sente
@@ -33272,10 +33272,10 @@ sgunner2j|Steel Gunner 2 (Japan, Rev A)|clone|namco/namcos2.cpp|0|288|224|60.606
 sgunnerj|Steel Gunner (Japan)|clone|namco/namcos2.cpp|0|288|224|60.606061||sgunner|good|Namco\System2
 sgyxz|Warriors of Fate ('sgyxz' bootleg)|clone|capcom/fcrash.cpp|0|384|224|60.000000||wof|imperfect|All-In Electronic
 sh2_7604|Hitachi SH-2 (SH7604)|device|devices/cpu/sh/sh7604.cpp||||||||
-sh3be|Hitachi SH-3 (big)|device|devices/cpu/sh/sh4.cpp||||||||
-sh3le|Hitachi SH-3 (little)|device|devices/cpu/sh/sh4.cpp||||||||
-sh4be|Hitachi SH-4 (big)|device|devices/cpu/sh/sh4.cpp||||||||
-sh4le|Hitachi SH-4 (little)|device|devices/cpu/sh/sh4.cpp||||||||
+sh3be|Hitachi SH-3 (big)|device|||||||||
+sh3le|Hitachi SH-3 (little)|device|||||||||
+sh4be|Hitachi SH-4 (big)|device|||||||||
+sh4le|Hitachi SH-4 (little)|device|||||||||
 sh7014|Hitachi SH-2 (SH7014)|device|devices/cpu/sh/sh7014.cpp||||||||
 sh7014bsc|SH7014 Bus State Controller|device|devices/cpu/sh/sh7014_bsc.cpp||||||||
 sh7014dmac|SH7014 Direct Memory Access Controller|device|devices/cpu/sh/sh7014_dmac.cpp||||||||
@@ -33695,7 +33695,7 @@ slashout|Slashout (GDS-0004)|parent|sega/naomi.cpp|0|640|480|61.702586|naomigd||
 slbmania|Silverball Mania|parent|pinball/by35.cpp|||||||preliminary|Bally
 sldeluxe|Sweet Liberty Deluxe (AHG1575, US)|parent|acorn/aristmk5.cpp|0|735|292|50.080128|aristmk5||imperfect|Aristocrat
 sleicpin|Sleic Pin Ball|parent|pinball/sleic.cpp|||||||preliminary|Sleic
-sleyuan|Shuiguo Leyuan (V150UI)|parent|igs/spoker.cpp|0|512|240|60.000000|||preliminary|IGS
+sleyuan|Shuiguo Leyuan (V150UI)|parent||||||||preliminary|IGS
 slikshot|Slick Shot (V2.2)|parent|itech/itech8.cpp|90|256|240|60.000000|||preliminary|Grand Products/ITech
 slikshot16|Slick Shot (V1.6)|clone|itech/itech8.cpp|90|256|240|60.000000||slikshot|preliminary|Grand Products/ITech
 slikshot17|Slick Shot (V1.7)|clone|itech/itech8.cpp|90|256|240|60.000000||slikshot|preliminary|Grand Products/ITech
@@ -37091,7 +37091,7 @@ unkhorse|unknown Japanese horse gambling game|parent|misc/unkhorse.cpp|270|256|2
 unkhpslt|unknown Hobby Play slot machine|parent|misc/hobbyplay.cpp|||||||preliminary|Hobby Play
 unkitpkr|unknown Italian poker game|parent|midcoin/wallc.cpp|0|256|256|60.000000|||good|
 unkkonmd|unknown Konami medal game (game code GS662)|parent|konami/konmedal68k.cpp|0|360|224|59.620000|||preliminary|Konami
-unkljfpk|unknown LJF Corporation poker game|parent|misc/norautp.cpp|0|464|248|60.000000|||preliminary|LJF
+unkljfpk|unknown LJF Corporation poker game|parent||||||||preliminary|LJF
 unkpacg|unknown 'Pac-Man' gambling game (set 1)|parent|misc/4enraya.cpp|0|256|224|60.000000|||good|
 unkpacga|Pucman|clone|misc/4enraya.cpp|0|256|224|60.000000||unkpacg|good|IDI
 unkpacgb|unknown 'Pac-Man' gambling game (set 2)|clone|misc/4enraya.cpp|0|256|224|60.000000||unkpacg|good|
