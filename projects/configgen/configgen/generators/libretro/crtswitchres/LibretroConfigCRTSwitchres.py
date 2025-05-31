@@ -87,6 +87,7 @@ class LibretroConfigCRTSwitchres:
                                          "video_message_pos_x": '"0.04"',
                                          "video_message_pos_y": '"0.05"',
                                          "quick_menu_show_crt_cali": 'true',
+                                         "video_gpu_screenshot": '"true"'
                                          }
 
         print("[CRTSwitchres]: configuration on {} with {} signal with resolution {}".
@@ -246,6 +247,7 @@ class LibretroConfigCRTSwitchres:
 
             if system.CRTSuperrez in ["1920", "2560", "3840"]:
                 config["video_font_path"] = '"/usr/share/fonts/truetype/ubuntu_condensed-4x_wide.ttf"'
+                config["video_gpu_screenshot"] = '"false"'
             else:
                 config["video_font_path"] = '"/usr/share/fonts/truetype/ubuntu_condensed.ttf"'
 
