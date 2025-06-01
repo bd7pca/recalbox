@@ -19,18 +19,17 @@
 #include <linux/input.h>
 #include <linux/interrupt.h>
 #include <linux/module.h>
-#include <linux/of_platform.h>
-#include <linux/platform_data/pca953x.h>
 #include <linux/reboot.h>
 #include <linux/regmap.h>
 #include <linux/regulator/consumer.h>
 #include <linux/slab.h>
 #include <linux/timekeeping.h>
 #include <linux/timer.h>
+#include <linux/platform_data/pca953x.h>
 
 #include <sound/soc.h>
 
-#include <asm/unaligned.h>
+#include <linux/unaligned.h>
 
 #include <linux/leds.h>
 
@@ -760,7 +759,7 @@ static int pca953x_irq_setup(struct pca953x_chip *chip, int irq_base) {
   return 0;
 }
 
-static int device_pca95xx_init(struct pca953x_chip *chip, u32 invert) {
+static int device_pca95xx_init(struct pca953x_chip *chip) {
   DECLARE_BITMAP(val, MAX_LINE);
   u8 regaddr;
   int ret;
@@ -777,11 +776,7 @@ static int device_pca95xx_init(struct pca953x_chip *chip, u32 invert) {
   if (ret)
     goto out;
 
-  /* set platform specific polarity inversion */
-  if (invert)
-    bitmap_fill(val, MAX_LINE);
-  else
-    bitmap_zero(val, MAX_LINE);
+  bitmap_zero(val, MAX_LINE);
 
   ret = pca953x_write_regs(chip, chip->regs->invert, val);
 out:
@@ -1480,7 +1475,6 @@ static int pca953x_probe(struct i2c_client *client) {
   int irq_base = 0;
   int ret;
   int gpio_idx = 0;
-  u32 invert = 0;
   struct regulator *reg;
   const struct regmap_config *regmap_config;
 
@@ -1492,8 +1486,6 @@ static int pca953x_probe(struct i2c_client *client) {
   if (pdata) {
     irq_base = pdata->irq_base;
     chip->gpio_start = pdata->gpio_base;
-    invert = pdata->invert;
-    chip->names = pdata->names;
   } else {
     struct gpio_desc *reset_gpio;
 
@@ -1575,7 +1567,7 @@ static int pca953x_probe(struct i2c_client *client) {
    */
 
   chip->regs = &pca953x_regs;
-  ret = device_pca95xx_init(chip, invert);
+  ret = device_pca95xx_init(chip);
   if (ret)
     goto err_exit;
 
@@ -1586,15 +1578,6 @@ static int pca953x_probe(struct i2c_client *client) {
   ret = devm_gpiochip_add_data(&client->dev, &chip->gpio_chip, chip);
   if (ret)
     goto err_exit;
-
-  if (pdata && pdata->setup) {
-    ret = pdata->setup(client, chip->gpio_chip.base,
-                       chip->gpio_chip.ngpio, pdata->context);
-    if (ret < 0) {
-      dev_warn(&client->dev, "setup failed, %d\n", ret);
-      goto err_exit;
-    }
-  }
 
 
   // We are a on control chip
@@ -1732,14 +1715,7 @@ err_exit:
 }
 
 static void pca953x_remove(struct i2c_client *client) {
-  struct pca953x_platform_data *pdata = dev_get_platdata(&client->dev);
   struct pca953x_chip *chip = i2c_get_clientdata(client);
-
-  if (pdata && pdata->teardown) {
-    pdata->teardown(client, chip->gpio_chip.base,
-                    chip->gpio_chip.ngpio, pdata->context);
-  }
-
   regulator_disable(chip->regulator);
 }
 
