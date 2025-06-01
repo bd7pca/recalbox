@@ -349,10 +349,10 @@ class DolphinGenerator(Generator):
             self.retroAchievementsConfiguration(system, args.demo)
 
         # Use Vulkan if available or use OpenGL
-        if Vulkan.vulkanAvailable() and system.VulkanDriver:
-            video_driver = "Vulkan"
-        elif Architecture().isPi5 or Architecture().isPi4:
+        if Architecture().isPi5 or Architecture().isPi4:
             video_driver = "OGL"
+        elif Vulkan.vulkanAvailable() and system.VulkanDriver:
+            video_driver = "Vulkan"
         else:
             video_driver = "OGL"
 
