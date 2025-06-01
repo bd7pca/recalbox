@@ -4,6 +4,20 @@ This file will be processed and will be distributed with Recalbox Releases.
 The text, located between the first `## Version XXX` and the second one, will appear
 as release notes for end user on a Recalbox upgrade.
 
+## Version 10.0-patron-2-alpha-1
+
+- Bump du kernel en 6.12 pour les Raspberry Pi
+- Bump de retroarch en 1.21.0
+- Fix gpio controller driver sur RPi4
+- Remove useless 120Hz menu entry pour Recalbox RGB JAMMA
+- Fix les musiques des patrons qui se lance meme si l'option des musiques est sur NO SOUND
+- Bump de Mesa 25.1.0 pour les pi4 et 5 (fix du dual blending pour Mario kart, Luigi mansion et RE4)
+- Bump lr-mame 0.277
+- Fix des screenshot depuis le webmanager pour les emulateurs qui utilise wayland et le redimensionnement auto quand on utilise en rgbd ou rgbj
+- Force `video_gpu_screenshot` à false pour corriger les screenshots de certain core en superez
+- Ajout du plugin Plex pour Kodi
+
+
 ## Version 10
 ### Hardware
 - Add RPi5 2GB support
