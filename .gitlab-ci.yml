@@ -307,7 +307,7 @@ build rpi5_64:
 
 ### Release
 
-.release_template: &release_definition
+.release_prod_template: &release_prod_definition
   stage: release
   tags:
     - release
@@ -331,8 +331,22 @@ build rpi5_64:
         copyFolder "${AWS_ACCESS_KEY_ID}" "${AWS_SECRET_ACCESS_TOKEN}" "${BUCKET}/latest/" "${BUCKET}/${CI_COMMIT_TAG}/"
       fi
 
+.release_template: &release_definition
+  stage: release
+  tags:
+    - release
+  variables:
+    DEPLOY_TYPE: type of the deployment (prod, review)
+    BUCKET: Bucket to deploy to
+  before_script:
+    - source scripts/release/functions.sh
+    - apk add --update-cache --no-cache xz bash
+  script:
+    - copyFolder "${AWS_ACCESS_KEY_ID}" "${AWS_SECRET_ACCESS_TOKEN}" "recalbox-builds-artifacts/${CI_PIPELINE_ID}" "${BUCKET}/latest/"
+    - copyFolder "${AWS_ACCESS_KEY_ID}" "${AWS_SECRET_ACCESS_TOKEN}" "${BUCKET}/latest/" "recalbox-archive-save/${BUCKET}/${CI_COMMIT_TAG}/"
+
 release prod:
-  <<: *release_definition
+  <<: *release_prod_definition
   only:
     refs:
       - tags
