@@ -1073,8 +1073,8 @@ animalc|Animal Catch|parent|sigma/sigmab98.cpp|0|320|240|60.000000|sammymdl||goo
 animalhjb|Animal House (bootleg of Jingle Bell)|clone|igs/igs009.cpp|0|512|240|60.000000||jbell|good|
 animalhs|Animal House (V1.0, set 1)|parent|igs/goldstar.cpp|0|512|232|60.000000|||preliminary|Suns
 animalhsa|Animal House (V1.0, set 2)|clone|igs/goldstar.cpp|0|512|232|60.000000||animalhs|preliminary|Suns
-animalhsb|Animal House (set 3)|clone|igs/goldstar.cpp|0|512|240|60.000000||scmaster|preliminary|
-animalhsc|Animal House (set 4)|clone|igs/goldstar.cpp|0|512|240|60.000000||scmaster|preliminary|
+animalhsb|Animal House (set 3)|clone|igs/goldstar.cpp|0|512|240|60.000000||scmaster|good|
+animalhsc|Animal House (set 4)|clone|igs/goldstar.cpp|0|512|240|60.000000||scmaster|good|
 animaljr|Exciting Animal Land Jr. (USA, Canada, Mexico)|parent|dynax/ddenlovr.cpp|0|336|240|60.000000|||imperfect|East Technology/Nakanihon/Taito
 animaljrj|Waiwai Animal Land Jr. (Japan)|clone|dynax/ddenlovr.cpp|0|336|240|60.000000||animaljr|good|East Technology/Nakanihon/Taito
 animaljrs|Animalandia Jr. (Spanish)|clone|dynax/ddenlovr.cpp|0|336|240|60.000000||animaljr|imperfect|East Technology/Nakanihon/Taito
@@ -1796,8 +1796,8 @@ badgirlsa|Bad Girls (alternate set)|clone|pinball/gts80b.cpp||||||badgirls|preli
 badgirlsf|Bad Girls (French)|clone|pinball/gts80b.cpp||||||badgirls|preliminary|Gottlieb
 badgirlsg|Bad Girls (German)|clone|pinball/gts80b.cpp||||||badgirls|preliminary|Gottlieb
 badlands|Bad Lands|parent|atari/badlands.cpp|0|336|240|59.922743|||good|Atari
-badlandsb|Bad Lands (bootleg)|clone|atari/badlandsbl.cpp|0|336|240|59.922743||badlands|preliminary|PlayMark
-badlandsb2|Bad Lands (bootleg, alternate)|clone|atari/badlandsbl.cpp|0|336|240|59.922743||badlands|preliminary|PlayMark
+badlandsb|Bad Lands (bootleg)|clone|atari/badlandsbl.cpp|0|336|240|59.922743||badlands|preliminary|Playmark
+badlandsb2|Bad Lands (bootleg, alternate)|clone|atari/badlandsbl.cpp|0|336|240|59.922743||badlands|preliminary|Playmark
 badlandsm|Bad Lands (Modular System)|clone|atari/badlands_ms.cpp|0|256|224|60.000000||badlands|preliminary|Ervisa/Gaelco
 bagman|Bagman|parent|valadon/bagman.cpp|270|256|224|60.606061|||good|Valadon Automation
 bagmanf|Le Bagnard (bootleg on Crazy Kong hardware)|clone|nichibutsu/cclimber.cpp|270|256|224|60.000000||bagman|preliminary|
@@ -2162,8 +2162,8 @@ bigstrik|Big Striker|parent|jaleco/megasys1.cpp|0|256|224|56.205036|||good|Jalec
 bigstrkb|Big Striker (bootleg)|clone|jaleco/bigstrkb.cpp|0|256|224|60.000000||bigstrik|imperfect|
 bigstrkba|Big Striker (bootleg w/Italian teams)|clone|jaleco/bigstrkb.cpp|0|256|224|60.000000||bigstrik|imperfect|
 bigtown|Big Town|parent|pinball/play_1.cpp|||||||preliminary|Playmatic
-bigtwin|Big Twin|parent|playmark/playmark.cpp|0|320|240|58.000000|||good|PlayMark
-bigtwinb|Big Twin (No Girls Conversion)|clone|playmark/playmark.cpp|0|320|240|58.000000||bigtwin|good|PlayMark
+bigtwin|Big Twin|parent|playmark/playmark.cpp|0|320|240|58.000000|||good|Playmark
+bigtwinb|Big Twin (No Girls Conversion)|clone|playmark/playmark.cpp|0|320|240|58.000000||bigtwin|good|Playmark
 bijokkog|Bijokko Gakuen (Japan 880116)|parent|nichibutsu/nbmj8688.cpp|0|512|224|60.000000|||good|Nichibutsu
 bijokkoy|Bijokko Yume Monogatari (Japan 870925)|parent|nichibutsu/nbmj8688.cpp|0|512|224|60.000000|||good|Nichibutsu
 bikerace|Bike Race|parent|pinball/sleic.cpp|||||||preliminary|Sleic
@@ -2212,6 +2212,7 @@ bionicc2|Bionic Commando (US set 2)|clone|capcom/bionicc.cpp|0|256|224|59.637405
 bioniccbl|Bionic Commandos (bootleg, set 1)|clone|capcom/bionicc.cpp|0|256|224|59.637405||bionicc|good|
 bioniccbl2|Bionic Commandos (bootleg, set 2)|clone|capcom/bionicc.cpp|0|256|224|59.637405||bionicc|good|
 bioplayc|Bioplaything Cop (ver. 1.0.1823, checksum cd960fc9, prototype)|clone|gaelco/gaelco.cpp|0|320|240|57.420000||biomtoy|imperfect|Gaelco/Zeus
+biorhthm|Biorhythm|parent|skeleton/biorhythm.cpp|||||||preliminary|Bio Rhythm
 bioship|Bio-ship Paladin|parent|nmk/nmk16.cpp|0|256|224|56.205036|||good|American Sammy/UPL
 biplane|Biplane|parent|misc/fungames.cpp|0|455|262|60.053687|||preliminary|Fun Games
 biplane4|Biplane 4|parent|misc/fungames.cpp|0|455|262|60.053687|||preliminary|Fun Games
@@ -2327,6 +2328,7 @@ blktouch|Black Touch (Korea)|parent|dynax/dynax.cpp|0|512|240|60.000000|||good|Y
 blmbycar|Blomby Car (Version 1P0)|parent|gaelco/blmbycar.cpp|0|384|256|60.000000|||good|ABM & Gecas
 blmbycar_sprites|Blomby Car Sprites|device|gaelco/gaelco_wrally_sprites.cpp||||||||
 blmbycaru|Blomby Car (Version 1P0, not encrypted)|clone|gaelco/blmbycar.cpp|0|384|256|60.000000||blmbycar|good|ABM & Gecas
+blnctry|Balance Try (Japan, ver 1.00)|parent|seta/seta2.cpp|0|320|240|60.000000|||preliminary|Namco
 block|Block Block (World 911219 Joystick)|parent|capcom/mitchell.cpp|270|384|240|57.420000|||good|Capcom
 block2|Block 2 (S.P.A. Co. bootleg)|clone|taito/arkanoid.cpp|90|256|224|59.185606||arkanoid|good|S.P.A.
 blockade|Blockade|parent|sega/blockade.cpp|0|256|224|60.114504|||imperfect|Gremlin
@@ -2597,6 +2599,7 @@ br_l4|Black Rose (L-4)|parent|pinball/wpc_flip2.cpp|0|128|32|60.000000|||prelimi
 br_p17|Black Rose (SP-1)|clone|pinball/wpc_flip2.cpp|0|128|32|60.000000||br_l4|preliminary|Bally
 bradley|Bradley Trainer|parent|atari/bzone.cpp|0|||41.015625|||good|Atari
 brain|Brain|parent|sega/system1.cpp|0|512|224|60.096154|||good|Coreland/Sega
+brainbox2|Brain Box II (Set 114)|parent|bfm/bfcobra.cpp|0|512|256|50.000000|||imperfect|BFM
 brapboys|B.Rap Boys (World)|parent|kaneko/kaneko16.cpp|0|256|224|59.185400|||good|Kaneko
 brapboysp|B.Rap Boys Special (World, newer)|clone|kaneko/kaneko16.cpp|0|256|224|59.185400||brapboys|good|Kaneko
 brapboysp2|B.Rap Boys Special (World, older)|clone|kaneko/kaneko16.cpp|0|256|224|59.185400||brapboys|good|Kaneko
@@ -2708,6 +2711,7 @@ bt457|Brooktree Bt457 256 Color RAMDAC|device|devices/video/bt45x.cpp||||||||
 bt458|Brooktree Bt458 256 Color RAMDAC|device|devices/video/bt45x.cpp||||||||
 bt467|Brooktree Bt467 256 Color RAMDAC|device|devices/video/bt45x.cpp||||||||
 bt471|Brooktree Bt471 256 Color RAMDAC|device|devices/video/bt47x.cpp||||||||
+bt473|Brooktree Bt473 True-Color RAMDAC|device|devices/video/bt47x.cpp||||||||
 bt475|Brooktree Bt475 256 Color RAMDAC|device|devices/video/bt47x.cpp||||||||
 bt476|Brooktree Bt476 256 Color RAMDAC|device|devices/video/bt47x.cpp||||||||
 bt477|Brooktree Bt477 256 Color RAMDAC|device|devices/video/bt47x.cpp||||||||
@@ -3166,6 +3170,7 @@ cclimbr2a|Crazy Climber 2 (Japan, Harder)|clone|nichibutsu/armedf.cpp|0|288|224|
 cclimbroper|Crazy Climber (Spanish, Operamatic bootleg)|clone|nichibutsu/cclimber.cpp|0|256|224|60.000000||cclimber|good|Operamatic
 cclimbrrod|Crazy Climber (Spanish, Rodmar bootleg)|clone|nichibutsu/cclimber.cpp|0|256|224|60.000000||cclimber|good|Rodmar
 cclownz|Crazzy Clownz (Version 1.0)|parent|ice/lethalj.cpp|0|512|236|61.235714|||good|LAI Games
+ccly|Chong Chong Leyuan (V100CN)|clone|igs/igs_m027.cpp|0|512|240|60.000000||crzybugs|preliminary|IGS
 ccorsario|Corsarios (Cirsa slot machine, V6.0D)|parent|cirsa/neptunp2.cpp|||||||preliminary|Cirsa/Unidesa
 ccorsarioa|Corsarios (Cirsa slot machine, V5.10D, Catalonia)|clone|cirsa/neptunp2.cpp||||||ccorsario|preliminary|Cirsa/Unidesa
 ccpu|Cinematronics CPU|device|devices/cpu/ccpu/ccpu.cpp||||||||
@@ -3268,6 +3273,7 @@ cgidjp|Double Joker Poker (CGI)|parent|misc/norautp.cpp|0|464|248|60.000000|||go
 cgip23b|Credit Poker (ver.23b, 7 & 9 bonus)|clone|misc/norautp.cpp|0|464|248|60.000000||cgip30cs|good|CGI
 cgip30b|Credit Poker (ver.30b, 7 & 9 bonus)|clone|misc/norautp.cpp|0|464|248|60.000000||cgip30cs|good|CGI
 cgip30cs|Credit Poker (ver.30c, standard)|parent|misc/norautp.cpp|0|464|248|60.000000|||good|CGI
+cgip30e|Credit Poker (ver.30e, Extra Bonus)|parent|misc/norautp.cpp|0|464|248|60.000000|||good|CGI
 cgold|Caribbean Gold (3VXEC449, US)|parent|aristocrat/aristmk4.cpp|0|304|216|60.000000|||good|Ainsworth Nominees P.L.
 cgold2|Caribbean Gold II (4XF5182H04, US)|parent|aristocrat/aristmk4.cpp|0|304|216|60.000000|||good|Aristocrat
 cgold2a|Caribbean Gold II (3XF5182H04, US)|clone|aristocrat/aristmk4.cpp|0|304|216|60.000000||cgold2|good|Aristocrat
@@ -3382,9 +3388,9 @@ chkndraw|Chicken Draw (2131-04, U5-1)|parent|merit/merit.cpp|0|512|256|76.293945
 chkndrawa|Chicken Draw (2131-04, U5-0)|clone|merit/merit.cpp|0|512|256|76.293945||chkndraw|imperfect|Merit
 chkun|Chance Kun (Japan)|parent|konami/timeplt.cpp|90|256|224|60.000000|||imperfect|Peni
 chleague|Champion League (v220I, Poker)|parent|igs/igspoker.cpp|0|512|256|57.000000|||good|IGS
-chleagul|Champion League (v220I, Lattine)|clone|igs/igspoker.cpp|0|512|256|57.000000||chleague|good|IGS
-chleagxa|Champion League (v220I, dual program, set 1)|clone|igs/igspoker.cpp|0|512|256|57.000000||chleague|good|PlayMark
-chleagxb|Champion League (v220I, dual program, set 2)|clone|igs/igspoker.cpp|0|512|256|57.000000||chleague|good|PlayMark
+chleaguel|Champion League (v220I, Lattine)|clone|igs/igspoker.cpp|0|512|256|57.000000||chleague|good|IGS
+chleaguexa|Champion League (v220I, dual program, set 1)|clone|igs/igspoker.cpp|0|512|256|57.000000||chleague|good|Playmark
+chleaguexb|Champion League (v220I, dual program, set 2)|clone|igs/igspoker.cpp|0|512|256|57.000000||chleague|good|Playmark
 chmpnum|Champion Number (V0.74)|clone|misc/chsuper.cpp|0|384|240|57.000000||chsuper3|imperfect|
 chmpnuma|Champion Number (V0.67)|clone|misc/chsuper.cpp|0|384|240|57.000000||chsuper3|imperfect|
 chmppool|Champion Pool (v1.0)|parent|gaelco/gaelco2.cpp|0|384|240|59.100000|||preliminary|Nova Desitec
@@ -3455,6 +3461,8 @@ cjdh2|Chao Ji Da Heng 2 (V311CN)|parent|igs/igs_m036.cpp|0|512|256|60.000000|||p
 cjdh2a|Chao Ji Da Heng 2 (V311CNA)|clone|igs/igs_m036.cpp|0|512|256|60.000000||cjdh2|preliminary|IGS
 cjdh2b|Chao Ji Da Heng 2 (V311CNB)|clone|igs/igs_m036.cpp|0|512|256|60.000000||cjdh2|preliminary|IGS
 cjdh2c|Chao Ji Da Heng 2 (V215CN)|clone|igs/igs_m036.cpp|0|512|256|60.000000||cjdh2|preliminary|IGS
+cjdh2d|Chao Ji Da Heng 2 (V311CN, alternate GFX ROMs)|clone|igs/igs_m036.cpp|0|512|256|60.000000||cjdh2|preliminary|IGS
+cjdh6th|Chaoji Daheng 6th|parent|igs/igs_m027.cpp|0|512|240|60.000000|||preliminary|IGS
 cjdlz|Chaoji Da Lianzhuang (Version 1.1)|parent|misc/gms.cpp|0|512|256|58.000000|||preliminary|GMS
 cjdn|Chao Ji Dou Niu (V305CN)|parent|skeleton/vgame.cpp|0|512|256|60.000000|||preliminary|VGame
 cjffruit|Funny Fruit (Ver. 1.13)|parent|misc/blitz68k.cpp|0|512|248|60.000000|||preliminary|Cadillac Jack
@@ -3672,6 +3680,7 @@ coh1002v|Video System ZN-1|bios|sony/zn.cpp|0|640|480|60.000000||||Video System
 coh3002c|Capcom ZN-2|bios|sony/zn.cpp|0|640|480|60.000000||||Capcom
 coh3002t|Taito G NET (COH-3002T)|bios|sony/taitogn.cpp|0|640|480|60.000000||||Taito\GNET
 coin_hopper|Coin Hopper|device|devices/machine/ticket.cpp||||||||
+colision|Colision (bootleg of Head On)|clone|sega/vicdual.cpp|0|256|224|60.000000||headon|imperfect|Assa
 colmns97|Columns '97 (JET 961209 V1.000)|parent|sega/stv.cpp|0|352|224|59.764802|stvbios||imperfect|Sega\STV
 colony7|Colony 7 (set 1)|parent|midway/williams.cpp|270|292|240|60.096154|||good|Taito
 colony7a|Colony 7 (set 2)|clone|midway/williams.cpp|270|292|240|60.096154||colony7|good|Taito
@@ -3993,9 +4002,9 @@ crospuzl|Cross Puzzle|parent|misc/crospuzl.cpp|0|320|240|60.054442|||preliminary
 crossbld|Cross Blades! (Japan)|clone|irem/m92.cpp|0|320|240|60.000000||bmaster|good|Irem\M92
 crossbow|Crossbow (version 2.0)|parent|exidy/exidy440.cpp|0|320|240|60.000000|||good|Exidy
 crossmg2|Cross Magic Mark 2|parent|konami/konmedal68k.cpp|0|320|480|59.620000|||preliminary|Konami
-croupier|Croupier (Playmark Roulette v.20.05)|parent|playmark/sderby.cpp|0|320|240|60.000000|||preliminary|PlayMark
-croupiera|Croupier (Playmark Roulette v.09.04)|clone|playmark/sderby.cpp|0|320|240|60.000000||croupier|preliminary|PlayMark
-croupierb|Croupier II (Playmark Roulette v.03.09)|clone|playmark/sderby.cpp|0|320|240|60.000000||croupier|preliminary|PlayMark
+croupier|Croupier (Playmark Roulette v.20.05)|parent|playmark/sderby.cpp|0|320|240|60.000000|||preliminary|Playmark
+croupiera|Croupier (Playmark Roulette v.09.04)|clone|playmark/sderby.cpp|0|320|240|60.000000||croupier|preliminary|Playmark
+croupierb|Croupier II (Playmark Roulette v.03.09)|clone|playmark/sderby.cpp|0|320|240|60.000000||croupier|preliminary|Playmark
 crownpkr|Crown Poker (ver. 1.20)|parent|seta/simple_st0016.cpp|0|384|384|60.000000|||preliminary|
 crsauruss|Cranesaurus Single|parent|misc/compucranes.cpp|||||||preliminary|Recreativos Presas
 crsbingo|Poker Carnival|parent|subsino/subsino.cpp|0|512|224|60.000000|||good|Subsino
@@ -4033,7 +4042,8 @@ crusnexoa|Cruis'n Exotica (version 2.0)|clone|midway/midzeus.cpp|0|512|400|57.13
 crusnexoaa|Cruis'n Exotica (version 2.0, alternate ROM format)|clone|midway/midzeus.cpp|0|512|400|57.134789||crusnexo|preliminary|Midway
 crusnexob|Cruis'n Exotica (version 1.6)|clone|midway/midzeus.cpp|0|512|400|57.134789||crusnexo|preliminary|Midway
 crusnexoc|Cruis'n Exotica (version 1.3)|clone|midway/midzeus.cpp|0|512|400|57.134789||crusnexo|preliminary|Midway
-crusnexod|Cruis'n Exotica (version 1.0)|clone|midway/midzeus.cpp|0|512|400|57.134789||crusnexo|preliminary|Midway
+crusnexod|Cruis'n Exotica (version 1.0, build 8764)|clone|midway/midzeus.cpp|0|512|400|57.134789||crusnexo|preliminary|Midway
+crusnexoe|Cruis'n Exotica (version 1.0, build 8643)|clone|midway/midzeus.cpp|0|512|400|57.134789||crusnexo|preliminary|Midway
 crusnusa|Cruis'n USA (v4.5)|parent|midway/midvunit.cpp|0|512|400|57.928296|||good|Midway
 crusnusa11|Cruis'n USA (v1.1)|clone|midway/midvunit.cpp|0|512|400|57.928296||crusnusa|good|Midway
 crusnusa20|Cruis'n USA (v2.0)|clone|midway/midvunit.cpp|0|512|400|57.928296||crusnusa|good|Midway
@@ -4085,7 +4095,6 @@ crzybugs103jp|Crazy Bugs (V103JP)|clone|igs/igs_m027xa.cpp|0|512|240|60.000000||
 crzybugs200us|Crazy Bugs (V200US)|clone|igs/igs_m027xa.cpp|0|512|240|60.000000||crzybugs|imperfect|IGS
 crzybugs202us|Crazy Bugs (V202US)|clone|igs/igs_m027xa.cpp|0|512|240|60.000000||crzybugs|imperfect|IGS
 crzyddz|Crazy Dou Di Zhu|parent|sealy/sealy.cpp|0|512|256|60.000000|||preliminary|Sealy
-crzyddz2|Crazy Dou Di Zhu II|parent||||||||preliminary|Sealy
 crzytaxi|Crazy Taxi|parent|sega/naomi.cpp|0|640|480|61.702586|naomi||preliminary|Sega
 cs10_sps|Casino Strip X (Poker version, for Sony LD)|parent|misc/statriv2.cpp|0|320|240|59.992284|||preliminary|Status Games
 cs11_sps|Casino Strip XI (Poker version, for Sony LD, set 1)|parent|misc/statriv2.cpp|0|320|240|59.992284|||preliminary|Status Games
@@ -4486,6 +4495,8 @@ dblpointd|Double Point (Dong Bang Electron, bootleg?)|clone|misc/gumbo.cpp|0|320
 dbreed|Dragon Breed (World, M81 hardware)|parent|irem/m72.cpp|0|384|256|55.017606|||good|Irem\M72
 dbreedjm72|Dragon Breed (Japan, M72 hardware)|clone|irem/m72.cpp|0|384|256|55.017606||dbreed|good|Irem\M72
 dbreedm72|Dragon Breed (World, M72 hardware)|clone|irem/m72.cpp|0|384|256|55.017606||dbreed|good|Irem\M72
+dbsha|Da Bai Sha|parent|bordun/skylncr.cpp|0|512|256|60.000000|||preliminary|
+dbshahb|Da Bai Sha (H.B.)|parent|bmc/bmcpokr.cpp|0|480|240|58.935788|||preliminary|H.B.
 dbz|Dragon Ball Z (rev B)|parent|konami/dbz.cpp|0|384|256|55.000000|||imperfect|Banpresto
 dbz2|Dragon Ball Z 2 - Super Battle|parent|konami/dbz.cpp|0|384|256|55.000000|||imperfect|Banpresto
 dbz2bl|Dragon Ball Z 2 - Super Battle (bootleg)|clone|konami/dbz.cpp|0|384|256|55.000000||dbz2|preliminary|
@@ -4542,6 +4553,13 @@ ddcrewu|D. D. Crew (US, 4 Players) (FD1094 317-0186)|clone|sega/segas18.cpp|0|32
 ddcrewud|D. D. Crew (US, 4 Players) (bootleg of FD1094 317-0186 set)|clone|sega/segas18.cpp|0|320|224|57.230000||ddcrew|good|Sega\System18
 dddoor|Doraemon no Dokodemo Door|parent|sega/segas16b.cpp|270|320|224|60.054389|||preliminary|Sega\System16
 ddealer|Double Dealer|parent|nmk/ddealer.cpp|0|384|224|56.205036|||good|NMK
+ddellf96|Double Joker Poker Dellfern 1996|parent|misc/norautp.cpp|0|464|248|60.000000|||good|DellFern
+ddellf97|Dellfern V18 (77's, 99's & Suits, 1 Credit)|parent|misc/norautp.cpp|0|464|248|60.000000|||good|DellFern
+ddellf97a|Dellfern V18 (77's, 99's & Suits, 10 Credits)|clone|misc/norautp.cpp|0|464|248|60.000000||ddellf97|good|DellFern
+ddellf97b|Dellfern V18 (Joker Poker, raise bet, 2p/10p)|clone|misc/norautp.cpp|0|464|248|60.000000||ddellf97|good|DellFern
+ddellf97c|Dellfern V18 (£6 Jackpot Bank Poker)|clone|misc/norautp.cpp|0|464|248|60.000000||ddellf97|good|DellFern
+ddellf97d|Dellfern V18 (Joker Poker / Jack Plus)|clone|misc/norautp.cpp|0|464|248|60.000000||ddellf97|good|DellFern
+ddellf97e|Dellfern V18 (Amusement Poker)|clone|misc/norautp.cpp|0|464|248|60.000000||ddellf97|good|DellFern
 ddenlovj|Don Den Lover Vol. 1 - Shiro Kuro Tsukeyo! (Japan)|parent|dynax/ddenlovr.cpp|0|336|240|60.000000|||good|Dynax
 ddenlovr|Don Den Lover Vol. 1 (Hong Kong)|clone|dynax/ddenlovr.cpp|0|336|240|60.000000||ddenlovj|good|Dynax
 ddenlovrb|Don Den Lover Vol. 1 - Heukbaeg-euro Jeonghaja (Korea, bootleg)|clone|dynax/ddenlovr.cpp|0|336|240|60.000000||ddenlovj|good|
@@ -4818,7 +4836,8 @@ devstorsv|Devastators (ver. V)|clone|konami/mainevt.cpp|90|304|224|59.185606||de
 devstorsx|Devastators (ver. X)|clone|konami/mainevt.cpp|90|304|224|59.185606||devstors|preliminary|Konami
 devzone|Devil Zone|parent|universal/cosmic.cpp|270|256|192|58.639833|||imperfect|Universal
 devzone2|Devil Zone (easier)|clone|universal/cosmic.cpp|270|256|192|58.639833||devzone|imperfect|Universal
-df_djpkr|Double Joker Poker (45%-75% payout)|parent|misc/norautp.cpp|0|464|248|60.000000|||good|DellFern
+df_djpkr|Double Joker Poker / Jacks Plus (45%-75% payout)|clone|misc/norautp.cpp|0|464|248|60.000000||mainline|good|DellFern
+df_djpkra|Double Joker Poker / Jacks Plus (45%-75% payout, alt)|clone|misc/norautp.cpp|0|464|248|60.000000||mainline|good|DellFern
 dfeverg|Dancing Fever Gold (J 000821 V2.001)|parent|sega/stv.cpp|0|352|224|59.764802|stvbios||preliminary|Sega\STV
 dfeveron|Dangun Feveron (Japan, 98/09/17 VER.)|clone|atlus/cave.cpp|270|320|240|57.550645||feversos|good|Cave/Nihon System
 dfjail|The Destroyer From Jail (Korea)|parent|sega/segas16b.cpp|0|320|224|60.054389|||good|Philko/Sega\System16
@@ -5170,10 +5189,10 @@ dp8473|National Semiconductor DP8473 FDC|device|devices/machine/upd765.cpp||||||
 dp8490|National Semiconductor DP8490 EASI|device|devices/machine/ncr5380.cpp||||||||
 dpatrol|Desert Patrol|parent|misc/pse.cpp|0|455|262|60.053687|||preliminary|Project Support Engineering
 dpatrola|Desert Patrol (set 2)|clone|misc/pse.cpp|0|455|262|60.053687||dpatrol|preliminary|Project Support Engineering/Telegames
-dphl|Draw Poker HI-LO (M.Kramer)|parent|misc/norautp.cpp|0|464|248|60.000000|||imperfect|M.Kramer Manufacturing.
+dphl|Draw Poker HI-LO (M.Kramer)|parent|misc/norautp.cpp|0|464|248|60.000000|||good|M.Kramer Manufacturing.
 dphla|Joker Poker (Kramer, alt)|parent|misc/norautp.cpp|0|464|248|60.000000|||good|
-dphljp|Draw Poker HI-LO (Japanese)|parent|misc/norautp.cpp|0|464|248|60.000000|||imperfect|
-dphlunkb|Draw Poker HI-LO (alt GFX)|parent|misc/norautp.cpp|0|464|248|60.000000|||imperfect|SMS Manufacturing
+dphljp|Draw Poker HI-LO (Japanese)|parent|misc/norautp.cpp|0|464|248|60.000000|||good|
+dphlunkb|Unknown Draw Poker HI-LO|parent|misc/norautp.cpp|0|464|248|60.000000|||good|
 dplay|Double Play|parent|midw8080/mw8080bw.cpp|0|260|224|59.541985|||good|Midway
 dplay_audio|Midway Double Play Audio|device|midw8080/mw8080bw_a.cpp||||||||
 dpoker|Draw Poker (Bally, 03-20)|parent|midway/mcr.cpp|0|512|480|30.000000|||good|Bally
@@ -5306,7 +5325,7 @@ drmnv3ja|DrumMania V3 (F32:J:A:A:2006072600)|clone|konami/kpython2.cpp|0|640|224
 drmnva|DrumMania V (E02:A:A:A:2005050200)|parent|konami/kpython2.cpp|0|640|224|60.000000|kpython2||preliminary|Konami
 drmnvj|DrumMania V (E02:J:A:A:2005050200)|parent|konami/kpython2.cpp|0|640|224|60.000000|kpython2||preliminary|Konami
 drmred|Dream of the Red Chamber (10273811, NSW/ACT)|parent|aristocrat/aristmk6.cpp|0|640|480|60.000000|aristmk6||preliminary|Aristocrat
-drtomy|Dr. Tomy|parent|playmark/drtomy.cpp|0|320|240|60.000000|||good|PlayMark
+drtomy|Dr. Tomy|parent|playmark/drtomy.cpp|0|320|240|60.000000|||good|Playmark
 drtoppel|Dr. Toppel's Adventure (World)|parent|taito/tnzs.cpp|90|256|224|60.000000|||good|Kaneko/Taito
 drtoppelj|Dr. Toppel's Tankentai (Japan)|clone|taito/tnzs.cpp|90|256|224|60.000000||drtoppel|good|Kaneko/Taito
 drtoppelu|Dr. Toppel's Adventure (US)|clone|taito/tnzs.cpp|90|256|224|60.000000||drtoppel|good|Kaneko/Taito
@@ -5463,16 +5482,14 @@ dynwarjr|Tenchi wo Kurau (Japan Resale Ver.)|clone|capcom/cps1.cpp|0|384|224|59.
 dzigzag|Zig Zag (Dig Dug hardware)|clone|namco/galaga.cpp|90|288|224|60.606061||digdug|good|
 e05a03|Epson E05A03 Gate Array|device|devices/machine/e05a03.cpp||||||||
 e05a30|Epson E05A30 Gate Array|device|devices/machine/e05a30.cpp||||||||
-e116t|hyperstone E1-16T|device|||||||||
+e116|hyperstone E1-16|device|devices/cpu/e132xs/e132xs.cpp||||||||
+e116x|hyperstone E1-16X|device|devices/cpu/e132xs/e132xs.cpp||||||||
 e116xs|hyperstone E1-16XS|device|devices/cpu/e132xs/e132xs.cpp||||||||
 e116xsr|hyperstone E1-16XSR|device|devices/cpu/e132xs/e132xs.cpp||||||||
-e116xt|hyperstone E1-16XT|device|||||||||
-e132n|hyperstone E1-32N|device|||||||||
-e132t|hyperstone E1-32T|device|||||||||
-e132xn|hyperstone E1-32XN|device|||||||||
+e132|hyperstone E1-32|device|devices/cpu/e132xs/e132xs.cpp||||||||
+e132x|hyperstone E1-32X|device|devices/cpu/e132xs/e132xs.cpp||||||||
 e132xs|hyperstone E1-32XS|device|devices/cpu/e132xs/e132xs.cpp||||||||
 e132xsr|hyperstone E1-32XSR|device|devices/cpu/e132xs/e132xs.cpp||||||||
-e132xt|hyperstone E1-32XT|device|||||||||
 eagle|Eagle (set 1)|clone|galaxian/galaxian.cpp|90|768|224|60.606061||mooncrst|good|Centuri/Nichibutsu
 eagle2|Eagle (set 2)|clone|galaxian/galaxian.cpp|90|768|224|60.606061||mooncrst|good|Centuri/Nichibutsu
 eagle3|Eagle (set 3)|clone|galaxian/galaxian.cpp|90|768|224|60.606061||mooncrst|good|Centuri/Nichibutsu
@@ -6065,7 +6082,7 @@ elephfmb|Elephant Family (Italian, old)|clone|funworld/funworld.cpp|0|384|232|60
 elevator|Elevator Action (BA3, 4 PCB version, 1.1)|parent|taito/taitosj.cpp|0|256|224|59.185606|||good|Taito
 elevatora|Elevator Action (EA, 5 PCB version, 1.1)|clone|taito/taitosj.cpp|0|256|224|59.185606||elevator|good|Taito
 elevatorb|Elevator Action (bootleg)|clone|taito/taitosj.cpp|0|256|224|59.185606||elevator|good|
-elfin|Elfin|parent|misc/dgpix.cpp|0|320|240|60.000000|||imperfect|dgPIX Entertainment
+elfin|Elfin|parent|misc/dgpix.cpp|0|320|240|60.000000|||preliminary|dgPIX Entertainment
 elgrande|El Grande - 5 Card Draw (New)|parent|misc/calomega.cpp|0|256|248|60.000000|||good|Tuni Electro Service
 elim2|Eliminator (2 Players, set 1)|parent|sega/segag80v.cpp|180|||40.000000|||good|Gremlin
 elim2a|Eliminator (2 Players, set 2)|clone|sega/segag80v.cpp|180|||40.000000||elim2|good|Gremlin
@@ -7028,8 +7045,8 @@ excalibr|Excalibur (Gottlieb)|parent|pinball/gts80b.cpp|||||||preliminary|Gottli
 excalibrf|Excalibur (Gottlieb, French)|clone|pinball/gts80b.cpp||||||excalibr|preliminary|Gottlieb
 excalibrg|Excalibur (Gottlieb, German)|clone|pinball/gts80b.cpp||||||excalibr|preliminary|Gottlieb
 excellent_spr|Excellent 8-bit Sprite|device|excellent/excellent_spr.cpp||||||||
-excelsr|Excelsior (set 1)|parent|playmark/playmark.cpp|0|320|240|58.000000|||good|PlayMark
-excelsra|Excelsior (set 2)|clone|playmark/playmark.cpp|0|320|240|58.000000||excelsr|good|PlayMark
+excelsr|Excelsior (set 1)|parent|playmark/playmark.cpp|0|320|240|58.000000|||good|Playmark
+excelsra|Excelsior (set 2)|clone|playmark/playmark.cpp|0|320|240|58.000000||excelsr|good|Playmark
 excitbj|Exciting Black Jack|parent|wing/lucky74.cpp|0|512|232|60.000000|||preliminary|Sega
 excitebk|Vs. Excitebike (set EB4-3 E)|parent|nintendo/vsnes.cpp|0|256|240|60.098476|||good|Nintendo
 excitebkj|Vs. Excitebike (set EB4-4 A)|clone|nintendo/vsnes.cpp|0|256|240|60.098476||excitebk|good|Nintendo
@@ -7106,7 +7123,7 @@ f1gp|F-1 Grand Prix (set 1)|parent|vsystem/f1gp.cpp|90|320|240|60.000000|||good|
 f1gp2|F-1 Grand Prix Part II|parent|vsystem/f1gp.cpp|90|320|224|60.000000|||good|Video System
 f1gpa|F-1 Grand Prix (set 2)|clone|vsystem/f1gp.cpp|90|320|240|60.000000||f1gp|good|Video System
 f1gpb|F-1 Grand Prix (set 3)|clone|vsystem/f1gp.cpp|90|320|240|60.000000||f1gp|preliminary|Video System
-f1gpbl|F-1 Grand Prix (Playmark bootleg)|clone|vsystem/f1gp.cpp|90|320|240|60.000000||f1gp|preliminary|PlayMark
+f1gpbl|F-1 Grand Prix (Playmark bootleg)|clone|vsystem/f1gp.cpp|90|320|240|60.000000||f1gp|preliminary|Playmark
 f1gpp|F1 Grand Prix (Nuova Bell Games)|parent|pinball/by35.cpp|||||||preliminary|Nuova Bell Games
 f1gpstar|Grand Prix Star (ver 4.0)|parent|jaleco/cischeat.cpp|0|256|224|60.000000|||imperfect|Jaleco
 f1gpstar2|Grand Prix Star (ver 2.0)|clone|jaleco/cischeat.cpp|0|256|224|60.000000||f1gpstar|imperfect|Jaleco
@@ -7342,7 +7359,7 @@ fcockt_8a|Fruit Cocktail (bootleg, 060111, LOTO COCKTAIL V01-0001)|clone|misc/mu
 fcockt_8b|Fruit Cocktail (bootleg, 060111, LOTTOGAME (I))|clone|misc/multfish_boot.cpp|0|640|480|60.000000||fcockt_8|good|
 fcockt_9|Fruit Cocktail (070305 Russia)|clone|misc/multfish.cpp|0|640|480|60.000000||fcockt_8|good|Igrosoft
 fcombat|Field Combat|parent|jaleco/fcombat.cpp|90|320|224|61.419019|||good|Jaleco
-fcrash|Final Crash (bootleg of Final Fight)|clone|capcom/fcrash.cpp|0|384|224|60.000000||ffight|imperfect|PlayMark
+fcrash|Final Crash (bootleg of Final Fight)|clone|capcom/fcrash.cpp|0|384|224|60.000000||ffight|imperfect|Playmark
 fd1089a|Hitachi FD1089A Encrypted CPU|device|sega/fd1089.cpp||||||||
 fd1089b|Hitachi FD1089B Encrypted CPU|device|sega/fd1089.cpp||||||||
 fd1094|Hitachi FD1094 Encrypted CPU|device|sega/fd1094.cpp||||||||
@@ -7370,6 +7387,7 @@ fe2010_pit|Faraday FE2010 PIT|device|devices/machine/pit8253.cpp||||||||
 fearless|Fearless Pinocchio (V101US)|parent|igs/igs_fear.cpp|0|640|480|60.000000|||imperfect|American Alpha/IGS
 fengyunh|Fengyun Hui|parent|bmc/bmcpokr.cpp|0|480|240|58.935788|||good|BMC
 fenix|Fenix (Orio bootleg of Phoenix)|clone|phoenix/phoenix.cpp|90|256|208|61.035156||phoenix|preliminary|Orio
+fenixexpl|Fenix (Explomatic, Spanish bootleg of Phoenix)|clone|phoenix/phoenix.cpp|90|256|208|61.035156||phoenix|good|Explomatic
 fenixn|Fenix (Niemer bootleg of Phoenix)|clone|phoenix/phoenix.cpp|90|256|208|61.035156||phoenix|good|Niemer
 fever13|Fever 13 (Japan, v1.3)|parent|excellent/lastbank.cpp|0|320|224|60.000000|||good|Excellent System
 feverch|Fever Chance (W-6, Japan, set 1)|parent|igs/goldstar.cpp|0|512|224|60.000000|||preliminary|Wing
@@ -7571,6 +7589,7 @@ fixeightut|FixEight (USA, Taito license)|clone|toaplan/fixeight.cpp|270|320|240|
 fixfreq|Fixed-Frequency Monochrome Monitor|device|devices/video/fixfreq.cpp||||||||
 fjbuster|Fujiyama Buster (Japan)|clone|kaneko/kaneko16.cpp|0|256|224|59.185400||shogwarr|good|Kaneko
 fjholden|FJ Holden|parent|pinball/hankin.cpp|||||||preliminary|Hankin
+fkddz2|Fengkuang Dou Dizhu II|parent|misc/menghong.cpp|0|320|240|60.054442|||preliminary|Sealy
 fl7_2000|Flaming 7 (Custom Hardware, Main, 2000 Bonus)|clone|igs/goldstar.cpp|0|512|224|60.000000||fl7_50|preliminary|Cyberdyne Systems
 fl7_2k16|Flaming 7 (Custom Hardware, Egyptian Gold, 2000 Bonus)|clone|igs/goldstar.cpp|0|512|224|60.000000||fl7_50|preliminary|Cyberdyne Systems
 fl7_3121|Flaming 7 (W4 Hardware, Red, White & Blue 7's + Hollywood Nights)|parent|igs/goldstar.cpp|0|512|224|60.000000|||good|Cyberdyne Systems
@@ -8323,7 +8342,7 @@ gbmoney|The Good, The Bad & The Money (0351016, US)|parent|aristocrat/aristmk6.c
 gbusters|Gang Busters (set 1)|parent|konami/thunderx.cpp|90|320|224|59.170000|||good|Konami
 gbustersa|Gang Busters (set 2)|clone|konami/thunderx.cpp|90|320|224|59.170000||gbusters|good|Konami
 gcastle|Golden Castle (prototype?)|clone|taito/gladiatr.cpp|0|256|224|60.000000||gladiatr|good|Allumer/Taito
-gchgchmp|Gachaga Champ (GE877 VER. JAB)|parent|konami/ksys573.cpp|0|640|480|60.000000|sys573||imperfect|Konami
+gchgchmp|Gacha Gachamp (GE877 VER. JAB)|parent|konami/ksys573.cpp|0|640|480|60.000000|sys573||imperfect|Konami
 gcpinbal|Grand Cross (v1.02F)|parent|excellent/gcpinbal.cpp|270|320|224|60.000000|||imperfect|Excellent System
 gdarius|G-Darius (Ver 2.02O)|clone|sony/zn.cpp|0|640|480|60.000000|coh1000t|gdarius2|imperfect|Taito
 gdarius2|G-Darius Ver.2 (Ver 2.03J)|parent|sony/zn.cpp|0|640|480|60.000000|coh1000t||imperfect|Taito
@@ -8836,7 +8855,7 @@ grdnstrmv|Guardian Storm (vertical)|clone|nmk/nmk16.cpp|270|256|224|57.000000||g
 greatgun|Great Guns|parent|stern/mazerbla.cpp|0|256|224|60.000000|||imperfect|Stern Electronics
 greatgur|Great Gurianos (bootleg?)|clone|taito/gladiatr.cpp|0|256|224|60.000000||gladiatr|good|Allumer/Taito
 greenber|Green Beret (Irem)|parent|irem/m10.cpp|270|256|224|60.176065|||preliminary|Irem
-gregular|Golden Regular (version 388/2000)|clone|igs/goldstar.cpp|0|512|224|60.000000||goldstar|preliminary|PlayMark
+gregular|Golden Regular (version 388/2000)|clone|igs/goldstar.cpp|0|512|224|60.000000||goldstar|preliminary|Playmark
 grescue|Galaxy Rescue|clone|midw8080/8080bw.cpp|270|260|224|59.541985||lrescue|imperfect|Taito/Universal
 grgar_l1|Gorgar (L-1)|parent|pinball/s6.cpp|||||||preliminary|Williams
 grgar_t1|Gorgar (T-1)|clone|pinball/s6.cpp||||||grgar_l1|preliminary|Williams
@@ -8972,8 +8991,9 @@ gticlub2ea|Driving Party: Racing in Italy (ver EAA)|clone|konami/viper.cpp|0|102
 gticluba|GTI Club: Rally Cote D'Azur (ver AAA)|clone|konami/gticlub.cpp|0|512|384|60.000000||gticlub|imperfect|Konami
 gticlubj|GTI Club: Rally Cote D'Azur (ver JAA)|clone|konami/gticlub.cpp|0|512|384|60.000000||gticlub|imperfect|Konami
 gticlubu|GTI Club: Rally Cote D'Azur (ver UAA)|clone|konami/gticlub.cpp|0|512|384|60.000000||gticlub|imperfect|Konami
-gtipoker|GTI Poker|parent|misc/norautp.cpp|0|464|248|60.000000|||preliminary|GTI
-gtipokra|GTI Poker? (SMS hardware)|parent|misc/norautp.cpp|0|464|248|60.000000|||preliminary|GTI
+gtipoker|GTI Double or Nothing Draw Poker|parent|misc/norautp.cpp|0|464|248|60.000000|||good|Game Technology
+gtipokra|GTI Poker (SMS hardware)|parent|misc/norautp.cpp|0|464|248|60.000000|||preliminary|Game Technology
+gtipokrb|GTI Double or Nothing Draw Poker (Cleco)|clone|misc/norautp.cpp|0|464|248|60.000000||gtipoker|good|Game Technology
 gtmr|1000 Miglia: Great 1000 Miles Rally (Taiwan 94/07/18)|parent|kaneko/kaneko16.cpp|0|320|240|60.000000|||good|Kaneko
 gtmr2|Mille Miglia 2: Great 1000 Miles Rally (95/05/24)|parent|kaneko/kaneko16.cpp|0|320|240|60.000000|||good|Kaneko
 gtmr2a|Mille Miglia 2: Great 1000 Miles Rally (95/04/04)|clone|kaneko/kaneko16.cpp|0|320|240|60.000000||gtmr2|good|Kaneko
@@ -9633,7 +9653,7 @@ hh|Haunted House (Rev. 2)|parent|pinball/gts80.cpp|||||||preliminary|Gottlieb
 hh_1|Haunted House (Rev. 1)|clone|pinball/gts80.cpp||||||hh|preliminary|Gottlieb
 hharry|Hammerin' Harry (World, M81 hardware)|parent|irem/m72.cpp|0|384|256|55.017606|||good|Irem\M72
 hharryb|Hammerin' Harry (World, M84 hardware bootleg)|clone|irem/m72.cpp|0|384|256|55.017606||hharry|good|Irem\M72
-hharryb2|Hammerin' Harry (Playmark bootleg)|clone|irem/m72.cpp|0|384|256|55.017606||hharry|preliminary|Irem\M72/PlayMark
+hharryb2|Hammerin' Harry (Playmark bootleg)|clone|irem/m72.cpp|0|384|256|55.017606||hharry|preliminary|Irem\M72/Playmark
 hharryu|Hammerin' Harry (US, M84 hardware)|clone|irem/m72.cpp|0|384|256|55.017606||hharry|good|Irem\M72
 hhhippos|Hungry Hungry Hippos (redemption game)|parent|ice/ice_hhhippos.cpp|||||||preliminary|ICE/Innovative Concepts in Entertainment
 hhotel|Haunted Hotel|parent|pinball/ltd.cpp|||||||preliminary|LTD
@@ -9661,6 +9681,7 @@ hiimpactp|High Impact Football (prototype, revision0 proto 8.6 12/09/90)|clone|m
 hikaru|Hikaru BIOS|bios|sega/hikaru.cpp|0|640|480|60.000000||||Sega
 hikcheck|Hikaru Check ROM Board|parent|sega/hikaru.cpp|0|640|480|60.000000|hikaru||preliminary|Sega
 hilice|Hi Lice (V102FA)|parent|skeleton/vgame.cpp|0|512|256|60.000000|||preliminary|VGame
+hilokimb|Kimble Double HI-LO (Z80 version, unencrypted)|parent|misc/norautp.cpp|0|464|248|60.000000|||preliminary|Kimble Ireland
 himesiki|Himeshikibu (Japan)|parent|nasco/himesiki.cpp|90|256|192|60.000000|||good|Hi-Soft
 hipai|Hi Pai Paradise|parent|nintendo/aleck64.cpp|0|3093|525|59.959432|aleck64||imperfect|Aruze/Seta
 hipai2|Hi Pai Paradise 2|parent|nintendo/aleck64.cpp|0|3093|525|59.959432|aleck64||imperfect|Aruze/Paon/Seta
@@ -9691,6 +9712,7 @@ hitpoker|Hit Poker (Bulgaria)|parent|misc/hitpoker.cpp|0|648|240|60.000000|||pre
 hjingi|Hana Jingi (Japan set 1)|parent|dynax/dynax.cpp|180|508|240|60.000000|||good|Dynax
 hjingia|Hana Jingi (Japan set 2)|clone|dynax/dynax.cpp|180|508|240|60.000000||hjingi|good|Dynax
 hkagerou|Hana Kagerou (Japan)|parent|dynax/ddenlovr.cpp|0|336|240|60.000000|||good|Dynax/Nakanihon
+hkuranai|Hello Kitty Koi no Shugoshin Uranai|parent|taito/dinoking.cpp|0|256|224|60.000000|||preliminary|Taito
 hldspin1|Hold & Spin I (Version 2.7T, set 1)|parent|misc/sfbonus.cpp|0|512|288|60.000000|||good|Amcoe
 hldspin1dt|Hold & Spin I (Version 2.7T, set 2)|clone|misc/sfbonus.cpp|0|512|288|60.000000||hldspin1|good|Amcoe
 hldspin1o|Hold & Spin I (Version 2.5T)|clone|misc/sfbonus.cpp|0|512|288|60.000000||hldspin1|good|Amcoe
@@ -9746,6 +9768,7 @@ homura|Homura (v2.04J)|parent|taito/taitotx.cpp|||||||preliminary|SKonec Enterta
 honeybee|Honey-Bee (v3.0)|parent|skeleton/cle68k.cpp|0|512|256|60.000000|||preliminary|LSE
 honeydol|Honey Doll|parent|kaneko/snowbros.cpp|0|256|224|57.500000|||good|Barko
 honeypot|Honey Pot (03J00241, NSW/ACT)|parent|acorn/aristmk5.cpp|0|735|292|50.080128|aristmk5||preliminary|Aristocrat
+hongmayi|Hong Mayi|parent|bordun/skylncr.cpp|0|512|256|60.000000|||preliminary|
 honktonk|Honky Tonk (BHG1455, US)|parent|acorn/aristmk5.cpp|0|735|292|50.080128|aristmk5||imperfect|Aristocrat
 honooinv|Honoo no Invader (Japan, main ver. 1.35, video ver. 1.35)|parent|taito/sbmjb.cpp|0|320|224|60.000000|||preliminary|Taito
 hook|Hook (World)|parent|irem/m92.cpp|0|320|240|60.000000|||good|Irem\M92
@@ -9806,9 +9829,9 @@ hotgmkmp|Taisen Hot Gimmick Mix Party|parent|taito/taitotx.cpp|||||||preliminary
 hothand|Hot Hand|parent|pinball/st_mp100.cpp|||||||preliminary|Stern
 hotmemry|Hot Memory (V1.2, Germany, 12/28/94)|clone|itech/itech32.cpp|0|384|240|60.106990||pairs|good|ITech/Tuning
 hotmemry11|Hot Memory (V1.1, Germany, 11/30/94)|clone|itech/itech32.cpp|0|384|240|60.106990||pairs|good|ITech/Tuning
-hotmind|Hot Mind (Hard Times hardware)|parent|playmark/playmark.cpp|0|320|224|58.000000|||good|PlayMark
-hotminda|Hot Mind (adjustable prize)|clone|playmark/powerbal.cpp|0|320|240|61.000000||hotmind|good|PlayMark
-hotmindff|Hot Mind (Fit of Fighting hardware)|clone|nix/fitfight.cpp|0|296|224|60.000000||hotmind|preliminary|PlayMark
+hotmind|Hot Mind (Hard Times hardware)|parent|playmark/playmark.cpp|0|320|224|58.000000|||good|Playmark
+hotminda|Hot Mind (adjustable prize)|clone|playmark/powerbal.cpp|0|320|240|61.000000||hotmind|good|Playmark
+hotmindff|Hot Mind (Fit of Fighting hardware)|clone|nix/fitfight.cpp|0|296|224|60.000000||hotmind|preliminary|Playmark
 hotnight|Hot Night|clone|kaneko/expro02.cpp|90|256|224|59.695697||newfant|good|Bulldog Amusements
 hotpinbl|Hot Pinball|parent|comad/galspnbl.cpp|90|512|224|60.000000|||good|Comad
 hotrod|Hot Rod (World, 3 Players, Turbo set 1, Floppy Based)|parent|sega/segas24.cpp|0|496|384|57.524160|||good|Sega
@@ -9851,13 +9874,14 @@ hpblp|HP Basic Language Coprocessor|device|devices/bus/isa/hpblp.cpp||||||||
 hpc46003|HPC46003|device|devices/cpu/hpc/hpc.cpp||||||||
 hpc46104|HPC46104|device|devices/cpu/hpc/hpc.cpp||||||||
 hpierrot|Happy Pierrot|parent|nmk/nmkmedal.cpp|||||||preliminary|NMK/NTC
+hplanet|Happy Planet|parent|namco/sg_vga.cpp|0|320|224|60.000000|||preliminary|Namco
 hpolym84|Hyper Olympic '84|clone|konami/hyperspt.cpp|0|256|224|60.000000||hyperspt|good|Konami
 hppyvideo|Happy Video|parent|skeleton/happyvideo.cpp|||||||preliminary|Leyaoyao Happy Kids
 hpuncher|Hard Puncher (Japan)|clone|konami/twin16.cpp|0|320|224|60.606061||fround|good|Konami
 hpyagu98|Hanguk Pro Yagu 98|parent|sega/model2.cpp|0|496|384|57.524160|||preliminary|Deniam
 hrclass|Home Run Classic (v1.21 12-feb-1997)|parent|ces/cesclass.cpp|0|128|64|60.000000|||preliminary|Creative Electronics & Software
-hrdtimes|Hard Times (set 1)|parent|playmark/playmark.cpp|0|320|224|58.000000|||good|PlayMark
-hrdtimesa|Hard Times (set 2)|clone|playmark/playmark.cpp|0|320|224|58.000000||hrdtimes|good|PlayMark
+hrdtimes|Hard Times (set 1)|parent|playmark/playmark.cpp|0|320|224|58.000000|||good|Playmark
+hrdtimesa|Hard Times (set 2)|clone|playmark/playmark.cpp|0|320|224|58.000000||hrdtimes|good|Playmark
 hrdvd_atactrl|High Rate DVD ATA controller device|device|nichibutsu/hrdvd.cpp||||||||
 hrtantny|Heart of Antony (0252526, US)|clone|aristocrat/aristmk6.cpp|0|640|480|60.000000|aristmk6|antcleo|preliminary|Aristocrat
 hrtthrob|Heart Throb (01J02866, Venezuela)|clone|acorn/aristmk5.cpp|0|735|292|50.080128|aristmk5|swhr2|preliminary|Aristocrat
@@ -9889,7 +9913,7 @@ htherou|Hat Trick Hero (US)|clone|taito/taito_f2.cpp|0|320|224|60.000000||footch
 httip_l1|Hot Tip (L-1)|parent|pinball/s3.cpp|||||||preliminary|Williams
 huahuas2|Huahua Shijie II (v100FI, set 1)|parent|igs/spoker.cpp|0|512|240|60.000000|||preliminary|IGS
 huahuas2a|Huahua Shijie II (v100FI, set 2)|clone|igs/spoker.cpp|0|512|240|60.000000||huahuas2|preliminary|IGS
-huahuas5|Huahua Shijie 5 (V107CN)|parent|igs/igs_m027_033vid.cpp|0|512|256|60.000000|||preliminary|IGS
+huahuas5|Huahua Shijie 5 / Feixing Shijie (V107CN)|parent|igs/igs_m027_033vid.cpp|0|512|256|60.000000|||preliminary|IGS
 huc6202|Hudson HuC6202 VPC|device|devices/video/huc6202.cpp||||||||
 huc6260|Hudson HuC6260 VCE|device|devices/video/huc6260.cpp||||||||
 huc6270|Hudson HuC6270 VDC|device|devices/video/huc6270.cpp||||||||
@@ -10095,7 +10119,8 @@ icecoldice|Ice Cold Beer (ICE)|parent|misc/tomsadvs.cpp|||||||preliminary|ICE
 icefever|Ice Fever|parent|pinball/gts80a.cpp|||||||preliminary|Gottlieb
 icemania|Ice Mania|parent|pinball/jvh.cpp|||||||preliminary|Jac Van Ham/Royal
 icescape|Icescape (V104FA)|parent|igs/igs_fear.cpp|0|640|480|60.000000|||preliminary|IGS
-ichiban|Ichi Ban Jyan|parent|dynax/royalmah.cpp|0|256|240|60.568600|||preliminary|Excel
+ichiban|Ichi Ban Jyan (Ver 3.05)|parent|dynax/royalmah.cpp|0|256|240|60.568600|||preliminary|Excel
+ichiban235|Ichi Ban Jyan (Ver 2.35)|clone|dynax/royalmah.cpp|0|256|240|60.568600||ichiban|preliminary|Excel
 ichir|Puzzle & Action: Ichidant-R (World)|parent|sega/segac2.cpp|0|256|224|59.922743|||good|Sega
 ichirbl|Puzzle & Action: Ichidant-R (World) (bootleg)|clone|sega/segac2.cpp|0|256|224|59.922743||ichir|good|
 ichirj|Puzzle & Action: Ichidant-R (Japan)|clone|sega/segac2.cpp|0|256|224|59.922743||ichir|good|Sega
@@ -11926,6 +11951,7 @@ jangtaku|Jang Taku (V 1.3)|parent|dynax/royalmah.cpp|0|256|240|60.000000|||good|
 janjans1|Lovely Pop Mahjong JangJang Shimasho (Japan)|parent|seta/ssv.cpp|0|336|240|60.186720|||imperfect|Visco
 janjans2|Lovely Pop Mahjong JangJang Shimasho 2 (Japan)|parent|seta/ssv.cpp|0|336|240|60.186720|||imperfect|Visco
 jankenmn|Janken Man Kattara Ageru|parent|sunwise/jankenmn.cpp|||||||good|Sunwise
+jankmg2|Janken Man Ganso 2|parent|sunwise/jankmg2.cpp|||||||preliminary|Sunwise
 janoh|Jan Oh (set 1)|parent|dynax/royalmah.cpp|0|256|240|60.000000|||preliminary|Toaplan
 janoha|Jan Oh (set 2)|clone|dynax/royalmah.cpp|0|256|240|60.000000||janoh|preliminary|Toaplan
 janohb|Jan Oh (set 3)|clone|dynax/royalmah.cpp|0|256|240|60.000000||janoh|preliminary|Toaplan
@@ -12002,6 +12028,7 @@ jinhulu2100gi|Jin Hu Lu II (v100GI)|clone|igs/spoker.cpp|0|512|240|60.000000||ji
 jinhulu2101is|Jin Hu Lu II (v101IS)|clone|igs/spoker.cpp|0|512|240|60.000000||jinhulu2|preliminary|IGS
 jinhulu2120gi|Jin Hu Lu II (v120GI)|clone|igs/spoker.cpp|0|512|240|60.000000||jinhulu2|preliminary|IGS
 jinpaish|Jinpai Suoha - Show Hand (Chinese version 2004-09-22)|parent|misc/gms.cpp|0|512|256|58.000000|||preliminary|GMS
+jinsanse|Jin Sanse|parent|sealy/sealy_8031.cpp|0|512|256|60.000000|||preliminary|Sealy
 jitsupro|Jitsuryoku!! Pro Yakyuu (Japan)|parent|jaleco/megasys1.cpp|0|256|224|56.191350|||good|Jaleco
 jituroku|Jitsuroku Maru-chi Mahjong (Japan)|parent|nichibutsu/nbmj9195.cpp|0|640|240|60.000000|||good|Windom
 jjack|Jumping Jack|parent|universal/docastle.cpp|270|240|192|59.659091|||good|Universal
@@ -12142,6 +12169,8 @@ jparkjc|Jurassic Park (Japan, Rev A, Conversion)|clone|sega/segas32.cpp|0|416|22
 jparkmb|Jurassic Park (bootleg of Mega Drive version)|parent|sega/megadriv_acbl.cpp|0|256|224|59.922743|||good|Sega
 jpcoin|Joker Poker (Coinmaster set 1)|parent|misc/coinmstr.cpp|0|368|256|60.000000|||good|Coinmaster
 jpcoin2|Joker Poker (Coinmaster, Amusement Only)|parent|misc/coinmstr.cpp|0|368|256|60.000000|||good|Coinmaster
+jpddz|Jipin Dou Dizhu (set 1)|parent|misc/menghong.cpp|0|320|240|60.054442|||preliminary|Sealy
+jpddza|Jipin Dou Dizhu (set 2)|clone|misc/menghong.cpp|0|320|240|60.054442||jpddz|preliminary|Sealy
 jpinball|Pin Ball|parent|pinball/joctronic.cpp|||||||preliminary|Joctronic
 jpjcoin|Jackpot Joker Poker (Version 88V 01)|parent|misc/coinmstr.cpp|0|368|256|60.000000|||good|
 jplstw20|The Lost World: Jurassic Park (pinball, CPU 2.00, display A2.01)|clone|pinball/whitestar.cpp|0|128|32|60.000000||jplstw22|preliminary|Sega
@@ -12163,7 +12192,7 @@ jst_l2|Joust (L-2)|parent|pinball/s7.cpp|||||||preliminary|Williams
 jt104|JT 104 / NinjaKun Ashura no Shou|clone|upl/ninjakd2.cpp|0|256|192|59.610000||ninjakd2|good|United Amusements/UPL
 jubileep|Double-Up Poker (Jubilee)|parent|misc/jubilee.cpp|0|256|256|60.000000|||preliminary|Jubilee
 juju|JuJu Densetsu (Japan)|clone|seibu/toki.cpp|0|256|224|59.630292||toki|good|TAD
-jujub|JuJu Densetsu (Playmark bootleg)|clone|seibu/toki.cpp|0|256|224|60.000000||toki|good|PlayMark
+jujub|JuJu Densetsu (Playmark bootleg)|clone|seibu/toki.cpp|0|256|224|60.000000||toki|good|Playmark
 jujuba|JuJu Densetsu (Japan, bootleg)|clone|seibu/toki.cpp|180|256|224|59.630292||toki|imperfect|
 jumanji|Jumanji (V502)|parent|misc/39in1.cpp|0|296|480|60.000000|||preliminary|I.A.M.
 jumanjia|Jumanji (V113)|clone|misc/39in1.cpp|0|296|480|60.000000||jumanji|preliminary|I.A.M.
@@ -12225,6 +12254,7 @@ jy_03|Junk Yard (0.3)|clone|pinball/wpc_95.cpp|0|512|128|60.000000||jy_12|prelim
 jy_11|Junk Yard (1.1)|clone|pinball/wpc_95.cpp|0|512|128|60.000000||jy_12|preliminary|Williams
 jy_12|Junk Yard (1.2)|parent|pinball/wpc_95.cpp|0|512|128|60.000000|||preliminary|Williams
 jyangoku|Jyangokushi: Haoh no Saihai (Japan 990527)|parent|capcom/cps2.cpp|0|384|224|59.637405|||good|Capcom\CPS2
+jzst|Jue Zhan Shanghai Tan|clone|misc/menghong.cpp|0|320|240|60.054442||fkddz2|preliminary|Sealy
 jzth|Juezhan Tianhuang|parent|sega/puckpkmn.cpp|0|256|224|59.922743|||imperfect|
 k001005|K001005 Polygon Renderer|device|konami/k001005.cpp||||||||
 k001006|K001006 Texel Unit|device|konami/k001006.cpp||||||||
@@ -12286,6 +12316,7 @@ kagekiu|Kageki (US)|clone|taito/tnzs.cpp|90|256|224|60.000000||kageki|good|Kanek
 kaguya|Mahjong Kaguyahime (Japan 880521)|parent|nichibutsu/nbmj8688.cpp|0|512|224|60.000000|||good|Miki Syouji
 kaguya2|Mahjong Kaguyahime Sono2 (Japan 890829)|parent|nichibutsu/nbmj8688.cpp|0|512|224|60.000000|||good|Miki Syouji
 kaguya2f|Mahjong Kaguyahime Sono2 Fukkokuban (Japan 010808)|clone|nichibutsu/nbmj8688.cpp|0|512|224|60.000000||kaguya2|good|Miki Syouji
+kaimenhu|Kaimen Hu|clone|bmc/koftball.cpp|0|512|232|60.000000||jxzh|preliminary|BMC
 kaiserkn|Kaiser Knuckle (Ver 2.1O 1994/07/29)|parent|taito/taito_f3.cpp|0|320|224|58.943844|||imperfect|Taito\F3
 kaiserknj|Kaiser Knuckle (Ver 2.1J 1994/07/29)|clone|taito/taito_f3.cpp|0|320|224|58.943844||kaiserkn|imperfect|Taito\F3
 kaitei|Kaitei Takara Sagashi|parent|namco/warpwarp.cpp|90|272|224|60.606061|||good|K.K. Tokki
@@ -12337,6 +12368,7 @@ kartduel|Kart Duel (World, KTD2/VER.A)|parent|namco/namcos12.cpp|0|640|480|60.00
 kartduelja|Kart Duel (Japan, KTD1/VER.A)|clone|namco/namcos12.cpp|0|640|480|60.000000||kartduel|imperfect|Gaps/Namco\System12
 kas89|Kasino '89|parent|misc/kas89.cpp|90|543|465|59.922749|||imperfect|SFC
 katochan|Nihonzenkoku-katochan-no-kurukuru-ressya-de-Pe! (Ver.1.00, 2004/10/24)|parent|capcom/alien.cpp|0|480|234|62.776215|||preliminary|Capcom
+katori|Katori Attack (Japan, ver 1.03)|parent|misc/amuzy.cpp|0|320|224|59.620000|||preliminary|Amuzy
 kattobas|Kattobase Power Pro Kun|parent|konami/konmedal68k.cpp|0|360|224|59.620000|||imperfect|Konami
 kazan|Ninja Kazan (World)|parent|jaleco/megasys1.cpp|0|256|224|56.191350|||good|Jaleco
 kb_3270pc|IBM 3270PC Keyboard|device|devices/bus/pc_kbd/pcat84.cpp||||||||
@@ -12457,6 +12489,7 @@ kgbird|K.G. Bird (3XF5264H04, US)|parent|aristocrat/aristmk4.cpp|0|304|216|60.00
 kgbirda5|K.G. Bird (0200024V, NSW/ACT)|parent|acorn/aristmk5.cpp|0|735|292|50.080128|aristmk5||imperfect|Aristocrat
 kgbirdnz|K.G. Bird (4VXFC5341, New Zealand, 5c)|clone|aristocrat/aristmk4.cpp|0|304|216|60.000000||kgbird|good|Aristocrat
 kgbirdnza|K.G. Bird (4VXFC5341, New Zealand, 10c)|clone|aristocrat/aristmk4.cpp|0|304|216|60.000000||kgbird|good|Aristocrat
+kghmytda|Keroro Gunsou - Hacha Mecha Yakyu Taikai de Arimasu!!|parent|skeleton/banpresto_tomy_h8s.cpp|0|640|480|60.000000|||preliminary|Banpresto
 kick|Kick (upright)|parent|midway/mcr.cpp|90|512|480|30.000000|||good|Midway
 kick4csh|Kick '4' Cash (Export)|parent|sega/naomi.cpp|0|640|480|61.702586|naomi||preliminary|Sega
 kickball|Kick Ball|parent|vsystem/pspikes.cpp|0|352|240|60.000000|||imperfect|Seoung Youn
@@ -12489,7 +12522,7 @@ killbld106|The Killing Blade / Ao Jian Kuang Dao (ver. 106)|clone|igs/pgm.cpp|0|
 killbldp|The Killing Blade Plus / Ao Jian Kuang Dao Jiaqiang Ban (China, ver. 300)|parent|igs/pgm.cpp|0|448|224|59.185606|pgm||imperfect|IGS
 killcom|Killer Comet|parent|alliedleisure/killcom.cpp|0|256|256|59.196429|||good|Centuri/Game Plan
 kimbldhl|Kimble Double HI-LO|parent|misc/norautp.cpp|0|464|248|60.000000|||preliminary|Kimble Ireland
-kimblz80|Kimble Double HI-LO (z80 version)|parent|misc/norautp.cpp|0|464|248|60.000000|||preliminary|Kimble Ireland
+kimblz80|Kimble Double HI-LO (Z80 version, encrypted)|parent|misc/norautp.cpp|0|464|248|60.000000|||preliminary|Kimble Ireland
 kingball|King & Balloon (US)|parent|galaxian/galaxian.cpp|90|768|224|60.606061|||good|Namco
 kingballj|King & Balloon (Japan)|clone|galaxian/galaxian.cpp|90|768|224|60.606061||kingball|good|Namco
 kingdmgp|Kingdom Grandprix|parent|toaplan/raizing.cpp|270|320|240|59.637405|||good|Eighting/Raizing
@@ -12512,6 +12545,7 @@ kingt_l1|King Tut (Shuffle) (L-1)|parent|pinball/wms_shuffle.cpp|||||||prelimina
 kingtut|King Tut (NSW, Australia)|parent|konami/tasman.cpp|0|287|223|246.606692|||preliminary|Konami
 kingyo|Yataimura Kingyosukui (1-player, Japan, Ver 1.005)|parent|sega/segasp.cpp|0|640|480|61.702586|segasp||preliminary|Sega
 kingyoch|Yataimura Kingyosukui (4-player, China, Ver 1.000)|clone|sega/segasp.cpp|0|640|480|61.702586|segasp|kingyo|preliminary|Sega
+kingyosu|Dokidoki Kingyo Sukui|parent|sigma/sigmab98.cpp|0|320|240|60.000000|sammymdl||good|Sammy
 kinniku|Kinnikuman Muscle Grand Prix (KN1 Ver. A)|parent|namco/namcops2.cpp|0|640|480|60.000000|sys256||preliminary|Namco
 kinniku2|Kinnikuman Muscle Grand Prix 2 (KN2 Ver. A)|parent|namco/namcops2.cpp|0|640|480|60.000000|sys256||preliminary|Namco
 kinst|Killer Instinct|parent|rare/kinst.cpp|0|320|240|58.981183|||good|Midway/Rare
@@ -12541,7 +12575,7 @@ klax4|Klax (version 4)|clone|atari/klax.cpp|0|336|240|59.922743||klax|good|Atari
 klax5|Klax (version 5)|clone|atari/klax.cpp|0|336|240|59.922743||klax|good|Atari
 klax5bl|Klax (version 5, bootleg set 1)|clone|atari/klax.cpp|0|336|240|59.922743||klax|good|
 klax5bl2|Klax (version 5, bootleg set 2)|clone|atari/klax.cpp|0|336|240|59.922743||klax|good|
-klax5bl3|Klax (version 5, bootleg set 3)|clone|atari/klax.cpp|0|336|240|59.922743||klax|preliminary|PlayMark
+klax5bl3|Klax (version 5, bootleg set 3)|clone|atari/klax.cpp|0|336|240|59.922743||klax|preliminary|Playmark
 klaxd2|Klax (Germany, version 2)|clone|atari/klax.cpp|0|336|240|59.922743||klax|good|Atari
 klaxj3|Klax (Japan, version 3)|clone|atari/klax.cpp|0|336|240|59.922743||klax|good|Atari
 klaxj4|Klax (Japan, version 4)|clone|atari/klax.cpp|0|336|240|59.922743||klax|good|Atari
@@ -12572,7 +12606,7 @@ knpuzzle|Kotoba no Puzzle Mojipittan (Japan, KPM1 Ver.A)|parent|namco/namcos10.c
 koalama6|Koala Mint (30001011, NSW/ACT)|parent|aristocrat/aristmk6.cpp|0|640|480|60.000000|aristmk6||preliminary|Aristocrat
 koalamnt|Koala Mint (CHG1573, US)|parent|acorn/aristmk5.cpp|0|735|292|50.080128|aristmk5||imperfect|Aristocrat
 kod|The King of Dragons (World 910805)|parent|capcom/cps1.cpp|0|384|224|59.637405|||good|Capcom\CPS1
-kodb|The King of Dragons (bootleg)|clone|capcom/fcrash.cpp|0|384|224|60.000000||kod|imperfect|PlayMark
+kodb|The King of Dragons (bootleg)|clone|capcom/fcrash.cpp|0|384|224|60.000000||kod|imperfect|Playmark
 kodj|The King of Dragons (Japan 910805, B-Board 90629B-3)|clone|capcom/cps1.cpp|0|384|224|59.637405||kod|good|Capcom\CPS1
 kodja|The King of Dragons (Japan 910805, B-Board 89625B-1)|clone|capcom/cps1.cpp|0|384|224|59.637405||kod|good|Capcom\CPS1
 kodr1|The King of Dragons (World 910711)|clone|capcom/cps1.cpp|0|384|224|59.637405||kod|good|Capcom\CPS1
@@ -12595,6 +12629,7 @@ kof95|The King of Fighters '95 (NGM-084)|parent|neogeo/neogeo.cpp|0|320|224|59.1
 kof95a|The King of Fighters '95 (NGM-084, alt board)|clone|neogeo/neogeo.cpp|0|320|224|59.185606|neogeo|kof95|good|neogeo/SNK
 kof95h|The King of Fighters '95 (NGH-084)|clone|neogeo/neogeo.cpp|0|320|224|59.185606|neogeo|kof95|good|neogeo/SNK
 kof96|The King of Fighters '96 (NGM-214)|parent|neogeo/neogeo.cpp|0|320|224|59.185606|neogeo||good|neogeo/SNK
+kof96a|The King of Fighters '96 (bug fix revision)|clone|neogeo/neogeo.cpp|0|320|224|59.185606|neogeo|kof96|good|neogeo/SNK
 kof96h|The King of Fighters '96 (NGH-214)|clone|neogeo/neogeo.cpp|0|320|224|59.185606|neogeo|kof96|good|neogeo/SNK
 kof97|The King of Fighters '97 (NGM-2320)|parent|neogeo/neogeo.cpp|0|320|224|59.185606|neogeo||good|neogeo/SNK
 kof97h|The King of Fighters '97 (NGH-2320)|clone|neogeo/neogeo.cpp|0|320|224|59.185606|neogeo|kof97|good|neogeo/SNK
@@ -12674,6 +12709,7 @@ kot|Kot-Rybolov (Terminal)|parent|ussr/tiamc1.cpp|0|256|256|50.080128|||imperfec
 kotbinsp|Kkotbinyeo Special (Korea)|parent|dynax/ddenlovr.cpp|0|335|240|60.165600|||good|Dynax/Shinwhajin
 kotbinyo|Kkotbinyeo (Korea)|clone|dynax/ddenlovr.cpp|0|335|240|60.165600||hanakanz|good|Dynax/Shinwhajin
 kotbinyosu|Speed Up / Kkotbinyeo (Korea)|clone|dynax/ddenlovr.cpp|0|335|240|60.165600||hanakanz|preliminary|Dynax/Shinwhajin
+kotekita|Kotekitai Slot|parent|sigma/sigmab98.cpp|0|320|240|60.000000|sammymdl||good|Sammy
 kothello|Kyuukyoku no Othello|parent|sunelectronics/shanghai.cpp|0|384|280|57.000000|||imperfect|Success
 kotm|King of the Monsters (set 1)|parent|neogeo/neogeo.cpp|0|320|224|59.185606|neogeo||good|neogeo/SNK
 kotm2|King of the Monsters 2 - The Next Thing (NGM-039 ~ NGH-039)|parent|neogeo/neogeo.cpp|0|320|224|59.185606|neogeo||good|neogeo/SNK
@@ -12747,6 +12783,11 @@ kr1818vg93|KR1818VG93 FDC|device|devices/machine/wd_fdc.cpp||||||||
 kram|Kram (rev 1)|parent|taito/qix.cpp|0|256|256|55.838470|||good|Taito
 krama|Kram|clone|taito/qix.cpp|0|256|256|55.838470||kram|good|Taito
 krame|Kram (encrypted)|clone|taito/qix.cpp|0|256|256|55.838470||kram|preliminary|Taito
+krampcb2|Draw Poker HI-LO (bootleg, set 1)|parent|misc/norautp.cpp|0|464|248|60.000000|||good|
+krampcb3|unknown Kramer Poker (pcb3, encrypted)|parent|misc/norautp.cpp|0|464|248|60.000000|||preliminary|M.Kramer Manufacturing.
+krampcb4|unknown Kramer Poker (pcb4, encrypted)|parent|misc/norautp.cpp|0|464|248|60.000000|||preliminary|M.Kramer Manufacturing.
+krampcb5|Draw Poker HI-LO (bootleg, set 2)|clone|misc/norautp.cpp|0|464|248|60.000000||krampcb2|good|
+krampcb6|unknown Kramer Poker (pcb6, encrypted)|parent|misc/norautp.cpp|0|464|248|60.000000|||preliminary|M.Kramer Manufacturing.
 kroozr|Kozmik Kroozr|parent|midway/mcr.cpp|0|512|480|30.000000|||good|Bally Midway
 krull|Krull|parent|gottlieb/gottlieb.cpp|270|256|240|61.419025|||good|Gottlieb
 krullp|Krull (Pinball)|parent|pinball/gts80a.cpp|||||||preliminary|Gottlieb
@@ -13027,6 +13068,7 @@ lhaunt_7|Lucky Haunter (070402 Russia)|clone|misc/multfish.cpp|0|640|480|60.0000
 lhaunt_8|Lucky Haunter (070604 Russia)|clone|misc/multfish.cpp|0|640|480|60.000000||lhaunt_6|good|Igrosoft
 lhb|Long Hu Bang (China, V035C)|parent|igs/igs011.cpp|0|512|240|60.000000|||good|IGS
 lhb2|Lung Fu Bong II (Hong Kong, V185H)|parent|igs/igs011.cpp|0|512|240|60.000000|||good|IGS
+lhb3|Long Hu Bang III: Cuo Pai Gaoshou (China, V242C)|clone|igs/igs011.cpp|0|512|240|60.000000||lhb2|preliminary|IGS
 lhbv33c|Long Hu Bang (China, V033C)|clone|igs/igs011.cpp|0|512|240|60.000000||lhb|good|IGS
 lhdmg|Long Hu Da Manguan (V102C3M)|parent|igs/igs_m027.cpp|0|512|240|60.000000|||imperfect|IGS
 lhdmgp|Long Hu Da Manguan Duizhan Jiaqiang Ban (V400C3M)|parent|igs/igs_m027.cpp|0|512|240|60.000000|||imperfect|IGS
@@ -13114,7 +13156,7 @@ logicpr2|Logic Pro 2 (Japan)|parent|sega/deniam.cpp|0|320|224|60.000000|||good|D
 logicpro|Logic Pro (Japan)|clone|sega/deniam.cpp|0|320|224|60.000000||croquis|imperfect|Deniam
 loht|Legend of Hero Tonma (World)|parent|irem/m72.cpp|0|384|256|55.017606|||good|Irem\M72
 loht_ms|Legend of Hero Tonma (Gaelco bootleg, Modular System)|clone|irem/m72.cpp|0|384|256|55.017606||loht|preliminary|Ervisa/Gaelco/Irem\M72
-lohtb|Legend of Hero Tonma (Playmark unprotected bootleg)|clone|irem/m72.cpp|0|384|256|55.017606||loht|preliminary|Irem\M72/PlayMark
+lohtb|Legend of Hero Tonma (Playmark unprotected bootleg)|clone|irem/m72.cpp|0|384|256|55.017606||loht|preliminary|Irem\M72/Playmark
 lohtb2|Legend of Hero Tonma (Japan, bootleg with i8751)|clone|irem/m72.cpp|0|384|256|55.017606||loht|good|Irem\M72
 lohtb3|Legend of Hero Tonma (World, bootleg with i8751)|clone|irem/m72.cpp|0|384|256|55.017606||loht|good|Irem\M72
 lohtj|Legend of Hero Tonma (Japan)|clone|irem/m72.cpp|0|384|256|55.017606||loht|good|Irem\M72
@@ -13229,8 +13271,8 @@ ltcasino|Little Casino (set 1)|parent|misc/ltcasino.cpp|0|416|256|59.968017|||go
 ltcasinoa|Little Casino (set 2)|clone|misc/ltcasino.cpp|0|416|256|59.968017||ltcasino|good|Digital Controls
 lthyp|Long Teng Hu Yao Duizhan Jiaqiang Ban (S104CN)|parent|igs/igs_m027.cpp|0|512|240|60.000000|||imperfect|IGS
 ltswords|Lightning Swords (World)|parent|irem/m72.cpp|0|384|256|55.017606|||good|Irem\M72
-luckboom|Lucky Boom|parent|playmark/sderby.cpp|0|320|240|60.000000|||good|PlayMark
-luckboomh|Lucky Boom (Hard Times hardware)|clone|playmark/playmark.cpp|0|320|224|58.000000||luckboom|imperfect|PlayMark
+luckboom|Lucky Boom|parent|playmark/sderby.cpp|0|320|240|60.000000|||good|Playmark
+luckboomh|Lucky Boom (Hard Times hardware)|clone|playmark/playmark.cpp|0|320|224|58.000000||luckboom|imperfect|Playmark
 luckfoun|Lucky Fountain (Konami Endeavour, Russia)|parent|konami/konendev.cpp|0|640|480|59.940476|konendev||preliminary|Konami
 luckgrln|Lucky Girl (newer Z180-based hardware)|parent|wing/luckgrln.cpp|0|512|256|58.238857|||preliminary|Wing
 luckshel|Lucky Shell (Ukraine, V. 42.25)|parent|misc/extrema.cpp|||||||preliminary|Extrema
@@ -13272,7 +13314,7 @@ luckybalb|Lucky Ball 96 (Ver 3.50 - 626)|clone|misc/luckybal.cpp|0|543|465|59.92
 luckybalc|Lucky Ball 96 (Ver 3.50 - 623)|clone|misc/luckybal.cpp|0|543|465|59.922749||luckybal|good|Sielcon Games
 luckybald|Lucky Ball 96 (Ver 3.50 - 616)|clone|misc/luckybal.cpp|0|543|465|59.922749||luckybal|good|Sielcon Games
 luckybale|Lucky Ball 96 (Ver 3.01)|clone|misc/luckybal.cpp|0|543|465|59.922749||luckybal|good|Sielcon Games
-luckybar|Lucky Bar (W-4 with mc68705 MCU)|parent|igs/goldstar.cpp|0|512|224|60.000000|||preliminary|
+luckybar|Lucky Bar (W-4 with MC68705 MCU)|parent|igs/goldstar.cpp|0|512|224|60.000000|||good|
 luckyclo|Lucky Clover (0300109V, NSW/ACT)|parent|acorn/aristmk5.cpp|0|735|292|50.080128|aristmk5||imperfect|Aristocrat
 luckycoin|Lucky Coin (Jun 24 2002)|clone|astrocorp/astrcorp.cpp|0|512|240|58.869413||skilldrp|good|Astro
 luckycrs|Lucky Cross (V106SA)|parent|igs/igs_m027.cpp|0|512|240|60.000000|||preliminary|IGS
@@ -20988,9 +21030,9 @@ magicrdeb|Magic Card Export 94 (V2.11a, set 3)|clone|misc/magicard.cpp|0|768|280
 magicrdec|Magic Card Export 94 (v2.09a)|clone|misc/magicard.cpp|0|768|280|50.080128||magicrde|preliminary|Impera
 magicrdj|Magic Card III Jackpot (V4.01 6/98)|parent|misc/magicard.cpp|0|768|280|50.080128|||preliminary|Impera
 magicrdja|Magic Card III Jackpot (V4.01 7/98)|clone|misc/magicard.cpp|0|768|280|50.080128||magicrdj|preliminary|Impera
-magicstk|Magic Sticks|parent|playmark/powerbal.cpp|0|320|240|61.000000|||good|PlayMark
-magictch|Magic Touch (v. 28.05)|parent|playmark/sderby.cpp|0|320|240|60.000000|||preliminary|PlayMark
-magictcha|Magic Touch (v. 24.03)|clone|playmark/sderby.cpp|0|320|240|60.000000||magictch|preliminary|PlayMark
+magicstk|Magic Sticks|parent|playmark/powerbal.cpp|0|320|240|61.000000|||good|Playmark
+magictch|Magic Touch (v. 28.05)|parent|playmark/sderby.cpp|0|320|240|60.000000|||preliminary|Playmark
+magictcha|Magic Touch (v. 24.03)|clone|playmark/sderby.cpp|0|320|240|60.000000||magictch|preliminary|Playmark
 magictg|Magic the Gathering: Armageddon (set 1)|parent|misc/magictg.cpp|0|512|432|60.000000|||preliminary|Acclaim
 magictga|Magic the Gathering: Armageddon (set 2)|clone|misc/magictg.cpp|0|512|432|60.000000||magictg|preliminary|Acclaim
 magimask|Magic Mask (AHG1549, US)|parent|acorn/aristmk5.cpp|0|735|292|50.080128|aristmk5||imperfect|Aristocrat
@@ -21042,7 +21084,7 @@ maiko|Maikobana (Japan 900802)|parent|nichibutsu/nbmj8891.cpp|0|512|240|60.00000
 mainevt|The Main Event (4 Players ver. Y)|parent|konami/mainevt.cpp|0|288|224|59.185606|||good|Konami
 mainevt2p|The Main Event (2 Players ver. X)|clone|konami/mainevt.cpp|0|288|224|59.185606||mainevt|good|Konami
 mainevto|The Main Event (4 Players ver. F)|clone|konami/mainevt.cpp|0|288|224|59.185606||mainevt|good|Konami
-mainline|Mainline Double Joker Poker|parent|misc/norautp.cpp|0|464|248|60.000000|||good|Mainline London
+mainline|Mainline Double Joker Poker / Jacks Plus)|parent|misc/norautp.cpp|0|464|248|60.000000|||good|Mainline London
 mainsnk|Main Event (1984)|parent|snk/mainsnk.cpp|180|288|216|60.000000|||good|SNK
 majest12j|Majestic Twelve - The Space Invaders Part IV (Japan)|clone|taito/taito_f2.cpp|270|320|224|60.000000||ssi|good|Taito
 majest12u|Majestic Twelve - The Space Invaders Part IV (US, revised code, Rev 1)|clone|taito/taito_f2.cpp|270|320|224|60.000000||ssi|good|Taito
@@ -21084,6 +21126,7 @@ mamonoro|Mamoru-kun wa Norowarete Shimatta! (Japan)|parent|sega/naomi.cpp|270|64
 mandinga|Mandinga (Artemi bootleg of Amidar)|clone|galaxian/galaxian.cpp|90|768|224|60.606061||amidar|preliminary|Artemi
 mandingac|Mandanga (bootleg of Mandinga on Galaxian hardware, set 2)|clone|galaxian/galaxian.cpp|90|768|224|60.606061||amidar|preliminary|Centromatic
 mandingaeg|Mandinga (Electrogame S.A. bootleg of Amidar)|clone|galaxian/galaxian.cpp|90|768|224|60.606061||amidar|preliminary|Electrogame
+mandingag|Mandinga (bootleg of Amidar)|clone|galaxian/galaxian.cpp|90|768|224|60.606061||amidar|good|
 mandingarf|Mandanga (bootleg of Mandinga on Galaxian hardware, set 1)|clone|galaxian/galaxian.cpp|90|768|224|60.606061||amidar|preliminary|Recreativos Franco
 mandinka|Mandinka (bootleg of Amidar)|clone|galaxian/galaxian.cpp|90|768|224|60.606061||amidar|preliminary|
 mangchi|Mang-Chi|parent|nmk/nmk16.cpp|0|256|224|56.205036|||good|Afega
@@ -21161,9 +21204,9 @@ masmarios|Super Mario Fushigi no Korokoro Party (satellite)|parent|capcom/alien.
 mastbond|Master Bond (bootleg of Secret Agent)|clone|dataeast/dec0.cpp|0|256|240|57.444853||secretag|preliminary|
 mastboy|Master Boy (Spanish, rev A)|parent|gaelco/mastboy.cpp|0|256|224|55.407801|||good|Gaelco
 mastboya|Master Boy (Spanish, rev A, hack?)|clone|gaelco/mastboy.cpp|0|256|224|55.407801||mastboy|good|Gaelco
-mastboyi|Master Boy (Italian, rev A, set 1)|clone|gaelco/mastboy.cpp|0|256|224|55.407801||mastboy|good|Gaelco/PlayMark
-mastboyia|Master Boy (Italian, rev A, set 2)|clone|gaelco/mastboy.cpp|0|256|224|55.407801||mastboy|good|Gaelco/PlayMark
-mastboyiv2|Master Boy Version II (Italian, rev A)|clone|gaelco/mastboy.cpp|0|256|224|55.407801||mastboy|preliminary|Gaelco/PlayMark
+mastboyi|Master Boy (Italian, rev A, set 1)|clone|gaelco/mastboy.cpp|0|256|224|55.407801||mastboy|good|Gaelco/Playmark
+mastboyia|Master Boy (Italian, rev A, set 2)|clone|gaelco/mastboy.cpp|0|256|224|55.407801||mastboy|good|Gaelco/Playmark
+mastboyiv2|Master Boy Version II (Italian, rev A)|clone|gaelco/mastboy.cpp|0|256|224|55.407801||mastboy|preliminary|Gaelco/Playmark
 mastboyo|Master Boy (1987, Z80 hardware, Covielsa, set 1)|parent|gaelco/mastboyo.cpp|0|256|224|60.000000|||good|Covielsa/Gaelco
 mastboyoa|Master Boy (1987, Z80 hardware, Covielsa, set 2)|clone|gaelco/mastboyo.cpp|0|256|224|60.000000||mastboyo|good|Covielsa/Gaelco
 mastboyob|Master Boy (1987, Z80 hardware, Ichi-Funtel, set 1)|clone|gaelco/mastboyo.cpp|0|256|224|60.000000||mastboyo|good|Gaelco/Ichi-Funtel
@@ -21400,7 +21443,7 @@ megamn2d|Mega Man 2: The Power Fighters (USA 960708 Phoenix Edition) (bootleg)|c
 megaphx|Mega Phoenix|parent|misc/megaphx.cpp|0|338|246|30.006238|||imperfect|Dinamic/Inder
 megaplay|Mega Play BIOS|bios|sega/megaplay.cpp|0|1280|224|59.922742||||Sega
 megastrp|Mega Double Strip (Ver. 1.10b)|parent|misc/blitz68k.cpp|0|512|249|60.000000|||preliminary|Blitz Systems
-megat|Pit Boss Megatouch (9234-20-01 R0A)|parent|merit/meritm.cpp|0|543|465|59.922749|||imperfect|Merit
+megat|Pit Boss Megatouch (9235-00-01 R0A)|parent|merit/meritm.cpp|0|543|465|59.922749|||imperfect|Merit
 megat2|Pit Boss Megatouch II (9255-10-01 R0G, Standard version)|parent|merit/meritm.cpp|0|543|465|59.922749|||imperfect|Merit
 megat2a|Pit Boss Megatouch II (9255-10-01 R0E, Standard version)|clone|merit/meritm.cpp|0|543|465|59.922749||megat2|imperfect|Merit
 megat2b|Pit Boss Megatouch II (9255-10-01 R0D, Standard version)|clone|merit/meritm.cpp|0|543|465|59.922749||megat2|imperfect|Merit
@@ -21439,6 +21482,7 @@ megat5t|Megatouch 5 Tournament Edition (9255-70-01 R0C, Standard version)|clone|
 megat5tg|Megatouch 5 Turnier Version (9255-70-50 R0D, Bi-Lingual GER/ENG version)|clone|merit/meritm.cpp|0|543|465|59.922749||megat5|imperfect|Merit
 megat6|Megatouch 6 (9255-80-01 R0A, Standard version)|parent|merit/meritm.cpp|0|543|465|59.922749|||imperfect|Merit
 megat7e|Megatouch 7 Encore Edition (9255-90-01 R00, Standard version)|parent|merit/meritm.cpp|0|543|465|59.922749|||imperfect|Merit
+megata|Pit Boss Megatouch (9234-20-01 R0A)|clone|merit/meritm.cpp|0|543|465|59.922749||megat|imperfect|Merit
 megatack|Megatack (set 1)|parent|alliedleisure/killcom.cpp|0|256|256|59.196429|||good|Centuri/Game Plan
 megatacka|Megatack (set 2)|clone|alliedleisure/killcom.cpp|0|256|256|59.196429||megatack|good|Centuri/Game Plan
 megatech|Mega-Tech|bios|sega/megatech.cpp|0|256|224|59.922738||||Sega
@@ -21588,6 +21632,7 @@ mgcs2h|Manguan Caishen 2 (link version, host)|parent|igs/igs_m027_link.cpp||||||
 mgcs2l|Manguan Caishen 2 (link version, extension, S110CN)|parent|igs/igs_m027_link.cpp|0|512|240|60.000000|||preliminary|IGS
 mgcs3|Manguan Caishen 3 (V101CN)|parent|igs/igs_m027.cpp|0|512|240|60.000000|||imperfect|IGS
 mgcsa|Manguan Caishen (China, V106CS)|clone|igs/igs017.cpp|0|512|240|60.000000||mgcs|preliminary|IGS
+mgcsb|Manguan Caishen (China, V110C)|clone|igs/igs017.cpp|0|512|240|60.000000||mgcs|preliminary|IGS
 mgdh|Manguan Daheng (Taiwan, V125T1)|parent|igs/igs017.cpp|0|512|240|60.000000|||preliminary|IGS
 mgdha|Manguan Daheng (Taiwan, V123T1)|clone|igs/igs017.cpp|0|512|240|60.000000||mgdh|good|IGS
 mghammer|Medal Get Hammer (V100JP)|parent|igs/igs_m036.cpp|0|512|256|60.000000|||preliminary|Enheart/IGS
@@ -21769,6 +21814,7 @@ mjdiplob|Mahjong Diplomat (Japan)|parent|dynax/royalmah.cpp|0|256|240|60.000000|
 mjegolf|Mahjong Erotica Golf (Japan)|parent|nichibutsu/nbmj9195.cpp|0|640|240|60.000000|||good|AV/Fujic
 mjelct3|Mahjong Electron Base (parts 2 & 3, Japan set 1)|clone|dynax/dynax.cpp|180|508|240|60.000000||mjelctrn|good|Dynax
 mjelct3a|Mahjong Electron Base (parts 2 & 3, Japan set 2)|clone|dynax/dynax.cpp|180|508|240|60.000000||mjelctrn|good|Dynax
+mjelct3b|Mahjong Electron Base (parts 2 & 3, Japan set 3)|clone|dynax/dynax.cpp|180|508|240|60.000000||mjelctrn|good|Dynax
 mjelct3bl|Mahjong Electron Base (parts 2 & 3, Japan bootleg)|clone|dynax/dynax.cpp|180|508|240|60.000000||mjelctrn|preliminary|
 mjelctrb|Mahjong Electron Base (parts 2 & 4, Japan bootleg)|clone|dynax/dynax.cpp|180|508|240|60.000000||mjelctrn|good|
 mjelctrn|Mahjong Electron Base (parts 2 & 4, Japan)|parent|dynax/dynax.cpp|180|508|240|60.000000|||good|Dynax
@@ -21803,9 +21849,9 @@ mjmyornt|Mahjong The Mysterious Orient (Japan, v1.00)|clone|dynax/ddenlovr.cpp|0
 mjmyorntr|Mahjong The Mysterious Orient Returns (Japan, v1.00)|parent|dynax/ddenlovr.cpp|0|336|240|60.000000|||good|Dynax
 mjmyster|Mahjong The Mysterious World (Japan, set 1)|parent|dynax/ddenlovr.cpp|0|336|240|60.000000|||good|Dynax
 mjmyuniv|Mahjong The Mysterious Universe (Japan, D85)|parent|dynax/ddenlovr.cpp|0|336|240|60.000000|||good|Dynax
-mjmyunivbl|Maa Zoek Lung Hing Fu Dai (Hong Kong, D106T)|clone|dynax/ddenlovr.cpp|0|336|240|60.000000||mjmyuniv|imperfect|
-mjmyunivbl2|Maque Caihui Ying (Taiwan, ver 2.20)|clone|dynax/ddenlovr.cpp|0|336|240|60.000000||mjmyuniv|good|
+mjmyunivh|Maa Zoek Lung Hing Fu Dai (Hong Kong, D106T)|clone|dynax/ddenlovr.cpp|0|336|240|60.000000||mjmyuniv|imperfect|Dynax
 mjmywrld|Mahjong The Mysterious World (Japan, set 2)|clone|dynax/ddenlovr.cpp|0|336|240|60.000000||mjmyster|good|Dynax
+mjmywrldt|Maque Caihui Ying (Taiwan, ver 2.20)|clone|dynax/ddenlovr.cpp|0|336|240|60.000000||mjmyster|good|Dynax
 mjnanpaa|Mahjong Nanpa Story (Japan 890712)|clone|nichibutsu/nbmj8891.cpp|0|512|240|60.000000||mjnanpas|good|Brooks
 mjnanpas|Mahjong Nanpa Story (Japan 890713)|parent|nichibutsu/nbmj8891.cpp|0|512|240|60.000000|||good|Brooks
 mjnanpau|Mahjong Nanpa Story (Ura) (Japan 890805)|clone|nichibutsu/nbmj8891.cpp|0|512|240|60.000000||mjnanpas|good|Brooks
@@ -22582,7 +22628,7 @@ namco_c123tmap|Namco C123 (4x + 2x Tilemaps)|device|namco/namco_c123tmap.cpp||||
 namco_c139|Namco C139 Serial|device|namco/namco_c139.cpp||||||||
 namco_c148|Namco C148 Interrupt Controller|device|namco/namco_c148.cpp||||||||
 namco_c169roz|Namco C169 (ROZ)|device|namco/namco_c169roz.cpp||||||||
-namco_c355spr|Namco 186/187 or C355 (Sprites)|device|shared/namco_c355spr.cpp||||||||
+namco_c355spr|Namco 186/187 or C355/187 (sprites)|device|shared/namco_c355spr.cpp||||||||
 namco_c45_road|Namco C45 Road|device|namco/namco_c45road.cpp||||||||
 namco_c77|Namco C77|device|devices/cpu/h8/c77.cpp||||||||
 namco_csz1|Namco CSZ1 MIU-I/O (GUN-EXTENTION,JPN,Ver2.05)|device|devices/bus/jvs/namcoio.cpp||||||||
@@ -22931,7 +22977,7 @@ newcanasta|New Canasta|parent|pinball/newcanasta.cpp|||||||preliminary|Marsaplay
 newdixie|New Dixieland (Bingo)|parent|pinball/bingo.cpp|||||||preliminary|Belgium/Seeben
 newfant|New Fantasia (1995 copyright)|parent|kaneko/expro02.cpp|90|256|224|59.695697|||good|Comad
 newfanta|New Fantasia (1994 copyright)|clone|kaneko/expro02.cpp|90|256|224|59.695697||newfant|good|Comad
-newhilop|New Hi-Low Poker|parent|misc/norautp.cpp|0|464|248|60.000000|||preliminary|Song Won
+newhilop|New Hi-Low Poker|parent|misc/norautp.cpp|0|464|248|60.000000|||good|Song Won
 newhunter|New HUNTer|clone|subsino/subsino.cpp|0|512|224|60.000000||tisub|preliminary|Karam
 newhunterb|New HUNTer (bootleg, set 1)|clone|subsino/subsino.cpp|0|512|224|60.000000||tisub|preliminary|
 newhunterc|New HUNTer (bootleg, set 2)|clone|subsino/subsino.cpp|0|512|224|60.000000||tisub|preliminary|
@@ -23107,19 +23153,24 @@ nob|Noboranka (Japan)|parent|sega/system1.cpp|270|512|224|60.096154|||good|Corel
 nobb|Noboranka (Japan, bootleg)|clone|sega/system1.cpp|270|512|224|60.096154||nob|good|Game Electronics
 nomnlnd|Sengoku no Jieitai|parent|universal/cosmic.cpp|270|256|192|58.639833|||imperfect|Universal
 nomnlndg|No Man's Land (Gottlieb)|clone|universal/cosmic.cpp|270|256|192|58.639833||nomnlnd|imperfect|Gottlieb/Universal
+nor6007a|Noraut Poker (6007 32k)|parent|misc/norautp.cpp|0|464|248|60.000000|||good|Noraut
+nor6007b|Noraut Poker (6007 64k)|parent|misc/norautp.cpp|0|464|248|60.000000|||good|Noraut
 noraut3a|Noraut Jacks Plus / Joker Poker (V3.010a)|parent|misc/norautp.cpp|0|464|248|60.000000|||preliminary|Noraut
 noraut3b|Noraut Jacks Plus / Joker Poker (V3.011a)|parent|misc/norautp.cpp|0|464|248|60.000000|||preliminary|Noraut
 norautdx|Noraut Deluxe Poker (console)|parent|misc/norautp.cpp|0|464|248|60.000000|||good|Noraut
 norautjo|Noraut Joker Poker (original)|parent|misc/norautp.cpp|0|464|248|60.000000|||good|Noraut
 norautjp|Noraut Joker Poker (alt)|clone|misc/norautp.cpp|0|464|248|60.000000||norautp|good|Noraut
+norautn1a|Noraut Joker Poker (N1A)|clone|misc/norautp.cpp|0|464|248|60.000000||norautp|good|Noraut
 norautp|Noraut Poker|parent|misc/norautp.cpp|0|464|248|60.000000|||good|Noraut
+norautpb|Joker Poker 2000 (£15, Winbank)|parent|misc/norautp.cpp|0|464|248|60.000000|||good|Noraut
 norautpl|Noraut Joker Poker (Prologic HW)|parent|misc/norautp.cpp|0|464|248|60.000000|||good|Video Fun Games
 norautpn|Noraut Deluxe Poker (bootleg)|clone|misc/norautp.cpp|0|464|248|60.000000||norautp|good|
+norautpt|Noraut Joker Poker (text hack)|clone|misc/norautp.cpp|0|464|248|60.000000||norautjo|good|
 norautra|Noraut Red Hot Joker Poker (alt HW)|parent|misc/norautp.cpp|0|464|248|60.000000|||good|Noraut
 norautrh|Noraut Red Hot Joker Poker|parent|misc/norautp.cpp|0|464|248|60.000000|||good|Noraut
 norautu|Noraut Poker (NTX10A)|parent|misc/norautp.cpp|0|464|248|60.000000|||preliminary|Noraut
-norautua|Noraut Joker Poker (console, set 1)|parent|misc/norautp.cpp|0|464|248|60.000000|||imperfect|Noraut
-norautub|Noraut Joker Poker (console, set 2)|clone|misc/norautp.cpp|0|464|248|60.000000||norautua|good|Noraut
+norautua|Noraut Joker Poker (console, set 1)|parent|misc/norautp.cpp|0|464|248|60.000000|||preliminary|Noraut
+norautub|Noraut Joker Poker (console, set 2)|clone|misc/norautp.cpp|0|464|248|60.000000||norautua|preliminary|Noraut
 nost|Nostradamus|parent|misc/mcatadv.cpp|270|320|224|60.000000|||good|Face
 nostj|Nostradamus (Japan)|clone|misc/mcatadv.cpp|270|320|224|60.000000||nost|good|Face
 nostk|Nostradamus (Korea)|clone|misc/mcatadv.cpp|270|320|224|60.000000||nost|good|Face
@@ -23222,9 +23273,9 @@ null_modem|RS-232 Null Modem|device|devices/bus/rs232/null_modem.cpp||||||||
 numanath|Numan Athletics (World)|parent|namco/namcona1.cpp|0|304|224|60.000000|||good|Namco\NA
 numanathj|Numan Athletics (Japan)|clone|namco/namcona1.cpp|0|304|224|60.000000||numanath|good|Namco\NA
 number1|Number One|parent|misc/sanremo.cpp|0|384|304|60.000000|||good|San Remo Games
-number10|Number Dieci (Poker)|parent|igs/igspoker.cpp|0|512|256|57.000000|||good|PlayMark
+number10|Number Dieci (Poker)|parent|igs/igspoker.cpp|0|512|256|57.000000|||good|Playmark
+number10l|Number Dieci (Lattine)|clone|igs/igspoker.cpp|0|512|256|57.000000||number10|good|Playmark
 number_9_rev|Number Nine Revolution 512x32/1024x8|device|devices/bus/isa/num9rev.cpp|0|512|448|60.000000||||
-numbr10l|Number Dieci (Lattine)|clone|igs/igspoker.cpp|0|512|256|57.000000||number10|good|PlayMark
 numcrash|Number Crash|parent|pacman/pacman.cpp|90|288|224|60.606061|||good|Hanshin Goraku/Peni
 nunchaku|Nunchackun|clone|taito/tsamurai.cpp|90|256|224|60.000000||ladymstr|imperfect|Kaneko/Taito
 nuretemi|Nurete Mitaino... - Net Idol Hen (Japan)|parent|nichibutsu/hrdvd.cpp|0|543|465|59.922749|nichidvd||preliminary|Love Factory/Nichibutsu
@@ -23580,6 +23631,7 @@ paddlema|Paddle Mania|parent|alpha/alpha68k_i.cpp|90|256|224|59.185606|||good|SN
 painter|Painter (hack of Crush Roller)|clone|pacman/pacman.cpp|90|288|224|60.606061||crush|imperfect|Monshine Ent.
 paintlad|Painted Lady (Splash) (Ver. 1.3 US)|clone|gaelco/splash.cpp|0|368|240|58.000000||splash|good|Gaelco/OMK Software
 paintrlr|Paint Roller (bootleg of Crush Roller)|clone|pacman/pacman.cpp|90|288|224|60.606061||crush|good|
+paipail3|Pai Pai Le 3|parent|skeleton/paipaile.cpp|0|512|256|60.000000|||preliminary|
 pairlove|Pairs Love|parent|seta/seta.cpp|270|384|240|60.000000|||good|Athena/Nihon System
 pairs|Pairs (V1.2, 09/30/94)|parent|itech/itech32.cpp|0|384|240|60.106990|||good|ITech/Strata
 pairsa|Pairs (V1, 09/07/94)|clone|itech/itech32.cpp|0|384|240|60.106990||pairs|good|ITech/Strata
@@ -23644,6 +23696,7 @@ paperboyr2|Paperboy (rev 2)|clone|atari/atarisy2.cpp|0|512|384|60.096154||paperb
 papillon|Papillon|parent|pinball/vd.cpp|||||||preliminary|Video Dens
 paprazzi|Paparazzi|parent|yunsung/yunsun16.cpp|270|380|224|60.096154|||good|Yun Sung
 para2dx|Paradise 2 Deluxe|parent|yunsung/paradise.cpp|90|256|224|54.000000|||imperfect|Yun Sung
+paraca|Paracaidista|parent|misc/paracaidista.cpp|0|256|208|60.000000|||good|Electrogame/Video Game
 paradar|Paradar|parent|misc/videosaa.cpp|0|256|256|50.080128|||preliminary|Videos A A
 paradice|Paradice (Dutch, Game Card 95-750-615)|parent|bfm/bfm_sc2.cpp|0|400|280|50.000000|||good|BFM/ELAM
 paradise|Paradise (set 1)|parent|yunsung/paradise.cpp|90|256|224|54.000000|||good|Yun Sung
@@ -24384,6 +24437,7 @@ petaco2|Petaco 2|parent|pinball/jp.cpp|||||||preliminary|Juegos Populares
 petacon|Petaco (new hardware, set 1)|parent|pinball/jp.cpp|||||||preliminary|Juegos Populares
 petacona|Petaco (new hardware, set 2)|parent|pinball/jp.cpp|||||||preliminary|Juegos Populares
 peterpak|Peter Pack Rat|parent|atari/atarisy1.cpp|0|336|240|59.922743|atarisy1||good|Atari
+petitlot|Petit Lot (ver. 4.1)|parent|skeleton/shoken_md06.cpp|||||||preliminary|Shoken
 petshop|Pet Shop (0100731V, NSW/ACT)|parent|acorn/aristmk5.cpp|0|735|292|50.080128|aristmk5||preliminary|Aristocrat
 petshopa|Pet Shop (0100679V, NSW/ACT)|clone|acorn/aristmk5.cpp|0|735|292|50.080128|aristmk5|petshop|preliminary|Aristocrat
 pettanp|Pettan Pyuu (Japan)|clone|sunelectronics/markham.cpp|0|240|224|59.637405||banbam|preliminary|Sun Electronics
@@ -24873,7 +24927,7 @@ pjustica|Project Justice / Moero! Justice Gakuen (Rev A)|clone|sega/naomi.cpp|0|
 pkboram|PK - New Exciting Poker!|parent|skeleton/boramz80.cpp|0|256|256|60.000000|||preliminary|Boram
 pkgnsh|Pachinko Gindama Shoubu (Japan)|parent|dynax/realbrk.cpp|0|320|224|60.000000|||imperfect|Dynax/Nakanihon
 pkgnshdx|Pachinko Gindama Shoubu DX (Japan)|parent|dynax/realbrk.cpp|0|320|224|60.000000|||imperfect|Dynax/Nakanihon
-pkii_dm|unknown poker game PKII/DM|parent|misc/norautp.cpp|0|464|248|60.000000|||preliminary|
+pkii_dm|Draw Poker HI-LO (PKII/DM)|parent|misc/norautp.cpp|0|464|248|60.000000|||good|
 pkladies|Poker Ladies|parent|capcom/mitchell.cpp|0|384|240|60.000000|||good|Mitchell
 pkladiesbl|Poker Ladies (Censored bootleg, encrypted)|clone|capcom/mitchell.cpp|0|384|240|59.090000||pkladies|preliminary|
 pkladiesbl2|Poker Ladies (Censored bootleg, not encrypted)|clone|capcom/mitchell.cpp|0|384|240|59.090000||pkladies|preliminary|
@@ -24972,7 +25026,7 @@ plycntrchtrk|PlayCenter Champions Tournament (v9.3, 'K6' hardware)|clone|misc/pl
 plycntre3|Playcenter Evolution III (v14.0, 'Epox' hardware)|parent|misc/playcenter.cpp|||||||preliminary|Recreativos Presas/Undergaming
 plygonet|Polygonet Commanders (ver UAA)|parent|konami/plygonet.cpp|90|384|256|60.000000|||imperfect|Konami
 pm24276|PM24276 32MB Linear Flash Memory Card|device|devices/bus/pccard/linflash.cpp||||||||
-pma|PMA Poker|parent|misc/norautp.cpp|0|464|248|60.000000|||preliminary|PMA
+pma|PMA Poker|parent|misc/norautp.cpp|0|464|248|60.000000|||good|PMA
 pmonster|Gamushara Battle! Puchi Monster (Japan 990519)|parent|capcom/cps1.cpp|0|384|224|59.637405|||preliminary|Capcom\CPS1
 pmpoker|PlayMan Poker (German)|parent|misc/goldnpkr.cpp|0|256|232|60.096154|||good|Beck Elektronik/PM
 pmv112|Pinball Magic|parent|pinball/capcom.cpp|||||||preliminary|Capcom
@@ -25011,6 +25065,9 @@ pokiwc162|Poker UCMC/IWC (ver 162.03 20-6-91)|clone|misc/calomega.cpp|0|256|248|
 pokoachu|PokoaPoka Onsen de CHU - Bijin 3 Shimai ni Kiotsukete! (Japan)|parent|nichibutsu/hrdvd.cpp|0|543|465|59.922749|nichidvd||preliminary|eic/Nichibutsu
 pokonl97|Poker Only '97 (Talking ver. 3.3)|parent|igs/goldstar.cpp|0|512|224|60.000000|||good|Amcoe
 pokonyan|Pokonyan! Balloon (Japan 940322)|parent|capcom/cps1.cpp|0|384|224|59.637405|||good|Capcom\CPS1
+pokplus|Poker Plus 6 Cards (set 1)|parent|misc/norautp.cpp|0|464|248|60.000000|||preliminary|LJF
+pokplusa|Poker Plus 6 Cards (set 2)|clone|misc/norautp.cpp|0|464|248|60.000000||pokplus|preliminary|LJF
+pokplusb|Poker Plus 6 Cards (set 3)|clone|misc/norautp.cpp|0|464|248|60.000000||pokplus|preliminary|LJF
 pokrdice|Poker Dice (V1.7)|parent|itech/itech8.cpp|90|256|240|60.000000|||good|ITech/Strata
 pokrwild|Poker's Wild (V117)|parent|misc/39in1.cpp|0|296|480|60.000000|||preliminary|I.A.M.
 polar|Polar Explorer|parent|pinball/taito.cpp|||||||preliminary|Taito
@@ -25203,8 +25260,8 @@ poundforu|Pound for Pound (US)|clone|irem/m72.cpp|270|384|256|55.017606||poundfo
 pow|P.O.W. - Prisoners of War (US version 1)|parent|snk/snk68.cpp|0|256|224|59.185606|||good|SNK
 powa|P.O.W. - Prisoners of War (US version 1, mask ROM sprites)|clone|snk/snk68.cpp|0|256|224|59.185606||pow|good|SNK
 powbl|P.O.W. - Prisoners of War (bootleg of US version 1)|clone|snk/snk68.cpp|0|256|224|59.185606||pow|imperfect|
-powerbal|Power Balls|parent|playmark/powerbal.cpp|0|320|240|61.000000|||good|PlayMark
-powerbals|Power Balls (Super Slam conversion)|clone|playmark/sslam.cpp|0|320|240|58.000000||powerbal|good|PlayMark
+powerbal|Power Balls|parent|playmark/powerbal.cpp|0|320|240|61.000000|||good|Playmark
+powerbals|Power Balls (Super Slam conversion)|clone|playmark/sslam.cpp|0|320|240|58.000000||powerbal|good|Playmark
 powercrd|Power Card (Ver 0263, encrypted)|parent|funworld/funworld.cpp|0|384|232|60.000000|||good|Fun World
 powerdrv|Power Drive|parent|midway/mcr3.cpp|0|512|480|30.000000|||good|Bally Midway
 powerins|Power Instinct (USA)|parent|nmk/nmk16.cpp|0|320|224|56.205036|||good|Atlus
@@ -25475,7 +25532,7 @@ psoldier|Perfect Soldiers (Japan)|clone|irem/m92.cpp|0|320|240|60.000000||ssoldi
 pspikes|Power Spikes (World)|parent|vsystem/pspikes.cpp|0|352|240|61.310000|||good|Video System
 pspikes2|Power Spikes II (NGM-068)|parent|neogeo/neogeo.cpp|0|320|224|59.185606|neogeo||good|neogeo/Video System
 pspikesb|Power Spikes (bootleg)|clone|vsystem/pspikes.cpp|0|352|240|60.000000||pspikes|good|
-pspikesba|Power Spikes (Italian bootleg)|clone|vsystem/pspikes.cpp|0|352|240|60.000000||pspikes|good|PlayMark
+pspikesba|Power Spikes (Italian bootleg)|clone|vsystem/pspikes.cpp|0|352|240|60.000000||pspikes|good|Playmark
 pspikesc|Power Spikes (China, bootleg)|clone|vsystem/pspikes.cpp|0|352|240|60.000000||pspikes|imperfect|
 pspikesk|Power Spikes (Korea)|clone|vsystem/pspikes.cpp|0|352|240|61.310000||pspikes|good|Video System
 pspikesm|Power Spikes (Modular System)|clone|vsystem/pspikes_ms.cpp|0|256|224|60.000000||pspikes|preliminary|Ervisa/Gaelco
@@ -25797,7 +25854,7 @@ queenbee|Queen Bee (Ver. 114)|parent|subsino/subsino2.cpp|0|512|240|60.000000|||
 queenbeeb|Queen Bee (Brazil, Ver. 202)|clone|subsino/subsino2.cpp|0|512|240|60.000000||queenbee|preliminary|Subsino
 queenbeei|Queen Bee (Israel, Ver. 100)|clone|subsino/subsino2.cpp|0|512|240|60.000000||queenbee|preliminary|Subsino
 queenbeesa|Queen Bee (SA-101-HARD)|clone|subsino/subsino2.cpp|0|512|240|60.000000||queenbee|preliminary|Subsino
-queenbn|NuWang Feng New / Queen Bee New (China, Ver. 1.10)|parent|subsino/subsino2.cpp|0|512|240|60.000000|||preliminary|Subsino
+queenbn|Nuwang Feng New / Queen Bee New (China, Ver. 1.10)|parent|subsino/subsino2.cpp|0|512|240|60.000000|||preliminary|Subsino
 queenotg|Queen of the Games|parent|misc/itgambl3.cpp|0|512|256|60.000000|||preliminary|
 quester|Quester (Japan)|parent|namco/namcos1.cpp|90|288|224|60.606061|||good|Namco\System1
 questers|Quester Special Edition (Japan)|clone|namco/namcos1.cpp|90|288|224|60.606061||quester|good|Namco\System1
@@ -26178,6 +26235,7 @@ rcdego|RC De Go (V2.03J 1999/05/22 19:29)|clone|sony/taitogn.cpp|0|640|480|60.00
 rcdino4|Royal Card (Italian, Dino 4 hardware, encrypted)|parent|funworld/funworld.cpp|0|384|232|60.000000|||good|
 rchase|Rail Chase (World)|parent|sega/segaybd.cpp|0|320|224|60.000000|||good|Sega
 rchase2|Rail Chase 2 (Revision A)|parent|sega/model2.cpp|0|496|384|57.524160|||imperfect|Sega
+rchase2a|Rail Chase 2|clone|sega/model2.cpp|0|496|384|57.524160||rchase2|imperfect|Sega
 rchasej|Rail Chase (Japan)|clone|sega/segaybd.cpp|0|320|224|60.000000||rchase|good|Sega
 rchasejb|Rail Chase (Japan, Rev B)|clone|sega/segaybd.cpp|0|320|224|60.000000||rchase|good|Sega
 rcirulet|Ruleta RCI (6-players, Spanish)|parent|misc/corona.cpp|90|256|248|60.000000|||good|Entretenimientos GEMINIS
@@ -26635,11 +26693,11 @@ rodlanda|Rod-Land (World, set 2)|clone|jaleco/megasys1.cpp|0|256|224|56.191350||
 rodlandj|Rod-Land (Japan)|clone|jaleco/megasys1.cpp|0|256|224|56.191350||rodland|good|Jaleco
 rodlandjb|Rod-Land (Japan bootleg with unencrypted program)|clone|jaleco/megasys1.cpp|0|256|224|56.191350||rodland|good|
 rodlandjb2|Rod-Land (Japan bootleg with unencrypted program and GFX)|clone|jaleco/megasys1.cpp|0|256|224|56.191350||rodland|good|
-rohga|Rohga Armor Force (Asia/Europe v5.0)|parent|dataeast/rohga.cpp|0|320|240|58.000000|||imperfect|Data East
-rohga1|Rohga Armor Force (Asia/Europe v3.0 set 1)|clone|dataeast/rohga.cpp|0|320|240|58.000000||rohga|imperfect|Data East
-rohga2|Rohga Armor Force (Asia/Europe v3.0 set 2)|clone|dataeast/rohga.cpp|0|320|240|58.000000||rohga|imperfect|Data East
-rohgah|Rohga Armor Force (Hong Kong v3.0)|clone|dataeast/rohga.cpp|0|320|240|58.000000||rohga|imperfect|Data East
-rohgau|Rohga Armor Force (US v1.0)|clone|dataeast/rohga.cpp|0|320|240|58.000000||rohga|imperfect|Data East
+rohga|Rohga: Armor Force (Asia/Europe v5.0)|parent|dataeast/rohga.cpp|0|320|240|58.000000|||imperfect|Data East
+rohga1|Rohga: Armor Force (Asia/Europe v3.0 set 1)|clone|dataeast/rohga.cpp|0|320|240|58.000000||rohga|imperfect|Data East
+rohga2|Rohga: Armor Force (Asia/Europe v3.0 set 2)|clone|dataeast/rohga.cpp|0|320|240|58.000000||rohga|imperfect|Data East
+rohgah|Rohga: Armor Force (Hong Kong v3.0)|clone|dataeast/rohga.cpp|0|320|240|58.000000||rohga|imperfect|Data East
+rohgau|Rohga: Armor Force (US v1.0)|clone|dataeast/rohga.cpp|0|320|240|58.000000||rohga|imperfect|Data East
 roishtar|The Return of Ishtar|parent|namco/namcos86.cpp|0|288|224|60.606061|||good|Namco
 rolcrush|Rolling Crush (version 1.07.E - 1999/02/11, Trust license)|parent|misc/dreamwld.cpp|0|308|224|57.793000|||good|Exit/SemiCom/Trust
 rolcrusha|Rolling Crush (version 1.03.E - 1999/01/29)|clone|misc/dreamwld.cpp|0|308|224|57.793000||rolcrush|good|Exit/SemiCom
@@ -27016,6 +27074,7 @@ samsung_k9lag08u0m|Samsung K9LAG08U0M|device|devices/machine/nandflash.cpp||||||
 samurai|Samurai (World)|parent|sega/vicdual.cpp|270|256|224|60.000000|||preliminary|Sega
 samuraia|Samurai Aces (World)|parent|psikyo/psikyo.cpp|270|320|224|59.922743|||good|Banpresto/Psikyo
 samuraij|Samurai (Japan)|clone|sega/vicdual.cpp|270|256|224|60.000000||samurai|preliminary|Sega
+sandayi|San Da Yi|parent|misc/menghong.cpp|0|320|240|60.054442|||preliminary|Sealy
 sandor|Puzzle & Action: Sando-R (J 951114 V1.000)|parent|sega/stv.cpp|0|352|224|59.764802|stvbios||imperfect|Sega\STV
 sandscrp|Sand Scorpion|parent|kaneko/sandscrp.cpp|90|256|224|60.000000|||good|Face
 sandscrpa|Sand Scorpion (Earlier)|clone|kaneko/sandscrp.cpp|90|256|224|60.000000||sandscrp|good|Face
@@ -32752,10 +32811,10 @@ scudsp|Sega SCUDSP|device|devices/cpu/scudsp/scudsp.cpp||||||||
 scumimon|Slotters Club: Umi Monogatari|parent|irem/m119.cpp|0|512|256|60.000000|||preliminary|Irem
 scyclone|Space Cyclone (Japan)|parent|taito/scyclone.cpp|270|256|224|60.000000|||imperfect|Taito
 sda2006|SDA2006 EEPROM|device|devices/machine/sda2006.cpp||||||||
-sderby|Super Derby (Playmark, v.07.03)|parent|playmark/sderby.cpp|0|320|240|60.000000|||good|PlayMark
+sderby|Super Derby (Playmark, v.07.03)|parent|playmark/sderby.cpp|0|320|240|60.000000|||good|Playmark
 sderby2|Super Derby II|parent|sega/sderby2.cpp|0|256|256|60.000000|||preliminary|Sega
 sderby2s|Super Derby II (satellite board)|parent|sega/sg1000a.cpp|0|280|216|59.922738|||preliminary|Sega
-sderbya|Super Derby (Playmark, v.10.04)|clone|playmark/sderby.cpp|0|320|240|60.000000||sderby|good|PlayMark
+sderbya|Super Derby (Playmark, v.10.04)|clone|playmark/sderby.cpp|0|320|240|60.000000||sderby|good|Playmark
 sderbys|Super Derby (satellite board)|parent|sega/sg1000a.cpp|0|280|216|59.922738|||preliminary|Sega
 sdfight|SD Fighters (Korea)|parent|dataeast/tumbleb.cpp|0|320|240|60.000000|||good|SemiCom/Tirano
 sdgndmps|SD Gundam Psycho Salamander no Kyoui|parent|seibu/dcon.cpp|0|320|224|60.000000|||good|Bandai/Banpresto
@@ -32791,6 +32850,7 @@ searchp2|Search Eye Plus V2.0|parent|yunsung/nmg5.cpp|0|320|240|55.000000|||good
 searthie|Super Earth Invasion (set 3)|clone|midw8080/8080bw.cpp|270|260|224|59.541985||invaders|good|Electrocoin
 searthin|Super Earth Invasion (set 1)|clone|midw8080/8080bw.cpp|270|260|224|59.541985||invaders|good|Competitive Video
 searthina|Super Earth Invasion (set 2)|clone|midw8080/8080bw.cpp|270|260|224|59.541985||invaders|good|Competitive Video
+searthinc|Super Earth Invasion (Centromatic, Spanish)|clone|midw8080/8080bw.cpp|270|260|224|59.541985||invaders|good|Centromatic
 seawitch|Seawitch|parent|pinball/st_mp200.cpp|||||||preliminary|Stern
 seawld|Sea World (Version 1.6E Dual)|parent|misc/sfbonus.cpp|0|512|288|60.000000|||good|Amcoe
 seawldd1|Sea World (Version 1.6R CGA)|clone|misc/sfbonus.cpp|0|512|288|60.000000||seawld|good|Amcoe
@@ -33012,15 +33072,15 @@ sf2accp2|Street Fighter II': Champion Edition (Accelerator Pt.II, bootleg)|clone
 sf2amf|Street Fighter II': Champion Edition (Alpha Magic-F, bootleg)|clone|capcom/cps1.cpp|0|384|224|59.637405||sf2ce|preliminary|Capcom\CPS1
 sf2amf2|Street Fighter II': Champion Edition (L735 Test Rom, bootleg, set 1)|clone|capcom/cps1.cpp|0|384|224|59.637405||sf2ce|good|Capcom\CPS1
 sf2amf3|Street Fighter II': Champion Edition (L735 Test Rom, bootleg, set 2)|clone|capcom/cps1.cpp|0|384|224|59.637405||sf2ce|good|Capcom\CPS1
-sf2b|Street Fighter II: The World Warrior (bootleg, set 1)|clone|capcom/cps1bl_5205.cpp|0|384|224|59.637405||sf2|imperfect|PlayMark
+sf2b|Street Fighter II: The World Warrior (bootleg, set 1)|clone|capcom/cps1bl_5205.cpp|0|384|224|59.637405||sf2|imperfect|Playmark
 sf2b2|Street Fighter II: The World Warrior (bootleg, set 2)|clone|capcom/cps1bl_5205.cpp|0|384|224|59.637405||sf2|imperfect|
 sf2bhh|Street Fighter II': Champion Edition (Hung Hsi, bootleg)|clone|capcom/cps1.cpp|0|384|224|59.637405||sf2ce|good|Capcom\CPS1
 sf2ce|Street Fighter II': Champion Edition (World 920513)|parent|capcom/cps1.cpp|0|384|224|59.637405|||good|Capcom\CPS1
-sf2ceb|Street Fighter II': Champion Edition (Playmark bootleg, set 1)|clone|capcom/cps1bl_5205.cpp|0|384|224|59.637405||sf2ce|imperfect|PlayMark
+sf2ceb|Street Fighter II': Champion Edition (Playmark bootleg, set 1)|clone|capcom/cps1bl_5205.cpp|0|384|224|59.637405||sf2ce|imperfect|Playmark
 sf2ceb2|Street Fighter II': Champion Edition (bootleg, set 1)|clone|capcom/cps1bl_5205.cpp|0|384|224|59.637405||sf2ce|imperfect|
 sf2ceb3|Street Fighter II': Champion Edition (bootleg, set 2)|clone|capcom/cps1bl_5205.cpp|0|384|224|59.637405||sf2ce|imperfect|
-sf2ceb4|Street Fighter II': Champion Edition (Playmark bootleg, set 2)|clone|capcom/cps1bl_5205.cpp|0|384|224|59.637405||sf2ce|imperfect|PlayMark
-sf2ceb5|Street Fighter II': Champion Edition (Playmark bootleg, set 3)|clone|capcom/cps1bl_5205.cpp|0|384|224|59.637405||sf2ce|imperfect|PlayMark
+sf2ceb4|Street Fighter II': Champion Edition (Playmark bootleg, set 2)|clone|capcom/cps1bl_5205.cpp|0|384|224|59.637405||sf2ce|imperfect|Playmark
+sf2ceb5|Street Fighter II': Champion Edition (Playmark bootleg, set 3)|clone|capcom/cps1bl_5205.cpp|0|384|224|59.637405||sf2ce|imperfect|Playmark
 sf2ceblp|Street Fighter II': Champion Edition (protected bootleg on non-dash board)|clone|capcom/cps1.cpp|0|384|224|59.637405||sf2ce|good|Capcom\CPS1
 sf2cebltw|Street Fighter II': Champion Edition ('Taiwan' bootleg with PAL)|clone|capcom/cps1.cpp|0|384|224|59.637405||sf2ce|good|Capcom\CPS1
 sf2ceds6|Street Fighter II': Champion Edition (Dstreet-6, bootleg)|clone|capcom/cps1.cpp|0|384|224|59.637405||sf2ce|good|Capcom\CPS1
@@ -33164,6 +33224,8 @@ sfiii3|Street Fighter III 3rd Strike: Fight for the Future (Europe 990608)|paren
 sfiii3j|Street Fighter III 3rd Strike: Fight for the Future (Japan 990608)|clone|capcom/cps3.cpp|0|384|224|59.599491||sfiii3|good|Capcom\CPS3
 sfiii3jr1|Street Fighter III 3rd Strike: Fight for the Future (Japan 990512)|clone|capcom/cps3.cpp|0|384|224|59.599491||sfiii3|good|Capcom\CPS3
 sfiii3n|Street Fighter III 3rd Strike: Fight for the Future (Japan 990608, NO CD)|clone|capcom/cps3.cpp|0|384|224|59.599491||sfiii3|good|Capcom\CPS3
+sfiii3na|Street Fighter III 3rd Strike: Fight for the Future (Asia 990608, NO CD)|clone|capcom/cps3.cpp|0|384|224|59.599491||sfiii3|good|Capcom\CPS3
+sfiii3nar1|Street Fighter III 3rd Strike: Fight for the Future (Asia 990512, NO CD)|clone|capcom/cps3.cpp|0|384|224|59.599491||sfiii3|good|Capcom\CPS3
 sfiii3nr1|Street Fighter III 3rd Strike: Fight for the Future (Japan 990512, NO CD)|clone|capcom/cps3.cpp|0|384|224|59.599491||sfiii3|good|Capcom\CPS3
 sfiii3r1|Street Fighter III 3rd Strike: Fight for the Future (Europe 990512)|clone|capcom/cps3.cpp|0|384|224|59.599491||sfiii3|good|Capcom\CPS3
 sfiii3u|Street Fighter III 3rd Strike: Fight for the Future (USA 990608)|clone|capcom/cps3.cpp|0|384|224|59.599491||sfiii3|good|Capcom\CPS3
@@ -33272,10 +33334,8 @@ sgunner2j|Steel Gunner 2 (Japan, Rev A)|clone|namco/namcos2.cpp|0|288|224|60.606
 sgunnerj|Steel Gunner (Japan)|clone|namco/namcos2.cpp|0|288|224|60.606061||sgunner|good|Namco\System2
 sgyxz|Warriors of Fate ('sgyxz' bootleg)|clone|capcom/fcrash.cpp|0|384|224|60.000000||wof|imperfect|All-In Electronic
 sh2_7604|Hitachi SH-2 (SH7604)|device|devices/cpu/sh/sh7604.cpp||||||||
-sh3be|Hitachi SH-3 (big)|device|||||||||
-sh3le|Hitachi SH-3 (little)|device|||||||||
-sh4be|Hitachi SH-4 (big)|device|||||||||
-sh4le|Hitachi SH-4 (little)|device|||||||||
+sh3|Hitachi SH-3 (Unidentified)|device|devices/cpu/sh/sh4.cpp||||||||
+sh4|Hitachi SH-4 (Unidentified)|device|devices/cpu/sh/sh4.cpp||||||||
 sh7014|Hitachi SH-2 (SH7014)|device|devices/cpu/sh/sh7014.cpp||||||||
 sh7014bsc|SH7014 Bus State Controller|device|devices/cpu/sh/sh7014_bsc.cpp||||||||
 sh7014dmac|SH7014 Direct Memory Access Controller|device|devices/cpu/sh/sh7014_dmac.cpp||||||||
@@ -33290,6 +33350,15 @@ sh7042|Hitachi SH-2 (SH7042)|device|devices/cpu/sh/sh7042.cpp||||||||
 sh7042a|Hitachi SH-2 (SH7042A)|device|devices/cpu/sh/sh7042.cpp||||||||
 sh7043|Hitachi SH-2 (SH7043)|device|devices/cpu/sh/sh7042.cpp||||||||
 sh7043a|Hitachi SH-2 (SH7043A)|device|devices/cpu/sh/sh7042.cpp||||||||
+sh7091|Hitachi SH7091|device|devices/cpu/sh/sh4.cpp||||||||
+sh7708s|Hitachi SH7708S|device|devices/cpu/sh/sh4.cpp||||||||
+sh7709|Hitachi SH7709|device|devices/cpu/sh/sh4.cpp||||||||
+sh7709s|Hitachi SH7709S|device|devices/cpu/sh/sh4.cpp||||||||
+sh7750|Hitachi SH7750|device|devices/cpu/sh/sh4.cpp||||||||
+sh7750r|Hitachi SH7750R|device|devices/cpu/sh/sh4.cpp||||||||
+sh7750s|Hitachi SH7750S|device|devices/cpu/sh/sh4.cpp||||||||
+sh7751|Hitachi SH7751|device|devices/cpu/sh/sh4.cpp||||||||
+sh7751r|Hitachi SH7751R|device|devices/cpu/sh/sh4.cpp||||||||
 sh_141|Shrek v1.41|parent|pinball/sam.cpp|||||||preliminary|Stern
 sh_adc_hs|SH2/704x ADC (high speed)|device|devices/cpu/sh/sh_adc.cpp||||||||
 sh_adc_ms|SH2/704x ADC (medium speed)|device|devices/cpu/sh/sh_adc.cpp||||||||
@@ -33361,6 +33430,7 @@ sharp_lh28f320bf|Sharp LH28F320BFHE-PBTL Flash|device|devices/machine/intelfsh.c
 sharp_lh28f400|Sharp LH28F400 Flash|device|devices/machine/intelfsh.cpp||||||||
 sharrier|Space Harrier (Rev A, 8751 315-5163A)|parent|sega/segahang.cpp|0|320|224|60.054389|||good|Sega
 sharrier1|Space Harrier (8751 315-5163)|clone|sega/segahang.cpp|0|320|224|60.054389||sharrier|good|Sega
+shatekds|Shatekids|parent|sigma/sigmab98.cpp|0|320|240|60.000000|sammymdl||good|Sammy
 shateki|Yataimura Shateki (1-player, Japan, Ver 1.000)|parent|sega/segasp.cpp|0|640|480|61.702586|segasp||preliminary|Sega
 shdancbl|Shadow Dancer (bootleg, set 1)|clone|sega/system16.cpp|0|320|224|60.000000||shdancer|imperfect|
 shdancbla|Shadow Dancer (bootleg, set 2)|clone|sega/system16.cpp|0|320|224|60.000000||shdancer|preliminary|
@@ -33396,7 +33466,7 @@ shinobld|Shinobi (Datsu bootleg, set 1)|clone|sega/system16.cpp|0|320|224|60.000
 shinoblda|Shinobi (Datsu bootleg, set 2)|clone|sega/system16.cpp|0|320|224|60.000000||shinobi|preliminary|Datsu
 shinobldb|Shinobi (Datsu bootleg, set 3)|clone|sega/system16.cpp|0|320|224|60.000000||shinobi|preliminary|Datsu
 shinobls|Shinobi (Star bootleg, System 16A)|clone|sega/segas16a.cpp|0|320|224|60.000000||shinobi|good|Sega\System16/Star
-shinygld|Shiny Golds|parent|playmark/sderby.cpp|0|320|240|57.470000|||good|PlayMark
+shinygld|Shiny Golds|parent|playmark/sderby.cpp|0|320|240|57.470000|||good|Playmark
 shippumd|Shippu Mahou Daisakusen (Japan)|clone|toaplan/raizing.cpp|270|320|240|59.637405||kingdmgp|good|Eighting/Raizing
 shiryu2|Strider Hiryu 2 (Japan 991213)|clone|sony/zn.cpp|0|640|480|60.000000|coh3002c|strider2|imperfect|Capcom
 shisen|Shisensho - Joshiryo-Hen (Japan, set 1)|clone|irem/m80.cpp|0|512|256|55.017606||matchit|good|Tamtex
@@ -33695,7 +33765,7 @@ slashout|Slashout (GDS-0004)|parent|sega/naomi.cpp|0|640|480|61.702586|naomigd||
 slbmania|Silverball Mania|parent|pinball/by35.cpp|||||||preliminary|Bally
 sldeluxe|Sweet Liberty Deluxe (AHG1575, US)|parent|acorn/aristmk5.cpp|0|735|292|50.080128|aristmk5||imperfect|Aristocrat
 sleicpin|Sleic Pin Ball|parent|pinball/sleic.cpp|||||||preliminary|Sleic
-sleyuan|Shuiguo Leyuan (V150UI)|parent||||||||preliminary|IGS
+sleyuan2|Shuiguo Leyuan II (V150UI)|parent|igs/spoker.cpp|0|512|240|60.000000|||preliminary|IGS
 slikshot|Slick Shot (V2.2)|parent|itech/itech8.cpp|90|256|240|60.000000|||preliminary|Grand Products/ITech
 slikshot16|Slick Shot (V1.6)|clone|itech/itech8.cpp|90|256|240|60.000000||slikshot|preliminary|Grand Products/ITech
 slikshot17|Slick Shot (V1.7)|clone|itech/itech8.cpp|90|256|240|60.000000||slikshot|preliminary|Grand Products/ITech
@@ -33863,7 +33933,7 @@ sms_sports_pad|Sega SMS Sports Pad (US)|device|devices/bus/sms_ctrl/sports.cpp||
 sms_sports_pad_jp|Sega Mark III Sports Pad (Japan)|device|devices/bus/sms_ctrl/sportsjp.cpp||||||||
 sms_teamplayer|Sega Mega Drive 4-Player Adaptor|device|devices/bus/sms_ctrl/teamplayer.cpp||||||||
 sms_xe1ap|Dempa Micom Soft Analog Controller (XE-1AP, Sega)|device|devices/bus/sms_ctrl/xe1ap.cpp||||||||
-smshilo|HI-LO Double Up Joker Poker|parent|misc/norautp.cpp|0|464|248|60.000000|||imperfect|SMS Manufacturing
+smshilo|HI-LO Double Up Joker Poker|parent|misc/norautp.cpp|0|464|248|60.000000|||good|SMS Manufacturing
 smsjoker|Joker Poker With Hi-Lo Double-Up|parent|misc/smsmcorp.cpp|0|432|256|60.000000|||good|SMS Manufacturing
 smssgame|Super Game (Sega Master System Multi-game bootleg, 01 Final Bubble Bobble)|parent|sega/sms_bootleg.cpp|0|268|224|59.922743|||preliminary|Sono
 smssgamea|Super Game (Sega Master System Multi-game bootleg, 01 Tri Formation)|clone|sega/sms_bootleg.cpp|0|268|224|59.922743||smssgame|preliminary|Seo Jin/TV-Tuning
@@ -33937,6 +34007,7 @@ soccerssu|Soccer Superstars (ver UAC)|clone|konami/konamigx.cpp|0|576|224|59.185
 soccrrmt|Soccer (Ramtek)|parent|ramtek/ramtek.cpp|0|455|262|60.053687|||preliminary|Ramtek
 socrking|Soccer Kings|parent|pinball/zac_2.cpp|||||||preliminary|Zaccaria
 socrkinga|Soccer Kings (alternate set)|clone|pinball/zac_2.cpp||||||socrking|preliminary|Zaccaria
+socrkingb|Soccer Kings (alternate set 2)|clone|pinball/zac_2.cpp||||||socrking|preliminary|Zaccaria
 socrkingg|Soccer Kings (German speech)|clone|pinball/zac_2.cpp||||||socrking|preliminary|Zaccaria
 socrkingi|Soccer Kings (Italian speech)|clone|pinball/zac_2.cpp||||||socrking|preliminary|Zaccaria
 software_list|Software List|device|emu/softlist_dev.cpp||||||||
@@ -34604,7 +34675,7 @@ spacetrk|Space Trek (upright)|parent|sega/vicdual.cpp|270|256|224|60.000000|||pr
 spacetrkc|Space Trek (cocktail)|clone|sega/vicdual.cpp|270|256|224|60.000000||spacetrk|preliminary|Sega
 spacewar|Space Wars|parent|cinematronics/cinemat.cpp|180|||38.000107|||good|Cinematronics
 spacewar_audio|Space Wars Sound Board|device|cinematronics/cinemat_a.cpp||||||||
-spacewin|Scacco Matto / Space Win|parent|playmark/sderby.cpp|0|320|240|60.000000|||good|PlayMark
+spacewin|Scacco Matto / Space Win|parent|playmark/sderby.cpp|0|320|240|60.000000|||good|Playmark
 spacewr3|Space War Part 3|clone|midw8080/8080bw.cpp|270|260|224|59.541985||invaders|imperfect|
 spacezap|Space Zap (Midway)|parent|midway/astrocde.cpp|0|352|240|60.054442|||good|Midway
 spacfury|Space Fury (revision C)|parent|sega/segag80v.cpp|180|||40.000000|||good|Sega
@@ -34709,6 +34780,7 @@ speedfrk_audio|Speed Freak Sound Board|device|cinematronics/cinemat_a.cpp|||||||
 speedmst|Speed Master (Ver. V1.0, Apr 29 2004)|parent|astrocorp/astrcorp.cpp|0|320|240|58.795164|||preliminary|D2 Enterprises
 speedmsta|Speed Master (Ver. V1.0, May 23 2003)|clone|astrocorp/astrcorp.cpp|0|320|240|58.795164||speedmst|preliminary|D2 Enterprises
 speedmstb|Speed Master (Ver. V1.0, Apr 28 2004)|clone|astrocorp/astrcorp.cpp|0|320|240|58.795164||speedmst|preliminary|D2 Enterprises
+speedrac|Speed Race (Taito)|parent|taito/taitottl.cpp|0|455|262|60.053687|||preliminary|Taito
 speedrcr|Speed Racer|parent|namco/namcofl.cpp|0|288|224|59.659091|||imperfect|Namco
 speedrs|Speed Race (Seletron / Olympia)|parent|olympia/lbeach.cpp|0|480|232|60.000000|||preliminary|Olympia/Seletron
 speedspn|Speed Spin|parent|tch/speedspn.cpp|180|384|240|60.000000|||good|TCH
@@ -34918,6 +34990,8 @@ srumbler|The Speed Rumbler (set 1)|parent|capcom/srumbler.cpp|270|352|240|57.500
 srumbler2|The Speed Rumbler (set 2)|clone|capcom/srumbler.cpp|270|352|240|57.500000||srumbler|good|Capcom
 srumbler3|The Speed Rumbler (set 3)|clone|capcom/srumbler.cpp|270|352|240|57.500000||srumbler|good|Capcom/Tecfri
 sryudens|Mahjong Seiryu Densetsu (Japan, NM502)|parent|dynax/ddenlovr.cpp|0|336|239|60.853200|||imperfect|Dynax/Face
+ss2000|Super Shanghai 2000 (standard. green board)|parent|igs/goldstar.cpp|0|512|224|60.000000|||preliminary|
+ss2000a|Super Shanghai 2000 - Wrestle Fiesta (30% bonus, red board)|parent|igs/goldstar.cpp|0|512|224|60.000000|||preliminary|
 ss2001|Super Shanghai 2001|parent|igs/goldstar.cpp|0|512|224|60.000000|||preliminary|
 ss2005|Super Shanghai 2005 (Japan, Rev A) (GDL-0031A)|parent|sega/naomi.cpp|0|640|480|61.702586|naomigd||preliminary|Star Fish
 ss2005o|Super Shanghai 2005 (Japan) (GDL-0031)|clone|sega/naomi.cpp|0|640|480|61.702586|naomigd|ss2005|preliminary|Star Fish
@@ -35041,9 +35115,9 @@ ssipkr24|SSI Poker (v2.4)|parent|misc/calomega.cpp|0|256|248|60.000000|||good|SS
 ssipkr30|SSI Poker (v3.0)|clone|misc/calomega.cpp|0|256|248|60.000000||ssipkr24|good|SSI
 ssipkr40|SSI Poker (v4.0)|clone|misc/calomega.cpp|0|256|248|60.000000||ssipkr24|good|SSI
 ssjkrpkr|Southern Systems Joker Poker|parent|misc/norautp.cpp|0|464|248|60.000000|||good|Southern Systems & Assembly
-sslam|Super Slam (set 1)|parent|playmark/sslam.cpp|0|304|240|58.000000|||good|PlayMark
-sslama|Super Slam (set 2)|clone|playmark/sslam.cpp|0|304|240|58.000000||sslam|good|PlayMark
-sslamb|Super Slam (set 3)|clone|playmark/sslam.cpp|0|304|240|58.000000||sslam|good|PlayMark
+sslam|Super Slam (set 1)|parent|playmark/sslam.cpp|0|304|240|58.000000|||good|Playmark
+sslama|Super Slam (set 2)|clone|playmark/sslam.cpp|0|304|240|58.000000||sslam|good|Playmark
+sslamb|Super Slam (set 3)|clone|playmark/sslam.cpp|0|304|240|58.000000||sslam|good|Playmark
 ssmissin|S.S. Mission|parent|nmk/nmk16.cpp|270|256|224|56.205036|||good|Comad
 ssoldier|Superior Soldiers (US)|parent|irem/m92.cpp|0|320|240|60.000000|||good|Irem\M92
 ssonicbr|SegaSonic Bros. (prototype, hack)|parent|sega/segac2.cpp|0|256|224|59.922743|||good|
@@ -35430,11 +35504,11 @@ super21p|Super 21|parent|misc/goldnpkr.cpp|0|256|232|60.096154|||imperfect|Publi
 super555|Super 555 (English version V1.5)|parent|misc/gms.cpp|0|512|256|58.000000|||preliminary|GMS
 super7|Super Seven|clone|igs/goldstar.cpp|0|512|224|60.000000||cmaster|preliminary|
 super70s|Super 70's (V100US)|parent|igs/igs_m036.cpp|0|512|256|60.000000|||preliminary|IGS
-super9|Super Nove (Playmark, Lire currency)|clone|igs/goldstar.cpp|0|512|224|60.000000||goldstar|preliminary|PlayMark
+super9|Super Nove (Playmark, Lire currency)|clone|igs/goldstar.cpp|0|512|224|60.000000||goldstar|preliminary|Playmark
 super97|Super 97 (Ver. 1.00)|parent|misc/blitz68k.cpp|0|512|248|60.000000|||preliminary|Cadillac Jack
 super972|Super 97-2 (Witch Bonus)|clone|igs/goldstar.cpp|0|512|224|60.000000||ns8lines|preliminary|
 super98|Super 98 (3-hands, ICP-1)|clone|misc/goldnpkr.cpp|0|256|256|50.080128||bsuerte|good|
-super9a|Super Nove (Playmark, Euro currency)|clone|igs/goldstar.cpp|0|512|224|60.000000||goldstar|preliminary|PlayMark
+super9a|Super Nove (Playmark, Euro currency)|clone|igs/goldstar.cpp|0|512|224|60.000000||goldstar|preliminary|Playmark
 superabc|Super ABC (Pac-Man multigame kit, Sep. 03 1999)|parent|pacman/pacman.cpp|90|288|224|60.606061|||good|Two Bit Score
 superabco|Super ABC (Pac-Man multigame kit, Mar. 08 1999)|clone|pacman/pacman.cpp|90|288|224|60.606061||superabc|good|Two Bit Score
 superb2k|Super Butterfly 2000|parent|bordun/skylncr.cpp|0|512|256|60.000000|||preliminary|Random Games
@@ -35575,7 +35649,7 @@ swarm|Swarm (bootleg?)|clone|galaxian/galaxian.cpp|90|768|224|60.606061||galaxia
 swat|SWAT (315-5048)|parent|sega/system1.cpp|270|512|224|60.096154|||good|Coreland/Sega
 swatpolc|SWAT Police|parent|misc/esd16.cpp|0|320|240|60.000000|||good|ESD
 swcourt|Super World Court (World)|parent|namco/namcona1.cpp|0|304|224|60.000000|||good|Namco\NA
-swcourtb|Super World Court (World, bootleg)|clone|namco/namcona1.cpp|0|304|224|60.000000||swcourt|good|Namco\NA/PlayMark
+swcourtb|Super World Court (World, bootleg)|clone|namco/namcona1.cpp|0|304|224|60.000000||swcourt|good|Namco\NA/Playmark
 swcourtj|Super World Court (Japan)|clone|namco/namcona1.cpp|0|304|224|60.000000||swcourt|good|Namco\NA
 swe1pb|Pinball 2000: Star Wars Episode 1|parent|midway/pinball2k.cpp|0|640|480|60.054866|||preliminary|Midway
 sweetgal|Sweet Gal (Japan 850510 SWG 1-02)|clone|nichibutsu/nightgal.cpp|0|256|224|59.090909||sexygal|preliminary|Nichibutsu
@@ -35778,6 +35852,7 @@ tatacot|Tatacot (JA 951128 V1.000)|clone|sega/stv.cpp|0|352|224|59.764802|stvbio
 tattack|Time Attacker|parent|misc/tattack.cpp|270|200|232|60.000000|||imperfect|Shonan
 tattass|Tattoo Assassins (US prototype, Mar 14 1995)|parent|dataeast/deco32.cpp|0|320|240|57.799650|||imperfect|Data East Pinball
 tattassa|Tattoo Assassins (Asia prototype, Mar 14 1995)|clone|dataeast/deco32.cpp|0|320|240|57.799650||tattass|imperfect|Data East Pinball
+tattasso|Tattoo Assassins (US prototype, Mar 14 1995, older sound)|clone|dataeast/deco32.cpp|0|320|240|57.799650||tattass|imperfect|Data East Pinball
 taurs_l1|Taurus (Shuffle) (L-1)|parent|pinball/wms_shuffle.cpp|||||||preliminary|Williams
 taxi_l3|Taxi (Marilyn) (L-3)|clone|pinball/s11b.cpp||||||taxi_l4|preliminary|Williams
 taxi_l4|Taxi (Lola) (L-4)|parent|pinball/s11b.cpp|||||||preliminary|Williams
@@ -35994,6 +36069,7 @@ terrlake|Terrific Lake|parent|pinball/play_3.cpp|||||||preliminary|Sport Matic
 tesorone|Tesorone Dell'Isola (Italy, v2.41)|clone|subsino/subsino.cpp|0|512|224|60.000000||stbsub|good|Subsino
 tesorone230|Tesorone Dell'Isola (Italy, v2.30)|clone|subsino/subsino.cpp|0|512|224|60.000000||stbsub|good|Subsino
 tesorone240|Tesorone Dell'Isola (Italy, v2.40)|clone|subsino/subsino.cpp|0|512|224|60.000000||stbsub|good|Subsino
+testlove|Love Power|parent|skeleton/testlove.cpp|||||||preliminary|
 tetfight|Tetris Fighters|parent|acorn/ssfindo.cpp|0|735|292|50.080128|||preliminary|Sego
 tetgiano|Tetris Giant / Tetris Dekaris (MDA-C0076)|clone|sega/segasp.cpp|0|640|480|61.702586|segasp|tetgiant|preliminary|Sega
 tetgiant|Tetris Giant / Tetris Dekaris (Ver.2.000)|parent|sega/segasp.cpp|0|640|480|61.702586|segasp||preliminary|Sega
@@ -36645,7 +36721,9 @@ tpi6525|6525 TPI|device|devices/machine/6525tpi.cpp||||||||
 tpkboram|PK Turbo|parent|skeleton/boramz80.cpp|0|256|256|60.000000|||preliminary|Boram
 tpkborama|PK Turbo (Ver 2.3B2, encrypted)|clone|skeleton/boramz80.cpp|0|256|256|60.000000||tpkboram|preliminary|Boram
 tpkg2|PK Turbo Great 2|parent|skeleton/boramz80.cpp|0|256|256|60.000000|||preliminary|Boram
-tpoker2|Turbo Poker 2|parent|misc/norautp.cpp|0|464|248|60.000000|||preliminary|Micro Manufacturing
+tpoker2|Turbo Poker 2 (set 1)|parent|misc/norautp.cpp|0|464|248|60.000000|||preliminary|Micro Manufacturing
+tpoker2a|Turbo Poker 2 (set 2)|clone|misc/norautp.cpp|0|464|248|60.000000||tpoker2|preliminary|Micro Manufacturing
+tpoker2b|Turbo Poker 2 (set 3)|clone|misc/norautp.cpp|0|464|248|60.000000||tpoker2|preliminary|Micro Manufacturing
 tqst|Treasure Quest|parent|jpm/jpmimpct.cpp|0|400|300|48.858662|||good|Ace
 tqstp|Treasure Quest (Protocol)|clone|jpm/jpmimpct.cpp|0|400|300|48.858662||tqst|good|Ace
 trackfld|Track & Field|parent|konami/trackfld.cpp|0|256|224|60.000000|||good|Konami
@@ -36689,9 +36767,10 @@ trikitri|Triki Triki (bootleg of Lover Boy)|clone|cinematronics/jack.cpp|90|256|
 triothep|Trio The Punch - Never Forget Me... (World)|parent|dataeast/actfancr.cpp|0|256|240|60.000000|||imperfect|Data East
 triothepj|Trio The Punch - Never Forget Me... (Japan)|clone|dataeast/actfancr.cpp|0|256|240|60.000000||triothep|imperfect|Data East
 tripdraw|Tripple Draw (V3.1 s)|parent|misc/statriv2.cpp|0|320|240|59.992284|||good|Status Games
-tripfev|Triple Fever (V108US)|parent|igs/igs_m027xa.cpp|0|512|240|60.000000|||imperfect|IGS
+tripfev|Triple Fever (V110US)|parent|igs/igs_m027xa.cpp|0|512|240|60.000000|||imperfect|IGS
 tripfev105us|Triple Fever (V105US)|clone|igs/igs_m027xa.cpp|0|512|240|60.000000||tripfev|preliminary|IGS
 tripfev107us|Triple Fever (V107US)|clone|igs/igs_m027xa.cpp|0|512|240|60.000000||tripfev|imperfect|IGS
+tripfev108us|Triple Fever (V108US)|clone|igs/igs_m027xa.cpp|0|512|240|60.000000||tripfev|imperfect|IGS
 tripjack|Triple Jack (V1.6G)|parent|misc/cb2001.cpp|0|512|256|60.000000|||preliminary|Dyna
 tripjok|Triple Joker (Bingo)|parent|pinball/bingo.cpp|||||||preliminary|Belgium/Seeben
 triplay|Chicago Cubs' Triple Play|parent|pinball/gts80b.cpp|||||||preliminary|Gottlieb
@@ -36758,7 +36837,7 @@ tron5|Tron (5/12)|clone|midway/mcr.cpp|90|512|480|30.000000||tron|good|Bally Mid
 tronger|Tron (Germany)|clone|midway/mcr.cpp|90|512|480|30.000000||tron|good|Bally Midway
 troopy|Troopy (bootleg of Mr. Kougar)|clone|galaxian/scramble.cpp|90|256|224|60.606061||mrkougar|imperfect|
 tropchnc|Tropical Chance|parent|konami/stingnet.cpp|90|640|480|60.000000|||preliminary|Konami
-tropfrt|Tropical Fruits (V. 24-06.00 Rev. 4.0)|parent|playmark/sderby.cpp|0|320|240|60.000000|||preliminary|PlayMark
+tropfrt|Tropical Fruits (V. 24-06.00 Rev. 4.0)|parent|playmark/sderby.cpp|0|320|240|60.000000|||preliminary|Playmark
 trophyh|Trophy Hunting - Bear & Moose V1.00|parent|seta/seta2.cpp|0|320|240|60.000000|||imperfect|Sammy
 trophyht|Trophy Hunting - Bear & Moose V1.00 (location test)|clone|seta/seta2.cpp|0|320|240|60.000000||trophyh|imperfect|Sammy
 trpdlght|Tropical Delight (0100269V, NSW/ACT)|parent|acorn/aristmk5.cpp|0|735|292|50.080128|aristmk5||imperfect|Aristocrat
@@ -36843,7 +36922,7 @@ tsururin|Tsururin Kun|parent|konami/konmedal.cpp|0|288|224|60.000000|||prelimina
 tsuwaku|Tsuugakuro no Yuuwaku (Japan)|parent|nichibutsu/hrdvd.cpp|0|543|465|59.922749|nichidvd||preliminary|Just&Just/Love Factory/Nichibutsu
 tt5665|Tontek TT5665 ADPCM Voice Synthesis LSI|device|devices/sound/tt5665.cpp||||||||
 tt_game|unknown Toptronic pinball game|parent|pinball/gts3.cpp|||||||preliminary|Top Tronic
-ttactoe|Tic Tac Toe (Sundance bootleg of New Lucky 8 Lines)|parent|igs/goldstar.cpp|0|512|224|60.000000|||preliminary|Sundance
+ttactoe|Tic Tac Toe (Sundance bootleg of New Lucky 8 Lines)|parent|igs/goldstar.cpp|0|512|224|60.000000|||good|Sundance
 ttblock|T.T Block|parent|taito/taitottl.cpp|0|455|262|60.053687|||preliminary|Taito
 ttchamp|Table Tennis Champions|parent|misc/ttchamp.cpp|0|320|200|60.000000|||good|Gamart
 ttchampa|Table Tennis Champions (Palencia Elektronik license)|clone|misc/ttchamp.cpp|0|320|200|60.000000||ttchamp|good|Gamart/Palencia Elektronik
@@ -36871,7 +36950,7 @@ tumbleb|Tumble Pop (bootleg)|clone|dataeast/tumbleb.cpp|0|320|240|58.000000||tum
 tumbleb2|Tumble Pop (bootleg with PIC)|clone|dataeast/tumbleb.cpp|0|320|240|58.000000||tumblep|imperfect|
 tumblebed|Tumble Pop (Electronic Devices bootleg)|clone|edevices/diverboy.cpp|0|318|240|60.000000||tumblep|preliminary|Electronic Devices
 tumblep|Tumble Pop (World)|parent|dataeast/supbtime.cpp|0|320|240|57.799650|||imperfect|Data East
-tumblepba|Tumble Pop (Playmark bootleg)|clone|dataeast/tumbleb.cpp|0|320|240|58.000000||tumblep|preliminary|PlayMark
+tumblepba|Tumble Pop (Playmark bootleg)|clone|dataeast/tumbleb.cpp|0|320|240|58.000000||tumblep|preliminary|Playmark
 tumblepj|Tumble Pop (Japan)|clone|dataeast/supbtime.cpp|0|320|240|57.799650||tumblep|imperfect|Data East
 tunhunt|Tunnel Hunt|parent|atari/tunhunt.cpp|90|256|240|60.000000|||good|Atari
 tunhuntc|Tunnel Hunt (Centuri)|clone|atari/tunhunt.cpp|90|256|240|60.000000||tunhunt|good|Atari/Centuri
@@ -37074,6 +37153,7 @@ unkanyw|unknown AnyWorks / Sega medal game BIOS|parent|sega/anyworks.cpp|0|512|2
 unkbel|unknown Belatra slot machine|parent|misc/belatra.cpp|0|735|292|50.080128|||preliminary|Belatra
 unkboram|unknown Boram poker game|parent|skeleton/boramz80.cpp|0|256|256|60.000000|||preliminary|Boram
 unkbpmed|unknown Banpresto medal game|parent|skeleton/banpresto_tomy_h8s.cpp|0|640|480|60.000000|||preliminary|Banpresto
+unkbubsc|unknown bubble soccer game|parent|ice/chexx.cpp|||||||preliminary|
 unkch1|New Cherry Gold '99 (bootleg of Super Cherry Master) (set 1)|clone|igs/goldstar.cpp|0|512|240|60.000000||scmaster|good|
 unkch2|Super Cherry Gold (bootleg of Super Cherry Master)|clone|igs/goldstar.cpp|0|512|240|60.000000||scmaster|good|
 unkch3|New Cherry Gold '99 (bootleg of Super Cherry Master) (set 2)|clone|igs/goldstar.cpp|0|512|240|60.000000||scmaster|good|
@@ -37091,7 +37171,6 @@ unkhorse|unknown Japanese horse gambling game|parent|misc/unkhorse.cpp|270|256|2
 unkhpslt|unknown Hobby Play slot machine|parent|misc/hobbyplay.cpp|||||||preliminary|Hobby Play
 unkitpkr|unknown Italian poker game|parent|midcoin/wallc.cpp|0|256|256|60.000000|||good|
 unkkonmd|unknown Konami medal game (game code GS662)|parent|konami/konmedal68k.cpp|0|360|224|59.620000|||preliminary|Konami
-unkljfpk|unknown LJF Corporation poker game|parent||||||||preliminary|LJF
 unkpacg|unknown 'Pac-Man' gambling game (set 1)|parent|misc/4enraya.cpp|0|256|224|60.000000|||good|
 unkpacga|Pucman|clone|misc/4enraya.cpp|0|256|224|60.000000||unkpacg|good|IDI
 unkpacgb|unknown 'Pac-Man' gambling game (set 2)|clone|misc/4enraya.cpp|0|256|224|60.000000||unkpacg|good|
@@ -37141,6 +37220,7 @@ upd78c05|NEC uPD78C05|device|devices/cpu/upd7810/upd7810.cpp||||||||
 upd78c06|NEC uPD78C06|device|devices/cpu/upd7810/upd7810.cpp||||||||
 upd78c10|NEC uPD78C10|device|devices/cpu/upd7810/upd7810.cpp||||||||
 upd78c11|NEC uPD78C11|device|devices/cpu/upd7810/upd7810.cpp||||||||
+upd78c14|NEC uPD78C14|device|devices/cpu/upd7810/upd7810.cpp||||||||
 upd96050|NEC uPD96050|device|devices/cpu/upd7725/upd7725.cpp||||||||
 upndown|Up'n Down (315-5030)|parent|sega/system1.cpp|270|512|224|60.096154|||good|Sega
 upndownu|Up'n Down (not encrypted)|clone|sega/system1.cpp|270|512|224|60.096154||upndown|good|Sega
@@ -38104,10 +38184,10 @@ wb3bbl|Wonder Boy III - Monster Lair (bootleg)|clone|sega/system16.cpp|0|320|224
 wb3bble|Wonder Boy III - Monster Lair (encrypted bootleg)|clone|sega/system16.cpp|0|320|224|60.000000||wb3|preliminary|
 wbbc97|Beach Festival World Championship 1997|parent|vsystem/pspikes.cpp|0|342|240|60.000000|||good|Comad
 wbdeluxe|Wonder Boy Deluxe|clone|sega/system1.cpp|0|512|224|60.096154||wboy|good|Vision Electronics
-wbeachvl|World Beach Volley (set 1, PIC16C57 audio CPU)|parent|playmark/playmark.cpp|0|320|240|58.000000|||imperfect|PlayMark
-wbeachvl2|World Beach Volley (set 2)|clone|playmark/playmark.cpp|0|320|240|58.000000||wbeachvl|imperfect|PlayMark
-wbeachvl3|World Beach Volley (set 3)|clone|playmark/playmark.cpp|0|320|240|58.000000||wbeachvl|imperfect|PlayMark
-wbeachvla|World Beach Volley (set 1, S87C751 audio CPU)|clone|playmark/playmark.cpp|0|320|240|58.000000||wbeachvl|imperfect|PlayMark
+wbeachvl|World Beach Volley (set 1, PIC16C57 audio CPU)|parent|playmark/playmark.cpp|0|320|240|58.000000|||imperfect|Playmark
+wbeachvl2|World Beach Volley (set 2)|clone|playmark/playmark.cpp|0|320|240|58.000000||wbeachvl|imperfect|Playmark
+wbeachvl3|World Beach Volley (set 3)|clone|playmark/playmark.cpp|0|320|240|58.000000||wbeachvl|imperfect|Playmark
+wbeachvla|World Beach Volley (set 1, S87C751 audio CPU)|clone|playmark/playmark.cpp|0|320|240|58.000000||wbeachvl|imperfect|Playmark
 wbingo06|Win Bingo 2006|parent|misc/winbingo.cpp|0|512|256|60.000000|||preliminary|
 wbml|Wonder Boy: Monster Land (Japan New Ver., MC-8123, 317-0043)|parent|sega/system1.cpp|0|512|224|60.096154|||good|Sega/Westone
 wbmlb|Wonder Boy: Monster Land (English bootleg set 1)|clone|sega/system1.cpp|0|512|224|60.096154||wbml|good|
@@ -38313,6 +38393,7 @@ winbid|Winning Bid (English)|parent|misc/wms.cpp|0|256|224|60.000000|||prelimina
 winbidr|Winning Bid (Russian)|clone|misc/wms.cpp|0|256|224|60.000000||winbid|preliminary|WMS
 winbingo|Win Win Bingo (Ver. GM.03.3, Feb 23 2006)|parent|astrocorp/astrcorp.cpp|0|512|240|58.869413|||preliminary|Astro
 winbingoa|Win Win Bingo (Ver. GM.05.1, May 11 2006)|clone|astrocorp/astrcorp.cpp|0|512|240|58.869413||winbingo|preliminary|Astro
+winbnk88|Winbank Joker Poker|parent|misc/norautp.cpp|0|464|248|60.000000|||good|Noraut
 windheat|Winding Heat (EAA, Euro v2.11)|parent|konami/zr107.cpp|0|512|384|60.000000|||imperfect|Konami
 windheata|Winding Heat (AAA, Asia v2.11)|clone|konami/zr107.cpp|0|512|384|60.000000||windheat|imperfect|Konami
 windheatj|Winding Heat (JAA, Japan v2.11)|clone|konami/zr107.cpp|0|512|384|60.000000||windheat|imperfect|Konami
@@ -38339,9 +38420,9 @@ winner82|Winners Circle (82)|parent|misc/corona.cpp|0|256|240|60.000000|||good|C
 winrun|Winning Run (World) (89/06/06, Ver.09)|parent|namco/namcos21.cpp|0|496|480|60.606061|||imperfect|Namco
 winrun91|Winning Run '91 (Japan) (1991/03/05, Main Ver 1.0, Sub Ver 1.0)|parent|namco/namcos21.cpp|0|496|480|60.606061|||imperfect|Namco
 winrungp|Winning Run Suzuka Grand Prix (Japan) (89/12/03, Ver.02)|parent|namco/namcos21.cpp|0|496|480|60.606061|||imperfect|Namco
-winspike|Winning Spike (ver EAA)|parent|konami/konamigx.cpp|0|288|224|59.185606|konamigx||preliminary|Konami\GX
-winspikea|Winning Spike (ver AAA)|clone|konami/konamigx.cpp|0|288|224|59.185606|konamigx|winspike|preliminary|Konami\GX
-winspikej|Winning Spike (ver JAA)|clone|konami/konamigx.cpp|0|288|224|59.185606|konamigx|winspike|preliminary|Konami\GX
+winspike|Winning Spike (ver EAA)|parent|konami/konamigx.cpp|0|288|224|59.185606|konamigx||imperfect|Konami\GX
+winspikea|Winning Spike (ver AAA)|clone|konami/konamigx.cpp|0|288|224|59.185606|konamigx|winspike|imperfect|Konami\GX
+winspikej|Winning Spike (ver JAA)|clone|konami/konamigx.cpp|0|288|224|59.185606|konamigx|winspike|imperfect|Konami\GX
 wintbob|The Winter Bobble (bootleg of Snow Bros.)|clone|kaneko/snowbros.cpp|0|256|224|57.500000||snowbros|good|Sakowa Project Korea
 winterht|Winter Heat (JUET 971012 V1.000)|parent|sega/stv.cpp|0|352|224|59.764802|stvbios||imperfect|Sega\STV
 wipeormt|Wipeout (Ramtek)|parent|ramtek/ramtek.cpp|0|455|262|60.053687|||preliminary|Ramtek
@@ -38482,7 +38563,7 @@ wofpic|Warriors of Fate (bootleg with PIC16C57)|clone|capcom/cps1bl_pic.cpp|0|38
 wofr1|Warriors of Fate (World 921002)|clone|capcom/cps1.cpp|0|384|224|59.637405||wof|good|Capcom\CPS1
 wofr1bl|Warriors of Fate (bootleg)|clone|capcom/fcrash.cpp|0|384|224|60.000000||wof|imperfect|
 wofu|Warriors of Fate (USA 921031)|clone|capcom/cps1.cpp|0|384|224|59.637405||wof|good|Capcom\CPS1
-wolffang|Wolf Fang -Kuhga 2001- (Japan)|clone|dataeast/rohga.cpp|0|320|240|58.000000||rohga|imperfect|Data East
+wolffang|Wolf Fang: Kuuga 2001 (Japan)|clone|dataeast/rohga.cpp|0|320|240|58.000000||rohga|imperfect|Data East
 wolfman|Wolf Man|parent|pinball/peyper.cpp|||||||preliminary|Peyper
 wolfpack|Wolf Pack (prototype)|parent|atari/wolfpack.cpp|180|512|224|60.000000|||imperfect|Atari
 wonder3|Wonder 3 (Japan 910520)|clone|capcom/cps1.cpp|0|384|224|59.637405||3wonders|good|Capcom\CPS1
@@ -38802,9 +38883,9 @@ xybots1|Xybots (rev 1)|clone|atari/xybots.cpp|0|336|240|59.922743||xybots|good|A
 xybotsf|Xybots (French, rev 3)|clone|atari/xybots.cpp|0|336|240|59.922743||xybots|good|Atari
 xybotsg|Xybots (German, rev 3)|clone|atari/xybots.cpp|0|336|240|59.922743||xybots|good|Atari
 xyddz|Xiaoyao Dou Dizhu|parent|igs/igs_m036.cpp|0|512|256|60.000000|||preliminary|IGS
-xyddzhh|Xingyun Dou Dizhu|parent|bmc/bmcpokr.cpp|0|480|240|58.935788|||imperfect|Herb Home
+xyddzhh|Xingyun Dou Dizhu|parent|bmc/bmcpokr.cpp|0|480|240|58.935788|||good|Herb Home
 xymg|Xingyun Manguan (China, V651C, set 1)|parent|igs/igs011.cpp|0|512|240|60.000000|||good|IGS
-xymga|Xingyun Manguan (China, V651C, set 2)|clone|igs/igs011.cpp|0|512|240|60.000000||xymg|good|IGS
+xymga|Xingyun Manguan (China, V651C, set 2)|clone|igs/igs011.cpp|0|512|240|60.000000||xymg|preliminary|IGS
 xyonix|Xyonix|parent|misc/xyonix.cpp|0|320|224|61.515748|||good|Philko
 xypdk|Xingyun Pao De Kuai (V106CN)|parent|igs/igs_m027.cpp|0|512|240|60.000000|||imperfect|IGS
 xypmd|Xingyun Paomadi Super (V401CN)|parent|igs/igs_68k_023vid.cpp|0|448|224|60.000000|||preliminary|IGS
@@ -38974,6 +39055,7 @@ zeus2|Midway Zeus2|device|devices/video/zeus2.cpp||||||||
 zfmicro_usb|ZFMicro PCIUSB Host Controller|device|devices/machine/zfmicro_usb.cpp||||||||
 zgundm|Mobile Suit Z-Gundam: A.E.U.G. vs Titans (ZGA1 Ver. A)|parent|namco/namcops2.cpp|0|640|480|60.000000|sys246||preliminary|Banpresto/Capcom
 zgundmdx|Mobile Suit Z-Gundam: A.E.U.G. vs Titans DX (ZDX1 Ver. A)|parent|namco/namcops2.cpp|0|640|480|60.000000|sys246||preliminary|Banpresto/Capcom
+zhonggmj|Zhongguo Majiang|parent|skeleton/iam2.cpp|0|512|256|60.000000|||preliminary|I.A.M.
 zhongguo|Zhongguo Chu Da D (V102C)|parent|igs/igs_m027.cpp|0|512|240|60.000000|||imperfect|IGS
 zigzagb|Zig Zag (bootleg Dig Dug conversion on Galaxian hardware, set 1)|parent|galaxian/galaxian.cpp|90|768|224|60.606061|||good|LAX
 zigzagb2|Zig Zag (bootleg Dig Dug conversion on Galaxian hardware, set 2)|clone|galaxian/galaxian.cpp|90|768|224|60.606061||zigzagb|good|LAX
