@@ -11,6 +11,7 @@ ImageComponent::ImageComponent(WindowManager& window, bool keepRatio, const Path
   , mPath(imagePath)
   , mFlipX(false)
   , mFlipY(false)
+  , mTiled(false)
   , mTopLeftColor(0xFFFFFFFF)
   , mTopRightColor(0xFFFFFFFF)
   , mBottomLeftColor(0xFFFFFFFF)
@@ -26,7 +27,7 @@ ImageComponent::ImageComponent(WindowManager& window, bool keepRatio, const Path
   , mVisible(true)
   , mKeepRatio(keepRatio)
 {
-  if (!imagePath.IsEmpty()) setImage(imagePath);
+  if (!imagePath.IsEmpty()) setImage(imagePath, false);
 }
 
 void ImageComponent::resize()
@@ -94,23 +95,31 @@ void ImageComponent::resize()
   onSizeChanged();
 }
 
+void ImageComponent::OnPathChanged()
+{
+  mPath = mOriginalPath;
+  TransformPath(mPath);
+  if (mPath.IsEmpty() || !ResourceManager::fileExists(mPath)) mTexture.reset();
+  else mTexture = TextureResource::get(mPath, mTiled, mForceLoad, mDynamic);
+}
+
 void ImageComponent::setImage(const Path& path, bool tile)
 {
-  if (mPath != path || (mTexture && (mTexture->isTiled() != tile)))
+  if (mOriginalPath != path || (mTexture && (mTexture->isTiled() != tile)))
   {
-    mPath = path;
-    if (path.IsEmpty() || !ResourceManager::fileExists(path)) mTexture.reset();
-    else mTexture = TextureResource::get(path, tile, mForceLoad, mDynamic);
+    PathIsAboutToChange(path);
+    mOriginalPath = path;
+    mTiled = tile;
+    OnPathChanged();
     resize();
   }
 }
 
-/**
- * Set image from data scraped
- */
 void ImageComponent::setImage(const char* image, size_t length, bool tile)
 {
-  mPath = "!";
+  if (!mPath.IsEmpty()) PathIsAboutToChange(Path::Empty);
+  mPath = Path::Empty;
+  mTiled = tile;
   mTexture.reset();
   mTexture = TextureResource::get(Path::Empty, tile);
   mTexture->initFromMemory(image, length);
@@ -120,7 +129,9 @@ void ImageComponent::setImage(const char* image, size_t length, bool tile)
 
 void ImageComponent::setImage(const std::shared_ptr<TextureResource>& texture)
 {
-  mPath = "!";
+  if (!mPath.IsEmpty()) PathIsAboutToChange(Path::Empty);
+  mPath = Path::Empty;
+  mTiled = false;
   mTexture = texture;
   resize();
 }

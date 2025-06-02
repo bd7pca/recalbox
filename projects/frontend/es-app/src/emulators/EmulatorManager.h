@@ -170,6 +170,16 @@ class EmulatorManager : public INoCopy
     [[nodiscard]] static EmulatorData GetGameEmulator(const FileData& game) ;
 
     /*!
+     * @brief Get final emulator/core names used to run the given game.
+     * this method explore all config files and override to find out final names
+     * the difference between this method and GetGameEmulator is that this method use cached data
+     * but is NOT thread safe.
+     * @param game Game to get emulator/core for
+     * @return Emulator/Core holder. May be invalid.
+     */
+    [[nodiscard]] static EmulatorData GetGameEmulatorCached(const FileData& game) ;
+
+    /*!
      * @brief Get emulator list for the given system. The first item is the default emulator
      * @param system System to get emulator list from
      * @return Emulator list

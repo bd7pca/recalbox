@@ -81,6 +81,26 @@ class TextScrollComponent : public ThemableComponent
      */
     [[nodiscard]] ThemeElementType GetThemeElementType2() const override { return ThemeElementType::Text; }
 
+
+    /*!
+     * @brief Upper class may reimplement and process new text
+     * @param newText new text
+     */
+    virtual void TextIsAboutToChange(const String& newText) { (void)newText; }
+
+    /*!
+     * @brief Give a chance to upper rimplementation to transform the text before it is stored into displayable
+     * default implementation does nothing
+     * @param text Text to transform
+     */
+    virtual void TransformText(String& text) { (void)text; };
+
+    /*!
+     * @brief Upper implementation may call this method to force the displayed text tu update
+     * calling TransformText
+     */
+    void ForceTextUpdate() { onTextChanged(); }
+
     //! Set text bold
     void SetBold(bool state) { mFontStyle.SetBold(state); }
 

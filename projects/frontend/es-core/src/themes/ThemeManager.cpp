@@ -7,6 +7,7 @@
 #include "guis/GuiSyncWaiter.h"
 #include "utils/locale/LocaleHelper.h"
 #include "guis/GuiMsgBox.h"
+#include "emulators/EmulatorManager.h"
 #include <systems/SystemData.h>
 
 ThemeManager::ThemeManager(IGlobalVariableResolver& globalResolver)
@@ -239,4 +240,152 @@ bool ThemeManager::AnalyseAndSwitch(WindowManager& window, const Path& themePath
 
   name = "<not a theme>";
   return false;
+}
+
+#include "EmulationStation.h"
+
+const HashMap<String, ThemeManager::ThemeContextGlobalResolver>& ThemeManager::GetThemeContextGlobalResolverMap()
+{
+  static const HashMap<String, ThemeManager::ThemeContextGlobalResolver> sMap
+  {
+    { "recalbox.version",  [](String& string) { string = PROGRAM_VERSION_STRING; } },
+    { "recalbox.built",    [](String& string) { string = PROGRAM_BUILT_STRING; } },
+    { "settings.language", [](String& string) { string = RecalboxConf::Instance().GetSystemLanguage(); if (int p = string.Find('_'); p > 0) string.Delete(p, string.Count() - p); } },
+    { "settings.locale",   [](String& string) { string = RecalboxConf::Instance().GetSystemLanguage(); } },
+    { "settings.timezone", [](String& string) { string = RecalboxConf::Instance().GetSystemTimezone(); } },
+    { "hardware.board",    [](String& string) { string = Board::GetBoardName(); } },
+  };
+  return sMap;
+}
+
+const HashMap<String, ThemeManager::ThemeContextDisplayedSystemResolver>& ThemeManager::GetThemeContextDisplayedSystemResolverMap()
+{
+  static const HashMap<String, ThemeManager::ThemeContextDisplayedSystemResolver> sMap
+  {
+    { "system",                [](String& string, const SystemData& system) { string = system.FullName(); } },
+    { "system.logo",           [](String& string, const SystemData& system) { string = (Path("/recalbox/system/resources/logos") / (system.Name() + ".svg")).ToString(); } },
+    { "system.name",           [](String& string, const SystemData& system) { string = system.Name(); } },
+    { "system.manufacturer",   [](String& string, const SystemData& system) { string = system.Descriptor().Manufacturer(); } },
+    { "system.releasedate",    [](String& string, const SystemData& system) { string = system.Descriptor().ReleaseDate(); } },
+    { "system.type",           [](String& string, const SystemData& system) { string = SystemDescriptor::ConvertSystemTypeToString(system.Descriptor().Type()); } },
+    { "system.type.name",      [](String& string, const SystemData& system) { string = SystemDescriptor::TypeFriendlyName(system.Descriptor().Type()); } },
+    { "system.input.pad",      [](String& string, const SystemData& system) { string = SystemDescriptor::ConvertDeviceRequirementToString(system.Descriptor().PadRequirement()); } },
+    { "system.input.mouse",    [](String& string, const SystemData& system) { string = SystemDescriptor::ConvertDeviceRequirementToString(system.Descriptor().MouseRequirement()); } },
+    { "system.input.keyboard", [](String& string, const SystemData& system) { string = SystemDescriptor::ConvertDeviceRequirementToString(system.Descriptor().KeyboardRequirement()); } },
+  };
+  return sMap;
+}
+
+const HashMap<String, ThemeManager::ThemeContextGameAndSystemResolver>& ThemeManager::GetThemeContextGameAndSystemResolverMap()
+{
+  static const HashMap<String, ThemeManager::ThemeContextGameAndSystemResolver> sMap
+  {
+    { "game.system",                   [](String& string, const FileData& game) { string = game.System().FullName(); } },
+    { "game.system.logo",              [](String& string, const FileData& game) { string = (Path("/recalbox/system/resources/logos") / (game.System().Name() + ".svg")).ToString(); } },
+    { "game.system.name",              [](String& string, const FileData& game) { string = game.System().Name(); } },
+    { "game.system.manufacturer",      [](String& string, const FileData& game) { string = game.System().Descriptor().Manufacturer(); } },
+    { "game.system.releasedate",       [](String& string, const FileData& game) { string = game.System().Descriptor().ReleaseDate(); } },
+    { "game.system.type",              [](String& string, const FileData& game) { string = SystemDescriptor::ConvertSystemTypeToString(game.System().Descriptor().Type()); } },
+    { "game.system.type.name",         [](String& string, const FileData& game) { string = SystemDescriptor::TypeFriendlyName(game.System().Descriptor().Type()); } },
+    { "game.system.input.pad",         [](String& string, const FileData& game) { string = SystemDescriptor::ConvertDeviceRequirementToString(game.System().Descriptor().PadRequirement()); } },
+    { "game.system.input.mouse",       [](String& string, const FileData& game) { string = SystemDescriptor::ConvertDeviceRequirementToString(game.System().Descriptor().MouseRequirement()); } },
+    { "game.system.input.keyboard",    [](String& string, const FileData& game) { string = SystemDescriptor::ConvertDeviceRequirementToString(game.System().Descriptor().KeyboardRequirement()); } },
+    { "game.file.path",                [](String& string, const FileData& game) { string = game.Metadata().Rom().ToString(); } },
+    { "game.file.name",                [](String& string, const FileData& game) { string = game.Metadata().RomFileOnly().ToString(); } },
+    { "game.file.stem",                [](String& string, const FileData& game) { string = game.Metadata().RomFileOnly().FilenameWithoutExtension(); } },
+    { "game.name",                     [](String& string, const FileData& game) { string = game.Metadata().Name(); } },
+    { "game.license",                  [](String& string, const FileData& game) { string = game.Metadata().Licences(); } },
+    { "game.developer",                [](String& string, const FileData& game) { string = game.Metadata().Developer(); } },
+    { "game.publisher",                [](String& string, const FileData& game) { string = game.Metadata().Publisher(); } },
+    { "game.synopsis",                 [](String& string, const FileData& game) { string = game.Metadata().Description(); } },
+    { "game.releasedate",              [](String& string, const FileData& game) { string = game.Metadata().ReleaseDateAsString(); } },
+    { "game.players",                  [](String& string, const FileData& game) { string = game.Metadata().PlayersAsString(); } },
+    { "game.players.min",              [](String& string, const FileData& game) { string = game.Metadata().PlayerMin(); } },
+    { "game.players.max",              [](String& string, const FileData& game) { string = game.Metadata().PlayerMax(); } },
+    { "game.genre.raw",                [](String& string, const FileData& game) { string = game.Metadata().Genre(); } },
+    { "game.genre.normalized",         [](String& string, const FileData& game) { string = Genres::GetFullNameStandalone(game.Metadata().GenreId()); } },
+    { "game.genre.lastplayed",         [](String& string, const FileData& game) { string = game.Metadata().LastPlayedEpoc() != 0 ? game.Metadata().LastPlayedAsString() : _("NEVER"); } },
+    { "game.genre.timesplayed",        [](String& string, const FileData& game) { string = game.Metadata().PlayCountAsString(); } },
+    { "game.genre.totalplayed",        [](String& string, const FileData& game) { string = game.Metadata().TotalPlayTime() != 0 ? TimeSpan(game.Metadata().TotalPlayTime()).ToTimeString(false) : _("NONE"); } },
+    { "game.rating.5",                 [](String& string, const FileData& game) { string = (int)(game.Metadata().Rating() * 5); } },
+    { "game.rating.10",                [](String& string, const FileData& game) { string = (int)(game.Metadata().Rating() * 10); } },
+    { "game.rating.100",               [](String& string, const FileData& game) { string = (int)(game.Metadata().Rating() * 100); } },
+    { "game.support.type",             [](String& string, const FileData& game) { string = game.Metadata().SupportTypeAsString(); } },
+    { "game.support.index",            [](String& string, const FileData& game) { string = game.Metadata().SupportIndex() != 0 ? game.Metadata().SupportIndexAsString() : String::Empty; } },
+    { "game.support.side",             [](String& string, const FileData& game) { string = game.Metadata().SupportSideAsString(); } },
+    { "game.support.total",            [](String& string, const FileData& game) { string = game.Metadata().SupportTotal() != 0 ? game.Metadata().SupportTotalAsString() : String::Empty; } },
+    { "game.support.number",           [](String& string, const FileData& game) { String s; if (game.Metadata().SupportIndex() != 0) s = game.Metadata().SupportIndex(); if (game.Metadata().SupportSide() != SupportSides::None) s.Append(SupportSideToString(game.Metadata().SupportSide())); if (game.Metadata().SupportTotal() != 0) s.Append('/').Append(game.Metadata().SupportTotal()); string = s; } },
+    { "game.isadult",                  [](String& string, const FileData& game) { string = game.Metadata().Adult() ? "yes" : "no"; } },
+    { "game.ishidden",                 [](String& string, const FileData& game) { string = game.Metadata().Hidden() ? "yes" : "no"; } },
+    { "game.isfavorite",               [](String& string, const FileData& game) { string = game.Metadata().Favorite() ? "yes" : "no"; } },
+    { "game.islastversion",            [](String& string, const FileData& game) { string = game.Metadata().LatestVersion() ? "yes" : "no"; } },
+    { "game.ispreinstalled",           [](String& string, const FileData& game) { string = game.Metadata().Preinstalled() ? "yes" : "no"; } },
+    { "game.isnotagame",               [](String& string, const FileData& game) { string = game.Metadata().NoGame() ? "yes" : "no"; } },
+    { "game.media.imagepath",          [](String& string, const FileData& game) { string = game.Metadata().Image().ToString(); } },
+    { "game.media.thumbpath",          [](String& string, const FileData& game) { string = game.Metadata().Thumbnail().ToString(); } },
+    { "game.media.videopath",          [](String& string, const FileData& game) { string = game.Metadata().Video().ToString(); } },
+    { "game.emulator.name",            [](String& string, const FileData& game) { EmulatorData data = EmulatorManager::GetGameEmulatorCached(game); string = data.Core() == data.Emulator() ? data.Core() : String(data.Emulator()).Append(' ').Append(data.Core()); } },
+    { "game.emulator.islibretro",      [](String& string, const FileData& game) { EmulatorData data = EmulatorManager::GetGameEmulatorCached(game); string = data.IsLibretro() ? "yes" : "no"; } },
+    { "game.emulator.hasnetplay",      [](String& string, const FileData& game) { EmulatorData data = EmulatorManager::GetGameEmulatorCached(game); string = data.CoreInfo().Netplay() ? "yes" : "no"; } },
+    { "game.emulator.hassoftpatching", [](String& string, const FileData& game) { EmulatorData data = EmulatorManager::GetGameEmulatorCached(game); string = data.CoreInfo().Softpatching() ? "yes" : "no"; } },
+    { "game.emulator.extensions",      [](String& string, const FileData& game) { EmulatorData data = EmulatorManager::GetGameEmulatorCached(game); string = data.CoreInfo().Extensions(); } },
+    { "game.emulator.compatibility",   [](String& string, const FileData& game) { EmulatorData data = EmulatorManager::GetGameEmulatorCached(game); string = data.CoreInfo().CompatibilityRateAsString(); } },
+    { "game.emulator.speed",           [](String& string, const FileData& game) { EmulatorData data = EmulatorManager::GetGameEmulatorCached(game); string = data.CoreInfo().AverageSpeedAsString(); } },
+  };
+  return sMap;
+}
+
+ThemeContexts ThemeManager::AnalyseContextualVariables(const String& source)
+{
+  ThemeContexts result = ThemeContexts::None;
+  for(int start = 0;;)
+  {
+    int left = source.Find("${", 2, start); if (left < 0) break;
+    int right = source.Find('}', left + 2); if (right < left) break;
+    String variable = source.SubString(left + 2, right - (left + 2)).Trim().LowerCase();
+    if (GetThemeContextGlobalResolverMap().contains(variable)) result |= ThemeContexts::Global;
+    if (GetThemeContextDisplayedSystemResolverMap().contains(variable)) result |= ThemeContexts::DisplayedSystem;
+    if (GetThemeContextGameAndSystemResolverMap().contains(variable)) result |= ThemeContexts::GameAndSystem;
+    start = right + 1;
+  }
+  return result;
+}
+
+String ThemeManager::ResolveContextualVariables(ThemeContexts contextSensibility, const String& source, const SystemData* displayedSystem,
+                                                 const FileData* displayedGame)
+{
+  String result = source;
+  for(int start = 0;;)
+  {
+    int left = result.Find("${", 2, start); if (left < 0) break;
+    int right = result.Find('}', left + 2); if (right < left) break;
+    String variable = result.SubString(left + 2, right - (left + 2)).Trim().LowerCase();
+    bool replaced = false;
+    for(;;)
+    {
+      if (hasFlag(contextSensibility, ThemeContexts::Global))
+        if (ThemeContextGlobalResolver* global = GetThemeContextGlobalResolverMap().try_get(variable); global != nullptr)
+        { (*global)(variable); replaced = true; break; }
+      if (hasFlag(contextSensibility, ThemeContexts::DisplayedSystem))
+        if (displayedSystem != nullptr)
+          if (ThemeContextDisplayedSystemResolver* system = GetThemeContextDisplayedSystemResolverMap().try_get(variable); system != nullptr)
+          { (*system)(variable, *displayedSystem); replaced = true; break; }
+      if (hasFlag(contextSensibility, ThemeContexts::GameAndSystem))
+        if (displayedGame != nullptr)
+          if (ThemeContextGameAndSystemResolver* game = GetThemeContextGameAndSystemResolverMap().try_get(variable); game != nullptr)
+          { (*game)(variable, *displayedGame); replaced = true; break; }
+      break;
+    }
+    if (replaced) result.Delete(left, right - left + 1).Insert(left, variable);
+    start = right + 1;
+  }
+  return result;
+}
+
+void ThemeManager::ChangeThemeContext(ThemeExtras::List& list, SystemData* displayedSystem, FileData* gameDisplayed)
+{
+  for(ThemeExtras::Extra& extra : list)
+    if (ThemeContextualizedComponent* contextual = extra.Component().ThemeContextLink(); contextual != nullptr)
+      if (contextual->HasContextualVariables())
+        contextual->SetContext(displayedSystem, gameDisplayed);
 }

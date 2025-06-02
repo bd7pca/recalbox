@@ -23,7 +23,7 @@ SplashView::SplashView(WindowManager& window)
   mSize.Set(Renderer::Instance().DisplayWidthAsFloat(), Renderer::Instance().DisplayHeightAsFloat());
 
   mLogo.setResize(Renderer::Instance().DisplayWidthAsFloat() * (mIsRecalboxRGBHat ? 0.5f : 0.3f), 0.0f);
-  mLogo.setImage(Path(mIsRecalboxRGBHat ? (mIsRGBJamma ? ":/crt/logojamma.svg" : ":/crt/logo.png") : ":/splash.svg"));
+  mLogo.setImage(Path(mIsRecalboxRGBHat ? (mIsRGBJamma ? ":/crt/logojamma.svg" : ":/crt/logo.png") : ":/splash.svg"), false);
   mLogo.setPosition((Renderer::Instance().DisplayWidthAsFloat() - mLogo.getSize().x()) / 2,
                      (Renderer::Instance().DisplayHeightAsFloat() - mLogo.getSize().y()) / 2 * (mIsRGBJamma ? 1 : 0.6f));
 

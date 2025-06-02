@@ -17,3 +17,7 @@ enum class SupportTypes : unsigned char
   Floppy525      , //!< 5.25" floppy
   PCB            , //!< Hardware PCB
 };
+
+class String;
+
+String SupportTypeToString(SupportTypes supporttype);

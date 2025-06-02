@@ -85,29 +85,36 @@ void VideoComponent::resize()
   }
 }
 
+void VideoComponent::OnPathChanged()
+{
+  AudioManager::ResumeMusicIfNecessary();
+  VideoEngine::Instance().StopVideo(true);
+  mPath = mOriginalPath;
+  TransformPath(mPath);
+  ResetAnimations();
+}
+
 void VideoComponent::setVideo(const Path& path, int delay, int loops, bool decodeAudio)
 {
-  if (path != mVideoPath || mVideoDelay != delay || mVideoLoop != loops || mDecodeAudio != decodeAudio)
+  if (path != mOriginalPath || mVideoDelay != delay || mVideoLoop != loops || mDecodeAudio != decodeAudio)
   {
-    AudioManager::ResumeMusicIfNecessary();
-    VideoEngine::Instance().StopVideo(true);
-    mVideoPath = path;
+    PathIsAboutToChange(path);
+    mOriginalPath = path;
     mVideoDelay = delay;
     mVideoLoop = loops;
     mDecodeAudio = decodeAudio;
-    ResetAnimations();
+    OnPathChanged();
   }
 }
 
 void VideoComponent::setVideo(const Path& path, bool decodeAudio)
 {
-  if (path != mVideoPath || mDecodeAudio != decodeAudio)
+  if (path != mOriginalPath || mDecodeAudio != decodeAudio)
   {
-    AudioManager::ResumeMusicIfNecessary();
-    VideoEngine::Instance().StopVideo(true);
-    mVideoPath = path;
+    PathIsAboutToChange(path);
+    mOriginalPath = path;
     mDecodeAudio = decodeAudio;
-    ResetAnimations();
+    OnPathChanged();
   }
 }
 
@@ -274,7 +281,7 @@ bool VideoComponent::ProcessDisplay(double& effect)
   effect = 0.0;
 
   if (mState == State::InitializeVideo)
-    if (int elapsed = mTimer.GetMilliSeconds(); elapsed >= mVideoDelay && !mVideoPath.IsEmpty())
+    if (int elapsed = mTimer.GetMilliSeconds(); elapsed >= mVideoDelay && !mPath.IsEmpty())
     {
       mEffect = (Effect)(((int)mEffect + 1) % (int)Effect::_LastItem);
       if ((mAllowedEffects & AllowedEffects::All) != 0)
@@ -283,7 +290,7 @@ bool VideoComponent::ProcessDisplay(double& effect)
       else
         mEffect = Effect::None;
       // Start video if it's not started yet
-      VideoEngine::Instance().PlayVideo(mVideoPath, mDecodeAudio);
+      VideoEngine::Instance().PlayVideo(mPath, mDecodeAudio);
       mState = State::WaitForVideoToStart;
       mTimer.Initialize(0);
       //{  LOG(LogDebug) << "[VideoComponent] Timer reseted: State::InitializeVideo " << DateTime().ToPreciseTimeStamp() << " elapsed: "  << elapsed; }
@@ -453,8 +460,8 @@ void VideoComponent::OnApplyThemeElement(const ThemeElement& element, ThemePrope
         else if (animation.Trim() == "breakingnews") mAllowedEffects |= AllowedEffects::BreakingNews;
     }
     else mAllowedEffects = AllowedEffects::All;
-    mVideoLoop = element.HasProperty(ThemePropertyName::Loops) ? (int)element.AsInt(ThemePropertyName::Loops) : DEFAULT_VIDEOLOOP;
-    mVideoDelay = element.HasProperty(ThemePropertyName::Delay) ? (int)element.AsInt(ThemePropertyName::Delay) : DEFAULT_VIDEODELAY;
+    mVideoLoop = element.HasProperty(ThemePropertyName::Loops) ? element.AsInt(ThemePropertyName::Loops) : DEFAULT_VIDEOLOOP;
+    mVideoDelay = element.HasProperty(ThemePropertyName::Delay) ? element.AsInt(ThemePropertyName::Delay) : DEFAULT_VIDEODELAY;
   }
   else
   {

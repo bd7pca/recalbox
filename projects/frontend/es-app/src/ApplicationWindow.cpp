@@ -53,7 +53,7 @@ bool ApplicationWindow::UpdateHelpSystem()
 
 void ApplicationWindow::EnableOSDImage(const Path& imagePath, float x, float y, float width, float height, float alpha, bool autoCenter)
 {
-  mOverlayImage.setImage(imagePath);
+  mOverlayImage.setImage(imagePath, false);
   if (autoCenter)
   {
     mOverlayImage.setOrigin(0.5f, 0.5f);
