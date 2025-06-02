@@ -102,7 +102,7 @@ class IList : public Gui
       , mTierList(tierList), mLoopType(loopType)
     {
       mGradient.setResize(Renderer::Instance().DisplayWidthAsFloat(), Renderer::Instance().DisplayHeightAsFloat());
-      mGradient.setImage(Path(":/scroll_gradient.png"));
+      mGradient.setImage(Path(":/scroll_gradient.png"), false);
       mTitleOverlayFont = &FontManager::Instance().FromDefault(FONT_SIZE_LARGE, false);
     }
 

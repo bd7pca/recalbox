@@ -9,3 +9,7 @@ enum class SupportSides : unsigned char
   A,    //!< Face A
   B,    //!< Face B
 };
+
+class String;
+
+String SupportSideToString(SupportSides side);

@@ -9,6 +9,7 @@
 #include "ThemeFileCache.h"
 #include "guis/GuiSyncWaiter.h"
 #include "MenuThemeDataCache.h"
+#include "IThemeContextualVariableResolver.h"
 #include <utils/os/system/ThreadPool.h>
 
 // forward declaration
@@ -17,6 +18,7 @@ class SystemData;
 class ThemeManager : public StaticLifeCycleControler<ThemeManager>
                    , private IThreadPoolWorkerInterface<const SystemData*, const SystemData*>
                    , public IThemeSwitchTick
+                   , public IThemeContextualVariableResolver
 {
   public:
     //! Recalbox theme compatibility
@@ -102,6 +104,13 @@ class ThemeManager : public StaticLifeCycleControler<ThemeManager>
     //! Get global variable resolver
     [[nodiscard]] const IGlobalVariableResolver& GlobalResolver() const { return mGlobalResolver; }
 
+    /*!
+     * @brief Give new context to extra component si that context-reactive component may refresh accordingly
+     * @param displayedSystem Displayed system (never null)
+     * @param gameDisplayed Displayed game (may be null)
+     */
+    static void ChangeThemeContext(ThemeExtras::List& list, SystemData* displayedSystem, FileData* gameDisplayed);
+
   private:
     //! Global file cache
     ThemeFileCache mCache;
@@ -156,6 +165,41 @@ class ThemeManager : public StaticLifeCycleControler<ThemeManager>
      * @brief Load main theme & menu theme
      */
     void LoadMainTheme();
+
+    /*
+     * Variable replacement
+     */
+
+    typedef void (*ThemeContextGlobalResolver)(String& string);
+    typedef void (*ThemeContextDisplayedSystemResolver)(String& string, const SystemData& system);
+    typedef void (*ThemeContextGameAndSystemResolver)(String& string, const FileData& game);
+
+    //! Get static map to resolve theme global variables
+    static const HashMap<String, ThemeContextGlobalResolver>& GetThemeContextGlobalResolverMap();
+    //! Get static map to resolve theme displayed system variables
+    static const HashMap<String, ThemeContextDisplayedSystemResolver>& GetThemeContextDisplayedSystemResolverMap();
+    //! Get static map to resolve theme game & system variables
+    static const HashMap<String, ThemeContextGameAndSystemResolver>& GetThemeContextGameAndSystemResolverMap();
+
+    /*
+     * IThemeContextualVariableResolver
+     */
+
+    /*!
+     * @brief Analyse the source string, looking for theme variables, then return the corresponding ThemeContexts
+     * @param source
+     * @return
+     */
+    ThemeContexts AnalyseContextualVariables(const String& source) final;
+
+    /*!
+     * @brief Resolve contextual variables in the given string, regarding the given System & Game.
+     * @param source Source string in which to replace variables
+     * @param displayedSystem Displayed system context or null
+     * @param displayedGame Displayed game (and real system) or null
+     * @return Source string with replaced variables
+     */
+    String ResolveContextualVariables(ThemeContexts contextSensibility, const String& source, const SystemData* displayedSystem, const FileData* displayedGame) final;
 
     /*
      * IThreadPoolWorkerInterface implementation

@@ -112,7 +112,7 @@ void SimpleWizardBase::SetPage(int page)
 {
   mCurrentPage = Math::clampi(page, 0, mPageCount - 1);
 
-  mImage->setImage(OnImageRequired(mCurrentPage));
+  mImage->setImage(OnImageRequired(mCurrentPage), false);
   mText->setText(OnTextRequired(mCurrentPage));
 
   mGrid.onSizeChanged();

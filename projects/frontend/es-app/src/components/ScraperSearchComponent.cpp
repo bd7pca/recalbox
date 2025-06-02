@@ -184,7 +184,7 @@ void ScraperSearchComponent::UpdateInfoPane(const FileData* game)
 
 		// Image
 		Path image = game->ThumbnailOrImagePath();
-    mResultThumbnail->setImage(image);
+        mResultThumbnail->setImage(image, false);
 
     // metadata
 		mValueRating->setValue(game->Metadata().Rating());
@@ -201,7 +201,7 @@ void ScraperSearchComponent::UpdateInfoPane(const FileData* game)
 		mResultDesc->setText("");
 
     // Image
-    mResultThumbnail->setImage(Path());
+    mResultThumbnail->setImage(Path(), false);
 
     // metadata
 		mValueRating->setValue("");

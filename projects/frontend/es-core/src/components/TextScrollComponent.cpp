@@ -105,8 +105,12 @@ void TextScrollComponent::setOpacity(unsigned char opacity)
 
 void TextScrollComponent::setText(const String& text)
 {
-  mText = text;
-  onTextChanged();
+  if (mText != text)
+  {
+    TextIsAboutToChange(text);
+    mText = text;
+    onTextChanged();
+  }
 }
 
 void TextScrollComponent::setUppercase(bool uppercase)
@@ -211,7 +215,9 @@ void TextScrollComponent::Render(const Transform4x4f& parentTrans)
 
 void TextScrollComponent::onTextChanged()
 {
-  mDisplayableText = mUppercase ? mText.ToUpperCaseUTF8() : mText;
+  mDisplayableText = mText;
+  TransformText(mDisplayableText);
+  if (mUppercase) mDisplayableText.UpperCaseUTF8();
   mTextWidth = mFont->TextWidth(mDisplayableText);
   mTextHeight = mFont->Height();
   onSizeChanged();
