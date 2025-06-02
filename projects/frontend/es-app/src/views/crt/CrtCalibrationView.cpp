@@ -139,7 +139,7 @@ void CrtCalibrationView::SetResolution(CrtResolution resolution)
   mWindow.normalizeNextUpdate();
   mWindow.UpdateHelpSystem();
   mPattern.setResize(0.0f, Renderer::Instance().DisplayHeightAsFloat());
-  mPattern.setImage(Path(":/crt/" + CrtConf::CrtResolutionFromEnum(resolution) + ".png"));
+  mPattern.setImage(Path(":/crt/" + CrtConf::CrtResolutionFromEnum(resolution) + ".png"), false);
   mPattern.setOrigin(.5f, .5f);
   mPattern.setPosition(Renderer::Instance().DisplayWidthAsFloat() / 2.f, Renderer::Instance().DisplayHeightAsFloat() / 2.f, .0f);
   InputManager::Instance().Refresh(&mWindow, false);

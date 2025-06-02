@@ -25,7 +25,7 @@ WindowManager::WindowManager(const Options& options)
   , mDisplayEnabled(true)
 {
   const MenuThemeData& menuTheme = ThemeManager::Instance().Menu();
-  mBackgroundOverlay.setImage(menuTheme.Background().fadePath);
+  mBackgroundOverlay.setImage(menuTheme.Background().fadePath, false);
 }
 
 WindowManager::~WindowManager()

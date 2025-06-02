@@ -14,6 +14,7 @@
 #include "ISystemChangeNotifier.h"
 #include "hardware/devices/storage/StorageDevices.h"
 #include "ISystemAlteredInterface.h"
+#include "themes/IThemeContextualVariableResolver.h"
 
 class SystemManager : private INoCopy // No copy allowed
                     , public IThreadPoolWorkerInterface<SystemDescriptor, SystemData*> // Multi-threaded system loading

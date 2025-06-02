@@ -115,7 +115,7 @@ void SystemView::AssignSystemLogo(const SystemData& system, const ThemeData& the
     ImageComponent* logo = new ImageComponent(mWindow, false, false);
     logo->setResize(mCarousel.logoSize * mCarousel.logoScale);
     logo->setKeepRatio(true);
-    logo->setImage(internalLogoPath);
+    logo->setImage(internalLogoPath, false);
     entry.data.logo = std::shared_ptr<ImageComponent>(logo);
   }
   else
@@ -139,7 +139,7 @@ void SystemView::AssignSystemLogo(const SystemData& system, const ThemeData& the
       logo->setResize(mCarousel.logoSize * mCarousel.logoScale);
       logo->setKeepRatio(true);
       logo->setColor(0xFF);
-      logo->setImage(Genres::GetResourcePath(genre));
+      logo->setImage(Genres::GetResourcePath(genre), false);
       entry.data.logo = std::shared_ptr<ImageComponent>(logo);
 
       TextComponent* text = new TextComponent(mWindow, system.FullName(), mCarousel.fontmedium,
@@ -378,8 +378,10 @@ void SystemView::onCursorChanged(const CursorState& state)
 {
   (void)state;
 
-  if(mCurrentSystem != getSelected()){
+  if(mCurrentSystem != getSelected())
+  {
     mCurrentSystem = getSelected();
+    ThemeManager::ChangeThemeContext(getSelectedEntry().backgroundExtras->Extras(), getSelected(), nullptr);
     AudioManager::Instance().StartPlaying(getSelected()->Theme());
   }
   // update help style

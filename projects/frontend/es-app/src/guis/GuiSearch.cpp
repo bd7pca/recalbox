@@ -409,9 +409,9 @@ void GuiSearch::PopulateGrid(const String& search)
 
 void GuiSearch::clear()
 {
-  mResultThumbnail->setImage(Path::Empty);
-  mResultVideo->setVideo(Path::Empty, 0, 0);
-  mResultSystemLogo->setImage(Path::Empty);
+  mResultThumbnail->setImage(Path::Empty, false);
+  mResultVideo->setVideo(Path::Empty, 0, 0, false);
+  mResultSystemLogo->setImage(Path::Empty, false);
   mResultDesc->setText("");
   mMDPublisherLabel->setText("");
   mMDPublisher->setText("");
@@ -423,7 +423,7 @@ void GuiSearch::clear()
 void GuiSearch::populateGridMeta(int i)
 {
   //screenshot & video
-  mResultThumbnail->setImage(mSearchResults[i]->Metadata().Image());
+  mResultThumbnail->setImage(mSearchResults[i]->Metadata().Image(), false);
   mResultThumbnail->setResize(mGridMeta->getColWidth(2) * 0.9f, mGridMeta->getRowHeight(1)*0.9f);
   mResultThumbnail->setKeepRatio(true);
   // todo asap fix playing video if video was playing already in gamelistView
@@ -481,7 +481,7 @@ void GuiSearch::launch()
   if (mList->size() != 0)
   {
     VideoEngine::Instance().StopVideo(true);
-    mResultVideo->setVideo(Path::Empty, 0, 0);
+    mResultVideo->setVideo(Path::Empty, 0, 0, false);
 
     int index = mList->getCursor();
     Vector3f target(Renderer::Instance().DisplayWidthAsFloat() / 2.0f, Renderer::Instance().DisplayHeightAsFloat() / 2.0f, 0);
@@ -494,7 +494,7 @@ void GuiSearch::GoToGame()
   if (mList->size() != 0)
   {
     VideoEngine::Instance().StopVideo(true);
-    mResultVideo->setVideo(Path::Empty, 0, 0);
+    mResultVideo->setVideo(Path::Empty, 0, 0, false);
 
     int index = mList->getCursor();
     ViewController::Instance().selectGamelistAndCursor(mSearchResults[index]);

@@ -38,7 +38,7 @@ class ImageComponent : public ThemableComponent
     ~ImageComponent() override = default;
 
     //Loads the image at the given filepath. Will tile if tile is true (retrieves texture as tiling, creates vertices accordingly).
-    void setImage(const Path& path, bool tile = false);
+    void setImage(const Path& path, bool tile);
 
     [[nodiscard]] Path getImage() const { return mPath; };
 
@@ -226,11 +226,35 @@ class ImageComponent : public ThemableComponent
      */
     [[nodiscard]] Colors::ColorRGBA BottomRightColor() const { return mBottomRightColor; }
 
+    //! Called when the path changed
+    void OnPathChanged();
+
+    /*!
+     * @brief Upper class may reimplement and process new path
+     * @param newText new text
+     */
+    virtual void PathIsAboutToChange(const Path& newPath) { (void)newPath; }
+
+    /*!
+     * @brief Give a chance to upper rimplementation to transform the path before it is stored into displayable
+     * default implementation does nothing
+     * @param text Text to transform
+     */
+    virtual void TransformPath(Path& path) { (void)path; };
+
+    /*!
+     * @brief Upper implementation may call this method to force the displayed text tu update
+     * calling TransformText
+     */
+    void ForcePathUpdate() { OnPathChanged(); }
+
   private:
     Vector2f mTargetSize;
 
+    Path mOriginalPath;
     Path mPath;
     bool mFlipX, mFlipY;
+    bool mTiled;
 
     // Calculates the correct mSize from our resizing information (set by setResize/setMaxSize).
     // Used internally whenever the resizing parameters or texture change.

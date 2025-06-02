@@ -67,7 +67,7 @@ GuiInputConfig::GuiInputConfig(WindowManager&window, InputDevice* target, const 
     ComponentListRow row;
     // icon
     auto icon = std::make_shared<ImageComponent>(mWindow);
-    icon->setImage(formInput.icon);
+    icon->setImage(formInput.icon, false);
     icon->setColorShift(menuTheme.Text().color);
     icon->setResize(0, menuTheme.Text().font->Height() * 1.25f);
     row.addElement(icon, false);

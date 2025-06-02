@@ -77,7 +77,9 @@ class EmulatorDescriptor
         [[nodiscard]] int Priority() const { return mPriority; }                     //!< Core priority
         [[nodiscard]] int Limit() const { return mLimit; }                           //!< Manufacturer/driver limit
         [[nodiscard]] Compatibility CompatibilityRate() const { return mCompatibility; } //!< Compatibility rate
-        [[nodiscard]] Speed AverageSpeed() const { return mSpeed; }                         //!< Average speed
+        [[nodiscard]] Speed AverageSpeed() const { return mSpeed; }                  //!< Average speed
+        [[nodiscard]] String CompatibilityRateAsString() const { return ConvertCompatibility(mCompatibility); } //!< Compatibility rate
+        [[nodiscard]] String AverageSpeedAsString() const { return ConvertSpeed(mSpeed); }                      //!< Average speed
         [[nodiscard]] bool Netplay() const { return mNetplay; }                      //!< Netplay compatible?
         [[nodiscard]] bool Softpatching() const { return mSoftpatching; }            //!< Softpathing compatible?
         [[nodiscard]] bool CRTAvailable() const { return mCRTAvailable; }            //!< Available on CRT?
@@ -224,6 +226,38 @@ class EmulatorDescriptor
       else if (speed == "low"      ) result = Speed::Low;
       else { LOG(LogError) << "[SystemDescriptor] Unknown Speed type " << speed << " !"; }
       return result;
+    }
+
+    static String ConvertCompatibility(Compatibility compatibility)
+    {
+      switch(compatibility)
+      {
+        case Compatibility::High: { static String s("high"); return s; }
+        case Compatibility::Good: { static String s("good"); return s; }
+        case Compatibility::Average: { static String s("average"); return s; }
+        case Compatibility::Low: { static String s("low"); return s; }
+        case Compatibility::__Count:
+        case Compatibility::Unknown:
+        default: break;
+      }
+      static String s("unknown");
+      return s;
+    }
+
+    static String ConvertSpeed(Speed speed)
+    {
+      switch(speed)
+      {
+        case Speed::High: { static String s("high"); return s; }
+        case Speed::Good: { static String s("good"); return s; }
+        case Speed::Average: { static String s("average"); return s; }
+        case Speed::Low: { static String s("low"); return s; }
+        case Speed::Unknown:
+        case Speed::__Count:
+        default: break;
+      }
+      static String s("unknown");
+      return s;
     }
 };
 

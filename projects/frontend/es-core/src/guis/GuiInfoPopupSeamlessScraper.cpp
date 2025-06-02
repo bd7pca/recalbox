@@ -58,7 +58,7 @@ float GuiInfoPopupSeamlessScraper::AddComponents(WindowManager& window, Componen
   grid.setColWidthPerc(2, (msgHeight * 1.5f) / maxWidth);
   mImage->setResize(0.f, msgHeight * 0.9f);
   mNoImage->setResize(0.f, msgHeight * 0.9f);
-  mNoImage->setImage(Path(":/no_image.png"));
+  mNoImage->setImage(Path(":/no_image.png"), false);
 
   return msgHeight * 1.16f;
 }
@@ -79,8 +79,8 @@ void GuiInfoPopupSeamlessScraper::SetScrapeResult(const FileData& game)
     const MetadataDescriptor& meta = game.Metadata();
     mImage->SetVisible(true);
     mNoImage->SetVisible(false);
-    if      (!meta.Image().IsEmpty())     mImage->setImage(meta.Image());
-    else if (!meta.Thumbnail().IsEmpty()) mImage->setImage(meta.Thumbnail());
+    if      (!meta.Image().IsEmpty())     mImage->setImage(meta.Image(), false);
+    else if (!meta.Thumbnail().IsEmpty()) mImage->setImage(meta.Thumbnail(), false);
     else
     {
       mImage->SetVisible(false);
