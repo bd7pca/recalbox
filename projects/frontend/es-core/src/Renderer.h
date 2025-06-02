@@ -32,9 +32,6 @@ class Renderer : public StaticLifeCycleControler<Renderer>
     //! Current clipping rectangle
     Rectangle mCurrentClipping;
 
-    //! Clipping rectangle stack
-    std::stack<Vector4i> mClippingStack;
-
     //! SDL Surface
     SDL_Window*   mSdlWindow;
     //! SDL GL context
@@ -522,13 +519,13 @@ class Renderer : public StaticLifeCycleControler<Renderer>
     //! Return the screen rotation
     [[nodiscard]] RotationType Rotation() const { return mRotate; }
     //! Is resolution QVGA or less?
-    [[nodiscard]] bool IsQVGA() const { return Renderer::Instance().RealDisplayHeightAsInt() <= 288; }
+    [[nodiscard]] bool IsQVGA() const { return RealDisplayHeightAsInt() <= 288; }
     //! Is Resolution between QVGA (excluded) & VGA (included)?
-    [[nodiscard]] bool IsVGA() const { int h = Renderer::Instance().RealDisplayHeightAsInt(); return h > 288 && h <= 576; }
+    [[nodiscard]] bool IsVGA() const { int h = RealDisplayHeightAsInt(); return h > 288 && h <= 576; }
     //! Is Resolution between VGA (excluded) & HD (included)?
-    [[nodiscard]] bool IsHD() const { int h = Renderer::Instance().RealDisplayHeightAsInt(); return h > 576 && h <= 920; }
+    [[nodiscard]] bool IsHD() const { int h = RealDisplayHeightAsInt(); return h > 576 && h <= 920; }
     //! Is Resolution higher than HD?
-    [[nodiscard]] bool IsFHD() const { return Renderer::Instance().RealDisplayHeightAsInt() > 920; }
+    [[nodiscard]] bool IsFHD() const { return RealDisplayHeightAsInt() > 920; }
 
 
     //! Check if the Renderer is properly initialized

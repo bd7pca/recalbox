@@ -279,6 +279,15 @@ class Rectangle
       return x >= mX && x < (mX + mW) && y >= mY && y < (mY + mH);
     }
 
+    Rectangle& Scale(float xratio, float yratio)
+    {
+      mX *= xratio;
+      mY *= yratio;
+      mW *= xratio;
+      mH *= yratio;
+      return *this;
+    }
+
     Rectangle& Scale(float xratio, float yratio, float xreference, float yreference)
     {
       float xR = mX + mW * xreference;

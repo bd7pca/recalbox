@@ -9,7 +9,7 @@
 #include "utils/Log.h"
 #include "utils/Sizes.h"
 #include <sys/sysinfo.h>
-#include <proc/readproc.h>
+//#include <proc/readproc.h>
 
 TextureManager::TextureManager()
   : StaticLifeCycleControler<TextureManager>("TextureManager")
