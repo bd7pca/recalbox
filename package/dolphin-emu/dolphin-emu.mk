@@ -9,7 +9,7 @@ DOLPHIN_EMU_SITE = https://github.com/dolphin-emu/dolphin.git
 DOLPHIN_EMU_VERSION = 1b85da9b85e72a555a08138aafcd2d75210ae078
 DOLPHIN_EMU_LICENSE = GPL-2.0+
 DOLPHIN_EMU_LICENSE_FILES = license.txt
-DOLPHIN_EMU_DEPENDENCIES = libevdev ffmpeg zlib libpng lzo libusb libcurl bluez5_utils hidapi xz host-xz sdl2 qt6base qt6svg qt6wayland
+DOLPHIN_EMU_DEPENDENCIES = libevdev ffmpeg zlib libpng lzo libusb libcurl bluez5_utils hidapi xz host-xz sdl2 qt6base qt6svg
 DOLPHIN_EMU_SUPPORTS_IN_SOURCE_BUILD = NO
 DOLPHIN_EMU_SITE_METHOD = git
 DOLPHIN_EMU_GIT_SUBMODULES = YES
@@ -39,7 +39,7 @@ DOLPHIN_EMU_CONF_OPTS += -DENABLE_X11=ON
 endif
 
 ifeq ($(BR2_PACKAGE_RECALBOX_VIDEO_XWAYLAND),y)
-DOLPHIN_EMU_DEPENDENCIES += xwayland
+DOLPHIN_EMU_DEPENDENCIES += xwayland qt6wayland
 DOLPHIN_EMU_CONF_OPTS += -DENABLE_X11=ON
 endif
 
