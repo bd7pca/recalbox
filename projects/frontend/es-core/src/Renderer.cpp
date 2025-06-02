@@ -319,18 +319,18 @@ bool Renderer::Initialize(int w, int h)
   mVirtualViewportSize.Set(mViewportSize.x(), mViewportSize.y());
   mVirtualViewportSizeFloat.Set((float)mViewportSize.x(), (float)mViewportSize.y());
 
-  double scaledWidth = mViewportSize.x();
-  if(RecalboxConf::Instance().GetESForce43())
+  float scaledWidth = (float)mViewportSize.x();
+  if (RecalboxConf::Instance().GetESForce43())
     scaledWidth = (float)mViewportSize.y() * 1.333333334f;
-  if(isCrt)
+  if (isCrt)
   {
     if(Board::Instance().CrtBoard().ShouldWideScreen())
-      scaledWidth = (double)mViewportSize.y() * 1.777777778;
+      scaledWidth = (float)mViewportSize.y() * 1.777777778f;
     else
-      scaledWidth = (double)mViewportSize.y() * 1.333333334;
+      scaledWidth = (float)mViewportSize.y() * 1.333333334f;
   }
 
-  mScale.Set((double)mViewportSize.x() / scaledWidth, 1);
+  mScale.Set((float)mViewportSize.x() / scaledWidth, 1);
   mVirtualViewportSize.Set((int) (scaledWidth), mViewportSize.y());
   mVirtualViewportSizeFloat.Set(scaledWidth, (float)mViewportSize.y());
 
@@ -346,7 +346,8 @@ bool Renderer::Initialize(int w, int h)
   glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
 
   // Push a default clipping so that any current clipping call will return a valid clipping
-  Clip(Rectangle(0, 0, mVirtualViewportSize.x(), mVirtualViewportSize.y()));
+  mClippings.Clear();
+  Clip(Rectangle(0, 0, mViewportSize.x(), mViewportSize.y()));
 
   return true;
 }
@@ -403,13 +404,14 @@ void Renderer::ClipAbsolute(const Rectangle& area)
   CHECKGLCONTEXT;
   // Copy
   Rectangle clip(area);
+  clip.Scale(mScale.x(), mScale.y());
   // Rotate
   switch(mRotate)
   {
     case RotationType::None: break;
-    case RotationType::Right: clip = Rectangle(mViewportSize.x() - clip.Top() - clip.Bottom(), clip.Left(), clip.Bottom(), clip.Right()); break;
-    case RotationType::Upsidedown: clip = Rectangle(mViewportSize.x() - clip.Left() - clip.Right(), mViewportSize.y() - clip.Top() - clip.Bottom(), clip.Right(), clip.Bottom()); break;
-    case RotationType::Left: clip = Rectangle(clip.Top(), mViewportSize.y() - clip.Left() - clip.Right(), clip.Bottom(), clip.Right()); break;
+    case RotationType::Right: clip = Rectangle((float)mViewportSize.x() - clip.Top() - clip.Bottom(), clip.Left(), clip.Bottom(), clip.Right()); break;
+    case RotationType::Upsidedown: clip = Rectangle((float)mViewportSize.x() - clip.Left() - clip.Right(), (float)mViewportSize.y() - clip.Top() - clip.Bottom(), clip.Right(), clip.Bottom()); break;
+    case RotationType::Left: clip = Rectangle(clip.Top(), (float)mViewportSize.y() - clip.Left() - clip.Right(), clip.Bottom(), clip.Right()); break;
   }
   // Reverse the rectangle to match the GL 0,0 in bottom left
   clip.FlipOnScreen(mViewportSize.y());

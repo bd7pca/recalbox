@@ -8,6 +8,8 @@
 #include <usernotifications/NotificationManager.h>
 #include "guis/GuiInfoPopup.h"
 #include <themes/ThemeManager.h>
+#include <rendering/textures/TextureManager.h>
+#include <rendering/fonts/FontManager.h>
 
 WindowManager::WindowManager(const Options& options)
   : mOSD(*this, options)
@@ -188,6 +190,8 @@ void WindowManager::Finalize()
 {
   //InputManager::Instance().Finalize();
   ResourceManager::getInstance()->unloadAll();
+  TextureManager::Instance().FreeAllResources();
+  FontManager::Instance().ClearFontCaches();
   Renderer::Instance().Finalize();
 }
 
