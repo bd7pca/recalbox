@@ -211,7 +211,7 @@ void GuiSaveStates::PopulateGrid()
 //called when changing cursor in mList to populate MD
 void GuiSaveStates::updateInformations()
 {
-  mThumbnail->setImage(Path::Empty);
+  mThumbnail->setImage(Path::Empty, false);
   if (mList->isEmpty()) return;
 
   int index = mList->getCursorIndex();
@@ -222,7 +222,7 @@ void GuiSaveStates::updateInformations()
   }
 
   mCurrentState = mSaveStates[index - 1];
-  mThumbnail->setImage(mCurrentState.GetThrumbnail());
+  mThumbnail->setImage(mCurrentState.GetThrumbnail(), false);
   mThumbnail->setResize(mGrid.getColWidth(3), mGrid.getRowHeight(4));
   mThumbnail->setKeepRatio(true);
   mThumbnail->setOrigin(0.5f, 0.5f);

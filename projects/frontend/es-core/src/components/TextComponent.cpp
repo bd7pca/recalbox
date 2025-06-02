@@ -113,8 +113,12 @@ void TextComponent::setOpacity(unsigned char opacity)
 
 void TextComponent::setText(const String& text)
 {
-  mText = text;
-  onTextChanged();
+  if (mText != text)
+  {
+    TextIsAboutToChange(text);
+    mText = text;
+    onTextChanged();
+  }
 }
 
 void TextComponent::setUppercase(bool uppercase)
@@ -155,9 +159,10 @@ void TextComponent::calculateExtent()
 
 void TextComponent::onTextChanged()
 {
-  String text = mUppercase ? mText.ToUpperCaseUTF8() : mText;
+  String text = mText;
+  TransformText(text);
+  if (mUppercase) text.UpperCaseUTF8();
   if (mFont == nullptr) return;
-
   calculateExtent();
 
   bool addAbbrev = false;

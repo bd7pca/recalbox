@@ -66,7 +66,7 @@ private:
 				{
 					// add checkbox
 					auto checkbox = std::make_shared<ImageComponent>(mWindow);
-					checkbox->setImage(Path(e.selected ? CHECKED_PATH : UNCHECKED_PATH));
+					checkbox->setImage(Path(e.selected ? CHECKED_PATH : UNCHECKED_PATH), false);
 					checkbox->setResize(0, font->Height());
 					checkbox->setColor(color);
 					row.addElement(checkbox, false);
@@ -76,7 +76,7 @@ private:
 					row.makeAcceptInputHandler([this, &e, checkbox, color]
 					{
 						e.selected = !e.selected;
-						checkbox->setImage(Path(e.selected ? CHECKED_PATH : UNCHECKED_PATH));
+						checkbox->setImage(Path(e.selected ? CHECKED_PATH : UNCHECKED_PATH), false);
 						checkbox->setColor(color);
 						mParent->onSelectedChanged(false);
 					});
@@ -106,7 +106,7 @@ private:
 					for (unsigned int i = 0; i < mParent->mEntries.size(); i++)
 					{
 						mParent->mEntries[i].selected = true;
-						checkboxes[i]->setImage(Path(CHECKED_PATH));
+						checkboxes[i]->setImage(Path(CHECKED_PATH), false);
 						checkboxes[i]->setColor(color);
 					}
 					mParent->onSelectedChanged(false);
@@ -117,7 +117,7 @@ private:
 					for (unsigned int i = 0; i < mParent->mEntries.size(); i++)
 					{
 						mParent->mEntries[i].selected = false;
-						checkboxes[i]->setImage(Path(UNCHECKED_PATH));
+						checkboxes[i]->setImage(Path(UNCHECKED_PATH), false);
 						checkboxes[i]->setColor(color);
 					}
 					mParent->onSelectedChanged(false);
@@ -172,16 +172,16 @@ public:
 
 		if(mMultiSelect)
 		{
-			mRightArrow.setImage(menuTheme.Elements().FromType(MenuThemeData::IconElement::Type::Arrow));
+			mRightArrow.setImage(menuTheme.Elements().FromType(MenuThemeData::IconElement::Type::Arrow), false);
 			mRightArrow.setColorShift(color);
 			addChild(&mRightArrow);
 		}else{
-			mLeftArrow.setImage(menuTheme.Elements().FromType(MenuThemeData::IconElement::Type::OptionArrow));
+			mLeftArrow.setImage(menuTheme.Elements().FromType(MenuThemeData::IconElement::Type::OptionArrow), false);
 			mLeftArrow.setColorShift(color);
 			mLeftArrow.setFlipX(true);
 			addChild(&mLeftArrow);
 
-			mRightArrow.setImage(menuTheme.Elements().FromType(MenuThemeData::IconElement::Type::OptionArrow));
+			mRightArrow.setImage(menuTheme.Elements().FromType(MenuThemeData::IconElement::Type::OptionArrow), false);
 			mRightArrow.setColorShift(color);
 			addChild(&mRightArrow);
 		}

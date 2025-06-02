@@ -73,7 +73,7 @@ class MetadataDescriptor
     int                           mPlayers;        //!< Players range: LSW:from - MSW:to (allow sorting by max players)
     int                           mRomCrc32;       //!< Rom Crc32
     Regions::RegionPack           mRegion;         //!< Rom/Game Region
-    int                           mTotalPlayTime;  //<! Game tota play time
+    int                           mTotalPlayTime;  //<! Game total play time
     // 16 bits
     StringHolderTypes::Index16    mRomPath;        //!< Rom path
     StringHolderTypes::Index16    mImagePath;      //!< Image path
@@ -498,6 +498,7 @@ class MetadataDescriptor
     [[nodiscard]] bool               Hidden()          const { return mHidden;                           }
     [[nodiscard]] bool               Adult()           const { return mAdult;                            }
     [[nodiscard]] bool               LatestVersion()   const { return mLatestVerion;                     }
+    [[nodiscard]] bool               Preinstalled()    const { return mPreinstalled;                     }
     [[nodiscard]] bool               NoGame()          const { return mNoGame;                           }
     [[nodiscard]] GameGenres         GenreId()         const { return mGenreId;                          }
     [[nodiscard]] RotationType       Rotation()        const { return mRotation;                         }
@@ -551,6 +552,10 @@ class MetadataDescriptor
     [[nodiscard]] String RotationAsString()    const { return RotationUtils::StringValue(mRotation); }
     [[nodiscard]] String TotalPlayTimeAsString()  const { return String(mTotalPlayTime);                        }
     [[nodiscard]] String LightgunLuminosityAsString()  const { return String(mLightgunLuminosity);                        }
+    [[nodiscard]] String SupportTypeAsString()  const { return SupportTypeToString(mSupportType); }
+    [[nodiscard]] String SupportSideAsString()  const { return SupportSideToString(mSupportSide); }
+    [[nodiscard]] String SupportIndexAsString() const { return String(mSupportIndex);                     }
+    [[nodiscard]] String SupportTotalAsString() const { return String(mSupportTotal);                     }
 
     [[nodiscard]] String MainAliasOrName() const {
       String aliases = Aliases();

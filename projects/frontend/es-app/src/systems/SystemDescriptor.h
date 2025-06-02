@@ -233,6 +233,26 @@ class SystemDescriptor
     //! Is this system an arcade system?
     [[nodiscard]] bool IsVirtualArcade() const { return mType == SystemType::VArcade; };
 
+    static String TypeFriendlyName(SystemType type)
+    {
+      switch(type)
+      {
+        case SystemType::Arcade: { static String s("Arcade"); return s; }
+        case SystemType::Console: { static String s("Home Console"); return s; }
+        case SystemType::Handheld: { static String s("handheld Console"); return s; }
+        case SystemType::Computer: { static String s("Computer"); return s; }
+        case SystemType::Fantasy: { static String s("Fantasy Console"); return s; }
+        case SystemType::Engine: { static String s("Game Engine"); return s; }
+        case SystemType::Port: { static String s("Port"); return s; }
+        case SystemType::Virtual: { static String s("Virtual System"); return s; }
+        case SystemType::VArcade: { static String s("Virtual Arcade System"); return s; }
+        case SystemType::__Count:
+        case SystemType::Unknown:
+        default: break;
+      }
+      return "unknown";
+    }
+
     static String ConvertSystemTypeToString(SystemType systemtype)
     {
       switch(systemtype)

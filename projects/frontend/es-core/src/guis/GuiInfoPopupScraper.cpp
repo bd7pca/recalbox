@@ -59,7 +59,7 @@ float GuiInfoPopupScraper::AddComponents(WindowManager& window, ComponentGrid& g
   mProgressBar->setSize(maxWidth, 0);
   mImage->setResize(0.f, msgHeight * 0.9f);
   mNoImage->setResize(0.f, msgHeight * 0.9f);
-  mNoImage->setImage(Path(":/no_image.png"));
+  mNoImage->setImage(Path(":/no_image.png"), false);
 
   mText->setText("Scraper starting...");
 
@@ -86,8 +86,8 @@ void GuiInfoPopupScraper::SetScrapedGame(const FileData& game, int value, int to
     const MetadataDescriptor& meta = game.Metadata();
     mImage->SetVisible(true);
     mNoImage->SetVisible(false);
-    if      (!meta.Image().IsEmpty())     mImage->setImage(meta.Image());
-    else if (!meta.Thumbnail().IsEmpty()) mImage->setImage(meta.Thumbnail());
+    if      (!meta.Image().IsEmpty())     mImage->setImage(meta.Image(), false);
+    else if (!meta.Thumbnail().IsEmpty()) mImage->setImage(meta.Thumbnail(), false);
     else
     {
       mImage->SetVisible(false);

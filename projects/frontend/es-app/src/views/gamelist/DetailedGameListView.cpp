@@ -182,7 +182,7 @@ void DetailedGameListView::SwitchToTheme(const ThemeData& theme, bool refreshOnl
 
   mImage.DoApplyThemeElement(theme, getName(), "md_image", ThemePropertyCategory::All ^ ThemePropertyCategory::Path);
   mNoImage.DoApplyThemeElement(theme, getName(), "md_image", ThemePropertyCategory::All ^ ThemePropertyCategory::Path);
-  mNoImage.setImage(Path(":/no_image.png"));
+  mNoImage.setImage(Path(":/no_image.png"), false);
   mNoImage.DoApplyThemeElement(theme, getName(), "default_image_path", ThemePropertyCategory::Path);
   mNoImage.setThemeDisabled(false);
   mVideo.DoApplyThemeElement(theme, getName(), "md_video", ThemePropertyCategory::All ^ ThemePropertyCategory::Path);
@@ -439,7 +439,7 @@ void DetailedGameListView::DoUpdateGameInformation(bool update)
     if (file->IsGame())
       ViewController::Instance().FetchSlowDataFor(file);
     else if (file->IsFolder() || file->IsHeader()) // Kill video on multi-thumbnail folder
-      mVideo.setVideo(Path::Empty);
+      mVideo.setVideo(Path::Empty, false);
   }
 
   // Update last procesed item
@@ -508,7 +508,7 @@ void DetailedGameListView::SetFolderInfo(FolderData* folder, int count, const Fo
   mFolderName.setText(folder->Name() + " - " + gameCount);
 
   for (int i = sFoldersMaxGameImageCount; --i >= 0;)
-    mFolderContent[i]->setImage(path[i]);
+    mFolderContent[i]->setImage(path[i], false);
 }
 
 void DetailedGameListView::SetHeaderInfo(FileData* header, const FileData::List& games)
@@ -523,7 +523,7 @@ void DetailedGameListView::SetHeaderInfo(FileData* header, const FileData::List&
     if (Path p(game->ThumbnailOrImagePath()); !p.IsEmpty() && !dups.contains(p))
     {
       dups.insert(p);
-      mFolderContent[i]->setImage(p);
+      mFolderContent[i]->setImage(p, false);
       if (++i == sFoldersMaxGameImageCount) break;
     }
 
@@ -540,7 +540,7 @@ void DetailedGameListView::SetImageFading(FileData* game, bool videoStillRunning
   }
   else if (game->Metadata().Image().Exists())
   {
-    mImage.setImage(game->Metadata().Image());
+    mImage.setImage(game->Metadata().Image(), false);
     MoveToFadeIn(&mImage);
     MoveToFadeOut(&mNoImage);
   }
@@ -590,7 +590,7 @@ void DetailedGameListView::setGameInfo(FileData* file, bool update)
 void DetailedGameListView::setScrapedFolderInfo(FileData* file)
 {
   SetImageFading(file, false);
-  mVideo.setVideo(Path::Empty);
+  mVideo.setVideo(Path::Empty, false);
   mDescription.setText(GetDescription(*file));
   mDescContainer.reset();
 }
@@ -598,7 +598,7 @@ void DetailedGameListView::setScrapedFolderInfo(FileData* file)
 void DetailedGameListView::launch(FileData* game)
 {
   VideoEngine::Instance().StopVideo(true);
-  mVideo.setVideo(Path::Empty);
+  mVideo.setVideo(Path::Empty, false);
 
   Vector3f target(Renderer::Instance().DisplayWidthAsFloat() / 2.0f, Renderer::Instance().DisplayHeightAsFloat() / 2.0f, 0);
   if (mImage.hasImage())
@@ -658,7 +658,7 @@ void DetailedGameListView::Update(int deltatime)
 
   // Cancel video
   if (mList.isScrolling())
-    mVideo.setVideo(Path::Empty);
+    mVideo.setVideo(Path::Empty, false);
 
   if (!mSystem.IsScreenshots() && !GuiScraperRun::IsRunning())
   {
@@ -1052,10 +1052,10 @@ void DetailedGameListView::setRegions(FileData* file)
         std::shared_ptr<TextureResource>& flagTexture = mPictogramCaches.GetFlag(region, flagHeight);
         mRegions[r].setImage(flagTexture);
       }
-      else mRegions[r].setImage(Path::Empty);
+      else mRegions[r].setImage(Path::Empty, false);
   }
   else for (int r = Regions::RegionPack::sMaxRegions; --r >= 0;)
-      mRegions[r].setImage(Path::Empty);
+      mRegions[r].setImage(Path::Empty, false);
 }
 
 void DetailedGameListView::ScrapingStageCompleted(FileData* game, Stage stage, MetadataType changes)
@@ -1107,6 +1107,7 @@ void DetailedGameListView::OnGameSelected()
 
   // Update current game information
   DoUpdateGameInformation(false);
+  ThemeManager::ChangeThemeContext(mThemeExtras.Extras(), &mSystem, getCursor());
 }
 
 String DetailedGameListView::getItemIcon(const FileData& item)
