@@ -54,6 +54,19 @@ bool EmulatorManager::GetGameEmulatorOverriden(const FileData& game, [[out]] Str
   return Ok;
 }
 
+EmulatorData EmulatorManager::GetGameEmulatorCached(const FileData& game)
+{
+  static const FileData* sLastFileData = nullptr;
+  static EmulatorDescriptor::CoreData sNullCoreData(String::Empty, 0, String::Empty, false, String::Empty, String::Empty, false, false, String::Empty, String::Empty, String::Empty, 0, String::Empty);
+  static EmulatorData sLastData(String::Empty, String::Empty, sNullCoreData);
+  if (&game != sLastFileData)
+  {
+    sLastData = GetGameEmulator(game);
+    sLastFileData = &game;
+  }
+  return sLastData;
+}
+
 EmulatorData EmulatorManager::GetGameEmulator(const FileData& game)
 {
   String emulator;

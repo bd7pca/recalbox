@@ -613,5 +613,5 @@ void TextListComponent<T>::OnApplyThemeElement(const ThemeElement& element, Them
 		mSelectorImage.setSize(mSize.x(), mSelectorHeight);
 		mSelectorImage.setColorShift(mSelectorColor);
 	}
-  else mSelectorImage.setImage(Path());
+  else mSelectorImage.setImage(Path(), false);
 }

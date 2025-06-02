@@ -41,8 +41,10 @@ class VideoComponent : public ThemableComponent
     //! Action interface
     IVideoComponentAction* mInterface;
 
+    //! Original Video path
+    Path mOriginalPath;
     //! Video path
-    Path mVideoPath;
+    Path mPath;
 
     //! Video state
     State mState;
@@ -119,19 +121,41 @@ class VideoComponent : public ThemableComponent
     //! Destructor
     ~VideoComponent() override = default;
 
+    //! Called on path change
+    void OnPathChanged();
+
+    /*!
+     * @brief Upper class may reimplement and process new path
+     * @param newText new text
+     */
+    virtual void PathIsAboutToChange(const Path& newPath) { (void)newPath; }
+
+    /*!
+     * @brief Give a chance to upper rimplementation to transform the path before it is stored into displayable
+     * default implementation does nothing
+     * @param text Text to transform
+     */
+    virtual void TransformPath(Path& path) { (void)path; };
+
+    /*!
+     * @brief Upper implementation may call this method to force the displayed text tu update
+     * calling TransformText
+     */
+    void ForcePathUpdate() { OnPathChanged(); }
+
     /*!
      * @brief Set video
      * @param path Path to video file
      * @param delay Delay before actually playing the video in milliseconds
      * @param loops Number of loops (0 = infinite loops)
      */
-    void setVideo(const Path& path, int delay, int loops, bool decodeAudio = false);
+    void setVideo(const Path& path, int delay, int loops, bool decodeAudio);
 
     /*!
      * @brief Set video
      * @param path Path to video file
      */
-    void setVideo(const Path& path, bool decodeAudio = false);
+    void setVideo(const Path& path, bool decodeAudio);
 
     void setOpacity(unsigned char opacity) override;
 

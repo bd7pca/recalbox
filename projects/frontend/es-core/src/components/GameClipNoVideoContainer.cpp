@@ -27,7 +27,7 @@ GameClipNoVideoContainer::GameClipNoVideoContainer(WindowManager& window)
   mWarningText.setBackgroundColor(0x000000FF);
   addChild(&mWarningText);
 
-  mMire.setImage(Path(":/mire_recalbox.svg"));
+  mMire.setImage(Path(":/mire_recalbox.svg"), false);
   mMire.setOrigin(0.5f, 0.5f);
   mMire.setPosition(mSize.x() / 2, mSize.y() / 2);
   mMire.setSize(mSize.x(), mSize.y());

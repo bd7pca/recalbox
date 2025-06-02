@@ -13,7 +13,7 @@ struct EmulatorData
     //! Core
     String mCore;
     //! Core data
-    const EmulatorDescriptor::CoreData& mCoreData;
+    EmulatorDescriptor::CoreData mCoreData;
 
   public:
     /*!

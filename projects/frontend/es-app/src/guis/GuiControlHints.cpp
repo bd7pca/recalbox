@@ -198,7 +198,7 @@ GuiControlHints::GuiControlHints(WindowManager& window, const Path& romPath)
 
     Path iconPath(IconPathMap(item));
     std::shared_ptr<ImageComponent> icon = std::make_shared<ImageComponent>(window);
-    icon->setImage(iconPath);
+    icon->setImage(iconPath, false);
     icon->setResize(0, height);
     icon->setColorShift(menuTheme.Text().color);
     mGrid.setEntry(icon, { currentCol * 5 + 3, currentRow + 2}, false, false, { 1, 1});

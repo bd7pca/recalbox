@@ -101,7 +101,7 @@ class DetailedGameListView : public ISimpleGameListView
     TextListComponent<FileData*> mList;
 
     void launch(FileData* game) override;
-    void clean() override { mVideo.setVideo(Path::Empty); }
+    void clean() override { mVideo.setVideo(Path::Empty, false); }
 
     void StopListScrolling() override { mList.stopScrolling(); };
 

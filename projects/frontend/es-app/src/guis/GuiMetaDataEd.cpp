@@ -205,7 +205,7 @@ GuiMetaDataEd::GuiMetaDataEd(WindowManager& window,
 
         auto bracket = std::make_shared<ImageComponent>(mWindow);
 
-        bracket->setImage(menuTheme.Elements().FromType(MenuThemeData::IconElement::Type::Arrow));
+        bracket->setImage(menuTheme.Elements().FromType(MenuThemeData::IconElement::Type::Arrow), false);
         bracket->setColorShift(menuTheme.Text().color);
         bracket->setResize(Vector2f(0, lbl->getFont()->Height()));
         row.addElement(bracket, false);
@@ -252,7 +252,7 @@ GuiMetaDataEd::GuiMetaDataEd(WindowManager& window,
     y += lbl->getFont()->Height();
 
     auto bracket = std::make_shared<ImageComponent>(mWindow);
-    bracket->setImage(menuTheme.Elements().FromType(MenuThemeData::IconElement::Type::Arrow));
+    bracket->setImage(menuTheme.Elements().FromType(MenuThemeData::IconElement::Type::Arrow), false);
     bracket->setColorShift(menuTheme.Text().color);
 
     bracket->setResize(Vector2f(0, lbl->getFont()->Height()));

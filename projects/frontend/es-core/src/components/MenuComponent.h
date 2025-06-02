@@ -61,7 +61,7 @@ class MenuComponent : public Component
       {
         // icon
         auto icon = std::make_shared<ImageComponent>(mWindow);
-        icon->setImage(iconPath);
+        icon->setImage(iconPath, false);
         icon->setColorShift(menuTheme.Text().color);
         icon->setResize(0, menuTheme.Text().font->Height() * 1.25f);
         row.addElement(icon, false, true);

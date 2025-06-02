@@ -141,14 +141,14 @@ void GameClipContainer::initComponents()
     mClippingContainer.setZIndex(50);
     mClippingContainer.setThemeDisabled(false);
 
-    mClippingImage.setImage(Path(":/press_start.svg"));
+    mClippingImage.setImage(Path(":/press_start.svg"), false);
     mClippingImage.setResize(mSize.x() * 0.12f, mSize.y() * 0.12f);
     mClippingImage.setKeepRatio(true);
     mClippingImage.setOrigin(0.5, 0.5);
     mClippingImage.setThemeDisabled(false);
   }
 
-  mRecalboxLogo.setImage(Path(":/Recalbox_logo_White.svg"));
+  mRecalboxLogo.setImage(Path(":/Recalbox_logo_White.svg"), false);
   mRecalboxLogo.setOrigin(1, 0);
   mRecalboxLogo.setPosition(mSize.x() - horizontalPadding, 0 + horizontalPadding);
   mRecalboxLogo.setResize(mSize.x() * 0.09f, mSize.x() * 0.09f);
@@ -157,7 +157,7 @@ void GameClipContainer::initComponents()
   mRecalboxLogo.setDefaultZIndex(50);
   mRecalboxLogo.setThemeDisabled(false);
 
-  mBackground.setImage(Path(":/white.png"));
+  mBackground.setImage(Path(":/white.png"), false);
   mBackground.setOrigin(0, 1);
   mBackground.setPosition(0, mSize.y());
   mBackground.setSize(mSize.x(), mSize.y() * 0.13f);
@@ -184,7 +184,7 @@ void GameClipContainer::initComponents()
   mGameName.setColor(0xFFFFFFFF);
   mGameName.setThemeDisabled(false);
 
-  mFavoriteIcon.setImage(Path(":/heart_filled.svg"));
+  mFavoriteIcon.setImage(Path(":/heart_filled.svg"), false);
   mFavoriteIcon.setOrigin(0, 1);
   mFavoriteIcon.setPosition(mSize.x() * 0.975f, mSize.y() * 0.91f);
   mFavoriteIcon.setResize(mSize.x() * 0.018f, mSize.x() * 0.018f);
@@ -441,8 +441,8 @@ void GameClipContainer::setGameInfo(FileData* game)
   mPlayCount.setValue(mGame->Metadata().PlayCountAsString());
   mVideo.setVideo(mGame->Metadata().Video(), 0, 1, AudioModeTools::CanDecodeVideoSound());
 
-  mImage.setImage(mGame->Metadata().Image());
-  mThumbnail.setImage(mGame->Metadata().Thumbnail());
+  mImage.setImage(mGame->Metadata().Image(), false);
+  mThumbnail.setImage(mGame->Metadata().Thumbnail(), false);
   mDescription.setText(mGame->Metadata().Description());
   mDescContainer.reset();
 
@@ -453,7 +453,7 @@ void GameClipContainer::setGameInfo(FileData* game)
 
 void GameClipContainer::CleanVideo()
 {
-  mVideo.setVideo(Path::Empty);
+  mVideo.setVideo(Path::Empty, false);
 }
 
 Vector2f GameClipContainer::getVideoCenter()
