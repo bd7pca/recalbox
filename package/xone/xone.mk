@@ -4,8 +4,8 @@
 #
 ################################################################################
 
-XONE_VERSION = 29ec3577e52a50f876440c81267f609575c5161e
-XONE_SITE = $(call github,medusalix,xone,$(XONE_VERSION))
+XONE_VERSION = 197b160f7806d7d27117b12198cacb7656a07f1f
+XONE_SITE = $(call github,dlundqvist,xone,$(XONE_VERSION))
 XONE_LICENSE = GPL-2.0
 
 define XONE_COPY_CMDS
