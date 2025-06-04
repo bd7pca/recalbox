@@ -381,8 +381,6 @@ template<typename T> class ItemSelectorBase : public ItemBase
      */
     void OverlayDraw(int labelWidth, const Rectangle& area, Colors::ColorRGBA color, bool selected) final
     {
-      (void)area;
-      (void)color;
       (void)selected;
       LoadArrow(labelWidth);
       int xRightArrow = area.Right() - mDataProvider.Margin() - mArrowWidth;
@@ -391,20 +389,22 @@ template<typename T> class ItemSelectorBase : public ItemBase
       int yArrows = area.YCenter() - mArrowHeight / 2;
       Renderer::DrawTexture(*mArrow, xRightArrow, yArrows, mArrowWidth, mArrowHeight, true, color);
       Renderer::DrawTexture(*mArrow, xLeftArrow, yArrows, mArrowWidth, mArrowHeight, true, false, true, color);
-      mButton.Render(Rectangle(xText - 2, 2, mItemMaxWidth + 4, (int)area.Height() - 4), mDataProvider.Is240p() ? MenuColors::Alpha50Percent(color) : color);
+      Rectangle subArea(xText - 2, 2, mItemMaxWidth + 4, (int)area.Height() - 4);
+      mButton.Render(subArea, mDataProvider.Is240p() ? MenuColors::Alpha50Percent(color) : color);
+      subArea.Contract(0, -2);
       if (mMulti)
       {
         NewFont& font = *mTheme.Text().font;
         // TODO: Store ellipsis text when mTruncated is computed
-        if (mTruncated) font.DrawText(font.TextEllipsis(mSummary, mItemMaxWidth), area, color, Alignment::Center);
-        else            font.DrawText(mSummary, area, color, Alignment::Center);
+        if (mTruncated) font.DrawText(font.TextEllipsis(mSummary, mItemMaxWidth), subArea, color, Alignment::Center);
+        else            font.DrawText(mSummary, subArea, color, Alignment::Center);
       }
       else
       {
         NewFont& font = *mTheme.Text().font;
         // TODO: Store ellipsis text when mTruncated is computed
-        if (mTruncated) font.DrawText(font.TextEllipsis(mList[mLastSelectedIndex].mText, mItemMaxWidth), area, color, Alignment::Center);
-        else            font.DrawText(mList[mLastSelectedIndex].mText, area, color, Alignment::Center);
+        if (mTruncated) font.DrawText(font.TextEllipsis(mList[mLastSelectedIndex].mText, mItemMaxWidth), subArea, color, Alignment::Center);
+        else            font.DrawText(mList[mLastSelectedIndex].mText, subArea, color, Alignment::Center);
       }
     }
 

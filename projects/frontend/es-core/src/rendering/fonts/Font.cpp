@@ -411,7 +411,9 @@ int NewFont::TextWidth(const String& string, int start, int length, const FontEf
   FontEffect::Final final = effect.Finalize();
   for(int position = start; position < end; )
   {
-    const Glyph* glyph = Prepare(string.ReadUTF8(position), final.Bold);
+    String::Unicode unicode = string.ReadUTF8(position);
+    if (unicode == 0) break;
+    const Glyph* glyph = Prepare(unicode, final.Bold);
     if (glyph != nullptr)
     {
       width += glyph->mAdvanceX * final.HorizontalScaling;
@@ -434,6 +436,7 @@ String NewFont::TextEllipsis(const String& string, const FontEffect& effect, int
   for(int position = 0; position < end; )
   {
     String::Unicode unicode = string.ReadUTF8(position);
+    if (unicode == 0) break;
     const Glyph* glyph = Prepare(unicode, final.Bold);
     if (glyph != nullptr)
     {
