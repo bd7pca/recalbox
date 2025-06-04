@@ -285,7 +285,7 @@ export const useEmulationstationStore = defineStore('emulationstation', {
         }
         if (storeSystem) {
           currentSystem = {
-            logoPath: `${api}/systems/${storeSystem.themeFolder}/resource/${storeSystem.themeRegion}/svg/logo`,
+            logoPath: `${api}/systems/${storeSystem.themeFolder.replace('\u00a0', '')}/resource/${storeSystem.themeRegion}/svg/logo`,
             consolePath: `${api}/systems/${storeSystem.themeFolder}/resource/${storeSystem.themeRegion}/svg/console`,
             gamePath: `${api}/systems/${storeSystem.themeFolder}/resource/${storeSystem.themeRegion}/svg/game`,
             name: status.System.System,
