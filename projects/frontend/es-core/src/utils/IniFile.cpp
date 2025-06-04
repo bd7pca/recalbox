@@ -10,6 +10,20 @@
 
 String IniFile::sAllowedCharacters("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_.-");
 
+#ifdef DEBUG
+void ReroutePath(Path& path)
+{
+  if (path.StartWidth("/boot/"))
+  {
+    Path reRoutedBoot("/recalbox/share/system/boot/");
+    (void)reRoutedBoot.CreatePath();
+    bool dummy;
+    path = reRoutedBoot / path.MakeRelative(Path("/boot/"), dummy);
+    (void)path.Directory().CreatePath();
+  }
+}
+#endif
+
 IniFile::IniFile(const Path& path, const Path& fallbackpath, const String& logname, bool extraSpace, bool autoBackup, bool allowDuplicates)
   : mLocker(new Mutex())
   , mLogName(logname)
@@ -18,8 +32,13 @@ IniFile::IniFile(const Path& path, const Path& fallbackpath, const String& logna
   , mExtraSpace(extraSpace)
   , mAutoBackup(autoBackup)
   , mAllowDuplicates(allowDuplicates)
-  , mValid(Load())
+  , mValid(false)
 {
+  #ifdef DEBUG
+  ReroutePath(mFilePath);
+  ReroutePath(mFallbackFilePath);
+  #endif
+  mValid = Load();
 }
 
 IniFile::IniFile(const Path& path, const String& logname, bool extraSpace, bool autoBackup, bool allowDuplicates)
@@ -29,8 +48,12 @@ IniFile::IniFile(const Path& path, const String& logname, bool extraSpace, bool 
   , mExtraSpace(extraSpace)
   , mAutoBackup(autoBackup)
   , mAllowDuplicates(allowDuplicates)
-  , mValid(Load())
+  , mValid(false)
 {
+  #ifdef DEBUG
+  ReroutePath(mFilePath);
+  #endif
+  mValid = Load();
 }
 
 void IniFile::PurgeKey(String& key)
@@ -127,12 +150,20 @@ bool IniFile::Load()
 
 bool IniFile::MakeBootReadOnly()
 {
+  #ifdef DEBUG
+  return true;
+  #else
   return system("mount -o remount,ro /boot") == 0;
+  #endif
 }
 
 bool IniFile::MakeBootReadWrite()
 {
+  #ifdef DEBUG
+  return true;
+  #else
   return system("mount -o remount,rw /boot") == 0;
+  #endif
 }
 
 bool IniFile::Save()
@@ -146,7 +177,7 @@ bool IniFile::Save()
   String content;
   if (!LoadContent(content))
   {
-    { LOG(LogError) << "[IniFile] Save: Error loading base faile. Save aborted."; }
+    { LOG(LogError) << "[IniFile] Save: Error loading base failed. Save aborted."; }
     return false;
   }
 

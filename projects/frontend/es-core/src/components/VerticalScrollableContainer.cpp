@@ -127,3 +127,12 @@ void VerticalScrollableContainer::reset()
   mAutoScroll = true;
 }
 
+void VerticalScrollableContainer::onSizeChanged()
+{
+  for (int i = (int)getChildCount(); --i >= 0;)
+  {
+    getChild(i)->setPosition(0, getChild(i)->getPosition().y());
+    getChild(i)->setSize(getSize().x(), 0);
+  }
+}
+

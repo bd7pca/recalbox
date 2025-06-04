@@ -66,7 +66,7 @@ void DateTimeComponent::Render(const Transform4x4f& parentTrans)
   const String dispString = mUppercase ? getDisplayString(mode).UpperCase() : getDisplayString(mode);
   Rectangle area(0.f, 0.f, mSize.x(), mSize.y());
   //Renderer::DrawRectangle(area, 0xFF000080);
-  mFont->DrawText(dispString, area, mColor, AlignmentMergeVerticalAndHorizontal(::VerticalAlignment::Center, mHorizontalAlignment));
+  mFont->DrawText(dispString, area, (mColor & 0xFFFFFF00) | getOpacity(), AlignmentMergeVerticalAndHorizontal(::VerticalAlignment::Center, mHorizontalAlignment));
 }
 
 void DateTimeComponent::setValue(const String& val)

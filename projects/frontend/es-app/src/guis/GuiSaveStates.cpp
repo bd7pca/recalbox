@@ -94,7 +94,7 @@ bool GuiSaveStates::ProcessInput(const class InputCompactEvent & event)
     Close();
     return true;
   }
-  else if (event.YReleased())
+  if (event.YReleased())
   {
     launch(-1);
     return true;
@@ -185,7 +185,7 @@ void GuiSaveStates::PopulateGrid()
   if (mList) mList->clear();
 
   ComponentListRow row;
-  std::shared_ptr<TextComponent> ed = std::make_shared<TextComponent>(mWindow, _("none"), mMenuTheme.Text().font, mMenuTheme.Text().color, ::Alignment::CenterLeft);
+  std::shared_ptr<TextScrollComponent> ed = std::make_shared<TextScrollComponent>(mWindow, _("none"), mMenuTheme.Text().font, mMenuTheme.Text().color, ::Alignment::CenterLeft);
   ed->setUppercase(true);
 
   row.addElement(ed, true);
@@ -196,7 +196,7 @@ void GuiSaveStates::PopulateGrid()
     String text = _("SLOT");
     if (state.GetIsAuto()) text.Append(' ').Append(_("AUTO"));
     else text.Append('#').Append(state.GetSlotNumber()).Append(" - ").Append(state.GetDateTime().ToStringFormat("%YYYY/%MM/%dd %HH:%mm:%ss"));
-    ed = std::make_shared<TextComponent>(mWindow, text, mMenuTheme.Text().font, mMenuTheme.Text().color, ::Alignment::CenterLeft);
+    ed = std::make_shared<TextScrollComponent>(mWindow, text, mMenuTheme.Text().font, mMenuTheme.Text().color, ::Alignment::CenterLeft);
     ed->setUppercase(true);
 
     row.Clear();
@@ -226,8 +226,8 @@ void GuiSaveStates::updateInformations()
   mThumbnail->setResize(mGrid.getColWidth(3), mGrid.getRowHeight(4));
   mThumbnail->setKeepRatio(true);
   mThumbnail->setOrigin(0.5f, 0.5f);
-  mThumbnail->setPosition(mGrid.getPosition().x() + mGrid.getColWidth(0, 2) + mGrid.getColWidth(3) / 2.f,
-                          mGrid.getPosition().y() + mGrid.getRowHeight(0, 3) + mGrid.getRowHeight(4) / 2.f);
+  mThumbnail->setPosition(mGrid.getPosition().x() + mGrid.getColWidth(0, 2) + (mGrid.getColWidth(3) / 2.f),
+                          mGrid.getPosition().y() + mGrid.getRowHeight(0, 3) + (mGrid.getRowHeight(4) / 2.f));
 
   UpdateHelpBar();
 }

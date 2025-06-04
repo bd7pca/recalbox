@@ -214,12 +214,7 @@ void TextScrollComponent::onTextChanged()
   mDisplayableText = mUppercase ? mText.ToUpperCaseUTF8() : mText;
   mTextWidth = mFont->TextWidth(mDisplayableText);
   mTextHeight = mFont->Height();
-}
-
-void TextScrollComponent::setAlignment(::Alignment align)
-{
-  mAlignment = align;
-  onTextChanged();
+  onSizeChanged();
 }
 
 void TextScrollComponent::OnApplyThemeElement(const ThemeElement& element, ThemePropertyCategory properties)
@@ -249,4 +244,16 @@ void TextScrollComponent::OnApplyThemeElement(const ThemeElement& element, Theme
     setUppercase(element.HasProperty(ThemePropertyName::ForceUppercase) && element.AsBool(ThemePropertyName::ForceUppercase));
 
   setFont(&FontManager::Instance().FromTheme(element, properties, mFont));
+}
+
+void TextScrollComponent::onSizeChanged()
+{
+  Component::onSizeChanged();
+  if ((int)mSize.y() < mFont->Height())
+    switch(AlignmentExtractVertical(mAlignment))
+    {
+      case VerticalAlignment::Top: mSize.y() = (float)mFont->Height();
+      case VerticalAlignment::Center: mPosition.y() -= ((float)mFont->Height() - mSize.y()) / 2; mPosition.round(); mSize.y() = (float)mFont->Height(); break;
+      case VerticalAlignment::Bottom: mPosition.y() -= ((float)mFont->Height() - mSize.y()); mPosition.round(); mSize.y() = (float)mFont->Height(); break;
+    }
 }

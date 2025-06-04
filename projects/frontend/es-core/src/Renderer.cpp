@@ -130,7 +130,8 @@ void Renderer::InformationLogs()
     drivers.Append(SDL_GetAudioDriver(i));
   }
   LOG(LogInfo) << "[Renderer] Available audio drivers: " << drivers;
-  LOG(LogInfo) << (_F("[Renderer] Using audio driver: {0}") / SDL_GetCurrentAudioDriver()).ToString();
+  const char* currentAudioDriver = SDL_GetCurrentAudioDriver();
+  if (currentAudioDriver != nullptr) LOG(LogInfo) << (_F("[Renderer] Using audio driver: {0}") / currentAudioDriver).ToString();
 
   LOG(LogInfo) << "[Renderer] GL Vendor: " << (glGetString(GL_VENDOR) != nullptr ? (const char*)glGetString(GL_VENDOR) : "Unknown");
   LOG(LogInfo) << "[Renderer] GL Renderer: " << (glGetString(GL_RENDERER) != nullptr ? (const char*)glGetString(GL_RENDERER) : "Unknown");
@@ -345,9 +346,7 @@ bool Renderer::Initialize(int w, int h)
   glMatrixMode(GL_MODELVIEW);
   glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
 
-  // Push a default clipping so that any current clipping call will return a valid clipping
-  mClippings.Clear();
-  Clip(Rectangle(0, 0, mViewportSize.x(), mViewportSize.y()));
+  InitializeClipping();
 
   return true;
 }
@@ -397,6 +396,14 @@ void Renderer::BuildGLColorArray(GLubyte* ptr, Colors::ColorARGB color, int vert
   ColorToByteArray((GLubyte*) &colorGl, color);
   for (int i = vertCount; --i >= 0; )
     ((GLuint*) ptr)[i] = colorGl;
+}
+
+void Renderer::InitializeClipping()
+{
+  // Push a default clipping so that any current clipping call will return a valid clipping
+  mClippings.Clear();
+  mLastXTranslation = mLastYTranslation = 0;
+  Clip(Rectangle(0, 0, mVirtualViewportSize.x(), mVirtualViewportSize.y()));
 }
 
 void Renderer::ClipAbsolute(const Rectangle& area)

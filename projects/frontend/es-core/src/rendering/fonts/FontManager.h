@@ -64,7 +64,7 @@ class FontManager : public StaticLifeCycleControler<FontManager>
     //! Internal font w/ icons
     static constexpr const char* sInternalFont = ":/Recalbox_icons.ttf";
     //! Default fixed font
-    static constexpr const char* sFixedFont = "/usr/share/fonts/truetype/ubuntu/UbuntuMono-R.ttf";
+    static constexpr const char* sFixedFont = ":/UbuntuMonoR.ttf";
 
     //! Fonts : Identifier/Font instance
     HashMap<String, NewFont*> mFontCollection;

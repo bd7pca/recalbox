@@ -11,7 +11,11 @@
 
 void Sdl2Init::Initialize()
 {
-  if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_JOYSTICK | SDL_INIT_AUDIO) < 0)
+  if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_JOYSTICK
+    #ifndef OPTION_RECALBOX_NO_AUDIO
+    | SDL_INIT_AUDIO
+    #endif
+    ) < 0)
     { LOG(LogFatal) << "[SDL2] Fatal error initializing SDL 2"; }
 }
 

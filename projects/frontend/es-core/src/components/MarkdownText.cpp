@@ -95,7 +95,7 @@ void MarkdownText::RebuildRequired()
 
   mChunks.Clear();
   mTextWidth = 0;
-  const int paddedWidth = (int)(mSize.x() - 2.f * mPadding);
+  const int paddedWidth = (int)(mSize.x() - (2.f * mPadding));
   int YOffset = 0;
   int XOffset = 0;
   int bulletOffset = 0;
@@ -116,7 +116,7 @@ void MarkdownText::RebuildRequired()
     if (item.HasBullet() || item.HasNumbered())
     {
       bulletOffset = font.TextWidth(sBullet);
-      mChunks.Add({ &font, XOffset, YOffset, bulletOffset, 0, 0, 0, DrawingProperties::Bullet } );
+      mChunks.Add({ .Font=&font, .XOffset=XOffset, .YOffset=YOffset, .Width=bulletOffset, .OffsetInText=0, .Length=0, .Number=0, .Draw=DrawingProperties::Bullet });
       XOffset += bulletOffset;
       if (XOffset >= mTextWidth) mTextWidth = XOffset;
     }
@@ -155,7 +155,7 @@ void MarkdownText::RebuildRequired()
                                      (item.IsItalic() ? DrawingProperties::FontItalic : DrawingProperties::None) |
                                      (item.IsStrikeTrhu() ? DrawingProperties::FontStrikeThru : DrawingProperties::None) |
                                      (item.HasHorizontalRule() ? DrawingProperties::Separator : DrawingProperties::None);
-      mChunks.Add({ &font, XOffset, YOffset, chunk.Width, chunk.Start, chunk.Length, (unsigned char)item.Number(), properties } );
+      mChunks.Add({ .Font=&font, .XOffset=XOffset, .YOffset=YOffset, .Width=chunk.Width, .OffsetInText=chunk.Start, .Length=chunk.Length, .Number=(unsigned char)item.Number(), .Draw=properties });
       // Advance of next chunk
       XOffset += chunk.Width;
       if (XOffset >= mTextWidth) mTextWidth = XOffset;
@@ -247,9 +247,6 @@ void MarkdownText::GetAllFontsFrom(const Path& baseFontFile, const Path& fixedFo
 
 void MarkdownText::onSizeChanged()
 {
-  if (mSize.y() == 0)
-  {
-    RebuildRequired();
-    mSize.y() = mTextHeight;
-  }
+  RebuildRequired();
+  mSize.y() = (float)mTextHeight;
 }

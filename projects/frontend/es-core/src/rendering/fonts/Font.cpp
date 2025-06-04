@@ -300,7 +300,7 @@ NewFont::TextChunkList NewFont::SplitText(const String& string, int startInStrin
 
     // Record chunk - cut must have been set when we reach this code
     if (cut - start > 0)
-      result.Chunks.Add({ start, cut - start, Math::roundi(width) - offset });
+      result.Chunks.Add({ start, cut - start, Math::roundi(width + .5f) - offset });
 
     // Restart
     start = cut;
@@ -369,6 +369,26 @@ void NewFont::DrawChar(UnicodeChar character, int x, int y, Colors::ColorARGB co
   glyph->mTexture.Render(vertexes, color, Vertex::sVertexPerRectangle, false);
 }
 
+int NewFont::DrawCharBaseline(UnicodeChar character, int x, int y, Colors::ColorARGB color, const FontEffect& effects)
+{
+  FontEffect::Final final = effects.Finalize();
+  Glyph* glyph = Prepare(character, final.Bold);
+  if (glyph == nullptr) return 0;
+
+  // Adjust coordinates
+  float xx = (float)x - (glyph->mBearingX * final.HorizontalScaling);
+  float yy = (float)y;
+  float width = glyph->mWP * final.HorizontalScaling;
+
+  // Build vertexes
+  Vertex::Rectangle vertexes;
+  MapGlyphTexture(*glyph, xx, yy, final, vertexes);
+
+  // Draw!
+  glyph->mTexture.Render(vertexes, color, Vertex::sVertexPerRectangle, false);
+  return (int)width;
+}
+
 int NewFont::CharWidth(unsigned int unicode, const FontEffect& effect)
 {
   float result = 0;
@@ -380,7 +400,7 @@ int NewFont::CharWidth(unsigned int unicode, const FontEffect& effect)
     float peak = (final.Inclination * glyph->mHP) * final.HorizontalScaling;
     result = width + peak;
   }
-  return Math::roundi(result);
+  return Math::roundi(result + .5f);
 }
 
 int NewFont::TextWidth(const Array<unsigned int>& unicodes, int start, int length, const FontEffect& effect)
@@ -400,7 +420,7 @@ int NewFont::TextWidth(const Array<unsigned int>& unicodes, int start, int lengt
       if (width + peak > result) result = width + peak;
     }
   }
-  return Math::roundi(result);
+  return Math::roundi(result + .5f);
 }
 
 int NewFont::TextWidth(const String& string, int start, int length, const FontEffect& effect)
@@ -411,7 +431,9 @@ int NewFont::TextWidth(const String& string, int start, int length, const FontEf
   FontEffect::Final final = effect.Finalize();
   for(int position = start; position < end; )
   {
-    const Glyph* glyph = Prepare(string.ReadUTF8(position), final.Bold);
+    String::Unicode unicode = string.ReadUTF8(position);
+    if (unicode == 0) break;
+    const Glyph* glyph = Prepare(unicode, final.Bold);
     if (glyph != nullptr)
     {
       width += glyph->mAdvanceX * final.HorizontalScaling;
@@ -419,7 +441,7 @@ int NewFont::TextWidth(const String& string, int start, int length, const FontEf
       if (width + peak > result) result = width + peak;
     }
   }
-  return Math::roundi(result);
+  return Math::roundi(result + .5f);
 }
 
 String NewFont::TextEllipsis(const String& string, const FontEffect& effect, int maxWidth)
@@ -430,10 +452,11 @@ String NewFont::TextEllipsis(const String& string, const FontEffect& effect, int
   int end = string.Count();
   FontEffect::Final final = effect.Finalize();
   const Glyph* ellipsis = Prepare(0x2026, final.Bold);
-  float ellipsisWidth = ellipsis->mAdvanceX * final.HorizontalScaling + (final.Inclination * ellipsis->mHP) * final.HorizontalScaling;
+  float ellipsisWidth = (ellipsis->mAdvanceX * final.HorizontalScaling) + (final.Inclination * ellipsis->mHP) * final.HorizontalScaling;
   for(int position = 0; position < end; )
   {
     String::Unicode unicode = string.ReadUTF8(position);
+    if (unicode == 0) break;
     const Glyph* glyph = Prepare(unicode, final.Bold);
     if (glyph != nullptr)
     {
@@ -442,8 +465,7 @@ String NewFont::TextEllipsis(const String& string, const FontEffect& effect, int
       if (width + peak > finalWidth) finalWidth = width + peak;
       if (finalWidth + ellipsisWidth > (float)maxWidth)
       {
-        result.AppendUTF8(unicode)
-              .AppendUTF8(0x2026);
+        result.AppendUTF8(0x2026);
         break;
       }
     }
@@ -518,6 +540,8 @@ void NewFont::DrawText(const String& string, int start, int length, int x, int y
     case HorizontalAlignment::Right: x -= TextWidth(string, start, length, effect); break;
   }
 
+  float yScale = effect.Finalize().VerticalScaling;
+  y += (float)mTopToBaseline * yScale;
   switch(AlignmentExtractVertical(alignment))
   {
     case VerticalAlignment::Top: break;

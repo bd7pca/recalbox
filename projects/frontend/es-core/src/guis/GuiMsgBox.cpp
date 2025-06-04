@@ -73,6 +73,7 @@ void GuiMsgBox::build(const String& text, ::Alignment align,
 	mBackground.setEdgeColor(menuTheme.Background().color);
 
 	mMsg = std::make_shared<TextComponent>(mWindow, text, menuTheme.Text().font, menuTheme.Text().color, align);
+  mMsg->setMultiline(true);
 	mGrid.setEntry(mMsg, Vector2i(0, 0), false, false);
 
 	// create the buttons
@@ -139,7 +140,7 @@ void GuiMsgBox::onSizeChanged()
 	mGrid.setRowHeightPerc(1, mButtonGrid->getSize().y() / mSize.y());
 	
 	// update messagebox size
-	mMsg->setSize(mSize.x() - (float)mSpace*2, mGrid.getRowHeight(0));
+	mMsg->setSize(mSize.x() - ((float)mSpace * 2), mGrid.getRowHeight(0));
 	mGrid.onSizeChanged();
 
 	mBackground.fitTo(mSize, Vector3f::Zero(), Vector2f(-32, -32));

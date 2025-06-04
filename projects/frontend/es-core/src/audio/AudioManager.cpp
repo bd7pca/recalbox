@@ -54,7 +54,9 @@ void AudioManager::Initialize()
   }*/
 
   // Open the audio device and pause
+  #ifndef OPTION_RECALBOX_NO_AUDIO
   if (Mix_OpenAudio(44100, MIX_DEFAULT_FORMAT, 2, 4096) < 0)
+  #endif
   {
     { LOG(LogError) << "[AudioManager] MUSIC Error - Unable to open SDLMixer audio: " << SDL_GetError(); }
     return;
@@ -67,9 +69,11 @@ void AudioManager::Finalize()
 {
   // Completely tear down SDL audio. else SDL hogs audio resources and emulators might fail to start...
   { LOG(LogInfo) << "[AudioManager] Shutting down SDL AUDIO"; }
+  #ifndef OPTION_RECALBOX_NO_AUDIO
   Mix_HookMusicFinished(nullptr);
   Mix_HaltMusic();
   Mix_CloseAudio();
+  #endif
   //SDL_QuitSubSystem(SDL_INIT_AUDIO);
 
   // Free musics/sounds
@@ -174,12 +178,18 @@ void AudioManager::StartPlaying(const ThemeData& theme)
 
 void AudioManager::StartPlaying()
 {
+  #ifdef OPTION_RECALBOX_NO_AUDIO
+  return;
+  #endif
   if (AudioModeTools::CanPlayMusic())
     PlayRandomMusic();
 }
 
 void AudioManager::PlayRandomMusic()
 {
+  #ifdef OPTION_RECALBOX_NO_AUDIO
+  return;
+  #endif
   Path previousPath = Music::CurrentlyPlaying() != nullptr ? Music::CurrentlyPlaying()->FilePath() : Path::Empty;
   AudioHandle musicToPlay = 0;
   const char* log = "No music found.";

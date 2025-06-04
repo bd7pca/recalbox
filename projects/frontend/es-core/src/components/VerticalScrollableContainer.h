@@ -59,6 +59,8 @@ class VerticalScrollableContainer : public ThemableComponent
 
     void getContentHeight(int& min, int& max);
 
+    void onSizeChanged() override;
+
     int mScrollOffset;
     int mScrollTime;
     int mLastDirection;

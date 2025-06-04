@@ -212,7 +212,7 @@ class GuiArcadeVirtualKeyboard : public Gui
      * @param ratio font size expressed in screen ratio
      * @return absolute font size
      */
-    static int GetFontSize(float ratio)
+    static float GetFontSize(float ratio)
     {
       int iRatio = (int)(ratio * Math::min(Renderer::Instance().DisplayHeightAsFloat(), Renderer::Instance().DisplayWidthAsFloat()));
       int max = (int)(sWheelFontRatio * 800);

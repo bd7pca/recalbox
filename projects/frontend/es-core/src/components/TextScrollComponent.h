@@ -34,7 +34,9 @@ class TextScrollComponent : public ThemableComponent
 
     unsigned int getOriginColor() override { return mOriginColor; }
 
-    void setAlignment(::Alignment align);
+    void setAlignment(::Alignment align) { mAlignment = align; onTextChanged(); }
+    void setVerticalAlignment(::VerticalAlignment align) { mAlignment = AlignmentReplaceVertical(mAlignment, align); onTextChanged(); }
+    void setHorizontalAlignment(::HorizontalAlignment align) { mAlignment = AlignmentReplaceHorizontal(mAlignment, align); onTextChanged(); }
 
     void setBackgroundColor(unsigned int color);
 
@@ -53,6 +55,8 @@ class TextScrollComponent : public ThemableComponent
     NewFont* getFont() const { return mFont; }
 
     void Update(int deltaTime) override;
+
+    void onSizeChanged() override;
 
     /*
      * Themable implementation

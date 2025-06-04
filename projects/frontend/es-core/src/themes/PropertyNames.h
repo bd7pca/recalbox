@@ -81,6 +81,7 @@ enum class ThemePropertyName
   Loops,
   MaxLogoCount,
   MaxSize,
+  Multiline,
   Origin,
   Path,
   PathOff,

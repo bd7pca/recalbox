@@ -87,19 +87,19 @@ ScraperSearchComponent::ScraperSearchComponent(WindowManager& window, bool lowRe
 
   // Value
   mValueDeveloper = std::make_shared<TextComponent>(mWindow, "", font, mdColor);
-  mGrid.setEntry(mValueDeveloper, Vector2i(3, 1), false, false, Vector2i(1, 1));
+  mGrid.setEntry(mValueDeveloper, Vector2i(3, 1), false, true, Vector2i(1, 1));
   mValuePublisher = std::make_shared<TextComponent>(mWindow, "", font, mdColor);
-  mGrid.setEntry(mValuePublisher, Vector2i(3, 2), false, false, Vector2i(1, 1));
+  mGrid.setEntry(mValuePublisher, Vector2i(3, 2), false, true, Vector2i(1, 1));
   mValueGenre = std::make_shared<TextComponent>(mWindow, "", font, mdColor);
-  mGrid.setEntry(mValueGenre, Vector2i(3, 3), false, false, Vector2i(1, 1));
+  mGrid.setEntry(mValueGenre, Vector2i(3, 3), false, true, Vector2i(1, 1));
   mValueRating = std::make_shared<RatingComponent>(mWindow, menuTheme.Text().color, 0.f);
-  mGrid.setEntry(mValueRating, Vector2i(5, 1), false, false, Vector2i(1, 1));
+  mGrid.setEntry(mValueRating, Vector2i(5, 1), false, true, Vector2i(1, 1));
   mValueReleaseDate = std::make_shared<DateTimeComponent>(mWindow);
   mValueReleaseDate->setColor(mdColor);
   mValueReleaseDate->setHorizontalAlignment(::HorizontalAlignment::Left);
-  mGrid.setEntry(mValueReleaseDate, Vector2i(5, 2), false, false, Vector2i(1, 1));
+  mGrid.setEntry(mValueReleaseDate, Vector2i(5, 2), false, true, Vector2i(1, 1));
   mValuePlayers = std::make_shared<TextComponent>(mWindow, "", font, mdColor);
-  mGrid.setEntry(mValuePlayers, Vector2i(5, 3), false, false, Vector2i(1, 1));
+  mGrid.setEntry(mValuePlayers, Vector2i(5, 3), false, true, Vector2i(1, 1));
 
   mRunning = true;
 }
@@ -159,12 +159,12 @@ void ScraperSearchComponent::onSizeChanged()
   mLabelPlayers->setSize(mGrid.getColWidth(5) * boxartCellScale, (float)mLabelPlayers->getFont()->Height());
 
   // Resize Values
-	mValueDeveloper->setSize(mGrid.getColWidth(3) * boxartCellScale, (float)mValueDeveloper->getFont()->Height());
+	/*mValueDeveloper->setSize(mGrid.getColWidth(3) * boxartCellScale, (float)mValueDeveloper->getFont()->Height());
   mValuePublisher->setSize(mGrid.getColWidth(3) * boxartCellScale, (float)mValuePublisher->getFont()->Height());
   mValueGenre->setSize(mGrid.getColWidth(3) * boxartCellScale, (float)mValueGenre->getFont()->Height());
   mValueRating->setSize(mGrid.getColWidth(5) * boxartCellScale, (float)mValueDeveloper->getFont()->Height() * 0.65f);
   mValueReleaseDate->setSize(mGrid.getColWidth(5) * boxartCellScale, (float)mValueDeveloper->getFont()->Height());
-  mValuePlayers->setSize(mGrid.getColWidth(5) * boxartCellScale, (float)mValuePublisher->getFont()->Height());
+  mValuePlayers->setSize(mGrid.getColWidth(5) * boxartCellScale, (float)mValuePublisher->getFont()->Height());*/
 
   mGrid.onSizeChanged();
   if(!mLowResolution)
@@ -183,16 +183,16 @@ void ScraperSearchComponent::UpdateInfoPane(const FileData* game)
 		mDescContainer->reset();
 
 		// Image
-		Path image = game->Metadata().Image().IsEmpty() ? game->Metadata().Thumbnail() : game->Metadata().Image();
+		Path image = game->ThumbnailOrImagePath();
     mResultThumbnail->setImage(image);
 
     // metadata
 		mValueRating->setValue(game->Metadata().Rating());
-		mValueReleaseDate->setValue(game->Metadata().ReleaseDateAsString().ToUpperCase());
-		mValueDeveloper->setText(game->Metadata().Developer().ToUpperCaseUTF8());
-		mValuePublisher->setText(game->Metadata().Publisher().ToUpperCaseUTF8());
-		mValueGenre->setText(game->Metadata().Genre().ToUpperCaseUTF8());
-		mValuePlayers->setText(game->Metadata().PlayersAsString().ToUpperCase());
+		mValueReleaseDate->setValue(game->Metadata().ReleaseDateAsString().UpperCase());
+		mValueDeveloper->setText(game->Metadata().Developer().UpperCaseUTF8());
+		mValuePublisher->setText(game->Metadata().Publisher().UpperCaseUTF8());
+		mValueGenre->setText(game->Metadata().Genre().UpperCaseUTF8());
+		mValuePlayers->setText(game->Metadata().PlayersAsString().UpperCase());
 		mGrid.onSizeChanged();
 	}
 	else

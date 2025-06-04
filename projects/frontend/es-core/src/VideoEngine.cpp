@@ -171,6 +171,9 @@ void VideoEngine::Run()
 
 void VideoEngine::PlayVideo(const Path& videopath, bool decodeAudio)
 {
+  #ifdef OPTION_RECALBOX_NO_AUDIO
+  decodeAudio = false;
+  #endif
   { LOG(LogDebug) << "[Video Engine] Request to play " << videopath.ToString(); }
 
   { // Check last message - Pop & recycle previous message if it's a pending play message
@@ -341,8 +344,10 @@ bool VideoEngine::InitializeDecoder()
     Wanted.userdata = this;
     Wanted.callback = AudioCallback;
 
+    #ifndef OPTION_RECALBOX_NO_AUDIO
     SDL_OpenAudio(&Wanted, &ActuallyGot);
     SDL_PauseAudio(0);
+    #endif
   }
 
   return true;
@@ -500,7 +505,9 @@ void VideoEngine::FinalizeDecoder()
 {
   if (mContext.IsInitialied())
   {
+    #ifndef OPTION_RECALBOX_NO_AUDIO
     SDL_CloseAudio();
+    #endif
     mContext.Dispose();
   }
 }

@@ -5,6 +5,7 @@
 #include <components/ComponentGrid.h>
 #include <components/VerticalScrollableContainer.h>
 #include "components/MarkdownText.h"
+#include "components/TextScrollComponent.h"
 
 class TextComponent;
 class ButtonComponent;
@@ -57,7 +58,7 @@ class GuiMsgBoxScroll : public Gui
 	NinePatchComponent mBackground;
 	ComponentGrid mGrid;
 
-	std::shared_ptr<TextComponent> mTitle;
+	std::shared_ptr<TextScrollComponent> mTitle;
   std::shared_ptr<VerticalScrollableContainer> mMessageContainer;
 	std::shared_ptr<MarkdownText> mMessage;
 	std::vector< std::shared_ptr<ButtonComponent> > mButtons;

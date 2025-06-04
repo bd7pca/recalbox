@@ -97,7 +97,7 @@ void HelpComponent::Refresh(const Help& newHelpItems, bool force)
           mIcons[hk] = TextureResource::get(path, false, true, true);
           mIcons[hk]->rasterizeAt(0, height);
         }
-        iconWidth += Math::roundi(mIcons[hk]->realWidth());
+        iconWidth += Math::roundi(mIcons[hk]->realWidth() * ((float)height / mIcons[hk]->realWidth()));
       }
       if (!mIcons[i])
       {
@@ -106,7 +106,7 @@ void HelpComponent::Refresh(const Help& newHelpItems, bool force)
         mIcons[i] = TextureResource::get(path, false, true, true);
         mIcons[i]->rasterizeAt(0, height);
       }
-      iconWidth += Math::roundi(mIcons[i]->realWidth());
+      iconWidth += Math::roundi(mIcons[i]->realWidth() * ((float)height / mIcons[i]->realWidth()));
 
       // Compute width
       mTotalWidth += iconWidth;
@@ -145,14 +145,16 @@ void HelpComponent::Render(const Transform4x4f& parentTrans)
         if (int hk = (int)HelpType::HotkeyCombo; i >= hk && mIcons[hk])
         {
           std::shared_ptr<TextureResource>& texture = mIcons[(int)HelpType::HotkeyCombo];
-          Renderer::DrawTexture(*texture, offset, 0, Math::roundi(texture->realWidth()), Math::roundi(texture->realHeight()), false, mIconColor);
-          offset += Math::roundi(texture->realWidth());
+          int width = Math::roundi(texture->realWidth() * ((float)height / texture->realWidth()));
+          Renderer::DrawTexture(*texture, offset, 0, width, mHeight, false, mIconColor);
+          offset += width;
         }
         if (mIcons[i])
         {
           std::shared_ptr<TextureResource>& texture = mIcons[i];
-          Renderer::DrawTexture(*texture, offset, 0, Math::roundi(texture->realWidth()), Math::roundi(texture->realHeight()), false, mIconColor);
-          offset += Math::roundi(texture->realWidth());
+          int width = Math::roundi(texture->realWidth() * ((float)height / texture->realWidth()));
+          Renderer::DrawTexture(*texture, offset, 0, width, height, false, mIconColor);
+          offset += width;
         }
         offset += (int)ICON_TEXT_SPACING;
         int y = 0; //(((height - mFont->Height()) / 2));
