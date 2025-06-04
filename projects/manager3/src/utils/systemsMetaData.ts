@@ -2887,10 +2887,10 @@ export const systemsMetaData: SystemsMetaData = {
     system: {},
     colors: {
       eu: {
-        band1: 'E94B46',
-        band2: '3A459A',
-        band3: '000000',
-        band4: 'FFFFFF',
+        band1: '#E94B46',
+        band2: '#3A459A',
+        band3: '#000000',
+        band4: '#FFFFFF',
       },
     },
   },
@@ -3026,7 +3026,7 @@ export const systemsMetaData: SystemsMetaData = {
       },
     },
   },
-  'arcade-manufacturer-temco': {
+  'arcade-manufacturer-tecmo': {
     system: {},
     colors: {
       eu: {
