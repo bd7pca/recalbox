@@ -164,6 +164,11 @@ class Renderer : public StaticLifeCycleControler<Renderer>
      */
 
     /*!
+     * @brief Initialize clipping stack & stored translations
+     */
+    void InitializeClipping();
+
+    /*!
      * @brief Push a new clipping rectangle relative to the whole screen
      * @param area Rectangle in abslolute coordinates
      */

@@ -345,9 +345,7 @@ bool Renderer::Initialize(int w, int h)
   glMatrixMode(GL_MODELVIEW);
   glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
 
-  // Push a default clipping so that any current clipping call will return a valid clipping
-  mClippings.Clear();
-  Clip(Rectangle(0, 0, mViewportSize.x(), mViewportSize.y()));
+  InitializeClipping();
 
   return true;
 }
@@ -397,6 +395,14 @@ void Renderer::BuildGLColorArray(GLubyte* ptr, Colors::ColorARGB color, int vert
   ColorToByteArray((GLubyte*) &colorGl, color);
   for (int i = vertCount; --i >= 0; )
     ((GLuint*) ptr)[i] = colorGl;
+}
+
+void Renderer::InitializeClipping()
+{
+  // Push a default clipping so that any current clipping call will return a valid clipping
+  mClippings.Clear();
+  mLastXTranslation = mLastYTranslation = 0;
+  Clip(Rectangle(0, 0, mViewportSize.x(), mViewportSize.y()));
 }
 
 void Renderer::ClipAbsolute(const Rectangle& area)
