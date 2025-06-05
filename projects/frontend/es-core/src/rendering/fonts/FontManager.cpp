@@ -70,7 +70,7 @@ NewFont& FontManager::FromTemplate(const Path& fontFile, FontTemplate font, floa
     case FontTemplate::Medium:     properties = FontProperties(fontFile, 0.045f); break;
     case FontTemplate::Large:      properties = FontProperties(fontFile, 0.065f); break;
     case FontTemplate::Huge:       properties = FontProperties(fontFile, 0.085f); break;
-    case FontTemplate::SmallFixed: properties = FontProperties(Path(sFixedFont), 0.035f); break;
+    case FontTemplate::SmallFixed: properties = FontProperties(Path(sFixedFont), 0.021f); break;
   }
   return fontFile.IsEmpty() ? FromDefault(properties.HeightFactor() * factor, false) :
          FromFile(properties.GetPath(), properties.HeightFactor() * factor, false);
