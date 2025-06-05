@@ -521,6 +521,8 @@ void NewFont::DrawText(const String& string, int start, int length, int x, int y
     case HorizontalAlignment::Right: x -= TextWidth(string, start, length, effect); break;
   }
 
+  float yScale = effect.Finalize().VerticalScaling;
+  y += (float)mTopToBaseline * yScale;
   switch(AlignmentExtractVertical(alignment))
   {
     case VerticalAlignment::Top: break;
