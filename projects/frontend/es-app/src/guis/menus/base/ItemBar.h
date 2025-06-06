@@ -86,7 +86,7 @@ class ItemBar : public ItemBase
       int ratio = (int)((float)mTextWidth * mRatio);
       Renderer::DrawRectangle(x + ratio, (int)(area.YCenter() - mDataProvider.IconHeight() / 2), mTextWidth - ratio, (int)mDataProvider.IconHeight(), 0xFFFFFF40);
       Renderer::DrawRectangle(x, (int)(area.YCenter() - mDataProvider.IconHeight() / 2), ratio, (int)mDataProvider.IconHeight(), 0x00000040);
-      Rectangle subArea(area); subArea.SetLeft(x),
+      Rectangle subArea(area); subArea.MoveLeft(x);
       mTheme.Text().font->DrawText(mShortenedText, subArea, mForcedColor != 0 ? mForcedColor : color, Alignment::Center);
     }
 
