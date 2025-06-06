@@ -41,9 +41,9 @@ GuiArcadeVirtualKeyboard::GuiArcadeVirtualKeyboard(WindowManager& window, const 
   , mMoveFast(false)
   , mMoveOn(false)
   , mValidateCallback(okCallback)
-  , mWheelFont(&FontManager::Instance().FromFile(Path(":/vk.ttf"), GetFontSize(sWheelFontRatio), false))
-  , mTitleFont(&FontManager::Instance().FromFile(Path(":/ubuntu_condensed.ttf"), GetFontSize(sTitleFontRatio), false))
-  , mTextFont(&FontManager::Instance().FromFile(Path(":/ubuntu_condensed.ttf"), GetFontSize(sTextFontRatio), false))
+  , mWheelFont(&FontManager::Instance().FromFile(Path(":/vk.ttf"), GetFontSize(sWheelFontRatio), true))
+  , mTitleFont(&FontManager::Instance().FromFile(Path(":/ubuntu_condensed.ttf"), GetFontSize(sTitleFontRatio), true))
+  , mTextFont(&FontManager::Instance().FromFile(Path(":/ubuntu_condensed.ttf"), GetFontSize(sTextFontRatio), true))
   , mSelectedChar(TextureResource::get(Path(":/plaincircle30.png"), false, true, true))
 {
   ChangeWheel(0);
@@ -331,10 +331,10 @@ void GuiArcadeVirtualKeyboard::Update(int deltaTime)
 
 void GuiArcadeVirtualKeyboard::RenderEditedString()
 {
-  float baseline = mTextFont->TopToBaseline();
+  float baseline = (float)mTextFont->TopToBaseline();
 
   float offsetX = mInnerEditor.x - mOffsetInPixel;
-  float offsetY = mInnerEditor.y + mInnerEditor.h - baseline;
+  float offsetY = mInnerEditor.y + baseline;
 
   int cursorLight = (int)(DateTime() - mCursorBlinkReference).TotalMilliseconds() % 400 - 200;
   if (cursorLight < 0) cursorLight = -cursorLight;
@@ -343,7 +343,7 @@ void GuiArcadeVirtualKeyboard::RenderEditedString()
   for(int i = 0; i < (int)mText.size(); i++)
   {
     unsigned int unicode = mText[i];
-    float width = mTextFont->CharWidth(unicode);
+    float width = (float)mTextFont->CharWidth(unicode);
 
     // Inside selection?
     if (mCursor <= i && i < mCursor + mSelectionLength)
@@ -354,7 +354,7 @@ void GuiArcadeVirtualKeyboard::RenderEditedString()
     if (i == mCursor)
       Renderer::DrawRectangle(offsetX, mInnerEditor.y, width, mInnerEditor.h, cursorColor);
 
-    mTextFont->DrawChar(unicode, offsetX, offsetY, sEditableTextColor, ::Alignment::CenterLeft);
+    mTextFont->DrawCharBaseline(unicode, offsetX, offsetY, sEditableTextColor);
     offsetX += width;
   }
   if (mCursor >= (int)mText.size())

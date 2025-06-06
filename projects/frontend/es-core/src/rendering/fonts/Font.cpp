@@ -369,6 +369,26 @@ void NewFont::DrawChar(UnicodeChar character, int x, int y, Colors::ColorARGB co
   glyph->mTexture.Render(vertexes, color, Vertex::sVertexPerRectangle, false);
 }
 
+int NewFont::DrawCharBaseline(UnicodeChar character, int x, int y, Colors::ColorARGB color, const FontEffect& effects)
+{
+  FontEffect::Final final = effects.Finalize();
+  Glyph* glyph = Prepare(character, final.Bold);
+  if (glyph == nullptr) return 0;
+
+  // Adjust coordinates
+  float xx = (float)x - (glyph->mBearingX * final.HorizontalScaling);
+  float yy = (float)y;
+  float width = glyph->mWP * final.HorizontalScaling;
+
+  // Build vertexes
+  Vertex::Rectangle vertexes;
+  MapGlyphTexture(*glyph, xx, yy, final, vertexes);
+
+  // Draw!
+  glyph->mTexture.Render(vertexes, color, Vertex::sVertexPerRectangle, false);
+  return (int)width;
+}
+
 int NewFont::CharWidth(unsigned int unicode, const FontEffect& effect)
 {
   float result = 0;

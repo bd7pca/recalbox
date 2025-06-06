@@ -195,6 +195,27 @@ class NewFont : private INoCopy
     }
 
     /*!
+     * @brief Draw a single char, taking y coordinate as the baseline
+     * @param character Unicode character to draw
+     * @param x X coordinate
+     * @param y Y coordinate (baseline)
+     * @return caracter width
+     */
+    int DrawCharBaseline(UnicodeChar character, int x, int y, Colors::ColorARGB color)
+    {
+      return DrawCharBaseline(character, x, y, color, mDefaultEffect);
+    }
+
+    /*!
+     * @brief Draw a single char, taking y coordinate as the baseline
+     * @param character Unicode character to draw
+     * @param x X coordinate
+     * @param y Y coordinate (baseline)
+     * @return caracter width
+     */
+    int DrawCharBaseline(UnicodeChar character, int x, int y, Colors::ColorARGB color, const FontEffect& effects);
+
+    /*!
      * @brief Draw a single char
      * @param character Unicode character to draw
      * @param x X coordinate
