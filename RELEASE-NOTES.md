@@ -52,6 +52,7 @@ as release notes for end user on a Recalbox upgrade.
 - Add Kodi Crunchyroll plugin
 - Add Orange PVR plugin
 - Add Model 3 (supermodel) in Pi5
+- Add Geargrafx core
 
 ### Improvements
 - New original system logos in the Frontend !
