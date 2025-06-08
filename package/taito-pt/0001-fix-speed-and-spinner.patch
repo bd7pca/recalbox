@@ -1,15 +1,8 @@
 --- a/taito_pt.c	2025-05-10 00:02:52.000000000 +0200
-+++ b/taito_pt.c	2025-06-06 16:44:16.083940005 +0200
-@@ -43,14 +43,14 @@
-     // Report buttons
-     input_report_key(input, BTN_LEFT, data[0] & 0x80);
-     input_report_key(input, BTN_RIGHT, data[1] & 0x01);
--    input_report_key(input, BTN_MIDDLE, data[0] & 0x10);
--    input_report_key(input, BTN_SIDE, data[0] & 0x02);
--    input_report_key(input, BTN_EXTRA, data[0] & 0x04);
-+    input_report_key(input, BTN_MODE, data[0] & 0x10);
-+    input_report_key(input, BTN_START, data[0] & 0x02);
-+    input_report_key(input, BTN_SELECT, data[0] & 0x04);
++++ b/taito_pt.c	2025-06-06 10:46:59.207604987 +0200
+@@ -47,10 +47,10 @@
+     input_report_key(input, BTN_SIDE, data[0] & 0x02);
+     input_report_key(input, BTN_EXTRA, data[0] & 0x04);
      // Report trackball
 -    input_report_rel(input, REL_HWHEEL, (signed char)data[2] * 16);
 -    input_report_rel(input, REL_WHEEL, (signed char)data[3] * 16);
@@ -21,18 +14,12 @@
  
      input_sync(input);
  
-@@ -104,11 +104,11 @@
- 
-     input_set_capability(input, EV_KEY, BTN_LEFT);
-     input_set_capability(input, EV_KEY, BTN_RIGHT);
--    input_set_capability(input, EV_KEY, BTN_MIDDLE);
--    input_set_capability(input, EV_KEY, BTN_SIDE);
--    input_set_capability(input, EV_KEY, BTN_EXTRA);
+@@ -107,8 +107,8 @@
+     input_set_capability(input, EV_KEY, BTN_MIDDLE);
+     input_set_capability(input, EV_KEY, BTN_SIDE);
+     input_set_capability(input, EV_KEY, BTN_EXTRA);
 -    input_set_capability(input, EV_REL, REL_WHEEL);
 -    input_set_capability(input, EV_REL, REL_HWHEEL);
-+    input_set_capability(input, EV_KEY, BTN_MODE);
-+    input_set_capability(input, EV_KEY, BTN_START);
-+    input_set_capability(input, EV_KEY, BTN_SELECT);
 +    input_set_capability(input, EV_REL, REL_X);
 +    input_set_capability(input, EV_REL, REL_Y);
  
