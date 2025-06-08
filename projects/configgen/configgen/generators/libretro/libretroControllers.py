@@ -414,10 +414,15 @@ class LibretroControllers:
                               '"{}"'.format(self.getAnalogMode(controller, system)))
         remapConfig.setString("input_remap_port_p{}".format(playerIndex), '"{}"'.format(playerIndex-1))
         if self.system.Core == "fbneo":
+            taito_controllers = None
             import pyudev
-            for device in pyudev.Context().list_devices(subsystem="input", ID_INPUT_MOUSE="1"):
-                if device.get('ID_MODEL') == 'TAITO_USB_Paddle___Trackball_Controller':
-                    remapConfig.setInt("input_libretro_device_p1", 514)
+            taito_controllers = pyudev.Context().list_devices(subsystem="input", ID_MODEL="TAITO_USB_Paddle___Trackball_Controller")
+            if taito_controllers and playerIndex <= len(list(taito_controllers)):
+                remapConfig.setInt("input_libretro_device_p{}".format(playerIndex), 514)
+                settings.setString("input_player{}_start_mbtn".format(playerIndex), '"5"')
+                settings.setString("input_player{}_select_mbtn".format(playerIndex), '"4"')
+                settings.setString("input_enable_hotkey_mbtn".format(playerIndex), '"3"')
+                settings.setString("input_exit_emulator_mbtn".format(playerIndex), '"5"')
 
         if is_jamma:
             remapConfig.setString("input_libretro_device_p{}".format(playerIndex), system.JammaLayoutP2.toRetroarchDeviceType(system.Name) if playerIndex == 2 else system.JammaLayoutP1.toRetroarchDeviceType(system.Name) )
