@@ -33,15 +33,17 @@ float GuiInfoPopupSeamlessScraper::AddComponents(WindowManager& window, Componen
   const MenuThemeData& menuTheme = ThemeManager::Instance().Menu();
   float fontSizeIcon = 0.04f;
   float fontSizeText = 0.02f;
+  bool fontPixelSize = false;
 
   if(Renderer::Instance().Is480pOrLower())
   {
     fontSizeIcon = (float)menuTheme.Text().font->RequestedHeight();
     fontSizeText = (float)menuTheme.Text().font->RequestedHeight();
+    fontPixelSize = true;
   }
 
-  mText        = std::make_shared<TextComponent>(window, String("Starting background scraper...").Append(String::CRLF).Append(String::CRLF), &FontManager::Instance().FromDefault(fontSizeText, false), menuTheme.Text().color, ::Alignment::TopCenter);
-  mIcon        = std::make_shared<TextComponent>(window, iconText, &FontManager::Instance().FromDefault(fontSizeIcon, false), menuTheme.Text().color, ::Alignment::CenterLeft);
+  mText        = std::make_shared<TextComponent>(window, String("Starting background scraper...").Append(String::CRLF).Append(String::CRLF), &FontManager::Instance().FromDefault(fontSizeText, fontPixelSize), menuTheme.Text().color, ::Alignment::TopCenter);
+  mIcon        = std::make_shared<TextComponent>(window, iconText, &FontManager::Instance().FromDefault(fontSizeIcon, fontPixelSize), menuTheme.Text().color, ::Alignment::CenterLeft);
   mImage       = std::make_shared<ImageComponent>(window);
   mNoImage     = std::make_shared<ImageComponent>(window);
 
