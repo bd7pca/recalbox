@@ -379,9 +379,7 @@ void GuiSearch::PopulateGrid(const String& search)
         String gameName(game->System().Descriptor().IconPrefix());
         gameName.Append(displayByFileName ? game->Metadata().RomFileOnly().FilenameWithoutExtension() : game->Name());
 
-        ed = std::make_shared<TextComponent>(mWindow, gameName, mMenuTheme.Text().font,
-                                             mMenuTheme.Text().color,
-                                             ::Alignment::CenterLeft);
+        ed = std::make_shared<TextScrollComponent>(mWindow, gameName, mMenuTheme.Text().font, mMenuTheme.Text().color, ::Alignment::CenterLeft);
         row.addElement(ed, true);
         row.makeAcceptInputHandler([this] { launch(); });
         mList->addRow(row, false, true);

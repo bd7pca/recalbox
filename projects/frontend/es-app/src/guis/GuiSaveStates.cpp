@@ -185,7 +185,7 @@ void GuiSaveStates::PopulateGrid()
   if (mList) mList->clear();
 
   ComponentListRow row;
-  std::shared_ptr<TextComponent> ed = std::make_shared<TextComponent>(mWindow, _("none"), mMenuTheme.Text().font, mMenuTheme.Text().color, ::Alignment::CenterLeft);
+  std::shared_ptr<TextScrollComponent> ed = std::make_shared<TextScrollComponent>(mWindow, _("none"), mMenuTheme.Text().font, mMenuTheme.Text().color, ::Alignment::CenterLeft);
   ed->setUppercase(true);
 
   row.addElement(ed, true);
@@ -196,7 +196,7 @@ void GuiSaveStates::PopulateGrid()
     String text = _("SLOT");
     if (state.GetIsAuto()) text.Append(' ').Append(_("AUTO"));
     else text.Append('#').Append(state.GetSlotNumber()).Append(" - ").Append(state.GetDateTime().ToStringFormat("%YYYY/%MM/%dd %HH:%mm:%ss"));
-    ed = std::make_shared<TextComponent>(mWindow, text, mMenuTheme.Text().font, mMenuTheme.Text().color, ::Alignment::CenterLeft);
+    ed = std::make_shared<TextScrollComponent>(mWindow, text, mMenuTheme.Text().font, mMenuTheme.Text().color, ::Alignment::CenterLeft);
     ed->setUppercase(true);
 
     row.Clear();
