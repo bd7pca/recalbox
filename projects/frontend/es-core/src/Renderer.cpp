@@ -402,7 +402,7 @@ void Renderer::InitializeClipping()
   // Push a default clipping so that any current clipping call will return a valid clipping
   mClippings.Clear();
   mLastXTranslation = mLastYTranslation = 0;
-  Clip(Rectangle(0, 0, mViewportSize.x(), mViewportSize.y()));
+  Clip(Rectangle(0, 0, mVirtualViewportSize.x(), mVirtualViewportSize.y()));
 }
 
 void Renderer::ClipAbsolute(const Rectangle& area)
