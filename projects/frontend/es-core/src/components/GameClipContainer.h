@@ -18,6 +18,7 @@
 #include <themes/ThemeExtras.h>
 #include <components/DateTimeComponent.h>
 #include "RecalboxConf.h"
+#include "TextScrollComponent.h"
 
 class GameClipContainer : public Gui
                         , public IThemeSwitchable
@@ -43,17 +44,17 @@ class GameClipContainer : public Gui
     ImageComponent mClippingImage;
 
     TextComponent mLbGameName, mLbSystemName, mLblRating, mLblReleaseDate, mLblDeveloper, mLblPublisher, mLblGenre, mLblPlayers, mLblLastPlayed, mLblPlayCount, mLblFavorite;
-    TextComponent mGameName;
-    TextComponent mSystemName;
+    TextScrollComponent mGameName;
+    TextScrollComponent mSystemName;
     RatingComponent mRating;
     DateTimeComponent mReleaseDate;
-    TextComponent mDeveloper;
-    TextComponent mPublisher;
-    TextComponent mGenre;
-    TextComponent mPlayers;
+    TextScrollComponent mDeveloper;
+    TextScrollComponent mPublisher;
+    TextScrollComponent mGenre;
+    TextScrollComponent mPlayers;
     DateTimeComponent mLastPlayed;
-    TextComponent mPlayCount;
-    TextComponent mFavorite;
+    TextScrollComponent mPlayCount;
+    TextScrollComponent mFavorite;
     ImageComponent mFavoriteIcon;
 
     ScrollableContainer mDescContainer;
