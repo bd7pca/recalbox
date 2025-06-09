@@ -532,14 +532,14 @@ template<typename T> class ItemSelectorBase : public ItemBase
 
           int screenWidth = Renderer::Instance().DisplayWidthAsInt();
           int screenHeight = Renderer::Instance().DisplayHeightAsInt();
-          Renderer::Instance().Clip(Rectangle(0, (int)(trans.translation().y() + mGrid.getRowHeight(0)), screenWidth, screenHeight));
+          Renderer::Instance().Clip(Rectangle(0, (int)mGrid.getRowHeight(0), screenWidth, screenHeight));
           // Render background
           mBackground.Render(Rectangle(-2.f, -2.f, mSize.x() + 4, mSize.y() + 4), mTheme.Background().color);
           // Pop clipping
           Renderer::Instance().Unclip();
 
           // Get clipping area
-          Renderer::Instance().Clip(Rectangle(0, 0, screenWidth, (int)(trans.translation().y() + mGrid.getRowHeight(0))));
+          Renderer::Instance().Clip(Rectangle(0, 0, screenWidth, (int)mGrid.getRowHeight(0)));
           // Redraw part of the background
           mBackground.Render(Rectangle(-2.f, -2.f, mSize.x() + 4, mSize.y() + 4), (mTheme.Text().selectorColor & 0xFFFFFF00) | (mTheme.Background().color & 0xFF));
           // Pop clipping
