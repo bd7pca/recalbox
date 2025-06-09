@@ -314,7 +314,7 @@
             SOUND SETTINGS
         -->
     	<menu id="Sound" icon="Sound" caption="SOUND SETTINGS" help="Configure the sound options of your recalbox.">
-			<item id="SoundSystemVolumem" caption="SYSTEM VOLUME" help="Set the volume of the sound output for the frontend and the games." />
+			<item id="SoundSystemVolumem" bootConf="true" caption="SYSTEM VOLUME" help="Set the volume of the sound output for the frontend and the games." />
 			<item id="SoundMusicVolume" caption="MUSIC VOLUME" help="Set the volume of the music in the frontend" />
 			<item id="SoundAudioMode" caption="AUDIO MODE" help="Select sound to play. Musics, videos sound, both or none" />
 			<item id="SoundAudioOutput" caption="OUTPUT DEVICE" if="!menu.bartop" help="Select your output device. Only HDMI and JACK are supported." />
