@@ -143,7 +143,13 @@ void TextComponent::calculateExtent()
   if (mAutoCalcExtentX)
     mSize = mFont->TextSize(mUppercase ? mText.ToUpperCaseUTF8() : mText);
   else if(mAutoCalcExtentY)
-    mSize.y() = (float)mFont->SplitText(mUppercase ? mText.ToUpperCaseUTF8() : mText, (int)mSize.x()).Chunks.Count() * (float)mFont->Height();
+  {
+    if (mIsMultiline)
+      mSize.y() = (float) mFont->SplitText(mUppercase ? mText.ToUpperCaseUTF8() : mText, (int) mSize.x()).Chunks.Count() *
+                  (float) mFont->Height();
+    else
+      mSize.y() = mFont->Height();
+  }
 }
 
 void TextComponent::onTextChanged()
@@ -153,9 +159,8 @@ void TextComponent::onTextChanged()
 
   calculateExtent();
 
-  const bool isMultiline = (mSize.y() == 0 || mSize.y() > (float)mFont->Height() * 1.2f);
   bool addAbbrev = false;
-  if (!isMultiline)
+  if (!mIsMultiline)
   {
     int newline = text.Find('\n');
     addAbbrev = newline >= 0;
@@ -163,7 +168,7 @@ void TextComponent::onTextChanged()
   }
 
   Vector2f size = mFont->TextSize(text);
-  if (!isMultiline && (mSize.x() != 0) && (size.x() > mSize.x() || addAbbrev))
+  if (!mIsMultiline && (mSize.x() != 0) && (size.x() > mSize.x() || addAbbrev))
     text = mFont->TextEllipsis(text, (int)mSize.x()); // abbreviate text
   mChunks = mFont->SplitText(text, (int)mSize.x());
 }
@@ -192,6 +197,7 @@ void TextComponent::OnApplyThemeElement(const ThemeElement& element, ThemeProper
     if      (element.HasProperty(ThemePropertyName::Text)) setText(element.AsString(ThemePropertyName::Text));
     else if (element.HasProperty(ThemePropertyName::Path)) setText(Files::LoadFile(element.AsPath(ThemePropertyName::Path)));
     else                                                   setText(String::Empty);
+    setMultiline(element.HasProperty(ThemePropertyName::Multiline) ? element.AsBool(ThemePropertyName::Multiline) : false);
   }
 
   if (hasFlag(properties, ThemePropertyCategory::ForceUppercase))
@@ -201,4 +207,6 @@ void TextComponent::OnApplyThemeElement(const ThemeElement& element, ThemeProper
     setLineSpacing(element.HasProperty(ThemePropertyName::LineSpacing) ? element.AsFloat(ThemePropertyName::LineSpacing) : 1.5f);
 
   setFont(&FontManager::Instance().FromTheme(element, properties, mFont));
+
+  onTextChanged();
 }

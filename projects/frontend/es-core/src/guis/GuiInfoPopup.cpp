@@ -35,6 +35,7 @@ float GuiInfoPopup::AddComponents(WindowManager& window, ComponentGrid& grid, fl
     case PopupType::Scraper  : iconText = "\uF1e4"; break;
     case PopupType::Bluetooth: iconText = "\uF1da"; break;
     case PopupType::None:
+    case PopupType::End:
     default: break;
   }
 
@@ -51,6 +52,7 @@ float GuiInfoPopup::AddComponents(WindowManager& window, ComponentGrid& grid, fl
   }
 
   mMsgText = std::make_shared<TextComponent>(window, mMessage, &FontManager::Instance().FromFont(*menuTheme.Text().font, fontTextSize, fontPixelSize), menuTheme.Text().color, ::Alignment::CenterLeft);
+  mMsgText->setMultiline(true);
   mMsgIcon = std::make_shared<TextComponent>(window, iconText, &FontManager::Instance().FromDefault(fontIconSize, fontPixelSize), menuTheme.Text().color, ::Alignment::CenterLeft);
 
   grid.setEntry(mMsgText, Vector2i(1, 0), false, false);

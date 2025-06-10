@@ -94,7 +94,7 @@ bool GuiSaveStates::ProcessInput(const class InputCompactEvent & event)
     Close();
     return true;
   }
-  else if (event.YReleased())
+  if (event.YReleased())
   {
     launch(-1);
     return true;
@@ -226,8 +226,8 @@ void GuiSaveStates::updateInformations()
   mThumbnail->setResize(mGrid.getColWidth(3), mGrid.getRowHeight(4));
   mThumbnail->setKeepRatio(true);
   mThumbnail->setOrigin(0.5f, 0.5f);
-  mThumbnail->setPosition(mGrid.getPosition().x() + mGrid.getColWidth(0, 2) + mGrid.getColWidth(3) / 2.f,
-                          mGrid.getPosition().y() + mGrid.getRowHeight(0, 3) + mGrid.getRowHeight(4) / 2.f);
+  mThumbnail->setPosition(mGrid.getPosition().x() + mGrid.getColWidth(0, 2) + (mGrid.getColWidth(3) / 2.f),
+                          mGrid.getPosition().y() + mGrid.getRowHeight(0, 3) + (mGrid.getRowHeight(4) / 2.f));
 
   UpdateHelpBar();
 }

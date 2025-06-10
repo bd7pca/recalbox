@@ -90,7 +90,8 @@ void ThemeSupport::InitializeStatics()
       case ThemePropertyName::LogoSize: sArray[i] = ThemePropertyType::NormalizedPair; break;
       case ThemePropertyName::Loops:
       case ThemePropertyName::MaxLogoCount: sArray[i] = ThemePropertyType::Float; break;
-      case ThemePropertyName::MaxSize:
+      case ThemePropertyName::MaxSize: sArray[i] = ThemePropertyType::NormalizedPair; break;
+      case ThemePropertyName::Multiline: sArray[i] = ThemePropertyType::Boolean; break;
       case ThemePropertyName::Origin: sArray[i] = ThemePropertyType::NormalizedPair; break;
       case ThemePropertyName::Path:
       case ThemePropertyName::PathOff:
@@ -227,6 +228,7 @@ HashMap<ThemeElementType, ThemePropertyNameBits>& ThemeSupport::ElementMap()
           ThemePropertyName::Alignment,
           ThemePropertyName::ForceUppercase,
           ThemePropertyName::LineSpacing,
+          ThemePropertyName::Multiline,
           ThemePropertyName::ZIndex,
           ThemePropertyName::Disabled,
         },
@@ -583,6 +585,7 @@ HashMap<String, ThemePropertyName>& ThemeSupport::PropertyName()
     { "loops", ThemePropertyName::Loops },
     { "maxLogoCount", ThemePropertyName::MaxLogoCount },
     { "maxSize", ThemePropertyName::MaxSize },
+    { "multiline", ThemePropertyName::Multiline },
     { "origin", ThemePropertyName::Origin },
     { "path", ThemePropertyName::Path },
     { "pathOff", ThemePropertyName::PathOff },

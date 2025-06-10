@@ -13,6 +13,7 @@ class ThemeData;
 class TextComponent : public ThemableComponent
 {
 public:
+    static constexpr float sStupidLegacyHeightThreshold = 1.2f;
 	explicit TextComponent(WindowManager&window);
   TextComponent(WindowManager&window, const String& text, NewFont* font, unsigned int color);
   TextComponent(WindowManager&window, const String& text, NewFont* font, unsigned int color, ::Alignment align);
@@ -26,12 +27,13 @@ public:
 	void onSizeChanged() override;
 	void setText(const String& text);
 	void setColor(unsigned int color) override;
-	inline void setOriginColor(unsigned int color) { mOriginColor = color; }
+	void setOriginColor(unsigned int color) { mOriginColor = color; }
 	unsigned int getOriginColor() override { return mOriginColor; }
 
 	void setAlignment(::Alignment align) { mAlignment = align; }
   void setVerticalAlignment(::VerticalAlignment align) { mAlignment = AlignmentReplaceVertical(mAlignment, align); }
   void setHorizontalAlignment(::HorizontalAlignment align) { mAlignment = AlignmentReplaceHorizontal(mAlignment, align); }
+  void setMultiline(bool multiline) { mIsMultiline = multiline; onTextChanged(); }
 
 	void setLineSpacing(float spacing);
 	void setBackgroundColor(unsigned int color);
