@@ -689,6 +689,11 @@ static int dpidac_get_modes(struct drm_connector *connector) {
         return modecount;
       }
     }
+    // Should not happen but just in case
+    if(modecount == 0){
+    	dpidac_apply_module_mode(connector, p320x240, true);
+      return 1;
+    }
     return modecount;
   }
 }
