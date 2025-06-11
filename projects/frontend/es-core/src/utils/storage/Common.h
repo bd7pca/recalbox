@@ -8,10 +8,10 @@
   #define __PACKED__ __attribute__((packed))
 #endif
 
-#define LOG_AND_EXIT(m) do{ LOG(LogFatal) << "[FATAL]" << m; }while(0)
+#define LOG_AND_EXIT(m) do{ LOG(LogFatal) << "[FATAL]" << (m); }while(0)
 #define FORCEINLINE_ATTRIBUTE __attribute((always_inline))
 
 #define long64 long long
 
-#define ControlItemSize(item, size)    enum { item##_size_must_be_##__COUNTER__##_bytes = 1 / (int)(!!(sizeof(item) == size)) }
-#define ControlItemMaxSize(item, size) enum { item##_size_must_be_##__COUNTER__##_bytes = 1 / (int)(!!(sizeof(item) <= size)) }
+#define ControlItemSize(item, size)    enum { item##_size_must_be_##__COUNTER__##_bytes = 1 / (int)(!!(sizeof(item) == (size))) }
+#define ControlItemMaxSize(item, size) enum { item##_size_must_be_##__COUNTER__##_bytes = 1 / (int)(!!(sizeof(item) <= (size))) }
