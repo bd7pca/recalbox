@@ -5,10 +5,11 @@
 #include "scraping/ScraperSeamless.h"
 #include "recalbox/RecalboxStorageWatcher.h"
 #include "guis/GuiScraperRun.h"
+#include <views/ViewController.h>
 
 DetailedGameListView::DetailedGameListView(WindowManager&window, SystemManager& systemManager, SystemData& system, const IGlobalVariableResolver& resolver, PictogramCaches& pictogramCache)
   : ISimpleGameListView(window, systemManager, system, resolver, pictogramCache)
-  , mEmptyListItem(_("YOUR LIST IS EMPTY. PRESS START TO CHANGE GAME FILTERS."), system)
+  , mEmptyListItem(FileSorts::Sorts::FileNameAscending, _("YOUR LIST IS EMPTY. PRESS START TO CHANGE GAME FILTERS."), system)
   , mPopulatedFolder(nullptr)
   , mList(window)
   , mElapsedTimeOnGame(0)
@@ -371,7 +372,7 @@ void DetailedGameListView::initMDValues()
       bottom = testBot;
   }
 
-  mDescContainer.setPosition(mDescContainer.getPosition().x(), bottom + mSize.y() * 0.01f);
+  mDescContainer.setPosition(mDescContainer.getPosition().x(), bottom + (mSize.y() * 0.01f));
   mDescContainer.setSize(mDescContainer.getSize().x(), mSize.y() - mDescContainer.getPosition().y());
 }
 
@@ -608,7 +609,7 @@ void DetailedGameListView::launch(FileData* game)
   ViewController::Instance().Launch(game, GameLinkedData(), target, false);
 }
 
-// element order need to follow the one in onThemeChanged
+// element order needs to follow the one in onThemeChanged
 Array<TextComponent*> DetailedGameListView::getMDLabels()
 {
   Array<TextComponent*> ret;
@@ -624,7 +625,7 @@ Array<TextComponent*> DetailedGameListView::getMDLabels()
   return ret;
 }
 
-// element order need to follow the one in onThemeChanged
+// element order needs to follow the one in onThemeChanged
 Array<ThemableComponent*> DetailedGameListView::getMDValues()
 {
   Array<ThemableComponent*> ret;
@@ -1283,10 +1284,9 @@ void DetailedGameListView::setCursorStack(FileData* cursor)
   {
     mCursorStack.push(reverseCursorStack.top());
     reverseCursorStack.pop();
-
-    FolderData& tmp = !mCursorStack.empty() ? *mCursorStack.top() : mSystem.MasterRoot();
-    populateList(tmp);
   }
+  FolderData& tmp = !mCursorStack.empty() ? *mCursorStack.top() : mSystem.MasterRoot();
+  populateList(tmp);
 }
 
 void DetailedGameListView::setCursor(FileData* cursor)
@@ -1453,7 +1453,7 @@ HeaderData* DetailedGameListView::NeedHeader(FileData* previous, FileData* next,
     if (next->Metadata().Favorite())
     {
       if (previous == nullptr || (!previous->Metadata().Favorite() && next->Metadata().Favorite()))
-        return GetHeader(_("Favorites"));
+        return GetHeader(mSort, _("Favorites"));
       return nullptr;
     }
     // Leaving favorite zone: reset prevous has if it is the first encountered game
@@ -1473,7 +1473,7 @@ HeaderData* DetailedGameListView::NeedHeader(FileData* previous, FileData* next,
         if ((previous != nullptr && previous->Metadata().Favorite() && !next->Metadata().Favorite()) ||
             // List has favorites but not at top
             (previous == nullptr))
-          return GetHeader(_("In alphabetical order"));
+          return GetHeader(mSort, _("In alphabetical order"));
       }
       break;
     }
@@ -1482,7 +1482,7 @@ HeaderData* DetailedGameListView::NeedHeader(FileData* previous, FileData* next,
     {
       if (previous == nullptr || &previous->System() != &next->System())
         if (previous == nullptr || previous->System().SortingName() != next->System().SortingName())
-        return GetHeader(next->System().SortingFullName());
+        return GetHeader(mSort, next->System().SortingFullName());
       break;
     }
     case FileSorts::Sorts::RatingAscending:
@@ -1491,7 +1491,7 @@ HeaderData* DetailedGameListView::NeedHeader(FileData* previous, FileData* next,
       int previousRating = previous == nullptr ? -1 : Math::roundi(previous->Metadata().Rating() * 10.f);
       int nextRating = Math::roundi(next->Metadata().Rating() * 10.f);
       if (previousRating != nextRating)
-        return GetHeader(nextRating != 0 ? (_F(_("RATED {0} / 10")) / nextRating)() : _("NOT RATED"), next->Metadata().Rating());
+        return GetHeader(mSort, nextRating != 0 ? (_F(_("RATED {0} / 10")) / nextRating)() : _("NOT RATED"), next->Metadata().Rating());
       break;
     }
     case FileSorts::Sorts::TotalPlayTimeAscending:
@@ -1519,7 +1519,7 @@ HeaderData* DetailedGameListView::NeedHeader(FileData* previous, FileData* next,
         else if (nextRange == 1) text = _("Just a few minutes");
         else if (nextRange == 2) text = _("Less than an hour");
         else text = (_F(_("{0} hours")) / (nextRange - 2)).ToString();
-        return GetHeader(text);
+        return GetHeader(mSort, text);
       }
       break;
     }
@@ -1540,7 +1540,7 @@ HeaderData* DetailedGameListView::NeedHeader(FileData* previous, FileData* next,
                           : (nextLog <= 5) ? "More than {0} times"
                           : "irrepressible monomaniac";
         String text = (_F(_S(formatText)) / (nextValue * sPow10[nextLog]))();
-        return GetHeader(text);
+        return GetHeader(mSort, text);
       }
       break;
     }
@@ -1551,7 +1551,7 @@ HeaderData* DetailedGameListView::NeedHeader(FileData* previous, FileData* next,
       String previousTime = previous != nullptr ? GetSimplifiedElapsedTime(now - previous->Metadata().LastPlayed()) : String::Empty;
       String nextTime = GetSimplifiedElapsedTime(now - next->Metadata().LastPlayed());
       if (previousTime != nextTime)
-        return GetHeader(nextTime);
+        return GetHeader(mSort, nextTime);
       break;
     }
     case FileSorts::Sorts::PlayersAscending:
@@ -1561,7 +1561,7 @@ HeaderData* DetailedGameListView::NeedHeader(FileData* previous, FileData* next,
       {
         bool monoPlayer = next->Metadata().PlayerMin() == next->Metadata().PlayerMax() &&
                           next->Metadata().PlayerMin() == 1;
-        return GetHeader(monoPlayer ? _("One player") : (_F(_("{0} Players")) / next->Metadata().PlayersAsString())(),
+        return GetHeader(mSort, monoPlayer ? _("One player") : (_F(_("{0} Players")) / next->Metadata().PlayersAsString())(),
                          (next->Metadata().PlayerMax() << 16) | next->Metadata().PlayerMin());
       }
       break;
@@ -1575,7 +1575,7 @@ HeaderData* DetailedGameListView::NeedHeader(FileData* previous, FileData* next,
       {
         String developer(next->Metadata().Developer());
         if (developer.empty()) developer = _("Unknown developer");
-        return GetHeader(developer);
+        return GetHeader(mSort, developer);
       }
       break;
     }
@@ -1588,7 +1588,7 @@ HeaderData* DetailedGameListView::NeedHeader(FileData* previous, FileData* next,
       {
         String publisher(next->Metadata().Publisher());
         if (publisher.empty()) publisher = _("Unknown publisher");
-        return GetHeader(publisher);
+        return GetHeader(mSort, publisher);
       }
       break;
     }
@@ -1596,7 +1596,7 @@ HeaderData* DetailedGameListView::NeedHeader(FileData* previous, FileData* next,
     case FileSorts::Sorts::GenreDescending:
     {
       if (previous == nullptr || previous->Metadata().GenreId() != next->Metadata().GenreId())
-        return GetHeader(Genres::GetFullNameStandalone(next->Metadata().GenreId()), (int)next->Metadata().GenreId());
+        return GetHeader(mSort, Genres::GetFullNameStandalone(next->Metadata().GenreId()), (int)next->Metadata().GenreId());
       break;
     }
     case FileSorts::Sorts::ReleaseDateAscending:
@@ -1604,7 +1604,7 @@ HeaderData* DetailedGameListView::NeedHeader(FileData* previous, FileData* next,
     {
       int year = next->Metadata().ReleaseDate().Year();
       if (previous == nullptr || previous->Metadata().ReleaseDate().Year() != year)
-        return GetHeader(year <= 1970 ? _("Release date unknown") : (_F(_("Year {0}")) / year)());
+        return GetHeader(mSort, year <= 1970 ? _("Release date unknown") : (_F(_("Year {0}")) / year)());
       break;
     }
     case FileSorts::Sorts::RegionAscending:
@@ -1621,7 +1621,7 @@ HeaderData* DetailedGameListView::NeedHeader(FileData* previous, FileData* next,
             header.Append(Regions::RegionFullName(region));
           }
         if (header.empty()) header = _("NO REGION");
-        return GetHeader(header, regions.Pack);
+        return GetHeader(mSort, header, regions.Pack);
       }
       break;
     }
@@ -1629,28 +1629,28 @@ HeaderData* DetailedGameListView::NeedHeader(FileData* previous, FileData* next,
   return nullptr;
 }
 
-HeaderData* DetailedGameListView::GetHeader(const String& name)
+HeaderData* DetailedGameListView::GetHeader(FileSorts::Sorts sort, const String& name)
 {
   HeaderData** header = mHeaderMap.try_get(name);
   if (header != nullptr) return *header;
 
-  return mHeaderMap[name] = new HeaderData(name, mSystem);
+  return mHeaderMap[name] = new HeaderData(sort, name, mSystem);
 }
 
-HeaderData* DetailedGameListView::GetHeader(const String& name, int data)
+HeaderData* DetailedGameListView::GetHeader(FileSorts::Sorts sort, const String& name, int data)
 {
   HeaderData** header = mHeaderMap.try_get(name);
   if (header != nullptr) return *header;
 
-  return mHeaderMap[name] = new HeaderData(name, mSystem, data, (float)data);
+  return mHeaderMap[name] = new HeaderData(sort, name, mSystem, data, (float)data);
 }
 
-HeaderData* DetailedGameListView::GetHeader(const String& name, float data)
+HeaderData* DetailedGameListView::GetHeader(FileSorts::Sorts sort, const String& name, float data)
 {
   HeaderData** header = mHeaderMap.try_get(name);
   if (header != nullptr) return *header;
 
-  return mHeaderMap[name] = new HeaderData(name, mSystem, (int)data, data);
+  return mHeaderMap[name] = new HeaderData(sort, name, mSystem, (int)data, data);
 }
 
 bool DetailedGameListView::ProcessInput(const InputCompactEvent& event)

@@ -85,9 +85,9 @@ class ISimpleGameListView : public Gui
 
     virtual FileData* getDataAt(int i) = 0;
 
-    virtual const String& getCursorText() = 0;
+    //virtual const String& getCursorText() = 0;
 
-    virtual const String& getCursorTextAt(int i) = 0;
+    //virtual const String& getCursorTextAt(int i) = 0;
 
     virtual void setCursorStack(FileData*) = 0;
 

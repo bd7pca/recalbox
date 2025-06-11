@@ -194,7 +194,7 @@ public:
 };
 
 template<typename T>
-int TextListComponent<T>::Lookup(const T object)
+int TextListComponent<T>::Lookup(T object)
 {
   for(int i = mEntries.size(); --i >= 0; )
     if (mEntries[i].object == object)

@@ -7,8 +7,7 @@
 #include "components/BusyComponent.h"
 #include "components/VerticalScrollableContainer.h"
 #include "components/TextScrollComponent.h"
-#include "HeaderData.h"
-#include <views/ViewController.h>
+#include <views/container/HeaderData.h>
 #include <components/TextListComponent.h>
 #include <games/EmptyData.h>
 #include <scraping/scrapers/IScraperEngineStage.h>
@@ -134,13 +133,13 @@ class DetailedGameListView : public ISimpleGameListView
       return mList.getObjectAt(0);
     }
 
-    const String& getCursorText() override { return mList.getSelectedName(); }
+    /*const String& getCursorText() override { return mList.getSelectedName(); }
     const String& getCursorTextAt(int i) override
     {
       if (i >= 0 && i < getCursorIndexMax()) return mList.getNameAt(i);
       static const String __nulltext;
       return __nulltext;
-    }
+    }*/
 
     void setCursorStack(FileData* file) override;
     void setCursor(FileData* file) override;
@@ -429,7 +428,7 @@ class DetailedGameListView : public ISimpleGameListView
      * @param name Header name
      * @return HeaderData instance
      */
-    HeaderData* GetHeader(const String& name);
+    HeaderData* GetHeader(FileSorts::Sorts sort, const String& name);
 
     /*!
      * @brief Create or get a named header
@@ -437,7 +436,7 @@ class DetailedGameListView : public ISimpleGameListView
      * @param data Integer data
      * @return HeaderData instance
      */
-    HeaderData* GetHeader(const String& name, int data);
+    HeaderData* GetHeader(FileSorts::Sorts sort, const String& name, int data);
 
     /*!
      * @brief Create or get a named header
@@ -445,7 +444,7 @@ class DetailedGameListView : public ISimpleGameListView
      * @param data Float data
      * @return HeaderData instance
      */
-    HeaderData* GetHeader(const String& name, float data);
+    HeaderData* GetHeader(FileSorts::Sorts sort, const String& name, float data);
 
     /*!
      * @brief Move to next/previous header
