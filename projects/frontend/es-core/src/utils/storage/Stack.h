@@ -6,7 +6,7 @@
 #include "Allocator.h"
 
 /*!
-@brief Optimized stack with auto-expension when necessary.
+@brief Optimized stack with auto-expansion when necessary.
 */
 template<typename T> class Stack : private Allocator
 {
@@ -23,6 +23,29 @@ template<typename T> class Stack : private Allocator
     Stack(Stack&& source) noexcept : Allocator(source), fCount(source.fCount) { source.fCount = 0; }
     Stack& operator = (const Stack& source) { if (&source != this) { Allocator::operator=(source); fCount = source.fCount; } return *this; }
     Stack& operator = (Stack&& source) noexcept { if (&source != this) { Allocator::operator=(source); source.fCount = 0; } return *this; }
+
+    // Iterator - minimal implementation allowing straight for(:) loops
+    class Iterator
+    {
+      public:
+        using iterator_category = std::random_access_iterator_tag;
+        using value_type = T;
+        using reference = T&;
+
+        explicit Iterator(T* d): mData(d) {}
+
+        reference operator*() { return *mData; }
+        Iterator& operator++() { ++mData; return *this; }
+        Iterator& operator--() { --mData; return *this; }
+        friend bool operator==(Iterator it1, Iterator it2) { return it1.mData == it2.mData; }
+        friend bool operator!=(Iterator it1, Iterator it2) { return it1.mData != it2.mData; }
+      private:
+        T* mData;
+    };
+
+    Iterator begin() const { return Iterator(&__GET(0)); }
+
+    Iterator end() const { return Iterator(&__GET(fCount)); }
 
     T& operator[] (int index) const
     {
@@ -41,67 +64,83 @@ template<typename T> class Stack : private Allocator
 
     T& Peek() const
     {
-      if (fCount==0) return *((T*)nullptr);
+      if (fCount == 0) LOG_AND_EXIT("Popped an empty stack!");
       return __GET(fCount - 1);
     }
 
     T Pop()
     {
-      if (fCount == 0) return *((T*)nullptr);
+      if (fCount == 0) LOG_AND_EXIT("Popped an empty stack!");
       return __GET(--fCount);
     }
 
     T PopAt(int index)
     {
-      if (index >= fCount) return *((T*)nullptr);
-      T poped = __GET(index);
+      if (index >= fCount) LOG_AND_EXIT("Popped an empty stack!");
+      T popped = __GET(index);
       if (index < fCount - 1) memmove(&__GET(index), &__GET(index + 1), __OBJSZ * (fCount - index - 1));
       fCount--;
-      return poped;
+      return popped;
     }
 
-    T Pop(const T& thisone)
+    T Pop(const T& thisOne)
     {
       for(int i=fCount; --i>=0;)
-        if (__GET(i) == thisone) return PopAt(i);
-      return *((T*)nullptr);
+        if (__GET(i) == thisOne) return PopAt(i);
+      LOG_AND_EXIT("Popped an empty stack!");
+      __builtin_unreachable();
     }
 
-    void PopAndDelete()
+    Stack<T>& PopAndDelete()
     {
       if (fCount > 0) fCount--;
+      return *this;
     }
 
-    void PopAndDeleteAt(int index)
+    Stack<T>& PopAndDeleteAt(int index)
     {
       if (index < fCount)
       {
         if (index < fCount - 1) memmove(&__GET(index), &__GET(index + 1), __OBJSZ * (fCount - index - 1));
         fCount--;
       }
+      return *this;
     }
 
-    void PopAndDelete(const T& thisone)
+    Stack<T>& PopAndDelete(const T& thisOne)
     {
       for(int i=fCount; --i>=0;)
-        if (__GET(i) == thisone) { Pop(i); break; }
+        if (__GET(i) == thisOne) { Pop(i); break; }
+      return *this;
     }
 
-    bool Contains(const T& thisone) const
+    bool Contains(const T& thisOne) const
     {
       for(int i=fCount; --i>=0;)
-        if (__GET(i) == thisone) return true;
+        if (__GET(i) == thisOne) return true;
       return false;
     }
 
-    void Clear()
+    Stack<T>& Clear()
     {
       Resize(fCount = 0);
+      return *this;
     }
 
-    int Count() const { return fCount; }
+    [[nodiscard]] int Count() const { return fCount; }
 
-    bool Empty() const { return fCount == 0; }
+    [[nodiscard]] bool Empty() const { return fCount == 0; }
+
+    Stack<T>& Reverse()
+    {
+      for(int h = fCount, l = -1; --h > ++l; )
+      {
+        T tmp = __GET(h);
+        __GET(h) = __GET(l);
+        __GET(l) = tmp;
+      }
+      return *this;
+    }
 
   #undef __GET
   #undef __OBJSZ

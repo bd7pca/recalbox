@@ -102,7 +102,6 @@ template</*IsPod*/typename T> class Array : private Allocator
     Array& operator =(const std::vector<T>& source) { Clear(); CopyFrom(source); return *this; }
 #ifdef __cplusplus11
     Array& operator =(std::initializer_list<T> l) { Clear(); FillFromStd(l); return *this; }
-#endif
 
     // Iterator - minimal implementation allowing straight for(:) loops
     class Iterator
@@ -126,6 +125,7 @@ template</*IsPod*/typename T> class Array : private Allocator
     Iterator begin() const { return Iterator(&__GET(0)); }
 
     Iterator end() const { return Iterator(&__GET(fCount)); }
+#endif
 
     /*!
      * Main Quicksort
@@ -135,7 +135,8 @@ template</*IsPod*/typename T> class Array : private Allocator
      */
     void QuickSort(int low, int high, Comparer comparer)
     {
-      int Low = low, High = high;
+      int Low = low;
+      int High = high;
       T Pivot= __GET((Low + High) >> 1);
       do
       {
