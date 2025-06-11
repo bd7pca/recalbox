@@ -6,6 +6,7 @@
 #include <games/FileData.h>
 #include <games/MetadataDescriptor.h>
 #include <systems/SystemData.h>
+#include <games/FileSorts.h>
 
 /*!
  * @brief This class is used as a placeholder in gamelists
@@ -15,9 +16,10 @@ class HeaderData : public FileData
 {
   public:
     //!  Constructor
-    HeaderData(const String& name, SystemData& system)
+    HeaderData(FileSorts::Sorts sort, const String& name, SystemData& system)
       : FileData(ItemType::Header, Path::Empty, system.MasterRoot())
       , mName(name)
+      , mSort(sort)
       , mInt(0)
       , mFloat(0.f)
       , mFolded(false)
@@ -25,9 +27,10 @@ class HeaderData : public FileData
     }
 
     //! Constructor
-    HeaderData(const String& name, SystemData& system, int idata, float fdata)
+    HeaderData(FileSorts::Sorts sort, const String& name, SystemData& system, int idata, float fdata)
       : FileData(ItemType::Header, Path::Empty, system.MasterRoot())
       , mName(name)
+      , mSort(sort)
       , mInt(idata)
       , mFloat(fdata)
       , mFolded(false)
@@ -51,6 +54,9 @@ class HeaderData : public FileData
       return result;
     }
 
+    //! Original sort
+    FileSorts::Sorts Sort() { return mSort; }
+
     //! Fold status
     [[nodiscard]] bool IsFolded() const { return mFolded; }
     //! Set fold/unfold
@@ -66,11 +72,14 @@ class HeaderData : public FileData
   private:
     //! Direct name as string
     String mName;
+    //! Sort that generated this header
+    FileSorts::Sorts mSort;
     //! Integer data
     int mInt;
     //! float data
     float mFloat;
     //! Fold status
     bool mFolded;
+    //! Metadata
     using FileData::Metadata;
 };

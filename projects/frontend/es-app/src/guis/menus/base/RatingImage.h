@@ -21,16 +21,26 @@ class RatingImage
       , mLastY(-1)
       , mLastValue(-1)
     {
-      mStarHeight = height;
-      mStarLineWidth = height * sStarCount;
-      mFilledStar->rasterizeAt(height, height);
-      PrepareDrawingTo(0, 0, 0);
+      ResetSize(height);
     }
 
     //! Width
     [[nodiscard]] int Width() const { return mStarLineWidth; }
     //! Height
     [[nodiscard]] int Height() const { return mStarHeight; }
+
+    //! Reset size
+    void ResetSize(int height)
+    {
+      if (height != mStarHeight)
+      {
+        mStarHeight = height;
+        mStarLineWidth = height * sStarCount;
+        mFilledStar->rasterizeAt(height, height);
+        mUnfilledStar->rasterizeAt(height, height);
+        PrepareDrawingTo(0, 0, 0);
+      }
+    }
 
     /*!
      * @brief Draw the nine patch image
