@@ -290,6 +290,7 @@ void TextListComponent<T>::Render(const Transform4x4f& parentTrans)
   float rightMargin = 0.f;
   float previousLeftMargin = 0.f;
   float previousRightMargin = 0.f;
+  FontEffect effect;
   for (int i = startEntry; i <= listCutoff; i++)
 	{
 		typename IList<TextListData, T>::Entry& entry = mEntries[i];
@@ -314,36 +315,17 @@ void TextListComponent<T>::Render(const Transform4x4f& parentTrans)
       previousRightMargin = rightMargin;
     }
 
-    Rectangle textArea(leftMargin, y, mSize.x() - (leftMargin + rightMargin), entrySize);
-    //Vector3f offset(leftMargin, y, 0);
-    //Vector2f size(mSize.x() - (leftMargin + rightMargin), entrySize);
-
-    //switch(entry.data.useHzAlignment ? entry.data.hzAlignement : mAlignment)
-		//{
-    //  case HorizontalAlignment::Left: break;
-    //  case HorizontalAlignment::Center: offset[0] += (size.x() - entry.data.textWidth) / 2; if (offset[0] < mHorizontalMargin) offset[0] = mHorizontalMargin; break;
-    //  case HorizontalAlignment::Right: offset[0] += (size.x() - entry.data.textWidth); if (offset[0] < mHorizontalMargin)	offset[0] = mHorizontalMargin; break;
-		//  default : break;
-		//}
-
     // Draw text
-    //if(mCursor == i) offset[0] -= mMarqueeOffset;
-    if (mCursor == i) textArea.Move(-mMarqueeOffset, 0);
+    Rectangle textArea(leftMargin, y, mSize.x() - (leftMargin + rightMargin), entrySize);
+    float textXOffset = (mCursor == i) ? (float)-mMarqueeOffset : 0.f;
 
-		//Transform4x4f drawTrans = trans;
-		//drawTrans.translate(offset);
-		//Renderer::SetMatrix(drawTrans);
     ::Alignment align = AlignmentMergeVerticalAndHorizontal(VerticalAlignment::Center, entry.data.useHzAlignment ? entry.data.hzAlignement : mAlignment);
-    mFont->DrawText(mUppercase ? entry.name.ToUpperCaseUTF8() : entry.name, textArea, color, align);
+    mFont->DrawText(mUppercase ? entry.name.ToUpperCaseUTF8() : entry.name, textArea, textXOffset, 0.f, color, align, effect);
 
     if (mCursor == i && mMarqueeOffset > 0)
     {
-      //offset[0] += entry.data.textWidth / 4;
-      textArea.Move(entry.data.textWidth / 4, 0);
-      //drawTrans = trans;
-      //drawTrans.translate(offset);
-      //Renderer::SetMatrix(drawTrans);
-      mFont->DrawText(mUppercase ? entry.name.ToUpperCaseUTF8() : entry.name, textArea, color, align);
+      textXOffset += entry.data.textWidth + (entry.data.textWidth / 4);
+      mFont->DrawText(mUppercase ? entry.name.ToUpperCaseUTF8() : entry.name, textArea, textXOffset, 0.f, color, align, effect);
     }
 
     y += entrySize;
