@@ -400,7 +400,7 @@ int NewFont::CharWidth(unsigned int unicode, const FontEffect& effect)
     float peak = (final.Inclination * glyph->mHP) * final.HorizontalScaling;
     result = width + peak;
   }
-  return Math::roundi(result);
+  return Math::roundi(result + .5f);
 }
 
 int NewFont::TextWidth(const Array<unsigned int>& unicodes, int start, int length, const FontEffect& effect)
@@ -420,7 +420,7 @@ int NewFont::TextWidth(const Array<unsigned int>& unicodes, int start, int lengt
       if (width + peak > result) result = width + peak;
     }
   }
-  return Math::roundi(result);
+  return Math::roundi(result + .5f);
 }
 
 int NewFont::TextWidth(const String& string, int start, int length, const FontEffect& effect)
@@ -441,7 +441,7 @@ int NewFont::TextWidth(const String& string, int start, int length, const FontEf
       if (width + peak > result) result = width + peak;
     }
   }
-  return Math::roundi(result);
+  return Math::roundi(result + .5f);
 }
 
 String NewFont::TextEllipsis(const String& string, const FontEffect& effect, int maxWidth)
