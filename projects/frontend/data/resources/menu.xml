@@ -24,6 +24,9 @@
 		</menu>
 		<menu id="auto" caption="Xemu Settings" include="true">
 			<setting caption="Resolution" core="xemu" file="$configs/xemu/xemu.toml" fileType="sini" key="display.quality/surface_scale" type="list" values="1:1x|2:2x|3:3x|4:4x|5:5x|6:6x|7:7x|8:8x|9:9x|10:10x" default="1" help="Choose the internal resolution of the Xbox." />
+			<setting caption="Show menu bar" core="xemu" file="$configs/xemu/xemu.toml" fileType="sini" key="display.ui/show_menubar" type="tbool" default="false" help="Choose if you would like to show the menu bar." /> 
+			<setting caption="Skip boot animation" core="xemu" file="$configs/xemu/xemu.toml" fileType="sini" key="general/skip_boot_anim" type="tbool" default="false" help="Choose if you would like to skip the boot animation." />
+			<setting caption="Show notifications" core="xemu" file="$configs/xemu/xemu.toml" fileType="sini" key="display.ui/show_notifications" type="tbool" default="false" help="Choose if you would like to hide notifications visible on the top-right corner of the screen." />
 		</menu>
 		<menu id="auto" caption="SCUMMVM Settings" include="true">
 			<setting caption="Subtitles" core="scummvm:scummvm" file="$configs/recalbox/tmp-scummvm.ini" fileType="ini" key="subtitles" type="tbool" default="true" help="Enabled subtitles" />
