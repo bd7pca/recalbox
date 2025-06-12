@@ -259,6 +259,8 @@ class LibretroControllers:
     # Remove all controller configurations
     def cleanUpControllers(self):
         self.settings.removeOptionStartingWith("input_player")
+        self.settings.removeOption("input_enable_hotkey_mbtn")
+        self.settings.removeOption("input_exit_emulator_mbtn")
         for specialkey in self.retroarchspecials.values():
             self.settings.removeOptionStartingWith("input_" + specialkey)
 
@@ -413,16 +415,29 @@ class LibretroControllers:
         remapConfig.setString("input_player{}_analog_dpad_mode".format(playerIndex),
                               '"{}"'.format(self.getAnalogMode(controller, system)))
         remapConfig.setString("input_remap_port_p{}".format(playerIndex), '"{}"'.format(playerIndex-1))
+
+        # Configure Spinner and Trackball
         if self.system.Core == "fbneo":
-            taito_controllers = None
-            import pyudev
-            taito_controllers = pyudev.Context().list_devices(subsystem="input", ID_MODEL="TAITO_USB_Paddle___Trackball_Controller")
-            if taito_controllers and playerIndex <= len(list(taito_controllers)):
+            import os
+            import re
+            mouse_controllers = list()
+            pattern = re.compile("mouse[0-9]*")
+            dir = "/dev/input/"
+            if os.path.isdir(dir):
+                for filepath in os.listdir(dir):
+                    if pattern.match(filepath):
+                        mouse_controllers.append(filepath)
+
+            if len(mouse_controllers) >= playerIndex:
+                import pyudev
                 remapConfig.setInt("input_libretro_device_p{}".format(playerIndex), 514)
-                settings.setString("input_player{}_start_mbtn".format(playerIndex), '"5"')
-                settings.setString("input_player{}_select_mbtn".format(playerIndex), '"4"')
-                settings.setString("input_enable_hotkey_mbtn".format(playerIndex), '"3"')
-                settings.setString("input_exit_emulator_mbtn".format(playerIndex), '"5"')
+                context = pyudev.Context()
+                mouse = pyudev.Devices.from_name(context, 'input', mouse_controllers[(playerIndex - 1)])
+                if mouse.get("ID_MODEL") == "TAITO_USB_Paddle___Trackball_Controller":
+                    settings.setString("input_player{}_start_mbtn".format(playerIndex), '"5"')
+                    settings.setString("input_player{}_select_mbtn".format(playerIndex), '"4"')
+                    settings.setString("input_enable_hotkey_mbtn".format(playerIndex), '"3"')
+                    settings.setString("input_exit_emulator_mbtn".format(playerIndex), '"5"')
 
         if is_jamma:
             remapConfig.setString("input_libretro_device_p{}".format(playerIndex), system.JammaLayoutP2.toRetroarchDeviceType(system.Name) if playerIndex == 2 else system.JammaLayoutP1.toRetroarchDeviceType(system.Name) )
