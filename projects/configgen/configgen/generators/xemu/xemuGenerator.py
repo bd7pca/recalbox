@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 import shutil
 import os.path
 from configgen.Command import Command
@@ -17,19 +17,18 @@ class XemuGenerator(Generator):
     SECTION_DISPLAY = "display"
     SECTION_DISPLAY_WINDOW = "display.window"
     SECTION_DISPLAY_UI = "display.ui"
-    SECTION_INPUT_BINDINGS = "input.bindings"
+    SECTION_INPUT = "input"
     SECTION_NET = "net"
 
     savePath = recalboxFiles.SAVES + "/xbox"
     biosPath = recalboxFiles.BIOS + "/xbox"
     configFile = recalboxFiles.CONF + '/xemu/xemu.toml'
 
-    def mainConfiguration(self, system, args):
+    def mainConfiguration(self, system: Emulator, args):
         # Load configuration
         from configgen.settings.iniSettings import IniSettings
         xemuSettings = IniSettings(self.configFile, True)
-        xemuSettings.loadFile(True) \
-            .defineBool('true', 'false')
+        xemuSettings.loadFile(True).defineBool('true', 'false')
 
         # General
         xemuSettings.setBool(self.SECTION_GENERAL, "skip_boot_anim", False)
@@ -44,7 +43,10 @@ class XemuGenerator(Generator):
         xemuSettings.setString(self.SECTION_SYS_FILES, "bootrom_path", f"'{self.biosPath}/mcpx_1.0.bin'")
         xemuSettings.setString(self.SECTION_SYS_FILES, "hdd_path", f"'{self.savePath}/xbox_hdd.qcow2'")
         xemuSettings.setString(self.SECTION_SYS_FILES, "eeprom_path", f"'{self.savePath}/xemu_eeprom.bin'")
-        xemuSettings.setString(self.SECTION_SYS_FILES, "dvd_path", "'" + str(args.rom) + "'")
+
+        # Escape rom name for games with ' in their names like "Doom 3 (Europe) (En,Fr,Es,It) (Limited Collector's Edition)"
+        escaped_rom_path = str(args.rom).replace('\\', '\\\\').replace('"', '\\"')
+        xemuSettings.setString(self.SECTION_SYS_FILES, "dvd_path", f"\"{escaped_rom_path}\"")
 
         # Audio
         xemuSettings.setBool(self.SECTION_AUDIO, "use_dsp", False)
@@ -60,9 +62,15 @@ class XemuGenerator(Generator):
         xemuSettings.setBool(self.SECTION_DISPLAY_WINDOW, "vsync", True)
 
         # Display UI
-        xemuSettings.setBool(self.SECTION_DISPLAY_UI, "show_menubar", False)
+        # xemuSettings.setBool(self.SECTION_DISPLAY_UI, "show_menubar", False)  # Temp disabled
         xemuSettings.setString(self.SECTION_DISPLAY_UI, "fit", '"scale"')
         xemuSettings.setString(self.SECTION_DISPLAY_UI, "aspect_ratio", "'auto'")
+
+        # Inputs
+        if system.Rumble:
+            xemuSettings.setBool(self.SECTION_INPUT, "allow_vibration", True)
+        else:
+            xemuSettings.setBool(self.SECTION_INPUT, "allow_vibration", False)
 
         # Network
         # Documentation: https://github.com/xemu-project/xemu/blob/master/config_spec.yml
@@ -76,6 +84,9 @@ class XemuGenerator(Generator):
     def generate(self, system: Emulator, playersControllers: ControllerPerPlayer, recalboxOptions: keyValueSettings,
                  args) -> Command:
         self.mainConfiguration(system, args)
+
+        from configgen.generators.xemu.xemuEeprom import XemuEeprom
+        XemuEeprom().eepromConfiguration()
 
         # copy the hdd if it doesn't exist
         if not os.path.exists(self.savePath + "/xbox_hdd.qcow2"):
