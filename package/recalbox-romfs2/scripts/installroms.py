@@ -29,6 +29,7 @@ class InstallRoms:
         self.__targetInit = target + "share_init/roms"
         self.__targetUpgrade = target + "share_upgrade/roms"
         self.__targetUpgradeSaves = target + "share_upgrade/saves"
+        self.__targetUpgradeConfigs = target + "share_upgrade/system/configs"
         self.__tags = IniSettings(os.path.join(systemRoot, self.__TAGS_FILE), True)
         self.__tags.loadFile(True)
         self.__config = ConfigIn(root)
@@ -63,6 +64,10 @@ class InstallRoms:
                 print("[ROMFS 2] Copying saves in share_upgrade/saves {}".format(system_folder))
                 self.__copyFolderContent(os.path.join(absolute_system_folder, "upgrade", "saves"),
                                          holder, self.__targetUpgradeSaves)
+
+                print("[ROMFS 2] Create config in share_upgrade/system/configs {}".format(system_folder))
+                self.__copyFolderContent(os.path.join(absolute_system_folder, "upgrade", "system", "configs"),
+                                         holder, self.__targetUpgradeConfigs)
 
     @staticmethod
     def __createSubFolders(holder: SystemHolder, target: str):
