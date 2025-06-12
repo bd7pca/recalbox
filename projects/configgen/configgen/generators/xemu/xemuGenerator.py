@@ -44,7 +44,10 @@ class XemuGenerator(Generator):
         xemuSettings.setString(self.SECTION_SYS_FILES, "bootrom_path", f"'{self.biosPath}/mcpx_1.0.bin'")
         xemuSettings.setString(self.SECTION_SYS_FILES, "hdd_path", f"'{self.savePath}/xbox_hdd.qcow2'")
         xemuSettings.setString(self.SECTION_SYS_FILES, "eeprom_path", f"'{self.savePath}/xemu_eeprom.bin'")
-        xemuSettings.setString(self.SECTION_SYS_FILES, "dvd_path", "'" + str(args.rom) + "'")
+
+        # Escape rom name for games with ' in their names like "Doom 3 (Europe) (En,Fr,Es,It) (Limited Collector's Edition)"
+        escaped_rom_path = str(args.rom).replace('\\', '\\\\').replace('"', '\\"')
+        xemuSettings.setString(self.SECTION_SYS_FILES, "dvd_path", f"\"{escaped_rom_path}\"")
 
         # Audio
         xemuSettings.setBool(self.SECTION_AUDIO, "use_dsp", False)
@@ -60,9 +63,15 @@ class XemuGenerator(Generator):
         xemuSettings.setBool(self.SECTION_DISPLAY_WINDOW, "vsync", True)
 
         # Display UI
-        xemuSettings.setBool(self.SECTION_DISPLAY_UI, "show_menubar", False)
+        # xemuSettings.setBool(self.SECTION_DISPLAY_UI, "show_menubar", False)  # Temp disabled
         xemuSettings.setString(self.SECTION_DISPLAY_UI, "fit", '"scale"')
         xemuSettings.setString(self.SECTION_DISPLAY_UI, "aspect_ratio", "'auto'")
+
+        # Inputs
+        if system.Rumble:
+            xemuSettings.setBool(self.SECTION_INPUT_BINDINGS, "allow_vibration", True)
+        else:
+            xemuSettings.setBool(self.SECTION_INPUT_BINDINGS, "allow_vibration", False)
 
         # Network
         # Documentation: https://github.com/xemu-project/xemu/blob/master/config_spec.yml
