@@ -107,6 +107,7 @@ as release notes for end user on a Recalbox upgrade.
 - Gamelist & Arcade gamelist unification
 - Show artist name in playlist popup for patron mixtapes
 - Added auto-detection of Gamecube/Wii game to get correct inputs
+- Added Xbox eeprom auto-configuration from frontend options
 
 ### Fixes
 - Fix hidden and/or empty being shown after some user operations

@@ -29,6 +29,7 @@ class InstallRoms:
         self.__targetInit = target + "share_init/roms"
         self.__targetUpgrade = target + "share_upgrade/roms"
         self.__targetUpgradeSaves = target + "share_upgrade/saves"
+        self.__targetUpgradeConfigs = target + "share_upgrade/system/configs"
         self.__tags = IniSettings(os.path.join(systemRoot, self.__TAGS_FILE), True)
         self.__tags.loadFile(True)
         self.__config = ConfigIn(root)
@@ -64,6 +65,10 @@ class InstallRoms:
                 self.__copyFolderContent(os.path.join(absolute_system_folder, "upgrade", "saves"),
                                          holder, self.__targetUpgradeSaves)
 
+                print("[ROMFS 2] Create config in share_upgrade/system/configs {}".format(system_folder))
+                self.__copyFolderContent(os.path.join(absolute_system_folder, "upgrade", "system", "configs"),
+                                         holder, self.__targetUpgradeConfigs)
+
     @staticmethod
     def __createSubFolders(holder: SystemHolder, target: str):
         target_directory = holder.RomFolder.replace("%ROOT%", target)
@@ -75,11 +80,17 @@ class InstallRoms:
                     keep = subTarget.joinpath(".keep")
                     keep.touch(exist_ok=True)
 
-    @staticmethod
-    def __copyFolderContent(roms_folder: str, holder: SystemHolder, target: str):
+    def __copyFolderContent(self, roms_folder: str, holder: SystemHolder, target: str):
         if os.path.exists(roms_folder):
             if "%ROOT%" in holder.RomFolder:
-                target_directory = holder.RomFolder.replace("%ROOT%", target)
+                # Specific case for system/configs, they are following
+                # emulator name as folder name instead of the system name
+                # Copy the folder with file from upgrade/system/configs
+                # into share_upgrade/system/configs directly
+                if target == self.__targetUpgradeConfigs:
+                    target_directory = os.path.join(target, ".")
+                else:
+                    target_directory = holder.RomFolder.replace("%ROOT%", target)
                 shutil.copytree(roms_folder, target_directory, dirs_exist_ok=True, symlinks=False)
                 return
             elif holder.RomFolder == "/recalbox/share/screenshots":

@@ -187,9 +187,14 @@ if [ "$RECALBOX_VERSION" != "$SHARE_VERSION" ] ; then
     recallog -s "${INIT_SCRIPT}" -t "POPULATE" "[7.3] - SAVES"
     rsync --ignore-existing -a "${UPGRADE}/saves/." "${OUT}/saves"
 
+    # Copy all config files from share_upgrade to share
+    # Only if it doesn't exist (never overwrite existing configs!)
+    recallog -s "${INIT_SCRIPT}" -t "POPULATE" "[7.4] - CONFIGS"
+    rsync --ignore-existing -a "${UPGRADE}/system/configs/." "${OUT}/system/configs"
+
     # Remove those .xxx files once copy is done in share - this doesn't occur in ports
     rm -f "${OUT}/roms/.keep"
-    recallog -s "${INIT_SCRIPT}" -t "POPULATE" "[7.3] - REMOVING PLACEHOLDERS IN ROMS"
+    recallog -s "${INIT_SCRIPT}" -t "POPULATE" "[7.5] - REMOVING PLACEHOLDERS IN ROMS"
     readarray -d '' romFolders < <(find "${OUT}/roms" -mindepth 1 -maxdepth 1 -type d -print0)
     for systemFolder in "${romFolders[@]}"
     do
@@ -199,7 +204,7 @@ if [ "$RECALBOX_VERSION" != "$SHARE_VERSION" ] ; then
     done
 
     # Do the same in ports
-    recallog -s "${INIT_SCRIPT}" -t "POPULATE" "[7.4] - REMOVING PLACEHOLDERS IN PORTS"
+    recallog -s "${INIT_SCRIPT}" -t "POPULATE" "[7.6] - REMOVING PLACEHOLDERS IN PORTS"
     readarray -d '' romFolders < <(find "${OUT}/roms/ports" -mindepth 1 -maxdepth 1 -type d -print0)
     for systemFolder in "${romFolders[@]}"
     do
@@ -220,10 +225,10 @@ if [ "$RECALBOX_VERSION" != "$SHARE_VERSION" ] ; then
     shaders_md5_file="${OUT}/shaders/.last-upgrade.md5"
     shaders_tar="${IN}/shaders.tar.xz"
     if ! md5sum -c "${shaders_md5_file}";then
-        recallog -s "${INIT_SCRIPT}" -t "POPULATE" "[7.5.1] - Updating shaders"
+        recallog -s "${INIT_SCRIPT}" -t "POPULATE" "[7.7.1] - Updating shaders"
         tar xJf "${shaders_tar}" -C "${OUT}/"
         md5sum "${shaders_tar}" > "${shaders_md5_file}"
-        recallog -s "${INIT_SCRIPT}" -t "POPULATE" "[7.5.2] - Saving shader version"
+        recallog -s "${INIT_SCRIPT}" -t "POPULATE" "[7.7.2] - Saving shader version"
     fi
 
     # Since 7.2, ports may behave as:
@@ -231,7 +236,7 @@ if [ "$RECALBOX_VERSION" != "$SHARE_VERSION" ] ; then
     # - Read/Write: The user must add content to the port or may extend the port by adding extra-content
     #
     # This loop take Read/Write ports and copy them to the share
-    recallog -s "${INIT_SCRIPT}" -t "POPULATE" "[7.6] - Copying read-write ports"
+    recallog -s "${INIT_SCRIPT}" -t "POPULATE" "[7.8] - Copying read-write ports"
     IFS_BAK=$IFS
     IFS=$'\n'
     set -f
@@ -245,7 +250,7 @@ if [ "$RECALBOX_VERSION" != "$SHARE_VERSION" ] ; then
     IFS=$IFS_BAK
 
     # Update version
-    recallog -s "${INIT_SCRIPT}" -t "POPULATE" "[7.7] - Copy version to share"
+    recallog -s "${INIT_SCRIPT}" -t "POPULATE" "[7.9] - Copy version to share"
     cp "$RECALBOX_VERSION_FILE" "$SHARE_VERSION_FILE"
 fi
 
