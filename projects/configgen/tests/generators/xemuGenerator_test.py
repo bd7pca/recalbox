@@ -1,16 +1,20 @@
 #!/usr/bin/env python
 import pytest
+import shutil
 from configgen.Emulator import Emulator
-import configgen.generators.xemu.xemuGenerator as xemuGenerator
+from configgen.generators.xemu.xemuEeprom import XemuEeprom
 from configgen.generators.xemu.xemuGenerator import XemuGenerator
 from configgen.settings.keyValueSettings import keyValueSettings
 from tests.generators.FakeArguments import Arguments
 
 @pytest.fixture
-def emulator(fake_process):
-    emulator_instance = XemuGenerator()
-    emulator_instance.configFile = 'tests/tmp/xemu.toml'
-    return emulator_instance
+def emulator():
+    XemuGenerator.xemuConfigFile = 'tests/tmp/xemu.toml'
+    XemuEeprom.eepromFile = 'tests/tmp/xemu_eeprom.bin'
+    XemuEeprom.eepromConfigFile = 'tests/tmp/eeprom_config.ini'
+    shutil.copyfile('tests/resources/xemu.toml', 'tests/tmp/xemu.toml')
+    shutil.copyfile('tests/resources/xemu_eeprom.bin', 'tests/tmp/xemu_eeprom.bin')
+    return XemuGenerator()
 
 
 @pytest.fixture
