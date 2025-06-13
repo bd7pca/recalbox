@@ -4,8 +4,8 @@
 #
 ################################################################################
 
-# Commit of 2024/07/19
-LIBRETRO_MUPEN64PLUS_NX_VERSION = c7cd8edcd015ddcbd4a2e984573c9c1d1ddd0b6e
+# Commit of 2025/08/20
+LIBRETRO_MUPEN64PLUS_NX_VERSION = 222acbd3f98391458a047874d0372fe78e14fe94
 LIBRETRO_MUPEN64PLUS_NX_SITE = $(call github,libretro,mupen64plus-libretro-nx,$(LIBRETRO_MUPEN64PLUS_NX_VERSION))
 LIBRETRO_MUPEN64PLUS_NX_LICENSE = GPLv3
 LIBRETRO_MUPEN64PLUS_NX_DEPENDENCIES += host-nasm
