@@ -4,8 +4,8 @@
 #
 ################################################################################
 
-# commit of 2024/07/15
-MUPEN64PLUS_RSPHLE_VERSION = 2798e65d6fc89d89aace0b0d779af6406809b940
+# Commit of 2025/09/27
+MUPEN64PLUS_RSPHLE_VERSION = 21f8bc494305fac47003202522249e81af95067e
 MUPEN64PLUS_RSPHLE_SITE = $(call github,mupen64plus,mupen64plus-rsp-hle,$(MUPEN64PLUS_RSPHLE_VERSION))
 MUPEN64PLUS_RSPHLE_LICENSE = MIT
 MUPEN64PLUS_RSPHLE_DEPENDENCIES = sdl2 alsa-lib mupen64plus-core
