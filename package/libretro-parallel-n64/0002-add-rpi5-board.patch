@@ -1,8 +1,17 @@
+From 922cf811c9f2ef8a5a3f8909d9165915d66c2fe9 Mon Sep 17 00:00:00 2001
+From: Adrien Beudin <beudbeud@gmail.com>
+Date: Mon, 20 Jan 2025 15:40:28 +0200
+Subject: [PATCH 2/5] add rpi5 board
+
+---
+ Makefile | 10 ++++++++++
+ 1 file changed, 10 insertions(+)
+
 diff --git a/Makefile b/Makefile
-index 9cf9b6c516..c4927c31f6 100644
+index 22877ee4..16a74323 100644
 --- a/Makefile
 +++ b/Makefile
-@@ -177,6 +177,16 @@ ifneq (,$(findstring unix,$(platform)))
+@@ -167,6 +167,16 @@ ifneq (,$(findstring unix,$(platform)))
           HAVE_OPENGL = 0
           GLES = 0
           GL_LIB :=
@@ -19,3 +28,6 @@ index 9cf9b6c516..c4927c31f6 100644
        else
           CPUFLAGS += -DARMv5_ONLY -DNO_ASM
        endif
+-- 
+2.52.0
+

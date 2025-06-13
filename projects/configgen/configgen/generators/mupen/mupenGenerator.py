@@ -23,7 +23,7 @@ class MupenGenerator(Generator):
             mupenConfig.writeMupenConfig(system, playersControllers, args.rom, mupenSettings)
             # Write controllers configuration files
             from configgen.generators.mupen import mupenControllers
-            mupenControllers.writeControllersConfig(playersControllers)
+            mupenControllers.writeControllersConfig(playersControllers, mupenSettings)
             # Save config
             mupenSettings.saveFile()
 
@@ -50,6 +50,4 @@ class MupenGenerator(Generator):
 
         commandArray.append(args.rom)
 
-        return Command(videomode=system.VideoMode,
-                               array=commandArray,
-                               env=commandEnv)
+        return Command(videomode=system.VideoMode, array=commandArray, env=commandEnv)
