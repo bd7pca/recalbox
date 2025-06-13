@@ -4,8 +4,8 @@
 #
 ################################################################################
 
-# Commit of 22/06/14
-LIBRETRO_CDI2015_VERSION = 2599c8aeaf84f62fe16ea00daa460a19298c121c
+# Commit of 2023/11/01
+LIBRETRO_CDI2015_VERSION = 316cd06349f2b34b4719f04f7c0d07569a74c764
 LIBRETRO_CDI2015_SITE = $(call github,libretro,mame2015-libretro,$(LIBRETRO_CDI2015_VERSION))
 LIBRETRO_CDI2015_LICENSE = MAME
 LIBRETRO_CDI2015_NON_COMMERCIAL = y
@@ -34,7 +34,8 @@ define LIBRETRO_CDI2015_BUILD_CMDS
 		$(SED) "s|^LDFLAGS =|LDFLAGS = $(LIBRETRO_CDI2015_LDFLAGS) -lm|g" $(@D)/Makefile
 		$(SED) "s|-O2|-O3|g" $(@D)/Makefile
 		$(MAKE) REALCC="$(TARGET_CC)" CC="$(TARGET_CC)" CXX="$(TARGET_CXX)" LD="$(TARGET_CC)" AR="$(TARGET_CC)-ar" \
-				-C $(@D)/ -f Makefile platform="$(RETROARCH_LIBRETRO_PLATFORM)" $(LIBRETRO_CDI2015_OPTS)
+				-C $(@D)/ -f Makefile platform="$(RETROARCH_LIBRETRO_PLATFORM)" $(LIBRETRO_CDI2015_OPTS) \
+				GIT_VERSION="$(shell echo $(LIBRETRO_CDI2015_VERSION) | cut -c 1-8)"
 endef
 
 define LIBRETRO_CDI2015_INSTALL_TARGET_CMDS
