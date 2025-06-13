@@ -8,8 +8,6 @@ from configgen.generators.mupen import mupenGenerator
 from configgen.generators.mupen.mupenGenerator import MupenGenerator
 from configgen.settings.keyValueSettings import keyValueSettings
 
-import configgen.controllers.controller as controllersConfig
-
 from tests.generators.FakeArguments import Arguments
 
 
@@ -18,7 +16,6 @@ def emulator():
     mupenGenerator.recalboxFiles.mupenCustom = 'tests/tmp/mupen64plus.cfg'
     mupenConfig.recalboxFiles.mupenCustom = 'tests/tmp/mupen64plus.cfg'
     mupenControllers.recalboxFiles.mupenMappingSystem = 'tests/tmp/mupen64plus-input.xml'
-    mupenControllers.recalboxFiles.mupenInput = 'tests/tmp/mupen64plus-InputAutoCfg.ini'
     shutil.copyfile('tests/resources/input.xml', 'tests/tmp/mupen64plus-input.xml')
     return MupenGenerator()
 

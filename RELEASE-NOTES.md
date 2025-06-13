@@ -114,7 +114,7 @@ as release notes for end user on a Recalbox upgrade.
   - No longer requires frontend reboot
   - Initial gamelist loading automatically removes deleted games 
   - The frontend detects file changes in rom folders and prompts for updating gamelists
-  - The frontend new detects external changes on gamelistxml and prompts for reload
+  - The frontend new detects external changes on gamelist.xml and prompts for reload
   - Updating gamelists detects added games and prompt for immediate scraping of new games ion background
 - Better support for newer rg353m (no more downclock needed)
 - Libretro Scummvm
@@ -140,13 +140,13 @@ as release notes for end user on a Recalbox upgrade.
   - Smoother interface, especially for slow media or NAS
   - Fixes issues with image-rich themes
 - Lots of improvements in themes:
-  - New variables (global, copntextual and user)
+  - New variables (global, contextual and user)
   - Free options: define your own options
   - New simplified writing style (use attributes instead of node)
   - Localizable text/image
   - Default logos available for all themes
   - ... and much more. Check the wiki for additional information
-- Debounce buttons & hats in frontend to avoid double clicks with zero-delay controlers
+- Debounce buttons & hats in frontend to avoid double clicks with zero-delay controllers
 - Make multiline texts scrollable using right joystick in system list (information) and gamelist (game synopsis)
 - Add menu entry (in System menu) to display current version's release notes
 - Show raspberry's amount of memory in System menu
@@ -178,10 +178,11 @@ as release notes for end user on a Recalbox upgrade.
 - Fix UI of scraping window in low resolutions
 - Fixed display of A/B buttons in help when inversion is enabled
 - Fix some crashes in sound management
-- Fix fatal error in scraper (ignore the faultly game & continue)
+- Fix fatal error in scraper (ignore the faulty game & continue)
 - Fix resolutions in demo mode (Makes overlay working)
 - Fix P2K files & P2K Hint window
 - Fix multiple issues in TATE filtering
+- Fix controllers support with mupen64plus
 
 ### Bumps
 - Bump retroarch to 1.19.1
