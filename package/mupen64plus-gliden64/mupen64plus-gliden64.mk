@@ -4,8 +4,8 @@
 #
 ################################################################################
 
-# commit of 2024/09/08
-MUPEN64PLUS_GLIDEN64_VERSION = f4b0755e2722d59fe1c20d7e470f7b8929dcae85
+# Commit of 2025/11/29
+MUPEN64PLUS_GLIDEN64_VERSION = a249be101870db681feb419d647c3e3031d0e057
 MUPEN64PLUS_GLIDEN64_SITE = $(call github,gonetz,GLideN64,$(MUPEN64PLUS_GLIDEN64_VERSION))
 MUPEN64PLUS_GLIDEN64_LICENSE = MIT
 MUPEN64PLUS_GLIDEN64_DEPENDENCIES = sdl2 alsa-lib mupen64plus-core

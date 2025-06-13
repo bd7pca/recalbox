@@ -4,8 +4,8 @@
 #
 ################################################################################
 
-# Commit of 2024/09/10
-MUPEN64PLUS_CORE_VERSION = 312a5befde1b44db8beee7868b929c23d896991f
+# Commit of 2025/12/08
+MUPEN64PLUS_CORE_VERSION = 37791911f120d43cd108aa8eea261729cbd0628b
 MUPEN64PLUS_CORE_SITE = $(call github,mupen64plus,mupen64plus-core,$(MUPEN64PLUS_CORE_VERSION))
 MUPEN64PLUS_CORE_LICENSE = GPLv2+
 MUPEN64PLUS_CORE_DEPENDENCIES = sdl2 alsa-lib libpng freetype host-nasm host-binutils

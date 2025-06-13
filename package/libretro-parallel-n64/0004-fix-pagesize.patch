@@ -1,5 +1,16 @@
---- a/mupen64plus-core/src/r4300/new_dynarec/arm64/linkage_aarch64.S	2025-04-06 11:05:35.859496992 +0200
-+++ b/mupen64plus-core/src/r4300/new_dynarec/arm64/linkage_aarch64.S	2025-04-06 10:58:21.845500243 +0200
+From 4f012a63ac8f4014aa273930476728e87dfbc7f3 Mon Sep 17 00:00:00 2001
+From: Bkg2k <bkg2k9@gmail.com>
+Date: Sun, 6 Apr 2025 11:54:58 +0200
+Subject: [PATCH 4/5] fix pagesize
+
+---
+ mupen64plus-core/src/r4300/new_dynarec/arm64/linkage_aarch64.S | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/mupen64plus-core/src/r4300/new_dynarec/arm64/linkage_aarch64.S b/mupen64plus-core/src/r4300/new_dynarec/arm64/linkage_aarch64.S
+index 0cb9af4a..5343d1b2 100644
+--- a/mupen64plus-core/src/r4300/new_dynarec/arm64/linkage_aarch64.S
++++ b/mupen64plus-core/src/r4300/new_dynarec/arm64/linkage_aarch64.S
 @@ -43,7 +43,7 @@
  
  BSS_SECTION
@@ -9,3 +20,6 @@
      GLOBAL_VARIABLE(extra_memory, 33554432)
      GLOBAL_VARIABLE(dynarec_local, 256)
      GLOBAL_VARIABLE(next_interrupt, 4)
+-- 
+2.51.1
+
