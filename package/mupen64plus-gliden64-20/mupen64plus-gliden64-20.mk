@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-# commit of 19/10/2015
+# Commit of 2015/10/19
 MUPEN64PLUS_GLIDEN64_20_VERSION = 34fa719a61fa2338025facc9810ad2ef1a00e7ee
 MUPEN64PLUS_GLIDEN64_20_SITE = $(call github,gonetz,GLideN64,$(MUPEN64PLUS_GLIDEN64_20_VERSION))
 MUPEN64PLUS_GLIDEN64_20_LICENSE = MIT
