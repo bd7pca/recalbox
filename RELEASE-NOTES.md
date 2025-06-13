@@ -222,6 +222,12 @@ as release notes for end user on a Recalbox upgrade.
 - Bump RetroArch cheats
 - Bump kodi netflix plugin
 - Bump libretro-quasi88
+- Bump libretro-mednafen-saturn
+- Bump libretro-gearsystem
+- Bump libretro-genesisplusgx
+- Bump libretro-genesisplusgxwide
+- Bump libretro-picodrive
+- Bump libretro-yabasanshiro
 
 ## Version 9.2.3-Pulstar
 
