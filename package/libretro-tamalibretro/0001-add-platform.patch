@@ -1,26 +1,44 @@
---- a/Makefile	2024-10-21 15:51:13.000000000 +0200
-+++ b/Makefile	2024-11-04 14:43:50.303340394 +0100
-@@ -71,9 +71,23 @@
-          FLAGS += -mcpu=cortex-a7 -mfpu=neon-vfpv4 -mfloat-abi=hard
+From bad884d829e6ad2a6c55cf7142cad88faa02e65d Mon Sep 17 00:00:00 2001
+From: Adrien Beudin <beudbeud@gmail.com>
+Date: Tue, 8 Oct 2024 17:16:01 +0100
+Subject: [PATCH] add platform
+
+---
+ Makefile | 14 ++++++++++++++
+ 1 file changed, 14 insertions(+)
+
+diff --git a/Makefile b/Makefile
+index 9cb5eb1..640f2d3 100644
+--- a/Makefile
++++ b/Makefile
+@@ -68,6 +68,10 @@ ifneq (,$(findstring unix,$(platform)))
        else ifneq (,$(findstring rpi3,$(platform)))
-          FLAGS += -mcpu=cortex-a53 -mfpu=neon-fp-armv8 -mfloat-abi=hard
-+      else ifneq (,$(findstring rpi4,$(platform)))
-+         FLAGS += -mcpu=cortex-a72 -mfpu=neon-fp-armv8 -mfloat-abi=hard
-+      else ifneq (,$(findstring rpi5,$(platform)))
-+         FLAGS += -mcpu=cortex-a76 -mtune=cortex-a76
+          ifneq (,$(findstring rpi3_64,$(platform)))
+             FLAGS += -mcpu=cortex-a53 -mtune=cortex-a53
++         else ifneq (,$(findstring rpi4,$(platform)))
++            FLAGS += -mcpu=cortex-a72 -mfpu=neon-fp-armv8 -mfloat-abi=hard
++         else ifneq (,$(findstring rpi5,$(platform)))
++            FLAGS += -mcpu=cortex-a76 -mtune=cortex-a76
+          else
+             FLAGS += -mcpu=cortex-a53 -mfpu=neon-fp-armv8 -mfloat-abi=hard -marm
+          endif
+@@ -76,6 +80,16 @@ ifneq (,$(findstring unix,$(platform)))
        endif
     endif
  
 +   # Odroid GO2
-+   ifneq (,$(findstring ogo2,$(platform)))
-+	FLAGS += -march=armv8-a+crc+simd -mtune=cortex-a72 -ftree-vectorize
++   ifneq(,$(findstring ogo2,$(platform)))
++      FLAGS += -march=armv8-a+crc+simd -mtune=cortex-a72 -ftree-vectorize
 +   endif
 +
 +   # RG353x
 +   ifneq (,$(findstring rg353x,$(platform)))
-+   	CFLAGS += -fPIC -mcpu=cortex-a55 -mtune=cortex-a55 -fomit-frame-pointer -ffast-math
++   	  CFLAGS += -fPIC -mcpu=cortex-a55 -mtune=cortex-a55 -fomit-frame-pointer -ffast-math
 +   endif
 +
  # Classic Platforms ####################
  # Platform affix = classic_<ISA>_<µARCH>
  # Help at https://modmyclassic.com/comp
+-- 
+2.52.0
+

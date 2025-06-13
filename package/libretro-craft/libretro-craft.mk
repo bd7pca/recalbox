@@ -4,6 +4,7 @@
 #
 ################################################################################
 
+# Commit of 2024/10/06
 LIBRETRO_CRAFT_VERSION = 675c5b2fc690d2e80f6099f46407bf23827c59d4
 LIBRETRO_CRAFT_SITE = $(call github,libretro,Craft,$(LIBRETRO_CRAFT_VERSION))
 LIBRETRO_CRAFT_LICENSE = MIT
@@ -31,7 +32,8 @@ define LIBRETRO_CRAFT_BUILD_CMDS
 	CFLAGS="$(TARGET_CFLAGS) $(COMPILER_COMMONS_CFLAGS_SO)" \
 		CXXFLAGS="$(TARGET_CXXFLAGS) $(COMPILER_COMMONS_CXXFLAGS_SO)" \
 		LDFLAGS="$(TARGET_LDFLAGS) $(COMPILER_COMMONS_LDFLAGS_SO)" \
-		$(MAKE) CXX="$(TARGET_CXX)" CC="$(TARGET_CC)" -C $(@D) -f Makefile.libretro platform="unix" $(LIBRETRO_CRAFT_OPTS)
+		$(MAKE) CXX="$(TARGET_CXX)" CC="$(TARGET_CC)" -C $(@D) -f Makefile.libretro platform="unix" $(LIBRETRO_CRAFT_OPTS) \
+		GIT_VERSION=" $(shell echo $(LIBRETRO_CRAFT_VERSION) | cut -c 1-8)"
 endef
 
 define LIBRETRO_CRAFT_INSTALL_TARGET_CMDS

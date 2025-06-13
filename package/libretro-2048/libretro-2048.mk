@@ -4,7 +4,8 @@
 #
 ################################################################################
 
-LIBRETRO_2048_VERSION = d492f7e5fa762b710ceaf94413fb85144a17f6b3
+# Commit of 2025/12/13
+LIBRETRO_2048_VERSION = e70c3f82d2b861c64943aaff7fcc29a63013997d
 LIBRETRO_2048_SITE = $(call github,libretro,libretro-2048,$(LIBRETRO_2048_VERSION))
 LIBRETRO_2048_LICENSE = UNLICENSE
 LIBRETRO_2048_LICENSE_FILES = LICENSE
@@ -14,7 +15,8 @@ define LIBRETRO_2048_BUILD_CMDS
 	CFLAGS="$(TARGET_CFLAGS) $(COMPILER_COMMONS_CFLAGS_SO)" \
 		CXXFLAGS="$(TARGET_CXXFLAGS) $(COMPILER_COMMONS_CXXFLAGS_SO)" \
 		LDFLAGS="$(TARGET_LDFLAGS) $(COMPILER_COMMONS_LDFLAGS_SO)" \
-		$(MAKE) CXX="$(TARGET_CXX)" CC="$(TARGET_CC)" -C $(@D)/ -f Makefile.libretro platform="unix"
+		$(MAKE) CXX="$(TARGET_CXX)" CC="$(TARGET_CC)" -C $(@D)/ -f Makefile.libretro platform="unix" \
+		GIT_VERSION=" $(shell echo $(LIBRETRO_2048_VERSION) | cut -c 1-8)"
 endef
 
 define LIBRETRO_2048_INSTALL_TARGET_CMDS
