@@ -4,6 +4,7 @@
 #
 ################################################################################
 
+# Commit of 2019/07/05
 LIBRETRO_MUPEN64PLUS_VERSION = ab8134ac90a567581df6de4fc427dd67bfad1b17
 LIBRETRO_MUPEN64PLUS_SITE = $(call github,libretro,mupen64plus-libretro,$(LIBRETRO_MUPEN64PLUS_VERSION))
 LIBRETRO_MUPEN64PLUS_LICENSE = GPL-2.0
@@ -59,7 +60,8 @@ endif
 
 define LIBRETRO_MUPEN64PLUS_BUILD_CMDS
 	CFLAGS="$(TARGET_CFLAGS)" CXXFLAGS="$(TARGET_CXXFLAGS)" \
-		$(MAKE) NASM="$(HOST_DIR)/bin/nasm" CXX="$(TARGET_CXX)" CC="$(TARGET_CC)" -C $(@D)/ -f Makefile platform="$(LIBRETRO_MUPEN64PLUS_PLATFORM)" $(LIBRETRO_MUPEN64PLUS_SUPP_OPT)
+		$(MAKE) NASM="$(HOST_DIR)/bin/nasm" CXX="$(TARGET_CXX)" CC="$(TARGET_CC)" -C $(@D)/ -f Makefile platform="$(LIBRETRO_MUPEN64PLUS_PLATFORM)" $(LIBRETRO_MUPEN64PLUS_SUPP_OPT) \
+		GIT_VERSION="$(shell echo $(LIBRETRO_MUPEN64PLUS_VERSION) | cut -c 1-8)"
 endef
 
 define LIBRETRO_MUPEN64PLUS_INSTALL_TARGET_CMDS
