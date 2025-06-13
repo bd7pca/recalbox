@@ -4,8 +4,8 @@
 #
 ################################################################################
 
-# Commit of 2023/07/31
-LIBRETRO_OPERA_VERSION = 100ae1e7decefe1f17d98cfcb9f2af4ff8452691
+# Commit of 2024/10/17
+LIBRETRO_OPERA_VERSION = 67a29e60a4d194b675c9272b21b61eaa022f3ba3
 LIBRETRO_OPERA_SITE = $(call github,libretro,opera-libretro,$(LIBRETRO_OPERA_VERSION))
 LIBRETRO_OPERA_LICENSE = COPYRIGHT
 LIBRETRO_OPERA_NON_COMMERCIAL = y
@@ -38,7 +38,8 @@ define LIBRETRO_OPERA_BUILD_CMDS
 	CFLAGS="$(TARGET_CFLAGS) $(COMPILER_COMMONS_CFLAGS_SO) -DARM" \
 		CXXFLAGS="$(TARGET_CXXFLAGS) $(COMPILER_COMMONS_CXXFLAGS_SO) -DARM" \
 		LDFLAGS="$(TARGET_LDFLAGS) $(COMPILER_COMMONS_LDFLAGS_SO)" \
-		$(MAKE) CXX="$(TARGET_CXX)" CC="$(TARGET_CC)" -C $(@D) -f Makefile platform="unix"
+		$(MAKE) CXX="$(TARGET_CXX)" CC="$(TARGET_CC)" -C $(@D) -f Makefile platform="unix" \
+		GIT_VERSION="$(shell echo $(LIBRETRO_OPERA_VERSION) | cut -c 1-8)"
 endef
 
 define LIBRETRO_OPERA_INSTALL_TARGET_CMDS
