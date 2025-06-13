@@ -155,6 +155,7 @@ as release notes for end user on a Recalbox upgrade.
 - Bump supermodel
 - Bump Mesa3D to 25.1.0 for rpi4 and rpi5
 - Bump libretro-dolphin
+- Bump RetroArch cheats
 
 ## Version 9.2.3-Pulstar
 
