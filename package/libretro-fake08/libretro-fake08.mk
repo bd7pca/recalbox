@@ -4,8 +4,8 @@
 #
 ################################################################################
 
-#Commit version of 09/05/2023
-LIBRETRO_FAKE08_VERSION = 87651609414a9ce4376a333787e0820d8e5c5623
+# Commit of 2024/09/03
+LIBRETRO_FAKE08_VERSION = 0d26fd59103941e5f95e0ee665c6e0fb8c6b6f03
 LIBRETRO_FAKE08_SITE = https://github.com/jtothebell/fake-08.git
 LIBRETRO_FAKE08_SITE_METHOD = git
 LIBRETRO_FAKE08_GIT_SUBMODULES = YES

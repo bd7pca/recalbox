@@ -4,8 +4,8 @@
 #
 ################################################################################
 
-# Commit of 2023/10/22
-LIBRETRO_TIC80_VERSION = 0937023babce9dd55eba5ada4b46c2f98b740324
+# Commit of 2025/12/02
+LIBRETRO_TIC80_VERSION = df226e6a0f7708c262c1ec980b94cd6f17315f33
 LIBRETRO_TIC80_SITE = https://github.com/nesbox/TIC-80.git
 LIBRETRO_TIC80_LICENSE = MIT
 LIBRETRO_TIC80_SITE_METHOD=git
@@ -21,7 +21,7 @@ LIBRETRO_TIC80_CONF_OPTS=-DBUILD_SDL=OFF \
 
 define LIBRETRO_TIC80_INSTALL_TARGET_CMDS
 	mkdir -p $(TARGET_DIR)/usr/lib/libretro
-	$(INSTALL) -D $(@D)/lib/tic80_libretro.so \
+	$(INSTALL) -D $(@D)/bin/tic80_libretro.so \
 		$(TARGET_DIR)/usr/lib/libretro/tic80_libretro.so
 endef
 
