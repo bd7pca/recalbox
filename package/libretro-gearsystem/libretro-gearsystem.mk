@@ -4,9 +4,9 @@
 #
 ################################################################################
 
-# acf84e235ff5716822905dc5107e7fe8fa6b9509 = Latest working comits on RPi2/3
-# Commit of 2023/08/23
-LIBRETRO_GEARSYSTEM_VERSION = c58a865a727e6f7b83123a1a261c13bcc1b0f0dc
+# acf84e235ff5716822905dc5107e7fe8fa6b9509 = Latest working commits on RPi2/3
+# Commit of 2025/12/08
+LIBRETRO_GEARSYSTEM_VERSION = baa78638d9f2e652c09fbd526efa6da4bb075c53
 LIBRETRO_GEARSYSTEM_SITE = $(call github,drhelius,Gearsystem,$(LIBRETRO_GEARSYSTEM_VERSION))
 LIBRETRO_GEARSYSTEM_LICENSE = GPL-3.0
 LIBRETRO_GEARSYSTEM_LICENSE_FILES = LICENSE
@@ -16,7 +16,8 @@ define LIBRETRO_GEARSYSTEM_BUILD_CMDS
 	CFLAGS="$(TARGET_CFLAGS) $(COMPILER_COMMONS_CFLAGS_SO)" \
 		CXXFLAGS="$(TARGET_CXXFLAGS) $(COMPILER_COMMONS_CXXFLAGS_SO)" \
 		LDFLAGS="$(TARGET_LDFLAGS) $(COMPILER_COMMONS_LDFLAGS_SO)" \
-		$(MAKE) CXX="$(TARGET_CXX)" CC="$(TARGET_CC)" -C $(@D)/platforms/libretro -f Makefile platform="unix"
+		$(MAKE) CXX="$(TARGET_CXX)" CC="$(TARGET_CC)" -C $(@D)/platforms/libretro -f Makefile platform="unix" \
+		GIT_VERSION="$(shell echo $(LIBRETRO_GEARSYSTEM_VERSION) | cut -c 1-8)"
 endef
 
 define LIBRETRO_GEARSYSTEM_INSTALL_TARGET_CMDS
