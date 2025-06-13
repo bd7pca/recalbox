@@ -1,0 +1,25 @@
+--- a/src/sdl/Makefile
++++ b/src/sdl/Makefile
+@@ -18,7 +18,7 @@ TARGET = frotz_sdl.a
+ ARFLAGS = rc
+ 
+ ifneq ($(NO_PKGCONF), yes)
+-SDL_CFLAGS += $(shell $(PKG_CONFIG) $(SDL_PKGS) --cflags)
++SDL_CFLAGS += -I$(CROSS_DIR)/usr/include/SDL2 -I$(CROSS_DIR)/usr/include/libpng16 -I$(CROSS_DIR)/usr/include/freetype2
+ SDL_SOUND_CFLAGS += $(shell $(PKG_CONFIG) $(SDL_SOUND_PKGS) --cflags)
+ else
+ SDL_CFLAGS += $(SDL_CFLAGS_DEF)
+
+--- a/src/sdl/sf_resource.c
++++ b/src/sdl/sf_resource.c
+@@ -440,8 +440,8 @@ void sf_readsettings(void)
+ 	m_gfxScale_w = 1.0;
+ 	m_gfxScale_h = 1.0;
+ 	sf_initcolours();
+-	m_defaultFore = (sf_GetProfileInt("Display", "Foreground", m_colours[7]));
+-	m_defaultBack = (sf_GetProfileInt("Display", "Background", m_colours[10]));
++	m_defaultFore = m_colours[sf_GetProfileInt("Display", "Foreground", 7) % 11];
++	m_defaultBack = m_colours[sf_GetProfileInt("Display", "Background", 10) % 11];
+ 	m_morePrompts =
+ 	    sf_GetProfileInt("Display", "Show More Prompts", 1) ? true : false;
+ 	m_gamma = sf_GetProfileDouble("Display", "Gamma", DEFAULT_GAMMA);

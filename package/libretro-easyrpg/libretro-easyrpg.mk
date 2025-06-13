@@ -4,8 +4,8 @@
 #
 ################################################################################
 
-# Commit of 2023/09/29
-LIBRETRO_EASYRPG_VERSION = ad6e8232bf51b804537fd603fc77a6c2770d4254
+# Commit of 2025/12/17
+LIBRETRO_EASYRPG_VERSION = 396dff57561f3c5e705b8106f5a97279c5b00f86
 LIBRETRO_EASYRPG_SITE = https://github.com/EasyRPG/Player.git
 LIBRETRO_EASYRPG_DEPENDENCIES = pixman libpng zlib fmt freetype mpg123 wildmidi libvorbis libogg opusfile libsndfile libxmp-lite liblcf speexdsp
 LIBRETRO_EASYRPG_SITE_METHOD=git

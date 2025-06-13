@@ -1,6 +1,6 @@
---- a/src/sdl/sf_util.c	2022-10-17 10:30:15.000000000 +0200
-+++ b/src/sdl/sf_util.c	2022-10-17 10:32:50.000000000 +0200
-@@ -647,6 +647,7 @@
+--- a/src/sdl/sf_util.c
++++ b/src/sdl/sf_util.c
+@@ -648,6 +648,7 @@ static int dialog_read_file_name(char *file_name, const char *default_name,
   *
   * Return value is NULL is there was a problem
   */
@@ -8,8 +8,8 @@
  char *os_read_file_name(const char *default_name, int flag)
  {
      int st;
-@@ -661,6 +661,12 @@
- 			initname = getnumbername(initname, ext);
+@@ -663,6 +664,12 @@ char *os_read_file_name(const char *default_name, int flag)
+ 			initname = getnumbername(initname, flag_ext);
  	}
  
 +	char recalbox_name[FILENAME_MAX + 1];
@@ -22,9 +22,9 @@
  	 * and our filename is already provided with the -L flag,
  	 * just go ahead silently.
 
---- a/src/sdl/sf_video.c	2022-10-18 19:32:02.000000000 +0200
-+++ b/src/sdl/sf_video.c	2022-10-18 19:34:34.000000000 +0200
-@@ -732,7 +732,7 @@
+--- a/src/sdl/sf_video.c
++++ b/src/sdl/sf_video.c
+@@ -734,7 +734,7 @@ static zword goodzkey(SDL_Event * e, int allowed)
  
  	switch (e->type) {
  	case SDL_QUIT:
