@@ -4,8 +4,8 @@
 #
 ################################################################################
 
-# Commit of 2024/08/09
-LIBRETRO_PICODRIVE_VERSION = 479f120b928153815a4543b7c4104c0aa355a660
+# Commit of 2025/12/03
+LIBRETRO_PICODRIVE_VERSION = 3365b1774bc8680be9899968fe45b224ad2f11c1
 LIBRETRO_PICODRIVE_SITE = https://github.com/libretro/picodrive.git
 LIBRETRO_PICODRIVE_LICENSE = COPYRIGHT
 LIBRETRO_PICODRIVE_LICENSE_FILES = COPYING
