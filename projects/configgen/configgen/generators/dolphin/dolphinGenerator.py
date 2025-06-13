@@ -31,7 +31,7 @@ class DolphinGenerator(Generator):
         "16/9": 1
     }
 
-    # Gamecube languages
+    # GameCube languages
     GAMECUBE_LANGUAGES = \
     {
         "en": 0,
@@ -124,7 +124,7 @@ class DolphinGenerator(Generator):
         return kl
 
     @staticmethod
-    def GetEmulationstationLanguage() -> str:
+    def GetFrontendLanguage() -> str:
         conf = keyValueSettings(recalboxFiles.recalboxConf)
         conf.loadFile(True)
         # Try to obtain from system language, then fallback to US or 
@@ -218,7 +218,7 @@ class DolphinGenerator(Generator):
     def mainConfiguration(self, system: Emulator, args):
         # Get Languages
         language = self.GetLanguage()
-        systemLanguage = self.GetEmulationstationLanguage()
+        systemLanguage = self.GetFrontendLanguage()
         gamecubeLanguage = self.GAMECUBE_LANGUAGES[language] if language in self.GAMECUBE_LANGUAGES else 0
         # Get Netplay configs
         nickname = self.GetNetplay()
@@ -308,8 +308,6 @@ class DolphinGenerator(Generator):
         gfxSettings = IniSettings(DolphinGenerator.gfxFile, True)
         gfxSettings.loadFile(True)
 
-        # Hardware
-        gfxSettings.setBool(self.SECTION_HARDWARE, "VSync", True)
         # Settings
         gfxSettings.setBool(self.SECTION_SETTINGS, "ShowFPS", system.ShowFPS)
         gfxSettings.setInt(self.SECTION_SETTINGS, "AspectRatio", gameRatio)
@@ -339,22 +337,38 @@ class DolphinGenerator(Generator):
         retroAchievementsSettings.saveFile()
 
     def generate(self, system: Emulator, playersControllers: ControllerPerPlayer, recalboxOptions: keyValueSettings, args) -> Command:
+        # Detect first the Game ID
+        from configgen.generators.dolphin.dolphinRomType import DolphinRomType
+        gamecubelist = ['GLME01', 'GLMP01', 'GLMJ01', 'GM4E01', 'GM4J01', 'GM4P01', 'G4BE08', 'G4BP08', 'G4BJ08']
+        gameid = DolphinRomType.extract_gameid(args.rom)
+        print("GameID: {}".format(gameid))
+
+        video_driver = ''
+
         if not system.HasConfigFile:
             # Controllers
             import configgen.generators.dolphin.dolphinControllers as dolphinControllers
-            dolphinControllers.generateControllerConfig(system, playersControllers, recalboxOptions)
+            dolphinControllers.generateControllerConfig(system, playersControllers, recalboxOptions, gameid)
 
             self.mainConfiguration(system, args)
             self.gfxConfiguration(system)
             self.retroAchievementsConfiguration(system, args.demo)
 
-        # Use Vulkan if available or use OpenGL
-        if Architecture().isPi5 or Architecture().isPi4:
-            video_driver = "OGL"
-        elif Vulkan.vulkanAvailable() and system.VulkanDriver:
-            video_driver = "Vulkan"
-        else:
-            video_driver = "OGL"
+            # Render auto choice
+            if Architecture().isX64:
+                if Vulkan.vulkanAvailable() and system.VulkanDriver:
+                    video_driver = "Vulkan"
+                else:
+                    video_driver = "OGL"
+            elif Architecture().isPi5:
+                if gameid in gamecubelist:
+                    video_driver = "OGL"
+                elif Vulkan.vulkanAvailable() and system.VulkanDriver:
+                    video_driver = "Vulkan"
+                else:
+                    video_driver = "OGL"
+            else:
+                video_driver = "OGL"
 
         commandArray = [recalboxFiles.recalboxBins[system.Emulator], "-v", video_driver, "-e", args.rom]
         if system.HasArgs: commandArray.extend(system.Args)

@@ -4,9 +4,9 @@
 #
 ################################################################################
 
-# Commit of 2025/03/30
+# Commit of 2025/06/15
 DOLPHIN_EMU_SITE = https://github.com/dolphin-emu/dolphin.git
-DOLPHIN_EMU_VERSION = 1b85da9b85e72a555a08138aafcd2d75210ae078
+DOLPHIN_EMU_VERSION = 28a6eb26cc2c98726c59f254e8962eb1209f5578
 DOLPHIN_EMU_LICENSE = GPL-2.0+
 DOLPHIN_EMU_LICENSE_FILES = license.txt
 DOLPHIN_EMU_DEPENDENCIES = libevdev ffmpeg zlib libpng lzo libusb libcurl bluez5_utils hidapi xz host-xz sdl2 qt6base qt6svg
