@@ -4,8 +4,8 @@
 #
 ################################################################################
 
-# Commit of 2024/10/21
-LIBRETRO_PARALLEL_N64_VERSION = e372c5e327dcd649e9d840ffc3d88480b6866eda
+# Commit of 2025/08/05
+LIBRETRO_PARALLEL_N64_VERSION = 50d3ddd55b5774da643d90d7ad1e3cbd2c618883
 LIBRETRO_PARALLEL_N64_SITE = $(call github,libretro,parallel-n64,$(LIBRETRO_PARALLEL_N64_VERSION))
 LIBRETRO_PARALLEL_N64_LICENSE = GPL-3.0
 

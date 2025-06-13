@@ -4,6 +4,7 @@
 #
 ################################################################################
 
+# Commit of 2019/08/08
 MUPEN64PLUS_VIDEO_GLES2N64_VERSION = 1f53773f9045f5f18b895fe41f166d272175d72f
 MUPEN64PLUS_VIDEO_GLES2N64_SITE = $(call github,ricrpi,mupen64plus-video-gles2n64,$(MUPEN64PLUS_VIDEO_GLES2N64_VERSION))
 MUPEN64PLUS_VIDEO_GLES2N64_LICENSE = MIT
