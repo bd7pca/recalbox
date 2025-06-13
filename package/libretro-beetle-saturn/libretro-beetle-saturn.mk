@@ -4,8 +4,8 @@
 #
 ################################################################################
 
-# Commit of 2023/05/28
-LIBRETRO_BEETLE_SATURN_VERSION = cd395e9e3ee407608450ebc565e871b24e7ffed6
+# Commit of 2025/07/01
+LIBRETRO_BEETLE_SATURN_VERSION = ccba5265f60f8e64a1984c9d14d383606193ea6a
 LIBRETRO_BEETLE_SATURN_SITE = $(call github,libretro,beetle-saturn-libretro,$(LIBRETRO_BEETLE_SATURN_VERSION))
 LIBRETRO_BEETLE_SATURN_LICENSE = GPL-2.0
 LIBRETRO_BEETLE_SATURN_LICENSE_FILES = COPYING
