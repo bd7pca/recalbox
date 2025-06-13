@@ -1,6 +1,7 @@
 #!/usr/bin/env python
 import pytest
 import shutil
+from unittest.mock import patch, MagicMock
 from configgen.Emulator import Emulator
 import configgen.generators.mupen.mupenControllers as mupenControllers
 import configgen.generators.mupen.mupenConfig as mupenConfig
@@ -28,8 +29,13 @@ def system_gliden64():
     return Emulator(name='n64', videoMode='1920x1080', ratio='auto', emulator='mupen64plus', core='gliden64')
 
 
+@patch('pygame.joystick.Joystick')
 @pytest.mark.usefixtures("controller_configuration")
-def test_simple_generate_mupen_gliden64(emulator, system_gliden64, controller_configuration):
+def test_simple_generate_mupen_gliden64(mock_joystick_class, emulator, system_gliden64, controller_configuration):
+    mock_joystick = MagicMock()
+    mock_joystick.get_name.return_value = "Test Controller"
+    mock_joystick_class.return_value = mock_joystick
+
     command = emulator.generate(system_gliden64, controller_configuration, keyValueSettings("", False), Arguments('path/to/test.n64'))
     assert command.videomode == '1920x1080'
     assert command.array == ['/usr/bin/mupen64plus', '--corelib', '/usr/lib/libmupen64plus.so.2.0.0',

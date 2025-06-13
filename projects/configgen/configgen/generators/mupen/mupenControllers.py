@@ -1,4 +1,5 @@
 #!/usr/bin/env python
+import pygame
 from typing import Dict
 from configgen.controllers.controller import InputItem, Controller, ControllerPerPlayer
 from configgen.settings.iniSettings import IniSettings
@@ -8,7 +9,7 @@ import configgen.recalboxFiles as recalboxFiles
 # http://mupen64plus.org/wiki/index.php?title=Mupen64Plus_Plugin_Parameters
 
 # Mupen doesn't like to have 2 buttons mapped for N64 pad entry. That's why r2 is commented for now. 1 axis and 1 button is ok
-mupenHatToAxis = { 1: 'Up', 2: 'Right', 4: 'Down', 8: 'Left'}
+mupenHatToAxis = {1: 'Up', 2: 'Right', 4: 'Down', 8: 'Left'}
 mupenDoubleAxis = {0: 'X Axis', 1: 'Y Axis'}
 
 def getMupenMappingFile() -> str:
@@ -31,7 +32,7 @@ def getMupenMapping() -> Dict[str, str]:
     return dictio
 
 # Write a configuration for a specified controller
-def writeControllersConfig(controllers: ControllerPerPlayer):
+def writeControllersConfig(controllers: ControllerPerPlayer) -> None:
     # Do not load previous file
     padConfig = IniSettings(recalboxFiles.mupenInput)
     padConfig.loadFile(True) \
@@ -85,12 +86,11 @@ def defineControllerKeys(controller: Controller) -> Dict[str, str]:
 
     if controller.DeviceName == 'Nintendo Switch N64 Controller':
         # Specific case for the official N64 controller for Nintendo Switch
-        config['C Button U'] = "button(3)";
-        config['C Button D'] = "button(8)";
-        config['C Button L'] = "button(2)";
-        config['C Button R'] = "button(9)";
+        config['C Button U'] = "button(3)"
+        config['C Button D'] = "button(8)"
+        config['C Button L'] = "button(2)"
+        config['C Button R'] = "button(9)"
     return config
-
 
 def setControllerLine(_, item: InputItem, mupenSettingName: str) -> str:
     value = ''
@@ -110,9 +110,8 @@ def setControllerLine(_, item: InputItem, mupenSettingName: str) -> str:
             else:              value = "axis({}-)".format(item.Id)
     return value
 
-
-def writeToIni(controller: Controller, config: Dict[str, str], padConfig: IniSettings):
-    section = controller.DeviceName
+def writeToIni(controller: Controller, config: Dict[str, str], padConfig: IniSettings) -> None:
+    section = get_sdl_joystick_name(controller.SdlIndex)
 
     # Write static config
     padConfig.setBool(section, 'plugged', True)
@@ -128,3 +127,13 @@ def writeToIni(controller: Controller, config: Dict[str, str], padConfig: IniSet
     # Write dynamic config
     for inputName in sorted(config):
         padConfig.setString(section, inputName, config[inputName])
+
+def get_sdl_joystick_name(index: int) -> str:
+    pygame.init()
+    pygame.joystick.init()
+
+    joystick = pygame.joystick.Joystick(index)
+    joystick.init()
+    controller_name = joystick.get_name()
+
+    return controller_name
