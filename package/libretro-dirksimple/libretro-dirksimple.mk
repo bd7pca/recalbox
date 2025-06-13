@@ -4,8 +4,8 @@
 #
 ################################################################################
 
-# Commit of 2023/08/01
-LIBRETRO_DIRKSIMPLE_VERSION = 9c370ef73d11917d7252019f28541eb558a58857
+# Commit of 2024/12/03
+LIBRETRO_DIRKSIMPLE_VERSION = a5b0ebca483cd10babe930a57e75b0e6094686fb
 LIBRETRO_DIRKSIMPLE_SITE = $(call github,icculus,dirksimple,$(LIBRETRO_DIRKSIMPLE_VERSION))
 LIBRETRO_DIRKSIMPLE_DEPENDENCIES = libmpeg2 libogg libvorbis sdl2 zlib
 LIBRETRO_DIRKSIMPLE_LICENSE = ZLIB

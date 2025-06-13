@@ -4,8 +4,8 @@
 #
 ################################################################################
 
-# Version of 2025/01/10
-HYPSEUS_VERSION = v2.11.4
+# Version of 2025/08/01
+HYPSEUS_VERSION = v2.11.6
 HYPSEUS_SITE = $(call github,DirtBagXon,hypseus-singe,$(HYPSEUS_VERSION))
 HYPSEUS_LICENSE = GPL3
 HYPSEUS_DEPENDENCIES = sdl2 sdl2_image sdl2_ttf zlib libogg libvorbis libmpeg2
