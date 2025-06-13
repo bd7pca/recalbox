@@ -4,8 +4,8 @@
 #
 ################################################################################
 
-# Commit version 2024/07/15
-MUPEN64PLUS_INPUT_SDL_VERSION = f2ca3839415d45a547f79d21177dfe15a0ce6d8c
+# Commit of 2025/08/31
+MUPEN64PLUS_INPUT_SDL_VERSION = cc808d57cd1aa1f619845ac9ac6be271266ab711
 MUPEN64PLUS_INPUT_SDL_SITE = $(call github,mupen64plus,mupen64plus-input-sdl,$(MUPEN64PLUS_INPUT_SDL_VERSION))
 MUPEN64PLUS_INPUT_SDL_LICENSE = MIT
 MUPEN64PLUS_INPUT_SDL_DEPENDENCIES = sdl2 alsa-lib mupen64plus-core
