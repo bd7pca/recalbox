@@ -4,9 +4,9 @@
 #
 ################################################################################
 
-# acf84e235ff5716822905dc5107e7fe8fa6b9509 = Latest working comits on RPi2/3
-# Commit of 2023/08/23
-LIBRETRO_GEARSYSTEM_VERSION = c58a865a727e6f7b83123a1a261c13bcc1b0f0dc
+# acf84e235ff5716822905dc5107e7fe8fa6b9509 = Latest working commits on RPi2/3
+# Commit of 2025/09/19
+LIBRETRO_GEARSYSTEM_VERSION = a5576943e4d4ae89ae41a8c9182a5a4af64acc2c
 LIBRETRO_GEARSYSTEM_SITE = $(call github,drhelius,Gearsystem,$(LIBRETRO_GEARSYSTEM_VERSION))
 LIBRETRO_GEARSYSTEM_LICENSE = GPL-3.0
 LIBRETRO_GEARSYSTEM_LICENSE_FILES = LICENSE
