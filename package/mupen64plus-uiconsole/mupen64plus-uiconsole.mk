@@ -4,8 +4,8 @@
 #
 ################################################################################
 
-# commit of 2024/09/10
-MUPEN64PLUS_UICONSOLE_VERSION = beddd15785663f1c3b4e9476998defea36223cf3
+# Commit of 2025/05/01
+MUPEN64PLUS_UICONSOLE_VERSION = 6d567d389f5887411bdcc063990d75810049e1c0
 MUPEN64PLUS_UICONSOLE_SITE = $(call github,mupen64plus,mupen64plus-ui-console,$(MUPEN64PLUS_UICONSOLE_VERSION))
 MUPEN64PLUS_UICONSOLE_LICENSE = MIT
 MUPEN64PLUS_UICONSOLE_DEPENDENCIES = sdl2 alsa-lib mupen64plus-core
