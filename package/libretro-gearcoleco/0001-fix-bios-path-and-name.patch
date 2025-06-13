@@ -1,0 +1,20 @@
+diff --git a/platforms/libretro/libretro.cpp b/platforms/libretro/libretro.cpp
+index 364b28e..7f39e38 100644
+--- a/platforms/libretro/libretro.cpp
++++ b/platforms/libretro/libretro.cpp
+@@ -302,9 +302,14 @@ static void load_bootroms(void)
+ {
+     char bios_path[4113];
+ 
+-    snprintf(bios_path, 4113, "%s%ccolecovision.rom", retro_system_directory, slash);
++    snprintf(bios_path, 4113, "%s%c%s%cboot.rom", retro_system_directory, slash, "coleco", slash);
+ 
+     core->GetMemory()->LoadBios(bios_path);
++    if (!core->GetMemory()->IsBiosLoaded())
++    {
++      log_cb(RETRO_LOG_ERROR, "bios/coleco/boot.rom not found! Aborting...\n");
++      abort();
++    }
+ }
+ 
+ static void update_input(void)
