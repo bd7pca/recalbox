@@ -4,8 +4,8 @@
 #
 ################################################################################
 
-# Commit of 2025/07/07
-LIBRETRO_GEARGRAFX_VERSION = eaf14d7efcd8e9f558a11d63c3857ee7e0557ea0
+# Commit of 2025/12/21
+LIBRETRO_GEARGRAFX_VERSION = 6150bfe8fc020bc4605b86cbb2765acba5a9ba0e
 LIBRETRO_GEARGRAFX_SITE = $(call github,drhelius,Geargrafx,$(LIBRETRO_GEARGRAFX_VERSION))
 LIBRETRO_GEARGRAFX_LICENSE = GPL-3.0
 LIBRETRO_GEARGRAFX_LICENSE_FILES = LICENSE
@@ -16,7 +16,8 @@ define LIBRETRO_GEARGRAFX_BUILD_CMDS
 	CFLAGS="$(TARGET_CFLAGS) $(COMPILER_COMMONS_CFLAGS_SO)" \
 		CXXFLAGS="$(TARGET_CXXFLAGS) $(COMPILER_COMMONS_CXXFLAGS_SO)" \
 		LDFLAGS="$(TARGET_LDFLAGS) $(COMPILER_COMMONS_LDFLAGS_SO)" \
-		$(MAKE) CXX="$(TARGET_CXX)" CC="$(TARGET_CC)" -C $(@D)/platforms/libretro -f Makefile platform="unix"
+		$(MAKE) CXX="$(TARGET_CXX)" CC="$(TARGET_CC)" -C $(@D)/platforms/libretro -f Makefile platform="unix" \
+		GIT_VERSION="$(shell echo $(LIBRETRO_GEARGRAFX_VERSION) | cut -c 1-8)"
 endef
 
 define LIBRETRO_GEARGRAFX_INSTALL_TARGET_CMDS
