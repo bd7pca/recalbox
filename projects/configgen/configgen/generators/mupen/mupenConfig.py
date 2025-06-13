@@ -26,9 +26,9 @@ def writeMupenConfig(system: Emulator, controllers: ControllerPerPlayer, rom: st
     romName = os.path.basename(rom)
 
     # Crop resulted image.
-    mupenSettings.setInt('Video-Rice', 'CropMode', 1) # This option no longer exist!
+    mupenSettings.setInt('Video-Rice', 'CropMode', 1)  # This option no longer exist!
     # Size of texture cache in megabytes.
-    mupenSettings.setInt('Video-Rice', 'CacheSize', 100) # This option no longer exist!
+    mupenSettings.setInt('Video-Rice', 'CacheSize', 100)  # This option no longer exist!
     # Bilinear filtering mode.
     mupenSettings.setInt('Video-GLideN64', 'bilinearMode', 1)
     # Enable color buffer copy to RDRAM.
@@ -101,10 +101,11 @@ def __writeHotKeyConfig(controllers: ControllerPerPlayer, mupenSettings: IniSett
                 mupenSettings.setString(section, 'Joy Mapping Reset', "\"J{}{}/{}\"".format(controller.SdlIndex, __createButtonCode(controller.Hotkey), __createButtonCode(controller.A)))
 
 
-def __createButtonCode(button: InputItem) -> str:
-    if button.IsAxis:   return 'A' + str(button.Id) + ('-' if button.Value < 0 else '+')
+def __createButtonCode(button: InputItem) -> str | None:
+    if button.IsAxis  : return 'A' + str(button.Id) + ('-' if button.Value < 0 else '+')
     if button.IsButton: return 'B' + str(button.Id)
-    if button.IsHat:    return 'H' + str(button.Id) + 'V' + str(button.Value)
+    if button.IsHat   : return 'H' + str(button.Id) + 'V' + str(button.Value)
+    return None
 
 
 def __setPaths(mupenSettings: IniSettings):
@@ -114,7 +115,7 @@ def __setPaths(mupenSettings: IniSettings):
     mupenSettings.setString(section, 'SaveSRAMPath', recalboxFiles.mupenSaves)
 
 def __setIpl64DD(system: Emulator, mupenSettings: IniSettings):
-    #Set ipl only for n64
+    # Set ipl only for n64
     section = '64DD'
     if system.Name == "64dd":
         mupenSettings.setString(section, "IPL-ROM", "/recalbox/share/bios/64DD_IPL.bin")
