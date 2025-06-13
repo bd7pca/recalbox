@@ -4,6 +4,7 @@
 #
 ################################################################################
 
+# Commit of 2022/07/10
 LIBRETRO_UAE4ALL_VERSION = ae7eb74cfbe726a45f5b791484948676dcba1aef
 LIBRETRO_UAE4ALL_SITE = $(call github,Chips-fr,uae4all-rpi,$(LIBRETRO_UAE4ALL_VERSION))
 LIBRETRO_UAE4ALL_BRANCH = master
@@ -17,7 +18,8 @@ LIBRETRO_UAE4ALL_COMPILER_COMMONS_LDFLAGS = $(COMPILER_COMMONS_LDFLAGS_NOLTO)
 
 define LIBRETRO_UAE4ALL_BUILD_CMDS
 	    CFLAGS="$(TARGET_CFLAGS) $(LIBRETRO_UAE4ALL_COMPILER_COMMONS_CFLAGS)" \
-		$(MAKE) CXX="$(TARGET_CXX)" CC="$(TARGET_CC)" AS="$(TARGET_AS)" -C $(@D)/ -f Makefile.libretro
+		$(MAKE) CXX="$(TARGET_CXX)" CC="$(TARGET_CC)" AS="$(TARGET_AS)" -C $(@D)/ -f Makefile.libretro \
+		GIT_VERSION="$(shell echo $(LIBRETRO_UAE4ALL_VERSION) | cut -c 1-8)"
 endef
 
 define LIBRETRO_UAE4ALL_INSTALL_TARGET_CMDS

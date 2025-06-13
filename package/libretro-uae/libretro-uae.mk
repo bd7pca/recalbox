@@ -4,9 +4,9 @@
 #
 ################################################################################
 
-# Commit of 2023/10/14
-LIBRETRO_UAE_VERSION = e13578877d1764bde7d6fb5b404c0965fa209540
-LIBRETRO_UAE_SITE = $(call gitlab,recalbox,packages/libretro/libretro-uae,$(LIBRETRO_UAE_VERSION))
+# Commit of 2025/11/02
+LIBRETRO_UAE_VERSION = 0043cf9c061bd9b81dbc1869c2761017139cfc63
+LIBRETRO_UAE_SITE = $(call github,libretro,libretro-uae,$(LIBRETRO_UAE_VERSION))
 LIBRETRO_UAE_LICENSE = GPL-2.0
 LIBRETRO_UAE_LICENSE_FILES = COPYING
 
@@ -39,7 +39,8 @@ define LIBRETRO_UAE_BUILD_CMDS
 	CFLAGS="$(TARGET_CFLAGS) $(LIBRETRO_UAE_COMPILER_COMMONS_CFLAGS)" \
 		CXXFLAGS="$(TARGET_CXXFLAGS) $(LIBRETRO_UAE_COMPILER_COMMONS_CXXFLAGS)" \
 		LDFLAGS="$(TARGET_LDFLAGS) $(LIBRETRO_UAE_COMPILER_COMMONS_LDFLAGS)" \
-		$(MAKE) CXX="$(TARGET_CXX)" CC="$(TARGET_CC)" -C $(@D)/ -f Makefile platform="$(UAEPLATFORM)"
+		$(MAKE) CXX="$(TARGET_CXX)" CC="$(TARGET_CC)" -C $(@D)/ -f Makefile platform="$(UAEPLATFORM)" \
+		GIT_VERSION="$(shell echo $(LIBRETRO_UAE_VERSION) | cut -c 1-8)"
 endef
 
 define LIBRETRO_UAE_INSTALL_TARGET_CMDS
