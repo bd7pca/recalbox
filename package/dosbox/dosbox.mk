@@ -4,6 +4,7 @@
 #
 ################################################################################
 
+# Commit of 2019/11/16
 DOSBOX_VERSION = aba5613630b58b960cfb237b184014a4f26c0cb7
 DOSBOX_SITE = https://gitlab.com/lmerckx/recalbox-dosbox.git
 DOSBOX_SITE_METHOD = git

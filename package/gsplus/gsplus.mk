@@ -4,6 +4,7 @@
 #
 ################################################################################
 
+# Commit of 2019/08/16
 GSPLUS_VERSION = 480572054518112647c8fae5d7ea7046a6d6ecfb
 GSPLUS_SITE = $(call github,digarok,gsplus,$(GSPLUS_VERSION))
 GSPLUS_DEPENDENCIES = sdl2 sdl2_image freetype libpcap
