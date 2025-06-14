@@ -4,8 +4,8 @@
 #
 ################################################################################
 
-# Commit of 2023/10/06
-LIBRETRO_DESMUME_VERSION = 4ee1bb1d6a6c9695baea49d0c2dff34c10187502
+# Commit of 2024/10/21
+LIBRETRO_DESMUME_VERSION = 7f05a8d447b00acd9e0798aee97b4f72eb505ef9
 LIBRETRO_DESMUME_SITE = $(call github,libretro,desmume,$(LIBRETRO_DESMUME_VERSION))
 LIBRETRO_DESMUME_DEPENDENCIES = libpcap
 LIBRETRO_DESMUME_LICENSE = GPL-2.0+
@@ -23,7 +23,8 @@ define LIBRETRO_DESMUME_BUILD_CMDS
 		CXXFLAGS="$(TARGET_CXXFLAGS)  $(COMPILER_COMMONS_CXXFLAGS_SO)" \
 		LDFLAGS="$(TARGET_LDFLAGS) $(COMPILER_COMMONS_LDFLAGS_SO)" \
 		$(MAKE) CXX="$(TARGET_CXX)" CC="$(TARGET_CC)" LD="$(TARGET_CXX) -lpthread" AR="$(TARGET_AR)" RANLIB="$(TARGET_RANLIB)" \
-		-C $(@D)/desmume/src/frontend/libretro -f Makefile platform="$(LIBRETRO_DESMUME_PLATFORM)"
+		-C $(@D)/desmume/src/frontend/libretro -f Makefile platform="$(LIBRETRO_DESMUME_PLATFORM)" \
+		GIT_VERSION="-$(shell echo $(LIBRETRO_DESMUME_VERSION) | cut -c 1-8)"
 endef
 
 define LIBRETRO_DESMUME_INSTALL_TARGET_CMDS

@@ -227,8 +227,8 @@ as release notes for end user on a Recalbox upgrade.
 - Bump libretro-gearsystem
 - Bump libretro-genesisplusgx
 - Bump libretro-genesisplusgxwide
-- Bump libretro-picodrive
-- Bump libretro-yabasanshiro
+- Bump libretro-desmume
+- Bump libretro-melonds
 
 ## Version 9.2.3-Pulstar
 
