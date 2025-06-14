@@ -273,6 +273,31 @@ class LibretroCores:
         coreSettings.setString("parallel-n64-alt-map", '"disabled"')
         coreSettings.setString("mupen64plus-alt-map", '"False"')
 
+    def configureNDS(self, coreSettings: keyValueSettings) -> None:
+        # Auto-apply game languages
+        DS_LANGUAGES = \
+        {
+            "jp": "Japanese",
+            "en": "English",
+            "fr": "French",
+            "de": "German",
+            "it": "Italian",
+            "es": "Spanish"
+        }
+
+        import configgen.recalboxFiles as recalboxFiles
+        conf = keyValueSettings(recalboxFiles.recalboxConf).loadFile(True)
+        kl = conf.getString("system.kblayout", conf.getString("system.language", "en")[0:2]).lower()
+        language = DS_LANGUAGES[kl] if kl in DS_LANGUAGES else '"English"'
+        settingName: str = ""
+
+        if self.system.Core == "melonds":
+            settingName = "melonds"
+        elif self.system.Core == "desmume":
+            settingName = "desmume_firmware"
+
+        coreSettings.setString(settingName + "_language", f'"{language}"')
+
     @staticmethod
     def configureSpectravideo(coreSettings: keyValueSettings):
         coreSettings.setString("bluemsx_msxtype", '"SVI - Spectravideo SVI-328 MK2"')
@@ -333,7 +358,6 @@ class LibretroCores:
             coreSettings.setString("fbneo-diagnostic-input", '"L3"')
 
     def configureScummvm(self, coreSettings: keyValueSettings):
-        from configgen.settings.iniSettings import IniSettings
         import configgen.recalboxFiles as recalboxFiles
         import configparser
         import os.path
@@ -480,6 +504,7 @@ class LibretroCores:
             "atari800"     : LibretroCores.configureAtari800,
             "amstradcpc"   : LibretroCores.configureAmstradCPC,
             "gx4000"       : LibretroCores.configureAmstradGX4000,
+            "nds"          : self.configureNDS,
             "spectravideo" : LibretroCores.configureSpectravideo,
             "64dd"         : LibretroCores.configure64DD,
             "msx1"         : LibretroCores.configureMsx1,
