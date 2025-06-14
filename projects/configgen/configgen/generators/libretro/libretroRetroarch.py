@@ -54,6 +54,7 @@ class LibretroRetroarch:
         'mame',
         'n64',
         'naomi',
+        'nds',
         'neogeocd',
         'ngpc',
         'pcfx',
