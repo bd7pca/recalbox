@@ -58,6 +58,7 @@ class LibretroRetroarch:
         'n64',
         'naomi',
         'naomi2',
+        'nds',
         'neogeocd',
         'ngpc',
         'pcfx',
