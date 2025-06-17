@@ -64,7 +64,7 @@ public:
 	void add(const String& name, const T& obj, int colorId, bool toTheBeginning = false);
   void add(const String& name, const T& obj, int colorId, int colorBackgroundId, HorizontalAlignment alignment);
   void add(const String& name, const T& obj, int colorId, HorizontalAlignment alignment);
-  void changeTextAt(int index, const String& name);
+  bool changeTextAt(int index, const String& name);
   void changeBackgroundColorAt(int index, int colorIndex);
   int Lookup(T object);
 
@@ -533,9 +533,9 @@ void TextListComponent<T>::add(const String& name, const T& obj, int color, Hori
 }
 
 template <typename T>
-void TextListComponent<T>::changeTextAt(int index, const String& name)
+bool TextListComponent<T>::changeTextAt(int index, const String& name)
 {
-  ((IList< TextListData, T >*)this)->changeCursorName(index, name);
+  return ((IList< TextListData, T >*)this)->changeCursorName(index, name);
 }
 
 template <typename T>

@@ -179,8 +179,8 @@ void ViewController::selectGamelistAndCursor(FileData *file)
   ReorderGamelistViewBeforeMoving(&system, Move::None);
   goToGameList(&system);
   ISimpleGameListView* view = GetOrCreateGamelistView(&system);
-  view->setCursorStack(file);
-  view->setCursor(file);
+  view->Gamelist().RebuildFolderStack(file);
+  view->Gamelist().SetSelectedGame(file);
 }
 
 SystemData* ViewController::goToNextGameList()
@@ -280,7 +280,7 @@ void ViewController::goToGameList(SystemData* system)
 	playViewTransition();
 
   ISimpleGameListView* gamelistView = GetOrCreateGamelistView(system);
-  NotificationManager::Instance().Notify(*gamelistView->getCursor(), Notification::GamelistBrowsing);
+  NotificationManager::Instance().Notify(*gamelistView->Gamelist().GetSelectedGame(), Notification::GamelistBrowsing);
   // for reload cursor video path if present
   gamelistView->DoUpdateGameInformation(false);
 }
@@ -902,14 +902,14 @@ bool ViewController::ForceGamelistViewRecreation(SystemData* system)
     {
       ISimpleGameListView* view = it.second;
       bool isCurrent = (mCurrentView == view);
-      FileData* cursor = view->Count() != 0 ? view->getCursor() : nullptr;
+      FileData* cursor = view->Gamelist().HasGame() ? view->Gamelist().GetSelectedGame() : nullptr;
       mGameListViews.erase(system);
 
       if (system->HasVisibleGame())
       {
         ISimpleGameListView* newView = GetOrCreateGamelistView(system, false);
         newView->setPosition(view->getPosition());
-        if (cursor != nullptr) newView->setCursor(cursor);
+        if (cursor != nullptr) newView->Gamelist().SetSelectedGame(cursor);
         if (isCurrent) mCurrentView = newView;
         mGameListViews[system] = newView;
         return true;

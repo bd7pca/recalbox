@@ -30,14 +30,14 @@ void ArcadeGameListView::populateList(const FolderData& folder)
   // Check emptyness
   if (items.Empty())
   {
-    // if the folder stack is not empty, move up
-    if (!mCursorStack.empty())
+    if (!Gamelist().IsInRootFolder())
     {
-      mCursorStack.pop();
-      populateList(*mCursorStack.top());
+      FolderData* current = Gamelist().GetCurrentFolder();
+      populateList(*Gamelist().ExitFolder());
+      Gamelist().SetSelectedGame(current);
       return;
     }
-      // Otherwise, insert en emergency empty item
+    // Otherwise, insert en emergency empty item
     items.Add(&mEmptyListItem); // Insert "EMPTY SYSTEM" item
   }
 
@@ -53,7 +53,7 @@ void ArcadeGameListView::populateList(const FolderData& folder)
 
 void ArcadeGameListView::BuildList()
 {
-  mList.clear();
+  Gamelist().ClearGames();
   mHeaderText.setText(mSystem.FullName());
 
   // Empty gamelist might be caused by the lack of database, so fallback to normal view
@@ -111,9 +111,20 @@ void ArcadeGameListView::BuildList()
       if (activeRegionFiltering)
         if (!Regions::IsIn4Regions(parent.mGame->Metadata().Region().Pack, currentRegion))
           colorIndexOffset = HighlightColor;
+
+      // Store
+      GameType type = parent.mFolded ? GameType::ArcadeParentFolded : GameType::ArcadeParentUnfolded;
+      switch (parent.mArcade->Hierarchy())
+      {
+        case ArcadeGame::Type::Clone: { LOG(LogFatal) << "[ArcadeGamelistView] Clone detected in parent-only list !"; break; }
+        case ArcadeGame::Type::Orphaned: type = GameType::ArcadeOrphan; break;
+        case ArcadeGame::Type::Bios: type = GameType::ArcadeIllegal; break;
+        case ArcadeGame::Type::Parent:
+        default: break;
+      }
+      Gamelist().AddGames(parent.mGame, GetDisplayName(parent), type, colorIndexOffset + GameColor);
     }
-    // Store
-    mList.add(GetIconifiedDisplayName(parent), parent.mGame, colorIndexOffset + (parent.mGame->IsFolder() ? FolderColor : GameColor), false);
+    else Gamelist().AddFolder((FolderData*)parent.mGame, FolderColor);
 
     // Children?
     if (/*parent.mArcade != nullptr && */parent.mCloneList != nullptr)
@@ -130,14 +141,14 @@ void ArcadeGameListView::BuildList()
               if (!Regions::IsIn4Regions(clone.mGame->Metadata().Region().Pack, currentRegion))
                 colorIndexOffset = HighlightColor;
             // Store
-            mList.add(GetIconifiedDisplayName(clone), clone.mGame, colorIndexOffset, false);
+            Gamelist().AddGames(clone.mGame, GetDisplayName(clone), GameType::ArcadeClone, colorIndexOffset + GameColor);
           }
         }
   }
 
   // Check emptyness
-  if (mList.IsEmpty())
-    mList.add(_S(mEmptyListItem.Name()), &mEmptyListItem, 0, true);
+  if (!Gamelist().HasGame())
+    Gamelist().AddGames(&mEmptyListItem, _S(mEmptyListItem.Name()));
 }
 
 
@@ -349,7 +360,7 @@ bool ArcadeGameListView::ProcessInput(const InputCompactEvent& event)
 void ArcadeGameListView::FoldAll()
 {
   // Get cursor position - Get ancestor if its a clone
-  FileData* item = getCursor();
+  FileData* item = Gamelist().GetSelectedGame();
   const ArcadeDatabase* database = item->System().ArcadeDatabases().LookupDatabase(*item->Parent());
   if (database == nullptr) return;
 
@@ -368,13 +379,13 @@ void ArcadeGameListView::FoldAll()
   BuildList();
 
   // Set cursor
-  setCursor(item);
+  Gamelist().SetSelectedGame(item);
 }
 
 void ArcadeGameListView::UnfoldAll()
 {
   // Get cursor position
-  FileData* item = getCursor();
+  FileData* item = Gamelist().GetSelectedGame();
 
   // Fold all
   for(ParentTupple& parent : mGameList)
@@ -386,13 +397,13 @@ void ArcadeGameListView::UnfoldAll()
   BuildList();
 
   // Set cursor
-  setCursor(item);
+  Gamelist().SetSelectedGame(item);
 }
 
 void ArcadeGameListView::Fold()
 {
   // Get cursor position - Get ancestor if its a clone
-  FileData* item = getCursor();
+  FileData* item = Gamelist().GetSelectedGame();
   const ArcadeDatabase* database = item->System().ArcadeDatabases().LookupDatabase(*item->Parent());
   if (database == nullptr) return;
 
@@ -416,13 +427,13 @@ void ArcadeGameListView::Fold()
   if (rebuild) BuildList();
 
   // Set cursor
-  setCursor(item);
+  Gamelist().SetSelectedGame(item);
 }
 
 void ArcadeGameListView::Unfold()
 {
   // Get cursor position
-  FileData* item = getCursor();
+  FileData* item = Gamelist().GetSelectedGame();
 
   // Fold all
   bool rebuild =false;
@@ -439,24 +450,25 @@ void ArcadeGameListView::Unfold()
   if (rebuild) BuildList();
 
   // Set cursor
-  setCursor(item);
+  Gamelist().SetSelectedGame(item);
 }
+
 void ArcadeGameListView::JumpToNextLetter(bool forward)
 {
-  const ArcadeTupple& baseArcade = Lookup(*getCursor());
-  const FileData* baseGame = baseArcade.mArcade != nullptr && baseArcade.mArcade->Hierarchy() == ArcadeGame::Type::Clone ? baseArcade.mArcade->Parent() : getCursor();
+  const ArcadeTupple& baseArcade = Lookup(*Gamelist().GetSelectedGame());
+  const FileData* baseGame = baseArcade.mArcade != nullptr && baseArcade.mArcade->Hierarchy() == ArcadeGame::Type::Clone ? baseArcade.mArcade->Parent() : Gamelist().GetSelectedGame();
   UnicodeChar baseChar = String::UpperUnicode(GetRawDisplayName(*baseGame).ReadFirstUTF8());
-  int max = getCursorIndexMax() + 1;
+  int max = Gamelist().GetGameCount() + 1;
   int step = max + (forward ? 1 : -1);
 
-  int cursorIndex = getCursorIndex();
+  int cursorIndex = Gamelist().GetSelectedGameIndex();
   for(int i = cursorIndex; (i = (i + step) % max) != cursorIndex; )
   {
-    const ArcadeTupple& currentArcade = Lookup(*getDataAt(i));
+    const ArcadeTupple& currentArcade = Lookup(*Gamelist().GetGameAt(i));
     if (currentArcade.mArcade != nullptr && currentArcade.mArcade->Hierarchy() == ArcadeGame::Type::Clone) continue; // Skip clones
-    if (String::UpperUnicode(GetRawDisplayName(*getDataAt(i)).ReadFirstUTF8()) != baseChar)
+    if (String::UpperUnicode(GetRawDisplayName(*Gamelist().GetGameAt(i)).ReadFirstUTF8()) != baseChar)
     {
-      setCursorIndex(i);
+      Gamelist().SetSelectedGameIndex(i);
       break;
     }
   }
@@ -544,10 +556,7 @@ String ArcadeGameListView::GetDescription(FileData& game)
 void ArcadeGameListView::RefreshItem(FileData* game)
 {
   if (game == nullptr || !game->IsGame()) { LOG(LogError) << "[DetailedGameListView] Trying to refresh null or empty item"; return; }
-
-  int index = mList.Lookup(game);
-  if (index < 0) { LOG(LogError) << "[DetailedGameListView] Trying to refresh a not found item"; return; }
-  mList.changeTextAt(index, GetDisplayName(*game));
+  Gamelist().Rename(game, GetDisplayName(*game));
 }
 
 

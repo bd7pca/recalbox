@@ -43,14 +43,6 @@ ISimpleGameListView::ISimpleGameListView(WindowManager& window, SystemManager& s
   addChild(&mBackground);
 }
 
-void ISimpleGameListView::updateInfoPanel()
-{
-    if (IsEmpty()) return;
-
-    NotificationManager::Instance().Notify(*getCursor(), Notification::GamelistBrowsing);
-    OnGameSelected();
-}
-
 void ISimpleGameListView::SwitchToTheme(const ThemeData& theme, bool refreshOnly, IThemeSwitchTick* interface)
 {
   mBackground.DoApplyThemeElement(theme, getName(), "background", ThemePropertyCategory::All);
@@ -78,22 +70,10 @@ void ISimpleGameListView::SwitchToTheme(const ThemeData& theme, bool refreshOnly
   (void)interface;
 }
 
-void ISimpleGameListView::onChanged(Change change)
-{
-  (void)change;
-
-  // Refresh list
-  if (RecalboxConf::Instance().AsBool(mSystem.Name() + ".flatfolder")) populateList(mSystem.MasterRoot());
-  else refreshList();
-
-  // And refresh game info
-  updateInfoPanel();
-}
-
 bool ISimpleGameListView::ProcessInput(const InputCompactEvent& event)
 {
   bool hideSystemView = RecalboxConf::Instance().GetStartupHideSystemView();
-  FileData* cursor = getCursor();
+  FileData* cursor = Gamelist().GetSelectedGame();
 
   // *TEMP* USE SELECT TO OPEN FAST TRACKER
   if (event.SelectReleased())
@@ -102,43 +82,20 @@ bool ISimpleGameListView::ProcessInput(const InputCompactEvent& event)
     return true;
   }
 
-  // RUN GAME or ENTER FOLDER
-  if (event.ValidReleased())
-  {
-    clean();
-    if (cursor->IsGame())
-    {
-      //Sound::getFromTheme(getTheme(), getName(), "launch")->play();
-      launch(cursor);
-    }
-    else if (cursor->IsFolder())
-    {
-      FolderData* folder = (FolderData*)cursor;
-      if (folder->HasChildren())
-      {
-        mCursorStack.push(folder);
-        populateList(*folder);
-        setCursorIndex(0);
-      }
-    }
-    return true;
-  }
+  // Let the list process its events
+  if (Gamelist().ProcessListInput(event)) return true;
 
   // BACK to PARENT FOLDER or PARENT SYSTEM
   if (event.CancelReleased())
   {
     clean();
-    if (!mCursorStack.empty())
+    if (!Gamelist().IsInRootFolder())
     {
-      FolderData* selected = mCursorStack.top();
-
-      // remove current folder from stack
-      mCursorStack.pop();
-
-      populateList(!mCursorStack.empty() ? *mCursorStack.top() : mSystem.MasterRoot());
-
-      setCursor(selected);
-      //Sound::getFromTheme(getTheme(), getName(), "back")->play();
+      // Back to parent folder
+      FolderData* current = Gamelist().GetCurrentFolder();
+      mLastPositionInFolder[current] = cursor;
+      populateList(*Gamelist().ExitFolder());
+      Gamelist().SetSelectedGame(current);
     }
     else if (!hideSystemView)
     {
@@ -209,37 +166,14 @@ bool ISimpleGameListView::ProcessInput(const InputCompactEvent& event)
     return true;
   }
 
-  // JUMP TO -10
-  if (event.L2Pressed() || (!RecalboxConf::Instance().GetQuickSystemSelect() && event.AnyPrimaryLeftReleased()))
-  {
-    auto index = getCursorIndex();
-    if (index > 0)
-      setCursorIndex(index > 10 ? index - 10 : 0);
-    else
-      setCursorIndex(getCursorIndexMax());
-    return true;
-  }
-
-  // JUMP TO +10
-  if (event.R2Pressed() || (!RecalboxConf::Instance().GetQuickSystemSelect() && event.AnyPrimaryRightReleased()))
-  {
-    auto index = getCursorIndex();
-    auto max = getCursorIndexMax();
-    if (index == max)
-      setCursorIndex(0);
-    else
-      setCursorIndex(index > max - 10 ? max : index + 10);
-    return true;
-  }
-
   // NETPLAY
   if (event.XReleased() && MenuFilter::ShouldEnableFeature(MenuFilter::Netplay)
-      && (getCursor()->System().Descriptor().HasNetPlayCores()))
+      && (Gamelist().GetSelectedGame()->System().Descriptor().HasNetPlayCores()))
   {
     if (Networks::Instance().HasIP(Networks::IPVersion::Both, Networks::Interfaces::Both))
     {
       clean();
-      MenuProvider::ShowMenu(MenuContainerType::NetplayHost, InheritableContext(&mSystem, getCursor()));
+      MenuProvider::ShowMenu(MenuContainerType::NetplayHost, InheritableContext(&mSystem, Gamelist().GetSelectedGame()));
       //mWindow.pushGui(new MenuNetPlayHostPasswords(mWindow, *getCursor()));
     }
     else
@@ -248,7 +182,7 @@ bool ISimpleGameListView::ProcessInput(const InputCompactEvent& event)
   }
   if (event.XReleased() && MenuFilter::ShouldEnableFeature(MenuFilter::P2K))
   {
-    FileData* fd = getCursor();
+    FileData* fd = Gamelist().GetSelectedGame();
     if (fd != nullptr)
       if (fd->HasP2K())
         mWindow.pushGui(new GuiControlHints(mWindow, fd->RomPath()));
@@ -257,7 +191,7 @@ bool ISimpleGameListView::ProcessInput(const InputCompactEvent& event)
   if (event.StartReleased() && MenuFilter::ShouldDisplayMenu(MenuFilter::Menu::GamelistOptions))
   {
     clean();
-    MenuProvider::ShowMenu(MenuContainerType::Gamelist, InheritableContext(&mSystem, getCursor()));
+    MenuProvider::ShowMenu(MenuContainerType::Gamelist, InheritableContext(&mSystem, Gamelist().GetSelectedGame()));
     //mWindow.pushGui(new MenuGamelistOptions(mWindow, mSystem, mSystemManager, getArcadeInterface(), mResolver));
     return true;
   }
@@ -273,14 +207,14 @@ bool ISimpleGameListView::CollectHelpItems(Help& help)
 
   help.Set(Help::Valid(), _("LAUNCH"));
 
-  if (getCursor()->System().Descriptor().HasNetPlayCores() && MenuFilter::ShouldEnableFeature(MenuFilter::Netplay))
+  if (Gamelist().GetSelectedGame()->System().Descriptor().HasNetPlayCores() && MenuFilter::ShouldEnableFeature(MenuFilter::Netplay))
     help.Set(HelpType::X, _("NETPLAY"));
   else
   {
     if (HasCurrentGameP2K() && MenuFilter::ShouldEnableFeature(MenuFilter::P2K))
       help.Set(HelpType::X, _("P2K CONTROLS"));
   }
-  FileData* fd = getCursor();
+  FileData* fd = Gamelist().GetSelectedGame();
   if ((!fd->TopAncestor().ReadOnly() || fd->TopAncestor().PreInstalled())
       && MenuFilter::ShouldEnableFeature(MenuFilter::Favorites)
       && RecalboxConf::Instance().GetEnableEditFavorites())
@@ -305,22 +239,22 @@ bool ISimpleGameListView::CollectHelpItems(Help& help)
 
 void ISimpleGameListView::JumpToNextLetter(bool forward)
 {
-  int cursorIndex = getCursorIndex();
-  String::Unicode baseChar = String::UpperUnicode(GetRawDisplayName(*getCursor()).ReadFirstUTF8()); // Change to dynamic naming ASAP
-  int max = getCursorIndexMax() + 1;
+  int cursorIndex = Gamelist().GetSelectedGameIndex();
+  String::Unicode baseChar = String::UpperUnicode(GetRawDisplayName(*Gamelist().GetSelectedGame()).ReadFirstUTF8()); // Change to dynamic naming ASAP
+  int max = Gamelist().GetGameCount();
   int step = max + (forward ? 1 : -1);
 
   for(int i = cursorIndex; (i = (i + step) % max) != cursorIndex; )
-    if (String::Unicode unicode = String::UpperUnicode(GetRawDisplayName(*getDataAt(i)).ReadFirstUTF8()); unicode != baseChar) // Change to dynamic naming ASAP
+    if (String::Unicode unicode = String::UpperUnicode(GetRawDisplayName(*Gamelist().GetGameAt(i)).ReadFirstUTF8()); unicode != baseChar) // Change to dynamic naming ASAP
     {
       if (!forward) // In backward move, go to the latest same letter
       {
         baseChar = unicode;
         for(int j = i; (j = (j + step) % max) != cursorIndex; )
-          if (String::UpperUnicode(GetRawDisplayName(*getDataAt(j)).ReadFirstUTF8()) == baseChar) i = j;
+          if (String::UpperUnicode(GetRawDisplayName(*Gamelist().GetGameAt(j)).ReadFirstUTF8()) == baseChar) i = j;
           else break;
       }
-      setCursorIndex(i);
+      Gamelist().SetSelectedGameIndex(i);
       break;
     }
 }
@@ -328,15 +262,54 @@ void ISimpleGameListView::JumpToNextLetter(bool forward)
 void ISimpleGameListView::QuickJumpTo(FileData* item)
 {
   // Quick jump onto item
-  setCursor(item);
+  Gamelist().SetSelectedGame(item);
 }
 
 void ISimpleGameListView::ShowQuickJump()
 {
-  mTrackedItems.Initialize(getCursor());
+  mTrackedItems.Initialize(Gamelist().GetSelectedGame());
   for(FileData* item : GetHighLevelFileList())
     mTrackedItems.AddCandidate(GetRawDisplayName(*item), item);
   mTrackedItems.Finalize();
   mWindow.pushGui(new GuiQuickJump(mWindow, mTrackedItems, *this));
 }
 
+void ISimpleGameListView::OnGameSelected(IGamelistContainer& caller, FileData* game, int index)
+{
+  (void)caller;
+  (void)game;
+  (void)index;
+
+  // Don't do anything on empty lists
+  if (!Gamelist().HasGame()) return;
+  // Notify browsing new game
+  if (game != nullptr)
+  {
+    NotificationManager::Instance().Notify(*game, Notification::GamelistBrowsing);
+    // Update current game information
+    DoUpdateGameInformation(false);
+  }
+}
+
+void ISimpleGameListView::OnGameValidated(IGamelistContainer& caller, FileData* game, int index)
+{
+  (void)caller;
+  (void)index;
+  clean(); // #TODO: Kill this non sense method when videos are no longer singleton
+  launch(game);
+}
+
+void ISimpleGameListView::OnFolderValidated(IGamelistContainer& caller, FolderData* folder, int index)
+{
+  (void)caller;
+  (void)index;
+  clean(); // #TODO: Kill this non sense method when videos are no longer singleton
+  if (folder->HasChildren())
+  {
+    Gamelist().EnterFolder(folder);
+    populateList(*folder);
+    FileData** lastPosition = mLastPositionInFolder.try_get(folder);
+    if (lastPosition != nullptr) Gamelist().SetSelectedGame(*lastPosition);
+    else Gamelist().SetSelectedGameIndex(0);
+  }
+}
