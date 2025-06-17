@@ -27,7 +27,7 @@ ScraperSeamless::ScraperSeamless()
   , mSender(*this)
   , mPool(this, "SeamlessScrape", true)
 {
-  // Run the thread pool for texture loading
+  // Run the thread pool for seamless scraping loading
   mPool.Run(sScrapingEngineCount, true);
 
   { LOG(LogInfo) << "[SeamlessScraping] SeamlessScraper started"; }

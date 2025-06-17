@@ -10,6 +10,8 @@
 #include "GamelistViewType.h"
 #include "guis/ItemTracker/QuickJumpItemHolder.h"
 #include "guis/ItemTracker/IQuickJumpTracker.h"
+#include "views/container/IGamelistContainer.h"
+#include "views/container/IGamelistEvents.h"
 #include <systems/SystemData.h>
 
 class SystemManager;
@@ -25,6 +27,7 @@ enum class FileChangeType
 };
 
 class ISimpleGameListView : public Gui
+                          , protected IGamelistEvents
                           , private IThemeSwitchable
                           , private IQuickJumpTracker
 {
@@ -51,7 +54,7 @@ class ISimpleGameListView : public Gui
      * @brief Called when a major change occurs on the system
      * @param change Change type
      */
-    virtual void onChanged(Change change);
+    //virtual void onChanged(Change change);
 
     /*!
      * @brief Refresh name & properties of the given item
@@ -62,11 +65,6 @@ class ISimpleGameListView : public Gui
 
     bool CollectHelpItems(Help& help) override;
 
-    void onHide() override { StopListScrolling(); }
-
-    //! Implementation must stop any move
-    virtual void StopListScrolling() = 0;
-
     /*!
      * @brief Move to next or previous letter in the gamelist
      * @param forward True to move forward, false to move back
@@ -75,33 +73,8 @@ class ISimpleGameListView : public Gui
 
     [[nodiscard]] SystemData& System() const { return mSystem; }
 
-    void updateInfoPanel();
-
-    [[nodiscard]] virtual int Count() const = 0;
-
-    [[nodiscard]] virtual bool IsEmpty() const = 0;
-
-    virtual FileData* getCursor() = 0;
-
-    virtual FileData* getDataAt(int i) = 0;
-
-    //virtual const String& getCursorText() = 0;
-
-    //virtual const String& getCursorTextAt(int i) = 0;
-
-    virtual void setCursorStack(FileData*) = 0;
-
-    virtual void setCursor(FileData*) = 0;
-
-    virtual int getCursorIndex() = 0;
-
-    virtual int getCursorIndexMax() = 0;
-
-    virtual void setCursorIndex(int) = 0;
-
-    virtual void OnGameSelected() = 0;
-
-    virtual void removeEntry(FileData* fileData) = 0;
+    //! Access current gamelist
+    virtual IGamelistContainer& Gamelist() = 0;
 
     /*!
      * @brief Return view name as seen in themes
@@ -221,7 +194,8 @@ class ISimpleGameListView : public Gui
 
     ThemeExtras mThemeExtras;
 
-    std::stack<FolderData*> mCursorStack;
+    //! Last selection in folders
+    HashMap<FolderData*, FileData*> mLastPositionInFolder;
 
     //! Item tracker
     QuickJumpItemHolder mTrackedItems;
@@ -250,6 +224,88 @@ class ISimpleGameListView : public Gui
 
     //! Is this the favorite gamelist?
     bool IsFavoriteSystem() { return mSystem.IsFavorite(); }
+
+    /*
+     * IGamelistEvents implementation
+     */
+
+    /*!
+     * @brief Called when the list moved onto a new game
+     * @param game Selected game
+     * @param index Game index in the list
+     */
+    void OnGameSelected(IGamelistContainer& caller, FileData* game, int index) final;
+
+    /*!
+     * @brief Called when a game has been validated ("Valid" button pressed, then released)
+     * @param game Selected game
+     * @param index Game index in the list
+     */
+    void OnGameValidated(IGamelistContainer& caller, FileData* game, int index) final;
+
+    /*!
+     * @brief Called when a folder has been validated ("Valid" button pressed, then released)
+     * @param caller Calling gamelist implementation
+     * @param folder Selected folder
+     * @param index Game index in the list
+     */
+    void OnFolderValidated(IGamelistContainer& caller, FolderData* folder, int index) final;
+
+    /*!
+     * @brief The user just fold the given header
+     * @param caller Calling gamelist implementation
+     * @param header Header to fold (selected item)
+     * @param index Item index
+     */
+    void OnFoldHeader(IGamelistContainer& /*caller*/, HeaderData* /*header*/, int /*index*/) final {}
+
+    /*!
+     * @brief The user just unfold the given header
+     * @param caller Calling gamelist implementation
+     * @param header Header to fold (selected item)
+     * @param index Item index
+     */
+    void OnUnfoldHeader(IGamelistContainer& /*caller*/, HeaderData* /*header*/, int /*index*/) final {}
+
+    /*!
+     * @brief The user just fold all header
+     * @param caller Calling gamelist implementation
+     */
+    void OnFoldAllHeader(IGamelistContainer& /*caller*/) final {}
+
+    /*!
+     * @brief The user just Unfold all header
+     * @param caller Calling gamelist implementation
+     */
+    void OnUnfoldAllHeader(IGamelistContainer& /*caller*/) final {}
+
+    /*!
+     * @brief The user just performed a fold action on a game
+     * @param caller Calling gamelist implementation
+     * @param header Game on which the fold action has been performed
+     * @param index Item index
+     */
+    void OnFoldGame(IGamelistContainer& /*caller*/, HeaderData* /*header*/, int /*index*/) final {}
+
+    /*!
+     * @brief The user just performed an unfold action on a game
+     * @param caller Calling gamelist implementation
+     * @param header Game on which the unfold action has been performed
+     * @param index Item index
+     */
+    void OnUnfoldGame(IGamelistContainer& /*caller*/, HeaderData* /*header*/, int /*index*/) final {}
+
+    /*!
+     * @brief The user performed a fold all game action
+     * @param caller Calling gamelist implementation
+     */
+    void OnFoldAllGame(IGamelistContainer& /*caller*/) final {}
+
+    /*!
+     * @brief The user performed an unfold all game action
+     * @param caller Calling gamelist implementation
+     */
+    void OnUnfoldAllGame(IGamelistContainer& /*caller*/) final {}
 
   private:
     //! Is list moving vertically?

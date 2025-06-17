@@ -9,19 +9,13 @@
 #include "IGamelistEvents.h"
 #include "views/PictogramCaches.h"
 #include "guis/menus/base/RatingImage.h"
+#include "TypedFileData.h"
 
-struct TypedFileData
-{
-  FileData* mData;
-  GameType mType;
-  // Allow lookuo on FileData, whatever the type is
-  bool operator == (const TypedFileData& rhs) const { return mData == rhs.mData; }
-  bool operator != (const TypedFileData& rhs) const { return mData != rhs.mData; }
-};
-
-class TextGamelist : private TextListComponent<TypedFileData>
-                   , public ITextListComponentOverlay<TypedFileData>
+class TextGamelist : public TextListComponent<TypedFileData>
                    , public IGamelistContainer
+                   , private ITextListComponentInterface<TypedFileData>
+                   , private ITextListComponentOverlay<TypedFileData>
+                   , private RecalboxConf::ISystemGamelistDecorationNotification
 {
   public:
     /*!
@@ -51,6 +45,32 @@ class TextGamelist : private TextListComponent<TypedFileData>
     IGamelistContainer& ClearGames() final { TextListComponent<TypedFileData>::clear(); return *this; }
 
     /*!
+     * @brief Clear the whole list and reserve memory for 'reserved' elements
+     * @param reserved reserved memory
+     * @return This
+     */
+    IGamelistContainer& ClearGames(int reserved) final { TextListComponent<TypedFileData>::clear(reserved); return *this; }
+
+    /*!
+     * @brief Get all items in the list, in the list order.
+     * @return Array of item
+     */
+    FileData::List GetGameArray() final
+    {
+      Array<FileData*> result;
+      for(const TypedFileData& data : TextListComponent<TypedFileData>::getObjectsArray())
+        result.Add(data.mData);
+      return result;
+    };
+
+    /*!
+     * @brief Get games under the given header
+     * @param header Header from which to get games
+     * @return Gamelist
+     */
+    FileData::List GetHeaderGames(HeaderData* header) final;
+
+    /*!
      * @brief Add a new game
      * @param game Game to add
      * @param displayedName Displayed name
@@ -62,6 +82,55 @@ class TextGamelist : private TextListComponent<TypedFileData>
       TextListComponent<TypedFileData>::add(displayedName, { .mData=game, .mType=type }, colorIndex);
       return *this;
     }
+
+    /*!
+     * @brief Add a folder
+     * @param folder Folder to add
+     * @param colorIndex Color index
+     * @return
+     */
+    IGamelistContainer& AddFolder(FolderData* folder, int colorIndex) final
+    {
+      TextListComponent<TypedFileData>::add(folder->Name(), { .mData=folder, .mType=GameType::Normal }, colorIndex);
+      return *this;
+    }
+
+    /*!
+     * @brief Add a Header
+     * @param folder Folder to add
+     * @param colorIndex Color index
+     * @return
+     */
+    IGamelistContainer& AddHeader(HeaderData* header, int frontColorIndex, int backColorIndex) final
+    {
+      HorizontalAlignment alignment = TextListComponent<TypedFileData>::Alignment() == HorizontalAlignment::Left ? HorizontalAlignment::Right : HorizontalAlignment::Left;
+      TextListComponent<TypedFileData>::add(header->Name(true), { .mData=header, .mType=GameType::Normal }, frontColorIndex, backColorIndex, alignment);
+      return *this;
+    }
+
+    /*!
+     * @brief Remove item linked to the given game
+     * @param game Game to lookup and remove
+     * @return True if the item has been successfully removed, false otherwise
+     */
+    bool RemoveGame(FileData* game) final;
+
+    /*
+     * State management
+     */
+
+    /*!
+     * @brief Check if the list is actually scrolling or moving fast
+     * @return True if the list is scrolling, false otherwise
+     */
+    bool IsScrolling() final { return TextListComponent<TypedFileData>::isScrolling(); }
+
+    /*!
+     * @brief Process input
+     * @param event Event to process
+     * @return True if the implementation actually processed the event, false otherwise
+     */
+    bool ProcessListInput(const InputCompactEvent& event) final;
 
     /*
      * Appearance management
@@ -75,9 +144,51 @@ class TextGamelist : private TextListComponent<TypedFileData>
      */
     IGamelistContainer& SetColor(int index, Colors::ColorARGB color) final { TextListComponent<TypedFileData>::setColorAt(index, color); return *this; }
 
+    /*!
+     * @brief Gat text (used to draw name) height in pixels
+     * @return Text height
+     */
+    int GetTextHeight() final { return Math::roundi(TextListComponent::getFont()->Height()); }
+
+    /*!
+     * @brief Called when the list shows up on screen
+     */
+    void OnShow() final {}
+
+    /*!
+     * @brief Called when the list is no longer shown on screen
+     */
+    void OnHide() final { TextListComponent<TypedFileData>::stopScrolling(); }
+
+    /*!
+     * @brief Try to rename list item linked to the given game
+     * @param game Game to lookup
+     * @param newName New item name
+     * @return True if the game has been found and the item is successfully renamed, false otherwise
+     */
+    bool Rename(FileData* game, const String& newName) final
+    {
+      if (int index = LookupGameIndex(game); index >= 0) return TextListComponent::changeTextAt(index, newName);
+      return false;
+    }
+
+    /*!
+     * @brief Try to rename list item at the given index
+     * @param index Item index
+     * @param newName New item name
+     * @return True if the index is in range and the item is successfully renamed, false otherwise
+     */
+    bool RenameAt(int index, const String& newName) final { return TextListComponent::changeTextAt(index, newName); }
+
     /*
      * Game management
      */
+
+    /*!
+     * @brief Check if the list has at least one game/folder
+     * @return True if the list contains at least one game or folder
+     */
+    bool HasGame() final { return TextListComponent<TypedFileData>::Count() != 0; }
 
     /*!
      * @brief Get game count
@@ -90,6 +201,13 @@ class TextGamelist : private TextListComponent<TypedFileData>
      * @return Selected game. If the list is empty, the implementation must return a reference to an empty item
      */
     FileData* GetSelectedGame() final { return TextListComponent<TypedFileData>::getSelected().mData; }
+
+    /*!
+     * @brief Get gam at the given position
+     * @param index
+     * @return Game structure. If the list is empty, the implementation must return a reference to an empty item
+     */
+    FileData* GetGameAt(int index) final { return TextListComponent<TypedFileData>::getObjectAt(index).mData; }
 
     /*!
      * @brief Try to select the given game in the list.
@@ -121,6 +239,25 @@ class TextGamelist : private TextListComponent<TypedFileData>
      */
     int LookupGameIndex(const FileData* game) final { return TextListComponent<TypedFileData>::Lookup({ .mData=(FileData*)game, .mType=GameType::Normal}); }
 
+    /*!
+     * @brief Try to move to the next header if there is one
+     * @return True if the move is successful, false otherwise (no header after current position)
+     */
+    bool MoveToNextHeader() final;
+
+    /*!
+     * @brief Try to move to the previous header if there is one
+     * @return True if the move is successful, false otherwise (no header before current position)
+     */
+    bool MoveToPreviousHeader() final;
+
+    /*!
+     * @brief Move thecurrent selection according to the given step, either positive or negative
+     * @param step Step to move forward or backward
+     * @return This
+     */
+    IGamelistContainer& MoveRelative(int step) final;
+
     /*
      * Folder stack management
      */
@@ -148,7 +285,27 @@ class TextGamelist : private TextListComponent<TypedFileData>
      * @brief Get current folder
      * @return Current folder
      */
-    FolderData* GetCurrentFolder() final { return mFolderStack.Peek(); };
+    FolderData* GetCurrentFolder() final { return !mFolderStack.Empty() ? mFolderStack.Peek() : &mSystem->MasterRoot(); };
+
+    /*!
+     * @brief Enter the given folder. If the folder exists in the current list, it is added to the stack
+     * If it doesn't exists on the current list, the stack is rebuit from the top folder down to the give folder
+     * @param folder Folder to enter
+     * @return This
+     */
+    IGamelistContainer& EnterFolder(FolderData* folder) final;
+
+    /*!
+     * @brief Exit current folder, pop it from the stack, and return the new folder
+     * @return New current folder
+     */
+    FolderData* ExitFolder() final;
+
+    /*!
+     * @brief Chekc iof we are in the root folder or not
+     * @return True if we are in the root folder, fals eotherwise
+     */
+    bool IsInRootFolder() final { return mFolderStack.Empty(); }
 
   private:
     //! Pictogram cache reference
@@ -177,7 +334,7 @@ class TextGamelist : private TextListComponent<TypedFileData>
     Colors::ColorARGB mDecorationColorBottomRight;
 
     //! Decoration cache per system
-    HashMap<SystemData*, RecalboxConf::GamelistDecoration> mSystemDecorations;
+    HashMap<const SystemData*, RecalboxConf::GamelistDecoration> mSystemDecorations;
     //! Decoration of the current system (if available)
     RecalboxConf::GamelistDecoration mSystemDecoration;
 
@@ -189,15 +346,7 @@ class TextGamelist : private TextListComponent<TypedFileData>
      * @param game Game to fetch system from, if required
      * @return Decoration
      */
-    RecalboxConf::GamelistDecoration Decoration(FileData* game)
-    {
-      if (mSystem != nullptr) return mSystemDecoration;
-      RecalboxConf::GamelistDecoration* decoration = mSystemDecorations.try_get(&game->System());
-      if (decoration != nullptr) return *decoration;
-      RecalboxConf::GamelistDecoration newDecoration = RecalboxConf::Instance().GetSystemGamelistDecoration(game->System());
-      mSystemDecorations[&game->System()] = newDecoration;
-      return newDecoration;
-    }
+    RecalboxConf::GamelistDecoration Decoration(FileData* game);
 
     //! Get a color or half the color
     static Colors::ColorARGB HalfColor(Colors::ColorARGB c, bool half) { return half ? ((c & 0xFFFFFF00) | ((c >> 1) & 0x7F)) : c; }
@@ -244,11 +393,24 @@ class TextGamelist : private TextListComponent<TypedFileData>
      */
     void Render(const Transform4x4f& parentTrans) final;
 
-    /*!
-     * @brief Process extended actions
-     * @param event Event to process
-     * @return true if the event has been processed, false otherwise
+    /*
+     * ITextListComponentInterface<TypedFileData> implementation
      */
-    bool ProcessInput(const InputCompactEvent& event) final;
 
+    /*!
+     * @brief Called when the cursor move to a new position
+     * @param index New position index
+     * @param data New position user data
+     */
+    void OnCursorChanged(int index, TypedFileData data) final { mEventReceiver.OnGameSelected(*this, data.mData, index); }
+
+    /*
+     * RecalboxConf::ISystemGamelistDecorationNotification implementation
+     */
+
+    void ConfigurationSystemGamelistDecorationChanged(const SystemData& system, const RecalboxConf::GamelistDecoration& value) final
+    {
+      if (&system == mSystem) mSystemDecoration = value;
+      mSystemDecorations[&system] = value;
+    }
 };
