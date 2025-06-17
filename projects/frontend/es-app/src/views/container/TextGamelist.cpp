@@ -19,8 +19,9 @@ TextGamelist::TextGamelist(WindowManager& window, SystemData* system, IGamelistE
   , mDecorationColorBottomLeft(0xFFFFFFFF)
   , mDecorationColorBottomRight(0xFFFFFFFF)
   , mSystemDecoration(system != nullptr ? RecalboxConf::Instance().GetSystemGamelistDecoration(*system) : RecalboxConf::GamelistDecoration::None)
-  , mHeaderStars(Math::roundi(getFont()->getHeight(1.0f)))
+  , mHeaderStars(Math::roundi(getFont()->Height()))
 {
+  SetCursorChangedCallback(this);
   SetOverlayInterface(this);
 }
 
@@ -55,6 +56,77 @@ String::List TextGamelist::GetBreadcrumb()
   return result;
 }
 
+IGamelistContainer& TextGamelist::EnterFolder(FolderData* folder)
+{
+  if (LookupGameIndex(folder) < 0) RebuildFolderStack(folder);
+  mFolderStack.Push(folder);
+  return *this;
+}
+
+FolderData* TextGamelist::ExitFolder()
+{
+  if (!mFolderStack.Empty()) mFolderStack.PopAndDelete();
+  return !mFolderStack.Empty() ? mFolderStack.Peek() : &mSystem->MasterRoot();
+}
+
+FileData::List TextGamelist::GetHeaderGames(HeaderData* header)
+{
+  FileData::List result;
+  bool found = false;
+  for(auto& entry : TextListComponent::mEntries)
+  {
+    if (found && entry.object.mData->IsGame())
+      result.Add(entry.object.mData);
+    if (entry.object.mData->IsHeader())
+    {
+      if (found) break; // found another header, just break;
+      if (entry.object.mData == header) found = true; // found the requested header
+    }
+  }
+  return FileData::List();
+}
+
+bool TextGamelist::MoveToNextHeader()
+{
+  for(int i = TextListComponent::getCursorIndex() + 1; i < TextListComponent::size(); ++i)
+    if (TextListComponent::getObjectAt(i).mData->IsHeader())
+    {
+      TextListComponent::setCursorIndex(i);
+      return getCursorIndex() == i;
+    }
+  return false;
+}
+
+bool TextGamelist::MoveToPreviousHeader()
+{
+  for(int i = TextListComponent::getCursorIndex(); --i >= 0;)
+    if (TextListComponent::getObjectAt(i).mData->IsHeader())
+    {
+      TextListComponent::setCursorIndex(i);
+      return getCursorIndex() == i;
+    }
+  return false;
+}
+
+bool TextGamelist::RemoveGame(FileData* game)
+{
+  TextListComponent::remove({ .mData=game, .mType=GameType::Normal });
+  return false;
+}
+
+IGamelistContainer& TextGamelist::MoveRelative(int step)
+{
+  int position = GetSelectedGameIndex();
+  // Add step & clamp into list range
+  int newPosition = Math::clampi(position + step, 0, (int)mEntries.size());
+  // If the position was already on boundaries, wrap
+  if (position == newPosition) newPosition = newPosition == 0 ? (int)mEntries.size() - 1 : 0;
+  // Set
+  SetSelectedGameIndex(newPosition);
+  return *this;
+}
+
+
 /* ===================================================
  *  Component
  * =================================================== */
@@ -67,17 +139,40 @@ void TextGamelist::Update(int deltatime)
 void TextGamelist::Render(const Transform4x4f& parentTrans)
 {
   // Calculate some constant per frame
-  mFlagWidth = (int)(getFont()->getHeight(1.f) * (71.f / 48.f));
+  mFlagWidth = (int)(getFont()->Height() * (71.f / 48.f));
 
   // Render
   TextListComponent::Render(parentTrans);
 }
 
-bool TextGamelist::ProcessInput(const InputCompactEvent& event)
+bool TextGamelist::ProcessListInput(const InputCompactEvent& event)
 {
+  if (event.ValidReleased())
+  {
+    FileData* game = GetSelectedGame();
+    int index = GetSelectedGameIndex();
+
+    // ============ SELECTION
+
+    if (game->IsGame()) mEventReceiver.OnGameValidated(*this, game, index);
+    else if (game->IsFolder()) mEventReceiver.OnFolderValidated(*this, (FolderData*)game, index);
+    else if (game->IsHeader())
+    {
+      HeaderData* header = (HeaderData*)game;
+      if (header->IsFolded()) mEventReceiver.OnUnfoldHeader(*this, header, index);
+      else mEventReceiver.OnFoldHeader(*this, header, index);
+    }
+
+    // ============ MOVES
+
+    if (event.L2Pressed() || (!RecalboxConf::Instance().GetQuickSystemSelect() && event.AnyPrimaryLeftReleased())) MoveRelative(-10);
+    if (event.R2Pressed() || (!RecalboxConf::Instance().GetQuickSystemSelect() && event.AnyPrimaryRightReleased())) MoveRelative(10);
+
+    return true;
+  }
+
   return TextListComponent::ProcessInput(event);
 }
-
 
 /* ===================================================
  *  Left Decorations
@@ -86,6 +181,16 @@ bool TextGamelist::ProcessInput(const InputCompactEvent& event)
 /* ===================================================
  *  Right Decorations
  * =================================================== */
+
+RecalboxConf::GamelistDecoration TextGamelist::Decoration(FileData* game)
+{
+  if (mSystem != nullptr) return mSystemDecoration;
+  RecalboxConf::GamelistDecoration* decoration = mSystemDecorations.try_get(&game->System());
+  if (decoration != nullptr) return *decoration;
+  RecalboxConf::GamelistDecoration newDecoration = RecalboxConf::Instance().GetSystemGamelistDecoration(game->System());
+  mSystemDecorations[&game->System()] = newDecoration;
+  return newDecoration;
+}
 
 /* ===================================================
  *  List overlays
@@ -97,7 +202,7 @@ void TextGamelist::OverlayApply(const Transform4x4f& parentTrans, const Vector2f
   (void)parentTrans;
   (void)color;
 
-  int flagHeight = Math::roundi(getFont()->getHeight(1.f));
+  int flagHeight = Math::roundi(getFont()->Height());
 
   // Right part
   int w = Math::roundi(OverlayGetRightOffset(data, labelWidth));
@@ -285,7 +390,7 @@ void TextGamelist::OverlayApply(const Transform4x4f& parentTrans, const Vector2f
         int playerMin = playerMinMax & 0xFFFF;
         std::shared_ptr<TextureResource>& playersTexture = mPictogramCaches.GetPlayers(playerMin, playerMax, flagHeight);
         // Draw
-        int h = Math::roundi(getFont()->getHeight(1.f));
+        int h = Math::roundi(getFont()->Height());
         int y = (int)(position.y() + ((size.y() - (float) h) / 2.f));
         Renderer::DrawTexture(*playersTexture, 0, y, mFlagWidth, h, true, 0xFFFFFFFF);
         break;
@@ -302,7 +407,7 @@ void TextGamelist::OverlayApply(const Transform4x4f& parentTrans, const Vector2f
         {
           std::shared_ptr<TextureResource>& genreTexture = mPictogramCaches.GetGenre(genre, flagHeight);
           // Draw
-          int h = Math::roundi(getFont()->getHeight(1.f));
+          int h = Math::roundi(getFont()->Height());
           int y = (int) (position.y() + ((size.y() - (float) h) / 2.f));
           Renderer::DrawTexture(*genreTexture, 0, y, mFlagWidth, h, true, 0xFFFFFFFF);
         }
@@ -346,7 +451,7 @@ float TextGamelist::OverlayGetLeftOffset(TypedFileData const& data, int labelWid
       case FileSorts::Sorts::RatingAscending:
       case FileSorts::Sorts::RatingDescending:
       {
-        mHeaderStars.ResetSize((int)getFont()->getHeight(1.f));
+        mHeaderStars.ResetSize((int)getFont()->Height());
         return (float)mHeaderStars.Width() + (float)mFlagMargin;
       }
       case FileSorts::Sorts::PlayersAscending:
@@ -402,7 +507,7 @@ float TextGamelist::OverlayGetRightOffset(TypedFileData const& data, int labelWi
   if ((hasFlag(decoration, RecalboxConf::GamelistDecoration::SupportNumber) && data.mData->Metadata().HasSupportInformation()) ||
       hasFlag(decoration, RecalboxConf::GamelistDecoration::SupportType))
   {
-    int flagHeight = Math::roundi(getFont()->getHeight(1.f));
+    int flagHeight = Math::roundi(getFont()->Height());
     if (hasFlag(decoration, RecalboxConf::GamelistDecoration::SupportType))
     {
       if (data.mData->Metadata().SupportType() != SupportTypes::Unknown)

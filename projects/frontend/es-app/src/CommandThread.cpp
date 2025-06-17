@@ -31,9 +31,9 @@ void CommandThread::Run()
         String::List tokens = frame.Split('|');
         if (tokens.size() < 3) continue;
 
-        String command = tokens[0];
-        String systemName = tokens[1];
-        String gameName = tokens[2];
+        const String& command = tokens[0];
+        const String& systemName = tokens[1];
+        const String& gameName = tokens[2];
 
         // Check that the command is valid. Easy way as there is just 1 for now
         if (command != "START") { LOG(LogError) << "[Command] Wrong network command " << tokens[0]; continue; }
@@ -70,7 +70,7 @@ bool CommandThread::OpenUDP()
   while(IsRunning())
   {
     // Create an UDP socket
-    if ((mSocket = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP)) >= 0)
+    if (mSocket = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP); mSocket >= 0)
     {
       // zero out the structure
       sockaddr_in si_me = {};
