@@ -5,13 +5,16 @@
 #include "scraping/ScraperSeamless.h"
 #include "recalbox/RecalboxStorageWatcher.h"
 #include "guis/GuiScraperRun.h"
+#include "usernotifications/NotificationManager.h"
+#include "usernotifications/Notifications.h"
 #include <views/ViewController.h>
 
 DetailedGameListView::DetailedGameListView(WindowManager&window, SystemManager& systemManager, SystemData& system, const IGlobalVariableResolver& resolver, PictogramCaches& pictogramCache)
   : ISimpleGameListView(window, systemManager, system, resolver, pictogramCache)
   , mEmptyListItem(FileSorts::Sorts::FileNameAscending, _("YOUR LIST IS EMPTY. PRESS START TO CHANGE GAME FILTERS."), system)
   , mPopulatedFolder(nullptr)
-  , mList(window)
+  , mTextList(window, &system, *this, pictogramCache)
+  , mCurrentList(&mTextList)
   , mElapsedTimeOnGame(0)
   , mIsScraping(false)
   , mHeaderStars(window, 0.f)
@@ -45,10 +48,7 @@ DetailedGameListView::DetailedGameListView(WindowManager&window, SystemManager& 
   , mDescription(window)
   , mBusy(window)
   , mSettings(RecalboxConf::Instance())
-  , mFlagWidth(0)
-  , mFlagMargin(Renderer::Instance().Is480pOrLower() ? 1 : 2)
   , mSort(FileSorts::Sorts::FileNameAscending)
-  , mDecorations(mSettings.GetSystemGamelistDecoration(system))
   , mLastCursorItem(nullptr)
   , mLastCursorItemHasP2K(false)
 {
@@ -56,21 +56,21 @@ DetailedGameListView::DetailedGameListView(WindowManager&window, SystemManager& 
 
 void DetailedGameListView::Initialize()
 {
-  addChild(&mList);
+  addChild(&mTextList);
 
-  mList.setCursorChangedCallback([this](const CursorState& state)
+  /*mList.setCursorChangedCallback([this](const CursorState& state)
                                  {
                                    (void) state;
                                    updateInfoPanel();
-                                 });
-  mList.SetOverlayInterface(this);
+                                 });*/
+  //mList.SetOverlayInterface(this);
 
   const float padding = 0.01f;
 
-  mList.setDefaultZIndex(20);
-  mList.setPosition(mSize.x() * (0.50f + padding), mList.getPosition().y());
-  mList.setSize(mSize.x() * (0.50f - padding), mList.getSize().y());
-  mList.setAlignment(HorizontalAlignment::Left);
+  mTextList.setDefaultZIndex(20);
+  mTextList.setPosition(mSize.x() * (0.50f + padding), mTextList.getPosition().y());
+  mTextList.setSize(mSize.x() * (0.50f - padding), mTextList.getSize().y());
+  mTextList.setAlignment(HorizontalAlignment::Left);
 
   // folder components
   for (int i = sFoldersMaxGameImageCount; --i >= 0; )
@@ -91,7 +91,7 @@ void DetailedGameListView::Initialize()
 
   // image
   mImage.setOrigin(0.5f, 0.5f);
-  mImage.setPosition(mSize.x() * 0.25f, mList.getPosition().y() + (mSize.y() * 0.2125f));
+  mImage.setPosition(mSize.x() * 0.25f, mTextList.getPosition().y() + (mSize.y() * 0.2125f));
   mImage.setResize(mSize.x() * (0.50f - 2 * padding), mSize.y() * 0.4f);
   mImage.setKeepRatio(true);
   mImage.setDefaultZIndex(30);
@@ -110,7 +110,7 @@ void DetailedGameListView::Initialize()
 
   // video
   mVideo.setOrigin(0.5f, 0.5f);
-  mVideo.setPosition(mSize.x() * 0.25f, mList.getPosition().y() + (mSize.y() * 0.2125f));
+  mVideo.setPosition(mSize.x() * 0.25f, mTextList.getPosition().y() + (mSize.y() * 0.2125f));
   mVideo.setResize(mSize.x() * (0.50f - 2 * padding), mSize.y() * 0.4f);
   mVideo.setKeepRatio(true);
   mVideo.setDefaultZIndex(30);
@@ -161,22 +161,19 @@ void DetailedGameListView::Initialize()
 
   initMDLabels();
   initMDValues();
-  updateInfoPanel();
+  OnGameSelected(Gamelist(), nullptr, -1);
 }
 
 void DetailedGameListView::SwitchToTheme(const ThemeData& theme, bool refreshOnly, IThemeSwitchTick* interface)
 {
   ISimpleGameListView::SwitchToTheme(theme, refreshOnly, interface);
 
-  mList.DoApplyThemeElement(theme, getName(), "gamelist", ThemePropertyCategory::All);
+  mTextList.DoApplyThemeElement(theme, getName(), "gamelist", ThemePropertyCategory::All);
   // Set color 2/3 50% transparent of color 0/1
-  mList.setColorAt(GameHighlightColor, (mList.Color(GameColor) & 0xFFFFFF00) | ((mList.Color(GameColor) & 0xFF) >> 1));
-  mList.setColorAt(FolderHighlightColor, (mList.Color(FolderColor) & 0xFFFFFF00) | ((mList.Color(FolderColor) & 0xFF) >> 1));
-  mList.setColorAt(HeaderColor, /*(mList.Color(GameColor) & 0xFFFFFF00) |*/ 0x40);
+  mTextList.setColorAt(GameHighlightColor, (mTextList.Color(GameColor) & 0xFFFFFF00) | ((mTextList.Color(GameColor) & 0xFF) >> 1));
+  mTextList.setColorAt(FolderHighlightColor, (mTextList.Color(FolderColor) & 0xFFFFFF00) | ((mTextList.Color(FolderColor) & 0xFF) >> 1));
+  mTextList.setColorAt(HeaderColor, /*(mList.Color(GameColor) & 0xFFFFFF00) |*/ 0x40);
   sortChildren();
-
-  // Compute flag width
-  mFlagWidth = (int)((float)mList.getFont()->Height() * (71.f / 48.f));
 
   for (int i = 0; i < (int)Regions::RegionPack::sMaxRegions; i++)
     mRegions[i].DoApplyThemeElement(theme, getName(), String("md_region").Append(i + 1).c_str(),
@@ -378,7 +375,7 @@ void DetailedGameListView::initMDValues()
 
 void DetailedGameListView::DoUpdateGameInformation(bool update)
 {
-  FileData* file = (mList.size() == 0 || mList.isScrolling()) ? nullptr : mList.getSelected();
+  FileData* file = (!Gamelist().HasGame() || mTextList.isScrolling()) ? nullptr : Gamelist().GetSelectedGame();
 
   // Reset null game
   if (file == nullptr)
@@ -411,7 +408,7 @@ void DetailedGameListView::DoUpdateGameInformation(bool update)
          MoveToFadeOut(getGameComponents());
 
          if (file != mLastCursorItem)
-           SetHeaderInfo(file, getHeaderGames(file->Name()));
+           SetHeaderInfo(file, Gamelist().GetHeaderGames((HeaderData*)file));
        }
        else if (isFolder)
        {
@@ -446,25 +443,8 @@ void DetailedGameListView::DoUpdateGameInformation(bool update)
 
   // Update last procesed item
   mLastCursorItem = file;
-}
-
-FileData::List DetailedGameListView::getHeaderGames(const String& name)
-{
-  FileData::List children;
-  String lastHeader;
-  for (auto& fileData : mList.getObjectsArray())
-  {
-    if (fileData->IsHeader())
-    {
-      lastHeader = fileData->Name();
-      continue;
-    }
-
-    if (lastHeader == name)
-      children.Add(fileData);
-  }
-
-  return children;
+  // Reset seamless scraping timer
+  if (file != nullptr && file->IsGame()) mElapsedTimeOnGame = 0;
 }
 
 Array<ThemableComponent*> DetailedGameListView::getFolderComponents()
@@ -641,32 +621,32 @@ Array<ThemableComponent*> DetailedGameListView::getMDValues()
   return ret;
 }
 
-void DetailedGameListView::Update(int deltatime)
+void DetailedGameListView::Update(int elapsed)
 {
-  ISimpleGameListView::Update(deltatime);
+  ISimpleGameListView::Update(elapsed);
 
   mBusy.Enable(mIsScraping);
-  mBusy.Update(deltatime);
+  mBusy.Update(elapsed);
 
   // Process fade-in list
   for(Component* component : mFadeInList)
     if (component->getOpacity() != 255)
-      component->setOpacity(Math::clampi(component->getOpacity() + deltatime, 0, 255));
+      component->setOpacity(Math::clampi(component->getOpacity() + elapsed, 0, 255));
 
   // Process fade-out list
   for(Component* component : mFadeOutList)
     if (component->getOpacity() != 0)
-      component->setOpacity(Math::clampi(component->getOpacity() - deltatime, 0, 255));
+      component->setOpacity(Math::clampi(component->getOpacity() - elapsed, 0, 255));
 
   // Cancel video
-  if (mList.isScrolling())
+  if (Gamelist().IsScrolling()) // #TODO: check usefullness w/ instanciated video engine
     mVideo.setVideo(Path::Empty, false);
 
   if (!mSystem.IsScreenshots() && !GuiScraperRun::IsRunning())
   {
     // Need busy animation?
     ScraperSeamless& scraper = ScraperSeamless::Instance();
-    FileData* game = getCursor();
+    FileData* game = Gamelist().GetSelectedGame();
     mIsScraping = false;
     if (game != nullptr)
       if (game->IsGame())
@@ -675,7 +655,7 @@ void DetailedGameListView::Update(int deltatime)
         mIsScraping = (scraper.HowLong(game) > sMaxScrapingTimeBeforeBusyAnim);
         // Or start scraping?
         if (mElapsedTimeOnGame >= 0) // Valid timer?
-          if (mElapsedTimeOnGame += deltatime; mElapsedTimeOnGame > sMaxHoveringTimeBeforeScraping) // Enough time on game?
+          if (mElapsedTimeOnGame += elapsed; mElapsedTimeOnGame > sMaxHoveringTimeBeforeScraping) // Enough time on game?
           {
             // Shutdown timer for the current game
             mElapsedTimeOnGame = -1;
@@ -1050,7 +1030,7 @@ void DetailedGameListView::setRegions(FileData* file)
     for (int r = Regions::RegionPack::sMaxRegions; --r >= 0;)
       if (Regions::GameRegions region = file->Metadata().Region().Regions[r]; region != Regions::GameRegions::Unknown)
       {
-        int flagHeight = mList.getFont()->Height();
+        int flagHeight = Gamelist().GetTextHeight();
         std::shared_ptr<TextureResource>& flagTexture = mPictogramCaches.GetFlag(region, flagHeight);
         mRegions[r].setImage(flagTexture);
       }
@@ -1063,7 +1043,7 @@ void DetailedGameListView::setRegions(FileData* file)
 void DetailedGameListView::ScrapingStageCompleted(FileData* game, Stage stage, MetadataType changes)
 {
   // Got result, from the seamless scraper, update game data!
-  if (game == getCursor())
+  if (game == Gamelist().GetSelectedGame())
     switch(stage)
     {
       case Stage::Text:
@@ -1071,7 +1051,7 @@ void DetailedGameListView::ScrapingStageCompleted(FileData* game, Stage stage, M
         DoUpdateGameInformation(false);
         // Game name
         if ((changes & MetadataType::Name) != 0)
-          mList.changeTextAt(mList.getCursorIndex(), GetDisplayName(*game));
+          Gamelist().RenameAt(Gamelist().GetSelectedGameIndex(), GetDisplayName(*game));
         break;
       }
       case Stage::Images:
@@ -1093,23 +1073,9 @@ void DetailedGameListView::ScrapingStageCompleted(FileData* game, Stage stage, M
   else
     if (stage == Stage::Text)
       if ((changes & MetadataType::Name) != 0)
-        for(int i = mList.Count(); -- i>= 0; )
-          if (mList.getObjectAt(i) == game)
-            mList.changeTextAt(i, GetDisplayName(*game));
+        Gamelist().Rename(game, GetDisplayName(*game));
 
   { LOG(LogDebug) << "[Scraper] Scraper stage: " << (int)stage; }
-}
-
-// Called when a game is selected in the list whatever how
-void DetailedGameListView::OnGameSelected()
-{
-  // Reset seamless scraping timer
-  FileData* game = getCursor();
-  if (game != nullptr && game->IsGame()) mElapsedTimeOnGame = 0;
-
-  // Update current game information
-  DoUpdateGameInformation(false);
-  ThemeManager::ChangeThemeContext(getName(), mThemeExtras.Extras(), &mSystem, getCursor());
 }
 
 String DetailedGameListView::getItemIcon(const FileData& item)
@@ -1142,7 +1108,7 @@ String DetailedGameListView::GetDisplayName(FileData& game)
 void DetailedGameListView::populateList(const FolderData& folder)
 {
   mPopulatedFolder = &folder;
-  mList.clear();
+  Gamelist().ClearGames();
   mHeaderText.setText(mSystem.FullName());
 
   // Default filter
@@ -1159,11 +1125,11 @@ void DetailedGameListView::populateList(const FolderData& folder)
   // Check emptyness
   if (items.Empty())
   {
-    // if the folder stack is not empty, move up
-    if (!mCursorStack.empty())
+    if (!Gamelist().IsInRootFolder())
     {
-      mCursorStack.pop();
-      populateList(*mCursorStack.top());
+      FolderData* current = Gamelist().GetCurrentFolder();
+      populateList(*Gamelist().ExitFolder());
+      Gamelist().SetSelectedGame(current);
       return;
     }
     // Otherwise, insert en emergency empty item
@@ -1198,13 +1164,8 @@ void DetailedGameListView::populateList(const FolderData& folder)
   bool onlyTate = RecalboxConf::Instance().GetShowOnlyTateGames();
   bool onlyYoko = RecalboxConf::Instance().GetShowOnlyYokoGames();
 
-  // Precalculate header alignment
-  HorizontalAlignment headerAlignment = mList.Alignment() == HorizontalAlignment::Left
-                                      ? HorizontalAlignment::Right : HorizontalAlignment::Left;
-  bool leftIcon = headerAlignment == HorizontalAlignment::Left;
-
   // Add to list
-  mList.clear(items.Count());
+  Gamelist().ClearGames(items.Count());
   FileData* previous = nullptr;
   HeaderData* lastHeader = nullptr;
 
@@ -1246,93 +1207,15 @@ void DetailedGameListView::populateList(const FolderData& folder)
     if (item->IsGame())
       if (HeaderData* header = NeedHeader(previous, item, hasTopFavorites); header != nullptr)
       {
-        mList.add(header->Name(leftIcon), header, GameColor, HeaderColor, headerAlignment);
+        Gamelist().AddHeader(header, GameColor, HeaderColor);
         lastHeader = header;
       }
     // Store
     if (lastHeader == nullptr || !lastHeader->IsFolded())
-      mList.add(GetDisplayName(*item), item, colorIndexOffset + (item->IsFolder() ? FolderColor : GameColor), false);
+      Gamelist().AddGames(item, GetDisplayName(*item), GameType::Normal, colorIndexOffset + (item->IsFolder() ? FolderColor : GameColor));
     if (item->IsGame())
       previous = item;
   }
-}
-
-void DetailedGameListView::setCursorIndex(int index)
-{
-  if (index >= mList.size()) index = mList.size() - 1;
-  if (index < 0) index = 0;
-
-  mList.setCursorIndex(index);
-}
-void DetailedGameListView::setCursorStack(FileData* cursor)
-{
-  std::stack<FolderData*> reverseCursorStack;
-
-  Path systemTopFolderPath = cursor->TopAncestor().RomPath();
-  FolderData* parent = cursor->Parent();
-
-  if (systemTopFolderPath == parent->RomPath())
-    return;
-
-  while(systemTopFolderPath != parent->RomPath())
-  {
-    reverseCursorStack.push(parent);
-    parent = parent->Parent();
-  }
-
-  while(!reverseCursorStack.empty())
-  {
-    mCursorStack.push(reverseCursorStack.top());
-    reverseCursorStack.pop();
-  }
-  FolderData& tmp = !mCursorStack.empty() ? *mCursorStack.top() : mSystem.MasterRoot();
-  populateList(tmp);
-}
-
-void DetailedGameListView::setCursor(FileData* cursor)
-{
-  if(!mList.setCursor(cursor, 0))
-  {
-    populateList(mSystem.MasterRoot());
-    mList.setCursor(cursor);
-
-    // update our cursor stack in case our cursor just got set to some folder we weren't in before
-    if(mCursorStack.empty() || mCursorStack.top() != cursor->Parent())
-    {
-      std::stack<FolderData*> tmp;
-      FolderData* ptr = cursor->Parent();
-      while((ptr != nullptr) && !ptr->IsRoot())
-      {
-        tmp.push(ptr);
-        ptr = ptr->Parent();
-      }
-
-      // flip the stack and put it in mCursorStack
-      mCursorStack = std::stack<FolderData*>();
-      while(!tmp.empty())
-      {
-        mCursorStack.push(tmp.top());
-        tmp.pop();
-      }
-    }
-  }
-}
-
-void DetailedGameListView::removeEntry(FileData* fileData)
-{
-  FileData::TopLevelFilter filter = FileData::BuildTopLevelFilter();
-  if (!mCursorStack.empty() && !fileData->Parent()->HasVisibleGame(filter))
-  {
-    // remove current folder from stack
-    mCursorStack.pop();
-
-    FolderData& cursor = !mCursorStack.empty() ? *mCursorStack.top() : mSystem.MasterRoot();
-    populateList(cursor);
-  }
-
-  int cursorIndex = getCursorIndex();
-  refreshList();
-  if(cursorIndex > 0) setCursorIndex(cursorIndex - 1);
 }
 
 Regions::List DetailedGameListView::AvailableRegionsInGames()
@@ -1340,9 +1223,9 @@ Regions::List DetailedGameListView::AvailableRegionsInGames()
   bool regionIndexes[256];
   memset(regionIndexes, 0, sizeof(regionIndexes));
   // Run through all games
-  for(int i = mList.size(); --i >= 0; )
+  for(int i = Gamelist().GetGameCount(); --i >= 0; )
   {
-    const FileData& fd = *mList.getObjectAt(i);
+    const FileData& fd = *Gamelist().GetGameAt(i);
     unsigned int fourRegions = fd.Metadata().Region().Pack;
     // Set the 4 indexes corresponding to all 4 regions (Unknown regions will all point to index 0)
     regionIndexes[(fourRegions >>  0) & 0xFF] = true;
@@ -1390,15 +1273,14 @@ void DetailedGameListView::RefreshItem(FileData* game)
 {
   if (game == nullptr || !game->IsGame()) { LOG(LogError) << "[DetailedGameListView] Trying to refresh null or empty item"; return; }
 
-  int index = mList.Lookup(game);
-  if (index < 0) { LOG(LogError) << "[DetailedGameListView] Trying to refresh a not found item"; return; }
-  mList.changeTextAt(index, GetDisplayName(*game));
-  if (mList.getCursorIndex() == index) DoUpdateGameInformation(true);
+  if (!Gamelist().Rename(game, GetDisplayName(*game)))
+  { LOG(LogError) << "[DetailedGameListView] Trying to refresh a not found item"; return; }
+  if (Gamelist().GetSelectedGame() == game) DoUpdateGameInformation(true);
 }
 
 void DetailedGameListView::UpdateSlowData(const SlowDataInformation& info)
 {
-  if (info.mItem == getCursor())
+  if (info.mItem == Gamelist().GetSelectedGame())
   {
     // Game? update p2k status
     if (info.mItem->IsGame())
@@ -1660,19 +1542,19 @@ bool DetailedGameListView::ProcessInput(const InputCompactEvent& event)
   {
     if (event.ValidReleased())
     {
-      if (FileData* item = getCursor(); item->IsHeader())
+      if (FileData* item = Gamelist().GetSelectedGame(); item->IsHeader())
       {
         ((HeaderData*)item)->ToogleFolded();
         populateList(*mPopulatedFolder);
-        setCursor(item);
+        Gamelist().SetSelectedGame(item);
         return true;
       }
     }
 
     if (event.AnyHotkeyCombination())
     {
-      if (event.HotkeyL1Released()) { MoveToHeader(false); return true; }
-      if (event.HotkeyR1Released()) { MoveToHeader(true); return true; }
+      if (event.HotkeyL1Released()) { Gamelist().MoveToPreviousHeader(); return true; }
+      if (event.HotkeyR1Released()) { Gamelist().MoveToNextHeader(); return true; }
     }
   }
   // Change sort anywhere
@@ -1770,26 +1652,6 @@ void DetailedGameListView::Unfold()
 }
 */
 
-void DetailedGameListView::MoveToHeader(bool next)
-{
-  int direction = next ? 1 : -1;
-  int baseIndex = mList.getCursorIndex();
-  int index = baseIndex + direction;
-  if (index < 0) index = mList.Count() - 1;
-  if (index >= mList.Count()) index = 0;
-  while(index != baseIndex)
-  {
-    if (mList.getObjectAt(index)->IsHeader())
-    {
-      setCursorIndex(index);
-      break;
-    }
-    index += direction;
-    if (index < 0) index = mList.Count() - 1;
-    if (index >= mList.Count()) index = 0;
-  }
-}
-
 void DetailedGameListView::ChangeSort(bool next)
 {
   FileSorts::SortSets set = mSystem.IsVirtual() ? FileSorts::SortSets::MultiSystem :
@@ -1809,9 +1671,9 @@ void DetailedGameListView::ChangeSort(bool next)
   RecalboxConf::Instance().SetSystemSort(mSystem, mSort).Save();
 
   // Refresh
-  FileData* item = getCursor();
+  FileData* item = Gamelist().GetSelectedGame();
   populateList(*mPopulatedFolder);
-  setCursor(item);
+  Gamelist().SetSelectedGame(item);
 
   // Notify
   String message = (_F(_("Game are now sorted\nby {0}")) / FileSorts::Instance().Name(mSort))();
@@ -1841,9 +1703,9 @@ void DetailedGameListView::ReturnedFromGame(FileData* game)
     case FileSorts::Sorts::LastPlayedDescending:
     {
       // Refresh to reflect time played/last played
-      FileData* item = getCursor();
+      FileData* item = Gamelist().GetSelectedGame();
       populateList(*mPopulatedFolder);
-      setCursor(item);
+      Gamelist().SetSelectedGame(item);
       break;
     }
     case FileSorts::Sorts::FileNameAscending:
@@ -1871,6 +1733,6 @@ void DetailedGameListView::ReturnedFromGame(FileData* game)
 void DetailedGameListView::RemoveGame(FileData& game)
 {
   // If the list contains the given game, remove it and request list refresh
-  if (mList.remove(&game))
+  if (Gamelist().RemoveGame(&game))
     ListRefreshRequired();
 }

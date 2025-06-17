@@ -182,7 +182,7 @@ MainRunner::ExitState MainRunner::Run()
       // Bios (must be created before the webmanager starts)
       BiosManager biosManager;
       biosManager.LoadFromFile();
-      biosManager.Scan(nullptr);
+      biosManager.Scan(this, false);
 
       // Start webserver
       { LOG(LogDebug) << "[MainRunner] Launching Webserver"; }

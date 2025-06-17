@@ -3,7 +3,6 @@
 //
 #pragma once
 
-#include "utils/gl/Colors.h"
 #include "GameType.h"
 #include "views/container/HeaderData.h"
 
@@ -22,6 +21,26 @@ class IGamelistContainer
      * @return This
      */
     virtual IGamelistContainer& ClearGames() = 0;
+
+    /*!
+     * @brief Clear the whole list and reserve memory for 'reserved' elements
+     * @param reserved reserved memory
+     * @return This
+     */
+    virtual IGamelistContainer& ClearGames(int reserved) = 0;
+
+    /*!
+     * @brief Get all items in the list, in the list order.
+     * @return Array of item
+     */
+    virtual FileData::List GetGameArray() = 0;
+
+    /*!
+     * @brief Get games under the given header
+     * @param header Header from which to get games
+     * @return Gamelist
+     */
+    virtual FileData::List GetHeaderGames(HeaderData* header) = 0;
 
     /*!
      * @brief Add a new game
@@ -70,7 +89,31 @@ class IGamelistContainer
      * @param colorIndex Color index
      * @return
      */
-    virtual IGamelistContainer& AddHeader(HeaderData* header, int colorIndex) = 0;
+    virtual IGamelistContainer& AddHeader(HeaderData* header, int frontColorIndex, int backColorIndex) = 0;
+
+    /*!
+     * @brief Remove item linked to the given game
+     * @param game Game to lookup and remove
+     * @return True if the item has been successfully removed, false otherwise
+     */
+    virtual bool RemoveGame(FileData* game) = 0;
+
+    /*
+     * State management
+     */
+
+    /*!
+     * @brief Check if the list is actually scrolling or moving fast
+     * @return True if the list is scrolling, false otherwise
+     */
+    virtual bool IsScrolling() = 0;
+
+    /*!
+     * @brief Process input
+     * @param event Event to process
+     * @return True if the implementation actually processed the event, false otherwise
+     */
+    virtual bool ProcessListInput(const InputCompactEvent& event) = 0;
 
     /*
      * Appearance management
@@ -84,9 +127,47 @@ class IGamelistContainer
      */
     virtual IGamelistContainer& SetColor(int index, Colors::ColorARGB color) = 0;
 
+    /*!
+     * @brief Gat text (used to draw name) height in pixels
+     * @return Text height
+     */
+    virtual int GetTextHeight() = 0;
+
+    /*!
+     * @brief Called when the list shows up on screen
+     */
+    virtual void OnShow() = 0;
+
+    /*!
+     * @brief Called when the list is no longer shown on screen
+     */
+    virtual void OnHide() = 0;
+
+    /*!
+     * @brief Try to rename list item linked to the given game
+     * @param game Game to lookup
+     * @param newName New item name
+     * @return True if the game has been found and the item is successfully renamed, false otherwise
+     */
+    virtual bool Rename(FileData* game, const String& newName) = 0;
+
+    /*!
+     * @brief Try to rename list item at the given index
+     * @param index Item index
+     * @param newName New item name
+     * @return True if the index is in range and the item is successfully renamed, false otherwise
+     */
+    virtual bool RenameAt(int index, const String& newName) = 0;
+
     /*
      * Game management
      */
+
+    /*!
+     * @brief Check if the list has at least one game/folder
+     * @return True if the list contains at least one game or folder
+     */
+    virtual bool HasGame() = 0;
 
     /*!
      * @brief Get game count
@@ -99,6 +180,13 @@ class IGamelistContainer
      * @return Selected game. If the list is empty, the implementation must return a reference to an empty item
      */
     virtual FileData* GetSelectedGame() = 0;
+
+    /*!
+     * @brief Get gam at the given position
+     * @param index
+     * @return Game structure. If the list is empty, the implementation must return a reference to an empty item
+     */
+    virtual FileData* GetGameAt(int index) = 0;
 
     /*!
      * @brief Try to select the given game in the list.
@@ -125,6 +213,25 @@ class IGamelistContainer
      * @return Index of the given game, or -1 if not found
      */
     virtual int LookupGameIndex(const FileData* game) = 0;
+
+    /*!
+     * @brief Try to move to the next header if there is one
+     * @return True if the move is successful, false otherwise (no header after current position)
+     */
+    virtual bool MoveToNextHeader() = 0;
+
+    /*!
+     * @brief Try to move to the previous header if there is one
+     * @return True if the move is successful, false otherwise (no header before current position)
+     */
+    virtual bool MoveToPreviousHeader() = 0;
+
+    /*!
+     * @brief Move thecurrent selection according to the given step, either positive or negative
+     * @param step Step to move forward or backward
+     * @return This
+     */
+    virtual IGamelistContainer& MoveRelative(int step) = 0;
 
     /*
      * Folder stack management
@@ -154,4 +261,24 @@ class IGamelistContainer
      * @return Current folder
      */
     virtual FolderData* GetCurrentFolder() = 0;
+
+    /*!
+     * @brief Enter the given folder. If the folder exists in the current list, it is added to the stack
+     * If it doesn't exists on the current list, the stack is rebuit from the top folder down to the give folder
+     * @param folder Folder to enter
+     * @return This
+     */
+    virtual IGamelistContainer& EnterFolder(FolderData* folder) = 0;
+
+    /*!
+     * @brief Exit current folder, pop it from the stack, and return the new folder
+     * @return New current folder
+     */
+    virtual FolderData* ExitFolder() = 0;
+
+    /*!
+     * @brief Chekc iof we are in the root folder or not
+     * @return True if we are in the root folder, fals eotherwise
+     */
+    virtual bool IsInRootFolder() = 0;
 };

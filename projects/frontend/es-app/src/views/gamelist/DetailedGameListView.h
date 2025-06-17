@@ -4,19 +4,17 @@
 #include "components/RatingComponent.h"
 #include "components/DateTimeComponent.h"
 #include "components/VideoComponent.h"
-#include "components/BusyComponent.h"
 #include "components/VerticalScrollableContainer.h"
 #include "components/TextScrollComponent.h"
+#include "views/container/TextGamelist.h"
 #include <views/container/HeaderData.h>
 #include <components/TextListComponent.h>
 #include <games/EmptyData.h>
 #include <scraping/scrapers/IScraperEngineStage.h>
 
 class DetailedGameListView : public ISimpleGameListView
-                           , public ITextListComponentOverlay<FileData*>
                            , private IScraperEngineStage
                            , private IVideoComponentAction
-                           , private RecalboxConf::ISystemGamelistDecorationNotification
                            , private RecalboxConf::ISystemSortNotification
                            , private RecalboxConf::ISystemRegionFilterNotification
                            , private RecalboxConf::ISystemFlatFoldersNotification
@@ -50,26 +48,23 @@ class DetailedGameListView : public ISimpleGameListView
 
     void DoUpdateGameInformation(bool update) final;
 
-    [[nodiscard]] int Count() const override { return mList.Count(); };
-    [[nodiscard]] bool IsEmpty() const override { return mList.IsEmpty(); };
-
     void populateList(const FolderData& folder) override;
 
     void refreshList() override
     {
       // Get data & indexes
-      FileData* currentItem = getCursor();
-      int index = getCursorIndex();
+      FileData* currentItem = Gamelist().GetSelectedGame();
+      int index = Gamelist().GetSelectedGameIndex();
       // Refresh list
       populateList(*mPopulatedFolder);
       // Try to set the old data. If it does not exist anymore, ajust index
-      if (!mList.setCursor(currentItem))
-        setCursorIndex(index);
+      if (!Gamelist().SetSelectedGame(currentItem))
+        Gamelist().SetSelectedGameIndex(index);
       // Ack list refresh
       ListRefreshed();
     }
 
-    FileData::List GetHighLevelFileList() override { return mList.getObjectsArray(); }
+    FileData::List GetHighLevelFileList() override { return Gamelist().GetGameArray(); }
 
     /*!
      * @brief Get available regions from the current game list
@@ -97,12 +92,15 @@ class DetailedGameListView : public ISimpleGameListView
     const FolderData *mPopulatedFolder;
 
     //! Game list
-    TextListComponent<FileData*> mList;
+    TextGamelist mTextList;
+    //! Gamelist interface
+    IGamelistContainer* mCurrentList;
+
+    //! Gamelist
+    [[nodiscard]] IGamelistContainer& Gamelist() final { return *mCurrentList; }
 
     void launch(FileData* game) override;
     void clean() override { mVideo.setVideo(Path::Empty, false); }
-
-    void StopListScrolling() override { mList.stopScrolling(); };
 
     /*!
      * @brief Get display name of the given game
@@ -124,28 +122,6 @@ class DetailedGameListView : public ISimpleGameListView
      */
     virtual String GetDescription(FileData& game) { return game.Metadata().Description(); }
 
-    FileData* getCursor() override { return mList.getSelected(); }
-    int getCursorIndex() override { return mList.getCursorIndex(); }
-    int getCursorIndexMax() override {	return mList.size() - 1; }
-    FileData* getDataAt(int i) override
-    {
-      if (i >= 0 && i < getCursorIndexMax()) return mList.getObjectAt(i);
-      return mList.getObjectAt(0);
-    }
-
-    /*const String& getCursorText() override { return mList.getSelectedName(); }
-    const String& getCursorTextAt(int i) override
-    {
-      if (i >= 0 && i < getCursorIndexMax()) return mList.getNameAt(i);
-      static const String __nulltext;
-      return __nulltext;
-    }*/
-
-    void setCursorStack(FileData* file) override;
-    void setCursor(FileData* file) override;
-    void setCursorIndex(int index) override;
-    void removeEntry(FileData* fileData) override;
-
     /*!
      * @brief Remove the current game if it's currently shown, then refresh the list
      * @param game Game to remove
@@ -166,6 +142,11 @@ class DetailedGameListView : public ISimpleGameListView
      * @return true if the event has been processed, false otherwise
      */
     bool ProcessInput(const InputCompactEvent& event) override;
+
+    /*!
+     * @brief Called when the list goes out of screen or is no longer visible
+     */
+    void onHide() override { Gamelist().OnHide(); }
 
   private:
     //! Hovering time in ms before starting a seamless scrape
@@ -227,16 +208,8 @@ class DetailedGameListView : public ISimpleGameListView
     //! HeaderData map
     HashMap<String, HeaderData*> mHeaderMap;
 
-    //! Flag width not included any margin
-    int mFlagWidth;
-    //! Flag margin
-    int mFlagMargin;
-
     //! Current sort
     FileSorts::Sorts mSort;
-
-    //! Current gamelist decorations
-    RecalboxConf::GamelistDecoration mDecorations;
 
     //! Last processed cursor item
     FileData* mLastCursorItem;
@@ -344,7 +317,6 @@ class DetailedGameListView : public ISimpleGameListView
     }
 
     FileData* getEmptyListItem() override { return &mEmptyListItem; }
-    FileData::List getHeaderGames(const String& name);
 
     Array<ThemableComponent*> getFolderComponents();
     Array<ThemableComponent*> getGameComponents(bool includeMainComponents = true);
@@ -358,9 +330,6 @@ class DetailedGameListView : public ISimpleGameListView
      * @param system System to check against this
      */
     void RefreshRequiredIfSelf(const SystemData& system) { if (&mSystem == &system) ListRefreshRequired(); }
-
-    //! Get a color or half the color
-    static Colors::ColorARGB HalfColor(Colors::ColorARGB c, bool half) { return half ? ((c & 0xFFFFFF00) | ((c >> 1) & 0x7F)) : c; }
 
     /*!
      * @brief Build component list linked by the video component
@@ -410,11 +379,6 @@ class DetailedGameListView : public ISimpleGameListView
     void SetImageFading(FileData* game, bool videoStillRunning);
 
     /*!
-     * @brief Called when a game is selected
-     */
-    void OnGameSelected() final;
-
-    /*!
      * @brief Check if a header is required between previous and next item
      * @param previous Previous filedata
      * @param next Next fildata
@@ -447,12 +411,6 @@ class DetailedGameListView : public ISimpleGameListView
     HeaderData* GetHeader(FileSorts::Sorts sort, const String& name, float data);
 
     /*!
-     * @brief Move to next/previous header
-     * @param next True to move to next header, false for previous
-     */
-    void MoveToHeader(bool next);
-
-    /*!
      * @brief Move to next/previous sort
      * @param next True to move to next sort, false for previous
      */
@@ -463,46 +421,6 @@ class DetailedGameListView : public ISimpleGameListView
      * @return Region list (may be empty)
      */
     static Regions::List AvailableRegionsInGames(FileData::List& list);
-
-    /*
-    //! Fold all headers
-    void FoldAll();
-
-    //! Unfold all header
-    void UnfoldAll();
-
-    //! Fold the current header or the current game's header
-    void Fold();
-
-    //! Unfold the current header
-    void Unfold();
-    */
-
-    /*
-     * ITextListComponentOverlay<FileData*> implementation
-     */
-
-    /*!
-     * @brief Apply (draw) an overlay in the given item rectangle and adjust rectangle position/size
-     * so that the text won't draw over the overlay if required
-     * @param parentTrans Parent transform matrice
-     * @param position Top/Left of the item rectangle
-     * @param size  Width/Height of the item rectangle
-     * @param data Linked data
-     */
-    void OverlayApply(const Transform4x4f& parentTrans, const Vector2f& position, const Vector2f& size, int labelWidth, FileData* const& data, unsigned int& color) override;
-
-    /*!
-     * @brief Get the left offset (margin to the text) if any
-     * @return left offset
-     */
-    float OverlayGetLeftOffset(FileData* const& data, int labelWidth) override;
-
-    /*!
-     * @brief Get the right offset (margin from text to right limit) if any
-     * @return right offset
-     */
-    float OverlayGetRightOffset(FileData* const& data, int labelWidth) override;
 
     /*
      * IScrapeEngineStage implementation
@@ -543,12 +461,6 @@ class DetailedGameListView : public ISimpleGameListView
      * @param game Game ran
      */
     void ReturnedFromGame(FileData* game) override;
-
-    /*
-     * RecalboxConf::ISystemGamelistDecorationNotification implementation
-     */
-
-    void ConfigurationSystemGamelistDecorationChanged(const SystemData& system, const RecalboxConf::GamelistDecoration& value) final { if (&system == &mSystem) mDecorations = value; }
 
     /*
      * RecalboxConf::ISystemSortNotification implementation
