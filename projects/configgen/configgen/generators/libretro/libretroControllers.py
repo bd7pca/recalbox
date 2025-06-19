@@ -177,7 +177,7 @@ class LibretroControllers:
         InputItem.ItemSelect: 'select'
     }
 
-    def __init__(self, system: Emulator, recalboxOptions: keyValueSettings, retroarchConfig: keyValueSettings, coreSettings: keyValueSettings, remap: keyValueSettings, controllers: ControllerPerPlayer, nodefaultkeymap: bool, rom: str):
+    def __init__(self, system: Emulator, recalboxOptions: keyValueSettings, retroarchConfig: keyValueSettings, coreSettings: keyValueSettings, remap: keyValueSettings, controllers: ControllerPerPlayer, nodefaultkeymap: bool):
         self.system: Emulator = system
         self.recalboxOptions: keyValueSettings = recalboxOptions
         self.settings: keyValueSettings = retroarchConfig
@@ -224,6 +224,11 @@ class LibretroControllers:
             'fuse': 259,
         }
     }
+
+    SPINNER_WITH_FIVE_BTN = [
+        "TAITO_USB_Paddle___Trackball_Controller",
+        "Arduino_Leonardo"
+    ]
 
     # Fill controllers configuration
     def fillControllersConfiguration(self) -> (keyValueSettings, keyValueSettings):
@@ -276,8 +281,8 @@ class LibretroControllers:
         self.settings.removeOptionStartingWith("input_player")
         self.settings.removeOption("input_enable_hotkey_mbtn")
         self.settings.removeOption("input_exit_emulator_mbtn")
-        for specialkey in self.retroarchspecials.values():
-            self.settings.removeOptionStartingWith("input_" + specialkey)
+    for specialkey in self.retroarchspecials.values():
+        self.settings.removeOptionStartingWith("input_" + specialkey)
 
     # Write the hotkey for player 1
     def setHotKey(self):
@@ -447,7 +452,7 @@ class LibretroControllers:
                 remapConfig.setInt("input_libretro_device_p{}".format(playerIndex), 514)
                 context = pyudev.Context()
                 mouse = pyudev.Devices.from_name(context, 'input', mouse_controllers[(playerIndex - 1)])
-                if mouse.get("ID_MODEL") == "TAITO_USB_Paddle___Trackball_Controller":
+                if mouse.get("ID_MODEL") in self.SPINNER_WITH_FIVE_BTN:
                     settings.setString("input_player{}_start_mbtn".format(playerIndex), '"5"')
                     settings.setString("input_player{}_select_mbtn".format(playerIndex), '"4"')
                     settings.setString("input_enable_hotkey_mbtn".format(playerIndex), '"3"')
