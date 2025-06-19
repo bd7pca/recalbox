@@ -267,8 +267,8 @@ class LibretroControllers:
         self.settings.removeOptionStartingWith("input_player")
         self.settings.removeOption("input_enable_hotkey_mbtn")
         self.settings.removeOption("input_exit_emulator_mbtn")
-    for specialkey in self.retroarchspecials.values():
-        self.settings.removeOptionStartingWith("input_" + specialkey)
+        for specialkey in self.retroarchspecials.values():
+            self.settings.removeOptionStartingWith("input_" + specialkey)
 
     # Write the hotkey for player 1
     def setHotKey(self):
