@@ -4,14 +4,25 @@ This file will be processed and will be distributed with Recalbox Releases.
 The text, located between the first `## Version XXX` and the second one, will appear
 as release notes for end user on a Recalbox upgrade.
 
+## version 10-Patron-2-alpha-2
+
+- Correction des soucis de positionnement texte dans certaines Popups
+- Ajout des variables contextuelles dans les themes
+- Ajout du système NDS sur Pi5 avec Libretro-MelonDS
+- Ajout support des  spinner (rotary encoder)
+- Activation du spinner dans fbneo pour les souris
+- Ajout du core GeargraFX (PC Engine / TurboGrafx-16 / SuperGrafx)
+- Fix des logos Amiga et Laserdisc
+- Ajout de nouvelle option dans ES pour Dolphin / XEmu (options avancées des systèmes concernés)
+
 ## Version 10
+
 ### Hardware
 - Add RPi5 2GB support
 - Add 64Pi Case support
 - Add RPi500 support
 - Add Argon 40 ArgonOne v3 for RPi5 support
 - Add RGB DUAL 2 Support
-- Add Taito Trackball and Spinner Support
 
 ### News
 - New menus design, better, faster, stronger !
@@ -28,8 +39,9 @@ as release notes for end user on a Recalbox upgrade.
 - Add Tamagotchi (tamalibretro core)
 - Add NetPlay support for cores libretro-gpsp and libretro-dosbox-pure
 - Add original xbox emulator (xemu)
-- Add new search by aliases or licences
-- Add new One Game One Rom filter
+- Add new aliases and licences
+- Add new search aliases or licences
+- Add new sort groupy by alias
 - Add new Atari core, HatariB set as new default emulator for Atari ST(E)/Mega ST(E)/TT/Falcon
 - Add AppleWin libretro core in Apple II system
 - Add libretro dolphin
@@ -55,11 +67,6 @@ as release notes for end user on a Recalbox upgrade.
 ### Improvements
 - New original system logos in the Frontend !
 - Add gamelist decoration on the right side: regions flags, genre, players, support number & sypport types
-- Add script for support of Retroflag GPI Case 2 (at boot only) 
-  - unset in-case pad when HDMI is connected
-  - audio switching between in-case and HDMI
-  - Switch to recalbox-next theme when docked
-- Add gamelist decoration on the right side: regions flags, genre & players
 - Add sort by playing time & sort by regions
 - Remove overscan option in frontend
 - Add automatic multitap support on snes
@@ -83,7 +90,7 @@ as release notes for end user on a Recalbox upgrade.
 - Simplified/improved Virtual Keyboard ergonomy & search window
 - Move retroarch hotkey to F12 & qui key to Escape (use F12+Escape to quit)
 - Libretro-mame
-- Add new core : libretro-mame0277
+- Add new core : libretro-mame0274
   - Support Hiscore
   - Access to service mode for rgb jamma
 - Improve bluetooth, automatic reconnection of sound and game controllers on reboot
@@ -111,7 +118,6 @@ as release notes for end user on a Recalbox upgrade.
 - Fix bios scanner slowing down startup when running on large files
 - Fix enable RetroAchievements for new systems
 - Fix moonlight embedded script
-- Fix user overlays prevents games from working on 4/3 screen (for handled cases with dock)
 
 ### Bumps
 - Bump retroarch to 1.19.1
