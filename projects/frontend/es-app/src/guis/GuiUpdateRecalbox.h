@@ -13,6 +13,8 @@
 #include <utils/os/system/Thread.h>
 #include <utils/sync/SyncMessageSender.h>
 #include "utils/network/HttpUnxzUntar.h"
+#include "components/MarkdownText.h"
+#include "components/TextScrollComponent.h"
 
 #define PRE_UPGRADE_SCRIPT "/boot/update/pre-upgrade.sh"
 
@@ -88,7 +90,7 @@ class GuiUpdateRecalbox: public Gui
     ComponentGrid mGrid;
 
     std::shared_ptr<TextComponent> mTitle;
-    std::shared_ptr<TextComponent> mText;
+    std::shared_ptr<MarkdownText> mText;
     std::shared_ptr<ProgressBarComponent> mBar;
-    std::shared_ptr<TextComponent> mEta;
+    std::shared_ptr<TextScrollComponent> mEta;
 };

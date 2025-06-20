@@ -65,7 +65,7 @@ NewFont& FontManager::FromTemplate(const Path& fontFile, FontTemplate font, floa
   FontProperties properties(fontFile, 0.035f);
   switch(font)
   {
-    case FontTemplate::Tiny:       properties = FontProperties(fontFile, 0.025f); break;
+    case FontTemplate::Tiny:       properties = FontProperties(fontFile, 0.030f); break;
     case FontTemplate::Small:      break;
     case FontTemplate::Medium:     properties = FontProperties(fontFile, 0.045f); break;
     case FontTemplate::Large:      properties = FontProperties(fontFile, 0.065f); break;

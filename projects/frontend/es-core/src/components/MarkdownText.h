@@ -39,6 +39,27 @@ class MarkdownText : public ThemableComponent
       GetAllFontsFrom(font->GetPath(), font->GetPath());
     }
 
+    /*!
+     * @brief Constructor
+     * @param text Text
+     * @param font Font template
+     * @param color Color template
+     * @param alignment Alignment
+     */
+    MarkdownText(WindowManager& window, const String& text, NewFont& font, Colors::ColorARGB color, ::Alignment alignment)
+      : ThemableComponent(window)
+      , mText(text)
+      , mColor(color)
+      , mBackgroundColor(0)
+      , mTextWidth(0)
+      , mTextHeight(0)
+      , mInterlineRatio(0.1f)
+      , mPadding(2.f)
+      , mAlignment(alignment)
+    {
+      GetAllFontsFrom(font.GetPath(), font.GetPath());
+    }
+
     /*
      * Accessors
      */
