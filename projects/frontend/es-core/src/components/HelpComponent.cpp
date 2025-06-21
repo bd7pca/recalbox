@@ -121,7 +121,7 @@ void HelpComponent::Refresh(const Help& newHelpItems, bool force)
   mScrollingTimeAccumulator = 0;
   mScrolling = Scrolling::Initialize;
 
-  setPosition(Vector3f(mPositionFromTheme.x() * Renderer::Instance().DisplayWidthAsFloat(), mPositionFromTheme.y() * Renderer::Instance().DisplayHeightAsFloat(), 0.0f));
+  setPosition(Vector3f(mPositionFromTheme.x() * Renderer::Instance().DisplayWidthAsFloat(), mPositionFromTheme.y() * Renderer::Instance().DisplayHeightAsFloat(), 0.0f).round());
   setSize((float)mTotalWidth, (float)height);
 }
 
@@ -131,7 +131,7 @@ void HelpComponent::Render(const Transform4x4f& parentTrans)
   {
     Transform4x4f trans = parentTrans * getTransform();
 
-    //Renderer::Instance().Clip(trans, mSize);
+    Renderer::Instance().Clip(trans, mSize);
 
     trans.translate({ (float)-mScrollingOffset, 0, 0 });
     Renderer::SetMatrix(trans);
@@ -146,14 +146,14 @@ void HelpComponent::Render(const Transform4x4f& parentTrans)
         {
           std::shared_ptr<TextureResource>& texture = mIcons[(int)HelpType::HotkeyCombo];
           int width = Math::roundi(texture->realWidth() * ((float)height / texture->realWidth()));
-          Renderer::DrawTexture(*texture, offset, 0, width, mHeight, false, mIconColor);
+          Renderer::DrawTexture(*texture, offset, 0, width, mHeight, true, mIconColor);
           offset += width;
         }
         if (mIcons[i])
         {
           std::shared_ptr<TextureResource>& texture = mIcons[i];
           int width = Math::roundi(texture->realWidth() * ((float)height / texture->realWidth()));
-          Renderer::DrawTexture(*texture, offset, 0, width, height, false, mIconColor);
+          Renderer::DrawTexture(*texture, offset, 0, width, height, true, mIconColor);
           offset += width;
         }
         offset += (int)ICON_TEXT_SPACING;
@@ -162,7 +162,7 @@ void HelpComponent::Render(const Transform4x4f& parentTrans)
         offset += mTextWidth[i] + (int)ENTRY_SPACING;
       }
 
-    //Renderer::Instance().Unclip();
+    Renderer::Instance().Unclip();
   }
 }
 
