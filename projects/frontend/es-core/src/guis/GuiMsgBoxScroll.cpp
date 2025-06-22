@@ -32,10 +32,10 @@ GuiMsgBoxScroll::GuiMsgBoxScroll(WindowManager& window,
 	mTitle = std::make_shared<TextScrollComponent>(mWindow, title, menuTheme.Title().font, menuTheme.Title().color, ::Alignment::Center);
 
   //new MarkdownText(mWindow, text, menuTheme.SmallText().color, Alignment::TopLeft);
-  mMessageContainer = std::make_shared<VerticalScrollableContainer>(mWindow);
-	mMessage = std::make_shared<MarkdownText>(mWindow, text, menuTheme.SmallText().color, AlignmentReplaceVertical(align, VerticalAlignment::Top));
+  //mMessageContainer = std::make_shared<VerticalScrollableContainer>(mWindow);
+	mMessage = std::make_shared<MarkdownText>(mWindow, text, menuTheme.SmallText().color, AlignmentReplaceVertical(align, VerticalAlignment::Top), true);
   mMessage->setSize(width, 0);
-  mMessageContainer->addChild(mMessage.get());
+  //mMessageContainer->addChild(mMessage.get());
 
 	// create the buttons
 	mButtons.push_back(std::make_shared<ButtonComponent>(mWindow, name1, name1, std::bind(&GuiMsgBoxScroll::deleteMeAndCall, this, func1)));
@@ -52,14 +52,15 @@ GuiMsgBoxScroll::GuiMsgBoxScroll(WindowManager& window,
 
   const float msgHeight = Math::min(Renderer::Instance().DisplayHeightAsFloat() * 0.5f, (float)mMessage->Height());
 
+  mGrid.setEntry(mTitle, Vector2i(1, 0), false, true);
+  mGrid.setEntry(mMessage, Vector2i(1, 1), false, true);
+  mGrid.setEntry(mButtonGrid, Vector2i(1, 2), true, false, Vector2i(1, 1));
+
   mGrid.setSize(width + ((float)mSpace * 2), (mButtonGrid->getSize().y() * 1.2f) + (msgHeight + mTitle->getSize().y() * 1.5f));
   mGrid.setRowHeightPerc(0, (float)mTitle->getFont()->Height() * 1.5f / mGrid.getSize().y());
   mGrid.setRowHeightPerc(2, mButtonGrid->getSize().y() * 1.2f / mGrid.getSize().y());
   mGrid.setColWidthPerc(0, (float)mSpace / mGrid.getSize().x());
   mGrid.setColWidthPerc(2, (float)mSpace / mGrid.getSize().x());
-  mGrid.setEntry(mTitle, Vector2i(1, 0), false, true);
-  mGrid.setEntry(mMessageContainer, Vector2i(1, 1), false, true);
-	mGrid.setEntry(mButtonGrid, Vector2i(1, 2), true, false, Vector2i(1, 1));
 
 	// center for good measure
   setSize(mGrid.getSize());

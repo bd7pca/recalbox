@@ -10,7 +10,6 @@
 #include <utils/markdown/MarkdownParser.h>
 #include "rendering/opengl/Primitives.h"
 #include "utils/Files.h"
-#include <Renderer.h>
 
 String MarkdownText::sBullet("  \u26ab ");
 
@@ -45,47 +44,68 @@ void MarkdownText::Render(const Transform4x4f& parentTrans)
     switch(AlignmentExtractVertical(mAlignment))
     {
       case VerticalAlignment::Center: offset = ((int)mSize.y() - mTextHeight) / 2; break;
-      case VerticalAlignment::Bottom: offset = (int)mSize.y() - mTextHeight; break;
-      case VerticalAlignment::Top:
+      case VerticalAlignment::Bottom: offset = (int)mSize.y() - mTextHeight + mScrollOffset; break;
+      case VerticalAlignment::Top: offset = -mScrollOffset; break;
       default: break;
     }
 
-    FontEffect effect;
-    Colors::ColorARGB color = mColor;
-    for(int i = 0; i < mChunks.Count(); ++i)
-    {
-      const Chunk& chunk = mChunks(i);
-      effect.Reset();
-      effect.SetBold(hasFlag(chunk.Draw, DrawingProperties::FontBold));
-      effect.SetItalic(hasFlag(chunk.Draw, DrawingProperties::FontItalic));
-
-      // Text
-      if ((float)(chunk.YOffset + offset) <= inner.Bottom() && (float)(chunk.YOffset + offset + chunk.Font->Height()) >= inner.Top())
+    RenderMarkdown(inner, offset);
+    if (mScrollOffset != 0)
+      switch(AlignmentExtractVertical(mAlignment))
       {
-        if (hasFlag(chunk.Draw, DrawingProperties::Bullet))
-          chunk.Font->DrawText(sBullet, inner, (float) chunk.XOffset, (float) (chunk.YOffset + offset), color, Alignment::TopLeft, effect);
-        else
-          chunk.Font->DrawText(mText, chunk.OffsetInText, chunk.Length, inner, (float) chunk.XOffset, (float) (chunk.YOffset + offset), color, Alignment::TopLeft, effect);
-
-        // Stroke?
-        if (hasFlag(chunk.Draw, DrawingProperties::FontStrikeThru))
-        {
-          float Y = inner.Top() + (float)(chunk.YOffset + (chunk.Font->Height() >> 1)) + (float)offset;
-          Primitives::DrawRectangle(inner.Left() + (float)chunk.XOffset, Y, (float)chunk.Width, 1.f, color);
-        }
+        case VerticalAlignment::Bottom: RenderMarkdown(inner, offset - (mTextHeight + ((int)mSize.y() >> 2))); break;
+        case VerticalAlignment::Top: RenderMarkdown(inner, offset + (mTextHeight + ((int)mSize.y() >> 2))); break;
+        case VerticalAlignment::Center: break; // Do not autoscroll w/ vertical center alignment
+        default: break;
       }
-
-      // Separator?
-      if (hasFlag(chunk.Draw, DrawingProperties::Separator))
-      {
-        float Y = inner.Top() + (float)(chunk.YOffset + chunk.Font->Height() + (mFontHolder.Default().Height() >> 1)) + (float)offset;
-        if (Y <= inner.Bottom() && Y >= inner.Top())
-          Primitives::DrawRectangle(inner.Left(), Y, inner.Width(), 1.f, color);
-      }
-    }
 
     Renderer::Instance().Unclip();
   }
+}
+
+void MarkdownText::RenderMarkdown(const Rectangle& inner, int offset)
+{
+  FontEffect effect;
+  Colors::ColorARGB color = mColor;
+  for(int i = 0; i < mChunks.Count(); ++i)
+  {
+    const Chunk& chunk = mChunks(i);
+    effect.Reset();
+    effect.SetBold(hasFlag(chunk.Draw, DrawingProperties::FontBold));
+    effect.SetItalic(hasFlag(chunk.Draw, DrawingProperties::FontItalic));
+
+    // Text
+    if ((float)(chunk.YOffset + offset) <= inner.Bottom() && (float)(chunk.YOffset + offset + chunk.Font->Height()) >= inner.Top())
+    {
+      if (hasFlag(chunk.Draw, DrawingProperties::Bullet))
+        chunk.Font->DrawText(sBullet, inner, (float) chunk.XOffset, (float) (chunk.YOffset + offset), color, Alignment::TopLeft, effect);
+      else
+        chunk.Font->DrawText(mText, chunk.OffsetInText, chunk.Length, inner, (float) chunk.XOffset, (float) (chunk.YOffset + offset), color, Alignment::TopLeft, effect);
+
+      // Stroke?
+      if (hasFlag(chunk.Draw, DrawingProperties::FontStrikeThru))
+      {
+        float Y = inner.Top() + (float)(chunk.YOffset + (chunk.Font->Height() >> 1)) + (float)offset;
+        Primitives::DrawRectangle(inner.Left() + (float)chunk.XOffset, Y, (float)chunk.Width, 1.f, color);
+      }
+
+      // Underline
+      if (hasFlag(chunk.Draw, DrawingProperties::FontUnderline))
+      {
+        float Y = inner.Top() + (float)(chunk.YOffset + (chunk.Font->TopToBaseline() + 2)) + (float)offset;
+        Primitives::DrawRectangle(inner.Left() + (float)chunk.XOffset, Y, (float)chunk.Width, 1.f, color);
+      }
+    }
+
+    // Separator?
+    if (hasFlag(chunk.Draw, DrawingProperties::Separator))
+    {
+      float Y = inner.Top() + (float)(chunk.YOffset + chunk.Font->Height() + (mFontHolder.Default().Height() >> 1)) + (float)offset;
+      if (Y <= inner.Bottom() && Y >= inner.Top())
+        Primitives::DrawRectangle(inner.Left(), Y, inner.Width(), 1.f, color);
+    }
+  }
+
 }
 
 void MarkdownText::RebuildRequired()
@@ -154,6 +174,7 @@ void MarkdownText::RebuildRequired()
       DrawingProperties properties = (item.IsBold() ? DrawingProperties::FontBold : DrawingProperties::None) |
                                      (item.IsItalic() ? DrawingProperties::FontItalic : DrawingProperties::None) |
                                      (item.IsStrikeTrhu() ? DrawingProperties::FontStrikeThru : DrawingProperties::None) |
+                                     (item.IsUnderline() ? DrawingProperties::FontUnderline : DrawingProperties::None) |
                                      (item.HasHorizontalRule() ? DrawingProperties::Separator : DrawingProperties::None);
       mChunks.Add({ .Font=&font, .XOffset=XOffset, .YOffset=YOffset, .Width=chunk.Width, .OffsetInText=chunk.Start, .Length=chunk.Length, .Number=(unsigned char)item.Number(), .Draw=properties });
       // Advance of next chunk
@@ -248,5 +269,62 @@ void MarkdownText::GetAllFontsFrom(const Path& baseFontFile, const Path& fixedFo
 void MarkdownText::onSizeChanged()
 {
   RebuildRequired();
-  mSize.y() = (float)mTextHeight;
+  if (mSize.y() == 0) mSize.y() = (float)mTextHeight;
 }
+
+bool MarkdownText::ProcessInput(const InputCompactEvent& event)
+{
+  if (event.J2DownPressed()) { mLastDirection = 1; mAutoScroll = false; return true; }
+  if (event.J2UpPressed()) { mLastDirection = -1; mAutoScroll = false; return true; }
+  if (event.J2DownReleased()) { mLastDirection = 0; return true; }
+  if (event.J2UpReleased()) { mLastDirection = 0; return true; }
+
+  return Component::ProcessInput(event);
+}
+
+void MarkdownText::Update(int deltaTime)
+{
+  int boxHeight = (int)mSize.y();
+
+  if (!mAutoScroll && mLastDirection != 0)
+  {
+    mScrollOffset += mLastDirection * (Renderer::Instance().DisplayHeightAsInt() / 200);
+    if (mScrollOffset < 0) mScrollOffset = 0;
+    if (mScrollOffset > mTextHeight - boxHeight) mScrollOffset = mTextHeight - boxHeight;
+  }
+  else if (mTextHeight > boxHeight)
+  {
+    switch (mScrollStep)
+    {
+      case ScrollSteps::LeftPause:
+      {
+        mScrollOffset = 0;
+        if (mScrollTime > sScrollPause) { mScrollTime = 0; mScrollStep = ScrollSteps::ScrollToRight; }
+        break;
+      }
+      case ScrollSteps::ScrollToRight:
+      {
+        mScrollOffset = (mScrollTime * sScrollSpeed1) / 1000;
+        if (mScrollOffset >= (mTextHeight - boxHeight)) { mScrollTime = 0; mScrollOffset = (mTextHeight - boxHeight); mScrollStep = ScrollSteps::RightPause;}
+        break;
+      }
+      case ScrollSteps::RightPause:
+      {
+        mScrollOffset = (mTextHeight - boxHeight);
+        if (mScrollTime > sScrollPause) { mScrollTime = 0; mScrollStep = ScrollSteps::RollOver; }
+        break;
+      }
+      case ScrollSteps::RollOver:
+      {
+        mScrollOffset = (mTextHeight - boxHeight) + (mScrollTime * sScrollSpeed2) / 1000;
+        if (mScrollOffset >= mTextHeight + boxHeight / 4) { mScrollTime = 0; mScrollOffset = 0; mScrollStep = ScrollSteps::LeftPause;}
+        break;
+      }
+      default: break;
+    }
+    mScrollTime += deltaTime;
+  }
+
+  Component::Update(deltaTime);
+}
+

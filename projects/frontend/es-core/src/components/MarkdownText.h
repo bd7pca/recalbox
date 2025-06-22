@@ -20,24 +20,23 @@ class MarkdownText : public ThemableComponent
     /*!
      * @brief Constructor
      * @param text Text
-     * @param font Font template
      * @param color Color template
      * @param alignment Alignment
      */
     MarkdownText(WindowManager& window, const String& text, Colors::ColorARGB color, ::Alignment alignment)
-      : ThemableComponent(window)
-      , mText(text)
-      , mColor(color)
-      , mBackgroundColor(0)
-      , mTextWidth(0)
-      , mTextHeight(0)
-      , mInterlineRatio(0.1f)
-      , mPadding(2.f)
-      , mAlignment(alignment)
-    {
-      NewFont* font = ThemeManager::Instance().Menu().SmallText().font;
-      GetAllFontsFrom(font->GetPath(), font->GetPath());
-    }
+      : MarkdownText(window, text, *ThemeManager::Instance().Menu().SmallText().font, color, alignment, false)
+    {}
+
+    /*!
+     * @brief Constructor
+     * @param text Text
+     * @param color Color template
+     * @param alignment Alignment
+     * @param autoscroll Auto-scrolling if text height > size height
+     */
+    MarkdownText(WindowManager& window, const String& text, Colors::ColorARGB color, ::Alignment alignment, bool autoscroll)
+      : MarkdownText(window, text, *ThemeManager::Instance().Menu().SmallText().font, color, alignment, autoscroll)
+    {}
 
     /*!
      * @brief Constructor
@@ -47,6 +46,18 @@ class MarkdownText : public ThemableComponent
      * @param alignment Alignment
      */
     MarkdownText(WindowManager& window, const String& text, NewFont& font, Colors::ColorARGB color, ::Alignment alignment)
+      : MarkdownText(window, text, font, color, alignment, false)
+    {}
+
+    /*!
+     * @brief Constructor
+     * @param text Text
+     * @param font Font template
+     * @param color Color template
+     * @param alignment Alignment
+     * @param autoscroll Auto-scrolling if text height > size height
+     */
+    MarkdownText(WindowManager& window, const String& text, NewFont& font, Colors::ColorARGB color, ::Alignment alignment, bool autoscroll)
       : ThemableComponent(window)
       , mText(text)
       , mColor(color)
@@ -55,7 +66,12 @@ class MarkdownText : public ThemableComponent
       , mTextHeight(0)
       , mInterlineRatio(0.1f)
       , mPadding(2.f)
+      , mScrollOffset(0)
+      , mScrollTime(0)
+      , mLastDirection(0)
+      , mScrollStep(ScrollSteps::LeftPause)
       , mAlignment(alignment)
+      , mAutoScroll(autoscroll)
     {
       GetAllFontsFrom(font.GetPath(), font.GetPath());
     }
@@ -83,9 +99,10 @@ class MarkdownText : public ThemableComponent
     MarkdownText& SetText(const char* text) { SetText(String(text)); return *this; }
     //! Set text
     MarkdownText& SetText(const String& text);
-
     //! Set interline ratio (in font height)
     MarkdownText& SetInterline(float ratio) { mInterlineRatio = ratio; return *this; }
+    //! Set auito scrolling
+    MarkdownText& SetAutoscroll(bool autoscroll) { mAutoScroll = autoscroll; return *this; }
 
     // Chunk properties
     enum class DrawingProperties : unsigned char
@@ -93,7 +110,8 @@ class MarkdownText : public ThemableComponent
         None           = 0,
         FontBold       = 1,  //!< Drow the chunk bold
         FontItalic     = 2,  //!< Drow the chunk italic
-        FontStrikeThru = 4,  //!< Drow the chunk Stike thru
+        FontStrikeThru = 4,  //!< Drow the chunk Strike thru
+        FontUnderline  = 4,  //!< Drow the chunk Underline
         Separator      = 8,  //!< Draw a separator line after the chunk
         Bullet         = 16, //!< Draw a bullet in front of this chunk
         Numbered       = 32, //!< Draw a number in front of this chunk
@@ -112,6 +130,12 @@ class MarkdownText : public ThemableComponent
      * @param parentTrans Transformation
      */
     void Render(const Transform4x4f& parentTrans) override;
+
+    /*!
+     * @brief Apply auto scrolling
+     * @param deltaTime Elapsed time from the previous frame, in millisecond
+     */
+    void Update(int deltaTime) final;
 
     /*!
      * @brief Apply theme element to this text component
@@ -139,6 +163,18 @@ class MarkdownText : public ThemableComponent
   private:
     static String sBullet;
 
+    enum class ScrollSteps
+    {
+      LeftPause,     //!< Start with a smart pause
+      ScrollToRight, //!< Scroll until th elast char is visible
+      RightPause,    //!< Smart pause again to let the user read the end
+      RollOver,      //!< Scroll until text #2 left part is on the start position and then restart
+    };
+
+    static constexpr int sScrollSpeed1 = 40; // In pixel per seconds
+    static constexpr int sScrollSpeed2 = 80; // In pixel per seconds
+    static constexpr int sScrollPause = 5000; // In milliseconds
+
     // Chunk to draw
     struct Chunk
     {
@@ -154,6 +190,7 @@ class MarkdownText : public ThemableComponent
 
     //! Text chunks
     Array<Chunk> mChunks;
+
     //! Text Width
     int mTextWidth;
     //! Text Height
@@ -162,8 +199,21 @@ class MarkdownText : public ThemableComponent
     float mInterlineRatio;
     //! Padding
     float mPadding;
+
+    //! Vertical scroll offset
+    int mScrollOffset;
+    //! Scroll time accumulator (ms)
+    int mScrollTime;
+    //! Scrolling direction
+    int mLastDirection;
+    //! Scrolling step
+    ScrollSteps mScrollStep;
+
     //! Horizontal Alignment
     ::Alignment mAlignment;
+
+    //! Autoscroll?
+    bool mAutoScroll;
 
     /*!
      * @brief No rebuild required
@@ -181,6 +231,20 @@ class MarkdownText : public ThemableComponent
      * @param fixedFontFile Fixed font
      */
     void GetAllFontsFrom(const Path& baseFontFile, const Path& fixedFontFile);
+
+    /*!
+     * @brief Draw all markdown lines
+     * @param inner Rectangle to draw in
+     * @param offset Y Offset
+     */
+    void RenderMarkdown(const Rectangle& inner, int offset);
+
+    /*!
+     * @brief Process right joystick text scrollinh control
+     * @param event Compact event
+     * @return Implementation must return true if it consumed the event.
+     */
+    bool ProcessInput(const InputCompactEvent& event) override;
 };
 
 DEFINE_BITFLAG_ENUM(MarkdownText::DrawingProperties, unsigned char)
