@@ -167,6 +167,8 @@ class MarkdownParser
     void EmptyLine();
 
     int TokensToItems(int index, const char* line, MarkdownItem::Decorations decorations, MarkdownItem::FontSize size, MarkdownItem::FontType type, int number);
+
+    void SplitItems(const char* line, int start, int stop, int number, MarkdownItem::Decorations decorations, MarkdownItem::FontSize size, MarkdownItem::FontType type);
 };
 
 

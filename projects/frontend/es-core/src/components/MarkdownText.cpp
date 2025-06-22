@@ -67,6 +67,7 @@ void MarkdownText::RenderMarkdown(const Rectangle& inner, int offset)
 {
   FontEffect effect;
   Colors::ColorARGB color = mColor;
+  float thickness = Renderer::Instance().Is240p() ? 1.f : 2.f;
   for(int i = 0; i < mChunks.Count(); ++i)
   {
     const Chunk& chunk = mChunks(i);
@@ -86,14 +87,14 @@ void MarkdownText::RenderMarkdown(const Rectangle& inner, int offset)
       if (hasFlag(chunk.Draw, DrawingProperties::FontStrikeThru))
       {
         float Y = inner.Top() + (float)(chunk.YOffset + (chunk.Font->Height() >> 1)) + (float)offset;
-        Primitives::DrawRectangle(inner.Left() + (float)chunk.XOffset, Y, (float)chunk.Width, 1.f, color);
+        Primitives::DrawRectangle(inner.Left() + (float)chunk.XOffset, Y, (float)chunk.Width, thickness, color);
       }
 
       // Underline
       if (hasFlag(chunk.Draw, DrawingProperties::FontUnderline))
       {
         float Y = inner.Top() + (float)(chunk.YOffset + (chunk.Font->TopToBaseline() + 2)) + (float)offset;
-        Primitives::DrawRectangle(inner.Left() + (float)chunk.XOffset, Y, (float)chunk.Width, 1.f, color);
+        Primitives::DrawRectangle(inner.Left() + (float)chunk.XOffset, Y, (float)chunk.Width, thickness, color);
       }
     }
 
@@ -102,7 +103,7 @@ void MarkdownText::RenderMarkdown(const Rectangle& inner, int offset)
     {
       float Y = inner.Top() + (float)(chunk.YOffset + chunk.Font->Height() + (mFontHolder.Default().Height() >> 1)) + (float)offset;
       if (Y <= inner.Bottom() && Y >= inner.Top())
-        Primitives::DrawRectangle(inner.Left(), Y, inner.Width(), 1.f, color);
+        Primitives::DrawRectangle(inner.Left(), Y, inner.Width(), thickness, color);
     }
   }
 

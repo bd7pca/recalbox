@@ -218,11 +218,13 @@ void MarkdownParser::ParseText(const char* line, int start, int end, MarkdownIte
   Indexes indexes;
 
   mTokens.Clear();
-  mTokens.Add({ (unsigned short)start, (unsigned short)end, MarkdownItem::FontType::None, 0, 0 });
+  mTokens.Add({ .StartOffset=(unsigned short)start, .StopOffset=(unsigned short)end, .Type=MarkdownItem::FontType::None, .Marker=0, .MarkerSize=0 });
 
   for(; start <= end; ++start)
   {
     char c1 = line[start];
+    // Backslash ?
+    if (c1 == '\\') { ++start; continue; }
     char c2 = (start < end) ? (char)line[start + 1] : (char)0;
     char c3 = (start < end - 1) ? (char)line[start + 2] : (char)0;
 
@@ -230,7 +232,7 @@ void MarkdownParser::ParseText(const char* line, int start, int end, MarkdownIte
     if (c1 == '`') { start = ParseAntiQuote(line, start, end); continue; }
 
     // Underscore italic + underline
-    if      (c1 == c2 && c1 == c3 && c1 == '_') { RecordItalicUnderlineTriUnderscore(indexes, start); start += 2; }
+    if (c1 == c2 && c1 == c3 && c1 == '_') { RecordItalicUnderlineTriUnderscore(indexes, start); start += 2; }
     // Simple underscore
     else if (c1 == c2 && c1 == '_') { RecordUnderlineUnderscore(indexes, start); ++start; }
     // Simple italic
@@ -265,11 +267,31 @@ int MarkdownParser::ParseAntiQuote(const char* line, int start, int end)
   for(int next = start; ++next <= end; )
     if (line[next] == '`')
       {
-        mTokens.Add({ (unsigned short)start, (unsigned short)next, MarkdownItem::FontType::Fixed, '`', 1 });
+        mTokens.Add({ .StartOffset=(unsigned short)start, .StopOffset=(unsigned short)next, .Type=MarkdownItem::FontType::Fixed, .Marker='`', .MarkerSize=1 });
         return next;
       }
 
   return start;
+}
+
+void MarkdownParser::SplitItems(const char* line, int start, int stop, int number, MarkdownItem::Decorations decorations,
+                                MarkdownItem::FontSize size, MarkdownItem::FontType type)
+{
+  // Kill first escaping
+  if (line[start] == '\\') ++start;
+  for(;;)
+  {
+    const char* escape = (const char*)memchr(&line[start], '\\', stop - start); // Exclude last char
+    if (escape != nullptr)
+    {
+      int newEnd = start + (int)(escape - &line[start]) - 1;
+      mItems.push_back(MarkdownItem(start, newEnd, number, decorations, size, type));
+      start = newEnd + 2;
+      continue;
+    }
+    mItems.push_back(MarkdownItem(start, stop, number, decorations, size, type));
+    break;
+  }
 }
 
 int MarkdownParser::TokensToItems(int index, const char* line, MarkdownItem::Decorations decorations, MarkdownItem::FontSize size, MarkdownItem::FontType type, int number)
@@ -287,7 +309,7 @@ int MarkdownParser::TokensToItems(int index, const char* line, MarkdownItem::Dec
     // Add the text between the current position and the start of next chunk
     if (next.StartOffset > start)
     {
-      mItems.push_back(MarkdownItem(start, next.StartOffset - 1, number, decorations, size, type | current.Type));
+      SplitItems(line, start, next.StartOffset - 1, number, decorations, size, type | current.Type);
       decorations &= ~(MarkdownItem::Decorations::Bullet | MarkdownItem::Decorations::Numbered);
     }
 
@@ -301,7 +323,7 @@ int MarkdownParser::TokensToItems(int index, const char* line, MarkdownItem::Dec
   // Remaining chars?
   if (start <= stop)
   {
-    mItems.push_back(MarkdownItem(start, stop, number, decorations, size, type | current.Type));
+    SplitItems(line, start, stop, number, decorations, size, type | current.Type);
     decorations &= ~(MarkdownItem::Decorations::Bullet | MarkdownItem::Decorations::Numbered);
   }
 
@@ -314,7 +336,7 @@ void MarkdownParser::RecordItalicUnderscore(Indexes& indexes, int start)
   if (indexes.LastOpenItalicUnder < 0)
   {
     indexes.LastOpenItalicUnder = mTokens.Count();
-    mTokens.Add({ (unsigned short)start, 0, MarkdownItem::FontType::Italic, '_', 1 });
+    mTokens.Add({ .StartOffset=(unsigned short)start, .StopOffset=0, .Type=MarkdownItem::FontType::Italic, .Marker='_', .MarkerSize=1 });
   }
   else
   {
@@ -328,7 +350,7 @@ void MarkdownParser::RecordStrikeThruTilda(MarkdownParser::Indexes& indexes, int
   if (indexes.LastOpenStrike < 0)
   {
     indexes.LastOpenStrike = mTokens.Count();
-    mTokens.Add({ (unsigned short)start, 0, MarkdownItem::FontType::StrikeThru, '~', 2 });
+    mTokens.Add({ .StartOffset=(unsigned short)start, .StopOffset=0, .Type=MarkdownItem::FontType::StrikeThru, .Marker='~', .MarkerSize=2 });
   }
   else
   {
@@ -382,7 +404,7 @@ void MarkdownParser::RecordBoldItalicTristar(MarkdownParser::Indexes& indexes, i
   else
   {
     indexes.LastOpenItalicStar = indexes.LastOpenBold = mTokens.Count();
-    mTokens.Add({ (unsigned short)start, 0, MarkdownItem::FontType::Italic | MarkdownItem::FontType::Bold, '*', 3 });
+    mTokens.Add({ .StartOffset=(unsigned short)start, .StopOffset=0, .Type=MarkdownItem::FontType::Italic | MarkdownItem::FontType::Bold, .Marker='*', .MarkerSize=3 });
   }
 }
 
@@ -392,7 +414,7 @@ void MarkdownParser::RecordBoldStar(MarkdownParser::Indexes& indexes, int start)
   if (indexes.LastOpenBold < 0)
   {
     indexes.LastOpenBold = mTokens.Count();
-    mTokens.Add({ (unsigned short)start, 0, MarkdownItem::FontType::Bold, '*', 2 });
+    mTokens.Add({ .StartOffset=(unsigned short)start, .StopOffset=0, .Type=MarkdownItem::FontType::Bold, .Marker='*', .MarkerSize=2 });
   }
   else // Close bold
   {
@@ -425,7 +447,7 @@ void MarkdownParser::RecordItalicStar(MarkdownParser::Indexes& indexes, int star
   if (indexes.LastOpenItalicStar < 0)
   {
     indexes.LastOpenItalicStar = mTokens.Count();
-    mTokens.Add({ (unsigned short)start, 0, MarkdownItem::FontType::Italic, '*', 1 });
+    mTokens.Add({ .StartOffset=(unsigned short)start, .StopOffset=0, .Type=MarkdownItem::FontType::Italic, .Marker='*', .MarkerSize=1 });
   }
   else // Close italic
   {
@@ -497,22 +519,22 @@ void MarkdownParser::RecordItalicUnderlineTriUnderscore(MarkdownParser::Indexes&
   else
   {
     indexes.LastOpenItalicUnder = indexes.LastOpenUnderline = mTokens.Count();
-    mTokens.Add({ (unsigned short)start, 0, MarkdownItem::FontType::Italic | MarkdownItem::FontType::Underline, '_', 3 });
+    mTokens.Add({ .StartOffset=(unsigned short)start, .StopOffset=0, .Type=MarkdownItem::FontType::Italic | MarkdownItem::FontType::Underline, .Marker='_', .MarkerSize=3 });
   }
 }
 
 void MarkdownParser::RecordUnderlineUnderscore(MarkdownParser::Indexes& indexes, int start)
 {
-  // Open new bold
+  // Open new underline
   if (indexes.LastOpenUnderline < 0)
   {
     indexes.LastOpenUnderline = mTokens.Count();
-    mTokens.Add({ (unsigned short)start, 0, MarkdownItem::FontType::Bold, '_', 2 });
+    mTokens.Add({ .StartOffset=(unsigned short)start, .StopOffset=0, .Type=MarkdownItem::FontType::Underline, .Marker='_', .MarkerSize=2 });
   }
-  else // Close bold
+  else // Close underline
   {
-    // Last bold is a bold-only index?
-    if (mTokens[indexes.LastOpenUnderline].Type == MarkdownItem::FontType::Bold)
+    // Last bold is a italic-only index?
+    if (mTokens[indexes.LastOpenUnderline].Type == MarkdownItem::FontType::Underline)
     {
       mTokens(indexes.LastOpenUnderline).StopOffset = (unsigned short)(start + 1);
       indexes.CloseUnderline();
@@ -533,4 +555,5 @@ void MarkdownParser::RecordUnderlineUnderscore(MarkdownParser::Indexes& indexes,
     }
   }
 }
+
 
