@@ -46,7 +46,7 @@ GuiUpdateRecalbox::GuiUpdateRecalbox(WindowManager& window, const String& tarUrl
   mGrid.setEntry(mTitle, Vector2i(1, 0), false, false, Vector2i(1,1) );
 
   // Text
-  String text = _("We're downloading Recalbox version **%s**!\n\nOnce the download is complete, Recalbox will reboot and start installing the new version.\nTypical installations take about 5-10mn. **DO NOT reboot or power off Recalbox** until the installation is complete.")
+  String text = _("We're downloading __Recalbox__ version **%s**!\n\nOnce the download is complete, Recalbox will reboot and start installing the new version.\nTypical installations take about 5-10mn. **DO NOT reboot or power off Recalbox** until the installation is complete.")
                      .Replace("%s", newVersion);
   mText = std::make_shared<MarkdownText>(mWindow, text, *menuTheme.SmallText().font, menuTheme.SmallText().color, ::Alignment::CenterLeft);
   mGrid.setEntry(mText, Vector2i(1, 1), false, false, Vector2i(1,1) );

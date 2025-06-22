@@ -12,6 +12,7 @@ enum class ThemeElementType
   Video,
   Text,
   ScrollText,
+  Markdown,
   TextList,
   Container,
   NinePatch,

@@ -23,6 +23,16 @@ class MarkdownText : public ThemableComponent
      * @param color Color template
      * @param alignment Alignment
      */
+    MarkdownText(WindowManager& window)
+      : MarkdownText(window, String::Empty, *ThemeManager::Instance().Menu().SmallText().font, ThemeManager::Instance().Menu().SmallText().color, ::Alignment::TopLeft, true)
+    {}
+
+    /*!
+     * @brief Constructor
+     * @param text Text
+     * @param color Color template
+     * @param alignment Alignment
+     */
     MarkdownText(WindowManager& window, const String& text, Colors::ColorARGB color, ::Alignment alignment)
       : MarkdownText(window, text, *ThemeManager::Instance().Menu().SmallText().font, color, alignment, false)
     {}
