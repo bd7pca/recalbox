@@ -59,7 +59,7 @@ class GuiMsgBoxScroll : public Gui
 	ComponentGrid mGrid;
 
 	std::shared_ptr<TextScrollComponent> mTitle;
-  std::shared_ptr<VerticalScrollableContainer> mMessageContainer;
+  //std::shared_ptr<VerticalScrollableContainer> mMessageContainer;
 	std::shared_ptr<MarkdownText> mMessage;
 	std::vector< std::shared_ptr<ButtonComponent> > mButtons;
 	std::shared_ptr<ComponentGrid> mButtonGrid;

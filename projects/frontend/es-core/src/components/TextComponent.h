@@ -62,24 +62,31 @@ public:
      */
     [[nodiscard]] ThemeElementType GetThemeElementType() const override { return ThemeElementType::Text; }
 
-private:
+    //! Set text bold
+    void SetBold(bool state) { mFontStyle.SetBold(state); }
+
+    //! Set text italic
+    void SetItalic(bool state) { mFontStyle.SetItalic(state); }
+
+  private:
     void onTextChanged();
 
     void calculateExtent();
 
-  NewFont* mFont;
-  NewFont::TextChunkList mChunks;
-  String mText;
-	unsigned int mColor;
-	unsigned int mOriginColor;
-	unsigned int mBgColor;
-  float mLineSpacing;
-	unsigned char mColorOpacity;
-	unsigned char mBgColorOpacity;
-  ::Alignment mAlignment;
-	bool mUppercase;
-	bool mAutoCalcExtentX;
-  bool mAutoCalcExtentY;
-  bool mClipped;
-  bool mIsMultiline;
+    NewFont* mFont;
+    FontEffect mFontStyle;
+    NewFont::TextChunkList mChunks;
+    String mText;
+    unsigned int mColor;
+    unsigned int mOriginColor;
+    unsigned int mBgColor;
+    float mLineSpacing;
+    unsigned char mColorOpacity;
+    unsigned char mBgColorOpacity;
+    ::Alignment mAlignment;
+    bool mUppercase;
+    bool mAutoCalcExtentX;
+    bool mAutoCalcExtentY;
+    bool mClipped;
+    bool mIsMultiline;
 };

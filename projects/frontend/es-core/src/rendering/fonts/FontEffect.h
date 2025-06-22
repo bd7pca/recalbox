@@ -13,8 +13,8 @@ struct FontEffect
     struct Final
     {
       float HorizontalScaling; //!< Horizontal scaling ratio
-      float VerticalScaling;   //!< Vertical scaling ratio (in recpect of the vertical origin, baseline or any other)
-      float Inclination;       //!< Top fond inclinaation ratio (ratio applied to the font max height to get pixel offset)
+      float VerticalScaling;   //!< Vertical scaling ratio (in respect of the vertical origin, baseline or any other)
+      float Inclination;       //!< Top fond inclination ratio (ratio applied to the font max height to get pixel offset)
       bool Bold;               //!< If set, the font is drawn twice at X and X+1
     };
 
@@ -22,17 +22,17 @@ struct FontEffect
     struct
     {
       float HorizontalScaling; //!< Horizontal scaling ratio
-      float VerticalScaling;   //!< Vertical scaling ratio (in recpect of the vertical origin, baseline or any other)
-      float Inclination;       //!< Top fond inclinaation ratio (ratio applied to the font max height to get pixel offset)
+      float VerticalScaling;   //!< Vertical scaling ratio (in respect of the vertical origin, baseline or any other)
+      float Inclination;       //!< Top fond inclination ratio (ratio applied to the font max height to get pixel offset)
       bool Italic;             //!< If set, provide an additional inclination of 25%
       bool Bold;               //!< If set, the font is drawn twice at X and X+1
     }
     Original; //! Original values as set by the caller
 
     //! Finalize computations
-    Final Finalize() const
+    [[nodiscard]] Final Finalize() const
     {
-      Final f { Original.HorizontalScaling, Original.VerticalScaling, Original.Inclination, Original.Bold };
+      Final f { .HorizontalScaling=Original.HorizontalScaling, .VerticalScaling=Original.VerticalScaling, .Inclination=Original.Inclination, .Bold=Original.Bold };
       if (Original.Italic) f.Inclination += 0.25f;
       return f;
     }
@@ -40,13 +40,13 @@ struct FontEffect
   public:
     //! Default constructor - no effect
     FontEffect()
-      : Original{ 1.0f, 1.0f, 0.0f, false, false }
+      : Original{ .HorizontalScaling=1.0f, .VerticalScaling=1.0f, .Inclination=0.0f, .Italic=false, .Bold=false }
     {
     }
 
     void Reset()
     {
-      Original = { 1.0f, 1.0f, 0.0f, false, false };
+      Original = { .HorizontalScaling=1.0f, .VerticalScaling=1.0f, .Inclination=0.0f, .Italic=false, .Bold=false };
     }
 
     //! Set Italic
@@ -89,6 +89,20 @@ struct FontEffect
     FontEffect& SetVScaling(float vertical)
     {
       Original.VerticalScaling = vertical;
+      return *this;
+    }
+
+    //! Deserialize from the given string
+    FontEffect& Deserialize(const String& string)
+    {
+      Original.Italic = Original.Bold = false;
+      for(char c : string)
+        switch(c | 32)
+        {
+          case 'i': Original.Italic = true; break;
+          case 'b': Original.Bold = true; break;
+          default: break;
+        }
       return *this;
     }
 };

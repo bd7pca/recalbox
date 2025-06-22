@@ -195,7 +195,7 @@ void TextScrollComponent::Render(const Transform4x4f& parentTrans)
   trans.round();
   Renderer::SetMatrix(trans);
   Rectangle area(0.f, 0.f, Renderer::Instance().DisplayWidthAsFloat(), mSize.y());
-  mFont->DrawText(mDisplayableText, area, mColor, ::Alignment::TopLeft);
+  mFont->DrawText(mDisplayableText, area, mColor, ::Alignment::TopLeft, mFontStyle);
   if (mOffset != 0)
   {
     float subOffset = (float)mTextWidth + mSize.x() / 4.f;
@@ -203,7 +203,7 @@ void TextScrollComponent::Render(const Transform4x4f& parentTrans)
     trans.translate(subOffset, 0);
     trans.round();
     Renderer::SetMatrix(trans);
-    mFont->DrawText(mDisplayableText, area, mColor, ::Alignment::TopLeft);
+    mFont->DrawText(mDisplayableText, area, mColor, ::Alignment::TopLeft, mFontStyle);
   }
 
   Renderer::Instance().Unclip();
@@ -238,6 +238,7 @@ void TextScrollComponent::OnApplyThemeElement(const ThemeElement& element, Theme
     if      (element.HasProperty(ThemePropertyName::Text)) setText(element.AsString(ThemePropertyName::Text));
     else if (element.HasProperty(ThemePropertyName::Path)) setText(Files::LoadFile(element.AsPath(ThemePropertyName::Path)));
     else                                                   setText(String::Empty);
+    if      (element.HasProperty(ThemePropertyName::FontStyle)) mFontStyle.Deserialize(element.AsString(ThemePropertyName::FontStyle));
   }
 
   if (hasFlag(properties, ThemePropertyCategory::ForceUppercase))
@@ -252,7 +253,7 @@ void TextScrollComponent::onSizeChanged()
   if ((int)mSize.y() < mFont->Height())
     switch(AlignmentExtractVertical(mAlignment))
     {
-      case VerticalAlignment::Top: mSize.y() = (float)mFont->Height();
+      case VerticalAlignment::Top: mSize.y() = (float)mFont->Height(); break;
       case VerticalAlignment::Center: mPosition.y() -= ((float)mFont->Height() - mSize.y()) / 2; mPosition.round(); mSize.y() = (float)mFont->Height(); break;
       case VerticalAlignment::Bottom: mPosition.y() -= ((float)mFont->Height() - mSize.y()); mPosition.round(); mSize.y() = (float)mFont->Height(); break;
     }

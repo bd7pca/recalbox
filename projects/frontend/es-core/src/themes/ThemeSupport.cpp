@@ -37,6 +37,7 @@ void ThemeSupport::InitializeStatics()
       case ThemePropertyName::FilledPath:
       case ThemePropertyName::FontPath: sArray[i] = ThemePropertyType::Path; break;
       case ThemePropertyName::FontSize: sArray[i] = ThemePropertyType::Float; break;
+      case ThemePropertyName::FontStyle: sArray[i] = ThemePropertyType::String; break;
       case ThemePropertyName::FontColor: sArray[i] = ThemePropertyType::Color; break;
       case ThemePropertyName::ForceUppercase: sArray[i] = ThemePropertyType::Boolean; break;
       case ThemePropertyName::Height:
@@ -224,11 +225,32 @@ HashMap<ThemeElementType, ThemePropertyNameBits>& ThemeSupport::ElementMap()
           ThemePropertyName::BackgroundColor,
           ThemePropertyName::FontPath,
           ThemePropertyName::FontSize,
+          ThemePropertyName::FontStyle,
           ThemePropertyName::Color,
           ThemePropertyName::Alignment,
           ThemePropertyName::ForceUppercase,
           ThemePropertyName::LineSpacing,
           ThemePropertyName::Multiline,
+          ThemePropertyName::ZIndex,
+          ThemePropertyName::Disabled,
+        },
+      },
+      {
+        ThemeElementType::Markdown,
+        {
+          ThemePropertyName::Pos,
+          ThemePropertyName::Size,
+          ThemePropertyName::Origin,
+          ThemePropertyName::Rotation,
+          ThemePropertyName::RotationOrigin,
+          ThemePropertyName::Text,
+          ThemePropertyName::Path,
+          ThemePropertyName::FontPath,
+          ThemePropertyName::FontSize,
+          ThemePropertyName::Color,
+          ThemePropertyName::Alignment,
+          ThemePropertyName::ForceUppercase,
+          ThemePropertyName::LineSpacing,
           ThemePropertyName::ZIndex,
           ThemePropertyName::Disabled,
         },
@@ -246,6 +268,7 @@ HashMap<ThemeElementType, ThemePropertyNameBits>& ThemeSupport::ElementMap()
           ThemePropertyName::BackgroundColor,
           ThemePropertyName::FontPath,
           ThemePropertyName::FontSize,
+          ThemePropertyName::FontStyle,
           ThemePropertyName::Color,
           ThemePropertyName::Alignment,
           ThemePropertyName::ForceUppercase,
@@ -485,6 +508,7 @@ HashMap<String, ThemeElementType>& ThemeSupport::ElementType()
     { "video", ThemeElementType::Video },
     { "text", ThemeElementType::Text },
     { "scrolltext", ThemeElementType::ScrollText },
+    { "markdown", ThemeElementType::Markdown },
     { "textlist", ThemeElementType::TextList },
     { "container", ThemeElementType::Container },
     { "ninepatch", ThemeElementType::NinePatch },
@@ -531,6 +555,7 @@ HashMap<String, ThemePropertyName>& ThemeSupport::PropertyName()
     { "filledPath", ThemePropertyName::FilledPath },
     { "fontPath", ThemePropertyName::FontPath },
     { "fontSize", ThemePropertyName::FontSize },
+    { "fontStyle", ThemePropertyName::FontStyle },
     { "fontColor", ThemePropertyName::FontColor },
     { "forceUppercase", ThemePropertyName::ForceUppercase },
     { "height", ThemePropertyName::Height },

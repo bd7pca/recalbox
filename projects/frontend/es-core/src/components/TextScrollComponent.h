@@ -30,7 +30,7 @@ class TextScrollComponent : public ThemableComponent
 
     void setColor(unsigned int color) override;
 
-    inline void setOriginColor(unsigned int color) { mOriginColor = color; }
+    void setOriginColor(unsigned int color) { mOriginColor = color; }
 
     unsigned int getOriginColor() override { return mOriginColor; }
 
@@ -44,15 +44,15 @@ class TextScrollComponent : public ThemableComponent
 
     void Render(const Transform4x4f& parentTrans) override;
 
-    String getValue() const override { return mText; }
+    [[nodiscard]] String getValue() const override { return mText; }
 
     void setValue(const String& value) override { setText(value); }
 
-    unsigned char getOpacity() const override { return (unsigned char) (mColor & 0xFF); }
+    [[nodiscard]] unsigned char getOpacity() const override { return (unsigned char) (mColor & 0xFF); }
 
     void setOpacity(unsigned char opacity) override;
 
-    NewFont* getFont() const { return mFont; }
+    [[nodiscard]] NewFont* getFont() const { return mFont; }
 
     void Update(int deltaTime) override;
 
@@ -81,6 +81,12 @@ class TextScrollComponent : public ThemableComponent
      */
     [[nodiscard]] ThemeElementType GetThemeElementType2() const override { return ThemeElementType::Text; }
 
+    //! Set text bold
+    void SetBold(bool state) { mFontStyle.SetBold(state); }
+
+    //! Set text italic
+    void SetItalic(bool state) { mFontStyle.SetItalic(state); }
+
   private:
     static constexpr int sScrollSpeed1 = 80; // In pixel per seconds
     static constexpr int sScrollSpeed2 = 160; // In pixel per seconds
@@ -97,6 +103,7 @@ class TextScrollComponent : public ThemableComponent
     void onTextChanged();
 
     NewFont* mFont;
+    FontEffect mFontStyle;
     String mText;
     String mDisplayableText;
     ScrollSteps mStep;

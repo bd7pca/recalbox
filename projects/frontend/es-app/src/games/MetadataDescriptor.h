@@ -557,7 +557,7 @@ class MetadataDescriptor
       if (!aliases.empty()) {
         int pos = aliases.Find("|");
         String alias = aliases.SubString(0, pos);
-        return alias.SubString(0, alias.size()-4);
+        return alias.SubString(0, (int)alias.size()-4);
       }
       return Name();
     }
@@ -566,15 +566,15 @@ class MetadataDescriptor
      * Setters
      */
 
-    #define CheckValueAndSet(var, value) do{ if (auto v = value; var != v) { var = v; SetDirty(); } }while(false)
+    #define CheckValueAndSet(var, value) do{ if (auto v = value; (var) != v) { (var) = v; SetDirty(); } }while(false)
 
     #define CheckPathAndSet(varp, varf, path) \
     do{ \
       StringHolderTypes::Index16 p = (varp); \
       StringHolderTypes::Index32 f = (varf); \
-      varp = sPathHolder.AddString16((path).Directory().ToString()); \
-      varf = sFileHolder.AddString32((path).Filename()); \
-      if (varp != p || mRomFile != f) SetDirty();                   \
+      (varp) = sPathHolder.AddString16((path).Directory().ToString()); \
+      (varf) = sFileHolder.AddString32((path).Filename()); \
+      if ((varp) != p || mRomFile != f) SetDirty();                   \
     }while(false)
 
     void SetRomPath(const Path& rom)                    { CheckPathAndSet(mRomPath, mRomFile, rom); }

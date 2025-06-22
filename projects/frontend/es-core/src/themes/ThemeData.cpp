@@ -7,6 +7,7 @@
 #include "components/BoxComponent.h"
 #include "utils/eval/SimpleTokenizer.h"
 #include "utils/Files.h"
+#include "components/MarkdownText.h"
 
 HashSet<String> ThemeData::mNoProcessAttributes;
 
@@ -469,6 +470,7 @@ ThemeExtras::List ThemeData::GetExtras(const String& view, WindowManager& window
         case ThemeElementType::Video: if (!uniqueVideo) { comp = new VideoComponent(window, videoInterface); uniqueVideo = true; } break;
         case ThemeElementType::Text: comp = new TextComponent(window); break;
         case ThemeElementType::ScrollText: comp = new TextScrollComponent(window); break;
+        case ThemeElementType::Markdown: comp = new MarkdownText(window); break;
         case ThemeElementType::TextList:
         case ThemeElementType::Container:
         case ThemeElementType::NinePatch:

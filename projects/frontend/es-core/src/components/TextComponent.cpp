@@ -135,6 +135,7 @@ void TextComponent::Render(const Transform4x4f& parentTrans)
   if ((mBgColor & 0xFF) != 0)
     Renderer::DrawRectangle(area, mBgColor);
 
+  mChunks.Effect = mFontStyle;
   mFont->DrawText(mChunks, area, 0.f, 0.f, mColor, mAlignment);
 }
 
@@ -198,6 +199,7 @@ void TextComponent::OnApplyThemeElement(const ThemeElement& element, ThemeProper
     else if (element.HasProperty(ThemePropertyName::Path)) setText(Files::LoadFile(element.AsPath(ThemePropertyName::Path)));
     else                                                   setText(String::Empty);
     setMultiline(element.HasProperty(ThemePropertyName::Multiline) ? element.AsBool(ThemePropertyName::Multiline) : false);
+    if      (element.HasProperty(ThemePropertyName::FontStyle)) mFontStyle.Deserialize(element.AsString(ThemePropertyName::FontStyle));
   }
 
   if (hasFlag(properties, ThemePropertyCategory::ForceUppercase))
