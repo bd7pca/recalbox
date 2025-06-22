@@ -1,5 +1,5 @@
 diff --git a/Src/CPU/68K/Musashi/m68kconf.h b/Src/CPU/68K/Musashi/m68kconf.h
-index c6963e6..89a4274 100644
+index b1308fa..c3a37d5 100644
 --- a/Src/CPU/68K/Musashi/m68kconf.h
 +++ b/Src/CPU/68K/Musashi/m68kconf.h
 @@ -96,6 +96,8 @@
@@ -8,6 +8,6 @@ index c6963e6..89a4274 100644
   */
 +extern int M68KIRQCallback(int nIRQ);
 +
- #define M68K_EMULATE_INT_ACK        OPT_SPECIFY_HANDLER
- #define M68K_INT_ACK_CALLBACK(A)    M68KIRQCallback(A)
+ #define M68K_EMULATE_INT_ACK        OPT_ON
+ #define M68K_INT_ACK_CALLBACK(A)    your_int_ack_handler_function(A)
  

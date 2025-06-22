@@ -28,6 +28,32 @@
 		<menu id="auto" caption="SCUMMVM Settings" include="true">
 			<setting caption="Subtitles" core="scummvm:scummvm" file="$configs/recalbox/tmp-scummvm.ini" fileType="ini" key="subtitles" type="tbool" default="true" help="Enabled subtitles" />
 		</menu>
+		<menu id="auto" caption="Supermodel Settings - Controllers" include="true">
+            <setting caption="Sensitivity" core="supermodel" file="$configs/model3/ConfigModel3.ini" fileType="ini" key="sensitivity" type="range" props="d" values="1:100" default="25" help="Choose the rate at which analog control values increase/decrease when controlled by a key, between 1 to 100. Default is 25." />
+            <setting caption="Saturation" core="supermodel" file="$configs/model3/ConfigModel3.ini" fileType="ini" key="saturation" type="range" props="d" values="0:200" default="100" help="Choose the position at which the joystick is interpreted as being in its most extreme position, between 0% to 200%. Default is 100%." />
+            <setting caption="Deadzone" core="supermodel" file="$configs/model3/ConfigModel3.ini" fileType="ini" key="deadzone" type="range" props="d" values="0:99" default="2" help="Choose the dead zone as a percentage, between 0% to 99%. Default is 2%." />
+        </menu>
+        <menu id="auto" caption="Supermodel Settings - Audio" include="true">
+            <setting caption="Sound volume" core="supermodel" file="$configs/model3/ConfigModel3.ini" fileType="ini" key="sound-volume" type="range" props="d" values="0:100" default="100" help="Choose the master volume in percentage, between 0% to 100%. Default is 100%." />
+            <setting caption="Music volume" core="supermodel" file="$configs/model3/ConfigModel3.ini" fileType="ini" key="music-volume" type="range" props="d" values="0:100" default="100" help="Choose the music volume in percentage, between 0% to 100%. Default is 100%." />
+            <setting caption="Flip stereo" core="supermodel" file="$configs/model3/ConfigModel3.ini" fileType="ini" key="flip-stereo" type="nbool" default="0" help="Choose if you swap left and right audio channels." />
+            <setting caption="Balance" core="supermodel" file="$configs/model3/ConfigModel3.ini" fileType="ini" key="balance" type="range" props="d" values="0:100" default="0" help="Choose the relative front/rear balance in percentage, between 0% to 100%. Default is 0%." />
+            <setting caption="Sound" core="supermodel" file="$configs/model3/ConfigModel3.ini" fileType="ini" key="no-sound" type="nbool" default="0" help="Choose if you disable sound board emulation sound effects. Default is disabled." />
+            <setting caption="No DSB" core="supermodel" file="$configs/model3/ConfigModel3.ini" fileType="ini" key="no-dsb" type="nbool" default="0" help="Choose to enable or disable Digital Sound Board MPEG music. Default is disabled." />
+            <setting caption="Sound engine" core="supermodel" file="$configs/model3/ConfigModel3.ini" fileType="ini" key="sound-engine" type="list" values="0:New sound engine based on MAME|1:Legacy sound engine" default="0" help="Choose between the legacy and new sound engines. Default is MAME engine." />
+        </menu>
+        <menu id="auto" caption="Supermodel Settings - Video" include="true">
+            <setting caption="Disable no throttle" core="supermodel" file="$configs/model3/ConfigModel3.ini" fileType="ini" key="no-throttle" type="nbool" default="0" help="Choose if you prefer to enable or disable 60Hz frame rate lock. Default is disabled." />
+            <setting caption="Multi texture" core="supermodel" file="$configs/model3/ConfigModel3.ini" fileType="ini" key="multi-texture" type="nbool" default="0" help="Choose if you prefer to use 8 texture maps for decoding. default is disabled." />
+            <setting caption="Quad rendering" core="supermodel" file="$configs/model3/ConfigModel3.ini" fileType="ini" key="quad-rendering" type="nbool" default="0" help="Choose if you prefer to enable proper quand rendering. Default is disabled." />
+            <setting caption="Crosshairs" core="supermodel" file="$configs/model3/ConfigModel3.ini" fileType="ini" key="crosshairs" type="list" values="0:Disabled|1:Enable for 1 player|2:Enable for 2 players" default="0" help="Choose if you prefer to show crosshairs. Default is disabled." />
+        </menu>
+        <menu id="auto" caption="Supermodel Settings - Core" include="true">
+            <setting caption="GPU multi threading" core="supermodel" file="$configs/model3/ConfigModel3.ini" fileType="ini" key="multi-threading" type="list" values="0:Enabled|1:Run in main thread|2:Disabled" default="0" help="Choose if you prefer to set graphics muti threadering in GPU or CPU. Default is enabled." />
+            <setting caption="PPC Frequency" core="supermodel" file="$configs/model3/ConfigModel3.ini" fileType="ini" key="ppc-frequency" type="range" props="d" values="1:1000" default="70" help="Choose the PowerPC frequency in MHz, between 1 to 1000. Default is 70." />
+            <setting caption="Service button" core="supermodel" file="$configs/model3/ConfigModel3.ini" fileType="ini" key="service-button" type="nbool" default="1" help="Choose to enable or disable the service menu on games (L3 = test, R3 = service). Default is enabled." />
+            <setting caption="Log level" core="supermodel" file="$configs/model3/ConfigModel3.ini" fileType="ini" key="log-level" type="list" values="info:Information|error:Error" default="info" help="Choose the level of informations in log file. Default is informations." />
+        </menu>
 		<!--
 		<menu id="auto" caption="Visual Pinball Settings" include="true">
 			<setting caption="Table Screen" core="vpinball:vpinball" if="board.ispcboard" file="$home/recalbox.conf" fileType="ini" key="pinball.screen1" type="list" default="None" values="eDP:eDP|HDMI-A-0:HDMI-A-0" help="Choose screen for Pinball Table" />
@@ -70,8 +96,8 @@
 	<menu id="Main" caption="MAIN MENU" animated="true">
 		<item id="RunKodi" icon="Kodi" caption="KODI MEDIA CENTER" help="Start kodi media player." if="feature.kodienabled and feature.kodiexists" />
 		<!--
-            SYSTEM SETTINGS
-        -->
+			SYSTEM SETTINGS
+		-->
 		<menu id="SystemSettings" icon="System" caption="SYSTEM SETTINGS" if="!menu.bartop" help="Select the language for your recalbox, select an external drive to store your games and configurations, check your current version and the free space on your drive">
 			<item id="RecalboxVersion" caption="VERSION" help="Shows your current recalboxOS version." />
 			<item id="UsedShare" caption="SHARE USAGE" help="Show how much space is used on your SHARE partition, located either on the SDCARD or on an external drive. The information shows how much GB are used and how much GB your storage has overall (example 13GB/26GB)."/>
@@ -91,8 +117,8 @@
 			<item id="Keyboard" caption="KEYBOARD" reboot="true" help="Select your keyboard layout." />
 		</menu>
 		<!--
-            UPDATE
-        -->
+			UPDATE
+		-->
 		<menu id="Update" icon="Updates" caption="UPDATES" help="Manage your recalbox updates. Select the update type. Activate update check.">
 			<item id="UpdateAvailable" caption="AVAILABLE UPDATE" help="Shows available update version." />
 			<item id="UpdateCheck" caption="CHECK UPDATES PERIODICALLY" help="Automatically check if an update is available. If so, it notifies you with a message." />
@@ -102,8 +128,8 @@
 			<item id="UpdateStart" caption="DOWNLOAD AND UPDATE MY RECALBOX" caption2="GO!" help="Check if an update is available, and start the update process." grayedHelp="No update available yet." />
 		</menu>
 		<!--
-            CRT
-        -->
+			CRT
+		-->
 		<menu id="Crt" icon="RRGBD" caption="RECALBOX RGB DUAL SETTINGS" if="!menu.bartop and hardware.rrgbd" help="Recalbox RGB Dual options and configuration.">
 			<item id="CrtMenuResolution" caption="MENU RESOLUTION" help="Select Recalbox's interface resolution. 480i is recommended for better details." />
 			<item id="CrtScreenType" caption="SCREEN TYPE" help="Select the type of your screen. If you don't know what you are doing, do not change this value." />
@@ -123,8 +149,8 @@
 			<item id="CrtScreenCalibration" caption="SCREEN CALIBRATION (COMING SOON)" help="Calibrate horizontal geometry (experimental feature)" />
 		</menu>
 		<!--
-            JAMMA
-        -->
+			JAMMA
+		-->
 		<menu id="RGBJAMMA" icon="RRGBD" caption="RECALBOX RGB JAMMA SETTINGS" if="!menu.bartop and hardware.rrgbj" help="Recalbox RGB Jamma options and configuration.">
 			<item id="CrtMenuResolution" caption="MENU RESOLUTION" help="Select Recalbox's interface resolution. 480i is recommended for better details." />
 			<item id="CrtScreenType" caption="SCREEN TYPE" help="Select the type of your screen. If you don't know what you are doing, do not change this value." />
@@ -185,9 +211,9 @@
 			<item id="CrtRunAhead" caption="RUN AHEAD (EXPERIMENTAL)" help="Use run ahead to reduce latency. Can have undesired effect on some emulators." />
 		</menu>
 		<!--
-            IN-GAME SETTINGS
-        -->
-    	<menu id="InGame" icon="InGame" caption="IN-GAME SETTINGS" help="Configure games display, ratio, filters (shaders), auto save and load and retroachievement account.">
+			IN-GAME SETTINGS
+		-->
+		<menu id="InGame" icon="InGame" caption="IN-GAME SETTINGS" help="Configure games display, ratio, filters (shaders), auto save and load and retroachievement account.">
 			<header caption="FEATURES" />
 			<item id="Rewind" caption="REWIND" help="This option allows you to rewind the game if you get killed by a monster, or if you make any other mistake. Use the HOTKEY + LEFT command within the game to rewind." />
 			<item id="SoftPatching" caption="SOFTPATCHING" help="Choose strategy\n\nAUTO: auto apply default patch\n\nLAUNCH LAST: always launch the last one (can be modified in edit game menu)\n\nSELECT: choose manually which patch to apply. Default one or patches in [ROM_NAME]-patches directory\n\nDISABLED: never apply patch" />
@@ -219,8 +245,8 @@
 			<item id="HashRoms" caption="HASH ROMS" caption2="RUN" help="Add hash of roms in your gamelists to have more accurate results in Netplay." />
 		</menu>
 		<!--
-            SYSTEM LIST & GAME LISTS
-        -->
+			SYSTEM LIST & GAME LISTS
+		-->
 		<menu id="Lists" icon="Lists" caption="SYSTEM-LIST &amp; GAMELIST SETTINGS" if="!menu.bartop" help="Configure system and gamelist filters and options">
 			<header caption="SYSTEM LISTS" />
 			<item id="ShowSystems" caption="SHOW SYSTEMS" help="Show or hide systems individually" />
@@ -260,12 +286,12 @@
 			<item id="ArcadeUseOfficielNames" caption="ALWAYS USE OFFICIAL NAMES" help="Always use arcade names from official databases. Overwrite manual edition &amp; scraper results." />
 		</menu>
 		<!--
-            USER INTERFACE
-        -->
+			USER INTERFACE
+		-->
 		<menu id="UI" icon="UI" caption="USER INTERFACE SETTINGS" if="!menu.bartop" help="Configure your EmulationStation experience. Select transition types, help prompts, screensaver behavior. You can also deactivate the onscreen keyboard if you have a real keyboard plugged into your recalbox.\nIf you've added games since the last boot, you can also refresh the gamelist from this menu.">
 			<!--
-                SCREENSAVER
-            -->
+				SCREENSAVER
+			-->
 			<menu id="Screensaver" caption="SCREENSAVER" help="Configure screensaver" >
 				<item id="ScreensaverTimeout" caption="SCREENSAVER AFTER" help="Start the screensaver after N minutes." />
 				<item id="ScreensaverType" caption="SCREENSAVER BEHAVIOR" help="Set the screensaver behavior. DIM will reduce the screen light, BLACK will turn the screen black, DEMO will launch demo mode." />
@@ -273,8 +299,8 @@
 			</menu>
 			<item id="Brightness" caption="BRIGHTNESS" if="board.hasbrightness" help="Adjust the screen brightness" />
 			<!--
-                THEME
-            -->
+				THEME
+			-->
 			<menu id="Theme" caption="THEME" help="Change the look of your Recalbox!">
 				<item id="ThemeSet" caption="THEME SET" help="Select a theme for your recalbox." />
 				<item id="ThemeCarousel" caption="CAROUSEL ANIMATION" help="Choose if carousel will be animated or not during transitions" />
@@ -288,8 +314,8 @@
 			<item id="SwapValidateCancel" caption="SWAP VALIDATE/CANCEL BUTTONS" help="Allow to swap validate button B/X and cancel button B/O" />
 			<item id="OSDClock" caption="CLOCK OSD" help="Display the current time in a corner of the screen." />
 			<!--
-                POPUP SETTINGS
-            -->
+				POPUP SETTINGS
+			-->
 			<menu id="PopupSettings" caption="POPUP SETTINGS" help="Set position and duration of popups.">
 				<item id="PopupHelpDuration" caption="HELP POPUP DURATION" help="Set duration of help popups, 0 means no popup." />
 				<item id="PopupMusicOnOff" caption="SHOW MUSIC POPUPS" help="When enabled, show music information every time a new music starts." />
@@ -297,29 +323,29 @@
 			</menu>
 		</menu>
 		<!--
-            TATE SETTINGS
-        -->
-    	<menu id="Tate" icon="Tate" caption="TATE SETTINGS" if="!menu.bartop" help="Manage screen and game rotation options">
-    	</menu>
+			TATE SETTINGS
+		-->
+		<menu id="Tate" icon="Tate" caption="TATE SETTINGS" if="!menu.bartop" help="Manage screen and game rotation options">
+		</menu>
 		<!--
-            CONTROLER SETTINGS
-        -->
+			CONTROLER SETTINGS
+		-->
 		<menu id="Controllers" icon="Controllers" caption="CONTROLLER SETTINGS" if="!menu.bartop" help="Add and configure all your controllers.">
 		</menu>
 		<!--
-            SOUND SETTINGS
-        -->
-    	<menu id="Sound" icon="Sound" caption="SOUND SETTINGS" help="Configure the sound options of your recalbox.">
+			SOUND SETTINGS
+		-->
+		<menu id="Sound" icon="Sound" caption="SOUND SETTINGS" help="Configure the sound options of your recalbox.">
 			<item id="SoundSystemVolumem" bootConf="true" caption="SYSTEM VOLUME" help="Set the volume of the sound output for the frontend and the games." />
 			<item id="SoundMusicVolume" caption="MUSIC VOLUME" help="Set the volume of the music in the frontend" />
 			<item id="SoundAudioMode" caption="AUDIO MODE" help="Select sound to play. Musics, videos sound, both or none" />
 			<item id="SoundAudioOutput" caption="OUTPUT DEVICE" if="!menu.bartop" help="Select your output device. Only HDMI and JACK are supported." />
 			<item id="SoundBTPairing" caption="PAIR A BLUETOOTH AUDIO DEVICE" caption2="CONNECT" help="Pair a bluetooth audio device. Put your device in discovery mode before starting." />
-    	</menu>
+		</menu>
 		<!--
-            NETWORK SETTINGS
-        -->
-    	<menu id="Network" icon="Network" caption="NETWORK SETTINGS" if="!menu.bartop" help="Configure the network options of your recalbox.\nCheck your network status and IP address, set the hostname and configure the WIFI.">
+			NETWORK SETTINGS
+		-->
+		<menu id="Network" icon="Network" caption="NETWORK SETTINGS" if="!menu.bartop" help="Configure the network options of your recalbox.\nCheck your network status and IP address, set the hostname and configure the WIFI.">
 			<item id="NetworkStatus" caption="STATUS" help="Displays CONNECTED, if you are connected, by checking if your recalbox can access the recalbox.com update server." />
 			<item id="NetworkIP" caption="IP ADDRESS" help="The IP address of your recalbox within your local network." />
 			<item id="NetworkHostname" caption="HOSTNAME" help="The name of your recalbox in your local network" reboot="true" />
@@ -330,11 +356,11 @@
 			<item id="NetworkSSID" caption="WIFI SSID" bootConf="true" grayedif="!feature.wifi" help="SSID (WIFI Name) of your network." grayedHelp="WIFI is disabled!" />
 			<item id="NetworkPassword" caption="WIFI KEY" bootConf="true" grayedif="!feature.wifi" help="Private key of your WIFI network." grayedHelp="WIFI is disabled!" />
 			<item id="NetworkWPS" caption="AUTOMATIC WPS CONNECTION" caption2="CONNECT" grayedif="!feature.wifi" help="If your Internet box has a WPS system, activate it and then click here!" grayedHelp="WIFI is disabled!" />
-    	</menu>
+		</menu>
 		<!--
-            SCRAPER
-        -->
-    	<menu id="Scraper" icon="Scraper" caption="SCRAPER" if="!menu.bartop" help="Get informations and visual for your games. The scraper downloads metadata and visuals for your games from different servers and enhances the user experience in EmulationStation completely.">
+			SCRAPER
+		-->
+		<menu id="Scraper" icon="Scraper" caption="SCRAPER" if="!menu.bartop" help="Get informations and visual for your games. The scraper downloads metadata and visuals for your games from different servers and enhances the user experience in EmulationStation completely.">
 			<item id="ScrapeFrom" caption="SCRAPE FROM" help="Select a server to scrape from. The SCREENSCRAPER server is recommended and is based on www.screenscraper.fr and scrapes game data in your language, if available." />
 			<item id="ScrapeFilter" caption="FILTER" help="Allows you to scrap only non-scraped games or to scrap all games." />
 			<item id="ScrapeSystems" caption="SYSTEMS" help="Allows you to choose which systems you would like to scrap." />
@@ -355,20 +381,20 @@
 			<item id="ScrapeOptionUsername" caption="USERNAME" help="user name for the selected scraper" grayedHelp="Username not required for the selected scraper" />
 			<item id="ScrapeOptionPassword" caption="PASSWORD" help="password for the selected scraper" grayedHelp="Password not required for the selected scraper" />
 		</menu>
-    	<item id="CheckBios" icon="Bios" caption="BIOS CHECKING" caption2="CHECK" if="!menu.bartop" help="Scan and check all your BIOS files and report everything in a comprehensive way." />
-    	<menu id="Download" icon="Download" caption="DOWNLOAD CONTENTS" if="!menu.bartop" help="Download various free games and free contents!">
+		<item id="CheckBios" icon="Bios" caption="BIOS CHECKING" caption2="CHECK" if="!menu.bartop" help="Scan and check all your BIOS files and report everything in a comprehensive way." />
+		<menu id="Download" icon="Download" caption="DOWNLOAD CONTENTS" if="!menu.bartop" help="Download various free games and free contents!">
 			<item id="DownloadGamePack" caption="Download games for {SYSTEM.NAME}" caption2="DOWNLOAD" help="Download a pack of free games, game demos and homebrew for {SYSTEM.NAME}" grayedHelp="No content available yet for {SYSTEM.NAME}!" />
-    	</menu>
-    	<item id="ShowLicense" icon="License" caption="OPEN-SOURCE LICENSE" caption2="SHOW" help="Shows the Recalbox license." />
+		</menu>
+		<item id="ShowLicense" icon="License" caption="OPEN-SOURCE LICENSE" caption2="SHOW" help="Shows the Recalbox license." />
 		<!--
-            ADVANCED SETTINGS
-        -->
+			ADVANCED SETTINGS
+		-->
 		<menu id="Advanced" icon="Advanced" caption="ADVANCED SETTINGS" if="!menu.bartop" help="Advanced settings. Please make sure you really know what you're doing, before changing any values in this menu.">
 			<item id="AdvDebugLogs" caption="ACTIVATE DEBUG/VERBOSE LOGS" help="Activate debug and verbose logs in Recalbox and Emulators." />
 			<item id="AdvShowFPS" caption="SHOW FRAMERATE" help="Show the framerate in EmulationStation and in game." />
 			<!--
-                BOOT SETTINGS
-            -->
+				BOOT SETTINGS
+			-->
 			<menu id="BootSettings" caption="BOOT SETTINGS" help="Configure boot options that make your recalbox boot straight into a system or into Kodi, lock a user to a single system, or directly show the gamelist.">
 				<item id="BootOnKodi" caption="KODI AT START" if="feature.kodiexists" help="Automatically start into Kodi on boot." grayedHelp="Tou cannot setup Kodi on boot when Kodi is disabled."/>
 				<item id="BootDoNotScan" caption="DO NOT SCAN NEW GAMES" help="Formerly called 'GAMELIST ONLY', it can highly speed up boot time by not scanning new files. Use it if your romsets are rarely updated." />
@@ -379,8 +405,8 @@
 				<item id="HideSystemView" caption="HIDE SYSTEM VIEW" help="When activated, Recalbox boot on gamelist and goes not allow to move back to the system list." />
 			</menu>
 			<!--
-                GLOBAL RESOLUTIONS
-            -->
+				GLOBAL RESOLUTIONS
+			-->
 			<menu id="Resolutions" caption="RESOLUTIONS" if="!hardware.crt" help="Select system, frontend and emulator resolutions.">
 				<item id="ResolutionGlobal" caption="GLOBAL RESOLUTION" help="Global resolution is the resolution used by default when specific resolutions are undefined." />
 				<item id="ResolutionFrontEnd" caption="EMULATIONSTATION RESOLUTION" help="Select the resolution EmulationStation will use." />
@@ -388,8 +414,8 @@
 				<item id="ResolutionEmulators" foreach="systems.visible" caption="FOR {SYSTEM.NAME}" help="Select the resolution used by the emulator '{SYSTEM.NAME}'." />
 			</menu>
 			<!--
-                ADVANCED EMULATOR CONFIGURATION
-            -->
+				ADVANCED EMULATOR CONFIGURATION
+			-->
 			<menu id="AdvancedEmulatorOptionsList" caption="ADVANCED EMULATOR CONFIGURATION" help="Override global options like emulator, core, ratio and more for each available system in your recalbox.">
 				<menu id="AdvancedSingleEmulatorOptions" foreach="systems.visible" caption="{SYSTEM.NAME} - {SYSTEM.DEFAULTEMULATOR}" help="Set options for system {SYSTEM.NAME}">
 					<item id="PerSystemEmulator" caption="Emulator" help="Select which emulator to use when you start a game for this system." />
@@ -403,8 +429,8 @@
 				</menu>
 			</menu>
 			<!--
-                KODI SETTINGS
-            -->
+				KODI SETTINGS
+			-->
 			<menu id="Kodi" caption="KODI MEDIA CENTER" if="feature.kodiexists" help="Set the way you want to use Kodi mediaplayer.">
 				<item id="EnableKodi" caption="ENABLE KODI" help="Enable or disable Kodi. If kodi is disabled, you won't be able to start it with the X button, or start it automatically at boot. The menu entry will be removed as well." />
 				<item id="KodiResolution" caption="KODI RESOLUTION" help="elect the resolution for Kodi interface and videos" />
@@ -423,15 +449,15 @@
 			<item id="BootloaderUpdate" if="board.ispi4board or board.ispi5board" caption="BOOTLOADER UPDATE" caption2="UPDATE!" help="Update Pi4 / Pi400 or Pi5 bootloader if required." />
 			<item id="Overclock" caption="OVERCLOCK" help="Overclock your board to increase the performance.\nOverclock settings are tested and validated by the community. Keep in mind that overclocking your board can void your warranty." grayedHelp="Recalbox does not support overclocking for your board." />
 		</menu>
-    	<menuref id="Quit" icon="Quit" />
+		<menuref id="Quit" icon="Quit" />
 	</menu>
 	<!--
 		GAMELIST MENU
 	-->
 	<menu id="Gamelist" caption="CONTEXTUAL OPTIONS">
 		<!--
-            EDIT METADATA
-        -->
+			EDIT METADATA
+		-->
 		<menu id="EditGame" caption="EDIT GAME {GAME.NAME}" altCaptionIf="game.isfolder;EDIT FOLDER {GAME.NAME}" if="game.isgame or game.isfolder" grayedif="game.isreadonly" help="Show options related to {GAME.NAME} and allow editing game metadata." grayedHelp="You cannot edit this game because it is a pre-installed game or it is stored on a read-only device" >
 			<item id="MetadataSetEmulator" caption="RUN WITH" if="game.isgame" help="Select the emulator to use to run {GAME.NAME}" />
 			<item id="MetadataSoftpatching" caption="SET PATCH" if="game.isgame" grayedif="!game.hassoftpatch or !game.hassoftpatchcore" help="Select patch to use when running an emulator supporting softpatching." grayedHelp="Either the game has no patch or the emulator selected to run this game is not supporting softpatching." />
@@ -458,9 +484,9 @@
 		<item id="DownloadGamePack" caption="DOWNLOAD GAMES" if="system.hasdownloader" help="This option allows you to download games for the current system." />
 		<item id="JumpToLetter" caption="JUMP TO LETTER" caption2="JUMP" help="Open the Quick Jump selector." />
 		<item id="SearchInSystem" caption="SEARCH GAMES HERE" caption2="SEARCH" help="This option allows you to search games specifically in the current system only." />
-        <item id="SearchOtherVersion" caption="SEARCH OTHER VERSIONS" grayedif="!game.isgame" help="This option allows search other versions of a game." />
-        <item id="SearchByLicence" caption="SEARCH BY LICENCE" grayedif="!game.isgame or !game.hasslicences" help="This option allows search others games with the same licence." />
-        <item id="SortGames" caption="SORT GAMES BY" grayedif="system.isselfsorted" help="Select the way the game list is sorted (alphabetically, by notation...)." grayedHelp="This list has a natural order and can't be sorted." />
+		<item id="SearchOtherVersion" caption="SEARCH OTHER VERSIONS" grayedif="!game.isgame" help="This option allows search other versions of a game." />
+		<item id="SearchByLicence" caption="SEARCH BY LICENCE" grayedif="!game.isgame or !game.hasslicences" help="This option allows search others games with the same licence." />
+		<item id="SortGames" caption="SORT GAMES BY" grayedif="system.isselfsorted" help="Select the way the game list is sorted (alphabetically, by notation...)." grayedHelp="This list has a natural order and can't be sorted." />
 		<!--menuref id="Arcade" grayedif="!system.isarcade" /-->
 		<item id="DecorateGames" caption="DECORATIONS" help="Select what kind of information you want to see on the right of your gamelist: regions flags, players or game genre." />
 		<item id="HighlightRegion" caption="HIGHLIGHT GAMES OF REGION..." help="Select a region to filter out games not matching the selected region." />
@@ -468,7 +494,7 @@
 		<item id="ShowOnlyFavorites" caption="SHOW ONLY FAVORITES" grayedif="system.isfavorites" help="Switch between seing or not only the favorites games. To add a game in the favorite list, select the game and toggle its state using 'Y'." grayedHelp="You can't hide favorites in the Favorite system!" />
 		<item id="ShowFavoriteFirst" caption="FAVORITES FIRST" grayedif="system.isfavorites or system.isarcade" help="Display favorites at the top of gamelists." grayedHelp="Favorites are always fist in the Favorite system!" />
 		<item id="UpdateGamelists" caption="UPDATE GAMES LISTS" caption2="UPDATE!" grayedif="system.isvirtual" help="Updates the gamelists, if you added games since the last boot." grayedHelp="Virtual systems cannot be updated. Update real systems instead." />
-       	<menuref id="AdvancedSingleEmulatorOptions" caption="Advanced system settings" help="Set advanced settings for system {SYSTEM.NAME}" />
+	   	<menuref id="AdvancedSingleEmulatorOptions" caption="Advanced system settings" help="Set advanced settings for system {SYSTEM.NAME}" />
 		<menuref id="Main" if="!menu.nomenu" />
 		<menuref id="Quit" if="!menu.nomenu" />
 	</menu>

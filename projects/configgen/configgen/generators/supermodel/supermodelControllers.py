@@ -8,6 +8,9 @@ import configgen.recalboxFiles as recalboxFiles
 
 def generateControllerConfig(self, playersControllers: ControllerPerPlayer):
 
+    configFile = recalboxFiles.CONF + '/model3/ConfigModel3.ini'
+    controlsFile = recalboxFiles.CONF + '/model3/Supermodel.ini'
+
     ################ Mapping Conversion Supermodel to Recalbox ################
 
     # set recalbox Hotkey
@@ -28,7 +31,7 @@ def generateControllerConfig(self, playersControllers: ControllerPerPlayer):
         "InputTestA":               InputItem.ItemL3,
     }
 
-##################### Player 1 controllers ###############################
+    ##################### Player 1 controllers ###############################
 
     BUTTONS_P1: Dict[str, int] = \
     {
@@ -198,7 +201,7 @@ def generateControllerConfig(self, playersControllers: ControllerPerPlayer):
         "InputMagicalLeverDown2":   InputItem.ItemDown,
         "InputMagicalLeverUp2":     InputItem.ItemUp,
         # Magical Truck Adventure controls
-        "InputMagicalLever2":       InputItem.ItemJoy1Left, #change to joyleft
+        "InputMagicalLever2":       InputItem.ItemJoy1Left,  # change to joyleft
     }
 
     ###### Map an Recalbox direction to the corresponding Supermodel ######
@@ -247,7 +250,7 @@ def generateControllerConfig(self, playersControllers: ControllerPerPlayer):
         # Output format BUTTONX
         if inputItem.IsButton:
             return '{}{}'.format(TYPE_TO_NAME[inputItem.Type], inputItem.Id + 1)
-        # Ouput format RYAXIS, RXAXIS, XAXIS, YAXIS
+        # Output format RYAXIS, RXAXIS, XAXIS, YAXIS
         if inputItem.IsAxis:
             return '{}'.format(SUPERMODEL_JOY[targetConf[x]])
         # Output format POV1_DOWN
@@ -272,6 +275,7 @@ def generateControllerConfig(self, playersControllers: ControllerPerPlayer):
                 return '{}_POS'.format(SUPERMODEL_JOY[ANALOG_JOYSTICK_P1[x]])
 
         raise TypeError
+
     # For R2/L2 axis or button
     def getAxisOrButton(inputItem: InputItem):
         if inputItem.IsButton:
@@ -289,28 +293,28 @@ def generateControllerConfig(self, playersControllers: ControllerPerPlayer):
 
     # Load Configuration
     from configgen.settings.iniSettings import IniSettings
-    supermodelControllersSettings = IniSettings(recalboxFiles.supermodelControlsIni, True)
+    supermodelControllersSettings = IniSettings(controlsFile, True)
     supermodelControllersSettings.loadFile(True)
     from configgen.settings.keyValueSettings import keyValueSettings
-    supermodelSettings = keyValueSettings(recalboxFiles.supermodelConfigFile)
+    supermodelSettings = keyValueSettings(configFile)
     supermodelSettings.loadFile(True)
 
-    ## Set default configuration 
-    ## set emulated Net options desactived on default doesn't work on linux at the moment
-    ## Network board - experimental build for win32 only
+    # Set default configuration
+    # set emulated Net options desactived on default doesn't work on linux at the moment
+    # Network board - experimental build for win32 only
     supermodelControllersSettings.setString(self.SECTION_GLOBAL, "AddressOut", '"127.0.0.1"') \
                                  .setInt(self.SECTION_GLOBAL, "Network", 0) \
                                  .setInt(self.SECTION_GLOBAL, "SimulateNet", 0) \
                                  .setInt(self.SECTION_GLOBAL, "PortIn", 1970) \
                                  .setInt(self.SECTION_GLOBAL, "PortOut", 1971)
 
-    ## Set auto triggers activate on default
-    ## automatic reload when off-screen
+    # Set auto triggers activate on default
+    # automatic reload when off-screen
     supermodelControllersSettings.setInt(self.SECTION_GLOBAL, "InputAutoTrigger", 1) \
                                  .setInt(self.SECTION_GLOBAL, "InputAutoTrigger2", 1)
 
     # Set sensitivity analog configurable in ConfigModel3.ini
-    #InputKeySensitivity
+    # InputKeySensitivity
     supermodelControllersSettings.setString(self.SECTION_GLOBAL, "InputKeySensitivity", supermodelSettings.getString("sensitivity", ""))
 
     # Set deadzone analog configurable in ConfigModel3.ini
@@ -322,8 +326,8 @@ def generateControllerConfig(self, playersControllers: ControllerPerPlayer):
     supermodelControllersSettings.setString(self.SECTION_GLOBAL, "InputJoy1RXDeadZone", deadzone) \
                                  .setString(self.SECTION_GLOBAL, "InputJoy1RYDeadZone", deadzone)
     # triggers R2/L2 player 1
-#    supermodelControllersSettings.setOption(self.SECTION_GLOBAL, "InputJoy1RZDeadZone", deadzone)
-#    supermodelControllersSettings.setOption(self.SECTION_GLOBAL, "InputJoy1ZDeadZone", deadzone)
+    # supermodelControllersSettings.setOption(self.SECTION_GLOBAL, "InputJoy1RZDeadZone", deadzone)
+    # supermodelControllersSettings.setOption(self.SECTION_GLOBAL, "InputJoy1ZDeadZone", deadzone)
     # joystick1 Player 2
     supermodelControllersSettings.setString(self.SECTION_GLOBAL, "InputJoy2YDeadZone", deadzone) \
                                  .setString(self.SECTION_GLOBAL, "InputJoy2ZDeadZone", deadzone)
@@ -389,7 +393,7 @@ def generateControllerConfig(self, playersControllers: ControllerPerPlayer):
                 supermodelControllersSettings.setString(self.SECTION_GLOBAL, x, '"{}_{}"'.format(padIndex, getConfigValueJ1(inp)))
 
         for x in ANALOG_JOYSTICK_P1:
-            if pad.HasInput(ANALOG_JOYSTICK_P1[x]): # for up/left direction
+            if pad.HasInput(ANALOG_JOYSTICK_P1[x]):  # for up/left direction
                 inp = pad.Input(ANALOG_JOYSTICK_P1[x])
                 supermodelControllersSettings.setString(self.SECTION_GLOBAL, x, '"{}_{}"'.format(padIndex, getPositionConfigValue(inp)))
 

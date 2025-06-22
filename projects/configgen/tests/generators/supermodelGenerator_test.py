@@ -2,19 +2,17 @@
 import pytest
 from configgen.Emulator import Emulator
 import configgen.generators.supermodel.supermodelGenerator as supermodelGenerator
-import configgen.generators.supermodel.supermodelControllers as supermodelControllers
 from configgen.generators.supermodel.supermodelGenerator import SupermodelGenerator
 from configgen.settings.keyValueSettings import keyValueSettings
-
-import configgen.controllers.controller as controllersConfig
-
 from tests.generators.FakeArguments import Arguments
 
 
 @pytest.fixture
 def emulator():
-    supermodelGenerator.recalboxFiles.supermodelConfigFile = 'tests/resources/ConfigModel3.ini'
-    supermodelControllers.recalboxFiles.supermodelControlsIni = 'tests/tmp/supermodel.ini'
+    supermodelGenerator.SupermodelGenerator.configFile = 'tests/resources/ConfigModel3.ini'
+    supermodelGenerator.SupermodelGenerator.configFile = 'tests/resources/ConfigModel3.ini'
+    supermodelGenerator.SupermodelGenerator.controlsFile = 'tests/tmp/supermodel.ini'
+
     return SupermodelGenerator()
 
 
@@ -38,6 +36,5 @@ def test_simple_generate_supermodel(emulator, system, mocker, controller_configu
                              '-no-multi-texture', '-legacy3d',
                              '-crosshairs=1', '-gpu-multi-threaded',
                              '-ppc-frequency=100',
-                             '-load-state=/recalbox/share/saves/model3/',
                              '-log-output=/recalbox/share/system/configs/model3/Supermodel.log',
                              '-log-level=info']

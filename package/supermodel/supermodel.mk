@@ -4,9 +4,10 @@
 #
 ################################################################################
 
-SUPERMODEL_VERSION = r862
-SUPERMODEL_SITE = svn://svn.code.sf.net/p/model3emu/code/trunk
-SUPERMODEL_SITE_METHOD = svn
+# Commit of 2025/05/28
+SUPERMODEL_VERSION = 487d642a808273f99611bcee9badeddc317849f0
+SUPERMODEL_SITE = https://github.com/trzy/Supermodel.git
+SUPERMODEL_SITE_METHOD = git
 SUPERMODEL_LICENSE = GPL2
 SUPERMODEL_LICENSE_FILES = Docs/LICENSE.txt
 SUPERMODEL_DEPENDENCIES = zlib libpng libogg libvorbis sdl2_net sdl2 libglu arcade-dats
@@ -27,11 +28,12 @@ define SUPERMODEL_INSTALL_TARGET_CMDS
 		$(TARGET_DIR)/usr/bin/supermodel
 	$(INSTALL) -D -m 0644 $(@D)/Config/Games.xml \
 		$(TARGET_DIR)/recalbox/share_init/system/configs/model3/Games.xml
-	$(INSTALL) -D -m 0644 $(@D)/Config/Supermodel.ini \
-		$(TARGET_DIR)/recalbox/share_init/system/configs/model3/Supermodel.ini
-	$(INSTALL) -D -m 0644 $(@D)/Config/Supermodel.ini \
-		$(TARGET_DIR)/recalbox/share_init/system/configs/model3/Supermodel.ini.origin
 	mkdir -p $(TARGET_DIR)/recalbox/share_init/saves/model3/NVRAM
+	cp -pn $(SUPERMODEL_PKGDIR)/NVRAM/* \
+		$(TARGET_DIR)/recalbox/share_init/saves/model3/NVRAM/
+	mkdir -p $(TARGET_DIR)/usr/share/supermodel/Assets
+	$(INSTALL) -D -m 0644 $(@D)/Assets/* \
+		$(TARGET_DIR)/usr/share/supermodel/Assets/
 endef
 
 define SUPERMODEL_LINE_ENDINGS_FIXUP
@@ -41,6 +43,6 @@ define SUPERMODEL_LINE_ENDINGS_FIXUP
 	sed -i -E -e "s|\r$$||g" $(@D)/Src/Graphics/New3D/R3DShaderTriangles.h
 endef
 
-SUPERMODEL_PRE_PATCH_HOOKS += SUPERMODEL_LINE_ENDINGS_FIXUP
+# SUPERMODEL_PRE_PATCH_HOOKS += SUPERMODEL_LINE_ENDINGS_FIXUP
 
 $(eval $(generic-package))

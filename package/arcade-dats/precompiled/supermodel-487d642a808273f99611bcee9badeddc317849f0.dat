@@ -5,8 +5,8 @@
     <name>Model3</name>
     <description>Model3</description>
     <category>Emulation</category>
-    <version>0.258</version>
-    <date>30/08/2023</date>
+    <version>0.277</version>
+    <date>30/04/2025</date>
     <author>Recalbox</author>
     <homepage>https://www.recalbox.com/</homepage>
     <clrmamepro/>
@@ -78,7 +78,7 @@
     <driver status="preliminary"/>
   </machine>
   <machine name="dayto2pe" sourcefile="sega/model3.cpp">
-    <description>Daytona USA 2 Power Edition (Japan)</description>
+    <description>Daytona USA 2: Power Edition (Japan)</description>
     <year>1998</year>
     <manufacturer>Sega</manufacturer>
     <rom name="epr-20886.ic2" size="131072" crc="65b05f98" sha1="b83a2a6e7ec3d2fcd34ce701ffa66d99f6feb86d"/>
@@ -151,7 +151,7 @@
     <driver status="preliminary"/>
   </machine>
   <machine name="daytona2" sourcefile="sega/model3.cpp">
-    <description>Daytona USA 2 (Japan, Revision A)</description>
+    <description>Daytona USA 2: Battle on the Edge (Japan, Revision A)</description>
     <year>1998</year>
     <manufacturer>Sega</manufacturer>
     <rom name="epr-20861a.17" size="2097152" crc="89ba8e78" sha1="7d27124b976a63fdadd16551a664b2cc8cc08e79"/>
@@ -1871,6 +1871,87 @@
     <rom name="epr-19609a.18" size="524288" crc="ec418b68" sha1="8455db7e174ea00db30b7e61681ac7b7fcd9ba1c"/>
     <rom name="epr-19610a.17" size="524288" crc="53f5cd94" sha1="e27609165087ef7000b61ce628883561ffe64b22"/>
     <rom name="epr-19611a.21" size="262144" crc="9d4a34f6" sha1="6de2cde8fd4caae51d48fe5d5c89d01e0e63e258"/>
+    <rom name="epr-19612.2" merge="epr-19612.2" size="131072" crc="13978fd4" sha1="bb597914a34308376239afab6e04fc231e39e379"/>
+    <rom name="mpr-19573.27" size="2097152" crc="57b61d65" sha1="add743a5c9b61912028ffd8b4f03ec88ba0d63f4"/>
+    <rom name="mpr-19574.26" size="2097152" crc="9be8f314" sha1="7fd3006bbcebcbff17c5c33c581cd3d66c804074"/>
+    <rom name="mpr-19575.29" size="2097152" crc="dab11c34" sha1="457e19f938fbae414efae186838c94d8e20bbe4a"/>
+    <rom name="mpr-19576.28" size="2097152" crc="85f9b587" sha1="0f954a82c3cac0c5127ed3578c3f0dd9de1e51fd"/>
+    <rom name="mpr-19577.31" size="2097152" crc="36a1fe5d" sha1="d8e501b6cd5efc18c407b62e8074726a7ca63b22"/>
+    <rom name="mpr-19578.30" size="2097152" crc="ae882c42" sha1="4443b56731e67ea9ce3dbb23e20a0f784073404e"/>
+    <rom name="mpr-19579.33" size="2097152" crc="af9698d0" sha1="f342a386c876ab41999465c5071687a03ace08b9"/>
+    <rom name="mpr-19580.32" size="2097152" crc="62503cee" sha1="f2f1084d35225f27680b9883671f35b3141d574c"/>
+    <rom name="mpr-19581.35" size="2097152" crc="8863c2d7" sha1="7f9fe110cf2570ebefbee216b9d26a75c303faa8"/>
+    <rom name="mpr-19582.34" size="2097152" crc="c8b9cf1a" sha1="df0f58710c58778cbc54eee6457ae61f83779fc8"/>
+    <rom name="mpr-19583.37" size="2097152" crc="c22cb5aa" sha1="67d9f2d75d4cc0e0dba6b2061c22fcc2f33239e3"/>
+    <rom name="mpr-19584.36" size="2097152" crc="256b056c" sha1="2395c7fbf359af9a4bc1ecbc377f3bcc04317c7f"/>
+    <rom name="mpr-19585.39" size="2097152" crc="e2598012" sha1="5f4124b5134553513262c8401052899551179cb1"/>
+    <rom name="mpr-19586.38" size="2097152" crc="ac37163e" sha1="a35147011f612363754ffe43dca4c2fa2e27056e"/>
+    <rom name="mpr-19587.41" size="2097152" crc="c288c910" sha1="730874b7f8162583ba6400a0ee26a84d407e327d"/>
+    <rom name="mpr-19588.40" size="2097152" crc="42e20ae9" sha1="3a9b464b74627e0f6501cff6da50d0503ef54864"/>
+    <rom name="mpr-19589.4" size="4194304" crc="5482238f" sha1="32480284d35b66035ef878761d0b4b8d63eec468"/>
+    <rom name="mpr-19590.3" size="4194304" crc="a5cd4718" sha1="15478ddf519655038762959cd9ecd306c945b626"/>
+    <rom name="mpr-19591.2" size="4194304" crc="48e1aaff" sha1="c90cc70f049f6bd41cc28b02af29bcea4a6a0c31"/>
+    <rom name="mpr-19592.1" size="4194304" crc="d9003b6f" sha1="c8242645619b1a02c29ca3f941461f163c9bf38f"/>
+    <rom name="mpr-19593.8" size="4194304" crc="21e48ff8" sha1="d45b9a20485e671e4403881b4bafefd6a5ccabbd"/>
+    <rom name="mpr-19594.7" size="4194304" crc="654c26b0" sha1="de5aaa12b121878dd6fd9dfa79f9b996d1c53295"/>
+    <rom name="mpr-19595.6" size="4194304" crc="d06fd9d6" sha1="4be22886ee4bdeee001d5914735171f10fc1fc8e"/>
+    <rom name="mpr-19596.5" size="4194304" crc="5672e3f4" sha1="1caf5fb2879657868d02da86de8ae2f15139572b"/>
+    <rom name="mpr-19597.12" size="4194304" crc="4d0ffe60" sha1="7db2ca50499f3e9f9d423e83b68b12ff8ec8f9c7"/>
+    <rom name="mpr-19598.11" size="4194304" crc="a081592e" sha1="c97596185fe383dce941b87c47251a80cc6cec3e"/>
+    <rom name="mpr-19599.10" size="4194304" crc="65c1d33c" sha1="a9c605393203b98f355a7bed4cbd435e38070816"/>
+    <rom name="mpr-19600.9" size="4194304" crc="a25da127" sha1="e5f598747df05212223a4fe87f5b6e60f4e0c9ab"/>
+    <rom name="mpr-19601.22" size="4194304" crc="ba350fcc" sha1="b85a9d45e06e048c3e777cbb190d20b5ef72d1b3"/>
+    <rom name="mpr-19602.24" size="4194304" crc="a92231c1" sha1="9ecf97dce0a2184dc31906c6090c27494188384c"/>
+    <rom name="mpr-19603.57" merge="mpr-19603.57" size="2097152" crc="b1b1765f" sha1="cdcb4d6e6507322f84ac5153b386c3eb5d031e22"/>
+    <rom name="mpr-19604.58" merge="mpr-19604.58" size="2097152" crc="6ac85b49" sha1="3e74ae6e9ac7b208e2cd5ebdf80bb3cee19d436d"/>
+    <rom name="mpr-19605.59" merge="mpr-19605.59" size="2097152" crc="bec891eb" sha1="357849d2842ac77f9945eb4a0ca89253e474f617"/>
+    <rom name="mpr-19606.60" merge="mpr-19606.60" size="2097152" crc="adad46b2" sha1="360b23870f1d15ab527fae1bb731da6e7a8b19c1"/>
+    <device_ref name="ppc603e"/>
+    <device_ref name="m68000"/>
+    <device_ref name="93c46_16"/>
+    <device_ref name="nvram"/>
+    <device_ref name="rtc72421"/>
+    <device_ref name="315_5649"/>
+    <device_ref name="screen"/>
+    <device_ref name="palette"/>
+    <device_ref name="gfxdecode"/>
+    <device_ref name="speaker"/>
+    <device_ref name="speaker"/>
+    <device_ref name="scsp"/>
+    <device_ref name="scsp"/>
+    <device_ref name="segabill"/>
+    <device_ref name="z80"/>
+    <device_ref name="315_5338a"/>
+    <device_ref name="scsi"/>
+    <device_ref name="scsi_slot"/>
+    <device_ref name="scsi_slot"/>
+    <device_ref name="scsi_slot"/>
+    <device_ref name="scsi_slot"/>
+    <device_ref name="scsi_slot"/>
+    <device_ref name="scsi_slot"/>
+    <device_ref name="scsi_slot"/>
+    <device_ref name="lsi53c810"/>
+    <device_ref name="m3comm"/>
+    <device_ref name="m68000"/>
+    <device_ref name="ram"/>
+    <device_ref name="dsbz80_device"/>
+    <device_ref name="z80"/>
+    <device_ref name="i8251"/>
+    <device_ref name="clock"/>
+    <device_ref name="i8251"/>
+    <device_ref name="clock"/>
+    <driver status="preliminary"/>
+  </machine>
+  <machine name="scuddxo" sourcefile="sega/model3.cpp" cloneof="scud" romof="scud">
+    <description>Scud Race / Sega Super GT - Deluxe (Export)</description>
+    <year>1996</year>
+    <manufacturer>Sega</manufacturer>
+    <rom name="epr-19338a.bin" merge="epr-19338a.bin" size="65536" crc="c9fac464" sha1="47b9ab7921a685c01629afb592d597faa11d2bd6"/>
+    <rom name="epr-19607.20" size="524288" crc="365ce059" sha1="8e6c21744fa42a3ee941fc4744ab9465d70f6972"/>
+    <rom name="epr-19608.19" size="524288" crc="56b46d26" sha1="1b1a0bc862763e7a6c40d5c6213f9681607e14ef"/>
+    <rom name="epr-19609.18" size="524288" crc="75d2675c" sha1="fde6935deaef889bfd8a7225490ee7fd66ece7f7"/>
+    <rom name="epr-19610.17" size="524288" crc="3632870a" sha1="321e260cad93632e9a177ec0597d841abb16b698"/>
+    <rom name="epr-19611.21" size="262144" crc="8888bf36" sha1="33dfed490fb0f244e076e3854aba7a6473f56844"/>
     <rom name="epr-19612.2" merge="epr-19612.2" size="131072" crc="13978fd4" sha1="bb597914a34308376239afab6e04fc231e39e379"/>
     <rom name="mpr-19573.27" size="2097152" crc="57b61d65" sha1="add743a5c9b61912028ffd8b4f03ec88ba0d63f4"/>
     <rom name="mpr-19574.26" size="2097152" crc="9be8f314" sha1="7fd3006bbcebcbff17c5c33c581cd3d66c804074"/>

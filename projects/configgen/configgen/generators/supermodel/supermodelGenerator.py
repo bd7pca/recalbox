@@ -7,20 +7,24 @@ from configgen.Emulator import Emulator
 from configgen.controllers.controller import ControllerPerPlayer
 from configgen.generators.Generator import Generator
 from configgen.settings.keyValueSettings import keyValueSettings
+from configgen.utils.architecture import Architecture
 
 
 class SupermodelGenerator(Generator):
 
+    configFile = recalboxFiles.CONF + '/model3/ConfigModel3.ini'
+
     SECTION_GLOBAL = "Global"
 
-    ## -----AUDIO-----
+    # -----AUDIO-----
+
     @staticmethod
     def GetMusicVolume(_) -> List[str]:
         musicVolume: List[str] = []
-        supermodelSettings = keyValueSettings(recalboxFiles.supermodelConfigFile)
+        supermodelSettings = keyValueSettings(SupermodelGenerator.configFile)
         supermodelSettings.loadFile(True)
         MusicVol = supermodelSettings.getInt("music-volume", 100)
-        print("MusicVol:{} {}".format(MusicVol, recalboxFiles.supermodelConfigFile))
+        print("MusicVol:{} {}".format(MusicVol, SupermodelGenerator.configFile))
         if MusicVol != 100:
             musicVolume.append("-music-volume={}".format(MusicVol))
         return musicVolume
@@ -28,7 +32,7 @@ class SupermodelGenerator(Generator):
     @staticmethod
     def GetNoSound(_) -> List[str]:
         noSound: List[str] = []
-        supermodelSettings = keyValueSettings(recalboxFiles.supermodelConfigFile)
+        supermodelSettings = keyValueSettings(SupermodelGenerator.configFile)
         supermodelSettings.loadFile(True)
         soundState = supermodelSettings.getInt("no-sound", 0)
         if soundState == 1:
@@ -38,7 +42,7 @@ class SupermodelGenerator(Generator):
     @staticmethod
     def GetVolume(_) -> List[str]:
         Volume: List[str] = []
-        supermodelSettings = keyValueSettings(recalboxFiles.supermodelConfigFile)
+        supermodelSettings = keyValueSettings(SupermodelGenerator.configFile)
         supermodelSettings.loadFile(True)
         Vol = supermodelSettings.getInt("sound-volume", 100)
         if Vol != 100:
@@ -48,7 +52,7 @@ class SupermodelGenerator(Generator):
     @staticmethod
     def GetDsb(_) -> List[str]:
         DSB: List[str] = []
-        supermodelSettings = keyValueSettings(recalboxFiles.supermodelConfigFile)
+        supermodelSettings = keyValueSettings(SupermodelGenerator.configFile)
         supermodelSettings.loadFile(True)
         currentDsb = supermodelSettings.getInt("no-dsb", 0)
         if currentDsb == 1:
@@ -58,7 +62,7 @@ class SupermodelGenerator(Generator):
     @staticmethod
     def GetFlipStereo(_) -> List[str]:
         flipStereo: List[str] = []
-        supermodelSettings = keyValueSettings(recalboxFiles.supermodelConfigFile)
+        supermodelSettings = keyValueSettings(SupermodelGenerator.configFile)
         supermodelSettings.loadFile(True)
         SwitchStereo = supermodelSettings.getInt("flip-stereo", 0)
         if SwitchStereo == 1:
@@ -68,7 +72,7 @@ class SupermodelGenerator(Generator):
     @staticmethod
     def GetBalance(_) -> List[str]:
         BalanceSound: List[str] = []
-        supermodelSettings = keyValueSettings(recalboxFiles.supermodelConfigFile)
+        supermodelSettings = keyValueSettings(SupermodelGenerator.configFile)
         supermodelSettings.loadFile(True)
         balance = supermodelSettings.getInt("balance", 0)
         if balance != 0:
@@ -79,7 +83,7 @@ class SupermodelGenerator(Generator):
     @staticmethod
     def GetSoundEngine(_) -> List[str]:
         SoundEngine: List[str] = []
-        supermodelSettings = keyValueSettings(recalboxFiles.supermodelConfigFile)
+        supermodelSettings = keyValueSettings(SupermodelGenerator.configFile)
         supermodelSettings.loadFile(True)
         soundType = supermodelSettings.getInt("sound-engine", -1)
         if soundType == 0:
@@ -88,18 +92,21 @@ class SupermodelGenerator(Generator):
             SoundEngine.append("-legacy-scsp")
         return SoundEngine
 
-    ## -----VIDEO-----
+    # -----VIDEO-----
+
     @staticmethod
-    def GetResolution(_) -> List[str]:
-        ## get current resolution.
+    def GetResolution(system: Emulator) -> List[str]:
+        # get current resolution.
         reso: List[str] = []
-        supermodelSettings = keyValueSettings(recalboxFiles.supermodelConfigFile)
+        currentResolution = "0,0"
+        supermodelSettings = keyValueSettings(SupermodelGenerator.configFile)
         supermodelSettings.loadFile(True)
         getConfig = supermodelSettings.getString("resolution", "")
         if getConfig == "auto":
-            from configgen.utils.videoMode import getCurrentResolution
-            width, height = getCurrentResolution()
-            currentResolution = ("{}".format(width)) + "," + ("{}".format(height))
+            from configgen.utils.resolutions import ResolutionParser
+            resolution = ResolutionParser(system.VideoMode)
+            if resolution.isSet and resolution.selfProcess:
+                currentResolution = ("{}".format(resolution.width)) + "," + ("{}".format(resolution.height))
             reso.append("-fullscreen")
             reso.append("-res=" + currentResolution)
         elif getConfig == "none":
@@ -109,8 +116,8 @@ class SupermodelGenerator(Generator):
             reso.append("-res=" + getConfig)
         return reso
 
-    ## added in version r835 :
-    ## -wide-bg When wide-screen mode is enabled, also expand the 2D background layer to screen width
+    # added in version r835 :
+    # -wide-bg When wide-screen mode is enabled, also expand the 2D background layer to screen width
     @staticmethod
     def GetScreenRatio(system: Emulator) -> List[str]:
         ratio: List[str] = []
@@ -122,7 +129,7 @@ class SupermodelGenerator(Generator):
     @staticmethod
     def GetThrottle(_) -> List[str]:
         Throttle: List[str] = []
-        supermodelSettings = keyValueSettings(recalboxFiles.supermodelConfigFile)
+        supermodelSettings = keyValueSettings(SupermodelGenerator.configFile)
         supermodelSettings.loadFile(True)
         throttle: int = supermodelSettings.getInt("no-throttle", 0)
         if throttle == 1:
@@ -132,7 +139,7 @@ class SupermodelGenerator(Generator):
     @staticmethod
     def GetMultiTexture(_) -> List[str]:
         Texture: List[str] = []
-        supermodelSettings = keyValueSettings(recalboxFiles.supermodelConfigFile)
+        supermodelSettings = keyValueSettings(SupermodelGenerator.configFile)
         supermodelSettings.loadFile(True)
         MultiTexture = supermodelSettings.getInt("multi-texture", 0)
         if MultiTexture == 1:
@@ -144,7 +151,7 @@ class SupermodelGenerator(Generator):
     @staticmethod
     def GetRendering(_) -> List[str]:
         Rendering: List[str] = []
-        supermodelSettings = keyValueSettings(recalboxFiles.supermodelConfigFile)
+        supermodelSettings = keyValueSettings(SupermodelGenerator.configFile)
         supermodelSettings.loadFile(True)
         QuadRendering: int = supermodelSettings.getInt("quad-rendering", 0)
         if QuadRendering == 1:
@@ -153,13 +160,13 @@ class SupermodelGenerator(Generator):
 
     @staticmethod
     def GetEngine(_) -> List[str]:
-        # Set new3d engine only if have a nvidia driver else use legacy3d engine
+        # Set new3d engine only if you have a nvidia driver else use legacy3d engine
         # Is nVidia driver on?
         import platform
         arch = platform.machine()
         hasNVidia = False
         if arch == "x86_64":
-            # check if have nvidia driver
+            # check if we have nvidia driver
             import os
             if os.path.exists("/etc/modprobe.d/blacklist.conf"):
                 with open("/etc/modprobe.d/blacklist.conf") as f:
@@ -172,37 +179,38 @@ class SupermodelGenerator(Generator):
     @staticmethod
     def GetCrosshairs(_) -> List[str]:
         SetCrosshairs: List[str] = []
-        supermodelSettings = keyValueSettings(recalboxFiles.supermodelConfigFile)
+        supermodelSettings = keyValueSettings(SupermodelGenerator.configFile)
         supermodelSettings.loadFile(True)
         Crosshairs: int = supermodelSettings.getInt("crosshairs", 0)
-        ## on default set 3 (for players one and two) if enabled in config file
+        # on default set 3 (for players one and two) if enabled in config file
         if Crosshairs == 1:
             SetCrosshairs.append("-crosshairs=1")
         elif Crosshairs == 2:
             SetCrosshairs.append("-crosshairs=3")
         return SetCrosshairs
 
-## Disabled because FPS show only on statut bar
-#    ## -----CORE-----
-#    @staticmethod
-#    def GetShowsFps(system):
-#        ShowFps = []
-#        supermodelSettings = keyValueSettings(recalboxFiles.supermodelConfigFile)
-#        supermodelSettings.loadFile(True)
-#        showfps = supermodelSettings.getOption("show-fps", "")
-#        if showfps == "1" :
-#            ShowFps.append("-show-fps")
-#        return ShowFps
+    # -----CORE-----
+
+    # Disabled because FPS show only on status bar
+    # @staticmethod
+    # def GetShowsFps(system):
+    #     ShowFps = []
+    #     supermodelSettings = keyValueSettings(SupermodelGenerator.configFile)
+    #     supermodelSettings.loadFile(True)
+    #     showfps = supermodelSettings.getOption("show-fps", "")
+    #     if showfps == "1" :
+    #         ShowFps.append("-show-fps")
+    #     return ShowFps
 
     @staticmethod
     def GetThreads(_) -> List[str]:
         Thread: List[str] = []
-        supermodelSettings = keyValueSettings(recalboxFiles.supermodelConfigFile)
+        supermodelSettings = keyValueSettings(SupermodelGenerator.configFile)
         supermodelSettings.loadFile(True)
-        ThreadStatut: int = supermodelSettings.getInt("multi-threading", 0)
-        if ThreadStatut == 1:
+        ThreadStatus: int = supermodelSettings.getInt("multi-threading", 0)
+        if ThreadStatus == 1:
             Thread.append("-no-gpu-thread")
-        elif ThreadStatut == 2:
+        elif ThreadStatus == 2:
             Thread.append("-no-threads")
         else:
             Thread.append("-gpu-multi-threaded")
@@ -211,18 +219,18 @@ class SupermodelGenerator(Generator):
     @staticmethod
     def GetPpcFrequency(_) -> List[str]:
         PpcFrequency: List[str] = []
-        supermodelSettings = keyValueSettings(recalboxFiles.supermodelConfigFile)
+        supermodelSettings = keyValueSettings(SupermodelGenerator.configFile)
         supermodelSettings.loadFile(True)
         Frequency: int = supermodelSettings.getInt("ppc-frequency", 50)
         if Frequency != "50":
             PpcFrequency.append("-ppc-frequency={}".format(Frequency))
         return PpcFrequency
 
-## Disabled because make crash on few games
+    # Disabled because make crash on few games
     @staticmethod
     def GetSavesState(_) -> List[str]:
         savespath: List[str] = []
-        supermodelSettings = keyValueSettings(recalboxFiles.supermodelConfigFile)
+        supermodelSettings = keyValueSettings(SupermodelGenerator.configFile)
         supermodelSettings.loadFile(True)
         model3saves = "/recalbox/share/saves/model3/"
         savespath.append("-load-state=" + model3saves)
@@ -231,16 +239,16 @@ class SupermodelGenerator(Generator):
     @staticmethod
     def GetLogsPath(_) -> List[str]:
         logpath: List[str] = []
-        supermodelSettings = keyValueSettings(recalboxFiles.supermodelConfigFile)
+        supermodelSettings = keyValueSettings(SupermodelGenerator.configFile)
         supermodelSettings.loadFile(True)
-        model3logs = recalboxFiles.supermodelRooFolder + "/Supermodel.log"
+        model3logs = recalboxFiles.CONF + "/model3/Supermodel.log"
         logpath.append("-log-output=" + model3logs)
         return logpath
 
     @staticmethod
     def GetLogsLevel(_) -> List[str]:
         loglevel: List[str] = []
-        supermodelSettings = keyValueSettings(recalboxFiles.supermodelConfigFile)
+        supermodelSettings = keyValueSettings(SupermodelGenerator.configFile)
         supermodelSettings.loadFile(True)
         loglevelset = supermodelSettings.getString("log-level", "")
         loglevel.append("-log-level=" + loglevelset)
@@ -253,8 +261,9 @@ class SupermodelGenerator(Generator):
             supermodelControllers.generateControllerConfig(self, playersControllers)
 
         commandArray = [recalboxFiles.recalboxBins[system.Emulator], args.rom]
-        ## add other cmd option for more configuration
-        ## -----AUDIO------
+
+        # add other cmd option for more configuration
+        # -----AUDIO------
         commandArray.extend(self.GetMusicVolume(system))
         commandArray.extend(self.GetVolume(system))
         commandArray.extend(self.GetFlipStereo(system))
@@ -262,7 +271,7 @@ class SupermodelGenerator(Generator):
         commandArray.extend(self.GetBalance(system))
         commandArray.extend(self.GetSoundEngine(system))
         commandArray.extend(self.GetNoSound(system))
-        ## -----VIDEO------
+        # -----VIDEO------
         commandArray.extend(self.GetResolution(system))
         commandArray.extend(self.GetScreenRatio(system))
         commandArray.extend(self.GetThrottle(system))
@@ -270,14 +279,17 @@ class SupermodelGenerator(Generator):
         commandArray.extend(self.GetRendering(system))
         commandArray.extend(self.GetEngine(system))
         commandArray.extend(self.GetCrosshairs(system))
-        ## -----CORE------
-#        commandArray.extend(self.GetShowsFps(system))
+        # -----CORE------
+        # commandArray.extend(self.GetShowsFps(system))
         commandArray.extend(self.GetThreads(system))
         commandArray.extend(self.GetPpcFrequency(system))
-        commandArray.extend(self.GetSavesState(system))
+        # commandArray.extend(self.GetSavesState(system))
         commandArray.extend(self.GetLogsPath(system))
         commandArray.extend(self.GetLogsLevel(system))
 
         if system.HasArgs: commandArray.extend(system.Args)
 
-        return Command(videomode=system.VideoMode, array=commandArray)
+        return Command(videomode=system.VideoMode, array=commandArray, env={
+            "MESA_GLSL_VERSION_OVERRIDE": "450",
+            "MESA_GL_VERSION_OVERRIDE": "4.5"
+        })

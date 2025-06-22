@@ -9,7 +9,7 @@ from configgen.settings.keyValueSettings import keyValueSettings
 
 
 def setVideoMode(videoMode: str, delay=0.5):
-    # The user mentionned default for the videomode
+    # The user mentioned default for the videomode
     # video mode can be default, a "CEA 4 HDMI" like, a hdmi_cvt pattern or even a hdmi_timings pattern
     # Anything else should result in a crash
     if videoMode == "default":
@@ -82,7 +82,7 @@ def isSupported(group="CEA", mode='', drive="HDMI"):
     return False
 
 
-# Switch to prefered mode
+# Switch to preferred mode
 def setPrefered(recalboxOptions: keyValueSettings):
     esVideoMode = recalboxOptions.getString("system.es.videomode", "")
     # Scary bug in tvservice : setting preferred mode on composite makes CEA 1 DVI !
@@ -171,6 +171,7 @@ def getCurrentResolution():
 # Return the current resolution as [int, int] from framebuffer
 def getCurrentFramebufferResolution():
     import re
+    height = width = 0
     f = open("/sys/class/graphics/fb0/modes", "r")
     line = f.read()
     f.close()
