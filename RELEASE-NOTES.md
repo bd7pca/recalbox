@@ -4,7 +4,7 @@ This file will be processed and will be distributed with Recalbox Releases.
 The text, located between the first `## Version XXX` and the second one, will appear
 as release notes for end user on a Recalbox upgrade.
 
-## version 10-Patron-2-alpha-2
+## Version 10-Patron-2-alpha-2.1
 
 - Correction des soucis de positionnement texte dans certaines Popups
 - Ajout des variables contextuelles dans les themes
@@ -14,6 +14,10 @@ as release notes for end user on a Recalbox upgrade.
 - Ajout du core GeargraFX (PC Engine / TurboGrafx-16 / SuperGrafx)
 - Fix des logos Amiga et Laserdisc
 - Ajout de nouvelle option dans ES pour Dolphin / XEmu (options avancées des systèmes concernés)
+- Correction clipping helpbar
+- Correction du parsing underline dans le markdown
+- Ajout du markdown dans les thèmes
+- Ajout du nouveau core geargrafx dans les cores compatibles CRT
 
 ## Version 10
 
