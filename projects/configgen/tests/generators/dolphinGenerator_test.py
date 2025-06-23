@@ -22,12 +22,12 @@ def emulator():
 
 @pytest.fixture
 def system_wii():
-    return Emulator(name='wii', videoMode='1920x1080', ratio='auto', emulator='dolphin', core='dolphin')
+    return Emulator(name='wii', videoMode='1920x1080', ratio='auto', emulator='dolphin', core='dolphin-gui')
 
 
 @pytest.fixture
 def system_gamecube():
-    return Emulator(name='gamecube', videoMode='1920x1080', ratio='auto', emulator='dolphin', core='dolphin')
+    return Emulator(name='gamecube', videoMode='1920x1080', ratio='auto', emulator='dolphin', core='dolphin-gui')
 
 
 @pytest.mark.usefixtures("controller_configuration")
