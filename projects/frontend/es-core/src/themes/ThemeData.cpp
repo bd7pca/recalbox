@@ -12,6 +12,7 @@
 #include "components/ExtraTextScrollComponent.h"
 #include "components/ExtraImageComponent.h"
 #include "components/ExtraVideoComponent.h"
+#include "components/ExtraMarkdownText.h"
 
 HashSet<String> ThemeData::mNoProcessAttributes;
 
@@ -475,7 +476,7 @@ ThemeExtras::List ThemeData::GetExtras(const String& view, WindowManager& window
         case ThemeElementType::Video: if (!uniqueVideo) { comp = new ExtraVideoComponent(manager, window, videoInterface); uniqueVideo = true; } break;
         case ThemeElementType::Text: comp = new ExtraTextComponent(manager, window); break;
         case ThemeElementType::ScrollText: comp = new ExtraTextScrollComponent(manager, window); break;
-        case ThemeElementType::Markdown: comp = new MarkdownText(window); break;
+        case ThemeElementType::Markdown: comp = new ExtraMarkdownText(manager, window); break;
         case ThemeElementType::TextList:
         case ThemeElementType::Container:
         case ThemeElementType::NinePatch:

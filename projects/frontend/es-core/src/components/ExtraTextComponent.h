@@ -14,7 +14,9 @@ class ExtraTextComponent : public TextComponent
     explicit ExtraTextComponent(IThemeContextualVariableResolver& resolver, WindowManager& window)
       : TextComponent(window)
       , ThemeContextualizedComponent(resolver)
-    {}
+    {
+      SetThemeContextLink(this);
+    }
 
     /*
      * TextComponent

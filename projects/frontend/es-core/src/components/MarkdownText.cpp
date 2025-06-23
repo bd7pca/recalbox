@@ -17,6 +17,7 @@ MarkdownText& MarkdownText::SetText(const String& text)
 {
   if (mText != text)
   {
+    TextIsAboutToChange(text);
     mText = text;
     RebuildRequired();
   }
@@ -55,7 +56,7 @@ void MarkdownText::Render(const Transform4x4f& parentTrans)
       {
         case VerticalAlignment::Bottom: RenderMarkdown(inner, offset - (mTextHeight + ((int)mSize.y() >> 2))); break;
         case VerticalAlignment::Top: RenderMarkdown(inner, offset + (mTextHeight + ((int)mSize.y() >> 2))); break;
-        case VerticalAlignment::Center: break; // Do not autoscroll w/ vertical center alignment
+        case VerticalAlignment::Center: // Do not autoscroll w/ vertical center alignment
         default: break;
       }
 
@@ -81,7 +82,7 @@ void MarkdownText::RenderMarkdown(const Rectangle& inner, int offset)
       if (hasFlag(chunk.Draw, DrawingProperties::Bullet))
         chunk.Font->DrawText(sBullet, inner, (float) chunk.XOffset, (float) (chunk.YOffset + offset), color, Alignment::TopLeft, effect);
       else
-        chunk.Font->DrawText(mText, chunk.OffsetInText, chunk.Length, inner, (float) chunk.XOffset, (float) (chunk.YOffset + offset), color, Alignment::TopLeft, effect);
+        chunk.Font->DrawText(mDisplayedText, chunk.OffsetInText, chunk.Length, inner, (float) chunk.XOffset, (float) (chunk.YOffset + offset), color, Alignment::TopLeft, effect);
 
       // Stroke?
       if (hasFlag(chunk.Draw, DrawingProperties::FontStrikeThru))
@@ -111,8 +112,12 @@ void MarkdownText::RenderMarkdown(const Rectangle& inner, int offset)
 
 void MarkdownText::RebuildRequired()
 {
+  mDisplayedText = mText;
+  TransformText(mDisplayedText);
+  if (mUppercase) mDisplayedText.UpperCaseUTF8();
+
   MarkdownParser parser;
-  parser.Parse(mText);
+  parser.Parse(mDisplayedText);
 
   mChunks.Clear();
   mTextWidth = 0;
@@ -143,11 +148,11 @@ void MarkdownText::RebuildRequired()
     }
     // Check room
     int dummy = item.TextStartIndex();
-    String::Unicode unicode = mText.ReadUTF8(dummy);
+    String::Unicode unicode = mDisplayedText.ReadUTF8(dummy);
     int firstCharWidth = font.TextWidth(String(unicode), effect);
     if (firstCharWidth >= paddedWidth - XOffset) { XOffset = bulletOffset; YOffset += fontHeight; }
     // Split
-    NewFont::TextChunkList list = font.SplitText(mText.data(),
+    NewFont::TextChunkList list = font.SplitText(mDisplayedText.data(),
                                                  item.TextStartIndex(),
                                                  item.TextEndIndex() - item.TextStartIndex() + 1,
                                                  XOffset,
@@ -158,10 +163,10 @@ void MarkdownText::RebuildRequired()
     {
       XOffset = bulletOffset;
       YOffset += fontHeight;
-      list = font.SplitText(mText.data(),
+      list = font.SplitText(mDisplayedText.data(),
                             item.TextStartIndex(),
-                           item.TextEndIndex() - item.TextStartIndex() + 1,
-                           0,
+                            item.TextEndIndex() - item.TextStartIndex() + 1,
+                            0,
                             paddedWidth,
                             effect);
     }
@@ -235,6 +240,7 @@ void MarkdownText::OnApplyThemeElement(const ThemeElement& element, ThemePropert
   if (hasFlag(properties, ThemePropertyCategory::Color))
   {
     setColor(element.HasProperty(ThemePropertyName::Color) ? (unsigned int)element.AsInt(ThemePropertyName::Color) : 0);
+    setBackgroundColor(element.HasProperty(ThemePropertyName::BackgroundColor) ? (unsigned int)element.AsInt(ThemePropertyName::BackgroundColor) : 0);
   }
 
   if(hasFlag(properties, ThemePropertyCategory::Alignment))
@@ -249,6 +255,9 @@ void MarkdownText::OnApplyThemeElement(const ThemeElement& element, ThemePropert
     else if (element.HasProperty(ThemePropertyName::Path)) SetText(Files::LoadFile(element.AsPath(ThemePropertyName::Path)));
     else                                                   SetText(String::Empty);
   }
+
+  if (hasFlag(properties, ThemePropertyCategory::ForceUppercase))
+    setUppercase(element.HasProperty(ThemePropertyName::ForceUppercase) && element.AsBool(ThemePropertyName::ForceUppercase));
 
   if (hasFlag(properties, ThemePropertyCategory::LineSpacing))
     mInterlineRatio = element.HasProperty(ThemePropertyName::LineSpacing) ? element.AsFloat(ThemePropertyName::LineSpacing) : 1.5f;
@@ -328,3 +337,19 @@ void MarkdownText::Update(int deltaTime)
   Component::Update(deltaTime);
 }
 
+//  Scale the opacity
+void MarkdownText::setOpacity(unsigned char opacity)
+{
+  if (opacity != mOpacity)
+  {
+    // This method is mostly called to do fading in-out of the Text component element.
+    // Therefore, we assume here that opacity is a fractional value (expressed as an int 0-255),
+    // of the opacity originally set with setColor() or setBackgroundColor().
+    unsigned char o = (unsigned char) ((float) opacity / 255.f * (float) mColorOpacity);
+    mColor = (mColor & 0xFFFFFF00) | o;
+    o = (unsigned char) ((float) opacity / 255.f * (float) mBackgroundColorOpacity);
+    mBackgroundColor = (mBackgroundColor & 0xFFFFFF00) | o;
+
+    Component::setOpacity(opacity);
+  }
+}

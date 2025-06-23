@@ -14,7 +14,9 @@ class ExtraImageComponent : public ImageComponent
     explicit ExtraImageComponent(IThemeContextualVariableResolver& resolver, WindowManager& window)
       : ImageComponent(window)
       , ThemeContextualizedComponent(resolver)
-    {}
+    {
+      SetThemeContextLink(this);
+    }
 
     /*
      * ImageComponent
