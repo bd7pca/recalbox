@@ -30,5 +30,5 @@ class IThemeContextualVariableResolver
      * @param displayedGame Displayed game (and real system) or null
      * @return Source string with replaced variables
      */
-    virtual String ResolveContextualVariables(ThemeContexts contextSensibility, const String& source, const SystemData* displayedSystem, const FileData* displayedGame) = 0;
+    virtual void ResolveContextualVariables(ThemeContexts contextSensibility, String& source, const SystemData* displayedSystem, const FileData* displayedGame) = 0;
 };

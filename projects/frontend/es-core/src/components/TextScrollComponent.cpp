@@ -74,9 +74,6 @@ void TextScrollComponent::setFont(NewFont* font)
 void TextScrollComponent::setColor(unsigned int color)
 {
   mColor = color;
-  unsigned char opacity = mColor & 0x000000FF;
-  Component::setOpacity(opacity);
-
   mColorOpacity = mColor & 0x000000FF;
 }
 
@@ -227,16 +224,10 @@ void TextScrollComponent::OnApplyThemeElement(const ThemeElement& element, Theme
 {
   if (hasFlag(properties, ThemePropertyCategory::Color))
   {
-    setColor(element.HasProperty(ThemePropertyName::Color) ? (unsigned int)element.AsInt(ThemePropertyName::Color) : 0);
+    setColor(element.HasProperty(ThemePropertyName::Color) ? (unsigned int)element.AsInt(ThemePropertyName::Color) : mColor);
     bool hasProp = element.HasProperty(ThemePropertyName::BackgroundColor);
-    setBackgroundColor(hasProp ? (unsigned int)element.AsInt(ThemePropertyName::BackgroundColor) : 0);
+    setBackgroundColor(hasProp ? (unsigned int)element.AsInt(ThemePropertyName::BackgroundColor) : mBgColor);
     setRenderBackground(hasProp);
-  }
-
-  if(hasFlag(properties, ThemePropertyCategory::Alignment))
-  {
-    if (element.HasProperty(ThemePropertyName::Alignment)) mAlignment = element.AsAlignment(ThemePropertyName::Alignment);
-    else mAlignment = ::Alignment::CenterLeft;
   }
 
   if (hasFlag(properties, ThemePropertyCategory::Text | ThemePropertyCategory::Path))
@@ -244,13 +235,15 @@ void TextScrollComponent::OnApplyThemeElement(const ThemeElement& element, Theme
     if      (element.HasProperty(ThemePropertyName::Text)) setText(element.AsString(ThemePropertyName::Text));
     else if (element.HasProperty(ThemePropertyName::Path)) setText(Files::LoadFile(element.AsPath(ThemePropertyName::Path)));
     else                                                   setText(String::Empty);
-    if      (element.HasProperty(ThemePropertyName::FontStyle)) mFontStyle.Deserialize(element.AsString(ThemePropertyName::FontStyle));
+    mAlignment = element.HasProperty(ThemePropertyName::Alignment) ? element.AsAlignment(ThemePropertyName::Alignment) : mAlignment;
+    setUppercase(element.HasProperty(ThemePropertyName::ForceUppercase) ? element.AsBool(ThemePropertyName::ForceUppercase) : mUppercase);
   }
 
-  if (hasFlag(properties, ThemePropertyCategory::ForceUppercase))
-    setUppercase(element.HasProperty(ThemePropertyName::ForceUppercase) && element.AsBool(ThemePropertyName::ForceUppercase));
-
-  setFont(&FontManager::Instance().FromTheme(element, properties, mFont));
+  if (hasFlag(properties, ThemePropertyCategory::Font))
+  {
+    if (element.HasProperty(ThemePropertyName::FontPath)) setFont(&FontManager::Instance().FromTheme(element, properties, mFont));
+    if (element.HasProperty(ThemePropertyName::FontStyle)) mFontStyle.Deserialize(element.AsString(ThemePropertyName::FontStyle));
+  }
 }
 
 void TextScrollComponent::onSizeChanged()

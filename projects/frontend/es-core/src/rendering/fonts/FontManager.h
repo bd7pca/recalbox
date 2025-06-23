@@ -48,6 +48,9 @@ class FontManager : public StaticLifeCycleControler<FontManager>
     //! Get font from specified template
     NewFont& FromTemplate(FontTemplate font) { return FromTemplate(Path::Empty, font, 1.f); }
 
+    //! Get font from specified template with factor
+    NewFont& FromTemplateResized(const Path& fontFile, FontTemplate font, float factor);
+
     //! Clear all font's internal caches
     void ClearFontCaches();
 

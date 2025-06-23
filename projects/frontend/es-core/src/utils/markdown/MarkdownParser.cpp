@@ -314,10 +314,11 @@ int MarkdownParser::TokensToItems(int index, const char* line, MarkdownItem::Dec
     }
 
     // Recursive call
+    int oldIndex = currentIndex;
     currentIndex += TokensToItems(currentIndex, line, decorations, size, type, number);
 
     // Reset start
-    start = mTokens[currentIndex - 1].StopOffset + 1;
+    start = mTokens[oldIndex].StopOffset + 1;
   }
 
   // Remaining chars?

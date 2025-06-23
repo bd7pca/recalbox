@@ -44,7 +44,7 @@ class ThemeContextualizedComponent
     }
 
     //! Check if the compopnent has any context sensibility
-    bool HasContextualVariables() const { return mSensitivity != ThemeContexts::None; }
+    [[nodiscard]] bool HasContextualVariables() const { return mSensitivity != ThemeContexts::None; }
 
   protected:
     /*!

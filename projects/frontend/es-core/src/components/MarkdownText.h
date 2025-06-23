@@ -7,12 +7,8 @@
 
 #pragma once
 
-#include "rendering/opengl/Colors.h"
-#include "components/base/ThemableComponent.h"
 #include "themes/ThemeManager.h"
-#include <rendering/fonts/Font.h>
 #include <rendering/fonts/MarkdownFontHolder.h>
-#include <utils/cplusplus/Bitflags.h>
 
 class MarkdownText : public ThemableComponent
 {
@@ -23,7 +19,7 @@ class MarkdownText : public ThemableComponent
      * @param color Color template
      * @param alignment Alignment
      */
-    MarkdownText(WindowManager& window)
+    explicit MarkdownText(WindowManager& window)
       : MarkdownText(window, String::Empty, *ThemeManager::Instance().Menu().SmallText().font, ThemeManager::Instance().Menu().SmallText().color, ::Alignment::TopLeft, true)
     {}
 
@@ -72,6 +68,9 @@ class MarkdownText : public ThemableComponent
       , mText(text)
       , mColor(color)
       , mBackgroundColor(0)
+      , mColorOpacity(color & 0xFF)
+      , mBackgroundColorOpacity(0)
+      , mUppercase(false)
       , mTextWidth(0)
       , mTextHeight(0)
       , mInterlineRatio(0.1f)
@@ -83,7 +82,7 @@ class MarkdownText : public ThemableComponent
       , mAlignment(alignment)
       , mAutoScroll(autoscroll)
     {
-      GetAllFontsFrom(font.GetPath(), font.GetPath());
+      GetAllFontsFrom(font.GetPath(), font.GetPath(), 0);
     }
 
     /*
@@ -121,10 +120,10 @@ class MarkdownText : public ThemableComponent
         FontBold       = 1,  //!< Drow the chunk bold
         FontItalic     = 2,  //!< Drow the chunk italic
         FontStrikeThru = 4,  //!< Drow the chunk Strike thru
-        FontUnderline  = 4,  //!< Drow the chunk Underline
-        Separator      = 8,  //!< Draw a separator line after the chunk
-        Bullet         = 16, //!< Draw a bullet in front of this chunk
-        Numbered       = 32, //!< Draw a number in front of this chunk
+        FontUnderline  = 8,  //!< Drow the chunk Underline
+        Separator      = 16,  //!< Draw a separator line after the chunk
+        Bullet         = 32, //!< Draw a bullet in front of this chunk
+        Numbered       = 64, //!< Draw a number in front of this chunk
     };
 
   protected:
@@ -147,6 +146,9 @@ class MarkdownText : public ThemableComponent
      */
     void Update(int deltaTime) final;
 
+    //! Scale opacity
+    void setOpacity(unsigned char opacity) final;
+
     /*!
      * @brief Apply theme element to this text component
      * @param element Theme element
@@ -163,14 +165,45 @@ class MarkdownText : public ThemableComponent
     //! Override setValue from component
     void setValue(const String& text) final { SetText(text); }
     //! Override setColor from component
-    void setColor(unsigned int color) final { mColor = color; }
+    void setColor(unsigned int color) final { mColor = color; mColorOpacity = color & 0xFF; }
+    //! Override setBackgroundColor from component
+    void setBackgroundColor(unsigned int color) { mBackgroundColor = color; mBackgroundColorOpacity = color & 0xFF; }
+    //! Set uppercase
+    void setUppercase(bool uppercase) { if (mUppercase != uppercase) { mUppercase = uppercase; ForceTextUpdate(); } }
+
+    /*!
+     * @brief Upper class may reimplement and process new text
+     * @param newText new text
+     */
+    virtual void TextIsAboutToChange(const String& newText) { (void)newText; }
+
+    /*!
+     * @brief Give a chance to upper rimplementation to transform the text before it is stored into displayable
+     * default implementation does nothing
+     * @param text Text to transform
+     */
+    virtual void TransformText(String& text) { (void)text; };
+
+    /*!
+     * @brief Upper implementation may call this method to force the displayed text tu update
+     * calling TransformText
+     */
+    void ForceTextUpdate() { RebuildRequired(); }
 
     //! Text
     String mText;
+    //! Text
+    String mDisplayedText;
     //! Color
     Colors::ColorARGB mColor;
-    //! Background Color
-    Colors::ColorARGB  mBackgroundColor;
+    //! Color
+    Colors::ColorARGB mBackgroundColor;
+    //! Opacity front
+    unsigned char mColorOpacity;
+    //! Opacity back
+    unsigned char mBackgroundColorOpacity;
+    //! Uppercase
+    bool mUppercase;
 
     //! Font holder
     MarkdownFontHolder mFontHolder;
@@ -244,8 +277,9 @@ class MarkdownText : public ThemableComponent
      * @brief Get all markdown font from
      * @param baseFontFile Regular font
      * @param fixedFontFile Fixed font
+     * @param size Font size in screen ratio, or 0.f for default size
      */
-    void GetAllFontsFrom(const Path& baseFontFile, const Path& fixedFontFile);
+    void GetAllFontsFrom(const Path& baseFontFile, const Path& fixedFontFile, float size);
 
     /*!
      * @brief Draw all markdown lines

@@ -14,7 +14,9 @@ class ExtraTextScrollComponent : public TextScrollComponent
     explicit ExtraTextScrollComponent(IThemeContextualVariableResolver& resolver, WindowManager& window)
       : TextScrollComponent(window)
       , ThemeContextualizedComponent(resolver)
-    {}
+    {
+      SetThemeContextLink(this);
+    }
 
     /*
      * TextScrollComponent
