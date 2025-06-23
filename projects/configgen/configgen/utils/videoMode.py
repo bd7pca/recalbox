@@ -227,10 +227,12 @@ def getCrtResolution(system):
                 return "640x480"
             else:
                 return "640x480"
+        case _:
+            return None
 
 
 def createCrtDesktopRes(res, system):
     from configgen.crtswitchres.CRTTypes import CRTAdapter
-    if system.CRTAdapter == CRTAdapter.RECALBOXRGBDUAL2:
+    if system.CRTEnabled and res:
         with open("/tmp/crtdesktopres", "a") as f:
             f.write(res)
