@@ -7,6 +7,8 @@ from configgen.generators.Generator import Generator
 from configgen.settings.keyValueSettings import keyValueSettings
 from configgen.utils.Vulkan import Vulkan
 from configgen.utils.architecture import Architecture
+from configgen.utils.videoMode import createCrtDesktopRes, getCrtResolution
+
 
 class DolphinGenerator(Generator):
 
@@ -337,6 +339,10 @@ class DolphinGenerator(Generator):
             video_driver = "Vulkan"
         else:
             video_driver = "OGL"
+
+        # Configure crtdesktop
+        rez = getCrtResolution(system)
+        createCrtDesktopRes(rez, system)
 
         commandArray = [recalboxFiles.recalboxBins[system.Emulator], "-v", video_driver, "-e", args.rom]
         if system.HasArgs: commandArray.extend(system.Args)
