@@ -370,6 +370,9 @@ class DolphinGenerator(Generator):
             else:
                 video_driver = "OGL"
 
+            if system.Core == "dolphin":
+                video_driver = "Vulkan"
+
         commandArray = [recalboxFiles.recalboxBins[system.Emulator], "-v", video_driver, "-e", args.rom]
         if system.HasArgs: commandArray.extend(system.Args)
 
