@@ -22,7 +22,7 @@ class ThemableComponent : public Component
     void SetThemeContextLink(ThemeContextualizedComponent* link) { mContextLink = link; }
 
     //! Link getter
-    ThemeContextualizedComponent* ThemeContextLink() const { return mContextLink; }
+    [[nodiscard]] ThemeContextualizedComponent* ThemeContextLink() const { return mContextLink; }
 
   private:
     ThemeContextualizedComponent* mContextLink;

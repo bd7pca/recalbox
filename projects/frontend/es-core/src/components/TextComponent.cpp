@@ -203,7 +203,7 @@ void TextComponent::OnApplyThemeElement(const ThemeElement& element, ThemeProper
     if      (element.HasProperty(ThemePropertyName::Text)) setText(element.AsString(ThemePropertyName::Text));
     else if (element.HasProperty(ThemePropertyName::Path)) setText(Files::LoadFile(element.AsPath(ThemePropertyName::Path)));
     else                                                   setText(String::Empty);
-    setMultiline(element.HasProperty(ThemePropertyName::Multiline) ? element.AsBool(ThemePropertyName::Multiline) : false);
+    setMultiline(element.HasProperty(ThemePropertyName::Multiline) && element.AsBool(ThemePropertyName::Multiline));
     if      (element.HasProperty(ThemePropertyName::FontStyle)) mFontStyle.Deserialize(element.AsString(ThemePropertyName::FontStyle));
   }
 

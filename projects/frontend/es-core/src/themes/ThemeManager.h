@@ -197,9 +197,8 @@ class ThemeManager : public StaticLifeCycleControler<ThemeManager>
      * @param source Source string in which to replace variables
      * @param displayedSystem Displayed system context or null
      * @param displayedGame Displayed game (and real system) or null
-     * @return Source string with replaced variables
      */
-    String ResolveContextualVariables(ThemeContexts contextSensibility, const String& source, const SystemData* displayedSystem, const FileData* displayedGame) final;
+    void ResolveContextualVariables(ThemeContexts contextSensibility, String& source, const SystemData* displayedSystem, const FileData* displayedGame) final;
 
     /*
      * IThreadPoolWorkerInterface implementation

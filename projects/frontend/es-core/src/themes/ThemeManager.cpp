@@ -351,15 +351,14 @@ ThemeContexts ThemeManager::AnalyseContextualVariables(const String& source)
   return result;
 }
 
-String ThemeManager::ResolveContextualVariables(ThemeContexts contextSensibility, const String& source, const SystemData* displayedSystem,
+void ThemeManager::ResolveContextualVariables(ThemeContexts contextSensibility, String& source, const SystemData* displayedSystem,
                                                  const FileData* displayedGame)
 {
-  String result = source;
   for(int start = 0;;)
   {
-    int left = result.Find("${", 2, start); if (left < 0) break;
-    int right = result.Find('}', left + 2); if (right < left) break;
-    String variable = result.SubString(left + 2, right - (left + 2)).Trim().LowerCase();
+    int left = source.Find("${", 2, start); if (left < 0) break;
+    int right = source.Find('}', left + 2); if (right < left) break;
+    String variable = source.SubString(left + 2, right - (left + 2)).Trim().LowerCase();
     bool replaced = false;
     for(;;)
     {
@@ -376,10 +375,9 @@ String ThemeManager::ResolveContextualVariables(ThemeContexts contextSensibility
           { (*game)(variable, *displayedGame); replaced = true; break; }
       break;
     }
-    if (replaced) result.Delete(left, right - left + 1).Insert(left, variable);
-    start = right + 1;
+    if (replaced) source.Delete(left, right - left + 1).Insert(left, variable);
+    start = left + variable.Count();
   }
-  return result;
 }
 
 void ThemeManager::ChangeThemeContext(ThemeExtras::List& list, SystemData* displayedSystem, FileData* gameDisplayed)
