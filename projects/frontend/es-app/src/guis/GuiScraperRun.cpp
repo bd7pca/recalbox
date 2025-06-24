@@ -133,6 +133,7 @@ GuiScraperRun::GuiScraperRun(WindowManager& window, SystemManager& systemManager
 
 	// Final report component
   mFinalReport = std::make_shared<TextComponent>(mWindow, _("subtitle text"), menuTheme.Footer().font, menuTheme.Text().color, ::Alignment::Center);
+  mFinalReport->setMultiline(true);
 
   // Scripts
   NotificationManager::Instance().Notify(Notification::ScrapStart);
