@@ -546,9 +546,9 @@ class MetadataDescriptor
 
     [[nodiscard]] String RatingAsString()      const { return String(mRating, 2);                        }
     [[nodiscard]] String PlayersAsString()     const { return IntToRange(mPlayers);                                 }
-    [[nodiscard]] String ReleaseDateAsString() const { return mReleaseDate != 0 ? DateTime((long long)mReleaseDate).ToCompactISO8601() : ""; }
+    [[nodiscard]] String ReleaseDateAsString() const { return mReleaseDate != 0 ? DateTime((long long)mReleaseDate).ToStringFormat("%YYYY/%MM/%dd") : ""; }
     [[nodiscard]] String PlayCountAsString()   const { return String(mPlayCount);                           }
-    [[nodiscard]] String LastPlayedAsString()  const { return mLastPlayed != 0 ? DateTime((long long)mLastPlayed).ToCompactISO8601() : ""; }
+    [[nodiscard]] String LastPlayedAsString()  const { return mLastPlayed != 0 ? DateTime((long long)mLastPlayed).ToStringFormat("%YYYY/%MM/%dd") : ""; }
     [[nodiscard]] String FavoriteAsString()    const { return mFavorite ? "true" : "false";                         }
     [[nodiscard]] String RomCrc32AsString()    const { String r; IntToHex(mRomCrc32, r); return r;             }
     [[nodiscard]] String HiddenAsString()      const { return mHidden ? "true" : "false";                           }
