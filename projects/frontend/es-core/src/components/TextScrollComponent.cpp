@@ -74,9 +74,6 @@ void TextScrollComponent::setFont(NewFont* font)
 void TextScrollComponent::setColor(unsigned int color)
 {
   mColor = color;
-  unsigned char opacity = mColor & 0x000000FF;
-  Component::setOpacity(opacity);
-
   mColorOpacity = mColor & 0x000000FF;
 }
 
@@ -227,9 +224,9 @@ void TextScrollComponent::OnApplyThemeElement(const ThemeElement& element, Theme
 {
   if (hasFlag(properties, ThemePropertyCategory::Color))
   {
-    setColor(element.HasProperty(ThemePropertyName::Color) ? (unsigned int)element.AsInt(ThemePropertyName::Color) : 0);
+    setColor(element.HasProperty(ThemePropertyName::Color) ? (unsigned int)element.AsInt(ThemePropertyName::Color) : mColor);
     bool hasProp = element.HasProperty(ThemePropertyName::BackgroundColor);
-    setBackgroundColor(hasProp ? (unsigned int)element.AsInt(ThemePropertyName::BackgroundColor) : 0);
+    setBackgroundColor(hasProp ? (unsigned int)element.AsInt(ThemePropertyName::BackgroundColor) : mBgColor);
     setRenderBackground(hasProp);
   }
 

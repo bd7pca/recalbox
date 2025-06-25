@@ -77,9 +77,6 @@ void TextComponent::setColor(unsigned int color)
   if (color != mColor)
   {
     mColor = color;
-    unsigned char opacity = mColor & 0x000000FF;
-    Component::setOpacity(opacity);
-
     mColorOpacity = mColor & 0x000000FF;
   }
 }
@@ -150,10 +147,9 @@ void TextComponent::calculateExtent()
   else if(mAutoCalcExtentY)
   {
     if (mIsMultiline)
-      mSize.y() = (float) mFont->SplitText(mUppercase ? mText.ToUpperCaseUTF8() : mText, (int) mSize.x()).Chunks.Count() *
-                  (float) mFont->Height();
+      mSize.y() = (float)mFont->SplitText(mUppercase ? mText.ToUpperCaseUTF8() : mText, (int) mSize.x()).Chunks.Count() * (float)mFont->Height();
     else
-      mSize.y() = mFont->Height();
+      mSize.y() = (float)mFont->Height();
   }
 }
 
@@ -188,8 +184,8 @@ void TextComponent::OnApplyThemeElement(const ThemeElement& element, ThemeProper
 {
   if (hasFlag(properties, ThemePropertyCategory::Color))
   {
-    setColor(element.HasProperty(ThemePropertyName::Color) ? (unsigned int)element.AsInt(ThemePropertyName::Color) : 0);
-    setBackgroundColor(element.HasProperty(ThemePropertyName::BackgroundColor) ? (unsigned int)element.AsInt(ThemePropertyName::BackgroundColor) : 0);
+    setColor(element.HasProperty(ThemePropertyName::Color) ? (unsigned int)element.AsInt(ThemePropertyName::Color) : mColor);
+    setBackgroundColor(element.HasProperty(ThemePropertyName::BackgroundColor) ? (unsigned int)element.AsInt(ThemePropertyName::BackgroundColor) : mBgColor);
   }
 
   if(hasFlag(properties, ThemePropertyCategory::Alignment))

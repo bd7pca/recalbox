@@ -88,14 +88,14 @@ void MarkdownText::RenderMarkdown(const Rectangle& inner, int offset)
       if (hasFlag(chunk.Draw, DrawingProperties::FontStrikeThru))
       {
         float Y = inner.Top() + (float)(chunk.YOffset + (chunk.Font->Height() >> 1)) + (float)offset;
-        Primitives::DrawRectangle(inner.Left() + (float)chunk.XOffset, Y, (float)chunk.Width, thickness, color);
+        Renderer::DrawRectangle(inner.Left() + (float)chunk.XOffset, Y, (float)chunk.Width, thickness, color);
       }
 
       // Underline
       if (hasFlag(chunk.Draw, DrawingProperties::FontUnderline))
       {
         float Y = inner.Top() + (float)(chunk.YOffset + (chunk.Font->TopToBaseline() + 2)) + (float)offset;
-        Primitives::DrawRectangle(inner.Left() + (float)chunk.XOffset, Y, (float)chunk.Width, thickness, color);
+        Renderer::DrawRectangle(inner.Left() + (float)chunk.XOffset, Y, (float)chunk.Width, thickness, color);
       }
     }
 
@@ -104,7 +104,7 @@ void MarkdownText::RenderMarkdown(const Rectangle& inner, int offset)
     {
       float Y = inner.Top() + (float)(chunk.YOffset + chunk.Font->Height() + (mFontHolder.Default().Height() >> 1)) + (float)offset;
       if (Y <= inner.Bottom() && Y >= inner.Top())
-        Primitives::DrawRectangle(inner.Left(), Y, inner.Width(), thickness, color);
+        Renderer::DrawRectangle(inner.Left(), Y, inner.Width(), thickness, color);
     }
   }
 
@@ -239,8 +239,8 @@ void MarkdownText::OnApplyThemeElement(const ThemeElement& element, ThemePropert
 {
   if (hasFlag(properties, ThemePropertyCategory::Color))
   {
-    setColor(element.HasProperty(ThemePropertyName::Color) ? (unsigned int)element.AsInt(ThemePropertyName::Color) : 0);
-    setBackgroundColor(element.HasProperty(ThemePropertyName::BackgroundColor) ? (unsigned int)element.AsInt(ThemePropertyName::BackgroundColor) : 0);
+    setColor(element.HasProperty(ThemePropertyName::Color) ? (unsigned int)element.AsInt(ThemePropertyName::Color) : mColor);
+    setBackgroundColor(element.HasProperty(ThemePropertyName::BackgroundColor) ? (unsigned int)element.AsInt(ThemePropertyName::BackgroundColor) : mBackgroundColor);
   }
 
   if(hasFlag(properties, ThemePropertyCategory::Alignment))
@@ -260,7 +260,7 @@ void MarkdownText::OnApplyThemeElement(const ThemeElement& element, ThemePropert
     setUppercase(element.HasProperty(ThemePropertyName::ForceUppercase) && element.AsBool(ThemePropertyName::ForceUppercase));
 
   if (hasFlag(properties, ThemePropertyCategory::LineSpacing))
-    mInterlineRatio = element.HasProperty(ThemePropertyName::LineSpacing) ? element.AsFloat(ThemePropertyName::LineSpacing) : 1.5f;
+    mInterlineRatio = Math::clamp(element.HasProperty(ThemePropertyName::LineSpacing) ? element.AsFloat(ThemePropertyName::LineSpacing) - 1.0f : 0.1f, 0.f, 5.f);
 
   GetAllFontsFrom(element.HasProperty(ThemePropertyName::FontPath)  ? element.AsPath(ThemePropertyName::FontPath) : Path::Empty, Path::Empty); // No fixed font in theme for now
 }
