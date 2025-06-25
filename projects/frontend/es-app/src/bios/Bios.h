@@ -241,7 +241,7 @@ class Bios
      * @param md5 MD5 to check
      * @return True if the given md5 match one of the known MD5
      */
-    bool IsMD5Known(const String& md5) const;
+    [[nodiscard]] bool IsMD5Known(const String& md5) const;
 
     /*!
      * @brief Get bios name
@@ -254,7 +254,7 @@ class Bios
     [[nodiscard]] const Path& Filepath() const { return mPath[0]; }
 
     //! Bios file path
-    [[nodiscard]] String FilepathWithParent() const { return (sBiosPath / mPath[0]).ToString(); }
+    [[nodiscard]] String FilepathWithParent() const { return (mPath[0].IsAbsolute() ? mPath[0] : (sBiosPath / mPath[0])).ToString(); }
 
     //! Core list
     [[nodiscard]] const String& Cores() const { return mCores; }
