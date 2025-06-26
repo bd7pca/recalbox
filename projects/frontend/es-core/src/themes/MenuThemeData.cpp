@@ -50,7 +50,7 @@ void MenuThemeData::Load(ThemeData& mainTheme)
   if (const ThemeElement* elem = mainTheme.Element("menu", "menusection", ThemeElementType::MenuSection, ThemeElementType::None); elem != nullptr)
   {
     if(elem->HasProperty(ThemePropertyName::FontPath) || elem->HasProperty(ThemePropertyName::FontSize))
-      mSection.font = &FontManager::Instance().FromTheme(*elem, ThemePropertyCategory::FontPath, mText.font);
+      mSection.font = &FontManager::Instance().FromTheme(*elem, ThemePropertyCategory::Font, mText.font);
     if(elem->HasProperty(ThemePropertyName::Color))          mSection.color = (unsigned int)elem->AsInt(ThemePropertyName::Color);
     if(elem->HasProperty(ThemePropertyName::SelectedColor))  mSection.selectedColor = (unsigned int)elem->AsInt(ThemePropertyName::SelectedColor);
     if(elem->HasProperty(ThemePropertyName::Alignment))
