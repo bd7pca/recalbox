@@ -243,36 +243,44 @@ void MarkdownText::OnApplyThemeElement(const ThemeElement& element, ThemePropert
     setBackgroundColor(element.HasProperty(ThemePropertyName::BackgroundColor) ? (unsigned int)element.AsInt(ThemePropertyName::BackgroundColor) : mBackgroundColor);
   }
 
-  if(hasFlag(properties, ThemePropertyCategory::Alignment))
-  {
-    if (element.HasProperty(ThemePropertyName::Alignment)) mAlignment = element.AsAlignment(ThemePropertyName::Alignment);
-    else mAlignment = Alignment::TopLeft;
-  }
-
   if (hasFlag(properties, ThemePropertyCategory::Text | ThemePropertyCategory::Path))
   {
     if      (element.HasProperty(ThemePropertyName::Text)) SetText(element.AsString(ThemePropertyName::Text));
     else if (element.HasProperty(ThemePropertyName::Path)) SetText(Files::LoadFile(element.AsPath(ThemePropertyName::Path)));
     else                                                   SetText(String::Empty);
+    if (element.HasProperty(ThemePropertyName::Alignment)) mAlignment = element.AsAlignment(ThemePropertyName::Alignment);
+    else mAlignment = Alignment::TopLeft;
+
+    setUppercase(element.HasProperty(ThemePropertyName::ForceUppercase) ? element.AsBool(ThemePropertyName::ForceUppercase) : mUppercase);
+
+    mInterlineRatio = Math::clamp(element.HasProperty(ThemePropertyName::LineSpacing) ? element.AsFloat(ThemePropertyName::LineSpacing) - 1.0f : mInterlineRatio, 0.f, 5.f);
   }
 
-  if (hasFlag(properties, ThemePropertyCategory::ForceUppercase))
-    setUppercase(element.HasProperty(ThemePropertyName::ForceUppercase) && element.AsBool(ThemePropertyName::ForceUppercase));
-
-  if (hasFlag(properties, ThemePropertyCategory::LineSpacing))
-    mInterlineRatio = Math::clamp(element.HasProperty(ThemePropertyName::LineSpacing) ? element.AsFloat(ThemePropertyName::LineSpacing) - 1.0f : 0.1f, 0.f, 5.f);
-
-  GetAllFontsFrom(element.HasProperty(ThemePropertyName::FontPath)  ? element.AsPath(ThemePropertyName::FontPath) : Path::Empty, Path::Empty); // No fixed font in theme for now
+  if (hasFlag(properties, ThemePropertyCategory::Font))
+  {
+    if (element.HasProperty(ThemePropertyName::FontPath))
+      GetAllFontsFrom(element.AsPath(ThemePropertyName::FontPath), Path::Empty,
+                      element.HasProperty(ThemePropertyName::FontSize) ? element.AsFloat(ThemePropertyName::FontSize) : 0.f); // No fixed font in theme for now
+  }
 }
 
-void MarkdownText::GetAllFontsFrom(const Path& baseFontFile, const Path& fixedFontFile)
-{
-  mFontHolder = MarkdownFontHolder(FontManager::Instance().FromTemplate(baseFontFile, FontTemplate::Tiny),
-                                   FontManager::Instance().FromTemplate(baseFontFile, FontTemplate::Huge),
-                                   FontManager::Instance().FromTemplate(baseFontFile, FontTemplate::Large),
-                                   FontManager::Instance().FromTemplate(baseFontFile, FontTemplate::Medium),
-                                   FontManager::Instance().FromTemplate(baseFontFile, FontTemplate::Small),
-                                   FontManager::Instance().FromTemplate(fixedFontFile, FontTemplate::SmallFixed));
+void MarkdownText::GetAllFontsFrom(const Path& baseFontFile, const Path& fixedFontFile, float size)
+{;
+  FontManager& font = FontManager::Instance();
+  if (size != 0.f)
+    mFontHolder = MarkdownFontHolder(font.FromTemplateResized(baseFontFile, FontTemplate::Tiny, size),
+                                     font.FromTemplateResized(baseFontFile, FontTemplate::Huge, size),
+                                     font.FromTemplateResized(baseFontFile, FontTemplate::Large, size),
+                                     font.FromTemplateResized(baseFontFile, FontTemplate::Medium, size),
+                                     font.FromTemplateResized(baseFontFile, FontTemplate::Small, size),
+                                     font.FromTemplateResized(fixedFontFile, FontTemplate::SmallFixed, size));
+  else  
+    mFontHolder = MarkdownFontHolder(font.FromTemplate(baseFontFile, FontTemplate::Tiny),
+                                     font.FromTemplate(baseFontFile, FontTemplate::Huge),
+                                     font.FromTemplate(baseFontFile, FontTemplate::Large),
+                                     font.FromTemplate(baseFontFile, FontTemplate::Medium),
+                                     font.FromTemplate(baseFontFile, FontTemplate::Small),
+                                     font.FromTemplate(fixedFontFile, FontTemplate::SmallFixed));
 }
 
 void MarkdownText::onSizeChanged()

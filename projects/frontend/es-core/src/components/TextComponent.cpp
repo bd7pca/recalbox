@@ -188,11 +188,6 @@ void TextComponent::OnApplyThemeElement(const ThemeElement& element, ThemeProper
     setBackgroundColor(element.HasProperty(ThemePropertyName::BackgroundColor) ? (unsigned int)element.AsInt(ThemePropertyName::BackgroundColor) : mBgColor);
   }
 
-  if(hasFlag(properties, ThemePropertyCategory::Alignment))
-  {
-    if (element.HasProperty(ThemePropertyName::Alignment)) mAlignment = element.AsAlignment(ThemePropertyName::Alignment);
-    else mAlignment = ::Alignment::CenterLeft;
-  }
 
   if (hasFlag(properties, ThemePropertyCategory::Text | ThemePropertyCategory::Path))
   {
@@ -200,16 +195,16 @@ void TextComponent::OnApplyThemeElement(const ThemeElement& element, ThemeProper
     else if (element.HasProperty(ThemePropertyName::Path)) setText(Files::LoadFile(element.AsPath(ThemePropertyName::Path)));
     else                                                   setText(String::Empty);
     setMultiline(element.HasProperty(ThemePropertyName::Multiline) && element.AsBool(ThemePropertyName::Multiline));
-    if      (element.HasProperty(ThemePropertyName::FontStyle)) mFontStyle.Deserialize(element.AsString(ThemePropertyName::FontStyle));
+    setUppercase(element.HasProperty(ThemePropertyName::ForceUppercase) ? element.AsBool(ThemePropertyName::ForceUppercase) : mUppercase);
+    mAlignment = element.HasProperty(ThemePropertyName::Alignment) ? element.AsAlignment(ThemePropertyName::Alignment): mAlignment;
   }
 
-  if (hasFlag(properties, ThemePropertyCategory::ForceUppercase))
-    setUppercase(element.HasProperty(ThemePropertyName::ForceUppercase) && element.AsBool(ThemePropertyName::ForceUppercase));
-
-  if (hasFlag(properties, ThemePropertyCategory::LineSpacing))
-    setLineSpacing(element.HasProperty(ThemePropertyName::LineSpacing) ? element.AsFloat(ThemePropertyName::LineSpacing) : 1.5f);
-
-  setFont(&FontManager::Instance().FromTheme(element, properties, mFont));
+  if (hasFlag(properties, ThemePropertyCategory::Font))
+  {
+    if (element.HasProperty(ThemePropertyName::FontPath)) setFont(&FontManager::Instance().FromTheme(element, properties, mFont));
+    if (element.HasProperty(ThemePropertyName::FontStyle)) mFontStyle.Deserialize(element.AsString(ThemePropertyName::FontStyle));
+    setLineSpacing(element.HasProperty(ThemePropertyName::LineSpacing) ? element.AsFloat(ThemePropertyName::LineSpacing) : mLineSpacing);
+  }
 
   onTextChanged();
 }

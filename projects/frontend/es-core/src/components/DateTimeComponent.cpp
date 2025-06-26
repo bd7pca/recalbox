@@ -185,21 +185,14 @@ void DateTimeComponent::OnApplyThemeElement(const ThemeElement& element, ThemePr
     //else setDisplayMode(Display::Date);
   }
 
-	if (hasFlag(properties, ThemePropertyCategory::Alignment))
+	if (hasFlag(properties, ThemePropertyCategory::Text))
   {
     if (element.HasProperty(ThemePropertyName::Alignment))
-    {
-      String str = element.AsString(ThemePropertyName::Alignment);
-      if (str == "left") setHorizontalAlignment(::HorizontalAlignment::Left);
-      else if (str == "center") setHorizontalAlignment(::HorizontalAlignment::Center);
-      else if (str == "right") setHorizontalAlignment(::HorizontalAlignment::Right);
-      else
-      { LOG(LogError) << "[DateTimeComponent] Unknown text alignment string: " << str; }
-    }
-    else setHorizontalAlignment(::HorizontalAlignment::Left);
+      setHorizontalAlignment(AlignmentExtractHorizontal(element.AsAlignment(ThemePropertyName::Alignment)));
+    setUppercase(element.HasProperty(ThemePropertyName::ForceUppercase) ? element.AsBool(ThemePropertyName::ForceUppercase) : mUppercase);
   }
-	if (hasFlag(properties, ThemePropertyCategory::ForceUppercase))
-		setUppercase(element.HasProperty(ThemePropertyName::ForceUppercase) && element.AsBool(ThemePropertyName::ForceUppercase));
 
-	setFont(&FontManager::Instance().FromTheme(element, properties, mFont));
+  if (hasFlag(properties, ThemePropertyCategory::Font))
+    if (element.HasProperty(ThemePropertyName::FontPath))
+	    setFont(&FontManager::Instance().FromTheme(element, properties, mFont));
 }
