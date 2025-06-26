@@ -230,24 +230,20 @@ void TextScrollComponent::OnApplyThemeElement(const ThemeElement& element, Theme
     setRenderBackground(hasProp);
   }
 
-  if(hasFlag(properties, ThemePropertyCategory::Alignment))
-  {
-    if (element.HasProperty(ThemePropertyName::Alignment)) mAlignment = element.AsAlignment(ThemePropertyName::Alignment);
-    else mAlignment = ::Alignment::CenterLeft;
-  }
-
   if (hasFlag(properties, ThemePropertyCategory::Text | ThemePropertyCategory::Path))
   {
     if      (element.HasProperty(ThemePropertyName::Text)) setText(element.AsString(ThemePropertyName::Text));
     else if (element.HasProperty(ThemePropertyName::Path)) setText(Files::LoadFile(element.AsPath(ThemePropertyName::Path)));
     else                                                   setText(String::Empty);
-    if      (element.HasProperty(ThemePropertyName::FontStyle)) mFontStyle.Deserialize(element.AsString(ThemePropertyName::FontStyle));
+    mAlignment = element.HasProperty(ThemePropertyName::Alignment) ? element.AsAlignment(ThemePropertyName::Alignment) : mAlignment;
+    setUppercase(element.HasProperty(ThemePropertyName::ForceUppercase) ? element.AsBool(ThemePropertyName::ForceUppercase) : mUppercase);
   }
 
-  if (hasFlag(properties, ThemePropertyCategory::ForceUppercase))
-    setUppercase(element.HasProperty(ThemePropertyName::ForceUppercase) && element.AsBool(ThemePropertyName::ForceUppercase));
-
-  setFont(&FontManager::Instance().FromTheme(element, properties, mFont));
+  if (hasFlag(properties, ThemePropertyCategory::Font))
+  {
+    if (element.HasProperty(ThemePropertyName::FontPath)) setFont(&FontManager::Instance().FromTheme(element, properties, mFont));
+    if (element.HasProperty(ThemePropertyName::FontStyle)) mFontStyle.Deserialize(element.AsString(ThemePropertyName::FontStyle));
+  }
 }
 
 void TextScrollComponent::onSizeChanged()

@@ -575,7 +575,7 @@ void TextListComponent<T>::OnApplyThemeElement(const ThemeElement& element, Them
     setSound(AudioManager::Instance().LoadSound(soundPath));
   }
 
-	if (hasFlag(properties, ThemePropertyCategory::Alignment))
+	if (hasFlag(properties, ThemePropertyCategory::Text))
 	{
 		if(element.HasProperty(ThemePropertyName::Alignment))
 		{
@@ -587,21 +587,18 @@ void TextListComponent<T>::OnApplyThemeElement(const ThemeElement& element, Them
 		}
 		if(element.HasProperty(ThemePropertyName::HorizontalMargin))
 			mHorizontalMargin = element.AsFloat(ThemePropertyName::HorizontalMargin) * (this->mParent ? this->mParent->getSize().x() : Renderer::Instance().DisplayWidthAsFloat());
-	}
 
-	if (hasFlag(properties, ThemePropertyCategory::ForceUppercase) && element.HasProperty(ThemePropertyName::ForceUppercase))
-		setUppercase(element.AsBool(ThemePropertyName::ForceUppercase));
+    if (element.HasProperty(ThemePropertyName::ForceUppercase))
+      setUppercase(element.AsBool(ThemePropertyName::ForceUppercase));
 
-	if (hasFlag(properties, ThemePropertyCategory::LineSpacing))
-	{
-		if(element.HasProperty(ThemePropertyName::LineSpacing)) setLineSpacing(element.AsFloat(ThemePropertyName::LineSpacing));
-		if(element.HasProperty(ThemePropertyName::SelectorHeight)) setSelectorHeight(element.AsFloat(ThemePropertyName::SelectorHeight) * Renderer::Instance().DisplayHeightAsFloat());
-		else setSelectorHeight(mFont->Height() * mLineSpacing);
+    if(element.HasProperty(ThemePropertyName::LineSpacing)) setLineSpacing(element.AsFloat(ThemePropertyName::LineSpacing));
+    if(element.HasProperty(ThemePropertyName::SelectorHeight)) setSelectorHeight(element.AsFloat(ThemePropertyName::SelectorHeight) * Renderer::Instance().DisplayHeightAsFloat());
+    else setSelectorHeight(mFont->Height() * mLineSpacing);
     if(element.HasProperty(ThemePropertyName::SelectorOffsetY))
-		{
-			float scale = this->mParent ? this->mParent->getSize().y() : Renderer::Instance().DisplayHeightAsFloat();
-			setSelectorOffsetY(element.AsFloat(ThemePropertyName::SelectorOffsetY) * scale);
-		}
+    {
+      float scale = this->mParent ? this->mParent->getSize().y() : Renderer::Instance().DisplayHeightAsFloat();
+      setSelectorOffsetY(element.AsFloat(ThemePropertyName::SelectorOffsetY) * scale);
+    }
     else setSelectorOffsetY(0.0);
 	}
 

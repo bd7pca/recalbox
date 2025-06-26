@@ -82,7 +82,7 @@ class MarkdownText : public ThemableComponent
       , mAlignment(alignment)
       , mAutoScroll(autoscroll)
     {
-      GetAllFontsFrom(font.GetPath(), font.GetPath());
+      GetAllFontsFrom(font.GetPath(), font.GetPath(), 0);
     }
 
     /*
@@ -277,8 +277,9 @@ class MarkdownText : public ThemableComponent
      * @brief Get all markdown font from
      * @param baseFontFile Regular font
      * @param fixedFontFile Fixed font
+     * @param size Font size in screen ratio, or 0.f for default size
      */
-    void GetAllFontsFrom(const Path& baseFontFile, const Path& fixedFontFile);
+    void GetAllFontsFrom(const Path& baseFontFile, const Path& fixedFontFile, float size);
 
     /*!
      * @brief Draw all markdown lines

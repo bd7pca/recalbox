@@ -76,6 +76,27 @@ NewFont& FontManager::FromTemplate(const Path& fontFile, FontTemplate font, floa
          FromFile(properties.GetPath(), properties.HeightFactor() * factor, false);
 }
 
+NewFont& FontManager::FromTemplateResized(const Path& fontFile, FontTemplate font, float size)
+{
+  if (Board::Instance().CrtBoard().IsCrtAdapterAttached())
+    return FromTemplate(fontFile, font, 1.f);
+
+  static constexpr float defaultSize = 0.030f;
+
+  FontProperties properties(fontFile, size);
+  switch(font)
+  {
+    case FontTemplate::Tiny:       break;
+    case FontTemplate::Small:      properties = FontProperties(fontFile, size * (0.035f / defaultSize)); break;
+    case FontTemplate::Medium:     properties = FontProperties(fontFile, size * (0.045f / defaultSize)); break;
+    case FontTemplate::Large:      properties = FontProperties(fontFile, size * (0.065f / defaultSize)); break;
+    case FontTemplate::Huge:       properties = FontProperties(fontFile, size * (0.085f / defaultSize)); break;
+    case FontTemplate::SmallFixed: properties = FontProperties(Path(sFixedFont), size * (0.021f / defaultSize)); break;
+  }
+  return fontFile.IsEmpty() ? FromDefault(properties.HeightFactor(), false) :
+         FromFile(properties.GetPath(), properties.HeightFactor(), false);
+}
+
 NewFont& FontManager::FromFont(const NewFont& from, float size, bool sizeInPixels)
 {
   return FromFile(from.GetPath(), size, sizeInPixels);
@@ -150,13 +171,12 @@ void FontManager::ClearFontCaches()
 
 NewFont& FontManager::FromTheme(const ThemeElement& elem, ThemePropertyCategory properties, NewFont* orig)
 {
-  if (!hasFlags(properties, ThemePropertyCategory::FontPath, ThemePropertyCategory::FontSize) && orig != nullptr)
-    return *orig;
+  if (!hasFlag(properties, ThemePropertyCategory::Font) && orig != nullptr) return *orig;
 
   float size = (orig != nullptr ? (float)orig->RequestedHeight() : FONT_SIZE_MEDIUM);
   Path path = (orig != nullptr ? orig->GetPath() : Path::Empty);
 
-  if (hasFlag(properties, ThemePropertyCategory::FontSize) && elem.HasProperty(ThemePropertyName::FontSize))
+  if (elem.HasProperty(ThemePropertyName::FontSize))
   {
     size = elem.AsFloat(ThemePropertyName::FontSize);
     if (size >= 1.f)
@@ -166,7 +186,7 @@ NewFont& FontManager::FromTheme(const ThemeElement& elem, ThemePropertyCategory 
       size *= Math::ceil(Renderer::Instance().IsRotatedSide() ? Renderer::Instance().DisplayWidthAsFloat() / 288 : Renderer::Instance().DisplayHeightAsFloat() / 288);
     }
   }
-  if (hasFlag(properties, ThemePropertyCategory::FontPath) && elem.HasProperty(ThemePropertyName::FontPath))
+  if (elem.HasProperty(ThemePropertyName::FontPath))
     path = Path(elem.AsString(ThemePropertyName::FontPath));
 
   if (size >= 1.f)
