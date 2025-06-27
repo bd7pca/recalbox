@@ -381,7 +381,7 @@ class DolphinGenerator(Generator):
         rez = getCrtResolution(system)
         createCrtDesktopRes(rez, system)
 
-        commandArray = [recalboxFiles.recalboxBins[system.Emulator], "-v", video_driver, "-e", args.rom]
+        commandArray = [recalboxFiles.recalboxBins[system.Emulator], "-v", video_driver, "-C", "Logger.Options.Verbosity=5", "-C", "Logger.Logs.CONSOLE=true", "-C", "Logger.Logs.CORE=true", "-C", "Logger.Logs.Video=true", "-e", args.rom]
         if system.HasArgs: commandArray.extend(system.Args)
 
         return Command(videomode=system.VideoMode, array=commandArray, env={"XDG_CONFIG_HOME": recalboxFiles.CONF, "XDG_DATA_HOME": recalboxFiles.SAVES, "QT_QPA_PLATFORM": "xcb"})
