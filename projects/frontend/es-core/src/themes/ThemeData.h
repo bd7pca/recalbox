@@ -12,6 +12,7 @@
 #include "IGlobalVariableResolver.h"
 #include "utils/eval/SimpleTokenizer.h"
 #include "components/IVideoComponentAction.h"
+#include "ThemeOption.h"
 #include <themes/ThemeSupport.h>
 #include <themes/ThemeExtras.h>
 
@@ -106,9 +107,20 @@ class ThemeData
      */
     void RefreshExtraProperties(ThemeExtras::List& extras, const String& view) const;
 
+    //! Check if the current theme is valid
     [[nodiscard]] bool IsValid() const { return mValid; }
 
-    [[nodiscard]] String getGameClipView() const;
+    /*!
+     * @brief Get the ThemeOption structure matching the given name
+     * @param name Name of theme option (subset)
+     * @return ThemeOption pointer or nullptr of the given name does not exists
+     */
+    [[nodiscard]] ThemeOption* GetSubset(const String& name) const { return mSubSets.try_get(name); }
+
+    [[nodiscard]] Array<ThemeOption*> GetSubsets() const;
+
+    //! Get subset list
+    [[nodiscard]] String::List GetSubsetList() const;
 
     static const char* getNoTheme() { return "0 - DEFAULT"; }
 
@@ -129,7 +141,7 @@ class ThemeData
      * @param subset Subset name
      * @return subset values
      */
-    [[nodiscard]] String::List GetSubSetValues(const String& subset) const;
+    //[[nodiscard]] String::List GetSubSetValues(const String& subset) const;
 
     /*!
      * @brief Get theme raw name (filename less extension)
@@ -170,19 +182,13 @@ class ThemeData
     //! View's properties
     HashMap<String, ThemeView> mViews;
     //! Recorded subsets
-    HashMap<String, HashSet<String>> mSubSets;
+    HashMap<String, ThemeOption> mSubSets;
 
     //! Static list of element attributes not to process as element properties
     static HashSet<String> mNoProcessAttributes;
 
     std::deque<Path> mIncludePathStack;
     float mVersion;
-    String mColorset;
-    String mIconset;
-    String mMenu;
-    String mSystemview;
-    String mGamelistview;
-    String mGameClipView;
 
     // System foilder (empty for main theme)
     String mSystemThemeFolder;
@@ -219,7 +225,7 @@ class ThemeData
 
     void parseFeatures(const pugi::xml_node& themeRoot);
 
-    void parseIncludes(const pugi::xml_node& themeRoot);
+    void parseIncludes(const pugi::xml_node& themeRoot, bool mainTheme);
 
     void parseViews(const pugi::xml_node& themeRoot);
 
@@ -291,7 +297,7 @@ class ThemeData
      * @brief Crawl includes, looking for region subsets
      * @param doc Document main node
      */
-    void CrawlRegions(const pugi::xml_document& doc);
+    //void CrawlRegions(const pugi::xml_document& doc);
 
     /*!
      * @brief Check if the selected option exists in thje given sibset.

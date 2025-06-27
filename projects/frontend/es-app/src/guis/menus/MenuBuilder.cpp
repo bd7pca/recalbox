@@ -91,46 +91,27 @@ void MenuBuilder::RebootPending(WindowManager* window)
   }
 }
 
-void MenuBuilder::BuildThemeOptionSelector(const InheritableContext& context, const ItemDefinition& item, const String& selected, const String::List& items)
+void MenuBuilder::BuildThemeOptionSelector(const InheritableContext& context, const ItemDefinition& item, ThemeOption* option)
 {
+  if (option == nullptr || !option->IsValid()) return;
+
+  String themeFolder = mConf.GetThemeFolder(); IniFile::PurgeKey(themeFolder);
+  String value = RecalboxConf::Instance().GetThemeOption(themeFolder, option->Name());
+
   bool found = false;
   String realSelected;
-  for(const String& s : items) if (s == selected) { found = true; realSelected = s; break; }
-  if (!found && !items.empty()) realSelected = items.front();
+  String::List values = option->SortedValue();
+  // Set selection
+  for(const String& s : values) if (s == value) { found = true; realSelected = s; break; }
+  if (!found && !values.empty()) realSelected = values.front();
 
   // Build list
   SelectorEntry<String>::List list;
-  for (const String& s : items) list.push_back({ s, s, s == realSelected });
-  // Try numeric sorting, else  use an alphanumeric sort
-  if (!TrySortNumerically(list))
-    std::sort(list.begin(), list.end(), [] (const SelectorEntry<String>& a, const SelectorEntry<String>& b) -> bool { return a.mText < b.mText; });
-
+  for (const String& s : values) list.push_back({ s, s, s == realSelected });
+  // Create menu entry
   ItemSelector<String>* existing = AsList<String>(item.Type());
-  if (!items.empty())
-  {
-    if (existing != nullptr) existing->ChangeSelectionItems(list, realSelected, list.front().mValue).SetSelectable(true);
-    else AddList<String>(context, item, list, realSelected, list.front().mValue, false);
-  }
-  else
-  {
-    if (existing != nullptr) existing->ChangeSelectionItems({{ _("OPTION NOT AVAILABLE"), "" }}, "", "").SetSelectable(false);
-    else AddList<String>(context, item, {{ _("OPTION NOT AVAILABLE"), "" }}, "", "", true);
-  }
-}
-
-bool MenuBuilder::TrySortNumerically(SelectorEntry<String>::List& list)
-{
-  HashMap<String, int> nameToNumeric;
-  for(const SelectorEntry<String>& item : list)
-  {
-    if (item.mText.empty()) return false;
-    size_t pos = item.mText.find_first_not_of("0123456789");
-    if (pos == 0) return false;
-    nameToNumeric[item.mText] = (pos == std::string::npos) ? item.mText.AsInt() : item.mText.AsInt(item.mText[pos]);
-  }
-
-  std::sort(list.begin(), list.end(), [&nameToNumeric] (const SelectorEntry<String>& a, const SelectorEntry<String>& b) -> bool { return nameToNumeric[a.mText] < nameToNumeric[b.mText]; });
-  return true;
+  if (existing != nullptr) existing->ChangeSelectionItems(list, realSelected, list.front().mValue).SetSelectable(true);
+  else AddList<String>(context, item, list, realSelected, list.front().mValue, false, true);
 }
 
 bool MenuBuilder::EvaluateIdentifier(const String& identifier)
@@ -171,7 +152,7 @@ bool MenuBuilder::EvaluateIdentifier(const String& identifier)
     { "game.isfolder"          , [](MenuBuilder* This) { return This->Context().HasGame() && This->Context().Game()->IsFolder(); } },
     { "game.isreadonly"        , [](MenuBuilder* This) { return This->Context().HasGame() && This->Context().Game()->TopAncestor().ReadOnly(); } },
     { "game.hassavestate"      , [](MenuBuilder* This) { return This->Context().HasGame() && !GameFilesUtils::GetGameSaveStateFiles(*This->Context().Game()).empty(); } },
-    { "game.hasslicences"      , [](MenuBuilder* This) { return This->Context().HasGame() ? This->Context().Game()->Metadata().HasLicences() : false; } },
+    { "game.hasslicences"      , [](MenuBuilder* This) { return This->Context().HasGame() && This->Context().Game()->Metadata().HasLicences(); } },
     { "game.hassoftpatch"      , [](MenuBuilder* This) { return This->Context().HasGame() && !GameFilesUtils::GetSoftPatches(This->Context().Game()).empty(); } },
     { "game.hassoftpatchcore"  , [](MenuBuilder* This) { return This->Context().HasGame() && EmulatorManager::GetGameEmulator(*This->Context().Game()).CoreInfo().Softpatching(); } },
     { "game.hasmediafiles"     , [](MenuBuilder* This) { return This->Context().HasGame() && !GameFilesUtils::GetMediaFiles(*This->Context().Game()).empty(); } },
@@ -246,6 +227,7 @@ void MenuBuilder::BuildMenuItemsFrom(const MenuDefinition& menuDefinition)
       case ItemDefinition::ForEach::DevicesAll: for(const StorageDevices::Device& device : StorageDevices::Instance().Refresh().GetStorageDevices()) contextData.Add(&device); break;
       case ItemDefinition::ForEach::DevicesExternals: for(const StorageDevices::Device& device : StorageDevices::Instance().Refresh().GetStorageDevices()) if (device.Type == StorageDevices::Types::External) contextData.Add(&device); break;
       case ItemDefinition::ForEach::ScriptsAll: for(const ScriptDescriptor& script : mProvider.LoadUserScripts()) contextData.Add(&script); break;
+      case ItemDefinition::ForEach::ThemeOptionAll: for(const ThemeOption* option : ThemeManager::Instance().Main().GetSubsets()) contextData.Add(option); break;
       case ItemDefinition::ForEach::None:
       default: break;
     }
@@ -263,6 +245,7 @@ void MenuBuilder::BuildMenuItemsFrom(const MenuDefinition& menuDefinition)
         case ItemDefinition::ForEach::DevicesAll:
         case ItemDefinition::ForEach::DevicesExternals: context.Merge(InheritableContext((StorageDevices::Device*)contextData.First())); break;
         case ItemDefinition::ForEach::ScriptsAll: context.Merge(InheritableContext((ScriptDescriptor*)contextData.First())); break;
+        case ItemDefinition::ForEach::ThemeOptionAll: context.Merge(InheritableContext((ThemeOption*)contextData.First())); break;
         case ItemDefinition::ForEach::None:
         default: break;
       }
@@ -651,12 +634,7 @@ void MenuBuilder::AddItem(const InheritableContext& context, const ItemDefinitio
     case MenuItemType::ThemeCarousel: { AddSwitch(context, item, mConf.GetThemeCarousel(), defaultGrayed); break; }
     case MenuItemType::ThemeTransition: { AddList<String>(context, item, mDataProvider.GetThemeTransitionEntries(), mConf.GetThemeTransition(), "slide", defaultGrayed); break; }
     case MenuItemType::ThemeRegion: { AddList<String>(context, item, mDataProvider.GetThemeRegionEntries(), mConf.GetThemeRegion(), "us", defaultGrayed); break; }
-    case MenuItemType::ThemeOptColorset: { String s = mConf.GetThemeFolder(); IniFile::PurgeKey(s); BuildThemeOptionSelector(context, item, mConf.GetThemeColorSet(s), ThemeManager::Instance().Main().GetSubSetValues("colorset")); break; }
-    case MenuItemType::ThemeOptIconset: { String s = mConf.GetThemeFolder(); IniFile::PurgeKey(s); BuildThemeOptionSelector(context, item, mConf.GetThemeIconSet(s), ThemeManager::Instance().Main().GetSubSetValues("iconset")); break; }
-    case MenuItemType::ThemeOptMenu: { String s = mConf.GetThemeFolder(); IniFile::PurgeKey(s); BuildThemeOptionSelector(context, item, mConf.GetThemeMenuSet(s), ThemeManager::Instance().Main().GetSubSetValues("menu")); break; }
-    case MenuItemType::ThemeOptSystemView: { String s = mConf.GetThemeFolder(); IniFile::PurgeKey(s); BuildThemeOptionSelector(context, item, mConf.GetThemeSystemView(s), ThemeManager::Instance().Main().GetSubSetValues("systemview")); break; }
-    case MenuItemType::ThemeOptGameView: { String s = mConf.GetThemeFolder(); IniFile::PurgeKey(s); BuildThemeOptionSelector(context, item, mConf.GetThemeGamelistView(s), ThemeManager::Instance().Main().GetSubSetValues("gamelistview")); break; }
-    case MenuItemType::ThemeOptGameClip: { String s = mConf.GetThemeFolder(); IniFile::PurgeKey(s); BuildThemeOptionSelector(context, item, mConf.GetThemeGameClipView(s), ThemeManager::Instance().Main().GetSubSetValues("gameclipview")); break; }
+    case MenuItemType::ThemeOptions: { assert(context.HasOption() && "No theme option context");  BuildThemeOptionSelector(context, item, context.Option()); break; }
     case MenuItemType::Brightness: { AddSlider(context, item, 0.f, 8.f, 1.f, 6.f, (float)mConf.GetBrightness(), "", defaultGrayed); break; }
     case MenuItemType::SystemSorting: { AddList<SystemSorting>(context, item, MenuDataProvider::GetSystemSortingEntries(), mConf.GetSystemSorting(), SystemSorting::Default, defaultGrayed); break; }
     case MenuItemType::QuickSelectSystem: { AddSwitch(context, item, mConf.GetQuickSystemSelect(), defaultGrayed); break; }
@@ -706,7 +684,7 @@ void MenuBuilder::AddItem(const InheritableContext& context, const ItemDefinitio
     case MenuItemType::WebManagerEnable: { AddSwitch(context, item, mConf.GetSystemManagerEnabled(), defaultGrayed); break; }
     case MenuItemType::FactoryReset:
     case MenuItemType::EmulatorsReset: { AddAction(context, item, true, defaultGrayed); break; }
-    case MenuItemType::Overclock: { AddList<Overclocking::Overclock>(context, item, mDataProvider.GetOverclockEntries(), Board::Instance().GetOverclocking().GetCurrentOverclock(), Overclocking::NoOverclock(), defaultGrayed); break; }
+    case MenuItemType::Overclock: { AddList<Overclocking::Overclock>(context, item, MenuDataProvider::GetOverclockEntries(), Board::Instance().GetOverclocking().GetCurrentOverclock(), Overclocking::NoOverclock(), defaultGrayed); break; }
     case MenuItemType::PerSystemEmulator: { String emulatorAndCore; String defaultEmulatorAndCore; AddList(context, item, mDataProvider.GetEmulatorEntries(Context().System(), emulatorAndCore, defaultEmulatorAndCore), emulatorAndCore, defaultEmulatorAndCore, defaultGrayed); break; }
     case MenuItemType::PerSystemRatio: { AddList(context, item, MenuDataProvider::GetRatioEntries(), mConf.GetSystemRatio(*Context().System()), String::Empty, defaultGrayed); break; }
     case MenuItemType::PerSystemSmooth: { AddSwitch(context, item, mConf.GetSystemSmooth(*Context().System()), defaultGrayed); break; }
@@ -780,12 +758,12 @@ void MenuBuilder::AddItem(const InheritableContext& context, const ItemDefinitio
     case MenuItemType::SoundAudioOutput: { AddTask(new MenuTaskRefreshAudioOutputs(*AddList<String>(context, item, MenuDataProvider::GetAudioOutputEntries(), AudioController::Instance().GetActivePlaybackName(), String::Empty, defaultGrayed))); break; }
     case MenuItemType::SoundBTPairing: { AddAction(context, item, true, defaultGrayed); break; }
     case MenuItemType::FlattenFolders: { AddSwitch(context, item, mConf.GetSystemFlatFolders(*Context().System()), defaultGrayed); break; }
-    case MenuItemType::JumpToLetter: { AddAction(context, item, true, defaultGrayed); break; }
+    case MenuItemType::JumpToLetter: //{ AddAction(context, item, true, defaultGrayed); break; }
     case MenuItemType::SearchInSystem: { AddAction(context, item, true, defaultGrayed); break; }
     case MenuItemType::SortGames: { AddList<FileSorts::Sorts>(context, item, MenuDataProvider::GetSortEntries(*Context().System()), mConf.GetSystemSort(*Context().System()), FileSorts::Sorts::FileNameAscending, defaultGrayed); break; }
     case MenuItemType::DecorateGames: { AddMultiList<RecalboxConf::GamelistDecoration>(context, item, mDataProvider.GetDecorationEntries(*Context().System()), defaultGrayed); break; }
     case MenuItemType::HighlightRegion: { AddList<Regions::GameRegions>(context, item, MenuDataProvider::GetRegionEntries(*Context().System()), Regions::Clamp(mConf.GetSystemRegionFilter(*Context().System())), Regions::GameRegions::Unknown, defaultGrayed); break; }
-    case MenuItemType::SearchOtherVersions: { AddAction(context, item, true, defaultGrayed); break; }
+    case MenuItemType::SearchOtherVersions: //{ AddAction(context, item, true, defaultGrayed); break; }
     case MenuItemType::SearchByLicence: { AddAction(context, item, true, defaultGrayed); break; }
     case MenuItemType::RunSaveStates: { AddAction(context, item, true, defaultGrayed); break; }
     case MenuItemType::SetGameToBootOn: { AddSwitch(context, item, Context().Game()->RomPath().ToString() == mConf.GetAutorunGamePath(), defaultGrayed); break; }
@@ -863,7 +841,7 @@ void MenuBuilder::AddItem(const InheritableContext& context, const ItemDefinitio
             AddAction(InheritableContext(context).Merge(InheritableContext(system)), item, true, defaultGrayed, true);
       break;
     }
-    case MenuItemType::MetadataLightgunsBoostLuminosity: { AddSlider(context, item, 0.f, 3.f, 1.f, 0.f,  Context().Game()->Metadata().LightgunLuminosity(), "", defaultGrayed); break; }
+    case MenuItemType::MetadataLightgunsBoostLuminosity: { AddSlider(context, item, 0.f, 3.f, 1.f, 0.f,  (float)Context().Game()->Metadata().LightgunLuminosity(), "", defaultGrayed); break; }
     case MenuItemType::_Settings_:
     case MenuItemType::_Error_:
     default: { LOG(LogFatal) << "[MenuProvider] Cannot create menu item: " << MenuConverters::ItemToString(item.Type()); break; }

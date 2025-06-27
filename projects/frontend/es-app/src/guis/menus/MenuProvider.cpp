@@ -794,12 +794,14 @@ void MenuProvider::MenuSingleChanged(ItemSelectorBase<String>& item, int id, int
     case MenuItemType::NetworkPickSSID: if (!value.empty()) CoItemAsEditor(item, MenuItemType::NetworkSSID).SetText(value, true); break;
     case MenuItemType::ThemeRegion: { mConf.SetThemeRegion(value).Save(); ThemeManager::Instance().DoThemeChange(&mWindow, false); break; }
     case MenuItemType::ThemeTransition: mConf.SetThemeTransition(value).Save(); break;
-    case MenuItemType::ThemeOptColorset: { String s = mConf.GetThemeFolder(); IniFile::PurgeKey(s); mConf.SetThemeColorSet(s, value).Save(); ThemeManager::Instance().DoThemeChange(&mWindow, false); break; }
-    case MenuItemType::ThemeOptIconset: { String s = mConf.GetThemeFolder(); IniFile::PurgeKey(s); mConf.SetThemeIconSet(s, value).Save(); ThemeManager::Instance().DoThemeChange(&mWindow, false); break; }
-    case MenuItemType::ThemeOptMenu: { String s = mConf.GetThemeFolder(); IniFile::PurgeKey(s); mConf.SetThemeMenuSet(s, value).Save(); ThemeManager::Instance().DoThemeChange(&mWindow, false); break; }
-    case MenuItemType::ThemeOptSystemView: { String s = mConf.GetThemeFolder(); IniFile::PurgeKey(s); mConf.SetThemeSystemView(s, value).Save(); ThemeManager::Instance().DoThemeChange(&mWindow, false); break; }
-    case MenuItemType::ThemeOptGameView: { String s = mConf.GetThemeFolder(); IniFile::PurgeKey(s); mConf.SetThemeGamelistView(s, value).Save(); ThemeManager::Instance().DoThemeChange(&mWindow, false); break; }
-    case MenuItemType::ThemeOptGameClip: { String s = mConf.GetThemeFolder(); IniFile::PurgeKey(s); mConf.SetThemeGameClipView(s, value).Save(); ThemeManager::Instance().DoThemeChange(&mWindow, false); break; }
+    case MenuItemType::ThemeOptions:
+    {
+      assert(item.Context().HasOption() && "No theme option context");
+      String s = mConf.GetThemeFolder(); IniFile::PurgeKey(s);
+      mConf.SetThemeOption(s, item.Context().Option()->Name(), value).Save();
+      ThemeManager::Instance().DoThemeChange(&mWindow, false);
+      break;
+    }
     case MenuItemType::BootOnSystem: mConf.SetStartupSelectedSystem(value).Save(); break;
     case MenuItemType::PerSystemEmulator:
     {
@@ -1122,29 +1124,7 @@ void MenuProvider::ReceiveSyncMessage(const ItemSelectorBase<ThemeSpec>* const& 
 {
   String name;
   (void)ThemeManager::Instance().AnalyseAndSwitch(mWindow, mLastSelectedTheme.FolderPath, name, true);
-
-  typedef String (RecalboxConf::*GetThemeOptionMethod)(const String&) const;
-  struct ThemeOptionSpecs { MenuItemType type; const char* optionName; GetThemeOptionMethod method; };
-  static std::vector<ThemeOptionSpecs> itemToRefresh
-  {
-    { MenuItemType::ThemeOptColorset  , "colorset",     &RecalboxConf::GetThemeColorSet },
-    { MenuItemType::ThemeOptIconset   , "iconset",      &RecalboxConf::GetThemeIconSet },
-    { MenuItemType::ThemeOptMenu      , "menu",         &RecalboxConf::GetThemeMenuSet },
-    { MenuItemType::ThemeOptSystemView, "systemview",   &RecalboxConf::GetThemeSystemView },
-    { MenuItemType::ThemeOptGameView  , "gamelistview", &RecalboxConf::GetThemeGamelistView },
-    { MenuItemType::ThemeOptGameClip  , "gameclipview", &RecalboxConf::GetThemeGameClipView },
-  };
-  String themeName = mConf.GetThemeFolder();
-  IniFile::PurgeKey(themeName);
-  for(const ThemeOptionSpecs& item2refresh : itemToRefresh)
-  {
-    SelectorEntry<String>::List list;
-    for(const String& s : ThemeManager::Instance().Main().GetSubSetValues(item2refresh.optionName))
-      list.push_back({ s, s, false });
-    bool empty = list.empty();
-    if (empty) list.push_back({ _("OPTION NOT AVAILABLE"), "", false });
-    CoItemAsList<String>(*sourceItem, item2refresh.type).ChangeSelectionItems(list, (mConf.*item2refresh.method)(themeName), String::Empty).SetSelectable(!empty);
-  }
+  ((MenuBuilder&)sourceItem->Parent()).RequestMenuRefresh();
 }
 
 void MenuProvider::MenuSingleChanged(ItemSelectorBase<ThemeSpec>& item, int id, int index, const ThemeSpec& value)
