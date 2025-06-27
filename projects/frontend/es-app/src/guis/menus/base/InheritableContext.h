@@ -25,6 +25,7 @@ class InheritableContext
       , mSoftpatching(nullptr)
       , mLobbyGame(nullptr)
       , mSetting(nullptr)
+      , mThemeOption(nullptr)
       , mIndex(0)
     {
       Merge(source);
@@ -41,6 +42,7 @@ class InheritableContext
       , mSoftpatching(nullptr)
       , mLobbyGame(nullptr)
       , mSetting(nullptr)
+      , mThemeOption(nullptr)
       , mIndex(index)
     {}
 
@@ -53,6 +55,7 @@ class InheritableContext
       , mSoftpatching(nullptr)
       , mLobbyGame(nullptr)
       , mSetting(nullptr)
+      , mThemeOption(nullptr)
       , mIndex(index)
     {}
 
@@ -65,6 +68,7 @@ class InheritableContext
       , mSoftpatching(nullptr)
       , mLobbyGame(nullptr)
       , mSetting(nullptr)
+      , mThemeOption(nullptr)
       , mIndex(index)
     {}
 
@@ -77,6 +81,7 @@ class InheritableContext
       , mSoftpatching(nullptr)
       , mLobbyGame(nullptr)
       , mSetting(nullptr)
+      , mThemeOption(nullptr)
       , mIndex(index)
     {}
 
@@ -89,6 +94,7 @@ class InheritableContext
       , mSoftpatching(nullptr)
       , mLobbyGame(nullptr)
       , mSetting(nullptr)
+      , mThemeOption(nullptr)
       , mIndex(index)
     {}
 
@@ -101,6 +107,7 @@ class InheritableContext
       , mSoftpatching(interface)
       , mLobbyGame(nullptr)
       , mSetting(nullptr)
+      , mThemeOption(nullptr)
       , mIndex(index)
     {}
 
@@ -113,6 +120,7 @@ class InheritableContext
       , mSoftpatching(nullptr)
       , mLobbyGame(lobbyGame)
       , mSetting(nullptr)
+      , mThemeOption(nullptr)
       , mIndex(index)
     {}
 
@@ -125,7 +133,21 @@ class InheritableContext
       , mSoftpatching(nullptr)
       , mLobbyGame(nullptr)
       , mSetting(setting)
+      , mThemeOption(nullptr)
       , mIndex(index)
+    {}
+
+    //! Theme Option
+    explicit InheritableContext(ThemeOption* themeOption)
+      : mSystemData(nullptr)
+      , mGameData(nullptr)
+      , mDevice(nullptr)
+      , mScript(nullptr)
+      , mSoftpatching(nullptr)
+      , mLobbyGame(nullptr)
+      , mSetting(nullptr)
+      , mThemeOption(themeOption)
+      , mIndex(0)
     {}
 
     /*!
@@ -143,6 +165,7 @@ class InheritableContext
       if (source.mSoftpatching != nullptr) mSoftpatching = source.mSoftpatching;
       if (source.mLobbyGame != nullptr) mLobbyGame = source.mLobbyGame;
       if (source.mSetting != nullptr) mSetting = source.mSetting;
+      if (source.mThemeOption != nullptr) mThemeOption = source.mThemeOption;
       return *this;
     }
 
@@ -170,6 +193,8 @@ class InheritableContext
     [[nodiscard]] bool HasLobbyGame() const { return mLobbyGame != nullptr; }
     //! Has Setting
     [[nodiscard]] bool HasSetting() const { return mSetting != nullptr; }
+    //! Has Theme option
+    [[nodiscard]] bool HasOption() const { return mThemeOption != nullptr; }
 
     //! Get system
     [[nodiscard]] int Index() const { return mIndex; }
@@ -187,6 +212,8 @@ class InheritableContext
     [[nodiscard]] LobbyGame* GameLobby() const { return mLobbyGame; }
     //! Get setting
     [[nodiscard]] const ItemDefinition::SettingDefinition* Setting() const { return mSetting; }
+    //! Get Theme option
+    [[nodiscard]] ThemeOption* Option() const { return mThemeOption; }
 
   private:
     //! System
@@ -203,6 +230,8 @@ class InheritableContext
     LobbyGame* mLobbyGame;
     //! Menu settings
     const ItemDefinition::SettingDefinition* mSetting;
+    //! Theme Option
+    ThemeOption* mThemeOption;
 
     //! Free index
     int mIndex;

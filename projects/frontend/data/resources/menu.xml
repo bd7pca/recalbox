@@ -292,12 +292,7 @@
 				<item id="ThemeTransition" caption="TRANSITION STYLE" help="Select the type of transition that occurs when you start a game. INSTANT will do nothing, FADE will fade to dark, and SLIDE will zoom on the game cover (or name if there is no scrape information)" />
 				<item id="ThemeRegion" caption="REGION" help="Select the region for theme supporting regionalized assets or texts" />
 				<header caption="THEME CONFIGURATION" />
-				<item id="ThemeOptColorset" caption="THEME'S COLORSET" help="Select a colorset from this theme." grayedHelp="This theme does not support colorsets" />
-				<item id="ThemeOptIconset" caption="THEME'S ICONSET" help="Select an iconset from this theme." grayedHelp="This theme does not support iconsets" />
-				<item id="ThemeOptMenu" caption="THEME'S MENU STYLE" help="Select menu style from this theme." grayedHelp="This theme does not support menu styles" />
-				<item id="ThemeOptSystemView" caption="THEME'S SYSTEMVIEW LAYOUT" help="Select system view layout from this theme." grayedHelp="This theme does not support system view layouts" />
-				<item id="ThemeOptGameView" caption="THEME'S GAMELISTVIEW LAYOUT" help="Select gamelist view layout from this theme." grayedHelp="This theme does not support gamelist view layouts" />
-				<item id="ThemeOptGameClip" caption="THEME'S GAMECLIPVIEW LAYOUT" help="Select gameclip view layout fr omthis theme." grayedHelp="This theme does not support gameclip view layouts" />
+				<item id="ThemeOptions" foreach="theme.options" caption="Select {THEME.OPTION.NAME}" help="{THEME.OPTION.HELP}" />
 			</menu>
 			<item id="QuickSelectSystem" caption="QUICK SYSTEM SELECT" help="When enabled, you can switch between systems while browsing a gamelist by pressing LEFT or RIGHT." />
 			<item id="OnScreenHelp" caption="ON-SCREEN HELP" help="Shows a help at the bottom of the screen which displays commands you can use." />

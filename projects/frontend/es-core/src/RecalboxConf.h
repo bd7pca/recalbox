@@ -177,6 +177,10 @@ class RecalboxConf: public IniFile, public StaticLifeCycleControler<RecalboxConf
       type Get##name(const String& subkey) const { return As##type2(String(keybefore).Append(subkey).Append(keyafter), defaultValue); } \
       RecalboxConf& Set##name(const String& subkey, const type& value) { Set##type2(String(keybefore).Append(subkey).Append(keyafter), value); return *this; }
 
+    #define DefineGetterSetterParameterized2(name, type, type2, keystart, defaultValue) \
+      type Get##name(const String& subkey, const String& endkey) const { return As##type2(String(keystart).Append(subkey).Append('.').Append(endkey), defaultValue); } \
+      RecalboxConf& Set##name(const String& subkey, const String& endkey, const type& value) { Set##type2(String(keystart).Append(subkey).Append('.').Append(endkey), value); return *this; }
+
     #define DefineSystemGetterSetterImplementation(name, type, type2, key, defaultValue, neutralValue) \
       type RecalboxConf::GetSystem##name(const SystemData& system) const { return As##type2(String(system.Name()).Append('.').Append(key), defaultValue); } \
       type RecalboxConf::GetSystem##name##NoDefault(const SystemData& system) const { return As##type2(String(system.Name()).Append('.').Append(key), neutralValue); } \
@@ -290,6 +294,8 @@ class RecalboxConf: public IniFile, public StaticLifeCycleControler<RecalboxConf
     DefineGetterSetterParameterized(ThemeSystemView  , String, String, sThemeGeneric, ".systemview", "")
     DefineGetterSetterParameterized(ThemeGamelistView, String, String, sThemeGeneric, ".gamelistview", "")
     DefineGetterSetterParameterized(ThemeGameClipView, String, String, sThemeGeneric, ".gameclipview", "")
+    // All 6 nopn-generic options above are deprecated - Use the new generic ThemeOption
+    DefineGetterSetterParameterized2(ThemeOption, String, String, sThemeGeneric, "")
 
     DefineGetterSetter(Brightness, int, Int, sBrightness, 7)
     DefineGetterSetter(Clock, bool, Bool, sClock, false)

@@ -40,14 +40,19 @@ void ItemBase::ReplaceParameters(InheritableContext from, String& to)
   static String deviceName("{DEVICE.NAME}");
   static String index("{INDEX}");
   static String iconWarning("{ICON.WARNING}");
+  static String optionName("{THEME.OPTION.NAME}");
+  static String optionHelp("{THEME.OPTION.HELP}");
   static String unknownSystem("<No system available>");
   static String unknownGame("<No game available>");
   static String unknownScript("<No script available>");
   static String unknownDevice("<No device available>");
+  static String unknownOption("<No theme option available>");
 
   to.Replace(systemName, from.HasSystem() ? from.System()->Descriptor().FullName() : unknownSystem)
     .Replace(gameName, from.HasGame() ? from.Game()->Name() : unknownGame)
     .Replace(deviceName, from.HasDevice() ? from.Device()->DisplayableName() : unknownDevice)
+    .Replace(optionName, from.HasOption() ? from.Option()->DisplayName() : unknownOption)
+    .Replace(optionHelp, from.HasOption() ? from.Option()->Help() : unknownOption)
     .Replace(iconWarning, "\uf1ca")
     .Replace(index, String(from.Index()));
   if (to.Contains(scriptName))
