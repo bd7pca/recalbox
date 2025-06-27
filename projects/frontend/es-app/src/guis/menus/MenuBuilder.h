@@ -194,11 +194,11 @@ class MenuBuilder : public Menu
 
     /*!
      * @brief Build an Item selector for a particular theme option set
+     * @param context Item context
      * @param item Menu item definition
-     * @param selected Selected value
-     * @param items Option set values
+     * @param option ThemeOption structure
      */
-    void BuildThemeOptionSelector(const InheritableContext& context, const ItemDefinition& item, const String& selected, const String::List& items);
+    void BuildThemeOptionSelector(const InheritableContext& context, const ItemDefinition& item, ThemeOption* option);
 
     /*!
      * @brief Try to sort item list by their front numeric value when all items have numeric values
@@ -206,7 +206,7 @@ class MenuBuilder : public Menu
      * @param list String list to sort
      * @return Sorted list
      */
-    static bool TrySortNumerically(SelectorEntry<String>::List& list);
+    static bool TrySortNumerically(String::List& list);
 
     /*
      * SimpleExpressionEvaluator::IIdentifierEvaluator

@@ -60,6 +60,7 @@ class ItemDefinition
       DevicesAll,       //!< Iterate on devices
       DevicesExternals, //!< Iterate on external devices
       ScriptsAll,       //!< Iterate on all scripts
+      ThemeOptionAll,   //!< Iterate on all available theme options
     };
 
     enum class SettingType

@@ -80,16 +80,17 @@ bool ThemeData::CheckThemeOption(String& selected, const String& subset)
   if (mSubSets.empty()) return false;
 
   // Empty subset?
-  String::List list = GetSubSetValues(subset);
-  if (list.empty()) return false;
+  ThemeOption* option = GetSubset(subset);
+  if (option == nullptr || !option->IsValid()) return false;
 
   // Try to fix the value if not found
-  for(const String& s : list)
+  String::List sortedValues = option->SortedValue();
+  for(const String& s : sortedValues)
     if (s == selected)
       return false;
 
   // Take first value
-  selected = list.front();
+  selected = sortedValues.front();
   return true;
 }
 
@@ -109,24 +110,17 @@ void ThemeData::loadFile(const String& systemThemeFolder, const Path& path)
   mSystemThemeFolder = systemThemeFolder;
   mThemeName = path.IsDirectory() ? path.Filename() : path.Directory().Filename();
 
-  mColorset = RecalboxConf::Instance().GetThemeColorSet(mThemeName);
-  mIconset = RecalboxConf::Instance().GetThemeIconSet(mThemeName);
-  mMenu = RecalboxConf::Instance().GetThemeMenuSet(mThemeName);
-  mSystemview = RecalboxConf::Instance().GetThemeSystemView(mThemeName);
-  mGamelistview = RecalboxConf::Instance().GetThemeGamelistView(mThemeName);
-  mGameClipView = RecalboxConf::Instance().GetThemeGameClipView(mThemeName);
   // Main theme ?
   if (mSystem == nullptr)
   {
     bool needSave = false;
     CrawlThemeSubSets(path);
-    //for(auto& kv : subSets) { LOGT(LogError) << "[DEBUG]" << kv.first << '-' << kv.second; }
-    if (CheckThemeOption(mColorset, "colorset")) { RecalboxConf::Instance().SetThemeColorSet(mThemeName, mColorset); needSave = true; }
-    if (CheckThemeOption(mIconset, "iconset")) { RecalboxConf::Instance().SetThemeIconSet(mThemeName, mIconset); needSave = true; }
-    if (CheckThemeOption(mMenu, "menu")) { RecalboxConf::Instance().SetThemeMenuSet(mThemeName, mMenu); needSave = true; }
-    if (CheckThemeOption(mSystemview, "systemview")) { RecalboxConf::Instance().SetThemeSystemView(mThemeName, mSystemview); needSave = true; }
-    if (CheckThemeOption(mGamelistview, "gamelistview")) { RecalboxConf::Instance().SetThemeGamelistView(mThemeName, mGamelistview); needSave = true; }
-    if (CheckThemeOption(mGameClipView, "gameclipview")) { RecalboxConf::Instance().SetThemeGameClipView(mThemeName, mGameClipView); needSave = true; }
+    for(const auto& kv : mSubSets)
+    {
+      const ThemeOption& opt = kv.second;
+      String currentValue = RecalboxConf::Instance().GetThemeOption(mThemeName, opt.Name());
+      if (CheckThemeOption(currentValue, opt.Name())) { RecalboxConf::Instance().SetThemeOption(mThemeName, opt.Name(), currentValue); needSave = true; }
+    }
     if (needSave) RecalboxConf::Instance().Save();
   }
 
@@ -152,17 +146,50 @@ void ThemeData::loadFile(const String& systemThemeFolder, const Path& path)
   if(mVersion < MINIMUM_THEME_FORMAT_VERSION)
     { LOGT(LogError) << "[Theme] " << FileList() << "Theme uses format version " + String(mVersion, 2) + ". Minimum supported version is " + String(MINIMUM_THEME_FORMAT_VERSION) + '.'; }
 
-  parseIncludes(root);
+  parseIncludes(root, mSystem == nullptr);
   parseViews(root);
   parseFeatures(root);
   mIncludePathStack.pop_back();
+
+  // Auto-translate old-default theme options
+  if (ThemeOption* option = GetSubset("colorset");     option != nullptr) { option->SetUserFriendlyName(_("THEME'S COLORSET")); option->SetUserFriendlyHelp(_("Select a colorset from this theme.")); }
+  if (ThemeOption* option = GetSubset("iconset");      option != nullptr) { option->SetUserFriendlyName(_("THEME'S ICONSET")); option->SetUserFriendlyHelp(_("Select an iconset from this theme.")); }
+  if (ThemeOption* option = GetSubset("menu");         option != nullptr) { option->SetUserFriendlyName(_("THEME'S MENU STYLE")); option->SetUserFriendlyHelp(_("Select menu style from this theme.")); }
+  if (ThemeOption* option = GetSubset("systemview");   option != nullptr) { option->SetUserFriendlyName(_("THEME'S SYSTEMVIEW LAYOUT")); option->SetUserFriendlyHelp(_("Select system view layout from this theme.")); }
+  if (ThemeOption* option = GetSubset("gamelistview"); option != nullptr) { option->SetUserFriendlyName(_("THEME'S GAMELISTVIEW LAYOUT")); option->SetUserFriendlyHelp(_("Select gamelist view layout from this theme.")); }
+  if (ThemeOption* option = GetSubset("gameclipview"); option != nullptr) { option->SetUserFriendlyName(_("THEME'S GAMECLIPVIEW LAYOUT")); option->SetUserFriendlyHelp(_("Select gameclip view layout from this theme.")); }
+
+  // Finalize options
+  for(const auto& kv : mSubSets)
+    mSubSets.try_get(kv.first)->Finalize();
 
   // Validate the theme
   mValid = true;
 }
 
-void ThemeData::parseIncludes(const pugi::xml_node& root)
+void ThemeData::parseIncludes(const pugi::xml_node& root, bool mainTheme)
 {
+  if (mainTheme)
+    for (pugi::xml_node node = root.child("subset"); node != nullptr; node = node.next_sibling("subset"))
+      if (Condition(node))
+      {
+        String subSet = node.attribute("subset").as_string();
+        ThemeOption* option = mSubSets.try_get(subSet);
+        if (option == nullptr) { mSubSets.insert(subSet, ThemeOption(subSet)); option = mSubSets.try_get(subSet); }
+        if (option != nullptr)
+          for (pugi::xml_attribute& attribute : root.attributes())
+          {
+            String name = attribute.name();
+            if (mNoProcessAttributes.contains(name)) continue;
+            int locale = ExtractLocalizedCode(name);
+            if ((locale == 0 || locale == mLangageCodeInteger || locale == mLanguageCountryCodeInteger || locale == mRegionCodeInteger))
+            {
+              if (name == "title") option->SetUserFriendlyName(attribute.as_string());
+              if (name == "help")  option->SetUserFriendlyHelp(attribute.as_string());
+            }
+          }
+      }
+
   for (pugi::xml_node node = root.child("include"); node != nullptr; node = node.next_sibling("include"))
     if (Condition(node))
       if (parseSubset(node))
@@ -191,7 +218,7 @@ void ThemeData::parseIncludes(const pugi::xml_node& root)
 
           pugi::xml_node newRoot = includeDoc.child("theme");
           if(!newRoot) { LOGT(LogError) << "[Theme] " << FileList() << errorString + "Missing <theme> tag!"; }
-          parseIncludes(newRoot);
+          parseIncludes(newRoot, mainTheme);
           parseViews(newRoot);
           parseFeatures(newRoot);
 
@@ -207,13 +234,7 @@ bool ThemeData::parseSubset(const pugi::xml_node& node)
 
   const String subsetAttr = node.attribute("subset").as_string();
   const String nameAttr = node.attribute("name").as_string();
-
-  return (subsetAttr == "colorset" && nameAttr == mColorset) ||
-         (subsetAttr == "iconset" && nameAttr == mIconset) ||
-         (subsetAttr == "menu" && nameAttr == mMenu) ||
-         (subsetAttr == "systemview" && nameAttr == mSystemview) ||
-         (subsetAttr == "gamelistview" && nameAttr == mGamelistview) ||
-         (subsetAttr == "gameclipview" && nameAttr == mGameClipView);
+  return (nameAttr == RecalboxConf::Instance().GetThemeOption(mThemeName, subsetAttr));
 }
 
 void ThemeData::parseFeatures(const pugi::xml_node& root)
@@ -450,11 +471,6 @@ void ThemeData::LoadSystem(const String& systemFolder, const Path& root)
   loadFile(systemFolder, root);
 }
 
-String ThemeData::getGameClipView() const
-{
-    return mGameClipView;
-}
-
 ThemeExtras::List ThemeData::GetExtras(const String& view, WindowManager& window, IVideoComponentAction* videoInterface) const
 {
   ThemeExtras::List comps;
@@ -531,7 +547,7 @@ void ThemeData::CrawlThemeSubSets(const Path& themeRootPath)
     doc.load_string(mCache.File(themeRootPath).data());
     pugi::xml_node root = doc.child("theme");
     CrawlIncludes(root);
-    CrawlRegions(doc);
+    //CrawlRegions(doc);
     mIncludePathStack.pop_back();
   }
 }
@@ -541,7 +557,15 @@ void ThemeData::CrawlIncludes(const pugi::xml_node& root)
   for (pugi::xml_node node = root.child("include"); node != nullptr; node = node.next_sibling("include"))
     if (Condition(node))
     {
-      mSubSets[node.attribute("subset").as_string()].insert(node.attribute("name").as_string());
+      String subSetName = node.attribute("subset").as_string();
+      String subSetValue = node.attribute("name").as_string();
+      if (!subSetName.empty() && !subSetValue.empty())
+      {
+        if (ThemeOption* option = mSubSets.try_get(subSetName); option != nullptr)
+          option->AddValue(subSetValue);
+        else
+          mSubSets.insert(subSetName, ThemeOption(subSetName).AddValue(subSetValue));
+      }
 
       Path relPath(node.text().get());
       Path path = relPath.ToAbsolute(mIncludePathStack.back().Directory());
@@ -550,43 +574,9 @@ void ThemeData::CrawlIncludes(const pugi::xml_node& root)
       /*pugi::xml_parse_result result =*/ includeDoc.load_string(mCache.File(path).data());
       pugi::xml_node newRoot = includeDoc.child("theme");
       CrawlIncludes(newRoot);
-      CrawlRegions(includeDoc);
+      //CrawlRegions(includeDoc);
       mIncludePathStack.pop_back();
     }
-}
-
-void ThemeData::CrawlRegions(const pugi::xml_document& doc)
-{
-  pugi::xpath_node_set regionattr = doc.select_nodes("//@region");
-  for (auto xpath_node : regionattr)
-    if (xpath_node.attribute() != nullptr)
-      mSubSets["region"].insert(xpath_node.attribute().value());
-}
-
-String::List ThemeData::GetSubSetValues(const String& subset) const
-{
-  HashSet<String>* plist = mSubSets.try_get(subset);
-  // No subset at all ?
-  if (plist == nullptr)
-  {
-    static String::List sEmptySubset;
-    return sEmptySubset;
-  }
-
-
-
-  // Sort
-  HashSet<String>& list = *plist;
-  String::List result;
-  // Empty subset? special case for gameclipview
-  if (subset == "gameclipview" && !list.empty())
-    result.push_back(getNoTheme());
-  // Copy to destination list
-  for(const String& string : list)
-    result.push_back(string);
-  std::sort(result.begin(), result.end());
-
-  return result;
 }
 
 String ThemeData::getTransition() const
@@ -620,12 +610,6 @@ void ThemeData::Reset()
   mSubSets.clear();
   mIncludePathStack.clear();
   mVersion = 0.f;
-  mColorset.clear();
-  mIconset.clear();
-  mMenu.clear();
-  mSystemview.clear();
-  mGamelistview.clear();
-  mGameClipView.clear();
   mSystemThemeFolder.clear();
   mRandomPath.clear();
 }
@@ -799,16 +783,16 @@ bool ThemeData::EvaluateIdentifier(const SimpleTokenizer& tokenizer) const
   else if (tokenizer.Token() == "vga"       ) evaluated = mGlobalResolver.IsVGA();
   else if (tokenizer.Token() == "hd"        ) evaluated = mGlobalResolver.IsHD();
   else if (tokenizer.Token() == "fhd"       ) evaluated = mGlobalResolver.IsFHD();
-  else if (tokenizer.Token() == "virtual"   ) evaluated = mSystem != nullptr ? mSystem->IsVirtual() : false;
-  else if (tokenizer.Token() == "arcade"    ) evaluated = mSystem != nullptr ? mSystem->IsArcade() : false;
-  else if (tokenizer.Token() == "port"      ) evaluated = mSystem != nullptr ? mSystem->IsPorts() : false;
-  else if (tokenizer.Token() == "console"   ) evaluated = mSystem != nullptr ? mSystem->Descriptor().Type() == SystemDescriptor::SystemType::Console : false;
-  else if (tokenizer.Token() == "handheld"  ) evaluated = mSystem != nullptr ? mSystem->Descriptor().Type() == SystemDescriptor::SystemType::Handheld : false;
-  else if (tokenizer.Token() == "computer"  ) evaluated = mSystem != nullptr ? mSystem->Descriptor().Type() == SystemDescriptor::SystemType::Computer : false;
-  else if (tokenizer.Token() == "fantasy"   ) evaluated = mSystem != nullptr ? mSystem->Descriptor().Type() == SystemDescriptor::SystemType::Fantasy : false;
-  else if (tokenizer.Token() == "engine"    ) evaluated = mSystem != nullptr ? mSystem->Descriptor().Type() == SystemDescriptor::SystemType::Engine : false;
-  else if (tokenizer.Token() == "favorite"  ) evaluated = mSystem != nullptr ? mSystem->IsFavorite() : false;
-  else if (tokenizer.Token() == "lastplayed") evaluated = mSystem != nullptr ? mSystem->IsLastPlayed() : false;
+  else if (tokenizer.Token() == "virtual"   ) evaluated = mSystem != nullptr && mSystem->IsVirtual();
+  else if (tokenizer.Token() == "arcade"    ) evaluated = mSystem != nullptr && mSystem->IsArcade();
+  else if (tokenizer.Token() == "port"      ) evaluated = mSystem != nullptr && mSystem->IsPorts();
+  else if (tokenizer.Token() == "console"   ) evaluated = mSystem != nullptr && mSystem->Descriptor().Type() == SystemDescriptor::SystemType::Console;
+  else if (tokenizer.Token() == "handheld"  ) evaluated = mSystem != nullptr && mSystem->Descriptor().Type() == SystemDescriptor::SystemType::Handheld;
+  else if (tokenizer.Token() == "computer"  ) evaluated = mSystem != nullptr && mSystem->Descriptor().Type() == SystemDescriptor::SystemType::Computer;
+  else if (tokenizer.Token() == "fantasy"   ) evaluated = mSystem != nullptr && mSystem->Descriptor().Type() == SystemDescriptor::SystemType::Fantasy;
+  else if (tokenizer.Token() == "engine"    ) evaluated = mSystem != nullptr && mSystem->Descriptor().Type() == SystemDescriptor::SystemType::Engine;
+  else if (tokenizer.Token() == "favorite"  ) evaluated = mSystem != nullptr && mSystem->IsFavorite();
+  else if (tokenizer.Token() == "lastplayed") evaluated = mSystem != nullptr && mSystem->IsLastPlayed();
   else if (tokenizer.Token() == "bartop"    ) evaluated = mGlobalResolver.IsBartopModeOrHigher();
   else if (tokenizer.Token() == "nomenu"    ) evaluated = mGlobalResolver.IsNoMenuMode();
   else { LOGT(LogDebug) << "[Theme] Unknown identifier " << tokenizer.Token() << " at index " << tokenizer.Index() << " in conditional string " << tokenizer.ParsedString() << ". False evaluation assumed."; }
@@ -912,9 +896,9 @@ String ThemeData::GetResolutionList(ThemeData::Resolutions resolutions)
 {
   String result;
   if ((resolutions & ThemeData::Resolutions::QVGA) != 0) result = "QVGA (240p)";
-  if ((resolutions & ThemeData::Resolutions::VGA ) != 0) { if (!result.empty()) result.Append(','); result.Append("VGA (480p)"); };
-  if ((resolutions & ThemeData::Resolutions::HD  ) != 0) { if (!result.empty()) result.Append(','); result.Append("HD (720p)"); };
-  if ((resolutions & ThemeData::Resolutions::FHD ) != 0) { if (!result.empty()) result.Append(','); result.Append("FHD (1080p)"); };
+  if ((resolutions & ThemeData::Resolutions::VGA ) != 0) { if (!result.empty()) result.Append(','); result.Append("VGA (480p)"); }
+  if ((resolutions & ThemeData::Resolutions::HD  ) != 0) { if (!result.empty()) result.Append(','); result.Append("HD (720p)"); }
+  if ((resolutions & ThemeData::Resolutions::FHD ) != 0) { if (!result.empty()) result.Append(','); result.Append("FHD (1080p)"); }
   return result;
 }
 
@@ -922,9 +906,26 @@ String ThemeData::GetDisplayList(ThemeData::Compatibility display)
 {
   String result;
   if ((display & ThemeData::Compatibility::Hdmi ) != 0) result = "HDMI";
-  if ((display & ThemeData::Compatibility::Crt  ) != 0) { if (!result.empty()) result.Append(','); result.Append("CRT"); };
-  if ((display & ThemeData::Compatibility::Jamma) != 0) { if (!result.empty()) result.Append(','); result.Append("JAMMA"); };
+  if ((display & ThemeData::Compatibility::Crt  ) != 0) { if (!result.empty()) result.Append(','); result.Append("CRT"); }
+  if ((display & ThemeData::Compatibility::Jamma) != 0) { if (!result.empty()) result.Append(','); result.Append("JAMMA"); }
   return result;
 }
 
+String::List ThemeData::GetSubsetList() const
+{
+  String::List result;
+  for(const auto& kv : mSubSets)
+    result.push_back(kv.first);
+  std::ranges::sort(result);
+  return result;
+}
+
+Array<ThemeOption*> ThemeData::GetSubsets() const
+{
+  Array<ThemeOption*> result;
+  for(const auto& kv : mSubSets)
+    result.Add(mSubSets.try_get(kv.first));
+  result.Sort([] (ThemeOption* const& a, ThemeOption* const& b) { return strcmp(a->Name().c_str(), b->Name().c_str()); });
+  return result;
+}
 
