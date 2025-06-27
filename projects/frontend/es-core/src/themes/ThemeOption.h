@@ -1,0 +1,94 @@
+//
+// Created by bkg2k on 26/06/25.
+//
+#pragma once
+
+#include <utils/String.h>
+#include <utils/storage/Set.h>
+#include <algorithm>
+
+struct ThemeOption
+{
+  public:
+    /*!
+     * @brief Constructor
+     * @param name Subset raw name
+     */
+    explicit ThemeOption(const String& name)  : mRawName(name) {}
+
+    /*!
+     * @brief Set user-friendly name
+     * @param displayableName Name used in menus
+     */
+    ThemeOption& SetUserFriendlyName(const String& displayableName) { mUserFriendlyName = displayableName; return *this; }
+
+    /*!
+     * @brief Set user-friendly help message
+     * @param help Help use din menus
+     */
+    ThemeOption& SetUserFriendlyHelp(const String& help) { mHelp = help; return *this; }
+
+    /*!
+     * @brief Add a value to the option value list
+     * @param value Value to add
+     */
+    ThemeOption& AddValue(const String& value) { mValues.insert(value); return *this; }
+
+    //! Available?
+    [[nodiscard]] bool IsValid() const { return !mValues.empty(); }
+
+    //! Finalize & validate
+    ThemeOption& Finalize()
+    {
+      if (!mValues.empty() && mRawName == "gameclipview")
+        mValues.insert("0 - DEFAULT");
+      return *this;
+    }
+
+    //! Get name
+    [[nodiscard]] const String& Name() const { return mRawName; }
+    //! Get translated name
+    [[nodiscard]] const String& DisplayName() const { return mUserFriendlyName.empty() ? mRawName : mUserFriendlyName; }
+    //! Get translated help
+    [[nodiscard]] const String& Help() const { return mHelp; }
+    //! Get value list
+    [[nodiscard]] const HashSet<String>& Values() const { return mValues; }
+    //! Get value list as vector
+    //! Get value list
+    [[nodiscard]] String::List SortedValue() const
+    {
+      String::List result;
+
+      // Get raw list
+      for(const String& value : Values()) result.push_back(value);
+      // Try numeric sorting, else  use an alphanumeric sort
+      if (!TrySortNumerically(result)) std::ranges::sort(result);
+
+      return result;
+    }
+
+  private:
+    //! Subset name
+    String mRawName;
+    //! Translated name for menu & other display
+    String mUserFriendlyName;
+    //! Help string
+    String mHelp;
+    //! Value list
+    HashSet<String> mValues;
+
+    bool TrySortNumerically(String::List& list) const
+    {
+      HashMap<String, int> nameToNumeric;
+      for(const String& item : list)
+      {
+        if (item.empty()) return false;
+        size_t pos = item.find_first_not_of("0123456789");
+        if (pos == 0) return false;
+        nameToNumeric[item] = (pos == std::string::npos) ? item.AsInt() : item.AsInt(item[pos]);
+      }
+
+      std::ranges::sort(list, [&nameToNumeric] (const String& a, const String& b) -> bool { return nameToNumeric[a] < nameToNumeric[b]; });
+      return true;
+    }
+};

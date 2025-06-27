@@ -59,6 +59,7 @@ ItemDefinition::ForEach ItemDefinition::ForEachFromString(const String& forEach)
     { "devices.all",      ItemDefinition::ForEach::DevicesAll },
     { "devices.external", ItemDefinition::ForEach::DevicesExternals },
     { "scripts.all",      ItemDefinition::ForEach::ScriptsAll },
+    { "theme.options",    ItemDefinition::ForEach::ThemeOptionAll },
   };
   if (ItemDefinition::ForEach* t = sStringToForEach.try_get(forEach); t != nullptr) return *t;
   { LOG(LogFatal) << "[MenuProvider] Unknown foreach iterator " << forEach; }
