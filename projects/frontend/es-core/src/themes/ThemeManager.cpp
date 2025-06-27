@@ -243,6 +243,7 @@ bool ThemeManager::AnalyseAndSwitch(WindowManager& window, const Path& themePath
 }
 
 #include "EmulationStation.h"
+#include "systems/SystemManager.h"
 
 const HashMap<String, ThemeManager::ThemeContextGlobalResolver>& ThemeManager::GetThemeContextGlobalResolverMap()
 {
@@ -367,8 +368,11 @@ void ThemeManager::ResolveContextualVariables(ThemeContexts contextSensibility, 
         { (*global)(variable); replaced = true; break; }
       if (hasFlag(contextSensibility, ThemeContexts::DisplayedSystem))
         if (displayedSystem != nullptr)
+        {
+          displayedSystem = ApplySystemOffset(variable, displayedSystem);
           if (ThemeContextDisplayedSystemResolver* system = GetThemeContextDisplayedSystemResolverMap().try_get(variable); system != nullptr)
           { (*system)(variable, *displayedSystem); replaced = true; break; }
+        }
       if (hasFlag(contextSensibility, ThemeContexts::GameAndSystem))
         if (displayedGame != nullptr)
           if (ThemeContextGameAndSystemResolver* game = GetThemeContextGameAndSystemResolverMap().try_get(variable); game != nullptr)
@@ -386,4 +390,25 @@ void ThemeManager::ChangeThemeContext(ThemeExtras::List& list, SystemData* displ
     if (ThemeContextualizedComponent* contextual = extra.Component().ThemeContextLink(); contextual != nullptr)
       if (contextual->HasContextualVariables())
         contextual->SetContext(displayedSystem, gameDisplayed);
+}
+
+const SystemData* ThemeManager::ApplySystemOffset(String& variable, const SystemData* system)
+{
+  int pos = variable.Find('+'); if (pos < 0) pos = variable.Find('-');
+  if (pos > 0)
+    if (int offset = 0; variable.TryAsInt(pos + 1, offset))
+      if (offset != 0)
+      {
+        if (variable[pos] == '-') offset = -offset;
+        variable.Delete(pos, variable.Count() - pos);
+        const SystemManager::List& list = system->Manager().VisibleSystemList();
+        if (pos = list.IndexOf((SystemData*)system); pos >= 0)
+        {
+          pos += offset;
+          while(pos > list.Count()) pos -= list.Count();
+          while(pos < 0) pos += list.Count();
+          return list[pos];
+        }
+      }
+  return system;
 }
