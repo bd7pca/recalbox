@@ -250,14 +250,12 @@ void MarkdownText::OnApplyThemeElement(const ThemeElement& element, ThemePropert
     else                                                   SetText(String::Empty);
     if (element.HasProperty(ThemePropertyName::Alignment)) mAlignment = element.AsAlignment(ThemePropertyName::Alignment);
     else mAlignment = Alignment::TopLeft;
-
     setUppercase(element.HasProperty(ThemePropertyName::ForceUppercase) ? element.AsBool(ThemePropertyName::ForceUppercase) : mUppercase);
-
-    mInterlineRatio = Math::clamp(element.HasProperty(ThemePropertyName::LineSpacing) ? element.AsFloat(ThemePropertyName::LineSpacing) - 1.0f : mInterlineRatio, 0.f, 5.f);
   }
 
   if (hasFlag(properties, ThemePropertyCategory::Font))
   {
+    mInterlineRatio = Math::clamp(element.HasProperty(ThemePropertyName::LineSpacing) ? element.AsFloat(ThemePropertyName::LineSpacing) - 1.0f : mInterlineRatio, 0.f, 5.f);
     if (element.HasProperty(ThemePropertyName::FontPath))
       GetAllFontsFrom(element.AsPath(ThemePropertyName::FontPath), Path::Empty,
                       element.HasProperty(ThemePropertyName::FontSize) ? element.AsFloat(ThemePropertyName::FontSize) : 0.f); // No fixed font in theme for now
