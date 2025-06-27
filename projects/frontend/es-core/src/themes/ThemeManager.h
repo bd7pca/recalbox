@@ -181,6 +181,15 @@ class ThemeManager : public StaticLifeCycleControler<ThemeManager>
     //! Get static map to resolve theme game & system variables
     static const HashMap<String, ThemeContextGameAndSystemResolver>& GetThemeContextGameAndSystemResolverMap();
 
+    /*!
+     * @brief Try to extract offset after the variable name and apply the offset to the current system in the
+     * displayed system list, then return the new system. If the offset gets out of bounds, it wraps so that it returns
+     * always a valid system
+     * @param variable Variable from which to extract the offset
+     * @return Valid system
+     */
+    static const SystemData* ApplySystemOffset(String& variable, const SystemData* system);
+
     /*
      * IThemeContextualVariableResolver
      */
