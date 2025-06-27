@@ -363,7 +363,12 @@ class DolphinGenerator(Generator):
                 else:
                     video_driver = "OGL"
             elif Architecture().isPi5:
-                if gameid in gamecubelist:
+                if system.CRTAdapter != "none" or system.Core == "dolphin":
+                    # Only for dolphin, not dolphin-gui, not compatible with CRT screens
+                    # Dolphin without gui on pi5 can't init OpenGL, CRT or HDMI
+                    video_driver = "Vulkan"
+                elif gameid in gamecubelist:
+                    # Force OpenGL for specific games with dolphin-gui
                     video_driver = "OGL"
                 elif Vulkan.vulkanAvailable() and system.VulkanDriver:
                     video_driver = "Vulkan"
@@ -371,9 +376,6 @@ class DolphinGenerator(Generator):
                     video_driver = "OGL"
             else:
                 video_driver = "OGL"
-
-            if system.Core == "dolphin":
-                video_driver = "Vulkan"
 
         # Configure crtdesktop
         rez = getCrtResolution(system)
