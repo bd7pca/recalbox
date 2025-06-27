@@ -684,15 +684,32 @@ int ThemeData::ExtractLocalizedCode(String& name)
 
 bool ThemeData::Condition(const pugi::xml_node& node)
 {
-  pugi::xml_attribute conditionAttribute = node.attribute("if");
-  if (!conditionAttribute) return true; // No condition, condition always true
+  // if="condition"
+  if (pugi::xml_attribute conditionAttribute = node.attribute("if"); conditionAttribute)
+  {
+    if (String condition = conditionAttribute.as_string(); condition.Trim().empty())
+      { LOGT(LogError) << "[Theme] Empty condition! Assuming true."; }
+    else
+      if (SimpleTokenizer tokenizer(condition); !EvaluateExpression(tokenizer, 0)) return false;
+  }
 
-  String condition = conditionAttribute.as_string();
-  if (condition.Trim().empty())
-  { LOGT(LogError) << "[Theme] Empty condition! Assuming true."; return true; }
+  // ifexists="path"
+  if (pugi::xml_attribute conditionAttribute = node.attribute("ifexists"); conditionAttribute)
+  {
+    if (String path = conditionAttribute.as_string(); path.Trim().empty())
+    { LOGT(LogError) << "[Theme] Empty path condition! Assuming true."; }
+    else if (!Path(path).Exists()) return false;
+  }
 
-  SimpleTokenizer tokenizer(condition);
-  return EvaluateExpression(tokenizer, 0);
+  // ifnotexists="path"
+  if (pugi::xml_attribute conditionAttribute = node.attribute("ifnotexists"); conditionAttribute)
+  {
+    if (String path = conditionAttribute.as_string(); path.Trim().empty())
+    { LOGT(LogError) << "[Theme] Empty path condition! Assuming true."; }
+    else if (Path(path).Exists()) return false;
+  }
+
+  return true;
 }
 
 bool ThemeData::EvaluateExpression(SimpleTokenizer& tokenizer, int deepLevel) const
