@@ -60,11 +60,36 @@ hotkeysXboxComboValues: Dict[int, str] =\
     InputItem.ItemRight:  "`Axis 6+`"
 }
 
+# List here all Wii and WiiWare games which plays sideways only
 sidewaysWiiGames = [
+    'W8CPXS', 'W8CEXS', 'W8CJJF', 'XHVEXS',            # Bit.Trip Core
+    'WRUPXS', 'WRUEXS', 'WRNJJF', 'XHXEXS',            # Bit.Trip Runner
+    'WFLE01', 'WFLP01', 'XHIP01', 'XHIE01',            # Fluidity
     'SUKE01', 'SUKJ01', 'SUKP01', 'SUKK01',            # Kirby's Adventure Wii
+    'RK5E01', 'RK5P01', 'RK5J01', 'RK5K01',            # Kirby's Epic Yarn
+    'WR9E08', 'WR9P08', 'WR9J08',                      # Mega Man 9
+    'WRXE08', 'WRXP08', 'WRXJ08',                      # Mega Man 10
     'SMNP01', 'SMNE01', 'SMNK01', 'SMNW01', 'SMNJ01',  # New Super Mario Bros Wii
     'R8PE01', 'R8PP01', 'R8PK01', 'R8PJ01',            # Super Paper Mario Wii
-    'RWLP01', 'RWLE01', 'RWLJ01', 'RWLK01',            # Wario Ware: Shake It!
+    'RWLP01', 'RWLE01', 'RWLJ01', 'RWLK01',            # Wario Ware: The Shake Dimension (Shake It!)
+]
+
+# List all first Game ID letter to recognize Virtual Console platform
+wiiVirtualConsoles = [
+    'C',  # Commodore 64
+    'E',  # Arcade & NeoGeo
+    'F',  # Famicom / NES
+    'J',  # Super Famicom / SNES
+    'L',  # Master System
+    'M',  # Genesis / Mega Drive
+    'N',  # Nintendo 64
+    'P',  # TurboGrafx 16 / PC Engine
+    'Q',  # TurboGrafx CD / PC Engine CD
+    'X',  # MSX
+    # The following are not useful, listed anyway in case this is needed in the future
+    # 'H',  # Wii Channels
+    # 'R',  # Wii DVD
+    # 'W',  # WiiWare
 ]
 
 # Create the controller configuration file
@@ -82,28 +107,28 @@ def generateControllerConfig(system: Emulator, playersControllers: ControllerPer
         raise ValueError("Invalid system name : '" + system.Name + "'")
 
 def generateControllerConfigEmulatedWiimotes(playersControllers: ControllerPerPlayer, system: Emulator, gameid: str):
-    if gameid in sidewaysWiiGames:
+    if gameid in sidewaysWiiGames or gameid[0].upper() in wiiVirtualConsoles:
         wiiMapping: Dict[int, str] = \
-            {
-                InputItem.ItemA: 'Buttons/2',
-                InputItem.ItemB: 'Buttons/1',
-                InputItem.ItemX: 'Buttons/A',
-                InputItem.ItemY: 'Buttons/B',
-                InputItem.ItemL1: 'Tilt/Left',
-                InputItem.ItemR1: 'Tilt/Right',
-                InputItem.ItemSelect: 'Buttons/-',
-                InputItem.ItemStart: 'Buttons/+',
-                InputItem.ItemHotkey: 'Buttons/Home',
-                InputItem.ItemR2: 'Shake/Z',
-                InputItem.ItemJoy2Up: 'IR/Up',
-                InputItem.ItemJoy2Left: 'IR/Left',
-                InputItem.ItemJoy2Down: 'IR/Down',
-                InputItem.ItemJoy2Right: 'IR/Right',
-                InputItem.ItemUp: 'D-Pad/Up',
-                InputItem.ItemDown: 'D-Pad/Down',
-                InputItem.ItemLeft: 'D-Pad/Left',
-                InputItem.ItemRight: 'D-Pad/Right'
-            }
+        {
+            InputItem.ItemA: 'Buttons/2',
+            InputItem.ItemB: 'Buttons/1',
+            InputItem.ItemX: 'Buttons/A',
+            InputItem.ItemY: 'Buttons/B',
+            InputItem.ItemL1: 'Tilt/Left',
+            InputItem.ItemR1: 'Tilt/Right',
+            InputItem.ItemSelect: 'Buttons/-',
+            InputItem.ItemStart: 'Buttons/+',
+            InputItem.ItemHotkey: 'Buttons/Home',
+            InputItem.ItemR2: 'Shake/Z',
+            InputItem.ItemJoy2Up: 'IR/Up',
+            InputItem.ItemJoy2Left: 'IR/Left',
+            InputItem.ItemJoy2Down: 'IR/Down',
+            InputItem.ItemJoy2Right: 'IR/Right',
+            InputItem.ItemUp: 'D-Pad/Up',
+            InputItem.ItemDown: 'D-Pad/Down',
+            InputItem.ItemLeft: 'D-Pad/Left',
+            InputItem.ItemRight: 'D-Pad/Right'
+        }
     else:
         wiiMapping: Dict[int, str] = \
         {
@@ -233,7 +258,9 @@ def generateControllerConfigAny(playersControllers: ControllerPerPlayer, filenam
                 break
 
         if system.Name == "wii":
-            if gameid in sidewaysWiiGames:
+            if gameid in sidewaysWiiGames or gameid[0].upper() in wiiVirtualConsoles:
+                # We need to disconnect the nunchuk, requires only horizontal Wiimote
+                # Required by a few games and all Virtual Console games
                 f.write("Options/Sideways Wiimote = True" + "\n")
             else:
                 f.write("Extension = Nunchuk" + "\n")
