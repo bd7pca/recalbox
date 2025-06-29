@@ -232,6 +232,19 @@ class DolphinRomType:
         return None
 
     @staticmethod
+    def extract_gameid_from_m3u(game_path) -> str | None:
+        try:
+            with open(game_path, 'r') as f:
+                first_line = f.readline().strip()
+                game_fullpath = os.path.dirname(game_path)
+                game_id = DolphinRomType.extract_gameid(str(game_fullpath) + '/' + first_line)
+
+                return game_id
+        except Exception as e:
+            print("Error while reading file: {}".format(e))
+            return None
+
+    @staticmethod
     def extract_gameid(game_path) -> str | None:
         # Extract extension from game path
         extension = os.path.splitext(os.path.basename(game_path))[1][1:]
@@ -242,6 +255,8 @@ class DolphinRomType:
                 return DolphinRomType.extract_gameid_from_ciso(game_path)
             case 'gc' | 'gcm' | 'iso':
                 return DolphinRomType.extract_gameid_from_iso(game_path)
+            case 'm3u':
+                return DolphinRomType.extract_gameid_from_m3u(game_path)
             case 'rvz':
                 return DolphinRomType.extract_gameid_from_rvz(game_path)
             case 'wad':
