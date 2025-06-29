@@ -97,6 +97,13 @@ class DolphinGenerator(Generator):
         "1": "/recalbox/share/roms/wii"
     }
 
+    # Video problematic games on Pi5
+    games_list_problems = [
+        'GLME01', 'GLMP01', 'GLMJ01',  # Luigi's Mansion
+        'GM4E01', 'GM4J01', 'GM4P01',  # Mario Kart: Double Dash!!
+        'G4BE08', 'G4BP08', 'G4BJ08',  # Resident Evil 4
+    ]
+
     ## Setting on dolphin.ini
     SECTION_ANALYTICS = "Analytics"
     SECTION_BTPASSTHROUGH = "BluetoothPassthrough"
@@ -341,7 +348,6 @@ class DolphinGenerator(Generator):
     def generate(self, system: Emulator, playersControllers: ControllerPerPlayer, recalboxOptions: keyValueSettings, args) -> Command:
         # Detect first the Game ID
         from configgen.generators.dolphin.dolphinRomType import DolphinRomType
-        gamecubelist = ['GLME01', 'GLMP01', 'GLMJ01', 'GM4E01', 'GM4J01', 'GM4P01', 'G4BE08', 'G4BP08', 'G4BJ08']
         gameid = DolphinRomType.extract_gameid(args.rom)
         print("GameID: {}".format(gameid))
 
@@ -367,8 +373,8 @@ class DolphinGenerator(Generator):
                     # Only for dolphin, not dolphin-gui, not compatible with CRT screens
                     # Dolphin without gui on pi5 can't init OpenGL, CRT or HDMI
                     video_driver = "Vulkan"
-                elif gameid in gamecubelist:
-                    # Force OpenGL for specific games with dolphin-gui
+                elif gameid in self.games_list_problems:
+                    # Force OpenGL for specific games
                     video_driver = "OGL"
                 elif Vulkan.vulkanAvailable() and system.VulkanDriver:
                     video_driver = "Vulkan"
