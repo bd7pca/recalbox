@@ -310,6 +310,8 @@ class DolphinGenerator(Generator):
 
         # Settings
         gfxSettings.setBool(self.SECTION_SETTINGS, "ShowFPS", system.ShowFPS)
+        gfxSettings.setInt(self.SECTION_SETTINGS, "ShowVPS", system.ShowFPS)
+        gfxSettings.setInt(self.SECTION_SETTINGS, "ShowSpeed", system.ShowFPS)
         gfxSettings.setInt(self.SECTION_SETTINGS, "AspectRatio", gameRatio)
         gfxSettings.setBool(self.SECTION_SETTINGS, "HiresTextures", True)
         gfxSettings.setBool(self.SECTION_SETTINGS, "CacheHiresTextures", True)
