@@ -584,7 +584,7 @@ void NewFont::DrawText(NewFont::TextChunkList& strings, int x, int y, Colors::Co
   for(int i = strings.Chunks.Count(); --i >= 0; )
   {
     const TextChunk& chunk = strings.Chunks[i];
-    DrawTextRaw(strings.RefString.data(), chunk.Start, chunk.Length,
+    DrawTextRaw(strings.RefString, chunk.Start, chunk.Length,
                 alignment == HorizontalAlignment::Left ? x : x - (alignment == HorizontalAlignment::Center ? chunk.Width / 2 : chunk.Width),
                 y -= (mBottomToBaseline + mTopToBaseline), color, strings.Effect);
   }
@@ -618,12 +618,12 @@ void NewFont::DrawText(NewFont::TextChunkList& strings, const Rectangle& into, f
     // Get real x/y
     float xx = ((hz == HorizontalAlignment::Left ? x : x - (float)(hz == HorizontalAlignment::Center ? chunk.Width / 2 : chunk.Width)) + xoffset);
     float yy = y + yoffset;
+    y += (float)mRealMaxHeightInPixel;
     // Y clipping
     if (yy + (float)mBottomToBaseline < into.Top()) continue; // Not yet into visible area
     if (yy - (float)mTopToBaseline > into.Bottom()) break;    // Reverse draw => out of area
     // Draw
-    DrawTextRaw(strings.RefString.data(), chunk.Start, chunk.Length, (int)xx, (int)yy, color, strings.Effect);
-    y += (float)mRealMaxHeightInPixel;
+    DrawTextRaw(strings.RefString, chunk.Start, chunk.Length, (int)xx, (int)yy, color, strings.Effect);
   }
   Renderer::Instance().Unclip();
 }
