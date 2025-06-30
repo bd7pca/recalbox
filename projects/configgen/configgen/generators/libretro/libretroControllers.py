@@ -229,6 +229,10 @@ class LibretroControllers:
         "Arduino_Leonardo"
     ]
 
+    IGNORE_MOUSE = [
+        "mini_keyboard"
+    ]
+
     # Fill controllers configuration
     def fillControllersConfiguration(self) -> (keyValueSettings, keyValueSettings):
         inputDriver: str = self.recalboxOptions.getString("global.inputdriver", self.recalboxOptions.getString(self.system.Name + ".inputdriver", 'auto'))
@@ -436,10 +440,12 @@ class LibretroControllers:
 
             if len(mouse_controllers) >= playerIndex:
                 import pyudev
-                remapConfig.setInt("input_libretro_device_p{}".format(playerIndex), 514)
                 context = pyudev.Context()
                 mouse = pyudev.Devices.from_name(context, 'input', mouse_controllers[(playerIndex - 1)])
+                if mouse.get("ID_MODEL") not in self.IGNORE_MOUSE:
+                    remapConfig.setInt("input_libretro_device_p{}".format(playerIndex), 773)
                 if mouse.get("ID_MODEL") in self.SPINNER_WITH_FIVE_BTN:
+                    remapConfig.setInt("input_libretro_device_p{}".format(playerIndex), 514)
                     settings.setString("input_player{}_start_mbtn".format(playerIndex), '"5"')
                     settings.setString("input_player{}_select_mbtn".format(playerIndex), '"4"')
                     settings.setString("input_enable_hotkey_mbtn".format(playerIndex), '"3"')
