@@ -190,6 +190,13 @@ class ThemeManager : public StaticLifeCycleControler<ThemeManager>
      */
     static const SystemData* ApplySystemOffset(String& variable, const SystemData* system);
 
+    /*!
+     * @brief Try to extract offset after the variable name
+     * @param variable Variable from which to extract the offset
+     * @return True if the variable has an offset (even zero), false otherwise
+     */
+    static bool GetSystemOffset(String& variable);
+
     /*
      * IThemeContextualVariableResolver
      */
