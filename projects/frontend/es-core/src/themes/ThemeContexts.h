@@ -12,10 +12,13 @@
  */
 enum class ThemeContexts
 {
-  None            = 0, //!< Not reactive to anything: does not contains any variable
-  Global          = 1, //!< Global context, must refresh everytime
-  DisplayedSystem = 2, //!< Displayed system (real + virtual)
-  GameAndSystem   = 4, //!< Game context and its real system
+  None                  = 0, //!< Not reactive to anything: does not contains any variable
+  UserVariable          = 1, //!< For variable processing only, no refresh required
+  Global                = 2, //!< Global context, must refresh everytime
+  DisplayedSystem       = 4, //!< Displayed system (real + virtual)
+  DisplayedSystemOffset = 8, //!< Displayed system + offset (real + virtual)
+  GameAndSystem         = 16, //!< Game context and its real system
+  All                   = 0xFF
 };
 
 DEFINE_BITFLAG_ENUM(ThemeContexts, int);

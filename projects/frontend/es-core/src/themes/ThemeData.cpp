@@ -35,9 +35,10 @@ unsigned int ThemeData::getHexColor(const char* str)
   return (unsigned int)val;
 }
 
-ThemeData::ThemeData(ThemeFileCache& cache, const SystemData* system, IGlobalVariableResolver& globalResolver)
+ThemeData::ThemeData(ThemeFileCache& cache, const SystemData* system, IGlobalVariableResolver& globalResolver, IThemeContextualVariableResolver& contextualResolver)
   : mCache(cache)
   , mSystem(system)
+  , mVariables(contextualResolver, system)
   , mVersion(0)
   , mLangageCode("en")
   , mCountryCode("us")
@@ -167,7 +168,7 @@ void ThemeData::loadFile(const String& systemThemeFolder, const Path& path)
   mValid = true;
 }
 
-void ThemeData::parseIncludes(const pugi::xml_node& root, bool mainTheme)
+void ThemeData::parseOptions(const pugi::xml_node& root, bool mainTheme)
 {
   if (mainTheme)
     for (pugi::xml_node node = root.child("subset"); node != nullptr; node = node.next_sibling("subset"))
@@ -189,6 +190,32 @@ void ThemeData::parseIncludes(const pugi::xml_node& root, bool mainTheme)
             }
           }
       }
+}
+
+void ThemeData::parseVariables(const pugi::xml_node& root)
+{
+  bool found = false;
+  for (pugi::xml_node bloc = root.child("variables"); bloc != nullptr; bloc = bloc.next_sibling("variables"))
+    if (Condition(bloc))
+      for (pugi::xml_node var = bloc.child("variable"); var != nullptr; var = var.next_sibling("variable"))
+        if (Condition(var))
+        {
+          pugi::xml_attribute nameAttribute = var.attribute("name");
+          pugi::xml_attribute valueAttribute = var.attribute("value");
+          if (!nameAttribute || !valueAttribute) { LOGT(LogError) << "[Theme] " << FileList() << " Variable missing name or value attribute!"; continue; }
+          String name = nameAttribute.as_string();
+          String value = valueAttribute.as_string();
+          if (name.empty()) { LOGT(LogError) << "[Theme] " << FileList() << " Variable has empty name!"; continue; }
+          mVariables.Add(name, value);
+          found = true;
+        }
+  if (found) mVariables.ResolveUserVariables();
+}
+
+void ThemeData::parseIncludes(const pugi::xml_node& root, bool mainTheme)
+{
+  parseVariables(root);
+  parseOptions(root, mainTheme);
 
   for (pugi::xml_node node = root.child("include"); node != nullptr; node = node.next_sibling("include"))
     if (Condition(node))
@@ -218,6 +245,7 @@ void ThemeData::parseIncludes(const pugi::xml_node& root, bool mainTheme)
 
           pugi::xml_node newRoot = includeDoc.child("theme");
           if(!newRoot) { LOGT(LogError) << "[Theme] " << FileList() << errorString + "Missing <theme> tag!"; }
+
           parseIncludes(newRoot, mainTheme);
           parseViews(newRoot);
           parseFeatures(newRoot);
