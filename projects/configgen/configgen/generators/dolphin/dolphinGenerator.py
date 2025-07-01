@@ -289,6 +289,9 @@ class DolphinGenerator(Generator):
         dolphinSettings.setString(self.SECTION_INTERFACE, "LanguageCode", language)
         dolphinSettings.setBool(self.SECTION_INTERFACE, "AutoHideCursor", True)
         dolphinSettings.setBool(self.SECTION_INTERFACE, "ConfirmStop", False)
+        # Force OSD messages if RetroAchievements are enabled despite the choice made in frontend
+        if system.Retroachievements and system.Name == "gamecube" and not args.demo:
+            dolphinSettings.setBool(self.SECTION_INTERFACE, "OnScreenDisplayMessages", True)
         # Netplay
         dolphinSettings.setString(self.SECTION_NETPLAY, "Nickname", nickname)
         dolphinSettings.setBool(self.SECTION_NETPLAY, "UseUPNP", True)
