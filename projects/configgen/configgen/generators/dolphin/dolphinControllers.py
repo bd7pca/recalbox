@@ -106,8 +106,8 @@ def generateControllerConfig(system: Emulator, playersControllers: ControllerPer
     else:
         raise ValueError("Invalid system name : '" + system.Name + "'")
 
-def generateControllerConfigEmulatedWiimotes(playersControllers: ControllerPerPlayer, system: Emulator, gameid: str):
-    if gameid in sidewaysWiiGames or gameid[0].upper() in wiiVirtualConsoles:
+def generateControllerConfigEmulatedWiimotes(playersControllers: ControllerPerPlayer, system: Emulator, gameid: str | None):
+    if gameid and (gameid in sidewaysWiiGames or gameid[0].upper() in wiiVirtualConsoles):
         wiiMapping: Dict[int, str] = \
         {
             InputItem.ItemA: 'Buttons/2',
@@ -211,7 +211,7 @@ def getControllerName(device: str):
             return f.readline().rstrip("\n")
     return ""
 
-def generateControllerConfigAny(playersControllers: ControllerPerPlayer, filename: str, anyDefKey: str, anyMapping: Dict[int, str], system: Emulator, gameid: str = ''):
+def generateControllerConfigAny(playersControllers: ControllerPerPlayer, filename: str, anyDefKey: str, anyMapping: Dict[int, str], system: Emulator, gameid: str | None = ''):
     configFileName = "{}/{}".format(configPath, filename)
     f = open(configFileName, "w")
     nbPlayer = 1
@@ -258,7 +258,7 @@ def generateControllerConfigAny(playersControllers: ControllerPerPlayer, filenam
                 break
 
         if system.Name == "wii":
-            if gameid in sidewaysWiiGames or gameid[0].upper() in wiiVirtualConsoles:
+            if gameid and (gameid in sidewaysWiiGames or gameid[0].upper() in wiiVirtualConsoles):
                 # We need to disconnect the nunchuk, requires only horizontal Wiimote
                 # Required by a few games and all Virtual Console games
                 f.write("Options/Sideways Wiimote = True" + "\n")

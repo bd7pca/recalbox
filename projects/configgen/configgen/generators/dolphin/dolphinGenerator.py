@@ -291,6 +291,9 @@ class DolphinGenerator(Generator):
         dolphinSettings.setString(self.SECTION_INTERFACE, "LanguageCode", language)
         dolphinSettings.setBool(self.SECTION_INTERFACE, "AutoHideCursor", True)
         dolphinSettings.setBool(self.SECTION_INTERFACE, "ConfirmStop", False)
+        # Force OSD messages if RetroAchievements are enabled despite the choice made in frontend
+        if system.Retroachievements and system.Name == "gamecube" and not args.demo:
+            dolphinSettings.setBool(self.SECTION_INTERFACE, "OnScreenDisplayMessages", True)
         # Netplay
         dolphinSettings.setString(self.SECTION_NETPLAY, "Nickname", nickname)
         dolphinSettings.setBool(self.SECTION_NETPLAY, "UseUPNP", True)
@@ -371,10 +374,13 @@ class DolphinGenerator(Generator):
                 else:
                     video_driver = "OGL"
             elif Architecture().isPi5:
-                if system.CRTAdapter != "none" or system.Core == "dolphin":
-                    # Only for dolphin, not dolphin-gui, not compatible with CRT screens
-                    # Dolphin without gui on pi5 can't init OpenGL, CRT or HDMI
-                    video_driver = "Vulkan"
+                if system.CRTAdapter != "none":
+                    if system.Core == "dolphin":
+                        # Force Vulkan for dolphin on pi5
+                        video_driver = "Vulkan"
+                    if system.Core == "dolphin-gui":
+                        # Force OpenGL for dolphin-gui on pi5
+                        video_driver = "OGL"
                 elif gameid in self.games_list_problems:
                     # Force OpenGL for specific games
                     video_driver = "OGL"
