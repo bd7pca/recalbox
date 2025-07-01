@@ -68,7 +68,7 @@ class ThemeManager : public StaticLifeCycleControler<ThemeManager>
     [[nodiscard]] MenuThemeDataCache& MenuCache() { return mMenuCache; }
 
     //! System theme
-    const ThemeData& System(const SystemData* system) { return CreateOrGetSystem(system); }
+    ThemeData& System(const SystemData* system) { return CreateOrGetSystem(system); }
 
     /*!
      * @brief Register a new switchable implementation
@@ -91,13 +91,13 @@ class ThemeManager : public StaticLifeCycleControler<ThemeManager>
     void DoThemeChange(WindowManager* window, bool force = false);
 
     /*!
-     * @brief Check theme compatibilityt, extract siplay name and optionnaly switch to the theme
+     * @brief Check theme compatibility, extract display name and optionally switch to the theme
      * May notify the user of the compatibility lack when required to switch
      * @param window Window manager
      * @param themePath Theme path
      * @param name Displayable name
      * @param switchTheme True to switch to this theme
-     * @return True iof the theme is compatible, false eotherwise
+     * @return True iof the theme is compatible, false otherwise
      */
     bool AnalyseAndSwitch(WindowManager& window, const Path& themePath, [[out]] String& name, bool switchTheme);
 
@@ -109,7 +109,7 @@ class ThemeManager : public StaticLifeCycleControler<ThemeManager>
      * @param displayedSystem Displayed system (never null)
      * @param gameDisplayed Displayed game (may be null)
      */
-    static void ChangeThemeContext(ThemeExtras::List& list, SystemData* displayedSystem, FileData* gameDisplayed);
+    static void ChangeThemeContext(const String& view, ThemeExtras::List& list, SystemData* displayedSystem, FileData* gameDisplayed);
 
   private:
     //! Global file cache
@@ -189,6 +189,13 @@ class ThemeManager : public StaticLifeCycleControler<ThemeManager>
      * @return Valid system
      */
     static const SystemData* ApplySystemOffset(String& variable, const SystemData* system);
+
+    /*!
+     * @brief Try to extract offset after the variable name
+     * @param variable Variable from which to extract the offset
+     * @return True if the variable has an offset (even zero), false otherwise
+     */
+    static bool GetSystemOffset(String& variable);
 
     /*
      * IThemeContextualVariableResolver

@@ -104,7 +104,6 @@ void TextScrollComponent::setText(const String& text)
 {
   if (mText != text)
   {
-    TextIsAboutToChange(text);
     mText = text;
     onTextChanged();
   }
@@ -213,7 +212,6 @@ void TextScrollComponent::Render(const Transform4x4f& parentTrans)
 void TextScrollComponent::onTextChanged()
 {
   mDisplayableText = mText;
-  TransformText(mDisplayableText);
   if (mUppercase) mDisplayableText.UpperCaseUTF8();
   mTextWidth = mFont->TextWidth(mDisplayableText);
   mTextHeight = mFont->Height();

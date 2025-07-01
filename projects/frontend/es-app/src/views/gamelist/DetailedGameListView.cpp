@@ -1107,7 +1107,7 @@ void DetailedGameListView::OnGameSelected()
 
   // Update current game information
   DoUpdateGameInformation(false);
-  ThemeManager::ChangeThemeContext(mThemeExtras.Extras(), &mSystem, getCursor());
+  ThemeManager::ChangeThemeContext(getName(), mThemeExtras.Extras(), &mSystem, getCursor());
 }
 
 String DetailedGameListView::getItemIcon(const FileData& item)

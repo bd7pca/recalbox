@@ -381,7 +381,7 @@ void SystemView::onCursorChanged(const CursorState& state)
   if(mCurrentSystem != getSelected())
   {
     mCurrentSystem = getSelected();
-    ThemeManager::ChangeThemeContext(getSelectedEntry().backgroundExtras->Extras(), getSelected(), nullptr);
+    ThemeManager::ChangeThemeContext("system", getSelectedEntry().backgroundExtras->Extras(), getSelected(), nullptr);
     AudioManager::Instance().StartPlaying(getSelected()->Theme());
   }
   // update help style
@@ -526,6 +526,7 @@ bool SystemView::CollectHelpItems(Help& help)
 
 void SystemView::SwitchToTheme(const ThemeData& uselessTheme, bool refreshOnly, IThemeSwitchTick* interface)
 {
+  (void)refreshOnly;
   (void)uselessTheme;
 
   // Refrehs view elements
@@ -542,16 +543,10 @@ void SystemView::SwitchToTheme(const ThemeData& uselessTheme, bool refreshOnly, 
     AssignSystemLogo(*entry.object, theme, entry);
 
     // Refresh extras
-    if (refreshOnly)
-    {
-      theme.RefreshExtraProperties(data.backgroundExtras->Extras(), "system");
-    }
-    else
-    {
-      data.backgroundExtras = std::make_shared<ThemeExtras>(mWindow);
-      data.backgroundExtras->AssignExtras(theme, "system", theme.GetExtras("system", mWindow, nullptr), false);
-      data.backgroundExtras->setSize(mSize);
-    }
+    data.backgroundExtras = std::make_shared<ThemeExtras>(mWindow);
+    data.backgroundExtras->AssignExtras(theme, "system", theme.GetExtras("system", mWindow, nullptr), false);
+    data.backgroundExtras->setSize(mSize);
+    
     interface->ThemeSwitchTick();
   }
 

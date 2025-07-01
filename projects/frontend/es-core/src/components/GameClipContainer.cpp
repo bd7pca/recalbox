@@ -235,7 +235,7 @@ void GameClipContainer::initMDValues()
   std::vector<ThemableComponent*> values = getMDValues();
 
   NewFont* defaultFont = &FontManager::Instance().FromDefault(FONT_SIZE_SMALL, false);
-  mRating.setSize(defaultFont->Height() * 5.0f, defaultFont->Height());
+  mRating.setSize((float)defaultFont->Height() * 5.0f, (float)defaultFont->Height());
   mDeveloper.setFont(defaultFont);
   mPublisher.setFont(defaultFont);
   mGenre.setFont(defaultFont);

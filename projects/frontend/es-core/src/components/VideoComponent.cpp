@@ -89,17 +89,14 @@ void VideoComponent::OnPathChanged()
 {
   AudioManager::ResumeMusicIfNecessary();
   VideoEngine::Instance().StopVideo(true);
-  mPath = mOriginalPath;
-  TransformPath(mPath);
   ResetAnimations();
 }
 
 void VideoComponent::setVideo(const Path& path, int delay, int loops, bool decodeAudio)
 {
-  if (path != mOriginalPath || mVideoDelay != delay || mVideoLoop != loops || mDecodeAudio != decodeAudio)
+  if (path != mPath || mVideoDelay != delay || mVideoLoop != loops || mDecodeAudio != decodeAudio)
   {
-    PathIsAboutToChange(path);
-    mOriginalPath = path;
+    mPath = path;
     mVideoDelay = delay;
     mVideoLoop = loops;
     mDecodeAudio = decodeAudio;
@@ -109,10 +106,9 @@ void VideoComponent::setVideo(const Path& path, int delay, int loops, bool decod
 
 void VideoComponent::setVideo(const Path& path, bool decodeAudio)
 {
-  if (path != mOriginalPath || mDecodeAudio != decodeAudio)
+  if (path != mPath || mDecodeAudio != decodeAudio)
   {
-    PathIsAboutToChange(path);
-    mOriginalPath = path;
+    mPath = path;
     mDecodeAudio = decodeAudio;
     OnPathChanged();
   }

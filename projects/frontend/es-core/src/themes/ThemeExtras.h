@@ -5,6 +5,7 @@
 
 #include <components/base/Component.h>
 #include "components/base/ThemableComponent.h"
+#include <algorithm>
 
 class ThemeExtras : public Component
 {

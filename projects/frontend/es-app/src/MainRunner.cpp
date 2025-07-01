@@ -1199,7 +1199,7 @@ void MainRunner::ResolveVariableIn(String& string)
         .Replace("$jamma", HasJamma() ? "yes" : "no")
         .Replace("$tate", IsTate() ? "yes" : "no")
         .Replace("$tateright", IsTateRight() ? "yes" : "no")
-        .Replace("$tateright", IsTateLeft() ? "yes" : "no")
+        .Replace("$tateleft", IsTateLeft() ? "yes" : "no")
         .Replace("$overscan", HasCrt() && !HasJamma() ? "yes" : "no")
         .Replace("$resolution", resolution);
 }

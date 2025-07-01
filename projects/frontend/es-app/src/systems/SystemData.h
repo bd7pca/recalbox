@@ -256,7 +256,7 @@ class SystemData : private INoCopy
     [[nodiscard]] FileData::List getAllGames() const;
     [[nodiscard]] FileData::List getTopGamesAndFolders() const;
 
-    [[nodiscard]] const ThemeData& Theme() const { return ThemeManager::Instance().System(this); }
+    [[nodiscard]] ThemeData& Theme() const { return ThemeManager::Instance().System(this); }
 
     /*!
      * @brief Get user data gamelist for the given root path

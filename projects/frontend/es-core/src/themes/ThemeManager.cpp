@@ -12,7 +12,7 @@
 
 ThemeManager::ThemeManager(IGlobalVariableResolver& globalResolver)
   : StaticLifeCycleControler<ThemeManager>("theme-manager")
-  , mMain(mCache, nullptr, globalResolver)
+  , mMain(mCache, nullptr, globalResolver, *this)
   , mMenuCache(mMenu)
   , mWaiter(nullptr)
   , mGlobalResolver(globalResolver)
@@ -153,7 +153,7 @@ ThemeData& ThemeManager::CreateOrGetSystem(const SystemData* system)
 {
   Mutex::AutoLock locker(mSystemLocker);
   ThemeData** theme = mSystem.try_get(system);
-  if (theme == nullptr) theme = &(mSystem[system] = new ThemeData(mCache, system, mGlobalResolver));
+  if (theme == nullptr) theme = &(mSystem[system] = new ThemeData(mCache, system, mGlobalResolver, *this));
   return **theme;
 }
 
@@ -344,9 +344,11 @@ ThemeContexts ThemeManager::AnalyseContextualVariables(const String& source)
     int left = source.Find("${", 2, start); if (left < 0) break;
     int right = source.Find('}', left + 2); if (right < left) break;
     String variable = source.SubString(left + 2, right - (left + 2)).Trim().LowerCase();
+    bool hasOffset = GetSystemOffset(variable);
     if (GetThemeContextGlobalResolverMap().contains(variable)) result |= ThemeContexts::Global;
-    if (GetThemeContextDisplayedSystemResolverMap().contains(variable)) result |= ThemeContexts::DisplayedSystem;
-    if (GetThemeContextGameAndSystemResolverMap().contains(variable)) result |= ThemeContexts::GameAndSystem;
+    else if (GetThemeContextDisplayedSystemResolverMap().contains(variable)) result |= hasOffset ? ThemeContexts::DisplayedSystem : ThemeContexts::DisplayedSystemOffset;
+    else if (GetThemeContextGameAndSystemResolverMap().contains(variable)) result |= ThemeContexts::GameAndSystem;
+    else result |= ThemeContexts::UserVariable;
     start = right + 1;
   }
   return result;
@@ -368,6 +370,10 @@ void ThemeManager::ResolveContextualVariables(ThemeContexts contextSensibility, 
         { (*global)(variable); replaced = true; break; }
       if (hasFlag(contextSensibility, ThemeContexts::DisplayedSystem))
         if (displayedSystem != nullptr)
+          if (ThemeContextDisplayedSystemResolver* system = GetThemeContextDisplayedSystemResolverMap().try_get(variable); system != nullptr)
+          { (*system)(variable, *displayedSystem); replaced = true; break; }
+      if (hasFlag(contextSensibility, ThemeContexts::DisplayedSystemOffset))
+        if (displayedSystem != nullptr)
         {
           displayedSystem = ApplySystemOffset(variable, displayedSystem);
           if (ThemeContextDisplayedSystemResolver* system = GetThemeContextDisplayedSystemResolverMap().try_get(variable); system != nullptr)
@@ -384,12 +390,11 @@ void ThemeManager::ResolveContextualVariables(ThemeContexts contextSensibility, 
   }
 }
 
-void ThemeManager::ChangeThemeContext(ThemeExtras::List& list, SystemData* displayedSystem, FileData* gameDisplayed)
+void ThemeManager::ChangeThemeContext(const String& view, ThemeExtras::List& list, SystemData* displayedSystem, FileData* gameDisplayed)
 {
-  for(ThemeExtras::Extra& extra : list)
-    if (ThemeContextualizedComponent* contextual = extra.Component().ThemeContextLink(); contextual != nullptr)
-      if (contextual->HasContextualVariables())
-        contextual->SetContext(displayedSystem, gameDisplayed);
+  ThemeData& theme = displayedSystem->Theme();
+  theme.VariableHolder().SetGameContext(gameDisplayed);
+  theme.RefreshExtraProperties(list, view);
 }
 
 const SystemData* ThemeManager::ApplySystemOffset(String& variable, const SystemData* system)
@@ -411,4 +416,16 @@ const SystemData* ThemeManager::ApplySystemOffset(String& variable, const System
         }
       }
   return system;
+}
+
+bool ThemeManager::GetSystemOffset(String& variable)
+{
+  int pos = variable.Find('+'); if (pos < 0) pos = variable.Find('-');
+  if (pos > 0)
+    if (int offset = 0; variable.TryAsInt(pos + 1, offset))
+    {
+      variable.Delete(pos, variable.Count() - pos);
+      return true;
+    }
+  return false;
 }

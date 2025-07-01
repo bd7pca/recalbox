@@ -30,7 +30,7 @@ void ThemeExtras::AssignExtras(const ThemeData& theme, const String& view, Theme
 
 void ThemeExtras::SortExtrasByZIndex()
 {
-  std::stable_sort(mExtras.begin(), mExtras.end(), [](const Extra& a, const Extra& b) { return b.Component().getZIndex() > a.Component().getZIndex(); });
+  std::ranges::stable_sort(mExtras, [](const Extra& a, const Extra& b) { return b.Component().getZIndex() > a.Component().getZIndex(); });
 }
 
 void ThemeExtras::CreateSmartList(ThemeExtras::List& newExtras)

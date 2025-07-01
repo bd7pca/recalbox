@@ -13,6 +13,7 @@
 #include "utils/eval/SimpleTokenizer.h"
 #include "components/IVideoComponentAction.h"
 #include "ThemeOption.h"
+#include "ThemeVariablesHolder.h"
 #include <themes/ThemeSupport.h>
 #include <themes/ThemeExtras.h>
 
@@ -57,7 +58,7 @@ class ThemeData
     };
 
     //! Constructor
-    explicit ThemeData(ThemeFileCache& cache, const SystemData* system, IGlobalVariableResolver& globalResolver);
+    explicit ThemeData(ThemeFileCache& cache, const SystemData* system, IGlobalVariableResolver& globalResolver, IThemeContextualVariableResolver& contextualResolver);
 
     /*!
      * @brief Open the main theme file and get compatibility
@@ -163,6 +164,9 @@ class ThemeData
      */
     static String GetResolutionList(Resolutions resolutions);
 
+    //! Get variable holder
+    [[nodiscard]] ThemeVariablesHolder& VariableHolder() { return mVariables; }
+
   private:
     //! View content
     class ThemeView
@@ -183,6 +187,11 @@ class ThemeData
     HashMap<String, ThemeView> mViews;
     //! Recorded subsets
     HashMap<String, ThemeOption> mSubSets;
+
+    //! Variable holder
+    ThemeVariablesHolder mVariables;
+    //! Variable resolver
+    IThemeContextualVariableResolver& mResolver;
 
     //! Static list of element attributes not to process as element properties
     static HashSet<String> mNoProcessAttributes;
@@ -224,6 +233,10 @@ class ThemeData
     unsigned int getHexColor(const char* str);
 
     void parseFeatures(const pugi::xml_node& themeRoot);
+
+    void parseOptions(const pugi::xml_node& themeRoot, bool mainTheme);
+
+    void parseVariables(const pugi::xml_node& themeRoot);
 
     void parseIncludes(const pugi::xml_node& themeRoot, bool mainTheme);
 
@@ -306,7 +319,7 @@ class ThemeData
      * @param subset Subset name
      * @return True if the option selected option has been adjusted, false otherwise
      */
-    bool CheckThemeOption(String& selected, const String& subset);
+    bool CheckThemeOption(String& selected, const String& subset) const;
 
     /*!
      * @brief Try to find language and region code in the name, after a final '.' ir available
