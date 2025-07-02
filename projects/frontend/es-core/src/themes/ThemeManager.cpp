@@ -394,7 +394,7 @@ void ThemeManager::ChangeThemeContext(const String& view, ThemeExtras::List& lis
 {
   ThemeData& theme = displayedSystem->Theme();
   theme.VariableHolder().SetGameContext(gameDisplayed);
-  theme.RefreshExtraProperties(list, view);
+  theme.RefreshContextualExtraProperties(list, view);
 }
 
 const SystemData* ThemeManager::ApplySystemOffset(String& variable, const SystemData* system)

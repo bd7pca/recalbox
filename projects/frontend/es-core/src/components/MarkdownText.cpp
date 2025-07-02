@@ -19,6 +19,7 @@ MarkdownText& MarkdownText::SetText(const String& text)
   {
     mText = text;
     RebuildRequired();
+    mScrollStep = ScrollSteps::LeftPause; // Reset scroll if any
   }
   return *this;
 }

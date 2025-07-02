@@ -106,7 +106,7 @@ class ThemeData
      * @param extras Extra list
      * @param view View from which to extract theme elements
      */
-    void RefreshExtraProperties(ThemeExtras::List& extras, const String& view) const;
+    void RefreshContextualExtraProperties(ThemeExtras::List& extras, const String& view) const;
 
     //! Check if the current theme is valid
     [[nodiscard]] bool IsValid() const { return mValid; }
@@ -332,6 +332,13 @@ class ThemeData
      * @brief Extract compatibility flags or set default hdmi flag
      */
     static Compatibility ExtractCompatibility(const pugi::xml_node& node);
+
+    /*!
+     * @brief Extract item type from the given c string
+     * @param visibility any combinaison of OR'ed "game", "folder", "header", comma separated
+     * @return ThemeItemType
+     */
+    static ThemeItemType ExtractLimitedVisibility(const String& visibility);
 
     /*!
      * @brief Extract resolutions flags or set default hdmi flag

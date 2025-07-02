@@ -9,6 +9,7 @@
 #include <components/ComponentGrid.h>
 #include "components/ComponentList.h"
 #include "themes/MenuThemeData.h"
+#include "components/MarkdownText.h"
 
 class GuiBluetoothDevices final
   : public Gui
@@ -33,7 +34,7 @@ class GuiBluetoothDevices final
     //! Device list
     std::shared_ptr<ComponentList> mList;
     //! Details
-    std::shared_ptr<TextComponent> mDetails;
+    std::shared_ptr<MarkdownText> mDetails;
     //! Low button
     std::shared_ptr<ComponentGrid> mButtons;
     //! Menu theme

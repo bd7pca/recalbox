@@ -14,6 +14,7 @@
 #include "ThemeContexts.h"
 #include "IThemeContextualVariableResolver.h"
 #include "ThemeVariablesHolder.h"
+#include "games/ItemType.h"
 
 class ThemeElement
 {
@@ -174,6 +175,8 @@ class ThemeElement
     bool mExtra;
     //! Merged property contexts
     ThemeContexts mMergedContext;
+    //! Limited view
+    ThemeItemType mLimitedVisibility;
 
   public:
     /*!
@@ -182,12 +185,13 @@ class ThemeElement
      * @param type Element type
      * @param extra Element is an extra
      */
-    ThemeElement(const String& name, ThemeElementType type, bool extra, ThemeVariablesHolder& variables)
+    ThemeElement(const String& name, ThemeElementType type, bool extra, ThemeItemType limitedVisibility, ThemeVariablesHolder& variables)
       : mName(name)
       , mVariables(variables)
       , mType(type)
       , mExtra(extra)
       , mMergedContext(ThemeContexts::None)
+      , mLimitedVisibility(limitedVisibility)
     {
     }
 
@@ -261,7 +265,11 @@ class ThemeElement
 
     [[nodiscard]] bool Extra() const { return mExtra; }
 
+    [[nodiscard]] ThemeItemType LimitedVisibility() const { return mLimitedVisibility; }
+
     [[nodiscard]] bool HasUnresolvedVariables() const { return !isEmpty(mMergedContext); }
+
+    [[nodiscard]] bool HasLimitedVisiblity() const { return !isEmpty(mLimitedVisibility); }
 
     void AddVectorProperty(ThemePropertyName name, float x, float y) { mProperties[name] = PropertyBag(x, y); mAvailableProperties.Set(name); }
     void AddVectorProperty(ThemePropertyName name, const Vector2f& v) { mProperties[name] = PropertyBag(v); mAvailableProperties.Set(name); }
@@ -272,6 +280,7 @@ class ThemeElement
     void AddBoolProperty(ThemePropertyName name, bool v) { mProperties[name] = PropertyBag(v); mAvailableProperties.Set(name); }
 
     ThemeElement& MergeExtra(bool extra) { mExtra |= extra; return *this; }
+    ThemeElement& MergeVisibility(ThemeItemType limitedVisibility) { mLimitedVisibility |= limitedVisibility; return *this; }
 
     [[nodiscard]] bool IsAlreadyLocalized(ThemePropertyName property) const { return mLocalizedProperties.IsSet(property); }
     void SetLocalized(ThemePropertyName property) { mLocalizedProperties.Set(property); }

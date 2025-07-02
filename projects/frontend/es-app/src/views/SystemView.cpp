@@ -546,7 +546,7 @@ void SystemView::SwitchToTheme(const ThemeData& uselessTheme, bool refreshOnly, 
     data.backgroundExtras = std::make_shared<ThemeExtras>(mWindow);
     data.backgroundExtras->AssignExtras(theme, "system", theme.GetExtras("system", mWindow, nullptr), false);
     data.backgroundExtras->setSize(mSize);
-    
+
     interface->ThemeSwitchTick();
   }
 
