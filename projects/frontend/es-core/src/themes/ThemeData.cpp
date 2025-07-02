@@ -6,11 +6,6 @@
 #include "components/BoxComponent.h"
 #include "utils/Files.h"
 #include "components/MarkdownText.h"
-#include "components/ExtraTextComponent.h"
-#include "components/ExtraTextScrollComponent.h"
-#include "components/ExtraImageComponent.h"
-#include "components/ExtraVideoComponent.h"
-#include "components/ExtraMarkdownText.h"
 
 HashSet<String> ThemeData::mNoProcessAttributes;
 
@@ -75,7 +70,7 @@ ThemeData::ThemeData(ThemeFileCache& cache, const SystemData* system, IGlobalVar
   }
 }
 
-bool ThemeData::CheckThemeOption(String& selected, const String& subset)
+bool ThemeData::CheckThemeOption(String& selected, const String& subset) const
 {
   if (mSubSets.empty()) return false;
 
@@ -515,7 +510,6 @@ ThemeExtras::List ThemeData::GetExtras(const String& view, WindowManager& window
   if (viewTheme == nullptr) return comps;
 
   bool uniqueVideo = false;
-  ThemeManager& manager = ThemeManager::Instance();
   for(const ThemeElement& elem : viewTheme->mElementArray)
   {
     if(elem.Extra())
@@ -523,12 +517,12 @@ ThemeExtras::List ThemeData::GetExtras(const String& view, WindowManager& window
       ThemableComponent* comp = nullptr;
       switch(elem.Type())
       {
-        case ThemeElementType::Image: comp = new ExtraImageComponent(manager, window); break;
+        case ThemeElementType::Image: comp = new ImageComponent(window); break;
         case ThemeElementType::Box: comp = new BoxComponent(window); break;
-        case ThemeElementType::Video: if (!uniqueVideo) { comp = new ExtraVideoComponent(manager, window, videoInterface); uniqueVideo = true; } break;
-        case ThemeElementType::Text: comp = new ExtraTextComponent(manager, window); break;
-        case ThemeElementType::ScrollText: comp = new ExtraTextScrollComponent(manager, window); break;
-        case ThemeElementType::Markdown: comp = new ExtraMarkdownText(manager, window); break;
+        case ThemeElementType::Video: if (!uniqueVideo) { comp = new VideoComponent(window, videoInterface); uniqueVideo = true; } break;
+        case ThemeElementType::Text: comp = new TextComponent(window); break;
+        case ThemeElementType::ScrollText: comp = new TextScrollComponent(window); break;
+        case ThemeElementType::Markdown: comp = new MarkdownText(window); break;
         case ThemeElementType::TextList:
         case ThemeElementType::Container:
         case ThemeElementType::NinePatch:

@@ -319,7 +319,7 @@ class ThemeData
      * @param subset Subset name
      * @return True if the option selected option has been adjusted, false otherwise
      */
-    bool CheckThemeOption(String& selected, const String& subset);
+    bool CheckThemeOption(String& selected, const String& subset) const;
 
     /*!
      * @brief Try to find language and region code in the name, after a final '.' ir available

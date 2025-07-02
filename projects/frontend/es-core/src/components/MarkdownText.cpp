@@ -17,7 +17,6 @@ MarkdownText& MarkdownText::SetText(const String& text)
 {
   if (mText != text)
   {
-    TextIsAboutToChange(text);
     mText = text;
     RebuildRequired();
   }
@@ -113,7 +112,6 @@ void MarkdownText::RenderMarkdown(const Rectangle& inner, int offset)
 void MarkdownText::RebuildRequired()
 {
   mDisplayedText = mText;
-  TransformText(mDisplayedText);
   if (mUppercase) mDisplayedText.UpperCaseUTF8();
 
   MarkdownParser parser;

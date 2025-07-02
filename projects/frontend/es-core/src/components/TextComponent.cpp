@@ -112,7 +112,6 @@ void TextComponent::setText(const String& text)
 {
   if (mText != text)
   {
-    TextIsAboutToChange(text);
     mText = text;
     onTextChanged();
   }
@@ -156,7 +155,6 @@ void TextComponent::calculateExtent()
 void TextComponent::onTextChanged()
 {
   String text = mText;
-  TransformText(text);
   if (mUppercase) text.UpperCaseUTF8();
   if (mFont == nullptr) return;
   calculateExtent();
