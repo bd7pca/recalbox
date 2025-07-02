@@ -67,6 +67,7 @@ ThemeData::ThemeData(ThemeFileCache& cache, const SystemData* system, IGlobalVar
     mNoProcessAttributes.insert("value");
     mNoProcessAttributes.insert("region");
     mNoProcessAttributes.insert("extra");
+    mNoProcessAttributes.insert("showIf");
   }
 }
 
@@ -291,6 +292,24 @@ void ThemeData::parseViews(const pugi::xml_node& root)
   }
 }
 
+ThemeItemType ThemeData::ExtractLimitedVisibility(const String& visibility)
+{
+  if (visibility.empty()) return ThemeItemType::None;
+  if (int pos = visibility.Find(','); pos > 0)
+  {
+    ThemeItemType result = ThemeItemType::None;
+    for (const String& v: visibility.Split(','))
+      if (v == "game") result |= ThemeItemType::Game;
+      else if (v == "folder") result |= ThemeItemType::Folder;
+      else if (v == "header") result |= ThemeItemType::Header;
+    return result;
+  }
+  if (visibility == "game") return ThemeItemType::Game;
+  if (visibility == "folder") return ThemeItemType::Folder;
+  if (visibility == "header") return ThemeItemType::Header;
+  return ThemeItemType::None;
+}
+
 void ThemeData::parseView(const pugi::xml_node& root, ThemeView& view, bool forcedExtra)
 {
   for (pugi::xml_node node = root.first_child(); node != nullptr; node = node.next_sibling())
@@ -314,6 +333,11 @@ void ThemeData::parseView(const pugi::xml_node& root, ThemeView& view, bool forc
 
     if (IsMatchingRegionOldTag(node))
     {
+      // Limited view
+      bool extra = node.attribute("extra").as_bool(false) || forcedExtra;
+      ThemeItemType limitedVisibility = ExtractLimitedVisibility(mVariables.Resolve(node.attribute("showIf").as_string()));
+
+      // Run thjrough multiple names
       String names = mVariables.Resolve(node.attribute("name").as_string());
       String name;
       for(bool again = true; again;)
@@ -323,10 +347,14 @@ void ThemeData::parseView(const pugi::xml_node& root, ThemeView& view, bool forc
         if (elementIndex == nullptr)
         {
           view.mElements[name] = (int) view.mElementArray.size();
-          view.mElementArray.push_back(ThemeElement(name, *type, node.attribute("extra").as_bool(false) || forcedExtra, mVariables));
+          view.mElementArray.push_back(ThemeElement(name, *type, extra, limitedVisibility, mVariables));
           parseElement(node, *properties, view.mElementArray.back());
         }
-        else parseElement(node, *properties, view.mElementArray[*elementIndex].MergeExtra(node.attribute("extra").as_bool(false)));
+        else
+        {
+          view.mElementArray[*elementIndex].MergeVisibility(limitedVisibility);
+          parseElement(node, *properties, view.mElementArray[*elementIndex].MergeExtra(extra));
+        }
       }
     }
   }
@@ -496,10 +524,27 @@ void ThemeData::LoadSystem(const String& systemFolder, const Path& root)
   loadFile(systemFolder, root);
 }
 
-void ThemeData::RefreshExtraProperties(ThemeExtras::List& extras, const String& view) const
+void ThemeData::RefreshContextualExtraProperties(ThemeExtras::List& extras, const String& view) const
 {
   for(ThemeExtras::Extra& extra : extras)
-    extra.Component().DoApplyThemeElement(*this, view, extra.Name(), ThemePropertyCategory::All);
+  {
+    const ThemeElement* elem = Element(view, extra.Name(), extra.Component().GetThemeElementType(), extra.Component().GetThemeElementType2());
+
+    // Visibility ?
+    if (const FileData* game = mVariables.GetGameContext(); game != nullptr && elem->HasLimitedVisiblity())
+    {
+      bool hidden = true;
+      if (hasFlag(elem->LimitedVisibility(), ThemeItemType::Game) && game->IsGame()) hidden = true;
+      else if (hasFlag(elem->LimitedVisibility(), ThemeItemType::Folder) && game->IsFolder()) hidden = true;
+      else if (hasFlag(elem->LimitedVisibility(), ThemeItemType::Header) && game->IsHeader()) hidden = true;
+      extra.Component().setThemeDisabled(hidden);
+    }
+
+    // Refresh properties
+    if (elem != nullptr && elem->HasUnresolvedVariables())
+      extra.Component().DoApplyThemeElement(*this, view, extra.Name(), ThemePropertyCategory::All);
+
+  }
 }
 
 ThemeExtras::List ThemeData::GetExtras(const String& view, WindowManager& window, IVideoComponentAction* videoInterface) const
