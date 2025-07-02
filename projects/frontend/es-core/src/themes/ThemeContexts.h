@@ -10,7 +10,7 @@
  * The component may react to global context or system/game contexts
  * Also displayed system may be different from real system
  */
-enum class ThemeContexts
+enum class ThemeContexts : unsigned char
 {
   None                  = 0, //!< Not reactive to anything: does not contains any variable
   UserVariable          = 1, //!< For variable processing only, no refresh required
@@ -21,4 +21,4 @@ enum class ThemeContexts
   All                   = 0xFF
 };
 
-DEFINE_BITFLAG_ENUM(ThemeContexts, int);
+DEFINE_BITFLAG_ENUM(ThemeContexts, unsigned char);

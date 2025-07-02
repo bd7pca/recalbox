@@ -3,20 +3,20 @@
 //
 #pragma once
 
-#include "UserVariable.h"
+#include "ThemeUserVariable.h"
 #include "utils/storage/HashMap.h"
 
 // forward declaration
 class FileData;
 
-class UserVariablesHolder
+class ThemeVariablesHolder
 {
   public:
     /*!
      * @brief Constructor
      * @param resolver Contextual variable reolver
      */
-    explicit UserVariablesHolder(IThemeContextualVariableResolver& resolver, const SystemData* system)
+    explicit ThemeVariablesHolder(IThemeContextualVariableResolver& resolver, const SystemData* system)
       : mSystem(system)
       , mResolver(resolver)
     {}
@@ -42,7 +42,7 @@ class UserVariablesHolder
      * @param value Value in which to resolve variable
      * @paral game optional game for context resolution
      */
-    void Resolve(String& value, FileData* game) { mResolver.ResolveContextualVariables(ThemeContexts::All, value, mSystem, game); }
+    void Resolve(String& value, FileData* game) const { mResolver.ResolveContextualVariables(ThemeContexts::All, value, mSystem, game); }
 
     /*!
      * @brief Resolve everything than can be resolved in the given string. This method is used mostly
@@ -50,15 +50,30 @@ class UserVariablesHolder
      * @param value Value in which to resolve variable
      * @return Resolved string
      */
-    String Resolve(const char* value) { String s(value); Resolve(s, nullptr); return s; }
+    String Resolve(const char* value) const { String s(value); Resolve(s, nullptr); return s; }
+
+    /*!
+     * @brief Set game context for variable resolution
+     * @param game
+     */
+    void SetGameContext(FileData* game) { mGame = game; }
+
+    /*!
+     * @brief Resolve contextual variables using system & game context
+     * @param string String in which to resolve variables
+     * @param contextToResolve Variable type to resolve
+     */
+    void Resolve(String& string, ThemeContexts contextToResolve) { mResolver.ResolveContextualVariables(contextToResolve, string, mSystem, mGame); }
 
   private:
     //! System reference (may be null)
     const SystemData* mSystem;
+    //! Game context (may be null)
+    const FileData* mGame;
     //! Contextual variable Resolver
     IThemeContextualVariableResolver& mResolver;
     //! Variable storage
-    HashMap<String, UserVariable> mVariables;
+    HashMap<String, ThemeUserVariable> mVariables;
 
     /*!
      * @brief Validate variabla name

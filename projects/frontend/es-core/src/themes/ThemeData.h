@@ -13,7 +13,7 @@
 #include "utils/eval/SimpleTokenizer.h"
 #include "components/IVideoComponentAction.h"
 #include "ThemeOption.h"
-#include "UserVariablesHolder.h"
+#include "ThemeVariablesHolder.h"
 #include <themes/ThemeSupport.h>
 #include <themes/ThemeExtras.h>
 
@@ -164,6 +164,9 @@ class ThemeData
      */
     static String GetResolutionList(Resolutions resolutions);
 
+    //! Get variable holder
+    [[nodiscard]] ThemeVariablesHolder& VariableHolder() { return mVariables; }
+
   private:
     //! View content
     class ThemeView
@@ -186,7 +189,9 @@ class ThemeData
     HashMap<String, ThemeOption> mSubSets;
 
     //! Variable holder
-    UserVariablesHolder mVariables;
+    ThemeVariablesHolder mVariables;
+    //! Variable resolver
+    IThemeContextualVariableResolver& mResolver;
 
     //! Static list of element attributes not to process as element properties
     static HashSet<String> mNoProcessAttributes;

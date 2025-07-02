@@ -381,7 +381,7 @@ void SystemView::onCursorChanged(const CursorState& state)
   if(mCurrentSystem != getSelected())
   {
     mCurrentSystem = getSelected();
-    ThemeManager::ChangeThemeContext(getSelectedEntry().backgroundExtras->Extras(), getSelected(), nullptr);
+    ThemeManager::ChangeThemeContext("system", getSelectedEntry().backgroundExtras->Extras(), getSelected(), nullptr);
     AudioManager::Instance().StartPlaying(getSelected()->Theme());
   }
   // update help style

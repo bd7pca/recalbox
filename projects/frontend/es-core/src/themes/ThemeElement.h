@@ -11,6 +11,9 @@
 #include "PropertyNames.h"
 #include "utils/storage/HashMap.h"
 #include "rendering/fonts/Alignment.h"
+#include "ThemeContexts.h"
+#include "IThemeContextualVariableResolver.h"
+#include "ThemeVariablesHolder.h"
 
 class ThemeElement
 {
@@ -18,11 +21,12 @@ class ThemeElement
     //! Property type
     enum class Type: char
     {
-      Vector,
-      String,
-      Integer,
-      Float,
-      Bool,
+      Vector,     //!< Stored as vector
+      String,     //!< Stored as string
+      Integer,    //!< Stored as integer
+      Float,      //!< Stored as single floating value
+      Bool,       //!< Stored as boolean
+      Unresolved, //!< Stored as raw string w/ unresolved variables
     };
     //! Bag of data
     class PropertyBag
@@ -37,17 +41,19 @@ class ThemeElement
         };
         float mSecondFloat;
         Type mType;
+        ThemeContexts mContext;
 
       public:
-        PropertyBag()                              : mInteger(0), mSecondFloat(0.0f), mType(Type::String) {}
-        explicit PropertyBag(const Vector2f& v)    : mFloat(v.x()), mSecondFloat(v.y()), mType(Type::Vector) {}
-        explicit PropertyBag(float v1, float v2)   : mFloat(v1), mSecondFloat(v2), mType(Type::Vector) {}
-        explicit PropertyBag(const String& s) : mString(s), mInteger(0), mSecondFloat(0.0f), mType(Type::String) {}
-        explicit PropertyBag(int v)                : mInteger(v), mSecondFloat(0.0f), mType(Type::Integer) {}
-        explicit PropertyBag(float v)              : mFloat(v), mSecondFloat(0.0f), mType(Type::Float) {}
-        explicit PropertyBag(bool v)               : mBool(v), mSecondFloat(0.0f), mType(Type::Bool) {}
+        PropertyBag()                              : mInteger(0), mSecondFloat(0.0f), mType(Type::String), mContext(ThemeContexts::None) {}
+        explicit PropertyBag(const Vector2f& v)    : mFloat(v.x()), mSecondFloat(v.y()), mType(Type::Vector), mContext(ThemeContexts::None) {}
+        explicit PropertyBag(float v1, float v2)   : mFloat(v1), mSecondFloat(v2), mType(Type::Vector), mContext(ThemeContexts::None) {}
+        explicit PropertyBag(const String& s)      : mString(s), mInteger(0), mSecondFloat(0.0f), mType(Type::String), mContext(ThemeContexts::None) {}
+        explicit PropertyBag(int v)                : mInteger(v), mSecondFloat(0.0f), mType(Type::Integer), mContext(ThemeContexts::None) {}
+        explicit PropertyBag(float v)              : mFloat(v), mSecondFloat(0.0f), mType(Type::Float), mContext(ThemeContexts::None) {}
+        explicit PropertyBag(bool v)               : mBool(v), mSecondFloat(0.0f), mType(Type::Bool), mContext(ThemeContexts::None) {}
+        explicit PropertyBag(const String& s, ThemeContexts context) : mString(s), mInteger(0), mSecondFloat(0.0f), mType(Type::String), mContext(context) {}
 
-        [[nodiscard]] String AsString() const
+        [[nodiscard]] String AsString(ThemeVariablesHolder& variables) const
         {
           switch(mType)
           {
@@ -56,10 +62,11 @@ class ThemeElement
             case Type::Integer: return String(mInteger);
             case Type::Float: return String(mFloat, 4);
             case Type::Bool: return String(mBool ? '1' : '0');
+            case Type::Unresolved: String s(mString); variables.Resolve(s, mContext); return s;
           }
           return String();
         }
-        [[nodiscard]] Path AsPath() const
+        [[nodiscard]] Path AsPath(ThemeVariablesHolder& variables) const
         {
           switch(mType)
           {
@@ -68,10 +75,11 @@ class ThemeElement
             case Type::Integer: return Path(String(mInteger));
             case Type::Float: return Path(String(mFloat, 4));
             case Type::Bool: return Path(String(mBool ? '1' : '0'));
+            case Type::Unresolved: String s(mString); variables.Resolve(s, mContext); return Path(s);
           }
           return Path();
         }
-        [[nodiscard]] int AsInt() const
+        [[nodiscard]] int AsInt(ThemeVariablesHolder& variables) const
         {
           switch(mType)
           {
@@ -80,10 +88,11 @@ class ThemeElement
             case Type::Vector:
             case Type::Float: return (int)mFloat;
             case Type::Bool: return (int)mBool;
+            case Type::Unresolved: { String s(mString); variables.Resolve(s, mContext); int result = 0; return mString.TryAsInt(result) ? result : 0; }
           }
           return 0;
         }
-        [[nodiscard]] float AsFloat() const
+        [[nodiscard]] float AsFloat(ThemeVariablesHolder& variables) const
         {
           switch(mType)
           {
@@ -92,10 +101,11 @@ class ThemeElement
             case Type::Vector:
             case Type::Float: return mFloat;
             case Type::Bool: return (float)mBool;
+            case Type::Unresolved: { String s(mString); variables.Resolve(s, mContext); float result = 0; return mString.TryAsFloat(result) ? result : 0; }
           }
           return 0.0f;
         }
-        [[nodiscard]] bool AsBool() const
+        [[nodiscard]] bool AsBool(ThemeVariablesHolder& variables) const
         {
           switch(mType)
           {
@@ -104,10 +114,11 @@ class ThemeElement
             case Type::Vector:
             case Type::Float: return (bool)mFloat;
             case Type::Bool: return mBool;
+            case Type::Unresolved: { String s(mString); variables.Resolve(s, mContext); bool result = 0; return mString.TryAsBool(result) ? result : false; }
           }
           return false;
         }
-        [[nodiscard]] Vector2f AsVector() const
+        [[nodiscard]] Vector2f AsVector(ThemeVariablesHolder& variables) const
         {
           switch(mType)
           {
@@ -128,6 +139,20 @@ class ThemeElement
             case Type::Integer: return { (float)mInteger, (float)mInteger };
             case Type::Float: return { mFloat, mFloat };
             case Type::Bool: return {(float)mBool, (float)mBool};
+            case Type::Unresolved:
+            {
+              String s(mString); variables.Resolve(s, mContext);
+              float x = 0;
+              float y = 0;
+              if (s.TryAsFloat(0, ' ', x))
+              {
+                int pos = s.Find(' ');
+                if (pos >= 0)
+                  if (s.TryAsFloat(pos + 1, 0, y))
+                    return { x, y };
+              }
+              break;
+            }
           }
           return { 0.0f, 0.0f };
         }
@@ -141,10 +166,14 @@ class ThemeElement
     ThemePropertyNameBits mLocalizedProperties;
     //! Element name
     String mName;
+    //! Variable resolver
+    ThemeVariablesHolder& mVariables;
     //! Element type
     ThemeElementType mType;
     //! Is extra element
     bool mExtra;
+    //! Merged property contexts
+    ThemeContexts mMergedContext;
 
   public:
     /*!
@@ -153,47 +182,49 @@ class ThemeElement
      * @param type Element type
      * @param extra Element is an extra
      */
-    ThemeElement(const String& name, ThemeElementType type, bool extra)
+    ThemeElement(const String& name, ThemeElementType type, bool extra, ThemeVariablesHolder& variables)
+      : mName(name)
+      , mVariables(variables)
+      , mType(type)
+      , mExtra(extra)
+      , mMergedContext(ThemeContexts::None)
     {
-      mName = name;
-      mType = type;
-      mExtra = extra;
     }
 
     [[nodiscard]] String AsString(ThemePropertyName name) const
     {
       PropertyBag* bag = mProperties.try_get(name);
-      return bag != nullptr ? bag->AsString() : String::Empty;
+      return bag != nullptr ? bag->AsString(mVariables) : String::Empty;
     }
 
     [[nodiscard]] Path AsPath(ThemePropertyName name) const
     {
       PropertyBag* bag = mProperties.try_get(name);
-      return bag != nullptr ? bag->AsPath() : Path::Empty;
+      return bag != nullptr ? bag->AsPath(mVariables) : Path::Empty;
     }
 
     [[nodiscard]] int AsInt(ThemePropertyName name) const
     {
       PropertyBag* bag = mProperties.try_get(name);
-      return bag != nullptr ? bag->AsInt() : 0;
+      return bag != nullptr ? bag->AsInt(mVariables) : 0;
     }
 
     [[nodiscard]] float AsFloat(ThemePropertyName name) const
     {
       PropertyBag* bag = mProperties.try_get(name);
-      return bag != nullptr ? bag->AsFloat() : 0.f;
+      return bag != nullptr ? bag->AsFloat(mVariables) : 0.f;
     }
 
     [[nodiscard]] bool AsBool(ThemePropertyName name) const
     {
       PropertyBag* bag = mProperties.try_get(name);
-      return bag != nullptr && bag->AsBool();
+      return bag != nullptr && bag->AsBool(mVariables);
     }
 
     [[nodiscard]] Vector2f AsVector(ThemePropertyName name) const
     {
       PropertyBag* bag = mProperties.try_get(name);
-      return bag != nullptr ? bag->AsVector() : Vector2f(0.0f, 0.0f);
+      return bag != nullptr ? bag->AsVector(mVariables) : Vector2f(0.0f, 0.0f);
     }
 
     [[nodiscard]] Alignment AsAlignment(ThemePropertyName name) const
@@ -216,7 +247,7 @@ class ThemeElement
       };
       PropertyBag* bag = mProperties.try_get(name);
       if (bag == nullptr) return Alignment::TopLeft;
-      Alignment* result = sStringToAlignment.try_get(bag->AsString().LowerCase());
+      Alignment* result = sStringToAlignment.try_get(bag->AsString(mVariables).LowerCase());
       return result != nullptr ? *result : Alignment::CenterLeft;
     }
 
@@ -230,9 +261,12 @@ class ThemeElement
 
     [[nodiscard]] bool Extra() const { return mExtra; }
 
+    [[nodiscard]] bool HasUnresolvedVariables() const { return !isEmpty(mMergedContext); }
+
     void AddVectorProperty(ThemePropertyName name, float x, float y) { mProperties[name] = PropertyBag(x, y); mAvailableProperties.Set(name); }
     void AddVectorProperty(ThemePropertyName name, const Vector2f& v) { mProperties[name] = PropertyBag(v); mAvailableProperties.Set(name); }
     void AddStringProperty(ThemePropertyName name, const String& s) { mProperties[name] = PropertyBag(s); mAvailableProperties.Set(name); }
+    void AddVariableProperty(ThemePropertyName name, const String& s, ThemeContexts context) { mProperties[name] = PropertyBag(s, context); mAvailableProperties.Set(name); mMergedContext |= context; }
     void AddIntProperty(ThemePropertyName name, int v) { mProperties[name] = PropertyBag(v); mAvailableProperties.Set(name); }
     void AddFloatProperty(ThemePropertyName name, float v) { mProperties[name] = PropertyBag(v); mAvailableProperties.Set(name); }
     void AddBoolProperty(ThemePropertyName name, bool v) { mProperties[name] = PropertyBag(v); mAvailableProperties.Set(name); }
