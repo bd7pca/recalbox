@@ -58,6 +58,9 @@ class ThemeVariablesHolder
      */
     void SetGameContext(FileData* game) { mGame = game; }
 
+    //! Get game context
+    [[nodiscard]] const FileData* GetGameContext() const { return mGame; }
+
     /*!
      * @brief Resolve contextual variables using system & game context
      * @param string String in which to resolve variables

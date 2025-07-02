@@ -42,7 +42,6 @@ class Themable
      */
     void DoApplyThemeElementPolymorphic(const ThemeData& theme, const String& viewName, const String& elementName, ThemePropertyCategory properties);
 
-  protected:
     /*!
      * @brief Force implementations to return a theme element type
      * @return Element type
@@ -55,6 +54,7 @@ class Themable
      */
     virtual ThemeElementType GetThemeElementType2() const { return ThemeElementType::None; };
 
+  protected:
     /*!
      * @brief Called when a theme element is applyed on the current component.
      * @param element Element instance
