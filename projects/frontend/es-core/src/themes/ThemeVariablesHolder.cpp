@@ -2,14 +2,14 @@
 // Created by bkg2k on 27/06/25.
 //
 
-#include "UserVariablesHolder.h"
+#include "ThemeVariablesHolder.h"
 #include <utils/Log.h>
 
-void UserVariablesHolder::ResolveUserVariables()
+void ThemeVariablesHolder::ResolveUserVariables()
 {
   for(const auto& kv : mVariables)
   {
-    UserVariable* userVar = mVariables.try_get(kv.first);
+    ThemeUserVariable* userVar = mVariables.try_get(kv.first);
     String& source = userVar->mValue;
 
     // Replace all user variables first
@@ -19,7 +19,7 @@ void UserVariablesHolder::ResolveUserVariables()
       int right = source.Find('}', left + 2); if (right < left) break;
       String variable = source.SubString(left + 2, right - (left + 2)).Trim();
 
-      if (UserVariable* target = mVariables.try_get(variable); target != nullptr)
+      if (ThemeUserVariable* target = mVariables.try_get(variable); target != nullptr)
       {
         if (target == userVar) { source.Delete(left, right - left + 1).Insert(left, LEGACY_STRING("<ERROR: RECURSIVE VARIABLE>")); break; } // direct recursivity
         if (source.Count() >= (16 << 10)) { source.Delete(left, right - left + 1).Insert(left, LEGACY_STRING("<ERROR: OVERSIZED VARIABLE>")); break; } // oversize or indirect recursivity
@@ -48,7 +48,7 @@ void UserVariablesHolder::ResolveUserVariables()
   }
 }
 
-bool UserVariablesHolder::ValidateName(const String& name)
+bool ThemeVariablesHolder::ValidateName(const String& name)
 {
   if (name.empty()) return false;
   if (int c = (int)(unsigned char)name[0], cm = c | 0x20; (cm < 'a' || cm > 'z') && c != '_') return false;
@@ -60,9 +60,9 @@ bool UserVariablesHolder::ValidateName(const String& name)
   return true;
 }
 
-void UserVariablesHolder::Add(const String& name, const String& value)
+void ThemeVariablesHolder::Add(const String& name, const String& value)
 {
-  if (ValidateName(name)) mVariables.insert(name, UserVariable(name, value, mResolver));
+  if (ValidateName(name)) mVariables.insert(name, ThemeUserVariable(name, value, mResolver));
   else { LOGT(LogError) << "[UserVariablesHolder] Invalid variable name " << name << ". Variable ignored."; }
 }
 

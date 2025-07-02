@@ -390,12 +390,11 @@ void ThemeManager::ResolveContextualVariables(ThemeContexts contextSensibility, 
   }
 }
 
-void ThemeManager::ChangeThemeContext(ThemeExtras::List& list, SystemData* displayedSystem, FileData* gameDisplayed)
+void ThemeManager::ChangeThemeContext(const String& view, ThemeExtras::List& list, SystemData* displayedSystem, FileData* gameDisplayed)
 {
-  for(ThemeExtras::Extra& extra : list)
-    if (ThemeContextualizedComponent* contextual = extra.Component().ThemeContextLink(); contextual != nullptr)
-      if (contextual->HasContextualVariables())
-        contextual->SetContext(displayedSystem, gameDisplayed);
+  ThemeData& theme = displayedSystem->Theme();
+  theme.VariableHolder().SetGameContext(gameDisplayed);
+  theme.RefreshExtraProperties(list, view);
 }
 
 const SystemData* ThemeManager::ApplySystemOffset(String& variable, const SystemData* system)

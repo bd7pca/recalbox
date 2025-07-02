@@ -7,7 +7,7 @@
 #include "utils/String.h"
 #include "IThemeContextualVariableResolver.h"
 
-class UserVariable
+class ThemeUserVariable
 {
   public:
     /*!
@@ -16,7 +16,7 @@ class UserVariable
      * @param value Variable value
      * @param resolver Value sensitivity
      */
-    UserVariable(const String& name, const String& value, IThemeContextualVariableResolver& resolver)
+    ThemeUserVariable(const String& name, const String& value, IThemeContextualVariableResolver& resolver)
       : mName(name)
       , mValue(value)
       , mSensitivity(resolver.AnalyseContextualVariables(value))
@@ -29,7 +29,7 @@ class UserVariable
     [[nodiscard]] const String& Value() const { return mValue; }
 
     // Allow variable older to access private data
-    friend class UserVariablesHolder;
+    friend class ThemeVariablesHolder;
 
   private:
     //! Variable name

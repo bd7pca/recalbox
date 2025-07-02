@@ -3,9 +3,7 @@
 #include "pugixml/pugixml.hpp"
 #include <components/VideoComponent.h>
 #include <MainRunner.h>
-#include "components/TextScrollComponent.h"
 #include "components/BoxComponent.h"
-#include "utils/eval/SimpleTokenizer.h"
 #include "utils/Files.h"
 #include "components/MarkdownText.h"
 #include "components/ExtraTextComponent.h"
@@ -39,6 +37,7 @@ ThemeData::ThemeData(ThemeFileCache& cache, const SystemData* system, IGlobalVar
   : mCache(cache)
   , mSystem(system)
   , mVariables(contextualResolver, system)
+  , mResolver(contextualResolver)
   , mVersion(0)
   , mLangageCode("en")
   , mCountryCode("us")
@@ -174,7 +173,7 @@ void ThemeData::parseOptions(const pugi::xml_node& root, bool mainTheme)
     for (pugi::xml_node node = root.child("subset"); node != nullptr; node = node.next_sibling("subset"))
       if (Condition(node))
       {
-        String subSet = node.attribute("subset").as_string();
+        String subSet = mVariables.Resolve(node.attribute("subset").as_string());
         ThemeOption* option = mSubSets.try_get(subSet);
         if (option == nullptr) { mSubSets.insert(subSet, ThemeOption(subSet)); option = mSubSets.try_get(subSet); }
         if (option != nullptr)
@@ -185,8 +184,8 @@ void ThemeData::parseOptions(const pugi::xml_node& root, bool mainTheme)
             int locale = ExtractLocalizedCode(name);
             if ((locale == 0 || locale == mLangageCodeInteger || locale == mLanguageCountryCodeInteger || locale == mRegionCodeInteger))
             {
-              if (name == "title") option->SetUserFriendlyName(attribute.as_string());
-              if (name == "help")  option->SetUserFriendlyHelp(attribute.as_string());
+              if (name == "title") option->SetUserFriendlyName(mVariables.Resolve(attribute.as_string()));
+              if (name == "help")  option->SetUserFriendlyHelp(mVariables.Resolve(attribute.as_string()));
             }
           }
       }
@@ -222,7 +221,7 @@ void ThemeData::parseIncludes(const pugi::xml_node& root, bool mainTheme)
       if (parseSubset(node))
       {
         pugi::xml_attribute pathAttribute = node.attribute("path");
-        String str = (bool)pathAttribute ? pathAttribute.as_string() : node.text().get();
+        String str = mVariables.Resolve((bool)pathAttribute ? pathAttribute.as_string() : node.text().get());
         resolveSystemVariable(mIncludePathStack.back().Directory(), mSystemThemeFolder, str, mRandomPath);
         str.Trim();
         //workaround for an issue in parseincludes introduced by variable implementation
@@ -260,8 +259,8 @@ bool ThemeData::parseSubset(const pugi::xml_node& node)
   // No subset?
   if (node.attribute("subset") == nullptr) return true;
 
-  const String subsetAttr = node.attribute("subset").as_string();
-  const String nameAttr = node.attribute("name").as_string();
+  const String subsetAttr = mVariables.Resolve(node.attribute("subset").as_string());
+  const String nameAttr = mVariables.Resolve(node.attribute("name").as_string());
   return (nameAttr == RecalboxConf::Instance().GetThemeOption(mThemeName, subsetAttr));
 }
 
@@ -272,7 +271,7 @@ void ThemeData::parseFeatures(const pugi::xml_node& root)
     if(!node.attribute("supported"))
     { LOGT(LogError) << "[Theme] " << FileList() << "Feature missing \"supported\" attribute!"; continue; }
 
-    const String supportedAttr = node.attribute("supported").as_string();
+    const String supportedAttr = mVariables.Resolve(node.attribute("supported").as_string());
     if (ThemeSupport::SupportedFeatures().contains(supportedAttr))
       parseViews(node);
   }
@@ -285,7 +284,7 @@ void ThemeData::parseViews(const pugi::xml_node& root)
   {
     if(!node.attribute("name")) { LOGT(LogError) << "[Theme] " << FileList() << "View missing \"name\" attribute!"; continue; }
     if (!Condition(node)) continue;
-    for(String& viewName : String(node.attribute("name").as_string()).LowerCase().Split(','))
+    for(String& viewName : mVariables.Resolve(node.attribute("name").as_string()).LowerCase().Split(','))
     {
       viewName.Trim();
       if (ThemeSupport::SupportedViews().contains(viewName))
@@ -320,7 +319,7 @@ void ThemeData::parseView(const pugi::xml_node& root, ThemeView& view, bool forc
 
     if (IsMatchingRegionOldTag(node))
     {
-      String names = node.attribute("name").as_string();
+      String names = mVariables.Resolve(node.attribute("name").as_string());
       String name;
       for(bool again = true; again;)
       {
@@ -329,7 +328,7 @@ void ThemeData::parseView(const pugi::xml_node& root, ThemeView& view, bool forc
         if (elementIndex == nullptr)
         {
           view.mElements[name] = (int) view.mElementArray.size();
-          view.mElementArray.push_back(ThemeElement(name, *type, node.attribute("extra").as_bool(false) || forcedExtra));
+          view.mElementArray.push_back(ThemeElement(name, *type, node.attribute("extra").as_bool(false) || forcedExtra, mVariables));
           parseElement(node, *properties, view.mElementArray.back());
         }
         else parseElement(node, *properties, view.mElementArray[*elementIndex].MergeExtra(node.attribute("extra").as_bool(false)));
@@ -343,7 +342,7 @@ bool ThemeData::IsMatchingRegionOldTag(const pugi::xml_node& node) const
   // No region?
   if (node.attribute("region") == nullptr) return true;
 
-  for(String& region : String(node.attribute("region").as_string()).UpperCase().Split(','))
+  for(String& region : mVariables.Resolve(node.attribute("region").as_string()).UpperCase().Split(','))
     if (region.Trim(); region.size() == 2)
       if (((((int)region[1] << 8) | region[0]) & 0xDFDF) == mRegionCodeInteger)
         return true;
@@ -352,7 +351,7 @@ bool ThemeData::IsMatchingRegionOldTag(const pugi::xml_node& node) const
 
 void ThemeData::parseElement(const pugi::xml_node& root, const ThemePropertyNameBits& typeList, ThemeElement& element)
 {
-  String elementNode = root.attribute("name").as_string();
+  String elementNode = mVariables.Resolve(root.attribute("name").as_string());
   if (!Condition(root)) return;
   // process node attributes
   for (pugi::xml_attribute& attribute : root.attributes())
@@ -369,7 +368,7 @@ void ThemeData::parseElement(const pugi::xml_node& root, const ThemePropertyName
       continue;
     }
     // Process
-    parseProperty(elementNode, *property, String(attribute.as_string()).Trim(), element);
+    parseProperty(elementNode, *property, mVariables.Resolve(attribute.as_string()).Trim(), element);
   }
   // Process sub nodes
   for (pugi::xml_node node = root.first_child(); node != nullptr; node = node.next_sibling())
@@ -385,7 +384,7 @@ void ThemeData::parseElement(const pugi::xml_node& root, const ThemePropertyName
       continue;
     }
     // Get value from attribute or text
-    String value = node.attribute("value") != nullptr ? String(node.attribute("value").as_string()) : node.text().as_string();
+    String value = mVariables.Resolve(node.attribute("value") != nullptr ? node.attribute("value").as_string() : node.text().as_string());
     // Process
     if (Condition(node))
       parseProperty(elementNode, *property, value.Trim(), element);
@@ -418,7 +417,10 @@ bool ThemeData::IsPropertyMatchingLocaleOrRegionOrNeutral(ThemeElement& element,
 
 void ThemeData::parseProperty(const String& elementName, ThemePropertyName propertyName, String& value, ThemeElement& element)
 {
-  switch(ThemeSupport::PropertyTypeFromName(propertyName))
+  // Check variables
+  ThemeContexts context = mResolver.AnalyseContextualVariables(value);
+  if (!isEmpty(context)) element.AddVariableProperty(propertyName, value, context);
+  else switch(ThemeSupport::PropertyTypeFromName(propertyName))
   {
     case ThemePropertyType::NormalizedPair:
     {
@@ -426,7 +428,7 @@ void ThemeData::parseProperty(const String& elementName, ThemePropertyName prope
       float y = 0;
       if (value.TryAsFloat(0, ' ', x))
         if (int pos = value.Find(' '); pos >= 0)
-          if (value.TryAsFloat((int) pos + 1, 0, y))
+          if (value.TryAsFloat(pos + 1, 0, y))
           {
             element.AddVectorProperty(propertyName, x, y);
             break;
@@ -499,6 +501,12 @@ void ThemeData::LoadSystem(const String& systemFolder, const Path& root)
   loadFile(systemFolder, root);
 }
 
+void ThemeData::RefreshExtraProperties(ThemeExtras::List& extras, const String& view) const
+{
+  for(ThemeExtras::Extra& extra : extras)
+    extra.Component().DoApplyThemeElement(*this, view, extra.Name(), ThemePropertyCategory::All);
+}
+
 ThemeExtras::List ThemeData::GetExtras(const String& view, WindowManager& window, IVideoComponentAction* videoInterface) const
 {
   ThemeExtras::List comps;
@@ -556,15 +564,6 @@ ThemeExtras::List ThemeData::GetExtras(const String& view, WindowManager& window
   return comps;
 }
 
-void ThemeData::RefreshExtraProperties(ThemeExtras::List& extras, const String& view) const
-{
-  ThemeView* viewTheme = mViews.try_get(view);
-  if (viewTheme == nullptr) return;
-
-  for(ThemeExtras::Extra& extra : extras)
-    extra.Component().DoApplyThemeElement(*this, view, extra.Name(), ThemePropertyCategory::All);
-}
-
 void ThemeData::CrawlThemeSubSets(const Path& themeRootPath)
 {
   if (themeRootPath.Exists())
@@ -585,8 +584,8 @@ void ThemeData::CrawlIncludes(const pugi::xml_node& root)
   for (pugi::xml_node node = root.child("include"); node != nullptr; node = node.next_sibling("include"))
     if (Condition(node))
     {
-      String subSetName = node.attribute("subset").as_string();
-      String subSetValue = node.attribute("name").as_string();
+      String subSetName = mVariables.Resolve(node.attribute("subset").as_string());
+      String subSetValue = mVariables.Resolve(node.attribute("name").as_string());
       if (!subSetName.empty() && !subSetValue.empty())
       {
         if (ThemeOption* option = mSubSets.try_get(subSetName); option != nullptr)
@@ -595,7 +594,8 @@ void ThemeData::CrawlIncludes(const pugi::xml_node& root)
           mSubSets.insert(subSetName, ThemeOption(subSetName).AddValue(subSetValue));
       }
 
-      Path relPath(node.text().get());
+      pugi::xml_attribute pathAttribute = node.attribute("path");
+      Path relPath(mVariables.Resolve((bool)pathAttribute ? pathAttribute.as_string() : node.text().get()));
       Path path = relPath.ToAbsolute(mIncludePathStack.back().Directory());
       mIncludePathStack.push_back(path);
       pugi::xml_document includeDoc;
@@ -715,7 +715,7 @@ bool ThemeData::Condition(const pugi::xml_node& node)
   // if="condition"
   if (pugi::xml_attribute conditionAttribute = node.attribute("if"); conditionAttribute)
   {
-    if (String condition = conditionAttribute.as_string(); condition.Trim().empty())
+    if (String condition = mVariables.Resolve(conditionAttribute.as_string()); condition.Trim().empty())
       { LOGT(LogError) << "[Theme] Empty condition! Assuming true."; }
     else
       if (SimpleTokenizer tokenizer(condition); !EvaluateExpression(tokenizer, 0)) return false;
@@ -724,7 +724,7 @@ bool ThemeData::Condition(const pugi::xml_node& node)
   // ifexists="path"
   if (pugi::xml_attribute conditionAttribute = node.attribute("ifexists"); conditionAttribute)
   {
-    if (String path = conditionAttribute.as_string(); path.Trim().empty())
+    if (String path = mVariables.Resolve(conditionAttribute.as_string()); path.Trim().empty())
     { LOGT(LogError) << "[Theme] Empty path condition! Assuming true."; }
     else if (!Path(path).Exists()) return false;
   }
@@ -732,7 +732,7 @@ bool ThemeData::Condition(const pugi::xml_node& node)
   // ifnotexists="path"
   if (pugi::xml_attribute conditionAttribute = node.attribute("ifnotexists"); conditionAttribute)
   {
-    if (String path = conditionAttribute.as_string(); path.Trim().empty())
+    if (String path = mVariables.Resolve(conditionAttribute.as_string()); path.Trim().empty())
     { LOGT(LogError) << "[Theme] Empty path condition! Assuming true."; }
     else if (Path(path).Exists()) return false;
   }
