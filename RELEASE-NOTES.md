@@ -4,7 +4,30 @@ This file will be processed and will be distributed with Recalbox Releases.
 The text, located between the first `## Version XXX` and the second one, will appear
 as release notes for end user on a Recalbox upgrade.
 
+## Version 10-Patron-2-Alpha-3
+
+Themes:
+- Ajouts des variables utilisateurs
+- Ajouts des variables contextuelles:
+  - Contexte global `${recalbox.*}` & `${settings.*}` & `${hardware.*}`
+  - Contexte systeme `${system.*}` & `${system.*+offset}`/`${system.*-offset}`
+  - Contexte jeu `${game.*}` 
+- Ajouts des options de thème libres (subsets) et conversions des 6 options fixes
+- Ajouts des path condition `ifexists="path/to/file` et `ifnotexists="path/to/file`
+- Ajouts des limites de visibilité aux extras (gamelist only) `showIf="game,folder,header"`
+- Correction du code bas niveau des tracés de textes multi-lignes
+- Correction des linespacing & couleur dans plusieurs composants
+- Correction des tailles de fonte inaccessibles dans les markdown
+- Correction d'une partie des erreurs quand on refresh un theme avec F5
+Fix:
+- Correction du parser **Markdown avec les styles _imbriqués_**
+- Correction du message final du scraper
+- Correction des path absolus dans les bios (`bios/recalbox/...`)
+- Ajouts des miniclavier en exception pour la detection des souris/spinner
+- Lzs souris sont définies en "Mouse only" et ne devraient plus bloquer les pads
+
 ## Version 10
+
 ### Hardware
 - Add RPi5 2GB support
 - Add 64Pi Case support
