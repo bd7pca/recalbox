@@ -97,18 +97,15 @@ void ImageComponent::resize()
 
 void ImageComponent::OnPathChanged()
 {
-  mPath = mOriginalPath;
-  TransformPath(mPath);
   if (mPath.IsEmpty() || !ResourceManager::fileExists(mPath)) mTexture.reset();
   else mTexture = TextureResource::get(mPath, mTiled, mForceLoad, mDynamic);
 }
 
 void ImageComponent::setImage(const Path& path, bool tile)
 {
-  if (mOriginalPath != path || (mTexture && (mTexture->isTiled() != tile)))
+  if (mPath != path || (mTexture && (mTexture->isTiled() != tile)))
   {
-    PathIsAboutToChange(path);
-    mOriginalPath = path;
+    mPath = path;
     mTiled = tile;
     OnPathChanged();
     resize();
@@ -117,7 +114,6 @@ void ImageComponent::setImage(const Path& path, bool tile)
 
 void ImageComponent::setImage(const char* image, size_t length, bool tile)
 {
-  if (!mPath.IsEmpty()) PathIsAboutToChange(Path::Empty);
   mPath = Path::Empty;
   mTiled = tile;
   mTexture.reset();
@@ -126,10 +122,8 @@ void ImageComponent::setImage(const char* image, size_t length, bool tile)
   resize();
 }
 
-
 void ImageComponent::setImage(const std::shared_ptr<TextureResource>& texture)
 {
-  if (!mPath.IsEmpty()) PathIsAboutToChange(Path::Empty);
   mPath = Path::Empty;
   mTiled = false;
   mTexture = texture;

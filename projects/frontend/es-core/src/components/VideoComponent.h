@@ -41,8 +41,6 @@ class VideoComponent : public ThemableComponent
     //! Action interface
     IVideoComponentAction* mInterface;
 
-    //! Original Video path
-    Path mOriginalPath;
     //! Video path
     Path mPath;
 
@@ -123,25 +121,6 @@ class VideoComponent : public ThemableComponent
 
     //! Called on path change
     void OnPathChanged();
-
-    /*!
-     * @brief Upper class may reimplement and process new path
-     * @param newText new text
-     */
-    virtual void PathIsAboutToChange(const Path& newPath) { (void)newPath; }
-
-    /*!
-     * @brief Give a chance to upper rimplementation to transform the path before it is stored into displayable
-     * default implementation does nothing
-     * @param text Text to transform
-     */
-    virtual void TransformPath(Path& path) { (void)path; };
-
-    /*!
-     * @brief Upper implementation may call this method to force the displayed text tu update
-     * calling TransformText
-     */
-    void ForcePathUpdate() { OnPathChanged(); }
 
     /*!
      * @brief Set video
