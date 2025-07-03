@@ -534,9 +534,9 @@ void ThemeData::RefreshContextualExtraProperties(ThemeExtras::List& extras, cons
     if (const FileData* game = mVariables.GetGameContext(); game != nullptr && elem->HasLimitedVisiblity())
     {
       bool hidden = true;
-      if (hasFlag(elem->LimitedVisibility(), ThemeItemType::Game) && game->IsGame()) hidden = true;
-      else if (hasFlag(elem->LimitedVisibility(), ThemeItemType::Folder) && game->IsFolder()) hidden = true;
-      else if (hasFlag(elem->LimitedVisibility(), ThemeItemType::Header) && game->IsHeader()) hidden = true;
+      if (hasFlag(elem->LimitedVisibility(), ThemeItemType::Game) && game->IsGame()) hidden = false;
+      else if (hasFlag(elem->LimitedVisibility(), ThemeItemType::Folder) && game->IsFolder()) hidden = false;
+      else if (hasFlag(elem->LimitedVisibility(), ThemeItemType::Header) && game->IsHeader()) hidden = false;
       extra.Component().setThemeDisabled(hidden);
     }
 
