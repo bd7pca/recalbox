@@ -79,8 +79,7 @@ void GuiBluetoothDevices::BuildComponents()
   mList->setFocusGainedCallback([this] { FillDetails(); });
 
   // Details
-  mDetails = std::make_shared<TextComponent>(mWindow, "", mMenuTheme.Text().font, mMenuTheme.Text().color, ::Alignment::CenterLeft);
-  mDetails->setVerticalAlignment(::VerticalAlignment::Top);
+  mDetails = std::make_shared<MarkdownText>(mWindow, "", *mMenuTheme.Text().font, mMenuTheme.Text().color, ::Alignment::TopLeft);
   mGrid.setEntry(mDetails, Vector2i(2, 1), false, true, Vector2i(1, 1));
 
   // Buttons
@@ -117,18 +116,18 @@ void GuiBluetoothDevices::onSizeChanged()
 
 void GuiBluetoothDevices::FillDetails()
 {
-  if (mDevices.empty() || Renderer::Instance().Is240p()) mDetails->setText("");
+  if (mDevices.empty() || Renderer::Instance().Is240p()) mDetails->SetText("");
   else
   {
     DeviceStatus::Device& device = mDevices[mList->getCursorIndex()];
     String text;
-    text.Append(_("Alias: ")).Append(device.Name)
+    text.Append(_("Alias: **")).Append(device.Name).Append("**")
         .Append('\n').Append(_("MAC: ")).Append(device.Address)
-        .Append('\n').Append(_("Connected: ")).Append(device.Connected ? _("YES") : _("NO"))
-        .Append('\n').Append(_("Trusted: ")).Append(device.Trusted ? _("YES") : _("NO"))
-        .Append('\n').Append(_("Paired: ")).Append(device.Paired ? _("YES") : _("NO"))
-        .Append('\n').Append(_("Blocked: ")).Append(device.Blocked ? _("YES") : _("NO"));
-    mDetails->setText(text);
+        .Append('\n').Append(_("Connected: ")).Append(device.Connected ? _("**YES**") : _("NO"))
+        .Append('\n').Append(_("Trusted: ")).Append(device.Trusted ? _("**YES**") : _("NO"))
+        .Append('\n').Append(_("Paired: ")).Append(device.Paired ? _("**YES**") : _("NO"))
+        .Append('\n').Append(_("Blocked: ")).Append(device.Blocked ? _("**YES**") : _("NO"));
+    mDetails->SetText(text);
   }
 }
 
