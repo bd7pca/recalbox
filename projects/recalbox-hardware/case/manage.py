@@ -1,7 +1,6 @@
 import logger
 import os
 import subprocess
-import RPi.GPIO as GPIO
 import sys
 import time
 from settings import keyValueSettings
@@ -38,6 +37,7 @@ def DetectGPiCase():
 # GPi case 2
 def DetectGPiCase2():
     logger.hardlog("trying GPi2")
+    import RPi.GPIO as GPIO
     hdmiPin = 18
     card = "card1-HDMI-A-1"
 
@@ -150,9 +150,22 @@ def DetectRaspberryPiTouchDisplay():
     except:
         pass
     return cases.NONE
+
+def DetectSteamDeck():
+    logger.hardlog("Trying Steam Deck")
+    with open("/sys/devices/virtual/dmi/id/board_name", "r") as f:
+        board_name = f.readline().strip()
+        print(f"board_name={board_name}")
+        if board_name == "Jupiter":
+            return cases.STEAMDECKLCD
+        if board_name == "Galileo":
+            return cases.STEAMDECKOLED
+    return cases.NONE
 # --------- Main
 
-manualCases = (cases.SUPERPI4CASE, cases.NESPI4MANUAL, cases.PISTATION, cases.ARGONONE, cases.ARGONONEV3, cases.NESPICASEPLUS, cases.SUPERPICASE, cases.MEGAPICASE, cases.RPITOUCHDISPLAY)
+manualCases = (cases.SUPERPI4CASE, cases.NESPI4MANUAL, cases.PISTATION, cases.ARGONONE,
+               cases.ARGONONEV3, cases.NESPICASEPLUS, cases.SUPERPICASE, cases.MEGAPICASE,
+               cases.RPITOUCHDISPLAY)
 # Main identification routine
 def Identify(previousCase):
     case = cases.NONE
@@ -185,6 +198,9 @@ def Identify(previousCase):
 
     if board in ("rpi3", "rpi4", "rpi4_64", "rpi5_64") and case in (cases.NONE, cases.RPITOUCHDISPLAY):
         case = DetectRaspberryPiTouchDisplay()
+
+    if board in ("x86_64") and case in (cases.NONE, cases.STEAMDECKLCD, cases.STEAMDECKOLED):
+        case = DetectSteamDeck()
 
     return case
 
