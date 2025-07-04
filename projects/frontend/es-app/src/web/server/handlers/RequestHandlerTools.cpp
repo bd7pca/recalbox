@@ -112,19 +112,20 @@ void RequestHandlerTools::GetLogoResourcePath(Path& path, const String& system)
   // Full localized logo
   String logoString(sLogoPath);
   logoString.Replace("%SYSTEM%", String(system).Append('-').Append(conf.GetSystemLanguage()));
-  if (Path(logoString).Exists()) { path = sLogoPath; return;; }
+  if (Path(logoString).Exists()) { path = logoString; return; }
 
   // Language only localized logo
   logoString.Assign(sLogoPath);
   logoString.Replace("%SYSTEM%", String(system).Append('-').Append(conf.GetSystemLanguage().SubString(0, 2)));
-  if (Path(logoString).Exists()) { path = sLogoPath; return; }
+  if (Path(logoString).Exists()) { path = logoString; return; }
 
   // Regionalized logo
   logoString.Assign(sLogoPath);
   logoString.Replace("%SYSTEM%", String(system).Append('-').Append(conf.GetThemeRegion()));
-  if (Path(logoString).Exists()) { path = sLogoPath; return; }
+  if (Path(logoString).Exists()) { path = logoString; return; }
 
   // Default logo
+  logoString.Assign(sLogoPath);
   path = logoString.Replace("%SYSTEM%", system);
 }
 
