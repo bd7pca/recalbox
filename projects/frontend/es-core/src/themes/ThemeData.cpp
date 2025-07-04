@@ -106,20 +106,6 @@ void ThemeData::loadFile(const String& systemThemeFolder, const Path& path)
   mSystemThemeFolder = systemThemeFolder;
   mThemeName = path.IsDirectory() ? path.Filename() : path.Directory().Filename();
 
-  // Main theme ?
-  if (mSystem == nullptr)
-  {
-    bool needSave = false;
-    CrawlThemeSubSets(path);
-    for(const auto& kv : mSubSets)
-    {
-      const ThemeOption& opt = kv.second;
-      String currentValue = RecalboxConf::Instance().GetThemeOption(mThemeName, opt.Name());
-      if (CheckThemeOption(currentValue, opt.Name())) { RecalboxConf::Instance().SetThemeOption(mThemeName, opt.Name(), currentValue); needSave = true; }
-    }
-    if (needSave) RecalboxConf::Instance().Save();
-  }
-
   // Region is set at the begining of the main theme loading
   String region = RecalboxConf::Instance().GetThemeRegion();
   if      (region == "jp") mRegionCodeInteger = 'J' | ((int)'P' << 8);
@@ -147,17 +133,26 @@ void ThemeData::loadFile(const String& systemThemeFolder, const Path& path)
   parseFeatures(root);
   mIncludePathStack.pop_back();
 
-  // Auto-translate old-default theme options
-  if (ThemeOption* option = GetSubset("colorset");     option != nullptr) { option->SetUserFriendlyName(_("THEME'S COLORSET")); option->SetUserFriendlyHelp(_("Select a colorset from this theme.")); }
-  if (ThemeOption* option = GetSubset("iconset");      option != nullptr) { option->SetUserFriendlyName(_("THEME'S ICONSET")); option->SetUserFriendlyHelp(_("Select an iconset from this theme.")); }
-  if (ThemeOption* option = GetSubset("menu");         option != nullptr) { option->SetUserFriendlyName(_("THEME'S MENU STYLE")); option->SetUserFriendlyHelp(_("Select menu style from this theme.")); }
-  if (ThemeOption* option = GetSubset("systemview");   option != nullptr) { option->SetUserFriendlyName(_("THEME'S SYSTEMVIEW LAYOUT")); option->SetUserFriendlyHelp(_("Select system view layout from this theme.")); }
-  if (ThemeOption* option = GetSubset("gamelistview"); option != nullptr) { option->SetUserFriendlyName(_("THEME'S GAMELISTVIEW LAYOUT")); option->SetUserFriendlyHelp(_("Select gamelist view layout from this theme.")); }
-  if (ThemeOption* option = GetSubset("gameclipview"); option != nullptr) { option->SetUserFriendlyName(_("THEME'S GAMECLIPVIEW LAYOUT")); option->SetUserFriendlyHelp(_("Select gameclip view layout from this theme.")); }
+  // Process options
+  if (mSystem == nullptr)
+  {
+    // Get options
+    CrawlThemeSubSets(path);
 
-  // Finalize options
-  for(const auto& kv : mSubSets)
-    mSubSets.try_get(kv.first)->Finalize();
+    // Finalize options
+    for(const auto& kv : mSubSets)
+      mSubSets.try_get(kv.first)->Finalize();
+
+    // Check user preferences
+    bool needSave = false;
+    for(const auto& kv : mSubSets)
+    {
+      const ThemeOption& opt = kv.second;
+      String currentValue = RecalboxConf::Instance().GetThemeOption(mThemeName, opt.Name());
+      if (CheckThemeOption(currentValue, opt.Name())) { RecalboxConf::Instance().SetThemeOption(mThemeName, opt.Name(), currentValue); needSave = true; }
+    }
+    if (needSave) RecalboxConf::Instance().Save();
+  }
 
   // Validate the theme
   mValid = true;
