@@ -40,7 +40,7 @@ class GameRandomSelector
         DefaultFilter() : mTopFilter(FileData::BuildTopLevelFilter()) {}
         [[nodiscard]] bool ApplyFilter(const FileData& file) override
         {
-          return  file.IsDisplayable(mTopFilter);
+          return file.IsDisplayable(mTopFilter);
         }
     };
 
@@ -63,15 +63,21 @@ class GameRandomSelector
         {
           // Load games
           mGames = system->MasterRoot().GetFilteredItemsRecursively(&filter, false, true);
+          // Randomize list
+          Randomize();
+          { LOG(LogDebug) << "[GameRandomizer] System " << system->FullName() << " loaded " << mGames.Count() << " games."; }
+        }
+
+        void Randomize()
+        {
           // Initialize randomize
           std::uniform_int_distribution<int> randomizer(0, mGames.Count() - 1);
-          // Randomize list
           for(int i = mGames.Count(); --i >= 0;)
           {
             int j = randomizer(sRandomGenerator);
             mGames.Swap(i, j);
           }
-          { LOG(LogDebug) << "[GameRandomizer] System " << system->FullName() << " loaded " << mGames.Count() << " games."; }
+
         }
 
         /*!
@@ -92,11 +98,20 @@ class GameRandomSelector
          */
         FileData* NextGame()
         {
-          if (--mIndex < 0) mIndex = mGames.Count() - 1;
+          if (--mIndex < 0)
+          {
+            Randomize();
+            mIndex = mGames.Count() - 1;
+          }
           FileData* game = mGames[mIndex];
-          { LOG(LogDebug) << "[GameRandomizer] Game selected: " << game->Name() << " (" << game->RomPath().ToString() << ") in " << game->System().FullName(); }
+          //{ LOG(LogDebug) << "[GameRandomizer] Game selected: " << game->Name() << " (" << game->RomPath().ToString() << ") in " << game->System().FullName(); }
           return game;
         }
+
+        //! Get current index
+        [[nodiscard]] int Current() const { return mIndex; }
+        //! Get total
+        [[nodiscard]] int Total() const { return mGames.Count(); }
 
       private:
         //! Map system => gamelist (lazy init)
