@@ -259,12 +259,62 @@ const HashMap<String, ThemeManager::ThemeContextGlobalResolver>& ThemeManager::G
   return sMap;
 }
 
+void ThemeManager::RandomBetween(String& string, const String::List& params)
+{
+  if (params.empty()) { LOG(LogError) << "[ThemeManager] Empty list in random.between: " << string; string.clear(); }
+  else string = params[rand() % params.size()];
+}
+
+void ThemeManager::RandomRange(String& string, const String::List& params)
+{
+  if (params.size() < 2) { LOG(LogError) << "[ThemeManager] Not enough parameters in random.range : " << string; string.clear(); }
+  else if (int min; !params[0].TryAsInt(min)) { LOG(LogError) << "[ThemeManager] Lower value is not an integer in random.range : " << string; string.clear(); }
+  else if (int max; !params[1].TryAsInt(max)) { LOG(LogError) << "[ThemeManager] higher value is not an integer in random.range : " << string; string.clear(); }
+  else if (max <= min) { LOG(LogError) << "[ThemeManager] min value must be lower than the max valuer in random.range : " << string; string.clear(); }
+  else string.Assign((rand() % (max - min + 1)) + min);
+}
+
+const HashMap<String, ThemeManager::ThemeContextGlobalParameterizedResolver>& ThemeManager::GetThemeContextGlobalParameterizedResolverMap()
+{
+  static const HashMap<String, ThemeManager::ThemeContextGlobalParameterizedResolver> sMap
+    {
+      { "random.between", RandomBetween },
+      { "random.range",   RandomRange },
+    };
+  return sMap;
+}
+
+bool ThemeManager::GetDefaultSystemLogo(const SystemData& system, Path& path)
+{
+  // Full Localized logo
+  RecalboxConf& conf = RecalboxConf::Instance();
+  path = Path("/recalbox/system/resources/logos") / (String(system.Name()).Append('-').Append(conf.GetSystemLanguage()).Append(".svg"));
+  bool result = path.Exists();
+  // Language only Localized logo
+  if (!result)
+  {
+    path = Path("/recalbox/system/resources/logos") / (String(system.Name()).Append('-').Append(conf.GetSystemLanguage().SubString(0, 2)).Append(".svg"));
+    // Regionalized logo
+    if (result = path.Exists();!result)
+    {
+      path = Path("/recalbox/system/resources/logos") / (String(system.Name()).Append('-').Append(conf.GetThemeRegion()).Append(".svg"));
+      // Default logo
+      if (result = path.Exists();!result)
+      {
+        path = Path("/recalbox/system/resources/logos") / (String(system.Name()).Append(".svg"));
+        result = path.Exists();
+      }
+    }
+  }
+  return result;
+}
+
 const HashMap<String, ThemeManager::ThemeContextDisplayedSystemResolver>& ThemeManager::GetThemeContextDisplayedSystemResolverMap()
 {
   static const HashMap<String, ThemeManager::ThemeContextDisplayedSystemResolver> sMap
   {
     { "system",                [](String& string, const SystemData& system) { string = system.FullName(); } },
-    { "system.logo",           [](String& string, const SystemData& system) { string = (Path("/recalbox/system/resources/logos") / (system.Name() + ".svg")).ToString(); } },
+    { "system.logo",           [](String& string, const SystemData& system) { Path path; ThemeManager::GetDefaultSystemLogo(system, path); string = path.ToString(); } },
     { "system.name",           [](String& string, const SystemData& system) { string = system.Name(); } },
     { "system.manufacturer",   [](String& string, const SystemData& system) { string = system.Descriptor().Manufacturer(); } },
     { "system.releasedate",    [](String& string, const SystemData& system) { string = system.Descriptor().ReleaseDate(); } },
@@ -282,7 +332,7 @@ const HashMap<String, ThemeManager::ThemeContextGameAndSystemResolver>& ThemeMan
   static const HashMap<String, ThemeManager::ThemeContextGameAndSystemResolver> sMap
   {
     { "game.system",                   [](String& string, const FileData& game) { string = game.System().FullName(); } },
-    { "game.system.logo",              [](String& string, const FileData& game) { string = (Path("/recalbox/system/resources/logos") / (game.System().Name() + ".svg")).ToString(); } },
+    { "game.system.logo",              [](String& string, const FileData& game) { Path path; ThemeManager::GetDefaultSystemLogo(game.System(), path); string = path.ToString(); } },
     { "game.system.name",              [](String& string, const FileData& game) { string = game.System().Name(); } },
     { "game.system.manufacturer",      [](String& string, const FileData& game) { string = game.System().Descriptor().Manufacturer(); } },
     { "game.system.releasedate",       [](String& string, const FileData& game) { string = game.System().Descriptor().ReleaseDate(); } },
@@ -346,6 +396,7 @@ ThemeContexts ThemeManager::AnalyseContextualVariables(const String& source)
     String variable = source.SubString(left + 2, right - (left + 2)).Trim().LowerCase();
     bool hasOffset = GetSystemOffset(variable);
     if (GetThemeContextGlobalResolverMap().contains(variable)) result |= ThemeContexts::Global;
+    else if (HasParameter(variable, true) && GetThemeContextGlobalParameterizedResolverMap().contains(variable)) result |= ThemeContexts::Global;
     else if (GetThemeContextDisplayedSystemResolverMap().contains(variable)) result |= hasOffset ? ThemeContexts::DisplayedSystem : ThemeContexts::DisplayedSystemOffset;
     else if (GetThemeContextGameAndSystemResolverMap().contains(variable)) result |= ThemeContexts::GameAndSystem;
     else result |= ThemeContexts::UserVariable;
@@ -366,8 +417,14 @@ void ThemeManager::ResolveContextualVariables(ThemeContexts contextSensibility, 
     for(;;)
     {
       if (hasFlag(contextSensibility, ThemeContexts::Global))
+      {
+        if (HasParameter(variable, false))
+          if (String::List parameters; ExtractParameters(variable, parameters))
+            if (ThemeContextGlobalParameterizedResolver* global = GetThemeContextGlobalParameterizedResolverMap().try_get(variable); global != nullptr)
+            { (*global)(variable, parameters); replaced = true; break; }
         if (ThemeContextGlobalResolver* global = GetThemeContextGlobalResolverMap().try_get(variable); global != nullptr)
         { (*global)(variable); replaced = true; break; }
+      }
       if (hasFlag(contextSensibility, ThemeContexts::DisplayedSystem))
         if (displayedSystem != nullptr)
           if (ThemeContextDisplayedSystemResolver* system = GetThemeContextDisplayedSystemResolverMap().try_get(variable); system != nullptr)
@@ -428,4 +485,23 @@ bool ThemeManager::GetSystemOffset(String& variable)
       return true;
     }
   return false;
+}
+
+bool ThemeManager::HasParameter(String& variable, bool remove)
+{
+  int pos = variable.Find('(');
+  if (pos < 0 || pos >= variable.Count() - 2 || !variable.EndsWith(')')) return false;
+  if (remove) variable.Delete(pos, variable.Count() - pos);
+  return true;
+}
+
+bool ThemeManager::ExtractParameters(String& variable, String::List& parameters)
+{
+  String rawParams;
+  if (!variable.Extract('(', ')', rawParams, false)) return false;
+  parameters = rawParams.Split(',');
+  for(String& s : parameters) s.Trim();
+  if (int pos = variable.Find('('); pos >= 0)
+    variable.Delete(pos, variable.Count() - pos);
+  return true;
 }

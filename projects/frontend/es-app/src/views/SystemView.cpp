@@ -56,31 +56,6 @@ void SystemView::AlignComponent(CarouselType carouselType, ::Alignment alignment
   }
 }
 
-bool SystemView::GetDefaultSystemLogo(const SystemData& system, Path& path)
-{
-  // Full Localized logo
-  RecalboxConf& conf = RecalboxConf::Instance();
-  path = Path("/recalbox/system/resources/logos") / (String(system.Name()).Append('-').Append(conf.GetSystemLanguage()).Append(".svg"));
-  bool result = path.Exists();
-  // Language only Localized logo
-  if (!result)
-  {
-    path = Path("/recalbox/system/resources/logos") / (String(system.Name()).Append('-').Append(conf.GetSystemLanguage().SubString(0, 2)).Append(".svg"));
-    // Regionalized logo
-    if (result = path.Exists();!result)
-    {
-      path = Path("/recalbox/system/resources/logos") / (String(system.Name()).Append('-').Append(conf.GetThemeRegion()).Append(".svg"));
-      // Default logo
-      if (result = path.Exists();!result)
-      {
-        path = Path("/recalbox/system/resources/logos") / (String(system.Name()).Append(".svg"));
-        result = path.Exists();
-      }
-    }
-  }
-  return result;
-}
-
 void SystemView::AssignSystemLogo(const SystemData& system, const ThemeData& theme, Entry& entry)
 {
   // make logo
@@ -92,7 +67,7 @@ void SystemView::AssignSystemLogo(const SystemData& system, const ThemeData& the
   bool fileExists = hasLogo && logoPath.Exists();
   // Full Localized logo
   Path internalLogoPath;
-  bool internalLogoExists = GetDefaultSystemLogo(system, internalLogoPath);
+  bool internalLogoExists = ThemeManager::GetDefaultSystemLogo(system, internalLogoPath);
 
   if (fileExists && !(isDefault && internalLogoExists))
   {

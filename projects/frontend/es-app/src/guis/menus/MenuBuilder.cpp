@@ -231,6 +231,8 @@ void MenuBuilder::BuildMenuItemsFrom(const MenuDefinition& menuDefinition)
       case ItemDefinition::ForEach::None:
       default: break;
     }
+    // Ignore empty contexts
+    if (item.Iterator() != ItemDefinition::ForEach::None && contextData.Empty()) continue;
 
     // Loop
     do

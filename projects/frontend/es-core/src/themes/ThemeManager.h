@@ -111,6 +111,14 @@ class ThemeManager : public StaticLifeCycleControler<ThemeManager>
      */
     static void ChangeThemeContext(const String& view, ThemeExtras::List& list, SystemData* displayedSystem, FileData* gameDisplayed);
 
+    /*!
+     * @brief Get default system logo from recalbox resources
+     * @param system System for which to retrieve logo
+     * @param path Outout logo path
+     * @return
+     */
+    static bool GetDefaultSystemLogo(const SystemData& system, Path& path);
+
   private:
     //! Global file cache
     ThemeFileCache mCache;
@@ -171,11 +179,14 @@ class ThemeManager : public StaticLifeCycleControler<ThemeManager>
      */
 
     typedef void (*ThemeContextGlobalResolver)(String& string);
+    typedef void (*ThemeContextGlobalParameterizedResolver)(String& string, const String::List& parameters);
     typedef void (*ThemeContextDisplayedSystemResolver)(String& string, const SystemData& system);
     typedef void (*ThemeContextGameAndSystemResolver)(String& string, const FileData& game);
 
     //! Get static map to resolve theme global variables
     static const HashMap<String, ThemeContextGlobalResolver>& GetThemeContextGlobalResolverMap();
+    //! Get static map to resolve theme global parameterized variables
+    static const HashMap<String, ThemeContextGlobalParameterizedResolver>& GetThemeContextGlobalParameterizedResolverMap();
     //! Get static map to resolve theme displayed system variables
     static const HashMap<String, ThemeContextDisplayedSystemResolver>& GetThemeContextDisplayedSystemResolverMap();
     //! Get static map to resolve theme game & system variables
@@ -196,6 +207,38 @@ class ThemeManager : public StaticLifeCycleControler<ThemeManager>
      * @return True if the variable has an offset (even zero), false otherwise
      */
     static bool GetSystemOffset(String& variable);
+
+    /*!
+     * @brief Check iof the variable has parameters between (), and optionally remove parameters and ()
+     * @param variable Variable to check
+     * @param removeParams True to remove parameters so that caller will not have to deal w/ parameters
+     * @return True if the variable is parameterized, false otherwise
+     */
+    static bool HasParameter(String& variable, bool removeParams);
+
+    /*!
+     * @brief Extract parameters from the given variable (and remove then along with ()) and store parameters
+     * in the given list
+     * @param variable Variable from which to extract parameters
+     * @param parameters Array of string in which to store extracted parameters
+     * @return True if parameters have been extracted, false otherwise
+     */
+    static bool ExtractParameters(String& variable, String::List& parameters);
+
+    /*!
+     * @brief Select a random value among those available in params list and put the result in string
+     * @param string Output selected value
+     * @param params Value list
+     */
+    static void RandomBetween(String& string, const String::List& params);
+
+    /*!
+     * @brief Interpret the first value as "min" and the second value as "max" in the given params list,
+     * then select a random value between min & max (inclusive)
+     * @param string Output selected value
+     * @param params Value list
+     */
+    static void RandomRange(String& string, const String::List& params);
 
     /*
      * IThemeContextualVariableResolver
