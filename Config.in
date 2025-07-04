@@ -1,8 +1,15 @@
 menu "Recalbox"
   menu "Audio"
     comment "Audio specific options"
-    menu "alsa-ucm-conf"
+    menu "Audio features"
       source "$BR2_EXTERNAL_RECALBOX_PATH/package/audio/alsa-ucm-conf/Config.in"
+    endmenu
+  endmenu
+  menu "Firmware"
+    comment "Installable linux firmwares"
+    menu "Audio firmwares"
+      source "$BR2_EXTERNAL_RECALBOX_PATH/package/firmware/sound-open-firmware/Config.in"
+      source "$BR2_EXTERNAL_RECALBOX_PATH/package/firmware/valve-hardware-audio-processing/Config.in"
     endmenu
   endmenu
   menu "Hardware"
