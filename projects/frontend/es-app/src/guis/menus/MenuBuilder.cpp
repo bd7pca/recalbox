@@ -190,6 +190,7 @@ bool MenuBuilder::EvaluateIdentifier(const String& identifier)
     { "board.ispi3board"       , [](MenuBuilder* This) { (void)This; return ({ BoardType t = Board::Instance().GetBoardType(); t == BoardType::Pi3 || t == BoardType::Pi3plus; }); } },
     { "board.ispi4board"       , [](MenuBuilder* This) { (void)This; return ({ BoardType t = Board::Instance().GetBoardType(); t == BoardType::Pi4 || t == BoardType::Pi400; }); } },
     { "board.ispi5board"       , [](MenuBuilder* This) { (void)This; return ({ BoardType t = Board::Instance().GetBoardType(); t == BoardType::Pi5 || t == BoardType::Pi500; }); } },
+    { "board.issteamdeck"      , [](MenuBuilder* This) { (void)This; return ({ BoardType t = Board::Instance().GetBoardType(); t == BoardType::SteamDeckLCD || t == BoardType::SteamDeckOLED; }); } },
     { "feature.hasvulkan"      , [](MenuBuilder* This) { (void)This; return Board::Instance().HasVulkanSupport(); } },
     { "board.hasbrightness"    , [](MenuBuilder* This) { (void)This; return Board::Instance().HasBrightnessSupport(); } },
     { "board.handheldboard"    , [](MenuBuilder* This) { (void)This; return Board::IsHandheldSystem(); } },
