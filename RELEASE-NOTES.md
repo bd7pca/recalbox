@@ -4,21 +4,13 @@ This file will be processed and will be distributed with Recalbox Releases.
 The text, located between the first `## Version XXX` and the second one, will appear
 as release notes for end user on a Recalbox upgrade.
 
-## Version 10-Patron-2-Alpha-3.1
+## Version 10-Patron-2-Alpha-3.2
 
 Themes:
-- Correction du comportemenbt du `showIf="..."`
-Fix:
-- Correction du texte tronqué dans la fenêtre d'appairage BT
-- F8 à nouveau fonctionnel pour les editer localement les options émulos ( @pit64 )
-- Reset du scrolling quand le texte change dans les makdown
-- Correction des descriptions de jeux tronquées et sur une seule ligne
-- Correction des logos système manquants dans les vues gamelists
-- Correction de l'option `0 - DEFAULT` non fonctionnelle dans les options gameclip du theme
-- Amélioration du randomizer gameclip:
-  - Supression des videos dupliquées
-  - Ajouts de logs pour pouvoir suivre le "curseur" de selection des jeux.
-- Correction des overlays decentrés  
+- Correction des logos regionalisés
+- Correction d'un crash dans les themes sans options
+- Correction du crash dans le selecteur de jeux aléatoire du gameclip
+- Ajout des variables de thème `${random.between(str1,str2,...)}` et `${random.range(min,max)}`
 
 ## Version 10
 
