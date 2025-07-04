@@ -111,6 +111,14 @@ class ThemeManager : public StaticLifeCycleControler<ThemeManager>
      */
     static void ChangeThemeContext(const String& view, ThemeExtras::List& list, SystemData* displayedSystem, FileData* gameDisplayed);
 
+    /*!
+     * @brief Get default system logo from recalbox resources
+     * @param system System for which to retrieve logo
+     * @param path Outout logo path
+     * @return
+     */
+    static bool GetDefaultSystemLogo(const SystemData& system, Path& path);
+
   private:
     //! Global file cache
     ThemeFileCache mCache;
@@ -216,6 +224,7 @@ class ThemeManager : public StaticLifeCycleControler<ThemeManager>
      * @return True if parameters have been extracted, false otherwise
      */
     static bool ExtractParameters(String& variable, String::List& parameters);
+
 
     /*
      * IThemeContextualVariableResolver

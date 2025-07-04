@@ -145,14 +145,6 @@ class SystemView : public IList<SystemViewData, SystemData*>
     bool mLaunchKodi;
 
     /*!
-     * @brief Get default logo for the given system
-     * @param system System from which to retrieve logo
-     * @param path Output path of the logo
-     * @return True if a default logo has been found
-     */
-    bool GetDefaultSystemLogo(const SystemData& system, [[out]] Path& path);
-
-    /*!
      * @brief Assign a system logo to the given system entry
      * @param system System from which to retrieve logo
      * @param theme Theme to apply
