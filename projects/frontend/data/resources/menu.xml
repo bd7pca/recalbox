@@ -272,8 +272,8 @@
 			<item id="Smooth" caption="SMOOTH GAMES" help="Smooth the game image. This option makes the image smoother, using bilinear filtering." />
 			<item id="IntegerScale" caption="INTEGER SCALE (PIXEL PERFECT)" altCaptionIf="hardware.crt and !hardware.rrgbj;HORIZONTAL INTEGER SCALE" if="!crt and !hardware.rrgbj" help="Integer scaling is scaling by a factor of a whole number, such as 2x, 3x, 4x, etc. This option scales the image up to the greatest integer scale below the set resolution. So for instance, if you set your fullscreen resolution to 1920x1080 and enable integer scaling, it will only scale a 320x240 image up to 1280x960, and leave black borders all around. This is to maintain a 1:1 pixel ratio with the original source image, so that pixels are not unevenly duplicated." />			<item id="ShaderSet" caption="SHADERS SET"  if="!hardware.crt" help="Shaders are like filters for the game rendering. You can select a shader set here, which is a collection of shaders selected for each system. You can also change the shader within the game with HOTKEY + L2 or HOTKEY + R2." />
 			<item id="AdvancedShaders" caption="ADVANCED SHADERS" if="!hardware.crt" help="Shaders are like filters for the game rendering. You can select a raw shader file here. This setting may be overloaded by shaderset if not definied to 'none'." />
-			<item id="HDMode" caption="HD MODE" if="!hardware.crt and (board.ispcboard or board.ispi5board)" help="Improves resolution on compatible 3d emulators. May have an impact on performance. (Dreamcast, Naomi, Atomiswave, Playstation, Saturn)" />
-			<item id="WideScreen" caption="WIDESCREEN (16/9)" if="(!hardware.crt or hardware.rrgbd2) and (board.ispcboard or board.ispi5board or board.ispi4board)" help="Enables 16:9 hacks for compatible emulators. May have an impact on performance. (Dreamcast, Naomi, Atomiswave, Snes, Megadrive)" />
+			<item id="HDMode" caption="HD MODE" if="!hardware.crt and (board.ispcboard or board.ispi5board or board.issteamdeck)" help="Improves resolution on compatible 3d emulators. May have an impact on performance. (Dreamcast, Naomi, Atomiswave, Playstation, Saturn)" />
+			<item id="WideScreen" caption="WIDESCREEN (16/9)" if="(!hardware.crt or hardware.rrgbd2) and (board.ispcboard or board.ispi5board or board.ispi4board or board.issteamdeck)" help="Enables 16:9 hacks for compatible emulators. May have an impact on performance. (Dreamcast, Naomi, Atomiswave, Snes, Megadrive)" />
 			<item id="AutoBlitter" caption="AUTO BLITTER (FBNEO/MAME)" help="Enables automatic blitter and CPU settings for fbneo and mame games. Can enhance emulation precision on game like Cave." />
 			<item id="VulkanDriver" caption="ENABLE VULKAN DRIVER" grayedif="!feature.hasvulkan" help="Enable vulkan driver when available. Enabled by default on RPi4, RPi5, and PC. Set on OFF if Dreamcast, Naomi or Atomiswave stop running." grayedHelp="No vulkan driver is available on your hardware."/>
 			<header caption="RETROACHIEVEMENTS SETTINGS" />
@@ -460,9 +460,9 @@
 			-->
 			<menu id="Resolutions" caption="RESOLUTIONS" if="!hardware.crt" help="Select system, frontend and emulator resolutions.">
 				<item id="ResolutionGlobal" caption="GLOBAL RESOLUTION" help="Global resolution is the resolution used by default when specific resolutions are undefined." />
-				<item id="ResolutionFrontEnd" caption="EMULATIONSTATION RESOLUTION" help="Select the resolution EmulationStation will use." />
+				<item id="ResolutionFrontEnd" if="!(board.ispcboard or board.issteamdeck)" caption="EMULATIONSTATION RESOLUTION" help="Select the resolution EmulationStation will use." />
 				<header caption="SYSTEM SPECIFIC RESOLUTIONS" />
-				<item id="ResolutionEmulators" foreach="systems.visible" caption="FOR {SYSTEM.NAME}" help="Select the resolution used by the emulator '{SYSTEM.NAME}'." />
+				<item id="ResolutionEmulators" if="!(board.ispcboard or board.issteamdeck)" foreach="systems.visible" caption="FOR {SYSTEM.NAME}" help="Select the resolution used by the emulator '{SYSTEM.NAME}'." />
 			</menu>
 			<!--
 				ADVANCED EMULATOR CONFIGURATION
