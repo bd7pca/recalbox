@@ -284,12 +284,38 @@ const HashMap<String, ThemeManager::ThemeContextGlobalParameterizedResolver>& Th
   return sMap;
 }
 
+
+bool ThemeManager::GetDefaultSystemLogo(const SystemData& system, Path& path)
+{
+  // Full Localized logo
+  RecalboxConf& conf = RecalboxConf::Instance();
+  path = Path("/recalbox/system/resources/logos") / (String(system.Name()).Append('-').Append(conf.GetSystemLanguage()).Append(".svg"));
+  bool result = path.Exists();
+  // Language only Localized logo
+  if (!result)
+  {
+    path = Path("/recalbox/system/resources/logos") / (String(system.Name()).Append('-').Append(conf.GetSystemLanguage().SubString(0, 2)).Append(".svg"));
+    // Regionalized logo
+    if (result = path.Exists();!result)
+    {
+      path = Path("/recalbox/system/resources/logos") / (String(system.Name()).Append('-').Append(conf.GetThemeRegion()).Append(".svg"));
+      // Default logo
+      if (result = path.Exists();!result)
+      {
+        path = Path("/recalbox/system/resources/logos") / (String(system.Name()).Append(".svg"));
+        result = path.Exists();
+      }
+    }
+  }
+  return result;
+}
+
 const HashMap<String, ThemeManager::ThemeContextDisplayedSystemResolver>& ThemeManager::GetThemeContextDisplayedSystemResolverMap()
 {
   static const HashMap<String, ThemeManager::ThemeContextDisplayedSystemResolver> sMap
   {
     { "system",                [](String& string, const SystemData& system) { string = system.FullName(); } },
-    { "system.logo",           [](String& string, const SystemData& system) { string = (Path("/recalbox/system/resources/logos") / (system.Name() + ".svg")).ToString(); } },
+    { "system.logo",           [](String& string, const SystemData& system) { Path path; ThemeManager::GetDefaultSystemLogo(system, path); string = path.ToString(); } },
     { "system.name",           [](String& string, const SystemData& system) { string = system.Name(); } },
     { "system.manufacturer",   [](String& string, const SystemData& system) { string = system.Descriptor().Manufacturer(); } },
     { "system.releasedate",    [](String& string, const SystemData& system) { string = system.Descriptor().ReleaseDate(); } },
