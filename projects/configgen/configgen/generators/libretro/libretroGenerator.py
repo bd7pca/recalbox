@@ -14,6 +14,7 @@ from configgen.utils.Rotation import Rotation
 import configgen.generators.libretro.libretroConfigurations as libretroConfigurations
 from configgen.utils.Vulkan import Vulkan
 from configgen.utils.architecture import Architecture
+from configgen.utils.resolutions import ResolutionParser
 
 
 class LibretroGenerator(Generator):
@@ -142,10 +143,16 @@ class LibretroGenerator(Generator):
             enable_config = keyValueSettings("{}/enable_overlays.cfg".format(recalboxFiles.retroarchRoot), True)
             enable_config.setBool("input_overlay_enable", True)
             if not found:
-                enable_config.setString("aspect_ratio_index", '0')
+                resolution = ResolutionParser(system.VideoMode)
+                if resolution.ratio() == 1.6:
+                    enable_config.setString("aspect_ratio_index", '12')
+                else:
+                    enable_config.setString("aspect_ratio_index", '0')
                 enable_config.setString("video_aspect_ratio_auto", 'false')
             if system.VerticalGame:
                 enable_config.setString("aspect_ratio_index", '21')
+                if not found:
+                    enable_config.setString("aspect_ratio_index", '22')
             if system.Core == "tamalibretro":
                 enable_config.setString("aspect_ratio_index", '23')
                 enable_config.setString("custom_viewport_height", '300')
