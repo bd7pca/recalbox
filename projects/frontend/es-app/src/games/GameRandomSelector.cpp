@@ -73,6 +73,8 @@ FileData* GameRandomSelector::NextGame()
   EnsureSystemIsInitialized(system);
   // Get next games
   FileData* game = mGamesMap[system].NextGame();
+
+  { LOG(LogDebug) << "[GameRandomizer] Selected System " << system->FullName() << " (" << mSystemIndex << '/' << mSystemArray.Count() << ") - Game " << game->RomPath() << " (" << mGamesMap[system].Current() << '/' << mGamesMap[system].Total() << ')'; }
   return game;
 }
 

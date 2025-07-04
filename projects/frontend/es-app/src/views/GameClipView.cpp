@@ -33,6 +33,7 @@ void GameClipView::Reset()
     VideoEngine::Instance().StopVideo(true);
 
   mGameRandomSelector.Initialize();
+  mFilter.Purge();
 
   mHistoryPosition = 0;
   mDirection = Direction::Next;

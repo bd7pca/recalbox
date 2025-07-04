@@ -37,12 +37,18 @@ class GameClipView : public Gui
     {
       private:
         FileData::TopLevelFilter mFilter;
+        HashSet<String> mDuplicates;
       public:
         Filter() : mFilter(FileData::BuildTopLevelFilter()) {}
         [[nodiscard]] bool ApplyFilter(const FileData& file) override
         {
-          return  !file.Metadata().VideoAsString().empty() && file.IsDisplayable(mFilter);
+          String video(file.Metadata().VideoAsString());
+          if (video.empty() || !file.IsDisplayable(mFilter)) return false;
+          if (mDuplicates.contains(video)) return false;
+          mDuplicates.insert(video);
+          return true;
         }
+        void Purge() { mDuplicates.clear(); }
     } mFilter;
 
     //! Window
