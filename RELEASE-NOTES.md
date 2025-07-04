@@ -121,6 +121,7 @@ as release notes for end user on a Recalbox upgrade.
 - Remove the keyboard layout option for pi5 as the option is not applied
 - Fix rg353m v2 support
 - Fix demo mode by adding default image when there is no image from scrap to display
+- Set default emulator to libretro-puae for all Amiga systems in RPi5 and PC
 
 ### Bumps
 - Bump retroarch to 1.19.1
