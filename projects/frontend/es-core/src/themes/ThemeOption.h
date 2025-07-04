@@ -6,6 +6,7 @@
 #include <utils/String.h>
 #include <utils/storage/Set.h>
 #include <algorithm>
+#include "utils/locale/LocaleHelper.h"
 
 struct ThemeOption
 {
@@ -40,8 +41,18 @@ struct ThemeOption
     //! Finalize & validate
     ThemeOption& Finalize()
     {
-      if (!mValues.empty() && mRawName == "gameclipview")
-        mValues.insert("0 - DEFAULT");
+      // Special option for gameclips
+
+      if (!mValues.empty() && mRawName == "gameclipview") mValues.insert("0 - DEFAULT");
+
+      // Auto-translate old-default theme options
+      if (mRawName == "colorset"    ) { SetUserFriendlyName(_("THEME'S COLORSET"));            SetUserFriendlyHelp(_("Select a colorset from this theme.")); }
+      if (mRawName == "iconset"     ) { SetUserFriendlyName(_("THEME'S ICONSET"));             SetUserFriendlyHelp(_("Select an iconset from this theme.")); }
+      if (mRawName == "menu"        ) { SetUserFriendlyName(_("THEME'S MENU STYLE"));          SetUserFriendlyHelp(_("Select menu style from this theme.")); }
+      if (mRawName == "systemview"  ) { SetUserFriendlyName(_("THEME'S SYSTEMVIEW LAYOUT"));   SetUserFriendlyHelp(_("Select system view layout from this theme.")); }
+      if (mRawName == "gamelistview") { SetUserFriendlyName(_("THEME'S GAMELISTVIEW LAYOUT")); SetUserFriendlyHelp(_("Select gamelist view layout from this theme.")); }
+      if (mRawName == "gameclipview") { SetUserFriendlyName(_("THEME'S GAMECLIPVIEW LAYOUT")); SetUserFriendlyHelp(_("Select gameclip view layout from this theme.")); }
+
       return *this;
     }
 
@@ -77,7 +88,7 @@ struct ThemeOption
     //! Value list
     HashSet<String> mValues;
 
-    bool TrySortNumerically(String::List& list) const
+    static bool TrySortNumerically(String::List& list)
     {
       HashMap<String, int> nameToNumeric;
       for(const String& item : list)
