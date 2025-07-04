@@ -48,7 +48,7 @@ class GameClipView : public Gui
           mDuplicates.insert(video);
           return true;
         }
-        void Purge() { mDuplicates.clear(); }
+        void TearDown() final { mDuplicates.clear(); }
     } mFilter;
 
     //! Window
