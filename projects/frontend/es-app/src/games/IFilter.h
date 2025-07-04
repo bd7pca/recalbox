@@ -17,4 +17,9 @@ class IFilter
      * @return Return true to validate this entry, false to ignore it
      */
     virtual bool ApplyFilter(const FileData& file) = 0;
+
+    /*!
+     * @brief Called after the filter has been applied to a set of games
+     */
+    virtual void TearDown() { }
 };

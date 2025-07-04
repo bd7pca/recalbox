@@ -410,6 +410,7 @@ int FolderData::getItemsRecursively(FileData::List& to, IFilter* filter, bool in
         }
     }
   }
+  filter->TearDown();
   return gameCount;
 }
 
@@ -471,6 +472,7 @@ int FolderData::countItemsRecursively(IFilter* filter, bool includefolders, bool
           result++;
     }
   }
+  filter->TearDown();
   return result;
 }
 
@@ -582,6 +584,7 @@ bool FolderData::HasVisibleGameWithVideo(TopLevelFilter filter) const
 
 bool FolderData::HasFilteredItemsRecursively(IFilter* filter, bool autolock) const
 {
+  bool result = false;
   if (autolock)
   {
     AutoGuard locker(*this);
@@ -589,11 +592,11 @@ bool FolderData::HasFilteredItemsRecursively(IFilter* filter, bool autolock) con
       if (fd->IsFolder())
       {
         if (CastFolder(fd)->HasFilteredItemsRecursively(filter, autolock))
-          return true;
+        { result = false; break; }
       }
       else if (fd->IsGame())
         if (filter->ApplyFilter(*fd))
-          return true;
+        { result = true; break; }
   }
   else
   {
@@ -602,13 +605,14 @@ bool FolderData::HasFilteredItemsRecursively(IFilter* filter, bool autolock) con
       if (fd->IsFolder())
       {
         if (CastFolder(fd)->HasFilteredItemsRecursively(filter, autolock))
-          return true;
+        { result = true; break; }
       }
       else if (fd->IsGame())
         if (filter->ApplyFilter(*fd))
-          return true;
+        { result = true; break; }
   }
-  return false;
+  filter->TearDown();
+  return result;
 }
 
 int FolderData::getItems(FileData::List& to, Filter includes, Filter excludes, bool includefolders) const
@@ -625,7 +629,7 @@ int FolderData::getItems(FileData::List& to, Filter includes, Filter excludes, b
       folder->Lock();
       while ((folder->ChildrenCount() == 1) && folder->FirstChild()->IsFolder())
       {
-        FolderData* subFolder = CastFolder(folder->FirstChild());;
+        FolderData* subFolder = CastFolder(folder->FirstChild());
         folder->Unlock();
         folder = subFolder;
         folder->Lock();
@@ -1055,11 +1059,11 @@ void FolderData::LookupGamesFromAll(const StringHolderTypes::IndexAndDistance& i
     if (fd->IsFolder()) CastFolder(fd)->LookupGamesFromAll(index, games);
     else switch ((FastSearchContext) index.Context)
     {
-      case FastSearchContext::Path: if (fd->Metadata().IsMatchingFileIndex(index.Index)) games.Add(fd); break;
-      case FastSearchContext::Name: if (fd->Metadata().IsMatchingNameIndex(index.Index)) games.Add(fd); break;
-      case FastSearchContext::Description: if (fd->Metadata().IsMatchingDescriptionIndex(index.Index)) games.Add(fd); break;
-      case FastSearchContext::Developer: if (fd->Metadata().IsMatchingDeveloperIndex(index.Index)) games.Add(fd); break;
-      case FastSearchContext::Publisher: if (fd->Metadata().IsMatchingPublisherIndex(index.Index)) games.Add(fd); break;
+      case FastSearchContext::Path: { if (fd->Metadata().IsMatchingFileIndex(index.Index)) games.Add(fd); break; }
+      case FastSearchContext::Name: { if (fd->Metadata().IsMatchingNameIndex(index.Index)) games.Add(fd); break; }
+      case FastSearchContext::Description: { if (fd->Metadata().IsMatchingDescriptionIndex(index.Index)) games.Add(fd); break; }
+      case FastSearchContext::Developer: { if (fd->Metadata().IsMatchingDeveloperIndex(index.Index)) games.Add(fd); break; }
+      case FastSearchContext::Publisher: { if (fd->Metadata().IsMatchingPublisherIndex(index.Index)) games.Add(fd); break; }
       case FastSearchContext::All:
       case FastSearchContext::Licences :
       default: break;
