@@ -36,7 +36,7 @@ exec 2> >(log_error)
 
 cd "$(dirname "$0")"
 
-for driver_version in $(find /usr/lib/extra/ -name "nvidia-*" -maxdepth 1 | cut -d - -f 2 | sort -n -r); do
+for driver_version in $(find /usr/lib/updates/ -name "nvidia-*" -maxdepth 1 | cut -d - -f 2 | sort -n -r); do
   exit_if_nvidia_installed # exit if already installed or driver installation succeeded
   python main.py --version "$driver_version"
 done
