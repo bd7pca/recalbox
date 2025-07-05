@@ -5,9 +5,9 @@ import platform
 import os
 from collections import Counter
 
-NVIDIA_INSTALL_DEFAULT_PATH = "/usr/lib/extra"
+NVIDIA_INSTALL_DEFAULT_PATH = "/usr/lib/updates"
 XORG_MODULE_DIR = "/usr/lib/xorg/modules"
-KERNEL_MODULE_DIR = "/lib/modules/" + platform.uname().release + "/extra"
+KERNEL_MODULE_DIR = "/lib/modules/" + platform.uname().release + "/updates"
 LIBRARY_DIR = "/usr/lib"
 
 log = logging.getLogger(__name__)
