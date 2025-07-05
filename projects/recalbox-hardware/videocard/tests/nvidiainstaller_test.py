@@ -32,7 +32,7 @@ def test_get_supported_gpus_file():
 
     path = ni.get_supported_gpus_file()
 
-    assert path == "/usr/lib/extra/nvidia-123/supported-gpus.json"
+    assert path == "/usr/lib/updates/nvidia-123/supported-gpus.json"
 
 
 def test_set_search_path():
