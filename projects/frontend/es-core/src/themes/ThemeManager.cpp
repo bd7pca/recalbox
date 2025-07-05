@@ -259,13 +259,13 @@ const HashMap<String, ThemeManager::ThemeContextGlobalResolver>& ThemeManager::G
   return sMap;
 }
 
-static void RandomBetween(String& string, const String::List& params)
+void ThemeManager::RandomBetween(String& string, const String::List& params)
 {
   if (params.empty()) { LOG(LogError) << "[ThemeManager] Empty list in random.between: " << string; string.clear(); }
   else string = params[rand() % params.size()];
 }
 
-static void RandomRange(String& string, const String::List& params)
+void ThemeManager::RandomRange(String& string, const String::List& params)
 {
   if (params.size() < 2) { LOG(LogError) << "[ThemeManager] Not enough parameters in random.range : " << string; string.clear(); }
   else if (int min; !params[0].TryAsInt(min)) { LOG(LogError) << "[ThemeManager] Lower value is not an integer in random.range : " << string; string.clear(); }
@@ -283,7 +283,6 @@ const HashMap<String, ThemeManager::ThemeContextGlobalParameterizedResolver>& Th
     };
   return sMap;
 }
-
 
 bool ThemeManager::GetDefaultSystemLogo(const SystemData& system, Path& path)
 {
@@ -333,7 +332,7 @@ const HashMap<String, ThemeManager::ThemeContextGameAndSystemResolver>& ThemeMan
   static const HashMap<String, ThemeManager::ThemeContextGameAndSystemResolver> sMap
   {
     { "game.system",                   [](String& string, const FileData& game) { string = game.System().FullName(); } },
-    { "game.system.logo",              [](String& string, const FileData& game) { string = (Path("/recalbox/system/resources/logos") / (game.System().Name() + ".svg")).ToString(); } },
+    { "game.system.logo",              [](String& string, const FileData& game) { Path path; ThemeManager::GetDefaultSystemLogo(game.System(), path); string = path.ToString(); } },
     { "game.system.name",              [](String& string, const FileData& game) { string = game.System().Name(); } },
     { "game.system.manufacturer",      [](String& string, const FileData& game) { string = game.System().Descriptor().Manufacturer(); } },
     { "game.system.releasedate",       [](String& string, const FileData& game) { string = game.System().Descriptor().ReleaseDate(); } },

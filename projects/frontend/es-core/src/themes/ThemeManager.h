@@ -225,6 +225,20 @@ class ThemeManager : public StaticLifeCycleControler<ThemeManager>
      */
     static bool ExtractParameters(String& variable, String::List& parameters);
 
+    /*!
+     * @brief Select a random value among those available in params list and put the result in string
+     * @param string Output selected value
+     * @param params Value list
+     */
+    static void RandomBetween(String& string, const String::List& params);
+
+    /*!
+     * @brief Interpret the first value as "min" and the second value as "max" in the given params list,
+     * then select a random value between min & max (inclusive)
+     * @param string Output selected value
+     * @param params Value list
+     */
+    static void RandomRange(String& string, const String::List& params);
 
     /*
      * IThemeContextualVariableResolver
