@@ -249,12 +249,19 @@ const HashMap<String, ThemeManager::ThemeContextGlobalResolver>& ThemeManager::G
 {
   static const HashMap<String, ThemeManager::ThemeContextGlobalResolver> sMap
   {
-    { "recalbox.version",  [](String& string) { string = PROGRAM_VERSION_STRING; } },
-    { "recalbox.built",    [](String& string) { string = PROGRAM_BUILT_STRING; } },
-    { "settings.language", [](String& string) { string = RecalboxConf::Instance().GetSystemLanguage(); if (int p = string.Find('_'); p > 0) string.Delete(p, string.Count() - p); } },
-    { "settings.locale",   [](String& string) { string = RecalboxConf::Instance().GetSystemLanguage(); } },
-    { "settings.timezone", [](String& string) { string = RecalboxConf::Instance().GetSystemTimezone(); } },
-    { "hardware.board",    [](String& string) { string = Board::GetBoardName(); } },
+    { "recalbox.version",   [](String& string, IGlobalVariableResolver& /*resolver*/) { string = PROGRAM_VERSION_STRING; } },
+    { "recalbox.built",     [](String& string, IGlobalVariableResolver& /*resolver*/) { string = PROGRAM_BUILT_STRING; } },
+    { "settings.language",  [](String& string, IGlobalVariableResolver& /*resolver*/) { string = RecalboxConf::Instance().GetSystemLanguage(); if (int p = string.Find('_'); p > 0) string.Delete(p, string.Count() - p); } },
+    { "settings.locale",    [](String& string, IGlobalVariableResolver& /*resolver*/) { string = RecalboxConf::Instance().GetSystemLanguage(); } },
+    { "settings.timezone",  [](String& string, IGlobalVariableResolver& /*resolver*/) { string = RecalboxConf::Instance().GetSystemTimezone(); } },
+    { "hardware.board",     [](String& string, IGlobalVariableResolver& /*resolver*/) { string = Board::GetBoardName(); } },
+    { "hardware.crt",       [](String& string, IGlobalVariableResolver& resolver) { string = resolver.HasCrt() ? "yes" : "no"; } },
+    { "hardware.jamma",     [](String& string, IGlobalVariableResolver& resolver) { string = resolver.HasJamma() ? "yes" : "no"; } },
+    { "display.tate",       [](String& string, IGlobalVariableResolver& resolver) { string = resolver.IsTate() ? "yes" : "no"; } },
+    { "display.tateleft",   [](String& string, IGlobalVariableResolver& resolver) { string = resolver.IsTateLeft() ? "yes" : "no"; } },
+    { "display.tateright",  [](String& string, IGlobalVariableResolver& resolver) { string = resolver.IsTateRight() ? "yes" : "no"; } },
+    { "display.overscan",   [](String& string, IGlobalVariableResolver& resolver) { string = resolver.HasCrt() && !resolver.HasJamma() ? "yes" : "no"; } },
+    { "display.resolution", [](String& string, IGlobalVariableResolver& resolver) { int height = Renderer::Instance().RealDisplayHeightAsInt(); string = height > 920 ? "fhd" : height > 576 ? "hd" : height > 288 ? "vga" : "qvga"; } },
   };
   return sMap;
 }
@@ -423,7 +430,7 @@ void ThemeManager::ResolveContextualVariables(ThemeContexts contextSensibility, 
             if (ThemeContextGlobalParameterizedResolver* global = GetThemeContextGlobalParameterizedResolverMap().try_get(variable); global != nullptr)
             { (*global)(variable, parameters); replaced = true; break; }
         if (ThemeContextGlobalResolver* global = GetThemeContextGlobalResolverMap().try_get(variable); global != nullptr)
-        { (*global)(variable); replaced = true; break; }
+        { (*global)(variable, mGlobalResolver); replaced = true; break; }
       }
       if (hasFlag(contextSensibility, ThemeContexts::DisplayedSystem))
         if (displayedSystem != nullptr)
