@@ -4,13 +4,14 @@ This file will be processed and will be distributed with Recalbox Releases.
 The text, located between the first `## Version XXX` and the second one, will appear
 as release notes for end user on a Recalbox upgrade.
 
-## Version 10-Patron-2-Alpha-3.2
+## Version 10-Patron-2-Alpha-3.3
 
-Themes:
-- Correction des logos regionalisés
-- Correction d'un crash dans les themes sans options
-- Correction du crash dans le selecteur de jeux aléatoire du gameclip
-- Ajout des variables de thème `${random.between(str1,str2,...)}` et `${random.range(min,max)}`
+Themmes:
+- Ajout des dernières variables globales au nouveau format
+- Correction du logo système dans `${game.system.logo}` (il était non régionalisé)
+Fix:
+- Correction des logos systèmes dans le WebManager
+- Correction des chemins d'installation des drivers nVidia: Tous ceux qui ont des GPU nVidia, à vos tests ! 
 
 ## Version 10
 
