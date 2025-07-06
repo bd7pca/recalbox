@@ -21,7 +21,9 @@ bool CheckGLErrors(const char* function)
       case GL_INVALID_ENUM: { LOG(LogError) << "[GLError] " << "An unacceptable value is specified for an enumerated argument. The offending command is ignored and has no other side effect than to set the error flag." << '\n' << function; } result = true; break;
       case GL_INVALID_VALUE: { LOG(LogError) << "[GLError] " << "A numeric argument is out of range. The offending command is ignored and has no other side effect than to set the error flag." << '\n' << function; } result = true; break;
       case GL_INVALID_OPERATION: { LOG(LogError) << "[GLError] " << "The specified operation is not allowed in the current state. The offending command is ignored and has no other side effect than to set the error flag." << '\n' << function; } result = true; break;
+      #ifdef GL_INVALID_FRAMEBUFFER_OPERATION
       case GL_INVALID_FRAMEBUFFER_OPERATION: { LOG(LogError) << "[GLError] " << "The framebuffer object is not complete. The offending command is ignored and has no other side effect than to set the error flag." << '\n' << function; } result = true; break;
+      #endif
       case GL_OUT_OF_MEMORY: { LOG(LogError) << "[GLError] " << "There is not enough memory left to execute the command. The state of the GL is undefined, except for the state of the error flags, after this error is recorded." << '\n' << function; } result = true; break;
       case GL_STACK_UNDERFLOW: { LOG(LogError) << "[GLError] " << "An attempt has been made to perform an operation that would cause an internal stack to underflow." << '\n' << function; } result = true; break;
       case GL_STACK_OVERFLOW: { LOG(LogError) << "[GLError] " << "An attempt has been made to perform an operation that would cause an internal stack to overflow." << '\n' << function; } result = true; break;

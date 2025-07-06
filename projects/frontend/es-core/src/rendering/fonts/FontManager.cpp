@@ -119,7 +119,7 @@ NewFont& FontManager::FromFile(const Path& fontFile, float size, bool sizeInPixe
   heightInPixel = Math::round(heightInPixel);
   NewFont* newFont = fontFile.IsEmpty() ? new NewFont(*this, heightInPixel) : new NewFont(*this, fontFile, heightInPixel);
   mFontCollection[fontIdentifier] = newFont;
-  LOG(LogDebug) << "[Font] Created font " << fontFile.ToString() << ':' << heightInPixel;
+  LOG(LogDebug) << "[Font] Created font " << (fontFile.IsEmpty() ? "default"  : fontFile.ToString()) << ':' << heightInPixel;
   return *newFont;
 }
 

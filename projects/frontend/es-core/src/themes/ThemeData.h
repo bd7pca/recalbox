@@ -228,13 +228,19 @@ class ThemeData
     //! Theme is loaded and valid?
     bool mValid;
 
+    void Clear(const Path& root)
+    {
+      mIncludePathStack.clear();
+      mIncludePathStack.push_back(root);
+      mViews.clear();
+      mSubSets.clear();
+    }
+
     static constexpr const char* sRandomMethod = "$random(";
 
     unsigned int getHexColor(const char* str);
 
     void parseFeatures(const pugi::xml_node& themeRoot);
-
-    void parseOptions(const pugi::xml_node& themeRoot, bool mainTheme);
 
     void parseVariables(const pugi::xml_node& themeRoot);
 
@@ -301,6 +307,12 @@ class ThemeData
     void CrawlThemeSubSets(const Path& root);
 
     /*!
+     * @brief Crawl new node subset
+     * @param themeRoot root node
+     */
+    void CrawlOptions(const pugi::xml_node& themeRoot);
+
+    /*!
      * @brief Crawl includes, looking for subsets
      * @param root Root node
      */
@@ -326,7 +338,7 @@ class ThemeData
      * @param name Original name - May be trimmed from localized info when returning
      * @return Language code, language + region code, or 0 if no information is available
      */
-    static int ExtractLocalizedCode(String& name);
+    int ExtractLocalizedCode(String& name) const;
 
     /*!
      * @brief Extract compatibility flags or set default hdmi flag
@@ -347,7 +359,7 @@ class ThemeData
 
     bool IsMatchingLocaleOrRegionOrNeutral([[in, out]] String& name) const;
 
-    bool IsPropertyMatchingLocaleOrRegionOrNeutral(ThemeElement& element, [[in, out]] String& name, [[out]] ThemePropertyName*& property) const;
+    bool IsPropertyMatchingLocaleOrRegionOrNeutral(ThemeElement& element, [[in, out]] String& name, [[out]] ThemePropertyName*& property, [[out]] bool& matchLocalization) const;
 };
 
 DEFINE_BITFLAG_ENUM(ThemeData::Compatibility, int)

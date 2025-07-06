@@ -65,7 +65,6 @@ void SystemView::AssignSystemLogo(const SystemData& system, const ThemeData& the
   // Theme logo
   bool isDefault = hasLogo && ( logoPath.FilenameWithoutExtension().LowerCase() == "default" || logoPath.ToString().ToLowerCase().Contains("/default/") );
   bool fileExists = hasLogo && logoPath.Exists();
-  // Full Localized logo
   Path internalLogoPath;
   bool internalLogoExists = ThemeManager::GetDefaultSystemLogo(system, internalLogoPath);
 
@@ -74,7 +73,7 @@ void SystemView::AssignSystemLogo(const SystemData& system, const ThemeData& the
     ImageComponent* logo = new ImageComponent(mWindow, false, false);
     logo->setResize(mCarousel.logoSize * mCarousel.logoScale);
     logo->setKeepRatio(true);
-    logo->DoApplyThemeElement(theme, "system", "logo", ThemePropertyCategory::Path);
+    logo->DoApplyThemeElement(theme, "system", "logo", ThemePropertyCategory::Path | ThemePropertyCategory::Color);
     entry.data.logo = std::shared_ptr<ImageComponent>(logo);
     if (!logo->hasImage() || isDefault)
     {
@@ -91,6 +90,7 @@ void SystemView::AssignSystemLogo(const SystemData& system, const ThemeData& the
     logo->setResize(mCarousel.logoSize * mCarousel.logoScale);
     logo->setKeepRatio(true);
     logo->setImage(internalLogoPath, false);
+    logo->DoApplyThemeElement(theme, "system", "logo", ThemePropertyCategory::Color);
     entry.data.logo = std::shared_ptr<ImageComponent>(logo);
   }
   else

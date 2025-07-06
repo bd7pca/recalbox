@@ -334,6 +334,7 @@ bool VideoEngine::InitializeDecoder()
   // Initialize audio callback
   if (mContext.AudioCodec != nullptr)
   {
+    #ifndef OPTION_RECALBOX_NO_AUDIO
     SDL_AudioSpec Wanted;
     SDL_AudioSpec ActuallyGot;
     Wanted.channels = mContext.AudioCodecContext->channels;
@@ -344,7 +345,6 @@ bool VideoEngine::InitializeDecoder()
     Wanted.userdata = this;
     Wanted.callback = AudioCallback;
 
-    #ifndef OPTION_RECALBOX_NO_AUDIO
     SDL_OpenAudio(&Wanted, &ActuallyGot);
     SDL_PauseAudio(0);
     #endif

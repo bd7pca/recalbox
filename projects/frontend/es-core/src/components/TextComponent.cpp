@@ -68,8 +68,10 @@ void TextComponent::onSizeChanged()
 void TextComponent::setFont(NewFont* font)
 {
   if (mFont != font)
+  {
     mFont = font;
-  onTextChanged();
+    onTextChanged();
+  }
 }
 
 void TextComponent::setColor(unsigned int color)
@@ -84,10 +86,12 @@ void TextComponent::setColor(unsigned int color)
 //  Set the color of the background box
 void TextComponent::setBackgroundColor(unsigned int color)
 {
-  mBgColor = color;
-  mBgColorOpacity = mBgColor & 0x000000FF;
+  if (mBgColor != color)
+  {
+    mBgColor = color;
+    mBgColorOpacity = mBgColor & 0x000000FF;
+  }
 }
-
 
 //  Scale the opacity
 void TextComponent::setOpacity(unsigned char opacity)
@@ -119,8 +123,11 @@ void TextComponent::setText(const String& text)
 
 void TextComponent::setUppercase(bool uppercase)
 {
-  mUppercase = uppercase;
-  onTextChanged();
+  if (uppercase != mUppercase)
+  {
+    mUppercase = uppercase;
+    onTextChanged();
+  }
 }
 
 void TextComponent::Render(const Transform4x4f& parentTrans)
@@ -188,12 +195,18 @@ void TextComponent::OnApplyThemeElement(const ThemeElement& element, ThemeProper
 
   if (hasFlag(properties, ThemePropertyCategory::Text | ThemePropertyCategory::Path))
   {
-    if      (element.HasProperty(ThemePropertyName::Text)) setText(element.AsString(ThemePropertyName::Text));
-    else if (element.HasProperty(ThemePropertyName::Path)) setText(Files::LoadFile(element.AsPath(ThemePropertyName::Path)));
+    if      (element.HasProperty(ThemePropertyName::Path))
+    {
+      String text = Files::LoadFile(element.AsPath(ThemePropertyName::Path));
+      if (text.empty() && element.HasProperty(ThemePropertyName::Text)) text = element.AsString(ThemePropertyName::Text);
+      setText(text);
+    }
+    else if (element.HasProperty(ThemePropertyName::Text)) setText(element.AsString(ThemePropertyName::Text));
     else                                                   setText(String::Empty);
+
     setMultiline(element.HasProperty(ThemePropertyName::Multiline) ? element.AsBool(ThemePropertyName::Multiline) : mIsMultiline);
     setUppercase(element.HasProperty(ThemePropertyName::ForceUppercase) ? element.AsBool(ThemePropertyName::ForceUppercase) : mUppercase);
-    mAlignment = element.HasProperty(ThemePropertyName::Alignment) ? element.AsAlignment(ThemePropertyName::Alignment): mAlignment;
+    mAlignment = element.HasProperty(ThemePropertyName::Alignment) ? element.AsAlignment(ThemePropertyName::Alignment) : mAlignment;
   }
 
   if (hasFlag(properties, ThemePropertyCategory::Font))

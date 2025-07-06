@@ -67,21 +67,30 @@ TextScrollComponent::TextScrollComponent(WindowManager&window, const String& tex
 
 void TextScrollComponent::setFont(NewFont* font)
 {
-  mFont = font;
-  onTextChanged();
+  if (font != mFont)
+  {
+    mFont = font;
+    onTextChanged();
+  }
 }
 
 void TextScrollComponent::setColor(unsigned int color)
 {
-  mColor = color;
-  mColorOpacity = mColor & 0x000000FF;
+  if (mColor != color)
+  {
+    mColor = color;
+    mColorOpacity = mColor & 0x000000FF;
+  }
 }
 
 //  Set the color of the background box
 void TextScrollComponent::setBackgroundColor(unsigned int color)
 {
-  mBgColor = color;
-  mBgColorOpacity = mBgColor & 0x000000FF;
+  if (mBgColor != color)
+  {
+    mBgColor = color;
+    mBgColorOpacity = mBgColor & 0x000000FF;
+  }
 }
 
 //  Scale the opacity
@@ -111,8 +120,11 @@ void TextScrollComponent::setText(const String& text)
 
 void TextScrollComponent::setUppercase(bool uppercase)
 {
-  mUppercase = uppercase;
-  onTextChanged();
+  if (uppercase != mUppercase)
+  {
+    mUppercase = uppercase;
+    onTextChanged();
+  }
 }
 
 void TextScrollComponent::Update(int deltaTime)
@@ -230,9 +242,15 @@ void TextScrollComponent::OnApplyThemeElement(const ThemeElement& element, Theme
 
   if (hasFlag(properties, ThemePropertyCategory::Text | ThemePropertyCategory::Path))
   {
-    if      (element.HasProperty(ThemePropertyName::Text)) setText(element.AsString(ThemePropertyName::Text));
-    else if (element.HasProperty(ThemePropertyName::Path)) setText(Files::LoadFile(element.AsPath(ThemePropertyName::Path)));
+    if      (element.HasProperty(ThemePropertyName::Path))
+    {
+      String text = Files::LoadFile(element.AsPath(ThemePropertyName::Path));
+      if (text.empty() && element.HasProperty(ThemePropertyName::Text)) text = element.AsString(ThemePropertyName::Text);
+      setText(text);
+    }
+    else if (element.HasProperty(ThemePropertyName::Text)) setText(element.AsString(ThemePropertyName::Text));
     else                                                   setText(String::Empty);
+
     mAlignment = element.HasProperty(ThemePropertyName::Alignment) ? element.AsAlignment(ThemePropertyName::Alignment) : mAlignment;
     setUppercase(element.HasProperty(ThemePropertyName::ForceUppercase) ? element.AsBool(ThemePropertyName::ForceUppercase) : mUppercase);
   }

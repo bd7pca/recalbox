@@ -175,12 +175,12 @@ void GameClipContainer::initComponents()
   mImage.setThemeDisabled(false);
 
   mGameName.setFont(&FontManager::Instance().FromDefault(FONT_SIZE_MEDIUM, false));
-  mGameName.setPosition(mSize.x() * 0.97f, mSize.y() * 0.91f);
-  mGameName.setOrigin(1, 1);
-  mGameName.setSize(mSize.x() * 0.6f, mSize.y() * 0.03f);
+  mGameName.setOrigin(0, 1);
+  mGameName.setPosition(mSize.x() * 0.03f, mSize.y());
+  mGameName.setSize(mSize.x() * 0.94f, mSize.y() * 0.13f);
   mGameName.setZIndex(50);
   mGameName.setDefaultZIndex(50);
-  mGameName.setHorizontalAlignment(::HorizontalAlignment::Right);
+  mGameName.setAlignment(::Alignment::TopRight);
   mGameName.setColor(0xFFFFFFFF);
   mGameName.setThemeDisabled(false);
 
@@ -193,27 +193,24 @@ void GameClipContainer::initComponents()
   mFavoriteIcon.setDefaultZIndex(50);
   mFavoriteIcon.setThemeDisabled(false);
 
-  float systemPosY = mGameName.getPosition().y() + mGameName.getSize().y() + verticalPadding;
-  mSystemName.setPosition(mSize.x() * 0.97f, systemPosY);
-  mSystemName.setOrigin(1, 1);
-  mSystemName.setSize(mSize.x() * 0.7f, mSize.y() * 0.03f);
+  mSystemName.setOrigin(0, 1);
+  mSystemName.setPosition(mSize.x() * 0.03f, mSize.y());
+  mSystemName.setSize(mSize.x() * 0.94f, mSize.y() * 0.13f);
   mSystemName.setZIndex(50);
   mSystemName.setDefaultZIndex(50);
-  mSystemName.setHorizontalAlignment(::HorizontalAlignment::Right);
+  mSystemName.setAlignment(::Alignment::CenterRight);
   mSystemName.setFont(&FontManager::Instance().FromDefault(FONT_SIZE_SMALL, false));
   mSystemName.setColor(0xFFFFFFFF);
   mSystemName.setThemeDisabled(false);
 
-  float releasePosY = mSystemName.getPosition().y() + mSystemName.getSize().y() + verticalPadding;
-  mReleaseDate.setPosition(mSize.x() * 0.97f, releasePosY);
-  mReleaseDate.setSize(mSize.x() * 0.7f, mSize.y() * 0.03f);
+  mReleaseDate.setOrigin(0, 1);
+  mReleaseDate.setPosition(mSize.x() * 0.03f, mSize.y());
+  mReleaseDate.setSize(mSize.x() * 0.94f, mSize.y() * 0.13f);
   mReleaseDate.setZIndex(50);
   mReleaseDate.setDefaultZIndex(50);
-  mReleaseDate.setOrigin(1, 1);
-  mReleaseDate.setHorizontalAlignment(::HorizontalAlignment::Right);
+  mReleaseDate.setAlignment(::Alignment::BottomRight);
   mReleaseDate.setFont(&FontManager::Instance().FromDefault(FONT_SIZE_SMALL, false));
   mReleaseDate.setColor(0xFFFFFFFF);
-  mReleaseDate.setDisplayMode(DateTimeComponent::Display::Year);
   mReleaseDate.setThemeDisabled(false);
 }
 
@@ -432,7 +429,7 @@ void GameClipContainer::setGameInfo(FileData* game)
   mSystemName.setValue(mGame->System().FullName());
   mGameName.setValue(mGame->Metadata().Name());
   mRating.setValue(mGame->Metadata().RatingAsString());
-  mReleaseDate.setValue(mGame->Metadata().ReleaseDateAsString());
+  mReleaseDate.setValue(mGame->Metadata().ReleaseDate().ToStringFormat("%YYYY"));
   mDeveloper.setValue(mGame->Metadata().Developer());
   mPublisher.setValue(mGame->Metadata().Publisher());
   mGenre.setValue(mGame->Metadata().Genre());

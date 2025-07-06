@@ -178,7 +178,7 @@ class ThemeManager : public StaticLifeCycleControler<ThemeManager>
      * Variable replacement
      */
 
-    typedef void (*ThemeContextGlobalResolver)(String& string);
+    typedef void (*ThemeContextGlobalResolver)(String& string, IGlobalVariableResolver& resolver);
     typedef void (*ThemeContextGlobalParameterizedResolver)(String& string, const String::List& parameters);
     typedef void (*ThemeContextDisplayedSystemResolver)(String& string, const SystemData& system);
     typedef void (*ThemeContextGameAndSystemResolver)(String& string, const FileData& game);

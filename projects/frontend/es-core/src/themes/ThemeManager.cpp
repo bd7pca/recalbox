@@ -9,6 +9,8 @@
 #include "guis/GuiMsgBox.h"
 #include "emulators/EmulatorManager.h"
 #include <systems/SystemData.h>
+#include "EmulationStation.h"
+#include "systems/SystemManager.h"
 
 ThemeManager::ThemeManager(IGlobalVariableResolver& globalResolver)
   : StaticLifeCycleControler<ThemeManager>("theme-manager")
@@ -17,6 +19,7 @@ ThemeManager::ThemeManager(IGlobalVariableResolver& globalResolver)
   , mWaiter(nullptr)
   , mGlobalResolver(globalResolver)
 {
+  srandom(SDL_GetTicks());
   ThemeSupport::InitializeStatics();
 }
 
@@ -242,19 +245,24 @@ bool ThemeManager::AnalyseAndSwitch(WindowManager& window, const Path& themePath
   return false;
 }
 
-#include "EmulationStation.h"
-#include "systems/SystemManager.h"
-
 const HashMap<String, ThemeManager::ThemeContextGlobalResolver>& ThemeManager::GetThemeContextGlobalResolverMap()
 {
   static const HashMap<String, ThemeManager::ThemeContextGlobalResolver> sMap
   {
-    { "recalbox.version",  [](String& string) { string = PROGRAM_VERSION_STRING; } },
-    { "recalbox.built",    [](String& string) { string = PROGRAM_BUILT_STRING; } },
-    { "settings.language", [](String& string) { string = RecalboxConf::Instance().GetSystemLanguage(); if (int p = string.Find('_'); p > 0) string.Delete(p, string.Count() - p); } },
-    { "settings.locale",   [](String& string) { string = RecalboxConf::Instance().GetSystemLanguage(); } },
-    { "settings.timezone", [](String& string) { string = RecalboxConf::Instance().GetSystemTimezone(); } },
-    { "hardware.board",    [](String& string) { string = Board::GetBoardName(); } },
+    { "recalbox.version",   [](String& string, IGlobalVariableResolver& /*resolver*/) { string = PROGRAM_VERSION_STRING; } },
+    { "recalbox.built",     [](String& string, IGlobalVariableResolver& /*resolver*/) { string = PROGRAM_BUILT_STRING; } },
+    { "settings.language",  [](String& string, IGlobalVariableResolver& /*resolver*/) { string = RecalboxConf::Instance().GetSystemLanguage(); if (int p = string.Find('_'); p > 0) string.Delete(p, string.Count() - p); } },
+    { "settings.locale",    [](String& string, IGlobalVariableResolver& /*resolver*/) { string = RecalboxConf::Instance().GetSystemLanguage(); } },
+    { "settings.region",    [](String& string, IGlobalVariableResolver& /*resolver*/) { string = RecalboxConf::Instance().GetThemeRegion(); } },
+    { "settings.timezone",  [](String& string, IGlobalVariableResolver& /*resolver*/) { string = RecalboxConf::Instance().GetSystemTimezone(); } },
+    { "hardware.board",     [](String& string, IGlobalVariableResolver& /*resolver*/) { string = Board::GetBoardName(); } },
+    { "hardware.crt",       [](String& string, IGlobalVariableResolver& resolver) { string = resolver.HasCrt() ? "yes" : "no"; } },
+    { "hardware.jamma",     [](String& string, IGlobalVariableResolver& resolver) { string = resolver.HasJamma() ? "yes" : "no"; } },
+    { "display.tate",       [](String& string, IGlobalVariableResolver& resolver) { string = resolver.IsTate() ? "yes" : "no"; } },
+    { "display.tateleft",   [](String& string, IGlobalVariableResolver& resolver) { string = resolver.IsTateLeft() ? "yes" : "no"; } },
+    { "display.tateright",  [](String& string, IGlobalVariableResolver& resolver) { string = resolver.IsTateRight() ? "yes" : "no"; } },
+    { "display.overscan",   [](String& string, IGlobalVariableResolver& resolver) { string = resolver.HasCrt() && !resolver.HasJamma() ? "yes" : "no"; } },
+    { "display.resolution", [](String& string, IGlobalVariableResolver& /*resolver*/) { int height = Renderer::Instance().RealDisplayHeightAsInt(); string = height > 920 ? "fhd" : height > 576 ? "hd" : height > 288 ? "vga" : "qvga"; } },
   };
   return sMap;
 }
@@ -262,7 +270,7 @@ const HashMap<String, ThemeManager::ThemeContextGlobalResolver>& ThemeManager::G
 void ThemeManager::RandomBetween(String& string, const String::List& params)
 {
   if (params.empty()) { LOG(LogError) << "[ThemeManager] Empty list in random.between: " << string; string.clear(); }
-  else string = params[rand() % params.size()];
+  else string = params[random() % params.size()];
 }
 
 void ThemeManager::RandomRange(String& string, const String::List& params)
@@ -271,7 +279,7 @@ void ThemeManager::RandomRange(String& string, const String::List& params)
   else if (int min; !params[0].TryAsInt(min)) { LOG(LogError) << "[ThemeManager] Lower value is not an integer in random.range : " << string; string.clear(); }
   else if (int max; !params[1].TryAsInt(max)) { LOG(LogError) << "[ThemeManager] higher value is not an integer in random.range : " << string; string.clear(); }
   else if (max <= min) { LOG(LogError) << "[ThemeManager] min value must be lower than the max valuer in random.range : " << string; string.clear(); }
-  else string.Assign((rand() % (max - min + 1)) + min);
+  else string.Assign((int)(random() % (max - min + 1)) + min);
 }
 
 const HashMap<String, ThemeManager::ThemeContextGlobalParameterizedResolver>& ThemeManager::GetThemeContextGlobalParameterizedResolverMap()
@@ -423,7 +431,7 @@ void ThemeManager::ResolveContextualVariables(ThemeContexts contextSensibility, 
             if (ThemeContextGlobalParameterizedResolver* global = GetThemeContextGlobalParameterizedResolverMap().try_get(variable); global != nullptr)
             { (*global)(variable, parameters); replaced = true; break; }
         if (ThemeContextGlobalResolver* global = GetThemeContextGlobalResolverMap().try_get(variable); global != nullptr)
-        { (*global)(variable); replaced = true; break; }
+        { (*global)(variable, mGlobalResolver); replaced = true; break; }
       }
       if (hasFlag(contextSensibility, ThemeContexts::DisplayedSystem))
         if (displayedSystem != nullptr)

@@ -50,7 +50,7 @@ GuiArcadeVirtualKeyboard::GuiArcadeVirtualKeyboard(WindowManager& window, const 
 
   // Compute editor bounds
   double ray = Renderer::Instance().DisplayWidthAsFloat();
-  ray = ((ray / 2.0) - (float)GetFontSize(sWheelFontRatio)) - (ray / 20.0f);
+  ray = ((ray / 2.0) - GetFontSize(sWheelFontRatio)) - (ray / 20.0f);
   float centerX = Renderer::Instance().DisplayWidthAsFloat() / 2.0f;
   float centerY = Renderer::Instance().DisplayHeightAsFloat() / 2.0f;
 
@@ -177,6 +177,7 @@ bool GuiArcadeVirtualKeyboard::ProcessInput(const InputCompactEvent& event)
       case SDLK_RETURN2: if (released) ValidateEditor(); break;
       case SDLK_LEFT: ChangeCursor(true, false, !released); break;
       case SDLK_RIGHT: ChangeCursor(false, false, !released); break;
+      default: break;
     }
   }
   else
@@ -336,7 +337,7 @@ void GuiArcadeVirtualKeyboard::RenderEditedString()
   float offsetX = mInnerEditor.x - mOffsetInPixel;
   float offsetY = mInnerEditor.y + baseline;
 
-  int cursorLight = (int)(DateTime() - mCursorBlinkReference).TotalMilliseconds() % 400 - 200;
+  int cursorLight = ((int)(DateTime() - mCursorBlinkReference).TotalMilliseconds() % 400) - 200;
   if (cursorLight < 0) cursorLight = -cursorLight;
   unsigned int cursorColor = (cursorLight << 24) | (cursorLight << 16) | (cursorLight << 8) | 0xFF;
 
@@ -354,7 +355,7 @@ void GuiArcadeVirtualKeyboard::RenderEditedString()
     if (i == mCursor)
       Renderer::DrawRectangle(offsetX, mInnerEditor.y, width, mInnerEditor.h, cursorColor);
 
-    mTextFont->DrawCharBaseline(unicode, offsetX, offsetY, sEditableTextColor);
+    mTextFont->DrawCharBaseline(unicode, (int)offsetX, (int)offsetY, sEditableTextColor);
     offsetX += width;
   }
   if (mCursor >= (int)mText.size())
@@ -410,12 +411,12 @@ void GuiArcadeVirtualKeyboard::AdjustCursor(int cursorextend)
 {
   // Get cursor size - Use space char as template for cursor at end of string
   unsigned int unicode = (mCursor < (int)mText.size()) ? mText[mCursor] : 32;
-  float cursorWidth = mTextFont->CharWidth(unicode);
+  float cursorWidth = (float)mTextFont->CharWidth(unicode);
 
   // Get current cursor position
   float cursorLeft = 0;
   for(int i = 0; i < mCursor; i++)
-    cursorLeft += mTextFont->CharWidth(mText[i]);
+    cursorLeft += (float)mTextFont->CharWidth(mText[i]);
   float cursorRight = cursorLeft + cursorWidth;
 
   // Add extension
@@ -440,12 +441,12 @@ void GuiArcadeVirtualKeyboard::RenderSelector()
   } vertices[6];
 
   double yray = Renderer::Instance().DisplayHeightAsFloat();
-  yray = ((yray - (float)GetFontSize(sWheelFontRatio)) / 2.0f) - (yray / 60.0);
+  yray = ((yray - GetFontSize(sWheelFontRatio)) / 2.0f) - (yray / 60.0);
   yray = ((Renderer::Instance().DisplayHeightAsFloat() / 2.0) - yray);
 
   float x1 = (float)((Renderer::Instance().DisplayWidthAsFloat() / 2.0) - (yray * 1.5f));
   float y1 = -(float)yray * 0.5f;
-  float x2 = x1 + (float)yray * 3.0f;
+  float x2 = x1 + ((float)yray * 3.0f);
   float y2 = (float)yray * 2.5f;
 
   vertices[0].pos.Set(x1, y1);
@@ -522,8 +523,8 @@ void GuiArcadeVirtualKeyboard::RenderWheelChar(const Wheel& wheel, double center
   while(angle < 0.0) angle += (2.0 * Pi);
 
   // Real coordinates relative to wheel center
-  float x = (float)(cos(angle - (Pi / 2.0)) * xray + centerx);
-  float y = (float)(sin(angle - (Pi / 2.0)) * yray + centery);
+  int x = (int)((cos(angle - (Pi / 2.0)) * xray) + centerx);
+  int y = (int)((sin(angle - (Pi / 2.0)) * yray) + centery);
 
   // Get the ratio of the "selected char" and adjust size and color
   double rawRatio = 0.0;
@@ -579,9 +580,9 @@ void GuiArcadeVirtualKeyboard::RenderWheel(const Wheel& wheel, double raymultipl
       double raymc = ((i & 1) != 0) ? raymultiplier : 1.0 /raymultiplier;
       // Compute the wheel size
       double xray = Renderer::Instance().DisplayWidthAsFloat();
-      xray = (((xray - (float)GetFontSize(sWheelFontRatio)) / 2.0f) - (xray / 60.0)) * raymc;
+      xray = (((xray - GetFontSize(sWheelFontRatio)) / 2.0f) - (xray / 60.0)) * raymc;
       double yray = Renderer::Instance().DisplayHeightAsFloat();
-      yray = (((yray - (float)GetFontSize(sWheelFontRatio)) / 2.0f) - (yray / 60.0)) * raymc;
+      yray = (((yray - GetFontSize(sWheelFontRatio)) / 2.0f) - (yray / 60.0)) * raymc;
 
       RenderWheelChar(wheel, centerX, centerY, i, xray, yray, raymc, morphAngle);
     }
@@ -589,9 +590,9 @@ void GuiArcadeVirtualKeyboard::RenderWheel(const Wheel& wheel, double raymultipl
   double raymc = ((selectedChar & 1) != 0) ? raymultiplier : 1.0 /raymultiplier;
   // Compute the wheel size
   double xray = Renderer::Instance().DisplayWidthAsFloat();
-  xray = (((xray - (float)GetFontSize(sWheelFontRatio)) / 2.0f) - (xray / 60.0)) * raymc;
+  xray = (((xray - GetFontSize(sWheelFontRatio)) / 2.0f) - (xray / 60.0)) * raymc;
   double yray = Renderer::Instance().DisplayHeightAsFloat();
-  yray = (((yray - (float)GetFontSize(sWheelFontRatio)) / 2.0f) - (yray / 60.0)) * raymc;
+  yray = (((yray - GetFontSize(sWheelFontRatio)) / 2.0f) - (yray / 60.0)) * raymc;
 
   RenderWheelChar(wheel, centerX, centerY, selectedChar, xray, yray, raymc, morphAngle);
 }
@@ -601,7 +602,7 @@ void GuiArcadeVirtualKeyboard::RenderTextBox()
   Renderer::DrawRectangle(mOuterEditor.x, mOuterEditor.y, mOuterEditor.w, mOuterEditor.h, 0x00000080);
 
   // Render title
-  mTitleFont->DrawText(mTitle, mInnerEditor.x, mOuterEditor.y - mTitleFont->Height() * 1.2f, sTitleTextColor, ::Alignment::TopLeft);
+  mTitleFont->DrawText(mTitle, (int)mInnerEditor.x, (int)mOuterEditor.y - (int)(mTitleFont->Height() * 1.2f), sTitleTextColor, ::Alignment::TopLeft);
 
   // Clip text display
   Renderer::Instance().Clip(::Rectangle(mInnerEditor.x, mInnerEditor.y, mInnerEditor.w, mInnerEditor.h));

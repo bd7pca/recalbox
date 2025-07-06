@@ -244,8 +244,13 @@ void MarkdownText::OnApplyThemeElement(const ThemeElement& element, ThemePropert
 
   if (hasFlag(properties, ThemePropertyCategory::Text | ThemePropertyCategory::Path))
   {
-    if      (element.HasProperty(ThemePropertyName::Text)) SetText(element.AsString(ThemePropertyName::Text));
-    else if (element.HasProperty(ThemePropertyName::Path)) SetText(Files::LoadFile(element.AsPath(ThemePropertyName::Path)));
+    if      (element.HasProperty(ThemePropertyName::Path))
+    {
+      String text = Files::LoadFile(element.AsPath(ThemePropertyName::Path));
+      if (text.empty() && element.HasProperty(ThemePropertyName::Text)) text = element.AsString(ThemePropertyName::Text);
+      SetText(text);
+    }
+    else if (element.HasProperty(ThemePropertyName::Text)) SetText(element.AsString(ThemePropertyName::Text));
     else                                                   SetText(String::Empty);
     if (element.HasProperty(ThemePropertyName::Alignment)) mAlignment = element.AsAlignment(ThemePropertyName::Alignment);
     else mAlignment = Alignment::TopLeft;
