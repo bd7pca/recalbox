@@ -9,6 +9,8 @@
 #include "guis/GuiMsgBox.h"
 #include "emulators/EmulatorManager.h"
 #include <systems/SystemData.h>
+#include "EmulationStation.h"
+#include "systems/SystemManager.h"
 
 ThemeManager::ThemeManager(IGlobalVariableResolver& globalResolver)
   : StaticLifeCycleControler<ThemeManager>("theme-manager")
@@ -242,9 +244,6 @@ bool ThemeManager::AnalyseAndSwitch(WindowManager& window, const Path& themePath
   return false;
 }
 
-#include "EmulationStation.h"
-#include "systems/SystemManager.h"
-
 const HashMap<String, ThemeManager::ThemeContextGlobalResolver>& ThemeManager::GetThemeContextGlobalResolverMap()
 {
   static const HashMap<String, ThemeManager::ThemeContextGlobalResolver> sMap
@@ -253,6 +252,7 @@ const HashMap<String, ThemeManager::ThemeContextGlobalResolver>& ThemeManager::G
     { "recalbox.built",     [](String& string, IGlobalVariableResolver& /*resolver*/) { string = PROGRAM_BUILT_STRING; } },
     { "settings.language",  [](String& string, IGlobalVariableResolver& /*resolver*/) { string = RecalboxConf::Instance().GetSystemLanguage(); if (int p = string.Find('_'); p > 0) string.Delete(p, string.Count() - p); } },
     { "settings.locale",    [](String& string, IGlobalVariableResolver& /*resolver*/) { string = RecalboxConf::Instance().GetSystemLanguage(); } },
+    { "settings.region",    [](String& string, IGlobalVariableResolver& /*resolver*/) { string = RecalboxConf::Instance().GetThemeRegion(); } },
     { "settings.timezone",  [](String& string, IGlobalVariableResolver& /*resolver*/) { string = RecalboxConf::Instance().GetSystemTimezone(); } },
     { "hardware.board",     [](String& string, IGlobalVariableResolver& /*resolver*/) { string = Board::GetBoardName(); } },
     { "hardware.crt",       [](String& string, IGlobalVariableResolver& resolver) { string = resolver.HasCrt() ? "yes" : "no"; } },
@@ -261,7 +261,7 @@ const HashMap<String, ThemeManager::ThemeContextGlobalResolver>& ThemeManager::G
     { "display.tateleft",   [](String& string, IGlobalVariableResolver& resolver) { string = resolver.IsTateLeft() ? "yes" : "no"; } },
     { "display.tateright",  [](String& string, IGlobalVariableResolver& resolver) { string = resolver.IsTateRight() ? "yes" : "no"; } },
     { "display.overscan",   [](String& string, IGlobalVariableResolver& resolver) { string = resolver.HasCrt() && !resolver.HasJamma() ? "yes" : "no"; } },
-    { "display.resolution", [](String& string, IGlobalVariableResolver& resolver) { int height = Renderer::Instance().RealDisplayHeightAsInt(); string = height > 920 ? "fhd" : height > 576 ? "hd" : height > 288 ? "vga" : "qvga"; } },
+    { "display.resolution", [](String& string, IGlobalVariableResolver& /*resolver*/) { int height = Renderer::Instance().RealDisplayHeightAsInt(); string = height > 920 ? "fhd" : height > 576 ? "hd" : height > 288 ? "vga" : "qvga"; } },
   };
   return sMap;
 }

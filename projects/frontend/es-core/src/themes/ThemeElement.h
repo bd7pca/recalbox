@@ -115,7 +115,7 @@ class ThemeElement
             case Type::Vector:
             case Type::Float: return (bool)mFloat;
             case Type::Bool: return mBool;
-            case Type::Unresolved: { String s(mString); variables.Resolve(s, mContext); bool result = 0; return mString.TryAsBool(result) ? result : false; }
+            case Type::Unresolved: { String s(mString); variables.Resolve(s, mContext); bool result = false; return mString.TryAsBool(result) ? result : false; }
           }
           return false;
         }

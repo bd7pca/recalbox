@@ -370,6 +370,8 @@ bool ThemeData::IsMatchingRegionOldTag(const pugi::xml_node& node) const
 void ThemeData::parseElement(const pugi::xml_node& root, const ThemePropertyNameBits& typeList, ThemeElement& element)
 {
   String elementNode = mVariables.Resolve(root.attribute("name").as_string());
+  //if (mSystem != nullptr && mSystem->Name() == "megadrive" && elementNode == "consolegame")
+  //  printf("\n");
   if (!Condition(root)) return;
   // process node attributes
   for (pugi::xml_attribute& attribute : root.attributes())
@@ -378,7 +380,8 @@ void ThemeData::parseElement(const pugi::xml_node& root, const ThemePropertyName
     if (mNoProcessAttributes.contains(name)) continue;
     // Localized?
     ThemePropertyName* property = nullptr;
-    if (!IsPropertyMatchingLocaleOrRegionOrNeutral(element, name, property)) continue;
+    bool localized = false;
+    if (!IsPropertyMatchingLocaleOrRegionOrNeutral(element, name, property, localized)) continue;
     // Check object property
     if (property == nullptr || !typeList.IsSet(*property))
     {
@@ -387,6 +390,7 @@ void ThemeData::parseElement(const pugi::xml_node& root, const ThemePropertyName
     }
     // Process
     parseProperty(elementNode, *property, mVariables.Resolve(attribute.as_string()).Trim(), element);
+    if (localized && element.HasProperty(*property)) element.SetLocalized(*property); // Match!
   }
   // Process sub nodes
   for (pugi::xml_node node = root.first_child(); node != nullptr; node = node.next_sibling())
@@ -394,7 +398,8 @@ void ThemeData::parseElement(const pugi::xml_node& root, const ThemePropertyName
     String name = node.name();
     // Localized?
     ThemePropertyName* property = nullptr;
-    if (!IsPropertyMatchingLocaleOrRegionOrNeutral(element, name, property)) continue;
+    bool localized = false;
+    if (!IsPropertyMatchingLocaleOrRegionOrNeutral(element, name, property, localized)) continue;
     // Check object property
     if (property == nullptr || !typeList.IsSet(*property))
     {
@@ -405,7 +410,10 @@ void ThemeData::parseElement(const pugi::xml_node& root, const ThemePropertyName
     String value = mVariables.Resolve(node.attribute("value") != nullptr ? node.attribute("value").as_string() : node.text().as_string());
     // Process
     if (Condition(node))
+    {
       parseProperty(elementNode, *property, value.Trim(), element);
+      if (localized && element.HasProperty(*property)) element.SetLocalized(*property); // Match!
+    }
   }
 }
 
@@ -418,7 +426,7 @@ bool ThemeData::IsMatchingLocaleOrRegionOrNeutral(String& name) const
   return locale == mLangageCodeInteger || locale == mLanguageCountryCodeInteger || locale == mRegionCodeInteger;
 }
 
-bool ThemeData::IsPropertyMatchingLocaleOrRegionOrNeutral(ThemeElement& element, String& name, ThemePropertyName*& property) const
+bool ThemeData::IsPropertyMatchingLocaleOrRegionOrNeutral(ThemeElement& element, String& name, ThemePropertyName*& property, [[out]] bool& matchLocalization) const
 {
   int locale = ExtractLocalizedCode(name);
   if (locale == 0) // No locale/region
@@ -429,7 +437,7 @@ bool ThemeData::IsPropertyMatchingLocaleOrRegionOrNeutral(ThemeElement& element,
   // Property is localized/regionalized
   if (locale != mLangageCodeInteger && locale != mLanguageCountryCodeInteger && locale != mRegionCodeInteger) return false;
   property = ThemeSupport::PropertyName().try_get(name);
-  if (property != nullptr) element.SetLocalized(*property); // Match!
+  matchLocalization = true;
   return true;
 }
 
@@ -731,7 +739,7 @@ void ThemeData::PickRandomPath(String& value, String& randomPath)
   value.Replace(sRandomMethod + args + ')', randomPath);
 }
 
-int ThemeData::ExtractLocalizedCode(String& name)
+int ThemeData::ExtractLocalizedCode(String& name) const
 {
   if (int pos = name.Find('.'); pos > 0 && pos < (int)name.size() - 2)
   {

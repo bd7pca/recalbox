@@ -326,7 +326,7 @@ class ThemeData
      * @param name Original name - May be trimmed from localized info when returning
      * @return Language code, language + region code, or 0 if no information is available
      */
-    static int ExtractLocalizedCode(String& name);
+    int ExtractLocalizedCode(String& name) const;
 
     /*!
      * @brief Extract compatibility flags or set default hdmi flag
@@ -347,7 +347,7 @@ class ThemeData
 
     bool IsMatchingLocaleOrRegionOrNeutral([[in, out]] String& name) const;
 
-    bool IsPropertyMatchingLocaleOrRegionOrNeutral(ThemeElement& element, [[in, out]] String& name, [[out]] ThemePropertyName*& property) const;
+    bool IsPropertyMatchingLocaleOrRegionOrNeutral(ThemeElement& element, [[in, out]] String& name, [[out]] ThemePropertyName*& property, [[out]] bool& matchLocalization) const;
 };
 
 DEFINE_BITFLAG_ENUM(ThemeData::Compatibility, int)
