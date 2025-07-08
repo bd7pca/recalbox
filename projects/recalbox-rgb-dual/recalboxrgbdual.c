@@ -636,20 +636,26 @@ static int dpidac_get_modes(struct drm_connector *connector) {
         default_res = 240;
     }
     // 31khz modes
-    if ((config.gpioIn31kHz.gpio_state == 0 || isRGBJAMMA()) && (
+    if(isRGBJAMMA()){
+      if(config.screentype == KHzTriFreq
+        || config.screentype == KHzMulti1531
+        || config.screentype == KHz31){
+        printk(KERN_INFO "[RECALBOXRGBDUAL]: 31kHz modes will be available\n");
+        dpidac_apply_module_mode(connector, p640x480, config.screentype == KHz31 || default_res != 240);
+        dpidac_apply_module_mode(connector, p1920x480, false);
+        modecount += 2;
+      }
+    } else if (config.gpioIn31kHz.gpio_state == 0 && (
         config.screentype == Auto
         || config.screentype == KHzTriFreq
         || config.screentype == KHzMulti1531
         || config.screentype == KHz31)) {
+      // if gpio is low, we add modes even if mode = auto
       printk(KERN_INFO "[RECALBOXRGBDUAL]: 31kHz modes will be available\n");
       dpidac_apply_module_mode(connector, p640x480, config.screentype == KHz31 || default_res != 240);
       dpidac_apply_module_mode(connector, p1920x480, false);
-      modecount += 2;
-      if(!isRGBJAMMA()){
-        printk(KERN_INFO "[RECALBOXRGBDUAL]: 31kHz 240p@120Hz mode will be available\n");
-        dpidac_apply_module_mode(connector, p1920x240at120, false);
-        modecount += 1;
-      }
+      dpidac_apply_module_mode(connector, p1920x240at120, false);
+      modecount += 3;
     }
 
     // 24kHz modes
