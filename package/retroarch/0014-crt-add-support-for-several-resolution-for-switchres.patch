@@ -1,7 +1,7 @@
-From 837d64f38cef7b1ea59cba1ba217b866a7391213 Mon Sep 17 00:00:00 2001
+From 055acfb9d3bf27beb7955051e523e523c9d78ec6 Mon Sep 17 00:00:00 2001
 From: digitalLumberjack <digitallumberjack@gmail.com>
 Date: Sat, 22 Jun 2024 22:21:44 +0200
-Subject: [PATCH 14/16] crt: add support for several resolution for switchres
+Subject: [PATCH 14/19] crt: add support for several resolution for switchres
 
 ---
  gfx/video_crt_switch.c | 18 +++++++++++++++---
@@ -42,5 +42,5 @@ index 0797e4cd05..30b2a21519 100644
              break;
           default:
 -- 
-2.45.2
+2.48.1
 

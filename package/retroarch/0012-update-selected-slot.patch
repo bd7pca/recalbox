@@ -1,7 +1,7 @@
-From b3d56a9372f1ed7b1fb8da4a95619eaa04fe9868 Mon Sep 17 00:00:00 2001
+From 80c6056312ab3327c8adf34c68d23f4f70e1e820 Mon Sep 17 00:00:00 2001
 From: gugueU <gugue_u@hotmail.com>
 Date: Wed, 7 Jun 2023 17:07:29 +0200
-Subject: [PATCH 12/16] update selected slot
+Subject: [PATCH 12/19] update selected slot
 
 ---
  command.c   | 7 +++++--
@@ -69,5 +69,5 @@ index fb36f758c9..5a7914b03b 100644
     return true;
  }
 -- 
-2.45.2
+2.48.1
 

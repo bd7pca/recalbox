@@ -1,7 +1,7 @@
-From 9c4a356d48c6ebb695309bdcc485df1a2aa84c56 Mon Sep 17 00:00:00 2001
+From 9a85cf0381aa21232e0a08495dfd4dab376accd9 Mon Sep 17 00:00:00 2001
 From: Bkg2k <bkg2k9@gmail.com>
 Date: Wed, 23 Feb 2022 10:09:09 +0100
-Subject: [PATCH 10/16] use core refresh rate for kms mode selection
+Subject: [PATCH 10/19] use core refresh rate for kms mode selection
 
 ---
  gfx/drivers_context/drm_ctx.c | 1 +
@@ -47,5 +47,5 @@ index 6f94e5a134..ade323f64b 100644
     if (flags & DRIVER_VIDEO_MASK)
     {
 -- 
-2.45.2
+2.48.1
 
