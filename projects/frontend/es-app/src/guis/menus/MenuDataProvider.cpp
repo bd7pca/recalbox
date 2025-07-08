@@ -297,10 +297,10 @@ SelectorEntry<RecalboxConf::UpdateType>::List MenuDataProvider::GetUpdateTypeEnt
   list.push_back({ "stable", RecalboxConf::UpdateType::Stable });
   list.push_back({ "patron", RecalboxConf::UpdateType::Patron });
   list.push_back({ "patron-alpha", RecalboxConf::UpdateType::PatronAlpha });
-  #if defined(BETA) || defined(DEBUG)
-  list.push_back({ "alpha" , RecalboxConf::UpdateType::Alpha });
-  list.push_back({ "rrgbd2" , RecalboxConf::UpdateType::RRGBD2 });
-  #endif
+  if (RecalboxConf::Instance().GetUpdateType() == RecalboxConf::UpdateType::Alpha)
+    list.push_back({ "alpha" , RecalboxConf::UpdateType::Alpha });
+  if (RecalboxConf::Instance().GetUpdateType() == RecalboxConf::UpdateType::RRGBD2)
+    list.push_back({ "rrgbd2" , RecalboxConf::UpdateType::RRGBD2 });
 
   return list;
 }
