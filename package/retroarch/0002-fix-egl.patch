@@ -1,7 +1,7 @@
-From e501544784b3bb130f0d0af059c3555640403e49 Mon Sep 17 00:00:00 2001
+From 2de7810ca6864688363c677e5d88ad6067d3b39b Mon Sep 17 00:00:00 2001
 From: Bkg2k <bkg2k9@gmail.com>
 Date: Wed, 23 Feb 2022 09:04:05 +0100
-Subject: [PATCH 02/16] fix egl
+Subject: [PATCH 02/19] fix egl
 
 ---
  Makefile.common | 2 +-
@@ -21,5 +21,5 @@ index c9ed198348..aafadafe48 100644
  endif
  
 -- 
-2.45.2
+2.48.1
 

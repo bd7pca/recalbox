@@ -1,7 +1,7 @@
-From ce0a7b26170f53c0ed33d03557fb505cf27d5ca9 Mon Sep 17 00:00:00 2001
+From 32b2f2dfe2a0bc75781242468e09479cc478e68f Mon Sep 17 00:00:00 2001
 From: Bkg2k <bkg2k9@gmail.com>
 Date: Wed, 23 Feb 2022 09:31:32 +0100
-Subject: [PATCH 03/16] add command line hash option
+Subject: [PATCH 03/19] add command line hash option
 
 ---
  retroarch.c          |  9 ++++++++-
@@ -139,5 +139,5 @@ index 6fb9f22f4c..19bb8726bd 100644
           }
        }
 -- 
-2.45.2
+2.48.1
 

@@ -1,7 +1,7 @@
-From 90cf44341c8e12ab5aa667d43cee1c59803710d4 Mon Sep 17 00:00:00 2001
+From 32b4e86aabfb7bdf5914a70c3b685b034db33146 Mon Sep 17 00:00:00 2001
 From: digitalLumberjack <digitallumberjack@gmail.com>
 Date: Mon, 8 May 2023 21:22:41 +0200
-Subject: [PATCH 11/16] activate overlay auto rotation when video rotate
+Subject: [PATCH 11/19] activate overlay auto rotation when video rotate
 
 ---
  input/input_driver.c  | 18 ++++++++++++------
@@ -115,5 +115,5 @@ index 55313076f0..fb36f758c9 100644
                    input_st->overlay_ptr);
  
 -- 
-2.45.2
+2.48.1
 
