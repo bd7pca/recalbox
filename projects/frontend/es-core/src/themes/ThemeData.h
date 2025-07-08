@@ -228,13 +228,19 @@ class ThemeData
     //! Theme is loaded and valid?
     bool mValid;
 
+    void Clear(const Path& root)
+    {
+      mIncludePathStack.clear();
+      mIncludePathStack.push_back(root);
+      mViews.clear();
+      mSubSets.clear();
+    }
+
     static constexpr const char* sRandomMethod = "$random(";
 
     unsigned int getHexColor(const char* str);
 
     void parseFeatures(const pugi::xml_node& themeRoot);
-
-    void parseOptions(const pugi::xml_node& themeRoot, bool mainTheme);
 
     void parseVariables(const pugi::xml_node& themeRoot);
 
@@ -299,6 +305,12 @@ class ThemeData
      * @param root Root theme file
      */
     void CrawlThemeSubSets(const Path& root);
+
+    /*!
+     * @brief Crawl new node subset
+     * @param themeRoot root node
+     */
+    void CrawlOptions(const pugi::xml_node& themeRoot);
 
     /*!
      * @brief Crawl includes, looking for subsets

@@ -92,8 +92,6 @@ bool ThemeData::CheckThemeOption(String& selected, const String& subset) const
 
 void ThemeData::loadFile(const String& systemThemeFolder, const Path& path)
 {
-  mIncludePathStack.push_back(path);
-
   if(!path.Exists())
   {
     { LOGT(LogError) << "[Theme] " << FileList() << "File does not exist!"; }
@@ -101,8 +99,6 @@ void ThemeData::loadFile(const String& systemThemeFolder, const Path& path)
   }
 
   mVersion = 0;
-  mViews.clear();
-
   mSystemThemeFolder = systemThemeFolder;
   mThemeName = path.IsDirectory() ? path.Filename() : path.Directory().Filename();
 
@@ -128,12 +124,9 @@ void ThemeData::loadFile(const String& systemThemeFolder, const Path& path)
   if(mVersion < MINIMUM_THEME_FORMAT_VERSION)
     { LOGT(LogError) << "[Theme] " << FileList() << "Theme uses format version " + String(mVersion, 2) + ". Minimum supported version is " + String(MINIMUM_THEME_FORMAT_VERSION) + '.'; }
 
-  parseIncludes(root, mSystem == nullptr);
-  parseViews(root);
-  parseFeatures(root);
-  mIncludePathStack.pop_back();
+  Clear(path);
 
-  // Process options
+  // Extract options
   if (mSystem == nullptr)
   {
     // Get options
@@ -154,32 +147,37 @@ void ThemeData::loadFile(const String& systemThemeFolder, const Path& path)
     if (needSave) RecalboxConf::Instance().Save();
   }
 
+  parseIncludes(root, mSystem == nullptr);
+  parseViews(root);
+  parseFeatures(root);
+  mIncludePathStack.pop_back();
+
+
   // Validate the theme
   mValid = true;
 }
 
-void ThemeData::parseOptions(const pugi::xml_node& root, bool mainTheme)
+void ThemeData::CrawlOptions(const pugi::xml_node& root)
 {
-  if (mainTheme)
-    for (pugi::xml_node node = root.child("subset"); node != nullptr; node = node.next_sibling("subset"))
-      if (Condition(node))
-      {
-        String subSet = mVariables.Resolve(node.attribute("subset").as_string());
-        ThemeOption* option = mSubSets.try_get(subSet);
-        if (option == nullptr) { mSubSets.insert(subSet, ThemeOption(subSet)); option = mSubSets.try_get(subSet); }
-        if (option != nullptr)
-          for (pugi::xml_attribute& attribute : root.attributes())
+  for (pugi::xml_node node = root.child("subset"); node != nullptr; node = node.next_sibling("subset"))
+    if (Condition(node))
+    {
+      String subSet = mVariables.Resolve(node.attribute("subset").as_string());
+      ThemeOption* option = mSubSets.try_get(subSet);
+      if (option == nullptr) { mSubSets.insert(subSet, ThemeOption(subSet)); option = mSubSets.try_get(subSet); }
+      if (option != nullptr)
+        for (pugi::xml_attribute& attribute : root.attributes())
+        {
+          String name = attribute.name();
+          if (mNoProcessAttributes.contains(name)) continue;
+          int locale = ExtractLocalizedCode(name);
+          if ((locale == 0 || locale == mLangageCodeInteger || locale == mLanguageCountryCodeInteger || locale == mRegionCodeInteger))
           {
-            String name = attribute.name();
-            if (mNoProcessAttributes.contains(name)) continue;
-            int locale = ExtractLocalizedCode(name);
-            if ((locale == 0 || locale == mLangageCodeInteger || locale == mLanguageCountryCodeInteger || locale == mRegionCodeInteger))
-            {
-              if (name == "title") option->SetUserFriendlyName(mVariables.Resolve(attribute.as_string()));
-              if (name == "help")  option->SetUserFriendlyHelp(mVariables.Resolve(attribute.as_string()));
-            }
+            if (name == "title") option->SetUserFriendlyName(mVariables.Resolve(attribute.as_string()));
+            if (name == "help")  option->SetUserFriendlyHelp(mVariables.Resolve(attribute.as_string()));
           }
-      }
+        }
+    }
 }
 
 void ThemeData::parseVariables(const pugi::xml_node& root)
@@ -205,7 +203,6 @@ void ThemeData::parseVariables(const pugi::xml_node& root)
 void ThemeData::parseIncludes(const pugi::xml_node& root, bool mainTheme)
 {
   parseVariables(root);
-  parseOptions(root, mainTheme);
 
   for (pugi::xml_node node = root.child("include"); node != nullptr; node = node.next_sibling("include"))
     if (Condition(node))
@@ -616,18 +613,28 @@ void ThemeData::CrawlThemeSubSets(const Path& themeRootPath)
     doc.load_string(mCache.File(themeRootPath).data());
     pugi::xml_node root = doc.child("theme");
     CrawlIncludes(root);
-    //CrawlRegions(doc);
     mIncludePathStack.pop_back();
   }
 }
 
 void ThemeData::CrawlIncludes(const pugi::xml_node& root)
 {
+  CrawlOptions(root);
+
   for (pugi::xml_node node = root.child("include"); node != nullptr; node = node.next_sibling("include"))
     if (Condition(node))
     {
       String subSetName = mVariables.Resolve(node.attribute("subset").as_string());
-      String subSetValue = mVariables.Resolve(node.attribute("name").as_string());
+      String subSetValue;
+      for (pugi::xml_attribute& attribute : node.attributes())
+      {
+        String name = attribute.name();
+        int locale = ExtractLocalizedCode(name);
+        if (name == "name")
+          if (locale == mLangageCodeInteger || locale == mLanguageCountryCodeInteger || locale == mRegionCodeInteger)
+            subSetValue = mVariables.Resolve(attribute.as_string());
+      }
+      if (subSetValue.empty()) subSetValue = mVariables.Resolve(node.attribute("name").as_string());
       if (!subSetName.empty() && !subSetValue.empty())
       {
         if (ThemeOption* option = mSubSets.try_get(subSetName); option != nullptr)
@@ -641,10 +648,9 @@ void ThemeData::CrawlIncludes(const pugi::xml_node& root)
       Path path = relPath.ToAbsolute(mIncludePathStack.back().Directory());
       mIncludePathStack.push_back(path);
       pugi::xml_document includeDoc;
-      /*pugi::xml_parse_result result =*/ includeDoc.load_string(mCache.File(path).data());
+      includeDoc.load_string(mCache.File(path).data());
       pugi::xml_node newRoot = includeDoc.child("theme");
       CrawlIncludes(newRoot);
-      //CrawlRegions(includeDoc);
       mIncludePathStack.pop_back();
     }
 }
