@@ -9,6 +9,7 @@ NVIDIA_INSTALL_DEFAULT_PATH = "/usr/lib/updates"
 XORG_MODULE_DIR = "/usr/lib/xorg/modules"
 KERNEL_MODULE_DIR = "/lib/modules/" + platform.uname().release + "/updates"
 LIBRARY_DIR = "/usr/lib"
+VULKAN_DIR = "/usr/share/vulkan"
 
 log = logging.getLogger(__name__)
 
@@ -118,6 +119,14 @@ class NvidiaInstaller:
                 (
                     "/usr/bin/nvidia-xconfig." + self.driver_version,
                     "/usr/bin/nvidia-xconfig",
+                ),
+                (
+                    extra_search_path + "/nvidia_layers.json",
+                    VULKAN_DIR + "/implicit_layers.d/nvidia_layers.json",
+                ),
+                (
+                    extra_search_path + "/nvidia_icd.json",
+                    VULKAN_DIR + "/icd.d/nvidia_icd.json",
                 ),
             ],
             "libraries": [
@@ -241,6 +250,51 @@ class NvidiaInstaller:
                 (
                     extra_search_path + "/libnvidia-cfg.so",
                     LIBRARY_DIR + "/libnvidia-cfg.so",
+                    [self.driver_version],
+                ),
+                (
+                    extra_search_path + "/libnvidia-allocator.so",
+                    LIBRARY_DIR + "/libnvidia-allocator.so",
+                    [self.driver_version],
+                ),
+                (
+                    extra_search_path + "/libnvidia-api.so",
+                    LIBRARY_DIR + "/libnvidia-api.so",
+                    ["1"],
+                ),
+                (
+                    extra_search_path + "/libnvidia-egl-gbm.so",
+                    LIBRARY_DIR + "/libnvidia-egl-gbm.so",
+                    ["1.1.1"],
+                ),
+                (
+                    extra_search_path + "/libnvidia-egl-xcb.so",
+                    LIBRARY_DIR + "/libnvidia-egl-xcb.so",
+                    ["1"],
+                ),
+                (
+                    extra_search_path + "/libnvidia-egl-xlib.so",
+                    LIBRARY_DIR + "/libnvidia-egl-xlib.so",
+                    ["1"],
+                ),
+                (
+                    extra_search_path + "/libnvidia-gpucomp.so",
+                    LIBRARY_DIR + "/libnvidia-gpucomp.so",
+                    [self.driver_version],
+                ),
+                (
+                    extra_search_path + "/libnvidia-rtcore.so",
+                    LIBRARY_DIR + "/libnvidia-rtcore.so",
+                    [self.driver_version],
+                ),
+                (
+                    extra_search_path + "/libnvidia-vksc-core.so",
+                    LIBRARY_DIR + "/libnvidia-vksc-core.so",
+                    [self.driver_version],
+                ),
+                (
+                    extra_search_path + "/libnvidia-wayland-client.so",
+                    LIBRARY_DIR + "/libnvidia-wayland-client.so",
                     [self.driver_version],
                 ),
             ],

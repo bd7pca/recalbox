@@ -68,17 +68,26 @@ NVIDIA_DRIVER_PRODUCTION_RECALBOX_LIBS_GLES = \
 	libGLESv2_nvidia.so.$(NVIDIA_DRIVER_PRODUCTION_RECALBOX_VERSION)
 
 NVIDIA_DRIVER_PRODUCTION_RECALBOX_LIBS_MISC = \
+	libnvidia-allocator.so.$(NVIDIA_DRIVER_PRODUCTION_RECALBOX_VERSION) \
+	libnvidia-api.so.1 \
 	libnvidia-cfg.so.$(NVIDIA_DRIVER_PRODUCTION_RECALBOX_VERSION) \
 	libnvidia-eglcore.so.$(NVIDIA_DRIVER_PRODUCTION_RECALBOX_VERSION) \
+	libnvidia-egl-gbm.so.1.1.1 \
 	libnvidia-egl-wayland.so.$(NVIDIA_DRIVER_PRODUCTION_RECALBOX_VERSION_WAYLAND) \
+	libnvidia-egl-xcb.so.1 \
+	libnvidia-egl-xlib.so.1 \
 	libnvidia-glcore.so.$(NVIDIA_DRIVER_PRODUCTION_RECALBOX_VERSION) \
 	libnvidia-glsi.so.$(NVIDIA_DRIVER_PRODUCTION_RECALBOX_VERSION) \
 	libnvidia-glvkspirv.so.$(NVIDIA_DRIVER_PRODUCTION_RECALBOX_VERSION) \
+	libnvidia-gpucomp.so.$(NVIDIA_DRIVER_PRODUCTION_RECALBOX_VERSION) \
 	libnvidia-gtk2.so.$(NVIDIA_DRIVER_PRODUCTION_RECALBOX_VERSION) \
 	libnvidia-gtk3.so.$(NVIDIA_DRIVER_PRODUCTION_RECALBOX_VERSION) \
 	libnvidia-ml.so.$(NVIDIA_DRIVER_PRODUCTION_RECALBOX_VERSION) \
 	libnvidia-ngx.so.$(NVIDIA_DRIVER_PRODUCTION_RECALBOX_VERSION) \
+	libnvidia-rtcore.so.$(NVIDIA_DRIVER_PRODUCTION_RECALBOX_VERSION) \
 	libnvidia-tls.so.$(NVIDIA_DRIVER_PRODUCTION_RECALBOX_VERSION) \
+	libnvidia-vksc-core.so.$(NVIDIA_DRIVER_PRODUCTION_RECALBOX_VERSION) \
+	libnvidia-wayland-client.so.$(NVIDIA_DRIVER_PRODUCTION_RECALBOX_VERSION) \
 	libvdpau_nvidia.so.$(NVIDIA_DRIVER_PRODUCTION_RECALBOX_VERSION)
 
 NVIDIA_DRIVER_PRODUCTION_RECALBOX_LIBS = \
@@ -203,6 +212,10 @@ define NVIDIA_DRIVER_PRODUCTION_RECALBOX_INSTALL_TARGET_CMDS
 	$(INSTALL) -D -m 0755 $(@D)/nvidia-smi $(TARGET_DIR)/usr/bin/nvidia-smi.$(NVIDIA_DRIVER_PRODUCTION_RECALBOX_VERSION)
 	$(INSTALL) -D -m 0755 $(@D)/nvidia-xconfig $(TARGET_DIR)/usr/bin/nvidia-xconfig.$(NVIDIA_DRIVER_PRODUCTION_RECALBOX_VERSION)
 	$(INSTALL) -D -m 0644 $(@D)/supported-gpus/supported-gpus.json $(TARGET_DIR)/usr/lib/updates/nvidia-$(NVIDIA_DRIVER_PRODUCTION_RECALBOX_VERSION)/
+
+	# vulkan files
+	$(INSTALL) -D -m 0644 $(@D)/nvidia_layers.json $(TARGET_DIR)/usr/lib/updates/nvidia-$(NVIDIA_DRIVER_PRODUCTION_RECALBOX_VERSION)
+	$(INSTALL) -D -m 0644 $(@D)/nvidia_icd.json $(TARGET_DIR)/usr/lib/updates/nvidia-$(NVIDIA_DRIVER_PRODUCTION_RECALBOX_VERSION)
 endef
 
 # recalbox hardware script will handle kernel module version
