@@ -1,7 +1,7 @@
-From 56cfcfef684cf7333a5a16d9115b27a3f3473afd Mon Sep 17 00:00:00 2001
+From 8d8f4b94ff688fb48c9d0f2c81b051063d5ec7d8 Mon Sep 17 00:00:00 2001
 From: Bkg2k <bkg2k9@gmail.com>
 Date: Wed, 23 Feb 2022 09:03:33 +0100
-Subject: [PATCH 01/16] remove search menu
+Subject: [PATCH 01/19] remove search menu
 
 ---
  menu/menu_driver.c | 1 +
@@ -20,5 +20,5 @@ index 86596d3937..6eb76a6dcc 100644
  #ifdef HAVE_ACCESSIBILITY
     settings_t *settings                    = config_get_ptr();
 -- 
-2.45.2
+2.48.1
 

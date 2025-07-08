@@ -1,6 +1,17 @@
---- a/configuration.c	2025-05-01 02:17:50.000000000 +0200
-+++ b/configuration.c	2025-06-06 18:43:02.527101481 +0200
-@@ -4692,6 +4692,7 @@
+From f6e0d89b38d5273de68c35ad763ef7288e87096a Mon Sep 17 00:00:00 2001
+From: digitalLumberjack <digitallumberjack@gmail.com>
+Date: Tue, 8 Jul 2025 11:57:20 +0200
+Subject: [PATCH 17/19] controls: add common remap
+
+---
+ configuration.c | 22 ++++++++++++++++++++++
+ 1 file changed, 22 insertions(+)
+
+diff --git a/configuration.c b/configuration.c
+index 2792482425..9174d9de21 100644
+--- a/configuration.c
++++ b/configuration.c
+@@ -4693,6 +4693,7 @@ bool config_load_remap(const char *directory_input_remapping,
  {
     /* final path for core-specific configuration (prefix+suffix) */
     char core_path[PATH_MAX_LENGTH];
@@ -8,7 +19,7 @@
     /* final path for game-specific configuration (prefix+suffix) */
     char game_path[PATH_MAX_LENGTH];
     /* final path for content-dir-specific configuration (prefix+suffix) */
-@@ -4717,6 +4718,7 @@
+@@ -4718,6 +4719,7 @@ bool config_load_remap(const char *directory_input_remapping,
  
     game_path[0]        = '\0';
     content_path[0]     = '\0';
@@ -16,7 +27,7 @@
  
     if (   sort_remaps_by_controller
         && !string_is_empty(inp_dev_name)
-@@ -4748,6 +4750,12 @@
+@@ -4749,6 +4751,12 @@ bool config_load_remap(const char *directory_input_remapping,
              FILE_PATH_REMAP_EXTENSION,
              sizeof(game_path));
  
@@ -29,11 +40,10 @@
        /* If a game remap file exists, load it. */
        if ((new_conf = config_file_new_from_path_to_string(game_path)))
        {
-@@ -4809,6 +4817,20 @@
-          goto success;
+@@ -4811,6 +4819,20 @@ bool config_load_remap(const char *directory_input_remapping,
        }
     }
-+
+ 
 +
 +   /* common file */
 +   if ((new_conf = config_file_new_from_path_to_string(common_path)))
@@ -47,6 +57,10 @@
 +         goto success;
 +      }
 +   }
- 
++
     if (new_conf)
        config_file_free(new_conf);
+    new_conf = NULL;
+-- 
+2.48.1
+

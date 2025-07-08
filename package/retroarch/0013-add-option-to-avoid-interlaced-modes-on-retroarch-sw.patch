@@ -1,7 +1,7 @@
-From 0843f0ead859cfe88d99354fa1436f67ddb1999a Mon Sep 17 00:00:00 2001
+From c71aace38a543accf5eb9387db737ff54316bac3 Mon Sep 17 00:00:00 2001
 From: digitalLumberjack <digitallumberjack@gmail.com>
 Date: Fri, 21 Jun 2024 15:12:30 +0200
-Subject: [PATCH 13/16] add option to avoid interlaced modes on retroarch
+Subject: [PATCH 13/19] add option to avoid interlaced modes on retroarch
  switchres
 
 ---
@@ -87,5 +87,5 @@ index a5cb80d986..7731869cf5 100644
     unsigned height;
     unsigned scale_width;
 -- 
-2.45.2
+2.48.1
 
