@@ -47,7 +47,7 @@ class GameClipContainer : public Gui
     TextScrollComponent mGameName;
     TextScrollComponent mSystemName;
     RatingComponent mRating;
-    DateTimeComponent mReleaseDate;
+    TextScrollComponent mReleaseDate;
     TextScrollComponent mDeveloper;
     TextScrollComponent mPublisher;
     TextScrollComponent mGenre;
