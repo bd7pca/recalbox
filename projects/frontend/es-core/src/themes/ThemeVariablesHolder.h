@@ -38,6 +38,12 @@ class ThemeVariablesHolder
     void ResolveUserVariables();
 
     /*!
+     * @brief Resolve all user variables in the given string
+     * @param value String in which to resolve user variables
+     */
+    void ResolveUserVariables(String& value) const;
+
+    /*!
      * @brief Resolve everything than can be resolved in the given string
      * @param value Value in which to resolve variable
      * @paral game optional game for context resolution
@@ -50,7 +56,13 @@ class ThemeVariablesHolder
      * @param value Value in which to resolve variable
      * @return Resolved string
      */
-    String Resolve(const char* value) const { String s(value); Resolve(s, nullptr); return s; }
+    String Resolve(const char* value) const
+    {
+      String s(value);
+      Resolve(s, nullptr);
+      ResolveUserVariables(s);
+      return s;
+    }
 
     /*!
      * @brief Set game context for variable resolution

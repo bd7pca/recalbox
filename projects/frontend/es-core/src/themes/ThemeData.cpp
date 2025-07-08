@@ -328,7 +328,7 @@ void ThemeData::parseView(const pugi::xml_node& root, ThemeView& view, bool forc
       bool extra = node.attribute("extra").as_bool(false) || forcedExtra;
       ThemeItemType limitedVisibility = ExtractLimitedVisibility(mVariables.Resolve(node.attribute("showIf").as_string()));
 
-      // Run thjrough multiple names
+      // Run through multiple names
       String names = mVariables.Resolve(node.attribute("name").as_string());
       String name;
       for(bool again = true; again;)
@@ -366,8 +366,6 @@ bool ThemeData::IsMatchingRegionOldTag(const pugi::xml_node& node) const
 void ThemeData::parseElement(const pugi::xml_node& root, const ThemePropertyNameBits& typeList, ThemeElement& element)
 {
   String elementNode = mVariables.Resolve(root.attribute("name").as_string());
-  //if (mSystem != nullptr && mSystem->Name() == "megadrive" && elementNode == "consolegame")
-  //  printf("\n");
   if (!Condition(root)) return;
   // process node attributes
   for (pugi::xml_attribute& attribute : root.attributes())
