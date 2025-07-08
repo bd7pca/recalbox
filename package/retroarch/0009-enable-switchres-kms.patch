@@ -1,7 +1,7 @@
-From 9eb193a015998425f9d1990b838e5cf9fb2673c7 Mon Sep 17 00:00:00 2001
+From 24607e74b7efb634e1ca9791f6cd8385440d2af5 Mon Sep 17 00:00:00 2001
 From: Bkg2k <bkg2k9@gmail.com>
 Date: Wed, 23 Feb 2022 10:02:49 +0100
-Subject: [PATCH 09/16] enable switchres kms
+Subject: [PATCH 09/19] enable switchres kms
 
 ---
  Makefile.common | 4 ++++
@@ -23,5 +23,5 @@ index aafadafe48..babbe95588 100644
     ifneq ($(findstring Win32,$(OS)),)
        DEFINES += -DSR_WIN32_STATIC
 -- 
-2.45.2
+2.48.1
 

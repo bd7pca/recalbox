@@ -1,7 +1,7 @@
-From ecb7a03a1b452c23304d7580a980b9231950bebe Mon Sep 17 00:00:00 2001
+From c27b7a0868fa286464b21b5e6efa729fb3f58c99 Mon Sep 17 00:00:00 2001
 From: digitalLumberjack <digitallumberjack@gmail.com>
 Date: Thu, 27 Jun 2024 13:23:11 +0200
-Subject: [PATCH 15/16] crt: change range for arcade vertical sync
+Subject: [PATCH 15/19] crt: change range for arcade vertical sync
 
 ---
  deps/switchres/monitor.cpp | 14 ++++++++++----
@@ -76,5 +76,5 @@ index 30b2a21519..5ed19df00d 100644
              break;
           default:
 -- 
-2.45.2
+2.48.1
 
