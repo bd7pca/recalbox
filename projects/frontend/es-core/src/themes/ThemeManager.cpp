@@ -19,6 +19,7 @@ ThemeManager::ThemeManager(IGlobalVariableResolver& globalResolver)
   , mWaiter(nullptr)
   , mGlobalResolver(globalResolver)
 {
+  srandom(SDL_GetTicks());
   ThemeSupport::InitializeStatics();
 }
 
@@ -269,7 +270,7 @@ const HashMap<String, ThemeManager::ThemeContextGlobalResolver>& ThemeManager::G
 void ThemeManager::RandomBetween(String& string, const String::List& params)
 {
   if (params.empty()) { LOG(LogError) << "[ThemeManager] Empty list in random.between: " << string; string.clear(); }
-  else string = params[rand() % params.size()];
+  else string = params[random() % params.size()];
 }
 
 void ThemeManager::RandomRange(String& string, const String::List& params)
@@ -278,7 +279,7 @@ void ThemeManager::RandomRange(String& string, const String::List& params)
   else if (int min; !params[0].TryAsInt(min)) { LOG(LogError) << "[ThemeManager] Lower value is not an integer in random.range : " << string; string.clear(); }
   else if (int max; !params[1].TryAsInt(max)) { LOG(LogError) << "[ThemeManager] higher value is not an integer in random.range : " << string; string.clear(); }
   else if (max <= min) { LOG(LogError) << "[ThemeManager] min value must be lower than the max valuer in random.range : " << string; string.clear(); }
-  else string.Assign((rand() % (max - min + 1)) + min);
+  else string.Assign((int)(random() % (max - min + 1)) + min);
 }
 
 const HashMap<String, ThemeManager::ThemeContextGlobalParameterizedResolver>& ThemeManager::GetThemeContextGlobalParameterizedResolverMap()
