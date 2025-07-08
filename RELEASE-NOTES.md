@@ -4,6 +4,52 @@ This file will be processed and will be distributed with Recalbox Releases.
 The text, located between the first `## Version XXX` and the second one, will appear
 as release notes for end user on a Recalbox upgrade.
 
+## 10.0-patron-2-alpha-4
+
+Fixes:
+- crt: fix libretro dolphin sur crt
+- crt: fix l'affichage 480i pour le frontend sur recalbox rgb jamma
+
+Bumps:
+- lr-mednafen-saturn
+  - correction de rapport d'aspect & cropping
+  - ajout d'options de couleur du viseur pour les lightguns
+  - ajout d'une option concernant la désentrelacement (Deinterlace Method)
+  - mise à jour varié de libraries comme libchrd & zstd
+- lr-gearsystem
+  - ajouts de quelques options de core comme pour forcer un rapport d'aspect, overscan, cacher la barre de gauche sur SMS, pour le viseur du lightgun aussi
+  - ajout du support du light phaser
+  - ajout du support du paddle control
+- lr-genesisplusgx-wide
+  - sync avec lr-genesisplusgx
+  - Fix nonstandard default for CD add-on (MD mode)
+- lr-picodrive
+  - correctifs divers
+  - ajout de la compilation gcc14
+  - support du megasd
+  - support du j-cart
+  - support du pico keyboard
+  - support du clavier sc-3000 (wip)
+  - support des tapes sc-3000
+
+
+### 10-Patron-2-Alpha-3.3
+
+Themes:
+- Ajout des dernières variables globales au nouveau format
+- Correction du logo système dans `${game.system.logo}` (il était non régionalisé)
+Fix:
+- Correction des logos systèmes dans le WebManager
+- Correction des chemins d'installation des drivers nVidia: Tous ceux qui ont des GPU nVidia, à vos tests ! 
+
+### 10-Patron-2-Alpha-3.2
+Themes:
+- Correction des logos regionalisés
+- Correction d'un crash dans les themes sans options
+- Correction du crash dans le selecteur de jeux aléatoire du gameclip
+- Ajout des variables de thème `${random.between(str1,str2,...)}` et `${random.range(min,max)}`
+
+
 ## Version 10
 ### Hardware
 - Add RPi5 2GB support
