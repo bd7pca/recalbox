@@ -166,10 +166,9 @@ void ThemeData::CrawlOptions(const pugi::xml_node& root)
       ThemeOption* option = mSubSets.try_get(subSet);
       if (option == nullptr) { mSubSets.insert(subSet, ThemeOption(subSet)); option = mSubSets.try_get(subSet); }
       if (option != nullptr)
-        for (pugi::xml_attribute& attribute : root.attributes())
+        for (pugi::xml_attribute& attribute : node.attributes())
         {
           String name = attribute.name();
-          if (mNoProcessAttributes.contains(name)) continue;
           int locale = ExtractLocalizedCode(name);
           if ((locale == 0 || locale == mLangageCodeInteger || locale == mLanguageCountryCodeInteger || locale == mRegionCodeInteger))
           {
