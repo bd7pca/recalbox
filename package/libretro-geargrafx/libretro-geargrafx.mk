@@ -4,8 +4,8 @@
 #
 ################################################################################
 
-# Commit of 2025/07/06
-LIBRETRO_GEARGRAFX_VERSION = cf1c7377dd13bfaf7967f53820e6f4fb736c03a2
+# Commit of 2025/07/07
+LIBRETRO_GEARGRAFX_VERSION = eaf14d7efcd8e9f558a11d63c3857ee7e0557ea0
 LIBRETRO_GEARGRAFX_SITE = $(call github,drhelius,Geargrafx,$(LIBRETRO_GEARGRAFX_VERSION))
 LIBRETRO_GEARGRAFX_LICENSE = GPL-3.0
 LIBRETRO_GEARGRAFX_LICENSE_FILES = LICENSE
