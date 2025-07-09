@@ -442,8 +442,8 @@ class LibretroControllers:
                 import pyudev
                 context = pyudev.Context()
                 mouse = pyudev.Devices.from_name(context, 'input', mouse_controllers[(playerIndex - 1)])
-                if mouse.get("ID_MODEL") not in self.IGNORE_MOUSE:
-                    remapConfig.setInt("input_libretro_device_p{}".format(playerIndex), 773)
+                # if mouse.get("ID_MODEL") not in self.IGNORE_MOUSE:
+                #     remapConfig.setInt("input_libretro_device_p{}".format(playerIndex), 773)
                 if mouse.get("ID_MODEL") in self.SPINNER_WITH_FIVE_BTN:
                     remapConfig.setInt("input_libretro_device_p{}".format(playerIndex), 514)
                     settings.setString("input_player{}_start_mbtn".format(playerIndex), '"5"')
