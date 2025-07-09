@@ -4,7 +4,7 @@ This file will be processed and will be distributed with Recalbox Releases.
 The text, located between the first `## Version XXX` and the second one, will appear
 as release notes for end user on a Recalbox upgrade.
 
-## 10.0-patron-2-alpha-4
+## Version 10.0-patron-2-alpha-4
 
 Fixes:
 - crt: fix libretro dolphin sur crt
@@ -40,7 +40,7 @@ Thèmes:
 - Correction des variables users non remplacées dans certains cas
 - Amélioration des variables à valeurs aléatoires
 
-### 10-Patron-2-Alpha-3.3
+### Version 10-Patron-2-Alpha-3.3
 
 Themes:
 - Ajout des dernières variables globales au nouveau format
@@ -49,7 +49,7 @@ Fix:
 - Correction des logos systèmes dans le WebManager
 - Correction des chemins d'installation des drivers nVidia: Tous ceux qui ont des GPU nVidia, à vos tests ! 
 
-### 10-Patron-2-Alpha-3.2
+### Version 10-Patron-2-Alpha-3.2
 
 Themes:
 - Correction des logos regionalisés
@@ -57,7 +57,7 @@ Themes:
 - Correction du crash dans le selecteur de jeux aléatoire du gameclip
 - Ajout des variables de thème `${random.between(str1,str2,...)}` et `${random.range(min,max)}`
 
-## Version 10-Patron-2-Alpha-3.1
+### Version 10-Patron-2-Alpha-3.1
 
 Themes:
 - Correction du comportemenbt du `showIf="..."`
@@ -73,7 +73,7 @@ Fix:
   - Ajouts de logs pour pouvoir suivre le "curseur" de selection des jeux.
 - Correction des overlays decentrés 
 
-## Version 10-Patron-2-alpha-2.1
+### Version 10-Patron-2-alpha-2.1
 
 - Correction des soucis de positionnement texte dans certaines Popups
 - Ajout des variables contextuelles dans les themes
@@ -88,7 +88,7 @@ Fix:
 - Ajout du markdown dans les thèmes
 - Ajout du nouveau core geargrafx dans les cores compatibles CRT
 
-## version 10-Patron-2-alpha-2
+### version 10-Patron-2-alpha-2
 
 - Correction des soucis de positionnement texte dans certaines Popups
 - Ajout des variables contextuelles dans les themes
