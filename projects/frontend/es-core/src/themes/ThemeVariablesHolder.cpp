@@ -61,6 +61,7 @@ void ThemeVariablesHolder::ResolveUserVariables(String& value) const
       value.Delete(left, right - left + 1).Insert(left, target->mValue);
       start = left + target->mValue.Count();
     }
+    else start = right + 1;
   }
 }
 
