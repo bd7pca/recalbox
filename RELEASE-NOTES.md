@@ -32,6 +32,13 @@ Bumps:
   - support du clavier sc-3000 (wip)
   - support des tapes sc-3000
 
+Thèmes:
+- Correction de la priorité des propriétés localisées
+- Ajout des valeurs de subsets localisables
+- Correction des descriipteur de subset libres non fonctionnels
+- Correction des positions des textes dans le theme gameclip par defaut
+- Correction des variables users non remplacées dans certains cas
+- Amélioration des variables à valeurs aléatoires
 
 ### 10-Patron-2-Alpha-3.3
 
@@ -43,14 +50,58 @@ Fix:
 - Correction des chemins d'installation des drivers nVidia: Tous ceux qui ont des GPU nVidia, à vos tests ! 
 
 ### 10-Patron-2-Alpha-3.2
+
 Themes:
 - Correction des logos regionalisés
 - Correction d'un crash dans les themes sans options
 - Correction du crash dans le selecteur de jeux aléatoire du gameclip
 - Ajout des variables de thème `${random.between(str1,str2,...)}` et `${random.range(min,max)}`
 
+## Version 10-Patron-2-Alpha-3.1
+
+Themes:
+- Correction du comportemenbt du `showIf="..."`
+Fix:
+- Correction du texte tronqué dans la fenêtre d'appairage BT
+- F8 à nouveau fonctionnel pour les editer localement les options émulos ( @pit64 )
+- Reset du scrolling quand le texte change dans les makdown
+- Correction des descriptions de jeux tronquées et sur une seule ligne
+- Correction des logos système manquants dans les vues gamelists
+- Correction de l'option `0 - DEFAULT` non fonctionnelle dans les options gameclip du theme
+- Amélioration du randomizer gameclip:
+  - Supression des videos dupliquées
+  - Ajouts de logs pour pouvoir suivre le "curseur" de selection des jeux.
+- Correction des overlays decentrés 
+
+## Version 10-Patron-2-alpha-2.1
+
+- Correction des soucis de positionnement texte dans certaines Popups
+- Ajout des variables contextuelles dans les themes
+- Ajout du système NDS sur Pi5 avec Libretro-MelonDS
+- Ajout support des  spinner (rotary encoder)
+- Activation du spinner dans fbneo pour les souris
+- Ajout du core GeargraFX (PC Engine / TurboGrafx-16 / SuperGrafx)
+- Fix des logos Amiga et Laserdisc
+- Ajout de nouvelle option dans ES pour Dolphin / XEmu (options avancées des systèmes concernés)
+- Correction clipping helpbar
+- Correction du parsing underline dans le markdown
+- Ajout du markdown dans les thèmes
+- Ajout du nouveau core geargrafx dans les cores compatibles CRT
+
+## version 10-Patron-2-alpha-2
+
+- Correction des soucis de positionnement texte dans certaines Popups
+- Ajout des variables contextuelles dans les themes
+- Ajout du système NDS sur Pi5 avec Libretro-MelonDS
+- Ajout support des  spinner (rotary encoder)
+- Activation du spinner dans fbneo pour les souris
+- Ajout du core GeargraFX (PC Engine / TurboGrafx-16 / SuperGrafx)
+- Fix des logos Amiga et Laserdisc
+- Ajout de nouvelle option dans ES pour Dolphin / XEmu (options avancées des systèmes concernés)
+
 
 ## Version 10
+
 ### Hardware
 - Add RPi5 2GB support
 - Add 64Pi Case support
