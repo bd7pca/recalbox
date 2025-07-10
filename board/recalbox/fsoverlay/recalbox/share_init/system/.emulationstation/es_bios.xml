@@ -146,12 +146,12 @@
     <bios path="pcengine/gexpress.pce" md5="6d2cb14fc3e1f65ceb135633d1694122" mandatory="false" core="libretro/mednafen_supergrafx,libretro/mednafen_pce_fast" />
   </system>
   <system fullname="NEC PC-Engine CD" platform="pcenginecd">
-    <bios path="pcenginecd/syscard3.pce" md5="ff1a674273fe3540ccef576376407d1d,1e47a1780aaa7e277a3896c1ba00e317,38179df8f4ac870017db21ebcbf53114" core="libretro/mednafen_supergrafx,libretro/mednafen_pce_fast" />
+	  <bios path="pcenginecd/syscard3.pce" md5="ff1a674273fe3540ccef576376407d1d,1e47a1780aaa7e277a3896c1ba00e317,38179df8f4ac870017db21ebcbf53114" core="libretro/mednafen_supergrafx,libretro/mednafen_pce_fast,libretro/geargrafx" />
     <bios path="pcenginecd/syscard1.pce" md5="9f770275393b8627cf9d24e5c56d2ab9" mandatory="false" core="libretro/mednafen_supergrafx,libretro/mednafen_pce_fast" />
     <bios path="pcenginecd/syscard2.pce" md5="424f1d6bf93259bf255afa7d1dc9f721" mandatory="false" core="libretro/mednafen_supergrafx,libretro/mednafen_pce_fast" />
     <bios path="pcenginecd/syscard2u.pce" md5="94279f315e8b52904f65ab3108542afe" mandatory="false" core="libretro/mednafen_pce_fast" />
     <bios path="pcenginecd/syscard3u.pce" md5="0754f903b52e3b3342202bdafb13efa5" mandatory="false" core="libretro/mednafen_pce_fast" />
-    <bios path="pcengine/gexpress.pce" md5="6d2cb14fc3e1f65ceb135633d1694122" mandatory="false" core="libretro/mednafen_supergrafx,libretro/mednafen_pce_fast" />
+    <bios path="pcengine/gexpress.pce" md5="6d2cb14fc3e1f65ceb135633d1694122" mandatory="false" core="libretro/mednafen_supergrafx,libretro/mednafen_pce_fast,libretro/geargrafx" />
   </system>
   <system fullname="NEC PC-FX" platform="pcfx">
     <bios path="pcfx/pcfx.rom" md5="08e36edbea28a017f79f8d4f7ff9b6d7" core="libretro/pcfx" />
