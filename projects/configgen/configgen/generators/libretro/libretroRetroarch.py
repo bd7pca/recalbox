@@ -410,6 +410,8 @@ class LibretroRetroarch:
                 settings.setString("system_directory", recalboxFiles.BIOS + "/pcfx")
             case 'mednafen_supergrafx':
                 settings.setString("system_directory", recalboxFiles.BIOS + "/" + self.system.Name)
+            case 'geargrafx':
+                settings.setString("system_directory", recalboxFiles.BIOS + "/pcenginecd")
             case 'mesen_s':
                 if self.system.SuperGameBoy:
                     settings.setString("system_directory", recalboxFiles.BIOS + "/sgb")
