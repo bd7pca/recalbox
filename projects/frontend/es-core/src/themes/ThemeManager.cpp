@@ -249,6 +249,7 @@ const HashMap<String, ThemeManager::ThemeContextGlobalResolver>& ThemeManager::G
 {
   static const HashMap<String, ThemeManager::ThemeContextGlobalResolver> sMap
   {
+    { "root",               [](String& string, IGlobalVariableResolver& /*resolver*/) { string = ThemeManager::Instance().mRootPath.ToString(); } },
     { "recalbox.version",   [](String& string, IGlobalVariableResolver& /*resolver*/) { string = PROGRAM_VERSION_STRING; } },
     { "recalbox.built",     [](String& string, IGlobalVariableResolver& /*resolver*/) { string = PROGRAM_BUILT_STRING; } },
     { "settings.language",  [](String& string, IGlobalVariableResolver& /*resolver*/) { string = RecalboxConf::Instance().GetSystemLanguage(); if (int p = string.Find('_'); p > 0) string.Delete(p, string.Count() - p); } },
