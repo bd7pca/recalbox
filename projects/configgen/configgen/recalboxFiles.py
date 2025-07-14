@@ -127,7 +127,7 @@ dosboxConfig = dosboxCustom + '/dosbox.conf'
 
 scummvmSaves = SAVES + '/scummvm'
 libretroScummvmConfig = CONF + '/scummvm/libretro-scummvm.ini'
-libretroScummvmBios = BIOS + '/scummvm'
+libretroScummvmBios = BIOS + '/scummvm/extra'
 
 simcoupeConfig = HOME + '/.simcoupe/SimCoupe.cfg'
 
