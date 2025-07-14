@@ -4,8 +4,8 @@
 #
 ################################################################################
 
-# Release version 2.10.0 - Commit version of 03/06/2025
-LIBRETRO_SCUMMVM_VERSION = 55fcf4050ac1102638cd7975677f81ae1a2c2070
+# Release version 2.10.0 - Commit version of 03/07/2025
+LIBRETRO_SCUMMVM_VERSION = 686cdd13719b92554fa46b264c512ca7deec7a96
 LIBRETRO_SCUMMVM_SITE = $(call github,libretro,scummvm,$(LIBRETRO_SCUMMVM_VERSION))
 LIBRETRO_SCUMMVM_LICENSE = GPL2
 LIBRETRO_SCUMMVM_LICENSE_FILES = COPYING
@@ -58,13 +58,13 @@ define LIBRETRO_SCUMMVM_INSTALL_TARGET_CMDS
 endef
 
 define LIBRETRO_SCUMMVM_INSTALL_DATAFILES
-	mkdir -p $(TARGET_DIR)/recalbox/share_init/bios/scummvm
-	mkdir -p $(TARGET_DIR)/recalbox/share_upgrade/bios/scummvm
-	unzip -j -o $(@D)/backends/platform/libretro/scummvm.zip \
-		-d $(TARGET_DIR)/recalbox/share_init/bios/scummvm \
+	mkdir -p $(TARGET_DIR)/recalbox/share_init/bios
+	mkdir -p $(TARGET_DIR)/recalbox/share_upgrade/bios
+	unzip -o $(@D)/backends/platform/libretro/scummvm.zip \
+		-d $(TARGET_DIR)/recalbox/share_init/bios \
 		scummvm/extra/*
-	unzip -j -o $(@D)/backends/platform/libretro/scummvm.zip \
-		-d $(TARGET_DIR)/recalbox/share_upgrade/bios/scummvm \
+	unzip -o $(@D)/backends/platform/libretro/scummvm.zip \
+		-d $(TARGET_DIR)/recalbox/share_upgrade/bios \
 		scummvm/extra/*
 endef
 
