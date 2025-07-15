@@ -16,12 +16,14 @@ class LibretroConfigCRTSwitchres:
             if (system.CRTScreenType == CRTScreenType.kHz31 and (system.CRTResolutionType == CRTResolutionType.Force480 or system.CRTResolutionType == CRTResolutionType.Auto)) \
                     or (system.CRTScreenType == CRTScreenType.kHzTriFreq or system.CRTScreenType == CRTScreenType.kHzMulti1531) and system.CRTResolutionType == CRTResolutionType.Force480:
                 if (system.Rotation.isTate() and system.VerticalGame) or (not system.Rotation.isTate() and not system.VerticalGame):
+                    config.update({"video_driver": '"gl"'})
                     config.update({"video_shader_enable": '"true"'})
                     config.update({"video_shader_dir": '"/recalbox/share/shaders/"'})
                     config.update({"video_shader": '/recalbox/share/shaders/rrgbd-scanlines-{}.glslp'.format(system.CRTScanlines)})
 
     def manage_lightgun_luminosity(self, system: Emulator, config:typing.Dict[str, str]):
         if system.CRTScreenType != CRTScreenType.kHz31 and system.LighgunLuminosity > 0:
+                config.update({"video_driver": '"gl"'})
                 config.update({"video_shader_enable": '"true"'})
                 config.update({"video_shader_dir": '"/recalbox/share/shaders/"'})
                 config.update({"video_shader": '"/recalbox/share/shaders/lightguns-lumi-{}.glslp"'.format(system.LighgunLuminosity)})
