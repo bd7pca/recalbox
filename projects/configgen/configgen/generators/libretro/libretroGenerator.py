@@ -383,15 +383,15 @@ class LibretroGenerator(Generator):
 
     @staticmethod
     def createVideoDriverConfiguration(system: Emulator, retroarchConfig: keyValueSettings):
+        glCores = []
         vulkanCores = ["flycast-next", "ppsspp"]
         naomi2OnPi5 = system.Name == "naomi2" and Architecture().isPi5
-        if Vulkan.vulkanAvailable() and system.Core in vulkanCores and system.VulkanDriver and not naomi2OnPi5:
+        if system.Core in glCores or system.HasShaderFile:
+            retroarchConfig.setString("video_driver", "gl")
+        elif Vulkan.vulkanAvailable() and system.Core in vulkanCores and system.VulkanDriver and not naomi2OnPi5:
             retroarchConfig.setString("video_driver", "vulkan")
         else:
-            retroarchConfig.removeOption("video_driver")
-        if system.Core == "scummvm" and system.HasShaderFile:
-            retroarchConfig.setString("video_threaded", "false")
-            retroarchConfig.setString("video_shader_enable", system.HasShaderFile)
+            retroarchConfig.setString("video_driver", "glcore")
         retroarchConfig.saveFile()
 
     @staticmethod
