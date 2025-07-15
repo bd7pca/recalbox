@@ -122,8 +122,256 @@ bool Texture::MakeReady()
   if (mTexture != nullptr)
   {
     if (mTexture->Status() == TextureHolder::Status::Loaded) return true;
-    else // Lazy loading
-      TextureManager::Instance().RequestTextureLoading(*this);
+    TextureManager::Instance().RequestTextureLoading(*this); // Lazy loading
   }
   return false;
 }
+
+void Texture::Render(int x, int y, int w, int h, bool keepratio, bool tiled)
+{
+  if (mTexture != nullptr)
+  {
+    bool ready = IsReady();
+    // Lazy or immediate loading
+    if (!ready) { TextureManager::Instance().RequestTextureLoading(*this); ready = IsReady(); }
+    // Ready?
+    if (ready) mTexture->Render(x, y, w, h, keepratio, tiled);
+  }
+  else
+  {
+    LOG(LogError) << "Drawing null texture!";
+    assert(false);
+  }
+}
+
+void Texture::Render(int x, int y, bool tiled)
+{
+  if (mTexture != nullptr)
+  {
+    bool ready = IsReady();
+    // Lazy or immediate loading
+    if (!ready) { TextureManager::Instance().RequestTextureLoading(*this); ready = IsReady(); }
+    // Ready?
+    if (ready) mTexture->Render(x, y, tiled);
+  }
+  else
+  {
+    LOG(LogError) << "Drawing null texture!";
+    assert(false);
+  }
+}
+
+void Texture::Render(int x, int y, int w, int h, bool tiled)
+{
+  if (mTexture != nullptr)
+  {
+    bool ready = IsReady();
+    // Lazy or immediate loading
+    if (!ready) { TextureManager::Instance().RequestTextureLoading(*this); ready = IsReady(); }
+    // Ready?
+    if (ready) mTexture->Render(x, y, w, h, tiled);
+  }
+  else
+  {
+    LOG(LogError) << "Drawing null texture!";
+    assert(false);
+  }
+}
+
+void Texture::Render(int x, int y, int w, int h, bool keepratio, bool tiled, unsigned char alpha)
+{
+  if (mTexture != nullptr)
+  {
+    bool ready = IsReady();
+    // Lazy or immediate loading
+    if (!ready) { TextureManager::Instance().RequestTextureLoading(*this); ready = IsReady(); }
+    // Ready?
+    if (ready) mTexture->Render(x, y, w, h, keepratio, tiled, alpha);
+  }
+  else
+  {
+    LOG(LogError) << "Drawing null texture!";
+    assert(false);
+  }
+}
+
+void Texture::Render(int x, int y, bool tiled, unsigned char alpha)
+{
+  if (mTexture != nullptr)
+  {
+    bool ready = IsReady();
+    // Lazy or immediate loading
+    if (!ready) { TextureManager::Instance().RequestTextureLoading(*this); ready = IsReady(); }
+    // Ready?
+    if (ready) mTexture->Render(x, y, tiled, alpha);
+  }
+  else
+  {
+    LOG(LogError) << "Drawing null texture!";
+    assert(false);
+  }
+}
+
+void Texture::Render(int x, int y, int w, int h, bool tiled, unsigned char alpha)
+{
+  if (mTexture != nullptr)
+  {
+    bool ready = IsReady();
+    // Lazy or immediate loading
+    if (!ready) { TextureManager::Instance().RequestTextureLoading(*this); ready = IsReady(); }
+    // Ready?
+    if (ready) mTexture->Render(x, y, w, h, tiled, alpha);
+  }
+  else
+  {
+    LOG(LogError) << "Drawing null texture!";
+    assert(false);
+  }
+}
+
+void Texture::Render(int x, int y, int w, int h, bool keepratio, bool tiled, Colors::ColorARGB color)
+{
+  if (mTexture != nullptr)
+  {
+    bool ready = IsReady();
+    // Lazy or immediate loading
+    if (!ready) { TextureManager::Instance().RequestTextureLoading(*this); ready = IsReady(); }
+    // Ready?
+    if (ready) mTexture->Render(x, y, w, h, keepratio, tiled, color);
+  }
+  else
+  {
+    LOG(LogError) << "Drawing null texture!";
+    assert(false);
+  }
+}
+
+void
+Texture::Render(int x, int y, int w, int h, bool flipX, bool flipY, bool keepratio, bool tiled, Colors::ColorARGB color)
+{
+  if (mTexture != nullptr)
+  {
+    bool ready = IsReady();
+    // Lazy or immediate loading
+    if (!ready) { TextureManager::Instance().RequestTextureLoading(*this); ready = IsReady(); }
+    // Ready?
+    if (ready) mTexture->Render(x, y, w, h, flipX, flipY, keepratio, tiled, color);
+  }
+  else
+  {
+    LOG(LogError) << "Drawing null texture!";
+    assert(false);
+  }
+}
+
+void Texture::Render(int x, int y, bool tiled, Colors::ColorARGB color)
+{
+  if (mTexture != nullptr)
+  {
+    bool ready = IsReady();
+    // Lazy or immediate loading
+    if (!ready) { TextureManager::Instance().RequestTextureLoading(*this); ready = IsReady(); }
+    // Ready?
+    if (ready) mTexture->Render(x, y, tiled, color);
+  }
+  else
+  {
+    LOG(LogError) << "Drawing null texture!";
+    assert(false);
+  }
+}
+
+void Texture::Render(int x, int y, int w, int h, bool tiled, Colors::ColorARGB color)
+{
+  if (mTexture != nullptr)
+  {
+    bool ready = IsReady();
+    // Lazy or immediate loading
+    if (!ready) { TextureManager::Instance().RequestTextureLoading(*this); ready = IsReady(); }
+    // Ready?
+    if (ready) mTexture->Render(x, y, w, h, tiled, color);
+  }
+  else
+  {
+    LOG(LogError) << "Drawing null texture!";
+    assert(false);
+  }
+}
+
+void Texture::Render(int x, int y, int w, int h, bool keepratio, bool tiled, Colors::ColorARGB topleftcolor,
+                     Colors::ColorARGB toprightcolor, Colors::ColorARGB bottomrightcolor,
+                     Colors::ColorARGB bottomleftcolor)
+{
+  if (mTexture != nullptr)
+  {
+    bool ready = IsReady();
+    // Lazy or immediate loading
+    if (!ready) { TextureManager::Instance().RequestTextureLoading(*this); ready = IsReady(); }
+    // Ready?
+    if (ready) mTexture->Render(x, y, w, h, keepratio, tiled, topleftcolor, toprightcolor, bottomrightcolor, bottomleftcolor);
+  }
+  else
+  {
+    LOG(LogError) << "Drawing null texture!";
+    assert(false);
+  }
+}
+
+void
+Texture::Render(int x, int y, int w, int h, bool tiled, Colors::ColorARGB topleftcolor, Colors::ColorARGB toprightcolor,
+                Colors::ColorARGB bottomrightcolor, Colors::ColorARGB bottomleftcolor)
+{
+  if (mTexture != nullptr)
+  {
+    bool ready = IsReady();
+    // Lazy or immediate loading
+    if (!ready) { TextureManager::Instance().RequestTextureLoading(*this); ready = IsReady(); }
+    // Ready?
+    if (ready) mTexture->Render(x, y, w, h, tiled, topleftcolor, toprightcolor, bottomrightcolor, bottomleftcolor);
+  }
+  else
+  {
+    LOG(LogError) << "Drawing null texture!";
+    assert(false);
+  }
+}
+
+void Texture::Render(int x, int y, int w, int h, bool keepratio, bool tiled, bool flipOnX, bool flipOnY,
+                     Colors::ColorARGB topleftcolor, Colors::ColorARGB toprightcolor,
+                     Colors::ColorARGB bottomrightcolor, Colors::ColorARGB bottomleftcolor, float topAlphaReflection,
+                     float bottomAlphaReflection)
+{
+  if (mTexture != nullptr)
+  {
+    bool ready = IsReady();
+    // Lazy or immediate loading
+    if (!ready) { TextureManager::Instance().RequestTextureLoading(*this); ready = IsReady(); }
+    // Ready?
+    if (ready) mTexture->Render(x, y, w, h, keepratio, tiled, flipOnX, flipOnY, topleftcolor, toprightcolor, bottomrightcolor, bottomleftcolor, topAlphaReflection, bottomAlphaReflection);
+  }
+  else
+  {
+    LOG(LogError) << "Drawing null texture!";
+    assert(false);
+  }
+}
+
+void Texture::Render(int x, int y, int w, int h, bool tiled, bool flipOnX, bool flipOnY, Colors::ColorARGB topleftcolor,
+                     Colors::ColorARGB toprightcolor, Colors::ColorARGB bottomrightcolor,
+                     Colors::ColorARGB bottomleftcolor, float topAlphaReflection, float bottomAlphaReflection)
+{
+  if (mTexture != nullptr)
+  {
+    bool ready = IsReady();
+    // Lazy or immediate loading
+    if (!ready) { TextureManager::Instance().RequestTextureLoading(*this); ready = IsReady(); }
+    // Ready?
+    if (ready) mTexture->Render(x, y, w, h, tiled, flipOnX, flipOnY, topleftcolor, toprightcolor, bottomrightcolor, bottomleftcolor, topAlphaReflection, bottomAlphaReflection);
+  }
+  else
+  {
+    LOG(LogError) << "Drawing null texture!";
+    assert(false);
+  }
+}
+

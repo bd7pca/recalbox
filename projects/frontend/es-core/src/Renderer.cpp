@@ -18,9 +18,10 @@ typedef GLint GLType;
 
 float Renderer::mLastXTranslation = 0.f;
 float Renderer::mLastYTranslation = 0.f;
+pthread_t Renderer::sGLContextThread = 0;
 
 #ifdef DEBUG
-  #define CHECKGLCONTEXT assert(Renderer::Instance().mGLContextThread == pthread_self() && "Bad thread accessing GL methods !")
+  #define CHECKGLCONTEXT assert(Renderer::sGLContextThread == pthread_self() && "Bad thread accessing GL methods !")
 #else
   #define CHECKGLCONTEXT ;
 #endif
@@ -215,7 +216,7 @@ bool Renderer::CreateSdlSurface(int width, int height)
 
   // Create GL context & store thread id that created this context
   mSdlGLContext = SDL_GL_CreateContext(mSdlWindow);
-  mGLContextThread = pthread_self();
+  sGLContextThread = pthread_self();
 
   // Log info
   InformationLogs();
@@ -775,12 +776,12 @@ void Renderer::DrawTexture(TextureResource& texture, int x, int y, int w, int h,
     float ty = tiled ? (float)h / texture.realHeight() : 1.f;
     Vertex vertices[Vertex::sVertexPerRectangle]
     {
-      { { x    , y     }, { 0.f,  ty } },
-      { { x    , y + h }, { 0.f, 0.f } },
-      { { x + w, y     }, {  tx,  ty } },
-      { { x + w, y     }, {  tx,  ty } },
-      { { x    , y + h }, { 0.f, 0.f } },
-      { { x + w, y + h }, {  tx, 0.f } }
+      { .Target={ x    , y     }, .Source={ 0.f,  ty } },
+      { .Target={ x    , y + h }, .Source={ 0.f, 0.f } },
+      { .Target={ x + w, y     }, .Source={  tx,  ty } },
+      { .Target={ x + w, y     }, .Source={  tx,  ty } },
+      { .Target={ x    , y + h }, .Source={ 0.f, 0.f } },
+      { .Target={ x + w, y + h }, .Source={  tx, 0.f } }
     };
 
     glEnable(GL_TEXTURE_2D);
@@ -804,6 +805,64 @@ void Renderer::DrawTexture(TextureResource& texture, int x, int y, int w, int h,
     glDisable(GL_TEXTURE_2D);
     glDisable(GL_BLEND);
   }
+}
+
+void Renderer::DrawTexture(GLuint id, int textureW, int textureH, int x, int y, int w, int h, bool keepratio, bool tiled)
+{
+  CHECKGLCONTEXT;
+
+  if (id != 0) glBindTexture(GL_TEXTURE_2D, id);
+
+  if (keepratio && textureW != 0 && textureH != 0)
+  {
+    float areaRatio = (float)w / (float)h;
+    float textureRatio = (float)textureW / (float)textureH;
+    if (areaRatio < textureRatio)
+    {
+      double height = (float)w / textureRatio;
+      y += (h - (int) height) / 2;
+      h = (int)height;
+    }
+    else
+    {
+      double width = (float)h * textureRatio;
+      x += (w - (int) width) / 2;
+      w = (int)width;
+    }
+  }
+
+  float tx = tiled ? (float)w / (float)textureW : 1.f;
+  float ty = tiled ? (float)h / (float)textureH : 1.f;
+  Vertex vertices[Vertex::sVertexPerRectangle]
+    {
+      { .Target={ x    , y     }, .Source={ 0.f,  ty } },
+      { .Target={ x    , y + h }, .Source={ 0.f, 0.f } },
+      { .Target={ x + w, y     }, .Source={  tx,  ty } },
+      { .Target={ x + w, y     }, .Source={  tx,  ty } },
+      { .Target={ x    , y + h }, .Source={ 0.f, 0.f } },
+      { .Target={ x + w, y + h }, .Source={  tx, 0.f } }
+    };
+
+  glEnable(GL_TEXTURE_2D);
+  glEnable(GL_BLEND);
+  glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, tiled ? GL_REPEAT : GL_CLAMP_TO_EDGE);
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, tiled ? GL_REPEAT : GL_CLAMP_TO_EDGE);
+
+  glEnableClientState(GL_VERTEX_ARRAY);
+  glEnableClientState(GL_TEXTURE_COORD_ARRAY);
+
+  glVertexPointer(2, GL_FLOAT, sizeof(Vertex), &vertices[0].Target);
+  glTexCoordPointer(2, GL_FLOAT, sizeof(Vertex), &vertices[0].Source);
+
+  glDrawArrays(GL_TRIANGLES, 0, Vertex::sVertexPerRectangle);
+
+  glDisableClientState(GL_VERTEX_ARRAY);
+  glDisableClientState(GL_TEXTURE_COORD_ARRAY);
+
+  glDisable(GL_TEXTURE_2D);
+  glDisable(GL_BLEND);
 }
 
 void Renderer::DrawTexture(TextureResource& texture, int x, int y, int w, int h, bool keepratio, unsigned char alpha)
@@ -835,12 +894,12 @@ void Renderer::DrawTexture(TextureResource& texture, int x, int y, int w, int h,
     float ty = tiled ? (float)h / texture.realHeight() : 1.f;
     Vertex vertices[Vertex::sVertexPerRectangle]
     {
-      { { x    , y     }, { 0.f,  ty } },
-      { { x    , y + h }, { 0.f, 0.f } },
-      { { x + w, y     }, {  tx,  ty } },
-      { { x + w, y     }, {  tx,  ty } },
-      { { x    , y + h }, { 0.f, 0.f } },
-      { { x + w, y + h }, {  tx, 0.f } }
+      { .Target={ x    , y     }, .Source={ 0.f,  ty } },
+      { .Target={ x    , y + h }, .Source={ 0.f, 0.f } },
+      { .Target={ x + w, y     }, .Source={  tx,  ty } },
+      { .Target={ x + w, y     }, .Source={  tx,  ty } },
+      { .Target={ x    , y + h }, .Source={ 0.f, 0.f } },
+      { .Target={ x + w, y + h }, .Source={  tx, 0.f } }
     };
 
     glEnable(GL_TEXTURE_2D);
@@ -868,6 +927,68 @@ void Renderer::DrawTexture(TextureResource& texture, int x, int y, int w, int h,
     glDisable(GL_TEXTURE_2D);
     glDisable(GL_BLEND);
   }
+}
+
+void Renderer::DrawTexture(GLuint id, int textureW, int textureH, int x, int y, int w, int h, bool keepratio, bool tiled, unsigned char alpha)
+{
+  CHECKGLCONTEXT;
+
+  if (id != 0) glBindTexture(GL_TEXTURE_2D, id);
+
+  if (keepratio && textureW != 0 && textureH != 0)
+  {
+    float areaRatio = (float)w / (float)h;
+    float textureRatio = (float)textureW / (float)textureH;
+    if (areaRatio < textureRatio)
+    {
+      double height = (float)w / textureRatio;
+      y += (h - (int) height) / 2;
+      h = (int)height;
+    }
+    else
+    {
+      double width = (float)h * textureRatio;
+      x += (w - (int) width) / 2;
+      w = (int)width;
+    }
+  }
+
+  float tx = tiled ? (float)w / (float)textureW : 1.f;
+  float ty = tiled ? (float)h / (float)textureH : 1.f;
+  Vertex vertices[Vertex::sVertexPerRectangle]
+    {
+      { .Target={ x    , y     }, .Source={ 0.f,  ty } },
+      { .Target={ x    , y + h }, .Source={ 0.f, 0.f } },
+      { .Target={ x + w, y     }, .Source={  tx,  ty } },
+      { .Target={ x + w, y     }, .Source={  tx,  ty } },
+      { .Target={ x    , y + h }, .Source={ 0.f, 0.f } },
+      { .Target={ x + w, y + h }, .Source={  tx, 0.f } }
+    };
+
+  glEnable(GL_TEXTURE_2D);
+  glEnable(GL_BLEND);
+  glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, tiled ? GL_REPEAT : GL_CLAMP_TO_EDGE);
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, tiled ? GL_REPEAT : GL_CLAMP_TO_EDGE);
+
+  glColor4ub(0xFF, 0xFF, 0xFF, alpha);
+
+  glEnableClientState(GL_VERTEX_ARRAY);
+  glEnableClientState(GL_TEXTURE_COORD_ARRAY);
+
+  glVertexPointer(2, GL_FLOAT, sizeof(Vertex), &vertices[0].Target);
+  glTexCoordPointer(2, GL_FLOAT, sizeof(Vertex), &vertices[0].Source);
+
+  glDrawArrays(GL_TRIANGLES, 0, Vertex::sVertexPerRectangle);
+
+  glDisableClientState(GL_VERTEX_ARRAY);
+  glDisableClientState(GL_TEXTURE_COORD_ARRAY);
+
+  glColor4ub(0xFF, 0xFF, 0xFF, 0xFF);
+
+  glDisable(GL_TEXTURE_2D);
+  glDisable(GL_BLEND);
 }
 
 void Renderer::DrawTexture(TextureResource& texture, int x, int y, int w, int h, bool keepratio, Colors::ColorARGB color)
@@ -900,12 +1021,12 @@ void Renderer::DrawTexture(TextureResource& texture, int x, int y, int w, int h,
     float ty = tiled ? (float)h / texture.realHeight() : 1.f;
     Vertex vertices[Vertex::sVertexPerRectangle]
     {
-      { { x    , y     }, { 0.f,  ty } },
-      { { x    , y + h }, { 0.f, 0.f } },
-      { { x + w, y     }, {  tx,  ty } },
-      { { x + w, y     }, {  tx,  ty } },
-      { { x    , y + h }, { 0.f, 0.f } },
-      { { x + w, y + h }, {  tx, 0.f } }
+      { .Target={ x    , y     }, .Source={ 0.f,  ty } },
+      { .Target={ x    , y + h }, .Source={ 0.f, 0.f } },
+      { .Target={ x + w, y     }, .Source={  tx,  ty } },
+      { .Target={ x + w, y     }, .Source={  tx,  ty } },
+      { .Target={ x    , y + h }, .Source={ 0.f, 0.f } },
+      { .Target={ x + w, y + h }, .Source={  tx, 0.f } }
     };
 
     glEnable(GL_TEXTURE_2D);
@@ -936,6 +1057,71 @@ void Renderer::DrawTexture(TextureResource& texture, int x, int y, int w, int h,
     glDisable(GL_TEXTURE_2D);
     glDisable(GL_BLEND);
   }
+}
+
+void Renderer::DrawTexture(GLuint id, int textureW, int textureH, int x, int y, int w, int h, bool keepratio, bool tiled, Colors::ColorARGB color)
+{
+  CHECKGLCONTEXT;
+
+  if (id != 0) glBindTexture(GL_TEXTURE_2D, id);
+
+  if (keepratio && textureW != 0 && textureH != 0)
+  {
+    float areaRatio = (float)w / (float)h;
+    float textureRatio = (float)textureW / (float)textureH;
+    if (areaRatio < textureRatio)
+    {
+      double height = (float)w / textureRatio;
+      y += (h - (int) height) / 2;
+      h = (int)height;
+    }
+    else
+    {
+      double width = (float)h * textureRatio;
+      x += (w - (int) width) / 2;
+      w = (int)width;
+    }
+  }
+
+  float tx = tiled ? (float)w / (float)textureW : 1.f;
+  float ty = tiled ? (float)h / (float)textureH : 1.f;
+  Vertex vertices[Vertex::sVertexPerRectangle]
+    {
+      { .Target={ x    , y     }, .Source={ 0.f,  ty } },
+      { .Target={ x    , y + h }, .Source={ 0.f, 0.f } },
+      { .Target={ x + w, y     }, .Source={  tx,  ty } },
+      { .Target={ x + w, y     }, .Source={  tx,  ty } },
+      { .Target={ x    , y + h }, .Source={ 0.f, 0.f } },
+      { .Target={ x + w, y + h }, .Source={  tx, 0.f } }
+    };
+
+  glEnable(GL_TEXTURE_2D);
+  glEnable(GL_BLEND);
+  glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, tiled ? GL_REPEAT : GL_CLAMP_TO_EDGE);
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, tiled ? GL_REPEAT : GL_CLAMP_TO_EDGE);
+
+  glColor4ub((GLubyte)(color >> 24),
+             (GLubyte)(color >> 16),
+             (GLubyte)(color >> 8),
+             (GLubyte)(color >> 0));
+
+  glEnableClientState(GL_VERTEX_ARRAY);
+  glEnableClientState(GL_TEXTURE_COORD_ARRAY);
+
+  glVertexPointer(2, GL_FLOAT, sizeof(Vertex), &vertices[0].Target);
+  glTexCoordPointer(2, GL_FLOAT, sizeof(Vertex), &vertices[0].Source);
+
+  glDrawArrays(GL_TRIANGLES, 0, Vertex::sVertexPerRectangle);
+
+  glDisableClientState(GL_VERTEX_ARRAY);
+  glDisableClientState(GL_TEXTURE_COORD_ARRAY);
+
+  glColor4ub(0xFF, 0xFF, 0xFF, 0xFF);
+
+  glDisable(GL_TEXTURE_2D);
+  glDisable(GL_BLEND);
 }
 
 void Renderer::DrawTexture(TextureResource& texture, int x, int y, int w, int h, bool flipX, bool flipY, bool keepratio, Colors::ColorARGB color)
@@ -974,12 +1160,12 @@ void Renderer::DrawTexture(TextureResource& texture, int x, int y, int w, int h,
     float ty = tiled ? (float)h / texture.realHeight() : 1.f;
     Vertex vertices[Vertex::sVertexPerRectangle]
       {
-        { { x1, y1 }, { 0.f,  ty } },
-        { { x1, y2 }, { 0.f, 0.f } },
-        { { x2, y1 }, {  tx,  ty } },
-        { { x2, y1 }, {  tx,  ty } },
-        { { x1, y2 }, { 0.f, 0.f } },
-        { { x2, y2 }, {  tx, 0.f } }
+        { .Target={ x1, y1 }, .Source={ 0.f,  ty } },
+        { .Target={ x1, y2 }, .Source={ 0.f, 0.f } },
+        { .Target={ x2, y1 }, .Source={  tx,  ty } },
+        { .Target={ x2, y1 }, .Source={  tx,  ty } },
+        { .Target={ x1, y2 }, .Source={ 0.f, 0.f } },
+        { .Target={ x2, y2 }, .Source={  tx, 0.f } }
       };
 
     glEnable(GL_TEXTURE_2D);
@@ -1012,6 +1198,77 @@ void Renderer::DrawTexture(TextureResource& texture, int x, int y, int w, int h,
   }
 }
 
+void Renderer::DrawTexture(GLuint id, int textureW, int textureH, int x, int y, int w, int h, bool flipX, bool flipY, bool keepratio, bool tiled, Colors::ColorARGB color)
+{
+  CHECKGLCONTEXT;
+
+  if (id != 0) glBindTexture(GL_TEXTURE_2D, id);
+
+  if (keepratio && textureW != 0 && textureH != 0)
+  {
+    float areaRatio = (float)w / (float)h;
+    float textureRatio = (float)textureW / (float)textureH;
+    if (areaRatio < textureRatio)
+    {
+      double height = (float)w / textureRatio;
+      y += (h - (int) height) / 2;
+      h = (int)height;
+    }
+    else
+    {
+      double width = (float)h * textureRatio;
+      x += (w - (int) width) / 2;
+      w = (int)width;
+    }
+  }
+
+  int x1 = x;
+  int x2 = x;
+  if (flipX) x1 += w; else x2 += w;
+  int y1 = y;
+  int y2 = y;
+  if (flipY) y1 += h; else y2 += h;
+  float tx = tiled ? (float)w / (float)textureW : 1.f;
+  float ty = tiled ? (float)h / (float)textureH : 1.f;
+  Vertex vertices[Vertex::sVertexPerRectangle]
+    {
+      { .Target={ x1, y1 }, .Source={ 0.f,  ty } },
+      { .Target={ x1, y2 }, .Source={ 0.f, 0.f } },
+      { .Target={ x2, y1 }, .Source={  tx,  ty } },
+      { .Target={ x2, y1 }, .Source={  tx,  ty } },
+      { .Target={ x1, y2 }, .Source={ 0.f, 0.f } },
+      { .Target={ x2, y2 }, .Source={  tx, 0.f } }
+    };
+
+  glEnable(GL_TEXTURE_2D);
+  glEnable(GL_BLEND);
+  glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, tiled ? GL_REPEAT : GL_CLAMP_TO_EDGE);
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, tiled ? GL_REPEAT : GL_CLAMP_TO_EDGE);
+
+  glColor4ub((GLubyte)(color >> 24),
+             (GLubyte)(color >> 16),
+             (GLubyte)(color >> 8),
+             (GLubyte)(color >> 0));
+
+  glEnableClientState(GL_VERTEX_ARRAY);
+  glEnableClientState(GL_TEXTURE_COORD_ARRAY);
+
+  glVertexPointer(2, GL_FLOAT, sizeof(Vertex), &vertices[0].Target);
+  glTexCoordPointer(2, GL_FLOAT, sizeof(Vertex), &vertices[0].Source);
+
+  glDrawArrays(GL_TRIANGLES, 0, Vertex::sVertexPerRectangle);
+
+  glDisableClientState(GL_VERTEX_ARRAY);
+  glDisableClientState(GL_TEXTURE_COORD_ARRAY);
+
+  glColor4ub(0xFF, 0xFF, 0xFF, 0xFF);
+
+  glDisable(GL_TEXTURE_2D);
+  glDisable(GL_BLEND);
+}
+
 void Renderer::DrawTexture(TextureResource& texture, int x, int y, int w, int h, bool keepratio,
                            Colors::ColorARGB topleftcolor, Colors::ColorARGB toprightcolor,
                            Colors::ColorARGB bottomrightcolor, Colors::ColorARGB bottomleftcolor)
@@ -1035,7 +1292,6 @@ void Renderer::DrawTexture(TextureResource& texture, int x, int y, int w, int h,
       w = (int)width;
     }
   }
-  //DrawRectangle(x, y, w, h, 0x00FF0040);
 
   if (texture.bind())
   {
@@ -1044,12 +1300,12 @@ void Renderer::DrawTexture(TextureResource& texture, int x, int y, int w, int h,
     float ty = tiled ? (float)h / texture.realHeight() : 1.f;
     Vertex vertices[Vertex::sVertexPerRectangle]
     {
-      { { x    , y     }, { 0.f,  ty } },
-      { { x    , y + h }, { 0.f, 0.f } },
-      { { x + w, y     }, {  tx,  ty } },
-      { { x + w, y     }, {  tx,  ty } },
-      { { x    , y + h }, { 0.f, 0.f } },
-      { { x + w, y + h }, {  tx, 0.f } }
+      { .Target={ x    , y     }, .Source={ 0.f,  ty } },
+      { .Target={ x    , y + h }, .Source={ 0.f, 0.f } },
+      { .Target={ x + w, y     }, .Source={  tx,  ty } },
+      { .Target={ x + w, y     }, .Source={  tx,  ty } },
+      { .Target={ x    , y + h }, .Source={ 0.f, 0.f } },
+      { .Target={ x + w, y + h }, .Source={  tx, 0.f } }
     };
 
     GLuint colors[Vertex::sVertexPerRectangle];
@@ -1086,6 +1342,79 @@ void Renderer::DrawTexture(TextureResource& texture, int x, int y, int w, int h,
     glDisable(GL_TEXTURE_2D);
     glDisable(GL_BLEND);
   }
+}
+
+void Renderer::DrawTexture(GLuint id, int textureW, int textureH, int x, int y, int w, int h, bool keepratio, bool tiled,
+                           Colors::ColorARGB topleftcolor, Colors::ColorARGB toprightcolor,
+                           Colors::ColorARGB bottomrightcolor, Colors::ColorARGB bottomleftcolor)
+{
+  CHECKGLCONTEXT;
+
+  if (id != 0) glBindTexture(GL_TEXTURE_2D, id);
+
+  if (keepratio && textureW != 0 && textureH != 0)
+  {
+    float areaRatio = (float)w / (float)h;
+    float textureRatio = (float)textureW / (float)textureH;
+    if (areaRatio < textureRatio)
+    {
+      double height = (float)w / textureRatio;
+      y += (h - (int) height) / 2;
+      h = (int)height;
+    }
+    else
+    {
+      double width = (float)h * textureRatio;
+      x += (w - (int) width) / 2;
+      w = (int)width;
+    }
+  }
+
+  float tx = tiled ? (float)w / (float)textureW : 1.f;
+  float ty = tiled ? (float)h / (float)textureH : 1.f;
+  Vertex vertices[Vertex::sVertexPerRectangle]
+    {
+      { .Target={ x    , y     }, .Source={ 0.f,  ty } },
+      { .Target={ x    , y + h }, .Source={ 0.f, 0.f } },
+      { .Target={ x + w, y     }, .Source={  tx,  ty } },
+      { .Target={ x + w, y     }, .Source={  tx,  ty } },
+      { .Target={ x    , y + h }, .Source={ 0.f, 0.f } },
+      { .Target={ x + w, y + h }, .Source={  tx, 0.f } }
+    };
+
+  GLuint colors[Vertex::sVertexPerRectangle];
+  ColorToByteArray((GLubyte*)&colors[0], topleftcolor);
+  ColorToByteArray((GLubyte*)&colors[1], bottomleftcolor);
+  ColorToByteArray((GLubyte*)&colors[2], toprightcolor);
+  colors[3] = colors[2];
+  colors[4] = colors[1];
+  ColorToByteArray((GLubyte*)&colors[5], bottomrightcolor);
+
+  glEnable(GL_TEXTURE_2D);
+  glEnable(GL_BLEND);
+  glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, tiled ? GL_REPEAT : GL_CLAMP_TO_EDGE);
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, tiled ? GL_REPEAT : GL_CLAMP_TO_EDGE);
+
+  glEnableClientState(GL_VERTEX_ARRAY);
+  glEnableClientState(GL_TEXTURE_COORD_ARRAY);
+  glEnableClientState(GL_COLOR_ARRAY);
+
+  glVertexPointer(2, GL_FLOAT, sizeof(Vertex), &vertices[0].Target);
+  glTexCoordPointer(2, GL_FLOAT, sizeof(Vertex), &vertices[0].Source);
+  glColorPointer(4, GL_UNSIGNED_BYTE, 0, colors);
+
+  glDrawArrays(GL_TRIANGLES, 0, Vertex::sVertexPerRectangle);
+
+  glDisableClientState(GL_VERTEX_ARRAY);
+  glDisableClientState(GL_TEXTURE_COORD_ARRAY);
+  glDisableClientState(GL_COLOR_ARRAY);
+
+  glColor4ub(0xFF, 0xFF, 0xFF, 0xFF);
+
+  glDisable(GL_TEXTURE_2D);
+  glDisable(GL_BLEND);
 }
 
 void Renderer::DrawTexture(TextureResource& texture, int x, int y, int w, int h, bool keepratio,
@@ -1128,12 +1457,12 @@ void Renderer::DrawTexture(TextureResource& texture, int x, int y, int w, int h,
     float ty = tiled ? (float)h / texture.realHeight() : 1.f;
     Vertex vertices[Vertex::sVertexPerRectangle]
     {
-      { { x1, y1 }, { 0.f,  ty } },
-      { { x1, y2 }, { 0.f, 0.f } },
-      { { x2, y1 }, {  tx,  ty } },
-      { { x2, y1 }, {  tx,  ty } },
-      { { x1, y2 }, { 0.f, 0.f } },
-      { { x2, y2 }, {  tx, 0.f } }
+      { .Target={ x1, y1 }, .Source={ 0.f,  ty } },
+      { .Target={ x1, y2 }, .Source={ 0.f, 0.f } },
+      { .Target={ x2, y1 }, .Source={  tx,  ty } },
+      { .Target={ x2, y1 }, .Source={  tx,  ty } },
+      { .Target={ x1, y2 }, .Source={ 0.f, 0.f } },
+      { .Target={ x2, y2 }, .Source={  tx, 0.f } }
     };
 
     GLuint colors[Vertex::sVertexPerRectangle];
@@ -1189,5 +1518,100 @@ void Renderer::DrawTexture(TextureResource& texture, int x, int y, int w, int h,
   }
 }
 
+void Renderer::DrawTexture(GLuint id, int textureW, int textureH, int x, int y, int w, int h, bool keepratio, bool tiled,
+                           bool flipOnX, bool flipOnY,
+                           Colors::ColorARGB topleftcolor, Colors::ColorARGB toprightcolor,
+                           Colors::ColorARGB bottomrightcolor, Colors::ColorARGB bottomleftcolor,
+                           float topAlphaReflection, float bottomAlphaReflection)
+{
+  CHECKGLCONTEXT;
 
+  if (id != 0) glBindTexture(GL_TEXTURE_2D, id);
 
+  if (keepratio && textureW != 0 && textureH != 0)
+  {
+    float areaRatio = (float)w / (float)h;
+    float textureRatio = (float)textureW / (float)textureH;
+    if (areaRatio < textureRatio)
+    {
+      double height = (float)w / textureRatio;
+      y += (h - (int) height) / 2;
+      h = (int)height;
+    }
+    else
+    {
+      double width = (float)h * textureRatio;
+      x += (w - (int) width) / 2;
+      w = (int)width;
+    }
+  }
+
+  int x1 = x;
+  int x2 = x;
+  if (flipOnX) x1 += w; else x2 += w;
+  int y1 = y;
+  int y2 = y;
+  if (flipOnY) y1 += h; else y2 += h;
+  float tx = tiled ? (float)w / (float)textureW : 1.f;
+  float ty = tiled ? (float)h / (float)textureH : 1.f;
+  Vertex vertices[Vertex::sVertexPerRectangle]
+    {
+      { { x1, y1 }, { 0.f,  ty } },
+      { { x1, y2 }, { 0.f, 0.f } },
+      { { x2, y1 }, {  tx,  ty } },
+      { { x2, y1 }, {  tx,  ty } },
+      { { x1, y2 }, { 0.f, 0.f } },
+      { { x2, y2 }, {  tx, 0.f } }
+    };
+
+  GLuint colors[Vertex::sVertexPerRectangle];
+  ColorToByteArray((GLubyte*)&colors[0], topleftcolor);
+  ColorToByteArray((GLubyte*)&colors[1], bottomleftcolor);
+  ColorToByteArray((GLubyte*)&colors[2], toprightcolor);
+  colors[3] = colors[2];
+  colors[4] = colors[1];
+  ColorToByteArray((GLubyte*)&colors[5], bottomrightcolor);
+
+  glEnable(GL_TEXTURE_2D);
+  glEnable(GL_BLEND);
+  glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, tiled ? GL_REPEAT : GL_CLAMP_TO_EDGE);
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, tiled ? GL_REPEAT : GL_CLAMP_TO_EDGE);
+
+  glEnableClientState(GL_VERTEX_ARRAY);
+  glEnableClientState(GL_TEXTURE_COORD_ARRAY);
+  glEnableClientState(GL_COLOR_ARRAY);
+
+  glVertexPointer(2, GL_FLOAT, sizeof(Vertex), &vertices[0].Target);
+  glTexCoordPointer(2, GL_FLOAT, sizeof(Vertex), &vertices[0].Source);
+  glColorPointer(4, GL_UNSIGNED_BYTE, 0, colors);
+
+  glDrawArrays(GL_TRIANGLES, 0, Vertex::sVertexPerRectangle);
+
+  if (topAlphaReflection != 0 || bottomAlphaReflection != 0)
+  {
+    for(int i = Vertex::sVertexPerRectangle; --i >= 0;)
+    {
+      vertices[i].Target.Y += (float)h;
+      vertices[i].Source.Y = vertices[i].Source.Y == 0 ? 1 : 0;
+    }
+    ColorToByteArray((GLubyte*)&colors[0], (topleftcolor & 0xFFFFFF00) | (int)((float)(topleftcolor & 0xFF) * topAlphaReflection));
+    ColorToByteArray((GLubyte*)&colors[1], (bottomleftcolor & 0xFFFFFF00) | (int)((float)(bottomleftcolor & 0xFF) * bottomAlphaReflection));
+    ColorToByteArray((GLubyte*)&colors[2], (toprightcolor & 0xFFFFFF00) | (int)((float)(toprightcolor & 0xFF) * topAlphaReflection));
+    colors[3] = colors[2];
+    colors[4] = colors[1];
+    ColorToByteArray((GLubyte*)&colors[5], (bottomrightcolor & 0xFFFFFF00) | (int)((float)(bottomrightcolor & 0xFF) * bottomAlphaReflection));
+
+    glDrawArrays(GL_TRIANGLES, 0, Vertex::sVertexPerRectangle);
+  }
+
+  glDisableClientState(GL_VERTEX_ARRAY);
+  glDisableClientState(GL_TEXTURE_COORD_ARRAY);
+  glDisableClientState(GL_COLOR_ARRAY);
+
+  glColor4ub(0xFF, 0xFF, 0xFF, 0xFF);
+
+  glDisable(GL_TEXTURE_2D);
+  glDisable(GL_BLEND);
+}

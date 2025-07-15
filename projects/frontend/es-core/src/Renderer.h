@@ -25,7 +25,7 @@ class Renderer : public StaticLifeCycleControler<Renderer>
 {
   private:
     //! GL Context thread handle
-    pthread_t mGLContextThread;
+    static pthread_t sGLContextThread;
 
     //! New clipping rectangle stack
     Stack<Rectangle> mClippings;
@@ -95,6 +95,8 @@ class Renderer : public StaticLifeCycleControler<Renderer>
     void RotateViewport();
 
   public:
+    static bool IsContextThread() { return sGLContextThread == pthread_self(); }
+
     static void ColorToByteArray(GLubyte* array, Colors::ColorARGB color)
     {
       #ifdef LITTLE_ENDIAN
@@ -197,7 +199,7 @@ class Renderer : public StaticLifeCycleControler<Renderer>
      * @brief Get current clipping
      * @return Current
      */
-    Rectangle CurrentClipping() const { return Rectangle(mCurrentClipping).Move(-mLastXTranslation, -mLastYTranslation); }
+    [[nodiscard]] Rectangle CurrentClipping() const { return Rectangle(mCurrentClipping).Move(-mLastXTranslation, -mLastYTranslation); }
 
     /*
      * Drawing
@@ -468,18 +470,60 @@ class Renderer : public StaticLifeCycleControler<Renderer>
      */
     static void DrawTexture(TextureResource& texture, int x, int y, int w, int h, Colors::ColorARGB color)  { DrawTexture(texture, x, y, w, h, false, color); }
 
+    /*!
+     * @brief Draw a texture using full coordinates, width/height, ratio & and blending colors
+     * @param texture Texture to draw
+     * @param x X coordinate
+     * @param y Y coordinate
+     * @param w Width
+     * @param h Height
+     * @param keepratio True to keep ratio
+     * @param topleftcolor Top left color blending
+     * @param toprightcolor  Top right color blending
+     * @param bottomrightcolor Bottom Right color blending
+     * @param bottomleftcolor Bottom Left color blending
+     */
     static void DrawTexture(TextureResource& texture, int x, int y, int w, int h, bool keepratio,
                             Colors::ColorARGB topleftcolor,
                             Colors::ColorARGB toprightcolor,
                             Colors::ColorARGB bottomrightcolor,
                             Colors::ColorARGB bottomleftcolor);
 
+    /*!
+     * @brief Draw a texture using full coordinates, width/height and blending colors
+     * @param texture Texture to draw
+     * @param x X coordinate
+     * @param y Y coordinate
+     * @param w Width
+     * @param h Height
+     * @param topleftcolor Top left color blending
+     * @param toprightcolor  Top right color blending
+     * @param bottomrightcolor Bottom Right color blending
+     * @param bottomleftcolor Bottom Left color blending
+     */
     static void DrawTexture(TextureResource& texture, int x, int y, int w, int h,
                             Colors::ColorARGB topleftcolor,
                             Colors::ColorARGB toprightcolor,
                             Colors::ColorARGB bottomrightcolor,
                             Colors::ColorARGB bottomleftcolor) { DrawTexture(texture, x, y, w, h, false, topleftcolor, toprightcolor, bottomrightcolor, bottomleftcolor); }
 
+    /*!
+     * @brief Draw a texture using full coordinates, width/height, ratio,  blending colors & lower reflection
+     * @param texture Texture to draw
+     * @param x X coordinate
+     * @param y Y coordinate
+     * @param w Width
+     * @param h Height
+     * @param keepratio True to keep ratio
+     * @param flipOnX True to flip texture around vertical axis
+     * @param flipOnY True to flip texture around horizontal axis
+     * @param topleftcolor Top left color blending
+     * @param toprightcolor  Top right color blending
+     * @param bottomrightcolor Bottom Right color blending
+     * @param bottomleftcolor Bottom Left color blending
+     * @param topAlphaReflection Top alpha reflection
+     * @param bottomAlphaReflection Bottom alpha reflection
+     */
     static void DrawTexture(TextureResource& texture, int x, int y, int w, int h, bool keepratio,
                             bool flipOnX, bool flipOnY,
                             Colors::ColorARGB topleftcolor,
@@ -489,6 +533,22 @@ class Renderer : public StaticLifeCycleControler<Renderer>
                             float topAlphaReflection,
                             float bottomAlphaReflection);
 
+    /*!
+     * @brief Draw a texture using full coordinates, width/height,  blending colors & lower reflection
+     * @param texture Texture to draw
+     * @param x X coordinate
+     * @param y Y coordinate
+     * @param w Width
+     * @param h Height
+     * @param flipOnX True to flip texture around vertical axis
+     * @param flipOnY True to flip texture around horizontal axis
+     * @param topleftcolor Top left color blending
+     * @param toprightcolor  Top right color blending
+     * @param bottomrightcolor Bottom Right color blending
+     * @param bottomleftcolor Bottom Left color blending
+     * @param topAlphaReflection Top alpha reflection
+     * @param bottomAlphaReflection Bottom alpha reflection
+     */
     static void DrawTexture(TextureResource& texture, int x, int y, int w, int h,
                             bool flipOnX, bool flipOnY,
                             Colors::ColorARGB topleftcolor,
@@ -497,6 +557,229 @@ class Renderer : public StaticLifeCycleControler<Renderer>
                             Colors::ColorARGB bottomleftcolor,
                             float topAlphaReflection,
                             float bottomAlphaReflection) { DrawTexture(texture, x, y, w, h, false, flipOnX, flipOnY, topleftcolor, toprightcolor, bottomrightcolor, bottomleftcolor, topAlphaReflection, bottomAlphaReflection); }
+
+    /*
+     * High level GL with low-level parameters (for use in new textures)
+     */
+
+    /*!
+     * @brief Draw a texture using full coordinates, width/height, keeping ratio yes/no
+     * @param id GL Texture ID
+     * @param textureW Texture width
+     * @param textureH Texture width
+     * @param x X coordinate
+     * @param y Y coordinate
+     * @param w Width
+     * @param h Height
+     * @param keepratio True to keep ratio, false to stretch
+     */
+    static void DrawTexture(GLuint id, int textureW, int textureH, int x, int y, int w, int h, bool keepratio, bool tiled);
+
+    /*!
+     * @brief Draw a texture using full coordinates & texture width/height
+     * @param id GL Texture ID
+     * @param textureW Texture width
+     * @param textureH Texture width
+     * @param x X coordinate
+     * @param y Y coordinate
+     */
+    static void DrawTexture(GLuint id, int textureW, int textureH, int x, int y, bool tiled) { DrawTexture(id, textureW, textureH, x, y, textureW, textureH, false, tiled); }
+
+    /*!
+     * @brief Draw a texture using full coordinates & width/height
+     * @param id GL Texture ID
+     * @param textureW Texture width
+     * @param textureH Texture width
+     * @param x X coordinate
+     * @param y Y coordinate
+     */
+    static void DrawTexture(GLuint id, int textureW, int textureH, int x, int y, int w, int h, bool tiled) { DrawTexture(id, textureW, textureH, x, y, w, h, false, tiled); }
+
+    /*!
+     * @brief Draw a texture using full coordinates, width/height, keeping ratio yes/no and a given blending alpha
+     * @param id GL Texture ID
+     * @param textureW Texture width
+     * @param textureH Texture width
+     * @param x X coordinate
+     * @param y Y coordinate
+     * @param w Width
+     * @param h Height
+     * @param keepratio True to keep ratio, false to stretch
+     * @param color Blending alpha
+     */
+    static void DrawTexture(GLuint id, int textureW, int textureH, int x, int y, int w, int h, bool keepratio, bool tiled, unsigned char alpha);
+
+    /*!
+     * @brief Draw a texture using full coordinates, texture width/height and a given blending alpha
+     * @param id GL Texture ID
+     * @param textureW Texture width
+     * @param textureH Texture width
+     * @param x X coordinate
+     * @param y Y coordinate
+     * @param color Blending alpha
+     */
+    static void DrawTexture(GLuint id, int textureW, int textureH, int x, int y, bool tiled, unsigned char alpha) { DrawTexture(id, textureW, textureH, x, y, textureW, textureH, false, tiled, alpha); }
+
+    /*!
+     * @brief Draw a texture using full coordinates, width/height and a given blending alpha
+     * @param id GL Texture ID
+     * @param textureW Texture width
+     * @param textureH Texture width
+     * @param x X coordinate
+     * @param y Y coordinate
+     * @param w Width
+     * @param h Height
+     * @param color Blending alpha
+     */
+    static void DrawTexture(GLuint id, int textureW, int textureH, int x, int y, int w, int h, bool tiled, unsigned char alpha) { DrawTexture(id, textureW, textureH, x, y, w, h, false, tiled, alpha); }
+
+    /*!
+     * @brief Draw a texture using full coordinates, width/height, keeping ratio yes/no and a given blending color
+     * @param id GL Texture ID
+     * @param textureW Texture width
+     * @param textureH Texture width
+     * @param x X coordinate
+     * @param y Y coordinate
+     * @param w Width
+     * @param h Height
+     * @param keepratio True to keep ratio, false to stretch
+     * @param color Blending color
+     */
+    static void DrawTexture(GLuint id, int textureW, int textureH, int x, int y, int w, int h, bool keepratio, bool tiled, Colors::ColorARGB color);
+
+    /*!
+     * @brief Draw a texture using full coordinates, width/height, keeping ratio yes/no and a given blending color
+     * @param id GL Texture ID
+     * @param textureW Texture width
+     * @param textureH Texture width
+     * @param x X coordinate
+     * @param y Y coordinate
+     * @param w Width
+     * @param h Height
+     * @param keepratio True to keep ratio, false to stretch
+     * @param color Blending color
+     */
+    static void DrawTexture(GLuint id, int textureW, int textureH, int x, int y, int w, int h, bool flipX, bool flipY, bool keepratio, bool tiled, Colors::ColorARGB color);
+
+    /*!
+     * @brief Draw a texture using full coordinates, texture width/height and a given blending color
+     * @param id GL Texture ID
+     * @param textureW Texture width
+     * @param textureH Texture width
+     * @param x X coordinate
+     * @param y Y coordinate
+     * @param color Blending color
+     */
+    static void DrawTexture(GLuint id, int textureW, int textureH, int x, int y, bool tiled, Colors::ColorARGB color) { DrawTexture(id, textureW, textureH, x, y, textureW, textureH, false, tiled, color); }
+
+    /*!
+     * @brief Draw a texture using full coordinates, width/height and a given blending color
+     * @param id GL Texture ID
+     * @param textureW Texture width
+     * @param textureH Texture width
+     * @param x X coordinate
+     * @param y Y coordinate
+     * @param w Width
+     * @param h Height
+     * @param color Blending color
+     */
+    static void DrawTexture(GLuint id, int textureW, int textureH, int x, int y, int w, int h, bool tiled, Colors::ColorARGB color)  { DrawTexture(id, textureW, textureH, x, y, w, h, false, tiled, color); }
+
+    /*!
+     * @brief Draw a texture using full coordinates, width/height, ratio & and blending colors
+     * @param id GL Texture ID
+     * @param textureW Texture width
+     * @param textureH Texture width
+     * @param x X coordinate
+     * @param y Y coordinate
+     * @param w Width
+     * @param h Height
+     * @param keepratio True to keep ratio
+     * @param topleftcolor Top left color blending
+     * @param toprightcolor  Top right color blending
+     * @param bottomrightcolor Bottom Right color blending
+     * @param bottomleftcolor Bottom Left color blending
+     */
+    static void DrawTexture(GLuint id, int textureW, int textureH, int x, int y, int w, int h, bool keepratio, bool tiled,
+                            Colors::ColorARGB topleftcolor,
+                            Colors::ColorARGB toprightcolor,
+                            Colors::ColorARGB bottomrightcolor,
+                            Colors::ColorARGB bottomleftcolor);
+
+    /*!
+     * @brief Draw a texture using full coordinates, width/height and blending colors
+     * @param id GL Texture ID
+     * @param textureW Texture width
+     * @param textureH Texture width
+     * @param x X coordinate
+     * @param y Y coordinate
+     * @param w Width
+     * @param h Height
+     * @param topleftcolor Top left color blending
+     * @param toprightcolor  Top right color blending
+     * @param bottomrightcolor Bottom Right color blending
+     * @param bottomleftcolor Bottom Left color blending
+     */
+    static void DrawTexture(GLuint id, int textureW, int textureH, int x, int y, int w, int h, bool tiled,
+                            Colors::ColorARGB topleftcolor,
+                            Colors::ColorARGB toprightcolor,
+                            Colors::ColorARGB bottomrightcolor,
+                            Colors::ColorARGB bottomleftcolor) { DrawTexture(id, textureW, textureH, x, y, w, h, false, tiled, topleftcolor, toprightcolor, bottomrightcolor, bottomleftcolor); }
+
+    /*!
+     * @brief Draw a texture using full coordinates, width/height, ratio,  blending colors & lower reflection
+     * @param id GL Texture ID
+     * @param textureW Texture width
+     * @param textureH Texture width
+     * @param x X coordinate
+     * @param y Y coordinate
+     * @param w Width
+     * @param h Height
+     * @param keepratio True to keep ratio
+     * @param flipOnX True to flip texture around vertical axis
+     * @param flipOnY True to flip texture around horizontal axis
+     * @param topleftcolor Top left color blending
+     * @param toprightcolor  Top right color blending
+     * @param bottomrightcolor Bottom Right color blending
+     * @param bottomleftcolor Bottom Left color blending
+     * @param topAlphaReflection Top alpha reflection
+     * @param bottomAlphaReflection Bottom alpha reflection
+     */
+    static void DrawTexture(GLuint id, int textureW, int textureH, int x, int y, int w, int h, bool keepratio, bool tiled,
+                            bool flipOnX, bool flipOnY,
+                            Colors::ColorARGB topleftcolor,
+                            Colors::ColorARGB toprightcolor,
+                            Colors::ColorARGB bottomrightcolor,
+                            Colors::ColorARGB bottomleftcolor,
+                            float topAlphaReflection,
+                            float bottomAlphaReflection);
+
+    /*!
+     * @brief Draw a texture using full coordinates, width/height,  blending colors & lower reflection
+     * @param id GL Texture ID
+     * @param textureW Texture width
+     * @param textureH Texture width
+     * @param x X coordinate
+     * @param y Y coordinate
+     * @param w Width
+     * @param h Height
+     * @param flipOnX True to flip texture around vertical axis
+     * @param flipOnY True to flip texture around horizontal axis
+     * @param topleftcolor Top left color blending
+     * @param toprightcolor  Top right color blending
+     * @param bottomrightcolor Bottom Right color blending
+     * @param bottomleftcolor Bottom Left color blending
+     * @param topAlphaReflection Top alpha reflection
+     * @param bottomAlphaReflection Bottom alpha reflection
+     */
+    static void DrawTexture(GLuint id, int textureW, int textureH, int x, int y, int w, int h, bool tiled,
+                            bool flipOnX, bool flipOnY,
+                            Colors::ColorARGB topleftcolor,
+                            Colors::ColorARGB toprightcolor,
+                            Colors::ColorARGB bottomrightcolor,
+                            Colors::ColorARGB bottomleftcolor,
+                            float topAlphaReflection,
+                            float bottomAlphaReflection) { DrawTexture(id, textureW, textureH, x, y, w, h, false, tiled, flipOnX, flipOnY, topleftcolor, toprightcolor, bottomrightcolor, bottomleftcolor, topAlphaReflection, bottomAlphaReflection); }
 
     /*
      * Accessors

@@ -132,7 +132,7 @@ RenderingError TextureHolder::Load()
   mStatus = Status::Loaded;
 
   // Upload to GPU
-  if (mGLTextureID == 0)
+  if (mGLTextureID == 0 && Renderer::IsContextThread())
     return Prepare();
 
   return RenderingError::NoError;
@@ -381,8 +381,8 @@ ByteArray TextureHolder::DecodeImage(const ByteArray& data, int& width, int& hei
       // do on-the-fly argb to abgr convertion
       rawData.ExpandTo(width * height * 4);
       unsigned char* tempData = rawData.BufferReadWrite();
-      int w = (int)width;
-      for (int y = (int)height; --y >= 0; )
+      int w = width;
+      for (int y = height; --y >= 0; )
       {
         unsigned int* argb = (unsigned int*)FreeImage_GetScanLine(fiBitmap, y);
         unsigned int* abgr = (unsigned int*)(tempData + (y * width * 4));
@@ -405,3 +405,70 @@ ByteArray TextureHolder::DecodeImage(const ByteArray& data, int& width, int& hei
 
   return rawData;
 }
+
+void TextureHolder::Render(int x, int y, int w, int h, bool keepratio, bool tiled)
+{
+  // Touch
+  Touch();
+
+  // Bind
+  if (Prepare() == RenderingError::NoError)
+    Renderer::DrawTexture(mGLTextureID, mWidth, mHeight, x, y, w, h, keepratio, tiled);
+}
+
+void TextureHolder::Render(int x, int y, int w, int h, bool keepratio, bool tiled, unsigned char alpha)
+{
+  // Touch
+  Touch();
+
+  // Bind
+  if (Prepare() == RenderingError::NoError)
+    Renderer::DrawTexture(mGLTextureID, mWidth, mHeight, x, y, w, h, keepratio, tiled, alpha);
+}
+
+void TextureHolder::Render(int x, int y, int w, int h, bool keepratio, bool tiled, Colors::ColorARGB color)
+{
+  // Touch
+  Touch();
+
+  // Bind
+  if (Prepare() == RenderingError::NoError)
+    Renderer::DrawTexture(mGLTextureID, mWidth, mHeight, x, y, w, h, keepratio, tiled, color);
+}
+
+void TextureHolder::Render(int x, int y, int w, int h, bool flipX, bool flipY, bool keepratio, bool tiled,
+                           Colors::ColorARGB color)
+{
+  // Touch
+  Touch();
+
+  // Bind
+  if (Prepare() == RenderingError::NoError)
+    Renderer::DrawTexture(mGLTextureID, mWidth, mHeight, x, y, w, h, flipX, flipY, keepratio, tiled, color);
+}
+
+void TextureHolder::Render(int x, int y, int w, int h, bool keepratio, bool tiled, Colors::ColorARGB topleftcolor,
+                           Colors::ColorARGB toprightcolor, Colors::ColorARGB bottomrightcolor,
+                           Colors::ColorARGB bottomleftcolor)
+{
+  // Touch
+  Touch();
+
+  // Bind
+  if (Prepare() == RenderingError::NoError)
+    Renderer::DrawTexture(mGLTextureID, mWidth, mHeight, x, y, w, h, keepratio, tiled, topleftcolor, toprightcolor, bottomrightcolor, bottomleftcolor);
+}
+
+void TextureHolder::Render(int x, int y, int w, int h, bool keepratio, bool tiled, bool flipOnX, bool flipOnY,
+                           Colors::ColorARGB topleftcolor, Colors::ColorARGB toprightcolor,
+                           Colors::ColorARGB bottomrightcolor, Colors::ColorARGB bottomleftcolor,
+                           float topAlphaReflection, float bottomAlphaReflection)
+{
+  // Touch
+  Touch();
+
+  // Bind
+  if (Prepare() == RenderingError::NoError)
+    Renderer::DrawTexture(mGLTextureID, mWidth, mHeight, x, y, w, h, keepratio, tiled, flipOnX, flipOnY, topleftcolor, toprightcolor, bottomrightcolor, bottomleftcolor, topAlphaReflection, bottomAlphaReflection);
+}
+

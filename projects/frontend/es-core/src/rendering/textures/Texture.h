@@ -111,7 +111,7 @@ class Texture
      * @brief Check if underlying object exists
      * @return True if the underlying object is not null
      */
-    bool Valid() const
+    [[nodiscard]] bool Valid() const
     {
       return (mTexture != nullptr);
     }
@@ -193,13 +193,13 @@ class Texture
      * @param path new file path
      * @note If the texture is already loaded, it is unloaded
      */
-    void SetPath(const Path& path);
+    //void SetPath(const Path& path);
 
     /*!
      * @brief Check if the texture is ready to be drawn
      * @return True if the texture is loaded or loading
      */
-    bool IsReady() const
+    [[nodiscard]] bool IsReady() const
     {
       if (mTexture != nullptr) return mTexture->Status() == TextureHolder::Status::Loaded;
       return false;
@@ -226,4 +226,186 @@ class Texture
       return 0;
     }
 
+    /*
+     * High level rendering
+     */
+
+    /*!
+     * @brief Draw the current texture using full coordinates, width/height, keeping ratio yes/no
+     * @param x X coordinate
+     * @param y Y coordinate
+     * @param w Width
+     * @param h Height
+     * @param keepratio True to keep ratio, false to stretch
+     */
+    void Render(int x, int y, int w, int h, bool keepratio, bool tiled);
+
+    /*!
+     * @brief Draw the current texture using full coordinates & texture width/height
+     * @param x X coordinate
+     * @param y Y coordinate
+     */
+    void Render(int x, int y, bool tiled);
+
+    /*!
+     * @brief Draw the current texture using full coordinates & width/height
+     * @param x X coordinate
+     * @param y Y coordinate
+     * @param w Width
+     * @param h Height
+     */
+    void Render(int x, int y, int w, int h, bool tiled);
+
+    /*!
+     * @brief Draw the current texture using full coordinates, width/height, keeping ratio yes/no and a given blending alpha
+     * @param x X coordinate
+     * @param y Y coordinate
+     * @param w Width
+     * @param h Height
+     * @param keepratio True to keep ratio, false to stretch
+     * @param color Blending alpha
+     */
+    void Render(int x, int y, int w, int h, bool keepratio, bool tiled, unsigned char alpha);
+
+    /*!
+     * @brief Draw the current texture using full coordinates, texture width/height and a given blending alpha
+     * @param x X coordinate
+     * @param y Y coordinate
+     * @param color Blending alpha
+     */
+    void Render(int x, int y, bool tiled, unsigned char alpha);
+
+    /*!
+     * @brief Draw the current texture using full coordinates, width/height and a given blending alpha
+     * @param x X coordinate
+     * @param y Y coordinate
+     * @param w Width
+     * @param h Height
+     * @param color Blending alpha
+     */
+    void Render(int x, int y, int w, int h, bool tiled, unsigned char alpha);
+
+    /*!
+     * @brief Draw the current texture using full coordinates, width/height, keeping ratio yes/no and a given blending color
+     * @param x X coordinate
+     * @param y Y coordinate
+     * @param w Width
+     * @param h Height
+     * @param keepratio True to keep ratio, false to stretch
+     * @param color Blending color
+     */
+    void Render(int x, int y, int w, int h, bool keepratio, bool tiled, Colors::ColorARGB color);
+
+    /*!
+     * @brief Draw the current texture using full coordinates, width/height, keeping ratio yes/no and a given blending color
+     * @param x X coordinate
+     * @param y Y coordinate
+     * @param w Width
+     * @param h Height
+     * @param keepratio True to keep ratio, false to stretch
+     * @param color Blending color
+     */
+    void Render(int x, int y, int w, int h, bool flipX, bool flipY, bool keepratio, bool tiled, Colors::ColorARGB color);
+
+    /*!
+     * @brief Draw the current texture using full coordinates, texture width/height and a given blending color
+     * @param x X coordinate
+     * @param y Y coordinate
+     * @param color Blending color
+     */
+    void Render(int x, int y, bool tiled, Colors::ColorARGB color);
+
+    /*!
+     * @brief Draw the current texture using full coordinates, width/height and a given blending color
+     * @param x X coordinate
+     * @param y Y coordinate
+     * @param w Width
+     * @param h Height
+     * @param color Blending color
+     */
+    void Render(int x, int y, int w, int h, bool tiled, Colors::ColorARGB color);
+
+    /*!
+     * @brief Draw the current texture using full coordinates, width/height, ratio & and blending colors
+     * @param x X coordinate
+     * @param y Y coordinate
+     * @param w Width
+     * @param h Height
+     * @param keepratio True to keep ratio
+     * @param topleftcolor Top left color blending
+     * @param toprightcolor  Top right color blending
+     * @param bottomrightcolor Bottom Right color blending
+     * @param bottomleftcolor Bottom Left color blending
+     */
+    void Render(int x, int y, int w, int h, bool keepratio, bool tiled,
+                Colors::ColorARGB topleftcolor,
+                Colors::ColorARGB toprightcolor,
+                Colors::ColorARGB bottomrightcolor,
+                Colors::ColorARGB bottomleftcolor);
+
+    /*!
+     * @brief Draw the current texture using full coordinates, width/height and blending colors
+     * @param x X coordinate
+     * @param y Y coordinate
+     * @param w Width
+     * @param h Height
+     * @param topleftcolor Top left color blending
+     * @param toprightcolor  Top right color blending
+     * @param bottomrightcolor Bottom Right color blending
+     * @param bottomleftcolor Bottom Left color blending
+     */
+    void Render(int x, int y, int w, int h, bool tiled,
+                Colors::ColorARGB topleftcolor,
+                Colors::ColorARGB toprightcolor,
+                Colors::ColorARGB bottomrightcolor,
+                Colors::ColorARGB bottomleftcolor);
+
+    /*!
+     * @brief Draw the current texture using full coordinates, width/height, ratio,  blending colors & lower reflection
+     * @param x X coordinate
+     * @param y Y coordinate
+     * @param w Width
+     * @param h Height
+     * @param keepratio True to keep ratio
+     * @param flipOnX True to flip texture around vertical axis
+     * @param flipOnY True to flip texture around horizontal axis
+     * @param topleftcolor Top left color blending
+     * @param toprightcolor  Top right color blending
+     * @param bottomrightcolor Bottom Right color blending
+     * @param bottomleftcolor Bottom Left color blending
+     * @param topAlphaReflection Top alpha reflection
+     * @param bottomAlphaReflection Bottom alpha reflection
+     */
+    void Render(int x, int y, int w, int h, bool keepratio, bool tiled,
+                bool flipOnX, bool flipOnY,
+                Colors::ColorARGB topleftcolor,
+                Colors::ColorARGB toprightcolor,
+                Colors::ColorARGB bottomrightcolor,
+                Colors::ColorARGB bottomleftcolor,
+                float topAlphaReflection,
+                float bottomAlphaReflection);
+
+    /*!
+     * @brief Draw the current texture using full coordinates, width/height,  blending colors & lower reflection
+     * @param x X coordinate
+     * @param y Y coordinate
+     * @param w Width
+     * @param h Height
+     * @param flipOnX True to flip texture around vertical axis
+     * @param flipOnY True to flip texture around horizontal axis
+     * @param topleftcolor Top left color blending
+     * @param toprightcolor  Top right color blending
+     * @param bottomrightcolor Bottom Right color blending
+     * @param bottomleftcolor Bottom Left color blending
+     * @param topAlphaReflection Top alpha reflection
+     * @param bottomAlphaReflection Bottom alpha reflection
+     */
+    void Render(int x, int y, int w, int h, bool tiled,
+                bool flipOnX, bool flipOnY,
+                Colors::ColorARGB topleftcolor,
+                Colors::ColorARGB toprightcolor,
+                Colors::ColorARGB bottomrightcolor,
+                Colors::ColorARGB bottomleftcolor,
+                float topAlphaReflection,
+                float bottomAlphaReflection);
 };

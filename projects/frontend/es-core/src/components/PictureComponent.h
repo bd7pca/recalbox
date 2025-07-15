@@ -7,30 +7,23 @@
 #include <utils/String.h>
 #include <memory>
 #include "resources/TextureResource.h"
+#include "rendering/textures/Texture.h"
 #include <components/base/ThemableComponent.h>
 
 class PictureComponent : public ThemableComponent
 {
   public:
-    PictureComponent(WindowManager&window, bool keepRatio, const Path& imagePath, bool forceLoad, bool dynamic);
-    PictureComponent(WindowManager&window, bool forceLoad, bool dynamic)
-      : PictureComponent(window, false, Path::Empty, forceLoad, dynamic)
-    {
-    }
-    PictureComponent(WindowManager&window, bool keepRatio, const Path& imagePath, bool forceLoad)
-      : PictureComponent(window, keepRatio, imagePath, forceLoad, true)
-    {
-    }
+    PictureComponent(WindowManager&window, bool keepRatio, const Path& imagePath, bool forceLoad);
     PictureComponent(WindowManager&window, bool forceLoad)
-      : PictureComponent(window, false, Path::Empty, forceLoad, true)
+      : PictureComponent(window, false, Path::Empty, forceLoad)
     {
     }
     explicit PictureComponent(WindowManager& window, bool keepRatio, const Path& imagePath)
-      : PictureComponent(window, keepRatio, imagePath, false, true)
+      : PictureComponent(window, keepRatio, imagePath, false)
     {
     }
     explicit PictureComponent(WindowManager& window)
-      : PictureComponent(window, false, Path::Empty, false, true)
+      : PictureComponent(window, false, Path::Empty, false)
     {
     }
 
@@ -39,11 +32,6 @@ class PictureComponent : public ThemableComponent
     //Loads the image at the given filepath. Will tile if tile is true (retrieves texture as tiling, creates vertices accordingly).
     void setImage(const Path& path, bool tile = false);
     [[nodiscard]] Path getImage() const { return mPath; };
-
-    //Loads an image from memory.
-    void setImage(const char* image, size_t length, bool tile = false);
-    //Use an already existing texture.
-    void setImage(const std::shared_ptr<TextureResource>& texture);
 
     void setOpacity(unsigned char opacity) override;
 
@@ -83,15 +71,15 @@ class PictureComponent : public ThemableComponent
 
   private:
     Path mPath;
-    std::shared_ptr<TextureResource> mTexture;
+    Texture mTexture;
     unsigned int mColorShift;
     unsigned char mFadeOpacity;
     bool mFading;
     bool mForceLoad;
-    bool mDynamic;
     bool mVisible;
     bool mKeepRatio;
+    bool mTiled;
 
-    void fadeIn(bool textureLoaded);
+    bool fadeIn(bool textureLoaded);
 };
 
