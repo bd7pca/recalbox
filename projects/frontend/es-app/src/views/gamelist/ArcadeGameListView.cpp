@@ -100,12 +100,23 @@ void ArcadeGameListView::BuildList()
       if (onlyTate && !RotationUtils::IsTate(parent.mGame->Metadata().Rotation())) continue;
       if (onlyYoko && RotationUtils::IsTate(parent.mGame->Metadata().Rotation())) continue;
       // Non games
+      GameType type = GameType::ArcadeIllegal;
       if (parent.mArcade != nullptr)
       {
         if (filterOutBios)
           if (parent.mArcade->Hierarchy() == ArcadeGame::Type::Bios) continue;
         if (mustHideManufacturers)
           if (HasMatchingManufacturer(hiddenManufacturers, parent.mArcade->LimitedManufacturer())) continue;
+
+        type = parent.mCloneList == nullptr ? GameType::ArcadeParentAlone : parent.mFolded ? GameType::ArcadeParentFolded : GameType::ArcadeParentUnfolded;
+        switch (parent.mArcade->Hierarchy())
+        {
+          case ArcadeGame::Type::Clone: { LOG(LogFatal) << "[ArcadeGamelistView] Clone detected in parent-only list !"; break; }
+          case ArcadeGame::Type::Orphaned: type = GameType::ArcadeOrphan; break;
+          case ArcadeGame::Type::Bios: type = GameType::ArcadeBios; break;
+          case ArcadeGame::Type::Parent:
+          default: break;
+        }
       }
       // Region highlighting?
       if (activeRegionFiltering)
@@ -113,37 +124,27 @@ void ArcadeGameListView::BuildList()
           colorIndexOffset = HighlightColor;
 
       // Store
-      GameType type = parent.mFolded ? GameType::ArcadeParentFolded : GameType::ArcadeParentUnfolded;
-      switch (parent.mArcade->Hierarchy())
-      {
-        case ArcadeGame::Type::Clone: { LOG(LogFatal) << "[ArcadeGamelistView] Clone detected in parent-only list !"; break; }
-        case ArcadeGame::Type::Orphaned: type = GameType::ArcadeOrphan; break;
-        case ArcadeGame::Type::Bios: type = GameType::ArcadeIllegal; break;
-        case ArcadeGame::Type::Parent:
-        default: break;
-      }
       Gamelist().AddGames(parent.mGame, GetDisplayName(parent), type, colorIndexOffset + GameColor);
     }
     else Gamelist().AddFolder((FolderData*)parent.mGame, FolderColor);
 
     // Children?
-    if (/*parent.mArcade != nullptr && */parent.mCloneList != nullptr)
-      /*if (parent.mArcade->Hierarchy() == ArcadeGame::Type::Parent)*/
-        if (!parent.mFolded)
+    if (parent.mCloneList != nullptr)
+      if (!parent.mFolded)
+      {
+        for (const ArcadeTupple& clone : *parent.mCloneList)
         {
-          for (const ArcadeTupple& clone : *parent.mCloneList)
-          {
-            if (mustHideManufacturers)
-              if (HasMatchingManufacturer(hiddenManufacturers, clone.mArcade->LimitedManufacturer())) continue;
-            // Region filtering?
-            colorIndexOffset = BaseColor;
-            if (activeRegionFiltering)
-              if (!Regions::IsIn4Regions(clone.mGame->Metadata().Region().Pack, currentRegion))
-                colorIndexOffset = HighlightColor;
-            // Store
-            Gamelist().AddGames(clone.mGame, GetDisplayName(clone), GameType::ArcadeClone, colorIndexOffset + GameColor);
-          }
+          if (mustHideManufacturers)
+            if (HasMatchingManufacturer(hiddenManufacturers, clone.mArcade->LimitedManufacturer())) continue;
+          // Region filtering?
+          colorIndexOffset = BaseColor;
+          if (activeRegionFiltering)
+            if (!Regions::IsIn4Regions(clone.mGame->Metadata().Region().Pack, currentRegion))
+              colorIndexOffset = HighlightColor;
+          // Store
+          Gamelist().AddGames(clone.mGame, GetDisplayName(clone), GameType::ArcadeClone, colorIndexOffset + GameColor);
         }
+      }
   }
 
   // Check emptyness
@@ -158,43 +159,6 @@ bool ArcadeGameListView::HasMatchingManufacturer(const HashSet<int>& manufacture
     if (manufacturerSet.contains(manufacturers.Manufacturer(i)))
       return true;
   return false;
-}
-
-String ArcadeGameListView::getArcadeItemIcon(const ArcadeTupple& game)
-{
-  String result;
-
-  // Open folder for folders
-  if (game.mGame->IsFolder())
-  {
-    result.Append("\uF07C");
-
-    // Crossed out eye for hidden things
-    if (game.mGame->Metadata().Hidden()) result.Append("\uF070");
-  }
-  if (game.mGame->IsGame())
-  {
-    // Hierarchy
-    if (game.mArcade == nullptr) result.Append("\uF1C2");
-    else
-      switch(game.mArcade->Hierarchy()) // ◀ ▶ ▲ ▼
-      {
-        case ArcadeGame::Type::Parent:
-        {
-          const ParentTupple& parent = *((const ParentTupple*)&game);
-          result.Append("\uF1F0").Append(parent.mCloneList == nullptr ? "•" : (parent.mFolded ? "▶" : "▼")); break;
-        }
-        case ArcadeGame::Type::Clone: result.Append("    \uF1F1•"); break;
-        case ArcadeGame::Type::Orphaned: result.Append("\uF1F2•"); break;
-        case ArcadeGame::Type::Bios: result.Append("\uF1F3"); break;
-      }
-    // Crossed out eye for hidden things
-    if (game.mGame->Metadata().Hidden()) result.Append("\uF070");
-    // System icon, for Favorite games
-    if (mSystem.IsVirtual() || game.mGame->Metadata().Favorite()) result.Append(game.mGame->System().Descriptor().IconPrefix());
-  }
-
-  return result.Append(' ');
 }
 
 FileData::List ArcadeGameListView::GetHighLevelFileList()
@@ -453,7 +417,7 @@ void ArcadeGameListView::Unfold()
   Gamelist().SetSelectedGame(item);
 }
 
-void ArcadeGameListView::JumpToNextLetter(bool forward)
+/*void ArcadeGameListView::JumpToNextLetter(bool forward)
 {
   const ArcadeTupple& baseArcade = Lookup(*Gamelist().GetSelectedGame());
   const FileData* baseGame = baseArcade.mArcade != nullptr && baseArcade.mArcade->Hierarchy() == ArcadeGame::Type::Clone ? baseArcade.mArcade->Parent() : Gamelist().GetSelectedGame();
@@ -472,7 +436,7 @@ void ArcadeGameListView::JumpToNextLetter(bool forward)
       break;
     }
   }
-}
+}*/
 
 std::vector<ArcadeDatabase::Manufacturer> ArcadeGameListView::GetManufacturerList() const
 {
@@ -521,23 +485,6 @@ String ArcadeGameListView::GetDisplayName(const ArcadeTupple& game)
   return RecalboxConf::Instance().GetDisplayByFileName() ? game.mGame->Metadata().RomFileOnly().ToString() : game.mGame->Name(); // TODO: Use gugue new displayable name ASAP
 }
 
-String ArcadeGameListView::GetIconifiedDisplayName(const ArcadeTupple& game)
-{
-  return getArcadeItemIcon(game).Append(GetDisplayName(game));
-}
-
-String ArcadeGameListView::GetDisplayName(FileData& game)
-{
-  for(const ParentTupple& parent : mGameList)
-    if (parent.mGame == &game) return GetIconifiedDisplayName(parent);
-    else if (parent.mCloneList != nullptr)
-      for(const ArcadeTupple& clone : *parent.mCloneList)
-        if (clone.mGame == &game) return GetIconifiedDisplayName(clone);
-
-  // Fallback
-  return GetIconifiedDisplayName(ArcadeTupple(nullptr, &game));
-}
-
 String ArcadeGameListView::GetDescription(FileData& game)
 {
   String emulator;
@@ -556,7 +503,7 @@ String ArcadeGameListView::GetDescription(FileData& game)
 void ArcadeGameListView::RefreshItem(FileData* game)
 {
   if (game == nullptr || !game->IsGame()) { LOG(LogError) << "[DetailedGameListView] Trying to refresh null or empty item"; return; }
-  Gamelist().Rename(game, GetDisplayName(*game));
+  Gamelist().Rename(game, GetRawDisplayName(*game));
 }
 
 

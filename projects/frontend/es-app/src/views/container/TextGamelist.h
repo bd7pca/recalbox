@@ -148,7 +148,7 @@ class TextGamelist : public TextListComponent<TypedFileData>
      * @brief Gat text (used to draw name) height in pixels
      * @return Text height
      */
-    int GetTextHeight() final { return Math::roundi(TextListComponent::getFont()->Height()); }
+    int GetTextHeight() final { return TextListComponent::getFont()->Height(); }
 
     /*!
      * @brief Called when the list shows up on screen
@@ -179,6 +179,24 @@ class TextGamelist : public TextListComponent<TypedFileData>
      * @return True if the index is in range and the item is successfully renamed, false otherwise
      */
     bool RenameAt(int index, const String& newName) final { return TextListComponent::changeTextAt(index, newName); }
+
+    /*!
+     * @brief Return current selection name
+     * @return Name of current selection
+     */
+    const String& GetSelectedName() final { return TextListComponent::mEntries[TextListComponent::mCursor].name; }
+
+    /*!
+     * @brief Return name of the item at thje given index
+     * or empty string if the index is out of bounds
+     * @param index Index from which to retrieve item name
+     * @return Item name
+     */
+    const String& GetSelectedNameAt(int index) final
+    {
+      if (index < 0 || index > Count() - 1) { static String s; return s; }
+      return TextListComponent::mEntries[index].name;
+    }
 
     /*
      * Game management
@@ -308,6 +326,27 @@ class TextGamelist : public TextListComponent<TypedFileData>
     bool IsInRootFolder() final { return mFolderStack.Empty(); }
 
   private:
+    //! Folder prefix
+    static String sFolderPrefix;
+    //! Hidden prefix
+    static String sHiddenPrefix;
+    //! Open prefix ▼
+    static String sOpenPrefix;
+    //! Close prefix ▶
+    static String sClosePrefix;
+    //! No fold prefix
+    static String sNoFoldPrefix;
+    //! No-arcade prefix (X)
+    static String sNoArcadePrefix;
+    //! Arcade parent prefix
+    static String sArcadeParentPrefix;
+    //! Arcade clone prefix
+    static String sArcadeClonePrefix;
+    //! Arcade orphan prefix
+    static String sArcadeOrphanPrefix;
+    //! Arcade bios prefix
+    static String sArcadeBiosPrefix;
+
     //! Pictogram cache reference
     PictogramCaches& mPictogramCaches;
     //! Event receiver
@@ -323,6 +362,27 @@ class TextGamelist : public TextListComponent<TypedFileData>
     int mFlagWidth;
     //! Flag margin
     int mFlagMargin;
+
+    //! Folder prefix width
+    int mFolderPrefixWidth{};
+    //! Hidden prefix width
+    int mHiddenPrefixWidth{};
+    //! Open prefix ▼ width
+    int mOpenPrefixWidth{};
+    //! Close prefix ▶ width
+    int mClosePrefixWidth{};
+    //! No fold prefix width
+    int mNoFoldPrefixWidth{};
+    //! No-arcade prefix (X) width
+    int mNoArcadePrefixWidth{};
+    //! Arcade parent prefix
+    int mArcadeParentPrefixWidth{};
+    //! Arcade clone prefix
+    int mArcadeClonePrefixWidth{};
+    //! Arcade orphan prefix
+    int mArcadeOrphanPrefixWidth{};
+    //! Arcade bios prefix
+    int mArcadeBiosPrefixWidth{};
 
     //! Right decoration color (top-left)
     Colors::ColorARGB mDecorationColorTopLeft;
@@ -351,6 +411,19 @@ class TextGamelist : public TextListComponent<TypedFileData>
     //! Get a color or half the color
     static Colors::ColorARGB HalfColor(Colors::ColorARGB c, bool half) { return half ? ((c & 0xFFFFFF00) | ((c >> 1) & 0x7F)) : c; }
 
+    /*!
+     * @brief Jump to the next/previous letter
+     * If the current selection is a child, move up to the parent first
+     * @param forward True to jump to the next, false to jump to the previous
+     */
+    void JumpToNextLetter(bool forward);
+
+    /*
+     * TextComponentList overrides
+     */
+
+    void OnFontChanged() final;
+
     /*
      * ITextListComponentOverlay<FileData*> implementation
      */
@@ -359,11 +432,14 @@ class TextGamelist : public TextListComponent<TypedFileData>
      * @brief Apply (draw) an overlay in the given item rectangle and adjust rectangle position/size
      * so that the text won't draw over the overlay if required
      * @param parentTrans Parent transform matrice
-     * @param position Top/Left of the item rectangle
-     * @param size  Width/Height of the item rectangle
+     * @param leftWidth Left overlay width
+     * @param rightWidth Right overlay width
+     * @param labelWidth Cell's label width in pixel
+     * @param area item rectangle
      * @param data Linked data
+     * @param color draw color
      */
-    void OverlayApply(const Transform4x4f& parentTrans, const Vector2f& position, const Vector2f& size, int labelWidth, TypedFileData const& data, unsigned int& color) final;
+    void OverlayApply(const Transform4x4f& parentTrans, int leftWidth, int rightWidth, int labelWidth, const Rectangle& area, TypedFileData const& data, unsigned int& color) final;
 
     /*!
      * @brief Get the left offset (margin to the text) if any

@@ -103,13 +103,6 @@ class DetailedGameListView : public ISimpleGameListView
     void clean() override { mVideo.setVideo(Path::Empty, false); }
 
     /*!
-     * @brief Get display name of the given game
-     * @param game Game
-     * @return Final display name
-     */
-    virtual String GetDisplayName(FileData& game);
-
-    /*!
      * @brief Get raw text display name w/o any icon or decoration
      * @return Raw display name
      */
@@ -363,13 +356,6 @@ class DetailedGameListView : public ISimpleGameListView
      * @brief Refresh name & properties of the given item
      */
     void RefreshItem(FileData* game) override;
-
-    /*!
-     * @brief Get generic game icons
-     * @param item Item to get icon for
-     * @return Icon
-     */
-    String getItemIcon(const FileData& item);
 
     /*!
      * @brief Set fading (or not) between NoImage & Image, regarding game data

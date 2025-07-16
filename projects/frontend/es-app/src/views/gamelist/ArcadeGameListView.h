@@ -133,27 +133,11 @@ class ArcadeGameListView : public DetailedGameListView
     String GetDescription(FileData& game) override;
 
     /*!
-     * @brief Get display name of the given game
-     * @param database Arcade Database
-     * @param game Game
-     * @return Final display name
-     */
-    String GetDisplayName(FileData& game) override;
-
-    /*!
      * @brief Get raw text display name w/o any icon or decoration
      * @param game Game from wich to get the name
      * @return Raw display name
      */
     String GetRawDisplayName(const FileData& game) override;
-
-    /*!
-     * @brief Get display name of the given game w/icons
-     * @param database Arcade Database
-     * @param game Game
-     * @return Final display name
-     */
-    String GetIconifiedDisplayName(const ArcadeTupple& game);
 
     /*!
      * @brief Get available regions from the given listt
@@ -165,7 +149,7 @@ class ArcadeGameListView : public DetailedGameListView
      * @brief Jump to next/previous letter forward or backward
      * @param forward True to jump forward, false to jump backward
      */
-    void JumpToNextLetter(bool forward) override;
+    //void JumpToNextLetter(bool forward) override;
 
     /*!
      * @brief Lookup the arcade tupple attached to the given
