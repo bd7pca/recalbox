@@ -703,11 +703,14 @@ class Menu : public Gui
      * @brief Apply (draw) an overlay in the given item rectangle and adjust rectangle position/size
      * so that the text won't draw over the overlay if required
      * @param parentTrans Parent transform matrice
-     * @param position Top/Left of the item rectangle
-     * @param size  Width/Height of the item rectangle
+     * @param leftWidth Left overlay width
+     * @param rightWidth Right overlay width
+     * @param labelWidth Cell's label width in pixel
+     * @param area item rectangle
      * @param data Linked data
+     * @param color draw color
      */
-    void OverlayApply(const Transform4x4f& parentTrans, const Vector2f& position, const Vector2f& size, int labelWidth, ItemBase* const& data, unsigned int& color) override;
+    void OverlayApply(const Transform4x4f& parentTrans, int leftOverrideWidth, int rightOverrideWidth, int labelWidth, const Rectangle& area, ItemBase* const& data, unsigned int& color) override;
 
     /*!
      * @brief Get the left offset (margin to the text) if any

@@ -624,24 +624,28 @@ template<typename T> class ItemSelectorBase : public ItemBase
          * @brief Apply (draw) an overlay in the given item rectangle and adjust rectangle position/size
          * so that the text won't draw over the overlay if required
          * @param parentTrans Parent transform matrice
-         * @param position Top/Left of the item rectangle
-         * @param size  Width/Height of the item rectangle
+         * @param leftWidth Left overlay width
+         * @param rightWidth Right overlay width
+         * @param labelWidth Cell's label width in pixel
+         * @param area item rectangle
          * @param data Linked data
+         * @param color draw color
          */
-        void OverlayApply(const Transform4x4f& parentTrans, const Vector2f& position, const Vector2f& size, int labelWidth, SelectorEntry<T>* const& data, unsigned int& color) override
+        void OverlayApply(const Transform4x4f& parentTrans, int leftOverrideWidth, int rightOverrideWidth, int labelWidth, const Rectangle& area, SelectorEntry<T>* const& data, unsigned int& color) override
         {
           (void)parentTrans;
-          (void)position;
+          (void)leftOverrideWidth;
+          (void)rightOverrideWidth;
           (void)labelWidth;
           (void)color;
           if (mMulti)
           {
             if (data != nullptr)
               Renderer::DrawTexture(data->mSelected ? *mSelected : *mUnselected,
-                                    mDataProvider.Margin(), (size.y() - mCheckBoxHeight) / 2,
+                                    mDataProvider.Margin(), (area.Height() - mCheckBoxHeight) / 2,
                                     mCheckBoxWidth, mCheckBoxHeight, true, mItemList->getSelected() == data ? mTheme.Background().color : mTheme.Text().color);
             else
-              mButton.Render(Rectangle(Vector2f(0, 0), size).Contract(mDataProvider.Margin() * 2, 1),
+              mButton.Render(Rectangle(area).Contract(mDataProvider.Margin() * 2, 1),
                              mItemList->getSelected() == data ? mTheme.Background().color : mTheme.Text().color);
           }
         }

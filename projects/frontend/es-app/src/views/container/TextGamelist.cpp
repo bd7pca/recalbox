@@ -6,6 +6,17 @@
 #include <games/FolderData.h>
 #include <systems/SystemData.h>
 
+String TextGamelist::sFolderPrefix("\uF07C ");
+String TextGamelist::sHiddenPrefix("\uF070");
+String TextGamelist::sOpenPrefix("▼");
+String TextGamelist::sClosePrefix("▶");
+String TextGamelist::sNoFoldPrefix("•");
+String TextGamelist::sNoArcadePrefix("\uF1C2");
+String TextGamelist::sArcadeParentPrefix("\uF1F0");
+String TextGamelist::sArcadeClonePrefix("\uF1F1");
+String TextGamelist::sArcadeOrphanPrefix("\uF1F2");
+String TextGamelist::sArcadeBiosPrefix("\uF1F3");
+
 TextGamelist::TextGamelist(WindowManager& window, SystemData* system, IGamelistEvents& eventReceiver, PictogramCaches& pictogramCaches)
   : TextListComponent<TypedFileData>(window)
   , mPictogramCaches(pictogramCaches)
@@ -14,12 +25,22 @@ TextGamelist::TextGamelist(WindowManager& window, SystemData* system, IGamelistE
   , mIndividualDecorations(system == nullptr)
   , mFlagWidth(0)
   , mFlagMargin(Renderer::Instance().Is480pOrLower() ? 1 : 2)
+  , mFolderPrefixWidth(0)
+  , mHiddenPrefixWidth(0)
+  , mOpenPrefixWidth(0)
+  , mClosePrefixWidth(0)
+  , mNoFoldPrefixWidth(0)
+  , mNoArcadePrefixWidth(0)
+  , mArcadeParentPrefixWidth(0)
+  , mArcadeClonePrefixWidth(0)
+  , mArcadeOrphanPrefixWidth(0)
+  , mArcadeBiosPrefixWidth(0)
   , mDecorationColorTopLeft(0xFFFFFFFF)
   , mDecorationColorTopRight(0xFFFFFFFF)
   , mDecorationColorBottomLeft(0xFFFFFFFF)
   , mDecorationColorBottomRight(0xFFFFFFFF)
   , mSystemDecoration(system != nullptr ? RecalboxConf::Instance().GetSystemGamelistDecoration(*system) : RecalboxConf::GamelistDecoration::None)
-  , mHeaderStars(Math::roundi(getFont()->Height()))
+  , mHeaderStars(getFont()->Height())
 {
   SetCursorChangedCallback(this);
   SetOverlayInterface(this);
@@ -126,6 +147,32 @@ IGamelistContainer& TextGamelist::MoveRelative(int step)
   return *this;
 }
 
+void TextGamelist::JumpToNextLetter(bool forward)
+{
+  // Get selected index
+  int cursorIndex = GetSelectedGameIndex();
+  // Up to the first non child item
+  while(cursorIndex >= 0 && TextListComponent::getObjectAt(cursorIndex).IsChild()) --cursorIndex;
+  // Get first letter
+  String::Unicode baseChar = String::UpperUnicode(GetSelectedNameAt(cursorIndex).ReadFirstUTF8()); // Change to dynamic naming ASAP
+
+  int max = GetGameCount();
+  int step = max + (forward ? 1 : -1);
+  for(int i = cursorIndex; (i = (i + step) % max) != cursorIndex; )
+    if (String::Unicode unicode = String::UpperUnicode(GetSelectedNameAt(i).ReadFirstUTF8()); unicode != baseChar && !TextListComponent::getObjectAt(i).IsChild()) // Change to dynamic naming ASAP
+    {
+      /*if (!forward) // In backward move, go to the latest same letter
+      {
+        baseChar = unicode;
+        for(int j = i; (j = (j + step) % max) != cursorIndex; )
+          if (TextListComponent::getObjectAt(j).IsChild()) continue;
+          else if (String::UpperUnicode(GetSelectedNameAt(j).ReadFirstUTF8()) == baseChar) i = j;
+          else break;
+      }*/
+      SetSelectedGameIndex(i);
+      break;
+    }
+}
 
 /* ===================================================
  *  Component
@@ -139,7 +186,7 @@ void TextGamelist::Update(int deltatime)
 void TextGamelist::Render(const Transform4x4f& parentTrans)
 {
   // Calculate some constant per frame
-  mFlagWidth = (int)(getFont()->Height() * (71.f / 48.f));
+  mFlagWidth = (int)((float)getFont()->Height() * (71.f / 48.f));
 
   // Render
   TextListComponent::Render(parentTrans);
@@ -156,6 +203,9 @@ bool TextGamelist::ProcessListInput(const InputCompactEvent& event)
 
     if (game->IsGame()) mEventReceiver.OnGameValidated(*this, game, index);
     else if (game->IsFolder()) mEventReceiver.OnFolderValidated(*this, (FolderData*)game, index);
+
+    // ============ FOLD/UNFOLD
+
     else if (game->IsHeader())
     {
       HeaderData* header = (HeaderData*)game;
@@ -163,15 +213,22 @@ bool TextGamelist::ProcessListInput(const InputCompactEvent& event)
       else mEventReceiver.OnFoldHeader(*this, header, index);
     }
 
-    // ============ MOVES
-
-    if (event.L2Pressed() || (!RecalboxConf::Instance().GetQuickSystemSelect() && event.AnyPrimaryLeftReleased())) MoveRelative(-10);
-    if (event.R2Pressed() || (!RecalboxConf::Instance().GetQuickSystemSelect() && event.AnyPrimaryRightReleased())) MoveRelative(10);
-
     return true;
   }
 
-  return TextListComponent::ProcessInput(event);
+  if (event.AnythingReleased())
+  {
+    // ============ MOVES
+
+    if (event.L2Released() || (!RecalboxConf::Instance().GetQuickSystemSelect() && event.AnyPrimaryLeftReleased())) { MoveRelative(-10); return true; }
+    if (event.R2Released() || (!RecalboxConf::Instance().GetQuickSystemSelect() && event.AnyPrimaryRightReleased())) { MoveRelative(10); return true; }
+
+    if (event.L1Released() || (!RecalboxConf::Instance().GetQuickSystemSelect() && event.AnyPrimaryLeftReleased())) { JumpToNextLetter(false); return true; }
+    if (event.R1Released() || (!RecalboxConf::Instance().GetQuickSystemSelect() && event.AnyPrimaryRightReleased())) { JumpToNextLetter(true); return true; }
+  }
+
+  //return TextListComponent::ProcessInput(event);
+  return true;
 }
 
 /* ===================================================
@@ -196,20 +253,19 @@ RecalboxConf::GamelistDecoration TextGamelist::Decoration(FileData* game)
  *  List overlays
  * =================================================== */
 
-void TextGamelist::OverlayApply(const Transform4x4f& parentTrans, const Vector2f& position, const Vector2f& size, int labelWidth, TypedFileData const& data, unsigned int& color)
+void TextGamelist::OverlayApply(const Transform4x4f& parentTrans, int leftWidth, int rightWidth, int labelWidth, const Rectangle& area, TypedFileData const& data, unsigned int& color)
 {
   (void)labelWidth;
   (void)parentTrans;
   (void)color;
 
-  int flagHeight = Math::roundi(getFont()->Height());
+  int flagHeight = getFont()->Height();
 
   // Right part
-  int w = Math::roundi(OverlayGetRightOffset(data, labelWidth));
-  if (w != 0 && data.mData->IsGame())
+  if (rightWidth != 0 && data.mData->IsGame())
   {
-    int y = (int) (position.y() + ((size.y() - (float) flagHeight) / 2.f));
-    int x = (int)(position.x() + size.x());
+    int y = (int) (area.Top() + ((area.Height() - (float) flagHeight) / 2.f));
+    int x = (int)(area.Left() + area.Width());
 
     // Color shift
     bool fade = data.mData != getSelected().mData;
@@ -359,99 +415,190 @@ void TextGamelist::OverlayApply(const Transform4x4f& parentTrans, const Vector2f
   }
 
   // Left part
-  w = Math::roundi(TextGamelist::OverlayGetLeftOffset(data, labelWidth));
-  if (w != 0 && data.mData->IsHeader())
+  if (leftWidth != 0)
   {
-    switch(((HeaderData*)data.mData)->Sort())
+    if (data.mData->IsGame())
     {
-      case FileSorts::Sorts::FileNameAscending:
-      case FileSorts::Sorts::FileNameDescending:
-      case FileSorts::Sorts::SystemAscending:
-      case FileSorts::Sorts::SystemDescending: break;
-      case FileSorts::Sorts::RatingAscending:
-      case FileSorts::Sorts::RatingDescending:
+      String prefix;
+      Rectangle indent(area);
+      // Hierarchy
+      switch(data.mType)
       {
-        int h = mHeaderStars.Height();
-        int y = (int)(position.y() + ((size.y() - (float) h) / 2.f));
-        mHeaderStars.Render(0, (float)y, ((HeaderData*)data.mData)->Float(), 0xFFFFFFFF);
-        break;
+        case GameType::Normal:
+        case GameType::ParentGameFolded:
+        case GameType::ParentGameUnfolded: break;
+        case GameType::ChildGame: indent.MoveLeft((float)getFont()->Height()); break;
+        case GameType::ArcadeParentAlone:
+        case GameType::ArcadeParentFolded:
+        case GameType::ArcadeParentUnfolded: prefix.Append(sArcadeParentPrefix); break;
+        case GameType::ArcadeClone: indent.MoveLeft((float)getFont()->Height()); prefix.Append(sArcadeClonePrefix); break;
+        case GameType::ArcadeOrphan: prefix.Append(sArcadeOrphanPrefix); break;
+        case GameType::ArcadeBios: prefix.Append(sArcadeBiosPrefix); break;
+        case GameType::ArcadeIllegal: prefix.Append(sNoArcadePrefix); break;
       }
-      case FileSorts::Sorts::PlayCountAscending:
-      case FileSorts::Sorts::PlayCountDescending:
-      case FileSorts::Sorts::TotalPlayTimeAscending:
-      case FileSorts::Sorts::TotalPlayTimeDescending:
-      case FileSorts::Sorts::LastPlayedAscending:
-      case FileSorts::Sorts::LastPlayedDescending: break;
-      case FileSorts::Sorts::PlayersAscending:
-      case FileSorts::Sorts::PlayersDescending:
+      // Open/Close
+      switch(data.mType)
       {
-        int playerMinMax = ((HeaderData*)data.mData)->Int();
-        int playerMax = playerMinMax >> 16;
-        int playerMin = playerMinMax & 0xFFFF;
-        std::shared_ptr<TextureResource>& playersTexture = mPictogramCaches.GetPlayers(playerMin, playerMax, flagHeight);
-        // Draw
-        int h = Math::roundi(getFont()->Height());
-        int y = (int)(position.y() + ((size.y() - (float) h) / 2.f));
-        Renderer::DrawTexture(*playersTexture, 0, y, mFlagWidth, h, true, 0xFFFFFFFF);
-        break;
+        case GameType::ParentGameFolded:
+        case GameType::ArcadeParentFolded: prefix.Append(sClosePrefix); break;
+        case GameType::ParentGameUnfolded:
+        case GameType::ArcadeParentUnfolded: prefix.Append(sOpenPrefix); break;
+        case GameType::ArcadeParentAlone:
+        case GameType::ArcadeClone:
+        case GameType::ArcadeOrphan: prefix.Append(sNoFoldPrefix); break;
+        case GameType::ArcadeBios:
+        case GameType::ArcadeIllegal:
+        case GameType::Normal:
+        case GameType::ChildGame:
+        default: break;
       }
-      case FileSorts::Sorts::DeveloperAscending:
-      case FileSorts::Sorts::DeveloperDescending:
-      case FileSorts::Sorts::PublisherAscending:
-      case FileSorts::Sorts::PublisherDescending: break;
-      case FileSorts::Sorts::GenreAscending:
-      case FileSorts::Sorts::GenreDescending:
-      {
-        GameGenres genre = (GameGenres)((HeaderData*)data.mData)->Int();
-        if (genre != GameGenres::None)
-        {
-          std::shared_ptr<TextureResource>& genreTexture = mPictogramCaches.GetGenre(genre, flagHeight);
-          // Draw
-          int h = Math::roundi(getFont()->Height());
-          int y = (int) (position.y() + ((size.y() - (float) h) / 2.f));
-          Renderer::DrawTexture(*genreTexture, 0, y, mFlagWidth, h, true, 0xFFFFFFFF);
-        }
-        break;
-      }
-      case FileSorts::Sorts::ReleaseDateAscending:
-      case FileSorts::Sorts::ReleaseDateDescending: break;
-      case FileSorts::Sorts::RegionAscending:
-      case FileSorts::Sorts::RegionDescending:
-      {
-        Regions::RegionPack pack;
-        pack.Pack = ((HeaderData*)data.mData)->Int();
-        int drawn = 0;
-        int y = (int) (position.y() + ((size.y() - (float) flagHeight) / 2.f));
-        for (int r = Regions::RegionPack::sMaxRegions; --r >= 0;)
-          if (Regions::GameRegions region = pack.Regions[r]; region != Regions::GameRegions::Unknown)
-          {
-            std::shared_ptr<TextureResource>& flagTexture = mPictogramCaches.GetFlag(region, flagHeight);
-            // Draw
-            int x = (int)position.x() + ((mFlagMargin + mFlagWidth) * drawn);
-            Renderer::DrawTexture(*flagTexture, x, y, mFlagWidth, flagHeight, true,
-                                  mDecorationColorTopLeft,
-                                  mDecorationColorTopRight,
-                                  mDecorationColorBottomRight,
-                                  mDecorationColorBottomLeft);
-            drawn++;
-          }
-        break;
-      }
-      default: break;
+      // Crossed out eye for hidden things
+      if (data.mData->Metadata().Hidden()) prefix.Append(sHiddenPrefix);
+      // System icon, for Favorite games
+      if (mSystem == nullptr || mSystem->IsVirtual() || data.mData->Metadata().Favorite()) prefix.Append(data.mData->System().Descriptor().IconPrefix());
+
+      getFont()->DrawText(prefix, indent, color, ::Alignment::CenterLeft);
     }
+    else if (data.mData->IsFolder())
+      getFont()->DrawText(sFolderPrefix, area, color, ::Alignment::CenterLeft);
+    else if (data.mData->IsHeader())
+      switch(((HeaderData*)data.mData)->Sort())
+      {
+        case FileSorts::Sorts::FileNameAscending:
+        case FileSorts::Sorts::FileNameDescending:
+        case FileSorts::Sorts::SystemAscending:
+        case FileSorts::Sorts::SystemDescending: break;
+        case FileSorts::Sorts::RatingAscending:
+        case FileSorts::Sorts::RatingDescending:
+        {
+          int h = mHeaderStars.Height();
+          int y = (int)(area.Top() + ((area.Height() - (float) h) / 2.f));
+          mHeaderStars.Render(0, (float)y, ((HeaderData*)data.mData)->Float(), 0xFFFFFFFF);
+          break;
+        }
+        case FileSorts::Sorts::PlayCountAscending:
+        case FileSorts::Sorts::PlayCountDescending:
+        case FileSorts::Sorts::TotalPlayTimeAscending:
+        case FileSorts::Sorts::TotalPlayTimeDescending:
+        case FileSorts::Sorts::LastPlayedAscending:
+        case FileSorts::Sorts::LastPlayedDescending: break;
+        case FileSorts::Sorts::PlayersAscending:
+        case FileSorts::Sorts::PlayersDescending:
+        {
+          int playerMinMax = ((HeaderData*)data.mData)->Int();
+          int playerMax = playerMinMax >> 16;
+          int playerMin = playerMinMax & 0xFFFF;
+          std::shared_ptr<TextureResource>& playersTexture = mPictogramCaches.GetPlayers(playerMin, playerMax, flagHeight);
+          // Draw
+          int h = getFont()->Height();
+          int y = (int)(area.Top() + ((area.Height() - (float) h) / 2.f));
+          Renderer::DrawTexture(*playersTexture, 0, y, mFlagWidth, h, true, 0xFFFFFFFF);
+          break;
+        }
+        case FileSorts::Sorts::DeveloperAscending:
+        case FileSorts::Sorts::DeveloperDescending:
+        case FileSorts::Sorts::PublisherAscending:
+        case FileSorts::Sorts::PublisherDescending: break;
+        case FileSorts::Sorts::GenreAscending:
+        case FileSorts::Sorts::GenreDescending:
+        {
+          GameGenres genre = (GameGenres)((HeaderData*)data.mData)->Int();
+          if (genre != GameGenres::None)
+          {
+            std::shared_ptr<TextureResource>& genreTexture = mPictogramCaches.GetGenre(genre, flagHeight);
+            // Draw
+            int h = getFont()->Height();
+            int y = (int)(area.Top() + ((area.Height() - (float) h) / 2.f));
+            Renderer::DrawTexture(*genreTexture, 0, y, mFlagWidth, h, true, 0xFFFFFFFF);
+          }
+          break;
+        }
+        case FileSorts::Sorts::ReleaseDateAscending:
+        case FileSorts::Sorts::ReleaseDateDescending: break;
+        case FileSorts::Sorts::RegionAscending:
+        case FileSorts::Sorts::RegionDescending:
+        {
+          Regions::RegionPack pack;
+          pack.Pack = ((HeaderData*)data.mData)->Int();
+          int drawn = 0;
+          int y = (int) (area.Top() + ((area.Height() - (float) flagHeight) / 2.f));
+          for (int r = Regions::RegionPack::sMaxRegions; --r >= 0;)
+            if (Regions::GameRegions region = pack.Regions[r]; region != Regions::GameRegions::Unknown)
+            {
+              std::shared_ptr<TextureResource>& flagTexture = mPictogramCaches.GetFlag(region, flagHeight);
+              // Draw
+              int x = (int)area.Left() + ((mFlagMargin + mFlagWidth) * drawn);
+              Renderer::DrawTexture(*flagTexture, x, y, mFlagWidth, flagHeight, true,
+                                    mDecorationColorTopLeft,
+                                    mDecorationColorTopRight,
+                                    mDecorationColorBottomRight,
+                                    mDecorationColorBottomLeft);
+              drawn++;
+            }
+          break;
+        }
+        default: break;
+      }
   }
 }
 
 float TextGamelist::OverlayGetLeftOffset(TypedFileData const& data, int labelWidth)
 {
   (void)labelWidth;
+
+  // Game
+  if (data.mData->IsGame())
+  {
+    float width = 0.f;
+    // Open/Close
+    switch(data.mType)
+    {
+      case GameType::ParentGameFolded:
+      case GameType::ArcadeParentFolded: width = (float)mClosePrefixWidth; break;
+      case GameType::ParentGameUnfolded:
+      case GameType::ArcadeParentUnfolded: width = (float)mOpenPrefixWidth; break;
+      case GameType::ArcadeParentAlone:
+      case GameType::ArcadeClone:
+      case GameType::ArcadeOrphan: width += (float)mNoFoldPrefixWidth; break;
+      case GameType::ArcadeBios:
+      case GameType::ArcadeIllegal:
+      case GameType::Normal:
+      case GameType::ChildGame:
+      default: break;
+    }
+    // Hierarchy
+    switch(data.mType)
+    {
+      case GameType::Normal:
+      case GameType::ParentGameFolded:
+      case GameType::ParentGameUnfolded: break;
+      case GameType::ChildGame: width += (float)getFont()->Height(); break;
+      case GameType::ArcadeParentAlone:
+      case GameType::ArcadeParentFolded:
+      case GameType::ArcadeParentUnfolded: width += (float)mArcadeParentPrefixWidth; break;
+      case GameType::ArcadeClone: width += (float)getFont()->Height() + (float)mArcadeClonePrefixWidth; break;
+      case GameType::ArcadeOrphan: width += (float)mArcadeOrphanPrefixWidth; break;
+      case GameType::ArcadeBios: width += (float)mArcadeBiosPrefixWidth; break;
+      case GameType::ArcadeIllegal: width += (float)mNoArcadePrefixWidth; break;
+    }
+    // Crossed out eye for hidden things
+    if (data.mData->Metadata().Hidden()) width += (float)mHiddenPrefixWidth;
+    // System icon, for Favorite games
+    if (mSystem == nullptr || mSystem->IsVirtual() || data.mData->Metadata().Favorite()) width = (float)getFont()->TextWidth(data.mData->System().Descriptor().IconPrefix());
+
+    if (width != 0) width += (float)getFont()->CharWidth(' ');
+    return width;
+  }
+  // Folders
+  if (data.mData->IsFolder()) return (float)mFolderPrefixWidth;
+  // Header
   if (data.mData->IsHeader())
     switch(((HeaderData*)data.mData)->Sort())
     {
       case FileSorts::Sorts::RatingAscending:
       case FileSorts::Sorts::RatingDescending:
       {
-        mHeaderStars.ResetSize((int)getFont()->Height());
+        mHeaderStars.ResetSize(getFont()->Height());
         return (float)mHeaderStars.Width() + (float)mFlagMargin;
       }
       case FileSorts::Sorts::PlayersAscending:
@@ -484,6 +631,7 @@ float TextGamelist::OverlayGetLeftOffset(TypedFileData const& data, int labelWid
       }
       default: break;
     }
+
   return 0.f;
 }
 
@@ -507,7 +655,7 @@ float TextGamelist::OverlayGetRightOffset(TypedFileData const& data, int labelWi
   if ((hasFlag(decoration, RecalboxConf::GamelistDecoration::SupportNumber) && data.mData->Metadata().HasSupportInformation()) ||
       hasFlag(decoration, RecalboxConf::GamelistDecoration::SupportType))
   {
-    int flagHeight = Math::roundi(getFont()->Height());
+    int flagHeight = getFont()->Height();
     if (hasFlag(decoration, RecalboxConf::GamelistDecoration::SupportType))
     {
       if (data.mData->Metadata().SupportType() != SupportTypes::Unknown)
@@ -533,3 +681,16 @@ float TextGamelist::OverlayGetRightOffset(TypedFileData const& data, int labelWi
   return (float)result;
 }
 
+void TextGamelist::OnFontChanged()
+{
+  mFolderPrefixWidth = getFont()->TextWidth(sFolderPrefix);
+  mHiddenPrefixWidth = getFont()->TextWidth(sHiddenPrefix);
+  mOpenPrefixWidth = getFont()->TextWidth(sOpenPrefix);
+  mClosePrefixWidth = getFont()->TextWidth(sClosePrefix);
+  mNoFoldPrefixWidth = getFont()->TextWidth(sNoFoldPrefix);
+  mNoArcadePrefixWidth = getFont()->TextWidth(sNoArcadePrefix);
+  mArcadeParentPrefixWidth = getFont()->TextWidth(sArcadeParentPrefix);
+  mArcadeClonePrefixWidth = getFont()->TextWidth(sArcadeClonePrefix);
+  mArcadeOrphanPrefixWidth = getFont()->TextWidth(sArcadeOrphanPrefix);
+  mArcadeBiosPrefixWidth = getFont()->TextWidth(sArcadeBiosPrefix);
+}

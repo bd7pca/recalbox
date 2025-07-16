@@ -152,19 +152,19 @@ bool ISimpleGameListView::ProcessInput(const InputCompactEvent& event)
     return true;
   }
 
-  // JUMP TO NEXT LETTER
+  /*// JUMP TO NEXT LETTER
   if (event.L1Pressed())
   {
-    JumpToNextLetter(false /* !FileSorts::Instance().IsAscending((FileSorts::Sorts)RecalboxConf::Instance().GetSystemSort(mSystem))*/);
+    JumpToNextLetter(false);
     return true;
   }
 
   // JUMP TO PREVIOUS LETTER
   if (event.R1Pressed())
   {
-    JumpToNextLetter(true /*FileSorts::Instance().IsAscending((FileSorts::Sorts)RecalboxConf::Instance().GetSystemSort(mSystem))*/);
+    JumpToNextLetter(true);
     return true;
-  }
+  }*/
 
   // NETPLAY
   if (event.XReleased() && MenuFilter::ShouldEnableFeature(MenuFilter::Netplay)
@@ -237,7 +237,7 @@ bool ISimpleGameListView::CollectHelpItems(Help& help)
   return true;
 }
 
-void ISimpleGameListView::JumpToNextLetter(bool forward)
+/*void ISimpleGameListView::JumpToNextLetter(bool forward)
 {
   int cursorIndex = Gamelist().GetSelectedGameIndex();
   String::Unicode baseChar = String::UpperUnicode(GetRawDisplayName(*Gamelist().GetSelectedGame()).ReadFirstUTF8()); // Change to dynamic naming ASAP
@@ -257,7 +257,7 @@ void ISimpleGameListView::JumpToNextLetter(bool forward)
       Gamelist().SetSelectedGameIndex(i);
       break;
     }
-}
+}*/
 
 void ISimpleGameListView::QuickJumpTo(FileData* item)
 {

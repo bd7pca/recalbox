@@ -69,7 +69,7 @@ class ISimpleGameListView : public Gui
      * @brief Move to next or previous letter in the gamelist
      * @param forward True to move forward, false to move back
      */
-    virtual void JumpToNextLetter(bool forward);
+    //virtual void JumpToNextLetter(bool forward);
 
     [[nodiscard]] SystemData& System() const { return mSystem; }
 

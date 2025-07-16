@@ -1051,7 +1051,7 @@ void DetailedGameListView::ScrapingStageCompleted(FileData* game, Stage stage, M
         DoUpdateGameInformation(false);
         // Game name
         if ((changes & MetadataType::Name) != 0)
-          Gamelist().RenameAt(Gamelist().GetSelectedGameIndex(), GetDisplayName(*game));
+          Gamelist().RenameAt(Gamelist().GetSelectedGameIndex(), GetRawDisplayName(*game));
         break;
       }
       case Stage::Images:
@@ -1073,36 +1073,14 @@ void DetailedGameListView::ScrapingStageCompleted(FileData* game, Stage stage, M
   else
     if (stage == Stage::Text)
       if ((changes & MetadataType::Name) != 0)
-        Gamelist().Rename(game, GetDisplayName(*game));
+        Gamelist().Rename(game, GetRawDisplayName(*game));
 
   { LOG(LogDebug) << "[Scraper] Scraper stage: " << (int)stage; }
-}
-
-String DetailedGameListView::getItemIcon(const FileData& item)
-{
-  // Crossed out eye for hidden things
-  if (item.Metadata().Hidden()) return "\uF070 ";
-  // System icon, for Favorite games
-  if ((item.IsGame()) && (mSystem.IsVirtual() || item.Metadata().Favorite()))
-    return item.System().Descriptor().IconPrefix();
-  // Open folder for folders
-  if (item.IsFolder()) return "\uF07C ";
-
-  return String();
 }
 
 String DetailedGameListView::GetRawDisplayName(const FileData& game)
 {
   return mConf.GetDisplayByFileName() ? game.Metadata().RomFileOnly().FilenameWithoutExtension() : game.Name();
-}
-
-String DetailedGameListView::GetDisplayName(FileData& game)
-{
-  // Select Icon
-  String result = getItemIcon(game);
-  // Get name
-  result.Append(GetRawDisplayName(game));
-  return result;
 }
 
 void DetailedGameListView::populateList(const FolderData& folder)
@@ -1212,7 +1190,7 @@ void DetailedGameListView::populateList(const FolderData& folder)
       }
     // Store
     if (lastHeader == nullptr || !lastHeader->IsFolded())
-      Gamelist().AddGames(item, GetDisplayName(*item), GameType::Normal, colorIndexOffset + (item->IsFolder() ? FolderColor : GameColor));
+      Gamelist().AddGames(item, GetRawDisplayName(*item), GameType::Normal, colorIndexOffset + (item->IsFolder() ? FolderColor : GameColor));
     if (item->IsGame())
       previous = item;
   }
@@ -1273,7 +1251,7 @@ void DetailedGameListView::RefreshItem(FileData* game)
 {
   if (game == nullptr || !game->IsGame()) { LOG(LogError) << "[DetailedGameListView] Trying to refresh null or empty item"; return; }
 
-  if (!Gamelist().Rename(game, GetDisplayName(*game)))
+  if (!Gamelist().Rename(game, GetRawDisplayName(*game)))
   { LOG(LogError) << "[DetailedGameListView] Trying to refresh a not found item"; return; }
   if (Gamelist().GetSelectedGame() == game) DoUpdateGameInformation(true);
 }

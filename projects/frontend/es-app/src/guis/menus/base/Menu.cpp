@@ -273,7 +273,7 @@ float Menu::MenuHeight() const
   const float maxHeight = Renderer::Instance().DisplayHeightAsFloat() * menuTheme;
   float baseHeight = TitleHeight() + FooterHeight() + 2;
   int maxrows = (int)(maxHeight - baseHeight) / (int)mList->EntryHeight();
-  return baseHeight + (float)(Math::min(mList->size(), maxrows)) * mList->EntryHeight();
+  return baseHeight + ((float)(Math::min(mList->size(), maxrows)) * mList->EntryHeight());
 }
 
 void Menu::SetMenuSize(bool doNotAnimate)
@@ -316,31 +316,32 @@ float Menu::OverlayGetLeftOffset(ItemBase* const& data, int labelWidth)
   int w = 0;
   if (data->HasValidIcon())
     w = Math::roundi(mList->EntryHeight() * .8f) + mIconMargin;
-  return (float)w + data->OverlayLeftOffset(labelWidth + mTextMargin * 2) + (float)mTextMargin;
+  return (float)w + data->OverlayLeftOffset(labelWidth + (mTextMargin * 2)) + (float)mTextMargin;
 }
 
-void Menu::OverlayApply(const Transform4x4f& parentTrans, const Vector2f& position, const Vector2f& size,
-                        int labelWidth, ItemBase* const& data, unsigned int& color)
+void Menu::OverlayApply(const Transform4x4f& parentTrans, int leftOverrideWidth, int rightOverrideWidth, int labelWidth, const Rectangle& area, ItemBase* const& data, unsigned int& color)
 {
   (void)parentTrans;
+  (void)leftOverrideWidth;
+  (void)rightOverrideWidth;
   (void)color;
   bool selected = data == mList->getSelected();
   Colors::ColorRGBA iconColor = selected ? mTheme.Text().selectedColor : mTheme.Text().color;
   iconColor = data->IsSelectable() ? iconColor : MenuColors::Alpha25Percent(iconColor);
-  Rectangle area(position, size);
   int offset = 0;
+  Rectangle inner(area);
   if (data->HasValidIcon())
   {
     int h = (int)(mList->EntryHeight() * 0.8f);
-    int x = (int)position.x() + mIconMargin;
-    int y = (int)(position.y() + ((size.y() - (float)h) / 2.f));
+    int x = (int)inner.Left() + mIconMargin;
+    int y = (int)(inner.Top() + ((inner.Height() - (float)h) / 2.f));
     std::shared_ptr<TextureResource>& texture = data->IconPath().IsEmpty() ? mCache.GetIcon(data->Icon(), 0, h) : mCache.GetFromPath(data->IconPath(), 0, h);
     // Draw
     Renderer::DrawTexture(*texture, x, y, h, h, true, iconColor);
     offset = mIconMargin;
-    area.MoveLeft((float)(h + offset));
+    inner.MoveLeft((float)(h + offset));
   }
-  data->OverlayDraw(labelWidth + mTextMargin * 2 + offset, area, iconColor, selected);
+  data->OverlayDraw(labelWidth + (mTextMargin * 2) + offset, inner, iconColor, selected);
 }
 
 ItemHeader* Menu::AddHeader(const String& label)
