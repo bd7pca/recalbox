@@ -194,11 +194,11 @@ void TextGamelist::Render(const Transform4x4f& parentTrans)
 
 bool TextGamelist::ProcessListInput(const InputCompactEvent& event)
 {
+  FileData* game = GetSelectedGame();
+  int index = GetSelectedGameIndex();
+
   if (event.ValidReleased())
   {
-    FileData* game = GetSelectedGame();
-    int index = GetSelectedGameIndex();
-
     // ============ SELECTION
 
     if (game->IsGame()) mEventReceiver.OnGameValidated(*this, game, index);
@@ -218,17 +218,40 @@ bool TextGamelist::ProcessListInput(const InputCompactEvent& event)
 
   if (event.AnythingReleased())
   {
+    // ============ FOLD/UNFOLD
+
+    if (event.AnyHotkeyCombination())
+    {
+      bool vertical = event.HotkeyDownReleased() || event.HotkeyUpReleased();
+      if (event.HotkeyLeftReleased()  && !vertical) { index = MoveToParent(index); game = GetGameAt(index); mEventReceiver.OnFoldGame(*this, game, index); return true; }
+      if (event.HotkeyRightReleased() && !vertical) { mEventReceiver.OnUnfoldGame(*this, game, index); return true; }
+      if (event.HotkeyUpReleased())                 { index = MoveToParent(index); game = GetGameAt(index); mEventReceiver.OnFoldAllGame(*this); return true; }
+      if (event.HotkeyDownReleased())               { mEventReceiver.OnUnfoldAllGame(*this); return true; }
+    }
+
     // ============ MOVES
 
-    if (event.L2Released() || (!RecalboxConf::Instance().GetQuickSystemSelect() && event.AnyPrimaryLeftReleased())) { MoveRelative(-10); return true; }
-    if (event.R2Released() || (!RecalboxConf::Instance().GetQuickSystemSelect() && event.AnyPrimaryRightReleased())) { MoveRelative(10); return true; }
+    if (event.AnyHotkeyCombination())
+    {
+      if (event.HotkeyL1Released()) { MoveToPreviousHeader(); return true; }
+      if (event.HotkeyR1Released()) { MoveToNextHeader(); return true; }
+    }
 
-    if (event.L1Released() || (!RecalboxConf::Instance().GetQuickSystemSelect() && event.AnyPrimaryLeftReleased())) { JumpToNextLetter(false); return true; }
-    if (event.R1Released() || (!RecalboxConf::Instance().GetQuickSystemSelect() && event.AnyPrimaryRightReleased())) { JumpToNextLetter(true); return true; }
+    if (event.L2Released() || (!RecalboxConf::Instance().GetQuickSystemSelect() && event.AnyPrimaryLeftReleased())) { MoveRelative(-10); TextListComponent::PopScrollbar(); return true; }
+    if (event.R2Released() || (!RecalboxConf::Instance().GetQuickSystemSelect() && event.AnyPrimaryRightReleased())) { MoveRelative(10); TextListComponent::PopScrollbar(); return true; }
+
+    if (event.L1Released() || (!RecalboxConf::Instance().GetQuickSystemSelect() && event.AnyPrimaryLeftReleased())) { JumpToNextLetter(false); TextListComponent::PopScrollbar(); return true; }
+    if (event.R1Released() || (!RecalboxConf::Instance().GetQuickSystemSelect() && event.AnyPrimaryRightReleased())) { JumpToNextLetter(true); TextListComponent::PopScrollbar(); return true; }
   }
 
-  //return TextListComponent::ProcessInput(event);
-  return true;
+  return TextListComponent::ProcessInput(event);
+}
+
+int TextGamelist::MoveToParent(int index)
+{
+  // Up to the first non child item
+  while(index >= 0 && TextListComponent::getObjectAt(index).IsChild()) --index;
+  return index;
 }
 
 /* ===================================================

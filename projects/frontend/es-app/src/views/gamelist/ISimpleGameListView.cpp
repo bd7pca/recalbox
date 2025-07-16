@@ -129,7 +129,7 @@ bool ISimpleGameListView::ProcessInput(const InputCompactEvent& event)
   if (event.AnyPrimaryUpReleased() || event.AnyPrimaryDownReleased()) mVerticalMove = false;
 
   // MOVE to NEXT GAMELIST
-  if (event.AnyPrimaryRightPressed())
+  if (event.AnyPrimaryRightReleased())
   {
     if (RecalboxConf::Instance().GetQuickSystemSelect() && !hideSystemView && !mVerticalMove)
     {
@@ -141,7 +141,7 @@ bool ISimpleGameListView::ProcessInput(const InputCompactEvent& event)
   }
 
   // MOVE to PREVIOUS GAMELIST
-  if (event.AnyPrimaryLeftPressed())
+  if (event.AnyPrimaryLeftReleased())
   {
     if (RecalboxConf::Instance().GetQuickSystemSelect() && !hideSystemView && !mVerticalMove)
     {
@@ -152,20 +152,6 @@ bool ISimpleGameListView::ProcessInput(const InputCompactEvent& event)
     return true;
   }
 
-  /*// JUMP TO NEXT LETTER
-  if (event.L1Pressed())
-  {
-    JumpToNextLetter(false);
-    return true;
-  }
-
-  // JUMP TO PREVIOUS LETTER
-  if (event.R1Pressed())
-  {
-    JumpToNextLetter(true);
-    return true;
-  }*/
-
   // NETPLAY
   if (event.XReleased() && MenuFilter::ShouldEnableFeature(MenuFilter::Netplay)
       && (Gamelist().GetSelectedGame()->System().Descriptor().HasNetPlayCores()))
@@ -174,7 +160,6 @@ bool ISimpleGameListView::ProcessInput(const InputCompactEvent& event)
     {
       clean();
       MenuProvider::ShowMenu(MenuContainerType::NetplayHost, InheritableContext(&mSystem, Gamelist().GetSelectedGame()));
-      //mWindow.pushGui(new MenuNetPlayHostPasswords(mWindow, *getCursor()));
     }
     else
       mWindow.displayMessage(_("There is no network available.\nPlease connect your recalbox and try again."));
@@ -192,7 +177,6 @@ bool ISimpleGameListView::ProcessInput(const InputCompactEvent& event)
   {
     clean();
     MenuProvider::ShowMenu(MenuContainerType::Gamelist, InheritableContext(&mSystem, Gamelist().GetSelectedGame()));
-    //mWindow.pushGui(new MenuGamelistOptions(mWindow, mSystem, mSystemManager, getArcadeInterface(), mResolver));
     return true;
   }
 
@@ -236,28 +220,6 @@ bool ISimpleGameListView::CollectHelpItems(Help& help)
 
   return true;
 }
-
-/*void ISimpleGameListView::JumpToNextLetter(bool forward)
-{
-  int cursorIndex = Gamelist().GetSelectedGameIndex();
-  String::Unicode baseChar = String::UpperUnicode(GetRawDisplayName(*Gamelist().GetSelectedGame()).ReadFirstUTF8()); // Change to dynamic naming ASAP
-  int max = Gamelist().GetGameCount();
-  int step = max + (forward ? 1 : -1);
-
-  for(int i = cursorIndex; (i = (i + step) % max) != cursorIndex; )
-    if (String::Unicode unicode = String::UpperUnicode(GetRawDisplayName(*Gamelist().GetGameAt(i)).ReadFirstUTF8()); unicode != baseChar) // Change to dynamic naming ASAP
-    {
-      if (!forward) // In backward move, go to the latest same letter
-      {
-        baseChar = unicode;
-        for(int j = i; (j = (j + step) % max) != cursorIndex; )
-          if (String::UpperUnicode(GetRawDisplayName(*Gamelist().GetGameAt(j)).ReadFirstUTF8()) == baseChar) i = j;
-          else break;
-      }
-      Gamelist().SetSelectedGameIndex(i);
-      break;
-    }
-}*/
 
 void ISimpleGameListView::QuickJumpTo(FileData* item)
 {

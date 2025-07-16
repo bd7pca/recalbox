@@ -141,6 +141,22 @@ class DetailedGameListView : public ISimpleGameListView
      */
     void onHide() override { Gamelist().OnHide(); }
 
+    /*!
+     * @brief Check if a header is required between previous and next item
+     * @param previous Previous filedata
+     * @param next Next fildata
+     * @param hasTopFavorites instruct the method that the list has at least one favorite on top or bottom
+     * @return No null header pointer if a header is required, nullptr otherwise
+     */
+    HeaderData* NeedHeader(FileData* previous, FileData* next, bool hasTopFavorites);
+
+    /*!
+     * @brief Set internal sort cache used in header generation
+     * Inherited class must use it once, before generating header using NeedHeader
+     * @param sort New sort
+     */
+    void SetInternalSort(FileSorts::Sorts sort) { mSort = sort; }
+
   private:
     //! Hovering time in ms before starting a seamless scrape
     static constexpr int sMaxHoveringTimeBeforeScraping = 200; // 200ms
@@ -365,15 +381,6 @@ class DetailedGameListView : public ISimpleGameListView
     void SetImageFading(FileData* game, bool videoStillRunning);
 
     /*!
-     * @brief Check if a header is required between previous and next item
-     * @param previous Previous filedata
-     * @param next Next fildata
-     * @param hasTopFavorites instruct the method that the list has at least one favorite on top or bottom
-     * @return No null header pointer if a header is required, nullptr otherwise
-     */
-    HeaderData* NeedHeader(FileData* previous, FileData* next, bool hasTopFavorites);
-
-    /*!
      * @brief Create or get a named header
      * @param name Header name
      * @return HeaderData instance
@@ -407,6 +414,66 @@ class DetailedGameListView : public ISimpleGameListView
      * @return Region list (may be empty)
      */
     static Regions::List AvailableRegionsInGames(FileData::List& list);
+
+    /*
+     * IGamelistEvents override
+     */
+
+    /*!
+     * @brief The user just fold the given header
+     * @param caller Calling gamelist implementation
+     * @param header Header to fold (selected item)
+     * @param index Item index
+     */
+    void OnFoldHeader(IGamelistContainer& caller, HeaderData* header, int index) override
+    {
+      (void)caller;
+      (void)index;
+      header->ToogleFolded();
+      ListRefreshRequired();
+    }
+
+    /*!
+     * @brief The user just unfold the given header
+     * @param caller Calling gamelist implementation
+     * @param header Header to fold (selected item)
+     * @param index Item index
+     */
+    void OnUnfoldHeader(IGamelistContainer& caller, HeaderData* header, int index) override
+    {
+      (void)caller;
+      (void)index;
+      header->ToogleFolded();
+      ListRefreshRequired();
+    }
+
+    /*!
+     * @brief The user just performed a fold action on a game
+     * @param caller Calling gamelist implementation
+     * @param game Game on which the fold action has been performed
+     * @param index Item index
+     */
+    void OnFoldGame(IGamelistContainer& /*caller*/, FileData* /*game*/, int /*index*/) override { /*Gugu code 1G1R */ }
+
+    /*!
+     * @brief The user just performed an unfold action on a game
+     * @param caller Calling gamelist implementation
+     * @param game Game on which the unfold action has been performed
+     * @param index Item index
+     */
+    void OnUnfoldGame(IGamelistContainer& /*caller*/, FileData* /*game*/, int /*index*/) override { /*Gugu code 1G1R */ }
+
+    /*!
+     * @brief The user performed a fold all game action
+     * @param caller Calling gamelist implementation
+     */
+    void OnFoldAllGame(IGamelistContainer& /*caller*/) override { /*Gugu code 1G1R */ }
+
+    /*!
+     * @brief The user performed an unfold all game action
+     * @param caller Calling gamelist implementation
+     */
+    void OnUnfoldAllGame(IGamelistContainer& /*caller*/) override { /*Gugu code 1G1R */ }
 
     /*
      * IScrapeEngineStage implementation
