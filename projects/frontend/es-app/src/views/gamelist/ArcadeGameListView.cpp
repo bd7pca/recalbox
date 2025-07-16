@@ -42,9 +42,7 @@ void ArcadeGameListView::populateList(const FolderData& folder)
   }
 
   // Sort
-  FileSorts::SortSets set = mSystem.IsVirtual() ? FileSorts::SortSets::MultiSystem :
-                            mSystem.Descriptor().IsArcade() ? FileSorts::SortSets::Arcade :
-                            FileSorts::SortSets::SingleSystem;
+  FileSorts::SortSets set = mSystem.IsVirtual() ? FileSorts::SortSets::MultiSystem : FileSorts::SortSets::Arcade;
   FileSorts::Sorts sort = FileSorts::Clamp(RecalboxConf::Instance().GetSystemSort(mSystem), set);
   FileSorts& sorts = FileSorts::Instance();
   BuildAndSortArcadeGames(items, sorts.ComparerArcadeFromSort(sort), sorts.IsAscending(sort));
@@ -90,6 +88,44 @@ void ArcadeGameListView::BuildList()
   bool filterOutUnknown = RecalboxConf::Instance().GetArcadeViewHideNonWorking();
   bool onlyTate = RecalboxConf::Instance().GetShowOnlyTateGames();
   bool onlyYoko = RecalboxConf::Instance().GetShowOnlyYokoGames();
+  FileData* previous = nullptr;
+  HeaderData* lastHeader = nullptr;
+
+  // Process favorites first
+  bool hasTopFavorites = false;
+  FileSorts::SortSets set = mSystem.IsVirtual() ? FileSorts::SortSets::MultiSystem : FileSorts::SortSets::Arcade;
+  FileSorts::Sorts sort = FileSorts::Clamp(RecalboxConf::Instance().GetSystemSort(mSystem), set);
+  FileSorts& sorts = FileSorts::Instance();
+  SetInternalSort(sort);
+
+  if (!IsFavoriteSystem() && RecalboxConf::Instance().GetFavoritesFirst())
+  {
+    // Has any favorite?
+    for(int t = (int)mGameList.size() - 1, i = (int)(mGameList.size() + 1) / 2; --i >= 0; )
+      if (mGameList[i].mGame->Metadata().Favorite() || mGameList[t - i].mGame->Metadata().Favorite()) { hasTopFavorites = true; break; }
+    // If we have favorite + favorite first + descending order, move favorites on top
+    if (hasTopFavorites && !sorts.IsAscending(sort))
+    {
+      int favoriteCount = 0;
+      int favoriteBase = 0;
+      for(int i = (int)mGameList.size(); --i >= 0; )
+        if (mGameList[i].mGame->Metadata().Favorite())
+        {
+          for(int j = i + 1; --j >= 0; )
+            if (mGameList[j].mGame->Metadata().Favorite()) { favoriteCount++; favoriteBase = j; }
+            else break;
+          break;
+        }
+      for(int i = favoriteCount; --i >= 0; )
+      {
+        ParentTupple tmp = mGameList[i];
+        mGameList[i] = mGameList[favoriteBase + i];
+        mGameList[favoriteBase + i] = tmp;
+      }
+    }
+  }
+
+  // Add items
   for (const ParentTupple& parent : mGameList)
   {
     int colorIndexOffset = BaseColor;
@@ -123,14 +159,25 @@ void ArcadeGameListView::BuildList()
         if (!Regions::IsIn4Regions(parent.mGame->Metadata().Region().Pack, currentRegion))
           colorIndexOffset = HighlightColor;
 
+      // Header
+      if (parent.mGame->IsGame())
+        if (HeaderData* header = NeedHeader(previous, parent.mGame, hasTopFavorites); header != nullptr)
+        {
+          Gamelist().AddHeader(header, GameColor, HeaderColor);
+          lastHeader = header;
+        }
+
       // Store
-      Gamelist().AddGames(parent.mGame, GetDisplayName(parent), type, colorIndexOffset + GameColor);
+      if (lastHeader == nullptr || !lastHeader->IsFolded())
+        Gamelist().AddGames(parent.mGame, GetDisplayName(parent), type, colorIndexOffset + GameColor);
+      if (parent.mGame->IsGame())
+        previous = parent.mGame;
     }
     else Gamelist().AddFolder((FolderData*)parent.mGame, FolderColor);
 
     // Children?
-    if (parent.mCloneList != nullptr)
-      if (!parent.mFolded)
+    if (lastHeader == nullptr || !lastHeader->IsFolded())
+      if (!parent.mFolded && parent.mCloneList != nullptr)
       {
         for (const ArcadeTupple& clone : *parent.mCloneList)
         {
@@ -307,20 +354,6 @@ Regions::List ArcadeGameListView::AvailableRegionsInGames(ArcadeGameListView::Pa
   return list;
 }
 
-bool ArcadeGameListView::ProcessInput(const InputCompactEvent& event)
-{
-  if (event.AnyHotkeyCombination())
-  {
-    bool vertical = event.HotkeyDownReleased() || event.HotkeyUpReleased();
-    if (event.HotkeyLeftReleased()  && !vertical) { Fold(); return true; }
-    if (event.HotkeyRightReleased() && !vertical) { Unfold(); return true; }
-    if (event.HotkeyUpReleased())                 { FoldAll(); return true; }
-    if (event.HotkeyDownReleased())               { UnfoldAll(); return true; }
-  }
-
-  return DetailedGameListView::ProcessInput(event);
-}
-
 void ArcadeGameListView::FoldAll()
 {
   // Get cursor position - Get ancestor if its a clone
@@ -364,10 +397,9 @@ void ArcadeGameListView::UnfoldAll()
   Gamelist().SetSelectedGame(item);
 }
 
-void ArcadeGameListView::Fold()
+void ArcadeGameListView::Fold(FileData* item)
 {
   // Get cursor position - Get ancestor if its a clone
-  FileData* item = Gamelist().GetSelectedGame();
   const ArcadeDatabase* database = item->System().ArcadeDatabases().LookupDatabase(*item->Parent());
   if (database == nullptr) return;
 
@@ -394,12 +426,9 @@ void ArcadeGameListView::Fold()
   Gamelist().SetSelectedGame(item);
 }
 
-void ArcadeGameListView::Unfold()
+void ArcadeGameListView::Unfold(FileData* item)
 {
-  // Get cursor position
-  FileData* item = Gamelist().GetSelectedGame();
-
-  // Fold all
+  // Fold
   bool rebuild =false;
   for(ParentTupple& parent : mGameList)
     if (parent.mGame == item)
@@ -416,27 +445,6 @@ void ArcadeGameListView::Unfold()
   // Set cursor
   Gamelist().SetSelectedGame(item);
 }
-
-/*void ArcadeGameListView::JumpToNextLetter(bool forward)
-{
-  const ArcadeTupple& baseArcade = Lookup(*Gamelist().GetSelectedGame());
-  const FileData* baseGame = baseArcade.mArcade != nullptr && baseArcade.mArcade->Hierarchy() == ArcadeGame::Type::Clone ? baseArcade.mArcade->Parent() : Gamelist().GetSelectedGame();
-  UnicodeChar baseChar = String::UpperUnicode(GetRawDisplayName(*baseGame).ReadFirstUTF8());
-  int max = Gamelist().GetGameCount() + 1;
-  int step = max + (forward ? 1 : -1);
-
-  int cursorIndex = Gamelist().GetSelectedGameIndex();
-  for(int i = cursorIndex; (i = (i + step) % max) != cursorIndex; )
-  {
-    const ArcadeTupple& currentArcade = Lookup(*Gamelist().GetGameAt(i));
-    if (currentArcade.mArcade != nullptr && currentArcade.mArcade->Hierarchy() == ArcadeGame::Type::Clone) continue; // Skip clones
-    if (String::UpperUnicode(GetRawDisplayName(*Gamelist().GetGameAt(i)).ReadFirstUTF8()) != baseChar)
-    {
-      Gamelist().SetSelectedGameIndex(i);
-      break;
-    }
-  }
-}*/
 
 std::vector<ArcadeDatabase::Manufacturer> ArcadeGameListView::GetManufacturerList() const
 {
