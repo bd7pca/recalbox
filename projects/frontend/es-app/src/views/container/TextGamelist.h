@@ -418,6 +418,13 @@ class TextGamelist : public TextListComponent<TypedFileData>
      */
     void JumpToNextLetter(bool forward);
 
+    /*!
+     * @brief Move up to the parent of the item at the given index, iif it's a clone or a child game
+     * @param index Start index
+     * @return Parent index
+     */
+    int MoveToParent(int index);
+
     /*
      * TextComponentList overrides
      */

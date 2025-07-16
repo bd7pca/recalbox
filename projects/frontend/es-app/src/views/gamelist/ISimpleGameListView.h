@@ -65,12 +65,6 @@ class ISimpleGameListView : public Gui
 
     bool CollectHelpItems(Help& help) override;
 
-    /*!
-     * @brief Move to next or previous letter in the gamelist
-     * @param forward True to move forward, false to move back
-     */
-    //virtual void JumpToNextLetter(bool forward);
-
     [[nodiscard]] SystemData& System() const { return mSystem; }
 
     //! Access current gamelist
@@ -257,7 +251,7 @@ class ISimpleGameListView : public Gui
      * @param header Header to fold (selected item)
      * @param index Item index
      */
-    void OnFoldHeader(IGamelistContainer& /*caller*/, HeaderData* /*header*/, int /*index*/) final {}
+    void OnFoldHeader(IGamelistContainer& /*caller*/, HeaderData* /*header*/, int /*index*/) override {}
 
     /*!
      * @brief The user just unfold the given header
@@ -265,7 +259,7 @@ class ISimpleGameListView : public Gui
      * @param header Header to fold (selected item)
      * @param index Item index
      */
-    void OnUnfoldHeader(IGamelistContainer& /*caller*/, HeaderData* /*header*/, int /*index*/) final {}
+    void OnUnfoldHeader(IGamelistContainer& /*caller*/, HeaderData* /*header*/, int /*index*/) override {}
 
     /*!
      * @brief The user just fold all header
@@ -282,30 +276,30 @@ class ISimpleGameListView : public Gui
     /*!
      * @brief The user just performed a fold action on a game
      * @param caller Calling gamelist implementation
-     * @param header Game on which the fold action has been performed
+     * @param game Game on which the fold action has been performed
      * @param index Item index
      */
-    void OnFoldGame(IGamelistContainer& /*caller*/, HeaderData* /*header*/, int /*index*/) final {}
+    void OnFoldGame(IGamelistContainer& /*caller*/, FileData* /*game*/, int /*index*/) override {}
 
     /*!
      * @brief The user just performed an unfold action on a game
      * @param caller Calling gamelist implementation
-     * @param header Game on which the unfold action has been performed
+     * @param game Game on which the unfold action has been performed
      * @param index Item index
      */
-    void OnUnfoldGame(IGamelistContainer& /*caller*/, HeaderData* /*header*/, int /*index*/) final {}
+    void OnUnfoldGame(IGamelistContainer& /*caller*/, FileData* /*game*/, int /*index*/) override {}
 
     /*!
      * @brief The user performed a fold all game action
      * @param caller Calling gamelist implementation
      */
-    void OnFoldAllGame(IGamelistContainer& /*caller*/) final {}
+    void OnFoldAllGame(IGamelistContainer& /*caller*/) override {}
 
     /*!
      * @brief The user performed an unfold all game action
      * @param caller Calling gamelist implementation
      */
-    void OnUnfoldAllGame(IGamelistContainer& /*caller*/) final {}
+    void OnUnfoldAllGame(IGamelistContainer& /*caller*/) override {}
 
   private:
     //! Is list moving vertically?

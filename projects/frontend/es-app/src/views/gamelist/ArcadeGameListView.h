@@ -47,6 +47,29 @@ class ArcadeGameListView : public DetailedGameListView
       {
         source.mCloneList = nullptr;
       }
+      //! Copy operator
+      ParentTupple& operator = (const ParentTupple& source)
+      {
+        if (&source != this)
+        {
+          ArcadeTupple::operator=(source);
+          mCloneList = source.mCloneList != nullptr ? new ArcadeTuppleList(*source.mCloneList) : nullptr;
+          mFolded = source.mFolded;
+        }
+        return *this;
+      }
+      //! Move operator
+      //! Copy operator
+      ParentTupple& operator = (ParentTupple&& source)
+      {
+        if (&source != this)
+        {
+          ArcadeTupple::operator=(source);
+          mCloneList = source.mCloneList; source.mCloneList = nullptr;
+          mFolded = source.mFolded;
+        }
+        return *this;
+      }
       //! Destructor
       ~ParentTupple() { delete mCloneList; }
       //! Inject clones
@@ -146,12 +169,6 @@ class ArcadeGameListView : public DetailedGameListView
     static Regions::List AvailableRegionsInGames(ParentTuppleList& list);
 
     /*!
-     * @brief Jump to next/previous letter forward or backward
-     * @param forward True to jump forward, false to jump backward
-     */
-    //void JumpToNextLetter(bool forward) override;
-
-    /*!
      * @brief Lookup the arcade tupple attached to the given
      * @param item game
      * @return ArcadeTupple (or empty ArcadeTupple if the lookup fails!)
@@ -164,22 +181,43 @@ class ArcadeGameListView : public DetailedGameListView
     //! Unfold all parents
     void UnfoldAll();
 
-    //! Fold the current parent or the current clone's parent
-    void Fold();
+    //! Fold the given parent or the current clone's parent
+    void Fold(FileData* item);
 
-    //! Unfold the current parent
-    void Unfold();
+    //! Unfold the given parent
+    void Unfold(FileData* item);
 
     /*
-     * Component overrides
+     * IGamelistEvents override
      */
 
     /*!
-     * @brief Process extended actions
-     * @param event Event to process
-     * @return true if the event has been processed, false otherwise
+     * @brief The user just performed a fold action on a game
+     * @param caller Calling gamelist implementation
+     * @param game Game on which the fold action has been performed
+     * @param index Item index
      */
-    bool ProcessInput(const InputCompactEvent& event) override;
+    void OnFoldGame(IGamelistContainer& caller, FileData* game, int index) override { (void)caller; (void)index; Fold(game); }
+
+    /*!
+     * @brief The user just performed an unfold action on a game
+     * @param caller Calling gamelist implementation
+     * @param game Game on which the unfold action has been performed
+     * @param index Item index
+     */
+    void OnUnfoldGame(IGamelistContainer& caller, FileData* game, int index) override { (void)caller; (void)index; Unfold(game); }
+
+    /*!
+     * @brief The user performed a fold all game action
+     * @param caller Calling gamelist implementation
+     */
+    void OnFoldAllGame(IGamelistContainer& caller) override { (void)caller; FoldAll(); }
+
+    /*!
+     * @brief The user performed an unfold all game action
+     * @param caller Calling gamelist implementation
+     */
+    void OnUnfoldAllGame(IGamelistContainer& caller) override { (void)caller; UnfoldAll(); }
 
     /*
      * IArcadeGamelistInterface implementation

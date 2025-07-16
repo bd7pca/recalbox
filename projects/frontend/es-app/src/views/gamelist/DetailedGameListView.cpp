@@ -1122,7 +1122,7 @@ void DetailedGameListView::populateList(const FolderData& folder)
                           FileSorts::Clamp(RecalboxConf::Instance().GetSystemSort(mSystem), set);
   FileSorts& sorts = FileSorts::Instance();
   FolderData::Sort(items, sorts.ComparerFromSort(sort), sorts.IsAscending(sort));
-  mSort = sort;
+  SetInternalSort(sort);
 
   // Region filtering?
   Regions::GameRegions currentRegion = Regions::Clamp(RecalboxConf::Instance().GetSystemRegionFilter(mSystem));
@@ -1515,26 +1515,6 @@ HeaderData* DetailedGameListView::GetHeader(FileSorts::Sorts sort, const String&
 
 bool DetailedGameListView::ProcessInput(const InputCompactEvent& event)
 {
-  // Only in non alphabetic sorts
-  if (mSort != FileSorts::Sorts::FileNameAscending && mSort != FileSorts::Sorts::FileNameDescending)
-  {
-    if (event.ValidReleased())
-    {
-      if (FileData* item = Gamelist().GetSelectedGame(); item->IsHeader())
-      {
-        ((HeaderData*)item)->ToogleFolded();
-        populateList(*mPopulatedFolder);
-        Gamelist().SetSelectedGame(item);
-        return true;
-      }
-    }
-
-    if (event.AnyHotkeyCombination())
-    {
-      if (event.HotkeyL1Released()) { Gamelist().MoveToPreviousHeader(); return true; }
-      if (event.HotkeyR1Released()) { Gamelist().MoveToNextHeader(); return true; }
-    }
-  }
   // Change sort anywhere
   if (event.AnyHotkeyCombination())
   {
@@ -1544,91 +1524,6 @@ bool DetailedGameListView::ProcessInput(const InputCompactEvent& event)
 
   return ISimpleGameListView::ProcessInput(event);
 }
-
-/*void DetailedGameListView::FoldAll()
-{
-  // Lookup current header
-  FileData* item = getCursor();
-  for(int i = mList.getCursorIndex(); --i >= 0;)
-    if (mList.getObjectAt(i)->IsHeader())
-    {
-      item = mList.getObjectAt(i);
-      break;
-    }
-
-  // Fold all
-  for(int i =  mList.Count(); --i >= 0;)
-    if (mList.getObjectAt(i)->IsHeader())
-      ((HeaderData*)mList.getObjectAt(i))->SetFolded(true);
-
-  // Rebuild the UI list
-  populateList(*mPopulatedFolder);
-
-  // Set cursor
-  setCursor(item);
-}
-
-void DetailedGameListView::UnfoldAll()
-{
-  // Get cursor position
-  FileData* item = getCursor();
-
-  // Fold all
-  for(int i =  mList.Count(); --i >= 0;)
-    if (mList.getObjectAt(i)->IsHeader())
-      ((HeaderData*)mList.getObjectAt(i))->SetFolded(false);
-
-  // Rebuild the UI list
-  populateList(*mPopulatedFolder);
-
-  // Set cursor
-  setCursor(item);
-}
-
-void DetailedGameListView::Fold()
-{
-  // Lookup current header
-  HeaderData* header = nullptr;
-  for(int i = mList.getCursorIndex(); --i >= 0;)
-    if (mList.getObjectAt(i)->IsHeader())
-    {
-      header = (HeaderData*)mList.getObjectAt(i);
-      break;
-    }
-
-  // Fold header
-  if (header != nullptr && !header->IsFolded())
-  {
-    header->SetFolded(true);
-
-    // Rebuild the UI list
-    populateList(*mPopulatedFolder);
-
-    // Set cursor
-    setCursor(header);
-  }
-}
-
-void DetailedGameListView::Unfold()
-{
-  // Get cursor position
-  FileData* item = getCursor();
-  if (item->IsHeader())
-  {
-    HeaderData* header = (HeaderData*)mList.getObjectAt(getCursorIndex());
-    if (header->IsFolded())
-    {
-      header->SetFolded(false);
-
-      // Rebuild the UI list
-      populateList(*mPopulatedFolder);
-
-      // Set cursor
-      setCursor(header);
-    }
-  }
-}
-*/
 
 void DetailedGameListView::ChangeSort(bool next)
 {
@@ -1643,7 +1538,7 @@ void DetailedGameListView::ChangeSort(bool next)
   index += next ? 1 : -1;
   if (index < 0) index += sorts.Count();
   if (index >= sorts.Count()) index -= sorts.Count();
-  mSort = sorts[index];
+  SetInternalSort(sorts[index]);
 
   // Save new sort
   RecalboxConf::Instance().SetSystemSort(mSystem, mSort).Save();

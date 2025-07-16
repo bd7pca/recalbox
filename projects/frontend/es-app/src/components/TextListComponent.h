@@ -68,6 +68,8 @@ public:
   void changeBackgroundColorAt(int index, int colorIndex);
   int Lookup(T object);
 
+  void PopScrollbar() { mBarTimer = sBarFadeTime + sBarFixedTime; }
+
   //! Get alignment
   [[nodiscard]] HorizontalAlignment Alignment() const { return mAlignment; }
 
@@ -410,7 +412,7 @@ bool TextListComponent<T>::ProcessInput(const InputCompactEvent& event)
       mShowBar = true;
       return true;
     }
-    if (event.R1Pressed())
+    /*if (event.R1Pressed())
     {
       listInput(10);
       mShowBar = true;
@@ -421,7 +423,7 @@ bool TextListComponent<T>::ProcessInput(const InputCompactEvent& event)
       listInput(-10);
       mShowBar = true;
       return true;
-    }
+    }*/
     if (event.AnyPrimaryDownReleased() || event.AnyPrimaryUpReleased() || event.R1Released() || event.L1Released())
     {
       mBarTimer = sBarFadeTime + sBarFixedTime;
