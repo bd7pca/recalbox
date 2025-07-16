@@ -3,7 +3,7 @@
 //
 #pragma once
 
-#include <utils/math/Vector2f.h>
+#include <rendering/opengl/Rectangle.h>
 
 template<typename T> class ITextListComponentOverlay
 {
@@ -12,12 +12,14 @@ template<typename T> class ITextListComponentOverlay
      * @brief Apply (draw) an overlay in the given item rectangle and adjust rectangle position/size
      * so that the text won't draw over the overlay if required
      * @param parentTrans Parent transform matrice
-     * @param position Top/Left of the item rectangle
-     * @param size  Width/Height of the item rectangle
+     * @param leftWidth Left overlay width
+     * @param rightWidth Right overlay width
      * @param labelWidth Cell's label width in pixel
+     * @param area item rectangle
      * @param data Linked data
+     * @param color draw color
      */
-    virtual void OverlayApply(const Transform4x4f& parentTrans, const Vector2f& position, const Vector2f& size, int labelWidth, const T& data, unsigned int& color) = 0;
+    virtual void OverlayApply(const Transform4x4f& parentTrans, int leftWidth, int rightWidth, int labelWidth, const Rectangle& area, const T& data, unsigned int& color) = 0;
 
     /*!
      * @brief Get the left offset (margin to the text) if any

@@ -159,6 +159,20 @@ class IGamelistContainer
      */
     virtual bool RenameAt(int index, const String& newName) = 0;
 
+    /*!
+     * @brief Return current selection name
+     * @return Name of current selection
+     */
+    virtual const String& GetSelectedName() = 0;
+
+    /*!
+     * @brief Return name of the item at thje given index
+     * or empty string if the index is out of bounds
+     * @param index Index from which to retrieve item name
+     * @return Item name
+     */
+    virtual const String& GetSelectedNameAt(int index) = 0;
+
     /*
      * Game management
      */

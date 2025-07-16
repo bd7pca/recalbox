@@ -75,7 +75,8 @@ public:
 	void setAlignment(HorizontalAlignment align) { mAlignment = align; }
 	void setCursorChangedCallback(const std::function<void(CursorState)>& func) { mCursorChangedCallback = func; }
   void SetCursorChangedCallback(ITextListComponentInterface<T>* interface) { mCursorChangedCallbackInterface = interface; }
-	void setFont(NewFont* font) { mFont = font; }
+	void setFont(NewFont* font) { mFont = font; OnFontChanged(); }
+  virtual void OnFontChanged() {};
 
   [[nodiscard]] bool IsUppercase() const { return mUppercase; }
   void setUppercase(bool uppercase)
@@ -174,6 +175,9 @@ public:
 
   ITextListComponentOverlay<T>* mOverlay;
 
+  Array<float> mLeftOverlayWidth;
+  Array<float> mRightOverlayWidth;
+
   int mMarqueeOffset;
   int mMarqueeTime;
   MarqueeSteps mMarqueeStep;
@@ -270,18 +274,18 @@ void TextListComponent<T>::Render(const Transform4x4f& parentTrans)
     {
       if (mSelectorImage.hasImage())
       {
-        mSelectorImage.setPosition(0.f, (float)(i - startEntry) * entrySize + mSelectorOffsetY, 0.f);
+        mSelectorImage.setPosition(0.f, ((float)(i - startEntry) * entrySize) + mSelectorOffsetY, 0.f);
         mSelectorImage.Render(trans);
       }
       else
-        Renderer::DrawRectangle(0.f, (float)(i - startEntry) * entrySize + mSelectorOffsetY, mSize.x(), mSelectorHeight, mSelectorColor);
+        Renderer::DrawRectangle(0.f, ((float)(i - startEntry) * entrySize) + mSelectorOffsetY, mSize.x(), mSelectorHeight, mSelectorColor);
     }
     /// Draw light/dark alternatively
     else if (mAutoAlternate && entry.data.colorBackgroundId < 0)
-      Renderer::DrawRectangle(0.f, (float) (i - startEntry) * entrySize + mSelectorOffsetY, mSize.x(), mSelectorHeight, (i & 1) != 0 ? 0xFFFFFF10 : 0x00000010);
+      Renderer::DrawRectangle(0.f, ((float) (i - startEntry) * entrySize) + mSelectorOffsetY, mSize.x(), mSelectorHeight, (i & 1) != 0 ? 0xFFFFFF10 : 0x00000010);
     // Draw background
     else if ((unsigned int) entry.data.colorBackgroundId < COLOR_ID_COUNT)
-      Renderer::DrawRectangle(0.f, (float) (i - startEntry) * entrySize + mSelectorOffsetY, mSize.x(), mSelectorHeight, mColors[entry.data.colorBackgroundId]);
+      Renderer::DrawRectangle(0.f, ((float) (i - startEntry) * entrySize) + mSelectorOffsetY, mSize.x(), mSelectorHeight, mColors[entry.data.colorBackgroundId]);
   }
 
 	// Draw text items
@@ -303,8 +307,8 @@ void TextListComponent<T>::Render(const Transform4x4f& parentTrans)
     if (mOverlay != nullptr)
     {
       // overlay?
-      leftMargin += mOverlay->OverlayGetLeftOffset(entry.object, entry.data.textWidth);
-      rightMargin += mOverlay->OverlayGetRightOffset(entry.object, entry.data.textWidth);
+      leftMargin += (mLeftOverlayWidth(i - startEntry) = mOverlay->OverlayGetLeftOffset(entry.object, entry.data.textWidth));
+      rightMargin += (mRightOverlayWidth(i - startEntry) = mOverlay->OverlayGetRightOffset(entry.object, entry.data.textWidth));
       //if (leftMargin)
       if (leftMargin != previousLeftMargin || rightMargin != previousRightMargin)
       {
@@ -333,6 +337,34 @@ void TextListComponent<T>::Render(const Transform4x4f& parentTrans)
 
   Renderer::Instance().Unclip();
 
+  // Overlay?
+  if (mOverlay != nullptr)
+  {
+    Renderer::Instance().ClipAbsolute(Rectangle(trans.translation().x(), trans.translation().y(), dim.x(), dim.y()));
+
+    // Draw overlay
+    y = 0;
+    for (int i = startEntry; i <= listCutoff; i++)
+    {
+      typename IList<TextListData, T>::Entry& entry = mEntries[i];
+
+      Vector3f position(mHorizontalMargin, y, 0);
+      Vector2f size(mSize.x() - 2 * mHorizontalMargin, entrySize);
+
+      unsigned int color = (mCursor == i && (mSelectedColor != 0)) ? mSelectedColor : mColors[entry.data.colorId];
+
+      Transform4x4f drawTrans = trans;
+      drawTrans.translate(position);
+      Renderer::SetMatrix(drawTrans);
+
+      mOverlay->OverlayApply(drawTrans, mLeftOverlayWidth[i - startEntry], mRightOverlayWidth[i - startEntry], entry.data.textWidth, Rectangle(0.f, 0.f, size.x(), size.y()), entry.object, color);
+
+      y += entrySize;
+    }
+
+    Renderer::Instance().Unclip();
+  }
+
   // Draw bar
   if (mShowBar || mBarTimer >= 0)
   {
@@ -354,34 +386,6 @@ void TextListComponent<T>::Render(const Transform4x4f& parentTrans)
       Renderer::SetMatrix(trans);
       Renderer::DrawRectangle((int) mSize.x() - 2 - barWidth, 2 + yOffset, barWidth, barHeight, (mBarColor & 0xFFFFFF00) | alpha);
     }
-  }
-
-  // Overlay?
-  if (mOverlay != nullptr)
-  {
-    Renderer::Instance().ClipAbsolute(Rectangle(trans.translation().x(), trans.translation().y(), dim.x(), dim.y()));
-
-    // Draw overlay
-    y = 0;
-    for (int i = startEntry; i <= listCutoff; i++)
-    {
-      typename IList<TextListData, T>::Entry& entry = mEntries[i];
-
-      Vector3f position(mHorizontalMargin, y, 0);
-      Vector2f size(mSize.x() - 2 * mHorizontalMargin, entrySize);
-
-      unsigned int color = (mCursor == i && (mSelectedColor != 0)) ? mSelectedColor : mColors[entry.data.colorId];
-
-      Transform4x4f drawTrans = trans;
-      drawTrans.translate(position);
-      Renderer::SetMatrix(drawTrans);
-
-      mOverlay->OverlayApply(drawTrans, Vector2f(0), size, entry.data.textWidth, entry.object, color);
-
-      y += entrySize;
-    }
-
-    Renderer::Instance().Unclip();
   }
 
   listRenderTitleOverlay(trans);

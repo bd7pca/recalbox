@@ -68,11 +68,12 @@ void GuiQuickJump::SwitchToTheme(const ThemeData& theme, bool refreshOnly, IThem
   SetListSize();
 }
 
-void GuiQuickJump::OverlayApply(const Transform4x4f& parentTrans, const Vector2f& position, const Vector2f& size, int labelWidth, QuickJumpItemHolder::TrackedItem* const& data, unsigned int& color)
+void GuiQuickJump::OverlayApply(const Transform4x4f& parentTrans, int leftWidth, int rightWidth, int labelWidth, const Rectangle& area, QuickJumpItemHolder::TrackedItem* const& data, unsigned int& color)
 {
   (void)parentTrans;
-  (void)position;
-  (void)size;
+  (void)leftWidth;
+  (void)rightWidth;
+  (void)area;
   (void)labelWidth;
   (void)data;
   (void)color;
