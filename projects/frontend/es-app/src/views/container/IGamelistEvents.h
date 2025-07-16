@@ -67,18 +67,18 @@ class IGamelistEvents
     /*!
      * @brief The user just performed a fold action on a game
      * @param caller Calling gamelist implementation
-     * @param header Game on which the fold action has been performed
+     * @param game Game on which the fold action has been performed
      * @param index Item index
      */
-    virtual void OnFoldGame(IGamelistContainer& caller, HeaderData* header, int index) = 0;
+    virtual void OnFoldGame(IGamelistContainer& caller, FileData* game, int index) = 0;
 
     /*!
      * @brief The user just performed an unfold action on a game
      * @param caller Calling gamelist implementation
-     * @param header Game on which the unfold action has been performed
+     * @param game Game on which the unfold action has been performed
      * @param index Item index
      */
-    virtual void OnUnfoldGame(IGamelistContainer& caller, HeaderData* header, int index) = 0;
+    virtual void OnUnfoldGame(IGamelistContainer& caller, FileData* game, int index) = 0;
 
     /*!
      * @brief The user performed a fold all game action
