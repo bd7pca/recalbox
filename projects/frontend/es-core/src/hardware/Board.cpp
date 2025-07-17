@@ -381,6 +381,7 @@ bool Board::IsHandheldSystem()
     case Case::CaseModel::RaspberryPiTouchDisplay:
     case Case::CaseModel::RecalboxRGBDualOrRGBHat:
     case Case::CaseModel::SixtyFourPiCase:
+    case Case::CaseModel::DreamCase:
     case Case::CaseModel::None:
     default: break;
   }
