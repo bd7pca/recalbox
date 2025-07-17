@@ -24,6 +24,7 @@ bool Case::Install() const
     case CaseModel::MegaPiCase:
     case CaseModel::SixtyFourPiCase:
     case CaseModel::PiStation:
+    case CaseModel::DreamCase:
     case CaseModel::ArgonOne:
     case CaseModel::ArgonOneV3:
     case CaseModel::Nespi4CaseManual:
@@ -72,6 +73,7 @@ Case Case::FromShortName(const String& value)
   if (value == "SuperPiCase") return Create(CaseModel::SuperPiCase);
   if (value == "MegaPiCase") return Create(CaseModel::MegaPiCase);
   if (value == "SixtyFourPiCase") return Create(CaseModel::SixtyFourPiCase);
+  if (value == "DreamCase") return Create(CaseModel::DreamCase);
   if (value == "ArgonOne") return Create(CaseModel::ArgonOne);
   if (value == "ArgonOneV3") return Create(CaseModel::ArgonOneV3);
   if (value == "RaspberryPiTouchDisplay") return Create(CaseModel::RaspberryPiTouchDisplay);
@@ -119,6 +121,8 @@ Case Case::Create(CaseModel model)
       return Case(CaseModel::MegaPiCase, !CASE_DETECTION_AUTOMATIC, !MENU_SHUTDOWN_ENABLED,CASE_ROTATION_SUPPORTED, "Mega Pi Case (Retroflag)", "MegaPiCase", retroflagInstallMessage);
     case CaseModel::SixtyFourPiCase:
       return Case(CaseModel::SixtyFourPiCase, !CASE_DETECTION_AUTOMATIC, !MENU_SHUTDOWN_ENABLED, CASE_ROTATION_SUPPORTED, "64Pi Case (Retroflag)", "SixtyFourPiCase", "");
+    case CaseModel::DreamCase:
+      return Case(CaseModel::DreamCase, !CASE_DETECTION_AUTOMATIC, !MENU_SHUTDOWN_ENABLED, CASE_ROTATION_SUPPORTED, "DreamCase (Retroflag)", "DreamCase", "");
     case CaseModel::ArgonOne:
       return Case(CaseModel::ArgonOne, !CASE_DETECTION_AUTOMATIC, MENU_SHUTDOWN_ENABLED,CASE_ROTATION_SUPPORTED, "Argon One (Argon40)", "ArgonOne", "");
     case CaseModel::ArgonOneV3:
@@ -145,6 +149,7 @@ std::vector<Case> Case::SupportedManualCases()
   {
     list.push_back(Case::Create(Case::CaseModel::RaspberryPiTouchDisplay));
     list.push_back(Case::Create(Case::CaseModel::SixtyFourPiCase));
+    list.push_back(Case::Create(Case::CaseModel::DreamCase));
     list.push_back(Case::Create(Case::CaseModel::ArgonOneV3));
     list.push_back(Case::Create(Case::CaseModel::None));
   }

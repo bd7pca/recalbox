@@ -37,6 +37,7 @@ class Case
       SuperPiCase,
       MegaPiCase,
       SixtyFourPiCase,
+      DreamCase,
       ArgonOne,
       ArgonOneV3,
       RaspberryPiTouchDisplay,
