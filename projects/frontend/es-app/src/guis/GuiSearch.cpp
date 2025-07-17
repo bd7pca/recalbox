@@ -89,20 +89,13 @@ void GuiSearch::initGridsNStuff()
                                                                                          false);
   FolderData::FastSearchContext currentSearch = FolderData::FastSearchContext::Name;
 
-  mSearchChoices->add(_("Name"), FolderData::FastSearchContext::Name,
-                      currentSearch == FolderData::FastSearchContext::Name);
-  mSearchChoices->add(_("Description"), FolderData::FastSearchContext::Description,
-                      currentSearch == FolderData::FastSearchContext::Description);
-  mSearchChoices->add(_("DEVELOPER"), FolderData::FastSearchContext::Developer,
-                      currentSearch == FolderData::FastSearchContext::Developer);
-  mSearchChoices->add(_("PUBLISHER"), FolderData::FastSearchContext::Publisher,
-                      currentSearch == FolderData::FastSearchContext::Publisher);
-  mSearchChoices->add(_("FILENAME"), FolderData::FastSearchContext::Path,
-                      currentSearch == FolderData::FastSearchContext::Path);
-  mSearchChoices->add(_("LICENCE"), FolderData::FastSearchContext::Licences,
-                      currentSearch == FolderData::FastSearchContext::Licences);
-  mSearchChoices->add(_("ALL"), FolderData::FastSearchContext::All,
-                      currentSearch == FolderData::FastSearchContext::All);
+  mSearchChoices->add(_("Name"), FolderData::FastSearchContext::Name,               currentSearch == FolderData::FastSearchContext::Name);
+  mSearchChoices->add(_("Description"), FolderData::FastSearchContext::Description, currentSearch == FolderData::FastSearchContext::Description);
+  mSearchChoices->add(_("DEVELOPER"), FolderData::FastSearchContext::Developer,     currentSearch == FolderData::FastSearchContext::Developer);
+  mSearchChoices->add(_("PUBLISHER"), FolderData::FastSearchContext::Publisher,     currentSearch == FolderData::FastSearchContext::Publisher);
+  mSearchChoices->add(_("FILENAME"), FolderData::FastSearchContext::Path,           currentSearch == FolderData::FastSearchContext::Path);
+  mSearchChoices->add(_("LICENCE"), FolderData::FastSearchContext::Licences,        currentSearch == FolderData::FastSearchContext::Licences);
+  mSearchChoices->add(_("ALL"), FolderData::FastSearchContext::All,                 currentSearch == FolderData::FastSearchContext::All);
 
   mSearchChoices->setChangedCallback([this]
                                      {
@@ -119,24 +112,16 @@ void GuiSearch::initGridsNStuff()
   mGridMeta->setEntry(std::make_shared<Component>(mWindow), Vector2i(1, 0), false, false, Vector2i(1, 3));
   mGridMeta->setEntry(std::make_shared<Component>(mWindow), Vector2i(2, 0), false, false, Vector2i(2, 1));
   mText = std::make_shared<TextComponent>(mWindow, "", mMenuTheme.Text().font, mMenuTheme.Text().color, ::Alignment::Center);
-  mList = std::make_shared<ComponentList>(mWindow);
+  mList = std::shared_ptr<TextGamelist>(new TextGamelist(mWindow, nullptr, *this, mCache));
+  mList->setFont(mMenuTheme.Text().font);
+  mList->SetColor(0, mMenuTheme.Text().color);
+  mList->SetColor(1, mMenuTheme.Text().color);
+  mList->setSelectorColor(mMenuTheme.Text().selectorColor);
+  mList->setSelectedColor(mMenuTheme.Text().selectedColor);
+  mList->SetDefaultSelectorHeight();
+  mList->setHorizontalMargin(0.01f * Renderer::Instance().DisplayWidthAsFloat());
+  mList->setAlignment(HorizontalAlignment::Left);
   mGridMeta->setEntry(mList, Vector2i(0, 0), true, true, Vector2i(1, 3));
-
-  mList->setCursorChangedCallback([this](CursorState state)
-                                  {
-                                    (void) state;
-                                    if (mList->getChildCount()>0)
-                                      populateGridMeta(mList->getCursor());
-                                  });
-  mList->setFocusLostCallback([this]
-                              {
-                                clear();
-                              });
-  mList->setFocusGainedCallback([this]
-                                {
-                                  if (mList->getChildCount()>0)
-                                    populateGridMeta(mList->getCursor());
-                                });
 
   mGrid.setEntry(mGridMeta, Vector2i(0, 2), true, true, Vector2i(3, 1));
   mGridMeta->setEntry(mText, Vector2i(0, 0), false, true, Vector2i(4, 3));
@@ -170,11 +155,13 @@ void GuiSearch::initGridsNStuff()
 
   mGridMeta->setEntry(mGridLogoAndMD, Vector2i(2, 1), false, true, Vector2i(1, 1));
 
-  mResultSystemLogo = std::make_shared<ImageComponent>(mWindow);
+  mResultSystemLogo = std::make_shared<PictureComponent>(mWindow);
+  mResultSystemLogo->setKeepRatio(true);
   mGridLogo->setEntry(mResultSystemLogo, Vector2i(1, 1), false, false, Vector2i(1, 1));
 
   // selected result thumbnail + video
-  mResultThumbnail = std::make_shared<ImageComponent>(mWindow);
+  mResultThumbnail = std::make_shared<PictureComponent>(mWindow);
+  mResultThumbnail->setKeepRatio(true);
   mGridMeta->setEntry(mResultThumbnail, Vector2i(3, 1), false, true, Vector2i(1, 1));
   mResultVideo = std::make_shared<VideoComponent>(mWindow, nullptr);
   mGridMeta->setEntry(mResultVideo, Vector2i(3, 1), false, true, Vector2i(1, 1));
@@ -221,12 +208,6 @@ bool GuiSearch::ProcessInput(const class InputCompactEvent & event)
   if (event.R1Released() && !mForcedOptions)
   {
     mWindow.pushGui(new GuiArcadeVirtualKeyboard(mWindow, _("SEARCH"), mSearch->getValue(), this));
-    return true;
-  }
-  if (event.ValidReleased())
-  {
-    clear();
-    launch();
     return true;
   }
   if (event.SelectReleased())
@@ -370,19 +351,12 @@ void GuiSearch::PopulateGrid(const String& search)
     if (!mSearchResults.Empty())
     {
       mText->setValue("");
-      ComponentListRow row;
-      std::shared_ptr<Component> ed;
       bool displayByFileName = RecalboxConf::Instance().GetDisplayByFileName();
+      mList->ClearGames();
       for (auto *game : mSearchResults)
       {
-        row.Clear();
-        String gameName(game->System().Descriptor().IconPrefix());
-        gameName.Append(displayByFileName ? game->Metadata().RomFileOnly().FilenameWithoutExtension() : game->Name());
-
-        ed = std::make_shared<TextScrollComponent>(mWindow, gameName, mMenuTheme.Text().font, mMenuTheme.Text().color, ::Alignment::CenterLeft);
-        row.addElement(ed, true);
-        row.makeAcceptInputHandler([this] { launch(); });
-        mList->addRow(row, false, true);
+        String gameName(displayByFileName ? game->Metadata().RomFileOnly().FilenameWithoutExtension() : game->Name());
+        mList->AddGames(game, gameName, GameType::Normal, 0);
       }
 
       clear();
@@ -422,30 +396,30 @@ void GuiSearch::clear()
 //called when changing cursor in mList to populate MD
 void GuiSearch::populateGridMeta(int i)
 {
+  FileData& game = *mSearchResults[i];
   //screenshot & video
-  mResultThumbnail->setImage(mSearchResults[i]->Metadata().Image(), false);
-  mResultThumbnail->setResize(mGridMeta->getColWidth(2) * 0.9f, mGridMeta->getRowHeight(1)*0.9f);
+  mResultThumbnail->setImage(game.Metadata().Image());
   mResultThumbnail->setKeepRatio(true);
   // todo asap fix playing video if video was playing already in gamelistView
-  //mResultVideo->setVideo(mSearchResults[i]->Metadata().Video(), 2000, 1);
+  //mResultVideo->setVideo(game.Metadata().Video(), 2000, 1);
   mResultVideo->setResize(mGridMeta->getColWidth(2) * 0.9f, mGridMeta->getRowHeight(1)*0.9f);
   mResultVideo->setKeepRatio(true);
 
   //system logo retieved from theme
-  mResultSystemLogo->DoApplyThemeElement(mSearchResults[i]->System().Theme(), "system", "logo", ThemePropertyCategory::Path);
+  Path path;
+  SystemView::GetDefaultSystemLogo(game.System(), path);
+  mResultSystemLogo->setImage(path);
   mGridLogoAndMD->setRowHeightPerc(0, 0.5f);
-  mResultSystemLogo->setResize(mGridLogo->getSize().x() * 0.8f, mGridLogo->getSize().y() * 0.8f);
-  mResultSystemLogo->setKeepRatio(true);
   ResizeGridLogo();
 
   //Metadata
-  mResultDesc->setText(mSearchResults[i]->Metadata().Description());
+  mResultDesc->setText(game.Metadata().Description());
   mDescContainer->setSize(mGridMeta->getColWidth(2) + mGridMeta->getColWidth(3), mGridMeta->getRowHeight(2)*0.9f);
   mResultDesc->setSize(mDescContainer->getSize().x(), 0); // make desc text wrap at edge of container
   mMDPublisherLabel->setText(_("Publisher") + " : ");
   mMDDeveloperLabel->setText(_("Developer") + " : ");
-  mMDPublisher->setText(mSearchResults[i]->Metadata().Publisher());
-  mMDDeveloper->setText(mSearchResults[i]->Metadata().Developer());
+  mMDPublisher->setText(game.Metadata().Publisher());
+  mMDDeveloper->setText(game.Metadata().Developer());
   float height = (mMDDeveloperLabel->getFont()->Height() + 2) / mGridLogoAndMD->getSize().y();
   mGridLogoAndMD->setRowHeightPerc(2, height);
   mGridLogoAndMD->setRowHeightPerc(4, height);
@@ -476,17 +450,12 @@ void GuiSearch::ResizeGridLogo()
   mGridLogo->setRowHeightPerc(2, spacer);
 }
 
-void GuiSearch::launch()
+void GuiSearch::launch(int index)
 {
-  if (mList->size() != 0)
-  {
-    VideoEngine::Instance().StopVideo(true);
-    mResultVideo->setVideo(Path::Empty, 0, 0, false);
-
-    int index = mList->getCursor();
-    Vector3f target(Renderer::Instance().DisplayWidthAsFloat() / 2.0f, Renderer::Instance().DisplayHeightAsFloat() / 2.0f, 0);
-    ViewController::Instance().Launch(mSearchResults[index], GameLinkedData(), target, ViewController::Instance().IsInVirtualSystem());
-  }
+  VideoEngine::Instance().StopVideo(true);
+  mResultVideo->setVideo(Path::Empty, 0, 0);
+  Vector3f target(Renderer::Instance().DisplayWidthAsFloat() / 2.0f, Renderer::Instance().DisplayHeightAsFloat() / 2.0f, 0);
+  ViewController::Instance().Launch(mSearchResults[index], GameLinkedData(), target, ViewController::Instance().IsInVirtualSystem());
 }
 
 void GuiSearch::GoToGame()
