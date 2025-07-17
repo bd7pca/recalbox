@@ -114,6 +114,14 @@ class SystemView : public IList<SystemViewData, SystemData*>
     void Sort();
     void onCursorChanged(const CursorState& state) override;
 
+    /*!
+     * @brief Get default logo for the given system
+     * @param system System from which to retrieve logo
+     * @param path Output path of the logo
+     * @return True if a default logo has been found
+     */
+    static bool GetDefaultSystemLogo(const SystemData& system, [[out]] Path& path);
+
   private:
     //! Global variable resolver
     const IGlobalVariableResolver& mResolver;

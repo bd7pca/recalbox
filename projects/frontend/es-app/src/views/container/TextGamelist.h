@@ -29,7 +29,6 @@ class TextGamelist : public TextListComponent<TypedFileData>
     //! Destructor
     ~TextGamelist() override = default;
 
-  protected:
     /*
      * IGamelistContainer Implementation
      */

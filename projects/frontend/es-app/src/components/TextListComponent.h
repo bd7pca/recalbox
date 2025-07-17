@@ -78,6 +78,7 @@ public:
 	void setCursorChangedCallback(const std::function<void(CursorState)>& func) { mCursorChangedCallback = func; }
   void SetCursorChangedCallback(ITextListComponentInterface<T>* interface) { mCursorChangedCallbackInterface = interface; }
 	void setFont(NewFont* font) { mFont = font; OnFontChanged(); }
+  void SetDefaultSelectorHeight() { mSelectorHeight = Math::roundi((float)mFont->Height() * mLineSpacing); }
   virtual void OnFontChanged() {};
 
   [[nodiscard]] bool IsUppercase() const { return mUppercase; }
@@ -224,7 +225,7 @@ TextListComponent<T>::TextListComponent(WindowManager& window)
   , mAlignment(HorizontalAlignment::Center)
   , mHorizontalMargin(0)
   , mLineSpacing(1.4f)
-  , mSelectorHeight(mLineSpacing)
+  , mSelectorHeight(mLineSpacing * mFont->Height())
   , mSelectorOffsetY(0)
   , mSelectorColor(0x000000FF)
   , mSelectedColor(0)
@@ -584,13 +585,7 @@ void TextListComponent<T>::OnApplyThemeElement(const ThemeElement& element, Them
 	if (hasFlag(properties, ThemePropertyCategory::Text))
 	{
 		if(element.HasProperty(ThemePropertyName::Alignment))
-		{
-			const String& str = element.AsString(ThemePropertyName::Alignment);
-			if (str == "left")        setAlignment(HorizontalAlignment::Left);
-			else if (str == "center") setAlignment(HorizontalAlignment::Center);
-			else if(str == "right")   setAlignment(HorizontalAlignment::Right);
-			else { LOG(LogError) << "[TextListComponent] Unknown TextListComponent alignment \"" << str << "\"!"; }
-		}
+      setAlignment(AlignmentExtractHorizontal(element.AsAlignment(ThemePropertyName::Alignment)));
 		if(element.HasProperty(ThemePropertyName::HorizontalMargin))
 			mHorizontalMargin = element.AsFloat(ThemePropertyName::HorizontalMargin) * (this->mParent ? this->mParent->getSize().x() : Renderer::Instance().DisplayWidthAsFloat());
 
