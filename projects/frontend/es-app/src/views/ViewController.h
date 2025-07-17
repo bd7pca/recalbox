@@ -123,6 +123,9 @@ class ViewController : public StaticLifeCycleControler<ViewController>
      */
     void LastGuiClosed();
 
+    //! Get pictogram cache
+    PictogramCaches& GetPictomgramCache() { return mFlagCaches; }
+
     /*!
      * @brief Get the progress interface
      * @return Progress interface
