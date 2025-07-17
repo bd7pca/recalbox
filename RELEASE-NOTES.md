@@ -12,6 +12,7 @@ as release notes for end user on a Recalbox upgrade.
 - Add RPi500 support
 - Add Argon 40 ArgonOne v3 for RPi5 support
 - Add RGB DUAL 2 Support
+- Add DreacCase support
 
 ### News
 - New menus design, better, faster, stronger !
