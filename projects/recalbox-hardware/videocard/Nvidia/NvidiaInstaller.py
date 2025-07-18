@@ -3,7 +3,7 @@ import json
 import logging
 import platform
 import os
-from collections import Counter
+import sys
 
 NVIDIA_INSTALL_DEFAULT_PATH = "/usr/lib/updates"
 XORG_MODULE_DIR = "/usr/lib/xorg/modules"
@@ -32,17 +32,30 @@ class NvidiaInstaller:
 
     def __init__(self, driver_version: str):
         self.driver_version = driver_version
+        self.versions = []
         self.search_path = NVIDIA_INSTALL_DEFAULT_PATH
+        self.script_path = os.path.dirname(os.path.abspath(sys.argv[0]))
         self.gpus_data = {}
         self.gpus = []
         self.legacybranch = ""
+        self.load_versions_file()
 
-    def get_supported_gpus_file(self):
+    def get_supported_gpus_file(self) -> str:
+        """returns path to supported-gpus.json file"""
+        return "/".join(
+            (
+                self.script_path,
+                "supported-gpus.json"
+            )
+        )
+
+    def get_driver_versions_list_file(self) -> str:
+        """return path to versions file"""
         return "/".join(
             (
                 self.search_path,
                 "nvidia-" + self.driver_version,
-                "supported-gpus.json",
+                "versions"
             )
         )
 
@@ -60,13 +73,8 @@ class NvidiaInstaller:
             )
             self.do_install()
         else:
-            if self.legacybranch == "":
-                raise GpuError(
-                    product_id=product_id, message="Controller not supported. Is GPU?"
-                )
             raise GpuError(
-                product_id=product_id,
-                message=f"GPU supported in {self.legacybranch} only",
+                product_id=product_id, message="Controller not supported."
             )
 
     def get_file_list(self):
@@ -317,10 +325,22 @@ class NvidiaInstaller:
                     log.error("Can't symlink %s... skipping", file[0] + "." + version)
                     log.error("Message was %s", e)
 
+    def load_versions_file(self):
+        """
+        load versions file
+        this file is a space separated list of version strings of the driver
+        examples:
+        current production 560.35.03 560.xx
+        """
+        with open(
+            self.get_driver_versions_list_file(), encoding="utf8"
+        ) as versions_file:
+            self.versions = versions_file.readline().split()
+
     def load_supported_gpus_file(self):
         """
         load supported-gpus.json file
-        which is part of nvidia package
+        which is part of nvidia-driver-production-recalbox package
         """
         with open(
             self.get_supported_gpus_file(), encoding="utf8"
@@ -329,21 +349,12 @@ class NvidiaInstaller:
 
     def is_gpu_supported(self, product_id: str):
         """
-        Check if passed product_id is in the GPU supported list
-        legacybranch property must not exists for the GPU objects found
+        Check if passed product_id is in the GPU driver versions list
         """
-        self.gpus = list(
-            filter(
-                lambda x: x["devid"].lower() == product_id.lower(),
-                self.gpus_data["chips"],
-            )
-        )
-        if all("legacybranch" in d for d in self.gpus):
-            self.legacybranch = ",".join(
-                Counter(list(map(lambda x: x["legacybranch"], self.gpus)))
-            )
-            return False
-        return True
+        if product_id.lower() in [item.lower() for version in self.versions if
+                          version in self.gpus_data for item in self.gpus_data[version]]:
+            return True
+        return False
 
     def try_symlink(self, source: str, destination: str):
         """

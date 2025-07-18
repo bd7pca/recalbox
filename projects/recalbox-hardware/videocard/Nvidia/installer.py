@@ -10,6 +10,13 @@ import Utils.PciUtils
 
 BLACKLIST_FILE = "/etc/modprobe.d/blacklist.conf"
 NVIDIA_DRM_FILE = "/etc/modprobe.d/nvidia-drm.conf"
+XORG_CONF_FILE = "/etc/X11/xorg.conf"
+
+RC_OK = 0
+RC_GPU_ERROR = 1
+RC_RUNTIME_ERROR = 2
+RC_GENERAL_ERROR = 3
+RC_NO_NVIDIA_GPU = 4
 
 log = logging.getLogger(__name__)
 
@@ -32,27 +39,6 @@ def enable_nvidia_drm_modeset():
         file.write("options nvidia-drm modeset=1")
 
 
-def unload_nouveau():
-    """
-    remove nouveau module if loaded
-    """
-    with open("/proc/modules", encoding="utf8") as file:
-        for line in file.readlines():
-            if re.search(r"^nouveau", line):
-                unbind_nouveau()
-                os.system("rmmod nouveau")
-
-
-def unbind_nouveau():
-    """make nouveau release the console
-    so we can remove the module"""
-    try:
-        with open("/sys/class/vtconsole/vtcon1/bind", "w", encoding="utf8") as file:
-            file.write("0")
-    except FileNotFoundError as exc:
-        log.warning("Can't unbind vtcon1: %s", exc)
-
-
 def is_nouveau_blacklisted() -> bool:
     """
     test if nouveau module is blacklisted
@@ -72,18 +58,6 @@ def run_depmod():
     execute depmod -a
     """
     os.system("depmod -a")
-
-
-def restart_udev():
-    """
-    find udev service file and then
-    stop and start udev
-    """
-    for root, dirs, files in os.walk("/etc/init.d"):
-        for file in files:
-            if re.search("udev", file):
-                os.system(f"{root}/{file} stop")
-                os.system(f"{root}/{file} start")
 
 
 def unprotect_root():
@@ -143,6 +117,8 @@ def has_booted_on_igpu():
 
 # effectively configure nvidia prime offloading
 def configure_prime():
+    if os.path.isfile(XORG_CONF_FILE):
+        os.unlink(XORG_CONF_FILE)
     os.system("/usr/bin/nvidia-xconfig --prime")
 
 
@@ -153,12 +129,18 @@ def eventualy_configure_prime():
         configure_prime()
 
 
-def main(args):
+def main(args) -> int:
 
     if not args.force and is_nouveau_blacklisted():
         # already blacklisted
-        log.info("Already installed")
-        sys.exit(0)
+        if not args.early:
+            log.info("Already installed, regenerating xorg.conf")
+            unprotect_root()
+            eventualy_configure_prime()
+            protect_root()
+        else:
+            log.info("Already installed and early detected, doing nothing")
+        return RC_OK
 
     installer = NvidiaInstaller(args.version)
     if args.search_path:
@@ -166,8 +148,10 @@ def main(args):
 
     if len(Utils.PciUtils.find_nvidia_controller()) == 0:
         log.info("No Nvidia controller found, exiting...")
-        sys.exit(0)
+        return RC_NO_NVIDIA_GPU
 
+    installed = False
+    rc = -1
     for pci_card in Utils.PciUtils.find_nvidia_controller():
         pci_ids = iter(pci_card)
         vendor = next(pci_ids)
@@ -179,16 +163,21 @@ def main(args):
             installer.install(f"0x{product}")
             # this part is reach if installer.install() found a supported nvidia controller
             blacklist_nouveau()
-            unload_nouveau()
             run_depmod()
             enable_nvidia_drm_modeset()
-            restart_udev()
-            eventualy_configure_prime()
+            installed = True
         except GpuError as exc:
             log.error("GPU error(%s): %s", exc.product_id, exc.message)
+            rc = RC_GPU_ERROR
         except RuntimeError as exc:
             log.error("Can't install Nvidia drivers: %s", exc)
+            rc = RC_RUNTIME_ERROR
         except FileNotFoundError as exc:
             log.error("General error: %s", exc)
+            rc = RC_GENERAL_ERROR
         finally:
             protect_root()
+
+    if installed:
+        rc = RC_OK
+    return rc

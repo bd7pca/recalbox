@@ -204,6 +204,8 @@ define NVIDIA_DRIVER_LEGACY_RECALBOX_INSTALL_TARGET_CMDS
 	$(INSTALL) -D -m 0755 $(@D)/nvidia-smi $(TARGET_DIR)/usr/bin/nvidia-smi.$(NVIDIA_DRIVER_LEGACY_RECALBOX_VERSION)
 	$(INSTALL) -D -m 0755 $(@D)/nvidia-xconfig $(TARGET_DIR)/usr/bin/nvidia-xconfig.$(NVIDIA_DRIVER_LEGACY_RECALBOX_VERSION)
 	$(INSTALL) -D -m 0644 $(@D)/supported-gpus/supported-gpus.json $(TARGET_DIR)/usr/lib/updates/nvidia-$(NVIDIA_DRIVER_LEGACY_RECALBOX_VERSION)/
+
+	echo legacy $(NVIDIA_DRIVER_LEGACY_RECALBOX_VERSION) $(firstword $(subst ., ,$(NVIDIA_DRIVER_LEGACY_RECALBOX_VERSION))).xx >$(TARGET_DIR)/usr/lib/updates/nvidia-$(NVIDIA_DRIVER_LEGACY_RECALBOX_VERSION)/versions
 endef
 
 # recalbox hardware script will handle kernel module version
