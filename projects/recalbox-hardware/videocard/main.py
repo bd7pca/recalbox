@@ -30,6 +30,9 @@ def parse_arguments(args):
         action=argparse.BooleanOptionalAction,
     )
     parser.add_argument(
+        "-e", "--early", help="early exection", action=argparse.BooleanOptionalAction
+    )
+    parser.add_argument(
         "-d", "--debug", help="enable debug logs", action=argparse.BooleanOptionalAction
     )
     return parser.parse_args(args)
@@ -57,4 +60,4 @@ def init_logger(debug):
 if __name__ == "__main__":
     args = parse_arguments(sys.argv[1:])
     init_logger(args.debug)
-    Nvidia.installer.main(args)
+    sys.exit(Nvidia.installer.main(args))

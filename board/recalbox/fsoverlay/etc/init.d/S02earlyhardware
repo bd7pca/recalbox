@@ -6,6 +6,7 @@
 
 do_start() {
   local STEP=$(getStepNumber)
+  local ARCH=$(uname -m)
 
   # Cases - Don't try to detect if already done or if recalbox rgb dual module is loaded
   if [ "$STEP" != "1" ] && ! isCRTLoaded; then
@@ -16,6 +17,8 @@ do_start() {
     sed -i -E 's/^(case=none:0)/;\1/' /boot/recalbox-boot.conf
   fi
 
+  # Video cards
+  [ "$ARCH" = "x86_64" ] && /recalbox/system/hardware/videocard/nvidia-install --early
 }
 
 do_start
