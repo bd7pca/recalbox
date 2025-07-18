@@ -44,6 +44,7 @@ class EmulatorDescriptor
                  const String& speed,
                  bool softpatching,
                  bool crtAvailable,
+                 bool glcoreAvailable,
                  const String& flatBaseFile,
                  const String& ignoreDrivers,
                  const String& splitDrivers,
@@ -62,6 +63,7 @@ class EmulatorDescriptor
           , mNetplay(netplay)
           , mSoftpatching(softpatching)
           , mCRTAvailable(crtAvailable)
+          , mGlcoreAvailable(glcoreAvailable)
         {}
 
         /*
@@ -83,6 +85,7 @@ class EmulatorDescriptor
         [[nodiscard]] bool Netplay() const { return mNetplay; }                      //!< Netplay compatible?
         [[nodiscard]] bool Softpatching() const { return mSoftpatching; }            //!< Softpathing compatible?
         [[nodiscard]] bool CRTAvailable() const { return mCRTAvailable; }            //!< Available on CRT?
+        [[nodiscard]] bool GlcoreAvailable() const { return mGlcoreAvailable; }            //!< Available on CRT?
 
       private:
         // Arcade properties
@@ -100,6 +103,7 @@ class EmulatorDescriptor
         bool mNetplay;                //!< Netplay compatible?
         bool mSoftpatching;           //!< Softpathing compatible?
         bool mCRTAvailable;           //!< Available on CRT?
+        bool mGlcoreAvailable;           //!< Glcore Available?
     };
 
     //! Default constructor
@@ -173,13 +177,14 @@ class EmulatorDescriptor
                  const String& speed,
                  bool softpatching,
                  bool crtAvailable,
+                 bool glcoreAvailable,
                  const String& flatBaseFile,
                  const String& ignoreDrivers,
                  const String& splitDrivers,
                  int limit,
                  const String& video_backend)
     {
-      mCores.push_back(CoreData(name, priority, extensions, netplay, compatibility, speed, softpatching, crtAvailable, flatBaseFile, ignoreDrivers, splitDrivers, limit, video_backend));
+      mCores.push_back(CoreData(name, priority, extensions, netplay, compatibility, speed, softpatching, crtAvailable, glcoreAvailable flatBaseFile, ignoreDrivers, splitDrivers, limit, video_backend));
     }
 
     //! Empty/null core

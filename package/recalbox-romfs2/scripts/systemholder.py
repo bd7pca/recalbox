@@ -147,7 +147,7 @@ class SystemHolder:
         }
 
         def __init__(self, package: str, priority: int, emulator: str, core: str, extensions: str, netplay: bool, softpatching: bool, compatibility: str, speed: str, crtavailable: bool,
-                     arcadefile: str, arcadeignore: str, subfolder: str, video_backend: str):
+                     arcadefile: str, arcadeignore: str, subfolder: str, video_backend: str, glcoreavailable: bool):
             self.__package: str = package
             self.__priority: int = priority
             self.__emulator: str = emulator
@@ -160,6 +160,7 @@ class SystemHolder:
             self.__compatibility: str = compatibility
             self.__speed: str = speed
             self.__crtavailable: bool = crtavailable
+            self.__glcoreavailable: bool = glcoreavailable
             self.__arcade = SystemHolder.Core.ArcadeProperties(arcadefile, arcadeignore)
             self.__subfolder = subfolder
             if len(video_backend) == 0: video_backend="default"
@@ -212,6 +213,10 @@ class SystemHolder:
             return self.__crtavailable
 
         @property
+        def glcoreavailable(self) -> bool:
+            return self.__glcoreavailable
+
+        @property
         def subfolder(self) -> str:
             return self.__subfolder
 
@@ -229,6 +234,7 @@ class SystemHolder:
                 "compatibility": self.__compatibility,
                 "speed": self.__speed,
                 "crt.available": '1' if self.__crtavailable else '0',
+                "glcore.available": '1' if self.__glcoreavailable else '0',
                 "video.backend": self.__video_backend,
             }
 
@@ -392,6 +398,7 @@ class SystemHolder:
                     compatibility=self.__get(desc, coreSection, "compatibility", "", True),
                     speed=self.__get(desc, coreSection, "speed", "", True),
                     crtavailable=(self.__get(desc, coreSection, "crt.available", "", False) == '1'),
+                    glcoreavailable=(self.__get(desc, coreSection, "glcore.available", "", True) == '1'),
                     arcadefile=self.__get(desc, coreSection, "arcade.file", "", False),
                     arcadeignore=self.__get(desc, coreSection, "arcade.ignore", "", False),
                     subfolder=self.__get(desc, coreSection, "roms.subfolder", "", False),

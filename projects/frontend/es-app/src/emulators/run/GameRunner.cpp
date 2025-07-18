@@ -125,6 +125,11 @@ String GameRunner::CreateCommandLine(const FileData& game, const EmulatorData& e
 
   if (debug) command.Append(" -verbose");
 
+
+  bool glcoreAvailable = emulator_descriptor.Core(coreIndex).GlcoreAvailable();
+  if(emulator.Emulator() == "libretro") & (RecalboxConf::Instance().GetGlcoreAvailable())
+    command.Append(" -glcore ").Append(glcoreAvailable);
+
   command.Append(" -rotation ").Append((int)RotationManager::ShouldRotateGame(game));
   if(RotationManager::ShouldRotateGameControls(game)) command.Append(" -rotatecontrols ");
   if(RotationManager::IsVerticalGame(game)) command.Append(" -verticalgame ");

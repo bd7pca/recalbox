@@ -323,6 +323,7 @@ if __name__ == '__main__':
     parser.AddString(command="rom", chelp="rom absolute path", required=True)
     parser.AddString(command="emulator", chelp="force emulator", required=True)
     parser.AddString(command="core", chelp="force emulator core", required=True)
+    parser.AddString(command="glcore", chelp="force glcore", required=False)
     parser.AddString(command="ratio", chelp="force game ratio", required=False)
     parser.AddBool(command="demo", chelp="mode demo", required=False)
     parser.AddString(command="videobackend", chelp="video backend", required=False)
