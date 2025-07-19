@@ -58,13 +58,6 @@ void DetailedGameListView::Initialize()
 {
   addChild(&mTextList);
 
-  /*mList.setCursorChangedCallback([this](const CursorState& state)
-                                 {
-                                   (void) state;
-                                   updateInfoPanel();
-                                 });*/
-  //mList.SetOverlayInterface(this);
-
   const float padding = 0.01f;
 
   mTextList.setDefaultZIndex(20);
@@ -75,10 +68,10 @@ void DetailedGameListView::Initialize()
   // folder components
   for (int i = sFoldersMaxGameImageCount; --i >= 0; )
   {
-    auto* img = new ImageComponent(mWindow);
+    auto* img = new PictureComponent(mWindow);
     addChild(img); // normalised functions required to be added first
     img->setOrigin(0.5f, 0.5f);
-    img->setNormalisedSize(0.4f, 0.4f);
+    img->setNormalisedSize(0.3f, 0.3f);
     img->setKeepRatio(true),
     img->setDefaultZIndex(30);
     img->setZIndex(30);
@@ -294,8 +287,8 @@ void DetailedGameListView::SwitchToTheme(const ThemeData& theme, bool refreshOnl
     {
       for (unsigned int y = 0; y < grid; y++)
       {
-        ImageComponent* img = mFolderContent[x + (y * grid)];
-        img->setResize(imgSize, imgSize);
+        PictureComponent* img = mFolderContent[x + (y * grid)];
+        img->setSize(imgSize, imgSize);
         img->setKeepRatio(true);
         img->setPosition(left + (imgSize * img->getOrigin().x()) + ((float)x * (1 + relativeMarge) * imgSize),
                          top + (imgSize * img->getOrigin().y()) + ((float)y * (1 + relativeMarge) * imgSize));
@@ -510,7 +503,7 @@ void DetailedGameListView::SetHeaderInfo(FileData* header, const FileData::List&
     }
 
   while(i < sFoldersMaxGameImageCount)
-    mFolderContent[i++]->setImage(nullptr);
+    mFolderContent[i++]->ClearImage();
 }
 
 void DetailedGameListView::SetImageFading(FileData* game, bool videoStillRunning)
