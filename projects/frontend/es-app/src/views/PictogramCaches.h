@@ -6,8 +6,9 @@
 #include <utils/storage/HashMap.h>
 #include <games/classifications/Regions.h>
 #include <games/classifications/Genres.h>
-#include <resources/TextureResource.h>
-#include <memory>
+#include <games/SupportSides.h>
+#include <systems/SupportTypes.h>
+#include <rendering/textures/Texture.h>
 
 class PictogramCaches
 {
@@ -18,7 +19,7 @@ class PictogramCaches
      * @param height Target height for rasterization
      * @return Flag texture (or empty texture if the flag resource does not exist)
      */
-    std::shared_ptr<TextureResource>& GetFlag(Regions::GameRegions region, int height);
+    Texture GetFlag(Regions::GameRegions region, int height);
 
     /*!
      * @brief Get texture for the given genre
@@ -26,7 +27,7 @@ class PictogramCaches
      * @param height Target height for rasterization
      * @return Genre texture (or empty texture if the genre resource does not exist)
      */
-    std::shared_ptr<TextureResource>& GetGenre(GameGenres genres, int height);
+    Texture GetGenre(GameGenres genres, int height);
 
     /*!
      * @brief Get texture for the given players
@@ -35,42 +36,42 @@ class PictogramCaches
      * @param height Target height for rasterization
      * @return Player texture (or empty texture if the player resource does not exist)
      */
-    std::shared_ptr<TextureResource>& GetPlayers(int playermin, int playermax, int height);
+    Texture GetPlayers(int playermin, int playermax, int height);
 
     /*!
      * @brief Get support left part
      * @param height Target height for rasterization
      * @return Left part texture
      */
-    std::shared_ptr<TextureResource>& GetSupportLeftPart(int height);
+    Texture GetSupportLeftPart(int height);
 
     /*!
      * @brief Get support right part
      * @param height Target height for rasterization
      * @return right part texture
      */
-    std::shared_ptr<TextureResource>& GetSupportRightPart(int height);
+    Texture GetSupportRightPart(int height);
 
     /*!
      * @brief Get support separator
      * @param height Target height for rasterization
      * @return separator texture
      */
-    std::shared_ptr<TextureResource>& GetSupportSeparator(int height);
+    Texture GetSupportSeparator(int height);
 
     /*!
      * @brief Get support side (A-B only, passing "none" returns an empty texture)
      * @param height Target height for rasterization
      * @return support side texture
      */
-    std::shared_ptr<TextureResource>& GetSupportSide(SupportSides side, int height);
+    Texture GetSupportSide(SupportSides side, int height);
 
     /*!
      * @brief Get support number (1-20, out-of-range values returns empty textures)
      * @param height Target height for rasterization
      * @return support side texture
      */
-    std::shared_ptr<TextureResource>& GetSupportNumber(int number, int height);
+    Texture GetSupportNumber(int number, int height);
 
     /*!
      * @brief Get support type icon
@@ -78,7 +79,7 @@ class PictogramCaches
      * @param height Target height for rasterization
      * @return support type texture
      */
-    std::shared_ptr<TextureResource>& GetSupportType(SupportTypes type, int height);
+    Texture GetSupportType(SupportTypes type, int height);
 
     //! Clean all flags to free memory
     void Clear()
@@ -89,30 +90,30 @@ class PictogramCaches
       mSupportNumberToTextures.clear();
       mSupportSideToTextures.clear();
       mSupportTypeToTextures.clear();
-      mSupportLeft = nullptr;
-      mSupportRight = nullptr;
-      mSupportSeparator = nullptr;
+      mSupportLeft.Clear();
+      mSupportRight.Clear();
+      mSupportSeparator.Clear();
     }
 
   private:
     //! region to flag texture
-    HashMap<Regions::GameRegions, std::shared_ptr<TextureResource>> mRegionToTextures;
+    HashMap<Regions::GameRegions, Texture> mRegionToTextures;
     //! GameGenre to genre texture
-    HashMap<GameGenres, std::shared_ptr<TextureResource>> mGenreToTextures;
+    HashMap<GameGenres, Texture> mGenreToTextures;
     //! GameGenre to genre texture
-    HashMap<int, std::shared_ptr<TextureResource>> mPlayersToTextures;
+    HashMap<int, Texture> mPlayersToTextures;
     //! Support size textures
-    HashMap<SupportSides, std::shared_ptr<TextureResource>> mSupportSideToTextures;
+    HashMap<SupportSides, Texture> mSupportSideToTextures;
     //! Support number textures
-    HashMap<int, std::shared_ptr<TextureResource>> mSupportNumberToTextures;
+    HashMap<int, Texture> mSupportNumberToTextures;
     //! Support left part
-    std::shared_ptr<TextureResource> mSupportLeft;
+    Texture mSupportLeft;
     //! Support right part
-    std::shared_ptr<TextureResource> mSupportRight;
+    Texture mSupportRight;
     //! Support separator
-    std::shared_ptr<TextureResource> mSupportSeparator;
+    Texture mSupportSeparator;
     //! Support size textures
-    HashMap<SupportTypes, std::shared_ptr<TextureResource>> mSupportTypeToTextures;
+    HashMap<SupportTypes, Texture> mSupportTypeToTextures;
     //! Hashmap locker
     Mutex mLocker;
 };
