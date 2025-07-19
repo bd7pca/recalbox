@@ -31,7 +31,7 @@ void PictureComponent::setImage(const Path& path, bool tiled)
   mTiled = tiled;
 
   if (path.IsEmpty() || !ResourceManager::fileExists(path)) mTexture.Clear();
-  else mTexture = TextureManager::Instance().Create(path, mForceLoad ? TextureHolder::Properties::ImmediateLoad : TextureHolder::Properties::None);
+  else mTexture = TextureManager::Instance().Create(path, Math::roundi(mSize.x()), Math::roundi(mSize.y()), mForceLoad ? TextureHolder::Properties::ImmediateLoad : TextureHolder::Properties::NoCache);
 }
 
 void PictureComponent::setColor(unsigned int color)
@@ -99,8 +99,13 @@ void PictureComponent::OnApplyThemeElement(const ThemeElement& element, ThemePro
 {
   if (hasFlag(properties, ThemePropertyCategory::Size))
   {
-    if (element.HasProperty(ThemePropertyName::Size)) setKeepRatio(false);
-    else if (element.HasProperty(ThemePropertyName::MaxSize)) setKeepRatio(true);
+    Vector2f scale = getParent() != nullptr ? getParent()->getSize() : Vector2f(
+      Renderer::Instance().DisplayWidthAsFloat(), Renderer::Instance().DisplayHeightAsFloat());
+    if (element.HasProperty(ThemePropertyName::MaxSize))
+    {
+      setKeepRatio(true);
+      setSize(element.AsVector(ThemePropertyName::MaxSize) * scale);
+    }
   }
 
   if (hasFlag(properties, ThemePropertyCategory::Path))
