@@ -88,16 +88,16 @@ RenderingError TextureHolder::LoadContent()
 
     // Auto-scale width to keep aspect
     if (width == 0)
-      width = (int) Math::round(((float) height / svgHeight) * svgWidth);
+      width = (int) /*Math::round*/(((float) height / svgHeight) * svgWidth);
       // Auto-scale height to keep aspect
     else if (height == 0)
-      height = (int) Math::round(((float) width / svgWidth) * svgHeight);
+      height = (int) /*Math::round*/(((float) width / svgWidth) * svgHeight);
       // Resize to keep aspect ratio
     else
     {
       float ratio = Math::min((float) width / svgWidth, (float) height / svgHeight);
-      width = Math::roundi(ratio * (float) svgWidth);
-      height = Math::roundi(ratio * (float) svgHeight);
+      width = (int)/*Math::round*/(ratio * svgWidth);
+      height = (int)/*Math::round*/(ratio * svgHeight);
     }
     // Set target size to real size to avoid useless resize request
     mTargetWidth = width;
@@ -145,7 +145,7 @@ void TextureHolder::Unload()
   // Free GPU ram
   if (mGLTextureID != 0)
   {
-    LOG(LogDebug) << "Unload GPU texture of " << (FilePath().IsEmpty() ? "<Free texture>" : FilePath().ToString());
+    LOG(LogDebug) << "[TextureHolder] Unload GPU texture of " << (FilePath().IsEmpty() ? "<Free texture>" : FilePath().ToString());
     Renderer::DestroyGLTexture(mGLTextureID);
     mGLTextureID = 0;
   }
@@ -156,7 +156,7 @@ void TextureHolder::Unload()
 
 void TextureHolder::UnloadCaches()
 {
-  LOG(LogDebug) << "Unload texture caches of " << (FilePath().IsEmpty() ? "<Free texture>" : FilePath().ToString());
+  LOG(LogDebug) << "[TextureHolder] Unload texture caches of " << (FilePath().IsEmpty() ? "<Free texture>" : FilePath().ToString());
   Mutex::AutoLock lock(mMutex);
 
   mImage.ClearCaches();
@@ -187,7 +187,7 @@ RenderingError TextureHolder::Prepare()
     }
     else if (error == RenderingError::OutOfGPUMemory)
     {
-      LOG(LogWarning) << "Cannot bind texture #" << (FilePath().IsEmpty() ? "Unknown" : FilePath().ToChars()) << ": Out of GPU memory";
+      LOG(LogWarning) << "[TextureHolder] Cannot bind texture #" << (FilePath().IsEmpty() ? "Unknown" : FilePath().ToChars()) << ": Out of GPU memory";
       Renderer::DestroyGLTexture(mGLTextureID);
       mGLTextureID = 0;
       TextureManager::Instance().UnloadTheOldest(false);
@@ -206,7 +206,7 @@ RenderingError TextureHolder::Prepare()
     RenderingError error = Renderer::UploadRGBA(mGLTextureID, mWidth, mHeight, mImage.GetBitmapData().BufferReadOnly());
     if (error == RenderingError::OutOfGPUMemory)
     {
-      LOG(LogWarning) << "Cannot bind texture #" << (FilePath().IsEmpty() ? "Unknown" : FilePath().ToChars()) << ": Out of GPU memory";
+      LOG(LogWarning) << "[TextureHolder] Cannot bind texture #" << (FilePath().IsEmpty() ? "Unknown" : FilePath().ToChars()) << ": Out of GPU memory";
       Renderer::DestroyGLTexture(mGLTextureID);
       mGLTextureID = 0;
       TextureManager::Instance().UnloadTheOldest(false);
@@ -306,7 +306,7 @@ void TextureHolder::SetTargetSize(int width, int height)
     // SVG may be rasterized again only in a higher size
     if (width < mTargetWidth || height < mTargetHeight)
     {
-      LOG(LogWarning) << "Texture " << (FilePath().IsEmpty() ? "Unknown" : FilePath().ToChars()) << " request a resize from (" << mTargetWidth << ", " << mTargetHeight << ") to (" << width << ", " << height << "). Request ignored";
+      LOG(LogWarning) << "[TextureHolder] Texture " << (FilePath().IsEmpty() ? "Unknown" : FilePath().ToChars()) << " request a resize from (" << mTargetWidth << ", " << mTargetHeight << ") to (" << width << ", " << height << "). Request ignored";
       //return;
     }
 
@@ -351,7 +351,7 @@ ByteArray TextureHolder::DecodeImage(const ByteArray& data, int& width, int& hei
   FIMEMORY * fiMemory = FreeImage_OpenMemory((BYTE *)data.ByteBufferReadOnly(), (DWORD)data.Count());
   if (fiMemory == nullptr)
   {
-    LOG(LogError) << "[Texture] Failed to load image from memory!";
+    LOG(LogError) << "[TextureHolder] Failed to load image from memory!";
     return rawData;
   }
 
@@ -396,7 +396,7 @@ ByteArray TextureHolder::DecodeImage(const ByteArray& data, int& width, int& hei
       FreeImage_Unload(fiBitmap);
     }
     else
-      LOG(LogError) << "Error - Failed to load image from memory!";
+      LOG(LogError) << "[TextureHolder] Error - Failed to load image from memory!";
   }
   else
     LOG(LogError) << "Error - File type " << (format == FIF_UNKNOWN ? "unknown" : "unsupported") << "!";

@@ -113,14 +113,6 @@ void GuiSearch::initGridsNStuff()
   mGridMeta->setEntry(std::make_shared<Component>(mWindow), Vector2i(2, 0), false, false, Vector2i(2, 1));
   mText = std::make_shared<TextComponent>(mWindow, "", mMenuTheme.Text().font, mMenuTheme.Text().color, ::Alignment::Center);
   mList = std::shared_ptr<TextGamelist>(new TextGamelist(mWindow, nullptr, *this, mCache));
-  mList->setFont(mMenuTheme.Text().font);
-  mList->SetColor(0, mMenuTheme.Text().color);
-  mList->SetColor(1, mMenuTheme.Text().color);
-  mList->setSelectorColor(mMenuTheme.Text().selectorColor);
-  mList->setSelectedColor(mMenuTheme.Text().selectedColor);
-  mList->SetDefaultSelectorHeight();
-  mList->setHorizontalMargin(0.01f * Renderer::Instance().DisplayWidthAsFloat());
-  mList->setAlignment(HorizontalAlignment::Left);
   mGridMeta->setEntry(mList, Vector2i(0, 0), true, true, Vector2i(1, 3));
 
   mGrid.setEntry(mGridMeta, Vector2i(0, 2), true, true, Vector2i(3, 1));
@@ -152,12 +144,11 @@ void GuiSearch::initGridsNStuff()
   mGridLogoAndMD->setEntry(std::make_shared<Component>(mWindow), Vector2i(0, 3), false, false, Vector2i(2, 1));
   mGridLogoAndMD->setEntry(std::make_shared<Component>(mWindow), Vector2i(0, 5), false, false, Vector2i(2, 1));
 
-
   mGridMeta->setEntry(mGridLogoAndMD, Vector2i(2, 1), false, true, Vector2i(1, 1));
 
   mResultSystemLogo = std::make_shared<PictureComponent>(mWindow);
   mResultSystemLogo->setKeepRatio(true);
-  mGridLogo->setEntry(mResultSystemLogo, Vector2i(1, 1), false, false, Vector2i(1, 1));
+  mGridLogo->setEntry(mResultSystemLogo, Vector2i(0, 0), false, true, Vector2i(2, 2));
 
   // selected result thumbnail + video
   mResultThumbnail = std::make_shared<PictureComponent>(mWindow);
@@ -169,6 +160,7 @@ void GuiSearch::initGridsNStuff()
   // selected result desc + container
   mDescContainer = std::make_shared<ScrollableContainer>(mWindow);
   mResultDesc = std::make_shared<TextComponent>(mWindow, "", mMenuTheme.Text().font, mMenuTheme.Text().color);
+  mResultDesc->setMultiline(true);
   mDescContainer->addChild(mResultDesc.get());
   mDescContainer->setAutoScroll(true);
   mGridMeta->setEntry(mDescContainer, Vector2i(2, 2), false, true, Vector2i(2, 1));
@@ -352,11 +344,11 @@ void GuiSearch::PopulateGrid(const String& search)
     {
       mText->setValue("");
       bool displayByFileName = RecalboxConf::Instance().GetDisplayByFileName();
-      mList->ClearGames();
+      mList->Interface().ClearGames();
       for (auto *game : mSearchResults)
       {
         String gameName(displayByFileName ? game->Metadata().RomFileOnly().FilenameWithoutExtension() : game->Name());
-        mList->AddGames(game, gameName, GameType::Normal, 0);
+        mList->Interface().AddGames(game, gameName, GameType::Normal, 0);
       }
 
       clear();
@@ -407,7 +399,7 @@ void GuiSearch::populateGridMeta(int i)
 
   //system logo retieved from theme
   Path path;
-  SystemView::GetDefaultSystemLogo(game.System(), path);
+  ThemeManager::GetDefaultSystemLogo(game.System(), path);
   mResultSystemLogo->setImage(path);
   mGridLogoAndMD->setRowHeightPerc(0, 0.5f);
   ResizeGridLogo();
@@ -453,7 +445,7 @@ void GuiSearch::ResizeGridLogo()
 void GuiSearch::launch(int index)
 {
   VideoEngine::Instance().StopVideo(true);
-  mResultVideo->setVideo(Path::Empty, 0, 0);
+  mResultVideo->setVideo(Path::Empty, 0, 0, false);
   Vector3f target(Renderer::Instance().DisplayWidthAsFloat() / 2.0f, Renderer::Instance().DisplayHeightAsFloat() / 2.0f, 0);
   ViewController::Instance().Launch(mSearchResults[index], GameLinkedData(), target, ViewController::Instance().IsInVirtualSystem());
 }
