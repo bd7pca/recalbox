@@ -29,9 +29,19 @@ class PictureComponent : public ThemableComponent
 
     ~PictureComponent() override = default;
 
+    //! Set size in function of parent size
+    void setNormalisedSize(float width, float height)
+    {
+      Vector2f pos = denormalise(width, height);
+      setSize(pos.x(), pos.y());
+    }
+
     //Loads the image at the given filepath. Will tile if tile is true (retrieves texture as tiling, creates vertices accordingly).
     void setImage(const Path& path, bool tile = false);
     [[nodiscard]] Path getImage() const { return mPath; };
+
+    //! Remove image
+    void ClearImage() { setImage(Path::Empty); }
 
     void setOpacity(unsigned char opacity) override;
 

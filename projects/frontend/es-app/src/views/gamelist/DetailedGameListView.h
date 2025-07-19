@@ -7,6 +7,7 @@
 #include "components/VerticalScrollableContainer.h"
 #include "components/TextScrollComponent.h"
 #include "views/container/TextGamelist.h"
+#include "components/PictureComponent.h"
 #include <views/container/HeaderData.h>
 #include <components/TextListComponent.h>
 #include <games/EmptyData.h>
@@ -176,7 +177,7 @@ class DetailedGameListView : public ISimpleGameListView
     ImageComponent mImage;
     ImageComponent mNoImage;
     VideoComponent mVideo;
-    std::vector<ImageComponent *> mFolderContent;
+    std::vector<PictureComponent *> mFolderContent;
     ImageComponent mRegions[Regions::RegionPack::sMaxRegions];
 
     TextComponent mLblRating, mLblReleaseDate, mLblDeveloper, mLblPublisher, mLblGenre, mLblPlayers, mLblLastPlayed, mLblPlayCount, mLblFavorite;
