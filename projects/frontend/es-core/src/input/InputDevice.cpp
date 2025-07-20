@@ -744,7 +744,7 @@ bool InputDevice::EqualsTo(const InputDevice& to) const
          ;
 }
 
-bool InputDevice::CheckNeutralPosition() const
+bool InputDevice::CheckNeutralPosition(bool skipAxis) const
 {
   // Check buttons
   for(int i = mDeviceNbButtons; --i >= 0; )
@@ -755,6 +755,7 @@ bool InputDevice::CheckNeutralPosition() const
     if (SDL_JoystickGetHat(mDeviceSDL, i) != 0)
       return false;
   // Check axis
+  if (skipAxis) return true;
   for(int i = mDeviceNbAxes; --i >= 0; )
   {
     int axis = SDL_JoystickGetAxis(mDeviceSDL, i);

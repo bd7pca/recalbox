@@ -293,7 +293,7 @@ class InputDevice
      * @brief Check if the whole pad is in neutral position
      * @return True if the pad is in neutral position, false otherwise
      */
-    [[nodiscard]] bool CheckNeutralPosition() const;
+    [[nodiscard]] bool CheckNeutralPosition(bool skipAxis = false) const;
 
     /*!
      * @brief Record neutral position
