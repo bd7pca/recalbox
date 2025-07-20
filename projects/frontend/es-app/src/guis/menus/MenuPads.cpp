@@ -40,9 +40,6 @@ void MenuPads::BuildMenuItems()
   // Automatic pairing on boot
   AddSwitch(_("AUTO PAIR ON BOOT"), RecalboxConf::Instance().GetAutoPairOnBoot(), (int)Components::AutoPairOnBoot, this, _(MENUMESSAGE_CONTROLLER_AUTOPAIRONBOOT_HELP_MSG));
 
-  // Driver
-  AddList<String>(_("DRIVER"), (int)Components::Driver, this, GetModes(), RecalboxConf::Instance().GetGlobalInputDriver(), "auto", _(MENUMESSAGE_CONTROLLER_DRIVER_HELP_MSG));
-
   // Pad OSD always on
   AddSwitch(_("ALWAYS SHOW PAD OSD"), RecalboxConf::Instance().GetPadOSD(), (int)Components::PadOSD, this, _(MENUMESSAGE_CONTROLLER_PADOSD_HELP_MSG));
 
@@ -66,17 +63,6 @@ MenuPads::~MenuPads()
 {
   InputManager::Instance().RemoveNotificationInterface(this);
   mWindow.OSD().GetPadOSD().ForcedPadOSDActivation(false);
-}
-
-SelectorEntry<String>::List MenuPads::GetModes()
-{
-  SelectorEntry<String>::List list;
-
-  list.push_back({ _("AUTOMATIC"), "auto" });
-  list.push_back({ _("SYSTEM DRIVER"), "udev" });
-  list.push_back({ _("GAME LIBRARY DRIVER"), "sdl2" });
-
-  return list;
 }
 
 void MenuPads::PadsAddedOrRemoved(bool removed)
