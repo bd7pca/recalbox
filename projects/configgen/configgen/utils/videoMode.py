@@ -203,8 +203,7 @@ def getCrtResolution(system):
             if system.CRTResolutionType == CRTResolutionType.Force480:
                 return "640x480"
         case CRTScreenType.kHz31:
-            if system.CRTResolutionType == CRTResolutionType.DoubleFreq:
-                return "640x480"
+            return "640x480"
         case CRTScreenType.kHzMulti1525:
             if system.CRTResolutionType == CRTResolutionType.Force240 or system.CRTResolutionType == CRTResolutionType.Auto:
                 return "320x240"
