@@ -16,7 +16,6 @@
     <option name="input_player1_gun_select_btn" value="6" />
     <option name="input_player1_start_btn" value="7" />
     <option name="input_player1_select_btn" value="6" />
-    <option name="input_menu_toggle_btn" value="2" />
     <option name="input_player1_gun_dpad_up_btn" value="h0up" />
     <option name="input_player1_gun_dpad_down_btn" value="h0down" />
     <option name="input_player1_gun_dpad_right_btn" value="h0right" />
@@ -26,9 +25,6 @@
     <option name="input_player1_right_btn" value="h0right" />
     <option name="input_player1_left_btn" value="h0left" />
     <option name="input_player1_mouse_index" value="GUNP1" />
-    <option name="video_fullscreen" value="true" />
-    <option name="input_driver" value="udev" />
-    <option name="input_overlay_show_mouse_cursor" value="false" />
     <option name="input_player1_gun_trigger_btn" value="0" />
     <option name="input_player1_gun_aux_a_btn" value="1" />
     <option name="input_player1_gun_aux_b_btn" value="2" />
@@ -37,8 +33,35 @@
     <option name="input_player1_b_btn" value="2" />
     <option name="input_player1_gun_shot_mbtn" value="nul" />
     <option name="input_player1_gun_offscreen_shot_mbtn" value="nul" />
+
+    <option name="input_player2_gun_start_btn" value="7" />
+    <option name="input_player2_gun_select_btn" value="6" />
+    <option name="input_player2_start_btn" value="7" />
+    <option name="input_player2_select_btn" value="6" />
+    <option name="input_player2_gun_dpad_up_btn" value="h0up" />
+    <option name="input_player2_gun_dpad_down_btn" value="h0down" />
+    <option name="input_player2_gun_dpad_right_btn" value="h0right" />
+    <option name="input_player2_gun_dpad_left_btn" value="h0left" />
+    <option name="input_player2_up_btn" value="h0up" />
+    <option name="input_player2_down_btn" value="h0down" />
+    <option name="input_player2_right_btn" value="h0right" />
+    <option name="input_player2_left_btn" value="h0left" />
+    <option name="input_player2_mouse_index" value="GUNP2" />
+    <option name="input_player2_gun_trigger_btn" value="0" />
+    <option name="input_player2_gun_aux_a_btn" value="1" />
+    <option name="input_player2_gun_aux_b_btn" value="2" />
+    <option name="input_player2_gun_aux_c_btn" value="5" />
+    <option name="input_player2_a_btn" value="1" />
+    <option name="input_player2_b_btn" value="2" />
+    <option name="input_player2_gun_shot_mbtn" value="nul" />
+    <option name="input_player2_gun_offscreen_shot_mbtn" value="nul" />
+
     <option name="input_exit_emulator_btn" value="7" />
     <option name="input_enable_hotkey_btn" value="6" />
+    <option name="video_fullscreen" value="true" />
+    <option name="input_driver" value="udev" />
+    <option name="input_menu_toggle_btn" value="2" />
+    <option name="input_overlay_show_mouse_cursor" value="false" />
   </emulatorOptions>
   <emulatorOptions filter="libretro" guntype="dolphinbar">
     <option name="input_player1_gun_start" value="enter" />
@@ -295,6 +318,9 @@
       <option name="input_player2_gun_trigger_mbtn" value="1" />
       <!-- Wiimote button A or c - aux when it's necessary as jump, rocket, etc... -->
       <option name="input_player2_gun_aux_a_mbtn" value="2" />
+      <option name="video_max_swapchain_images" value="2" />
+      <option name="run_ahead_enabled" value="false" />
+      <option name="preemptive_frames_enable" value="true" />
     </emulatorOptions>
     <!-- MANDATORY: options common to this system-->
     <coreOptions filter="genesisplusgx">
@@ -1044,6 +1070,9 @@
       <option name="input_player2_gun_offscreen_shot_mbtn" value="2" />
       <option name="input_player1_gun_aux_a_mbtn" value="nul" />
       <option name="input_player2_gun_aux_a_mbtn" value="nul" />
+      <option name="video_max_swapchain_images" value="2" />
+      <option name="run_ahead_enabled" value="false" />
+      <option name="preemptive_frames_enable" value="true" />
     </emulatorOptions>
     <!-- MANDATORY: options common to this system -->
     <coreOptions filter="fbneo">
