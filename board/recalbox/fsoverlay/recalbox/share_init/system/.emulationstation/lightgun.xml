@@ -106,16 +106,16 @@
     <!-- MANDATORY: inputs common to this system -->
     <emulatorOptions filter="libretro">
       <!-- gamepad -->
-      <option name="input_libretro_device_p1" value="1" guntype="dolphinbar" />
+      <option name="input_libretro_device_p1" value="1" />
       <!-- lightgun -->
-      <option name="input_libretro_device_p2" value="258" guntype="dolphinbar" />
+      <option name="input_libretro_device_p2" value="258" />
       <!-- Wiimote button B -->
       <option name="input_player2_gun_trigger_mbtn" value="1" guntype="dolphinbar" />
       <!-- Set index to GUNP1 on player 2 to have first wiimote as player 1 -->
       <option name="input_player2_mouse_index" value="GUNP1" />
       <option name="video_max_swapchain_images" value="2" />
       <option name="run_ahead_enabled" value="false" />
-      <option name="preemptive_frames_enable" value="true" />
+      <option name="preemptive_frames_enable" value="false" />
     </emulatorOptions>
     <!-- MANDATORY: options common to this system -->
     <coreOptions filter="fceumm">
