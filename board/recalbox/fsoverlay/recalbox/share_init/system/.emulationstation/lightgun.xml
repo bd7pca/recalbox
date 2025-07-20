@@ -14,10 +14,17 @@
   <emulatorOptions filter="libretro" guntype="guncon2">
     <option name="input_player1_gun_start_btn" value="7" />
     <option name="input_player1_gun_select_btn" value="6" />
+    <option name="input_player1_start_btn" value="7" />
+    <option name="input_player1_select_btn" value="6" />
+    <option name="input_menu_toggle_btn" value="2" />
     <option name="input_player1_gun_dpad_up_btn" value="h0up" />
     <option name="input_player1_gun_dpad_down_btn" value="h0down" />
     <option name="input_player1_gun_dpad_right_btn" value="h0right" />
     <option name="input_player1_gun_dpad_left_btn" value="h0left" />
+    <option name="input_player1_up_btn" value="h0up" />
+    <option name="input_player1_down_btn" value="h0down" />
+    <option name="input_player1_right_btn" value="h0right" />
+    <option name="input_player1_left_btn" value="h0left" />
     <option name="input_player1_mouse_index" value="GUNP1" />
     <option name="video_fullscreen" value="true" />
     <option name="input_driver" value="udev" />
@@ -433,6 +440,8 @@
       <option name="video_max_swapchain_images" value="2" />
       <option name="run_ahead_enabled" value="false" />
       <option name="preemptive_frames_enable" value="true" />
+      <option name="video_frame_delay" value="8" />
+      <option name="video_frame_delay_auto" value="false" />
     </emulatorOptions>
     <coreOptions filter="pcsx_rearmed">
     </coreOptions>
