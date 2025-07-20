@@ -82,9 +82,6 @@ class MenuPads : public Menu
     void UnpairAll();
 
     //! Get modes
-    static SelectorEntry<String>::List GetModes();
-
-    //! Get modes
     static SelectorEntry<RecalboxConf::PadOSDType>::List GetPadOSDType();
 
     /*
