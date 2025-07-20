@@ -125,20 +125,22 @@ class libretroLightGun:
         return player != 0
 
     def __findGunconIndexes(self) -> bool:
-        # Lookup mouse sub-device in dolphin bar devices & count them
+        # Lookup mouse sub-device in Guncons devices & count them
         if self.__debug: self.__Log('Seeking for Guncons...')
         import pyudev
-        # todo pass players from lightguns as parameter to add from the list
         player: int = 0
         mouseIndex: int = 0
+        # Use the libudev enumerator as Retroarch does to keep devices in the same order
         for device in pyudev.Context().list_devices(subsystem="input", ID_INPUT_MOUSE="1"):
             if self.__getOrDefault(device.properties, "NAME", "") == '"Namco GunCon 2"':
                 self.__MouseIndexByPlayer[player] = mouseIndex
                 player += 1
-            if self.__debug: self.__Log("  Found mouse #{}".format(mouseIndex, self.__getOrDefault(device.properties, "NAME", "Unknown")))
+                mouseIndex += 1
+            if self.__debug: self.__Log("  Found mouse #{} : {}".format(mouseIndex, self.__getOrDefault(device.properties, "NAME", "Unknown")))
 
         if self.__debug: self.__Log("  Found {} Guncons among {} Mouses".format(player, mouseIndex))
         return player != 0
+
 
     # Find game name from /tmp/es_state.inf
     def __getGameNameFromESState(self) -> str:

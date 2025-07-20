@@ -483,7 +483,8 @@ class Controller:
                         l = newController.L1
                         newController.__inputs[newController.L1.Item] = newController.R1
                         newController.__inputs[newController.R1.Item] = l
-
+            else:
+                print(f"Joystick {name} not found in FindBestControllerConfig, skipping")
         Controller.__StoreNaturalIndexes(playerControllers)
 
         return playerControllers
