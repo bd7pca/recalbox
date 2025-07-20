@@ -352,7 +352,7 @@ bool GuiInputConfig::EventReceived(int id, const InputCompactEvent& event)
   // Neutral position has been reached?
   if (!mNeutralPositionSet)
   {
-    if (mTargetDevice->CheckNeutralPosition()) mNeutralPositionSet = true;
+    if (mTargetDevice->CheckNeutralPosition(event.Device().Name() == "Namco GunCon 2")) mNeutralPositionSet = true;
     return true;
   }
 
