@@ -12,8 +12,8 @@
 #include <utils/cplusplus/StaticLifeCycleControler.h>
 #include <utils/storage/MessageFactory.h>
 #include <SDL_system.h>
-#include <resources/TextureData.h>
 #include <utils/storage/Queue.h>
+#include <Renderer.h>
 
 extern "C"
 {
@@ -216,7 +216,7 @@ class VideoEngine : public StaticLifeCycleControler<VideoEngine>, private Thread
           FrammeRGBLocker[1].UnLock();
         }
 
-        bool IsInitialied() const { return AudioVideoContext != nullptr; }
+        [[nodiscard]] bool IsInitialied() const { return AudioVideoContext != nullptr; }
     };
 
     /*!
@@ -268,7 +268,11 @@ class VideoEngine : public StaticLifeCycleControler<VideoEngine>, private Thread
     //! Global context
     PlayerContext mContext;
     //! Textures to render
-    TextureData mTexture;
+    GLuint mTexture;
+    //! Texture width
+    int mTextureWidth;
+    //! Texture height
+    int mTextureHeight;
     //! Texture protector
     Mutex mTextureSyncer;
 
@@ -361,7 +365,13 @@ class VideoEngine : public StaticLifeCycleControler<VideoEngine>, private Thread
      * This must be called fr
      * @return TextureData containing last image
      */
-    TextureData& GetDisplayableFrame();
+    GLuint GetDisplayableFrame();
+
+    /*!
+     * @brief Get current image size
+     * @return Image size
+     */
+    Vector2f GetDisplayableFrameSize() { return Vector2f((float)mTextureWidth, (float)mTextureHeight); }
 
     /*!
      * @brief Return true if the player is actually playing a video
