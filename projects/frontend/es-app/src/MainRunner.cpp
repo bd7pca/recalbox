@@ -1150,6 +1150,7 @@ void MainRunner::ShortcutTriggered(IKeyboardShortcut::Shortcut shortcut)
     case Shortcut::Refresh:
     {
       ResourceManager::getInstance()->unloadAll();
+      TextureManager::Instance().FreeAllResources();
       ThemeManager::Instance().DoThemeChange(mApplicationWindow, true);
       ResourceManager::getInstance()->reloadAll();
       break;
@@ -1168,7 +1169,7 @@ void MainRunner::ShortcutTriggered(IKeyboardShortcut::Shortcut shortcut)
         mApplicationWindow->pushGui(new GuiMsgBox(*mApplicationWindow, "Overwrite existing file? You may loose your previous modifications !", "NO!", nullptr, "YES, OVERWRITE", [this, path] { (void)path.Delete(); ShortcutTriggered(Shortcut::MenuTemplate); } ));
         return;
       }
-      String content = ResourceManager::getFileData(Path(":/menu.xml"));
+      String content = Files::LoadFile(Path(":/menu.xml"));
       Files::SaveFile(path, content);
       mApplicationWindow->displayMessage("Menu file saved to " + path.ToString());
       break;
