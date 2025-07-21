@@ -7,7 +7,7 @@
 #include <games/classifications/Regions.h>
 #include <games/classifications/Genres.h>
 #include <games/SupportSides.h>
-#include <systems/SupportTypes.h>
+#include <games/SupportTypes.h>
 #include <rendering/textures/Texture.h>
 
 class PictogramCaches

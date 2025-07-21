@@ -6,7 +6,7 @@
 #include <utils/os/fs/Path.h>
 #include <emulators/EmulatorList.h>
 #include "utils/storage/Array.h"
-#include "SupportTypes.h"
+#include <games/SupportTypes.h>
 
 class SystemDescriptor
 {

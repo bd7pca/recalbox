@@ -9,7 +9,7 @@
 #include "MetadataStringHolder.h"
 #include "hardware/RotationType.h"
 #include "SupportSides.h"
-#include "systems/SupportTypes.h"
+#include "SupportTypes.h"
 #include "utils/String.h"
 
 
