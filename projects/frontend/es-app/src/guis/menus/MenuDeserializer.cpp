@@ -29,11 +29,7 @@ void MenuDeserializer::CheckProperties(const String& parentId, const Array<const
 
 bool MenuDeserializer::DeserializeXml(const Path& xmlPath)
 {
-  #ifdef TEST_ONLY
   String xml = Files::LoadFile(xmlPath);
-  #else
-  String xml = ResourceManager::getFileData(xmlPath);
-  #endif
 
   if (xml.empty()) return false;
   { LOG(LogDebug) << "[MenuProvider] Menu definitions loaded from " << xmlPath; }

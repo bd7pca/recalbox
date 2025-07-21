@@ -6,6 +6,7 @@
 #include "components/BoxComponent.h"
 #include "utils/Files.h"
 #include "components/MarkdownText.h"
+#include <rendering/textures/TextureManager.h>
 
 HashSet<String> ThemeData::mNoProcessAttributes;
 
@@ -215,7 +216,7 @@ void ThemeData::parseIncludes(const pugi::xml_node& root, bool mainTheme)
         if (!str.Contains("//"))
         {
           Path path = Path(str).ToAbsolute(mIncludePathStack.back().Directory());
-          if(!ResourceManager::fileExists(path))
+          if(!TextureManager::Exists(path))
           {
             { LOGT(LogWarning) << "[Theme] Included file \"" << str << "\" not found! (resolved to \"" << path.ToString() << "\")"; }
             continue;
@@ -466,7 +467,7 @@ void ThemeData::parseProperty(const String& elementName, ThemePropertyName prope
     {
       resolveSystemVariable(mIncludePathStack.back().Directory(), mSystemThemeFolder, value, mRandomPath);
       Path path = Path(value).ToAbsolute(mIncludePathStack.back().Directory());
-      if (ResourceManager::fileExists(path))
+      if (TextureManager::Exists(path))
         element.AddStringProperty(propertyName, path.ToString());
       break;
     }
