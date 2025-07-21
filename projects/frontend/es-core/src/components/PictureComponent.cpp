@@ -30,7 +30,7 @@ void PictureComponent::setImage(const Path& path, bool tiled)
   mPath = path;
   mTiled = tiled;
 
-  if (path.IsEmpty() || !ResourceManager::fileExists(path)) mTexture.Clear();
+  if (path.IsEmpty() || !TextureManager::Exists(path)) mTexture.Clear();
   else mTexture = TextureManager::Instance().Create(path, Math::roundi(mSize.x()), Math::roundi(mSize.y()), mForceLoad ? TextureHolder::Properties::ImmediateLoad : TextureHolder::Properties::NoCache);
 }
 
