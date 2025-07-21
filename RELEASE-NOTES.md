@@ -5,26 +5,18 @@ The text, located between the first `## Version XXX` and the second one, will ap
 as release notes for end user on a Recalbox upgrade.
 
 
-## Version 10.0-patron-2-alpha-5
+## Version 10.0-special-rrgbd2-jamma2-2
+
+French :
 
 - Ajout du mode 2 joueurs pour GunCon 2
 - Utilisation du moteur glcore pour tous les cores par defaut
   - Fallback sur moteur gl lorsque des shaders sont utilisés
   - tous les emulateurs sont a tester (hdmi ou crt) et on devrait avoir de meilleurs perfs sur les jeux 3d
-- Supermodel (emulateur Sega Model 3) sur pi5
-  - Mise à jour de l'émulateur (tester aussi sur PC)
-  - Tester l'ensemble des jeux
-  - Vérifier si le dossier NVRAM existe avec des fichiers au format .nv
-  - Tester les 18 options avancés de l'émulateur
 - bump lr-scummvm (OpenGL dispo pour les jeux 3d)
 - bump lr-dolphin (basé sur dolphin 2503)
-
-Version 10.0-patron-2-alpha-4.1 :
-Fixes:
 - crt: fix libretro dolphin sur crt
 - crt: fix l'affichage 480i pour le frontend sur recalbox rgb jamma
-
-Bumps:
 - lr-mednafen-saturn
   - correction de rapport d'aspect & cropping
   - ajout d'options de couleur du viseur pour les lightguns
@@ -46,13 +38,36 @@ Bumps:
   - support du clavier sc-3000 (wip)
   - support des tapes sc-3000
 
-Thèmes:
-- Correction de la priorité des propriétés localisées
-- Ajout des valeurs de subsets localisables
-- Correction des descriipteur de subset libres non fonctionnels
-- Correction des positions des textes dans le theme gameclip par defaut
-- Correction des variables users non remplacées dans certains cas
-- Amélioration des variables à valeurs aléatoires
+English:
+
+- Add 2-player mode for GunCon 2
+- Use of glcore engine for all cores by default
+  - Fallback to gl engine when shaders are used
+  - all emulators are to be tested (hdmi or crt) and we should have better perfs on 3d games
+- bump lr-scummvm (OpenGL available for 3d games)
+- bump lr-dolphin (based on dolphin 2503)
+- crt: fix libretro dolphin on crt
+- crt: fix 480i display for frontend on recalbox rgb jamma
+- lr-mednafen-saturn
+  - aspect ratio correction & cropping
+  - added viewfinder color options for lightguns
+  - added deinterlace method option
+  - various library updates such as libchrd & zstd
+- lr-gearsystem
+  - added core options to force aspect ratio, overscan, hide left bar on SMS, also for lightgun viewfinder
+  - added light phaser support
+  - added paddle control support
+- lr-genesisplusgx-wide
+  - sync with lr-genesisplusgx
+  - Fix nonstandard default for CD add-on (MD mode)
+- lr-picodrive
+  - miscellaneous fixes
+  - gcc14 compilation added
+  - megasd support
+  - j-cart support
+  - pico keyboard support
+  - sc-3000 (wip) keyboard support
+  - sc-3000 tap support
 
 ## Version 10
 ### Hardware
