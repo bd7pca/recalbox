@@ -12,7 +12,7 @@ VideoComponent::VideoComponent(WindowManager& window, IVideoComponentAction* act
   , mEffect(Effect::BreakingNews)
   , mAllowedEffects(AllowedEffects::All)
   , mTargetSize(0)
-  , mVertices{ { { 0, 0 }, { 0, 0 } } }
+  , mVertices{ { .Target={ 0, 0 }, .Source={ 0, 0 } } }
   , mColors{ 0 }
   , mColorShift(0xFFFFFFFF)
   , mFadeOpacity(0)
@@ -30,57 +30,50 @@ VideoComponent::VideoComponent(WindowManager& window, IVideoComponentAction* act
 void VideoComponent::resize()
 {
   VideoEngine::Instance().AquireTexture();
-  TextureData& texture = VideoEngine::Instance().GetDisplayableFrame();
-  const Vector2f textureSize((float)texture.width(), (float)texture.height());
+  GLuint texture = VideoEngine::Instance().GetDisplayableFrame();
+  const Vector2f textureSize = VideoEngine::Instance().GetDisplayableFrameSize();
   VideoEngine::Instance().ReleaseTexture();
 
-  if (textureSize.isZero()) return;
+  if (texture == 0) return;
 
-  if (texture.tiled())
+  if (mKeepRatio)
   {
-    mSize = mTargetSize;
-  }
-  else
-  {
-    if (mKeepRatio)
+    mSize = textureSize;
+
+    Vector2f resizeScale((mTargetSize.x() / mSize.x()), (mTargetSize.y() / mSize.y()));
+
+    if (resizeScale.x() < resizeScale.y())
     {
-      mSize = textureSize;
-
-      Vector2f resizeScale((mTargetSize.x() / mSize.x()), (mTargetSize.y() / mSize.y()));
-
-      if (resizeScale.x() < resizeScale.y())
-      {
-        mSize[0] *= resizeScale.x();
-        mSize[1] *= resizeScale.x();
-      }
-      else
-      {
-        mSize[0] *= resizeScale.y();
-        mSize[1] *= resizeScale.y();
-      }
-
-      // for SVG rasterization, always calculate width from rounded height (see comment above)
-      mSize[1] = Math::round(mSize[1]);
-      mSize[0] = (mSize[1] / textureSize.y()) * textureSize.x();
+      mSize[0] *= resizeScale.x();
+      mSize[1] *= resizeScale.x();
     }
     else
     {
-      // if both components are set, we just stretch
-      // if no components are set, we don't resize at all
-      mSize = mTargetSize.isZero() ? textureSize : mTargetSize;
+      mSize[0] *= resizeScale.y();
+      mSize[1] *= resizeScale.y();
+    }
 
-      // if only one component is set, we resize in a way that maintains aspect ratio
-      // for SVG rasterization, we always calculate width from rounded height (see comment above)
-      if ((mTargetSize.x() == 0) && (mTargetSize.y() != 0))
-      {
-        mSize[1] = Math::round(mTargetSize.y());
-        mSize[0] = (mSize.y() / textureSize.y()) * textureSize.x();
-      }
-      else if ((mTargetSize.x() != 0) && (mTargetSize.y() == 0))
-      {
-        mSize[1] = Math::round((mTargetSize.x() / textureSize.x()) * textureSize.y());
-        mSize[0] = (mSize.y() / textureSize.y()) * textureSize.x();
-      }
+    // for SVG rasterization, always calculate width from rounded height (see comment above)
+    mSize[1] = Math::round(mSize[1]);
+    mSize[0] = (mSize[1] / textureSize.y()) * textureSize.x();
+  }
+  else
+  {
+    // if both components are set, we just stretch
+    // if no components are set, we don't resize at all
+    mSize = mTargetSize.isZero() ? textureSize : mTargetSize;
+
+    // if only one component is set, we resize in a way that maintains aspect ratio
+    // for SVG rasterization, we always calculate width from rounded height (see comment above)
+    if ((mTargetSize.x() == 0) && (mTargetSize.y() != 0))
+    {
+      mSize[1] = Math::round(mTargetSize.y());
+      mSize[0] = (mSize.y() / textureSize.y()) * textureSize.x();
+    }
+    else if ((mTargetSize.x() != 0) && (mTargetSize.y() == 0))
+    {
+      mSize[1] = Math::round((mTargetSize.x() / textureSize.x()) * textureSize.y());
+      mSize[0] = (mSize.y() / textureSize.y()) * textureSize.x();
     }
   }
 }
@@ -365,8 +358,8 @@ void VideoComponent::Render(const Transform4x4f& parentTrans)
   if (display)
   {
     VideoEngine::Instance().AquireTexture();
-    TextureData& videoFrame = VideoEngine::Instance().GetDisplayableFrame();
-    videoFrame.uploadAndBind();
+    GLuint videoFrame = VideoEngine::Instance().GetDisplayableFrame();
+    glBindTexture(GL_TEXTURE_2D, videoFrame);
     VideoEngine::Instance().ReleaseTexture();
 
     // Bounds

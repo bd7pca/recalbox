@@ -8,6 +8,7 @@
 #include <SDL_audio.h>
 #include <utils/datetime/HighResolutionTimer.h>
 #include "VideoEngine.h"
+#include "Renderer.h"
 
 #define PIXEL_FORMAT AV_PIX_FMT_RGBA
 
@@ -20,7 +21,6 @@ static void ClearAudioBuffers()
 {
   memset(converted_data, 0, sizeof(converted_data));
 }
-
 
 static int NanoSleep(long long nanoseconds)
 {
@@ -37,7 +37,7 @@ static int NanoSleep(long long nanoseconds)
     nanosleep(&delay, &remaining);
   }
   // Return fractionnal or remaining time
-  return remaining.tv_nsec;
+  return (int)remaining.tv_nsec;
 }
 
 static char* FourCCToString(unsigned int fourcc)
@@ -96,6 +96,9 @@ bool VideoEngine::AudioPacketQueue::Dequeue(AVPacket& pkt)
 VideoEngine::VideoEngine()
   : StaticLifeCycleControler<VideoEngine>("VideoEngine")
   , mIsPlaying(false)
+  , mTexture(0)
+  , mTextureWidth(0)
+  , mTextureHeight(0)
 {
   StartEngine();
 }
@@ -212,10 +215,12 @@ void VideoEngine::StopVideo(bool waitforstop)
     mPendingMessages.Push(message);
     mSignal.Fire();
   }
-  if(mTexture.isLoaded())
+  if (mTexture != 0)
   {
     AquireTexture();
-    mTexture.reset();
+    Renderer::DestroyGLTexture(mTexture);
+    mTexture = 0;
+    mTextureWidth = mTextureHeight = 0;
     ReleaseTexture();
   }
 
@@ -424,7 +429,7 @@ void VideoEngine::DecodeAudioFrameOnDemand(uint8_t * stream, int len)
   }
 }
 
-TextureData& VideoEngine::GetDisplayableFrame()
+GLuint VideoEngine::GetDisplayableFrame()
 {
   int frame = ((int)mContext.FrameInUse ^ 1) & 1;
   mContext.FrammeRGBLocker[frame].Lock();
@@ -433,7 +438,12 @@ TextureData& VideoEngine::GetDisplayableFrame()
     AquireTexture();
     const unsigned char* rgba = mContext.FrameRGB[frame]->data[0];
     if (rgba != nullptr)
-      mTexture.updateFromRGBA(rgba, mContext.Width, mContext.Height);
+    {
+      if (mTexture == 0) mTexture = Renderer::CreateGLTexture(false);
+      Renderer::UploadRGBA(mTexture, mContext.Width, mContext.Height, rgba);
+      mTextureWidth = mContext.Width;
+      mTextureHeight = mContext.Height;
+    }
     ReleaseTexture();
   }
   mContext.FrammeRGBLocker[frame].UnLock();
