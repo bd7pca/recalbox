@@ -14,8 +14,8 @@
 TextureManager::TextureManager()
   : StaticLifeCycleControler<TextureManager>("TextureManager")
   , mPool(this, "Texture", true)
-  , mTexturesCache(128)
   , mTextures()
+  , mTexturesCache(128)
 {
   // Run the thread pool for texture loading
   mPool.Run(-1, true);

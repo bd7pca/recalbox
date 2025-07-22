@@ -4,6 +4,7 @@
 #include <memory>
 #include "resources/TextureResource.h"
 #include "rendering/opengl/Colors.h"
+#include "rendering/textures/Texture.h"
 
 class ImageComponent : public ThemableComponent
 {
@@ -25,7 +26,7 @@ class ImageComponent : public ThemableComponent
     {
     }
 
-    explicit ImageComponent(WindowManager& window, bool keepRatio, const Path& imagePath)
+    ImageComponent(WindowManager& window, bool keepRatio, const Path& imagePath)
       : ImageComponent(window, keepRatio, imagePath, false, true)
     {
     }
@@ -42,12 +43,6 @@ class ImageComponent : public ThemableComponent
 
     [[nodiscard]] Path getImage() const { return mPath; };
 
-    //Loads an image from memory.
-    void setImage(const char* image, size_t length, bool tile = false);
-
-    //Use an already existing texture.
-    void setImage(const std::shared_ptr<TextureResource>& texture);
-
     [[nodiscard]] Path getImagePath() const { return mPath; };
 
     [[nodiscard]] Vector2f getTargetSize() const { return mTargetSize; }
@@ -58,7 +53,7 @@ class ImageComponent : public ThemableComponent
     // setMaxSize() and setResize() are mutually exclusive.
     void setResize(float width, float height);
 
-    inline void setResize(const Vector2f& size) { setResize(size.x(), size.y()); }
+    void setResize(const Vector2f& size) { setResize(size.x(), size.y()); }
 
     void setNormalisedSize(float width, float height);
 
@@ -70,15 +65,31 @@ class ImageComponent : public ThemableComponent
 
     void setColor(unsigned int color) override;
 
-    inline void setOriginColor(unsigned int color) { mOriginColor = color; };
+    void setOriginColor(unsigned int color) { mOriginColor = color; };
 
-    inline unsigned int getOriginColor() override { return mOriginColor; };
+    unsigned int getOriginColor() override { return mOriginColor; };
 
     void setFlipX(bool flip); // Mirror on the X axis.
     void setFlipY(bool flip); // Mirror on the Y axis.
 
-    bool hasImage() { return mTexture != nullptr; }
+    bool hasImage() { return mTexture.Valid(); }
 
+    /*!
+     * @brief Called once per frame. Override to implement your own drawings.
+     * Call your base::Update() to ensure animation and childrens are updated properly
+     * @param deltaTime Elapsed time from the previous frame, in millisecond
+     */
+    void Update(int deltaTime) override;
+
+    /*!
+     * @brief Called once per frame, after Update
+     * Implement your own Render() to draw your own compponents or over-drawings
+     * First, execute: 	Transform4x4f trans = (parentTrans * getTransform()).round();
+	   *                  Renderer::setMatrix(trans);
+     * Then draw your components
+     * Finally, call your base.Render(trans) to draw animations and childrens
+     * @param parentTrans Transformation
+     */
     void Render(const Transform4x4f& parentTrans) override;
 
     /*!
@@ -249,7 +260,7 @@ class ImageComponent : public ThemableComponent
     Colors::ColorRGBA mBottomRightColor;
     Colors::ColorRGBA mOriginColor;
 
-    std::shared_ptr<TextureResource> mTexture;
+    Texture mTexture;
     unsigned char mFadeOpacity;
 
     float mTopAlpha; //!< Reflexion top alpha
@@ -258,8 +269,11 @@ class ImageComponent : public ThemableComponent
     bool mColorNotSet;
     bool mFading;
     bool mForceLoad;
-    bool mDynamic;
     bool mVisible;
     bool mKeepRatio;
+    //! Pending size computation
+    bool mResizeRequired;
+    //! Pending path
+    bool mNewPathRequired;
 };
 

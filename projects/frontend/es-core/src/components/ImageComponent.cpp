@@ -4,8 +4,9 @@
 #include <help/Help.h>
 #include <themes/ThemeData.h>
 #include <utils/locale/LocaleHelper.h>
+#include <rendering/textures/TextureManager.h>
 
-ImageComponent::ImageComponent(WindowManager& window, bool keepRatio, const Path& imagePath, bool forceLoad, bool dynamic)
+ImageComponent::ImageComponent(WindowManager& window, bool keepRatio, const Path& imagePath, bool forceLoad, bool /*dynamic*/)
   : ThemableComponent(window)
   , mTargetSize(0, 0)
   , mPath(imagePath)
@@ -23,25 +24,22 @@ ImageComponent::ImageComponent(WindowManager& window, bool keepRatio, const Path
   , mColorNotSet(true)
   , mFading(false)
   , mForceLoad(forceLoad)
-  , mDynamic(dynamic)
   , mVisible(true)
   , mKeepRatio(keepRatio)
+  , mResizeRequired(false)
+  , mNewPathRequired(false)
 {
   if (!imagePath.IsEmpty()) setImage(imagePath, false);
 }
 
 void ImageComponent::resize()
 {
-  if (!mTexture)
-  {
-    return;
-  }
+  if (!mTexture.IsReady()) return;
 
-  const Vector2f textureSize = mTexture->getSourceImageSize();
-  if (textureSize.isZero())
-    return;
+  const Vector2f textureSize = mTexture.Size().toFloat();
+  if (textureSize.isZero()) return;
 
-  if (mTexture->isTiled())
+  if (mTiled)
   {
     mSize = mTargetSize;
   }
@@ -90,44 +88,24 @@ void ImageComponent::resize()
   }
 
   // mSize.y() should already be rounded
-  mTexture->rasterizeAt(Math::roundi(mSize.x()), Math::roundi(mSize.y()));
+  mTexture.SetTargetSize(Math::roundi(mSize.x()), Math::roundi(mSize.y()));
 
   onSizeChanged();
 }
 
 void ImageComponent::OnPathChanged()
 {
-  if (mPath.IsEmpty() || !ResourceManager::fileExists(mPath)) mTexture.reset();
-  else mTexture = TextureResource::get(mPath, mTiled, mForceLoad, mDynamic);
 }
 
 void ImageComponent::setImage(const Path& path, bool tile)
 {
-  if (mPath != path || (mTexture && (mTexture->isTiled() != tile)))
+  if (mPath != path || (mTexture.Valid() && (mTiled != tile)))
   {
     mPath = path;
     mTiled = tile;
-    OnPathChanged();
-    resize();
+    mNewPathRequired = true;
+    mResizeRequired = true;
   }
-}
-
-void ImageComponent::setImage(const char* image, size_t length, bool tile)
-{
-  mPath = Path::Empty;
-  mTiled = tile;
-  mTexture.reset();
-  mTexture = TextureResource::get(Path::Empty, tile);
-  mTexture->initFromMemory(image, length);
-  resize();
-}
-
-void ImageComponent::setImage(const std::shared_ptr<TextureResource>& texture)
-{
-  mPath = Path::Empty;
-  mTiled = false;
-  mTexture = texture;
-  resize();
 }
 
 void ImageComponent::setResize(float width, float height)
@@ -135,7 +113,7 @@ void ImageComponent::setResize(float width, float height)
   if (width != mTargetSize.x() || height != mTargetSize.y())
   {
     mTargetSize.Set(width, height);
-    resize();
+    mResizeRequired = true;
   }
 }
 
@@ -194,16 +172,34 @@ void ImageComponent::Render(const Transform4x4f& parentTrans)
   Transform4x4f trans = parentTrans * getTransform();
   Renderer::SetMatrix(trans);
 
-  if (mTexture && mOpacity > 0)
+  // Lazy path initialisation
+  if (mNewPathRequired)
   {
-    if (mTexture->isInitialized())
+    if (mPath.IsEmpty() || !ResourceManager::fileExists(mPath)) mTexture.Clear();
+    else
     {
-      // actually draw the image
-      // The bind() function returns false if the texture is not currently loaded. A blank
-      // texture is bound in this case but we want to handle a fade so it doesn't just 'jump' in
-      // when it finally loads
-      fadeIn(mTexture->bind());
+      mTexture = TextureManager::Instance().Create(mPath, (int)mTargetSize.x(), (int)mTargetSize.y() , mForceLoad ? TextureHolder::Properties::ImmediateLoad : TextureHolder::Properties::None);
+      if (mForceLoad) TextureManager::Instance().RequestTextureLoading(mTexture, true);
+    }
+    mNewPathRequired = false;
+  }
+  // Lazy resising
+  if (mResizeRequired && mTexture.IsReady())
+  {
+    resize();
+    mPosition.round();
+    mResizeRequired = false;
+  }
 
+  if (mTexture.Valid() && mOpacity > 0)
+  {
+    // actually draw the image
+    // The bind() function returns false if the texture is not currently loaded. A blank
+    // texture is bound in this case but we want to handle a fade so it doesn't just 'jump' in
+    // when it finally loads
+    fadeIn(mTexture.MakeReady());
+    if (mTexture.IsReady())
+    {
       // Combine alphas
       float alpha = (float)mOpacity / 255.f;
       if (mFading) alpha *= (float)mFadeOpacity / 255.f;
@@ -213,18 +209,15 @@ void ImageComponent::Render(const Transform4x4f& parentTrans)
       Colors::ColorRGBA bottomLeftColor = (mBottomLeftColor & 0xFFFFFF00) | (int)((float)(mBottomLeftColor & 0xFF) * alpha);
       Colors::ColorRGBA bottomRightColor = (mBottomRightColor & 0xFFFFFF00) | (int)((float)(mBottomRightColor & 0xFF) * alpha);
 
-      if (mKeepRatio)
-        mKeepRatio = true;
-
-      Renderer::DrawTexture(*mTexture, 0, 0, (int)mSize.x(), (int)mSize.y(),
-                            mKeepRatio, mFlipX, mFlipY,
-                            topLeftColor, topRightColor, bottomRightColor, bottomLeftColor,
-                            mTopAlpha, mBottomAlpha);
+      mTexture.Render(0, 0, (int)mSize.x(), (int)mSize.y(),
+                      mKeepRatio, mTiled, mFlipX, mFlipY,
+                      topLeftColor, topRightColor, bottomRightColor, bottomLeftColor,
+                      mTopAlpha, mBottomAlpha);
     }
     else
     {
       { LOG(LogError) << "[ImageComponent] Image texture is not initialized!"; }
-      mTexture.reset();
+      mTexture.Clear();
     }
   }
 
@@ -250,7 +243,7 @@ void ImageComponent::fadeIn(bool textureLoaded)
       // The texture is loaded and we need to fade it in. The fade is based on the frame rate
       // and is 1/4 second if running at 60 frames per second although the actual value is not
       // that important
-      int opacity = mFadeOpacity + 255 / 15;
+      int opacity = mFadeOpacity + (255 / 15);
       // See if we've finished fading
       if (opacity >= 255)
       {
@@ -316,6 +309,11 @@ void ImageComponent::setKeepRatio(bool keepRatio)
   if (mKeepRatio != keepRatio)
   {
     mKeepRatio = keepRatio;
-    resize();
+    mResizeRequired = true;
   }
+}
+
+void ImageComponent::Update(int deltaTime)
+{
+  (void)deltaTime;
 }
