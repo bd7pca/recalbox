@@ -75,7 +75,7 @@ void SystemView::AssignSystemLogo(const SystemData& system, const ThemeData& the
     logo->setKeepRatio(true);
     logo->DoApplyThemeElement(theme, "system", "logo", ThemePropertyCategory::Path | ThemePropertyCategory::Color);
     entry.data.logo = std::shared_ptr<ImageComponent>(logo);
-    if (!logo->hasImage() || isDefault)
+    if (isDefault)
     {
       TextComponent* text = new TextComponent(mWindow, system.Name(), &FontManager::Instance().FromDefault(FONT_SIZE_MEDIUM, false),
                                               mCarousel.fontcolor ^ 0x80808000, ::Alignment::Center);
