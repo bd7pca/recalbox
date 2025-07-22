@@ -1,0 +1,39 @@
+From 3b2c60025f794cf51cab2e1c0644a5bbc7b102db Mon Sep 17 00:00:00 2001
+From: Yves Rigaud <yrigaud@internetbrands.com>
+Date: Mon, 15 Sep 2025 20:49:09 +0200
+Subject: [PATCH] bios paths
+
+---
+ libretro/main.cpp     | 2 +-
+ pcsx2/Pcsx2Config.cpp | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/libretro/main.cpp b/libretro/main.cpp
+index 22a6b8fd3..17e07e46a 100644
+--- a/libretro/main.cpp
++++ b/libretro/main.cpp
+@@ -1782,7 +1782,7 @@ void retro_init(void)
+ 		environ_cb(RETRO_ENVIRONMENT_GET_SYSTEM_DIRECTORY, &system_base);
+ 
+ 		FileSystem::FindResultsArray results;
+-		if (FileSystem::FindFiles(Path::Combine(system_base, "/pcsx2/bios").c_str(), "*", FILESYSTEM_FIND_FILES, &results))
++		if (FileSystem::FindFiles(Path::Combine(system_base, "/ps2").c_str(), "*", FILESYSTEM_FIND_FILES, &results))
+ 		{
+ 			u32 version, region;
+ 			static constexpr u32 MIN_BIOS_SIZE = 4 * _1mb;
+diff --git a/pcsx2/Pcsx2Config.cpp b/pcsx2/Pcsx2Config.cpp
+index 80f3dfc90..97d4dc629 100644
+--- a/pcsx2/Pcsx2Config.cpp
++++ b/pcsx2/Pcsx2Config.cpp
+@@ -1030,7 +1030,7 @@ void Pcsx2Config::CopyRuntimeConfig(Pcsx2Config& cfg)
+ 
+ void EmuFolders::SetDefaults(SettingsInterface& si)
+ {
+-	si.SetStringValue("Folders", "Bios", "bios");
++	si.SetStringValue("Folders", "Bios", "/recalbox/share/bios/ps2");
+ 	si.SetStringValue("Folders", "MemoryCards", "memcards");
+ 	si.SetStringValue("Folders", "Cheats", "cheats");
+ 	si.SetStringValue("Folders", "CheatsWS", "cheats_ws");
+-- 
+2.51.0
+
