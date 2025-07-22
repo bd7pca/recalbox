@@ -57,6 +57,7 @@ class LibretroRetroarch:
         'neogeocd',
         'ngpc',
         'pcfx',
+        'ps2',
         'psp',
         'psx',
         'sega32x',

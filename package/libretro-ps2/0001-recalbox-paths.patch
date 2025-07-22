@@ -1,0 +1,61 @@
+From 8902dac58b0df46ea9cfb5bee7b5bddd13a05446 Mon Sep 17 00:00:00 2001
+From: Pit64 <yrigaud@icloud.com>
+Date: Mon, 15 Sep 2025 20:49:09 +0200
+Subject: [PATCH] recalbox paths
+
+---
+ libretro/main.cpp     | 4 ++--
+ pcsx2/Pcsx2Config.cpp | 8 ++++----
+ 2 files changed, 6 insertions(+), 6 deletions(-)
+
+diff --git a/libretro/main.cpp b/libretro/main.cpp
+index 22a6b8fd3..bc585b745 100644
+--- a/libretro/main.cpp
++++ b/libretro/main.cpp
+@@ -1782,7 +1782,7 @@ void retro_init(void)
+ 		environ_cb(RETRO_ENVIRONMENT_GET_SYSTEM_DIRECTORY, &system_base);
+ 
+ 		FileSystem::FindResultsArray results;
+-		if (FileSystem::FindFiles(Path::Combine(system_base, "/pcsx2/bios").c_str(), "*", FILESYSTEM_FIND_FILES, &results))
++		if (FileSystem::FindFiles(Path::Combine(system_base, "/ps2").c_str(), "*", FILESYSTEM_FIND_FILES, &results))
+ 		{
+ 			u32 version, region;
+ 			static constexpr u32 MIN_BIOS_SIZE = 4 * _1mb;
+@@ -1886,7 +1886,7 @@ bool retro_load_game(const struct retro_game_info* game)
+ 
+ 	environ_cb(RETRO_ENVIRONMENT_GET_SYSTEM_DIRECTORY, &system_base);
+ 
+-	EmuFolders::AppRoot   = Path::Combine(system_base, "pcsx2");
++	EmuFolders::AppRoot   = Path::Combine(system_base, "ps2");
+ 	EmuFolders::Resources = Path::Combine(EmuFolders::AppRoot, "resources");
+ 	EmuFolders::DataRoot  = EmuFolders::AppRoot;
+ 
+diff --git a/pcsx2/Pcsx2Config.cpp b/pcsx2/Pcsx2Config.cpp
+index 80f3dfc90..19e7d3e5c 100644
+--- a/pcsx2/Pcsx2Config.cpp
++++ b/pcsx2/Pcsx2Config.cpp
+@@ -1030,8 +1030,8 @@ void Pcsx2Config::CopyRuntimeConfig(Pcsx2Config& cfg)
+ 
+ void EmuFolders::SetDefaults(SettingsInterface& si)
+ {
+-	si.SetStringValue("Folders", "Bios", "bios");
+-	si.SetStringValue("Folders", "MemoryCards", "memcards");
++	si.SetStringValue("Folders", "Bios", "/recalbox/share/bios/ps2");
++	si.SetStringValue("Folders", "MemoryCards", "/recalbox/share/saves/ps2");
+ 	si.SetStringValue("Folders", "Cheats", "cheats");
+ 	si.SetStringValue("Folders", "CheatsWS", "cheats_ws");
+ 	si.SetStringValue("Folders", "CheatsNI", "cheats_ni");
+@@ -1049,8 +1049,8 @@ static std::string LoadPathFromSettings(SettingsInterface& si, const std::string
+ 
+ void EmuFolders::LoadConfig(SettingsInterface& si)
+ {
+-	Bios        = LoadPathFromSettings(si, DataRoot, "Bios", "bios");
+-	MemoryCards = LoadPathFromSettings(si, DataRoot, "MemoryCards", "memcards");
++	Bios        = LoadPathFromSettings(si, DataRoot, "Bios", "/recalbox/share/bios/ps2");
++	MemoryCards = LoadPathFromSettings(si, DataRoot, "MemoryCards", "/recalbox/share/saves/ps2");
+ 	Cheats      = LoadPathFromSettings(si, DataRoot, "Cheats", "cheats");
+ 	CheatsWS    = LoadPathFromSettings(si, DataRoot, "CheatsWS", "cheats_ws");
+ 	CheatsNI    = LoadPathFromSettings(si, DataRoot, "CheatsNI", "cheats_ni");
+-- 
+2.51.0
+
