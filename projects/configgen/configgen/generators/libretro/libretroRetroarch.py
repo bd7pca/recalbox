@@ -61,6 +61,7 @@ class LibretroRetroarch:
         'neogeocd',
         'ngpc',
         'pcfx',
+        'ps2',
         'psp',
         'psx',
         'saturn',
