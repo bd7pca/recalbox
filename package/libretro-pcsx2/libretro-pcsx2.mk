@@ -4,9 +4,9 @@
 #
 ################################################################################
 
-# Version: 2021-11-02
+# Commit of 2021/11/02
 LIBRETRO_PCSX2_VERSION = 408e3b253847b25536ad77e4ab0c3aff6b8b896f
-LIBRETRO_PCSX2_SITE = https://github.com/libretro/pcsx2.git
+LIBRETRO_PCSX2_SITE = https://gitlab.com/recalbox/packages/libretro/libretro-pcsx2.git
 LIBRETRO_PCSX2_SITE_METHOD = git
 LIBRETRO_PCSX2_GIT_SUBMODULES = YES
 LIBRETRO_PCSX2_LICENSE = GPLv2
