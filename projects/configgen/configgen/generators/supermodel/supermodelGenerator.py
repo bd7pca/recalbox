@@ -297,6 +297,5 @@ class SupermodelGenerator(Generator):
 
         return Command(videomode=system.VideoMode, array=commandArray, env={
             "MESA_GLSL_VERSION_OVERRIDE": "450",
-            "MESA_GL_VERSION_OVERRIDE": "4.5",
-            "MESA_LOADER_DRIVER_OVERRIDE": None
+            "MESA_GL_VERSION_OVERRIDE": "4.5"
         })
