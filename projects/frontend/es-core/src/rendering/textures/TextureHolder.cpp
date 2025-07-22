@@ -39,6 +39,7 @@ TextureHolder::~TextureHolder()
 {
   TextureManager::Instance().TextureHolderDestroyed(this);
   Unload();
+  delete &mImage;
 }
 
 bool TextureHolder::UpdateFromRawData(const unsigned char* data, int width, int height)

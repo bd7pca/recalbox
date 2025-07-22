@@ -18,11 +18,11 @@ class TextureManager : public StaticLifeCycleControler<TextureManager>
     //! Thread pool
     ThreadPool<Texture, RenderingError> mPool;
 
-    //! Path to Texture
-    HashMap<std::string, Texture> mTexturesCache;
-
     //! ALL Textures
     HashSet<TextureHolder*> mTextures;
+
+    //! Path to Texture
+    HashMap<std::string, Texture> mTexturesCache;
 
     //! Storage protection
     Mutex mMutexStorage;
