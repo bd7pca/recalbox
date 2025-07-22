@@ -62,6 +62,7 @@ as release notes for end user on a Recalbox upgrade.
 - Add Kodi PLEX plugin
 - Remove Linapple
 - Add Holani core (Atari Lynx)
+- Add libretro-ps2
 
 ### Improvements
 - New original system logos in the Frontend !
