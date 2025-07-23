@@ -23,7 +23,7 @@ bool WizardLite::OnComponentRequired(int page, int componentIndex, Rectangle& wh
     {
       if (componentIndex == 0)
       {
-        component = std::make_shared<PictureComponent>(mWindow, true, Path(":/recalbox_x_kubii.svg"));
+        component = std::make_shared<PictureComponent>(mWindow, Path(":/recalbox_x_kubii.svg"), ImgProps::KeepRatio);
         where = Rectangle(0, 0, 2, 10);
         return true;
       }
@@ -45,7 +45,7 @@ bool WizardLite::OnComponentRequired(int page, int componentIndex, Rectangle& wh
     {
       if (componentIndex == 0)
       {
-        component = std::make_shared<PictureComponent>(mWindow, true, Path(":/pad_info_fr.svg"));
+        component = std::make_shared<PictureComponent>(mWindow, Path(":/pad_info_fr.svg"), ImgProps::KeepRatio);
         where = Rectangle(0, 5, 10, 5);
         return true;
       }
@@ -67,7 +67,7 @@ bool WizardLite::OnComponentRequired(int page, int componentIndex, Rectangle& wh
     {
       if (componentIndex == 0)
       {
-        component = std::make_shared<PictureComponent>(mWindow, true, Path(":/win_network_share.png"));
+        component = std::make_shared<PictureComponent>(mWindow, Path(":/win_network_share.png"), ImgProps::KeepRatio);
         where = Rectangle(0, 5, 10, 5);
         return true;
       }
@@ -88,7 +88,7 @@ bool WizardLite::OnComponentRequired(int page, int componentIndex, Rectangle& wh
     {
       if (componentIndex == 0)
       {
-        component = std::make_shared<PictureComponent>(mWindow, true, Path(":/recalbox_qrcode.svg"));
+        component = std::make_shared<PictureComponent>(mWindow, Path(":/recalbox_qrcode.svg"), ImgProps::KeepRatio);
         where = Rectangle(0, 0, 3, 10);
         return true;
       }

@@ -6,7 +6,7 @@
 #include <utils/locale/LocaleHelper.h>
 #include <rendering/textures/TextureManager.h>
 
-ImageComponent::ImageComponent(WindowManager& window, bool keepRatio, const Path& imagePath, bool forceLoad, bool /*dynamic*/)
+ImageComponent::ImageComponent(WindowManager& window, const Path& imagePath, ImgProps props)
   : ThemableComponent(window)
   , mTargetSize(0, 0)
   , mPath(imagePath)
@@ -17,15 +17,14 @@ ImageComponent::ImageComponent(WindowManager& window, bool keepRatio, const Path
   , mTopRightColor(0xFFFFFFFF)
   , mBottomLeftColor(0xFFFFFFFF)
   , mBottomRightColor(0xFFFFFFFF)
-  , mOriginColor(0)
+  , mOriginColor(0xFFFFFFFF)
+  , mProps(props)
   , mFadeOpacity(0.0f)
   , mTopAlpha(0.0f)
   , mBottomAlpha(0.0f)
   , mColorNotSet(true)
   , mFading(false)
-  , mForceLoad(forceLoad)
   , mVisible(true)
-  , mKeepRatio(keepRatio)
   , mResizeRequired(false)
   , mNewPathRequired(false)
 {
@@ -45,9 +44,13 @@ void ImageComponent::resize()
   }
   else
   {
-    if (mKeepRatio)
+    if (hasFlag(mProps, ImgProps::KeepRatio))
     {
       mSize = textureSize;
+
+      // Adjust auto-size values
+      if (mTargetSize.x() == 0) { mTargetSize.x() = (mTargetSize.y() * textureSize.x()) / textureSize.y(); }
+      if (mTargetSize.y() == 0) { mTargetSize.y() = (mTargetSize.x() * textureSize.y()) / textureSize.x(); }
 
       Vector2f resizeScale((mTargetSize.x() / mSize.x()), (mTargetSize.y() / mSize.y()));
 
@@ -178,8 +181,12 @@ void ImageComponent::Render(const Transform4x4f& parentTrans)
     if (mPath.IsEmpty() || !ResourceManager::fileExists(mPath)) mTexture.Clear();
     else
     {
-      mTexture = TextureManager::Instance().Create(mPath, (int)mTargetSize.x(), (int)mTargetSize.y() , mForceLoad ? TextureHolder::Properties::ImmediateLoad : TextureHolder::Properties::None);
-      if (mForceLoad) TextureManager::Instance().RequestTextureLoading(mTexture, true);
+      TextureHolder::Properties textureProperties = TextureHolder::Properties::None;
+      if (hasFlag(mProps, ImgProps::ImmediateLoad)) textureProperties |= TextureHolder::Properties::ImmediateLoad;
+      if (hasFlag(mProps, ImgProps::NoCache)) textureProperties |= TextureHolder::Properties::NoCache;
+      if (hasFlag(mProps, ImgProps::NoFiltering)) textureProperties |= TextureHolder::Properties::NoFiltering;
+      mTexture = TextureManager::Instance().Create(mPath, (int)mTargetSize.x(), (int)mTargetSize.y() , textureProperties);
+      if (hasFlag(mProps, ImgProps::ImmediateLoad)) TextureManager::Instance().RequestTextureLoading(mTexture, true);
     }
     mNewPathRequired = false;
   }
@@ -210,7 +217,7 @@ void ImageComponent::Render(const Transform4x4f& parentTrans)
       Colors::ColorRGBA bottomRightColor = (mBottomRightColor & 0xFFFFFF00) | (int)((float)(mBottomRightColor & 0xFF) * alpha);
 
       mTexture.Render(0, 0, (int)mSize.x(), (int)mSize.y(),
-                      mKeepRatio, mTiled, mFlipX, mFlipY,
+                      hasFlag(mProps, ImgProps::KeepRatio), mTiled, mFlipX, mFlipY,
                       topLeftColor, topRightColor, bottomRightColor, bottomLeftColor,
                       mTopAlpha, mBottomAlpha);
     }
@@ -226,7 +233,7 @@ void ImageComponent::Render(const Transform4x4f& parentTrans)
 
 void ImageComponent::fadeIn(bool textureLoaded)
 {
-  if (!mForceLoad)
+  if (!hasFlag(mProps, ImgProps::ImmediateLoad))
   {
     if (!textureLoaded)
     {
@@ -306,9 +313,11 @@ bool ImageComponent::CollectHelpItems(Help& help)
 
 void ImageComponent::setKeepRatio(bool keepRatio)
 {
-  if (mKeepRatio != keepRatio)
+  bool hasKeepRatio = hasFlag(mProps, ImgProps::KeepRatio);
+  if (hasKeepRatio != keepRatio)
   {
-    mKeepRatio = keepRatio;
+    mProps &= ~ImgProps::KeepRatio;
+    if (keepRatio) mProps |= ImgProps::KeepRatio;
     mResizeRequired = true;
   }
 }
