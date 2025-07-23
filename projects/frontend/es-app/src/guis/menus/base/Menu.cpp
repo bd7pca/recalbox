@@ -319,12 +319,14 @@ float Menu::OverlayGetLeftOffset(ItemBase* const& data, int labelWidth)
   return (float)w + data->OverlayLeftOffset(labelWidth + (mTextMargin * 2)) + (float)mTextMargin;
 }
 
-void Menu::OverlayApply(const Transform4x4f& parentTrans, int leftOverrideWidth, int rightOverrideWidth, int labelWidth, const Rectangle& area, ItemBase* const& data, unsigned int& color)
+void Menu::OverlayApply(const Transform4x4f& parentTrans, int leftOverrideWidth, int rightOverrideWidth, int labelWidth, const Rectangle& area, ItemBase* const& data, int index, unsigned int& color)
 {
   (void)parentTrans;
   (void)leftOverrideWidth;
   (void)rightOverrideWidth;
   (void)color;
+  (void)index;
+
   bool selected = data == mList->getSelected();
   Colors::ColorRGBA iconColor = selected ? mTheme.Text().selectedColor : mTheme.Text().color;
   iconColor = data->IsSelectable() ? iconColor : MenuColors::Alpha25Percent(iconColor);

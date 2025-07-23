@@ -19,7 +19,7 @@ template<typename T> class ITextListComponentOverlay
      * @param data Linked data
      * @param color draw color
      */
-    virtual void OverlayApply(const Transform4x4f& parentTrans, int leftWidth, int rightWidth, int labelWidth, const Rectangle& area, const T& data, unsigned int& color) = 0;
+    virtual void OverlayApply(const Transform4x4f& parentTrans, int leftWidth, int rightWidth, int labelWidth, const Rectangle& area, const T& data, int index, unsigned int& color) = 0;
 
     /*!
      * @brief Get the left offset (margin to the text) if any
