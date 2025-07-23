@@ -2,6 +2,7 @@
 
 #include <components/base/ThemableComponent.h>
 #include <resources/TextureResource.h>
+#include "rendering/textures/Texture.h"
 
 // Display an image in a way so that edges don't get too distorted no matter the final size. Useful for UI elements like backgrounds, buttons, etc.
 // This is accomplished by splitting an image into 9 pieces:
@@ -69,5 +70,5 @@ private:
 	float mH;
 	unsigned int mEdgeColor;
 	unsigned int mCenterColor;
-	std::shared_ptr<TextureResource> mTexture;
+	Texture mTexture;
 };
