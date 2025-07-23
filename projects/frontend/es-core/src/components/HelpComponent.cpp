@@ -4,6 +4,7 @@
 #include "Renderer.h"
 #include "views/ViewController.h"
 #include <rendering/fonts/FontManager.h>
+#include <rendering/textures/TextureManager.h>
 
 #define ICON_TEXT_SPACING (Renderer::Instance().Is480pOrLower() ? 2.0f : Math::max(Renderer::Instance().DisplayWidthAsFloat() * 0.004f, 2.0f)) // space between [icon] and [text] (px)
 #define ENTRY_SPACING Math::max(Renderer::Instance().DisplayWidthAsFloat() * 0.008f, 2.0f) // space between [text] and next [icon] (px)
@@ -90,23 +91,23 @@ void HelpComponent::Refresh(const Help& newHelpItems, bool force)
       int iconWidth = 0;
       if (int hk = (int)HelpType::HotkeyCombo; i >= hk)
       {
-        if (!mIcons[hk])
+        if (!mIcons[hk].Valid())
         {
           // Load Hotkey
           Path path = mImagesPath[hk].Exists() ? mImagesPath[hk] : IconPathMap().get_or_return_default(Help::TypeFromIndex(hk));
-          mIcons[hk] = TextureResource::get(path, false, true, true);
-          mIcons[hk]->rasterizeAt(0, height);
+          mIcons[hk] = TextureManager::Instance().Create(path, 0, height, TextureHolder::Properties::ImmediateLoad);
+          TextureManager::Instance().RequestTextureLoading(mIcons[hk], true);
         }
-        iconWidth += Math::roundi(mIcons[hk]->realWidth() * ((float)height / mIcons[hk]->realWidth()));
+        iconWidth += mIcons[hk].Width();
       }
-      if (!mIcons[i])
+      if (!mIcons[i].Valid())
       {
         // Load button
         Path path = mImagesPath[i].Exists() ? mImagesPath[i] : IconPathMap().get_or_return_default(Help::TypeFromIndex(i));
-        mIcons[i] = TextureResource::get(path, false, true, true);
-        mIcons[i]->rasterizeAt(0, height);
+        mIcons[i] = TextureManager::Instance().Create(path, 0, height, TextureHolder::Properties::ImmediateLoad);
+        TextureManager::Instance().RequestTextureLoading(mIcons[i], true);
       }
-      iconWidth += Math::roundi(mIcons[i]->realWidth() * ((float)height / mIcons[i]->realWidth()));
+      iconWidth += mIcons[i].Width();
 
       // Compute width
       mTotalWidth += iconWidth;
@@ -142,18 +143,18 @@ void HelpComponent::Render(const Transform4x4f& parentTrans)
       if (mHelp.IsSet(Help::TypeFromIndex(i)))
       {
         // If the type is equal or higher than HotkCombo, the hotkey icon is required
-        if (int hk = (int)HelpType::HotkeyCombo; i >= hk && mIcons[hk])
+        if (int hk = (int)HelpType::HotkeyCombo; i >= hk && mIcons[hk].Valid())
         {
-          std::shared_ptr<TextureResource>& texture = mIcons[(int)HelpType::HotkeyCombo];
-          int width = Math::roundi(texture->realWidth() * ((float)height / texture->realWidth()));
-          Renderer::DrawTexture(*texture, offset, 0, width, mHeight, true, mIconColor);
+          Texture texture = mIcons[(int)HelpType::HotkeyCombo];
+          int width = texture.Width();
+          texture.Render(offset, 0, width, mHeight, true, false, mIconColor);
           offset += width;
         }
-        if (mIcons[i])
+        if (mIcons[i].Valid())
         {
-          std::shared_ptr<TextureResource>& texture = mIcons[i];
-          int width = Math::roundi(texture->realWidth() * ((float)height / texture->realWidth()));
-          Renderer::DrawTexture(*texture, offset, 0, width, height, true, mIconColor);
+          Texture texture = mIcons[i];
+          int width = texture.Width();
+          texture.Render(offset, 0, width, height, true, false, mIconColor);
           offset += width;
         }
         offset += (int)ICON_TEXT_SPACING;
@@ -304,7 +305,7 @@ void HelpComponent::ViewChanged(ViewType currentView, bool hasWindowOver)
 
 void HelpComponent::PurgeCache()
 {
-  for(std::shared_ptr<TextureResource>& icon : mIcons)
-    icon = nullptr;
+  for(Texture& icon : mIcons)
+    icon.Clear();
 }
 
