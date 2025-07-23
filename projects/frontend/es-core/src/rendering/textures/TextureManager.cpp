@@ -6,15 +6,12 @@
 #include "recalbox/RecalboxSystem.h"
 #include "../../../../data/Resources.h"
 #include "TextureManager.h"
-#include "utils/Log.h"
 #include "utils/Sizes.h"
 #include <sys/sysinfo.h>
-//#include <proc/readproc.h>
 
 TextureManager::TextureManager()
   : StaticLifeCycleControler<TextureManager>("TextureManager")
   , mPool(this, "Texture", true)
-  , mTextures()
   , mTexturesCache(128)
 {
   // Run the thread pool for texture loading
@@ -33,7 +30,6 @@ RenderingError TextureManager::RequestTextureLoading(Texture& texture, bool noDe
     return ThreadPoolRunJob(texture);
 
   // Delayed load
-  //ThreadPoolRunJob(texture); //TODO: restore delayed job
   mPool.PushFeed(texture);
   return RenderingError::NoError;
 }
@@ -147,9 +143,8 @@ Texture TextureManager::Create(const Path& path, int targetWidth, int targetHeig
   if (!noCache)
   { // Protect storage
     Mutex::AutoLock lock(mMutexStorage);
-    const auto& it = mTexturesCache.find(path.ToString());
-    if (it != mTexturesCache.end())
-      return it->second;
+    Texture* texture = mTexturesCache.try_get(path.ToString());
+    if (texture != nullptr) return *texture;
   }
 
   // Create texture

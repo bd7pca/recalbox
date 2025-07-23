@@ -7,6 +7,7 @@
 #include <rendering/opengl/Rectangle.h>
 #include <rendering/opengl/Colors.h>
 #include "rendering/opengl/Vertex.h"
+#include <rendering/textures/Texture.h>
 
 class NinePatchImage
 {
@@ -15,14 +16,14 @@ class NinePatchImage
      * @brief Constructor
      * @param image Image resource
      */
-    NinePatchImage(const std::shared_ptr<TextureResource>& image)
+    explicit NinePatchImage(Texture image)
       : mImage(image)
       , mLastTarget(0, 0)
     {}
 
-    int ChunkWidth() const { return mImage->realWidth() / 3; }
+    [[nodiscard]] int ChunkWidth() const { return mImage.Width() / 3; }
 
-    int ChunkHeight() const { return mImage->realHeight() / 3; }
+    [[nodiscard]] int ChunkHeight() const { return mImage.Height() / 3; }
 
     /*!
      * @brief Draw the nine patch image
@@ -33,7 +34,7 @@ class NinePatchImage
 
   private:
     //! Image
-    std::shared_ptr<TextureResource> mImage;
+    Texture mImage;
     //! Vertexes
     Vertex mVertices[Vertex::sVertexPerRectangle * 9];
     //! Last rectangle
