@@ -6,6 +6,7 @@
 #include "resources/TextureResource.h"
 #include "rendering/opengl/Vertex.h"
 #include "rendering/opengl/Colors.h"
+#include <rendering/textures/TextureManager.h>
 
 class RatingImage
 {
@@ -15,8 +16,8 @@ class RatingImage
      * @param image Image resource
      */
     explicit RatingImage(int height)
-      : mFilledStar(TextureResource::get(Path(":/star_filled.svg"), true, true, true))
-      , mUnfilledStar(TextureResource::get(Path(":/star_unfilled.svg"), true, true, true))
+      : mFilledStar(TextureManager::Instance().Create(Path(":/star_filled.svg"), TextureHolder::Properties::ImmediateLoad))
+      , mUnfilledStar(TextureManager::Instance().Create(Path(":/star_unfilled.svg"), TextureHolder::Properties::ImmediateLoad))
       , mLastX(-1)
       , mLastY(-1)
       , mLastValue(-1)
@@ -36,8 +37,10 @@ class RatingImage
       {
         mStarHeight = height;
         mStarLineWidth = height * sStarCount;
-        mFilledStar->rasterizeAt(height, height);
-        mUnfilledStar->rasterizeAt(height, height);
+        mFilledStar.SetTargetSize(height, height);
+        mUnfilledStar.SetTargetSize(height, height);
+        TextureManager::Instance().RequestTextureLoading(mFilledStar, true);
+        TextureManager::Instance().RequestTextureLoading(mUnfilledStar, true);
         PrepareDrawingTo(0, 0, 0);
       }
     }
@@ -54,9 +57,9 @@ class RatingImage
     //! Start line count
     static constexpr int sStarCount = 5;
     //! Filled star
-    std::shared_ptr<TextureResource> mFilledStar;
+    Texture mFilledStar;
     //! Unfiles star
-    std::shared_ptr<TextureResource> mUnfilledStar;
+    Texture mUnfilledStar;
     //! Vertexes
     Vertex mVertices[Vertex::sVertexPerRectangle * 2];
     //! Last x coordinate
