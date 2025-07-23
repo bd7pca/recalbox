@@ -124,7 +124,7 @@ class ItemSlider : public ItemBase
     static constexpr int sSustainedTime = 20; // 20 ms
 
     //! On resource
-    std::shared_ptr<TextureResource> mKnob;
+    Texture mKnob;
     //! Suffix
     String mSuffix;
     //! Interface
@@ -271,7 +271,7 @@ class ItemSlider : public ItemBase
       int barSize = mSliderWidth;
       Renderer::DrawRectangle(barStart, (int)area.YCenter() - 1, barSize, 2, color);
       int offset = (int)(((mValue - mMinimum) / (mMaximum - mMinimum)) * (float)barSize);
-      Renderer::DrawTexture(*mKnob, barStart + offset - (mKnobWidth / 2), (int)area.YCenter() - mKnobHeight / 2, mKnobWidth, mKnobHeight, true, color);
+      mKnob.Render(barStart + offset - (mKnobWidth / 2), (int)area.YCenter() - mKnobHeight / 2, mKnobWidth, mKnobHeight, true, color);
       mTheme.Text().font->DrawText(String(mValue, 0).Append(mSuffix), Rectangle(Math::round(area.Right() - (mDataProvider.Margin() + mTextSize)), area.Top(), mDataProvider.Margin() + mTextSize, area.Height()), color, Alignment::Center);
     }
 
@@ -312,7 +312,7 @@ class ItemSlider : public ItemBase
       // Lnob
       mKnobHeight = (int)(mDataProvider.FontHeight() * 0.7f);
       mKnob = mDataProvider.Cache().GetElement(MenuThemeData::IconElement::Type::Knob, 0, mKnobHeight);
-      mKnobWidth = (int)((mKnob->realWidth() * (float)mKnobHeight) / mKnob->realHeight());
+      mKnobWidth = (int)((mKnob.Width() * (float)mKnobHeight) / mKnob.Height());
       mSliderWidth = (int)Math::max(mDataProvider.ItemWidth() / 5, mDataProvider.Margin() * 2 + (float)mKnobWidth * 2) + (int)mDataProvider.Margin() + mTextSize;
     }
 };
