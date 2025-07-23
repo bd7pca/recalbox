@@ -11,7 +11,7 @@ from simplify import Simplifier
 
 class Updater:
 
-    mameVersion = "mame0277"
+    mameVersion = "mame0278"
     sMameDir = "/tmp"
     sMameZip = os.path.join(sMameDir, "mame.zip")
     sMameUrl = "https://progettosnaps.net/dats/MAME/packs/MAME_Dats_{}.7z"
@@ -27,12 +27,13 @@ class Updater:
 
     class SystemDescriptor:
 
-        def __init__(self, name: str, package: str, systems: list[str], urlTemplate: str, relativePath: list[str]):
+        def __init__(self, name: str, package: str, systems: list[str], urlTemplate: str, relativePath: list[str], mameXmlPathOverride: str):
             self.__name: str = name
             self.__package: str = package
             self.__systems: list[str] = systems
             self.__urlTemplate: str = urlTemplate
             self.__relativePath: list[str] = relativePath
+            self.__mameXMLPath: str = mameXmlPathOverride
 
         @property
         def Name(self) -> str: return self.__name
@@ -49,21 +50,24 @@ class Updater:
         @property
         def RelativePath(self) -> list[str]: return self.__relativePath
 
+        @property
+        def MameXMLPathOverride(self) -> list[str]: return self.__mameXMLPath
+
     Descriptors: dict[str, SystemDescriptor] = {
-        "advancemame": SystemDescriptor("advancemame", "advancemame"           , ["advancemame"]                             , "https://www.progettosnaps.net/dats/MAME/packs/MAME_Dats_106.7z"      , ["MAME 0.106u13.dat"]),
-        "mame2000"   : SystemDescriptor("mame2000"   , "libretro-mame2000"     , ["mame2000"]                                , "https://github.com/libretro/mame2000-libretro/archive/{}.tar.gz"     , ["metadata/MAME 0.37b5 XML.dat"]),
-        "mame2003"   : SystemDescriptor("mame2003"   , "libretro-mame2003"     , ["mame2003"]                                , "https://github.com/libretro/mame2003-libretro/archive/{}.tar.gz"     , ["metadata/mame2003.xml"]),
-        "mame2003+"  : SystemDescriptor("mame2003+"  , "libretro-mame2003-plus", ["mame2003-plus"]                           , "https://github.com/libretro/mame2003-plus-libretro/archive/{}.tar.gz", ["metadata/mame2003-plus.xml"]),
-        "mame2010"   : SystemDescriptor("mame2010"   , "libretro-mame2010"     , ["mame2010"]                                , "https://github.com/libretro/mame2010-libretro/archive/{}.tar.gz"     , ["metadata/mame2010.xml"]),
-        "mame2015"   : SystemDescriptor("mame2015"   , "libretro-mame2015"     , ["mame2015"]                                , "https://github.com/libretro/mame2015-libretro/archive/{}.tar.gz"     , ["metadata/mame2015-xml.zip"]),
-        "{}".format(mameVersion)   : SystemDescriptor("{}".format(mameVersion)       , "libretro-{}".format(mameVersion)     , ["{}".format(mameVersion)]                                , "https://www.progettosnaps.net/dats/MAME/packs/MAME_Dats_{}.7z"       , ["MAME 0.{} (arcade).dat", "MAME 0.{} (Arcade).dat"]),
-        "mame0258"   : SystemDescriptor("mame0258"       , "libretro-mame0258"     , ["mame0258"]                                , "https://www.progettosnaps.net/dats/MAME/packs/MAME_Dats_258.7z"       , ["MAME 0.258 (arcade).dat", "MAME 0.258 (Arcade).dat"]),
-        "pifba"      : SystemDescriptor("pifba"      , "pifba"                 , ["pifba"]                                   , "packages:pifba"                                                      , ["fba_rb.dat"]),
-        "fbneo"      : SystemDescriptor("fbneo"      , "libretro-fbneo"        , ["fbneo"]                                   , "https://github.com/libretro/FBNeo/archive/{}.tar.gz"                 , ["dats/FinalBurn Neo (ClrMame Pro XML, Arcade only).dat"]),
-        "dice"       : SystemDescriptor("dice"       , "libretro-dice"         , ["dice"]                                    , "https://github.com/mittonk/dice-libretro/archive/{}.tar.gz"          , ["dice_xml.dat"]),
-        "supermodel" : SystemDescriptor("supermodel" , "supermodel"            , ["supermodel"]                              , "", []),
-        "flycast"    : SystemDescriptor("flycast"    , "libretro-flycast"      , ["naomi", "naomigd", "atomiswave"], "", []),
-        "flycast-next" : SystemDescriptor("flycast-next"    , "libretro-flycast-next"      , ["naomi", "naomigd", "atomiswave", "naomi2"], "", []),
+        "advancemame": SystemDescriptor("advancemame", "advancemame"           , ["advancemame"]                             , "https://www.progettosnaps.net/dats/MAME/packs/MAME_Dats_106.7z"      , ["MAME 0.106u13.dat"], None),
+        "mame2000"   : SystemDescriptor("mame2000"   , "libretro-mame2000"     , ["mame2000"]                                , "https://github.com/libretro/mame2000-libretro/archive/{}.tar.gz"     , ["metadata/MAME 0.37b5 XML.dat"], None),
+        "mame2003"   : SystemDescriptor("mame2003"   , "libretro-mame2003"     , ["mame2003"]                                , "https://github.com/libretro/mame2003-libretro/archive/{}.tar.gz"     , ["metadata/mame2003.xml"], None),
+        "mame2003+"  : SystemDescriptor("mame2003+"  , "libretro-mame2003-plus", ["mame2003-plus"]                           , "https://github.com/libretro/mame2003-plus-libretro/archive/{}.tar.gz", ["metadata/mame2003-plus.xml"], None),
+        "mame2010"   : SystemDescriptor("mame2010"   , "libretro-mame2010"     , ["mame2010"]                                , "https://github.com/libretro/mame2010-libretro/archive/{}.tar.gz"     , ["metadata/mame2010.xml"], None),
+        "mame2015"   : SystemDescriptor("mame2015"   , "libretro-mame2015"     , ["mame2015"]                                , "https://github.com/libretro/mame2015-libretro/archive/{}.tar.gz"     , ["metadata/mame2015-xml.zip"], None),
+        "{}".format(mameVersion)   : SystemDescriptor("{}".format(mameVersion)       , "libretro-{}".format(mameVersion)     , ["{}".format(mameVersion)]                                , "https://www.progettosnaps.net/dats/MAME/packs/MAME_Dats_{}.7z"       , ["MAME 0.{} (arcade).dat", "MAME 0.{} (Arcade).dat"], "mame_717_0.278.xml"),
+        "mame0258"   : SystemDescriptor("mame0258"       , "libretro-mame0258"     , ["mame0258"]                                , "https://www.progettosnaps.net/dats/MAME/packs/MAME_Dats_258.7z"       , ["MAME 0.258 (arcade).dat", "MAME 0.258 (Arcade).dat"], None),
+        "pifba"      : SystemDescriptor("pifba"      , "pifba"                 , ["pifba"]                                   , "packages:pifba"                                                      , ["fba_rb.dat"], None),
+        "fbneo"      : SystemDescriptor("fbneo"      , "libretro-fbneo"        , ["fbneo"]                                   , "https://github.com/libretro/FBNeo/archive/{}.tar.gz"                 , ["dats/FinalBurn Neo (ClrMame Pro XML, Arcade only).dat"], None),
+        "dice"       : SystemDescriptor("dice"       , "libretro-dice"         , ["dice"]                                    , "https://github.com/mittonk/dice-libretro/archive/{}.tar.gz"          , ["dice_xml.dat"], None),
+        "supermodel" : SystemDescriptor("supermodel" , "supermodel"            , ["supermodel"]                              , "", [], None),
+        "flycast"    : SystemDescriptor("flycast"    , "libretro-flycast"      , ["naomi", "naomigd", "atomiswave"], "", [], None),
+        "flycast-next" : SystemDescriptor("flycast-next"    , "libretro-flycast-next"      , ["naomi", "naomigd", "atomiswave", "naomi2"], "", [], None),
     }
 
     def execute(self):
@@ -90,7 +94,7 @@ class Updater:
         print("Cannot extract version from package {}".format(folder))
         sys.exit(0)
 
-    def downloadMameDat(self) -> (str, str):
+    def downloadMameDat(self, descriptor: SystemDescriptor) -> (str, str):
         pureMameVersion: str = self.extractVersion(os.path.join(self.__package, "arcade-dats"))
         mameVersion = '0.'+pureMameVersion
         mameDat = self.sMameDatTemplate.format(mameVersion)
@@ -111,6 +115,9 @@ class Updater:
             print("  Uncrunching {}".format(self.sMameZip))
             if os.system("7z e -y -o/tmp {} >/dev/null".format(self.sMameZip)) != 0:
                 os.system("7zz e -y -o/tmp {} >/dev/null".format(self.sMameZip))
+            if not os.path.exists(mameXml):
+                if descriptor.MameXMLPathOverride != None:
+                    os.system("mv /tmp/{} {}".format(descriptor.MameXMLPathOverride, mameXml))
             if not os.path.exists(mameXml) or not os.path.exists(mameDat):
                 print("Cannot extract {} and/or {}".format(mameDat, mameXml))
                 sys.exit(0)
@@ -221,7 +228,7 @@ class Updater:
             version: str = self.extractVersion(folder)
             print("  Found version: {}".format(version))
             # Get generic mame dat
-            mameDat, mameXml = self.downloadMameDat()
+            mameDat, mameXml = self.downloadMameDat(descriptor)
             # Generate dat when required
             self.generateOrDownloadDat(descriptor, version, mameDat)
             # generate flat dat
