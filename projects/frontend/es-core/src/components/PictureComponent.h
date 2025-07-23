@@ -8,22 +8,21 @@
 #include <memory>
 #include "resources/TextureResource.h"
 #include "rendering/textures/Texture.h"
+#include "ImgProps.h"
 #include <components/base/ThemableComponent.h>
 
 class PictureComponent : public ThemableComponent
 {
   public:
-    PictureComponent(WindowManager&window, bool keepRatio, const Path& imagePath, bool forceLoad);
-    PictureComponent(WindowManager&window, bool forceLoad)
-      : PictureComponent(window, false, Path::Empty, forceLoad)
+    PictureComponent(WindowManager&window, const Path& imagePath, ImgProps props);
+
+    PictureComponent(WindowManager&window, ImgProps props)
+      : PictureComponent(window, Path::Empty, props)
     {
     }
-    explicit PictureComponent(WindowManager& window, bool keepRatio, const Path& imagePath)
-      : PictureComponent(window, keepRatio, imagePath, false)
-    {
-    }
+
     explicit PictureComponent(WindowManager& window)
-      : PictureComponent(window, false, Path::Empty, false)
+      : PictureComponent(window, Path::Empty, ImgProps::None)
     {
     }
 
@@ -45,10 +44,19 @@ class PictureComponent : public ThemableComponent
 
     void setOpacity(unsigned char opacity) override;
 
-    // Resize the image to be as large as possible but fit within a box of this size.
-    // Can be set before or after an image is loaded.
-    // Never breaks the aspect ratio. setMaxSize() and setResize() are mutually exclusive.
-    void setKeepRatio(bool keepRatio) { mKeepRatio = keepRatio; }
+    /*!
+     * @brief Set keep ratrio
+     * @param keepRatio True to keep image ratio, falser to stretch
+     */
+    void setKeepRatio(bool keepRatio)
+    {
+      bool hasKeepRatio = hasFlag(mProps, ImgProps::KeepRatio);
+      if (hasKeepRatio != keepRatio)
+      {
+        mProps &= ~ImgProps::KeepRatio;
+        if (keepRatio) mProps |= ImgProps::KeepRatio;
+      }
+    }
 
     void setColor(unsigned int color) override;
 
@@ -84,10 +92,9 @@ class PictureComponent : public ThemableComponent
     Texture mTexture;
     unsigned int mColorShift;
     unsigned char mFadeOpacity;
+    ImgProps mProps;
     bool mFading;
-    bool mForceLoad;
     bool mVisible;
-    bool mKeepRatio;
     bool mTiled;
 
     bool fadeIn(bool textureLoaded);

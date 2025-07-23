@@ -9,7 +9,7 @@
 
 SplashView::SplashView(WindowManager& window)
   : Gui(window)
-  , mLogo(window, true, true)
+  , mLogo(window, ImgProps::KeepRatio | ImgProps::ImmediateLoad)
   , mLoading(window, _("LOADING..."), &FontManager::Instance().FromDefault(FONT_SIZE_MEDIUM, false), 0)
   , mSystemCount(0)
   , mSystemLoaded(0)
