@@ -82,7 +82,7 @@ class HelpComponent : public ThemableComponent
   	int mScrollingOffset;
 
     //! Images for every single help type
-    std::shared_ptr<TextureResource> mIcons[(int)HelpType::__Count + 1];
+    Texture mIcons[(int)HelpType::__Count + 1];
     //! Text width for evbery single text
     int mTextWidth[(int)HelpType::__Count + 1];
 
