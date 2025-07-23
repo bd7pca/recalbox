@@ -124,7 +124,7 @@ void GameClipContainer::initComponents()
 
   // init visible components for default view
   const float padding = 0.01f;
-  const float verticalPadding = mSize.y() * padding;
+  //const float verticalPadding = mSize.y() * padding;
   const float horizontalPadding = mSize.x() * padding;
 
   mVideo.setOrigin(0.5, 0.5);

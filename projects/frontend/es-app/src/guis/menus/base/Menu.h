@@ -710,7 +710,7 @@ class Menu : public Gui
      * @param data Linked data
      * @param color draw color
      */
-    void OverlayApply(const Transform4x4f& parentTrans, int leftOverrideWidth, int rightOverrideWidth, int labelWidth, const Rectangle& area, ItemBase* const& data, unsigned int& color) override;
+    void OverlayApply(const Transform4x4f& parentTrans, int leftOverrideWidth, int rightOverrideWidth, int labelWidth, const Rectangle& area, ItemBase* const& data, int index, unsigned int& color) override;
 
     /*!
      * @brief Get the left offset (margin to the text) if any
