@@ -1,7 +1,6 @@
 #pragma once
 
 #include <components/base/ThemableComponent.h>
-#include <resources/TextureResource.h>
 #include "IRatingComponent.h"
 #include <rendering/textures/Texture.h>
 
@@ -16,7 +15,7 @@ class RatingComponent : public ThemableComponent
     explicit RatingComponent(WindowManager&window, float value);
     explicit RatingComponent(WindowManager&window, unsigned int color, float value);
 
-    String getValue() const override { return String(mValue, 2); }
+    [[nodiscard]] String getValue() const override { return String(mValue, 2); }
     void setValue(const String& value) override; // Should be a normalized float (in the range [0..1]) - if it's not, it will be clamped.
     void setValue(float value); // Should be a normalized float (in the range [0..1]) - if it's not, it will be clamped.
 
@@ -25,8 +24,8 @@ class RatingComponent : public ThemableComponent
 
     void setColor(unsigned int color) override { mColor=color; }
 
-    inline void setOriginColor(unsigned int color){mOriginColor = color;};
-    inline unsigned int getOriginColor() override{return mOriginColor;};
+    void setOriginColor(unsigned int color){mOriginColor = color;};
+    unsigned int getOriginColor() override{return mOriginColor;};
 
     void onSizeChanged() override;
 

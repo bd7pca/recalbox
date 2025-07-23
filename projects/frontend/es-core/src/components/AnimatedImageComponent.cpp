@@ -3,6 +3,7 @@
 #include <memory>
 #include "utils/Log.h"
 #include "themes/ThemeManager.h"
+#include <rendering/textures/TextureManager.h>
 
 AnimatedImageComponent::AnimatedImageComponent(WindowManager&window)
   : Component(window),
@@ -21,7 +22,7 @@ void AnimatedImageComponent::load(const AnimationDef* def)
 
 	for (size_t i = 0; i < def->frameCount; i++)
 	{
-		if(def->frames[i].path != nullptr && !ResourceManager::fileExists(Path(def->frames[i].path)))
+		if(def->frames[i].path != nullptr && !TextureManager::Exists(Path(def->frames[i].path)))
 		{
       { LOG(LogError) << "[Animation] Missing animation frame " << (int)i << " (\"" << def->frames[i].path << "\")"; }
 			continue;

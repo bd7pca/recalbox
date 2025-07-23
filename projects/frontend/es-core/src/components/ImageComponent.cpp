@@ -178,7 +178,7 @@ void ImageComponent::Render(const Transform4x4f& parentTrans)
   // Lazy path initialisation
   if (mNewPathRequired)
   {
-    if (mPath.IsEmpty() || !ResourceManager::fileExists(mPath)) mTexture.Clear();
+    if (mPath.IsEmpty() || !TextureManager::Exists(mPath)) mTexture.Clear();
     else
     {
       TextureHolder::Properties textureProperties = TextureHolder::Properties::None;

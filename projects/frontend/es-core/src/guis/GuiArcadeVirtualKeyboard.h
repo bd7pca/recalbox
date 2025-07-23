@@ -1,7 +1,6 @@
 #pragma once
 
 #include <guis/Gui.h>
-#include <resources/TextureResource.h>
 #include <utils/datetime/DateTime.h>
 #include <guis/IVirtualKeyboardInterface.h>
 #include <Renderer.h>

@@ -9,6 +9,7 @@
 #include "themes/IGlobalVariableResolver.h"
 #include <utils/os/system/Thread.h>
 #include <utils/os/system/Signal.h>
+#include <utils/sync/SyncMessageSender.h>
 
 class SystemManager;
 class SystemData;

@@ -4,7 +4,7 @@
 #pragma once
 
 #include "utils/os/system/Thread.h"
-#include "WindowManager.h"
+#include "hardware/messaging/HardwareMessageSender.h"
 
 class PiPowerAndTempThread : public Thread
 {

@@ -11,6 +11,7 @@
 #include <systems/SystemData.h>
 #include "EmulationStation.h"
 #include "systems/SystemManager.h"
+#include <hardware/Board.h>
 
 ThemeManager::ThemeManager(IGlobalVariableResolver& globalResolver)
   : StaticLifeCycleControler<ThemeManager>("theme-manager")

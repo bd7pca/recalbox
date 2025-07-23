@@ -3,7 +3,6 @@
 //
 #pragma once
 
-#include "resources/TextureResource.h"
 #include <rendering/opengl/Rectangle.h>
 #include <rendering/opengl/Colors.h>
 #include "rendering/opengl/Vertex.h"

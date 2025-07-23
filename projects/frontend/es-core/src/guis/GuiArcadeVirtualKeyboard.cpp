@@ -8,6 +8,7 @@
 #include "GuiArcadeVirtualKeyboard.h"
 #include <rendering/fonts/FontManager.h>
 #include <rendering/textures/TextureManager.h>
+#include <input/InputCompactEvent.h>
 
 const wchar_t* const GuiArcadeVirtualKeyboard::sWheels[sWheelCount] =
 {

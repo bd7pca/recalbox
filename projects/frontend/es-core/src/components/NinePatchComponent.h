@@ -1,7 +1,6 @@
 #pragma once
 
 #include <components/base/ThemableComponent.h>
-#include <resources/TextureResource.h>
 #include "rendering/textures/Texture.h"
 
 // Display an image in a way so that edges don't get too distorted no matter the final size. Useful for UI elements like backgrounds, buttons, etc.

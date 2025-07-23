@@ -5,6 +5,7 @@
 #include "MenuModalFactoryReset.h"
 #include <recalbox/RecalboxSystem.h>
 #include <recalbox/BootConf.h>
+#include <hardware/Board.h>
 
 bool MenuModalFactoryReset::TaskExecute(const bool& parameter)
 {
