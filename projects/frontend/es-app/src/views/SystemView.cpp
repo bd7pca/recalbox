@@ -70,9 +70,8 @@ void SystemView::AssignSystemLogo(const SystemData& system, const ThemeData& the
 
   if (fileExists && !(isDefault && internalLogoExists))
   {
-    ImageComponent* logo = new ImageComponent(mWindow, false, false);
+    ImageComponent* logo = new ImageComponent(mWindow, ImgProps::KeepRatio);
     logo->setResize(mCarousel.logoSize * mCarousel.logoScale);
-    logo->setKeepRatio(true);
     logo->DoApplyThemeElement(theme, "system", "logo", ThemePropertyCategory::Path | ThemePropertyCategory::Color);
     entry.data.logo = std::shared_ptr<ImageComponent>(logo);
     if (isDefault)
@@ -86,9 +85,8 @@ void SystemView::AssignSystemLogo(const SystemData& system, const ThemeData& the
   }
   else if (internalLogoExists)
   {
-    ImageComponent* logo = new ImageComponent(mWindow, false, false);
+    ImageComponent* logo = new ImageComponent(mWindow, ImgProps::KeepRatio);
     logo->setResize(mCarousel.logoSize * mCarousel.logoScale);
-    logo->setKeepRatio(true);
     logo->setImage(internalLogoPath, false);
     logo->DoApplyThemeElement(theme, "system", "logo", ThemePropertyCategory::Color);
     entry.data.logo = std::shared_ptr<ImageComponent>(logo);
@@ -110,9 +108,8 @@ void SystemView::AssignSystemLogo(const SystemData& system, const ThemeData& the
     }
     else
     {
-      ImageComponent* logo = new ImageComponent(mWindow, false, false);
+      ImageComponent* logo = new ImageComponent(mWindow, ImgProps::KeepRatio);
       logo->setResize(mCarousel.logoSize * mCarousel.logoScale);
-      logo->setKeepRatio(true);
       logo->setColor(0xFF);
       logo->setImage(Genres::GetResourcePath(genre), false);
       entry.data.logo = std::shared_ptr<ImageComponent>(logo);

@@ -5,34 +5,20 @@
 #include "resources/TextureResource.h"
 #include "rendering/opengl/Colors.h"
 #include "rendering/textures/Texture.h"
+#include "ImgProps.h"
 
 class ImageComponent : public ThemableComponent
 {
   public:
-    ImageComponent(WindowManager& window, bool keepRatio, const Path& imagePath, bool forceLoad, bool dynamic);
+    ImageComponent(WindowManager& window, const Path& imagePath, ImgProps props);
 
-    ImageComponent(WindowManager& window, bool forceLoad, bool dynamic)
-      : ImageComponent(window, false, Path::Empty, forceLoad, dynamic)
-    {
-    }
-
-    ImageComponent(WindowManager& window, bool keepRatio, const Path& imagePath, bool forceLoad)
-      : ImageComponent(window, keepRatio, imagePath, forceLoad, true)
-    {
-    }
-
-    ImageComponent(WindowManager& window, bool forceLoad)
-      : ImageComponent(window, false, Path::Empty, forceLoad, true)
-    {
-    }
-
-    ImageComponent(WindowManager& window, bool keepRatio, const Path& imagePath)
-      : ImageComponent(window, keepRatio, imagePath, false, true)
+    ImageComponent(WindowManager& window, ImgProps props)
+      : ImageComponent(window, Path::Empty, props)
     {
     }
 
     explicit ImageComponent(WindowManager& window)
-      : ImageComponent(window, false, Path::Empty, false, true)
+      : ImageComponent(window, Path::Empty, ImgProps::None)
     {
     }
 
@@ -260,6 +246,9 @@ class ImageComponent : public ThemableComponent
     Colors::ColorRGBA mBottomRightColor;
     Colors::ColorRGBA mOriginColor;
 
+    //! Proparties
+    ImgProps mProps;
+
     Texture mTexture;
     unsigned char mFadeOpacity;
 
@@ -268,9 +257,7 @@ class ImageComponent : public ThemableComponent
 
     bool mColorNotSet;
     bool mFading;
-    bool mForceLoad;
     bool mVisible;
-    bool mKeepRatio;
     //! Pending size computation
     bool mResizeRequired;
     //! Pending path

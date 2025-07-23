@@ -16,7 +16,7 @@
 
 CrtCalibrationView::CrtCalibrationView(WindowManager& window)
   : Gui(window)
-  , mPattern(window, false, true)
+  , mPattern(window, ImgProps::None)
   , mGrid(window, Vector2i(1, 3))
   , mEvent(*this)
   , mSequence(nullptr)
