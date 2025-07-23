@@ -16,6 +16,7 @@
 #include <guis/menus/base/IMenuInterface.h>
 #include <utils/cplusplus/IsPod.h>
 #include <rendering/fonts/Font.h>
+#include <rendering/textures/TextureManager.h>
 
 //! Callback interface from the GUI to this item
 template<typename T>class ISelectorGUIInterface
@@ -387,8 +388,8 @@ template<typename T> class ItemSelectorBase : public ItemBase
       int xText = xRightArrow - mMargin - mItemMaxWidth;
       int xLeftArrow = xText - mMargin - mArrowWidth;
       int yArrows = area.YCenter() - mArrowHeight / 2;
-      Renderer::DrawTexture(*mArrow, xRightArrow, yArrows, mArrowWidth, mArrowHeight, true, color);
-      Renderer::DrawTexture(*mArrow, xLeftArrow, yArrows, mArrowWidth, mArrowHeight, true, false, true, color);
+      mArrow.Render(xRightArrow, yArrows, mArrowWidth, mArrowHeight, true, color);
+      mArrow.Render(xLeftArrow, yArrows, mArrowWidth, mArrowHeight, true, false, true, false, color);
       Rectangle subArea(xText - 2, 2, mItemMaxWidth + 4, (int)area.Height() - 4);
       mButton.Render(subArea, mDataProvider.Is240p() ? MenuColors::Alpha50Percent(color) : color);
       subArea.Contract(0, -2);
@@ -452,9 +453,9 @@ template<typename T> class ItemSelectorBase : public ItemBase
         std::shared_ptr<TextListComponent<SelectorEntry<T>*>> mItemList;
 
         //! Unselected checkbox resource
-        std::shared_ptr<TextureResource> mUnselected;
+        Texture mUnselected;
         //! Selected checkbox resource
-        std::shared_ptr<TextureResource> mSelected;
+        Texture mSelected;
 
         //! Data provider
         IMenuInterface& mDataProvider;
@@ -631,7 +632,7 @@ template<typename T> class ItemSelectorBase : public ItemBase
          * @param data Linked data
          * @param color draw color
          */
-        void OverlayApply(const Transform4x4f& parentTrans, int leftOverrideWidth, int rightOverrideWidth, int labelWidth, const Rectangle& area, SelectorEntry<T>* const& data, unsigned int& color) override
+        void OverlayApply(const Transform4x4f& parentTrans, int leftOverrideWidth, int rightOverrideWidth, int labelWidth, const Rectangle& area, SelectorEntry<T>* const& data, int index, unsigned int& color) override
         {
           (void)parentTrans;
           (void)leftOverrideWidth;
@@ -641,12 +642,14 @@ template<typename T> class ItemSelectorBase : public ItemBase
           if (mMulti)
           {
             if (data != nullptr)
-              Renderer::DrawTexture(data->mSelected ? *mSelected : *mUnselected,
-                                    mDataProvider.Margin(), (area.Height() - mCheckBoxHeight) / 2,
-                                    mCheckBoxWidth, mCheckBoxHeight, true, mItemList->getSelected() == data ? mTheme.Background().color : mTheme.Text().color);
+            {
+              Texture& selected = (data->mSelected ? mSelected : mUnselected);
+              selected.Render(mDataProvider.Margin(), (area.Height() - mCheckBoxHeight) / 2, mCheckBoxWidth, mCheckBoxHeight, true, false,
+                              mItemList->getSelected() == data ? mTheme.Background().color : mTheme.Text().color);
+            }
             else
               mButton.Render(Rectangle(area).Contract(mDataProvider.Margin() * 2, 1),
-                             mItemList->getSelected() == data ? mTheme.Background().color : mTheme.Text().color);
+                             mItemList->getCursorIndex() == index ? mTheme.Background().color : mTheme.Text().color);
           }
         }
 
@@ -665,9 +668,9 @@ template<typename T> class ItemSelectorBase : public ItemBase
             if (mCheckBoxHeight == 0)
             {
               mCheckBoxHeight = mTheme.SmallText().font->Height();
-              if (!mUnselected) mUnselected = mDataProvider.Cache().GetElement(MenuThemeData::IconElement::Type::CheckBox, 0, mCheckBoxHeight);
-              if (!mSelected) mSelected = mDataProvider.Cache().GetElement(MenuThemeData::IconElement::Type::CheckBoxFilled, 0, mCheckBoxHeight);
-              mCheckBoxWidth = (mSelected->realWidth() * mCheckBoxHeight) / mSelected->realHeight();
+              if (!mUnselected.Valid()) mUnselected = mDataProvider.Cache().GetElement(MenuThemeData::IconElement::Type::CheckBox, 0, mCheckBoxHeight);
+              if (!mSelected.Valid()) mSelected = mDataProvider.Cache().GetElement(MenuThemeData::IconElement::Type::CheckBoxFilled, 0, mCheckBoxHeight);
+              mCheckBoxWidth = (mSelected.Width() * mCheckBoxHeight) / mSelected.Height();
             }
             return mDataProvider.Margin() * 2 + mCheckBoxWidth;
           }
@@ -694,7 +697,7 @@ template<typename T> class ItemSelectorBase : public ItemBase
     WindowManager& mWindow;
 
     //! Left arrow resource
-    std::shared_ptr<TextureResource> mArrow;
+    Texture mArrow;
     //! Niepatch empty button
     NinePatchImage mButton;
 
@@ -738,7 +741,7 @@ template<typename T> class ItemSelectorBase : public ItemBase
       // Load arrow image
       mArrowHeight = mDataProvider.Is240p() ? mDataProvider.ItemHeight() - 4 : mDataProvider.FontHeight();
       mArrow = mDataProvider.Cache().GetElement(MenuThemeData::IconElement::Type::OptionArrow, 0, mArrowHeight);
-      mArrowWidth = (mArrow->realWidth() * mArrowHeight) / mArrow->realHeight();
+      mArrowWidth = (mArrow.Width() * mArrowHeight) / mArrow.Height();
 
       // Calculate items' length
       int width = 0;
@@ -894,7 +897,7 @@ template<typename T> ItemSelectorBase<T>::Selector::Selector(WindowManager& wind
   , mDataProvider(dataprovider)
   , mCallback(interface)
   , mTheme(ThemeManager::Instance().Menu())
-  , mBackground(TextureResource::get(mTheme.Background().path, false, true, true))
+  , mBackground(TextureManager::Instance().Create(mTheme.Background().path, TextureHolder::Properties::None))
   , mButton(mDataProvider.Cache().GetElement(MenuThemeData::IconElement::Type::Button, 0, 0))
   , mList(items)
   , mCheckBoxWidth(0)

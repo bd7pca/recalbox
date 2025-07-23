@@ -102,9 +102,9 @@ ArcadeDatabase* ArcadeDatabaseManager::LoadFlatDatabase([[maybe_unused]] const S
   ArcadeDatabase::ManufacturerLists finalDrivers = BuildAndRemapManufacturers(rawManufacturers, games, nextIndex);
 
   #if DEBUG
-  { printf("%s\n", (String("First most populated arcade systems for ") + emulator + "-" + core).c_str()); }
-  for(int i = 1; i < (int)finalDrivers.mLimited.size(); ++i)
-  { printf("%s\n", (String("  #") + i + " - " + finalDrivers.mLimited[i]).c_str()); }
+  //{ printf("%s\n", (String("First most populated arcade systems for ") + emulator + "-" + core).c_str()); }
+  //for(int i = 1; i < (int)finalDrivers.mLimited.size(); ++i)
+  //{ printf("%s\n", (String("  #") + i + " - " + finalDrivers.mLimited[i]).c_str()); }
   #endif
 
   return new ArcadeDatabase(std::move(finalDrivers.mRaw), std::move(finalDrivers.mLimited), std::move(games));
