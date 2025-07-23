@@ -3,6 +3,7 @@
 #include "utils/Log.h"
 #include "Renderer.h"
 #include "themes/ThemeData.h"
+#include <rendering/textures/TextureManager.h>
 
 NinePatchComponent::NinePatchComponent(WindowManager& window)
   : ThemableComponent(window)
@@ -31,9 +32,10 @@ void NinePatchComponent::updateColors()
 
 void NinePatchComponent::buildVertices()
 {
-	mTexture = TextureResource::get(mPath);
+	mTexture = TextureManager::Instance().Create(mPath, TextureHolder::Properties::ImmediateLoad);
+  TextureManager::Instance().RequestTextureLoading(mTexture, true);
 
-	if(mTexture->getSize() == Vector2i::Zero())
+	if (mTexture.Size() == Vector2i::Zero())
 	{
     { LOG(LogWarning) << "[NinePatchComponent] missing texture!"; }
 		return;
@@ -41,7 +43,7 @@ void NinePatchComponent::buildVertices()
 
 	updateColors();
 
-	const Vector2f ts = mTexture->getSize().toFloat();
+	const Vector2f ts = mTexture.Size().toFloat();
 	mW = ts.x() / 3.f;
   mH = ts.y() / 3.f;
 
@@ -127,32 +129,35 @@ void NinePatchComponent::Render(const Transform4x4f& parentTrans)
 {
 	Transform4x4f trans = (parentTrans * getTransform()).round();
 	
-	if(mTexture)
+	if (mTexture.Valid())
 	{
 		Renderer::SetMatrix(trans);
 
-		mTexture->bind();
+    if (mTexture.MakeReady())
+    {
+      glBindTexture(GL_TEXTURE_2D, mTexture.Identifier());
 
-		glEnable(GL_TEXTURE_2D);
-		glEnable(GL_BLEND);
-		glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+      glEnable(GL_TEXTURE_2D);
+      glEnable(GL_BLEND);
+      glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
-		glEnableClientState(GL_VERTEX_ARRAY);
-		glEnableClientState(GL_TEXTURE_COORD_ARRAY);
-		glEnableClientState(GL_COLOR_ARRAY);
+      glEnableClientState(GL_VERTEX_ARRAY);
+      glEnableClientState(GL_TEXTURE_COORD_ARRAY);
+      glEnableClientState(GL_COLOR_ARRAY);
 
-		glVertexPointer(2, GL_FLOAT, sizeof(Vertex), &mVertices[0].pos);
-		glTexCoordPointer(2, GL_FLOAT, sizeof(Vertex), &mVertices[0].tex);
-		glColorPointer(4, GL_UNSIGNED_BYTE, 0, mColors);
+      glVertexPointer(2, GL_FLOAT, sizeof(Vertex), &mVertices[0].pos);
+      glTexCoordPointer(2, GL_FLOAT, sizeof(Vertex), &mVertices[0].tex);
+      glColorPointer(4, GL_UNSIGNED_BYTE, 0, mColors);
 
-		glDrawArrays(GL_TRIANGLES, 0, 6 * 9);
+      glDrawArrays(GL_TRIANGLES, 0, 6 * 9);
 
-		glDisableClientState(GL_VERTEX_ARRAY);
-		glDisableClientState(GL_TEXTURE_COORD_ARRAY);
-		glDisableClientState(GL_COLOR_ARRAY);
+      glDisableClientState(GL_VERTEX_ARRAY);
+      glDisableClientState(GL_TEXTURE_COORD_ARRAY);
+      glDisableClientState(GL_COLOR_ARRAY);
 
-		glDisable(GL_TEXTURE_2D);
-		glDisable(GL_BLEND);
+      glDisable(GL_TEXTURE_2D);
+      glDisable(GL_BLEND);
+    }
 	}
 
 	renderChildren(trans);
