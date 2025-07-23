@@ -101,9 +101,9 @@ class ItemSwitch : public ItemBase
     //! Value
     bool mState;
     //! On resource
-    std::shared_ptr<TextureResource> mOn;
+    Texture mOn;
     //! On resource
-    std::shared_ptr<TextureResource> mOff;
+    Texture mOff;
     //! Resource width
     int mWidth;
     //! Resource height
@@ -154,9 +154,8 @@ class ItemSwitch : public ItemBase
       (void)labelWidth;
       (void)selected;
       LoadResources();
-      Renderer::DrawTexture(mState ? *mOn : *mOff,
-                            (int)(area.Right() - mDataProvider.Margin() - mWidth), (int)(area.Top() + (area.Height() - mHeight) / 2), mWidth, mHeight,
-                            true, color);
+      Texture& state = mState ? mOn : mOff;
+      state.Render((int)(area.Right() - mDataProvider.Margin() - mWidth), (int)(area.Top() + (area.Height() - mHeight) / 2), mWidth, mHeight, true, color);
     }
 
     /*!
@@ -194,7 +193,7 @@ class ItemSwitch : public ItemBase
       mHeight = mDataProvider.IconHeight();
       mOn  = mDataProvider.Cache().GetElement(MenuThemeData::IconElement::Type::On, 0, mHeight);
       mOff = mDataProvider.Cache().GetElement(MenuThemeData::IconElement::Type::Off, 0, mHeight);
-      mWidth = (mOn->realWidth() * mHeight) / mOn->realHeight();
+      mWidth = (mOn.Width() * mHeight) / mOn.Height();
     }
 };
 
