@@ -33,8 +33,8 @@ class ItemSubMenu : public ItemBase
   private:
     //! Interface
     ISubMenuSelected* mInterface;
-    //! On resource
-    std::shared_ptr<TextureResource> mArrow;
+    //! Arrow resource
+    Texture mArrow;
     //! Arrow width
     int mWidth;
     //! Arrow height
@@ -55,7 +55,7 @@ class ItemSubMenu : public ItemBase
       if (mHeight != 0) return;
       mHeight = mDataProvider.FontHeight();
       mArrow = mDataProvider.Cache().GetElement(MenuThemeData::IconElement::Type::Arrow, 0, mHeight);
-      mWidth = (mArrow->realWidth() * mHeight) / mArrow->realHeight();
+      mWidth = (mArrow.Width() * mHeight) / mArrow.Height();
     }
 
 
@@ -99,7 +99,7 @@ class ItemSubMenu : public ItemBase
       LoadArrow();
       int y = (int)(area.Top() + ((area.Height() - (float)mHeight) / 2.f));
       int x = (int)(area.Right() - (mDataProvider.Margin() + mWidth));
-      Renderer::DrawTexture(*mArrow, x, y, mWidth, mHeight, true, color);
+      mArrow.Render(x, y, mWidth, mHeight, true, color);
     }
 
     /*!
