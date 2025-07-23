@@ -43,8 +43,8 @@ void RatingImage::PrepareDrawingTo(float x, float y, float value)
 void RatingImage::Render(float x, float y, float value, Colors::ColorRGBA color)
 {
   PrepareDrawingTo(x, y, value);
-  if (mFilledStar->bind())
-    Renderer::DrawTexturedTriangles(0, &mVertices[0], color, 6, true);
-  if (mUnfilledStar->bind())
-    Renderer::DrawTexturedTriangles(0, &mVertices[6], color, 6, true);
+  if (mFilledStar.MakeReady())
+    Renderer::DrawTexturedTriangles(mFilledStar.Identifier(), &mVertices[0], color, 6, true);
+  if (mUnfilledStar.MakeReady())
+    Renderer::DrawTexturedTriangles(mUnfilledStar.Identifier(), &mVertices[6], color, 6, true);
 }
