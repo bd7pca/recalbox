@@ -151,8 +151,7 @@ void GuiSearch::initGridsNStuff()
   mGridLogo->setEntry(mResultSystemLogo, Vector2i(0, 0), false, true, Vector2i(2, 2));
 
   // selected result thumbnail + video
-  mResultThumbnail = std::make_shared<PictureComponent>(mWindow);
-  mResultThumbnail->setKeepRatio(true);
+  mResultThumbnail = std::make_shared<PictureComponent>(mWindow, ImgProps::KeepRatio | ImgProps::NoCache);
   mGridMeta->setEntry(mResultThumbnail, Vector2i(3, 1), false, true, Vector2i(1, 1));
   mResultVideo = std::make_shared<VideoComponent>(mWindow, nullptr);
   mGridMeta->setEntry(mResultVideo, Vector2i(3, 1), false, true, Vector2i(1, 1));

@@ -11,7 +11,7 @@
 struct TextListData
 {
   int textWidth = -1;
-	signed char colorId;
+  signed char colorId;
   signed char colorBackgroundId;
   HorizontalAlignment hzAlignement;
   bool useHzAlignment;
@@ -37,31 +37,31 @@ class TextListComponent : public IList<TextListData, T>
                         , public Themable
 {
 protected:
-	using IList<TextListData, T>::mEntries;
-	using IList<TextListData, T>::listUpdate;
-	using IList<TextListData, T>::listInput;
-	using IList<TextListData, T>::listRenderTitleOverlay;
-	using IList<TextListData, T>::getTransform;
-	using IList<TextListData, T>::mSize;
-	using IList<TextListData, T>::mCursor;
+  using IList<TextListData, T>::mEntries;
+  using IList<TextListData, T>::listUpdate;
+  using IList<TextListData, T>::listInput;
+  using IList<TextListData, T>::listRenderTitleOverlay;
+  using IList<TextListData, T>::getTransform;
+  using IList<TextListData, T>::mSize;
+  using IList<TextListData, T>::mCursor;
   using typename IList<TextListData, T>::Entry;
 
 public:
-	using IList<TextListData, T>::size;
-	using IList<TextListData, T>::isScrolling;
-	using IList<TextListData, T>::stopScrolling;
+  using IList<TextListData, T>::size;
+  using IList<TextListData, T>::isScrolling;
+  using IList<TextListData, T>::stopScrolling;
 
-	explicit TextListComponent(WindowManager& window);
+  explicit TextListComponent(WindowManager& window);
 
-	void SetOverlayInterface(ITextListComponentOverlay<T>* overlay) { mOverlay = overlay; }
+  void SetOverlayInterface(ITextListComponentOverlay<T>* overlay) { mOverlay = overlay; }
 
   [[nodiscard]] NewFont* getFont() const { return mFont; }
 
-	bool ProcessInput(const InputCompactEvent& event) override;
-	void Update(int deltaTime) override;
-	void Render(const Transform4x4f& parentTrans) override;
+  bool ProcessInput(const InputCompactEvent& event) override;
+  void Update(int deltaTime) override;
+  void Render(const Transform4x4f& parentTrans) override;
 
-	void add(const String& name, const T& obj, int colorId, bool toTheBeginning = false);
+  void add(const String& name, const T& obj, int colorId, bool toTheBeginning = false);
   void add(const String& name, const T& obj, int colorId, int colorBackgroundId, HorizontalAlignment alignment);
   void add(const String& name, const T& obj, int colorId, HorizontalAlignment alignment);
   bool changeTextAt(int index, const String& name);
@@ -74,32 +74,32 @@ public:
   [[nodiscard]] HorizontalAlignment Alignment() const { return mAlignment; }
 
   void setSelectedAt(int index, const T& object) { mEntries[index].object = object; }
-	void setAlignment(HorizontalAlignment align) { mAlignment = align; }
-	void setCursorChangedCallback(const std::function<void(CursorState)>& func) { mCursorChangedCallback = func; }
+  void setAlignment(HorizontalAlignment align) { mAlignment = align; }
+  void setCursorChangedCallback(const std::function<void(CursorState)>& func) { mCursorChangedCallback = func; }
   void SetCursorChangedCallback(ITextListComponentInterface<T>* interface) { mCursorChangedCallbackInterface = interface; }
-	void setFont(NewFont* font) { mFont = font; OnFontChanged(); }
+  void setFont(NewFont* font) { mFont = font; OnFontChanged(); }
   void SetDefaultSelectorHeight() { mSelectorHeight = Math::roundi((float)mFont->Height() * mLineSpacing); }
   virtual void OnFontChanged() {};
 
   [[nodiscard]] bool IsUppercase() const { return mUppercase; }
   void setUppercase(bool uppercase)
-	{
-		(void)uppercase;
-		mUppercase = true; // TODO: Check
-		for (auto& entry : mEntries)
-			entry.data.textWidth = -1;
-	}
+  {
+    (void)uppercase;
+    mUppercase = true; // TODO: Check
+    for (auto& entry : mEntries)
+      entry.data.textWidth = -1;
+  }
 
   void setAutoAlternate(bool state) { mAutoAlternate = state; }
   void setShiftSelectedTextColor(bool invert) { mShiftSelectedTextColor = invert; }
-	void setSelectorHeight(float selectorScale) { mSelectorHeight = (selectorScale != 0) ? selectorScale : EntryHeight(); }
-	void setSelectorOffsetY(float selectorOffsetY) { mSelectorOffsetY = selectorOffsetY; }
-	void setSelectorColor(unsigned int color) { mSelectorColor = color; updateBarColor(); }
-	void setSelectedColor(unsigned int color) { mSelectedColor = color; updateBarColor(); }
-	void setScrollSound(AudioManager::AudioHandle sound) { mScrollSound = sound; }
-	void setColorAt(unsigned int id, unsigned int color) { mColors[id] = color; }
-	void setSound(AudioManager::AudioHandle sound) { mScrollSound = sound; }
-	void setLineSpacing(float lineSpacing) { mLineSpacing = lineSpacing; }
+  void setSelectorHeight(float selectorScale) { mSelectorHeight = (selectorScale != 0) ? selectorScale : EntryHeight(); }
+  void setSelectorOffsetY(float selectorOffsetY) { mSelectorOffsetY = selectorOffsetY; }
+  void setSelectorColor(unsigned int color) { mSelectorColor = color; updateBarColor(); }
+  void setSelectedColor(unsigned int color) { mSelectedColor = color; updateBarColor(); }
+  void setScrollSound(AudioManager::AudioHandle sound) { mScrollSound = sound; }
+  void setColorAt(unsigned int id, unsigned int color) { mColors[id] = color; }
+  void setSound(AudioManager::AudioHandle sound) { mScrollSound = sound; }
+  void setLineSpacing(float lineSpacing) { mLineSpacing = lineSpacing; }
   void setHorizontalMargin(float horizontalMargin) { mHorizontalMargin = horizontalMargin; }
 
   [[nodiscard]] float EntryHeight() const
@@ -184,14 +184,14 @@ public:
   int mMarqueeOffset;
   int mMarqueeTime;
   MarqueeSteps mMarqueeStep;
-	HorizontalAlignment mAlignment;
+  HorizontalAlignment mAlignment;
 
   float mHorizontalMargin;
-	float mLineSpacing;
-	float mSelectorHeight;
-	float mSelectorOffsetY;
-	unsigned int mSelectorColor;
-	unsigned int mSelectedColor;
+  float mLineSpacing;
+  float mSelectorHeight;
+  float mSelectorOffsetY;
+  unsigned int mSelectorColor;
+  unsigned int mSelectedColor;
   unsigned int mBarColor;
   int mBarTimer;
   bool mShowBar;
@@ -241,27 +241,27 @@ TextListComponent<T>::TextListComponent(WindowManager& window)
 template <typename T>
 void TextListComponent<T>::Render(const Transform4x4f& parentTrans)
 {
-	Transform4x4f trans = parentTrans * getTransform();
+  Transform4x4f trans = parentTrans * getTransform();
   trans.round();
 
-	if(size() == 0) return;
+  if(size() == 0) return;
 
-	const float entrySize = EntryHeight(); // Math::round(mFont->Height() * mLineSpacing);
+  const float entrySize = EntryHeight(); // Math::round(mFont->Height() * mLineSpacing);
 
-	int startEntry = 0;
+  int startEntry = 0;
 
-	//number of entries that can fit on the screen simultaniously
-	int screenCount = (int)mSize.y() / (int)entrySize; //(int)(mSize.y() / entrySize + 0.5f);
-	
-	if(size() >= screenCount)
-	{
-		startEntry = mCursor - screenCount/2;
-		if(startEntry < 0) startEntry = 0;
-		if(startEntry >= size() - screenCount) startEntry = size() - screenCount;
-	}
+  //number of entries that can fit on the screen simultaniously
+  int screenCount = (int)mSize.y() / (int)entrySize; //(int)(mSize.y() / entrySize + 0.5f);
 
-	int listCutoff = startEntry + screenCount;
-	if(listCutoff >= size())	listCutoff = size() - 1;
+  if(size() >= screenCount)
+  {
+    startEntry = mCursor - screenCount/2;
+    if(startEntry < 0) startEntry = 0;
+    if(startEntry >= size() - screenCount) startEntry = size() - screenCount;
+  }
+
+  int listCutoff = startEntry + screenCount;
+  if(listCutoff >= size())	listCutoff = size() - 1;
 
   // clip to inside margins
   Vector3f dim(mSize.x(), mSize.y(), 0);
@@ -291,7 +291,7 @@ void TextListComponent<T>::Render(const Transform4x4f& parentTrans)
       Renderer::DrawRectangle(0.f, ((float) (i - startEntry) * entrySize) + mSelectorOffsetY, mSize.x(), mSelectorHeight, mColors[entry.data.colorBackgroundId]);
   }
 
-	// Draw text items
+  // Draw text items
   float y = 0;
   float leftMargin = 0.f;
   float rightMargin = 0.f;
@@ -299,11 +299,11 @@ void TextListComponent<T>::Render(const Transform4x4f& parentTrans)
   float previousRightMargin = 0.f;
   FontEffect effect;
   for (int i = startEntry; i <= listCutoff; i++)
-	{
-		typename IList<TextListData, T>::Entry& entry = mEntries[i];
+  {
+    typename IList<TextListData, T>::Entry& entry = mEntries[i];
     unsigned int color = (mCursor == i && (mSelectedColor != 0)) ? mSelectedColor : mColors[mShiftSelectedTextColor && mCursor == i ? entry.data.colorId + 1 : entry.data.colorId];
-		if (entry.data.textWidth < 0)
-			entry.data.textWidth = mFont->TextWidth(mUppercase ? entry.name.ToUpperCaseUTF8() : entry.name);
+    if (entry.data.textWidth < 0)
+      entry.data.textWidth = mFont->TextWidth(mUppercase ? entry.name.ToUpperCaseUTF8() : entry.name);
 
     leftMargin = mHorizontalMargin;
     rightMargin = mHorizontalMargin;
@@ -336,7 +336,7 @@ void TextListComponent<T>::Render(const Transform4x4f& parentTrans)
     }
 
     y += entrySize;
-	}
+  }
 
   Renderer::Instance().Unclip();
 
@@ -393,14 +393,14 @@ void TextListComponent<T>::Render(const Transform4x4f& parentTrans)
 
   listRenderTitleOverlay(trans);
 
-	Component::renderChildren(trans);
+  Component::renderChildren(trans);
 }
 
 template <typename T>
 bool TextListComponent<T>::ProcessInput(const InputCompactEvent& event)
 {
-	if(size() > 0)
-	{
+  if(size() > 0)
+  {
     if (event.AnyPrimaryDownPressed())
     {
       listInput(1);
@@ -431,9 +431,9 @@ bool TextListComponent<T>::ProcessInput(const InputCompactEvent& event)
       mShowBar = false;
       stopScrolling();
     }
-	}
+  }
 
-	return Component::ProcessInput(event);
+  return Component::ProcessInput(event);
 }
 
 template <typename T>
@@ -441,19 +441,19 @@ void TextListComponent<T>::Update(int deltaTime)
 {
   if (mBarTimer > 0) mBarTimer -= deltaTime;
 
-	listUpdate(deltaTime);
-	if(!isScrolling() && size() > 0)
-	{
-		//if we're not scrolling and this object's text goes outside our size, marquee it!
-		const int textWidth = (int)(mEntries[mCursor].data.textWidth) + 1;
+  listUpdate(deltaTime);
+  if(!isScrolling() && size() > 0)
+  {
+    //if we're not scrolling and this object's text goes outside our size, marquee it!
+    const int textWidth = (int)(mEntries[mCursor].data.textWidth) + 1;
 
-		//it's long enough to marquee
+    //it's long enough to marquee
     float fwidth = mSize.x() - 2 * mHorizontalMargin;
     if (mOverlay != nullptr) fwidth -= mOverlay->OverlayGetLeftOffset(mEntries[mCursor].object, textWidth) +
                                        mOverlay->OverlayGetRightOffset(mEntries[mCursor].object, textWidth);
     int width = (int)fwidth;
 
-		if (textWidth > width)
+    if (textWidth > width)
     {
       switch (mMarqueeStep)
       {
@@ -485,7 +485,7 @@ void TextListComponent<T>::Update(int deltaTime)
       }
       mMarqueeTime += deltaTime;
     }
-	}
+  }
 
   Component::Update(deltaTime);
 }
@@ -494,19 +494,19 @@ void TextListComponent<T>::Update(int deltaTime)
 template <typename T>
 void TextListComponent<T>::add(const String& name, const T& obj, int color, bool toTheBeginning)
 {
-	assert((unsigned int)color < COLOR_ID_COUNT);
+  assert((unsigned int)color < COLOR_ID_COUNT);
 
-	typename IList<TextListData, T>::Entry entry;
-	entry.name = name;
-	entry.object = obj;
-	entry.data.colorId = color;
+  typename IList<TextListData, T>::Entry entry;
+  entry.name = name;
+  entry.object = obj;
+  entry.data.colorId = color;
   entry.data.colorBackgroundId = -1;
-	entry.data.useHzAlignment = false;
-	if (toTheBeginning) {
+  entry.data.useHzAlignment = false;
+  if (toTheBeginning) {
     ((IList< TextListData, T >*)this)->unshift(entry);
-	} else {
+  } else {
     ((IList< TextListData, T >*)this)->add(entry);
-	}
+  }
 }
 
 template <typename T>
@@ -555,8 +555,8 @@ template <typename T>
 void TextListComponent<T>::onCursorChanged(const CursorState& state)
 {
   mMarqueeStep = MarqueeSteps::LeftPause;
-	mMarqueeOffset = 0;
-	mMarqueeTime = 0;
+  mMarqueeOffset = 0;
+  mMarqueeTime = 0;
 
   if(mCursorChangedCallback) mCursorChangedCallback(state);
   if (!mEntries.empty())
@@ -566,28 +566,28 @@ void TextListComponent<T>::onCursorChanged(const CursorState& state)
 template <typename T>
 void TextListComponent<T>::OnApplyThemeElement(const ThemeElement& element, ThemePropertyCategory properties)
 {
-	if (hasFlag(properties, ThemePropertyCategory::Color))
-	{
-		if (element.HasProperty(ThemePropertyName::SelectorColor))  setSelectorColor((unsigned int)element.AsInt(ThemePropertyName::SelectorColor));
-		if (element.HasProperty(ThemePropertyName::SelectedColor))  setSelectedColor((unsigned int)element.AsInt(ThemePropertyName::SelectedColor));
-		if (element.HasProperty(ThemePropertyName::PrimaryColor))   setColorAt(0, (unsigned int)element.AsInt(ThemePropertyName::PrimaryColor));
-		if (element.HasProperty(ThemePropertyName::SecondaryColor)) setColorAt(1, (unsigned int)element.AsInt(ThemePropertyName::SecondaryColor));
-	}
+  if (hasFlag(properties, ThemePropertyCategory::Color))
+  {
+    if (element.HasProperty(ThemePropertyName::SelectorColor))  setSelectorColor((unsigned int)element.AsInt(ThemePropertyName::SelectorColor));
+    if (element.HasProperty(ThemePropertyName::SelectedColor))  setSelectedColor((unsigned int)element.AsInt(ThemePropertyName::SelectedColor));
+    if (element.HasProperty(ThemePropertyName::PrimaryColor))   setColorAt(0, (unsigned int)element.AsInt(ThemePropertyName::PrimaryColor));
+    if (element.HasProperty(ThemePropertyName::SecondaryColor)) setColorAt(1, (unsigned int)element.AsInt(ThemePropertyName::SecondaryColor));
+  }
 
-	setFont(&FontManager::Instance().FromTheme(element, properties, mFont));
-	
-	if (hasFlag(properties, ThemePropertyCategory::Sound) && element.HasProperty(ThemePropertyName::ScrollSound))
+  setFont(&FontManager::Instance().FromTheme(element, properties, mFont));
+
+  if (hasFlag(properties, ThemePropertyCategory::Sound) && element.HasProperty(ThemePropertyName::ScrollSound))
   {
     Path soundPath = Path(element.AsString(ThemePropertyName::ScrollSound));
     setSound(AudioManager::Instance().LoadSound(soundPath));
   }
 
-	if (hasFlag(properties, ThemePropertyCategory::Text))
-	{
-		if(element.HasProperty(ThemePropertyName::Alignment))
+  if (hasFlag(properties, ThemePropertyCategory::Text))
+  {
+    if(element.HasProperty(ThemePropertyName::Alignment))
       setAlignment(AlignmentExtractHorizontal(element.AsAlignment(ThemePropertyName::Alignment)));
-		if(element.HasProperty(ThemePropertyName::HorizontalMargin))
-			mHorizontalMargin = element.AsFloat(ThemePropertyName::HorizontalMargin) * (this->mParent ? this->mParent->getSize().x() : Renderer::Instance().DisplayWidthAsFloat());
+    if(element.HasProperty(ThemePropertyName::HorizontalMargin))
+      mHorizontalMargin = element.AsFloat(ThemePropertyName::HorizontalMargin) * (this->mParent ? this->mParent->getSize().x() : Renderer::Instance().DisplayWidthAsFloat());
 
     if (element.HasProperty(ThemePropertyName::ForceUppercase))
       setUppercase(element.AsBool(ThemePropertyName::ForceUppercase));
@@ -601,15 +601,15 @@ void TextListComponent<T>::OnApplyThemeElement(const ThemeElement& element, Them
       setSelectorOffsetY(element.AsFloat(ThemePropertyName::SelectorOffsetY) * scale);
     }
     else setSelectorOffsetY(0.0);
-	}
+  }
 
   if (element.HasProperty(ThemePropertyName::SelectorImagePath))
-	{
-		Path path(element.AsString(ThemePropertyName::SelectorImagePath));
-		bool tile = element.HasProperty(ThemePropertyName::SelectorImageTile) && element.AsBool(ThemePropertyName::SelectorImageTile);
-		mSelectorImage.setImage(path, tile);
-		mSelectorImage.setSize(mSize.x(), mSelectorHeight);
-		mSelectorImage.setColorShift(mSelectorColor);
-	}
+  {
+    Path path(element.AsString(ThemePropertyName::SelectorImagePath));
+    bool tile = element.HasProperty(ThemePropertyName::SelectorImageTile) && element.AsBool(ThemePropertyName::SelectorImageTile);
+    mSelectorImage.setImage(path, tile);
+    mSelectorImage.setSize(mSize.x(), mSelectorHeight);
+    mSelectorImage.setColorShift(mSelectorColor);
+  }
   else mSelectorImage.setImage(Path(), false);
 }
