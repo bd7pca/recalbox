@@ -3,6 +3,7 @@
 //
 
 #include "WizardDidYouKnow.h"
+#include <input/InputCompactEvent.h>
 
 SimpleWizardBase::Move WizardDidYouKnow::OnKeyReceived(int page, const InputCompactEvent& event)
 {

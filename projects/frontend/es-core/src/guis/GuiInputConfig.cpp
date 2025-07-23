@@ -7,6 +7,7 @@
 #include <components/MenuComponent.h>
 #include <components/ButtonComponent.h>
 #include <themes/MenuThemeData.h>
+#include <hardware/Board.h>
 
 GuiInputConfig::~GuiInputConfig()
 {

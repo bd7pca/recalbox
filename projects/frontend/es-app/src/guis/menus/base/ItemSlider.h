@@ -8,6 +8,7 @@
 #include "help/Help.h"
 #include "utils/locale/LocaleHelper.h"
 #include <themes/MenuThemeDataCache.h>
+#include <input/InputCompactEvent.h>
 
 //! Submenu item
 class ItemSlider : public ItemBase

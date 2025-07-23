@@ -3,9 +3,9 @@
 #include <components/base/ThemableComponent.h>
 #include <utils/String.h>
 #include <utils/datetime/HighResolutionTimer.h>
-#include "resources/TextureResource.h"
 #include "IVideoComponentAction.h"
 #include <rendering/opengl/Vertex.h>
+#include <Renderer.h>
 
 class VideoComponent : public ThemableComponent
 {

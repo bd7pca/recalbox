@@ -6,6 +6,7 @@
 #include "PiBoard.h"
 #include "hardware/ISpecialGlobalActions.h"
 #include <utils/Files.h>
+#include <input/InputManager.h>
 
 bool PiBoard::OnRebootOrShutdown() {
   if (Path("/sys/class/leds/retroflagled/trigger").Exists())

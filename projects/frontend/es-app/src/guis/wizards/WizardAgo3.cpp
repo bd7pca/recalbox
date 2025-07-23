@@ -8,6 +8,7 @@
 #include "WizardAgo3.h"
 #include <RecalboxConf.h>
 #include <help/Help.h>
+#include <input/InputCompactEvent.h>
 
 Path WizardAgo3::OnImageRequired(int page)
 {

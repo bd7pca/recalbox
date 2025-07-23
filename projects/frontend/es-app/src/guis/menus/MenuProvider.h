@@ -23,6 +23,7 @@
 #include <Upgrade.h>
 #include <hardware/Overclocking.h>
 #include <hardware/Case.h>
+#include <hardware/Board.h>
 
 class MenuProvider : public StaticLifeCycleControler<MenuProvider>
                    // Sync/delayed message

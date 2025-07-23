@@ -143,8 +143,6 @@ bool WindowManager::ReInitialize()
     { LOG(LogError) << "[WindowManager] Renderer failed to initialize!"; }
     return false;
   }
-  // Reload resources
-  ResourceManager::getInstance()->reloadAll();
   // Update help system
   UpdateHelpSystem();
 
@@ -168,7 +166,6 @@ bool WindowManager::Initialize(unsigned int width, unsigned int height, bool ini
                  << (glExts.Contains("ARB_texture_non_power_of_two") ? "OK" : "MISSING"); }
 
   //InputManager::Instance().Initialize(this);
-  ResourceManager::getInstance()->reloadAll();
 
   //keep a reference to the default fonts, so they don't keep getting destroyed/recreated
   if (mDefaultFonts.empty())
@@ -189,7 +186,6 @@ bool WindowManager::Initialize(unsigned int width, unsigned int height, bool ini
 void WindowManager::Finalize()
 {
   //InputManager::Instance().Finalize();
-  ResourceManager::getInstance()->unloadAll();
   TextureManager::Instance().FreeAllResources();
   FontManager::Instance().ClearFontCaches();
   Renderer::Instance().Finalize();
