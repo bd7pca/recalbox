@@ -4,6 +4,7 @@
 
 #include <utils/locale/LocaleHelper.h>
 #include "EmulatorManager.h"
+#include <hardware/Board.h>
 
 EmulatorManager::OverrideCache EmulatorManager::sCache;
 

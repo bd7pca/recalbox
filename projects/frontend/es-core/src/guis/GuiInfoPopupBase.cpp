@@ -8,6 +8,7 @@
 #include <themes/MenuThemeData.h>
 #include <components/ScrollableContainer.h>
 #include <themes/ThemeManager.h>
+#include <hardware/Board.h>
 
 GuiInfoPopupBase::GuiInfoPopupBase(WindowManager& window, bool selfProcessed, int duration, PopupType icon, int gridWidth, int gridHeight, float widthRatio)
   : Gui(window)

@@ -6,6 +6,7 @@
 #include "IMenuBackgroundTask.h"
 #include "audio/IAudioNotification.h"
 #include <guis/menus/base/ItemSlider.h>
+#include <utils/sync/SyncMessageSender.h>
 
 class MenuTaskSynchronizeVolumes : public IMenuBackgroundTask
                                  , private ISyncMessageReceiver<int>

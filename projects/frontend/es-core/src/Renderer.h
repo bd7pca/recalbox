@@ -1,7 +1,6 @@
 #pragma once
 
 #include "platform_gl.h"
-#include "resources/TextureResource.h"
 #include <stack>
 #include <SDL.h>
 #include <utils/math/Vector2f.h>
@@ -16,6 +15,7 @@
 #include <utils/storage/Stack.h>
 #include <hardware/RotationType.h>
 #include <stdint.h>
+#include <mutex>
 
 // Forward declaration
 class Component;
@@ -376,7 +376,7 @@ class Renderer : public StaticLifeCycleControler<Renderer>
      * @param h Height
      * @param keepratio True to keep ratio, false to stretch
      */
-    static void DrawTexture(TextureResource& texture, int x, int y, int w, int h, bool keepratio);
+//    static void DrawTexture(TextureResource& texture, int x, int y, int w, int h, bool keepratio);
 
     /*!
      * @brief Draw a texture using full coordinates & texture width/height
@@ -384,7 +384,7 @@ class Renderer : public StaticLifeCycleControler<Renderer>
      * @param x X coordinate
      * @param y Y coordinate
      */
-    static void DrawTexture(TextureResource& texture, int x, int y) { DrawTexture(texture, x, y, (int)texture.width(), (int)texture.height(), false); }
+//    static void DrawTexture(TextureResource& texture, int x, int y) { DrawTexture(texture, x, y, (int)texture.width(), (int)texture.height(), false); }
 
     /*!
      * @brief Draw a texture using full coordinates & width/height
@@ -392,7 +392,7 @@ class Renderer : public StaticLifeCycleControler<Renderer>
      * @param x X coordinate
      * @param y Y coordinate
      */
-    static void DrawTexture(TextureResource& texture, int x, int y, int w, int h) { DrawTexture(texture, x, y, w, h, false); }
+//    static void DrawTexture(TextureResource& texture, int x, int y, int w, int h) { DrawTexture(texture, x, y, w, h, false); }
 
     /*!
      * @brief Draw a texture using full coordinates, width/height, keeping ratio yes/no and a given blending alpha
@@ -404,7 +404,7 @@ class Renderer : public StaticLifeCycleControler<Renderer>
      * @param keepratio True to keep ratio, false to stretch
      * @param color Blending alpha
      */
-    static void DrawTexture(TextureResource& texture, int x, int y, int w, int h, bool keepratio, unsigned char alpha);
+//    static void DrawTexture(TextureResource& texture, int x, int y, int w, int h, bool keepratio, unsigned char alpha);
 
     /*!
      * @brief Draw a texture using full coordinates, texture width/height and a given blending alpha
@@ -413,7 +413,7 @@ class Renderer : public StaticLifeCycleControler<Renderer>
      * @param y Y coordinate
      * @param color Blending alpha
      */
-    static void DrawTexture(TextureResource& texture, int x, int y, unsigned char alpha) { DrawTexture(texture, x, y, (int)texture.width(), (int)texture.height(), false, alpha); }
+//    static void DrawTexture(TextureResource& texture, int x, int y, unsigned char alpha) { DrawTexture(texture, x, y, (int)texture.width(), (int)texture.height(), false, alpha); }
 
     /*!
      * @brief Draw a texture using full coordinates, width/height and a given blending alpha
@@ -424,7 +424,7 @@ class Renderer : public StaticLifeCycleControler<Renderer>
      * @param h Height
      * @param color Blending alpha
      */
-    static void DrawTexture(TextureResource& texture, int x, int y, int w, int h, unsigned char alpha) { DrawTexture(texture, x, y, w, h, false, alpha); }
+//    static void DrawTexture(TextureResource& texture, int x, int y, int w, int h, unsigned char alpha) { DrawTexture(texture, x, y, w, h, false, alpha); }
 
     /*!
      * @brief Draw a texture using full coordinates, width/height, keeping ratio yes/no and a given blending color
@@ -436,7 +436,7 @@ class Renderer : public StaticLifeCycleControler<Renderer>
      * @param keepratio True to keep ratio, false to stretch
      * @param color Blending color
      */
-    static void DrawTexture(TextureResource& texture, int x, int y, int w, int h, bool keepratio, Colors::ColorARGB color);
+//    static void DrawTexture(TextureResource& texture, int x, int y, int w, int h, bool keepratio, Colors::ColorARGB color);
 
     /*!
      * @brief Draw a texture using full coordinates, width/height, keeping ratio yes/no and a given blending color
@@ -448,7 +448,7 @@ class Renderer : public StaticLifeCycleControler<Renderer>
      * @param keepratio True to keep ratio, false to stretch
      * @param color Blending color
      */
-    static void DrawTexture(TextureResource& texture, int x, int y, int w, int h, bool flipX, bool flipY, bool keepratio, Colors::ColorARGB color);
+//    static void DrawTexture(TextureResource& texture, int x, int y, int w, int h, bool flipX, bool flipY, bool keepratio, Colors::ColorARGB color);
 
     /*!
      * @brief Draw a texture using full coordinates, texture width/height and a given blending color
@@ -457,7 +457,7 @@ class Renderer : public StaticLifeCycleControler<Renderer>
      * @param y Y coordinate
      * @param color Blending color
      */
-    static void DrawTexture(TextureResource& texture, int x, int y, Colors::ColorARGB color) { DrawTexture(texture, x, y, (int)texture.width(), (int)texture.height(), false, color); }
+//    static void DrawTexture(TextureResource& texture, int x, int y, Colors::ColorARGB color) { DrawTexture(texture, x, y, (int)texture.width(), (int)texture.height(), false, color); }
 
     /*!
      * @brief Draw a texture using full coordinates, width/height and a given blending color
@@ -468,7 +468,7 @@ class Renderer : public StaticLifeCycleControler<Renderer>
      * @param h Height
      * @param color Blending color
      */
-    static void DrawTexture(TextureResource& texture, int x, int y, int w, int h, Colors::ColorARGB color)  { DrawTexture(texture, x, y, w, h, false, color); }
+//    static void DrawTexture(TextureResource& texture, int x, int y, int w, int h, Colors::ColorARGB color)  { DrawTexture(texture, x, y, w, h, false, color); }
 
     /*!
      * @brief Draw a texture using full coordinates, width/height, ratio & and blending colors
@@ -483,12 +483,12 @@ class Renderer : public StaticLifeCycleControler<Renderer>
      * @param bottomrightcolor Bottom Right color blending
      * @param bottomleftcolor Bottom Left color blending
      */
-    static void DrawTexture(TextureResource& texture, int x, int y, int w, int h, bool keepratio,
+/*    static void DrawTexture(TextureResource& texture, int x, int y, int w, int h, bool keepratio,
                             Colors::ColorARGB topleftcolor,
                             Colors::ColorARGB toprightcolor,
                             Colors::ColorARGB bottomrightcolor,
                             Colors::ColorARGB bottomleftcolor);
-
+*/
     /*!
      * @brief Draw a texture using full coordinates, width/height and blending colors
      * @param texture Texture to draw
@@ -501,12 +501,12 @@ class Renderer : public StaticLifeCycleControler<Renderer>
      * @param bottomrightcolor Bottom Right color blending
      * @param bottomleftcolor Bottom Left color blending
      */
-    static void DrawTexture(TextureResource& texture, int x, int y, int w, int h,
+/*    static void DrawTexture(TextureResource& texture, int x, int y, int w, int h,
                             Colors::ColorARGB topleftcolor,
                             Colors::ColorARGB toprightcolor,
                             Colors::ColorARGB bottomrightcolor,
                             Colors::ColorARGB bottomleftcolor) { DrawTexture(texture, x, y, w, h, false, topleftcolor, toprightcolor, bottomrightcolor, bottomleftcolor); }
-
+*/
     /*!
      * @brief Draw a texture using full coordinates, width/height, ratio,  blending colors & lower reflection
      * @param texture Texture to draw
@@ -524,7 +524,7 @@ class Renderer : public StaticLifeCycleControler<Renderer>
      * @param topAlphaReflection Top alpha reflection
      * @param bottomAlphaReflection Bottom alpha reflection
      */
-    static void DrawTexture(TextureResource& texture, int x, int y, int w, int h, bool keepratio,
+/*    static void DrawTexture(TextureResource& texture, int x, int y, int w, int h, bool keepratio,
                             bool flipOnX, bool flipOnY,
                             Colors::ColorARGB topleftcolor,
                             Colors::ColorARGB toprightcolor,
@@ -532,7 +532,7 @@ class Renderer : public StaticLifeCycleControler<Renderer>
                             Colors::ColorARGB bottomleftcolor,
                             float topAlphaReflection,
                             float bottomAlphaReflection);
-
+*/
     /*!
      * @brief Draw a texture using full coordinates, width/height,  blending colors & lower reflection
      * @param texture Texture to draw
@@ -549,7 +549,7 @@ class Renderer : public StaticLifeCycleControler<Renderer>
      * @param topAlphaReflection Top alpha reflection
      * @param bottomAlphaReflection Bottom alpha reflection
      */
-    static void DrawTexture(TextureResource& texture, int x, int y, int w, int h,
+/*    static void DrawTexture(TextureResource& texture, int x, int y, int w, int h,
                             bool flipOnX, bool flipOnY,
                             Colors::ColorARGB topleftcolor,
                             Colors::ColorARGB toprightcolor,
@@ -557,7 +557,7 @@ class Renderer : public StaticLifeCycleControler<Renderer>
                             Colors::ColorARGB bottomleftcolor,
                             float topAlphaReflection,
                             float bottomAlphaReflection) { DrawTexture(texture, x, y, w, h, false, flipOnX, flipOnY, topleftcolor, toprightcolor, bottomrightcolor, bottomleftcolor, topAlphaReflection, bottomAlphaReflection); }
-
+*/
     /*
      * High level GL with low-level parameters (for use in new textures)
      */
