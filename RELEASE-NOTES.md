@@ -78,7 +78,7 @@ as release notes for end user on a Recalbox upgrade.
 - Simplified/improved Virtual Keyboard ergonomy & search window
 - Move retroarch hotkey to F12 & qui key to Escape (use F12+Escape to quit)
 - Libretro-mame
-- Add new core : libretro-mame0277
+- Add new core : libretro-mame0278
   - Support Hiscore
   - Access to service mode for rgb jamma
 - Improve bluetooth, automatic reconnection of sound and game controllers on reboot
