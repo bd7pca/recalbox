@@ -288,11 +288,12 @@ RecalboxConf::GamelistDecoration TextGamelist::Decoration(FileData* game)
  *  List overlays
  * =================================================== */
 
-void TextGamelist::OverlayApply(const Transform4x4f& parentTrans, int leftWidth, int rightWidth, int labelWidth, const Rectangle& area, TypedFileData const& data, unsigned int& color)
+void TextGamelist::OverlayApply(const Transform4x4f& parentTrans, int leftWidth, int rightWidth, int labelWidth, const Rectangle& area, TypedFileData const& data, int index, unsigned int& color)
 {
   (void)labelWidth;
   (void)parentTrans;
   (void)color;
+  (void)index;
 
   int flagHeight = getFont()->Height();
 

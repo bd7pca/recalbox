@@ -266,7 +266,7 @@ void TextListComponent<T>::Render(const Transform4x4f& parentTrans)
   // clip to inside margins
   Vector3f dim(mSize.x(), mSize.y(), 0);
   dim = trans * dim - trans.translation();
-  Renderer::Instance().ClipAbsolute(Rectangle(trans.translation().x(), trans.translation().y(), dim.x(), dim.y()));
+  Renderer::Instance().ClipAbsolute(Rectangle(trans.translation().x(), trans.translation().y() - 1, dim.x(), dim.y()));
 
   // draw selector bar & background
   Renderer::SetMatrix(trans);
@@ -360,7 +360,7 @@ void TextListComponent<T>::Render(const Transform4x4f& parentTrans)
       drawTrans.translate(position);
       Renderer::SetMatrix(drawTrans);
 
-      mOverlay->OverlayApply(drawTrans, mLeftOverlayWidth[i - startEntry], mRightOverlayWidth[i - startEntry], entry.data.textWidth, Rectangle(0.f, 0.f, size.x(), size.y()), entry.object, color);
+      mOverlay->OverlayApply(drawTrans, mLeftOverlayWidth[i - startEntry], mRightOverlayWidth[i - startEntry], entry.data.textWidth, Rectangle(0.f, 0.f, size.x(), size.y()), entry.object, i, color);
 
       y += entrySize;
     }

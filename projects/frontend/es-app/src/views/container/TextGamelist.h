@@ -450,7 +450,7 @@ class TextGamelist : public TextListComponent<TypedFileData>
      * @param data Linked data
      * @param color draw color
      */
-    void OverlayApply(const Transform4x4f& parentTrans, int leftWidth, int rightWidth, int labelWidth, const Rectangle& area, TypedFileData const& data, unsigned int& color) final;
+    void OverlayApply(const Transform4x4f& parentTrans, int leftWidth, int rightWidth, int labelWidth, const Rectangle& area, TypedFileData const& data, int index, unsigned int& color) final;
 
     /*!
      * @brief Get the left offset (margin to the text) if any
