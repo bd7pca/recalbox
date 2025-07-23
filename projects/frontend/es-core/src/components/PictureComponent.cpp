@@ -10,15 +10,14 @@
 #include <utils/locale/LocaleHelper.h>
 #include <rendering/textures/TextureManager.h>
 
-PictureComponent::PictureComponent(WindowManager&window, bool keepRatio, const Path& imagePath, bool forceLoad)
+PictureComponent::PictureComponent(WindowManager&window, const Path& imagePath, ImgProps props)
   : ThemableComponent(window)
   , mPath(imagePath)
   , mColorShift(0xFFFFFFFF)
   , mFadeOpacity(0.0f)
+  , mProps(props)
   , mFading(false)
-  , mForceLoad(forceLoad)
   , mVisible(true)
-  , mKeepRatio(keepRatio)
   , mTiled(false)
 {
   if (!imagePath.IsEmpty()) setImage(imagePath);
@@ -31,7 +30,15 @@ void PictureComponent::setImage(const Path& path, bool tiled)
   mTiled = tiled;
 
   if (path.IsEmpty() || !TextureManager::Exists(path)) mTexture.Clear();
-  else mTexture = TextureManager::Instance().Create(path, Math::roundi(mSize.x()), Math::roundi(mSize.y()), mForceLoad ? TextureHolder::Properties::ImmediateLoad : TextureHolder::Properties::NoCache);
+  else
+  {
+    TextureHolder::Properties textureProperties = TextureHolder::Properties::None;
+    if (hasFlag(mProps, ImgProps::ImmediateLoad)) textureProperties |= TextureHolder::Properties::ImmediateLoad;
+    if (hasFlag(mProps, ImgProps::NoCache)) textureProperties |= TextureHolder::Properties::NoCache;
+    if (hasFlag(mProps, ImgProps::NoFiltering)) textureProperties |= TextureHolder::Properties::NoFiltering;
+    mTexture = TextureManager::Instance().Create(path, Math::roundi(mSize.x()), Math::roundi(mSize.y()), textureProperties);
+    if (hasFlag(mProps, ImgProps::ImmediateLoad)) TextureManager::Instance().RequestTextureLoading(mTexture, true);
+  }
 }
 
 void PictureComponent::setColor(unsigned int color)
@@ -57,14 +64,14 @@ void PictureComponent::Render(const Transform4x4f& parentTrans)
 
   if (mOpacity > 0)
     if (fadeIn(mTexture.MakeReady()))
-      mTexture.Render(0, 0, Math::roundi(mSize.x()), Math::roundi(mSize.y()), mKeepRatio, false, mColorShift);
+      mTexture.Render(0, 0, Math::roundi(mSize.x()), Math::roundi(mSize.y()), hasFlag(mProps, ImgProps::KeepRatio), false, mColorShift);
 
   Component::renderChildren(trans);
 }
 
 bool PictureComponent::fadeIn(bool textureLoaded)
 {
-  if (!mForceLoad)
+  if (!hasFlag(mProps, ImgProps::ImmediateLoad))
   {
     if (!textureLoaded)
     {
