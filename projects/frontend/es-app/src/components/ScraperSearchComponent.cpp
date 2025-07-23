@@ -57,7 +57,7 @@ ScraperSearchComponent::ScraperSearchComponent(WindowManager& window, bool lowRe
   mGrid.setEntry(mResultName, Vector2i(1, 0), false, true, Vector2i(5, 1));
 
   // Image thumbnail
-  mResultThumbnail = std::make_shared<ImageComponent>(mWindow);
+  mResultThumbnail = std::make_shared<ImageComponent>(mWindow, ImgProps::KeepRatio | ImgProps::NoCache);
   if(!lowResolution)
     mGrid.setEntry(mResultThumbnail, Vector2i(1, 1), false, false, Vector2i(1, 4));
 

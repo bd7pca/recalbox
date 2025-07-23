@@ -18,8 +18,8 @@ DetailedGameListView::DetailedGameListView(WindowManager&window, SystemManager& 
   , mElapsedTimeOnGame(0)
   , mIsScraping(false)
   , mHeaderStars(window, 0.f)
-  , mImage(window)
-  , mNoImage(window)
+  , mImage(window, ImgProps::KeepRatio | ImgProps::NoCache)
+  , mNoImage(window, ImgProps::KeepRatio)
   , mVideo(window, this)
   , mRegions { ImageComponent(window), ImageComponent(window), ImageComponent(window), ImageComponent(window) }
   , mLblRating(window)
@@ -86,7 +86,6 @@ void DetailedGameListView::Initialize()
   mImage.setOrigin(0.5f, 0.5f);
   mImage.setPosition(mSize.x() * 0.25f, mTextList.getPosition().y() + (mSize.y() * 0.2125f));
   mImage.setResize(mSize.x() * (0.50f - 2 * padding), mSize.y() * 0.4f);
-  mImage.setKeepRatio(true);
   mImage.setDefaultZIndex(30);
   mImage.setOpacity(0);
 
@@ -94,7 +93,6 @@ void DetailedGameListView::Initialize()
   mNoImage.setOrigin(mImage.getOrigin());
   mNoImage.setPosition(mImage.getPosition());
   mNoImage.setResize(mImage.getSize());
-  mNoImage.setKeepRatio(true);
   mNoImage.setDefaultZIndex(30);
   mNoImage.setOpacity(0);
 
