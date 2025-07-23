@@ -7,7 +7,7 @@
 #include <rendering/fonts/FontManager.h>
 #include <Renderer.h>
 #include "FontProperties.h"
-//#include <ui/theme/fonts/FontProperties.h>
+#include <hardware/Board.h>
 
 FontManager::FontManager()
   : StaticLifeCycleControler<FontManager>("FontManager")

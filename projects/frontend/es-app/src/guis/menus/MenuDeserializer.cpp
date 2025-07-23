@@ -76,7 +76,7 @@ void MenuDeserializer::DeserializeMenu(const String& parentId, const XmlNode& me
   CheckProperties(parentId, properties, menu);
 
   String id = Xml::AttributeAsString(menu, "id", "");
-  LOG(LogDebug) << "[MenuProvider] Deserialize menu " << id;
+  LOG(LogTrace) << "[MenuProvider] Deserialize menu " << id;
   if (id.empty()) { LOG(LogError) << "[MenuProvider] No id provided ! Menu skipped"; return; }
   MenuContainerType type = MenuConverters::MenuFromString(id);
   if (mMenuDefinitions.contains(type)) { LOG(LogFatal) << "[MenuProvider] Menu '" << id << "' redefined ! Menu skipped"; }
@@ -129,7 +129,7 @@ void MenuDeserializer::DeserializeMenuRef(const String& parentId, std::vector<It
 
   // Get & check attributes
   String ref = Xml::AttributeAsString(menuRef, "id", "");
-  LOG(LogDebug) << "[MenuProvider] Deserialize menuref " << ref;
+  LOG(LogTrace) << "[MenuProvider] Deserialize menuref " << ref;
   if (ref.empty()) { LOG(LogFatal) << "[MenuProvider] Menu reference missing or empty in parent menu " << parentId << ". Submenu skipped"; }
   MenuContainerType menu = MenuConverters::MenuFromString(ref);
   String iconName = Xml::AttributeAsString(menuRef, "icon", "");
@@ -166,7 +166,7 @@ void MenuDeserializer::DeserializeItem(const String& parentId, std::vector<ItemD
 
   // Get & check attributes
   String typeString = Xml::AttributeAsString(item, "id", "");
-  LOG(LogDebug) << "[MenuProvider] Deserialize item " << typeString;
+  LOG(LogTrace) << "[MenuProvider] Deserialize item " << typeString;
   if (typeString.empty()) { LOG(LogFatal) << "[MenuProvider] Item identifier missing or empty in parent menu " << parentId << ". Item skipped"; }
   MenuItemType type = MenuConverters::ItemFromString(typeString);
   if (type == MenuItemType::_Error_) { LOG(LogFatal) << "[MenuProvider] Unknown Item identifier " << typeString << " in parent menu " << parentId << ". Item skipped"; }
@@ -203,7 +203,7 @@ void MenuDeserializer::DeserializeSetting(const String& parentId, std::vector<It
   // Get & check attributes
   String caption = Xml::AttributeAsString(item, "caption", "<MISSING CAPTION>");
   if (caption.empty()) { LOG(LogFatal) << "[MenuProvider] Setting missing caption in parent menu " << parentId << '.'; }
-  LOG(LogDebug) << "[MenuProvider] Deserialize setting " << caption;
+  LOG(LogTrace) << "[MenuProvider] Deserialize setting " << caption;
 
   String help = Xml::AttributeAsString(item, "help", "");
   String grayedHelp = Xml::AttributeAsString(item, "grayedHelp", "");

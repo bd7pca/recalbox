@@ -3,6 +3,7 @@
 #include "../data/Resources.h"
 #include "ResolutionAdapter.h"
 #include "CrtConf.h"
+#include <hardware/Board.h>
 
 #ifdef USE_OPENGL_ES
   #define glOrtho glOrthof
@@ -747,7 +748,7 @@ void Renderer::DrawTexturedTriangles(GLuint id, const Vertex vertices[], Colors:
   glDisable(GL_BLEND);
 }
 
-void Renderer::DrawTexture(TextureResource& texture, int x, int y, int w, int h, bool keepratio)
+/*void Renderer::DrawTexture(TextureResource& texture, int x, int y, int w, int h, bool keepratio)
 {
   CHECKGLCONTEXT;
 
@@ -805,7 +806,7 @@ void Renderer::DrawTexture(TextureResource& texture, int x, int y, int w, int h,
     glDisable(GL_TEXTURE_2D);
     glDisable(GL_BLEND);
   }
-}
+}*/
 
 void Renderer::DrawTexture(GLuint id, int textureW, int textureH, int x, int y, int w, int h, bool keepratio, bool tiled)
 {
@@ -865,7 +866,7 @@ void Renderer::DrawTexture(GLuint id, int textureW, int textureH, int x, int y, 
   glDisable(GL_BLEND);
 }
 
-void Renderer::DrawTexture(TextureResource& texture, int x, int y, int w, int h, bool keepratio, unsigned char alpha)
+/*void Renderer::DrawTexture(TextureResource& texture, int x, int y, int w, int h, bool keepratio, unsigned char alpha)
 {
   CHECKGLCONTEXT;
 
@@ -927,7 +928,7 @@ void Renderer::DrawTexture(TextureResource& texture, int x, int y, int w, int h,
     glDisable(GL_TEXTURE_2D);
     glDisable(GL_BLEND);
   }
-}
+}*/
 
 void Renderer::DrawTexture(GLuint id, int textureW, int textureH, int x, int y, int w, int h, bool keepratio, bool tiled, unsigned char alpha)
 {
@@ -991,7 +992,7 @@ void Renderer::DrawTexture(GLuint id, int textureW, int textureH, int x, int y, 
   glDisable(GL_BLEND);
 }
 
-void Renderer::DrawTexture(TextureResource& texture, int x, int y, int w, int h, bool keepratio, Colors::ColorARGB color)
+/*void Renderer::DrawTexture(TextureResource& texture, int x, int y, int w, int h, bool keepratio, Colors::ColorARGB color)
 {
   CHECKGLCONTEXT;
 
@@ -1057,7 +1058,7 @@ void Renderer::DrawTexture(TextureResource& texture, int x, int y, int w, int h,
     glDisable(GL_TEXTURE_2D);
     glDisable(GL_BLEND);
   }
-}
+}*/
 
 void Renderer::DrawTexture(GLuint id, int textureW, int textureH, int x, int y, int w, int h, bool keepratio, bool tiled, Colors::ColorARGB color)
 {
@@ -1124,7 +1125,7 @@ void Renderer::DrawTexture(GLuint id, int textureW, int textureH, int x, int y, 
   glDisable(GL_BLEND);
 }
 
-void Renderer::DrawTexture(TextureResource& texture, int x, int y, int w, int h, bool flipX, bool flipY, bool keepratio, Colors::ColorARGB color)
+/*void Renderer::DrawTexture(TextureResource& texture, int x, int y, int w, int h, bool flipX, bool flipY, bool keepratio, Colors::ColorARGB color)
 {
   CHECKGLCONTEXT;
 
@@ -1196,7 +1197,7 @@ void Renderer::DrawTexture(TextureResource& texture, int x, int y, int w, int h,
     glDisable(GL_TEXTURE_2D);
     glDisable(GL_BLEND);
   }
-}
+}*/
 
 void Renderer::DrawTexture(GLuint id, int textureW, int textureH, int x, int y, int w, int h, bool flipX, bool flipY, bool keepratio, bool tiled, Colors::ColorARGB color)
 {
@@ -1269,7 +1270,7 @@ void Renderer::DrawTexture(GLuint id, int textureW, int textureH, int x, int y, 
   glDisable(GL_BLEND);
 }
 
-void Renderer::DrawTexture(TextureResource& texture, int x, int y, int w, int h, bool keepratio,
+/*void Renderer::DrawTexture(TextureResource& texture, int x, int y, int w, int h, bool keepratio,
                            Colors::ColorARGB topleftcolor, Colors::ColorARGB toprightcolor,
                            Colors::ColorARGB bottomrightcolor, Colors::ColorARGB bottomleftcolor)
 {
@@ -1342,7 +1343,7 @@ void Renderer::DrawTexture(TextureResource& texture, int x, int y, int w, int h,
     glDisable(GL_TEXTURE_2D);
     glDisable(GL_BLEND);
   }
-}
+}*/
 
 void Renderer::DrawTexture(GLuint id, int textureW, int textureH, int x, int y, int w, int h, bool keepratio, bool tiled,
                            Colors::ColorARGB topleftcolor, Colors::ColorARGB toprightcolor,
@@ -1417,7 +1418,7 @@ void Renderer::DrawTexture(GLuint id, int textureW, int textureH, int x, int y, 
   glDisable(GL_BLEND);
 }
 
-void Renderer::DrawTexture(TextureResource& texture, int x, int y, int w, int h, bool keepratio,
+/*void Renderer::DrawTexture(TextureResource& texture, int x, int y, int w, int h, bool keepratio,
                            bool flipOnX, bool flipOnY,
                            Colors::ColorARGB topleftcolor, Colors::ColorARGB toprightcolor,
                            Colors::ColorARGB bottomrightcolor, Colors::ColorARGB bottomleftcolor,
@@ -1516,7 +1517,7 @@ void Renderer::DrawTexture(TextureResource& texture, int x, int y, int w, int h,
     glDisable(GL_TEXTURE_2D);
     glDisable(GL_BLEND);
   }
-}
+}*/
 
 void Renderer::DrawTexture(GLuint id, int textureW, int textureH, int x, int y, int w, int h, bool keepratio, bool tiled,
                            bool flipOnX, bool flipOnY,

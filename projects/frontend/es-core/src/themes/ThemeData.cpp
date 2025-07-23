@@ -1,5 +1,4 @@
 #include "ThemeData.h"
-#include "resources/TextureResource.h"
 #include "pugixml/pugixml.hpp"
 #include <components/VideoComponent.h>
 #include <MainRunner.h>

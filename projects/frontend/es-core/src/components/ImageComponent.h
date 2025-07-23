@@ -2,7 +2,6 @@
 
 #include "components/base/ThemableComponent.h"
 #include <memory>
-#include "resources/TextureResource.h"
 #include "rendering/opengl/Colors.h"
 #include "rendering/textures/Texture.h"
 #include "ImgProps.h"

@@ -5,7 +5,6 @@
 
 #include <utils/storage/HashMap.h>
 #include <games/classifications/Regions.h>
-#include <resources/TextureResource.h>
 #include <themes/MenuThemeData.h>
 #include <memory>
 #include <rendering/textures/Texture.h>

@@ -3,7 +3,6 @@
 //
 #pragma once
 
-#include "resources/TextureResource.h"
 #include "rendering/opengl/Vertex.h"
 #include "rendering/opengl/Colors.h"
 #include <rendering/textures/TextureManager.h>
@@ -21,6 +20,8 @@ class RatingImage
       , mLastX(-1)
       , mLastY(-1)
       , mLastValue(-1)
+      , mStarHeight(0)
+      , mStarLineWidth(0)
     {
       ResetSize(height);
     }

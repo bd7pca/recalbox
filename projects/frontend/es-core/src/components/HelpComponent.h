@@ -6,7 +6,6 @@
 #include "help/Help.h"
 #include "IViewChanged.h"
 #include <rendering/fonts/Font.h>
-#include "resources/TextureResource.h"
 
 class ComponentGrid;
 

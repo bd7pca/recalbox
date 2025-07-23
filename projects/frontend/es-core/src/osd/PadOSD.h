@@ -5,6 +5,7 @@
 
 #include <memory>
 #include "BaseOSD.h"
+#include "IRecalboxConfChanged.h"
 #include <input/InputMapper.h>
 #include <rendering/fonts/Font.h>
 

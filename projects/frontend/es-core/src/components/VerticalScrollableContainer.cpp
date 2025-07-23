@@ -8,6 +8,7 @@
 #include "components/VerticalScrollableContainer.h"
 #include "Renderer.h"
 #include "VerticalScrollableContainer.h"
+#include <input/InputCompactEvent.h>
 
 VerticalScrollableContainer::VerticalScrollableContainer(WindowManager&window)
   : ThemableComponent(window)

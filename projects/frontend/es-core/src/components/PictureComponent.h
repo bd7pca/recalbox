@@ -6,7 +6,6 @@
 #include "components/base/Component.h"
 #include <utils/String.h>
 #include <memory>
-#include "resources/TextureResource.h"
 #include "rendering/textures/Texture.h"
 #include "ImgProps.h"
 #include <components/base/ThemableComponent.h>

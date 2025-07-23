@@ -5,6 +5,7 @@
 #include "OSDManager.h"
 #include "input/InputManager.h"
 #include "themes/MenuThemeData.h"
+#include <hardware/Board.h>
 
 OSDManager::OSDManager(WindowManager& window, const Options& options)
   : Gui(window)

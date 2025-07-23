@@ -6,6 +6,7 @@
 #include <utils/locale/LocaleHelper.h>
 #include "SplashView.h"
 #include <rendering/fonts/FontManager.h>
+#include <hardware/Board.h>
 
 SplashView::SplashView(WindowManager& window)
   : Gui(window)

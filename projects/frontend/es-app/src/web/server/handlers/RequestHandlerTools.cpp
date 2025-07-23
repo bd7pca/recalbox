@@ -14,6 +14,7 @@
 #include <LibretroRatio.h>
 #include <utils/Zip.h>
 #include <patreon/PatronInfo.h>
+#include <hardware/Board.h>
 
 using namespace Pistache;
 

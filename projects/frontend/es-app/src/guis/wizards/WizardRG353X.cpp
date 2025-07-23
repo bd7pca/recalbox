@@ -7,6 +7,7 @@
 
 #include "WizardRG353X.h"
 #include <RecalboxConf.h>
+#include <input/InputCompactEvent.h>
 
 Path WizardRG353X::OnImageRequired(int page)
 {
