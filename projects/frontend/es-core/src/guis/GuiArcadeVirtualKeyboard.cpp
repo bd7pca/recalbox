@@ -7,6 +7,7 @@
 #include <utils/locale/LocaleHelper.h>
 #include "GuiArcadeVirtualKeyboard.h"
 #include <rendering/fonts/FontManager.h>
+#include <rendering/textures/TextureManager.h>
 
 const wchar_t* const GuiArcadeVirtualKeyboard::sWheels[sWheelCount] =
 {
@@ -44,7 +45,7 @@ GuiArcadeVirtualKeyboard::GuiArcadeVirtualKeyboard(WindowManager& window, const 
   , mWheelFont(&FontManager::Instance().FromFile(Path(":/vk.ttf"), GetFontSize(sWheelFontRatio), true))
   , mTitleFont(&FontManager::Instance().FromFile(Path(":/ubuntu_condensed.ttf"), GetFontSize(sTitleFontRatio), true))
   , mTextFont(&FontManager::Instance().FromFile(Path(":/ubuntu_condensed.ttf"), GetFontSize(sTextFontRatio), true))
-  , mSelectedChar(TextureResource::get(Path(":/plaincircle30.png"), false, true, true))
+  , mSelectedChar(TextureManager::Instance().Create(Path(":/plaincircle30.png"), TextureHolder::Properties::ImmediateLoad))
 {
   ChangeWheel(0);
 
@@ -434,67 +435,15 @@ void GuiArcadeVirtualKeyboard::AdjustCursor(int cursorextend)
 
 void GuiArcadeVirtualKeyboard::RenderSelector()
 {
-  struct Vertex
-  {
-    Vector2f pos;
-    Vector2f tex;
-  } vertices[6];
+  float yray = Renderer::Instance().DisplayHeightAsFloat();
+  yray = ((yray - GetFontSize(sWheelFontRatio)) / 2.0f) - (yray / 60.0f);
+  yray = ((Renderer::Instance().DisplayHeightAsFloat() / 2.0f) - yray);
 
-  double yray = Renderer::Instance().DisplayHeightAsFloat();
-  yray = ((yray - GetFontSize(sWheelFontRatio)) / 2.0f) - (yray / 60.0);
-  yray = ((Renderer::Instance().DisplayHeightAsFloat() / 2.0) - yray);
+  int x1 = Math::roundi((Renderer::Instance().DisplayWidthAsFloat() / 2.0f) - (yray * 1.5f));
+  int y1 = Math::roundi(-yray * 0.5f);
+  int wh = Math::roundi((yray * 3.0f));
 
-  float x1 = (float)((Renderer::Instance().DisplayWidthAsFloat() / 2.0) - (yray * 1.5f));
-  float y1 = -(float)yray * 0.5f;
-  float x2 = x1 + ((float)yray * 3.0f);
-  float y2 = (float)yray * 2.5f;
-
-  vertices[0].pos.Set(x1, y1);
-  vertices[1].pos.Set(x1, y2);
-  vertices[2].pos.Set(x2, y1);
-
-  vertices[3].pos.Set(x2, y1);
-  vertices[4].pos.Set(x1, y2);
-  vertices[5].pos.Set(x2, y2);
-
-  float tx = 0.0f;
-  float ty = 0.0f;
-  float sx = 1.0;
-  float sy = 1.0;
-
-  vertices[0].tex.Set(tx, ty);
-  vertices[1].tex.Set(tx, sy);
-  vertices[2].tex.Set(sx, ty);
-
-  vertices[3].tex.Set(sx, ty);
-  vertices[4].tex.Set(tx, sy);
-  vertices[5].tex.Set(sx, sy);
-
-  GLubyte colors[6*4];
-  Renderer::BuildGLColorArray(colors, 0xFFFFFFFF, 6);
-
-  mSelectedChar->bind();
-
-  glEnable(GL_TEXTURE_2D);
-  glEnable(GL_BLEND);
-  glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-
-  glEnableClientState(GL_VERTEX_ARRAY);
-  glEnableClientState(GL_TEXTURE_COORD_ARRAY);
-  glEnableClientState(GL_COLOR_ARRAY);
-
-  glVertexPointer(2, GL_FLOAT, sizeof(Vertex), &vertices[0].pos);
-  glTexCoordPointer(2, GL_FLOAT, sizeof(Vertex), &vertices[0].tex);
-  glColorPointer(4, GL_UNSIGNED_BYTE, 0, colors);
-
-  glDrawArrays(GL_TRIANGLES, 0, 6);
-
-  glDisableClientState(GL_VERTEX_ARRAY);
-  glDisableClientState(GL_TEXTURE_COORD_ARRAY);
-  glDisableClientState(GL_COLOR_ARRAY);
-
-  glDisable(GL_TEXTURE_2D);
-  glDisable(GL_BLEND);
+  mSelectedChar.Render(x1, y1, wh, wh, true, false);
 }
 
 unsigned int GuiArcadeVirtualKeyboard::BlendColor(unsigned int from, unsigned int to, double ratio)

@@ -178,7 +178,19 @@ class Texture
      * @brief Get resource size
      * @return Size
      */
-    Vector2i Size();
+    Vector2i Size() const;
+
+    /*!
+     * @brief Get resource width
+     * @return Width in pixel
+     */
+    int Width() const;
+
+    /*!
+     * @brief Get resource height
+     * @return height in pixel
+     */
+    int Height() const;
 
     /*!
      * @brief Set target size (SVG only, FreeTexture only)

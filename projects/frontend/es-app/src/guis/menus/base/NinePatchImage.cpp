@@ -7,15 +7,11 @@
 
 void NinePatchImage::PrepareDrawingTo(const Rectangle& targetArea)
 {
-  if (mImage->getSize() == Vector2i::Zero())
-  {
-    { LOG(LogWarning) << "[NinePatchImage] missing texture!"; }
-    return;
-  }
+  if (!mImage.MakeReady()) return;
 
-  const Vector2f ts = mImage->getSize().toFloat();
-  int chunkWidth = ts.x() / 3.f;
-  int chunkHeight = ts.y() / 3.f;
+  const Vector2f ts = mImage.Size().toFloat();
+  float chunkWidth = Math::round(ts.x() / 3.f);
+  float chunkHeight = Math::round(ts.y() / 3.f);
 
   // coordinates on the image in pixels, top left origin
   const Vector2f pieceCoords[9] = {
@@ -92,6 +88,6 @@ void NinePatchImage::Render(const Rectangle& targetArea, Colors::ColorRGBA color
 {
   if (targetArea != mLastTarget)
     PrepareDrawingTo(targetArea);
-  if (mImage->bind())
-    Renderer::DrawTexturedTriangles(0, mVertices, color, Vertex::sVertexPerRectangle * 9, false);
+  if (mImage.MakeReady())
+    Renderer::DrawTexturedTriangles(mImage.Identifier(), mVertices, color, Vertex::sVertexPerRectangle * 9, false);
 }
