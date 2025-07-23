@@ -173,7 +173,7 @@ class GuiArcadeVirtualKeyboard : public Gui
     NewFont* mTextFont;
 
     //! Hold the image under the selected char
-    std::shared_ptr<TextureResource> mSelectedChar;
+    Texture mSelectedChar;
 
     /*
      * Private Methods

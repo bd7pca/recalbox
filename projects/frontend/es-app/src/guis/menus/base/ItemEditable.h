@@ -10,6 +10,7 @@
 #include <WindowManager.h>
 #include "IMenuInterface.h"
 #include "MenuColors.h"
+#include <rendering/textures/TextureManager.h>
 
 //! Submenu item
 class ItemEditable : public ItemBase
@@ -18,7 +19,7 @@ class ItemEditable : public ItemBase
   public:
     ItemEditable(Menu& parent, WindowManager& window, IMenuInterface& dataProvider, const String& editTitle, const String& label, const MenuThemeData& theme, IEditableChanged* interface, int identifier, const String& text, bool masked, const String& help, bool unselectable, const String& helpUnselectable)
       : ItemBase(Type::Editor, parent, dataProvider, label, theme, identifier, help, unselectable, helpUnselectable)
-      , mEditorBackground(TextureResource::get(Path(":/textinput_ninepatch.png"), false, true, true))
+      , mEditorBackground(TextureManager::Instance().Create(Path(":/textinput_ninepatch.png"), TextureHolder::Properties::None))
       , mWindow(window)
       , mEditTitle(editTitle.empty() ? label : editTitle)
       , mInitialText(text)
@@ -31,7 +32,7 @@ class ItemEditable : public ItemBase
 
     ItemEditable(Menu& parent, WindowManager& window, IMenuInterface& dataProvider, const String& editTitle, const String& label, const MenuThemeData& theme, IEditableChanged* interface, int identifier, const String& text, bool masked, bool unselectable, const String& helpUnselectable)
       : ItemBase(Type::Editor, parent, dataProvider, label, theme, identifier, String::Empty, unselectable, helpUnselectable)
-      , mEditorBackground(TextureResource::get(Path(":/textinput_ninepatch.png"), false, true, true))
+      , mEditorBackground(TextureManager::Instance().Create(Path(":/textinput_ninepatch.png"), TextureHolder::Properties::None))
       , mWindow(window)
       , mEditTitle(editTitle.empty() ? label : editTitle)
       , mInitialText(text)

@@ -4,46 +4,47 @@
 
 #include "MenuThemeDataCache.h"
 #include <themes/ThemeManager.h>
+#include <rendering/textures/TextureManager.h>
 
-std::shared_ptr<TextureResource>& MenuThemeDataCache::GetIcon(MenuThemeData::MenuIcons::Type icon, int width, int height)
+Texture MenuThemeDataCache::GetIcon(MenuThemeData::MenuIcons::Type icon, int width, int height)
 {
   Mutex::AutoLock lock(mLocker);
-  std::shared_ptr<TextureResource>* resource = mIconToTextures.try_get(icon);
+  Texture* resource = mIconToTextures.try_get(icon);
   if (resource == nullptr)
   {
     // Load flag
-    std::shared_ptr<TextureResource> texture = TextureResource::get(ThemeManager::Instance().Menu().Icons().FromType(icon), false, true, true);
-    if ((width | height) != 0) texture->rasterizeAt(width, height);
+    Texture texture = TextureManager::Instance().Create(ThemeManager::Instance().Menu().Icons().FromType(icon), width, height, TextureHolder::Properties::ImmediateLoad);
+    TextureManager::Instance().RequestTextureLoading(texture, true);
     mIconToTextures.insert(icon, texture);
     resource = mIconToTextures.try_get(icon);
   }
   return *resource;
 }
 
-std::shared_ptr<TextureResource>& MenuThemeDataCache::GetElement(MenuThemeData::IconElement::Type element, int width, int height)
+Texture MenuThemeDataCache::GetElement(MenuThemeData::IconElement::Type element, int width, int height)
 {
   Mutex::AutoLock lock(mLocker);
-  std::shared_ptr<TextureResource>* resource = mElementToTextures.try_get(element);
+  Texture* resource = mElementToTextures.try_get(element);
   if (resource == nullptr)
   {
     // Load flag
-    std::shared_ptr<TextureResource> texture = TextureResource::get(ThemeManager::Instance().Menu().Elements().FromType(element), false, true, true);
-    if ((width | height) != 0) texture->rasterizeAt(width, height);
+    Texture texture = TextureManager::Instance().Create(ThemeManager::Instance().Menu().Elements().FromType(element), width, height, TextureHolder::Properties::ImmediateLoad);
+    TextureManager::Instance().RequestTextureLoading(texture, true);
     mElementToTextures.insert(element, texture);
     resource = mElementToTextures.try_get(element);
   }
   return *resource;
 }
 
-std::shared_ptr<TextureResource>& MenuThemeDataCache::GetFromPath(const Path& path, int width, int height)
+Texture MenuThemeDataCache::GetFromPath(const Path& path, int width, int height)
 {
   Mutex::AutoLock lock(mLocker);
-  std::shared_ptr<TextureResource>* resource = mPathToTextures.try_get(path);
+  Texture* resource = mPathToTextures.try_get(path);
   if (resource == nullptr)
   {
     // Load flag
-    std::shared_ptr<TextureResource> texture = TextureResource::get(path, false, true, true);
-    texture->rasterizeAt(width, height);
+    Texture texture = TextureManager::Instance().Create(path, width, height, TextureHolder::Properties::ImmediateLoad);
+    TextureManager::Instance().RequestTextureLoading(texture, true);
     mPathToTextures.insert(path, texture);
     resource = mPathToTextures.try_get(path);
   }

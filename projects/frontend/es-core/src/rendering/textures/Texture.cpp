@@ -79,13 +79,13 @@ void Texture::Render(const Vertex vertex[], unsigned int color, int vertexCount,
   }
 }
 
-Vector2i Texture::Size()
+Vector2i Texture::Size() const
 {
   if (mTexture != nullptr)
   {
     bool ready = IsReady();
     // Lazy or immediate loading
-    if (!ready) { TextureManager::Instance().RequestTextureLoading(*this); ready = IsReady(); }
+    if (!ready) { TextureManager::Instance().RequestTextureLoading(*(Texture*)this); ready = IsReady(); }
     // Ready?
     if (ready) return mTexture->Size();
   }
@@ -95,6 +95,42 @@ Vector2i Texture::Size()
     assert(false);
   }
   return { 0, 0 };
+}
+
+int Texture::Width() const
+{
+  if (mTexture != nullptr)
+  {
+    bool ready = IsReady();
+    // Lazy or immediate loading
+    if (!ready) { TextureManager::Instance().RequestTextureLoading(*(Texture*)this); ready = IsReady(); }
+    // Ready?
+    if (ready) return mTexture->mWidth;
+  }
+  else
+  {
+    LOG(LogError) << "Size request of null texture!";
+    assert(false);
+  }
+  return 0;
+}
+
+int Texture::Height() const
+{
+  if (mTexture != nullptr)
+  {
+    bool ready = IsReady();
+    // Lazy or immediate loading
+    if (!ready) { TextureManager::Instance().RequestTextureLoading(*(Texture*)this); ready = IsReady(); }
+    // Ready?
+    if (ready) return mTexture->mHeight;
+  }
+  else
+  {
+    LOG(LogError) << "Size request of null texture!";
+    assert(false);
+  }
+  return 0;
 }
 
 void Texture::SetTargetSize(int width, int height)
@@ -121,7 +157,7 @@ bool Texture::MakeReady()
 {
   if (mTexture != nullptr)
   {
-    if (mTexture->Status() == TextureHolder::Status::Loaded) return true;
+    if (mTexture->Status() == TextureHolder::Status::Loaded) return mTexture->Prepare() == RenderingError::NoError;
     TextureManager::Instance().RequestTextureLoading(*this); // Lazy loading
   }
   return false;
