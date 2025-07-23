@@ -335,9 +335,9 @@ void Menu::OverlayApply(const Transform4x4f& parentTrans, int leftOverrideWidth,
     int h = (int)(mList->EntryHeight() * 0.8f);
     int x = (int)inner.Left() + mIconMargin;
     int y = (int)(inner.Top() + ((inner.Height() - (float)h) / 2.f));
-    std::shared_ptr<TextureResource>& texture = data->IconPath().IsEmpty() ? mCache.GetIcon(data->Icon(), 0, h) : mCache.GetFromPath(data->IconPath(), 0, h);
+    Texture texture = data->IconPath().IsEmpty() ? mCache.GetIcon(data->Icon(), 0, h) : mCache.GetFromPath(data->IconPath(), 0, h);
     // Draw
-    Renderer::DrawTexture(*texture, x, y, h, h, true, iconColor);
+    texture.Render(x, y, h, h, true, false, iconColor);
     offset = mIconMargin;
     inner.MoveLeft((float)(h + offset));
   }
