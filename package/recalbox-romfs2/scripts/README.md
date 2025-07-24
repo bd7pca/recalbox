@@ -2,6 +2,12 @@
 
 Requirements: python 3.8+
 
+## Requirements:
+
+You need to run first this command line at the root of the Recalbox repository to generate `.config` file in `./output/target`:
+
+`./scripts/linux/recaldocker.sh`
+
 ## Create new system
 
 Use this feature to create a new system in the romfs.

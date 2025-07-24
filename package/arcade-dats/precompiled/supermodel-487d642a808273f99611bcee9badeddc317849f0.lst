@@ -1,7 +1,7 @@
 name|description|type|sourcefile|rotate|width|height|refresh|bios|parent|status|manufacter
 bassdx|Sega Bass Fishing Deluxe (USA)|parent|sega/model3.cpp|0|496|384|57.524160|||preliminary|Sega
-dayto2pe|Daytona USA 2 Power Edition (Japan)|parent|sega/model3.cpp|0|496|384|57.524160|||preliminary|Sega
-daytona2|Daytona USA 2 (Japan, Revision A)|parent|sega/model3.cpp|0|496|384|57.524160|||preliminary|Sega
+dayto2pe|Daytona USA 2: Power Edition (Japan)|parent|sega/model3.cpp|0|496|384|57.524160|||preliminary|Sega
+daytona2|Daytona USA 2: Battle on the Edge (Japan, Revision A)|parent|sega/model3.cpp|0|496|384|57.524160|||preliminary|Sega
 dirtdvls|Dirt Devils (Export, Revision A)|parent|sega/model3.cpp|0|496|384|57.524160|||preliminary|Sega
 dirtdvlsau|Dirt Devils (Australia, Revision A)|clone|sega/model3.cpp|0|496|384|57.524160||dirtdvls|preliminary|Sega
 dirtdvlsg|Dirt Devils (Export, Ver. G?)|clone|sega/model3.cpp|0|496|384|57.524160||dirtdvls|preliminary|Sega
@@ -28,6 +28,7 @@ oceanhuna|The Ocean Hunter (Japan)|clone|sega/model3.cpp|0|496|384|57.524160||oc
 scud|Scud Race / Sega Super GT - Twin/DX (Export)|parent|sega/model3.cpp|0|496|384|57.524160|||preliminary|Sega
 scudau|Scud Race - Twin/DX (Australia)|clone|sega/model3.cpp|0|496|384|57.524160||scud|preliminary|Sega
 scuddx|Scud Race / Sega Super GT - Deluxe (Export, Revision A)|clone|sega/model3.cpp|0|496|384|57.524160||scud|preliminary|Sega
+scuddxo|Scud Race / Sega Super GT - Deluxe (Export)|clone|sega/model3.cpp|0|496|384|57.524160||scud|preliminary|Sega
 scudplus|Scud Race Plus / Sega Super GT Plus - Twin/DX (Export, Revision A)|clone|sega/model3.cpp|0|496|384|57.524160||scud|preliminary|Sega
 scudplusa|Scud Race Plus / Sega Super GT Plus - Twin/DX (Export)|clone|sega/model3.cpp|0|496|384|57.524160||scud|preliminary|Sega
 skichamp|Ski Champ (Japan)|parent|sega/model3.cpp|0|496|384|57.524160|||preliminary|Sega

@@ -34,6 +34,8 @@ def runCommand(command, args, demoStartButtons, recalboxOptions, fixedScreenSize
 
     # Update environment
     import os
+    if "/usr/bin/supermodel" in command.array:
+        os.environ.pop('MESA_LOADER_DRIVER_OVERRIDE', None)
     command.env.update(os.environ)
     print("Running command: {}".format(" ".join(emulator_command)))
 

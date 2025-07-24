@@ -51,6 +51,7 @@ as release notes for end user on a Recalbox upgrade.
 - Add automatic bootloader upgrade at startup for RPi4 and RPi5
 - Add Kodi Crunchyroll plugin
 - Add Orange PVR plugin
+- Add Model 3 (supermodel) in Pi5
 
 ### Improvements
 - New original system logos in the Frontend !
@@ -141,6 +142,7 @@ as release notes for end user on a Recalbox upgrade.
 - Bump hypseus-singe
 - Bump Solarus to version 2.0
 - Bump moonlight embedded
+- Bump supermodel
 
 ## Version 9.2.3-Pulstar
 

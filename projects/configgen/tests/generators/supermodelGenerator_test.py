@@ -2,19 +2,17 @@
 import pytest
 from configgen.Emulator import Emulator
 import configgen.generators.supermodel.supermodelGenerator as supermodelGenerator
-import configgen.generators.supermodel.supermodelControllers as supermodelControllers
 from configgen.generators.supermodel.supermodelGenerator import SupermodelGenerator
 from configgen.settings.keyValueSettings import keyValueSettings
-
-import configgen.controllers.controller as controllersConfig
-
 from tests.generators.FakeArguments import Arguments
 
 
 @pytest.fixture
 def emulator():
-    supermodelGenerator.recalboxFiles.supermodelConfigFile = 'tests/resources/ConfigModel3.ini'
-    supermodelControllers.recalboxFiles.supermodelControlsIni = 'tests/tmp/supermodel.ini'
+    supermodelGenerator.SupermodelGenerator.configFile = 'tests/resources/ConfigModel3.ini'
+    supermodelGenerator.SupermodelGenerator.configFile = 'tests/resources/ConfigModel3.ini'
+    supermodelGenerator.SupermodelGenerator.controlsFile = 'tests/tmp/supermodel.ini'
+
     return SupermodelGenerator()
 
 
@@ -33,11 +31,14 @@ def test_simple_generate_supermodel(emulator, system, mocker, controller_configu
     command = emulator.generate(system, controller_configuration, keyValueSettings("", False), Arguments('path/to/test'))
     assert command.videomode == '1920x1080'
     assert command.array == ['/usr/bin/supermodel', 'path/to/test',
-                             '-new-scsp',
+                             '-sound-volume=100', '-music-volume=100',
+                             '-no-flip-stereo', '-sound',
+                             '-dsb', '-new-scsp',
                              '-fullscreen', '-res=1920,1080',
+                             '-ss=1', '-no-wide-screen',
+                             '-upscalemode=0', '-throttle',
+                             '-vsync', '-crosshairs=1',
                              '-no-multi-texture', '-legacy3d',
-                             '-crosshairs=1', '-gpu-multi-threaded',
-                             '-ppc-frequency=100',
-                             '-load-state=/recalbox/share/saves/model3/',
+                             '-gpu-multi-threaded', '-ppc-frequency=100',
                              '-log-output=/recalbox/share/system/configs/model3/Supermodel.log',
                              '-log-level=info']
