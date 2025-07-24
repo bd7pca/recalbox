@@ -232,6 +232,7 @@ def getCrtResolution(system):
                 return "640x480"
         case _:
             return None
+    return None
 
 
 def createCrtDesktopRes(res, system):
