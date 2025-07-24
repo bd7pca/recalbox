@@ -32,7 +32,7 @@ def test_simple_generate_supermodel(emulator, system, mocker, controller_configu
     assert command.videomode == '1920x1080'
     assert command.array == ['/usr/bin/supermodel', 'path/to/test',
                              '-new-scsp',
-                             '-fullscreen', '-res=320,240',
+                             '-fullscreen', '-res=1920,1080',
                              '-no-multi-texture', '-legacy3d',
                              '-crosshairs=1', '-gpu-multi-threaded',
                              '-ppc-frequency=100',

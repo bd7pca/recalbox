@@ -197,6 +197,8 @@ def getCurrentFramebufferResolution():
 
 def getCrtResolution(system):
     from configgen.crtswitchres.CRTTypes import CRTResolutionType, CRTScreenType
+    if system.CRTAdapter == "none":
+        return None
     match system.CRTScreenType:
         case system.CRTScreenType.kHz15:
             if system.CRTResolutionType == CRTResolutionType.Force240 or system.CRTResolutionType == CRTResolutionType.Auto:
