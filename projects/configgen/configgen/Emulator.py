@@ -188,7 +188,7 @@ class Emulator:
         self._rotation: Rotation    = Rotation.fromInt(arguments.rotation)
         self._rotatecontrols: bool  = arguments.rotatecontrols
         self._verticalgame: bool    = arguments.verticalgame
-        self._lightgunluminosity   = arguments.lightgunluminosity
+        self._lightgunluminosity    = arguments.lightgunluminosity
 
         # CRT arguments
         self._crtvideostandard: CRTVideoStandard = CRTVideoStandard.fromString(arguments.crtvideostandard)
@@ -418,8 +418,6 @@ class Emulator:
 
     @property
     def CRTEnabled(self) -> bool: return self._crtenabled
-    @property
-    def CRTAdapter(self) -> CRTAdapter: return self._crtadapter
 
     @property
     def CRTAdapter(self) -> CRTAdapter: return self._crtadapter
@@ -466,6 +464,3 @@ class Emulator:
 
     @property
     def JammaLayoutP2(self) -> JammaLayout: return JammaLayout.fromString(self._jammalayoutp2)
-
-
-
