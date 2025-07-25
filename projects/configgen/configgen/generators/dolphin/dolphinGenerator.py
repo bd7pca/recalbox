@@ -117,6 +117,7 @@ class DolphinGenerator(Generator):
     SECTION_NETPLAY = "NetPlay"
     SECTION_DISPLAY = "Display"
     SECTION_DSP = "DSP"
+    SECTION_INPUT = "Input"
     ## Setting on GFX.ini
     SECTION_SETTINGS = "Settings"
     SECTION_HARDWARE = "Hardware"
@@ -255,6 +256,7 @@ class DolphinGenerator(Generator):
             dolphinSettings.setBool(self.SECTION_DISPLAY, "Fullscreen", True)
         if Architecture().isX64:
             dolphinSettings.setBool(self.SECTION_DISPLAY, "RenderToMain", True)
+        dolphinSettings.setBool(self.SECTION_DISPLAY, "KeepWindowOnTop", True)
         # Logging
         dolphinSettings.setBool(self.SECTION_DSP, "CaptureLog", args.verbose)
         # Force audio backend on Pulse Audio
@@ -287,10 +289,12 @@ class DolphinGenerator(Generator):
         else:
             dolphinSettings.setInt(self.SECTION_GENERAL, "ISOPaths", 2)
         dolphinSettings.setBool(self.SECTION_GENERAL, "RecursiveISOPaths", True)
+        dolphinSettings.setBool(self.SECTION_GENERAL, "HotkeysRequireFocus", False)
         # Interface
         dolphinSettings.setString(self.SECTION_INTERFACE, "LanguageCode", language)
         dolphinSettings.setBool(self.SECTION_INTERFACE, "AutoHideCursor", True)
         dolphinSettings.setBool(self.SECTION_INTERFACE, "ConfirmStop", False)
+        dolphinSettings.setInt(self.SECTION_INTERFACE, "CursorVisibility", 0)
         # Force OSD messages if RetroAchievements are enabled despite the choice made in frontend
         if system.Retroachievements and system.Name == "gamecube" and not args.demo:
             dolphinSettings.setBool(self.SECTION_INTERFACE, "OnScreenDisplayMessages", True)
@@ -301,6 +305,8 @@ class DolphinGenerator(Generator):
         dolphinSettings.setString(self.SECTION_NETPLAY, "TraversalChoice", "traversal")
         dolphinSettings.setBool(self.SECTION_NETPLAY, "UseIndex", True)
         dolphinSettings.setString(self.SECTION_NETPLAY, "IndexRegion", lobbyServer)
+        # Input
+        dolphinSettings.setString(self.SECTION_INPUT, "BackgroundInput", True)
 
         # Save configuration
         dolphinSettings.saveFile()
