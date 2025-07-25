@@ -12,6 +12,7 @@ French:
 
 - Fix du support de Supermodel RPI5 + CRT
 - Fix du support de Dolphin standalone RPI5 + CRT
+- Desinstallation auto du RGB JAMMA 1 / 2
 
 **Version 10.0-patron-2-alpha-6**
 
