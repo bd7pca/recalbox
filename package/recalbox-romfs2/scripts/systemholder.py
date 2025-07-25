@@ -1,4 +1,6 @@
-from typing import List, Dict, Set
+#!/usr/bin/env python
+
+from typing import List, Dict
 
 from configin import ConfigIn
 from inisettings import IniSettings
@@ -162,7 +164,7 @@ class SystemHolder:
             self.__crtavailable: bool = crtavailable
             self.__arcade = SystemHolder.Core.ArcadeProperties(arcadefile, arcadeignore)
             self.__subfolder = subfolder
-            if len(video_backend) == 0: video_backend="default"
+            if len(video_backend) == 0: video_backend = "default"
             if video_backend not in self.__VideoBackendValues.keys(): raise TypeError("Invalid video backend! {}".format(video_backend))
             self.__video_backend = video_backend
             pass
@@ -320,7 +322,7 @@ class SystemHolder:
     def DefaultCommand() -> str: return SystemHolder.__COMMAND_DEFAULT
 
     def __get(self, ini: IniSettings, section: str, key: str, default: str, required: bool) -> str:
-        # Arch Section has highest priority
+        # Arch Section has the highest priority
         archSection: str = section + "." + self.__arch
         if ini.hasSection(archSection):
             if ini.hasOption(archSection, key):
@@ -339,9 +341,10 @@ class SystemHolder:
             return default
         raise KeyError("Missing {}:{} in {}".format(section, key, ini.getSettingsFile()))
 
-    def __ValidateExtensionType(self, ini: IniSettings, input: str) -> str:
-        if len(input) > 0:
-            groups: list[str] = input.split(",")
+    @staticmethod
+    def __ValidateExtensionType(ini: IniSettings, inputs: str) -> str:
+        if len(inputs) > 0:
+            groups: list[str] = inputs.split(",")
             for group in groups:
                 key, value = group.split("=")
                 if value not in ("cart", "cd", "hd", "file", "tape", "qd", "fd3", "fd35", "fd525", "pcb"):
@@ -350,7 +353,7 @@ class SystemHolder:
                 for extension in extensions:
                     if len(extension) > 4 or '.' in extension or (not extension.isalnum() and extension != '*'):
                         raise KeyError("Invalid extension {} in extension.types from {}".format(extension, ini.getSettingsFile()))
-        return input
+        return inputs
 
     def __deserialize(self):
         # Load configuration

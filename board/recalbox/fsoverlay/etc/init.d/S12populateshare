@@ -181,6 +181,11 @@ if [ "$RECALBOX_VERSION" != "$SHARE_VERSION" ] ; then
     recallog -s "${INIT_SCRIPT}" -t "POPULATE" "[7.2] - ROMS"
     rsync --size-only -r "${UPGRADE}/roms/." "${OUT}/roms"
 
+    # Copy all saves files from share_upgrade to share
+    # Only if it doesn't exist (never overwrite existing saves!)
+    recallog -s "${INIT_SCRIPT}" -t "POPULATE" "[7.3] - SAVES"
+    rsync --ignore-existing -a "${UPGRADE}/saves/." "${OUT}/saves"
+
     # Remove those .xxx files once copy is done in share - this doesn't occur in ports
     rm -f "${OUT}/roms/.keep"
     recallog -s "${INIT_SCRIPT}" -t "POPULATE" "[7.3] - REMOVING PLACEHOLDERS IN ROMS"

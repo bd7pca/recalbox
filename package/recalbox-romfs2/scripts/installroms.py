@@ -1,4 +1,5 @@
-import glob
+#!/usr/bin/env python
+
 import os
 import shutil
 from pathlib import PurePath, Path
@@ -27,6 +28,7 @@ class InstallRoms:
         self.__systemRoot = systemRoot
         self.__targetInit = target + "share_init/roms"
         self.__targetUpgrade = target + "share_upgrade/roms"
+        self.__targetUpgradeSaves = target + "share_upgrade/saves"
         self.__tags = IniSettings(os.path.join(systemRoot, self.__TAGS_FILE), True)
         self.__tags.loadFile(True)
         self.__config = ConfigIn(root)
@@ -58,7 +60,12 @@ class InstallRoms:
                 print("[ROMFS 2] Create rom subfolders in share_init {}".format(system_folder))
                 self.__createSubFolders(holder, self.__targetUpgrade)
 
-    def __createSubFolders(self, holder: SystemHolder, target: str):
+                print("[ROMFS 2] Copying saves in share_upgrade/saves {}".format(system_folder))
+                self.__copyFolderContent(os.path.join(absolute_system_folder, "upgrade", "saves"),
+                                         holder, self.__targetUpgradeSaves)
+
+    @staticmethod
+    def __createSubFolders(holder: SystemHolder, target: str):
         target_directory = holder.RomFolder.replace("%ROOT%", target)
         for emulator in holder.Cores:
             for core in holder.Cores[emulator]:
@@ -68,7 +75,8 @@ class InstallRoms:
                     keep = subTarget.joinpath(".keep")
                     keep.touch(exist_ok=True)
 
-    def __copyFolderContent(self, roms_folder: str, holder: SystemHolder, target:str):
+    @staticmethod
+    def __copyFolderContent(roms_folder: str, holder: SystemHolder, target: str):
         if os.path.exists(roms_folder):
             if "%ROOT%" in holder.RomFolder:
                 target_directory = holder.RomFolder.replace("%ROOT%", target)
@@ -80,7 +88,8 @@ class InstallRoms:
                 return
             raise Exception("You should use a %ROOT% in rom folder")
 
-    def getAbsolutePathTarget(self, holder:SystemHolder, root_to_replace:str, file_name:str):
+    @staticmethod
+    def getAbsolutePathTarget(holder:SystemHolder, root_to_replace: str, file_name: str):
         if "%ROOT%" in holder.RomFolder:
             return os.path.join(holder.RomFolder.replace("%ROOT%", root_to_replace), file_name)
         elif holder.RomFolder == "/recalbox/share/screenshots":
@@ -116,7 +125,7 @@ class InstallRoms:
 
     @staticmethod
     def __find(name: str, path: str) -> Union[str, None]:
-        for root, dir, files in os.walk(path):
+        for root, directory, files in os.walk(path):
             if name in files:
                 return os.path.join(root, name)
         return None

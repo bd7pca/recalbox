@@ -28,11 +28,11 @@ class CreateSystem:
         shutil.copytree(template, target, dirs_exist_ok=True)
 
         # Process system.ini
-        self.__processSystemIni(target, systemIni, exist)
+        self.__processSystemIni(systemIni, exist)
 
         print("[ROMFS 2] System {} created into {}".format(self.__name, self.__systemRoot))
 
-    def __processSystemIni(self, target: str, systemIni: str, exist: bool):
+    def __processSystemIni(self, systemIni: str, exist: bool):
         # read system.ini
         with open(systemIni, 'r') as f:
             content = f.read()
