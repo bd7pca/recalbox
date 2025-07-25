@@ -670,6 +670,7 @@ static struct config {
   uint debounce_time_ms;
   uint version;
   bool coin_counter;
+  bool unplugged;
 } jamma_config;
 
 
@@ -1742,8 +1743,6 @@ static int watch_configuration(void *idx) {
   return 0;
 }
 
-
-
 static int pca953x_probe(struct i2c_client *client) {
   struct pca953x_platform_data *pdata;
   struct pca953x_chip *chip;
@@ -1836,8 +1835,11 @@ static int pca953x_probe(struct i2c_client *client) {
 
   chip->regs = &pca953x_regs;
   ret = device_pca95xx_init(chip);
-  if (ret)
+  if (ret){
+    dev_info(&client->dev, "We cannot talk to the chip, rgb jamma has been removed, so we set a flag to uninstall\n");
+    jamma_config.unplugged = true;
     goto err_exit;
+  }
 
   ret = pca953x_irq_setup(chip, irq_base);
   if (ret)
@@ -2020,6 +2022,16 @@ static struct i2c_driver pca953x_driver = {
 
 static int power_off(struct sys_off_data *data);
 
+
+static ssize_t rgbjamma_plugged_show(struct kobject *kobj, struct kobj_attribute *attr,
+                        char *buf)
+{
+  return sysfs_emit(buf, jamma_config.unplugged ? "false" : "true");
+}
+
+static struct kobj_attribute rgbjamma_plugged_attr = __ATTR(rgbjamma_plugged, 0444, rgbjamma_plugged_show, NULL);
+static struct kobject *jamma_kobj;
+
 static int __init pca953x_init(void) {
   int idx = 0;
   jamma_config.gpio_chip_0 = NULL;
@@ -2042,6 +2054,7 @@ static int __init pca953x_init(void) {
   jamma_config.dual_joy = false;
   jamma_config.debounce_time_ms = 10;
   jamma_config.coin_counter = true;
+  jamma_config.unplugged = false;
 
   mutex_init(&jamma_config.process_mutex);
   printk(KERN_INFO "recalboxrgbjamma: registering controllers\n");
@@ -2049,6 +2062,15 @@ static int __init pca953x_init(void) {
   register_controllers();
   mutex_unlock(&jamma_config.process_mutex);
 
+  jamma_kobj = kobject_create_and_add("recalboxrgbjamma", kernel_kobj);
+  if(!jamma_kobj) {
+    printk(KERN_ERR "recalboxrgbjamma: unable to create /sys/kernel/recalboxrgbjamma\n");
+  } else {
+    if(sysfs_create_file(jamma_kobj, &rgbjamma_plugged_attr.attr)) {
+      printk(KERN_ERR "recalboxrgbjamma: unable to create /sys/kernel/recalboxrgbjamma/rgbjamma_plugged\n");
+      kobject_put(jamma_kobj);
+    }
+  }
   register_sys_off_handler(SYS_OFF_MODE_POWER_OFF, SYS_OFF_PRIO_DEFAULT, power_off, NULL);
 
   return i2c_add_driver(&pca953x_driver);
@@ -2064,6 +2086,11 @@ static void __exit pca953x_exit(void) {
          "recalboxrgbjamma: exiting\n");
   if(jamma_config.expander) {
     pca953x_gpio_direction_output(jamma_config.expander, expander[jamma_config.version][EXP_FAN], 0);
+  }
+
+  if(jamma_kobj){
+    sysfs_remove_file(jamma_kobj, &rgbjamma_plugged_attr.attr);
+    kobject_put(jamma_kobj);
   }
 
   if (kthread_stop(jamma_config.config_thread)) {
