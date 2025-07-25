@@ -13,6 +13,7 @@ French:
 - Mame passe en 0.278
 - Ajout du mode 2 joueurs pour GunCon 2
 - Utilisation du moteur glcore pour tous les cores par defaut
+- Ajout de la desinstallation automatique des RGB JAMMA 1 / 2
 
 English:
 
@@ -21,6 +22,7 @@ English:
 - Mame updated to 0.278 
 - Added 2-player mode for GunCon 2
 - Use of the glcore engine for all cores by default
+- Add automatic uninstall of RGB JAMMA 1 / 2
 
 ## Version 10
 ### Hardware
