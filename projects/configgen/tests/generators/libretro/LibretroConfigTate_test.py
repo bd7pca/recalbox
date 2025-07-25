@@ -25,7 +25,7 @@ def system_wswanc():
                     core='mednafen_wswan')
 
 
-def configureForTate(system: Emulator, rotation=0, vertical_game=True, rotatecontrols=False, crtscreentype:str="15kHz"):
+def configureForTate(system: Emulator, rotation=0, vertical_game=True, rotatecontrols=False, crtscreentype: str="15kHz"):
     opts = keyValueSettings("")
     extraArgs = ExtraArguments('1920x1080', "", "", "", "", "", "", "", "", "", "", crtscreentype, "", rotation=rotation,
                                rotatecontrols=rotatecontrols, verticalgame=vertical_game, )
@@ -92,7 +92,7 @@ controllersConfig.esInputs = os.path.abspath(os.path.join(os.path.dirname(__file
 
 @pytest.mark.usefixtures("controller_configuration")
 def test_given_rotated_input_then_return_right_joystick_as_left(system_fbneo, controller_configuration):
-    lrControllers = LibretroControllers(system_fbneo, keyValueSettings(""), keyValueSettings(""), keyValueSettings(""), keyValueSettings(""), controller_configuration, False)
+    lrControllers = LibretroControllers(system_fbneo, keyValueSettings(""), keyValueSettings(""), keyValueSettings(""), keyValueSettings(""), controller_configuration, False, "")
     configureForTate(system_fbneo, rotation=1, rotatecontrols=True)
     config, remap = lrControllers.fillControllersConfiguration()
     assert config.getString('input_player1_l_x_minus_axis', "") == "+3"
