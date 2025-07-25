@@ -6,17 +6,21 @@ as release notes for end user on a Recalbox upgrade.
 
 ## Version 10.0-patron-2-alpha-6.1
 
+French:
+
+**Version 10.0-patron-2-alpha-6.1**
+
 - Fix du support de Supermodel RPI5 + CRT
 - Fix du support de Dolphin standalone RPI5 + CRT
 
-Version 10.0-patron-2-alpha-6
+**Version 10.0-patron-2-alpha-6**
 
 - Ajout du support de Supermodel RPI5 + CRT
 - Ajout du support de Dolphin standalone RPI5 + CRT
 - Mame passe en 0.278
 - Ajout du support du boitier Dreamcase
 
-Version 10.0-patron-2-alpha-5
+**Version 10.0-patron-2-alpha-5**
 
 - Ajout du mode 2 joueurs pour GunCon 2
 - Utilisation du moteur glcore pour tous les cores par defaut
@@ -30,7 +34,8 @@ Version 10.0-patron-2-alpha-5
 - bump lr-scummvm (OpenGL dispo pour les jeux 3d)
 - bump lr-dolphin (basé sur dolphin 2503)
 
-Version 10.0-patron-2-alpha-4.1 :
+**Version 10.0-patron-2-alpha-4.1 :**
+
 Fixes:
 - crt: fix libretro dolphin sur crt
 - crt: fix l'affichage 480i pour le frontend sur recalbox rgb jamma
@@ -64,6 +69,163 @@ Thèmes:
 - Correction des positions des textes dans le theme gameclip par defaut
 - Correction des variables users non remplacées dans certains cas
 - Amélioration des variables à valeurs aléatoires
+
+**Version 10.0-patron-2-alpha-3**
+
+Themes:
+- Ajouts des variables utilisateurs
+- Ajouts des variables contextuelles:
+  - Contexte global `${recalbox.*}` & `${settings.*}` & `${hardware.*}`
+  - Contexte systeme `${system.*}` & `${system.*+offset}`/`${system.*-offset}`
+  - Contexte jeu `${game.*}` 
+- Ajouts des options de thème libres (subsets) et conversions des 6 options fixes
+- Ajouts des path condition `ifexists="path/to/file` et `ifnotexists="path/to/file`
+- Ajouts des limites de visibilité aux extras (gamelist only) `showIf="game,folder,header"`
+- Correction du code bas niveau des tracés de textes multi-lignes
+- Correction des linespacing & couleur dans plusieurs composants
+- Correction des tailles de fonte inaccessibles dans les markdown
+- Correction d'une partie des erreurs quand on refresh un theme avec F5
+Fix:
+- Correction du parser **Markdown avec les styles _imbriqués_**
+- Correction du message final du scraper
+- Correction des path absolus dans les bios (`bios/recalbox/...`)
+- Ajouts des miniclavier en exception pour la detection des souris/spinner
+- Lzs souris sont définies en "Mouse only" et ne devraient plus bloquer les pads
+
+**Version 10.0-patron-2-alpha-2**
+
+- Correction des soucis de positionnement texte dans certaines Popups
+- Ajout des variables contextuelles dans les themes
+- Ajout du système NDS sur Pi5 avec Libretro-MelonDS
+- Ajout support des  spinner (rotary encoder)
+- Activation du spinner dans fbneo pour les souris
+- Ajout du core GeargraFX (PC Engine / TurboGrafx-16 / SuperGrafx)
+- Fix des logos Amiga et Laserdisc
+- Ajout de nouvelle option dans ES pour Dolphin / XEmu (options avancées des systèmes concernés)
+
+**Version 10.0-patron-2-alpha-1**
+
+- Bump du kernel en 6.12 pour les Raspberry Pi
+- Bump de retroarch en 1.21.0
+- Fix gpio controller driver sur RPi4
+- Remove useless 120Hz menu entry pour Recalbox RGB JAMMA
+- Fix les musiques des patrons qui se lance meme si l'option des musiques est sur NO SOUND
+- Bump de Mesa 25.1.0 pour les pi4 et 5 (fix du dual blending pour Mario kart, Luigi mansion et RE4)
+- Bump lr-mame 0.277
+- Fix des screenshot depuis le webmanager pour les emulateurs qui utilise wayland et le redimensionnement auto quand on utilise en rgbd ou rgbj
+- Force `video_gpu_screenshot` à false pour corriger les screenshots de certain core en superez
+- Ajout du plugin Plex pour Kodi
+
+English :
+
+**Version 10.0-patron-2-alpha-6.1**
+
+- Fixed support for Supermodel RPI5 + CRT
+- Fixed support for Dolphin standalone RPI5 + CRT
+
+**Version 10.0-patron-2-alpha-6**
+
+- Added support for Supermodel RPI5 + CRT
+- Added support for Dolphin standalone RPI5 + CRT
+- Mame upgraded to 0.278
+- Added support for Dreamcase enclosure
+
+**Version 10.0-patron-2-alpha-5**
+
+- Added 2-player mode for GunCon 2
+- Use of glcore engine for all cores by default
+- Fallback to gl engine when shaders are used
+  - All emulators need to be tested (HDMI or CRT) and we should see better performance on 3D games
+- Supermodel (Sega Model 3 emulator) on pi5
+- Emulator update (also test on PC)
+  - Test all games
+  - Check if the NVRAM folder exists with files in .nv format
+  - Test the 18 advanced options of the emulator
+- bump lr-scummvm (OpenGL available for 3D games)
+- bump lr-dolphin (based on dolphin 2503)
+
+**Version 10.0-patron-2-alpha-4.1:**
+
+Fixes:
+- crt: fix libretro dolphin on crt
+- crt: fix 480i display for the frontend on recalbox rgb jamma
+
+Bumps:
+- lr-mednafen-saturn
+  - aspect ratio & cropping correction
+  - addition of viewfinder color options for lightguns
+  - addition of an option for deinterlacing (Deinterlace Method)
+  - various updates to libraries such as libchrd & zstd
+- lr-gearsystem
+  - Added some core options such as forcing aspect ratio, overscan, hiding the left bar on SMS, and for the lightgun viewfinder as well
+  - Added light phaser support
+  - Added paddle control support
+- lr-genesisplusgx-wide
+  - Sync with lr-genesisplusgx
+  - Fix nonstandard default for CD add-on (MD mode)
+- lr-picodrive
+  - various fixes
+  - added gcc14 compilation
+  - Support for megasd
+  - Support for j-cart
+  - Support for pico keyboard
+  - Support for sc-3000 keyboard (wip)
+  - Support for sc-3000 tapes
+
+Themes:
+- Fixed priority of localized properties
+- Added localizable subset values
+- Fixed non-functional free subset descriptors
+- Fixed text positions in the default gameclip theme
+- Fixed user variables not being replaced in some cases
+- Improved random value variables
+
+**Version 10.0-patron-2-alpha-3**
+
+Themes:
+- Addition of user variables
+- Addition of contextual variables:
+  - Global context `${recalbox.*}` & `${settings.*}` & `${hardware.*}`
+  - System context `${system.*}` & `${system.*+offset}`/`${system.*-offset}`
+  - Game context `${game.*}`
+- Added free theme options (subsets) and converted the 6 fixed options
+- Added path conditions `ifexists=“path/to/file` and `ifnotexists=”path/to/file`
+- Added visibility limits to extras (gamelist only) `showIf=“game,folder,header”`
+- Fixed low-level code for multi-line text layouts
+- Fixed line spacing & color in several components
+- Fixed inaccessible font sizes in markdown
+- Fixed some errors when refreshing a theme with F5
+Fix:
+- Fixed Markdown parser with nested styles
+- Fixed final message from scraper
+- Fixed absolute paths in bios (`bios/recalbox/...`)
+- Added mini-keyboards as exceptions for mouse/spinner detection
+- Lz mice are set to “Mouse only” and should no longer block pads
+
+**Version 10.0-patron-2-alpha-2**
+
+- Fixed text positioning issues in certain popups
+- Added contextual variables in themes
+- Added NDS system on Pi5 with Libretro-MelonDS
+- Added support for spinners (rotary encoders)
+- Activated spinner in fbneo for mice
+- Added GeargraFX core (PC Engine / TurboGrafx-16 / SuperGrafx)
+- Fixed Amiga and Laserdisc logos
+- Added new option in ES for Dolphin / XEmu (advanced options for the systems concerned)
+
+**Version 10.0-patron-2-alpha-1**
+
+- Kernel bump to 6.12 for Raspberry Pi
+- Retroarch bump to 1.21.0
+- Fixed gpio controller driver on RPi4
+- Removed useless 120Hz menu entry for Recalbox RGB JAMMA
+- Fixed boss music playing even when the music option is set to NO SOUND
+- Bumped Mesa to 25.1.0 for pi4 and 5 (fixed dual blending for Mario Kart, Luigi's Mansion, and RE4)
+- Bumped lr-mame to 0.277
+- Fix screenshots from webmanager for emulators that use wayland and auto resizing when using rgbd or rgbj
+- Force `video_gpu_screenshot` to false to correct screenshots of certain cores in superez
+- Add Plex plugin for Kodi
+
 
 ## Version 10
 ### Hardware
