@@ -27,10 +27,7 @@ define SUPERMODEL_INSTALL_TARGET_CMDS
 	$(INSTALL) -D -m 0755 $(@D)/bin/supermodel \
 		$(TARGET_DIR)/usr/bin/supermodel
 	$(INSTALL) -D -m 0644 $(@D)/Config/Games.xml \
-		$(TARGET_DIR)/recalbox/share_upgrade/system/configs/model3/Games.xml
-	mkdir -p $(TARGET_DIR)/recalbox/share_init/saves/model3/NVRAM
-	cp -pn $(SUPERMODEL_PKGDIR)/NVRAM/* \
-		$(TARGET_DIR)/recalbox/share_init/saves/model3/NVRAM/
+		$(TARGET_DIR)/recalbox/share_init/system/configs/model3/Games.xml
 	mkdir -p $(TARGET_DIR)/usr/share/supermodel/Assets
 	$(INSTALL) -D -m 0644 $(@D)/Assets/* \
 		$(TARGET_DIR)/usr/share/supermodel/Assets/
