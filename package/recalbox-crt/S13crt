@@ -57,7 +57,6 @@ RGBDUAL_31KHZ_CONTENT="dtoverlay=headphones"
 
 RECALBOX_CONF="/recalbox/share/system/recalbox.conf"
 CRT_OPTIONS_FILE="/boot/crt/recalbox-crt-options.cfg"
-CRT_OPTIONS_FILE_DEFAULT="${CRT_OPTIONS_FILE}.defaults"
 CRT_DAC_FILE="/boot/crt/recalbox-crt-config.txt"
 TIMINGS_FILE="/boot/crt/timings.txt"
 SWITCH_31KHZ_FILE="/sys/devices/platform/recalboxrgbdual/dipswitch-31khz/value"
@@ -121,30 +120,18 @@ function unconfigure_rbconf {
 }
 
 function unconfigureCRT {
-    return 0
-#    recallog -s "S13crt" -t "CRT" "Clearing CRT filesToSave"
-#    mount -o remount,rw /boot
-#    rm -f "${RRGBDUAL_LASTBOOT}"
-#    rm -f "${RRGBDUAL_31KHZ_LASTBOOT}"
-#    rm -f "${RRGBDUAL_CURRENT_VIDEO_CONFIG}"
-#
-#    sed -i "/audio\.forcejack = 1/d" "${CRT_OPTIONS_FILE}"
-#    rm "${CRT_DAC_FILE}"
-#    # In case of manual selection before the detection of Recalbox RGB Dual
-#    sed -i "/adapter\.type = */d" "${CRT_OPTIONS_FILE}"
-#    mount -o remount,ro /boot
+    recallog -s "S13crt" -t "CRT" "Clearing CRT filesToSave"
+    mount -o remount,rw /boot
+    rm -rf /boot/crt/
+    mount -o remount,ro /boot
 }
 
 function configure_kodi {
     return 0
-    #recallog -s "S13crt" -t "CRT" "Adding skin configuration in Kodi"
-    #echo "" >>"${KODI_GUI_FILE}"
-    #sed -i 's|<setting id="lookandfeel.skin".*>skin.estuary</setting>|<setting id="lookandfeel.skin">skin.confluence.480</setting>|g' "${KODI_GUI_FILE}"
 }
 
 function unconfigure_kodi {
-    recallog -s "S13crt" -t "CRT" "Removing skin configuration in Kodi"
-    sed -i "s/skin\.confluence\.480/skin\.estuary/g" "${KODI_GUI_FILE}"
+    return 0
 }
 
 function rmTimings {
@@ -355,7 +342,7 @@ if test "$1" == "start"; then
 
     if [ ! -f "${CRT_OPTIONS_FILE}" ];then
       mount -o remount,rw /boot
-      cp "${CRT_OPTIONS_FILE_DEFAULT}" "${CRT_OPTIONS_FILE}"
+      touch "${CRT_OPTIONS_FILE}"
       mount -o remount,ro /boot
     fi
     # If config file exists, make it unix lf
@@ -402,6 +389,14 @@ if test "$1" == "start"; then
         manageHDMIPriority
         # May Reboot
         configure_case
+      elif [ "$(cat /sys/kernel/recalboxrgbjamma/rgbjamma_plugged)" = "false" ];then
+        recallog -s "S13crt" -t "CRT" "Processing Recalbox RGB JAMMA automatic uninstallation."
+        switchTo "HDMI"
+        unconfigure_kodi
+        unconfigure_case
+        unconfigureCRT
+        reboot
+        exit 0
       fi
       manageHDMIPriority
       # RRGBJ volumed
@@ -519,7 +514,6 @@ if test "$1" == "start"; then
             echo -e "${CONFIG_CONTENT[$DAC]}" > ${CRT_DAC_FILE}
             recallog -s "S13crt" -t "CRT" "Rebooting"
             reboot
-            fi
         fi
         # Jack have been set from ES
         if jackShouldBeForced && ! jackIsForced; then
