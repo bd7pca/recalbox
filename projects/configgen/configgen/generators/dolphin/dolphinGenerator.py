@@ -100,7 +100,7 @@ class DolphinGenerator(Generator):
     }
 
     # Video problematic games on Pi5
-    games_list_problems = [
+    game_force_opengl = [
         'GLME01', 'GLMP01', 'GLMJ01',  # Luigi's Mansion
         'GM4E01', 'GM4J01', 'GM4P01',  # Mario Kart: Double Dash!!
         'G4BE08', 'G4BP08', 'G4BJ08',  # Resident Evil 4
@@ -350,6 +350,10 @@ class DolphinGenerator(Generator):
 
         retroAchievementsSettings.saveFile()
 
+    @staticmethod
+    def canVulkan(system: Emulator):
+        return Vulkan.vulkanAvailable() and system.VulkanDriver
+
     def generate(self, system: Emulator, playersControllers: ControllerPerPlayer, recalboxOptions: keyValueSettings, args) -> Command:
         # Detect first the Game ID
         from configgen.generators.dolphin.dolphinRomType import DolphinRomType
@@ -368,28 +372,15 @@ class DolphinGenerator(Generator):
             self.retroAchievementsConfiguration(system, args.demo)
 
             # Render auto choice
-            if Architecture().isX64:
-                if Vulkan.vulkanAvailable() and system.VulkanDriver:
+            video_driver = "OGL"
+
+            if Architecture().isX64 and self.canVulkan(system):
+                video_driver = "Vulkan"
+
+            if Architecture().isPi5:
+                if (system.CRTAdapter != "none" and system.Core == "dolphin") or (
+                        self.canVulkan(system) and gameid not in self.game_force_opengl):
                     video_driver = "Vulkan"
-                else:
-                    video_driver = "OGL"
-            elif Architecture().isPi5:
-                if system.CRTAdapter != "none":
-                    if system.Core == "dolphin":
-                        # Force Vulkan for dolphin on pi5
-                        video_driver = "Vulkan"
-                    if system.Core == "dolphin-gui":
-                        # Force OpenGL for dolphin-gui on pi5
-                        video_driver = "OGL"
-                elif gameid in self.games_list_problems:
-                    # Force OpenGL for specific games
-                    video_driver = "OGL"
-                elif Vulkan.vulkanAvailable() and system.VulkanDriver:
-                    video_driver = "Vulkan"
-                else:
-                    video_driver = "OGL"
-            else:
-                video_driver = "OGL"
 
         # Configure crtdesktop
         rez = getCrtResolution(system)

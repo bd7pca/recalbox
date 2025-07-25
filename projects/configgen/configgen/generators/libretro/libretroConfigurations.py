@@ -116,7 +116,7 @@ class LibretroConfiguration:
         retroarch = LibretroRetroarch(self.system, retroarchConfig, self.controllers, self.demo, self.recalboxOptions)
         retroarch.fillRetroarchConfiguration()
         # Configure controllers
-        controllers = LibretroControllers(self.system, self.recalboxOptions, retroarchConfig, self.coreSettings, retroarchRemap, self.controllers, self.nodefaultkeymap)
+        controllers = LibretroControllers(self.system, self.recalboxOptions, retroarchConfig, self.coreSettings, retroarchRemap, self.controllers, self.nodefaultkeymap, self.rom)
         controllers.fillControllersConfiguration()
 
         # Save settings
