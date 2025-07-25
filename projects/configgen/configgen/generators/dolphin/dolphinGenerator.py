@@ -33,7 +33,7 @@ class DolphinGenerator(Generator):
         "16/9": 1
     }
 
-    # Gamecube languages
+    # GameCube languages
     GAMECUBE_LANGUAGES = \
     {
         "en": 0,
@@ -91,6 +91,21 @@ class DolphinGenerator(Generator):
         # North America
         "US": "NA",
     }
+
+    # Rom paths
+    ROM_PATHS = \
+    {
+        "0": "/recalbox/share/roms/gamecube",
+        "1": "/recalbox/share/roms/wii"
+    }
+
+    # Video problematic games on Pi5
+    game_force_opengl = [
+        'GLME01', 'GLMP01', 'GLMJ01',  # Luigi's Mansion
+        'GM4E01', 'GM4J01', 'GM4P01',  # Mario Kart: Double Dash!!
+        'G4BE08', 'G4BP08', 'G4BJ08',  # Resident Evil 4
+    ]
+
     ## Setting on dolphin.ini
     SECTION_ANALYTICS = "Analytics"
     SECTION_BTPASSTHROUGH = "BluetoothPassthrough"
@@ -102,6 +117,7 @@ class DolphinGenerator(Generator):
     SECTION_NETPLAY = "NetPlay"
     SECTION_DISPLAY = "Display"
     SECTION_DSP = "DSP"
+    SECTION_INPUT = "Input"
     ## Setting on GFX.ini
     SECTION_SETTINGS = "Settings"
     SECTION_HARDWARE = "Hardware"
@@ -118,7 +134,7 @@ class DolphinGenerator(Generator):
         return kl
 
     @staticmethod
-    def GetEmulationstationLanguage() -> str:
+    def GetFrontendLanguage() -> str:
         conf = keyValueSettings(recalboxFiles.recalboxConf)
         conf.loadFile(True)
         # Try to obtain from system language, then fallback to US or 
@@ -212,7 +228,7 @@ class DolphinGenerator(Generator):
     def mainConfiguration(self, system: Emulator, args):
         # Get Languages
         language = self.GetLanguage()
-        systemLanguage = self.GetEmulationstationLanguage()
+        systemLanguage = self.GetFrontendLanguage()
         gamecubeLanguage = self.GAMECUBE_LANGUAGES[language] if language in self.GAMECUBE_LANGUAGES else 0
         # Get Netplay configs
         nickname = self.GetNetplay()
@@ -221,6 +237,10 @@ class DolphinGenerator(Generator):
         biosGamecube = self.CheckGamecubeIpl()
         ## set Gamecube Wii U adapter
         padsGamecube = self.SetGamecubeWiiUAdapter()
+        # Get current rom path
+        import os
+        romName = os.path.basename(args.rom)
+        homeDir = args.rom.replace("/" + romName, "")
         
         # Load Configuration
         from configgen.settings.iniSettings import IniSettings
@@ -236,6 +256,7 @@ class DolphinGenerator(Generator):
             dolphinSettings.setBool(self.SECTION_DISPLAY, "Fullscreen", True)
         if Architecture().isX64:
             dolphinSettings.setBool(self.SECTION_DISPLAY, "RenderToMain", True)
+        dolphinSettings.setBool(self.SECTION_DISPLAY, "KeepWindowOnTop", True)
         # Logging
         dolphinSettings.setBool(self.SECTION_DSP, "CaptureLog", args.verbose)
         # Force audio backend on Pulse Audio
@@ -260,14 +281,23 @@ class DolphinGenerator(Generator):
         # GameList
         dolphinSettings.setBool(self.SECTION_GAMELIST, "ColumnID", True)
         # General
-        dolphinSettings.setInt(self.SECTION_GENERAL, "ISOPaths", 2)
-        dolphinSettings.setString(self.SECTION_GENERAL, "ISOPath0", "/recalbox/share/roms/gamecube")
-        dolphinSettings.setString(self.SECTION_GENERAL, "ISOPath1", "/recalbox/share/roms/wii")
+        dolphinSettings.setString(self.SECTION_GENERAL, "ISOPath0", self.ROM_PATHS['0'])
+        dolphinSettings.setString(self.SECTION_GENERAL, "ISOPath1", self.ROM_PATHS['1'])
+        if homeDir not in self.ROM_PATHS.values():
+            dolphinSettings.setString(self.SECTION_GENERAL, "ISOPath2", homeDir)
+            dolphinSettings.setInt(self.SECTION_GENERAL, "ISOPaths", 3)
+        else:
+            dolphinSettings.setInt(self.SECTION_GENERAL, "ISOPaths", 2)
         dolphinSettings.setBool(self.SECTION_GENERAL, "RecursiveISOPaths", True)
+        dolphinSettings.setBool(self.SECTION_GENERAL, "HotkeysRequireFocus", False)
         # Interface
         dolphinSettings.setString(self.SECTION_INTERFACE, "LanguageCode", language)
         dolphinSettings.setBool(self.SECTION_INTERFACE, "AutoHideCursor", True)
         dolphinSettings.setBool(self.SECTION_INTERFACE, "ConfirmStop", False)
+        dolphinSettings.setInt(self.SECTION_INTERFACE, "CursorVisibility", 0)
+        # Force OSD messages if RetroAchievements are enabled despite the choice made in frontend
+        if system.Retroachievements and system.Name == "gamecube" and not args.demo:
+            dolphinSettings.setBool(self.SECTION_INTERFACE, "OnScreenDisplayMessages", True)
         # Netplay
         dolphinSettings.setString(self.SECTION_NETPLAY, "Nickname", nickname)
         dolphinSettings.setBool(self.SECTION_NETPLAY, "UseUPNP", True)
@@ -275,6 +305,8 @@ class DolphinGenerator(Generator):
         dolphinSettings.setString(self.SECTION_NETPLAY, "TraversalChoice", "traversal")
         dolphinSettings.setBool(self.SECTION_NETPLAY, "UseIndex", True)
         dolphinSettings.setString(self.SECTION_NETPLAY, "IndexRegion", lobbyServer)
+        # Input
+        dolphinSettings.setString(self.SECTION_INPUT, "BackgroundInput", True)
 
         # Save configuration
         dolphinSettings.saveFile()
@@ -294,10 +326,10 @@ class DolphinGenerator(Generator):
         gfxSettings = IniSettings(DolphinGenerator.gfxFile, True)
         gfxSettings.loadFile(True)
 
-        # Hardware
-        gfxSettings.setBool(self.SECTION_HARDWARE, "VSync", True)
         # Settings
         gfxSettings.setBool(self.SECTION_SETTINGS, "ShowFPS", system.ShowFPS)
+        gfxSettings.setInt(self.SECTION_SETTINGS, "ShowVPS", system.ShowFPS)
+        gfxSettings.setInt(self.SECTION_SETTINGS, "ShowSpeed", system.ShowFPS)
         gfxSettings.setInt(self.SECTION_SETTINGS, "AspectRatio", gameRatio)
         gfxSettings.setBool(self.SECTION_SETTINGS, "HiresTextures", True)
         gfxSettings.setBool(self.SECTION_SETTINGS, "CacheHiresTextures", True)
@@ -324,27 +356,43 @@ class DolphinGenerator(Generator):
 
         retroAchievementsSettings.saveFile()
 
+    @staticmethod
+    def canVulkan(system: Emulator):
+        return Vulkan.vulkanAvailable() and system.VulkanDriver
+
     def generate(self, system: Emulator, playersControllers: ControllerPerPlayer, recalboxOptions: keyValueSettings, args) -> Command:
+        # Detect first the Game ID
+        from configgen.generators.dolphin.dolphinRomType import DolphinRomType
+        gameid = DolphinRomType.extract_gameid(args.rom)
+        print("GameID: {}".format(gameid))
+
+        video_driver = ''
+
         if not system.HasConfigFile:
             # Controllers
             import configgen.generators.dolphin.dolphinControllers as dolphinControllers
-            dolphinControllers.generateControllerConfig(system, playersControllers, recalboxOptions)
+            dolphinControllers.generateControllerConfig(system, playersControllers, recalboxOptions, gameid)
 
             self.mainConfiguration(system, args)
             self.gfxConfiguration(system)
             self.retroAchievementsConfiguration(system, args.demo)
 
-        # Use Vulkan if available or use OpenGL
-        if Vulkan.vulkanAvailable():
-            video_driver = "Vulkan"
-        else:
+            # Render auto choice
             video_driver = "OGL"
+
+            if Architecture().isX64 and self.canVulkan(system):
+                video_driver = "Vulkan"
+
+            if Architecture().isPi5:
+                if (system.CRTAdapter != "none" and system.Core == "dolphin") or (
+                        self.canVulkan(system) and gameid not in self.game_force_opengl):
+                    video_driver = "Vulkan"
 
         # Configure crtdesktop
         rez = getCrtResolution(system)
         createCrtDesktopRes(rez, system)
 
-        commandArray = [recalboxFiles.recalboxBins[system.Emulator], "-v", video_driver, "-e", args.rom]
+        commandArray = [recalboxFiles.recalboxBins[system.Emulator], "-v", video_driver, "-C", "Logger.Options.Verbosity=5", "-C", "Logger.Logs.CONSOLE=true", "-C", "Logger.Logs.CORE=true", "-C", "Logger.Logs.Video=true", "-e", args.rom]
         if system.HasArgs: commandArray.extend(system.Args)
 
         return Command(videomode=system.VideoMode, array=commandArray, env={"XDG_CONFIG_HOME": recalboxFiles.CONF, "XDG_DATA_HOME": recalboxFiles.SAVES, "QT_QPA_PLATFORM": "xcb"})

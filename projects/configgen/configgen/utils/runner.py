@@ -34,6 +34,8 @@ def runCommand(command, args, demoStartButtons, recalboxOptions, fixedScreenSize
 
     # Update environment
     import os
+    if "/usr/bin/dolphin-gui" in command.array and (Architecture().isPi5 or Architecture().isPi4):
+        os.environ.pop('MESA_LOADER_DRIVER_OVERRIDE', "vc4")
     command.env.update(os.environ)
     print("Running command: {}".format(" ".join(emulator_command)))
 
