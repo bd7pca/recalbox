@@ -944,7 +944,7 @@
     </gameList>
   </system>
   <!-- ********************************************************* Mame 2003-Plus ***************************************************************** -->
-  <system name="mame">
+  <system name="mame2003_plus">
     <!-- MANDATORY: emulator and core selected for lightgun -->
     <emulatorList>
       <emulator priority="1" name="libretro" core="mame2003_plus" corename="MAME" />
