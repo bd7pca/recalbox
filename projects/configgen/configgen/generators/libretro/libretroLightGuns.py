@@ -183,22 +183,28 @@ class libretroLightGun:
         for child in root.findall('system'):
             names: str = "|{}|".format(child.attrib["name"])
             # MAME special case: rely on user core
-            if names == "mame":
-                for emulatorListNode in child.findall("emulatorList"):
-                    for emulatorNode in emulatorListNode.findall("emulator"):
-                        if self.__System.Core == emulatorNode.attrib["core"]:
-                            return child
+            #if re.match(r"mame[0-9]+", names):
+            #    for emulatorListNode in child.findall("emulatorList"):
+            #        for emulatorNode in emulatorListNode.findall("emulator"):
+            #            if self.__System.Core == emulatorNode.attrib["core"]:
+            #                return child
             # Normal system
-            if finalName in names: return child
+            if finalName in names:
+                return child
         # Not found
         return None
 
     # Lookup emulator/core - Return emulator node
     def __lookupCore(self, systemNode: Element) -> Optional[Element]:
+        import re
         # Lookup user choice first
         for emulatorListNode in systemNode.findall("emulatorList"):
             for emulatorNode in emulatorListNode.findall("emulator"):
-                if self.__System.Core == emulatorNode.attrib["core"]:
+                if re.match(r"mame[0-9]+", self.__System.Core):
+                    if "mame" == emulatorNode.attrib["core"]:
+                        emulatorNode.attrib["core"] = self.__System.Core
+                        return emulatorNode
+                elif self.__System.Core == emulatorNode.attrib["core"]:
                     return emulatorNode
         # Lookup lowest priority
         priority: int = -1
