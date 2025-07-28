@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 import pytest
 import shutil
 from configgen.Emulator import Emulator
@@ -22,12 +22,12 @@ def emulator():
 
 @pytest.fixture
 def system_wii():
-    return Emulator(name='wii', videoMode='1920x1080', ratio='auto', emulator='dolphin', core='dolphin')
+    return Emulator(name='wii', videoMode='1920x1080', ratio='auto', emulator='dolphin', core='dolphin-gui')
 
 
 @pytest.fixture
 def system_gamecube():
-    return Emulator(name='gamecube', videoMode='1920x1080', ratio='auto', emulator='dolphin', core='dolphin')
+    return Emulator(name='gamecube', videoMode='1920x1080', ratio='auto', emulator='dolphin', core='dolphin-gui')
 
 
 @pytest.mark.usefixtures("controller_configuration")
@@ -35,7 +35,7 @@ def test_simple_generate_wii(emulator, system_wii, mocker, controller_configurat
     mocker.patch("configgen.generators.dolphin.dolphinControllers.EvdevGetJoystickName", return_value="Sony PLAYSTATION(R)3 Controller")
     command = emulator.generate(system_wii, controller_configuration, keyValueSettings("", False), Arguments('path/to/test'))
     assert command.videomode == '1920x1080'
-    assert command.array == ['/usr/bin/dolphin', '-v', 'OGL', '-e', 'path/to/test']
+    assert command.array == ['/usr/bin/dolphin', '-v', 'OGL', '-C', 'Logger.Options.Verbosity=5', '-C', 'Logger.Logs.CONSOLE=true', '-C', 'Logger.Logs.CORE=true', '-C', 'Logger.Logs.Video=true', '-e', 'path/to/test']
 
 
 @pytest.mark.usefixtures("controller_configuration")
@@ -43,4 +43,4 @@ def test_simple_generate_gamecube(emulator, system_gamecube, mocker, controller_
     mocker.patch("configgen.generators.dolphin.dolphinControllers.EvdevGetJoystickName", return_value="Sony PLAYSTATION(R)3 Controller")
     command = emulator.generate(system_gamecube, controller_configuration, keyValueSettings("", False), Arguments('path/to/test'))
     assert command.videomode == '1920x1080'
-    assert command.array == ['/usr/bin/dolphin', '-v', 'OGL', '-e', 'path/to/test']
+    assert command.array == ['/usr/bin/dolphin', '-v', 'OGL', '-C', 'Logger.Options.Verbosity=5', '-C', 'Logger.Logs.CONSOLE=true', '-C', 'Logger.Logs.CORE=true', '-C', 'Logger.Logs.Video=true', '-e', 'path/to/test']
