@@ -4,6 +4,73 @@ This file will be processed and will be distributed with Recalbox Releases.
 The text, located between the first `## Version XXX` and the second one, will appear
 as release notes for end user on a Recalbox upgrade.
 
+## Version 10.0-patron-2-alpha-7
+
+- Amelioration de la Feature 1G1R
+  - Amelioration du choix des régions prioritaires
+  - Fonctionne mieux pour les jeux multi k7/d7/CD (ordinateur ou consoles CD)
+- Unification des gamelists:
+  - Entêtes de tri disponibles en arcade
+  - Gamelist de la recherche identique aux gamelist systèmes
+- Passage au nouveau gestionnaire de texture:
+  - Fluidification de l'interface, surtout pour les supports lents ou les NAS
+  - Corrige les problèmes de caractère manquants
+  - Corrige les soucis avec les thèmes chargé en image  
+- Ajout du support de Supermodel RPI5 + CRT
+- Ajout du support de Dolphin standalone RPI5 + CRT
+- Mame passe en 0.278
+- Ajout du support du boitier Dreamcase
+
+**Version 10.0-patron-2-alpha-5**
+
+- Ajout du mode 2 joueurs pour GunCon 2
+- Utilisation du moteur glcore pour tous les cores par defaut
+  - Fallback sur moteur gl lorsque des shaders sont utilisés
+  - tous les emulateurs sont a tester (hdmi ou crt) et on devrait avoir de meilleurs perfs sur les jeux 3d
+- Supermodel (emulateur Sega Model 3) sur pi5
+  - Mise à jour de l'émulateur (tester aussi sur PC)
+  - Tester l'ensemble des jeux
+  - Vérifier si le dossier NVRAM existe avec des fichiers au format .nv
+  - Tester les 18 options avancés de l'émulateur
+- bump lr-scummvm (OpenGL dispo pour les jeux 3d)
+- bump lr-dolphin (basé sur dolphin 2503)
+
+**Version 10.0-patron-2-alpha-4.1**
+
+Fixes:
+- crt: fix libretro dolphin sur crt
+- crt: fix l'affichage 480i pour le frontend sur recalbox rgb jamma
+
+Bumps:
+- lr-mednafen-saturn
+  - correction de rapport d'aspect & cropping
+  - ajout d'options de couleur du viseur pour les lightguns
+  - ajout d'une option concernant la désentrelacement (Deinterlace Method)
+  - mise à jour varié de libraries comme libchrd & zstd
+- lr-gearsystem
+  - ajouts de quelques options de core comme pour forcer un rapport d'aspect, overscan, cacher la barre de gauche sur SMS, pour le viseur du lightgun aussi
+  - ajout du support du light phaser
+  - ajout du support du paddle control
+- lr-genesisplusgx-wide
+  - sync avec lr-genesisplusgx
+  - Fix nonstandard default for CD add-on (MD mode)
+- lr-picodrive
+  - correctifs divers
+  - ajout de la compilation gcc14
+  - support du megasd
+  - support du j-cart
+  - support du pico keyboard
+  - support du clavier sc-3000 (wip)
+  - support des tapes sc-3000
+
+Thèmes:
+- Correction de la priorité des propriétés localisées
+- Ajout des valeurs de subsets localisables
+- Correction des descriipteur de subset libres non fonctionnels
+- Correction des positions des textes dans le theme gameclip par defaut
+- Correction des variables users non remplacées dans certains cas
+- Amélioration des variables à valeurs aléatoires
+
 ## Version 10
 
 ### Hardware
