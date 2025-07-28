@@ -5,6 +5,7 @@ The text, located between the first `## Version XXX` and the second one, will ap
 as release notes for end user on a Recalbox upgrade.
 
 ## Version 10
+
 ### Hardware
 - Add RPi5 2GB support
 - Add 64Pi Case support
@@ -28,7 +29,7 @@ as release notes for end user on a Recalbox upgrade.
 - Add NetPlay support for cores libretro-gpsp and libretro-dosbox-pure
 - Add original xbox emulator (xemu)
 - Add new search by aliases or licences
-- Add new One Game One Rom filter
+- Add new One Game One Rom (1G1R) feature
 - Add new Atari core, HatariB set as new default emulator for Atari ST(E)/Mega ST(E)/TT/Falcon
 - Add AppleWin libretro core in Apple II system
 - Add libretro dolphin
@@ -98,6 +99,8 @@ as release notes for end user on a Recalbox upgrade.
 - Libretro Scummvm
   - Enable subtitle
   - Possibility to choose language inside .scummvm file
+- Smoother system and gamelist browsing (new texture manager w/ background loading)
+- Gamelist & Arcade gamelist unification
 
 ### Fixes
 - Fix hidden and/or empty being shown after some user operations
