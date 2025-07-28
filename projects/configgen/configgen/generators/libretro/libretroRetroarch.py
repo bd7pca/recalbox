@@ -1,4 +1,4 @@
-from typing import Dict, List
+from typing import List
 
 import configgen.recalboxFiles as recalboxFiles
 from configgen.Emulator import Emulator
@@ -32,7 +32,7 @@ class LibretroRetroarch:
         "19/14",
         "30/17",
         "32/9",
-        "config", #20
+        "config",  # 20
         "squarepixel",
         "coreprovided",
         "custom",
@@ -368,6 +368,9 @@ class LibretroRetroarch:
         settings.setBool("sort_savefiles_enable", False)
         settings.setBool("sort_savestates_enable", False)
 
+        # Core assets path for dolphin
+        settings.setString("core_assets_directory", "/recalbox/share/bios/dolphin-emu/")
+
         # Use bios in directories
         # Most of the case are by core name
         match self.system.Core:
@@ -447,12 +450,12 @@ class LibretroRetroarch:
                 else:
                     settings.setString("system_directory", recalboxFiles.BIOS)
             case _:
-                settings.setString("system_directory", recalboxFiles.BIOS);
+                settings.setString("system_directory", recalboxFiles.BIOS)
 
         # We have a few to use by system name - when there are multiple cores with same bios
-        amigaSystems = ["amiga600", "amiga1200", "amigacdtv", "amigacd32"];
+        amigaSystems = ["amiga600", "amiga1200", "amigacdtv", "amigacd32"]
         if self.system.Name in amigaSystems:
-            settings.setString("system_directory", recalboxFiles.BIOS + "/amiga/bios");
+            settings.setString("system_directory", recalboxFiles.BIOS + "/amiga/bios")
         elif self.system.Name == 'fds':
             settings.setString("system_directory", recalboxFiles.BIOS + "/fds")
         elif self.system.Name == 'lynx':
@@ -462,4 +465,4 @@ class LibretroRetroarch:
         elif self.system.Name == 'saturn':
             settings.setString("system_directory", recalboxFiles.BIOS + "/saturn")
 
-        print("Bios directory: {}".format(settings.getString("system_directory", recalboxFiles.BIOS)));
+        print("Bios directory: {}".format(settings.getString("system_directory", recalboxFiles.BIOS)))
