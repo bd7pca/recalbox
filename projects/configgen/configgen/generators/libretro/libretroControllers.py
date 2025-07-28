@@ -176,7 +176,8 @@ class LibretroControllers:
         InputItem.ItemStart : 'start',
         InputItem.ItemSelect: 'select'
     }
-    def __init__(self, system: Emulator, recalboxOptions: keyValueSettings, retroarchConfig: keyValueSettings, coreSettings: keyValueSettings, remap: keyValueSettings, controllers: ControllerPerPlayer, nodefaultkeymap: bool):
+
+    def __init__(self, system: Emulator, recalboxOptions: keyValueSettings, retroarchConfig: keyValueSettings, coreSettings: keyValueSettings, remap: keyValueSettings, controllers: ControllerPerPlayer, nodefaultkeymap: bool, rom: str):
         self.system: Emulator = system
         self.recalboxOptions: keyValueSettings = recalboxOptions
         self.settings: keyValueSettings = retroarchConfig
@@ -184,6 +185,7 @@ class LibretroControllers:
         self.controllers: ControllerPerPlayer = controllers
         self.remap: keyValueSettings = remap
         self.nodefaultkeymap: bool = nodefaultkeymap
+        self.rom: str = rom
         self.retroarchspecials: Dict[int, str] = dict(LibretroControllers.retroarchspecialsnomenu)
         self.retroarchspecials[InputItem.ItemB] = 'menu_toggle'
         self.jammaspecials: Dict[int, str] = {}
@@ -241,6 +243,19 @@ class LibretroControllers:
         # Set Hotkey
         self.setHotKey()
 
+        # Dolphin remap specific
+        if self.system.Core == 'dolphin':
+            from configgen.generators.dolphin.dolphinRomType import DolphinRomType
+            import configgen.generators.dolphin.dolphinControllers as DolphinControllers
+            gameid = DolphinRomType.extract_gameid(self.rom)
+
+            if gameid and (gameid not in DolphinControllers.sidewaysWiiGames or gameid[0].upper() not in DolphinControllers.wiiVirtualConsoles):
+                # We should define to use the controller type 'WiiMote (sideways)' but RetroArch inverted them
+                # For now, if a game is NOT in those list, define to use 'WiiMote (sideways)' even if those games are not sideways
+                # Configure for all users currently, not sure if it can be made more granular (specific controller for specific player)
+                for player in self.controllers:
+                    self.remap.setInt("input_libretro_device_p{}".format(player), 769)
+
         # Set driver
         if inputDriver == "auto": inputDriver = self.getInputDriver()
         self.settings.setString("input_joypad_driver", inputDriver)
@@ -277,7 +292,7 @@ class LibretroControllers:
         for dirkey in LibretroControllers.retroarchdirs:
             if controller.HasInput(dirkey):
                 if controller.Input(dirkey).Type in (InputItem.TypeButton, InputItem.TypeHat):
-                    if system.Name in('atomiswave', 'naomi2', 'naomigd'):
+                    if system.Name in ('atomiswave', 'naomi2', 'naomigd'):
                         return 3
                     return 1
         return 0
@@ -300,8 +315,8 @@ class LibretroControllers:
                 return 99
             print(f"controller {controller_id} code evdev {inp.Code} mapped to ra id {self.button_mapping[controller_id][inp.Code]}")
             return self.button_mapping[controller_id][inp.Code]
-        if inp.IsAxis:   return ('-' if inp.Value < 0 else '+') + str(inp.Id)
-        if inp.IsHat:    return 'h' + str(inp.Id) + LibretroControllers.hatstoname[inp.Value]
+        if inp.IsAxis: return ('-' if inp.Value < 0 else '+') + str(inp.Id)
+        if inp.IsHat : return 'h' + str(inp.Id) + LibretroControllers.hatstoname[inp.Value]
         raise TypeError
 
     # May change the sign of a joystick axis if rotated
@@ -313,7 +328,6 @@ class LibretroControllers:
             if jskey == InputItem.ItemJoy2Up and standardAxis == "+":
                 return "-"
         return standardAxis
-
 
     # Write a configuration for a specified controller
     def buildController(self, controller: Controller, playerIndex: int, system: Emulator, remapConfig: keyValueSettings):
@@ -419,14 +433,14 @@ class LibretroControllers:
         else:
             if playerIndex in self.CORE_TO_PLAYER_DEVICE and system.Core in self.CORE_TO_PLAYER_DEVICE[playerIndex]:
                 remapConfig.setInt("input_libretro_device_p{}".format(playerIndex),
-                   self.CORE_TO_PLAYER_DEVICE[playerIndex][system.Core])
+                                   self.CORE_TO_PLAYER_DEVICE[playerIndex][system.Core])
             # Rumble
             if not is_jamma:
                 rumbleRemapConfig = {
-                    "pcsx_rearmed": [ '517', '1'],
+                    "pcsx_rearmed"   : ['517', '1'],
                     "mednafen_psx_hw": ['517', '1'],
-                    "mednafen_psx":[ '517', '1'],
-                    "swanstation": [ '261', '1']
+                    "mednafen_psx"   : ['517', '1'],
+                    "swanstation"    : ['261', '1']
                 }
 
                 rumbleCoreConfig = {

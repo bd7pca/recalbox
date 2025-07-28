@@ -14,10 +14,10 @@ def test_given_rumble_on_playstation_then_set_core_option(controller_configurati
     psx = Emulator(name='psx', videoMode='1920x1080', ratio='auto', emulator='libretro',
                         core='pcsx_rearmed')
     coreSettings = keyValueSettings("")
-    lrControllers = LibretroControllers(psx, keyValueSettings(""), keyValueSettings(""), coreSettings, keyValueSettings(""), controller_configuration, False)
+    lrControllers = LibretroControllers(psx, keyValueSettings(""), keyValueSettings(""), coreSettings, keyValueSettings(""), controller_configuration, False, "")
 
     recalboxConf = keyValueSettings("")
-    recalboxConf.setBool("global.rumble",True)
+    recalboxConf.setBool("global.rumble", True)
     extraArgs = ExtraArguments('1920x1080', "", "", "", "", "", "", "", "", "", "", "", "")
     psx.configure(recalboxConf, extraArgs)
 
@@ -29,10 +29,10 @@ def test_given_rumble_disabled_on_playstation_then_set_core_option_to_disabled(c
     psx = Emulator(name='psx', videoMode='1920x1080', ratio='auto', emulator='libretro',
                         core='pcsx_rearmed')
     coreSettings = keyValueSettings("")
-    lrControllers = LibretroControllers(psx, keyValueSettings(""), keyValueSettings(""), coreSettings, keyValueSettings(""), controller_configuration, False)
+    lrControllers = LibretroControllers(psx, keyValueSettings(""), keyValueSettings(""), coreSettings, keyValueSettings(""), controller_configuration, False, "")
 
     recalboxConf = keyValueSettings("")
-    recalboxConf.setBool("global.rumble",False)
+    recalboxConf.setBool("global.rumble", False)
     extraArgs = ExtraArguments('1920x1080', "", "", "", "", "", "", "", "", "", "", "", "")
     psx.configure(recalboxConf, extraArgs)
 
