@@ -183,11 +183,11 @@ class libretroLightGun:
         for child in root.findall('system'):
             names: str = "|{}|".format(child.attrib["name"])
             # MAME special case: rely on user core
-            #if re.match(r"mame[0-9]+", names):
-            #    for emulatorListNode in child.findall("emulatorList"):
-            #        for emulatorNode in emulatorListNode.findall("emulator"):
-            #            if self.__System.Core == emulatorNode.attrib["core"]:
-            #                return child
+            if names == "|mame2003_plus|":
+                for emulatorListNode in child.findall("emulatorList"):
+                    for emulatorNode in emulatorListNode.findall("emulator"):
+                        if self.__System.Core == emulatorNode.attrib["core"]:
+                            return child
             # Normal system
             if finalName in names:
                 return child
@@ -200,7 +200,7 @@ class libretroLightGun:
         # Lookup user choice first
         for emulatorListNode in systemNode.findall("emulatorList"):
             for emulatorNode in emulatorListNode.findall("emulator"):
-                if re.match(r"mame[0-9]+", self.__System.Core):
+                if re.match(r"mame0[0-9]+", self.__System.Core):
                     if "mame" == emulatorNode.attrib["core"]:
                         emulatorNode.attrib["core"] = self.__System.Core
                         return emulatorNode
@@ -309,7 +309,10 @@ class libretroLightGun:
         if self.__debug: self.__Log('Original emulator: {} / {}'.format(self.__System.Emulator, self.__System.Core))
 
         # Lookup system node
-        system: Optional[Element] = self.__lookupPlatform(root, system_name)
+        if self.__System.Core == "mame2003_plus":
+            system: Optional[Element] = self.__lookupPlatform(root, "mame2003_plus")
+        else:
+            system: Optional[Element] = self.__lookupPlatform(root, system_name)
         if system is None:
             if self.__debug: self.__Log('System {} not found'.format(system_name))
             return False
