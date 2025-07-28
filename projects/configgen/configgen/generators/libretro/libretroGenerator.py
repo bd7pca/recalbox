@@ -258,6 +258,7 @@ class LibretroGenerator(Generator):
         config: Dict[str, Any] = {"genesis_plus_gx_wide_h40_extra_columns": "{}".format(currentColumns) }
         return config
 
+    @staticmethod
     def configureFlycastWide(system: Emulator) -> Dict[str, Any]:
         return {"reicast_widescreen_hack": '"enabled"' if system.WideScreenMode else '"disabled"'}
 
@@ -637,7 +638,6 @@ class LibretroGenerator(Generator):
         return configuration.getRetroarchConfigurationFileName(), \
             configuration.getRetroarchOverridesFileName(), \
             commandArgs, pre, post
-
 
     # Configure retroarch and return a command
     def generate(self, system: Emulator, playersControllers: ControllerPerPlayer, recalboxOptions: keyValueSettings,
