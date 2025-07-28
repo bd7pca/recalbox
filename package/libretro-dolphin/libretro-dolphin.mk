@@ -38,7 +38,7 @@ define LIBRETRO_DOLPHIN_INSTALL_TARGET_CMDS
 	$(INSTALL) -D $(@D)/dolphin_libretro.so \
 		$(TARGET_DIR)/usr/lib/libretro/dolphin_libretro.so
 	mkdir -p $(TARGET_DIR)/recalbox/share_upgrade/bios/dolphin-emu/Sys
-	cp -R $(@D)/Sys/* $(TARGET_DIR)/recalbox/share_upgrade/bios/dolphin-emu/Sys
+	cp -R $(@D)/Data/Sys/* $(TARGET_DIR)/recalbox/share_upgrade/bios/dolphin-emu/Sys
 endef
 
 $(eval $(cmake-package))
