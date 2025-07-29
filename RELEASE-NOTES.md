@@ -56,6 +56,7 @@ as release notes for end user on a Recalbox upgrade.
 - Add Geargrafx core
 - Add Kodi PLEX plugin
 - Remove Linapple
+- Add Holani core (Atari Lynx)
 
 ### Improvements
 - New original system logos in the Frontend !
