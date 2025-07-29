@@ -20,6 +20,8 @@ void Svg::Load()
     return;
   }
 
+  static Mutex sGlobalLocker; // Avoid parsing issues due to non thread-safe parsing
+  Mutex::AutoLock lock2(sGlobalLocker);
   mImage = nsvgParse((char*)mContent.BufferReadWrite(), "px", 96);
   if (mImage == nullptr)
   {

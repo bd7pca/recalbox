@@ -32,7 +32,7 @@ class IImage
     virtual int Height() = 0;
 
     //! Get cache size, in byte
-    virtual int CacheSize() const = 0;
+    [[nodiscard]] virtual int CacheSize() const = 0;
 
     //! Clear any cache to free mémory
     virtual void ClearCaches() = 0;
@@ -46,10 +46,10 @@ class IImage
     virtual bool Rasterize(int requestedWidth, int requestedHeight) = 0;
 
     //! Get rasterized bitmap data
-    virtual const ByteArray& GetBitmapData() const = 0;
+    [[nodiscard]] virtual const ByteArray& GetBitmapData() const = 0;
 
     //! Get path
-    const Path& FilePath() const { return mPath; }
+    [[nodiscard]] const Path& FilePath() const { return mPath; }
 
   protected:
     //! Image file path
