@@ -25,6 +25,9 @@ RenderingError TextureManager::RequestTextureLoading(Texture& texture, bool noDe
   if (texture.mTexture->Status() != TextureHolder::Status::Unloaded)
     return RenderingError::NoError;
 
+  // Set the new status to avoid re-entry issues
+  texture.mTexture->StartLoading();
+
   // Load immediately?
   if (noDelay || texture.mTexture->MustLoadImmediately())
     return ThreadPoolRunJob(texture);
@@ -102,7 +105,7 @@ RenderingError TextureManager::ThreadPoolRunJob(Texture& feed)
   // either from the thread pool, or from direct calls
   // Check CPU/GPU OOM and process unloading of oldest texture until
   // enough space has been freed
-  if (feed.mTexture->Status() == TextureHolder::Status::Unloaded)
+  if (feed.mTexture->Status() < TextureHolder::Status::Loading)
     for(;;)
     {
       // Load is ok?
@@ -216,7 +219,7 @@ void TextureManager::ShowStatistics()
     {
       countLoaded   += texture->Status() == TextureHolder::Status::Loaded   ? 1 : 0;
       countUnloaded += texture->Status() == TextureHolder::Status::Unloaded ? 1 : 0;
-      countLoading  += texture->Status() == TextureHolder::Status::Loading  ? 1 : 0;
+      countLoading  += texture->Status() == TextureHolder::Status::Loading || texture->Status() == TextureHolder::Status::Queued  ? 1 : 0;
       countSVG      += texture->IsSVG() ? 1 : 0;
       estimatedCPUMemory += texture->CPUConsummed();
       estimatedGPUMemory += texture->GPUConsummed();
