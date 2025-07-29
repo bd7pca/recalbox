@@ -39,6 +39,7 @@ class TextureHolder : private INoCopy, public IUnloadable
     enum class Status
     {
       Unloaded, //!< Texture is not loaded yet or has been unloaded
+      Queued,   //!< Texture has been queued for loading
       Loading,  //!< Texture is currently loading
       Loaded,   //!< Texture is loaded
     };
@@ -160,6 +161,11 @@ class TextureHolder : private INoCopy, public IUnloadable
 
     //! Return the texture as a IUnloadable object
     IUnloadable& AsIUnloadable() { return *((IUnloadable*)this); }
+
+    /*!
+     * @brief Set the status to Loading by anticipation, to avoid re-entry issues
+     */
+    void StartLoading() { mStatus = Status::Queued; }
 
     /*!
      * @brief Get resource size

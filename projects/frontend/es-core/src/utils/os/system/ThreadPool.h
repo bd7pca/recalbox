@@ -233,7 +233,8 @@ template<class FeedObject, class ResultObject> class ThreadPool
 
     void QuickSortAscending(std::vector<IndexedFeed>& items, int low, int high)
     {
-      int Low = low, High = high;
+      int Low = low;
+      int High = high;
       const IndexedFeed& pivot = items[(Low + High) >> 1];
       do
       {
