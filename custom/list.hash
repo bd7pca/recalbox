@@ -56,6 +56,8 @@ fa87cb25f92053decca83181658b765f  package/ntp/ntp.mk
 a85f25c48df75412676b624e65624136  package/rpi-firmware/rpi-firmware.mk
 22f44f64c7898d67e67781f7472ce4ed  package/rtl8821cu/rtl8821cu.hash
 7d12f0bdb795697570362206213fd65e  package/rtl8821cu/rtl8821cu.mk
+90234b1a37825b4be20e414d8bbfc859  package/rust-bin/rust-bin.hash
+f324d5e9787124d1e70de70a6ada4abb  package/rust-bin/rust-bin.mk
 cc46bc8b0b7a7c0100e6c43579c02b52  package/sdl2/sdl2.hash
 76f7ad8182e90a8b4d5c31c2c8708550  package/sdl2/sdl2.mk
 f976cbc5a7299cfc48ec83f255ddf85b  package/sdl2_mixer/sdl2_mixer.mk
