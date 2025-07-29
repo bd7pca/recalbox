@@ -40,7 +40,7 @@ class Svg : public IImage
     bool Rasterize(int width, int height) final;
 
     //! Get rasterized bitmap data
-    const ByteArray& GetBitmapData() const final { return mBitmap; };
+    [[nodiscard]] const ByteArray& GetBitmapData() const final { return mBitmap; };
 
     //! Get image width
     int Width() final;
@@ -49,7 +49,7 @@ class Svg : public IImage
     int Height() final;
 
     //! Get cache size, in byte
-    int CacheSize() const final { return mContent.Count() + mBitmap.Count(); }
+    [[nodiscard]] int CacheSize() const final { return mContent.Count() + mBitmap.Count(); }
 
     //! Clear any cache to free memory
     void ClearCaches() final;
