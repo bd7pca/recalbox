@@ -165,7 +165,7 @@ class TextureHolder : private INoCopy, public IUnloadable
     /*!
      * @brief Set the status to Loading by anticipation, to avoid re-entry issues
      */
-    void StartLoading() { mStatus = Status::Queued; }
+    void StartLoading() { mStatus = Status::Queued; Touch(); }
 
     /*!
      * @brief Get resource size

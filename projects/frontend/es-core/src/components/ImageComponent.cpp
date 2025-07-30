@@ -178,16 +178,7 @@ void ImageComponent::Render(const Transform4x4f& parentTrans)
   // Lazy path initialisation
   if (mNewPathRequired)
   {
-    if (mPath.IsEmpty() || !TextureManager::Exists(mPath)) mTexture.Clear();
-    else
-    {
-      TextureHolder::Properties textureProperties = TextureHolder::Properties::None;
-      if (hasFlag(mProps, ImgProps::ImmediateLoad)) textureProperties |= TextureHolder::Properties::ImmediateLoad;
-      if (hasFlag(mProps, ImgProps::NoCache)) textureProperties |= TextureHolder::Properties::NoCache;
-      if (hasFlag(mProps, ImgProps::NoFiltering)) textureProperties |= TextureHolder::Properties::NoFiltering;
-      mTexture = TextureManager::Instance().Create(mPath, (int)mTargetSize.x(), (int)mTargetSize.y() , textureProperties);
-      if (hasFlag(mProps, ImgProps::ImmediateLoad)) TextureManager::Instance().RequestTextureLoading(mTexture, true);
-    }
+    StartLoading();
     mNewPathRequired = false;
   }
   // Lazy resising
@@ -325,4 +316,18 @@ void ImageComponent::setKeepRatio(bool keepRatio)
 void ImageComponent::Update(int deltaTime)
 {
   (void)deltaTime;
+}
+
+void ImageComponent::StartLoading()
+{
+  if (mPath.IsEmpty() || !TextureManager::Exists(mPath)) mTexture.Clear();
+  else
+  {
+    TextureHolder::Properties textureProperties = TextureHolder::Properties::None;
+    if (hasFlag(mProps, ImgProps::ImmediateLoad)) textureProperties |= TextureHolder::Properties::ImmediateLoad;
+    if (hasFlag(mProps, ImgProps::NoCache)) textureProperties |= TextureHolder::Properties::NoCache;
+    if (hasFlag(mProps, ImgProps::NoFiltering)) textureProperties |= TextureHolder::Properties::NoFiltering;
+    mTexture = TextureManager::Instance().Create(mPath, (int)mTargetSize.x(), (int)mTargetSize.y() , textureProperties);
+    if (hasFlag(mProps, ImgProps::ImmediateLoad)) TextureManager::Instance().RequestTextureLoading(mTexture, false);
+  }
 }
