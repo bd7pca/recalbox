@@ -4,7 +4,13 @@ This file will be processed and will be distributed with Recalbox Releases.
 The text, located between the first `## Version XXX` and the second one, will appear
 as release notes for end user on a Recalbox upgrade.
 
-## Version 10.0-patron-2-alpha-7
+## Version 10.0-patron-2-alpha-7.2
+
+- Repriorisation du chargement des images (celles à l'écran sont prioritaires)
+- Fix de l'installer nVidia
+- Ajout de lr-holani (core Lynx)
+
+**Version 10.0-patron-2-alpha-7**
 
 - Amelioration de la Feature 1G1R
   - Amelioration du choix des régions prioritaires
