@@ -1,5 +1,8 @@
 #pragma once
 
+#include <vector>
+#include <utils/os/system/IndexedFeed.h>
+
 template<class FeedObject, class ResultObject> class IThreadPoolWorkerInterface
 {
   public:
@@ -29,4 +32,12 @@ template<class FeedObject, class ResultObject> class IThreadPoolWorkerInterface
      * @param total Total jobs
      */
     virtual void ThreadPoolTick(int completed, int total) { (void)completed; (void)total; };
+
+    /*!
+     * @brief Implementation must return a valid index to the next item to be processed
+     * if the index is invalid, the next item is the top stack
+     * @param list List into which to select the next item
+     * @return Next item index
+     */
+    virtual int ThreadPoolNextFeedIndex(const std::vector<IndexedFeed<FeedObject>>& list) { (void)list; return -1; }
 };
