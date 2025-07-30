@@ -73,6 +73,7 @@ void SystemView::AssignSystemLogo(const SystemData& system, const ThemeData& the
     ImageComponent* logo = new ImageComponent(mWindow, ImgProps::KeepRatio);
     logo->setResize(mCarousel.logoSize * mCarousel.logoScale);
     logo->DoApplyThemeElement(theme, "system", "logo", ThemePropertyCategory::Path | ThemePropertyCategory::Color);
+    logo->StartLoading();
     entry.data.logo = std::shared_ptr<ImageComponent>(logo);
     if (isDefault)
     {
@@ -89,6 +90,7 @@ void SystemView::AssignSystemLogo(const SystemData& system, const ThemeData& the
     logo->setResize(mCarousel.logoSize * mCarousel.logoScale);
     logo->setImage(internalLogoPath, false);
     logo->DoApplyThemeElement(theme, "system", "logo", ThemePropertyCategory::Color);
+    logo->StartLoading();
     entry.data.logo = std::shared_ptr<ImageComponent>(logo);
   }
   else
@@ -112,6 +114,7 @@ void SystemView::AssignSystemLogo(const SystemData& system, const ThemeData& the
       logo->setResize(mCarousel.logoSize * mCarousel.logoScale);
       logo->setColor(0xFF);
       logo->setImage(Genres::GetResourcePath(genre), false);
+      logo->StartLoading();
       entry.data.logo = std::shared_ptr<ImageComponent>(logo);
 
       TextComponent* text = new TextComponent(mWindow, system.FullName(), mCarousel.fontmedium,

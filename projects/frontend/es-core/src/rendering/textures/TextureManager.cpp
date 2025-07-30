@@ -91,8 +91,9 @@ bool TextureManager::UnloadTheOldest(bool cpu)
 
 RenderingError TextureManager::ThreadPoolRunJob(Texture& feed)
 {
-  #ifdef DEBUG
-  ShowStatistics();
+  #ifdef BETA
+  if (Log::ReportingLevel(LogType::Generic) >= LogLevel::LogDebug)
+    ShowStatistics();
   #endif
 
   //if (mTextures.size() > 10)
@@ -127,8 +128,9 @@ RenderingError TextureManager::ThreadPoolRunJob(Texture& feed)
         case RenderingError::NoResource: return RenderingError::NoResource;
       }
 
-      #ifdef DEBUG
-      ShowStatistics();
+      #ifdef BETA
+      if (Log::ReportingLevel(LogType::Generic) >= LogLevel::LogDebug)
+        ShowStatistics();
       #endif
     }
 

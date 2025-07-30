@@ -59,6 +59,9 @@ class ImageComponent : public ThemableComponent
 
     bool hasImage() { return mTexture.Valid(); }
 
+    // Immediately load the image or start background loading if ImgProps does not contains ImmediateLoading
+    void StartLoading();
+
     /*!
      * @brief Called once per frame. Override to implement your own drawings.
      * Call your base::Update() to ensure animation and childrens are updated properly
