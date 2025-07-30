@@ -1,7 +1,7 @@
 config BR2_PACKAGE_LIBRETRO_HOLANI
 	bool "libretro-holani"
-	select BR2_PACKAGE_CLANG
 	depends on BR2_PACKAGE_RETROARCH
+	select BR2_PACKAGE_CLANG
 	help
 	  Libretro implementation of holani, an Atari Lynx emulator
 
