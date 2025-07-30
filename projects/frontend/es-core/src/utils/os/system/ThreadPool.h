@@ -6,6 +6,7 @@
 #include <utils/os/system/Thread.h>
 #include <utils/os/system/Signal.h>
 #include <utils/os/system/IThreadPoolWorkerInterface.h>
+#include "IndexedFeed.h"
 
 template<class FeedObject, class ResultObject> class ThreadPool
 {
@@ -27,36 +28,6 @@ template<class FeedObject, class ResultObject> class ThreadPool
         IndexedResult(int index, ResultObject result)
           : Index(index),
             Result(result)
-        {
-        }
-    };
-
-    /*!
-     * @brief Indexed feed (e.g: Feed + injection index)
-     */
-    struct IndexedFeed
-    {
-      public:
-        int        Index;    //!< Index
-        int        Priority; //!< Priority - Lowest priority are processed first
-        FeedObject Feed;     //!< Source object
-
-        /*!
-         * @brief Constructor
-         * @param index Index
-         * @param feed Result
-         */
-        IndexedFeed(int index, FeedObject feed, int priority = 0)
-          : Index(index),
-            Priority(priority),
-            Feed(feed)
-        {
-        }
-
-        IndexedFeed()
-          : Index(0),
-            Priority(0),
-            Feed()
         {
         }
     };
@@ -93,7 +64,7 @@ template<class FeedObject, class ResultObject> class ThreadPool
     //! Worker threads
     std::vector<WorkerThread*> mThreads;
     //! Queue of waiting jobs
-    std::vector<IndexedFeed>   mQueue;
+    std::vector<IndexedFeed<FeedObject>>   mQueue;
     //! Queue of results
     std::vector<IndexedResult> mResults;
     //! Queues protection
@@ -113,14 +84,22 @@ template<class FeedObject, class ResultObject> class ThreadPool
      * @brief Pop next feed object
      * @return Feed object or null if the queue is empty
      */
-    bool PopFeed(IndexedFeed& result)
+    bool PopFeed(IndexedFeed<FeedObject>& result)
     {
       mStackMutex.Lock();
       bool ok = !mQueue.empty();
       if (ok)
       {
-        result = mQueue.back();
-        mQueue.pop_back();
+        if (int nextIndex = mInterface->ThreadPoolNextFeedIndex(mQueue); (unsigned int)nextIndex < (unsigned int)mQueue.size())
+        {
+          result = mQueue[nextIndex];
+          mQueue.erase(mQueue.begin() + nextIndex);
+        }
+        else
+        {
+          result = mQueue.back();
+          mQueue.pop_back();
+        }
       }
       mStackMutex.UnLock();
       return ok;
@@ -224,18 +203,18 @@ template<class FeedObject, class ResultObject> class ThreadPool
       if (ok)
       {
         result = mResults.back().Result;
-        index  = mResults.back().Index;
+        index = mResults.back().Index;
         mResults.pop_back();
       }
       mStackMutex.UnLock();
       return ok;
     }
 
-    void QuickSortAscending(std::vector<IndexedFeed>& items, int low, int high)
+    void QuickSortAscending(std::vector<IndexedFeed<FeedObject>>& items, int low, int high)
     {
       int Low = low;
       int High = high;
-      const IndexedFeed& pivot = items[(Low + High) >> 1];
+      const IndexedFeed<FeedObject>& pivot = items[(Low + High) >> 1];
       do
       {
         while(items[Low].Priority  < pivot.Priority) Low++;
@@ -344,7 +323,7 @@ void ThreadPool<FeedObject, ResultObject>::WorkerThread::Run()
       mSignal.WaitSignal();
 
     // Get feed
-    IndexedFeed feed;
+    IndexedFeed<FeedObject> feed;
     while(mParent.PopFeed(feed))
       if (mParent.mInterface != nullptr)
       {
