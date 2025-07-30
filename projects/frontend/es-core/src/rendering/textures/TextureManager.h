@@ -43,7 +43,14 @@ class TextureManager : public StaticLifeCycleControler<TextureManager>
      * @param feed Feed object to process
      * @return Result Object
      */
-    RenderingError ThreadPoolRunJob(Texture& feed) override;
+    RenderingError ThreadPoolRunJob(Texture& feed) final;
+
+    /*!
+     * @brief Select next texture to load
+     * @param list List into which to select the next item
+     * @return Next item index
+     */
+    int ThreadPoolNextFeedIndex(const std::vector<IndexedFeed<Texture>>& list) final;
 
     /*!
      * @brief Called asap by the main thread when a job complete, regarding the tick duration

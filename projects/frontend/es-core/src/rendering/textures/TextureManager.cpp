@@ -287,3 +287,16 @@ void TextureManager::WatchCPUMemory()
   if (freeMemory < halfMemory && freeMemory < oneGigabyte)
     UnloadTheOldest(true);
 }
+
+int TextureManager::ThreadPoolNextFeedIndex(const std::vector<IndexedFeed<Texture>>& list)
+{
+  int selectedIndex = 0;
+  unsigned long long int mostRecentUse = 0;
+  for(int i = (int)list.size(); --i >= 0;)
+    if (unsigned long long int lastUse = list[i].Feed.mTexture->LastUse(); lastUse > mostRecentUse)
+    {
+      mostRecentUse = lastUse;
+      selectedIndex = i;
+    }
+  return selectedIndex;
+}
