@@ -212,11 +212,6 @@ void ImageComponent::Render(const Transform4x4f& parentTrans)
                       topLeftColor, topRightColor, bottomRightColor, bottomLeftColor,
                       mTopAlpha, mBottomAlpha);
     }
-    else
-    {
-      { LOG(LogError) << "[ImageComponent] Image texture is not initialized!"; }
-      mTexture.Clear();
-    }
   }
 
   Component::renderChildren(trans);
