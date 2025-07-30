@@ -178,19 +178,19 @@ class Texture
      * @brief Get resource size
      * @return Size
      */
-    Vector2i Size() const;
+    [[nodiscard]] Vector2i Size() const;
 
     /*!
      * @brief Get resource width
      * @return Width in pixel
      */
-    int Width() const;
+    [[nodiscard]] int Width() const;
 
     /*!
      * @brief Get resource height
      * @return height in pixel
      */
-    int Height() const;
+    [[nodiscard]] int Height() const;
 
     /*!
      * @brief Set target size (SVG only, FreeTexture only)
@@ -229,7 +229,12 @@ class Texture
     void Clear()
     {
       if (mTexture != nullptr)
+      {
         mTexture->Clear();
+        if (mTexture->DecReference() == 0)
+          delete mTexture;
+        mTexture = nullptr;
+      }
     }
 
     int Identifier()
