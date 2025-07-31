@@ -627,7 +627,7 @@ float TextGamelist::OverlayGetLeftOffset(TypedFileData const& data, int labelWid
     // Crossed out eye for hidden things
     if (data.mData->Metadata().Hidden()) width += (float)mHiddenPrefixWidth;
     // System icon, for Favorite games
-    if (mSystem == nullptr || mSystem->IsVirtual() || data.mData->Metadata().Favorite()) width = (float)getFont()->TextWidth(data.mData->System().Descriptor().IconPrefix());
+    if (mSystem == nullptr || mSystem->IsVirtual() || data.mData->Metadata().Favorite()) width += (float)getFont()->TextWidth(data.mData->System().Descriptor().IconPrefix());
 
     if (width != 0) width += (float)getFont()->CharWidth(' ');
     return width;
