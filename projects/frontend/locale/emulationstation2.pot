@@ -4673,10 +4673,6 @@ msgid "Proceed to a complete screen rotation, for frontend and games."
 msgstr ""
 
 #
-msgid "Select the resolution for Kodi interface and videos"
-msgstr ""
-
-#
 msgid "Enable to select games as auto-runnable games at startup."
 msgstr ""
 
