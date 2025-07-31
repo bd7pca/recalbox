@@ -388,7 +388,7 @@ template<typename T> class ItemSelectorBase : public ItemBase
       int xText = xRightArrow - mMargin - mItemMaxWidth;
       int xLeftArrow = xText - mMargin - mArrowWidth;
       int yArrows = area.YCenter() - mArrowHeight / 2;
-      mArrow.Render(xRightArrow, yArrows, mArrowWidth, mArrowHeight, true, color);
+      mArrow.Render(xRightArrow, yArrows, mArrowWidth, mArrowHeight, true, false, color);
       mArrow.Render(xLeftArrow, yArrows, mArrowWidth, mArrowHeight, true, false, true, false, color);
       Rectangle subArea(xText - 2, 2, mItemMaxWidth + 4, (int)area.Height() - 4);
       mButton.Render(subArea, mDataProvider.Is240p() ? MenuColors::Alpha50Percent(color) : color);
@@ -531,20 +531,21 @@ template<typename T> class ItemSelectorBase : public ItemBase
           Transform4x4f trans = parentTrans * getTransform();
           Renderer::SetMatrix(trans);
 
-          int screenWidth = Renderer::Instance().DisplayWidthAsInt();
-          int screenHeight = Renderer::Instance().DisplayHeightAsInt();
-          Renderer::Instance().Clip(Rectangle(0, (int)mGrid.getRowHeight(0), screenWidth, screenHeight));
+          Renderer& renderer = Renderer::Instance();
+          int screenWidth = renderer.DisplayWidthAsInt();
+          int screenHeight = renderer.DisplayHeightAsInt();
+          renderer.Clip(Rectangle(0, (int)mGrid.getRowHeight(0), screenWidth, screenHeight));
           // Render background
           mBackground.Render(Rectangle(-2.f, -2.f, mSize.x() + 4, mSize.y() + 4), mTheme.Background().color);
           // Pop clipping
-          Renderer::Instance().Unclip();
+          renderer.Unclip();
 
           // Get clipping area
-          Renderer::Instance().Clip(Rectangle(0, 0, screenWidth, (int)mGrid.getRowHeight(0)));
+          renderer.Clip(Rectangle(0, 0, screenWidth, (int)mGrid.getRowHeight(0)));
           // Redraw part of the background
           mBackground.Render(Rectangle(-2.f, -2.f, mSize.x() + 4, mSize.y() + 4), (mTheme.Text().selectorColor & 0xFFFFFF00) | (mTheme.Background().color & 0xFF));
           // Pop clipping
-          Renderer::Instance().Unclip();
+          renderer.Unclip();
 
           // Render grid
           Gui::Render(parentTrans);

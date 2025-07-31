@@ -155,7 +155,7 @@ class ItemSwitch : public ItemBase
       (void)selected;
       LoadResources();
       Texture& state = mState ? mOn : mOff;
-      state.Render((int)(area.Right() - mDataProvider.Margin() - mWidth), (int)(area.Top() + (area.Height() - mHeight) / 2), mWidth, mHeight, true, color);
+      state.Render((int)(area.Right() - mDataProvider.Margin() - mWidth), (int)(area.Top() + (area.Height() - mHeight) / 2), mWidth, mHeight, true, false, color);
     }
 
     /*!
