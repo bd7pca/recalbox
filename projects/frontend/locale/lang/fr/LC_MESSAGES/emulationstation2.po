@@ -4540,9 +4540,6 @@ msgid "Proceed to a complete screen rotation, for frontend and games."
 msgstr ""
 "Effectue une rotation complète de l'écran, pour l'interface et les jeux."
 
-msgid "Select the resolution for Kodi interface and videos"
-msgstr "Choisir la résolution de l'interface de Kodi et des vidéos."
-
 msgid "Enable to select games as auto-runnable games at startup."
 msgstr "Permet de démarrer les jeux sélectionnés automatiquement au démarrage."
 
@@ -5104,94 +5101,1039 @@ msgstr "Affiche uniquement les jeux tate (vertical) dans les listes de jeux."
 msgid "The bootloader of your Raspberry Pi has been automatically updated."
 msgstr ""
 
-#~ msgid "OVERSCAN"
-#~ msgstr "OVERSCAN"
+#
+msgid "TOTAL PLAYING TIME"
+msgstr ""
 
-#~ msgid ""
-#~ "Enable or disable overscan.\n"
-#~ "Overscan can help you, if you have a black border, or if the image is "
-#~ "bigger than your screen. Before setting the overscan, try to configure "
-#~ "your TV to have a 1:1 pixel output.\n"
-#~ "More overscan settings can be defined in the boot.txt file, available "
-#~ "when you plug your SD card into your computer."
-#~ msgstr ""
-#~ "Activez ou désactivez l'overscan.\n"
-#~ "L'overscan peut vous aider si vous avez des bandes noires ou si l'image "
-#~ "est plus grande que l'écran. Avant de régler l'overscan, essayez de "
-#~ "régler votre TV pour avoir une sortie 1:1.\n"
-#~ "D'autres réglages d'overscan peuvent être définis dans le fichier boot."
-#~ "txt disponible lorsque vous branchez votre carte SD sur un ordinateur."
+#
+msgid "REGIONS"
+msgstr ""
 
-#~ msgid ""
-#~ "Set the screensaver behavior. DIM will reduce the screen light, and BLACK "
-#~ "will turn the screen black."
-#~ msgstr ""
-#~ "Choisissez le comportement de l'économiseur d'écran: DIM réduira la "
-#~ "luminosité de l'écran, BLACK rendra l'écran noir."
+#
+msgid "enter game path"
+msgstr ""
 
-#~ msgid ""
-#~ "Scraping complete! {PROCESSED} games processed.\n"
-#~ "\n"
-#~ "{SUCCESS} game(s) scraped or updated\n"
-#~ "{NOTFOUND} game(s) not found...\n"
-#~ "{ERRORS} request/download errors\n"
-#~ "\n"
-#~ "{TEXTINFO} Text information updated\n"
-#~ "{IMAGES} images and {VIDEOS} videos downloaded\n"
-#~ "{MEDIASIZE} of media saved\n"
-#~ "Now, EmulationStation is going to relaunch to update all gamelists."
-#~ msgstr ""
-#~ "Scraping terminé ! {PROCESSED} jeux traités.\n"
-#~ "\n"
-#~ "{SUCCESS} jeu(x) scrapé(s) ou mis à jour\n"
-#~ "{NOTFOUND} jeu(x) non trouvés...\n"
-#~ "{ERRORS} erreur(s) de requête/téléchargement\n"
-#~ "\n"
-#~ "{TEXTINFO} information(s) texte mise à jour\n"
-#~ "{IMAGES} images et {VIDEOS} vidéos téléchargée(s)\n"
-#~ "{MEDIASIZE} de médias sauvegardés"
+#
+msgid "Path"
+msgstr ""
 
-#~ msgid ""
-#~ "WARNING: You device may not have been properly unplugged and has "
-#~ "consistency errors. As a result, it's been mounted as read-only. You "
-#~ "should plug your device in a Window PC and use the repair tool."
-#~ msgstr ""
-#~ "AVERTISSEMENT : Votre périphérique n'a peut-être pas été correctement "
-#~ "débranché et présente des erreurs. Par conséquent, il a été monté en "
-#~ "lecture seule. Il est recommandé de brancher votre appareil sur un PC "
-#~ "Windows et d'utiliser l'outil de réparation de disques."
+#
+msgid "enter game aliases"
+msgstr ""
 
-#~ msgid "Show a 'ports' system with all ports in the same place.msgstr\""
-#~ msgstr "Afficher un système 'PORTS' avec tous les ports au même endroit."
+#
+msgid "Aliases"
+msgstr ""
 
-#~ msgid ""
-#~ "Choose strategy\n"
-#~ "\n"
-#~ msgstr "Liste des options :"
+#
+msgid "enter game licences"
+msgstr ""
 
-#~ msgid ""
-#~ "AUTO: auto apply default patch\n"
-#~ "\n"
-#~ msgstr "AUTO : applique automatiquement le patch par défaut"
+#
+msgid "Licences"
+msgstr ""
 
-#~ msgid ""
-#~ "LAUNCH LAST: always launch the last one (can be modified in edit game "
-#~ "menu)\n"
-#~ "\n"
-#~ msgstr ""
-#~ "LANCER LE DERNIER : applique le dernier patch utilisé (peut être modifié "
-#~ "dans le menu de modification du jeu)"
+#
+msgid "enter path to video"
+msgstr ""
 
-#~ msgid ""
-#~ "SELECT: choose manually which patch to apply. Default one or patches in "
-#~ "[ROM_NAME]-patches directory\n"
-#~ "\n"
-#~ msgstr ""
-#~ "SÉLECTIONNER : choisir un patch à appliquer. Soit celui par défaut, soit "
-#~ "un dans le répertoire \"[NOM_DU_JEU]-patches\""
+#
+msgid "enter game genre id"
+msgstr ""
 
-#~ msgid "DISABLED: never apply patch"
-#~ msgstr "DÉSACTIVER : applique aucun patch"
+#
+msgid "Genre ID"
+msgstr ""
 
-#~ msgid "Specific options or arcade system views."
-#~ msgstr "-"
+#
+msgid "enter adult state"
+msgstr ""
+
+#
+msgid "enter rom crc32"
+msgstr ""
+
+#
+msgid "Rom Crc32"
+msgstr ""
+
+#
+msgid "enter patch"
+msgstr ""
+
+#
+msgid "Last Patch"
+msgstr ""
+
+#
+msgid "enter rotation"
+msgstr ""
+
+#
+msgid "enter TimePlayed"
+msgstr ""
+
+#
+msgid "TimePlayed"
+msgstr ""
+
+#
+msgid "enter lightgun luminosity"
+msgstr ""
+
+#
+msgid "Lightgun Luminosity"
+msgstr ""
+
+#
+msgid "THEME'S COLORSET"
+msgstr ""
+
+#
+msgid "Select a colorset from this theme."
+msgstr ""
+
+#
+msgid "THEME'S MENU STYLE"
+msgstr ""
+
+#
+msgid "Select menu style from this theme."
+msgstr ""
+
+#
+msgid "THEME'S ICONSET"
+msgstr ""
+
+#
+msgid "Select an iconset from this theme."
+msgstr ""
+
+#
+msgid "THEME'S SYSTEMVIEW LAYOUT"
+msgstr ""
+
+#
+msgid "Select system view layout from this theme."
+msgstr ""
+
+#
+msgid "THEME'S GAMECLIPVIEW LAYOUT"
+msgstr ""
+
+#
+msgid "Select gameclip view layout from this theme."
+msgstr ""
+
+#
+msgid "THEME'S GAMELISTVIEW LAYOUT"
+msgstr ""
+
+#
+msgid "Select gamelist view layout from this theme."
+msgstr ""
+
+#
+msgid "MOVE 5 BY 5"
+msgstr ""
+
+#
+msgid "IN-GAME SETTINGS"
+msgstr ""
+
+#
+msgid "Configure system and gamelist filters and options"
+msgstr ""
+
+#
+msgid "SYSTEM-LIST & GAMELIST SETTINGS"
+msgstr ""
+
+#
+msgid "USER INTERFACE SETTINGS"
+msgstr ""
+
+#
+msgid "Add and configure all your controllers."
+msgstr ""
+
+#
+msgid "CONTROLLER SETTINGS"
+msgstr ""
+
+#
+msgid "CHECK"
+msgstr ""
+
+#
+msgid "Download various free games and free contents!"
+msgstr ""
+
+#
+msgid "SHOW"
+msgstr ""
+
+#
+msgid "OPEN"
+msgstr ""
+
+#
+msgid "0B free of 0B"
+msgstr ""
+
+#
+msgid "SHARE USAGE"
+msgstr ""
+
+msgid "SHARE PARTITION"
+msgstr ""
+
+#
+msgid ""
+"Show a list of storage available on your system. Select a storage to access "
+"extra information and available actions."
+msgstr ""
+
+#
+msgid "AVAILABLE STORAGES"
+msgstr ""
+
+#
+msgid ""
+"Select your language. A reboot is required to set this configuration active."
+msgstr ""
+
+#
+msgid ""
+"Allow to select the timezone to display dates and times in their local "
+"format."
+msgstr ""
+
+#
+msgid "TIMEZONE"
+msgstr ""
+
+#
+msgid "Get information about {DEVICE.NAME}"
+msgstr ""
+
+#
+msgid "{DEVICE.NAME}"
+msgstr ""
+
+#
+msgid "Shows available update version."
+msgstr ""
+
+#
+msgid ""
+"Automatically check if an update is available. If so, it notifies you with a "
+"message."
+msgstr ""
+
+#
+msgid "CHECK UPDATES PERIODICALLY"
+msgstr ""
+
+#
+msgid "Select update type"
+msgstr ""
+
+#
+msgid "Check if an update is available, right now."
+msgstr ""
+
+#
+msgid "CHECK FOR UPDATE NOW"
+msgstr ""
+
+#
+msgid "Shows available update changelog."
+msgstr ""
+
+#
+msgid "SHOW NEW VERSION CHANGELOG"
+msgstr ""
+
+#
+msgid "No update available yet."
+msgstr ""
+
+#
+msgid "GO!"
+msgstr ""
+
+#
+msgid "DOWNLOAD AND UPDATE MY RECALBOX"
+msgstr ""
+
+#
+msgid "FEATURES"
+msgstr ""
+
+#
+msgid ""
+"Choose strategy\n"
+"\n"
+"AUTO auto apply default patch\n"
+"\n"
+"LAUNCH LAST always launch the last one (can be modified in edit game menu)\n"
+"\n"
+"SELECT choose manually which patch to apply. Default one or patches in "
+"[ROM_NAME]-patches directory\n"
+"\n"
+"DISABLED never apply patch"
+msgstr ""
+
+#
+msgid "GAMES RENDERING"
+msgstr ""
+
+#
+msgid "RECALBOX (DEFAULT)"
+msgstr ""
+
+#
+msgid "VIKU"
+msgstr ""
+
+#
+msgid ""
+"Enables automatic blitter and CPU settings for fbneo and mame games. Can "
+"enhance emulation precision on game like Cave."
+msgstr ""
+
+#
+msgid "AUTO BLITTER (FBNEO/MAME)"
+msgstr ""
+
+#
+msgid "No vulkan driver is available on your hardware."
+msgstr ""
+
+#
+msgid "RUN"
+msgstr ""
+
+#
+msgid "TOGGLE"
+msgstr ""
+
+#
+msgid "SYSTEM LISTS"
+msgstr ""
+
+#
+msgid "Show or hide systems individually"
+msgstr ""
+
+#
+msgid "SHOW SYSTEMS"
+msgstr ""
+
+#
+msgid "SELECTED"
+msgstr ""
+
+#
+msgid ""
+"Default use original or custom systemlist.xml order\n"
+"System Type order by Console/Handheld/Computer/Arcade/Other\n"
+"Release Date order by release date asc\n"
+"Manufacturer order by manufacturer (e.g. Sega)\n"
+"Special Blend Sort by type then Manufacturer then Release Date"
+msgstr ""
+
+#
+msgid "GAMES"
+msgstr ""
+
+#
+msgid ""
+"Enable or disable adding/removing favorites in gamelist, search and other "
+"various places."
+msgstr ""
+
+#
+msgid "ENABLE ADDING/REMOVING FAVORITES"
+msgstr ""
+
+#
+msgid ""
+"Show only favorites. May hide all systems with no favorite at all until you "
+"switch off this option."
+msgstr ""
+
+#
+msgid "Display all favorites at the top of the game list."
+msgstr ""
+
+#
+msgid "SHOW FAVORITES FIRST"
+msgstr ""
+
+#
+msgid "Force hidden game to show in gamelists."
+msgstr ""
+
+#
+msgid ""
+"Show only the very latest version of a given game, hiding all previous "
+"version/release. Particularly useful in TOSEC romsets."
+msgstr ""
+
+#
+msgid ""
+"Show or hide asian casino and mahjong games. You must scrape your game for "
+"this option to work."
+msgstr ""
+
+#
+msgid "SHOW MAHJONG AND CASINO GAMES"
+msgstr ""
+
+#
+msgid ""
+"Show or hide adult games. You must scrape your game for this option to work."
+msgstr ""
+
+#
+msgid "SHOW ADULT GAMES"
+msgstr ""
+
+#
+msgid ""
+"Show or hide games distributed with Recalbox. But you don't want to do this "
+"they are all excellent games!"
+msgstr ""
+
+#
+msgid "SHOW PREINSTALLED GAMES"
+msgstr ""
+
+#
+msgid "Show only games playable with 3 or more players"
+msgstr ""
+
+#
+msgid ""
+"Show only YOKO (horizontal) games. Mutually exclusive with the option to "
+"show only TATE games."
+msgstr ""
+
+#
+msgid ""
+"Show only TATE (vertical) games. Mutually exclusive with the option to show "
+"only YOKO games."
+msgstr ""
+
+#
+msgid ""
+"Show or hide roms that are explicitly marked as non-game (application, "
+"utilities, ...). You must scrape your game for this option to work."
+msgstr ""
+
+#
+msgid "SHOW ROMS MARKED AS NON-GAMES"
+msgstr ""
+
+#
+msgid "Display only one rom|disk image for a game from your preferred region."
+msgstr ""
+
+#
+msgid "ENABLE ONE GAME ONE ROM (1G1R)"
+msgstr ""
+
+#
+msgid "Choose you preferred region for 1G1R filtering"
+msgstr ""
+
+#
+msgid "PRIORITY REGION (1G1R)"
+msgstr ""
+
+#
+msgid "Choose you second preferred region for 1G1R filtering"
+msgstr ""
+
+#
+msgid "SECOND PRIORITY REGION (1G1R)"
+msgstr ""
+
+#
+msgid ""
+"Choose your preferred regions priority when there is no match with first and "
+"second regions"
+msgstr ""
+
+#
+msgid "THIRD PRIORITY REGIONS (1G1R)"
+msgstr ""
+
+#
+msgid "ARCADE SYSTEMS"
+msgstr ""
+
+#
+msgid "ENABLE AGGREGATED ARCADE SYSTEM"
+msgstr ""
+
+#
+msgid "Available only when aggregated arcade system is on"
+msgstr ""
+
+#
+msgid ""
+"Select manufacturer virtual system to show in the system view (like "
+"CPS1/2/3, SEGA, TAITO, ...)"
+msgstr ""
+
+#
+msgid "ARCADE GAMES"
+msgstr ""
+
+#
+msgid "Change the look of your Recalbox!"
+msgstr ""
+
+#
+msgid "Display the current time in a corner of the screen."
+msgstr ""
+
+#
+msgid "CLOCK OSD"
+msgstr ""
+
+#
+msgid ""
+"There is no TATE game available in your gamelists. Add TATE games and/or run "
+"the scraper to update TATE information"
+msgstr ""
+
+#
+msgid "Enable rumble with compatible controllers."
+msgstr ""
+
+#
+msgid "RUMBLE"
+msgstr ""
+
+#
+msgid "CONNECT"
+msgstr ""
+
+#
+msgid "MOVE"
+msgstr ""
+
+#
+msgid "MIN/MAX"
+msgstr ""
+
+#
+msgid "RESET"
+msgstr ""
+
+#
+msgid "TESTING CONNECTION..."
+msgstr ""
+
+#
+msgid "UNAVAILABLE"
+msgstr ""
+
+#
+msgid "WIFI"
+msgstr ""
+
+#
+msgid "WIFI is disabled!"
+msgstr ""
+
+#
+msgid ""
+"Automatically connect on startup if the WIFI network is available and "
+"properly configured !"
+msgstr ""
+
+#
+msgid "CONNECT AUTOMATICALLY"
+msgstr ""
+
+#
+msgid "NO WIFI ACCESS POINT"
+msgstr ""
+
+#
+msgid "Select an available SSID."
+msgstr ""
+
+#
+msgid "SELECT SSID"
+msgstr ""
+
+#
+msgid "If your Internet box has a WPS system, activate it and then click here!"
+msgstr ""
+
+#
+msgid ""
+"Run the scraper! The operation may take a while, however you can make it a "
+"background task and keep using Recalbox."
+msgstr ""
+
+#
+msgid "PATRON OPTIONS"
+msgstr ""
+
+#
+msgid "Username not required for the selected scraper"
+msgstr ""
+
+#
+msgid "user name for the selected scraper"
+msgstr ""
+
+#
+msgid "Password not required for the selected scraper"
+msgstr ""
+
+#
+msgid "password for the selected scraper"
+msgstr ""
+
+#
+msgid "No content available yet for {SYSTEM.NAME}!"
+msgstr ""
+
+#
+msgid ""
+"Download a pack of free games, game demos and homebrew for {SYSTEM.NAME}"
+msgstr ""
+
+#
+msgid "DOWNLOAD"
+msgstr ""
+
+#
+msgid "Download games for {SYSTEM.NAME}"
+msgstr ""
+
+#
+msgid "Activate debug and verbose logs in Recalbox and Emulators."
+msgstr ""
+
+#
+msgid "ACTIVATE DEBUG/VERBOSE LOGS"
+msgstr ""
+
+#
+msgid "Set the way you want to use Kodi mediaplayer."
+msgstr ""
+
+#
+msgid ""
+"Enable or disable the Recalbox Manager.\n"
+"The Recalbox Manager is a web application available on http//recalbox , if "
+"you are on windows, http//recalbox.local , if you are on Linux or Mac, or "
+"directly with your recalbox IP  http//192.168.1.XX.\n"
+"You can configure many options from within the manager, and even manage "
+"games, saves, and scrapes!"
+msgstr ""
+
+#
+msgid "ENABLE WEB MANAGER"
+msgstr ""
+
+#
+msgid ""
+"This option reset all emulator settings to their factory default. It does "
+"not affect any Recalbox setting."
+msgstr ""
+
+#
+msgid "RESET!"
+msgstr ""
+
+#
+msgid "RESET EMULATOR SETTINGS"
+msgstr ""
+
+#
+msgid "HARDWARE"
+msgstr ""
+
+#
+msgid "Recalbox does not support overclocking for your board."
+msgstr ""
+
+#
+msgid "Tou cannot setup Kodi on boot when Kodi is disabled."
+msgstr ""
+
+#
+msgid ""
+"Formerly called 'GAMELIST ONLY', it can highly speed up boot time by not "
+"scanning new files. Use it if your romsets are rarely updated."
+msgstr ""
+
+#
+msgid "DO NOT SCAN NEW GAMES"
+msgstr ""
+
+#
+msgid "ALLOW BOOT ON GAME"
+msgstr ""
+
+#
+msgid ""
+"When activated, Recalbox boot on gamelist and goes not allow to move back to "
+"the system list."
+msgstr ""
+
+#
+msgid "SYSTEM SPECIFIC RESOLUTIONS"
+msgstr ""
+
+#
+msgid "Select the resolution used by the emulator '{SYSTEM.NAME}'."
+msgstr ""
+
+#
+msgid "FOR {SYSTEM.NAME}"
+msgstr ""
+
+#
+msgid "Set options for system {SYSTEM.NAME}"
+msgstr ""
+
+#
+msgid "{SYSTEM.NAME} - {SYSTEM.DEFAULTEMULATOR}"
+msgstr ""
+
+#
+msgid "<NO TITLE>"
+msgstr ""
+
+#
+msgid "Libretro HatariB Settings"
+msgstr ""
+
+#
+msgid "Libretro Fuse Settings"
+msgstr ""
+
+#
+msgid "Libretro PX68K Settings"
+msgstr ""
+
+#
+msgid "Dolphin / Dolphin-GUI Settings"
+msgstr ""
+
+#
+msgid "PPSSPP Settings"
+msgstr ""
+
+#
+msgid "Xemu Settings"
+msgstr ""
+
+#
+msgid "SCUMMVM Settings"
+msgstr ""
+
+msgid "Select the resolution for Kodi interface and videos"
+msgstr "Choisir la résolution de l'interface de Kodi et des vidéos."
+
+#
+msgid "RUN KODI ON STARTUP"
+msgstr "LANCER KODI AU DÉMARRAGE"
+
+#
+msgid "START KODI WITH X BUTTON"
+msgstr "DÉMARRER KODI AVEC LE BOUTON X"
+
+#
+msgid ""
+"Shutdown Recalbox. All pending operations are completed before Recalbox is "
+"switched off"
+msgstr ""
+
+#
+msgid "SHUTDOWN RECALBOX"
+msgstr "ARRÊTER RECALBOX"
+
+#
+msgid ""
+"Quickly shutdown Recalbox. All pending operations are ignored and no change "
+"is saved!"
+msgstr ""
+"Arrête Recalbox rapidement. Tous les opérations en attentes sont ignorées."
+
+#
+msgid "FAST SHUTDOWN RECALBOX"
+msgstr "ARRÊT RAPIDE DE RECALBOX"
+
+#
+msgid ""
+"Reboot Recalbox. All pending operations are completed before Recalbox "
+"restarts"
+msgstr ""
+"Redémarre Recalbox. Toutes les opérations en attente seront complétées avant "
+"l'arrêt."
+
+#
+msgid "RESTART RECALBOX"
+msgstr "REDÉMARRER RECALBOX"
+
+#
+msgid ""
+"You cannot edit this game because it is a pre-installed game or it is stored "
+"on a read-only device"
+msgstr ""
+"Vous ne pouvez pas éditer ce jeu, soit parce que c'est un jeu préinstallé, "
+"soit parce qu'il est stocké sur un support en lecture seule"
+
+#
+msgid "Show options related to {GAME.NAME} and allow editing game metadata."
+msgstr ""
+"Afficher les options relatives à {GAME.NAME} et permet l'édition des "
+"metadata."
+
+#
+msgid "EDIT GAME {GAME.NAME}"
+msgstr "ÉDITER LE JEU {GAME.NAME}"
+
+#
+msgid ""
+"You cannot delete this game because it is a pre-installed game or it is "
+"stored on a read-only device or it is a folder."
+msgstr ""
+"Vous ne pouvez pas supprimer ce jeu, soit parce que c'est un jeu "
+"préinstallé, soit parcequ'il est sur un support en lecture seule."
+
+#
+msgid ""
+"Delete game or screenshot physically on the storage. Allow keeping save, "
+"metadata and other related files individually."
+msgstr ""
+"Supprime le jeu ou le screenshot physiquement sur le support. Permet de "
+"choisir de conserver les sauvegardes, les metadatas, et les autres fichiers "
+"relatifs au jeu."
+
+#
+msgid "DELETE {ICON.WARNING}"
+msgstr "SUPPRIMER {ICON.WARNING}"
+
+#
+msgid "DELETE GAME {GAME.NAME}"
+msgstr "SUPPRIMER LE JEU {GAME.NAME}"
+
+#
+msgid ""
+"Boot on game is not enabled. To set a game to boot on, enable the "
+"appropriate option first."
+msgstr ""
+"L'option démarrer sur un jeu n'est pas activée. Activez là, avant de pouvoir "
+"sélectionner un jeu."
+
+#
+msgid ""
+"No save state have been detected for the current selected game, or the "
+"current selected item is not a game."
+msgstr ""
+"Aucune sauvegarde instantanée n'a été détectée pour ce jeu, ou l'élément "
+"sélectionné n'est pas un jeu."
+
+#
+msgid "Select, restore and run game in the selected save state."
+msgstr ""
+"Selectionne et restore la sauvegarde sélectionnée, avant de lancer le jeu"
+
+#
+msgid "RUN SAVE STATE"
+msgstr "LANCE LA SAUVEGARDE INSTANTANÉE"
+
+#
+msgid "Open the Quick Jump selector."
+msgstr "Ouvre la fenêtre de déplacement rapide"
+
+#
+msgid "JUMP"
+msgstr "ALLER À"
+
+#
+msgid "This option allows search other versions of a game."
+msgstr ""
+"Permet de rechercher les autres versions de ce jeu, dans tous les systèmes "
+"disponibles"
+
+#
+msgid "SEARCH OTHER VERSIONS"
+msgstr "RECHERCHER LES AUTRES VERSIONS"
+
+#
+msgid "This option allows search others games with the same licence."
+msgstr ""
+"Cette option permet de cherche les autres jeux de la même licence (tous les "
+"marios, tous les zeldas, ...)"
+
+#
+msgid "SEARCH BY LICENCE"
+msgstr "RECHERCHER PAR LICENCE"
+
+#
+msgid "This list has a natural order and can't be sorted."
+msgstr "Cette liste a un ordre naturel de tri, et ne peut être triée autrement"
+
+#
+msgid ""
+"Select the way the game list is sorted (alphabetically, by notation...)."
+msgstr ""
+"Selectionne la façon dont le liste de jeu est triée (ordre alphabétique, par "
+"notation, par genre, ...)"
+
+#
+msgid ""
+"Select what kind of information you want to see on the right of your "
+"gamelist regions flags, players or game genre."
+msgstr ""
+"Selectionne les types d'informations que vous voulez voir à droite de votre "
+"liste de jeu, parmis les drapeaux de région, les genres, les supports, etc."
+
+#
+msgid "DECORATIONS"
+msgstr "DÉCORATIONS"
+
+#
+msgid "This system is either always flattened or cannot be flattened!"
+msgstr ""
+"Ce système est soit toujours 'à plat' soit ne peut pas être mis 'à plat'"
+
+#
+msgid "FLATTEN FOLDERS"
+msgstr "METTRE LES DOSSIERS À PLAT"
+
+#
+msgid "You can't hide favorites in the Favorite system!"
+msgstr "Vous ne pouvez pas cacher des favoris dans le systèmes favoris !"
+
+#
+msgid "Favorites are always fist in the Favorite system!"
+msgstr "Les favoris sont déjà en premiers dans le système favoris !"
+
+#
+msgid "Display favorites at the top of gamelists."
+msgstr "Affiches les jeux favoris en haut de la liste."
+
+#
+msgid "FAVORITES FIRST"
+msgstr "FAVORIS EN PREMIER"
+
+#
+msgid "Virtual systems cannot be updated. Update real systems instead."
+msgstr "Les systèmes virtuels ne peuvent pas être mis à jours."
+
+#
+msgid "UPDATE!"
+msgstr "METTRE À JOUR"
+
+#
+msgid "Set advanced settings for system {SYSTEM.NAME}"
+msgstr "Définit les réglages avancés pour le système {SYSTEM.NAME}"
+
+#
+msgid "Advanced system settings"
+msgstr "Réglages systèmes avancés"
+
+#
+msgid "Select the emulator to use to run {GAME.NAME}"
+msgstr "Selectionne l'émulateur à utiliser pour lancer {GAME.NAME}"
+
+#
+msgid ""
+"Either the game has no patch or the emulator selected to run this game is "
+"not supporting softpatching."
+msgstr ""
+"Soit le jeu n'a aucun patch, soit l'émulateur qui lance le jeu ne supporte "
+"pas le softpatching."
+
+#
+msgid "Select patch to use when running an emulator supporting softpatching."
+msgstr ""
+"Selectionne le patch à utiliser lorsque le jeu est lancé avec un émulateur "
+"supportant le softpatching."
+
+#
+msgid "SET PATCH"
+msgstr "SELECTIONNE LE PATCH"
+
+#
+msgid "Sets the name of the game or folder."
+msgstr "Définit le nom du jeu ou du dossier."
+
+#
+msgid "Editing favorites is not enabled."
+msgstr "L'édition des favoris n'est pas activée"
+
+#
+msgid "Set this game as favorite or not."
+msgstr "Définit ou pas, ce jeu comme un favoris"
+
+#
+msgid "Hide or show this game."
+msgstr "Cache ou montre ce jeu."
+
+#
+msgid "Defines this game as an adult game or not."
+msgstr "Définit ou pas, ce jeu comme un jeu Adulte."
+
+#
+msgid "Adapt game luminosity for a better accuracy with lightguns."
+msgstr "Ajuste la luminosité pour une meilleure précision avec les lightguns"
+
+#
+msgid "Scraping"
+msgstr "Scraping"
+
+#
+msgid "Scrape this game and fill in all metadata at once!"
+msgstr "Scrapez ce jeu et mettez à jours toutes ses metadata d'un coup !"
+
+#
+msgid "Statistics"
+msgstr "Statistiques"
+
+#
+msgid "%i SECOND"
+msgstr "%i SECONDES"
+
+#
+msgid "Show the total time you played this game"
+msgstr "Affiche le temps total de jeu pour le jeu selectionné"
+
+#
+msgid "%i TIME"
+msgstr "%i FOIS"
+
+#
+msgid "Show the number of times you played this game"
+msgstr "Affiche le nombre de fois ou vous avez joué à ce jeu"
+
+#
+msgid "PLAY COUNT"
+msgstr "COMPTEUR DE PARTIE"
+
+#
+msgid "Show the last date/time you played this game"
+msgstr "Affiche la dernière date à laquelle vousd avez joué à ce jeu"
+
+#
+msgid "LICENCE"
+msgstr "LICENCE"
+
+#
+msgid "ADD CHARACTER"
+msgstr "CARACTERE"
