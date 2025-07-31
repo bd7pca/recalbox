@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-XPADNEO_VERSION = cd256807c5f916735ae18749c43d5b0bd73240fa
+XPADNEO_VERSION = a16acb03e7be191d47ebfbc8ca1d5223422dac3e
 XPADNEO_SITE = https://github.com/atar-axis/xpadneo
 XPADNEO_SITE_METHOD = git
 XPADNEO_LICENSE = GPL-3.0
@@ -12,6 +12,7 @@ XPADNEO_MODULE_SUBDIRS = hid-xpadneo/src
 
 define XPADNEO_COPY_CMDS
 	$(INSTALL) -D -m 0644 -t $(TARGET_DIR)/etc/modprobe.d $(@D)/hid-xpadneo/etc-modprobe.d/xpadneo.conf
+	echo "options hid_xpadneo disable_shift_mode=1" >>$(TARGET_DIR)/etc/modprobe.d/xpadneo.conf
 	$(INSTALL) -D -m 0644 -t $(TARGET_DIR)/etc/udev/rules.d $(@D)/hid-xpadneo/etc-udev-rules.d/60-xpadneo.rules
 endef
 
