@@ -484,7 +484,7 @@
 			-->
 			<menu id="Kodi" caption="KODI MEDIA CENTER" if="feature.kodiexists" help="Set the way you want to use Kodi mediaplayer.">
 				<item id="EnableKodi" caption="ENABLE KODI" help="Enable or disable Kodi. If kodi is disabled, you won't be able to start it with the X button, or start it automatically at boot. The menu entry will be removed as well." />
-				<item id="KodiResolution" caption="KODI RESOLUTION" help="elect the resolution for Kodi interface and videos" />
+				<item id="KodiResolution" caption="KODI RESOLUTION" help="Select the resolution for Kodi interface and videos" />
 				<item id="KodiOnStartup" caption="RUN KODI ON STARTUP" help="Automatically start into Kodi on boot." />
 				<item id="KodiOnX" caption="START KODI WITH X BUTTON" help="Use the X button to start Kodi." />
 			</menu>
