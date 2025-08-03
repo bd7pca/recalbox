@@ -115,6 +115,7 @@ class LibretroConfiguration:
         from configgen.generators.libretro.libretroRetroarch import LibretroRetroarch
         retroarch = LibretroRetroarch(self.system, retroarchConfig, self.controllers, self.demo, self.recalboxOptions)
         retroarch.fillRetroarchConfiguration()
+
         # Configure controllers
         controllers = LibretroControllers(self.system, self.recalboxOptions, retroarchConfig, self.coreSettings, retroarchRemap, self.controllers, self.nodefaultkeymap, self.rom)
         controllers.fillControllersConfiguration()
