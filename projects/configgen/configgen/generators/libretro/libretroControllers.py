@@ -7,6 +7,7 @@ from configgen.controllers.JammaLayout import JammaLayout
 from configgen.controllers.controller import Controller, InputItem, ControllerPerPlayer
 from configgen.crt.CRTTypes import CRTAdapter
 from configgen.settings.keyValueSettings import keyValueSettings
+from configgen.generators.libretro.libretroLightGuns import libretroLightGun
 
 
 class LibretroControllers:
@@ -198,13 +199,26 @@ class LibretroControllers:
                 self.jammaspecials: Dict[int, str] = dict(LibretroControllers.retroarchspecialsnomenu)
                 self.jammaspecials[InputItem.ItemA] = 'menu_toggle'
 
+        # Counting Guncon2        
+        self.guncon2Count = 0
+        for player in self.controllers:
+            if self.controllers[player].DeviceName.startswith("Namco"):
+                self.guncon2Count = self.guncon2Count + 1
+
         self.button_mapping = {}
         inputDriver: str = self.recalboxOptions.getString("global.inputdriver", self.recalboxOptions.getString(self.system.Name + ".inputdriver", 'auto'))
+        lightgunConfig = libretroLightGun(self.system, self.rom, False, self.settings, self.coreSettings, self.remap)
+        self.lightgunGame = lightgunConfig.createLightGunConfiguration()
         for player in controllers:
-            if inputDriver == "sdl2":
-                self.button_mapping[controllers[player].SdlIndex] = self._MapSdl2ControllerButtons(controllers[player])
+            if self.lightgunGame:
+                if inputDriver == "sdl2":
+                    self.button_mapping[controllers[player].SdlIndex] = self._MapSdl2ControllerButtons(controllers[player])
+                else:
+                    self.button_mapping[controllers[player].UdevIndex] = self._MapUdevControllerButtons(controllers[player])
             else:
-                self.button_mapping[controllers[player].UdevIndex] = self._MapUdevControllerButtons(controllers[player])
+                if not self.controllers[player].DeviceName.startswith("Namco"):
+                    self.button_mapping[controllers[player - self.guncon2Count ].UdevIndex] = self._MapUdevControllerButtons(controllers[player])
+                
 
     # Define the libretro device type corresponding to the libretro cores, when needed.
     # Not a list but a dict to start from 1 as controllers
@@ -242,9 +256,11 @@ class LibretroControllers:
         self.cleanUpControllers()
         self.remap.clear()
 
+
         # Build configurations
         for player in self.controllers:
-            self.buildController(self.controllers[player], player, self.system, self.remap)
+            if not self.controllers[player].DeviceName.startswith("Namco"):
+                self.buildController(self.controllers[player], player, self.system, self.remap, self.guncon2Count)
 
         # Snes9x and snes9x2010 remap specific
         if len(self.controllers) > 2 and (self.system.Core == 'snes9x' or self.system.Core == 'snes9x2010'):
@@ -291,11 +307,14 @@ class LibretroControllers:
     # Write the hotkey for player 1
     def setHotKey(self):
         if 1 in self.controllers:
-            if self.controllers[1].HasHotkey:
-                if self.getInputDriver() == "sdl2":
-                    self.settings.setInt("input_enable_hotkey_btn", self.getConfigValue(self.controllers[1].SdlIndex, self.controllers[1].Hotkey))
-                else:
-                    self.settings.setInt("input_enable_hotkey_btn", self.getConfigValue(self.controllers[1].UdevIndex, self.controllers[1].Hotkey))
+            if not self.lightgunGame:
+                if self.controllers[1].HasHotkey:
+                    if self.getInputDriver() == "sdl2":
+                        self.settings.setInt("input_enable_hotkey_btn", self.getConfigValue(self.controllers[1].SdlIndex, self.controllers[1].Hotkey))
+                    else:
+                        self.settings.setInt("input_enable_hotkey_btn", self.getConfigValue(self.controllers[1].UdevIndex, self.controllers[1].Hotkey))
+            else:
+                self.settings.setInt("input_enable_hotkey_btn", self.getConfigValue(self.controllers[2].UdevIndex, self.controllers[1 + self.guncon2Count].Hotkey))
 
     # Return the retroarch analog_dpad_mode
     @staticmethod
@@ -342,15 +361,24 @@ class LibretroControllers:
         return standardAxis
 
     # Write a configuration for a specified controller
-    def buildController(self, controller: Controller, playerIndex: int, system: Emulator, remapConfig: keyValueSettings):
+    def buildController(self, controller: Controller, playerIndex: int, system: Emulator, remapConfig: keyValueSettings, guncon2Count: int):
         settings = self.settings
-
-        is_jamma = controller.DeviceName.startswith("JammaController")
-
+        
         if self.getInputDriver == "sdl2":
             inputIndex = controller.SdlIndex
         else:
             inputIndex = controller.UdevIndex
+
+        print("========= LIGHTGUNGAME ============")
+        print(self.lightgunGame)
+        if not self.lightgunGame:
+            print("=====================")
+            print(guncon2Count)
+            playerIndex = playerIndex - guncon2Count
+            inputIndex = inputIndex - guncon2Count
+
+        is_jamma = controller.DeviceName.startswith("JammaController")
+
         # Get specials string or default
         specials = self.system.SpecialKeys
         print(f"player n°{playerIndex} controller n°{inputIndex} ({controller.DeviceName} at {controller.DevicePath})")
@@ -373,13 +401,13 @@ class LibretroControllers:
             btnvalue = btnmap[btnkey]
             if controller.HasInput(btnkey):
                 inp: InputItem = controller.Input(btnkey)
-                settings.setString("input_player%s_%s%s" % (controller.PlayerIndex, btnvalue, self.typetoname[inp.Type]),
+                settings.setString("input_player%s_%s%s" % (playerIndex, btnvalue, self.typetoname[inp.Type]),
                                    self.getConfigValue(inputIndex, inp))
         for dirkey in self.retroarchdirs:
             dirvalue = self.retroarchdirs[dirkey]
             if controller.HasInput(dirkey):
                 inp = controller.Input(dirkey)
-                settings.setString("input_player%s_%s%s" % (controller.PlayerIndex, dirvalue, self.typetoname[inp.Type]),
+                settings.setString("input_player%s_%s%s" % (playerIndex, dirvalue, self.typetoname[inp.Type]),
                                    self.getConfigValue(inputIndex, inp))
         for jskey in self.retroarchjoysticks:
             jsvalue = self.retroarchjoysticks[jskey] if not system.RotateControls else self.retroarchjoysticksTate[jskey]
@@ -388,10 +416,10 @@ class LibretroControllers:
                 # handle inverted axis
                 minus = "-" if inp.Value < 0 else "+"
                 plus = "+" if inp.Value < 0 else "-"
-                settings.setString("input_player%s_%s_minus_axis" % (controller.PlayerIndex, jsvalue), self.getJoystickSignRotated(system.RotateControls, minus, jskey) + str(inp.Id))
-                settings.setString("input_player%s_%s_plus_axis" % (controller.PlayerIndex, jsvalue),  self.getJoystickSignRotated(system.RotateControls, plus, jskey) + str(inp.Id))
+                settings.setString("input_player%s_%s_minus_axis" % (playerIndex, jsvalue), self.getJoystickSignRotated(system.RotateControls, minus, jskey) + str(inp.Id))
+                settings.setString("input_player%s_%s_plus_axis" % (playerIndex, jsvalue),  self.getJoystickSignRotated(system.RotateControls, plus, jskey) + str(inp.Id))
 
-        if controller.PlayerIndex == 1:
+        if playerIndex == 1:
             specialMap: Dict[int, str] = {}
             # No menu always priority
             if specials == "nomenu":
@@ -411,14 +439,14 @@ class LibretroControllers:
         # No default keymap?
         if self.nodefaultkeymap:
             for btnkey in self.retroarchbtns:
-                settings.setString("input_player%s_%s" % (controller.PlayerIndex, self.retroarchbtns[btnkey]), '"nul"')
+                settings.setString("input_player%s_%s" % (playerIndex, self.retroarchbtns[btnkey]), '"nul"')
             for dirkey in self.retroarchdirs:
-                settings.setString("input_player%s_%s" % (controller.PlayerIndex, self.retroarchdirs[dirkey]), '"nul"')
+                settings.setString("input_player%s_%s" % (playerIndex, self.retroarchdirs[dirkey]), '"nul"')
         else:
             for btnkey in self.retroarchbtns:
-                settings.removeOption("input_player%s_%s" % (controller.PlayerIndex, self.retroarchbtns[btnkey]))
+                settings.removeOption("input_player%s_%s" % (playerIndex, self.retroarchbtns[btnkey]))
             for dirkey in self.retroarchdirs:
-                settings.removeOption("input_player%s_%s" % (controller.PlayerIndex, self.retroarchdirs[dirkey]))
+                settings.removeOption("input_player%s_%s" % (playerIndex, self.retroarchdirs[dirkey]))
         settings.setString("input_enable_hotkey", '"f12"')
         settings.setString("input_exit_emulator", '"escape"')
 
@@ -437,7 +465,11 @@ class LibretroControllers:
         remapConfig.setInt("input_libretro_device_p{}".format(playerIndex), 1)
         remapConfig.setString("input_player{}_analog_dpad_mode".format(playerIndex),
                               '"{}"'.format(self.getAnalogMode(controller, system)))
-        remapConfig.setString("input_remap_port_p{}".format(playerIndex), '"{}"'.format(playerIndex-1))
+        if self.lightgunGame:
+            remapConfig.setString("input_remap_port_p{}".format(playerIndex), '"{}"'.format(playerIndex-1))
+        else:
+            remapConfig.setString("input_remap_port_p{}".format(playerIndex), '"{}"'.format(playerIndex-1))
+            #remapConfig.setString("input_remap_port_p{}".format(playerIndex), '"{}"'.format((playerIndex-1) + self.guncon2Count))
 
         # Configure Spinner and Trackball
         if self.system.Core == "fbneo":
