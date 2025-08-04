@@ -374,3 +374,16 @@ class libretroLightGun:
         ## set LightGun Configuration for the game selected
         result: bool = self.__setLightGunConfig(self.__System.Name, gameName, guntype)
         return result
+
+    def isLightGunGame(self, systemName) -> bool:
+        ## get file name from es_state.inf file
+        gameName = self.__getGameNameFromESState()
+        guntype = "guncon2"
+
+        ## set LightGun Configuration for the game selected
+        try:
+            self.__setLightGunConfig(systemName, gameName, guntype)
+            return False
+        except:
+            return True
+

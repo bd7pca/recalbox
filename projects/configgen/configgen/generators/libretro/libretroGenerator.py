@@ -548,6 +548,22 @@ class LibretroGenerator(Generator):
     @staticmethod
     def createConfigurationFile(system: Emulator, playersControllers: ControllerPerPlayer, rom: str, demo: bool,
                                 nodefaultkeymap: bool, recalboxOptions: keyValueSettings) -> (str, str, List[str]):
+
+        availableControllers = dict()
+        controller = 1
+
+        from configgen.generators.libretro.libretroLightGuns import libretroLightGun
+        lightgunConfig = libretroLightGun(system, rom, False, dict(), dict(), dict())
+        if not lightgunConfig.isLightGunGame(system.Name):
+            for k in list(playersControllers.keys()):
+                if playersControllers[k].DeviceName == "Namco GunCon 2":
+                    del playersControllers[k]
+                else:
+                    availableControllers[controller] = playersControllers[k]
+                    controller = controller + 1
+
+            playersControllers = availableControllers
+
         # Setup system configuration
         configuration = libretroConfigurations.LibretroConfiguration(system, playersControllers, rom, demo,
                                                                      nodefaultkeymap, recalboxOptions)

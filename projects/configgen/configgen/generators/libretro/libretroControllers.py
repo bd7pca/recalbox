@@ -347,13 +347,13 @@ class LibretroControllers:
             btnvalue = btnmap[btnkey]
             if controller.HasInput(btnkey):
                 inp: InputItem = controller.Input(btnkey)
-                settings.setString("input_player%s_%s%s" % (controller.PlayerIndex, btnvalue, self.typetoname[inp.Type]),
+                settings.setString("input_player%s_%s%s" % (playerIndex, btnvalue, self.typetoname[inp.Type]),
                                    self.getConfigValue(inputIndex, inp))
         for dirkey in self.retroarchdirs:
             dirvalue = self.retroarchdirs[dirkey]
             if controller.HasInput(dirkey):
                 inp = controller.Input(dirkey)
-                settings.setString("input_player%s_%s%s" % (controller.PlayerIndex, dirvalue, self.typetoname[inp.Type]),
+                settings.setString("input_player%s_%s%s" % (playerIndex, dirvalue, self.typetoname[inp.Type]),
                                    self.getConfigValue(inputIndex, inp))
         for jskey in self.retroarchjoysticks:
             jsvalue = self.retroarchjoysticks[jskey] if not system.RotateControls else self.retroarchjoysticksTate[jskey]
@@ -362,10 +362,10 @@ class LibretroControllers:
                 # handle inverted axis
                 minus = "-" if inp.Value < 0 else "+"
                 plus = "+" if inp.Value < 0 else "-"
-                settings.setString("input_player%s_%s_minus_axis" % (controller.PlayerIndex, jsvalue), self.getJoystickSignRotated(system.RotateControls, minus, jskey) + str(inp.Id))
-                settings.setString("input_player%s_%s_plus_axis" % (controller.PlayerIndex, jsvalue),  self.getJoystickSignRotated(system.RotateControls, plus, jskey) + str(inp.Id))
+                settings.setString("input_player%s_%s_minus_axis" % (playerIndex, jsvalue), self.getJoystickSignRotated(system.RotateControls, minus, jskey) + str(inp.Id))
+                settings.setString("input_player%s_%s_plus_axis" % (playerIndex, jsvalue),  self.getJoystickSignRotated(system.RotateControls, plus, jskey) + str(inp.Id))
 
-        if controller.PlayerIndex == 1:
+        if playerIndex == 1:
             specialMap: Dict[int, str] = {}
             # No menu always priority
             if specials == "nomenu":
@@ -385,14 +385,14 @@ class LibretroControllers:
         # No default keymap?
         if self.nodefaultkeymap:
             for btnkey in self.retroarchbtns:
-                settings.setString("input_player%s_%s" % (controller.PlayerIndex, self.retroarchbtns[btnkey]), '"nul"')
+                settings.setString("input_player%s_%s" % (playerIndex, self.retroarchbtns[btnkey]), '"nul"')
             for dirkey in self.retroarchdirs:
-                settings.setString("input_player%s_%s" % (controller.PlayerIndex, self.retroarchdirs[dirkey]), '"nul"')
+                settings.setString("input_player%s_%s" % (playerIndex, self.retroarchdirs[dirkey]), '"nul"')
         else:
             for btnkey in self.retroarchbtns:
-                settings.removeOption("input_player%s_%s" % (controller.PlayerIndex, self.retroarchbtns[btnkey]))
+                settings.removeOption("input_player%s_%s" % (playerIndex, self.retroarchbtns[btnkey]))
             for dirkey in self.retroarchdirs:
-                settings.removeOption("input_player%s_%s" % (controller.PlayerIndex, self.retroarchdirs[dirkey]))
+                settings.removeOption("input_player%s_%s" % (playerIndex, self.retroarchdirs[dirkey]))
         settings.setString("input_enable_hotkey", '"f12"')
         settings.setString("input_exit_emulator", '"escape"')
 
