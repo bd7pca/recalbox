@@ -1,13 +1,10 @@
 #include <utils/locale/LocaleHelper.h>
 #include <guis/GuiInputConfig.h>
-#include <WindowManager.h>
-#include <utils/Log.h>
 #include <components/TextComponent.h>
-#include <components/ImageComponent.h>
 #include <components/MenuComponent.h>
 #include <components/ButtonComponent.h>
-#include <themes/MenuThemeData.h>
 #include <hardware/Board.h>
+#include <rendering/textures/TextureManager.h>
 
 GuiInputConfig::~GuiInputConfig()
 {
@@ -19,20 +16,24 @@ GuiInputConfig::GuiInputConfig(WindowManager&window, InputDevice* target, const 
   : Gui(window)
   , mBackground(window, Path(":/frame.png"))
   , mGrid(window, Vector2i(1, 5))
+  , mPreviousConfig(*target)
+  , mDoneCallback(doneCallback)
   , mTargetDevice(target)
   , mActiveButtons(0)
   , mActiveAxis(0)
   , mActiveHats(0)
+  , mButtonReferenceTime { 0 }
+  , mIconWidth(0)
   , mNeutralPositionSet(false)
   , mCursorOnList(true)
   , mFirstEventReceived(true)
+  , mCancelled(false)
 {
+  memset(&mButtonReferenceTime, 0, sizeof(mButtonReferenceTime));
+
   mTargetDevice->SetConfiguringState(true);
   { LOG(LogInfo) << "[GuiInput] Configuring device " << mTargetDevice->Index() << " (" << mTargetDevice->Name() << ")."; }
 
-  initFormInputs();
-
-  InputDevice previousConfig(*mTargetDevice);
   mTargetDevice->ClearAll();
 
   const MenuThemeData& menuTheme = ThemeManager::Instance().Menu();
@@ -53,42 +54,33 @@ GuiInputConfig::GuiInputConfig(WindowManager&window, InputDevice* target, const 
   if (mTargetDevice->Identifier() != InputEvent::sKeyboardDevice)
     deviceName = _("GAMEPAD %i").Replace("%i", mTargetDevice->Name());
 
-  mSubtitle1 = std::make_shared<TextComponent>(mWindow, deviceName.UpperCaseUTF8(), menuTheme.Text().font, menuTheme.Footer().color, ::Alignment::Center);
+  mSubtitle1 = std::make_shared<TextScrollComponent>(mWindow, deviceName.UpperCaseUTF8(), menuTheme.Text().font, menuTheme.Footer().color, ::Alignment::Center);
   mGrid.setEntry(mSubtitle1, Vector2i(0, 1), false, true);
 
   mSubtitle2 = std::make_shared<TextComponent>(mWindow, "", menuTheme.SmallText().font, menuTheme.SmallText().color, ::Alignment::Center);
   mGrid.setEntry(mSubtitle2, Vector2i(0, 2), false, true);
 
-  mList = std::make_shared<ComponentList>(mWindow);
+  mCancel = std::make_shared<TextScrollComponent>(mWindow, _("Press any button for 5s to cancel !"), menuTheme.SmallText().font, menuTheme.SmallText().color, ::Alignment::Center);
+  mGrid.setEntry(mCancel, Vector2i(0, 4), false, true);
+
+  mList = std::make_shared<TextListComponent<FormInput*>>(mWindow);
+  const MenuThemeData& menu = ThemeManager::Instance().Menu();
+  mList->setFont(menu.Text().font);
+  mList->setColorAt(0, menu.Text().color);
+  mList->setColorAt(1, menu.Text().color);
+  mList->setSelectorColor(menu.Text().selectorColor);
+  mList->setSelectedColor(menu.Text().selectedColor);
+  mList->SetDefaultSelectorHeight();
+  mList->setHorizontalMargin(0.01f * Renderer::Instance().DisplayWidthAsFloat());
+  mList->setAlignment(HorizontalAlignment::Left);
+  mList->setAutoAlternate(true);
+  mList->SetOverlayInterface(this);
+
   mGrid.setEntry(mList, Vector2i(0, 3), true, true);
 
-  int index = -1;
+  initFormInputs();
   for (auto& formInput: mFormInputs)
-  {
-    ComponentListRow row;
-    // icon
-    auto icon = std::make_shared<ImageComponent>(mWindow);
-    icon->setImage(formInput.icon, false);
-    icon->setColorShift(menuTheme.Text().color);
-    icon->setResize(0, menuTheme.Text().font->Height() * 1.25f);
-    row.addElement(icon, false);
-
-    // spacer between icon and text
-    auto spacer = std::make_shared<Component>(mWindow);
-    spacer->setSize(16, 0);
-    row.addElement(spacer, false);
-
-    auto text = std::make_shared<TextComponent>(mWindow, formInput.label, menuTheme.Text().font, menuTheme.Text().color);
-    row.addElement(text, true);
-
-    auto mapping = std::make_shared<TextComponent>(mWindow, "", menuTheme.Text().font, menuTheme.Text().color, ::Alignment::CenterRight);
-    row.addElement(mapping, true);
-    mMappings.push_back(mapping);
-
-    row.SetEventInterceptor(-index, this);
-
-    mList->addRow(row);
-  }
+    mList->add(formInput.Label(), &formInput, 0, formInput.Entry() != InputDevice::Entry::None ? ::HorizontalAlignment::Left : ::HorizontalAlignment::Center);
 
   mList->setCursorChangedCallback([this](CursorState state)
   {
@@ -96,47 +88,9 @@ GuiInputConfig::GuiInputConfig(WindowManager&window, InputDevice* target, const 
     setHelpMessage();
   });
 
-  // when lefting the "OK" button, back to the mList items by clicking the UP on the gamepad, the SDL may send more than one event
-  // (SDL_JOYBUTTONDOWN and SDL_JOYHATMOTION).
-  // The first one is used by the window manager to get back the focus on the mList items, but the
-  // other one(s) will be sent to the mList last item handler, so, we have to swallow this kind of "echo"
-  // during a small empiric delay
-  mList->setFocusGainedCallback([this]() {
-    mCursorOnList = true;
-    auto cursorChange = mList->getCursorChangedCallback();
-    cursorChange(CursorState::Stopped);
-    setPress();
-  });
-
-  mList->setFocusLostCallback([this]() {
-    mCursorOnList = false;
-    auto cursorChange = mList->getCursorChangedCallback();
-    cursorChange(CursorState::Stopped);
-    mSubtitle2->setText("");
-  });
-
   setHelpMessage();
   setPress();
 
-  // buttons
-  std::vector< std::shared_ptr<ButtonComponent> > buttons;
-
-  buttons.push_back(std::make_shared<ButtonComponent>(mWindow, _("OK"), _("OK"), [this, doneCallback] {
-    InputManager::Instance().WriteDeviceXmlConfiguration(*mTargetDevice); // save
-    if(doneCallback)
-      doneCallback();
-    Close();
-  }));
-
-  buttons.push_back(std::make_shared<ButtonComponent>(mWindow, _("CANCEL"), _("CANCEL"), [this, previousConfig, doneCallback] {
-    mTargetDevice->LoadFrom(previousConfig); // restaure previous target configuration
-    if(doneCallback)
-      doneCallback();
-    Close();
-  }));
-
-  mButtonGrid = MenuComponent::MakeButtonGrid(mWindow, buttons);
-  mGrid.setEntry(mButtonGrid, Vector2i(0, 4), true, false);
   float width = Renderer::Instance().Is480pOrLower() ? Renderer::Instance().DisplayWidthAsFloat() * 0.80f : Renderer::Instance().DisplayWidthAsFloat() * 0.60f;
   float height = Renderer::Instance().Is480pOrLower() ? Renderer::Instance().DisplayHeightAsFloat() * 0.70f : Renderer::Instance().DisplayHeightAsFloat() * 0.85f;
   setSize(width, height);
@@ -147,52 +101,69 @@ GuiInputConfig::GuiInputConfig(WindowManager&window, InputDevice* target, const 
 
 void GuiInputConfig::initFormInputs()
 {
-  addFormInput("Up", _("UP"), ":/help/dpad_up.svg", false, InputEvent::EventType::Hat);
-  addFormInput("Down", _("DOWN"), ":/help/dpad_down.svg", false, InputEvent::EventType::Hat);
-  addFormInput("Left", _("LEFT"), ":/help/dpad_left.svg", false, InputEvent::EventType::Hat);
-  addFormInput("Right", _("RIGHT"), ":/help/dpad_right.svg", false, InputEvent::EventType::Hat);
+  addFormInput(InputDevice::Entry::Up   , _("UP"), false, InputEvent::EventType::Hat);
+  addFormInput(InputDevice::Entry::Down , _("DOWN"), false, InputEvent::EventType::Hat);
+  addFormInput(InputDevice::Entry::Left , _("LEFT"), false, InputEvent::EventType::Hat);
+  addFormInput(InputDevice::Entry::Right, _("RIGHT"), false, InputEvent::EventType::Hat);
 
-  addFormInput("Joystick1Up", _("JOYSTICK 1 UP"), ":/help/joystick_up.svg", true, InputEvent::EventType::Axis);
-  addFormInput("Joystick1Left", _("JOYSTICK 1 LEFT"), ":/help/joystick_left.svg", true, InputEvent::EventType::Axis);
-  addFormInput("Joystick2Up", _("JOYSTICK 2 UP"), ":/help/joystick_up.svg", true, InputEvent::EventType::Axis);
-  addFormInput("Joystick2Left", _("JOYSTICK 2 LEFT"), ":/help/joystick_left.svg", true, InputEvent::EventType::Axis);
+  addFormInput(InputDevice::Entry::Joy1AxisV, _("JOYSTICK 1 UP"), true, InputEvent::EventType::Axis);
+  addFormInput(InputDevice::Entry::Joy1AxisH, _("JOYSTICK 1 LEFT"), true, InputEvent::EventType::Axis);
+  addFormInput(InputDevice::Entry::Joy2AxisV, _("JOYSTICK 2 UP"), true, InputEvent::EventType::Axis);
+  addFormInput(InputDevice::Entry::Joy2AxisH, _("JOYSTICK 2 LEFT"), true, InputEvent::EventType::Axis);
 
-  addFormInput("A", "A", ":/help/button_a.svg", false, InputEvent::EventType::Button);
-  addFormInput("B", "B", ":/help/button_b.svg", false, InputEvent::EventType::Button);
+  addFormInput(InputDevice::Entry::A, "A", false, InputEvent::EventType::Button);
+  addFormInput(InputDevice::Entry::B, "B", false, InputEvent::EventType::Button);
 
-  addFormInput("X", "X", ":/help/button_x.svg", true, InputEvent::EventType::Button);
-  addFormInput("Y", "Y", ":/help/button_y.svg", true, InputEvent::EventType::Button);
+  addFormInput(InputDevice::Entry::X, "X", true, InputEvent::EventType::Button);
+  addFormInput(InputDevice::Entry::Y, "Y", true, InputEvent::EventType::Button);
 
-  addFormInput("Start", "START", ":/help/button_start.svg", false, InputEvent::EventType::Button);
-  addFormInput("Select", "SELECT", ":/help/button_select.svg", false, InputEvent::EventType::Button);
+  addFormInput(InputDevice::Entry::Start, "START", false, InputEvent::EventType::Button);
+  addFormInput(InputDevice::Entry::Select, "SELECT", false, InputEvent::EventType::Button);
 
-  addFormInput("L1", "L1", ":/help/button_l.svg", true, InputEvent::EventType::Button);
-  addFormInput("R1", "R1", ":/help/button_r.svg", true, InputEvent::EventType::Button);
+  addFormInput(InputDevice::Entry::L1, "L1", true, InputEvent::EventType::Button);
+  addFormInput(InputDevice::Entry::R1, "R1", true, InputEvent::EventType::Button);
 
-  addFormInput("L2", "L2", ":/help/button_l2.svg", true, InputEvent::EventType::Button);
-  addFormInput("R2", "R2", ":/help/button_r2.svg", true, InputEvent::EventType::Button);
+  addFormInput(InputDevice::Entry::L2, "L2", true, InputEvent::EventType::Button);
+  addFormInput(InputDevice::Entry::R2, "R2", true, InputEvent::EventType::Button);
 
-  addFormInput("L3", "L3", ":/help/button_l3.svg", true, InputEvent::EventType::Button);
-  addFormInput("R3", "R3", ":/help/button_r3.svg", true, InputEvent::EventType::Button);
+  addFormInput(InputDevice::Entry::L3, "L3", true, InputEvent::EventType::Button);
+  addFormInput(InputDevice::Entry::R3, "R3", true, InputEvent::EventType::Button);
 
   if (Board::Instance().HasPhysicalVolumeButtons())
   {
-    addFormInput("VOL-", _("VOLUME -"), ":/help/volume_down.svg", true, InputEvent::EventType::Button);
-    addFormInput("VOL+", _("VOLUME +"), ":/help/volume_up.svg", true, InputEvent::EventType::Button);
+    addFormInput(InputDevice::Entry::VolumeDown, _("VOLUME -"), true, InputEvent::EventType::Button);
+    addFormInput(InputDevice::Entry::VolumeUp, _("VOLUME +"), true, InputEvent::EventType::Button);
   }
 
   if (Board::Instance().HasPhysicalBrightnessButtons())
   {
-    addFormInput("LUM-", _("BRIGHTNESS -"), ":/help/brightness_down.svg", true, InputEvent::EventType::Button);
-    addFormInput("LUM+", _("BRIGHTNESS +"), ":/help/brightness_up.svg", true, InputEvent::EventType::Button);
+    addFormInput(InputDevice::Entry::BrightnessDown, _("BRIGHTNESS -"), true, InputEvent::EventType::Button);
+    addFormInput(InputDevice::Entry::BrightnessUp, _("BRIGHTNESS +"), true, InputEvent::EventType::Button);
   }
 
-  addFormInput("HotKey", _("HOTKEY"), ":/help/button_hotkey.svg", false, InputEvent::EventType::Button);
+  addFormInput(InputDevice::Entry::Hotkey, _("HOTKEY"), false, InputEvent::EventType::Button);
+  addFormInput(InputDevice::Entry::None, String("\uf1c0 ").Append(_("VALIDATE")), false, InputEvent::EventType::Button);
+
+  // Load icons
+  int height  = mList->getFont()->Height();
+  mIconWidth = 0;
+  for(FormInput& data : mFormInputs)
+  {
+    int hk = (int) data.Entry();
+    if (!mIcons[hk].Valid())
+    {
+      // Load Hotkey
+      Path path = IconPathMap().get_or_return_default(data.Entry());
+      mIcons[hk] = TextureManager::Instance().Create(path, 0, height, TextureHolder::Properties::ImmediateLoad);
+      TextureManager::Instance().RequestTextureLoading(mIcons[hk], true);
+      if (int w = mIcons[hk].Width(); w > mIconWidth) mIconWidth = w;
+    }
+  }
 }
 
-void GuiInputConfig::addFormInput(const char* name, const String& label, const char* icon, bool skippable, InputEvent::EventType preferredType)
+void GuiInputConfig::addFormInput(InputDevice::Entry entry, const String& label, bool skippable, InputEvent::EventType preferredType)
 {
-  FormInput formInput(name, label, Path(icon), skippable, preferredType);
+  FormInput formInput(entry, label, skippable, preferredType);
   mFormInputs.push_back(formInput);
 }
 
@@ -203,46 +174,46 @@ void GuiInputConfig::onSizeChanged()
   // update grid
   mGrid.setSize(mSize);
 
-  mGrid.setRowHeightPerc(0, mTitle->getFont()->Height() / mSize.y());
-  mGrid.setRowHeightPerc(1, mSubtitle1->getFont()->Height() / mSize.y());
-  mGrid.setRowHeightPerc(2, mSubtitle2->getFont()->Height() / mSize.y());
-  mGrid.setRowHeightPerc(4, mButtonGrid->getSize().y() / mSize.y());
+  mGrid.setRowHeightPerc(0, (float)mTitle->getFont()->Height() / mSize.y());
+  mGrid.setRowHeightPerc(1, (float)mSubtitle1->getFont()->Height() / mSize.y());
+  mGrid.setRowHeightPerc(2, (float)mSubtitle2->getFont()->Height() / mSize.y());
+  mGrid.setRowHeightPerc(4, (float)mCancel->getFont()->Height() * 1.5f / mSize.y());
 }
 
 // move cursor to the next thing if we're configuring all, 
 // or come out of "configure mode" if we were only configuring one row
 void GuiInputConfig::rowDone()
 {
-  if(!mList->moveCursor(1))
-  { // try to move to the next one
+  if (mList->IsAtEnd())
+  {
+    // try to move to the next one
+    setNotDefined();
     mCursorOnList = false;
     mGrid.moveCursor(Vector2i(0, 1));
   }
   else
+  {
+    mList->setCursorIndex(mList->getCursorIndex() + 1);
     setPress(); // on another one
+  }
 }
 
-void GuiInputConfig::setText(const String& msg, unsigned int color) {
-  setText(msg, color, mList->getCursorId());
-}
-
-void GuiInputConfig::setText(const String& msg, unsigned int color, const int inputId) {
-  std::shared_ptr<TextComponent>& text = mMappings[inputId];
-  text->setText(msg.ToUpperCaseUTF8());
-  text->setColor(color);
+void GuiInputConfig::setText(const String& msg)
+{
+  mList->getSelected()->SetAction(msg);
 }
 
 void GuiInputConfig::setHelpMessage()
 {
   String msg;
   InputEvent input;
-  int inputId = mList->getCursorId();
-  FormInput formInput = mFormInputs[inputId];
-  bool assigned = mTargetDevice->GetEntryConfiguration(InputDevice::StringToEntry(formInput.name), input);
+  FormInput& formInput = *mList->getSelected();
+  bool assigned = mTargetDevice->GetEntryConfiguration(formInput.Entry(), input);
   //std::shared_ptr<TextComponent>& text = mMappings[inputId];
   const MenuThemeData& menuTheme = ThemeManager::Instance().Menu();
 
-  if (assigned)
+  if (formInput.Entry() == InputDevice::Entry::None) msg = _("VALIDATE");
+  else if (assigned)
   {
     if (RecalboxConf::Instance().GetSwapValidateAndCancel())
     {
@@ -254,44 +225,44 @@ void GuiInputConfig::setHelpMessage()
     }
     if (mTargetDevice->IsSet(InputDevice::Entry::Down))
     {
-      if (inputId == 0) msg = (!msg.empty() ? msg + " - " : "") + _("DOWN TO SKIP");
-      else              msg = (!msg.empty() ? msg + " - " : "") + _("UP/DOWN TO SKIP");
+      msg = (!msg.empty() ? msg + " - " : "") + _("UP/DOWN TO SKIP");
     }
   }
-  else if (formInput.skippable)	msg = _("UP/DOWN TO SKIP");
-  else                          msg = _("INPUT REQUIRED");
+  else if (formInput.Skippable())	msg = _("UP/DOWN TO SKIP");
+  else                            msg = _("INPUT REQUIRED");
 
   mSubtitle2->setText(msg);
-  mSubtitle2->setColor(formInput.skippable || assigned ? menuTheme.SmallText().color : 0xff4141ff);
+  mSubtitle2->setColor(formInput.Skippable() || assigned ? menuTheme.SmallText().color : 0xff4141ff);
 }
 
-void GuiInputConfig::setPress() {
+void GuiInputConfig::setPress()
+{
   InputEvent input;
-  FormInput formInput = mFormInputs[mList->getCursorId()];
-  if (mTargetDevice->GetEntryConfiguration(InputDevice::StringToEntry(formInput.name), input)) {
+  FormInput& formInput = *mList->getSelected();
+  if (mTargetDevice->GetEntryConfiguration(formInput.Entry(), input)) {
     setAssignedTo(input);
   } else {
-    setText(_("PRESS ANYTHING"), mMainColor);
+    setText(_("PRESS ANYTHING"));
   }
 }
 
 bool GuiInputConfig::assign(InputEvent input)
 {
-  FormInput formInput = mFormInputs[mList->getCursorId()];
+  FormInput& formInput = *mList->getSelected();
 
   // input is from InputConfig* mTargetDevice
   // if this input is mapped to something other than "nothing" or the current row, error
   // (if it's the same as what it was before, allow it)
-  if (String("HotKey") != formInput.name &&
+  if (formInput.Entry() != InputDevice::Entry::Hotkey &&
       mTargetDevice->GetMatchedEntry(input) != InputDevice::Entry::None &&
-      !mTargetDevice->IsMatching(InputDevice::StringToEntry(formInput.name), input))
+      !mTargetDevice->IsMatching(formInput.Entry(), input))
   {
     setMapped();
     return false;
   }
 
   // Trigger axis are required to be positive
-  if ((formInput.name == "L2") || (formInput.name == "R2"))
+  if ((formInput.Entry() == InputDevice::Entry::L2) || (formInput.Entry() == InputDevice::Entry::R2))
     if ((input.Type() == InputEvent::EventType::Axis) && (input.Value() < 0))
       input = InputEvent(input.Device(), input.Type(), input.Id(), -input.Value(), input.Code());
 
@@ -299,31 +270,32 @@ bool GuiInputConfig::assign(InputEvent input)
 
   // set a code while the device is still connected
   input.StoreSDLCode(mTargetDevice->Index());
-  mTargetDevice->Set(InputDevice::StringToEntry(formInput.name), input);
+  mTargetDevice->Set(formInput.Entry(), input);
 
-  { LOG(LogInfo) << "[GuiInput]   Mapping [" << input.ToString() << "] -> " << formInput.name; }
+  { LOG(LogInfo) << "[GuiInput]   Mapping [" << input.ToString() << "] -> " << formInput.Label(); }
 
   return true;
 }
 
-void GuiInputConfig::unAssign() {
-  FormInput formInput = mFormInputs[mList->getCursorId()];
+void GuiInputConfig::unAssign()
+{
+  FormInput& formInput = *mList->getSelected();
 
   InputEvent input;
-  mTargetDevice->GetEntryConfiguration(InputDevice::StringToEntry(formInput.name), input);
+  mTargetDevice->GetEntryConfiguration(formInput.Entry(), input);
 
   setNotDefined();
 
-  mTargetDevice->Unset(InputDevice::StringToEntry(formInput.name));
+  mTargetDevice->Unset(formInput.Entry());
 
-  { LOG(LogInfo) << "[GuiInput]   Unmapping [" << input.ToString() << "] -> " << formInput.name; }
+  { LOG(LogInfo) << "[GuiInput]   Unmapping [" << input.ToString() << "] -> " << formInput.Label(); }
 }
 
 void GuiInputConfig::restaurePreviousAssignment()
 {
   InputEvent input;
-  FormInput formInput = mFormInputs[mList->getCursorId()];
-  if(mTargetDevice->GetEntryConfiguration(InputDevice::StringToEntry(formInput.name), input))
+  FormInput formInput = *mList->getSelected();
+  if(mTargetDevice->GetEntryConfiguration(formInput.Entry(), input))
     setAssignedTo(input);
   else
     setNotDefined();
@@ -331,17 +303,21 @@ void GuiInputConfig::restaurePreviousAssignment()
 
 bool GuiInputConfig::isAssigned()
 {
-  FormInput formInput = mFormInputs[mList->getCursorId()];
-  return mTargetDevice->IsSet(InputDevice::StringToEntry(formInput.name));
+  FormInput& formInput = *mList->getSelected();
+  return mTargetDevice->IsSet(formInput.Entry());
 }
 
-bool GuiInputConfig::EventReceived(int id, const InputCompactEvent& event)
+bool GuiInputConfig::ProcessInput(const InputCompactEvent& event)
 {
-  (void)id;
-
   // ignore input not from our target device
   if(&event.Device() != mTargetDevice)
     return false;
+
+  if (mCancelled)
+  {
+    if (mTargetDevice->CheckNeutralPosition()) Close();
+    return true;
+  }
 
   // 8bitdo DInput bug
   if (mFirstEventReceived)
@@ -368,13 +344,12 @@ bool GuiInputConfig::EventReceived(int id, const InputCompactEvent& event)
 bool GuiInputConfig::CollectHelpItems(Help &help)
 {
     help.Set(Help::Cancel(), _("CANCEL"));
-
     return true;
 }
 
 void GuiInputConfig::ProcessEvents()
 {
-  const FormInput& formInput = mFormInputs[mList->getCursorId()];
+  const FormInput& formInput = *mList->getSelected();
 
   std::vector<InputEvent> events = std::move(mEventList);
   mEventList.clear();
@@ -384,11 +359,12 @@ void GuiInputConfig::ProcessEvents()
     // Key Up
     if (mTargetDevice->IsMatching(InputDevice::Entry::Up, input))
     {
-      if (mList->getCursorId() > 0 && mTargetDevice->IsSet(InputDevice::Entry::Down))
+      if (!mList->IsAtStart() && mTargetDevice->IsSet(InputDevice::Entry::Down))
       {
         restaurePreviousAssignment();
-        if (!isAssigned() && formInput.skippable) setSkipped();
-        mList->moveCursor(-1);
+        if (!isAssigned() && formInput.Skippable()) setSkipped();
+        if (!mList->IsAtStart())
+          mList->setCursorIndex(mList->getCursorIndex() - 1);
         setPress();
       }
       return;
@@ -398,7 +374,7 @@ void GuiInputConfig::ProcessEvents()
     if (mTargetDevice->IsMatching(InputDevice::Entry::Down, input))
     {
       bool assigned = isAssigned();
-      bool skippable = formInput.skippable;
+      bool skippable = formInput.Skippable();
       if (!assigned && !skippable) return;
       restaurePreviousAssignment();
       if (!isAssigned()) setSkipped();
@@ -413,6 +389,15 @@ void GuiInputConfig::ProcessEvents()
       setPress();
       return;
     }
+
+    if (mList->getSelected()->Entry() == InputDevice::Entry::None && mTargetDevice->IsMatching((RecalboxConf::Instance().GetSwapValidateAndCancel() ? InputDevice::Entry::A : InputDevice::Entry::B), input))
+    {
+      InputManager::Instance().WriteDeviceXmlConfiguration(*mTargetDevice); // save
+      if (mDoneCallback)
+        mDoneCallback();
+      Close();
+      return;
+    }
   }
 
   if (isAssigned())
@@ -424,7 +409,7 @@ void GuiInputConfig::ProcessEvents()
 
   // At first, try to find the preferred type, on the second pass, we ignore the preferred type
   for (auto input: events)
-    if ((input.Type() == formInput.preferredType) && assign(input)) { rowDone(); return; }
+    if ((input.Type() == formInput.PreferedType()) && assign(input)) { rowDone(); return; }
   for (auto input: events)
     if (assign(input)) { rowDone(); break; }
 }
@@ -463,12 +448,10 @@ void GuiInputConfig::RecordRawInput(const InputEvent& raw)
       // Assign
       mActiveButtons &= ~(1 << id);
       mActiveButtons |= (raw.Value() << id);
-      /*if (raw.Value() != 0) mButtonReferenceTime[id] = (int)SDL_GetTicks();
-      else
-      {
-        if (mButtonReferenceTime[id] !=0) SetActiveElement(0);
-        mButtonReferenceTime[id] = 0;
-      }*/
+
+      if (raw.Value() != 0) mButtonReferenceTime[id] = 5000;
+      else mButtonReferenceTime[id] = 0;
+
       break;
     }
     case InputEvent::EventType::Hat:
@@ -491,5 +474,113 @@ void GuiInputConfig::RecordRawInput(const InputEvent& raw)
     case InputEvent::EventType::MouseButton:
     case InputEvent::EventType::MouseWheel:
     default: break;
+  }
+}
+
+const HashMap<InputDevice::Entry, Path>& GuiInputConfig::IconPathMap()
+{
+  static const HashMap<InputDevice::Entry, Path> sIconPathMap =
+    {
+      { InputDevice::Entry::Up,             Path(":/help/dpad_up.svg") },
+      { InputDevice::Entry::Down,           Path(":/help/dpad_down.svg") },
+      { InputDevice::Entry::Left,           Path(":/help/dpad_left.svg") },
+      { InputDevice::Entry::Right,          Path(":/help/dpad_right.svg") },
+      { InputDevice::Entry::Start,          Path(":/help/button_start.svg") },
+      { InputDevice::Entry::Select,         Path(":/help/button_select.svg") },
+      { InputDevice::Entry::A,              Path(":/help/button_a.svg") },
+      { InputDevice::Entry::B,              Path(":/help/button_b.svg") },
+      { InputDevice::Entry::X,              Path(":/help/button_x.svg") },
+      { InputDevice::Entry::Y,              Path(":/help/button_y.svg") },
+      { InputDevice::Entry::L1,             Path(":/help/button_l.svg") },
+      { InputDevice::Entry::R1,             Path(":/help/button_r.svg") },
+      { InputDevice::Entry::L2,             Path(":/help/button_l2.svg") },
+      { InputDevice::Entry::R2,             Path(":/help/button_r2.svg") },
+      { InputDevice::Entry::L3,             Path(":/help/button_l3.svg") },
+      { InputDevice::Entry::R3,             Path(":/help/button_r3.svg") },
+      { InputDevice::Entry::Joy1AxisH,      Path(":/help/joystick_up.svg") },
+      { InputDevice::Entry::Joy1AxisV,      Path(":/help/joystick_left.svg") },
+      { InputDevice::Entry::Joy2AxisH,      Path(":/help/joystick_up.svg") },
+      { InputDevice::Entry::Joy2AxisV,      Path(":/help/joystick_left.svg") },
+      { InputDevice::Entry::Hotkey,         Path(":/help/button_hotkey.svg") },
+      { InputDevice::Entry::VolumeDown,     Path(":/help/volume_down.svg") },
+      { InputDevice::Entry::VolumeUp,       Path(":/help/volume_up.svg") },
+      { InputDevice::Entry::BrightnessDown, Path(":/help/brightness_down.svg") },
+      { InputDevice::Entry::BrightnessUp,   Path(":/help/brightness_up.svg") },
+    };
+  return sIconPathMap;
+}
+
+void GuiInputConfig::OverlayApply(const Transform4x4f& parentTrans, int leftWidth, int rightWidth, int labelWidth,
+                                  const Rectangle& area, FormInput* const& data, int index, unsigned int& color)
+{
+  (void)parentTrans;
+  (void)labelWidth;
+  (void)leftWidth;
+  (void)rightWidth;
+  (void)index;
+  if (data->Entry() != InputDevice::Entry::None)
+  {
+    // Icon
+    Texture texture = mIcons[(int) data->Entry()];
+    int height = mList->getFont()->Height();
+    texture.Render((mIconWidth - texture.Width()) / 2, (Math::roundi(area.Height()) - height) / 2, texture.Width(), height, true, false, color);
+    // Text
+    if (!data->Action().empty())
+      mList->getFont()->DrawText(data->Action(), area, color, ::Alignment::CenterRight);
+  }
+}
+
+float GuiInputConfig::OverlayGetLeftOffset(FormInput* const& data, int labelWidth)
+{
+  (void)labelWidth;
+
+  if (data->Entry() == InputDevice::Entry::None) return 0.f;
+  return (float)mIconWidth * 1.5f;
+}
+
+float GuiInputConfig::OverlayGetRightOffset(FormInput* const& data, int labelWidth)
+{
+  (void)labelWidth;
+
+  if (data->Entry() == InputDevice::Entry::None) return 0.f;
+
+  return (float)mList->getFont()->TextWidth(data->Action());
+}
+
+void GuiInputConfig::Update(int deltaTime)
+{
+  String msg = _("Press any button for 5s to cancel !");
+  for(int& v : mButtonReferenceTime)
+    if (v > 0)
+      if (v -= deltaTime; v < 4000)
+      {
+        msg = _("Cancelling...");
+        if (v <= 0)
+        {
+          v = 0;
+          mTargetDevice->LoadFrom(mPreviousConfig);
+          mCancelled = true;
+        }
+      }
+  if (mCancelled) msg = _("CANCELLED! Please release all buttons.");
+  mCancel->setText(msg);
+}
+
+void GuiInputConfig::Render(const Transform4x4f& parentTrans)
+{
+  Component::Render(parentTrans);
+
+  Transform4x4f trans = (parentTrans * getTransform()).round();
+  Renderer::SetMatrix(trans);
+
+  int bar = 0;
+  for(int& v : mButtonReferenceTime)
+    if (v != 0 && v < 4000)
+      bar = 5000 - v;
+
+  if (bar != 0 || mCancelled)
+  {
+    Rectangle area(0.f, mGrid.getRowHeight(0, 3), (mGrid.getColWidth(0) * (mCancelled ? 5000 :  (float)bar)) / 5000.f, mGrid.getRowHeight(4));
+    Renderer::DrawRectangle(area, 0xFF000080);
   }
 }

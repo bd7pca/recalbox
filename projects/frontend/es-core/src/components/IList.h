@@ -327,7 +327,13 @@ class IList : public Gui
 
     [[nodiscard]] bool isEmpty() const { return mEntries.empty(); }
 
+    [[nodiscard]] bool IsAtStart() const { return mCursor == 0; }
+
+    [[nodiscard]] bool IsAtEnd() const { return mCursor == (int)(mEntries.size() - 1); }
+
     [[nodiscard]] int getCursor() const { return mCursor; }
+
+
 
   protected:
     void remove(typename std::vector<Entry>::iterator& it)
