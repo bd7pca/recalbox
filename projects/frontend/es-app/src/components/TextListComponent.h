@@ -114,6 +114,8 @@ public:
 
   [[nodiscard]] float getHorizontalMargin() const { return mHorizontalMargin; }
 
+
+
   protected:
     void onScroll(int amt) override { (void)amt; AudioManager::Instance().PlaySound(mScrollSound); }
     void onCursorChanged(const CursorState& state) override;
