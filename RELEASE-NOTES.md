@@ -4,7 +4,17 @@ This file will be processed and will be distributed with Recalbox Releases.
 The text, located between the first `## Version XXX` and the second one, will appear
 as release notes for end user on a Recalbox upgrade.
 
-## Version 10.0-special-rrgbd2-jamma2-3
+## Version 10.0-special-rrgbd2-jamma2-4
+
+**10.0-special-rrgbd2-jamma2-4**
+
+French:
+- Support de la mise a jour en ligne depuis recalbox 9.2.3
+
+English:
+- Support for online update from recalbox 9.2.3
+
+**10.0-special-rrgbd2-jamma2-3**
 
 French:
 
