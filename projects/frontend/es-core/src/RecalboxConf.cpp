@@ -34,6 +34,7 @@ RecalboxConf::UpdateType RecalboxConf::UpdateTypeFromString(const String& ut)
   if (ut == "patron-alpha"      ) return UpdateType::PatronAlpha;
   if (ut == "alpha"             ) return UpdateType::Alpha;
   if (ut == "rrgbd2"            ) return UpdateType::RRGBD2;
+  if (ut == "jamma"             ) return UpdateType::RRGBD2;
   return UpdateType::Stable;
 }
 
