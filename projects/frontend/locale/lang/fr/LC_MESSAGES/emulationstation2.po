@@ -5641,15 +5641,15 @@ msgstr ""
 
 #
 msgid "UNAVAILABLE"
-msgstr ""
+msgstr "NON DISPONIBLE"
 
 #
 msgid "WIFI"
-msgstr ""
+msgstr "WIFI"
 
 #
 msgid "WIFI is disabled!"
-msgstr ""
+msgstr "Le WIFI est désactivé"
 
 #
 msgid ""
@@ -5659,23 +5659,23 @@ msgstr ""
 
 #
 msgid "CONNECT AUTOMATICALLY"
-msgstr ""
+msgstr "CONNEXION AUTOMATIQUE"
 
 #
 msgid "NO WIFI ACCESS POINT"
-msgstr ""
+msgstr "AUCUN POINT D'ACCÈS WIFI"
 
 #
 msgid "Select an available SSID."
-msgstr ""
+msgstr "Sélectionnez un SSID parmi ceux disponibles"
 
 #
 msgid "SELECT SSID"
-msgstr ""
+msgstr "SÉLECTIONNEZ UN SSID"
 
 #
 msgid "If your Internet box has a WPS system, activate it and then click here!"
-msgstr ""
+msgstr "Si votre box internet a un système WPS, activez le et clickez ici !"
 
 #
 msgid ""
@@ -5685,27 +5685,27 @@ msgstr ""
 
 #
 msgid "PATRON OPTIONS"
-msgstr ""
+msgstr "OPTIONS PATRON"
 
 #
 msgid "Username not required for the selected scraper"
-msgstr ""
+msgstr "Nom d'utilisateur non requis pour le scraper sélectionné"
 
 #
 msgid "user name for the selected scraper"
-msgstr ""
+msgstr "Nom d'utilisateur pour le scraper sélectionné"
 
 #
 msgid "Password not required for the selected scraper"
-msgstr ""
+msgstr "Mot de passe non requis pour le scraper sélectionné"
 
 #
 msgid "password for the selected scraper"
-msgstr ""
+msgstr "Mot de passe pour le scraper sélectionné"
 
 #
 msgid "No content available yet for {SYSTEM.NAME}!"
-msgstr ""
+msgstr "Aucun contenu disponible encore, pour {SYSTEM.NAME} !"
 
 #
 msgid ""
@@ -5714,23 +5714,23 @@ msgstr ""
 
 #
 msgid "DOWNLOAD"
-msgstr ""
+msgstr "TÉLÉCHARGEMENT"
 
 #
 msgid "Download games for {SYSTEM.NAME}"
-msgstr ""
+msgstr "Télécharger des jeux pour {SYSTEM.NAME}"
 
 #
 msgid "Activate debug and verbose logs in Recalbox and Emulators."
-msgstr ""
+msgstr "Active les log debugs et les logs détaillés dans les émulateurs et dans Recalbox"
 
 #
 msgid "ACTIVATE DEBUG/VERBOSE LOGS"
-msgstr ""
+msgstr "ACTIVER LES LOGS DE DEBUG"
 
 #
 msgid "Set the way you want to use Kodi mediaplayer."
-msgstr ""
+msgstr "Configure la façon dont vous voulez utiliser Kodi."
 
 #
 msgid ""
@@ -5744,7 +5744,7 @@ msgstr ""
 
 #
 msgid "ENABLE WEB MANAGER"
-msgstr ""
+msgstr "ACTIVER LE MANAGER WEB"
 
 #
 msgid ""
@@ -5754,15 +5754,15 @@ msgstr ""
 
 #
 msgid "RESET!"
-msgstr ""
+msgstr "RESET !"
 
 #
 msgid "RESET EMULATOR SETTINGS"
-msgstr ""
+msgstr "REMISE À ZÉRO DES CONFIGURATIONS ÉMULATEUR"
 
 #
 msgid "HARDWARE"
-msgstr ""
+msgstr "MATÉRIEL"
 
 #
 msgid "Recalbox does not support overclocking for your board."
@@ -5770,7 +5770,7 @@ msgstr ""
 
 #
 msgid "Tou cannot setup Kodi on boot when Kodi is disabled."
-msgstr ""
+msgstr "Vous ne pouvez pas démarrer sur Kodi lorsque Kodi est désactivé."
 
 #
 msgid ""
@@ -5780,11 +5780,11 @@ msgstr ""
 
 #
 msgid "DO NOT SCAN NEW GAMES"
-msgstr ""
+msgstr "NE PAS SCANNER LES NOUVEAUX JEUX"
 
 #
 msgid "ALLOW BOOT ON GAME"
-msgstr ""
+msgstr "AUTORISER LE DÉMARRAGE SUR UN JEU"
 
 #
 msgid ""
@@ -5794,55 +5794,55 @@ msgstr ""
 
 #
 msgid "SYSTEM SPECIFIC RESOLUTIONS"
-msgstr ""
+msgstr "résolution spécifique aux systèmes"
 
 #
 msgid "Select the resolution used by the emulator '{SYSTEM.NAME}'."
-msgstr ""
+msgstr "Sélectionner la resolution à utiliser pour les émulateurs du système '{SYSTEM.NAME}'."
 
 #
 msgid "FOR {SYSTEM.NAME}"
-msgstr ""
+msgstr "Pour {SYSTEM.NAME}"
 
 #
 msgid "Set options for system {SYSTEM.NAME}"
-msgstr ""
+msgstr "Configurer les options pour le système {SYSTEM.NAME}"
 
 #
 msgid "{SYSTEM.NAME} - {SYSTEM.DEFAULTEMULATOR}"
-msgstr ""
+msgstr "{SYSTEM.NAME} - {SYSTEM.DEFAULTEMULATOR}"
 
 #
 msgid "<NO TITLE>"
-msgstr ""
+msgstr "<PAS DE TITRE>"
 
 #
 msgid "Libretro HatariB Settings"
-msgstr ""
+msgstr "Configuration Libretro HatariB"
 
 #
 msgid "Libretro Fuse Settings"
-msgstr ""
+msgstr "Configuration Libretro Fuse"
 
 #
 msgid "Libretro PX68K Settings"
-msgstr ""
+msgstr "Configuration Libretro PX68K"
 
 #
 msgid "Dolphin / Dolphin-GUI Settings"
-msgstr ""
+msgstr "Configuration Dolphin & Dolphin-GUI"
 
 #
 msgid "PPSSPP Settings"
-msgstr ""
+msgstr "Configuration PPSSPP"
 
 #
 msgid "Xemu Settings"
-msgstr ""
+msgstr "Configuration XEmu"
 
 #
 msgid "SCUMMVM Settings"
-msgstr ""
+msgstr "Configuration SCUMMVM"
 
 msgid "Select the resolution for Kodi interface and videos"
 msgstr "Choisir la résolution de l'interface de Kodi et des vidéos."
@@ -6136,55 +6136,55 @@ msgstr "LICENCE"
 
 #
 msgid "ADD CHARACTER"
-msgstr "CARACTERE"
+msgstr "CARACTÈRE"
 
 #
 msgid "Deprecated"
-msgstr ""
+msgstr "Déprécié"
 
 #
 msgid "QUICK JUMP"
-msgstr ""
+msgstr "SAUT RAPIDE"
 
 #
 msgid "FOLD/UNFOLD"
-msgstr ""
+msgstr "PLIER/DÉPLIER"
 
 #
 msgid "FAST MOVE"
-msgstr ""
+msgstr "DÉPLACEMENT RAPIDE"
 
 #
 msgid "BOTTOM"
-msgstr ""
+msgstr "TOUT EN BAS"
 
 #
 msgid "TOP"
-msgstr ""
+msgstr "TOUT EN HAUT"
 
 #
 msgid "UNFOLD"
-msgstr ""
+msgstr "DÉPLIER"
 
 #
 msgid "GAMELIST MODIFIED!"
-msgstr ""
+msgstr "LISTE DE JEUX MODIFIÉE"
 
 #
 msgid "ROM FOLDERS MODIFIED!"
-msgstr ""
+msgstr "RÉPERTOIRES DE ROM MODIFIÉ !"
 
 #
 msgid "OPTION NOT AVAILABLE"
-msgstr ""
+msgstr "OPTION NON DISPONIBLE"
 
 #
 msgid "Screen calibration only available in YOKO mode."
-msgstr ""
+msgstr "La calibration de l'écran, n'est disponible qu'en mode YOKO."
 
 #
 msgid "REALLY UPDATE {0}'S GAME LIST ?"
-msgstr ""
+msgstr "METTRE À JOUR LA LISTE DE JEU DE {0}"
 
 #
 msgid ""
@@ -6196,11 +6196,11 @@ msgstr ""
 
 #
 msgid "Do you want to enable the 3+ player filter for all the games ?"
-msgstr ""
+msgstr "Voulez vous activer le filtre 3 joueurs et plus pour tous les systèmes ?"
 
 #
 msgid "Do you want to disable the 3+ player filter for all the games ?"
-msgstr ""
+msgstr "Voulez vous désactiver le filtre 3 joueurs et plus pour tous les systèmes ?"
 
 #
 msgid ""
@@ -6210,43 +6210,43 @@ msgstr ""
 
 #
 msgid "PAIR"
-msgstr ""
+msgstr "APPAIRER"
 
 #
 msgid "JOIN GAME"
-msgstr ""
+msgstr "REJOINDRE LA PARTIE"
 
 #
 msgid "Run the scraper !"
-msgstr ""
+msgstr "Lancer le scraper !"
 
 #
 msgid "DON'T DELETE ANYTHING!"
-msgstr ""
+msgstr "NE RIEN SUPPRIMER"
 
 #
 msgid "USE PLAYER PASSWORD"
-msgstr ""
+msgstr "UTILISER LE MOT DE PASSE JOUEUR"
 
 #
 msgid "START GAME"
-msgstr ""
+msgstr "DÉMARRER LE JEU"
 
 #
 msgid "Run the original, unpatched game"
-msgstr ""
+msgstr "Lancer le jeu original, non patché"
 
 #
 msgid "Run the game, patched with the selected patch"
-msgstr ""
+msgstr "Lancer le jeu, patché avec le patch sélectionné"
 
 #
 msgid "Hide {0}"
-msgstr ""
+msgstr "Cacher {0}"
 
 #
 msgid "USER SCRIPTS"
-msgstr ""
+msgstr "SCRIPTS UTILISATEURS"
 
 #
 msgid "NEOGEO/PGM LAYOUT P1"
@@ -6262,71 +6262,71 @@ msgstr ""
 
 #
 msgid "START+UP/DOWN = VOLUME"
-msgstr ""
+msgstr "START+UP/DOWN = VOLUME"
 
 #
 msgid "DUAL JOYSTICKS"
-msgstr ""
+msgstr "DOUBLE JOYSTICK"
 
 #
 msgid "SCREEN CALIBRATION (COMING SOON)"
-msgstr ""
+msgstr "CALIBRATION D'ÉCRAN (À VENIR)"
 
 #
 msgid "Not implemented yet."
-msgstr ""
+msgstr "Pas encore implémenté"
 
 #
 msgid "HIDE SYSTEMS INDIVIDUALLY"
-msgstr ""
+msgstr "CACHER LES SYSTÈMES INDIVIDUELLEMENT"
 
 #
 msgid "Hide or un-hide regular systems individually"
-msgstr ""
+msgstr "Cache ou affiche les systèmes individuellement"
 
 #
 msgid "Script {0} started successfully!"
-msgstr ""
+msgstr "Le script {0} a démarré correctement"
 
 #
 msgid "Running {0}..."
-msgstr ""
+msgstr "Exécution de {0}..."
 
 #
 msgid "Script execution complete"
-msgstr ""
+msgstr "L'exécution du script est terminée"
 
 #
 msgid "Script {0} has failed!"
-msgstr ""
+msgstr "Le script {0} n'a pas fonctionné !"
 
 #
 msgid "With the following Error output:"
-msgstr ""
+msgstr "Avec la sortie en erreur suivante :"
 
 #
 msgid "Script {0} executed successfully!"
-msgstr ""
+msgstr "Le script {0} s'est exécuté correctement !"
 
 #
 msgid "With the following output:"
-msgstr ""
+msgstr "Avec la sortie suivante :"
 
 #
 msgid "SHOW FOLDER CONTENTS"
-msgstr ""
+msgstr "MONTRER LE CONTENU DES DOSSIERS"
 
 #
 msgid "UNSET"
-msgstr ""
+msgstr "NON SELECTIONNÉE"
 
 #
 msgid "Search games by licence"
-msgstr ""
+msgstr "Rechercher par licence"
 
 #
 msgid "ALL YOUR EMULATOR SETTINGS HAVE BEEN RESET TO THEIR FACTORY DEFAULTS."
-msgstr ""
+msgstr "toutes les configurations d'émulateurs sont été remises à leur état initial."
 
 #
 msgid ""
@@ -6335,14 +6335,17 @@ msgid ""
 "IF YOU STILL HAVE ISSUES WITH SOME EMULATORS, REBOOT YOUR RECALBOX AND TRY "
 "RESETING EMULATOR SETTINGS AGAIN."
 msgstr ""
+"DES ERREURS SONT APPARUES PENDANT LA REMISE À ZÉRO DES CONFIGURATIONS D'ÉMULATEURS\n"
+"\n"
+"SI VOUS AVEZ TOUJOURS DES PROBLÈMES AVEC CERTAINS ÉMULATEURS, REDÉMARREZ VOTRE RECALBOX ET RÉESSAYEZ."
 
 #
 msgid "CHECKING UPDATE..."
-msgstr ""
+msgstr "RECHERCHE DE MISE À JOUR..."
 
 #
 msgid "FACTORY RESET IN PROGRESS"
-msgstr ""
+msgstr "RESET D'USINE EN COURS"
 
 #
 msgid ""
@@ -6351,6 +6354,9 @@ msgid ""
 "\n"
 "ARE YOU REALLY SURE YOU WANT TO DO THIS?"
 msgstr ""
+"VOUS ÊTES À UN CLICK DE REMETTRE TOUTES LES CONFIGURATION D'ÉMULATEUR À LEUR ÉTAT INITIAL.\n"
+"\n"
+"ÊTES VOUS SUR DE VOULOIR CONTINUER ?"
 
 #
 msgid ""
@@ -6362,262 +6368,269 @@ msgid ""
 "THIS OPERATION CANNOT BE UNDONE!\n"
 "ARE YOU SURE YOU WANT TO RESET ALL YOUR EMULATOR SETTINGS?"
 msgstr ""
+"REMISE A ZÉRO DES CONFIGURATION D'ÉMULATEURS\n"
+"\n"
+"VOUS ÊTES SUR LE POINT DE REMETTRE TOUTES LES CONFIGURATION D'ÉMULATEUR À LEUR ÉTAT INITIAL.\n"
+"VOS CONFIGURATIONS RECALBOX ET VOS FICHIERS NE SERONT PAS AFFECTÉS.\n"
+"\n"
+"CETTE OPÉRATION NE PEUT PAS ÊTRE ANNULÉE.\n"
+"ÊTES-VOUS SUR DE VOULOIR REMETTRE À ZÉRO TOUTES LES CONFIGURATIONS D'ÉMULATEURS ?"
 
 #
 msgid "EMULATOR SETTINGS RESET IN PROGRESS"
-msgstr ""
+msgstr "REMISE À ZÉRO DES CONFIGURATION D'ÉMULATEURS EN COURS"
 
 #
 msgid "Refreshing gamelists..."
-msgstr ""
+msgstr "Mise à jour des listes de jeux..."
 
 #
 msgid "Preparing gamelists..."
-msgstr ""
+msgstr "Préparation des listes de jeux..."
 
 #
 msgid "Scan completed for system {0}."
-msgstr ""
+msgstr "Scan terminé pour le système {0}."
 
 #
 msgid "Scan completed for all your systems."
-msgstr ""
+msgstr "Scan terminé pour tous les systèmes"
 
 #
 msgid "No game has been removed from your gamelists"
-msgstr ""
+msgstr "Aucun jeu n'a été retiré de vos listes de jeux"
 
 #
 msgid "No game has been added to your gamelists"
-msgstr ""
+msgstr "Aucun jeu n'a été ajouté à vos listes de jeux"
 
 #
 msgid ""
 "Would you like to scrape newly added games now, using your current scraper "
 "configuration?"
-msgstr ""
+msgstr "Voulez-vous scraper les jeux nouvellement ajoutés, à partir de la configuration courante du sscraper ?"
 
 #
 msgid "GAMELIST UPDATE COMPLETED"
-msgstr ""
+msgstr "MISE À JOUR TERMINÉE"
 
 #
 msgid "Scanning {0} - 0 Added  - 0 Removed"
-msgstr ""
+msgstr "{0} en cours de scan... 0 ajouté - 0 supprimé"
 
 #
 msgid "Scanning {0}... {1} Added - {2} Removed"
-msgstr ""
+msgstr "{0} en cours de scan... {1} ajouté(s) - {2} supprimé(s)"
 
 #
 msgid "Saving gamelist for {0}..."
-msgstr ""
+msgstr "Sauvegarde de la liste de jeu de {0}..."
 
 #
 msgid "Added games: {0} - Removed games: {1}"
-msgstr ""
+msgstr "Jeux ajoutés: {0} - Jeux supprimés: {1}"
 
 #
 msgid "WIFI CONNECTION OK!"
-msgstr ""
+msgstr "CONNEXION WIFI OK !"
 
 #
 msgid ""
 "WIFI CONNECTION ERROR !\n"
 "Please check your SSID and Password."
-msgstr ""
+msgstr "ERREUR DE CONNEXION WIFI !\nVérifiez votre SSID et votre mot de passe."
 
 #
 msgid "WIFI INITIALIZATION FAILURE"
-msgstr ""
+msgstr "L'INITIALISATION DU WIFI A ÉCHOUÉ"
 
 #
 msgid "Initializing roms folders on device"
-msgstr ""
+msgstr "Initialisation des repertoires roms sur le périphérique"
 
 #
 msgid "Moving share to device"
-msgstr ""
+msgstr "Déplacement du share vers le périphérique"
 
 #
 msgid "A new version {0} is available!"
-msgstr ""
+msgstr "Une nouvelle version {0} est disponible"
 
 #
 msgid "No new version available yet."
-msgstr ""
+msgstr "Pas de nouvelle version disponible actuellement."
 
 #
 msgid "Reloading {0} gamelist..."
-msgstr ""
+msgstr "Rechargement de {0} listes de jeu..."
 
 #
 msgid "Recalbox interface must restart to apply your changes."
-msgstr ""
+msgstr "L'interface de Recalbox doit redémarrer pour appliquer vos changements."
 
 #
 msgid "NO ACCESS"
-msgstr ""
+msgstr "AUCUN ACCÈS"
 
 #
 msgid "YES, BUT NOT RECOMMENDED"
-msgstr ""
+msgstr "OUI, MAIS NON RECOMMANDÉ"
 
 #
 msgid "CANCEL SELECTION"
-msgstr ""
+msgstr "ANNULER LA SELECTION"
 
 #
 msgid "GAME {0} OF {1}"
-msgstr ""
+msgstr "JEU {0} SUR {1}"
 
 #
 msgid "Saving gamelists..."
-msgstr ""
+msgstr "Sauvegarde des listes de jeux..."
 
 #
 msgid "DOWNLOADING GAME FOR %s"
-msgstr ""
+msgstr "TÉLÉCHARGEMENT DE JEUX POUR %S"
 
 #
 msgid ""
 "Downloading ThemeHospital demo game from the official site. Please wait..."
-msgstr ""
+msgstr "Téléchargement de la demo du jeu ThemeHospital à partir du site officiel. Merci de patienter..."
 
 #
 msgid "Extracting... found 1 game"
-msgstr ""
+msgstr "Extraction... 1 jeu trouvé"
 
 #
 msgid ""
 "There is no network available.\n"
 "Please connect your recalbox and try again."
-msgstr ""
+msgstr "Aucun réseau disponible.\nConnectez votre Recalbox et réessayez."
 
 #
 msgid "In alphabetical order"
-msgstr ""
+msgstr "Par ordre alphabétique"
 
 #
 msgid "RATED {0} / 10"
-msgstr ""
+msgstr "NOTÉ {0} / 10"
 
 #
 msgid "NOT RATED"
-msgstr ""
+msgstr "PAS NOTÉS"
 
 #
 msgid "Never played"
-msgstr ""
+msgstr "Jamais joués"
 
 #
 msgid "Just a few minutes"
-msgstr ""
+msgstr "Il y a quelques minutes"
 
 #
 msgid "Less than an hour"
-msgstr ""
+msgstr "Moins d'un heure"
 
 #
 msgid "{0} hours"
-msgstr ""
+msgstr "{0} heures"
 
 #
 msgid "One player"
-msgstr ""
+msgstr "Un joueur"
 
 #
 msgid "{0} Players"
-msgstr ""
+msgstr "{0} joueurs"
 
 #
 msgid "Unknown developer"
-msgstr ""
+msgstr "Développeur "
 
 #
 msgid "Unknown publisher"
-msgstr ""
+msgstr "Éditeur inconnu"
 
 #
 msgid "Release date unknown"
-msgstr ""
+msgstr "Date de sortie inconnue"
 
 #
 msgid "Year {0}"
-msgstr ""
+msgstr "Année {0}"
 
 #
 msgid "NO REGION"
-msgstr ""
+msgstr "AUCUNE REGION"
 
 #
 msgid ""
 "Game are now sorted\n"
 "by {0}"
-msgstr ""
+msgstr "Les jeux sont désormais triés\npar {0}"
 
 #
 msgid "{0} Years ago..."
-msgstr ""
+msgstr "Il y a {0} ans..."
 
 #
 msgid "{0} Month ago..."
-msgstr ""
+msgstr "Il y a {0} mois..."
 
 #
 msgid "{0} Days ago..."
-msgstr ""
+msgstr "Il y a {0} jours..."
 
 #
 msgid "{0} Hours ago..."
-msgstr ""
+msgstr "Il y a {0} heures..."
 
 #
 msgid "A short while ago"
-msgstr ""
+msgstr "Il y a un instant"
 
 #
 msgid ""
 "The emulator selected to launch {0} does not support file '{1}'. Would you "
 "like to run the game anyway, even though there's a high chance it will not "
 "work?"
-msgstr ""
+msgstr "L'émulateur sélectionné pour lancer {0} ne supporte pas le fichier '{1}'. Voulez vous quand même lancer le jeu, même s'il y a de fortes chances que celà ne fonctionne pas ?"
 
 #
 msgid ""
 "The emulator selected to launch {0} does not support zipped files/roms. "
 "Would you like to run the game anyway, even though there's a high chance it "
 "will not work?"
-msgstr ""
+msgstr "L'émulateur sélectionné pour lancer {0} ne supporte pas les roms/fichiers zip. Voulez vous quand même lancer le jeu, même s'il y a de fortes chances que celà ne fonctionne pas ?"
 
 #
 msgid ""
 "This zipped game does not contain any file supported by the selected "
 "emulator. Would you like to run the game anyway, even though there's a high "
 "chance it will not work?"
-msgstr ""
+msgstr "Ce fichier zip ne contient aucun fichier supporté par l'émulateur sélectionné. Voulez vous quand même lancer le jeu, même s'il y a de fortes chances que celà ne fonctionne pas ?"
 
 #
 msgid ""
 "The emulator selected to launch {0} does not support 7zipped files/roms. "
 "Would you like to run the game anyway, even though there's a high chance it "
 "will not work?"
-msgstr ""
+msgstr "L'émulateur sélectionné pour lancer {0} ne supporte pas les roms/fichiers 7zip. Voulez vous quand même lancer le jeu, même s'il y a de fortes chances que celà ne fonctionne pas ?"
 
 #
 msgid ""
 "This 7zipped game does not contain any file supported by the selected "
 "emulator. Would you like to run the game anyway, even though there's a high "
 "chance it will not work?"
-msgstr ""
+msgstr "Ce fichier 7zip ne contient aucun fichier supporté par l'émulateur sélectionné. Voulez vous quand même lancer le jeu, même s'il y a de fortes chances que celà ne fonctionne pas ?"
 
 #
 msgid ""
 "The emulator selected to launch {0} does not support file extension '{1}'. "
 "Would you like to run the game anyway, even though there's a high chance it "
 "will not work?"
-msgstr ""
+msgstr "L'émulateur sélectionné pour lancer {0} ne supporte pas l'extension '{1}'. Voulez vous quand même lancer le jeu, même s'il y a de fortes chances que celà ne fonctionne pas ?"
 
 #
 msgid "Signal"
-msgstr ""
+msgstr "Signal"
