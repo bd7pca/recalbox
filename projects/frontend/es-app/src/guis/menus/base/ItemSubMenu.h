@@ -99,7 +99,7 @@ class ItemSubMenu : public ItemBase
       LoadArrow();
       int y = (int)(area.Top() + ((area.Height() - (float)mHeight) / 2.f));
       int x = (int)(area.Right() - (mDataProvider.Margin() + mWidth));
-      mArrow.Render(x, y, mWidth, mHeight, true, color);
+      mArrow.Render(x, y, mWidth, mHeight, true, false, color);
     }
 
     /*!
