@@ -597,9 +597,9 @@ float TextGamelist::OverlayGetLeftOffset(TypedFileData const& data, int labelWid
     switch(data.mType)
     {
       case GameType::ParentGameFolded:
-      case GameType::ArcadeParentFolded: width = (float)mClosePrefixWidth; break;
+      case GameType::ArcadeParentFolded: width += (float)mClosePrefixWidth; break;
       case GameType::ParentGameUnfolded:
-      case GameType::ArcadeParentUnfolded: width = (float)mOpenPrefixWidth; break;
+      case GameType::ArcadeParentUnfolded: width += (float)mOpenPrefixWidth; break;
       case GameType::ArcadeParentAlone:
       case GameType::ArcadeClone:
       case GameType::ArcadeOrphan: width += (float)mNoFoldPrefixWidth; break;
