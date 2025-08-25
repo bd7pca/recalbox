@@ -368,25 +368,25 @@ class TextGamelist : public TextListComponent<TypedFileData>
     int mFlagMargin;
 
     //! Folder prefix width
-    int mFolderPrefixWidth{};
+    int mFolderPrefixWidth;
     //! Hidden prefix width
-    int mHiddenPrefixWidth{};
+    int mHiddenPrefixWidth;
     //! Open prefix ▼ width
-    int mOpenPrefixWidth{};
+    int mOpenPrefixWidth;
     //! Close prefix ▶ width
-    int mClosePrefixWidth{};
+    int mClosePrefixWidth;
     //! No fold prefix width
-    int mNoFoldPrefixWidth{};
+    int mNoFoldPrefixWidth;
     //! No-arcade prefix (X) width
-    int mNoArcadePrefixWidth{};
+    int mNoArcadePrefixWidth;
     //! Arcade parent prefix
-    int mArcadeParentPrefixWidth{};
+    int mArcadeParentPrefixWidth;
     //! Arcade clone prefix
-    int mArcadeClonePrefixWidth{};
+    int mArcadeClonePrefixWidth;
     //! Arcade orphan prefix
-    int mArcadeOrphanPrefixWidth{};
+    int mArcadeOrphanPrefixWidth;
     //! Arcade bios prefix
-    int mArcadeBiosPrefixWidth{};
+    int mArcadeBiosPrefixWidth;
 
     //! Right decoration color (top-left)
     Colors::ColorARGB mDecorationColorTopLeft;
