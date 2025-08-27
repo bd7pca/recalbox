@@ -17,6 +17,7 @@
 #include <linux/of.h>
 #include <linux/kthread.h>
 #include <linux/delay.h>
+#include <linux/reboot.h>
 
 #include <video/display_timing.h>
 #include <video/of_display_timing.h>
@@ -971,6 +972,25 @@ static int configurePioVSCsyncComp(struct platform_device *pdev, const char * gp
     return true;
 }
 
+static int power_off(struct sys_off_data *data){
+  if(config.gpioOutScartDisable.gpio){
+    gpiod_set_value_cansleep(config.gpioOutScartDisable.gpio, 1);
+  }
+  if(config.gpioOutRGBBlanking.gpio){
+    gpiod_set_value_cansleep(config.gpioOutRGBBlanking.gpio, 1);
+  }
+  if(config.gpioOutWideScreen.gpio){
+    gpiod_set_value_cansleep(config.gpioOutWideScreen.gpio, 1);
+  }
+  if(config.gpioOutRPI5CSync.gpio){
+    gpiod_set_value_cansleep(config.gpioOutRPI5CSync.gpio, 1);
+  }
+  if(config.gpioOutComposite.gpio){
+    gpiod_set_value_cansleep(config.gpioOutComposite.gpio, 1);
+  }
+  return 0;
+}
+
 #define RPI_GPIO "rp1"
 #define PCA_GPIO "pca"
 
@@ -1135,13 +1155,14 @@ static int dpidac_probe(struct platform_device *pdev) {
           gpiod_get_value_cansleep(config.gpioOutAudioEnable.gpio),
           gpiod_get_value_cansleep(config.gpioOutVideoFilterBypass.gpio),
           gpiod_get_value_cansleep(config.gpioOutRGBBlanking.gpio),
-          gpiod_get_value_cansleep(config.gpioOutRGBBlanking.gpio),
           gpiod_get_value_cansleep(config.gpioOutComposite.gpio),
           gpiod_get_value_cansleep(config.gpioOutWideScreen.gpio),
           gpiod_get_value_cansleep(config.gpioOutScartDisable.gpio),
           gpiod_get_value_cansleep(config.gpioOutDacEnable.gpio),
           gpiod_get_value_cansleep(config.gpioOutRPI5CSync.gpio),
           gpiod_get_value_cansleep(config.gpioOutPioSync.gpio));
+      register_sys_off_handler(SYS_OFF_MODE_POWER_OFF, SYS_OFF_PRIO_DEFAULT, power_off, NULL);
+
   } else if(rgbjamma == 1) {
       printk(KERN_INFO "[RECALBOXRGBDUAL]: Thank you for your support, have fun on Recalbox RGB JAMMA!\n");
       config.current_hat = RecalboxRGBJAMMA;
@@ -1179,6 +1200,7 @@ static struct platform_driver dpidac_driver = {
         .of_match_table    = dpidac_match,
     },
 };
+
 
 module_platform_driver(dpidac_driver);
 
