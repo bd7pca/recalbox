@@ -321,3 +321,14 @@ useWayland() {
     return 1
   fi
 }
+
+function getCurrentCrtDriDevice() {
+  for card in "$(ls /sys/class/drm/ | grep VGA)" "$(ls /sys/class/drm/ | grep Composite)"; do
+    if [ -n "$card" ] && grep -q "^connected" /sys/class/drm/"$card"/status; then 
+      dev="/dev/$(grep DEVNAME /sys/class/drm/"$card"/device/uevent | awk -F= '{print $2}')"
+      echo "${dev}"
+      return 0
+    fi
+  done
+  return 1
+}
