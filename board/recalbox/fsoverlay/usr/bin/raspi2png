@@ -5,23 +5,32 @@ source /recalbox/scripts/recalbox-utils.sh
 ARCH=$(getArchName)
 
 case "$ARCH" in
-  rpi1|rpizero2legacy)
-      /usr/bin/raspi2png.real "$@"
-    ;;
-  x86|x86_64)
-      /usr/bin/ffmpeg -f x11grab -framerate 1 -video_size "$(DISPLAY=:0 xrandr |grep \* |awk '{print $1}')" -i :0.0 -vframes 1 -vcodec png "$2"
-    ;;
-  *)
-      if currentVideoOnCRT; then
-	/usr/bin/ffmpeg -device /dev/dri/card2 -f kmsgrab -i - -vf 'hwdownload,format=bgr0' -framerate 1 -frames:v 1 "$2"
-        /usr/bin/ffmpeg -i "$2" -vf scale=320:240 /tmp/temp.png && mv -f /tmp/temp.png "$2"
-      elif useWayland; then
-	grim "$2"
-      else
-        /usr/bin/kmsgrab "$2"
-      fi
-      if [ "$ARCH" = "odroidgo2" ] && [ $? -eq 0 ]; then
+    rpi1|rpizero2legacy)
+        /usr/bin/raspi2png.real "$@"
+        ;;
+    x86|x86_64)
+        /usr/bin/ffmpeg -f x11grab -framerate 1 -video_size "$(DISPLAY=:0 xrandr |grep \* |awk '{print $1}')" -i :0.0 -vframes 1 -vcodec png "$2"
+        ;;
+    odroidgo2)
         ffmpeg -y -i "$2" -vf transpose=1 /tmp/temp.png && mv -f /tmp/temp.png "$2"
-      fi
-    ;;
+        ;;
+    *)
+        if currentVideoOnCRT; then
+            card=$(getCurrentCrtDriDevice)
+            if [ "$card" = "/dev/dri/card2" ]; then
+                res="720×480"
+            else
+                res="320:240"
+            fi
+            /usr/bin/ffmpeg -device $card -f kmsgrab -i - -vf 'hwdownload,format=bgr0' -framerate 1 -frames:v 1 "$2"
+            /usr/bin/ffmpeg -i "$2" -vf scale=$res /tmp/temp.png && mv -f /tmp/temp.png "$2"
+        elif useWayland; then
+            grim "$2"
+        else
+            /usr/bin/kmsgrab "$2"
+        fi
+        if [ "$ARCH" = "odroidgo2" ] && [ $? -eq 0 ]; then
+            ffmpeg -y -i "$2" -vf transpose=1 /tmp/temp.png && mv -f /tmp/temp.png "$2"
+        fi
+        ;;
 esac
