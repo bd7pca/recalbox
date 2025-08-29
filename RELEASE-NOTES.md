@@ -4,7 +4,21 @@ This file will be processed and will be distributed with Recalbox Releases.
 The text, located between the first `## Version XXX` and the second one, will appear
 as release notes for end user on a Recalbox upgrade.
 
-## Version **10.0-patron-2-alpha-8**
+## Version **10.0-patron-2-alpha-8.1**
+
+**Version 10.0-patron-2-alpha-8.1**
+
+__French:__
+- Correction des screenshots sur CRT
+- Correction du lancement des jeux avec 3 joueurs et plus
+- Correction de la procedure d'extinction du RGB DUAL 2
+
+__English:__
+- Fix Screeshots for CRT
+- Fix game config for 3+ controllers
+- Fix RGB DUAL 2 shutdown
+
+**Version 10.0-patron-2-alpha-8**
 
 __French:__
 - Nouvelle UI de configuration des manettes
@@ -12,6 +26,7 @@ __French:__
 - Mise à jour partielle des textes français
 - Correction de plusieurs erreurs mineures d'affichage
 - Correction des CHD apparaissant dans le système MAME
+
 __English:__
 - New controller configuration UI
 - Update Spanish texts
@@ -26,6 +41,7 @@ __French:__
 - Fix du soucis des images residuelles dans les 9 vignettes des folders
 - Fix des textes infos noir sur le theme GOA
 - Fix de quelques soucis mineurs de tiling dans les menus, visibles quand on changea de theme
+
 __English:__
 - Faster logo loading
 - Fix issue with residual images in the 9 folder thumbnails
@@ -38,6 +54,7 @@ __French:__
 - Repriorisation du chargement des images (celles à l'écran sont prioritaires)
 - Fix de l'installer nVidia
 - Ajout de lr-holani (core Lynx)
+
 __English:__
 - Reprioritization of image loading (those on screen are prioritized)
 - Fix for the nVidia installer
@@ -60,6 +77,7 @@ __French:__
 - Ajout du support de Dolphin standalone RPI5 + CRT
 - Mame passe en 0.278
 - Ajout du support du boitier Dreamcase
+
 __English:__
 - Improvement of the 1G1R feature
   - Improve selection of priority regions
@@ -90,6 +108,7 @@ __French:__
   - Tester les 18 options avancés de l'émulateur
 - bump lr-scummvm (OpenGL dispo pour les jeux 3d)
 - bump lr-dolphin (basé sur dolphin 2503)
+
 __English:__
 - Add 2-player mode for GunCon 2
 - Use of the glcore engine for all cores by default
@@ -137,6 +156,7 @@ Thèmes:
 - Correction des positions des textes dans le theme gameclip par defaut
 - Correction des variables users non remplacées dans certains cas
 - Amélioration des variables à valeurs aléatoires
+
 __English:__
 Fixed:
 - crt: fix libretro dolphin on crt
