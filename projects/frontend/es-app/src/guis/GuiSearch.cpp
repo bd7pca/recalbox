@@ -235,7 +235,7 @@ bool GuiSearch::ProcessInput(const class InputCompactEvent & event)
 
   if ((event.AnyLeftPressed() || event.AnyRightPressed()) && !mForcedOptions) return mSearchChoices->ProcessInput(event);
 
-  return Component::ProcessInput(event);
+  return mList->ProcessInput(event);
 }
 
 void GuiSearch::updateSize()
