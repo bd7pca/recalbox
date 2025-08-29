@@ -32,6 +32,13 @@ class TextGamelist : public TextListComponent<TypedFileData>
     //! Interface access
     IGamelistContainer& Interface() { return *this; }
 
+    /*!
+     * @brief Process input - Allow non inherited classes to call event processing
+     * @param event Event to process
+     * @return True if the implementation actually processed the event, false otherwise
+     */
+    bool ProcessInput(const InputCompactEvent& event) final { return ProcessListInput(event); };
+
   protected:
 
     /*
