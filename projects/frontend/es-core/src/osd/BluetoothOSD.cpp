@@ -13,8 +13,8 @@ BluetoothOSD::BluetoothOSD(WindowManager& window, BaseOSD::Side side)
   , mBtTop(window)
   , mBtMiddle(window)
   , mBtBottom(window)
-  , mRemaining(0)
-  , mTotal(0)
+  , mRemaining(50000)
+  , mTotal(50000)
   , mBarBackColor(0)
   , mBarForeColor(0)
 {
@@ -31,37 +31,38 @@ BluetoothOSD::BluetoothOSD(WindowManager& window, BaseOSD::Side side)
   mControllerIcon.setKeepRatio(true);
   mControllerIcon.setColor(menuTheme.Background().color);
   mControllerIcon.setImage(Path(":/bluetooth/bt_controller.svg"), false);
-  mBTArea = Rectangle(mControllerIcon.getPosition().v2(), mControllerIcon.getSize());
+  mBTArea = Rectangle(mControllerIcon.getPosition().v2(), mControllerIcon.getTargetSize());
 
+  float x = Math::round(mControllerIcon.getPosition().x() - (mControllerIcon.getTargetSize().x() * mControllerIcon.getOrigin().x()) + (mControllerIcon.getTargetSize().x() / 2));
   mBtBottom.setOrigin(0.5, 0);
-  mBtBottom.setPosition(mControllerIcon.getCenter().x(), mControllerIcon.getPosition().y() - sh / 90);
+  mBtBottom.setPosition(x, mControllerIcon.getPosition().y() - (sh / 90));
   mBtBottom.setResize(sw / 85, sw / 85);
   mBtBottom.setKeepRatio(true);
   mBtBottom.setColor(menuTheme.Background().color);
   mBtBottom.setImage(Path(":/bluetooth/bt_bottom.svg"), false);
-  mBTArea.Swallow(mBtBottom.getPosition().x() - (sw / 170), mControllerIcon.getPosition().y() - sh / 90, sw / 85, sw / 85);
+  mBTArea.Swallow(mBtBottom.getPosition().x() - (sw / 170), mControllerIcon.getPosition().y() - (sh / 90), sw / 85, sw / 85);
 
   mBtMiddle.setOrigin(0.5, 0);
-  mBtMiddle.setPosition(mControllerIcon.getCenter().x(), mControllerIcon.getPosition().y() - sh / 51);
+  mBtMiddle.setPosition(x, mControllerIcon.getPosition().y() - (sh / 51));
   mBtMiddle.setResize(sw / 53, sw / 53);
   mBtMiddle.setKeepRatio(true);
   mBtMiddle.setColor(menuTheme.Background().color);
   mBtMiddle.setImage(Path(":/bluetooth/bt_middle.svg"), false);
-  mBTArea.Swallow(mBtMiddle.getPosition().x() - (sw / 106), mControllerIcon.getPosition().y() - sh / 51, sw / 53, sw / 53);
+  mBTArea.Swallow(mBtMiddle.getPosition().x() - (sw / 106), mControllerIcon.getPosition().y() - (sh / 51), sw / 53, sw / 53);
 
   mBtTop.setOrigin(0.5, 0);
-  mBtTop.setPosition(mControllerIcon.getCenter().x(), mControllerIcon.getPosition().y() - sh / 36);
+  mBtTop.setPosition(x, mControllerIcon.getPosition().y() - (sh / 36));
   mBtTop.setResize(sw / 40, sw / 40);
   mBtTop.setKeepRatio(true);
   mBtTop.setColor(menuTheme.Background().color);
   mBtTop.setImage(Path(":/bluetooth/bt_top.svg"), false);
-  mBTArea.Swallow(mBtTop.getPosition().x() - (sw / 80), mControllerIcon.getPosition().y() - sh / 36, sw / 40, sw / 40);
+  mBTArea.Swallow(mBtTop.getPosition().x() - (sw / 80), mControllerIcon.getPosition().y() - (sh / 36), sw / 40, sw / 40);
 
   // Outlined Progress bar
-  mProgressBar = Rectangle(mControllerIcon.getPosition().x() + mControllerIcon.getSize().x() + sh / 100,
-                           mControllerIcon.getPosition().y() + mControllerIcon.getSize().y() / 2 - (4 + sh / 100) / 2,
-                           15 + sw / 12,
-                           4 + sh / 100);
+  mProgressBar = Rectangle(mControllerIcon.getPosition().x() + mControllerIcon.getTargetSize().x() + (sh / 100),
+                           mControllerIcon.getPosition().y() + (mControllerIcon.getTargetSize().y() / 2) - ((4 + sh / 100) / 2),
+                           15 + (sw / 12),
+                           4 + (sh / 100));
   mBTArea.Swallow(mProgressBar);
 }
 
