@@ -467,7 +467,7 @@ class LibretroControllers:
         if is_jamma:
             remapConfig.setString("input_libretro_device_p{}".format(playerIndex), system.JammaLayoutP2.toRetroarchDeviceType(system.Name) if playerIndex == 2 else system.JammaLayoutP1.toRetroarchDeviceType(system.Name) )
         else:
-            if system.Core in self.CORE_TO_PLAYER_DEVICE[playerIndex]:
+            if playerIndex in self.CORE_TO_PLAYER_DEVICE and system.Core in self.CORE_TO_PLAYER_DEVICE[playerIndex]:
                 remapConfig.setInt("input_libretro_device_p{}".format(playerIndex),
                                    self.CORE_TO_PLAYER_DEVICE[playerIndex][system.Core])
             # Rumble
