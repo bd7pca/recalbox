@@ -12,11 +12,15 @@ __French:__
 - Correction des screenshots sur CRT
 - Correction du lancement des jeux avec 3 joueurs et plus
 - Correction de la procedure d'extinction du RGB DUAL 2
+- Correction de l'OSD Bluetooth
+- Correction du lancement de jeu dans la recherche
 
 __English:__
 - Fix Screeshots for CRT
 - Fix game config for 3+ controllers
 - Fix RGB DUAL 2 shutdown
+- Fix Bluetooth OSD
+- Fix running game from search results
 
 **Version 10.0-patron-2-alpha-8**
 
