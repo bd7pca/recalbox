@@ -42,6 +42,12 @@ class PatronInfo : public StaticLifeCycleControler<PatronInfo>
     [[nodiscard]] bool IsPatron() const { return mResult == PatronAuthenticationResult::Patron; }
 
     /*!
+     * @brief
+     * @returns true a patron key is present
+     */
+    [[nodiscard]] bool IsKeyPresent() const { return !mToken.empty(); }
+
+    /*!
      * @brief Get boss level (or 0 if the user is not a patron)
      * @return Boss level
      */

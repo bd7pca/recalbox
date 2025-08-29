@@ -159,9 +159,9 @@ String Upgrade::GetDomainName()
     else
       { LOG(LogDebug) << "[Update] Patron connected but the patron update channel has not been set" ; }
   }
-  else if (update == RecalboxConf::UpdateType::PatronAlpha)
+  else if (update == RecalboxConf::UpdateType::PatronAlpha || PatronInfo::Instance().IsKeyPresent())
   {
-    { LOG(LogDebug) << "[Update] patron-alpha channel selected, but not a patron will not upgrade" ; }
+    { LOG(LogDebug) << "[Update] Key present or patron-alpha selected, but not patron. Will not upgrade" ; }
     return "";
   }
   String target(RecalboxConf::UpdateTypeFromEnum(update));
