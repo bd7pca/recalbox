@@ -76,6 +76,7 @@ from pyudev.device._device import Properties
 
 from configgen.Emulator import Emulator
 import configgen.recalboxFiles as recalboxFiles
+from configgen.crt.CRTTypes import CRTSuperRez
 from configgen.settings.keyValueSettings import keyValueSettings
 
 
@@ -373,4 +374,9 @@ class libretroLightGun:
 
         ## set LightGun Configuration for the game selected
         result: bool = self.__setLightGunConfig(self.__System.Name, gameName, guntype)
+        # Set native superrez on CRT to avoid guncon glitch
+        if result and guntype == "guncon2" and self.__System.CRTEnabled:
+            self.__Log("Forcing CRTSuperRez.native because guncon is used")
+            self.__retroarchConfig.setString("crt_switch_resolution_super", CRTSuperRez.native)
+
         return result
