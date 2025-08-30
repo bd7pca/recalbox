@@ -140,7 +140,7 @@ def test_given_kHz31_yoko_screen_and_yoko_game_480p_and_scanlines_then_configure
     assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHz31.value
     assert config_lines["video_shader_enable"] == '"true"'
     assert config_lines["video_shader_dir"] == '"/recalbox/share/shaders/"'
-    assert config_lines["video_shader"] == '/recalbox/share/shaders/rrgbd-scanlines-heavy.glslp'
+    assert config_lines["video_shader"] == 'rrgbd-scanlines-heavy.glslp'
 
 def test_given_kHz31_tate_screen_and_yoko_game_480p_and_scanlines_then_skip_scanlines(mocker):
     emulator = configureForCrt(
@@ -234,7 +234,7 @@ def test_given_trisync_and_force480p_res_then_use_scanlines(mocker):
     assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHz31.value
     assert config_lines["video_shader_enable"] == '"true"'
     assert config_lines["video_shader_dir"] == '"/recalbox/share/shaders/"'
-    assert config_lines["video_shader"] == '/recalbox/share/shaders/rrgbd-scanlines-heavy.glslp'
+    assert config_lines["video_shader"] == 'rrgbd-scanlines-heavy.glslp'
 
 
 # Force 50Hz
@@ -318,7 +318,7 @@ def test_given_15khz_crt_and_lightgun_luminosity_then_should_add_luminosity_shad
 
     assert config_lines["video_shader_enable"] == '"true"'
     assert config_lines["video_shader_dir"] == '"/recalbox/share/shaders/"'
-    assert config_lines["video_shader"] == '"/recalbox/share/shaders/lightguns-lumi-1.glslp"'
+    assert config_lines["video_shader"] == 'lightguns-lumi-1.glslp'
 
 # RGB DUAL 2 - Composite
 def test_given_rrgb2_composite_progressive_then_should_choose_720x240p():
