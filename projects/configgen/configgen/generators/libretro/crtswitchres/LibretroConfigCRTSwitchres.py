@@ -19,14 +19,14 @@ class LibretroConfigCRTSwitchres:
                     config.update({"video_driver": '"gl"'})
                     config.update({"video_shader_enable": '"true"'})
                     config.update({"video_shader_dir": '"/recalbox/share/shaders/"'})
-                    config.update({"video_shader": '/recalbox/share/shaders/rrgbd-scanlines-{}.glslp'.format(system.CRTScanlines)})
+                    config.update({"video_shader": 'rrgbd-scanlines-{}.glslp'.format(system.CRTScanlines)})
 
     def manage_lightgun_luminosity(self, system: Emulator, config:typing.Dict[str, str]):
         if system.CRTScreenType != CRTScreenType.kHz31 and system.LighgunLuminosity > 0:
             config.update({"video_driver": '"gl"'})
             config.update({"video_shader_enable": '"true"'})
             config.update({"video_shader_dir": '"/recalbox/share/shaders/"'})
-            config.update({"video_shader": '"/recalbox/share/shaders/lightguns-lumi-{}.glslp"'.format(system.LighgunLuminosity)})
+            config.update({"video_shader": 'lightguns-lumi-{}.glslp'.format(system.LighgunLuminosity)})
 
     def createConfigFor(self, system: Emulator, rom: str) -> (typing.Dict[str, any], typing.Dict[str, any], [any], [any]):
         config: typing.Dict[str, any] = {"aspect_ratio_index": "22",
@@ -55,6 +55,7 @@ class LibretroConfigCRTSwitchres:
                                          "video_fullscreen_y": '',
                                          "menu_driver": '"rgui"',
                                          "video_shader_enable": '"false"',
+                                         "video_shader": "",
                                          "video_threaded": '"false"',
                                          "video_vsync": '"true"',
                                          "video_black_frame_insertion": '"0"',
