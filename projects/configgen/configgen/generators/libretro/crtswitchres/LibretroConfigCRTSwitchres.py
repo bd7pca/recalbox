@@ -27,7 +27,7 @@ class LibretroConfigCRTSwitchres:
             config.update({"video_shader_enable": '"true"'})
             config.update({"video_shader_dir": '"/recalbox/share/shaders/"'})
             config.update({"video_shader": 'lightguns-lumi-{}.glslp'.format(system.LighgunLuminosity)})
-        elif system.LighgunLuminosity == 0:
+        elif system.CRTScreenType != CRTScreenType.kHz31 and system.CRTScanlines == CRTScanlines.NONE and system.LighgunLuminosity == 0:
             config.update({"video_shader": ''})
 
     def createConfigFor(self, system: Emulator, rom: str) -> (typing.Dict[str, any], typing.Dict[str, any], [any], [any]):
