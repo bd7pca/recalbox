@@ -24,7 +24,7 @@ pthread_t Renderer::sGLContextThread = 0;
 #ifdef DEBUG
   #define CHECKGLCONTEXT assert(Renderer::sGLContextThread == pthread_self() && "Bad thread accessing GL methods !")
 #else
-  #define CHECKGLCONTEXT do{ LOG(LogError) << "[Renderer] Bad thread accessing GL methods !"; }while(false)
+  #define CHECKGLCONTEXT do{ if (Renderer::sGLContextThread != pthread_self()) { LOG(LogError) << "[Renderer] Bad thread accessing GL methods !"; } }while(false)
 #endif
 
 #if defined(DEBUG) && !defined(USE_OPENGL_ES)
