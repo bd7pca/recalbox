@@ -4,7 +4,40 @@ This file will be processed and will be distributed with Recalbox Releases.
 The text, located between the first `## Version XXX` and the second one, will appear
 as release notes for end user on a Recalbox upgrade.
 
-## Version **10.0-patron-2-alpha-8.1**
+
+## Version **10.0-patron-2-alpha-8.2**
+
+__French:__
+- Ajout de logs pour le soucis de caractères qui disparaissent
+  - Si ça vous arrive, récupérez immediatement le fichier `\\RECALBOX\share\system\logs\frontend.log`
+- Fix des Shader luminosité pour le guncon
+- Fix du lancement des jeuxx avec plus de 3 controlers
+- Fix des screenshot 480p dans le webmanager
+
+__English:__
+- Add logs for missing char issue
+  - If you happen to get this bug, grab the file `\\RECALBOX\share\system\logs\frontend.log` immediately
+- Fix luminosity shaders for guncon
+- Fix running games with more than 3 controllers
+- Fix 480p Screenshot from webmanager
+
+**Version 10.0-patron-2-alpha-8.1**
+
+__French:__
+- Correction des screenshots sur CRT
+- Correction du lancement des jeux avec 3 joueurs et plus
+- Correction de la procedure d'extinction du RGB DUAL 2
+- Correction de l'OSD Bluetooth
+- Correction du lancement de jeu dans la recherche
+
+__English:__
+- Fix Screeshots for CRT
+- Fix game config for 3+ controllers
+- Fix RGB DUAL 2 shutdown
+- Fix Bluetooth OSD
+- Fix running game from search results
+
+**Version 10.0-patron-2-alpha-8.1**
 
 **Version 10.0-patron-2-alpha-8.1**
 
