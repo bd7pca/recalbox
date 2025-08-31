@@ -113,7 +113,7 @@ class InputEventManager:
                             return InputEvents.OTHER
                         # dpad returned in neutral position
                         if eventType == 3 and eventValue == 0:
-                            return InputEvents.OTHER
+                            return InputEvents.NONE
                         # do not check analog joysticks since they may generate unexpected micro-moves events
                         event = self.getEvent(i)
         except IOError:
