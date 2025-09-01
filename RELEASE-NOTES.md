@@ -111,6 +111,7 @@ as release notes for end user on a Recalbox upgrade.
 - Fix enable RetroAchievements for new systems
 - Fix moonlight embedded script
 - Fix arcade joysticks gpio on RPi4
+- Fix webmanager on Raspberry Pi 3
 
 ### Bumps
 - Bump retroarch to 1.19.1
