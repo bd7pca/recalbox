@@ -22,9 +22,6 @@ class SplashView : public Gui
     //! RGB Dual identified?
     bool mIsRecalboxRGBHat;
 
-    //! RGB JAMMA identified?
-    bool mIsRGBJamma;
-
   public:
     /*!
      * @brief Constructor
