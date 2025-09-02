@@ -11,7 +11,7 @@
 SplashView::SplashView(WindowManager& window)
   : Gui(window)
   , mLogo(window, ImgProps::KeepRatio | ImgProps::ImmediateLoad)
-  , mLoading(window, _("LOADING..."), &FontManager::Instance().FromDefault(FONT_SIZE_MEDIUM, false), 0)
+  , mLoading(window, _("LOADING..."), Board::Instance().CrtBoard().GetCrtAdapter() != CrtAdapterType::None ? &FontManager::Instance().FromFile(Path(FONT_PATH_CRT), FONT_SIZE_SMALL, false) : &FontManager::Instance().FromDefault( FONT_SIZE_MEDIUM, false), 0)
   , mSystemCount(0)
   , mSystemLoaded(0)
 {
@@ -19,14 +19,14 @@ SplashView::SplashView(WindowManager& window)
       || Board::Instance().CrtBoard().GetCrtAdapter() == CrtAdapterType::RGBDual2
       || Board::Instance().CrtBoard().GetCrtAdapter() == CrtAdapterType::RGBJamma);
 
-  mIsRGBJamma = Board::Instance().CrtBoard().GetCrtAdapter() == CrtAdapterType::RGBJamma;
+  bool mIsRGBJamma = Board::Instance().CrtBoard().GetCrtAdapter() == CrtAdapterType::RGBJamma;
+  bool mIsRGBDual2 = Board::Instance().CrtBoard().GetCrtAdapter() == CrtAdapterType::RGBDual2;
   mPosition.Set(0,0,0);
   mSize.Set(Renderer::Instance().DisplayWidthAsFloat(), Renderer::Instance().DisplayHeightAsFloat());
 
   mLogo.setResize(Renderer::Instance().DisplayWidthAsFloat() * (mIsRecalboxRGBHat ? 0.5f : 0.3f), 0.0f);
-  mLogo.setImage(Path(mIsRecalboxRGBHat ? (mIsRGBJamma ? ":/crt/logojamma.svg" : ":/crt/logo.png") : ":/splash.svg"), false);
-  mLogo.setPosition((Renderer::Instance().DisplayWidthAsFloat() - mLogo.getTargetSize().x()) / 2,
-                     (Renderer::Instance().DisplayHeightAsFloat() - mLogo.getTargetSize().y()) / 4 * (mIsRGBJamma ? 1 : 0.6f));
+  mLogo.setImage(Path(mIsRecalboxRGBHat ? (mIsRGBJamma ? ":/crt/logojamma.svg" : (mIsRGBDual2 ? ":/crt/logorgbdual2.png" : ":/crt/logorgbdual1.png") ) : ":/splash.svg"), false);
+  mLogo.setPosition((Renderer::Instance().DisplayWidthAsFloat() - mLogo.getTargetSize().x()) / 2, Renderer::Instance().DisplayHeightAsFloat() / (mIsRGBJamma ? 2.7f : 12.f));
 
   mLoading.setHorizontalAlignment(::HorizontalAlignment::Center);
   mLoading.setSize(Renderer::Instance().DisplayWidthAsFloat(), Renderer::Instance().DisplayHeightAsFloat() / 10.0f);
