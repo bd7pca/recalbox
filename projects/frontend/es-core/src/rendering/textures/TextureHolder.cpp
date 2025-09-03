@@ -219,7 +219,7 @@ RenderingError TextureHolder::Prepare()
   }
 }
 
-void TextureHolder::UploadAlpha(int width, int height, const void* data)
+bool TextureHolder::UploadAlpha(int width, int height, const void* data)
 {
   // Touch
   Touch();
@@ -231,10 +231,12 @@ void TextureHolder::UploadAlpha(int width, int height, const void* data)
       mWidth = mTargetWidth = width;
       mHeight = mTargetHeight = height;
       mStatus = Status::Loaded;
+      return true;
     }
+  return false;
 }
 
-void TextureHolder::UploadRGBA(int width, int height, const void* data)
+bool TextureHolder::UploadRGBA(int width, int height, const void* data)
 {
   // Touch
   Touch();
@@ -246,27 +248,31 @@ void TextureHolder::UploadRGBA(int width, int height, const void* data)
       mWidth = mTargetWidth = width;
       mHeight = mTargetHeight = height;
       mStatus = Status::Loaded;
+      return true;
     }
+  return false;
 }
 
-void TextureHolder::UploadAlphaPart(int x, int y, int width, int height, const void* data)
+bool TextureHolder::UploadAlphaPart(int x, int y, int width, int height, const void* data)
 {
   // Touch
   Touch();
 
   // Bind
   if (Prepare() == RenderingError::NoError)
-    Renderer::UploadAlphaPart(mGLTextureID, x, y, width, height, data);
+    return Renderer::UploadAlphaPart(mGLTextureID, x, y, width, height, data) == RenderingError::NoError;
+  return false;
 }
 
-void TextureHolder::UploadRGBAPart(int x, int y, int width, int height, const void* data)
+bool TextureHolder::UploadRGBAPart(int x, int y, int width, int height, const void* data)
 {
   // Touch
   Touch();
 
   // Bind
   if (Prepare() == RenderingError::NoError)
-    Renderer::UploadRGBAPart(mGLTextureID, x, y, width, height, data);
+    return Renderer::UploadRGBAPart(mGLTextureID, x, y, width, height, data) == RenderingError::NoError;
+  return false;
 }
 
 void TextureHolder::Render(const Vertex vertex[], const GLubyte color[], int vertexCount, bool tiled)

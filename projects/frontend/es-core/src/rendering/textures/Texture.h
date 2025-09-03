@@ -144,7 +144,7 @@ class Texture
      * @param height Bitmap Height
      * @param data Pointer to Bitmap data, one byte per pixel
      */
-    void UploadAlpha(int width, int height, const void* data);
+    [[nodiscard]] bool UploadAlpha(int width, int height, const void* data);
 
     /*!
      * @brief Upload an RGBA bitmap into the texture
@@ -152,7 +152,7 @@ class Texture
      * @param height Bitmap Height
      * @param data Pointer to Bitmap data, 4 byte per pixel
      */
-    void UploadRGBA(int width, int height, const void* data);
+    [[nodiscard]] bool UploadRGBA(int width, int height, const void* data);
 
     /*!
      * @brief Upload an alpha bitmap into the texture
@@ -162,7 +162,7 @@ class Texture
      * @param height Bitmap Height
      * @param data Pointer to Bitmap data, one byte per pixel
      */
-    void UploadAlphaPart(int x, int y, int width, int height, const void* data);
+    [[nodiscard]] bool UploadAlphaPart(int x, int y, int width, int height, const void* data);
 
     /*!
      * @brief Upload an RGBA bitmap into the texture
@@ -172,7 +172,7 @@ class Texture
      * @param height Bitmap Height
      * @param data Pointer to Bitmap data, 4 byte per pixel
      */
-    void UploadRGBAPart(int x, int y, int width, int height, const void* data);
+    [[nodiscard]] bool UploadRGBAPart(int x, int y, int width, int height, const void* data);
 
     /*!
      * @brief Get resource size
