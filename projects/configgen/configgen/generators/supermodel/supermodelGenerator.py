@@ -8,7 +8,7 @@ from configgen.controllers.controller import ControllerPerPlayer
 from configgen.crt.CRTTypes import CRTAdapter
 from configgen.generators.Generator import Generator
 from configgen.settings.keyValueSettings import keyValueSettings
-from configgen.utils.videoMode import createCrtDesktopRes, getCrtResolution
+from configgen.utils.videoMode import createCrtDesktopRes, getCrtResolution, deleteCrtDesktopRes
 
 
 class SupermodelGenerator(Generator):
@@ -287,4 +287,4 @@ class SupermodelGenerator(Generator):
         return Command(videomode=system.VideoMode, array=commandArray, env={
             "MESA_GLSL_VERSION_OVERRIDE": "450",
             "MESA_GL_VERSION_OVERRIDE": "4.5"
-        })
+        }, postExec=[deleteCrtDesktopRes])
