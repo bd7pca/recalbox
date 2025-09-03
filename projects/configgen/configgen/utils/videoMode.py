@@ -201,37 +201,35 @@ def getCrtResolution(system):
         return None
     match system.CRTScreenType:
         case system.CRTScreenType.kHz15:
-            if system.CRTResolutionType == CRTResolutionType.Force240 or system.CRTResolutionType == CRTResolutionType.Auto:
-                return "320x240"
-            if system.CRTResolutionType == CRTResolutionType.Force480:
-                return "640x480"
+            if system.CRTResolutionType == CRTResolutionType.Force480 and system.CRTAdapter.supportsInterlaced():
+                return "640x480i"
+            return "320x240"
         case CRTScreenType.kHz31:
-            return "640x480"
+            return "640x480p"
         case CRTScreenType.kHzMulti1525:
             if system.CRTResolutionType == CRTResolutionType.Force240:
                 return "320x240"
-            if system.CRTResolutionType == CRTResolutionType.Force480:
-                return "640x480"
-            if system.CRTResolutionType == CRTResolutionType.Auto:
-                return "496x384"
+            if system.CRTResolutionType == CRTResolutionType.Force480 and system.CRTAdapter.supportsInterlaced():
+                return "640x480i"
+            return "496x384"
         case CRTScreenType.kHzMulti1531:
             if system.CRTResolutionType == CRTResolutionType.Force480 or system.CRTResolutionType == CRTResolutionType.Auto:
-                return "640x480"
+                return "640x480p"
             elif system.CRTResolutionType == CRTResolutionType.Force240:
                 return "320x240"
-            elif system.CRTResolutionType == CRTResolutionType.Force480i:
-                return "640x480"
+            elif system.CRTResolutionType == CRTResolutionType.Force480i and system.CRTAdapter.supportsInterlaced():
+                return "640x480i"
             else:
-                return "640x480"
+                return "640x480p"
         case CRTScreenType.kHzTriFreq:
             if system.CRTResolutionType == CRTResolutionType.Force240:
                 return "320x240"
             elif system.CRTResolutionType == CRTResolutionType.Force480:
-                return "640x480"
-            elif system.CRTResolutionType == CRTResolutionType.Force480i:
-                return "640x480"
+                return "640x480p"
+            elif system.CRTResolutionType == CRTResolutionType.Force480i and system.CRTAdapter.supportsInterlaced():
+                return "640x480i"
             else:
-                return "640x480"
+                return "640x480p"
         case _:
             return None
 
@@ -241,4 +239,8 @@ def createCrtDesktopRes(res, system):
     if system.CRTEnabled and res:
         with open("/tmp/crtdesktopres", "a") as f:
             f.write(res)
+
+def deleteCrtDesktopRes():
+    if os.path.exists("/tmp/crtdesktopres"):
+        os.remove("/tmp/crtdesktopres")
 

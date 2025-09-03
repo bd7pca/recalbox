@@ -2,9 +2,12 @@
 from configgen.Command import Command
 import configgen.recalboxFiles as recalboxFiles
 from configgen.Emulator import Emulator
+from configgen.crt.CRTTypes import CRTVideoStandard
 from configgen.generators.Generator import Generator, ControllerPerPlayer
 from configgen.settings import keyValueSettings
 import os
+
+from configgen.utils.videoMode import deleteCrtDesktopRes
 
 
 class MoonlightGenerator(Generator):
@@ -15,7 +18,11 @@ class MoonlightGenerator(Generator):
         outputFile = recalboxFiles.moonlightCustom + '/gamecontrollerdb.txt'
         from configgen.controllers.controller import Controller
         from configgen.utils.videoMode import createCrtDesktopRes
-        createCrtDesktopRes("768x576", system)
+        if system.CRTEnabled :
+            if system.CRTVideoStandard == CRTVideoStandard.PAL or system.CRTVideoStandard == CRTVideoStandard.AUTO:
+                createCrtDesktopRes("768x576", system)
+            if system.CRTVideoStandard == CRTVideoStandard.NTSC:
+                createCrtDesktopRes("640x480", system)
         Controller.GenerateSDLGameDatabase(playersControllers, outputFile)
         (gameName, argument) = self.getRealGameNameAndArgument(args.rom)
         if self.isEmbedded():
@@ -29,7 +36,7 @@ class MoonlightGenerator(Generator):
         if self.isEmbedded():
             commandArray.append('-app')
         commandArray.append(gameName)
-        return Command(videomode='default', array=commandArray, env={"XDG_DATA_DIRS": recalboxFiles.CONF})
+        return Command(videomode='default', array=commandArray, env={"XDG_DATA_DIRS": recalboxFiles.CONF}, postExec=[deleteCrtDesktopRes])
 
     def getRealGameNameAndArgument(self, rom: str) -> (str, str):
         # Rom's basename without extension

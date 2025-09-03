@@ -5,6 +5,7 @@ from configgen.controllers.controller import Controller, ControllerPerPlayer
 from configgen.generators.Generator import Generator
 from configgen.settings.keyValueSettings import keyValueSettings
 from configgen.settings.iniSettings import IniSettings
+from configgen.utils.videoMode import deleteCrtDesktopRes
 
 
 class ScummVMGenerator(Generator):
@@ -81,4 +82,5 @@ class ScummVMGenerator(Generator):
                 "SDL_VIDEO_EGL_DRIVER": "/usr/lib/libEGL.so",
                 "SDL_RENDER_VSYNC": "1",
             },
+            postExec=[deleteCrtDesktopRes]
         )
