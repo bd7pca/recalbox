@@ -206,6 +206,8 @@ void TextGamelist::Render(const Transform4x4f& parentTrans)
 
 bool TextGamelist::ProcessListInput(const InputCompactEvent& event)
 {
+  if (mEntries.empty()) return false;
+
   FileData* game = GetSelectedGame();
   int index = GetSelectedGameIndex();
 
