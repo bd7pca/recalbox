@@ -3,6 +3,7 @@ from pathlib import Path
 from typing import Dict, List
 import configgen.recalboxFiles as recalboxFiles
 from configgen.settings.keyValueSettings import keyValueSettings
+from configgen.utils.videoMode import deleteCrtDesktopRes
 
 lineAppleGeneratorOverride = None
 
@@ -239,8 +240,7 @@ def main(arguments) -> (int, bool):
             sys.stderr.write("ERROR : {} is not a known emulator".format(system.Emulator))
             return 2, True
 
-        if os.path.exists("/tmp/crtdesktopres"):
-            os.remove("/tmp/crtdesktopres")
+        deleteCrtDesktopRes()
 
         # Generate all the config files required by the selected emulator
         command = getGenerator(system.Emulator).generate(system, playersControllers, recalboxOptions, arguments)

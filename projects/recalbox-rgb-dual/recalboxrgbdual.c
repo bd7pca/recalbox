@@ -116,7 +116,7 @@ enum ModeIds {
   ModeCount,
 };
 
-static const char* ModeNames[] = {
+static const char* ModeNames[ModeCount+1] = {
     "p320x240",
     "p1920x240",
     "p1920x224",
@@ -131,6 +131,15 @@ static const char* ModeNames[] = {
     "p1920x384",
     "ModeCount",
 };
+
+int modeNameToModeId(char * modeName){
+  for(int i = 0; i < ModeCount; i++){
+    if(strcmp(modeName, ModeNames[i]) == 0){
+      return i;
+    }
+  }
+  return -1;
+}
 
 static struct mode_offsets {
   int voffset;
@@ -396,7 +405,7 @@ static struct drm_display_mode *dpidac_display_mode_from_timings(struct drm_conn
   return NULL;
 }
 
-int load_forced_desktop(int * width, int * height) {
+int load_forced_desktop(int * width, int * height, bool * interlaced) {
   struct file *fp = NULL;
   ssize_t read_size = 0;
   size_t cursor = 0;
@@ -406,6 +415,7 @@ int load_forced_desktop(int * width, int * height) {
   int scanret = 0;
 
   int readWidth = 0, readHeight = 0;
+  char readInterlaced;
   fp = filp_open(desktop_mode_path, O_RDONLY, 0);
   if (IS_ERR(fp) || !fp) {
     return 0;
@@ -424,10 +434,12 @@ int load_forced_desktop(int * width, int * height) {
       if (line_len > 1 && line[0] != '#') {
         if(line[line_len - 1] == '\n')
           line[line_len - 1] = '\0';
-        scanret = sscanf(line, "%dx%d", &readWidth, &readHeight);
-        if (scanret == 2) {
+        scanret = sscanf(line, "%dx%d%c", &readWidth, &readHeight, &readInterlaced);
+        if (scanret >= 2) {
+          printk(KERN_INFO "[RECALBOXRGBDUAL]: found special mode %s\n", line);
           *width = readWidth;
           *height = readHeight;
+          *interlaced = scanret == 3 && readInterlaced == 'i';
           return 1;
         }
       }
@@ -625,8 +637,19 @@ static int dpidac_get_modes(struct drm_connector *connector) {
     int modecount = 0;
     int default_res = config.desktop_res;
     int desktopWidth, desktopHeight;
-    if(load_forced_desktop(&desktopWidth, &desktopHeight)){
+    bool desktopInterlaced = false;
+    if(load_forced_desktop(&desktopWidth, &desktopHeight, &desktopInterlaced)){
       default_res = desktopHeight;
+      char modeStr[128];
+      if (desktopInterlaced && config.avoid_interlaced)
+        desktopInterlaced = false;
+      sprintf(modeStr, "%c%dx%d", desktopInterlaced ? 'i' : 'p', desktopWidth, desktopHeight);
+      int modeId = modeNameToModeId(modeStr);
+      if(modeId != -1){
+        printk(KERN_INFO "[RECALBOXRGBDUAL]: setting special mode %s\n", modeStr);
+        dpidac_apply_module_mode(connector, modeId, true);
+        return 1;
+      }
     }
     if(default_res == 0){
       if(config.gpioIn31kHz.gpio_state == 0 || config.screentype == KHz31 || config.screentype == KHzMulti1531 || config.screentype == KHzTriFreq)
