@@ -22,6 +22,8 @@
 #include "RotationManager.h"
 #include <chrono>
 
+#include "systems/LightGunDatabase.h"
+
 bool GameRunner::sGameIsRunning = false;
 
 IBoardInterface::CPUGovernance GameRunner::GetGovernance(const String& core)
@@ -96,7 +98,8 @@ String GameRunner::CreateCommandLine(const FileData& game, const EmulatorData& e
   String video_backend = "default";
   Path path(game.RomPath());
   const String basename = path.FilenameWithoutExtension();
-  String controlersConfig = InputManager::Instance().GetMappedDeviceListConfiguration(mapper);
+  bool isLighGunGame = lightGunDB.IsLightGunGame(game);
+  String controlersConfig = InputManager::Instance().GetMappedDeviceListConfiguration(mapper, isLighGunGame);
   { LOG(LogInfo) << "[Run] Controllers config : " << controlersConfig; }
 
   EmulatorDescriptor emulator_descriptor = game.System().Descriptor().EmulatorTree().Named(emulator.Emulator());
@@ -106,7 +109,7 @@ String GameRunner::CreateCommandLine(const FileData& game, const EmulatorData& e
       video_backend = emulator_descriptor.Core(coreIndex).VideoBackend();
 
   command.Replace("%ROM%", path.MakeEscaped())
-         .Replace("%CONTROLLERSCONFIG%", InputManager::Instance().GetMappedDeviceListConfiguration(mapper))
+         .Replace("%CONTROLLERSCONFIG%", InputManager::Instance().GetMappedDeviceListConfiguration(mapper, isLighGunGame))
          .Replace("%SYSTEM%", game.System().Name())
          .Replace("%BASENAME%", basename)
          .Replace("%ROM_RAW%", path.ToString())
@@ -347,7 +350,8 @@ bool GameRunner::RunKodi()
   { LOG(LogInfo) << "[System] Attempting to launch kodi..."; }
   InputMapper& mapper = InputManager::Instance().Mapper();
   SubSystemPrepareForRun();
-  String command = "configgen -system kodi -rom '' " + InputManager::Instance().GetMappedDeviceListConfiguration(mapper);
+
+  String command = "configgen -system kodi -rom '' " + InputManager::Instance().GetMappedDeviceListConfiguration(mapper, false);
   // Forced resolution
   Resolutions::SimpleResolution targetResolution { 0, 0 };
   const ICrtInterface& crtBoard = Board::Instance().CrtBoard();
