@@ -80,3 +80,15 @@ def test_given_cpc_game_on_31kHz_remove_overscan():
     config = LibretroCoreConfigCRTSwitchres().createConfigFor(emulator)
     assert config["cap32_scr_crop"] == '"disabled"'
 
+def test_given_dosbox_pure_then_set_refresh_rate():
+    emulator = configureForCrt(
+        Emulator(name='dos', videoMode='1920x1080', ratio='auto', emulator='libretro', core='dosbox_pure'),
+        crtresolutiontype="auto", crtscreentype="kHz15", crtadaptor="recalboxrgbdual2", crtvideostandard="ntsc", crtsuperrez="0")
+    config = LibretroCoreConfigCRTSwitchres().createConfigFor(emulator)
+    assert config["forcefps"] == '"true"'
+
+    emulator = configureForCrt(
+        Emulator(name='dos', videoMode='1920x1080', ratio='auto', emulator='libretro', core='dosbox_pure'),
+        crtresolutiontype="auto", crtscreentype="kHz15", crtadaptor="recalboxrgbdual2", crtvideostandard="pal", crtsuperrez="0")
+    config = LibretroCoreConfigCRTSwitchres().createConfigFor(emulator)
+    assert config["forcefps"] == '"50"'
