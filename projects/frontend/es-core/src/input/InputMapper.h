@@ -95,6 +95,13 @@ class InputMapper : public IInputChange
     //! Pad list
     typedef std::vector<Pad> PadList;
 
+    enum PadFilter
+    {
+      None,
+      Controllers,
+      LightGuns,
+      PadFilterMax,
+    };
     //! Constructor
     InputMapper() = default;
 
@@ -113,7 +120,8 @@ class InputMapper : public IInputChange
      * @brief Get all connected pads in a compact list (no unconnected pads)
      * @return Connected pad list
      */
-    [[nodiscard]] PadList GetPads() const;
+    [[nodiscard]] PadList GetPads(PadFilter filter = None) const;
+
 
     /*!
      * @brief Swap pads at the given positions

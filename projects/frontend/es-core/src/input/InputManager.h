@@ -108,7 +108,7 @@ class InputManager : public StaticLifeCycleControler<InputManager>
      * ready to be used in the configgen
      * @return Configuration string
      */
-    String GetMappedDeviceListConfiguration(const InputMapper& mapper);
+    String GetMappedDeviceListConfiguration(const InputMapper& mapper, bool lighgunGame);
 
     /*!
      * @brief Lookup Xml configuration for a particular device, lookinf for matching

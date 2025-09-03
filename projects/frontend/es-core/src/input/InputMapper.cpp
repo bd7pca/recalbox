@@ -185,12 +185,25 @@ int InputMapper::ConnectedPadCount() const
   return result;
 }
 
-InputMapper::PadList InputMapper::GetPads() const
+InputMapper::PadList InputMapper::GetPads(PadFilter filter) const
 {
   PadList list;
-  for(const Pad& pad : mPads)
+  for (const Pad& pad : mPads)
     if (pad.IsConnected())
-      list.push_back(pad);
+    {
+      if (filter == Controllers)
+      {
+        if (pad.mName != "Namco GunCon 2")
+          list.push_back(pad);
+      }
+      else if (filter == LightGuns)
+      {
+        if (pad.mName == "Namco GunCon 2")
+          list.push_back(pad);
+      }
+      else
+        list.push_back(pad);
+    }
   return list;
 }
 

@@ -22,6 +22,11 @@ void LightGunDatabase::SetCurrentSystem(const SystemData& system)
   { LOG(LogDebug) << "[LightGun] System " << system.Name() << " selected."; }
 }
 
+bool LightGunDatabase::IsLightGunGame(const FileData& file)
+{
+  return ApplyFilter(file);
+}
+
 bool LightGunDatabase::ApplyFilter(const FileData& file)
 {
   String name = GetSimplifiedName(file.Name().empty() ? file.RomPath().FilenameWithoutExtension() : file.Name());

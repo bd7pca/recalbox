@@ -11,6 +11,7 @@
 #include <emulators/run/GameLinkedData.h>
 #include <scraping/scrapers/IScraperEngineFreezer.h>
 #include "sdl2/ISdl2EventNotifier.h"
+#include "systems/LightGunDatabase.h"
 
 class GameRunner : public StaticLifeCycleControler<GameRunner>
                  , public IScraperEngineFreezer
@@ -96,6 +97,8 @@ class GameRunner : public StaticLifeCycleControler<GameRunner>
     SystemManager& mSystemManager;
     //! SDL callback interface
     ISdl2EventNotifier& mSdl2Callback;
+    //! Lighgun DB
+    LightGunDatabase lightGunDB;
 
     //! Game running flag
     static bool sGameIsRunning;

@@ -18,6 +18,9 @@ class LightGunDatabase : public IFilter
     //! Current selected system
     void SetCurrentSystem(const SystemData& system);
 
+    //! Check if a game is a lighgun game
+    bool IsLightGunGame(const FileData& file);
+
   private:
     //! Xml path
     static constexpr const char* sXmlPath = "/recalbox/share_init/system/.emulationstation/lightgun.xml";
