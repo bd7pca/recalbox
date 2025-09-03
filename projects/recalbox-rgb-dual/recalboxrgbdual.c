@@ -1200,7 +1200,7 @@ static int dpidac_probe(struct platform_device *pdev) {
       configureDacEnable(pdev,PCA_GPIO, rgbdual2_rev == 4 ? 6 : 8, GPIOD_OUT_HIGH);
       /* RPI5 CSYNC */
       configureRPI5Csync(pdev,PCA_GPIO, rgbdual2_rev == 4 ? 8 : 9, GPIOD_OUT_LOW);
-    } else if(rgbdual2_rev == 5) {
+    } else if(rgbdual2_rev == 5 || rgbdual2_rev == 6) {
       /* OUT audio_enable */
       configureAudioOutput(pdev, RPI_GPIO, 0, GPIOD_OUT_HIGH);
       /* OUT Video Filter Bypass */
