@@ -10,9 +10,11 @@
 #include "Texture.h"
 #include "utils/cplusplus/StaticLifeCycleControler.h"
 #include "utils/storage/Set.h"
+#include "ITextureCacheControl.h"
 
 class TextureManager : public StaticLifeCycleControler<TextureManager>
                      , public IThreadPoolWorkerInterface<Texture, RenderingError>
+                     , public ITextureCacheControl
 {
   private:
     //! Thread pool
@@ -32,7 +34,7 @@ class TextureManager : public StaticLifeCycleControler<TextureManager>
      * @param cpu false = unload GPU, true = unload CPU caches
      * @return True if a texture has been unloaded, false otherwise (no more unloadable texture)
      */
-    bool UnloadTheOldest(bool cpu);
+    [[nodiscard]] bool UnloadTheOldest(bool cpu) final;
 
     /*
      * IThreadPoolWorkerInterface implementation

@@ -231,10 +231,17 @@ void NewFont::MakeNewTexture(FT_Face face)
 
 void NewFont::RenderGlyphInTexture(FT_BitmapGlyph glyphBitmap)
 {
-  mCurrentTexture.UploadAlphaPart(mCursorX, mCursorY,
-                                  (int)glyphBitmap->bitmap.width,
-                                  (int)glyphBitmap->bitmap.rows,
-                                  glyphBitmap->bitmap.buffer);
+  ITextureCacheControl& cache = TextureManager::Instance();
+
+  while(!mCurrentTexture.UploadAlphaPart(mCursorX, mCursorY,
+                                         (int)glyphBitmap->bitmap.width,
+                                         (int)glyphBitmap->bitmap.rows,
+                                         glyphBitmap->bitmap.buffer))
+  {
+    { LOG(LogDebug) << "[Font] Cannot upload glyph, remove old textures."; }
+    if (!cache.UnloadTheOldest(false))
+      break; // Cache cannot be emptied anymore.
+  }
 }
 
 NewFont::TextChunkList NewFont::SplitText(const String& string, int startInString, int stringLength, int offset, int widthInPixel, const FontEffect& effect)
@@ -300,7 +307,7 @@ NewFont::TextChunkList NewFont::SplitText(const String& string, int startInStrin
 
     // Record chunk - cut must have been set when we reach this code
     if (cut - start > 0)
-      result.Chunks.Add({ start, cut - start, Math::roundi(width + .5f) - offset });
+      result.Chunks.Add({ .Start=start, .Length=cut - start, .Width=Math::roundi(width + .5f) - offset });
 
     // Restart
     start = cut;
@@ -452,7 +459,7 @@ String NewFont::TextEllipsis(const String& string, const FontEffect& effect, int
   int end = string.Count();
   FontEffect::Final final = effect.Finalize();
   const Glyph* ellipsis = Prepare(0x2026, final.Bold);
-  float ellipsisWidth = (ellipsis->mAdvanceX * final.HorizontalScaling) + (final.Inclination * ellipsis->mHP) * final.HorizontalScaling;
+  float ellipsisWidth = (ellipsis->mAdvanceX * final.HorizontalScaling) + ((final.Inclination * ellipsis->mHP) * final.HorizontalScaling);
   for(int position = 0; position < end; )
   {
     String::Unicode unicode = string.ReadUTF8(position);
@@ -541,7 +548,7 @@ void NewFont::DrawText(const String& string, int start, int length, int x, int y
   }
 
   float yScale = effect.Finalize().VerticalScaling;
-  y += (float)mTopToBaseline * yScale;
+  y += (int)((float)mTopToBaseline * yScale);
   switch(AlignmentExtractVertical(alignment))
   {
     case VerticalAlignment::Top: break;
