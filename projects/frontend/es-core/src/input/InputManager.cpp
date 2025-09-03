@@ -557,10 +557,12 @@ OrderedDevices InputManager::GetMappedDeviceList(const InputMapper& mapper)
   return devices;
 }
 
-String InputManager::GetMappedDeviceListConfiguration(const InputMapper& mapper)
+String InputManager::GetMappedDeviceListConfiguration(const InputMapper& mapper, bool lighgunGame)
 {
   String command;
-  InputMapper::PadList list = mapper.GetPads();
+  InputMapper::PadList list = mapper.GetPads(lighgunGame ? InputMapper::LightGuns : InputMapper::Controllers);
+  if (list.empty())
+    list = mapper.GetPads();
   for (int player = 0; player < (int)list.size(); ++player)
   {
     const InputMapper::Pad& pad = list[player];
