@@ -5,44 +5,36 @@
 #include "Texture.h"
 #include "TextureManager.h"
 
-void Texture::UploadAlpha(int width, int height, const void* data)
+bool Texture::UploadAlpha(int width, int height, const void* data)
 {
-  if (mTexture != nullptr) mTexture->UploadAlpha(width, height, data);
-  else
-  {
-    LOG(LogError) << "Drawing into null texture!";
-    assert(false);
-  }
+  if (mTexture != nullptr) return mTexture->UploadAlpha(width, height, data);
+  LOG(LogError) << "Drawing into null texture!";
+  assert(false);
+  return false;
 }
 
-void Texture::UploadRGBA(int width, int height, const void* data)
+bool Texture::UploadRGBA(int width, int height, const void* data)
 {
-  if (mTexture != nullptr) mTexture->UploadRGBA(width, height, data);
-  else
-  {
-    LOG(LogError) << "Drawing into null texture!";
-    assert(false);
-  }
+  if (mTexture != nullptr) return mTexture->UploadRGBA(width, height, data);
+  LOG(LogError) << "Drawing into null texture!";
+  assert(false);
+  return false;
 }
 
-void Texture::UploadAlphaPart(int x, int y, int width, int height, const void* data)
+bool Texture::UploadAlphaPart(int x, int y, int width, int height, const void* data)
 {
-  if (mTexture != nullptr) mTexture->UploadAlphaPart(x, y, width, height, data);
-  else
-  {
-    LOG(LogError) << "Drawing into null texture!";
-    assert(false);
-  }
+  if (mTexture != nullptr) return mTexture->UploadAlphaPart(x, y, width, height, data);
+  LOG(LogError) << "Drawing into null texture!";
+  assert(false);
+  return false;
 }
 
-void Texture::UploadRGBAPart(int x, int y, int width, int height, const void* data)
+bool Texture::UploadRGBAPart(int x, int y, int width, int height, const void* data)
 {
-  if (mTexture != nullptr) mTexture->UploadRGBAPart(x, y, width, height, data);
-  else
-  {
-    LOG(LogError) << "Drawing into null texture!";
-    assert(false);
-  }
+  if (mTexture != nullptr) return mTexture->UploadRGBAPart(x, y, width, height, data);
+  LOG(LogError) << "Drawing into null texture!";
+  assert(false);
+  return false;
 }
 
 void Texture::Render(const Vertex vertex[], const GLubyte color[], int vertexCount, bool tiled)
