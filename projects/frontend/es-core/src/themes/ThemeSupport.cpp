@@ -327,6 +327,7 @@ HashMap<ThemeElementType, ThemePropertyNameBits>& ThemeSupport::ElementMap()
           ThemePropertyName::Size,
           ThemePropertyName::Origin,
           ThemePropertyName::Color,
+          ThemePropertyName::BackgroundColor,
           ThemePropertyName::FontPath,
           ThemePropertyName::FontSize,
           ThemePropertyName::Alignment,

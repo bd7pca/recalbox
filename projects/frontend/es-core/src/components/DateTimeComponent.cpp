@@ -13,6 +13,7 @@ DateTimeComponent::DateTimeComponent(WindowManager&window, Display dispMode)
   , mRelativeUpdateAccumulator(0)
   , mColor(0x777777FF)
   , mOriginColor(0)
+  , mBackgroundColor(0)
   , mFont(&FontManager::Instance().FromFile(Path(FONT_PATH_LIGHT), FONT_SIZE_SMALL, false))
   , mUppercase(false)
   , mAutoCalcExtentX(false)
@@ -65,7 +66,7 @@ void DateTimeComponent::Render(const Transform4x4f& parentTrans)
   Display mode = getCurrentDisplayMode();
   const String dispString = mUppercase ? getDisplayString(mode).UpperCase() : getDisplayString(mode);
   Rectangle area(0.f, 0.f, mSize.x(), mSize.y());
-  //Renderer::DrawRectangle(area, 0xFF000080);
+  if (mBackgroundColor != 0) Renderer::DrawRectangle(area, mBackgroundColor);
   mFont->DrawText(dispString, area, (mColor & 0xFFFFFF00) | getOpacity(), AlignmentMergeVerticalAndHorizontal(::VerticalAlignment::Center, mHorizontalAlignment));
 }
 
@@ -167,7 +168,10 @@ void DateTimeComponent::setUppercase(bool uppercase)
 void DateTimeComponent::OnApplyThemeElement(const ThemeElement& element, ThemePropertyCategory properties)
 {
 	if (hasFlag(properties, ThemePropertyCategory::Color))
-		setColor(element.HasProperty(ThemePropertyName::Color) ? (unsigned int)element.AsInt(ThemePropertyName::Color) : 0);
+  {
+    setColor(element.HasProperty(ThemePropertyName::Color) ? (unsigned int) element.AsInt(ThemePropertyName::Color) : 0);
+    mBackgroundColor = element.HasProperty(ThemePropertyName::BackgroundColor) ? (unsigned int) element.AsInt(ThemePropertyName::Color) : 0;
+  }
 
 	if (hasFlag(properties, ThemePropertyCategory::Display))
   {
@@ -187,8 +191,8 @@ void DateTimeComponent::OnApplyThemeElement(const ThemeElement& element, ThemePr
 
 	if (hasFlag(properties, ThemePropertyCategory::Text))
   {
-    if (element.HasProperty(ThemePropertyName::Alignment))
-      setHorizontalAlignment(AlignmentExtractHorizontal(element.AsAlignment(ThemePropertyName::Alignment)));
+    if (element.HasProperty(ThemePropertyName::Alignment)) setHorizontalAlignment(AlignmentExtractHorizontal(element.AsAlignment(ThemePropertyName::Alignment)));
+    else setHorizontalAlignment(HorizontalAlignment::Left);
     setUppercase(element.HasProperty(ThemePropertyName::ForceUppercase) ? element.AsBool(ThemePropertyName::ForceUppercase) : mUppercase);
   }
 
