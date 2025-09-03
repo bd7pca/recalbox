@@ -355,6 +355,9 @@ class LibretroRetroarch:
         # Force to disable gamemode
         settings.setBool("gamemode_enable", False)
 
+        # Disable CRT calibration menu
+        settings.setBool("quick_menu_show_crt_cali", False)
+
         # Disable autoconfiguration
         self.settings.setString("input_autodetect_enable", "false")
 
