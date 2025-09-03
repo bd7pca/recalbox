@@ -319,7 +319,7 @@ void TextGamelist::OverlayApply(const Transform4x4f& parentTrans, int leftWidth,
         Texture genreTexture = mPictogramCaches.GetGenre(data.mData->Metadata().GenreId(), flagHeight);
         // Draw
         x -= mFlagWidth;
-        genreTexture.Render(x, y, mFlagWidth, flagHeight, true,
+        genreTexture.Render(x, y, mFlagWidth, flagHeight, false,
                             HalfColor(mDecorationColorTopLeft, fade),
                             HalfColor(mDecorationColorTopRight, fade),
                             HalfColor(mDecorationColorBottomRight, fade),
@@ -333,7 +333,7 @@ void TextGamelist::OverlayApply(const Transform4x4f& parentTrans, int leftWidth,
       Texture playerTexture = mPictogramCaches.GetPlayers(data.mData->Metadata().PlayerMin(), data.mData->Metadata().PlayerMax(), flagHeight);
       // Draw
       x -= mFlagWidth;
-      playerTexture.Render(x, y, mFlagWidth, flagHeight, true,
+      playerTexture.Render(x, y, mFlagWidth, flagHeight, false,
                            HalfColor(mDecorationColorTopLeft, fade),
                            HalfColor(mDecorationColorTopRight, fade),
                            HalfColor(mDecorationColorBottomRight, fade),
@@ -349,7 +349,7 @@ void TextGamelist::OverlayApply(const Transform4x4f& parentTrans, int leftWidth,
         Texture typeTexture = mPictogramCaches.GetSupportType(data.mData->Metadata().SupportType(), flagHeight);
         int w = typeTexture.Size().x();
         x -= w;
-        typeTexture.Render(x, y, w, flagHeight, true,
+        typeTexture.Render(x, y, w, flagHeight, false,
                            HalfColor(mDecorationColorTopLeft, fade),
                            HalfColor(mDecorationColorTopRight, fade),
                            HalfColor(mDecorationColorBottomRight, fade),
@@ -370,7 +370,7 @@ void TextGamelist::OverlayApply(const Transform4x4f& parentTrans, int leftWidth,
           Texture flagTexture = mPictogramCaches.GetFlag(region, flagHeight);
           // Draw
           x -= mFlagWidth;
-          flagTexture.Render(x, y, mFlagWidth, flagHeight, true,
+          flagTexture.Render(x, y, mFlagWidth, flagHeight, false,
                              HalfColor(mDecorationColorTopLeft, fade),
                              HalfColor(mDecorationColorTopRight, fade),
                              HalfColor(mDecorationColorBottomRight, fade),
@@ -387,7 +387,7 @@ void TextGamelist::OverlayApply(const Transform4x4f& parentTrans, int leftWidth,
         Texture rightTexture = mPictogramCaches.GetSupportRightPart(flagHeight);
         int w = rightTexture.Size().x();
         x -= w;
-        rightTexture.Render(x, y, w, flagHeight, true,
+        rightTexture.Render(x, y, w, flagHeight, false,
                             HalfColor(mDecorationColorTopLeft, fade),
                             HalfColor(mDecorationColorTopRight, fade),
                             HalfColor(mDecorationColorBottomRight, fade),
@@ -399,7 +399,7 @@ void TextGamelist::OverlayApply(const Transform4x4f& parentTrans, int leftWidth,
           Texture totalTexture = mPictogramCaches.GetSupportNumber(data.mData->Metadata().SupportTotal(), flagHeight);
           w = totalTexture.Size().x();
           x -= w;
-          totalTexture.Render(x, y, w, flagHeight, true,
+          totalTexture.Render(x, y, w, flagHeight, false,
                               HalfColor(mDecorationColorTopLeft, fade),
                               HalfColor(mDecorationColorTopRight, fade),
                               HalfColor(mDecorationColorBottomRight, fade),
@@ -411,7 +411,7 @@ void TextGamelist::OverlayApply(const Transform4x4f& parentTrans, int leftWidth,
             Texture separatorTexture = mPictogramCaches.GetSupportSeparator(flagHeight);
             w = separatorTexture.Size().x();
             x -= w;
-            separatorTexture.Render(x, y, w, flagHeight, true,
+            separatorTexture.Render(x, y, w, flagHeight, false,
                                     HalfColor(mDecorationColorTopLeft, fade),
                                     HalfColor(mDecorationColorTopRight, fade),
                                     HalfColor(mDecorationColorBottomRight, fade),
@@ -425,7 +425,7 @@ void TextGamelist::OverlayApply(const Transform4x4f& parentTrans, int leftWidth,
           Texture sideTexture = mPictogramCaches.GetSupportSide(data.mData->Metadata().SupportSide(), flagHeight);
           w = sideTexture.Size().x();
           x -= w;
-          sideTexture.Render(x, y, w, flagHeight, true,
+          sideTexture.Render(x, y, w, flagHeight, false,
                              HalfColor(mDecorationColorTopLeft, fade),
                              HalfColor(mDecorationColorTopRight, fade),
                              HalfColor(mDecorationColorBottomRight, fade),
@@ -438,7 +438,7 @@ void TextGamelist::OverlayApply(const Transform4x4f& parentTrans, int leftWidth,
           Texture indexTexture = mPictogramCaches.GetSupportNumber(data.mData->Metadata().SupportIndex(), flagHeight);
           w = indexTexture.Size().x();
           x -= w;
-          indexTexture.Render(x, y, w, flagHeight, true,
+          indexTexture.Render(x, y, w, flagHeight, false,
                               HalfColor(mDecorationColorTopLeft, fade),
                               HalfColor(mDecorationColorTopRight, fade),
                               HalfColor(mDecorationColorBottomRight, fade),
@@ -448,7 +448,7 @@ void TextGamelist::OverlayApply(const Transform4x4f& parentTrans, int leftWidth,
         Texture leftTexture = mPictogramCaches.GetSupportLeftPart(flagHeight);
         w = leftTexture.Size().x();
         x -= w;
-        leftTexture.Render(x, y, w, flagHeight, true,
+        leftTexture.Render(x, y, w, flagHeight, false,
                            HalfColor(mDecorationColorTopLeft, fade),
                            HalfColor(mDecorationColorTopRight, fade),
                            HalfColor(mDecorationColorBottomRight, fade),
