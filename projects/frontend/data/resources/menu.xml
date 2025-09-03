@@ -119,7 +119,7 @@
 			</menu>
 			<item id="Language" caption="LANGUAGE" reboot="true" help="Select your language. A reboot is required to set this configuration active." />
 			<item id="TimeZone" caption="TIMEZONE" reboot="true" help="Allow to select the timezone to display dates and times in their local format."/>
-			<item id="Keyboard" caption="KEYBOARD" reboot="true" help="Select your keyboard layout." />
+			<item id="Keyboard" if="board.ispcboard" caption="KEYBOARD" reboot="true" help="Select your keyboard layout." />
 		</menu>
 		<!--
 			UPDATE
