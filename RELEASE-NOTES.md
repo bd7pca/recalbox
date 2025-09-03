@@ -110,6 +110,7 @@ as release notes for end user on a Recalbox upgrade.
 - Fix bios scanner slowing down startup when running on large files
 - Fix enable RetroAchievements for new systems
 - Fix moonlight embedded script
+- Remove the keyboard layout option for pi5 as the option is not applied
 
 ### Bumps
 - Bump retroarch to 1.19.1
