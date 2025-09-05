@@ -244,7 +244,14 @@ def generateControllerConfig(self, playersControllers: ControllerPerPlayer):
         # AXIS ON L2/R2 BUTTONS
         InputItem.ItemL2:                  'ZAXIS',
         InputItem.ItemR2:                  'RZAXIS',
+
+        # JAMMA
+        InputItem.ItemDown:                'DOWN',
+        InputItem.ItemLeft:                'LEFT',
+        InputItem.ItemRight:               'RIGHT',
+        InputItem.ItemUp:                  'UP',
     }
+
 
     def getConfigValue(inputItem: InputItem, targetConf: Dict[str, int]):
         # Output format BUTTONX
@@ -252,7 +259,10 @@ def generateControllerConfig(self, playersControllers: ControllerPerPlayer):
             return '{}{}'.format(TYPE_TO_NAME[inputItem.Type], inputItem.Id + 1)
         # Output format RYAXIS, RXAXIS, XAXIS, YAXIS
         if inputItem.IsAxis:
-            return '{}'.format(SUPERMODEL_JOY[targetConf[x]])
+            if x in targetConf:
+                return '{}'.format(SUPERMODEL_JOY[targetConf[x]])
+            else:
+                return ''
         # Output format POV1_DOWN
         if inputItem.IsHat:
             return '{}{}_{}'.format(TYPE_TO_NAME[inputItem.Type], inputItem.Id + 1, HATS_TO_NAME[inputItem.Value])
@@ -377,7 +387,7 @@ def generateControllerConfig(self, playersControllers: ControllerPerPlayer):
             if pad.HasInput(SERVICE_TEST_BUTTON[x]):
                 inp = pad.Input(SERVICE_TEST_BUTTON[x])
                 ServiceBtn = supermodelSettings.getString("service-button", "")
-                if ServiceBtn == "1" :
+                if ServiceBtn == "1":
                     supermodelControllersSettings.setString(self.SECTION_GLOBAL, x, '"{}_{}"'.format(padIndex, getConfigValueJ1(inp)))
                 else:
                     supermodelControllersSettings.setString(self.SECTION_GLOBAL, x, "NONE")
