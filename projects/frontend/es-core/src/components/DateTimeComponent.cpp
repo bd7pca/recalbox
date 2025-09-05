@@ -170,7 +170,7 @@ void DateTimeComponent::OnApplyThemeElement(const ThemeElement& element, ThemePr
 	if (hasFlag(properties, ThemePropertyCategory::Color))
   {
     setColor(element.HasProperty(ThemePropertyName::Color) ? (unsigned int) element.AsInt(ThemePropertyName::Color) : 0);
-    mBackgroundColor = element.HasProperty(ThemePropertyName::BackgroundColor) ? (unsigned int) element.AsInt(ThemePropertyName::Color) : 0;
+    mBackgroundColor = element.HasProperty(ThemePropertyName::BackgroundColor) ? (unsigned int) element.AsInt(ThemePropertyName::BackgroundColor) : 0;
   }
 
 	if (hasFlag(properties, ThemePropertyCategory::Display))
