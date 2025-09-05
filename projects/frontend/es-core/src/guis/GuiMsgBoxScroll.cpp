@@ -20,8 +20,9 @@ GuiMsgBoxScroll::GuiMsgBoxScroll(WindowManager& window,
   if (mSpace < 6) mSpace = 6;
 	(void)height;
 
-	float width = Renderer::Instance().DisplayWidthAsFloat() * 0.8f; // max width
+	float maxWidth = Renderer::Instance().DisplayWidthAsFloat() * 0.8f; // max width
 	float minWidth = Renderer::Instance().DisplayWidthAsFloat() * 0.4f; // minimum width
+  float width = maxWidth;
 
   const MenuThemeData& menuTheme = ThemeManager::Instance().Menu();
 
@@ -46,7 +47,7 @@ GuiMsgBoxScroll::GuiMsgBoxScroll(WindowManager& window,
 	mButtonGrid = MenuComponent::MakeButtonGrid(mWindow, mButtons);
 
   width = Math::max(mButtonGrid->getSize().x(), (float)mMessage->Width());
-  width = Math::max(width, (float)menuTheme.Title().font->TextWidth(title));
+  width = Math::max(width, Math::min((float)menuTheme.Title().font->TextWidth(title), maxWidth));
   width = Math::max(width, minWidth);
   mMessage->setSize(width, 0); // Force recalculation of message height
 
