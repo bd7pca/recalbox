@@ -4,6 +4,285 @@ This file will be processed and will be distributed with Recalbox Releases.
 The text, located between the first `## Version XXX` and the second one, will appear
 as release notes for end user on a Recalbox upgrade.
 
+## Version **10.0-patron-2-alpha-9.1**
+
+__French:__
+- Fix des titres trop longs sur les fenetres de messages
+- Fix du model 3 sur RGB JAMMA
+
+__English:__
+- Fix long titles message windows
+- Fix model 3 on RGB JAMMA
+
+**Version 10.0-patron-2-alpha-9**
+
+__French:__
+- Fix du lancement des jeux à partir de la recherche
+- Fix de l'OSD bluetooth
+- Ajout de logs pour voir les erreurs GPU
+- Fix des decorations des gamelist lors d'un changement de thème
+- Fix du componant datetime dans les thème et ajout de la couleur de fond
+- Fix de rechargement des fontes
+- Fix d'un crash dans la fenêtre de recherche
+- Fix du webmanager sur RPi 3
+- Fix du splash screen sur CRT
+- Add RGB DUAL 2 splash screen
+- Fix de la calibartion par defaut du guncon
+- Fix des mouvements non voulue de la cible guncon
+- Fix du mode demo quand un guncon est branché
+- Gestion des priorités Guncon2:
+  - Configuration des guncons quand un jeu lightgun est lancé
+  - Elimination des configuration guncon quand un jeu non lightgun est lancé
+- Retrait de l'option clavier sur RPI
+- Fix du forçage du mode 480i pour les standalone
+- Ajout de l'écran de calibrage pour CRT dans retroarch (quick menu)
+- Ajout des taux de rafraichissement PAL/NTSC à DosBOX Pure sur CRT
+
+__English:__
+- Fix running game from search results
+- Fix bluetooth OSD
+- Add renderer logs on GPU errors
+- Fix gamelist decorations when switching theme
+- Fix datetime component & add background color 
+- Fix font reloading on GPU error
+- Fix crash in search windows
+- Fix webmanager on RPi 3
+- Fix CRT splash screen
+- Add RGB DUAL 2 splash screen
+- Fix a bit guncon default calibration
+- Fix guncon unwanted taget movement
+- Fix demo mode when guncon is plugged
+- Guncon2 priority management:
+  - when a lightgun game is started, configure guncons controllers
+  - when a not lightgun game is started, remove guncons from configured controllers
+- Remove keyboard layout option for Raspberry Pi as it is not applied
+- Fix force 480i modes for standalone
+- Add CRT calibration screen in retroarch (quick menu)
+- Add DosBOX Pure PAL/NTSC refresh rates on CRT
+
+**Version 10.0-patron-2-alpha-8.2**
+
+__French:__
+- Ajout de logs pour le soucis de caractères qui disparaissent
+  - Si ça vous arrive, récupérez immediatement le fichier share\system\logs\frontend.log
+- Fix des Shader luminosité pour le guncon
+- Fix du lancement des jeuxx avec plus de 3 controlers
+- Fix des screenshot 480p dans le webmanager
+
+__English:__
+- Add logs for missing char issue
+  - If you happen to get this bug, grab the file share\system\logs\frontend.log immediately
+- Fix luminosity shaders for guncon
+- Fix running games with more than 3 controllers
+- Fix 480p Screenshot from webmanager
+
+**Version 10.0-patron-2-alpha-8.1**
+
+__French:__
+- Correction des screenshots sur CRT
+- Correction du lancement des jeux avec 3 joueurs et plus
+- Correction de la procedure d'extinction du RGB DUAL 2
+- Correction de l'OSD Bluetooth
+- Correction du lancement de jeu dans la recherche
+
+__English:__
+- Fix Screeshots for CRT
+- Fix game config for 3+ controllers
+- Fix RGB DUAL 2 shutdown
+- Fix Bluetooth OSD
+- Fix running game from search results
+
+**Version 10.0-patron-2-alpha-8.1**
+
+**Version 10.0-patron-2-alpha-8.1**
+
+__French:__
+- Correction des screenshots sur CRT
+- Correction du lancement des jeux avec 3 joueurs et plus
+- Correction de la procedure d'extinction du RGB DUAL 2
+- Correction de l'OSD Bluetooth
+- Correction du lancement de jeu dans la recherche
+
+__English:__
+- Fix Screeshots for CRT
+- Fix game config for 3+ controllers
+- Fix RGB DUAL 2 shutdown
+- Fix Bluetooth OSD
+- Fix running game from search results
+
+**Version 10.0-patron-2-alpha-8**
+
+__French:__
+- Nouvelle UI de configuration des manettes
+- Mise à jour des textes espagnols
+- Mise à jour partielle des textes français
+- Correction de plusieurs erreurs mineures d'affichage
+- Correction des CHD apparaissant dans le système MAME
+
+__English:__
+- New controller configuration UI
+- Update Spanish texts
+- Partial French texts update
+- Fix several minor display errors
+- Fix CHDs appearing in the MAME system
+
+**Version 10.0-patron-2-alpha-7.3**
+
+__French:__
+- Chargement des logos plus rapide
+- Fix du soucis des images residuelles dans les 9 vignettes des folders
+- Fix des textes infos noir sur le theme GOA
+- Fix de quelques soucis mineurs de tiling dans les menus, visibles quand on changea de theme
+
+__English:__
+- Faster logo loading
+- Fix issue with residual images in the 9 folder thumbnails
+- Fix black info text on the GOA theme
+- Fix some minor tiling issues in the menus, visible when changing themes
+
+**Version 10.0-patron-2-alpha-7.2**
+
+__French:__
+- Repriorisation du chargement des images (celles à l'écran sont prioritaires)
+- Fix de l'installer nVidia
+- Ajout de lr-holani (core Lynx)
+
+__English:__
+- Reprioritization of image loading (those on screen are prioritized)
+- Fix for the nVidia installer
+- Add of lr-holani (Lynx core)
+
+**Version 10.0-patron-2-alpha-7**
+
+__French:__
+- Amelioration de la Feature 1G1R
+  - Amelioration du choix des régions prioritaires
+  - Fonctionne mieux pour les jeux multi k7/d7/CD (ordinateur ou consoles CD)
+- Unification des gamelists:
+  - Entêtes de tri disponibles en arcade
+  - Gamelist de la recherche identique aux gamelist systèmes
+- Passage au nouveau gestionnaire de texture:
+  - Fluidification de l'interface, surtout pour les supports lents ou les NAS
+  - Corrige les problèmes de caractère manquants
+  - Corrige les soucis avec les thèmes chargé en image  
+- Ajout du support de Supermodel RPI5 + CRT
+- Ajout du support de Dolphin standalone RPI5 + CRT
+- Mame passe en 0.278
+- Ajout du support du boitier Dreamcase
+
+__English:__
+- Improvement of the 1G1R feature
+  - Improve selection of priority regions
+  - Works better for multi-k7/d7/CD games (computer or CD consoles)
+- Unification of gamelists:
+  - Sort headers available in arcade mode
+  - Search gamelist identical to system gamelists
+- Switch to new texture manager:
+  - Smoother interface, especially for slow media or NAS
+  - Fixes missing character issues
+  - Fixes issues with image-loaded themes
+- Add support for Supermodel RPI5 + CRT
+- Add support for Dolphin standalone RPI5 + CRT
+- Mame upgraded to 0.278
+- Add support for Dreamcase
+
+**Version 10.0-patron-2-alpha-5**
+
+__French:__
+- Ajout du mode 2 joueurs pour GunCon 2
+- Utilisation du moteur glcore pour tous les cores par defaut
+  - Fallback sur moteur gl lorsque des shaders sont utilisés
+  - tous les emulateurs sont a tester (hdmi ou crt) et on devrait avoir de meilleurs perfs sur les jeux 3d
+- Supermodel (emulateur Sega Model 3) sur pi5
+  - Mise à jour de l'émulateur (tester aussi sur PC)
+  - Tester l'ensemble des jeux
+  - Vérifier si le dossier NVRAM existe avec des fichiers au format .nv
+  - Tester les 18 options avancés de l'émulateur
+- bump lr-scummvm (OpenGL dispo pour les jeux 3d)
+- bump lr-dolphin (basé sur dolphin 2503)
+
+__English:__
+- Add 2-player mode for GunCon 2
+- Use of the glcore engine for all cores by default
+  - Fallback to gl engine when shaders are used
+  - All emulators need to be tested (HDMI or CRT) and we should see better performance on 3D games
+- Supermodel (Sega Model 3 emulator) on pi5
+  - Emulator update (also test on PC)
+  - Test all games
+  - Check if the NVRAM folder exists with files in .nv format
+  - Test the emulator's 18 advanced options
+- bump lr-scummvm (OpenGL available for 3D games)
+- bump lr-dolphin (based on dolphin 2503)
+
+**Version 10.0-patron-2-alpha-4.1**
+
+__French:__
+Fixes:
+- crt: fix libretro dolphin sur crt
+- crt: fix l'affichage 480i pour le frontend sur recalbox rgb jamma
+Bumps:
+- lr-mednafen-saturn
+  - correction de rapport d'aspect & cropping
+  - ajout d'options de couleur du viseur pour les lightguns
+  - ajout d'une option concernant la désentrelacement (Deinterlace Method)
+  - mise à jour varié de libraries comme libchrd & zstd
+- lr-gearsystem
+  - ajouts de quelques options de core comme pour forcer un rapport d'aspect, overscan, cacher la barre de gauche sur SMS, pour le viseur du lightgun aussi
+  - ajout du support du light phaser
+  - ajout du support du paddle control
+- lr-genesisplusgx-wide
+  - sync avec lr-genesisplusgx
+  - Fix nonstandard default for CD add-on (MD mode)
+- lr-picodrive
+  - correctifs divers
+  - ajout de la compilation gcc14
+  - support du megasd
+  - support du j-cart
+  - support du pico keyboard
+  - support du clavier sc-3000 (wip)
+  - support des tapes sc-3000
+Thèmes:
+- Correction de la priorité des propriétés localisées
+- Ajout des valeurs de subsets localisables
+- Correction des descriipteur de subset libres non fonctionnels
+- Correction des positions des textes dans le theme gameclip par defaut
+- Correction des variables users non remplacées dans certains cas
+- Amélioration des variables à valeurs aléatoires
+
+__English:__
+Fixed:
+- crt: fix libretro dolphin on crt
+- crt: fix 480i display for the frontend on recalbox rgb jamma
+Bumps:
+- lr-mednafen-saturn
+  - aspect ratio & cropping correction
+  - add viewfinder color options for lightguns
+  - add an option for deinterlacing (Deinterlace Method)
+  - various library updates such as libchrd & zstd
+- lr-gearsystem
+  - Add some core options such as forcing aspect ratio, overscan, hiding the left bar on SMS, and for the lightgun viewfinder as well
+  - Add light phaser support
+  - Add paddle control support
+- lr-genesisplusgx-wide
+  - Sync with lr-genesisplusgx
+  - Fix nonstandard default for CD add-on (MD mode)
+- lr-picodrive
+  - Various fixes
+  - Add gcc14 compilation
+  - Support for megasd
+  - Support for j-cart
+  - Support for pico keyboard
+  - Support for sc-3000 keyboard (wip)
+  - Support for sc-3000 tapes
+Themes:
+- Fix priority of localized properties
+- Add localizable subset values
+- Fix non-functional free subset descriptors
+- Fix text positions in the default gameclip theme
+- Fix user variables not being replaced in some cases
+- Improve random value variables
+
+
 ## Version 10
 
 ### Hardware
