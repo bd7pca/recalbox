@@ -388,12 +388,8 @@ def generateControllerConfig(self, playersControllers: ControllerPerPlayer):
         # increase +1 controller index
         padIndex = 'JOY{}'.format(pad.SdlIndex + 1)
 
-        print("======================")
-        print(pad.DeviceName)
-        print("======================")
-
         is_jamma = pad.DeviceName.startswith("JammaController")
-        is_gun = pad.DeviceName.startswith("Namco GunCon 2")
+
 
         # Add hotkey buttons
         for x in HOTKEY_BUTTONS:
