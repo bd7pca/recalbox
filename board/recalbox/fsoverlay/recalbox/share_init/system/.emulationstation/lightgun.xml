@@ -1168,17 +1168,21 @@
         </emulatorOptions>
       </game>
     </gameList>
-  </system>  
+  </system>
   <!-- ********************************************************* SuperModel ***************************************************************** -->
-  <system name="supermodel">
+  <system name="model3">
     <!-- MANDATORY: emulator and core selected for lightgun -->
     <emulatorList>
       <emulator priority="1" name="supermodel" core="supermodel" corename="Supermodel" />
     </emulatorList>
     <gameList>
       <game name="oceanhun" tested="true" />
+      <game name="oceanhuna" tested="true" />
       <game name="lostwsga" tested="true" />
+      <game name="lostwsgp" tested="true" />
       <game name="swtrilgy" tested="true" />
+      <game name="swtrilgya" tested="true" />
+      <game name="swtrilgyp" tested="true" />
       <game name="lamachin" tested="true" />
     </gameList>
   </system>
