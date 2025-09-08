@@ -48,19 +48,22 @@ class RemotePlaylist : public StaticLifeCycleControler<RemotePlaylist>
         //! Get album
         [[nodiscard]] const String& Album() const { return mAlbum; }
         //! Get mix tape
-        [[nodiscard]] const String& MixTaper() const { return mMixTape; }
+        [[nodiscard]] const String& MixTape() const { return mMixTape; }
         //! Get local path
         [[nodiscard]] const Path& LocalPath() const { return mPath; }
+        //! Get artist
+        [[nodiscard]] const String& Artist() const { return mArtist; }
 
       private:
-        String mName;     //!< Track ,name
-        int         mDuration; //!< Duration in second
-        int         mSize;     //!< File size
+        String mName;     //!< Track name
+        int    mDuration; //!< Duration in second
+        int    mSize;     //!< File size
         String mUrl;      //!< Track url
         String mMd5;      //!< File md5
         String mAlbum;    //!< File md5
         String mMixTape;  //!< File md5
-        Path        mPath;     //! Local file path
+        Path   mPath;     //! Local file path
+        String mArtist;   //! Artist
 
         /*!
          * @brief Constructor
@@ -78,7 +81,8 @@ class RemotePlaylist : public StaticLifeCycleControler<RemotePlaylist>
                   const String& url,
                   const String& md5,
                   const String& album,
-                  const String& mixTape)
+                  const String& mixTape,
+                  const String& artist)
           : mName(name)
           , mDuration(duration)
           , mSize(size)
@@ -87,6 +91,7 @@ class RemotePlaylist : public StaticLifeCycleControler<RemotePlaylist>
           , mAlbum(album)
           , mMixTape(mixTape)
           , mPath(Path(sStorageRootPath) / md5)
+          , mArtist(artist)
         {
         }
 

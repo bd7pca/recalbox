@@ -76,14 +76,16 @@ bool RemotePlaylist::DeserializePlaylist(const String& jsonString)
           object.HasMember("url") &&
           object.HasMember("md5") &&
           object.HasMember("album") &&
-          object.HasMember("mixtape"))
+          object.HasMember("mixtape") &&
+          object.HasMember("artist"))
         mPlaylist.push_back(TrackInfo(object["name"].GetString(),
                                       object["time_seconds"].GetInt(),
                                       object["size"].GetInt(),
                                       object["url"].GetString(),
                                       object["md5"].GetString(),
                                       object["album"].GetString(),
-                                      object["mixtape"].GetString()));
+                                      object["mixtape"].GetString(),
+                                      object["artist"].GetString()));
     }
     { LOG(LogDebug) << "[RemotePlaylist] Downloaded a playlist with : " << mPlaylist.size() << " musics"; }
     // Cache list
