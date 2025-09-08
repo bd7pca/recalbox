@@ -401,6 +401,7 @@ Themes:
   - Possibility to choose language inside .scummvm file
 - Smoother system and gamelist browsing (new texture manager w/ background loading)
 - Gamelist & Arcade gamelist unification
+- Show artist name in playlist popup for patron mixstapes
 
 ### Fixes
 - Fix hidden and/or empty being shown after some user operations

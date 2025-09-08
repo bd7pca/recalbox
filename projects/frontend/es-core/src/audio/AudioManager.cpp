@@ -267,7 +267,7 @@ void AudioManager::PlayRandomMusic()
     {
       String text(_("Now playing"));
       text.Append(":\n").Append(remoteTrack->Name()).Append('\n')
-          .Append('(').Append(remoteTrack->MixTaper()).Append(')');
+          .Append('(').Append(remoteTrack->MixTape()).Append(" by ").Append(remoteTrack->Artist()).Append(')');
       mWindow.InfoPopupAdd(new GuiInfoPopup(mWindow, text, popupDuration, PopupType::Music));
     }
     else
