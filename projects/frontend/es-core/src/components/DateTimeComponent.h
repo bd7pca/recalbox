@@ -81,7 +81,7 @@ public:
     unsigned int mOriginColor;
     unsigned int mBackgroundColor;
     NewFont* mFont;
-    ::HorizontalAlignment mHorizontalAlignment = ::HorizontalAlignment::Right;
+    ::HorizontalAlignment mHorizontalAlignment;
     bool mUppercase;
 
     bool mAutoCalcExtentX;
