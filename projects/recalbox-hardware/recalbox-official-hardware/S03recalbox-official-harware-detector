@@ -10,14 +10,16 @@ if [ -f "/sys/firmware/devicetree/base/panel_disp@1/compatible" ]; then
   grep -q "raspberrypi,7inch-dsi" "/sys/firmware/devicetree/base/panel_disp@1/compatible" && exit 0
 fi
 
-# RGB DUAL            = AUTO
-# RGB DUAL2 PROTO 1   = I2C0 - 0x20 - 0x.1
-# RGB DUAL2 PROTO 2   = I2C1 - 0x20 - 0x.2
-# RGB DUAL2 PROTO 4   = I2C1 - 0x20 - 0x.3
-# RGB DUAL2 PROTO 5   = I2C1 - 0x20 - 0x.5
-# RGB JAMMA           = I2C0 - 0x26 - 0xc
-# RGB JAMMA 2 PROTO 1 = I2C1 - 0x26 - .1100...
-# RGB JAMMA 2 REVA    = I2C1 - 0x26 - 0001....
+# RGB DUAL              = AUTO
+# RGB DUAL2 PROTO 1     = I2C0 - 0x20 - 0x.1
+# RGB DUAL2 PROTO 2     = I2C1 - 0x20 - 0x.2
+# RGB DUAL2 PROTO 4     = I2C1 - 0x20 - 0x.3
+# RGB DUAL2 PROTO 5     = I2C1 - 0x20 - 0x.5
+# RGB JAMMA             = I2C0 - 0x26 - 0xc
+# RGB JAMMA 2 PROTO 1   = I2C1 - 0x26 - .1100...
+# RGB JAMMA 2 REVA/B    = I2C1 - 0x26 - 0001....
+# RGB DUAL2 REVC        = I2C1 - 0x21 - MCP 0x0001 on GPB
+
 
 source /recalbox/scripts/recalbox-utils.sh
 board=""
@@ -35,35 +37,49 @@ mount -t configfs none /config
 # Detect recalbox official hardware (rgb jamma 1 & 2, all in one, rgb dual 2 etc)
 modprobe i2c-dev
 dtoverlay "i2ccustom${board}"
+
 id="$(i2cget -y "${i2c}" 0x26 0 b)"
 dtbo_extra=""
 if [[ "$?" == "0" && "${id}" != "" ]]; then
   if [[ $id =~ "0xc" ]]; then adapter="recalboxrgbjamma"; dtbo_extra="${board}"; crt=true; fi
   if [[ $id =~ "0x1" ]]; then adapter="recalboxallinone"; fi
 else
-  # RGBDUAL2 proto 1
-  # TODO reorder by priority
-  id="$(timeout 2 i2cget -y "${i2c}" 0x20 1 b)"
-  if [[ "$?" == "0" && "${id}" != "" ]]; then
-    if [[ $id =~ 0x.1 ]]; then adapter="recalboxrgbdual2-proto1"; crt=true; fi
-  else
-    # RGBDUAL2 proto 2
-    id="$(timeout 2 i2cget -y "1" 0x20 1 b)"
+  # RGB DUAL 2 - REV C
+  if i2cset -y "1" 0x21 0x0d 0x0f; then
+    id="$(timeout 2 i2cget -y "1" 0x21 0x13 b)"
     if [[ "$?" == "0" && "${id}" != "" ]]; then
-      if [[ $id =~ 0x.2 ]]; then adapter="recalboxrgbdual2-proto2"; crt=true;
-      elif [[ $id =~ 0x.3 ]]; then adapter="recalboxrgbdual2,proto4"; crt=true;
-      elif [[ $id =~ 0x.5 ]]; then adapter="recalboxrgbdual2,proto5"; crt=true; fi
+      id=${id:2}
+      id=${id^^}
+      binaryId=$(printf "\x${id}" | xxd -b | cut -d' ' -f2)
+      if [[ $binaryId =~ ....0001 ]]; then
+        adapter="recalboxrgbdual2,revc"; crt=true;
+      fi
+    fi
+  else
+    # RGBDUAL2 proto 1
+    # TODO reorder by priority
+    id="$(timeout 2 i2cget -y "${i2c}" 0x20 1 b)"
+    if [[ "$?" == "0" && "${id}" != "" ]]; then
+      if [[ $id =~ 0x.1 ]]; then adapter="recalboxrgbdual2-proto1"; crt=true; fi
     else
-      # RGBJAMMA2
-      id="$(timeout 2 i2cget -y "1" 0x26 0 b)"
+      # RGBDUAL2 proto 2
+      id="$(timeout 2 i2cget -y "1" 0x20 1 b)"
       if [[ "$?" == "0" && "${id}" != "" ]]; then
-        id=${id:2}
-        id=${id^^}
-        binaryId=$(printf "\x${id}" | xxd -b | cut -d' ' -f2)
-        if [[ $binaryId =~ 0001.... ]]; then
-          adapter="recalboxrgbjamma"; dtbo_extra="2${board},rev=2"; crt=true;
-        elif [[ $binaryId =~ .1100... ]]; then
-          adapter="recalboxrgbjamma"; dtbo_extra="2${board},rev=1"; crt=true;
+        if [[ $id =~ 0x.2 ]]; then adapter="recalboxrgbdual2-proto2"; crt=true;
+        elif [[ $id =~ 0x.3 ]]; then adapter="recalboxrgbdual2,proto4"; crt=true;
+        elif [[ $id =~ 0x.5 ]]; then adapter="recalboxrgbdual2,proto5"; crt=true; fi
+      else
+        # RGBJAMMA2
+        id="$(timeout 2 i2cget -y "1" 0x26 0 b)"
+        if [[ "$?" == "0" && "${id}" != "" ]]; then
+          id=${id:2}
+          id=${id^^}
+          binaryId=$(printf "\x${id}" | xxd -b | cut -d' ' -f2)
+          if [[ $binaryId =~ 0001.... ]]; then
+            adapter="recalboxrgbjamma"; dtbo_extra="2${board},rev=2"; crt=true;
+          elif [[ $binaryId =~ .1100... ]]; then
+            adapter="recalboxrgbjamma"; dtbo_extra="2${board},rev=1"; crt=true;
+          fi
         fi
       fi
     fi

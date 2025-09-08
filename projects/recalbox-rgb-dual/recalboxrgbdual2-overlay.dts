@@ -226,6 +226,12 @@
                 gpio-controller;
                 #gpio-cells = <2>;
                 status = "okay";
+                pinctrl-names = "default";
+                pinctrl-0 = <&gpio21pullups>;
+                gpio21pullups: pinmux {
+                    pins = "gpio2", "gpio3", "gpio4", "gpio8", "gpio9", "gpio10", "gpio11";
+                    bias-pull-up;
+                };
             };
         };
     };
@@ -237,10 +243,10 @@
             /*
              * RGBDUAL 2 - Rev C
              *                                             __________
-             *   GPIO_RGB_ENABLE              IO0-0  <--- |0        8| ---> IO1-0     VERSION-0
-             *   GPIO_VIDEO_FILTER_BYPASS     IO0-1  <--- |1        9| ---> IO1-1     VERSION-1
-             *   FORCE-50HZ                   IO0-2  >--- |2       10| ---> IO1-2     VERSION-2
-             *   FORCE-31KHZ                  IO0-3  >--- |3       11| ---> IO1-3     VERSION-3
+             *   GPIO_RGB_ENABLE              IO0-0  <--- |0        8| ---< IO1-0     VERSION-0
+             *   GPIO_VIDEO_FILTER_BYPASS     IO0-1  <--- |1        9| ---< IO1-1     VERSION-1
+             *   FORCE-50HZ                   IO0-2  >--- |2       10| ---< IO1-2     VERSION-2
+             *   FORCE-31KHZ                  IO0-3  >--- |3       11| ---< IO1-3     VERSION-3
              *   FORCE-COMP                   IO0-4  >--- |4       12| ---> IO1-4     GPIO-SCART-12V
              *   GPIO_SW_PIO_CSYNC_RCA        IO0-5  <--- |5       13| ---> IO1-5     GPIO_DAC_ENABLE
              *   GPIO-SCART-COMP              IO0-6  <--- |6       14| ---> IO1-6     GPIO-SCART-ENABLE
