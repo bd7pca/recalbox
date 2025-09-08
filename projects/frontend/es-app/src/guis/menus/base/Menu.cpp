@@ -248,7 +248,7 @@ float Menu::TitleHeight() const
 
 float Menu::FooterHeight() const
 {
-  return (float)mTheme.Footer().font->Height();
+  return (float)mTheme.Footer().font->Height() * 2.f;
 }
 
 Rectangle Menu::GetMenuMaximumArea() const
