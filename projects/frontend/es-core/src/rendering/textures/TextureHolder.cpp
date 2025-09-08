@@ -191,7 +191,7 @@ RenderingError TextureHolder::Prepare()
       LOG(LogWarning) << "[TextureHolder] Cannot bind texture #" << (FilePath().IsEmpty() ? "Unknown" : FilePath().ToChars()) << ": Out of GPU memory";
       Renderer::DestroyGLTexture(mGLTextureID);
       mGLTextureID = 0;
-      TextureManager::Instance().UnloadTheOldest(false);
+      (void)TextureManager::Instance().UnloadTheOldest(false);
     }
 
     return error;
@@ -210,7 +210,7 @@ RenderingError TextureHolder::Prepare()
       LOG(LogWarning) << "[TextureHolder] Cannot bind texture #" << (FilePath().IsEmpty() ? "Unknown" : FilePath().ToChars()) << ": Out of GPU memory";
       Renderer::DestroyGLTexture(mGLTextureID);
       mGLTextureID = 0;
-      TextureManager::Instance().UnloadTheOldest(false);
+      (void)TextureManager::Instance().UnloadTheOldest(false);
     }
 
     Touch();

@@ -199,7 +199,18 @@ class Renderer : public StaticLifeCycleControler<Renderer>
      * @brief Get current clipping
      * @return Current
      */
-    [[nodiscard]] Rectangle CurrentClipping() const { return Rectangle(mCurrentClipping).Move(-mLastXTranslation, -mLastYTranslation); }
+    [[nodiscard]] Rectangle CurrentClipping() const
+    {
+      switch(mRotate)
+      {
+        case RotationType::Left: return Rectangle(mCurrentClipping.Top() + mCurrentClipping.Height(), mCurrentClipping.Left(), mCurrentClipping.Height(), mCurrentClipping.Width()).Scale(1.f / mScale.x(), 1.f / mScale.y()).Move(-mLastXTranslation, -mLastYTranslation);
+        case RotationType::Right: return Rectangle(mCurrentClipping.Top(), (float)mViewportSize.x() - mCurrentClipping.Right(), mCurrentClipping.Height(), mCurrentClipping.Width()).Scale(1.f / mScale.x(), 1.f / mScale.y()).Move(-mLastXTranslation, -mLastYTranslation);
+        case RotationType::None:
+        case RotationType::Upsidedown:
+        default: break;
+      }
+      return Rectangle(mCurrentClipping).Scale(1.f / mScale.x(), 1.f / mScale.y()).Move(-mLastXTranslation, -mLastYTranslation);
+    }
 
     /*
      * Drawing
