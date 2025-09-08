@@ -177,7 +177,7 @@ class LibretroControllers:
         InputItem.ItemSelect: 'select'
     }
 
-    def __init__(self, system: Emulator, recalboxOptions: keyValueSettings, retroarchConfig: keyValueSettings, coreSettings: keyValueSettings, remap: keyValueSettings, controllers: ControllerPerPlayer, nodefaultkeymap: bool):
+    def __init__(self, system: Emulator, recalboxOptions: keyValueSettings, retroarchConfig: keyValueSettings, coreSettings: keyValueSettings, remap: keyValueSettings, controllers: ControllerPerPlayer, nodefaultkeymap: bool, rom: str):
         self.system: Emulator = system
         self.recalboxOptions: keyValueSettings = recalboxOptions
         self.settings: keyValueSettings = retroarchConfig
