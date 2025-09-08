@@ -88,12 +88,6 @@ def generateControllerConfig(self, playersControllers: ControllerPerPlayer):
         # Sega Bass Fishing / Get Bass controls
         "InputFishingCast":         InputItem.ItemY,
         "InputFishingSelect":       InputItem.ItemA,
-        # Trigger for gun
-        "InputTrigger":             InputItem.ItemA,
-        "InputAnalogJoyTrigger":    InputItem.ItemA,
-        "InputAnalogJoyEvent":      InputItem.ItemB,
-        "InputAnalogTriggerLeft":   InputItem.ItemL2,
-        "InputAnalogTriggerRight":   InputItem.ItemR2,
 
     }
 
@@ -177,6 +171,31 @@ def generateControllerConfig(self, playersControllers: ControllerPerPlayer):
         # Analog joystick (Star Wars Trilogy)
         "InputAnalogJoyX":          InputItem.ItemJoy1Left,
         "InputAnalogJoyY":          InputItem.ItemJoy1Up,
+        ## Trigger for gun
+        "InputTrigger":             InputItem.ItemA,
+        "InputAnalogJoyTrigger":    InputItem.ItemA,
+        "InputAnalogJoyEvent":      InputItem.ItemB,
+        "InputAnalogTriggerLeft":   InputItem.ItemL2,
+        "InputAnalogTriggerRight":  InputItem.ItemR2,
+    }
+
+    GUNCON_JOY: Dict[str, str] = \
+    {
+        # Light guns (Lost World)
+        "InputGunX":                "XAXIS",
+        "InputGunY":                "YAXIS",
+        # Analog guns (Ocean Hunter, LA Machineguns)
+        "InputAnalogGunX":          "XAXIS",
+        "InputAnalogGunY":          "YAXIS",
+        # Analog joystick (Star Wars Trilogy)
+        "InputAnalogJoyX":          "XAXIS",
+        "InputAnalogJoyY":          "YAXIS",
+        ## Trigger for gun
+        "InputTrigger":             "BUTTON6",
+        "InputAnalogJoyTrigger":    "BUTTON6",
+        "InputAnalogJoyEvent":      "BUTTON8",
+        "InputAnalogTriggerLeft":   "BUTTON6",
+        "InputAnalogTriggerRight":  "BUTTON8",
     }
 
     ####################### Players 2 controllers ############################
@@ -305,12 +324,9 @@ def generateControllerConfig(self, playersControllers: ControllerPerPlayer):
     def getlightGunConfigValue(inputItem: InputItem):
 
         if inputItem.IsAxis:
-            print('JOY{}_{}'.format(pad.SdlIndex + 1, SUPERMODEL_JOY[MOUSE_GAME[x]]))
             return 'JOY{}_{}'.format(pad.SdlIndex + 1, SUPERMODEL_JOY[MOUSE_GAME[x]])
         else:
-            print("========== THERE AXIS ==========")
-            print('MOUSE_{}'.format(SUPERMODEL_JOY[MOUSE_GAME[x]]))
-            return 'MOUSE_{}'.format(SUPERMODEL_JOY[MOUSE_GAME[x]])
+            return ''
 
         raise TypeError
 
@@ -389,6 +405,7 @@ def generateControllerConfig(self, playersControllers: ControllerPerPlayer):
         padIndex = 'JOY{}'.format(pad.SdlIndex + 1)
 
         is_jamma = pad.DeviceName.startswith("JammaController")
+        is_guncon = pad.DeviceName.startswith("Namco GunCon 2")
 
 
         # Add hotkey buttons
@@ -411,6 +428,8 @@ def generateControllerConfig(self, playersControllers: ControllerPerPlayer):
         for x in BUTTONS_P1:
             if pad.HasInput(BUTTONS_P1[x]):
                 inp = pad.Input(BUTTONS_P1[x])
+                print(x)
+                print("{}_{}".format(padIndex, getConfigValueJ1(inp)))
                 supermodelControllersSettings.setString(self.SECTION_GLOBAL, x, '"{}_{}"'.format(padIndex, getConfigValueJ1(inp)))
 
         for x in DIGITAL_JOYSTICK_P1:
@@ -429,28 +448,19 @@ def generateControllerConfig(self, playersControllers: ControllerPerPlayer):
             BUTTONS_AXIS["InputFishingReel"] = InputItem.ItemL1,
             BUTTONS_AXIS["InputFishingTension"] = InputItem.ItemR1,
 
-        #if is_gun:
-        #    print("============== THERE ARE GUN =======")
-        #    # Light guns (Lost World)
-        #    MOUSE_GAME["InputGunX"] = "MOUSE_XAXIS",
-        #    MOUSE_GAME["InputGunY"] = "MOUSE_YAXIS",
-        #    # Analog guns (Ocean Hunter, LA Machineguns)
-        #    MOUSE_GAME["InputAnalogGunX"] = "MOUSE_XAXIS",
-        #    MOUSE_GAME["InputAnalogGunY"] = "MOUSE_YAXIS",
-        #    # Analog joystick (Star Wars Trilogy)
-        #    MOUSE_GAME["InputAnalogJoyX"] = "MOUSE_XAXIS",
-        #    MOUSE_GAME["InputAnalogJoyY"] = "MOUSE_YAXIS",
-
         for x in BUTTONS_AXIS:
             if pad.HasInput(BUTTONS_AXIS[x]):
                 inp = pad.Input(BUTTONS_AXIS[x])
                 supermodelControllersSettings.setString(self.SECTION_GLOBAL, x, '"{}_{}"'.format(padIndex, getAxisOrButton(inp)))
 
         for x in MOUSE_GAME:
-            print(MOUSE_GAME[x])
             if pad.HasInput(MOUSE_GAME[x]):
                 inp = pad.Input(MOUSE_GAME[x])
                 supermodelControllersSettings.setString(self.SECTION_GLOBAL, x, '"{}"'.format(getlightGunConfigValue(inp)))
+
+        if is_guncon:
+            for x in GUNCON_JOY:
+                supermodelControllersSettings.setString(self.SECTION_GLOBAL, x, '"{}_{}"'.format(padIndex, GUNCON_JOY[x]))
 
         if pad.PlayerIndex == 2:
             continue
@@ -466,6 +476,10 @@ def generateControllerConfig(self, playersControllers: ControllerPerPlayer):
             if pad.HasInput(DIGITAL_JOYSTICK_P2[x]):
                 inp = pad.Input(DIGITAL_JOYSTICK_P2[x])
                 supermodelControllersSettings.setString(self.SECTION_GLOBAL, x, '"{}_{}"'.format(padIndex, getConfigValueJ2(inp)))
+
+        if is_guncon:
+            for x in GUNCON_JOY:
+                supermodelControllersSettings.setString(self.SECTION_GLOBAL, x, '"{}_{}"'.format(padIndex, GUNCON_JOY[x]))
 
         break
 
