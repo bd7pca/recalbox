@@ -323,7 +323,13 @@ bool Renderer::Initialize(int w, int h)
   mVirtualViewportSizeFloat.Set((float)mViewportSize.x(), (float)mViewportSize.y());
 
   float scaledWidth = (float)mViewportSize.x();
-  if (RecalboxConf::Instance().GetESForce43())
+  if (
+    #ifdef OPTION_RECALBOX_SIMULATE_RRGBD
+    true
+    #else
+    RecalboxConf::Instance().GetESForce43()
+    #endif
+  )
     scaledWidth = (float)mViewportSize.y() * 1.333333334f;
   if (isCrt)
   {
@@ -418,9 +424,9 @@ void Renderer::ClipAbsolute(const Rectangle& area)
   switch(mRotate)
   {
     case RotationType::None: break;
-    case RotationType::Right: clip = Rectangle((float)mViewportSize.x() - clip.Top() - clip.Bottom(), clip.Left(), clip.Bottom(), clip.Right()); break;
+    case RotationType::Right: clip = Rectangle((float)mViewportSize.x() - clip.Bottom(), clip.Left(), clip.Height(), clip.Width()); break;
     case RotationType::Upsidedown: clip = Rectangle((float)mViewportSize.x() - clip.Left() - clip.Right(), (float)mViewportSize.y() - clip.Top() - clip.Bottom(), clip.Right(), clip.Bottom()); break;
-    case RotationType::Left: clip = Rectangle(clip.Top(), (float)mViewportSize.y() - clip.Left() - clip.Right(), clip.Bottom(), clip.Right()); break;
+    case RotationType::Left: clip = Rectangle(clip.Top(), (float)mViewportSize.y() - clip.Right(), clip.Height(), clip.Width()); break;
   }
   // Reverse the rectangle to match the GL 0,0 in bottom left
   clip.FlipOnScreen(mViewportSize.y());
