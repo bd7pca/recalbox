@@ -14,8 +14,7 @@ def generateControllerConfig(self, playersControllers: ControllerPerPlayer):
     ################ Mapping Conversion Supermodel to Recalbox ################
 
     # set recalbox Hotkey
-    HOTKEY_BUTTONS: Dict[str, int] = \
-    {
+    HOTKEY_BUTTONS: Dict[str, int] = {
         "InputUIExit":              InputItem.ItemStart,
         "InputUISaveState":         InputItem.ItemY,
         "InputUIChangeSlot":        InputItem.ItemUp,
@@ -25,16 +24,14 @@ def generateControllerConfig(self, playersControllers: ControllerPerPlayer):
         "InputUIPause":             InputItem.ItemB,
     }
 
-    SERVICE_TEST_BUTTON: Dict[str, int] = \
-    {
+    SERVICE_TEST_BUTTON: Dict[str, int] = {
         "InputServiceA":            InputItem.ItemL3,
         "InputTestA":               InputItem.ItemR3,
     }
 
     ##################### Player 1 controllers ###############################
 
-    BUTTONS_P1: Dict[str, int] = \
-    {
+    BUTTONS_P1: Dict[str, int] = {
         "InputCoin1":               InputItem.ItemSelect,
         "InputStart1":              InputItem.ItemStart,
         # Fighting game buttons
@@ -77,7 +74,7 @@ def generateControllerConfig(self, playersControllers: ControllerPerPlayer):
         "InputGearShiftUp":         InputItem.ItemR1,
         # 4-Speed manual transmission (Daytona 2, Sega Rally 2, Scud Race)
         # unsettings N
-        "InputGearShiftN":          -1,
+        "InputGearShiftN":          "-1",
         # VR4 view change buttons (Daytona 2, Le Mans 24, Scud Race)
         "InputVR1":                 InputItem.ItemY,
         "InputVR2":                 InputItem.ItemX,
@@ -91,8 +88,7 @@ def generateControllerConfig(self, playersControllers: ControllerPerPlayer):
 
     }
 
-    DIGITAL_JOYSTICK_P1: Dict[str, int] = \
-    {
+    DIGITAL_JOYSTICK_P1: Dict[str, int] = {
         "InputJoyUp":               InputItem.ItemUp,
         "InputJoyDown":             InputItem.ItemDown,
         "InputJoyLeft":             InputItem.ItemLeft,
@@ -129,19 +125,17 @@ def generateControllerConfig(self, playersControllers: ControllerPerPlayer):
         "InputFishingStickY":       InputItem.ItemJoy1Up,
     }
 
-    BUTTONS_AXIS: Dict[str, int] = \
-    {
-        #### NEED A BYPASS BUTTON OR AXIS ####
+    BUTTONS_AXIS: Dict[str, int] = {
+        # NEED A BYPASS BUTTON OR AXIS ####
         # Pedals
         "InputAccelerator":         InputItem.ItemR2,
         "InputBrake":               InputItem.ItemL2,
-        #### NEED A BYPASS BUTTON OR AXIS ####
+        # NEED A BYPASS BUTTON OR AXIS ####
         "InputFishingReel":         InputItem.ItemL2,
         "InputFishingTension":      InputItem.ItemR2,
     }
 
-    ANALOG_JOYSTICK_P1: Dict[str, int] = \
-    {
+    ANALOG_JOYSTICK_P1: Dict[str, int] = {
         # Need setting all axis position (POS/NEG)
         # Virtual On individual joystick mapping
         "InputTwinJoyDown1":        InputItem.ItemJoy1Down,
@@ -160,8 +154,7 @@ def generateControllerConfig(self, playersControllers: ControllerPerPlayer):
         "InputGearShift4":          InputItem.ItemJoy2Right,
     }
 
-    MOUSE_GAME: Dict[str, int] = \
-    {
+    MOUSE_GAME: Dict[str, int] = {
         # Light guns (Lost World)
         "InputGunX":                InputItem.ItemJoy1Left,
         "InputGunY":                InputItem.ItemJoy1Up,
@@ -171,7 +164,7 @@ def generateControllerConfig(self, playersControllers: ControllerPerPlayer):
         # Analog joystick (Star Wars Trilogy)
         "InputAnalogJoyX":          InputItem.ItemJoy1Left,
         "InputAnalogJoyY":          InputItem.ItemJoy1Up,
-        ## Trigger for gun
+        # Trigger for gun
         "InputTrigger":             InputItem.ItemA,
         "InputAnalogJoyTrigger":    InputItem.ItemA,
         "InputAnalogJoyEvent":      InputItem.ItemB,
@@ -179,8 +172,7 @@ def generateControllerConfig(self, playersControllers: ControllerPerPlayer):
         "InputAnalogTriggerRight":  InputItem.ItemR2,
     }
 
-    GUNCON_JOY: Dict[str, str] = \
-    {
+    GUNCON_JOY: Dict[str, str] = {
         # Light guns (Lost World)
         "InputGunX":                "XAXIS",
         "InputGunY":                "YAXIS",
@@ -190,7 +182,7 @@ def generateControllerConfig(self, playersControllers: ControllerPerPlayer):
         # Analog joystick (Star Wars Trilogy)
         "InputAnalogJoyX":          "XAXIS",
         "InputAnalogJoyY":          "YAXIS",
-        ## Trigger for gun
+        # Trigger for gun
         "InputTrigger":             "BUTTON6",
         "InputAnalogJoyTrigger":    "BUTTON6",
         "InputAnalogJoyEvent":      "BUTTON8",
@@ -200,8 +192,7 @@ def generateControllerConfig(self, playersControllers: ControllerPerPlayer):
 
     ####################### Players 2 controllers ############################
 
-    BUTTONS_P2: Dict[str, int] = \
-    {
+    BUTTONS_P2: Dict[str, int] = {
         # Commons buttons
         "InputCoin2":               InputItem.ItemSelect,
         "InputStart2":              InputItem.ItemStart,
@@ -218,8 +209,7 @@ def generateControllerConfig(self, playersControllers: ControllerPerPlayer):
         "InputMagicalPedal2":       InputItem.ItemB,
     }
 
-    DIGITAL_JOYSTICK_P2: Dict[str, int] = \
-    {
+    DIGITAL_JOYSTICK_P2: Dict[str, int] = {
         "InputJoyDown2":            InputItem.ItemDown,
         "InputJoyLeft2":            InputItem.ItemLeft,
         "InputJoyRight2":           InputItem.ItemRight,
@@ -232,15 +222,13 @@ def generateControllerConfig(self, playersControllers: ControllerPerPlayer):
 
     ###### Map an Recalbox direction to the corresponding Supermodel ######
 
-    TYPE_TO_NAME: Dict[int, str] = \
-    {
+    TYPE_TO_NAME: Dict[int, str] = {
         InputItem.TypeAxis:   'AXIS',
         InputItem.TypeButton: 'BUTTON',
         InputItem.TypeHat:    'POV',
     }
 
-    HATS_TO_NAME: Dict[int, str] = \
-    {
+    HATS_TO_NAME: Dict[int, str] = { 
         1:                        'UP',
         2:                        'RIGHT',
         4:                        'DOWN',
@@ -255,8 +243,7 @@ def generateControllerConfig(self, playersControllers: ControllerPerPlayer):
         'up':                       'UP',
     }"""
 
-    SUPERMODEL_JOY: Dict[int, str] = \
-    {
+    SUPERMODEL_JOY: Dict[int, str] = {
         # lEFT JOYSTICK
         InputItem.ItemJoy1Down:            'YAXIS',
         InputItem.ItemJoy1Left:            'XAXIS',
@@ -277,7 +264,6 @@ def generateControllerConfig(self, playersControllers: ControllerPerPlayer):
         InputItem.ItemRight:               'RIGHT',
         InputItem.ItemUp:                  'UP',
     }
-
 
     def getConfigValue(inputItem: InputItem, targetConf: Dict[str, int]):
         # Output format BUTTONX
@@ -377,7 +363,6 @@ def generateControllerConfig(self, playersControllers: ControllerPerPlayer):
     supermodelControllersSettings.setString(self.SECTION_GLOBAL, "InputJoy2RZDeadZone", deadzone) \
                                  .setString(self.SECTION_GLOBAL, "InputJoy2XDeadZone", deadzone)
 
-
     # Set Saturation analog configurable in ConfigModel3.ini
     saturation = supermodelSettings.getString("saturation", "")
     # joystick1 Players 1
@@ -407,7 +392,6 @@ def generateControllerConfig(self, playersControllers: ControllerPerPlayer):
         is_jamma = pad.DeviceName.startswith("JammaController")
         is_guncon = pad.DeviceName.startswith("Namco GunCon 2")
 
-
         # Add hotkey buttons
         for x in HOTKEY_BUTTONS:
             if pad.HasInput(HOTKEY_BUTTONS[x]):
@@ -428,8 +412,6 @@ def generateControllerConfig(self, playersControllers: ControllerPerPlayer):
         for x in BUTTONS_P1:
             if pad.HasInput(BUTTONS_P1[x]):
                 inp = pad.Input(BUTTONS_P1[x])
-                print(x)
-                print("{}_{}".format(padIndex, getConfigValueJ1(inp)))
                 supermodelControllersSettings.setString(self.SECTION_GLOBAL, x, '"{}_{}"'.format(padIndex, getConfigValueJ1(inp)))
 
         for x in DIGITAL_JOYSTICK_P1:
