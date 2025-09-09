@@ -46,7 +46,7 @@ for DIR in cheats \
            system/logs \
            system/upgrade \
 	   saves/mame/mame0278 \
-	   saves/mame/mame0258
+	   saves/mame/mame0258 \
 	   saves/mame/mame
 do
     if test ! -e "$OUT""/""$DIR"
