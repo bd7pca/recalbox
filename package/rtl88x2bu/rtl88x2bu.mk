@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-RTL88X2BU_VERSION = fda90b77607215f9accdffdc38c08395607285ab
+RTL88X2BU_VERSION = 77a82dbac7192bb49fa87458561b0f2455cdc88f
 RTL88X2BU_SITE = $(call github,RinCat,RTL88x2BU-Linux-Driver,$(RTL88X2BU_VERSION))
 RTL88X2BU_LICENSE = GPL-2.0
 RTL88X2BU_LICENSE_FILES = LICENSE

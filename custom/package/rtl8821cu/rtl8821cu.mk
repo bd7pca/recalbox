@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-RTL8821CU_VERSION = 132dcf025806a436b9a95fb4af24eacfd07222f5
+RTL8821CU_VERSION = 07fa9cf0fa8b0c08920c359c725dfc250e91422b
 RTL8821CU_SITE = $(call github,morrownr,8821cu-20210916,$(RTL8821CU_VERSION))
 RTL8821CU_LICENSE = GPL-2.0
 RTL8821CU_LICENSE_FILES = LICENSE
