@@ -1,0 +1,7 @@
+config BR2_PACKAGE_RETROARCH_SLANG_SHADERS
+	bool "retroarch-slang-shaders"
+	depends on BR2_PACKAGE_RETROARCH
+
+	help
+	  RetroArch assets.
+	  http://www.libretro.com

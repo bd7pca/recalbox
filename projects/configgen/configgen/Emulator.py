@@ -37,6 +37,7 @@ class ExtraArguments:
      jammalayoutp1: str = ""
      jammalayoutp2: str = ""
      lightgunluminosity: int = 0
+     glcore: bool = True
 
 
 class Emulator:
@@ -97,6 +98,7 @@ class Emulator:
         self._rotatecontrols: bool = False
         self._verticalgame: bool = False
         self._lightgunluminosity: int = 0
+        self._glcore: bool = True
 
 
         # CRT arguments
@@ -139,6 +141,7 @@ class Emulator:
         self._videoMode: str         = self.__guessBestStringValue(recalboxOptions, "videomode", self._videoMode)
         self._shaderFile: str        = self.__guessBestStringValue(recalboxOptions, "shaders", self._shaderFile)
         self._shaderSet: str         = self.__guessBestStringValue(recalboxOptions, "shaderset", self._shaderSet)
+        self._glcore: bool           = self.__guessBestBoolValue  (recalboxOptions, "glcore", arguments.glcore)
         self._configFile: str        = self.__guessBestStringValue(recalboxOptions, "configfile", self._configFile)
         self._showFPS: bool          = self.__guessBestBoolValue  (recalboxOptions, "showfps", self._showFPS)
         self._smooth: bool           = self.__guessBestBoolValue  (recalboxOptions, "smooth", self._smooth)
@@ -188,7 +191,7 @@ class Emulator:
         self._rotation: Rotation    = Rotation.fromInt(arguments.rotation)
         self._rotatecontrols: bool  = arguments.rotatecontrols
         self._verticalgame: bool    = arguments.verticalgame
-        self._lightgunluminosity   = arguments.lightgunluminosity
+        self._lightgunluminosity    = arguments.lightgunluminosity
 
         # CRT arguments
         self._crtvideostandard: CRTVideoStandard = CRTVideoStandard.fromString(arguments.crtvideostandard)
@@ -232,7 +235,10 @@ class Emulator:
         # Shaders
         if len(self._shaderSet) != 0 and self._shaderSet != 'none':
             import configgen.recalboxFiles as recalboxFiles
-            shaderFile = recalboxFiles.shaderPresetRoot + '/' + self._shaderSet + '.cfg'
+            shaderMotor = "slang"
+            if not self._glcore:
+                shaderMotor = "glsl"
+            shaderFile = recalboxFiles.shaderPresetRoot + shaderMotor + '/' + self._shaderSet + '.cfg'
             shaderContent = keyValueSettings(shaderFile, False)
             shaderContent.loadFile(True)
             systemShader = shaderContent.getString(self._name, "")
@@ -467,5 +473,5 @@ class Emulator:
     @property
     def JammaLayoutP2(self) -> JammaLayout: return JammaLayout.fromString(self._jammalayoutp2)
 
-
-
+    @property
+    def GlCore(self) -> bool: return self._glcore
