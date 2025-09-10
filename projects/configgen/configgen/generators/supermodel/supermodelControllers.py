@@ -228,7 +228,7 @@ def generateControllerConfig(self, playersControllers: ControllerPerPlayer):
         InputItem.TypeHat:    'POV',
     }
 
-    HATS_TO_NAME: Dict[int, str] = { 
+    HATS_TO_NAME: Dict[int, str] = {
         1:                        'UP',
         2:                        'RIGHT',
         4:                        'DOWN',
@@ -257,12 +257,57 @@ def generateControllerConfig(self, playersControllers: ControllerPerPlayer):
         # AXIS ON L2/R2 BUTTONS
         InputItem.ItemL2:                  'ZAXIS',
         InputItem.ItemR2:                  'RZAXIS',
-
         # JAMMA
         InputItem.ItemDown:                'DOWN',
         InputItem.ItemLeft:                'LEFT',
         InputItem.ItemRight:               'RIGHT',
         InputItem.ItemUp:                  'UP',
+    }
+
+    JAMMA_CONTROL_P1: Dict[str, int] = {
+        # Fighting game buttons
+        "InputGuard":               InputItem.ItemY,
+        "InputPunch":               InputItem.ItemA,
+        "InputKick":                InputItem.ItemB,
+        "InputEscape":              InputItem.ItemX,
+        # Spikeout buttons
+        "InputShift":               InputItem.ItemY,
+        "InputBeat":                InputItem.ItemA,
+        "InputCharge":              InputItem.ItemB,
+        "InputJump":                InputItem.ItemX,
+        # Virtua Striker buttons
+        "InputShortPass":           InputItem.ItemA,
+        "InputLongPass":            InputItem.ItemB,
+        "InputShoot":               InputItem.ItemX,
+        # Pedals
+        "InputAccelerator":         InputItem.ItemA,
+        "InputBrake":               InputItem.ItemB,
+        # Handbrake (Dirt Devils, Sega Rally 2)
+        "InputHandBrake":           InputItem.ItemX,
+        # Single view change button (Dirt Devils, ECA, Harley-Davidson, Sega Rally 2)
+        "InputViewChange":          InputItem.ItemY,
+        # VR4 view change buttons (Daytona 2, Le Mans 24, Scud Race)
+        "InputVR1":                 -1,
+        "InputVR2":                 -1,
+        "InputVR3":                 -1,
+        "InputVR4":                 -1,
+    }
+
+    JAMMA_CONTROL_P2: Dict[str, int] = {
+        # Fighting game buttons
+        "InputGuard":               InputItem.ItemY,
+        "InputPunch":               InputItem.ItemA,
+        "InputKick":                InputItem.ItemB,
+        "InputEscape":              InputItem.ItemX,
+        # Spikeout buttons
+        "InputShift":               InputItem.ItemY,
+        "InputBeat":                InputItem.ItemA,
+        "InputCharge":              InputItem.ItemB,
+        "InputJump":                InputItem.ItemX,
+        # Virtua Striker buttons
+        "InputShortPass":           InputItem.ItemA,
+        "InputLongPass":            InputItem.ItemB,
+        "InputShoot":               InputItem.ItemX,
     }
 
     def getConfigValue(inputItem: InputItem, targetConf: Dict[str, int]):
@@ -287,7 +332,7 @@ def generateControllerConfig(self, playersControllers: ControllerPerPlayer):
     def getConfigValueJ2(inputItem: InputItem):
         return getConfigValue(inputItem, DIGITAL_JOYSTICK_P2)
 
-    # More Games need a Position value of Axis 
+    # More Games need a Position value of Axis
     def getPositionConfigValue(inputItem: InputItem):
         if inputItem.IsAxis:
             # Output format XAXIS_NEG/XAXIS_POS ,RXAXIS_NEG/RXAXIS_POS
@@ -425,10 +470,12 @@ def generateControllerConfig(self, playersControllers: ControllerPerPlayer):
                 supermodelControllersSettings.setString(self.SECTION_GLOBAL, x, '"{}_{}"'.format(padIndex, getPositionConfigValue(inp)))
 
         if is_jamma:
-            BUTTONS_AXIS["InputAccelerator"] = InputItem.ItemR1
-            BUTTONS_AXIS["InputBrake"] = InputItem.ItemL1
-            BUTTONS_AXIS["InputFishingReel"] = InputItem.ItemL1,
-            BUTTONS_AXIS["InputFishingTension"] = InputItem.ItemR1,
+            for x in JAMMA_CONTROL_P1:
+                if JAMMA_CONTROL_P1[x] != -1:
+                    print("CONFIGURE P1")
+                    supermodelControllersSettings.setString(self.SECTION_GLOBAL, x, '"{}_BUTTON{}"'.format(padIndex, JAMMA_CONTROL_P1[x] + 1))
+                else:
+                    supermodelControllersSettings.setString(self.SECTION_GLOBAL, x, '')
 
         for x in BUTTONS_AXIS:
             if pad.HasInput(BUTTONS_AXIS[x]):
@@ -462,6 +509,15 @@ def generateControllerConfig(self, playersControllers: ControllerPerPlayer):
         if is_guncon:
             for x in GUNCON_JOY:
                 supermodelControllersSettings.setString(self.SECTION_GLOBAL, x, '"{}_{}"'.format(padIndex, GUNCON_JOY[x]))
+
+        if is_jamma:
+            for x in JAMMA_CONTROL_P2:
+                if JAMMA_CONTROL_P2[x] != -1:
+                    print("CONFIGURE P2")
+                    supermodelControllersSettings.setString(self.SECTION_GLOBAL, "{}2".format(x), '"{}_BUTTON{}"'.format(padIndex, JAMMA_CONTROL_P2[x] + 1))
+                else:
+                    supermodelControllersSettings.setString(self.SECTION_GLOBAL, x, '')
+
 
         break
 
