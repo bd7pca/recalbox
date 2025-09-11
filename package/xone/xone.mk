@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-XONE_VERSION = 197b160f7806d7d27117b12198cacb7656a07f1f
+XONE_VERSION = 29033e16226bea4458b53fffc6177b95f6907f26
 XONE_SITE = $(call github,dlundqvist,xone,$(XONE_VERSION))
 XONE_LICENSE = GPL-2.0
 
