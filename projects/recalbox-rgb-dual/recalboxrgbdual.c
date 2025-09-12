@@ -113,6 +113,7 @@ enum ModeIds {
   p320x240jamma,
   p1920x480,
   p1920x384,
+  p496x384,
   ModeCount,
 };
 
@@ -129,6 +130,7 @@ static const char* ModeNames[ModeCount+1] = {
     "p320x240jamma",
     "p1920x480",
     "p1920x384",
+    "p496x384",
     "ModeCount",
 };
 
@@ -146,6 +148,7 @@ static struct mode_offsets {
   int hoffset;
 };
 static struct mode_offsets modeconfigs[ModeCount] = {
+    {.voffset = 0, .hoffset = 0},
     {.voffset = 0, .hoffset = 0},
     {.voffset = 0, .hoffset = 0},
     {.voffset = 0, .hoffset = 0},
@@ -315,6 +318,19 @@ static struct videomode modes[ModeCount] = {
         .hfront_porch = 48,
         .hsync_len = 240,
         .hback_porch = 192,
+        .vactive = 384,
+        .vfront_porch = 2,
+        .vsync_len = 5,
+        .vback_porch = 25,
+        .flags = DISPLAY_FLAGS_VSYNC_LOW | DISPLAY_FLAGS_HSYNC_LOW
+    },
+    // 496x384p@60 : 496 1 12 62 49 384 1 2 5 25 0 0 0 60 0 15450240 1
+    {
+        .pixelclock = 15450240,
+        .hactive = 496,
+        .hfront_porch = 12,
+        .hsync_len = 62,
+        .hback_porch = 49,
         .vactive = 384,
         .vfront_porch = 2,
         .vsync_len = 5,
@@ -677,6 +693,7 @@ static bool is_compatible_with_current_config(enum ModeIds mode_id){
     case p1920x480:
       return supports31kHz();
     case p1920x384:
+    case p496x384:
       return supports25kHz();
     default:
       return false;
@@ -780,7 +797,7 @@ static int dpidac_get_modes(struct drm_connector *connector) {
     }
     // Should not happen but just in case
     if(modecount == 0){
-    	dpidac_apply_module_mode(connector, p320x240, true);
+        dpidac_apply_module_mode(connector, p320x240, true);
       return 1;
     }
     return modecount;
@@ -966,7 +983,7 @@ static int configureDipswitchComposite(struct platform_device *pdev, const char 
       if (config.force_composite) {
 		// Set the IN gpio to low to make composite system wide
 		gpiod_direction_output(config.gpioInComposite.gpio, 0);
-    	config.gpioInComposite.gpio_state = 0;
+        config.gpioInComposite.gpio_state = 0;
       }
       if(config.gpioInComposite.gpio_state == 0){
         printk(KERN_INFO "[RECALBOXRGBDUAL]: V2 - Forcing gpioOutComposite, disabling RGB.");

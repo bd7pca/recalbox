@@ -608,3 +608,20 @@ def test_given_1525_and_rgb_dual_then_use_tv_1525_mode():
     assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHzMulti1525TV.value
 
 
+def test_given_1525_and_force_384p_then_use_384p_mode():
+    emulator = configureForCrt(
+        Emulator(name='snes', videoMode='1920x1080', ratio='auto', emulator='libretro', core='snes9x'),
+        crtresolutiontype="384p", crtscreentype="kHzMulti1525", crtadaptor="recalboxrgbdual2", crtsuperrez="0")
+    config_lines, core_config, pre, post = LibretroConfigCRTSwitchres().createConfigFor(emulator, "scud.zip")
+
+    assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHz25Forced384p.value
+
+def test_given_trifreq_and_force_384p_then_use_384p_mode():
+    emulator = configureForCrt(
+        Emulator(name='model3', videoMode='1920x1080', ratio='auto', emulator='supermodel', core=''),
+        crtresolutiontype="384p", crtscreentype="kHzTriFreq", crtadaptor="recalboxrgbdual2", crtsuperrez="0")
+    config_lines, core_config, pre, post = LibretroConfigCRTSwitchres().createConfigFor(emulator, "scud.zip")
+
+    assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHz25Forced384p.value
+
+
