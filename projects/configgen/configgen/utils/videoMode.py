@@ -195,7 +195,7 @@ def getCurrentFramebufferResolution():
         return int(width), int(height)
 
 
-def getCrtResolution(system) -> str:
+def getCrtResolution(system: Emulator):
     from configgen.crtswitchres.CRTTypes import CRTResolutionType, CRTScreenType
     if system.CRTAdapter == "none":
         return None
@@ -224,11 +224,15 @@ def getCrtResolution(system) -> str:
         case CRTScreenType.kHzTriFreq:
             if system.CRTResolutionType == CRTResolutionType.Force240:
                 return "320x240"
+            if system.CRTResolutionType == CRTResolutionType.Force384:
+                return "496x384"
             elif system.CRTResolutionType == CRTResolutionType.Force480:
                 return "640x480p"
             elif system.CRTResolutionType == CRTResolutionType.Force480i and system.CRTAdapter.supportsInterlaced():
                 return "640x480i"
             else:
+                if system.Name == "model3" and  system.CRTResolutionType == CRTResolutionType.Auto:
+                    return "496x384"
                 return "640x480p"
         case _:
             return None

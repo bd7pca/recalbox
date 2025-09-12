@@ -155,6 +155,8 @@ class LibretroConfigCRTSwitchres:
                 case CRTScreenType.kHzMulti1525:
                     if system.CRTResolutionType == CRTResolutionType.Force240:
                         config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHz15.value
+                    elif system.CRTResolutionType == CRTResolutionType.Force384:
+                        config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHz25Forced384p.value
                     else:
                         if system.CRTAdapter == CRTAdapter.RECALBOXRGBJAMMA:
                             config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHzMulti1525.value
@@ -179,6 +181,8 @@ class LibretroConfigCRTSwitchres:
                         config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHz31.value
                     elif system.CRTResolutionType == CRTResolutionType.Force480i:
                         config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHz15.value
+                    elif system.CRTResolutionType == CRTResolutionType.Force384:
+                        config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHz25Forced384p.value
                     else:
                         if system.CRTAdapter == CRTAdapter.RECALBOXRGBJAMMA:
                             config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHzTriFreq.value
