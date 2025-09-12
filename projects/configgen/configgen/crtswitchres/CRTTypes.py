@@ -132,6 +132,7 @@ class RetroarchScreenTypeIndex(Enum):
     kHzTriFreqTV = 11
     kHzMulti1531TV = 12
     kHzMulti1525TV = 13
+    kHz25Forced384p = 14
 
 class CRTResolutionType(StrEnum):
     Auto = "auto"
@@ -139,6 +140,7 @@ class CRTResolutionType(StrEnum):
     Force480 = "480"
     Force480i = "480i"
     DoubleFreq = "doublefreq"
+    Force384 = "384p"
 
     @classmethod
     def fromString(cls, value: str):
