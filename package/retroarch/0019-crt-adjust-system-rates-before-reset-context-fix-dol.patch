@@ -1,7 +1,7 @@
-From 52dccb89555b9cc9ca41aa920942afef34c3715a Mon Sep 17 00:00:00 2001
+From edf7461fd33e4ed08fb89adb2cb225e4cb2ebedf Mon Sep 17 00:00:00 2001
 From: digitalLumberjack <digitallumberjack@gmail.com>
 Date: Tue, 8 Jul 2025 12:17:26 +0200
-Subject: [PATCH 19/19] crt: adjust system rates before reset context fix
+Subject: [PATCH 19/20] crt: adjust system rates before reset context fix
  dolphin on crt
 
 ---
