@@ -1,7 +1,7 @@
 From 80a7d9c667a396bba87db294d34961c316df5fcd Mon Sep 17 00:00:00 2001
 From: Bkg2k <bkg2k9@gmail.com>
 Date: Wed, 23 Feb 2022 09:48:08 +0100
-Subject: [PATCH 07/19] fix min max udev mouse lightgun
+Subject: [PATCH 07/20] fix min max udev mouse lightgun
 
 ---
  input/drivers/udev_input.c | 30 ++++++++++++++++++++++++++++++

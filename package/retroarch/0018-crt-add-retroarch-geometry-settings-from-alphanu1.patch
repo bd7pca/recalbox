@@ -1,7 +1,7 @@
-From 8dcdf9dcab5110eb542a20e08b92afc1a407754e Mon Sep 17 00:00:00 2001
+From 896b581eb5f1eaf36552657877f8aaaab3f5dfd8 Mon Sep 17 00:00:00 2001
 From: digitalLumberjack <digitallumberjack@gmail.com>
 Date: Tue, 8 Jul 2025 12:11:07 +0200
-Subject: [PATCH 18/19] crt: add retroarch geometry settings from alphanu1
+Subject: [PATCH 18/20] crt: add retroarch geometry settings from alphanu1
 
 ---
  config.def.h                 |  2 ++
