@@ -156,7 +156,10 @@ class LibretroConfigCRTSwitchres:
                     if system.CRTResolutionType == CRTResolutionType.Force240:
                         config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHz15.value
                     else:
-                        config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHzMulti1525.value
+                        if system.CRTAdapter == CRTAdapter.RECALBOXRGBJAMMA:
+                            config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHzMulti1525.value
+                        else:
+                            config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHzMulti1525TV.value
                 case CRTScreenType.kHzMulti1531:
                     if system.CRTResolutionType == CRTResolutionType.Force480:
                         config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHz31.value
@@ -165,7 +168,10 @@ class LibretroConfigCRTSwitchres:
                     elif system.CRTResolutionType == CRTResolutionType.Force480i:
                         config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHz15.value
                     else:
-                        config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHzMulti1531.value
+                        if system.CRTAdapter == CRTAdapter.RECALBOXRGBJAMMA:
+                            config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHzMulti1531.value
+                        else:
+                            config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHzMulti1531TV.value
                 case CRTScreenType.kHzTriFreq:
                     if system.CRTResolutionType == CRTResolutionType.Force240:
                         config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHz15Forced240p.value
@@ -174,7 +180,10 @@ class LibretroConfigCRTSwitchres:
                     elif system.CRTResolutionType == CRTResolutionType.Force480i:
                         config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHz15.value
                     else:
-                        config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHzTriFreq.value
+                        if system.CRTAdapter == CRTAdapter.RECALBOXRGBJAMMA:
+                            config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHzTriFreq.value
+                        else:
+                            config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHzTriFreqTV.value
 
             if system.CRTSuperrez in ["1920", "2560", "3840"]:
                 config["video_font_path"] = '"/usr/share/fonts/truetype/ubuntu_condensed-4x_wide.ttf"'
