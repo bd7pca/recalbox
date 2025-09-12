@@ -129,6 +129,9 @@ class RetroarchScreenTypeIndex(Enum):
     kHz15Forced240p = 8
     PAL = 9
     NTSC = 10
+    kHzTriFreqTV = 11
+    kHzMulti1531TV = 12
+    kHzMulti1525TV = 13
 
 class CRTResolutionType(StrEnum):
     Auto = "auto"
