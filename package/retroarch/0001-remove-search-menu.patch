@@ -1,7 +1,7 @@
 From 8d8f4b94ff688fb48c9d0f2c81b051063d5ec7d8 Mon Sep 17 00:00:00 2001
 From: Bkg2k <bkg2k9@gmail.com>
 Date: Wed, 23 Feb 2022 09:03:33 +0100
-Subject: [PATCH 01/19] remove search menu
+Subject: [PATCH 01/20] remove search menu
 
 ---
  menu/menu_driver.c | 1 +
