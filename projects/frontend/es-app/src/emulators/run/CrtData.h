@@ -36,7 +36,8 @@ class CrtData
       Force240, //!< Force 240p (on 15khz screen -> avoid interlaced, on Multisync force 240p)
       Force480i, //<! Force 480i mode
       Force480, //<! Force 480 mode on 31kHz screens, and let emulator choose 480i when supported
-      DoubleFreq //<! Force 240p@120Hz on 31Khz screens
+      DoubleFreq, //<! Force 240p@120Hz on 31Khz screens
+      Force384p
     };
 
     static std::string CrtModeToString(CrtMode mode) {
@@ -46,6 +47,7 @@ class CrtData
         case CrtMode::Force480: return "480";
         case CrtMode::Force480i: return "480i";
         case CrtMode::DoubleFreq: return "doublefreq";
+        case CrtMode::Force384p: return "384p";
         case CrtMode::Auto:
         default: return "auto";
       }
@@ -241,6 +243,11 @@ class CrtData
         // Not configured and no interlaced and game is hd, we force 240p
         return CrtMode::Force240;
       }
+      // If game is not HD and we are on multi freq, we must limit to 15kHz to avoid dynamic modes to switch to 480p in game started in 240p
+      ICrtInterface::HorizontalFrequency freq = Board::Instance().CrtBoard().GetHorizontalFrequency();
+      if (!GameIsHD(game, emulator) && mCrtMode == CrtMode::Auto &&
+        (freq >= ICrtInterface::HorizontalFrequency::KHzMulti1531 || freq == ICrtInterface::HorizontalFrequency::KHzMulti1525))
+        return CrtMode::Force480i; // 480i force 15khz only
       return mCrtMode;
     }
 
