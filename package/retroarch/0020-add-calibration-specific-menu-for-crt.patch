@@ -1,5 +1,30 @@
+From bd1fe4fbfcbf251e58e00d2c6d77f13273ad7f9e Mon Sep 17 00:00:00 2001
+From: digitalLumberjack <digitallumberjack@gmail.com>
+Date: Fri, 12 Sep 2025 11:57:35 +0200
+Subject: [PATCH 20/20] add calibration-specific-menu-for-crt
+
+---
+ config.def.h                      |   1 +
+ configuration.c                   |  34 ++++++++-
+ configuration.h                   |   1 +
+ intl/msg_hash_lbl.h               |  21 ++++++
+ intl/msg_hash_us.h                |  17 ++++-
+ menu/cbs/menu_cbs_deferred_push.c |  12 +++
+ menu/cbs/menu_cbs_get_value.c     |   3 +
+ menu/cbs/menu_cbs_ok.c            | 119 ++++++++++++++++++++++++++++++
+ menu/cbs/menu_cbs_sublabel.c      |  19 ++++-
+ menu/cbs/menu_cbs_title.c         |   2 +
+ menu/drivers/materialui.c         |   1 +
+ menu/menu_cbs.h                   |   4 +
+ menu/menu_displaylist.c           |  53 ++++++++++++-
+ menu/menu_displaylist.h           |   4 +
+ menu/menu_driver.h                |   4 +-
+ menu/menu_setting.c               |  53 ++++++++++++-
+ msg_hash.h                        |   9 +++
+ 17 files changed, 349 insertions(+), 8 deletions(-)
+
 diff --git a/config.def.h b/config.def.h
-index 2c1a14c..f25f1c4 100644
+index 2c1a14ce05..f25f1c416c 100644
 --- a/config.def.h
 +++ b/config.def.h
 @@ -695,6 +695,7 @@
@@ -11,7 +36,7 @@ index 2c1a14c..f25f1c4 100644
  #define DEFAULT_QUICK_MENU_SHOW_CLOSE_CONTENT true
  #define DEFAULT_QUICK_MENU_SHOW_TAKE_SCREENSHOT true
 diff --git a/configuration.c b/configuration.c
-index a590355..6211a43 100644
+index a590355637..6211a433e0 100644
 --- a/configuration.c
 +++ b/configuration.c
 @@ -1992,6 +1992,7 @@ static struct config_bool_setting *populate_settings_bool(
@@ -83,7 +108,7 @@ index a590355..6211a43 100644
     /* Create a new config file from core_path */
     if (path_is_valid(core_path))
 diff --git a/configuration.h b/configuration.h
-index 06d0c10..e31a32f 100644
+index 06d0c10393..e31a32f7db 100644
 --- a/configuration.h
 +++ b/configuration.h
 @@ -871,6 +871,7 @@ typedef struct settings
@@ -95,7 +120,7 @@ index 06d0c10..e31a32f 100644
        bool quick_menu_show_undo_save_load_state;
        bool quick_menu_show_add_to_favorites;
 diff --git a/intl/msg_hash_lbl.h b/intl/msg_hash_lbl.h
-index a3d7dd4..1917312 100644
+index a3d7dd48c5..19173120ba 100644
 --- a/intl/msg_hash_lbl.h
 +++ b/intl/msg_hash_lbl.h
 @@ -4580,6 +4580,27 @@ MSG_HASH(
@@ -127,7 +152,7 @@ index a3d7dd4..1917312 100644
     MENU_ENUM_LABEL_CRT_SWITCHRES_SETTINGS,
     "crt_switchres_settings"
 diff --git a/intl/msg_hash_us.h b/intl/msg_hash_us.h
-index d3cb7ae..c0fc79b 100644
+index d3cb7aea51..c0fc79bdc4 100644
 --- a/intl/msg_hash_us.h
 +++ b/intl/msg_hash_us.h
 @@ -1929,7 +1929,22 @@ MSG_HASH(
@@ -155,7 +180,7 @@ index d3cb7ae..c0fc79b 100644
     MENU_ENUM_LABEL_VALUE_CRT_SWITCHRES_SETTINGS,
     "CRT SwitchRes"
 diff --git a/menu/cbs/menu_cbs_deferred_push.c b/menu/cbs/menu_cbs_deferred_push.c
-index ba2867f..be86ad7 100644
+index ba2867f90e..be86ad7b26 100644
 --- a/menu/cbs/menu_cbs_deferred_push.c
 +++ b/menu/cbs/menu_cbs_deferred_push.c
 @@ -95,6 +95,11 @@ GENERIC_DEFERRED_PUSH(deferred_push_remappings_port,                DISPLAYLIST_
@@ -192,7 +217,7 @@ index ba2867f..be86ad7 100644
              BIND_ACTION_DEFERRED_PUSH(cbs, deferred_push_configuration_settings_list);
              break;
 diff --git a/menu/cbs/menu_cbs_get_value.c b/menu/cbs/menu_cbs_get_value.c
-index c576e2c..25bffed 100644
+index c576e2c2cb..25bffed135 100644
 --- a/menu/cbs/menu_cbs_get_value.c
 +++ b/menu/cbs/menu_cbs_get_value.c
 @@ -1893,6 +1893,9 @@ static int menu_cbs_init_bind_get_string_representation_compare_label(
@@ -206,7 +231,7 @@ index c576e2c..25bffed 100644
           case MENU_ENUM_LABEL_VIDEO_SHADER_PRESET_SAVE_GAME:
           case MENU_ENUM_LABEL_VIDEO_SHADER_PRESET_REMOVE_GLOBAL:
 diff --git a/menu/cbs/menu_cbs_ok.c b/menu/cbs/menu_cbs_ok.c
-index 99a5f25..d0fd5f0 100644
+index 99a5f25b25..d0fd5f0cef 100644
 --- a/menu/cbs/menu_cbs_ok.c
 +++ b/menu/cbs/menu_cbs_ok.c
 @@ -353,6 +353,8 @@ static enum msg_hash_enums action_ok_dl_to_enum(unsigned lbl)
@@ -378,7 +403,7 @@ index 99a5f25..d0fd5f0 100644
           {MENU_ENUM_LABEL_REMAP_FILE_SAVE_GAME,                action_ok_remap_file_save_game},
           {MENU_ENUM_LABEL_DISK_IMAGE_APPEND,                   action_ok_disk_image_append_list},
 diff --git a/menu/cbs/menu_cbs_sublabel.c b/menu/cbs/menu_cbs_sublabel.c
-index 8c8dc95..30b04f2 100644
+index 8c8dc951f9..30b04f261d 100644
 --- a/menu/cbs/menu_cbs_sublabel.c
 +++ b/menu/cbs/menu_cbs_sublabel.c
 @@ -254,6 +254,10 @@ DEFAULT_SUBLABEL_MACRO(action_bind_sublabel_crt_switchres_porch_adjust,       ME
@@ -430,7 +455,7 @@ index 8c8dc95..30b04f2 100644
              BIND_ACTION_SUBLABEL(cbs, action_bind_sublabel_crt_switchres_settings_list);
              break;
 diff --git a/menu/cbs/menu_cbs_title.c b/menu/cbs/menu_cbs_title.c
-index 58249e0..5d52fd3 100644
+index 58249e0dbb..5d52fd38df 100644
 --- a/menu/cbs/menu_cbs_title.c
 +++ b/menu/cbs/menu_cbs_title.c
 @@ -630,6 +630,7 @@ DEFAULT_TITLE_MACRO(action_get_input_turbo_fire_settings_list,      MENU_ENUM_LA
@@ -450,7 +475,7 @@ index 58249e0..5d52fd3 100644
        {MENU_ENUM_LABEL_DEFERRED_ACCOUNTS_YOUTUBE_LIST,                action_get_user_accounts_youtube_list},
        {MENU_ENUM_LABEL_DEFERRED_ACCOUNTS_FACEBOOK_LIST,               action_get_user_accounts_facebook_list},
 diff --git a/menu/drivers/materialui.c b/menu/drivers/materialui.c
-index 79a409c..2a37bd9 100644
+index 79a409caae..2a37bd9089 100644
 --- a/menu/drivers/materialui.c
 +++ b/menu/drivers/materialui.c
 @@ -11916,6 +11916,7 @@ static void materialui_list_insert(void *userdata,
@@ -462,7 +487,7 @@ index 79a409c..2a37bd9 100644
                    || string_is_equal(label, msg_hash_to_str(MENU_ENUM_LABEL_CLOUD_SYNC_SETTINGS))
                    || string_is_equal(label, msg_hash_to_str(MENU_ENUM_LABEL_LOGGING_SETTINGS))
 diff --git a/menu/menu_cbs.h b/menu/menu_cbs.h
-index da1e19a..7122577 100644
+index da1e19aad1..712257743a 100644
 --- a/menu/menu_cbs.h
 +++ b/menu/menu_cbs.h
 @@ -113,6 +113,10 @@ enum
@@ -477,7 +502,7 @@ index da1e19a..7122577 100644
     ACTION_OK_DL_AUDIO_OUTPUT_SETTINGS_LIST,
  #ifdef HAVE_MICROPHONE
 diff --git a/menu/menu_displaylist.c b/menu/menu_displaylist.c
-index 2f37b2c..a55a4b3 100644
+index 2f37b2c583..a55a4b3d19 100644
 --- a/menu/menu_displaylist.c
 +++ b/menu/menu_displaylist.c
 @@ -3590,6 +3590,7 @@ static int menu_displaylist_parse_load_content_settings(
@@ -576,7 +601,7 @@ index 2f37b2c..a55a4b3 100644
           case DISPLAYLIST_VIDEO_WINDOWED_MODE_SETTINGS_LIST:
           case DISPLAYLIST_VIDEO_OUTPUT_SETTINGS_LIST:
 diff --git a/menu/menu_displaylist.h b/menu/menu_displaylist.h
-index 5be81f0..90d9eeb 100644
+index 5be81f0442..90d9eeb726 100644
 --- a/menu/menu_displaylist.h
 +++ b/menu/menu_displaylist.h
 @@ -184,6 +184,10 @@ enum menu_displaylist_ctl_state
@@ -591,7 +616,7 @@ index 5be81f0..90d9eeb 100644
     DISPLAYLIST_CONFIGURATION_SETTINGS_LIST,
     DISPLAYLIST_SAVING_SETTINGS_LIST,
 diff --git a/menu/menu_driver.h b/menu/menu_driver.h
-index d0de72c..d8266f9 100644
+index d0de72c588..d8266f90bf 100644
 --- a/menu/menu_driver.h
 +++ b/menu/menu_driver.h
 @@ -306,7 +306,9 @@ enum menu_settings_type
@@ -606,7 +631,7 @@ index d0de72c..d8266f9 100644
  };
  
 diff --git a/menu/menu_setting.c b/menu/menu_setting.c
-index 225a8e0..764321c 100644
+index 225a8e08be..764321c96d 100644
 --- a/menu/menu_setting.c
 +++ b/menu/menu_setting.c
 @@ -293,6 +293,7 @@ enum settings_list_type
@@ -706,7 +731,7 @@ index 225a8e0..764321c 100644
  #ifdef HAVE_MICROPHONE
        SETTINGS_LIST_MICROPHONE,
 diff --git a/msg_hash.h b/msg_hash.h
-index 6a004c8..989f7c4 100644
+index 6a004c81a1..989f7c48cc 100644
 --- a/msg_hash.h
 +++ b/msg_hash.h
 @@ -1708,6 +1708,7 @@ enum msg_hash_enums
@@ -739,3 +764,6 @@ index 6a004c8..989f7c4 100644
     MENU_LABEL(AUDIO_SETTINGS),
     MENU_LABEL(AUDIO_RESAMPLER_SETTINGS), /* deprecated */
     MENU_LABEL(AUDIO_OUTPUT_SETTINGS),
+-- 
+2.48.1
+
