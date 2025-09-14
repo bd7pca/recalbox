@@ -100,14 +100,16 @@ void ImageComponent::OnPathChanged()
 {
 }
 
-void ImageComponent::setImage(const Path& path, bool tile)
+void ImageComponent::setImage(const Path& path, bool tile, bool noloaddelai)
 {
   if (mPath != path || (mTexture.Valid() && (mTiled != tile)))
   {
     mPath = path;
     mTiled = tile;
     mNewPathRequired = true;
+    if (noloaddelai) StartLoading();
     mResizeRequired = true;
+    if (noloaddelai) resize();
   }
 }
 
@@ -179,7 +181,6 @@ void ImageComponent::Render(const Transform4x4f& parentTrans)
   if (mNewPathRequired)
   {
     StartLoading();
-    mNewPathRequired = false;
   }
   // Lazy resising
   if (mResizeRequired && mTexture.IsReady())
@@ -325,4 +326,5 @@ void ImageComponent::StartLoading()
     mTexture = TextureManager::Instance().Create(mPath, (int)mTargetSize.x(), (int)mTargetSize.y() , textureProperties);
     if (hasFlag(mProps, ImgProps::ImmediateLoad)) TextureManager::Instance().RequestTextureLoading(mTexture, false);
   }
+  mNewPathRequired = false;
 }

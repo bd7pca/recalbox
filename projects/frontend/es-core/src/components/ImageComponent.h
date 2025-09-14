@@ -24,7 +24,7 @@ class ImageComponent : public ThemableComponent
     ~ImageComponent() override = default;
 
     //Loads the image at the given filepath. Will tile if tile is true (retrieves texture as tiling, creates vertices accordingly).
-    void setImage(const Path& path, bool tile);
+    void setImage(const Path& path, bool tile, bool noloaddelai = false);
 
     [[nodiscard]] Path getImage() const { return mPath; };
 
