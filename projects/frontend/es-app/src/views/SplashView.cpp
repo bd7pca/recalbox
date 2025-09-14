@@ -16,18 +16,18 @@ SplashView::SplashView(WindowManager& window)
   , mSystemCount(0)
   , mSystemLoaded(0)
 {
-  mIsRecalboxRGBHat = (Board::Instance().CrtBoard().GetCrtAdapter() == CrtAdapterType::RGBDual
-      || Board::Instance().CrtBoard().GetCrtAdapter() == CrtAdapterType::RGBDual2
-      || Board::Instance().CrtBoard().GetCrtAdapter() == CrtAdapterType::RGBJamma);
+  mIsRecalboxRGBHat = Board::Instance().CrtBoard().IsCrtAdapterAttached();
 
-  bool mIsRGBJamma = Board::Instance().CrtBoard().GetCrtAdapter() == CrtAdapterType::RGBJamma;
-  bool mIsRGBDual2 = Board::Instance().CrtBoard().GetCrtAdapter() == CrtAdapterType::RGBDual2;
+  bool isRGBJamma = Board::Instance().CrtBoard().GetCrtAdapter() == CrtAdapterType::RGBJamma;
+  bool isRGBDual2 = Board::Instance().CrtBoard().GetCrtAdapter() == CrtAdapterType::RGBDual2;
   mPosition.Set(0,0,0);
   mSize.Set(Renderer::Instance().DisplayWidthAsFloat(), Renderer::Instance().DisplayHeightAsFloat());
 
-  mLogo.setResize(Renderer::Instance().DisplayWidthAsFloat() * (mIsRecalboxRGBHat ? 0.5f : 0.3f), 0.0f);
-  mLogo.setImage(Path(mIsRecalboxRGBHat ? (mIsRGBJamma ? ":/crt/logojamma.svg" : (mIsRGBDual2 ? ":/crt/logorgbdual2.png" : ":/crt/logorgbdual1.png") ) : ":/splash.svg"), false);
-  mLogo.setPosition((Renderer::Instance().DisplayWidthAsFloat() - mLogo.getTargetSize().x()) / 2, Renderer::Instance().DisplayHeightAsFloat() / (mIsRGBJamma ? 2.7f : 12.f));
+  //mLogo.setOrigin(0.5f, 0.5f);
+  mLogo.setResize(0.f, Renderer::Instance().DisplayHeightAsFloat() * (mIsRecalboxRGBHat ? (isRGBJamma ? 0.18f : 0.7f) : 0.5f));
+  mLogo.setImage(Path(mIsRecalboxRGBHat ? (isRGBJamma ? ":/crt/logojamma.svg" : (isRGBDual2 ? ":/crt/logorgbdual2.png" : ":/crt/logorgbdual1.png") ) : ":/splash.svg"), false, true);
+  mLogo.setPosition((Renderer::Instance().DisplayWidthAsFloat() - mLogo.getSize().x()) / 2,
+                     (Renderer::Instance().DisplayHeightAsFloat() - mLogo.getSize().y()) / ( isRGBJamma ? 2.f : 2.5f));
 
   mLoading.setHorizontalAlignment(::HorizontalAlignment::Center);
   mLoading.setSize(Renderer::Instance().DisplayWidthAsFloat(), Renderer::Instance().DisplayHeightAsFloat() / 10.0f);
