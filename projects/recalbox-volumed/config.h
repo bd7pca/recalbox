@@ -7,7 +7,7 @@
 /* Define to 1 if you have the <inttypes.h> header file. */
 #define HAVE_INTTYPES_H 1
 
-/* Define to 1 if you have the `pulse' library (-lpulse). */
+/* Define to 1 if you have the 'pulse' library (-lpulse). */
 #define HAVE_LIBPULSE 1
 
 /* Define to 1 if you have the <math.h> header file. */
@@ -53,7 +53,7 @@
 #define PACKAGE_NAME "volumed"
 
 /* Define to the full name and version of this package. */
-#define PACKAGE_STRING "volumed 0.1"
+#define PACKAGE_STRING "volumed 0.2"
 
 /* Define to the one symbol short name of this package. */
 #define PACKAGE_TARNAME "volumed"
@@ -62,12 +62,12 @@
 #define PACKAGE_URL ""
 
 /* Define to the version of this package. */
-#define PACKAGE_VERSION "0.1"
+#define PACKAGE_VERSION "0.2"
 
-/* Define to 1 if all of the C90 standard headers exist (not just the ones
+/* Define to 1 if all of the C89 standard headers exist (not just the ones
    required in a freestanding environment). This macro is provided for
    backward compatibility; new code need not use it. */
 #define STDC_HEADERS 1
 
 /* Version number of package */
-#define VERSION "0.1"
+#define VERSION "0.2"
