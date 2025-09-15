@@ -85,10 +85,10 @@ def test_given_dosbox_pure_then_set_refresh_rate():
         Emulator(name='dos', videoMode='1920x1080', ratio='auto', emulator='libretro', core='dosbox_pure'),
         crtresolutiontype="auto", crtscreentype="kHz15", crtadaptor="recalboxrgbdual2", crtvideostandard="ntsc", crtsuperrez="0")
     config = LibretroCoreConfigCRTSwitchres().createConfigFor(emulator)
-    assert config["forcefps"] == '"true"'
+    assert config["dosbox_pure_force60fps"] == '"true"'
 
     emulator = configureForCrt(
         Emulator(name='dos', videoMode='1920x1080', ratio='auto', emulator='libretro', core='dosbox_pure'),
         crtresolutiontype="auto", crtscreentype="kHz15", crtadaptor="recalboxrgbdual2", crtvideostandard="pal", crtsuperrez="0")
     config = LibretroCoreConfigCRTSwitchres().createConfigFor(emulator)
-    assert config["forcefps"] == '"50"'
+    assert config["dosbox_pure_force60fps"] == '"50"'
