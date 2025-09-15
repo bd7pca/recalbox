@@ -98,7 +98,7 @@ void HelpComponent::Refresh(const Help& newHelpItems, bool force)
           mIcons[hk] = TextureManager::Instance().Create(path, 0, height, TextureHolder::Properties::ImmediateLoad);
           TextureManager::Instance().RequestTextureLoading(mIcons[hk], true);
         }
-        iconWidth += mIcons[hk].Width();
+        iconWidth += mIcons[hk].IsSVG() ? mIcons[hk].Width() : (mIcons[hk].Width() * height) / mIcons[hk].Height();
       }
       if (!mIcons[i].Valid())
       {
@@ -107,7 +107,7 @@ void HelpComponent::Refresh(const Help& newHelpItems, bool force)
         mIcons[i] = TextureManager::Instance().Create(path, 0, height, TextureHolder::Properties::ImmediateLoad);
         TextureManager::Instance().RequestTextureLoading(mIcons[i], true);
       }
-      iconWidth += mIcons[i].Width();
+      iconWidth += mIcons[i].IsSVG() ? mIcons[i].Width() : (mIcons[i].Width() * height) / mIcons[i].Height();
 
       // Compute width
       mTotalWidth += iconWidth;
@@ -146,14 +146,14 @@ void HelpComponent::Render(const Transform4x4f& parentTrans)
         if (int hk = (int)HelpType::HotkeyCombo; i >= hk && mIcons[hk].Valid())
         {
           Texture texture = mIcons[(int)HelpType::HotkeyCombo];
-          int width = texture.Width();
+          int width = texture.IsSVG() ? texture.Width() : (texture.Width() * height) / texture.Height();
           texture.Render(offset, 0, width, mHeight, true, false, mIconColor);
           offset += width;
         }
         if (mIcons[i].Valid())
         {
           Texture texture = mIcons[i];
-          int width = texture.Width();
+          int width = texture.IsSVG() ? texture.Width() : (texture.Width() * height) / texture.Height();
           texture.Render(offset, 0, width, height, true, false, mIconColor);
           offset += width;
         }
