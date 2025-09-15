@@ -237,7 +237,15 @@ class Texture
       }
     }
 
-    int Identifier()
+    //! Identify SVG source
+    [[nodiscard]] bool IsSVG() const
+    {
+      if (mTexture != nullptr) return mTexture->IsSVG();
+      return false;
+    }
+
+    //! Get raw GL identifier
+    [[nodiscard]] int Identifier() const
     {
       if (mTexture != nullptr) return (int)mTexture->mGLTextureID;
       return 0;
