@@ -138,7 +138,7 @@ as release notes for end user on a Recalbox upgrade.
 - Bump libretro-fceumm
 - Bump libretro-ecwolf
 - Bump libretro-bluemsx
-- Bump libretro-dosbox-pure
+- Bump libretro-dosbox-pure to 1.0-preview2
 - Bump libretro-ppsspp
 - Bump Kodi plugins
 - Bump libretro-vice
