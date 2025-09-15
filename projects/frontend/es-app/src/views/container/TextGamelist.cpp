@@ -60,12 +60,14 @@ TextGamelist::TextGamelist(WindowManager& window, SystemData* system, IGamelistE
 
 bool TextGamelist::SetSelectedGame(FileData* game)
 {
-  if (!setCursor({ .mData=game, .mType=GameType::Normal }))
+  bool ok = setCursor({ .mData=game, .mType=GameType::Normal });
+  if (!ok)
   {
     RebuildFolderStack(game);
-    return setCursor({ .mData=game, .mType=GameType::Normal });
+    ok = setCursor({ .mData=game, .mType=GameType::Normal });
   }
-  return true;
+  mEventReceiver.OnGameSelected(*this, TextListComponent<TypedFileData>::getSelected().mData, TextListComponent<TypedFileData>::getCursorIndex());
+  return ok;
 }
 
 IGamelistContainer& TextGamelist::RebuildFolderStack(FileData* from)
