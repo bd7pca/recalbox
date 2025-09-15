@@ -52,7 +52,7 @@ class ThemeElement
         explicit PropertyBag(int v)                : mInteger(v), mSecondFloat(0.0f), mType(Type::Integer), mContext(ThemeContexts::None) {}
         explicit PropertyBag(float v)              : mFloat(v), mSecondFloat(0.0f), mType(Type::Float), mContext(ThemeContexts::None) {}
         explicit PropertyBag(bool v)               : mBool(v), mSecondFloat(0.0f), mType(Type::Bool), mContext(ThemeContexts::None) {}
-        explicit PropertyBag(const String& s, ThemeContexts context) : mString(s), mInteger(0), mSecondFloat(0.0f), mType(Type::String), mContext(context) {}
+        explicit PropertyBag(const String& s, ThemeContexts context) : mString(s), mInteger(0), mSecondFloat(0.0f), mType(Type::Unresolved), mContext(context) {}
 
         [[nodiscard]] String AsString(ThemeVariablesHolder& variables) const
         {

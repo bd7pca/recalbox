@@ -540,7 +540,6 @@ void ThemeData::RefreshContextualExtraProperties(ThemeExtras::List& extras, cons
     // Refresh properties
     if (elem != nullptr && elem->HasUnresolvedVariables())
       extra.Component().DoApplyThemeElement(*this, view, extra.Name(), ThemePropertyCategory::All);
-
   }
 }
 
