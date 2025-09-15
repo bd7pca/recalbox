@@ -7,21 +7,21 @@
  *          amixer.c,  Copyright (c) 1999-2000 by Jaroslav Kysela
  *          volumed.c, Copyright (c) 2005 by Jochen Eisinger
  *          pavolume.c,  Copyright (c) 2017-2021 Biniam Bekele (Andornaut)
- * 
+ *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation; either version 2 of the License, or 
+ * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
- * 
+ *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU General Public License
  * along with this program; if not, write to the Free Software
  * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111-1307 USA
- * 
+ *
  */
 
 #include <linux/input.h>
@@ -44,6 +44,7 @@
 #include <pulse/pulseaudio.h>
 
 #include "audio.h"
+#include "backlight.h"
 #include "io.h"
 #include "parse.h"
 #include "volumed.h"
@@ -51,10 +52,13 @@
 #define TEST_BIT(array, bit) ((array)[(bit) / (8 * sizeof(unsigned long))] & (1UL << ((bit) % (8 * sizeof(unsigned long)))))
 
 #define MAX_DEVICES 32
+#define MAX_READ_EVENTS 256
 
 int retval = EXIT_SUCCESS;
 
-long gVolume=DEFAULT_VOLUME;
+long gVolume = DEFAULT_VOLUME;
+long gBrightness = DEFAULT_BRIGHTNESS;
+int gHKfd = -1;
 
 static int quit(int new_retval) {
     // Only set `retval` if it hasn't been changed elsewhere (such as by PulseAudio in `pa_mainloop_iterate()`).
@@ -94,6 +98,7 @@ void set_initial_volume(int fd) {
   }
 }
 
+// check if it has required capabilities
 bool has_volume_caps(int fd) {
     unsigned long keybits[(KEY_MAX + 1) / (8 * sizeof(unsigned long))] = {0};
     unsigned long absbits[(ABS_MAX + 1) / (8 * sizeof(unsigned long))] = {0};
@@ -105,6 +110,8 @@ bool has_volume_caps(int fd) {
 
     if (TEST_BIT(keybits, KEY_VOLUMEUP) ||
         TEST_BIT(keybits, KEY_VOLUMEDOWN) ||
+        TEST_BIT(keybits, KEY_BRIGHTNESSUP) ||
+        TEST_BIT(keybits, KEY_BRIGHTNESSDOWN) ||
         TEST_BIT(absbits, ABS_VOLUME)) {
         return true;
     }
@@ -112,11 +119,30 @@ bool has_volume_caps(int fd) {
     return false;
 }
 
-int open_all_input_devices(int fds[MAX_DEVICES]) {
+// compare an opened input_device and a name
+bool device_name_matches(int fd, const char *wanted) {
+  char name[256] = "unknown";
+  if (!wanted)
+    return false;
+
+  if (ioctl(fd, EVIOCGNAME(sizeof(name)), name) < 0)
+    return false ;
+
+  if (strcmp(name, wanted) == 0)
+    return true;
+
+  return false;
+}
+
+// open all interesting input_device
+// it is filtered on device that offers KEY_VOLUMEUP, KEY_VOLUMEDOWN,
+// ABS_VOLUME, KEY_BRIGHTNESSDOWN and KEY_BRIGHTNESSUP
+// Also opens a named input device that comes with the hotkey
+int open_input_devices(int fds[MAX_DEVICES], char * hk_input_device) {
   int nfds = 0;
   DIR *dir = opendir("/dev/input");
 
-  if (!dir) { 
+  if (!dir) {
     perror("opendir");
     return 0;
   }
@@ -128,10 +154,14 @@ int open_all_input_devices(int fds[MAX_DEVICES]) {
       snprintf(path, sizeof(path), "/dev/input/%s", entry->d_name);
       int fd = open(path, O_RDONLY | O_NONBLOCK);
       if (fd >= 0) {
-        if (has_volume_caps(fd)) {
+        if (has_volume_caps(fd) || device_name_matches(fd, hk_input_device)) {
           fds[nfds++] = fd;
           set_initial_volume(fd);
-          syslog(LOG_INFO, "listening on %s\n", path);
+          if (device_name_matches(fd, hk_input_device)) {
+            syslog(LOG_INFO, "listening on %s (hk)", path);
+            gHKfd = nfds-1;
+          }else
+            syslog(LOG_INFO, "listening on %s\n", path);
         }else {
           close(fd);
         }
@@ -139,44 +169,47 @@ int open_all_input_devices(int fds[MAX_DEVICES]) {
     }
   }
   closedir(dir);
-   
+
   return nfds;
 }
 
-int main (int argc, char **argv)
+int main(int argc, char *argv[argc])
 {
-  int fds[MAX_DEVICES], rd, i, ret;
+  int fds[MAX_DEVICES], rd, ret;
   int nfds = 0;
-  struct input_event ev;
+  struct input_event ev[MAX_READ_EVENTS];
   char *default_sink_name[256];
+  bool hk_pressed = false;
+
+  openlog("volumed", 0, LOG_DAEMON);
 
   if (!parse_options(argc, argv))
     return 1;
 
-//  if ((fd = open(arguments.input_name, O_RDONLY)) < 0) {
-//    perror("volumed");
-//    return 1;
-//  }
+  syslog(LOG_INFO, "hotkey device name: %s", arguments.hotkey_inputdevice_name);
+  syslog(LOG_INFO, "hotkey code: %d", arguments.hotkey_code);
 
-  read_recalbox_volume();
+  read_recalbox_values();
 
   // daemon control
   if (!arguments.debug) {
     if (fork())
       return 0;
-  
+
     close(0);
     close(1);
     close(2);
   }
 
   // open all input devices
-  if (!(nfds = open_all_input_devices(fds)))
+  if (!(nfds = open_input_devices(fds, arguments.hotkey_inputdevice_name)))
       return 1;
 
-  signal(SIGALRM, write_recalbox_conf_callback);
+  // initialize backlight
+  backlight_init();
+  backlight_set_level(gBrightness);
 
-  openlog("volumed", 0, LOG_DAEMON);
+  signal(SIGALRM, write_recalbox_conf_callback);
 
   // initialize pulseaudio
   if (!initialize_audio()) {
@@ -207,24 +240,43 @@ int main (int argc, char **argv)
 
     for (int i = 0; i < nfds; i++) {
       if (FD_ISSET(fds[i], &readfds)) {
-        rd = read(fds[i], &ev, sizeof(struct input_event));
-        if ((ev.type == EV_ABS) && (ev.code == ABS_VOLUME)) {
-            if (ev.value > 100) {
+        rd = read(fds[i], ev, sizeof(struct input_event) * MAX_READ_EVENTS);
+        for (int j = 0; j < rd / sizeof(struct input_event); j++) {
+          if ((ev[j].type == EV_ABS) && (ev[j].code == ABS_VOLUME)) {
+            if (ev[j].value > 100) {
               syslog(LOG_WARNING, "event value over 100 ignored\n");
             }else {
-              gVolume = ev.value;
+              gVolume = ev[j].value;
             }
-        }
-        if ((ev.type == EV_KEY) && (ev.code == KEY_VOLUMEUP) && (ev.value >= 1) && (gVolume <= MAX_VOLUME - VOLUME_STEP))
-          gVolume += VOLUME_STEP;
-        if ((ev.type == EV_KEY) && (ev.code == KEY_VOLUMEDOWN) && (ev.value >= 1) && (gVolume >= MIN_VOLUME + VOLUME_STEP))
-          gVolume -= VOLUME_STEP;
+          }
 
-        // when an interesting key code has triggered
-        // save our volume value
-        if (((ev.type == EV_ABS) && (ev.code == ABS_VOLUME)) ||
-           ((ev.type == EV_KEY) && (ev.code == KEY_VOLUMEUP || ev.code == KEY_VOLUMEDOWN))) {
-          alarm(1);
+          if (ev[j].type == EV_KEY) {
+            if (i == gHKfd && ev[j].code == arguments.hotkey_code && ev[j].value == 1)
+              hk_pressed = true;
+            if (i == gHKfd && ev[j].code == arguments.hotkey_code && ev[j].value == 0)
+              hk_pressed = false;
+            if (!hk_pressed) {
+              if ((ev[j].code == KEY_VOLUMEUP) && (ev[j].value >= 1) && (gVolume <= MAX_VOLUME - VOLUME_STEP))
+                gVolume += VOLUME_STEP;
+              if ((ev[j].code == KEY_VOLUMEDOWN) && (ev[j].value >= 1) && (gVolume >= MIN_VOLUME + VOLUME_STEP))
+                gVolume -= VOLUME_STEP;
+            }else {
+              if ((ev[j].code == KEY_VOLUMEUP) && (ev[j].value >= 1) && (gBrightness <= MAX_BRIGHTNESS - BRIGHTNESS_STEP)) {
+                gBrightness += BRIGHTNESS_STEP;
+                backlight_set_level(gBrightness);
+              }
+              if ((ev[j].code == KEY_VOLUMEDOWN) && (ev[j].value >= 1) && (gBrightness >= MIN_BRIGHTNESS + BRIGHTNESS_STEP)) {
+                gBrightness -= BRIGHTNESS_STEP;
+                backlight_set_level(gBrightness);
+              }
+            }
+          }
+          // when an interesting key code has triggered
+          // save our volume and brightness values
+          if (((ev[j].type == EV_ABS) && (ev[j].code == ABS_VOLUME)) ||
+             ((ev[j].type == EV_KEY) && (ev[j].code == KEY_VOLUMEUP || ev[j].code == KEY_VOLUMEDOWN))) {
+            alarm(1);
+          }
         }
       }
     }
@@ -233,4 +285,5 @@ int main (int argc, char **argv)
   // close all input devices
   for (int i = 0; i < nfds; i++)
     close(fds[i]);
+  return 0;
 }
