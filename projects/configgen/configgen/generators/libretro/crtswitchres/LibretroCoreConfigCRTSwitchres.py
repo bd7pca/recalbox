@@ -119,9 +119,9 @@ class LibretroCoreConfigCRTSwitchres:
                 lines["cap32_scr_crop"] = '"disabled"'
         if system.Core == "dosbox_pure":
             if system.CRTVideoStandard == CRTVideoStandard.AUTO or system.CRTVideoStandard == CRTVideoStandard.NTSC:
-                lines["forcefps"] = '"true"'
+                lines["dosbox_pure_force60fps"] = '"true"'
             else:
-                lines["forcefps"] = '"50"'
+                lines["dosbox_pure_force60fps"] = '"50"'
         #
         if system.Core in VideoStandardToRegionMap:
             if system.CRTVideoStandard in VideoStandardToRegionMap[system.Core]["values"]:
