@@ -1,13 +1,16 @@
-#!/bin/sh
+#!/bin/bash
 #
 # Starts volumed.
 #
-
-WHEEL_INPUT=$(grep -r -l 'PiBoy Volume wheel' /sys/class/input/event*/device/name | sed 's#/sys/class#/dev#;s#/device.*##')
+systemsetting="recalbox_settings"
+[ -f /recalbox/share/system/recalbox.conf ] && RECALBOX_CONF=/recalbox/share/system/recalbox.conf || RECALBOX_CONF=/boot/recalbox-backup.conf
 
 start() {
 	printf "Starting volumed: "
-	start-stop-daemon -S -x /usr/bin/volumed -- "$WHEEL_INPUT"
+  HOTKEY="$($systemsetting -command load -key system.volumed.hotkey -source "$RECALBOX_CONF")"
+  VOLUMED_OPTIONS=()
+  [ -n "$HOTKEY" ] && VOLUMED_OPTIONS+=("--hotkey-code" "$HOTKEY")
+	start-stop-daemon -S -x /usr/bin/volumed -- "${VOLUMED_OPTIONS[@]}"
 	echo "OK"
 }
 stop() {
