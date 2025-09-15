@@ -287,7 +287,7 @@ void TextureManager::WatchCPUMemory()
   //LOG(LogDebug) << "Free memory: " << freeMemory;
 
   if (freeMemory < halfMemory && freeMemory < oneGigabyte)
-    UnloadTheOldest(true);
+    (void)UnloadTheOldest(true);
 }
 
 int TextureManager::ThreadPoolNextFeedIndex(const std::vector<IndexedFeed<Texture>>& list)
