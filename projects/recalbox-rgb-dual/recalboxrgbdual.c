@@ -1194,7 +1194,7 @@ static int dpidac_probe(struct platform_device *pdev) {
       /* OUT audio_enable */
       configureAudioOutput(pdev, RPI_GPIO, 0, GPIOD_OUT_HIGH);
       /* OUT Video Filter Bypass */
-      configureVideoFilterBypass(pdev, PCA_GPIO, 0, GPIOD_OUT_LOW);
+      configureVideoFilterBypass(pdev, PCA_GPIO, 0, GPIOD_OUT_HIGH);
       /* IN Switch 50 HZ */
       configureDipswitch50Hz(pdev, PCA_GPIO, 1, GPIOD_IN);
       /* IN Switch 31kHz */
@@ -1221,7 +1221,7 @@ static int dpidac_probe(struct platform_device *pdev) {
       /* OUT audio_enable */
       configureAudioOutput(pdev, RPI_GPIO, 0, GPIOD_OUT_HIGH);
       /* OUT Video Filter Bypass */
-      configureVideoFilterBypass(pdev, PCA_GPIO, 0, GPIOD_OUT_LOW);
+      configureVideoFilterBypass(pdev, PCA_GPIO, 0, GPIOD_OUT_HIGH);
       /* IN Switch 50 HZ */
       configureDipswitch50Hz(pdev, PCA_GPIO, 1, GPIOD_IN);
       /* IN Switch 31kHz */
