@@ -121,12 +121,6 @@ class Install(InstallBase):
                     "\\1=default",
                     self.RECALBOX_CONF,
                 )
-                # Install /etc/init.d/S06volumed
-                sourceConfig = self.BASE_SOURCE_FOLDER + "assets/S06volumed"
-                if os.system("cp {} /etc/init.d/".format(sourceConfig)) != 0:
-                    logger.hardlog("PiBoy: Error installing S06volumed")
-                    return ""
-                logger.hardlog("PiBoy: S06volumed installed")
 
                 # Install /etc/init.d/S15piboyswitch
                 sourceConfig = self.BASE_SOURCE_FOLDER + "assets/S15piboyswitch"
@@ -171,8 +165,6 @@ class Install(InstallBase):
 
         try:
             os.system("mount -o remount,rw /")
-            os.remove("/etc/init.d/S06volumed")
-            logger.hardlog("PiBoy: /etc/init.d/S06volumed uninstalled")
             os.remove("/etc/init.d/S15piboyswitch")
             logger.hardlog("PiBoy: /etc/init.d/S15piboyswitch uninstalled")
             # Load recalbox.conf
