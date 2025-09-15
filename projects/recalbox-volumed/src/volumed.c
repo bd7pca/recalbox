@@ -26,6 +26,8 @@
 
 #include <linux/input.h>
 
+#include <dirent.h>
+#include <errno.h>
 #include <fcntl.h>
 #include <math.h>
 #include <signal.h>
@@ -37,81 +39,22 @@
 #include <syslog.h>
 #include <time.h>
 #include <unistd.h>
+#include <sys/select.h>
 
 #include <pulse/pulseaudio.h>
 
-#define BITS_PER_LONG (sizeof(long) * 8)
-#define NBITS(x) ((((x)-1)/BITS_PER_LONG)+1)
-#define OFF(x)  ((x)%BITS_PER_LONG)
-#define BIT(x)  (1UL<<OFF(x))
-#define LONG(x) ((x)/BITS_PER_LONG)
-#define test_bit(bit, array)  ((array[LONG(bit)] >> OFF(bit)) & 1)
+#include "audio.h"
+#include "io.h"
+#include "parse.h"
+#include "volumed.h"
 
-#define DEFAULT_VOLUME 50
-#define VOLUME_STEP    5
-#define MAX_VOLUME     100
-#define MIN_VOLUME     0
+#define TEST_BIT(array, bit) ((array)[(bit) / (8 * sizeof(unsigned long))] & (1UL << ((bit) % (8 * sizeof(unsigned long)))))
 
-static pa_mainloop *mainloop = NULL;
-static pa_mainloop_api *mainloop_api = NULL;
-static pa_context *context = NULL;
+#define MAX_DEVICES 32
+
 int retval = EXIT_SUCCESS;
 
 long gVolume=DEFAULT_VOLUME;
-
-static void wait_loop(pa_operation *op) {
-    while (pa_operation_get_state(op) == PA_OPERATION_RUNNING) {
-        if (pa_mainloop_iterate(mainloop, 1, &retval) < 0) {
-            break;
-        };
-    }
-    pa_operation_unref(op);
-}
-
-static pa_volume_t denormalize(int volume) {
-    return (pa_volume_t) round(volume * PA_VOLUME_NORM / 100);
-}
-
-static int constrain_volume(int volume) {
-    if (volume > 100) {
-        return 100;
-    }
-    if (volume < 0) {
-        return 0;
-    }
-    return volume;
-}
-
-static void set_volume(pa_context *c, const pa_sink_info *i, __attribute__((unused)) int eol, void *userdata) {
-    if (i == NULL) {
-        return;
-    }
-    int *volume = (int*)userdata;
-    pa_cvolume *cvolume = &i->volume;
-    const pa_cvolume *new_cvolume = pa_cvolume_set(cvolume, i->volume.channels, denormalize(constrain_volume(*volume)));
-    pa_context_set_sink_volume_by_index(c, i->index, new_cvolume, NULL, NULL);
-}
-
-static int init_context(pa_context *c, int retval) {
-    pa_context_connect(c, NULL, PA_CONTEXT_NOFLAGS, NULL);
-    pa_context_state_t state;
-    while (state = pa_context_get_state(c), true) {
-        if (state == PA_CONTEXT_READY) {
-            return 0;
-        }
-        if (state == PA_CONTEXT_FAILED) {
-            return 1;
-        }
-        pa_mainloop_iterate(mainloop, 1, &retval);
-    }
-}
-
-static void get_server_info(__attribute__((unused)) pa_context *c, const pa_server_info *i, void *userdata) {
-    if (i == NULL) {
-        return;
-    }
-    strncpy(userdata, i->default_sink_name, 255);
-}
 
 static int quit(int new_retval) {
     // Only set `retval` if it hasn't been changed elsewhere (such as by PulseAudio in `pa_mainloop_iterate()`).
@@ -131,124 +74,163 @@ static int quit(int new_retval) {
     return retval;
 }
 
-/**
- * save volume value to recalbox.conf
- */
-void timer_callback(int signum) {
-  char cmdline[255];
-  snprintf(cmdline, sizeof(cmdline), "/usr/bin/recalbox_settings -command save -key audio.volume -value %ld", gVolume);
-  syslog(LOG_INFO, "set volume to %ld in recalbox.conf\n", gVolume);
-  system(cmdline);
-}
-
-/**
- * read volume value from recalbox.conf
- */
-void read_recalbox_volume() {
-  char cmdline[255];
-  FILE *fp;
-  char data[4];
-  snprintf(cmdline, sizeof(cmdline), "/usr/bin/recalbox_settings -command load -key audio.volume -default %d", DEFAULT_VOLUME);
-
-  fp = popen(cmdline, "r");
-  if (fp) {
-    // read first line
-    if (fgets(data, sizeof(data), fp))
-      gVolume = atoi(data);
-  }
-
-  pclose(fp);
-  syslog(LOG_INFO, "initial volume set to %ld", gVolume);
-}
-
-int main (int argc, char **argv)
-{
-  int fd, rd, i;
-  struct input_event ev[64];
+// read an input device FD and if it contains
+// ABS_VOLUME, get its value
+// this will be the initial volume value
+void set_initial_volume(int fd) {
   unsigned long bit[EV_MAX][NBITS(KEY_MAX)];
   int abs[5];
-  char *default_sink_name[256];
 
-  if (argc < 2) {
-    printf("Usage: volumed /dev/input/eventX\n");
-    printf("Where X = input device number\n");
-    return 1;
-  }
-
-  if ((fd = open(argv[argc - 1], O_RDONLY)) < 0) {
-    perror("volumed");
-    return 1;
-  }
-
-  read_recalbox_volume();
   memset(bit, 0, sizeof(bit));
   ioctl(fd, EVIOCGBIT(0, EV_MAX), bit[0]);
-
   // query device for initial value
   if (test_bit(EV_ABS, bit[0])) {
     ioctl(fd, EVIOCGBIT(EV_ABS, KEY_MAX), bit[EV_ABS]);
     if (test_bit(ABS_VOLUME, bit[EV_ABS])) {
       ioctl(fd, EVIOCGABS(ABS_VOLUME), abs);
       gVolume = abs[0];
+      syslog(LOG_INFO, "got ABS_VOLUME %ld", gVolume);
     }
   }
-   
-// daemon control
-  if (fork())
+}
+
+bool has_volume_caps(int fd) {
+    unsigned long keybits[(KEY_MAX + 1) / (8 * sizeof(unsigned long))] = {0};
+    unsigned long absbits[(ABS_MAX + 1) / (8 * sizeof(unsigned long))] = {0};
+
+    // keys bitmap
+    if (ioctl(fd, EVIOCGBIT(EV_KEY, sizeof(keybits)), keybits) < 0) return 0;
+    // axes bitmap
+    if (ioctl(fd, EVIOCGBIT(EV_ABS, sizeof(absbits)), absbits) < 0) return 0;
+
+    if (TEST_BIT(keybits, KEY_VOLUMEUP) ||
+        TEST_BIT(keybits, KEY_VOLUMEDOWN) ||
+        TEST_BIT(absbits, ABS_VOLUME)) {
+        return true;
+    }
+
+    return false;
+}
+
+int open_all_input_devices(int fds[MAX_DEVICES]) {
+  int nfds = 0;
+  DIR *dir = opendir("/dev/input");
+
+  if (!dir) { 
+    perror("opendir");
     return 0;
+  }
 
-  close(0);
-  close(1);
-  close(2);
+  struct dirent *entry;
+  while ((entry = readdir(dir)) && nfds < MAX_DEVICES) {
+    if (strncmp(entry->d_name, "event", 5) == 0) {
+      char path[256];
+      snprintf(path, sizeof(path), "/dev/input/%s", entry->d_name);
+      int fd = open(path, O_RDONLY | O_NONBLOCK);
+      if (fd >= 0) {
+        if (has_volume_caps(fd)) {
+          fds[nfds++] = fd;
+          set_initial_volume(fd);
+          syslog(LOG_INFO, "listening on %s\n", path);
+        }else {
+          close(fd);
+        }
+      }
+    }
+  }
+  closedir(dir);
+   
+  return nfds;
+}
 
-  signal(SIGALRM, timer_callback);
+int main (int argc, char **argv)
+{
+  int fds[MAX_DEVICES], rd, i, ret;
+  int nfds = 0;
+  struct input_event ev;
+  char *default_sink_name[256];
+
+  if (!parse_options(argc, argv))
+    return 1;
+
+//  if ((fd = open(arguments.input_name, O_RDONLY)) < 0) {
+//    perror("volumed");
+//    return 1;
+//  }
+
+  read_recalbox_volume();
+
+  // daemon control
+  if (!arguments.debug) {
+    if (fork())
+      return 0;
+  
+    close(0);
+    close(1);
+    close(2);
+  }
+
+  // open all input devices
+  if (!(nfds = open_all_input_devices(fds)))
+      return 1;
+
+  signal(SIGALRM, write_recalbox_conf_callback);
 
   openlog("volumed", 0, LOG_DAEMON);
 
   // initialize pulseaudio
-  mainloop = pa_mainloop_new();
-  if (!mainloop) {
-      syslog(LOG_ERR, "Could not create PulseAudio main loop\n");
-      return quit(EXIT_FAILURE);
-  }
-
-  mainloop_api = pa_mainloop_get_api(mainloop);
-  if (pa_signal_init(mainloop_api) != 0) {
-      syslog(LOG_ERR, "Could not initialize PulseAudio UNIX signal subsystem\n");
-      return quit(EXIT_FAILURE);
-  }
-
-  context = pa_context_new(mainloop_api, argv[0]);
-  if (!context || init_context(context, retval) != 0) {
-      syslog(LOG_ERR, "Could not initialize PulseAudio context\n");
+  if (!initialize_audio()) {
       return quit(EXIT_FAILURE);
   }
 
   syslog(LOG_INFO, "volumed initialized\n");
-  syslog(LOG_INFO, "listening on %s\n", argv[argc - 1]);
   while (1) {
+    fd_set readfds;
+    FD_ZERO(&readfds);
+    int maxfd=0;
+    for (int i =0; i < nfds; i++) {
+      FD_SET(fds[i], &readfds);
+      if (fds[i] > maxfd)
+        maxfd = fds[i];
+    }
+
     wait_loop(pa_context_get_server_info(context, get_server_info, &default_sink_name));
     wait_loop(pa_context_get_sink_info_by_name(context, (char *) default_sink_name, set_volume, &gVolume));
-    alarm(1); // eventually save volume value in 1 second
 
-    rd = read(fd, ev, sizeof(struct input_event) * 64);
-    alarm(0); // disable saving volume value
-
-    if (rd < (int) sizeof(struct input_event)) {
-      syslog(LOG_ERR, "error reading from event device... exiting\n");
+    ret = select(maxfd + 1, &readfds, NULL, NULL, NULL);
+    if (ret < 0) {
+      if (errno == EINTR)
+        continue;
+      perror("select");
+      break;
     }
-    for (i = 0; i < rd / sizeof(struct input_event); i++) {
-      if ((ev[i].type == EV_ABS) && (ev[i].code == ABS_VOLUME)) {
-          if (ev[i].value > 100) {
-            syslog(LOG_WARNING, "event value over 100 ignored\n");
-          }else {
-            gVolume = ev[i].value;
-          }
+
+    for (int i = 0; i < nfds; i++) {
+      if (FD_ISSET(fds[i], &readfds)) {
+        rd = read(fds[i], &ev, sizeof(struct input_event));
+        if ((ev.type == EV_ABS) && (ev.code == ABS_VOLUME)) {
+            if (ev.value > 100) {
+              syslog(LOG_WARNING, "event value over 100 ignored\n");
+            }else {
+              gVolume = ev.value;
+            }
+        }
+        if ((ev.type == EV_KEY) && (ev.code == KEY_VOLUMEUP) && (ev.value >= 1) && (gVolume <= MAX_VOLUME - VOLUME_STEP))
+          gVolume += VOLUME_STEP;
+        if ((ev.type == EV_KEY) && (ev.code == KEY_VOLUMEDOWN) && (ev.value >= 1) && (gVolume >= MIN_VOLUME + VOLUME_STEP))
+          gVolume -= VOLUME_STEP;
+
+        // when an interesting key code has triggered
+        // save our volume value
+        if (((ev.type == EV_ABS) && (ev.code == ABS_VOLUME)) ||
+           ((ev.type == EV_KEY) && (ev.code == KEY_VOLUMEUP || ev.code == KEY_VOLUMEDOWN))) {
+          alarm(1);
+        }
       }
-      if ((ev[i].type == EV_KEY) && (ev[i].code == KEY_VOLUMEUP) && (ev[i].value == 1) && (gVolume <= MAX_VOLUME - VOLUME_STEP))
-        gVolume += VOLUME_STEP;
-      if ((ev[i].type == EV_KEY) && (ev[i].code == KEY_VOLUMEDOWN) && (ev[i].value == 1) && (gVolume >= MIN_VOLUME + VOLUME_STEP))
-        gVolume -= VOLUME_STEP;
     }
   }
+  syslog(LOG_INFO, "volumed exited");
+  // close all input devices
+  for (int i = 0; i < nfds; i++)
+    close(fds[i]);
 }
