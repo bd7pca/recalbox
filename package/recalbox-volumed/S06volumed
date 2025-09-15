@@ -2,12 +2,12 @@
 #
 # Starts volumed.
 #
-
-WHEEL_INPUT=$(grep -r -l 'PiBoy Volume wheel' /sys/class/input/event*/device/name | sed 's#/sys/class#/dev#;s#/device.*##')
+CONF_FILE=/overlay/.configs/volumed
 
 start() {
 	printf "Starting volumed: "
-	start-stop-daemon -S -x /usr/bin/volumed -- "$WHEEL_INPUT"
+  [ -f "$CONF_FILE" ] && . "$CONF_FILE"
+	start-stop-daemon -S -x /usr/bin/volumed -- "$VOLUMED_OPTIONS"
 	echo "OK"
 }
 stop() {
