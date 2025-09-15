@@ -4,6 +4,37 @@ This file will be processed and will be distributed with Recalbox Releases.
 The text, located between the first `## Version XXX` and the second one, will appear
 as release notes for end user on a Recalbox upgrade.
 
+## Version 10.0-patron-3-alpha-1
+__French:__
+- Xbox : génération automatique de l'eeprom si elle n'existe pas + modification via la configuration avancée de l'émulateur
+- PS2 : changement du core (lr-pcsx2 -> lr-ps2)
+- Correction des variables game.* dans les thèmes
+- Correction de la taille des icônes dans la barre d'aide
+- Passage de dosbox pure à la version 1.0-preview-2
+- Correction du framerate de dosbox-pure sur CRT
+- Passage du plugin kodi netflix à la version v1.23.5
+- Correction du message du répertoire bios sur fresh install
+- Correction du répertoire des bios Amiberry
+- Correction du tearing en mode 240p forcé sur CRT multi-fréquence
+- Ajout d'une option pour forcer le 384p sur les écrans trifréquence et CRT 15/24 kHz
+- Correction de l'écran de démarrage pour RGB DUAL sur la sortie HDMI
+- Correction de tous les modèles RG353M
+
+__English:__
+- Xbox: automatic generation of eeprom if non-existent + modification via advanced emulator configuration
+- PS2: core change (lr-pcsx2 -> lr-ps2)
+- Fix game.* variables in themes
+- Fix helpbar icon size
+- Bumped dosbox pure to 1.0-preview-2
+- Fixed dosbox-pure framerate on CRT
+- Bump kodi netflix plugin to v1.23.5 
+- Fix bios directory message on fresh 
+- Fix Amiberry bios directory
+- Fix tearing on forced 240p mode on multi freq CRT
+- Add force 384p option on trifreq and 15/24khz crt screens
+- Fix splash screen for RGB DUAL on hdmi output
+- Fix RG353M all models
+
 ## Version 10
 
 ### Hardware
