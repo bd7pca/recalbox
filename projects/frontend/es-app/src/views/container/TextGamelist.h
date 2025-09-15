@@ -259,6 +259,7 @@ class TextGamelist : public TextListComponent<TypedFileData>
     {
       if (index < 0 || index > Count() - 1) return false;
       TextListComponent<TypedFileData>::setCursorIndex(index);
+      mEventReceiver.OnGameSelected(*this, TextListComponent<TypedFileData>::getSelected().mData, TextListComponent<TypedFileData>::getCursorIndex());
       return true;
     }
 

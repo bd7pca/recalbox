@@ -882,6 +882,8 @@ void DetailedGameListView::BuildList(FileData* target)
 
   if (target != nullptr)
     Gamelist().SetSelectedGame(target);
+  else
+    Gamelist().SetSelectedGameIndex(0);
 }
 
 Regions::List DetailedGameListView::AvailableRegionsInGames()
