@@ -250,6 +250,8 @@ void ISimpleGameListView::OnGameSelected(IGamelistContainer& caller, FileData* g
     NotificationManager::Instance().Notify(*game, Notification::GamelistBrowsing);
     // Update current game information
     DoUpdateGameInformation(false);
+    // Update theme context
+    ThemeManager::ChangeThemeContext(getName(), mThemeExtras.Extras(), &mSystem, game);
   }
 }
 
