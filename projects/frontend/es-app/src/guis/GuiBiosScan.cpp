@@ -108,6 +108,7 @@ GuiBiosScan::GuiBiosScan(WindowManager& window, SystemManager& systemManager)
   mList->setHorizontalMargin(Renderer::Instance().DisplayWidthAsFloat() * 0.95f * 0.01f);
   mList->setSelectorHeight((float)menuTheme.SmallText().font->Height() * 1.5f);
   mList->setCursorChangedCallback([this](const CursorState& state) { (void)state; UpdateBiosDetail(); });
+  mList->setUseL1R1(true);
   mGrid.setEntry(mList, Vector2i(1,2), true, false, Vector2i(1, 11));
 
   // Details components
