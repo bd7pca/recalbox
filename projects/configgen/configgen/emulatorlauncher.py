@@ -59,11 +59,6 @@ def getGenerator(emulator):
     elif emulator == "libretro":
         module = __import__("configgen.generators.libretro.libretroGenerator", fromlist=["LibretroGenerator"])
         generatorClass = getattr(module, "LibretroGenerator")
-    elif emulator == "linapple":
-        if lineAppleGeneratorOverride is not None:
-            return lineAppleGeneratorOverride
-        module = __import__("configgen.generators.linapple.linappleGenerator", fromlist=["LinappleGenerator"])
-        generatorClass = getattr(module, "LinappleGenerator")
     elif emulator == "moonlight":
         module = __import__("configgen.generators.moonlight.moonlightGenerator", fromlist=["MoonlightGenerator"])
         generatorClass = getattr(module, "MoonlightGenerator")
@@ -135,12 +130,7 @@ def getGenerator(emulator):
         raise ValueError
         pass
 
-    if emulator == "linapple":
-        import os
-        return generatorClass(os.path.join(recalboxFiles.HOME_INIT, '.linapple'),
-                              os.path.join(recalboxFiles.HOME, '.linapple'))
-    else:
-        return generatorClass()
+    return generatorClass()
 
 
 # List emulators with their cores rest mupen64, scummvm
@@ -285,7 +275,6 @@ def config_upgrade(version):
      "gsplus",
      "kodi",
      "libretro",
-     "linapple",
      "moonlight",
      "mupen64plus",
      "oricutron",

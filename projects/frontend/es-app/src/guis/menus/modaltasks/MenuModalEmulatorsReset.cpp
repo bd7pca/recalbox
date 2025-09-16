@@ -17,7 +17,6 @@ bool MenuModalEmulatorsReset::TaskExecute(const bool& parameter)
      ".advance",      // AdvanceMame
      ".dosbox",       // Standalone dosbox
      ".simcoupe",     // SAM Coupé
-     ".linapple",     // Old Apple II emulator
    });
 
   Path share("/recalbox/share/system");
