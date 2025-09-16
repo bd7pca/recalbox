@@ -55,7 +55,7 @@ class FakeArguments:
     [
         "libretro", "advancemame", "amiberry",    "corsixth",     "daphne",
         "dolphin",  "dosbox",      "duckstation", "fba2x",        "gsplus",
-        "julius",   "kodi",        "linapple",    "moonlight",    "mupen64plus",
+        "julius",   "kodi",        "moonlight",    "mupen64plus",
         "openbor",  "openlara",    "oricutron",   "pcsx_rearmed", "pisnes",
         "ppsspp",   "reicast",     "scummvm",     "sdlpop",       "simcoupe",
         "solarus",  "supermodel",  "vice"
