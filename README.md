@@ -44,13 +44,13 @@ Make sure your user belongs to the docker group -> `sudo usermod -a -G docker $U
 Clone the repository:
 
 ```bash
-ARCH="rpi4" && git clone https://gitlab.com/recalbox/recalbox.git recalbox-${ARCH}
+ARCH="rpi4_64" && git clone --recurse-submodules https://gitlab.com/recalbox/recalbox.git recalbox-${ARCH}
 ```
 
 **Build** recalbox:
 
 ```bash
-export ARCH="rpi4"
+export ARCH="rpi4_64"
 cd recalbox-${ARCH}
 ./scripts/linux/recaldocker.sh
 ```
@@ -75,12 +75,12 @@ In the recalbox directory, you will find some directories created by the build:
 
 Using the command line arguments, you can pass a custom command to run:
 ```bash
-ARCH=rpi4 && ./scripts/linux/recaldocker.sh make menuconfig
+ARCH=rpi4_64 && ./scripts/linux/recaldocker.sh make menuconfig
 ```
 
 This way you can run menuconfig to configure the system. If you never built the system, use the following command to create the default configuration for your board:
 ```bash
-ARCH=rpi4 && ./scripts/linux/recaldocker.sh make "recalbox-${ARCH}_defconfig" && make menuconfig
+ARCH=rpi4_64 && ./scripts/linux/recaldocker.sh make "recalbox-${ARCH}_defconfig" && make menuconfig
 ```
 
 Your command will override the default build command from the docker image, so you may have to copy past some variable from it.
