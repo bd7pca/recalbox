@@ -12,13 +12,13 @@ as release notes for end user on a Recalbox upgrade.
 - Add RPi500 support
 - Add Argon 40 ArgonOne v3 for RPi5 support
 - Add RGB DUAL 2 Support
-- Add DreacCase support
+- Add DreamCase support
 
 ### News
 - New menus design, better, faster, stronger !
 - Add extension check when launching games to prevent running emulators on incompatible file extensions
 - Add option to enable/disable adding/removing favorites with Y button in various places (enabled by default) 
-- Add meaningfull headers when using sorts other than alphabetical order
+- Add meaningful headers when using sorts other than alphabetical order
 - Reintroduced Favorites on top of gamelist as an option
 - Add new menu to hide systems individually
 - Add user script menu to run scripts from the interface
@@ -55,6 +55,7 @@ as release notes for end user on a Recalbox upgrade.
 - Add Model 3 (supermodel) in Pi5
 - Add Geargrafx core
 - Add Kodi PLEX plugin
+- Remove Linapple
 
 ### Improvements
 - New original system logos in the Frontend !
@@ -104,7 +105,7 @@ as release notes for end user on a Recalbox upgrade.
   - Possibility to choose language inside .scummvm file
 - Smoother system and gamelist browsing (new texture manager w/ background loading)
 - Gamelist & Arcade gamelist unification
-- Show artist name in playlist popup for patron mixstapes
+- Show artist name in playlist popup for patron mixtapes
 
 ### Fixes
 - Fix hidden and/or empty being shown after some user operations
