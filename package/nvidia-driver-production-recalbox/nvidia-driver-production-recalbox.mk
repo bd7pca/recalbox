@@ -72,10 +72,10 @@ NVIDIA_DRIVER_PRODUCTION_RECALBOX_LIBS_MISC = \
 	libnvidia-api.so.1 \
 	libnvidia-cfg.so.$(NVIDIA_DRIVER_PRODUCTION_RECALBOX_VERSION) \
 	libnvidia-eglcore.so.$(NVIDIA_DRIVER_PRODUCTION_RECALBOX_VERSION) \
-	libnvidia-egl-gbm.so.1.1.1 \
+	libnvidia-egl-gbm.so.1.1.2 \
 	libnvidia-egl-wayland.so.$(NVIDIA_DRIVER_PRODUCTION_RECALBOX_VERSION_WAYLAND) \
-	libnvidia-egl-xcb.so.1 \
-	libnvidia-egl-xlib.so.1 \
+	libnvidia-egl-xcb.so.1.0.0 \
+	libnvidia-egl-xlib.so.1.0.0 \
 	libnvidia-glcore.so.$(NVIDIA_DRIVER_PRODUCTION_RECALBOX_VERSION) \
 	libnvidia-glsi.so.$(NVIDIA_DRIVER_PRODUCTION_RECALBOX_VERSION) \
 	libnvidia-glvkspirv.so.$(NVIDIA_DRIVER_PRODUCTION_RECALBOX_VERSION) \
