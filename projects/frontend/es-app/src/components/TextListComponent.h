@@ -90,6 +90,8 @@ public:
       entry.data.textWidth = -1;
   }
 
+  void setUseL1R1(bool value) { mUseL1R1 = value; }
+
   void setAutoAlternate(bool state) { mAutoAlternate = state; }
   void setShiftSelectedTextColor(bool invert) { mShiftSelectedTextColor = invert; }
   void setSelectorHeight(float selectorScale) { mSelectorHeight = (selectorScale != 0) ? selectorScale : EntryHeight(); }
@@ -200,6 +202,7 @@ public:
   bool mUppercase;
   bool mShiftSelectedTextColor;
   bool mAutoAlternate;
+  bool mUseL1R1;
 };
 
 template<typename T>
@@ -237,6 +240,7 @@ TextListComponent<T>::TextListComponent(WindowManager& window)
   , mUppercase(false)
   , mShiftSelectedTextColor(false)
   , mAutoAlternate(false)
+  , mUseL1R1(false)
 {
 }
 
@@ -415,18 +419,21 @@ bool TextListComponent<T>::ProcessInput(const InputCompactEvent& event)
       mShowBar = true;
       return true;
     }
-    /*if (event.R1Pressed())
+    if (mUseL1R1)
     {
-      listInput(10);
-      mShowBar = true;
-      return true;
+      if (event.R1Pressed())
+      {
+        listInput(10);
+        mShowBar = true;
+        return true;
+      }
+      if (event.L1Pressed())
+      {
+        listInput(-10);
+        mShowBar = true;
+        return true;
+      }
     }
-    if (event.L1Pressed())
-    {
-      listInput(-10);
-      mShowBar = true;
-      return true;
-    }*/
     if (event.AnyPrimaryDownReleased() || event.AnyPrimaryUpReleased() || event.R1Released() || event.L1Released())
     {
       mBarTimer = sBarFadeTime + sBarFixedTime;
