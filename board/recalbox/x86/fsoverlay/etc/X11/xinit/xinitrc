@@ -34,7 +34,8 @@ export LC_ALL="${settings_lang}.UTF-8"
 global_resolution=$($systemsetting -command load -key global.videomode)
 declare -a xrandr_videomode
 declare -a global_videomode
-[ -n "$global_resolution" ] && global_videomode=("--mode" "$global_resolution") || global_videomode=("--preferred")
+[ -z "$global_resolution" ] && global_resolution="default"
+[ "$global_resolution" = "default" ] && global_videomode="--preferred" || global_videomode="--mode $global_resolution"
 
 # rotate & resize screens if needed
 while IFS=: read -r -a output; do
