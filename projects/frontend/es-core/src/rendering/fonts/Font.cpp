@@ -61,6 +61,8 @@ NewFont::NewFont(IFontFaceProvider& faceProvider, const Path& fontFile, float he
 
 Glyph* NewFont::Prepare(UnicodeChar unicode, bool embold)
 {
+  if (!Renderer::IsContextThread()) return nullptr;
+
   // Bold?
   UnicodeChar unicodeInternal = unicode;
   if (embold) unicodeInternal |= (1 << 31);
@@ -459,7 +461,7 @@ String NewFont::TextEllipsis(const String& string, const FontEffect& effect, int
   int end = string.Count();
   FontEffect::Final final = effect.Finalize();
   const Glyph* ellipsis = Prepare(0x2026, final.Bold);
-  float ellipsisWidth = (ellipsis->mAdvanceX * final.HorizontalScaling) + ((final.Inclination * ellipsis->mHP) * final.HorizontalScaling);
+  float ellipsisWidth = ellipsis != nullptr ?(ellipsis->mAdvanceX * final.HorizontalScaling) + ((final.Inclination * ellipsis->mHP) * final.HorizontalScaling) : 0;
   for(int position = 0; position < end; )
   {
     String::Unicode unicode = string.ReadUTF8(position);
