@@ -260,7 +260,7 @@ void Renderer::DestroySdlSurface()
 void Renderer::GetResolutionFromConfiguration(int& w, int& h)
 {
   ResolutionAdapter adapter;
-  Resolutions::SimpleResolution output { 0, 0 };
+  Resolutions::SimpleResolution output { .Width=0, .Height=0 };
   String resolution = RecalboxConf::Instance().GetEmulationstationVideoMode().LowerCase().Trim();
   { LOG(LogInfo) << "[Renderer] Get resolution from recalbox.conf: " << w << 'x' << h; }
 
