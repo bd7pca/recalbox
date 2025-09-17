@@ -19,6 +19,7 @@ __French:__
 - Ajout d'une option pour forcer le 384p sur les écrans trifréquence et CRT 15/24 kHz
 - Correction de l'écran de démarrage pour RGB DUAL sur la sortie HDMI
 - Correction de tous les modèles RG353M
+- Correction des overlays sur les jeux tate
 
 __English:__
 - Xbox: automatic generation of eeprom if non-existent + modification via advanced emulator configuration
@@ -34,6 +35,7 @@ __English:__
 - Add force 384p option on trifreq and 15/24khz crt screens
 - Fix splash screen for RGB DUAL on hdmi output
 - Fix RG353M all models
+- Fix overlays on tate games
 
 ## Version 10
 
