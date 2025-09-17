@@ -535,7 +535,7 @@ bool ViewController::CheckExtensions(const EmulatorData& emulator)
       // Check extension in the zip itself
       if (!mGameToLaunch->System().IsArcade())
       {
-        extensions.Remove(".zip").Remove(".7z").Trim();
+        extensions = emulator.CoreInfo().FileExtensions();
         if (!extensions.empty()) extensions.Insert(0, ' ').Append(' ');
         Zip zip(mGameToLaunch->RomPath());
         bool compatible = extensions.empty(); // No extension to check == compatible
@@ -562,7 +562,7 @@ bool ViewController::CheckExtensions(const EmulatorData& emulator)
         return true;
       }
       // Check extension in the zip itself
-      extensions.Remove(".zip").Remove(".7z").Trim();
+      extensions = emulator.CoreInfo().FileExtensions();
       if (!extensions.empty()) extensions.Insert(0, ' ').Append(' ');
       SevenZipInspector zip(mGameToLaunch->RomPath());
       bool compatible = extensions.empty(); // No extension to check == compatible
