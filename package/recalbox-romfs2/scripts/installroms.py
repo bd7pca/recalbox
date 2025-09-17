@@ -150,7 +150,7 @@ class InstallRoms:
             for core in cores:
                 newline = line.replace("$(EMULATOR)", core.emulator)
                 newline = newline.replace("$(CORE)", core.core)
-                newline = newline.replace("$(COREEXTENTIONS)", ' '.join(core.extensions))
+                newline = newline.replace("$(COREEXTENTIONS)", ' '.join(core.extensions).replace('!',''))
                 newline = self.__parseTags(newline, language, holder)
                 newline = self.__parseCommon(newline, holder, language)
                 newline = self.__parseParameterized(newline, holder, core)
@@ -195,7 +195,7 @@ class InstallRoms:
     def __parseCommon(line: str, holder: SystemHolder, language: str) -> str:
         line = line.replace("$(NAME)", holder.Name)
         line = line.replace("$(FULLNAME)", holder.FullName)
-        line = line.replace("$(EXTENSIONS)", holder.Extensions)
+        line = line.replace("$(EXTENSIONS)", holder.Extensions.replace('!',''))
         line = line.replace("$(CORECOUNT)", str(holder.CoreCount))
         line = line.replace("$(DOCLINK)", holder.DocLinks(language))
         return line

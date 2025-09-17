@@ -53,7 +53,7 @@ class EmulatorDescriptor
           , mIgnoreDrivers(ignoreDrivers)
           , mSplitDrivers(splitDrivers)
           , mName(name)
-          , mExtensions(extensions)
+          , mAllExtensions(extensions)
           , mVideoBackend(video_backend)
           , mPriority(priority)
           , mLimit(limit)
@@ -62,7 +62,13 @@ class EmulatorDescriptor
           , mNetplay(netplay)
           , mSoftpatching(softpatching)
           , mCRTAvailable(crtAvailable)
-        {}
+        {
+          mAllExtensions.Remove('!');
+          for(const String& ext : extensions.Split(' ', true))
+            if (ext.Contains('!')) mArchiveExtensions.Append(' ').Append(ext);
+            else mFileExtensions.Append(' ').Append(ext);
+          mArchiveExtensions.Remove('!').Trim(' ');
+        }
 
         /*
          * Accessors
@@ -72,7 +78,9 @@ class EmulatorDescriptor
         [[nodiscard]] const String& IgnoreDrivers() const { return mIgnoreDrivers; } //!< Flat file base name
         [[nodiscard]] const String& SplitDrivers() const { return mSplitDrivers; }   //!< Flat file base name
         [[nodiscard]] const String& Name() const { return mName; }                   //!< Core name (file name)
-        [[nodiscard]] const String& Extensions() const { return mExtensions; }       //!< Supported extensions
+        [[nodiscard]] String Extensions() const { return String(mAllExtensions); }   //!< Supported extensions
+        [[nodiscard]] String FileExtensions() const { return String(mFileExtensions); }   //!< Supported extensions
+        [[nodiscard]] String ArchiveExtensions() const { return String(mArchiveExtensions); }   //!< Supported extensions
         [[nodiscard]] const String& VideoBackend() const { return mVideoBackend; }   //!< Video backend to use for that core
         [[nodiscard]] int Priority() const { return mPriority; }                     //!< Core priority
         [[nodiscard]] int Limit() const { return mLimit; }                           //!< Manufacturer/driver limit
@@ -91,14 +99,16 @@ class EmulatorDescriptor
         String mSplitDrivers;         //!< Flat file base name
         // Core properties
         String mName;                 //!< Core name (file name)
-        String mExtensions;           //!< Supported extensions
+        String mAllExtensions;        //!< Supported extensions
+        String mFileExtensions;       //!< Supported extensions, non-archive only
+        String mArchiveExtensions;    //!< Supported extensions, archive only
         String mVideoBackend;         //!< Video backend to use for that core
         int mPriority;                //!< Core priority
         int mLimit;                   //!< Manufacturer/driver limit
         Compatibility mCompatibility; //!< Compatibility rate
         Speed mSpeed;                 //!< Average speed
         bool mNetplay;                //!< Netplay compatible?
-        bool mSoftpatching;           //!< Softpathing compatible?
+        bool mSoftpatching;           //!< Softpatching compatible?
         bool mCRTAvailable;           //!< Available on CRT?
     };
 
@@ -132,7 +142,7 @@ class EmulatorDescriptor
     /*!
      * @brief Check if the emulator has a core matching the given name
      * @param name Core name
-     * @return True of the emulator has this core, fals eotherwise
+     * @return True of the emulator has this core, false otherwise
      */
     [[nodiscard]] bool HasCore(const String& name) const
     {
