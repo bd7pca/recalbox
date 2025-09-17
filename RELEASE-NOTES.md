@@ -20,6 +20,9 @@ __French:__
 - Correction de l'écran de démarrage pour RGB DUAL sur la sortie HDMI
 - Correction de tous les modèles RG353M
 - Correction des overlays sur les jeux tate
+- Correction des l1/r1 dans la liste des bios
+- Correction de l'identification des extensions d'archives (evite les erreurs .dosz)
+- Correction des caractères manquant
 
 __English:__
 - Xbox: automatic generation of eeprom if non-existent + modification via advanced emulator configuration
@@ -36,6 +39,9 @@ __English:__
 - Fix splash screen for RGB DUAL on hdmi output
 - Fix RG353M all models
 - Fix overlays on tate games
+- Fix l1/r1 in bios list
+- Fix archive extension identification (avoid .dosz false errors)
+- Fix missing font characters
 
 ## Version 10
 
