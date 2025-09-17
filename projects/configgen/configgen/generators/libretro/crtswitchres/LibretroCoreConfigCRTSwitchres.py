@@ -129,6 +129,11 @@ class LibretroCoreConfigCRTSwitchres:
                 lines["dosbox_pure_force60fps"] = '"true"'
             else:
                 lines["dosbox_pure_force60fps"] = '"50"'
+        if system.Core == "scummvm":
+            if system.CRTVideoStandard == CRTVideoStandard.AUTO or system.CRTVideoStandard == CRTVideoStandard.NTSC:
+                lines["scummvm_framerate"] = '"60 Hz"'
+            else:
+                lines["scummvm_framerate"] = '"50 Hz"'
         #
         if system.Core in VideoStandardToRegionMap:
             if system.CRTVideoStandard in VideoStandardToRegionMap[system.Core]["values"]:
