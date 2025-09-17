@@ -92,3 +92,22 @@ def test_given_dosbox_pure_then_set_refresh_rate():
         crtresolutiontype="auto", crtscreentype="kHz15", crtadaptor="recalboxrgbdual2", crtvideostandard="pal", crtsuperrez="0")
     config = LibretroCoreConfigCRTSwitchres().createConfigFor(emulator)
     assert config["dosbox_pure_force60fps"] == '"50"'
+
+def test_given_scummvm_then_set_refresh_rate():
+    emulator = configureForCrt(
+        Emulator(name='scummvm', videoMode='1920x1080', ratio='auto', emulator='libretro', core='scummvm'),
+        crtresolutiontype="auto", crtscreentype="kHz15", crtadaptor="recalboxrgbdual2", crtvideostandard="auto", crtsuperrez="0")
+    config = LibretroCoreConfigCRTSwitchres().createConfigFor(emulator)
+    assert config["scummvm_framerate"] == '"60 Hz"'
+
+    emulator = configureForCrt(
+        Emulator(name='scummvm', videoMode='1920x1080', ratio='auto', emulator='libretro', core='scummvm'),
+        crtresolutiontype="auto", crtscreentype="kHz15", crtadaptor="recalboxrgbdual2", crtvideostandard="ntsc", crtsuperrez="0")
+    config = LibretroCoreConfigCRTSwitchres().createConfigFor(emulator)
+    assert config["scummvm_framerate"] == '"60 Hz"'
+
+    emulator = configureForCrt(
+        Emulator(name='scummvm', videoMode='1920x1080', ratio='auto', emulator='libretro', core='scummvm'),
+        crtresolutiontype="auto", crtscreentype="kHz15", crtadaptor="recalboxrgbdual2", crtvideostandard="pal", crtsuperrez="0")
+    config = LibretroCoreConfigCRTSwitchres().createConfigFor(emulator)
+    assert config["scummvm_framerate"] == '"50 Hz"'
