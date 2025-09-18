@@ -51,9 +51,9 @@ class PcComputers: public IBoardInterface
     bool HasBattery() final;
 
     /*!
-     * @brief Has CPU governance? (and is it worth the use)
+     * @brief Has Performance governance? (and is it worth the use)
      */
-    bool HasCPUGovernance() final { return true; }
+    bool HasPerformanceGovernance() final { return true; }
 
     /*!
      * @brief Has physical volume buttons?
@@ -87,10 +87,10 @@ class PcComputers: public IBoardInterface
     void SetBrightness(int brighness) final { (void)brighness; }
 
     /*!
-     * @brief Set new CPU governance
+     * @brief Set new Performance governance
      * @param governance cpu governance
      */
-    void SetCPUGovernance(CPUGovernance governance) final;
+    void SetPerformanceGovernance(PerformanceGovernance governance) final;
 
     /*!
      * @brief Process special input if any
@@ -126,9 +126,14 @@ class PcComputers: public IBoardInterface
     void HeadphoneUnplugged() final {};
 
     /*!
-     * @brief Set the CPU governor for EmulationStation
+     * @brief Set the Performance governor for EmulationStation
      */
-    void SetFrontendCPUGovernor() final;
+    void SetFrontendPerformanceGovernor() final;
+
+    /*!
+     * @bried action to execute after resuming to correct glitches
+     */
+    void PostResumeActions() final {};
 
     /*!
     * @brief Has vulkan support
