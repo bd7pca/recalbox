@@ -7,25 +7,25 @@
 #include <utils/Log.h>
 #include "PcComputers.h"
 
-void PcComputers::SetCPUGovernance(IBoardInterface::CPUGovernance cpuGovernance)
+void PcComputers::SetPerformanceGovernance(IBoardInterface::PerformanceGovernance cpuGovernance)
 {
   switch (cpuGovernance)
   {
-    case CPUGovernance::PowerSave:
+    case PerformanceGovernance::PowerSave:
     {
-      { LOG(LogInfo) << "[CPU] Set powersaving mode"; }
+      { LOG(LogInfo) << "[Performance] Set powersaving mode"; }
       Files::SaveFile(Path(sCpuGovernancePath), "powersave");
       break;
     }
-    case CPUGovernance::OnDemand:
+    case PerformanceGovernance::OnDemand:
     {
-      { LOG(LogInfo) << "[CPU] Set on-demand mode"; }
+      { LOG(LogInfo) << "[Performance] Set on-demand mode"; }
       Files::SaveFile(Path(sCpuGovernancePath), "ondemand");
       break;
     }
-    case CPUGovernance::FullSpeed:
+    case PerformanceGovernance::FullSpeed:
     {
-      { LOG(LogInfo) << "[CPU] Set performance mode"; }
+      { LOG(LogInfo) << "[Performance] Set performance mode"; }
       Files::SaveFile(Path(sCpuGovernancePath), "performance");
       break;
     }
@@ -54,7 +54,7 @@ bool PcComputers::IsBatteryCharging()
   return Files::LoadFile(sBatteryStatus).Trim('\n') == "Charging";
 }
 
-void PcComputers::SetFrontendCPUGovernor()
+void PcComputers::SetFrontendPerformanceGovernor()
 {
-  SetCPUGovernance(CPUGovernance::PowerSave);
+  SetPerformanceGovernance(PerformanceGovernance::PowerSave);
 }
