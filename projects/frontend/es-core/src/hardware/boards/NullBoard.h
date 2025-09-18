@@ -23,7 +23,7 @@ class NullBoard: public IBoardInterface
 
     bool HasBattery() final { return false; }
 
-    bool HasCPUGovernance() final { return false; }
+    bool HasPerformanceGovernance() final { return false; }
 
     bool HasMappableVolumeButtons() final { return false; }
 
@@ -33,7 +33,7 @@ class NullBoard: public IBoardInterface
 
     bool HasSuspendResume() final { return false; }
 
-    void SetCPUGovernance(CPUGovernance governance) final { (void)governance; }
+    void SetPerformanceGovernance(PerformanceGovernance governance) final { (void)governance; }
 
     void SetLowestBrightness() final {}
 
@@ -53,7 +53,9 @@ class NullBoard: public IBoardInterface
 
     void HeadphoneUnplugged() final {};
 
-    void SetFrontendCPUGovernor() final {};
+    void SetFrontendPerformanceGovernor() final {};
+
+    void PostResumeActions() final {};
 
     bool HasVulkanSupport() final { return false;};
 };
