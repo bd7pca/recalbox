@@ -88,7 +88,7 @@ class GameRunner : public StaticLifeCycleControler<GameRunner>
     void SetWindowManager(WindowManager *window) { mWindowManager = window; }
 
   private:
-    //! CPU Governance file
+    //! Performance Governance file
     static constexpr const char* sGovernanceFile = "/recalbox/share_init/system/configs/.governances.cfg";
 
     //! Window manager reference
@@ -176,7 +176,7 @@ class GameRunner : public StaticLifeCycleControler<GameRunner>
      * @param core Core/Emulateur
      * @return Governance
      */
-    static IBoardInterface::CPUGovernance GetGovernance(const String& core);
+    static IBoardInterface::PerformanceGovernance GetGovernance(const String& core);
 
     /*!
      * @brief Get netplay option regarding the given netplay object

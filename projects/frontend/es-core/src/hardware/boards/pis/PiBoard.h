@@ -43,9 +43,9 @@ public:
   bool HasBattery() final;
 
   /*!
-   * @brief Has CPU governance? (and is it worth the use)
+   * @brief Has Performance governance? (and is it worth the use)
    */
-  bool HasCPUGovernance() final { return false; }
+  bool HasPerformanceGovernance() final { return false; }
 
   /*!
    * @brief Has physical volume buttons?
@@ -79,10 +79,10 @@ public:
   void SetBrightness(int brighness) final { (void) brighness; }
 
   /*!
-   * @brief Set new CPU governance
+   * @brief Set new Performance governance
    * @param governance cpu governance
    */
-  void SetCPUGovernance(CPUGovernance governance) final { (void) governance; }
+  void SetPerformanceGovernance(PerformanceGovernance governance) final { (void) governance; }
 
   /*!
    * @brief Suspend!
@@ -118,9 +118,14 @@ public:
   void HeadphoneUnplugged() final {};
 
   /*!
-   * @brief Set the CPU governor for EmulationStation
+   * @brief Set the Performance governor for EmulationStation
    */
-  void SetFrontendCPUGovernor() final {};
+  void SetFrontendPerformanceGovernor() final {};
+
+  /*!
+   * @bried action to execute after resuming to correct glitches
+   */
+  void PostResumeActions() final {};
 
   /*!
   * @brief Has vulkan support

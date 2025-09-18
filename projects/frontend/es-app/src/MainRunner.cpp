@@ -81,7 +81,7 @@ MainRunner::ExitState MainRunner::Run()
     Networks wifi;
 
     // Set best performance/power CPU governor for battery-powered devices
-    board.SetFrontendCPUGovernor();
+    board.SetFrontendPerformanceGovernor();
 
     // Audio controller
     AudioController audioController;
@@ -552,6 +552,8 @@ void MainRunner::CheckFirstTimeWizard(WindowManager& window)
       case BoardType::PiUnknown:
       case BoardType::AnbernicUnknown:
       case BoardType::OdroidUnknown:
+      case BoardType::SteamDeckLCD:
+      case BoardType::SteamDeckOLED:
       default:
       {
         CheckRecalboxLite(window);
@@ -863,6 +865,8 @@ void MainRunner::UnderVoltage(BoardType board)
     case BoardType::AnbernicUnknown:
     case BoardType::PCx86:
     case BoardType::PCx64:
+    case BoardType::SteamDeckLCD:
+    case BoardType::SteamDeckOLED:
     default: suffix = "."; break;
 
   }
@@ -940,6 +944,7 @@ void MainRunner::Resume(BoardType board)
   if (mApplicationWindow != nullptr && IsApplicationRunning())
     mApplicationWindow->pushGui((new GuiWaitLongExecution<HardwareTriggeredSpecialOperations, bool>(*mApplicationWindow, *this))
                                 ->Execute(HardwareTriggeredSpecialOperations::Resume, _("Waking up!")));
+  Board::Instance().PostResumeActions();
 }
 
 bool MainRunner::Execute(GuiWaitLongExecution<HardwareTriggeredSpecialOperations, bool>& from,
@@ -1151,13 +1156,14 @@ void MainRunner::Sdl2EventReceived(const SDL_Event& event)
 
 bool MainRunner::ProcessSpecialInputs(const InputCompactEvent& event)
 {
-  // Setting this high quality code will avoid the MainRunner to manage
+  // setting this high quality code will avoid the mainrunner to manage
   // power buttons on those specific boards.
-  // TODO: Must be cleaned after 8.1
+  // todo: must be cleaned after 8.1
   const BoardType board = Board::Instance().GetBoardType();
   if (board == BoardType::OdroidAdvanceGo || board == BoardType::OdroidAdvanceGoSuper || board == BoardType::Pi400 ||
       board == BoardType::Pi500 || board == BoardType::RG353P || board == BoardType::RG353V || board == BoardType::RG353M ||
-      board == BoardType::RG503 || board == BoardType::RG351V || board == BoardType::RG351P)
+      board == BoardType::RG503 || board == BoardType::RG351V || board == BoardType::RG351P ||
+      board == BoardType::SteamDeckLCD || board == BoardType::SteamDeckOLED)
     return false;
   const InputEvent& raw = event.RawEvent();
   static DateTime lastPress;
