@@ -17,7 +17,7 @@ class XemuGenerator(Generator):
     SECTION_DISPLAY = "display"
     SECTION_DISPLAY_WINDOW = "display.window"
     SECTION_DISPLAY_UI = "display.ui"
-    SECTION_INPUT_BINDINGS = "input.bindings"
+    SECTION_INPUT = "input"
     SECTION_NET = "net"
 
     savePath = recalboxFiles.SAVES + "/xbox"
@@ -68,9 +68,9 @@ class XemuGenerator(Generator):
 
         # Inputs
         if system.Rumble:
-            xemuSettings.setBool(self.SECTION_INPUT_BINDINGS, "allow_vibration", True)
+            xemuSettings.setBool(self.SECTION_INPUT, "allow_vibration", True)
         else:
-            xemuSettings.setBool(self.SECTION_INPUT_BINDINGS, "allow_vibration", False)
+            xemuSettings.setBool(self.SECTION_INPUT, "allow_vibration", False)
 
         # Network
         # Documentation: https://github.com/xemu-project/xemu/blob/master/config_spec.yml
