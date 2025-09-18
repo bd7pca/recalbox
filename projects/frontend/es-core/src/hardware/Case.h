@@ -42,6 +42,8 @@ class Case
       ArgonOneV3,
       RaspberryPiTouchDisplay,
       RecalboxRGBDualOrRGBHat,
+      SteamDeckLCD,
+      SteamDeckOLED,
       None,
     };
 

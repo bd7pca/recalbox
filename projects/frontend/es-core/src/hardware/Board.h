@@ -132,10 +132,10 @@ class Board: public StaticLifeCycleControler<Board>
     bool IsBatteryCharging() { return mBoard.IsBatteryCharging(); }
 
     /*!
-     * @brief Set CPU governance
-     * @param cpuGovernance CPU governance
+     * @brief Set Performance governance
+     * @param cpuGovernance Performance governance
      */
-    void SetCPUGovernance(IBoardInterface::CPUGovernance cpuGovernance) { mBoard.SetCPUGovernance(cpuGovernance); }
+    void SetPerformanceGovernance(IBoardInterface::PerformanceGovernance cpuGovernance) { mBoard.SetPerformanceGovernance(cpuGovernance); }
 
     /*!
      * @brief Check if this board has extra volume +/- buttons
@@ -222,7 +222,9 @@ class Board: public StaticLifeCycleControler<Board>
     void HeadphonePlugged() { mBoard.HeadphonePlugged(); }
     void HeadphoneUnplugged() { mBoard.HeadphoneUnplugged(); }
 
-    void SetFrontendCPUGovernor() { mBoard.SetFrontendCPUGovernor(); }
+    void SetFrontendPerformanceGovernor() { mBoard.SetFrontendPerformanceGovernor(); }
+
+    void PostResumeActions() { mBoard.PostResumeActions(); }
     /*!
     * @return the rotation capabilities for tate mode
     */
