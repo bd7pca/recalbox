@@ -76,29 +76,29 @@ void OdroidAdvanceGo2Board::SetBrightness(int step)
   Files::SaveFile(Path("/sys/class/backlight/backlight/brightness"), String(value));
 }
 
-void OdroidAdvanceGo2Board::SetCPUGovernance(IBoardInterface::CPUGovernance cpuGovernance)
+void OdroidAdvanceGo2Board::SetPerformanceGovernance(IBoardInterface::PerformanceGovernance cpuGovernance)
 {
   switch (cpuGovernance)
   {
-    case CPUGovernance::PowerSave:
+    case PerformanceGovernance::PowerSave:
     {
-      { LOG(LogInfo) << "[CPU] Set powersaving mode"; }
+      { LOG(LogInfo) << "[Performance] Set powersaving mode"; }
       Files::SaveFile(Path(sCpuGovernancePath), "powersave");
       Files::SaveFile(Path(sGpuGovernancePath), "powersave");
       Files::SaveFile(Path(sDmcGovernancePath), "powersave");
       break;
     }
-    case CPUGovernance::OnDemand:
+    case PerformanceGovernance::OnDemand:
     {
-      { LOG(LogInfo) << "[CPU] Set on-demand mode"; }
+      { LOG(LogInfo) << "[Performance] Set on-demand mode"; }
       Files::SaveFile(Path(sCpuGovernancePath), "ondemand");
       Files::SaveFile(Path(sGpuGovernancePath), "simple_ondemand");
       Files::SaveFile(Path(sDmcGovernancePath), "dmc_ondemand");
       break;
     }
-    case CPUGovernance::FullSpeed:
+    case PerformanceGovernance::FullSpeed:
     {
-      { LOG(LogInfo) << "[CPU] Set performance mode"; }
+      { LOG(LogInfo) << "[Performance] Set performance mode"; }
       Files::SaveFile(Path(sCpuGovernancePath), "performance");
       Files::SaveFile(Path(sGpuGovernancePath), "performance");
       Files::SaveFile(Path(sDmcGovernancePath), "performance");
@@ -134,9 +134,9 @@ void OdroidAdvanceGo2Board::HeadphoneUnplugged()
   { LOG(LogError) << "[OdroidAdvanceGo2Board] Error setting headphone off!"; }
 }
 
-void OdroidAdvanceGo2Board::SetFrontendCPUGovernor()
+void OdroidAdvanceGo2Board::SetFrontendPerformanceGovernor()
 {
-  SetCPUGovernance(CPUGovernance::PowerSave);
+  SetPerformanceGovernance(PerformanceGovernance::PowerSave);
 }
 
 const RotationCapability OdroidAdvanceGo2Board::GetRotationCapabilities() const {
