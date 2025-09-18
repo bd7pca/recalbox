@@ -34,6 +34,8 @@ enum class BoardType
   RG503,
   AnbernicUnknown,     // Anbernic unknown board - Must be in last position of anbernic board
   // PC
+  SteamDeckLCD,
+  SteamDeckOLED,
   PCx86,
   PCx64,
 };

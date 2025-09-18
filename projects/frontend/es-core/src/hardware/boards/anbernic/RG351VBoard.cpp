@@ -38,29 +38,29 @@ void RG351VBoard::SetBrightness(int step)
   Files::SaveFile(Path("/sys/class/backlight/backlight/brightness"), String(value));
 }
 
-void RG351VBoard::SetCPUGovernance(IBoardInterface::CPUGovernance cpuGovernance)
+void RG351VBoard::SetPerformanceGovernance(IBoardInterface::PerformanceGovernance cpuGovernance)
 {
   switch (cpuGovernance)
   {
-    case CPUGovernance::PowerSave:
+    case PerformanceGovernance::PowerSave:
     {
-      { LOG(LogInfo) << "[CPU] Set powersaving mode"; }
+      { LOG(LogInfo) << "[Performance] Set powersaving mode"; }
       Files::SaveFile(Path(sCpuGovernancePath), "powersave");
       Files::SaveFile(Path(sGpuGovernancePath), "powersave");
       Files::SaveFile(Path(sDmcGovernancePath), "powersave");
       break;
     }
-    case CPUGovernance::OnDemand:
+    case PerformanceGovernance::OnDemand:
     {
-      { LOG(LogInfo) << "[CPU] Set on-demand mode"; }
+      { LOG(LogInfo) << "[Performance] Set on-demand mode"; }
       Files::SaveFile(Path(sCpuGovernancePath), "ondemand");
       Files::SaveFile(Path(sGpuGovernancePath), "simple_ondemand");
       Files::SaveFile(Path(sDmcGovernancePath), "dmc_ondemand");
       break;
     }
-    case CPUGovernance::FullSpeed:
+    case PerformanceGovernance::FullSpeed:
     {
-      { LOG(LogInfo) << "[CPU] Set performance mode"; }
+      { LOG(LogInfo) << "[Performance] Set performance mode"; }
       Files::SaveFile(Path(sCpuGovernancePath), "performance");
       Files::SaveFile(Path(sGpuGovernancePath), "performance");
       Files::SaveFile(Path(sDmcGovernancePath), "performance");
@@ -96,9 +96,9 @@ void RG351VBoard::HeadphoneUnplugged()
   { LOG(LogError) << "[RG351VBoard] Error setting headphone off!"; }
 }
 
-void RG351VBoard::SetFrontendCPUGovernor()
+void RG351VBoard::SetFrontendPerformanceGovernor()
 {
-  SetCPUGovernance(CPUGovernance::OnDemand);
+  SetPerformanceGovernance(PerformanceGovernance::OnDemand);
 }
 
 const RotationCapability RG351VBoard::GetRotationCapabilities() const {

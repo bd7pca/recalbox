@@ -92,9 +92,9 @@ class RG351VBoard: public IBoardInterface
     bool HasBattery() final { return true; }
 
     /*!
-     * @brief Has CPU governance? (and is it worth the use)
+     * @brief Has Performance governance? (and is it worth the use)
      */
-    bool HasCPUGovernance() final
+    bool HasPerformanceGovernance() final
     { return true; }
 
     /*!
@@ -133,10 +133,10 @@ class RG351VBoard: public IBoardInterface
     void SetBrightness(int brighness) final;
 
     /*!
-     * @brief Set new CPU governance
-     * @param governance cpu governance
+     * @brief Set new Performance governance
+     * @param governance performance governance
      */
-    void SetCPUGovernance(CPUGovernance governance) final;
+    void SetPerformanceGovernance(PerformanceGovernance governance) final;
 
     /*!
      * @brief Process special input if any
@@ -172,14 +172,19 @@ class RG351VBoard: public IBoardInterface
     void HeadphoneUnplugged() final;
 
     /*!
-     * @brief Set the CPU governor for EmulationStation
+     * @brief Set the Performance governor for EmulationStation
      */
-    void SetFrontendCPUGovernor() final;
+    void SetFrontendPerformanceGovernor() final;
 
     /*!
      * @return the rotation capabilities for tate mode
      */
     const RotationCapability GetRotationCapabilities() const override;
+
+    /*!
+     * @bried action to execute after resuming to correct glitches
+     */
+    void PostResumeActions() final {};
 
     /*!
     * @brief Has vulkan support

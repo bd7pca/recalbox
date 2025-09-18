@@ -13,8 +13,8 @@ class Sdl2Runner;
 class IBoardInterface
 {
   public:
-    //! CPU Speed governance
-    enum class CPUGovernance
+    //! Performance Speed governance
+    enum class PerformanceGovernance
     {
         PowerSave, //! Save has much power as possible
         OnDemand,  //! Adjust frequencies on demand
@@ -63,9 +63,9 @@ class IBoardInterface
     virtual bool HasBattery() = 0;
 
     /*!
-     * @brief Has CPU governance? (and is it worth the use)
+     * @brief Has Performance governance? (and is it worth the use)
      */
-    virtual bool HasCPUGovernance() = 0;
+    virtual bool HasPerformanceGovernance() = 0;
 
     /*!
      * @brief Has physical volume buttons?
@@ -99,10 +99,10 @@ class IBoardInterface
     virtual void SetBrightness(int brighness) = 0;
 
     /*!
-     * @brief Set new CPU governance
+     * @brief Set new Performance governance
      * @param governance cpu governance
      */
-    virtual void SetCPUGovernance(CPUGovernance governance) = 0;
+    virtual void SetPerformanceGovernance(PerformanceGovernance governance) = 0;
 
     /*!
      * @brief Get battery charge in percent
@@ -145,9 +145,14 @@ class IBoardInterface
     virtual void HeadphoneUnplugged() = 0;
 
     /*!
-     * @brief Set EmulationStation CPU governor
+     * @brief Set EmulationStation Performance governor
      */
-    virtual void SetFrontendCPUGovernor() = 0;
+    virtual void SetFrontendPerformanceGovernor() = 0;
+
+    /*!
+     * @bried action to execute after resuming to correct glitches
+     */
+    virtual void PostResumeActions() = 0;
 
     /*!
     * @return if board supports vulkan
