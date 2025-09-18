@@ -26,18 +26,18 @@
 
 bool GameRunner::sGameIsRunning = false;
 
-IBoardInterface::CPUGovernance GameRunner::GetGovernance(const String& core)
+IBoardInterface::PerformanceGovernance GameRunner::GetGovernance(const String& core)
 {
-  static IniFile governanceFile(Path(sGovernanceFile), "GameRunner - CPUGovernance", false, false);
+  static IniFile governanceFile(Path(sGovernanceFile), "GameRunner - PerformanceGovernance", false, false);
 
   String governance = governanceFile.AsString(core);
 
-  if (governance.empty()) return IBoardInterface::CPUGovernance::FullSpeed;
-  if (governance == "powersave") return IBoardInterface::CPUGovernance::PowerSave;
-  if (governance == "ondemand") return IBoardInterface::CPUGovernance::OnDemand;
-  if (governance == "performance") return IBoardInterface::CPUGovernance::FullSpeed;
+  if (governance.empty()) return IBoardInterface::PerformanceGovernance::FullSpeed;
+  if (governance == "powersave") return IBoardInterface::PerformanceGovernance::PowerSave;
+  if (governance == "ondemand") return IBoardInterface::PerformanceGovernance::OnDemand;
+  if (governance == "performance") return IBoardInterface::PerformanceGovernance::FullSpeed;
   { LOG(LogError) << "[Gamelist] Unreconized governance " << governance << " in " << sGovernanceFile; }
-  return IBoardInterface::CPUGovernance::FullSpeed;
+  return IBoardInterface::PerformanceGovernance::FullSpeed;
 }
 
 int GameRunner::Run(const String& cmd_utf8, bool debug)
@@ -207,7 +207,7 @@ bool GameRunner::RunGame(FileData& game, const EmulatorData& emulator, const Gam
 
     { LOG(LogInfo) << "[Run] Command: " << command; }
 
-    Board::Instance().SetCPUGovernance(GetGovernance(core));
+    Board::Instance().SetPerformanceGovernance(GetGovernance(core));
     Board::Instance().StartInGameBackgroundProcesses(sdl2Runner);
     fputs("==============================================\n", stdout);
 
@@ -226,7 +226,7 @@ bool GameRunner::RunGame(FileData& game, const EmulatorData& emulator, const Gam
 
     fputs("==============================================\n", stdout);
     Board::Instance().StopInGameBackgroundProcesses(sdl2Runner);
-    Board::Instance().SetFrontendCPUGovernor();
+    Board::Instance().SetFrontendPerformanceGovernor();
     NotificationManager::Instance().Notify(game, Notification::EndGame);
     padToKeyboard.StopMapping();
 
@@ -301,14 +301,14 @@ GameRunner::DemoRunGame(const FileData& game, const EmulatorData& emulator, int 
     sdl2Runner.Register(SDL_KEYDOWN, &mSdl2Callback);
 
     NotificationManager::Instance().Notify(game, Notification::RunDemo);
-    Board::Instance().SetCPUGovernance(IBoardInterface::CPUGovernance::FullSpeed);
+    Board::Instance().SetPerformanceGovernance(IBoardInterface::PerformanceGovernance::FullSpeed);
     Board::Instance().StartInGameBackgroundProcesses(sdl2Runner);
 
     { LOG(LogInfo) << "[Run] Demo command: " << command; }
     ThreadRunner gameRunner(sdl2Runner, command, debug);
     sdl2Runner.Run();
     exitCode = gameRunner.ExitCode();
-    Board::Instance().SetCPUGovernance(IBoardInterface::CPUGovernance::PowerSave);
+    Board::Instance().SetPerformanceGovernance(IBoardInterface::PerformanceGovernance::PowerSave);
     NotificationManager::Instance().Notify(game, Notification::EndDemo);
     { LOG(LogInfo) << "[Run] Demo exit code :	" << exitCode; }
 

@@ -5,6 +5,7 @@
 #include <sys/utsname.h>
 #include <hardware/boards/NullBoard.h>
 #include <hardware/boards/pc/PcComputers.h>
+#include <hardware/boards/pc/SteamDeck.h>
 #include <hardware/boards/pis/PiBoard.h>
 #include "hardware/crt/CrtAdapterDetector.h"
 #include "hardware/crt/CrtNull.h"
@@ -59,6 +60,12 @@ IBoardInterface* Board::GetBoardInterface(HardwareMessageSender& messageSender)
     {
       { LOG(LogInfo) << "[Hardware] Anbernic RG353x."; }
       return new RG353XBoard(messageSender, model);
+    }
+    case BoardType::SteamDeckLCD:
+    case BoardType::SteamDeckOLED:
+    {
+      { LOG(LogInfo) << "[Hardware] SteamDeck detected."; }
+      return new SteamDeck(messageSender, model);
     }
     case BoardType::PCx86:
     case BoardType::PCx64:
@@ -173,6 +180,9 @@ int Board::TotalMemory()
 
 BoardType Board::GetBoardType()
 {
+  String hardware = "";
+  String revision;
+  String model;
   if (mType != BoardType::UndetectedYet) return mType;
 
   // Try uname (for PC)
@@ -183,12 +193,14 @@ BoardType Board::GetBoardType()
   { LOG(LogDebug) << "[Hardware] Machine identifier: '" << machine << '\''; }
   if (machine == "i386") return mType = BoardType::PCx86;
   if (machine == "i686") return mType = BoardType::PCx86;
-  if (machine == "x86_64") return mType = BoardType::PCx64;
-
+  if (machine == "x86_64")
+  {
+    hardware = Files::LoadFile(Path("/sys/devices/virtual/dmi/id/board_name")).Trim();
+    if      (hardware == "Jupiter") { LOG(LogInfo) << "[Hardware] SteamDeck LCD"; return mType = BoardType::SteamDeckLCD; }
+    else if (hardware == "Galileo") { LOG(LogInfo) << "[Hardware] SteamDeck OLED"; return mType = BoardType::SteamDeckOLED; }
+    else { LOG(LogInfo) << "[Hardware] PC x86_64"; return mType = BoardType::PCx64; }
+  }
   // Then try CPU info
-  String hardware;
-  String revision;
-  String model;
   mType = BoardType::Unknown;
 
   // Pre-identification data
@@ -304,6 +316,8 @@ String Board::GetBoardName()
     case BoardType::OdroidAdvanceGo:      arch = "Odroid GO Advance"; break;
     case BoardType::OdroidAdvanceGoSuper: arch = "Odroid GO Super"; break;
     case BoardType::OdroidUnknown:        arch = "unknown Odroid"; break;
+    case BoardType::SteamDeckLCD:         arch = "Steam Deck"; break;
+    case BoardType::SteamDeckOLED:        arch = "Steam Deck"; break;
     case BoardType::PCx86:                arch = "PC x86"; break;
     case BoardType::PCx64:                arch = "PC x64"; break;
     case BoardType::RG351P:               arch = "RG351P/M"; break;
@@ -332,6 +346,8 @@ bool Board::IsHandheldSystem()
 {
   switch(Board::Instance().GetBoardType())
   {
+    case BoardType::SteamDeckLCD:
+    case BoardType::SteamDeckOLED:
     case BoardType::OdroidAdvanceGo:
     case BoardType::OdroidAdvanceGoSuper:
     case BoardType::OdroidUnknown:

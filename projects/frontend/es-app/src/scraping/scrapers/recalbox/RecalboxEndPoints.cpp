@@ -132,6 +132,8 @@ RecalboxEndPoints::RecalboxEndPoints()
     case BoardType::RG503:                mBoard = "RG503"; break;
     case BoardType::RG351V:               mBoard = "RG351V"; break;
     case BoardType::AnbernicUnknown:      mBoard = "Unknown Anbernic"; break;
+    case BoardType::SteamDeckLCD:         mBoard = "Steam Deck LCD"; break;
+    case BoardType::SteamDeckOLED:        mBoard = "Steam Deck OLED"; break;
   }
 
   String servers = mDns.GetTxtRecord(sRootDomainName);

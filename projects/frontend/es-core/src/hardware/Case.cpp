@@ -49,6 +49,8 @@ bool Case::Install() const
     case CaseModel::PiBoyXRS:
     case CaseModel::Nespi4Case:
     case CaseModel::RecalboxRGBDualOrRGBHat:
+    case CaseModel::SteamDeckLCD:
+    case CaseModel::SteamDeckOLED:
       break;
   }
   return true;
@@ -110,6 +112,8 @@ Case Case::FromShortName(const String& value)
   if (value == "ArgonOneV3") return Create(CaseModel::ArgonOneV3);
   if (value == "RaspberryPiTouchDisplay") return Create(CaseModel::RaspberryPiTouchDisplay);
   if (value == "rgbhat") return Create(CaseModel::RecalboxRGBDualOrRGBHat);
+  if (value == "SteamDeckLCD") return Create(CaseModel::SteamDeckLCD);
+  if (value == "SteamDeckOLED") return Create(CaseModel::SteamDeckOLED);
   return Create(CaseModel::None);
 }
 
@@ -163,6 +167,11 @@ Case Case::Create(CaseModel model)
       return Case(CaseModel::RaspberryPiTouchDisplay, CASE_DETECTION_AUTOMATIC, MENU_SHUTDOWN_ENABLED,CASE_ROTATION_SUPPORTED, "Raspberry Pi Touch Display", "RaspberryPiTouchDisplay", "");
     case CaseModel::RecalboxRGBDualOrRGBHat:
       return Case(CaseModel::RecalboxRGBDualOrRGBHat, CASE_DETECTION_AUTOMATIC, MENU_SHUTDOWN_ENABLED, CASE_ROTATION_SUPPORTED, "Recalbox RGB Dual or RGB Hat", "rgbhat", "");
+    case CaseModel::SteamDeckLCD:
+      return Case(CaseModel::SteamDeckLCD, CASE_DETECTION_AUTOMATIC, MENU_SHUTDOWN_ENABLED, !CASE_ROTATION_SUPPORTED, "Valve Steam Deck (LCD)", "SteamDeckLCD", "");
+    case CaseModel::SteamDeckOLED:
+      return Case(CaseModel::SteamDeckOLED, CASE_DETECTION_AUTOMATIC, MENU_SHUTDOWN_ENABLED, !CASE_ROTATION_SUPPORTED, "Valve Steam Deck (OLED)", "SteamDeckOLED", "");
+
   }
   return Case(CaseModel::None, !CASE_DETECTION_AUTOMATIC, MENU_SHUTDOWN_ENABLED, CASE_ROTATION_SUPPORTED, _("NONE"), "", "");
 }
