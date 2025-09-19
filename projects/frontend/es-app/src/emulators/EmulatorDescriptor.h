@@ -68,6 +68,7 @@ class EmulatorDescriptor
             if (ext.Contains('!')) mArchiveExtensions.Append(' ').Append(ext);
             else mFileExtensions.Append(' ').Append(ext);
           mArchiveExtensions.Remove('!').Trim(' ');
+          mFileExtensions.Trim(' ');
         }
 
         /*
