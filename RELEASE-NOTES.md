@@ -4,7 +4,22 @@ This file will be processed and will be distributed with Recalbox Releases.
 The text, located between the first `## Version XXX` and the second one, will appear
 as release notes for end user on a Recalbox upgrade.
 
-## Version 10.0-patron-3-alpha-1
+## Version **10.0-patron-3-alpha-1.1**
+__French:__
+- Correction des extensions plus détectées
+- Correction des caractères manquants
+- Ajout de la selection de frequences pour libretro-scummvm
+- Correction du chemin des bios dans libretro-ps2
+- Correction des vibrations dans XEmu
+
+__English:__
+- Fix undetected rom extensions
+- Fix missing characters
+- Add frequency selection for libretro-scummvm
+- Fix bios path in libretro-ps2
+- Fix vibration bindings in XEmu
+
+**Version 10.0-patron-3-alpha-1**
 __French:__
 - Xbox : génération automatique de l'eeprom si elle n'existe pas + modification via la configuration avancée de l'émulateur
 - PS2 : changement du core (lr-pcsx2 -> lr-ps2)
