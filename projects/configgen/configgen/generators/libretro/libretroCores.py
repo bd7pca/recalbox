@@ -319,6 +319,7 @@ class LibretroCores:
             coreSettings.setString("reicast_allow_service_buttons", '"enabled"')
 
     def configureFBNeo(self, coreSettings: keyValueSettings):
+        coreSettings.setString("fbneo-analog-speed", '"100%"')
         if self.system.CRTAdapter == CRTAdapter.RECALBOXRGBJAMMA:
             coreSettings.setString("fbneo-diagnostic-input", '"L3"')
 
