@@ -505,6 +505,8 @@ class LibretroCores:
             "dolphin": self.configureDolphin,
             "mame2003_plus": LibretroCores.configureMAME2003plus,
             "mame": LibretroCores.configureMAME,
+            "mame0258": LibretroCores.configureMAME,
+            "mame0278": LibretroCores.configureMAME,
             "mupen64plus_nx" : LibretroCores.configureMUPEN64,
             "opera": LibretroCores.configureOpera,
             "parallel_n64": LibretroCores.configurePARALLELN64,
