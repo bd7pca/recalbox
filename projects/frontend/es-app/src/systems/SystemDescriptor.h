@@ -97,6 +97,7 @@ class SystemDescriptor
     {
       mPath = Path(path);
       mExtensions = extensions;
+      mExtensions.Remove('!');
       mThemeFolder = themefolder;
       mCommand = command;
       mPort = port;
