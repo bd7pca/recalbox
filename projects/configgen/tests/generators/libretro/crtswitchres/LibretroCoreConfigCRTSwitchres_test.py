@@ -92,3 +92,10 @@ def test_given_dosbox_pure_then_set_refresh_rate():
         crtresolutiontype="auto", crtscreentype="kHz15", crtadaptor="recalboxrgbdual2", crtvideostandard="pal", crtsuperrez="0")
     config = LibretroCoreConfigCRTSwitchres().createConfigFor(emulator)
     assert config["dosbox_pure_force60fps"] == '"50"'
+
+def test_given_gearsystem_then_set_overscan():
+    emulator = configureForCrt(
+        Emulator(name='mastersystem', videoMode='1920x1080', ratio='auto', emulator='libretro', core='gearsystem'),
+        crtresolutiontype="auto", crtscreentype="kHz15", crtadaptor="recalboxrgbdual2", crtvideostandard="auto", crtsuperrez="1")
+    config = LibretroCoreConfigCRTSwitchres().createConfigFor(emulator)
+    assert config["gearsystem_overscan"] == '"Full (284 width)"'
