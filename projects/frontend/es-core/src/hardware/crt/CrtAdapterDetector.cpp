@@ -30,7 +30,7 @@ CrtAdapterType CrtAdapterDetector::DetectCrtAdapter(bool& automaticallyDetected)
       product.rfind(sRGBDualProductString) == 0)
   {
   #endif
-    result = CrtAdapterType::RGBDual;
+    result = CrtAdapterType::RGBDual2;
     automaticallyDetected = true;
   #ifndef OPTION_RECALBOX_SIMULATE_RRGBD
   }
