@@ -360,6 +360,7 @@
   <system name="mastersystem">
     <emulatorList>
       <emulator priority="1" name="libretro" core="genesisplusgx" corename="Genesis Plus GX" />
+      <emulator priority="2" name="libretro" core="gearsystem" corename="Gearsystem" />
     </emulatorList>
     <!-- MANDATORY: inputs common to this system -->
     <emulatorOptions filter="libretro">
@@ -379,6 +380,11 @@
       <option name="genesis_plus_gx_gun_input" value="lightgun" />
       <option name="genesis_plus_gx_gun_cursor" value="enabled" guntype="dolphinbar" />
       <option name="genesis_plus_gx_gun_cursor" value="disabled" guntype="guncon2" />
+    </coreOptions>
+    <coreOptions filter="gearsystem">
+      <option name="gearsystem_lightgun_input" value="Light Gun" />
+      <option name="gearsystem_lightgun_crosshair" value="Disabled" guntype="guncon2" />
+      <option name="gearsystem_lightgun_crosshair" value="Enabled" guntype="dolphinbar" />
     </coreOptions>
     <gameList>
       <game name="assaultcity" tested="true" /> <!-- need the "Light Phaser" rom version -->
