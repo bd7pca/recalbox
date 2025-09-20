@@ -38,6 +38,11 @@ VideoStandardToRegionMap = {
         {
             "prop_name": "duckstation_Console.Region",
             "values": {CRTVideoStandard.AUTO: '"auto"', CRTVideoStandard.NTSC: '"NTSC"', CRTVideoStandard.PAL: '"PAL"'}
+        },
+    "gearsystem":
+        {
+            "prop_name": "gearsystem_timing",
+            "values": {CRTVideoStandard.AUTO: '"Auto"', CRTVideoStandard.NTSC: '"NTSC (60 Hz)"', CRTVideoStandard.PAL: '"PAL (50 Hz)"'}
         }
 }
 
@@ -111,6 +116,8 @@ class LibretroCoreConfigCRTSwitchres:
         lines["reicast_internal_resolution"] = '"{}"'.format("640x480")
         lines["reicast_cable_type"] = '"TV (RGB)"'
         lines["dolphin_efb_height"] = '480'
+        # if system.Name == "mastersystem"
+        lines["gearsystem_overscan"] = '"Full (284 width)"'
 
         if system.Core == "cap32":
             if system.CRTResolutionType != CRTResolutionType.Force240 and system.CRTScreenType >= CRTScreenType.kHz31:
