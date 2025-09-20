@@ -22,17 +22,19 @@ CrtAdapterType CrtAdapterDetector::DetectCrtAdapter(bool& automaticallyDetected)
   CrtAdapterType result = CrtAdapterType::None;
   automaticallyDetected = false;
 
+  #ifdef OPTION_RECALBOX_SIMULATE_RRGBD
+  result = CrtAdapterType::RGBDual2;
+  automaticallyDetected = true;
+  return result;
+  #endif
   // RGB Dual hat
-  #ifndef OPTION_RECALBOX_SIMULATE_RRGBD
   String vendor = Files::LoadFile(Path(sHatVendorFile));
   String product = Files::LoadFile(Path(sHatProductFile));
   if (vendor.rfind(sRecalboxVendorString) == 0 &&
       product.rfind(sRGBDualProductString) == 0)
   {
-  #endif
     result = CrtAdapterType::RGBDual;
     automaticallyDetected = true;
-  #ifndef OPTION_RECALBOX_SIMULATE_RRGBD
   }
   else
   {
@@ -48,7 +50,6 @@ CrtAdapterType CrtAdapterDetector::DetectCrtAdapter(bool& automaticallyDetected)
       result = CrtConf::Instance().GetSystemCRT();
     }
   }
-  #endif
 
   return result;
 }
