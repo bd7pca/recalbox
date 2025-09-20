@@ -117,7 +117,7 @@ class MenuDataProvider
     // Get Crt Frostatic ntend rstatic esolution
     static SelectorEntry<String>::List GetEsResolutionEntries();
     //! Crt horizontal frequencies
-    static const SelectorEntry<ICrtInterface::HorizontalFrequency>::List& GetHorizontalOutputFrequency();
+    static SelectorEntry<ICrtInterface::HorizontalFrequency>::List GetHorizontalOutputFrequency();
     //! Get CRT's super resolution list
     static const SelectorEntry<String>::List& GetSuperRezEntries();
     //! Get CRT's scanline list

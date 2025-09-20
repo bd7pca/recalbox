@@ -627,18 +627,33 @@ SelectorEntry<String>::List MenuDataProvider::GetEsResolutionEntries()
   return list;
 }
 
-const SelectorEntry<ICrtInterface::HorizontalFrequency>::List& MenuDataProvider::GetHorizontalOutputFrequency()
+SelectorEntry<ICrtInterface::HorizontalFrequency>::List MenuDataProvider::GetHorizontalOutputFrequency()
 {
-  static SelectorEntry<ICrtInterface::HorizontalFrequency>::List result
+  SelectorEntry<ICrtInterface::HorizontalFrequency>::List frequencies;
+
+  if (Board::Instance().CrtBoard().GetHorizontalFrequency() == ICrtInterface::HorizontalFrequency::Auto)
+  {
+    if (Board::Instance().CrtBoard().MustForce31kHz())
     {
-      { ICrtInterface::HorizontalFrequencyToHumanReadable(ICrtInterface::HorizontalFrequency::Auto), ICrtInterface::HorizontalFrequency::Auto },
-      { ICrtInterface::HorizontalFrequencyToHumanReadable(ICrtInterface::HorizontalFrequency::KHz15), ICrtInterface::HorizontalFrequency::KHz15 },
-      { ICrtInterface::HorizontalFrequencyToHumanReadable(ICrtInterface::HorizontalFrequency::KHz31), ICrtInterface::HorizontalFrequency::KHz31 },
-      { ICrtInterface::HorizontalFrequencyToHumanReadable(ICrtInterface::HorizontalFrequency::KHzMulti1525), ICrtInterface::HorizontalFrequency::KHzMulti1525 },
-      { ICrtInterface::HorizontalFrequencyToHumanReadable(ICrtInterface::HorizontalFrequency::KHzMulti1531), ICrtInterface::HorizontalFrequency::KHzMulti1531 },
-      { ICrtInterface::HorizontalFrequencyToHumanReadable(ICrtInterface::HorizontalFrequency::KHzTriFreq), ICrtInterface::HorizontalFrequency::KHzTriFreq },
-    };
-  return result;
+      frequencies.emplace_back( ICrtInterface::HorizontalFrequencyToHumanReadable(ICrtInterface::HorizontalFrequency::KHz31), ICrtInterface::HorizontalFrequency::Auto );
+      frequencies.emplace_back( ICrtInterface::HorizontalFrequencyToHumanReadable(ICrtInterface::HorizontalFrequency::KHz15), ICrtInterface::HorizontalFrequency::KHz15 );
+    }
+    else
+    {
+      frequencies.emplace_back( ICrtInterface::HorizontalFrequencyToHumanReadable(ICrtInterface::HorizontalFrequency::KHz15), ICrtInterface::HorizontalFrequency::Auto );
+      frequencies.emplace_back( ICrtInterface::HorizontalFrequencyToHumanReadable(ICrtInterface::HorizontalFrequency::KHz31), ICrtInterface::HorizontalFrequency::KHz31 );
+    }
+  }
+  else
+  {
+    frequencies.emplace_back( ICrtInterface::HorizontalFrequencyToHumanReadable(ICrtInterface::HorizontalFrequency::KHz15), ICrtInterface::HorizontalFrequency::KHz15 );
+    frequencies.emplace_back( ICrtInterface::HorizontalFrequencyToHumanReadable(ICrtInterface::HorizontalFrequency::KHz31), ICrtInterface::HorizontalFrequency::KHz31 );
+  }
+
+  frequencies.emplace_back( ICrtInterface::HorizontalFrequencyToHumanReadable(ICrtInterface::HorizontalFrequency::KHzMulti1525), ICrtInterface::HorizontalFrequency::KHzMulti1525 );
+  frequencies.emplace_back( ICrtInterface::HorizontalFrequencyToHumanReadable(ICrtInterface::HorizontalFrequency::KHzMulti1531), ICrtInterface::HorizontalFrequency::KHzMulti1531 );
+  frequencies.emplace_back( ICrtInterface::HorizontalFrequencyToHumanReadable(ICrtInterface::HorizontalFrequency::KHzTriFreq), ICrtInterface::HorizontalFrequency::KHzTriFreq );
+  return frequencies;
 }
 
 const SelectorEntry<String>::List& MenuDataProvider::GetSuperRezEntries()
