@@ -3,6 +3,7 @@
 //
 #pragma once
 
+#include <SDL_video.h>
 #include <utils/String.h>
 #include <vector>
 #include "Resolutions.h"
@@ -126,6 +127,7 @@ private:
      * @param strict When set to true, the algorithm is not allowed to get resolutions higher, whatever happens
      */
     static void GetMaximumResolution(int& w, int& h, bool& strict);
+    bool FilterLowRefreshRateResolution(SDL_DisplayMode* mode);
 };
 
 

@@ -207,7 +207,8 @@ const ResolutionAdapter::ResolutionList& ResolutionAdapter::GetResolutionDetaile
       for (int m = 0; m < modesCount; ++m)
         if (SDL_GetDisplayMode(i, m, &mode) == 0)
         {
-          if (FilterHighResolution(mode.w, mode.h)) continue;
+          if (filterHighResolution && FilterHighResolution(mode.w, mode.h)) continue;
+          if (filterHighResolution && FilterLowRefreshRateResolution(&mode)) continue;
           mResolutionsDetailed.push_back({i, mode.w, mode.h, (int)SDL_BITSPERPIXEL(mode.format), mode.refresh_rate, false, mode.w == defaultMode.w && mode.h == defaultMode.h && mode.format == defaultMode.format && mode.refresh_rate == defaultMode.refresh_rate });
           { LOG(LogDebug) << "[ResolutionAdapter]   Mode #" << m << " : " << mResolutionsDetailed.back().ToString(); }
         }
@@ -215,7 +216,10 @@ const ResolutionAdapter::ResolutionList& ResolutionAdapter::GetResolutionDetaile
   }
 
   if (mResolutionsDetailed.empty() && filterHighResolution)
+  {
+    { LOG(LogDebug) << "[DRM] No resolution available with filtering on. Trying w/o filter."; }
     return GetResolutionDetailedList(false);
+  }
 
   return mResolutionsDetailed;
 }
@@ -381,6 +385,16 @@ void ResolutionAdapter::GetMaximumResolution(int& w, int& h, bool& strict)
     case BoardType::Unknown:
     default: w = h = 0; strict =false; break;
   }
+}
+
+bool ResolutionAdapter::FilterLowRefreshRateResolution(SDL_DisplayMode *mode)
+{
+  if (mode->refresh_rate < 50)
+  {
+    { LOG(LogDebug) << "[DRM]     Skip resolution: " << mode->w << 'x' << mode->h << " at refresh_rate " << mode->refresh_rate; }
+    return true;
+  }
+  return false;
 }
 
 bool ResolutionAdapter::FilterHighResolution(int w, int h)
