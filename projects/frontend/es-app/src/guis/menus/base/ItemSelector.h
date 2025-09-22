@@ -934,6 +934,7 @@ template<typename T> ItemSelectorBase<T>::Selector::Selector(WindowManager& wind
   mItemList->setAutoAlternate(true);
   mItemList->setAlignment(HorizontalAlignment::Left);
   mItemList->setCursorChangedCallback([this](CursorState state) { if (state == CursorState::Stopped) mWindow.UpdateHelpSystem(); });
+  mItemList->setUseL1R1(true);
   mGrid.setEntry(mItemList, Vector2i(0, 1), true);
 
   // Fill selector
