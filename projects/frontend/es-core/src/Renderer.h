@@ -96,6 +96,7 @@ class Renderer : public StaticLifeCycleControler<Renderer>
 
   public:
     static bool IsContextThread() { return sGLContextThread == pthread_self(); }
+    bool HasGLContext() { return mSdlGLContext != nullptr; }
 
     static void ColorToByteArray(GLubyte* array, Colors::ColorARGB color)
     {
