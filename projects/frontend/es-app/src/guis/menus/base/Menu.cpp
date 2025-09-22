@@ -99,6 +99,7 @@ void Menu::ApplyTheme()
   mList->setColorAt(MenuColors::sHeaderColor, mTheme.Section().color);                                                // Header color
   mList->setColorAt(MenuColors::sHeaderSelectedColor, mTheme.Section().selectedColor);                                // Header selected color
   mList->setSelectorHeight(0); // Reset selector height, based on new font height
+  mList->setUseL1R1(true);
 
   //! Clear graphical element cache
   mCache.Clear();
