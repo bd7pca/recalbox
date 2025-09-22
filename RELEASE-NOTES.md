@@ -4,6 +4,98 @@ This file will be processed and will be distributed with Recalbox Releases.
 The text, located between the first `## Version XXX` and the second one, will appear
 as release notes for end user on a Recalbox upgrade.
 
+## Version **10.0-patron-3-alpha-2**
+
+__French:__
+- Ajout du support du core gearsystem (sega 8 bits) sur CRT
+- Activation du softpatching sur geargrafx
+- Support du guncon 2 pour gearsystem
+- Correction de la sauvegarde des scores pour Mame 0.258 et 0.278
+- Correction de la copie initiale du fichier de configuration de l'eeprom xbox
+- Désactivation du rembobinage sur les systèmes nds et ps2
+- Correction de la qualité de l'image sur RRGBD2 en 480p
+- Correction de la qualité de l'image sur crt + RPi4 avec superrez 8x par défaut
+- Ajout des entrées 15kHz et 31kHz à la place de AUTO dans la sélection du type d'écran
+- Ajout du support 50 60hz pour scummvm sur CRT
+- Fix du menu avancé de sélection des résolutions sur PC
+- Suppression de lineapple
+- Correction des L1/R1 dans les menus
+- Correction des caractères manquants quand on sort d'un jeu (#3 !)
+- Correction de tous les flags disabled manquant dans les éléments de thème
+- Correction des options de subset traduites dans d'autres langue que l'anglais
+
+__English:__
+- Added support for the core gearsystem (Sega 8-bit) on CRT
+- Activated softpatching on geargrafx
+- Support for Guncon 2 for gearsystem
+- Fixed score saving for Mame 0.258 and 0.278
+- Fixed initial copying of Xbox EEPROM configuration file
+- Disabled rewinding on NDS and PS2 systems
+- Fixed image quality on RRGBD2 in 480p
+- Fixed image quality on CRT + RPi4 with default 8x superrez
+- Added 15kHz and 31kHz entries instead of AUTO in the screen type selection
+- Added 50/60Hz support for ScummVM on CRT
+- Fix advanced resolution for PC
+- Removed lineapple
+- Fix L1/R1 in menus
+- Fix missing characters when returning from games (#3 !)
+- Fix all missing disabled flags in themes elements
+- Fix localized subset options
+
+**Version 10.0-patron-3-alpha-1.1**
+__French:__
+- Correction des extensions plus détectées
+- Correction des caractères manquants
+- Ajout de la selection de frequences pour libretro-scummvm
+- Correction du chemin des bios dans libretro-ps2
+- Correction des vibrations dans XEmu
+
+__English:__
+- Fix undetected rom extensions
+- Fix missing characters
+- Add frequency selection for libretro-scummvm
+- Fix bios path in libretro-ps2
+- Fix vibration bindings in XEmu
+
+**Version 10.0-patron-3-alpha-1**
+__French:__
+- Xbox : génération automatique de l'eeprom si elle n'existe pas + modification via la configuration avancée de l'émulateur
+- PS2 : changement du core (lr-pcsx2 -> lr-ps2)
+- Correction des variables game.* dans les thèmes
+- Correction de la taille des icônes dans la barre d'aide
+- Passage de dosbox pure à la version 1.0-preview-2
+- Correction du framerate de dosbox-pure sur CRT
+- Passage du plugin kodi netflix à la version v1.23.5
+- Correction du message du répertoire bios sur fresh install
+- Correction du répertoire des bios Amiberry
+- Correction du tearing en mode 240p forcé sur CRT multi-fréquence
+- Ajout d'une option pour forcer le 384p sur les écrans trifréquence et CRT 15/24 kHz
+- Correction de l'écran de démarrage pour RGB DUAL sur la sortie HDMI
+- Correction de tous les modèles RG353M
+- Correction des overlays sur les jeux tate
+- Correction des l1/r1 dans la liste des bios
+- Correction de l'identification des extensions d'archives (evite les erreurs .dosz)
+- Correction des caractères manquant
+
+__English:__
+- Xbox: automatic generation of eeprom if non-existent + modification via advanced emulator configuration
+- PS2: core change (lr-pcsx2 -> lr-ps2)
+- Fix game.* variables in themes
+- Fix helpbar icon size
+- Bumped dosbox pure to 1.0-preview-2
+- Fixed dosbox-pure framerate on CRT
+- Bump kodi netflix plugin to v1.23.5 
+- Fix bios directory message on fresh 
+- Fix Amiberry bios directory
+- Fix tearing on forced 240p mode on multi freq CRT
+- Add force 384p option on trifreq and 15/24khz crt screens
+- Fix splash screen for RGB DUAL on hdmi output
+- Fix RG353M all models
+- Fix overlays on tate games
+- Fix l1/r1 in bios list
+- Fix archive extension identification (avoid .dosz false errors)
+- Fix missing font characters
+
 ## Version 10
 
 ### Hardware
