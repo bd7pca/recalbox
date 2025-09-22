@@ -61,7 +61,7 @@ NewFont::NewFont(IFontFaceProvider& faceProvider, const Path& fontFile, float he
 
 Glyph* NewFont::Prepare(UnicodeChar unicode, bool embold)
 {
-  if (!Renderer::IsContextThread()) return nullptr;
+  if (!Renderer::IsContextThread() || !Renderer::Instance().HasGLContext()) return nullptr;
 
   // Bold?
   UnicodeChar unicodeInternal = unicode;
