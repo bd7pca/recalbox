@@ -7,8 +7,6 @@
 #include <utils/Log.h>
 #include "SteamDeck.h"
 
-#include <X11/Xlib.h>
-#include <X11/extensions/Xrandr.h>
 
 void SteamDeck::SetPerformanceGovernance(IBoardInterface::PerformanceGovernance governance)
 {
