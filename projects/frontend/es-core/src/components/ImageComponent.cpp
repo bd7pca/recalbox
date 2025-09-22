@@ -171,8 +171,7 @@ void ImageComponent::setColor(unsigned int color)
 
 void ImageComponent::Render(const Transform4x4f& parentTrans)
 {
-  if (mThemeDisabled || !mVisible)
-    return;
+  if (mThemeDisabled || !mVisible) return;
 
   Transform4x4f trans = parentTrans * getTransform();
   Renderer::SetMatrix(trans);
