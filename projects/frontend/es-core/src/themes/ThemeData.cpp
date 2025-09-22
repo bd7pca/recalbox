@@ -209,8 +209,10 @@ void ThemeData::parseIncludes(const pugi::xml_node& root, bool mainTheme)
       {
         pugi::xml_attribute pathAttribute = node.attribute("path");
         String str = mVariables.Resolve((bool)pathAttribute ? pathAttribute.as_string() : node.text().get());
+        { LOGT(LogTrace) << "[Theme] Include " << str; }
         resolveSystemVariable(mIncludePathStack.back().Directory(), mSystemThemeFolder, str, mRandomPath);
         str.Trim();
+        { LOGT(LogTrace) << "[Theme]   Resolves to: " << str; }
         //workaround for an issue in parseincludes introduced by variable implementation
         if (!str.Contains("//"))
         {
@@ -247,7 +249,17 @@ bool ThemeData::parseSubset(const pugi::xml_node& node)
   if (node.attribute("subset") == nullptr) return true;
 
   const String subsetAttr = mVariables.Resolve(node.attribute("subset").as_string());
-  const String nameAttr = mVariables.Resolve(node.attribute("name").as_string());
+  String nameAttr;
+  for (pugi::xml_attribute& attribute : node.attributes())
+  {
+    String name = attribute.name();
+    int locale = ExtractLocalizedCode(name);
+    if (name == "name")
+      if (locale == mLangageCodeInteger || locale == mLanguageCountryCodeInteger || locale == mRegionCodeInteger)
+        nameAttr = mVariables.Resolve(attribute.as_string());
+  }
+  if (nameAttr.empty()) nameAttr = mVariables.Resolve(node.attribute("name").as_string());
+
   return (nameAttr == RecalboxConf::Instance().GetThemeOption(mThemeName, subsetAttr));
 }
 
