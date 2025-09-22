@@ -74,8 +74,8 @@ class LibretroConfigCRTSwitchres:
                                          "video_font_size": '"15"',
                                          "video_message_pos_x": '"0.04"',
                                          "video_message_pos_y": '"0.05"',
-                                         "video_gpu_screenshot": '"true"'
-                                         "quick_menu_show_crt_cali": 'true',
+                                         "video_gpu_screenshot": '"true"',
+                                         "quick_menu_show_crt_cali": 'true'
                                          }
 
         print("[CRTSwitchres]: configuration on {} with {} signal with resolution {}".
