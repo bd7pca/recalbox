@@ -25,6 +25,7 @@ class Install(InstallBase):
                 '/boot/recalbox-user-config.txt': '/boot/recalbox-user-config.txt.backup',
                 self.BASE_SOURCE_FOLDER + 'assets/recalbox-user-config.txt': '/boot/recalbox-user-config.txt',
                 self.BASE_SOURCE_FOLDER + 'assets/gpi2.ppm': '/boot/boot.ppm',
+                self.BASE_SOURCE_FOLDER + 'assets/gpi2.rules': '/etc/udev/rules.d/gpi2.rules',
             }
             for source_file, dest_file in files.items():
                 installed_file = shutil.copy(source_file, dest_file)
@@ -52,6 +53,7 @@ class Install(InstallBase):
                 return False
             logger.hardlog("GPi2: recalbox-user-config.txt uninstalled")
             os.remove("/boot/boot.ppm")
+            os.remove("/etc/udev/rules.d/gpi2.rules")
             logger.hardlog("GPi2: /boot/boot.ppm uninstalled")
             sed(' video=HDMI-A-2:d', '', '/boot/cmdline.txt')
             logger.hardlog("GPi2: removed video setting in cmdline.txt")
