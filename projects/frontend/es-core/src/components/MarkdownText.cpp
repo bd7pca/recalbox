@@ -26,6 +26,8 @@ MarkdownText& MarkdownText::SetText(const String& text)
 
 void MarkdownText::Render(const Transform4x4f& parentTrans)
 {
+  if (mThemeDisabled) return;
+
   Transform4x4f trans = parentTrans * getTransform();
   Renderer::SetMatrix(trans);
   

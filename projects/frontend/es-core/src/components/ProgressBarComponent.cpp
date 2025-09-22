@@ -24,6 +24,8 @@ ProgressBarComponent::ProgressBarComponent(WindowManager&window, long long maxva
 
 void ProgressBarComponent::Render(const Transform4x4f& parentTrans)
 {
+  if (mThemeDisabled) return;
+
   Transform4x4f trans = (parentTrans * getTransform()).round();
   Renderer::SetMatrix(trans);
 
