@@ -132,7 +132,7 @@ void TextComponent::setUppercase(bool uppercase)
 
 void TextComponent::Render(const Transform4x4f& parentTrans)
 {
-  if(mThemeDisabled) return;
+  if (mThemeDisabled) return;
   
   Transform4x4f trans = parentTrans * getTransform();
   Renderer::SetMatrix(trans);
