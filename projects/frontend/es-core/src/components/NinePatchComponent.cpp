@@ -127,7 +127,9 @@ void NinePatchComponent::buildVertices()
 
 void NinePatchComponent::Render(const Transform4x4f& parentTrans)
 {
-	Transform4x4f trans = (parentTrans * getTransform()).round();
+  if (mThemeDisabled) return;
+
+  Transform4x4f trans = (parentTrans * getTransform()).round();
 	
 	if (mTexture.Valid())
 	{

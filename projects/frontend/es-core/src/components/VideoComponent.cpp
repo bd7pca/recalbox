@@ -350,7 +350,7 @@ void VideoComponent::Update(int elapsed)
 
 void VideoComponent::Render(const Transform4x4f& parentTrans)
 {
-  if(mThemeDisabled) return;
+  if (mThemeDisabled) return;
 
   double effect = 0.0;
   bool display = ProcessDisplay(effect);

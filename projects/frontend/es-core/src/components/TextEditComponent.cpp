@@ -214,6 +214,8 @@ void TextEditComponent::onCursorChanged()
 
 void TextEditComponent::Render(const Transform4x4f& parentTrans)
 {
+  if (mThemeDisabled) return;
+
 	Transform4x4f trans = getTransform() * parentTrans;
 	renderChildren(trans);
 
