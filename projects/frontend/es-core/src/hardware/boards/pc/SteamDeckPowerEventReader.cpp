@@ -59,8 +59,22 @@ void SteamDeckPowerEventReader::Run()
       continue;
     }
 
+    input_event pressEvent {};
     while(IsRunning())
     {
+      // Poll
+      struct pollfd poller { .fd = mFileHandle, .events = POLLIN, .revents = 0 };
+      if (poll(&poller, 1, 100) != 1 || (poller.revents & POLLIN) == 0)
+      {
+        // If the button is pressed
+        if (mWaitFor == WaitFor::Release)
+        {
+          mSender.Send(BoardType::SteamDeckLCD, MessageTypes::PowerButtonPressed, 20); // steamdeck powerbutton thraws 2 events
+          mWaitFor = WaitFor::Ignore; // Ignore releasing the button
+        }
+        continue;
+      }
+
       // Read event
       struct input_event event {};
       if (read(mFileHandle, &event, sizeof(event)) != sizeof(event))
@@ -77,10 +91,10 @@ void SteamDeckPowerEventReader::Run()
         break;
       }
 
-      // Power button pressed?
+      // Power button pressed? (Steam Deck automatically send a release event right after)
       if ((event.type == 1) && (event.code == sPowerKeyCode) && (event.value == 0))
       {
-        mSender.Send(BoardType::SteamDeckLCD, MessageTypes::PowerButtonPressed, 20); // steamdeck powerbutton thraws 2 events
+        mWaitFor = WaitFor::Release;
       }
     }
   }
