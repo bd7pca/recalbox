@@ -1,5 +1,5 @@
 diff --git a/package/qt6/qt6base/qt6base.mk b/package/qt6/qt6base/qt6base.mk
-index 211808d2af..05225297a4 100644
+index 211808d2af..1b2bcc804b 100644
 --- a/package/qt6/qt6base/qt6base.mk
 +++ b/package/qt6/qt6base/qt6base.mk
 @@ -42,7 +42,7 @@ QT6BASE_INSTALL_STAGING = YES
@@ -92,3 +92,15 @@ index 211808d2af..05225297a4 100644
  # Conditional blocks below are ordered by alphabetic ordering of the
  # BR2_PACKAGE_* option.
  
+@@ -131,9 +186,9 @@ QT6BASE_DEPENDENCIES += freetype
+ 
+ ifeq ($(BR2_PACKAGE_QT6BASE_VULKAN),y)
+ QT6BASE_DEPENDENCIES   += vulkan-headers vulkan-loader
+-QT6BASE_CONFIGURE_OPTS += -DFEATURE_vulkan=ON
++QT6BASE_CONF_OPTS += -DFEATURE_vulkan=ON
+ else
+-QT6BASE_CONFIGURE_OPTS += -DFEATURE_vulkan=OFF
++QT6BASE_CONF_OPTS += -DFEATURE_vulkan=OFF
+ endif
+ 
+ ifeq ($(BR2_PACKAGE_QT6BASE_LINUXFB),y)
