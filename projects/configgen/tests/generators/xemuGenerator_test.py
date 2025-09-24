@@ -9,7 +9,7 @@ from tests.generators.FakeArguments import Arguments
 
 @pytest.fixture
 def emulator():
-    XemuGenerator.configFile = 'tests/tmp/xemu.toml'
+    XemuGenerator.xemuConfigFile = 'tests/tmp/xemu.toml'
     XemuEeprom.eepromFile = 'tests/tmp/xemu_eeprom.bin'
     XemuEeprom.eepromConfigFile = 'tests/tmp/eeprom_config.ini'
     shutil.copyfile('tests/resources/xemu.toml', 'tests/tmp/xemu.toml')
