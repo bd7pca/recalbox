@@ -4,7 +4,23 @@ This file will be processed and will be distributed with Recalbox Releases.
 The text, located between the first `## Version XXX` and the second one, will appear
 as release notes for end user on a Recalbox upgrade.
 
-## Version **10.0-patron-3-alpha-2**
+## Version **10.0-patron-3-alpha-2.1**
+
+__French:__
+- Correction des L1/R1 dans les listes des menus
+- Correction de la configuration de l'eeprom XBox
+- Correction d'une erreur de configuration QT6 (impact possible sur Dolphin PC, à tester)
+- Correction pour le blocage sur écran noir au reboot ou shutdown sur le Steam Deck
+- Correction du contrôle du volume et de la luminosité avec les hotkeys (volumed)
+
+__English:__
+- Fix L1/R1 in menu selection lists
+- Fix xbox eeprom configuration file
+- Fix QT6 configuration mistake (possible impact on Dolphin PC, test it!)
+- Fix blackscreen after reboot or shutdown on SteamDeck
+- Fix volume & luminosity control with hotkeys (volumed)
+
+**Version 10.0-patron-3-alpha-2**
 
 __French:__
 - Ajout du support du core gearsystem (sega 8 bits) sur CRT
