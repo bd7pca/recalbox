@@ -12,6 +12,7 @@ __French:__
 - Correction d'une erreur de configuration QT6 (impact possible sur Dolphin PC, à tester)
 - Correction pour le blocage sur écran noir au reboot ou shutdown sur le Steam Deck
 - Correction du contrôle du volume et de la luminosité avec les hotkeys (volumed)
+- Correction des options de Xemu (Xbox)
 
 __English:__
 - Fix L1/R1 in menu selection lists
@@ -19,6 +20,7 @@ __English:__
 - Fix QT6 configuration mistake (possible impact on Dolphin PC, test it!)
 - Fix blackscreen after reboot or shutdown on SteamDeck
 - Fix volume & luminosity control with hotkeys (volumed)
+- Fix Xemu options (Xbox)
 
 **Version 10.0-patron-3-alpha-2**
 
