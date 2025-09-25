@@ -4,7 +4,15 @@ This file will be processed and will be distributed with Recalbox Releases.
 The text, located between the first `## Version XXX` and the second one, will appear
 as release notes for end user on a Recalbox upgrade.
 
-## Version **10.0-patron-3-alpha-2.1**
+## Version **10.0-patron-3-alpha-2.2**
+
+__French:__
+- Correction de la detection du RGB DUAL 1
+
+__English:__
+- Fix RGB DUAL 1 detection
+
+**Version 10.0-patron-3-alpha-2.1**
 
 __French:__
 - Correction des L1/R1 dans les listes des menus
