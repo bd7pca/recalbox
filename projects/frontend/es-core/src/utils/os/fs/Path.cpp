@@ -13,7 +13,7 @@ const Path Path::Empty;
 void Path::Normalize()
 {
   // Remove "\\?\"
-  if((mPath.find(R"(\\?\)")) <= 0)
+  if ((mPath.find(R"(\\?\)")) <= 0)
     mPath.erase(0, 4);
 
   // Convert '\' to '/' in-place by removing the const qualifier - Yes it's bad
@@ -28,8 +28,9 @@ void Path::Normalize()
         mPath.resize(mPath.size() - 1);
 
   // Remove double separator
-  if (mPath.Contains(sDoubleSeparatorString))
-    mPath = mPath.Replace(sDoubleSeparatorString, sSeparatorString);
+  if (!(mPath.StartsWith(LEGACY_STRING("http://")) || mPath.StartsWith(LEGACY_STRING("https://"))))
+    if (mPath.Contains(sDoubleSeparatorString))
+      mPath = mPath.Replace(sDoubleSeparatorString, sSeparatorString);
 
   // Remove single colon
   if (mPath.Contains(sSingleDotPath))

@@ -8,6 +8,7 @@
 #include <utils/Files.h>
 #include "IImage.h"
 #include "../../../../data/Resources.h"
+#include "utils/network/HttpClient.h"
 
 bool IImage::LoadResource(ByteArray& to)
 {
@@ -24,8 +25,18 @@ bool IImage::LoadResource(ByteArray& to)
         Mutex::AutoLock lock(mLocker);
         to.ExpandTo((int) embeddedEntry.size + 1);
         memcpy(to.BufferReadWrite(), embeddedEntry.data, embeddedEntry.size);
-        to(embeddedEntry.size) = 0;
+        to((int)embeddedEntry.size) = 0;
       }
+      return true;
+    }
+  }
+  else if (path.StartWidth("http://") || path.StartWidth("https://"))
+  {
+    HttpClient http;
+    String result;
+    if (http.Execute(path.ToString(), result))
+    {
+      to.AddItems((unsigned char*)result.data(), result.Count());
       return true;
     }
   }

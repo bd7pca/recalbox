@@ -198,6 +198,7 @@ bool TextureManager::Exists(const Path& path)
     const auto& it = res2hMap.find(path.ToString());
     return (it != res2hMap.end());
   }
+  if (path.StartWidth("http://") || path.StartWidth("https://")) return true;
   return path.Exists();
 }
 
