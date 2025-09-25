@@ -59,6 +59,12 @@ int retval = EXIT_SUCCESS;
 long gVolume = DEFAULT_VOLUME;
 long gBrightness = DEFAULT_BRIGHTNESS;
 int gHKfd = -1;
+volatile sig_atomic_t reload_devices = 0;
+
+void sighup_handler(int signum) {
+    (void)signum;
+    reload_devices = 1;
+}
 
 static int quit(int new_retval) {
     // Only set `retval` if it hasn't been changed elsewhere (such as by PulseAudio in `pa_mainloop_iterate()`).
@@ -138,7 +144,7 @@ bool device_name_matches(int fd, const char *wanted) {
 // it is filtered on device that offers KEY_VOLUMEUP, KEY_VOLUMEDOWN,
 // ABS_VOLUME, KEY_BRIGHTNESSDOWN and KEY_BRIGHTNESSUP
 // Also opens a named input device that comes with the hotkey
-int open_input_devices(int fds[MAX_DEVICES], char * hk_input_device) {
+int open_input_devices(int fds[MAX_DEVICES], const char * hk_input_device) {
   int nfds = 0;
   DIR *dir = opendir("/dev/input");
 
@@ -147,7 +153,7 @@ int open_input_devices(int fds[MAX_DEVICES], char * hk_input_device) {
     return 0;
   }
 
-  struct dirent *entry;
+  const struct dirent *entry;
   while ((entry = readdir(dir)) && nfds < MAX_DEVICES) {
     if (strncmp(entry->d_name, "event", 5) == 0) {
       char path[256];
@@ -158,10 +164,11 @@ int open_input_devices(int fds[MAX_DEVICES], char * hk_input_device) {
           fds[nfds++] = fd;
           set_initial_volume(fd);
           if (device_name_matches(fd, hk_input_device)) {
-            syslog(LOG_INFO, "listening on %s (hk)", path);
+            syslog(LOG_INFO, "listening on %s (fd %d, hk)", path, fd);
             gHKfd = nfds-1;
-          }else
-            syslog(LOG_INFO, "listening on %s\n", path);
+          }else {
+            syslog(LOG_INFO, "listening on %s (fd %d)\n", path, fd);
+          }
         }else {
           close(fd);
         }
@@ -173,13 +180,20 @@ int open_input_devices(int fds[MAX_DEVICES], char * hk_input_device) {
   return nfds;
 }
 
+void close_input_devices(int fds[MAX_DEVICES], int nfds) {
+  for(int i = 0; i < nfds; i++)
+    close(fds[i]);
+}
+
 int main(int argc, char *argv[argc])
 {
-  int fds[MAX_DEVICES], rd, ret;
+  int fds[MAX_DEVICES], rd;
   int nfds = 0;
   struct input_event ev[MAX_READ_EVENTS];
   char *default_sink_name[256];
   bool hk_pressed = false;
+  struct sigaction sa_alarm = {0};
+  struct sigaction sa_sighup = {0};
 
   openlog("volumed", 0, LOG_DAEMON);
 
@@ -202,14 +216,18 @@ int main(int argc, char *argv[argc])
   }
 
   // open all input devices
-  if (!(nfds = open_input_devices(fds, arguments.hotkey_inputdevice_name)))
-      return 1;
+  nfds = open_input_devices(fds, arguments.hotkey_inputdevice_name);
 
   // initialize backlight
   backlight_init();
   backlight_set_level(gBrightness);
 
-  signal(SIGALRM, write_recalbox_conf_callback);
+  /* handle signaling
+   */
+  sa_alarm.sa_handler = write_recalbox_conf_callback;
+  sigaction(SIGALRM, &sa_alarm, NULL);
+  sa_sighup.sa_handler = sighup_handler;
+  sigaction(SIGHUP, &sa_sighup, NULL);
 
   // initialize pulseaudio
   if (!initialize_audio()) {
@@ -218,6 +236,18 @@ int main(int argc, char *argv[argc])
 
   syslog(LOG_INFO, "volumed initialized\n");
   while (1) {
+    /* external signaling when device added or removed
+     */
+    if (reload_devices) {
+      syslog(LOG_INFO, "reload input devices");
+      reload_devices = 0;
+      gHKfd = -1;
+      close_input_devices(fds, nfds);
+      nfds = open_input_devices(fds, arguments.hotkey_inputdevice_name);
+    }
+
+    /* prepare fds for select
+     */
     fd_set readfds;
     FD_ZERO(&readfds);
     int maxfd=0;
@@ -230,52 +260,65 @@ int main(int argc, char *argv[argc])
     wait_loop(pa_context_get_server_info(context, get_server_info, &default_sink_name));
     wait_loop(pa_context_get_sink_info_by_name(context, (char *) default_sink_name, set_volume, &gVolume));
 
-    ret = select(maxfd + 1, &readfds, NULL, NULL, NULL);
+    int ret = select(maxfd + 1, &readfds, NULL, NULL, NULL);
     if (ret < 0) {
       if (errno == EINTR)
         continue;
-      perror("select");
+      syslog(LOG_ERR, "select: %s", strerror(errno));
       break;
     }
 
     for (int i = 0; i < nfds; i++) {
       if (FD_ISSET(fds[i], &readfds)) {
         rd = read(fds[i], ev, sizeof(struct input_event) * MAX_READ_EVENTS);
-        for (int j = 0; j < rd / sizeof(struct input_event); j++) {
-          if ((ev[j].type == EV_ABS) && (ev[j].code == ABS_VOLUME)) {
-            if (ev[j].value > 100) {
-              syslog(LOG_WARNING, "event value over 100 ignored\n");
-            }else {
-              gVolume = ev[j].value;
+        if (rd > 0) {
+          for (int j = 0; j < rd / sizeof(struct input_event); j++) {
+            if ((ev[j].type == EV_ABS) && (ev[j].code == ABS_VOLUME)) {
+              if (ev[j].value > 100) {
+                syslog(LOG_WARNING, "event value over 100 ignored\n");
+              }else {
+                gVolume = ev[j].value;
+              }
             }
-          }
 
-          if (ev[j].type == EV_KEY) {
-            if (i == gHKfd && ev[j].code == arguments.hotkey_code && ev[j].value == 1)
-              hk_pressed = true;
-            if (i == gHKfd && ev[j].code == arguments.hotkey_code && ev[j].value == 0)
-              hk_pressed = false;
-            if (!hk_pressed) {
-              if ((ev[j].code == KEY_VOLUMEUP) && (ev[j].value >= 1) && (gVolume <= MAX_VOLUME - VOLUME_STEP))
-                gVolume += VOLUME_STEP;
-              if ((ev[j].code == KEY_VOLUMEDOWN) && (ev[j].value >= 1) && (gVolume >= MIN_VOLUME + VOLUME_STEP))
-                gVolume -= VOLUME_STEP;
-            }else {
-              if ((ev[j].code == KEY_VOLUMEUP) && (ev[j].value >= 1) && (gBrightness <= MAX_BRIGHTNESS - BRIGHTNESS_STEP)) {
-                gBrightness += BRIGHTNESS_STEP;
-                backlight_set_level(gBrightness);
-              }
-              if ((ev[j].code == KEY_VOLUMEDOWN) && (ev[j].value >= 1) && (gBrightness >= MIN_BRIGHTNESS + BRIGHTNESS_STEP)) {
-                gBrightness -= BRIGHTNESS_STEP;
-                backlight_set_level(gBrightness);
+            if (ev[j].type == EV_KEY) {
+              if (i == gHKfd && ev[j].code == arguments.hotkey_code && ev[j].value == 1)
+                hk_pressed = true;
+              if (i == gHKfd && ev[j].code == arguments.hotkey_code && ev[j].value == 0)
+                hk_pressed = false;
+              if (!hk_pressed) {
+                if ((ev[j].code == KEY_VOLUMEUP) && (ev[j].value >= 1) && (gVolume <= MAX_VOLUME - VOLUME_STEP))
+                  gVolume += VOLUME_STEP;
+                if ((ev[j].code == KEY_VOLUMEDOWN) && (ev[j].value >= 1) && (gVolume >= MIN_VOLUME + VOLUME_STEP))
+                  gVolume -= VOLUME_STEP;
+              }else {
+                if ((ev[j].code == KEY_VOLUMEUP) && (ev[j].value >= 1) && (gBrightness <= MAX_BRIGHTNESS - BRIGHTNESS_STEP)) {
+                  gBrightness += BRIGHTNESS_STEP;
+                  backlight_set_level(gBrightness);
+                }
+                if ((ev[j].code == KEY_VOLUMEDOWN) && (ev[j].value >= 1) && (gBrightness >= MIN_BRIGHTNESS + BRIGHTNESS_STEP)) {
+                  gBrightness -= BRIGHTNESS_STEP;
+                  backlight_set_level(gBrightness);
+                }
               }
             }
+            // when an interesting key code has triggered
+            // save our volume and brightness values
+            if (((ev[j].type == EV_ABS) && (ev[j].code == ABS_VOLUME)) ||
+               ((ev[j].type == EV_KEY) && (ev[j].code == KEY_VOLUMEUP || ev[j].code == KEY_VOLUMEDOWN))) {
+              alarm(1);
+            }
           }
-          // when an interesting key code has triggered
-          // save our volume and brightness values
-          if (((ev[j].type == EV_ABS) && (ev[j].code == ABS_VOLUME)) ||
-             ((ev[j].type == EV_KEY) && (ev[j].code == KEY_VOLUMEUP || ev[j].code == KEY_VOLUMEDOWN))) {
-            alarm(1);
+        }else {
+          /* handle error on fd
+           * not closing anything here
+           * the sighup handler will tell us to do so
+           * in next loop
+           */
+          if (rd == 0) {
+            syslog(LOG_WARNING, "fd %d end of file", fds[i]);
+          }else {
+            syslog(LOG_ERR, "fd %d error: %s", fds[i], strerror(errno));
           }
         }
       }
