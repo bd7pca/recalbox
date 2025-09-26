@@ -16,6 +16,7 @@ GuiInfoPopup::GuiInfoPopup(WindowManager& window, const String& message, int dur
   , mMessage(message)
   , mIcon(icon)
 {
+  mMessage.Replace("\\n", '\n');
 }
 
 float GuiInfoPopup::AddComponents(WindowManager& window, ComponentGrid& grid, float maxWidth, float maxHeight, int paddingX, int paddingY)
