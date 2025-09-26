@@ -105,7 +105,7 @@ void set_initial_volume(int fd) {
 }
 
 // check if it has required capabilities
-bool has_volume_caps(int fd) {
+bool has_required_capabilities(int fd) {
     unsigned long keybits[(KEY_MAX + 1) / (8 * sizeof(unsigned long))] = {0};
     unsigned long absbits[(ABS_MAX + 1) / (8 * sizeof(unsigned long))] = {0};
 
@@ -160,7 +160,7 @@ int open_input_devices(int fds[MAX_DEVICES], const char * hk_input_device) {
       snprintf(path, sizeof(path), "/dev/input/%s", entry->d_name);
       int fd = open(path, O_RDONLY | O_NONBLOCK);
       if (fd >= 0) {
-        if (has_volume_caps(fd) || device_name_matches(fd, hk_input_device)) {
+        if (has_required_capabilities(fd) || device_name_matches(fd, hk_input_device)) {
           fds[nfds++] = fd;
           set_initial_volume(fd);
           if (device_name_matches(fd, hk_input_device)) {
@@ -286,26 +286,30 @@ int main(int argc, char *argv[argc])
                 hk_pressed = true;
               if (i == gHKfd && ev[j].code == arguments.hotkey_code && ev[j].value == 0)
                 hk_pressed = false;
-              if (!hk_pressed) {
+              if (hk_pressed || ev[j].code == KEY_BRIGHTNESSUP || ev[j].code == KEY_BRIGHTNESSDOWN) {
+                if ((ev[j].code == KEY_VOLUMEUP || ev[j].code == KEY_BRIGHTNESSUP)
+                    && (ev[j].value >= 1) && (gBrightness <= MAX_BRIGHTNESS - BRIGHTNESS_STEP)) {
+                  gBrightness += BRIGHTNESS_STEP;
+                  backlight_set_level(gBrightness);
+                }
+                if ((ev[j].code == KEY_VOLUMEDOWN || ev[j].code == KEY_BRIGHTNESSDOWN)
+                    && (ev[j].value >= 1) && (gBrightness >= MIN_BRIGHTNESS + BRIGHTNESS_STEP)) {
+                  gBrightness -= BRIGHTNESS_STEP;
+                  backlight_set_level(gBrightness);
+                }
+              }else {
                 if ((ev[j].code == KEY_VOLUMEUP) && (ev[j].value >= 1) && (gVolume <= MAX_VOLUME - VOLUME_STEP))
                   gVolume += VOLUME_STEP;
                 if ((ev[j].code == KEY_VOLUMEDOWN) && (ev[j].value >= 1) && (gVolume >= MIN_VOLUME + VOLUME_STEP))
                   gVolume -= VOLUME_STEP;
-              }else {
-                if ((ev[j].code == KEY_VOLUMEUP) && (ev[j].value >= 1) && (gBrightness <= MAX_BRIGHTNESS - BRIGHTNESS_STEP)) {
-                  gBrightness += BRIGHTNESS_STEP;
-                  backlight_set_level(gBrightness);
-                }
-                if ((ev[j].code == KEY_VOLUMEDOWN) && (ev[j].value >= 1) && (gBrightness >= MIN_BRIGHTNESS + BRIGHTNESS_STEP)) {
-                  gBrightness -= BRIGHTNESS_STEP;
-                  backlight_set_level(gBrightness);
-                }
               }
             }
             // when an interesting key code has triggered
             // save our volume and brightness values
             if (((ev[j].type == EV_ABS) && (ev[j].code == ABS_VOLUME)) ||
-               ((ev[j].type == EV_KEY) && (ev[j].code == KEY_VOLUMEUP || ev[j].code == KEY_VOLUMEDOWN))) {
+               ((ev[j].type == EV_KEY) &&
+                  (ev[j].code == KEY_VOLUMEUP || ev[j].code == KEY_VOLUMEDOWN ||
+                   ev[j].code == KEY_BRIGHTNESSUP || ev[j].code == KEY_BRIGHTNESSDOWN))) {
               alarm(1);
             }
           }
