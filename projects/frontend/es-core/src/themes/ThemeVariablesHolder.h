@@ -18,6 +18,7 @@ class ThemeVariablesHolder
      */
     explicit ThemeVariablesHolder(IThemeContextualVariableResolver& resolver, const SystemData* system)
       : mSystem(system)
+      , mGame(nullptr)
       , mResolver(resolver)
     {}
 
