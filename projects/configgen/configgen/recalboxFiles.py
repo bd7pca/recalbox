@@ -177,7 +177,7 @@ xemuConfig = CONF + '/xemu/xemu.toml'
 vpinballRootFolder = CONF + '/vpinball'
 vpinballConfigFile = vpinballRootFolder + '/VPinballX-configgen.ini'
 
-mameConfigFolder = SAVES + '/mame/mame/cfg'
+mameConfigFolder = SAVES + '/mame/mame/cfg/'
 mameDefaultFile = mameConfigFolder + 'default.cfg'
 mameDefaultFileJamma = mameConfigFolder + 'jamma.cfg'
 mameDefaultFileKeyboard = mameConfigFolder + 'keyboard.cfg'
