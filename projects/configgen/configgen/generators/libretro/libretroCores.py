@@ -28,8 +28,14 @@ class LibretroCores:
         coreSettings.setString("mame2003-plus_analog", '"digital"')
 
     @staticmethod
-    def configureMAME(coreSettings: keyValueSettings):
+    def configureMAME(self, coreSettings: keyValueSettings):
         coreSettings.setString("mame_read_config", '"enabled"')
+        import shutil
+        import configgen.recalboxFiles as recalboxFiles
+        if self.system.CRTAdapter == CRTAdapter.RECALBOXRGBJAMMA:
+            shutil.copyfile(recalboxFiles.mameDefaultFileJamma, recalboxFiles.mameDefaultFile)
+        else:
+            shutil.copyfile(recalboxFiles.mameDefaultFileKeyboard, recalboxFiles.mameDefaultFile)
 
     @staticmethod
     def configureOpera(coreSettings: keyValueSettings):
