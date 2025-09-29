@@ -539,6 +539,10 @@ void ThemeData::RefreshContextualExtraProperties(ThemeExtras::List& extras, cons
   {
     const ThemeElement* elem = Element(view, extra.Name(), extra.Component().GetThemeElementType(), extra.Component().GetThemeElementType2());
 
+    // Refresh properties
+    if (elem != nullptr && elem->HasUnresolvedVariables())
+      extra.Component().DoApplyThemeElement(*this, view, extra.Name(), ThemePropertyCategory::All);
+
     // Visibility ?
     if (const FileData* game = mVariables.GetGameContext(); game != nullptr && elem->HasLimitedVisiblity())
     {
@@ -548,10 +552,6 @@ void ThemeData::RefreshContextualExtraProperties(ThemeExtras::List& extras, cons
       else if (hasFlag(elem->LimitedVisibility(), ThemeItemType::Header) && game->IsHeader()) hidden = false;
       extra.Component().setThemeDisabled(hidden);
     }
-
-    // Refresh properties
-    if (elem != nullptr && elem->HasUnresolvedVariables())
-      extra.Component().DoApplyThemeElement(*this, view, extra.Name(), ThemePropertyCategory::All);
   }
 }
 
