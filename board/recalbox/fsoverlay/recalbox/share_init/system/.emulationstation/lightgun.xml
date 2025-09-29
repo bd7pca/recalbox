@@ -837,6 +837,7 @@
     <!-- MANDATORY: options common to this system -->
     <coreOptions filter="mame">
       <option name="mame_lightgun_mode" value="lightgun" />
+      <option name="mame_mouse_enable" value="disabled" />
     </coreOptions>
     <gameList>
       <game name="alien3thegun" tested="true" />
