@@ -28,6 +28,7 @@ class LibretroCores:
 
     def configureMAME(self, coreSettings: keyValueSettings):
         coreSettings.setString("mame_read_config", '"enabled"')
+        coreSettings.setString("mame_mouse_enable", '"enabled"')
         import shutil
         import configgen.recalboxFiles as recalboxFiles
         if self.system.CRTAdapter == CRTAdapter.RECALBOXRGBJAMMA:
