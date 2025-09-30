@@ -137,9 +137,6 @@ Gui* WindowManager::peekGui()
 
 bool WindowManager::ReInitialize()
 {
-  // Ensure no font has been created during GL context shutdown
-  FontManager::Instance().ClearFontCaches();
-
   // Reinit video
   if (!Renderer::Instance().ReInitialize())
   {
@@ -148,6 +145,9 @@ bool WindowManager::ReInitialize()
   }
   // Update help system
   UpdateHelpSystem();
+
+  // Ensure no font has been created during GL context shutdown
+  FontManager::Instance().ClearFontCaches();
 
   return true;
 }
