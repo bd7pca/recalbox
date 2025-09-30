@@ -299,6 +299,9 @@ class LibretroRetroarch:
         hasAutoSave: bool = self.system.AutoSave and not self.demo and not self.system.Netplay
         settings.setBool("savestate_auto_save", hasAutoSave) \
                 .setBool("savestate_auto_load", hasAutoSave)
+        if self.system.Core == "tamalibretro":
+            settings.setBool("savestate_auto_save", True) \
+                    .setBool("savestate_auto_load", True)
 
         # Save thumbnail
         settings.setBool("savestate_thumbnail_enable", True)
