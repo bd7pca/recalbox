@@ -8,8 +8,10 @@ systemsetting="recalbox_settings"
 start() {
 	printf "Starting volumed: "
   HOTKEY="$($systemsetting -command load -key system.volumed.hotkey -source "$RECALBOX_CONF")"
+  ENABLE_ABS_VOLUME="$($systemsetting -command load -key system.volumed.enable_abs_volume -source "$RECALBOX_CONF")"
   VOLUMED_OPTIONS=()
   [ -n "$HOTKEY" ] && VOLUMED_OPTIONS+=("--hotkey-code" "$HOTKEY")
+  [ -n "$ENABLE_ABS_VOLUME" ] && VOLUMED_OPTIONS+=(--enable-abs-volume)
 	start-stop-daemon -S -x /usr/bin/volumed -- "${VOLUMED_OPTIONS[@]}"
 	echo "OK"
 }

@@ -38,6 +38,7 @@
 #include <time.h>
 #include <unistd.h>
 
+#include "log.h"
 #include "volumed.h"
 
 long recalbox_conf_read_integer(char * key, long default_value) {
@@ -67,11 +68,10 @@ int recalbox_conf_save(char * key, long value) {
 /**
  * save volume & brightness values to recalbox.conf
  */
-void write_recalbox_conf_callback(int signum) {
+void write_recalbox_values() {
   recalbox_conf_save("audio.volume", gVolume);
   recalbox_conf_save("emulationstation.brightness", gBrightness);
-  syslog(LOG_INFO, "set volume to %d and brightness to %ld in recalbox.conf\n", gVolume, (long)gBrightness);
-  alarm(0);
+  _syslog(LOG_INFO, "set volume to %d and brightness to %ld in recalbox.conf", gVolume, (long)gBrightness);
 }
 
 /**
@@ -81,6 +81,6 @@ void read_recalbox_values() {
   gVolume = recalbox_conf_read_integer("audio.volume", DEFAULT_VOLUME);
   gBrightness = recalbox_conf_read_integer("emulationstation.brightness", DEFAULT_BRIGHTNESS);
 
-  syslog(LOG_INFO, "initial volume set to %ld and brightness set to %ld", gVolume, gBrightness);
+  _syslog(LOG_INFO, "initial volume set to %ld and brightness set to %ld", gVolume, gBrightness);
 }
 
