@@ -29,6 +29,7 @@
 #include <math.h>
 #include <stdbool.h>
 #include <stdio.h>
+#include <stdint.h>
 #include <string.h>
 #include <syslog.h>
 #include <unistd.h>
@@ -36,45 +37,72 @@
 #include <pulse/pulseaudio.h>
 
 #include "audio.h"
+#include "log.h"
 #include "volumed.h"
 
-pa_mainloop *mainloop = NULL;
-pa_mainloop_api *mainloop_api = NULL;
-pa_context *context = NULL;
+int retval;
 
-bool initialize_audio() {
-  // initialize pulseaudio
-  mainloop = pa_mainloop_new();
-  if (!mainloop) {
-      syslog(LOG_ERR, "Could not create PulseAudio main loop\n");
-      return false;
+void free_audio(volumed_struct_pa * struct_pa) {
+  if (struct_pa) {
+    if (struct_pa->context) {
+        pa_context_unref(struct_pa->context);
+    }
+    if (struct_pa->mainloop_api) {
+        struct_pa->mainloop_api->quit(struct_pa->mainloop_api, retval);
+    }
+    if (struct_pa->mainloop) {
+        pa_signal_done();
+        pa_mainloop_free(struct_pa->mainloop);
+    }
+    free(struct_pa);
   }
-
-  mainloop_api = pa_mainloop_get_api(mainloop);
-  if (pa_signal_init(mainloop_api) != 0) {
-      syslog(LOG_ERR, "Could not initialize PulseAudio UNIX signal subsystem\n");
-      return false;
-  }
-
-  context = pa_context_new(mainloop_api, VOLUMED_CONTEXT_NAME);
-  if (!context || init_context(context, retval) != 0) {
-      syslog(LOG_ERR, "Could not initialize PulseAudio context\n");
-      return false;
-  }
-  return true;
 }
 
-void wait_loop(pa_operation *op) {
+volumed_struct_pa * initialize_audio() {
+  // initialize pulseaudio
+  volumed_struct_pa * struct_pa = calloc(1, sizeof(volumed_struct_pa));
+  if (!struct_pa)
+    return NULL;
+  struct_pa->mainloop = pa_mainloop_new();
+  if (!struct_pa->mainloop) {
+      _syslog(LOG_ERR, "Could not create PulseAudio main loop\n");
+      free_audio(struct_pa);
+      return NULL;
+  }
+
+  struct_pa->mainloop_api = pa_mainloop_get_api(struct_pa->mainloop);
+  if (pa_signal_init(struct_pa->mainloop_api) != 0) {
+      _syslog(LOG_ERR, "Could not initialize PulseAudio UNIX signal subsystem\n");
+      free_audio(struct_pa);
+      return NULL;
+  }
+
+  struct_pa->context = pa_context_new(struct_pa->mainloop_api, VOLUMED_CONTEXT_NAME);
+  if (!struct_pa->context || init_context(struct_pa, retval) != 0) {
+      _syslog(LOG_ERR, "Could not initialize PulseAudio context\n");
+      free_audio(struct_pa);
+      return NULL;
+  }
+  return struct_pa;
+}
+
+void wait_loop(volumed_struct_pa *pa, pa_operation *op) {
     while (pa_operation_get_state(op) == PA_OPERATION_RUNNING) {
-        if (pa_mainloop_iterate(mainloop, 1, &retval) < 0) {
+        if (pa_mainloop_iterate(pa->mainloop, 1, &retval) < 0) {
             break;
-        };
+        }
     }
     pa_operation_unref(op);
 }
 
+// % to pa_volume_t
 pa_volume_t denormalize(int volume) {
-    return (pa_volume_t) round(volume * PA_VOLUME_NORM / 100);
+    return (pa_volume_t) rintf(volume * PA_VOLUME_NORM / 100.0);
+}
+
+// pa_volume_t to %
+uint32_t normalize(pa_volume_t volume) {
+    return (uint32_t) rintf(volume * 100.0 / PA_VOLUME_NORM);
 }
 
 int constrain_volume(int volume) {
@@ -87,7 +115,22 @@ int constrain_volume(int volume) {
     return volume;
 }
 
-void set_volume(pa_context *c, const pa_sink_info *i, __attribute__((unused)) int eol, void *userdata) {
+int init_context(volumed_struct_pa * pa, int retval) {
+    pa_context_connect(pa->context, NULL, PA_CONTEXT_NOFLAGS, NULL);
+    pa_context_state_t state;
+    while (state = pa_context_get_state(pa->context), true) {
+        if (state == PA_CONTEXT_READY) {
+            return 0;
+        }
+        if (state == PA_CONTEXT_FAILED) {
+            return 1;
+        }
+        pa_mainloop_iterate(pa->mainloop, 1, &retval);
+    }
+}
+
+// callbacks
+void cb_set_volume(pa_context *c, const pa_sink_info *i, __attribute__((unused)) int eol, void *userdata) {
     if (i == NULL) {
         return;
     }
@@ -95,27 +138,36 @@ void set_volume(pa_context *c, const pa_sink_info *i, __attribute__((unused)) in
     pa_cvolume *cvolume = &i->volume;
     const pa_cvolume *new_cvolume = pa_cvolume_set(cvolume, i->volume.channels, denormalize(constrain_volume(*volume)));
     pa_context_set_sink_volume_by_index(c, i->index, new_cvolume, NULL, NULL);
+    _syslog(LOG_DEBUG, "cb_set_volume(%d)=%d", *volume, denormalize(constrain_volume(*volume)));
 }
 
-int init_context(pa_context *c, int retval) {
-    pa_context_connect(c, NULL, PA_CONTEXT_NOFLAGS, NULL);
-    pa_context_state_t state;
-    while (state = pa_context_get_state(c), true) {
-        if (state == PA_CONTEXT_READY) {
-            return 0;
-        }
-        if (state == PA_CONTEXT_FAILED) {
-            return 1;
-        }
-        pa_mainloop_iterate(mainloop, 1, &retval);
+void cb_get_volume(pa_context *c, const pa_sink_info *i, __attribute__((unused)) int eol, void *userdata) {
+    if (i == NULL) {
+        return;
     }
+    int *volume = (int*)userdata;
+
+    *volume = normalize(pa_cvolume_avg((pa_cvolume*) &i->volume));
+    _syslog(LOG_DEBUG, "cb_get_volume(%d)=%d", *volume, pa_cvolume_avg((pa_cvolume*) &i->volume));
 }
 
-void get_server_info(__attribute__((unused)) pa_context *c, const pa_server_info *i, void *userdata) {
+void cb_get_server_info(__attribute__((unused)) pa_context *c, const pa_server_info *i, void *userdata) {
     if (i == NULL) {
         return;
     }
     strncpy(userdata, i->default_sink_name, 255);
 }
 
+void set_audio_volume(volumed_struct_pa *pa, int volume) {
+  char default_sink_name[256];
+  wait_loop(pa, pa_context_get_server_info(pa->context, cb_get_server_info, &default_sink_name));
+  wait_loop(pa, pa_context_get_sink_info_by_name(pa->context, (char *) default_sink_name, cb_set_volume, &volume));
+}
 
+uint32_t get_audio_volume(volumed_struct_pa * pa) {
+  uint32_t volume = 0;
+  char default_sink_name[256];
+  wait_loop(pa, pa_context_get_server_info(pa->context, cb_get_server_info, &default_sink_name));
+  wait_loop(pa, pa_context_get_sink_info_by_name(pa->context, (char *) default_sink_name, cb_get_volume, &volume));
+  return volume;
+}
