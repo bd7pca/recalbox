@@ -27,7 +27,7 @@
 #ifndef IO_H
 #define IO_H
 
-void write_recalbox_conf_callback(int signum);
+void write_recalbox_values();
 void read_recalbox_values();
 
 #endif
