@@ -24,6 +24,8 @@
  *
  */
 
+#include <errno.h>
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <dirent.h>
@@ -32,10 +34,11 @@
 #include <unistd.h>
 
 #include "backlight.h"
+#include "log.h"
 
 #define BACKLIGHT_PATH "/sys/class/backlight/"
 
-static Backlight g_backlight = {0};
+static backlight g_backlight = {0};
 
 // initilize our backlight
 // TODO: only the first is used
@@ -60,7 +63,7 @@ int backlight_init() {
   closedir(dir);
 
   if (g_backlight.device_path[0] == 0) {
-    syslog(LOG_ERR, "no backlight found\n");
+    _syslog(LOG_ERR, "no backlight found");
     return -1;
   }
 
@@ -74,7 +77,7 @@ int backlight_init() {
   }
 
   if (fscanf(fmax, "%d", &g_backlight.max_brightness) != 1) {
-    syslog(LOG_ERR, "failed to read max_brightness\n");
+    _syslog(LOG_ERR, "failed to read max_brightness");
     fclose(fmax);
     return -1;
   }
@@ -83,11 +86,15 @@ int backlight_init() {
   return 0;
 }
 
+char * forge_backlight_path(char * buffer, size_t buffer_size) {
+  snprintf(buffer, buffer_size, "%s/brightness", g_backlight.device_path);
+  return buffer;
+}
 // adjust brightness level
 // level is an integer between 0 and 7
 int backlight_set_level(int level) {
   if (level < 0 || level > 8) {
-    syslog(LOG_ERR, "Level must be between 0 and 8\n");
+    _syslog(LOG_ERR, "level must be between 0 and 8");
     return -1;
   }
 
@@ -96,15 +103,15 @@ int backlight_set_level(int level) {
     return -1;
   }
 
-  // map 0-7 values to 0-max_brightness
-  int value = (level * g_backlight.max_brightness) / 8;
+  // map 0-8 values to 0-max_brightness
+  int value = (int)rintf(level * g_backlight.max_brightness / 8.0);
 
   char brightness_path[512];
-  snprintf(brightness_path, sizeof(brightness_path), "%s/brightness", g_backlight.device_path);
+  forge_backlight_path(brightness_path, sizeof(brightness_path));
 
   FILE *fbright = fopen(brightness_path, "w");
   if (!fbright) {
-    syslog(LOG_ERR, "cant fopen brightness %s", brightness_path);
+    _syslog(LOG_ERR, "cant fopen brightness %s: %s", brightness_path, strerror(errno));
     return -1;
   }
 
@@ -112,4 +119,27 @@ int backlight_set_level(int level) {
   fclose(fbright);
 
   return 0;
+}
+
+int backlight_get_level() {
+  int level = -1;
+  char buffer[16];
+  char brightness_path[512];
+
+  // silently do nothing if no backlight
+  if (g_backlight.device_path[0] == 0) {
+    return -1;
+  }
+
+  forge_backlight_path(brightness_path, sizeof(brightness_path));
+  FILE *backlight = fopen(brightness_path, "r");
+
+  if (backlight) {
+    fgets(buffer, 16, backlight);
+    level = atoi(buffer);
+    level = (int) rintf(level * 8.0 / g_backlight.max_brightness);
+    fclose(backlight);
+  }else
+    _syslog(LOG_ERR, "cant fopen brightness %s: %s", brightness_path, strerror(errno));
+  return level;
 }
