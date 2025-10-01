@@ -24,11 +24,18 @@
  *
  */
 
-#ifndef VOLUMED_H
-#define VOLUMED_H
+#ifndef RECALBOX_VOLUMED_VOLUMED_H
+#define RECALBOX_VOLUMED_VOLUMED_H
 
 #include <stdbool.h>
+#include <stdint.h>
 #include <stdlib.h>
+
+//#include "config.h"
+
+#if !HAVE_SIGABBREV_NP
+const char *sigabbrev_np(int sig);
+#endif
 
 #define BITS_PER_LONG (sizeof(long) * 8)
 #define NBITS(x) ((((x)-1)/BITS_PER_LONG)+1)
@@ -46,9 +53,8 @@
 #define BRIGHTNESS_STEP    1
 #define MAX_BRIGHTNESS     8
 #define MIN_BRIGHTNESS     0
-extern int retval;
 
-extern long gVolume;
+extern uint32_t gVolume;
 extern long gBrightness;
 
 #endif
