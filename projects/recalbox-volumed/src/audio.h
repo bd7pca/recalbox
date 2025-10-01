@@ -24,24 +24,35 @@
  *
  */
 
-#ifndef AUDIO_H
-#define AUDIO_H
+#ifndef RECALBOX_VOLUMED_AUDIO_H
+#define RECALBOX_VOLUMED_AUDIO_H
 
 #include <stdbool.h>
+#include <stdint.h>
 #include <pulse/pulseaudio.h>
 
 #define VOLUMED_CONTEXT_NAME "volumed"
 
-extern pa_mainloop *mainloop;
-extern pa_mainloop_api *mainloop_api;
-extern pa_context *context;
+typedef struct _volumed_struct_pa {
+  pa_mainloop *mainloop;
+  pa_mainloop_api *mainloop_api;
+  pa_context *context;
+} volumed_struct_pa;
 
-bool initialize_audio();
-void wait_loop(pa_operation *op);
+volumed_struct_pa * initialize_audio();
+void free_audio(volumed_struct_pa * struct_pa);
+int init_context(volumed_struct_pa *struct_pa, int retval);
+
+void wait_loop(volumed_struct_pa *pa, pa_operation *op);
 pa_volume_t denormalize(int volume);
 int constrain_volume(int volume);
-void set_volume(pa_context *c, const pa_sink_info *i, __attribute__((unused)) int eol, void *userdata);
-int init_context(pa_context *c, int retval);
-void get_server_info(__attribute__((unused)) pa_context *c, const pa_server_info *i, void *userdata);
+
+// callbacks
+void cb_set_volume(pa_context *c, const pa_sink_info *i, __attribute__((unused)) int eol, void *userdata);
+void cb_get_server_info(__attribute__((unused)) pa_context *c, const pa_server_info *i, void *userdata);
+
+
+void set_audio_volume(volumed_struct_pa *pa, int volume);
+uint32_t get_audio_volume(volumed_struct_pa *p);
 
 #endif
