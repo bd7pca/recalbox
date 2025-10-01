@@ -25,15 +25,17 @@
  *
  */
 
-#ifndef BACKLIGHT_H
-#define BACKLIGHT_H
+#ifndef RECALBOX_VOLUMED_BACKLIGHT_H
+#define RECALBOX_VOLUMED_BACKLIGHT_H
 
 typedef struct {
     char device_path[256];
     int max_brightness;
-} Backlight;
+} backlight;
 
 int backlight_init();
 int backlight_set_level(int level);
+int backlight_get_level();
+
 #endif
 
