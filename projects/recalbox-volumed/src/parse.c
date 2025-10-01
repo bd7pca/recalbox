@@ -37,20 +37,26 @@ volumed_arguments arguments;
 void usage(char * exec){
   fprintf(stderr, "Usage: %s [-d] [-H NAME:CODE]\n", exec);
   fprintf(stderr, "\n");
-  fprintf(stderr, "  -d, --debug                      enable debug\n");
+  fprintf(stderr, "  -d, --debug                     enable debug\n");
+  fprintf(stderr, "  -f, --foreground                run volumed in foreground\n");
+  fprintf(stderr, "  -A, --enable-abs-volume         if any devices return ABS_VOLUME, use it\n");
   fprintf(stderr, "  -H, --hotkey-code NAME:CODE     set input_device NAME and KEY_CODE for the hotkey\n");
 }
 
 bool parse_options(int argc, char *argv[]) {
   int opt;
 
+  // clear all
+  memset(&arguments, 0, sizeof(volumed_arguments));
   static struct option long_options[] = {
-      {"debug", no_argument,       0, 'd'},
+      {"debug", no_argument, 0, 'd'},
+      {"foreground", no_argument, 0, 'f'},
+      {"enable-abs-volume", no_argument, 0, 'A'},
       {"hotkey-code",  required_argument, 0, 'H'},
       {0, 0, 0, 0}
   };
 
-  while ((opt = getopt_long(argc, argv, "dH:", long_options, NULL)) != -1) {
+  while ((opt = getopt_long(argc, argv, "dfAH:", long_options, NULL)) != -1) {
     switch (opt) {
       case 'd':
         arguments.debug = true;
@@ -58,6 +64,12 @@ bool parse_options(int argc, char *argv[]) {
       case 'H':
         arguments.hotkey_inputdevice_name = strtok(optarg, ":");
         arguments.hotkey_code = atoi(strtok(NULL, ":"));;
+        break;
+      case 'A':
+        arguments.use_abs_volume = true;
+        break;
+      case 'f':
+        arguments.foreground = true;
         break;
       default:
         usage(argv[0]);
