@@ -114,6 +114,8 @@ class Install(InstallBase):
                 logger.hardlog("PiBoy: theme set to recalbox-goa2")
                 recalboxConf.setOption("audio.device", "alsa_card.platform-bcm2835_audio.2:analog-output-headphones")
                 logger.hardlog("PiBoy: audio.device set to alsa_card.platform-bcm2835_audio.2:analog-output-headphones")
+                recalboxConf.setOption("system.volumed.enable_abs_volume", "1")
+                logger.hardlog("PiBoy: system.volumed.enable_abs_volume set to 1")
                 recalboxConf.saveFile()
                 # Force default videomode
                 sed(
@@ -137,6 +139,7 @@ class Install(InstallBase):
                 logger.hardlog("PiBoy: .retroarch.cfg installed")
 
                 # start volumed service for volume wheel to work properly
+                os.system("/etc/init.d/S06volumed stop")
                 os.system("/etc/init.d/S06volumed start")
                 # start S15piboyswitch to manage lcd display and theme
                 os.system("/etc/init.d/S15piboyswitch start")
