@@ -1,6 +1,7 @@
 import os
 import logger
 import shutil
+import time
 from installers.base.install import InstallBase
 from filemanipulation import appendline, stripline
 from settings import keyValueSettings
@@ -43,6 +44,7 @@ class Install(InstallBase):
             logger.hardlog("SteamDeck: removed acpid")
             os.system("/etc/init.d/S06volumed stop")
             os.system("/etc/init.d/S06pulseaudio stop")
+            time.sleep(1) # laziness way to wait for pulseaudio to stop
             os.system("/etc/init.d/S06pulseaudio start")
             os.system("/etc/init.d/S06volumed start")
             logger.hardlog("SteamDeck: restarted pulseaudio and volumed")
