@@ -1026,7 +1026,7 @@ Array<ThemeOption*> ThemeData::GetSubsets() const
   Array<ThemeOption*> result;
   for(const auto& kv : mSubSets)
     result.Add(mSubSets.try_get(kv.first));
-  result.Sort([] (ThemeOption* const& a, ThemeOption* const& b) { return strcmp(a->Name().c_str(), b->Name().c_str()); });
+  result.Sort([] (ThemeOption* const& a, ThemeOption* const& b) { return a->Index() - b->Index(); });
   return result;
 }
 

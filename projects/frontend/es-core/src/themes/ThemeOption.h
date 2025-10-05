@@ -3,10 +3,12 @@
 //
 #pragma once
 
-#include <utils/String.h>
-#include <utils/storage/Set.h>
 #include <algorithm>
 #include "utils/locale/LocaleHelper.h"
+#include <utils/String.h>
+#include <utils/storage/HashMap.h>
+#include <utils/storage/Set.h>
+#include <utils/os/system/Mutex.h>
 
 struct ThemeOption
 {
@@ -15,7 +17,7 @@ struct ThemeOption
      * @brief Constructor
      * @param name Subset raw name
      */
-    explicit ThemeOption(const String& name)  : mRawName(name) {}
+    explicit ThemeOption(const String& name)  : mRawName(name) { Mutex::AutoLock locker(sGlobalGuardian); mIndex = ++sGlobalIndex; }
 
     /*!
      * @brief Set user-friendly name
@@ -56,6 +58,9 @@ struct ThemeOption
       return *this;
     }
 
+    //! Index
+    [[nodiscard]] int Index() const { return mIndex; }
+
     //! Get name
     [[nodiscard]] const String& Name() const { return mRawName; }
     //! Get translated name
@@ -79,6 +84,11 @@ struct ThemeOption
     }
 
   private:
+    //! Increasing index
+    static int sGlobalIndex;
+    //! Global index protector
+    static Mutex sGlobalGuardian;
+
     //! Subset name
     String mRawName;
     //! Translated name for menu & other display
@@ -87,6 +97,8 @@ struct ThemeOption
     String mHelp;
     //! Value list
     HashSet<String> mValues;
+    //! Index
+    int mIndex;
 
     static bool TrySortNumerically(String::List& list)
     {
