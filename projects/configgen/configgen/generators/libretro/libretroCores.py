@@ -387,6 +387,30 @@ class LibretroCores:
         if len(self.controllers) > 7:
             coreSettings.setString("{}_multitap_port2".format(core), '"1"')
 
+    @staticmethod
+    def configureMelonDS(coreSettings: keyValueSettings):
+        if LibretroCores.touchscreen():
+            coreSettings.setString('melonds_touch_mode', '"Touch"')
+        pass
+
+    @staticmethod
+    def configureDesmume(coreSettings: keyValueSettings):
+        if LibretroCores.touchscreen():
+            coreSettings.setString('desmume_pointer_type', '"touch"')
+        pass
+
+    @staticmethod
+    def touchscreen() -> bool:
+        import pyudev
+
+        context = pyudev.Context()
+        for device in context.list_devices(subsystem='input'):
+            if device.device_node and "event" in device.device_node:
+                if device.properties.get("ID_INPUT_TOUCHSCREEN") == "1":
+                    return True
+
+        return False
+
     # Fill cores configuration
     def fillCoresConfiguration(self):
         settings = self.settings
@@ -411,6 +435,8 @@ class LibretroCores:
             "scummvm": self.configureScummvm,
             "hatari": self.configureAtariST,
             "hatarib": self.configureAtariSTNew,
+            "melonds": LibretroCores.configureMelonDS,
+            "desmume": LibretroCores.configureDesmume,
         }
 
         # Get handler and execute
