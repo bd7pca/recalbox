@@ -107,7 +107,7 @@ void MenuBuilder::BuildThemeOptionSelector(const InheritableContext& context, co
 
   // Build list
   SelectorEntry<String>::List list;
-  for (const String& s : values) list.push_back({ s, s, s == realSelected });
+  for (const String& s : values) list.push_back({ s.ToTrimLeft("0123456789-. "), s, s == realSelected });
   // Create menu entry
   ItemSelector<String>* existing = AsList<String>(item.Type());
   if (existing != nullptr) existing->ChangeSelectionItems(list, realSelected, list.front().mValue).SetSelectable(true);
