@@ -31,6 +31,8 @@ class Install(InstallBase):
             recalboxConf.setOption("audio.volume", "50")
             recalboxConf.setOption("emulationstation.brightness", "6")
             recalboxConf.setOption("system.volumed.hotkey", "Steam Deck:316")
+            recalboxConf.setOption("global.hdmode", "1")
+            recalboxConf.setOption("global.widescreenmode", "1")
             logger.hardlog("SteamDeck: set default brightness level and audio volume")
 
             appendline("default-sample-rate = 48000", "/etc/pulse/daemon.conf")
