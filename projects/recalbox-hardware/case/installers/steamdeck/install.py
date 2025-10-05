@@ -1,6 +1,7 @@
 import os
 import logger
 import shutil
+import time
 from installers.base.install import InstallBase
 from filemanipulation import appendline, stripline
 from settings import keyValueSettings
@@ -31,6 +32,8 @@ class Install(InstallBase):
             recalboxConf.setOption("audio.volume", "50")
             recalboxConf.setOption("emulationstation.brightness", "6")
             recalboxConf.setOption("system.volumed.hotkey", "Steam Deck:316")
+            recalboxConf.setOption("global.hdmode", "1")
+            recalboxConf.setOption("global.widescreenmode", "1")
             logger.hardlog("SteamDeck: set default brightness level and audio volume")
 
             appendline("default-sample-rate = 48000", "/etc/pulse/daemon.conf")
@@ -43,6 +46,7 @@ class Install(InstallBase):
             logger.hardlog("SteamDeck: removed acpid")
             os.system("/etc/init.d/S06volumed stop")
             os.system("/etc/init.d/S06pulseaudio stop")
+            time.sleep(1) # laziness way to wait for pulseaudio to stop
             os.system("/etc/init.d/S06pulseaudio start")
             os.system("/etc/init.d/S06volumed start")
             logger.hardlog("SteamDeck: restarted pulseaudio and volumed")
