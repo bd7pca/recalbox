@@ -9,6 +9,7 @@ AC_PROG_CC
 
 # Checks for libraries.
 AC_CHECK_LIB(pulse, pa_mainloop_new)
+AC_CHECK_LIB(m, rintf)
 
 # Checks for header files.
 AC_CHECK_HEADERS([fcntl.h stdint.h sys/ioctl.h syslog.h unistd.h])
