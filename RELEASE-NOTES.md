@@ -4,6 +4,160 @@ This file will be processed and will be distributed with Recalbox Releases.
 The text, located between the first `## Version XXX` and the second one, will appear
 as release notes for end user on a Recalbox upgrade.
 
+## Version **10.0-patron-3-alpha-3**
+
+__French:__
+- Rollback de lr-scummvm (retour de la compatibilité avec les overlay)
+- Ajout overlay pour le Tamagotchi
+- Bump de lr-ppsspp (fix problème sauvegarde)
+- Modification des shadersets crt-curved et scanlines pour gérer les consoles portables
+- Ajout des jeux model3 dans la liste des jeux lightgun
+- Bump inputstreamhelper pour netflix sur kodi
+- Fix des inputs WII/GC
+- Fix du touchscreen NDS
+- Fix rotation touchscreen
+- Activation mode HD et widescreen pour le Steam Deck
+- Fix du bluetooth sur Steam Deck OLED
+- Ajout du driver goodix TS
+- Volumed 
+  - rechargement sur changement de device
+  - gestion des valeurs volume sonore et luminosité
+
+__English:__
+- Rollback of lr-scummvm (return of compatibility with overlays)
+- Added overlay for Tamagotchi
+- Bump of lr-ppsspp (fix save issue)
+- Modified crt-curved and scanlines shadersets to support handheld consoles
+- Added model3 games to the lightgun game list
+- Bump inputstreamhelper for Netflix on Kodi
+- Fixed WII/GC inputs
+- Fixed NDS touchscreen
+- Fixed touchscreen rotation
+- Activated HD and widescreen mode for Steam Deck
+- Fixed Bluetooth on Steam Deck OLED
+- Added Goodix TS driver
+- Volumed
+  - Reloading on device change
+  - Management of sound volume and brightness values
+
+**Version 10.0-patron-3-alpha-2.2**
+
+__French:__
+- Correction de la detection du RGB DUAL 1
+
+__English:__
+- Fix RGB DUAL 1 detection
+
+**Version 10.0-patron-3-alpha-2.1**
+
+__French:__
+- Correction des L1/R1 dans les listes des menus
+- Correction de la configuration de l'eeprom XBox
+- Correction d'une erreur de configuration QT6 (impact possible sur Dolphin PC, à tester)
+- Correction pour le blocage sur écran noir au reboot ou shutdown sur le Steam Deck
+- Correction du contrôle du volume et de la luminosité avec les hotkeys (volumed)
+- Correction des options de Xemu (Xbox)
+
+__English:__
+- Fix L1/R1 in menu selection lists
+- Fix xbox eeprom configuration file
+- Fix QT6 configuration mistake (possible impact on Dolphin PC, test it!)
+- Fix blackscreen after reboot or shutdown on SteamDeck
+- Fix volume & luminosity control with hotkeys (volumed)
+- Fix Xemu options (Xbox)
+
+**Version 10.0-patron-3-alpha-2**
+
+__French:__
+- Ajout du support du core gearsystem (sega 8 bits) sur CRT
+- Activation du softpatching sur geargrafx
+- Support du guncon 2 pour gearsystem
+- Correction de la sauvegarde des scores pour Mame 0.258 et 0.278
+- Correction de la copie initiale du fichier de configuration de l'eeprom xbox
+- Désactivation du rembobinage sur les systèmes nds et ps2
+- Correction de la qualité de l'image sur RRGBD2 en 480p
+- Correction de la qualité de l'image sur crt + RPi4 avec superrez 8x par défaut
+- Ajout des entrées 15kHz et 31kHz à la place de AUTO dans la sélection du type d'écran
+- Ajout du support 50 60hz pour scummvm sur CRT
+- Fix du menu avancé de sélection des résolutions sur PC
+- Suppression de lineapple
+- Correction des L1/R1 dans les menus
+- Correction des caractères manquants quand on sort d'un jeu (#3 !)
+- Correction de tous les flags disabled manquant dans les éléments de thème
+- Correction des options de subset traduites dans d'autres langue que l'anglais
+
+__English:__
+- Added support for the core gearsystem (Sega 8-bit) on CRT
+- Activated softpatching on geargrafx
+- Support for Guncon 2 for gearsystem
+- Fixed score saving for Mame 0.258 and 0.278
+- Fixed initial copying of Xbox EEPROM configuration file
+- Disabled rewinding on NDS and PS2 systems
+- Fixed image quality on RRGBD2 in 480p
+- Fixed image quality on CRT + RPi4 with default 8x superrez
+- Added 15kHz and 31kHz entries instead of AUTO in the screen type selection
+- Added 50/60Hz support for ScummVM on CRT
+- Fix advanced resolution for PC
+- Removed lineapple
+- Fix L1/R1 in menus
+- Fix missing characters when returning from games (#3 !)
+- Fix all missing disabled flags in themes elements
+- Fix localized subset options
+
+**Version 10.0-patron-3-alpha-1.1**
+__French:__
+- Correction des extensions plus détectées
+- Correction des caractères manquants
+- Ajout de la selection de frequences pour libretro-scummvm
+- Correction du chemin des bios dans libretro-ps2
+- Correction des vibrations dans XEmu
+
+__English:__
+- Fix undetected rom extensions
+- Fix missing characters
+- Add frequency selection for libretro-scummvm
+- Fix bios path in libretro-ps2
+- Fix vibration bindings in XEmu
+
+**Version 10.0-patron-3-alpha-1**
+__French:__
+- Xbox : génération automatique de l'eeprom si elle n'existe pas + modification via la configuration avancée de l'émulateur
+- PS2 : changement du core (lr-pcsx2 -> lr-ps2)
+- Correction des variables game.* dans les thèmes
+- Correction de la taille des icônes dans la barre d'aide
+- Passage de dosbox pure à la version 1.0-preview-2
+- Correction du framerate de dosbox-pure sur CRT
+- Passage du plugin kodi netflix à la version v1.23.5
+- Correction du message du répertoire bios sur fresh install
+- Correction du répertoire des bios Amiberry
+- Correction du tearing en mode 240p forcé sur CRT multi-fréquence
+- Ajout d'une option pour forcer le 384p sur les écrans trifréquence et CRT 15/24 kHz
+- Correction de l'écran de démarrage pour RGB DUAL sur la sortie HDMI
+- Correction de tous les modèles RG353M
+- Correction des overlays sur les jeux tate
+- Correction des l1/r1 dans la liste des bios
+- Correction de l'identification des extensions d'archives (evite les erreurs .dosz)
+- Correction des caractères manquant
+
+__English:__
+- Xbox: automatic generation of eeprom if non-existent + modification via advanced emulator configuration
+- PS2: core change (lr-pcsx2 -> lr-ps2)
+- Fix game.* variables in themes
+- Fix helpbar icon size
+- Bumped dosbox pure to 1.0-preview-2
+- Fixed dosbox-pure framerate on CRT
+- Bump kodi netflix plugin to v1.23.5 
+- Fix bios directory message on fresh 
+- Fix Amiberry bios directory
+- Fix tearing on forced 240p mode on multi freq CRT
+- Add force 384p option on trifreq and 15/24khz crt screens
+- Fix splash screen for RGB DUAL on hdmi output
+- Fix RG353M all models
+- Fix overlays on tate games
+- Fix l1/r1 in bios list
+- Fix archive extension identification (avoid .dosz false errors)
+- Fix missing font characters
+
 ## Version 10
 
 ### Hardware
