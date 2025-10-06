@@ -12,6 +12,7 @@ class ComponentGrid;
 class HelpComponent : public ThemableComponent
                     , public IThemeSwitchable
                     , public IViewChanged
+                    , public RecalboxConf::IShowHelpNotification
 {
   public:
     /*!
@@ -101,6 +102,8 @@ class HelpComponent : public ThemableComponent
     unsigned int mIconColor;
     //! Text color
     unsigned int mTextColor;
+    //! Show flag
+    bool mShow;
 
     void PurgeCache();
 
@@ -146,4 +149,9 @@ class HelpComponent : public ThemableComponent
      */
     void SwitchToTheme(const ThemeData& theme, bool refreshOnly, IThemeSwitchTick* interface) override;
 
+    /*
+     * IShowHelpNotification implementation
+     */
+
+    void ConfigurationShowHelpChanged(const bool& value) override { mShow = value; }
 };
