@@ -66,6 +66,7 @@ HelpComponent::HelpComponent(WindowManager&window)
   , mHeight(0)
   , mIconColor(0x777777FF)
   , mTextColor(0x777777FF)
+  , mShow(RecalboxConf::Instance().GetShowHelp())
 {
 }
 
@@ -78,7 +79,7 @@ void HelpComponent::Refresh(const Help& newHelpItems, bool force)
   // Empty Help?
   //mGrid.ClearEntries();
   mHelp = newHelpItems;
-	if(!RecalboxConf::Instance().GetShowHelp() || mHelp.Empty()) return;
+	if (!RecalboxConf::Instance().GetShowHelp() || mHelp.Empty()) return;
 
   const int height = mFont->Height();
   mHeight = height;
@@ -128,6 +129,8 @@ void HelpComponent::Refresh(const Help& newHelpItems, bool force)
 
 void HelpComponent::Render(const Transform4x4f& parentTrans)
 {
+  if (!mShow) return;
+
 	if (mTotalWidth > 0)
   {
     Transform4x4f trans = parentTrans * getTransform();
