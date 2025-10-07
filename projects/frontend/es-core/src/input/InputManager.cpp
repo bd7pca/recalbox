@@ -166,7 +166,7 @@ std::vector<InputDevice> InputManager::BuildCurrentDeviceList()
   std::vector<InputDevice> result;
   for(const auto& item : mIdToDevices)
     result.push_back(item.second);
-  std::sort(result.begin(), result.end(), [] (const InputDevice& a, const InputDevice& b)
+  std::ranges::sort(result, [] (const InputDevice& a, const InputDevice& b)
   {
     if (a.Name() < b.Name()) return true;
     if (a.GUID() < b.GUID()) return true;
@@ -649,7 +649,6 @@ void InputManager::KeepDifferentPads(std::vector<InputDevice>& left, std::vector
   }
 }
 
-
 int InputManager::ConfigurableDeviceCount() const
 {
   int count = 0;
@@ -657,6 +656,12 @@ int InputManager::ConfigurableDeviceCount() const
     if(device.second.IsConfigurable())
       count++;
   return count;
+}
+
+void InputManager::GetRawButtonEvents(Array<SDL_Event>& to)
+{
+  for(auto& device : mIdToDevices)
+    device.second.GetRawButtonEvents(to);
 }
 
 
