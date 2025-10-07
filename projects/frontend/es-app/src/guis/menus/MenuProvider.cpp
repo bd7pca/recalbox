@@ -648,8 +648,8 @@ void MenuProvider::MenuSwitchChanged(const ItemSwitch& item, bool& value, int id
     case MenuItemType::RetroachievementsHardcore: mConf.SetRetroAchievementHardcore(value).Save(); break;
     case MenuItemType::Netplay: mConf.SetNetplayEnabled(value).Save(); break;
     case MenuItemType::UpdateCheck: mConf.SetUpdatesEnabled(value).Save(); break;
-    case MenuItemType::NetworkEnableWIFI: mConf.SetWifiEnabled(value); MenuModalTaskWIFI::CreateWIFITask(mWindow, value); ((MenuBuilder&)item.Parent()).RequestMenuRefresh(); break;
-    case MenuItemType::NetworkConnect: mConf.SetWifiConnect(value); MenuModalTaskWIFI::CreateWIFITask(mWindow, value); ((MenuBuilder&)item.Parent()).RequestMenuRefresh(); break;
+    case MenuItemType::NetworkEnableWIFI: mConf.SetWifiEnabled(value).Save(); MenuModalTaskWIFI::CreateWIFITask(mWindow, value); ((MenuBuilder&)item.Parent()).RequestMenuRefresh(); break;
+    case MenuItemType::NetworkConnect: mConf.SetWifiConnect(value).Save(); MenuModalTaskWIFI::CreateWIFITask(mWindow, value); ((MenuBuilder&)item.Parent()).RequestMenuRefresh(); break;
     case MenuItemType::ShowOnlyLastVersions: CheckHighLevelFilter(value, &RecalboxConf::SetShowOnlyLatestVersion, nullptr, false); break;
     case MenuItemType::ShowOnlyFavorites: CheckHighLevelFilter(value, &RecalboxConf::SetFavoritesOnly, "There is no favorite games in any system!", false); break;
     case MenuItemType::ShowFavoriteFirst: mConf.SetFavoritesFirst(value).Save(); break;
