@@ -11,6 +11,7 @@
 
 Networks::Networks()
   : StaticLifeCycleControler<Networks>("WifiScanner")
+  , mScan(false)
   , mSender(*this)
 {
   CollectWLANInterfaces();
@@ -94,6 +95,7 @@ void Networks::CollectWLANInterfaces()
 
 void Networks::StartScan()
 {
+  CollectWLANInterfaces();
   for(const String& interface : mWlanInterfaces)
     (void)Execute(String("wpa_cli -i ").Append(interface).Append(" scan"));
 }
@@ -119,7 +121,7 @@ void Networks::CollectResults()
         HotspotNames.insert(parts[4]);
       }
   }
-  std::sort(newList.begin(), newList.end(), [] (const HotSpot& a, const HotSpot& b) -> bool { if (a.Level() != b.Level()) return a.Level() > b.Level(); return a.Name() < b.Name(); });
+  std::ranges::sort(newList, [] (const HotSpot& a, const HotSpot& b) -> bool { if (a.Level() != b.Level()) return a.Level() > b.Level(); return a.Name() < b.Name(); });
   mGuardian.Lock();
   mHotSpotList = std::move(newList);
   mGuardian.UnLock();

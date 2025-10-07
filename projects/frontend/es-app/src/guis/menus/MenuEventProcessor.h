@@ -10,7 +10,7 @@
 class MenuEventProcessor
 {
   public:
-    MenuEventProcessor(MenuPersistantData& persistantData)
+    explicit MenuEventProcessor(MenuPersistantData& persistantData)
       : mPersistantData(persistantData)
       , mConf(RecalboxConf::Instance())
       , mCrtConf(CrtConf::Instance())
