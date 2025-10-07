@@ -4,6 +4,24 @@ This file will be processed and will be distributed with Recalbox Releases.
 The text, located between the first `## Version XXX` and the second one, will appear
 as release notes for end user on a Recalbox upgrade.
 
+## Version **10.0-patron-3-alpha-3.1**
+
+__French:__
+- Supression des index de tri dans les valeurs des options de theme (à l'affichage seulement)
+- Correction de l'option qui montre/cache la barre d'aide
+- Correction du scan des SSID WIFI quand on active le WIFI
+- Debounce des evenements boutons (à **tester sur un maximum de pads/boards**)
+  - Me prevenir si y'a des loupés dans les boutons
+  - Me prevenir si y'a des boutond fantomes appuyés/relachés
+
+__English:__
+- Remove sort indexes in theme option values (display only)
+- Fix show/hide helpbar
+- Fix SSID scan when switcho,ng the WIFI on
+- Debouncing button events (**please test thoroughly on all your available pads/boards**)
+  - Report any button miss
+  - Report any wrong button press/release
+
 ## Version **10.0-patron-3-alpha-3**
 
 __French:__

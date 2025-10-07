@@ -832,6 +832,30 @@ void InputDevice::RecordAxisNeutralPosition()
   }
 }
 
+int InputDevice::CaptureCurrentButtonState()
+{
+  int result = 0;
+  for(int i = mDeviceNbButtons; --i >= 0;)
+    if (SDL_JoystickGetButton(mDeviceSDL, i) != 0)
+      result |= 1 << i;
+  return result;
+}
+
+void InputDevice::GetRawButtonEvents(Array<SDL_Event>& to)
+{
+  int newState = CaptureCurrentButtonState();
+  int changed = mButtonStates ^ newState;
+
+  for(int i = mDeviceNbButtons; --i >= 0; )
+    if ((changed & (1 << i)) != 0)
+    {
+      to.Add({ .jbutton = { .type = (newState & (1 << i)) != 0 ? SDL_JOYBUTTONDOWN : SDL_JOYBUTTONUP, .timestamp = SDL_GetTicks(), .which = mDeviceId, .button = (Uint8)i, .state = (Uint8)((newState >> i) & 1), .padding1 = 0, .padding2 = 0 } });
+      { LOG(LogTrace) << "[InputDevice] Button " << i << ' ' << ((newState & (1 << i)) != 0 ? "down" : "up") << " - OldState: " << String().AppendHexa(mButtonStates) << " - NewState: " << String().AppendHexa(newState); }
+    }
+
+  mButtonStates = newState;
+}
+
 #ifndef SDL_JOYSTICK_IS_OVERRIDEN_BY_RECALBOX
 Path InputDevice::LookupPath()
 {
@@ -875,30 +899,6 @@ Path InputDevice::LookupPath()
   }
   { LOG(LogError) << "[InputDevice] Cannot lookup device path for pad " << Name(); }
   return Path::Empty;
-}
-
-int InputDevice::CaptureCurrentButtonState()
-{
-  int result = 0;
-  for(int i = mDeviceNbButtons; --i >= 0;)
-    if (SDL_JoystickGetButton(mDeviceSDL, i) != 0)
-      result |= 1 << i;
-  return result;
-}
-
-void InputDevice::GetRawButtonEvents(Array<SDL_Event>& to)
-{
-  int newState = CaptureCurrentButtonState();
-  int changed = mButtonStates ^ newState;
-
-  for(int i = mDeviceNbButtons; --i >= 0; )
-    if ((changed & (1 << i)) != 0)
-    {
-      to.Add({ .jbutton = { .type = (newState & (1 << i)) != 0 ? SDL_JOYBUTTONDOWN : SDL_JOYBUTTONUP, .timestamp = SDL_GetTicks(), .which = mDeviceId, .button = (Uint8)i, .state = (Uint8)((newState >> i) & 1), .padding1 = 0, .padding2 = 0 } });
-      { LOG(LogTrace) << "[InputDevice] Button " << i << ' ' << ((newState & (1 << i)) != 0 ? "down" : "up") << " - OldState: " << String().AppendHexa(mButtonStates) << " - NewState: " << String().AppendHexa(newState); }
-    }
-
-  mButtonStates = newState;
 }
 
 #endif
