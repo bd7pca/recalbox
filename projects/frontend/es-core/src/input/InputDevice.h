@@ -5,6 +5,7 @@
 #include <input/InputCompactEvent.h>
 #include <SDL2/SDL_joystick.h>
 #include <pugixml/pugixml.hpp>
+#include <SDL2/SDL_events.h>
 
 /*!
  * @brief Hold input configurations for a given device
@@ -82,6 +83,7 @@ class InputDevice
     int mPreviousHatsValues[sMaxHats];            //!< Recorded hat value for move detection
     int mPreviousAxisValues[sMaxAxis];            //!< Recorded axis value for move detection
     int mNeutralAxisValues[sMaxAxis];             //!< Neutral axis values
+    int mButtonStates;                            //!< Last button states
     bool mBatteryCharging;                        //!< Pad's battery is in charge
     bool mIsATruePad;                             //!< Allow elimination of SDL2 false pads
 
@@ -96,6 +98,12 @@ class InputDevice
     bool mHotkeyState;
     //! Select has been used to send hotkey events, don't send select!
     bool mKillSelect;
+
+    /*!
+     * @brief Get current state of all buttons in a bitflag
+     * @return Bitflag of button state
+     */
+    int CaptureCurrentButtonState();
 
     /*!
      * @brief Convert Entry to Compact Entry.
@@ -219,6 +227,7 @@ class InputDevice
       , mPreviousHatsValues{ 0 }
       , mPreviousAxisValues{ 0 }
       , mNeutralAxisValues{ 0 }
+      , mButtonStates(0)
       , mBatteryCharging(false)
       , mIsATruePad(false)
       , mConfiguring(false)
@@ -274,6 +283,13 @@ class InputDevice
 
     [[nodiscard]] bool IsKeyboard() const { return mDeviceId == InputEvent::sKeyboardDevice; }
     [[nodiscard]] bool IsPad()      const { return mDeviceId != InputEvent::sKeyboardDevice && mDeviceId != InputEvent::sMouseDevice; }
+
+    /*!
+     * @brief Rebuild button event from last button states and add rebuilt SDL_Event to the given list
+     * also store the new 'last button state'
+     * @param to Event list
+     */
+    void GetRawButtonEvents(Array<SDL_Event>& to);
 
     /*!
      * @brief Get recorded axis value for a particular axis

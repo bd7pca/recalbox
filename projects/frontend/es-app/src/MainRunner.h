@@ -138,6 +138,13 @@ class MainRunner
     bool mShouldSwitchToPatronMusics;
 
     /*!
+     * @brief Process SDL2 event
+     * @param window Window manager
+     * @param event SDL2 event to process
+     */
+    void ProcessSDLEvent(ApplicationWindow& window, SDL_Event& event);
+
+    /*!
      * @brief Reset last exit state
      */
     static void ResetExitState() { sQuitRequested = false; }

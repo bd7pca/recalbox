@@ -312,6 +312,24 @@ void MainRunner::DeleteReadyFlagFile()
   (void)ready.Delete();
 }
 
+void MainRunner::ProcessSDLEvent(ApplicationWindow& window, SDL_Event& event)
+{
+  for(;;)
+  {
+    //{ LOG(LogInfo) << "[MainRunner] Event in Loop event."; }
+    InputCompactEvent compactEvent = InputManager::Instance().ManageSDLEvent(&window, event);
+    // TODO: invert those lines, special events should be managed by the board in priority
+    if (!ProcessSpecialInputs(compactEvent))
+      if (!Board::Instance().ProcessSpecialInputs(compactEvent, this))
+        if (!compactEvent.Empty())
+          window.ProcessInput(compactEvent);
+    // Mouse Wheel event must resend a null move
+    if (event.type == SDL_MOUSEWHEEL)
+      if ((int)event.wheel.which >= 0) { event.wheel.which = -1; continue; }
+    break;
+  }
+}
+
 MainRunner::ExitState MainRunner::MainLoop(ApplicationWindow& window, SystemManager& systemManager, SyncMessageFactory& syncMessageFactory)
 {
   // Allow joystick event
@@ -326,56 +344,42 @@ MainRunner::ExitState MainRunner::MainLoop(ApplicationWindow& window, SystemMana
   for(;;)
   {
     // File watching
-    InputManager::Instance().WatchJoystickAddRemove(&window);
+    InputManager& inputManager = InputManager::Instance();
+    inputManager.WatchJoystickAddRemove(&window);
 
     // Sync'ed message
     syncMessageFactory.DispatchMessage();
 
-    // SDL
-    SDL_Event event;
-    while (SDL_PollEvent(&event) != 0)
-    {
-      switch (event.type)
+    // Get SDL events
+    Array<SDL_Event> events;
+    SDL_Event sdlevent;
+    while (SDL_PollEvent(&sdlevent) != 0)
+      switch (sdlevent.type)
       {
         case SDL_QUIT: return ExitState::Quit;
         case SDL_TEXTINPUT:
         {
-          window.textInput(event.text.text);
+          window.textInput(sdlevent.text.text);
           break;
         }
         case SDL_JOYHATMOTION:
-        case SDL_JOYBUTTONDOWN:
-        case SDL_JOYBUTTONUP:
         case SDL_KEYDOWN:
         case SDL_KEYUP:
         case SDL_JOYAXISMOTION:
-        //case SDL_JOYDEVICEADDED:
-        //case SDL_JOYDEVICEREMOVED:
         case SDL_MOUSEBUTTONDOWN:
         case SDL_MOUSEBUTTONUP:
-        case SDL_MOUSEWHEEL:
-        {
-          // Convert event
-          for(;;)
-          {
-            //{ LOG(LogInfo) << "[MainRunner] Event in Loop event."; }
-            InputCompactEvent compactEvent = InputManager::Instance().ManageSDLEvent(&window, event);
-            // TODO: invert those lines, special events should be managed by the board in priority
-            if (!ProcessSpecialInputs(compactEvent))
-              if (!Board::Instance().ProcessSpecialInputs(compactEvent, this))
-                if (!compactEvent.Empty())
-                  window.ProcessInput(compactEvent);
-            // Mouse Wheel event must resend a null move
-            if (event.type == SDL_MOUSEWHEEL)
-              if ((int)event.wheel.which >= 0) { event.wheel.which = -1; continue; }
-            break;
-          }
-          // Quit?
-          if (window.Closed()) RequestQuit(ExitState::Quit);
-          break;
-        }
+        case SDL_MOUSEWHEEL: events.Add(sdlevent); break;
         default: break;
       }
+
+    // Add recreated button events
+    inputManager.GetRawButtonEvents(events);
+
+    // Process loop
+    for(SDL_Event& event : events)
+    {
+       ProcessSDLEvent(window, event);
+       if (window.Closed()) RequestQuit(ExitState::Quit);
     }
 
     if (window.isSleeping() && !GameClipView::IsGameClipEnabled())
