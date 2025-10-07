@@ -172,6 +172,12 @@ class InputManager : public StaticLifeCycleControler<InputManager>
      */
     int GetDeviceIndexFromId(SDL_JoystickID id);
 
+    /*!
+     * @brief Add rebuilt SDL button events to the 'to' array
+     * @param to Event list
+     */
+    void GetRawButtonEvents(Array<SDL_Event>& to);
+
   private:
     //! Device list
     typedef std::vector<InputDevice> InputDeviceList;
