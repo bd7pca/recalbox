@@ -472,14 +472,17 @@ void InputDevice::SaveToXml(pugi::xml_node parent) const
   if(mDeviceId == InputEvent::sKeyboardDevice)
   {
     cfg.append_attribute("type") = "keyboard";
+    cfg.append_attribute("deviceName") = "Keyboard";
   }else{
     cfg.append_attribute("type") = "joystick";
+    cfg.append_attribute("deviceName") = mDeviceName.data();
   }
 
   cfg.append_attribute("deviceGUID") = GUID().c_str();
   cfg.append_attribute("deviceNbAxes") = mDeviceNbAxes;
   cfg.append_attribute("deviceNbHats") = mDeviceNbHats;
   cfg.append_attribute("deviceNbButtons") = mDeviceNbButtons;
+  cfg.append_attribute("version") = "2";
 
   for (int i = (int)Entry::__Count; --i >= 0; )
   {
