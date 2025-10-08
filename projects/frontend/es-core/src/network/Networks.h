@@ -137,6 +137,12 @@ class Networks : public StaticLifeCycleControler<Networks>
      */
     String IP(IPVersion ipVersion, Interfaces interfaces);
 
+    /*!
+     * @brief Check if there is as least one WIFI interface
+     * @return True if at least one WIFI interface is available, false otherwise
+     */
+    bool HasWIFIInterface() { return !mWlanInterfaces.empty(); }
+
   private:
     //! Sleep time between 2 scans
     static constexpr int sSleepTime = 1000 * 10;
