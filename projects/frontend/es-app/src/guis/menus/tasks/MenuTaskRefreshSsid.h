@@ -12,6 +12,7 @@
 class MenuTaskRefreshSSID : public IMenuBackgroundTask
                           , private ISyncMessageReceiver<void>
                           , private IWifiHotspotListChanged
+                          , private RecalboxConf::IWifiEnabledNotification
 {
   public:
     MenuTaskRefreshSSID(ItemSelector<String>& ssids)
@@ -59,4 +60,10 @@ class MenuTaskRefreshSSID : public IMenuBackgroundTask
      * New hotspot list is available in the Wifi class
      */
     void WifiHotspotListChanged(Networks& wifi) final { mLastList = wifi.HotspotList(); mSender.Send(); }
+
+    /*
+     * RecalboxConf::IWifiEnabledNotification implementation
+     */
+
+    void ConfigurationWifiEnabledChanged(const bool& value) override { (void)value; mSender.Send(); }
 };

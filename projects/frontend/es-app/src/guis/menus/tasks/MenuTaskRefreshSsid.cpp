@@ -28,10 +28,9 @@ void MenuTaskRefreshSSID::ReceiveSyncMessage()
     for(const Networks::HotSpot& ssid : mLastList)
       newList.push_back({Networks::FormatHotspot(ssid), ssid.Name() });
   }
-  if (newList.empty()) newList.push_back({ _("NO WIFI ACCESS POINT"), String::Empty });
+  if (newList.empty()) newList.push_back({ RecalboxConf::Instance().GetWifiEnabled() ? _("SCANNING...") : _("NO WIFI ACCESS POINT"), String::Empty });
 
   // Refresh item
   String previousSelectedValue = mSSIDs.SelectedValue();
   mSSIDs.ChangeSelectionItems(newList, previousSelectedValue, String::Empty);
 }
-
