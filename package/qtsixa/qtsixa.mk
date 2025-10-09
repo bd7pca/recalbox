@@ -9,7 +9,7 @@ QTSIXA_SITE = $(call github,recalbox,qtsixa,$(QTSIXA_VERSION))
 QTSIXA_LICENSE = GPL-2.0
 QTSIXA_LICENSE_FILES = COPYING
 
-QTSIXA_DEPENDENCIES = sdl linux-headers libusb libusb-compat
+QTSIXA_DEPENDENCIES = linux-headers libusb libusb-compat
 
 QTSIXA_INCLUDES =-I$(STAGING_DIR)/usr/include
 QTSIXA_CFLAGS = -D__ARM_PCS_VFP -DARM_ARCH -Wall $(QTSIXA_INCLUDES)

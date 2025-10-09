@@ -24,12 +24,6 @@ RETROARCH_CONF_OPTS += --enable-sdl2
 RETROARCH_DEPENDENCIES += sdl2
 else
 RETROARCH_CONF_OPTS += --disable-sdl2
-ifeq ($(BR2_PACKAGE_SDL),y)
-RETROARCH_CONF_OPTS += --enable-sdl
-RETROARCH_DEPENDENCIES += sdl
-else
-RETROARCH_CONF_OPTS += --disable-sdl
-endif
 endif
 
 ifeq ($(BR2_PACKAGE_LIBDRM),y)

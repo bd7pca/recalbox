@@ -82,7 +82,6 @@ menu "Recalbox"
     endmenu
   endmenu
          source "$BR2_EXTERNAL_RECALBOX_PATH/package/evwait/Config.in"
-         source "$BR2_EXTERNAL_RECALBOX_PATH/package/guichan/Config.in"
          source "$BR2_EXTERNAL_RECALBOX_PATH/package/libenet/Config.in"
          source "$BR2_EXTERNAL_RECALBOX_PATH/package/mali-450/Config.in"
          source "$BR2_EXTERNAL_RECALBOX_PATH/package/moonlight-embedded/Config.in"
