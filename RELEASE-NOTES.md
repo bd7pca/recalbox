@@ -4,6 +4,24 @@ This file will be processed and will be distributed with Recalbox Releases.
 The text, located between the first `## Version XXX` and the second one, will appear
 as release notes for end user on a Recalbox upgrade.
 
+## Version **10.0-patron-3-alpha-3.2**
+
+__French:__
+- Correction des problèmes de settings de MAME
+- Affiche "Scanning..." dans le selecteur de SSID WIFI quand c'est necessaire
+- Correction dans les thèmes:
+  - Retire les index de trui numerique dans les valuers de subset des thèmes (affichage uniquement)
+  - Corrige les variables ${game.lastplayed}/${game.timesplayed}/${game.totalplayed} dans les thèmes
+  - Corrige le format des date de sortie des systèmes
+
+__English:__
+- Fix MAME settings issues
+- Display "Scanning..." in WIFI SSID selector when required
+- Fix themes:
+  - Trim sort index in Theme subset values (display only)
+  - Fix variables ${game.lastplayed/timesplayed/totalplayed}
+  - Fix system release date format
+
 ## Version **10.0-patron-3-alpha-3.1**
 
 __French:__
