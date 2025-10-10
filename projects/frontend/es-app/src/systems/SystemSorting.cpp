@@ -15,7 +15,7 @@ int SortingName(SystemData* const& a, SystemData* const& b)
 
 int SortingReleaseDate(SystemData* const& a, SystemData* const& b)
 {
-  return (a->Descriptor().ReleaseDate() - b->Descriptor().ReleaseDate());
+  return (a->Descriptor().ReleaseDate().ToEpochTime() - b->Descriptor().ReleaseDate().ToEpochTime());
 }
 
 int Sorting1Type2Name(SystemData* const& a, SystemData* const& b)
@@ -29,7 +29,7 @@ int Sorting1Type2Name(SystemData* const& a, SystemData* const& b)
 int Sorting1Type2ReleaseDate(SystemData* const& a, SystemData* const& b)
 {
   if (a->Descriptor().Type() == b->Descriptor().Type())
-    return a->Descriptor().ReleaseDate() - b->Descriptor().ReleaseDate();
+    return a->Descriptor().ReleaseDate().ToEpochTime() - b->Descriptor().ReleaseDate().ToEpochTime();
 
   return ((int)a->Descriptor().Type() - (int)b->Descriptor().Type());
 }
@@ -46,7 +46,7 @@ int Sorting1Manufacturer2ReleaseDate(SystemData* const& a, SystemData* const& b)
 {
   if (a->Descriptor().Manufacturer() == b->Descriptor().Manufacturer())
   {
-    return a->Descriptor().ReleaseDate() - b->Descriptor().ReleaseDate();
+    return a->Descriptor().ReleaseDate().ToEpochTime() - b->Descriptor().ReleaseDate().ToEpochTime();
   }
   return strcmp(a->Descriptor().Manufacturer().data(), b->Descriptor().Manufacturer().data());
 }
@@ -67,7 +67,7 @@ int Sorting1Type2Manufacturer3ReleaseDate(SystemData* const& a, SystemData* cons
   if (a->Descriptor().Type() == b->Descriptor().Type())
   {
     if (a->Descriptor().Manufacturer() == b->Descriptor().Manufacturer())
-      return a->Descriptor().ReleaseDate() - b->Descriptor().ReleaseDate();
+      return a->Descriptor().ReleaseDate().ToEpochTime() - b->Descriptor().ReleaseDate().ToEpochTime();
     return strcmp(a->Descriptor().Manufacturer().data(), b->Descriptor().Manufacturer().data());
   }
   return ((int)a->Descriptor().Type() - (int)b->Descriptor().Type());

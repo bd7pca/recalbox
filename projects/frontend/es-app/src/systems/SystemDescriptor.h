@@ -6,6 +6,7 @@
 #include <utils/os/fs/Path.h>
 #include <emulators/EmulatorList.h>
 #include "utils/storage/Array.h"
+#include "utils/datetime/DateTime.h"
 #include <games/SupportTypes.h>
 
 class SystemDescriptor
@@ -44,7 +45,7 @@ class SystemDescriptor
     SystemDescriptor()
       : mIcon(0)
       , mScreenScraperID(0)
-      , mReleaseDate(0)
+      , mReleaseDate(0LL)
       , mType(SystemType::Unknown)
       , mPad(DeviceRequirement::Unknown)
       , mKeyboard(DeviceRequirement::Unknown)
@@ -137,7 +138,7 @@ class SystemDescriptor
       mPad = ConvertDeviceRequirement(pad);
       mKeyboard = ConvertDeviceRequirement(keyboard);
       mMouse = ConvertDeviceRequirement(mouse);
-      if (!String(releasedate).Remove('-').TryAsInt(mReleaseDate)) mReleaseDate = 0;
+      DateTime::ParseFromString("%YYYY-%MM", releasedate, mReleaseDate);
       mManufacturer = manufacturer;
       mLightgun = lightgun;
       mCrtInterlaced = multiresolution;
@@ -186,7 +187,7 @@ class SystemDescriptor
 
     [[nodiscard]] int ScreenScaperID() const { return mScreenScraperID; }
 
-    [[nodiscard]] int ReleaseDate() const { return mReleaseDate; }
+    [[nodiscard]] DateTime ReleaseDate() const { return mReleaseDate; }
     [[nodiscard]] const String& Manufacturer() const { return mManufacturer; }
 
     [[nodiscard]] SystemType Type() const { return mType; }
@@ -322,7 +323,7 @@ class SystemDescriptor
     // Scraper
     int                mScreenScraperID; //!< ScreenScraper ID
     // Properties
-    int                mReleaseDate;     //!< Release date in numeric format yyyymm
+    DateTime           mReleaseDate;     //!< Release date in numeric format yyyymm
     String             mManufacturer;    //!< Manufacturer ("Nintendo")
     SystemType         mType;            //!< System type
     DeviceRequirement  mPad;             //!< Pad state
