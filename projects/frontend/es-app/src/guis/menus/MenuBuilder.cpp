@@ -107,7 +107,11 @@ void MenuBuilder::BuildThemeOptionSelector(const InheritableContext& context, co
 
   // Build list
   SelectorEntry<String>::List list;
-  for (const String& s : values) list.push_back({ s.ToTrimLeft("0123456789-. "), s, s == realSelected });
+  for (const String& s : values)
+  {
+    bool hasSeparator = (unsigned int)s.Find('.') < 8 || (unsigned int)s.Find('-') < 8;
+    list.push_back({ hasSeparator ? s.ToTrimLeft("0123456789-. ") : s, s, s == realSelected });
+  }
   // Create menu entry
   ItemSelector<String>* existing = AsList<String>(item.Type());
   if (existing != nullptr) existing->ChangeSelectionItems(list, realSelected, list.front().mValue).SetSelectable(true);
@@ -770,7 +774,7 @@ void MenuBuilder::AddItem(const InheritableContext& context, const ItemDefinitio
     case MenuItemType::DecorateGames: { AddMultiList<RecalboxConf::GamelistDecoration>(context, item, mDataProvider.GetDecorationEntries(*Context().System()), defaultGrayed); break; }
     case MenuItemType::HighlightRegion: { AddList<Regions::GameRegions>(context, item, MenuDataProvider::GetRegionEntries(*Context().System()), Regions::Clamp(mConf.GetSystemRegionFilter(*Context().System())), Regions::GameRegions::Unknown, defaultGrayed); break; }
     case MenuItemType::SearchOtherVersions: //{ AddAction(context, item, true, defaultGrayed); break; }
-    case MenuItemType::SearchByLicence: { AddAction(context, item, true, defaultGrayed); break; }
+    case MenuItemType::SearchByLicence: //{ AddAction(context, item, true, defaultGrayed); break; }
     case MenuItemType::RunSaveStates: { AddAction(context, item, true, defaultGrayed); break; }
     case MenuItemType::SetGameToBootOn: { AddSwitch(context, item, Context().Game()->RomPath().ToString() == mConf.GetAutorunGamePath(), defaultGrayed); break; }
     case MenuItemType::DeleteGame: { AddAction(context, item, true, defaultGrayed); break; }
