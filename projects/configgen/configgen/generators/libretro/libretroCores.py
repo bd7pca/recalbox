@@ -33,9 +33,10 @@ class LibretroCores:
         import shutil
         import configgen.recalboxFiles as recalboxFiles
         if self.system.CRTAdapter == CRTAdapter.RECALBOXRGBJAMMA:
-            shutil.copyfile(recalboxFiles.mameDefaultFileJamma, recalboxFiles.mameDefaultFile)
+            mameControllerSettings = "/jamma.cfg"
         else:
-            shutil.copyfile(recalboxFiles.mameDefaultFileKeyboard, recalboxFiles.mameDefaultFile)
+            mameControllerSettings = "/keyboard.cfg"
+        shutil.copyfile(recalboxFiles.mameDefaultFolder + mameControllerSettings, recalboxFiles.mameSettingsFile)
 
     @staticmethod
     def configureOpera(coreSettings: keyValueSettings):
