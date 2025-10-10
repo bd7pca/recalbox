@@ -725,7 +725,7 @@ void ThemeData::resolveSystemVariable(const Path& refPath, const String& systemT
           .Replace("$pad", SystemDescriptor::ConvertDeviceRequirementToString(mSystem->Descriptor().PadRequirement()))
           .Replace("$keyboard", SystemDescriptor::ConvertDeviceRequirementToString(mSystem->Descriptor().KeyboardRequirement()))
           .Replace("$mouse", SystemDescriptor::ConvertDeviceRequirementToString(mSystem->Descriptor().MouseRequirement()))
-          .Replace("$releaseyear", String(mSystem->Descriptor().ReleaseDate() / 100))
+          .Replace("$releaseyear", String(mSystem->Descriptor().ReleaseDate().Year()))
           .Replace("$netplay", mSystem->Descriptor().HasNetPlayCores() ? "yes" : "no")
           .Replace("$lightgun", mSystem->Descriptor().LightGun() ? "yes" : "no");
       if (mGameResolver != nullptr) mGameResolver->ResolveVariableIn(path);

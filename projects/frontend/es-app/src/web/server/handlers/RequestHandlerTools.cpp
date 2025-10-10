@@ -1818,7 +1818,7 @@ JSONBuilder RequestHandlerTools::SerializeSystemListToJSON(const SystemManager::
                 .Field("themeFolder", desc.ThemeFolder())
                 .Field("themeRegion", configuration.AsString("emulationstation.theme.region"))
                 .Field("manufacturer", desc.Manufacturer())
-                .Field("releaseDate", desc.ReleaseDate())
+                .Field("releaseDate", desc.ReleaseDate().ToStringFormat("%YYYY-%MM"))
                 .Field("romPath", romPath)
                 .Field("extensions", desc.Extension())
                 .Field("type", (int)desc.Type())
