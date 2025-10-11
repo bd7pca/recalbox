@@ -114,7 +114,7 @@ class SupermodelGenerator(Generator):
     # -wide-bg When wide-screen mode is enabled, also expand the 2D background layer to screen width
     @staticmethod
     def GetScreenRatio(system: Emulator) -> List[str]:
-        return ["-wide-screen -wide-bg"] if system.WideScreenMode else ["-no-wide-screen"]
+        return ["-wide-screen",  "-wide-bg"] if system.WideScreenMode else ["-no-wide-screen"]
 
     @staticmethod
     def GetUpscale(system: Emulator) -> List[str]:
