@@ -135,7 +135,10 @@ class LibretroConfigCRTSwitchres:
                             config["crt_switch_resolution"] = RetroarchScreenTypeIndex.PAL.value
                         else:
                             if system.CRTResolutionType == CRTResolutionType.Force240:
-                                config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHz15Forced240p.value
+                                if system.HDGame:
+                                    config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHz15Forced240p.value
+                                else:
+                                    config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHz15ForcedProgressive.value
                             else:
                                 config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHz15.value
                     if system.CRTAvoidInterlacedTateHandhelds:
@@ -154,29 +157,50 @@ class LibretroConfigCRTSwitchres:
                         config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHz31.value
                 case CRTScreenType.kHzMulti1525:
                     if system.CRTResolutionType == CRTResolutionType.Force240:
-                        config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHz15.value
+                        if system.HDGame:
+                            config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHz15Forced240p.value
+                        else:
+                            config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHz15ForcedProgressive.value
                     elif system.CRTResolutionType == CRTResolutionType.Force384:
                         config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHz25Forced384p.value
                     else:
                         if system.CRTAdapter == CRTAdapter.RECALBOXRGBJAMMA:
-                            config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHzMulti1525.value
+                            if system.HDGame:
+                                config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHzMulti1525.value
+                            else:
+                                config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHz15Jamma.value
                         else:
-                            config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHzMulti1525TV.value
+                            if system.HDGame:
+                                config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHzMulti1525TV.value
+                            else:
+                                config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHz15.value
                 case CRTScreenType.kHzMulti1531:
                     if system.CRTResolutionType == CRTResolutionType.Force480:
                         config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHz31.value
                     elif system.CRTResolutionType == CRTResolutionType.Force240:
-                        config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHz15Forced240p.value
+                        if system.HDGame:
+                            config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHz15Forced240p.value
+                        else:
+                            config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHz15ForcedProgressive.value
                     elif system.CRTResolutionType == CRTResolutionType.Force480i:
                         config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHz15.value
                     else:
                         if system.CRTAdapter == CRTAdapter.RECALBOXRGBJAMMA:
-                            config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHzMulti1531.value
+                            if system.HDGame:
+                                config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHzMulti1531.value
+                            else:
+                                config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHz15Jamma.value
                         else:
-                            config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHzMulti1531TV.value
+                            if system.HDGame:
+                                config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHzMulti1531TV.value
+                            else:
+                                config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHz15.value
                 case CRTScreenType.kHzTriFreq:
                     if system.CRTResolutionType == CRTResolutionType.Force240:
-                        config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHz15Forced240p.value
+                        if system.HDGame:
+                            config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHz15Forced240p.value
+                        else:
+                            config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHz15ForcedProgressive.value
                     elif system.CRTResolutionType == CRTResolutionType.Force480:
                         config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHz31.value
                     elif system.CRTResolutionType == CRTResolutionType.Force480i:
@@ -185,9 +209,15 @@ class LibretroConfigCRTSwitchres:
                         config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHz25Forced384p.value
                     else:
                         if system.CRTAdapter == CRTAdapter.RECALBOXRGBJAMMA:
-                            config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHzTriFreq.value
+                            if system.HDGame:
+                                config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHzTriFreq.value
+                            else:
+                                config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHz15Jamma.value
                         else:
-                            config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHzTriFreqTV.value
+                            if system.HDGame:
+                                config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHzTriFreqTV.value
+                            else:
+                                config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHz15.value
 
             if system.CRTSuperrez in ["1920", "2560", "3840"]:
                 config["video_font_path"] = '"/usr/share/fonts/truetype/ubuntu_condensed-4x_wide.ttf"'
