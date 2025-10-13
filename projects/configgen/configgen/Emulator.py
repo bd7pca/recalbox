@@ -37,6 +37,7 @@ class ExtraArguments:
      jammalayoutp1: str = ""
      jammalayoutp2: str = ""
      lightgunluminosity: int = 0
+     hdgame: bool = False
 
 
 class Emulator:
@@ -120,6 +121,7 @@ class Emulator:
 
         # Other Args
         self._sgb: bool = False
+        self._hdgame: bool = False
 
     def __guessBestStringValue(self, recalboxConf: keyValueSettings, key: str, defaultValue: str) -> str:
         return recalboxConf.getString(self._name + '.' + key,
@@ -209,6 +211,7 @@ class Emulator:
 
         # Other Args
         self._sgb: bool = arguments.sgb
+        self._hdgame: bool = arguments.hdgame
 
         # Video mode direct override
         from configgen.utils.architecture import Architecture
@@ -458,6 +461,9 @@ class Emulator:
 
     @property
     def SuperGameBoy(self) -> bool: return self._sgb
+
+    @property
+    def HDGame(self) -> bool: return self._hdgame
 
     @property
     def JammaLayoutP1(self) -> JammaLayout: return JammaLayout.fromString(self._jammalayoutp1)
