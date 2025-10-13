@@ -15,8 +15,8 @@ def before(mocker):
 
 def configureForCrt(emulator: Emulator, crtvideostandard="auto", crtresolutiontype="auto", crtscreentype="15kHz",
                     crtadaptor="recalboxrgbdual", crtregion="auto", crtscanlines="", rotation=0, verticalgame=False,
-                    crtsuperrez = "1", crtsignaltype = "RGB", lightgunluminosity = 0, widescreen=False, avoid_interlaced = False, avoid_interlaced_on_tate_and_handhelds=False
-                    ):
+                    crtsuperrez = "1", crtsignaltype = "RGB", lightgunluminosity = 0, widescreen=False, avoid_interlaced = False, avoid_interlaced_on_tate_and_handhelds=False,
+                    hdgame = False):
     recalCrtConf = keyValueSettings("")
     recalCrtConf.setBool("options.video.avoidinterlaced", avoid_interlaced)
     recalCrtConf.setBool("options.video.avoidinterlacedontatehandhelds", avoid_interlaced_on_tate_and_handhelds)
@@ -25,7 +25,7 @@ def configureForCrt(emulator: Emulator, crtvideostandard="auto", crtresolutionty
                                       crtscreentype,
                                       crtadaptor, crtregion,
                                       crtscanlines, rotation=rotation, verticalgame=verticalgame,
-                                      crtsuperrez=crtsuperrez, crtsignaltype=crtsignaltype, lightgunluminosity=lightgunluminosity),
+                                      crtsuperrez=crtsuperrez, crtsignaltype=crtsignaltype, lightgunluminosity=lightgunluminosity, hdgame=hdgame),
                        recalCrtConf)
     emulator.WideScreenMode = widescreen
     return emulator
@@ -175,7 +175,7 @@ def test_given_multi1531_and_auto_res_then_use_auto(mocker):
         crtscreentype="kHzMulti1531", crtresolutiontype="auto", crtscanlines="heavy")
     config_lines, core_config, pre, post = LibretroConfigCRTSwitchres().createConfigFor(emulator, "Mario.smc")
 
-    assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHzMulti1531TV.value
+    assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHz15.value
 
 def test_given_multi1531_and_480p_res_then_use_480p(mocker):
     emulator = configureForCrt(
@@ -191,7 +191,7 @@ def test_given_multi1525_and_auto_res_then_use_auto(mocker):
         crtscreentype="kHzMulti1525", crtresolutiontype="auto", crtscanlines="heavy")
     config_lines, core_config, pre, post = LibretroConfigCRTSwitchres().createConfigFor(emulator, "Mario.smc")
 
-    assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHzMulti1525TV.value
+    assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHz15.value
 
 def test_given_multi1525_and_240p_res_then_use_240p(mocker):
     emulator = configureForCrt(
@@ -199,7 +199,7 @@ def test_given_multi1525_and_240p_res_then_use_240p(mocker):
         crtscreentype="kHzMulti1525", crtresolutiontype="240", crtscanlines="heavy")
     config_lines, core_config, pre, post = LibretroConfigCRTSwitchres().createConfigFor(emulator, "Mario.smc")
 
-    assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHz15.value
+    assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHz15ForcedProgressive.value
 
 def test_given_trisync_and_auto_res_then_use_auto(mocker):
     emulator = configureForCrt(
@@ -207,7 +207,7 @@ def test_given_trisync_and_auto_res_then_use_auto(mocker):
         crtscreentype="kHzTriFreq", crtresolutiontype="auto", crtscanlines="heavy")
     config_lines, core_config, pre, post = LibretroConfigCRTSwitchres().createConfigFor(emulator, "Mario.smc")
 
-    assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHzTriFreqTV.value
+    assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHz15.value
 
 def test_given_trisync_and_240p_res_then_use_240p(mocker):
     emulator = configureForCrt(
@@ -215,7 +215,7 @@ def test_given_trisync_and_240p_res_then_use_240p(mocker):
         crtscreentype="kHzTriFreq", crtresolutiontype="240", crtscanlines="heavy")
     config_lines, core_config, pre, post = LibretroConfigCRTSwitchres().createConfigFor(emulator, "Mario.smc")
 
-    assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHz15Forced240p.value
+    assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHz15ForcedProgressive.value
 
 def test_given_trisync_and_480p_res_then_use_480p(mocker):
     emulator = configureForCrt(
@@ -402,7 +402,7 @@ def test_given_rrgb2_forced_50hz_then_should_choose_pal_mode_on_composite():
 def test_given_480p_game_then_should_choose_240p_mode():
     emulator = configureForCrt(
         Emulator(name='dreamcast', videoMode='720x240', ratio='auto', emulator='libretro', core='flycast'),
-        crtresolutiontype="240", crtscreentype="kHz15",  crtvideostandard="auto")
+        crtresolutiontype="240", crtscreentype="kHz15",  crtvideostandard="auto", hdgame=True)
     config_lines, core_config, pre, post = LibretroConfigCRTSwitchres().createConfigFor(emulator, "Mario.smc")
 
     assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHz15Forced240p.value
@@ -529,7 +529,7 @@ def test_given_240_on_kHzMulti1531_should_force15khz_with_no_interlaced():
         crtresolutiontype="240", crtscreentype="kHzMulti1531", crtadaptor="recalboxrgbdual2", crtsuperrez="0")
     config_lines, core_config, pre, post = LibretroConfigCRTSwitchres().createConfigFor(emulator, "Sonic.chd")
 
-    assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHz15Forced240p.value
+    assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHz15ForcedProgressive.value
 
 
 def test_given_480i_on_kHzMulti1531_should_force15khz_with_interlaced():
@@ -563,7 +563,7 @@ def test_given_trisync_and_rgb_dual_then_use_tv_tri_freq_mode():
         crtresolutiontype="auto", crtscreentype="kHzTriFreq", crtadaptor="recalboxrgbdual2", crtsuperrez="0")
     config_lines, core_config, pre, post = LibretroConfigCRTSwitchres().createConfigFor(emulator, "Mario.zip")
 
-    assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHzTriFreqTV.value
+    assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHz15.value
 
 def test_given_trisync_and_rgb_jamma_then_use_arcade_tri_freq_mode():
     emulator = configureForCrt(
@@ -571,7 +571,7 @@ def test_given_trisync_and_rgb_jamma_then_use_arcade_tri_freq_mode():
         crtresolutiontype="auto", crtscreentype="kHzTriFreq", crtadaptor="recalboxrgbjamma", crtsuperrez="0")
     config_lines, core_config, pre, post = LibretroConfigCRTSwitchres().createConfigFor(emulator, "Mario.zip")
 
-    assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHzTriFreq.value
+    assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHz15Jamma.value
 
 
 def test_given_1531_and_rgb_jamma_then_use_arcade_1531_mode():
@@ -580,7 +580,7 @@ def test_given_1531_and_rgb_jamma_then_use_arcade_1531_mode():
         crtresolutiontype="auto", crtscreentype="kHzMulti1531", crtadaptor="recalboxrgbjamma", crtsuperrez="0")
     config_lines, core_config, pre, post = LibretroConfigCRTSwitchres().createConfigFor(emulator, "Mario.zip")
 
-    assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHzMulti1531.value
+    assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHz15Jamma.value
 
 def test_given_1531_and_rgb_dual_then_use_tv_1531_mode():
     emulator = configureForCrt(
@@ -588,7 +588,7 @@ def test_given_1531_and_rgb_dual_then_use_tv_1531_mode():
         crtresolutiontype="auto", crtscreentype="kHzMulti1531", crtadaptor="recalboxrgbdual2", crtsuperrez="0")
     config_lines, core_config, pre, post = LibretroConfigCRTSwitchres().createConfigFor(emulator, "Mario.zip")
 
-    assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHzMulti1531TV.value
+    assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHz15.value
 
 
 def test_given_1525_and_rgb_jamma_then_use_arcade_1525_mode():
@@ -597,7 +597,7 @@ def test_given_1525_and_rgb_jamma_then_use_arcade_1525_mode():
         crtresolutiontype="auto", crtscreentype="kHzMulti1525", crtadaptor="recalboxrgbjamma", crtsuperrez="0")
     config_lines, core_config, pre, post = LibretroConfigCRTSwitchres().createConfigFor(emulator, "Mario.zip")
 
-    assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHzMulti1525.value
+    assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHz15Jamma.value
 
 def test_given_1525_and_rgb_dual_then_use_tv_1525_mode():
     emulator = configureForCrt(
@@ -605,7 +605,7 @@ def test_given_1525_and_rgb_dual_then_use_tv_1525_mode():
         crtresolutiontype="auto", crtscreentype="kHzMulti1525", crtadaptor="recalboxrgbdual2", crtsuperrez="0")
     config_lines, core_config, pre, post = LibretroConfigCRTSwitchres().createConfigFor(emulator, "Mario.zip")
 
-    assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHzMulti1525TV.value
+    assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHz15.value
 
 
 def test_given_1525_and_force_384p_then_use_384p_mode():
@@ -623,5 +623,83 @@ def test_given_trifreq_and_force_384p_then_use_384p_mode():
     config_lines, core_config, pre, post = LibretroConfigCRTSwitchres().createConfigFor(emulator, "scud.zip")
 
     assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHz25Forced384p.value
+
+def test_given_15khz_and_force_240p_on_psx_then_use_force15kHzprogressive_mode():
+    emulator = configureForCrt(
+        Emulator(name='psx', videoMode='1920x1080', ratio='auto', emulator='libretro', core='swanstation'),
+        crtresolutiontype="240", crtscreentype="kHz15", crtadaptor="recalboxrgbdual2", crtsuperrez="0")
+    config_lines, core_config, pre, post = LibretroConfigCRTSwitchres().createConfigFor(emulator, "ff7.zip")
+
+    assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHz15ForcedProgressive.value
+
+
+def test_given_multifreq_and_force_240p_on_psx_then_use_force15kHzprogressive_mode():
+    emulator = configureForCrt(
+        Emulator(name='psx', videoMode='1920x1080', ratio='auto', emulator='libretro', core='swanstation'),
+        crtresolutiontype="240", crtscreentype="kHzTriFreq", crtadaptor="recalboxrgbdual2", crtsuperrez="0")
+    config_lines, core_config, pre, post = LibretroConfigCRTSwitchres().createConfigFor(emulator, "ff7.zip")
+
+    assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHz15ForcedProgressive.value
+
+    emulator = configureForCrt(
+        Emulator(name='psx', videoMode='1920x1080', ratio='auto', emulator='libretro', core='swanstation'),
+        crtresolutiontype="240", crtscreentype="kHzMulti1525", crtadaptor="recalboxrgbdual2", crtsuperrez="0")
+    config_lines, core_config, pre, post = LibretroConfigCRTSwitchres().createConfigFor(emulator, "ff7.zip")
+
+    assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHz15ForcedProgressive.value
+
+    emulator = configureForCrt(
+        Emulator(name='psx', videoMode='1920x1080', ratio='auto', emulator='libretro', core='swanstation'),
+        crtresolutiontype="240", crtscreentype="kHzMulti1531", crtadaptor="recalboxrgbdual2", crtsuperrez="0")
+    config_lines, core_config, pre, post = LibretroConfigCRTSwitchres().createConfigFor(emulator, "ff7.zip")
+
+    assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHz15ForcedProgressive.value
+
+def test_given_multifreq_and_auto_on_psx_then_use_15khz_mode():
+    emulator = configureForCrt(
+        Emulator(name='psx', videoMode='1920x1080', ratio='auto', emulator='libretro', core='swanstation'),
+        crtresolutiontype="auto", crtscreentype="kHzTriFreq", crtadaptor="recalboxrgbdual2", crtsuperrez="0")
+    config_lines, core_config, pre, post = LibretroConfigCRTSwitchres().createConfigFor(emulator, "ff7.zip")
+
+    assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHz15.value
+
+    emulator = configureForCrt(
+        Emulator(name='psx', videoMode='1920x1080', ratio='auto', emulator='libretro', core='swanstation'),
+        crtresolutiontype="auto", crtscreentype="kHzMulti1525", crtadaptor="recalboxrgbdual2", crtsuperrez="0")
+    config_lines, core_config, pre, post = LibretroConfigCRTSwitchres().createConfigFor(emulator, "ff7.zip")
+
+    assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHz15.value
+
+    emulator = configureForCrt(
+        Emulator(name='psx', videoMode='1920x1080', ratio='auto', emulator='libretro', core='swanstation'),
+        crtresolutiontype="auto", crtscreentype="kHzMulti1531", crtadaptor="recalboxrgbdual2", crtsuperrez="0")
+    config_lines, core_config, pre, post = LibretroConfigCRTSwitchres().createConfigFor(emulator, "ff7.zip")
+
+    assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHz15.value
+
+
+def test_given_multifreq_and_240p_on_dreamcast_then_use_forced_240p_mode():
+    emulator = configureForCrt(
+        Emulator(name='dreamcast', videoMode='1920x1080', ratio='auto', emulator='libretro', core='flycast'),
+        crtresolutiontype="240", crtscreentype="kHzTriFreq", crtadaptor="recalboxrgbdual2", crtsuperrez="0", hdgame=True)
+    config_lines, core_config, pre, post = LibretroConfigCRTSwitchres().createConfigFor(emulator, "crazy.zip")
+
+    assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHz15Forced240p.value
+
+    emulator = configureForCrt(
+        Emulator(name='dreamcast', videoMode='1920x1080', ratio='auto', emulator='libretro', core='flycast'),
+        crtresolutiontype="240", crtscreentype="kHzMulti1525", crtadaptor="recalboxrgbdual2", crtsuperrez="0", hdgame=True)
+    config_lines, core_config, pre, post = LibretroConfigCRTSwitchres().createConfigFor(emulator, "crazy.zip")
+
+    assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHz15Forced240p.value
+
+    emulator = configureForCrt(
+        Emulator(name='dreamcast', videoMode='1920x1080', ratio='auto', emulator='libretro', core='flycast'),
+        crtresolutiontype="240", crtscreentype="kHzMulti1531", crtadaptor="recalboxrgbdual2", crtsuperrez="0", hdgame=True)
+    config_lines, core_config, pre, post = LibretroConfigCRTSwitchres().createConfigFor(emulator, "crazy.zip")
+
+    assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHz15Forced240p.value
+
+
 
 

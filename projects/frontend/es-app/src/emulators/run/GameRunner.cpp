@@ -425,7 +425,8 @@ String GameRunner::BuildCRTOptions(const FileData& game, const EmulatorData& emu
   const ICrtInterface& crtBoard = Board::Instance().CrtBoard();
   if (crtBoard.IsCrtAdapterAttached())
   {
-
+    if (data.GameIsHD(game, emulator))
+      result.Append(" -hdgame ");
     result.Append(" -crtadaptor ").Append(crtBoard.ShortName());
     result.Append(" -crtsuperrez ").Append(CrtConf::Instance().GetSystemCRTSuperrez());
     result.Append(" -crtresolutiontype ").Append(CrtData::CrtModeToString(data.GetCrtMode(game, emulator)));

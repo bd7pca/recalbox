@@ -48,6 +48,7 @@ class FakeArguments:
         self.jammalayoutp2 = ""
 
         self.videobackend = "default"
+        self.hdgame = False
 
 
 @pytest.mark.parametrize(
