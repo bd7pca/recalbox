@@ -79,7 +79,7 @@ bool ThemeVariablesHolder::ValidateName(const String& name)
 
 void ThemeVariablesHolder::Add(const String& name, const String& value)
 {
-  if (ValidateName(name)) mVariables.insert(name, ThemeUserVariable(name, value, mResolver));
+  if (ValidateName(name)) mVariables.insert_or_assign(name, ThemeUserVariable(name, value, mResolver));
   else { LOGT(LogError) << "[UserVariablesHolder] Invalid variable name " << name << ". Variable ignored."; }
 }
 
