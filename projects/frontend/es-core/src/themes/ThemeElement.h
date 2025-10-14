@@ -16,8 +16,13 @@
 #include "ThemeVariablesHolder.h"
 #include "games/ItemType.h"
 
+class Renderer;
+
 class ThemeElement
 {
+  public:
+    static bool ConvertPair(const String& string, float& x, float& y);
+
   private:
     //! Property type
     enum class Type: char
@@ -128,13 +133,8 @@ class ThemeElement
             {
               float x = 0;
               float y = 0;
-              if (mString.TryAsFloat(0, ' ', x))
-              {
-                int pos = mString.Find(' ');
-                if (pos >= 0)
-                  if (mString.TryAsFloat(pos + 1, 0, y))
-                    return { x, y };
-              }
+              if (ConvertPair(mString, x, y))
+                return { x, y };
               break;
             }
             case Type::Integer: return { (float)mInteger, (float)mInteger };
@@ -285,4 +285,3 @@ class ThemeElement
     [[nodiscard]] bool IsAlreadyLocalized(ThemePropertyName property) const { return mLocalizedProperties.IsSet(property); }
     void SetLocalized(ThemePropertyName property) { mLocalizedProperties.Set(property); }
 };
-
