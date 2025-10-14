@@ -183,6 +183,8 @@ bool MenuBuilder::EvaluateIdentifier(const String& identifier)
     { "board.haspowerbutton"   , [](MenuBuilder* This) { (void)This; return !Case::CurrentCase().CanShutdownFromMenu(); } },
     { "board.ispcboard"        , [](MenuBuilder* This) { (void)This; return Board::Instance().IsPC(); } },
     { "board.ispiboard"        , [](MenuBuilder* This) { (void)This; return Board::Instance().IsPi(); } },
+    { "board.isanbernicboard"  , [](MenuBuilder* This) { (void)This; return Board::Instance().IsAnbernic(); } },
+    { "board.isodroidboard"    , [](MenuBuilder* This) { (void)This; return Board::Instance().IsOdroid(); } },
     { "board.ispi02board"      , [](MenuBuilder* This) { (void)This; return ({ BoardType t = Board::Instance().GetBoardType(); t == BoardType::Pi02; }); } },
     { "board.ispi3board"       , [](MenuBuilder* This) { (void)This; return ({ BoardType t = Board::Instance().GetBoardType(); t == BoardType::Pi3 || t == BoardType::Pi3plus; }); } },
     { "board.ispi4board"       , [](MenuBuilder* This) { (void)This; return ({ BoardType t = Board::Instance().GetBoardType(); t == BoardType::Pi4 || t == BoardType::Pi400; }); } },
