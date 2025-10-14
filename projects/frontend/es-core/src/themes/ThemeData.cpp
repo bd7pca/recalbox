@@ -458,14 +458,10 @@ void ThemeData::parseProperty(const String& elementName, ThemePropertyName prope
     {
       float x = 0;
       float y = 0;
-      if (value.TryAsFloat(0, ' ', x))
-        if (int pos = value.Find(' '); pos >= 0)
-          if (value.TryAsFloat(pos + 1, 0, y))
-          {
-            element.AddVectorProperty(propertyName, x, y);
-            break;
-          }
-      { LOGT(LogError) << "[Theme] " << FileList() << "invalid normalized pair (property \"" << ThemeSupport::ReversePropertyName(propertyName) << "\", value \"" << value << "\")"; }
+      if (ThemeElement::ConvertPair(value, x, y))
+        element.AddVectorProperty(propertyName, x, y);
+      else
+        { LOGT(LogError) << "[Theme] " << FileList() << "invalid normalized pair (property \"" << ThemeSupport::ReversePropertyName(propertyName) << "\", value \"" << value << "\")"; }
       break;
     }
     case ThemePropertyType::String:
