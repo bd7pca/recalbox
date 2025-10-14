@@ -535,6 +535,15 @@ class MainRunner
     //! Has a CRT adapter active?
     [[nodiscard]] bool HasJamma() const final { return Board::Instance().CrtBoard().GetCrtAdapter() == CrtAdapterType::RGBJamma; }
 
+    //! Is it a PC ?
+    [[nodiscard]] bool IsPC() const final { return Board::Instance().IsPC(); }
+    //! Is it a Pi ?
+    [[nodiscard]] bool IsPi() const final { return Board::Instance().IsPi(); }
+    //! Is it an odroid board ?
+    [[nodiscard]] bool IsOdroid() const final { return Board::Instance().IsOdroid(); }
+    //! Is it an anbernic board
+    [[nodiscard]] bool IsAnbernic() const final { return Board::Instance().IsAnbernic(); }
+
     //! Is in TATE mode?
     [[nodiscard]] bool IsTate() const final { return Renderer::Instance().IsRotatedSide(); }
     //! Is in right TATE mode?
@@ -559,4 +568,7 @@ class MainRunner
 
     //! Is Resolution higher than HD?
     [[nodiscard]] bool IsNoMenuMode() const final { return RecalboxConf::Instance().GetMenuType() >= RecalboxConf::Menu::None; };
+
+    //! Is HDMI?
+    [[nodiscard]] bool HasHDMI() const final { return !(HasCrt() || HasJamma()); }
 };

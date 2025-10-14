@@ -32,6 +32,15 @@ class IGlobalVariableResolver
     //! Has an RGB Jamma adapter active?
     [[nodiscard]] virtual bool HasJamma() const = 0;
 
+    //! Is it a PC ?
+    [[nodiscard]] virtual bool IsPC() const = 0;
+    //! Is it a Pi ?
+    [[nodiscard]] virtual bool IsPi() const = 0;
+    //! Is it an odroid board ?
+    [[nodiscard]] virtual bool IsOdroid() const = 0;
+    //! Is it an anbernic board
+    [[nodiscard]] virtual bool IsAnbernic() const = 0;
+
     //! Is in TATE mode?
     [[nodiscard]] virtual bool IsTate() const = 0;
     //! Is in right TATE mode?
@@ -58,5 +67,5 @@ class IGlobalVariableResolver
     [[nodiscard]] virtual bool IsNoMenuMode() const = 0;
 
     //! Is HDMI?
-    [[nodiscard]] bool HasHDMI() const { return !(HasCrt() || HasJamma()); };
+    [[nodiscard]] virtual bool HasHDMI() const = 0;
 };

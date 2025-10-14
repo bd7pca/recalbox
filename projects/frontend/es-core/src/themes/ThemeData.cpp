@@ -896,6 +896,10 @@ bool ThemeData::EvaluateIdentifier(const SimpleTokenizer& tokenizer) const
   else if (tokenizer.Token() == "lastplayed") evaluated = mSystem != nullptr && mSystem->IsLastPlayed();
   else if (tokenizer.Token() == "bartop"    ) evaluated = mGlobalResolver.IsBartopModeOrHigher();
   else if (tokenizer.Token() == "nomenu"    ) evaluated = mGlobalResolver.IsNoMenuMode();
+  else if (tokenizer.Token() == "ispc"      ) evaluated = mGlobalResolver.IsPC();
+  else if (tokenizer.Token() == "ispi"      ) evaluated = mGlobalResolver.IsPi();
+  else if (tokenizer.Token() == "isodroid"  ) evaluated = mGlobalResolver.IsOdroid();
+  else if (tokenizer.Token() == "isanbernic") evaluated = mGlobalResolver.IsAnbernic();
   else { LOGT(LogDebug) << "[Theme] Unknown identifier " << tokenizer.Token() << " at index " << tokenizer.Index() << " in conditional string " << tokenizer.ParsedString() << ". False evaluation assumed."; }
   return evaluated;
 }
