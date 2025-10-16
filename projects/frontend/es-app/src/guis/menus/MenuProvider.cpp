@@ -825,6 +825,8 @@ void MenuProvider::MenuSingleChanged(ItemSelectorBase<String>& item, int id, int
     case MenuItemType::PerSystemRatio: { assert(item.Context().HasSystem() && "No system context"); mConf.SetSystemRatio(*item.Context().System(), value).Save(); break; }
     case MenuItemType::PerSystemShaderSet: { assert(item.Context().HasSystem() && "No system context"); mConf.SetSystemShaderSet(*item.Context().System(), value).Save(); break; }
     case MenuItemType::PerSystemShaders: { assert(item.Context().HasSystem() && "No system context"); mConf.SetSystemShaders(*item.Context().System(), value).Save(); break; }
+    case MenuItemType::PerSystemCrtHandheldFormat: { assert(item.Context().HasSystem() && "No system context"); mConf.SetSystemCrtHandheldFormat(*item.Context().System(), value).Save(); break; }
+    case MenuItemType::CrtHandheldFormat: { mConf.SetGlobalCrtHandheldFormat(value).Save(); break; }
     case MenuItemType::CrtMenuResolution: { mCrtConf.SetSystemCRTResolution(value).Save(); break; }
     case MenuItemType::CrtSuperrezMultiplier: { mCrtConf.SetSystemCRTSuperrez(value).Save(); break; }
     case MenuItemType::CrtCompositeStandard: { mCrtConf.SetSystemCRTCompositeStandard(value).Save(); break; }

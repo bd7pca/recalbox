@@ -72,6 +72,8 @@ class MenuDataProvider
     static SelectorEntry<String>::List GetRatioEntries();
     //! Get Shaders List
     static SelectorEntry<String>::List GetShadersEntries();
+    //! Get Crt Handhelds Format entries
+    static SelectorEntry<String>::List GetCrtHandheldFormatEntries();
     //! Get shader sets List
     static SelectorEntry<String>::List& GetShaderSetEntries();
     //! Get Netplay relay server list

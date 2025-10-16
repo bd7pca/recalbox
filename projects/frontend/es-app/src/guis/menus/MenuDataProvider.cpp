@@ -289,6 +289,16 @@ SelectorEntry<String>::List MenuDataProvider::GetShadersEntries()
   return list;
 }
 
+SelectorEntry<String>::List MenuDataProvider::GetCrtHandheldFormatEntries()
+{
+  static SelectorEntry<String>::List list
+    {
+        { _("FULLSCREEN"), "fullscreen" },
+        { _("ORIGINAL"), "original" },
+      };
+  return list;
+}
+
 SelectorEntry<RecalboxConf::Relay>::List& MenuDataProvider::GetMitmEntries()
 {
   static SelectorEntry<RecalboxConf::Relay>::List list

@@ -260,6 +260,7 @@ DefineSystemGetterSetterImplementation(Rewind, bool, Bool, sSystemRewind, GetGlo
 DefineSystemGetterSetterImplementation(AutoSave, bool, Bool, sSystemAutoSave, GetGlobalAutoSave(), false)
 DefineSystemGetterSetterImplementation(Shaders, String, String, sSystemShaders, GetGlobalShaders(), "")
 DefineSystemGetterSetterImplementation(ShaderSet, String, String, sSystemShaderSet, GetGlobalShaderSet(), "")
+DefineSystemGetterSetterImplementation(CrtHandheldFormat, String, String, sSystemCrtHandheldFormat, GetGlobalCrtHandheldFormat(), "")
 DefineSystemGetterSetterImplementation(Ignore, bool, Bool, sSystemIgnore, false, false)
 DefineSystemGetterSetterImplementation(DemoInclude, bool, Bool, sSystemDemoInclude, false, false)
 DefineSystemGetterSetterImplementation(DemoDuration, int, Int, sSystemDemoDuration, GetGlobalDemoDuration(), 0)

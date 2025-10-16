@@ -214,6 +214,8 @@ static const HashMap<String, MenuItemType> sStringToItemType
   { "PerSystemAutoLoadSave",        MenuItemType::PerSystemAutoLoadSave },
   { "PerSystemShaderSet",           MenuItemType::PerSystemShaderSet },
   { "PerSystemShaders",             MenuItemType::PerSystemShaders },
+  { "PerSystemCrtHandheldFormat",   MenuItemType::PerSystemCrtHandheldFormat },
+  { "CrtHandheldFormat",            MenuItemType::CrtHandheldFormat },
   { "BootloaderUpdate",             MenuItemType::BootloaderUpdate },
   { "CrtAdapter",                   MenuItemType::CrtAdapter },
   { "CrtMenuResolution",            MenuItemType::CrtMenuResolution },
