@@ -131,6 +131,7 @@ as release notes for end user on a Recalbox upgrade.
 - Fix demo mode by adding default image when there is no image from scrap to display
 - Set default emulator to libretro-puae for all Amiga systems in RPi5 and PC
 - Fix zip loading with libretro-quasi88
+- Fix bios paths for libretro-mgba
 
 ### Bumps
 - Bump retroarch to 1.19.1
