@@ -308,6 +308,7 @@ enum class MenuItemType
   NetplayUsePassword,
   DownloadGamePack,
   MetadataLightgunsBoostLuminosity,
+  ListFastMoveEnabled,
 };
 
 class MenuConverters
