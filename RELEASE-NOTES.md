@@ -7,6 +7,7 @@ as release notes for end user on a Recalbox upgrade.
 ## Version **10.0-patron-3-alpha-4**
 
 __French:__
+- Refonte du theme Recalbox
 - Ajout d'informations manquantes dans le romfs
 - Fix de mame 0.278 sur PC
 - correction du son et réglage son pété au 1er boot (steamdeck)
@@ -27,6 +28,7 @@ __French:__
 - Déplacement de Quickjump de SELECT vers HOTKEY+X afin de ne pas interférer avec les raccourcis HK lorsque HK = SELECT.
 
 __English:__
+- Rewrite Recalbox theme
 - Added missing information to romfs
 - Fixed MAME 0.278 on PC
 - Fixed sound and sound settings broken on first boot (Steam Deck)
