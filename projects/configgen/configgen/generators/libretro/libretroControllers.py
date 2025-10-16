@@ -439,33 +439,6 @@ class LibretroControllers:
                               '"{}"'.format(self.getAnalogMode(controller, system)))
         remapConfig.setString("input_remap_port_p{}".format(playerIndex), '"{}"'.format(playerIndex-1))
 
-        # Configure Spinner and Trackball
-        if self.system.Core == "fbneo":
-            import os
-            import re
-            mouse_controllers = list()
-            pattern = re.compile("mouse[0-9]*")
-            dir = "/dev/input/"
-            if os.path.isdir(dir):
-                for filepath in os.listdir(dir):
-                    if pattern.match(filepath):
-                        mouse_controllers.append(filepath)
-
-            if len(mouse_controllers) >= playerIndex:
-                import pyudev
-                context = pyudev.Context()
-                mouse = pyudev.Devices.from_name(context, 'input', mouse_controllers[(playerIndex - 1)])
-                if mouse.get("ID_MODEL") in self.SPINNER:
-                    remapConfig.setInt("input_libretro_device_p{}".format(playerIndex), 773)
-                    self.coreSettings.setString("fbneo-analog-speed", '"25%"')
-                if mouse.get("ID_MODEL") in self.SPINNER_WITH_FIVE_BTN:
-                    remapConfig.setInt("input_libretro_device_p{}".format(playerIndex), 514)
-                    settings.setString("input_player{}_start_mbtn".format(playerIndex), '"5"')
-                    settings.setString("input_player{}_select_mbtn".format(playerIndex), '"4"')
-                    settings.setString("input_enable_hotkey_mbtn".format(playerIndex), '"3"')
-                    settings.setString("input_exit_emulator_mbtn".format(playerIndex), '"5"')
-                    self.coreSettings.setString("fbneo-analog-speed", '"25%"')
-
         if is_jamma:
             remapConfig.setString("input_libretro_device_p{}".format(playerIndex), system.JammaLayoutP2.toRetroarchDeviceType(system.Name) if playerIndex == 2 else system.JammaLayoutP1.toRetroarchDeviceType(system.Name) )
         else:
@@ -532,7 +505,34 @@ class LibretroControllers:
                     for config in rumbleCoreConfig[system.Core][0 if system.Rumble else 1].items():
                         self.coreSettings.setString(config[0], config[1])
 
+        # Configure Spinner and Trackball
+        if self.system.Core == "fbneo" or self.system.Name == "mame":
+            import os
+            import re
+            mouse_controllers = list()
+            pattern = re.compile("mouse[0-9]*")
+            dir = "/dev/input/"
+            if os.path.isdir(dir):
+                for filepath in os.listdir(dir):
+                    if pattern.match(filepath):
+                        mouse_controllers.append(filepath)
 
+            if len(mouse_controllers) >= playerIndex:
+                import pyudev
+                context = pyudev.Context()
+                mouse = pyudev.Devices.from_name(context, 'input', mouse_controllers[(playerIndex - 1)])
+                if mouse.get("ID_MODEL") in self.SPINNER:
+                    if self.system.Core == "fbneo":
+                        remapConfig.setInt("input_libretro_device_p{}".format(playerIndex), 773)
+                        self.coreSettings.setString("fbneo-analog-speed", '"25%"')
+                elif mouse.get("ID_MODEL") in self.SPINNER_WITH_FIVE_BTN:
+                    if self.system.Core == "fbneo":
+                        remapConfig.setInt("input_libretro_device_p{}".format(playerIndex), 514)
+                        self.coreSettings.setString("fbneo-analog-speed", '"25%"')
+                    settings.setString("input_player{}_start_mbtn".format(playerIndex), '"5"')
+                    settings.setString("input_player{}_select_mbtn".format(playerIndex), '"4"')
+                    settings.setString("input_enable_hotkey_mbtn".format(playerIndex), '"3"')
+                    settings.setString("input_exit_emulator_mbtn".format(playerIndex), '"5"')
 
     @staticmethod
     def _MapSdl2ControllerButtons(controller: Controller) -> dict:
