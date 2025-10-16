@@ -11,7 +11,7 @@ as release notes for end user on a Recalbox upgrade.
 - Add 64Pi Case support
 - Add RPi500 support
 - Add Argon 40 ArgonOne v3 for RPi5 support
-- Add RGB DUAL 2 Support
+- Add RGB DUAL 2 and Guncon2 Support
 - Add DreamCase support
 
 ### News
