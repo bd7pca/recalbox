@@ -98,6 +98,7 @@ static struct sconfig {
   bool widescreen;
   bool avoid_interlaced;
   bool force_composite;
+  bool unplugged;
 } config;
 
 enum ModeIds {
@@ -1094,6 +1095,8 @@ static int power_off(struct sys_off_data *data){
 #define PCA_GPIO "pca"
 
 static int dpidac_probe(struct platform_device *pdev) {
+  printk(KERN_INFO "[RECALBOXRGBDUAL]: Probe OK, setting state to plugged\n");
+  config.unplugged = false;
   struct dpidac *vga;
   u32 rgbdual = 0;
   u32 rgbdual2_rev = 0;
@@ -1301,7 +1304,40 @@ static struct platform_driver dpidac_driver = {
 };
 
 
-module_platform_driver(dpidac_driver);
+static ssize_t rgbdual2_plugged_show(struct kobject *kobj, struct kobj_attribute *attr,
+                        char *buf)
+{
+  return sysfs_emit(buf, config.unplugged ? "false" : "true");
+}
+
+static struct kobj_attribute rgbdual_plugged_attr = __ATTR(rgbdual_plugged, 0444, rgbdual2_plugged_show, NULL);
+static struct kobject *rgbdual_kobj;
+
+//module_platform_driver(dpidac_driver);
+static int __init rgbdual_init(void)
+{
+  printk(KERN_INFO "[RECALBOXRGBDUAL]: Init\n");
+  config.unplugged = true;
+  rgbdual_kobj = kobject_create_and_add("recalboxrgbdual2", kernel_kobj);
+  if(!rgbdual_kobj) {
+    printk(KERN_ERR "recalboxrgbjamma: unable to create /sys/kernel/recalboxrgbdual2\n");
+  } else {
+    if(sysfs_create_file(rgbdual_kobj, &rgbdual_plugged_attr.attr)) {
+      printk(KERN_ERR "recalboxrgbjamma: unable to create /sys/kernel/recalboxrgbdual2/rgbjamma_plugged\n");
+      kobject_put(rgbdual_kobj);
+    }
+  }
+  return platform_driver_register(&dpidac_driver);
+}
+
+static void __exit rgbdual_exit(void)
+{
+  printk(KERN_INFO "[RECALBOXRGBDUAL]: Exit\n");
+  platform_driver_unregister(&dpidac_driver);
+}
+
+module_init(rgbdual_init);
+module_exit(rgbdual_exit);
 
 MODULE_AUTHOR("Hugh Cole-Baker and cpasjuste and digitalLumberjack");
 MODULE_DESCRIPTION("Raspberry Pi Recalbox RGB Dual driver");
