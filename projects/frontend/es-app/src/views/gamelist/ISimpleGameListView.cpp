@@ -76,7 +76,7 @@ bool ISimpleGameListView::ProcessInput(const InputCompactEvent& event)
   FileData* cursor = Gamelist().GetSelectedGame();
 
   // *TEMP* USE SELECT TO OPEN FAST TRACKER
-  if (event.SelectReleased())
+  if (event.HotkeyXReleased())
   {
     ShowQuickJump();
     return true;
@@ -217,6 +217,8 @@ bool ISimpleGameListView::CollectHelpItems(Help& help)
 
   if (MenuFilter::ShouldDisplayMenu(MenuFilter::Main))
     help.Set(HelpType::Start, _("OPTIONS"));
+
+  help.Set(HelpType::HkX, _("QUICK JUMP"));
 
   return true;
 }
