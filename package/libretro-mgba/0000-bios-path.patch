@@ -20,19 +20,16 @@
  		switch (gb->model) {
  		case GB_MODEL_AGB:
  		case GB_MODEL_CGB:
--			biosName = "gbc_bios.bin";
-+			biosName = "gbc/gbc_bios.bin";
+			biosName = "gbc_bios.bin";
 +			biosSystem = "gbc";
  			break;
  		case GB_MODEL_SGB:
--			biosName = "sgb_bios.bin";
-+			biosName = "sgb/sgb_bios.bin";
+			biosName = "sgb_bios.bin";
 +			biosSystem = "sgb";
  			break;
  		case GB_MODEL_DMG:
  		default:
--			biosName = "gb_bios.bin";
-+			biosName = "gb/gb_bios.bin";
+			biosName = "gb_bios.bin";
 +			biosSystem = "gb";
  			break;
  		}
@@ -43,6 +40,7 @@
 -		snprintf(biosPath, sizeof(biosPath), "%s%s%s", sysDir, PATH_SEP, biosName);
 +	if (core->opts.useBios && sysDir && biosName && biosSystem) {
 +		snprintf(biosPath, sizeof(biosPath), "%s%s%s%s%s", sysDir, PATH_SEP, biosSystem, PATH_SEP, biosName);
++		mLOG(GBA_BIOS, INFO, "Chemin du bios : %s", biosPath);
  		struct VFile* bios = VFileOpen(biosPath, O_RDONLY);
  		if (bios) {
  			core->loadBIOS(core, bios, 0);
