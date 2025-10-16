@@ -7,6 +7,7 @@
 #include "components/ImageComponent.h"
 #include "Renderer.h"
 #include <rendering/fonts/FontManager.h>
+#include <RecalboxConf.h>
 
 enum class CursorState
 {
@@ -34,9 +35,9 @@ struct ScrollTierList
 };
 
 // default scroll tiers
-const ScrollTier QUICK_SCROLL_TIERS[] = {{500,  500},
-                                         {5000, 114},
-                                         {0,    8}};
+const ScrollTier QUICK_SCROLL_TIERS[] = {{.length=500,  .scrollDelay=500},
+                                         {.length=5000, .scrollDelay=114},
+                                         {.length=0,    .scrollDelay=8}};
 const ScrollTierList LIST_SCROLL_STYLE_QUICK = {
   3,
   QUICK_SCROLL_TIERS
@@ -60,6 +61,7 @@ const ScrollTierList LIST_SCROLL_STYLE_SLOW = {
 
 template<typename EntryData, typename UserData>
 class IList : public Gui
+            , public RecalboxConf::IListFastMoveEnabledNotification
 {
   public:
     struct Entry
@@ -78,6 +80,7 @@ class IList : public Gui
     int mScrollTierAccumulator;
     int mScrollCursorAccumulator;
 
+    bool mFastScrollingEnable;
     unsigned char mTitleOverlayOpacity;
     unsigned int mTitleOverlayColor;
     ImageComponent mGradient;
@@ -96,6 +99,7 @@ class IList : public Gui
       , mScrollVelocity(0)
       , mScrollTierAccumulator(0)
       , mScrollCursorAccumulator(0)
+      , mFastScrollingEnable(RecalboxConf::Instance().GetListFastMoveEnabled())
       , mTitleOverlayOpacity(0x00)
       , mTitleOverlayColor(0xFFFFFF00)
       , mGradient(window)
@@ -333,8 +337,6 @@ class IList : public Gui
 
     [[nodiscard]] int getCursor() const { return mCursor; }
 
-
-
   protected:
     void remove(typename std::vector<Entry>::iterator& it)
     {
@@ -389,11 +391,12 @@ class IList : public Gui
       }
 
       // are we ready to go even FASTER?
-      while (mScrollTier < mTierList.count - 1 && mScrollTierAccumulator >= mTierList.tiers[mScrollTier].length)
-      {
-        mScrollTierAccumulator -= mTierList.tiers[mScrollTier].length;
-        mScrollTier++;
-      }
+      if (mFastScrollingEnable)
+        while (mScrollTier < mTierList.count - 1 && mScrollTierAccumulator >= mTierList.tiers[mScrollTier].length)
+        {
+          mScrollTierAccumulator -= mTierList.tiers[mScrollTier].length;
+          mScrollTier++;
+        }
 
       // actually perform the scrolling
       for (int i = 0; i < scrollCount; i++)
@@ -488,4 +491,14 @@ class IList : public Gui
 
     virtual void onScroll(int amt)
     { (void) amt; }
+
+  private:
+
+    /*
+     * RecalboxConf::IListFastMoveEnabledNotification implementation
+     */
+
+    void ConfigurationListFastMoveEnabledChanged(const bool& value) final { mFastScrollingEnable = value; }
+
+
 };

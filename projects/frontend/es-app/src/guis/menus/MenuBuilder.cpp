@@ -646,6 +646,7 @@ void MenuBuilder::AddItem(const InheritableContext& context, const ItemDefinitio
     case MenuItemType::Brightness: { AddSlider(context, item, 0.f, 8.f, 1.f, 6.f, (float)mConf.GetBrightness(), "", defaultGrayed); break; }
     case MenuItemType::SystemSorting: { AddList<SystemSorting>(context, item, MenuDataProvider::GetSystemSortingEntries(), mConf.GetSystemSorting(), SystemSorting::Default, defaultGrayed); break; }
     case MenuItemType::QuickSelectSystem: { AddSwitch(context, item, mConf.GetQuickSystemSelect(), defaultGrayed); break; }
+    case MenuItemType::ListFastMoveEnabled: { AddSwitch(context, item, mConf.GetListFastMoveEnabled(), defaultGrayed); break; }
     case MenuItemType::OnScreenHelp: { AddSwitch(context, item, mConf.GetShowHelp(), defaultGrayed); break; }
     case MenuItemType::SwapValidateCancel: { AddSwitch(context, item, mConf.GetSwapValidateAndCancel(), defaultGrayed); break; }
     case MenuItemType::OSDClock: { AddSwitch(context, item, mConf.GetClock(), defaultGrayed); break; }

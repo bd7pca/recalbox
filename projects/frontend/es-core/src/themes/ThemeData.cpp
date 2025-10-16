@@ -472,6 +472,8 @@ void ThemeData::parseProperty(const String& elementName, ThemePropertyName prope
     }
     case ThemePropertyType::Path:
     {
+      // Patch for older logo compatibility
+      if (value.EndsWith("/logo.svg")) if (value.Contains("/recalbox-next/")) value.Assign("${system.logo}");
       resolveSystemVariable(mIncludePathStack.back().Directory(), mSystemThemeFolder, value, mRandomPath);
       Path path = Path(value).ToAbsolute(mIncludePathStack.back().Directory());
       if (TextureManager::Exists(path))

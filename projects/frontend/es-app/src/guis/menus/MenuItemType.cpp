@@ -308,6 +308,7 @@ static const HashMap<String, MenuItemType> sStringToItemType
   { "NetplayUsePassword",           MenuItemType::NetplayUsePassword },
   { "DownloadGamePack",             MenuItemType::DownloadGamePack },
   { "MetadataLightgunsBoostLuminosity",     MenuItemType::MetadataLightgunsBoostLuminosity },
+  { "ListFastMoveEnabled",          MenuItemType::ListFastMoveEnabled },
 };
 
 MenuItemType MenuConverters::ItemFromString(const String& type)

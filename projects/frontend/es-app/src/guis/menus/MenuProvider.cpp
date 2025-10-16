@@ -663,6 +663,7 @@ void MenuProvider::MenuSwitchChanged(const ItemSwitch& item, bool& value, int id
     case MenuItemType::ShowNonGames: CheckHighLevelFilter(value, &RecalboxConf::SetHideNoGames, nullptr, true); break;
     case MenuItemType::ThemeCarousel: mConf.SetThemeCarousel(value).Save(); break;
     case MenuItemType::QuickSelectSystem: mConf.SetQuickSystemSelect(value).Save(); break;
+    case MenuItemType::ListFastMoveEnabled: mConf.SetListFastMoveEnabled(value).Save(); break;
     case MenuItemType::OnScreenHelp: mConf.SetShowHelp(value).Save(); break;
     case MenuItemType::SwapValidateCancel: mConf.SetSwapValidateAndCancel(value).Save(); mWindow.UpdateHelpSystem(); break;
     case MenuItemType::OSDClock: mConf.SetClock(value).Save(); break;
