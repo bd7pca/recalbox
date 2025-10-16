@@ -368,6 +368,14 @@ if test "$1" == "start"; then
         # May Reboot
         configure_case
         exit 0
+      elif [ "$(cat /sys/kernel/recalboxrgbdual2/rgbdual_plugged)" = "false" ];then
+        recallog -s "S13crt" -t "CRT" "Processing Recalbox RGB DUAL 2 automatic uninstallation."
+        switchTo "HDMI"
+        unconfigure_kodi
+        unconfigure_case
+        unconfigureCRT
+        reboot
+        exit 0
       fi
       manageHDMIPriority
       exit 0
