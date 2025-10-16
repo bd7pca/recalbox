@@ -704,6 +704,8 @@ void MenuBuilder::AddItem(const InheritableContext& context, const ItemDefinitio
     case MenuItemType::PerSystemAutoLoadSave: { AddSwitch(context, item, mConf.GetSystemAutoSave(*Context().System()), defaultGrayed); break; }
     case MenuItemType::PerSystemShaderSet: { AddList(context, item, MenuDataProvider::GetShaderSetEntries(), mConf.GetSystemShaderSet(*Context().System()), String::Empty, defaultGrayed); break; }
     case MenuItemType::PerSystemShaders: { AddList(context, item, MenuDataProvider::GetShadersEntries(), mConf.GetSystemShaders(*Context().System()), String("none"), defaultGrayed); break; }
+    case MenuItemType::PerSystemCrtHandheldFormat: { AddList(context, item, MenuDataProvider::GetCrtHandheldFormatEntries(), mConf.GetSystemCrtHandheldFormat(*Context().System()), mConf.GetGlobalCrtHandheldFormatDefault(), defaultGrayed); break; }
+    case MenuItemType::CrtHandheldFormat: { AddList(context, item, MenuDataProvider::GetCrtHandheldFormatEntries(), mConf.GetGlobalCrtHandheldFormat(), mConf.GetGlobalCrtHandheldFormatDefault(), defaultGrayed); break; }
     case MenuItemType::BootloaderUpdate: { AddAction(context, item, true, defaultGrayed); break; }
     case MenuItemType::CrtAdapter: { AddList<CrtAdapterType>(context, item, MenuDataProvider::GetDacEntries(), mResolver.HasRRGBD() ? CrtAdapterType::RGBDual : CrtConf::Instance().GetSystemCRT(), CrtAdapterType::None, defaultGrayed); break; }
     case MenuItemType::CrtMenuResolution: { AddList<String>(context, item, MenuDataProvider::GetEsResolutionEntries(), mCrtConf.GetSystemCRTResolution(), mCrtConf.GetSystemCRTResolutionDefault(), defaultGrayed); break; }

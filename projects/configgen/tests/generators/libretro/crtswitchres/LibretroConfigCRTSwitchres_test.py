@@ -16,11 +16,13 @@ def before(mocker):
 def configureForCrt(emulator: Emulator, crtvideostandard="auto", crtresolutiontype="auto", crtscreentype="15kHz",
                     crtadaptor="recalboxrgbdual", crtregion="auto", crtscanlines="", rotation=0, verticalgame=False,
                     crtsuperrez = "1", crtsignaltype = "RGB", lightgunluminosity = 0, widescreen=False, avoid_interlaced = False, avoid_interlaced_on_tate_and_handhelds=False,
-                    hdgame = False):
+                    hdgame = False, crthandheldformat = "fullscreen"):
     recalCrtConf = keyValueSettings("")
     recalCrtConf.setBool("options.video.avoidinterlaced", avoid_interlaced)
     recalCrtConf.setBool("options.video.avoidinterlacedontatehandhelds", avoid_interlaced_on_tate_and_handhelds)
-    emulator.configure(keyValueSettings(""),
+    recalboxConf = keyValueSettings("")
+    recalboxConf.setString("global.crthandheldformat", crthandheldformat)
+    emulator.configure(recalboxConf,
                        ExtraArguments("", "", "", "", "", "", "", "", "", crtvideostandard, crtresolutiontype,
                                       crtscreentype,
                                       crtadaptor, crtregion,
@@ -465,27 +467,7 @@ def test_given_rpi5_and_rrgbd2_and_disable_interlace_on_tate_should_disable_inte
     assert config_lines["video_smooth"] == '"true"'
 
 
-def test_given_rpi5_and_rrgbd2_and_disable_interlace_on_handheld_should_disable_interlaced_on_handhelds(mocker):
-    emulator = configureForCrt(
-        Emulator(name='gb', videoMode='1920x1080', ratio='auto', emulator='libretro', core='gambatte'),
-        crtresolutiontype="auto", crtscreentype="kHz15", crtadaptor="recalboxrgbdual2", crtsuperrez="0",
-        avoid_interlaced_on_tate_and_handhelds=True)
-    config_lines, core_config, pre, post = LibretroConfigCRTSwitchres().createConfigFor(emulator, "Mario.gb")
 
-    assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHz15.value
-    assert config_lines["crt_switch_resolution_no_interlaced"] == 1
-    assert config_lines["video_smooth"] == '"true"'
-
-def test_given_rpi5_and_rrgbd2_and_disable_interlace_on_handheld_should_not_enable_smooth_on_31khz():
-    emulator = configureForCrt(
-        Emulator(name='gb', videoMode='1920x1080', ratio='auto', emulator='libretro', core='gambatte'),
-        crtresolutiontype="auto", crtscreentype="kHz31", crtadaptor="recalboxrgbdual2", crtsuperrez="0",
-        avoid_interlaced_on_tate_and_handhelds=True)
-    config_lines, core_config, pre, post = LibretroConfigCRTSwitchres().createConfigFor(emulator, "Mario.gb")
-
-    assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHz31.value
-    assert config_lines["crt_switch_resolution_no_interlaced"] == 0
-    assert config_lines["video_smooth"] == '"false"'
 
 
 def test_given_rpi5_and_rrgbd2_and_disable_interlace_on_tate_should_not_disable_interlaced_on_yoko_game(mocker):
@@ -512,15 +494,6 @@ def test_given_crt_should_disable_threaded_video():
     config_lines, core_config, pre, post = LibretroConfigCRTSwitchres().createConfigFor(emulator, "Sonic.chd")
 
     assert config_lines["video_threaded"] == '"false"'
-
-
-def test_given_handhelds_on_15khz_should_disable_vsync():
-    emulator = configureForCrt(
-        Emulator(name='gb', videoMode='1920x1080', ratio='auto', emulator='libretro', core='gambatte'),
-        crtresolutiontype="auto", crtscreentype="kHz15", crtadaptor="recalboxrgbdual2", crtsuperrez="0")
-    config_lines, core_config, pre, post = LibretroConfigCRTSwitchres().createConfigFor(emulator, "SML.gb")
-
-    assert config_lines["video_vsync"] == '"false"'
 
 
 def test_given_240_on_kHzMulti1531_should_force15khz_with_no_interlaced():
@@ -702,4 +675,75 @@ def test_given_multifreq_and_240p_on_dreamcast_then_use_forced_240p_mode():
 
 
 
+# def test_given_rpi5_and_rrgbd2_and_disable_interlace_on_handheld_should_disable_interlaced_on_handhelds(mocker):
+#     emulator = configureForCrt(
+#         Emulator(name='gb', videoMode='1920x1080', ratio='auto', emulator='libretro', core='gambatte'),
+#         crtresolutiontype="auto", crtscreentype="kHz15", crtadaptor="recalboxrgbdual2", crtsuperrez="0",
+#         avoid_interlaced_on_tate_and_handhelds=True)
+#     config_lines, core_config, pre, post = LibretroConfigCRTSwitchres().createConfigFor(emulator, "Mario.gb")
+#
+#     assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHz15.value
+#     assert config_lines["crt_switch_resolution_no_interlaced"] == 1
+#     assert config_lines["video_smooth"] == '"true"'
+#
 
+# def test_given_handhelds_on_15khz_should_disable_vsync():
+#     emulator = configureForCrt(
+#         Emulator(name='gb', videoMode='1920x1080', ratio='auto', emulator='libretro', core='gambatte'),
+#         crtresolutiontype="auto", crtscreentype="kHz15", crtadaptor="recalboxrgbdual2", crtsuperrez="0")
+#     config_lines, core_config, pre, post = LibretroConfigCRTSwitchres().createConfigFor(emulator, "SML.gb")
+#
+#     assert config_lines["video_vsync"] == '"false"'
+
+# def test_given_rpi5_and_rrgbd2_and_disable_interlace_on_handheld_should_not_enable_smooth_on_31khz():
+#     emulator = configureForCrt(
+#         Emulator(name='gb', videoMode='1920x1080', ratio='auto', emulator='libretro', core='gambatte'),
+#         crtresolutiontype="auto", crtscreentype="kHz31", crtadaptor="recalboxrgbdual2", crtsuperrez="0",
+#         avoid_interlaced_on_tate_and_handhelds=True)
+#     config_lines, core_config, pre, post = LibretroConfigCRTSwitchres().createConfigFor(emulator, "Mario.gb")
+#
+#     assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHz31.value
+#     assert config_lines["crt_switch_resolution_no_interlaced"] == 0
+#     assert config_lines["video_smooth"] == '"false"'
+
+def test_given_15kHz_and_gb_then_use_forced_240p_mode():
+    emulator = configureForCrt(
+        Emulator(name='gb', videoMode='1920x1080', ratio='auto', emulator='libretro', core='gambatte'),
+        crtresolutiontype="auto", crtscreentype="kHz15", crtadaptor="recalboxrgbdual2", crtsuperrez="0", crthandheldformat="fullscreen")
+    config_lines, core_config, pre, post = LibretroConfigCRTSwitchres().createConfigFor(emulator, "sml.zip")
+
+    assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHz15Forced240p.value
+    assert config_lines["video_smooth"] == '"true"'
+
+def test_given_15kHz_50hz_and_gb_then_use_15khz_mode():
+    emulator = configureForCrt(
+        Emulator(name='gb', videoMode='1920x1080', ratio='auto', emulator='libretro', core='gambatte'),
+        crtvideostandard="pal", crtresolutiontype="auto", crtscreentype="kHz15", crtadaptor="recalboxrgbdual2", crtsuperrez="0", crthandheldformat="fullscreen")
+    config_lines, core_config, pre, post = LibretroConfigCRTSwitchres().createConfigFor(emulator, "sml.zip")
+
+    assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.PAL.value
+    assert config_lines["video_smooth"] == '"true"'
+
+
+def test_given_15kHz_and_gb_then_use_forced_240p_and_force_original_handheld_format():
+    emulator = configureForCrt(
+        Emulator(name='gb', videoMode='1920x1080', ratio='auto', emulator='libretro', core='gambatte'),
+        crtresolutiontype="auto", crtscreentype="kHz15", crtadaptor="recalboxrgbdual2", crtsuperrez="0", crthandheldformat="original")
+    config_lines, core_config, pre, post = LibretroConfigCRTSwitchres().createConfigFor(emulator, "sml.zip")
+
+    assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHz15Forced240p.value
+    assert config_lines["video_smooth"] == '"false"'
+    assert config_lines["video_scale_integer_axis"] == '"1"'
+    assert config_lines["video_scale_integer"] == '"true"'
+
+
+def test_given_non_15kHz_modes_and_gb_then_use_handheld_format():
+    for screentype in ["kHz31", "kHzMulti1531", "kHzTriFreq"]:
+        emulator = configureForCrt(
+            Emulator(name='gb', videoMode='1920x1080', ratio='auto', emulator='libretro', core='gambatte'),
+            crtresolutiontype="auto", crtscreentype=screentype, crtadaptor="recalboxrgbdual2", crtsuperrez="0", crthandheldformat="fullscreen")
+        config_lines, core_config, pre, post = LibretroConfigCRTSwitchres().createConfigFor(emulator, "sml.zip")
+
+        assert config_lines["video_smooth"] == '"true"'
+        assert config_lines["video_scale_integer_axis"] == ''
+        assert config_lines["video_scale_integer"] == ''

@@ -392,6 +392,7 @@ class RecalboxConf: public IniFile, public StaticLifeCycleControler<RecalboxConf
     DefineGetterSetter(GlobalWidescreenMode, bool, Bool, sGlobalWidescreen, false)
     DefineGetterSetter(GlobalVulkanDriver, bool, Bool, sGlobalVulkanDriver, false)
     DefineGetterSetter(GlobalLightgunLuminosity, int, Int, sGlobalLightgunLuminosity, 0)
+    DefineGetterSetter(GlobalCrtHandheldFormat, String, String, sGlobalCrtHandheldFormat, "fullscreen")
 
     DefineGetterSetter(CollectionLastPlayed, bool, Bool, sCollectionLastPlayed, false)
     DefineGetterSetter(CollectionMultiplayer, bool, Bool, sCollectionMultiplayer, false)
@@ -462,6 +463,7 @@ class RecalboxConf: public IniFile, public StaticLifeCycleControler<RecalboxConf
     DefineSystemGetterSetterDeclaration(DemoInclude, bool, Bool, sSystemDemoInclude)
     DefineSystemGetterSetterDeclaration(DemoDuration, int, Int, sSystemDemoDuration)
     DefineSystemGetterSetterDeclaration(VideoMode, String, String, sSystemVideoMode)
+    DefineSystemGetterSetterDeclaration(CrtHandheldFormat, String, String, sSystemCrtHandheldFormat)
 
     DefineEmulationStationSystemGetterSetterEnumDeclaration(GamelistDecoration, GamelistDecoration)
 
@@ -501,6 +503,7 @@ class RecalboxConf: public IniFile, public StaticLifeCycleControler<RecalboxConf
     static constexpr const char* sSystemDemoInclude          = "demo.include";
     static constexpr const char* sSystemDemoDuration         = "demo.duration";
     static constexpr const char* sSystemVideoMode            = "videomode";
+    static constexpr const char* sSystemCrtHandheldFormat    = "crthandheldformat";
 
     /*
      * Collection Keys
@@ -546,6 +549,7 @@ class RecalboxConf: public IniFile, public StaticLifeCycleControler<RecalboxConf
     static constexpr const char* sSplashEnabled              = "system.splash.enabled";
     static constexpr const char* sGlobalVulkanDriver         = "global.vulkandriver";
     static constexpr const char* sGlobalLightgunLuminosity   = "global.lightgun.luminosity";
+    static constexpr const char* sGlobalCrtHandheldFormat    = "global.crthandheldformat";
 
     static constexpr const char* sGlobalInputDriver          = "global.inputdriver";
 
