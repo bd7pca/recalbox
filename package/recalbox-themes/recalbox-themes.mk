@@ -5,7 +5,7 @@
 ################################################################################
 
 ifneq ($(GITLAB_TOKEN_THEMES),)
-RECALBOX_THEMES_VERSION = b294ad72284c35383e82d939f66170604cc4772a
+RECALBOX_THEMES_VERSION = 4420c5399f6907720e1c6c38a7aac7484ca53dcf
 RECALBOX_THEMES_SITE = https://gitlab-ci-token:$(GITLAB_TOKEN_THEMES)@gitlab.com/recalbox/recalbox-themes-prime
 else
 RECALBOX_THEMES_VERSION = 3ec0bcd63a159568845136f68c10008ec4362897
@@ -17,6 +17,8 @@ RECALBOX_THEMES_LICENSE = CC-BY-NC-ND-4.0
 define RECALBOX_THEMES_COMMON
 	mkdir -p $(TARGET_DIR)/recalbox/share_init/system/.emulationstation/themes/
 	cp -r $(@D)/themes/recalbox-next \
+		$(TARGET_DIR)/recalbox/share_init/system/.emulationstation/themes/
+	cp -r $(@D)/themes/recalbox-next-v9 \
 		$(TARGET_DIR)/recalbox/share_init/system/.emulationstation/themes/
 	cp -r $(@D)/themes/recalbox-goa2 \
 		$(TARGET_DIR)/recalbox/share_init/system/.emulationstation/themes/
