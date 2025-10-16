@@ -2,6 +2,7 @@ import subprocess
 import typing
 
 from configgen.Emulator import Emulator
+from configgen.crt.CRTTypes import CRTHandheldFormat
 from configgen.crt.RGBDual2 import RGBDual2
 from configgen.crtswitchres.CRTTypes import CRTResolutionType, CRTScreenType, CRTScanlines, RetroarchScreenTypeIndex, \
     CRTAdapter, CRTVideoStandard, CRTSignalType
@@ -63,7 +64,9 @@ class LibretroConfigCRTSwitchres:
                                          "video_smooth": '"false"',
                                          "video_allow_rotate": '"true"',
                                          "video_rotation": 0,
+                                         "video_scale_integer": '',
                                          "video_scale_integer_overscale": '',
+                                         "video_scale_integer_axis" : '',
                                          "menu_enable_widgets": '"false"',
                                          "video_message_color": '"ffffff"',
                                          "video_msg_bgcolor_enable": '"true"',
@@ -122,7 +125,15 @@ class LibretroConfigCRTSwitchres:
                 print("[CRTSwitchres]: will avoid interlaced")
                 config["crt_switch_resolution_no_interlaced"] = 1
 
-            specificHandhelds = ["gb", "gbc", "gamegear", "megaduck", "pico8", "tic80", "wswan", "wswanc"]
+            specificHandhelds = ["gb", "gbc", "gba", "ngp", "ngpc", "gamegear", "megaduck", "pico8", "tic80", "wswan", "wswanc"]
+            if system.Name in specificHandhelds:
+                if system.CrtHandheldFormat == CRTHandheldFormat.Fullscreen:
+                    print("[CRTSwitchres]: handheld fullscreen")
+                    config["video_smooth"] = '"true"'
+                else:
+                    print("[CRTSwitchres]: handheld original")
+                    config["video_scale_integer_axis"] = '"1"'
+                    config["video_scale_integer"] = '"true"'
             match system.CRTScreenType:
                 case CRTScreenType.kHz15:
                     if system.CRTAdapter == CRTAdapter.RECALBOXRGBJAMMA:
@@ -148,7 +159,10 @@ class LibretroConfigCRTSwitchres:
                             config["video_smooth"] = '"true"'
                     # Disable VSYNC on handhelds (because of switchres and exotic refresh rates)
                     if system.Name in specificHandhelds:
-                        config["video_vsync"] = '"false"'
+                        if system.CRTVideoStandard == CRTVideoStandard.PAL:
+                            config["crt_switch_resolution"] = RetroarchScreenTypeIndex.PAL.value
+                        else:
+                            config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHz15Forced240p.value
                 case CRTScreenType.kHz31:
                     if system.CRTResolutionType == CRTResolutionType.DoubleFreq:
                         config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHz31at120.value

@@ -3,6 +3,7 @@ from enum import Enum
 from typing import List, Union
 
 from configgen.controllers.JammaLayout import JammaLayout
+from configgen.crt.CRTTypes import CRTHandheldFormat
 from configgen.crtswitchres.CRTTypes import CRTVideoStandard, CRTRegion, \
     CRTResolutionType, CRTScreenType, CRTSuperRez, CRTAdapter, CRTScanlines, CRTSignalType
 from configgen.settings.keyValueSettings import keyValueSettings
@@ -116,6 +117,8 @@ class Emulator:
         self._jammalayoutp1 = ""
         self._jammalayoutp2 = ""
 
+        self._crthandheldformat = ""
+
         # Computed vars
         self._netplay: bool = False
 
@@ -165,7 +168,7 @@ class Emulator:
         self._configArgs: str        = self.__guessBestStringValue(recalboxOptions, "args", self._configArgs)
 
         self._autoBlitter: AutoBlitter = AutoBlitter.fromString(self.__guessBestStringValue(recalboxOptions, "autoblitter", self._autoBlitter))
-
+        self._crthandheldformat = self.__guessBestStringValue(recalboxOptions, "crthandheldformat", self._crthandheldformat)
 
         # Vars straight from recalbox.conf
         self._specialKeys               = recalboxOptions.getString('system.emulators.specialkeys', self._specialKeys)
@@ -470,3 +473,6 @@ class Emulator:
 
     @property
     def JammaLayoutP2(self) -> JammaLayout: return JammaLayout.fromString(self._jammalayoutp2)
+
+    @property
+    def CrtHandheldFormat(self) -> CRTHandheldFormat: return CRTHandheldFormat.fromString(self._crthandheldformat)
