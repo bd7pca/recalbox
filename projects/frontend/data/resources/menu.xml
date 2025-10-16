@@ -239,6 +239,7 @@
 			<item id="CrtSelectRefreshAtLaunch" caption="SELECT GAME REFRESH RATE AT LAUNCH" help="Let you choice between 50Hz and 60Hz at launch, for compatible systems." />
 			<item id="CrtAvoidInterlaced" caption="AVOID INTERLACED MODES" help="Avoid interlaced mode for all games." />
 			<item id="CrtAvoidInterlacedTateOnYokoAndHandhelds" if="hardware.crtinterlaced" caption="AVOID INTERLACED MODES FOR TATE GAMES ON YOKO AND HANDHELDS" help="Avoid interlaced mode for tate (vertical) games on yoko (horizontal) screens, and for handhelds consoles." />
+			<item id="CrtHandheldFormat" caption="HANDHELDS RATIO" help="Video ratio on CRT for handhelds consoles. Select FULLSCREEN to get a full image, or ORIGINAL to get original and pixel perfect resolution." />
 			<header caption="DIP SWITCHES"/>
 			<item id="CrtForced50hzDip"  caption="FORCED 50HZ DIP SWITCH" />
 			<item id="CrtForced31kHzDip"  caption="FORCED 31kHz/MULTISYNC DIP SWITCH" />
@@ -473,6 +474,7 @@
 					<item id="PerSystemAutoLoadSave" caption="AUTO SAVE/LOAD" help="Auto save the state when you quit a game, and auto load last saved state when you start a game." />
 					<item id="PerSystemShaderSet" caption="SHADERS SET" if="!hardware.crt" help="Shaders are like filters for the game rendering. You can select a shader set here, which is a collection of shaders selected for each system. You can also change the shader within the game with HOTKEY + L2 or HOTKEY + R2." />
 					<item id="PerSystemShaders" caption="SHADERS" if="!hardware.crt" help="Shaders are like filters for the game rendering. You can select a raw shader file here. This setting may be overloaded by shaderset if not definied to 'none'." />
+					<item id="PerSystemCrtHandheldFormat" caption="CRT RATIO" if="hardware.crt and system.ishandheld" help="Video ratio on CRT for handhelds consoles. Select FULLSCREEN to get a full image, or ORIGINAL to get original and pixel perfect resolution." />
 					<menuref id="EmulatorSpecificSettings" include="true"/>
 				</menu>
 			</menu>

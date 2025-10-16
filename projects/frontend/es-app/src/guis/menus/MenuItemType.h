@@ -215,6 +215,8 @@ enum class MenuItemType
   PerSystemAutoLoadSave,
   PerSystemShaderSet,
   PerSystemShaders,
+  PerSystemCrtHandheldFormat,
+  CrtHandheldFormat,
   BootloaderUpdate,
   CrtAdapter,
   CrtMenuResolution,

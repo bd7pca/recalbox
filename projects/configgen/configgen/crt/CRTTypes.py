@@ -185,3 +185,14 @@ class CRTSystem:
     mode_id: str
     viewport_width: int
     viewport_height: int
+
+class CRTHandheldFormat(StrEnum):
+    Fullscreen = "progressive"
+    Original = "original"
+
+    @classmethod
+    def fromString(cls, value: str):
+        for k, v in cls.__members__.items():
+            if v == value:
+                return v
+        return CRTHandheldFormat.Fullscreen
