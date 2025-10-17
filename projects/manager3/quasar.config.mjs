@@ -52,6 +52,7 @@ export default configure((ctx) => ({
     'quasar-lang-pack',
     'mqtt',
     'apexcharts',
+    'platform',
   ],
 
   // https://v2.quasar.dev/quasar-cli-webpack/quasar-config-js#Property%3A-css

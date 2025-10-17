@@ -204,6 +204,18 @@ $icon-recalbox-buttons: "\e905"
   .home .home-emustation
     height: calc(100vh - 292px - 5em)
 
+@media(max-width: 950px)
+  .is-ios
+    .absolute-full
+      right: 0!important
+
+    ::-webkit-scrollbar-track
+      border-top-right-radius: 0
+      border-bottom-right-radius: 0
+
+    ::-webkit-scrollbar-thumb
+      border-radius: 0
+
 // Custom background et text classes
 .text-dark-grey-light
   color: $dark-grey-light !important
