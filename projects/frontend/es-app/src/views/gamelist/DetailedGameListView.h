@@ -233,7 +233,7 @@ class DetailedGameListView : public ISimpleGameListView
     TextComponent mFolderName;
 
     RatingComponent mRating;
-    DateTimeComponent mReleaseDate;
+    TextScrollComponent mReleaseDate;
     TextScrollComponent mDeveloper;
     TextScrollComponent mPublisher;
     TextScrollComponent mGenre;
