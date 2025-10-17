@@ -531,7 +531,7 @@ void DetailedGameListView::setGameInfo(FileData* file, bool update)
 
   MetadataDescriptor& meta = file->Metadata();
   mRating.setValue(meta.RatingAsString());
-  if (meta.ReleaseDateEpoc() != 0) mReleaseDate.setValue(meta.ReleaseDate());
+  if (meta.ReleaseDateEpoc() != 0) mReleaseDate.setValue(meta.ReleaseDate().ToStringFormat("%YYYY-%MM"));
   else mReleaseDate.setValue(_("UNKNOWN"));
   mDeveloper.setValue(meta.Developer().empty() ? _("UNKNOWN") : meta.Developer());
   mPublisher.setValue(meta.Publisher().empty() ? _("UNKNOWN") : meta.Publisher());
