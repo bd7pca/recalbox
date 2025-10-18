@@ -111,6 +111,7 @@ as release notes for end user on a Recalbox upgrade.
 - Added Xbox eeprom auto-configuration from frontend options
 - Add gearsystem for CRT
 - Add support of softpatching for geargrafx
+- Add support of softpatching for gearsystem
 
 ### Fixes
 - Fix hidden and/or empty being shown after some user operations
