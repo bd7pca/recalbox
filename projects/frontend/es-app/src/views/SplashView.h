@@ -37,7 +37,14 @@ class SplashView : public Gui
      * @brief Called once per frame, after Update.
      * @param parentTrans Transformation
      */
-    void Render(const Transform4x4f& parentTrans) override;
+    void Render(const Transform4x4f& parentTrans) final;
+
+    /*!
+     * @brief Fill in the help object
+     * @param help Help object
+     * @return true if the help ha sbeen filed
+     */
+    bool CollectHelpItems(Help& help) final;
 
     /*
      * ISystemLoadingPhase implementation
