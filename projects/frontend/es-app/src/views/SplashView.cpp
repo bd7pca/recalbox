@@ -99,3 +99,9 @@ void SplashView::SystemLoadingPhase(ISystemLoadingPhase::Phase phase)
   }
 }
 
+bool SplashView::CollectHelpItems(Help& help)
+{
+  help.Clear();
+  return true;
+}
+
