@@ -122,6 +122,7 @@ as release notes for end user on a Recalbox upgrade.
 - Fix rg353m v2 support
 - Fix demo mode by adding default image when there is no image from scrap to display
 - Set default emulator to libretro-puae for all Amiga systems in RPi5 and PC
+- Fix zip loading with libretro-quasi88
 
 ### Bumps
 - Bump retroarch to 1.19.1
@@ -162,6 +163,7 @@ as release notes for end user on a Recalbox upgrade.
 - Bump libretro-dolphin
 - Bump RetroArch cheats
 - Bump kodi netflix plugin
+- Bump libretro-quasi88
 
 ## Version 9.2.3-Pulstar
 
