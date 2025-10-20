@@ -1,0 +1,11 @@
+# Nintendo controllers - Joy-Cons, Pro Controller, Sega Genesis Mini
+# Product IDs:
+# 2006 = Joy-Con (L)
+# 2007 = Joy-Con (R)
+# 2009 = Pro Controller
+# 2017 = Sega Genesis/Megadrive controller (Mini)
+
+KERNEL=="hidraw*", ATTRS{idVendor}=="057e", ATTRS{idProduct}=="2006", MODE="0666"
+KERNEL=="hidraw*", ATTRS{idVendor}=="057e", ATTRS{idProduct}=="2007", MODE="0666"
+KERNEL=="hidraw*", ATTRS{idVendor}=="057e", ATTRS{idProduct}=="2009", MODE="0666"
+KERNEL=="hidraw*", ATTRS{idVendor}=="057e", ATTRS{idProduct}=="2017", MODE="0666"

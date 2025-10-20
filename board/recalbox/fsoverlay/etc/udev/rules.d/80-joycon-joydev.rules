@@ -1,0 +1,8 @@
+# Nintendo Joy-Cons - reload joydev and fix permissions when connected
+SUBSYSTEM=="input", ATTRS{name}=="Joy-Con (L)", MODE="0666", RUN+="/bin/sh -c 'sleep 1; rmmod joydev; modprobe joydev; killall joycond 2>/dev/null; /usr/bin/joycond &'"
+SUBSYSTEM=="input", ATTRS{name}=="Joy-Con (R)", MODE="0666", RUN+="/bin/sh -c 'sleep 1; rmmod joydev; modprobe joydev; killall joycond 2>/dev/null; /usr/bin/joycond &'"
+KERNEL=="js*", SUBSYSTEM=="input", MODE="0666"
+
+# Make Joy-Con IMU devices inaccessible
+SUBSYSTEM=="input", ATTRS{name}=="Joy-Con (L) (IMU)", MODE="0000"
+SUBSYSTEM=="input", ATTRS{name}=="Joy-Con (R) (IMU)", MODE="0000"
