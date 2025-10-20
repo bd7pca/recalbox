@@ -4,7 +4,7 @@ This file will be processed and will be distributed with Recalbox Releases.
 The text, located between the first `## Version XXX` and the second one, will appear
 as release notes for end user on a Recalbox upgrade.
 
-## Version **10.0-patron-3-alpha-4**
+## Version **10.0-patron-3-alpha-4.2**
 
 __French:__
 - Refonte du theme Recalbox
@@ -26,6 +26,18 @@ __French:__
   - Redirection de tous les anciens chemins d'accès aux logos vers la variable ${system.logo}.
 - Ajout d'une option permettant de désactiver le déplacement rapide dans les listes (située dans les paramètres de l'interface utilisateur).
 - Déplacement de Quickjump de SELECT vers HOTKEY+X afin de ne pas interférer avec les raccourcis HK lorsque HK = SELECT.
+- Fix de la police dans la liste de jeu
+- Ajout des couleurs aux systèmes virtuel arcade
+- Nouvelle vue systeme (preset 2)
+- Fix du changement d'icone dans la helpbar
+- fix 64dd + bumps des cores n64/64dd,
+- fix du chargement des jeux zippés avec libretro-quasi88 + bump
+- Fix de la variable ${game.support.total} qui renvoi UNKNOWN si on a pas l'info
+- Fix de la helpbar visible en sortir sur le splash
+- Fix de cache de fichier theme (acceleration drastique du rechargement d'un theme quand on change une option)
+- Split de la transition theme et de la transition jeu
+  - la nouvelle transition jeu est dans les settings UI
+  - la transition theme est renommée "default theme transition" et l'aide a été ajustée pour préciser que le settings est possiblement surchargé par le theme courrant.
 
 __English:__
 - Rewrite Recalbox theme
@@ -48,7 +60,18 @@ __English:__
 - Add option to disable fast move in lists (Located in user interface settings)
 - Moved Quickjump from SELECT to HOTKEY+X to not interfere with HK shortcuts when HK = SELECT
 - Correction of bios path with libretro-mgba
-
+- Fixed font in game list
+- Added colors to virtual arcade systems
+- New system view (preset 2)
+- Fixed icon change in helpbar
+- Fixed 64dd + bumps for n64/64dd cores
+- Fixed loading of zipped games with libretro-quasi88 + bump
+- Fixed the ${game.support.total} variable which returns UNKNOWN if we don't have the info
+- Fixed the helpbar visible when exiting on the splash screen
+- Fixed theme file cache (drastic acceleration of theme reloading when changing an option)
+- Split the theme transition and game transition
+  - The new game transition is in the UI settings
+  - The theme transition has been renamed “default theme transition” and the help has been adjusted to specify that the settings may be overridden by the current theme.
 
 **10.0-patron-3-alpha-3.1**
 
