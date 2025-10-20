@@ -38,6 +38,8 @@ __French:__
 - Split de la transition theme et de la transition jeu
   - la nouvelle transition jeu est dans les settings UI
   - la transition theme est renommée "default theme transition" et l'aide a été ajustée pour préciser que le settings est possiblement surchargé par le theme courrant.
+  - Mise à jour PPSSPP
+  - Activation gearsystem pour la Game Gear pour les CRT
 
 __English:__
 - Rewrite Recalbox theme
@@ -72,6 +74,8 @@ __English:__
 - Split the theme transition and game transition
   - The new game transition is in the UI settings
   - The theme transition has been renamed “default theme transition” and the help has been adjusted to specify that the settings may be overridden by the current theme.
+  - Bump PPSSPP
+  - Enable gearsystem for Game Gear on CRT
 
 **10.0-patron-3-alpha-3.1**
 
