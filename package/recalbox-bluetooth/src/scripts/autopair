@@ -1,4 +1,4 @@
-#!/usr/bin/python
+#!/usr/bin/python3
 # SPDX-License-Identifier: LGPL-2.1-or-later
 
 from __future__ import absolute_import, print_function, unicode_literals
@@ -6,6 +6,7 @@ from __future__ import absolute_import, print_function, unicode_literals
 import logging
 import json
 import sys
+import time
 from threading import Thread, Timer, Lock
 import queue
 import dbus
@@ -474,17 +475,21 @@ class BluetoothManager:
         """ main function for connecting a joystick device """
         logger.info("connect joystick %s", joystick.name())
         try:
+			# Trust before pair - https://bbs.archlinux.org/viewtopic.php?pid=2193776#p2193776
+            if joystick.trusted():
+                logger.warning("device %s already trusted", joystick.name())
+            else:
+                logger.info("trusting device %s", joystick.name())
+                joystick.trust()
+
             if joystick.paired():
                 logger.warning("device %s already paired", joystick.name())
             else:
                 logger.info("device %s not paired, pairing...", joystick.name())
                 joystick.pair()
 
-            if joystick.trusted():
-                logger.warning("device %s already trusted", joystick.name())
-            else:
-                logger.info("trusting device %s", joystick.name())
-                joystick.trust()
+            # Wait a bit before connecting to improve reliability
+            time.sleep(2)
 
             if joystick.connected():
                 logger.warning("device %s already connected", joystick.name())
