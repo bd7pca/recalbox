@@ -31,6 +31,8 @@ class LibretroCores:
         coreSettings.setString("mame_mouse_enable", '"enabled"')
         import shutil
         import configgen.recalboxFiles as recalboxFiles
+        from pathlib import Path
+        Path(recalboxFiles.mameConfigFolder).mkdir(parents=True, exist_ok=True)
         if self.system.CRTAdapter == CRTAdapter.RECALBOXRGBJAMMA:
             mameControllerSettings = "/jamma.cfg"
         else:
