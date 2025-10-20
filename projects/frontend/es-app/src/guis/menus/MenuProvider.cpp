@@ -788,7 +788,6 @@ void MenuProvider::MenuSingleChanged(ItemSelectorBase<String>& item, int id, int
     case MenuItemType::AutoBlitter: mConf.SetGlobalAutoBlitter(value).Save(); break;
     case MenuItemType::NetworkPickSSID: if (!value.empty()) CoItemAsEditor(item, MenuItemType::NetworkSSID).SetText(value, true); break;
     case MenuItemType::ThemeRegion: { mConf.SetThemeRegion(value).Save(); ThemeManager::Instance().DoThemeChange(&mWindow, false); break; }
-    case MenuItemType::ThemeTransition: mConf.SetThemeTransition(value).Save(); break;
     case MenuItemType::ThemeOptions:
     {
       assert(item.Context().HasOption() && "No theme option context");
@@ -905,6 +904,19 @@ void MenuProvider::MenuSingleChanged(ItemSelectorBase<ScreenScraperEnums::Screen
     case MenuItemType::ScrapeOptionThumb: mConf.SetScreenScraperThumbnail(value).Save(); break;
     default:
       mWindow.displayMessage("[MenuProcessor] Unprocessed id " + MenuConverters::ItemToString((MenuItemType)id) + " in MenuSingleChanged<ScreenScraperEnums::ScreenScraperImageType> !");
+  }
+}
+
+void MenuProvider::MenuSingleChanged(ItemSelectorBase<RecalboxConf::Transition>& item, int id, int index, const RecalboxConf::Transition& value)
+{
+  (void)item;
+  (void)index;
+  switch((MenuItemType)id)
+  {
+    case MenuItemType::ThemeTransition: mConf.SetThemeTransition(value).Save(); break;
+    case MenuItemType::GameTransition: mConf.SetGameTransition(value).Save(); break;
+    default:
+      mWindow.displayMessage("[MenuProcessor] Unprocessed id " + MenuConverters::ItemToString((MenuItemType)id) + " in MenuSingleChanged<RecalboxConf::Transition> !");
   }
 }
 

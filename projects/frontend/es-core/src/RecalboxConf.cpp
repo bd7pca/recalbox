@@ -76,6 +76,27 @@ const String& RecalboxConf::SoftPatchingFromEnum(SoftPatching softpatching)
   return s;
 }
 
+RecalboxConf::Transition RecalboxConf::TransitionFromString(const String& transition)
+{
+  if (transition == "fade") return Transition::Fade;
+  if (transition == "none") return Transition::None;
+
+  return Transition::Slide;
+}
+
+const String& RecalboxConf::TransitionFromEnum(RecalboxConf::Transition transition)
+{
+  switch(transition)
+  {
+    case Transition::Fade: { static String s("fade"); return s; }
+    case Transition::None: { static String s("demo"); return s; }
+    case Transition::Slide:
+    default: break;
+  }
+  static String s("none");
+  return s;
+}
+
 RecalboxConf::Screensaver RecalboxConf::ScreensaverFromString(const String& screensaver)
 {
   if (screensaver == "black") return Screensaver::Black;

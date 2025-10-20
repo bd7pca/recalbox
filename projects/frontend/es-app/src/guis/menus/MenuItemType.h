@@ -155,6 +155,7 @@ enum class MenuItemType
   ThemeSet,
   ThemeCarousel,
   ThemeTransition,
+  GameTransition,
   ThemeRegion,
   ThemeOptions,
   Brightness,

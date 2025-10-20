@@ -155,6 +155,7 @@ static const HashMap<String, MenuItemType> sStringToItemType
   { "ThemeSet",                     MenuItemType::ThemeSet },
   { "ThemeCarousel",                MenuItemType::ThemeCarousel },
   { "ThemeTransition",              MenuItemType::ThemeTransition },
+  { "GameTransition",               MenuItemType::GameTransition },
   { "ThemeRegion",                  MenuItemType::ThemeRegion },
   { "ThemeOptions",                 MenuItemType::ThemeOptions },
   { "Brightness",                   MenuItemType::Brightness },
