@@ -4,7 +4,8 @@
 #
 ################################################################################
 
-PPSSPP_VERSION = 5e635aab5ccc67c40fcb4c690e61e5be27fccc43
+# Commit of 2025/24/09
+PPSSPP_VERSION = d43f24dab3b440d82b1ec7ee1c5cc25e0f24510e
 PPSSPP_SITE = https://github.com/hrydgard/ppsspp.git
 PPSSPP_LICENSE = GPL-2.0
 PPSSPP_LICENSE_FILES = LICENSE.TXT
@@ -12,6 +13,8 @@ PPSSPP_LICENSE_FILES = LICENSE.TXT
 PPSSPP_SITE_METHOD = git
 PPSSPP_GIT_SUBMODULES=y
 PPSSPP_DEPENDENCIES = sdl2 zlib libzip zip ffmpeg snappy
+
+PPSSPP_SUPPORTS_IN_SOURCE_BUILD = NO
 
 PPSSPP_CONF_OPTS += \
 	-DUSE_SYSTEM_FFMPEG=OFF \
@@ -39,10 +42,10 @@ endef
 PPSSPP_PRE_CONFIGURE_HOOKS += PPSSPP_PRE_CONFIGURE
 
 define PPSSPP_INSTALL_TO_TARGET
-	$(INSTALL) -D -m 0755 $(@D)/PPSSPPSDL $(TARGET_DIR)/usr/bin
+	$(INSTALL) -D -m 0755 $(@D)/buildroot-build/PPSSPPSDL $(TARGET_DIR)/usr/bin
 	mkdir -p $(TARGET_DIR)/usr/share/ppsspp
-	cp -R $(@D)/assets $(TARGET_DIR)/usr/share/ppsspp
-	cp $(@D)/lib/*.so $(TARGET_DIR)/usr/lib/ || :
+	cp -R $(@D)/buildroot-build/assets $(TARGET_DIR)/usr/share/ppsspp
+	cp $(@D)/buildroot-build/lib/*.so $(TARGET_DIR)/usr/lib/ || :
 endef
 
 PPSSPP_INSTALL_TARGET_CMDS = $(PPSSPP_INSTALL_TO_TARGET)
