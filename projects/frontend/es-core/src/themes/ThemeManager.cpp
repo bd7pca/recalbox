@@ -378,7 +378,7 @@ const HashMap<String, ThemeManager::ThemeContextGameAndSystemResolver>& ThemeMan
     { "game.support.type",             [](String& string, const FileData& game) { string = game.Metadata().SupportTypeAsString(); } },
     { "game.support.index",            [](String& string, const FileData& game) { string = game.Metadata().SupportIndex() != 0 ? game.Metadata().SupportIndexAsString() : String::Empty; } },
     { "game.support.side",             [](String& string, const FileData& game) { string = game.Metadata().SupportSideAsString(); } },
-    { "game.support.total",            [](String& string, const FileData& game) { string = game.Metadata().SupportTotal() != 0 ? game.Metadata().SupportTotalAsString() : String::Empty; } },
+    { "game.support.total",            [](String& string, const FileData& game) { if (game.Metadata().SupportTotal() != 0) string = game.Metadata().SupportTotalAsString(); else string.Assign("UNKNOWN"); } },
     { "game.support.number",           [](String& string, const FileData& game) { String s; if (game.Metadata().SupportIndex() != 0) s = game.Metadata().SupportIndex(); if (game.Metadata().SupportSide() != SupportSides::None) s.Append(SupportSideToString(game.Metadata().SupportSide())); if (game.Metadata().SupportTotal() != 0) s.Append('/').Append(game.Metadata().SupportTotal()); string = s; } },
     { "game.isadult",                  [](String& string, const FileData& game) { string = game.Metadata().Adult() ? "yes" : "no"; } },
     { "game.ishidden",                 [](String& string, const FileData& game) { string = game.Metadata().Hidden() ? "yes" : "no"; } },
