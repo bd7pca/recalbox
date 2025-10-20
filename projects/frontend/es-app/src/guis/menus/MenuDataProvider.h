@@ -89,7 +89,9 @@ class MenuDataProvider
     //! Get default theme
     static ThemeSpec GetDefaultTheme();
     // Get theme transitions
-    SelectorEntry<String>::List GetThemeTransitionEntries();
+    SelectorEntry<RecalboxConf::Transition>::List GetThemeTransitionEntries();
+    // Get game transitions
+    SelectorEntry<RecalboxConf::Transition>::List GetGameTransitionEntries();
     // Get theme regions
     SelectorEntry<String>::List GetThemeRegionEntries();
     //! Get hidable system list

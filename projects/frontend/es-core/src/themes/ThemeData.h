@@ -125,7 +125,7 @@ class ThemeData
 
     static const char* getNoTheme() { return "0 - DEFAULT"; }
 
-    [[nodiscard]] String getTransition() const;
+    [[nodiscard]] RecalboxConf::Transition getThemeTransition() const;
 
     [[nodiscard]] bool isFolderHandled() const;
 

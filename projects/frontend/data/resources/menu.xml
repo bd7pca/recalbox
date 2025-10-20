@@ -351,12 +351,13 @@
 			<menu id="Theme" caption="THEME" help="Change the look of your Recalbox!">
 				<item id="ThemeSet" caption="THEME SET" help="Select a theme for your recalbox." />
 				<item id="ThemeCarousel" caption="CAROUSEL ANIMATION" help="Choose if carousel will be animated or not during transitions" />
-				<item id="ThemeTransition" caption="TRANSITION STYLE" help="Select the type of transition that occurs when you start a game. INSTANT will do nothing, FADE will fade to dark, and SLIDE will zoom on the game cover (or name if there is no scrape information)" />
+				<item id="ThemeTransition" caption="DEFAULT TRANSITION STYLE" help="Select the type of transition between system. INSTANT will do nothing, FADE will fade to dark, and SLIDE will slide the entire screen" />
 				<item id="ThemeRegion" caption="REGION" help="Select the region for theme supporting regionalized assets or texts" />
 				<header caption="THEME CONFIGURATION" />
 				<item id="ThemeOptions" foreach="theme.options" caption="Select {THEME.OPTION.NAME}" help="{THEME.OPTION.HELP}" />
 			</menu>
 			<item id="QuickSelectSystem" caption="QUICK SYSTEM SELECT" help="When enabled, you can switch between systems while browsing a gamelist by pressing LEFT or RIGHT." />
+			<item id="GameTransition" caption="GAME LAUNCH TRANSITION STYLE" help="Select the type of transition when you launch a game. INSTANT will do nothing, FADE will fade to dark, and SLIDE will zoom and on the game cover." />
 			<item id="ListFastMoveEnabled" caption="ENABLE FAST MOVE IN GAMELIST" help="When enabled, keep up/down for some seconds makes the list to scroll very fast" />
 			<item id="OnScreenHelp" caption="ON-SCREEN HELP" help="Shows a help at the bottom of the screen which displays commands you can use." />
 			<item id="SwapValidateCancel" caption="SWAP VALIDATE/CANCEL BUTTONS" help="Allow to swap validate button B/X and cancel button B/O" />

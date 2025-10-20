@@ -61,6 +61,13 @@ class RecalboxConf: public IniFile, public StaticLifeCycleControler<RecalboxConf
         None,    //!< No menu except exit
     };
 
+    enum class Transition
+    {
+      Slide,    //!< Slide animation
+      Fade,     //!< Fade
+      Instant,  //!< No transition at all
+    };
+
     enum class Screensaver
     {
       Black,    //!< Black screen
@@ -285,7 +292,8 @@ class RecalboxConf: public IniFile, public StaticLifeCycleControler<RecalboxConf
     DefineGetterSetter(PopupNetplay, int, Int, sPopupNetplay, 8)
 
     DefineGetterSetter(ThemeCarousel, bool, Bool, sThemeCarousel, 1)
-    DefineGetterSetter(ThemeTransition, String, String, sThemeTransition, "slide")
+    DefineGetterSetterEnum(ThemeTransition, Transition, sThemeTransition, Transition)
+    DefineGetterSetterEnum(GameTransition, Transition, sGameTransition, Transition)
     DefineGetterSetter(ThemeRegion, String, String, sThemeRegion, "us")
     DefineGetterSetter(ThemeFolder, String, String, sThemeFolder, "recalbox-next")
 
@@ -570,6 +578,7 @@ class RecalboxConf: public IniFile, public StaticLifeCycleControler<RecalboxConf
     static constexpr const char* sThemeTransition            = "emulationstation.theme.transition";
     static constexpr const char* sThemeRegion                = "emulationstation.theme.region";
     static constexpr const char* sThemeFolder                = "emulationstation.theme.folder";
+    static constexpr const char* sGameTransition             = "emulationstation.game.transition";
 
     static constexpr const char* sBrightness                 = "emulationstation.brightness";
     static constexpr const char* sClock                      = "emulationstation.clock";
@@ -714,6 +723,9 @@ class RecalboxConf: public IniFile, public StaticLifeCycleControler<RecalboxConf
 
     static UpdateType UpdateTypeFromString(const String& pad);
     static const String& UpdateTypeFromEnum(UpdateType type);
+
+    static RecalboxConf::Transition TransitionFromString(const String& transition);
+    static const String& TransitionFromEnum(RecalboxConf::Transition transition);
 
   private:
     HashMap<String, Array<IRecalboxConfChanged*>> mWatchers;

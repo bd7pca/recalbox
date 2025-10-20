@@ -640,7 +640,8 @@ void MenuBuilder::AddItem(const InheritableContext& context, const ItemDefinitio
     case MenuItemType::PopupNetplay: { AddSlider(context, item, 0.f, 10.f, 1.f, 8.f, (float)mConf.GetPopupNetplay(), "s", defaultGrayed); break; }
     case MenuItemType::ThemeSet: { AddList<ThemeSpec>(context, item, MenuDataProvider::GetThemeEntries(mWindow), mDataProvider.GetCurrentTheme(), MenuDataProvider::GetDefaultTheme(), defaultGrayed); break; }
     case MenuItemType::ThemeCarousel: { AddSwitch(context, item, mConf.GetThemeCarousel(), defaultGrayed); break; }
-    case MenuItemType::ThemeTransition: { AddList<String>(context, item, mDataProvider.GetThemeTransitionEntries(), mConf.GetThemeTransition(), "slide", defaultGrayed); break; }
+    case MenuItemType::ThemeTransition: { AddList<RecalboxConf::Transition>(context, item, mDataProvider.GetThemeTransitionEntries(), mConf.GetThemeTransition(), RecalboxConf::Transition::Slide, defaultGrayed); break; }
+    case MenuItemType::GameTransition: { AddList<RecalboxConf::Transition>(context, item, mDataProvider.GetGameTransitionEntries(), mConf.GetGameTransition(), RecalboxConf::Transition::Slide, defaultGrayed); break; }
     case MenuItemType::ThemeRegion: { AddList<String>(context, item, mDataProvider.GetThemeRegionEntries(), mConf.GetThemeRegion(), "us", defaultGrayed); break; }
     case MenuItemType::ThemeOptions: { assert(context.HasOption() && "No theme option context");  BuildThemeOptionSelector(context, item, context.Option()); break; }
     case MenuItemType::Brightness: { AddSlider(context, item, 0.f, 8.f, 1.f, 6.f, (float)mConf.GetBrightness(), "", defaultGrayed); break; }

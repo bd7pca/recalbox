@@ -65,6 +65,7 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
                    , public ISingleSelectorChanged<Path>
                    , public ISingleSelectorChanged<GameGenres>
                    , public ISingleSelectorChanged<int>
+                   , public ISingleSelectorChanged<RecalboxConf::Transition>
                    , public IMultiSelectorChanged<SystemData*>
                    , public IMultiSelectorChanged<String>
                    , public IMultiSelectorChanged<Path>
@@ -549,4 +550,10 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
      * ISingleSelectorChanged<int>
      */
     void MenuSingleChanged(ItemSelectorBase<int>& item, int id, int index, const int& value) final;
+
+    /*
+     * ISingleSelectorChanged<RecalboxConf::Transition>
+     */
+
+    void MenuSingleChanged(ItemSelectorBase<RecalboxConf::Transition>& item, int id, int index, const RecalboxConf::Transition& value);
 };

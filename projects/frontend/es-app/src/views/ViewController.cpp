@@ -293,9 +293,8 @@ void ViewController::playViewTransition()
 	if(target == -mCamera.translation() && !isAnimationPlaying(0))
 		return;
 
-	String transitionTheme = ThemeManager::Instance().Main().getTransition();
-	if (transitionTheme.empty()) transitionTheme = RecalboxConf::Instance().GetThemeTransition();
-	if(transitionTheme == "fade")
+  RecalboxConf::Transition transitionTheme = ThemeManager::Instance().Main().getThemeTransition();
+	if(transitionTheme == RecalboxConf::Transition::Fade)
 	{
 		// fade
 		// stop whatever's currently playing, leaving mFadeOpacity wherever it is
@@ -323,7 +322,7 @@ void ViewController::playViewTransition()
 		}else{
 			advanceAnimation(0, (int)(mFadeOpacity * FADE_DURATION));
 		}
-	} else if (transitionTheme == "slide"){
+	} else if (transitionTheme == RecalboxConf::Transition::Slide){
 		// slide or simple slide
 		setAnimation(new MoveCameraAnimation(mCamera, target));
     UpdateHelpBar(); // update help prompts immediately
@@ -832,8 +831,7 @@ void ViewController::LaunchAnimated(const EmulatorData& emulator)
 	stopAnimation(1); // make sure the fade in isn't still playing
 	mLockInput = true;
 
-  String transitionTheme = ThemeManager::Instance().Main().getTransition();
-  if (transitionTheme.empty()) transitionTheme = RecalboxConf::Instance().GetThemeTransition();
+  RecalboxConf::Transition transitionTheme = RecalboxConf::Instance().GetGameTransition();
 
 	auto launchFactory = [this, origCamera, &emulator] (const std::function<void(std::function<void()>)>& backAnimation)
 	{
@@ -851,7 +849,7 @@ void ViewController::LaunchAnimated(const EmulatorData& emulator)
 		};
 	};
 
-	if(transitionTheme == "fade")
+	if(transitionTheme == RecalboxConf::Transition::Fade)
 	{
 		// fade out, launch game, fade back in
 		auto fadeFunc = [this](float t) {
@@ -860,7 +858,7 @@ void ViewController::LaunchAnimated(const EmulatorData& emulator)
 		setAnimation(new LambdaAnimation(fadeFunc, 800), 0, launchFactory([this, fadeFunc](const std::function<void()>& finishedCallback) {
 			setAnimation(new LambdaAnimation(fadeFunc, 800), 0, finishedCallback, true);
 		}));
-	} else if (transitionTheme == "slide"){
+	} else if (transitionTheme == RecalboxConf::Transition::Slide){
 
 		// move camera to zoom in on center + fade out, launch game, come back in
 		setAnimation(new LaunchAnimation(mCamera, mFadeOpacity, center, 1500), 0, launchFactory([this, center](const std::function<void()>& finishedCallback) {

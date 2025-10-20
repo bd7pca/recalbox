@@ -391,9 +391,8 @@ void SystemView::onCursorChanged(const CursorState& state)
 
   Animation* anim = nullptr;
   bool move_carousel = RecalboxConf::Instance().GetThemeCarousel();
-  String transitionTheme = ThemeManager::Instance().Main().getTransition();
-  if (transitionTheme.empty()) transitionTheme = RecalboxConf::Instance().GetThemeTransition();
-  if(transitionTheme == "fade")
+  RecalboxConf::Transition transitionTheme = ThemeManager::Instance().Main().getThemeTransition();
+  if (transitionTheme == RecalboxConf::Transition::Fade)
   {
     float startExtrasFade = mExtrasFadeOpacity;
     anim = new LambdaAnimation([startExtrasFade, startPos, endPos, posMax, this, move_carousel](float t)
@@ -412,7 +411,7 @@ void SystemView::onCursorChanged(const CursorState& state)
       if(t > 0.5f) mExtrasCamOffset = endPos;
     }, 500);
   }
-  else if (transitionTheme == "slide")
+  else if (transitionTheme == RecalboxConf::Transition::Slide)
   { // slide
     anim = new LambdaAnimation([startPos, endPos, posMax, this, move_carousel](float t)
     {

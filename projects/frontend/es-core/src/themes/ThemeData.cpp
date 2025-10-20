@@ -661,13 +661,13 @@ void ThemeData::CrawlIncludes(const pugi::xml_node& root)
     }
 }
 
-String ThemeData::getTransition() const
+RecalboxConf::Transition ThemeData::getThemeTransition() const
 {
   const auto* elem = Element("system", "systemcarousel", ThemeElementType::Carousel, ThemeElementType::None);
   if (elem != nullptr)
     if (elem->HasProperty(ThemePropertyName::DefaultTransition))
-      return elem->AsString(ThemePropertyName::DefaultTransition);
-  return String::Empty;
+      return RecalboxConf::TransitionFromString(elem->AsString(ThemePropertyName::DefaultTransition));
+  return RecalboxConf::Instance().GetThemeTransition();
 }
 
 bool ThemeData::isFolderHandled() const
