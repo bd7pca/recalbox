@@ -98,7 +98,7 @@ void ThemeManager::DoThemeChange(WindowManager* window, bool force)
 
   //! Clear cache if required
   bool update = (newPath == mRootPath);
-  mCache.Clear();
+  if (!update || force) mCache.Clear();
 
   if (!mRootPath.IsEmpty())
   {
