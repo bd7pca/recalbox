@@ -18,7 +18,7 @@ index 4730dbd8d3..2f929b1b53 100644
 +  //-------- Retroarch Mimic
 +  if (g_Hotkey || (__CtrlPeekButtons() & CTRL_SELECT) == CTRL_SELECT )
 +    if (changedButtonMask != 0)
-+      onVKey(changedButtonMask, (__CtrlPeekButtons() & changedButtonMask) != 0);
++      onVKey((VirtKey)changedButtonMask, (__CtrlPeekButtons() & changedButtonMask) != 0);
 +
 +  if (updateAnalogSticks) {
  		// If "lightly" (analog limiter) was toggled, we need to update both computed stick outputs.
@@ -30,7 +30,7 @@ index 4730dbd8d3..2f929b1b53 100644
  	}
 +
 +  if (g_Hotkey || (__CtrlPeekButtons() & CTRL_SELECT) == CTRL_SELECT ) {
-+    onVKey(pspKeyCode, true);
++    onVKey((VirtKey)pspKeyCode, true);
 +  }
  }
  

@@ -42,10 +42,10 @@ endef
 PPSSPP_PRE_CONFIGURE_HOOKS += PPSSPP_PRE_CONFIGURE
 
 define PPSSPP_INSTALL_TO_TARGET
-	$(INSTALL) -D -m 0755 $(@D)/PPSSPPSDL $(TARGET_DIR)/usr/bin
+	$(INSTALL) -D -m 0755 $(@D)/buildroot-build/PPSSPPSDL $(TARGET_DIR)/usr/bin
 	mkdir -p $(TARGET_DIR)/usr/share/ppsspp
-	cp -R $(@D)/assets $(TARGET_DIR)/usr/share/ppsspp
-	cp $(@D)/lib/*.so $(TARGET_DIR)/usr/lib/ || :
+	cp -R $(@D)/buildroot-build/assets $(TARGET_DIR)/usr/share/ppsspp
+	cp $(@D)/buildroot-build/lib/*.so $(TARGET_DIR)/usr/lib/ || :
 endef
 
 PPSSPP_INSTALL_TARGET_CMDS = $(PPSSPP_INSTALL_TO_TARGET)
