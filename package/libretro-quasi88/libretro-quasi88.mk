@@ -4,8 +4,8 @@
 #
 ################################################################################
 
-# Commit of 2023/01/03
-LIBRETRO_QUASI88_VERSION = 7980f2484997055a9665837bb4c325d562acb04e
+# Commit of 2025/04/23
+LIBRETRO_QUASI88_VERSION = 42be798db5585f62b4bd34ce49dd1e8063c9d7c1
 LIBRETRO_QUASI88_SITE = $(call github,libretro,quasi88-libretro,$(LIBRETRO_QUASI88_VERSION))
 LIBRETRO_QUASI88_LICENSE = BSD-3-Clause
 LIBRETRO_QUASI88_LICENSE_FILES = LICENSE
