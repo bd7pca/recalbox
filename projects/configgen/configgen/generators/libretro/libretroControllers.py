@@ -426,11 +426,11 @@ class LibretroControllers:
         settings.setInt("input_player{}_joypad_index".format(playerIndex), inputIndex)
 
         # Specific configuration for Nintendo Switch N64 Controller
-        if controller.DeviceName == 'Nintendo Switch N64 Controller':
-            settings.setString("input_player{}_r_x_plus_btn".format(playerIndex), '"9"')
-            settings.setString("input_player{}_r_x_minus_btn".format(playerIndex), '"2"')
-            settings.setString("input_player{}_r_y_plus_btn".format(playerIndex), '"8"')
-            settings.setString("input_player{}_r_y_minus_btn".format(playerIndex), '"3"')
+        if controller.DeviceName in ['Nintendo Switch N64 Controller', 'N64 Controller']:
+            settings.setString("input_player{}_r_x_plus_btn".format(playerIndex), '"2"')    # C-Right
+            settings.setString("input_player{}_r_x_minus_btn".format(playerIndex), '"4"')   # C-Left
+            settings.setString("input_player{}_r_y_plus_btn".format(playerIndex), '"3"')    # C-Down
+            settings.setString("input_player{}_r_y_minus_btn".format(playerIndex), '"10"')  # C-Up
 
         # remap config
         print("[libretroControllers] setting input_libretro_device_p{}={}".format(playerIndex, 1))

@@ -84,12 +84,12 @@ def defineControllerKeys(controller: Controller) -> Dict[str, str]:
             config['X Axis'] = "button({},{})".format(controller.Left.Id, controller.Right.Id)
             config['Y Axis'] = "button({},{})".format(controller.Up.Id, controller.Down.Id)
 
-    if controller.DeviceName == 'Nintendo Switch N64 Controller':
+    if controller.DeviceName in ['Nintendo Switch N64 Controller', 'N64 Controller']:
         # Specific case for the official N64 controller for Nintendo Switch
-        config['C Button U'] = "button(3)"
-        config['C Button D'] = "button(8)"
-        config['C Button L'] = "button(2)"
-        config['C Button R'] = "button(9)"
+        config['C Button U'] = "button(10)"
+        config['C Button D'] = "button(3)"
+        config['C Button L'] = "button(4)"
+        config['C Button R'] = "button(2)"
     return config
 
 def setControllerLine(_, item: InputItem, mupenSettingName: str) -> str:
