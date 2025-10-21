@@ -236,7 +236,7 @@ class Emulator:
             shaderContent = keyValueSettings(shaderFile, False)
             shaderContent.loadFile(True)
             systemShader = shaderContent.getString(self._name, "")
-            if len(systemShader) != 0:
+            if len(systemShader) != 0 and not self._sgb:
                 self._shaderFile = systemShader
             else:
                 allShader = shaderContent.getString("all", "")
