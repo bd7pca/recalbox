@@ -1,0 +1,86 @@
+From 3beff016a379dff7e90409b51497d68ea61d834c Mon Sep 17 00:00:00 2001
+From: Pit64 <yrigaud@icloud.com>
+Date: Fri, 31 Oct 2025 20:50:42 +0100
+Subject: [PATCH 3/3] add useful options
+
+---
+ Source/Core/Core/Config/MainSettings.cpp | 6 +++---
+ Source/Core/DolphinLibretro/Boot.cpp     | 3 ++-
+ Source/Core/DolphinLibretro/Options.cpp  | 2 ++
+ Source/Core/DolphinLibretro/Options.h    | 2 ++
+ 4 files changed, 9 insertions(+), 4 deletions(-)
+
+diff --git a/Source/Core/Core/Config/MainSettings.cpp b/Source/Core/Core/Config/MainSettings.cpp
+index 4159042..3bf60c2 100644
+--- a/Source/Core/Core/Config/MainSettings.cpp
++++ b/Source/Core/Core/Config/MainSettings.cpp
+@@ -34,7 +34,7 @@ namespace Config
+ {
+ // Main.Core
+ 
+-const Info<bool> MAIN_SKIP_IPL{{System::Main, "Core", "SkipIPL"}, true};
++const Info<bool> MAIN_SKIP_IPL{{System::Main, "Core", "SkipIPL"}, Config::Get(Config::MAIN_SKIP_IPL)};
+ const Info<PowerPC::CPUCore> MAIN_CPU_CORE{{System::Main, "Core", "CPUCore"},
+                                            PowerPC::DefaultCPUCore()};
+ const Info<bool> MAIN_JIT_FOLLOW_BRANCH{{System::Main, "Core", "JITFollowBranch"}, true};
+@@ -45,7 +45,7 @@ const Info<bool> MAIN_ACCURATE_CPU_CACHE{{System::Main, "Core", "AccurateCPUCach
+ const Info<bool> MAIN_DSP_HLE{{System::Main, "Core", "DSPHLE"}, true};
+ const Info<int> MAIN_MAX_FALLBACK{{System::Main, "Core", "MaxFallback"}, 100};
+ const Info<int> MAIN_TIMING_VARIANCE{{System::Main, "Core", "TimingVariance"}, 40};
+-const Info<bool> MAIN_CPU_THREAD{{System::Main, "Core", "CPUThread"}, true};
++const Info<bool> MAIN_CPU_THREAD{{System::Main, "Core", "CPU_Thread"}, Config::Get(Config::MAIN_CPU_THREAD)};
+ const Info<bool> MAIN_SYNC_ON_SKIP_IDLE{{System::Main, "Core", "SyncOnSkipIdle"}, true};
+ const Info<std::string> MAIN_DEFAULT_ISO{{System::Main, "Core", "DefaultISO"}, ""};
+ const Info<bool> MAIN_ENABLE_CHEATS{{System::Main, "Core", "EnableCheats"}, false};
+@@ -619,7 +619,7 @@ const char* GetDirectoryForRegion(DiscIO::Region region, RegionDirectoryStyle st
+ std::string GetBootROMPath(const std::string& region_directory)
+ {
+   const std::string path =
+-      File::GetUserPath(D_GCUSER_IDX) + DIR_SEP + region_directory + DIR_SEP GC_IPL;
++      std::string("/recalbox/share/bios/gamecube") + DIR_SEP + region_directory + DIR_SEP GC_IPL;
+   if (!File::Exists(path))
+     return File::GetSysDirectory() + GC_SYS_DIR + DIR_SEP + region_directory + DIR_SEP GC_IPL;
+   return path;
+diff --git a/Source/Core/DolphinLibretro/Boot.cpp b/Source/Core/DolphinLibretro/Boot.cpp
+index 668f6c6..b4a0d41 100644
+--- a/Source/Core/DolphinLibretro/Boot.cpp
++++ b/Source/Core/DolphinLibretro/Boot.cpp
+@@ -101,7 +101,8 @@ bool retro_load_game(const struct retro_game_info* game)
+   Config::SetBase(Config::MAIN_DSP_JIT, Libretro::Options::DSPEnableJIT);
+   Config::SetBase(Config::MAIN_CPU_CORE, Libretro::Options::cpu_core);
+   Config::SetBase(Config::MAIN_GC_LANGUAGE, (int)(DiscIO::Language)Libretro::Options::Language - 1);
+-  Config::SetBase(Config::MAIN_CPU_THREAD, true);
++  Config::SetBase(Config::MAIN_CPU_THREAD, Libretro::Options::cpuThread);
++  Config::SetBase(Config::MAIN_SKIP_IPL, Libretro::Options::skipIPL);
+   Config::SetBase(Config::MAIN_OVERCLOCK, Libretro::Options::cpuClockRate);
+   Config::SetBase(Config::MAIN_OVERCLOCK_ENABLE, Libretro::Options::cpuClockRate != 1.0);
+   Config::SetBase(Config::MAIN_AUDIO_BACKEND, BACKEND_NULLSOUND);
+diff --git a/Source/Core/DolphinLibretro/Options.cpp b/Source/Core/DolphinLibretro/Options.cpp
+index a49d745..9dc83f5 100644
+--- a/Source/Core/DolphinLibretro/Options.cpp
++++ b/Source/Core/DolphinLibretro/Options.cpp
+@@ -112,6 +112,8 @@ Option<bool>::Option(const char* id, const char* name, bool initial) : m_id(id),
+   Register();
+ }
+ 
++Option<bool> cpuThread("dolphin_cpu_thread", "Disable Dual Core", true);
++Option<bool> skipIPL("dolphin_skip_ipl", "Skip Bios Boot", true);
+ Option<std::string> renderer("dolphin_renderer", "Renderer", {"Hardware", "Software"});
+ Option<u32> efbHeight("dolphin_efb_height", "EFB Height", {{"528", 528}, {"480", 480}});
+ Option<int> efbScale("dolphin_efb_scale", "Internal Resolution", 1,
+diff --git a/Source/Core/DolphinLibretro/Options.h b/Source/Core/DolphinLibretro/Options.h
+index cb82db2..8c6a1b2 100644
+--- a/Source/Core/DolphinLibretro/Options.h
++++ b/Source/Core/DolphinLibretro/Options.h
+@@ -89,6 +89,8 @@ private:
+   std::vector<std::pair<std::string, T>> m_list;
+ };
+ 
++extern Option<bool> cpuThread;
++extern Option<bool> skipIPL;
+ extern Option<std::string> renderer;
+ extern Option<u32> efbHeight;
+ extern Option<int> efbScale;
+-- 
+2.51.2
+
