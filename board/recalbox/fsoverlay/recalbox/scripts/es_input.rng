@@ -32,6 +32,8 @@
         <attribute name="deviceName">
           <data type="string" />
         </attribute>
+      </optional>
+      <optional>
         <attribute name="version">
           <data type="string" />
         </attribute>
