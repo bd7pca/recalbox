@@ -448,9 +448,17 @@ bool InputManager::LookupDeviceXmlConfiguration(InputDevice& device)
     {
       // check the guid
       bool guid;
-      // sdl 2.26+
-      guid = (strcmp(device.GUID().c_str(), item.attribute("deviceGUID").value()) == 0) || device.IsKeyboard();
-
+      if (String(item.attribute("version").value()) == "2") {
+        // sdl 2.26+
+        guid = (strcmp(device.GUID().c_str(), item.attribute("deviceGUID").value()) == 0) || device.IsKeyboard();
+      }else {
+        // sdl 2.0
+        String CRC = String::ToHexa(gen_crc16((uint8_t*)item.attribute("deviceName").value(), strlen(item.attribute("deviceName").value()), true), 4, String::Hexa::None);
+        String tempGUID = "";
+        if (strlen(item.attribute("deviceGUID").value()) > 8)
+          tempGUID = String(item.attribute("deviceGUID").value()).replace(4, 4, CRC);
+        guid = (device.GUID().ToLowerCase() == tempGUID.ToLowerCase()) || device.IsKeyboard();
+      }
       //bool name    = strcmp(device.Name().c_str(), item.attribute("deviceName").value()) == 0;
       bool axes    = (device.AxeCount() == item.attribute("deviceNbAxes").as_int()) || device.IsKeyboard();
       bool hats    = (device.HatCount() == item.attribute("deviceNbHats").as_int()) || device.IsKeyboard();
@@ -485,13 +493,31 @@ void InputManager::WriteDeviceXmlConfiguration(InputDevice& device)
       if (root != nullptr)
         for (pugi::xml_node item = root.child("inputConfig"); item != nullptr; item = item.next_sibling("inputConfig"))
         {
-          if (strcmp(device.GUID().c_str(), item.attribute("deviceGUID").value()) == 0 &&
-              device.AxeCount() == item.attribute("deviceNbAxes").as_int() &&
-              device.HatCount() == item.attribute("deviceNbHats").as_int() &&
-              device.ButtonCount() == item.attribute("deviceNbButtons").as_int())
-          {
-            root.remove_child(item);
-            break;
+          if (String(item.attribute("version").value()) == "2") {
+            // new kind for nameless entry (sdl2.26+)
+            if (strcmp(device.GUID().c_str(), item.attribute("deviceGUID").value()) == 0 &&
+                device.AxeCount() == item.attribute("deviceNbAxes").as_int() &&
+                device.HatCount() == item.attribute("deviceNbHats").as_int() &&
+                device.ButtonCount() == item.attribute("deviceNbButtons").as_int())
+            {
+              root.remove_child(item);
+              break;
+            }
+          } else {
+             // old kind for nameful entry (sdl2.0)
+            String CRC = String::ToHexa(gen_crc16((uint8_t*)item.attribute("deviceName").value(), strlen(item.attribute("deviceName").value()), true), 4, String::Hexa::None);
+            String tempGUID = "";
+            if (strlen(item.attribute("deviceGUID").value()) > 8)
+              tempGUID = String(item.attribute("deviceGUID").value()).replace(4, 4, CRC);
+            if (tempGUID.ToLowerCase() == device.GUID().ToLowerCase() &&
+                strcmp(device.Name().c_str(), item.attribute("deviceName").value()) == 0 &&
+                device.AxeCount() == item.attribute("deviceNbAxes").as_int() &&
+                device.HatCount() == item.attribute("deviceNbHats").as_int() &&
+                device.ButtonCount() == item.attribute("deviceNbButtons").as_int())
+            {
+              root.remove_child(item);
+              break;
+            }
           }
         }
     }
