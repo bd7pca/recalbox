@@ -546,13 +546,17 @@ class LibretroGenerator(Generator):
         return retroarchConfig, coreConfig
 
     def createThemeconfiguration(retroarchConfig):
-        sys.path.append(os.path.abspath("/recalbox/system/hardware/case/"))
-        available_case = ["GPiV1", "GPiV2", "GPiV3", "GPi2", "GPi2W", "PiBoyDMG", "PiBoyXRS"]
-        from manage import Identify
-        case = Identify("")
-        if case in available_case or Architecture().isGoa2 or Architecture().isRg353x:
-            retroarchConfig.setString("menu_driver", '"rgui"')
-            retroarchConfig.saveFile()
+        try:
+            sys.path.append(os.path.abspath("/recalbox/system/hardware/case/"))
+            from manage import Identify
+        except ImportError:
+            pass
+        else:
+            available_case = ["GPiV1", "GPiV2", "GPiV3", "GPi2", "GPi2W", "PiBoyDMG", "PiBoyXRS"]
+            case = Identify("")
+            if case in available_case or Architecture().isGoa2 or Architecture().isRg353x:
+                retroarchConfig.setString("menu_driver", '"rgui"')
+                retroarchConfig.saveFile()
 
     # recalbox-crt-options.cfg options
     # Create configuration file
