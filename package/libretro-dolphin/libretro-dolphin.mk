@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-# Commit of 2025/14/03
+# Commit of 2025/03/14
 LIBRETRO_DOLPHIN_VERSION = bbcc6eac9ff0027f3e5268c8d90cb0e0a58201e3
 LIBRETRO_DOLPHIN_SITE = https://github.com/jonian/libretro-dolphin
 LIBRETRO_DOLPHIN_SITE_METHOD=git

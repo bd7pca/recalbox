@@ -189,7 +189,7 @@ class LibretroCores:
         print("BIOS   : {}".format(biosFile))
 
     def configureAtariST(self, _):
-        # MAchines as defined in old Hatari core
+        # Machines as defined in old Hatari core
         MACHINE_UNKNOWN = -1
         MACHINE_ST = 0
         MACHINE_STE = 1
@@ -380,6 +380,21 @@ class LibretroCores:
         if len(self.controllers) > 7:
             coreSettings.setString("{}_multitap_port2".format(core), '"1"')
 
+    @staticmethod
+    def configureDolphin(coreSetting: keyValueSettings) -> None:
+        coreSetting.setString("dolphin_emulator_speed", '"1.0"')
+        coreSetting.setString("dolphin_cpu_clock_rate", '"1.0"')
+
+        ipl0 = "/recalbox/share/bios/gamecube/EUR/IPL.bin"
+        ipl1 = "/recalbox/share/bios/gamecube/JP/IPL.bin"
+        ipl2 = "/recalbox/share/bios/gamecube/USA/IPL.bin"
+
+        import os.path
+        if os.path.exists(ipl0) or os.path.exists(ipl1) or os.path.exists(ipl2):
+            coreSetting.setString("dolphin_skip_ipl", '"disabled"')
+        else:
+            coreSetting.setString("dolphin_skip_ipl", '"enabled"')
+
     # Fill cores configuration
     def fillCoresConfiguration(self):
         settings = self.settings
@@ -388,6 +403,7 @@ class LibretroCores:
         specificCoreHandlers =\
         {
             "bluemsx" : LibretroCores.configureBlueMSX,
+            "dolphin": LibretroCores.configureDolphin,
             "mame2003_plus": LibretroCores.configureMAME2003plus,
             "mame": LibretroCores.configureMAME,
             "mupen64plus_nx" : LibretroCores.configureMUPEN64,
