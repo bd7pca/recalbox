@@ -295,6 +295,7 @@ class DolphinGenerator(Generator):
         dolphinSettings.setBool(self.SECTION_INTERFACE, "AutoHideCursor", True)
         dolphinSettings.setBool(self.SECTION_INTERFACE, "ConfirmStop", False)
         dolphinSettings.setInt(self.SECTION_INTERFACE, "CursorVisibility", 0)
+        dolphinSettings.setBool(self.SECTION_INTERFACE, "SkipNKitWarning", True)
         # Force OSD messages if RetroAchievements are enabled despite the choice made in frontend
         if system.Retroachievements and system.Name == "gamecube" and not args.demo:
             dolphinSettings.setBool(self.SECTION_INTERFACE, "OnScreenDisplayMessages", True)
