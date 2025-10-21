@@ -459,8 +459,7 @@ bool InputManager::LookupDeviceXmlConfiguration(InputDevice& device)
     {
       // check the guid
       bool guid;
-      if (strlen(item.attribute("deviceName").value()) == 0 || device.IsKeyboard())
-      {
+      if (strlen(item.attribute("deviceName").value()) == 0 || device.IsKeyboard() || String(item.attribute("version").value()) == "2") {
         // sdl 2.26+
         String tempGUID(item.attribute("deviceGUID").as_string());
         guid = device.GUID().LowerCase() == tempGUID.LowerCase();
@@ -506,7 +505,7 @@ void InputManager::WriteDeviceXmlConfiguration(InputDevice& device)
       if (root != nullptr)
         for (pugi::xml_node item = root.child("inputConfig"); item != nullptr; item = item.next_sibling("inputConfig"))
         {
-          if (strlen(item.attribute("deviceName").value()) == 0) {
+          if (String(item.attribute("version").value()) == "2") {
             // new kind for nameless entry (sdl2.26+)
             if (strcmp(device.GUID().c_str(), item.attribute("deviceGUID").value()) == 0 &&
                 device.AxeCount() == item.attribute("deviceNbAxes").as_int() &&
@@ -516,7 +515,7 @@ void InputManager::WriteDeviceXmlConfiguration(InputDevice& device)
               root.remove_child(item);
               break;
             }
-          }else {
+          } else {
              // old kind for nameful entry (sdl2.0)
             String CRC = String::ToHexa(gen_crc16((uint8_t*)item.attribute("deviceName").value(), strlen(item.attribute("deviceName").value()), true), 4, String::Hexa::None);
             String tempGUID = "";
