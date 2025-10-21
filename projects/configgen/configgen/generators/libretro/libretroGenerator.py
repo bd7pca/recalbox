@@ -1,5 +1,6 @@
 #!/usr/bin/env python
 import os
+import sys
 import subprocess
 from typing import List, Dict, Any
 
@@ -544,6 +545,15 @@ class LibretroGenerator(Generator):
 
         return retroarchConfig, coreConfig
 
+    def createThemeconfiguration(retroarchConfig):
+        sys.path.append(os.path.abspath("/recalbox/system/hardware/case/"))
+        available_case = ["GPiV1", "GPiV2", "GPiV3", "GPi2", "GPi2W", "PiBoyDMG", "PiBoyXRS"]
+        from manage import Identify
+        case = Identify("")
+        if case in available_case or Architecture().isGoa2 or Architecture().isRg353x:
+            retroarchConfig.setString("menu_driver", '"rgui"')
+            retroarchConfig.saveFile()
+
     # recalbox-crt-options.cfg options
     # Create configuration file
     @staticmethod
@@ -624,6 +634,9 @@ class LibretroGenerator(Generator):
             retroarchConfig.setString("audio_volume", "-2.0")
         else:
             retroarchConfig.setString("audio_volume", "0.0")
+
+        # Force RGUI theme for case
+        LibretroGenerator.createThemeconfiguration(retroarchConfig)
 
         # Force 10 players for Saturn
         retroarchConfig.setString("input_max_users", '"8"')
