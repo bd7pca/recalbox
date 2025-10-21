@@ -43,6 +43,9 @@ class LibretroRetroarch:
     SYSTEM_WITH_NO_REWIND: List[str] = \
     (
         '3do',
+        '64dd',
+        'amigacd32',
+        'amigacdtv',
         'atomiswave',
         'cdi',
         'channelf',
@@ -54,11 +57,13 @@ class LibretroRetroarch:
         'mame',
         'n64',
         'naomi',
+        'naomi2',
         'neogeocd',
         'ngpc',
         'pcfx',
         'psp',
         'psx',
+        'saturn',
         'sega32x',
         'segacd',
         'virtualboy',
