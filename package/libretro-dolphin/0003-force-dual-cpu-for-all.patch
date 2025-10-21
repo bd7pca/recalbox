@@ -1,0 +1,25 @@
+From be7092fc0d4b874176fddc0903bcecc7f089bbe7 Mon Sep 17 00:00:00 2001
+From: Pit64 <yrigaud@icloud.com>
+Date: Tue, 21 Oct 2025 14:38:57 +0200
+Subject: [PATCH 3/4] force dual cpu for all
+
+---
+ Source/Core/Core/System.cpp | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/Source/Core/Core/System.cpp b/Source/Core/Core/System.cpp
+index 695d586..5cbbdb9 100644
+--- a/Source/Core/Core/System.cpp
++++ b/Source/Core/Core/System.cpp
+@@ -108,7 +108,7 @@ System::~System() = default;
+ 
+ void System::Initialize()
+ {
+-  m_separate_cpu_and_gpu_threads = Config::Get(Config::MAIN_CPU_THREAD);
++  m_separate_cpu_and_gpu_threads = true;
+   m_mmu_enabled = Config::Get(Config::MAIN_MMU);
+   m_pause_on_panic_enabled = Config::Get(Config::MAIN_PAUSE_ON_PANIC);
+ }
+-- 
+2.51.1
+

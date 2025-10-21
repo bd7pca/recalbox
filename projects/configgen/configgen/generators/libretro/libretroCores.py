@@ -189,7 +189,7 @@ class LibretroCores:
         print("BIOS   : {}".format(biosFile))
 
     def configureAtariST(self, _):
-        # MAchines as defined in old Hatari core
+        # Machines as defined in old Hatari core
         MACHINE_UNKNOWN = -1
         MACHINE_ST = 0
         MACHINE_STE = 1
@@ -380,6 +380,11 @@ class LibretroCores:
         if len(self.controllers) > 7:
             coreSettings.setString("{}_multitap_port2".format(core), '"1"')
 
+    @staticmethod
+    def configureDolphin(coreSetting: keyValueSettings) -> None:
+        coreSetting.setString("dolphin_emulator_speed", '"1.0"')
+        coreSetting.setString("dolphin_cpu_clock_rate", '"1.0"')
+
     # Fill cores configuration
     def fillCoresConfiguration(self):
         settings = self.settings
@@ -423,6 +428,7 @@ class LibretroCores:
             "gx4000"       : LibretroCores.configureAmstradGX4000,
             "spectravideo" : LibretroCores.configureSpectravideo,
             "64dd"         : LibretroCores.configure64DD,
+            "dolphin"      : LibretroCores.configureDolphin,
             "msx1"         : LibretroCores.configureMsx1,
             "msx2"         : LibretroCores.configureMsx2,
             "msxturbor"    : LibretroCores.configureMsxTurboR,
