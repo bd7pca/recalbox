@@ -79,7 +79,7 @@ const String& RecalboxConf::SoftPatchingFromEnum(SoftPatching softpatching)
 RecalboxConf::Transition RecalboxConf::TransitionFromString(const String& transition)
 {
   if (transition == "fade") return Transition::Fade;
-  if (transition == "none") return Transition::None;
+  if (transition == "instant") return Transition::Instant;
 
   return Transition::Slide;
 }
@@ -89,11 +89,11 @@ const String& RecalboxConf::TransitionFromEnum(RecalboxConf::Transition transiti
   switch(transition)
   {
     case Transition::Fade: { static String s("fade"); return s; }
-    case Transition::None: { static String s("demo"); return s; }
+    case Transition::Instant: { static String s("instant"); return s; }
     case Transition::Slide:
     default: break;
   }
-  static String s("none");
+  static String s("slide");
   return s;
 }
 

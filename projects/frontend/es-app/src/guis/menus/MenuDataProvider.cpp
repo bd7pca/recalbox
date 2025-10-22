@@ -358,9 +358,9 @@ SelectorEntry<RecalboxConf::Transition>::List MenuDataProvider::GetThemeTransiti
   SelectorEntry<RecalboxConf::Transition>::List list;
 
   RecalboxConf::Transition originalTransition = mConf.GetThemeTransition();
-  list.push_back({ _("FADE"), RecalboxConf::Transition::Fade, originalTransition == RecalboxConf::Transition::Fade });
   list.push_back({ _("SLIDE"), RecalboxConf::Transition::Slide, originalTransition == RecalboxConf::Transition::Slide });
-  list.push_back({ _("INSTANT"), RecalboxConf::Transition::None, originalTransition == RecalboxConf::Transition::None });
+  list.push_back({ _("FADE"), RecalboxConf::Transition::Fade, originalTransition == RecalboxConf::Transition::Fade });
+  list.push_back({ _("INSTANT"), RecalboxConf::Transition::Instant, originalTransition == RecalboxConf::Transition::Instant });
 
   return list;
 }
@@ -370,9 +370,9 @@ SelectorEntry<RecalboxConf::Transition>::List MenuDataProvider::GetGameTransitio
   SelectorEntry<RecalboxConf::Transition>::List list;
 
   RecalboxConf::Transition originalTransition = mConf.GetGameTransition();
+  list.push_back({ _("ZOOM"), RecalboxConf::Transition::Slide, originalTransition == RecalboxConf::Transition::Slide });
   list.push_back({ _("FADE"), RecalboxConf::Transition::Fade, originalTransition == RecalboxConf::Transition::Fade });
-  list.push_back({ _("SLIDE"), RecalboxConf::Transition::Slide, originalTransition == RecalboxConf::Transition::Slide });
-  list.push_back({ _("INSTANT"), RecalboxConf::Transition::None, originalTransition == RecalboxConf::Transition::None });
+  list.push_back({ _("INSTANT"), RecalboxConf::Transition::Instant, originalTransition == RecalboxConf::Transition::Instant });
 
   return list;
 }

@@ -65,7 +65,7 @@ class RecalboxConf: public IniFile, public StaticLifeCycleControler<RecalboxConf
     {
       Slide,    //!< Slide animation
       Fade,     //!< Fade
-      None,     //!< No transition at all
+      Instant,  //!< No transition at all
     };
 
     enum class Screensaver
