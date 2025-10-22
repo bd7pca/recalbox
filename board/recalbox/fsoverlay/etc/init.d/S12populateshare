@@ -256,9 +256,13 @@ if [ "$RECALBOX_VERSION" != "$SHARE_VERSION" ] ; then
     done
     set +f
     IFS=$IFS_BAK
+    # build the cores list
+    recallog -s "${INIT_SCRIPT}" -t "POPULATE" "[7.9] - CORE LIST"
+    rm /recalbox/share/system/configs/retroarch.corenames
+    upgradeRetroarchCoreNames -f /recalbox/share/system/configs/retroarch.corenames
 
     # Update version
-    recallog -s "${INIT_SCRIPT}" -t "POPULATE" "[7.9] - Copy version to share"
+    recallog -s "${INIT_SCRIPT}" -t "POPULATE" "[7.10] - Copy version to share"
     cp "$RECALBOX_VERSION_FILE" "$SHARE_VERSION_FILE"
 fi
 
