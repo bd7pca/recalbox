@@ -391,11 +391,12 @@ class IList : public Gui
       }
 
       // are we ready to go even FASTER?
-      while (mScrollTier < mTierList.count - 1 && mScrollTierAccumulator >= mTierList.tiers[mScrollTier].length)
-      {
-        mScrollTierAccumulator -= mTierList.tiers[mScrollTier].length;
-        mScrollTier++;
-      }
+      if (mFastScrollingEnable)
+        while (mScrollTier < mTierList.count - 1 && mScrollTierAccumulator >= mTierList.tiers[mScrollTier].length)
+        {
+          mScrollTierAccumulator -= mTierList.tiers[mScrollTier].length;
+          mScrollTier++;
+        }
 
       // actually perform the scrolling
       for (int i = 0; i < scrollCount; i++)
