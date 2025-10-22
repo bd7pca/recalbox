@@ -315,7 +315,7 @@ int MarkdownParser::TokensToItems(int index, const char* line, MarkdownItem::Dec
 
     // Recursive call
     int oldIndex = currentIndex;
-    currentIndex += TokensToItems(currentIndex, line, decorations, size, type, number);
+    currentIndex += TokensToItems(currentIndex, line, decorations, size, type | current.Type, number);
 
     // Reset start
     start = mTokens[oldIndex].StopOffset + 1;
