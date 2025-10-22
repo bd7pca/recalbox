@@ -4,7 +4,28 @@ This file will be processed and will be distributed with Recalbox Releases.
 The text, located between the first `## Version XXX` and the second one, will appear
 as release notes for end user on a Recalbox upgrade.
 
-## Version **10.0-patron-3-alpha-4.2**
+## Version **10.0-patron-3-alpha-4.3**
+
+__French:__
+- Correction du lancement de certains jeux comme F-Zero ou Wave Race avec libretro-dolphin
+- Désactivation du shader gb sur Super Gameboy
+- Correction du netplay en recréant les fichiers retroarch.corenames à chaque mise à jour
+- Correction du mappage du contrôleur Odroid Go Advance
+- Correction de l'option « désactiver le déplacement rapide dans les listes de jeux »
+- Correction du « scanning... » lors de l'activation du WIFI
+- Correction de « instant » dans l'effet du thème par défaut non enregistré
+
+
+__English:__
+- Fixed the launch of certain games such as F-Zero or Wave Race with libretro-dolphin
+- Disable gb shader on super gameboy
+- Fix netplay by recreating the retroarch.corenames files on each upgrade
+- Fix Odroid Go Advance controller mapping
+- Fix option "disable fast move in gamelists"
+- Fix "scanning..." when enabling WIFI
+- Fix "instant" in default theme effect not saved & improve wording
+
+**10.0-patron-3-alpha-4.2**
 
 __French:__
 - Refonte du theme Recalbox
