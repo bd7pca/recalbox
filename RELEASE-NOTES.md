@@ -14,6 +14,7 @@ __French:__
 - Correction de l'option « désactiver le déplacement rapide dans les listes de jeux »
 - Correction du « scanning... » lors de l'activation du WIFI
 - Correction de « instant » dans l'effet du thème par défaut non enregistré
+- Correction de Theme Recalbox-next 2025 (logo data east,  ajustement de quelques presets)
 
 
 __English:__
@@ -24,6 +25,7 @@ __English:__
 - Fix option "disable fast move in gamelists"
 - Fix "scanning..." when enabling WIFI
 - Fix "instant" in default theme effect not saved & improve wording
+- Fix Recalbox Theme 2025 (data esat logo, some presets ajustement)
 
 **10.0-patron-3-alpha-4.2**
 
