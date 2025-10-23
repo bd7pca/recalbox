@@ -452,7 +452,6 @@ void SystemView::Render(const Transform4x4f& parentTrans)
   auto minMax = std::minmax(mCarousel.zIndex, systemInfoZIndex);
 
   renderExtras(trans, INT16_MIN, minMax.first);
-  renderFade(trans);
 
   if (mCarousel.zIndex > mSystemInfo.getZIndex()) renderInfoBar(trans);
   else renderCarousel(trans);
@@ -463,6 +462,7 @@ void SystemView::Render(const Transform4x4f& parentTrans)
   else renderInfoBar(trans);
 
   renderExtras(trans, minMax.second, INT16_MAX);
+  renderFade(trans);
 }
 
 bool SystemView::CollectHelpItems(Help& help)
