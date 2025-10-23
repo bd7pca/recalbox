@@ -208,7 +208,8 @@ class MarkdownText : public ThemableComponent
     struct Chunk
     {
       NewFont* Font;          //!< Font used to draw this chunk
-      int XOffset;            //!< Offset from the left
+      int XOffsetOrigin;      //!< Original offset from the left
+      int XOffset;            //!< Offset from the left (may be shifted by alignment)
       int YOffset;            //!< Offset from the top
       int Width;              //!< Width of the chunk
       int OffsetInText;       //!< Start offset in text

@@ -143,7 +143,7 @@ void MarkdownText::RebuildRequired()
     if (item.HasBullet() || item.HasNumbered())
     {
       bulletOffset = font.TextWidth(sBullet);
-      mChunks.Add({ .Font=&font, .XOffset=XOffset, .YOffset=YOffset, .Width=bulletOffset, .OffsetInText=0, .Length=0, .Number=0, .Draw=DrawingProperties::Bullet });
+      mChunks.Add({ .Font=&font, .XOffsetOrigin=XOffset, .XOffset=XOffset, .YOffset=YOffset, .Width=bulletOffset, .OffsetInText=0, .Length=0, .Number=0, .Draw=DrawingProperties::Bullet });
       XOffset += bulletOffset;
       if (XOffset >= mTextWidth) mTextWidth = XOffset;
     }
@@ -183,7 +183,7 @@ void MarkdownText::RebuildRequired()
                                      (item.IsStrikeTrhu() ? DrawingProperties::FontStrikeThru : DrawingProperties::None) |
                                      (item.IsUnderline() ? DrawingProperties::FontUnderline : DrawingProperties::None) |
                                      (item.HasHorizontalRule() ? DrawingProperties::Separator : DrawingProperties::None);
-      mChunks.Add({ .Font=&font, .XOffset=XOffset, .YOffset=YOffset, .Width=chunk.Width, .OffsetInText=chunk.Start, .Length=chunk.Length, .Number=(unsigned char)item.Number(), .Draw=properties });
+      mChunks.Add({ .Font=&font, .XOffsetOrigin=XOffset, .XOffset=XOffset, .YOffset=YOffset, .Width=chunk.Width, .OffsetInText=chunk.Start, .Length=chunk.Length, .Number=(unsigned char)item.Number(), .Draw=properties });
       // Advance of next chunk
       XOffset += chunk.Width;
       if (XOffset >= mTextWidth) mTextWidth = XOffset;
@@ -220,16 +220,17 @@ void MarkdownText::RealignChunks()
 
     // Get offset
     int offset = 0;
+    int componentWidth =(int)(mSize.x() - 2 * mPadding);
     switch(AlignmentExtractHorizontal(mAlignment))
     {
-      case HorizontalAlignment::Center: offset = ((int)mSize.x() - width) / 2; break;
-      case HorizontalAlignment::Right: offset = (int)mSize.y() - width; break;
+      case HorizontalAlignment::Center: offset = (componentWidth - width) / 2; break;
+      case HorizontalAlignment::Right: offset = componentWidth - width; break;
       case HorizontalAlignment::Left:
       default: break;
     }
 
     // Realign
-    for(int i = end; --i >= start; ) mChunks(i).XOffset += offset;
+    for(int i = end; --i >= start; ) mChunks(i).XOffset = mChunks(i).XOffsetOrigin + offset;
 
     // Next line
     start = end;
@@ -256,6 +257,7 @@ void MarkdownText::OnApplyThemeElement(const ThemeElement& element, ThemePropert
     else                                                   SetText(String::Empty);
     if (element.HasProperty(ThemePropertyName::Alignment)) mAlignment = element.AsAlignment(ThemePropertyName::Alignment);
     else mAlignment = Alignment::TopLeft;
+    RealignChunks();
     setUppercase(element.HasProperty(ThemePropertyName::ForceUppercase) ? element.AsBool(ThemePropertyName::ForceUppercase) : mUppercase);
   }
 

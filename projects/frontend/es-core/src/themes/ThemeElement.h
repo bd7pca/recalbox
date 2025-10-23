@@ -250,7 +250,7 @@ class ThemeElement
         { "bottomright"  , Alignment::BottomRight },
       };
       PropertyBag* bag = mProperties.try_get(name);
-      if (bag == nullptr) return Alignment::TopLeft;
+      if (bag == nullptr) return Alignment::CenterLeft;
       Alignment* result = sStringToAlignment.try_get(bag->AsString(mVariables).LowerCase());
       return result != nullptr ? *result : Alignment::CenterLeft;
     }
