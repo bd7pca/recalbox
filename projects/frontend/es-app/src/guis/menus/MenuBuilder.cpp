@@ -100,18 +100,16 @@ void MenuBuilder::BuildThemeOptionSelector(const InheritableContext& context, co
 
   bool found = false;
   String realSelected;
-  String::List values = option->SortedValue();
+  std::vector<ThemeOption::Value> values = option->SortedValue();
   // Set selection
-  for(const String& s : values) if (s == value) { found = true; realSelected = s; break; }
-  if (!found && !values.empty()) realSelected = values.front();
+  for(const ThemeOption::Value& s : values) if (s.Raw() == value) { found = true; realSelected = s.Raw(); break; }
+  if (!found && !values.empty()) realSelected = values.front().Raw();
 
   // Build list
   SelectorEntry<String>::List list;
-  for (const String& s : values)
-  {
-    bool hasSeparator = (unsigned int)s.Find('.') < 8 || (unsigned int)s.Find('-') < 8;
-    list.push_back({ hasSeparator ? s.ToTrimLeft("0123456789-. ") : s, s, s == realSelected });
-  }
+  for (const ThemeOption::Value& s : values)
+    list.push_back({ s.IsIndexed() ? s.Translated().ToTrimLeft("0123456789-. ") : s.Translated(), s.Raw(), s.Raw() == realSelected });
+
   // Create menu entry
   ItemSelector<String>* existing = AsList<String>(item.Type());
   if (existing != nullptr) existing->ChangeSelectionItems(list, realSelected, list.front().mValue).SetSelectable(true);

@@ -13,6 +13,36 @@
 struct ThemeOption
 {
   public:
+    struct Value
+    {
+      private:
+        String mRaw;        //!< Raw value (english or non-translated)
+        String mTranslated; //!< Translated value
+        int mIndex;         //!< extracted index
+        bool mIndexed;      //!< Index is valid ?
+
+        //! Extract index
+        void ExtractIndex()
+        {
+          bool hasSeparator = (unsigned int)mRaw.Find('.') < 8 || (unsigned int)mRaw.Find('-') < 8;
+          if (!hasSeparator) return;
+          size_t pos = mRaw.find_first_not_of("0123456789");
+          if (pos == 0) return;
+          mIndex = (pos == std::string::npos) ? mRaw.AsInt() : mRaw.AsInt(mRaw[pos]);
+          mIndexed = true;
+        }
+
+      public:
+        //! Constructor
+        Value(const String& raw, const String& translated) : mRaw(raw), mTranslated(translated), mIndex(0), mIndexed(false) { ExtractIndex(); }
+        //! Get raw string
+        [[nodiscard]] const String& Raw() const { return mRaw; }
+        //! Get translated, or raw if no translation has been recorded
+        [[nodiscard]] const String& Translated() const { return mTranslated.empty() ? mRaw : mTranslated; }
+        [[nodiscard]] int Index() const { return mIndex; }
+        [[nodiscard]] bool IsIndexed() const { return mIndexed; }
+    };
+
     /*!
      * @brief Constructor
      * @param name Subset raw name
@@ -35,7 +65,7 @@ struct ThemeOption
      * @brief Add a value to the option value list
      * @param value Value to add
      */
-    ThemeOption& AddValue(const String& value) { mValues.insert(value); return *this; }
+    ThemeOption& AddValue(const String& raw, const String& translated) { mValues[raw] = translated; return *this; }
 
     //! Available?
     [[nodiscard]] bool IsValid() const { return !mValues.empty(); }
@@ -45,7 +75,7 @@ struct ThemeOption
     {
       // Special option for gameclips
 
-      if (!mValues.empty() && mRawName == "gameclipview") mValues.insert("0 - DEFAULT");
+      if (!mValues.empty() && mRawName == "gameclipview") mValues.insert("0 - DEFAULT", "0 - DEFAULT");
 
       // Auto-translate old-default theme options
       if (mRawName == "colorset"    ) { SetUserFriendlyName(_("THEME'S COLORSET"));            SetUserFriendlyHelp(_("Select a colorset from this theme.")); }
@@ -68,17 +98,16 @@ struct ThemeOption
     //! Get translated help
     [[nodiscard]] const String& Help() const { return mHelp; }
     //! Get value list
-    [[nodiscard]] const HashSet<String>& Values() const { return mValues; }
-    //! Get value list as vector
+    [[nodiscard]] const HashMap<String, String>& Values() const { return mValues; }
     //! Get value list
-    [[nodiscard]] String::List SortedValue() const
+    [[nodiscard]] std::vector<Value> SortedValue() const
     {
-      String::List result;
+      std::vector<Value> result;
 
       // Get raw list
-      for(const String& value : Values()) result.push_back(value);
+      for(const auto& value : Values()) result.push_back({ value.first, value.second});
       // Try numeric sorting, else  use an alphanumeric sort
-      if (!TrySortNumerically(result)) std::ranges::sort(result);
+      if (!TrySortNumerically(result)) std::ranges::sort(result, [] (const Value& a, const Value& b) -> bool { return a.Raw() < b.Raw(); });
 
       return result;
     }
@@ -95,23 +124,18 @@ struct ThemeOption
     String mUserFriendlyName;
     //! Help string
     String mHelp;
-    //! Value list
-    HashSet<String> mValues;
+    //! Value list ( raw => translated )
+    HashMap<String, String> mValues;
     //! Index
     int mIndex;
 
-    static bool TrySortNumerically(String::List& list)
+    static bool TrySortNumerically(std::vector<Value>& list)
     {
-      HashMap<String, int> nameToNumeric;
-      for(const String& item : list)
-      {
-        if (item.empty()) return false;
-        size_t pos = item.find_first_not_of("0123456789");
-        if (pos == 0) return false;
-        nameToNumeric[item] = (pos == std::string::npos) ? item.AsInt() : item.AsInt(item[pos]);
-      }
+      bool allNumeric = true;
+      for(const Value& item : list) allNumeric &= item.IsIndexed();
 
-      std::ranges::sort(list, [&nameToNumeric] (const String& a, const String& b) -> bool { return nameToNumeric[a] < nameToNumeric[b]; });
-      return true;
+      if (allNumeric)
+        std::ranges::sort(list, [] (const Value& a, const Value& b) -> bool { return a.Index() < b.Index(); });
+      return allNumeric;
     }
 };

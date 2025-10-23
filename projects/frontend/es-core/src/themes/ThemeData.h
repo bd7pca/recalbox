@@ -308,9 +308,9 @@ class ThemeData
 
     /*!
      * @brief Crawl new node subset
-     * @param themeRoot root node
+     * @param root root node
      */
-    void CrawlOptions(const pugi::xml_node& themeRoot);
+    void CrawlSubsets(const pugi::xml_node& root);
 
     /*!
      * @brief Crawl includes, looking for subsets

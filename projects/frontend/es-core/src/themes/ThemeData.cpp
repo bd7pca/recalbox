@@ -80,13 +80,13 @@ bool ThemeData::CheckThemeOption(String& selected, const String& subset) const
   if (option == nullptr || !option->IsValid()) return false;
 
   // Try to fix the value if not found
-  String::List sortedValues = option->SortedValue();
-  for(const String& s : sortedValues)
-    if (s == selected)
+  std::vector<ThemeOption::Value> sortedValues = option->SortedValue();
+  for(const ThemeOption::Value& s : sortedValues)
+    if (s.Raw() == selected)
       return false;
 
   // Take first value
-  selected = sortedValues.front();
+  selected = sortedValues.front().Raw();
   return true;
 }
 
@@ -157,7 +157,7 @@ void ThemeData::loadFile(const String& systemThemeFolder, const Path& path)
   mValid = true;
 }
 
-void ThemeData::CrawlOptions(const pugi::xml_node& root)
+void ThemeData::CrawlSubsets(const pugi::xml_node& root)
 {
   for (pugi::xml_node node = root.child("subset"); node != nullptr; node = node.next_sibling("subset"))
     if (Condition(node))
@@ -625,28 +625,28 @@ void ThemeData::CrawlThemeSubSets(const Path& themeRootPath)
 
 void ThemeData::CrawlIncludes(const pugi::xml_node& root)
 {
-  CrawlOptions(root);
+  CrawlSubsets(root);
 
   for (pugi::xml_node node = root.child("include"); node != nullptr; node = node.next_sibling("include"))
     if (Condition(node))
     {
       String subSetName = mVariables.Resolve(node.attribute("subset").as_string());
-      String subSetValue;
+      String subSetRawValue = mVariables.Resolve(node.attribute("name").as_string());
+      String subSetTransValue;
       for (pugi::xml_attribute& attribute : node.attributes())
       {
         String name = attribute.name();
         int locale = ExtractLocalizedCode(name);
         if (name == "name")
           if (locale == mLangageCodeInteger || locale == mLanguageCountryCodeInteger || locale == mRegionCodeInteger)
-            subSetValue = mVariables.Resolve(attribute.as_string());
+            subSetTransValue = mVariables.Resolve(attribute.as_string());
       }
-      if (subSetValue.empty()) subSetValue = mVariables.Resolve(node.attribute("name").as_string());
-      if (!subSetName.empty() && !subSetValue.empty())
+      if (!subSetName.empty() && !subSetRawValue.empty())
       {
         if (ThemeOption* option = mSubSets.try_get(subSetName); option != nullptr)
-          option->AddValue(subSetValue);
+          option->AddValue(subSetRawValue, subSetTransValue);
         else
-          mSubSets.insert(subSetName, ThemeOption(subSetName).AddValue(subSetValue));
+          mSubSets.insert(subSetName, ThemeOption(subSetName).AddValue(subSetRawValue, subSetTransValue));
       }
 
       pugi::xml_attribute pathAttribute = node.attribute("path");
