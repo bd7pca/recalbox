@@ -9,7 +9,7 @@ class demoInformation:
     KEY_GAME_IMAGE_PATH = "ImagePath"
 
     # font
-    FONT_PATH = "/recalbox/share_init/system/.emulationstation/themes/recalbox-next/data/arts/ubuntu_bold.ttf"
+    FONT_PATH = "/recalbox/share_init/system/.emulationstation/themes/recalbox-next/data/fonts/ubuntu_bold.ttf"
 
     # Forced resolution - use 0,0 to use current screen resolution
     FORCE_WIDTH = 0
@@ -164,7 +164,7 @@ class demoInformation:
 
         systemName = gameInfo.getString(self.KEY_SYSTEM_NAME, "Unknown")
         gameName = gameInfo.getString(self.KEY_GAME_NAME, "Unknown")
-        gameImagePath = gameInfo.getString(self.KEY_GAME_IMAGE_PATH, "")
+        gameImagePath = gameInfo.getString(self.KEY_GAME_IMAGE_PATH, "/recalbox/system/resources/splash/no_image.png")
         del gameInfo
 
         return systemName, gameName, gameImagePath
