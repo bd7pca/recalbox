@@ -42,6 +42,9 @@ class ItemBase : public IOverlay
       Bar,      //!< Progress bar
     };
 
+    //! Allow inherited component to flush pending values
+    virtual void Flush() {}
+
     //! Get item type
     [[nodiscard]] Type ItemType() const { return mType; }
     //! Get item identifier

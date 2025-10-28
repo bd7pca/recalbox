@@ -38,6 +38,10 @@ MenuBuilder::~MenuBuilder()
   bool relaunch = false;
   bool bootConf = false;
 
+  // Flush pending events
+  for(auto& kv : mItemsTypes)
+    kv.second->Flush();
+
   // Check reboot/relaunch
   for(const auto& link : mItemsLinks)
     if (link.first->HasChanged())
