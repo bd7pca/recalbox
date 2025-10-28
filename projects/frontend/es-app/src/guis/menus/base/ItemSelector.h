@@ -196,6 +196,11 @@ template<typename T> class ItemSelectorBase : public ItemBase
     //! Destructor
     ~ItemSelectorBase() override
     {
+    }
+
+    //! Flush waiting event immediately
+    void Flush() final
+    {
       // Fire immediately if a delayed timer is still active
       if (mQuickSelectionTimer > 0) Fire();
     }
