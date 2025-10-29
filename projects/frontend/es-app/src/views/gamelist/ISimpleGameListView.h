@@ -86,6 +86,8 @@ class ISimpleGameListView : public Gui
 
     virtual void populateList(const FolderData& folder) = 0;
 
+    virtual void BuildList(FileData* target) = 0;
+
     virtual void refreshList() = 0;
 
     /*!
