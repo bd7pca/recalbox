@@ -737,7 +737,7 @@ String DetailedGameListView::GetRawDisplayName(const FileData& game)
   return mConf.GetDisplayByFileName() ? game.Metadata().RomFileOnly().FilenameWithoutExtension() : game.Name();
 }
 
-void DetailedGameListView::populateList(const FolderData& folder)
+void DetailedGameListView::populateList(const FolderData& folder, FileData* target)
 {
   mPopulatedFolder = &folder;
   Gamelist().ClearGames();
@@ -760,7 +760,7 @@ void DetailedGameListView::populateList(const FolderData& folder)
     if (!Gamelist().IsInRootFolder())
     {
       FolderData* current = Gamelist().GetCurrentFolder();
-      populateList(*Gamelist().ExitFolder());
+      populateList(*Gamelist().ExitFolder(), target);
       Gamelist().SetSelectedGame(current);
       return;
     }
@@ -788,7 +788,7 @@ void DetailedGameListView::populateList(const FolderData& folder)
   if (isOneGameOneRomMode)
     GeneratePreferredOneGameOneRoms(mGamelist);
 
-  BuildList(nullptr);
+  BuildList(target);
 }
 
 void DetailedGameListView::BuildList(FileData* target)
@@ -1246,7 +1246,7 @@ void DetailedGameListView::ChangeSort(bool next)
 
   // Refresh
   FileData* item = Gamelist().GetSelectedGame();
-  populateList(*mPopulatedFolder);
+  populateList(*mPopulatedFolder, nullptr);
   Gamelist().SetSelectedGame(item);
 
   // Notify
@@ -1278,7 +1278,7 @@ void DetailedGameListView::ReturnedFromGame(FileData* game)
     {
       // Refresh to reflect time played/last played
       FileData* item = Gamelist().GetSelectedGame();
-      populateList(*mPopulatedFolder);
+      populateList(*mPopulatedFolder, nullptr);
       Gamelist().SetSelectedGame(item);
       break;
     }
