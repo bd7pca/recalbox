@@ -182,8 +182,7 @@ void ViewController::selectGamelistAndCursor(FileData *file)
   view->Gamelist().RebuildFolderStack(file);
   if (view->Gamelist().LookupGameIndex(file) == -1)
   {
-    view->populateList(*file->Parent());
-    view->BuildList(file);
+    view->populateList(*file->Parent(), file);
   }
   else
   {
