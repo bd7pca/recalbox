@@ -90,8 +90,9 @@ class DetailedGameListView : public ISimpleGameListView
     /*!
      * @brief Rebuild the current gamelist according to the give folder
      * @param folder Game folder
+     * @param target
      */
-    void populateList(const FolderData& folder) override;
+    void populateList(const FolderData& folder, FileData* target) override;
 
     /*!
      * @brief Refresh the UI list w/ what have been built in populateList
@@ -105,7 +106,7 @@ class DetailedGameListView : public ISimpleGameListView
       FileData* currentItem = Gamelist().GetSelectedGame();
       int index = Gamelist().GetSelectedGameIndex();
       // Refresh list
-      populateList(*mPopulatedFolder);
+      populateList(*mPopulatedFolder, nullptr);
 
       // Try to set the old data. If it does not exist anymore, ajust index
       if (!Gamelist().SetSelectedGame(currentItem))
