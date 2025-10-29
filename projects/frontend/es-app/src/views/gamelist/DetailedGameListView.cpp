@@ -795,6 +795,12 @@ void DetailedGameListView::populateList(const FolderData& folder)
 
 void DetailedGameListView::BuildList(FileData* target)
 {
+   bool isOneGameOneRomMode = !IsFavoriteSystem() && RecalboxConf::Instance().GetOneGameOneRom();
+  if (isOneGameOneRomMode && target != nullptr)
+  {
+    mLastCursorItem = target;
+  }
+
   // Reorder favorites
   bool hasTopFavorites = false;
   if (!IsFavoriteSystem() && RecalboxConf::Instance().GetFavoritesFirst())
@@ -841,7 +847,6 @@ void DetailedGameListView::BuildList(FileData* target)
   Gamelist().ClearGames(mGamelist.Count());
   FileData* previous = nullptr;
   HeaderData* lastHeader = nullptr;
-  bool isOneGameOneRomMode = !IsFavoriteSystem() && RecalboxConf::Instance().GetOneGameOneRom();
   for (FileData* item : mGamelist)
   {
     String name = item->Name();
@@ -868,6 +873,11 @@ void DetailedGameListView::BuildList(FileData* target)
       if (isOneGameOneRomMode && (oGoR = m1G1R.try_get(item)) != nullptr)
       {
         OneGameOneRom& hierarchy = **oGoR;
+
+        // usefull for go to game from search or gameclip
+        if (mLastCursorItem != nullptr && hierarchy.mChildren.Contains(mLastCursorItem))
+          hierarchy.mFolded = false;
+
         Gamelist().AddGames(item, GetRawDisplayName(*item), hierarchy.mFolded ? GameType::ParentGameFolded : GameType::ParentGameUnfolded,
                             colorIndexOffset + (item->IsFolder() ? FolderColor : GameColor));
 
