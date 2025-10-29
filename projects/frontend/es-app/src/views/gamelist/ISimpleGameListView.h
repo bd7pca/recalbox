@@ -79,7 +79,7 @@ class ISimpleGameListView : public Gui
 
     virtual void DoUpdateGameInformation(bool update) = 0;
 
-    virtual void populateList(const FolderData& folder) = 0;
+    virtual void populateList(const FolderData& folder, FileData* target) = 0;
 
     virtual void refreshList() = 0;
 
@@ -103,7 +103,7 @@ class ISimpleGameListView : public Gui
     {
       Initialize();
       SwitchToTheme(mSystem.Theme(), false, nullptr);
-      populateList(mSystem.MasterRoot());
+      populateList(mSystem.MasterRoot(), nullptr);
     }
 
     /*!
