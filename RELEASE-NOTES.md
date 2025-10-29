@@ -144,6 +144,7 @@ as release notes for end user on a Recalbox upgrade.
 - Fix bios paths for libretro-mgba
 - fix force 480i for 240p scummvm games when 480i is selected in resolution popup
 - Fix disable service menu in fbneo for others players in netplay
+- Fix go to game from search and gameclip
 
 ### Bumps
 - Bump retroarch to 1.19.1

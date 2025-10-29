@@ -108,8 +108,9 @@ class ArcadeGameListView : public DetailedGameListView
     /*!
      * @brief Rebuild the gamelist - regenerate internal structure
      * @param folder
+     * @param target
      */
-    void populateList(const FolderData& folder) final;
+    void populateList(const FolderData& folder, FileData* target) final;
 
     /*!
      * @brief Rebuild the gamelist using internal structures
