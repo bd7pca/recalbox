@@ -12,7 +12,7 @@ ArcadeGameListView::ArcadeGameListView(WindowManager& window, SystemManager& sys
 {
 }
 
-void ArcadeGameListView::populateList(const FolderData& folder)
+void ArcadeGameListView::populateList(const FolderData& folder, FileData* target = nullptr)
 {
   mPopulatedFolder = &folder;
 
@@ -33,7 +33,7 @@ void ArcadeGameListView::populateList(const FolderData& folder)
     if (!Gamelist().IsInRootFolder())
     {
       FolderData* current = Gamelist().GetCurrentFolder();
-      populateList(*Gamelist().ExitFolder());
+      populateList(*Gamelist().ExitFolder(), target);
       Gamelist().SetSelectedGame(current);
       return;
     }
@@ -57,7 +57,7 @@ void ArcadeGameListView::BuildList()
   // Empty gamelist might be caused by the lack of database, so fallback to normal view
   if (mGameList.empty())
   {
-    DetailedGameListView::populateList(*mPopulatedFolder);
+    DetailedGameListView::populateList(*mPopulatedFolder, nullptr);
     return;
   }
 
