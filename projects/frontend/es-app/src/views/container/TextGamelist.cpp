@@ -74,7 +74,7 @@ IGamelistContainer& TextGamelist::RebuildFolderStack(FileData* from)
 {
   FolderData* folder = from->Parent();
   mFolderStack.Clear();
-  while((folder != nullptr) && !folder->IsTopMostRoot())
+  while((folder != nullptr) && !folder->IsRoot())
   {
     mFolderStack.Push(folder);
     folder = folder->Parent();

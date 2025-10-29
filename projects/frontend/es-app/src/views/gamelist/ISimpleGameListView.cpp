@@ -94,7 +94,7 @@ bool ISimpleGameListView::ProcessInput(const InputCompactEvent& event)
       // Back to parent folder
       FolderData* current = Gamelist().GetCurrentFolder();
       mLastPositionInFolder[current] = cursor;
-      populateList(*Gamelist().ExitFolder());
+      populateList(*Gamelist().ExitFolder(), nullptr);
       Gamelist().SetSelectedGame(current);
     }
     else if (!hideSystemView)
@@ -276,7 +276,7 @@ void ISimpleGameListView::OnFolderValidated(IGamelistContainer& caller, FolderDa
   if (folder->HasChildren())
   {
     Gamelist().EnterFolder(folder);
-    populateList(*folder);
+    populateList(*folder, nullptr);
     FileData** lastPosition = mLastPositionInFolder.try_get(folder);
     if (lastPosition != nullptr) Gamelist().SetSelectedGame(*lastPosition);
     else Gamelist().SetSelectedGameIndex(0);

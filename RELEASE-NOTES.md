@@ -148,6 +148,7 @@ as release notes for end user on a Recalbox upgrade.
 - Fix disable service menu in fbneo for others players in netplay
 - Fix tate filtering
 - Fix non-working overlays in demo mode
+- Fix go to game from search and gameclip
 
 ### Bumps
 - Bump retroarch to 1.19.1
