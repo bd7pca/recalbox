@@ -133,6 +133,7 @@ as release notes for end user on a Recalbox upgrade.
 - Set default emulator to libretro-puae for all Amiga systems in RPi5 and PC
 - Fix zip loading with libretro-quasi88
 - Fix bios paths for libretro-mgba
+- Fix go to game from search and gameclip
 
 ### Bumps
 - Bump retroarch to 1.19.1
