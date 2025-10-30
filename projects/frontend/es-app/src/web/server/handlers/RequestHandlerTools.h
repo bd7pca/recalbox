@@ -390,6 +390,12 @@ class RequestHandlerTools
     static void GetThemeKeyValue(const String& name, const char* key, Pistache::Http::ResponseWriter& response);
 
     /*!
+     * @brief Return swagger.json content
+     * @param response Response object
+     */
+    static void GetSwaggerRoutes(Pistache::Http::ResponseWriter& response);
+
+    /*!
      * @brief Serialize a system list to JSON object
      * @param array System list
      * @return JSON

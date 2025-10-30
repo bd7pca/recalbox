@@ -6,6 +6,7 @@
 #include <pistache/include/pistache/router.h>
 #include <pistache/include/pistache/http.h>
 #include <utils/Log.h>
+#include "RouteAnnotations.h"
 
 using namespace Pistache;
 
@@ -353,68 +354,91 @@ class IRouter
      */
     virtual void ThemeGameclipViewGet(const Rest::Request& request, Http::ResponseWriter response) = 0;
 
+    /*!
+     * @brief Handle GET to get swagger route metadata
+     * @param request Request object
+     * @param response Response object
+     */
+    virtual void SwaggerRoutes(const Rest::Request& request, Http::ResponseWriter response) = 0;
+
   public:
     /*!
      * @brief Constructor. Set all routes
      */
     IRouter()
     {
+      // Clear registry for fresh start
+      RouteRegistry::Clear();
+      
       // Versions
-      Rest::Routes::Get(mRouter, "/api/versions", Rest::Routes::bind(&IRouter::Versions, this));
+      REGISTER_ROUTE_GET("/api/versions", &IRouter::Versions, "versions", "Get version information", "Returns Recalbox version information");
+      
       // Architecture
-      Rest::Routes::Get(mRouter, "/api/architecture", Rest::Routes::bind(&IRouter::Architecture, this));
+      REGISTER_ROUTE_GET("/api/architecture", &IRouter::Architecture, "architecture", "Get system architecture", "Returns the system architecture (x86_64, arm, etc.)");
+      
       // Monitoring
-      Rest::Routes::Get(mRouter, "/api/monitoring/systeminfo", Rest::Routes::bind(&IRouter::SystemInfo, this));
-      Rest::Routes::Get(mRouter, "/api/monitoring/storageinfo", Rest::Routes::bind(&IRouter::StorageInfo, this));
+      REGISTER_ROUTE_GET("/api/monitoring/systeminfo", &IRouter::SystemInfo, "monitoring", "Get system information", "Returns system information (CPU, memory, etc.)");
+      REGISTER_ROUTE_GET("/api/monitoring/storageinfo", &IRouter::StorageInfo, "monitoring", "Get storage information", "Returns storage information (disk space, partitions, etc.)");
+      
       // Bios
-      Rest::Routes::Get(mRouter, "/api/bios", Rest::Routes::bind(&IRouter::BiosGetAll, this));
-      Rest::Routes::Get(mRouter, "/api/bios/get/*", Rest::Routes::bind(&IRouter::BiosGetSystem, this));
-      Rest::Routes::Get(mRouter, "/api/bios/download", Rest::Routes::bind(&IRouter::BiosDownload, this));
-      Rest::Routes::Post(mRouter, "/api/bios/upload/*", Rest::Routes::bind(&IRouter::BiosUpload, this));
+      REGISTER_ROUTE_GET("/api/bios", &IRouter::BiosGetAll, "bios", "Get all BIOS", "Returns information about all BIOS files");
+      REGISTER_ROUTE_GET_PARAMS("/api/bios/get/*", &IRouter::BiosGetSystem, "bios", "Get BIOS for system", "Returns BIOS information for a specific system", PARAM_PATH("system", "System name (e.g., 'snes', 'psx')"));
+      REGISTER_ROUTE_GET("/api/bios/download", &IRouter::BiosDownload, "bios", "Download BIOS archive", "Downloads a ZIP archive of all user BIOS files");
+      REGISTER_ROUTE_POST_PARAMS("/api/bios/upload/*", &IRouter::BiosUpload, "bios", "Upload BIOS file", "Upload a BIOS file", PARAM_PATH("filename", "Name of the BIOS file to upload"));
+
       // Systems
-      Rest::Routes::Get(mRouter, "/api/systems", Rest::Routes::bind(&IRouter::SystemsGetAll, this));
-      Rest::Routes::Get(mRouter, "/api/systems/getactives", Rest::Routes::bind(&IRouter::SystemsGetActives, this));
-      Rest::Routes::Get(mRouter, "/api/systems/*/resource/*/svg/console", Rest::Routes::bind(&IRouter::SystemsResourceGetConsole, this));
-      Rest::Routes::Get(mRouter, "/api/systems/*/resource/*/svg/controller", Rest::Routes::bind(&IRouter::SystemsResourceGetController, this));
-      Rest::Routes::Get(mRouter, "/api/systems/*/resource/*/svg/controls", Rest::Routes::bind(&IRouter::SystemsResourceGetControls, this));
-      Rest::Routes::Get(mRouter, "/api/systems/*/resource/*/svg/game", Rest::Routes::bind(&IRouter::SystemsResourceGetGame, this));
-      Rest::Routes::Get(mRouter, "/api/systems/*/resource/*/svg/logo", Rest::Routes::bind(&IRouter::SystemsResourceGetLogo, this));
+      REGISTER_ROUTE_GET("/api/systems", &IRouter::SystemsGetAll, "systems", "Get all systems", "Returns information about all emulation systems");
+      REGISTER_ROUTE_GET("/api/systems/getactives", &IRouter::SystemsGetActives, "systems", "Get active systems", "Returns only active systems (with games)");
+      REGISTER_ROUTE_GET_PARAMS("/api/systems/*/resource/*/svg/console", &IRouter::SystemsResourceGetConsole, "systems", "Get console SVG", "Returns console SVG image for a system", PARAM_PATH("system", "System name") PARAM_PATH("region", "Region (eu, us, jp)"));
+      REGISTER_ROUTE_GET_PARAMS("/api/systems/*/resource/*/svg/controller", &IRouter::SystemsResourceGetController, "systems", "Get controller SVG", "Returns controller SVG image for a system", PARAM_PATH("system", "System name") PARAM_PATH("region", "Region (eu, us, jp)"));
+      REGISTER_ROUTE_GET_PARAMS("/api/systems/*/resource/*/svg/controls", &IRouter::SystemsResourceGetControls, "systems", "Get controls SVG", "Returns controls SVG image for a system", PARAM_PATH("system", "System name") PARAM_PATH("region", "Region (eu, us, jp)"));
+      REGISTER_ROUTE_GET_PARAMS("/api/systems/*/resource/*/svg/game", &IRouter::SystemsResourceGetGame, "systems", "Get game SVG", "Returns game SVG image for a system", PARAM_PATH("system", "System name") PARAM_PATH("region", "Region (eu, us, jp)"));
+      REGISTER_ROUTE_GET_PARAMS("/api/systems/*/resource/*/svg/logo", &IRouter::SystemsResourceGetLogo, "systems", "Get logo SVG", "Returns logo SVG image for a system", PARAM_PATH("system", "System name") PARAM_PATH("region", "Region (eu, us, jp)"));
+
       // Configurations
-      Rest::Routes::Get(mRouter, "/api/configuration/*", Rest::Routes::bind(&IRouter::ConfigurationGet, this));
-      Rest::Routes::Post(mRouter, "/api/configuration/*", Rest::Routes::bind(&IRouter::ConfigurationSet, this));
-      Rest::Routes::Options(mRouter, "/api/configuration/*", Rest::Routes::bind(&IRouter::ConfigurationOptions, this));
-      Rest::Routes::Delete(mRouter, "/api/configuration/*", Rest::Routes::bind(&IRouter::ConfigurationDelete, this));
-      Rest::Routes::Get(mRouter, "/api/configuration/system/*", Rest::Routes::bind(&IRouter::SystemConfigurationGet, this));
-      Rest::Routes::Post(mRouter, "/api/configuration/system/*", Rest::Routes::bind(&IRouter::SystemConfigurationSet, this));
-      Rest::Routes::Options(mRouter, "/api/configuration/system/*", Rest::Routes::bind(&IRouter::SystemConfigurationOptions, this));
-      Rest::Routes::Delete(mRouter, "/api/configuration/system/*", Rest::Routes::bind(&IRouter::SystemConfigurationDelete, this));
+      REGISTER_ROUTE_GET_PARAMS("/api/configuration/*", &IRouter::ConfigurationGet, "configuration", "Get configuration", "Get configuration values for a namespace", PARAM_PATH("namespace", "Configuration namespace (system, emulationstation, audio, etc.)"));
+      REGISTER_ROUTE_POST_PARAMS("/api/configuration/*", &IRouter::ConfigurationSet, "configuration", "Set configuration", "Set configuration values for a namespace", PARAM_PATH("namespace", "Configuration namespace"));
+      REGISTER_ROUTE_OPTIONS_PARAMS("/api/configuration/*", &IRouter::ConfigurationOptions, "configuration", "Get configuration options", "Get available options for a configuration namespace", PARAM_PATH("namespace", "Configuration namespace"));
+      REGISTER_ROUTE_DELETE_PARAMS("/api/configuration/*", &IRouter::ConfigurationDelete, "configuration", "Delete configuration", "Delete configuration values for a namespace", PARAM_PATH("namespace", "Configuration namespace"));
+      REGISTER_ROUTE_GET_PARAMS("/api/configuration/system/*", &IRouter::SystemConfigurationGet, "configuration", "Get system configuration", "Get configuration for a specific system", PARAM_PATH("system", "System name"));
+      REGISTER_ROUTE_POST_PARAMS("/api/configuration/system/*", &IRouter::SystemConfigurationSet, "configuration", "Set system configuration", "Set configuration for a specific system", PARAM_PATH("system", "System name"));
+      REGISTER_ROUTE_OPTIONS_PARAMS("/api/configuration/system/*", &IRouter::SystemConfigurationOptions, "configuration", "Get system configuration options", "Get available options for a system configuration", PARAM_PATH("system", "System name"));
+      REGISTER_ROUTE_DELETE_PARAMS("/api/configuration/system/*", &IRouter::SystemConfigurationDelete, "configuration", "Delete system configuration", "Delete configuration for a specific system", PARAM_PATH("system", "System name"));
+
       // Screenshots/Videos
-      Rest::Routes::Get(mRouter, "/api/media", Rest::Routes::bind(&IRouter::MediaGetList, this));
-      Rest::Routes::Get(mRouter, "/api/media/*", Rest::Routes::bind(&IRouter::MediaGet, this));
-      Rest::Routes::Options(mRouter, "/api/media/*", Rest::Routes::bind(&IRouter::MediaOptions, this));
-      Rest::Routes::Delete(mRouter, "/api/media/*", Rest::Routes::bind(&IRouter::MediaDelete, this));
-      Rest::Routes::Get(mRouter, "/api/media/screenshot/*", Rest::Routes::bind(&IRouter::MediaGetScreenshot, this));
-      Rest::Routes::Post(mRouter, "/api/media/takescreenshot", Rest::Routes::bind(&IRouter::MediaTakeScreenshot, this));
+      REGISTER_ROUTE_OPTIONS_PARAMS("/api/media/*", &IRouter::MediaOptions, "media", "Media options", "Get options for media operations", PARAM_PATH("mediaId", "Media file identifier"));
+      REGISTER_ROUTE_GET("/api/media", &IRouter::MediaGetList, "media", "Get media list", "Returns list of all media files (screenshots, videos)");
+      REGISTER_ROUTE_DELETE_PARAMS("/api/media/*", &IRouter::MediaDelete, "media", "Delete media", "Delete a media file", PARAM_PATH("mediaId", "Media file identifier"));
+      REGISTER_ROUTE_POST("/api/media/takescreenshot", &IRouter::MediaTakeScreenshot, "media", "Take screenshot", "Capture a screenshot of the current screen");
+      REGISTER_ROUTE_GET_PARAMS("/api/media/*", &IRouter::MediaGet, "media", "Get media", "Get a media file", PARAM_PATH("mediaId", "Media file identifier"));
+      REGISTER_ROUTE_GET_PARAMS("/api/media/screenshot/*", &IRouter::MediaGetScreenshot, "media", "Get screenshot", "Get a screenshot file", PARAM_PATH("screenshotId", "Screenshot identifier"));
+
       // Roms
-      Rest::Routes::Get(mRouter, "/api/roms/total", Rest::Routes::bind(&IRouter::RomsGetTotal, this));
-      Rest::Routes::Get(mRouter, "/api/systems/*/roms", Rest::Routes::bind(&IRouter::RomsGetList, this));
-      Rest::Routes::Delete(mRouter, "/api/systems/*/roms", Rest::Routes::bind(&IRouter::RomsDelete, this));
+      REGISTER_ROUTE_GET("/api/roms/total", &IRouter::RomsGetTotal, "roms", "Get total ROM count", "Returns total number of ROMs across all systems");
+      REGISTER_ROUTE_GET_PARAMS("/api/systems/*/roms", &IRouter::RomsGetList, "roms", "Get system ROMs", "Returns list of ROMs for a specific system", PARAM_PATH("system", "System name"));
+      REGISTER_ROUTE_DELETE_PARAMS("/api/systems/*/roms", &IRouter::RomsDelete, "roms", "Delete ROMs", "Delete ROMs from a system", PARAM_PATH("system", "System name"));
+
       // Roms metadata
-      Rest::Routes::Get(mRouter, "/api/systems/*/roms/metadata/info/*", Rest::Routes::bind(&IRouter::MetadataGetInfo, this));
-      Rest::Routes::Get(mRouter, "/api/systems/*/roms/metadata/image/*", Rest::Routes::bind(&IRouter::MetadataGetImage, this));
-      Rest::Routes::Get(mRouter, "/api/systems/*/roms/metadata/thumbnail/*", Rest::Routes::bind(&IRouter::MetadataGetThumbnail, this));
-      Rest::Routes::Get(mRouter, "/api/systems/*/roms/metadata/video/*", Rest::Routes::bind(&IRouter::MetadataGetVideo, this));
-      Rest::Routes::Get(mRouter, "/api/systems/*/roms/metadata/map/*", Rest::Routes::bind(&IRouter::MetadataGetMap, this));
-      Rest::Routes::Get(mRouter, "/api/systems/*/roms/metadata/manual/*", Rest::Routes::bind(&IRouter::MetadataGetManual, this));
+      REGISTER_ROUTE_GET_PARAMS("/api/systems/*/roms/metadata/info/*", &IRouter::MetadataGetInfo, "metadata", "Get ROM metadata", "Get metadata information for a ROM", PARAM_PATH("system", "System name") PARAM_PATH("romId", "ROM identifier (URL encoded path)"));
+      REGISTER_ROUTE_GET_PARAMS("/api/systems/*/roms/metadata/image/*", &IRouter::MetadataGetImage, "metadata", "Get ROM image", "Get main image for a ROM", PARAM_PATH("system", "System name") PARAM_PATH("romId", "ROM identifier (URL encoded path)"));
+      REGISTER_ROUTE_GET_PARAMS("/api/systems/*/roms/metadata/thumbnail/*", &IRouter::MetadataGetThumbnail, "metadata", "Get ROM thumbnail", "Get thumbnail image for a ROM", PARAM_PATH("system", "System name") PARAM_PATH("romId", "ROM identifier (URL encoded path)"));
+      REGISTER_ROUTE_GET_PARAMS("/api/systems/*/roms/metadata/video/*", &IRouter::MetadataGetVideo, "metadata", "Get ROM video", "Get video for a ROM", PARAM_PATH("system", "System name") PARAM_PATH("romId", "ROM identifier (URL encoded path)"));
+      REGISTER_ROUTE_GET_PARAMS("/api/systems/*/roms/metadata/map/*", &IRouter::MetadataGetMap, "metadata", "Get ROM map", "Get map/guide for a ROM", PARAM_PATH("system", "System name") PARAM_PATH("romId", "ROM identifier (URL encoded path)"));
+      REGISTER_ROUTE_GET_PARAMS("/api/systems/*/roms/metadata/manual/*", &IRouter::MetadataGetManual, "metadata", "Get ROM manual", "Get manual/documentation for a ROM", PARAM_PATH("system", "System name") PARAM_PATH("romId", "ROM identifier (URL encoded path)"));
+
       // Status
-      Rest::Routes::Get(mRouter, "/api/status", Rest::Routes::bind(&IRouter::StatusGet, this));
+      REGISTER_ROUTE_GET("/api/status", &IRouter::StatusGet, "status", "Get server status", "Returns server status information");
+
       // Themes
-      Rest::Routes::Get(mRouter, "/api/themes/*/systemview", Rest::Routes::bind(&IRouter::ThemeSystemViewGet, this));
-      Rest::Routes::Get(mRouter, "/api/themes/*/menuset", Rest::Routes::bind(&IRouter::ThemeMenuSetGet, this));
-      Rest::Routes::Get(mRouter, "/api/themes/*/iconset", Rest::Routes::bind(&IRouter::ThemeIconSetGet, this));
-      Rest::Routes::Get(mRouter, "/api/themes/*/gamelistview", Rest::Routes::bind(&IRouter::ThemeGamelistViewGet, this));
-      Rest::Routes::Get(mRouter, "/api/themes/*/colorset", Rest::Routes::bind(&IRouter::ThemeColorSetGet, this));
-      Rest::Routes::Get(mRouter, "/api/themes/*/gameclipview", Rest::Routes::bind(&IRouter::ThemeGameclipViewGet, this));
+      REGISTER_ROUTE_GET_PARAMS("/api/themes/*/systemview", &IRouter::ThemeSystemViewGet, "themes", "Get theme system view", "Get system view options for a theme", PARAM_PATH("theme", "Theme name"));
+      REGISTER_ROUTE_GET_PARAMS("/api/themes/*/menuset", &IRouter::ThemeMenuSetGet, "themes", "Get theme menu set", "Get menu set options for a theme", PARAM_PATH("theme", "Theme name"));
+      REGISTER_ROUTE_GET_PARAMS("/api/themes/*/iconset", &IRouter::ThemeIconSetGet, "themes", "Get theme icon set", "Get icon set options for a theme", PARAM_PATH("theme", "Theme name"));
+      REGISTER_ROUTE_GET_PARAMS("/api/themes/*/gamelistview", &IRouter::ThemeGamelistViewGet, "themes", "Get theme gamelist view", "Get gamelist view options for a theme", PARAM_PATH("theme", "Theme name"));
+      REGISTER_ROUTE_GET_PARAMS("/api/themes/*/colorset", &IRouter::ThemeColorSetGet, "themes", "Get theme color set", "Get color set options for a theme", PARAM_PATH("theme", "Theme name"));
+      REGISTER_ROUTE_GET_PARAMS("/api/themes/*/gameclipview", &IRouter::ThemeGameclipViewGet, "themes", "Get theme gameclip view", "Get gameclip view options for a theme", PARAM_PATH("theme", "Theme name"));
+
+      // Swagger
+      REGISTER_ROUTE_GET("/api/swagger/routes", &IRouter::SwaggerRoutes, "swagger", "Get API routes", "Returns OpenAPI/Swagger documentation of all API routes");
 
       // Default file service
       Rest::Routes::NotFound(mRouter, Rest::Routes::bind(&IRouter::FileServer, this));

@@ -7,6 +7,7 @@ const MainLayout = () => import('layouts/MainLayout.vue');
 
 const HomePage = () => import('pages/HomePage.vue');
 const MonitoringPage = () => import('pages/MonitoringPage.vue');
+const ApiDocsPage = () => import('pages/ApiDocsPage.vue');
 
 const SettingsPage = () => import('pages/SettingsPage.vue');
 const SettingsSystemTabContent = () => import('components/settings/SettingsSystemTabContent.vue');
@@ -50,6 +51,11 @@ const routes: RouteRecordRaw[] = [
         path: 'monitoring',
         name: 'monitoring',
         component: MonitoringPage,
+      },
+      {
+        path: 'api-docs',
+        name: 'api-docs',
+        component: ApiDocsPage,
       },
       {
         path: 'settings',

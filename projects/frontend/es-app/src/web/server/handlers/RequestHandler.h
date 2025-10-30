@@ -376,4 +376,11 @@ class RequestHandler : public IRouter
      * @param response
      */
     void ThemeGameclipViewGet(const Rest::Request& request, Http::ResponseWriter response) override;
+
+    /*!
+     * @brief Handle GET get swagger route metadata
+     * @param request
+     * @param response
+     */
+    void SwaggerRoutes(const Rest::Request& request, Http::ResponseWriter response) override;
 };

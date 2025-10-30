@@ -92,6 +92,11 @@ const menuLinks: GlobalMenuLink[] = [
     route: 'monitoring',
   },
   {
+    title: 'menu.api_docs',
+    icon: 'mdi-api',
+    route: 'api-docs',
+  },
+  {
     title: 'menu.settings',
     icon: 'mdi-cog',
     route: 'settings',

@@ -98,7 +98,8 @@
     "settings": "Configuration",
     "emulation": "Émulation",
     "screenshots": "Captures",
-    "patreon": "Patreon"
+    "patreon": "Patreon",
+    "api_docs": "Documentation API"
   },
   "home": {
     "preview": {

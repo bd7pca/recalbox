@@ -19,6 +19,7 @@
 #include <utils/locale/LocaleHelper.h>
 #include "themes/ThemeSpec.h"
 #include "hardware/cardreader/CardReader.h"
+#include <web/server/RouteRegistry.h>
 
 using namespace Pistache;
 
@@ -2094,4 +2095,11 @@ void RequestHandlerTools::GetThemeKeyValue(const String& name, const char* key, 
         .Close();
 
   RequestHandlerTools::Send(response, Http::Code::Ok, result, Mime::Json);
+}
+
+void RequestHandlerTools::GetSwaggerRoutes(Http::ResponseWriter& response)
+{
+  // Generate Swagger documentation automatically from registered routes
+  JSONBuilder json = RouteRegistry::GenerateSwaggerJSON();
+  RequestHandlerTools::Send(response, Http::Code::Ok, json, Mime::Json);
 }

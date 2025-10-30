@@ -636,6 +636,13 @@ void RequestHandler::ThemeGameclipViewGet(const Rest::Request& request, Http::Re
   RequestHandlerTools::GetThemeKeyValue(Url::URLDecode(request.splatAt(0).name()), "gameclipview", response);
 }
 
+void RequestHandler::SwaggerRoutes(const Rest::Request& request, Http::ResponseWriter response)
+{
+  RequestHandlerTools::LogRoute(request, "SwaggerRoutes");
+
+  RequestHandlerTools::GetSwaggerRoutes(response);
+}
+
 static const char Base64Values[] =
   {
     00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00,
