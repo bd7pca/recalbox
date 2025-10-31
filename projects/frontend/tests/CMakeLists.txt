@@ -21,6 +21,7 @@ set(ALL_TESTED_SOURCES ${TESTED_PATH})
 find_package(SDL2 REQUIRED)
 find_package(LibLZMA REQUIRED)
 find_package(Udev REQUIRED)
+find_package(libproc2 REQUIRED)
 
 include_directories(
         ${SDL2_INCLUDE_DIR}
@@ -41,4 +42,4 @@ add_executable(
 )
 
 target_compile_definitions(emulationstation_test PUBLIC TEST_ONLY=1)
-target_link_libraries(emulationstation_test pthread ${SDL2_LIBRARY} curl zip resolv ${UDEV_LIBRARIES} ${LIBLZMA_LIBRARIES})
+target_link_libraries(emulationstation_test pthread ${SDL2_LIBRARY} curl zip resolv ${UDEV_LIBRARIES} ${LIBLZMA_LIBRARIES} procps::libproc2)

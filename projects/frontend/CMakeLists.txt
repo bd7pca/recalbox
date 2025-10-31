@@ -67,6 +67,7 @@ find_package(CURL REQUIRED)
 find_package(PulseAudio REQUIRED)
 find_package(LibLZMA REQUIRED)
 find_package(Udev REQUIRED)
+find_package(libproc2 REQUIRED)
 
 #-------------------------------------------------------------------------------
 #set up compiler flags and excutable names
