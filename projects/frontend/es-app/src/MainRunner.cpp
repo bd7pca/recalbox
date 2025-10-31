@@ -226,7 +226,7 @@ MainRunner::ExitState MainRunner::Run()
       CheckBootNotification(window);
 
       // Enable joystick autopairing
-      if(RecalboxConf::Instance().GetAutoPairOnBoot())
+      if(RecalboxConf::Instance().GetAutoPairOnBoot() && inputManager.ConfiguredControllersCount() == 0)
         mBTAutopairManager.StartDiscovery();
 
       // Main Loop!
