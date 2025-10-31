@@ -8,7 +8,7 @@
   </provider>
   <game id="158167" source="ScreenScraper.fr">
     <path>./mrboom.game</path>
-    <name>Mr. Boom</name>
+    <name>Bomberman</name>
     <desc>Bomberman clone. Gameplay is exactly the same and even the graphic style seems very similar to Bomberman.</desc>
     <rating>0.8</rating>
     <releasedate>19990101T000000</releasedate>
