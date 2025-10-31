@@ -271,6 +271,7 @@ static const HashMap<String, MenuItemType> sStringToItemType
   { "HighlightRegion",              MenuItemType::HighlightRegion },
   { "RunSaveStates",                MenuItemType::RunSaveStates },
   { "SetGameToBootOn",              MenuItemType::SetGameToBootOn },
+  { "SetGameForCard",               MenuItemType::SetGameForCard },
   { "DeleteGame",                   MenuItemType::DeleteGame },
   { "MetadataSetEmulator",          MenuItemType::MetadataSetEmulator },
   { "MetadataSoftpatching",         MenuItemType::MetadataSoftpatching },

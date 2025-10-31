@@ -738,6 +738,18 @@ void MenuProvider::MenuSwitchChanged(const ItemSwitch& item, bool& value, int id
              .Save();
       break;
     }
+  case MenuItemType::SetGameForCard:
+    {
+      assert(item.Context().HasGame() && "No game context");
+      if (FileData* game = item.Context().Game(); game->IsGame())
+      {
+        if (value)
+          CardReader::Instance().SetGameForCard(game->RomPath().ToString(), game->System().Descriptor().GUID());
+        else
+          CardReader::Instance().DeleteGameForCard();
+      }
+      break;
+    }
     case MenuItemType::MetadataFavorite: assert(item.Context().HasGame() && "No game context"); ViewController::Instance().ToggleFavorite(item.Context().Game(), true, value); break;
     case MenuItemType::MetadataHidden: assert(item.Context().HasGame() && "No game context"); item.Context().Game()->Metadata().SetHidden(value); mSystemManager.UpdateSystemsOnGameChange(item.Context().Game(), MetadataType::Hidden, false); break;
     case MenuItemType::MetadataAdult: assert(item.Context().HasGame() && "No game context"); item.Context().Game()->Metadata().SetAdult(value); mSystemManager.UpdateSystemsOnGameChange(item.Context().Game(), MetadataType::Adult, false); break;
