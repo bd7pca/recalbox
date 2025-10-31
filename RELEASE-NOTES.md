@@ -16,6 +16,7 @@ as release notes for end user on a Recalbox upgrade.
 - Add Taito Trackball and Spinner support
 - Add Baolian Spinner support
 - Add DIY Spinner (Arduino) support
+- Add Recalbox Card Reader Support
 
 ### News
 - Add Theme Manager ! Install, uninstall & update themes from our online theme repository

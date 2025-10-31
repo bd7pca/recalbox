@@ -126,6 +126,8 @@ bool MenuBuilder::EvaluateIdentifier(const String& identifier)
     { "hardware.rrgbj"         , [](MenuBuilder* This) { return This->mResolver.HasJamma(); } },
     { "hardware.rrgbd"         , [](MenuBuilder* This) { return This->mResolver.HasRRGBD(); } },
     { "hardware.rrgbd2"        , [](MenuBuilder* This) { return This->mResolver.HasRRGBD2(); } },
+    { "hardware.cardreader.available" , [](MenuBuilder* This) { return This->mResolver.HasCardReaderAvailable(); } },
+    { "hardware.cardreader.plugged"   , [](MenuBuilder* This) { return This->mResolver.HasCardReaderPlugged(); } },
     { "display.overscan"       , [](MenuBuilder* This) { return This->mResolver.HasCrt() && !This->mResolver.HasJamma(); } },
     { "display.tate"           , [](MenuBuilder* This) { return This->mResolver.IsTate(); } },
     { "display.tateright"      , [](MenuBuilder* This) { return This->mResolver.IsTateRight(); } },
@@ -783,6 +785,7 @@ void MenuBuilder::AddItem(const InheritableContext& context, const ItemDefinitio
     case MenuItemType::SearchByLicence: //{ AddAction(context, item, true, defaultGrayed); break; }
     case MenuItemType::RunSaveStates: { AddAction(context, item, true, defaultGrayed); break; }
     case MenuItemType::SetGameToBootOn: { AddSwitch(context, item, Context().Game()->RomPath().ToString() == mConf.GetAutorunGamePath(), defaultGrayed); break; }
+    case MenuItemType::SetGameForCard: { AddSwitch(context, item, Context().Game()->RomPath().ToString() == CardReader::Instance().CurrentCardRomPath(), defaultGrayed); break; }
     case MenuItemType::DeleteGame: { AddAction(context, item, true, defaultGrayed); break; }
     case MenuItemType::MetadataSetEmulator: { String emulatorAndCore; AddList<String>(context, item, MenuDataProvider::GetEmulatorEntries(*Context().Game(), emulatorAndCore), emulatorAndCore, emulatorAndCore, defaultGrayed); break; }
     case MenuItemType::MetadataSoftpatching: { AddList<Path>(context, item, MenuDataProvider::GetPatchEntries(*Context().Game()), Context().Game()->Metadata().LastPatch(), Path("original"), defaultGrayed); break; }

@@ -273,6 +273,7 @@ enum class MenuItemType
   HighlightRegion,
   RunSaveStates,
   SetGameToBootOn,
+  SetGameForCard,
   DeleteGame,
   MetadataSetEmulator,
   MetadataSoftpatching,

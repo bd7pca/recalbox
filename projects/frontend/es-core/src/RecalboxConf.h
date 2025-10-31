@@ -306,6 +306,8 @@ class RecalboxConf: public IniFile, public StaticLifeCycleControler<RecalboxConf
     // All 6 nopn-generic options above are deprecated - Use the new generic ThemeOption
     DefineGetterSetterParameterized2(ThemeOption, String, String, sThemeGeneric, "")
 
+    DefineGetterSetterParameterized2(CardBoot, String, String, sCardReaderGeneric, "")
+
     DefineGetterSetter(Brightness, int, Int, sBrightness, 7)
     DefineGetterSetter(Clock, bool, Bool, sClock, false)
     DefineGetterSetter(ShowHelp, bool, Bool, sShowHelp, true)
@@ -583,6 +585,8 @@ class RecalboxConf: public IniFile, public StaticLifeCycleControler<RecalboxConf
     static constexpr const char* sThemeRegion                = "emulationstation.theme.region";
     static constexpr const char* sThemeFolder                = "emulationstation.theme.folder";
     static constexpr const char* sGameTransition             = "emulationstation.game.transition";
+
+    static constexpr const char* sCardReaderGeneric         = "cardreader.";
 
     static constexpr const char* sBrightness                 = "emulationstation.brightness";
     static constexpr const char* sClock                      = "emulationstation.clock";
