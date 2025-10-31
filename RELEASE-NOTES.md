@@ -235,7 +235,6 @@ as release notes for end user on a Recalbox upgrade.
   - Use Hotkey+left/right to fold/unfold current selection
   - Use official names from DAT files
 - Add Arcade manufacturers virtual systems (Atari Classics, CPS1/2/3, Banpresto, IREM, ...)
-- Add current DATS in `\\RECALBOX\share\arcade` or `/recalbox/share/arcade`
 - Add brand new Web Manager (accessible on http://recalbox.local)
 - Add Arcade settings in the main menu
 - Add Input OSD (icon selectable among most common pads)
@@ -415,7 +414,6 @@ as release notes for end user on a Recalbox upgrade.
 - Add support for Super Game Boy games
 - Add CRT Curved shaders support
 - Add new core for Philips CDI (libretro samecdi, for PC only)
-- Add direct accesses to most usefull recalbox folder in samba (`\\RECALBOX\...`)
 - Add 240p test suite support for all platforms
 - Add libretro-mojozork as Z-Machine core
 - Add libretro-supafaust core for Snes
