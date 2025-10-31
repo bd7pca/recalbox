@@ -35,6 +35,8 @@ Good Luck!</desc>
     <hash>D18E91A1</hash>
     <image>./media/images/anguna.png</image>
     <genreid>768</genreid>
+    <emulator>libretro</emulator>
+	<core>stella2014</core>
   </game>
   <game id="106808" source="ScreenScraper.fr">
     <path>./CaveIn230.bin</path>
