@@ -11,6 +11,7 @@ class Sdl2Init
   public:
     //! Initialize SDL
     static void Initialize();
+    static int TryInitialize();
 
     //! Finalize SDL
     static void Finalize();
