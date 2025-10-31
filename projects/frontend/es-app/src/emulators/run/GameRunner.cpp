@@ -265,7 +265,11 @@ void GameRunner::SubSystemRestore()
   if(mWindowManager != nullptr) {
     // Reinit
     Sdl2Init::Finalize();
-    Sdl2Init::Initialize();
+    for (int retry = 3; retry-- >= 0; )
+    {
+      Sdl2Init::TryInitialize();
+      Thread::Sleep(200);
+    }
     mWindowManager->ReInitialize();
     mWindowManager->normalizeNextUpdate();
     AudioManager::Instance().Reactivate();
