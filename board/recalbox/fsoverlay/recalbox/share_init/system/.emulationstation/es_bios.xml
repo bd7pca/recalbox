@@ -2,11 +2,11 @@
 <biosList xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="es_bios.xsd">
   <system fullname="Amiga 600 (ECS/OCS)" platform="amiga600">
     <bios path="amiga/bios/kick33180.A500"     md5="85ad74194e87c08904327de1a9443b7a" core="amiberry" />
-    <bios path="amiga/bios/kick34005.A500"     md5="82a21c1890cae844b3df741f2762d48d" core="amiberry,libretro/uae,libretro/uae4arm,libretro/uae4all" />
+    <bios path="amiga/bios/kick34005.A500"     md5="82a21c1890cae844b3df741f2762d48d" mandatory="false" core="amiberry,libretro/uae,libretro/uae4arm,libretro/uae4all" />
     <bios path="amiga/bios/kick37175.A500"     md5="dc10d7bdd1b6f450773dfb558477c230" core="amiberry,libretro/uae" />
-    <bios path="amiga/bios/kick40063.A600"     md5="e40a5dfb3d017ba8779faba30cbd1c8e" core="amiberry,libretro/uae,libretro/uae4arm" />
-    <bios path="amiga/bios/kick02019.AROS.ext" md5="4fa7042d73d0f77bf5723cf8430989bf" core="amiberry" note="AROS Free bios" />
-    <bios path="amiga/bios/kick02019.AROS"     md5="186d23cccd9fbd6336d0f988b39dce4d" core="amiberry" note="AROS Free bios" />
+    <bios path="amiga/bios/kick40063.A600"     md5="e40a5dfb3d017ba8779faba30cbd1c8e" mandatory="false" core="amiberry,libretro/uae,libretro/uae4arm" />
+    <bios path="amiga/bios/kick02019.AROS.ext" md5="4fa7042d73d0f77bf5723cf8430989bf" mandatory="false" core="amiberry,libretro/uae,libretro/uae4arm" note="AROS Free bios" />
+    <bios path="amiga/bios/kick02019.AROS"     md5="186d23cccd9fbd6336d0f988b39dce4d" mandatory="false" core="amiberry,libretro/uae,libretro/uae4arm" note="AROS Free bios" />
   </system>
   <system fullname="Amiga 1200 (AGA)" platform="amiga1200">
     <bios path="amiga/bios/kick39106.A1200" md5="b7cc148386aa631136f510cd29e42fc3" core="amiberry" />
@@ -36,7 +36,7 @@
     <bios path="atari800/ATARIXL.ROM"  md5="06daac977823773a3eea3422fd26a703" core="libretro/atari800" />
   </system>
   <system fullname="Atari 5200" platform="atari5200">
-    <bios path="atari5200/5200.rom" md5="281f20ea4320404ec820fb7ec0693b38" core="libretro/a5200,libretro/atari800" />
+    <bios path="atari5200/5200.rom" md5="281f20ea4320404ec820fb7ec0693b38" mandatory="false" core="libretro/a5200,libretro/atari800" />
   </system>
   <system fullname="Atari 7800" platform="atari7800">
     <bios path="atari7800/7800 BIOS (U).rom" md5="0763f1ffb006ddbe32e52d497ee848ae" mandatory="false" core="libretro/prosystem" note="RUN ONLY US GAMES! Display official Atari logo." />
@@ -174,7 +174,7 @@
     <bios path="msx/RS232.ROM"    md5="279efd1eae0d358eecd4edc7d9adedf3" core="libretro/fmsx" />
   </system>
   <system fullname="Atari Lynx" platform="lynx">
-    <bios path="lynx/lynxboot.img" md5="fcd403db69f54290b51035d82f835e7b" core="libretro/handy,libretro/mednafen_lynx" />
+    <bios path="lynx/lynxboot.img" md5="fcd403db69f54290b51035d82f835e7b" mandatory="false" core="libretro/handy,libretro/mednafen_lynx" />
   </system>
   <system fullname="Atari ST/STE/MegaSTE/TT/Falcon" platform="atarist">
     <bios path="atarist/tos.img|tos.img" md5="27ac71b59d59f65571b972e0f894054a,5d65c6a384d847a0b8013d5e22ec0887,
