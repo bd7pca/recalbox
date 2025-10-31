@@ -23,5 +23,7 @@ Pete is not without recourse, however. By pressing either fire button, he can sp
     <hash>BE745CD4</hash>
     <image>./media/images/BeefDrop (Ken Siders &amp; Jeff Wierer).png</image>
     <genreid>256</genreid>
+    <emulator>libretro</emulator>
+    <core>a5200</core>
   </game>
 </gameList>
