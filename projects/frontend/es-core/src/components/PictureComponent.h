@@ -13,15 +13,30 @@
 class PictureComponent : public ThemableComponent
 {
   public:
-    PictureComponent(WindowManager&window, const Path& imagePath, ImgProps props);
+    PictureComponent(WindowManager&window, const Path& imagePath, ImgProps props, int marginH, int marginV);
+
+    PictureComponent(WindowManager&window, const Path& imagePath, ImgProps props)
+      : PictureComponent(window, imagePath, props, 0, 0)
+    {
+    }
+
+    PictureComponent(WindowManager&window, ImgProps props, int marginH, int marginV)
+      : PictureComponent(window, Path::Empty, props, marginH, marginV)
+    {
+    }
 
     PictureComponent(WindowManager&window, ImgProps props)
-      : PictureComponent(window, Path::Empty, props)
+      : PictureComponent(window, Path::Empty, props, 0, 0)
+    {
+    }
+
+    explicit PictureComponent(WindowManager& window, int marginH, int marginV)
+      : PictureComponent(window, Path::Empty, ImgProps::None, marginH, marginV)
     {
     }
 
     explicit PictureComponent(WindowManager& window)
-      : PictureComponent(window, Path::Empty, ImgProps::None)
+      : PictureComponent(window, Path::Empty, ImgProps::None, 0, 0)
     {
     }
 
@@ -59,6 +74,8 @@ class PictureComponent : public ThemableComponent
 
     void setColor(unsigned int color) override;
 
+    void SetMargins(int h, int v) { mMarginH = h; mMarginV = v; }
+
     void Render(const Transform4x4f& parentTrans) override;
 
     /*!
@@ -89,12 +106,15 @@ class PictureComponent : public ThemableComponent
   private:
     Path mPath;
     Texture mTexture;
+    int mMarginH;
+    int mMarginV;
     unsigned int mColorShift;
-    unsigned char mFadeOpacity;
     ImgProps mProps;
+    unsigned char mFadeOpacity;
     bool mFading;
     bool mVisible;
     bool mTiled;
+    bool mPathChanged;
 
     bool fadeIn(bool textureLoaded);
 };
