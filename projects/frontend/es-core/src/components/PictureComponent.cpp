@@ -3,22 +3,22 @@
 //
 
 #include <components/PictureComponent.h>
-#include <utils/Log.h>
 #include <Renderer.h>
 #include <help/Help.h>
 #include <themes/ThemeData.h>
-#include <utils/locale/LocaleHelper.h>
 #include <rendering/textures/TextureManager.h>
 
-PictureComponent::PictureComponent(WindowManager&window, const Path& imagePath, ImgProps props)
+PictureComponent::PictureComponent(WindowManager&window, const Path& imagePath, ImgProps props, int marginH, int marginV)
   : ThemableComponent(window)
-  , mPath(imagePath)
+  , mMarginH(marginH)
+  , mMarginV(marginV)
   , mColorShift(0xFFFFFFFF)
-  , mFadeOpacity(0.0f)
   , mProps(props)
+  , mFadeOpacity(0.0f)
   , mFading(false)
   , mVisible(true)
   , mTiled(false)
+  , mPathChanged(false)
 {
   if (!imagePath.IsEmpty()) setImage(imagePath);
 }
@@ -30,15 +30,7 @@ void PictureComponent::setImage(const Path& path, bool tiled)
   mTiled = tiled;
 
   if (path.IsEmpty() || !TextureManager::Exists(path)) mTexture.Clear();
-  else
-  {
-    TextureHolder::Properties textureProperties = TextureHolder::Properties::None;
-    if (hasFlag(mProps, ImgProps::ImmediateLoad)) textureProperties |= TextureHolder::Properties::ImmediateLoad;
-    if (hasFlag(mProps, ImgProps::NoCache)) textureProperties |= TextureHolder::Properties::NoCache;
-    if (hasFlag(mProps, ImgProps::NoFiltering)) textureProperties |= TextureHolder::Properties::NoFiltering;
-    mTexture = TextureManager::Instance().Create(path, Math::roundi(mSize.x()), Math::roundi(mSize.y()), textureProperties);
-    if (hasFlag(mProps, ImgProps::ImmediateLoad)) TextureManager::Instance().RequestTextureLoading(mTexture, true);
-  }
+  else mPathChanged = true;
 }
 
 void PictureComponent::setColor(unsigned int color)
@@ -62,9 +54,22 @@ void PictureComponent::Render(const Transform4x4f& parentTrans)
   Transform4x4f trans = parentTrans * getTransform();
   Renderer::SetMatrix(trans);
 
-  if (mOpacity > 0)
+  if (mPathChanged)
+  {
+    TextureHolder::Properties textureProperties = TextureHolder::Properties::None;
+    if (hasFlag(mProps, ImgProps::ImmediateLoad)) textureProperties |= TextureHolder::Properties::ImmediateLoad;
+    if (hasFlag(mProps, ImgProps::NoCache)) textureProperties |= TextureHolder::Properties::NoCache;
+    if (hasFlag(mProps, ImgProps::NoFiltering)) textureProperties |= TextureHolder::Properties::NoFiltering;
+    mTexture = TextureManager::Instance().Create(mPath, Math::roundi(mSize.x()), Math::roundi(mSize.y()), textureProperties);
+    if (hasFlag(mProps, ImgProps::ImmediateLoad)) TextureManager::Instance().RequestTextureLoading(mTexture, true);
+    mPathChanged = false;
+  }
+
+  int w = Math::roundi(mSize.x());
+  int h = Math::roundi(mSize.y());
+  if (w > 2 * mMarginH && h > 2 * mMarginV && mOpacity > 0)
     if (fadeIn(mTexture.MakeReady()))
-      mTexture.Render(0, 0, Math::roundi(mSize.x()), Math::roundi(mSize.y()), hasFlag(mProps, ImgProps::KeepRatio), false, mColorShift);
+      mTexture.Render(mMarginH, mMarginV, w - (2 * mMarginH), h - (2 * mMarginV), hasFlag(mProps, ImgProps::KeepRatio), false, mColorShift);
 
   Component::renderChildren(trans);
 }

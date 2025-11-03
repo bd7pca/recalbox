@@ -25,8 +25,8 @@ ImageComponent::ImageComponent(WindowManager& window, const Path& imagePath, Img
   , mColorNotSet(true)
   , mFading(false)
   , mVisible(true)
-  , mResizeRequired(false)
-  , mNewPathRequired(false)
+  , mResizeRequired(!imagePath.IsEmpty())
+  , mNewPathRequired(!imagePath.IsEmpty())
 {
   if (!imagePath.IsEmpty()) setImage(imagePath, false);
 }
@@ -184,6 +184,7 @@ void ImageComponent::Render(const Transform4x4f& parentTrans)
   // Lazy resising
   if (mResizeRequired && mTexture.IsReady())
   {
+    mOriginalSize = mSize;
     resize();
     mPosition.round();
     mResizeRequired = false;
@@ -207,7 +208,10 @@ void ImageComponent::Render(const Transform4x4f& parentTrans)
       Colors::ColorRGBA bottomLeftColor = (mBottomLeftColor & 0xFFFFFF00) | (int)((float)(mBottomLeftColor & 0xFF) * alpha);
       Colors::ColorRGBA bottomRightColor = (mBottomRightColor & 0xFFFFFF00) | (int)((float)(mBottomRightColor & 0xFF) * alpha);
 
-      mTexture.Render(0, 0, (int)mSize.x(), (int)mSize.y(),
+      int deltaX = 0; //mOriginalSize.x() != 0 ? (int)(mOriginalSize.x() - mSize.x()) : 0;
+      int deltaY = 0; //mOriginalSize.y() != 0 ? (int)(mOriginalSize.y() - mSize.y()) : 0;
+
+      mTexture.Render(deltaX / 2, deltaY / 2, (int)mSize.x(), (int)mSize.y(),
                       hasFlag(mProps, ImgProps::KeepRatio), mTiled, mFlipX, mFlipY,
                       topLeftColor, topRightColor, bottomRightColor, bottomLeftColor,
                       mTopAlpha, mBottomAlpha);
