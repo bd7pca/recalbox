@@ -138,11 +138,14 @@ class ThemeData
     void Reset();
 
     /*!
-     * @brief Get subset values for the given subset name
-     * @param subset Subset name
-     * @return subset values
+     * @brief Extract compatibility flags or set default hdmi flag
      */
-    //[[nodiscard]] String::List GetSubSetValues(const String& subset) const;
+    static Compatibility ExtractCompatibility(const String& comp);
+
+    /*!
+     * @brief Extract resolutions flags or set default hdmi flag
+     */
+    static Resolutions ExtractResolutions(const String& res);
 
     /*!
      * @brief Get theme raw name (filename less extension)
@@ -341,11 +344,6 @@ class ThemeData
     int ExtractLocalizedCode(String& name) const;
 
     /*!
-     * @brief Extract compatibility flags or set default hdmi flag
-     */
-    static Compatibility ExtractCompatibility(const pugi::xml_node& node);
-
-    /*!
      * @brief Extract item type from the given c string
      * @param visibility any combinaison of OR'ed "game", "folder", "header", comma separated
      * @return ThemeItemType
@@ -353,9 +351,15 @@ class ThemeData
     static ThemeItemType ExtractLimitedVisibility(const String& visibility);
 
     /*!
+     * @brief Extract compatibility flags or set default hdmi flag
+     */
+    static Compatibility ExtractCompatibility(const pugi::xml_node& node);
+
+    /*!
      * @brief Extract resolutions flags or set default hdmi flag
      */
     static Resolutions ExtractResolutions(const pugi::xml_node& node);
+
 
     bool IsMatchingLocaleOrRegionOrNeutral([[in, out]] String& name) const;
 

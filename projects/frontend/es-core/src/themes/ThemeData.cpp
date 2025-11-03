@@ -902,12 +902,9 @@ bool ThemeData::EvaluateIdentifier(const SimpleTokenizer& tokenizer) const
   return evaluated;
 }
 
-ThemeData::Compatibility ThemeData::ExtractCompatibility(const pugi::xml_node& node)
+ThemeData::Compatibility ThemeData::ExtractCompatibility(const String& comp)
 {
-  pugi::xml_attribute compatibilityNode = node.attribute("compatibility");
-  if (!compatibilityNode) return Compatibility::Hdmi;
-
-  String compatibility = compatibilityNode.as_string();
+  String compatibility(comp);
 
   Compatibility result = Compatibility::None;
   String item;
@@ -927,12 +924,9 @@ ThemeData::Compatibility ThemeData::ExtractCompatibility(const pugi::xml_node& n
   return result;
 }
 
-ThemeData::Resolutions ThemeData::ExtractResolutions(const pugi::xml_node& node)
+ThemeData::Resolutions ThemeData::ExtractResolutions(const String& res)
 {
-  pugi::xml_attribute resolutionNode = node.attribute("resolutions");
-  if (!resolutionNode) return Resolutions::FHD | Resolutions::HD;
-
-  String resolutions = resolutionNode.as_string();
+  String resolutions(res);
 
   Resolutions result = Resolutions::None;
   String item;
@@ -948,6 +942,26 @@ ThemeData::Resolutions ThemeData::ExtractResolutions(const pugi::xml_node& node)
     else if (item == "hd"  ) result |= Resolutions::HD;
     else if (item == "fhd" ) result |= Resolutions::FHD;
   }
+  if (result == Resolutions::None) result = Resolutions::FHD | Resolutions::HD;
+  return result;
+}
+
+ThemeData::Compatibility ThemeData::ExtractCompatibility(const pugi::xml_node& node)
+{
+  pugi::xml_attribute compatibilityNode = node.attribute("compatibility");
+  if (!compatibilityNode) return Compatibility::Hdmi;
+
+  Compatibility result = ExtractCompatibility(compatibilityNode.as_string());
+  if (result == Compatibility::None) result = Compatibility::Hdmi;
+  return result;
+}
+
+ThemeData::Resolutions ThemeData::ExtractResolutions(const pugi::xml_node& node)
+{
+  pugi::xml_attribute resolutionNode = node.attribute("resolutions");
+  if (!resolutionNode) return Resolutions::FHD | Resolutions::HD;
+
+  Resolutions result = ExtractResolutions(resolutionNode.as_string());
   if (result == Resolutions::None) result = Resolutions::FHD | Resolutions::HD;
   return result;
 }
