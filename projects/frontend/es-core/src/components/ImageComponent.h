@@ -40,6 +40,8 @@ class ImageComponent : public ThemableComponent
 
     void setResize(const Vector2f& size) { setResize(size.x(), size.y()); }
 
+    void onSizeChanged() final { if (mTargetSize.isZero()) mTargetSize = mSize; }
+
     void setNormalisedSize(float width, float height);
 
     //! Set keep ratio
@@ -248,11 +250,14 @@ class ImageComponent : public ThemableComponent
     Colors::ColorRGBA mBottomRightColor;
     Colors::ColorRGBA mOriginColor;
 
-    //! Proparties
+    //! Properties
     ImgProps mProps;
 
     Texture mTexture;
     unsigned char mFadeOpacity;
+
+    // Original size before resize. #TODO: Do not modify mSize, use another vector to store resized value
+    Vector2f mOriginalSize;
 
     float mTopAlpha; //!< Reflexion top alpha
     float mBottomAlpha; //!< Reflexion top alpha
