@@ -68,6 +68,13 @@ class Networks : public StaticLifeCycleControler<Networks>
     }
 
     /*!
+     * @brief Query Recalbox DNS record to get the txt record corresponding to the given sub-domain
+     * @param subDomain sub-domain to query
+     * @return Query result
+     */
+    static String QueryDNSRecord(const String& subDomain);
+
+    /*!
      * @brief Let the thread scan WIFI hotspots every 10 seconds, until the method is called again with false
      * @param on True to start scanning, false to stop.
      */
