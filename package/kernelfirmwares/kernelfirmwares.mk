@@ -32,7 +32,7 @@ define KERNELFIRMWARES_INSTALL_TARGET_CMDS
 	cd $(TARGET_DIR)/lib/firmware/ ; \
 	sed -r -e '/^Link: (.+) -> (.+)$$/!d; s//\1 \2/' $(@D)/WHENCE | \
 	while read f d; do \
-		if test -f $$(readlink -m $$(dirname $$f)/$$d); then \
+		if test -f "$$(readlink -m $$(dirname $$f)/$$d)"; then \
 			mkdir -p $$(dirname $$f) || exit 1; \
 			ln -sf $$d $$f || exit 1; \
 		fi ; \
