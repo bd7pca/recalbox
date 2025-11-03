@@ -8,6 +8,8 @@
 #include <netinet/in.h>
 #include <arpa/inet.h>
 #include <algorithm>
+#include <arpa/nameser.h>
+#include <resolv.h>
 
 Networks::Networks()
   : StaticLifeCycleControler<Networks>("WifiScanner")
@@ -283,4 +285,24 @@ bool Networks::IsWiredInterface(ifaddrs& addr)
     if (name == interface)
       return false;
   return true;
+}
+
+String Networks::QueryDNSRecord(const String& subDomain)
+{
+  unsigned char buffer[4096];
+  int l = res_query(subDomain.c_str(), C_IN, ns_t_txt, buffer, sizeof (buffer));
+  if (l >= 0)
+  {
+    ns_msg msg;
+    ns_initparse(buffer, l, &msg);
+    ns_rr rr;
+    if (ns_parserr(&msg, ns_s_an, 0, &rr) == 0)
+    {
+      String result = String((char*) (ns_rr_rdata(rr) + 1), (int)ns_rr_rdata(rr)[0]);
+      { LOG(LogDebug) << "[Update] Domain: " << result; }
+      return result;
+    }
+  }
+  { LOG(LogError) << "[Update] No result for Domain " << subDomain; }
+  return String::Empty;
 }

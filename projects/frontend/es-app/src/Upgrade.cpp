@@ -5,8 +5,6 @@
  * Created on 6 February 2015, 11:40
  */
 
-#include <arpa/nameser.h>
-#include <resolv.h>
 #include "utils/network/HttpClient.h"
 #include <utils/Files.h>
 #include "Upgrade.h"
@@ -171,19 +169,7 @@ String Upgrade::GetDomainName()
   { LOG(LogDebug) << "[Update] " << (PatronInfo::Instance().IsPatron() ? "As a patron" : "") << " updates.type implied dns to use: " << domain; }
 
   // Query TXT
-  unsigned char buffer[4096];
-  int l = res_query(domain.c_str(), C_IN, ns_t_txt, buffer, sizeof (buffer));
-  if (l >= 0)
-  {
-    ns_msg msg;
-    ns_initparse(buffer, l, &msg);
-    ns_rr rr;
-    if (ns_parserr(&msg, ns_s_an, 0, &rr) == 0)
-    {
-      mDomainName = String((char*) (ns_rr_rdata(rr) + 1), (int)ns_rr_rdata(rr)[0]);
-      { LOG(LogDebug) << "[Update] Domain: " << mDomainName; }
-    }
-  }
+  mDomainName = Networks::QueryDNSRecord(domain);
 
   return mDomainName;
 }
