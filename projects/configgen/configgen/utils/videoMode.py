@@ -195,7 +195,7 @@ def getCurrentFramebufferResolution():
         return int(width), int(height)
 
 
-def getCrtResolution(system):
+def getCrtResolution(system) -> str:
     from configgen.crtswitchres.CRTTypes import CRTResolutionType, CRTScreenType
     if system.CRTAdapter == "none":
         return None

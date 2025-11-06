@@ -37,6 +37,7 @@ menu "Recalbox"
     comment "Video specific options"
     menu "Wayland"
       source "$BR2_EXTERNAL_RECALBOX_PATH/package/dwl/Config.in"
+      source "$BR2_EXTERNAL_RECALBOX_PATH/package/wlr-randr/Config.in"
     endmenu
   endmenu
   menu "Emulation"
