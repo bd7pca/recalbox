@@ -33,7 +33,6 @@ void Sdl2Runner::Run()
   for(bool run = true; run;)
     while (SDL_WaitEvent(&event) != 0)
     {
-      //{ LOG(LogDebug) << "[Sdl2Runner] SDL Button Event."; }
       // Notify?
       {
         Mutex::AutoLock locker(mLocker);
