@@ -1145,7 +1145,10 @@ bool MainRunner::ProcessSpecialInputs(const InputCompactEvent& event)
     else
     {
       if (raw.Id() ==  SDLK_POWER)
-        PowerButtonPressed(board, (DateTime() - lastPress).TotalMilliseconds() ); return true;
+      {
+        PowerButtonPressed(board, (DateTime() - lastPress).TotalMilliseconds() );
+        return true;
+      }
     }
   return false;
 }
