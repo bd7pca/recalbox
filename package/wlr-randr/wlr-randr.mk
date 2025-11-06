@@ -10,5 +10,4 @@ WLR_RANDR_LICENSE = MIT
 WLR_RANDR_LICENSE_FILES = LICENSE
 WLR_RANDR_DEPENDENCIES = wayland wayland-protocols dwl
 
-
 $(eval $(meson-package))

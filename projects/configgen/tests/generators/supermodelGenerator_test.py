@@ -47,7 +47,7 @@ def test_simple_generate_supermodel(emulator, system, mocker, controller_configu
     mocker.patch('platform.machine', return_value='x86_64')
     command = emulator.generate(system, controller_configuration, keyValueSettings("", False), Arguments('path/to/test'))
     assert command.videomode == '1920x1080'
-    assert command.array == ['bash', '-c', "wlr-randr --output '' --mode 1920x1080 && '/usr/bin/supermodel' 'path/to/test' '-sound-volume=100' '-music-volume=100' '-no-flip-stereo' '-sound' '-dsb' '-new-scsp' '-fullscreen' '-res=1920,1080' '-ss=1' '-no-wide-screen' '-upscalemode=0' '-throttle' '-vsync' '-crosshairs=1' '-no-multi-texture' '-legacy3d' '-gpu-multi-threaded' '-ppc-frequency=100' '-log-output=/recalbox/share/system/configs/model3/Supermodel.log' '-log-level=info'",
+    assert command.array == ['bash', '-c', "wlr-randr --output '' --mode 1920x1080@60Hz && '/usr/bin/supermodel' 'path/to/test' '-sound-volume=100' '-music-volume=100' '-no-flip-stereo' '-sound' '-dsb' '-new-scsp' '-fullscreen' '-res=1920,1080' '-ss=1' '-no-wide-screen' '-upscalemode=0' '-throttle' '-vsync' '-crosshairs=1' '-no-multi-texture' '-legacy3d' '-gpu-multi-threaded' '-ppc-frequency=100' '-log-output=/recalbox/share/system/configs/model3/Supermodel.log' '-log-level=info'",
 ]
 
 
