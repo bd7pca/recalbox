@@ -30,18 +30,19 @@ void MarkdownText::Render(const Transform4x4f& parentTrans)
 
   Transform4x4f trans = parentTrans * getTransform();
   Renderer::SetMatrix(trans);
-  
+
+  Rectangle outer(0.f, 0.f, mSize.x(), mSize.y());
+  if ((mBackgroundColor & 0xFF) != 0)
+  {
+    Renderer::SetMatrix(trans);
+    Renderer::DrawRectangle(outer, mBackgroundColor);
+  }
+
   if (mFontHolder.IsValid()) // Do nothing until fonts are initialized
   {
-    Rectangle inner = Rectangle(0.f, 0.f, mSize.x(), mSize.y()).Contract(mPadding, mPadding);
+    Rectangle inner = Rectangle(outer).Contract(mPadding, mPadding);
     Renderer::Instance().Clip(inner);
 
-    if ((mBackgroundColor & 0xFF) != 0)
-    {
-      Renderer::SetMatrix(trans);
-      Renderer::DrawRectangle(inner, mBackgroundColor);
-    }
-    
     // Vertical offset
     int offset = 0;
     switch(AlignmentExtractVertical(mAlignment))
