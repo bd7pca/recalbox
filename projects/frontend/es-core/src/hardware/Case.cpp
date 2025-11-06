@@ -142,6 +142,11 @@ Case Case::CurrentCase()
   return sCase;
 }
 
+bool Case::HasCase()
+{
+  return Case::CurrentCase().Model() != CaseModel::None;
+}
+
 std::vector<Case> Case::SupportedManualCases()
 {
   std::vector<Case> list;

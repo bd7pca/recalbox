@@ -122,6 +122,12 @@ class Case
     static Case CurrentCase();
 
     /*!
+     * @brief Returns if a case is installed
+     * @return true if installed
+     */
+    static bool HasCase();
+
+    /*!
      * @brief Each board can support its own cases
      * @return supported cases depending on the current board
      */
