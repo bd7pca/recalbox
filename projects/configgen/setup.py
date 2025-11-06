@@ -50,6 +50,7 @@ setup(name='recalbox-configgen',
                 'configgen.generators.xemu',
                 'configgen.generators.xemu.xk',
                 'configgen.generators.vpinball',
+                'configgen.generators.steamlink',
                 'configgen.settings',
                 'configgen.utils'],
       scripts=['emulatorlauncher.py']

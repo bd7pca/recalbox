@@ -1,0 +1,5 @@
+config BR2_PACKAGE_STEAMLINK
+	bool "steamlink"
+	help
+	  The Steam Link app brings desktop gaming to your computer.
+	  https://store.steampowered.com/remoteplay
