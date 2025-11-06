@@ -134,7 +134,14 @@ String GameRunner::CreateCommandLine(const FileData& game, const EmulatorData& e
 
   // Forced resolution
   Resolutions::SimpleResolution targetResolution { 0, 0 };
-  if (ResolutionAdapter().AdjustResolution(0, RecalboxConf::Instance().GetSystemVideoMode(game.System()), targetResolution))
+  String userVideoMode = RecalboxConf::Instance().GetSystemVideoMode(game.System());
+  // Force default 640x480 on Supermodel Raspberry Pi 5
+  if (userVideoMode == "default" && emulator.Emulator() == "supermodel" && Board::Instance().IsPi())
+  {
+    { LOG(LogDebug) << "[Run] Setting default resolution for supermodel on pi5 640x480" ; }
+    userVideoMode = "640x480";
+  }
+  if (ResolutionAdapter().AdjustResolution(0, userVideoMode, targetResolution))
     command.Append(" -resolution ").Append(targetResolution.ToString());
 
   // Allow to load save state slot on game launching

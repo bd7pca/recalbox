@@ -8,7 +8,8 @@ from configgen.controllers.controller import ControllerPerPlayer
 from configgen.crt.CRTTypes import CRTAdapter
 from configgen.generators.Generator import Generator
 from configgen.settings.keyValueSettings import keyValueSettings
-from configgen.utils.videoMode import createCrtDesktopRes, getCrtResolution, deleteCrtDesktopRes
+from configgen.utils.architecture import Architecture
+from configgen.utils.videoMode import createCrtDesktopRes, getCrtResolution, deleteCrtDesktopRes, getCrtResolutionDetail
 
 
 class SupermodelGenerator(Generator):
@@ -76,31 +77,33 @@ class SupermodelGenerator(Generator):
         soundType = supermodelSettings.getInt("sound-engine", 1)
         return ["-new-scsp"] if soundType == 0 else ["-legacy-scsp"]
 
-    # -----VIDEO-----
+    @staticmethod
+    def FindResolution(system: Emulator) -> (int, int, bool):
+        # get current resolution.
+        rez = getCrtResolutionDetail(system)
+        if rez:
+            width, height, _ = rez
+            return width, height, False
+        else:
+            supermodelSettings = keyValueSettings(SupermodelGenerator.configFile)
+            configResolution = supermodelSettings.loadFile(True).getString("resolution", "")
+            if configResolution == "auto":
+                from configgen.utils.resolutions import ResolutionParser
+                resolution = ResolutionParser(system.VideoMode)
+                if resolution.isSet and resolution.selfProcess:
+                    return resolution.width, resolution.height, Architecture().isPi5
+                else:
+                    return 0, 0, False
+            else:
+                return int(configResolution.split(",")[0]), int(configResolution.split(",")[1]), Architecture().isPi5
 
     @staticmethod
     def GetResolution(system: Emulator) -> List[str]:
         # get current resolution.
         option: List[str] = []
-        rez = getCrtResolution(system)
-        currentResolution = "0,0"
-        supermodelSettings = keyValueSettings(SupermodelGenerator.configFile)
-        supermodelSettings.loadFile(True)
-        getConfig = supermodelSettings.getString("resolution", "")
+        x, y, _ = SupermodelGenerator.FindResolution(system)
         option.append("-fullscreen")
-        if rez:
-            # crt
-            createCrtDesktopRes(rez, system)
-            currentResolution = rez.replace("x", ",")
-            option.append("-res=" + currentResolution)
-        elif getConfig == "auto":
-            from configgen.utils.resolutions import ResolutionParser
-            resolution = ResolutionParser(system.VideoMode)
-            if resolution.isSet and resolution.selfProcess:
-                currentResolution = ("{}".format(resolution.width)) + "," + ("{}".format(resolution.height))
-            option.append("-res=" + currentResolution)
-        else:
-            option.append("-res=" + getConfig)
+        option.append("-res={},{}".format(x, y))
         return option
 
     @staticmethod
@@ -114,7 +117,7 @@ class SupermodelGenerator(Generator):
     # -wide-bg When wide-screen mode is enabled, also expand the 2D background layer to screen width
     @staticmethod
     def GetScreenRatio(system: Emulator) -> List[str]:
-        return ["-wide-screen -wide-bg"] if system.WideScreenMode else ["-no-wide-screen"]
+        return ["-wide-screen", "-wide-bg"] if system.WideScreenMode else ["-no-wide-screen"]
 
     @staticmethod
     def GetUpscale(system: Emulator) -> List[str]:
@@ -251,8 +254,11 @@ class SupermodelGenerator(Generator):
             # Controllers
             import configgen.generators.supermodel.supermodelControllers as supermodelControllers
             supermodelControllers.generateControllerConfig(self, playersControllers)
-
+        width, height, useWlr = SupermodelGenerator.FindResolution(system)
         commandArray = [recalboxFiles.recalboxBins[system.Emulator], args.rom]
+
+        if system.CRTAdapter != CRTAdapter.NONE:
+            createCrtDesktopRes(getCrtResolution(system), system)
 
         # add other cmd option for more configuration
         # -----AUDIO------
@@ -284,6 +290,11 @@ class SupermodelGenerator(Generator):
 
         if system.HasArgs: commandArray.extend(system.Args)
 
+        if useWlr:
+            longString = "wlr-randr --output '' --mode {width}x{height}@60Hz &&".format(width=width, height=height)
+            for arg in commandArray:
+                longString += " '{}'".format(arg)
+            commandArray = ["bash", "-c", longString]
         return Command(videomode=system.VideoMode, array=commandArray, env={
             "MESA_GLSL_VERSION_OVERRIDE": "450",
             "MESA_GL_VERSION_OVERRIDE": "4.5"
