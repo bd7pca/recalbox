@@ -15,27 +15,27 @@ enum class LogType
 static constexpr const int sTypeCount = (int)LogType::__Count;
 
 #define LOG(level) \
-if (::LogLevel::level <= ::Log::ReportingLevel(LogType::Generic)) ::Log(LogType::Generic, LogLevel::level).get()
+if (::LogLevel::level <= ::Log::ReportingLevel(LogType::Generic)) ::Log(LogType::Generic, LogLevel::level, __PRETTY_FUNCTION__, __LINE__).get()
 
 #define LOGT(level) \
-if (::LogLevel::level <= ::Log::ReportingLevel(LogType::Themes)) ::Log(LogType::Themes, LogLevel::level).get()
+if (::LogLevel::level <= ::Log::ReportingLevel(LogType::Themes)) ::Log(LogType::Themes, LogLevel::level, __PRETTY_FUNCTION__, __LINE__).get()
 
 //! Log level
 enum class LogLevel
 {
-  LogFatal   = 0, //!< Fatal Error messages
-	LogError   = 1, //!< Error messages
-	LogWarning = 2, //!< Warning messages
-	LogInfo    = 3, //!< Information message
-	LogDebug   = 4, //!< Debug message
-  LogTrace   = 5, //!< Trace message (Internal debug!)
+  LogFatal   , //!< Fatal Error messages
+	LogError   , //!< Error messages
+	LogWarning , //!< Warning messages
+	LogInfo    , //!< Information message
+	LogDebug   , //!< Debug message
+  LogTrace   , //!< Trace message (Internal debug!)
   _Count
 };
 
 class Log
 {
   public:
-    Log(LogType type, LogLevel level);
+    Log(LogType type, LogLevel level, const char* func, int line);
     ~Log();
     Log& get();
 
@@ -70,8 +70,11 @@ class Log
     LogType mType;
     LogLevel mMessageLevel;
     String mMessage;
+    const char* mFunction;
+    int mLine;
 
     static void RotateLogs();
+    static const String& SimplifyMethod(String& method);
 };
 
 #endif

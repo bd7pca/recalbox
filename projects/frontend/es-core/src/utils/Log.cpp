@@ -23,9 +23,11 @@ const char* Log::sStringLevel[] =
   "TRACE",
 };
 
-Log::Log(LogType type, LogLevel level)
+Log::Log(LogType type, LogLevel level, const char* func, int line)
   : mType(type)
   , mMessageLevel(level)
+  , mFunction(func)
+  , mLine(line)
 {
   // Not thread safe but quick test
   if (!sLogsRotated)
@@ -90,7 +92,12 @@ Log& Log::get()
 
 Log::~Log()
 {
-  mMessage += '\n';
+  if (sReportingLevel[(int)mType] >= LogLevel::LogDebug)
+  {
+    String func(mFunction);
+    mMessage.Append(" (", 2).Append(SimplifyMethod(func)).Append(':').Append(mLine).Append(')');
+  }
+  mMessage.Append('\n');
   int fd = open(sPath[(int)mType].ToChars(), O_CREAT | O_APPEND | O_WRONLY | O_NOATIME | O_SYNC, 0666);
   if (fd >= 0)
   {
@@ -104,4 +111,14 @@ Log::~Log()
 
   if (mMessageLevel == LogLevel::LogFatal)
     abort();
+}
+
+const String& Log::SimplifyMethod(String& method)
+{
+  if (int par = method.Find('('))
+  {
+    method.Delete(par, method.Count() - par);
+    if (int space = (int)method.rfind(' '); space > 0) method.Delete(0, space + 1);
+  }
+  return method;
 }
