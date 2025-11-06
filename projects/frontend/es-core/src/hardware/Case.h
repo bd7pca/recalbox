@@ -102,6 +102,12 @@ class Case
     [[nodiscard]] bool RotationSupported() const { return mRotationSupported; }
 
     /*!
+     * @brief Has ON/OFF shutdown button
+     * @return
+     */
+    bool HasShutdownOnOffButton();
+
+    /*!
      * @brief Get the case from short name
      * @param the short name of the case
      * @return the case or a None case if not found
@@ -120,6 +126,12 @@ class Case
      * @return the installed case
      */
     static Case CurrentCase();
+
+    /*!
+     * @brief Returns if a case is installed
+     * @return true if installed
+     */
+    static bool HasCase();
 
     /*!
      * @brief Each board can support its own cases

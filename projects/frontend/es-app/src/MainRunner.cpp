@@ -868,7 +868,7 @@ void MainRunner::PowerButtonPressed(BoardType board, int milliseconds)
     {
       { LOG(LogDebug) << "[MainRunner] Long Power Button Press: shutting down"; }
       mApplicationWindow->pushGui((new GuiWaitLongExecution<HardwareTriggeredSpecialOperations, bool>(*mApplicationWindow, *this))
-                                      ->Execute(HardwareTriggeredSpecialOperations::PowerOff, _("Bye bye!")));
+                                      ->Execute(HardwareTriggeredSpecialOperations::PowerOff, _("Powering off.")));
     }
     return;
   }
@@ -876,14 +876,21 @@ void MainRunner::PowerButtonPressed(BoardType board, int milliseconds)
   // The application is not Running, execute orders immediately
   if (milliseconds < sPowerButtonThreshold)
   {
-    { LOG(LogDebug) << "[MainRunner] Power Button Pressed while running game: suspending"; }
-    // Only if supported. Otherwise does nothing
+    // Priority on Suspend. If not available, get out of the game.
     if (Board::Instance().HasSuspendResume())
+    {
+      { LOG(LogDebug) << "[MainRunner] Power Button short pressed while running game: suspending"; }
       Board::Instance().Suspend();
+    }
+    else
+    {
+      { LOG(LogDebug) << "[MainRunner] Power Button short pressed while running game: exiting game"; }
+      ProcessTree::TerminateAll(1000);
+    }
   }
   else
   {
-    { LOG(LogDebug) << "[MainRunner] Power Button Pressed while running game: shutting down"; }
+    { LOG(LogDebug) << "[MainRunner] Power Button long pressed while running game: shutting down"; }
     Files::SaveFile(Path(sQuitNow), String());
     Files::SaveFile(Path(sStopDemo), String());
     // Gracefuly qui emulators and all the call chain
@@ -1106,8 +1113,7 @@ void MainRunner::PatreonState(PatronAuthenticationResult result, int level, cons
 
 void MainRunner::Sdl2EventReceived(const SDL_Event& event)
 {
-  if (event.type == SDL_KEYDOWN)
-    ProcessSpecialInputs(InputManager::Instance().ManageSDLEvent(mApplicationWindow, event));
+  ProcessSpecialInputs(InputManager::Instance().ManageSDLEvent(mApplicationWindow, event));
 }
 
 bool MainRunner::ProcessSpecialInputs(const InputCompactEvent& event)
@@ -1121,14 +1127,37 @@ bool MainRunner::ProcessSpecialInputs(const InputCompactEvent& event)
       board == BoardType::RG503 || board == BoardType::RG351V || board == BoardType::RG351P)
     return false;
   const InputEvent& raw = event.RawEvent();
+  static DateTime lastPress;
   if (raw.Type() == InputEvent::EventType::Key)
-    if (raw.Value() == 1) // KEYDOWN
+  {
+    if (raw.Value() == 1)
+    {
+      // KEYDOWN
       switch(raw.Id())
       {
-        case SDLK_POWER: PowerButtonPressed(board, sPowerButtonThreshold); return true;
-        case SDLK_SLEEP: ResetButtonPressed(board); return true;
-        default: break;
+      case SDLK_POWER:
+      {
+        lastPress = DateTime();
+        if (Case::CurrentCase().HasShutdownOnOffButton())
+        {
+          PowerButtonPressed(board, sPowerButtonThreshold);
+          return true;
+        }
+        return false;
       }
+      case SDLK_SLEEP: ResetButtonPressed(board); return true;
+      default: break;
+      }
+    }
+    else
+    {
+      if (raw.Id() == SDLK_POWER)
+      {
+        PowerButtonPressed(board, (DateTime() - lastPress).TotalMilliseconds() );
+        return true;
+      }
+    }
+  }
   return false;
 }
 

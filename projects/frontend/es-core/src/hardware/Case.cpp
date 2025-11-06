@@ -54,6 +54,38 @@ bool Case::Install() const
   return true;
 }
 
+bool Case::HasShutdownOnOffButton()
+{
+  switch (mModel)
+  {
+    case CaseModel::NespiCasePlus:
+    case CaseModel::SuperPiCase:
+    case CaseModel::MegaPiCase:
+    case CaseModel::SixtyFourPiCase:
+    case CaseModel::PiStation:
+    case CaseModel::DreamCase:
+    case CaseModel::Nespi4CaseManual:
+    case CaseModel::SuperPi4Case:
+    case CaseModel::GPiV1:
+    case CaseModel::GPiV2:
+    case CaseModel::GPiV3:
+    case CaseModel::GPi2:
+    case CaseModel::GPi2W:
+    case CaseModel::PiBoyDMG:
+    case CaseModel::PiBoyXRS:
+    case CaseModel::Nespi4Case:
+      return true;
+    case CaseModel::ArgonOne:
+    case CaseModel::ArgonOneV3:
+    case CaseModel::RaspberryPiTouchDisplay:
+    case CaseModel::Nuxii:
+    case CaseModel::RecalboxRGBDualOrRGBHat:
+    case CaseModel::None:
+    default:
+      return false;
+  }
+}
+
 //! Get case from string
 Case Case::FromShortName(const String& value)
 {
@@ -140,6 +172,11 @@ Case Case::CurrentCase()
 {
   static Case sCase = Case::FromShortName(BootConf::Instance().GetCase());
   return sCase;
+}
+
+bool Case::HasCase()
+{
+  return Case::CurrentCase().Model() != CaseModel::None;
 }
 
 std::vector<Case> Case::SupportedManualCases()

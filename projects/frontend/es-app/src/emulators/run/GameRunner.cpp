@@ -197,6 +197,7 @@ bool GameRunner::RunGame(FileData& game, const EmulatorData& emulator, const Gam
   {
     Sdl2Runner sdl2Runner;
     sdl2Runner.Register(SDL_KEYDOWN, &mSdl2Callback);
+    sdl2Runner.Register(SDL_KEYUP, &mSdl2Callback);
 
     PadToKeyboardManager padToKeyboard(controllers, path, sdl2Runner);
     padToKeyboard.StartMapping();
