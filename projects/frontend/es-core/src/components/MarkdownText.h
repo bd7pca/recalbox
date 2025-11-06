@@ -112,6 +112,12 @@ class MarkdownText : public ThemableComponent
     MarkdownText& SetInterline(float ratio) { mInterlineRatio = ratio; return *this; }
     //! Set auito scrolling
     MarkdownText& SetAutoscroll(bool autoscroll) { mAutoScroll = autoscroll; return *this; }
+    //! Set color
+    MarkdownText& SetColor(Colors::ColorRGBA color) { mColor = color; return *this; }
+    //! Set background color
+    MarkdownText& SetBackgroundColor(Colors::ColorRGBA color) { mBackgroundColor = color; return *this; }
+    //! Set padding
+    MarkdownText& SetPadding(float padding) { mPadding = padding; return *this; }
 
     // Chunk properties
     enum class DrawingProperties : unsigned char
