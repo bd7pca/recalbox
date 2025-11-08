@@ -213,10 +213,10 @@ appimage-amd64:
     - export RECALBOX_VERSION="${CI_COMMIT_TAG:-$(date '+%Y/%m/%d') ${CI_COMMIT_REF_SLUG} (${CI_PIPELINE_ID})}"
     - cp "${YOUTUBE_API_KEYS}" "./api_keys.json"
     # Release Note generation
-    - echo -e "Recalbox ${RECALBOX_VERSION}\n" > /tmp/RELEASE-NOTES.md
+    - echo -e "Recalbox ${RECALBOX_VERSION}\n" > /tmp/RELEASE-NOTES-${ARCH}.md
     - cp RELEASE-NOTES.md RELEASE-NOTES-FULL.md
-    - awk '/^## Version/ { flag=!flag; count+=1; next } flag && count < 2 {print}' RELEASE-NOTES.md >> /tmp/RELEASE-NOTES.md
-    - mv /tmp/RELEASE-NOTES.md RELEASE-NOTES.md
+    - awk '/^## Version/ { flag=!flag; count+=1; next } flag && count < 2 {print}' RELEASE-NOTES.md >> /tmp/RELEASE-NOTES-${ARCH}.md
+    - mv /tmp/RELEASE-NOTES-${ARCH}.md RELEASE-NOTES.md
     - cat RELEASE-NOTES.md
     # Updates type
     - |
