@@ -44,6 +44,29 @@ HttpClient::~HttpClient()
   (void)mCookieFile.Delete();
 }
 
+
+bool HttpClient::GetFileSize(const String& url, int& size)
+{
+  if (mHandle != nullptr)
+  {
+    curl_easy_setopt(mHandle, CURLOPT_HEADER, 1);
+    curl_easy_setopt(mHandle, CURLOPT_NOBODY, 1);
+    curl_easy_setopt(mHandle, CURLOPT_URL, url.c_str());
+    CURLcode res = curl_easy_perform(mHandle);
+    curl_easy_getinfo(mHandle, CURLINFO_RESPONSE_CODE, &mLastReturnCode);
+    bool ok = (res == CURLcode::CURLE_OK);
+    if (!ok) { LOG(LogError) << "[HttpClient] Curl error code: " << res; }
+    if (ok)
+    {
+      curl_off_t cl;
+      curl_easy_getinfo(mHandle, CURLINFO_CONTENT_LENGTH_DOWNLOAD_T, &cl);
+      size = (int)cl;
+    }
+    else size = -1;
+  }
+  return false;
+}
+
 bool HttpClient::Execute(const String& url, String& output)
 {
   if (mHandle != nullptr)

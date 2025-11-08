@@ -38,6 +38,8 @@ class HttpClient
      */
     virtual ~HttpClient();
 
+    bool GetFileSize(const String& url, int& size);
+
     /*!
      * @brief Execute an HTTP Request ang get the result into a string
      * @param url Target URL
