@@ -15,6 +15,7 @@ as release notes for end user on a Recalbox upgrade.
 - Add DreamCase support
 
 ### News
+- Add Theme Manager ! Install, uninstall & update themes from our online theme repository
 - New menus design, better, faster, stronger !
 - Add extension check when launching games to prevent running emulators on incompatible file extensions
 - Add option to enable/disable adding/removing favorites with Y button in various places (enabled by default) 

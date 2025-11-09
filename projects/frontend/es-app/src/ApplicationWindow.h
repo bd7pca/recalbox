@@ -32,12 +32,12 @@ class ApplicationWindow: public WindowManager
     /*!
      * Inherited class may know if a Gui poped up
      */
-    virtual void FirstGuiOpened() { mViewController.FirstGuiOpened(); }
+    void FirstGuiOpened() override { mViewController.FirstGuiOpened(); }
 
     /*!
      * Inherited class may know if the last Gui closed
      */
-    virtual void LastGuiClosed() { mViewController.LastGuiClosed(); }
+    void LastGuiClosed() override { mViewController.LastGuiClosed(); }
 
   public:
     /*!
