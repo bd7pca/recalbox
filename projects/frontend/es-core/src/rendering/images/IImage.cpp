@@ -34,7 +34,7 @@ bool IImage::LoadResource(ByteArray& to)
   {
     HttpClient http;
     String result;
-    if (http.Execute(path.ToString(), result))
+    if (http.Execute(path.ToString(), result, true, 3))
     {
       to.AddItems((unsigned char*)result.data(), result.Count());
       return true;

@@ -104,13 +104,15 @@ class MarkdownText : public ThemableComponent
      * Setters
      */
 
+    //! Set Font
+    void SetFont(NewFont* font) { GetAllFontsFrom(font->GetPath(), font->GetPath(), 0); RebuildRequired(); }
     //! Set text
     MarkdownText& SetText(const char* text) { SetText(String(text)); return *this; }
     //! Set text
     MarkdownText& SetText(const String& text);
     //! Set interline ratio (in font height)
     MarkdownText& SetInterline(float ratio) { mInterlineRatio = ratio; return *this; }
-    //! Set auito scrolling
+    //! Set auto scrolling
     MarkdownText& SetAutoscroll(bool autoscroll) { mAutoScroll = autoscroll; return *this; }
     //! Set color
     MarkdownText& SetColor(Colors::ColorRGBA color) { mColor = color; return *this; }
