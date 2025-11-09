@@ -17,6 +17,7 @@
 TextureHolder::TextureHolder(const Path& path, int targetWidth, int targetHeight, TextureHolder::Properties properties)
   : mImage(*CreateImage(path))
   , mLastUse(0)
+  , mErrorCount(0)
   , mReferenceCount(0)
   , mGLTextureID(0)
   , mWidth(0)
@@ -126,7 +127,7 @@ RenderingError TextureHolder::Load()
     RenderingError error = LoadContent();
     if (error != RenderingError::NoError)
     {
-      mStatus = Status::Unloaded;
+      mStatus = Status::Error;
       return error;
     }
   }
