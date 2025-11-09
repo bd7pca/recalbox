@@ -42,6 +42,7 @@ class TextureHolder : private INoCopy, public IUnloadable
       Queued,   //!< Texture has been queued for loading
       Loading,  //!< Texture is currently loading
       Loaded,   //!< Texture is loaded
+      Error,    //!< Texture cannot be loaded
     };
 
     static unsigned long long Tick()
@@ -411,6 +412,9 @@ class TextureHolder : private INoCopy, public IUnloadable
 
     //! Last use timestamp
     unsigned long long mLastUse;
+
+    //! Load error count
+    int mErrorCount;
 
     //! Reference counter
     int mReferenceCount;
