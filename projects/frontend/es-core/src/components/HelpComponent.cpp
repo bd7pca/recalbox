@@ -228,8 +228,8 @@ void HelpComponent::SwitchToTheme(const ThemeData& theme, bool refreshOnly, IThe
 {
   (void)theme; // Always use main theme
   (void)refreshOnly; // Always rebuild, this is fast
-  PurgeCache();
   ViewChanged(ViewController::Instance().CurrentView(), mWindow.HasGui());
+  PurgeCache();
   Refresh(mHelp, true);
   (void)interface;
 }
@@ -241,19 +241,19 @@ void HelpComponent::OnApplyThemeElement(const ThemeElement& element, ThemeProper
   // Reset size to its calculated size cause the caller already read & set the size property
   setSize((float)mTotalWidth, (float)mHeight);
 
-  for(int i=Help::TypeCount(); --i>=0; )
-    mImagesPath[i] = Path(IconPathMap().get_or_return_default(Help::TypeFromIndex(i)));
-
   if(element.HasProperty(ThemePropertyName::Pos)) mPositionFromTheme = Vector3f(element.AsVector(ThemePropertyName::Pos));
   else                                            mPositionFromTheme = Vector3f(0.012f, 0.9515f, 0.f);
   if(element.HasProperty(ThemePropertyName::Size)) mSizeFromTheme = Vector2f(element.AsVector(ThemePropertyName::Size));
   else                                             mSizeFromTheme = Vector2f(1.f - mPositionFromTheme.x(), 1);
 
-  if(element.HasProperty(ThemePropertyName::TextColor)) mTextColor = (unsigned int)element.AsInt(ThemePropertyName::TextColor);
-  if(element.HasProperty(ThemePropertyName::IconColor)) mIconColor = (unsigned int)element.AsInt(ThemePropertyName::IconColor);
+
+  mTextColor = (element.HasProperty(ThemePropertyName::TextColor)) ? (unsigned int)element.AsInt(ThemePropertyName::TextColor) : 0x777777FF;
+  mIconColor = (element.HasProperty(ThemePropertyName::IconColor)) ? (unsigned int)element.AsInt(ThemePropertyName::IconColor) : 0x777777FF;
   if(element.HasProperty(ThemePropertyName::FontSize) || element.HasProperty(ThemePropertyName::FontPath))
     mFont = &FontManager::Instance().FromTheme(element, ThemePropertyCategory::All, mFont);
 
+  for(int i=Help::TypeCount(); --i>=0; )
+    mImagesPath[i] = Path(IconPathMap().get_or_return_default(Help::TypeFromIndex(i)));
   if(element.HasProperty(ThemePropertyName::IconUpDown))          mImagesPath[(int)HelpType::UpDown]        = Path(element.AsString(ThemePropertyName::IconUpDown));
   if(element.HasProperty(ThemePropertyName::IconLeftRight))       mImagesPath[(int)HelpType::LeftRight]     = Path(element.AsString(ThemePropertyName::IconLeftRight));
   if(element.HasProperty(ThemePropertyName::IconUpDownLeftRight)) mImagesPath[(int)HelpType::AllDirections] = Path(element.AsString(ThemePropertyName::IconUpDownLeftRight));

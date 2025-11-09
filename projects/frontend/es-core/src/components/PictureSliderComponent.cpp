@@ -149,6 +149,7 @@ bool PictureSliderComponent::fadeIn(ImageSpec& image)
       if (opacity >= 255) { image.mFadeOpacity = 255; image.mFading = false; }
       else image.mFadeOpacity = (unsigned char)opacity;
     }
+    else image.mFadeOpacity = 0xFF;
   }
   return ready;
 }

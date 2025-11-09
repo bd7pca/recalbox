@@ -40,6 +40,7 @@ void ItemBase::ReplaceParameters(InheritableContext from, String& to)
   static String deviceName("{DEVICE.NAME}");
   static String index("{INDEX}");
   static String iconWarning("{ICON.WARNING}");
+  static String themeName("{THEME.NAME}");
   static String optionName("{THEME.OPTION.NAME}");
   static String optionHelp("{THEME.OPTION.HELP}");
   static String unknownSystem("<No system available>");
@@ -53,6 +54,7 @@ void ItemBase::ReplaceParameters(InheritableContext from, String& to)
     .Replace(deviceName, from.HasDevice() ? from.Device()->DisplayableName() : unknownDevice)
     .Replace(optionName, from.HasOption() ? from.Option()->DisplayName() : unknownOption)
     .Replace(optionHelp, from.HasOption() ? from.Option()->Help() : unknownOption)
+    .Replace(themeName, ThemeManager::Instance().CurrentThemeName())
     .Replace(iconWarning, "\uf1ca")
     .Replace(index, String(from.Index()));
   if (to.Contains(scriptName))

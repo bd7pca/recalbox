@@ -66,6 +66,12 @@ class PatronInfo : public StaticLifeCycleControler<PatronInfo>
      */
     void WaitForAuthentication(Thread& caller) const;
 
+    /*!
+     * @brief Get patron token
+     * @return
+     */
+    [[nodiscard]] const String& Token() const { return mToken; }
+
   protected:
     /*!
      * @brief Non blocking initialization
@@ -89,8 +95,8 @@ class PatronInfo : public StaticLifeCycleControler<PatronInfo>
     HttpClient mHttp;
 
     Mutex       mLocker;                //!< Prevent members from being accessed from different threads
-    String mToken;                 //!< User toten from Patreon
-    String mName;                  //!< Patreon name
+    String mToken;                      //!< User token from Patreon
+    String mName;                       //!< Patreon name
     IPatreonNotification* mCallback;    //!< Callback interface
     PatronAuthenticationResult mResult; //!< Patron state & authentication result
     int mLevel;                         //!< Boss Level

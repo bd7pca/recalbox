@@ -97,9 +97,10 @@ class ThemeManager : public StaticLifeCycleControler<ThemeManager>
      * @param themePath Theme path
      * @param name Displayable name
      * @param switchTheme True to switch to this theme
+     * @param rawThemeVersion If not null, will be filled with the raw thgeme version (minor on first 8bits, major on next 8bits)
      * @return True iof the theme is compatible, false otherwise
      */
-    bool AnalyseAndSwitch(WindowManager& window, const Path& themePath, [[out]] String& name, bool switchTheme);
+    bool AnalyseAndSwitch(WindowManager& window, const Path& themePath, [[out]] String& name, bool switchTheme, int* rawThemeVersion = nullptr);
 
     //! Get global variable resolver
     [[nodiscard]] const IGlobalVariableResolver& GlobalResolver() const { return mGlobalResolver; }
@@ -118,6 +119,19 @@ class ThemeManager : public StaticLifeCycleControler<ThemeManager>
      * @return
      */
     static bool GetDefaultSystemLogo(const SystemData& system, Path& path);
+
+    //! Get current theme root path
+    [[nodiscard]] const Path& CurrentThemePath() const { return mRootPath; }
+    //! Get current theme name
+    [[nodiscard]] const String& CurrentThemeName() const { return mName; }
+    //! Get current theme version
+    [[nodiscard]] int CurrentThemeVersion() const { return mVersion; }
+    //! Get current theme recalbox version
+    [[nodiscard]] int CurrentThemeRecalboxVersion() const { return mRecalboxVersion; }
+    //! Get current theme compatibility
+    [[nodiscard]] ThemeData::Compatibility CurrentThemeCaompatibility() const { return mCompatibility; }
+    //! Get current theme resolutions
+    [[nodiscard]] ThemeData::Resolutions CurrentThemeResolutions() const { return mResolutions; }
 
   private:
     //! Global file cache
@@ -140,6 +154,16 @@ class ThemeManager : public StaticLifeCycleControler<ThemeManager>
 
     //! Current theme root path
     Path mRootPath;
+    //! Last theme name
+    String mName;
+    //! Theme version
+    int mVersion;
+    //! Recalbox version
+    int mRecalboxVersion;
+    //! Compatibility
+    ThemeData::Compatibility mCompatibility;
+    //! Resolutions
+    ThemeData::Resolutions mResolutions;
 
     //! Wait bar
     GuiSyncWaiter* mWaiter;

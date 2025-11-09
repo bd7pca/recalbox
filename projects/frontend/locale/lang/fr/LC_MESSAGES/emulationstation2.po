@@ -609,37 +609,37 @@ msgid "enter core"
 msgstr "ENTREZ LE CORE"
 
 msgid "Ratio"
-msgstr "RATIO"
+msgstr "Ratio"
 
 msgid "enter ratio"
-msgstr "ENTREZ LE RATIO"
+msgstr "Entrez le rario"
 
 msgid "Name"
-msgstr "NOM"
+msgstr "Nom"
 
 msgid "enter game name"
-msgstr "ENTREZ LE NOM DU JEU"
+msgstr "Entrez le nom du jeu"
 
 msgid "Description"
-msgstr "DESCRIPTION"
+msgstr "Description"
 
 msgid "enter description"
-msgstr "ENTREZ LA DESCRIPTION"
+msgstr "Entrez la déscription"
 
 msgid "Image"
-msgstr "IMAGE"
+msgstr "Image"
 
 msgid "enter path to image"
 msgstr "ENTREZ LE CHEMIN DE L'IMAGE"
 
 msgid "Thumbnail"
-msgstr "MINIATURE"
+msgstr "Miniature"
 
 msgid "enter path to thumbnail"
 msgstr "ENTREZ LE CHEMIN DE LA MINIATURE"
 
 msgid "enter rating"
-msgstr "VOTEZ"
+msgstr "Votez"
 
 msgid "Release date"
 msgstr "DATE DE SORTIE"
@@ -660,13 +660,13 @@ msgid "enter number of players"
 msgstr "ENTREZ LE NOMBRE DE JOUEURS"
 
 msgid "Favorite"
-msgstr "FAVORIS"
+msgstr "Favoris"
 
 msgid "enter favorite"
 msgstr "ENTREZ LE FAVORIS"
 
 msgid "Region"
-msgstr "REGION"
+msgstr "Region"
 
 msgid "enter region"
 msgstr "ENTREZ LA REGION"
@@ -678,7 +678,7 @@ msgid "enter romtype"
 msgstr "ENTREZ LE TYPE DE ROM"
 
 msgid "Hidden"
-msgstr "CACHER"
+msgstr "Cacher"
 
 msgid "set hidden"
 msgstr "LE CACHER"
@@ -690,7 +690,7 @@ msgid "enter number of times played"
 msgstr "ENTREZ LE NOMBRE DE PARTIES"
 
 msgid "Last played"
-msgstr "DERNIER JEU"
+msgstr "Dernière partie"
 
 msgid "enter last played date"
 msgstr "ENTREZ LA DATE DE LA DERNIÈRE PARTIE"
@@ -712,7 +712,7 @@ msgid "LAUNCH"
 msgstr "LANCER"
 
 msgid "Times played"
-msgstr "NB DE PARTIES"
+msgstr "Temps de jeu"
 
 msgid "MENU"
 msgstr "MENU"
@@ -777,7 +777,7 @@ msgstr[0] "IL Y A %i JOUR"
 msgstr[1] "IL Y A %i JOURS"
 
 msgid "unknown"
-msgstr "INCONNU"
+msgstr "inconnu"
 
 msgid "SELECT ALL"
 msgstr "TOUT SÉLECTIONNER"

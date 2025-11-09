@@ -11,7 +11,7 @@
 // Forward declaration
 class GuiInfoPopupBase;
 
-class WindowManager
+class WindowManager : public IThemeSwitchable
 {
   public:
     /*!
@@ -264,4 +264,22 @@ class WindowManager
      * @brief Set all popup target position
      */
     void InfoPopupRetarget();
+
+    /*
+     * IThemeSwitchable implementation
+     */
+
+    /*!
+     * @brief Implementation istruct the Theme switcher to use a specific system theme
+     * Returning nullptr means the global theme will be used
+     * @return SystemData or nullptr
+     */
+    [[nodiscard]] SystemData* SystemTheme() const override { return nullptr; }
+
+    /*!
+     * @brief Called when theme switch.
+     * @param theme New Theme
+     * @param refreshOnly True if we need to refresh components only
+     */
+    void SwitchToTheme(const ThemeData& theme, bool refreshOnly, IThemeSwitchTick* interface) override;
 };
