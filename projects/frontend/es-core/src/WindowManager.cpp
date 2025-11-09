@@ -547,3 +547,12 @@ void WindowManager::NotifyViewChanges()
     if (interface != nullptr)
       interface->ViewChanged(ViewController::Instance().CurrentView(), HasGui());
 }
+
+void WindowManager::SwitchToTheme(const ThemeData& theme, bool refreshOnly, IThemeSwitchTick* interface)
+{
+  (void)theme;
+  (void)refreshOnly;
+  (void)interface;
+  const MenuThemeData& menuTheme = ThemeManager::Instance().Menu();
+  mBackgroundOverlay.setImage(menuTheme.Background().fadePath, false);
+}

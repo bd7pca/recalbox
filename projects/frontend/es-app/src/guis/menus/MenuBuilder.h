@@ -129,9 +129,7 @@ class MenuBuilder : public Menu
      * Component
      */
 
-    void onShow() final
-    {
-    }
+    void onShow() final { RequestRebuildMenu(-1); }
 
     /*
      * Reboot/Relaunch management

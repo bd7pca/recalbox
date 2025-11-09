@@ -339,6 +339,7 @@ bool MenuBuilder::AddCustomSubMenu(const InheritableContext& itemContext, const 
     case MenuContainerType::UI:
     case MenuContainerType::Screensaver:
     case MenuContainerType::Theme:
+    case MenuContainerType::ThemeOptions:
     case MenuContainerType::PopupSettings:
     case MenuContainerType::GameFilters:
     case MenuContainerType::Lists:
@@ -637,6 +638,7 @@ void MenuBuilder::AddItem(const InheritableContext& context, const ItemDefinitio
     case MenuItemType::PopupHelpDuration: { AddSlider(context, item, 0.f, 10.f, 1.f, 10.f, (float)mConf.GetPopupHelp(), "s", defaultGrayed); break; }
     case MenuItemType::PopupMusic: { AddSlider(context, item, 0.f, 10.f, 1.f, 5.f, (float)mConf.GetPopupMusic(), "s", defaultGrayed); break; }
     case MenuItemType::PopupNetplay: { AddSlider(context, item, 0.f, 10.f, 1.f, 8.f, (float)mConf.GetPopupNetplay(), "s", defaultGrayed); break; }
+    case MenuItemType::ThemeManager: { AddAction(context, item, true, defaultGrayed); break; }
     case MenuItemType::ThemeSet: { AddList<ThemeSpec>(context, item, MenuDataProvider::GetThemeEntries(mWindow), mDataProvider.GetCurrentTheme(), MenuDataProvider::GetDefaultTheme(), defaultGrayed); break; }
     case MenuItemType::ThemeCarousel: { AddSwitch(context, item, mConf.GetThemeCarousel(), defaultGrayed); break; }
     case MenuItemType::ThemeTransition: { AddList<RecalboxConf::Transition>(context, item, mDataProvider.GetThemeTransitionEntries(), mConf.GetThemeTransition(), RecalboxConf::Transition::Slide, defaultGrayed); break; }

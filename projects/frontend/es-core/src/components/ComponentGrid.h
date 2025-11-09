@@ -43,7 +43,7 @@ class ComponentGrid : public Component
 
     void SetGridDimensions(const Vector2i& gridDimensions);
 
-    int EntryCount() const
+    [[nodiscard]] int EntryCount() const
     { return (int) mCells.size(); }
 
     void ClearEntries() { mCells.clear(); mCursor.Set(0, 0); }
@@ -89,20 +89,18 @@ class ComponentGrid : public Component
 
     void setCursorTo(const std::shared_ptr<Component>& comp);
 
-    inline void setCursor(const Vector2i cursor) { mCursor = cursor; }
+    void setCursor(const Vector2i cursor) { mCursor = cursor; }
 
-    inline Vector2i getCursor() { return mCursor; }
+    Vector2i getCursor() { return mCursor; }
 
-    inline void setUnhandledInputCallback(const std::function<bool(const InputCompactEvent&)>& func)
+    void setUnhandledInputCallback(const std::function<bool(const InputCompactEvent&)>& func)
     { mUnhandledInputCallback = func; }
 
-    inline std::shared_ptr<Component> getSelectedComponent()
+    std::shared_ptr<Component> getSelectedComponent()
     {
       GridEntry* e = getCellAt(mCursor);
-      if (e != nullptr)
-        return e->component;
-      else
-        return nullptr;
+      if (e != nullptr) return e->component;
+      return nullptr;
     }
 
     void onFocusLost() override;
@@ -124,6 +122,10 @@ class ComponentGrid : public Component
       mHighlightColumnFrom = from;
       mHighlightColumnTo = to;
     }
+
+    int Columns() const { return mGridSize.x(); }
+
+    int Rows() const { return mGridSize.y(); }
 
   private:
     class GridEntry
@@ -260,7 +262,7 @@ class ComponentGrid : public Component
 
     std::function<bool(const InputCompactEvent&)> mUnhandledInputCallback;
 
-    inline GridEntry* getCellAt(const Vector2i& pos) { return getCellAt(pos.x(), pos.y()); }
+    GridEntry* getCellAt(const Vector2i& pos) { return getCellAt(pos.x(), pos.y()); }
 
     // Update position & size
     void updateCellComponent(const GridEntry& cell);

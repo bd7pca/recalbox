@@ -44,6 +44,7 @@
 #include "guis/menus/modaltasks/MenuModalRefreshGamelist.h"
 #include "guis/menus/modaltasks/MenuModalUpdateCheck.h"
 #include "guis/menus/modaltasks/MenuModalRescanRoms.h"
+#include "guis/GuiThemeManager.h"
 #include <systems/SystemManager.h>
 #include <guis/menus/base/ItemAction.h>
 #include <guis/menus/base/ItemSwitch.h>
@@ -615,6 +616,10 @@ void MenuProvider::MenuActionTriggered(ItemAction& item, int id)
       assert(item.Context().HasScript() && "No script context");
       MenuModalUserScript::CreateUserScriptRunner(mWindow, item.Context().Script()->mIndex);
       break;
+    case MenuItemType::ThemeManager:
+    {
+      mWindow.pushGui(new GuiThemeManager(mWindow, mResolver));
+      break;
     }
     default:
       mWindow.displayMessage("[MenuProcessor] Unprocessed id " + MenuConverters::ItemToString((MenuItemType)id) + " in MenuActionTriggered !");
@@ -1166,7 +1171,7 @@ void MenuProvider::MenuSingleChanged(ItemSelectorBase<ThemeSpec>& item, int id, 
     case MenuItemType::ThemeSet:
     {
       mLastSelectedTheme = value;
-      mConf.SetThemeFolder(value.Name).Save();
+      //mConf.SetThemeFolder(value.Name).Save();
       mSender.SendDelayed(&item, 2);
       break;
     }

@@ -63,6 +63,7 @@ void ThemeManager::LoadMainTheme()
   }
 
   mMain.Reset();
+  mMain.FetchCompatibility(root, mCompatibility, mResolutions, mName, mVersion, mRecalboxVersion);
   mMain.LoadMain(root);
   mMenu.Load(mMain);
 }
@@ -189,7 +190,7 @@ HashMap<String, Path> ThemeManager::AvailableThemes()
   return sets;
 }
 
-bool ThemeManager::AnalyseAndSwitch(WindowManager& window, const Path& themePath, [[out]] String& name, bool switchTheme)
+bool ThemeManager::AnalyseAndSwitch(WindowManager& window, const Path& themePath, [[out]] String& name, bool switchTheme, int* rawThemeVersion)
 {
   // Current state
   bool tate = mGlobalResolver.IsTate();
@@ -233,12 +234,14 @@ bool ThemeManager::AnalyseAndSwitch(WindowManager& window, const Path& themePath
       }
       else
       {
+        RecalboxConf::Instance().SetThemeFolder(themePath.Filename()).Save();
         DoThemeChange(&window);
       }
     }
     if (themeVersion != 0) displayableName.Append(" (").Append(themeVersion >> 8).Append('.').Append(themeVersion & 0xFF).Append(')');
 
     name = displayableName;
+    if (rawThemeVersion != nullptr) *rawThemeVersion = themeVersion;
     return compatible;
   }
 
@@ -519,3 +522,4 @@ bool ThemeManager::ExtractParameters(String& variable, String::List& parameters)
     variable.Delete(pos, variable.Count() - pos);
   return true;
 }
+

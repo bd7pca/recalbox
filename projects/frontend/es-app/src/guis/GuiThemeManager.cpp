@@ -1,0 +1,745 @@
+//
+// Created by bkg2k on 30/09/25.
+//
+
+#include "GuiThemeManager.h"
+#include "network/Networks.h"
+#include "utils/network/HttpClient.h"
+#include "patreon/PatronInfo.h"
+#include "rapidjson/document.h"
+#include "EmulationStation.h"
+#include "utils/Files.h"
+#include "guis/GuiMsgBox.h"
+#include "utils/Sizes.h"
+#include "recalbox/RecalboxSystem.h"
+#include "utils/Zip.h"
+#include "guis/menus/MenuProvider.h"
+#include <utils/markdown/MarkdownTools.h>
+
+/*
+ 2%                             All 8 spaces takes 12.5%                                  2%
+ /+----------+----------+----------+----------+----------+----------+----------+----------+\  Title size %
+ ||          |          |          |          |          |          |          |          ||
+ ||          |          |          |          |          |          |          |          ||
+ ++----------+----------+----------+----------+----------+----------+----------+----------++ 15% or 11% in tate
+ ||          |          |          |          |          |          |          |          ||
+ ++----------+----------+----------+----------+----------+----------+----------+----------++ 2%
+ ++----------+----------+----------+----------+----------+----------+----------+----------++ 15% or 11% in tate
+ ||          |          |          |          |          |          |          |          ||
+ ++----------+----------+----------+----------+----------+----------+----------+----------++ 2%
+ ++----------+----------+----------+----------+----------+----------+----------+----------++ 15% or 11% in tate
+ ||          |          |          |          |          |          |          |          ||
+ ++----------+----------+----------+----------+----------+----------+----------+----------++ 2%
+ ++----------+----------+----------+----------+----------+----------+----------+----------++ 15% or 11% in tate
+ ||          |          |          |          |          |          |          |          ||
+ ++----------+----------+----------+----------+----------+----------+----------+----------++ 0.001% or 15% in tate
+ ||          |          |          |          |          |          |          |          ||
+ ++----------+----------+----------+----------+----------+----------+----------+----------++ Text size
+ ||          |          |          |          |          |          |          |          ||
+ ++----------+----------+----------+----------+----------+----------+----------+----------++ Remaining size
+ ||          |          |          |          |          |          |          |          ||
+ ||          |          |          |          |          |          |          |          ||
+ ||          |          |          |          |          |          |          |          ||
+ ||          |          |          |          |          |          |          |          ||
+ ||          |          |          |          |          |          |          |          ||
+ ||          |          |          |          |          |          |          |          ||
+ ||          |          |          |          |          |          |          |          ||
+ ||          |          |          |          |          |          |          |          ||
+ ++----------+----------+----------+----------+----------+----------+----------+----------++ 2%
+ \+----------+----------+----------+----------+----------+----------+----------+----------+/
+
+ */
+
+GuiThemeManager::GuiThemeManager(WindowManager& window, IGlobalVariableResolver& resolver)
+  : Gui(window)
+  , mBackground(window, Path(":/frame.png"))
+  , mGrid(window, Vector2i(10, 12))
+  , mGlobalResolver(resolver)
+  , mGuiInstaller(nullptr)
+  , mInitialized(false)
+{
+  addChild(&mBackground);
+  addChild(&mGrid);
+
+  const MenuThemeData& menuTheme = ThemeManager::Instance().Menu();
+
+  const float height = Renderer::Instance().DisplayHeightAsFloat() * 0.9f;
+  const float width = Math::min(height * 1.33333f, Renderer::Instance().DisplayWidthAsFloat() * 0.9f);
+
+  // Window
+  setSize(width, height);
+  setPosition((Renderer::Instance().DisplayWidthAsFloat() - width) / 2,
+              (Renderer::Instance().DisplayHeightAsFloat() - height) / 2);
+
+  // Background
+  mBackground.setImagePath(menuTheme.Background().path);
+  mBackground.setCenterColor(menuTheme.Background().color);
+  mBackground.setEdgeColor(menuTheme.Background().color);
+  mBackground.fitTo({ width, height }, Vector3f::Zero(), Vector2f(-32, -32));
+  bool tate = mGlobalResolver.IsTate();
+
+  // Title
+  mTitle = std::make_shared<TextScrollComponent>(mWindow, _("THEME MANAGER"), Renderer::Instance().Is480pOrLower() ? menuTheme.Text().font : menuTheme.Title().font, menuTheme.Title().color, ::Alignment::Center);
+
+  // Theme name/number
+  mThemeName = std::make_shared<TextScrollComponent>(mWindow, _("LOADING THEME LIST..."), menuTheme.Text().font, menuTheme.Text().color, ::Alignment::Center);
+  mThemeName->SetBold(true);
+
+  // Icons
+  int margin = tate ? (int)(Renderer::Instance().DisplayWidthAsFloat() * 0.01f) : (int)(Renderer::Instance().DisplayHeightAsFloat() * 0.02f);
+  mHDMI = std::make_shared<PictureComponent>(window, Path(":/themes/hdmi.svg"), ImgProps::KeepRatio, margin, margin); mHDMI->setColor(menuTheme.Title().color);
+  mCRT = std::make_shared<PictureComponent>(window, Path(":/themes/crt.svg"), ImgProps::KeepRatio, margin, margin); mCRT->setColor(menuTheme.Title().color);
+  mJAMMA = std::make_shared<PictureComponent>(window, Path(":/themes/jamma.svg"), ImgProps::KeepRatio, margin, margin); mJAMMA->setColor(menuTheme.Title().color);
+  mTATE = std::make_shared<PictureComponent>(window, Path(":/themes/tate.svg"), ImgProps::KeepRatio, margin, margin); mTATE->setColor(menuTheme.Title().color);
+  mQVGA = std::make_shared<PictureComponent>(window, Path(":/themes/qvga.svg"), ImgProps::KeepRatio, margin, margin); mQVGA->setColor(menuTheme.Title().color);
+  mVGA = std::make_shared<PictureComponent>(window, Path(":/themes/vga.svg"), ImgProps::KeepRatio, margin, margin); mVGA->setColor(menuTheme.Title().color);
+  mHD = std::make_shared<PictureComponent>(window, Path(":/themes/hd.svg"), ImgProps::KeepRatio, margin, margin); mHD->setColor(menuTheme.Title().color);
+  mFHD = std::make_shared<PictureComponent>(window, Path(":/themes/fhd.svg"), ImgProps::KeepRatio, margin, margin); mFHD->setColor(menuTheme.Title().color);
+
+  // Picture slider
+  mPictures = std::make_shared<PictureSliderComponent>(window, ImgProps::KeepRatio, this);
+  mPictures->SetBackgroundColor(0xFFFFFF20);
+
+  // Description
+  mDescription = std::make_shared<MarkdownText>(window, String::Empty, menuTheme.Text().color, ::Alignment::TopLeft);
+  mDescription->SetBackgroundColor(0x00000020)
+              .SetPadding(Renderer::Instance().DisplayHeightAsFloat() * 0.02f);
+
+  // Grid
+  for(int i = mGrid.Columns() - 1; --i > 0; ) mGrid.setColWidthPerc(i, (1.f - 0.02f * 2) / ((float)mGrid.Columns() - 2));
+  mGrid.setColWidthPerc(0, 0.02f);
+  mGrid.setColWidthPerc(mGrid.Columns() - 1, 0.02f);
+  mGrid.setRowHeightPerc(0, ((float)mTitle->getFont()->Height() * 1.5f) / Renderer::Instance().DisplayHeightAsFloat());
+  mGrid.setRowHeightPerc(1, tate ? 0.12f : 0.15f);
+  mGrid.setRowHeightPerc(2, 0.02f);
+  mGrid.setRowHeightPerc(3, tate ? 0.12f : 0.15f);
+  mGrid.setRowHeightPerc(4, 0.02f);
+  mGrid.setRowHeightPerc(5, tate ? 0.12f : 0.15f);
+  mGrid.setRowHeightPerc(6, 0.02f);
+  mGrid.setRowHeightPerc(7, tate ? 0.12f : 0.15f);
+  mGrid.setRowHeightPerc(8, tate ? 0.15f : 0.001f);
+  mGrid.setRowHeightPerc(9, ((float)menuTheme.Text().font->Height() * 1.5f) / Renderer::Instance().DisplayHeightAsFloat());
+  mGrid.setRowHeightPerc(10, 0);
+  mGrid.setRowHeightPerc(11, 0.02f);
+  //mGrid.SetColumnHighlight(true, 0, mGrid.Columns() - 1);
+  //mGrid.SetRowHighlight(true, 0, mGrid.Rows() - 1);
+
+  mGrid.setEntry(mTitle, { 1, 0 }, false, true, { 8, 1 });
+  mGrid.setEntry(mPictures, { 2, 1 }, true, true, { 6, 7 });
+  if (tate)
+  {
+    mGrid.setEntry(mHDMI, { 1, 8 }, false, true);
+    mGrid.setEntry(mCRT, { 2, 8 }, false, true);
+    mGrid.setEntry(mJAMMA, { 3, 8 }, false, true);
+    mGrid.setEntry(mTATE, { 4, 8 }, false, true);
+    mGrid.setEntry(mQVGA, { 5, 8 }, false, true);
+    mGrid.setEntry(mVGA, { 6, 8 }, false, true);
+    mGrid.setEntry(mHD, { 7, 8 }, false, true);
+    mGrid.setEntry(mFHD, { 8, 8 }, false, true);
+  }
+  else
+  {
+    mGrid.setEntry(mHDMI, { 1, 1 }, false, true);
+    mGrid.setEntry(mCRT, { 1, 3 }, false, true);
+    mGrid.setEntry(mJAMMA, { 1, 5 }, false, true);
+    mGrid.setEntry(mTATE, { 1, 7 }, false, true);
+    mGrid.setEntry(mQVGA, { 8, 1 }, false, true);
+    mGrid.setEntry(mVGA, { 8, 3 }, false, true);
+    mGrid.setEntry(mHD, { 8, 5 }, false, true);
+    mGrid.setEntry(mFHD, { 8, 7 }, false, true);
+  }
+  mGrid.setEntry(mThemeName, { 1, 9 }, false, true, { 8, 1 });
+  mGrid.setEntry(mDescription, { 1, 10 }, false, true, { 8, 1 });
+
+  mGrid.setSize(width, height);
+}
+
+bool GuiThemeManager::ProcessInput(const InputCompactEvent& event)
+{
+  if (event.ValidReleased()) InstallOrUpdateSelectedTheme(false);
+  else if (event.XReleased()) RemoveSelectedTheme(false);
+  else if (event.YReleased() && SelectedIsCurrentTheme()) MenuProvider::ShowMenu(MenuContainerType::ThemeOptions, InheritableContext());
+  else if (event.CancelReleased()) Close();
+
+  return mPictures->ProcessInput(event);
+}
+
+int GuiThemeManager::Execute(GuiWaitLongExecution<bool, int>& from, const bool& parameter)
+{
+  (void)from;
+  (void)parameter;
+
+  // Prepare http request
+  HttpClient http;
+  bool IsPatron = PatronInfo::Instance().IsPatron();
+  if (IsPatron)
+    http.SetBearer(PatronInfo::Instance().Token());
+
+  from.SetText(_("Loading theme list..."));
+
+  // Get final url
+  String publicHubUrl = Networks::QueryDNSRecord(sThemeHubDomain);
+  if (publicHubUrl.empty()) return -1;
+  String privateHubUrl = Networks::QueryDNSRecord(sPatronThemeHubDomain);
+  if (privateHubUrl.empty()) return -2;
+
+  // Get public themes
+  String url(publicHubUrl); url.Append("/-/raw/main/list.json");
+  if (String content; http.Execute(url, content, false, 3)) DeserializeThemeList(publicHubUrl, content);
+  else return -3;
+  // get patron themes
+  if (IsPatron)
+  {
+    url.Assign(privateHubUrl); url.Append("/-/raw/main/list.json");
+    if (String content; http.Execute(url, content, false, 3)) DeserializeThemeList(privateHubUrl, content);
+    else { LOG(LogError) << "[GuiThemeManager] Error loading Patron theme list !"; }
+  }
+
+  int count = 0;
+  int index = 0;
+  for(const ThemeListItem& item : mListItems)
+    if (item.Active())
+    {
+      from.SetSecondaryText(_("Loading theme information..."));
+      from.SetProgress((++index * 100) / (int)mListItems.size());
+
+      String baseUrl(item.BaseURL()); baseUrl.Append("/-/raw/main/").Append(item.SubFolder());
+      url.Assign(baseUrl); url.Append("/descriptor.json");
+      String content;
+      if (!http.Execute(url, content, false, 3)) { LOG(LogError) << "[GuiThemeManager] Error downloading descriptor " << url; continue; }
+      if (ThemeDescriptor descriptor = ThemeDescriptor(baseUrl, item.SubFolder(), content); descriptor.mValid)
+      {
+        mDescriptors.push_back(descriptor);
+        ++count;
+      }
+    }
+
+  // Analyse themes data
+  AnalyseThemeDescriptors();
+
+  return count;
+}
+
+void GuiThemeManager::Completed(const bool& parameter, const int& result)
+{
+  (void)parameter;
+  if (result <= 0)
+  {
+    { LOG(LogError) << "[GuiThemeManager] Error loading theme lists. Error code: " << result; }
+    mWindow.displayMessage(_("Unexpected error while retrieving theme list ! Please retry later."));
+    Close();
+  }
+  else PopulateUI();
+}
+
+void GuiThemeManager::DeserializeThemeList(const String& baseUrl, const String& content)
+{
+  rapidjson::Document json;
+  json.Parse(content.c_str());
+  if (json.HasParseError()) { LOG(LogError) << "[GuiThemeManager] Error parsing theme lists from: " << baseUrl; return; }
+  if (!json.HasMember("themes")) { LOG(LogError) << "[GuiThemeManager] Error parsing theme lists from: " << baseUrl; return; }
+  for(const auto& theme : json["themes"].GetArray())
+  {
+    if (!theme.HasMember("folder")) { LOG(LogError) << "[GuiThemeManager] Missing older entry in theme lists from: " << baseUrl; continue; }
+    mListItems.push_back({ baseUrl, theme["folder"].GetString(), theme.HasMember("active") && theme["active"].IsBool() ? theme["active"].GetBool() : true });
+  }
+}
+
+void GuiThemeManager::PopulateUI()
+{
+  // Populate screenshot urls
+  for(int i = 0; i < (int)mDescriptors.size(); ++i)
+  {
+    ThemeDescriptor& descriptor = mDescriptors[i];
+    ThemeDescriptor::File& file = descriptor.mFiles[descriptor.mBestFileSelected];
+    ThemeDescriptor::Screenshots screenshots = file.mScreenshots[descriptor.mBestScreenshotSelected];
+    { LOG(LogDebug) << "[GuiThemeManager] Theme " << descriptor.mName << " best file selected: " << descriptor.mBestFileSelected << " - Best screenshot slot selected: " << descriptor.mBestScreenshotSelected; }
+    std::vector<Path> allScreenshots;
+    for(const String& url : screenshots.mSystems  ) allScreenshots.push_back(Path(url));
+    for(const String& url : screenshots.mGamelists) allScreenshots.push_back(Path(url));
+    for(const String& url : screenshots.mMenus    ) allScreenshots.push_back(Path(url));
+    for(const String& url : screenshots.mGameclips) allScreenshots.push_back(Path(url));
+    int screenshotIndex = -1;
+    for(const Path& path : allScreenshots)
+    {
+      mPictures->setImage(i, ++screenshotIndex, path);
+      { LOG(LogDebug) << "[GuiThemeManager]   ScreenshotPath #" << i << '/' << screenshotIndex << " : " << path; }
+    }
+  }
+
+  // Read installed themes
+  UpdateLocalThemeList();
+
+  // Refresh first theme data
+  RefreshUI(0);
+}
+
+void GuiThemeManager::RefreshUI(int index)
+{
+  ThemeDescriptor& descriptor = mDescriptors[index];
+
+  // Refresh theme name & number
+  mTitle->setText(_("THEME MANAGER").Append(' ').Append('(').Append(index + 1).Append('/').Append((int)mDescriptors.size()).Append(')'));
+  mThemeName->setText(String(descriptor.mName).Append(" [", 2).Append(GetThemeInstalled(descriptor) != nullptr ? _("Installed") : _("Not Installed")).Append(']'));
+
+  // Refresh icon
+  unsigned int compatibleColor = ThemeManager::Instance().Menu().Title().color;
+  unsigned int notCompatibleColor = (compatibleColor & 0xFFFFFF00) | 0x40;
+  ThemeData::Compatibility compatibility = descriptor.CompositeCompatibility();
+  ThemeData::Resolutions resolutions = descriptor.CompositeResolution();
+  mHDMI->setColor(hasFlag(compatibility, ThemeData::Compatibility::Hdmi) ? compatibleColor : notCompatibleColor);
+  mCRT->setColor(hasFlag(compatibility, ThemeData::Compatibility::Crt) ? compatibleColor : notCompatibleColor);
+  mJAMMA->setColor(hasFlag(compatibility, ThemeData::Compatibility::Jamma) ? compatibleColor : notCompatibleColor);
+  mTATE->setColor(hasFlag(compatibility, ThemeData::Compatibility::Tate) ? compatibleColor : notCompatibleColor);
+  mQVGA->setColor(hasFlag(resolutions, ThemeData::Resolutions::QVGA) ? compatibleColor : notCompatibleColor);
+  mVGA->setColor(hasFlag(resolutions, ThemeData::Resolutions::VGA) ? compatibleColor : notCompatibleColor);
+  mHD->setColor(hasFlag(resolutions, ThemeData::Resolutions::HD) ? compatibleColor : notCompatibleColor);
+  mFHD->setColor(hasFlag(resolutions, ThemeData::Resolutions::FHD) ? compatibleColor : notCompatibleColor);
+
+  // Refresh markdown informations
+  String md(MarkdownTools::Bold(_("Author")));
+  md.Append(':').Append(' ').Append(descriptor.mAuthor).Append(String::CRLF);
+  md.Append(MarkdownTools::Bold(_("Version"))).Append(':').Append(' ').Append(descriptor.mVersion >> 8).Append('.').Append(descriptor.mVersion & 0xFF).Append(String::CRLF);
+  md.Append(MarkdownTools::Bold(_("From Recalbox"))).Append(':').Append(' ').Append(descriptor.mRecalbox).Append(String::CRLF);
+  md.Append(MarkdownTools::Bold(_("Download Size"))).Append(':').Append(' ').Append(Sizes(descriptor.mBestFileSelectedZipSize).ToHumanSize()).Append(String::CRLF);
+  md.Append(MarkdownTools::Bold(_("Description"))).Append(':').Append(' ').Append(descriptor.mDescription);
+  mDescription->SetText(md);
+
+  mWindow.UpdateHelpSystem();
+}
+
+void GuiThemeManager::AnalyseThemeDescriptors()
+{
+  // Get current specs
+  bool tate = mGlobalResolver.IsTate();
+  ThemeData::Compatibility currentCompatibility = (mGlobalResolver.HasJamma() ? ThemeData::Compatibility::Jamma : ThemeData::Compatibility::None) |
+                                                  (mGlobalResolver.HasCrt() ? ThemeData::Compatibility::Crt : ThemeData::Compatibility::None) |
+                                                  (mGlobalResolver.HasHDMI() ? ThemeData::Compatibility::Hdmi : ThemeData::Compatibility::None);
+  ThemeData::Resolutions currentResolution = mGlobalResolver.IsQVGA() ? ThemeData::Resolutions::QVGA :
+                                             mGlobalResolver.IsVGA() ? ThemeData::Resolutions::VGA :
+                                             mGlobalResolver.IsHD() ? ThemeData::Resolutions::HD :
+                                             ThemeData::Resolutions::FHD;
+
+  // Run though valid descriptors
+  HttpClient http;
+  for(ThemeDescriptor& descriptor : mDescriptors)
+  {
+    int fileIndex = 0;
+    int screenshotIndex = 0;
+
+    // Seek for the best file & best screenshots
+    int fileBestTateDistance = 256;
+    int fileBestCompatibilityDistance = 256;
+    int fileBestResolutionDistance = 256;
+    for(int findex = (int)descriptor.mFiles.size(); --findex >= 0; )
+    {
+      const ThemeDescriptor::File& file = descriptor.mFiles[findex];
+
+      // Check tate distance, the most discriminant value
+      if (int tateDistance = Math::absi((int)tate - (int) hasFlag(file.mCompatibility, ThemeData::Compatibility::Tate)); tateDistance <= fileBestTateDistance) fileBestTateDistance = tateDistance;
+      else continue;
+
+      // Then check the display
+      static constexpr ThemeData::Compatibility compatibilities[] { ThemeData::Compatibility::Crt, ThemeData::Compatibility::Jamma, ThemeData::Compatibility::Hdmi };
+      bool found = false;
+      for(ThemeData::Compatibility comp : compatibilities)
+        if ((comp & file.mCompatibility) == comp)
+          if (int compDistance = Math::absi((int)comp - (int)currentCompatibility); compDistance <= fileBestCompatibilityDistance) { found = true; fileBestCompatibilityDistance = compDistance; }
+      if (!found) continue;
+
+      // Then check the resolution
+      static constexpr ThemeData::Resolutions resolutions[] { ThemeData::Resolutions::QVGA, ThemeData::Resolutions::VGA, ThemeData::Resolutions::HD, ThemeData::Resolutions::FHD };
+      found = false;
+      for(ThemeData::Resolutions res : resolutions)
+        if ((res & file.mResolutions) == res)
+          if (int resDistance = Math::absi((int)res - (int)currentResolution); resDistance <= fileBestResolutionDistance) { found = true; fileBestCompatibilityDistance = resDistance; }
+      if (!found) continue;
+
+      // Record current file
+      fileIndex = findex;
+
+      int screenshotBestTateDistance = 256;
+      int screenshotBestCompatibilityDistance = 256;
+      int screenshotBestResolutionDistance = 256;
+      for(int sindex = (int)file.mScreenshots.size(); --sindex >= 0; )
+      {
+        const ThemeDescriptor::Screenshots& screenshot = file.mScreenshots[sindex];
+
+        // Check tate distance, the most discriminant value
+        if (int tateDistance = Math::absi((int)tate - (int) hasFlag(screenshot.mCompatibility, ThemeData::Compatibility::Tate)); tateDistance <= screenshotBestTateDistance) screenshotBestTateDistance = tateDistance;
+        else continue;
+
+        // Then check the display
+        found = false;
+        for(ThemeData::Compatibility comp : compatibilities)
+          if ((comp & screenshot.mCompatibility) == comp)
+            if (int compDistance = Math::absi((int)comp - (int)currentCompatibility); compDistance <= screenshotBestCompatibilityDistance) { found = true; screenshotBestCompatibilityDistance = compDistance; }
+        if (!found) continue;
+
+        // Then check the resolution
+        found = false;
+        for(ThemeData::Resolutions res : resolutions)
+          if ((res & screenshot.mResolutions) == res)
+            if (int resDistance = Math::absi((int)res - (int)currentResolution); resDistance <= screenshotBestResolutionDistance) { found = true; screenshotBestResolutionDistance = resDistance; }
+        if (!found) continue;
+
+        // Record Screenshot
+        screenshotIndex = sindex;
+      }
+    }
+
+    // Record best file in current descriptor
+    descriptor.mBestFileSelected = fileIndex;
+    http.GetFileSize(descriptor.mFiles[descriptor.mBestFileSelected].mFiles, descriptor.mBestFileSelectedZipSize);
+    descriptor.mBestScreenshotSelected = screenshotIndex;
+  }
+}
+
+bool GuiThemeManager::CollectHelpItems(Help& help)
+{
+  const InstalledThemes* installed = nullptr;
+  bool updateAvailable = false;
+  if (!mDescriptors.empty())
+  {
+    ThemeDescriptor& selectedTheme = mDescriptors[mPictures->Index()];
+    installed = GetThemeInstalled(selectedTheme);
+    updateAvailable = installed != nullptr && installed->Version() < selectedTheme.mVersion;
+  }
+
+  help.Set(HelpType::UpDown, _("BROWSE PREVIEWS"))
+      .Set(HelpType::LeftRight, _("BROWSE THEMES"))
+      .Set(HelpType::A, _("CLOSE"));
+  if (installed == nullptr) help.Set(HelpType::B, _("INSTALL"));
+  else
+  {
+    help.Set(HelpType::X, _("DELETE"));
+    if (installed->InstalledIn() == ThemeManager::Instance().CurrentThemePath())
+      help.Set(HelpType::Y, _("OPTIONS"));
+    if (updateAvailable) help.Set(HelpType::B, _("UPDATE"));
+    else                 help.Set(HelpType::B, _("SWITCH TO"));
+  }
+  return true;
+}
+
+void GuiThemeManager::PictureSliderSlotChanged(int slot, int image)
+{
+  (void)image;
+  RefreshUI(slot);
+}
+
+const HashMap<Path, GuiThemeManager::InstalledThemes>& GuiThemeManager::UpdateLocalThemeList()
+{
+  // Get theme list
+  ThemeManager::ThemeList themelist = ThemeManager::AvailableThemes();
+
+  String currentVersionString = PROGRAM_VERSION_STRING;
+  int cut = (int)currentVersionString.find_first_not_of("0123456789.");
+  if (cut >= 0) currentVersionString.Delete(cut, INT32_MAX);
+
+  mInstalledThemes.clear();
+  for (const auto& theme : themelist)
+    if (theme.second.StartWidth(sLocalThemeFolder))
+    {
+      String displayableName;
+      int version = 0;
+      bool compatible = ThemeManager::Instance().AnalyseAndSwitch(mWindow, theme.second, displayableName, false, &version);
+      Path url(Files::LoadFile(theme.second / sInstalledFromFileName));
+      mInstalledThemes.insert_or_assign(theme.second, { url, theme.second, version, compatible });
+    }
+
+  return mInstalledThemes;
+}
+
+const GuiThemeManager::InstalledThemes* GuiThemeManager::GetThemeInstalled(const GuiThemeManager::ThemeDescriptor& descriptor)
+{
+  // Build local theme path
+  String localSubFolder(descriptor.mInstallFolder);
+  Path localPath = Path(sLocalThemeFolder) / localSubFolder;
+  if (!localPath.Exists()) return nullptr;
+
+  // Load local url file
+  Path urlFrom(Files::LoadFile(localPath / sInstalledFromFileName));
+  for(const auto& installed : mInstalledThemes)
+    if (installed.second.InstalledFrom() == urlFrom)
+      return &installed.second;
+  return nullptr;
+}
+
+void GuiThemeManager::InstallOrUpdateSelectedTheme(bool force)
+{
+  if (mDescriptors.empty()) return;
+
+  ThemeDescriptor& selectedTheme = mDescriptors[mPictures->Index()];
+  const InstalledThemes* installed = GetThemeInstalled(selectedTheme);
+
+  // Switch on installed theme
+  if (installed != nullptr && installed->Version() >= selectedTheme.mVersion)
+  {
+    String dummy;
+    ThemeManager::Instance().AnalyseAndSwitch(mWindow, Path(sLocalThemeFolder) / selectedTheme.mInstallFolder, dummy, true);
+    RefreshUI(mPictures->Index());
+    return;
+  }
+
+  // Install/update
+  if (!force)
+  {
+    String text = installed != nullptr && installed->Version() < selectedTheme.mVersion ?
+                  _("Please confirm. Do you want to update the theme {0}?") :
+                  _("Please confirm. Do you want to install the theme {0}?");
+    mWindow.pushGui((new GuiMsgBox(mWindow, (_F(text) / selectedTheme.mName).ToString(), _("NO"), nullptr, _("YES"), [this] { InstallOrUpdateSelectedTheme(true); }))->SetDefaultButton(1));
+  }
+  else
+    mWindow.pushGui((new GuiWaitLongExecution<int, InstallError>(mWindow, *this))->Execute(mPictures->Index(), String::Empty));
+}
+
+void GuiThemeManager::RemoveSelectedTheme(bool force)
+{
+  if (mDescriptors.empty()) return;
+
+  ThemeDescriptor& selectedTheme = mDescriptors[mPictures->Index()];
+  const InstalledThemes* installed = GetThemeInstalled(selectedTheme);
+  if (installed == nullptr) return;
+
+  if (!force)
+    mWindow.pushGui(new GuiMsgBox(mWindow, (_F("Please confirm. Do you really want to delete the theme {0}?") / selectedTheme.mName).ToString(), _("NO"), nullptr, _("YES"), [this] { RemoveSelectedTheme(true); }));
+  else
+  {
+    bool isCurrentTheme = ThemeManager::Instance().CurrentThemePath() == installed->InstalledIn();
+    if (!installed->InstalledIn().RecurseDelete()) { LOG(LogError) << "[GuiThemeManager] Cannot delete file(s) in " << installed->InstalledIn(); }
+    (void)installed->InstalledIn().Delete();
+    if (String dummy; isCurrentTheme) ThemeManager::Instance().AnalyseAndSwitch(mWindow, Path("/recalbox/share_init/system/.emulationstation/themes") / ThemeManager::sRootThemeFile, dummy, true);
+    UpdateLocalThemeList();
+    RefreshUI(mPictures->Index());
+  }
+}
+
+InstallError GuiThemeManager::Execute(GuiWaitLongExecution<int, InstallError>& from, const int& parameter)
+{
+  InstallError result = InstallError::Ok;
+
+  from.SetText(_("Preparing theme installation..."));
+  EmptyUpdateFolder();
+  RecalboxSystem::MakeBootReadWrite();
+
+  const ThemeDescriptor& descriptor = mDescriptors[parameter];
+
+  from.SetText((_F(_("Downloading theme {0}")) / descriptor.mName).ToString());
+  HttpClient http;
+  Path tmpZip = Path(sInstallationTmpFolder) / "theme.zip";
+  mGuiInstaller = &from;
+  if (http.Execute(descriptor.mFiles[descriptor.mBestFileSelected].mFiles, tmpZip, this, true, 10))
+  {
+    String localSubFolder(descriptor.mInstallFolder);
+    String localTmpSubFolder(localSubFolder); localTmpSubFolder.Append(".tmp");
+    String localOldSubFolder(localSubFolder); localOldSubFolder.Append(".old");
+    Path localPath = Path(sLocalThemeFolder) / localTmpSubFolder;
+    Path localPathOld = Path(sLocalThemeFolder) / localOldSubFolder;
+    Path localPathFinal = Path(sLocalThemeFolder) / localSubFolder;
+
+    from.SetText((_F(_("Installing theme {0}")) / descriptor.mName).ToString());
+    Zip zip(tmpZip);
+    //! Extract main theme.xml path
+    Path shortestThemeXmlPath;
+    for(int i = zip.Count(); --i >= 0; )
+      if (Path s = zip.FileName(i); (shortestThemeXmlPath.IsEmpty() || s.ToString().Count() < shortestThemeXmlPath.ToString().Count()) && s.ToString().EndsWith("/theme.xml"))
+        shortestThemeXmlPath = s;
+    shortestThemeXmlPath = shortestThemeXmlPath.Directory();
+    bool ok = false;
+    int progress = 0;
+    if (localPath.CreatePath())
+    {
+      // Unzip all
+      for (int i = zip.Count(); --i >= 0;)
+      {
+        Path path = localPath / zip.FileName(i).MakeRelative(shortestThemeXmlPath, ok);
+        String content = zip.Content(i);
+        if (Path dir(path.Directory()); !dir.Exists()) (void)dir.CreatePath();
+        if (!content.empty())
+          if (!Files::SaveFile(path, content))
+          {
+            { LOG(LogError) << "[GuiThemeManager] Error unzipping " << descriptor.mFiles[descriptor.mBestFileSelected].mFiles; }
+            result = InstallError::WriteFailed;
+            break;
+          }
+        mGuiInstaller->SetSecondaryText((_F(_("Installed {0}%")) / ((++progress * 100) / zip.Count())).ToString());
+        from.SetProgress((progress * 100) / zip.Count());
+        Thread::Sleep(0);
+      }
+      if (result == InstallError::Ok) // Still ok ?
+      {
+        // Rename
+        mGuiInstaller->SetSecondaryText(_("Cleaning..."));
+        ok = !localPathOld.Exists() || (localPathOld.RecurseDelete() && localPathOld.Delete());
+        if (ok) ok = !localPathFinal.Exists() || Path::Rename(localPathFinal, localPathOld);
+        if (ok) ok = Path::Rename(localPath, localPathFinal);
+        if (ok) ok = !localPathOld.Exists() || (localPathOld.RecurseDelete() && localPathOld.Delete());
+        if (ok) ok = Files::SaveFile(localPathFinal / sInstalledFromFileName, descriptor.mFiles[descriptor.mBestFileSelected].mFiles);
+        if (!ok)
+        {
+          result = InstallError::RenameError;
+          { LOG(LogError) << "[GuiThemeManager] Error renaming " << descriptor.mFiles[descriptor.mBestFileSelected].mFiles; }
+        }
+      }
+      else // Cleanup on error
+      {
+        (void)localPath.RecurseDelete();
+        (void)localPath.Delete();
+        { LOG(LogError) << "[GuiThemeManager] Deleting " << localPath; }
+      }
+    }
+    else
+    {
+      { LOG(LogError) << "[GuiThemeManager] Error unzipping " << descriptor.mFiles[descriptor.mBestFileSelected].mFiles; }
+      result = InstallError::WriteFailed;
+    }
+  }
+  else
+  {
+    { LOG(LogError) << "[GuiThemeManager] Error downloading " << descriptor.mFiles[descriptor.mBestFileSelected].mFiles; }
+    result = InstallError::DownloadFailed;
+  }
+
+  // Cleanup
+  mGuiInstaller = nullptr;
+  (void)tmpZip.Delete();
+  RecalboxSystem::MakeBootReadOnly();
+
+  return result;
+}
+
+void GuiThemeManager::Completed(const int& parameter, const InstallError& result)
+{
+  const ThemeDescriptor& descriptor = mDescriptors[parameter];
+  String errorMessage((_F(_("Error installing theme {0}\nReason: {1}"))).ToString());
+
+  switch(result)
+  {
+    case InstallError::Ok:
+    {
+      Path localPath = Path(sLocalThemeFolder) / descriptor.mInstallFolder;
+      UpdateLocalThemeList();
+      RefreshUI(mPictures->Index());
+      mWindow.pushGui(new GuiMsgBox(mWindow, (_F(_("Do you want to switch to the newly installed theme {0} ?")) / descriptor.mName).ToString(),
+                                    _("YES"), [parameter, this] { String dummy; ThemeManager::Instance().AnalyseAndSwitch(mWindow, Path(sLocalThemeFolder) / mDescriptors[parameter].mInstallFolder, dummy, true); },
+                                    _("NO"), nullptr));
+      break;
+    }
+    case InstallError::DownloadFailed: mWindow.displayMessage((_F(errorMessage) / descriptor.mName / _("Failed to download theme file. Please check your internet connection.")).ToString()); break;
+    case InstallError::WriteFailed:
+    case InstallError::RenameError: mWindow.displayMessage((_F(errorMessage) / descriptor.mName / _("Failed to install required files. Please check you've enough free space on your storage !")).ToString()); break;
+    default: mWindow.displayMessage((_F(errorMessage) / descriptor.mName / _("Unknown failure.")).ToString()); break;
+  }
+}
+
+void GuiThemeManager::EmptyUpdateFolder()
+{
+  RecalboxSystem::MakeBootReadWrite();
+  Path::PathList list = Path(sInstallationTmpFolder).RecurseDirectoryContent();
+  for(const Path& path : list)
+    if (!path.Delete()) { LOG(LogError) << "[GuiThemeManager] Cannot delete file " << path; }
+  RecalboxSystem::MakeBootReadOnly();
+}
+
+void GuiThemeManager::DownloadProgress(const HttpClient& http, long long int currentSize, long long int expectedSize)
+{
+  (void)http;
+  if (mGuiInstaller != nullptr)
+  {
+    mGuiInstaller->SetSecondaryText((_F(_("Downloaded {0}%")) / (int)((currentSize * 100) / expectedSize)).ToString());
+    mGuiInstaller->SetProgress((int)((currentSize * 100) / expectedSize));
+  }
+}
+
+void GuiThemeManager::SwitchToTheme(const ThemeData& theme, bool refreshOnly, IThemeSwitchTick* interface)
+{
+  (void)theme;
+  (void)refreshOnly;
+  (void)interface;
+  const MenuThemeData& menuTheme = ThemeManager::Instance().Menu();
+
+  // Background
+  mBackground.setImagePath(menuTheme.Background().path);
+  mBackground.setCenterColor(menuTheme.Background().color);
+  mBackground.setEdgeColor(menuTheme.Background().color);
+
+  // Title
+  mTitle->setFont(Renderer::Instance().Is480pOrLower() ? menuTheme.Text().font : menuTheme.Title().font);
+  mTitle->setColor(menuTheme.Title().color);
+
+  // Theme name/number
+  mThemeName->setFont(menuTheme.Text().font);
+  mThemeName->setColor(menuTheme.Text().color);
+  mThemeName->SetBold(true);
+
+  // Description
+  mDescription->SetColor(menuTheme.Text().color);
+  mDescription->SetFont(menuTheme.Text().font);
+
+  // Grid
+  mGrid.setRowHeightPerc(0, ((float)mTitle->getFont()->Height() * 1.5f) / Renderer::Instance().DisplayHeightAsFloat());
+  mGrid.setRowHeightPerc(9, ((float)menuTheme.Text().font->Height() * 1.5f) / Renderer::Instance().DisplayHeightAsFloat());
+}
+
+GuiThemeManager::ThemeDescriptor::ThemeDescriptor(const String& baseUrl, const String& installationFolder, const String& content)
+  : mValid(false)
+{
+  String language("en");
+  String lccc = RecalboxConf::Instance().GetSystemLanguage().LowerCase();
+  if (lccc.size() >= 5)
+    if (int pos = lccc.Find('_'); pos >= 2 && pos < (int) lccc.size() - 1)
+      language = lccc.SubString(0, pos);
+
+  rapidjson::Document json;
+  json.Parse(content.c_str());
+  if (json.HasParseError()) { LOG(LogError) << "[GuiThemeManager] Error parsing descriptor from: " << baseUrl; return; }
+  // Check global info validity
+  if (!json.HasMember("name") || !json["name"].IsString()) { LOG(LogError) << "[GuiThemeManager] Missing name or incorrect type in descriptor from: " << baseUrl; return; }
+  if (!json.HasMember("version") || (!json["version"].IsFloat() && !json["version"].IsInt())) { LOG(LogError) << "[GuiThemeManager] Missing version or incorrect type in descriptor from: " << baseUrl; return; }
+  if (!json.HasMember("recalbox-version") || (!json["recalbox-version"].IsFloat() && !json["recalbox-version"].IsInt())) { LOG(LogError) << "[GuiThemeManager] Missing recalbox version or incorrect type in descriptor from: " << baseUrl; return; }
+  if (!json.HasMember("author") || !json["author"].IsString()) { LOG(LogError) << "[GuiThemeManager] Missing author or incorrect type in descriptor from: " << baseUrl; return; }
+  if (!json.HasMember("files") || !json["files"].IsArray()) { LOG(LogError) << "[GuiThemeManager] Missing file array or incorrect type in descriptor from: " << baseUrl; return; }
+  // Fill in global information
+  mInstallFolder = installationFolder;
+  mName = json["name"].GetString();
+  int major = (int)json["version"].GetFloat();
+  int minor = (int)(json["version"].GetFloat() - (float)major) * 100;
+  mVersion = (major << 8) | minor;
+  mRecalbox = json["recalbox-version"].GetFloat();
+  mAuthor = json["author"].GetString();
+  if (String s = String("description.").Append(lccc); json.HasMember(s.c_str())) mDescription = json[s.c_str()].GetString();
+  else if (s = String("description.").Append(language); json.HasMember(s.c_str())) mDescription = json[s.c_str()].GetString();
+  else mDescription = json["description"].GetString();
+  mBestFileSelected = 0;
+  mBestScreenshotSelected = 0;
+
+  // Deserialize files
+  for(const auto& fileNode : json["files"].GetArray())
+  {
+    if (!fileNode.HasMember("file") || !fileNode["file"].IsString()) { LOG(LogError) << "[GuiThemeManager] Missing file in files array entry from: " << baseUrl; continue; }
+    String fileName(baseUrl); fileName.Append('/').Append(fileNode["file"].GetString());
+    ThemeData::Compatibility compatibility = ThemeData::ExtractCompatibility(String(fileNode["compatibility"].GetString()));
+    ThemeData::Resolutions resolutions = ThemeData::ExtractResolutions(String(fileNode["resolutions"].GetString()));
+    if (isEmpty(compatibility) || isEmpty(resolutions)) { LOG(LogError) << "[GuiThemeManager] Missing or wrong compatibility/resolution from: " << baseUrl << " for file " << fileName; continue; }
+    ThemeDescriptor::File file({ .mFiles=fileName, .mCompatibility=compatibility, .mResolutions=resolutions, .mScreenshots={} });
+
+    // Deserialize screenshots
+    for(const auto& scrNode : fileNode["screenshots"].GetArray())
+    {
+      compatibility = ThemeData::ExtractCompatibility(String(scrNode["compatibility"].GetString()));
+      resolutions = ThemeData::ExtractResolutions(String(scrNode["resolutions"].GetString()));
+      if (isEmpty(compatibility) || isEmpty(resolutions)) { LOG(LogError) << "[GuiThemeManager] Missing or wrong compatibility/resolution in screenshot array from: " << baseUrl << " for file " << fileName; continue; }
+      std::vector<String> systemFiles;   for(const auto& screenshot : scrNode["systems"] .GetArray()) systemFiles.push_back(baseUrl + '/' + screenshot.GetString());
+      std::vector<String> gameListFiles; for(const auto& screenshot : scrNode["gamelist"].GetArray()) gameListFiles.push_back(baseUrl + '/' + screenshot.GetString());
+      std::vector<String> menuFiles;     for(const auto& screenshot : scrNode["menus"]   .GetArray()) menuFiles.push_back(baseUrl + '/' + screenshot.GetString());
+      std::vector<String> gameclipFiles; for(const auto& screenshot : scrNode["gameclip"].GetArray()) gameclipFiles.push_back(baseUrl + '/' + screenshot.GetString());
+      bool empty = systemFiles.empty() && gameListFiles.empty() && gameclipFiles.empty() && menuFiles.empty();
+      if (empty) { LOG(LogError) << "[GuiThemeManager] Empty screenshot array from: " << baseUrl << " for file " << fileName; continue; }
+      file.mScreenshots.push_back( { compatibility, resolutions, systemFiles, gameListFiles, menuFiles, gameclipFiles } );
+    }
+    if (!file.mScreenshots.empty()) mFiles.push_back(file);
+    else { LOG(LogError) << "[GuiThemeManager] No valid screenshot found from: " << baseUrl << " for file " << fileName; }
+  }
+
+  mValid = !mFiles.empty();
+}
