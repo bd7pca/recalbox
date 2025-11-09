@@ -147,6 +147,7 @@
 		-->
 		<menu id="SystemSettings" icon="System" caption="SYSTEM SETTINGS" if="!menu.bartop" help="Select the language for your recalbox, select an external drive to store your games and configurations, check your current version and the free space on your drive">
 			<item id="RecalboxVersion" caption="VERSION" help="Shows your current recalboxOS version." />
+			<item id="RecalboxArch" caption="Board" help="Shows your current board." />
 			<item id="UsedShare" caption="SHARE USAGE" help="Show how much space is used on your SHARE partition, located either on the SDCARD or on an external drive. The information shows how much GB are used and how much GB your storage has overall (example 13GB/26GB)."/>
 			<item id="ShareDevice" caption="SHARE PARTITION" reboot="true" help="Select an external drive to store your roms, saves, configurations etc.\nUse a FAT32 formatted drive. The system does not format the drive. On first boot, with this option enabled, recalbox will create a '/recalbox' folder with all system files inside." />
 			<menu id="StorageList" caption="AVAILABLE STORAGES" if="storage.hasextradevices" help="Show a list of storage available on your system. Select a storage to access extra information and available actions.">

@@ -62,6 +62,7 @@ MenuContainerType MenuConverters::MenuFromString(const String& type)
 static const HashMap<String, MenuItemType> sStringToItemType
 {
   { "RecalboxVersion",              MenuItemType::RecalboxVersion },
+  { "RecalboxArch",                 MenuItemType::RecalboxArch },
   { "UsedShare",                    MenuItemType::UsedShare },
   { "DeviceList",                   MenuItemType::DeviceList },
   { "ShareDevice",                  MenuItemType::ShareDevice },
