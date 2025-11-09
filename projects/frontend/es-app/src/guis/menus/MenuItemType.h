@@ -61,6 +61,7 @@ enum class MenuItemType
   _Settings_,
   // Regular type
   RecalboxVersion,
+  RecalboxArch,
   UsedShare,
   ShareDevice,
   DeviceList,

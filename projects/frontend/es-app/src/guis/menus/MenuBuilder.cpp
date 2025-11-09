@@ -519,6 +519,7 @@ void MenuBuilder::AddItem(const InheritableContext& context, const ItemDefinitio
   {
     // Version & platform
     case MenuItemType::RecalboxVersion: { AddText(context, item, MenuProvider::GetVersionString()); break; }
+    case MenuItemType::RecalboxArch: { AddText(context, item, MenuProvider::GetArchString()); break; }
     case MenuItemType::UsedShare:
     {
       const StorageDevices::Device share = StorageDevices::Instance().GetShareDevices().front();
@@ -605,7 +606,7 @@ void MenuBuilder::AddItem(const InheritableContext& context, const ItemDefinitio
     case MenuItemType::NetplayRelay: { AddList<RecalboxConf::Relay>(context, item, MenuDataProvider::GetMitmEntries(), mConf.GetNetplayRelay(), RecalboxConf::Relay::None, defaultGrayed); break; }
     case MenuItemType::HashRoms: { AddAction(context, item, true, defaultGrayed); break; }
     case MenuItemType::UpdateCheck: { AddSwitch(context, item, mConf.GetUpdatesEnabled(), defaultGrayed); break; }
-    case MenuItemType::UpdateAvailable: { AddText(context, item, Upgrade::Instance().PendingUpdate() ? _("YES").Append(" (").Append(Upgrade::Instance().NewVersion()).Append(')') : _("NO")); break; }
+    case MenuItemType::UpdateAvailable: { AddText(context, item, Upgrade::Instance().PendingUpdate() ? Upgrade::Instance().NewVersion() : _("NO")); break; }
     case MenuItemType::UpdateChangelog:
     case MenuItemType::UpdateStart: { AddAction(context, item, true, !Upgrade::Instance().PendingUpdate()); break; }
     case MenuItemType::UpdateType: { if (isBeta || PatronInfo::Instance().IsPatron()) AddList<RecalboxConf::UpdateType>(context, item, MenuDataProvider::GetUpdateTypeEntries(), mConf.GetUpdateType(), RecalboxConf::UpdateType::Stable, defaultGrayed); break; }
