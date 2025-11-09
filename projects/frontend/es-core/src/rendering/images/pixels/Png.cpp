@@ -109,8 +109,8 @@ bool Png::Rasterize(int /*width*/, int /*height*/)
       // do on-the-fly argb to abgr convertion
       mBitmap.ExpandTo(width * height * 4);
       unsigned char* tempData = mBitmap.BufferReadWrite();
-      int w = (int)width;
-      for (int y = (int)height; --y >= 0; )
+      int w = width;
+      for (int y = height; --y >= 0; )
       {
         unsigned int* argb = (unsigned int*)FreeImage_GetScanLine(fiBitmap, y);
         unsigned int* abgr = (unsigned int*)(tempData + (y * width * 4));
