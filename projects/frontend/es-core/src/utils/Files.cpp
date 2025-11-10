@@ -126,7 +126,7 @@ bool Files::SaveFile(const Path& path, const void* data, int size)
   if (f != nullptr)
   {
     bool ok = (fwrite(data, size, 1, f) == 1);
-    fclose(f);
+    (void)fclose(f);
     return ok;
   }
   return false;
@@ -138,7 +138,19 @@ bool Files::AppendToFile(const Path& path, const void* data, int size)
   if (f != nullptr)
   {
     bool ok = (fwrite(data, size, 1, f) == 1);
-    fclose(f);
+    (void)fclose(f);
+    return ok;
+  }
+  return false;
+}
+
+bool Files::WriteToFile(const Path& path, const void* data, int size, int offset)
+{
+  FILE* f = fopen(path.ToChars(), "ab");
+  if (f != nullptr)
+  {
+    bool ok = (fseek(f, offset, SEEK_SET) == 0) && (fwrite(data, size, 1, f) == 1);
+    (void)fclose(f);
     return ok;
   }
   return false;
@@ -203,5 +215,4 @@ String::List Files::LoadAllFileLines(const Path& path)
 {
   return LoadFile(path).Remove('\r').Split('\n');
 }
-
 
