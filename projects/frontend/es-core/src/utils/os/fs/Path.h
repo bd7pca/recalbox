@@ -246,6 +246,12 @@ class Path
     [[nodiscard]] bool Delete() const;
 
     /*!
+     * @brief Delete the path
+     * @return True if the path has been deletec
+     */
+    [[nodiscard]] bool RecurseDelete() const;
+
+    /*!
      * @brief Get size of the file
      * @return Size in bytes
      */

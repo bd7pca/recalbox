@@ -516,6 +516,43 @@ Path::PathList Path::RecurseDirectoryContent(bool storeFolders) const
   return list;
 }
 
+bool Path::RecurseDelete() const
+{
+  bool result = true;
+  constexpr unsigned int dot    = (unsigned int)sDotDirectory;
+  constexpr unsigned int dotdot = (unsigned int)sDotDirectory | ((unsigned int)sDotDirectory << 8);
+
+  DIR* dir = opendir(mPath.c_str());
+  if(dir != nullptr)
+  {
+    const struct dirent* entry = nullptr;
+    // loop over all files in the directory
+    while((entry = readdir(dir)) != nullptr)
+    {
+      // Ignore "." and ".."
+      unsigned int strint = *((unsigned int*)entry->d_name);
+      if ((strint &   0xFFFF) == dot   ) continue;
+      if ((strint & 0xFFFFFF) == dotdot) continue;
+
+      Path item(mPath);
+      item.mPath.Append(sSeparator);
+      item.mPath.Append(entry->d_name);
+
+      // Store folders?
+      if (entry->d_type == DT_DIR)
+      {
+        if (!item.RecurseDelete()) result = false;
+        if (!item.Delete()) result = false;
+      }
+      else
+        if (!item.Delete()) result = false;
+    }
+    closedir(dir);
+  }
+
+  return result;
+}
+
 Path Path::MakeRelative(const Path& parent, bool &ok) const
 {
   if (!parent.IsEmpty())
