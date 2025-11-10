@@ -83,6 +83,26 @@ class Files
     }
 
     /*!
+     * @brief Write the given string at the given offset of the given file or create it if it does not exist
+     * @param path File path
+     * @param data Data buffer to append
+     * @param size Data size to append
+     * @return True if the content has been saved
+     */
+    static bool WriteToFile(const Path& path, const void* data, int size, int offset);
+
+    /*!
+     * @brief Write the given string at the given offset of the given file or create it if it does not exist
+     * @param path File path
+     * @param content String ot append
+     * @return True if the content has been saved
+     */
+    static bool WriteToFile(const Path& path, const String& content, int offset)
+    {
+      return WriteToFile(path, content.c_str(), content.Count(), offset);
+    }
+
+    /*!
      * @brief Copy a single file
      * @param from Source file
      * @param to Destination file (fullpath)
