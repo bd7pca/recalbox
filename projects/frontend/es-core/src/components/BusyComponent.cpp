@@ -8,22 +8,24 @@
 #include <themes/ThemeManager.h>
 
 // animation definition
-AnimationFrame BUSY_ANIMATION_FRAMES[] = {
-  {":/busy_0.png", 300},
-  {":/busy_1.png", 300},
-  {":/busy_2.png", 300},
-  {":/busy_3.png", 300},
+static AnimationFrame BUSY_ANIMATION_FRAMES[]
+{
+  { .path=":/busy_0.png", .time=300 },
+  { .path=":/busy_1.png", .time=300 },
+  { .path=":/busy_2.png", .time=300 },
+  { .path=":/busy_3.png", .time=300 },
 };
 const AnimationDef BUSY_ANIMATION_DEF = { BUSY_ANIMATION_FRAMES, 4, true };
 
 BusyComponent::BusyComponent(WindowManager&window)
   : Component(window)
   , mBackground(window, Path(":/frame.png"))
-  , mGrid(window,Vector2i(5, 5))
+  , mGrid(window,Vector2i(5, 6))
   , mHighestWidth(0)
   , mThreadMessagechanged(false)
   , mEnabled(true)
   , mKeepHighestWidth(false)
+  , mShowProgressBar(false)
 {
   const MenuThemeData& menuTheme = ThemeManager::Instance().Menu();
 
@@ -35,6 +37,7 @@ BusyComponent::BusyComponent(WindowManager&window)
   mAnimation->load(&BUSY_ANIMATION_DEF);
   mText = std::make_shared<TextComponent>(mWindow, _("WORKING..."), menuTheme.Text().font, menuTheme.Text().color);
   mSubText = std::make_shared<TextComponent>(mWindow, "", menuTheme.Text().font, menuTheme.Text().color);
+  mProgress = std::make_shared<ProgressBarComponent>(window, 100);
 
   // col 0 = animation, col 1 = spacer, col 2 = text
   mGrid.setEntry(mAnimation, Vector2i(1, 1), false, true);
@@ -117,8 +120,21 @@ void BusyComponent::onSizeChanged()
   mGrid.setRowHeightPerc(1, textHeight / mSize.y() <= 1 ? textHeight / mSize.y() : 1);
   mGrid.setRowHeightPerc(2, (textHeight / 1.5f) / mSize.y());
   if (HasSub) mGrid.setRowHeightPerc(3, textHeight / mSize.y() <= 1 ? textHeight / mSize.y() : 1);
-  else mGrid.setRowHeightPerc(3, 0.0001);;
+  else mGrid.setRowHeightPerc(3, 0.0001);
+  if (mShowProgressBar) mGrid.setRowHeightPerc(4, 0.02f);
+  else mGrid.setRowHeightPerc(4, 0.0001);
 
-  mBackground.fitTo(Vector2f(mGrid.getColWidth(1) + mGrid.getColWidth(2) + mGrid.getColWidth(3), mGrid.getRowHeight(1, 3)), mAnimation->getPosition(), Vector2f(0, 0));
+  mBackground.fitTo(Vector2f(mGrid.getColWidth(1) + mGrid.getColWidth(2) + mGrid.getColWidth(3), mGrid.getRowHeight(1, 4)), mAnimation->getPosition(), Vector2f(0, 0));
+}
+
+void BusyComponent::SetProgress(int progress)
+{
+  mProgress->setCurrentValue(progress);
+  if (!mShowProgressBar)
+  {
+    mProgress->setMaxValue(100);
+    mGrid.setEntry(mProgress, Vector2i(1, 4), false, true, Vector2i(3, 1));
+    mShowProgressBar = true;
+  }
 }
 

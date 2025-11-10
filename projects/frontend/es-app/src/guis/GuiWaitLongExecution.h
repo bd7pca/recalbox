@@ -8,6 +8,7 @@
 #include <components/BusyComponent.h>
 #include <utils/sync/SyncMessageSender.h>
 #include <Renderer.h>
+#include "components/ProgressBarComponent.h"
 
 // Forward declaration
 template<typename inType, typename outType> class GuiWaitLongExecution;
@@ -83,6 +84,12 @@ template<typename inType, typename outType> class GuiWaitLongExecution
      * @param text text to set
      */
     void SetSecondaryText(const String& text) { mBusyAnim.SetSecondaryText(text); }
+
+    /*!
+     * @brief Set optionnal progress bar value and make the progress bar to show
+     * @param progress Progress value
+     */
+    void SetProgress(int progress) { mBusyAnim.SetProgress(progress); }
 
     /*!
      * @brief Get animation text
