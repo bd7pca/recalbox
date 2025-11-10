@@ -67,7 +67,7 @@ bool HttpClient::GetFileSize(const String& url, int& size)
   return false;
 }
 
-bool HttpClient::Execute(const String& url, String& output)
+bool HttpClient::Execute(const String& url, String& output, bool autoResume, int tries)
 {
   if (mHandle != nullptr)
   {
@@ -76,13 +76,26 @@ bool HttpClient::Execute(const String& url, String& output)
     mLastReturnCode = 0;
     mResultHolder.clear();
     mResultFile = Path::Empty;
-    DataStart();
-    curl_easy_setopt(mHandle, CURLOPT_URL, url.c_str());
-    CURLcode res = curl_easy_perform(mHandle);
-    curl_easy_getinfo(mHandle, CURLINFO_RESPONSE_CODE, &mLastReturnCode);
-    StoreDownloadInfo(start, DateTime(), mContentSize);
-    output = std::move(mResultHolder);
-    bool ok = (res == CURLcode::CURLE_OK);
+    bool ok = false;
+    CURLcode res = CURLE_OK;
+    for(int i = tries > 0 ? tries : 1; --i >= 0;)
+    {
+      curl_easy_setopt(mHandle, CURLOPT_URL, url.c_str());
+      if (autoResume && mContentSize != 0)
+      {
+        mContentSize -= 1024;
+        mContentSize &= ~1023;
+        mResultHolder.Delete(mContentSize, mResultHolder.Count() - mContentSize);
+        curl_easy_setopt(mHandle, CURLOPT_RESUME_FROM, (long)mContentSize);
+      }
+      DataStart();
+      res = curl_easy_perform(mHandle);
+      curl_easy_getinfo(mHandle, CURLINFO_RESPONSE_CODE, &mLastReturnCode);
+      StoreDownloadInfo(start, DateTime(), mContentSize);
+      output = std::move(mResultHolder);
+      ok = (res == CURLcode::CURLE_OK);
+      if (ok) break;
+    }
     if (!ok) { LOG(LogError) << "[HttpClient] Curl error code: " << res; }
     if (ok) DataEnd();
     else
@@ -94,7 +107,7 @@ bool HttpClient::Execute(const String& url, String& output)
   return false;
 }
 
-bool HttpClient::Execute(const String& url, const Path& output)
+bool HttpClient::Execute(const String& url, const Path& output, bool autoResume, int tries)
 {
   if (mHandle != nullptr)
   {
@@ -107,13 +120,25 @@ bool HttpClient::Execute(const String& url, const Path& output)
     mResultHolder.clear();
     mResultFile = output;
     (void)mResultFile.Delete();
-    DataStart();
-    curl_easy_setopt(mHandle, CURLOPT_URL, url.c_str());
-    CURLcode res = curl_easy_perform(mHandle);
-    WriteCallback(nullptr, 0, 0, this);
-    curl_easy_getinfo(mHandle, CURLINFO_RESPONSE_CODE, &mLastReturnCode);
-    StoreDownloadInfo(start, DateTime(), mContentSize);
-    bool ok = (res == CURLcode::CURLE_OK);
+    bool ok = false;
+    CURLcode res = CURLE_OK;
+    for(int i = tries > 0 ? tries : 1; --i >= 0;)
+    {
+      if (autoResume && mContentSize != 0)
+      {
+        mContentSize -= 1024;
+        mContentSize &= ~1023;
+        mResultHolder.clear();
+        curl_easy_setopt(mHandle, CURLOPT_RESUME_FROM, (long)mContentSize);
+      }
+      DataStart();
+      curl_easy_setopt(mHandle, CURLOPT_URL, url.c_str());
+      res = curl_easy_perform(mHandle);
+      WriteCallback(nullptr, 0, 0, this);
+      curl_easy_getinfo(mHandle, CURLINFO_RESPONSE_CODE, &mLastReturnCode);
+      StoreDownloadInfo(start, DateTime(), mContentSize);
+      ok = (res == CURLcode::CURLE_OK);
+    }
     if (!ok)
     {
       { LOG(LogWarning) << "[HttpClient] CURL error code: " << res; }
@@ -125,10 +150,10 @@ bool HttpClient::Execute(const String& url, const Path& output)
   return false;
 }
 
-bool HttpClient::Execute(const String& url, const Path& output, HttpClient::IDownload* interface)
+bool HttpClient::Execute(const String& url, const Path& output, HttpClient::IDownload* interface, bool autoResume, int tries)
 {
   mIDownload = interface;
-  return Execute(url, output);
+  return Execute(url, output, autoResume, tries);
 }
 
 size_t HttpClient::WriteCallback(char* ptr, size_t size, size_t nmemb, void* userdata)
@@ -164,7 +189,7 @@ size_t HttpClient::DoDataReceived(const char* data, int length)
     if (mResultHolder.length() > sMaxDataKeptInRam || length == 0)
     {
       // Try flushing to disk
-      if (!Files::AppendToFile(mResultFile, mResultHolder.c_str(), (int)mResultHolder.length()))
+      if (!Files::WriteToFile(mResultFile, mResultHolder.c_str(), (int)mResultHolder.length(), (int)mContentLength))
         return 0; // Error flushing to disk
       mContentFlushed += (int)mResultHolder.length();
       // Clear the string

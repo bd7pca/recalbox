@@ -46,7 +46,7 @@ class HttpClient
      * @param output String to write request result into
      * @return True if the request executed successfuly
      */
-    bool Execute(const String& url, String& output);
+    bool Execute(const String& url, String& output, bool autoResume = false, int tries = 0);
 
     /*!
      * @brief Execute an HTTP Request ang save the result into a file
@@ -54,7 +54,7 @@ class HttpClient
      * @param output File path to save request result into
      * @return True if the request executed successfuly
      */
-    bool Execute(const String& url, const Path& output);
+    bool Execute(const String& url, const Path& output, bool autoResume = false, int tries = 0);
 
     /*!
      * @brief Execute an HTTP Request ang save the result into a file
@@ -63,7 +63,7 @@ class HttpClient
      * @param interface IDownload interface
      * @return True if the request executed successfuly
      */
-    bool Execute(const String& url, const Path& output, IDownload* interface);
+    bool Execute(const String& url, const Path& output, IDownload* interface, bool autoResume = false, int tries = 0);
 
     //bool SimpleExecute(const String& url, IDownload* interface);
     /*!
@@ -138,7 +138,7 @@ class HttpClient
     //! Download intarface
     IDownload* mIDownload;
     //! Real content size
-    long long mContentSize;
+    volatile long long mContentSize;
     //! Expected content size
     long long mContentLength;
     //! Content successfully flushed
