@@ -54,6 +54,7 @@
 #include <guis/menus/base/ItemSubMenu.h>
 #include <audio/AudioController.h>
 #include <scraping/ScraperSeamless.h>
+#include "guis/menus/modaltasks/MenuModalUserScript.h"
 
 void MenuProvider::BuildMenu(MenuContainerType identifier, const InheritableContext& context, const ItemBase* itemParent)
 {
@@ -607,6 +608,12 @@ void MenuProvider::MenuActionTriggered(ItemAction& item, int id)
       assert(item.Context().HasSystem() && "No system context");
       ISimpleGameListView* gamelist = ViewController::Instance().GetOrCreateGamelistView(item.Context().System(), false);
       gamelist->ShowQuickJump();
+      break;
+    }
+    case MenuItemType::UserScript:
+    {
+      assert(item.Context().HasScript() && "No script context");
+      MenuModalUserScript::CreateUserScriptRunner(mWindow, item.Context().Script()->mIndex);
       break;
     }
     default:
