@@ -34,29 +34,35 @@ void PiPowerAndTempThread::Run()
 {
   bool throttledSent = false;
   bool tempSent = false;
+  int loops = 0;
 
   while (this->IsRunning())
   {
-    static String prefix = "=0x";
-    std::pair<String, int> res = RecalboxSystem::execute("vcgencmd get_throttled");
-    if (res.second == 0 && res.first.Contains(prefix))
+    // Sleep 100ms, 50 * 100ms = 5 sec
+    usleep(100'000);
+    if (loops++ > 50)
     {
-      String value = String(res.first.ToTrim(), res.first.Find(prefix) + 1);
-      int throtthled = 0;
-      if (value.TryAsInt(throtthled))
+      loops = 0;
+      static String prefix = "=0x";
+      std::pair<String, int> res = RecalboxSystem::execute("vcgencmd get_throttled");
+      if (res.second == 0 && res.first.Contains(prefix))
       {
-        if ((throtthled & UnderVoltageSinceStart) && !throttledSent)
+        String value = String(res.first.ToTrim(), res.first.Find(prefix) + 1);
+        int throtthled = 0;
+        if (value.TryAsInt(throtthled))
         {
-          messageSender.Send(boardType, MessageTypes::UnderVoltage);
-          throttledSent = true;
-        }
-        else if ((throtthled & SoftTempReachedSinceStart) && !tempSent)
-        {
-          messageSender.Send(boardType, MessageTypes::TemperatureLimit);
-          tempSent = true;
+          if ((throtthled & UnderVoltageSinceStart) && !throttledSent)
+          {
+            messageSender.Send(boardType, MessageTypes::UnderVoltage);
+            throttledSent = true;
+          }
+          else if ((throtthled & SoftTempReachedSinceStart) && !tempSent)
+          {
+            messageSender.Send(boardType, MessageTypes::TemperatureLimit);
+            tempSent = true;
+          }
         }
       }
     }
-    sleep(10);
   }
 }
