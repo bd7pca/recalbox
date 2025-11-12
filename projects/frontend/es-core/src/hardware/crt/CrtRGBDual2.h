@@ -59,9 +59,9 @@ class CrtRGBDual2 : public ICrtInterface
       HorizontalFrequency configFreq = static_cast<HorizontalFrequency>(CrtConf::Instance().GetSystemCRTScreenType());
       if(GetRGBDualCompositeSwitchState())
         return HorizontalFrequency::KHz15;
-      if(configFreq != ICrtInterface::HorizontalFrequency::Auto)
+      if(MustForce31kHz() && configFreq != ICrtInterface::HorizontalFrequency::Auto)
         return configFreq;
-      return GetRGBDual31khzSwitchState() ? HorizontalFrequency::KHz31 : HorizontalFrequency::KHz15;
+      return MustForce31kHz() ? HorizontalFrequency::KHz31 : HorizontalFrequency::KHz15;
     }
 
     //! This adapter has support of forced 50hz
