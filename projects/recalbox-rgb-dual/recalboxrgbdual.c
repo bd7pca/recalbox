@@ -644,7 +644,10 @@ static void dpidac_apply_module_mode(struct drm_connector *connector, int modeId
 }
 
 static bool forced31kHzOnly(void){
-	return config.screentype == KHz31 || (config.screentype == Auto && config.gpioIn31kHz.gpio_state == 0);
+  if(isRGBJAMMA()){
+    return config.screentype == KHz31;
+  }
+  return (config.screentype == Auto || config.screentype == KHz31) && config.gpioIn31kHz.gpio_state == 0;
 }
 
 static bool forced50Hz(void){
