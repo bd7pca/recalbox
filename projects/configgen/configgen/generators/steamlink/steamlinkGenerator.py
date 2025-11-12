@@ -4,6 +4,7 @@ from configgen.Emulator import Emulator
 from configgen.controllers.controller import ControllerPerPlayer
 from configgen.generators.Generator import Generator
 from configgen.settings.keyValueSettings import keyValueSettings
+from configgen.utils.videoMode import createCrtDesktopRes
 
 
 class SteamlinkGenerator(Generator):
@@ -23,6 +24,8 @@ class SteamlinkGenerator(Generator):
         steamlink_path = "/usr/share/steamlink/"
         qtdir = steamlink_path + "Qt-5.14.1/"
 
+        createCrtDesktopRes("768x576", system)
+
         env = {
                 "QTDIR": qtdir,
                 "QT_PLUGIN_PATH": qtdir + "plugins",
@@ -31,7 +34,5 @@ class SteamlinkGenerator(Generator):
                 "SDL_VIDEO_FORCE_EGL": "1",
                 "SDL_VIDEO_DRIVER": "x11"
              }
-
-        print(env)
 
         return Command(videomode=system.VideoMode, array=commandArray, env=env)
