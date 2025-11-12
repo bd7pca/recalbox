@@ -1274,7 +1274,14 @@ void MainRunner::CardPlugged(String romPath, String systemUUID)
     if (!romPath.empty() && !systemUUID.empty())
     {
       LOG(LogDebug) << "[MainRunner] CardPlugged game " << romPath;
-      mGameToRun = romPath;
+      if (rand() % 40 == 0)
+      {
+        String message = "The card could not be read.\nThis problem can probably be fixed by blowing on the card's contacts!";
+        PopupType icon = PopupType::Help;
+        mApplicationWindow->InfoPopupAdd(new GuiInfoPopup(*mApplicationWindow, _S(message), 10, icon));
+      }
+      else
+        mGameToRun = romPath;
     }
     else
     {
