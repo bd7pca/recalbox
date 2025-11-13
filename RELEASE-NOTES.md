@@ -4,6 +4,396 @@ This file will be processed and will be distributed with Recalbox Releases.
 The text, located between the first `## Version XXX` and the second one, will appear
 as release notes for end user on a Recalbox upgrade.
 
+## Version **10.0-patron-4-alpha-1**
+
+__French :__
+- Ajout du theme manager. Parcourrez les thèmes de notre dépôt en ligne: installez, mettez à jour ou supprimez à votre guise.
+- Correction de l'affichage de la version dans les menus.
+- Accélération de la mise hors tension sur RPi5.
+- La vidéo d'installation fraîche montre désormais Recalbox 10 (merci à ato).
+- Correction de la sélection du type d'écran RGB DUAL 2.
+- Correction d'un chemin d'accès aux bios de ScummVM
+
+__English:__
+- New theme manager. Browse, install, update or remove themes from our only repository
+- Fix display of version in menus
+- Speed up power off on RPi5
+- Fresh install video now shows Recalbox 10 (thanks to ato)
+- Fix RGB DUAL 2 screen type selection
+- Fix bios path in ScummVM
+
+**Version 10.0-patron-3.1**
+
+__French :__
+- Correction de l'exctinction sur le boitier PI64Case
+- Correction du lancement des jeux gamecube avec libretro-dolphin
+
+__English:__
+- Fix PI64Case shutdown feature
+- Fix gamecube game launch on libretro-dolphin
+
+**10.0-patron-3**
+
+__French :__
+Ci-dessous, retrouvez toutes les nouveautés depuis Recalbox-10.0-patron-2. Merci à tous les patrons qui nous ont aidé sur le canal #patrons-alpha pendant la phase de test des versions alpha !
+
+Pensez à voter pour votre preset de thème préféré (rendez vous sur discord ou sur la news patreon) !
+
+__English:__
+Below, you will find all the new features since Recalbox-10.0-patron-2. Thank you to all the patrons who helped us on the #patrons-alpha channel during the alpha testing phase!
+
+Don't forget to vote for your favorite theme preset (go to Discord or the Patreon news)!
+
+
+**10.0-patron-3-alpha-6**
+
+__French :__
+- Correction de la résolution et amélioration des performances pour model3 sur Raspberry Pi 5
+- Support du bouton d'alimentation pour quitter le jeu (Pi5)
+- La démo de GladMort fonctionne désormais en fresh install
+- Prise en charge du mode HD et du Widescreen sur SteamDeck
+- Ajout d'une DeadZone pour les joysticks analogique sur SteamDeck
+
+__English:__
+- Fix resolution and enhance performance for model3 on Raspberry Pi 5
+- Power button to exit game is back (Pi5)
+- GladMort demo now runs on fresh install
+- HDmode and Widescreen support on SteamDeck
+- Analog Joystick deadzone on SteamDeck
+
+**10.0-patron-3-alpha-5**
+
+__French :__
+- Correction du lancement de certains jeux préinstallés
+- Correction du mode démo
+- Correction de libretro-dolphin
+  - Force la désactivation du double core pour tous les jeux
+  - Force la vitesse d'émulation à 100 %
+  - Force la fréquence d'horloge du processeur à 100 %
+  - Ajoute la prise en charge du BIOS
+- Désactive le rembobinage sur 64dd, amigacdtv, amigacd32, naomi2, saturn
+- Correction du chargement zip + bump de libretro-quasi88 (pc88)
+- Nombreuses corrections/améliorations dans webmanager
+- Mise à jour du thème
+  - Ajout de la compatibilité CRT
+  - Quelques corrections et ajouts d'éléments
+- Correction du parseur Markdown avec styles combinés
+- Correction de l'alignement dans le composant Markdown
+- Correction du plantage dans le sélecteur du menu lors de l'utilisation des touches gauche/droite
+- Correction de l'accès au jeu à partir de la recherche et du gameclip
+- Ajout du noyau libretro genesisplusgx-ex pour MD (jeux récents pris en charge)
+
+__English:__
+- Fixed some preinstalled games boot
+- Fix demo mode
+- Fix libretro-dolphin
+  - Force to disable dual cpu for all games
+  - Force emulation speed to be 100%
+  - Force CPU clock rate to be 100%
+  - Add bios support
+- Disable rewind on 64dd, amigacdtv, amigacd32, naomi2, saturn
+- Fix zip load + bump of libretro-quasi88 (pc88)
+- Many fixes/improvements in webmanager
+- Update Theme
+  - Added CRT compatibility 
+  - Some fixes and assets additions
+- Fix markdown parser with combined styles
+- Fix alignment in markdown component
+- Fix crash in menu's selector when using left/right
+- Fix go to game from search and gameclip
+- Add libretro genesisplusgx-ex core for MD (recent games supported)
+
+**10.0-patron-3-alpha-4.3**
+
+__French:__
+- Correction du lancement de certains jeux comme F-Zero ou Wave Race avec libretro-dolphin
+- Désactivation du shader gb sur Super Gameboy
+- Correction du netplay en recréant les fichiers retroarch.corenames à chaque mise à jour
+- Correction du mappage du contrôleur Odroid Go Advance
+- Correction de l'option « désactiver le déplacement rapide dans les listes de jeux »
+- Correction du « scanning... » lors de l'activation du WIFI
+- Correction de « instant » dans l'effet du thème par défaut non enregistré
+- Correction de Theme Recalbox-next 2025 (logo data east,  ajustement de quelques presets)
+
+
+__English:__
+- Fixed the launch of certain games such as F-Zero or Wave Race with libretro-dolphin
+- Disable gb shader on super gameboy
+- Fix netplay by recreating the retroarch.corenames files on each upgrade
+- Fix Odroid Go Advance controller mapping
+- Fix option "disable fast move in gamelists"
+- Fix "scanning..." when enabling WIFI
+- Fix "instant" in default theme effect not saved & improve wording
+- Fix Recalbox Theme 2025 (data esat logo, some presets ajustement)
+
+**10.0-patron-3-alpha-4.2**
+
+__French:__
+- Refonte du theme Recalbox
+- Ajout d'informations manquantes dans le romfs
+- Fix de mame 0.278 sur PC
+- correction du son et réglage son pété au 1er boot (steamdeck)
+- correction du tactile (steamdeck)
+- correction des inputs sur dolphin-emu (global)
+- Fix du Taito Spinner & Trackball sur PC
+- Activation des boutons select, start et hotkey pour le Taito Trackball & spinner avec Mame
+- RRGBD2 : désinstallation automatique
+- CRT: option pour l'affichage en fullscreen ou en original des jeux de consoles portables
+- CRT: Fix des modes forcés en 240p sur les écrans multisync
+- CRT: Affichage de la fréquence de rafraichissement de l'écran plutôt que AUTO dans le menu RGB DUAL/JAMMA
+- Thème :
+  - Correction des propriétés avec la variable utilisateur qui n'étaient pas mises à jour lors de la modification/du rechargement des options du thème.
+  - Correction de l'identification manquante du forum dans les thèmes.
+  - Ajout des valeurs en pourcentage et en pixels au vecteur (valeurs de position/taille).
+  - Redirection de tous les anciens chemins d'accès aux logos vers la variable ${system.logo}.
+- Ajout d'une option permettant de désactiver le déplacement rapide dans les listes (située dans les paramètres de l'interface utilisateur).
+- Déplacement de Quickjump de SELECT vers HOTKEY+X afin de ne pas interférer avec les raccourcis HK lorsque HK = SELECT.
+- Fix de la police dans la liste de jeu
+- Ajout des couleurs aux systèmes virtuel arcade
+- Nouvelle vue systeme (preset 2)
+- Fix du changement d'icone dans la helpbar
+- fix 64dd + bumps des cores n64/64dd,
+- fix du chargement des jeux zippés avec libretro-quasi88 + bump
+- Fix de la variable ${game.support.total} qui renvoi UNKNOWN si on a pas l'info
+- Fix de la helpbar visible en sortir sur le splash
+- Fix de cache de fichier theme (acceleration drastique du rechargement d'un theme quand on change une option)
+- Split de la transition theme et de la transition jeu
+  - la nouvelle transition jeu est dans les settings UI
+  - la transition theme est renommée "default theme transition" et l'aide a été ajustée pour préciser que le settings est possiblement surchargé par le theme courrant.
+  - Mise à jour PPSSPP
+  - Activation gearsystem pour la Game Gear pour les CRT
+
+__English:__
+- Rewrite Recalbox theme
+- Added missing information to romfs
+- Fixed MAME 0.278 on PC
+- Fixed sound and sound settings broken on first boot (Steam Deck)
+- Fixed touchscreen (Steam Deck)
+- Fixed inputs on Dolphin emulator (global)
+- Fixed Taito Spinner & Trackball on PC
+- Activated select, start, and hotkey buttons for Taito Trackball & Spinner with Mame
+- RRGBD2: automatic uninstallation
+- CRT: option to display portable console games in full screen or original mode
+- CRT: Fixed forced 240p modes on multisync screens
+- CRT: Display of screen refresh rate rather than AUTO in the RGB DUAL/JAMMA menu
+- Theme:
+  - Fix properties with user variable not being updated on theme option change/reload
+  - Fix missing board identification in themes
+  - Add percent and pixel values in vector (position/size values)
+  - Rerouting of all old logo paths to variable ${system.logo}
+- Add option to disable fast move in lists (Located in user interface settings)
+- Moved Quickjump from SELECT to HOTKEY+X to not interfere with HK shortcuts when HK = SELECT
+- Correction of bios path with libretro-mgba
+- Fixed font in game list
+- Added colors to virtual arcade systems
+- New system view (preset 2)
+- Fixed icon change in helpbar
+- Fixed 64dd + bumps for n64/64dd cores
+- Fixed loading of zipped games with libretro-quasi88 + bump
+- Fixed the ${game.support.total} variable which returns UNKNOWN if we don't have the info
+- Fixed the helpbar visible when exiting on the splash screen
+- Fixed theme file cache (drastic acceleration of theme reloading when changing an option)
+- Split the theme transition and game transition
+  - The new game transition is in the UI settings
+  - The theme transition has been renamed “default theme transition” and the help has been adjusted to specify that the settings may be overridden by the current theme.
+  - Bump PPSSPP
+  - Enable gearsystem for Game Gear on CRT
+
+**10.0-patron-3-alpha-3.1**
+
+__French:__
+- Correction des problèmes de settings de MAME
+- Affiche "Scanning..." dans le selecteur de SSID WIFI quand c'est necessaire
+- Correction dans les thèmes:
+  - Retire les index de trui numerique dans les valuers de subset des thèmes (affichage uniquement)
+  - Corrige les variables ${game.lastplayed}/${game.timesplayed}/${game.totalplayed} dans les thèmes
+  - Corrige le format des date de sortie des systèmes
+
+__English:__
+- Fix MAME settings issues
+- Display "Scanning..." in WIFI SSID selector when required
+- Fix themes:
+  - Trim sort index in Theme subset values (display only)
+  - Fix variables ${game.lastplayed/timesplayed/totalplayed}
+  - Fix system release date format
+
+**10.0-patron-3-alpha-3.1**
+
+__French:__
+- Supression des index de tri dans les valeurs des options de theme (à l'affichage seulement)
+- Correction de l'option qui montre/cache la barre d'aide
+- Correction du scan des SSID WIFI quand on active le WIFI
+- Debounce des evenements boutons (à **tester sur un maximum de pads/boards**)
+  - Me prevenir si y'a des loupés dans les boutons
+  - Me prevenir si y'a des boutond fantomes appuyés/relachés
+
+__English:__
+- Remove sort indexes in theme option values (display only)
+- Fix show/hide helpbar
+- Fix SSID scan when switcho,ng the WIFI on
+- Debouncing button events (**please test thoroughly on all your available pads/boards**)
+  - Report any button miss
+  - Report any wrong button press/release
+
+**10.0-patron-3-alpha-3**
+
+__French:__
+- Rollback de lr-scummvm (retour de la compatibilité avec les overlay)
+- Ajout overlay pour le Tamagotchi
+- Bump de lr-ppsspp (fix problème sauvegarde)
+- Modification des shadersets crt-curved et scanlines pour gérer les consoles portables
+- Ajout des jeux model3 dans la liste des jeux lightgun
+- Bump inputstreamhelper pour netflix sur kodi
+- Fix des inputs WII/GC
+- Fix du touchscreen NDS
+- Fix rotation touchscreen
+- Activation mode HD et widescreen pour le Steam Deck
+- Fix du bluetooth sur Steam Deck OLED
+- Ajout du driver goodix TS
+- Volumed 
+  - rechargement sur changement de device
+  - gestion des valeurs volume sonore et luminosité
+
+__English:__
+- Rollback of lr-scummvm (return of compatibility with overlays)
+- Added overlay for Tamagotchi
+- Bump of lr-ppsspp (fix save issue)
+- Modified crt-curved and scanlines shadersets to support handheld consoles
+- Added model3 games to the lightgun game list
+- Bump inputstreamhelper for Netflix on Kodi
+- Fixed WII/GC inputs
+- Fixed NDS touchscreen
+- Fixed touchscreen rotation
+- Activated HD and widescreen mode for Steam Deck
+- Fixed Bluetooth on Steam Deck OLED
+- Added Goodix TS driver
+- Volumed
+  - Reloading on device change
+  - Management of sound volume and brightness values
+
+**10.0-patron-3-alpha-2.2**
+
+__French:__
+- Correction de la detection du RGB DUAL 1
+
+__English:__
+- Fix RGB DUAL 1 detection
+
+**Version 10.0-patron-3-alpha-2.1**
+
+__French:__
+- Correction des L1/R1 dans les listes des menus
+- Correction de la configuration de l'eeprom XBox
+- Correction d'une erreur de configuration QT6 (impact possible sur Dolphin PC, à tester)
+- Correction pour le blocage sur écran noir au reboot ou shutdown sur le Steam Deck
+- Correction du contrôle du volume et de la luminosité avec les hotkeys (volumed)
+- Correction des options de Xemu (Xbox)
+
+__English:__
+- Fix L1/R1 in menu selection lists
+- Fix xbox eeprom configuration file
+- Fix QT6 configuration mistake (possible impact on Dolphin PC, test it!)
+- Fix blackscreen after reboot or shutdown on SteamDeck
+- Fix volume & luminosity control with hotkeys (volumed)
+- Fix Xemu options (Xbox)
+
+**Version 10.0-patron-3-alpha-2**
+
+__French:__
+- Ajout du support du core gearsystem (sega 8 bits) sur CRT
+- Activation du softpatching sur geargrafx
+- Support du guncon 2 pour gearsystem
+- Correction de la sauvegarde des scores pour Mame 0.258 et 0.278
+- Correction de la copie initiale du fichier de configuration de l'eeprom xbox
+- Désactivation du rembobinage sur les systèmes nds et ps2
+- Correction de la qualité de l'image sur RRGBD2 en 480p
+- Correction de la qualité de l'image sur crt + RPi4 avec superrez 8x par défaut
+- Ajout des entrées 15kHz et 31kHz à la place de AUTO dans la sélection du type d'écran
+- Ajout du support 50 60hz pour scummvm sur CRT
+- Fix du menu avancé de sélection des résolutions sur PC
+- Suppression de lineapple
+- Correction des L1/R1 dans les menus
+- Correction des caractères manquants quand on sort d'un jeu (#3 !)
+- Correction de tous les flags disabled manquant dans les éléments de thème
+- Correction des options de subset traduites dans d'autres langue que l'anglais
+
+__English:__
+- Added support for the core gearsystem (Sega 8-bit) on CRT
+- Activated softpatching on geargrafx
+- Support for Guncon 2 for gearsystem
+- Fixed score saving for Mame 0.258 and 0.278
+- Fixed initial copying of Xbox EEPROM configuration file
+- Disabled rewinding on NDS and PS2 systems
+- Fixed image quality on RRGBD2 in 480p
+- Fixed image quality on CRT + RPi4 with default 8x superrez
+- Added 15kHz and 31kHz entries instead of AUTO in the screen type selection
+- Added 50/60Hz support for ScummVM on CRT
+- Fix advanced resolution for PC
+- Removed lineapple
+- Fix L1/R1 in menus
+- Fix missing characters when returning from games (#3 !)
+- Fix all missing disabled flags in themes elements
+- Fix localized subset options
+
+
+**10.0-patron-3-alpha-1.1**
+
+__French:__
+- Correction des extensions plus détectées
+- Correction des caractères manquants
+- Ajout de la selection de frequences pour libretro-scummvm
+- Correction du chemin des bios dans libretro-ps2
+- Correction des vibrations dans XEmu
+
+__English:__
+- Fix undetected rom extensions
+- Fix missing characters
+- Add frequency selection for libretro-scummvm
+- Fix bios path in libretro-ps2
+- Fix vibration bindings in XEmu
+
+
+**10.0-patron-3-alpha-1**
+
+__French:__
+- Xbox : génération automatique de l'eeprom si elle n'existe pas + modification via la configuration avancée de l'émulateur
+- PS2 : changement du core (lr-pcsx2 -> lr-ps2)
+- Correction des variables game.* dans les thèmes
+- Correction de la taille des icônes dans la barre d'aide
+- Passage de dosbox pure à la version 1.0-preview-2
+- Correction du framerate de dosbox-pure sur CRT
+- Passage du plugin kodi netflix à la version v1.23.5
+- Correction du message du répertoire bios sur fresh install
+- Correction du répertoire des bios Amiberry
+- Correction du tearing en mode 240p forcé sur CRT multi-fréquence
+- Ajout d'une option pour forcer le 384p sur les écrans trifréquence et CRT 15/24 kHz
+- Correction de l'écran de démarrage pour RGB DUAL sur la sortie HDMI
+- Correction de tous les modèles RG353M
+- Correction des overlays sur les jeux tate
+- Correction des l1/r1 dans la liste des bios
+- Correction de l'identification des extensions d'archives (evite les erreurs .dosz)
+- Correction des caractères manquant
+
+__English:__
+- Xbox: automatic generation of eeprom if non-existent + modification via advanced emulator configuration
+- PS2: core change (lr-pcsx2 -> lr-ps2)
+- Fix game.* variables in themes
+- Fix helpbar icon size
+- Bumped dosbox pure to 1.0-preview-2
+- Fixed dosbox-pure framerate on CRT
+- Bump kodi netflix plugin to v1.23.5
+- Fix bios directory message on fresh
+- Fix Amiberry bios directory
+- Fix tearing on forced 240p mode on multi freq CRT
+- Add force 384p option on trifreq and 15/24khz crt screens
+- Fix splash screen for RGB DUAL on hdmi output
+- Fix RG353M all models
+- Fix overlays on tate games
+- Fix l1/r1 in bios list
+- Fix archive extension identification (avoid .dosz false errors)
+- Fix missing font characters
+
+
 ## Version 10
 
 ### Hardware
