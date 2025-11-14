@@ -119,7 +119,6 @@ String GameRunner::CreateCommandLine(const FileData& game, const EmulatorData& e
          .Replace("%CRT%", BuildCRTOptions(game, emulator, data.Crt(), RotationManager::ShouldRotateGame(game), demo))
          .Replace("%VIDEO_BACKEND%", video_backend);
 
-
   int luminosity = RecalboxConf::Instance().GetGlobalLightgunLuminosity();
   if (!game.Metadata().IsDefaultLightgunLuminosity())
    luminosity = game.Metadata().LightgunLuminosity();
@@ -248,6 +247,9 @@ bool GameRunner::RunGame(FileData& game, const EmulatorData& emulator, const Gam
   // Update last played time
   game.Metadata().SetLastPlayedNow();
 
+  // Ensure no font has been created during GL context shutdown
+  FontManager::Instance().ClearFontCaches();
+
   return exitCode == 0;
 }
 
@@ -292,7 +294,6 @@ GameRunner::DemoRunGame(const FileData& game, const EmulatorData& emulator, int 
          .Append(" -demoduration ").Append(duration)
          .Append(" -demoinfoduration ").Append(infoscreenduration);
 
-
   int exitCode = -1;
   {
     Sdl2Runner sdl2Runner;
@@ -309,6 +310,9 @@ GameRunner::DemoRunGame(const FileData& game, const EmulatorData& emulator, int 
     Board::Instance().SetPerformanceGovernance(IBoardInterface::PerformanceGovernance::PowerSave);
     NotificationManager::Instance().Notify(game, Notification::EndDemo);
     { LOG(LogInfo) << "[Run] Demo exit code :	" << exitCode; }
+
+    // Ensure no font has been created during GL context shutdown
+    FontManager::Instance().ClearFontCaches();
 
     // Configgen returns an exitcode 0x33 when the user interact with any pad/mouse
     if (exitCode == 0x33)
@@ -420,6 +424,9 @@ bool GameRunner::RunKodi()
     case 11: { MainRunner::RequestQuit(MainRunner::ExitState::Shutdown);     return true; }
     default: break;
   }
+
+  // Ensure no font has been created during GL context shutdown
+  FontManager::Instance().ClearFontCaches();
 
   return exitCode == 0;
 }
