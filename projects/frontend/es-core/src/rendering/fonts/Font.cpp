@@ -640,7 +640,7 @@ void NewFont::DrawText(NewFont::TextChunkList& strings, const Rectangle& into, f
 void NewFont::ClearCaches()
 {
   // Clear default texture
-  mCurrentTexture = Texture();
+  mCurrentTexture.Clear();
 
   // Clear store & free all glyph texture
   mGlyphStore.CleanUp();
