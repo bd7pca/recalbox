@@ -214,7 +214,7 @@ bool ThemeManager::AnalyseAndSwitch(WindowManager& window, const Path& themePath
     bool compatible = ((currentCompatibility & compatibility) != 0) &&
                       ((currentResolution & resolutions) != 0) &&
                       (!tate || hasFlag(compatibility, ThemeData::Compatibility::Tate)) &&
-                      (recalboxVersion <= sRecalboxMinimumCompatibilityVersion);
+                      (recalboxVersion >= sRecalboxMinimumCompatibilityVersion);
     if (switchTheme)
     {
       if (!compatible)
@@ -229,8 +229,11 @@ bool ThemeManager::AnalyseAndSwitch(WindowManager& window, const Path& themePath
                                              .Append(' ').Append(ThemeData::GetResolutionList(resolutions)).Append(String::CRLF) : String::Empty;
         String tateIssue = tate && !hasFlag(compatibility, ThemeData::Compatibility::Tate) ?
                            String("- ").Append(_("You're in TATE mode and this theme does not seem to support TATE.")).Append(String::CRLF) : String::Empty;
-        String message = _("This theme may have one or more compatibility issues with your current display:\n").Append(modeIssue).Append(resolutionIssue).Append(tateIssue).Append(String::CRLF).Append("Are you sure to activate this theme?");
-        window.pushGui(new GuiMsgBox(window, message, _("YES"), [&window]{ ThemeManager::Instance().DoThemeChange(&window); }, _("NO"), {}));
+        String versionIssue = (recalboxVersion < sRecalboxMinimumCompatibilityVersion) ?
+                              String("- ").Append(_("The theme version is too old and the theme may not work properly.")).Append(String::CRLF) : String::Empty;
+        String message = _("This theme may have one or more compatibility issues with your current display:\n").Append(modeIssue).Append(resolutionIssue).Append(tateIssue).Append(versionIssue).Append(String::CRLF).Append("Are you sure to activate this theme?");
+        String themeName = themePath.Filename();
+        window.pushGui(new GuiMsgBox(window, message, _("YES"), [&window, themeName]{ RecalboxConf::Instance().SetThemeFolder(themeName).Save(); ThemeManager::Instance().DoThemeChange(&window); }, _("NO"), {}));
       }
       else
       {
