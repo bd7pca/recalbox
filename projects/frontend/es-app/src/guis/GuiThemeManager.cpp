@@ -702,9 +702,9 @@ GuiThemeManager::ThemeDescriptor::ThemeDescriptor(const String& baseUrl, const S
   // Fill in global information
   mInstallFolder = installationFolder;
   mName = json["name"].GetString();
-  int major = (int)json["version"].GetFloat();
-  int minor = (int)(json["version"].GetFloat() - (float)major) * 100;
-  mVersion = (major << 8) | minor;
+  String version(json["version"].GetFloat()); version.TrimRight('0');
+  if (String major, minor; version.Extract('.', major, minor, true)) mVersion = (major.AsInt() << 8) + minor.AsInt();
+  else                                                               mVersion = version.AsInt() << 8;
   mRecalbox = json["recalbox-version"].GetFloat();
   mAuthor = json["author"].GetString();
   if (String s = String("description.").Append(lccc); json.HasMember(s.c_str())) mDescription = json[s.c_str()].GetString();

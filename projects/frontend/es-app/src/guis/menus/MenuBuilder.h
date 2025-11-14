@@ -129,7 +129,11 @@ class MenuBuilder : public Menu
      * Component
      */
 
-    void onShow() final { RequestRebuildMenu(-1); }
+    void onShow() final
+    {
+      // NOP NOP - Cause  delayed message from ItemSelectors to crash because target no longer exists
+      //RequestRebuildMenu(-1);
+    }
 
     /*
      * Reboot/Relaunch management
