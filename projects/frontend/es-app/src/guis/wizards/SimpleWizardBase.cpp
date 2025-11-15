@@ -62,6 +62,7 @@ SimpleWizardBase::SimpleWizardBase(WindowManager& window, const String& title, i
 
   // Text
   mText = std::make_shared<TextComponent>(window, "", menuTheme.Text().font, menuTheme.Text().color, ::Alignment::Center);
+  mText->setMultiline(true);
   mGrid.setEntry(mText, Vector2i(3, 1), false, true, Vector2i(1,1) );
 
   // Set Window position/size
