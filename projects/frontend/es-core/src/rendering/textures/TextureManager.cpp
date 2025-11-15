@@ -153,7 +153,7 @@ Texture TextureManager::Create(const Path& path, int targetWidth, int targetHeig
   }
 
   // Create texture
-  Texture newTexture(new TextureHolder(path, targetWidth, targetHeight, properties));
+  Texture newTexture(new TextureHolder(path, targetWidth, targetHeight, properties, *this));
   TextureHolderCreated(newTexture.mTexture); // TODO: usefulness? already done in Texture creation
 
   // Add to map?
@@ -302,4 +302,12 @@ int TextureManager::ThreadPoolNextFeedIndex(const std::vector<IndexedFeed<Textur
       selectedIndex = i;
     }
   return selectedIndex;
+}
+
+void TextureManager::ConfigureHttpClient(const String& url, HttpClient& client)
+{
+  Mutex::AutoLock locker(mMutexStorage);
+  for(IHttpConfiguration* configurator : mHttpConfigurationFilter)
+    if (configurator != nullptr)
+      configurator->ConfigureHttpClient(url, client);
 }

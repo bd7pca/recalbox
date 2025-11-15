@@ -57,7 +57,7 @@ class TextureHolder : private INoCopy, public IUnloadable
      * @param path File to load
      * @param properties Texture properties
      */
-    explicit TextureHolder(const Path& path, Properties properties = Properties::None);
+    explicit TextureHolder(const Path& path, Properties properties, IHttpConfiguration& httpConfigure);
 
     /*!
      * @brief Build a new texture
@@ -66,7 +66,7 @@ class TextureHolder : private INoCopy, public IUnloadable
      * @param targetWidth target height (for SVG only)
      * @param properties Texture properties
      */
-    explicit TextureHolder(const Path& path, int targetWidth, int targetHeight, Properties properties = Properties::None);
+    explicit TextureHolder(const Path& path, int targetWidth, int targetHeight, Properties properties, IHttpConfiguration& httpConfigure);
 
     /*!
      * @brief Destructor
@@ -492,7 +492,7 @@ class TextureHolder : private INoCopy, public IUnloadable
     static bool IdentifySVG(const Path& path) { return path.Extension().ToLowerCase() == ".svg"; }
 
     //! Create image manager regarding file type
-    static IImage* CreateImage(const Path& path) { return IdentifySVG(path) ? ((IImage*)new Svg(path)) : ((IImage*)new Png(path)); }
+    static IImage* CreateImage(const Path& path, IHttpConfiguration& httpConfigure) { return IdentifySVG(path) ? ((IImage*)new Svg(path, httpConfigure)) : ((IImage*)new Png(path, httpConfigure)); }
 
     friend class Texture;
 };

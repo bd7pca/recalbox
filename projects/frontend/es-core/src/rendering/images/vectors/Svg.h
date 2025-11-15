@@ -18,8 +18,8 @@ class Svg : public IImage
      * @brief Default constructor
      * @param svgPath Path to .svg file
      */
-    explicit Svg(const Path& svgPath)
-      : IImage(svgPath)
+    explicit Svg(const Path& svgPath, IHttpConfiguration& httpConfigure)
+      : IImage(svgPath, httpConfigure)
       , mImage(nullptr)
     {
     }
