@@ -28,9 +28,17 @@ class GuiThemeManager: public Gui
                      , public PictureSliderComponent::IChangeNotifications
                      , public HttpClient::IDownload
                      , public IThemeSwitchable
+                     , private IHttpConfiguration
 {
   public:
+    /*!
+     * @brief Constructor
+     * @param window Window manager
+     * @param resolver Global variable resolver
+     */
     explicit GuiThemeManager(WindowManager& window, IGlobalVariableResolver& resolver);
+
+    ~GuiThemeManager() final;
 
   private:
     //! Installation temp folder
@@ -84,7 +92,7 @@ class GuiThemeManager: public Gui
          * @param folder Folder
          * @param active Active ?
          */
-        ThemeListItem(const String& baseUrl, const String& folder, bool active) : mBaseUrl(baseUrl), mFolder(folder), mActive(active) {}
+        ThemeListItem(const String& baseUrl, const String& folder, bool active, bool patron) : mBaseUrl(baseUrl), mFolder(folder), mActive(active), mPatron(patron) {}
 
         //! base url
         [[nodiscard]] const String& BaseURL() const { return mBaseUrl; }
@@ -92,14 +100,18 @@ class GuiThemeManager: public Gui
         [[nodiscard]] const String& SubFolder() const { return mFolder; }
         //! Active ?
         [[nodiscard]] bool Active() const { return mActive; }
+        //! Patron ?
+        [[nodiscard]] bool Patron() const { return mPatron; }
 
       private:
-        //! Bas eurl
+        //! Base url
         String mBaseUrl;
         //! Sub folder
         String mFolder;
         //! Active ?
         bool mActive;
+        //! Patreon ?
+        bool mPatron;
     };
 
     /*!
@@ -107,7 +119,7 @@ class GuiThemeManager: public Gui
      */
     struct ThemeDescriptor
     {
-      ThemeDescriptor(const String& baseUrl, const String& installationFolder, const String& content);
+      ThemeDescriptor(const String& baseUrl, const String& installationFolder, const String& content, bool patron);
 
       struct Screenshots
       {
@@ -137,6 +149,7 @@ class GuiThemeManager: public Gui
       int mBestFileSelected;        //!< Best selected file in the available list
       int mBestScreenshotSelected;  //!< Best selected screenshot from the file list
       int mBestFileSelectedZipSize; //!< Zip size in byte
+      bool mPatron;                 //!< Patron theme ?
       bool mValid;                  //! Descriptor is valid ?
 
       //! Compatibility build from all file compatibilities
@@ -184,6 +197,9 @@ class GuiThemeManager: public Gui
     //! FHD Icon (resolution)
     std::shared_ptr<PictureComponent> mFHD;
 
+    //! Patreon only logo
+    std::shared_ptr<PictureComponent> mPatreonOnly;
+
     //! Markdown component
     std::shared_ptr<MarkdownText> mDescription;
 
@@ -223,10 +239,11 @@ class GuiThemeManager: public Gui
 
     /*!
      * @brief Deserialize theme list
-     * @param baseUrl
-     * @param content
+     * @param baseUrl Base url (repo URL)
+     * @param content json list
+     * @param patron True for a a patreon theme, false otherwise
      */
-    void DeserializeThemeList(const String& baseUrl, const String& content);
+    void DeserializeThemeList(const String& baseUrl, const String& content, bool patron);
 
     /*
      * Component
@@ -343,4 +360,15 @@ class GuiThemeManager: public Gui
      * @param refreshOnly True if we need to refresh components only
      */
     void SwitchToTheme(const ThemeData& theme, bool refreshOnly, IThemeSwitchTick* interface) override;
+
+    /*
+     * IHttpConfiguration
+     */
+
+    /*!
+     * @brief Configure the given http client
+     * @param url Url
+     * @param client Client to configure
+     */
+    void ConfigureHttpClient(const String& url, HttpClient& client) override;
 };

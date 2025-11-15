@@ -96,6 +96,10 @@ GuiThemeManager::GuiThemeManager(WindowManager& window, IGlobalVariableResolver&
   mHD = std::make_shared<PictureComponent>(window, Path(":/themes/hd.svg"), ImgProps::KeepRatio, margin, margin); mHD->setColor(menuTheme.Title().color);
   mFHD = std::make_shared<PictureComponent>(window, Path(":/themes/fhd.svg"), ImgProps::KeepRatio, margin, margin); mFHD->setColor(menuTheme.Title().color);
 
+  // Patreon only
+  mPatreonOnly = std::make_shared<PictureComponent>(window, Path(":/patreon_only.svg"), ImgProps::KeepRatio, margin, margin); mFHD->setColor(menuTheme.Title().color);
+  mPatreonOnly->setColor(0);
+
   // Picture slider
   mPictures = std::make_shared<PictureSliderComponent>(window, ImgProps::KeepRatio, this);
   mPictures->SetBackgroundColor(0xFFFFFF20);
@@ -150,8 +154,16 @@ GuiThemeManager::GuiThemeManager(WindowManager& window, IGlobalVariableResolver&
   }
   mGrid.setEntry(mThemeName, { 1, 9 }, false, true, { 8, 1 });
   mGrid.setEntry(mDescription, { 1, 10 }, false, true, { 8, 1 });
+  mGrid.setEntry(mPatreonOnly, { 8, 10 }, false, true);
 
   mGrid.setSize(width, height);
+
+  TextureManager::Instance().RegisterHttpFilter(this);
+}
+
+GuiThemeManager::~GuiThemeManager()
+{
+  TextureManager::Instance().UnregisterHttpFilter(this);
 }
 
 bool GuiThemeManager::ProcessInput(const InputCompactEvent& event)
@@ -185,13 +197,13 @@ int GuiThemeManager::Execute(GuiWaitLongExecution<bool, int>& from, const bool& 
 
   // Get public themes
   String url(publicHubUrl); url.Append("/-/raw/main/list.json");
-  if (String content; http.Execute(url, content, false, 3)) DeserializeThemeList(publicHubUrl, content);
+  if (String content; http.Execute(url, content, false, 3)) DeserializeThemeList(publicHubUrl, content, false);
   else return -3;
   // get patron themes
   if (IsPatron)
   {
     url.Assign(privateHubUrl); url.Append("/-/raw/main/list.json");
-    if (String content; http.Execute(url, content, false, 3)) DeserializeThemeList(privateHubUrl, content);
+    if (String content; http.Execute(url, content, false, 3)) DeserializeThemeList(privateHubUrl, content, true);
     else { LOG(LogError) << "[GuiThemeManager] Error loading Patron theme list !"; }
   }
 
@@ -207,7 +219,7 @@ int GuiThemeManager::Execute(GuiWaitLongExecution<bool, int>& from, const bool& 
       url.Assign(baseUrl); url.Append("/descriptor.json");
       String content;
       if (!http.Execute(url, content, false, 3)) { LOG(LogError) << "[GuiThemeManager] Error downloading descriptor " << url; continue; }
-      if (ThemeDescriptor descriptor = ThemeDescriptor(baseUrl, item.SubFolder(), content); descriptor.mValid)
+      if (ThemeDescriptor descriptor = ThemeDescriptor(baseUrl, item.SubFolder(), content, item.Patron()); descriptor.mValid)
       {
         mDescriptors.push_back(descriptor);
         ++count;
@@ -232,7 +244,7 @@ void GuiThemeManager::Completed(const bool& parameter, const int& result)
   else PopulateUI();
 }
 
-void GuiThemeManager::DeserializeThemeList(const String& baseUrl, const String& content)
+void GuiThemeManager::DeserializeThemeList(const String& baseUrl, const String& content, bool patron)
 {
   rapidjson::Document json;
   json.Parse(content.c_str());
@@ -241,7 +253,7 @@ void GuiThemeManager::DeserializeThemeList(const String& baseUrl, const String& 
   for(const auto& theme : json["themes"].GetArray())
   {
     if (!theme.HasMember("folder")) { LOG(LogError) << "[GuiThemeManager] Missing older entry in theme lists from: " << baseUrl; continue; }
-    mListItems.push_back({ baseUrl, theme["folder"].GetString(), theme.HasMember("active") && theme["active"].IsBool() ? theme["active"].GetBool() : true });
+    mListItems.push_back({ baseUrl, theme["folder"].GetString(), theme.HasMember("active") && theme["active"].IsBool() ? theme["active"].GetBool() : true, patron });
   }
 }
 
@@ -295,12 +307,13 @@ void GuiThemeManager::RefreshUI(int index)
   mVGA->setColor(hasFlag(resolutions, ThemeData::Resolutions::VGA) ? compatibleColor : notCompatibleColor);
   mHD->setColor(hasFlag(resolutions, ThemeData::Resolutions::HD) ? compatibleColor : notCompatibleColor);
   mFHD->setColor(hasFlag(resolutions, ThemeData::Resolutions::FHD) ? compatibleColor : notCompatibleColor);
+  mPatreonOnly->setColor(descriptor.mPatron ? compatibleColor : 0);
 
   // Refresh markdown informations
   String md(MarkdownTools::Bold(_("Author")));
   md.Append(':').Append(' ').Append(descriptor.mAuthor).Append(String::CRLF);
   md.Append(MarkdownTools::Bold(_("Version"))).Append(':').Append(' ').Append(descriptor.mVersion >> 8).Append('.').Append(descriptor.mVersion & 0xFF).Append(String::CRLF);
-  md.Append(MarkdownTools::Bold(_("From Recalbox"))).Append(':').Append(' ').Append(descriptor.mRecalbox).Append(String::CRLF);
+  md.Append(MarkdownTools::Bold(_("Compatible with"))).Append(':').Append(LEGACY_STRING(" Recalbox v")).Append(descriptor.mRecalbox).Append(' ').Append("and later versions").Append(String::CRLF);
   md.Append(MarkdownTools::Bold(_("Download Size"))).Append(':').Append(' ').Append(Sizes(descriptor.mBestFileSelectedZipSize).ToHumanSize()).Append(String::CRLF);
   md.Append(MarkdownTools::Bold(_("Description"))).Append(':').Append(' ').Append(descriptor.mDescription);
   mDescription->SetText(md);
@@ -322,6 +335,7 @@ void GuiThemeManager::AnalyseThemeDescriptors()
 
   // Run though valid descriptors
   HttpClient http;
+  if (PatronInfo::Instance().IsPatron()) http.SetBearer(PatronInfo::Instance().Token());
   for(ThemeDescriptor& descriptor : mDescriptors)
   {
     int fileIndex = 0;
@@ -526,6 +540,7 @@ InstallError GuiThemeManager::Execute(GuiWaitLongExecution<int, InstallError>& f
 
   from.SetText((_F(_("Downloading theme {0}")) / descriptor.mName).ToString());
   HttpClient http;
+  if (PatronInfo::Instance().IsPatron()) http.SetBearer(PatronInfo::Instance().Token());
   Path tmpZip = Path(sInstallationTmpFolder) / "theme.zip";
   mGuiInstaller = &from;
   if (http.Execute(descriptor.mFiles[descriptor.mBestFileSelected].mFiles, tmpZip, this, true, 10))
@@ -681,7 +696,14 @@ void GuiThemeManager::SwitchToTheme(const ThemeData& theme, bool refreshOnly, IT
   mGrid.setRowHeightPerc(9, ((float)menuTheme.Text().font->Height() * 1.5f) / Renderer::Instance().DisplayHeightAsFloat());
 }
 
-GuiThemeManager::ThemeDescriptor::ThemeDescriptor(const String& baseUrl, const String& installationFolder, const String& content)
+void GuiThemeManager::ConfigureHttpClient(const String& url, HttpClient& client)
+{
+  // Configure bearer for inner domains
+  if (url.Contains(".recalbox.com"))
+    if (PatronInfo::Instance().IsPatron()) client.SetBearer(PatronInfo::Instance().Token());
+}
+
+GuiThemeManager::ThemeDescriptor::ThemeDescriptor(const String& baseUrl, const String& installationFolder, const String& content, bool patron)
   : mValid(false)
 {
   String language("en");
@@ -700,6 +722,7 @@ GuiThemeManager::ThemeDescriptor::ThemeDescriptor(const String& baseUrl, const S
   if (!json.HasMember("author") || !json["author"].IsString()) { LOG(LogError) << "[GuiThemeManager] Missing author or incorrect type in descriptor from: " << baseUrl; return; }
   if (!json.HasMember("files") || !json["files"].IsArray()) { LOG(LogError) << "[GuiThemeManager] Missing file array or incorrect type in descriptor from: " << baseUrl; return; }
   // Fill in global information
+  mPatron = patron;
   mInstallFolder = installationFolder;
   mName = json["name"].GetString();
   String version(json["version"].GetFloat()); version.TrimRight('0');

@@ -15,6 +15,7 @@
 class TextureManager : public StaticLifeCycleControler<TextureManager>
                      , public IThreadPoolWorkerInterface<Texture, RenderingError>
                      , public ITextureCacheControl
+                     , public IHttpConfiguration
 {
   private:
     //! Thread pool
@@ -28,6 +29,9 @@ class TextureManager : public StaticLifeCycleControler<TextureManager>
 
     //! Storage protection
     Mutex mMutexStorage;
+
+    //! Http filtering/configuration
+    HashSet<IHttpConfiguration*> mHttpConfigurationFilter;
 
     /*!
      * @brief Unload the oldest texture to free memory
@@ -77,6 +81,15 @@ class TextureManager : public StaticLifeCycleControler<TextureManager>
      */
     void TextureHolderDestroyed(TextureHolder* textureDestroyed);
 
+    /*
+     * IHttpProvider
+     */
+
+    /*!
+     * @brief Configure the given http client
+     */
+    void ConfigureHttpClient(const String& url, HttpClient& client) final;
+
     friend class TextureHolder;
 
   public:
@@ -88,7 +101,7 @@ class TextureManager : public StaticLifeCycleControler<TextureManager>
     /*!
      * @brief Desfault destructor
      */
-    ~TextureManager() = default;
+    ~TextureManager() override = default;
 
     /*!
      * @brief Create a new texture
@@ -169,5 +182,17 @@ class TextureManager : public StaticLifeCycleControler<TextureManager>
      * @brief For debug purpose only
      */
     void ShowStatistics();
+
+    /*!
+     * @brief Register a configurator for the given url part
+     * @param httpConfigure Http configuration interface
+     */
+    void RegisterHttpFilter(IHttpConfiguration* httpConfigure) { Mutex::AutoLock locker(mMutexStorage); mHttpConfigurationFilter.insert(httpConfigure); }
+
+    /*!
+     * @brief Unregister a previously assigned filter
+     * @param httpConfigure Http configuration interface
+     */
+    void UnregisterHttpFilter(IHttpConfiguration* httpConfigure) { Mutex::AutoLock locker(mMutexStorage); mHttpConfigurationFilter.erase(httpConfigure); }
 };
 
