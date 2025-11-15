@@ -616,6 +616,7 @@ void MenuProvider::MenuActionTriggered(ItemAction& item, int id)
       assert(item.Context().HasScript() && "No script context");
       MenuModalUserScript::CreateUserScriptRunner(mWindow, item.Context().Script()->mIndex);
       break;
+    }
     case MenuItemType::ThemeManager:
     {
       mWindow.pushGui(new GuiThemeManager(mWindow, mResolver));
