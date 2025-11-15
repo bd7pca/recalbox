@@ -91,7 +91,7 @@ void GuiBiosMd5::BuildUI()
   mList->setColorAt(sColorIndexHalf, (menuTheme.Text().color & 0xFFFFFF00) | 0x80);
   mList->setColorAt(sColorIndexRed, 0xFF000022); // Red
   mList->setColorAt(sColorIndexGray, 0x00000022); // Yellow
-  mList->setColorAt(sColorIndexGreen, 0x00FF0022); // Greeen
+  mList->setColorAt(sColorIndexGreen, 0x00FF0022); // Green
   mList->setHorizontalMargin(Renderer::Instance().DisplayWidthAsFloat() * 0.95f * 0.01f);
   mList->setSelectorHeight((float)menuTheme.SmallText().font->Height() * 1.5f);
   mGrid.setEntry(mList, Vector2i(1,2), true, false, Vector2i(1, 1));
@@ -123,8 +123,14 @@ void GuiBiosMd5::onSizeChanged()
 
   // Resize all components
   float marginPercent = 0.95f;
-  mTitle->setSize(marginPercent * mGrid.getColWidth(1), mGrid.getRowHeight(0));
-  mHeader->setSize(marginPercent * mGrid.getColWidth(1), mGrid.getRowHeight(1));
+
+  // Title and Header need to be anchored to the grid manually
+  mTitle->setPosition(mGrid.getColWidth(0), 0);
+  mTitle->setSize(mGrid.getColWidth(1), mGrid.getRowHeight(0));
+
+  mHeader->setPosition(mGrid.getColWidth(0), mGrid.getRowHeight(0));
+  mHeader->setSize(mGrid.getColWidth(1), mGrid.getRowHeight(1));
+
   // List need to be anchored to the grid manually
   mList->setPosition(mGrid.getColWidth(0), mGrid.getRowHeight(0, 1));
   mList->setSize(mGrid.getColWidth(1), mGrid.getRowHeight(2));
