@@ -14,8 +14,8 @@
 #include <Renderer.h>
 #include <FreeImage.h>
 
-TextureHolder::TextureHolder(const Path& path, int targetWidth, int targetHeight, TextureHolder::Properties properties)
-  : mImage(*CreateImage(path))
+TextureHolder::TextureHolder(const Path& path, int targetWidth, int targetHeight, TextureHolder::Properties properties, IHttpConfiguration& httpConfigure)
+  : mImage(*CreateImage(path, httpConfigure))
   , mLastUse(0)
   , mErrorCount(0)
   , mReferenceCount(0)
@@ -31,8 +31,8 @@ TextureHolder::TextureHolder(const Path& path, int targetWidth, int targetHeight
   TextureManager::Instance().TextureHolderCreated(this);
 }
 
-TextureHolder::TextureHolder(const Path& path, TextureHolder::Properties properties)
-  : TextureHolder(path, 0, 0, properties)
+TextureHolder::TextureHolder(const Path& path, TextureHolder::Properties properties, IHttpConfiguration& httpConfigure)
+  : TextureHolder(path, 0, 0, properties, httpConfigure)
 {
 }
 

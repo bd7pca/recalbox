@@ -63,7 +63,7 @@ void ThemeManager::LoadMainTheme()
   }
 
   mMain.Reset();
-  mMain.FetchCompatibility(root, mCompatibility, mResolutions, mName, mVersion, mRecalboxVersion);
+  ThemeData::FetchCompatibility(root, mCompatibility, mResolutions, mName, mVersion, mRecalboxVersion);
   mMain.LoadMain(root);
   mMenu.Load(mMain);
 }

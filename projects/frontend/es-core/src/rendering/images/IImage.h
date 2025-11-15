@@ -9,6 +9,7 @@
 #include <utils/os/fs/Path.h>
 #include <utils/storage/Array.h>
 #include <utils/os/system/Mutex.h>
+#include <rendering/textures/IHttpConfiguration.h>
 
 class IImage
 {
@@ -17,8 +18,9 @@ class IImage
      * @brief Default construtor
      * @param imagePath Image file path
      */
-    explicit IImage(const Path& imagePath)
+    explicit IImage(const Path& imagePath, IHttpConfiguration& httpConfigure)
       : mPath(imagePath)
+      , mHttpConfiguration(httpConfigure)
     {
     }
 
@@ -57,6 +59,9 @@ class IImage
 
     //! Operation locker
     Mutex mLocker;
+
+    //! Http provider
+    IHttpConfiguration& mHttpConfiguration;
 
     /*!
      * @brief Load the resource pointed by mPath into the given ByteArray

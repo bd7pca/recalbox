@@ -17,8 +17,8 @@ class Png : public IImage
      * @brief Default constructor
      * @param svgPath Path to .png file
      */
-    explicit Png(const Path& svgPath)
-      : IImage(svgPath)
+    explicit Png(const Path& svgPath, IHttpConfiguration& httpConfigure)
+      : IImage(svgPath, httpConfigure)
       , mWidth(0)
       , mHeight(0)
     {
