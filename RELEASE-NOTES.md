@@ -4,6 +4,54 @@ This file will be processed and will be distributed with Recalbox Releases.
 The text, located between the first `## Version XXX` and the second one, will appear
 as release notes for end user on a Recalbox upgrade.
 
+## Version 10.0-patron-4-alpha-2
+
+__French__ :
+- Correction de la position du titre dans la liste bios md5.
+- Correction des textes du wizard d'installation pour odroid et rg5XX.
+- Les scripts utilisateur sont de retour (scripts bash et python personnalisés que vous pouvez exécuter à partir du menu recalbox ou automatiquement).
+- Remplacement de l'émulateur Amiga par défaut, lr-puae (nouveau par défaut) remplace lr-uae4arm sur RPi5 et PC.
+- Nouveau thème par défaut maintenant compatible avec les devices portables (ordoid, anbernic, GPiCase...)
+- Fix logo sur les gamelist pour l'ancien thème
+
+__English__ :
+- Fix title position in bios md5 list
+- Fix install wizard texts for odroid and rgXXX
+- Userscripts are back (custom bash and python scripts you can run from the recalbox menu or automatically)
+- Replace default Amiga emulator, set lr-puae (new default)  in place of lr-uae4arm on RPi5 & PC
+- New default theme now compatible with portable devices (Ordroid, Anbernic, GPiCase, etc.)
+- Fixed logo on game lists for the old theme
+
+
+**10.0-patron-4-alpha-1**
+
+
+__French :__
+- Ajout du theme manager. Parcourrez les thèmes de notre dépôt en ligne: installez, mettez à jour ou supprimez à votre guise.
+- Correction de l'affichage de la version dans les menus.
+- Accélération de la mise hors tension sur RPi5.
+- La vidéo d'installation fraîche montre désormais Recalbox 10 (merci à ato).
+- Correction de la sélection du type d'écran RGB DUAL 2.
+- Correction d'un chemin d'accès aux bios de ScummVM
+
+__English:__
+- New theme manager. Browse, install, update or remove themes from our only repository
+- Fix display of version in menus
+- Speed up power off on RPi5
+- Fresh install video now shows Recalbox 10 (thanks to ato)
+- Fix RGB DUAL 2 screen type selection
+- Fix bios path in ScummVM
+
+**Version 10.0-patron-3.1**
+
+__French :__
+- Correction de l'exctinction sur le boitier PI64Case
+- Correction du lancement des jeux gamecube avec libretro-dolphin
+
+__English:__
+- Fix PI64Case shutdown feature
+- Fix gamecube game launch on libretro-dolphin
+
 ## Version 10
 
 ### Hardware
