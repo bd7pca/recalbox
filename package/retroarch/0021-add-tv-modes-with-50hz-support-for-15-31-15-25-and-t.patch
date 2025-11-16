@@ -1,7 +1,7 @@
 From 637d2611bdb7b92569610d4aad4eb8de3632320f Mon Sep 17 00:00:00 2001
 From: digitalLumberjack <digitallumberjack@gmail.com>
 Date: Fri, 12 Sep 2025 12:24:19 +0200
-Subject: [PATCH 21/21] add tv modes with 50hz support for 15/31 15/25 and
+Subject: [PATCH 21/24] add tv modes with 50hz support for 15/31 15/25 and
  trifreq
 
 ---

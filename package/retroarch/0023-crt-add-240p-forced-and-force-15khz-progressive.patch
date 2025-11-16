@@ -1,7 +1,7 @@
 From cd0011271c7f582afc83fea1413e9ade3642289f Mon Sep 17 00:00:00 2001
 From: digitalLumberjack <digitallumberjack@gmail.com>
 Date: Tue, 23 Sep 2025 08:34:26 +0200
-Subject: [PATCH 23/23] crt: add 240p forced and force 15khz progressive
+Subject: [PATCH 23/24] crt: add 240p forced and force 15khz progressive
 
 ---
  deps/switchres/monitor.cpp | 7 ++++++-
