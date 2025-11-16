@@ -4,6 +4,7 @@
 #pragma once
 
 #include <utils/String.h>
+#include <utils/os/fs/Path.h>
 #include <usernotifications/ScriptAttributes.h>
 
 class ScriptOutputListenerInterface
