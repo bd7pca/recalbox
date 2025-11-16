@@ -1,7 +1,7 @@
 From c71aace38a543accf5eb9387db737ff54316bac3 Mon Sep 17 00:00:00 2001
 From: digitalLumberjack <digitallumberjack@gmail.com>
 Date: Fri, 21 Jun 2024 15:12:30 +0200
-Subject: [PATCH 13/20] add option to avoid interlaced modes on retroarch
+Subject: [PATCH 13/24] add option to avoid interlaced modes on retroarch
  switchres
 
 ---

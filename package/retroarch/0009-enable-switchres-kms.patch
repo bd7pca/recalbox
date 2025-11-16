@@ -1,7 +1,7 @@
 From 24607e74b7efb634e1ca9791f6cd8385440d2af5 Mon Sep 17 00:00:00 2001
 From: Bkg2k <bkg2k9@gmail.com>
 Date: Wed, 23 Feb 2022 10:02:49 +0100
-Subject: [PATCH 09/20] enable switchres kms
+Subject: [PATCH 09/24] enable switchres kms
 
 ---
  Makefile.common | 4 ++++
