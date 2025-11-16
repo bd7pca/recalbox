@@ -97,8 +97,8 @@ class LibretroCoreConfigCRTSwitchres:
         lines["duckstation_Display.AspectRatio"] = '"Auto"'
         lines["duckstation_Display.CropMode"] = '"None"'
         lines["duckstation_Console.Region"] = '"Auto"'
-        # if system.Name == "gba":
-        lines["mgba_gb_model"] = '"Game Boy Advance"'
+        if system.Name == "gba":
+            lines["mgba_gb_model"] = '"Game Boy Advance"'
         # if system.Name == "o2em":
         lines["o2em_crop_overscan"] = '"enabled"'
         # if system.Name in ["msx", "msx1", "msx2", "msxturbor"]:
