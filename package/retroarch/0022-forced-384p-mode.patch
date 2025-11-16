@@ -1,7 +1,7 @@
 From f9013ef11465cc37f5bb950111f913f01ec56c5e Mon Sep 17 00:00:00 2001
 From: digitalLumberjack <digitallumberjack@gmail.com>
 Date: Fri, 12 Sep 2025 13:28:59 +0200
-Subject: [PATCH 22/22] forced 384p mode
+Subject: [PATCH 22/24] forced 384p mode
 
 ---
  deps/switchres/monitor.cpp | 6 ++++++

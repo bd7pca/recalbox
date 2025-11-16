@@ -1,7 +1,7 @@
 From 54c32b05cd05b0f77781d8ac410558d8edb8275c Mon Sep 17 00:00:00 2001
 From: digitalLumberjack <digitallumberjack@gmail.com>
 Date: Tue, 8 Jul 2025 11:57:20 +0200
-Subject: [PATCH 17/20] controls: add common remap
+Subject: [PATCH 17/24] controls: add common remap
 
 ---
  configuration.c | 22 ++++++++++++++++++++++

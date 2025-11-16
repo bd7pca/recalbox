@@ -1,7 +1,7 @@
 From 2de7810ca6864688363c677e5d88ad6067d3b39b Mon Sep 17 00:00:00 2001
 From: Bkg2k <bkg2k9@gmail.com>
 Date: Wed, 23 Feb 2022 09:04:05 +0100
-Subject: [PATCH 02/20] fix egl
+Subject: [PATCH 02/24] fix egl
 
 ---
  Makefile.common | 2 +-
