@@ -44,6 +44,12 @@ template<class T> class StaticLifeCycleControler : public INoCopy
     static T& Instance();
 
     /*!
+     * @brief Check if instance available
+     * @return true if available
+     */
+    static bool Available();
+
+    /*!
      * @brief Check if the object is available
      * @return True if the object has been instantiated
      */
@@ -86,3 +92,8 @@ T& StaticLifeCycleControler<T>::Instance()
   __builtin_unreachable();
 }
 
+template<class T>
+bool StaticLifeCycleControler<T>::Available()
+{
+  return sInstance != nullptr;
+}
