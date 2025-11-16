@@ -1,7 +1,7 @@
 From bd1fe4fbfcbf251e58e00d2c6d77f13273ad7f9e Mon Sep 17 00:00:00 2001
 From: digitalLumberjack <digitallumberjack@gmail.com>
 Date: Fri, 12 Sep 2025 11:57:35 +0200
-Subject: [PATCH 20/20] add calibration-specific-menu-for-crt
+Subject: [PATCH 20/24] add calibration-specific-menu-for-crt
 
 ---
  config.def.h                      |   1 +
