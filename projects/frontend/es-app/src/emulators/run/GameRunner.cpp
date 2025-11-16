@@ -248,7 +248,8 @@ bool GameRunner::RunGame(FileData& game, const EmulatorData& emulator, const Gam
   game.Metadata().SetLastPlayedNow();
 
   // Ensure no font has been created during GL context shutdown
-  FontManager::Instance().ClearFontCaches();
+  if (FontManager::Available())
+    FontManager::Instance().ClearFontCaches();
 
   return exitCode == 0;
 }
