@@ -169,7 +169,7 @@ void ArcadeGameListView::BuildList()
 
       // Store
       if (lastHeader == nullptr || !lastHeader->IsFolded())
-        Gamelist().AddGames(parent.mGame, GetDisplayName(parent), type, colorIndexOffset + GameColor);
+        Gamelist().AddGames(parent.mGame, GetDisplayName(parent, *parent.mGame), type, colorIndexOffset + GameColor);
       if (parent.mGame->IsGame())
         previous = parent.mGame;
     }
@@ -189,7 +189,7 @@ void ArcadeGameListView::BuildList()
             if (!Regions::IsIn4Regions(clone.mGame->Metadata().Region().Pack, currentRegion))
               colorIndexOffset = HighlightColor;
           // Store
-          Gamelist().AddGames(clone.mGame, GetDisplayName(clone), GameType::ArcadeClone, colorIndexOffset + GameColor);
+          Gamelist().AddGames(clone.mGame, GetDisplayName(clone, *clone.mGame), GameType::ArcadeClone, colorIndexOffset + GameColor);
         }
       }
   }
@@ -483,14 +483,16 @@ const ArcadeTupple& ArcadeGameListView::Lookup(const FileData& item)
 
 String ArcadeGameListView::GetRawDisplayName(const FileData& game)
 {
-  return GetDisplayName(Lookup(game));
+  return GetDisplayName(Lookup(game), game);
 }
 
-String ArcadeGameListView::GetDisplayName(const ArcadeTupple& game)
+String ArcadeGameListView::GetDisplayName(const ArcadeTupple& game, const FileData& original)
 {
   if (RecalboxConf::Instance().GetArcadeUseDatabaseNames() && game.mArcade != nullptr)
     return game.mArcade->ArcadeName();
-  return RecalboxConf::Instance().GetDisplayByFileName() ? game.mGame->Metadata().RomFileOnly().ToString() : game.mGame->Name(); // TODO: Use gugue new displayable name ASAP
+  if (game.mGame != nullptr)
+    return RecalboxConf::Instance().GetDisplayByFileName() ? game.mGame->Metadata().RomFileOnly().ToString() : game.mGame->Name();
+  return RecalboxConf::Instance().GetDisplayByFileName() ? original.Metadata().RomFileOnly().ToString() : original.Name();
 }
 
 String ArcadeGameListView::GetDescription(FileData& game)
