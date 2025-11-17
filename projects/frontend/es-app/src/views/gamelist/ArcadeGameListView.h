@@ -146,7 +146,7 @@ class ArcadeGameListView : public DetailedGameListView
      * @param game Game
      * @return Final display name
      */
-    static String GetDisplayName(const ArcadeTupple& game);
+    static String GetDisplayName(const ArcadeTupple& game, const FileData& original);
 
     /*!
      * @brief Get description of the given game
