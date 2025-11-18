@@ -966,7 +966,7 @@ ThemeData::Resolutions ThemeData::ExtractResolutions(const pugi::xml_node& node)
   return result;
 }
 
-bool ThemeData::FetchCompatibility(const Path& path, [[out]] ThemeData::Compatibility& compatibility, [[out]] Resolutions& resolutions, String& name, int& version, int& recalboxVersion)
+bool ThemeData::FetchCompatibility(const Path& path, [[out]] ThemeData::Compatibility& compatibility, [[out]] Resolutions& resolutions, String& name, String& author, int& version, int& recalboxVersion)
 {
   if (!path.Exists()) { LOGT(LogError) << "[Theme] " << path << " does not exist!"; return false; }
 
@@ -989,6 +989,13 @@ bool ThemeData::FetchCompatibility(const Path& path, [[out]] ThemeData::Compatib
   if ((bool)nameAttribute)
     if (String newName = nameAttribute.as_string(); !newName.Trim().empty())
       name = newName;
+
+  // Extract name
+  author = "";
+  pugi::xml_attribute authorAttribute = root.attribute("author");
+  if ((bool)authorAttribute)
+    if (String newAuthor = authorAttribute.as_string(); !newAuthor.Trim().empty())
+      author = newAuthor;
 
   // Extract version
   version = 0;
