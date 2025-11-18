@@ -3,9 +3,16 @@
 //
 
 #include "MenuModalFactoryReset.h"
+#include "utils/Files.h"
 #include <recalbox/RecalboxSystem.h>
 #include <recalbox/BootConf.h>
 #include <hardware/Board.h>
+
+Path MenuModalFactoryReset::sFlagPath("/overlay/.configs/.files-pending");
+HashMap<Path, Path> MenuModalFactoryReset::sBackups
+{
+  { Path("/recalbox/share/system/configs/retroarch/retroarchcustom.cfg.origin"), Path("/overlay/.configs/.retroarchcustom.cfg.origin.backup") },
+};
 
 bool MenuModalFactoryReset::TaskExecute(const bool& parameter)
 {
@@ -20,6 +27,15 @@ bool MenuModalFactoryReset::TaskExecute(const bool& parameter)
        "/boot/recalbox-backup.conf",                   // Recalbox configuration backup
        "/boot/crt/",                                   // CRT Configuration
      });
+
+  // Backup some files
+  bool written = false;
+  for(const auto& it : sBackups)
+    if (it.first.Exists())
+    {
+      Files::SaveFile(it.second, Files::LoadFile(it.first));
+      if (!written) { Files::SaveFile(sFlagPath, "1"); written = true; }
+    }
 
   // Make boot partition writable
   if (!RecalboxSystem::MakeBootReadWrite())
@@ -47,4 +63,19 @@ bool MenuModalFactoryReset::TaskExecute(const bool& parameter)
   { LOG(LogError) << "[ResetFactory] Error rebooting system"; }
 
   return true;
+}
+
+void MenuModalFactoryReset::ReinstallFilesAfterReboot()
+{
+  // Backup some files
+  if (sFlagPath.Exists())
+  {
+    for (const auto& it: sBackups)
+      if (it.second.Exists())
+      {
+        Files::SaveFile(it.first, Files::LoadFile(it.second));
+        (void) it.second.Delete();
+      }
+    (void)sFlagPath.Delete();
+  }
 }
