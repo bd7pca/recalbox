@@ -9,6 +9,8 @@ bool MenuModalEmulatorsReset::TaskExecute(const bool& parameter)
   (void)parameter;
   String::List deleteMe
   ({
+     ".cache",        // All caches
+     ".local",        // Come obscure emulator configs
      ".config",       // emulator configurations #1
      "configs",       // emulator configurations #2
      ".atari800.cfg", // Atari 8bit config
