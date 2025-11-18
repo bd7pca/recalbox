@@ -34,7 +34,17 @@ class MenuModalFactoryReset : private IMenuModalTask<bool, bool>
                                    _("NO"), nullptr, _("YES"), ReallyWant));
     }
 
+    /*!
+     * @brief Reinstall files that have been kept after a reset factory
+     */
+    static void ReinstallFilesAfterReboot();
+
   private:
+    //! Flag path
+    static Path sFlagPath;
+    //! Static map of file being saved before a reset factory for reinstallation
+    static HashMap<Path, Path> sBackups;
+
     //! Constructor
     explicit MenuModalFactoryReset(WindowManager& window)
       : IMenuModalTask<bool, bool>(window, _("FACTORY RESET IN PROGRESS"), false)
