@@ -32,6 +32,7 @@
 #include "rendering/textures/TextureManager.h"
 #include "rendering/fonts/FontManager.h"
 #include "guis/menus/modaltasks/MenuModalInitDevice.h"
+#include "guis/menus/modaltasks/MenuModalFactoryReset.h"
 #include <utils/network/DnsClient.h>
 #include <music/RemotePlaylist.h>
 #include <scraping/ScraperSeamless.h>
@@ -75,6 +76,9 @@ MainRunner::ExitState MainRunner::Run()
 {
   try
   {
+    // Reinstall backuped files after a factoryu reset
+    MenuModalFactoryReset::ReinstallFilesAfterReboot();
+
     // Hardware board
     Board board(*this, mOptions);
     // Wifi
