@@ -124,6 +124,8 @@ class ThemeManager : public StaticLifeCycleControler<ThemeManager>
     [[nodiscard]] const Path& CurrentThemePath() const { return mRootPath; }
     //! Get current theme name
     [[nodiscard]] const String& CurrentThemeName() const { return mName; }
+    //! Get current theme author
+    [[nodiscard]] const String& CurrentThemeAuthor() const { return mAuthor; }
     //! Get current theme version
     [[nodiscard]] int CurrentThemeVersion() const { return mVersion; }
     //! Get current theme recalbox version
@@ -156,6 +158,8 @@ class ThemeManager : public StaticLifeCycleControler<ThemeManager>
     Path mRootPath;
     //! Last theme name
     String mName;
+    //! Last theme author
+    String mAuthor;
     //! Theme version
     int mVersion;
     //! Recalbox version

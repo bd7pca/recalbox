@@ -17,7 +17,7 @@
 #include <utils/markdown/MarkdownTools.h>
 
 /*
- 2%                             All 8 spaces takes 12.5%                                  2%
+ 2%                             All 8 spaces takes 12%                                    2%
  /+----------+----------+----------+----------+----------+----------+----------+----------+\  Title size %
  ||          |          |          |          |          |          |          |          ||
  ||          |          |          |          |          |          |          |          ||
@@ -60,6 +60,13 @@ GuiThemeManager::GuiThemeManager(WindowManager& window, IGlobalVariableResolver&
 {
   addChild(&mBackground);
   addChild(&mGrid);
+
+  mLocalThemes =
+  {
+    { "recalbox-next", { Path::Empty, Path("/recalbox/share_init/system/.emulationstation/themes/recalbox-next"), -1, true } },
+    { "recalbox-240p", { Path::Empty, Path("/recalbox/share_init/system/.emulationstation/themes/recalbox-240p"), -1, Renderer::Instance().Is480pOrLower() } },
+    { "recalbox-next-v9", { Path::Empty, Path("/recalbox/share_init/system/.emulationstation/themes/recalbox-next-v9"), -1, !Renderer::Instance().Is480pOrLower() } },
+  };
 
   const MenuThemeData& menuTheme = ThemeManager::Instance().Menu();
 
@@ -154,7 +161,7 @@ GuiThemeManager::GuiThemeManager(WindowManager& window, IGlobalVariableResolver&
   }
   mGrid.setEntry(mThemeName, { 1, 9 }, false, true, { 8, 1 });
   mGrid.setEntry(mDescription, { 1, 10 }, false, true, { 8, 1 });
-  mGrid.setEntry(mPatreonOnly, { 8, 10 }, false, true);
+  mGrid.setEntry(mPatreonOnly, { 7, 1 }, false, true, { 1, 2});
 
   mGrid.setSize(width, height);
 
@@ -195,10 +202,16 @@ int GuiThemeManager::Execute(GuiWaitLongExecution<bool, int>& from, const bool& 
   String privateHubUrl = Networks::QueryDNSRecord(sPatronThemeHubDomain);
   if (privateHubUrl.empty()) return -2;
 
+  // Get local themes
+  Path folder("/recalbox/system/themes");
+  for(const LocalTheme& local : mLocalThemes)
+    mListItems.push_back({folder.ToString(), local.mDescriptorFolder, true, ThemeType::Embedded, false });
+
   // Get public themes
   String url(publicHubUrl); url.Append("/-/raw/main/list.json");
   if (String content; http.Execute(url, content, false, 3)) DeserializeThemeList(publicHubUrl, content, false);
   else return -3;
+
   // get patron themes
   if (IsPatron)
   {
@@ -215,18 +228,27 @@ int GuiThemeManager::Execute(GuiWaitLongExecution<bool, int>& from, const bool& 
       from.SetSecondaryText(_("Loading theme information..."));
       from.SetProgress((++index * 100) / (int)mListItems.size());
 
-      String baseUrl(item.BaseURL()); baseUrl.Append("/-/raw/main/").Append(item.SubFolder());
+      String baseUrl(item.BaseURL()); baseUrl.Append('/').Append(item.SubFolder());
       url.Assign(baseUrl); url.Append("/descriptor.json");
       String content;
-      if (!http.Execute(url, content, false, 3)) { LOG(LogError) << "[GuiThemeManager] Error downloading descriptor " << url; continue; }
-      if (ThemeDescriptor descriptor = ThemeDescriptor(baseUrl, item.SubFolder(), content, item.Patron()); descriptor.mValid)
+      if (url.StartsWith("http://") || url.StartsWith("https://"))
+      {
+        if (!http.Execute(url, content, false, 3))
+        { LOG(LogError) << "[GuiThemeManager] Error downloading descriptor " << url; continue; }
+      }
+      else content = Files::LoadFile(Path(url));
+      if (ThemeDescriptor descriptor = ThemeDescriptor(baseUrl, item.SubFolder(), content, item.Type(), item.Patron()); descriptor.mValid)
       {
         mDescriptors.push_back(descriptor);
         ++count;
       }
     }
 
-  // Analyse themes data
+  // Read installed themes
+  UpdateLocalThemeList();
+  // Analyse manually installed themes
+  AddManuallyInstalledTheme();
+  // Analyse themes data & select best screenshot and theme files
   AnalyseThemeDescriptors();
 
   return count;
@@ -241,7 +263,11 @@ void GuiThemeManager::Completed(const bool& parameter, const int& result)
     mWindow.displayMessage(_("Unexpected error while retrieving theme list ! Please retry later."));
     Close();
   }
-  else PopulateUI();
+  else
+  {
+    // Populate picture slider component & set curren theme
+    PopulateUI();
+  }
 }
 
 void GuiThemeManager::DeserializeThemeList(const String& baseUrl, const String& content, bool patron)
@@ -253,12 +279,13 @@ void GuiThemeManager::DeserializeThemeList(const String& baseUrl, const String& 
   for(const auto& theme : json["themes"].GetArray())
   {
     if (!theme.HasMember("folder")) { LOG(LogError) << "[GuiThemeManager] Missing older entry in theme lists from: " << baseUrl; continue; }
-    mListItems.push_back({ baseUrl, theme["folder"].GetString(), theme.HasMember("active") && theme["active"].IsBool() ? theme["active"].GetBool() : true, patron });
+    mListItems.push_back({ String(baseUrl).Append("/-/raw/main"), theme["folder"].GetString(), theme.HasMember("active") && theme["active"].IsBool() ? theme["active"].GetBool() : true, ThemeType::Remote, patron });
   }
 }
 
 void GuiThemeManager::PopulateUI()
 {
+
   // Populate screenshot urls
   for(int i = 0; i < (int)mDescriptors.size(); ++i)
   {
@@ -279,11 +306,58 @@ void GuiThemeManager::PopulateUI()
     }
   }
 
-  // Read installed themes
-  UpdateLocalThemeList();
+  // Theme position
+  int index = 0;
+  int currentIndex = 0;
+  for(const ThemeDescriptor& descriptor : mDescriptors)
+  {
+    if (const InstalledThemes* installed = GetThemeInstalled(descriptor); installed != nullptr)
+      if (installed->InstalledIn() == ThemeManager::Instance().CurrentThemePath())
+      {
+        currentIndex = index;
+        break;
+      }
+    ++index;
+  }
 
   // Refresh first theme data
-  RefreshUI(0);
+  mPictures->SetIndex(currentIndex, false);
+  RefreshUI(currentIndex);
+}
+
+void GuiThemeManager::AddManuallyInstalledTheme()
+{
+  String content;
+  Path descriptorPath("/recalbox/system/themes/manually-template");
+  for(const auto& it : mInstalledThemes)
+  {
+    String localSubFolder = it.first.Filename();
+    // Lookup current them in remote list
+    bool remoteFound = false;
+    for(const ThemeDescriptor& descriptor : mDescriptors)
+      if (descriptor.mInstallFolder == localSubFolder) { remoteFound = true; break; }
+    if (remoteFound) continue;
+
+    // Create a new local theme
+    if (content.empty()) content = Files::LoadFile(descriptorPath / "descriptor.json");
+    if (ThemeDescriptor descriptor = ThemeDescriptor(descriptorPath.ToString(), localSubFolder, content, ThemeType::ManuallyInstalled, false); descriptor.mValid)
+    {
+      ThemeData::Compatibility compatibility = ThemeData::Compatibility::None;
+      ThemeData::Resolutions resolutions = ThemeData::Resolutions::None;
+      String name;
+      String author;
+      int version = 0;
+      int recalboxVersion = 0;
+      ThemeData::FetchCompatibility(it.first / ThemeManager::sRootThemeFile, compatibility, resolutions, name, author, version, recalboxVersion);
+      if (name.empty()) name = localSubFolder;
+      if (author.empty()) author = _("UNKNOWN");
+      descriptor.mName = name;
+      descriptor.mAuthor = author;
+      descriptor.mVersion = version;
+      descriptor.mRecalbox = (float)recalboxVersion / 256.f;
+      mDescriptors.push_back(descriptor);
+    }
+  }
 }
 
 void GuiThemeManager::RefreshUI(int index)
@@ -312,9 +386,12 @@ void GuiThemeManager::RefreshUI(int index)
   // Refresh markdown informations
   String md(MarkdownTools::Bold(_("Author")));
   md.Append(':').Append(' ').Append(descriptor.mAuthor).Append(String::CRLF);
-  md.Append(MarkdownTools::Bold(_("Version"))).Append(':').Append(' ').Append(descriptor.mVersion >> 8).Append('.').Append(descriptor.mVersion & 0xFF).Append(String::CRLF);
-  md.Append(MarkdownTools::Bold(_("Compatible with"))).Append(':').Append(LEGACY_STRING(" Recalbox v")).Append(descriptor.mRecalbox).Append(' ').Append("and later versions").Append(String::CRLF);
-  md.Append(MarkdownTools::Bold(_("Download Size"))).Append(':').Append(' ').Append(Sizes(descriptor.mBestFileSelectedZipSize).ToHumanSize()).Append(String::CRLF);
+  if (descriptor.mVersion > 0) md.Append(MarkdownTools::Bold(_("Version"))).Append(':').Append(' ').Append(descriptor.mVersion >> 8).Append('.').Append(descriptor.mVersion & 0xFF).Append(String::CRLF);
+  else md.Append(MarkdownTools::Bold(_("Version"))).Append(':').Append(' ').Append(_("UNKNOWN")).Append(String::CRLF);
+  if (descriptor.mRecalbox > 0) md.Append(MarkdownTools::Bold(_("Compatible with"))).Append(':').Append(LEGACY_STRING(" Recalbox v")).Append(descriptor.mRecalbox).Append(' ').Append("and later versions").Append(String::CRLF);
+  else  md.Append(MarkdownTools::Bold(_("Compatible with"))).Append(':').Append(' ').Append(_("UNKNOWN")).Append(String::CRLF);
+  if (descriptor.mBestFileSelectedZipSize > 0)
+    md.Append(MarkdownTools::Bold(_("Download Size"))).Append(':').Append(' ').Append(Sizes(descriptor.mBestFileSelectedZipSize).ToHumanSize()).Append(String::CRLF);
   md.Append(MarkdownTools::Bold(_("Description"))).Append(':').Append(' ').Append(descriptor.mDescription);
   mDescription->SetText(md);
 
@@ -404,7 +481,10 @@ void GuiThemeManager::AnalyseThemeDescriptors()
 
     // Record best file in current descriptor
     descriptor.mBestFileSelected = fileIndex;
-    http.GetFileSize(descriptor.mFiles[descriptor.mBestFileSelected].mFiles, descriptor.mBestFileSelectedZipSize);
+    descriptor.mBestFileSelectedZipSize = -1;
+    String themePath = descriptor.mFiles[descriptor.mBestFileSelected].mFiles;
+    if (themePath.StartsWith("http://") || themePath.StartsWith("https://"))
+      http.GetFileSize(descriptor.mFiles[descriptor.mBestFileSelected].mFiles, descriptor.mBestFileSelectedZipSize);
     descriptor.mBestScreenshotSelected = screenshotIndex;
   }
 }
@@ -413,11 +493,13 @@ bool GuiThemeManager::CollectHelpItems(Help& help)
 {
   const InstalledThemes* installed = nullptr;
   bool updateAvailable = false;
+  bool local = false;
   if (!mDescriptors.empty())
   {
     ThemeDescriptor& selectedTheme = mDescriptors[mPictures->Index()];
+    local = selectedTheme.mType == ThemeType::Embedded;
     installed = GetThemeInstalled(selectedTheme);
-    updateAvailable = installed != nullptr && installed->Version() < selectedTheme.mVersion;
+    updateAvailable = installed != nullptr && installed->Version() >= 0 && installed->Version() < selectedTheme.mVersion;
   }
 
   help.Set(HelpType::UpDown, _("BROWSE PREVIEWS"))
@@ -426,7 +508,7 @@ bool GuiThemeManager::CollectHelpItems(Help& help)
   if (installed == nullptr) help.Set(HelpType::B, _("INSTALL"));
   else
   {
-    help.Set(HelpType::X, _("DELETE"));
+    if (!local) help.Set(HelpType::X, _("DELETE"));
     if (installed->InstalledIn() == ThemeManager::Instance().CurrentThemePath())
       help.Set(HelpType::Y, _("OPTIONS"));
     if (updateAvailable) help.Set(HelpType::B, _("UPDATE"));
@@ -466,16 +548,40 @@ const HashMap<Path, GuiThemeManager::InstalledThemes>& GuiThemeManager::UpdateLo
 
 const GuiThemeManager::InstalledThemes* GuiThemeManager::GetThemeInstalled(const GuiThemeManager::ThemeDescriptor& descriptor)
 {
-  // Build local theme path
-  String localSubFolder(descriptor.mInstallFolder);
-  Path localPath = Path(sLocalThemeFolder) / localSubFolder;
-  if (!localPath.Exists()) return nullptr;
+  switch(descriptor.mType)
+  {
+    case ThemeType::Embedded:
+    {
+      for(const LocalTheme& installed : mLocalThemes)
+        if (installed.mInstalled.InstalledIn().Filename() == descriptor.mInstallFolder)
+          return &installed.mInstalled;
+      break;
+    }
+    case ThemeType::ManuallyInstalled:
+    {
+      String localSubFolder(descriptor.mInstallFolder);
+      Path localPath = Path(sLocalThemeFolder) / localSubFolder;
+      for(const auto& installed : mInstalledThemes)
+        if (installed.second.InstalledIn() == localPath)
+          return &installed.second;
+      break;
+    }
+    case ThemeType::Remote:
+    {
+      // Build local theme path
+      String localSubFolder(descriptor.mInstallFolder);
+      Path localPath = Path(sLocalThemeFolder) / localSubFolder;
+      if (!localPath.Exists()) return nullptr;
 
-  // Load local url file
-  Path urlFrom(Files::LoadFile(localPath / sInstalledFromFileName));
-  for(const auto& installed : mInstalledThemes)
-    if (installed.second.InstalledFrom() == urlFrom)
-      return &installed.second;
+      // Load local url file
+      Path urlFrom(Files::LoadFile(localPath / sInstalledFromFileName));
+      for(const auto& installed : mInstalledThemes)
+        if (installed.second.InstalledFrom() == urlFrom)
+          return &installed.second;
+      break;
+    }
+  }
+
   return nullptr;
 }
 
@@ -487,10 +593,10 @@ void GuiThemeManager::InstallOrUpdateSelectedTheme(bool force)
   const InstalledThemes* installed = GetThemeInstalled(selectedTheme);
 
   // Switch on installed theme
-  if (installed != nullptr && installed->Version() >= selectedTheme.mVersion)
+  if (installed != nullptr && (installed->Version() < 0 || installed->Version() >= selectedTheme.mVersion))
   {
     String dummy;
-    ThemeManager::Instance().AnalyseAndSwitch(mWindow, Path(sLocalThemeFolder) / selectedTheme.mInstallFolder, dummy, true);
+    ThemeManager::Instance().AnalyseAndSwitch(mWindow, installed->InstalledIn(), dummy, true);
     RefreshUI(mPictures->Index());
     return;
   }
@@ -703,7 +809,7 @@ void GuiThemeManager::ConfigureHttpClient(const String& url, HttpClient& client)
     if (PatronInfo::Instance().IsPatron()) client.SetBearer(PatronInfo::Instance().Token());
 }
 
-GuiThemeManager::ThemeDescriptor::ThemeDescriptor(const String& baseUrl, const String& installationFolder, const String& content, bool patron)
+GuiThemeManager::ThemeDescriptor::ThemeDescriptor(const String& baseUrl, const String& installationFolder, const String& content, ThemeType type, bool patron)
   : mValid(false)
 {
   String language("en");
@@ -733,6 +839,7 @@ GuiThemeManager::ThemeDescriptor::ThemeDescriptor(const String& baseUrl, const S
   if (String s = String("description.").Append(lccc); json.HasMember(s.c_str())) mDescription = json[s.c_str()].GetString();
   else if (s = String("description.").Append(language); json.HasMember(s.c_str())) mDescription = json[s.c_str()].GetString();
   else mDescription = json["description"].GetString();
+  mType = type;
   mBestFileSelected = 0;
   mBestScreenshotSelected = 0;
 
@@ -752,10 +859,10 @@ GuiThemeManager::ThemeDescriptor::ThemeDescriptor(const String& baseUrl, const S
       compatibility = ThemeData::ExtractCompatibility(String(scrNode["compatibility"].GetString()));
       resolutions = ThemeData::ExtractResolutions(String(scrNode["resolutions"].GetString()));
       if (isEmpty(compatibility) || isEmpty(resolutions)) { LOG(LogError) << "[GuiThemeManager] Missing or wrong compatibility/resolution in screenshot array from: " << baseUrl << " for file " << fileName; continue; }
-      std::vector<String> systemFiles;   for(const auto& screenshot : scrNode["systems"] .GetArray()) systemFiles.push_back(baseUrl + '/' + screenshot.GetString());
-      std::vector<String> gameListFiles; for(const auto& screenshot : scrNode["gamelist"].GetArray()) gameListFiles.push_back(baseUrl + '/' + screenshot.GetString());
-      std::vector<String> menuFiles;     for(const auto& screenshot : scrNode["menus"]   .GetArray()) menuFiles.push_back(baseUrl + '/' + screenshot.GetString());
-      std::vector<String> gameclipFiles; for(const auto& screenshot : scrNode["gameclip"].GetArray()) gameclipFiles.push_back(baseUrl + '/' + screenshot.GetString());
+      std::vector<String> systemFiles;   if (scrNode.HasMember("systems"))  for(const auto& screenshot : scrNode["systems"] .GetArray()) systemFiles.push_back(baseUrl + '/' + screenshot.GetString());
+      std::vector<String> gameListFiles; if (scrNode.HasMember("gamelist")) for(const auto& screenshot : scrNode["gamelist"].GetArray()) gameListFiles.push_back(baseUrl + '/' + screenshot.GetString());
+      std::vector<String> menuFiles;     if (scrNode.HasMember("menus"))    for(const auto& screenshot : scrNode["menus"]   .GetArray()) menuFiles.push_back(baseUrl + '/' + screenshot.GetString());
+      std::vector<String> gameclipFiles; if (scrNode.HasMember("gameclip")) for(const auto& screenshot : scrNode["gameclip"].GetArray()) gameclipFiles.push_back(baseUrl + '/' + screenshot.GetString());
       bool empty = systemFiles.empty() && gameListFiles.empty() && gameclipFiles.empty() && menuFiles.empty();
       if (empty) { LOG(LogError) << "[GuiThemeManager] Empty screenshot array from: " << baseUrl << " for file " << fileName; continue; }
       file.mScreenshots.push_back( { compatibility, resolutions, systemFiles, gameListFiles, menuFiles, gameclipFiles } );

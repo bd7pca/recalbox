@@ -63,7 +63,7 @@ void ThemeManager::LoadMainTheme()
   }
 
   mMain.Reset();
-  ThemeData::FetchCompatibility(root, mCompatibility, mResolutions, mName, mVersion, mRecalboxVersion);
+  ThemeData::FetchCompatibility(root, mCompatibility, mResolutions, mName, mAuthor, mVersion, mRecalboxVersion);
   mMain.LoadMain(root);
   mMenu.Load(mMain);
 }
@@ -208,8 +208,9 @@ bool ThemeManager::AnalyseAndSwitch(WindowManager& window, const Path& themePath
   ThemeData::Compatibility compatibility = ThemeData::Compatibility::Hdmi;
   ThemeData::Resolutions resolutions = ThemeData::Resolutions::HD | ThemeData::Resolutions::FHD;
   String displayableName;
+  String author;
 
-  if (ThemeData::FetchCompatibility(themePath / ThemeManager::sRootThemeFile, compatibility, resolutions, displayableName, themeVersion, recalboxVersion))
+  if (ThemeData::FetchCompatibility(themePath / ThemeManager::sRootThemeFile, compatibility, resolutions, displayableName, author, themeVersion, recalboxVersion))
   {
     bool compatible = ((currentCompatibility & compatibility) != 0) &&
                       ((currentResolution & resolutions) != 0) &&

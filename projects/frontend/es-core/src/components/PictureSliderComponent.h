@@ -172,6 +172,15 @@ class PictureSliderComponent : public ThemableComponent
       return realIndex;
     }
 
+    void SetIndex(int index, bool animate)
+    {
+      if (mImages.empty()) return;
+      while(index < 0) index += (int)mImages.size();
+      index %= (int)mImages.size();
+      mTargetSlot = index << 16;
+      if (!animate) mSlot = mTargetSlot;
+    }
+
   private:
     struct ImageSpec
     {

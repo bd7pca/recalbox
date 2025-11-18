@@ -65,7 +65,7 @@ class ThemeData
      * @param root Theme root path
      * @return
      */
-    static bool FetchCompatibility(const Path& root, [[out]] Compatibility& compatibility, [[out]] Resolutions& resolutions, [[out]] String& name, [[out]] int& version, [[out]] int& recalboxVersion);
+    static bool FetchCompatibility(const Path& root, [[out]] Compatibility& compatibility, [[out]] Resolutions& resolutions, [[out]] String& name, [[out]] String& author, [[out]] int& version, [[out]] int& recalboxVersion);
 
     /*!
      * @brief Load main theme

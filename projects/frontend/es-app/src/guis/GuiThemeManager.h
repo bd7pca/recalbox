@@ -22,13 +22,13 @@ enum class InstallError
   RenameError,
 };
 
-class GuiThemeManager: public Gui
-                     , public ILongExecution<bool, int> // Load theme descriptor bar
-                     , public ILongExecution<int, InstallError> // Theme installation bar
-                     , public PictureSliderComponent::IChangeNotifications
-                     , public HttpClient::IDownload
-                     , public IThemeSwitchable
-                     , private IHttpConfiguration
+class GuiThemeManager final : public Gui
+                            , public ILongExecution<bool, int> // Load theme descriptor bar
+                            , public ILongExecution<int, InstallError> // Theme installation bar
+                            , public PictureSliderComponent::IChangeNotifications
+                            , public HttpClient::IDownload
+                            , public IThemeSwitchable
+                            , private IHttpConfiguration
 {
   public:
     /*!
@@ -51,6 +51,13 @@ class GuiThemeManager: public Gui
     static constexpr const char* sThemeHubDomain = "theme-hub.recalbox.com";
     //! Patron Theme hub domain
     static constexpr const char* sPatronThemeHubDomain = "theme-hub-patron.recalbox.com";
+
+    enum class ThemeType
+    {
+      Embedded,          //!< Embedded theme
+      Remote,            //!< Theme in remote repository
+      ManuallyInstalled, //!< Manually installed theme
+    };
 
     /*
      * Installed theme holder
@@ -81,6 +88,15 @@ class GuiThemeManager: public Gui
         bool mCompatible;     //!< This theme is compatible ?
     };
 
+    /*
+     * Local theme information
+     */
+    struct LocalTheme
+    {
+      String mDescriptorFolder;   //!< Descriptor folder (& screenshots)
+      InstalledThemes mInstalled; //! Fake installation structure
+    };
+
     /*!
      * @brief Raw item from the global theme lists
      */
@@ -92,12 +108,14 @@ class GuiThemeManager: public Gui
          * @param folder Folder
          * @param active Active ?
          */
-        ThemeListItem(const String& baseUrl, const String& folder, bool active, bool patron) : mBaseUrl(baseUrl), mFolder(folder), mActive(active), mPatron(patron) {}
+        ThemeListItem(const String& baseUrl, const String& folder, bool active, ThemeType type, bool patron) : mBaseUrl(baseUrl), mFolder(folder), mType(type), mActive(active), mPatron(patron) {}
 
         //! base url
         [[nodiscard]] const String& BaseURL() const { return mBaseUrl; }
         //! Sub-folder
         [[nodiscard]] const String& SubFolder() const { return mFolder; }
+        //! Theme type
+        [[nodiscard]] ThemeType Type() const { return mType; }
         //! Active ?
         [[nodiscard]] bool Active() const { return mActive; }
         //! Patron ?
@@ -108,6 +126,8 @@ class GuiThemeManager: public Gui
         String mBaseUrl;
         //! Sub folder
         String mFolder;
+        //! Type
+        ThemeType mType;
         //! Active ?
         bool mActive;
         //! Patreon ?
@@ -119,7 +139,7 @@ class GuiThemeManager: public Gui
      */
     struct ThemeDescriptor
     {
-      ThemeDescriptor(const String& baseUrl, const String& installationFolder, const String& content, bool patron);
+      ThemeDescriptor(const String& baseUrl, const String& installationFolder, const String& content, ThemeType type, bool patron);
 
       struct Screenshots
       {
@@ -149,6 +169,7 @@ class GuiThemeManager: public Gui
       int mBestFileSelected;        //!< Best selected file in the available list
       int mBestScreenshotSelected;  //!< Best selected screenshot from the file list
       int mBestFileSelectedZipSize; //!< Zip size in byte
+      ThemeType mType;              //!< Theme type
       bool mPatron;                 //!< Patron theme ?
       bool mValid;                  //! Descriptor is valid ?
 
@@ -167,6 +188,9 @@ class GuiThemeManager: public Gui
         return result;
       }
     };
+
+    //! Local themes
+    std::vector<LocalTheme> mLocalThemes;
 
     //! Background
     NinePatchComponent mBackground;
@@ -284,6 +308,11 @@ class GuiThemeManager: public Gui
      * @return Installed theme list
      */
     const HashMap<Path, InstalledThemes>& UpdateLocalThemeList();
+
+    /*!
+     * @brief Analyse local theme list and add manually installed themes
+     */
+    void AddManuallyInstalledTheme();
 
     /*!
      * @brief Get installed theme matching the remote theme, if any
