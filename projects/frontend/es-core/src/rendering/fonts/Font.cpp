@@ -22,7 +22,7 @@ NewFont::NewFont(IFontFaceProvider& faceProvider, float heightInPixel)
   , mRowHeight(0)
   , mDefault(true)
 {
-  assert(heightInPixel > 0 && "Font heint <= 0 !");
+  assert(heightInPixel > 0 && "Font height <= 0 !");
   // Get font properties
   FT_Face face = FaceForChar(0);
   if (face != nullptr)
@@ -587,20 +587,21 @@ void NewFont::DrawText(const String& string, int start, int length, const Rectan
   Renderer::Instance().Unclip();
 }
 
-void NewFont::DrawText(NewFont::TextChunkList& strings, int x, int y, Colors::ColorARGB color, ::HorizontalAlignment alignment)
+void NewFont::DrawText(NewFont::TextChunkList& strings, int x, int y, Colors::ColorARGB color, ::HorizontalAlignment alignment, float interline)
 {
-  y += strings.Chunks.Count() * (mBottomToBaseline + mTopToBaseline);
+  int realHeight = Math::roundi((float)mRealMaxHeightInPixel * (1.f + interline));
+  y += strings.Chunks.Count() * realHeight;
   for(int i = strings.Chunks.Count(); --i >= 0; )
   {
     const TextChunk& chunk = strings.Chunks[i];
     DrawTextRaw(strings.RefString, chunk.Start, chunk.Length,
                 alignment == HorizontalAlignment::Left ? x : x - (alignment == HorizontalAlignment::Center ? chunk.Width / 2 : chunk.Width),
-                y -= (mBottomToBaseline + mTopToBaseline), color, strings.Effect);
+                y -= realHeight, color, strings.Effect);
   }
 }
 
 void NewFont::DrawText(NewFont::TextChunkList& strings, const Rectangle& into, float xoffset, float yoffset,
-                       Colors::ColorARGB color, ::Alignment alignment)
+                       Colors::ColorARGB color, ::Alignment alignment, float interline)
 {
   // Position
   float x = into.Left();
@@ -627,7 +628,7 @@ void NewFont::DrawText(NewFont::TextChunkList& strings, const Rectangle& into, f
     // Get real x/y
     float xx = ((hz == HorizontalAlignment::Left ? x : x - (float)(hz == HorizontalAlignment::Center ? chunk.Width / 2 : chunk.Width)) + xoffset);
     float yy = y + yoffset;
-    y += (float)mRealMaxHeightInPixel;
+    y += (float)mRealMaxHeightInPixel * (1.f + interline);
     // Y clipping
     if (yy + (float)mBottomToBaseline < into.Top()) continue; // Not yet into visible area
     if (yy - (float)mTopToBaseline > into.Bottom()) break;    // Reverse draw => out of area

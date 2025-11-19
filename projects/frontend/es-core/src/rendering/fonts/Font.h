@@ -277,8 +277,9 @@ class NewFont : private INoCopy
      * @param x X coordinate to draw text to
      * @param y Y coordinate to draw text to
      * @param alignment Horizontal alignment applied on X coordinate
+     * @param interline Interline in ratio of font height
      */
-    void DrawText(TextChunkList& strings, int x, int y, Colors::ColorARGB color, ::HorizontalAlignment alignment);
+    void DrawText(TextChunkList& strings, int x, int y, Colors::ColorARGB color, ::HorizontalAlignment alignment, float interline = 0);
 
     /*!
      * @brief Draw a single line text in the given rectangle
@@ -341,8 +342,9 @@ class NewFont : private INoCopy
      * @param yoffset Y Offset applied to the text inside the rectangle
      * @param color Text color
      * @param alignment Text alignment inside the rectangle
+     * @param interline Interline in ratio of font height
      */
-    void DrawText(TextChunkList& strings, const Rectangle& into, float xoffset, float yoffset, Colors::ColorARGB color, ::Alignment alignment);
+    void DrawText(TextChunkList& strings, const Rectangle& into, float xoffset, float yoffset, Colors::ColorARGB color, ::Alignment alignment, float interline = 0);
 
     //! Get requested height
     [[nodiscard]] int RequestedHeight() const { return (int)mRequestedHeightInPixel; }
