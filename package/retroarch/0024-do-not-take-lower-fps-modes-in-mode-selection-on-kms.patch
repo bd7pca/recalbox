@@ -1,4 +1,4 @@
-From 5c0d762425f640d91d7f95382822779d198520d0 Mon Sep 17 00:00:00 2001
+From d3a51baf56eed23f214fb1a876fac880d2bc2d56 Mon Sep 17 00:00:00 2001
 From: digitalLumberjack <digitallumberjack@gmail.com>
 Date: Sun, 16 Nov 2025 11:28:39 +0100
 Subject: [PATCH 24/24] do not take lower fps modes in mode selection on kms if
