@@ -10,7 +10,7 @@ TextComponent::TextComponent(WindowManager&window)
   , mColor(0x000000FF)
   , mOriginColor(0x000000FF)
   , mBgColor(0)
-  , mLineSpacing(1.5f)
+  , mLineSpacing(1.2f)
   , mColorOpacity(0xFF)
   , mBgColorOpacity(0)
   , mAlignment(::Alignment::CenterLeft)
@@ -143,7 +143,7 @@ void TextComponent::Render(const Transform4x4f& parentTrans)
     Renderer::DrawRectangle(area, mBgColor);
 
   mChunks.Effect = mFontStyle;
-  mFont->DrawText(mChunks, area, 0.f, 0.f, mColor, mAlignment);
+  mFont->DrawText(mChunks, area, 0.f, 0.f, mColor, mAlignment, mLineSpacing - 1.0f);
 }
 
 void TextComponent::calculateExtent()
@@ -213,7 +213,7 @@ void TextComponent::OnApplyThemeElement(const ThemeElement& element, ThemeProper
   {
     if (element.HasProperty(ThemePropertyName::FontPath)) setFont(&FontManager::Instance().FromTheme(element, properties, mFont));
     if (element.HasProperty(ThemePropertyName::FontStyle)) mFontStyle.Deserialize(element.AsString(ThemePropertyName::FontStyle));
-    setLineSpacing(element.HasProperty(ThemePropertyName::LineSpacing) ? element.AsFloat(ThemePropertyName::LineSpacing) : mLineSpacing);
+    setLineSpacing(element.HasProperty(ThemePropertyName::LineSpacing) ? element.AsFloat(ThemePropertyName::LineSpacing) * 0.8f : mLineSpacing);
   }
 
   onTextChanged();
