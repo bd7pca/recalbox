@@ -1,4 +1,4 @@
-From cd0011271c7f582afc83fea1413e9ade3642289f Mon Sep 17 00:00:00 2001
+From ca5d31836af432b682eafff17bd9da3fee429e62 Mon Sep 17 00:00:00 2001
 From: digitalLumberjack <digitallumberjack@gmail.com>
 Date: Tue, 23 Sep 2025 08:34:26 +0200
 Subject: [PATCH 23/24] crt: add 240p forced and force 15khz progressive
@@ -9,7 +9,7 @@ Subject: [PATCH 23/24] crt: add 240p forced and force 15khz progressive
  2 files changed, 10 insertions(+), 1 deletion(-)
 
 diff --git a/deps/switchres/monitor.cpp b/deps/switchres/monitor.cpp
-index ff223fb4d0..e57aa1ab26 100644
+index ff223fb4d0..0305f9d279 100644
 --- a/deps/switchres/monitor.cpp
 +++ b/deps/switchres/monitor.cpp
 @@ -155,7 +155,12 @@ int monitor_set_preset(const char *type, monitor_range *range)
@@ -22,7 +22,7 @@ index ff223fb4d0..e57aa1ab26 100644
 +  }
 +  else if (!strcmp(type, "forced_15_progressive"))
 +  {
-+    monitor_fill_range(&range[0], "15625-15750, 59.9-60.10, 2.000, 4.700, 8.000, 0.064, 0.192, 1.024, 0, 0, 192, 288, 0, 0");
++    monitor_fill_range(&range[0], "15625-15750, 49.50-65.00, 2.000, 4.700, 8.000, 0.064, 0.192, 1.024, 0, 0, 192, 288, 0, 0");
      return 1;
    }
  	// Arcade 15.7-16.5 kHz - extended resolution
