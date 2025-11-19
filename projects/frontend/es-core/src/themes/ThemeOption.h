@@ -28,7 +28,9 @@ struct ThemeOption
           if (!hasSeparator) return;
           size_t pos = mRaw.find_first_not_of("0123456789");
           if (pos == 0) return;
-          mIndex = (pos == std::string::npos) ? mRaw.AsInt() : mRaw.AsInt(mRaw[pos]);
+          char end = (pos == std::string::npos) ? '\0' : mRaw[pos];
+          if (end != ' ' && end != '.' && end != '-') return;
+          mIndex = mRaw.AsInt(end);
           mIndexed = true;
         }
 
