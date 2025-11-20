@@ -6,6 +6,7 @@
 #include <guis/Gui.h>
 #include <utils/os/system/Thread.h>
 #include <components/BusyComponent.h>
+#include <help/Help.h>
 #include <utils/sync/SyncMessageSender.h>
 #include <Renderer.h>
 #include "components/ProgressBarComponent.h"
@@ -105,6 +106,13 @@ template<typename inType, typename outType> class GuiWaitLongExecution
     {
       mBusyAnim.Update(deltaTime);
     }
+
+    /*!
+     * @brief Fill help list
+     * @param help Help list to fill
+     * @return True if the method filled the list, false otherwise
+     */
+    bool CollectHelpItems(Help& help) final { help.Clear(); return true; }
 
     /*!
      * @brief Draw
