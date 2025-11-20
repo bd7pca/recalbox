@@ -14,7 +14,6 @@
 #include "recalbox/RecalboxSystem.h"
 #include "utils/Zip.h"
 #include "guis/menus/MenuProvider.h"
-#include <utils/markdown/MarkdownTools.h>
 
 /*
  2%                             All 8 spaces takes 12%                                    2%
@@ -75,13 +74,23 @@ GuiThemeManager::GuiThemeManager(WindowManager& window, IGlobalVariableResolver&
 
   const MenuThemeData& menuTheme = ThemeManager::Instance().Menu();
 
-  const float height = Renderer::Instance().DisplayHeightAsFloat() * 0.9f;
-  const float width = Math::min(height * 1.33333f, Renderer::Instance().DisplayWidthAsFloat() * 0.9f);
+  float height = Renderer::Instance().DisplayHeightAsFloat() * 0.9f;
+  float width = Math::min(height * 1.33333f, Renderer::Instance().DisplayWidthAsFloat() * 0.9f);
 
   // Window
-  setSize(width, height);
-  setPosition((Renderer::Instance().DisplayWidthAsFloat() - width) / 2,
-              (Renderer::Instance().DisplayHeightAsFloat() - height) / 2);
+  if (Renderer::Instance().Is480pOrLower())
+  {
+    int helpBarTop = mWindow.GetHelpBarArea().Top();
+    if (height > helpBarTop - 8) height = helpBarTop - 8; /*8 if the background "overscan" estimation*/
+    setSize(width, height);
+    setPosition((Renderer::Instance().DisplayWidthAsFloat() - width) / 2, (helpBarTop - height) / 2);
+  }
+  else
+  {
+    setSize(width, height);
+    setPosition((Renderer::Instance().DisplayWidthAsFloat() - width) / 2,
+                (Renderer::Instance().DisplayHeightAsFloat() - height) / 2);
+  }
 
   // Background
   mBackground.setImagePath(menuTheme.Background().path);
@@ -95,7 +104,7 @@ GuiThemeManager::GuiThemeManager(WindowManager& window, IGlobalVariableResolver&
 
   // Theme name/number
   mThemeName = std::make_shared<TextScrollComponent>(mWindow, _("LOADING THEME LIST..."), menuTheme.Text().font, menuTheme.Text().color, ::Alignment::Center);
-  mThemeName->SetBold(true);
+  if (!Renderer::Instance().Is480pOrLower()) mThemeName->SetBold(true);
 
   // Icons
   int margin = tate ? (int)(Renderer::Instance().DisplayWidthAsFloat() * 0.01f) : (int)(Renderer::Instance().DisplayHeightAsFloat() * 0.02f);
@@ -119,13 +128,14 @@ GuiThemeManager::GuiThemeManager(WindowManager& window, IGlobalVariableResolver&
   // Description
   mDescription = std::make_shared<MarkdownText>(window, String::Empty, menuTheme.Text().color, ::Alignment::TopLeft);
   mDescription->SetBackgroundColor(0x00000020)
-              .SetPadding(Renderer::Instance().DisplayHeightAsFloat() * 0.02f);
+               .SetPadding(Renderer::Instance().DisplayHeightAsFloat() * 0.02f);
 
   // Grid
+  float coeff = Renderer::Instance().Is480pOrLower() ? 1.8 : 1.5f;
   for(int i = mGrid.Columns() - 1; --i > 0; ) mGrid.setColWidthPerc(i, (1.f - 0.02f * 2) / ((float)mGrid.Columns() - 2));
   mGrid.setColWidthPerc(0, 0.02f);
   mGrid.setColWidthPerc(mGrid.Columns() - 1, 0.02f);
-  mGrid.setRowHeightPerc(0, ((float)mTitle->getFont()->Height() * 1.5f) / Renderer::Instance().DisplayHeightAsFloat());
+  mGrid.setRowHeightPerc(0, ((float)mTitle->getFont()->Height() * coeff) / Renderer::Instance().DisplayHeightAsFloat());
   mGrid.setRowHeightPerc(1, tate ? 0.12f : 0.15f);
   mGrid.setRowHeightPerc(2, 0.02f);
   mGrid.setRowHeightPerc(3, tate ? 0.12f : 0.15f);
@@ -134,7 +144,7 @@ GuiThemeManager::GuiThemeManager(WindowManager& window, IGlobalVariableResolver&
   mGrid.setRowHeightPerc(6, 0.02f);
   mGrid.setRowHeightPerc(7, tate ? 0.12f : 0.15f);
   mGrid.setRowHeightPerc(8, tate ? 0.15f : 0.001f);
-  mGrid.setRowHeightPerc(9, ((float)menuTheme.Text().font->Height() * 1.5f) / Renderer::Instance().DisplayHeightAsFloat());
+  mGrid.setRowHeightPerc(9, ((float)menuTheme.Text().font->Height() * coeff) / Renderer::Instance().DisplayHeightAsFloat());
   mGrid.setRowHeightPerc(10, 0);
   mGrid.setRowHeightPerc(11, 0.02f);
   //mGrid.SetColumnHighlight(true, 0, mGrid.Columns() - 1);
@@ -388,15 +398,16 @@ void GuiThemeManager::RefreshUI(int index)
   mPatreonOnly->setColor(descriptor.mPatron ? compatibleColor : 0);
 
   // Refresh markdown informations
-  String md(MarkdownTools::Bold(_("Author")));
+  mTools.SetEnabled(!Renderer::Instance().Is480pOrLower());
+  String md(mTools.Bold(_("Author")));
   md.Append(':').Append(' ').Append(descriptor.mAuthor).Append(String::CRLF);
-  if (descriptor.mVersion > 0) md.Append(MarkdownTools::Bold(_("Version"))).Append(':').Append(' ').Append(descriptor.mVersion >> 8).Append('.').Append(descriptor.mVersion & 0xFF).Append(String::CRLF);
-  else md.Append(MarkdownTools::Bold(_("Version"))).Append(':').Append(' ').Append(_("UNKNOWN")).Append(String::CRLF);
-  if (descriptor.mRecalbox > 0) md.Append(MarkdownTools::Bold(_("Compatible with"))).Append(':').Append(LEGACY_STRING(" Recalbox v")).Append(descriptor.mRecalbox).Append(' ').Append("and later versions").Append(String::CRLF);
-  else  md.Append(MarkdownTools::Bold(_("Compatible with"))).Append(':').Append(' ').Append(_("UNKNOWN")).Append(String::CRLF);
+  if (descriptor.mVersion > 0) md.Append(mTools.Bold(_("Version"))).Append(':').Append(' ').Append(descriptor.mVersion >> 8).Append('.').Append(descriptor.mVersion & 0xFF).Append(String::CRLF);
+  else md.Append(mTools.Bold(_("Version"))).Append(':').Append(' ').Append(_("UNKNOWN")).Append(String::CRLF);
+  if (descriptor.mRecalbox > 0) md.Append(mTools.Bold(_("Compatible with"))).Append(':').Append(LEGACY_STRING(" Recalbox v")).Append(descriptor.mRecalbox).Append(' ').Append(_("and later versions")).Append(String::CRLF);
+  else  md.Append(mTools.Bold(_("Compatible with"))).Append(':').Append(' ').Append(_("UNKNOWN")).Append(String::CRLF);
   if (descriptor.mBestFileSelectedZipSize > 0)
-    md.Append(MarkdownTools::Bold(_("Download Size"))).Append(':').Append(' ').Append(Sizes(descriptor.mBestFileSelectedZipSize).ToHumanSize()).Append(String::CRLF);
-  md.Append(MarkdownTools::Bold(_("Description"))).Append(':').Append(' ').Append(descriptor.mDescription);
+    md.Append(mTools.Bold(_("Download Size"))).Append(':').Append(' ').Append(Sizes(descriptor.mBestFileSelectedZipSize).ToHumanSize()).Append(String::CRLF);
+  md.Append(mTools.Bold(_("Description"))).Append(':').Append(' ').Append(descriptor.mDescription);
   mDescription->SetText(md);
 
   mWindow.UpdateHelpSystem();

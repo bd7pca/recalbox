@@ -10,13 +10,21 @@ class MarkdownTools
 {
   public:
     /*!
+     * @brief Enable or disable styles
+     * @param enabled New enable state
+     * @return Previous enable state
+     */
+    bool SetEnabled(bool enabled) { bool current = mEnabled; mEnabled = enabled; return current; }
+
+    /*!
      * @brief Apply markdown styles around the given source string
      * @param source Source to stylize
      * @param style Styles to apply
      * @return Stylized string
      */
-    static String Stylize(const String& source, MarkdownItem::FontType style)
+    String Stylize(const String& source, MarkdownItem::FontType style)
     {
+      if (!mEnabled) return source;
       String result;
       if (hasFlag(style, MarkdownItem::FontType::Bold)) result.Append("**", 2);
       if (hasFlag(style, MarkdownItem::FontType::Italic)) result.Append('*');
@@ -37,29 +45,33 @@ class MarkdownTools
      * @param source Source to stylize
      * @return Stylized string
      */
-    static String Bold(const String& source) { return String("**", 2).Append(source).Append("**", 2); }
+    String Bold(const String& source) { if (!mEnabled) return source; return String("**", 2).Append(source).Append("**", 2); }
     /*!
      * @brief Apply markdown italic style around the given string
      * @param source Source to stylize
      * @return Stylized string
      */
-    static String Italic(const String& source) { return String('*').Append(source).Append('*'); }
+    String Italic(const String& source) { if (!mEnabled) return source; return String('*').Append(source).Append('*'); }
     /*!
      * @brief Apply markdown strike thru style around the given string
      * @param source Source to stylize
      * @return Stylized string
      */
-    static String StrikeThru(const String& source) { return String("~~", 2).Append(source).Append("~~", 2); }
+    String StrikeThru(const String& source) { if (!mEnabled) return source; return String("~~", 2).Append(source).Append("~~", 2); }
     /*!
      * @brief Apply markdown underline style around the given string (non standard)
      * @param source Source to stylize
      * @return Stylized string
      */
-    static String Underline(const String& source) { return String("__", 2).Append(source).Append("__", 2); }
+    String Underline(const String& source) { if (!mEnabled) return source; return String("__", 2).Append(source).Append("__", 2); }
     /*!
      * @brief Apply markdown fixed style around the given string
      * @param source Source to stylize
      * @return Stylized string
      */
-    static String Fixed(const String& source) { return String('`').Append(source).Append('`'); }
+    String Fixed(const String& source) { if (!mEnabled) return source; return String('`').Append(source).Append('`'); }
+
+  private:
+    //! Styles enabled ?
+    bool mEnabled;
 };

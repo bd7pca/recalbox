@@ -65,6 +65,12 @@ class WindowManager : public IThemeSwitchable
      */
     void RefreshHelpBar(const Help& newHelpItems, bool force = false) { mHelp.Refresh(newHelpItems, force); }
 
+    /*!
+     * @brief Get help bar area rectangle
+     * @return help bar area rectangle
+     */
+    Rectangle GetHelpBarArea() { return mHelp.GetArea(); }
+
     void DoSleep();
 
     void DoWake();
