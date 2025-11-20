@@ -642,9 +642,14 @@ void NewFont::ClearCaches()
 {
   // Clear default texture
   mCurrentTexture.Clear();
-
   // Clear store & free all glyph texture
   mGlyphStore.CleanUp();
+  // Reset current texture pointers
+  mTextureWidth = 0;
+  mTextureHeight = 0;
+  mCursorX = 0;
+  mCursorY = 0;
+  mRowHeight = 0;
 }
 
 #ifdef DEBUG
