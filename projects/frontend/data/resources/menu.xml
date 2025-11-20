@@ -353,7 +353,7 @@
 				<item id="ThemeCarousel" caption="CAROUSEL ANIMATION" help="Choose if carousel will be animated or not during transitions" />
 				<item id="ThemeTransition" caption="DEFAULT TRANSITION STYLE" help="Select the type of transition between system. INSTANT will do nothing, FADE will fade to dark, and SLIDE will slide the entire screen" />
 				<item id="ThemeRegion" caption="REGION" help="Select the region for theme supporting regionalized assets or texts" />
-				<header caption="THEME CONFIGURATION" />
+				<header caption="{THEME.NAME} CONFIGURATION" />
 				<item id="ThemeOptions" foreach="theme.options" caption="Select {THEME.OPTION.NAME}" help="{THEME.OPTION.HELP}" />
 			</menu>
 			<item id="QuickSelectSystem" caption="QUICK SYSTEM SELECT" help="When enabled, you can switch between systems while browsing a gamelist by pressing LEFT or RIGHT." />
@@ -600,6 +600,11 @@
 	    THEME OPTIONS SOLO
 	-->
 	<menu id="ThemeOptions" caption="{THEME.NAME} OPTIONS" >
+		<header caption="GLOBAL CONFIGURATION" />
+		<item id="ThemeCarousel" caption="CAROUSEL ANIMATION" help="Choose if carousel will be animated or not during transitions" />
+		<item id="ThemeTransition" caption="DEFAULT TRANSITION STYLE" help="Select the type of transition between system. INSTANT will do nothing, FADE will fade to dark, and SLIDE will slide the entire screen" />
+		<item id="ThemeRegion" caption="REGION" help="Select the region for theme supporting regionalized assets or texts" />
+		<header caption="{THEME.NAME} CONFIGURATION" />
 		<item id="ThemeOptions" foreach="theme.options" caption="Select {THEME.OPTION.NAME}" help="{THEME.OPTION.HELP}" />
 	</menu>
 </menus>

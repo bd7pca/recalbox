@@ -148,6 +148,8 @@ class ItemHeader : public ItemBase
       mDisplayableLabel = AlignmentExtractHorizontal(mSectionTheme.alignment) == HorizontalAlignment::Left ?
                           String(mLabel).Append(mIsOpened ? "▼ " : "◀ ") :
                           String(mIsOpened ? "▼ " : "◀ ").Append(mLabel);
+      ReplaceParameters(mDisplayableLabel);
+      mDisplayableLabel.UpperCase();
       mLabelWidth = mSectionTheme.font->TextWidth(mDisplayableLabel);
     }
 
