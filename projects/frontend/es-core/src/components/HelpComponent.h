@@ -52,6 +52,12 @@ class HelpComponent : public ThemableComponent
      */
     void Refresh(const Help& newHelpItems, bool force);
 
+    /*!
+     * @brief Get help bar area
+     * @return Help bar area
+     */
+    Rectangle GetArea() { return Rectangle(mPosition.v2(), mSize); }
+
   private:
     static constexpr int sPauseTime = 5000;
 
@@ -92,7 +98,7 @@ class HelpComponent : public ThemableComponent
     NewFont* mFont;
     //! Position of help items
     Vector3f mPositionFromTheme;
-    //! Position of help items
+    //! Size of help items
     Vector2f mSizeFromTheme;
     //! Computed width
     int mTotalWidth;

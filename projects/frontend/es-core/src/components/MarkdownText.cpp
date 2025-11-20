@@ -41,6 +41,7 @@ void MarkdownText::Render(const Transform4x4f& parentTrans)
   if (mFontHolder.IsValid()) // Do nothing until fonts are initialized
   {
     Rectangle inner = Rectangle(outer).Contract(mPadding, mPadding);
+    inner.Round();
     Renderer::Instance().Clip(inner);
 
     // Vertical offset

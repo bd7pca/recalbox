@@ -13,6 +13,7 @@
 #include "themes/ThemeData.h"
 #include "components/MarkdownText.h"
 #include "utils/network/HttpClient.h"
+#include "utils/markdown/MarkdownTools.h"
 
 enum class InstallError
 {
@@ -238,6 +239,9 @@ class GuiThemeManager final : public Gui
     HashMap<Path, InstalledThemes> mInstalledThemes;
     //! Local themes
     std::vector<LocalTheme> mLocalThemes;
+
+    //! Markdown tools
+    MarkdownTools mTools;
 
     //! Initialized ?
     bool mInitialized;
