@@ -315,7 +315,7 @@ void TextureHolder::SetTargetSize(int width, int height)
     if (width < mTargetWidth || height < mTargetHeight)
     {
       LOG(LogWarning) << "[TextureHolder] Texture " << (FilePath().IsEmpty() ? "Unknown" : FilePath().ToChars()) << " request a resize from (" << mTargetWidth << ", " << mTargetHeight << ") to (" << width << ", " << height << "). Request ignored";
-      //return;
+      return;
     }
 
     if (mStatus == Status::Loaded)
