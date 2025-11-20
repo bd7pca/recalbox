@@ -189,9 +189,6 @@ class GuiThemeManager final : public Gui
       }
     };
 
-    //! Local themes
-    std::vector<LocalTheme> mLocalThemes;
-
     //! Background
     NinePatchComponent mBackground;
     //! Main Grid
@@ -227,19 +224,20 @@ class GuiThemeManager final : public Gui
     //! Markdown component
     std::shared_ptr<MarkdownText> mDescription;
 
-    //! Unvalidated (raw) theme list
-    std::vector<ThemeListItem> mListItems;
-    //! Validated theme list
-    std::vector<ThemeDescriptor> mDescriptors;
-
     //! Global resolver
     IGlobalVariableResolver& mGlobalResolver;
 
     //! Installation theme download
     GuiWaitLongExecution<int, InstallError>* mGuiInstaller;
 
+    //! Unvalidated (raw) theme list
+    static std::vector<ThemeListItem> sListItems;
+    //! Validated theme list
+    static std::vector<ThemeDescriptor> sDescriptors;
     //! Local theme list (installed from URL as key)
     HashMap<Path, InstalledThemes> mInstalledThemes;
+    //! Local themes
+    std::vector<LocalTheme> mLocalThemes;
 
     //! Initialized ?
     bool mInitialized;
@@ -338,7 +336,7 @@ class GuiThemeManager final : public Gui
 
     bool SelectedIsCurrentTheme()
     {
-      const InstalledThemes* installed = GetThemeInstalled(mDescriptors[mPictures->Index()]);
+      const InstalledThemes* installed = GetThemeInstalled(sDescriptors[mPictures->Index()]);
       return installed != nullptr && installed->InstalledIn() == ThemeManager::Instance().CurrentThemePath();
     }
 
