@@ -39,6 +39,7 @@ class GlyphStorage
         delete[] mGlyphStore[i];
       // Clear array list
       mGlyphStore.Clear();
+      mIndex = 0;
     }
 
     //! Allocate a new empty Glyph
