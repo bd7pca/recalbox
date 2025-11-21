@@ -75,11 +75,11 @@ void GuiBiosMd5::BuildUI()
 
   // Title
   mTitle = std::make_shared<TextComponent>(mWindow, _("MD5 LIST"), menuTheme.Title().font, menuTheme.Title().color, ::Alignment::Center);
-  mGrid.setEntry(mTitle, Vector2i(1, 0), false, false, Vector2i(1,1) );
+  mGrid.setEntry(mTitle, Vector2i(1, 0), false, true, Vector2i(1,1) );
 
   // Header
   mHeader = std::make_shared<TextComponent>(mWindow, "", menuTheme.Footer().font, menuTheme.Footer().color, ::Alignment::Center);
-  mGrid.setEntry(mHeader, Vector2i(1, 1), false, false, Vector2i(1,1) );
+  mGrid.setEntry(mHeader, Vector2i(1, 1), false, true, Vector2i(1,1) );
 
   // List
   mList = std::make_shared<TextListComponent<bool>>(mWindow);
@@ -120,16 +120,6 @@ void GuiBiosMd5::onSizeChanged()
   mGrid.setRowHeightPerc(1, headerPercent, false);
   mGrid.setRowHeightPerc(2, 1.0f - (titlePercent + headerPercent), false);
   mGrid.setSize(mSize);
-
-  // Resize all components
-  float marginPercent = 0.95f;
-
-  // Title and Header need to be anchored to the grid manually
-  mTitle->setPosition(mGrid.getColWidth(0), 0);
-  mTitle->setSize(mGrid.getColWidth(1), mGrid.getRowHeight(0));
-
-  mHeader->setPosition(mGrid.getColWidth(0), mGrid.getRowHeight(0));
-  mHeader->setSize(mGrid.getColWidth(1), mGrid.getRowHeight(1));
 
   // List need to be anchored to the grid manually
   mList->setPosition(mGrid.getColWidth(0), mGrid.getRowHeight(0, 1));
