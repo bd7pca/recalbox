@@ -34,6 +34,8 @@ def runCommand(command, args, demoStartButtons, recalboxOptions, fixedScreenSize
 
     # Update environment
     import os
+    if "/usr/bin/steamlink" in command.array:
+        os.environ.pop('MESA_LOADER_DRIVER_OVERRIDE', None)
     if "/usr/bin/supermodel" in command.array:
         os.environ.pop('MESA_LOADER_DRIVER_OVERRIDE', None)
     elif "/usr/bin/dolphin-gui" in command.array and (Architecture().isPi5 or Architecture().isPi4):

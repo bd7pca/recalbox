@@ -125,6 +125,9 @@ def getGenerator(emulator):
     elif emulator == "xemu":
         module = __import__("configgen.generators.xemu.xemuGenerator", fromlist=["XemuGenerator"])
         generatorClass = getattr(module, "XemuGenerator")
+    elif emulator == "steamlink":
+        module = __import__("configgen.generators.steamlink.steamlinkGenerator", fromlist=["SteamlinkGenerator"])
+        generatorClass = getattr(module, "XemuGenerator")
     else:
         print("Missing generator for {}".format(emulator))
         raise ValueError

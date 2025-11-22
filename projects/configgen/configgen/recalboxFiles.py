@@ -55,6 +55,7 @@ recalboxBins =\
     'simcoupe'    : '/usr/bin/simcoupe',
     'solarus'     : '/usr/bin/solarus-run',
     'supermodel'  : '/usr/bin/supermodel',
+    'steamlink'  : '/usr/bin/syeamlink',
     'ti99sim'     : '/usr/bin/ti99sim/ti99sim-sdl',
     'vice'        : '/usr/bin/x64',
     'vpinball'    : '/usr/bin/vpinball/VPinballX_GL',
