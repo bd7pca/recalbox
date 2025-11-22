@@ -6,6 +6,7 @@
 #include <linux/proc_fs.h>
 #include <linux/delay.h>
 #include "./firmware.h"
+#include "./firmware-proto.h"
 
 static struct proc_dir_entry * proc_file;
 static struct i2c_client *card_client;
@@ -111,13 +112,22 @@ static struct kobject *cardreader_kobj;
 static int cardreader_update_firmware(void *idx) {
   unsigned char buf[CHUNK_SIZE + 2] = {};
   int err = 0;
-  int chunks = recalbox_card_reader_bin_len / CHUNK_SIZE + 1;
-  dev_err(&card_client->dev, "Will send new firmware of %d bytes over %d chunks.\n", recalbox_card_reader_bin_len, chunks );
+
+  int hw_version = i2c_smbus_read_byte_data(card_client, VERSION_COMMAND);
+  if(hw_version < 0) {
+    dev_warn(&card_client->dev, "Unable to get hardware version on card reader reader. Must be a proto.\n");
+    return 0;
+  }
+  unsigned int firmware_len = hw_version == 1 ? recalbox_card_reader_proto_bin_len : recalbox_card_reader_bin_len;
+  unsigned char * firmware_bin = hw_version == 1 ? recalbox_card_reader_proto_bin : recalbox_card_reader_bin;
+
+  int chunks = firmware_len / CHUNK_SIZE + 1;
+  dev_err(&card_client->dev, "Will send new firmware of %d bytes over %d chunks.\n", firmware_len, chunks );
   for(int chunk = 0; chunk < chunks; chunk++){
-    int to_copy = recalbox_card_reader_bin_len - chunk * CHUNK_SIZE > CHUNK_SIZE ? CHUNK_SIZE : recalbox_card_reader_bin_len - chunk * CHUNK_SIZE;
+    int to_copy = firmware_len - chunk * CHUNK_SIZE > CHUNK_SIZE ? CHUNK_SIZE : firmware_len - chunk * CHUNK_SIZE;
     buf[0] = UPGRADE_COMMAND;
     buf[1] = chunk;
-    memcpy(buf +2, recalbox_card_reader_bin+chunk * CHUNK_SIZE, CHUNK_SIZE);
+    memcpy(buf +2, firmware_bin + chunk * CHUNK_SIZE, CHUNK_SIZE);
     err = i2c_master_send(card_client, buf, to_copy+2);
     if(err < 0) {
       dev_err(&card_client->dev, "Unable to upgrade card reader.\n");
@@ -180,19 +190,28 @@ static int cardreader_probe(struct i2c_client *client) {
       return 1;
     }
   }
-  dev_info(&client->dev, "card Reader is ready.\n");
+  dev_info(&client->dev, "Card Reader is ready.\n");
 
   card_client = client;
 
-  dev_info(&client->dev, "Checking version.\n");
-  int res = i2c_smbus_read_byte_data(card_client, FIRMWARE_VERSION_COMMAND);
-  if(res < 0) {
+  int hw_version = i2c_smbus_read_byte_data(card_client, VERSION_COMMAND);
+  if(hw_version < 0) {
+    dev_info(&client->dev, "Unable to get hardware version on card reader reader.\n");
+    return 0;
+  }
+  dev_info(&client->dev, "Card Reader hardware version: %d%s\n", hw_version, hw_version == 1 ? " - Proto" : "");
+
+  int firmware_to_check = hw_version == 1 ? recalbox_card_reader_proto_bin_version : recalbox_card_reader_bin_version;
+
+  int firmare_version = i2c_smbus_read_byte_data(card_client, FIRMWARE_VERSION_COMMAND);
+  if(firmare_version < 0) {
     dev_info(&client->dev, "Unable to get firmware version on card reader reader. Must be a proto.\n");
     return 0;
   }
+
   int idx = 0;
-  dev_info(&client->dev, "card reader version: %d, module version: %u\n", res, recalbox_card_reader_bin_version);
-  if(res < recalbox_card_reader_bin_version){
+  dev_info(&client->dev, "card reader version: %d, module version: %u\n", firmare_version, firmware_to_check);
+  if(firmare_version < firmware_to_check){
     update_t = kthread_create(cardreader_update_firmware, &idx, "kthread_cardreader_update_firmware");
     if (update_t != NULL) {
       wake_up_process(update_t);

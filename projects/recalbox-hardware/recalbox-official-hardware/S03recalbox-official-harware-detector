@@ -45,7 +45,7 @@ if [[ "$?" == "0" && "${id}" != "" ]]; then
   id=${id:2}
   id=${id^^}
   binaryId=$(printf "\x${id}" | xxd -b | cut -d' ' -f2)
-  if [[ $binaryId =~ 00001001 ]]; then
+  if [[ $binaryId =~ 00001001 || $binaryId =~ 00001111 || $binaryId =~ 00001110 ]]; then
       stackable="recalbox-card-reader"
       CONFIG="/boot/recalbox-user-config.txt"
       mount -o remount,rw /boot
