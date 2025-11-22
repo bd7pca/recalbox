@@ -100,7 +100,7 @@ class LibretroConfiguration:
         # - Internal Retroarch configuration/override
         # - Recalbox configuration and overrides
         shader = ""
-        retroarchOverrides = LibretroConfiguration.loadRetroarchOverrides()
+        retroarchOverrides = LibretroConfiguration.loadRetroarchOverrides(LibretroConfiguration)
         if retroarchOverrides.hasOption("video_shader"):
             shader = retroarchOverrides.getString("video_shader", "")
         elif retroarchConfig.hasOption("video_shader"):
