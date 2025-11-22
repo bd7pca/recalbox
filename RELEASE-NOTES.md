@@ -100,6 +100,7 @@ as release notes for end user on a Recalbox upgrade.
   - PSP (PPSSPP)
   - Gamecube/Wii (Dolphin)
   - Xbox (Xemu)
+  - Neo-Geo (Libretro-Geolith)
 - Lots of improvements in Gamelist updates:
   - No longer requires frontend reboot
   - Initial gamelist loading automatically removes deleted games 
