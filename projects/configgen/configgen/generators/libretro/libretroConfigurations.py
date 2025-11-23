@@ -88,7 +88,6 @@ class LibretroConfiguration:
 
         return retroarchOverrides
 
-    @staticmethod
     def getCommandLineArguments(self, retroarchConfig: keyValueSettings, _):
         # No result yet
         result = []
