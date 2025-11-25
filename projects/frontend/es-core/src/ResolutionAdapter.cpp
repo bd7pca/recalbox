@@ -449,6 +449,7 @@ bool ResolutionAdapter::GetCRTResolution(int& w, int& h)
       w = 1920; h = 384;
     }
   }
+  // 15kHz interlaced
   else if (CrtConf::Instance().GetSystemCRTResolution() == "480" && crt.HasInterlacedSupport())
   {
     w = 640; h = 480;
@@ -457,9 +458,17 @@ bool ResolutionAdapter::GetCRTResolution(int& w, int& h)
       w = 768; h = 576;
     }
   }
+  // 15kHz progressive
   else
   {
-    w = 1920; h = 240;
+    if (CrtConf::Instance().GetSystemCRTAvoidFrontendSuperRez())
+    {
+      w = 320; h = 240;
+    }
+    else
+    {
+      w = 1920; h = 240;
+    }
     if (Board::Instance().CrtBoard().MustForce50Hz())
     {
       w = 1920; h = 288;

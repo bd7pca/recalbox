@@ -73,6 +73,7 @@ class CrtConf: public IniFile, public StaticLifeCycleControler<CrtConf>
     DefineGetterSetterGeneric(CrtConf, SystemCRTCompositeStandard, String, String, sSystemCRTCompositeStandard, "0")
     DefineGetterSetterGeneric(CrtConf, SystemCRTAvoidInterlaced, bool, Bool, sSystemCRTAvoidInterlaced, false)
     DefineGetterSetterGeneric(CrtConf, SystemCRTAvoidInterlacedOnTateOnYokoAndHandhelds, bool, Bool, sSystemCRTAvoidInterlacedOnTateOnYokoAndHandhelds, false)
+    DefineGetterSetterGeneric(CrtConf, SystemCRTAvoidFrontendSuperRez, bool, Bool, sSystemCRTAvoidFrontendSuperRez, false)
 
 
     DefineCrtModeOffsetDeclaration(VerticalOffset, int, Int, sVerticalOffset)
@@ -88,6 +89,7 @@ class CrtConf: public IniFile, public StaticLifeCycleControler<CrtConf>
   private:
     static constexpr const char* sSystemCRT                       = "adapter.type";
     static constexpr const char* sSystemCRTResolution             = "options.es.resolution";
+    static constexpr const char* sSystemCRTAvoidFrontendSuperRez  = "options.es.resolution.avoidsuperrez";
     static constexpr const char* sSystemCRTGameRegionSelect       = "options.regionselect";
     static constexpr const char* sSystemCRTGameResolutionSelect   = "options.resolutionselect";
     static constexpr const char* sSystemCRTSignalSelect           = "options.signalselect";
