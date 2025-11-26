@@ -747,3 +747,15 @@ def test_given_non_15kHz_modes_and_gb_then_use_handheld_format():
         assert config_lines["video_smooth"] == '"true"'
         assert config_lines["video_scale_integer_axis"] == ''
         assert config_lines["video_scale_integer"] == ''
+
+def test_given_15kHz_and_gamegear_then_use_forced_240p_and_force_fullscreen_handheld_format_and_force_core_gearsystem():
+    emulator = configureForCrt(
+        Emulator(name='gamegear', videoMode='1920x1080', ratio='auto', emulator='libretro', core='genesisplusgx'),
+        crtresolutiontype="auto", crtscreentype="kHz15", crtadaptor="recalboxrgbdual2", crtsuperrez="0", crthandheldformat="fullscreen")
+    config_lines, core_config, pre, post = LibretroConfigCRTSwitchres().createConfigFor(emulator, "sml.zip")
+
+    assert emulator.Core == "gearsystem"
+    assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHz15Forced240p.value
+    assert config_lines["video_smooth"] == '"true"'
+    assert config_lines["video_scale_integer_axis"] == ''
+    assert config_lines["video_scale_integer"] == ''
