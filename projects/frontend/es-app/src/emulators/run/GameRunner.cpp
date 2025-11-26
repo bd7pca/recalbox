@@ -156,11 +156,11 @@ String GameRunner::CreateCommandLine(const FileData& game, const EmulatorData& e
   {
     // launch with a selected path in xxxxx-patches directory
     const String patchPathEscaped = data.Patch().PatchPath().MakeEscaped();
-    if (data.Patch().PatchPath().Extension() == ".ips")
+    if (data.Patch().PatchPath().Extension().ToLowerCaseUTF8() == ".ips")
       command.Append(" -ips ").Append(patchPathEscaped);
-    else if (data.Patch().PatchPath().Extension() == ".bps")
+    else if (data.Patch().PatchPath().Extension().ToLowerCaseUTF8() == ".bps")
       command.Append(" -bps ").Append(patchPathEscaped);
-    else if (data.Patch().PatchPath().Extension() == ".ups")
+    else if (data.Patch().PatchPath().Extension().ToLowerCaseUTF8() == ".ups")
       command.Append(" -ups ").Append(patchPathEscaped);
   }
   if(data.SuperGameBoy().ShouldEnable(game.System()))
