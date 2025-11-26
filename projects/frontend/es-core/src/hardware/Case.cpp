@@ -30,6 +30,7 @@ bool Case::Install() const
     case CaseModel::Nespi4CaseManual:
     case CaseModel::SuperPi4Case:
     case CaseModel::RaspberryPiTouchDisplay:
+    case CaseModel::Picade:
     {
       SetCaseInBoot(mShortName);
       break;
@@ -116,6 +117,7 @@ Case Case::FromShortName(const String& value)
   if (value == "rgbhat") return Create(CaseModel::RecalboxRGBDualOrRGBHat);
   if (value == "SteamDeckLCD") return Create(CaseModel::SteamDeckLCD);
   if (value == "SteamDeckOLED") return Create(CaseModel::SteamDeckOLED);
+  if (value == "Picade") return Create(CaseModel::Picade);
   return Create(CaseModel::None);
 }
 
@@ -173,7 +175,8 @@ Case Case::Create(CaseModel model)
       return Case(CaseModel::SteamDeckLCD, CASE_DETECTION_AUTOMATIC, MENU_SHUTDOWN_ENABLED, !CASE_ROTATION_SUPPORTED, "Valve Steam Deck (LCD)", "SteamDeckLCD", "");
     case CaseModel::SteamDeckOLED:
       return Case(CaseModel::SteamDeckOLED, CASE_DETECTION_AUTOMATIC, MENU_SHUTDOWN_ENABLED, !CASE_ROTATION_SUPPORTED, "Valve Steam Deck (OLED)", "SteamDeckOLED", "");
-
+    case CaseModel::Picade:
+      return Case(CaseModel::Picade, !CASE_DETECTION_AUTOMATIC, MENU_SHUTDOWN_ENABLED, !CASE_ROTATION_SUPPORTED, "Picade (Pimoroni)", "Picade", "");
   }
   return Case(CaseModel::None, !CASE_DETECTION_AUTOMATIC, MENU_SHUTDOWN_ENABLED, CASE_ROTATION_SUPPORTED, _("NONE"), "", "");
 }
@@ -208,6 +211,7 @@ std::vector<Case> Case::SupportedManualCases()
     list.push_back(Case::Create(Case::CaseModel::Nespi4CaseManual));
     list.push_back(Case::Create(Case::CaseModel::SuperPi4Case));
     list.push_back(Case::Create(Case::CaseModel::RaspberryPiTouchDisplay));
+    list.push_back(Case::Create(Case::CaseModel::Picade));
     list.push_back(Case::Create(Case::CaseModel::None));
   }
   else if (Board::Instance().GetBoardType() == BoardType::Pi3plus || Board::Instance().GetBoardType() == BoardType::Pi3)
@@ -216,6 +220,7 @@ std::vector<Case> Case::SupportedManualCases()
     list.push_back(Case::Create(Case::CaseModel::SuperPiCase));
     list.push_back(Case::Create(Case::CaseModel::NespiCasePlus));
     list.push_back(Case::Create(Case::CaseModel::RaspberryPiTouchDisplay));
+    list.push_back(Case::Create(Case::CaseModel::Picade));
     list.push_back(Case::Create(Case::CaseModel::None));
   }
   return list;

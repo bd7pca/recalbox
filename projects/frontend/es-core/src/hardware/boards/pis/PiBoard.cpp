@@ -61,6 +61,7 @@ bool PiBoard::HasBattery()
     case Case::CaseModel::DreamCase:
     case Case::CaseModel::SteamDeckLCD:
     case Case::CaseModel::SteamDeckOLED:
+    case Case::CaseModel::Picade:
     case Case::CaseModel::None:
       return false;
       break;
