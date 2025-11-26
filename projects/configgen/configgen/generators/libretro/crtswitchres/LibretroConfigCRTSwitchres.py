@@ -139,6 +139,8 @@ class LibretroConfigCRTSwitchres:
                 if system.CrtHandheldFormat == CRTHandheldFormat.Fullscreen or system.SuperGameBoy:
                     print("[CRTSwitchres]: handheld fullscreen")
                     config["video_smooth"] = '"true"'
+                    if system.Name == "gamegear":
+                        system.Core = "gearsystem"
                 else:
                     print("[CRTSwitchres]: handheld original")
                     config["video_scale_integer_axis"] = '"1"'
