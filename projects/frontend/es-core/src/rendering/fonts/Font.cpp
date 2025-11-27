@@ -613,7 +613,7 @@ void NewFont::DrawText(NewFont::TextChunkList& strings, const Rectangle& into, f
     case HorizontalAlignment::Right: x += into.Width(); break;
   }
   float y = into.Top();
-  float totalHeight = (float)(strings.Chunks.Count() * mRealMaxHeightInPixel) * (1.f + interline);
+  float totalHeight = ((float)((strings.Chunks.Count() - 1) * mRealMaxHeightInPixel) * (1.f + interline)) + (float)mRealMaxHeightInPixel;
   switch(AlignmentExtractVertical(alignment))
   {
     case VerticalAlignment::Top: break;
