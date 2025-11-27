@@ -58,7 +58,7 @@ void GuiInfoPopupBase::Initialize()
   mFrame.setImagePath(menuTheme.Background().path);
   mFrame.setCenterColor(mFrameColor);
   mFrame.setEdgeColor(mFrameColor);
-  mFrame.fitTo(mGrid.getSize(), Vector3f::Zero(), Vector2f(-32, -32));
+  mFrame.fitTo(mGrid.getSize(), Vector3f::Zero(), Renderer::Instance().Is480pOrLower() ? Vector2f(-24, -24) :Vector2f(-32, -32));
   addChild(&mFrame);
 
   addChild(&mGrid);
