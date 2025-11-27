@@ -92,7 +92,7 @@ ScraperSearchComponent::ScraperSearchComponent(WindowManager& window, bool lowRe
   mGrid.setEntry(mValuePublisher, Vector2i(3, 2), false, true, Vector2i(1, 1));
   mValueGenre = std::make_shared<TextComponent>(mWindow, "", font, mdColor);
   mGrid.setEntry(mValueGenre, Vector2i(3, 3), false, true, Vector2i(1, 1));
-  mValueRating = std::make_shared<RatingComponent>(mWindow, menuTheme.Text().color, 0.f);
+  mValueRating = std::make_shared<RatingComponent>(mWindow, menuTheme.Text().color, 0.f, "scraper");
   mGrid.setEntry(mValueRating, Vector2i(5, 1), false, true, Vector2i(1, 1));
   mValueReleaseDate = std::make_shared<DateTimeComponent>(mWindow);
   mValueReleaseDate->setColor(mdColor);
