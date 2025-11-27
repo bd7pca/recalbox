@@ -5,24 +5,25 @@
 #include "WindowManager.h"
 #include <rendering/textures/TextureManager.h>
 
-Path RatingComponent::sFilledTexture(":/star_filled.svg");
-Path RatingComponent::sUnfilledTexture(":/star_unfilled.svg");
+String RatingComponent::sFilledTexture(":/star_filled.svg");
+String RatingComponent::sUnfilledTexture(":/star_unfilled.svg");
 
-RatingComponent::RatingComponent(WindowManager&window, unsigned int color, float value)
+RatingComponent::RatingComponent(WindowManager&window, unsigned int color, float value, const String& discriminent)
   : ThemableComponent(window)
+  , mDiscriminent(discriminent)
   , mValue(value)
   , mColor(color)
   , mOriginColor(color)
   , mId(0)
   , mInterface(nullptr)
 {
-	mFilledTexture = TextureManager::Instance().Create(sFilledTexture);
-	mUnfilledTexture = TextureManager::Instance().Create(sUnfilledTexture);
+	mFilledTexture = TextureManager::Instance().Create(Path(sFilledTexture + '?' + discriminent));
+	mUnfilledTexture = TextureManager::Instance().Create(Path(sUnfilledTexture + '?' + discriminent));
 	mSize.Set(64 * sRatingStarCount, 64);
 }
 
-RatingComponent::RatingComponent(WindowManager&window, float value)
-  : RatingComponent(window, 0xFFFFFFFF, value)
+RatingComponent::RatingComponent(WindowManager&window, float value, const String& discriminent)
+  : RatingComponent(window, 0xFFFFFFFF, value, discriminent)
 {
 }
 
@@ -53,9 +54,9 @@ void RatingComponent::onSizeChanged()
 	{
 		int heightPx = Math::roundi(mSize.y());
 		if (mFilledTexture.Valid())
-			mFilledTexture.SetTargetSize(heightPx, heightPx);
+			mFilledTexture.SetTargetSize(heightPx, heightPx, true);
 		if(mUnfilledTexture.Valid())
-			mUnfilledTexture.SetTargetSize(heightPx, heightPx);
+			mUnfilledTexture.SetTargetSize(heightPx, heightPx, true);
 	}
 }
 
@@ -76,7 +77,7 @@ bool RatingComponent::ProcessInput(const InputCompactEvent& event)
 {
 	if (event.ValidReleased() || event.AnyRightReleased())
 	{
-		if (mValue += .5f / sRatingStarCount; mValue > 1.1f) mValue = 0.f;
+		if (mValue += .5f / sRatingStarCount; mValue > 1.f) mValue = 0.f;
 		if (mInterface != nullptr)
 		  mInterface->RatingChanged(mId, mValue);
 	}
@@ -94,8 +95,8 @@ void RatingComponent::OnApplyThemeElement(const ThemeElement& element, ThemeProp
 {
 	if (hasFlag(properties, ThemePropertyCategory::Path))
   {
-    mFilledTexture = TextureManager::Instance().Create(element.HasProperty(ThemePropertyName::FilledPath) ? element.AsPath(ThemePropertyName::FilledPath) : sFilledTexture);
-    mUnfilledTexture = TextureManager::Instance().Create(element.HasProperty(ThemePropertyName::UnfilledPath) ? element.AsPath(ThemePropertyName::UnfilledPath) : sUnfilledTexture);
+    mFilledTexture = TextureManager::Instance().Create(Path(mDiscriminent + '|' + (element.HasProperty(ThemePropertyName::FilledPath) ? element.AsString(ThemePropertyName::FilledPath) : sFilledTexture)));
+    mUnfilledTexture = TextureManager::Instance().Create(Path(mDiscriminent + '|' + (element.HasProperty(ThemePropertyName::UnfilledPath) ? element.AsString(ThemePropertyName::UnfilledPath) : sUnfilledTexture)));
     onSizeChanged();
   }
 }

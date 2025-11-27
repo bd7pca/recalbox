@@ -304,7 +304,7 @@ Vector2i TextureHolder::Size()
   return { mWidth, mHeight };
 }
 
-void TextureHolder::SetTargetSize(int width, int height)
+void TextureHolder::SetTargetSize(int width, int height, bool force)
 {
   // Ignore same size
   if ((mTargetWidth == width) && (mTargetHeight == height)) return;
@@ -312,7 +312,7 @@ void TextureHolder::SetTargetSize(int width, int height)
   if (mIsSVG)
   {
     // SVG may be rasterized again only in a higher size
-    if (width < mTargetWidth || height < mTargetHeight)
+    if ((width < mTargetWidth || height < mTargetHeight) && !force)
     {
       LOG(LogWarning) << "[TextureHolder] Texture " << (FilePath().IsEmpty() ? "Unknown" : FilePath().ToChars()) << " request a resize from (" << mTargetWidth << ", " << mTargetHeight << ") to (" << width << ", " << height << "). Request ignored";
       return;

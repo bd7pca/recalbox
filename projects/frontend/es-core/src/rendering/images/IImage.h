@@ -19,7 +19,7 @@ class IImage
      * @param imagePath Image file path
      */
     explicit IImage(const Path& imagePath, IHttpConfiguration& httpConfigure)
-      : mPath(imagePath)
+      : mPath(Trim(imagePath))
       , mHttpConfiguration(httpConfigure)
     {
     }
@@ -69,5 +69,13 @@ class IImage
      * @return True if the resource has been properly loaded, false otherwise
      */
     bool LoadResource(ByteArray& to);
+
+  private:
+    /*!
+     * @brief Trip extra argument in the path, starting with '?' (illegal character in path)
+     * @param path Source path
+     * @return Trimmed path
+     */
+    static Path Trim(const Path& path);
 };
 

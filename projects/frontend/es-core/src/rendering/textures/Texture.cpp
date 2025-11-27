@@ -125,9 +125,9 @@ int Texture::Height() const
   return 0;
 }
 
-void Texture::SetTargetSize(int width, int height)
+void Texture::SetTargetSize(int width, int height, bool force)
 {
-  if (mTexture != nullptr) mTexture->SetTargetSize(width, height);
+  if (mTexture != nullptr) mTexture->SetTargetSize(width, height, force);
   else
   {
     LOG(LogError) << "Set target size of null texture!";
