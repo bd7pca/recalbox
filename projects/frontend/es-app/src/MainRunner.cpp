@@ -107,18 +107,18 @@ MainRunner::ExitState MainRunner::Run()
     CardReader cardReader(this);
 
     if (mRunCount == 0) {
-      if ((RecalboxConf::Instance().GetAutorunEnabled() && !RecalboxConf::Instance().GetAutorunGamePath().empty()) || cardReader.ShouldAutorunGame())
+      if (RecalboxConf::Instance().GetBootOnGameEnabled() && (!RecalboxConf::Instance().GetBootOnGameGamePath().empty() || cardReader.ShouldBootOnGame()))
       {
         String systemUUID;
         String gamePath;
-        if (cardReader.ShouldAutorunGame())
+        if (cardReader.ShouldBootOnGame())
         {
           systemUUID = cardReader.CurrentCardSystemUUID();
           gamePath = cardReader.CurrentCardRomPath();
         } else
         {
-          systemUUID = RecalboxConf::Instance().GetAutorunSystemUUID();
-          gamePath = RecalboxConf::Instance().GetAutorunGamePath();
+          systemUUID = RecalboxConf::Instance().GetBootOnGameSystemUUID();
+          gamePath = RecalboxConf::Instance().GetBootOnGameGamePath();
         }
         systemManager.LoadSingleSystemConfigurations(systemUUID);
         FileData *game = systemManager.LookupGameByFilePath(gamePath);

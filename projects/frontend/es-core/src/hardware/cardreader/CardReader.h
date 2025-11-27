@@ -24,7 +24,7 @@ public:
   [[nodiscard]] String GetCardId();
   [[nodiscard]] String GetCardUUIDString();
 
-  [[nodiscard]] bool ShouldAutorunGame();
+  [[nodiscard]] bool ShouldBootOnGame();
 
   [[nodiscard]] String CurrentCardRomPath();
   [[nodiscard]] String CurrentCardSystemUUID();

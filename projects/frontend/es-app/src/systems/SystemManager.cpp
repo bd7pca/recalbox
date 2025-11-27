@@ -1083,7 +1083,7 @@ SystemData* SystemManager::ThreadPoolRunJob(SystemDescriptor& systemDescriptor)
 // Creates systems from information located in a config file
 bool SystemManager::LoadSystemConfigurations(bool portableSystem)
 {
-  // Remove any existing system & save (useful to save autorun game metadata)
+  // Remove any existing system & save (useful to save boot on game metadata)
   DeleteAllSystems(true, false);
 
   SystemDeserializer deserializer;

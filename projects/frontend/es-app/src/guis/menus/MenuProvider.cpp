@@ -686,7 +686,7 @@ void MenuProvider::MenuSwitchChanged(const ItemSwitch& item, bool& value, int id
     case MenuItemType::BootDoNotScan: mConf.SetStartupGamelistOnly(value).Save(); break;
     case MenuItemType::AllowBootOnGame:
     {
-      mConf.SetAutorunEnabled(value).Save();
+      mConf.SetBootOnGameEnabled(value).Save();
       if (value)
         mWindow.pushGui(new GuiMsgBox(mWindow, _("If no configured controller is detected at boot, Recalbox will run as usual and display the system list."), _("OK")));
       break;
@@ -733,8 +733,8 @@ void MenuProvider::MenuSwitchChanged(const ItemSwitch& item, bool& value, int id
     {
       assert(item.Context().HasGame() && "No game context");
       if (FileData* game = item.Context().Game(); game->IsGame())
-        mConf.SetAutorunGamePath(value ? game->RomPath().ToString() : String::Empty)
-             .SetAutorunSystemUUID(value ? game->System().Descriptor().GUID() : String::Empty)
+        mConf.SetBootOnGameGamePath(value ? game->RomPath().ToString() : String::Empty)
+             .SetBootOnGameSystemUUID(value ? game->System().Descriptor().GUID() : String::Empty)
              .Save();
       break;
     }
