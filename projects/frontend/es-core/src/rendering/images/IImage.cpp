@@ -23,7 +23,7 @@ bool IImage::LoadResource(ByteArray& to)
       const Res2hEntry& embeddedEntry = **found;
       { // Lock
         Mutex::AutoLock lock(mLocker);
-        to.ExpandTo((int) embeddedEntry.size + 1);
+        to.ExpandTo((int)embeddedEntry.size + 1);
         memcpy(to.BufferReadWrite(), embeddedEntry.data, embeddedEntry.size);
         to((int)embeddedEntry.size) = 0;
       }
@@ -55,4 +55,15 @@ bool IImage::LoadResource(ByteArray& to)
     }
   }
   return false;
+}
+
+Path IImage::Trim(const Path& path)
+{
+  String spath = path.ToString();
+  if (int pos = spath.Find('|'); pos > 0)
+  {
+    spath.Delete(0, pos + 1);
+    return Path(spath);
+  }
+  return path;
 }

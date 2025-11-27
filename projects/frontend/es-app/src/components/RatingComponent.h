@@ -12,8 +12,8 @@
 class RatingComponent : public ThemableComponent
 {
   public:
-    explicit RatingComponent(WindowManager&window, float value);
-    explicit RatingComponent(WindowManager&window, unsigned int color, float value);
+    explicit RatingComponent(WindowManager&window, float value, const String& discriminent);
+    explicit RatingComponent(WindowManager&window, unsigned int color, float value, const String& discriminent);
 
     [[nodiscard]] String getValue() const override { return String(mValue, 2); }
     void setValue(const String& value) override; // Should be a normalized float (in the range [0..1]) - if it's not, it will be clamped.
@@ -57,12 +57,13 @@ class RatingComponent : public ThemableComponent
   private:
     static constexpr int sRatingStarCount = 5;
 
-    static Path sFilledTexture;
-    static Path sUnfilledTexture;
+    static String sFilledTexture;
+    static String sUnfilledTexture;
 
     Texture mFilledTexture;
     Texture mUnfilledTexture;
 
+    String mDiscriminent;
     float mValue;
     unsigned int mColor;
     unsigned int mOriginColor;
