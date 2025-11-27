@@ -196,9 +196,10 @@ class Texture
      * @brief Set target size (SVG only, FreeTexture only)
      * @param width Required width
      * @param height Required height
+     * @param force Bypass lowest size control and force a new rasterization for SVG images
      * @note If the texture is already loaded, it is unloaded
      */
-    void SetTargetSize(int width, int height);
+    void SetTargetSize(int width, int height, bool force = false);
 
     /*!
      * @brief Set file path
