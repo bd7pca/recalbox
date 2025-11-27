@@ -143,7 +143,7 @@ void CardReader::SetGameForCard(String gamePath, String systemUUID)
   RecalboxConf::Instance().SetCardBoot("card", GetCardUUIDString(), boot).Save();
 }
 
-bool CardReader::ShouldAutorunGame()
+bool CardReader::ShouldBootOnGame()
 {
   return !CurrentCardSystemUUID().empty() && !CurrentCardRomPath().empty();
 }

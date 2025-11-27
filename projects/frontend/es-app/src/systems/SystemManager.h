@@ -707,7 +707,7 @@ class SystemManager : private INoCopy // No copy allowed
     bool LoadSystemConfigurations(bool portableSystem);
 
     /*!
-     * @brief Load a single system to get mgame metadata in autorun mode
+     * @brief Load a single system to get mgame metadata in boot on game
      * @param UUID UUID of system to load
      */
     bool LoadSingleSystemConfigurations(const String& UUID);
@@ -716,7 +716,7 @@ class SystemManager : private INoCopy // No copy allowed
      * @brief Load akk systems from the descriptor list
      * @param systemList System to load
      * @param portableSystem true if the current board is a portable system and does not need lightgun
-     * @param novirtuals True to bypass virtual system loading (only useful for fast system loading in autorun mode)
+     * @param novirtuals True to bypass virtual system loading (only useful for fast system loading in boot on game mode)
      */
     bool LoadSystems(const DescriptorList& systemList, bool portableSystem, bool novirtuals);
 
