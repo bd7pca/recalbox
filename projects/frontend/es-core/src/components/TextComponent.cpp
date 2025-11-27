@@ -153,7 +153,7 @@ void TextComponent::calculateExtent()
   else if(mAutoCalcExtentY)
   {
     if (mIsMultiline)
-      mSize.y() = (float)mFont->SplitText(mUppercase ? mText.ToUpperCaseUTF8() : mText, (int) mSize.x()).Chunks.Count() * (float)mFont->Height() * mLineSpacing;
+      mSize.y() = (float)(mFont->SplitText(mUppercase ? mText.ToUpperCaseUTF8() : mText, (int) mSize.x()).Chunks.Count() - 1) * (float)mFont->Height() * mLineSpacing + (float)mFont->Height();
     else
       mSize.y() = (float)mFont->Height();
   }
