@@ -116,14 +116,6 @@ void ThemeData::loadFile(const String& systemThemeFolder, const Path& path)
   if(!root) { LOGT(LogError) << "[Theme] " << FileList() << "Missing <theme> tag!"; }
   mCompatiblity = ExtractCompatibility(root);
 
-  // parse version
-  mVersion = root.child("formatVersion").text().as_float(-404);
-  if(mVersion == -404)
-    { LOGT(LogError) << "[Theme] " << FileList() << "<formatVersion> tag missing!\n   It's either out of date or you need to add <formatVersion>" + String(CURRENT_THEME_FORMAT_VERSION) + "</formatVersion> inside your <theme> tag."; }
-
-  if(mVersion < MINIMUM_THEME_FORMAT_VERSION)
-    { LOGT(LogError) << "[Theme] " << FileList() << "Theme uses format version " + String(mVersion, 2) + ". Minimum supported version is " + String(MINIMUM_THEME_FORMAT_VERSION) + '.'; }
-
   Clear(path);
 
   // Extract options
@@ -325,7 +317,8 @@ void ThemeData::parseView(const pugi::xml_node& root, ThemeView& view, bool forc
       continue;
     }
 
-    if (!node.attribute("name")) { LOGT(LogError) << "[Theme] " << FileList() << "Element of type \"" << typeString << R"(" missing "name" attribute!)"; continue; }
+    if (!node.attribute("name"))
+    { LOGT(LogError) << "[Theme] " << FileList() << "Element of type \"" << typeString << R"(" missing "name" attribute!)"; continue; }
     if (!IsMatchingLocaleOrRegionOrNeutral(typeString)) continue;
 
     // Process normal item type
