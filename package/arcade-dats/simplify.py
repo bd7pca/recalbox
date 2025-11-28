@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 import argparse
 
 class Simplifier:
@@ -20,7 +20,7 @@ class Simplifier:
     def SaveManufacturers(self, onestat: dict[str, int]):
         with open(self.__destination + ".manufacturers", 'w') as f:
             count: int = 1
-            for k,v in onestat.items():
+            for k, v in onestat.items():
                 f.write("{} - {} ({})".format(count, k, v))
                 count += 1
 
@@ -37,7 +37,7 @@ class Simplifier:
     COMPLETE_REPLACEMENTS: dict[str, str] = \
     {
         "8ing": "Eighting",
-        "Data East": "Data\u00a0East", # Unsecable space to make two word, one word, so that we can eliminate tailing words
+        "Data East": "Data\u00a0East",  # Unsecable space to make two word, one word, so that we can eliminate tailing words
         "Electronic Devices": "Electronic\u00a0Devices",
         "Esco": "Esco\u00a0Trading",
         "Esco Trading": "Esco\u00a0Trading",
@@ -52,6 +52,7 @@ class Simplifier:
         "Broderbund Software": "Broderbund",
         "Coinmaster-Gaming": "Coinmaster",
         "Incredible Technologies": "ITech",
+        "Williams": "Midway",
     }
 
     def simplifyWords(self, manufacturer: str):
@@ -76,7 +77,7 @@ class Simplifier:
                                    .replace(" And ", " & ") \
                                    .replace("Signaton", "Signatron")
 
-        # Eliminations/REplacements
+        # Eliminations/Replacements
         manufacturer = manufacturer.replace(", distritued by ", "/") \
                                    .replace(" GP9001 based", "") \
                                    .replace("007325", "") \
@@ -92,7 +93,8 @@ class Simplifier:
                 if manufacturer.endswith(suffix):
                     manufacturer = manufacturer[0:-len(suffix)].strip(' ,')
                     found = True
-            if not found: break;
+            if not found:
+                break
 
         # Start of word eliminations
         for suffix in ["G. "]:
@@ -136,7 +138,7 @@ class Simplifier:
         return result
 
     def simplify(self, manufacturer: str, driver: str, onestats: dict[str, int]) -> list[str]:
-        manufacturers: list[str] = [ manufacturer ]
+        manufacturers: list[str] = [manufacturer]
 
         # Split by slash?
         outManufacturers: list[str] = []
@@ -208,10 +210,10 @@ class Simplifier:
                         found = False
                         for i in range(len(manufacturers)):
                             if manufacturers[i].lower() == system:
-                                manufacturers[i] = "{}\{}".format(manufacturers[i], suffix)
+                                manufacturers[i] = "{}\\{}".format(manufacturers[i], suffix)
                                 found = True
                         if not found:
-                            manufacturers.append("{}\{}".format(system.capitalize(), suffix))
+                            manufacturers.append("{}\\{}".format(system.capitalize(), suffix))
             # Neogeo special case
             if subSystem == "neogeo":
                 manufacturers.append("neogeo")
@@ -245,7 +247,7 @@ class Simplifier:
     def purgeStats(onestats: dict[str, int]):
         # Remove zero'ed items
         toRemove: list[str] = []
-        for k,v in onestats.items():
+        for k, v in onestats.items():
             if v <= 0: toRemove.append(k)
         for k in toRemove:
             onestats.pop(k)
@@ -265,7 +267,7 @@ class Simplifier:
 
         # Remap entries that need to be
         remapper: dict[str, str] = {}
-        for k,vlist in purgedToOne.items():
+        for k, vlist in purgedToOne.items():
             if len(vlist) > 1:
                 # Calculate scores
                 scores: list[int] = []
@@ -318,7 +320,7 @@ class Simplifier:
             # rebuild
             for i in range(len(lines)):
                 # Retrieve & split
-                line:str = lines[i]
+                line: str = lines[i]
                 manufacturers: list[str] = linesToManufacturers[line]
                 chunks: list[str] = line.strip('\r\n').split('|')
                 # Replace manufacturers
@@ -348,6 +350,7 @@ class Simplifier:
         except Exception as e:
             print("ERROR: Failed to process lst file because:\n" + str(e))
             return False
+
 
 if __name__ == '__main__':
 
