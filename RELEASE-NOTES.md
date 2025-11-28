@@ -18,6 +18,7 @@ __French :__
 - Correction du composant des notes des jeux
 - Correction des popups tronquées
 - Correction de la taille et des bordures des icônes des popups en basse résolution
+- Ajout du support des RecalCards
 
 __English :__
 - Theme:
@@ -31,6 +32,7 @@ __English :__
 - Fix rating component
 - Fix truncated popups
 - Fix Popup's icon size and borders in low resolutions
+- Add RecalCards support
 
 **Version 10.0-patron-4-alpha-3**
 
