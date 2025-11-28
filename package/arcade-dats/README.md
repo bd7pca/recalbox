@@ -20,8 +20,11 @@ Available targets:
 - mame2003+
 - mame2010
 - mame2015
-- mame
+- mame0278
+- mame0258
 - pifba
 - fbneo
+- dice
 - supermodel
 - flycast
+- flycast-next
