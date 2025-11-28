@@ -68,4 +68,10 @@ class IGlobalVariableResolver
 
     //! Is HDMI?
     [[nodiscard]] virtual bool HasHDMI() const = 0;
+
+    //! Is CardReader?
+    [[nodiscard]] virtual bool HasCardReaderAvailable() const = 0;
+
+    //! Card Plugged?
+    [[nodiscard]] virtual bool HasCardReaderPlugged() const = 0;
 };

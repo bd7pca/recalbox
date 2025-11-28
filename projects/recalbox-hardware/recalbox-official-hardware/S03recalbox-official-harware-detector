@@ -19,6 +19,7 @@ fi
 # RGB JAMMA 2 PROTO 1   = I2C1 - 0x26 - .1100...
 # RGB JAMMA 2 REVA/B    = I2C1 - 0x26 - 0001....
 # RGB DUAL2 REVC        = I2C1 - 0x21 - MCP 0x0001 on GPB
+# CARD READER REV1 = I2C1 - 0x22 - 0x1000001 on 0x01
 
 
 source /recalbox/scripts/recalbox-utils.sh
@@ -37,6 +38,22 @@ mount -t configfs none /config
 # Detect recalbox official hardware (rgb jamma 1 & 2, all in one, rgb dual 2 etc)
 modprobe i2c-dev
 dtoverlay "i2ccustom${board}"
+
+# Card Reader
+id="$(timeout 2 i2cget -y "1" 0x22 0x01 b)"
+if [[ "$?" == "0" && "${id}" != "" ]]; then
+  id=${id:2}
+  id=${id^^}
+  binaryId=$(printf "\x${id}" | xxd -b | cut -d' ' -f2)
+  if [[ $binaryId =~ 00001001 || $binaryId =~ 00001111 || $binaryId =~ 00001110 ]]; then
+      stackable="recalbox-card-reader"
+      CONFIG="/boot/recalbox-user-config.txt"
+      mount -o remount,rw /boot
+      if ! grep -q "dtoverlay=${stackable}" "${CONFIG}"; then
+        echo -e "dtoverlay=${stackable}" >> "${CONFIG}"
+      fi
+  fi
+fi
 
 id="$(i2cget -y "${i2c}" 0x26 0 b)"
 dtbo_extra=""

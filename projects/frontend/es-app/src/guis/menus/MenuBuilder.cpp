@@ -126,6 +126,8 @@ bool MenuBuilder::EvaluateIdentifier(const String& identifier)
     { "hardware.rrgbj"         , [](MenuBuilder* This) { return This->mResolver.HasJamma(); } },
     { "hardware.rrgbd"         , [](MenuBuilder* This) { return This->mResolver.HasRRGBD(); } },
     { "hardware.rrgbd2"        , [](MenuBuilder* This) { return This->mResolver.HasRRGBD2(); } },
+    { "hardware.cardreader.available" , [](MenuBuilder* This) { return This->mResolver.HasCardReaderAvailable(); } },
+    { "hardware.cardreader.plugged"   , [](MenuBuilder* This) { return This->mResolver.HasCardReaderPlugged(); } },
     { "display.overscan"       , [](MenuBuilder* This) { return This->mResolver.HasCrt() && !This->mResolver.HasJamma(); } },
     { "display.tate"           , [](MenuBuilder* This) { return This->mResolver.IsTate(); } },
     { "display.tateright"      , [](MenuBuilder* This) { return This->mResolver.IsTateRight(); } },
@@ -172,7 +174,7 @@ bool MenuBuilder::EvaluateIdentifier(const String& identifier)
     { "menu.nomenu"            , [](MenuBuilder* This) { return This->mResolver.IsNoMenuMode(); } },
     { "feature.wifi"           , [](MenuBuilder* This) { return This->mConf.GetWifiEnabled(); } },
     { "feature.editfavorite"   , [](MenuBuilder* This) { return This->mConf.GetEnableEditFavorites(); } },
-    { "feature.bootongame"     , [](MenuBuilder* This) { return This->mConf.GetAutorunEnabled(); } },
+    { "feature.bootongame"     , [](MenuBuilder* This) { return This->mConf.GetBootOnGameEnabled(); } },
     { "feature.kodienabled"    , [](MenuBuilder* This) { return This->mConf.GetKodiEnabled(); } },
     { "feature.kodiexists"     , [](MenuBuilder* This) { (void)This; return RecalboxSystem::kodiExists(); } },
     { "storage.hasextradevices", [](MenuBuilder* This) { return This->mProvider.SystemManager().GetMountMonitor().AllMountPoints().size() > 1; } },
@@ -671,7 +673,7 @@ void MenuBuilder::AddItem(const InheritableContext& context, const ItemDefinitio
     case MenuItemType::ArcadeAggregateOriginal: { AddSwitch(context, item, mConf.GetCollectionArcadeHideOriginals(), !mConf.GetCollectionArcade()); break; }
     case MenuItemType::BootOnKodi: { AddSwitch(context, item, mConf.GetKodiAtStartup(), defaultGrayed); break; }
     case MenuItemType::BootDoNotScan: { AddSwitch(context, item, mConf.GetStartupGamelistOnly(), defaultGrayed); break; }
-    case MenuItemType::AllowBootOnGame: { AddSwitch(context, item, mConf.GetAutorunEnabled(), defaultGrayed); break; }
+    case MenuItemType::AllowBootOnGame: { AddSwitch(context, item, mConf.GetBootOnGameEnabled(), defaultGrayed); break; }
     case MenuItemType::BootOnSystem: { AddList<String>(context, item, mDataProvider.GetBootSystemEntries(), mConf.GetStartupSelectedSystem(), SystemManager::sFavoriteSystemShortName, defaultGrayed); break; }
     case MenuItemType::BootOnGamelist: { AddSwitch(context, item, mConf.GetStartupStartOnGamelist(), defaultGrayed); break; }
     case MenuItemType::BootShowVideo: { AddSwitch(context, item, mConf.GetSplashEnabled(), defaultGrayed); break; }
@@ -784,7 +786,8 @@ void MenuBuilder::AddItem(const InheritableContext& context, const ItemDefinitio
     case MenuItemType::SearchOtherVersions: //{ AddAction(context, item, true, defaultGrayed); break; }
     case MenuItemType::SearchByLicence: //{ AddAction(context, item, true, defaultGrayed); break; }
     case MenuItemType::RunSaveStates: { AddAction(context, item, true, defaultGrayed); break; }
-    case MenuItemType::SetGameToBootOn: { AddSwitch(context, item, Context().Game()->RomPath().ToString() == mConf.GetAutorunGamePath(), defaultGrayed); break; }
+    case MenuItemType::SetGameToBootOn: { AddSwitch(context, item, Context().Game()->RomPath().ToString() == mConf.GetBootOnGameGamePath(), defaultGrayed); break; }
+    case MenuItemType::SetGameForCard: { AddSwitch(context, item, Context().Game()->RomPath().ToString() == CardReader::Instance().CurrentCardRomPath(), defaultGrayed); break; }
     case MenuItemType::DeleteGame: { AddAction(context, item, true, defaultGrayed); break; }
     case MenuItemType::MetadataSetEmulator: { String emulatorAndCore; AddList<String>(context, item, MenuDataProvider::GetEmulatorEntries(*Context().Game(), emulatorAndCore), emulatorAndCore, emulatorAndCore, defaultGrayed); break; }
     case MenuItemType::MetadataSoftpatching: { AddList<Path>(context, item, MenuDataProvider::GetPatchEntries(*Context().Game()), Context().Game()->Metadata().LastPatch(), Path("original"), defaultGrayed); break; }

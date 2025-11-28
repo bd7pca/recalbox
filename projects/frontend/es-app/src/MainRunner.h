@@ -19,6 +19,8 @@
 #include <btautopair/BTAutopairManager.h>
 #include <bios/IBiosScanReporting.h>
 
+#include "hardware/cardreader/CardReader.h"
+
 class AudioManager;
 class SystemManager;
 class BiosManager;
@@ -46,6 +48,7 @@ class MainRunner
   , public IKeyboardShortcut
   , public IGlobalVariableResolver
   , public ISystemAlteredInterface
+  , public CardReaderListener
 {
   public:
     //! Pending Exit
@@ -97,6 +100,7 @@ class MainRunner
 
     //! Run count
     int mRunCount;
+    String mGameToRun;
 
     //! Quit request state
     static ExitState sRequestedExitState;
@@ -232,9 +236,10 @@ class MainRunner
      * @param window Main window
      * @param systemManager System Manager
      * @param syncMessageFactory Syn'ed message factory
+     * @param gameRunner
      * @return Exit state
      */
-    ExitState MainLoop(ApplicationWindow& window, SystemManager& systemManager, SyncMessageFactory& syncMessageFactory);
+    ExitState MainLoop(ApplicationWindow& window, SystemManager& systemManager, SyncMessageFactory& syncMessageFactory, GameRunner& gameRunner);
 
     /*!
      * @brief Process general special inputs
@@ -566,9 +571,16 @@ class MainRunner
     //! Is Resolution higher than HD?
     [[nodiscard]] bool IsBartopModeOrHigher() const final { return RecalboxConf::Instance().GetMenuType() >= RecalboxConf::Menu::Bartop; }
 
-    //! Is Resolution higher than HD?
+    //! Menu should be avoided ?
     [[nodiscard]] bool IsNoMenuMode() const final { return RecalboxConf::Instance().GetMenuType() >= RecalboxConf::Menu::None; };
 
     //! Is HDMI?
     [[nodiscard]] bool HasHDMI() const final { return !(HasCrt() || HasJamma()); }
+
+    [[nodiscard]] bool HasCardReaderAvailable() const final { return CardReader::Instance().IsAvailable(); }
+
+    [[nodiscard]] bool HasCardReaderPlugged() const final { return CardReader::Instance().IsCardPlugged(); }
+
+    void CardPlugged(String romPath, String systemUUID) override;
+    void CardPlugged() override;
 };

@@ -157,7 +157,7 @@ class WindowManager : public IThemeSwitchable
     OSDManager& OSD() { return mOSD; }
 
     /*!
-     * @brief Set display visibility. Usually set to false while loading a single system in autorun mode
+     * @brief Set display visibility. Usually set to false while loading a single system in boot on game mode
      * @param visible Visibility
      */
     void SetDisplayEnabled(bool enabled) { mDisplayEnabled = enabled; }

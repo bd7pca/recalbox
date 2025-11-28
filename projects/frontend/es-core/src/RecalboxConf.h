@@ -306,6 +306,8 @@ class RecalboxConf: public IniFile, public StaticLifeCycleControler<RecalboxConf
     // All 6 nopn-generic options above are deprecated - Use the new generic ThemeOption
     DefineGetterSetterParameterized2(ThemeOption, String, String, sThemeGeneric, "")
 
+    DefineGetterSetterParameterized2(CardBoot, String, String, sCardReaderGeneric, "")
+
     DefineGetterSetter(Brightness, int, Int, sBrightness, 7)
     DefineGetterSetter(Clock, bool, Bool, sClock, false)
     DefineGetterSetter(ShowHelp, bool, Bool, sShowHelp, true)
@@ -436,9 +438,9 @@ class RecalboxConf: public IniFile, public StaticLifeCycleControler<RecalboxConf
     DefineGetterSetter(SuperGameBoy, String, String, sSuperGameBoyOption, "gb")
     DefineGetterSetter(Experimental, bool, Bool, sExperimental, GetUpdateType() != UpdateType::Stable)
 
-    DefineGetterSetter(AutorunEnabled, bool, Bool, sAutorunEnabled, false)
-    DefineGetterSetter(AutorunSystemUUID, String, String, sAutorunSystemUUID, "")
-    DefineGetterSetter(AutorunGamePath, String, String, sAutorunGamePath, "")
+    DefineGetterSetter(BootOnGameEnabled, bool, Bool, sBootOnGameEnabled, true)
+    DefineGetterSetter(BootOnGameSystemUUID, String, String, sBootOnGameSystemUUID, "")
+    DefineGetterSetter(BootOnGameGamePath, String, String, sBootOnGameGamePath, "")
 
     DefineGetterSetterIndexed(RecalboxConf, NetplayPasswords, String, String, sNetplayPasswords, "")
     DefineGetterSetter(NetplayPasswordUseForPlayer, bool, Bool, sNetplayPasswordUseForPlayer, false)
@@ -584,6 +586,8 @@ class RecalboxConf: public IniFile, public StaticLifeCycleControler<RecalboxConf
     static constexpr const char* sThemeFolder                = "emulationstation.theme.folder";
     static constexpr const char* sGameTransition             = "emulationstation.game.transition";
 
+    static constexpr const char* sCardReaderGeneric         = "cardreader.";
+
     static constexpr const char* sBrightness                 = "emulationstation.brightness";
     static constexpr const char* sClock                      = "emulationstation.clock";
     static constexpr const char* sShowHelp                   = "emulationstation.showhelp";
@@ -697,9 +701,9 @@ class RecalboxConf: public IniFile, public StaticLifeCycleControler<RecalboxConf
     static constexpr const char* sArcadeViewHideNonWorking   = "emulationstation.arcade.view.hidenonworking";
     static constexpr const char* sArcadeUseDatabaseNames     = "emulationstation.arcade.usedatabasenames";
 
-    static constexpr const char* sAutorunEnabled             = "autorun.enabled";
-    static constexpr const char* sAutorunSystemUUID          = "autorun.uuid";
-    static constexpr const char* sAutorunGamePath            = "autorun.path";
+    static constexpr const char* sBootOnGameEnabled             = "autorun.enabled";
+    static constexpr const char* sBootOnGameSystemUUID          = "autorun.uuid";
+    static constexpr const char* sBootOnGameGamePath            = "autorun.path";
 
     static constexpr const char* sUpdatesEnabled             = "updates.enabled";
     static constexpr const char* sUpdateType                 = "updates.type";

@@ -39,6 +39,7 @@ Array<int> ProcessTree::GetTree(int pid)
   while ((stack = procps_pids_get(info, PIDS_FETCH_THREADS_TOO)))
   {
     int ppid = PIDS_VAL(EU_PPID, s_int, stack, info);
+    int pid = PIDS_VAL(EU_PID, s_int, stack, info);
     int tgid = PIDS_VAL(EU_TGID, s_int, stack, info);
     if (((ppid == mypid) || result.Contains(ppid)) && !result.Contains(tgid))
     {

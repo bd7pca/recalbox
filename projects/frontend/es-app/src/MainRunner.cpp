@@ -56,6 +56,7 @@ MainRunner::MainRunner(const String& executablePath, int runCount, char** enviro
   , mApplicationWindow(nullptr)
   , mExecutableFolder(Path(executablePath).Directory())
   , mShouldSwitchToPatronMusics(true)
+  , mGameToRun("")
 {
   Intro();
   SetLocale(executablePath);
@@ -107,13 +108,24 @@ MainRunner::ExitState MainRunner::Run()
 
     // Autorun?
     SystemData* autoRunSystem = nullptr;
+    CardReader cardReader(this);
+
     if (mRunCount == 0) {
-      if (mConfiguration.GetKodiEnabled() && mConfiguration.GetKodiAtStartup())
-        gameRunner.RunKodi();
-      if (RecalboxConf::Instance().GetAutorunEnabled() && !RecalboxConf::Instance().GetAutorunGamePath().empty())
+      if (RecalboxConf::Instance().GetBootOnGameEnabled() && (!RecalboxConf::Instance().GetBootOnGameGamePath().empty() || cardReader.ShouldBootOnGame()))
       {
-        systemManager.LoadSingleSystemConfigurations(RecalboxConf::Instance().GetAutorunSystemUUID());
-        FileData *game = systemManager.LookupGameByFilePath(RecalboxConf::Instance().GetAutorunGamePath());
+        String systemUUID;
+        String gamePath;
+        if (cardReader.ShouldBootOnGame())
+        {
+          systemUUID = cardReader.CurrentCardSystemUUID();
+          gamePath = cardReader.CurrentCardRomPath();
+        } else
+        {
+          systemUUID = RecalboxConf::Instance().GetBootOnGameSystemUUID();
+          gamePath = RecalboxConf::Instance().GetBootOnGameGamePath();
+        }
+        systemManager.LoadSingleSystemConfigurations(systemUUID);
+        FileData *game = systemManager.LookupGameByFilePath(gamePath);
         if (game != nullptr && inputManager.ConfiguredControllersCount() > 0)
         {
           autoRunSystem = &(game->System());
@@ -126,7 +138,15 @@ MainRunner::ExitState MainRunner::Run()
           gameRunner.RunGame(*game, EmulatorManager::GetGameEmulator(*game), data);
         }
         else
+        {
           { LOG(LogInfo) << "[MainRunner] Will not boot on game as game = null or no configured controllers found"; }
+          String message = Files::LoadFile(Path(sBootNotification)).Append("\nWarning|").Append(_("Unable to start on the card game, no controllers found."));
+          Files::SaveFile(Path(sBootNotification), message);
+        }
+      }
+      else if (mConfiguration.GetKodiEnabled() && mConfiguration.GetKodiAtStartup())
+      {
+          gameRunner.RunKodi();
       }
     }
 
@@ -230,7 +250,7 @@ MainRunner::ExitState MainRunner::Run()
       CheckBootNotification(window);
 
       // Enable joystick autopairing
-      if(RecalboxConf::Instance().GetAutoPairOnBoot())
+      if(RecalboxConf::Instance().GetAutoPairOnBoot() && inputManager.ConfiguredControllersCount() == 0)
         mBTAutopairManager.StartDiscovery();
 
       // Main Loop!
@@ -240,7 +260,7 @@ MainRunner::ExitState MainRunner::Run()
       fileNotifier.WatchFile(externalNotificationFolder, EventType::CloseWrite | EventType::Remove | EventType::Create);
 
       // Main SDL loop
-      exitState = MainLoop(window, systemManager, mSyncMessageFactory);
+      exitState = MainLoop(window, systemManager, mSyncMessageFactory, gameRunner);
 
       GuiScraperRun::Abort();
       ResetExitState();
@@ -334,7 +354,7 @@ void MainRunner::ProcessSDLEvent(ApplicationWindow& window, SDL_Event& event)
   }
 }
 
-MainRunner::ExitState MainRunner::MainLoop(ApplicationWindow& window, SystemManager& systemManager, SyncMessageFactory& syncMessageFactory)
+MainRunner::ExitState MainRunner::MainLoop(ApplicationWindow& window, SystemManager& systemManager, SyncMessageFactory& syncMessageFactory, GameRunner& gameRunner)
 {
   // Allow joystick event
   SDL_JoystickEventState(SDL_ENABLE);
@@ -395,6 +415,20 @@ MainRunner::ExitState MainRunner::MainLoop(ApplicationWindow& window, SystemMana
       // Take a breath
       SDL_Delay(1);
       continue;
+    }
+
+    if (!mGameToRun.empty())
+    {
+      LOG(LogInfo) << "[MainRunner] Starting game " << mGameToRun;
+      FileData *game = systemManager.LookupGameByFilePath(mGameToRun);
+      mGameToRun = "";
+      GameLinkedData data = GameLinkedData();
+      // Start game in 240p@120Hz if the option has been set
+      if (Board::Instance().CrtBoard().Has120HzSupport()
+        && Board::Instance().CrtBoard().GetHorizontalFrequency() >= ICrtInterface::HorizontalFrequency::KHz31
+        && CrtConf::Instance().GetSystemCRTRunDemoAndAutoIn240pOn31kHz())
+          data.ConfigurableCrt().ConfigureForceResolution(CrtData::CrtMode::DoubleFreq);
+      gameRunner.RunGame(*game, EmulatorManager::GetGameEmulator(*game), data);
     }
 
     int curTime = (int)SDL_GetTicks();
@@ -1271,3 +1305,49 @@ void MainRunner::SystemRomFolderAltered(SystemData* system)
                                                   _("LATER"), nullptr,
                                                   String::Empty, nullptr, ::Alignment::TopLeft));
 }
+
+void MainRunner::CardPlugged(String romPath, String systemUUID)
+{
+  if (IsApplicationRunning())
+  {
+    if (!romPath.empty() && !systemUUID.empty())
+    {
+      LOG(LogDebug) << "[MainRunner] CardPlugged game " << romPath;
+      if (rand() % 40 == 0)
+      {
+        String message = "The card could not be read.\nThis problem can probably be fixed by blowing on the card's contacts!";
+        PopupType icon = PopupType::Help;
+        mApplicationWindow->InfoPopupAdd(new GuiInfoPopup(*mApplicationWindow, _S(message), 10, icon));
+      }
+      else
+        mGameToRun = romPath;
+    }
+    else
+    {
+      String message = "A card has been detected but is not yet associated with a game. Use START menu on a game to associate.";
+      PopupType icon = PopupType::Help;
+      mApplicationWindow->InfoPopupAdd(new GuiInfoPopup(*mApplicationWindow, _S(message), 10, icon));
+    }
+  }
+  else
+  {
+    // Exit game and start game
+    {
+      LOG(LogDebug) << "[MainRunner] CardReader plugged during game";
+      ProcessTree::TerminateAll(1000);
+      mGameToRun = romPath;
+    }
+  }
+}
+
+void MainRunner::CardPlugged()
+{
+  if (IsApplicationRunning())
+    { LOG(LogDebug) << "[MainRunner] CardReader unplugged during frontend"; }
+  else
+  {
+    { LOG(LogDebug) << "[MainRunner] CardReader unplugged during game"; }
+    ProcessTree::TerminateAll(1000);
+  }
+}
+
