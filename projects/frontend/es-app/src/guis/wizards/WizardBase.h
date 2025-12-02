@@ -66,6 +66,19 @@ class WizardBase: public Gui
     virtual Move OnButtonClick(int page, int buttonIndex) = 0;
 
     /*!
+     * @brief Called when a button the 'next' is clicked allowing to execute custom operations as skip optional page
+     * @param nextPage next page
+     * @return
+     */
+    virtual Move OnNextClick(int nextPage) { (void)nextPage; return Move::None; }
+
+    /*!
+     * @brief Called when a button the 'next' is clicked allowing to execute custom operations as skip optional page
+     * @return
+     */
+    virtual int FirstPage() { return 0; }
+
+    /*!
      * @brief Called when the help bar is being to be refreshed
      * @param page Page to display
      * @param help Help to fill-in
@@ -84,6 +97,13 @@ class WizardBase: public Gui
      * @brief Force a refresh of the current page
      */
     void UpdatePage();
+
+    /*!
+     * @brief Set the title of the current page
+     * @param title the title
+     * @return
+     */
+    void SetTitle(const String& title);
 
   private:
     //! "Window" background
