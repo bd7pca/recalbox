@@ -3,25 +3,34 @@
 //
 #pragma once
 
+#include "RecalboxConf.h"
 #include "WizardBase.h"
+#include "hardware/Board.h"
+#include "hardware/crt/CrtAdapterType.h"
+#include "recalbox/RecalboxSystem.h"
 #include "utils/locale/LocaleHelper.h"
 
-class WizardLite : public WizardBase
+class WizardWelcome : public WizardBase
 {
   public:
     enum class Pages
     {
       Intro,
-      HowTo,
+      Controller,
+      DUAL2,
+      JAMMA2,
+      CardReader,
       AddGames,
       Update,
       Count,
     };
 
-    explicit WizardLite(WindowManager& window)
+    explicit WizardWelcome(WindowManager& window)
     : WizardBase(window, _("WELCOME TO RECALBOX!"), int(Pages::Count), true)
     {
     }
+
+  static bool ShouldShowWizard();
 
   private:
 
@@ -66,4 +75,25 @@ class WizardLite : public WizardBase
      * @param help Help to fill-in
      */
     void OnHelpRequired(int page, Help& help) override { (void)page; (void)help; }
+
+    /*!
+     * @brief Called when a button the 'next' is clicked allowing to execute custom operations as skip optional page
+     * @param page Current page
+     * @param buttonIndex
+     * @return
+     */
+    Move OnNextClick(int nextPage) override;
+
+    /*!
+     * @brief Called when a button the 'next' is clicked allowing to execute custom operations as skip optional page
+     * @return
+     */
+    int FirstPage() override;
+
+    static bool ShouldShowFirstInstall();
+    static bool ShouldShowLite();
+    static bool ShouldShowJAMMA2();
+    static bool ShouldShowDUAL2();
+    static bool ShouldShowCardReader();
+
 };

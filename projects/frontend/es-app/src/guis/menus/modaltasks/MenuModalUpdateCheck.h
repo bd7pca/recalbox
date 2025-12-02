@@ -67,7 +67,7 @@ class MenuModalUpdateCheck : private IMenuModalTask<bool, bool>
      */
 
     /*!
-     * @brief Called when th eupdate check ens
+     * @brief Called when the update check ends
      * @param hasUpdate True if an update is available
      * @param version Update version or current version if no update is available
      */
