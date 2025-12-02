@@ -4,125 +4,32 @@ This file will be processed and will be distributed with Recalbox Releases.
 The text, located between the first `## Version XXX` and the second one, will appear
 as release notes for end user on a Recalbox upgrade.
 
-## Version 10.0-patron-4
+## Version 10.0-special-rrgbd2-jamma2-6
 
 __French :__
-- Thème:
-  - Options et paramètres par défaut définitifs
-  - Compatibilité Consoles portables et TATE
-  - Option CRT pour retirer le dégradé (tramage disgracieux)
-- Correction (à nouveau) du bouton d'alimentation RPi5 pour quitter le jeu
 - CRT : correction de l'option plein écran sur Gamegear
 - CRT : ajout d'une option pour éviter le superrez pour le frontend en 240p
-- Correction du softpatching avec les extensions en majuscules
-- Correction du composant des notes des jeux
-- Correction des popups tronquées
-- Correction de la taille et des bordures des icônes des popups en basse résolution
-- Ajout du support des RecalCards
-
-__English :__
-- Theme:
-  - Final default options and settings
-  - Compatibility with portable consoles and TATE
-  - CRT option to remove gradient (unsightly dithering)
-- Fix (again) RPi5 power button to exit game
-- CRT: fix fullscreen option on gamegear
-- CRT: add option to avoid superrez for frontend on 240p
-- Fix softpatching work with uppercase extension letters
-- Fix rating component
-- Fix truncated popups
-- Fix Popup's icon size and borders in low resolutions
-- Add RecalCards support
-
-**Version 10.0-patron-4-alpha-3**
-
-__French__ :
 - Super game boy fonctionnel sur CRT
-- Theme manager:
-  - Conserve les thèmes distants cachés durant une session ES (Pas d'attente 2 fois durant une même session ES)
-  - Gestion des thèmes embarqués (recalbox-next, recalbox-next-v9 & recalbox-240p uniquement pour l'instant)
-  - Gestion des thèmes installés manuellements
-  - Accès direct aux options du thème installé (Bouton Y)
-  - Correction des n° des version des thèmes
-  - Plusieurs ajustements pour le 240p
-  - Ajout du logo "Patron only" pour les thèmes patrons
-- Fixes:
-  - Correction d'un crash dans les systèmes arcade quand on ajoute que des roms non reconnues par la base arcade du système (soucis naomi2 chez les patrons)
-  - Ajout des repertoires .local & .cache dans l'option Reset Emulator Settings (Devrait ramener VPinball à la vie dans certain cas)
-  - Backup du fichier RA .origin pendant un reset factoryu pour ne pas perdre les configuration RA du GPI Case (et autre)
-  - Correction des options subset dans les thèmes ( @bounitos , check your "240P - ..." options)
-  - Correction de l'interligne non fonctionnel dans les textes multilignes simples
-  - Correction des SVG agrandis et flous quand on entre et sort d'un système
-  - Correction d'un soucis de desinit des fontes (*pourrait* resoudre le soucis des caractères manquant)
-  - Correction de la selection du mode 240p sur CRT Tri Freq
-
-__English__ :
-- Super game boy working on CRT
-- Theme manager:
-  - Keep remote themes cached in an ES session (do not request repositories twice in the same ES session)
-  - Manage embedded themes (recalbox-next, recalbox-next-v9 & recalbox-240p only until now) in theme manager
-  - Manage manually installed theme in theme manager
-  - Direct access to current theme options (Y button)
-  - Fix theme version number
-  - Lots of adjustment in 240p
-  - Add "Patron only" picture on patron-only themes
-- Fixes:
-  - Fix crash when using unrecognized roms only in arcade systems (naomi2 issues in patron channel)
-  - Add .local & .cache in reset emulator options (should revive VPinball under certain circumstances)
-  - Backup RA's .origin file when performing a reset factory to avoid loosing GPI Case modifications
-  - Fix indexed subset options ( @bounitos , check your "240P - ..." options)
-  - Fix non-working interline options in multiline text components
-  - Fix magnified SVG (issue with blurred console picture when entering/exiting a system)
-  - Fix font cleanup (*may* fix missing chars)
-  - Fix 240p mode sleection on CRT Tri Freq
-
-**Version 10.0-patron-4-alpha-2**
-
-__French__ :
-- Correction de la position du titre dans la liste bios md5.
-- Correction des textes du wizard d'installation pour odroid et rg5XX.
-- Les scripts utilisateur sont de retour (scripts bash et python personnalisés que vous pouvez exécuter à partir du menu recalbox ou automatiquement).
-- Remplacement de l'émulateur Amiga par défaut, lr-puae (nouveau par défaut) remplace lr-uae4arm sur RPi5 et PC.
-- Nouveau thème par défaut maintenant compatible avec les devices portables (ordoid, anbernic, GPiCase...)
-- Fix logo sur les gamelist pour l'ancien thème
-
-__English__ :
-- Fix title position in bios md5 list
-- Fix install wizard texts for odroid and rgXXX
-- Userscripts are back (custom bash and python scripts you can run from the recalbox menu or automatically)
-- Replace default Amiga emulator, set lr-puae (new default)  in place of lr-uae4arm on RPi5 & PC
-- New default theme now compatible with portable devices (Ordroid, Anbernic, GPiCase, etc.)
-- Fixed logo on game lists for the old theme
-
-
-**10.0-patron-4-alpha-1**
-
-__French :__
-- Ajout du theme manager. Parcourrez les thèmes de notre dépôt en ligne: installez, mettez à jour ou supprimez à votre guise.
 - Correction de l'affichage de la version dans les menus.
 - Accélération de la mise hors tension sur RPi5.
-- La vidéo d'installation fraîche montre désormais Recalbox 10 (merci à ato).
 - Correction de la sélection du type d'écran RGB DUAL 2.
-- Correction d'un chemin d'accès aux bios de ScummVM
+- La démo de GladMort fonctionne désormais en fresh install
+- Correction du netplay en recréant les fichiers retroarch.corenames à chaque mise à jour
+- CRT: option pour l'affichage en fullscreen ou en original des jeux de consoles portables
+- CRT: Fix des modes forcés en 240p sur les écrans multisync
+- CRT: Affichage de la fréquence de rafraichissement de l'écran plutôt que AUTO dans le menu RGB DUAL/JAMMA
 
-__English:__
-- New theme manager. Browse, install, update or remove themes from our only repository
+__English :__
+- CRT: fix fullscreen option on gamegear
+- CRT: add option to avoid superrez for frontend on 240p
+- Super game boy working on CRT
 - Fix display of version in menus
 - Speed up power off on RPi5
-- Fresh install video now shows Recalbox 10 (thanks to ato)
 - Fix RGB DUAL 2 screen type selection
-- Fix bios path in ScummVM
-
-**Version 10.0-patron-3.1**
-
-__French :__
-- Correction de l'exctinction sur le boitier PI64Case
-- Correction du lancement des jeux gamecube avec libretro-dolphin
-
-__English:__
-- Fix PI64Case shutdown feature
-- Fix gamecube game launch on libretro-dolphin
-
+- GladMort demo now runs on fresh install
+- Fix netplay by recreating the retroarch.corenames files on each upgrade
+- CRT: option to display portable console games in full screen or original mode
+- CRT: Fixed forced 240p modes on multisync screens
 
 ## Version 10
 
