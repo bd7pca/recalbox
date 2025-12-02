@@ -98,7 +98,7 @@ void WizardBase::Update(int deltaTime)
   Component::Update(deltaTime);
 
   if (mCurrentPage < 0)
-    SetPage(0);
+    SetPage(FirstPage());
 }
 
 void WizardBase::SetPage(int page)
@@ -135,7 +135,16 @@ void WizardBase::DoButtonClick(int index)
 {
   if (index < 0)
   {
-    if (mCurrentPage < mPageCount - 1) SetPage(mCurrentPage + 1);
+    if (mCurrentPage < mPageCount - 1)
+    {
+      int nextPage = mCurrentPage + 1;
+      while (OnNextClick(nextPage) == Move::Forward && nextPage < mPageCount)
+        nextPage++;
+      if (nextPage < mPageCount)
+        SetPage(nextPage);
+      else
+        Close();
+    }
     else Close();
   }
   else switch(OnButtonClick(mCurrentPage, index))
@@ -161,4 +170,9 @@ bool WizardBase::CollectHelpItems(Help& help)
 void WizardBase::UpdatePage()
 {
   SetPage(mCurrentPage);
+}
+
+void WizardBase::SetTitle(const String& title)
+{
+  mTitle->setText(title);
 }
