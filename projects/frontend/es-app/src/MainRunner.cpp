@@ -24,7 +24,6 @@
 #include "DemoMode.h"
 #include "RootFolders.h"
 #include "web/RestApiServer.h"
-#include "guis/wizards/WizardLite.h"
 #include "network/Networks.h"
 #include "guis/GuiSearch.h"
 #include "guis/menus/modaltasks/MenuModalRescanRoms.h"
@@ -43,6 +42,7 @@
 #include <guis/GuiScraperRun.h>
 #include <guis/menus/MenuProvider.h>
 #include "utils/os/system/ProcessTree.h"
+#include "guis/wizards/WizardWelcome.h"
 
 MainRunner::ExitState MainRunner::sRequestedExitState = MainRunner::ExitState::Quit;
 bool MainRunner::sQuitRequested = false;
@@ -508,12 +508,6 @@ void MainRunner::CheckAlert(WindowManager& window, SystemManager& systemManager)
   }
 }
 
-void MainRunner::CheckRecalboxLite(WindowManager& window)
-{
-  if (RecalboxSystem::IsLiteVersion())
-    window.pushGui(new WizardLite(window));
-}
-
 void MainRunner::CheckFirstTimeWizard(WindowManager& window)
 {
   if (RecalboxConf::Instance().GetFirstTimeUse())
@@ -523,11 +517,13 @@ void MainRunner::CheckFirstTimeWizard(WindowManager& window)
       case BoardType::OdroidAdvanceGo:
       {
         window.pushGui(new WizardAGO2(window));
+        RecalboxConf::Instance().SetFirstTimeUse(false);
         return; // Let the OGA Wizard reset the flag
       }
       case BoardType::OdroidAdvanceGoSuper:
       {
         window.pushGui(new WizardAgo3(window));
+        RecalboxConf::Instance().SetFirstTimeUse(false);
         return; // Let the OGA Wizard reset the flag
       }
       case BoardType::RG353P:
@@ -536,6 +532,7 @@ void MainRunner::CheckFirstTimeWizard(WindowManager& window)
       case BoardType::RG503:
       {
         window.pushGui(new WizardRG353X(window));
+        RecalboxConf::Instance().SetFirstTimeUse(false);
         return; // Let the RG Wizard reset the flag
       }
       case BoardType::RG351V: // todo
@@ -561,11 +558,16 @@ void MainRunner::CheckFirstTimeWizard(WindowManager& window)
       case BoardType::SteamDeckOLED:
       default:
       {
-        CheckRecalboxLite(window);
+        if (WizardWelcome::ShouldShowWizard())
+          window.pushGui(new WizardWelcome(window));
         break;
       }
     }
-    RecalboxConf::Instance().SetFirstTimeUse(false);
+  }
+  else
+  {
+    if (WizardWelcome::ShouldShowWizard())
+      window.pushGui(new WizardWelcome(window));
   }
 }
 
