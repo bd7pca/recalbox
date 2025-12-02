@@ -458,7 +458,7 @@ void GuiThemeManager::AnalyseThemeDescriptors()
       found = false;
       for(ThemeData::Resolutions res : resolutions)
         if ((res & file.mResolutions) == res)
-          if (int resDistance = Math::absi((int)res - (int)currentResolution); resDistance <= fileBestResolutionDistance) { found = true; fileBestCompatibilityDistance = resDistance; }
+          if (int resDistance = Math::absi((int)res - (int)currentResolution); resDistance <= fileBestResolutionDistance) { found = true; fileBestResolutionDistance = resDistance; }
       if (!found) continue;
 
       // Record current file
