@@ -209,11 +209,6 @@ class MainRunner
     static void CheckBootNotification(WindowManager& window);
 
     /*!
-     * @brief Check Recalbox Lite status and show wizard
-     */
-    static void CheckRecalboxLite(WindowManager& window);
-
-    /*!
      * @brief Initialize input configurations
      * @param window Main window
      */
