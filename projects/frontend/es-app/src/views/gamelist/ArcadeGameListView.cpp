@@ -46,10 +46,10 @@ void ArcadeGameListView::populateList(const FolderData& folder)
   FileSorts::Sorts sort = FileSorts::Clamp(RecalboxConf::Instance().GetSystemSort(mSystem), set);
   FileSorts& sorts = FileSorts::Instance();
   BuildAndSortArcadeGames(items, sorts.ComparerArcadeFromSort(sort), sorts.IsAscending(sort));
-  BuildList();
+  BuildList(nullptr);
 }
 
-void ArcadeGameListView::BuildList()
+void ArcadeGameListView::BuildList(FileData* target)
 {
   Gamelist().ClearGames();
   mHeaderText.setText(mSystem.FullName());
@@ -197,6 +197,11 @@ void ArcadeGameListView::BuildList()
   // Check emptyness
   if (!Gamelist().HasGame())
     Gamelist().AddGames(&mEmptyListItem, _S(mEmptyListItem.Name()));
+
+  if (target != nullptr)
+    Gamelist().SetSelectedGame(target);
+  else
+    Gamelist().SetSelectedGameIndex(0);
 }
 
 
@@ -373,10 +378,7 @@ void ArcadeGameListView::FoldAll()
         parent.mFolded = true;
 
   // Rebuild the UI list
-  BuildList();
-
-  // Set cursor
-  Gamelist().SetSelectedGame(item);
+  BuildList(item);
 }
 
 void ArcadeGameListView::UnfoldAll()
@@ -391,10 +393,7 @@ void ArcadeGameListView::UnfoldAll()
         parent.mFolded = false;
 
   // Rebuild the UI list
-  BuildList();
-
-  // Set cursor
-  Gamelist().SetSelectedGame(item);
+  BuildList(item);
 }
 
 void ArcadeGameListView::Fold(FileData* item)
@@ -420,10 +419,7 @@ void ArcadeGameListView::Fold(FileData* item)
         }
 
   // Rebuild the UI list
-  if (rebuild) BuildList();
-
-  // Set cursor
-  Gamelist().SetSelectedGame(item);
+  if (rebuild) BuildList(item);
 }
 
 void ArcadeGameListView::Unfold(FileData* item)
@@ -440,10 +436,7 @@ void ArcadeGameListView::Unfold(FileData* item)
         }
 
   // Rebuild the UI list
-  if (rebuild) BuildList();
-
-  // Set cursor
-  Gamelist().SetSelectedGame(item);
+  if (rebuild) BuildList(item);
 }
 
 std::vector<ArcadeDatabase::Manufacturer> ArcadeGameListView::GetManufacturerList() const

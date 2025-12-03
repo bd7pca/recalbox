@@ -114,7 +114,7 @@ class ArcadeGameListView : public DetailedGameListView
     /*!
      * @brief Rebuild the gamelist using internal structures
      */
-    void BuildList();
+    void BuildList(FileData* target);
 
     /*!
      * @brief Get arcade specific icons
