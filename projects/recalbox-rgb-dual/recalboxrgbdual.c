@@ -732,7 +732,7 @@ static int dpidac_get_modes(struct drm_connector *connector) {
       }
     }
     if(default_res == 0){
-      if(config.gpioIn31kHz.gpio_state == 0 || config.screentype == KHz31 || config.screentype == KHzMulti1531 || config.screentype == KHzTriFreq)
+      if(forced31kHzOnly() || config.screentype == KHz31 || config.screentype == KHzMulti1531 || config.screentype == KHzTriFreq)
         default_res = 480;
       else if(config.screentype == KHzMulti1525)
         default_res = 384;
