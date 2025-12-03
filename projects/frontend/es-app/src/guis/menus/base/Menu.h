@@ -319,7 +319,7 @@ class Menu : public Gui
 
     /*!
      * @brief Add a rating menu entry
-     * @param labal Menu text
+     * @param label Menu text
      * @param value Initial value
      * @param callback Callback when entry changes
      * @return rating component
@@ -397,7 +397,7 @@ class Menu : public Gui
 
     /*!
      * @brief Add editable text
-     * @param edittitle Edit title in vitytual keyboard
+     * @param edittitle Edit title in virtual keyboard
      * @param label Caption text
      * @param value Initial value
      * @param interface Callback when entry changes
@@ -410,7 +410,7 @@ class Menu : public Gui
 
     /*!
      * @brief Add editable text
-     * @param edittitle Edit title in vitytual keyboard
+     * @param edittitle Edit title in virtual keyboard
      * @param label Caption text
      * @param value Initial value
      * @param interface Callback when entry changes
@@ -581,7 +581,7 @@ class Menu : public Gui
 
     /*!
      * @brief Proces input
-     * @param event Inpuit event
+     * @param event Input event
      * @return True if the input has been processed
      */
     bool ProcessInput(const InputCompactEvent& event) override;
@@ -619,7 +619,7 @@ class Menu : public Gui
     std::shared_ptr<TextListComponent<ItemBase*>> mList;
     //! Title scroll component
     std::shared_ptr<TextScrollComponent> mTitleScroll;
-    //! Footer scoll component
+    //! Footer scroll component
     std::shared_ptr<TextScrollComponent> mFooterScroll;
     //! Title
     String mTitle;
@@ -649,7 +649,7 @@ class Menu : public Gui
       help.Clear();
       mList->getSelected()->CollectHelpItems(help);
       help.Set(HelpType::AllDirections, _("CHOOSE"))
-          .Set(HelpType::A, _("BACK"))
+          .Set(Help::Cancel(), _("BACK"))
           .Set(HelpType::Y, _("HELP"))
           .Set(HelpType::Start, _("CLOSE"));
       return true;
@@ -692,7 +692,7 @@ class Menu : public Gui
     //! Resize inner components when this component is resized
     void onSizeChanged() override;
 
-    //! Check th eitem at the given index and check if it's displayable or not
+    //! Check the item at the given index and check if it's displayable or not
     [[nodiscard]] bool IsDisplayable(int index) const;
 
     /*

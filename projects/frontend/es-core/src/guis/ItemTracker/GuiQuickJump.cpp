@@ -222,7 +222,7 @@ bool GuiQuickJump::ProcessInput(const InputCompactEvent& event)
 
 bool GuiQuickJump::CollectHelpItems(Help& help)
 {
-  help.Set(HelpType::A, _("BACK"))
+  help.Set(Help::Cancel(), _("BACK"))
       .Set(HelpType::LeftRight, _("FOLD/UNFOLD"))
       .Set(HelpType::LR, _("FAST MOVE"))
       .Set(HelpType::Y, _("BOTTOM"))
@@ -230,7 +230,7 @@ bool GuiQuickJump::CollectHelpItems(Help& help)
 
   if (!mList->isEmpty())
     if (!mList->getSelected()->Children().empty())
-      help.Set(HelpType::B, _("UNFOLD"));
+      help.Set(Help::Valid(), _("UNFOLD"));
 
   return true;
 }
