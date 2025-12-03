@@ -124,7 +124,7 @@ class ItemSwitch : public ItemBase
 
     /*!
      * @brief Called once per frame
-     * @param elapsed elaspsed time from last update call
+     * @param elapsed elapsed time from last update call
      */
     void Update(int elapsed) final { (void)elapsed; }
 
@@ -134,7 +134,7 @@ class ItemSwitch : public ItemBase
      */
     void CollectHelpItems(Help& help) override
     {
-      help.Set(HelpType::B, _("TOGGLE"));
+      help.Set(Help::Valid(), _("TOGGLE"));
     }
 
     /*
