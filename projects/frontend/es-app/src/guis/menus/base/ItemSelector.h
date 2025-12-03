@@ -33,8 +33,8 @@ template<typename T>class ISelectorGUIInterface
     virtual void ItemChanged(const T& value, bool selected) = 0;
 
     /*!
-     * @brief Select all/Unsellect all has been selected, select or unselect all
-     * @param selected Tru to select all, false to unselec all
+     * @brief Select all/Unselect all has been selected, select or unselect all
+     * @param selected Tru to select all, false to unselect all
      */
     virtual void ItemChangedAll(bool selected) = 0;
 };
@@ -292,7 +292,7 @@ template<typename T> class ItemSelectorBase : public ItemBase
     }
 
     /*!
-     * @brief Check if the initialy selected item/items has/have changed since the initialisation
+     * @brief Check if the initially selected item/items has/have changed since the initialisation
      * @return True if something changed since the initialisation
      */
     bool HasChanged() final
@@ -325,7 +325,7 @@ template<typename T> class ItemSelectorBase : public ItemBase
 
     /*!
      * @brief Called once per frame
-     * @param elapsed elaspsed time from last update call
+     * @param elapsed elapsed time from last update call
      */
     void Update(int elapsed) final
     {
@@ -343,7 +343,7 @@ template<typename T> class ItemSelectorBase : public ItemBase
      */
     void CollectHelpItems(Help& help) override
     {
-      help.Set(HelpType::B, _("SELECT"));
+      help.Set(Help::Valid(), _("SELECT"));
       if (!mMulti) help.Set(HelpType::LeftRight, _("CHANGE"));
     }
 
@@ -558,11 +558,11 @@ template<typename T> class ItemSelectorBase : public ItemBase
         bool CollectHelpItems(Help& help) override
         {
           if (mMulti)
-            help.Set(HelpType::B, _("TOGGLE"))
-                .Set(HelpType::A, _("BACK"));
+            help.Set(Help::Valid(), _("TOGGLE"))
+                .Set(Help::Cancel(), _("BACK"));
           else
-            help.Set(HelpType::B, _("SELECT"))
-                .Set(HelpType::A, _("BACK"));
+            help.Set(Help::Valid(), _("SELECT"))
+                .Set(Help::Cancel(), _("BACK"));
           return true;
         }
 
@@ -699,7 +699,7 @@ template<typename T> class ItemSelectorBase : public ItemBase
 
     //! Left arrow resource
     Texture mArrow;
-    //! Niepatch empty button
+    //! Ninepatch empty button
     NinePatchImage mButton;
 
     //! Single interface
@@ -853,7 +853,7 @@ template<typename T> class ItemSelectorBase : public ItemBase
     /*!
      * @brief  Callback from the GUI when a change occured
      * @param value Value selected
-     * @param selected Selected state in multu mode, otherwise always true
+     * @param selected Selected state in multi mode, otherwise always true
      */
     void ItemChanged(const T& value, bool selected) final
     {
@@ -875,8 +875,8 @@ template<typename T> class ItemSelectorBase : public ItemBase
     }
 
     /*!
-     * @brief Select all/Unsellect all has been selected, select or unselect all
-     * @param selected Tru to select all, false to unselec all
+     * @brief Select all/Unselect all has been selected, select or unselect all
+     * @param selected Tru to select all, false to unselect all
      */
     void ItemChangedAll(bool selected) final
     {
@@ -924,7 +924,7 @@ template<typename T> ItemSelectorBase<T>::Selector::Selector(WindowManager& wind
   mItemList->setSelectedColor(0); // If defined, it's given priority on color shift
   mItemList->setSelectorColor(mTheme.Text().selectorColor);
   mItemList->setColorAt(MenuColors::sSelectableColor, mTheme.Text().color);                                               // Text color
-  mItemList->setColorAt(MenuColors::sSelectableSelectedColor, mTheme.Text().selectedColor);                               // selected text coplor
+  mItemList->setColorAt(MenuColors::sSelectableSelectedColor, mTheme.Text().selectedColor);                               // selected text color
   mItemList->setColorAt(MenuColors::sUnselectableColor, MenuColors::Alpha25Percent(mTheme.Text().color));                 // Grayed color
   mItemList->setColorAt(MenuColors::sUnselectableSelectedColor, MenuColors::Alpha25Percent(mTheme.Text().selectedColor)); // Grayed selected color
   mItemList->setColorAt(MenuColors::sHeaderColor, mTheme.Section().color);                                                // Header color
