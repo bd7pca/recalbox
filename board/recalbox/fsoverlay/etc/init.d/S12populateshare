@@ -96,35 +96,6 @@ do
     test -e "$IN""/""$FILE" && test ! -e "$OUT""/""$FILE" && cp -r "$IN""/""$FILE" "$OUT""/""$FILE"
 done
 
-# Since 7.2, rom folders are no longer copied to the SHARE partition
-# Instead, just create the folder and copy text files
-#
-# ONLY NEW DIRECTORIES ARE UPDATED WHEN RECALBOX IS UPDATED
-#
-# the user can't delete any directory, otherwise, it will recreate it
-recallog -s "${INIT_SCRIPT}" -t "POPULATE" "[5] - Copying roms .txt files"
-for DIR in roms
-do
-    [ ! -e "$OUT""/""$DIR" ] && mkdir "$OUT""/""$DIR"
-    recreatedFolders=$(find "$IN""/""$DIR" -mindepth 1 -maxdepth 1 -type d)
-    for SUBDIR in $recreatedFolders
-    do
-        # Create dir & copy *.txt
-        BNAME=$(echo ${SUBDIR##*/})
-        TDIR="$OUT""/""$DIR""/""$BNAME"
-        if [ ! -e "$TDIR" ] ; then
-            mkdir -p "$TDIR"
-            find "$SUBDIR" -name "_*.txt" -exec cp {} "$TDIR" \;
-        fi
-        # Sync overlays with roms
-        if test $DIR = "roms" ; then
-            TDIR="$OUT""/overlays/""$BNAME"
-            if [ ! -e "$TDIR" ] ; then
-                mkdir -p "$TDIR"
-            fi
-        fi
-    done
-done
 
 # Since 8.0, share is versioned
 # so that we can update some file automatically
@@ -165,6 +136,47 @@ function addMpvNextVideo {
 }
 
 if [ "$RECALBOX_VERSION" != "$SHARE_VERSION" ] ; then
+    # Since 7.2, rom folders are no longer copied to the SHARE partition
+    # Instead, just create the folder and copy text files
+    #
+    # ONLY NEW DIRECTORIES ARE UPDATED WHEN RECALBOX IS UPDATED
+    #
+    # the user can't delete any directory, otherwise, it will recreate it
+    recallog -s "${INIT_SCRIPT}" -t "POPULATE" "[5] - Copying roms .txt files"
+    for DIR in roms
+    do
+        recallog -s "${INIT_SCRIPT}" -t "POPULATE" "[5.0]"
+
+        [ ! -e "$OUT""/""$DIR" ] && mkdir "$OUT""/""$DIR"
+        recallog -s "${INIT_SCRIPT}" -t "POPULATE" "[5.1]"
+
+        recreatedFolders=$(find "$IN""/""$DIR" -mindepth 1 -maxdepth 1 -type d)
+        recallog -s "${INIT_SCRIPT}" -t "POPULATE" "[5.2]"
+
+        for SUBDIR in $recreatedFolders
+        do
+          recallog -s "${INIT_SCRIPT}" -t "POPULATE" "[5.3] $SUBDIR"
+            # Create dir & copy *.txt
+            BNAME=$(echo ${SUBDIR##*/})
+            TDIR="$OUT""/""$DIR""/""$BNAME"
+            if [ ! -e "$TDIR" ] ; then
+                mkdir -p "$TDIR"
+                recallog -s "${INIT_SCRIPT}" -t "POPULATE" "[5.4] $SUBDIR"
+                find "$SUBDIR" -name "_*.txt" -exec cp {} "$TDIR" \;
+                recallog -s "${INIT_SCRIPT}" -t "POPULATE" "[5.5] $SUBDIR"
+            fi
+            # Sync overlays with roms
+            if test $DIR = "roms" ; then
+                recallog -s "${INIT_SCRIPT}" -t "POPULATE" "[5.6]"
+                TDIR="$OUT""/overlays/""$BNAME"
+                if [ ! -e "$TDIR" ] ; then
+                    mkdir -p "$TDIR"
+                fi
+                recallog -s "${INIT_SCRIPT}" -t "POPULATE" "[5.7]"
+            fi
+        done
+    done
+
     recallog -s "${INIT_SCRIPT}" -t "POPULATE" "[7.0] - The system has been updated, copying share_init"
     # Starting the video
     source /recalbox/scripts/recalbox-utils.sh
