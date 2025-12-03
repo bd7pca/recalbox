@@ -3,6 +3,8 @@
 #include "components/base/Component.h"
 #include "components/ComponentGrid.h"
 #include "components/BusyComponent.h"
+#include "components/PictureComponent.h"
+#include "components/TextScrollComponent.h"
 #include <games/FileData.h>
 
 class ComponentList;
@@ -51,14 +53,14 @@ class ScraperSearchComponent : public Component
     std::shared_ptr<TextComponent> mResultName;
     std::shared_ptr<ScrollableContainer> mDescContainer;
     std::shared_ptr<TextComponent> mResultDesc;
-    std::shared_ptr<ImageComponent> mResultThumbnail;
+    std::shared_ptr<PictureComponent> mResultThumbnail;
 
     std::shared_ptr<RatingComponent> mValueRating;
     std::shared_ptr<DateTimeComponent> mValueReleaseDate;
-    std::shared_ptr<TextComponent> mValueDeveloper;
-    std::shared_ptr<TextComponent> mValuePublisher;
-    std::shared_ptr<TextComponent> mValueGenre;
-    std::shared_ptr<TextComponent> mValuePlayers;
+    std::shared_ptr<TextScrollComponent> mValueDeveloper;
+    std::shared_ptr<TextScrollComponent> mValuePublisher;
+    std::shared_ptr<TextScrollComponent> mValueGenre;
+    std::shared_ptr<TextScrollComponent> mValuePlayers;
 
     std::shared_ptr<TextComponent> mLabelRating;
     std::shared_ptr<TextComponent> mLabelReleaseDate;
