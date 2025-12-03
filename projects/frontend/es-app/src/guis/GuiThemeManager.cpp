@@ -519,15 +519,15 @@ bool GuiThemeManager::CollectHelpItems(Help& help)
 
   help.Set(HelpType::UpDown, _("BROWSE PREVIEWS"))
       .Set(HelpType::LeftRight, _("BROWSE THEMES"))
-      .Set(HelpType::A, _("CLOSE"));
-  if (installed == nullptr) help.Set(HelpType::B, _("INSTALL"));
+      .Set(Help::Cancel(), _("CLOSE"));
+  if (installed == nullptr) help.Set(Help::Valid(), _("INSTALL"));
   else
   {
     if (!local) help.Set(HelpType::X, _("DELETE"));
     if (installed->InstalledIn() == ThemeManager::Instance().CurrentThemePath())
       help.Set(HelpType::Y, _("OPTIONS"));
-    if (updateAvailable) help.Set(HelpType::B, _("UPDATE"));
-    else                 help.Set(HelpType::B, _("SWITCH TO"));
+    if (updateAvailable) help.Set(Help::Valid(), _("UPDATE"));
+    else                 help.Set(Help::Valid(), _("SWITCH TO"));
   }
   return true;
 }
