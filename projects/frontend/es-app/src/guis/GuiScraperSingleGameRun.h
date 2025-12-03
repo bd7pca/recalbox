@@ -76,7 +76,7 @@ template<class ContextType> class GuiScraperSingleGameRun : public Gui
       setPosition((Renderer::Instance().DisplayWidthAsFloat() - mSize.x()) / 2, (Renderer::Instance().DisplayHeightAsFloat() - mSize.y()) / 2);
 
       // Run!
-      mScraper->RunOn(ScrapingMethod::All, game, this, (long long)RecalboxSystem::GetMinimumFreeSpaceOnSharePartition());
+      mScraper->RunOn(ScrapingMethod::All, game, this, RecalboxSystem::GetMinimumFreeSpaceOnSharePartition());
     }
 
     void onSizeChanged() override
@@ -84,11 +84,11 @@ template<class ContextType> class GuiScraperSingleGameRun : public Gui
       mBox.fitTo(mSize, Vector3f::Zero(), Vector2f(-32, -32));
 
       mGrid.setRowHeightPerc(0, 0.04f, false);
-      mGrid.setRowHeightPerc(1, mGameName->getFont()->Height() / mSize.y(), false); // game name
+      mGrid.setRowHeightPerc(1, mGameName->getFont()->Height() * 1.2f / mSize.y(), false); // game name
       mGrid.setRowHeightPerc(2, 0.04f, false);
-      mGrid.setRowHeightPerc(3, mSystemName->getFont()->Height() / mSize.y(), false); // system name
+      mGrid.setRowHeightPerc(3, mSystemName->getFont()->Height() * 1.2f / mSize.y(), false); // system name
       mGrid.setRowHeightPerc(4, 0.04f, false);
-      mGrid.setRowHeightPerc(6, mButtonGrid->getSize().y() / mSize.y(), false); // buttons
+      mGrid.setRowHeightPerc(6, mButtonGrid->getSize().y() * 1.8f / mSize.y(), false); // buttons
       mGrid.setSize(mSize);
     }
 

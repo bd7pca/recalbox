@@ -57,7 +57,7 @@ ScraperSearchComponent::ScraperSearchComponent(WindowManager& window, bool lowRe
   mGrid.setEntry(mResultName, Vector2i(1, 0), false, true, Vector2i(5, 1));
 
   // Image thumbnail
-  mResultThumbnail = std::make_shared<ImageComponent>(mWindow, ImgProps::KeepRatio | ImgProps::NoCache);
+  mResultThumbnail = std::make_shared<PictureComponent>(mWindow, ImgProps::KeepRatio | ImgProps::NoCache);
   if(!lowResolution)
     mGrid.setEntry(mResultThumbnail, Vector2i(1, 1), false, false, Vector2i(1, 4));
 
@@ -86,11 +86,11 @@ ScraperSearchComponent::ScraperSearchComponent(WindowManager& window, bool lowRe
   mGrid.setEntry(mLabelPlayers, Vector2i(4, 3), false, false, Vector2i(1, 1));
 
   // Value
-  mValueDeveloper = std::make_shared<TextComponent>(mWindow, "", font, mdColor);
+  mValueDeveloper = std::make_shared<TextScrollComponent>(mWindow, "", font, mdColor);
   mGrid.setEntry(mValueDeveloper, Vector2i(3, 1), false, true, Vector2i(1, 1));
-  mValuePublisher = std::make_shared<TextComponent>(mWindow, "", font, mdColor);
+  mValuePublisher = std::make_shared<TextScrollComponent>(mWindow, "", font, mdColor);
   mGrid.setEntry(mValuePublisher, Vector2i(3, 2), false, true, Vector2i(1, 1));
-  mValueGenre = std::make_shared<TextComponent>(mWindow, "", font, mdColor);
+  mValueGenre = std::make_shared<TextScrollComponent>(mWindow, "", font, mdColor);
   mGrid.setEntry(mValueGenre, Vector2i(3, 3), false, true, Vector2i(1, 1));
   mValueRating = std::make_shared<RatingComponent>(mWindow, menuTheme.Text().color, 0.f, "scraper");
   mGrid.setEntry(mValueRating, Vector2i(5, 1), false, true, Vector2i(1, 1));
@@ -98,7 +98,7 @@ ScraperSearchComponent::ScraperSearchComponent(WindowManager& window, bool lowRe
   mValueReleaseDate->setColor(mdColor);
   mValueReleaseDate->setHorizontalAlignment(::HorizontalAlignment::Left);
   mGrid.setEntry(mValueReleaseDate, Vector2i(5, 2), false, true, Vector2i(1, 1));
-  mValuePlayers = std::make_shared<TextComponent>(mWindow, "", font, mdColor);
+  mValuePlayers = std::make_shared<TextScrollComponent>(mWindow, "", font, mdColor);
   mGrid.setEntry(mValuePlayers, Vector2i(5, 3), false, true, Vector2i(1, 1));
 
   mRunning = true;
@@ -145,7 +145,7 @@ void ScraperSearchComponent::onSizeChanged()
 
   // Resize title & description
 	const float boxartCellScale = 0.9f;
-	mResultThumbnail->setResize(mGrid.getColWidth(1) * boxartCellScale, mGrid.getRowHeight(1, 4) * boxartCellScale);
+	mResultThumbnail->setSize(mGrid.getColWidth(1) * boxartCellScale, mGrid.getRowHeight(1, 4) * boxartCellScale);
   mResultThumbnail->setKeepRatio(true);
 	mDescContainer->setSize(mGrid.getColWidth(2, 5) * boxartCellScale, mGrid.getRowHeight(4, 5) * boxartCellScale);
 	mResultDesc->setSize(mDescContainer->getSize().x(), 0); // make desc text wrap at edge of container
