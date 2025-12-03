@@ -418,13 +418,16 @@ MainRunner::ExitState MainRunner::MainLoop(ApplicationWindow& window, SystemMana
       LOG(LogInfo) << "[MainRunner] Starting game " << mGameToRun;
       FileData *game = systemManager.LookupGameByFilePath(mGameToRun);
       mGameToRun = "";
-      GameLinkedData data = GameLinkedData();
-      // Start game in 240p@120Hz if the option has been set
-      if (Board::Instance().CrtBoard().Has120HzSupport()
-        && Board::Instance().CrtBoard().GetHorizontalFrequency() >= ICrtInterface::HorizontalFrequency::KHz31
-        && CrtConf::Instance().GetSystemCRTRunDemoAndAutoIn240pOn31kHz())
+      if (game)
+      {
+        GameLinkedData data = GameLinkedData();
+        // Start game in 240p@120Hz if the option has been set
+        if (Board::Instance().CrtBoard().Has120HzSupport()
+          && Board::Instance().CrtBoard().GetHorizontalFrequency() >= ICrtInterface::HorizontalFrequency::KHz31
+          && CrtConf::Instance().GetSystemCRTRunDemoAndAutoIn240pOn31kHz())
           data.ConfigurableCrt().ConfigureForceResolution(CrtData::CrtMode::DoubleFreq);
-      gameRunner.RunGame(*game, EmulatorManager::GetGameEmulator(*game), data);
+        gameRunner.RunGame(*game, EmulatorManager::GetGameEmulator(*game), data);
+      }
     }
 
     int curTime = (int)SDL_GetTicks();
