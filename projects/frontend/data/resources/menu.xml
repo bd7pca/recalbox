@@ -175,6 +175,8 @@
 			<item id="UpdateChangelog" caption="SHOW NEW VERSION CHANGELOG" caption2="SHOW" help="Shows available update changelog." />
 			<item id="UpdateStart" caption="DOWNLOAD AND UPDATE MY RECALBOX" caption2="GO!" help="Check if an update is available, and start the update process." grayedHelp="No update available yet." />
 		</menu>
+		<item id="ThemeManager" icon="Themes" caption="THEME MANAGER" caption2="RUN" help="Browse, download, install, update or remove themes from Recalbox's theme repository !" />
+
 		<!--
 			CRT
 		-->
