@@ -86,17 +86,10 @@ def defineControllerKeys(controller: Controller) -> Dict[str, str]:
 
     if controller.DeviceName in ['Nintendo Switch N64 Controller', 'N64 Controller']:
         # Specific case for the official N64 controller for Nintendo Switch
-<<<<<<< HEAD
         config['C Button U'] = "button(10)"
         config['C Button D'] = "button(3)"
         config['C Button L'] = "button(4)"
         config['C Button R'] = "button(2)"
-=======
-        config['C Button U'] = "button(3)"
-        config['C Button D'] = "button(8)"
-        config['C Button L'] = "button(2)"
-        config['C Button R'] = "button(9)"
->>>>>>> 969c2b04ca (feat(emulators): bump n64 and 64dd emulators)
     return config
 
 def setControllerLine(_, item: InputItem, mupenSettingName: str) -> str:

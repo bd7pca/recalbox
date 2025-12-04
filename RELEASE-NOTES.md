@@ -4,6 +4,40 @@ This file will be processed and will be distributed with Recalbox Releases.
 The text, located between the first `## Version XXX` and the second one, will appear
 as release notes for end user on a Recalbox upgrade.
 
+## Version 10.0-patron-5-alpha-1
+
+__Français :__
+- Traductions anglaises & françaises complètes
+- Ajout du manufacturer Williams dans Midway
+- Possibilité de modifier l'image du bouton hotkey dans les thèmes
+- Correction de l'affichage des boutons A/B dans l'aide quand leur inversion est activé
+- Mise à jour des mappings des manettes NSO SNES et N64
+- Correction d'une sélection de résolution incorrecte dans les themes
+- Correction de la fenêtre de scraping d'un seul jeu
+- Correction des OSD en basse résolution
+- Correction des variables ${game.} dans la vue arcade
+- Ajout d'un assistant de bienvenue pour les nouvelles installations, RGB DUAL 2 / JAMMA 2 / CardReader
+- Amélioration du temps de démarrage
+- Correction du CRT sur RPi3 (la superrez par défaut est désormais x6)
+- Correction du passage entre le signal RGB et le signal composite
+
+
+__English :__
+- English & French translations complete
+- Added Williams manufacturer in Midway
+- Ability to change the hotkey button image in themes
+- Fixed display of A/B buttons in help when inversion is enabled
+- Updated mappings for NSO SNES and N64 controllers
+- Fix wrong resolution selection in multiple theme file (check NextPixel in 480p or 720p)
+- Fix UI in single game scraping window
+- Fix OSD fonts in low resolutions
+- Fix ${game.} variables in arcade view
+- Add welcome wizard for fresh install, RGB DUAL 2 / JAMMA 2 / CardReader install
+- Enhance boot time
+- Fix CRT on RPi3 (default superrez is now x6)
+- Fix switch between RGB and Composite signal
+
+
 ## Version 10
 
 ### Hardware
