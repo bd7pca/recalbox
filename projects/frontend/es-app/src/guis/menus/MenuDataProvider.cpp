@@ -686,13 +686,34 @@ SelectorEntry<ICrtInterface::HorizontalFrequency>::List MenuDataProvider::GetHor
 
 const SelectorEntry<String>::List& MenuDataProvider::GetSuperRezEntries()
 {
-  static SelectorEntry<String>::List list
+  if (Board::Instance().IsPi5Familly())
+  {
+    static SelectorEntry<String>::List listpi5
     {
-      { "X6 (DEFAULT)", "1920" },
-      { "X8", "2560" },
-      { "DYNAMIC", "1" },
-      { "NATIVE", "0" },
+        {"DYNAMIC (DEFAULT)", "1"},
+        {"NATIVE", "0"},
+        {"X6", "1920"},
+        {"X8", "2560"},
     };
+    return listpi5;
+  }
+  if (Board::Instance().IsPi4Familly())
+  {
+    static SelectorEntry<String>::List listpi4
+    {
+        {"X8 (DEFAULT)", "2560"},
+        {"X6", "1920"},
+        {"DYNAMIC", "1"},
+        {"NATIVE", "0"},
+    };
+    return listpi4;
+  }
+  static SelectorEntry<String>::List list
+  {
+      {"X6 (DEFAULT)", "1920"},
+      {"DYNAMIC", "1"},
+      {"NATIVE", "0"},
+  };
   return list;
 }
 
