@@ -52,6 +52,7 @@ void ThemeSupport::InitializeStatics()
       case ThemePropertyName::IconDownload:
       case ThemePropertyName::IconFastShutdown:
       case ThemePropertyName::IconGames:
+      case ThemePropertyName::IconHotkey:
       case ThemePropertyName::IconKodi:
       case ThemePropertyName::IconL:
       case ThemePropertyName::IconL2:
@@ -383,6 +384,7 @@ HashMap<ThemeElementType, ThemePropertyNameBits>& ThemeSupport::ElementMap()
           ThemePropertyName::IconR3,
           ThemePropertyName::IconStart,
           ThemePropertyName::IconSelect,
+          ThemePropertyName::IconHotkey,
         },
       },
       {
@@ -571,6 +573,7 @@ HashMap<String, ThemePropertyName>& ThemeSupport::PropertyName()
     { "iconDownload", ThemePropertyName::IconDownload },
     { "iconFastShutdown", ThemePropertyName::IconFastShutdown },
     { "iconGames", ThemePropertyName::IconGames },
+    { "iconHotkey", ThemePropertyName::IconHotkey },
     { "iconKodi", ThemePropertyName::IconKodi },
     { "iconL", ThemePropertyName::IconL },
     { "iconL2", ThemePropertyName::IconL2 },
@@ -680,6 +683,7 @@ String ThemeSupport::ReversePropertyName(ThemePropertyName name)
     { ThemePropertyName::IconDownload, "iconDownload" },
     { ThemePropertyName::IconFastShutdown, "iconFastShutdown" },
     { ThemePropertyName::IconGames, "iconGames" },
+    { ThemePropertyName::IconHotkey, "iconHotkey" },
     { ThemePropertyName::IconKodi, "iconKodi" },
     { ThemePropertyName::IconL, "iconL" },
     { ThemePropertyName::IconL2, "iconL2" },
