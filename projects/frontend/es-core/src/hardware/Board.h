@@ -34,6 +34,9 @@ class Board: public StaticLifeCycleControler<Board>
 
     bool IsPC() { BoardType t = GetBoardType(); return t == BoardType::PCx86 || t == BoardType::PCx64; }
     bool IsPi() { BoardType t = GetBoardType(); return t >= BoardType::Pi0 && t <= BoardType::PiUnknown; }
+    bool IsPi5Familly() { BoardType t = GetBoardType(); return t == BoardType::Pi5 || t == BoardType::Pi500; }
+    bool IsPi4Familly() { BoardType t = GetBoardType(); return t == BoardType::Pi4 || t == BoardType::Pi400; }
+
     bool IsOdroid() { BoardType t = GetBoardType(); return t >= BoardType::OdroidAdvanceGo && t <= BoardType::OdroidUnknown; }
     bool IsAnbernic() { BoardType t = GetBoardType(); return t >= BoardType::RG351V && t <= BoardType::AnbernicUnknown; }
 
