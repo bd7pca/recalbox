@@ -4,38 +4,32 @@ This file will be processed and will be distributed with Recalbox Releases.
 The text, located between the first `## Version XXX` and the second one, will appear
 as release notes for end user on a Recalbox upgrade.
 
-## Version 10.0-patron-5-alpha-1
+## Version 10.0-special-rrgbd2-jamma2-6
 
-__Français :__
-- Traductions anglaises & françaises complètes
-- Ajout du manufacturer Williams dans Midway
-- Possibilité de modifier l'image du bouton hotkey dans les thèmes
-- Correction de l'affichage des boutons A/B dans l'aide quand leur inversion est activé
-- Mise à jour des mappings des manettes NSO SNES et N64
-- Correction d'une sélection de résolution incorrecte dans les themes
-- Correction de la fenêtre de scraping d'un seul jeu
-- Correction des OSD en basse résolution
-- Correction des variables ${game.} dans la vue arcade
-- Ajout d'un assistant de bienvenue pour les nouvelles installations, RGB DUAL 2 / JAMMA 2 / CardReader
-- Amélioration du temps de démarrage
-- Correction du CRT sur RPi3 (la superrez par défaut est désormais x6)
-- Correction du passage entre le signal RGB et le signal composite
-
+__French :__
+- CRT : correction de l'option plein écran sur Gamegear
+- CRT : ajout d'une option pour éviter le superrez pour le frontend en 240p
+- Super game boy fonctionnel sur CRT
+- Correction de l'affichage de la version dans les menus.
+- Accélération de la mise hors tension sur RPi5.
+- Correction de la sélection du type d'écran RGB DUAL 2.
+- La démo de GladMort fonctionne désormais en fresh install
+- Correction du netplay en recréant les fichiers retroarch.corenames à chaque mise à jour
+- CRT: option pour l'affichage en fullscreen ou en original des jeux de consoles portables
+- CRT: Fix des modes forcés en 240p sur les écrans multisync
+- CRT: Affichage de la fréquence de rafraichissement de l'écran plutôt que AUTO dans le menu RGB DUAL/JAMMA
 
 __English :__
-- English & French translations complete
-- Added Williams manufacturer in Midway
-- Ability to change the hotkey button image in themes
-- Fixed display of A/B buttons in help when inversion is enabled
-- Updated mappings for NSO SNES and N64 controllers
-- Fix wrong resolution selection in multiple theme file (check NextPixel in 480p or 720p)
-- Fix UI in single game scraping window
-- Fix OSD fonts in low resolutions
-- Fix ${game.} variables in arcade view
-- Add welcome wizard for fresh install, RGB DUAL 2 / JAMMA 2 / CardReader install
-- Enhance boot time
-- Fix CRT on RPi3 (default superrez is now x6)
-- Fix switch between RGB and Composite signal
+- CRT: fix fullscreen option on gamegear
+- CRT: add option to avoid superrez for frontend on 240p
+- Super game boy working on CRT
+- Fix display of version in menus
+- Speed up power off on RPi5
+- Fix RGB DUAL 2 screen type selection
+- GladMort demo now runs on fresh install
+- Fix netplay by recreating the retroarch.corenames files on each upgrade
+- CRT: option to display portable console games in full screen or original mode
+- CRT: Fixed forced 240p modes on multisync screens
 
 
 ## Version 10
