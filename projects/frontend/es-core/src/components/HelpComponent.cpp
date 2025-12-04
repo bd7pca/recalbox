@@ -272,6 +272,7 @@ void HelpComponent::OnApplyThemeElement(const ThemeElement& element, ThemeProper
   if(element.HasProperty(ThemePropertyName::IconL3R3))            mImagesPath[(int)HelpType::L3R3]          = Path(element.AsString(ThemePropertyName::IconL3R3));
   if(element.HasProperty(ThemePropertyName::IconStart))           mImagesPath[(int)HelpType::Start]         = Path(element.AsString(ThemePropertyName::IconStart));
   if(element.HasProperty(ThemePropertyName::IconSelect))          mImagesPath[(int)HelpType::Select]        = Path(element.AsString(ThemePropertyName::IconSelect));
+  if(element.HasProperty(ThemePropertyName::IconHotkey))          mImagesPath[(int)HelpType::HotkeyCombo]   = Path(element.AsString(ThemePropertyName::IconHotkey));
 }
 
 void HelpComponent::ViewChanged(ViewType currentView, bool hasWindowOver)
@@ -281,7 +282,7 @@ void HelpComponent::ViewChanged(ViewType currentView, bool hasWindowOver)
 
   if (hasWindowOver)
   {
-    // We are on a menu or a window. Select menu view or if it doesn't exists, just keep default
+    // We are on a menu or a window. Select menu view or if it doesn't exist, just keep default
     if (ThemeManager::Instance().Main().HasMenuView())
       viewName = "menu";
   }
