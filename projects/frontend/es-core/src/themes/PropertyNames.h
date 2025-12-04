@@ -42,6 +42,7 @@ enum class ThemePropertyName
   IconDownload,
   IconFastShutdown,
   IconGames,
+  IconHotkey,
   IconKodi,
   IconL,
   IconL2,
