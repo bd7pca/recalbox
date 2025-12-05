@@ -69,7 +69,7 @@ void Upgrade::Run()
       bool hasUpdate = false;
       if (ValidateVersion(mRemoteVersion))
       {
-        if (mRemoteVersion != mLocalVersion)
+        if (mRemoteVersion != mLocalVersion && mRemoteVersion.StartsWith("10"))
         {
           { LOG(LogInfo) << "[Update] Remote version " << mRemoteVersion << " does not match local version " << mLocalVersion << ". Update available!"; }
 
