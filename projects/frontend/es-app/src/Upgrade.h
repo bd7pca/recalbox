@@ -87,7 +87,7 @@ class Upgrade: public StaticLifeCycleControler<Upgrade>
     bool PendingUpdate()
     {
       if (mRemoteVersion.empty()) return false;
-      return mRemoteVersion != mLocalVersion;
+      return mRemoteVersion != mLocalVersion && mRemoteVersion.StartsWith("10");
     }
 
     /*!
