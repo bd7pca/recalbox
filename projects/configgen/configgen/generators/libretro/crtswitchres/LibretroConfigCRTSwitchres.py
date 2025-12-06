@@ -1,5 +1,6 @@
 import subprocess
 import typing
+import pathlib
 
 from configgen.Emulator import Emulator
 from configgen.crt.CRTTypes import CRTHandheldFormat
@@ -8,6 +9,7 @@ from configgen.crtswitchres.CRTTypes import CRTResolutionType, CRTScreenType, CR
     CRTAdapter, CRTVideoStandard, CRTSignalType
 from configgen.generators.libretro.crtswitchres.LibretroCoreConfigCRTSwitchres import LibretroCoreConfigCRTSwitchres
 from configgen.utils.architecture import Architecture
+import configgen.recalboxFiles as recalboxFiles
 
 
 class LibretroConfigCRTSwitchres:
@@ -28,6 +30,13 @@ class LibretroConfigCRTSwitchres:
             config.update({"video_shader_enable": '"true"'})
             config.update({"video_shader_dir": '"/recalbox/share/shaders/"'})
             config.update({"video_shader": 'lightguns-lumi-{}.glslp'.format(system.LighgunLuminosity)})
+
+    def create_switchres_ini(self, fullname: str, config:typing.Dict[str, str], switchres_config: typing.Dict[str, str]):
+        pathlib.Path("{}/{}".format(recalboxFiles.retroarchSwitchres, fullname)).mkdir(parents=True, exist_ok=True)
+        with open("{}/{}/{}.switchres.ini".format(recalboxFiles.retroarchSwitchres, fullname, fullname), "w") as ini_switchres:
+            for key, item in switchres_config.items():
+                ini_switchres.write("{}     {}\n".format(key, item))
+        config["crt_switch_resolution"] = 4
 
     def createConfigFor(self, system: Emulator, rom: str) -> (typing.Dict[str, any], typing.Dict[str, any], [any], [any]):
         config: typing.Dict[str, any] = {"aspect_ratio_index": "22",
@@ -249,7 +258,8 @@ class LibretroConfigCRTSwitchres:
                 system.CRTVideoStandard = CRTVideoStandard.NTSC
 
         if system.Name == "scummvm" and system.CRTResolutionType == CRTResolutionType.Force480i:
-            config["crt_switch_resolution"] = 4
+            switchres_config = {"monitor": "generic_15", "user_mode": "0x480", "interlace": "1"}
+            self.create_switchres_ini("ScummVM", config, switchres_config)
 
         if system.Rotation.isTate():
             config["video_rotation"] = system.Rotation

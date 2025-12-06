@@ -356,6 +356,11 @@ class LibretroCores:
         if scummvmSettings.get("scummvm", "mt32_device") == "fluidsynth":
             scummvmSettings.set("scummvm", "soundfont", recalboxFiles.libretroScummvmBios + "/Roland_SC-55.sf2")
 
+        if self.system.IntegerScale:
+            scummvmSettings.set("scummvm", "stretch_mode", "pixel-perfect")
+        else:
+            scummvmSettings.set("scummvm", "stretch_mode", "default")
+
         if os.path.isdir(self.rom):
             scummfiles = [fn for fn in os.listdir(self.rom) if fn.endswith('.scummvm')]
             if len(scummfiles) == 1:
