@@ -17,6 +17,7 @@
 #include "systems/DownloaderManager.h"
 #include "netplay/DefaultPasswords.h"
 #include "utils/SectionFile.h"
+#include "guis/GuiScraperRun.h"
 #include <guis/menus/base/ItemText.h>
 #include <guis/menus/base/ItemSelector.h>
 #include <guis/menus/base/ItemSlider.h>
@@ -800,7 +801,7 @@ void MenuBuilder::AddItem(const InheritableContext& context, const ItemDefinitio
     case MenuItemType::MetadataHidden: { AddSwitch(context, item, Context().Game()->Metadata().Hidden(), defaultGrayed); break; }
     case MenuItemType::MetadataAdult: { AddSwitch(context, item, Context().Game()->Metadata().Adult(), defaultGrayed); break; }
     case MenuItemType::MetadataRotation: { AddSwitch(context, item, Context().Game()->Metadata().Rotation() != RotationType::None, defaultGrayed); break; }
-    case MenuItemType::MetadataScrape: { AddAction(context, item, true, defaultGrayed); break; }
+    case MenuItemType::MetadataScrape: { AddAction(context, item, true, GuiScraperRun::IsRunning() || defaultGrayed); break; }
     case MenuItemType::MetastatPlaytime:
     {
       int seconds = Context().Game()->Metadata().TotalPlayTime();
