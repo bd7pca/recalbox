@@ -248,6 +248,9 @@ class LibretroConfigCRTSwitchres:
             if system.CRTAdapter == CRTAdapter.RECALBOXRGBJAMMA:
                 system.CRTVideoStandard = CRTVideoStandard.NTSC
 
+        if system.Name == "scummvm" and system.CRTResolutionType == CRTResolutionType.Force480i:
+            config["crt_switch_resolution"] = 4
+
         if system.Rotation.isTate():
             config["video_rotation"] = system.Rotation
         self.manage_lightgun_luminosity(system, config)
