@@ -72,6 +72,9 @@ class ScummVMGenerator(Generator):
         if system.HasArgs:
             commandArray.extend(system.Args)
 
+        if system.IntegerScale:
+            commandArray.append("--stretch-mode=pixel-perfect")
+
         commandArray.append("""{}""".format(romName))
 
         return Command(
