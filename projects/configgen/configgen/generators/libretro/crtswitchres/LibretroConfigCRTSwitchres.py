@@ -1,5 +1,6 @@
 import subprocess
 import typing
+import pathlib
 
 from configgen.Emulator import Emulator
 from configgen.crt.CRTTypes import CRTHandheldFormat
@@ -8,6 +9,7 @@ from configgen.crtswitchres.CRTTypes import CRTResolutionType, CRTScreenType, CR
     CRTAdapter, CRTVideoStandard, CRTSignalType
 from configgen.generators.libretro.crtswitchres.LibretroCoreConfigCRTSwitchres import LibretroCoreConfigCRTSwitchres
 from configgen.utils.architecture import Architecture
+import configgen.recalboxFiles as recalboxFiles
 
 
 class LibretroConfigCRTSwitchres:
@@ -28,6 +30,12 @@ class LibretroConfigCRTSwitchres:
             config.update({"video_shader_enable": '"true"'})
             config.update({"video_shader_dir": '"/recalbox/share/shaders/"'})
             config.update({"video_shader": 'lightguns-lumi-{}.glslp'.format(system.LighgunLuminosity)})
+
+    def create_switchres_ini(self, system: Emulator, config:typing.Dict[str, str], switchres_config: typing.Dict[str, str]):
+        config["crt_switch_resolution"] = RetroarchScreenTypeIndex.ini.value
+        with open(recalboxFiles.retroarchSwitchres, "w") as ini_switchres:
+            for key, item in switchres_config.items():
+                ini_switchres.write("{}     {}\n".format(key, item))
 
     def createConfigFor(self, system: Emulator, rom: str) -> (typing.Dict[str, any], typing.Dict[str, any], [any], [any]):
         config: typing.Dict[str, any] = {"aspect_ratio_index": "22",
@@ -81,6 +89,8 @@ class LibretroConfigCRTSwitchres:
                                          "video_gpu_screenshot": '"true"'
                                          }
 
+        # Remove old switchres.ini file
+        pathlib.Path.unlink(recalboxFiles.retroarchSwitchres, missing_ok=True)
         print("[CRTSwitchres]: configuration on {} with {} signal with resolution {}".
               format(system.CRTAdapter.value, system.CRTSignal, system.CRTResolutionType))
         pre = []
@@ -247,6 +257,11 @@ class LibretroConfigCRTSwitchres:
             self.manage_scanlines(system, config)
             if system.CRTAdapter == CRTAdapter.RECALBOXRGBJAMMA:
                 system.CRTVideoStandard = CRTVideoStandard.NTSC
+
+        if system.Name == "scummvm":
+            if ( CRTScreenType.kHz15 and system.CRTResolutionType == CRTResolutionType.Force480) or system.CRTResolutionType == CRTResolutionType.Force480i:
+                switchres_config = {"monitor": "generic_15", "user_mode": "0x480", "interlace": "1"}
+                self.create_switchres_ini(system, config, switchres_config)
 
         if system.Rotation.isTate():
             config["video_rotation"] = system.Rotation
