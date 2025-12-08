@@ -111,6 +111,7 @@ const MetadataDescriptor& MetadataDescriptor::Default()
     }
     initialized = true;
     defaultData.EnableDirtiness();
+    defaultData.mLightgunLuminosity = 0;
   }
 
   return defaultData;
