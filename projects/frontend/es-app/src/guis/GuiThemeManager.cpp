@@ -214,10 +214,6 @@ int GuiThemeManager::Execute(GuiWaitLongExecution<bool, int>& from, const bool& 
       http.SetBearer(PatronInfo::Instance().Token());
 
     // Get final url
-    String publicHubUrl = Networks::QueryDNSRecord(sThemeHubDomain);
-    if (publicHubUrl.empty()) return -1;
-    String privateHubUrl = Networks::QueryDNSRecord(sPatronThemeHubDomain);
-    if (privateHubUrl.empty()) return -2;
 
     // Get local themes
     Path folder("/recalbox/system/themes");
@@ -225,14 +221,21 @@ int GuiThemeManager::Execute(GuiWaitLongExecution<bool, int>& from, const bool& 
       sListItems.push_back({folder.ToString(), local.mDescriptorFolder, true, ThemeType::Embedded, false });
 
     // Get public themes
-    String url(publicHubUrl); url.Append("/-/raw/main/list.json");
-    if (String content; http.Execute(url, content, false, 3)) DeserializeThemeList(publicHubUrl, content, false);
-    else return -3;
+    String publicHubUrl = Networks::QueryDNSRecord(sThemeHubDomain);
+    if (publicHubUrl.empty()) { LOG(LogError) << "[GuiThemeManager] Error getting public theme url."; }
+    else
+    {
+      String url(publicHubUrl); url.Append("/-/raw/main/list.json");
+      if (String content; http.Execute(url, content, false, 3)) DeserializeThemeList(publicHubUrl, content, false);
+      else { LOG(LogError) << "[GuiThemeManager] Error loading public theme list."; }
+    }
 
     // get patron themes
     if (IsPatron)
     {
-      url.Assign(privateHubUrl); url.Append("/-/raw/main/list.json");
+      String privateHubUrl = Networks::QueryDNSRecord(sPatronThemeHubDomain);
+      if (privateHubUrl.empty()) { LOG(LogError) << "[GuiThemeManager] Error getting private theme url."; }
+      String url(privateHubUrl); url.Append("/-/raw/main/list.json");
       if (String content; http.Execute(url, content, false, 3)) DeserializeThemeList(privateHubUrl, content, true);
       else { LOG(LogError) << "[GuiThemeManager] Error loading Patron theme list !"; }
     }
@@ -245,7 +248,7 @@ int GuiThemeManager::Execute(GuiWaitLongExecution<bool, int>& from, const bool& 
         from.SetProgress((++index * 100) / (int)sListItems.size());
 
         String baseUrl(item.BaseURL()); baseUrl.Append('/').Append(item.SubFolder());
-        url.Assign(baseUrl); url.Append("/descriptor.json");
+        String url(baseUrl); url.Append("/descriptor.json");
         String content;
         if (url.StartsWith("http://") || url.StartsWith("https://"))
         {
