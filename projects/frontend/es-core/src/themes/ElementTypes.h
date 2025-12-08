@@ -3,6 +3,8 @@
 //
 #pragma once
 
+#include <utils/storage/HashMap.h>
+
 enum class ThemeElementType
 {
   Polymorphic = -1, //!< Special value !
@@ -31,3 +33,41 @@ enum class ThemeElementType
   MenuSection,
   MenuSize,
 };
+
+inline const char* ThemeElementTypeToString(ThemeElementType type)
+{
+  static HashMap<ThemeElementType, const char*> sNames
+  ({
+    { ThemeElementType::Polymorphic,    "Polymorphic" },
+    { ThemeElementType::None,           "None" },
+    { ThemeElementType::Image,          "Image" },
+    { ThemeElementType::Box,            "Box" },
+    { ThemeElementType::Video,          "Video" },
+    { ThemeElementType::Text,           "Text" },
+    { ThemeElementType::ScrollText,     "ScrollText" },
+    { ThemeElementType::Markdown,       "Markdown" },
+    { ThemeElementType::TextList,       "TextList" },
+    { ThemeElementType::Container,      "Container" },
+    { ThemeElementType::NinePatch,      "NinePatch" },
+    { ThemeElementType::DateTime,       "DateTime" },
+    { ThemeElementType::Rating,         "Rating" },
+    { ThemeElementType::Sound,          "Sound" },
+    { ThemeElementType::HelpSystem,     "HelpSystem" },
+    { ThemeElementType::Carousel,       "Carousel" },
+    { ThemeElementType::MenuBackground, "MenuBackground" },
+    { ThemeElementType::MenuIcons,      "MenuIcons" },
+    { ThemeElementType::MenuSwitch,     "MenuSwitch" },
+    { ThemeElementType::MenuSlider,     "MenuSlider" },
+    { ThemeElementType::MenuButton,     "MenuButton" },
+    { ThemeElementType::MenuText,       "MenuText" },
+    { ThemeElementType::MenuTextSmall,  "MenuTextSmall" },
+    { ThemeElementType::MenuSection,    "MenuSection" },
+    { ThemeElementType::MenuSize,       "MenuSize" },
+  });
+
+  const char** found = sNames.try_get(type);
+  if (found != nullptr)
+    return *found;
+
+  return "Unknown";
+}

@@ -515,7 +515,7 @@ const ThemeElement* ThemeData::Element(const String& viewName, const String& ele
 
   if(element->Type() == expectedType || element->Type() == expectedType2 || expectedType == ThemeElementType::Polymorphic) return element;
 
-  { LOGT(LogWarning) << "[Theme] Mismatched theme type for [" << viewName << "." << elementName << "] - expected \"" << (int)expectedType << "\", got \"" << (int)element->Type() << "\""; }
+  { LOGT(LogWarning) << "[Theme] Mismatched theme type for [" << viewName << "." << elementName << "] - expected \"" << ThemeElementTypeToString(expectedType) << "\", got \"" << ThemeElementTypeToString(element->Type()) << "\""; }
   return nullptr;
 }
 
@@ -602,7 +602,7 @@ ThemeExtras::List ThemeData::GetExtras(const String& view, WindowManager& window
         comp->DoApplyThemeElement(*this, view, elem.Name(), ThemePropertyCategory::All);
         comps.push_back({ elem.Name(), elem.Type(), comp });
       }
-      else { LOGT(LogWarning) << "[Theme] Extra type unknown: " << (int)elem.Type(); }
+      else { LOGT(LogWarning) << "[Theme] Extra type unknown: " << ThemeElementTypeToString(elem.Type()); }
     }
   }
 
