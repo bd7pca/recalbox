@@ -9,14 +9,15 @@ bool MenuModalUpdateCheck::TaskExecute(const bool& parameter)
 {
   (void)parameter;
   Upgrade::Instance().DoManualCheck(this);
-  mSignal.WaitSignal(15000);
-  return true;
+  bool result = mSignal.WaitSignal(15000);
+  Upgrade::Instance().DoManualCheck(nullptr);
+  return result;
 }
 
 void MenuModalUpdateCheck::TaskComplete(const bool& result)
 {
   (void)result;
-  String message = mUpdateStatus ? (_F(_("A new version {0} is available!")) / mVersion).ToString() : _("No new version available yet.");
+  String message = result ? (mUpdateStatus ? (_F(_("A new version {0} is available!")) / mVersion).ToString() : _("No new version available yet.")) : _("Cannot check update ! Ensure your Recalbox is connected to the Internet, and try later.");
   mWindow.displayMessage(message);
   mSourceMenu.RequestMenuRefresh();
 }
