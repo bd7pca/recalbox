@@ -300,7 +300,11 @@ String Upgrade::GetRemoteReleaseVersion()
 
 void Upgrade::DoManualCheck(IManualUpdateCheckInterface* callback)
 {
-  mDomainName = "";
-  mManualCheckInterface = callback;
-  mSignal.Fire();
+  if (callback == nullptr) mManualCheckInterface = nullptr;
+  else
+  {
+    mDomainName = "";
+    mManualCheckInterface = callback;
+    mSignal.Fire();
+  }
 }
