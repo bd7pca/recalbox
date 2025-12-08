@@ -516,11 +516,13 @@ void MainRunner::CheckFirstTimeWizard(WindowManager& window)
       case BoardType::OdroidAdvanceGo:
       {
         window.pushGui(new WizardAGO2(window));
+        RecalboxConf::Instance().SetFirstTimeUse(false);
         return; // Let the OGA Wizard reset the flag
       }
       case BoardType::OdroidAdvanceGoSuper:
       {
         window.pushGui(new WizardAgo3(window));
+        RecalboxConf::Instance().SetFirstTimeUse(false);
         return; // Let the OGA Wizard reset the flag
       }
       case BoardType::RG353P:
@@ -529,6 +531,7 @@ void MainRunner::CheckFirstTimeWizard(WindowManager& window)
       case BoardType::RG503:
       {
         window.pushGui(new WizardRG353X(window));
+        RecalboxConf::Instance().SetFirstTimeUse(false);
         return; // Let the RG Wizard reset the flag
       }
       case BoardType::RG351V: // todo
@@ -559,7 +562,6 @@ void MainRunner::CheckFirstTimeWizard(WindowManager& window)
         break;
       }
     }
-    RecalboxConf::Instance().SetFirstTimeUse(false);
   }
   else
   {

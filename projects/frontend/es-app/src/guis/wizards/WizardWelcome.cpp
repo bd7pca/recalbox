@@ -187,11 +187,18 @@ bool WizardWelcome::OnComponentRequired(int page, int componentIndex, Rectangle&
         const MenuThemeData& menuTheme = ThemeManager::Instance().Menu();
         String text;
         if (ShouldShowLite())
-          text.Append(_("You are currently using the *Lite* version of Recalbox. **Upgrade to the full version of the system for free** by connecting your Recalbox to the internet and enjoy all the emulators and features!\n\n"));
+        {
+          text.Append(_("You are currently running a preview version of **Recalbox 10**. An update to the public version will be offered automatically when it becomes available for download.").Append("\n\n"));
+
+         text.Append(_("Find useful information and tutorials at recalbox.com, or on the recalbox wiki by scanning the QR code."));
+        }
         else
+        {
           text.Append(_("Remember to connect your Recalbox to the internet to enjoy all its features!\n"));
-        text.Append(_("Updates will be offered to you automatically.\n\n"
-                        "Find useful information and tutorials at recalbox.com, or on the recalbox wiki by scanning the QR code."));
+          text.Append(_("Updates will be offered to you automatically.\n\n"
+                          "Find useful information and tutorials at recalbox.com, or on the recalbox wiki by scanning the QR code."));
+        }
+
         std::shared_ptr<MarkdownText> textComponent = std::make_shared<MarkdownText>(mWindow, text, *menuTheme.Text().font, menuTheme.Text().color, ::Alignment::TopLeft);
         component = textComponent;
         where = Rectangle(3, 0, 7, 10);

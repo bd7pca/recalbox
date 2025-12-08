@@ -6216,6 +6216,17 @@ msgid ""
 msgstr ""
 
 msgid ""
+"You are currently running a preview version of **Recalbox 10**. An update to "
+"the public version will be offered automatically when it becomes available "
+"for download."
+msgstr ""
+
+msgid ""
+"Find useful information and tutorials at recalbox.com, or on the recalbox "
+"wiki by scanning the QR code."
+msgstr ""
+
+msgid ""
 "Updates will be offered to you automatically.\n"
 "\n"
 "Find useful information and tutorials at recalbox.com, or on the recalbox "
@@ -6223,4 +6234,32 @@ msgid ""
 msgstr ""
 
 msgid "Update"
+msgstr ""
+
+msgid "Are you sure to activate this theme?"
+msgstr ""
+
+msgid "Can't write game to share!"
+msgid_plural "Can't write games to share!"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Error downloading game! Retry later."
+msgid_plural "Error downloading games! Retry later."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Button "
+msgstr ""
+
+msgid "Axis "
+msgstr ""
+
+msgid "pressed"
+msgstr ""
+
+msgid "released"
+msgstr ""
+
+msgid " {0} Fps ({1}%) "
 msgstr ""
