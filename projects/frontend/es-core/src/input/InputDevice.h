@@ -57,7 +57,7 @@ class InputDevice
     };
 
     //! Maximum Axis
-    static constexpr int sMaxAxis = 8;
+    static constexpr int sMaxAxis = 10;
     //! Maximum hats
     static constexpr int sMaxHats = 2;
     //! Maximum buttons
