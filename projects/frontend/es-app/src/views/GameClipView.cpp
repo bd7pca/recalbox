@@ -221,6 +221,7 @@ bool GameClipView::ProcessInput(const InputCompactEvent& event)
 void GameClipView::StartGameClip()
 {
   GetGame();
+  ThemeManager::ChangeThemeContext("gameclip", mGameClipContainer.Extras(), &mGame->System(), mGame);
   mGameClipContainer.setGameInfo(mGame);
 }
 

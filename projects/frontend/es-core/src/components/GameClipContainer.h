@@ -99,4 +99,6 @@ class GameClipContainer : public Gui
     Vector2f getVideoCenter();
 
     bool CollectHelpItems(Help& help) override;
+
+    ThemeExtras::List& Extras() { return mThemeExtras.Extras(); }
 };
