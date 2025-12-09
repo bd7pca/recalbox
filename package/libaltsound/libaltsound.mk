@@ -10,7 +10,7 @@ LIBALTSOUND_LICENSE = BSD-3-Clause
 LIBALTSOUND_LICENSE_FILES = LICENSE
 LIBALTSOUND_DEPENDENCIES =
 LIBALTSOUND_SUPPORTS_IN_SOURCE_BUILD = NO
-LIBALTSOUND_EXTRA_DOWNLOADS = https://www.un4seen.com/files/bass24-linux.zip
+# LIBALTSOUND_EXTRA_DOWNLOADS = https://www.un4seen.com/files/bass24-linux.zip
 
 LIBALTSOUND_CONF_OPTS += -DCMAKE_BUILD_TYPE=Release
 LIBALTSOUND_CONF_OPTS += -DBUILD_STATIC=OFF
@@ -30,7 +30,12 @@ endif
 define LIBALTSOUND_BASS_HACKS
 	ls $(LIBALTSOUND_DL_DIR)
 	cd $(LIBALTSOUND_DL_DIR) && unzip -o -x bass24-linux.zip -d bass24
-	cp $(LIBALTSOUND_DL_DIR)/bass24/bass.h $(@D)/third-party/include
+	if [ -f $(LIBALTSOUND_DL_DIR)/bass24/bass.h ] ; \
+	then \
+		cp $(LIBALTSOUND_DL_DIR)/bass24/bass.h $(@D)/third-party/include ; \
+	else \
+		cp $(LIBALTSOUND_DL_DIR)/bass24/c/bass.h $(@D)/third-party/include ; \
+	fi;
 	cp $(LIBALTSOUND_DL_DIR)/bass24/libs/$(BASS_ARCH)/libbass.so \
 	$(@D)/third-party/runtime-libs/linux/$(BUILD_ARCH)
 endef
