@@ -7,6 +7,7 @@ from configgen.generators.Generator import Generator, ControllerPerPlayer
 import configgen.recalboxFiles as recalboxFiles
 from configgen.settings.keyValueSettings import keyValueSettings
 from configgen.utils.Vulkan import Vulkan
+from configgen.generators.xemu.xemuControllers import XemuControllers
 
 
 class XemuGenerator(Generator):
@@ -117,4 +118,6 @@ class XemuGenerator(Generator):
         commandArray = [recalboxFiles.recalboxBins[system.Emulator], "-config_path", self.xemuConfigFile]
         if system.HasArgs: commandArray.extend(system.Args)
 
-        return Command(videomode=system.VideoMode, array=commandArray, env={"XDG_CONFIG_HOME": recalboxFiles.CONF})
+        gamePadDB = XemuControllers(playersControllers)
+
+        return Command(videomode=system.VideoMode, array=commandArray, env={"XDG_CONFIG_HOME": recalboxFiles.CONF, "SDL_GAMECONTROLLERCONFIG": "\n".join(gamePadDB.generateGameControllerConfig())})
