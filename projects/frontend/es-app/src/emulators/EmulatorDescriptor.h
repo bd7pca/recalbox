@@ -140,6 +140,14 @@ class EmulatorDescriptor
     //! Has at least one core?
     [[nodiscard]] bool HasAny() const { return !mCores.empty(); }
 
+    [[nodiscard]] bool CRTAvailable() const
+    {
+      for(const CoreData& core : mCores)
+        if (core.CRTAvailable())
+          return true;
+      return false;
+    }
+
     /*!
      * @brief Check if the emulator has a core matching the given name
      * @param name Core name

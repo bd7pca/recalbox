@@ -650,7 +650,7 @@ bool MainRunner::TryToLoadConfiguredSystems(SystemManager& systemManager)
 {
   bool portable = BootConf::Instance().AsString("case") == "GPiV1:1" || Board::IsHandheldSystem();
 
-  if (!systemManager.LoadSystemConfigurations(portable))
+  if (!systemManager.LoadSystemConfigurations(portable, Board::Instance().CrtBoard().IsCrtAdapterAttached()))
   {
     { LOG(LogError) << "[MainRunner] Error while parsing systems configuration file!"; }
     { LOG(LogError) << "[MainRunner] IT LOOKS LIKE YOUR SYSTEMS CONFIGURATION FILE HAS NOT BEEN SET UP OR IS INVALID. YOU'LL NEED TO DO THIS BY HAND, UNFORTUNATELY.\n\n"

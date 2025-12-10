@@ -701,10 +701,10 @@ class SystemManager : private INoCopy // No copy allowed
 
     /*!
      * @brief Load the system config file at getConfigPath(). Returns true if no errors were encountered. An example will be written if the file doesn't exist.
-     * @param ForeReload force reloading from disk
      * @param portableSystem true if the current board is a portable system and does not need lightgun
+     * @param crt CRT plateform
      */
-    bool LoadSystemConfigurations(bool portableSystem);
+    bool LoadSystemConfigurations(bool portableSystem, bool crt);
 
     /*!
      * @brief Load a single system to get mgame metadata in boot on game
