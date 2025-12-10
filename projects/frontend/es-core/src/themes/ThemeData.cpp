@@ -245,12 +245,12 @@ bool ThemeData::parseSubset(const pugi::xml_node& node)
   for (pugi::xml_attribute& attribute : node.attributes())
   {
     String name = attribute.name();
-    int locale = ExtractLocalizedCode(name);
+    //int locale = ExtractLocalizedCode(name);
     if (name == "name")
-      if (locale == mLangageCodeInteger || locale == mLanguageCountryCodeInteger || locale == mRegionCodeInteger)
+      //if (locale == mLangageCodeInteger || locale == mLanguageCountryCodeInteger || locale == mRegionCodeInteger)
         nameAttr = mVariables.Resolve(attribute.as_string());
   }
-  if (nameAttr.empty()) nameAttr = mVariables.Resolve(node.attribute("name").as_string());
+  //if (nameAttr.empty()) nameAttr = mVariables.Resolve(node.attribute("name").as_string());
 
   return (nameAttr == RecalboxConf::Instance().GetThemeOption(mThemeName, subsetAttr));
 }
