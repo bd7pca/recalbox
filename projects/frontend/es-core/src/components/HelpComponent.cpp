@@ -124,7 +124,7 @@ void HelpComponent::Refresh(const Help& newHelpItems, bool force)
   mScrolling = Scrolling::Initialize;
 
   setPosition(Vector3f(mPositionFromTheme.x() * Renderer::Instance().DisplayWidthAsFloat(), mPositionFromTheme.y() * Renderer::Instance().DisplayHeightAsFloat(), 0.0f).round());
-  setSize((float)mTotalWidth, (float)height);
+  setSize(mSizeFromTheme.x() * Renderer::Instance().DisplayWidthAsFloat(), (float)height);
 }
 
 void HelpComponent::Render(const Transform4x4f& parentTrans)
@@ -238,14 +238,13 @@ void HelpComponent::OnApplyThemeElement(const ThemeElement& element, ThemeProper
 {
   (void)properties;
 
-  // Reset size to its calculated size cause the caller already read & set the size property
-  setSize((float)mTotalWidth, (float)mHeight);
-
   if(element.HasProperty(ThemePropertyName::Pos)) mPositionFromTheme = Vector3f(element.AsVector(ThemePropertyName::Pos));
   else                                            mPositionFromTheme = Vector3f(0.012f, 0.9515f, 0.f);
   if(element.HasProperty(ThemePropertyName::Size)) mSizeFromTheme = Vector2f(element.AsVector(ThemePropertyName::Size));
   else                                             mSizeFromTheme = Vector2f(1.f - mPositionFromTheme.x(), 1);
 
+  // Reset size to its calculated size cause the caller already read & set the size property
+  setSize(mSizeFromTheme.x() * Renderer::Instance().DisplayWidthAsFloat(), (float)mHeight);
 
   mTextColor = (element.HasProperty(ThemePropertyName::TextColor)) ? (unsigned int)element.AsInt(ThemePropertyName::TextColor) : 0x777777FF;
   mIconColor = (element.HasProperty(ThemePropertyName::IconColor)) ? (unsigned int)element.AsInt(ThemePropertyName::IconColor) : 0x777777FF;
