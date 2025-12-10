@@ -612,19 +612,22 @@ bool ViewController::CheckExtensions(const EmulatorData& emulator)
         return true;
       }
       // Check extension in the zip itself
-      extensions = emulator.CoreInfo().FileExtensions();
-      if (!extensions.empty()) extensions.Insert(0, ' ').Append(' ');
-      SevenZipInspector zip(mGameToLaunch->RomPath());
-      bool compatible = extensions.empty(); // No extension to check == compatible
-      for(int i = (int)zip.AllFiles().size(); --i >= 0;)
-        if (String extFile = String(' ').Append(zip.AllFiles()[i].Extension().LowerCase()).Append(' ');
-          extensions.Contains(extFile))
-          compatible = true;
-      if (!compatible)
+      if (!mGameToLaunch->System().IsArcade())
       {
-        String text = (_F(_("This 7zipped game does not contain any file supported by the selected emulator. Would you like to run the game anyway, even though there's a high chance it will not work?")) / mGameToLaunch->Name()).ToString();
-        mWindow.pushGui((new GuiMsgBox(mWindow, text, _("YES"), [this] { LaunchCheck(); }, _("NO"), nullptr))->SetDefaultButton(1));
-        return true;
+        extensions = emulator.CoreInfo().FileExtensions();
+        if (!extensions.empty()) extensions.Insert(0, ' ').Append(' ');
+        SevenZipInspector zip(mGameToLaunch->RomPath());
+        bool compatible = extensions.empty(); // No extension to check == compatible
+        for(int i = (int)zip.AllFiles().size(); --i >= 0;)
+          if (String extFile = String(' ').Append(zip.AllFiles()[i].Extension().LowerCase()).Append(' ');
+            extensions.Contains(extFile))
+            compatible = true;
+        if (!compatible)
+        {
+          String text = (_F(_("This 7zipped game does not contain any file supported by the selected emulator. Would you like to run the game anyway, even though there's a high chance it will not work?")) / mGameToLaunch->Name()).ToString();
+          mWindow.pushGui((new GuiMsgBox(mWindow, text, _("YES"), [this] { LaunchCheck(); }, _("NO"), nullptr))->SetDefaultButton(1));
+          return true;
+        }
       }
     }
     else
