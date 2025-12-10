@@ -49,6 +49,8 @@
 
  */
 
+//! Unvalidated lists
+bool GuiThemeManager::sRemoteListValidated = false;
 // Unvalidated (raw) theme list
 std::vector<GuiThemeManager::ThemeListItem> GuiThemeManager::sListItems;
 // Validated theme list
@@ -205,15 +207,17 @@ int GuiThemeManager::Execute(GuiWaitLongExecution<bool, int>& from, const bool& 
   (void)parameter;
 
   from.SetText(_("Loading theme list..."));
-  if (sDescriptors.empty())
+  if (!sRemoteListValidated)
   {
+    sListItems.clear();
+    sDescriptors.clear();
+    sRemoteListValidated = true;
+
     // Prepare http request
     HttpClient http;
     bool IsPatron = PatronInfo::Instance().IsPatron();
     if (IsPatron)
       http.SetBearer(PatronInfo::Instance().Token());
-
-    // Get final url
 
     // Get local themes
     Path folder("/recalbox/system/themes");
@@ -222,22 +226,22 @@ int GuiThemeManager::Execute(GuiWaitLongExecution<bool, int>& from, const bool& 
 
     // Get public themes
     String publicHubUrl = Networks::QueryDNSRecord(sThemeHubDomain);
-    if (publicHubUrl.empty()) { LOG(LogError) << "[GuiThemeManager] Error getting public theme url."; }
+    if (publicHubUrl.empty()) { LOG(LogError) << "[GuiThemeManager] Error getting public theme url."; sRemoteListValidated = false; }
     else
     {
       String url(publicHubUrl); url.Append("/-/raw/main/list.json");
       if (String content; http.Execute(url, content, false, 3)) DeserializeThemeList(publicHubUrl, content, false);
-      else { LOG(LogError) << "[GuiThemeManager] Error loading public theme list."; }
+      else { LOG(LogError) << "[GuiThemeManager] Error loading public theme list."; sRemoteListValidated = false; }
     }
 
     // get patron themes
     if (IsPatron)
     {
       String privateHubUrl = Networks::QueryDNSRecord(sPatronThemeHubDomain);
-      if (privateHubUrl.empty()) { LOG(LogError) << "[GuiThemeManager] Error getting private theme url."; }
+      if (privateHubUrl.empty()) { LOG(LogError) << "[GuiThemeManager] Error getting private theme url."; sRemoteListValidated = false; }
       String url(privateHubUrl); url.Append("/-/raw/main/list.json");
       if (String content; http.Execute(url, content, false, 3)) DeserializeThemeList(privateHubUrl, content, true);
-      else { LOG(LogError) << "[GuiThemeManager] Error loading Patron theme list !"; }
+      else { LOG(LogError) << "[GuiThemeManager] Error loading Patron theme list !"; sRemoteListValidated = false; }
     }
 
     int index = 0;
@@ -253,7 +257,7 @@ int GuiThemeManager::Execute(GuiWaitLongExecution<bool, int>& from, const bool& 
         if (url.StartsWith("http://") || url.StartsWith("https://"))
         {
           if (!http.Execute(url, content, false, 3))
-          { LOG(LogError) << "[GuiThemeManager] Error downloading descriptor " << url; continue; }
+          { LOG(LogError) << "[GuiThemeManager] Error downloading descriptor " << url; sRemoteListValidated = false; continue; }
         }
         else content = Files::LoadFile(Path(url));
         if (ThemeDescriptor descriptor = ThemeDescriptor(baseUrl, item.SubFolder(), content, item.Type(), item.Patron()); descriptor.mValid)
