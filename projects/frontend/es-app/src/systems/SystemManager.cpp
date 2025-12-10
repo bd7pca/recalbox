@@ -9,6 +9,7 @@
 #include "games/classifications/Versions.h"
 #include "utils/hash/Crc32.h"
 #include "games/GameFilesUtils.h"
+#include "hardware/Board.h"
 #include <systems/arcade/ArcadeVirtualSystems.h>
 #include <utils/os/system/ThreadPool.h>
 #include <utils/os/fs/StringMapFile.h>
@@ -1081,7 +1082,7 @@ SystemData* SystemManager::ThreadPoolRunJob(SystemDescriptor& systemDescriptor)
 }
 
 // Creates systems from information located in a config file
-bool SystemManager::LoadSystemConfigurations(bool portableSystem)
+bool SystemManager::LoadSystemConfigurations(bool portableSystem, bool crt)
 {
   // Remove any existing system & save (useful to save boot on game metadata)
   DeleteAllSystems(true, false);
@@ -1098,7 +1099,8 @@ bool SystemManager::LoadSystemConfigurations(bool portableSystem)
   DescriptorList list;
   for (int index = 0; index < deserializer.Count(); ++index)
     if (SystemDescriptor descriptor; deserializer.Deserialize(index, descriptor))
-      list.push_back(descriptor);
+      if (!crt || descriptor.EmulatorTree().CRTAvailable())
+        list.push_back(descriptor);
 
   return LoadSystems(list, portableSystem, false);
 }

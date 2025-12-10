@@ -45,6 +45,14 @@ class EmulatorList
       return false;
     }
 
+    [[nodiscard]] bool CRTAvailable() const
+    {
+      for(int i=mEmulatorCount; --i>=0; )
+        if (mEmulators[i].CRTAvailable())
+          return true;
+      return false;
+    }
+
     void Clear() { mEmulatorCount = 0; }
 
     void AddEmulator(const EmulatorDescriptor& emulatorDescriptor)
