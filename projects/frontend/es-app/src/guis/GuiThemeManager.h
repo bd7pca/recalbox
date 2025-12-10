@@ -231,6 +231,8 @@ class GuiThemeManager final : public Gui
     //! Installation theme download
     GuiWaitLongExecution<int, InstallError>* mGuiInstaller;
 
+    //! Static list validated ?
+    static bool sRemoteListValidated;
     //! Unvalidated (raw) theme list
     static std::vector<ThemeListItem> sListItems;
     //! Validated theme list
