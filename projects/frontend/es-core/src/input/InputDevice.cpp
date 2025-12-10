@@ -548,72 +548,82 @@ int InputDevice::ConvertKeyToOnOff(int key, bool pressed, InputCompactEvent::Ent
 int InputDevice::ConvertHatToOnOff(int hat, int bits, InputCompactEvent::Entry& on, InputCompactEvent::Entry& off)
 {
   int elapsed = 0;
-  int previousBits = mPreviousHatsValues[hat];
-  for (int i = (int)Entry::__Count; --i >= 0; )
-    if ((mConfigurationBits & (1 << i)) != 0)
-      if (const InputEvent& config = mInputEvents[i]; config.Type() == InputEvent::EventType::Hat && config.Id() == hat)
-      {
-        // Hat bits are matching, set the target direction
-        if ((bits & config.Value()) == config.Value())
-          StartEntry(ConvertEntry((Entry)i), on);
-        // Otherwise, if previous value matched,
-        else if ((previousBits & config.Value()) == config.Value()) // Previous value match bits?
-          elapsed = StopEntry(ConvertEntry((Entry)i), off);
-      }
+  if (hat < sMaxHats)
+  {
+    int previousBits = mPreviousHatsValues[hat];
+    for (int i = (int)Entry::__Count; --i >= 0; )
+      if ((mConfigurationBits & (1 << i)) != 0)
+        if (const InputEvent& config = mInputEvents[i]; config.Type() == InputEvent::EventType::Hat && config.Id() == hat)
+        {
+          // Hat bits are matching, set the target direction
+          if ((bits & config.Value()) == config.Value())
+            StartEntry(ConvertEntry((Entry)i), on);
+          // Otherwise, if previous value matched,
+          else if ((previousBits & config.Value()) == config.Value()) // Previous value match bits?
+            elapsed = StopEntry(ConvertEntry((Entry)i), off);
+        }
 
-  // Record previous value
-  mPreviousHatsValues[hat] = bits;
+    // Record previous value
+    mPreviousHatsValues[hat] = bits;
+  }
+  else { LOG(LogDebug) << "[InputDevice] Hat out of range !"; }
+
   return elapsed;
 }
 
 int InputDevice::ConvertAxisToOnOff(int axis, int value, InputCompactEvent::Entry& on, InputCompactEvent::Entry& off)
 {
   int elapsed = 0;
-  for (int i = (int)Entry::__Count; --i >= 0; )
-    if ((mConfigurationBits & (1 << i)) != 0)
-      if (const InputEvent& config = mInputEvents[i]; config.Type() == InputEvent::EventType::Axis && config.Id() == axis)
-      {
-        // For axis, we must distinguish target axis from other binary targets.
-        // Axis to axis are converted to negative/center/positive.
-        // Axis to binaries are converted to on only for the right sign. off otherwise
-        // That is, axis on triggers will be properly converted to on/off buttons.
-        if (InputCompactEvent::Entry targetEntry = ConvertEntry((Entry)i); targetEntry >= InputCompactEvent::Entry::J1Left)
+  if (axis < sMaxAxis)
+  {
+    for (int i = (int)Entry::__Count; --i >= 0; )
+      if ((mConfigurationBits & (1 << i)) != 0)
+        if (const InputEvent& config = mInputEvents[i]; config.Type() == InputEvent::EventType::Axis && config.Id() == axis)
         {
-          InputCompactEvent::Entry targetOpposite = (InputCompactEvent::Entry)((int)targetEntry << 1);
-          // Since configured event are negatives, if we got a positive value in current config, that means
-          // the joystick is inverted.
-          // Note: values are already normalized to -1/0/+1
-          value = (config.Value() > 0) ? -value : value;
-          int previousValue = mPreviousAxisValues[axis];
-          if (previousValue != value)
-          switch(value)
+          // For axis, we must distinguish target axis from other binary targets.
+          // Axis to axis are converted to negative/center/positive.
+          // Axis to binaries are converted to on only for the right sign. off otherwise
+          // That is, axis on triggers will be properly converted to on/off buttons.
+          if (InputCompactEvent::Entry targetEntry = ConvertEntry((Entry)i); targetEntry >= InputCompactEvent::Entry::J1Left)
           {
-            case -1: // configured axis direction?
+            InputCompactEvent::Entry targetOpposite = (InputCompactEvent::Entry)((int)targetEntry << 1);
+            // Since configured event are negatives, if we got a positive value in current config, that means
+            // the joystick is inverted.
+            // Note: values are already normalized to -1/0/+1
+            value = (config.Value() > 0) ? -value : value;
+            int previousValue = mPreviousAxisValues[axis];
+            if (previousValue != value)
+            switch(value)
             {
-              StartEntry(targetEntry, on);
-              if (previousValue > 0) elapsed = StopEntry(targetOpposite, off); // In case joystick has been quickly moved from one direction to another
-              break;
-            }
-            case 1: // Opposite of configured axis direction?
-            {
-              StartEntry(targetOpposite, on);
-              if (previousValue < 0) elapsed = StopEntry(targetEntry, off); // In case joystick has been quickly moved from one direction to another
-              break;
-            }
-            default: // Axis centered again
-            {
-              elapsed = StopEntry(previousValue < 0 ? targetEntry : targetOpposite, off);
-              break;
+              case -1: // configured axis direction?
+              {
+                StartEntry(targetEntry, on);
+                if (previousValue > 0) elapsed = StopEntry(targetOpposite, off); // In case joystick has been quickly moved from one direction to another
+                break;
+              }
+              case 1: // Opposite of configured axis direction?
+              {
+                StartEntry(targetOpposite, on);
+                if (previousValue < 0) elapsed = StopEntry(targetEntry, off); // In case joystick has been quickly moved from one direction to another
+                break;
+              }
+              default: // Axis centered again
+              {
+                elapsed = StopEntry(previousValue < 0 ? targetEntry : targetOpposite, off);
+                break;
+              }
             }
           }
+          // Axis has a binary on/off
+          else if (value == config.Value() || mPreviousAxisValues[axis] == config.Value())
+            elapsed = SetEntry(targetEntry, value == config.Value(), on, off);
         }
-        // Axis has a binary on/off
-        else if (value == config.Value() || mPreviousAxisValues[axis] == config.Value())
-          elapsed = SetEntry(targetEntry, value == config.Value(), on, off);
-      }
 
-  // Record previous value
-  mPreviousAxisValues[axis] = value;
+    // Record previous value
+    mPreviousAxisValues[axis] = value;
+  }
+  else { LOG(LogDebug) << "[InputDevice] Axis out of range !"; }
+
   return elapsed;
 }
 
@@ -761,12 +771,14 @@ bool InputDevice::CheckNeutralPosition(bool skipAxis) const
   // Check axis
   if (skipAxis) return true;
   for(int i = mDeviceNbAxes; --i >= 0; )
-  {
-    int axis = SDL_JoystickGetAxis(mDeviceSDL, i);
-    axis = axis < -sJoystickDeadZone ? -1 : (axis > sJoystickDeadZone ? 1 : 0);
-    if (axis != mNeutralAxisValues[i])
-      return false;
-  }
+    if (i < sMaxAxis)
+    {
+      int axis = SDL_JoystickGetAxis(mDeviceSDL, i);
+      axis = axis < -sJoystickDeadZone ? -1 : (axis > sJoystickDeadZone ? 1 : 0);
+      if (axis != mNeutralAxisValues[i])
+        return false;
+    }
+    else { LOG(LogDebug) << "[InputDevice] Axis out of range !"; }
   return true;
 }
 
@@ -828,11 +840,13 @@ void InputDevice::RecordAxisNeutralPosition()
 {
   // Fill neutral values
   for (int i = mDeviceNbAxes; --i >= 0;)
-  {
-    Sint16 state = 0;
-    if (SDL_JoystickGetAxisInitialState(mDeviceSDL, i, &state) == SDL_TRUE)
-      mNeutralAxisValues[i] = state < -sJoystickDeadZone ? -1 : (state > sJoystickDeadZone ? 1 : 0);
-  }
+    if (i < sMaxAxis)
+    {
+      Sint16 state = 0;
+      if (SDL_JoystickGetAxisInitialState(mDeviceSDL, i, &state) == SDL_TRUE)
+        mNeutralAxisValues[i] = state < -sJoystickDeadZone ? -1 : (state > sJoystickDeadZone ? 1 : 0);
+    }
+    else { LOG(LogDebug) << "[InputDevice] Axis out of range !"; }
 }
 
 int InputDevice::CaptureCurrentButtonState()
