@@ -19,6 +19,7 @@ struct ThemeOption
         String mRaw;        //!< Raw value (english or non-translated)
         String mTranslated; //!< Translated value
         int mIndex;         //!< extracted index
+        int mTextStart;     //!< Position where text starts (after index prefix)
         bool mIndexed;      //!< Index is valid ?
 
         //! Extract index
@@ -32,16 +33,22 @@ struct ThemeOption
           if (end != ' ' && end != '.' && end != '-') return;
           mIndex = mRaw.AsInt(end);
           mIndexed = true;
+          // Calculate text start position (skip spaces, separator, and more spaces)
+          mTextStart = (int)pos;
+          while (mTextStart < (int)mRaw.size() && mRaw[mTextStart] == ' ') mTextStart++;
+          if (mTextStart < (int)mRaw.size() && (mRaw[mTextStart] == '-' || mRaw[mTextStart] == '.')) mTextStart++;
+          while (mTextStart < (int)mRaw.size() && mRaw[mTextStart] == ' ') mTextStart++;
         }
 
       public:
         //! Constructor
-        Value(const String& raw, const String& translated) : mRaw(raw), mTranslated(translated), mIndex(0), mIndexed(false) { ExtractIndex(); }
+        Value(const String& raw, const String& translated) : mRaw(raw), mTranslated(translated), mIndex(0), mTextStart(0), mIndexed(false) { ExtractIndex(); }
         //! Get raw string
         [[nodiscard]] const String& Raw() const { return mRaw; }
         //! Get translated, or raw if no translation has been recorded
         [[nodiscard]] const String& Translated() const { return mTranslated.empty() ? mRaw : mTranslated; }
         [[nodiscard]] int Index() const { return mIndex; }
+        [[nodiscard]] int TextStart() const { return mTextStart; }
         [[nodiscard]] bool IsIndexed() const { return mIndexed; }
     };
 
