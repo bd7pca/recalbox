@@ -113,7 +113,7 @@ void MenuBuilder::BuildThemeOptionSelector(const InheritableContext& context, co
   // Build list
   SelectorEntry<String>::List list;
   for (const ThemeOption::Value& s : values)
-    list.push_back({ s.IsIndexed() ? s.Translated().ToTrimLeft("0123456789-. ") : s.Translated(), s.Raw(), s.Raw() == realSelected });
+    list.push_back({ s.IsIndexed() ? s.Translated().SubString(s.TextStart()) : s.Translated(), s.Raw(), s.Raw() == realSelected });
 
   // Create menu entry
   ItemSelector<String>* existing = AsList<String>(item.Type());
