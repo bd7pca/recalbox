@@ -10,6 +10,7 @@
 #include <input/InputMapper.h>
 #include "IKeyboardShortcut.h"
 #include "utils/os/fs/watching/FileSystemWatcherHub.h"
+#include "KeyboardLayoutMapper.h"
 
 class WindowManager;
 
@@ -98,7 +99,7 @@ class InputManager : public StaticLifeCycleControler<InputManager>
     InputDevice& GetDeviceConfigurationFromId(SDL_JoystickID deviceId);
 
     /*!
-     * @brief Generate an ordered device list in function of player devices configuratons
+     * @brief Generate an ordered device list in function of player devices configurations
      * @return OrderedDevice object
      */
     OrderedDevices GetMappedDeviceList(const InputMapper& mapper);
@@ -108,10 +109,10 @@ class InputManager : public StaticLifeCycleControler<InputManager>
      * ready to be used in the configgen
      * @return Configuration string
      */
-    String GetMappedDeviceListConfiguration(const InputMapper& mapper, bool lighgunGame);
+    String GetMappedDeviceListConfiguration(const InputMapper& mapper, bool lightgunGame);
 
     /*!
-     * @brief Lookup Xml configuration for a particular device, lookinf for matching
+     * @brief Lookup Xml configuration for a particular device, looking for matching
      * guid and/or name
      * @param device Device to look for configuration
      * @return
@@ -119,13 +120,13 @@ class InputManager : public StaticLifeCycleControler<InputManager>
     bool LookupDeviceXmlConfiguration(InputDevice& device);
 
     /*!
-     * @brief Log a detailled report of the raw input event
+     * @brief Log a detailed report of the raw input event
      * @param event Input event
      */
     static void LogRawEvent(const InputEvent& event);
 
     /*!
-     * @brief Log a detailled report of the input compact event
+     * @brief Log a detailed report of the input compact event
      * @param event compact event
      */
     static void LogCompactEvent(const InputCompactEvent& event);
@@ -137,7 +138,7 @@ class InputManager : public StaticLifeCycleControler<InputManager>
     void AddNotificationInterface(IInputChange* interface);
 
     /*!
-     * @brief Remove a notofocation interface
+     * @brief Remove a notification interface
      * Does nothing if the given interface has not been previously added
      * @param interface Interface to remove
      */
@@ -178,6 +179,19 @@ class InputManager : public StaticLifeCycleControler<InputManager>
      */
     void GetRawButtonEvents(Array<SDL_Event>& to);
 
+    /*!
+     * @brief Remap text input characters based on keyboard layout
+     * @param text Input text from SDL_TEXTINPUT (assumes US layout)
+     * @return Remapped text for the actual keyboard layout
+     */
+    String RemapTextInput(const char* text) const;
+
+    /*!
+     * @brief Check if using native SDL keyboard mapping (X11/Wayland)
+     * @return True if using native SDL, false if custom remapping is needed
+     */
+    bool IsUsingNativeSDL() const { return mKeyboardLayoutMapper.IsUsingNativeSDL(); }
+
   private:
     //! Device list
     typedef std::vector<InputDevice> InputDeviceList;
@@ -212,6 +226,12 @@ class InputManager : public StaticLifeCycleControler<InputManager>
     //! Shortcut interface
     IKeyboardShortcut* mShortcutInterface;
 
+    //! Keyboard layout mapper
+    KeyboardLayoutMapper mKeyboardLayoutMapper;
+
+    //! AltGr key state tracking
+    bool mAltGrPressed;
+
     //! Joystick change pendings
     bool mJoystickChangePending;
     //! joystick change pending - added or removed?
@@ -230,7 +250,7 @@ class InputManager : public StaticLifeCycleControler<InputManager>
     [[nodiscard]] bool IsInitialized() const { return !mIdToDevices.empty(); }
 
     /*!
-     * @brief Get the GUID string of an SDL joystik
+     * @brief Get the GUID string of an SDL joystick
      * @param joystick SDL Joystick handle
      * @return GUID string
      */
@@ -242,7 +262,7 @@ class InputManager : public StaticLifeCycleControler<InputManager>
     void ClearAllConfigurations();
 
     /*!
-     * @brief Build current jostick list
+     * @brief Build current joystick list
      * @return Joystick list
      */
     std::vector<InputDevice> BuildCurrentDeviceList();
