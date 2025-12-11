@@ -89,7 +89,7 @@ class GuiUpdateRecalbox: public Gui
     NinePatchComponent mBackground;
     ComponentGrid mGrid;
 
-    std::shared_ptr<TextComponent> mTitle;
+    std::shared_ptr<TextScrollComponent> mTitle;
     std::shared_ptr<MarkdownText> mText;
     std::shared_ptr<ProgressBarComponent> mBar;
     std::shared_ptr<TextScrollComponent> mEta;
