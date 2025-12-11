@@ -1,7 +1,7 @@
 From 5a9ae469537793ede1cc31e93fc528caec722a10 Mon Sep 17 00:00:00 2001
 From: David Barbion <davidb@230ruedubac.fr>
 Date: Wed, 26 Mar 2025 21:32:47 +0100
-Subject: [PATCH 4/4] set trigger to class ABS_Z and ABS_RZ events
+Subject: [PATCH 4/5] set trigger to class ABS_Z and ABS_RZ events
 
 ---
  drivers/hid/hid-steam.c | 12 ++++++------
@@ -45,5 +45,5 @@ index 0a1a699ce701..511275f2b0a5 100644
  	input_event(input, EV_KEY, BTN_TR2, !!(b8 & BIT(0)));
  	input_event(input, EV_KEY, BTN_TL2, !!(b8 & BIT(1)));
 -- 
-2.51.2
+2.52.0
 
