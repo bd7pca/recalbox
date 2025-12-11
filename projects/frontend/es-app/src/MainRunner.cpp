@@ -398,7 +398,12 @@ MainRunner::ExitState MainRunner::MainLoop(ApplicationWindow& window, SystemMana
         case SDL_QUIT: return ExitState::Quit;
         case SDL_TEXTINPUT:
         {
-          window.textInput(sdlevent.text.text);
+          if (inputManager.IsUsingNativeSDL()) { window.textInput(sdlevent.text.text); }
+          else
+          {
+            String remappedText = inputManager.RemapTextInput(sdlevent.text.text);
+            window.textInput(remappedText.c_str());
+          }
           break;
         }
         //case SDL_JOYHATMOTION:
