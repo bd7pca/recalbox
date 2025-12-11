@@ -10,6 +10,7 @@
 #include <utils/locale/LocaleHelper.h>
 #include <utils/hash/Crc16.h>
 #include <utils/String.h>
+#include <RecalboxConf.h>
 #include <algorithm>
 
 #define KEYBOARD_GUID_STRING { 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF }
@@ -24,6 +25,8 @@ InputManager::InputManager(IKeyboardShortcut* interface)
   , mScancodePreviousStates()
   , mHub("DevInputWatch")
   , mShortcutInterface(interface)
+  , mKeyboardLayoutMapper(RecalboxConf::Instance().AsString("system.kblayout", "us"))
+  , mAltGrPressed(false)
   , mJoystickChangePending(false)
   , mJoystickChangePendingRemoved(false)
 {
@@ -322,7 +325,15 @@ InputCompactEvent InputManager::ManageHatEvent(const SDL_JoyHatEvent& hat)
 
 InputCompactEvent InputManager::ManageKeyEvent(const SDL_KeyboardEvent& key, bool down)
 {
-  InputEvent event = InputEvent(InputEvent::sKeyboardDevice, InputEvent::EventType::Key, key.keysym.sym, down ? 1 : 0);
+  // Track AltGr key state (Right Alt)
+  if (key.keysym.sym == SDLK_RALT || key.keysym.scancode == SDL_SCANCODE_RALT)
+  {
+    mAltGrPressed = down;
+  }
+
+  // Map scancode to keycode using the configured keyboard layout
+  SDL_Keycode mappedKey = mKeyboardLayoutMapper.MapScancode(key.keysym.scancode);
+  InputEvent event = InputEvent(InputEvent::sKeyboardDevice, InputEvent::EventType::Key, mappedKey, down ? 1 : 0);
   // Ignore repeat events
   if (key.repeat != 0u) return { InputCompactEvent::Entry::Nothing, InputCompactEvent::Entry::Nothing, 0, mKeyboard, event };
   // Quit?
@@ -559,10 +570,10 @@ OrderedDevices InputManager::GetMappedDeviceList(const InputMapper& mapper)
   return devices;
 }
 
-String InputManager::GetMappedDeviceListConfiguration(const InputMapper& mapper, bool lighgunGame)
+String InputManager::GetMappedDeviceListConfiguration(const InputMapper& mapper, bool lightgunGame)
 {
   String command;
-  InputMapper::PadList list = mapper.GetPads(lighgunGame ? InputMapper::LightGuns : InputMapper::Controllers);
+  InputMapper::PadList list = mapper.GetPads(lightgunGame ? InputMapper::LightGuns : InputMapper::Controllers);
   if (list.empty())
     list = mapper.GetPads();
   for (int player = 0; player < (int)list.size(); ++player)
@@ -664,6 +675,11 @@ void InputManager::GetRawButtonEvents(Array<SDL_Event>& to)
 {
   for(auto& device : mIdToDevices)
     device.second.GetRawButtonEvents(to);
+}
+
+String InputManager::RemapTextInput(const char* text) const
+{
+  return mKeyboardLayoutMapper.RemapText(text, mAltGrPressed);
 }
 
 
