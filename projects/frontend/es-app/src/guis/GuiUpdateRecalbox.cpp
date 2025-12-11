@@ -42,14 +42,14 @@ GuiUpdateRecalbox::GuiUpdateRecalbox(WindowManager& window, const String& tarUrl
   const float width = Renderer::Instance().DisplayWidthAsFloat() * (Renderer::Instance().Is480pOrLower() ? 0.8f : 0.6f);
 
   // Title
-  mTitle = std::make_shared<TextComponent>(mWindow, _("DOWNLOADING UPDATE..."), menuTheme.Title().font, menuTheme.Title().color, ::Alignment::Center);
-  mGrid.setEntry(mTitle, Vector2i(1, 0), false, false, Vector2i(1,1) );
+  mTitle = std::make_shared<TextScrollComponent>(mWindow, _("DOWNLOADING UPDATE..."), menuTheme.Title().font, menuTheme.Title().color, ::Alignment::Center);
+  mGrid.setEntry(mTitle, Vector2i(1, 0), false, true, Vector2i(1,1) );
 
   // Text
   String text = _("We're downloading __Recalbox__ version **%s**!\n\nOnce the download is complete, Recalbox will reboot and start installing the new version.\nTypical installations take about 5-10mn. **DO NOT reboot or power off Recalbox** until the installation is complete.")
                      .Replace("%s", newVersion);
   mText = std::make_shared<MarkdownText>(mWindow, text, *menuTheme.SmallText().font, menuTheme.SmallText().color, ::Alignment::CenterLeft);
-  mGrid.setEntry(mText, Vector2i(1, 1), false, false, Vector2i(1,1) );
+  mGrid.setEntry(mText, Vector2i(1, 1), false, true, Vector2i(1,1) );
 
   // Progress bar
   mBar = std::make_shared<ProgressBarComponent>(mWindow, 1);
