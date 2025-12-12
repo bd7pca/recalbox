@@ -422,6 +422,21 @@ def generateControllerConfig(self, playersControllers: ControllerPerPlayer):
                 inp = pad.Input(DIGITAL_JOYSTICK_P2[x])
                 supermodelControllersSettings.setString(self.SECTION_GLOBAL, x, '"{}_{}"'.format(padIndex, getConfigValueJ2(inp)))
 
+<<<<<<< Updated upstream
+=======
+        if pad.PlayerIndex == 2 and is_guncon:
+            for x in GUNCON_JOY:
+                supermodelControllersSettings.setString(self.SECTION_GLOBAL, x, '"{}_{}"'.format(padIndex, GUNCON_JOY[x]))
+
+        if pad.PlayerIndex == 2 and is_jamma:
+            for x in JAMMA_CONTROL_P2:
+                if JAMMA_CONTROL_P2[x] != -1:
+                    print("CONFIGURE P2")
+                    supermodelControllersSettings.setString(self.SECTION_GLOBAL, "{}2".format(x), '"{}_BUTTON{}"'.format(padIndex, JAMMA_CONTROL_P2[x] + 1))
+                else:
+                    supermodelControllersSettings.setString(self.SECTION_GLOBAL, x, '')
+
+>>>>>>> Stashed changes
         break
 
     # Save configuration
