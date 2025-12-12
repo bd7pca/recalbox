@@ -459,16 +459,18 @@ bool InputManager::LookupDeviceXmlConfiguration(InputDevice& device)
     {
       // check the guid
       bool guid;
-      if (String(item.attribute("version").value()) == "2") {
+      if (String(item.attribute("version").value()) == "2" || device.IsKeyboard())
+      {
         // sdl 2.26+
-        guid = (strcmp(device.GUID().c_str(), item.attribute("deviceGUID").value()) == 0) || device.IsKeyboard();
+        String tempGUID(item.attribute("deviceGUID").as_string());
+        guid = device.GUID().LowerCase() == tempGUID.LowerCase();
       }else {
         // sdl 2.0
         String CRC = String::ToHexa(gen_crc16((uint8_t*)item.attribute("deviceName").value(), strlen(item.attribute("deviceName").value()), true), 4, String::Hexa::None);
         String tempGUID = "";
         if (strlen(item.attribute("deviceGUID").value()) > 8)
           tempGUID = String(item.attribute("deviceGUID").value()).replace(4, 4, CRC);
-        guid = (device.GUID().ToLowerCase() == tempGUID.ToLowerCase()) || device.IsKeyboard();
+        guid = (device.GUID().ToLowerCase() == tempGUID.ToLowerCase());
       }
       //bool name    = strcmp(device.Name().c_str(), item.attribute("deviceName").value()) == 0;
       bool axes    = (device.AxeCount() == item.attribute("deviceNbAxes").as_int()) || device.IsKeyboard();
