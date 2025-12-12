@@ -38,6 +38,8 @@ class GuiInfoPopupSeamlessScraper : public StaticLifeCycleControler<GuiInfoPopup
   private:
     //! Text template
     static String mTextTemplate;
+    //! Text template CRT
+    static String mTextTemplateCRT;
 
     //! Message component
     std::shared_ptr<TextComponent> mText;
