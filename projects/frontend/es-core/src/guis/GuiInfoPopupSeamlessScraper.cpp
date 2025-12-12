@@ -7,6 +7,7 @@
 
 #include "GuiInfoPopupSeamlessScraper.h"
 #include "scraping/ScrapeResult.h"
+#include "hardware/Board.h"
 #include <themes/MenuThemeData.h>
 #include <components/TextComponent.h>
 #include <components/ProgressBarComponent.h>
@@ -16,6 +17,7 @@
 #include <rendering/fonts/FontManager.h>
 
 String GuiInfoPopupSeamlessScraper::mTextTemplate("Scraping game... %COUNT% yet to go.\n%SYSTEM%\n%NAME%");
+String GuiInfoPopupSeamlessScraper::mTextTemplateCRT("Scraping game... %COUNT% yet to go.");
 
 GuiInfoPopupSeamlessScraper::GuiInfoPopupSeamlessScraper(WindowManager& window)
   : StaticLifeCycleControler("SeamlessUI")
@@ -42,20 +44,26 @@ float GuiInfoPopupSeamlessScraper::AddComponents(WindowManager& window, Componen
     fontPixelSize = true;
   }
 
-  mText        = std::make_shared<TextComponent>(window, String("Starting background scraper...").Append(String::CRLF).Append(String::CRLF), &FontManager::Instance().FromDefault(fontSizeText, fontPixelSize), menuTheme.Text().color, ::Alignment::TopCenter);
+  String msg(_("Starting background scraper..."));
+  bool crt = Board::Instance().CrtBoard().IsCrtAdapterAttached();
+  if (!crt) msg.Append(String::CRLF).Append(String::CRLF);
+  mText        = std::make_shared<TextComponent>(window, msg, &FontManager::Instance().FromDefault(fontSizeText, fontPixelSize), menuTheme.Text().color, ::Alignment::TopCenter);
   mIcon        = std::make_shared<TextComponent>(window, iconText, &FontManager::Instance().FromDefault(fontSizeIcon, fontPixelSize), menuTheme.Text().color, ::Alignment::CenterLeft);
   mImage       = std::make_shared<ImageComponent>(window);
   mNoImage     = std::make_shared<ImageComponent>(window);
 
   grid.setEntry(mIcon       , Vector2i(0, 0), false, true);
   grid.setEntry(mText       , Vector2i(1, 0), false, true);
-  grid.setEntry(mImage      , Vector2i(2, 0), false, true);
-  grid.setEntry(mNoImage    , Vector2i(2, 0), false, true);
+  if (!crt)
+  {
+    grid.setEntry(mImage, Vector2i(2, 0), false, true);
+    grid.setEntry(mNoImage, Vector2i(2, 0), false, true);
+  }
 
   mText->setSize(maxWidth - mIcon->getSize().y(), 0);
   float msgHeight = Math::min(maxHeight, Math::max(mText->getSize().y(), mIcon->getSize().y()));
   grid.setColWidthPerc(0, (float)(mIcon->getFont()->Height() + paddingX) / maxWidth);
-  grid.setColWidthPerc(2, (msgHeight * 1.5f) / maxWidth);
+  grid.setColWidthPerc(2, crt ? (msgHeight * 1.5f) / maxWidth : 0.02f);
   mImage->setResize(0.f, msgHeight * 0.9f);
   mNoImage->setResize(0.f, msgHeight * 0.9f);
   mNoImage->setImage(Path(":/no_image.png"), false);
@@ -67,7 +75,7 @@ void GuiInfoPopupSeamlessScraper::SetScrapeResult(const FileData& game)
 {
   if (Initialized())
   {
-    String msg(mTextTemplate);
+    String msg(Board::Instance().CrtBoard().IsCrtAdapterAttached() ? _S(mTextTemplateCRT) : _S(mTextTemplate));
     msg.Replace("%COUNT%", String(mCount))
        .Replace("%NAME%", game.Metadata().Name())
        .Replace("%SYSTEM%", game.System().FullName());
