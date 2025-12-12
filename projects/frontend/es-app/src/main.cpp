@@ -7,11 +7,16 @@
 #include "Options.h"
 
 #include <bluetooth/DeviceStatus.h>
+#include <sys/resource.h>
 
 int main(int argc, char* argv[], char** env)
 {
   // Rename main thread
   pthread_setname_np(pthread_self(), "Main");
+  // file limit up !
+  struct rlimit limit { 4096, 4096 };
+  if (setrlimit(RLIMIT_NOFILE, &limit) != 0)
+    { LOG(LogError) << "[Main] Error setting file limit."; }
   // Get arguments
   Options options(argc, argv);
 
