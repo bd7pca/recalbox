@@ -15,8 +15,8 @@ class RatingImage
      * @param image Image resource
      */
     explicit RatingImage(int height)
-      : mFilledStar(TextureManager::Instance().Create(Path(":/star_filled.svg"), TextureHolder::Properties::ImmediateLoad))
-      , mUnfilledStar(TextureManager::Instance().Create(Path(":/star_unfilled.svg"), TextureHolder::Properties::ImmediateLoad))
+      : mFilledStar(TextureManager::Instance().Create(Path(String(height) + '|' + ":/star_filled.svg"), TextureHolder::Properties::ImmediateLoad))
+      , mUnfilledStar(TextureManager::Instance().Create(Path(String(height) + '|' + ":/star_unfilled.svg"), TextureHolder::Properties::ImmediateLoad))
       , mLastX(-1)
       , mLastY(-1)
       , mLastValue(-1)
