@@ -17,8 +17,8 @@ RatingComponent::RatingComponent(WindowManager&window, unsigned int color, float
   , mId(0)
   , mInterface(nullptr)
 {
-	mFilledTexture = TextureManager::Instance().Create(Path(sFilledTexture + '?' + discriminent));
-	mUnfilledTexture = TextureManager::Instance().Create(Path(sUnfilledTexture + '?' + discriminent));
+	mFilledTexture = TextureManager::Instance().Create(Path(discriminent + '|' + sFilledTexture));
+	mUnfilledTexture = TextureManager::Instance().Create(Path(discriminent + '|' + sUnfilledTexture));
 	mSize.Set(64 * sRatingStarCount, 64);
 }
 
