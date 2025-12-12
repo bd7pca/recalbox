@@ -215,7 +215,7 @@ if [ "$RECALBOX_VERSION" != "$SHARE_VERSION" ] ; then
     done
 
     # Fix assets for SCUMMVM
-    if [ ! -f $OUT/bios/scummvm/Roland_SC-55.sf2 ];then
+    if [ -f $OUT/bios/scummvm/extra ];then
         rsync -a --delete --exclude MT32_PCM.ROM  --exclude MT32_CONTROL.ROM "${IN}/bios/scummvm" "${OUT}/bios"
     fi
 
