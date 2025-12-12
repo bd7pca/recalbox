@@ -64,6 +64,7 @@ ScraperSearchComponent::ScraperSearchComponent(WindowManager& window, bool lowRe
   // selected result desc + container
   mDescContainer = std::make_shared<ScrollableContainer>(mWindow);
   mResultDesc = std::make_shared<TextComponent>(mWindow, "RESULT DESC", font, menuTheme.Text().color);
+  mResultDesc->setMultiline(true);
   mDescContainer->addChild(mResultDesc.get());
   mDescContainer->setAutoScroll(true);
   // show description on the right
@@ -179,7 +180,7 @@ void ScraperSearchComponent::UpdateInfoPane(const FileData* game)
 	if (game != nullptr)
 	{
 		mResultName->setText(game->Name().ToUpperCaseUTF8());
-		mResultDesc->setText(game->Metadata().Description().ToUpperCaseUTF8());
+		mResultDesc->setText(game->Metadata().Description());
 		mDescContainer->reset();
 
 		// Image
