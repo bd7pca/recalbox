@@ -506,18 +506,18 @@ def generateControllerConfig(self, playersControllers: ControllerPerPlayer):
                 inp = pad.Input(DIGITAL_JOYSTICK_P2[x])
                 supermodelControllersSettings.setString(self.SECTION_GLOBAL, x, '"{}_{}"'.format(padIndex, getConfigValueJ2(inp)))
 
-        if is_guncon:
+        if pad.PlayerIndex == 2 and is_guncon:
+            padIndexj1 = 'JOY{}'.format(pad.SdlIndex + 1)
             for x in GUNCON_JOY:
-                supermodelControllersSettings.setString(self.SECTION_GLOBAL, x, '"{}_{}"'.format(padIndex, GUNCON_JOY[x]))
+                supermodelControllersSettings.setString(self.SECTION_GLOBAL, x, '"{}_{},{}_{}"'.format(padIndexj1, GUNCON_JOY[x], padIndex, GUNCON_JOY[x]))
 
-        if is_jamma:
+        if pad.PlayerIndex == 2 and is_jamma:
             for x in JAMMA_CONTROL_P2:
                 if JAMMA_CONTROL_P2[x] != -1:
                     print("CONFIGURE P2")
                     supermodelControllersSettings.setString(self.SECTION_GLOBAL, "{}2".format(x), '"{}_BUTTON{}"'.format(padIndex, JAMMA_CONTROL_P2[x] + 1))
                 else:
                     supermodelControllersSettings.setString(self.SECTION_GLOBAL, x, '')
-
 
         break
 
