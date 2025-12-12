@@ -375,6 +375,8 @@ class IList : public Gui
       else
         mTitleOverlayOpacity = (unsigned char) op;
 
+      if (mFastScrollingEnable) mTitleOverlayOpacity = 0;
+
       if (mScrollVelocity == 0 || size() < 2)
         return;
 
@@ -391,7 +393,7 @@ class IList : public Gui
       }
 
       // are we ready to go even FASTER?
-      if (mFastScrollingEnable)
+      if (!mFastScrollingEnable || mTierList.count < 3)
         while (mScrollTier < mTierList.count - 1 && mScrollTierAccumulator >= mTierList.tiers[mScrollTier].length)
         {
           mScrollTierAccumulator -= mTierList.tiers[mScrollTier].length;
