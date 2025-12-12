@@ -228,6 +228,8 @@ void TextScrollComponent::onTextChanged()
   if (mUppercase) mDisplayableText.UpperCaseUTF8();
   mTextWidth = mFont->TextWidth(mDisplayableText);
   mTextHeight = mFont->Height();
+  mStep = ScrollSteps::LeftPause;
+  mMarqueeTime = 0;
   onSizeChanged();
 }
 
