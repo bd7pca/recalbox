@@ -690,10 +690,10 @@ const SelectorEntry<String>::List& MenuDataProvider::GetSuperRezEntries()
   {
     static SelectorEntry<String>::List listpi5
     {
-      { _("X6 (DEFAULT)"), "1920" },
-      { "X8", "2560" },
-      { "DYNAMIC", "1" },
+      { "DYNAMIC (DEFAULT)", "1" },
       { "NATIVE", "0" },
+      { "X6", "1920" },
+      { "X8", "2560" },
     };
     return listpi5;
   }
