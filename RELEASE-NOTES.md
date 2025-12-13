@@ -4,6 +4,109 @@ This file will be processed and will be distributed with Recalbox Releases.
 The text, located between the first `## Version XXX` and the second one, will appear
 as release notes for end user on a Recalbox upgrade.
 
+# Version 10.0-patron-5-alpha-1
+
+__Français :__
+- Force le 480i lorsque 480i est sélectionné dans le menu déroulant de résolution pour les jeux ScummVM
+- Corrige la compilation de libaltsound pour Pinball
+- Corrige le guncon2 sur model3
+- Corrige le contexte du jeu dans la vue gameclip
+- Recharge les thèmes distants quand le réseau devient à nouveau est disponible
+- Corrige les options de thèmes localisés
+- Corrige la taille de la barre d'aide
+- Corrige le titre de la fenêtre de mise à jour (désormais défilable)
+- Corrige plusieurs problèmes d'affichage dans la fenêtre de scraping
+- Corrige l'affichage du scraping seamless sur les écrans à basse résolution
+- Corrige des textes défilants lorsqu'un nouveau texte est défini
+- Corrige l'option « Enable Fast Scrolling » (seule la vitesse la plus élevée + la superposition est désactivée)
+- Corrige une erreur de buffer dans les Inputs
+- Corrige la configuration par défaut du clavier qui était écrasée par la première configuration du joystick
+- Retire les systèmes non compatibles CRT; disponibles sur CRT
+- Correction des erreurs « trop de fichiers ouverts » et ajout de détections de roms
+- Ajout d'un log plus simple pour les avertissements relatifs aux thèmes
+- Corrige les warnings 7z sur les systèmes d'arcade compatibles
+- Corrige l'ordre de tri des options de thème
+- Corrige les layout clavier sur pi
+- Mise à jour des traductions françaises et espagnoles
+- Corrige le freeze du menu de configuration de la manette lorsque celle-ci comporte plus de 8 axes (Steam Deck)
+- Ajout de la configuration par défaut de la manette Steam Deck LCD
+- Recalbox-next 2025 :
+  - Fonctionnalité : affichage des gameclips
+  - Fonctionnalité : pictogramme favori +
+  - Fonctionnalité : langue française dans les options + langue espagnole dans les informations sur les jeux
+  - Correction : couleur du système, positions CRT
+- Recalbox 240p :
+  - Correction : correction des informations sur les jeux en mode d'affichage des grands noms
+  - Correction : logo dans la liste des jeux
+
+__English :__
+- Force 480i when 480i is selected in resolution popup for scummvm games
+- Fix build libaltsound for pinball
+- Fix guncon2 on model3
+- Fix game context in gameclip view
+- Retry remote themes when network becomes available
+- Fix localized theme options
+- Fix helpbar size
+- Fix update window title (scrollable now)
+- Fix multiple display issues in scraping window
+- Fix seamless scraping popup info on low-res displays
+- Fix scrollable texts whenever a new text is set
+- Fix "Enable Fast Scrolling" option (only the highest speed + overlay is disabled)
+- Fix OOB in inputdevice and add logs
+- Fix default keyboard config being overwritten with first joystick config
+- Fix non-compatible crt systems available on crt
+- Fix "too many file open" errors & added roms detections
+- Add easier log for theme warnings
+- Fix 7z warnings on compatible arcade systems
+- Fix theme option sort order
+- Fix keyboard layout on pi
+- Update French and complete Spanish
+- Fix freeze on gamepad config menu when gamepad has more than 8 axis (steamdeck)
+- Add Steam Deck LCD default gamepad configuration
+- Recalbox-next 2025 :
+  - Feat: Gameclip View
+  - Feat: Favorite picto +
+  - Feat: french language on options + Spanish lnguage on games infos
+  - Fix: system color, crt positions
+- Recalbox 240p :
+  - Fix: Games infos fix on large-name view
+  - Fix: logo on gameliste view
+
+
+**Version 10.0-patron-5-alpha-1**
+
+__Français :__
+- Traductions anglaises & françaises complètes
+- Ajout du manufacturer Williams dans Midway
+- Possibilité de modifier l'image du bouton hotkey dans les thèmes
+- Correction de l'affichage des boutons A/B dans l'aide quand leur inversion est activé
+- Mise à jour des mappings des manettes NSO SNES et N64
+- Correction d'une sélection de résolution incorrecte dans les themes
+- Correction de la fenêtre de scraping d'un seul jeu
+- Correction des OSD en basse résolution
+- Correction des variables ${game.} dans la vue arcade
+- Ajout d'un assistant de bienvenue pour les nouvelles installations, RGB DUAL 2 / JAMMA 2 / CardReader
+- Amélioration du temps de démarrage
+- Correction du CRT sur RPi3 (la superrez par défaut est désormais x6)
+- Correction du passage entre le signal RGB et le signal composite
+
+
+__English :__
+- English & French translations complete
+- Added Williams manufacturer in Midway
+- Ability to change the hotkey button image in themes
+- Fixed display of A/B buttons in help when inversion is enabled
+- Updated mappings for NSO SNES and N64 controllers
+- Fix wrong resolution selection in multiple theme file (check NextPixel in 480p or 720p)
+- Fix UI in single game scraping window
+- Fix OSD fonts in low resolutions
+- Fix ${game.} variables in arcade view
+- Add welcome wizard for fresh install, RGB DUAL 2 / JAMMA 2 / CardReader install
+- Enhance boot time
+- Fix CRT on RPi3 (default superrez is now x6)
+- Fix switch between RGB and Composite signal
+
+
 ## Version 10
 
 ### Hardware
