@@ -248,6 +248,7 @@ void HelpComponent::OnApplyThemeElement(const ThemeElement& element, ThemeProper
 
   mTextColor = (element.HasProperty(ThemePropertyName::TextColor)) ? (unsigned int)element.AsInt(ThemePropertyName::TextColor) : 0x777777FF;
   mIconColor = (element.HasProperty(ThemePropertyName::IconColor)) ? (unsigned int)element.AsInt(ThemePropertyName::IconColor) : 0x777777FF;
+  mFont = &FontManager::Instance().FromDefault(FONT_SIZE_SMALL, false);
   if(element.HasProperty(ThemePropertyName::FontSize) || element.HasProperty(ThemePropertyName::FontPath))
     mFont = &FontManager::Instance().FromTheme(element, ThemePropertyCategory::All, mFont);
 
