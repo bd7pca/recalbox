@@ -306,6 +306,9 @@ void HelpComponent::ViewChanged(ViewType currentView, bool hasWindowOver)
     }
   }
   DoApplyThemeElement(*theme, viewName, "help", ThemePropertyCategory::All);
+
+  PurgeCache();
+  Refresh(mHelp, true);
 }
 
 void HelpComponent::PurgeCache()
