@@ -127,7 +127,7 @@ class LibretroConfigCRTSwitchres:
 
             specificHandhelds = ["gb", "gbc", "gba", "ngp", "ngpc", "gamegear", "megaduck", "pico8", "tic80", "wswan", "wswanc"]
             if system.Name in specificHandhelds:
-                if system.CrtHandheldFormat == CRTHandheldFormat.Fullscreen:
+                if system.CrtHandheldFormat == CRTHandheldFormat.Fullscreen or system.SuperGameBoy:
                     print("[CRTSwitchres]: handheld fullscreen")
                     config["video_smooth"] = '"true"'
                     if system.Name == "gamegear":
