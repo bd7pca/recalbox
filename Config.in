@@ -11,6 +11,9 @@ menu "Recalbox"
       source "$BR2_EXTERNAL_RECALBOX_PATH/package/firmware/sound-open-firmware/Config.in"
       source "$BR2_EXTERNAL_RECALBOX_PATH/package/firmware/valve-hardware-audio-processing/Config.in"
     endmenu
+    menu "Steam Deck firmwares"
+      source "$BR2_EXTERNAL_RECALBOX_PATH/package/firmware/kernelfirmwares-steamdeck/Config.in"
+    endmenu
   endmenu
   menu "Hardware"
     comment "Board specific options"
@@ -63,7 +66,6 @@ menu "Recalbox"
   menu "Software"
     menu "Libraries"
       comment "Third party libraries"
-      source "$BR2_EXTERNAL_RECALBOX_PATH/package/libraries/sdl2_sound/Config.in"
       source "$BR2_EXTERNAL_RECALBOX_PATH/package/libraries/sdl2_sound/Config.in"
       source "$BR2_EXTERNAL_RECALBOX_PATH/package/libraries/sdl3/Config.in"
       source "$BR2_EXTERNAL_RECALBOX_PATH/package/libraries/sdl3_image/Config.in"

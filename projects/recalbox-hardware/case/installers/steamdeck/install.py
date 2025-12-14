@@ -16,9 +16,17 @@ class Install(InstallBase):
         InstallBase.__init__(self)
 
     def InstallHardware(self, case):
-        logger.hardlog("Installing Steam Deck Case hardware")
+        logger.hardlog("Installing firmware for Steam Deck")
+        try:
+            os.system("mount -o remount,rw /")
+            os.system("/usr/bin/rsync -av /usr/share/recalbox/firmware/steamdeck/. /lib/firmware/")
+            logger.hardlog("Steam Deck Case hardware installed successfully!")
+        except Exception as e:
+            logger.hardlog(f"SteamDeck : Exception in InstallHardware(): {e}")
+        finally:
+            os.system("mount -o remount,ro /")
+
         # no need to reboot
-        logger.hardlog("Steam Deck Case hardware installed successfully!")
         return False
 
     def InstallSoftware(self, case):
