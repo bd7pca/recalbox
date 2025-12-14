@@ -31,12 +31,12 @@ class LibretroConfigCRTSwitchres:
             config.update({"video_shader_dir": '"/recalbox/share/shaders/"'})
             config.update({"video_shader": 'lightguns-lumi-{}.glslp'.format(system.LighgunLuminosity)})
 
-    def create_switchres_ini(self, fullname: str, config:typing.Dict[str, str], switchres_config: typing.Dict[str, str]):
+    def create_switchres_ini(self, system: Emulator, fullname: str, config:typing.Dict[str, str], switchres_config: typing.Dict[str, str]):
+        config["crt_switch_resolution"] = 4
         pathlib.Path("{}/{}".format(recalboxFiles.retroarchSwitchres, fullname)).mkdir(parents=True, exist_ok=True)
         with open("{}/{}/{}.switchres.ini".format(recalboxFiles.retroarchSwitchres, fullname, fullname), "w") as ini_switchres:
             for key, item in switchres_config.items():
                 ini_switchres.write("{}     {}\n".format(key, item))
-        config["crt_switch_resolution"] = 4
 
     def createConfigFor(self, system: Emulator, rom: str) -> (typing.Dict[str, any], typing.Dict[str, any], [any], [any]):
         config: typing.Dict[str, any] = {"aspect_ratio_index": "22",
@@ -257,9 +257,13 @@ class LibretroConfigCRTSwitchres:
             if system.CRTAdapter == CRTAdapter.RECALBOXRGBJAMMA:
                 system.CRTVideoStandard = CRTVideoStandard.NTSC
 
-        if system.Name == "scummvm" and system.CRTResolutionType == CRTResolutionType.Force480i:
-            switchres_config = {"monitor": "generic_15", "user_mode": "0x480", "interlace": "1"}
-            self.create_switchres_ini("ScummVM", config, switchres_config)
+        if system.Name == "scummvm":
+            fullname = "ScummVM"
+            if ( CRTScreenType.kHz15 and system.CRTResolutionType == CRTResolutionType.Force480) or system.CRTResolutionType == CRTResolutionType.Force480i:
+                switchres_config = {"monitor": "generic_15", "user_mode": "0x480", "interlace": "1"}
+                self.create_switchres_ini(system, fullname, config, switchres_config)
+            else:
+                pathlib.Path.unlink("{}/{}/{}.switchres.ini".format(recalboxFiles.retroarchSwitchres, fullname, fullname), missing_ok=True)
 
         if system.Rotation.isTate():
             config["video_rotation"] = system.Rotation
