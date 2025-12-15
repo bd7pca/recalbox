@@ -48,11 +48,13 @@ pa_volume_t denormalize(int volume);
 int constrain_volume(int volume);
 
 // callbacks
-void cb_set_volume(pa_context *c, const pa_sink_info *i, __attribute__((unused)) int eol, void *userdata);
-void cb_get_server_info(__attribute__((unused)) pa_context *c, const pa_server_info *i, void *userdata);
+static void cb_get_volume(pa_context *c, const pa_sink_info *i, __attribute__((unused)) int eol, void *userdata);
+static void cb_get_default_sink_volume(pa_context *c, const pa_server_info *i, void *userdata);
+static void cb_set_volume(pa_context *c, const pa_sink_info *i, __attribute__((unused)) int eol, void *userdata);
+static void cb_get_server_info(__attribute__((unused)) pa_context *c, const pa_server_info *i, void *userdata);
 
 
 void set_audio_volume(volumed_struct_pa *pa, int volume);
-uint32_t get_audio_volume(volumed_struct_pa *p);
+int get_audio_volume(volumed_struct_pa *p);
 
 #endif
