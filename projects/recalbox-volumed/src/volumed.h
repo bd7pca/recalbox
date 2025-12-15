@@ -54,7 +54,7 @@ const char *sigabbrev_np(int sig);
 #define MAX_BRIGHTNESS     8
 #define MIN_BRIGHTNESS     0
 
-extern uint32_t gVolume;
+extern int gVolume;
 extern long gBrightness;
 
 #endif

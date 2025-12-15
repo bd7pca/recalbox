@@ -54,7 +54,7 @@
 #define MAX_DEVICES 32
 #define MAX_READ_EVENTS 256
 
-uint32_t gVolume = DEFAULT_VOLUME;
+int gVolume = DEFAULT_VOLUME;
 long gBrightness = DEFAULT_BRIGHTNESS;
 int gHKfd = -1;
 
@@ -246,16 +246,6 @@ int main(int argc, char *argv[argc])
   // open all needed fds
   nfds = open_fds(v_fds, arguments.hotkey_inputdevice_name);
 
-  // set initial volume if asked to do so
-  if (arguments.use_abs_volume) {
-    for(int i=0; i<nfds; i++) {
-      int v = get_abs_volume_from_fd(v_fds[i]->fd);
-      if (v>=0) {
-        gVolume = v;
-        _syslog(LOG_INFO, "got ABS_VOLUME %d from device %s", gVolume, v_fds[i]->name);
-      }
-    }
-  }
 
   // initialize backlight
   backlight_init();
@@ -265,6 +255,20 @@ int main(int argc, char *argv[argc])
   if (!(volumed_pa = initialize_audio())) {
       free_audio(volumed_pa);
       return EXIT_FAILURE;
+  }
+
+  // set initial volume if asked to do so
+  if (arguments.use_abs_volume) {
+    for(int i=0; i<nfds; i++) {
+      int v = get_abs_volume_from_fd(v_fds[i]->fd);
+      if (v>=0) {
+        gVolume = v;
+        _syslog(LOG_INFO, "got ABS_VOLUME %d from device %s", gVolume, v_fds[i]->name);
+      }
+    }
+  }else {
+    // or get current volume of the sink
+    gVolume = get_audio_volume(volumed_pa);
   }
 
   _syslog(LOG_NOTICE, "volumed initialized");

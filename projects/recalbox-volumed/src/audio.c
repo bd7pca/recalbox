@@ -87,12 +87,14 @@ volumed_struct_pa * initialize_audio() {
 }
 
 void wait_loop(volumed_struct_pa *pa, pa_operation *op) {
+  if (op) {
     while (pa_operation_get_state(op) == PA_OPERATION_RUNNING) {
-        if (pa_mainloop_iterate(pa->mainloop, 1, &retval) < 0) {
-            break;
-        }
+      if (pa_mainloop_iterate(pa->mainloop, 1, &retval) < 0) {
+        break;
+      }
     }
     pa_operation_unref(op);
+  }
 }
 
 // % to pa_volume_t
@@ -101,8 +103,8 @@ pa_volume_t denormalize(int volume) {
 }
 
 // pa_volume_t to %
-uint32_t normalize(pa_volume_t volume) {
-    return (uint32_t) rintf(volume * 100.0 / PA_VOLUME_NORM);
+int normalize(pa_volume_t volume) {
+    return (int) rintf(volume * 100.0 / PA_VOLUME_NORM);
 }
 
 int constrain_volume(int volume) {
@@ -130,28 +132,37 @@ int init_context(volumed_struct_pa * pa, int retval) {
 }
 
 // callbacks
-void cb_set_volume(pa_context *c, const pa_sink_info *i, __attribute__((unused)) int eol, void *userdata) {
+static void cb_set_volume(pa_context *c, const pa_sink_info *i, __attribute__((unused)) int eol, void *userdata) {
     if (i == NULL) {
         return;
     }
     int *volume = (int*)userdata;
-    pa_cvolume *cvolume = &i->volume;
+    pa_cvolume *cvolume = (pa_cvolume*)&i->volume;
     const pa_cvolume *new_cvolume = pa_cvolume_set(cvolume, i->volume.channels, denormalize(constrain_volume(*volume)));
-    pa_context_set_sink_volume_by_index(c, i->index, new_cvolume, NULL, NULL);
+    pa_operation *op = pa_context_set_sink_volume_by_index(c, i->index, new_cvolume, NULL, NULL);
+    if (op) pa_operation_unref(op);
     _syslog(LOG_DEBUG, "cb_set_volume(%d)=%d", *volume, denormalize(constrain_volume(*volume)));
 }
 
-void cb_get_volume(pa_context *c, const pa_sink_info *i, __attribute__((unused)) int eol, void *userdata) {
+static void cb_get_volume(pa_context *c, const pa_sink_info *i, __attribute__((unused)) int eol, void *userdata) {
     if (i == NULL) {
         return;
     }
     int *volume = (int*)userdata;
 
     *volume = normalize(pa_cvolume_avg((pa_cvolume*) &i->volume));
-    _syslog(LOG_DEBUG, "cb_get_volume(%d)=%d", *volume, pa_cvolume_avg((pa_cvolume*) &i->volume));
+    _syslog(LOG_DEBUG, "cb_get_volume()=%d", *volume);
 }
 
-void cb_get_server_info(__attribute__((unused)) pa_context *c, const pa_server_info *i, void *userdata) {
+static void cb_get_default_sink_volume(pa_context *c, const pa_server_info *i, void *userdata) {
+    if (i == NULL) {
+        return;
+    }
+    pa_operation *op = pa_context_get_sink_info_by_name(c, i->default_sink_name, cb_get_volume, userdata);
+    if (op) pa_operation_unref(op);
+}
+
+static void cb_get_server_info(__attribute__((unused)) pa_context *c, const pa_server_info *i, void *userdata) {
     if (i == NULL) {
         return;
     }
@@ -164,10 +175,9 @@ void set_audio_volume(volumed_struct_pa *pa, int volume) {
   wait_loop(pa, pa_context_get_sink_info_by_name(pa->context, (char *) default_sink_name, cb_set_volume, &volume));
 }
 
-uint32_t get_audio_volume(volumed_struct_pa * pa) {
-  uint32_t volume = 0;
-  char default_sink_name[256];
-  wait_loop(pa, pa_context_get_server_info(pa->context, cb_get_server_info, &default_sink_name));
-  wait_loop(pa, pa_context_get_sink_info_by_name(pa->context, (char *) default_sink_name, cb_get_volume, &volume));
+int get_audio_volume(volumed_struct_pa * pa) {
+  int volume = 0;
+  wait_loop(pa, pa_context_get_server_info(pa->context, cb_get_default_sink_volume, &volume));
   return volume;
 }
+
