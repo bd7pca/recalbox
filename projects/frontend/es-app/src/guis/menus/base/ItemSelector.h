@@ -76,6 +76,7 @@ template<typename T> class ItemSelectorBase : public ItemBase
       , mArrowHeight(0)
       , mItemMaxWidth(0)
       , mMargin(Renderer::Instance().DisplayWidthAsInt() / 160)
+      , mYMargin(Renderer::Instance().Is480pOrLower() ? 1 : 2)
       , mQuickSelectionTimer(0)
       , mTruncated(false)
     {
@@ -111,6 +112,7 @@ template<typename T> class ItemSelectorBase : public ItemBase
       , mArrowHeight(0)
       , mItemMaxWidth(0)
       , mMargin(Renderer::Instance().DisplayWidthAsInt() / 320)
+      , mYMargin(Renderer::Instance().Is480pOrLower() ? 1 : 2)
       , mQuickSelectionTimer(0)
       , mTruncated(false)
     {
@@ -144,6 +146,7 @@ template<typename T> class ItemSelectorBase : public ItemBase
       , mArrowHeight(0)
       , mItemMaxWidth(0)
       , mMargin(Renderer::Instance().DisplayWidthAsInt() / 320)
+      , mYMargin(Renderer::Instance().Is480pOrLower() ? 1 : 2)
       , mQuickSelectionTimer(0)
       , mTruncated(false)
     {
@@ -179,6 +182,7 @@ template<typename T> class ItemSelectorBase : public ItemBase
       , mArrowHeight(0)
       , mItemMaxWidth(0)
       , mMargin(Renderer::Instance().DisplayWidthAsInt() / 320)
+      , mYMargin(Renderer::Instance().Is480pOrLower() ? 1 : 2)
       , mQuickSelectionTimer(0)
       , mTruncated(false)
     {
@@ -385,14 +389,14 @@ template<typename T> class ItemSelectorBase : public ItemBase
       (void)selected;
       LoadArrow(labelWidth);
       int xRightArrow = area.Right() - mDataProvider.Margin() - mArrowWidth;
-      int xText = xRightArrow - mMargin - mItemMaxWidth;
-      int xLeftArrow = xText - mMargin - mArrowWidth;
+      int xText = xRightArrow - mMargin - mItemMaxWidth - 2;
+      int xLeftArrow = xText - mMargin - mArrowWidth - 2;
       int yArrows = area.YCenter() - mArrowHeight / 2;
       mArrow.Render(xRightArrow, yArrows, mArrowWidth, mArrowHeight, true, false, color);
       mArrow.Render(xLeftArrow, yArrows, mArrowWidth, mArrowHeight, true, false, true, false, color);
-      Rectangle subArea(xText - 2, 2, mItemMaxWidth + 4, (int)area.Height() - 4);
+      Rectangle subArea(xText - 2, mYMargin, mItemMaxWidth + 4, (int)area.Height() - mYMargin);
       mButton.Render(subArea, mDataProvider.Is240p() ? MenuColors::Alpha50Percent(color) : color);
-      subArea.Contract(0, -2);
+      subArea.Contract(2, -mYMargin);
       if (mMulti)
       {
         NewFont& font = *mTheme.Text().font;
@@ -424,7 +428,7 @@ template<typename T> class ItemSelectorBase : public ItemBase
     float OverlayRightOffset(int labelWidth) final
     {
       LoadArrow(labelWidth);
-      return (float)(mItemMaxWidth + mArrowWidth * 2 - mMargin * 2 + mDataProvider.Margin());
+      return (float)(mItemMaxWidth + mArrowWidth * 2 + mMargin * 3 + mDataProvider.Margin());
     }
 
     // Uppercase text once
@@ -729,6 +733,8 @@ template<typename T> class ItemSelectorBase : public ItemBase
     int mItemMaxWidth;
     //! Margin between text and arrows
     int mMargin;
+    //! Y margin
+    int mYMargin;
     //! Quick selection timer
     int mQuickSelectionTimer;
     //! Pössible truncated text
@@ -760,10 +766,11 @@ template<typename T> class ItemSelectorBase : public ItemBase
       }
 
       // Add spacers & arrows width
-      int decoWidth = mArrowWidth * 2 + mMargin * 3;
+      int decoWidth = mArrowWidth * 2 + mMargin * 3 + 4 /* for button drawing */;
 
       // Constraint ?
-      mTruncated = CalibrateLeftAndRightParts(labelWidth, mItemMaxWidth = width, decoWidth);
+      mItemMaxWidth = width;
+      mTruncated = CalibrateLeftAndRightParts(labelWidth, mItemMaxWidth, decoWidth);
     }
 
     /*!
