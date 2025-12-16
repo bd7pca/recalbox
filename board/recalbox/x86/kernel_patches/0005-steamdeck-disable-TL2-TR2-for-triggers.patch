@@ -1,7 +1,7 @@
-From 05fbe207fd2904cd66a48d10bd51807ec2883534 Mon Sep 17 00:00:00 2001
+From 3a4795157ca0c7c40ffce95ca32e6e6ebc4c9dee Mon Sep 17 00:00:00 2001
 From: David Barbion <davidb@230ruedubac.fr>
 Date: Thu, 11 Dec 2025 22:30:59 +0100
-Subject: [PATCH 5/5] steamdeck disable TL2/TR2 for triggers
+Subject: [PATCH 5/9] steamdeck disable TL2/TR2 for triggers
 
 ---
  drivers/hid/hid-steam.c | 12 ++++++------
