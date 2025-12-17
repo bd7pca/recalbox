@@ -17,7 +17,19 @@ class CardReader : public StaticLifeCycleControler<CardReader>, public Thread
 public:
 
   explicit CardReader(CardReaderListener * listener);
+  class Association
+  {
+  public:
+    Association(const String& game, const String& system_uuid) :
+      game(game),
+      systemUUID(system_uuid)
+    {
+    }
 
+    String game;
+    String systemUUID;
+    static const Association Empty;
+  };
   void Run() final;
   [[nodiscard]] bool IsAvailable() const;
   [[nodiscard]] bool IsCardPlugged() const;
@@ -30,7 +42,7 @@ public:
   [[nodiscard]] String CurrentCardSystemUUID();
 
   void DeleteGameForCard();
-  void SetGameForCard(String string, String guid);
+  void SetGameForCard(const String& string, const String& guid);
 
   void ReceiveSyncMessage() final;
 
@@ -41,6 +53,8 @@ private:
   SyncMessageSender<void> mSender;
   String systemUUID;
   String romPath;
+
+  Association CurrentAssociation();
 
 
 };
