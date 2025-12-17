@@ -296,6 +296,7 @@ void DetailedGameListView::SwitchToTheme(const ThemeData& theme, bool refreshOnl
   }
 
   sortChildren();
+  if (refreshOnly) mLastCursorItem = nullptr;
   DoUpdateGameInformation(false);
   if (mCurrentList->HasGame())
     ThemeManager::ChangeThemeContext(getName(), mThemeExtras.Extras(), &mSystem, mCurrentList->GetSelectedGame());
