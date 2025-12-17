@@ -879,7 +879,11 @@ void SystemView::Run()
       const SystemData* system = mSystemFromWitchToExtractData;
       mSystemFromWitchToExtractData = nullptr;
       mSystemLocker.UnLock();
-      if (system != nullptr) count = system->GameCount(favorites, hidden);
+      if (system != nullptr)
+      {
+        count = system->GameCount(favorites, hidden);
+        if (system->IsFavorite()) favorites = 0; // Favorite system display only favorites
+      }
       else working = false;
     }
     if (count != 0)
