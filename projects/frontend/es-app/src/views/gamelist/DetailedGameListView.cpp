@@ -296,6 +296,7 @@ void DetailedGameListView::SwitchToTheme(const ThemeData& theme, bool refreshOnl
   }
 
   sortChildren();
+  if (refreshOnly) mLastCursorItem = nullptr;
   DoUpdateGameInformation(false);
   (void)interface;
 }
