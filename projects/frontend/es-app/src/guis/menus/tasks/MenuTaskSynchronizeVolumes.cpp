@@ -12,12 +12,12 @@ void MenuTaskSynchronizeVolumes::TaskRun()
     // Check
     switch(mType)
     {
-      case VolumeType::System: { int realVolume = AudioController::Instance().GetVolume(); if (realVolume != mVolumeSlider.Value()) mSender.Send(realVolume); break; }
-      case VolumeType::Music: { int realVolume = AudioController::Instance().GetMusicVolume(); if (realVolume != mVolumeSlider.Value()) mSender.Send(realVolume); break; }
+      case VolumeType::System: { int realVolume = AudioController::Instance().GetVolume(); if (realVolume != Math::roundi(mVolumeSlider.Value())) mSender.Send(realVolume); break; }
+      case VolumeType::Music: { int realVolume = AudioController::Instance().GetMusicVolume(); if (realVolume != Math::roundi(mVolumeSlider.Value())) mSender.Send(realVolume); break; }
       default: { LOG(LogError) << "[MenuTaskSynchronizeVolumes] Unprocessed volume type"; }
     }
     // Sleep a bit
-    for(int i = 100 / 20; --i >= 0; ) if (Running()) Thread::Sleep(20);
+    for(int i = 1000 / 20; --i >= 0; ) if (Running()) Thread::Sleep(20);
   }
 }
 

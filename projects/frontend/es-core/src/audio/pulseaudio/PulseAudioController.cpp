@@ -75,6 +75,23 @@ void PulseAudioController::SetVolumeCallback(pa_context *context, int success, v
   This.mSignal.Fire();
 }
 
+void PulseAudioController::GetVolumeCallback(pa_context *context, const pa_sink_info* info, int eol, void *userdata)
+{
+  (void)context;
+
+  if (eol != 0) return; // end of list, info is nullptr
+
+  { LOG(LogDebug) << "[PulseAudio] Set Volume result: " << (info != nullptr ? "SUCCESS" : "FAIL"); }
+
+  // Get class
+  PulseAudioController& This = *(PulseAudioController*)userdata;
+  if (info != nullptr)
+    This.mLastVolume = (int)Math::round(((double)pa_cvolume_avg(&(info->volume)) / (double)PA_VOLUME_NORM) * 100.0);
+
+  // Result - don't care about the actual result
+  This.mSignal.Fire();
+}
+
 void PulseAudioController::SetMuteCallback(pa_context *context, int success, void *userdata)
 {
   (void)context;
@@ -826,6 +843,7 @@ String PulseAudioController::SetDefaultPlayback(const String& originalPlaybackNa
 
     // Set sink the default one
     pa_operation* op = pa_context_set_default_sink(mPulseAudioContext, sink->Name.data(), SetSinkCallback, this);
+    mActiveSinkIndex = sink->Index;
     // Wait for result
     mSignal.WaitSignal(sTimeOut);
     // Release
@@ -853,14 +871,31 @@ String PulseAudioController::SetDefaultPlayback(const String& originalPlaybackNa
 
 int PulseAudioController::GetVolume()
 {
+  //int v = Mix_MasterVolume(-1);
+  //return ((v * 100) / MIX_MAX_VOLUME);
+
   // API Sync'
   Mutex::AutoLock locker(mAPISyncer);
 
-  return Math::clampi(RecalboxConf::Instance().AsInt("audio.volume"),0, 100);
+  if (mPulseAudioContext == nullptr) return 50;
+
+  Mutex::AutoLock lock(mSyncer);
+
+  // Set volume
+  pa_operation* op = pa_context_get_sink_info_by_index(mPulseAudioContext, mActiveSinkIndex, GetVolumeCallback, this);
+  // Wait for result
+  mSignal.WaitSignal(sTimeOut);
+  // Release
+  pa_operation_unref(op);
+
+  return mLastVolume;
 }
 
 void PulseAudioController::SetVolume(int volume)
 {
+  //Mix_MasterVolume((volume * MIX_MAX_VOLUME) / 100);
+  //return;
+
   // API Sync'
   Mutex::AutoLock locker(mAPISyncer);
 
@@ -874,7 +909,7 @@ void PulseAudioController::SetVolume(int volume)
   {
     pa_cvolume volumeStructure;
     pa_cvolume_init(&volumeStructure);
-    pa_cvolume_set(&volumeStructure, sink.Channels, (PA_VOLUME_NORM * volume) / 100);
+    pa_cvolume_set(&volumeStructure, sink.Channels, (int)Math::round(((double)PA_VOLUME_NORM * (double)volume) / 100.0));
 
     // Set volume
     pa_operation* op = pa_context_set_sink_volume_by_index(mPulseAudioContext, sink.Index, &volumeStructure, SetVolumeCallback, this);

@@ -172,6 +172,10 @@ class PulseAudioController: public IAudioController
     //! Audio notification
     IAudioNotification* mNotificationInterface;
 
+    //! Last active sink index
+    int mActiveSinkIndex;
+    //! Last volume read
+    int mLastVolume;
     //! Enable/disable notifications
     bool mNotification;
 
@@ -300,6 +304,15 @@ class PulseAudioController: public IAudioController
      * @param userdata This
      */
     static void SetVolumeCallback(pa_context *context, int success, void *userdata);
+
+    /*!
+     * @brief Callback called when we get volume from pulseaudio
+     * @param context Pulseaudio context
+     * @param info Sink information structure
+     * @param eol End-of-list flag
+     * @param userdata This
+     */
+    static void GetVolumeCallback(pa_context *context, const pa_sink_info* info, int eol, void *userdata);
 
     /*!
      * @brief Callback called to get server information
