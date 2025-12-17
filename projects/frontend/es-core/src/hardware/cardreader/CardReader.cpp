@@ -15,6 +15,10 @@
 #define FILE_AVAILABLE FILE_DIR"available"
 #define FILE_PLUGGED FILE_DIR"plugged"
 #define FILE_ID FILE_DIR"uuid"
+#define ASSOCIATION FILE_DIR"association"
+#define RESET_CARD FILE_DIR"reset_card"
+
+const CardReader::Association CardReader::Association::Empty = Association("","");
 
 CardReader::CardReader(CardReaderListener* listener) :
     StaticLifeCycleControler<CardReader>("CardReader"),
@@ -105,42 +109,43 @@ String CardReader::GetCardUUIDString()
   return uuid;
 }
 
-String CardReader::CurrentCardRomPath()
+CardReader::Association CardReader::CurrentAssociation()
 {
   if (!IsCardPlugged() || GetCardUUIDString().empty())
-    return "";
-  String boot = RecalboxConf::Instance().GetCardBoot("card", GetCardUUIDString());
-  String::List pathAndSystemUUID = boot.Split("||");
-  if (pathAndSystemUUID.size() != 2)
-    return "";
-  return pathAndSystemUUID[1];
+    return Association::Empty;
+  String gameAndSystem = Files::LoadFile(Path(ASSOCIATION));
+  String::List pathAndSystemUUID = gameAndSystem.Split("||");
+  if (gameAndSystem.StartsWith("none") || pathAndSystemUUID.size() != 2)
+    return Association::Empty;
+  return Association(pathAndSystemUUID[1], pathAndSystemUUID[0]);
+}
+
+String CardReader::CurrentCardRomPath()
+{
+  return CurrentAssociation().game;
 }
 
 String CardReader::CurrentCardSystemUUID()
 {
-  if (!IsCardPlugged() || GetCardUUIDString().empty())
-    return "";
-  String boot = RecalboxConf::Instance().GetCardBoot("card", GetCardUUIDString());
-  String::List pathAndSystemUUID = boot.Split("||");
-  if (pathAndSystemUUID.size() != 2)
-    return "";
-  return pathAndSystemUUID[0];
+  return CurrentAssociation().systemUUID;
 }
 
 void CardReader::DeleteGameForCard()
 {
   if (!IsCardPlugged() || GetCardUUIDString().empty())
     return;
-  RecalboxConf::Instance().SetCardBoot("card", GetCardUUIDString(), "").Save();
+  Files::WriteToFile(Path(RESET_CARD), "", 0);
 }
 
-void CardReader::SetGameForCard(String gamePath, String systemUUID)
+void CardReader::SetGameForCard(const String& gamePath, const String& systemUUID)
 {
   if (!IsCardPlugged() || GetCardUUIDString().empty())
     return;
   String boot(systemUUID);
   boot.Append("||").Append(gamePath);
-  RecalboxConf::Instance().SetCardBoot("card", GetCardUUIDString(), boot).Save();
+  { LOG(LogDebug) << "[CardReader] Associate " << boot; }
+
+  Files::WriteToFile(Path(ASSOCIATION), boot, 0);
 }
 
 bool CardReader::ShouldBootOnGame()
