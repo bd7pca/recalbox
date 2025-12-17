@@ -7,12 +7,11 @@
 #include <linux/delay.h>
 #include "./firmware.h"
 #include "./firmware-proto.h"
+#include "./firmware1.1.h"
 
 static struct proc_dir_entry * proc_file;
 static struct i2c_client *card_client;
 static bool updating = false;
-
-
 
 enum DataType {
     Byte,
@@ -189,8 +188,8 @@ static int cardreader_update_firmware(void *idx) {
     dev_warn(&card_client->dev, "cardreader_update_firmware: Unable to get hardware version on card reader reader. Must be a proto.\n");
     return 0;
   }
-  unsigned int firmware_len = hw_version == 1 ? recalbox_card_reader_proto_bin_len : recalbox_card_reader_bin_len;
-  unsigned char * firmware_bin = hw_version == 1 ? recalbox_card_reader_proto_bin : recalbox_card_reader_bin;
+  unsigned int firmware_len = hw_version == 1 ? recalbox_card_reader_proto_bin_len : (hw_version == 0xf ? recalbox_card_reader_1_1_bin_len : recalbox_card_reader_bin_len);
+  unsigned char * firmware_bin = hw_version == 1 ? recalbox_card_reader_proto_bin : (hw_version == 0xf ? recalbox_card_reader_1_1_bin : recalbox_card_reader_bin);
 
   int chunks = firmware_len / CHUNK_SIZE + 1;
   dev_info(&card_client->dev, "cardreader_update_firmware: Will send new firmware of %d bytes over %d chunks.\n", firmware_len, chunks );
@@ -246,7 +245,7 @@ static int cardreader_probe(struct i2c_client *client) {
   }
   dev_info(&client->dev, "cardreader_probe: Card Reader hardware version: %d%s\n", hw_version, hw_version == 1 ? " - Proto" : "");
 
-  int firmware_to_check = hw_version == 1 ? recalbox_card_reader_proto_bin_version : recalbox_card_reader_bin_version;
+  int firmware_to_check = hw_version == 1 ? recalbox_card_reader_proto_bin_version : (hw_version == 0xf ? recalbox_card_reader_1_1_bin_version : recalbox_card_reader_bin_version);
 
   int firmare_version = i2c_smbus_read_byte_data(card_client, FIRMWARE_VERSION_COMMAND);
   if(firmare_version < 0) {
