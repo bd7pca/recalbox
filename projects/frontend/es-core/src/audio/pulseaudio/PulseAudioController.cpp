@@ -75,6 +75,22 @@ void PulseAudioController::SetVolumeCallback(pa_context *context, int success, v
   This.mSignal.Fire();
 }
 
+void PulseAudioController::GetVolumeCallback(pa_context *context, const pa_sink_info* info, int eol, void *userdata)
+{
+  (void)context;
+  (void)eol;
+
+  { LOG(LogDebug) << "[PulseAudio] Set Volume result: " << (info != nullptr ? "SUCCESS" : "FAIL"); }
+
+  // Get class
+  PulseAudioController& This = *(PulseAudioController*)userdata;
+  if (info != nullptr)
+    This.mLastVolume = (int)(((float)pa_cvolume_avg(&(info->volume)) / (float)PA_VOLUME_NORM) * 100.f);
+
+  // Result - don't care about the actual result
+  This.mSignal.Fire();
+}
+
 void PulseAudioController::SetMuteCallback(pa_context *context, int success, void *userdata)
 {
   (void)context;
@@ -826,6 +842,7 @@ String PulseAudioController::SetDefaultPlayback(const String& originalPlaybackNa
 
     // Set sink the default one
     pa_operation* op = pa_context_set_default_sink(mPulseAudioContext, sink->Name.data(), SetSinkCallback, this);
+    mActiveSinkIndex = sink->Index;
     // Wait for result
     mSignal.WaitSignal(sTimeOut);
     // Release
@@ -856,7 +873,18 @@ int PulseAudioController::GetVolume()
   // API Sync'
   Mutex::AutoLock locker(mAPISyncer);
 
-  return Math::clampi(RecalboxConf::Instance().AsInt("audio.volume"),0, 100);
+  if (mPulseAudioContext == nullptr) return 50;
+
+  Mutex::AutoLock lock(mSyncer);
+
+  // Set volume
+  pa_operation* op = pa_context_get_sink_info_by_index(mPulseAudioContext, mActiveSinkIndex, GetVolumeCallback, this);
+  // Wait for result
+  mSignal.WaitSignal(sTimeOut);
+  // Release
+  pa_operation_unref(op);
+
+  return mLastVolume;
 }
 
 void PulseAudioController::SetVolume(int volume)
