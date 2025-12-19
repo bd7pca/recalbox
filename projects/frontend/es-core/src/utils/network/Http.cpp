@@ -65,6 +65,7 @@ bool HttpClient::GetFileSize(const String& url, int& size)
     else size = -1;
   }
   return false;
+
 }
 
 bool HttpClient::Execute(const String& url, String& output, bool autoResume, int tries)
@@ -73,6 +74,7 @@ bool HttpClient::Execute(const String& url, String& output, bool autoResume, int
   {
     DateTime start;
     mContentSize = 0;
+    mContentLength = 0;
     mLastReturnCode = 0;
     mResultHolder.clear();
     mResultFile = Path::Empty;
@@ -115,6 +117,7 @@ bool HttpClient::Execute(const String& url, const Path& output, bool autoResume,
       (void)output.Directory().CreatePath();
     DateTime start;
     mContentSize = 0;
+    mContentLength = 0;
     mContentFlushed = 0;
     mLastReturnCode = 0;
     mResultHolder.clear();
@@ -138,6 +141,7 @@ bool HttpClient::Execute(const String& url, const Path& output, bool autoResume,
       curl_easy_getinfo(mHandle, CURLINFO_RESPONSE_CODE, &mLastReturnCode);
       StoreDownloadInfo(start, DateTime(), mContentSize);
       ok = (res == CURLcode::CURLE_OK);
+      if (ok) break;
     }
     if (!ok)
     {
@@ -189,7 +193,7 @@ size_t HttpClient::DoDataReceived(const char* data, int length)
     if (mResultHolder.length() > sMaxDataKeptInRam || length == 0)
     {
       // Try flushing to disk
-      if (!Files::WriteToFile(mResultFile, mResultHolder.c_str(), (int)mResultHolder.length(), (int)mContentLength))
+      if (!Files::WriteToFile(mResultFile, mResultHolder.c_str(), (int)mResultHolder.length(), (int)mContentFlushed))
         return 0; // Error flushing to disk
       mContentFlushed += (int)mResultHolder.length();
       // Clear the string
