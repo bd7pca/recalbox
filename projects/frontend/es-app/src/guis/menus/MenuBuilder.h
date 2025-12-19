@@ -7,6 +7,7 @@
 #include "guis/menus/base/Menu.h"
 #include "utils/eval/SimpleExpressionEvaluator.h"
 #include "guis/menus/tasks/IMenuBackgroundTask.h"
+#include "utils/locale/LocaleHelper.h"
 #include "CrtConf.h"
 
 // Forward declaration
@@ -27,7 +28,7 @@ class MenuBuilder : public Menu
     MenuBuilder(WindowManager& window, const InheritableContext& context,
                 MenuProvider& provider, MenuDataProvider& dataProvider, MenuEventProcessor& eventProcessor,
                 const MenuDefinition& definition, IGlobalVariableResolver& resolver, const ItemBase* parentItem)
-      : Menu(window, context, Extend(context, parentItem != nullptr ? parentItem->Label() : definition.mCaption),
+      : Menu(window, context, Extend(context, parentItem != nullptr ? parentItem->Label() : _S(definition.mCaption)),
              context.HasGame() ? context.Game()->Metadata().RomFileOnly().ToString() : String::Empty, definition.mAnimated)
       , mCrtConf(CrtConf::Instance())
       , mProvider(provider)
