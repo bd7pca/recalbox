@@ -7,6 +7,7 @@
 #include <utils/Log.h>
 #include <utils/Files.h>
 #include <cstring>
+#include <algorithm>
 
 // Instances
 String Internationalizer::sMoFlatFile;
@@ -175,6 +176,14 @@ bool Internationalizer::BuildFastLookupIndexes()
   int count = (int)sStrings.size();
   if (count == 0) return false;
 
+  // Sort strings by their first character to enable fast lookup
+  // The .mo file is not guaranteed to be sorted, so we sort it ourselves
+  std::sort(sStrings.begin(), sStrings.end(), [](const StringPairLinks& a, const StringPairLinks& b) {
+    unsigned char charA = (unsigned char)a.KeyString[0];
+    unsigned char charB = (unsigned char)b.KeyString[0];
+    return charA < charB;
+  });
+
   for(int i = sIndexCount; --i >= 0; )
     sIndexes[i] = { -1, 0 };
   unsigned int previousChar = (unsigned char)sStrings[count - 1].KeyString[0];
@@ -270,8 +279,8 @@ String Internationalizer::GetText(const char* key, int keyLength)
 
 /*
  * This is NOT a non-reversible and secure hash algorithm.
- * However this a simple, fast and efficient string hash algorithm.
- * To prevent collisons, a double hash is performed so that there is no
+ * However, this is a simple, fast and efficient string hash algorithm.
+ * To prevent collisions, a double hash is performed so that there is no
  * need to compare strings.
  */
 void Internationalizer::Hash(const char* string, int length, int& hash1, int& hash2)
