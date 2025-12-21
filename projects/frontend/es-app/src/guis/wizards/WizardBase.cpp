@@ -5,6 +5,7 @@
 #include "WizardBase.h"
 #include "utils/locale/LocaleHelper.h"
 #include "themes/MenuThemeData.h"
+#include "guis/GuiDetectDevice.h"
 #include <help/Help.h>
 #include <components/MenuComponent.h> // for makeButtonGrid
 
@@ -82,6 +83,12 @@ WizardBase::WizardBase(WindowManager& window, const String& title, int pageCount
 
 bool WizardBase::ProcessInput(const InputCompactEvent& event)
 {
+  if (event.AskForConfiguration())
+  {
+    mWindow.CloseAll();
+    mWindow.pushGui(new GuiDetectDevice(mWindow, false, nullptr));
+    return true;
+  }
   switch(OnKeyReceived(mCurrentPage, event))
   {
     case Move::Backward: { SetPage(mCurrentPage - 1); return true; }

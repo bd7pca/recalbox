@@ -228,9 +228,6 @@ WizardBase::Move WizardWelcome::OnButtonClick(int page, int buttonIndex)
   if ((Pages)page == Pages::Update && buttonIndex == 0)
     MenuProvider::ShowMenu(MenuContainerType::Network, InheritableContext());
     //mWindow.pushGui(new MenuNetwork(mWindow));
-
-  if ((Pages)page == Pages::CardReader && true)
-    return Move::Forward;
   return Move::None;
 }
 
