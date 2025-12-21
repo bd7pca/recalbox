@@ -347,3 +347,14 @@ displayImage() {
 	mpv $(getCrtMpvOptions) --image-display-duration="${2}" --video-rotate="${rotate_option}" "${1}" &
   done
 }
+
+autoRunEnabled() {
+  local systemsetting="recalbox_settings"
+  autorun="$($systemsetting -command load -key autorun.enabled -source /boot/recalbox-backup.conf -default 1)"
+  uuid="$($systemsetting -command load -key autorun.uuid -source /boot/recalbox-backup.conf)"
+  path="$($systemsetting -command load -key autorun.path -source /boot/recalbox-backup.conf)"
+  if [[ "$autorun" == "1" && ! -z "$uuid" && ! -z "$path" ]]; then
+    return 0
+  fi
+  return 1
+}
