@@ -429,7 +429,7 @@ void GameClipContainer::setGameInfo(FileData* game)
   mSystemName.setValue(mGame->System().FullName());
   mGameName.setValue(mGame->Metadata().Name());
   mRating.setValue(mGame->Metadata().RatingAsString());
-  mReleaseDate.setValue(mGame->Metadata().ReleaseDate().ToStringFormat("%YYYY"));
+  mReleaseDate.setValue(mGame->Metadata().ReleaseDateEpoc() != 0 ? mGame->Metadata().ReleaseDate().ToStringFormat("%YYYY") : _("UNKNOWN"));
   mDeveloper.setValue(mGame->Metadata().Developer());
   mPublisher.setValue(mGame->Metadata().Publisher());
   mGenre.setValue(mGame->Metadata().Genre());
