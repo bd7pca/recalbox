@@ -21,7 +21,7 @@ do_update() {
 
   # Mount
   echo "mount image"
-  fbv2 -k -i "$IMAGE_PATH/offline-install-2.jpg"
+  displayImage "$IMAGE_PATH/offline-install-2.jpg" "inf"
   sleep 1
   if [ "$(getArchName)" = "rg353x" ]; then
     # rg353x uses GPT a partition format
@@ -39,13 +39,13 @@ do_update() {
   mount "$LOOPFILE" /mnt || return 3
 
   echo "remounting /boot R/W"
-  fbv2 -k -i "$IMAGE_PATH/offline-install-3.jpg"
+  displayImage "$IMAGE_PATH/offline-install-3.jpg" "inf"
   sleep 1
   mount -o remount,rw /boot/ || return 4
 
   # Files copy
   echo "copying update boot files"
-  fbv2 -k -i "$IMAGE_PATH/offline-install-4.jpg"
+  displayImage "$IMAGE_PATH/offline-install-4.jpg" "inf"
   if [ -f /mnt/boot.lst ]; then
     while read -r file; do
       echo "  processing $file"
@@ -56,13 +56,13 @@ do_update() {
   else
     return 7
   fi
-  fbv2 -k -i "$IMAGE_PATH/offline-install-5.jpg"
+  displayImage "$IMAGE_PATH/offline-install-5.jpg" "inf"
   sleep 1
 
   # Umount
   echo "unmount image"
   umount /mnt/ || return 8
-  fbv2 -k -i "$IMAGE_PATH/offline-install-6.jpg"
+  displayImage "$IMAGE_PATH/offline-install-6.jpg" "inf"
   sleep 1
 
   return 0
@@ -88,11 +88,11 @@ if [ $RC -eq 0 ]; then
   fi
   # Reboot
   echo "upgrade successfull, rebooting"
-  fbv2 -k -i "$IMAGE_PATH/offline-install-7.jpg"
+  displayImage "$IMAGE_PATH/offline-install-7.jpg" "inf"
   sleep 1
 else
   echo "upgrade failed return code $RC" >&2
-  fbv2 -k -i "$IMAGE_PATH/offline-install-error.jpg"
+  displayImage "$IMAGE_PATH/offline-install-error.jpg" "inf"
   sleep 10
 fi
 sync
