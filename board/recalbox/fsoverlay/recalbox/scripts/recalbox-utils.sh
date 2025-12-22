@@ -339,3 +339,11 @@ function getCurrentCrtDriDevice() {
   done
   return 1
 }
+
+displayImage() {
+  killall mpv
+  findConnectedConnectors |while read -r conn; do
+	rotate_option=$(getRotation "$conn")
+	mpv $(getCrtMpvOptions) --image-display-duration="${2}" --video-rotate="${rotate_option}" "${1}" &
+  done
+}
