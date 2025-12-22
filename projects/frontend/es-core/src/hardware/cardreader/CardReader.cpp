@@ -17,17 +17,15 @@
 #define FILE_ID FILE_DIR"uuid"
 #define ASSOCIATION FILE_DIR"association"
 #define RESET_CARD FILE_DIR"reset_card"
+#define FILE_CRVERSION FILE_DIR"firmware_version"
+#define FILE_MODVERSION FILE_DIR"module_version"
 
 const CardReader::Association CardReader::Association::Empty = Association("","");
 
 CardReader::CardReader(CardReaderListener* listener) :
     StaticLifeCycleControler<CardReader>("CardReader"),
-    mSender(*this)
-
+    mListener(listener), mLastAvailable(IsAvailable()), mLastCardPlugged(IsCardPlugged()), mSender(*this)
 {
-  mListener = listener;
-  mLastAvailable = IsAvailable();
-  mLastCardPlugged = IsCardPlugged();
   systemUUID = CurrentCardSystemUUID();
   romPath = CurrentCardRomPath();
   if (mLastAvailable)
@@ -134,7 +132,7 @@ void CardReader::DeleteGameForCard()
 {
   if (!IsCardPlugged() || GetCardUUIDString().empty())
     return;
-  Files::WriteToFile(Path(RESET_CARD), "", 0);
+  Files::WriteToFile(Path(RESET_CARD), "reset", 0);
 }
 
 void CardReader::SetGameForCard(const String& gamePath, const String& systemUUID)
@@ -151,4 +149,16 @@ void CardReader::SetGameForCard(const String& gamePath, const String& systemUUID
 bool CardReader::ShouldBootOnGame()
 {
   return !CurrentCardSystemUUID().empty() && !CurrentCardRomPath().empty();
+}
+
+String CardReader::GetCardReaderVersion()
+{
+  String version = Files::LoadFile(Path(FILE_CRVERSION));
+  return version;
+}
+
+String CardReader::GetModuleVersion()
+{
+  String version = Files::LoadFile(Path(FILE_MODVERSION));
+  return version;
 }
