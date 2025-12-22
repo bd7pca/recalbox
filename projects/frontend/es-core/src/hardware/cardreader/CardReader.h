@@ -43,9 +43,10 @@ public:
 
   void DeleteGameForCard();
   void SetGameForCard(const String& string, const String& guid);
+  String GetCardReaderVersion();
+  String GetModuleVersion();
 
   void ReceiveSyncMessage() final;
-
 private:
   CardReaderListener * mListener;
   bool mLastAvailable;
@@ -55,6 +56,4 @@ private:
   String romPath;
 
   Association CurrentAssociation();
-
-
 };
