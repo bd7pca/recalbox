@@ -96,6 +96,27 @@ static ssize_t cardreader_specific_show(struct kobject *kobj, struct kobj_attrib
   return cardreader_read_and_show(buf, "cardreader_specific_show", SPECIFIC_COMMAND, Byte, false);
 }
 
+static ssize_t cardreader_version_show(struct kobject *kobj, struct kobj_attribute *attr, char *buf)
+{
+  return cardreader_read_and_show(buf, "cardreader_version_show", FIRMWARE_VERSION_COMMAND, Byte, false);
+}
+
+static ssize_t cardreader_module_version_show(struct kobject *kobj, struct kobj_attribute *attr, char *buf)
+{
+  return sysfs_emit(buf, "%d", recalbox_card_reader_bin_version);
+}
+
+static ssize_t cardreader_reset_store(struct  kobject *kobj, struct kobj_attribute *attr, const char *buf, size_t count)
+{
+  unsigned char cmd = RESET_ASSOCIATION;
+  int err = i2c_master_send(card_client, &cmd, 1);
+  if(err < 0) {
+    dev_err(&card_client->dev, "cardreader_reset_store: Unable to reset association on card reader.\n");
+  }
+  return count;
+}
+
+
 static ssize_t cardreader_uuid_show(struct kobject *kobj, struct kobj_attribute *attr, char *buf)
 {
   int seazon = cardreader_read(SEAZON_COMMAND, Byte);
@@ -164,7 +185,7 @@ static ssize_t cardreader_association_show(struct kobject *kobj, struct kobj_att
   return sysfs_emit(buf, "%s", received);
 }
 
-#define CR_FILE_COUNT 8
+#define CR_FILE_COUNT 11
 static const struct kobj_attribute sysfs_files[CR_FILE_COUNT] = {
   __ATTR(available, 0444, cardreader_available_show, NULL),
   __ATTR(plugged, 0444, cardreader_plugged_show, NULL),
@@ -173,7 +194,10 @@ static const struct kobj_attribute sysfs_files[CR_FILE_COUNT] = {
   __ATTR(reversed, 0444, cardreader_reversed_show, NULL),
   __ATTR(specific, 0444, cardreader_specific_show, NULL),
   __ATTR(uuid, 0444, cardreader_uuid_show, NULL),
-  __ATTR(association, 0644, cardreader_association_show, cardreader_association_store)
+  __ATTR(association, 0644, cardreader_association_show, cardreader_association_store),
+  __ATTR(reset_card, 0644, NULL, cardreader_reset_store),
+  __ATTR(firmware_version, 0444, cardreader_version_show, NULL),
+  __ATTR(module_version, 0444, cardreader_module_version_show, NULL),
 };
 
 static struct kobject *cardreader_kobj;
