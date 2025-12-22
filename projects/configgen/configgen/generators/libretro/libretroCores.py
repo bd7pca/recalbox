@@ -396,6 +396,9 @@ class LibretroCores:
         else:
             coreSetting.setString("dolphin_skip_ipl", '"enabled"')
 
+        if Architecture().isX64:
+            coreSetting.setString("dolphin_shader_compilation_mode", '"sync UberShaders"')
+
     @staticmethod
     def configureMelonDS(coreSettings: keyValueSettings):
         if LibretroCores.touchscreen():
