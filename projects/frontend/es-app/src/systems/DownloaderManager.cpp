@@ -4,7 +4,9 @@
 
 #include "DownloaderManager.h"
 #include "systems/Downloaders/Wasm4Downloader.h"
+#include "systems/Downloaders/TombRaiderDownloader.h"
 #include "systems/Downloaders/ThemeHospitalDownloader.h"
+#include "systems/Downloaders/Quake3Downloader.h"
 #include "systems/Downloaders/GenericDownloader.h"
 
 DownloaderManager::DownloaderManager()
@@ -32,7 +34,9 @@ BaseSystemDownloader* DownloaderManager::CreateOrGetDownloader(SystemData& syste
     if (downloader != nullptr) return *downloader;
 
     if (system.Name() == "wasm4") newDownloader = new Wasm4Downloader(system, updater);
+    else if (system.Name() == "tombraider") newDownloader = new TombRaiderDownloader(system, updater);
     else if (system.Name() == "themehospital") newDownloader = new ThemeHospitalDownloader(system, updater);
+    else if (system.Name() == "quake3") newDownloader = new Quake3Downloader(system, updater);
     else newDownloader = new GenericDownloader(system, updater);
     mDownloaders[&system] = newDownloader;
   }

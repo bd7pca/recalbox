@@ -1,14 +1,6 @@
 <?xml version="1.0"?>
 <gameList>
-	<folder>
-		<path>baseq2</path>
-		<name>baseq2</name>
-	</folder>
-	<game>
-		<path>baseq2/pak0.pak</path>
-		<hash>E259EFA1</hash>
-		<playcount>8</playcount>
-		<genreid>138</genreid>
+		<genreid>259</genreid>
 		<genre>Shooter / 1st person-Shooter</genre>
 		<publisher>Activision</publisher>
 		<developer>id Software</developer>

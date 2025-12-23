@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-# Release version 2.10.0 - Commit version of 05/04/2025
+# Release version 2.10.0 - Commit of 2025/04/05
 LIBRETRO_SCUMMVM_VERSION = 9d31b31c179fd4a43f7cfc383a3435a9070c6aa8
 LIBRETRO_SCUMMVM_SITE = $(call github,libretro,scummvm,$(LIBRETRO_SCUMMVM_VERSION))
 LIBRETRO_SCUMMVM_LICENSE = GPL2
