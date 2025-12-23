@@ -4,6 +4,7 @@
 #
 ################################################################################
 
+# Commit of 2024/12/31
 LIBRETRO_HOLANI_VERSION = 61114880081cc518b54c898708ad1d162d9077ec
 LIBRETRO_HOLANI_SITE = $(call github,lleny,holani-retro,$(LIBRETRO_HOLANI_VERSION))
 LIBRETRO_HOLANI_LICENSE = GPL-3

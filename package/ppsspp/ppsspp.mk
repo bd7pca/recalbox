@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-# Commit of 2025/24/09
+# Commit of 2025/09/24
 PPSSPP_VERSION = d43f24dab3b440d82b1ec7ee1c5cc25e0f24510e
 PPSSPP_SITE = https://github.com/hrydgard/ppsspp.git
 PPSSPP_LICENSE = GPL-2.0
