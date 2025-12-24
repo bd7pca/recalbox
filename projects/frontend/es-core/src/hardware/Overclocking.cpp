@@ -40,7 +40,10 @@ void Overclocking::Load()
     case BoardType::RG351V:
     case BoardType::AnbernicUnknown:
     case BoardType::PCx86:
-    case BoardType::PCx64: break;
+    case BoardType::PCx64:
+    case BoardType::SteamDeckOLED:
+    case BoardType::SteamDeckLCD:
+      break;
   }
   { LOG(LogDebug) << "[Overclock] Board: " << (int)Board::Instance().GetBoardType(); }
   if (boardFolder.empty()) return;

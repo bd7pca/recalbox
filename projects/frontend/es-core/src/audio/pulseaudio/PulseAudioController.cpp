@@ -671,6 +671,8 @@ String PulseAudioController::GetActivePlaybackName()
     case BoardType::PiUnknown:
     case BoardType::PCx86:
     case BoardType::PCx64:
+    case BoardType::SteamDeckOLED:
+    case BoardType::SteamDeckLCD:
     default: break;
   }
 
@@ -744,6 +746,8 @@ String PulseAudioController::AdjustSpecialPlayback(const String& originalPlaybac
     case BoardType::PiUnknown:
     case BoardType::PCx86:
     case BoardType::PCx64:
+    case BoardType::SteamDeckOLED:
+    case BoardType::SteamDeckLCD:
     case BoardType::OdroidUnknown:
     case BoardType::AnbernicUnknown:
     default: break;
@@ -1179,6 +1183,8 @@ String PulseAudioController::GetCardDescription(const pa_card_info& info)
     case BoardType::AnbernicUnknown:
     case BoardType::PCx86:
     case BoardType::PCx64:
+    case BoardType::SteamDeckOLED:
+    case BoardType::SteamDeckLCD:
     case BoardType::UndetectedYet:
     case BoardType::Unknown:
     default:
@@ -1232,6 +1238,8 @@ String PulseAudioController::GetPortDescription(const pa_sink_port_info& info, A
     case BoardType::AnbernicUnknown:
     case BoardType::PCx86:
     case BoardType::PCx64:
+    case BoardType::SteamDeckOLED:
+    case BoardType::SteamDeckLCD:
     case BoardType::UndetectedYet:
     case BoardType::Unknown:
     default: break;
@@ -1272,6 +1280,8 @@ String PulseAudioController::GetPortDescription(const pa_card_port_info& info, A
     case BoardType::AnbernicUnknown:
     case BoardType::PCx86:
     case BoardType::PCx64:
+    case BoardType::SteamDeckOLED:
+    case BoardType::SteamDeckLCD:
     case BoardType::UndetectedYet:
     case BoardType::Unknown:
     default: break;

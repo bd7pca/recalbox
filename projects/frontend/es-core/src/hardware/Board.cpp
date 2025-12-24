@@ -288,6 +288,8 @@ bool Board::CanHaveCRTBoard()
     case BoardType::OdroidUnknown:
     case BoardType::PCx86:
     case BoardType::PCx64:
+    case BoardType::SteamDeckLCD:
+    case BoardType::SteamDeckOLED:
     default: break;
   }
 
@@ -377,6 +379,8 @@ bool Board::IsHandheldSystem()
   }
   switch(Case::CurrentCase().Model())
   {
+    case Case::CaseModel::SteamDeckLCD:
+    case Case::CaseModel::SteamDeckOLED:
     case Case::CaseModel::PiBoyDMG:
     case Case::CaseModel::PiBoyXRS:
     case Case::CaseModel::GPiV1:

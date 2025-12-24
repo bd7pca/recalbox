@@ -52,11 +52,11 @@ MainRunner::MainRunner(const String& executablePath, int runCount, char** enviro
   : mOptions(options)
   , mPendingExit(PendingExit::None)
   , mRunCount(runCount)
+  , mGameToRun("")
   , mNotificationManager(environment)
   , mApplicationWindow(nullptr)
   , mExecutableFolder(Path(executablePath).Directory())
   , mShouldSwitchToPatronMusics(true)
-  , mGameToRun("")
 {
   Intro();
   SetLocale(executablePath);

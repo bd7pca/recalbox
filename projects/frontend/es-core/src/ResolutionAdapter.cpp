@@ -372,6 +372,8 @@ void ResolutionAdapter::GetMaximumResolution(int& w, int& h, bool& strict)
     case BoardType::PiUnknown:
     case BoardType::PCx86:
     case BoardType::PCx64:
+    case BoardType::SteamDeckOLED:
+    case BoardType::SteamDeckLCD:
     case BoardType::RG353P:
     case BoardType::RG353V:
     case BoardType::RG353M:

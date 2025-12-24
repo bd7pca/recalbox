@@ -59,7 +59,7 @@ void SteamDeckPowerEventReader::Run()
       continue;
     }
 
-    input_event pressEvent {};
+    //input_event pressEvent {};
     while(IsRunning())
     {
       // Poll

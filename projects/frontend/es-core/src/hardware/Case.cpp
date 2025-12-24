@@ -82,6 +82,8 @@ bool Case::HasShutdownOnOffButton()
     case CaseModel::RaspberryPiTouchDisplay:
     case CaseModel::Nuxii:
     case CaseModel::RecalboxRGBDualOrRGBHat:
+    case CaseModel::SteamDeckLCD:
+    case CaseModel::SteamDeckOLED:
     case CaseModel::None:
     default:
       return false;
