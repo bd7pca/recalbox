@@ -623,14 +623,13 @@ bool PulseAudioController::IsPortAvailable(const String& portName)
 
 void PulseAudioController::UpdateDefaultSink()
 {
-
   { LOG(LogInfo) << "[PulseAudio] Get server info"; }
 
   pa_operation* serverInfoOp = pa_context_get_server_info(mPulseAudioContext, GetServerInfoCallback, this);
   // Wait for response
   mSignal.WaitSignal(sTimeOut);
   // Release
-  pa_operation_unref(serverInfoOp);
+  if (serverInfoOp != nullptr) pa_operation_unref(serverInfoOp);
 }
 
 String PulseAudioController::GetActivePlaybackName()
@@ -815,7 +814,7 @@ String PulseAudioController::SetDefaultPlayback(const String& originalPlaybackNa
       // Wait for response
       mSignal.WaitSignal(sTimeOut);
       // Release
-      pa_operation_unref(profileOp);
+      if (profileOp != nullptr) pa_operation_unref(profileOp);
 
       // need to reload sinks after changing card profile
       isAudioDeviceSink = false;
@@ -841,7 +840,7 @@ String PulseAudioController::SetDefaultPlayback(const String& originalPlaybackNa
       // Wait for result
       mSignal.WaitSignal(sTimeOut);
       // Release
-      pa_operation_unref(op);
+      if (op != nullptr) pa_operation_unref(op);
       { LOG(LogInfo) << "[PulseAudio] Sink '" << sink->Name << "' has been switched to port " << port->Name; }
     }
 
@@ -851,7 +850,7 @@ String PulseAudioController::SetDefaultPlayback(const String& originalPlaybackNa
     // Wait for result
     mSignal.WaitSignal(sTimeOut);
     // Release
-    pa_operation_unref(op);
+    if (op != nullptr) pa_operation_unref(op);
      { LOG(LogDebug) << "[PulseAudio] Sink '" << sink->Name << "' has been set as default sink."; }
 
     // Unmute sink
@@ -859,7 +858,7 @@ String PulseAudioController::SetDefaultPlayback(const String& originalPlaybackNa
     // Wait for result
     mSignal.WaitSignal(sTimeOut);
     // Release
-    pa_operation_unref(op);
+    if (op != nullptr) pa_operation_unref(op);
      { LOG(LogDebug) << "[PulseAudio] Sink '" << sink->Name << "' has been unmuted."; }
   }
 
@@ -890,7 +889,7 @@ int PulseAudioController::GetVolume()
   // Wait for result
   mSignal.WaitSignal(sTimeOut);
   // Release
-  pa_operation_unref(op);
+  if (op != nullptr) pa_operation_unref(op);
 
   return mLastVolume;
 }
@@ -920,7 +919,7 @@ void PulseAudioController::SetVolume(int volume)
     // Wait for result
     mSignal.WaitSignal(sTimeOut);
     // Release
-    pa_operation_unref(op);
+    if (op != nullptr) pa_operation_unref(op);
   }
 }
 
@@ -1096,7 +1095,7 @@ void PulseAudioController::SetDefaultProfiles()
     // Wait for response
     mSignal.WaitSignal(sTimeOut);
     // Release
-    pa_operation_unref(profileOp);
+    if (profileOp != nullptr) pa_operation_unref(profileOp);
   }
 }
 
@@ -1112,7 +1111,7 @@ void PulseAudioController::PulseEnumerateSinks()
   // Wait for response
   mSignal.WaitSignal(sTimeOut);
   // Release
-  pa_operation_unref(sinkOp);
+  if (sinkOp != nullptr) pa_operation_unref(sinkOp);
 }
 
 void PulseAudioController::PulseEnumerateCards()
@@ -1127,7 +1126,7 @@ void PulseAudioController::PulseEnumerateCards()
   // Wait for response
   mSignal.WaitSignal(sTimeOut);
   // Release
-  pa_operation_unref(cardOp);
+  if (cardOp != nullptr) pa_operation_unref(cardOp);
 
   // Activate the best profile on every card if they do not have default profile
   SetDefaultProfiles();
@@ -1336,6 +1335,6 @@ void PulseAudioController::SetOutputPort(String portName)
   // Wait for result
   mSignal.WaitSignal(sTimeOut);
   // Release
-  pa_operation_unref(op);
+  if (op != nullptr) pa_operation_unref(op);
 }
 #pragma clang diagnostic pop
