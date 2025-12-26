@@ -70,8 +70,8 @@ ScreenScraperApis::GetGameInformation(const FileData& file, const String& crc32,
         case 426:
         case 423:
         case 403:
-        case 401:
-        case 400: game.mResult = ScrapeResult::FatalError; break;
+        case 401: game.mResult = ScrapeResult::FatalError; break;
+        case 400:
         case 404: game.mResult = ScrapeResult::NotFound; break;
         case 431:
         case 430: game.mResult = ScrapeResult::QuotaReached; break;
@@ -758,8 +758,8 @@ ScrapeResult ScreenScraperApis::GetMedia(const FileData& game, const String& med
         case 426:
         case 423:
         case 403:
-        case 401:
-        case 400: result = ScrapeResult::FatalError; break;
+        case 401: result = ScrapeResult::FatalError; break;
+        case 400:
         case 404: result = ScrapeResult::NotFound; break;
         case 431:
         case 430: result = ScrapeResult::QuotaReached; break;
