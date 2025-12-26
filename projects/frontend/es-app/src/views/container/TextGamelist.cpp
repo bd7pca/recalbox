@@ -118,7 +118,7 @@ FileData::List TextGamelist::GetHeaderGames(HeaderData* header)
       if (entry.object.mData == header) found = true; // found the requested header
     }
   }
-  return FileData::List();
+  return result;
 }
 
 bool TextGamelist::MoveToNextHeader()
