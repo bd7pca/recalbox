@@ -267,6 +267,7 @@ void GuiScraperRun::ScrapingComplete(ScrapeResult reason, MetadataType changedMe
 {
   mGrid.removeEntry(mSearchComp);
   String finalReport;
+  bool fatalError = false;
   switch(mResult = reason)
   {
     case ScrapeResult::Ok:
@@ -288,16 +289,19 @@ void GuiScraperRun::ScrapingComplete(ScrapeResult reason, MetadataType changedMe
     case ScrapeResult::FatalError:
     {
       finalReport = _(MENUMESSAGE_SCRAPER_FINAL_FATAL);
+      fatalError = true;
       break;
     }
     case ScrapeResult::QuotaReached:
     {
       finalReport = _(MENUMESSAGE_SCRAPER_FINAL_QUOTA);
+      fatalError = true;
       break;
     }
     case ScrapeResult::DiskFull:
     {
       finalReport = _(MENUMESSAGE_SCRAPER_FINAL_DISKFULL);
+      fatalError = true;
       break;
     }
   }
@@ -350,7 +354,7 @@ void GuiScraperRun::ScrapingComplete(ScrapeResult reason, MetadataType changedMe
   NotificationManager::Instance().Notify(Notification::ScrapStop, String(mScraper->ScrapesSuccessful()));
 
   // Hiden?
-  if (mWindow.InfoPopupIsShown(&mPopup) || mLowResolution)
+  if ((mWindow.InfoPopupIsShown(&mPopup) || mLowResolution) && !fatalError)
   {
     String text = mLowResolution ? _("Your scraping session completed!") : _("Your scraping session completed. Press OK to show the results.");
     GuiMsgBox* msgBox = new GuiMsgBox(mWindow, text, _("OK"), [this] { if (mLowResolution) TerminateGui(); else Show(mWindow); mButtonGrid->resetCursor(); });
