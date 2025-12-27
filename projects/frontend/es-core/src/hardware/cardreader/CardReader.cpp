@@ -34,6 +34,8 @@ CardReader::CardReader(CardReaderListener* listener) :
 
 void CardReader::Run()
 {
+  { LOG(LogInfo) << "[CardReader] CardReader available, firmware version: " << GetCardReaderVersion(); }
+
   while (IsRunning())
   {
     Sleep(1000);
@@ -43,7 +45,7 @@ void CardReader::Run()
       mLastAvailable = false;
       mLastCardPlugged = false;
       if (GameRunner::IsGameRunning())
-        mListener->CardPlugged();
+        mListener->CardUnplugged();
       else
         mSender.Send();
       continue;
@@ -54,7 +56,7 @@ void CardReader::Run()
     {
       mLastCardPlugged = false;
       if (GameRunner::IsGameRunning())
-        mListener->CardPlugged();
+        mListener->CardUnplugged();
       else
         mSender.Send();
       continue;
@@ -76,17 +78,14 @@ void CardReader::Run()
 void CardReader::ReceiveSyncMessage()
 {
   if (!mLastAvailable || !mLastCardPlugged)
-    mListener->CardPlugged();
+    mListener->CardUnplugged();
   else if (mLastCardPlugged)
     mListener->CardPlugged(romPath, systemUUID);
 }
 
 bool CardReader::IsAvailable() const
 {
-  bool exists = Path(FILE_AVAILABLE).Exists();
-  String content = Files::LoadFile(Path(FILE_AVAILABLE));
-
-  return exists && content == "true";
+  return Path(FILE_AVAILABLE).Exists() && Files::LoadFile(Path(FILE_AVAILABLE)) == "true";
 }
 
 bool CardReader::IsCardPlugged() const
@@ -161,4 +160,9 @@ String CardReader::GetModuleVersion()
 {
   String version = Files::LoadFile(Path(FILE_MODVERSION));
   return version;
+}
+
+bool CardReader::ConsoleMode()
+{
+  return RecalboxConf::Instance().GetCRConsoleMode() && IsAvailable();
 }

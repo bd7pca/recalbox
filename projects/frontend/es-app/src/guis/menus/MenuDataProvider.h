@@ -156,6 +156,8 @@ class MenuDataProvider
     SelectorEntry<int>::List GetNetplayPasswords();
     //! Get auto blitter entries
     SelectorEntry<String>::List& GetAutoBlitterEntries();
+    static SelectorEntry<String>::List& GetCRConsoleModeExit();
+    static SelectorEntry<String>::List& GetCRConsoleModeVideo();
 
   private:
     //! SystemManager reference

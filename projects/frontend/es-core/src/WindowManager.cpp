@@ -23,6 +23,7 @@ WindowManager::WindowManager(const Options& options)
   , mSleeping(false)
   , mRenderedHelpPrompts(false)
   , mDisplayEnabled(true)
+  , mCanSleep(true)
 {
   const MenuThemeData& menuTheme = ThemeManager::Instance().Menu();
   mBackgroundOverlay.setImage(menuTheme.Background().fadePath, false);
@@ -306,7 +307,7 @@ void WindowManager::Render(Transform4x4f& transform)
     mHelp.Render(transform);
 
   unsigned int screensaverTime = (unsigned int) RecalboxConf::Instance().GetScreenSaverTime() * 60000;
-  if (mTimeSinceLastInput >= screensaverTime && screensaverTime != 0)
+  if (CanSleep() && mTimeSinceLastInput >= screensaverTime && screensaverTime != 0)
   {
     if (!isProcessing())
     {
@@ -439,7 +440,7 @@ void WindowManager::DoWake()
 
 void WindowManager::DoSleep()
 {
-  if( RecalboxConf::Instance().GetScreenSaverType() == RecalboxConf::Screensaver::Gameclip && !mGuiStack.Empty())
+  if(!CanSleep() || (RecalboxConf::Instance().GetScreenSaverType() == RecalboxConf::Screensaver::Gameclip && !mGuiStack.Empty()))
     return;
   
   if (!mSleeping)
@@ -555,4 +556,14 @@ void WindowManager::SwitchToTheme(const ThemeData& theme, bool refreshOnly, IThe
   (void)interface;
   const MenuThemeData& menuTheme = ThemeManager::Instance().Menu();
   mBackgroundOverlay.setImage(menuTheme.Background().fadePath, false);
+}
+
+bool WindowManager::CanSleep()
+{
+  return mCanSleep;
+}
+
+void WindowManager::SetCanSleep(bool canSleep)
+{
+  mCanSleep = canSleep;
 }

@@ -449,6 +449,11 @@ class RecalboxConf: public IniFile, public StaticLifeCycleControler<RecalboxConf
     DefineGetterSetter(NetplayPasswordLastForViewer, int, Int, sNetplayPasswordLastForViewer, 0)
     DefineGetterSetter(NetplayPasswordClient, int, Int, sNetplayPasswordClient, -1)
 
+    DefineGetterSetter(CRConsoleMode, bool, Bool, sCRConsoleMode, false)
+    DefineGetterSetter(CRConsoleModeExit, String, String, sCRConsoleModeExit, "hkstart")
+    DefineGetterSetter(CRConsoleModeVideo, String, String, sCRConsoleModeVideo, "bios1")
+
+
     /*
      * System
      */
@@ -724,6 +729,9 @@ class RecalboxConf: public IniFile, public StaticLifeCycleControler<RecalboxConf
     static constexpr const char* sNetplayPasswordLastForPlayer = "netplay.password.lastforplayer";
     static constexpr const char* sNetplayPasswordLastForViewer = "netplay.password.lastforviewer";
     static constexpr const char* sNetplayPasswordClient        = "netplay.password.client";
+    static constexpr const char* sCRConsoleMode                = "cardreader.consolemode";
+    static constexpr const char* sCRConsoleModeExit            = "cardreader.consolemodeexit";
+    static constexpr const char* sCRConsoleModeVideo           = "cardreader.consolemodevideo";
 
     /*
      * Public enumeration getter/setter
