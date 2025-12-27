@@ -337,6 +337,7 @@ bool MenuBuilder::AddCustomSubMenu(const InheritableContext& itemContext, const 
     case MenuContainerType::StorageList:
     case MenuContainerType::Update:
     case MenuContainerType::Controllers:
+    case MenuContainerType::CardReader:
     case MenuContainerType::Crt:
     case MenuContainerType::RGBDual2:
     case MenuContainerType::RGBJAMMA:
@@ -714,6 +715,19 @@ void MenuBuilder::AddItem(const InheritableContext& context, const ItemDefinitio
     case MenuItemType::PerSystemCrtHandheldFormat: { AddList(context, item, MenuDataProvider::GetCrtHandheldFormatEntries(), mConf.GetSystemCrtHandheldFormat(*Context().System()), mConf.GetGlobalCrtHandheldFormatDefault(), defaultGrayed); break; }
     case MenuItemType::CrtHandheldFormat: { AddList(context, item, MenuDataProvider::GetCrtHandheldFormatEntries(), mConf.GetGlobalCrtHandheldFormat(), mConf.GetGlobalCrtHandheldFormatDefault(), defaultGrayed); break; }
     case MenuItemType::BootloaderUpdate: { AddAction(context, item, true, defaultGrayed); break; }
+    case MenuItemType::CRVersion:
+    {
+      String version = CardReader::Instance().GetCardReaderVersion();
+      if(CardReader::Instance().GetCardReaderVersion() != CardReader::Instance().GetModuleVersion())
+        version.Append(" (").Append(CardReader::Instance().GetModuleVersion()).Append(" AVAILABLE)");
+      else
+        version.Append(" (").Append(_("UP TO DATE")).Append(")");
+      AddText(context, item, version);
+      break;
+    }
+    case MenuItemType::CRConsoleMode: { AddSwitch(context, item, mConf.GetCRConsoleMode(), false); break; }
+    case MenuItemType::CRConsoleModeExitMode: { AddList<String>(context, item, MenuDataProvider::GetCRConsoleModeExit(), mConf.GetCRConsoleModeExit(), mConf.GetCRConsoleModeExitDefault(), false); break; }
+    case MenuItemType::CRConsoleModeVideo: { AddList<String>(context, item, MenuDataProvider::GetCRConsoleModeVideo(), mConf.GetCRConsoleModeVideo(), mConf.GetCRConsoleModeVideoDefault(), false); break;}
     case MenuItemType::CrtAdapter: { AddList<CrtAdapterType>(context, item, MenuDataProvider::GetDacEntries(), mResolver.HasRRGBD() ? CrtAdapterType::RGBDual : CrtConf::Instance().GetSystemCRT(), CrtAdapterType::None, defaultGrayed); break; }
     case MenuItemType::CrtMenuResolution: { AddList<String>(context, item, MenuDataProvider::GetEsResolutionEntries(), mCrtConf.GetSystemCRTResolution(), mCrtConf.GetSystemCRTResolutionDefault(), defaultGrayed); break; }
     case MenuItemType::CrtScreenType:
