@@ -70,6 +70,7 @@ void GuiScraperRun::TerminateGui()
 GuiScraperRun::GuiScraperRun(WindowManager& window, SystemManager& systemManager, bool lowResolution)
   :	Gui(window)
   , mSystemManager(systemManager)
+  , mScraper(nullptr)
   , mResult(ScrapeResult::NotScraped)
   , mTimeReference(0)
   , mBackground(window, Path(":/frame.png"))
@@ -157,15 +158,16 @@ GuiScraperRun::GuiScraperRun(WindowManager& window, SystemManager& systemManager
 
 void GuiScraperRun::onSizeChanged()
 {
-	mBackground.fitTo(mSize, Vector3f::Zero(), Vector2f(-32, -32));
+  bool lowResolution = Renderer::Instance().Is240p();
+	mBackground.fitTo(mSize, Vector3f::Zero(), lowResolution ? Vector2f(-24, -24) : Vector2f(-32, -32));
 
-	mGrid.setRowHeightPerc(0, (float)mTitle->getFont()->Height() / mSize.y(), false);
+	mGrid.setRowHeightPerc(0, (float)mTitle->getFont()->Height() * 1.6f / mSize.y(), false);
 	mGrid.setRowHeightPerc(1, ((float)mSystem->getFont()->Height() + 2.0f) / mSize.y(), false);
 	mGrid.setRowHeightPerc(2, (float)mSubtitle->getFont()->Height() * 1.2f / mSize.y(), false);
   mGrid.setRowHeightPerc(4, 0.04f, false);
   mGrid.setRowHeightPerc(5, (float)mTiming->getFont()->Height() / mSize.y(), false);
   mGrid.setRowHeightPerc(6, (float)mDatabaseMessage->getFont()->Height() / mSize.y(), false);
-  mGrid.setRowHeightPerc(7, mButtonGrid->getSize().y() / mSize.y(), false);
+  mGrid.setRowHeightPerc(7, mButtonGrid->getSize().y() * 1.2f  / mSize.y(), false);
 	mGrid.setSize(mSize);
 }
 
