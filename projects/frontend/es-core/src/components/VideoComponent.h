@@ -114,7 +114,7 @@ class VideoComponent : public ThemableComponent
   public:
 
     //! Constructor
-    explicit VideoComponent(WindowManager& window, IVideoComponentAction* actionInterface);
+    explicit VideoComponent(WindowManager& window, IVideoComponentAction* actionInterface, AllowedEffects allowedEffects = AllowedEffects::All);
 
     //! Destructor
     ~VideoComponent() override = default;

@@ -904,3 +904,22 @@ SelectorEntry<String>::List& MenuDataProvider::GetAutoBlitterEntries()
   };
   return list;
 }
+
+SelectorEntry<String>::List& MenuDataProvider::GetCRConsoleModeExit()
+{
+  static SelectorEntry<String>::List list
+    {
+      {"HK + START", "hkstart"},
+      {"START 5 SEC", "start5sec"},
+    };
+  return list;
+}
+
+SelectorEntry<String>::List& MenuDataProvider::GetCRConsoleModeVideo()
+{
+  static SelectorEntry<String>::List list
+    {
+      {"Bios 1", "bios1"},
+    };
+  return list;
+}

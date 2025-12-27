@@ -5,12 +5,12 @@
 #include <utils/locale/LocaleHelper.h>
 #include <Renderer.h>
 
-VideoComponent::VideoComponent(WindowManager& window, IVideoComponentAction* actionInterface)
+VideoComponent::VideoComponent(WindowManager& window, IVideoComponentAction* actionInterface, AllowedEffects allowedEffectsd)
   : ThemableComponent(window)
   , mInterface(actionInterface)
   , mState(State::InitializeVideo)
   , mEffect(Effect::BreakingNews)
-  , mAllowedEffects(AllowedEffects::All)
+  , mAllowedEffects(allowedEffectsd)
   , mTargetSize(0)
   , mVertices{ { .Target={ 0, 0 }, .Source={ 0, 0 } } }
   , mColors{ 0 }

@@ -12,4 +12,5 @@ enum class ViewType
   GameList,       //!< Game list
   GameClip,       //!< Game clip
   CrtCalibration, //!< CRT Calibration screen
+  CardReaderConsoleView,  //!< Console view for Card Reader
 };

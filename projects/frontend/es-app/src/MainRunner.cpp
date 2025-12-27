@@ -167,7 +167,11 @@ MainRunner::ExitState MainRunner::Run()
     if (!window.Initialize(mOptions.Width(), mOptions.Height(), false))
     { LOG(LogError) << "[Renderer] Window failed to initialize!"; return ExitState::FatalError; }
 
-    // Display "loading..." screen
+    // Start Video engine (before the first rendering because video could be started by Card Reader console mode)
+    { LOG(LogDebug) << "[MainRunner] Launching Video engine"; }
+    VideoEngine videoEngine;
+
+    // Display "loading..." screen or console mode
     window.RenderAll();
 
     // Store window manager
@@ -223,9 +227,6 @@ MainRunner::ExitState MainRunner::Run()
       // Start the socket server
       { LOG(LogDebug) << "[MainRunner] Launching Command thread"; }
       CommandThread commandThread(systemManager);
-      // Start Video engine
-      { LOG(LogDebug) << "[MainRunner] Launching Video engine"; }
-      VideoEngine videoEngine;
       // Start Netplay thread
       { LOG(LogDebug) << "[MainRunner] Launching Netplay thread"; }
       NetPlayThread netPlayThread(window);
@@ -431,6 +432,7 @@ MainRunner::ExitState MainRunner::MainLoop(ApplicationWindow& window, SystemMana
           && CrtConf::Instance().GetSystemCRTRunDemoAndAutoIn240pOn31kHz())
           data.ConfigurableCrt().ConfigureForceResolution(CrtData::CrtMode::DoubleFreq);
         gameRunner.RunGame(*game, EmulatorManager::GetGameEmulator(*game), data);
+        ViewController::Instance().GameExited();
       }
     }
 
@@ -1345,7 +1347,7 @@ void MainRunner::CardPlugged(String romPath, String systemUUID)
   }
 }
 
-void MainRunner::CardPlugged()
+void MainRunner::CardUnplugged()
 {
   if (IsApplicationRunning())
     { LOG(LogDebug) << "[MainRunner] CardReader unplugged during frontend"; }
