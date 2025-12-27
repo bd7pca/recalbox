@@ -102,6 +102,7 @@ class MenuThemeData : private INoCopy
           Lists,
           Bios,
           Themes,
+          CardReader,
         };
         [[nodiscard]] const Path& FromType(Type type) const
         {
@@ -129,6 +130,7 @@ class MenuThemeData : private INoCopy
             case Type::Lists: return mLists;
             case Type::Bios: return mBios;
             case Type::Themes: return mThemes;
+            case Type::CardReader: return mCardReader;
             case Type::Unknown:
             default: break;
           }
@@ -159,6 +161,7 @@ class MenuThemeData : private INoCopy
           mLists = Path(":/menuicons/Lists.png");
           mBios = Path(":/menuicons/Bios.png");
           mThemes = Path(":/menuicons/Themes.png");
+          mCardReader = Path(":/menuicons/CardReader.png");
         }
 
         static Type IconFromString(const String& iconName);
@@ -186,6 +189,7 @@ class MenuThemeData : private INoCopy
         Path mLists;
         Path mBios;
         Path mThemes;
+        Path mCardReader;
 
         //! Allow access to the private area to the enlosing class
         friend class MenuThemeData;

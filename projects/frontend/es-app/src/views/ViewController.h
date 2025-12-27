@@ -3,6 +3,7 @@
 #include <views/GameClipView.h>
 #include "views/gamelist/ISimpleGameListView.h"
 #include "views/SystemView.h"
+#include "views/CardReaderConsoleView.h"
 #include "SplashView.h"
 #include "views/crt/CrtCalibrationView.h"
 #include "guis/menus/IFastMenuListCallback.h"
@@ -83,11 +84,14 @@ class ViewController : public StaticLifeCycleControler<ViewController>
     void goToPrevGameList();
     void goToGameList(SystemData* system);
     void goToSystemView(SystemData* system);
+    void goToGameConsoleView();
     void goToGameClipView();
     void goToCrtView(CrtCalibrationView::CalibrationType screenType);
     void selectGamelistAndCursor(FileData* file);
     void goToStart();
     void goToQuitScreen();
+    void goToLoadingAndFirstSystemOrGameView();
+
 
     /*!
      * @brief Force the gamelist associated to the given system to refresh
@@ -156,6 +160,7 @@ class ViewController : public StaticLifeCycleControler<ViewController>
       switch(mCurrentViewType)
       {
         case ViewType::SplashScreen: return true;
+        case ViewType::CardReaderConsoleView: return true;
         case ViewType::SystemList: return mSystemListView.DoNotDisturb();
         case ViewType::GameList: return mCurrentView->DoNotDisturb();
         case ViewType::GameClip: return false;
@@ -207,6 +212,8 @@ class ViewController : public StaticLifeCycleControler<ViewController>
 
     void Completed(const DelayedSystemOperationData& parameter, const bool& result) override;
 
+    void GameExited();
+
   private:
     //! Animation move
     enum Move
@@ -251,6 +258,7 @@ class ViewController : public StaticLifeCycleControler<ViewController>
     HashMap<SystemData*, ISimpleGameListView*> mGameListViews;
     SystemView mSystemListView;
     SplashView mSplashView;
+    CardReaderConsoleView mCRConsoleView;
     GameClipView mGameClipView;
     CrtCalibrationView mCrtView;
     HashMap<SystemData*, bool> mInvalidGameList;
@@ -443,6 +451,7 @@ class ViewController : public StaticLifeCycleControler<ViewController>
      */
 
     void ConfigurationArcadeViewEnhancedChanged(const bool& value) final;
+
 };
 
 DEFINE_BITFLAG_ENUM(ViewController::LaunchCheckFlags, int)

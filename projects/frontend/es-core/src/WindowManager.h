@@ -185,6 +185,10 @@ class WindowManager : public IThemeSwitchable
      */
     void NotifyViewChanges();
 
+
+    bool CanSleep();
+
+    void SetCanSleep(bool canSleep);
   protected:
     /*!
      * Inherited class may know if a Gui poped up
@@ -236,6 +240,7 @@ class WindowManager : public IThemeSwitchable
 
     //! Screen refresh enabled?
     bool mDisplayEnabled;
+    bool mCanSleep;
 
     /*!
      * @brief Delete GUI pending for deletion
