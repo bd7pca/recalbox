@@ -13,9 +13,11 @@
 #include "themes/MenuThemeData.h"
 #include <themes/ThemeManager.h>
 
+#include "hardware/Board.h"
+
 ScraperSearchComponent::ScraperSearchComponent(WindowManager& window, bool lowResolution)
   : Component(window)
-  , mGrid(window, Vector2i(7, 6))
+  , mGrid(window, Vector2i(7, 8))
   , mLowResolution(lowResolution)
   , mBusyAnim(window)
 {
@@ -58,8 +60,7 @@ ScraperSearchComponent::ScraperSearchComponent(WindowManager& window, bool lowRe
 
   // Image thumbnail
   mResultThumbnail = std::make_shared<PictureComponent>(mWindow, ImgProps::KeepRatio | ImgProps::NoCache);
-  if(!lowResolution)
-    mGrid.setEntry(mResultThumbnail, Vector2i(1, 1), false, false, Vector2i(1, 4));
+  mGrid.setEntry(mResultThumbnail, lowResolution ? Vector2i(4,1) : Vector2i(1, 1), false, true, Vector2i(lowResolution ? 2 : 1, lowResolution ? 7 : 6));
 
   // selected result desc + container
   mDescContainer = std::make_shared<ScrollableContainer>(mWindow);
@@ -79,28 +80,28 @@ ScraperSearchComponent::ScraperSearchComponent(WindowManager& window, bool lowRe
   mLabelRating = std::make_shared<TextComponent>(mWindow, _("Rating").UpperCaseUTF8().Append(':'), font, mdLblColor, ::Alignment::CenterRight);
   mLabelReleaseDate = std::make_shared<TextComponent>(mWindow, _("Released").UpperCaseUTF8().Append(':'), font, mdLblColor, ::Alignment::CenterRight);
   mLabelPlayers = std::make_shared<TextComponent>(mWindow, _("Players").UpperCaseUTF8().Append(':'), font, mdLblColor, ::Alignment::CenterRight);
-  mGrid.setEntry(mLabelDeveloper, Vector2i(2, 1), false, false, Vector2i(1, 1));
-  mGrid.setEntry(mLabelPublisher, Vector2i(2, 2), false, false, Vector2i(1, 1));
-  mGrid.setEntry(mLabelGenre, Vector2i(2, 3), false, false, Vector2i(1, 1));
-  mGrid.setEntry(mLabelRating, Vector2i(4, 1), false, false, Vector2i(1, 1));
-  mGrid.setEntry(mLabelReleaseDate, Vector2i(4, 2), false, false, Vector2i(1, 1));
-  mGrid.setEntry(mLabelPlayers, Vector2i(4, 3), false, false, Vector2i(1, 1));
+  mGrid.setEntry(mLabelDeveloper, Vector2i(2, 1), false, true, Vector2i(1, 1));
+  mGrid.setEntry(mLabelPublisher, Vector2i(2, 2), false, true, Vector2i(1, 1));
+  mGrid.setEntry(mLabelGenre, Vector2i(2, 3), false, true, Vector2i(1, 1));
+  mGrid.setEntry(mLabelRating, lowResolution ? Vector2i(2,4) : Vector2i(4, 1), false, true, Vector2i(1, 1));
+  mGrid.setEntry(mLabelReleaseDate, lowResolution ? Vector2i(2,5) : Vector2i(4, 2), false, true, Vector2i(1, 1));
+  mGrid.setEntry(mLabelPlayers, lowResolution ? Vector2i(2,6) : Vector2i(4, 3), false, true, Vector2i(1, 1));
 
   // Value
-  mValueDeveloper = std::make_shared<TextScrollComponent>(mWindow, "", font, mdColor);
-  mGrid.setEntry(mValueDeveloper, Vector2i(3, 1), false, true, Vector2i(1, 1));
-  mValuePublisher = std::make_shared<TextScrollComponent>(mWindow, "", font, mdColor);
-  mGrid.setEntry(mValuePublisher, Vector2i(3, 2), false, true, Vector2i(1, 1));
-  mValueGenre = std::make_shared<TextScrollComponent>(mWindow, "", font, mdColor);
-  mGrid.setEntry(mValueGenre, Vector2i(3, 3), false, true, Vector2i(1, 1));
+  mValueDeveloper = std::make_shared<TextScrollComponent>(mWindow, "", font, mdColor, ::Alignment::CenterLeft);
+  mValuePublisher = std::make_shared<TextScrollComponent>(mWindow, "", font, mdColor, ::Alignment::CenterLeft);
+  mValueGenre = std::make_shared<TextScrollComponent>(mWindow, "", font, mdColor, ::Alignment::CenterLeft);
   mValueRating = std::make_shared<RatingComponent>(mWindow, menuTheme.Text().color, 0.f, "scraper");
-  mGrid.setEntry(mValueRating, Vector2i(5, 1), false, true, Vector2i(1, 1));
   mValueReleaseDate = std::make_shared<DateTimeComponent>(mWindow);
   mValueReleaseDate->setColor(mdColor);
   mValueReleaseDate->setHorizontalAlignment(::HorizontalAlignment::Left);
-  mGrid.setEntry(mValueReleaseDate, Vector2i(5, 2), false, true, Vector2i(1, 1));
-  mValuePlayers = std::make_shared<TextScrollComponent>(mWindow, "", font, mdColor);
-  mGrid.setEntry(mValuePlayers, Vector2i(5, 3), false, true, Vector2i(1, 1));
+  mValuePlayers = std::make_shared<TextScrollComponent>(mWindow, "", font, mdColor, ::Alignment::CenterLeft);
+  mGrid.setEntry(mValueDeveloper, Vector2i(3, 1), false, true, Vector2i(1, 1));
+  mGrid.setEntry(mValuePublisher, Vector2i(3, 2), false, true, Vector2i(1, 1));
+  mGrid.setEntry(mValueGenre, Vector2i(3, 3), false, true, Vector2i(1, 1));
+  mGrid.setEntry(mValueRating, lowResolution ? Vector2i(3, 4) : Vector2i(5, 1), false, true, Vector2i(1, 1));
+  mGrid.setEntry(mValueReleaseDate, lowResolution ? Vector2i(3, 5) : Vector2i(5, 2), false, true, Vector2i(1, 1));
+  mGrid.setEntry(mValuePlayers, lowResolution ? Vector2i(3, 6) : Vector2i(5, 3), false, true, Vector2i(1, 1));
 
   mRunning = true;
 }
@@ -115,7 +116,7 @@ void ScraperSearchComponent::onSizeChanged()
   if(mLowResolution)
   {
     mGrid.setColWidthPerc(0, 0.05f);
-    mGrid.setColWidthPerc(1, 0.0f);
+    mGrid.setColWidthPerc(1, 0.00f);
     mGrid.setColWidthPerc(2, 0.25f);
     mGrid.setColWidthPerc(3, 0.25f);
     mGrid.setColWidthPerc(4, 0.20f);
@@ -135,29 +136,33 @@ void ScraperSearchComponent::onSizeChanged()
   const MenuThemeData& menuTheme = ThemeManager::Instance().Menu();
   NewFont* font = menuTheme.SmallText().font;
 	float firstRowPercent = ((float)mResultName->getFont()->Height() * 1.6f) / mGrid.getSize().y();
-  float textRowPercent  = ((float)font->Height() * 1.6f) / mGrid.getSize().y();
-  float otherRowPercent = (1.0f - (firstRowPercent + textRowPercent * 3.0f)) / 2.0f;
+	float coeff = 1.6f;
+	if (Renderer::Instance().Is240p() && Board::Instance().CrtBoard().IsCrtAdapterAttached()) coeff = 1.4f;
+	else if (Renderer::Instance().Is480pOrLower()) coeff = 1.0f;
+  float textRowPercent  = ((float)font->Height() * coeff) / mGrid.getSize().y();
 	mGrid.setRowHeightPerc(0, firstRowPercent); // result name
   mGrid.setRowHeightPerc(1, textRowPercent);
   mGrid.setRowHeightPerc(2, textRowPercent);
   mGrid.setRowHeightPerc(3, textRowPercent);
-  mGrid.setRowHeightPerc(4, mLowResolution ? 0.001f : otherRowPercent);
-  mGrid.setRowHeightPerc(5, otherRowPercent);
+  mGrid.setRowHeightPerc(4, textRowPercent);
+  mGrid.setRowHeightPerc(5, textRowPercent);
+  mGrid.setRowHeightPerc(6, textRowPercent);
+  mGrid.setRowHeightPerc(7, 0);
 
   // Resize title & description
 	const float boxartCellScale = 0.9f;
-	mResultThumbnail->setSize(mGrid.getColWidth(1) * boxartCellScale, mGrid.getRowHeight(1, 4) * boxartCellScale);
+	//mResultThumbnail->setSize(mGrid.getColWidth(1) * boxartCellScale, mGrid.getRowHeight(1, 4) * boxartCellScale);
   mResultThumbnail->setKeepRatio(true);
 	mDescContainer->setSize(mGrid.getColWidth(2, 5) * boxartCellScale, mGrid.getRowHeight(4, 5) * boxartCellScale);
 	mResultDesc->setSize(mDescContainer->getSize().x(), 0); // make desc text wrap at edge of container
 
   // Resize Labels
-  mLabelDeveloper->setSize(mGrid.getColWidth(3) * boxartCellScale, (float)mLabelDeveloper->getFont()->Height());
+  /*mLabelDeveloper->setSize(mGrid.getColWidth(3) * boxartCellScale, (float)mLabelDeveloper->getFont()->Height());
   mLabelPublisher->setSize(mGrid.getColWidth(3) * boxartCellScale, (float)mLabelPublisher->getFont()->Height());
   mLabelGenre->setSize(mGrid.getColWidth(3) * boxartCellScale, (float)mLabelGenre->getFont()->Height());
   mLabelRating->setSize(mGrid.getColWidth(5) * boxartCellScale, (float)mLabelRating->getFont()->Height());
   mLabelReleaseDate->setSize(mGrid.getColWidth(5) * boxartCellScale, (float)mLabelReleaseDate->getFont()->Height());
-  mLabelPlayers->setSize(mGrid.getColWidth(5) * boxartCellScale, (float)mLabelPlayers->getFont()->Height());
+  mLabelPlayers->setSize(mGrid.getColWidth(5) * boxartCellScale, (float)mLabelPlayers->getFont()->Height());*/
 
   // Resize Values
 	/*mValueDeveloper->setSize(mGrid.getColWidth(3) * boxartCellScale, (float)mValueDeveloper->getFont()->Height());
@@ -185,7 +190,7 @@ void ScraperSearchComponent::UpdateInfoPane(const FileData* game)
 
 		// Image
 		Path image = game->ThumbnailOrImagePath();
-        mResultThumbnail->setImage(image, false);
+    mResultThumbnail->setImage(image, false);
 
     // metadata
 		mValueRating->setValue(game->Metadata().Rating());
