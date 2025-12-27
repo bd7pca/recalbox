@@ -7,5 +7,5 @@
 class CardReaderListener {
   public:
       virtual void CardPlugged(String romPath, String systemUUID) = 0;
-      virtual void CardPlugged() = 0;
+      virtual void CardUnplugged() = 0;
 };

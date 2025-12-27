@@ -228,6 +228,17 @@
 			<!--<item id="CrtScreenCalibration" caption="SCREEN CALIBRATION (COMING SOON)" caption2="CALIBRATE" help="Calibrate horizontal geometry (experimental feature)""/> -->
 		</menu>
 		<!--
+			Recalbox Card Reader
+		-->
+		<menu id="CardReader" icon="CardReader" caption="RECALCARDS SETTINGS" if="hardware.cardreader.available and !menu.bartop" help="Recalbox Card Reader options and configuration.">
+			<item id="CRVersion" caption="CARD READER" help="Card Reader Version and status." />
+			<item id="AllowBootOnGame" caption="BOOT ON CARD" help="Boot on the card when inserted at Recalbox boot." />
+			<item id="BootShowVideo" caption="RECALBOX BOOT VIDEOS" help="Enable or disable recalbox videos on boot." />
+			<item id="CRConsoleMode" caption="Console Mode" help="Start Recalbox in console mode, where only cards can be played." />
+			<item id="CRConsoleModeExitMode" caption="Console Mode exit key" help="Select how to exit console mode." />
+			<item id="CRConsoleModeVideo" caption="Console Mode video" help="Select how to exit console mode." />
+		</menu>
+		<!--
 			RGB DUAL 2
 		-->
 		<menu id="RGBDual2" icon="RRGBD" caption="RECALBOX RGB DUAL 2 SETTINGS" if="hardware.rrgbd2 and !menu.bartop" help="Recalbox RGB Dual 2 options and configuration.">
