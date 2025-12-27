@@ -577,5 +577,5 @@ class MainRunner
     [[nodiscard]] bool HasCardReaderPlugged() const final { return CardReader::Instance().IsCardPlugged(); }
 
     void CardPlugged(String romPath, String systemUUID) override;
-    void CardPlugged() override;
+    void CardUnplugged() override;
 };

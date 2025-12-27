@@ -763,6 +763,7 @@ void MenuProvider::MenuSwitchChanged(const ItemSwitch& item, bool& value, int id
       }
       break;
     }
+    case MenuItemType::CRConsoleMode: { mConf.SetCRConsoleMode(value).Save(); break; }
     case MenuItemType::MetadataFavorite: assert(item.Context().HasGame() && "No game context"); ViewController::Instance().ToggleFavorite(item.Context().Game(), true, value); break;
     case MenuItemType::MetadataHidden: assert(item.Context().HasGame() && "No game context"); item.Context().Game()->Metadata().SetHidden(value); mSystemManager.UpdateSystemsOnGameChange(item.Context().Game(), MetadataType::Hidden, false); break;
     case MenuItemType::MetadataAdult: assert(item.Context().HasGame() && "No game context"); item.Context().Game()->Metadata().SetAdult(value); mSystemManager.UpdateSystemsOnGameChange(item.Context().Game(), MetadataType::Adult, false); break;
@@ -854,6 +855,8 @@ void MenuProvider::MenuSingleChanged(ItemSelectorBase<String>& item, int id, int
     case MenuItemType::CrtMenuResolution: { mCrtConf.SetSystemCRTResolution(value).Save(); break; }
     case MenuItemType::CrtSuperrezMultiplier: { mCrtConf.SetSystemCRTSuperrez(value).Save(); break; }
     case MenuItemType::CrtCompositeStandard: { mCrtConf.SetSystemCRTCompositeStandard(value).Save(); break; }
+    case MenuItemType::CRConsoleModeExitMode: { mConf.SetCRConsoleModeExit(value).Save(); break; }
+    case MenuItemType::CRConsoleModeVideo: { mConf.SetCRConsoleModeVideo(value).Save(); break; }
     case MenuItemType::JammaSound: mCrtConf.SetSystemCRTJammaAmpDisable(value == "1").Save(); break;
     case MenuItemType::JammaAmpBoost: mCrtConf.SetSystemCRTJammaMonoAmpBoost(value).Save(); break;
     case MenuItemType::JammaPanelType: mCrtConf.SetSystemCRTJammaPanelButtons(value).Save(); break;

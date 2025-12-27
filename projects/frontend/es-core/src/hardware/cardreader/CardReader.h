@@ -45,6 +45,8 @@ public:
   void SetGameForCard(const String& string, const String& guid);
   String GetCardReaderVersion();
   String GetModuleVersion();
+  bool ConsoleMode();
+
 
   void ReceiveSyncMessage() final;
 private:
@@ -56,4 +58,5 @@ private:
   String romPath;
 
   Association CurrentAssociation();
+
 };

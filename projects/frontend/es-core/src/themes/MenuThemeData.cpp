@@ -165,5 +165,6 @@ MenuThemeData::MenuIcons::Type MenuThemeData::MenuIcons::IconFromString(const St
   if (iconName == "Download"    ) return Type::Download;
   if (iconName == "Bios"        ) return Type::Bios;
   if (iconName == "Themes"      ) return Type::Themes;
+  if (iconName == "CardReader"  ) return Type::CardReader;
   return Type::Unknown;
 }
