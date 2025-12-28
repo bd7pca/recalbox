@@ -119,6 +119,7 @@ as release notes for end user on a Recalbox upgrade.
 - Add support of softpatching for geargrafx
 - Add support of softpatching for gearsystem
 - Auto selection right shader for handheld when you use shadersets
+- Auto configuration multitap for psx and saturn
 
 ### Fixes
 - Fix hidden and/or empty being shown after some user operations

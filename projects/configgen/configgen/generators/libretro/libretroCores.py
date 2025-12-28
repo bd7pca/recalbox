@@ -306,9 +306,13 @@ class LibretroCores:
             coreSettings.setString("reicast_anisotropic_filtering", '"4"')
             coreSettings.setString("reicast_sh4clock", '"200"')
 
-    @staticmethod
-    def configureSwanstation(coreSettings: keyValueSettings):
+    def configureSwanstation(self, coreSettings: keyValueSettings):
         coreSettings.setString("duckstation_Controller2.Type", '"DigitalController"')
+        coreSettings.setString("swanstation_ControllerPorts_MultitapMode", '"Disabled"')
+        if len(self.controllers) > 2:
+            coreSettings.setString("swanstation_ControllerPorts_MultitapMode", '"Port1Only"')
+        elif len(self.controllers) > 5:
+            coreSettings.setString("swanstation_ControllerPorts_MultitapMode", '"BothPorts"')
 
     @staticmethod
     def configureDosBoxPure(coreSettings: keyValueSettings):
@@ -384,7 +388,12 @@ class LibretroCores:
             scummvmSettings.write(f, space_around_delimiters=False)
 
     def configureSaturn(self, coreSettings: keyValueSettings):
-        core = self.system.Core
+        if self.system.Core == "mednafen_saturn":
+            core = "beetle_saturn"
+        else:
+            core = self.system.Core
+        coreSettings.setString("{}_multitap_port1".format(core), '"1"')
+        coreSettings.setString("{}_multitap_port2".format(core), '"1"')
         if len(self.controllers) > 2:
             coreSettings.setString("{}_multitap_port1".format(core), '"1"')
         if len(self.controllers) > 7:
@@ -417,6 +426,21 @@ class LibretroCores:
             coreSettings.setString('desmume_pointer_type', '"touch"')
         pass
 
+    def configurePCSXRearmed(self, coreSettings: keyValueSettings):
+        coreSettings.setString("pcsx_rearmed_multitap", '"disabled"')
+        if len(self.controllers) > 2:
+            coreSettings.setString("pcsx_rearmed_multitap", '"port 1"')
+        elif len(self.controllers) > 5:
+            coreSettings.setString("pcsx_rearmed_multitap", '"ports 1 and 2"')
+
+    def configureBeetlePSX(self, coreSettings: keyValueSettings):
+        coreSettings.setString("beetle_psx_enable_multitap_port1", '"disabled"')
+        coreSettings.setString("beetle_psx_enable_multitap_port2", '"disabled"')
+        if len(self.controllers) > 2:
+            coreSettings.setString("beetle_psx_enable_multitap_port1", '"enabled"')
+        if len(self.controllers) > 5:
+            coreSettings.setString("beetle_psx_enable_multitap_port2", '"enabled"')
+
     @staticmethod
     def touchscreen() -> bool:
         import pyudev
@@ -444,7 +468,7 @@ class LibretroCores:
             "opera": LibretroCores.configureOpera,
             "parallel_n64": LibretroCores.configurePARALLELN64,
             "np2kai" : LibretroCores.configureNPKAI,
-            "swanstation" : LibretroCores.configureSwanstation,
+            "swanstation" : self.configureSwanstation,
             "dosbox_pure" : LibretroCores.configureDosBoxPure,
             "flycast": self.configureFlycast,
             "flycast-next": self.configureFlycast,
@@ -454,6 +478,9 @@ class LibretroCores:
             "hatarib": self.configureAtariSTNew,
             "melonds": LibretroCores.configureMelonDS,
             "desmume": LibretroCores.configureDesmume,
+            "pcsx_rearmed": self.configurePCSXRearmed,
+            "mednafen_psx_hw": self.configureBeetlePSX,
+            "mednafen_psx": self.configureBeetlePSX,
         }
 
         # Get handler and execute
