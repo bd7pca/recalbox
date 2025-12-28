@@ -175,14 +175,22 @@ void MenuProvider::DoJammaReset(MenuBuilder& menu)
   mConf.SetGlobalSmooth(false);
   mConf.SetQuickSystemSelect(false);
   mConf.SetAutoPairOnBoot(false);
-  mConf.SetThemeFolder("recalbox-240p");
-  mConf.SetThemeIconSet("recalbox-240p", "4-jamma");
-  mConf.SetThemeGamelistView("recalbox-240p", "3-240p-large-names");
   mConf.SetGlobalHidePreinstalled(true);
   mConf.SetAutoPairOnBoot(false);
   mConf.SetShowGameClipClippingItem(false);
   mConf.SetShowGameClipHelpItems(false);
   mConf.SetGlobalDemoInfoScreen(0);
+
+  mConf.SetThemeFolder("recalbox-next");
+  mConf.SetThemeOption("recalbox-next", "colorTheme", "0 - Systems Colors");
+  mConf.SetThemeOption("recalbox-next", "gameclipview", "0 - DEFAULT");
+  mConf.SetThemeOption("recalbox-next", "gameInfos", "1 - Show games informations");
+  mConf.SetThemeOption("recalbox-next", "systemView", "1 - Horizontal");
+  mConf.SetThemeOption("recalbox-next", "iconesetTheme", "2 - SNES");
+  mConf.SetThemeOption("recalbox-next", "gameList", "1 - Standard");
+  mConf.SetThemeOption("recalbox-next", "shadow", "1 - No Shadow");
+  mConf.SetThemeOption("recalbox-next", "SysInfos", "1 - Show light informations");
+  mConf.SetThemeOption("recalbox-next", "bands", "1 - Slim");
 
   std::vector<String> manufacturers;
   for(const String& rawIdentifier : ArcadeVirtualSystems::GetVirtualArcadeSystemList())
