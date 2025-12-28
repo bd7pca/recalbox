@@ -328,8 +328,11 @@ class LibretroCores:
 
     def configureFBNeo(self, coreSettings: keyValueSettings):
         coreSettings.setString("fbneo-analog-speed", '"100%"')
+        coreSettings.setString("fbneo-diagnostic-input", '"Hold Start"')
         if self.system.CRTAdapter == CRTAdapter.RECALBOXRGBJAMMA:
             coreSettings.setString("fbneo-diagnostic-input", '"L3"')
+        if self.system.Netplay and not self.system.NetplayHostMode:
+            coreSettings.setString("fbneo-diagnostic-input", '"None"')
 
     def configureScummvm(self, coreSettings: keyValueSettings):
         from configgen.settings.iniSettings import IniSettings
