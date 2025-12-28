@@ -384,6 +384,8 @@ class LibretroCores:
             core = "beetle_saturn"
         else:
             core = self.system.Core
+        coreSettings.setString("{}_multitap_port1".format(core), '"1"')
+        coreSettings.setString("{}_multitap_port2".format(core), '"1"')
         if len(self.controllers) > 2:
             coreSettings.setString("{}_multitap_port1".format(core), '"1"')
         if len(self.controllers) > 7:
