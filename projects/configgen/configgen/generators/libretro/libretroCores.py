@@ -379,7 +379,10 @@ class LibretroCores:
             scummvmSettings.write(f, space_around_delimiters=False)
 
     def configureSaturn(self, coreSettings: keyValueSettings):
-        core = self.system.Core
+        if self.system.Core == "mednafen_saturn":
+            core = "beetle_saturn"
+        else:
+            core = self.system.Core
         if len(self.controllers) > 2:
             coreSettings.setString("{}_multitap_port1".format(core), '"1"')
         if len(self.controllers) > 7:
