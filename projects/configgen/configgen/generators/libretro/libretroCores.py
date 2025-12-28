@@ -463,6 +463,14 @@ class LibretroCores:
         pass
 
     @staticmethod
+    def configurePCSXRearmed(self, coreSettings: keyValueSettings):
+        coreSettings.setString("pcsx_rearmed_multitap", '"disabled"')
+        if len(self.controllers) > 2:
+            coreSettings.setString("pcsx_rearmed_multitap", '"port 1"')
+        if len(self.controllers) > 7:
+            coreSettings.setString("pcsx_rearmed_multitap", '"ports 1 and 2"')
+
+    @staticmethod
     def touchscreen() -> bool:
         import pyudev
 
@@ -501,6 +509,7 @@ class LibretroCores:
             "hatarib": self.configureAtariSTNew,
             "melonds": LibretroCores.configureMelonDS,
             "desmume": LibretroCores.configureDesmume,
+            "pcsx_rearmed": self.configurePCSXRearmed,
         }
 
         # Get handler and execute
