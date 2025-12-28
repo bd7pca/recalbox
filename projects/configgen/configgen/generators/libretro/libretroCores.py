@@ -303,8 +303,13 @@ class LibretroCores:
             coreSettings.setString("reicast_sh4clock", '"200"')
 
     @staticmethod
-    def configureSwanstation(coreSettings: keyValueSettings):
+    def configureSwanstation(self, coreSettings: keyValueSettings):
         coreSettings.setString("duckstation_Controller2.Type", '"DigitalController"')
+        coreSettings.setString("swanstation_ControllerPorts_MultitapMode", '"Disabled"')
+        if len(self.controllers) > 2:
+            coreSettings.setString("swanstation_ControllerPorts_MultitapMode", '"Port1Only"')
+        if len(self.controllers) > 7:
+            coreSettings.setString("swanstation_ControllerPorts_MultitapMode", '"BothPorts"')
 
     @staticmethod
     def configureDosBoxPure(coreSettings: keyValueSettings):
@@ -438,7 +443,7 @@ class LibretroCores:
             "opera": LibretroCores.configureOpera,
             "parallel_n64": LibretroCores.configurePARALLELN64,
             "np2kai" : LibretroCores.configureNPKAI,
-            "swanstation" : LibretroCores.configureSwanstation,
+            "swanstation" : self.configureSwanstation,
             "dosbox_pure" : LibretroCores.configureDosBoxPure,
             "flycast": self.configureFlycast,
             "flycast-next": self.configureFlycast,
