@@ -5,21 +5,28 @@ if test "$1" != "start"; then
 fi
 
 declare -A ES_CONFIG=(
-    ["emulationstation.theme.folder"]="recalbox-240p"
     ["emulationstation.screensaver.type"]="demo"
     ["240ptestsuite.ignore"]="0"
     ["global.smooth"]="0"
     ["emulationstation.quicksystemselect"]="0"
     ["audio.device"]="alsa_card.platform-bcm2835_audio:analog-output:output:analog-stereo"
     ["global.rewind"]="0"
+    ["emulationstation.theme.recalbox-next.colorTheme"]="0 - Systems Colors"
+    ["emulationstation.theme.recalbox-next.gameclipview"]="0 - DEFAULT"
+    ["emulationstation.theme.recalbox-next.gameInfos"]="1 - Show games informations"
+    ["emulationstation.theme.recalbox-next.systemView"]="1 - Horizontal"
+    ["emulationstation.theme.recalbox-next.iconesetTheme"]="2 - SNES"
+    ["emulationstation.theme.recalbox-next.gameList"]="1 - Standard"
+    ["emulationstation.theme.recalbox-next.shadow"]="1 - No Shadow"
+    ["emulationstation.theme.recalbox-next.SysInfos"]="1 - Show light informations"
+    ["emulationstation.theme.recalbox-next.bands"]="1 - Slim"
+
 )
 declare -A ES_JAMMA_CONFIG=(
     ["global.rewind"]="0"
     ["global.smooth"]="0"
     ["emulationstation.quicksystemselect"]="0"
     ["controllers.bluetooth.autopaironboot"]="0"
-    ["emulationstation.theme.recalbox-240p.iconset"]="4-jamma"
-    ["emulationstation.theme.recalbox-240p.gamelistview"]="3-240p-large-names"
     ["emulationstation.virtualarcade.manufacturers"]="arcade-manufacturer-acclaim,arcade-manufacturer-atari,arcade-manufacturer-atlus,arcade-manufacturer-banpresto,arcade-manufacturer-capcom,arcade-manufacturer-capcom-cps1,arcade-manufacturer-capcom-cps2,arcade-manufacturer-capcom-cps3,arcade-manufacturer-cave,arcade-manufacturer-data east,arcade-manufacturer-exidy,arcade-manufacturer-igs,arcade-manufacturer-irem,arcade-manufacturer-itech,arcade-manufacturer-jaleco,arcade-manufacturer-kaneko,arcade-manufacturer-konami,arcade-manufacturer-midway,arcade-manufacturer-mitchell,arcade-manufacturer-namco,arcade-manufacturer-neogeo,arcade-manufacturer-nichibutsu,arcade-manufacturer-nintendo,arcade-manufacturer-nmk,arcade-manufacturer-psikyo,arcade-manufacturer-sammy,arcade-manufacturer-sega,arcade-manufacturer-sega-system16,arcade-manufacturer-sega-system32,arcade-manufacturer-seibu,arcade-manufacturer-seta,arcade-manufacturer-snk,arcade-manufacturer-taito,arcade-manufacturer-taito-f3,arcade-manufacturer-technos,arcade-manufacturer-tecmo,arcade-manufacturer-toaplan,arcade-manufacturer-visco"
     ["global.hidepreinstalledgames"]="1"
     ["kodi.enabled"]="0"
@@ -34,6 +41,15 @@ declare -A ES_JAMMA_CONFIG=(
     ["emulationstation.showgamecliphelpitems"]="0"
     ["emulationstation.screensaver.type"]="gameclip"
     ["global.demo.infoscreenduration"]="0"
+    ["emulationstation.theme.recalbox-next.colorTheme"]="0 - Systems Colors"
+    ["emulationstation.theme.recalbox-next.gameclipview"]="0 - DEFAULT"
+    ["emulationstation.theme.recalbox-next.gameInfos"]="1 - Show games informations"
+    ["emulationstation.theme.recalbox-next.systemView"]="1 - Horizontal"
+    ["emulationstation.theme.recalbox-next.iconesetTheme"]="2 - SNES"
+    ["emulationstation.theme.recalbox-next.gameList"]="1 - Standard"
+    ["emulationstation.theme.recalbox-next.shadow"]="1 - No Shadow"
+    ["emulationstation.theme.recalbox-next.SysInfos"]="1 - Show light informations"
+    ["emulationstation.theme.recalbox-next.bands"]="1 - Slim"
 )
 
 declare -A ES_CLEAN_CONFIG=(
