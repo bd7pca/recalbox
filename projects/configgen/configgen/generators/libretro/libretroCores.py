@@ -427,6 +427,15 @@ class LibretroCores:
             coreSettings.setString("pcsx_rearmed_multitap", '"ports 1 and 2"')
 
     @staticmethod
+    def configureBeetlePSX(self, coreSettings: keyValueSettings):
+        coreSettings.setString("beetle_psx_enable_multitap_port1", '"disabled"')
+        coreSettings.setString("beetle_psx_enable_multitap_port2", '"disabled"')
+        if len(self.controllers) > 2:
+            coreSettings.setString("beetle_psx_enable_multitap_port1", '"enabled"')
+        if len(self.controllers) > 7:
+            coreSettings.setString("beetle_psx_enable_multitap_port2", '"enabled"')
+
+    @staticmethod
     def touchscreen() -> bool:
         import pyudev
 
@@ -464,6 +473,8 @@ class LibretroCores:
             "melonds": LibretroCores.configureMelonDS,
             "desmume": LibretroCores.configureDesmume,
             "pcsx_rearmed": self.configurePCSXRearmed,
+            "mednafen_psx_hw": self.configureBeetlePSX,
+            "mednafen_psx": self.configureBeetlePSX,
         }
 
         # Get handler and execute
