@@ -15,7 +15,7 @@
   </system>
   <system fullname="Amiga CDTV" platform="amigacdtv">
     <bios path="amiga/bios/kick34005.CDTV" md5="89da1838a24460e4b93f4f0c5d92d48d,d98112f18792ee3714df16a6eb421b89,
-                                     d1145ab3a0f89340f94c9e734762c198" hashMatchMandatory="true" core="amiberry,libretro/uae,libretro/uae4arm" mandatory="true" note="This bios is required only for CDTV emulation" />
+                                                d1145ab3a0f89340f94c9e734762c198" hashMatchMandatory="true" core="amiberry,libretro/uae,libretro/uae4arm" mandatory="true" note="This bios is required only for CDTV emulation" />
   </system>
   <system fullname="Amiga CD32" platform="amigacd32">
     <bios path="amiga/bios/kick40060.CD32"     md5="f2f241bf094168cfb9e7805dc2856433,5f8924d013dd57a89cf349f4cdedc6b1" hashMatchMandatory="false" core="amiberry,libretro/uae,libretro/uae4arm" mandatory="true" note="Use the combined ROM 'KS + extended v3.1 rev 40.060' or separate ROMs 'KS v3.1 rev 40.060 + Extended ROM rev 40.060'" />
@@ -59,7 +59,7 @@
   <system fullname="Sega Naomi" platform="naomi">
     <bios path="dc/naomi.zip"    md5="7300a99a4fc856d1a3c36b4485789897,40ae83a9552df0f340d5eeeadc5436ea,
                                       7ed453bda92b25156536ff055b8685b6,a48e7a735b9036be8f150018155370ad,
-                                      e1dcb105789296b93bf58e37b7f38fc6" core="libretro/flycast" />
+                                      e1dcb105789296b93bf58e37b7f38fc6,3c6b0fb04ab3eae5dc6a99f63507dbd4" core="libretro/flycast" />
     <bios path="dc/airlbios.zip" md5="06dd41b614a6d6d079ec1ee73e2bf87d,5b7de05fb2dea6fb0408149c9bada27c,
                                       987e08b1786a93653281ca8a5b21dc7f" mandatory="false" hashMatchMandatory="false" core="libretro/flycast" note="Required only for the game 'Airline Pilots'" />
     <bios path="dc/hod2bios.zip" md5="09b92ad1240fba7954985bdee59d1741,2c08c42cc8c6eb3a4e07bff07db5102f,
@@ -81,11 +81,11 @@
   </system>
   <system fullname="Sega Dreamcast" platform="dreamcast">
     <bios path="dc/dc_boot.bin"  md5="e10c53c2f8b90bab96ead2d368858623,d552d8b577faa079e580659cd3517f86,
-                                   d407fcf70b56acb84b8c77c93b0e5327" hashMatchMandatory="false" core="libretro/flycast,reicast" />
+                                      d407fcf70b56acb84b8c77c93b0e5327" hashMatchMandatory="false" core="libretro/flycast,reicast" />
     <bios path="dc/dc_flash.bin" md5="d6e11a23f1fa01cddb5dfccf7e4cc8d7,93a9766f14159b403178ac77417c6b68,
-                                   0a93f7940c455905bea6e392dfde92a4,23df18aa53c8b30784cd9a84e061d008,
-                                   69c036adfca4ebea0b0c6fa4acfc8538,74e3f69c2bb92bc1fc5d9a53dcf6ffe2,
-                                   2f818338f47701c606ade664a3e16a8a" hashMatchMandatory="false" core="libretro/flycast,reicast" />
+                                      0a93f7940c455905bea6e392dfde92a4,23df18aa53c8b30784cd9a84e061d008,
+                                      69c036adfca4ebea0b0c6fa4acfc8538,74e3f69c2bb92bc1fc5d9a53dcf6ffe2,
+                                      2f818338f47701c606ade664a3e16a8a" hashMatchMandatory="false" core="libretro/flycast,reicast" />
   </system>
   <system fullname="NEC PC-8800 Series" platform="pc88">
     <bios path="quasi88/n88.rom"      md5="22be239bc0c4298bc0561252eed98633,f7cba6a308c2718dbe97e60e46ddd66a,4f984e04a99d56c4cfe36115415d6eb8" core="libretro/quasi88" note="BASIC rom" />
@@ -143,12 +143,12 @@
     <bios path="pcengine/gexpress.pce" md5="6d2cb14fc3e1f65ceb135633d1694122" mandatory="false" core="libretro/mednafen_supergrafx,libretro/mednafen_pce_fast" />
   </system>
   <system fullname="NEC SuperGrafx" platform="supergrafx">
-    <bios path="pcengine/gexpress.pce" md5="6d2cb14fc3e1f65ceb135633d1694122" mandatory="false" core="libretro/mednafen_supergrafx,libretro/mednafen_pce_fast" />
+    <bios path="pcengine/gexpress.pce" md5="6d2cb14fc3e1f65ceb135633d1694122" mandatory="false" core="libretro/mednafen_supergrafx,libretro/mednafen_pce_fast,libretro/geargrafx" />
   </system>
   <system fullname="NEC PC-Engine CD" platform="pcenginecd">
 	  <bios path="pcenginecd/syscard3.pce" md5="ff1a674273fe3540ccef576376407d1d,1e47a1780aaa7e277a3896c1ba00e317,38179df8f4ac870017db21ebcbf53114" core="libretro/mednafen_supergrafx,libretro/mednafen_pce_fast,libretro/geargrafx" />
-    <bios path="pcenginecd/syscard1.pce" md5="9f770275393b8627cf9d24e5c56d2ab9" mandatory="false" core="libretro/mednafen_supergrafx,libretro/mednafen_pce_fast" />
-    <bios path="pcenginecd/syscard2.pce" md5="424f1d6bf93259bf255afa7d1dc9f721" mandatory="false" core="libretro/mednafen_supergrafx,libretro/mednafen_pce_fast" />
+    <bios path="pcenginecd/syscard1.pce" md5="9f770275393b8627cf9d24e5c56d2ab9" mandatory="false" core="libretro/mednafen_supergrafx,libretro/mednafen_pce_fast,libretro/geargrafx" />
+    <bios path="pcenginecd/syscard2.pce" md5="424f1d6bf93259bf255afa7d1dc9f721" mandatory="false" core="libretro/mednafen_supergrafx,libretro/mednafen_pce_fast,libretro/geargrafx" />
     <bios path="pcenginecd/syscard2u.pce" md5="94279f315e8b52904f65ab3108542afe" mandatory="false" core="libretro/mednafen_pce_fast" />
     <bios path="pcenginecd/syscard3u.pce" md5="0754f903b52e3b3342202bdafb13efa5" mandatory="false" core="libretro/mednafen_pce_fast" />
     <bios path="pcengine/gexpress.pce" md5="6d2cb14fc3e1f65ceb135633d1694122" mandatory="false" core="libretro/mednafen_supergrafx,libretro/mednafen_pce_fast,libretro/geargrafx" />
@@ -252,7 +252,7 @@
                                            919fd0f045299f101cf7757e5e058c41,b2ecabc15b65afef96331be46f2a2cd4,
                                            e5ea0f216fb446f1c4a4f476bc5f03d4,941baac767269649f92f7918dd5740b8,
                                            b338bacb2fc453bab61bcc1e2cf5076b" core="hatari,libretro-hatari" note="FALCON 30/40 bios." />
-      <bios path="atarist/emutos.img" md5="e2c861c588fca2d0cf6be3df3aaf05f2" mandatory="true" hashMatchMandatory="true" core="hatari,libretro/hatari" note="EMUTOS Open-source bios. 99% Compatible with all atari machines." />
+      <bios path="atarist/emutos.img" md5="e2c861c588fca2d0cf6be3df3aaf05f2" mandatory="true" hashMatchMandatory="true" core="hatari,libretro/hatari" note="EMUTOS Open-source bios. 99% Compatible with all Atari machines." />
   </system>
   <system fullname="Magnavox Odyssey²" platform="o2em">
     <bios path="o2em/o2rom.bin" md5="562d5ebf9e030a40d6fabfc2f33139fd" core="libretro/o2em" />
@@ -295,7 +295,7 @@
     <bios path="scph101.bin"  md5="6E3735FF4C7DC899EE98981385F6F3D0" core="libretro/pcsx_rearmed" note="Recommended for better compatibility." />
     <bios path="scph7001.bin" md5="1e68c231d0896b7eadcad1d7d8e76129" core="libretro/pcsx_rearmed" note="Recommended for better compatibility." />
     <bios path="scph1001.bin" md5="dc2b9bf8da62ec93e868cfd29f0d067d,924e392ed05558ffdb115408c263dccf" core="libretro/pcsx_rearmed" note="Recommended for better compatibility." />
-    <bios path="ps1_rom.bin" md5="81bbe60ba7a3d1cea1d48c14cbcc647b" core="libretro/swanstation,duckstation" mandatory="false" note="Bios you can grab in PS3 firmware upgrade. Compatible with all regions, can replace all others bios." />
+    <bios path="ps1_rom.bin"  md5="81bbe60ba7a3d1cea1d48c14cbcc647b" core="libretro/swanstation,duckstation" mandatory="false" note="Bios you can grab in PS3 firmware upgrade. Compatible with all regions, can replace all others bios." />
   </system>
   <system fullname="Sony Playstation 2" platform="ps2">
     <bios path="ps2/ps2-0230a-20080220.bin" md5="21038400dc633070a78ad53090c53017" core="libretro/pcsx2,pcsx2" note="Recommended for better compatibility." />
