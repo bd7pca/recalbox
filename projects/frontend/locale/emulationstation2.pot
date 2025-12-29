@@ -6813,3 +6813,63 @@ msgstr ""
 #:
 msgid "JOIN AS VIEWER"
 msgstr ""
+
+#:
+msgid "RECALCARDS SETTINGS"
+msgstr ""
+
+#:
+msgid "Recalbox Card Reader options and configuration."
+msgstr ""
+
+#:
+msgid "CARD READER"
+msgstr ""
+
+#:
+msgid "Card Reader Version and status."
+msgstr ""
+
+#:
+msgid "BOOT ON CARD"
+msgstr ""
+
+#:
+msgid "Boot on the card when inserted at Recalbox boot."
+msgstr ""
+
+#:
+msgid "RECALBOX BOOT VIDEOS"
+msgstr ""
+
+#:
+msgid "Enable or disable recalbox videos on boot."
+msgstr ""
+
+#:
+msgid "Console Mode"
+msgstr ""
+
+#:
+msgid "Start Recalbox in console mode, where only cards can be played."
+msgstr ""
+
+#:
+msgid "Console Mode exit key"
+msgstr ""
+
+#:
+msgid "Select how to exit console mode."
+msgstr ""
+
+#:
+msgid "Console Mode video"
+msgstr ""
+
+#:
+msgid " AVAILABLE)"
+msgstr ""
+
+#:
+msgid "UP TO DATE"
+msgstr ""

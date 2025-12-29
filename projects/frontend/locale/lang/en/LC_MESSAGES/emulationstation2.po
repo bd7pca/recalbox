@@ -6741,3 +6741,63 @@ msgstr "ENABLE SIDE NAVIGATION IN GAME LISTS"
 msgid "JOIN AS VIEWER"
 msgstr "JOIN AS VIEWER"
 
+#: 
+msgid "RECALCARDS SETTINGS"
+msgstr "RECALCARDS SETTINGS"
+
+#: 
+msgid "Recalbox Card Reader options and configuration."
+msgstr "Recalbox Card Reader options and configuration."
+
+#: 
+msgid "CARD READER"
+msgstr "CARD READER"
+
+#: 
+msgid "Card Reader Version and status."
+msgstr "Card Reader Version and status."
+
+#: 
+msgid "BOOT ON CARD"
+msgstr "BOOT ON CARD"
+
+#: 
+msgid "Boot on the card when inserted at Recalbox boot."
+msgstr "Boot on the card when inserted at Recalbox boot."
+
+#: 
+msgid "RECALBOX BOOT VIDEOS"
+msgstr "RECALBOX BOOT VIDEOS"
+
+#: 
+msgid "Enable or disable recalbox videos on boot."
+msgstr "Enable or disable Recalbox videos on boot."
+
+#: 
+msgid "Console Mode"
+msgstr "Console Mode"
+
+#: 
+msgid "Start Recalbox in console mode, where only cards can be played."
+msgstr "Start Recalbox in console mode, where only cards can be played."
+
+#: 
+msgid "Console Mode exit key"
+msgstr "Console Mode exit key"
+
+#: 
+msgid "Select how to exit console mode."
+msgstr "Select how to exit console mode."
+
+#: 
+msgid "Console Mode video"
+msgstr "Console Mode video"
+
+#: 
+msgid " AVAILABLE)"
+msgstr " AVAILABLE)"
+
+#: 
+msgid "UP TO DATE"
+msgstr "UP TO DATE"
+
