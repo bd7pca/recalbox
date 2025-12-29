@@ -6746,3 +6746,63 @@ msgstr "HABILITAR LA NAVEGACIÓN LATERAL EN LAS LISTAS DE JUEGOS"
 msgid "JOIN AS VIEWER"
 msgstr "ÚNETE COMO ESPECTADOR"
 
+#: 
+msgid "RECALCARDS SETTINGS"
+msgstr "CONFIGURACIÓN DE RECALCARDS"
+
+#: 
+msgid "Recalbox Card Reader options and configuration."
+msgstr "Opciones y configuración del lector de tarjetas Recalbox."
+
+#: 
+msgid "CARD READER"
+msgstr "LECTOR DE TARJETAS"
+
+#: 
+msgid "Card Reader Version and status."
+msgstr "Versión y estado del lector de tarjetas."
+
+#: 
+msgid "BOOT ON CARD"
+msgstr "ARRANQUE DESDE TARJETA"
+
+#: 
+msgid "Boot on the card when inserted at Recalbox boot."
+msgstr "Inicia Recalbox con el juego de la tarjeta insertada."
+
+#: 
+msgid "RECALBOX BOOT VIDEOS"
+msgstr "VIDEOS DE INICIO DE RECALBOX"
+
+#: 
+msgid "Enable or disable recalbox videos on boot."
+msgstr "Activa o desactiva los vídeos de recalbox al arranque."
+
+#: 
+msgid "Console Mode"
+msgstr "Modo Consola"
+
+#: 
+msgid "Start Recalbox in console mode, where only cards can be played."
+msgstr "Inicia Recalbox en modo consola, donde sólo se pueden lanzar los juegos de las tarjetas."
+
+#: 
+msgid "Console Mode exit key"
+msgstr "tecla de salida del Modo Consola"
+
+#: 
+msgid "Select how to exit console mode."
+msgstr "Selecciona cómo salir del modo consola."
+
+#: 
+msgid "Console Mode video"
+msgstr "Vídeo del modo consola"
+
+#: 
+msgid " AVAILABLE)"
+msgstr " DISPONIBLE)"
+
+#: 
+msgid "UP TO DATE"
+msgstr "ACTUALIZADO"
+
