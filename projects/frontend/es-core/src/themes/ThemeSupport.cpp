@@ -48,6 +48,7 @@ void ThemeSupport::InitializeStatics()
       case ThemePropertyName::IconB: sArray[i] = ThemePropertyType::Path; break;
       case ThemePropertyName::IconColor: sArray[i] = ThemePropertyType::Color; break;
       case ThemePropertyName::IconBios:
+      case ThemePropertyName::IconCardReader:
       case ThemePropertyName::IconControllers:
       case ThemePropertyName::IconDownload:
       case ThemePropertyName::IconFastShutdown:
@@ -438,6 +439,7 @@ HashMap<ThemeElementType, ThemePropertyNameBits>& ThemeSupport::ElementMap()
           ThemePropertyName::IconTate,
           ThemePropertyName::IconArcade,
           ThemePropertyName::IconDownload,
+          ThemePropertyName::IconCardReader,
         },
       },
       {
@@ -567,6 +569,7 @@ HashMap<String, ThemePropertyName>& ThemeSupport::PropertyName()
     { "iconArcade", ThemePropertyName::IconArcade },
     { "iconB", ThemePropertyName::IconB },
     { "iconBios", ThemePropertyName::IconBios },
+    { "iconCardReader", ThemePropertyName::IconCardReader },
     { "iconColor", ThemePropertyName::IconColor },
     { "iconControllers", ThemePropertyName::IconControllers },
     { "iconDownload", ThemePropertyName::IconDownload },
@@ -678,6 +681,7 @@ String ThemeSupport::ReversePropertyName(ThemePropertyName name)
     { ThemePropertyName::IconArcade, "iconArcade" },
     { ThemePropertyName::IconB, "iconB" },
     { ThemePropertyName::IconBios, "iconBios" },
+    { ThemePropertyName::IconCardReader, "iconCardReader" },
     { ThemePropertyName::IconColor, "iconColor" },
     { ThemePropertyName::IconControllers, "iconControllers" },
     { ThemePropertyName::IconDownload, "iconDownload" },
