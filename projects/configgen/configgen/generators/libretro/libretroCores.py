@@ -306,7 +306,6 @@ class LibretroCores:
             coreSettings.setString("reicast_anisotropic_filtering", '"4"')
             coreSettings.setString("reicast_sh4clock", '"200"')
 
-    @staticmethod
     def configureSwanstation(self, coreSettings: keyValueSettings):
         coreSettings.setString("duckstation_Controller2.Type", '"DigitalController"')
         coreSettings.setString("swanstation_ControllerPorts_MultitapMode", '"Disabled"')
@@ -422,7 +421,6 @@ class LibretroCores:
             coreSettings.setString('desmume_pointer_type', '"touch"')
         pass
 
-    @staticmethod
     def configurePCSXRearmed(self, coreSettings: keyValueSettings):
         coreSettings.setString("pcsx_rearmed_multitap", '"disabled"')
         if len(self.controllers) > 2:
@@ -430,7 +428,6 @@ class LibretroCores:
         if len(self.controllers) > 7:
             coreSettings.setString("pcsx_rearmed_multitap", '"ports 1 and 2"')
 
-    @staticmethod
     def configureBeetlePSX(self, coreSettings: keyValueSettings):
         coreSettings.setString("beetle_psx_enable_multitap_port1", '"disabled"')
         coreSettings.setString("beetle_psx_enable_multitap_port2", '"disabled"')
