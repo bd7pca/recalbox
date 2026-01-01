@@ -419,7 +419,6 @@ HashMap<ThemeElementType, ThemePropertyNameBits>& ThemeSupport::ElementMap()
         {
           ThemePropertyName::IconKodi,
           ThemePropertyName::IconSystem,
-          ThemePropertyName::IconSystem,
           ThemePropertyName::IconUpdates,
           ThemePropertyName::IconControllers,
           ThemePropertyName::IconGames,
