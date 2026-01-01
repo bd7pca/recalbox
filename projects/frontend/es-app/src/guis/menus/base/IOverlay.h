@@ -22,7 +22,7 @@ class IOverlay
      * so that the text won't draw over the overlay if required
      * @param labelWidth Menu label width in pixel
      * @param area item rectangle
-     * @param text color
+     * @param color text color
      * @param selected True if the item is selected, false otherwise
      */
     virtual void OverlayDraw(int labelWidth, const Rectangle& area, Colors::ColorRGBA color, bool selected) = 0;

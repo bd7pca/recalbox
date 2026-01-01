@@ -178,7 +178,7 @@ class Menu : public Gui
     /*!
      * @brief Add Submenu
      * @param label Label
-     * @param func Method to call back when selected
+     * @param interface Callback interface when a new value is selected
      * @param help Help string
      * @param unselectable Grayed ?
      * @param helpUnselectable Help string when the item is unselectable
@@ -189,7 +189,7 @@ class Menu : public Gui
     /*!
      * @brief Add Submenu
      * @param label Label
-     * @param func Method to call back when selected
+     * @param interface Callback interface when a new value is selected
      * @param unselectable Grayed ?
      * @param helpUnselectable Help string when the item is unselectable
      * @return Item index
@@ -203,7 +203,7 @@ class Menu : public Gui
      * @brief Add Submenu with Icon
      * @param label Label
      * @param icon Icon image path
-     * @param func Method to call back when selected
+     * @param interface Callback interface when a new value is selected
      * @param help Help string
      * @param unselectable Grayed ?
      * @param helpUnselectable Help string when the item is unselectable
@@ -215,7 +215,7 @@ class Menu : public Gui
      * @brief Add Submenu with Icon
      * @param label Label
      * @param icon Icon image path
-     * @param func Method to call back when selected
+     * @param interface Callback interface when a new value is selected
      * @param unselectable Grayed ?
      * @param helpUnselectable Help string when the item is unselectable
      * @return Item index
@@ -227,9 +227,9 @@ class Menu : public Gui
 
     /*!
      * @brief Add a switch menu entry
-     * @param text Menu text
+     * @param label Menu text
      * @param value Initial value
-     * @param callback Callback when entry changes
+     * @param interface Callback interface when a new value is selected
      * @param help Help text
      * @param unselectable Grayed ?
      * @param helpUnselectable Help string when the item is unselectable
@@ -239,9 +239,9 @@ class Menu : public Gui
 
     /*!
      * @brief Add a switch menu entry
-     * @param text Menu text
+     * @param label Menu text
      * @param value Initial value
-     * @param callback Callback when entry changes
+     * @param interface Callback interface when a new value is selected
      * @param unselectable Grayed ?
      * @param helpUnselectable Help string when the item is unselectable
      * @return Item index
@@ -254,9 +254,9 @@ class Menu : public Gui
     /*!
      * @brief Add a switch menu entry
      * @param icon icon type
-     * @param text Menu text
+     * @param label Menu text
      * @param value Initial value
-     * @param callback Callback when entry changes
+     * @param interface Callback interface when a new value is selected
      * @param help Help text
      * @param unselectable Grayed ?
      * @param helpUnselectable Help string when the item is unselectable
@@ -267,9 +267,9 @@ class Menu : public Gui
     /*!
      * @brief Add a switch menu entry
      * @param icon icon type
-     * @param text Menu text
+     * @param label Menu text
      * @param value Initial value
-     * @param callback Callback when entry changes
+     * @param interface Callback interface when a new value is selected
      * @param unselectable Grayed ?
      * @param helpUnselectable Help string when the item is unselectable
      * @return Item index
@@ -282,9 +282,9 @@ class Menu : public Gui
     /*!
      * @brief Add a switch menu entry
      * @param icon Direct icon path
-     * @param text Menu text
+     * @param label Menu text
      * @param value Initial value
-     * @param callback Callback when entry changes
+     * @param interface Callback interface when a new value is selected
      * @param help Help text
      * @param unselectable Grayed ?
      * @param helpUnselectable Help string when the item is unselectable
@@ -295,9 +295,9 @@ class Menu : public Gui
     /*!
      * @brief Add a switch menu entry
      * @param icon Direct icon path
-     * @param text Menu text
+     * @param label Menu text
      * @param value Initial value
-     * @param callback Callback when entry changes
+     * @param interface Callback interface when a new value is selected
      * @param unselectable Grayed ?
      * @param helpUnselectable Help string when the item is unselectable
      * @return Item index
@@ -311,7 +311,7 @@ class Menu : public Gui
      * @brief Add a rating menu entry
      * @param label Menu text
      * @param value Initial value
-     * @param callback Callback when entry changes
+     * @param interface Callback interface when a new value is selected
      * @param help Help text
      * @return rating component
      */
@@ -321,7 +321,7 @@ class Menu : public Gui
      * @brief Add a rating menu entry
      * @param label Menu text
      * @param value Initial value
-     * @param callback Callback when entry changes
+     * @param interface Callback interface when a new value is selected
      * @return rating component
      */
     ItemRating* AddRating(const String& label, float value, int id, IRatingChanged* interface)
@@ -466,7 +466,7 @@ class Menu : public Gui
 
     /*!
      * @brief Add a Slider menu entry
-     * @param text Menu text
+     * @param label Menu text
      * @param min Minimum value
      * @param max Maximum value
      * @param value Initial value
@@ -502,7 +502,7 @@ class Menu : public Gui
      * @brief Add a choice list
      * @tparam T Select object type
      * @param label Menu text (and selection window title)
-     * @param callback Callback when a new value is selected
+     * @param interface Callback interface when a new value is selected
      * @param entries Entries to add to the list
      * @param unselectable Grayed ?
      * @param helpUnselectable Help string when the item is unselectable
@@ -537,7 +537,7 @@ class Menu : public Gui
      * @brief Add a multi-choice list
      * @tparam T Select object type
      * @param label item label (and selection window title)
-     * @param callback Callback when a new value is selected
+     * @param interface Callback interface when a new value is selected
      * @param entries Entries to add to the list
      * @param unselectable Grayed ?
      * @param helpUnselectable Help string when the item is unselectable
@@ -600,6 +600,13 @@ class Menu : public Gui
         SetMenuSize(false);
         mMenuInitialized = true;
       }
+      ItemBase* newlySelected = mList->getSelected();
+      if (newlySelected != mLastSelectedItem)
+      {
+        if (mLastSelectedItem != nullptr) mLastSelectedItem->LoseFocus();
+        newlySelected->GainFocus();
+        mLastSelectedItem = newlySelected;
+      }
       mList->getSelected()->Update(deltaTime);
     }
 
@@ -625,6 +632,8 @@ class Menu : public Gui
     String mTitle;
     //! Footer
     String mFooter;
+    //! Previously selected item (or nullptr)
+    ItemBase* mLastSelectedItem;
     //! Margin from border to text
     int mTextMargin;
     //! Margin from border to icon
@@ -703,8 +712,8 @@ class Menu : public Gui
      * @brief Apply (draw) an overlay in the given item rectangle and adjust rectangle position/size
      * so that the text won't draw over the overlay if required
      * @param parentTrans Parent transform matrice
-     * @param leftWidth Left overlay width
-     * @param rightWidth Right overlay width
+     * @param leftOverrideWidth Left overlay width
+     * @param rightOverrideWidth Right overlay width
      * @param labelWidth Cell's label width in pixel
      * @param area item rectangle
      * @param data Linked data

@@ -8,6 +8,9 @@
 template<typename T> class ITextListComponentOverlay
 {
   public:
+    //! Default destructor
+    virtual ~ITextListComponentOverlay() = default;
+
     /*!
      * @brief Apply (draw) an overlay in the given item rectangle and adjust rectangle position/size
      * so that the text won't draw over the overlay if required
