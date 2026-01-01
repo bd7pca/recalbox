@@ -205,6 +205,9 @@ template<typename T> class ItemSelectorBase : public ItemBase
       if (mQuickSelectionTimer > 0) Fire();
     }
 
+    //! Lose focus
+    void LoseFocus() final { Flush(); }
+
     /*
      * Accessors
      */
@@ -266,7 +269,6 @@ template<typename T> class ItemSelectorBase : public ItemBase
      * @brief Rebuild the item using a new array of data. Previous selection is the new initial data
      * and the first available data is the default
      * @param values New values
-     * @param defaultValue Default value
      */
     ItemSelectorBase<T>& ChangeSelectionItems(const List& values)
     {
@@ -385,9 +387,8 @@ template<typename T> class ItemSelectorBase : public ItemBase
     /*!
      * @brief Apply (draw) an overlay in the given item rectangle and adjust rectangle position/size
      * so that the text won't draw over the overlay if required
-     * @param menudata Parent menu
      * @param area item rectangle
-     * @param text color
+     * @param color text color
      */
     void OverlayDraw(int labelWidth, const Rectangle& area, Colors::ColorRGBA color, bool selected) final
     {
@@ -420,14 +421,14 @@ template<typename T> class ItemSelectorBase : public ItemBase
 
     /*!
      * @brief Get the left offset (margin to the text) if any
-     * @param menudata Parent menu
+     * @param labelWidth Left label width
      * @return left offset
      */
     float OverlayLeftOffset(int labelWidth) final { (void)labelWidth; return 0.f; }
 
     /*!
      * @brief Get the right offset (margin from text to right limit) if any
-     * @param menudata Parent menu
+     * @param labelWidth Left label width
      * @return right offset
      */
     float OverlayRightOffset(int labelWidth) final
@@ -635,8 +636,8 @@ template<typename T> class ItemSelectorBase : public ItemBase
          * @brief Apply (draw) an overlay in the given item rectangle and adjust rectangle position/size
          * so that the text won't draw over the overlay if required
          * @param parentTrans Parent transform matrice
-         * @param leftWidth Left overlay width
-         * @param rightWidth Right overlay width
+         * @param leftOverrideWidth Left overlay width
+         * @param leftOverrideWidth Right overlay width
          * @param labelWidth Cell's label width in pixel
          * @param area item rectangle
          * @param data Linked data
@@ -816,8 +817,6 @@ template<typename T> class ItemSelectorBase : public ItemBase
 
     /*!
      * @brief Show GUI
-     * @param value
-     * @param selected
      */
     void ShowGUI()
     {
