@@ -37,6 +37,7 @@ enum class ThemePropertyName
   IconArcade,
   IconB,
   IconBios,
+  IconCardReader,
   IconColor,
   IconControllers,
   IconDownload,
