@@ -147,7 +147,7 @@ class ItemBase : public IOverlay
     bool IsEditor()  const { return mType == Type::Editor;  }
     bool IsRating()  const { return mType == Type::Rating;  }
     bool IsAction()  const { return mType == Type::Action;  }
-    bool IsBar()     const { return mType == Type::Bar;  }
+    bool IsBar()     const { return mType == Type::Bar;     }
 
     /*
      * Get typed children
@@ -190,6 +190,20 @@ class ItemBase : public IOverlay
      * @return True if the underlying value of the iten has changed since its creation
      */
     virtual bool HasChanged() = 0;
+
+    /*
+     * Focus processing
+     */
+
+    /*!
+     * @brief Called when the item gain focus
+     */
+    virtual void GainFocus() {}
+
+    /*!
+     * @brief Called when the item Lose focus
+     */
+    virtual void LoseFocus() {}
 
     /*
      * Context
