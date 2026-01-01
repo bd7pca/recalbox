@@ -270,10 +270,11 @@ void MarkdownText::OnApplyThemeElement(const ThemeElement& element, ThemePropert
       GetAllFontsFrom(element.AsPath(ThemePropertyName::FontPath), Path::Empty,
                       element.HasProperty(ThemePropertyName::FontSize) ? element.AsFloat(ThemePropertyName::FontSize) : 0.f); // No fixed font in theme for now
   }
+  RebuildRequired();
 }
 
 void MarkdownText::GetAllFontsFrom(const Path& baseFontFile, const Path& fixedFontFile, float size)
-{;
+{
   FontManager& font = FontManager::Instance();
   if (size != 0.f)
     mFontHolder = MarkdownFontHolder(font.FromTemplateResized(baseFontFile, FontTemplate::Tiny, size),
