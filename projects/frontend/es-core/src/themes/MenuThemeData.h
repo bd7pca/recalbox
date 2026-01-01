@@ -70,7 +70,7 @@ class MenuThemeData : private INoCopy
         Path mCheckBox;
         Path mCheckBoxFilled;
 
-        //! Allow access to the private area to the enlosing class
+        //! Allow access to the private area to the enclosing class
         friend class MenuThemeData;
     };
 
@@ -191,7 +191,7 @@ class MenuThemeData : private INoCopy
         Path mThemes;
         Path mCardReader;
 
-        //! Allow access to the private area to the enlosing class
+        //! Allow access to the private area to the enclosing class
         friend class MenuThemeData;
     };
 
