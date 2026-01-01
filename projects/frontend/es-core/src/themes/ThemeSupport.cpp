@@ -671,6 +671,7 @@ String ThemeSupport::ReversePropertyName(ThemePropertyName name)
     { ThemePropertyName::FilledPath, "filledPath" },
     { ThemePropertyName::FontPath, "fontPath" },
     { ThemePropertyName::FontSize, "fontSize" },
+    { ThemePropertyName::FontStyle, "fontStyle" },
     { ThemePropertyName::FontColor, "fontColor" },
     { ThemePropertyName::ForceUppercase, "forceUppercase" },
     { ThemePropertyName::Height, "height" },
