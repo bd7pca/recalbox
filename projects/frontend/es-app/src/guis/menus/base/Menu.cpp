@@ -34,6 +34,7 @@ Menu::Menu(WindowManager& window, const InheritableContext& context, const Strin
   , mGrid(window, Vector2i(1, 3))
   , mTitle(title)
   , mFooter(footer)
+  , mLastSelectedItem(nullptr)
   , mTextMargin(3 + Renderer::Instance().DisplayWidthAsInt() / 320)
   , mIconMargin(3 + Renderer::Instance().DisplayWidthAsInt() / 320)
   , mInitialIndex(0)
