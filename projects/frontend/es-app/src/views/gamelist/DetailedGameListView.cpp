@@ -1088,10 +1088,10 @@ HeaderData* DetailedGameListView::NeedHeader(FileData* previous, FileData* next,
     case FileSorts::Sorts::PlayCountDescending:
     {
       static int sPow10[8] = { 1, 10, 100, 1000, 10000, 100000, 1 };
-      int previousLog = previous == nullptr ? -1 : (int)log10((float)previous->Metadata().PlayCount() + 1);
+      int previousLog = previous == nullptr ? -1 : (int)log10((float)previous->Metadata().PlayCount() + .01f);
       previousLog = Math::clampi(previousLog, 0, 6);
       int previousValue = previous == nullptr ? -1 : previous->Metadata().PlayCount() / sPow10[previousLog];
-      int nextLog = (int)log10((float)next->Metadata().PlayCount() + 1);
+      int nextLog = (int)log10((float)next->Metadata().PlayCount() + .01f);
       nextLog = Math::clampi(nextLog, 0, 6);
       int nextValue = next->Metadata().PlayCount() / sPow10[nextLog];
       if (previousLog != nextLog || previousValue != nextValue)
