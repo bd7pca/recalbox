@@ -96,6 +96,7 @@ bool GuiMsgBoxScroll::ProcessInput(const InputCompactEvent& event)
 		return true;
 	}
 
+	if (mMessage->ProcessInput(event)) return true;
 	return Component::ProcessInput(event);
 }
 
@@ -116,4 +117,12 @@ GuiMsgBoxScroll* GuiMsgBoxScroll::SetDefaultButton(int index)
     mButtonGrid->setCursorTo(mButtons[index]);
 
   return this;
+}
+
+bool GuiMsgBoxScroll::CollectHelpItems(Help& help)
+{
+	help.Clear();
+	mGrid.CollectHelpItems(help);
+	help.Set(HelpType::Joy2UpDown, _("Scroll manually"));
+	return true;
 }

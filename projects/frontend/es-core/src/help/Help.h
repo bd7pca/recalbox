@@ -141,6 +141,6 @@ class Help
       return true;
     }
 
-    static HelpType Valid() { return RecalboxConf::Instance().GetSwapValidateAndCancel() ?  HelpType::A : HelpType::B; }
+    static HelpType Valid() { return RecalboxConf::Instance().GetSwapValidateAndCancel() ? HelpType::A : HelpType::B; }
     static HelpType Cancel(){ return RecalboxConf::Instance().GetSwapValidateAndCancel() ? HelpType::B : HelpType::A; }
 };
