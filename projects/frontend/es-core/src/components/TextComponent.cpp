@@ -206,7 +206,7 @@ void TextComponent::OnApplyThemeElement(const ThemeElement& element, ThemeProper
 
     setMultiline(element.HasProperty(ThemePropertyName::Multiline) ? element.AsBool(ThemePropertyName::Multiline) : mIsMultiline);
     setUppercase(element.HasProperty(ThemePropertyName::ForceUppercase) ? element.AsBool(ThemePropertyName::ForceUppercase) : mUppercase);
-    mAlignment = element.HasProperty(ThemePropertyName::Alignment) ? element.AsAlignment(ThemePropertyName::Alignment) : mAlignment;
+    mAlignment = element.HasProperty(ThemePropertyName::Alignment) ? element.AsAlignment(ThemePropertyName::Alignment) : Alignment::CenterLeft;
   }
 
   if (hasFlag(properties, ThemePropertyCategory::Font))
