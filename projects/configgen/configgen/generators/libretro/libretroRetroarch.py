@@ -377,8 +377,11 @@ class LibretroRetroarch:
         settings.setBool("sort_savefiles_enable", False)
         settings.setBool("sort_savestates_enable", False)
 
-        # Core assets path for dolphin
-        settings.setString("core_assets_directory", "/recalbox/share/bios/dolphin-emu/")
+        # Core assets path for dolphin only
+        if self.system.Core == "dolphin":
+            settings.setString("core_assets_directory", "/recalbox/share/bios/dolphin-emu/")
+        else:
+            settings.removeOption("core_assets_directory")      
 
         # Use bios in directories
         # Most of the case are by core name
