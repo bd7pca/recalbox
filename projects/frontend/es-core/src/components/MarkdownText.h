@@ -15,9 +15,7 @@ class MarkdownText : public ThemableComponent
   public:
     /*!
      * @brief Constructor
-     * @param text Text
-     * @param color Color template
-     * @param alignment Alignment
+     * @param window Window manager
      */
     explicit MarkdownText(WindowManager& window)
       : MarkdownText(window, String::Empty, *ThemeManager::Instance().Menu().SmallText().font, ThemeManager::Instance().Menu().SmallText().color, ::Alignment::TopLeft, true)
@@ -25,6 +23,7 @@ class MarkdownText : public ThemableComponent
 
     /*!
      * @brief Constructor
+     * @param window Window manager
      * @param text Text
      * @param color Color template
      * @param alignment Alignment
@@ -35,6 +34,7 @@ class MarkdownText : public ThemableComponent
 
     /*!
      * @brief Constructor
+     * @param window Window manager
      * @param text Text
      * @param color Color template
      * @param alignment Alignment
@@ -46,24 +46,26 @@ class MarkdownText : public ThemableComponent
 
     /*!
      * @brief Constructor
+     * @param window Window manager
      * @param text Text
      * @param font Font template
      * @param color Color template
      * @param alignment Alignment
      */
-    MarkdownText(WindowManager& window, const String& text, NewFont& font, Colors::ColorARGB color, ::Alignment alignment)
+    MarkdownText(WindowManager& window, const String& text, const NewFont& font, Colors::ColorARGB color, ::Alignment alignment)
       : MarkdownText(window, text, font, color, alignment, false)
     {}
 
     /*!
      * @brief Constructor
+     * @param window Window manager
      * @param text Text
      * @param font Font template
      * @param color Color template
      * @param alignment Alignment
      * @param autoscroll Auto-scrolling if text height > size height
      */
-    MarkdownText(WindowManager& window, const String& text, NewFont& font, Colors::ColorARGB color, ::Alignment alignment, bool autoscroll)
+    MarkdownText(WindowManager& window, const String& text, const NewFont& font, Colors::ColorARGB color, ::Alignment alignment, bool autoscroll)
       : ThemableComponent(window)
       , mText(text)
       , mColor(color)
@@ -80,7 +82,9 @@ class MarkdownText : public ThemableComponent
       , mLastDirection(0)
       , mScrollStep(ScrollSteps::LeftPause)
       , mAlignment(alignment)
+      , mManualScrollingTimer(0)
       , mAutoScroll(autoscroll)
+      , mOriginalAutoScroll(autoscroll)
     {
       GetAllFontsFrom(font.GetPath(), font.GetPath(), 0);
     }
@@ -105,7 +109,7 @@ class MarkdownText : public ThemableComponent
      */
 
     //! Set Font
-    void SetFont(NewFont* font) { GetAllFontsFrom(font->GetPath(), font->GetPath(), 0); RebuildRequired(); }
+    void SetFont(const NewFont* font) { GetAllFontsFrom(font->GetPath(), font->GetPath(), 0); RebuildRequired(); }
     //! Set text
     MarkdownText& SetText(const char* text) { SetText(String(text)); return *this; }
     //! Set text
@@ -127,21 +131,25 @@ class MarkdownText : public ThemableComponent
         None           = 0,
         FontBold       = 1,  //!< Drow the chunk bold
         FontItalic     = 2,  //!< Drow the chunk italic
-        FontStrikeThru = 4,  //!< Drow the chunk Strike thru
+        FontStrikeThru = 4,  //!< Drow the chunk Strike through
         FontUnderline  = 8,  //!< Drow the chunk Underline
         Separator      = 16,  //!< Draw a separator line after the chunk
         Bullet         = 32, //!< Draw a bullet in front of this chunk
         Numbered       = 64, //!< Draw a number in front of this chunk
     };
 
-  protected:
-    void onSizeChanged() override;
+    /*!
+     * @brief Process right joystick text scrolling control
+     * @param event Compact event
+     * @return Implementation must return true if it consumed the event.
+     */
+    bool ProcessInput(const InputCompactEvent& event) override;
 
     /*!
      * @brief Called once per frame, after Update
-     * Implement your own Render() to draw your own compponents or over-drawings
+     * Implement your own Render() to draw your own components or over-drawings
      * First, execute: 	Transform4x4f trans = (parentTrans * getTransform()).round();
-	   *                  Renderer::setMatrix(trans);
+     *                  Renderer::setMatrix(trans);
      * Then draw your components
      * Finally, call your base.Render(trans) to draw animations and childrens
      * @param parentTrans Transformation
@@ -154,6 +162,9 @@ class MarkdownText : public ThemableComponent
      */
     void Update(int deltaTime) final;
 
+  protected:
+    void onSizeChanged() override;
+
     //! Scale opacity
     void setOpacity(unsigned char opacity) final;
 
@@ -162,7 +173,7 @@ class MarkdownText : public ThemableComponent
      * @param element Theme element
      * @param properties Properties to set
      */
-    void OnApplyThemeElement(const ThemeElement& theme, ThemePropertyCategory properties) override;
+    void OnApplyThemeElement(const ThemeElement& element, ThemePropertyCategory properties) override;
 
     /*!
      * @brief Return theme element type
@@ -203,7 +214,7 @@ class MarkdownText : public ThemableComponent
     enum class ScrollSteps
     {
       LeftPause,     //!< Start with a smart pause
-      ScrollToRight, //!< Scroll until th elast char is visible
+      ScrollToRight, //!< Scroll until the last char is visible
       RightPause,    //!< Smart pause again to let the user read the end
       RollOver,      //!< Scroll until text #2 left part is on the start position and then restart
     };
@@ -211,13 +222,14 @@ class MarkdownText : public ThemableComponent
     static constexpr int sScrollSpeed1 = 40; // In pixel per seconds
     static constexpr int sScrollSpeed2 = 80; // In pixel per seconds
     static constexpr int sScrollPause = 5000; // In milliseconds
+    static constexpr int sManualScrollInactivity = 10000; // In milliseconds
 
     // Chunk to draw
     struct Chunk
     {
       NewFont* Font;          //!< Font used to draw this chunk
       int XOffsetOrigin;      //!< Original offset from the left
-      int XOffset;            //!< Offset from the left (may be shifted by alignment)
+      int XOffset;            //!< Offset from the left (might be shifted by alignment)
       int YOffset;            //!< Offset from the top
       int Width;              //!< Width of the chunk
       int OffsetInText;       //!< Start offset in text
@@ -250,8 +262,12 @@ class MarkdownText : public ThemableComponent
     //! Horizontal Alignment
     ::Alignment mAlignment;
 
+    //! Manual scrolling timer
+    int mManualScrollingTimer;
     //! Autoscroll?
     bool mAutoScroll;
+    //! Original autoscroll flag
+    bool mOriginalAutoScroll;
 
     /*!
      * @brief No rebuild required
@@ -264,7 +280,7 @@ class MarkdownText : public ThemableComponent
     void RealignChunks();
 
     /*!
-     * @brief Get all markdown font from
+     * @brief Get all Markdown font from
      * @param baseFontFile Regular font
      * @param fixedFontFile Fixed font
      * @param size Font size in screen ratio, or 0.f for default size
@@ -272,18 +288,11 @@ class MarkdownText : public ThemableComponent
     void GetAllFontsFrom(const Path& baseFontFile, const Path& fixedFontFile, float size);
 
     /*!
-     * @brief Draw all markdown lines
+     * @brief Draw all Markdown lines
      * @param inner Rectangle to draw in
      * @param offset Y Offset
      */
     void RenderMarkdown(const Rectangle& inner, int offset);
-
-    /*!
-     * @brief Process right joystick text scrollinh control
-     * @param event Compact event
-     * @return Implementation must return true if it consumed the event.
-     */
-    bool ProcessInput(const InputCompactEvent& event) override;
 };
 
 DEFINE_BITFLAG_ENUM(MarkdownText::DrawingProperties, unsigned char)

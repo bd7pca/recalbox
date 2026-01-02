@@ -46,24 +46,25 @@ class GuiMsgBoxScroll : public Gui
     {
     }
 
-	bool ProcessInput(const InputCompactEvent& event) override;
-	void onSizeChanged() override;
-  bool CollectHelpItems(Help& help)  override { return mGrid.CollectHelpItems(help); }
+		bool ProcessInput(const InputCompactEvent& event) override;
+		void onSizeChanged() override;
 
-  GuiMsgBoxScroll* SetDefaultButton(int index);
+	  GuiMsgBoxScroll* SetDefaultButton(int index);
+
+		bool CollectHelpItems(Help& help) final;
 
   private:
-	void deleteMeAndCall(const std::function<void()>& func);
+		void deleteMeAndCall(const std::function<void()>& func);
 
-	NinePatchComponent mBackground;
-	ComponentGrid mGrid;
+		NinePatchComponent mBackground;
+		ComponentGrid mGrid;
 
-	std::shared_ptr<TextScrollComponent> mTitle;
-  //std::shared_ptr<VerticalScrollableContainer> mMessageContainer;
-	std::shared_ptr<MarkdownText> mMessage;
-	std::vector< std::shared_ptr<ButtonComponent> > mButtons;
-	std::shared_ptr<ComponentGrid> mButtonGrid;
-	std::function<void()> mAcceleratorFunc;
+		std::shared_ptr<TextScrollComponent> mTitle;
+	  //std::shared_ptr<VerticalScrollableContainer> mMessageContainer;
+		std::shared_ptr<MarkdownText> mMessage;
+		std::vector< std::shared_ptr<ButtonComponent> > mButtons;
+		std::shared_ptr<ComponentGrid> mButtonGrid;
+		std::function<void()> mAcceleratorFunc;
 
-  int mSpace;
+	  int mSpace;
 };

@@ -302,8 +302,8 @@ bool MarkdownText::ProcessInput(const InputCompactEvent& event)
 {
   if (event.J2DownPressed()) { mLastDirection = 1; mAutoScroll = false; return true; }
   if (event.J2UpPressed()) { mLastDirection = -1; mAutoScroll = false; return true; }
-  if (event.J2DownReleased()) { mLastDirection = 0; return true; }
-  if (event.J2UpReleased()) { mLastDirection = 0; return true; }
+  if (event.J2DownReleased()) { mLastDirection = 0; mManualScrollingTimer = sManualScrollInactivity; return true; }
+  if (event.J2UpReleased()) { mLastDirection = 0; mManualScrollingTimer = sManualScrollInactivity;  return true; }
 
   return Component::ProcessInput(event);
 }
@@ -312,13 +312,22 @@ void MarkdownText::Update(int deltaTime)
 {
   int boxHeight = (int)mSize.y();
 
+  if (mManualScrollingTimer > 0)
+    if (mManualScrollingTimer -= deltaTime; mManualScrollingTimer <= 0)
+    {
+      mManualScrollingTimer = 0;
+      mAutoScroll = mOriginalAutoScroll;
+      mScrollStep = ScrollSteps::ScrollToRight;
+      mScrollTime = (mScrollOffset * 1000) / sScrollSpeed1;
+    }
+
   if (!mAutoScroll && mLastDirection != 0)
   {
-    mScrollOffset += mLastDirection * (Renderer::Instance().DisplayHeightAsInt() / 200);
+    mScrollOffset += mLastDirection * (Renderer::Instance().DisplayHeightAsInt() / 100);
     if (mScrollOffset < 0) mScrollOffset = 0;
     if (mScrollOffset > mTextHeight - boxHeight) mScrollOffset = mTextHeight - boxHeight;
   }
-  else if (mTextHeight > boxHeight)
+  else if (mTextHeight > boxHeight && mManualScrollingTimer <= 0)
   {
     switch (mScrollStep)
     {
@@ -342,8 +351,8 @@ void MarkdownText::Update(int deltaTime)
       }
       case ScrollSteps::RollOver:
       {
-        mScrollOffset = (mTextHeight - boxHeight) + (mScrollTime * sScrollSpeed2) / 1000;
-        if (mScrollOffset >= mTextHeight + boxHeight / 4) { mScrollTime = 0; mScrollOffset = 0; mScrollStep = ScrollSteps::LeftPause;}
+        mScrollOffset = (mTextHeight - boxHeight) + ((mScrollTime * sScrollSpeed2) / 1000);
+        if (mScrollOffset >= mTextHeight + (boxHeight / 4)) { mScrollTime = 0; mScrollOffset = 0; mScrollStep = ScrollSteps::LeftPause;}
         break;
       }
       default: break;
