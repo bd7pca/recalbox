@@ -254,8 +254,8 @@ void TextScrollComponent::OnApplyThemeElement(const ThemeElement& element, Theme
     else if (element.HasProperty(ThemePropertyName::Text)) setText(element.AsString(ThemePropertyName::Text));
     else                                                   setText(String::Empty);
 
-    mAlignment = element.HasProperty(ThemePropertyName::Alignment) ? element.AsAlignment(ThemePropertyName::Alignment) : mAlignment;
-    setUppercase(element.HasProperty(ThemePropertyName::ForceUppercase) ? element.AsBool(ThemePropertyName::ForceUppercase) : mUppercase);
+    mAlignment = element.HasProperty(ThemePropertyName::Alignment) ? element.AsAlignment(ThemePropertyName::Alignment) : Alignment::CenterLeft;
+    setUppercase(element.HasProperty(ThemePropertyName::ForceUppercase) ? element.AsBool(ThemePropertyName::ForceUppercase) : false);
   }
 
   if (hasFlag(properties, ThemePropertyCategory::Font))
