@@ -156,7 +156,7 @@ void ViewController::goToLoadingAndFirstSystemOrGameView()
 
   if (selectedSystem == nullptr)
   {
-    mWindow.pushGui(new GuiMsgBox(mWindow, _("Your filters preferences hide all your games !\nThe filters will be reseted and recalbox will be reloaded.", _("OK"), [] { ResetFilters();})));
+    mWindow.pushGui(new GuiMsgBox(mWindow, _("Your filters preferences hide all your games !\nThe filters will be reseted and recalbox will be reloaded."), _("OK"), [] { ResetFilters();}));
     return;
   }
   if (RecalboxConf::Instance().GetStartupHideSystemView())
