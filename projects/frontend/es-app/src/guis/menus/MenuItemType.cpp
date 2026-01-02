@@ -123,6 +123,7 @@ static const HashMap<String, MenuItemType> sStringToItemType
   { "NetplayPort",                  MenuItemType::NetplayPort },
   { "NetplayRelay",                 MenuItemType::NetplayRelay },
   { "HashRoms",                     MenuItemType::HashRoms },
+  { "Changelog",                    MenuItemType::Changelog },
   { "UpdateCheck",                  MenuItemType::UpdateCheck },
   { "UpdateAvailable",              MenuItemType::UpdateAvailable },
   { "UpdateChangelog",              MenuItemType::UpdateChangelog },

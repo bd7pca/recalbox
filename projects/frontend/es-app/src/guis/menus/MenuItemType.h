@@ -123,6 +123,7 @@ enum class MenuItemType
   NetplayPort,
   NetplayRelay,
   HashRoms,
+  Changelog,
   UpdateCheck,
   UpdateAvailable,
   UpdateChangelog,

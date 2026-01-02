@@ -614,7 +614,8 @@ void MenuBuilder::AddItem(const InheritableContext& context, const ItemDefinitio
     case MenuItemType::NetplayNickname: { AddEditor(context, item, mConf.GetNetplayLogin(), false, defaultGrayed); break; }
     case MenuItemType::NetplayPort: { AddEditor(context, item, String(mConf.GetNetplayPort()), false, defaultGrayed); break; }
     case MenuItemType::NetplayRelay: { AddList<RecalboxConf::Relay>(context, item, MenuDataProvider::GetMitmEntries(), mConf.GetNetplayRelay(), RecalboxConf::Relay::None, defaultGrayed); break; }
-    case MenuItemType::HashRoms: { AddAction(context, item, true, defaultGrayed); break; }
+    case MenuItemType::HashRoms:
+    case MenuItemType::Changelog: { AddAction(context, item, true, defaultGrayed); break; }
     case MenuItemType::UpdateCheck: { AddSwitch(context, item, mConf.GetUpdatesEnabled(), defaultGrayed); break; }
     case MenuItemType::UpdateAvailable: { AddText(context, item, Upgrade::Instance().PendingUpdate() ? Upgrade::Instance().NewVersion() : _("NO")); break; }
     case MenuItemType::UpdateChangelog:
