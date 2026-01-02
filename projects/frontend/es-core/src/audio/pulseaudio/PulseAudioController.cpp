@@ -18,6 +18,8 @@ PulseAudioController::PulseAudioController()
   , mPulseAudioMainLoop(nullptr)
   , mEvent(*this)
   , mNotificationInterface(nullptr)
+  , mActiveSinkIndex(0)
+  , mLastVolume(0)
   , mNotification(false)
 {
   Thread::Start("PulseAudio");
@@ -81,7 +83,7 @@ void PulseAudioController::GetVolumeCallback(pa_context *context, const pa_sink_
 
   if (eol != 0) return; // end of list, info is nullptr
 
-  { LOG(LogDebug) << "[PulseAudio] Set Volume result: " << (info != nullptr ? "SUCCESS" : "FAIL"); }
+  { LOG(LogDebug) << "[PulseAudio] Get Volume result: " << (info != nullptr ? "SUCCESS" : "FAIL"); }
 
   // Get class
   PulseAudioController& This = *(PulseAudioController*)userdata;
@@ -195,7 +197,7 @@ void PulseAudioController::SubscriptionCallback(pa_context *context, pa_subscrip
     case PA_SUBSCRIPTION_EVENT_REMOVE: typeStr = "REMOVE"; break;
     default: break;
   }
-  const char* eventStr = "UNKNOWN EVENT";;
+  const char* eventStr = "UNKNOWN EVENT";
   switch(facility)
   {
     case PA_SUBSCRIPTION_EVENT_SINK: eventStr = "SINK"; break;
@@ -489,7 +491,7 @@ IAudioController::DeviceList PulseAudioController::GetPlaybackList()
         String displayable = available ? String("\u26ab ").Append(device).Append(" \u26ab") : String("\u26aa ").Append(device).Append(" \u26aa") ;
         const Profile* selectedProfile = GetBestProfile2(card, &port);
         if (selectedProfile != nullptr)
-          result.push_back({ displayable, card->Name + ':' + port.Name+':'+selectedProfile->Name, AudioIcon::Auto });
+          result.push_back({ .DisplayableName=displayable, .InternalName=card->Name + ':' + port.Name+':'+selectedProfile->Name, .Icon=AudioIcon::Auto });
 
         if (CountAvailableProfiles(port) > 1)
         {
@@ -504,14 +506,14 @@ IAudioController::DeviceList PulseAudioController::GetPlaybackList()
               if (profile.Name == selectedProfile->Name)
                 deviceDesc.Append(" \uf006");
             String displayableString = available ? String("      \u26ab ").Append(deviceDesc).Append(" \u26ab") : String("      \u26aa ").Append(deviceDesc).Append(" \u26aa") ;
-            result.push_back({displayableString, card->Name + ':' + port.Name + ':' + profile.Name, AudioIcon::Auto });
+            result.push_back({.DisplayableName=displayableString, .InternalName=card->Name + ':' + port.Name + ':' + profile.Name, .Icon=AudioIcon::Auto });
           }
         }
       }
     }
     // PulseAudio Filter (eg. stereo to mono)
     else
-      result.push_back({ String("\u26ab ").Append(sink.Description).Append(" \u26ab"), sink.Name+':', AudioIcon::Auto });
+      result.push_back({ .DisplayableName=String("\u26ab ").Append(sink.Description).Append(" \u26ab"), .InternalName=sink.Name+':', .Icon=AudioIcon::Auto });
   }
 
   return result;
@@ -634,6 +636,8 @@ void PulseAudioController::UpdateDefaultSink()
 
 String PulseAudioController::GetActivePlaybackName()
 {
+  Mutex::AutoLock locker(mAPISyncer);
+
   String playbackName;
   String sinkName ;
 
@@ -874,9 +878,6 @@ String PulseAudioController::SetDefaultPlayback(const String& originalPlaybackNa
 
 int PulseAudioController::GetVolume()
 {
-  //int v = Mix_MasterVolume(-1);
-  //return ((v * 100) / MIX_MAX_VOLUME);
-
   // API Sync'
   Mutex::AutoLock locker(mAPISyncer);
 
@@ -896,9 +897,6 @@ int PulseAudioController::GetVolume()
 
 void PulseAudioController::SetVolume(int volume)
 {
-  //Mix_MasterVolume((volume * MIX_MAX_VOLUME) / 100);
-  //return;
-
   // API Sync'
   Mutex::AutoLock locker(mAPISyncer);
 
