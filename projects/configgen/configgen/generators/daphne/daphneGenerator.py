@@ -6,6 +6,7 @@ from configgen.generators.Generator import Generator
 from configgen.settings.keyValueSettings import keyValueSettings
 from pyudev.device._device import Properties
 from configgen.utils.Vulkan import Vulkan
+from configgen.utils.videoMode import createCrtDesktopRes, getCrtResolution, deleteCrtDesktopRes
 
 class DaphneGenerator(Generator):
 
@@ -91,8 +92,11 @@ class DaphneGenerator(Generator):
         if resolution.isSet and resolution.selfProcess:
             commandArray.extend(["-x", str(resolution.width), "-y", str(resolution.height)])
 
+        if system.CRTEnabled:
+            createCrtDesktopRes(getCrtResolution(system), system)
+
         if system.HasArgs: commandArray.extend(system.Args)
 
         if os.path.isfile(commandsFile):
             commandArray.extend(open(commandsFile,'r').read().split())
-        return Command(videomode=system.VideoMode, array=commandArray, env={"SDL_VIDEO_GL_DRIVER": "/usr/lib/libGLESv2.so", "SDL_VIDEO_EGL_DRIVER": "/usr/lib/libEGL.so"})
+        return Command(videomode=system.VideoMode, array=commandArray, env={"SDL_VIDEO_GL_DRIVER": "/usr/lib/libGLESv2.so", "SDL_VIDEO_EGL_DRIVER": "/usr/lib/libEGL.so"}, postExec=[deleteCrtDesktopRes])
