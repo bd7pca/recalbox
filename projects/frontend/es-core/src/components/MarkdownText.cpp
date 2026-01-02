@@ -162,7 +162,7 @@ void MarkdownText::RebuildRequired()
                                                  paddedWidth,
                                                  effect);
     // Check if the first chunk is out of bound. If so, insert a new line & repeat the split
-    if (list.Chunks[0].Width + XOffset > paddedWidth)
+    if (!list.Chunks.Empty() && list.Chunks[0].Width + XOffset > paddedWidth)
     {
       XOffset = bulletOffset;
       YOffset += fontHeight;
