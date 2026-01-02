@@ -105,7 +105,7 @@ IBoardInterface* Board::GetBoardInterface(HardwareMessageSender& messageSender)
 
 int Board::GetPiMemory(unsigned int revision)
 {
-  int  memorySize     = ((int)revision >> 20) & 0x7;;
+  int  memorySize     = ((int)revision >> 20) & 0x7;
 
   switch(memorySize)
   {
@@ -114,6 +114,8 @@ int Board::GetPiMemory(unsigned int revision)
     case 2: return 1024;
     case 3: return 2048;
     case 4: return 4096;
+    case 5: return 8192;
+    case 6: return 16384;
     default: break;
   }
 
@@ -196,9 +198,9 @@ BoardType Board::GetBoardType()
   if (machine == "x86_64")
   {
     hardware = Files::LoadFile(Path("/sys/devices/virtual/dmi/id/board_name")).Trim();
-    if      (hardware == "Jupiter") { LOG(LogInfo) << "[Hardware] SteamDeck LCD"; return mType = BoardType::SteamDeckLCD; }
-    else if (hardware == "Galileo") { LOG(LogInfo) << "[Hardware] SteamDeck OLED"; return mType = BoardType::SteamDeckOLED; }
-    else { LOG(LogInfo) << "[Hardware] PC x86_64"; return mType = BoardType::PCx64; }
+    if (hardware == "Jupiter") { LOG(LogInfo) << "[Hardware] SteamDeck LCD"; return mType = BoardType::SteamDeckLCD; }
+    if (hardware == "Galileo") { LOG(LogInfo) << "[Hardware] SteamDeck OLED"; return mType = BoardType::SteamDeckOLED; }
+    { LOG(LogInfo) << "[Hardware] PC x86_64"; return mType = BoardType::PCx64; }
   }
   // Then try CPU info
   mType = BoardType::Unknown;
@@ -318,7 +320,7 @@ String Board::GetBoardName()
     case BoardType::OdroidAdvanceGo:      arch = "Odroid GO Advance"; break;
     case BoardType::OdroidAdvanceGoSuper: arch = "Odroid GO Super"; break;
     case BoardType::OdroidUnknown:        arch = "unknown Odroid"; break;
-    case BoardType::SteamDeckLCD:         arch = "Steam Deck"; break;
+    case BoardType::SteamDeckLCD:
     case BoardType::SteamDeckOLED:        arch = "Steam Deck"; break;
     case BoardType::PCx86:                arch = "PC x86"; break;
     case BoardType::PCx64:                arch = "PC x64"; break;
