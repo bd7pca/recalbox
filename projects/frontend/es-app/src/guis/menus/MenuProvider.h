@@ -132,7 +132,18 @@ class MenuProvider : public StaticLifeCycleControler<MenuProvider>
     //! Get version string
     static String GetVersionString() { return Upgrade::CurrentVersion(); }
     //! Get version string
-    static String GetArchString() { return Board::GetBoardName().Append(' ').Append(Board::GetDataBusSize()).Append("bits"); }
+    static String GetArchString()
+    {
+      String model = Board::GetBoardName();
+      if (Board::Instance().IsPi())
+      {
+        int memory = Board::Instance().TotalMemory();
+        if (memory < 1024) model.Append(' ').Append(Board::Instance().TotalMemory()).Append(_("MB"));
+        else model.Append(' ').Append(Board::Instance().TotalMemory() >> 10).Append(_("GB"));
+      }
+      model.Append(' ').Append(Board::GetDataBusSize()).Append("bits");
+      return model;
+    }
 
 
     //! Format system name with emulator/core
