@@ -307,7 +307,7 @@ class LibretroCores:
         coreSettings.setString("swanstation_ControllerPorts_MultitapMode", '"Disabled"')
         if len(self.controllers) > 2:
             coreSettings.setString("swanstation_ControllerPorts_MultitapMode", '"Port1Only"')
-        if len(self.controllers) > 7:
+        elif len(self.controllers) > 5:
             coreSettings.setString("swanstation_ControllerPorts_MultitapMode", '"BothPorts"')
 
     @staticmethod
@@ -421,7 +421,7 @@ class LibretroCores:
         coreSettings.setString("pcsx_rearmed_multitap", '"disabled"')
         if len(self.controllers) > 2:
             coreSettings.setString("pcsx_rearmed_multitap", '"port 1"')
-        if len(self.controllers) > 7:
+        elif len(self.controllers) > 5:
             coreSettings.setString("pcsx_rearmed_multitap", '"ports 1 and 2"')
 
     def configureBeetlePSX(self, coreSettings: keyValueSettings):
@@ -429,7 +429,7 @@ class LibretroCores:
         coreSettings.setString("beetle_psx_enable_multitap_port2", '"disabled"')
         if len(self.controllers) > 2:
             coreSettings.setString("beetle_psx_enable_multitap_port1", '"enabled"')
-        if len(self.controllers) > 7:
+        if len(self.controllers) > 5:
             coreSettings.setString("beetle_psx_enable_multitap_port2", '"enabled"')
 
     @staticmethod
