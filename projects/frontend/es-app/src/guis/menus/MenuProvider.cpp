@@ -418,6 +418,7 @@ void MenuProvider::MenuActionTriggered(ItemAction& item, int id)
       break;
     }
     case MenuItemType::HashRoms: MenuModalHashRom::CreateRomHasher(mWindow, mSystemManager); break;
+    case MenuItemType::Changelog: { mWindow.displayScrollMessage(_("RELEASE NOTES"), Files::LoadFile(Path("/recalbox/recalbox.releasenotes"))); break; }
     case MenuItemType::UpdateChangelog:
     {
       String changelog = Upgrade::Instance().NewReleaseNote();
