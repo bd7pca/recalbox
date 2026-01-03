@@ -16,9 +16,20 @@ typedef Path FolderImagesPath[sFoldersMaxGameImageCount];
 
 struct SlowDataInformation
 {
-  const FileData* mItem;             //!< Item the info are related to
-  int mCount;                        //!< If item is a folder, contains the totale game count of this folder
-  bool mHasP2k;                      //!< If item is a game, this item contains the p2k status
-  const FolderImagesPath* mPathList; //!< Image path list for folder display
+  const FileData* mItem;      //!< Item the info are related to
+  int mCount;                 //!< If item is a folder, contains the totale game count of this folder
+  bool mHasP2k;               //!< If item is a game, this item contains the p2k status
+  FolderImagesPath mPathList; //!< Image path list for folder display
+
+  SlowDataInformation() : mItem(nullptr), mCount(0), mHasP2k(false) {}
+  void Set(const FileData* item, int count, bool hasp2k, const FolderImagesPath* pathlist)
+  {
+    mItem = item;
+    mCount = count;
+    mHasP2k = hasp2k;
+    if (pathlist != nullptr)
+      for (int i = sFoldersMaxGameImageCount; --i >= 0;)
+        mPathList[i] = (*pathlist)[i];
+  }
 };
 
