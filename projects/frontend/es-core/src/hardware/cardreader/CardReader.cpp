@@ -20,6 +20,8 @@
 #define FILE_CRVERSION FILE_DIR"firmware_version"
 #define FILE_MODVERSION FILE_DIR"module_version"
 
+const String CardReader::VideoPath = "/recalbox/system/resources/cardreader/";
+
 const CardReader::Association CardReader::Association::Empty = Association("","");
 
 CardReader::CardReader(CardReaderListener* listener) :
@@ -33,8 +35,20 @@ CardReader::CardReader(CardReaderListener* listener) :
 }
 
 void CardReader::Run()
+
 {
-  { LOG(LogInfo) << "[CardReader] CardReader available, firmware version: " << GetCardReaderVersion(); }
+  {
+    RecalboxConf* conf = &RecalboxConf::Instance();
+    LOG(LogInfo) << "[CardReader] CardReader available, firmware version(" << GetCardReaderVersion() << "), plugged("
+    << (IsCardPlugged() ? "true" : "false") << "), card uuid(" << GetCardUUIDString()
+    << "), card association(" << CurrentAssociation().systemUUID << "||" << CurrentAssociation().game
+    << "), will boot on game(" << (ShouldBootOnGame() ? "true" : "false")
+    << "), ConsoleMode(" << (conf->GetCRConsoleMode() ? "true" : "false")
+    << "), ConsoleModeExit(" << conf->GetCRConsoleModeExit()
+    << "), ConsoleModeVideo(" << conf->GetCRConsoleModeVideo()
+    << "), ConsoleModeSound(" << conf->GetCRConsoleModeSound()
+    << "), ";
+  }
 
   while (IsRunning())
   {

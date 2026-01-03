@@ -866,6 +866,7 @@ void MenuProvider::MenuSingleChanged(ItemSelectorBase<String>& item, int id, int
     case MenuItemType::CrtCompositeStandard: { mCrtConf.SetSystemCRTCompositeStandard(value).Save(); break; }
     case MenuItemType::CRConsoleModeExitMode: { mConf.SetCRConsoleModeExit(value).Save(); break; }
     case MenuItemType::CRConsoleModeVideo: { mConf.SetCRConsoleModeVideo(value).Save(); break; }
+    case MenuItemType::CRConsoleModeSound: { mConf.SetCRConsoleModeSound(value).Save(); break; }
     case MenuItemType::JammaSound: mCrtConf.SetSystemCRTJammaAmpDisable(value == "1").Save(); break;
     case MenuItemType::JammaAmpBoost: mCrtConf.SetSystemCRTJammaMonoAmpBoost(value).Save(); break;
     case MenuItemType::JammaPanelType: mCrtConf.SetSystemCRTJammaPanelButtons(value).Save(); break;

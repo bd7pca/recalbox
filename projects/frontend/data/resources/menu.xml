@@ -234,9 +234,10 @@
 			<item id="CRVersion" caption="CARD READER" help="Card Reader Version and status." />
 			<item id="AllowBootOnGame" caption="BOOT ON CARD" help="Boot on the card when inserted at Recalbox boot." />
 			<item id="BootShowVideo" caption="RECALBOX BOOT VIDEOS" help="Enable or disable recalbox videos on boot." />
-			<item id="CRConsoleMode" caption="Console Mode" help="Start Recalbox in console mode, where only cards can be played." />
-			<item id="CRConsoleModeExitMode" caption="Console Mode exit key" help="Select how to exit console mode." />
-			<item id="CRConsoleModeVideo" caption="Console Mode video" help="Select how to exit console mode." />
+			<item id="CRConsoleMode" caption="Console Mode (cards only)" help="Start Recalbox in console mode, where only cards can be played." />
+			<item id="CRConsoleModeExitMode" caption="Console Mode exit buttons" help="Select how to exit console mode." />
+			<item id="CRConsoleModeVideo" caption="Console Mode video" help="Select the video to run in console mode." />
+			<item id="CRConsoleModeSound" caption="Console Mode sound" help="Switch between recalbox music and bios sound." />
 		</menu>
 		<!--
 			RGB DUAL 2
