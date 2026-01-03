@@ -793,8 +793,8 @@ void MenuBuilder::AddItem(const InheritableContext& context, const ItemDefinitio
     case MenuItemType::CrtScreenCalibration: { AddAction(context, item, true, defaultGrayed); break; }
     case MenuItemType::Case: { AddList<String>(context, item, MenuDataProvider::GetCasesEntries(), Case::CurrentCase().ShortName(), String::Empty, false); break; }
     case MenuItemType::UserScript: { assert(context.HasScript() && "No script context"); AddAction(context, item, true, defaultGrayed, true); break; }
-    case MenuItemType::SoundSystemVolumem: { AddTask(new MenuTaskSynchronizeVolumes(*AddSlider(context, item, 0.f, 100.f, 1.f, 80.f, (float)AudioController::Instance().GetVolume(), "%", defaultGrayed), MenuTaskSynchronizeVolumes::VolumeType::System)); break; }
-    case MenuItemType::SoundMusicVolume: { AddTask(new MenuTaskSynchronizeVolumes(*AddSlider(context, item, 0.f, 100.f, 1.f, 80.f, (float)AudioController::Instance().GetMusicVolume(), "%", defaultGrayed), MenuTaskSynchronizeVolumes::VolumeType::Music)); break; }
+    case MenuItemType::SoundSystemVolumem: { AddTask(new MenuTaskSynchronizeVolumes(*AddSlider(context, item, 0.f, 100.f, 1.f, (float)AudioController::Instance().GetVolume(), 80.f, "%", defaultGrayed), MenuTaskSynchronizeVolumes::VolumeType::System)); break; }
+    case MenuItemType::SoundMusicVolume: { AddTask(new MenuTaskSynchronizeVolumes(*AddSlider(context, item, 0.f, 100.f, 1.f, (float)AudioController::Instance().GetMusicVolume(), 80.f, "%", defaultGrayed), MenuTaskSynchronizeVolumes::VolumeType::Music)); break; }
     case MenuItemType::SoundAudioMode: { AddList<AudioMode>(context, item, MenuDataProvider::GetAudioModeEntries(), mConf.GetAudioMode(), AudioMode::MusicsXorVideosSound, defaultGrayed); break; }
     case MenuItemType::SoundAudioOutput: { AddTask(new MenuTaskRefreshAudioOutputs(*AddList<String>(context, item, MenuDataProvider::GetAudioOutputEntries(), AudioController::Instance().GetActivePlaybackName(), String::Empty, defaultGrayed))); break; }
     case MenuItemType::SoundBTPairing: { AddAction(context, item, true, defaultGrayed); break; }
