@@ -300,10 +300,13 @@ void MarkdownText::onSizeChanged()
 
 bool MarkdownText::ProcessInput(const InputCompactEvent& event)
 {
-  if (event.J2DownPressed()) { mLastDirection = 1; mAutoScroll = false; return true; }
-  if (event.J2UpPressed()) { mLastDirection = -1; mAutoScroll = false; return true; }
-  if (event.J2DownReleased()) { mLastDirection = 0; mManualScrollingTimer = sManualScrollInactivity; return true; }
-  if (event.J2UpReleased()) { mLastDirection = 0; mManualScrollingTimer = sManualScrollInactivity;  return true; }
+  if (mTextHeight > (int)mSize.y())
+  {
+    if (event.J2DownPressed()) { mLastDirection = 1; mAutoScroll = false; return true; }
+    if (event.J2UpPressed()) { mLastDirection = -1; mAutoScroll = false; return true; }
+    if (event.J2DownReleased()) { mLastDirection = 0; mManualScrollingTimer = sManualScrollInactivity; return true; }
+    if (event.J2UpReleased()) { mLastDirection = 0; mManualScrollingTimer = sManualScrollInactivity;  return true; }
+  }
 
   return Component::ProcessInput(event);
 }
