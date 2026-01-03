@@ -171,6 +171,10 @@ MainRunner::ExitState MainRunner::Run()
     { LOG(LogDebug) << "[MainRunner] Launching Video engine"; }
     VideoEngine videoEngine;
 
+    // Initialize audio manager
+    AudioManager audioManager(window);
+    PlayLoadingSound(audioManager);
+
     // Display "loading..." screen or console mode
     window.RenderAll();
 
@@ -184,10 +188,6 @@ MainRunner::ExitState MainRunner::Run()
 
     // Menu provider
     MenuProvider menuProvider(window, systemManager, mExecutableFolder / "data/resources/menu.xml", *this);
-
-    // Initialize audio manager
-    AudioManager audioManager(window);
-    PlayLoadingSound(audioManager);
 
     // Board-related background processes
     // Initialize here so that all global object are available
@@ -1107,7 +1107,7 @@ void MainRunner::NoRomPathFound(const DeviceMount& device)
 }
 
 void MainRunner::PlaylistReady() {
-  if(!AudioManager::Instance().IsPlaying() || mShouldSwitchToPatronMusics)
+  if((!AudioManager::Instance().IsPlaying() || mShouldSwitchToPatronMusics) && ViewController::Instance().CanPlayMusic())
   {
     mShouldSwitchToPatronMusics = false;
     AudioManager::Instance().StartPlaying();
