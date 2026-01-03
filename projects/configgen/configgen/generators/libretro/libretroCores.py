@@ -61,6 +61,7 @@ class LibretroCores:
         coreSettings.setString("puae_model_hd", "A1200")
         coreSettings.setString("puae_model_cd", '"CDTV"')
         coreSettings.setString("puae_cpu_compatibility", '"compatible"')
+        coreSettings.setString("uae4arm_model", '"CDTV"')
 
     @staticmethod
     def configureAmigaCD32(coreSettings: keyValueSettings):
@@ -69,6 +70,7 @@ class LibretroCores:
         coreSettings.setString("puae_model_hd", "A1200")
         coreSettings.setString("puae_model_cd", "CD32")
         coreSettings.setString("puae_cpu_compatibility", '"compatible"')
+        coreSettings.setString("uae4arm_model", '"CD32"')
 
     @staticmethod
     def configureAmiga1200(coreSettings: keyValueSettings):
@@ -77,6 +79,7 @@ class LibretroCores:
         coreSettings.setString("puae_model_hd", "A1200")
         coreSettings.setString("puae_model_cd", "CD32FR")
         coreSettings.setString("puae_cpu_compatibility", '"compatible"')
+        coreSettings.setString("uae4arm_model", '"A1200"')
 
     @staticmethod
     def configureAmiga600(coreSettings: keyValueSettings):
@@ -85,6 +88,7 @@ class LibretroCores:
         coreSettings.setString("puae_model_hd", "A600")
         coreSettings.setString("puae_model_cd", "CDTV")
         coreSettings.setString("puae_cpu_compatibility", '"compatible"')
+        coreSettings.setString("uae4arm_model", '"A600"')
 
     @staticmethod
     def configureAmstradCPC(coreSettings: keyValueSettings):
