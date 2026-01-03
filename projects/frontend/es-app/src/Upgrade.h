@@ -108,7 +108,7 @@ class Upgrade: public StaticLifeCycleControler<Upgrade>
         //! Build & show the popup if it does not already exists
         static void Show(WindowManager* window, Upgrade* upgrade, const String& message)
         {
-          if (mInstance == nullptr)
+          if (mInstance == nullptr && !window->DoNotDisturb())
           {
             mInstance = new UpdatePopup(window, upgrade, message);
             window->pushGui(mInstance);

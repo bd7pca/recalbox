@@ -226,6 +226,7 @@ static const HashMap<String, MenuItemType> sStringToItemType
   { "CRConsoleMode",                MenuItemType::CRConsoleMode },
   { "CRConsoleModeExitMode",        MenuItemType::CRConsoleModeExitMode },
   { "CRConsoleModeVideo",           MenuItemType::CRConsoleModeVideo },
+  { "CRConsoleModeSound",           MenuItemType::CRConsoleModeSound },
   { "CrtAdapter",                   MenuItemType::CrtAdapter },
   { "CrtMenuResolution",            MenuItemType::CrtMenuResolution },
   { "CrtScreenType",                MenuItemType::CrtScreenType },

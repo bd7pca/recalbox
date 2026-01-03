@@ -298,6 +298,7 @@ void HelpComponent::ViewChanged(ViewType currentView, bool hasWindowOver)
       case ViewType::GameClip:
       case ViewType::SystemList:
       case ViewType::CrtCalibration:
+      case ViewType::CardReaderConsoleView:
       case ViewType::None:
       case ViewType::SplashScreen:
       default: break; // Keep system view

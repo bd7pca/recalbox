@@ -15,7 +15,6 @@ class CardReader : public StaticLifeCycleControler<CardReader>, public Thread
                  , public ISyncMessageReceiver<void>
 {
 public:
-
   explicit CardReader(CardReaderListener * listener);
   class Association
   {
@@ -30,6 +29,8 @@ public:
     String systemUUID;
     static const Association Empty;
   };
+  static const String VideoPath;
+
   void Run() final;
   [[nodiscard]] bool IsAvailable() const;
   [[nodiscard]] bool IsCardPlugged() const;

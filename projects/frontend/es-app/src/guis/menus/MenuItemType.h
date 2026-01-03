@@ -226,6 +226,7 @@ enum class MenuItemType
   CRConsoleMode,
   CRConsoleModeExitMode,
   CRConsoleModeVideo,
+  CRConsoleModeSound,
   CrtAdapter,
   CrtMenuResolution,
   CrtScreenType,

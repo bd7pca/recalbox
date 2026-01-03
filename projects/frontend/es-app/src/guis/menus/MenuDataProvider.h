@@ -157,7 +157,8 @@ class MenuDataProvider
     //! Get auto blitter entries
     SelectorEntry<String>::List& GetAutoBlitterEntries();
     static SelectorEntry<String>::List& GetCRConsoleModeExit();
-    static SelectorEntry<String>::List& GetCRConsoleModeVideo();
+    static SelectorEntry<String>::List GetCRConsoleModeVideo();
+    static SelectorEntry<String>::List& GetCRConsoleModeSound();
 
   private:
     //! SystemManager reference

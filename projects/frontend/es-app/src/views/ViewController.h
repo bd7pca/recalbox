@@ -211,6 +211,7 @@ class ViewController : public StaticLifeCycleControler<ViewController>
     void Completed(const DelayedSystemOperationData& parameter, const bool& result) override;
 
     void GameExited();
+    bool CanPlayMusic();
 
   private:
     //! Animation move

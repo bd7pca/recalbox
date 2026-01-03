@@ -15,6 +15,9 @@
 #include <views/ViewController.h>
 #include <algorithm>
 
+#include "hardware/cardreader/CardReader.h"
+#include "utils/Files.h"
+
 SelectorEntry<StorageDevices::Device>::List MenuDataProvider::GetStorageEntries(int& currentIndex)
 {
   SelectorEntry<StorageDevices::Device>::List list;
@@ -915,11 +918,23 @@ SelectorEntry<String>::List& MenuDataProvider::GetCRConsoleModeExit()
   return list;
 }
 
-SelectorEntry<String>::List& MenuDataProvider::GetCRConsoleModeVideo()
+SelectorEntry<String>::List MenuDataProvider::GetCRConsoleModeVideo()
+{
+  SelectorEntry<String>::List list {};
+  for (const auto& file : Path(CardReader::VideoPath).GetDirectoryContent(false))
+    if (file.Extension() == ".mp4")
+      list.emplace_back( file.FilenameWithoutExtension(), file.FilenameWithoutExtension() );
+  if (list.empty())
+    list.emplace_back( _("NONE"), "none" );
+  return list;
+}
+
+SelectorEntry<String>::List& MenuDataProvider::GetCRConsoleModeSound()
 {
   static SelectorEntry<String>::List list
     {
-      {"Bios 1", "bios1"},
-    };
+        {"Bios", "bios"},
+        {"Recalbox Music", "music"},
+      };
   return list;
 }

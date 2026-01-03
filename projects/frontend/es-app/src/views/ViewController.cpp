@@ -1160,6 +1160,7 @@ void ViewController::ChangeView(ViewType newViewMode, SystemData* targetSystem)
     }
     case ViewType::CardReaderConsoleView:
     {
+      { LOG(LogDebug) << "[CardReaderConsoleView] Launching console view"; }
       mWindow.SetCanSleep(false);
       mCurrentView = &mCRConsoleView;
       break;
@@ -1407,4 +1408,9 @@ void ViewController::GameExited()
 {
   if (mCurrentViewType == ViewType::CardReaderConsoleView)
     mCRConsoleView.Reset();
+}
+
+bool ViewController::CanPlayMusic()
+{
+  return mCurrentViewType != ViewType::CardReaderConsoleView || RecalboxConf::Instance().GetCRConsoleModeSound() == "music";
 }
