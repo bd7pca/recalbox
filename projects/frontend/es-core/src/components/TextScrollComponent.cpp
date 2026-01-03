@@ -157,8 +157,8 @@ void TextScrollComponent::Update(int deltaTime)
         }
         case ScrollSteps::RollOver:
         {
-          mOffset = (mTextWidth - width) + (mMarqueeTime * sScrollSpeed2) / 1000;
-          if (mOffset >= mTextWidth + (int)mSize.x() / 4) { mMarqueeTime = 0; mOffset = 0; mStep = ScrollSteps::LeftPause;}
+          mOffset = (mTextWidth - width) + ((mMarqueeTime * sScrollSpeed2) / 1000);
+          if (mOffset >= mTextWidth + ((int)mSize.x() / 4)) { mMarqueeTime = 0; mOffset = 0; mStep = ScrollSteps::LeftPause;}
           break;
         }
         default: break;
@@ -255,7 +255,7 @@ void TextScrollComponent::OnApplyThemeElement(const ThemeElement& element, Theme
     else                                                   setText(String::Empty);
 
     mAlignment = element.HasProperty(ThemePropertyName::Alignment) ? element.AsAlignment(ThemePropertyName::Alignment) : Alignment::CenterLeft;
-    setUppercase(element.HasProperty(ThemePropertyName::ForceUppercase) ? element.AsBool(ThemePropertyName::ForceUppercase) : false);
+    setUppercase(element.HasProperty(ThemePropertyName::ForceUppercase) ? element.AsBool(ThemePropertyName::ForceUppercase) : mUppercase);
   }
 
   if (hasFlag(properties, ThemePropertyCategory::Font))
