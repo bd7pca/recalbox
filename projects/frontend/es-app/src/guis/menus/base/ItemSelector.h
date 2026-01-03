@@ -770,6 +770,7 @@ template<typename T> class ItemSelectorBase : public ItemBase
         int maxChar = (mList.empty() ? 0 : (int)log10((float)mList.size())) + 1;
         width = mTheme.Text().font->TextWidth(String('0', maxChar).Append('/').Append('0', maxChar).Append(' ').Append(_("SELECTED")));
       }
+      width += mDataProvider.Margin() * 2;
 
       // Add spacers & arrows width
       int decoWidth = mArrowWidth * 2 + mMargin * 3 + 4 /* for button drawing */;
