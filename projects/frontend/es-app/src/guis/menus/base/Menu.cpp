@@ -203,9 +203,9 @@ bool Menu::IsDisplayable(int index) const
 
 void Menu::BuildMenu()
 {
+  mLastSelectedItem = nullptr;
   // Clear all
-  for(ItemBase* item : mItems)
-    delete item;
+  for(ItemBase* item : mItems) delete item;
   mItems.Clear();
   mList->clear();
 
