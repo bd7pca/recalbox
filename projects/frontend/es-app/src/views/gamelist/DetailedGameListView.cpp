@@ -957,7 +957,7 @@ void DetailedGameListView::UpdateSlowData(const SlowDataInformation& info)
       mWindow.UpdateHelpSystem();
     }
     else if (info.mItem->IsFolder())
-      SetFolderInfo((FolderData*)info.mItem, info.mCount, *info.mPathList);
+      SetFolderInfo((FolderData*)info.mItem, info.mCount, info.mPathList);
   }
 }
 

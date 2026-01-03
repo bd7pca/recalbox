@@ -1260,7 +1260,7 @@ void ViewController::Run()
         {
           private:
             HashSet<Path> mDups;
-            Path mPath[sFoldersMaxGameImageCount];
+            FolderImagesPath mPaths;
             int mCount;
 
           public:
@@ -1273,35 +1273,38 @@ void ViewController::Run()
                   if (Path p(file.ThumbnailOrImagePath()); !mDups.contains(p))
                   {
                     mDups.insert(p);
-                    mPath[mCount++] = p;
+                    mPaths[mCount++] = p;
                   }
               return false;
             }
 
-            Path& GetPath(int index) { return mPath[index]; }
+            FolderImagesPath& GetPaths() { return mPaths; }
         } filter;
         folder->CountFilteredItemsRecursively(&filter, false, true);
 
         // Store results
-        mLocker.Lock();
-        for(int i = sFoldersMaxGameImageCount; --i >= 0;)
-          mLastFolderImagePath[i] = std::move(filter.GetPath(i));
-        mLocker.UnLock();
-        mSender.Send({ item, count, false, &mLastFolderImagePath });
+        SlowDataInformation* data = mMessageFactory.Obtain();
+        data->Set(item, count, false, &filter.GetPaths());
+        mSender.Send(data);
       }
       else if (item->IsGame())
       {
         if (item->HasP2K()) // Send message only if p2k is available
-          mSender.Send({ item, 0, true, &mLastFolderImagePath } );
+        {
+          SlowDataInformation* data = mMessageFactory.Obtain();
+          data->Set(item, 0, true, nullptr);
+          mSender.Send(data);
+        }
       }
     }
   }
 }
 
-void ViewController::ReceiveSyncMessage(const SlowDataInformation& data)
+void ViewController::ReceiveSyncMessage(SlowDataInformation* const& data)
 {
   if (mCurrentViewType == ViewType::GameList)
-    ((ISimpleGameListView*)mCurrentView)->UpdateSlowData(data);
+    ((ISimpleGameListView*)mCurrentView)->UpdateSlowData(*data);
+  mMessageFactory.Recycle(data);
 }
 
 void ViewController::FetchSlowDataFor(FileData* data)
