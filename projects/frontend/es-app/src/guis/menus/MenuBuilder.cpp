@@ -733,6 +733,7 @@ void MenuBuilder::AddItem(const InheritableContext& context, const ItemDefinitio
     case MenuItemType::CRConsoleMode: { AddSwitch(context, item, mConf.GetCRConsoleMode(), false); break; }
     case MenuItemType::CRConsoleModeExitMode: { AddList<String>(context, item, MenuDataProvider::GetCRConsoleModeExit(), mConf.GetCRConsoleModeExit(), mConf.GetCRConsoleModeExitDefault(), false); break; }
     case MenuItemType::CRConsoleModeVideo: { AddList<String>(context, item, MenuDataProvider::GetCRConsoleModeVideo(), mConf.GetCRConsoleModeVideo(), mConf.GetCRConsoleModeVideoDefault(), false); break;}
+    case MenuItemType::CRConsoleModeSound: { AddList<String>(context, item, MenuDataProvider::GetCRConsoleModeSound(), mConf.GetCRConsoleModeSound(), mConf.GetCRConsoleModeSoundDefault(), false); break;}
     case MenuItemType::CrtAdapter: { AddList<CrtAdapterType>(context, item, MenuDataProvider::GetDacEntries(), mResolver.HasRRGBD() ? CrtAdapterType::RGBDual : CrtConf::Instance().GetSystemCRT(), CrtAdapterType::None, defaultGrayed); break; }
     case MenuItemType::CrtMenuResolution: { AddList<String>(context, item, MenuDataProvider::GetEsResolutionEntries(), mCrtConf.GetSystemCRTResolution(), mCrtConf.GetSystemCRTResolutionDefault(), defaultGrayed); break; }
     case MenuItemType::CrtScreenType:
