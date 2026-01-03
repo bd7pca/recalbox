@@ -13,6 +13,8 @@
 #include "ViewTypes.h"
 #include <emulators/run/GameLinkedData.h>
 
+#include "utils/storage/MessageFactory.h"
+
 class SystemData;
 
 struct DelayedSystemOperationData
@@ -30,7 +32,7 @@ class ViewController : public StaticLifeCycleControler<ViewController>
                      , public ISaveStateSlotNotifier
                      , public ISoftPatchingNotifier
                      , private Thread
-                     , public ISyncMessageReceiver<SlowDataInformation>
+                     , public ISyncMessageReceiver<SlowDataInformation*>
                      , public ILongExecution<DelayedSystemOperationData, bool>
                      , private RecalboxConf::IArcadeViewEnhancedNotification
 {
@@ -277,12 +279,12 @@ class ViewController : public StaticLifeCycleControler<ViewController>
     //! Keep choice of Soft patching
     bool mSoftPatchingPreviouslyUsed;
 
+    //! Message provider
+    MessageFactory<SlowDataInformation> mMessageFactory;
     //! Item information synchronizer
-    SyncMessageSender<SlowDataInformation> mSender;
+    SyncMessageSender<SlowDataInformation*> mSender;
     //! Next item to fetch slow data from
     FileData* mNextItem;
-    //! Last slow data extracted: folder images' path
-    FolderImagesPath mLastFolderImagePath;
     //! Locker
     Mutex mLocker;
     //! Fetch info thread signal
@@ -302,16 +304,13 @@ class ViewController : public StaticLifeCycleControler<ViewController>
 
     /*!
      * @brief Run animation and call LaunchActually
-     * @param game game to launch
-     * @param netplay optional netplay data
-     * @param centerCameraOn optional camera target point
+     * @param emulator Emulator data
      */
     void LaunchAnimated(const EmulatorData& emulator);
 
     /*!
      * @brief Actually run the game :)
-     * @param game game to launch
-     * @param netplay optional netplay data
+     * @param emulator Emulator data
      */
     void LaunchActually(const EmulatorData& emulator);
 
@@ -437,7 +436,7 @@ class ViewController : public StaticLifeCycleControler<ViewController>
      */
 
     //! Receive enf-of-fetch info for the very last system the user is on
-    void ReceiveSyncMessage(const SlowDataInformation& data) final;
+    void ReceiveSyncMessage(SlowDataInformation* const& data) final;
 
     /*
      * RecalboxConf::IArcadeViewEnhancedNotification
