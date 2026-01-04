@@ -117,6 +117,11 @@ void PatronInfo::WaitForAuthentication(Thread& caller) const
     Thread::Sleep(1000);
 }
 
+bool PatronInfo::ShouldUpdateOnStableAfterRC()
+{
+  return Token() == "RECALBOX10.0-RC-PATRON-FLAVOR-HAPPY-NEW-YEAR" && Status() == PatronAuthenticationResult::FormerPatron;
+}
+
 bool PatronInfo::Wait(int second) const
 {
   static constexpr int sTimeSliceMs = 200;
