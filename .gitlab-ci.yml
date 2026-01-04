@@ -223,6 +223,11 @@ appimage-amd64:
       if echo "${CI_COMMIT_TAG:-""}" | grep -qi "patron";then
         sed -i "s/^updates.type=.*/updates.type=patron/g" package/recalbox-system/*/recalbox.conf
       fi
+      if echo "${CI_COMMIT_TAG:-""}" | grep -qi "rc";then
+        for file in package/recalbox-system/*/recalbox.conf; do
+          echo -e "\npatron.privatekey=RECALBOX10.0-RC-PATRON-FLAVOR-HAPPY-NEW-YEAR\n" >> "$file"
+        done
+      fi
       if echo "${CI_COMMIT_TAG:-""}" | grep -qi "alpha";then
         sed -i "s/^updates.type=.*/updates.type=patron-alpha/g" package/recalbox-system/*/recalbox.conf
       fi

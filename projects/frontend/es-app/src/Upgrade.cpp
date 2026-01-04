@@ -157,6 +157,11 @@ String Upgrade::GetDomainName()
     else
       { LOG(LogDebug) << "[Update] Patron connected but the patron update channel has not been set" ; }
   }
+  else if (PatronInfo::Instance().ShouldUpdateOnStableAfterRC())
+  {
+    // RC patron test should go back to stable when RC is over
+    update = RecalboxConf::UpdateType::Stable;
+  }
   else if (update == RecalboxConf::UpdateType::PatronAlpha || PatronInfo::Instance().IsKeyPresent())
   {
     { LOG(LogDebug) << "[Update] Key present or patron-alpha selected, but not patron. Will not upgrade" ; }
