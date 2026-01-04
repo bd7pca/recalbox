@@ -60,7 +60,7 @@ class ArcadeGameListView : public DetailedGameListView
       }
       //! Move operator
       //! Copy operator
-      ParentTupple& operator = (ParentTupple&& source)
+      ParentTupple& operator = (ParentTupple&& source) noexcept
       {
         if (&source != this)
         {
@@ -113,20 +113,14 @@ class ArcadeGameListView : public DetailedGameListView
 
     /*!
      * @brief Rebuild the gamelist using internal structures
+     * @param target If not null, the selected game is selected in the resulting list
      */
     void BuildList(FileData* target);
 
     /*!
-     * @brief Get arcade specific icons
-     * @param item Item to get icon for
-     * @return Icon
-     */
-    String getArcadeItemIcon(const ArcadeTupple& game);
-
-    /*!
      * @brief Sort items to render special arcade list
      * @param items Unsorted games
-     * @param database Arcade database
+     * @param comparer Sort comparer
      * @param ascending True for an ascending sort, false for a descending sort
      * @return True if Arcade games habe been filled, false if no database matches the folder emulator
      */
@@ -142,8 +136,8 @@ class ArcadeGameListView : public DetailedGameListView
 
     /*!
      * @brief Get display name of the given game
-     * @param database Arcade Database
-     * @param game Game
+     * @param game Arcade tupple
+     * @param original True original game
      * @return Final display name
      */
     static String GetDisplayName(const ArcadeTupple& game, const FileData& original);
