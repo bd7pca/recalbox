@@ -51,13 +51,8 @@ class ISimpleGameListView : public Gui
     virtual IArcadeGamelistInterface* getArcadeInterface() { return nullptr; }
 
     /*!
-     * @brief Called when a major change occurs on the system
-     * @param change Change type
-     */
-    //virtual void onChanged(Change change);
-
-    /*!
      * @brief Refresh name & properties of the given item
+     * @game Game to refresh
      */
     virtual void RefreshItem(FileData* game) = 0;
 
