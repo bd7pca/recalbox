@@ -41,9 +41,9 @@ InputManager::InputManager(IKeyboardShortcut* interface)
 int InputManager::GetDeviceIndexFromId(SDL_JoystickID deviceId)
 {
   // Already exists?
-  InputDevice* device = mIdToDevices.try_get(deviceId);
+  InputDevice** device = mIdToDevices.try_get(deviceId);
   if (device != nullptr)
-    return device->Index();
+    return (*device)->Index();
 
   //{ LOG(LogError) << "[Input] Unexisting device!"; }
   return -1;
@@ -52,9 +52,9 @@ int InputManager::GetDeviceIndexFromId(SDL_JoystickID deviceId)
 String InputManager::GetDeviceNameFromId(SDL_JoystickID deviceId)
 {
   // Already exists?
-  InputDevice* device = mIdToDevices.try_get(deviceId);
+  InputDevice** device = mIdToDevices.try_get(deviceId);
   if (device != nullptr)
-    return device->Name();
+    return (*device)->Name();
 
   { LOG(LogError) << "[Input] Unexisting device!"; }
   return "Unknown";
@@ -63,9 +63,9 @@ String InputManager::GetDeviceNameFromId(SDL_JoystickID deviceId)
 InputDevice& InputManager::GetDeviceConfigurationFromId(SDL_JoystickID deviceId)
 {
   // Already exists?
-  InputDevice* device = mIdToDevices.try_get(deviceId);
+  InputDevice** device = mIdToDevices.try_get(deviceId);
   if (device != nullptr)
-    return *device;
+    return **device;
 
   { LOG(LogError) << "[Input] Unexisting device!"; }
   static InputDevice sEmptyDevice(nullptr, InputEvent::sEmptyDevice, (int)InputEvent::sEmptyDevice, "Empty Device", EMPTY_GUID_STRING, 0, 0, 0);
@@ -105,12 +105,12 @@ void InputManager::Initialize()
   LoadAllJoysticksConfiguration(std::vector<InputDevice>(), nullptr, false);
 }
 
-void InputManager::Refresh(WindowManager* window, bool padplugged)
+void InputManager::Refresh(WindowManager* window, bool padPlugged)
 {
   InitializeSDL2JoystickSystem();
   std::vector<InputDevice> previousList = BuildCurrentDeviceList();
   ClearAllConfigurations();
-  LoadAllJoysticksConfiguration(previousList, window, padplugged);
+  LoadAllJoysticksConfiguration(previousList, window, padPlugged);
   { LOG(LogInfo) << "[InputManager] Refresh joysticks"; }
 }
 
@@ -158,6 +158,8 @@ void InputManager::ClearAllConfigurations()
   // Close SDL devices
   mIdToSdlJoysticks.clear();
   // Delete InputDevices
+  for (const auto& it : mIdToDevices)
+    delete it.second;
   mIdToDevices.clear();
 }
 
@@ -165,7 +167,7 @@ std::vector<InputDevice> InputManager::BuildCurrentDeviceList()
 {
   std::vector<InputDevice> result;
   for(const auto& item : mIdToDevices)
-    result.push_back(item.second);
+    result.push_back(*item.second);
   std::ranges::sort(result, [] (const InputDevice& a, const InputDevice& b)
   {
     if (a.Name() < b.Name()) return true;
@@ -178,7 +180,7 @@ std::vector<InputDevice> InputManager::BuildCurrentDeviceList()
   return result;
 }
 
-void InputManager::LoadAllJoysticksConfiguration(std::vector<InputDevice> previous, WindowManager* window, bool padplugged)
+void InputManager::LoadAllJoysticksConfiguration(std::vector<InputDevice> previous, WindowManager* window, bool padPlugged)
 {
   int numJoysticks = SDL_NumJoysticks();
   { LOG(LogInfo) << "[InputManager] Joystick count: " << numJoysticks; }
@@ -191,7 +193,7 @@ void InputManager::LoadAllJoysticksConfiguration(std::vector<InputDevice> previo
 
   // No info popup ?
   if (window == nullptr) return;
-  if (!padplugged) return;
+  if (!padPlugged) return;
 
   // Build current list & make diff with previous list
   std::vector<InputDevice> current = BuildCurrentDeviceList();
@@ -247,24 +249,24 @@ void InputManager::LoadJoystickConfiguration(int index)
   mIndexToId[index] = identifier;
 
   // Create device configuration
-  InputDevice device(joy,
-                     identifier,
-                     index,
-                     SDL_JoystickName(joy),
-                     SDL_JoystickGetGUID(joy),
-                     axes,
-                     hats,
-                     buttons);
+  InputDevice* device = new InputDevice(joy,
+                                        identifier,
+                                        index,
+                                        SDL_JoystickName(joy),
+                                        SDL_JoystickGetGUID(joy),
+                                        axes,
+                                        hats,
+                                        buttons);
 
   // Try to load from configuration file
-  if (!LookupDeviceXmlConfiguration(device))
+  if (!LookupDeviceXmlConfiguration(*device))
   {
     String autoMapping = AutoMapper(index).GetSDLMapping();
     autoConfigured = !autoMapping.empty();
     if (autoConfigured)
     {
-      autoConfigured = device.LoadAutoConfiguration(autoMapping);
-      WriteDeviceXmlConfiguration(device);
+      autoConfigured = device->LoadAutoConfiguration(autoMapping);
+      WriteDeviceXmlConfiguration(*device);
     }
   }
 
@@ -290,7 +292,7 @@ int InputManager::ConfiguredControllersCount()
 {
   int num = 0;
   for (auto& mInputConfig : mIdToDevices)
-    if (mInputConfig.second.IsConfigured())
+    if (mInputConfig.second->IsConfigured())
       num++;
   return num;
 }
@@ -553,16 +555,16 @@ OrderedDevices InputManager::GetMappedDeviceList(const InputMapper& mapper)
   {
     const InputMapper::Pad& pad = list[player];
     if (pad.IsConnected())
-      devices.SetDevice(player, mIdToDevices[mIndexToId[pad.mIndex]]);
+      devices.SetDevice(player, *mIdToDevices[mIndexToId[pad.mIndex]]);
   }
 
   return devices;
 }
 
-String InputManager::GetMappedDeviceListConfiguration(const InputMapper& mapper, bool lighgunGame)
+String InputManager::GetMappedDeviceListConfiguration(const InputMapper& mapper, bool lightgunGame)
 {
   String command;
-  InputMapper::PadList list = mapper.GetPads(lighgunGame ? InputMapper::LightGuns : InputMapper::Controllers);
+  InputMapper::PadList list = mapper.GetPads(lightgunGame ? InputMapper::LightGuns : InputMapper::Controllers);
   if (list.empty())
     list = mapper.GetPads();
   for (int player = 0; player < (int)list.size(); ++player)
@@ -570,7 +572,7 @@ String InputManager::GetMappedDeviceListConfiguration(const InputMapper& mapper,
     const InputMapper::Pad& pad = list[player];
     if (pad.IsConnected())
     {
-      const InputDevice& device = mIdToDevices[mIndexToId[pad.mIndex]];
+      const InputDevice& device = *mIdToDevices[mIndexToId[pad.mIndex]];
       String p(" -p"); p.Append(player + 1);
       command.Append(p).Append("index ").Append(device.Index())
              .Append(p).Append("guid ").Append(device.GUID())
@@ -655,15 +657,15 @@ int InputManager::ConfigurableDeviceCount() const
 {
   int count = 0;
   for(const auto& device : mIdToDevices)
-    if(device.second.IsConfigurable())
+    if(device.second->IsConfigurable())
       count++;
   return count;
 }
 
-void InputManager::GetRawButtonEvents(Array<SDL_Event>& to)
+void InputManager::GetRawEvents(Array<SDL_Event>& to)
 {
   for(auto& device : mIdToDevices)
-    device.second.GetRawButtonEvents(to);
+    device.second->GetRawButtonEvents(to).GetRawHatEvents(to);
 }
 
 

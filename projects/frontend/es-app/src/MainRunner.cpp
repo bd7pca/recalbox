@@ -386,7 +386,7 @@ MainRunner::ExitState MainRunner::MainLoop(ApplicationWindow& window, SystemMana
           window.textInput(sdlevent.text.text);
           break;
         }
-        case SDL_JOYHATMOTION:
+        //case SDL_JOYHATMOTION:
         case SDL_KEYDOWN:
         case SDL_KEYUP:
         case SDL_JOYAXISMOTION:
@@ -397,7 +397,7 @@ MainRunner::ExitState MainRunner::MainLoop(ApplicationWindow& window, SystemMana
       }
 
     // Add recreated button events
-    inputManager.GetRawButtonEvents(events);
+    inputManager.GetRawEvents(events);
 
     // Process loop
     for(SDL_Event& event : events)
