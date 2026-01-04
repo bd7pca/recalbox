@@ -439,6 +439,7 @@ class RecalboxConf: public IniFile, public StaticLifeCycleControler<RecalboxConf
     DefineGetterSetter(ControllersRumble, bool, Bool, sControllersRumble, false)
 
     DefineGetterSetter(SuperGameBoy, String, String, sSuperGameBoyOption, "gb")
+    DefineGetterSetter(SuperGameBoyCore, String, String, sSuperGameBoyCore, "mgba")
     DefineGetterSetter(Experimental, bool, Bool, sExperimental, GetUpdateType() != UpdateType::Stable)
 
     DefineGetterSetter(BootOnGameEnabled, bool, Bool, sBootOnGameEnabled, true)
@@ -727,6 +728,7 @@ class RecalboxConf: public IniFile, public StaticLifeCycleControler<RecalboxConf
     static constexpr const int sNetplayDefaultPort           = 55435;
 
     static constexpr const char* sSuperGameBoyOption         = "gb.supergameboy";
+    static constexpr const char* sSuperGameBoyCore           = "gb.supergameboy.core";
 
     static constexpr const char* sArcadeSystemHiddenManufacturers  = "hiddendrivers";
 

@@ -68,6 +68,7 @@ class MenuDataProvider
     static SelectorEntry<RecalboxConf::SoftPatching>::List& GetSoftpatchingEntries();
     //! Get Bameboy mod entries
     static SelectorEntry<String>::List& GetSuperGameBoyEntries();
+    static SelectorEntry<String>::List& GetSuperGameBoyCoreEntries();
     //! Get libretro ratios
     static SelectorEntry<String>::List GetRatioEntries();
     //! Get Shaders List

@@ -282,6 +282,7 @@
 			<item id="AutoSave" caption="AUTO SAVE/LOAD" help="Auto save the state when you quit a game, and auto load last saved state when you start a game." />
 			<item id="PressTwice" caption="PRESS TWICE TO QUIT GAME" help="Press twice the buttons to end the game and go back to main menu." />
 			<item id="SuperGameboyMode" caption="GAME BOY MODE" help="Set the Super GameBoy mode for GameBoy games." />
+			<item id="SuperGameboyCore" caption="GAME BOY CORE" help="Set the Super GameBoy Core." />
 			<header caption="GAMES RENDERING" />
 			<item id="GameRatio" caption="GAME RATIO" if="!(hardware.crt or hardware.rrgbj)" help="The game ratio is the ratio between image width and image height. Use AUTO to let the emulator choose the original game ratio, that will give you the best retrogaming experience." />
 			<item id="RecalboxOverlays" caption="RECALBOX OVERLAYS" help="On wide screens, display system images that wrap around emulated screen." />

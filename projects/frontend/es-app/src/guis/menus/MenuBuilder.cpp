@@ -596,6 +596,7 @@ void MenuBuilder::AddItem(const InheritableContext& context, const ItemDefinitio
     case MenuItemType::AutoSave: { AddSwitch(context, item, mConf.GetGlobalAutoSave(), defaultGrayed); break; }
     case MenuItemType::PressTwice: { AddSwitch(context, item, mConf.GetGlobalQuitTwice(), defaultGrayed); break; }
     case MenuItemType::SuperGameboyMode: { AddList<String>(context, item, MenuDataProvider::GetSuperGameBoyEntries(), mConf.GetSuperGameBoy(), "gb", defaultGrayed); break; }
+    case MenuItemType::SuperGameboyCore: { AddList<String>(context, item, MenuDataProvider::GetSuperGameBoyCoreEntries(), mConf.GetSuperGameBoyCore(), "mgba", defaultGrayed); break; }
     case MenuItemType::GameRatio: { AddList<String>(context, item, MenuDataProvider::GetRatioEntries(), mConf.GetGlobalRatio(), "auto", defaultGrayed); break; }
     case MenuItemType::RecalboxOverlays: { AddSwitch(context, item, mConf.GetGlobalRecalboxOverlays(), defaultGrayed); break; }
     case MenuItemType::Smooth: { AddSwitch(context, item, mConf.GetGlobalSmooth(), defaultGrayed); break;}

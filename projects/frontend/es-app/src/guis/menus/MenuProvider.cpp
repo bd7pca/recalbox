@@ -809,6 +809,7 @@ void MenuProvider::MenuSingleChanged(ItemSelectorBase<String>& item, int id, int
     case MenuItemType::Keyboard: mConf.SetSystemKbLayout(value).Save(); break;
     case MenuItemType::KodiResolution: if (value.empty()) mConf.DeleteKodiVideoMode().Save(); else mConf.SetKodiVideoMode(value).Save(); break;
     case MenuItemType::SuperGameboyMode: mConf.SetSuperGameBoy(value).Save(); break;
+    case MenuItemType::SuperGameboyCore: mConf.SetSuperGameBoyCore(value).Save(); break;
     case MenuItemType::GameRatio: mConf.SetGlobalRatio(value).Save(); break;
     case MenuItemType::ShaderSet: mConf.SetGlobalShaderSet(value).Save(); break;
     case MenuItemType::AdvancedShaders:
