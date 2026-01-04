@@ -83,7 +83,8 @@ class InputDevice
     int mPreviousHatsValues[sMaxHats];            //!< Recorded hat value for move detection
     int mPreviousAxisValues[sMaxAxis];            //!< Recorded axis value for move detection
     int mNeutralAxisValues[sMaxAxis];             //!< Neutral axis values
-    int mButtonStates;                            //!< Last button states
+    int mButtonStates;                            //!< Last button states (1 bit = 1 button)
+    int mHatStates;                               //!< Last hat states (4 bits = 1 hat)
     bool mBatteryCharging;                        //!< Pad's battery is in charge
     bool mIsATruePad;                             //!< Allow elimination of SDL2 false pads
 
@@ -103,7 +104,13 @@ class InputDevice
      * @brief Get current state of all buttons in a bitflag
      * @return Bitflag of button state
      */
-    int CaptureCurrentButtonState();
+    [[nodiscard]] int CaptureCurrentButtonState() const;
+
+    /*!
+     * @brief Get current state of all buttons in a bitflag
+     * @return Bitflag of button state
+     */
+    [[nodiscard]] int CaptureCurrentHatState() const;
 
     /*!
      * @brief Convert Entry to Compact Entry.
@@ -288,8 +295,17 @@ class InputDevice
      * @brief Rebuild button event from last button states and add rebuilt SDL_Event to the given list
      * also store the new 'last button state'
      * @param to Event list
+     * @return This
      */
-    void GetRawButtonEvents(Array<SDL_Event>& to);
+    InputDevice& GetRawButtonEvents(Array<SDL_Event>& to);
+
+    /*!
+     * @brief Rebuild hat event from last button states and add rebuilt SDL_Event to the given list
+     * also store the new 'last hat state'
+     * @param to Event list
+     * @return This
+     */
+    InputDevice& GetRawHatEvents(Array<SDL_Event>& to);
 
     /*!
      * @brief Get recorded axis value for a particular axis

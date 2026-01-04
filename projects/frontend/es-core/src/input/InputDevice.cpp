@@ -104,6 +104,7 @@ InputDevice::InputDevice(SDL_Joystick* device, SDL_JoystickID deviceId, int devi
   , mPreviousAxisValues { 0 }
   , mNeutralAxisValues { 0 }
   , mButtonStates(CaptureCurrentButtonState())
+  , mHatStates(CaptureCurrentHatState())
   , mBatteryCharging(false)
   , mIsATruePad(false)
   , mConfiguring(false)
@@ -849,7 +850,7 @@ void InputDevice::RecordAxisNeutralPosition()
     else { LOG(LogDebug) << "[InputDevice] Axis out of range !"; }
 }
 
-int InputDevice::CaptureCurrentButtonState()
+int InputDevice::CaptureCurrentButtonState() const
 {
   int result = 0;
   for(int i = mDeviceNbButtons; --i >= 0;)
@@ -858,19 +859,46 @@ int InputDevice::CaptureCurrentButtonState()
   return result;
 }
 
-void InputDevice::GetRawButtonEvents(Array<SDL_Event>& to)
+int InputDevice::CaptureCurrentHatState() const
+{
+  int result = 0;
+  for(int i = mDeviceNbHats; --i >= 0;)
+    result |= (SDL_JoystickGetHat(mDeviceSDL, i) & 0xF) << (i * 4);
+  return result;
+}
+
+InputDevice& InputDevice::GetRawButtonEvents(Array<SDL_Event>& to)
 {
   int newState = CaptureCurrentButtonState();
   int changed = mButtonStates ^ newState;
 
-  for(int i = mDeviceNbButtons; --i >= 0; )
-    if ((changed & (1 << i)) != 0)
-    {
-      to.Add({ .jbutton = { .type = (newState & (1 << i)) != 0 ? SDL_JOYBUTTONDOWN : SDL_JOYBUTTONUP, .timestamp = SDL_GetTicks(), .which = mDeviceId, .button = (Uint8)i, .state = (Uint8)((newState >> i) & 1), .padding1 = 0, .padding2 = 0 } });
-      { LOG(LogTrace) << "[InputDevice] Button " << i << ' ' << ((newState & (1 << i)) != 0 ? "down" : "up") << " - OldState: " << String().AppendHexa(mButtonStates) << " - NewState: " << String().AppendHexa(newState); }
-    }
+  if (changed != 0)
+    for(int i = mDeviceNbButtons; --i >= 0; )
+      if ((changed & (1 << i)) != 0)
+      {
+        to.Add({ .jbutton = { .type = ((newState & (1 << i)) != 0 ? SDL_JOYBUTTONDOWN : SDL_JOYBUTTONUP), .timestamp = SDL_GetTicks(), .which = mDeviceId, .button = (Uint8)i, .state = (Uint8)((newState >> i) & 1), .padding1 = 0, .padding2 = 0 } });
+        { LOG(LogTrace) << "[InputDevice] Button " << i << ' ' << ((newState & (1 << i)) != 0 ? "down" : "up") << " - OldState: " << String().AppendHexa(mButtonStates) << " - NewState: " << String().AppendHexa(newState); }
+      }
 
   mButtonStates = newState;
+  return *this;
+}
+
+InputDevice& InputDevice::GetRawHatEvents(Array<SDL_Event>& to)
+{
+  int newState = CaptureCurrentHatState();
+  int changed = mHatStates ^ newState;
+
+  if (changed != 0)
+    for(int i = mDeviceNbHats; --i >= 0; )
+      if ((changed & (0xF << (i * 4))) != 0)
+      {
+        to.Add({ .jhat = { .type = SDL_JOYHATMOTION, .timestamp = SDL_GetTicks(), .which = mDeviceId, .hat = (Uint8)i, .value = (Uint8)((newState >> (i * 4)) & 0xF), .padding1 = 0, .padding2 = 0 } });
+        { LOG(LogTrace) << "[InputDevice] Hat " << i << " moved. - OldState: " << String().AppendHexa((mHatStates & (0xF << (i * 4)))) << " - NewState: " << String().AppendHexa((newState & (0xF << (i * 4)))); }
+      }
+
+  mHatStates = newState;
+  return *this;
 }
 
 #ifndef SDL_JOYSTICK_IS_OVERRIDEN_BY_RECALBOX

@@ -26,7 +26,7 @@ class InputManager : public StaticLifeCycleControler<InputManager>
     /*!
      * @brief Default destructor
      */
-    virtual ~InputManager() = default;
+    ~InputManager() override { ClearAllConfigurations(); };
 
     /*!
      * @brief Initialize the InputManager
@@ -59,8 +59,8 @@ class InputManager : public StaticLifeCycleControler<InputManager>
 
     /*!
      * @brief Parse an SDL event and generate an InputCompactEvent accordingly
+     * @param window Window manager
      * @param ev SDL event
-     * @param resultEvent InputCompactEvent to fill with event information
      * @return True if the resultEvent is valid, false otherwise
      */
     InputCompactEvent ManageSDLEvent(WindowManager* window, const SDL_Event& ev);
@@ -160,23 +160,23 @@ class InputManager : public StaticLifeCycleControler<InputManager>
 
     /*!
      * @brief Get device name by SDL Identifier
-     * @param deviceId Device identifier
+     * @param id Device identifier
      * @return Device name
      */
     String GetDeviceNameFromId(SDL_JoystickID id);
 
     /*!
      * @brief Get device name by SDL Identifier
-     * @param deviceId Device identifier
+     * @param id Device identifier
      * @return Device name
      */
     int GetDeviceIndexFromId(SDL_JoystickID id);
 
     /*!
-     * @brief Add rebuilt SDL button events to the 'to' array
+     * @brief Add rebuilt SDL events to the 'to' array
      * @param to Event list
      */
-    void GetRawButtonEvents(Array<SDL_Event>& to);
+    void GetRawEvents(Array<SDL_Event>& to);
 
   private:
     //! Device list
@@ -187,7 +187,7 @@ class InputManager : public StaticLifeCycleControler<InputManager>
     //! SDL Identifier to Joystick structures
     HashMap<SDL_JoystickID, SDL_Joystick*> mIdToSdlJoysticks;
     //! SDL Identifier to device configurations
-    HashMap<SDL_JoystickID, InputDevice> mIdToDevices;
+    HashMap<SDL_JoystickID, InputDevice*> mIdToDevices;
     //! Default Keyboard
     InputDevice mKeyboard;
     //! Default Mousse
@@ -242,7 +242,7 @@ class InputManager : public StaticLifeCycleControler<InputManager>
     void ClearAllConfigurations();
 
     /*!
-     * @brief Build current jostick list
+     * @brief Build current joystick list
      * @return Joystick list
      */
     std::vector<InputDevice> BuildCurrentDeviceList();
@@ -288,7 +288,8 @@ class InputManager : public StaticLifeCycleControler<InputManager>
 
     /*!
      * @brief Process a keyboard SDL event and generate an InputCompactEvent accordingly
-     * @param keyboard SDL event
+     * @param key SDL event
+     * @param down True if the key is down
      * @return InputCompactEvent filled with event information
      */
     InputCompactEvent ManageKeyEvent(const SDL_KeyboardEvent& key, bool down);
