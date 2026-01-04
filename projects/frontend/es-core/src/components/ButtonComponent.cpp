@@ -4,35 +4,40 @@
 #include "themes/MenuThemeData.h"
 #include <themes/ThemeManager.h>
 #include <rendering/fonts/FontManager.h>
+#include "rendering/textures/TextureManager.h"
 
 ButtonComponent::ButtonComponent(WindowManager&window, const String& text, const String& helpText, const std::function<void()>& func, bool upperCase)
-  : Component(window),
-    mFont(&FontManager::Instance().FromDefault(FONT_SIZE_MEDIUM, false)),
-    mFocused(false),
-    mEnabled(true),
-    mTextColorFocused(0xFFFFFFFF), mTextColorUnfocused(0x777777FF),
-    mModdedColor(0),
-    mButton(":/button.png"),
-    mButton_filled(":/button_filled.png"),
-    mBox(window, mButton)
+  : Component(window)
+  , mFont(&FontManager::Instance().FromDefault(FONT_SIZE_MEDIUM, false))
+  , mFocused(false)
+  , mEnabled(true)
+  , mTextColorFocused(0xFFFFFFFF), mTextColorUnfocused(0x777777FF)
+  , mModdedColor(0)
+	, mTextWidth(0)
+	, mTextHeight(0)
+  , mBoxEmpty(GetTexture(false))
+  , mBoxFilled(GetTexture(true))
 {
   const MenuThemeData& menuTheme = ThemeManager::Instance().Menu();
 	mFont = menuTheme.Text().font;
 	mTextColorUnfocused = menuTheme.Text().color;
 	mTextColorFocused = menuTheme.Text().selectedColor;
 	mColor = menuTheme.Text().color;
-	mButton = menuTheme.Elements().FromType(MenuThemeData::IconElement::Type::Button);
-	mButton_filled = menuTheme.Elements().FromType(MenuThemeData::IconElement::Type::ButtonFilled);
 
 	setPressedFunc(func);
 	setText(text, helpText, upperCase);
-	updateImage();
 }
 
-void ButtonComponent::onSizeChanged()
+Texture ButtonComponent::GetTexture(bool isfilled)
 {
-	mBox.fitTo(mSize, Vector3f::Zero(), Vector2f(-32, -32));
+  const MenuThemeData& menuTheme = ThemeManager::Instance().Menu();
+	Path empty = menuTheme.Elements().FromType(MenuThemeData::IconElement::Type::Button);
+	Path filled = menuTheme.Elements().FromType(MenuThemeData::IconElement::Type::ButtonFilled);
+
+	if (isfilled) return TextureManager::Instance().Create(filled.IsEmpty() ? Path(":/button_filled.png") : filled);
+	return TextureManager::Instance().Create(empty.IsEmpty() ? Path(":/button.png") : empty);
 }
+
 
 void ButtonComponent::setPressedFunc(std::function<void()> f)
 {
@@ -54,12 +59,13 @@ bool ButtonComponent::ProcessInput(const InputCompactEvent& event)
 void ButtonComponent::setText(const String& text, const String& helpText, bool upperCase, bool resize, bool doUpdateHelpPrompts)
 {
 	mText = upperCase ? text.ToUpperCaseUTF8() : text;
+	mText.Trim();
 	mHelpText = helpText;
 
 	if (resize)
 	{
 		float minWidth = mFont->TextSize("BUTON").x() + 12;
-		setSize(Math::max((float)mFont->TextWidth(mText) + 12.f, minWidth), mFont->Height() + 8);
+		setSize(Math::max((float)mFont->TextWidth(mText) + 12.f, minWidth), (float)mFont->Height() + 8.f);
 	}
 
 	if (doUpdateHelpPrompts)
@@ -68,74 +74,52 @@ void ButtonComponent::setText(const String& text, const String& helpText, bool u
 
 void ButtonComponent::autoSizeFont()
 {
-	if (mFont->TextWidth(mText) + 6 > getSize().x())
+	if (mFont->TextWidth(mText) + 6 > (int)getSize().x())
   {
 		mFont = &FontManager::Instance().FromDefault(FONT_SIZE_SMALL, false);
 		onSizeChanged();
 	}
-	if (mFont->TextWidth(mText) + 6 > getSize().x())
+	if (mFont->TextWidth(mText) + 6 > (int)getSize().x())
   {
 		mFont = &FontManager::Instance().FromDefault(FONT_SIZE_EXTRASMALL, false);
 		onSizeChanged();
 	}
 }
 
-bool ButtonComponent::isTextOverlapping()
+bool ButtonComponent::isTextOverlapping() const
 {
 	// + 2 to keep a small space between text and border
-	return mFont->TextWidth(mText) + 2  > getSize().x();
+	return mFont->TextWidth(mText) + 2  > (int)getSize().x();
 }
 
 void ButtonComponent::onFocusGained()
 {
 	mFocused = true;
-	updateImage();
   mWindow.UpdateHelpSystem();
 }
 
 void ButtonComponent::onFocusLost()
 {
 	mFocused = false;
-	updateImage();
   mWindow.UpdateHelpSystem();
 }
 
 void ButtonComponent::setEnabled(bool enabled)
 {
 	mEnabled = enabled;
-	updateImage();
-}
-
-void ButtonComponent::updateImage()
-{
-	if(!mEnabled || !mPressedFunc)
-	{
-		mBox.setImagePath(mButton_filled);
-		mBox.setCenterColor(0x770000FF);
-		mBox.setEdgeColor(0x770000FF);
-		return;
-	}
-
-	// If a new color has been set.
-	if (mNewColor) {
-		mBox.setImagePath(mButton_filled);
-		mBox.setCenterColor(mModdedColor);
-		mBox.setEdgeColor(mModdedColor);
-		return;
-	}
-
-	mBox.setCenterColor(mColor);
-	mBox.setEdgeColor(mColor);
-	mBox.setImagePath(mFocused ? mButton_filled : mButton);
 }
 
 void ButtonComponent::Render(const Transform4x4f& parentTrans)
 {
   Transform4x4f trans = (parentTrans * getTransform()).round();
+	Renderer::SetMatrix(trans);
 
-  mBox.Render(trans);
-  mFont->DrawText(mText, Rectangle(0.f, 0.f, mSize.x(), mSize.y()), getCurTextColor(), ::Alignment::Center);
-
+	unsigned int color = mColor;
+	if (!mEnabled || !mPressedFunc) color = 0x770000FF;
+	else if (mNewColor) color = mModdedColor;
+	Rectangle area(0.f, 0.f, mSize.x(), mSize.y());
+	(mFocused ? mBoxFilled : mBoxEmpty).Render(area, color);
+  mFont->DrawText(mText, area, getCurTextColor(), ::Alignment::Center);
 
 	renderChildren(trans);
 }
