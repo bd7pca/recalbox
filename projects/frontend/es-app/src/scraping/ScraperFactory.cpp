@@ -64,7 +64,7 @@ const HashMap<ScraperType, String>& ScraperFactory::GetScraperList()
   static bool RecalboxChecked = false;
   if (!RecalboxChecked)
   {
-    if (PatronInfo::Instance().IsPatron()
+    if (PatronInfo::Instance().IsPatron() && PatronInfo::Instance().BossLevel() >= 2
         #ifdef BETA
           || true
         #endif
