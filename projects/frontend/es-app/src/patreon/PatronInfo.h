@@ -71,6 +71,7 @@ class PatronInfo : public StaticLifeCycleControler<PatronInfo>
      * @return
      */
     [[nodiscard]] const String& Token() const { return mToken; }
+    bool ShouldUpdateOnStableAfterRC();
 
   protected:
     /*!
