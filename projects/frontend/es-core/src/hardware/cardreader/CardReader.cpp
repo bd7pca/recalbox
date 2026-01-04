@@ -26,7 +26,7 @@ const CardReader::Association CardReader::Association::Empty = Association("",""
 
 CardReader::CardReader(CardReaderListener* listener) :
     StaticLifeCycleControler<CardReader>("CardReader"),
-    mListener(listener), mLastAvailable(IsAvailable()), mLastCardPlugged(IsCardPlugged()), mSender(*this)
+    mListener(listener), updating(false), mLastAvailable(IsAvailable()), mLastCardPlugged(IsCardPlugged()), mSender(*this)
 {
   systemUUID = CurrentCardSystemUUID();
   romPath = CurrentCardRomPath();
@@ -97,12 +97,14 @@ void CardReader::ReceiveSyncMessage()
     mListener->CardPlugged(romPath, systemUUID);
 }
 
-bool CardReader::IsAvailable() const
+bool CardReader::IsAvailable()
 {
-  return Path(FILE_AVAILABLE).Exists() && Files::LoadFile(Path(FILE_AVAILABLE)) == "true";
+  String available = Files::LoadFile(Path(FILE_AVAILABLE));
+  updating = available == "updating";
+  return updating || available == "true";
 }
 
-bool CardReader::IsCardPlugged() const
+bool CardReader::IsCardPlugged()
 {
   return IsAvailable() && Path(FILE_PLUGGED).Exists() && Files::LoadFile(Path(FILE_PLUGGED)) == "true";
 }

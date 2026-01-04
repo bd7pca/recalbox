@@ -52,7 +52,7 @@ MainRunner::MainRunner(const String& executablePath, int runCount, char** enviro
   : mOptions(options)
   , mPendingExit(PendingExit::None)
   , mRunCount(runCount)
-  , mGameToRun("")
+  , mCardReaderGameToRun("")
   , mNotificationManager(environment)
   , mApplicationWindow(nullptr)
   , mExecutableFolder(Path(executablePath).Directory())
@@ -126,22 +126,31 @@ MainRunner::ExitState MainRunner::Run()
         }
         systemManager.LoadSingleSystemConfigurations(systemUUID);
         FileData *game = systemManager.LookupGameByFilePath(gamePath);
-        if (game != nullptr && inputManager.ConfiguredControllersCount() > 0)
+        if (game == nullptr)
         {
-          autoRunSystem = &(game->System());
-          GameLinkedData data = GameLinkedData();
-          // Start game in 240p@120Hz if the option has been set
-          if (Board::Instance().CrtBoard().Has120HzSupport()
-            && Board::Instance().CrtBoard().GetHorizontalFrequency() >= ICrtInterface::HorizontalFrequency::KHz31
-            && CrtConf::Instance().GetSystemCRTRunDemoAndAutoIn240pOn31kHz())
-            data.ConfigurableCrt().ConfigureForceResolution(CrtData::CrtMode::DoubleFreq);
-          gameRunner.RunGame(*game, EmulatorManager::GetGameEmulator(*game), data);
+          { LOG(LogInfo) << "[MainRunner] Will not boot on game as game = null "; }
+          String message = Files::LoadFile(Path(sBootNotification)).Append("\nWarning|").Append(_("Unable to start on the game, could not find the game."));
+          Files::SaveFile(Path(sBootNotification), message);
         }
         else
         {
-          { LOG(LogInfo) << "[MainRunner] Will not boot on game as game = null or no configured controllers found"; }
-          String message = Files::LoadFile(Path(sBootNotification)).Append("\nWarning|").Append(_("Unable to start on the card game, no controllers found."));
-          Files::SaveFile(Path(sBootNotification), message);
+          if (inputManager.ConfiguredControllersCount() > 0)
+          {
+            autoRunSystem = &(game->System());
+            GameLinkedData data = GameLinkedData();
+            // Start game in 240p@120Hz if the option has been set
+            if (Board::Instance().CrtBoard().Has120HzSupport()
+              && Board::Instance().CrtBoard().GetHorizontalFrequency() >= ICrtInterface::HorizontalFrequency::KHz31
+              && CrtConf::Instance().GetSystemCRTRunDemoAndAutoIn240pOn31kHz())
+              data.ConfigurableCrt().ConfigureForceResolution(CrtData::CrtMode::DoubleFreq);
+            gameRunner.RunGame(*game, EmulatorManager::GetGameEmulator(*game), data);
+          }
+          else
+          {
+            { LOG(LogInfo) << "[MainRunner] Will not boot on game, no configured controllers found"; }
+            String message = Files::LoadFile(Path(sBootNotification)).Append("\nWarning|").Append(_("Unable to start on the game, no controllers found."));
+            Files::SaveFile(Path(sBootNotification), message);
+          }
         }
       }
       else if (mConfiguration.GetKodiEnabled() && mConfiguration.GetKodiAtStartup())
@@ -418,11 +427,11 @@ MainRunner::ExitState MainRunner::MainLoop(ApplicationWindow& window, SystemMana
       continue;
     }
 
-    if (!mGameToRun.empty())
+    if (!mCardReaderGameToRun.empty())
     {
-      LOG(LogInfo) << "[MainRunner] Starting game " << mGameToRun;
-      FileData *game = systemManager.LookupGameByFilePath(mGameToRun);
-      mGameToRun = "";
+      LOG(LogInfo) << "[MainRunner] Starting game " << mCardReaderGameToRun;
+      FileData *game = systemManager.LookupGameByFilePath(mCardReaderGameToRun);
+      mCardReaderGameToRun = "";
       if (game)
       {
         GameLinkedData data = GameLinkedData();
@@ -433,6 +442,13 @@ MainRunner::ExitState MainRunner::MainLoop(ApplicationWindow& window, SystemMana
           data.ConfigurableCrt().ConfigureForceResolution(CrtData::CrtMode::DoubleFreq);
         gameRunner.RunGame(*game, EmulatorManager::GetGameEmulator(*game), data);
         ViewController::Instance().GameExited();
+      }
+      else
+      {
+        String message = "The game associated with the card was not found on your Recalbox, the card association has been cleared.";
+        PopupType icon = PopupType::Help;
+        mApplicationWindow->InfoPopupAdd(new GuiInfoPopup(*mApplicationWindow, _S(message), 10, icon));
+        CardReader::Instance().DeleteGameForCard();
       }
     }
 
@@ -1327,7 +1343,7 @@ void MainRunner::CardPlugged(String romPath, String systemUUID)
         mApplicationWindow->InfoPopupAdd(new GuiInfoPopup(*mApplicationWindow, _S(message), 10, icon));
       }
       else
-        mGameToRun = romPath;
+        mCardReaderGameToRun = romPath;
     }
     else
     {
@@ -1342,7 +1358,7 @@ void MainRunner::CardPlugged(String romPath, String systemUUID)
     {
       LOG(LogDebug) << "[MainRunner] CardReader plugged during game";
       ProcessTree::TerminateAll(1000);
-      mGameToRun = romPath;
+      mCardReaderGameToRun = romPath;
     }
   }
 }

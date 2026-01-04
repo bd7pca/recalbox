@@ -32,8 +32,8 @@ public:
   static const String VideoPath;
 
   void Run() final;
-  [[nodiscard]] bool IsAvailable() const;
-  [[nodiscard]] bool IsCardPlugged() const;
+  [[nodiscard]] bool IsAvailable();
+  [[nodiscard]] bool IsCardPlugged();
   [[nodiscard]] String GetCardId();
   [[nodiscard]] String GetCardUUIDString();
 
@@ -52,6 +52,7 @@ public:
   void ReceiveSyncMessage() final;
 private:
   CardReaderListener * mListener;
+  bool updating;
   bool mLastAvailable;
   bool mLastCardPlugged;
   SyncMessageSender<void> mSender;

@@ -100,7 +100,7 @@ class MainRunner
 
     //! Run count
     int mRunCount;
-    String mGameToRun;
+    String mCardReaderGameToRun;
 
     //! Quit request state
     static ExitState sRequestedExitState;
