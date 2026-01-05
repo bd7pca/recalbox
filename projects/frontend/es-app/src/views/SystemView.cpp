@@ -245,8 +245,8 @@ bool SystemView::ProcessInput(const InputCompactEvent& event)
         if (event.DownPressed()) { listInput(1); return true; }
         if (event.J1UpPressed()) { listInput(-1); return true; }
         if (event.J1DownPressed()) { listInput(1); return true; }
-        if (event.J2UpPressed()) { listInput(-1, 1); return true; }
-        if (event.J2DownPressed()) { listInput(1, 1); return true; }
+        //if (event.J2UpPressed()) { listInput(-1, 1); return true; }
+        //if (event.J2DownPressed()) { listInput(1, 1); return true; }
         break;
       }
       case CarouselType::Horizontal:
@@ -256,8 +256,8 @@ bool SystemView::ProcessInput(const InputCompactEvent& event)
         if (event.RightPressed()) { listInput(1); return true; }
         if (event.J1LeftPressed()) { listInput(-1); return true; }
         if (event.J1RightPressed()) { listInput(1); return true; }
-        if (event.J2LeftPressed()) { listInput(-1, 1); return true; }
-        if (event.J2RightPressed()) { listInput(1, 1); return true; }
+        //if (event.J2LeftPressed()) { listInput(-1, 1); return true; }
+        //if (event.J2RightPressed()) { listInput(1, 1); return true; }
         break;
       }
     }
@@ -339,7 +339,7 @@ bool SystemView::ProcessInput(const InputCompactEvent& event)
   if (event.AnyDirectionReleased() || event.L1Released() || event.R1Released())
     listInput(0);
 
-  return Component::ProcessInput(event);
+  return InputExtra(event);
 }
 
 void SystemView::Update(int deltaTime)
@@ -675,6 +675,28 @@ void SystemView::renderInfoBar(const Transform4x4f& trans)
 {
   Renderer::SetMatrix(trans);
   mSystemInfo.Render(trans);
+}
+
+bool SystemView::InputExtra(const InputCompactEvent& event)
+{
+  int extrasCenter = (int)mExtrasCamOffset;
+  // Adding texture loading buffers depending on scrolling speed and status
+  int bufferIndex = Math::absi(getScrollingVelocity());
+  for (int i = extrasCenter + logoBuffersLeft[bufferIndex]; i <= extrasCenter + logoBuffersRight[bufferIndex]; i++)
+  {
+    int index = i;
+    while (index < 0) index += (int)mEntries.size();
+    while (index >= (int)mEntries.size()) index -= (int)mEntries.size();
+    //Only render selected system when not showing
+    if (mShowing || index == mCursor)
+    {
+      SystemViewData& data = mEntries[index].data;
+      for(ThemeExtras::Extra& extra : data.backgroundExtras->Extras())
+        if (extra.Component().ProcessInput(event))
+          return true;
+    }
+  }
+  return false;
 }
 
 void SystemView::UpdateExtra(int deltaTime)

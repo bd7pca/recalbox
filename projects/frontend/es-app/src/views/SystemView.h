@@ -166,7 +166,10 @@ class SystemView : public IList<SystemViewData, SystemData*>
      */
     void SetNextSystem(const SystemData* system);
 
-    // Update extyra data
+		//! Process extra inputs
+		bool InputExtra(const InputCompactEvent& event);
+
+    //! Update extra data
     void UpdateExtra(int elapsed);
 
     /*
