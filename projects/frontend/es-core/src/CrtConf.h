@@ -72,6 +72,7 @@ class CrtConf: public IniFile, public StaticLifeCycleControler<CrtConf>
     DefineGetterSetterGeneric(CrtConf, SystemCRTForceComposite, bool, Bool, sSystemCRTForceComposite, false)
     DefineGetterSetterGeneric(CrtConf, SystemCRTCompositeStandard, String, String, sSystemCRTCompositeStandard, "0")
     DefineGetterSetterGeneric(CrtConf, SystemCRTAvoidInterlaced, bool, Bool, sSystemCRTAvoidInterlaced, false)
+    DefineGetterSetterGeneric(CrtConf, SystemCRTAvoidLowFreqModes, bool, Bool, sSystemCRTAvoidLowFreqModes, false)
     DefineGetterSetterGeneric(CrtConf, SystemCRTAvoidInterlacedOnTateOnYokoAndHandhelds, bool, Bool, sSystemCRTAvoidInterlacedOnTateOnYokoAndHandhelds, false)
     DefineGetterSetterGeneric(CrtConf, SystemCRTAvoidFrontendSuperRez, bool, Bool, sSystemCRTAvoidFrontendSuperRez, false)
 
@@ -105,6 +106,7 @@ class CrtConf: public IniFile, public StaticLifeCycleControler<CrtConf>
     static constexpr const char* sSystemCRTForceComposite         = "options.dual2.forcecomposite";
     static constexpr const char* sSystemCRTCompositeStandard      = "options.dual2.compositestandard";
     static constexpr const char* sSystemCRTAvoidInterlaced        = "options.video.avoidinterlaced";
+    static constexpr const char* sSystemCRTAvoidLowFreqModes      = "options.video.avoidlowfreqmodes";
     static constexpr const char* sSystemCRTAvoidInterlacedOnTateOnYokoAndHandhelds  = "options.video.avoidinterlacedontatehandhelds";
     static constexpr const char* sSystemCRTJammaAmpDisable        = "options.jamma.amp.disable";
     static constexpr const char* sSystemCRTJammaMonoAmpBoost      = "options.jamma.amp.boost";

@@ -134,6 +134,7 @@ class RetroarchScreenTypeIndex(Enum):
     kHzMulti1525TV = 13
     kHz25Forced384p = 14
     kHz15ForcedProgressive = 15
+    kHz15ForcedProgressiveMin57Hz = 16
     ini = 17
 
 class CRTResolutionType(StrEnum):

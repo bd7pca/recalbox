@@ -186,6 +186,7 @@
 			<item id="CrtForceJack" if="hardware.rrgbd" caption="FORCE SOUND ON JACK" help="Force sound on jack. Auto-enabled when 31kHz switch is ON" />
 			<item id="CrtAvoidInterlaced" if="hardware.crtinterlaced" caption="AVOID INTERLACED MODES" help="Avoid interlaced mode for all games." />
 			<item id="CrtAvoidInterlacedTateOnYokoAndHandhelds" if="hardware.crtinterlaced" caption="AVOID INTERLACED MODES FOR TATE GAMES ON YOKO AND HANDHELDS" help="Avoid interlaced mode for tate (vertical) games on yoko (horizontal) screens, and for handhelds consoles." />
+			<item id="CrtAvoidLowFreqModes" caption="AVOID LOW FREQUENCY MODES" help="Avoid modes under 57Hz for non compatible TV." />
 			<header caption="31 KHZ" />
 			<item id="CrtScanline240in480" caption="SCANLINES FOR 240P GAMES IN 480" help="Add scanlines when running games in 480p on 31kHz screen." grayedHelp="You're not in 31khz mode" />
 			<item id="CrtDemoAuto240" caption="RUN DEMOS AND AUTOBOOT GAMES IN 240P@120" help="Run the demos and autoboot games in 240p resolution on you 31kHz monitor." grayedHelp="You're not in 31khz mode" />
@@ -253,6 +254,7 @@
 			<item id="CrtSelectResolutionAtLaunch" caption="SELECT GAME RESOLUTION AT LAUNCH" help="Let you choice between 240p, 480i, or 480p at launch, for compatible systems." />
 			<item id="CrtSelectRefreshAtLaunch" caption="SELECT GAME REFRESH RATE AT LAUNCH" help="Let you choice between 50Hz and 60Hz at launch, for compatible systems." />
 			<item id="CrtAvoidInterlaced" caption="AVOID INTERLACED MODES" help="Avoid interlaced mode for all games." />
+			<item id="CrtAvoidLowFreqModes" caption="AVOID LOW FREQUENCY MODES" help="Avoid modes under 57Hz for non compatible TV." />
 			<item id="CrtAvoidInterlacedTateOnYokoAndHandhelds" if="hardware.crtinterlaced" caption="AVOID INTERLACED MODES FOR TATE GAMES ON YOKO AND HANDHELDS" help="Avoid interlaced mode for tate (vertical) games on yoko (horizontal) screens, and for handhelds consoles." />
 			<item id="CrtHandheldFormat" caption="HANDHELDS RATIO" help="Video ratio on CRT for handhelds consoles. Select FULLSCREEN to get a full image, or ORIGINAL to get original and pixel perfect resolution." />
 			<header caption="DIP SWITCHES"/>
