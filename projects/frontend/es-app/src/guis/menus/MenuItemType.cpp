@@ -239,6 +239,7 @@ static const HashMap<String, MenuItemType> sStringToItemType
   { "CrtScanline240in480",          MenuItemType::CrtScanline240in480 },
   { "CrtDemoAuto240",               MenuItemType::CrtDemoAuto240 },
   { "CrtAvoidInterlaced",           MenuItemType::CrtAvoidInterlaced },
+  { "CrtAvoidLowFreqModes",         MenuItemType::CrtAvoidLowFreqModes },
   { "CrtAvoidInterlacedTateOnYokoAndHandhelds", MenuItemType::CrtAvoidInterlacedTateOnYokoAndHandhelds },
   { "JammaSound",                   MenuItemType::JammaSound },
   { "JammaAmpBoost",                MenuItemType::JammaAmpBoost },

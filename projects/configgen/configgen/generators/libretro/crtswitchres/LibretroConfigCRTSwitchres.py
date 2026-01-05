@@ -154,7 +154,10 @@ class LibretroConfigCRTSwitchres:
                                 else:
                                     config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHz15ForcedProgressive.value
                             else:
-                                config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHz15.value
+                                if system.CRTAvoidLowFreqModes and not system.HDGame:
+                                    config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHz15ForcedProgressiveMin57Hz.value
+                                else:
+                                    config["crt_switch_resolution"] = RetroarchScreenTypeIndex.kHz15.value
                     if system.CRTAvoidInterlacedTateHandhelds:
                         if system.VerticalGame or system.Name in specificHandhelds:
                             print("[CRTSwitchres]: will avoid interlaced on tate game")
