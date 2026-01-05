@@ -749,6 +749,7 @@ void MenuProvider::MenuSwitchChanged(const ItemSwitch& item, bool& value, int id
     case MenuItemType::CrtReducedLantency: mConf.SetGlobalReduceLatency(value).Save(); break;
     case MenuItemType::CrtRunAhead: mConf.SetGlobalRunAhead(value).Save(); break;
     case MenuItemType::CrtAvoidInterlaced: mCrtConf.SetSystemCRTAvoidInterlaced(value).Save(); break;
+    case MenuItemType::CrtAvoidLowFreqModes: mCrtConf.SetSystemCRTAvoidLowFreqModes(value).Save(); break;
     case MenuItemType::CrtForceComposite: mCrtConf.SetSystemCRTForceComposite(value).Save(); break;
     case MenuItemType::CrtAvoidInterlacedTateOnYokoAndHandhelds: mCrtConf.SetSystemCRTAvoidInterlacedOnTateOnYokoAndHandhelds(value).Save(); break;
     case MenuItemType::SetGameToBootOn:

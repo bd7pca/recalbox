@@ -773,6 +773,7 @@ void MenuBuilder::AddItem(const InheritableContext& context, const ItemDefinitio
     case MenuItemType::CrtWideScreen: { AddSwitch(context, item, mCrtConf.GetSystemCRTWideScreen(), defaultGrayed); break; }
     case MenuItemType::CrtSelectSignalAtLaunch: { AddSwitch(context, item, mCrtConf.GetSystemCRTSignalSelect(), defaultGrayed); break; }
     case MenuItemType::CrtAvoidInterlaced: { AddSwitch(context, item, mCrtConf.GetSystemCRTAvoidInterlaced(), !Board::Instance().CrtBoard().HasInterlacedSupport()); break; }
+    case MenuItemType::CrtAvoidLowFreqModes: { AddSwitch(context, item, mCrtConf.GetSystemCRTAvoidLowFreqModes(), Board::Instance().CrtBoard().MustForce50Hz() || Board::Instance().CrtBoard().MustForceComposite()); break; }
     case MenuItemType::CrtAvoidInterlacedTateOnYokoAndHandhelds: { AddSwitch(context, item, mCrtConf.GetSystemCRTAvoidInterlacedOnTateOnYokoAndHandhelds(), !Board::Instance().CrtBoard().HasInterlacedSupport()); break; }
     case MenuItemType::JammaSound: { AddList<String>(context, item, { { "JACK/MONO", "0" }, { "JACK/PINS", "1" } }, CrtConf::Instance().GetSystemCRTJammaAmpDisable() ? "1" : "0", "0", defaultGrayed); break; }
     case MenuItemType::JammaAmpBoost: { AddList<String>(context, item, { { "default", "0" }, { "+6dB", "1" }, { "+12dB", "2" }, { "+16dB", "3" } }, CrtConf::Instance().GetSystemCRTJammaMonoAmpBoost(), "0", defaultGrayed); break;}

@@ -16,10 +16,11 @@ def before(mocker):
 def configureForCrt(emulator: Emulator, crtvideostandard="auto", crtresolutiontype="auto", crtscreentype="15kHz",
                     crtadaptor="recalboxrgbdual", crtregion="auto", crtscanlines="", rotation=0, verticalgame=False,
                     crtsuperrez = "1", crtsignaltype = "RGB", lightgunluminosity = 0, widescreen=False, avoid_interlaced = False, avoid_interlaced_on_tate_and_handhelds=False,
-                    hdgame = False, crthandheldformat = "fullscreen"):
+                    hdgame = False, crthandheldformat = "fullscreen", avoid_low_freq_modes = False):
     recalCrtConf = keyValueSettings("")
     recalCrtConf.setBool("options.video.avoidinterlaced", avoid_interlaced)
     recalCrtConf.setBool("options.video.avoidinterlacedontatehandhelds", avoid_interlaced_on_tate_and_handhelds)
+    recalCrtConf.setBool("options.video.avoidlowfreqmodes", avoid_low_freq_modes)
     recalboxConf = keyValueSettings("")
     recalboxConf.setString("global.crthandheldformat", crthandheldformat)
     emulator.configure(recalboxConf,
@@ -759,3 +760,19 @@ def test_given_15kHz_and_gamegear_then_use_forced_240p_and_force_fullscreen_hand
     assert config_lines["video_smooth"] == '"true"'
     assert config_lines["video_scale_integer_axis"] == ''
     assert config_lines["video_scale_integer"] == ''
+
+def test_given_15khz_and_nolowresmode_should_enable_switchrez_57hz_mode():
+    emulator = configureForCrt(
+        Emulator(name='snes', videoMode='1920x1080', ratio='auto', emulator='libretro', core='snes9x'),
+        crtresolutiontype="auto", crtscreentype="kHz15", crtadaptor="recalboxrgbdual", avoid_low_freq_modes=True)
+    config_lines, core_config, pre, post = LibretroConfigCRTSwitchres().createConfigFor(emulator, "Mario.smc")
+
+    assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHz15ForcedProgressiveMin57Hz.value
+
+def test_given_15khz_and_nolowresmode_should_not_enable_switchrez_57hz_mode_on_hd_games():
+    emulator = configureForCrt(
+        Emulator(name='dreamcast', videoMode='1920x1080', ratio='auto', emulator='libretro', core='flycast'),
+        crtresolutiontype="auto", crtscreentype="kHz15", crtadaptor="recalboxrgbdual", avoid_low_freq_modes=True, hdgame=True)
+    config_lines, core_config, pre, post = LibretroConfigCRTSwitchres().createConfigFor(emulator, "Mario.smc")
+
+    assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHz15.value
