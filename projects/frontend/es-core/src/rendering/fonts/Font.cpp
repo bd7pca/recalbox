@@ -254,7 +254,7 @@ NewFont::TextChunkList NewFont::SplitText(const String& string, int startInStrin
   FontEffect::Final final = effect.Finalize();
   offset = Math::clampi(offset, 0, widthInPixel - 1);
 
-  float limit = (float)widthInPixel;
+  float limit = (float)widthInPixel - .5f;
   int start = startInString;
   int end = start + stringLength;
   for(; start < end; )
