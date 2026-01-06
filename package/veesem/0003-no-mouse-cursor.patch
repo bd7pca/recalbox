@@ -1,0 +1,25 @@
+From 6910bfc0201ae6109463be5078f8516e29265784 Mon Sep 17 00:00:00 2001
+From: Bkg2k <bkg2k9@gmail.com>
+Date: Tue, 6 Jan 2026 20:13:30 +0100
+Subject: [PATCH 3/4] no mouse cursor
+
+---
+ src/contrib/imgui/imgui_impl_sdl2.cpp | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/contrib/imgui/imgui_impl_sdl2.cpp b/src/contrib/imgui/imgui_impl_sdl2.cpp
+index 23f1279..265c511 100644
+--- a/src/contrib/imgui/imgui_impl_sdl2.cpp
++++ b/src/contrib/imgui/imgui_impl_sdl2.cpp
+@@ -743,7 +743,7 @@ static void ImGui_ImplSDL2_UpdateMouseCursor()
+             SDL_SetCursor(expected_cursor); // SDL function doesn't have an early out (see #6113)
+             bd->MouseLastCursor = expected_cursor;
+         }
+-        SDL_ShowCursor(SDL_TRUE);
++        SDL_ShowCursor(SDL_FALSE);
+     }
+ }
+ 
+-- 
+2.43.0
+

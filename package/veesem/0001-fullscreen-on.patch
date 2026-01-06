@@ -1,0 +1,39 @@
+From 0d4085a076ff9bf129c103c6d7078648223becfd Mon Sep 17 00:00:00 2001
+From: Bkg2k <bkg2k9@gmail.com>
+Date: Tue, 6 Jan 2026 19:54:27 +0100
+Subject: [PATCH 1/4] fullscreen on
+
+---
+ .gitignore   | 3 ++-
+ src/ui/ui.cc | 2 +-
+ 2 files changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/.gitignore b/.gitignore
+index e674859..0ca6dae 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -2,4 +2,5 @@
+ *.o
+ veesem
+ .vscode
+-build/
+\ No newline at end of file
++build/
++.idea/
+\ No newline at end of file
+diff --git a/src/ui/ui.cc b/src/ui/ui.cc
+index 2932fe3..8b3c651 100644
+--- a/src/ui/ui.cc
++++ b/src/ui/ui.cc
+@@ -14,7 +14,7 @@
+ #include "graphics_state.h"
+ 
+ static struct UiSettings {
+-  bool fullscreen = false;
++  bool fullscreen = true;
+   bool run_emulation = true;
+   bool unlock_framerate = false;
+   bool on_button = false;
+-- 
+2.43.0
+

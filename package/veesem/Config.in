@@ -1,0 +1,13 @@
+config BR2_PACKAGE_VEESEM
+	bool "Veesem"
+	depends on BR2_INSTALL_LIBSTDCPP
+	depends on (BR2_PACKAGE_HAS_LIBGLES || BR2_PACKAGE_HAS_LIBGL)
+	select BR2_PACKAGE_SDL2
+	help
+	  A Vtech VSmile emulator
+
+	  https://github.com/sp1187/veesem
+
+comment "Veesem needs a toolchain w/ C++, GL/GLES and SDL2"
+	depends on !BR2_INSTALL_LIBSTDCPP || !BR2_PACKAGE_SDL2 || \
+		(!BR2_PACKAGE_HAS_LIBGLES || !BR2_PACKAGE_HAS_LIBGL)
