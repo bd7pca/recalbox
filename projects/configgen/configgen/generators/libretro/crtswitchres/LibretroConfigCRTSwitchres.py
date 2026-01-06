@@ -274,6 +274,11 @@ class LibretroConfigCRTSwitchres:
             config["crt_switch_resolution"] = RetroarchScreenTypeIndex.disabled.value
             post.append(deleteCrtDesktopRes)
 
+        if system.Name == "cassettevision":
+            if (CRTScreenType.kHz15 and system.CRTResolutionType == CRTResolutionType.Force480) or system.CRTResolutionType == CRTResolutionType.Force480i:
+                config["crt_switch_resolution"] = RetroarchScreenTypeIndex.disabled.value
+                post.append(deleteCrtDesktopRes)
+
         if system.Rotation.isTate():
             config["video_rotation"] = system.Rotation
         self.manage_lightgun_luminosity(system, config)
