@@ -47,6 +47,7 @@ class LibretroRetroarch:
         'amigacd32',
         'amigacdtv',
         'atomiswave',
+        'cassettevision',
         'cdi',
         'channelf',
         'dreamcast',
