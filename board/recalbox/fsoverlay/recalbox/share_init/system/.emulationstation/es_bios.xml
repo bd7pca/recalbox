@@ -616,7 +616,7 @@
     <bios path="xbox/mcpx_1.0.bin" md5="d49c52a4102f6df7bcf8d0617ac475ed" core="xemu" mandatory="true" hashMatchMandatory="true" />
   </system>
   <system fullname="ScummVM" platform="scummvm">
-    <bios path="scummvm/MT32_CONTROL.ROM" md5="5626206284b22c2734f3e9efefcd2675" mandatory="false" hashMatchMandatory="true" />
-    <bios path="scummvm/MT32_PCM.ROM" md5="89e42e386e82e0cacb4a2704a03706ca" mandatory="false" hashMatchMandatory="true" />
+    <bios path="scummvm/MT32_CONTROL.ROM" md5="5626206284b22c2734f3e9efefcd2675" mandatory="false" hashMatchMandatory="true" core="libretro/scummvm,scummvm" />
+    <bios path="scummvm/MT32_PCM.ROM" md5="89e42e386e82e0cacb4a2704a03706ca" mandatory="false" hashMatchMandatory="true" core="libretro/scummvm,scummvm" />
   </system>
 </biosList>
