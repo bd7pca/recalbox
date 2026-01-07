@@ -660,7 +660,7 @@ void SystemManager::PopulateArcadeSystem(SystemData* systemArcade)
       // Check the ignore flag anyway to not add systems that have been explicitely hidden
       // MustBeShown can't be trusted in such case because of 'hide originals"
       if (!RecalboxConf::Instance().GetSystemIgnore(*arcade))
-        if (arcade->Descriptor().IsTrueArcade() || (includeNeogeo && arcade->Descriptor().Name() == "neogeo"))
+        if ((arcade->Descriptor().IsTrueArcade() || (includeNeogeo && arcade->Descriptor().Name() == "neogeo")) && (arcade->Descriptor().Name() != "daphne"))
         {
           candidates.Add(arcade);
           // doppleganger must be built using file only
@@ -1028,8 +1028,8 @@ void SystemManager::ManageArcadeVirtualSystem(bool startup)
   bool includeNeogeo = RecalboxConf::Instance().GetCollectionArcadeNeogeo();
   // All arcade systems
   for (int i = mAllSystems.Count(); --i >= 0;)
-    if (SystemData* arcade = mAllSystems[i]; arcade->Descriptor().IsTrueArcade() ||
-        (includeNeogeo && arcade->Descriptor().Name() == "neogeo"))
+    if (SystemData* arcade = mAllSystems[i]; (arcade->Descriptor().IsTrueArcade() ||
+        (includeNeogeo && arcade->Descriptor().Name() == "neogeo")) && (arcade->Descriptor().Name() == "daphne"))
     {
       bool isVisible = mVisibleSystems.Contains(arcade);
       if (arcadeCollectionOn)
