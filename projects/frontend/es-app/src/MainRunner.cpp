@@ -111,6 +111,8 @@ MainRunner::ExitState MainRunner::Run()
     CardReader cardReader(this);
 
     if (mRunCount == 0) {
+      { LOG(LogInfo) << "[MainRunner] First Run. BootOnGame("<< (RecalboxConf::Instance().GetBootOnGameEnabled() ? "true": "false") << "), CR.ShouldBootOnGame(" << (cardReader.ShouldBootOnGame() ? "true": "false") <<")"; }
+
       if (RecalboxConf::Instance().GetBootOnGameEnabled() && (!RecalboxConf::Instance().GetBootOnGameGamePath().empty() || cardReader.ShouldBootOnGame()))
       {
         String systemUUID;
@@ -119,7 +121,9 @@ MainRunner::ExitState MainRunner::Run()
         {
           systemUUID = cardReader.CurrentCardSystemUUID();
           gamePath = cardReader.CurrentCardRomPath();
-        } else
+          { LOG(LogInfo) << "[MainRunner] CardReader wants to boot on " << systemUUID << " -> "  << gamePath; }
+        }
+        else
         {
           systemUUID = RecalboxConf::Instance().GetBootOnGameSystemUUID();
           gamePath = RecalboxConf::Instance().GetBootOnGameGamePath();
@@ -143,6 +147,7 @@ MainRunner::ExitState MainRunner::Run()
               && Board::Instance().CrtBoard().GetHorizontalFrequency() >= ICrtInterface::HorizontalFrequency::KHz31
               && CrtConf::Instance().GetSystemCRTRunDemoAndAutoIn240pOn31kHz())
               data.ConfigurableCrt().ConfigureForceResolution(CrtData::CrtMode::DoubleFreq);
+            { LOG(LogInfo) << "[MainRunner] Booting on game "<< game; }
             gameRunner.RunGame(*game, EmulatorManager::GetGameEmulator(*game), data);
           }
           else
@@ -1334,7 +1339,7 @@ void MainRunner::CardPlugged(String romPath, String systemUUID)
     if (!romPath.empty() && !systemUUID.empty())
     {
       LOG(LogDebug) << "[MainRunner] CardPlugged game " << romPath;
-      if (rand() % 40 == 0)
+      if (rand() % 40 == 0 && ViewController::Instance().CurrentView() != ViewType::CardReaderConsoleView)
       {
         String message = "The card could not be read.\nThis problem can probably be fixed by blowing on the card's contacts!";
         PopupType icon = PopupType::Help;
