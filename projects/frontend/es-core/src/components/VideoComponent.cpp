@@ -292,7 +292,7 @@ bool VideoComponent::ProcessDisplay(double& effect)
       mState = State::StartVideo;
       mTimer.Initialize(0);
       //{ LOG(LogDebug) << "[VideoComponent] Timer reseted: State::BumpVideo " + DateTime().ToPreciseTimeStamp() << " elapsed: " << elapsed; }
-      AudioManager::PauseMusicIfNecessary();
+      if (mDecodeAudio) AudioManager::PauseMusicIfNecessary();
       if (mInterface != nullptr) mInterface->VideoComponentRequireAction(this, IVideoComponentAction::Action::FadeOut);
     }
 

@@ -26,7 +26,7 @@ const CardReader::Association CardReader::Association::Empty = Association("",""
 
 CardReader::CardReader(CardReaderListener* listener) :
     StaticLifeCycleControler<CardReader>("CardReader"),
-    mListener(listener), updating(false), mLastAvailable(IsAvailable()), mLastCardPlugged(IsCardPlugged()), mSender(*this)
+    mMutex(), mListener(listener), updating(false), mLastAvailable(IsAvailable()), mLastCardPlugged(IsCardPlugged()), mSender(*this)
 {
   systemUUID = CurrentCardSystemUUID();
   romPath = CurrentCardRomPath();
@@ -52,8 +52,6 @@ void CardReader::Run()
 
   while (IsRunning())
   {
-    Sleep(1000);
-
     if (mLastAvailable && !IsAvailable())
     {
       mLastAvailable = false;
@@ -86,6 +84,7 @@ void CardReader::Run()
       else
         mSender.Send();
     }
+    Sleep(1000);
   }
 }
 
@@ -99,26 +98,37 @@ void CardReader::ReceiveSyncMessage()
 
 bool CardReader::IsAvailable()
 {
+  mMutex.Lock();
   String available = Files::LoadFile(Path(FILE_AVAILABLE));
   updating = available == "updating";
+  mMutex.UnLock();
   return updating || available == "true";
 }
 
 bool CardReader::IsCardPlugged()
 {
-  return IsAvailable() && Path(FILE_PLUGGED).Exists() && Files::LoadFile(Path(FILE_PLUGGED)) == "true";
+  bool res = IsAvailable();
+  mMutex.Lock();
+  res = res && Path(FILE_PLUGGED).Exists() && Files::LoadFile(Path(FILE_PLUGGED)) == "true";
+  mMutex.UnLock();
+  return res;
 }
 
 String CardReader::GetCardId()
 {
-  return Files::LoadFile(Path(FILE_ID));
+  mMutex.Lock();
+  String res = Files::LoadFile(Path(FILE_ID));
+  mMutex.UnLock();
+  return res;
 }
 
 String CardReader::GetCardUUIDString()
 {
+  mMutex.Lock();
   String uuid = Files::LoadFile(Path(FILE_ID));
+  mMutex.UnLock();
   if (uuid.empty() || uuid == "0")
-    return "";
+    uuid = "";
   return uuid;
 }
 
@@ -126,7 +136,9 @@ CardReader::Association CardReader::CurrentAssociation()
 {
   if (!IsCardPlugged() || GetCardUUIDString().empty())
     return Association::Empty;
+  mMutex.Lock();
   String gameAndSystem = Files::LoadFile(Path(ASSOCIATION));
+  mMutex.UnLock();
   String::List pathAndSystemUUID = gameAndSystem.Split("||");
   if (gameAndSystem.StartsWith("none") || pathAndSystemUUID.size() != 2)
     return Association::Empty;
@@ -147,7 +159,9 @@ void CardReader::DeleteGameForCard()
 {
   if (!IsCardPlugged() || GetCardUUIDString().empty())
     return;
+  mMutex.Lock();
   Files::WriteToFile(Path(RESET_CARD), "reset", 0);
+  mMutex.UnLock();
 }
 
 void CardReader::SetGameForCard(const String& gamePath, const String& systemUUID)
@@ -157,8 +171,9 @@ void CardReader::SetGameForCard(const String& gamePath, const String& systemUUID
   String boot(systemUUID);
   boot.Append("||").Append(gamePath);
   { LOG(LogDebug) << "[CardReader] Associate " << boot; }
-
+  mMutex.Lock();
   Files::WriteToFile(Path(ASSOCIATION), boot, 0);
+  mMutex.UnLock();
 }
 
 bool CardReader::ShouldBootOnGame()
@@ -168,13 +183,17 @@ bool CardReader::ShouldBootOnGame()
 
 String CardReader::GetCardReaderVersion()
 {
+  mMutex.Lock();
   String version = Files::LoadFile(Path(FILE_CRVERSION));
+  mMutex.UnLock();
   return version;
 }
 
 String CardReader::GetModuleVersion()
 {
+  mMutex.Lock();
   String version = Files::LoadFile(Path(FILE_MODVERSION));
+  mMutex.UnLock();
   return version;
 }
 

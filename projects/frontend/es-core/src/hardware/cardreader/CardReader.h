@@ -47,10 +47,10 @@ public:
   String GetCardReaderVersion();
   String GetModuleVersion();
   bool ConsoleMode();
-
-
   void ReceiveSyncMessage() final;
+
 private:
+  Mutex mMutex;
   CardReaderListener * mListener;
   bool updating;
   bool mLastAvailable;
