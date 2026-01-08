@@ -1,7 +1,7 @@
 #include "components/ScraperSearchComponent.h"
 
 #include "components/TextComponent.h"
-#include "components/ScrollableContainer.h"
+#include "components/MarkdownText.h"
 #include "components/ImageComponent.h"
 #include "components/RatingComponent.h"
 #include "components/DateTimeComponent.h"
@@ -63,15 +63,10 @@ ScraperSearchComponent::ScraperSearchComponent(WindowManager& window, bool lowRe
   mGrid.setEntry(mResultThumbnail, lowResolution ? Vector2i(4,1) : Vector2i(1, 1), false, true, Vector2i(lowResolution ? 2 : 1, lowResolution ? 7 : 6));
 
   // selected result desc + container
-  mDescContainer = std::make_shared<ScrollableContainer>(mWindow);
-  mResultDesc = std::make_shared<TextComponent>(mWindow, "RESULT DESC", font, menuTheme.Text().color);
-  mResultDesc->setMultiline(true);
-  mDescContainer->addChild(mResultDesc.get());
-  mDescContainer->setAutoScroll(true);
+  mResultDesc = std::make_shared<MarkdownText>(mWindow, "", menuTheme.Text().color, Alignment::TopLeft);
   // show description on the right
   if(!lowResolution)
-    mGrid.setEntry(mDescContainer, Vector2i(2, 4), false, false, Vector2i(4, 2));
-  mResultDesc->setSize(mDescContainer->getSize().x(), 0); // make desc text wrap at edge of container
+    mGrid.setEntry(mResultDesc, Vector2i(2, 4), false, true, Vector2i(4, 4));
 
   // Labels
   mLabelDeveloper = std::make_shared<TextComponent>(mWindow, _("Developer").UpperCaseUTF8().Append(':'), font, mdLblColor, ::Alignment::CenterRight);
@@ -153,8 +148,8 @@ void ScraperSearchComponent::onSizeChanged()
 	const float boxartCellScale = 0.9f;
 	//mResultThumbnail->setSize(mGrid.getColWidth(1) * boxartCellScale, mGrid.getRowHeight(1, 4) * boxartCellScale);
   mResultThumbnail->setKeepRatio(true);
-	mDescContainer->setSize(mGrid.getColWidth(2, 5) * boxartCellScale, mGrid.getRowHeight(4, 5) * boxartCellScale);
-	mResultDesc->setSize(mDescContainer->getSize().x(), 0); // make desc text wrap at edge of container
+	//mDescContainer->setSize(mGrid.getColWidth(2, 5) * boxartCellScale, mGrid.getRowHeight(4, 5) * boxartCellScale);
+	//mResultDesc->setSize(mDescContainer->getSize().x(), 0); // make desc text wrap at edge of container
 
   // Resize Labels
   /*mLabelDeveloper->setSize(mGrid.getColWidth(3) * boxartCellScale, (float)mLabelDeveloper->getFont()->Height());
@@ -175,8 +170,8 @@ void ScraperSearchComponent::onSizeChanged()
   mGrid.onSizeChanged();
   if(!mLowResolution)
   {
-    mBusyAnim.setPosition(mGrid.getColWidth(0), mGrid.getRowHeight(0, 4));
-    mBusyAnim.setSize(mGrid.getColWidth(1), mGrid.getRowHeight(5));
+    mBusyAnim.setPosition(mGrid.getColWidth(0), mGrid.getRowHeight(0, 6));
+    mBusyAnim.setSize(mGrid.getColWidth(1), mGrid.getRowHeight(7));
   }
 }
 
@@ -185,8 +180,8 @@ void ScraperSearchComponent::UpdateInfoPane(const FileData* game)
 	if (game != nullptr)
 	{
 		mResultName->setText(game->Name().ToUpperCaseUTF8());
-		mResultDesc->setText(game->Metadata().Description());
-		mDescContainer->reset();
+		mResultDesc->SetText(game->Metadata().Description());
+		//mDescContainer->reset();
 
 		// Image
 		Path image = game->ThumbnailOrImagePath();
@@ -204,7 +199,7 @@ void ScraperSearchComponent::UpdateInfoPane(const FileData* game)
 	else
 	{
 		mResultName->setText("");
-		mResultDesc->setText("");
+		mResultDesc->SetText("");
 
     // Image
     mResultThumbnail->setImage(Path(), false);
