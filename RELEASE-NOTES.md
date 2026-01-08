@@ -4,6 +4,166 @@ This file will be processed and will be distributed with Recalbox Releases.
 The text, located between the first `## Version XXX` and the second one, will appear
 as release notes for end user on a Recalbox upgrade.
 
+## Version 10.0-patron-5-alpha-8-rc
+
+__Français__:
+- Ajoute la possibilité de recevoir des entrées pour les composants supplémentaires du thème (permettre de contrôler le défilement des informations système avec J-right, par exemple)
+- Correction du composant markdown pour éviter les fausses divisions générant des lignes vides
+- Exclusion de Daphne du système Arcade virtuel (corriger le fait que Daphne soit masqué lorsque le système Arcade est activé)
+- Correction du dessin du bouton dans le curseur du menu (corriger un problème de dessin après avoir changé de thème)
+- Correction de la description dans la fenêtre du scraper
+- Affichage de la liste des jeux CRT pour les appareils portables
+- Mise à jour de certaines descriptions du système
+- Correction du  zIndex md_image dans la liste des jeux
+- Correction de GET_STATUS pour l'interface de contrôle réseau Retroarch
+- Refonte de certaines parties du gestionnaire web, y compris l'API
+- Correction de toutes les manettes Nintendo Switch avec leurs définitions, y compris les Joy-Con
+- Correction du décalage de l'en-tête WAD pour lire le GameID des WiiWare
+- Correction de la musique CardReader et du démarrage sur la fonctionnalité de jeu
+- CRT : ajout d'une option pour éviter les fréquences < 57 Hz afin de corriger les jeux Midway
+
+__English__:
+- Make theme's extra component receiving inputs (allow controlling the scrolling of system information w/ J-right for example)
+- Fix markdown component to avoid false splits generating empty lines
+- Exclude daphne from the virtual Arcade system (fix Daphne being hidden when Arcade system is on)
+- Fix knob drawing in menu slider (fix a drawing issue after switching theme)
+- Fix the description in the scraper window
+- CRT gamelistview for handheld
+- Some updated system descriptions
+- Fix zIndex md_image on gamelist
+- Fix GET_STATUS for Retroarch Network Control Interface
+- Reworked parts of webmanager, including api
+- Fixed all nintendo switch controllers with their definitions, including joycons
+- Fix wad header offset to read gameid for wiiwares
+- Fix CardReader music and boot on game feature
+- CRT: Add option to avoid frequency < 57Hz to fix midway games
+
+**Version 10.0-patron-5-alpha-7-rc**
+__Français :__
+
+- Correction d'un plantage lors de la fermeture du scraper sur un jeu unique
+- Correction de l'initialisation du volume dans le menu sonore
+- Correction de l'accès simultané aux threads dans le contrôleur d'affichage
+- Correction du traitement des événements lorsque plusieurs composants Markdown sont affichés à l'écran
+- Légère amélioration du rendu du sélecteur unique dans les menus
+- Correction du rendu des boutons (correction du bouton de fermeture dans le scraper)
+- Correction des variables de thème qui ne sont pas mises à jour lorsque le thème change
+- Debounce des HAT sur les contrôleurs faible latence
+- CardReader
+  - Ajout de la selection de musique et de vidéo pour le mode console
+  - Réinitialisation de la carte lorsque le jeu associé a été supprimé
+- Réajout de la prise en charge du Joycon
+
+__English:__
+- Fix crash when exiting the single game scraper
+- Fix volume init in sound menu
+- Fix thread concurrent access in view controller
+- Fix event processing when more than one markdown component is on screen
+- Improve slightly the single selector rendering in menus
+- Fix button rendering (fix the close button in scraper)
+- Fix theme variables not being updated when theme changes
+- Fix hat bouncing w/ zero-delay controllers
+- CardReader
+  - Add music and video selection for console mode
+  - Reset card when associated game has been deleted
+- Add back joycon support
+
+
+**Version 10.0-patron-5-alpha-6**
+
+__Français :__
+- Correction d'un plantage dans le composant Markdown
+- Ajout d'une entrée de menu (dans le menu Système) pour afficher les notes de version de la version actuelle
+- Affichage de la quantité de mémoire disponible sur le Raspberry dans le menu Système
+- Correction du défilement manuel qui ne fonctionnait plus dans la boîte de message déroulante
+- Correction de plusieurs propriétés par défaut dans le composant Texte/Texte défilant
+- Correction du plantage lors du déplacement du curseur de volume dans le menu Son
+- Correction des entrées Steamdeck
+- Correction de l'ancrage GPI2
+- Correction des jeux Daphne 480i
+- Correction de la configuration multitap pour 5 joueurs ou plus sur PSX
+- Correction de l'assistant lorsqu'aucun contrôleur n'est configuré
+- Ajout d'options de mode console pour le lecteur de carte
+
+__English:__:
+- Fix crash in Markdown component
+- Add menu entry (in System menu) to display current version's release notes
+- Show raspberry's amount of memory in System menu
+- Fix manual scrolling no longer working in scrollable message box
+- Fix several default properties in Text/ScrollText component
+- Fix crash when moving volume cursor in Sound menu
+- Fix steamdeck inputs
+- Fix GPI2 docking
+- Fix 480i daphne games
+- Fix multitap configuration for 5+ players on PSX
+- Fix wizard when no controllers configured
+- Add Card Reader console mode options
+
+**Version 10.0-patron-5-alpha-5.2**
+
+__Français :__
+- Correction d'une d'une desynchro dans les selecteur simple des menus en cas d'operations rapides
+- Correction des mauvais header sur les tris par par "nombre de partie jouées"
+- Correction du nombre de jeux sous un header
+- Correction de la prise en compte du fontSize dans les markdown
+- Correction de la date de sortie sur l'ancien thème recalbox-next
+- Ajout de lr-puae sur crt
+- Ajout du bios Naomi depuis MAME 0.278
+- Correction de l'utilisation des assets de Dolphin dans tous les cores Libretro
+- Correction muiltitap PSX
+
+__English:__
+- Fix a desynchronization issue in the simple menu selectors during rapid operations
+- Fix incorrect headers in sorting by “times played”
+- Fix the game number under a header
+- Fix font size consideration in markdown
+- Fix the release date on the old recalbox-next theme
+- Add lr-puae on crt
+- Add Naomi BIOS from MAME 0.278
+- Fix the use of Dolphin assets in all Libretro cores
+- Fix PSX multitap
+
+
+**Version 10.0-patron-5-alpha-5.1**
+
+__Français :__
+- Correction du bouton de diagnostic avec FBNeo
+- Multitap avec SwanStation / PCSX Rearmed / Mednafen PSX (HW) / Saturn
+- Mise à jour des langues française et espagnole
+- Correction de la couleur de fond du thème selon la région choisie
+
+__English:__
+- Fix diagnostic button with FBNeo
+- Multitap with SwanStation / PCSX Rearmed / Mednafen PSX (HW) / Saturn
+- Update French and Spanish languages
+- Fix theme background color following chosen region
+
+
+**Version 10.0-patron-5-alpha-5**
+
+__Français:__
+- Correction de certains plantages dans PulseAudio
+- Correction d'une erreur fatale dans le scraper en cas de requête incorrecte (ignore le jeu et continue)
+- Correction du nombre de jeux sous un en-tête (affiché lorsqu'un en-tête est sélectionné)
+- Correction de l'écran d'erreur de scraping qui ne s'affichait pas en 480p et dans les résolutions inférieures
+- Amélioration de la fenêtre scraping en 240/480p
+- Ajout de la première itération du mode console pour le lecteur de carte
+- Ajout d'une configuration de thème par défaut pour une nouvelle installation de RGB DUAL / JAMMA
+- Correction du service menu en netplay
+- Correction du multitap pour la Saturn
+
+__English:__
+- Fix some crashes in PulseAudio
+- Fix fatal error in scraper on bad request (ignore the game & continue)
+- Fix game count under a header (shown when a header is selected)
+- Fix scraping error screen not being shown in 480p and lower resolutions
+- Improve scraping window in 240/480p
+- Add first iteration of console mode for Card Reader
+- Add default theme configuration for fresh install of RGB DUAL / JAMMA
+- Fix service menu in netplay
+- Fix Saturn multitap
+
+
 ## Version 10
 
 ### Hardware
