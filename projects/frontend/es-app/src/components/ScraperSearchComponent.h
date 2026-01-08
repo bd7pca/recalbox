@@ -15,6 +15,7 @@ class DateTimeComponent;
 class ScrollableContainer;
 class HttpReq;
 class AnimatedImageComponent;
+class MarkdownText;
 
 class ScraperSearchComponent : public Component
 {
@@ -52,7 +53,7 @@ class ScraperSearchComponent : public Component
 
     std::shared_ptr<TextComponent> mResultName;
     std::shared_ptr<ScrollableContainer> mDescContainer;
-    std::shared_ptr<TextComponent> mResultDesc;
+    std::shared_ptr<MarkdownText> mResultDesc;
     std::shared_ptr<PictureComponent> mResultThumbnail;
 
     std::shared_ptr<RatingComponent> mValueRating;
