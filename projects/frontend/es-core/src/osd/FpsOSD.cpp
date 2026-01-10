@@ -7,10 +7,12 @@
 #include <Renderer.h>
 #include <rendering/fonts/FontManager.h>
 
+#include "hardware/Board.h"
+
 FpsOSD::FpsOSD(WindowManager& window, const Options& options, Side side)
   : BaseOSD(window, side, false)
   , mOptions(options)
-  , mFPSFont(Renderer::Instance().Is480pOrLower()
+  , mFPSFont(Renderer::Instance().Is480pOrLower() && Board::Instance().CrtBoard().IsCrtAdapterAttached()
              ? &FontManager::Instance().FromFile(Path(FONT_PATH_CRT), 7, true)
              : &FontManager::Instance().FromFile(Path(FONT_PATH_REGULAR), (FONT_SIZE_SMALL), false))
   , mFrameStart(0)
