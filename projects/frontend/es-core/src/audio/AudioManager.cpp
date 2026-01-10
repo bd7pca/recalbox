@@ -205,7 +205,7 @@ void AudioManager::PlayRandomMusic()
   }
 
   // Remote music?
-  RemotePlaylist::TrackInfo* remoteTrack = RemotePlaylist::Instance().GetNextTrack();
+  RemotePlaylist::TrackInfo* remoteTrack = RemotePlaylist::Available() ? RemotePlaylist::Instance().GetNextTrack() : nullptr;
   if (source == MusicSource::None && remoteTrack != nullptr)
   {
     musicToPlay = LoadMusic(remoteTrack->LocalPath());
