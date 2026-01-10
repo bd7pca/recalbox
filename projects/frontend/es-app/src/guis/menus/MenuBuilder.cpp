@@ -861,7 +861,7 @@ void MenuBuilder::AddItem(const InheritableContext& context, const ItemDefinitio
     case MenuItemType::NetplayPassword:
     {
       for(int i = 0; i < DefaultPasswords::sPasswordCount; i++)
-        AddEditor(context, item, ({ String pwd = mConf.GetNetplayPasswords(i); pwd.empty() ? DefaultPasswords::sDefaultPassword[i] : pwd; }), false, defaultGrayed, true)->MergeContext(InheritableContext(i));
+        AddEditor(InheritableContext(context).Merge(InheritableContext(i + 1)), item, ({ String pwd = mConf.GetNetplayPasswords(i); pwd.empty() ? DefaultPasswords::sDefaultPassword[i] : pwd; }), false, defaultGrayed, true);
       break;
     }
     case MenuItemType::NetplayStart: { AddAction(context, item, true, defaultGrayed); break; }
