@@ -66,6 +66,9 @@ void CardReaderConsoleView::Reset()
     AudioManager::Instance().StopAll();
     AudioManager::AudioHandle biosMusic = AudioManager::Instance().LoadMusic(path);
     AudioManager::Instance().PlayMusic(biosMusic, true);
+  } else
+  {
+    AudioManager::Instance().StartPlaying();
   }
   started = true;
 }
