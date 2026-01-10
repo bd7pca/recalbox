@@ -40,18 +40,21 @@ modprobe i2c-dev
 dtoverlay "i2ccustom${board}"
 
 # Card Reader
-id="$(timeout 2 i2cget -y "1" 0x22 0x01 b)"
-if [[ "$?" == "0" && "${id}" != "" ]]; then
-  id=${id:2}
-  id=${id^^}
-  binaryId=$(printf "\x${id}" | xxd -b | cut -d' ' -f2)
-  if [[ $binaryId =~ 00000001 || $binaryId =~ 00001001 || $binaryId =~ 00001111 || $binaryId =~ 00001110 ]]; then
-      stackable="recalbox-card-reader"
-      CONFIG="/boot/recalbox-user-config.txt"
+stackable="recalbox-card-reader"
+CONFIG="/boot/recalbox-user-config.txt"
+if ! grep -q "^dtoverlay=${stackable}$" "${CONFIG}"; then
+  id="$(timeout 2 i2cget -y "1" 0x22 0x01 b)"
+  if [[ "$?" == "0" && "${id}" != "" ]]; then
+    id=${id:2}
+    id=${id^^}
+    binaryId=$(printf "\x${id}" | xxd -b | cut -d' ' -f2)
+    if [[ $binaryId =~ 00000001 || $binaryId =~ 00001001 || $binaryId =~ 00001111 || $binaryId =~ 00001110 ]]; then
       mount -o remount,rw /boot
-      if ! grep -q "dtoverlay=${stackable}" "${CONFIG}"; then
-        echo -e "\ndtoverlay=${stackable}" >> "${CONFIG}"
-      fi
+      echo "S03recalbox-official-harware-detector ${stackable} detected !" >> /boot/hardware.log
+      echo -e "\ndtoverlay=${stackable}" >> "${CONFIG}"
+      mount -o remount,ro /boot
+      reboot
+    fi
   fi
 fi
 
