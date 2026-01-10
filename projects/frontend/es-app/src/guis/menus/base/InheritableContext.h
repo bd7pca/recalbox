@@ -166,6 +166,7 @@ class InheritableContext
       if (source.mLobbyGame != nullptr) mLobbyGame = source.mLobbyGame;
       if (source.mSetting != nullptr) mSetting = source.mSetting;
       if (source.mThemeOption != nullptr) mThemeOption = source.mThemeOption;
+      if (source.mIndex != 0) mIndex = source.mIndex;
       return *this;
     }
 
