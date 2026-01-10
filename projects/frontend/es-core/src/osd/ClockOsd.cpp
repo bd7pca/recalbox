@@ -5,10 +5,11 @@
 #include "ClockOsd.h"
 #include <themes/ThemeManager.h>
 #include <rendering/fonts/FontManager.h>
+#include <hardware/Board.h>
 
 ClockOSD::ClockOSD(WindowManager& window, Side side)
   : BaseOSD(window, side, false)
-  , mClockFont(Renderer::Instance().Is480pOrLower()
+  , mClockFont(Renderer::Instance().Is480pOrLower() && Board::Instance().CrtBoard().IsCrtAdapterAttached()
                ? &FontManager::Instance().FromFile(Path(FONT_PATH_CRT), 7, true)
                : &FontManager::Instance().FromFile(Path(FONT_PATH_REGULAR), (FONT_SIZE_SMALL), false))
 {
