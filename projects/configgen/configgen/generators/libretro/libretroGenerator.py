@@ -154,15 +154,7 @@ class LibretroGenerator(Generator):
                 if not found:
                     enable_config.setString("aspect_ratio_index", '22')
 
-            if system.Core == "tamalibretro":
-                enable_config.setString("aspect_ratio_index", '23')
-                enable_config.setString("custom_viewport_height", '300')
-                enable_config.setString("custom_viewport_width", '300')
-                enable_config.setString("video_scale_integer", 'true')
-                enable_config.setString("custom_viewport_x", 0)
-                enable_config.setString("custom_viewport_y", 0)
-
-            if system.Name in ["gb", "gbc", "gba", "gamegear"]:
+            if system.Name in ["gb", "gbc", "gba", "gamegear", "tamagotchi"]:
                 resolution = ResolutionParser(system.VideoMode)
                 imagepath = overlay_configs[0].split(".")[0]
                 image_path = "".join(imagepath + ".png")
@@ -173,13 +165,19 @@ class LibretroGenerator(Generator):
                 mask = Image.eval(alpha, lambda a: 255 if a == 0 else 0)
 
                 bbox = mask.getbbox()
-                if bbox is not None:
-                    left, top, right, bottom = bbox
-                    enable_config.setString("aspect_ratio_index", '23')
-                    enable_config.setString("custom_viewport_height", bottom - top)
-                    enable_config.setString("custom_viewport_width", right - left)
-                    enable_config.setString("custom_viewport_x", 0)
-                    enable_config.setString("custom_viewport_y", int(((h - (bottom - top)) / 2 ) + top))
+                if bbox is None:
+                    return None
+
+                left, top, right, bottom = bbox
+
+                enable_config.setString("aspect_ratio_index", '23')
+                enable_config.setString("custom_viewport_height", bottom - top)
+                enable_config.setString("custom_viewport_width", right - left)
+                enable_config.setString("custom_viewport_x", 0)
+                enable_config.setString("custom_viewport_y", int(((h - (bottom - top)) / 2 ) + top))
+                if system.Core == "tamalibretro":
+                    enable_config.setString("video_scale_integer", 'true')
+                    enable_config.setString("custom_viewport_y", 0)
 
             enable_config.saveFile()
             configs.append("{}/enable_overlays.cfg".format(recalboxFiles.retroarchRoot))
