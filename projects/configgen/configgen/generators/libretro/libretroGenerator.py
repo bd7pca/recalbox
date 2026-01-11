@@ -1,6 +1,7 @@
 #!/usr/bin/env python
 import os
 import subprocess
+from PIL import Image
 from typing import List, Dict, Any
 
 import configgen.recalboxFiles as recalboxFiles
@@ -152,17 +153,28 @@ class LibretroGenerator(Generator):
             if system.VerticalGame:
                 if not found:
                     enable_config.setString("aspect_ratio_index", '22')
-            if system.Core == "tamalibretro":
-                enable_config.setString("aspect_ratio_index", '23')
-                enable_config.setString("custom_viewport_height", '300')
-                enable_config.setString("custom_viewport_width", '300')
-                enable_config.setString("video_scale_integer", 'true')
+
+            if system.Name in ["gb", "gbc", "gba", "gamegear"]:
+                resolution = ResolutionParser(system.VideoMode)
+                imagepath = overlay_configs[0].split(".")[0]
+                image_path = "".join(imagepath + ".png")
+                img = Image.open(image_path).convert("RGBA").resize((resolution.width, resolution.height))
+                w, h = img.size
+                alpha = img.getchannel("A")
+
+                mask = Image.eval(alpha, lambda a: 255 if a == 0 else 0)
+
+                bbox = mask.getbbox()
+                if bbox is not None:
+                    left, top, right, bottom = bbox
+                    enable_config.setString("aspect_ratio_index", '23')
+                    enable_config.setString("custom_viewport_height", bottom - top)
+                    enable_config.setString("custom_viewport_width", right - left)
+                    enable_config.setString("custom_viewport_x", 0)
+                    enable_config.setString("custom_viewport_y", int(((h - (bottom - top)) / 2 ) + top))
+
             enable_config.saveFile()
             configs.append("{}/enable_overlays.cfg".format(recalboxFiles.retroarchRoot))
-
-        # In-place override takes priority over all
-        if os.path.isfile(externalOverrides):
-            configs.append(externalOverrides)
 
         if not configs:
             return []
