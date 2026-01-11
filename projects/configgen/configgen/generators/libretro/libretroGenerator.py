@@ -176,6 +176,10 @@ class LibretroGenerator(Generator):
             enable_config.saveFile()
             configs.append("{}/enable_overlays.cfg".format(recalboxFiles.retroarchRoot))
 
+        # In-place override takes priority over all
+        if os.path.isfile(externalOverrides):
+            configs.append(externalOverrides)
+
         if not configs:
             return []
 
