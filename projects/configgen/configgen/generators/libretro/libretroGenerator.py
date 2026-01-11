@@ -154,6 +154,14 @@ class LibretroGenerator(Generator):
                 if not found:
                     enable_config.setString("aspect_ratio_index", '22')
 
+            if system.Core == "tamalibretro":
+                enable_config.setString("aspect_ratio_index", '23')
+                enable_config.setString("custom_viewport_height", '300')
+                enable_config.setString("custom_viewport_width", '300')
+                enable_config.setString("video_scale_integer", 'true')
+                enable_config.setString("custom_viewport_x", 0)
+                enable_config.setString("custom_viewport_y", 0)
+
             if system.Name in ["gb", "gbc", "gba", "gamegear"]:
                 resolution = ResolutionParser(system.VideoMode)
                 imagepath = overlay_configs[0].split(".")[0]
