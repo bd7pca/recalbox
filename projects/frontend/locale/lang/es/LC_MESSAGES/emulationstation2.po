@@ -5130,10 +5130,6 @@ msgid "Alias: **"
 msgstr "Alias: **"
 
 #: 
-msgid "RECALBOX WILL AUTOMATICALLY SELECT EMULATORS TO RUN ON HD-COMPATIBLESYSTEMS. SOME GAMES MAY NOT BE 100% COMPATIBLE, SO DON'T FORGET TO DISABLE THIS OPTION IF EMULATION OR PERFORMANCE ISSUES APPEAR."
-msgstr "RECALBOX SELECCIONA AUTOMÁTICAMENTE LOS CORES APROPIADOS EN LOS SISTEMAS COMPATIBLES CON EL MODO HD, ASI QUE NO DUDES EN DESACTIVAR ESTA OPCIÓN EN CASO DE PROBLEMAS DE RENDIMIENTO O DE EMULACIÓN."
-
-#: 
 msgid "Initializing roms folders on device "
 msgstr "Inicializando las carpetas de rom en el dispositivo"
 
@@ -5904,10 +5900,6 @@ msgstr "FUERZA EL DIP SWITCH VIDEO COMPUESTO"
 #: 
 msgid "Show or hide games distributed with Recalbox. But you don't want to do this: they are all excellent games!"
 msgstr "Mostrar u ocultar los juegos distribuidos con Recalbox. Pero no querrás hacerlo: ¡son todos juegos excelentes!"
-
-#: 
-msgid "Always use arcade names from official databases. Overwrite manual edition &amp; scraper results."
-msgstr "Utiliza siempre nombres de arcade procedentes de bases de datos oficiales. Sobrescribe los resultados de la edición manual y del scraper."
 
 #: 
 msgid "SYSTEMS TO SHOW IN DEMO/GAMECLIP"
@@ -6800,7 +6792,7 @@ msgstr "Seleccione sistemas virtuales por género para mostrar."
 
 #: 
 msgid "The game associated with the card was not found on your Recalbox, the card association has been cleared."
-msgstr "No se ha encontrado el juego de tu tarjeta en tu Recalbox, la asociación ha sido reinicializada."
+msgstr "El juego asociado a tu tarjeta no se encuentra en tu Recalbox, la asociación ha sido reinicializada."
 
 #: 
 msgid "Select the video to run in console mode."
@@ -6824,9 +6816,73 @@ msgstr "Botones de salida del modo consola"
 
 #: 
 msgid "Unable to start on the game, could not find the game."
-msgstr "Es imposible arrancar en el juego, no se ha encontrado."
+msgstr "No es posible iniciar el juego, no se ha encontrado."
 
 #: 
 msgid "Unable to start on the game, no controllers found."
-msgstr "Es imposible arrancar en el juego, no hay ningún mando."
+msgstr "No es posible iniciar el juego, no hay ningún mando."
+
+#: 
+msgid "RECALBOX WILL AUTOMATICALLY SELECT EMULATORS TO RUN ON HD-COMPATIBLE SYSTEMS. SOME GAMES MAY NOT BE 100% COMPATIBLE, SO DON'T FORGET TO DISABLE THIS OPTION IF EMULATION OR PERFORMANCE ISSUES APPEAR."
+msgstr "RECALBOX SELECCIONA AUTOMÁTICAMENTE LOS CORES APROPIADOS EN LOS SISTEMAS COMPATIBLES CON EL MODO HD, ASI QUE NO DUDES EN DESACTIVAR ESTA OPCIÓN EN CASO DE PROBLEMAS DE RENDIMIENTO O DE EMULACIÓN."
+
+#: 
+msgid "GLOBAL CONFIGURATION"
+msgstr "CONFIGURACIÓN GLOBAL"
+
+#: 
+msgid "Always use arcade names from official databases. Overwrite manual edition & scraper results."
+msgstr "Utiliza siempre nombres de arcade procedentes de bases de datos oficiales. Sobrescribe los resultados de la edición manual y del scraper."
+
+#: 
+msgid "Board"
+msgstr "Tablero"
+
+#: 
+msgid "Shows your current board."
+msgstr "Muestra el tablero actual."
+
+#: 
+msgid "Show release notes"
+msgstr "Mostrar la release note"
+
+#: 
+msgid "Shows current version's release notes."
+msgstr "Muestra la versión actual de la release note."
+
+#: 
+msgid "RELEASE NOTES"
+msgstr "RELEASE NOTES"
+
+#: 
+msgid "Scroll manually"
+msgstr "Scroll manual"
+
+#: 
+msgid "AVAILABLE UPDATE"
+msgstr "ACTUALIZACIÓN DISPONIBLE"
+
+#: 
+msgid "DOWNLOAD"
+msgstr "DESCARGA"
+
+#: 
+msgid "Libretro Geolith Settings"
+msgstr "Configuración Librero Geolith"
+
+#: 
+msgid "System Type"
+msgstr "Tipo de Sistema"
+
+#: 
+msgid "Specify the System Type: AES, MVS or Universe BIOS System."
+msgstr "Especifica el tipo de sistema: AES, MVS o Universe BIOS."
+
+#: 
+msgid "480p"
+msgstr "480p"
+
+#: 
+msgid "Select the resolution for Kodi interface and videos"
+msgstr "Selecciona la resolución de la interfaz de Kodi y de los vidéos"
 

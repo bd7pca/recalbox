@@ -5310,10 +5310,6 @@ msgid "Alias: **"
 msgstr "Alias: **"
 
 #: 
-msgid "RECALBOX WILL AUTOMATICALLY SELECT EMULATORS TO RUN ON HD-COMPATIBLESYSTEMS. SOME GAMES MAY NOT BE 100% COMPATIBLE, SO DON'T FORGET TO DISABLE THIS OPTION IF EMULATION OR PERFORMANCE ISSUES APPEAR."
-msgstr "RECALBOX VÄLJER AUTOMATISKT EMULATORER SOM KAN KÖRAS PÅ HD-KOMPATIBLA SYSTEM. VISSA SPEL KANSKE INTE ÄR 100% KOMPATIBLA, SÅ GLÖM INTE ATT INAKTIVERA DENNA INSTÄLLNING OM EMULERING- ELLER PRESTANDAPROBLEM UPPSTÅR."
-
-#: 
 msgid "Initializing roms folders on device "
 msgstr "Initialiserar ROM-mappar på enheten "
 
@@ -7164,37 +7160,27 @@ msgstr "STARTA PÅ KORT"
 
 #: 
 msgid "Boot on the card when inserted at Recalbox boot."
-msgstr ""
+msgstr "Starta upp på kortet när det matas in vid uppstart av Recalbox."
 
 #: 
 msgid "RECALBOX BOOT VIDEOS"
-msgstr ""
+msgstr "RECALBOX UPPSTARTSVIDEOR"
 
 #: 
 msgid "Enable or disable recalbox videos on boot."
 msgstr "Aktivera eller inaktivera Recalbox-videor vid uppstart."
 
 #: 
-msgid "Console Mode"
-msgstr "Konsolläge"
-
-#: 
 msgid "Start Recalbox in console mode, where only cards can be played."
-msgstr ""
-
-#: 
-msgid "Console Mode exit key"
-msgstr ""
+msgstr "Starta Recalbox i konsolläge där endast kort kan spelas."
 
 #: 
 msgid "Select how to exit console mode."
-msgstr ""
+msgstr "Välj hur konsolläget avslutas."
 
 #: 
 msgid "Console Mode video"
-msgstr ""
-
-#: 
+msgstr "Video för konsolläge"
 msgid " AVAILABLE)"
 msgstr " TILLGÄNGLIG)"
 
@@ -7205,4 +7191,48 @@ msgstr "UPPDATERAD"
 #: 
 msgid "Select virtual systems per genre to show."
 msgstr "Virtuella spelkonsoller per genre."
+
+#: 
+msgid "The game associated with the card was not found on your Recalbox, the card association has been cleared."
+msgstr "Spelet som är associerat med kortet hittades inte på din Recalbox, kortassocieringen har tagits bort."
+
+#: 
+msgid "Select the video to run in console mode."
+msgstr "Välj videon att köra i konsolläge."
+
+#: 
+msgid "Console Mode sound"
+msgstr "Konsollägesljud"
+
+#: 
+msgid "Switch between recalbox music and bios sound."
+msgstr "Växla mellan recalbox-musik och bios-ljud."
+
+#: 
+msgid "Console Mode (cards only)"
+msgstr "Konsolläge (endast kort)"
+
+#: 
+msgid "Console Mode exit buttons"
+msgstr "Konsolens avstängningsknappar"
+
+#: 
+msgid "Unable to start on the game, could not find the game."
+msgstr "Kunde inte starta spelet, kunde inte hitta spelet."
+
+#: 
+msgid "Unable to start on the game, no controllers found."
+msgstr "Kunde inte starta spelet, inga kontroller hittades."
+
+#: 
+msgid "RECALBOX WILL AUTOMATICALLY SELECT EMULATORS TO RUN ON HD-COMPATIBLE SYSTEMS. SOME GAMES MAY NOT BE 100% COMPATIBLE, SO DON'T FORGET TO DISABLE THIS OPTION IF EMULATION OR PERFORMANCE ISSUES APPEAR."
+msgstr "RECALBOX VÄLJER AUTOMATISKT EMULATORER SOM KAN KÖRAS PÅ HD-KOMPATIBLA SYSTEM. VISSA SPEL KANSKE INTE ÄR 100% KOMPATIBLA, SÅ GLÖM INTE ATT INAKTIVERA DENNA INSTÄLLNING OM EMULERING- ELLER PRESTANDAPROBLEM UPPSTÅR."
+
+#: 
+msgid "GLOBAL CONFIGURATION"
+msgstr "GLOBAL KONFIGURATION"
+
+#: 
+msgid "Always use arcade names from official databases. Overwrite manual edition & scraper results."
+msgstr "Använd alltid arkadnamn från officiella databaser. Skriv över manuella redigeringar och skrapningsresultat."
 

@@ -5125,10 +5125,6 @@ msgid "Alias: **"
 msgstr "Alias: **"
 
 #: 
-msgid "RECALBOX WILL AUTOMATICALLY SELECT EMULATORS TO RUN ON HD-COMPATIBLESYSTEMS. SOME GAMES MAY NOT BE 100% COMPATIBLE, SO DON'T FORGET TO DISABLE THIS OPTION IF EMULATION OR PERFORMANCE ISSUES APPEAR."
-msgstr "RECALBOX WILL AUTOMATICALLY SELECT EMULATORS TO RUN ON HD-COMPATIBLE SYSTEMS. SOME GAMES MAY NOT BE 100% COMPATIBLE, SO DON'T FORGET TO DISABLE THIS OPTION IF EMULATION OR PERFORMANCE ISSUES APPEAR."
-
-#: 
 msgid "Initializing roms folders on device "
 msgstr "Initializing roms folders on device "
 
@@ -5899,10 +5895,6 @@ msgstr "FORCED COMPOSITE DIP SWITCH"
 #: 
 msgid "Show or hide games distributed with Recalbox. But you don't want to do this: they are all excellent games!"
 msgstr "Show or hide games distributed with Recalbox. But you don't want to do this: they are all excellent games!"
-
-#: 
-msgid "Always use arcade names from official databases. Overwrite manual edition &amp; scraper results."
-msgstr "Always use arcade names from official databases. Overwrite manual edition &amp; scraper results."
 
 #: 
 msgid "SYSTEMS TO SHOW IN DEMO/GAMECLIP"
@@ -6770,16 +6762,8 @@ msgid "Enable or disable recalbox videos on boot."
 msgstr "Enable or disable Recalbox videos on boot."
 
 #: 
-msgid "Console Mode"
-msgstr "Console Mode"
-
-#: 
 msgid "Start Recalbox in console mode, where only cards can be played."
 msgstr "Start Recalbox in console mode, where only cards can be played."
-
-#: 
-msgid "Console Mode exit key"
-msgstr "Console Mode exit key"
 
 #: 
 msgid "Select how to exit console mode."
@@ -6832,4 +6816,68 @@ msgstr "Unable to start on the game, could not find the game."
 #: 
 msgid "Unable to start on the game, no controllers found."
 msgstr "Unable to start on the game, no controllers found."
+
+#: 
+msgid "RECALBOX WILL AUTOMATICALLY SELECT EMULATORS TO RUN ON HD-COMPATIBLE SYSTEMS. SOME GAMES MAY NOT BE 100% COMPATIBLE, SO DON'T FORGET TO DISABLE THIS OPTION IF EMULATION OR PERFORMANCE ISSUES APPEAR."
+msgstr "RECALBOX WILL AUTOMATICALLY SELECT EMULATORS TO RUN ON HD-COMPATIBLE SYSTEMS. SOME GAMES MAY NOT BE 100% COMPATIBLE, SO DON'T FORGET TO DISABLE THIS OPTION IF EMULATION OR PERFORMANCE ISSUES APPEAR."
+
+#: 
+msgid "GLOBAL CONFIGURATION"
+msgstr "GLOBAL CONFIGURATION"
+
+#: 
+msgid "Always use arcade names from official databases. Overwrite manual edition & scraper results."
+msgstr "Always use arcade names from official databases. Overwrite manual edition & scraper results."
+
+#: 
+msgid "Board"
+msgstr "Board"
+
+#: 
+msgid "Shows your current board."
+msgstr "Shows your current board."
+
+#: 
+msgid "Show release notes"
+msgstr "Show release notes"
+
+#: 
+msgid "Shows current version's release notes."
+msgstr "Shows current version's release notes."
+
+#: 
+msgid "RELEASE NOTES"
+msgstr "RELEASE NOTES"
+
+#: 
+msgid "Scroll manually"
+msgstr "Scroll manually"
+
+#: 
+msgid "AVAILABLE UPDATE"
+msgstr "AVAILABLE UPDATE"
+
+#: 
+msgid "DOWNLOAD"
+msgstr "DOWNLOAD"
+
+#: 
+msgid "Libretro Geolith Settings"
+msgstr "Libretro Geolith Settings"
+
+#: 
+msgid "System Type"
+msgstr "System Type"
+
+#: 
+msgid "Specify the System Type: AES, MVS or Universe BIOS System."
+msgstr "Specify the System Type: AES, MVS or Universe BIOS System."
+
+#: 
+msgid "480p"
+msgstr "480p"
+
+#: 
+msgid "Select the resolution for Kodi interface and videos"
+msgstr "Select the resolution for Kodi interface and videos"
 

@@ -4922,7 +4922,7 @@ msgstr "REMISE À ZÉRO DES CONFIGURATIONS ÉMULATEUR"
 
 #: 
 msgid "RESET!"
-msgstr "RESET !"
+msgstr "REINITIALISER !"
 
 #: 
 msgid "This option reset all emulator settings to their factory default. It does not affect any Recalbox setting."
@@ -5131,10 +5131,6 @@ msgstr "Les deux derniers boutons, marqués 'V' et 'VI' ajustent la luminosité 
 #: 
 msgid "Alias: **"
 msgstr "Alias: **"
-
-#: 
-msgid "RECALBOX WILL AUTOMATICALLY SELECT EMULATORS TO RUN ON HD-COMPATIBLESYSTEMS. SOME GAMES MAY NOT BE 100% COMPATIBLE, SO DON'T FORGET TO DISABLE THIS OPTION IF EMULATION OR PERFORMANCE ISSUES APPEAR."
-msgstr "RECALBOX VA AUTOMATIQUEMENT SÉLECTIONNER LES ÉMULATEURS À UTILISER POUR LES SYSTÈMES COMPATIBLES HD. CERTAINS JEUX PEUVENT NE PAS ÊTRE 100% COMPATIBLES, N'OUBLIEZ PAS DE DÉSACTIVER CETTE OPTION SI DES PROBLÈMES DE PERFORMANCES OU D'ÉMULATION SURVIENNENT."
 
 #: 
 msgid "Initializing roms folders on device "
@@ -5909,10 +5905,6 @@ msgid "Show or hide games distributed with Recalbox. But you don't want to do th
 msgstr "Affiche ou cacher les jeux distribués avec Recalbox. Mais vous ne voudriez pas faire ceci : ce sont d'excellents jeux !"
 
 #: 
-msgid "Always use arcade names from official databases. Overwrite manual edition &amp; scraper results."
-msgstr "Toujours utiliser les noms d'arcade provenant des bases de données officielles. Remplace les résultats de modification manuelle et du scraper."
-
-#: 
 msgid "SYSTEMS TO SHOW IN DEMO/GAMECLIP"
 msgstr "SYSTÈMES À AFFICHER DANS LES DÉMOS / CLIPS DE JEUX"
 
@@ -6190,7 +6182,7 @@ msgstr[1] "%i MINUTES"
 msgid "%i TIME"
 msgid_plural "%i TIMES"
 msgstr[0] "%i FOIS"
-msgstr[1] "FOIS"
+msgstr[1] "%i FOIS"
 
 #: 
 msgid "Show only the very latest version of a given game, hiding all previous version/release. Particularly useful in TOSEC romsets."
@@ -6248,7 +6240,7 @@ msgstr[1] "{0} fichiers"
 
 #: 
 msgid "THEME MANAGER"
-msgstr "GESTIONNAIRE DE THEMES"
+msgstr "GESTIONNAIRE DE THÈMES"
 
 #: 
 msgid "LOADING THEME LIST..."
@@ -6832,4 +6824,68 @@ msgstr "Impossible de démarrer sur le jeu, impossible de trouver le jeu."
 #: 
 msgid "Unable to start on the game, no controllers found."
 msgstr "Impossible de démarrer sur le jeu, aucune manette trouvé."
+
+#: 
+msgid "RECALBOX WILL AUTOMATICALLY SELECT EMULATORS TO RUN ON HD-COMPATIBLE SYSTEMS. SOME GAMES MAY NOT BE 100% COMPATIBLE, SO DON'T FORGET TO DISABLE THIS OPTION IF EMULATION OR PERFORMANCE ISSUES APPEAR."
+msgstr "RECALBOX VA AUTOMATIQUEMENT SÉLECTIONNER LES ÉMULATEURS À UTILISER POUR LES SYSTÈMES COMPATIBLES HD. CERTAINS JEUX PEUVENT NE PAS ÊTRE 100% COMPATIBLES, N'OUBLIEZ PAS DE DÉSACTIVER CETTE OPTION SI DES PROBLÈMES DE PERFORMANCES OU D'ÉMULATION SURVIENNENT."
+
+#: 
+msgid "GLOBAL CONFIGURATION"
+msgstr "CONFIGURATION GLOBALE"
+
+#: 
+msgid "Always use arcade names from official databases. Overwrite manual edition & scraper results."
+msgstr "Toujours utiliser les noms d'arcade provenant des bases de données officielles. Remplace les résultats de modification manuelle et du scraper."
+
+#: 
+msgid "Board"
+msgstr "Plate-forme"
+
+#: 
+msgid "Shows your current board."
+msgstr "Affiche la plate-forme actuelle."
+
+#: 
+msgid "Show release notes"
+msgstr "Afficher les notes de sortie"
+
+#: 
+msgid "Shows current version's release notes."
+msgstr "Affiche les notes de sortie de la version actuelle."
+
+#: 
+msgid "RELEASE NOTES"
+msgstr "NOTES DE SORTIE"
+
+#: 
+msgid "Scroll manually"
+msgstr "Défiler manuellement"
+
+#: 
+msgid "AVAILABLE UPDATE"
+msgstr "MISE À JOUR DISPONIBLE"
+
+#: 
+msgid "DOWNLOAD"
+msgstr "TÉLÉCHARGER"
+
+#: 
+msgid "Libretro Geolith Settings"
+msgstr "Options Libretro Geolith"
+
+#: 
+msgid "System Type"
+msgstr "Type de système"
+
+#: 
+msgid "Specify the System Type: AES, MVS or Universe BIOS System."
+msgstr "Spécifie le type de système : AES, MVS ou Universe Bios."
+
+#: 
+msgid "480p"
+msgstr "480p"
+
+#: 
+msgid "Select the resolution for Kodi interface and videos"
+msgstr "Sélectionne la résolution pour Kodi et les vidéos"
 

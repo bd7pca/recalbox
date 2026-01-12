@@ -253,19 +253,46 @@ String Internationalizer::GetText(const char* key, int keyLength)
   // No locale?
   if (sMoFlatFile.empty()) return String(key, keyLength);
 
+  // Convert literal \n to real newlines to match .mo file format
+  // The .mo file has real newlines (0x0A) but XML sources have literal \n (0x5C 0x6E)
+  String normalizedKey;
+  const char* searchKey = key;
+  int searchKeyLength = keyLength;
+  bool hasLiteralNewline = false;
+  for (int i = 0; i < keyLength - 1; ++i)
+    if (key[i] == '\\' && key[i + 1] == 'n')
+    {
+      hasLiteralNewline = true;
+      break;
+    }
+  if (hasLiteralNewline)
+  {
+    normalizedKey.reserve(keyLength);
+    for (int i = 0; i < keyLength; ++i)
+      if (i < keyLength - 1 && key[i] == '\\' && key[i + 1] == 'n')
+      {
+        normalizedKey.Append('\n');
+        ++i; // Skip the 'n'
+      }
+      else
+        normalizedKey.Append(key[i]);
+    searchKey = normalizedKey.c_str();
+    searchKeyLength = (int)normalizedKey.size();
+  }
+
   // Get index
-  const StringSet& set = sIndexes[(unsigned char)key[0]];
+  const StringSet& set = sIndexes[(unsigned char)searchKey[0]];
   int index = set.FirstIndex;
   // Valid ?
   if (index >= 0)
   {
     int hash1 = 0;
     int hash2 = 0;
-    Hash(key, keyLength, hash1, hash2);
+    Hash(searchKey, searchKeyLength, hash1, hash2);
     for (int i = set.Count; --i >= 0;)
     {
       const StringPairLinks& Link = sStrings[index + i];
-      if (Link.KeyLength == keyLength)
+      if (Link.KeyLength == searchKeyLength)
         if (Link.Hash1 == hash1)
           if (Link.Hash2 == hash2)
             //return "Yâkädansé!";
@@ -273,7 +300,7 @@ String Internationalizer::GetText(const char* key, int keyLength)
     }
   }
   if (Log::ReportingLevel(LogType::Generic) > LogLevel::LogInfo)
-    LogUntranslatedMessage(key);
+    LogUntranslatedMessage(searchKey);
   return String(key, keyLength);
 }
 

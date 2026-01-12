@@ -3933,7 +3933,7 @@ msgid "MUSIC VOLUME"
 msgstr ""
 
 #:
-msgid "RECALBOX WILL AUTOMATICALLY SELECT EMULATORS TO RUN ON HD-COMPATIBLE"
+msgid "RECALBOX WILL AUTOMATICALLY SELECT EMULATORS TO RUN ON HD-COMPATIBLE "
 "SYSTEMS. SOME GAMES MAY NOT BE 100% COMPATIBLE, SO DON'T FORGET TO DISABLE "
 "THIS OPTION IF EMULATION OR PERFORMANCE ISSUES APPEAR."
 msgstr ""
@@ -5652,7 +5652,7 @@ msgstr ""
 
 #:
 msgid "Always use arcade names from official databases. Overwrite manual "
-"edition &amp; scraper results."
+"edition & scraper results."
 msgstr ""
 
 #:
@@ -6897,4 +6897,60 @@ msgstr ""
 
 #:
 msgid "Unable to start on the game, no controllers found."
+msgstr ""
+
+#:
+msgid "GLOBAL CONFIGURATION"
+msgstr ""
+
+#:
+msgid "Board"
+msgstr ""
+
+#:
+msgid "Shows your current board."
+msgstr ""
+
+#:
+msgid "Show release notes"
+msgstr ""
+
+#:
+msgid "Shows current version's release notes."
+msgstr ""
+
+#:
+msgid "RELEASE NOTES"
+msgstr ""
+
+#:
+msgid "Scroll manually"
+msgstr ""
+
+#:
+msgid "AVAILABLE UPDATE"
+msgstr ""
+
+#:
+msgid "DOWNLOAD"
+msgstr ""
+
+#:
+msgid "Libretro Geolith Settings"
+msgstr ""
+
+#:
+msgid "System Type"
+msgstr ""
+
+#:
+msgid "Specify the System Type: AES, MVS or Universe BIOS System."
+msgstr ""
+
+#:
+msgid "480p"
+msgstr ""
+
+#:
+msgid "Select the resolution for Kodi interface and videos"
 msgstr ""
