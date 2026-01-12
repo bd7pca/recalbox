@@ -8,19 +8,27 @@ as release notes for end user on a Recalbox upgrade.
 
 __Français__:
 - Ajoute la possibilité de recevoir des entrées pour les composants supplémentaires du thème (permettre de contrôler le défilement des informations système avec J-right, par exemple)
-- Correction du composant markdown pour éviter les fausses divisions générant des lignes vides
+- Corrige le composant markdown pour éviter les fausses divisions générant des lignes vides
 - Exclusion de Daphne du système Arcade virtuel (corriger le fait que Daphne soit masqué lorsque le système Arcade est activé)
-- Correction du dessin du bouton dans le curseur du menu (corriger un problème de dessin après avoir changé de thème)
-- Correction de la description dans la fenêtre du scraper
+- Corrige le dessin du bouton dans le curseur du menu (corriger un problème de dessin après avoir changé de thème)
+- Corrige la description dans la fenêtre du scraper
 - Affichage de la liste des jeux CRT pour les appareils portables
 - Mise à jour de certaines descriptions du système
-- Correction du  zIndex md_image dans la liste des jeux
-- Correction de GET_STATUS pour l'interface de contrôle réseau Retroarch
-- Refonte de certaines parties du gestionnaire web, y compris l'API
-- Correction de toutes les manettes Nintendo Switch avec leurs définitions, y compris les Joy-Con
-- Correction du décalage de l'en-tête WAD pour lire le GameID des WiiWare
-- Correction de la musique CardReader et du démarrage sur la fonctionnalité de jeu
+- Corrige le zIndex md_image dans la liste des jeux
+- Corrige GET_STATUS pour l'interface de contrôle réseau Retroarch
+- Refonte certaines parties du gestionnaire web, y compris l'API
+- Corrige toutes les manettes Nintendo Switch avec leurs définitions, y compris les Joy-Con
+- Corrige le décalage de l'en-tête WAD pour lire le GameID des WiiWare
+- Corrige la musique CardReader et du démarrage sur la fonctionnalité de jeu
 - CRT : ajout d'une option pour éviter les fréquences < 57 Hz afin de corriger les jeux Midway
+- Corrige les index des mots de passe dans les menus
+- Corrige la taille de fonte de la clock et des FPS sur HDMI basse resolution
+- Corrige une fuite mémoire dans le cache de texture
+- Corrige le compteur de référence dans les textures (pouvait crasher ES)
+- Corrige DosBox sur Pi5
+- Mise à jour des traductions
+- Ajoute le scrape manquand du port The Powder Toy (thx @Akkeoss )
+- Correction de l'installation de Pico8 (l'émulateur payant)
 
 __English__:
 - Make theme's extra component receiving inputs (allow controlling the scrolling of system information w/ J-right for example)
@@ -37,6 +45,14 @@ __English__:
 - Fix wad header offset to read gameid for wiiwares
 - Fix CardReader music and boot on game feature
 - CRT: Add option to avoid frequency < 57Hz to fix midway games
+- Fix password index in netplay menu
+- Fix clock/fps font size in HDMI low resolutions
+- Fix memory leak in texture cache
+- Fix reference counter in texture (may crash ES)
+- Fix dosbox on pi5
+- Update language translations
+- Add missing scrap for port The Powder Toy (thx @Akkeoss )
+- Fix Pico8 install
 
 **Version 10.0-patron-5-alpha-7-rc**
 __Français :__
