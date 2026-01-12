@@ -52,19 +52,13 @@ ViewController::ViewController(WindowManager& window, SystemManager& systemManag
   , mNextItem(nullptr)
 {
 
-  // default view mode
-  if (!CardReader::Instance().ConsoleMode())
-  {
-    // Set interfaces
-    systemManager.SetProgressInterface(&mSplashView);
-    systemManager.SetLoadingPhaseInterface(&mSplashView);
-    systemManager.SetChangeNotifierInterface(this);
-    // Splash
-    ChangeView(ViewType::SplashScreen, nullptr);
-    mSplashView.setPosition(0,0);
-  } else {
-    goToGameConsoleView();
-  }
+  // Set interfaces
+  systemManager.SetProgressInterface(&mSplashView);
+  systemManager.SetLoadingPhaseInterface(&mSplashView);
+  systemManager.SetChangeNotifierInterface(this);
+  // Splash
+  ChangeView(ViewType::SplashScreen, nullptr);
+  mSplashView.setPosition(0,0);
 
 	// System View
   mSystemListView.setPosition(0, Renderer::Instance().DisplayHeightAsFloat());
@@ -84,8 +78,40 @@ ViewController::~ViewController()
 
 void ViewController::goToStart()
 {
-  if(!CardReader::Instance().ConsoleMode())
-    goToLoadingAndFirstSystemOrGameView();
+  if (CardReader::Instance().ConsoleMode() && mCurrentViewType == ViewType::SplashScreen)
+  {
+    goToGameConsoleView();
+    return;
+  }
+
+  CheckFilters();
+
+  String systemName = RecalboxConf::Instance().GetStartupSelectedSystem();
+  int index = systemName.empty() ? -1 : mSystemManager.getVisibleSystemIndex(systemName);
+  SystemData* selectedSystem = index < 0 ? nullptr : mSystemManager.VisibleSystemList()[index];
+
+  if ((selectedSystem == nullptr) || !selectedSystem->HasVisibleGame())
+    selectedSystem = mSystemManager.FirstNonEmptySystem();
+
+  if (selectedSystem == nullptr)
+  {
+    mWindow.pushGui(new GuiMsgBox(mWindow, _("Your filters preferences hide all your games !\nThe filters will be reseted and recalbox will be reloaded."), _("OK"), [] { ResetFilters();}));
+    return;
+  }
+  if (RecalboxConf::Instance().GetStartupHideSystemView())
+    goToGameList(selectedSystem);
+  else
+  {
+    if (RecalboxConf::Instance().GetStartupStartOnGamelist())
+      goToGameList(selectedSystem);
+    else
+    {
+      mSystemListView.SetProgressInterface(&mSplashView);
+      mSystemListView.populate();
+      mSystemListView.SetProgressInterface(nullptr);
+      goToSystemView(selectedSystem);
+    }
+  }
 }
 
 bool ViewController::CheckFilters()
@@ -142,39 +168,6 @@ void ViewController::goToGameConsoleView()
   if (mCurrentViewType == ViewType::CardReaderConsoleView) return; // #TODO: avoid ths method being called in loop
   ChangeView(ViewType::CardReaderConsoleView, nullptr);
 }
-
-void ViewController::goToLoadingAndFirstSystemOrGameView()
-{
-  CheckFilters();
-
-  String systemName = RecalboxConf::Instance().GetStartupSelectedSystem();
-  int index = systemName.empty() ? -1 : mSystemManager.getVisibleSystemIndex(systemName);
-  SystemData* selectedSystem = index < 0 ? nullptr : mSystemManager.VisibleSystemList()[index];
-
-  if ((selectedSystem == nullptr) || !selectedSystem->HasVisibleGame())
-    selectedSystem = mSystemManager.FirstNonEmptySystem();
-
-  if (selectedSystem == nullptr)
-  {
-    mWindow.pushGui(new GuiMsgBox(mWindow, _("Your filters preferences hide all your games !\nThe filters will be reseted and recalbox will be reloaded."), _("OK"), [] { ResetFilters();}));
-    return;
-  }
-  if (RecalboxConf::Instance().GetStartupHideSystemView())
-    goToGameList(selectedSystem);
-  else
-  {
-    if (RecalboxConf::Instance().GetStartupStartOnGamelist())
-      goToGameList(selectedSystem);
-    else
-    {
-      mSystemListView.SetProgressInterface(&mSplashView);
-      mSystemListView.populate();
-      mSystemListView.SetProgressInterface(nullptr);
-      goToSystemView(selectedSystem);
-    }
-  }
-}
-
 
 void ViewController::goToGameClipView()
 {

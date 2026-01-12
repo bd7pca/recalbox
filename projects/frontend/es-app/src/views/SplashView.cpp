@@ -7,6 +7,7 @@
 #include "SplashView.h"
 #include <rendering/fonts/FontManager.h>
 #include <hardware/Board.h>
+#include "hardware/cardreader/CardReader.h"
 
 SplashView::SplashView(WindowManager& window)
   : Gui(window)
@@ -24,15 +25,28 @@ SplashView::SplashView(WindowManager& window)
   mSize.Set(Renderer::Instance().DisplayWidthAsFloat(), Renderer::Instance().DisplayHeightAsFloat());
 
   //mLogo.setOrigin(0.5f, 0.5f);
-  mLogo.setResize(0.f, Renderer::Instance().DisplayHeightAsFloat() * (mIsRecalboxRGBHat ? (isRGBJamma ? 0.18f : 0.7f) : 0.5f));
-  mLogo.setImage(Path(mIsRecalboxRGBHat ? (isRGBJamma ? ":/crt/logojamma.svg" : (isRGBDual2 ? ":/crt/logorgbdual2.png" : ":/crt/logorgbdual1.png") ) : ":/splash.svg"), false, true);
-  mLogo.setPosition((Renderer::Instance().DisplayWidthAsFloat() - mLogo.getSize().x()) / 2,
+  if (CardReader::Instance().ConsoleMode())
+  {
+    mLogo.setResize(0.f, Renderer::Instance().DisplayHeightAsFloat() * 0.25f);
+    mLogo.setImage(Path(":/cardreader/recalcards_logo.svg"), false, true);
+    mLogo.setOrigin(0.5f,0.5f);
+    mLogo.setPosition(0.5 * Renderer::Instance().DisplayWidthAsFloat(), 0.5 * Renderer::Instance().DisplayHeightAsFloat());
+    mLogo.SetColor(0xffffffd0);
+  }
+  else
+  {
+    mLogo.setResize(0.f, Renderer::Instance().DisplayHeightAsFloat() * (mIsRecalboxRGBHat ? (isRGBJamma ? 0.18f : 0.7f) : 0.5f));
+    mLogo.setImage(Path(mIsRecalboxRGBHat ? (isRGBJamma ? ":/crt/logojamma.svg" : (isRGBDual2 ? ":/crt/logorgbdual2.png" : ":/crt/logorgbdual1.png") ) : ":/splash.svg"), false, true);
+    mLogo.setPosition((Renderer::Instance().DisplayWidthAsFloat() - mLogo.getSize().x()) / 2,
                      (Renderer::Instance().DisplayHeightAsFloat() - mLogo.getSize().y()) / ( isRGBJamma ? 2.f : 2.5f));
+  }
+
 
   mLoading.setHorizontalAlignment(::HorizontalAlignment::Center);
   mLoading.setSize(Renderer::Instance().DisplayWidthAsFloat(), Renderer::Instance().DisplayHeightAsFloat() / 10.0f);
   mLoading.setPosition(0.0f, Renderer::Instance().DisplayHeightAsFloat() * 0.8f, 0.0f);
   mLoading.setColor(mIsRecalboxRGBHat ? 0x9A9A9AFF : 0x656565FF);
+  mBgColor = CardReader::Instance().ConsoleMode() ? CardReader::Instance().ConsoleModeBackgroundColor() : (mIsRecalboxRGBHat ? 0x35495EFF : 0xFFFFFFFF);
 }
 
 void SplashView::Render(const Transform4x4f& parentTrans)
@@ -40,7 +54,7 @@ void SplashView::Render(const Transform4x4f& parentTrans)
   Transform4x4f trans = (parentTrans * getTransform()).round();
   Renderer::SetMatrix(trans);
 
-  Renderer::DrawRectangle(0, 0, Renderer::Instance().DisplayWidthAsInt(), Renderer::Instance().DisplayHeightAsInt(), mIsRecalboxRGBHat ? 0x35495EFF : 0xFFFFFFFF);
+  Renderer::DrawRectangle(0, 0, Renderer::Instance().DisplayWidthAsInt(), Renderer::Instance().DisplayHeightAsInt(), mBgColor);
 
   int w = (int)(Renderer::Instance().DisplayWidthAsFloat() / (Renderer::Instance().Is480pOrLower() ? 5.0f : 10.0f));
   int h = (int)(Renderer::Instance().DisplayHeightAsFloat() / (Renderer::Instance().Is480pOrLower() ? 70.0f : 80.0f));
