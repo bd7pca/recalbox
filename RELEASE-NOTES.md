@@ -4,7 +4,47 @@ This file will be processed and will be distributed with Recalbox Releases.
 The text, located between the first `## Version XXX` and the second one, will appear
 as release notes for end user on a Recalbox upgrade.
 
-## Version 10.0-patron-5-alpha-8-rc
+## Version 10.0-patron-5-alpha-8.2-rc
+
+__Français__:
+- Corrige les index des mots de passe dans les menus
+- Corrige la taille de fonte de la clock et des FPS sur HDMI basse resolution
+- Corrige une fuite mémoire dans le cache de texture
+- Corrige le compteur de référence dans les textures (pouvait crasher ES)
+- Corrige DosBox sur Pi5
+- Mise à jour des traductions
+- Ajoute le scrape manquand du port The Powder Toy (thx @Akkeoss )
+- Correction de l'installation de Pico8 (l'émulateur payant)
+- Nettoyage du cache après mise à jour
+- CardReader:
+  - Utilise en priorité les musiques utilisateur
+  - Ajout d'un log d'installation dans hardware.log
+  - Ajout d'un écran de chargement
+
+__English__:
+- Fix password index in netplay menu
+- Fix clock/fps font size in HDMI low resolutions
+- Fix memory leak in texture cache
+- Fix reference counter in texture (may crash ES)
+- Fix dosbox on pi5
+- Update language translations
+- Add missing scrap for port The Powder Toy (thx @Akkeoss )
+- Fix Pico8 install
+- Clean cache after upgrade
+- CardReader:
+  - Prioritizes user music
+  - Add installation log to hardware.log
+  - Add loading screen
+
+**Version 10.0-patron-5-alpha-8.1-rc**
+
+__Français__:
+- Correction du theme sur CRT
+￼	
+__English__:
+- Fix theme on CRT
+
+**Version 10.0-patron-5-alpha-8-rc**
 
 __Français__:
 - Ajoute la possibilité de recevoir des entrées pour les composants supplémentaires du thème (permettre de contrôler le défilement des informations système avec J-right, par exemple)
@@ -21,15 +61,6 @@ __Français__:
 - Corrige le décalage de l'en-tête WAD pour lire le GameID des WiiWare
 - Corrige la musique CardReader et du démarrage sur la fonctionnalité de jeu
 - CRT : ajout d'une option pour éviter les fréquences < 57 Hz afin de corriger les jeux Midway
-- Corrige les index des mots de passe dans les menus
-- Corrige la taille de fonte de la clock et des FPS sur HDMI basse resolution
-- Corrige une fuite mémoire dans le cache de texture
-- Corrige le compteur de référence dans les textures (pouvait crasher ES)
-- Corrige DosBox sur Pi5
-- Mise à jour des traductions
-- Ajoute le scrape manquand du port The Powder Toy (thx @Akkeoss )
-- Correction de l'installation de Pico8 (l'émulateur payant)
-- Nettoyage du cache après mise a jour
 
 __English__:
 - Make theme's extra component receiving inputs (allow controlling the scrolling of system information w/ J-right for example)
@@ -46,15 +77,6 @@ __English__:
 - Fix wad header offset to read gameid for wiiwares
 - Fix CardReader music and boot on game feature
 - CRT: Add option to avoid frequency < 57Hz to fix midway games
-- Fix password index in netplay menu
-- Fix clock/fps font size in HDMI low resolutions
-- Fix memory leak in texture cache
-- Fix reference counter in texture (may crash ES)
-- Fix dosbox on pi5
-- Update language translations
-- Add missing scrap for port The Powder Toy (thx @Akkeoss )
-- Fix Pico8 install
-- Clean cache after upgrade
 
 **Version 10.0-patron-5-alpha-7-rc**
 __Français :__
