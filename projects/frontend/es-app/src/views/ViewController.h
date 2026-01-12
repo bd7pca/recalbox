@@ -90,7 +90,6 @@ class ViewController : public StaticLifeCycleControler<ViewController>
     void selectGamelistAndCursor(FileData* file);
     void goToStart();
     void goToQuitScreen();
-    void goToLoadingAndFirstSystemOrGameView();
 
 
     /*!

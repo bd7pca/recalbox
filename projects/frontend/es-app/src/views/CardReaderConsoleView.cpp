@@ -3,8 +3,9 @@
 //
 
 #include "CardReaderConsoleView.h"
-#include "ViewController.h"
+#include <filesystem>
 #include "VideoEngine.h"
+#include "ViewController.h"
 #include "hardware/cardreader/CardReader.h"
 
 
@@ -28,7 +29,7 @@ void CardReaderConsoleView::Render(const Transform4x4f& parentTrans)
 bool CardReaderConsoleView::exit()
 {
   AudioManager::Instance().StopAll();
-  ViewController::Instance().goToLoadingAndFirstSystemOrGameView();
+  ViewController::Instance().goToStart();
   return true;
 }
 
@@ -49,27 +50,28 @@ bool CardReaderConsoleView::ProcessInput(const InputCompactEvent& event)
 void CardReaderConsoleView::Reset()
 {
   mVideo.setOrigin(0.5, 0.5);
-  mVideo.setPosition(0.5 * Renderer::Instance().DisplayWidthAsFloat(), 0.5 * Renderer::Instance().DisplayHeightAsFloat());
+  mVideo.setPosition(0.5 * Renderer::Instance().DisplayWidthAsFloat(),
+                     0.5 * Renderer::Instance().DisplayHeightAsFloat());
   mVideo.setKeepRatio(true);
-  mVideo.setResize(Renderer::Instance().DisplayWidthAsFloat()*2, Renderer::Instance().DisplayHeightAsFloat());
-  Path path = Path(String(CardReader::VideoPath).Append(RecalboxConf::Instance().GetCRConsoleModeVideo()).Append(".mp4"));
-  if (!path.Exists())
-    path = Path(String(CardReader::VideoPath).Append(RecalboxConf::Instance().GetCRConsoleModeVideoDefault()).Append(".mp4"));
-  mVideo.setVideo(path, 0, 0, false);
-  mVideo.OnPathChanged();
-  if (RecalboxConf::Instance().GetCRConsoleModeSound() == "bios")
-  {
-    { LOG(LogDebug) << "[CardReaderConsoleView] Starting Bios sound"; }
+  mVideo.setResize(Renderer::Instance().DisplayWidthAsFloat() * 2, Renderer::Instance().DisplayHeightAsFloat());
 
-    path = Path(String(CardReader::VideoPath).Append(RecalboxConf::Instance().GetCRConsoleModeVideo()).Append(".mp3"));
-    if (!path.Exists())
-      path = Path(String(CardReader::VideoPath).Append(RecalboxConf::Instance().GetCRConsoleModeVideoDefault()).Append(".mp3"));
-    AudioManager::Instance().StopAll();
-    AudioManager::AudioHandle biosMusic = AudioManager::Instance().LoadMusic(path);
-    AudioManager::Instance().PlayMusic(biosMusic, true);
-  } else
+  Path video = CardReader::Instance().ConsoleModeVideo();
+  if (video != Path::Empty)
   {
-    AudioManager::Instance().StartPlaying();
+    mVideo.setVideo(video, 0, 0, false);
+    mVideo.OnPathChanged();
+    Path sound = CardReader::Instance().ConsoleModeSound();
+    if (sound != Path::Empty)
+    {
+      { LOG(LogDebug) << "[CardReaderConsoleView] Starting Bios sound"; }
+      AudioManager::Instance().StopAll();
+      AudioManager::AudioHandle biosMusic = AudioManager::Instance().LoadMusic(sound);
+      AudioManager::Instance().PlayMusic(biosMusic, true);
+    }
+    else
+      AudioManager::Instance().StartPlaying();
   }
+  else
+    exit();
   started = true;
 }

@@ -7,6 +7,7 @@
 #include <utils/cplusplus/StaticLifeCycleControler.h>
 
 #include "CardReaderListener.h"
+#include "rendering/opengl/Colors.h"
 #include "utils/os/system/Thread.h"
 #include "utils/sync/SyncMessageSender.h"
 
@@ -48,6 +49,9 @@ public:
   String GetModuleVersion();
   bool ConsoleMode();
   void ReceiveSyncMessage() final;
+  Colors::ColorRGBA ConsoleModeBackgroundColor();
+  Path ConsoleModeVideo();
+  Path ConsoleModeSound();
 
 private:
   Mutex mMutex;

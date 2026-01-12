@@ -1,12 +1,13 @@
 //
 // Created by bkg2k on 21/11/2019.
 //
+
+#pragma once
+
 #include <WindowManager.h>
 #include <components/TextComponent.h>
 #include "IProgressInterface.h"
 #include <systems/ISystemLoadingPhase.h>
-
-#pragma once
 
 class SplashView : public Gui
                  , public IProgressInterface
@@ -21,6 +22,7 @@ class SplashView : public Gui
 
     //! RGB Dual identified?
     bool mIsRecalboxRGBHat;
+    Colors::ColorRGBA mBgColor;
 
   public:
     /*!
