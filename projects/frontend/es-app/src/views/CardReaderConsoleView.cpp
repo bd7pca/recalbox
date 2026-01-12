@@ -25,22 +25,23 @@ void CardReaderConsoleView::Render(const Transform4x4f& parentTrans)
   mVideo.Render(parentTrans);
 }
 
+bool CardReaderConsoleView::exit()
+{
+  AudioManager::Instance().StopAll();
+  ViewController::Instance().goToLoadingAndFirstSystemOrGameView();
+  return true;
+}
 
 bool CardReaderConsoleView::ProcessInput(const InputCompactEvent& event)
 {
   if(RecalboxConf::Instance().GetCRConsoleModeExit() == "hkstart" && event.HotkeyStartReleased())
-  {
-    // That is disguisting
-    ViewController::Instance().goToLoadingAndFirstSystemOrGameView();
-    return true;
-  }
-  else if (event.StartPressed())
+    return exit();
+  if (event.StartPressed())
     mStartPressed = DateTime();
   else if (RecalboxConf::Instance().GetCRConsoleModeExit() == "start5sec" &&
     event.StartReleased() && DateTime().ToEpochTime() - mStartPressed .ToEpochTime() > 4)
   {
-      ViewController::Instance().goToLoadingAndFirstSystemOrGameView();
-      return true;
+    return exit();
   }
   return false;
 }

@@ -55,10 +55,13 @@ Array<int> ProcessTree::GetTree(int pid)
 void ProcessTree::TerminateTree(Array<int>& processes, int millisecondTimeout)
 {
   for (int i = processes.Count(); --i >= 0;)
-    kill(processes[i], SIGTERM);
+    kill(processes[i], SIGINT);
 
   if (!WaitTreeDeath(processes, millisecondTimeout))
+  {
+    { LOG(LogInfo) << "[ProcessTree] Timeout while waiting childs pid, killing with SIGTERM "; }
     KillTree(processes);
+  }
 }
 
 void ProcessTree::KillTree(const Array<int>& processes)
@@ -75,8 +78,11 @@ bool ProcessTree::WaitTreeDeath(Array<int>& pids, int millisecondTimeout)
   while ((DateTime() - reference).TotalMilliseconds() < millisecondTimeout)
   {
     for (int i = pids.Count(); --i >= 0;)
-      if (waitpid(pids[i], &stat, WNOHANG) == pids[i])
+      if (waitpid(pids[i], &stat, WNOHANG) == -1 && errno == ECHILD)
+      {
+        { LOG(LogTrace) << "[ProcessTree] " << pids[i] << " terminated"; }
         pids.Delete(i);
+      }
     if (pids.Empty())
       break;
     usleep(1000);
