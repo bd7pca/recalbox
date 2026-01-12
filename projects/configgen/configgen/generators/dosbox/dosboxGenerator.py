@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 from configgen.Command import Command
 import configgen.recalboxFiles as recalboxFiles
 from configgen.Emulator import Emulator
@@ -18,12 +18,12 @@ class DosBoxGenerator(Generator):
         gameConfFile = gameDir + "/dosbox.cfg"
 
         commandArray = [recalboxFiles.recalboxBins[system.Emulator],
-			"-userconf",
-            "-fullscreen",
-			"-exit", 
-			"""{}""".format(batFile),
-			"-c", """set ROOT={}""".format(gameDir),
-			"-vkeybd", "/usr/share/dosbox"]
+                        "-userconf",
+                        "-fullscreen",
+                        "-exit",
+                        """{}""".format(batFile),
+                        "-c", """set ROOT={}""".format(gameDir),
+                        "-vkeybd", "/usr/share/dosbox"]
 
         if system.ShaderSet == 'scanlines':
             commandArray.append("-forcescaler")
@@ -31,6 +31,13 @@ class DosBoxGenerator(Generator):
         elif system.ShaderSet == 'retro':
             commandArray.append("-forcescaler")
             commandArray.append("rgb3x")
+
+        # Surcharging this in dosbox.conf.extra doesn't work for renderer=software
+        from configgen.settings.iniSettings import IniSettings
+        configSettings = IniSettings(recalboxFiles.dosboxConfig)
+        configSettings.loadFile(False).defineBool('true', 'false')
+        configSettings.setString("sdl", "renderer", "software")
+        configSettings.saveFile()
 
         from configgen.utils.resolutions import ResolutionParser
         resolution = ResolutionParser(system.VideoMode)
@@ -51,4 +58,4 @@ class DosBoxGenerator(Generator):
 
         if system.HasArgs: commandArray.extend(system.Args)
 
-        return Command(videomode='default', array=commandArray, env={"SDL_VIDEO_GL_DRIVER":"/usr/lib/libGLESv2.so"})
+        return Command(videomode='default', array=commandArray, env={"SDL_VIDEO_GL_DRIVER": "/usr/lib/libGLESv2.so"})
