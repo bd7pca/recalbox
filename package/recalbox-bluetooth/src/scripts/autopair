@@ -499,13 +499,6 @@ class BluetoothManager:
 
             if joystick.paired() and joystick.connected():
                 logger.info("device %s successfully connected", joystick.name())
-                # Reload joydev for Nintendo controllers to create js* devices
-                if any(x in joystick.name() for x in ["Joy-Con", "NES Controller", "SNES Controller", "MD/Gen Control Pad", "N64 Controller"]):
-                    import subprocess
-                    logger.info("reloading joydev for %s", joystick.name())
-                    subprocess.run(["rmmod", "joydev"], check=False, capture_output=True)
-                    time.sleep(0.5)
-                    subprocess.run(["modprobe", "joydev"], check=False, capture_output=True)
                 return True
             raise Exception(f"device {joystick.name()} failed to connect")
         except Exception as e:
