@@ -31,7 +31,7 @@ DOSBOX_CONF_OPTS=--enable-core-inline --prefix=/usr --enable-dynrec \
 
 ifeq ($(BR2_ARM64_PAGE_SIZE_16K),y)
 DOSBOX_CONF_OPTS += --enable-pagesize16k
-endif 
+endif
 
 define DOSBOX_PATCH_CONFIGURE_CPU
 	cd $(@D); $(SED) 's/$(DOSBOX_CPU)/\0|arm/g' configure.ac; \
