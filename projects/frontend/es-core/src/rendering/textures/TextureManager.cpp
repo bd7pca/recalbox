@@ -247,6 +247,7 @@ void TextureManager::TextureHolderDestroyed(TextureHolder* textureDestroyed)
 {
   // Critical section: Read/write maps
   Mutex::AutoLock lock(mMutexStorage);
+  mTexturesCache.erase(textureDestroyed->FilePath().ToString());
   mTextures.erase(textureDestroyed);
 }
 
