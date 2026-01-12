@@ -35,7 +35,6 @@ CardReader::CardReader(CardReaderListener* listener) :
 }
 
 void CardReader::Run()
-
 {
   {
     RecalboxConf* conf = &RecalboxConf::Instance();
@@ -200,4 +199,32 @@ String CardReader::GetModuleVersion()
 bool CardReader::ConsoleMode()
 {
   return RecalboxConf::Instance().GetCRConsoleMode() && IsAvailable();
+}
+
+Colors::ColorRGBA CardReader::ConsoleModeBackgroundColor()
+{
+  return 0x210F65ff;
+}
+
+Path CardReader::ConsoleModeVideo()
+{
+  Path path = Path(String(CardReader::VideoPath).Append(RecalboxConf::Instance().GetCRConsoleModeVideo()).Append(".mp4"));
+  if (!path.Exists())
+    path = Path(String(CardReader::VideoPath).Append(RecalboxConf::Instance().GetCRConsoleModeVideoDefault()).Append(".mp4"));
+  return path;
+}
+
+Path CardReader::ConsoleModeSound()
+{
+  if (RecalboxConf::Instance().GetCRConsoleModeSound() == "bios")
+  {
+    { LOG(LogDebug) << "[CardReaderConsoleView] Starting Bios sound"; }
+    Path path = Path(String(CardReader::VideoPath).Append(RecalboxConf::Instance().GetCRConsoleModeVideo()).Append(".mp3"));
+    if (!path.Exists())
+      path = Path(String(CardReader::VideoPath).Append(RecalboxConf::Instance().GetCRConsoleModeVideoDefault()).Append(".mp3"));
+    if(!path.Exists())
+      return Path::Empty;
+    return path;
+  }
+  return Path::Empty;
 }
