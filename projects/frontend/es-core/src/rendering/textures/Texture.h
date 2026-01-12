@@ -52,6 +52,8 @@ class Texture
     Texture(const Texture& source)
       : Texture(source.mTexture)
     {
+      if (mTexture != nullptr)
+        mTexture->IncReference();
     }
 
     /*!
@@ -75,12 +77,11 @@ class Texture
       {
         // Remove old reference
         if (mTexture != nullptr)
-          if (mTexture->DecReference() == 0)
-            delete mTexture;
+          if (mTexture->DecReference() == 0) delete mTexture;
 
         // Assign new reference
         mTexture = source.mTexture;
-        mTexture->IncReference();
+        if (mTexture != nullptr) mTexture->IncReference();
       }
       return *this;
     }
@@ -96,8 +97,7 @@ class Texture
       {
         // Remove old reference
         if (mTexture != nullptr)
-          if (mTexture->DecReference() == 0)
-            delete mTexture;
+          if (mTexture->DecReference() == 0) delete mTexture;
 
         // Assign new reference
         mTexture = source.mTexture;
