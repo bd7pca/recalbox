@@ -19,4 +19,5 @@ class CardReaderConsoleView : public Gui
     VideoComponent mVideo;
     bool started;
     DateTime mStartPressed;
+    bool exit();
 };

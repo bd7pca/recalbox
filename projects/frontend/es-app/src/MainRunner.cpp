@@ -1367,7 +1367,7 @@ void MainRunner::CardPlugged(String romPath, String systemUUID)
     // Exit game and start game
     {
       LOG(LogDebug) << "[MainRunner] CardReader plugged during game";
-      ProcessTree::TerminateAll(1000);
+      ProcessTree::TerminateAll(2000);
       mCardReaderGameToRun = romPath;
     }
   }
@@ -1380,7 +1380,7 @@ void MainRunner::CardUnplugged()
   else
   {
     { LOG(LogDebug) << "[MainRunner] CardReader unplugged during game"; }
-    ProcessTree::TerminateAll(1000);
+    ProcessTree::TerminateAll(2000);
   }
 }
 
