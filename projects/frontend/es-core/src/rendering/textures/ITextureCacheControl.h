@@ -7,7 +7,7 @@ class ITextureCacheControl
 {
   public:
     //! Default destructor
-    ~ITextureCacheControl() = default;
+    virtual ~ITextureCacheControl() = default;
 
     /*!
      * @brief Unload the oldest texture to free memory
