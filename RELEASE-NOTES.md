@@ -29,6 +29,7 @@ __Français__:
 - Mise à jour des traductions
 - Ajoute le scrape manquand du port The Powder Toy (thx @Akkeoss )
 - Correction de l'installation de Pico8 (l'émulateur payant)
+- Nettoyage du cache après mise a jour
 
 __English__:
 - Make theme's extra component receiving inputs (allow controlling the scrolling of system information w/ J-right for example)
@@ -53,6 +54,7 @@ __English__:
 - Update language translations
 - Add missing scrap for port The Powder Toy (thx @Akkeoss )
 - Fix Pico8 install
+- Clean cache after upgrade
 
 **Version 10.0-patron-5-alpha-7-rc**
 __Français :__
