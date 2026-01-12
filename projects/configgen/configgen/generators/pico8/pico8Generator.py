@@ -14,7 +14,8 @@ class Pico8Generator(Generator):
         if not os.path.exists("/overlay/emulator/pico-8/pico8"):
             if not os.path.exists("/overlay/emulator"):
                 os.makedirs("/overlay/emulator")
-            shutil.move("/recalbox/share/system/configs/pico-8", "/overlay/emulator")
+            shutil.move("/recalbox/share/bios/pico-8", "/overlay/emulator")
+            os.rename("/overlay/emulator/pico-8/pico8_64", "/overlay/emulator/pico-8/pico8")
         os.chmod("/overlay/emulator/pico-8/pico8", 0o775)
 
         # Start emulator
