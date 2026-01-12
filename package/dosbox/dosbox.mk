@@ -29,8 +29,8 @@ DOSBOX_CONF_OPTS=--enable-core-inline --prefix=/usr --enable-dynrec \
 	CPPFLAGS="$(TARGET_CPPFLAGS) $(COMPILER_COMMONS_CXXFLAGS_NOLTO)" \
 	LDFLAGS="$(TARGET_LDFLAGS) $(COMPILER_COMMONS_LDFLAGS_NOLTO)"
 
-ifeq ($(BR2_ARM64_PAGE_SIZE_16K),y)                                                                                                                                                                                              
-DOSBOX_CONF_OPTS += --enable-pagesize16k                                                                                                                                                                                         
+ifeq ($(BR2_ARM64_PAGE_SIZE_16K),y)
+DOSBOX_CONF_OPTS += --enable-pagesize16k
 endif    
 
 define DOSBOX_PATCH_CONFIGURE_CPU
