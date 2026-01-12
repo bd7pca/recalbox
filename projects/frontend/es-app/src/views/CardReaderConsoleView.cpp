@@ -53,7 +53,7 @@ void CardReaderConsoleView::Reset()
   mVideo.setPosition(0.5 * Renderer::Instance().DisplayWidthAsFloat(),
                      0.5 * Renderer::Instance().DisplayHeightAsFloat());
   mVideo.setKeepRatio(true);
-  mVideo.setResize(Renderer::Instance().DisplayWidthAsFloat() * 2, Renderer::Instance().DisplayHeightAsFloat());
+  mVideo.setResize(Renderer::Instance().DisplayWidthAsFloat() * 10, Renderer::Instance().DisplayHeightAsFloat());
 
   Path video = CardReader::Instance().ConsoleModeVideo();
   if (video != Path::Empty)
