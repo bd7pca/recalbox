@@ -50,7 +50,7 @@ class Texture
      * @param source source object
      */
     Texture(const Texture& source)
-      : Texture(source.mTexture)
+      : mTexture(source.mTexture)
     {
       if (mTexture != nullptr)
         mTexture->IncReference();
