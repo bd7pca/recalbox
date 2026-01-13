@@ -522,14 +522,15 @@ String GuiNetPlay::GetFormattedName(const LobbyGame& game)
     gameName = GameNameMapManager::Rename(game.mGame->System(), game.mGameName);
 
   // Add decorations
-  if (game.mNeedPlayerPassword)
+  if (game.mNeedViewerPassword || game.mNeedPlayerPassword)
   {
-    gameName.Insert(0, "\uf070 ");
-    if (game.mNeedViewerPassword)
-      gameName.Insert(0, "\uf070");
+    String prefix;
+    if (game.mNeedPlayerPassword) prefix.Append("\uf071");
+    if (game.mNeedViewerPassword) prefix.Append("\uf070");
+    prefix.Append(' ');
+    gameName.Insert(0, prefix);
   }
-  if (game.mIsRecalbox)
-    gameName.Insert(0, " \uf200");
+  if (game.mIsRecalbox) gameName.Insert(0, "\uf200 ");
 
   // Matching status
   if (game.mGame != nullptr)
