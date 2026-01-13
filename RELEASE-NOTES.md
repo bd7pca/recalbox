@@ -89,6 +89,7 @@ __English__:
 - CRT: Add option to avoid frequency < 57Hz to fix midway games
 
 **Version 10.0-patron-5-alpha-7-rc**
+
 __Français :__
 
 - Correction d'un plantage lors de la fermeture du scraper sur un jeu unique
