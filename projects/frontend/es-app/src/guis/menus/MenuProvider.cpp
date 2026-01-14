@@ -182,7 +182,7 @@ void MenuProvider::DoJammaReset(MenuBuilder& menu)
   mConf.SetGlobalDemoInfoScreen(0);
 
   mConf.SetThemeFolder("recalbox-next");
-  mConf.SetThemeOption("recalbox-next", "colorTheme", "0 - Systems Colors");
+  mConf.SetThemeOption("recalbox-next", "colorTheme", "3 - Older blue");
   mConf.SetThemeOption("recalbox-next", "gameclipview", "0 - DEFAULT");
   mConf.SetThemeOption("recalbox-next", "gameInfos", "1 - Show games informations");
   mConf.SetThemeOption("recalbox-next", "systemView", "1 - Horizontal");
