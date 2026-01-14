@@ -626,7 +626,7 @@ void MainRunner::CheckUpdateMessage(WindowManager& window)
 {
   // Push a message box with the changelog if Recalbox has been updated
   Path flag(sUpgradeFileFlag);
-  if (flag.Exists())
+  if (flag.Exists() && !window.DoNotDisturb())
   {
     String changelog = Files::LoadFile(Path(Upgrade::sLocalReleaseNoteFile));
     String message = "Changes :\n" + changelog;
