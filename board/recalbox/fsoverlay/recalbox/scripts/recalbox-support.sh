@@ -89,6 +89,7 @@ f_cp /boot/hardware.log                                           "${DSYSTEM}/bo
 f_cp /boot/update.log                                             "${DSYSTEM}/boot"
 f_cp /boot/boot/bl-update.log                                     "${DSYSTEM}/boot"
 d_cp /boot/crt                                                    "${DSYSTEM}/boot"
+f_cp /boot/recalbox-backup.conf                                   "${DSYSTEM}/boot"
 f_cp /var/log/Xorg.0.log                                          "${DSYSTEM}"
 f_cp /recalbox/share_init/system/.emulationstation/systemlist.xml "${DSYSTEM}/share_init_systemlist.xml"
 f_cp /recalbox/share/system/.emulationstation/systemlist.xml      "${DSYSTEM}/share_systemlist.xml"
