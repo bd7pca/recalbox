@@ -101,7 +101,7 @@ class TextureManager : public StaticLifeCycleControler<TextureManager>
     /*!
      * @brief Desfault destructor
      */
-    ~TextureManager() override = default;
+    ~TextureManager() override;
 
     /*!
      * @brief Create a new texture

@@ -17,7 +17,22 @@ TextureManager::TextureManager()
   // Run the thread pool for texture loading
   mPool.Run(-1, true);
 
-  LOG(LogInfo) << "TextureManager created.";
+  { LOG(LogInfo) << "[TextureManager] Texture manager created."; }
+}
+
+TextureManager::~TextureManager()
+{
+  String::List keys;
+  for (const auto& kv : mTexturesCache)
+  {
+    { LOG(LogTrace) << "[TextureManager] Undestroying texture Texture " << kv.first; }
+    keys.push_back(kv.first);
+  }
+  for (const String& k : keys)
+  {
+    { LOG(LogTrace) << "[TextureManager] Try to destroy " << k; }
+    mTexturesCache.erase(k);
+  }
 }
 
 RenderingError TextureManager::RequestTextureLoading(Texture& texture, bool noDelay)
@@ -247,7 +262,9 @@ void TextureManager::TextureHolderDestroyed(TextureHolder* textureDestroyed)
 {
   // Critical section: Read/write maps
   Mutex::AutoLock lock(mMutexStorage);
-  mTexturesCache.erase(textureDestroyed->FilePath().ToString());
+  if (!textureDestroyed->IsNotCached())
+    if (!mTexturesCache.erase(textureDestroyed->FilePath().ToString()))
+      { LOG(LogTrace) << "Texture path " << textureDestroyed->FilePath() << " not found in cache !"; }
   mTextures.erase(textureDestroyed);
 }
 

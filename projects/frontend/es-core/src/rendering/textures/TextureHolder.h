@@ -145,6 +145,9 @@ class TextureHolder : private INoCopy, public IUnloadable
     //! Check if the current texture has to be loaded immediately
     [[nodiscard]] bool MustLoadImmediately() const { return ((int)mProperties & (int)Properties::ImmediateLoad) != 0; }
 
+    //! Check if the texture is not cached
+    [[nodiscard]] bool IsNotCached() const { return ((int)mProperties & (int)Properties::NoCache) != 0; }
+
     //! Check if the texture is mutable
     [[nodiscard]] bool IsMutable() const { return ((int)mProperties & (int)Properties::Mutable) != 0; }
 
