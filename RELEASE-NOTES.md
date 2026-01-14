@@ -8,9 +8,15 @@ as release notes for end user on a Recalbox upgrade.
 
 __Français__:
 - Corrections multiples sur le CardReader
+- Correction du probleme de reboot de la patron 5
+- Correction des systemes d'arcade non cachés
+- Correction de dosbox en 480i
 
 __English__:
 - Multiple fixes on CardReader
+- Fix patron 5 reboot issue
+- Fix not hidden arcade systems
+- Fix dosbox 480i
 
 **Version 10.0-patron-5**
 
