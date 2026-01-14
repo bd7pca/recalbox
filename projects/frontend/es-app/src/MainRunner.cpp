@@ -89,7 +89,6 @@ MainRunner::ExitState MainRunner::Run()
 
     // Audio controller
     AudioController audioController;
-    audioController.SetVolume(audioController.GetVolume());
     String originalAudioDevice = RecalboxConf::Instance().GetAudioOuput();
     String fixedAudioDevice = audioController.SetDefaultPlayback(originalAudioDevice);
     if (fixedAudioDevice != originalAudioDevice)

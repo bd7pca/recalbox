@@ -906,6 +906,8 @@ void PulseAudioController::SetVolume(int volume)
 
   Mutex::AutoLock lock(mSyncer);
 
+  { LOG(LogDebug) << "[PulseAudio] Set Volume to: " << volume << '%'; }
+
   for(Sink& sink : mSinks)
   {
     pa_cvolume volumeStructure;
