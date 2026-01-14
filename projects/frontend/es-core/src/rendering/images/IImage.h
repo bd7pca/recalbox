@@ -19,7 +19,7 @@ class IImage
      * @param imagePath Image file path
      */
     explicit IImage(const Path& imagePath, IHttpConfiguration& httpConfigure)
-      : mPath(Trim(imagePath))
+      : mPath(imagePath)
       , mHttpConfiguration(httpConfigure)
     {
     }
@@ -55,7 +55,7 @@ class IImage
 
   protected:
     //! Image file path
-    Path mPath;
+    const Path mPath;
 
     //! Operation locker
     Mutex mLocker;

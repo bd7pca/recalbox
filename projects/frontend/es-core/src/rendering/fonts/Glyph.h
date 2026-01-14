@@ -49,5 +49,5 @@ struct Glyph
     return this;
   }
 
-  bool Ready() const { return mTexture.IsReady(); }
+  [[nodiscard]] bool Ready() const { return mTexture.IsReady(); }
 };

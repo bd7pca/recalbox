@@ -177,7 +177,7 @@ FT_Face NewFont::FaceForChar(UnicodeChar unicode)
 void NewFont::MakeRoomInTexture(FT_GlyphSlot glyph, int w, int h)
 {
   // Create texture if needed
-  if (!mCurrentTexture.IsReady())
+  if (!mCurrentTexture.Valid())
     MakeNewTexture(glyph->face);
 
   // No more room on the current row?
@@ -227,7 +227,8 @@ void NewFont::MakeNewTexture(FT_Face face)
 
   TextureHolder::Properties properties = TextureHolder::Properties::Free |
                                          TextureHolder::Properties::Alpha |
-                                         TextureHolder::Properties::NoFiltering;
+                                         TextureHolder::Properties::NoFiltering |
+                                         TextureHolder::Properties::NoCache;
   mCurrentTexture = TextureManager::Instance().Create(Path::Empty, mTextureWidth, mTextureHeight, properties);
 }
 
