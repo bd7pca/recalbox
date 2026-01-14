@@ -12,7 +12,7 @@
 
 bool IImage::LoadResource(ByteArray& to)
 {
-  const Path& path = FilePath();
+  const Path& path = Trim(mPath);
   // Internal resource?
   if (path.ToChars()[0] == ':')
   {
