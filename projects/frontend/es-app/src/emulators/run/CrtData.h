@@ -204,7 +204,12 @@ class CrtData
         if (database != nullptr){
           const ArcadeGame* arcade = database->LookupGame(game);
           if(arcade != nullptr)
-            gameIsHd |= arcade->Height() >= 384;
+          {
+            if (RotationUtils::IsTate(arcade->ScreenRotation()))
+              gameIsHd |= arcade->Width() >= 384;
+            else
+              gameIsHd |= arcade->Height() >= 384;
+          }
         }
       }
       return gameIsHd;
