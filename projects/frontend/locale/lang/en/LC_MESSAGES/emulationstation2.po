@@ -6881,3 +6881,19 @@ msgstr "480p"
 msgid "Select the resolution for Kodi interface and videos"
 msgstr "Select the resolution for Kodi interface and videos"
 
+#: 
+msgid "You are currently running a preview version of **Recalbox 10**. An update to the public version will be offered automatically when it becomes available for download."
+msgstr "You are currently running a preview version of **Recalbox 10**. An update to the public version will be offered automatically when it becomes available for download."
+
+#: 
+msgid "Find useful information and tutorials at recalbox.com, or on the recalbox wiki by scanning the QR code."
+msgstr "Find useful information and tutorials at recalbox.com, or on the recalbox wiki by scanning the QR code."
+
+#: 
+msgid "Updates will be offered to you automatically.\n"
+"\n"
+""
+msgstr "Updates will be offered to you automatically.\n"
+"\n"
+""
+
