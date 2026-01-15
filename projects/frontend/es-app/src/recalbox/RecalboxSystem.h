@@ -14,6 +14,8 @@ struct EmulatorDefaults
 class RecalboxSystem
 {
   public:
+    static void EmptyUpdateFolder();
+
     static bool MakeBootReadOnly();
 
     static bool MakeBootReadWrite();

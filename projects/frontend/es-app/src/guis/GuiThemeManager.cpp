@@ -777,11 +777,7 @@ void GuiThemeManager::Completed(const int& parameter, const InstallError& result
 
 void GuiThemeManager::EmptyUpdateFolder()
 {
-  RecalboxSystem::MakeBootReadWrite();
-  Path::PathList list = Path(sInstallationTmpFolder).RecurseDirectoryContent();
-  for(const Path& path : list)
-    if (!path.Delete()) { LOG(LogError) << "[GuiThemeManager] Cannot delete file " << path; }
-  RecalboxSystem::MakeBootReadOnly();
+  RecalboxSystem::EmptyUpdateFolder();
 }
 
 void GuiThemeManager::DownloadProgress(const HttpClient& http, long long int currentSize, long long int expectedSize)
