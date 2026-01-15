@@ -2081,10 +2081,10 @@ msgstr ""
 
 #:
 msgid "Then, there are 2 buttons marked with a 'III' and a 'IV'.\n"
-"se them to raise or lower the volume at any time in the Recalbox interface "
+"Use them to raise or lower the volume at any time in the Recalbox interface "
 "or in-game.\n"
 "\n"
-" Press either volume up or down"
+" Press either volume up or down (III/IV)."
 msgstr ""
 
 #:
@@ -2092,7 +2092,7 @@ msgid "The last two buttons marked 'V' and 'VI' are useful to make your screen "
 "darker or brighter.\n"
 "Note that the brighter the screen, the more power it consumes!\n"
 "\n"
- "Press either brightness up or down (V/VI)"
+ "Press either brightness up or down (V/VI)."
 msgstr ""
 
 #:
@@ -3215,15 +3215,6 @@ msgid ""
 msgstr ""
 
 #:
-msgid ""
-"Just a few words about the POWER button.\n"
-"Make a short press, just like a mouse click, and your console will enter "
-"sleep mode. Make another short press and your console will restart instanly! "
-"Work in Recalbox interface and in-game!\n"
-"/nPress button B to continue."
-msgstr ""
-
-#:
 msgid "GameBoy Mode"
 msgstr ""
 
@@ -3403,8 +3394,8 @@ msgid "RESET JAMMA CONFIGURATION"
 msgstr ""
 
 #:
-msgid "You will now calibrate different resolutions for your TV. Select the refresh "
-"rate according to what your TV supports.\n"
+msgid "You will now calibrate different resolutions for the frontend. Select "
+"the refresh rate according to what your TV supports.\n"
 "During the calibration, press B to validate, and A to cancel."
 msgstr ""
 
@@ -4118,7 +4109,7 @@ msgid "RESET"
 msgstr ""
 
 #:
-msgid "SCREEN CALIBRATION (COMING SOON)"
+msgid "SCREEN CALIBRATION"
 msgstr ""
 
 #:
@@ -4353,10 +4344,6 @@ msgid "RECALBOX (DEFAULT)"
 msgstr ""
 
 #:
-msgid "VIKU"
-msgstr ""
-
-#:
 msgid "LICENCE"
 msgstr ""
 
@@ -4373,7 +4360,7 @@ msgid "DOWNLOADING GAME FOR %s"
 msgstr ""
 
 #:
-msgid "Downloading ThemeHospital demo game from the official site. Please wait..."
+msgid "Downloading Theme Hospital demo game from the official site. Please wait..."
 msgstr ""
 
 #:
@@ -4792,7 +4779,7 @@ msgid "Subtitles"
 msgstr ""
 
 #:
-msgid "Enabled subtitles"
+msgid "Enable subtitles"
 msgstr ""
 
 #:
@@ -5086,11 +5073,11 @@ msgid "Choose if you want to disable automatic daylight saving time."
 msgstr ""
 
 #:
-msgid "DVD Zone"
+msgid "DVD Region"
 msgstr ""
 
 #:
-msgid "Choose the DVD zone to use on Xbox."
+msgid "Choose the DVD region to use on Xbox."
 msgstr ""
 
 #:
@@ -5235,7 +5222,7 @@ msgid "NETWORK ACCESS"
 msgstr ""
 
 #:
-msgid "Access to this storage through your window network."
+msgid "Access to this storage through your local network."
 msgstr ""
 
 #:
@@ -5493,7 +5480,7 @@ msgid "Enables automatic blitter and CPU settings for fbneo and mame games. "
 msgstr ""
 
 #:
-msgid "SYSTEM-LIST & GAMELIST SETTINGS"
+msgid "SYSTEM-LISTS & GAMELISTS SETTINGS"
 msgstr ""
 
 #:
@@ -6249,24 +6236,7 @@ msgid "Enable rumble with compatible controllers."
 msgstr ""
 
 #:
-msgid "{DEVICE.NAME}"
-msgstr ""
-
-#:
-msgid "{SYSTEM.NAME} - {SYSTEM.DEFAULTEMULATOR}"
-msgstr ""
-
-#:
-
-msgid "{SCRIPT.NAME}"
-msgstr ""
-
-#:
 msgid "EDIT FOLDER {GAME.NAME}"
-msgstr ""
-
-#:
-msgid "<NO TITLE>"
 msgstr ""
 
 #:
@@ -6475,11 +6445,11 @@ msgid "REGIONS"
 msgstr ""
 
 #:
-msgid "SET THIS GAME FOR THE CURRENT CARTRIDGE"
+msgid "SET THIS GAME FOR THE CURRENT CARD"
 msgstr ""
 
 #:
-msgid "This option allows you to select the current game for the current cartridge."
+msgid "This option allows you to select the current game for the current card."
 msgstr ""
 
 #:
@@ -6953,4 +6923,178 @@ msgstr ""
 
 #:
 msgid "Select the resolution for Kodi interface and videos"
+msgstr ""
+
+#:
+msgid "You are currently running a preview version of **Recalbox 10**. An "
+"update to the public version will be offered automatically when it becomes "
+"available for download."
+msgstr ""
+
+#:
+msgid "Find useful information and tutorials at recalbox.com, or on the "
+"recalbox wiki by scanning the QR code."
+msgstr ""
+
+#:
+msgid "Updates will be offered to you automatically."
+"\n"
+"\n"
+msgstr ""
+
+#:
+msgid "Cannot check update ! Ensure your Recalbox is connected to the Internet, "
+"and try later."
+msgstr ""
+
+#:
+msgid "Libretro MelonDS Settings"
+msgstr ""
+
+#:
+msgid "Touch Mode"
+msgstr ""
+
+#:
+msgid "Choose mode for interactions with the touch screen."
+msgstr ""
+
+#:
+msgid "Swap Screen Mode"
+msgstr ""
+
+#:
+msgid "Choose if the 'Swap screens' button should work on press or on hold."
+msgstr ""
+
+#:
+msgid "Screen Layout"
+msgstr ""
+
+#:
+msgid "Choose how many screens should be displayed and how the should be displayed."
+msgstr ""
+
+#:
+msgid "Enabled (GPU)"
+msgstr ""
+
+#:
+msgid "Run in main thread (CPU)"
+msgstr ""
+
+#:
+msgid "Disabled"
+msgstr ""
+
+#:
+msgid "Center"
+msgstr ""
+
+#:
+msgid "Stretch"
+msgstr ""
+
+#:
+msgid "Scale"
+msgstr ""
+
+#:
+msgid "North America"
+msgstr ""
+
+#:
+msgid "Europe and Australia"
+msgstr ""
+
+#:
+msgid "Manufacturing plant"
+msgstr ""
+
+#:
+msgid "NTSC-M (North America)"
+msgstr ""
+
+#:
+msgid "NTSC-J (Japan)"
+msgstr ""
+
+#:
+msgid "PAL-I (Europe and Australia)"
+msgstr ""
+
+#:
+msgid "PAL-M (Brazil)"
+msgstr ""
+
+#:
+msgid "Stereo"
+msgstr ""
+
+#:
+msgid "Legacy sound engine"
+msgstr ""
+
+#:
+msgid "New sound engine based on MAME"
+msgstr ""
+
+#:
+msgid "Enable for 1 player"
+msgstr ""
+
+#:
+msgid "Enable for 2 players"
+msgstr ""
+
+#:
+msgid "MOUSE"
+msgstr ""
+
+#:
+msgid "TOUCH"
+msgstr ""
+
+#:
+msgid "HOLD"
+msgstr ""
+
+#:
+msgid "Top/Bottom"
+msgstr ""
+
+#:
+msgid "Bottom/Top"
+msgstr ""
+
+#:
+msgid "Left/Right"
+msgstr ""
+
+#:
+msgid "Right/Left"
+msgstr ""
+
+#:
+msgid "Top Only"
+msgstr ""
+
+#:
+msgid "Bottom Only"
+msgstr ""
+
+#:
+msgid "Hybrid Top"
+msgstr ""
+
+#:
+msgid "Hybrid Bottom"
+msgstr ""
+
+#:
+msgid "Downloading Quake 3 demo game from the official site. Please wait..."
+msgstr ""
+
+#:
+msgid "Downloading Tomb Raider demo game from the official site. Please wait..."
 msgstr ""
