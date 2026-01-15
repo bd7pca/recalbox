@@ -5704,3 +5704,19 @@ msgstr ""
 
 msgid "Select the resolution for Kodi interface and videos"
 msgstr ""
+
+msgid ""
+"You are currently running a preview version of **Recalbox 10**. An update to "
+"the public version will be offered automatically when it becomes available "
+"for download."
+msgstr ""
+
+msgid ""
+"Find useful information and tutorials at recalbox.com, or on the recalbox "
+"wiki by scanning the QR code."
+msgstr ""
+
+msgid ""
+"Updates will be offered to you automatically.\n"
+"\n"
+msgstr ""

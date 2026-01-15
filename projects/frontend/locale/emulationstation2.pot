@@ -3215,15 +3215,6 @@ msgid ""
 msgstr ""
 
 #:
-msgid ""
-"Just a few words about the POWER button.\n"
-"Make a short press, just like a mouse click, and your console will enter "
-"sleep mode. Make another short press and your console will restart instanly! "
-"Work in Recalbox interface and in-game!\n"
-"/nPress button B to continue."
-msgstr ""
-
-#:
 msgid "GameBoy Mode"
 msgstr ""
 
@@ -6953,4 +6944,26 @@ msgstr ""
 
 #:
 msgid "Select the resolution for Kodi interface and videos"
+msgstr ""
+
+#:
+msgid "You are currently running a preview version of **Recalbox 10**. An "
+"update to the public version will be offered automatically when it becomes "
+"available for download."
+msgstr ""
+
+#:
+msgid "Find useful information and tutorials at recalbox.com, or on the "
+"recalbox wiki by scanning the QR code."
+msgstr ""
+
+#:
+msgid "Updates will be offered to you automatically."
+"\n"
+"\n"
+msgstr ""
+
+#:
+msgid "Cannot check update ! Ensure your Recalbox is connected to the Internet, "
+"and try later."
 msgstr ""
