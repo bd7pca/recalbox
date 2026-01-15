@@ -903,7 +903,7 @@ SelectorEntry<String>::List& MenuDataProvider::GetAutoBlitterEntries()
   {
     {_("NONE"), "none"},
     {_("RECALBOX (DEFAULT)"), "recalbox"},
-    {_("VIKU"), "viku"},
+    {"VIKU", "viku"},
   };
   return list;
 }

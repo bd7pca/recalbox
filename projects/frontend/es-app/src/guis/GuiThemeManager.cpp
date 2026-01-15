@@ -644,7 +644,7 @@ void GuiThemeManager::RemoveSelectedTheme(bool force)
   if (installed == nullptr) return;
 
   if (!force)
-    mWindow.pushGui(new GuiMsgBox(mWindow, (_F("Please confirm. Do you really want to delete the theme {0}?") / selectedTheme.mName).ToString(), _("NO"), nullptr, _("YES"), [this] { RemoveSelectedTheme(true); }));
+    mWindow.pushGui(new GuiMsgBox(mWindow, (_F(_("Please confirm. Do you really want to delete the theme {0}?")) / selectedTheme.mName).ToString(), _("NO"), nullptr, _("YES"), [this] { RemoveSelectedTheme(true); }));
   else
   {
     bool isCurrentTheme = ThemeManager::Instance().CurrentThemePath() == installed->InstalledIn();

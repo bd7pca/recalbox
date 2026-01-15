@@ -5,6 +5,7 @@
 #include "Genres.h"
 #include <utils/Log.h>
 #include <cstring>
+#include <utils/locale/LocaleHelper.h>
 
 const Path& Genres::GetResourcePath(GameGenres genre)
 {
@@ -216,7 +217,7 @@ String Genres::GetFullName(GameGenres genre)
     return *found;
 
   { LOG(LogError) << "[Genres] Unknown GameGenre " << (int)genre; }
-  return "Uknown";
+  return _("UNKNOWN");
 }
 
 String Genres::GetFullNameStandalone(GameGenres genre)
@@ -226,7 +227,7 @@ String Genres::GetFullNameStandalone(GameGenres genre)
     return *found;
 
   { LOG(LogError) << "[Genres] Unknown GameGenre " << (int)genre; }
-  return "Uknown";
+  return _("UNKNOWN");
 }
 
 String Genres::GetShortName(GameGenres genre)
@@ -236,7 +237,7 @@ String Genres::GetShortName(GameGenres genre)
     return *found;
 
   { LOG(LogError) << "[Genres] Unknown GameGenre " << (int)genre; }
-  return "Uknown";
+  return _("UNKNOWN");
 }
 
 const Genres::GenreMap& Genres::GetShortNameMap()

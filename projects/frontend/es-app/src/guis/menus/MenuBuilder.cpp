@@ -455,7 +455,7 @@ void MenuBuilder::AddSetting(const InheritableContext& itemContext, const ItemDe
       SelectorEntry<String>::List subItems;
       for(const String& subItem : item.SettingValues().Split('|', true))
         if (subItem.Extract(':', subItemValue, subItemDisplay, true))
-          subItems.push_back({ subItemDisplay, subItemValue });
+          subItems.push_back({ _S(subItemDisplay), subItemValue });
         else
           subItems.push_back({ subItem, subItem });
       AddList<String>(context, item, subItems, value, item.SettingDefault(), defaultGrayed, true);
