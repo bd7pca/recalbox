@@ -128,15 +128,15 @@ void GuiUpdateRecalbox::Run()
 {
   { LOG(LogDebug) << "[UpdateGui] Download update file"; }
 
-  // Set boot partition R/W
-  if (system("mount -o remount,rw /boot") != 0)
+  // Empty target folder
+  RecalboxSystem::EmptyUpdateFolder();
+
+  // Ensure boot partition is R/W
+  if (RecalboxSystem::MakeBootReadWrite())
   {
     { LOG(LogError) << "[UpdateGui] Cannot mount /boot RW!"; }
     mSender.Send(-1);
   }
-  // Empty target folder
-  if (system(("rm -rf " + (Path(sDownloadFolder) / "*").ToString()).data()) != 0)
-  { LOG(LogError) << "[UpdateGui] Cannot empty " << sDownloadFolder; }
 
   // Get arch
   String arch = Files::LoadFile(Path("/recalbox/recalbox.arch"));
@@ -153,7 +153,6 @@ void GuiUpdateRecalbox::Run()
       { LOG(LogInfo) << "[Update] Executing " << cmd << " script"; }
       if (system(cmd.c_str()) != 0)
       { LOG(LogInfo) << "[Update] Error executing " << cmd << " script"; }
-
     }
     // Reboot
     MainRunner::RequestQuit(MainRunner::ExitState::NormalReboot);
@@ -191,8 +190,14 @@ void GuiUpdateRecalbox::Run()
   { LOG(LogDebug) << "[UpdateGui] Target path " << destination.ToString(); }
 
   // Empty target folder
-  if (system(("rm -rf " + (Path(sDownloadFolder) / "*").ToString()).data()) != 0)
-  { LOG(LogError) << "[UpdateGui] Cannot empty " << sDownloadFolder; }
+  RecalboxSystem::EmptyUpdateFolder();
+
+  // Ensure boot partition is R/W
+  if (RecalboxSystem::MakeBootReadWrite())
+  {
+    { LOG(LogError) << "[UpdateGui] Cannot mount /boot RW!"; }
+    mSender.Send(-1);
+  }
 
   mTimeReference = DateTime();
   mImgRequest.Execute(mImageUrl, destination, this);

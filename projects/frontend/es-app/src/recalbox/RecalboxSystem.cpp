@@ -416,6 +416,25 @@ bool RecalboxSystem::kodiExists()
   #endif
 }
 
+void RecalboxSystem::EmptyUpdateFolder()
+{
+  MakeBootReadWrite();
+  Path::PathList list = Path("/boot/update").RecurseDirectoryContent();
+  list.push_back(Path("/boot/FOUND.000"));
+  list.push_back(Path("/boot/RECOVERY.000"));
+  list.push_back(Path("/boot/System Volume Information"));
+  for(const Path& path : list)
+    if (path.IsDirectory())
+    {
+      if (!path.RecurseDelete())
+      { LOG(LogError) << "[GuiThemeManager] Cannot delete folder " << path; }
+    }
+    else
+      if (!path.Delete())
+      { LOG(LogError) << "[GuiThemeManager] Cannot delete file " << path; }
+  MakeBootReadOnly();
+}
+
 bool RecalboxSystem::MakeBootReadOnly()
 {
   return system("mount -o remount,ro /boot") == 0;
