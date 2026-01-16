@@ -4,7 +4,17 @@ This file will be processed and will be distributed with Recalbox Releases.
 The text, located between the first `## Version XXX` and the second one, will appear
 as release notes for end user on a Recalbox upgrade.
 
-## Version 10.0-patron-5.1
+## Version 10.0-patron-5.2
+
+__Français__:
+- Force une resolution native de 200 pixels pour scummvm et dosbox quand le 240p est séléctionné
+- Correction des traductions du wizard
+ 
+__English__:
+- Force 200p for scummvm and dosbox game when 240p resolution is selected
+- Fix translations in welcome wizard
+
+**Version 10.0-patron-5.1**
 
 __Français__:
 - Corrections multiples sur le CardReader
