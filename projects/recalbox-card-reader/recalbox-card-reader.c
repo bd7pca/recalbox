@@ -12,6 +12,8 @@
 static struct proc_dir_entry * proc_file;
 static struct i2c_client *card_client;
 static bool updating = false;
+static struct mutex process_mutex;
+
 
 enum DataType {
     Byte,
@@ -40,6 +42,7 @@ enum DataType {
 static int cardreader_read(int command, enum DataType dtype)
 {
   int res;
+  mutex_lock(&process_mutex);
   for(int loop = 3; --loop >= 0;){
     if (dtype == Byte)
       res = i2c_smbus_read_byte_data(card_client, command);
@@ -52,6 +55,7 @@ static int cardreader_read(int command, enum DataType dtype)
       break;
     }
   }
+  mutex_unlock(&process_mutex);
   return res;
 }
 
@@ -109,7 +113,9 @@ static ssize_t cardreader_module_version_show(struct kobject *kobj, struct kobj_
 static ssize_t cardreader_reset_store(struct  kobject *kobj, struct kobj_attribute *attr, const char *buf, size_t count)
 {
   unsigned char cmd = RESET_ASSOCIATION;
+  mutex_lock(&process_mutex);
   int err = i2c_master_send(card_client, &cmd, 1);
+  mutex_unlock(&process_mutex);
   if(err < 0) {
     dev_err(&card_client->dev, "cardreader_reset_store: Unable to reset association on card reader.\n");
   }
@@ -138,9 +144,11 @@ static ssize_t cardreader_association_store(struct  kobject *kobj, struct kobj_a
   char *message = kmalloc(count+1, GFP_KERNEL);
   message[0] = SAVE_GAME_FOR_CARD;
   memcpy(message+1, buf, count);
-  //dev_info(&card_client->dev, "Sending the string %s to card reader with size %d and command %x.\n", buf, count, message[0]);
+  dev_info(&card_client->dev, "cardreader_association_store: sending the string %s to card reader with size %d and command %x.\n", buf, count, message[0]);
 
+  mutex_lock(&process_mutex);
   int err = i2c_master_send(card_client, message, count+1);
+  mutex_unlock(&process_mutex);
   if(err < 0) {
     kfree(message);
     dev_err(&card_client->dev, "cardreader_association_store: Unable to associate game %s to card reader. err: %d\n", buf, err);
@@ -154,20 +162,25 @@ static ssize_t cardreader_association_show(struct kobject *kobj, struct kobj_att
 {
   char size[2] = {};
   char command = GET_GAME_FOR_CARD_LEN;
+  mutex_lock(&process_mutex);
   int err = i2c_master_send(card_client, &command , 1);
+
   if(err < 0){
     dev_err(&card_client->dev, "cardreader_association_show: Could not request association\n");
+    mutex_unlock(&process_mutex);
     return -1;
   }
   // Read len
   err = i2c_master_recv(card_client, size, 2);
   if(err != 2){
     dev_err(&card_client->dev, "cardreader_association_show: Could not read association string len\n");
+    mutex_unlock(&process_mutex);
     return -1;
   }
   unsigned int toRead = (size[0] << 8) | size[1];
   //dev_info(&card_client->dev, "Len to receive = %u bytes\n", toRead);
   if(toRead > 4096){
+    mutex_unlock(&process_mutex);
     dev_err(&card_client->dev, "cardreader_association_show: read len too long : %d\n", toRead);
     return -1;
   }
@@ -177,6 +190,8 @@ static ssize_t cardreader_association_show(struct kobject *kobj, struct kobj_att
   char received[4096] = {};
   err = i2c_master_send(card_client, &command , 1);
   err = i2c_master_recv(card_client, received, toRead);
+  mutex_unlock(&process_mutex);
+
   if(err != toRead){
     dev_err(&card_client->dev, "cardreader_association_show: Could not read association string\n");
     return -1;
@@ -207,9 +222,12 @@ static int cardreader_update_firmware(void *idx) {
   unsigned char buf[CHUNK_SIZE + 2] = {};
   int err = 0;
 
+  mutex_lock(&process_mutex);
   int hw_version = i2c_smbus_read_byte_data(card_client, VERSION_COMMAND);
+  mutex_unlock(&process_mutex);
+
   if(hw_version < 0) {
-    dev_warn(&card_client->dev, "cardreader_update_firmware: Unable to get hardware version on card reader reader. Must be a proto.\n");
+    dev_warn(&card_client->dev, "cardreader_update_firmware: Unable to get hardware version on card reader reader.\n");
     return 0;
   }
   unsigned int firmware_len = hw_version == 1 ? recalbox_card_reader_proto_bin_len : (hw_version == 0xf ? recalbox_card_reader_1_1_bin_len : recalbox_card_reader_bin_len);
@@ -222,7 +240,9 @@ static int cardreader_update_firmware(void *idx) {
     buf[0] = UPGRADE_COMMAND;
     buf[1] = chunk;
     memcpy(buf +2, firmware_bin + chunk * CHUNK_SIZE, CHUNK_SIZE);
+    mutex_lock(&process_mutex);
     err = i2c_master_send(card_client, buf, to_copy+2);
+    mutex_unlock(&process_mutex);
     if(err < 0) {
       dev_err(&card_client->dev, "cardreader_update_firmware: Unable to upgrade card reader.\n");
       break;
@@ -231,7 +251,10 @@ static int cardreader_update_firmware(void *idx) {
   }
   dev_err(&card_client->dev, "cardreader_update_firmware: New firmware sent, sending UPGRADE_DONE command.\n");
   buf[0] = UPGRADE_DONE;
+  mutex_lock(&process_mutex);
   err = i2c_master_send(card_client, buf, 1);
+  mutex_unlock(&process_mutex);
+
   if(err < 0) {
     dev_err(&card_client->dev, "cardreader_update_firmware: Unable to finish upgrade on card reader.\n");
   }
@@ -245,6 +268,8 @@ struct task_struct *update_t;
 static int cardreader_probe(struct i2c_client *client) {
   dev_info(&client->dev, "cardreader_probe: Welcome to Recalbox card Reader.\n");
   int err = 0;
+  mutex_init(&process_mutex);
+
   cardreader_kobj = kobject_create_and_add("recalbox-card-reader", kernel_kobj);
 
   if(!cardreader_kobj) {
