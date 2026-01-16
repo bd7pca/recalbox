@@ -4,7 +4,17 @@ This file will be processed and will be distributed with Recalbox Releases.
 The text, located between the first `## Version XXX` and the second one, will appear
 as release notes for end user on a Recalbox upgrade.
 
-## Version 10.0-patron-5.2
+## Version 10.0-patron-5.3
+
+__Français__:
+- Correction des résolutions de vpinball
+- Correction du CardReader (bad packets)
+
+__English__:
+- Fix resolution selection from advanced menu for vpinball
+- Fix CardReader (bad packets)
+
+**Version 10.0-patron-5.2**
 
 __Français__:
 - Force une resolution native de 200 pixels pour scummvm et dosbox quand le 240p est séléctionné
