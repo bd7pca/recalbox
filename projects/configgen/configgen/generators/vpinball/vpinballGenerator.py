@@ -193,4 +193,10 @@ class VpinballGenerator(Generator):
         if system.HasArgs:
             commandArray.extend(system.Args)
 
+        if Architecture.isPi5:
+            longString = "wlr-randr --output '' --mode {}@60Hz &&".format(system.VideoMode)
+            for arg in commandArray:
+                longString += " '{}'".format(arg)
+            commandArray = ["bash", "-c", longString]
+
         return Command(videomode=system.VideoMode, array=commandArray)
