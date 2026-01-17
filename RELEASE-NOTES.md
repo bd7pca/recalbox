@@ -4,7 +4,19 @@ This file will be processed and will be distributed with Recalbox Releases.
 The text, located between the first `## Version XXX` and the second one, will appear
 as release notes for end user on a Recalbox upgrade.
 
-## Version 10.0-patron-5.3
+## Version 10.0-patron-5.4
+
+__Français__ :
+- Corrige des erreurs de clipping de la liste de jeu (visible en TATE CRT principalement)
+- Corrige d'erreurs de clipping dans les composants GUI
+- Corrige de scrolling des infos dans la liste système avec J-Right
+
+__English__:
+- Fix clipping errors in the game list (mainly visible in TATE CRT)
+- Fix clipping errors in GUI components
+- Fix info scrolling in system list with J-Right
+
+**Version 10.0-patron-5.3**
 
 __Français__:
 - Correction des résolutions de vpinball
