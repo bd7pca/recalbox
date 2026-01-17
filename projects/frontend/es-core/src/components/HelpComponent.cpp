@@ -67,14 +67,21 @@ HelpComponent::HelpComponent(WindowManager&window)
   , mIconColor(0x777777FF)
   , mTextColor(0x777777FF)
   , mShow(RecalboxConf::Instance().GetShowHelp())
+  , mFontRequestedHeight(mFont->RequestedHeight())
 {
 }
 
 void HelpComponent::Refresh(const Help& newHelpItems, bool force)
 {
   // No change?
-  if (mHelp.Equals(newHelpItems) && !force)
+  if (mHelp.Equals(newHelpItems) && !force && !newHelpItems.IsForcedPosition())
     return;
+
+  if (mHelp.IsForcedPosition())
+  {
+    mFont = &FontManager::Instance().FromFont(*mFont, mFontRequestedHeight, false);
+    PurgeCache();
+  }
 
   // Empty Help?
   //mGrid.ClearEntries();
@@ -96,7 +103,7 @@ void HelpComponent::Refresh(const Help& newHelpItems, bool force)
         {
           // Load Hotkey
           Path path = mImagesPath[hk].Exists() ? mImagesPath[hk] : IconPathMap().get_or_return_default(Help::TypeFromIndex(hk));
-          mIcons[hk] = TextureManager::Instance().Create(path, 0, height, TextureHolder::Properties::ImmediateLoad);
+          mIcons[hk] = TextureManager::Instance().Create(path, 0, height, TextureHolder::Properties::ImmediateLoad | TextureHolder::Properties::NoCache);
           TextureManager::Instance().RequestTextureLoading(mIcons[hk], true);
         }
         iconWidth += mIcons[hk].IsSVG() ? mIcons[hk].Width() : (mIcons[hk].Width() * height) / mIcons[hk].Height();
@@ -105,7 +112,7 @@ void HelpComponent::Refresh(const Help& newHelpItems, bool force)
       {
         // Load button
         Path path = mImagesPath[i].Exists() ? mImagesPath[i] : IconPathMap().get_or_return_default(Help::TypeFromIndex(i));
-        mIcons[i] = TextureManager::Instance().Create(path, 0, height, TextureHolder::Properties::ImmediateLoad);
+        mIcons[i] = TextureManager::Instance().Create(path, 0, height, TextureHolder::Properties::ImmediateLoad | TextureHolder::Properties::NoCache);
         TextureManager::Instance().RequestTextureLoading(mIcons[i], true);
       }
       iconWidth += mIcons[i].IsSVG() ? mIcons[i].Width() : (mIcons[i].Width() * height) / mIcons[i].Height();
@@ -123,8 +130,16 @@ void HelpComponent::Refresh(const Help& newHelpItems, bool force)
   mScrollingTimeAccumulator = 0;
   mScrolling = Scrolling::Initialize;
 
-  setPosition(Vector3f(mPositionFromTheme.x() * Renderer::Instance().DisplayWidthAsFloat(), mPositionFromTheme.y() * Renderer::Instance().DisplayHeightAsFloat(), 0.0f).round());
-  setSize(mSizeFromTheme.x() * Renderer::Instance().DisplayWidthAsFloat(), (float)height);
+  if (mHelp.IsForcedPosition())
+  {
+    setPosition(Vector3f(mHelp.ForcedX() * Renderer::Instance().DisplayWidthAsFloat(), mHelp.ForcedY() * Renderer::Instance().DisplayHeightAsFloat(), 0.0f).round());
+    setSize(mHelp.ForcedWidth() * Renderer::Instance().DisplayWidthAsFloat(), (float)height);
+  }
+  else
+  {
+    setPosition(Vector3f(mPositionFromTheme.x() * Renderer::Instance().DisplayWidthAsFloat(), mPositionFromTheme.y() * Renderer::Instance().DisplayHeightAsFloat(), 0.0f).round());
+    setSize(mSizeFromTheme.x() * Renderer::Instance().DisplayWidthAsFloat(), (float)height);
+  }
 }
 
 void HelpComponent::Render(const Transform4x4f& parentTrans)
@@ -271,6 +286,13 @@ void HelpComponent::OnApplyThemeElement(const ThemeElement& element, ThemeProper
   if(element.HasProperty(ThemePropertyName::IconStart))           mImagesPath[(int)HelpType::Start]         = Path(element.AsString(ThemePropertyName::IconStart));
   if(element.HasProperty(ThemePropertyName::IconSelect))          mImagesPath[(int)HelpType::Select]        = Path(element.AsString(ThemePropertyName::IconSelect));
   if(element.HasProperty(ThemePropertyName::IconHotkey))          mImagesPath[(int)HelpType::HotkeyCombo]   = Path(element.AsString(ThemePropertyName::IconHotkey));
+
+  if (mHelp.IsForcedPosition())
+  {
+    setPosition(Vector3f(mHelp.ForcedX() * Renderer::Instance().DisplayWidthAsFloat(), mHelp.ForcedY() * Renderer::Instance().DisplayHeightAsFloat(), 0.0f).round());
+    setSize(mHelp.ForcedWidth() * Renderer::Instance().DisplayWidthAsFloat(), (float)mHeight);
+    mFontRequestedHeight = mFont->RequestedHeight();
+  }
 }
 
 void HelpComponent::ViewChanged(ViewType currentView, bool hasWindowOver)

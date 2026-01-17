@@ -52,12 +52,16 @@ class Help
     String mTexts[(int)HelpType::__Count + 1];
     //! Active help types (bitmask of (1 << HelpTypes))
     long long int mMask;
+    float mForcedX;
+    float mForcedY;
+    float mForcedWidth;
+    bool mForcedPosition;
 
-  public:
+public:
     /*!
      * @brief Default constructor
      */
-    Help() : mMask(0)
+    Help() : mMask(0), mForcedX(0), mForcedY(0), mForcedWidth(0), mForcedPosition(false)
     {
     }
 
@@ -83,6 +87,29 @@ class Help
       mMask |= 1 << (int)type;
       return *this;
     }
+
+
+    Help& ForcePosition(float x, float y, float width)
+    {
+      mForcedX = x;
+      mForcedY = y;
+      mForcedWidth = width;
+      mForcedPosition = true;
+      return *this;
+    }
+
+    Help& CancelForcePosition()
+    {
+      mForcedX = mForcedY = mForcedWidth = 0;
+      mForcedPosition = false;
+      return *this;
+    }
+
+    [[nodiscard]] float ForcedX() const { return mForcedX; }
+    [[nodiscard]] float ForcedY() const { return mForcedY; }
+    [[nodiscard]] float ForcedWidth() const { return mForcedWidth; }
+
+    bool IsForcedPosition() const { return mForcedPosition; }
 
     /*!
      * @brief Check if the no help type is set
@@ -138,9 +165,10 @@ class Help
         if ((mMask & (1 << (int)i)) != 0)
           if (mTexts[i] != other.mTexts[i])
             return false;
-      return true;
+      return mForcedWidth == other.mForcedWidth && mForcedX == other.mForcedX && mForcedY == other.mForcedY && mForcedPosition == other.mForcedPosition;
     }
 
     static HelpType Valid() { return RecalboxConf::Instance().GetSwapValidateAndCancel() ?  HelpType::A : HelpType::B; }
     static HelpType Cancel(){ return RecalboxConf::Instance().GetSwapValidateAndCancel() ? HelpType::B : HelpType::A; }
+
 };

@@ -110,6 +110,7 @@ class HelpComponent : public ThemableComponent
     unsigned int mTextColor;
     //! Show flag
     bool mShow;
+    int mFontRequestedHeight;
 
     void PurgeCache();
 

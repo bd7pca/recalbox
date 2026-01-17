@@ -581,7 +581,7 @@ static int dpidac_load_config(const char *configfile) {
                 config.force_composite = optionvalue == 1;
             }
           }
-          /*for(modeId = 0; modeId < ModeCount; modeId++){
+          for(modeId = 0; modeId < ModeCount; modeId++){
             sprintf(optionbuffer, "mode.offset.%s.verticaloffset", ModeNames[modeId]);
             if (strcmp(optionname, optionbuffer) == 0) {
               printk(KERN_INFO "[RECALBOXRGBDUAL]: setting %s to %d\n", optionbuffer, optionvalue);
@@ -592,8 +592,7 @@ static int dpidac_load_config(const char *configfile) {
               printk(KERN_INFO "[RECALBOXRGBDUAL]: setting %s to %d\n", optionbuffer, optionvalue);
               modeconfigs[modeId].hoffset = optionvalue;
             }
-          }*/
-
+          }
         }
       }
       line_start += line_len;
