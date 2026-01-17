@@ -193,7 +193,7 @@
 			<header caption="EXPERIMENTAL" />
 			<item id="CrtReducedLantency" caption="REDUCED LATENCY (EXPERIMENTAL)" help="Configure emulators to reduce latency." />
 			<item id="CrtRunAhead" caption="RUN AHEAD (EXPERIMENTAL)" help="Use run ahead to reduce latency. Can have undesired effect on some emulators." />
-			<!-- <item id="CrtScreenCalibration" caption="SCREEN CALIBRATION (COMING SOON)" help="Calibrate horizontal geometry (experimental feature)" /> -->
+			<item id="CrtScreenCalibration" caption="SCREEN CALIBRATION (COMING SOON)" help="Calibrate horizontal geometry (experimental feature)" />
 		</menu>
 		<!--
 			JAMMA
@@ -269,6 +269,7 @@
 			<header caption="EXPERIMENTAL" />
 			<item id="CrtReducedLantency" caption="REDUCED LATENCY (EXPERIMENTAL)" help="Configure emulators to reduce latency." />
 			<item id="CrtRunAhead" caption="RUN AHEAD (EXPERIMENTAL)" help="Use run ahead to reduce latency. Can have undesired effect on some emulators." />
+			<item id="CrtScreenCalibration" caption="FRONTEND SCREEN CALIBRATION" help="Calibrate screen on frontend." />
 		</menu>
 		<!--
 			IN-GAME SETTINGS
