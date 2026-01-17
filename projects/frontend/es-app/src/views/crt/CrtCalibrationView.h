@@ -115,8 +115,6 @@ class CrtCalibrationView : public Gui
     std::shared_ptr<TextComponent> mHorizontalOffsetText;
     //! Vertical offset text
     std::shared_ptr<TextComponent> mVerticalOffsetText;
-    //! Viewport text
-    std::shared_ptr<TextComponent> mViewportText;
 
     //! Synchronous event
     SyncMessageSender<void> mEvent;
@@ -129,12 +127,6 @@ class CrtCalibrationView : public Gui
     //! Original config
     int mOriginalVOffset;
     int mOriginalHOffset;
-    int mOriginalViewportWidth;
-
-    //! Original resolution width
-    int mOriginalWidth;
-    //! Original resolution height
-    int mOriginalHeight;
 
     //! Update viewport
     void UpdateViewport();

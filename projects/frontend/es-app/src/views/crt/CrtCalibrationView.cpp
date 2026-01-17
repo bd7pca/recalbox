@@ -23,9 +23,6 @@ CrtCalibrationView::CrtCalibrationView(WindowManager& window)
   , mSequenceIndex(0)
   , mOriginalVOffset(0)
   , mOriginalHOffset(0)
-  , mOriginalViewportWidth(0)
-  , mOriginalWidth(Renderer::Instance().RealDisplayWidthAsInt())
-  , mOriginalHeight(Renderer::Instance().RealDisplayHeightAsInt())
 {
 }
 
@@ -57,7 +54,6 @@ void CrtCalibrationView::Initialize()
 {
   mOriginalVOffset = CrtConf::Instance().GetCrtModeOffsetVerticalOffset(mSequence[mSequenceIndex]);
   mOriginalHOffset = CrtConf::Instance().GetCrtModeOffsetHorizontalOffset(mSequence[mSequenceIndex]);
-  mOriginalViewportWidth = CrtConf::Instance().GetCrtViewportWidth(mSequence[mSequenceIndex]);
   { LOG(LogDebug) << "[CrtCalibrationView] Initialize: mSequenceIndex= " << mSequenceIndex << ", resolution= " << (int)(mSequence[mSequenceIndex]); }
 
   mPosition.Set(0,0,0);
@@ -68,18 +64,16 @@ void CrtCalibrationView::Initialize()
   mGrid.setPosition(Renderer::Instance().DisplayWidthAsFloat() * (120.f / 768.f), Renderer::Instance().DisplayHeightAsFloat() * (100.0f / 576.f));
   addChild(&mGrid);
 
-  mPattern.setResize(0.0f, Renderer::Instance().DisplayHeightAsFloat());
+  mPattern.setResize(Renderer::Instance().DisplayWidthAsFloat(), Renderer::Instance().DisplayHeightAsFloat());
   mPattern.setOrigin(.5f, .5f);
   mPattern.setPosition(Renderer::Instance().DisplayWidthAsFloat() / 2.f, Renderer::Instance().DisplayHeightAsFloat() / 2.f, .0f);
 
-  NewFont* font = &FontManager::Instance().FromFile(Path(FONT_PATH_CRT), 7 * Math::ceil(Renderer::Instance().DisplayHeightAsFloat() / 288.f), false);
+  NewFont* font = &FontManager::Instance().FromFile(Path(FONT_PATH_CRT), 7 , false);
   mHorizontalOffsetText = std::make_shared<TextComponent>(mWindow, "H OFFSET", font, 0xFFFFFFFF);
   mVerticalOffsetText = std::make_shared<TextComponent>(mWindow, "V OFFSET", font, 0xFFFFFFFF);
-  mViewportText = std::make_shared<TextComponent>(mWindow, "WIDTH", font, 0xFFFFFFFF);
 
   mGrid.setEntry(mHorizontalOffsetText, { 0, 0 }, false);
   mGrid.setEntry(mVerticalOffsetText, { 0, 1 }, false);
-  mGrid.setEntry(mViewportText, { 0, 2 }, false);
 }
 
 void CrtCalibrationView::Render(const Transform4x4f& parentTrans)
@@ -100,12 +94,8 @@ bool CrtCalibrationView::CollectHelpItems(Help& help)
 {
   help.Set(HelpType::AllDirections, _("MOVE SCREEN"))
       .Set(Help::Valid(), _("NEXT RESOLUTION"))
-      .Set(Help::Cancel(), _("QUIT"));
-  if(Board::Instance().CrtBoard().GetCrtAdapter() != CrtAdapterType::RGBJamma)
-  {
-    help.Set(HelpType::X, _("WIDER"));
-    help.Set(HelpType::Y, _("NARROWER"));
-  }
+      .Set(Help::Cancel(), _("QUIT"))
+      .ForcePosition(0.05, 0.88, 0.9);
   return true;
 }
 
@@ -114,8 +104,8 @@ void CrtCalibrationView::SetResolution(CrtResolution resolution)
   WindowManager::Finalize();
   Sdl2Init::Finalize();
   Sdl2Init::Initialize();
-  int w = mOriginalWidth;
-  int h = mOriginalHeight;
+  int w = 0;
+  int h = 0;
   switch(resolution)
   {
     case CrtResolution::r224p: w = 1920; h = 224; break;
@@ -185,16 +175,6 @@ bool CrtCalibrationView::ProcessInput(const InputCompactEvent& event)
       update = true;
     }
   }
-  else if (event.XReleased() && Board::Instance().CrtBoard().GetCrtAdapter() != CrtAdapterType::RGBJamma) // Wider
-  {
-    CrtConf::Instance().SetCrtViewportWidth(reso, CrtConf::Instance().GetCrtViewportWidth(reso) + 1);
-    UpdateViewport();
-  }
-  else if (event.YReleased() && Board::Instance().CrtBoard().GetCrtAdapter() != CrtAdapterType::RGBJamma) // Narrower
-  {
-    CrtConf::Instance().SetCrtViewportWidth(reso, CrtConf::Instance().GetCrtViewportWidth(reso) - 1);
-    UpdateViewport();
-  }
   else if (event.AnyUpReleased())
   {
     if(CrtConf::Instance().GetCrtModeOffsetVerticalOffset(reso) > porch[reso][Offset::Up])
@@ -253,7 +233,6 @@ void CrtCalibrationView::UpdateViewport()
   mPattern.setSize((float) (reference + CrtConf::Instance().GetCrtViewportWidth(reso)), mPattern.getSize().y());
   mPattern.setPosition(Renderer::Instance().DisplayWidthAsFloat() / 2.f, Renderer::Instance().DisplayHeightAsFloat() / 2.f, .0f);
 
-  mViewportText->setText(_("Image width:").Append(' ').Append(CrtConf::Instance().GetCrtViewportWidth(reso)));
   String minMax = "";
   if(porch[reso][Offset::Left] >= CrtConf::Instance().GetCrtModeOffsetHorizontalOffset(reso)) minMax.Append("(MIN)");
   if(porch[reso][Offset::Right] <= CrtConf::Instance().GetCrtModeOffsetHorizontalOffset(reso)) minMax.Append("(MAX)");
@@ -274,10 +253,5 @@ void CrtCalibrationView::UpdateViewport()
     mVerticalOffsetText->setColor(0xAAAAFFFF);
   } else {
     mVerticalOffsetText->setColor(0xFFFFFFFF);
-  }
-  if (mOriginalViewportWidth != CrtConf::Instance().GetCrtViewportWidth(reso)) {
-    mViewportText->setColor(0xAAAAFFFF);
-  } else {
-    mViewportText->setColor(0xFFFFFFFF);
   }
 }
