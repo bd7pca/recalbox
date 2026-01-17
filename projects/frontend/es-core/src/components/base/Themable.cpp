@@ -44,17 +44,24 @@ void Themable::OnApplyThemeElementBase(const ThemeElement& element, ThemePropert
     if (element.HasProperty(ThemePropertyName::Pos))
     {
       Vector2f denormalized = element.AsVector(ThemePropertyName::Pos) * scale;
-      mComponent.setPosition(Vector3f(denormalized.x(), denormalized.y(), 0));
+      mComponent.setPosition(Vector3f(denormalized.x(), denormalized.y(), 0).round());
     }
     //else mComponent.setPosition(Vector3f(0, 0, 0));
   }
 
   if(hasFlag(properties, ThemePropertyCategory::Size))
-    mComponent.setSize(element.HasProperty(ThemePropertyName::Size) ? element.AsVector(ThemePropertyName::Size) * scale : mComponent.getSize() /*Vector2f(0, 0)*/);
+  {
+    Vector2f size = element.HasProperty(ThemePropertyName::Size) ? element.AsVector(ThemePropertyName::Size) * scale : mComponent.getSize();
+    size.round();
+    mComponent.setSize(size);
+  }
 
   // position + size also implies origin
   if (hasFlag(properties, ThemePropertyCategory::Origin) || hasFlags(properties, ThemePropertyCategory::Position, ThemePropertyCategory::Size))
-    mComponent.setOrigin(element.HasProperty(ThemePropertyName::Origin) ? element.AsVector(ThemePropertyName::Origin) : Vector2f(0, 0));
+  {
+    Vector2f origin = element.HasProperty(ThemePropertyName::Origin) ? element.AsVector(ThemePropertyName::Origin) : Vector2f(0, 0);
+    mComponent.setOrigin(origin);
+  }
 
   if (hasFlag(properties, ThemePropertyCategory::Rotation))
   {
