@@ -102,7 +102,7 @@ public:
   void setColorAt(unsigned int id, unsigned int color) { mColors[id] = color; }
   void setSound(AudioManager::AudioHandle sound) { mScrollSound = sound; }
   void setLineSpacing(float lineSpacing) { mLineSpacing = lineSpacing; }
-  void setHorizontalMargin(float horizontalMargin) { mHorizontalMargin = horizontalMargin; }
+  void setHorizontalMargin(float horizontalMargin) { mHorizontalMargin = Math::round(horizontalMargin); }
 
   [[nodiscard]] float EntryHeight() const
   {
@@ -249,6 +249,8 @@ void TextListComponent<T>::Render(const Transform4x4f& parentTrans)
 {
   Transform4x4f trans = parentTrans * getTransform();
   trans.round();
+  Vector2f lSize(mSize);
+  lSize.round();
 
   if(size() == 0) return;
 
@@ -257,11 +259,11 @@ void TextListComponent<T>::Render(const Transform4x4f& parentTrans)
   int startEntry = 0;
 
   //number of entries that can fit on the screen simultaniously
-  int screenCount = (int)mSize.y() / (int)entrySize; //(int)(mSize.y() / entrySize + 0.5f);
+  int screenCount = (int)lSize.y() / (int)entrySize; //(int)(lSize.y() / entrySize + 0.5f);
 
   if(size() >= screenCount)
   {
-    startEntry = mCursor - screenCount/2;
+    startEntry = mCursor - (screenCount / 2);
     if(startEntry < 0) startEntry = 0;
     if(startEntry >= size() - screenCount) startEntry = size() - screenCount;
   }
@@ -270,8 +272,8 @@ void TextListComponent<T>::Render(const Transform4x4f& parentTrans)
   if(listCutoff >= size())	listCutoff = size() - 1;
 
   // clip to inside margins
-  Vector3f dim(mSize.x(), mSize.y(), 0);
-  dim = trans * dim - trans.translation();
+  Vector3f dim(lSize.x(), lSize.y(), 0);
+  dim = trans * dim - trans.translation(); dim.round();
   Renderer::Instance().ClipAbsolute(Rectangle(trans.translation().x(), trans.translation().y() - 1, dim.x(), dim.y()));
 
   // draw selector bar & background
@@ -287,14 +289,14 @@ void TextListComponent<T>::Render(const Transform4x4f& parentTrans)
         mSelectorImage.Render(trans);
       }
       else
-        Renderer::DrawRectangle(0.f, ((float)(i - startEntry) * entrySize) + mSelectorOffsetY, mSize.x(), mSelectorHeight, mSelectorColor);
+        Renderer::DrawRectangle(0.f, ((float)(i - startEntry) * entrySize) + mSelectorOffsetY, lSize.x(), mSelectorHeight, mSelectorColor);
     }
     /// Draw light/dark alternatively
     else if (mAutoAlternate && entry.data.colorBackgroundId < 0)
-      Renderer::DrawRectangle(0.f, ((float) (i - startEntry) * entrySize) + mSelectorOffsetY, mSize.x(), mSelectorHeight, (i & 1) != 0 ? 0xFFFFFF10 : 0x00000010);
+      Renderer::DrawRectangle(0.f, ((float) (i - startEntry) * entrySize) + mSelectorOffsetY, lSize.x(), mSelectorHeight, (i & 1) != 0 ? 0xFFFFFF10 : 0x00000010);
     // Draw background
     else if ((unsigned int) entry.data.colorBackgroundId < COLOR_ID_COUNT)
-      Renderer::DrawRectangle(0.f, ((float) (i - startEntry) * entrySize) + mSelectorOffsetY, mSize.x(), mSelectorHeight, mColors[entry.data.colorBackgroundId]);
+      Renderer::DrawRectangle(0.f, ((float) (i - startEntry) * entrySize) + mSelectorOffsetY, lSize.x(), mSelectorHeight, mColors[entry.data.colorBackgroundId]);
   }
 
   // Draw text items
@@ -329,7 +331,7 @@ void TextListComponent<T>::Render(const Transform4x4f& parentTrans)
     }
 
     // Draw text
-    Rectangle textArea(leftMargin, y, mSize.x() - (leftMargin + rightMargin), entrySize);
+    Rectangle textArea(leftMargin, y, lSize.x() - (leftMargin + rightMargin), entrySize);
     float textXOffset = (mCursor == i) ? (float)-mMarqueeOffset : 0.f;
 
     ::Alignment align = AlignmentMergeVerticalAndHorizontal(VerticalAlignment::Center, entry.data.useHzAlignment ? entry.data.hzAlignement : mAlignment);
@@ -358,7 +360,7 @@ void TextListComponent<T>::Render(const Transform4x4f& parentTrans)
       typename IList<TextListData, T>::Entry& entry = mEntries[i];
 
       Vector3f position(mHorizontalMargin, y, 0);
-      Vector2f size(mSize.x() - 2 * mHorizontalMargin, entrySize);
+      Vector2f size(lSize.x() - (2 * mHorizontalMargin), entrySize);
 
       unsigned int color = (mCursor == i && (mSelectedColor != 0)) ? mSelectedColor : mColors[entry.data.colorId];
 
@@ -457,7 +459,7 @@ void TextListComponent<T>::Update(int deltaTime)
     const int textWidth = (int)(mEntries[mCursor].data.textWidth) + 1;
 
     //it's long enough to marquee
-    float fwidth = mSize.x() - 2 * mHorizontalMargin;
+    float fwidth = mSize.x() - (2 * mHorizontalMargin);
     if (mOverlay != nullptr) fwidth -= mOverlay->OverlayGetLeftOffset(mEntries[mCursor].object, textWidth) +
                                        mOverlay->OverlayGetRightOffset(mEntries[mCursor].object, textWidth);
     int width = (int)fwidth;
@@ -596,7 +598,7 @@ void TextListComponent<T>::OnApplyThemeElement(const ThemeElement& element, Them
     if(element.HasProperty(ThemePropertyName::Alignment))
       setAlignment(AlignmentExtractHorizontal(element.AsAlignment(ThemePropertyName::Alignment)));
     if(element.HasProperty(ThemePropertyName::HorizontalMargin))
-      mHorizontalMargin = element.AsFloat(ThemePropertyName::HorizontalMargin) * (this->mParent ? this->mParent->getSize().x() : Renderer::Instance().DisplayWidthAsFloat());
+      mHorizontalMargin = Math::round(element.AsFloat(ThemePropertyName::HorizontalMargin) * (this->mParent ? this->mParent->getSize().x() : Renderer::Instance().DisplayWidthAsFloat()));
 
     if (element.HasProperty(ThemePropertyName::ForceUppercase))
       setUppercase(element.AsBool(ThemePropertyName::ForceUppercase));
