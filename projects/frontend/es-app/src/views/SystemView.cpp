@@ -681,7 +681,7 @@ bool SystemView::InputExtra(const InputCompactEvent& event)
 {
   int extrasCenter = (int)mExtrasCamOffset;
   // Adding texture loading buffers depending on scrolling speed and status
-  int bufferIndex = Math::absi(getScrollingVelocity());
+  //int bufferIndex = Math::absi(getScrollingVelocity());
   for (int i = extrasCenter /*+ logoBuffersLeft[bufferIndex]*/; i <= extrasCenter /*+ logoBuffersRight[bufferIndex]*/; i++)
   {
     int index = i;

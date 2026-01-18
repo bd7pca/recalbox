@@ -20,6 +20,7 @@ MarkdownText& MarkdownText::SetText(const String& text)
     mText = text;
     RebuildRequired();
     mScrollStep = ScrollSteps::LeftPause; // Reset scroll if any
+    mScrollOffset = mScrollTime = 0;
   }
   return *this;
 }
@@ -222,7 +223,7 @@ void MarkdownText::RealignChunks()
 
     // Get offset
     int offset = 0;
-    int componentWidth =(int)(mSize.x() - 2 * mPadding);
+    int componentWidth =(int)(mSize.x() - (2 * mPadding));
     switch(AlignmentExtractHorizontal(mAlignment))
     {
       case HorizontalAlignment::Center: offset = (componentWidth - width) / 2; break;
