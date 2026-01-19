@@ -877,7 +877,7 @@ bool ThemeData::EvaluateIdentifier(const SimpleTokenizer& tokenizer) const
   else if (tokenizer.Token() == "fhd"       ) evaluated = mGlobalResolver.IsFHD();
   else if (tokenizer.Token() == "virtual"   ) evaluated = mSystem != nullptr && mSystem->IsVirtual();
   else if (tokenizer.Token() == "arcade"    ) evaluated = mSystem != nullptr && mSystem->IsArcade();
-  else if (tokenizer.Token() == "port"      ) evaluated = mSystem != nullptr && mSystem->IsPorts();
+  else if (tokenizer.Token() == "port"      ) evaluated = mSystem != nullptr && mSystem->IsMainPort();
   else if (tokenizer.Token() == "console"   ) evaluated = mSystem != nullptr && mSystem->Descriptor().Type() == SystemDescriptor::SystemType::Console;
   else if (tokenizer.Token() == "handheld"  ) evaluated = mSystem != nullptr && mSystem->Descriptor().Type() == SystemDescriptor::SystemType::Handheld;
   else if (tokenizer.Token() == "computer"  ) evaluated = mSystem != nullptr && mSystem->Descriptor().Type() == SystemDescriptor::SystemType::Computer;
