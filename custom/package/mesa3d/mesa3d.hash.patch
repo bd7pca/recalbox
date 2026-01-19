@@ -1,5 +1,5 @@
 diff --git a/package/mesa3d/mesa3d.hash b/package/mesa3d/mesa3d.hash
-index d506d398b8..241f0269cc 100644
+index d506d398b8..6efb53464b 100644
 --- a/package/mesa3d/mesa3d.hash
 +++ b/package/mesa3d/mesa3d.hash
 @@ -1,5 +1,7 @@
@@ -9,7 +9,7 @@ index d506d398b8..241f0269cc 100644
 +# From https://lists.freedesktop.org/archives/mesa-announce/2024-October/000781.html
 +sha256  2b68c4a6f204c1999815a457299f81c41ba7bf48c4674b0b2d1d8864f41f3709  mesa-24.2.6.tar.xz
 +sha512  830a40d38200ff8b2a6bd949e1ac3bf4edc887a10d9aa92285007d138079e1fafb3568f658e777e7894e95b5ce75d2bd6836b0473fa70d32270005e482b1a2da  mesa-24.2.6.tar.xz
-+sha256  b1c45888969ee5df997e2542654f735ab1b772924b442f3016d2293414c99c14  mesa-25.1.0.tar.xz
-+sha512  40298370727fa1ad6d59be8692dfef01c42e41780816e9b951a05f779c7acca127162d2d3cedfccb7bfe3834b9e917c2b9bc6cb76887488d919cb61741a1da1a  mesa-25.1.0.tar.xz
++sha256  4afd26a3cc93c3dd27183d4c4845f1ca7d683f6343900b54995809b3271ebed6  mesa-25.1.7.tar.xz
++sha512  a62fc6970efce3b4861094be2ef3139a3b18a6a51d770ead9f04d39592abc0a13a04702c552637e63bc965236f66ad545d30a9ec446b24f0bfc5bbb7cf0f0757  mesa-25.1.7.tar.xz
  # License
  sha256  a00275a53178e2645fb65be99a785c110513446a5071ff2c698ed260ad917d75  docs/license.rst
