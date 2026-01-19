@@ -413,9 +413,9 @@ class LibretroCores:
 
         import os.path
         if os.path.exists(ipl0) or os.path.exists(ipl1) or os.path.exists(ipl2):
-            coreSetting.setString("dolphin_skip_ipl", '"disabled"')
+            coreSetting.setString("dolphin_skip_gc_bios", '"disabled"')
         else:
-            coreSetting.setString("dolphin_skip_ipl", '"enabled"')
+            coreSetting.setString("dolphin_skip_gc_bios", '"enabled"')
 
     @staticmethod
     def configureMelonDS(coreSettings: keyValueSettings):

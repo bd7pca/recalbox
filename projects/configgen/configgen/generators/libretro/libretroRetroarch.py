@@ -401,6 +401,8 @@ class LibretroRetroarch:
                     settings.setString("system_directory", recalboxFiles.BIOS)
             case 'cdi2015':
                 settings.setString("system_directory", recalboxFiles.BIOS + "/cdi")
+            case 'dolphin':
+                settings.setString("system_directory", recalboxFiles.BIOS + "/gamecube")
             case 'emuscv':
                 settings.setString("system_directory", recalboxFiles.BIOS + "/scv")
             case 'fmsx':
