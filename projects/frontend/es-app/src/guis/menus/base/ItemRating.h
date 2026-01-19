@@ -94,9 +94,9 @@ class ItemRating : public ItemBase
     //! Minimum
     static constexpr float sMinimum = 0.f;
     //! Maximum
-    static constexpr float sMaximum = 0.f;
+    static constexpr float sMaximum = 1.f;
     //! Increment
-    static constexpr float sIncrement = 5.f / 100.f;
+    static constexpr float sIncrement = .05f;
     //! Time after the first sustained moves
     static constexpr int sSustainedTimeFirst = 200; // 200 ms
     //! Time betwwen 2 sustained moves
@@ -226,7 +226,7 @@ class ItemRating : public ItemBase
       Renderer::DrawTexture(*mKnob, barStart + offset, area.CenterY() - mKnobHeight / 2, mKnobWidth, mKnobHeight, true, color);
       mDataProvider.MenuTheme().Text().font->RenderDirect(String(mValue, 0).Append(mSuffix), (int)(area.Right() - (mDataProvider.Margin() + mTextSize)), area.Top(), color);
        */
-      mRating.Render(area.Right() - mDataProvider.Margin() * 2 - mRating.Width(), (int)area.YCenter() - mRating.Height() / 2, mValue, color);
+      mRating.Render(area.Right() - mDataProvider.Margin() * 2 - mRating.Width(), (int)area.YCenter() - mRating.Height() / 2, mValue / sMaximum, color);
     }
 
     /*!
