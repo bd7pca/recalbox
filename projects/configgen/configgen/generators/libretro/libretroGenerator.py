@@ -396,7 +396,7 @@ class LibretroGenerator(Generator):
     @staticmethod
     def createVideoDriverConfiguration(system: Emulator, retroarchConfig: keyValueSettings):
         glCores = []
-        vulkanCores = ["flycast-next", "ppsspp"]
+        vulkanCores = ["dolphin", "flycast-next", "ppsspp"]
         naomi2OnPi5 = system.Name == "naomi2" and Architecture().isPi5
         if system.Core in glCores or system.HasShaderFile:
             retroarchConfig.setString("video_driver", "gl")
