@@ -366,6 +366,7 @@ class RecalboxConf: public IniFile, public StaticLifeCycleControler<RecalboxConf
     DefineGetterSetter(RetroAchievementHardcore, bool, Bool, sRetroAchievementHardcore, false)
     DefineGetterSetter(RetroAchievementLogin, String, String, sRetroAchievementLogin, "")
     DefineGetterSetter(RetroAchievementPassword, String, String, sRetroAchievementPassword, "")
+    DefineGetterSetter(RetroAchievementSounds, bool, Bool, sRetroAchievementSounds, false)
 
     DefineGetterSetter(StartupGamelistOnly, bool, Bool, sStartupGamelistOnly, false)
     DefineGetterSetter(StartupSelectedSystem, String, String, sStartupSelectedSystem, "")
@@ -668,6 +669,7 @@ class RecalboxConf: public IniFile, public StaticLifeCycleControler<RecalboxConf
     static constexpr const char* sRetroAchievementHardcore   = "global.retroachievements.hardcore";
     static constexpr const char* sRetroAchievementLogin      = "global.retroachievements.username";
     static constexpr const char* sRetroAchievementPassword   = "global.retroachievements.password";
+    static constexpr const char* sRetroAchievementSounds   = "global.retroachievements.sounds";
 
     static constexpr const char* sStartupGamelistOnly        = "emulationstation.gamelistonly";
     static constexpr const char* sStartupSelectedSystem      = "emulationstation.selectedsystem";

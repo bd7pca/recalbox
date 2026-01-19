@@ -605,6 +605,7 @@ void MenuBuilder::AddItem(const InheritableContext& context, const ItemDefinitio
     case MenuItemType::RetroachievementsHardcore: { AddSwitch(context, item, mConf.GetRetroAchievementHardcore(), defaultGrayed); break; }
     case MenuItemType::RetroachievementsUsername: { AddEditor(context, item, mConf.GetRetroAchievementLogin(), false, defaultGrayed); break; }
     case MenuItemType::RetroachievementsPassword: { AddEditor(context, item, mConf.GetRetroAchievementPassword(), true, defaultGrayed); break; }
+    case MenuItemType::RetroachievementsSounds: { AddSwitch(context, item, mConf.GetRetroAchievementSounds(), defaultGrayed); break; }
     case MenuItemType::Netplay: { AddSwitch(context, item, mConf.GetNetplayEnabled(), defaultGrayed); break; }
     case MenuItemType::NetplayNickname: { AddEditor(context, item, mConf.GetNetplayLogin(), false, defaultGrayed); break; }
     case MenuItemType::NetplayPort: { AddEditor(context, item, String(mConf.GetNetplayPort()), false, defaultGrayed); break; }

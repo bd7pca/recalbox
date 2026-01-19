@@ -323,7 +323,9 @@ class LibretroRetroarch:
         if hasRetroAch and self.system.Name in self.SYSTEM_COMPATIBLE_RETROACHIEVEMENTS:
             settings.setString("cheevos_username", self.system.RetroachievementsUsername) \
                     .setString("cheevos_password", self.system.RetroachievementsPassword) \
-                    .setBool("cheevos_hardcore_mode_enable", self.system.RetroachievementsHardcore)
+                    .setBool("cheevos_hardcore_mode_enable", self.system.RetroachievementsHardcore) \
+                    .setBool("cheevos_unlock_sound_enable", self.system.RetroachievementsSounds) \
+                    .setBool("cheevos_start_active", self.system.RetroachievementsSounds)
 
         # Integer scale
         settings.setBool("video_scale_integer", self.system.IntegerScale)

@@ -117,6 +117,7 @@ enum class MenuItemType
   RetroachievementsHardcore,
   RetroachievementsUsername,
   RetroachievementsPassword,
+  RetroachievementsSounds,
   Netplay,
   NetplayNickname,
   NetplayPort,

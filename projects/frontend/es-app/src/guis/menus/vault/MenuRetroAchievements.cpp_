@@ -27,6 +27,9 @@ void MenuRetroAchievements::BuildMenuItems()
 
   // Password
   AddEditable(_("PASSWORD"), RecalboxConf::Instance().GetRetroAchievementPassword(), (int)Components::Password, this, _(MENUMESSAGE_RA_PASSWORD_MSG), true);
+  
+  // Retroachievement sounds on/off
+  AddSwitch(_("ENABLE SOUND"), RecalboxConf::Instance().GetRetroAchievementSounds(), (int)Components::Sounds, this, _(MENUMESSAGE_RA_SOUNDS_HELP_MSG));
 }
 
 void MenuRetroAchievements::MenuEditableChanged(ItemEditable& item, int id, const String& text)
@@ -41,4 +44,5 @@ void MenuRetroAchievements::MenuSwitchChanged(const ItemSwitch& item, bool& stat
   (void)item;
   if ((Components)id == Components::Enabled) RecalboxConf::Instance().SetRetroAchievementOnOff(status).Save();
   else if ((Components)id == Components::Hardcore) RecalboxConf::Instance().SetRetroAchievementHardcore(status).Save();
+  else if ((Components)id == Components::Sounds) RecalboxConf::Instance().SetRetroAchievementSounds(status).Save();
 }
