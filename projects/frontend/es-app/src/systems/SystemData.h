@@ -329,8 +329,11 @@ class SystemData : private INoCopy
     //! Is this system the "Favorite" system?
     [[nodiscard]] bool IsFavorite() const;
 
-    //! Is this system the "Ports" system?ScreenShots
+    //! Is this system is a "Port" system?
     [[nodiscard]] bool IsPorts() const;
+
+    //! Is this system the main "Ports" system?
+    [[nodiscard]] bool IsMainPort() const;
 
     //! Is this the Screenshots system
     [[nodiscard]] bool IsScreenshots() const;

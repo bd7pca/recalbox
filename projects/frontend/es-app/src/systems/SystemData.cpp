@@ -410,6 +410,11 @@ bool SystemData::IsPorts() const
   return (mProperties & Properties::Ports) != 0;
 }
 
+bool SystemData::IsMainPort() const
+{
+  return (mVirtualType == VirtualSystemType::Ports);
+}
+
 bool SystemData::IsScreenshots() const
 {
     return (mProperties & Properties::ScreenShots) != 0;
