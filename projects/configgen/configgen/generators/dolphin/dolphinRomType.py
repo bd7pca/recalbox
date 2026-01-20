@@ -164,7 +164,7 @@ class DolphinRomType:
             wad_header = f.read(64)
 
             # Verify WAD signature
-            if wad_header[:4] != b'Is\x00\x00':
+            if wad_header[:4] != b'\x00\x00\x00\x20':
                 return None
 
             # Parse WAD header

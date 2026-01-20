@@ -108,27 +108,46 @@ def generateControllerConfig(system: Emulator, playersControllers: ControllerPer
 
 def generateControllerConfigEmulatedWiimotes(playersControllers: ControllerPerPlayer, system: Emulator, gameid: str | None):
     if gameid and (gameid in sidewaysWiiGames or gameid[0].upper() in wiiVirtualConsoles):
-        wiiMapping: Dict[int, str] = \
-        {
-            InputItem.ItemA: 'Buttons/2',
-            InputItem.ItemB: 'Buttons/1',
-            InputItem.ItemX: 'Buttons/A',
-            InputItem.ItemY: 'Buttons/B',
-            InputItem.ItemL1: 'Tilt/Left',
-            InputItem.ItemR1: 'Tilt/Right',
-            InputItem.ItemSelect: 'Buttons/-',
-            InputItem.ItemStart: 'Buttons/+',
-            InputItem.ItemHotkey: 'Buttons/Home',
-            InputItem.ItemR2: 'Shake/Z',
-            InputItem.ItemJoy2Up: 'IR/Up',
-            InputItem.ItemJoy2Left: 'IR/Left',
-            InputItem.ItemJoy2Down: 'IR/Down',
-            InputItem.ItemJoy2Right: 'IR/Right',
-            InputItem.ItemUp: 'D-Pad/Up',
-            InputItem.ItemDown: 'D-Pad/Down',
-            InputItem.ItemLeft: 'D-Pad/Left',
-            InputItem.ItemRight: 'D-Pad/Right'
-        }
+        if gameid[0].upper() == "J":
+            # SNES virtual console games requires an classic controller as an extension
+            wiiMapping: Dict[int, str] = \
+            {
+                InputItem.ItemA: 'Classic/Buttons/A',
+                InputItem.ItemB: 'Classic/Buttons/B',
+                InputItem.ItemX: 'Classic/Buttons/X',
+                InputItem.ItemY: 'Classic/Buttons/Y',
+                InputItem.ItemL1: 'Classic/Buttons/ZL',
+                InputItem.ItemR1: 'Classic/Buttons/ZR',
+                InputItem.ItemSelect: 'Classic/Buttons/-',
+                InputItem.ItemStart: 'Classic/Buttons/+',
+                InputItem.ItemHotkey: 'Classic/Buttons/Home',
+                InputItem.ItemUp: 'Classic/D-Pad/Up',
+                InputItem.ItemDown: 'Classic/D-Pad/Down',
+                InputItem.ItemLeft: 'Classic/D-Pad/Left',
+                InputItem.ItemRight: 'Classic/D-Pad/Right'
+            }
+        else:
+            wiiMapping: Dict[int, str] = \
+            {
+                InputItem.ItemA: 'Buttons/2',
+                InputItem.ItemB: 'Buttons/1',
+                InputItem.ItemX: 'Buttons/A',
+                InputItem.ItemY: 'Buttons/B',
+                InputItem.ItemL1: 'Tilt/Left',
+                InputItem.ItemR1: 'Tilt/Right',
+                InputItem.ItemSelect: 'Buttons/-',
+                InputItem.ItemStart: 'Buttons/+',
+                InputItem.ItemHotkey: 'Buttons/Home',
+                InputItem.ItemR2: 'Shake/Z',
+                InputItem.ItemJoy2Up: 'IR/Up',
+                InputItem.ItemJoy2Left: 'IR/Left',
+                InputItem.ItemJoy2Down: 'IR/Down',
+                InputItem.ItemJoy2Right: 'IR/Right',
+                InputItem.ItemUp: 'D-Pad/Up',
+                InputItem.ItemDown: 'D-Pad/Down',
+                InputItem.ItemLeft: 'D-Pad/Left',
+                InputItem.ItemRight: 'D-Pad/Right'
+            }
     else:
         wiiMapping: Dict[int, str] = \
         {
@@ -262,6 +281,9 @@ def generateControllerConfigAny(playersControllers: ControllerPerPlayer, filenam
                 # We need to disconnect the nunchuk, requires only horizontal Wiimote
                 # Required by a few games and all Virtual Console games
                 f.write("Options/Sideways Wiimote = True" + "\n")
+                if gameid[0].upper() == 'J':
+                    # Attach classic controller to Wiimote for SNES Virtual Console
+                    f.write("Extension = Classic" + "\n")
             else:
                 f.write("Extension = Nunchuk" + "\n")
             f.write("IR/Center = 15.000000000000000" + "\n")
