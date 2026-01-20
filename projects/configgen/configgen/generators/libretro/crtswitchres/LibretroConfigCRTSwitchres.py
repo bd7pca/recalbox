@@ -10,6 +10,7 @@ from configgen.crtswitchres.CRTTypes import CRTResolutionType, CRTScreenType, CR
 from configgen.generators.libretro.crtswitchres.LibretroCoreConfigCRTSwitchres import LibretroCoreConfigCRTSwitchres
 from configgen.utils.architecture import Architecture
 import configgen.recalboxFiles as recalboxFiles
+from configgen.utils.videoMode import deleteCrtDesktopRes
 
 
 class LibretroConfigCRTSwitchres:
@@ -268,6 +269,10 @@ class LibretroConfigCRTSwitchres:
             if ( CRTScreenType.kHz15 and system.CRTResolutionType == CRTResolutionType.Force240):
                 switchres_config = {"monitor": "generic_15", "user_mode": "0x200", "interlace": "0"}
                 self.create_switchres_ini(system, config, switchres_config)
+
+        if system.Name == "dolphin":
+            config["crt_switch_resolution"] = RetroarchScreenTypeIndex.disabled.value
+            post.append(deleteCrtDesktopRes)
 
         if system.Rotation.isTate():
             config["video_rotation"] = system.Rotation
