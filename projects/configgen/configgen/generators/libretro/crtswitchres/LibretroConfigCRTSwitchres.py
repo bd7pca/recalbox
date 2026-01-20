@@ -10,6 +10,7 @@ from configgen.crtswitchres.CRTTypes import CRTResolutionType, CRTScreenType, CR
 from configgen.generators.libretro.crtswitchres.LibretroCoreConfigCRTSwitchres import LibretroCoreConfigCRTSwitchres
 from configgen.utils.architecture import Architecture
 import configgen.recalboxFiles as recalboxFiles
+from configgen.utils.videoMode import deleteCrtDesktopRes
 
 
 class LibretroConfigCRTSwitchres:
@@ -259,9 +260,13 @@ class LibretroConfigCRTSwitchres:
                 system.CRTVideoStandard = CRTVideoStandard.NTSC
 
         if system.Name == "scummvm":
-            if ( CRTScreenType.kHz15 and system.CRTResolutionType == CRTResolutionType.Force480) or system.CRTResolutionType == CRTResolutionType.Force480i:
+            if (CRTScreenType.kHz15 and system.CRTResolutionType == CRTResolutionType.Force480) or system.CRTResolutionType == CRTResolutionType.Force480i:
                 switchres_config = {"monitor": "generic_15", "user_mode": "0x480", "interlace": "1"}
                 self.create_switchres_ini(system, config, switchres_config)
+
+        if system.Name == "dolphin":
+            config["crt_switch_resolution"] = RetroarchScreenTypeIndex.disabled.value
+            post.append(deleteCrtDesktopRes)
 
         if system.Rotation.isTate():
             config["video_rotation"] = system.Rotation
