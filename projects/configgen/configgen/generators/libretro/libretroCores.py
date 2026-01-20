@@ -1,3 +1,4 @@
+from typing import Dict
 from configgen.Emulator import Emulator
 from configgen.crt.CRTTypes import CRTAdapter
 from configgen.settings.keyValueSettings import keyValueSettings
@@ -435,10 +436,9 @@ class LibretroCores:
         if len(self.controllers) > 7:
             coreSettings.setString("{}_multitap_port2".format(core), '"1"')
 
-    @staticmethod
-    def configureDolphin(coreSetting: keyValueSettings) -> None:
-        coreSetting.setString("dolphin_emulator_speed", '"1.0"')
-        coreSetting.setString("dolphin_cpu_clock_rate", '"1.0"')
+    def configureDolphin(self, coreSettings: keyValueSettings) -> None:
+        coreSettings.setString("dolphin_emulator_speed", '"1.0"')
+        coreSettings.setString("dolphin_cpu_clock_rate", '"1.0"')
 
         ipl0 = "/recalbox/share/bios/gamecube/EUR/IPL.bin"
         ipl1 = "/recalbox/share/bios/gamecube/JP/IPL.bin"
@@ -446,9 +446,43 @@ class LibretroCores:
 
         import os.path
         if os.path.exists(ipl0) or os.path.exists(ipl1) or os.path.exists(ipl2):
-            coreSetting.setString("dolphin_skip_gc_bios", '"disabled"')
+            coreSettings.setString("dolphin_skip_gc_bios", '"disabled"')
         else:
-            coreSetting.setString("dolphin_skip_gc_bios", '"enabled"')
+            coreSettings.setString("dolphin_skip_gc_bios", '"enabled"')
+
+        if Architecture().isX64:
+            coreSettings.setString("dolphin_shader_compilation_mode", '"1"')
+        else:
+            coreSettings.setString("dolphin_shader_compilation_mode", '"0"')
+
+        # Define auto options
+        import configgen.recalboxFiles as recalboxFiles
+        conf = keyValueSettings(recalboxFiles.recalboxConf)
+        conf.loadFile(True)
+
+        # Define language
+        languages: Dict[str, int] = {"jp": 0, "en": 1, "de": 2, "fr": 3, "es": 4, "it": 5, "du": 6}
+
+        kl = conf.getString("system.kblayout", conf.getString("system.language", "en")[0:2]).lower()
+        language = languages[kl] if kl in languages else 1  # English as default
+        coreSettings.setInt("dolphin_language", language)
+
+        # Define sensor bar position
+        sensorBar: Dict[str, int] = {"top": 1, "bottom": 2}
+        sb = conf.getString("wii.sensorbar.position", "$")
+        sensorBarPosition = sensorBar[sb] if sb in sensorBar else 1  # Top as default
+        coreSettings.setInt("dolphin_sensor_bar_position", sensorBarPosition)
+
+        # Define aspect ratio for Wii only
+        wiiGameRatio: Dict[str, str] = {"16/9": "enabled", "4/3": "disabled"}
+        chosenRatio: str = self.system.Ratio
+        if chosenRatio not in wiiGameRatio:
+            from configgen.utils.resolutions import ResolutionParser
+            resolution = ResolutionParser(self.system.VideoMode)
+            if resolution.ratio() > 1.51:
+                coreSettings.setString("dolphin_widescreen", '"enabled"')
+            else:
+                coreSettings.setString("dolphin_widescreen", '"disabled"')
 
     @staticmethod
     def configureMelonDS(coreSettings: keyValueSettings):
@@ -497,7 +531,7 @@ class LibretroCores:
         specificCoreHandlers =\
         {
             "bluemsx" : LibretroCores.configureBlueMSX,
-            "dolphin": LibretroCores.configureDolphin,
+            "dolphin": self.configureDolphin,
             "mame2003_plus": LibretroCores.configureMAME2003plus,
             "mame": self.configureMAME,
             "mame0258": self.configureMAME,
