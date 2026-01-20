@@ -6,7 +6,7 @@
 
 # When updating the version, please also update mesa3d-headers
 ifeq ($(BR2_PACKAGE_RECALBOX_TARGET_RPI4_64)$(BR2_PACKAGE_RECALBOX_TARGET_RPI5_64),y)
-MESA3D_VERSION = 25.1.7
+MESA3D_VERSION = 25.3.3
 else
 MESA3D_VERSION = 24.2.6
 endif
