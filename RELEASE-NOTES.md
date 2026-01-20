@@ -4,6 +4,35 @@ This file will be processed and will be distributed with Recalbox Releases.
 The text, located between the first `## Version XXX` and the second one, will appear
 as release notes for end user on a Recalbox upgrade.
 
+## Version 10.0-patron-6-alpha-1
+
+__Français__
+- Reset correctement la position du scrolling des Markdown quand le texte change
+- Corrige le "rating" quand on edite un jeu. Droite/gauche modifie la note, X la positionne a 50%
+- Corrige la variable "port" dans l'évaluateur des thèmes (if="...")
+- Correction de libretro-dolphin (Gamecube)
+- Ajout du calibrage pour le frontend sur CRT
+- Correction de la position de la Helpbar sur console potable
+- Changement des quelques couleurs Flashy sur CRT
+- Ajout du logo system du jeu sélectionné sur les systemes virtuel
+- Ajout de descriptions de systemes 
+- Fix du son sur PPSSPP
+- Fix des couleurs auto pour la gameboy
+
+__English__
+- Property reset scrolling positition in Markdown components when text changes
+- Fix "rating" in game edition menu. Left/right change the rating, X set it to 50%
+- Fix "port" variable in theme evluator (if="...")
+- Fix libretro-dolphin (Gamecube)
+- Add frontend calibration for CRT
+- Fix: Helpbar position for Hanlheld
+- Fix:  Flashy systems colors for CRT
+- Feat : Added the system logo of the selected game to the virtual system 
+- Feat : add some systems informations
+- Fix cracking sound on PPSSPP
+- Fix force auto colorization for GB
+
+
 ## Version 10
 
 ### Hardware
