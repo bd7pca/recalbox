@@ -51,48 +51,77 @@ void CardReader::Run()
 
   while (IsRunning())
   {
-    if (mLastAvailable && !IsAvailable())
-    {
-      mLastAvailable = false;
-      mLastCardPlugged = false;
-      if (GameRunner::IsGameRunning())
-        mListener->CardUnplugged();
-      else
-        mSender.Send();
-      continue;
-    }
-
-    bool cardPlugged = IsCardPlugged();
-    if (mLastCardPlugged && !cardPlugged)
-    {
-      mLastCardPlugged = false;
-      if (GameRunner::IsGameRunning())
-        mListener->CardUnplugged();
-      else
-        mSender.Send();
-      continue;
-    }
-
-    if (!mLastCardPlugged && cardPlugged)
-    {
-      systemUUID = CurrentCardSystemUUID();
-      romPath = CurrentCardRomPath();
-      mLastCardPlugged = true;
-      if (GameRunner::IsGameRunning())
-        mListener->CardPlugged(romPath, systemUUID);
-      else
-        mSender.Send();
-    }
     Sleep(1000);
+    if (!IsAvailable())
+    {
+      if (mLastAvailable)
+      {
+        { LOG(LogInfo) << "[CardReader] CardReader available no more"; }
+        mLastAvailable = false;
+        mLastCardPlugged = false;
+        if (GameRunner::IsGameRunning())
+        {
+          { LOG(LogDebug) << "[CardReader] Game is running, calling CardUnplugged"; }
+          mListener->CardUnplugged();
+        }
+        else
+        {
+          { LOG(LogDebug) << "[CardReader] Game is not running, calling async"; }
+          mSender.Send();
+        }
+      }
+    }
+    else
+    {
+      if (!mLastAvailable)
+      {
+        { LOG(LogInfo) << "[CardReader] CardReader available again"; }
+        mLastAvailable = true;
+      }
+      bool cardPlugged = IsCardPlugged();
+      if (mLastCardPlugged && !cardPlugged)
+      {
+        { LOG(LogInfo) << "[CardReader] A card was unplugged"; }
+        mLastCardPlugged = false;
+        if (GameRunner::IsGameRunning())
+        {
+          { LOG(LogDebug) << "[CardReader] Game is running, calling CardUnplugged"; }
+          mListener->CardUnplugged();
+        }
+        else
+        {
+          { LOG(LogDebug) << "[CardReader] Game is not running, calling async"; }
+          mSender.Send();
+        }
+      }
+      else if (!mLastCardPlugged && cardPlugged)
+      {
+        systemUUID = CurrentCardSystemUUID();
+        romPath = CurrentCardRomPath();
+        mLastCardPlugged = true;
+        { LOG(LogInfo) << "[CardReader] A card was plugged : system(" << systemUUID << "), game(" << romPath << ")" ; }
+        if (GameRunner::IsGameRunning())
+        {
+          { LOG(LogDebug) << "[CardReader] Game is running, calling CardPlugged"; }
+          mListener->CardPlugged(romPath, systemUUID);
+        }
+        else
+        {
+          { LOG(LogDebug) << "[CardReader] Game is not running, calling async"; }
+          mSender.Send();
+        }
+      }
+    }
   }
 }
 
 void CardReader::ReceiveSyncMessage()
 {
-  if (!mLastAvailable || !mLastCardPlugged)
-    mListener->CardUnplugged();
-  else if (mLastCardPlugged)
+  { LOG(LogInfo) << "[CardReader] Async here, I got : available(" << mLastAvailable << "), plugged(" << mLastCardPlugged << "), romPath(" << romPath << "), system(" << systemUUID << ")" ; }
+  if (mLastAvailable && mLastCardPlugged)
     mListener->CardPlugged(romPath, systemUUID);
+  else
+    mListener->CardUnplugged();
 }
 
 bool CardReader::IsAvailable()
