@@ -241,7 +241,7 @@ class ThemeData
 
     static constexpr const char* sRandomMethod = "$random(";
 
-    unsigned int getHexColor(const char* str);
+    unsigned int getHexColor(const char* str, const pugi::xml_node& node);
 
     void parseFeatures(const pugi::xml_node& themeRoot);
 
@@ -257,13 +257,13 @@ class ThemeData
 
     /*!
      * @brief Parse an element's property
+     * @param node source node
      * @param elementName Element name (parent node)
      * @param propertyName Property name (curren tnode)
      * @param value Property value
-     * @param propertyType Expected property type
      * @param element Element in which to store property
      */
-    void parseProperty(const String& elementName, ThemePropertyName propertyName, String& value, ThemeElement& element);
+    void parseProperty(const pugi::xml_node& node, const String& elementName, ThemePropertyName propertyName, String& value, ThemeElement& element);
 
     [[nodiscard]] bool IsMatchingRegionOldTag(const pugi::xml_node& node) const;
 
@@ -296,6 +296,13 @@ class ThemeData
      * @return Evaluated identifier or false of th identifier is unknown
      */
     [[nodiscard]] bool EvaluateIdentifier(const SimpleTokenizer& tokenizer) const;
+
+    /*!
+     * @brief Build a file list from the current include stack for logging only
+     * @param node source node
+     * @return Log string
+     */
+    String FileList(const pugi::xml_node& node);
 
     /*!
      * @brief Build a file list from the current include stack for logging only
@@ -341,7 +348,7 @@ class ThemeData
      * @param name Original name - May be trimmed from localized info when returning
      * @return Language code, language + region code, or 0 if no information is available
      */
-    int ExtractLocalizedCode(String& name) const;
+    static int ExtractLocalizedCode(String& name) ;
 
     /*!
      * @brief Extract item type from the given c string
