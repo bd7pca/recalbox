@@ -444,6 +444,14 @@ class LibretroCores:
         if len(self.controllers) > 5:
             coreSettings.setString("beetle_psx_enable_multitap_port2", '"enabled"')
 
+    def configureTGBDual(self, coreSettings: keyValueSettings):
+        if self.system.Netplay and self.system.NetplayHostMode:
+            coreSettings.setString("tgbdual_single_screen_mp", '"player 1 only"')
+        elif self.system.Netplay and not self.system.NetplayHostMode and not self.system.NetplayViewerOnly:
+            coreSettings.setString("tgbdual_single_screen_mp", '"player 2 only"')
+        else:
+            coreSettings.setString("tgbdual_single_screen_mp", '"both players"')
+
     @staticmethod
     def touchscreen() -> bool:
         import pyudev
@@ -484,6 +492,7 @@ class LibretroCores:
             "pcsx_rearmed": self.configurePCSXRearmed,
             "mednafen_psx_hw": self.configureBeetlePSX,
             "mednafen_psx": self.configureBeetlePSX,
+            "tgbdual": self.configureTGBDual,
         }
 
         # Get handler and execute
