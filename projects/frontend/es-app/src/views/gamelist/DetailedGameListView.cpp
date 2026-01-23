@@ -1249,7 +1249,7 @@ String DetailedGameListView::GetSimplifiedElapsedTime(const TimeSpan& span)
 {
   if (span.TotalDays() > (365 * 20)) return _("Never played");
   if (span.TotalDays() > 365) return (_F(_("{0} Years ago...")) / (span.TotalDays() / 365))();
-  if (span.TotalDays() >= 30) return (_F(_("{0} Month ago...")) / (span.TotalDays() / 30))();
+  if (span.TotalDays() >= 31) return (_F(_("{0} Month ago...")) / (int)((float)span.TotalDays() / 30.5f))();
   if (span.TotalDays() > 0) return (_F(_("{0} Days ago...")) / span.TotalDays())();
   if (span.TotalHours() > 0) return (_F(_("{0} Hours ago...")) / span.TotalHours())();
   return _("A short while ago");
