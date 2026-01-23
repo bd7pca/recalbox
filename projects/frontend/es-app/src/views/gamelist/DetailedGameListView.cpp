@@ -796,7 +796,7 @@ void DetailedGameListView::BuildList(FileData* target)
 {
   // Reorder favorites
   bool hasTopFavorites = false;
-  if (!IsFavoriteSystem() && RecalboxConf::Instance().GetFavoritesFirst())
+  if (!mSystem.IsFavorite() && !mSystem.IsLastPlayed() && RecalboxConf::Instance().GetFavoritesFirst())
   {
     // Has any favorite?
     for(int t = mGamelist.Count() - 1, i = (mGamelist.Count() + 1) / 2; --i >= 0; )
