@@ -5,7 +5,7 @@ The text, located between the first `## Version XXX` and the second one, will ap
 as release notes for end user on a Recalbox upgrade.
 
 
-## Version 10.0-patron-6-alpha-2
+## Version 10.0-special-rrgbd2-jamma2-cardreader-7
 
 __Français__ :
 - Correction d'émulateurs sur Pi3
@@ -18,6 +18,17 @@ __Français__ :
 - Ajouts de nouvelles infos de débug dans les logs thème (XPATH du noeud XML)
 - Désactive les favoris en haut dans le système "Last played"
 - Corrige un souci d'affichage des mois dans le tri par date de dernière partie
+- Reset correctement la position du scrolling des Markdown quand le texte change
+- Corrige le "rating" quand on edite un jeu. Droite/gauche modifie la note, X la positionne a 50%
+- Corrige la variable "port" dans l'évaluateur des thèmes (if="...")
+- Correction de libretro-dolphin (Gamecube)
+- Ajout du calibrage pour le frontend sur CRT
+- Correction de la position de la Helpbar sur console potable
+- Changement des quelques couleurs Flashy sur CRT
+- Ajout du logo system du jeu sélectionné sur les systemes virtuel
+- Ajout de descriptions de systemes 
+- Fix du son sur PPSSPP
+- Fix des couleurs auto pour la gameboy
 
 
 __English__:
@@ -31,23 +42,6 @@ __English__:
 - Add new debug information to theme logs (XPATH of the XML node)
 - Disable favorites on top in "Last played" system
 - Fix issue in displaying month in sort by "last played" date
-
-**Version 10.0-patron-6-alpha-1**
-
-__Français__ :
-- Reset correctement la position du scrolling des Markdown quand le texte change
-- Corrige le "rating" quand on edite un jeu. Droite/gauche modifie la note, X la positionne a 50%
-- Corrige la variable "port" dans l'évaluateur des thèmes (if="...")
-- Correction de libretro-dolphin (Gamecube)
-- Ajout du calibrage pour le frontend sur CRT
-- Correction de la position de la Helpbar sur console potable
-- Changement des quelques couleurs Flashy sur CRT
-- Ajout du logo system du jeu sélectionné sur les systemes virtuel
-- Ajout de descriptions de systemes 
-- Fix du son sur PPSSPP
-- Fix des couleurs auto pour la gameboy
-
-__English__:
 - Property reset scrolling positition in Markdown components when text changes
 - Fix "rating" in game edition menu. Left/right change the rating, X set it to 50%
 - Fix "port" variable in theme evluator (if="...")
