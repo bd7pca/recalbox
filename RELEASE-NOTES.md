@@ -64,6 +64,7 @@ as release notes for end user on a Recalbox upgrade.
 - Remove Linapple
 - Add Holani core (Atari Lynx)
 - Add libretro-ps2
+- Add Mohkey in GBC pre-installed games
 
 ### Improvements
 - New original system logos in the Frontend !
