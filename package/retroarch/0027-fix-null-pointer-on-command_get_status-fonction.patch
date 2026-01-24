@@ -1,7 +1,7 @@
 From 20bb56c0d040c8f69d06f47fea9d106729c2a97e Mon Sep 17 00:00:00 2001
 From: Adrien Beudin <beudbeud@gmail.com>
 Date: Tue, 6 Jan 2026 18:17:04 +0100
-Subject: [PATCH 2/2] fix: null pointer on command_get_status fonction
+Subject: [PATCH 27/28] fix: null pointer on command_get_status fonction
 
 ---
  command.c | 54 +++++++++++++++++++++++++++++++++++++++++++-----------

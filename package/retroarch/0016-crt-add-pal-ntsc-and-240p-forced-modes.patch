@@ -1,7 +1,7 @@
 From bd6cff7c2f1fedd543d558c691240ce9e65fb4cf Mon Sep 17 00:00:00 2001
 From: digitalLumberjack <digitallumberjack@gmail.com>
 Date: Thu, 5 Dec 2024 19:31:20 +0100
-Subject: [PATCH 16/24] crt: add pal, ntsc, and 240p forced modes
+Subject: [PATCH 16/28] crt: add pal, ntsc, and 240p forced modes
 
 ---
  deps/switchres/monitor.cpp | 10 +++++++---
@@ -62,5 +62,5 @@ index 5ed19df00d..f64add94fc 100644
              break;
           default:
 -- 
-2.48.1
+2.51.0
 

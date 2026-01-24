@@ -1,7 +1,7 @@
 From 783c879a51f08e242b8ef43102fe351d2c58d1a4 Mon Sep 17 00:00:00 2001
 From: Adrien Beudin <beudbeud@gmail.com>
 Date: Mon, 5 Jan 2026 17:06:17 +0100
-Subject: [PATCH 1/2] crt: load switchres.ini from retroarch configuration
+Subject: [PATCH 26/28] crt: load switchres.ini from retroarch configuration
  directory
 
 ---

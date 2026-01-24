@@ -1,7 +1,7 @@
 From 4563c1d21ce6b9f33d0dfa7c5e1fadd1f540b002 Mon Sep 17 00:00:00 2001
 From: digitalLumberjack <digitallumberjack@gmail.com>
 Date: Mon, 5 Jan 2026 15:08:06 +0100
-Subject: [PATCH] crt: add 57Hz plus mode
+Subject: [PATCH 25/28] crt: add 57Hz plus mode
 
 ---
  deps/switchres/monitor.cpp | 6 ++++++
