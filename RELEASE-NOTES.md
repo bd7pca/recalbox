@@ -5,7 +5,7 @@ The text, located between the first `## Version XXX` and the second one, will ap
 as release notes for end user on a Recalbox upgrade.
 
 
-## Version 10.0-special-rrgbd2-jamma2-cardreader-7
+## Version 10.0-special-rrgbd2-jamma2-cardreader-8
 
 __Français__ :
 - Correction d'émulateurs sur Pi3
