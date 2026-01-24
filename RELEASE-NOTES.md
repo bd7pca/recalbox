@@ -4,6 +4,63 @@ This file will be processed and will be distributed with Recalbox Releases.
 The text, located between the first `## Version XXX` and the second one, will appear
 as release notes for end user on a Recalbox upgrade.
 
+
+## Version 10.0-patron-6-alpha-2
+
+__Français__ :
+- Correction d'émulateurs sur Pi3
+  - libretro-flycast (Dreamcast / Naomi / Naomi GD)
+  - libretro-flycast-next (Dreamcast / Naomi / Naomi GD)
+- Retour du mode HD sur N64
+- Corrections CardReader
+- Correction du message de fin de détection des rom quand on est pas patron (Scraping ciblé réservé aux patrons)
+- Fix d'un crash potentiel dans les textures
+- Ajouts de nouvelles infos de débug dans les logs thème (XPATH du noeud XML)
+- Désactive les favoris en haut dans le système "Last played"
+- Corrige un souci d'affichage des mois dans le tri par date de dernière partie
+
+
+__English__:
+- Emulators fixed on Pi3
+  - libretro-flycast (Dreamcast / Naomi / Naomi GD)
+  - libretro-flycast-next (Dreamcast / Naomi / Naomi GD)
+- HD mode is back on N64
+- CardReader fixes
+- Fix message shown at the end of ROM detection when you are not Patron (targeted scraping reserved for Patrons)
+- Fix potential crash in textures
+- Add new debug information to theme logs (XPATH of the XML node)
+- Disable favorites on top in "Last played" system
+- Fix issue in displaying month in sort by "last played" date
+
+**Version 10.0-patron-6-alpha-1**
+
+__Français__ :
+- Reset correctement la position du scrolling des Markdown quand le texte change
+- Corrige le "rating" quand on edite un jeu. Droite/gauche modifie la note, X la positionne a 50%
+- Corrige la variable "port" dans l'évaluateur des thèmes (if="...")
+- Correction de libretro-dolphin (Gamecube)
+- Ajout du calibrage pour le frontend sur CRT
+- Correction de la position de la Helpbar sur console potable
+- Changement des quelques couleurs Flashy sur CRT
+- Ajout du logo system du jeu sélectionné sur les systemes virtuel
+- Ajout de descriptions de systemes 
+- Fix du son sur PPSSPP
+- Fix des couleurs auto pour la gameboy
+
+__English__:
+- Property reset scrolling positition in Markdown components when text changes
+- Fix "rating" in game edition menu. Left/right change the rating, X set it to 50%
+- Fix "port" variable in theme evluator (if="...")
+- Fix libretro-dolphin (Gamecube)
+- Add frontend calibration for CRT
+- Fix: Helpbar position for Hanlheld
+- Fix:  Flashy systems colors for CRT
+- Feat : Added the system logo of the selected game to the virtual system 
+- Feat : add some systems informations
+- Fix cracking sound on PPSSPP
+- Fix force auto colorization for GB
+
+
 ## Version 10
 
 ### Hardware
