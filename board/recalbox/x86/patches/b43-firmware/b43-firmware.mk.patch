@@ -26,8 +26,8 @@ Signed-off-by: Peter Korsgaard <peter@korsgaard.com>
 
 diff --git a/package/b43-firmware/b43-firmware.mk b/package/b43-firmware/b43-firmware.mk
 index 8e9e877692..d4ab8c9b24 100644
---- a/package/b43-firmware/b43-firmware.mk
-+++ b/package/b43-firmware/b43-firmware.mk
+--- a/b43-firmware.mk
++++ b/b43-firmware.mk
 @@ -4,14 +4,14 @@
  #
  ################################################################################
