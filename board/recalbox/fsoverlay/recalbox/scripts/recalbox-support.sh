@@ -116,6 +116,7 @@ find "${DSYSTEM}/upgrade" -type f ! -name "*upgrade*" | xargs rm
 
 # Emulators configs
 test -d "/recalbox/share/system/configs" && rsync -a "/recalbox/share/system/configs" "${TMPDIR}" --exclude "ppsspp/PSP/SAVEDATA" --exclude "ppsspp/PSP/PPSSPP_STATE" --exclude "retroarch/overlays"
+test -d "/recalbox/share/system/.config" && rsync -a "/recalbox/share/system/.config" "${TMPDIR}"
 
 # joysticks
 DJOYS="${TMPDIR}/joysticks"
