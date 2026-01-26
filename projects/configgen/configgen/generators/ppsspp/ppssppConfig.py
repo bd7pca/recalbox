@@ -2,6 +2,7 @@
 import configgen.recalboxFiles as recalboxFiles
 from configgen.Emulator import Emulator
 from configgen.settings.keyValueSettings import keyValueSettings
+from configgen.utils.architecture import Architecture
 
 # Languages
 GAME_LANGUAGES = {
@@ -62,4 +63,9 @@ def writePPSSPPConfig(system: Emulator):
     settings.setInt("CPU", 'ShowFPSCounter', 3 if system.ShowFPS else 0)  # 1 for Speed%, 2 for FPS, 3 for both
     settings.setInt("SystemParam", 'GameLanguage', GAME_LANGUAGES[gameLanguage] if gameLanguage in GAME_LANGUAGES else 1)
     settings.setString("General", 'Language', SYSTEM_LANGUAGES[systemLanguage] if systemLanguage in SYSTEM_LANGUAGES else "en_US")
+    # Fix cracking sound
+    if Architecture().isX64: 
+        settings.setString("Sound", 'GameVolume', "99")
+        settings.setString("Sound", 'AudioBufferSize', "512")
+        settings.setString("Sound", 'ExtraAudioBuffering', "True")
     settings.saveFile()
