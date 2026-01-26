@@ -867,7 +867,8 @@ void ViewController::LaunchActually(const EmulatorData& emulator)
   mFlagCaches.Clear();
 
   DateTime start;
-  GameRunner::Instance().RunGame(*mGameToLaunch, emulator, mGameLinkedData);
+  ResolutionAdapter adapter;
+  GameRunner::Instance().RunGame(adapter, *mGameToLaunch, emulator, mGameLinkedData);
   TimeSpan elapsed = DateTime() - start;
 
   if (elapsed.TotalMilliseconds() <= 3000) // 3s

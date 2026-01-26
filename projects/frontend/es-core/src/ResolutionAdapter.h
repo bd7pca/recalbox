@@ -71,6 +71,9 @@ class ResolutionAdapter
     };
     typedef std::vector<Resolution> ResolutionList;
 
+    //! Initialize
+    void Initialize(bool filterHighResolutions) { GetResolutionDetailedList(filterHighResolutions); }
+
     //! Adjust the given resolution to the best matching available resolution
     bool AdjustResolution(int display, const String& value, Resolutions::SimpleResolution& output, bool filtered = true);
 

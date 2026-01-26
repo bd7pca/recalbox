@@ -147,7 +147,8 @@ MainRunner::ExitState MainRunner::Run()
               && CrtConf::Instance().GetSystemCRTRunDemoAndAutoIn240pOn31kHz())
               data.ConfigurableCrt().ConfigureForceResolution(CrtData::CrtMode::DoubleFreq);
             { LOG(LogInfo) << "[MainRunner] Booting on game "<< game; }
-            gameRunner.RunGame(*game, EmulatorManager::GetGameEmulator(*game), data);
+            ResolutionAdapter adapter;
+            gameRunner.RunGame(adapter, *game, EmulatorManager::GetGameEmulator(*game), data);
           }
           else
           {
@@ -444,7 +445,8 @@ MainRunner::ExitState MainRunner::MainLoop(ApplicationWindow& window, SystemMana
           && Board::Instance().CrtBoard().GetHorizontalFrequency() >= ICrtInterface::HorizontalFrequency::KHz31
           && CrtConf::Instance().GetSystemCRTRunDemoAndAutoIn240pOn31kHz())
           data.ConfigurableCrt().ConfigureForceResolution(CrtData::CrtMode::DoubleFreq);
-        gameRunner.RunGame(*game, EmulatorManager::GetGameEmulator(*game), data);
+        ResolutionAdapter adapter;
+        gameRunner.RunGame(adapter, *game, EmulatorManager::GetGameEmulator(*game), data);
         ViewController::Instance().GameExited();
       }
       else
