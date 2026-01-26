@@ -92,7 +92,7 @@ int GameRunner::Run(const String& cmd_utf8, bool debug)
   return exitcode;
 }
 
-String GameRunner::CreateCommandLine(const FileData& game, const EmulatorData& emulator, const String& core, const GameLinkedData& data, const InputMapper& mapper, bool debug, bool demo)
+String GameRunner::CreateCommandLine(ResolutionAdapter& resolutionAdapter, const FileData& game, const EmulatorData& emulator, const String& core, const GameLinkedData& data, const InputMapper& mapper, bool debug, bool demo)
 {
   String command = game.System().Descriptor().Command();
   String video_backend = "default";
@@ -132,7 +132,7 @@ String GameRunner::CreateCommandLine(const FileData& game, const EmulatorData& e
   if(RotationManager::IsVerticalGame(game)) command.Append(" -verticalgame ");
 
   // Forced resolution
-  Resolutions::SimpleResolution targetResolution { 0, 0 };
+  Resolutions::SimpleResolution targetResolution { .Width=0, .Height=0 };
   String userVideoMode = RecalboxConf::Instance().GetSystemVideoMode(game.System());
   // Force default 640x480 on Supermodel Raspberry Pi 5
   if (userVideoMode == "default" && emulator.Emulator() == "supermodel" && Board::Instance().IsPi())
@@ -140,7 +140,7 @@ String GameRunner::CreateCommandLine(const FileData& game, const EmulatorData& e
     { LOG(LogDebug) << "[Run] Setting default resolution for supermodel on pi5 640x480" ; }
     userVideoMode = "640x480";
   }
-  if (ResolutionAdapter().AdjustResolution(0, userVideoMode, targetResolution))
+  if (resolutionAdapter.AdjustResolution(0, userVideoMode, targetResolution))
     command.Append(" -resolution ").Append(targetResolution.ToString());
 
   // Allow to load save state slot on game launching
@@ -176,7 +176,7 @@ String GameRunner::CreateCommandLine(const FileData& game, const EmulatorData& e
   return command;
 }
 
-bool GameRunner::RunGame(FileData& game, const EmulatorData& emulator, const GameLinkedData& data)
+bool GameRunner::RunGame(ResolutionAdapter& resolutionAdapter, FileData& game, const EmulatorData& emulator, const GameLinkedData& data)
 {
   // Automatic running flag management
   GameRunning IAmRunning;
@@ -188,7 +188,7 @@ bool GameRunner::RunGame(FileData& game, const EmulatorData& emulator, const Gam
   OrderedDevices controllers = InputManager::Instance().GetMappedDeviceList(mapper);
   const String& core = data.NetPlay().NetplayMode() == NetPlayData::Mode::Client ? data.NetPlay().CoreName() : emulator.Core();
 
-  String command = CreateCommandLine(game, emulator, core, data, mapper, debug, false);
+  String command = CreateCommandLine(resolutionAdapter, game, emulator, core, data, mapper, debug, false);
 
   SubSystemPrepareForRun();
 
@@ -209,7 +209,7 @@ bool GameRunner::RunGame(FileData& game, const EmulatorData& emulator, const Gam
 
     Board::Instance().SetPerformanceGovernance(GetGovernance(core));
     Board::Instance().StartInGameBackgroundProcesses(sdl2Runner);
-    fputs("==============================================\n", stdout);
+    (void)fputs("==============================================\n", stdout);
 
     auto start = std::chrono::steady_clock::now();
 
@@ -224,7 +224,7 @@ bool GameRunner::RunGame(FileData& game, const EmulatorData& emulator, const Gam
     auto end = std::chrono::steady_clock::now();
     long gameDuration = std::chrono::duration_cast<std::chrono::seconds>(end - start).count();
 
-    fputs("==============================================\n", stdout);
+    (void)fputs("==============================================\n", stdout);
     Board::Instance().StopInGameBackgroundProcesses(sdl2Runner);
     Board::Instance().SetFrontendPerformanceGovernor();
     NotificationManager::Instance().Notify(game, Notification::EndGame);
@@ -278,7 +278,7 @@ void GameRunner::SubSystemRestore()
 }
 
 bool
-GameRunner::DemoRunGame(const FileData& game, const EmulatorData& emulator, int duration, int infoscreenduration)
+GameRunner::DemoRunGame(ResolutionAdapter& resolutionAdapter, const FileData& game, const EmulatorData& emulator, int duration, int infoscreenduration)
 {
   // Automatic running flag management
   GameRunning IAmRunning;
@@ -288,7 +288,7 @@ GameRunner::DemoRunGame(const FileData& game, const EmulatorData& emulator, int 
   InputMapper& mapper = InputManager::Instance().Mapper();
   bool debug = RecalboxConf::Instance().GetDebugLogs();
 
-  String command = CreateCommandLine(game, emulator, emulator.Core(), GameLinkedData(), mapper, debug, true);
+  String command = CreateCommandLine(resolutionAdapter, game, emulator, emulator.Core(), GameLinkedData(), mapper, debug, true);
 
   // Add demo stuff
   command.Append(" -demo 1")
@@ -366,7 +366,7 @@ bool GameRunner::RunKodi()
 
   String command = "configgen -system kodi -rom '' " + InputManager::Instance().GetMappedDeviceListConfiguration(mapper, false);
   // Forced resolution
-  Resolutions::SimpleResolution targetResolution { 0, 0 };
+  Resolutions::SimpleResolution targetResolution { .Width=0, .Height=0 };
   const ICrtInterface& crtBoard = Board::Instance().CrtBoard();
   String kodiVideoMode = RecalboxConf::Instance().GetKodiVideoMode();
   ResolutionAdapter().AdjustResolution(0, kodiVideoMode, targetResolution, false);
