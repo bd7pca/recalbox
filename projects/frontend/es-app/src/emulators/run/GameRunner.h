@@ -11,6 +11,7 @@
 #include <emulators/run/GameLinkedData.h>
 #include <scraping/scrapers/IScraperEngineFreezer.h>
 #include "sdl2/ISdl2EventNotifier.h"
+#include "streaming/FFMPEGStreaming.h"
 #include "systems/LightGunDatabase.h"
 
 class ResolutionAdapter;
@@ -24,11 +25,12 @@ class GameRunner : public StaticLifeCycleControler<GameRunner>
      * @param window Window manager
      * @param systemManager System manager
      */
-    GameRunner(WindowManager* window, SystemManager& systemManager, ISdl2EventNotifier& sdl2Callback)
+    GameRunner(WindowManager* window, SystemManager& systemManager, ISdl2EventNotifier& sdl2Callback, FFMPEGStreaming& stream)
       : StaticLifeCycleControler<GameRunner>("GameRunner")
       , mWindowManager(window)
       , mSystemManager(systemManager)
       , mSdl2Callback(sdl2Callback)
+      , mStream(stream)
     {
     }
 
@@ -104,6 +106,7 @@ class GameRunner : public StaticLifeCycleControler<GameRunner>
     ISdl2EventNotifier& mSdl2Callback;
     //! Lighgun DB
     LightGunDatabase lightGunDB;
+    FFMPEGStreaming& mStream;
 
     //! Game running flag
     static bool sGameIsRunning;

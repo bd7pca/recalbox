@@ -256,6 +256,7 @@ bool GameRunner::RunGame(ResolutionAdapter& resolutionAdapter, FileData& game, c
 
 void GameRunner::SubSystemPrepareForRun()
 {
+  mStream.Stop();
   if(mWindowManager != nullptr) {
     if (VideoEngine::IsInstantiated())
       VideoEngine::Instance().StopVideo(false);
@@ -275,6 +276,7 @@ void GameRunner::SubSystemRestore()
     AudioManager::Instance().Reactivate();
     InputManager::Instance().Refresh(mWindowManager, false);
   }
+  mStream.Stream();
 }
 
 bool

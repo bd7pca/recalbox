@@ -1,0 +1,16 @@
+#!/bin/bash
+
+source /recalbox/scripts/recalbox-utils.sh
+
+card=$(getCurrentConnectedDriDevice)
+
+enabled="$(recalbox_settings -command load -key streaming.enable -default 0)"
+if [ "$enabled" == "0" ];then
+  exit 0
+fi
+ip="$(recalbox_settings -command load -key streaming.ip)"
+port="$(recalbox_settings -command load -key streaming.port -default 8888)"
+scale="$(recalbox_settings -command load -key streaming.scalefactor -default 2)"
+monitor="$(pactl get-default-sink).monitor"
+
+ffmpeg -device "$card" -y -f kmsgrab -i - -f pulse -i "$(monitor)" -ac 2 -c:a aac -b:a 128k -r 60 -filter_complex "[0:v]hwdownload,format=bgra,fps=60[v1];[v1]scale=-1:480,setsar=1:1,format=yuv420p[v2]" -vcodec libx264 -threads 8 -b:v 4M -profile:v baseline -crf 25 -preset ultrafast -tune zerolatency -g 60 -keyint_min 60 -bufsize 2M  -map "[v2]:v:0" -map 1:a:0 -f mpegts "udp://192.168.1.47:8888?pkt_size=1316"

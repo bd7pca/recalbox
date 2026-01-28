@@ -120,6 +120,13 @@ SelectorEntry<String>::List MenuDataProvider::GetKodiResolutionsEntries(void* ca
   }
   return result;
 }
+SelectorEntry<String>::List MenuDataProvider::GetStreamingScaleFactor()
+{
+  SelectorEntry<String>::List list;
+  list.push_back({ _("2"), "2" });
+  list.push_back({ _("4"), "4" });
+  return list;
+}
 
 SelectorEntry<ScraperNameOptions>::List MenuDataProvider::GetScraperNameOptionsEntries()
 {

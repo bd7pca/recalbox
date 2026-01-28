@@ -42,6 +42,8 @@ class MenuDataProvider
     static SelectorEntry<String>::List GetTimeZones();
     //! Get resolution list for Kodi
     SelectorEntry<String>::List GetKodiResolutionsEntries(void* caller);
+    //! Get Streaming scale factors
+    static SelectorEntry<String>::List GetStreamingScaleFactor();
     //! Get available scraping methods
     static SelectorEntry<ScrapingMethod>::List GetScrapingMethods();
     //! Get scrapable system list

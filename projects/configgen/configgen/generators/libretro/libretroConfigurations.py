@@ -89,7 +89,7 @@ class LibretroConfiguration:
         return retroarchOverrides
 
     @staticmethod
-    def getCommandLineArguments(retroarchConfig: keyValueSettings, _):
+    def getCommandLineArguments(retroarchConfig: keyValueSettings, system: Emulator):
         # No result yet
         result = []
 
@@ -105,6 +105,11 @@ class LibretroConfiguration:
                 result.append("--set-shader")
                 result.append(shader)
 
+        if system.StreamingEnabled:
+            result.append("-r")
+            result.append("udp://{}:{}".format(system.StreamingIP, system.StreamingPort))
+            result.append("--recordconfig")
+            result.append(recalboxFiles.retroarchStreaming)
         return result
 
     def createRetroarchConfiguration(self) -> (keyValueSettings, keyValueSettings, keyValueSettings):

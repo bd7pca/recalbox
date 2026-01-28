@@ -120,6 +120,11 @@ class Emulator:
 
         self._crthandheldformat = ""
 
+        self._streamingenabled: bool = False
+        self._streamingip: str = ""
+        self._streamingport: str = "8888"
+        self._streamingscalefactor: str = "2"
+
         # Computed vars
         self._netplay: bool = False
 
@@ -181,6 +186,10 @@ class Emulator:
         self._retroachievementsPassword = recalboxOptions.getString('global.retroachievements.password', self._retroachievementsPassword)
         self._recalboxexperimental      = recalboxOptions.getString('global.experimental', self._recalboxexperimental)
         self._updatestype               = recalboxOptions.getString('updates.type', self._updatestype)
+        self._streamingenabled          = recalboxOptions.getBool('streaming.enable', self._streamingenabled)
+        self._streamingip               = recalboxOptions.getString('streaming.ip', self._streamingip)
+        self._streamingport             = recalboxOptions.getString('streaming.port', self._streamingport)
+        self._streamingscalefactor      = recalboxOptions.getString('streaming.scalefactor', self._streamingscalefactor)
 
 
         # Vars from arguments
@@ -481,3 +490,15 @@ class Emulator:
 
     @property
     def CrtHandheldFormat(self) -> CRTHandheldFormat: return CRTHandheldFormat.fromString(self._crthandheldformat)
+
+    @property
+    def StreamingEnabled(self) -> bool: return self._streamingenabled
+
+    @property
+    def StreamingIP(self) -> str: return self._streamingip
+
+    @property
+    def StreamingPort(self) -> str: return self._streamingport
+
+    @property
+    def StreamingScaleFactor(self) -> str: return self._streamingscalefactor

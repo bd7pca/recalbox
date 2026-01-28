@@ -53,6 +53,8 @@ MenuContainerType MenuConverters::MenuFromString(const String& type)
     { "NetplayHost",                   MenuContainerType::NetplayHost },
     { "NetplayClient",                 MenuContainerType::NetplayClient },
     { "EmulatorSpecificSettings",      MenuContainerType::EmulatorSpecificSettings },
+    { "Streaming",                     MenuContainerType::Streaming },
+
   };
   if (type == "auto") { static int autoInc =0xFFFF; return (MenuContainerType)(++autoInc); }
   if (MenuContainerType* t = sStringToMenuType.try_get(type); t != nullptr) return *t;
@@ -324,6 +326,10 @@ static const HashMap<String, MenuItemType> sStringToItemType
   { "DownloadGamePack",             MenuItemType::DownloadGamePack },
   { "MetadataLightgunsBoostLuminosity",     MenuItemType::MetadataLightgunsBoostLuminosity },
   { "ListFastMoveEnabled",          MenuItemType::ListFastMoveEnabled },
+  { "StreamingEnabled",             MenuItemType::StreamingEnabled },
+  { "StreamingIP",                  MenuItemType::StreamingIP },
+  { "StreamingPort",                MenuItemType::StreamingPort },
+  { "StreamingScaleFactor",         MenuItemType::StreamingScaleFactor },
 };
 
 MenuItemType MenuConverters::ItemFromString(const String& type)

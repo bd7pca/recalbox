@@ -178,6 +178,7 @@ bool MenuBuilder::EvaluateIdentifier(const String& identifier)
     { "menu.bartop"            , [](MenuBuilder* This) { return This->mResolver.IsBartopModeOrHigher(); } },
     { "menu.nomenu"            , [](MenuBuilder* This) { return This->mResolver.IsNoMenuMode(); } },
     { "feature.wifi"           , [](MenuBuilder* This) { return This->mConf.GetWifiEnabled(); } },
+    { "feature.showstreaming"  , [](MenuBuilder* This) { return This->mConf.GetStreamingShow(); } },
     { "feature.editfavorite"   , [](MenuBuilder* This) { return This->mConf.GetEnableEditFavorites(); } },
     { "feature.bootongame"     , [](MenuBuilder* This) { return This->mConf.GetBootOnGameEnabled(); } },
     { "feature.kodienabled"    , [](MenuBuilder* This) { return This->mConf.GetKodiEnabled(); } },
@@ -361,6 +362,7 @@ bool MenuBuilder::AddCustomSubMenu(const InheritableContext& itemContext, const 
     case MenuContainerType::VirtualSystems:
     case MenuContainerType::Resolutions:
     case MenuContainerType::AdvancedEmulatorOptionsList:
+    case MenuContainerType::Streaming:
     case MenuContainerType::Kodi:
     case MenuContainerType::Sound:
     case MenuContainerType::Network:
@@ -799,6 +801,10 @@ void MenuBuilder::AddItem(const InheritableContext& context, const ItemDefinitio
     case MenuItemType::SoundAudioMode: { AddList<AudioMode>(context, item, MenuDataProvider::GetAudioModeEntries(), mConf.GetAudioMode(), AudioMode::MusicsXorVideosSound, defaultGrayed); break; }
     case MenuItemType::SoundAudioOutput: { AddTask(new MenuTaskRefreshAudioOutputs(*AddList<String>(context, item, MenuDataProvider::GetAudioOutputEntries(), AudioController::Instance().GetActivePlaybackName(), String::Empty, defaultGrayed))); break; }
     case MenuItemType::SoundBTPairing: { AddAction(context, item, true, defaultGrayed); break; }
+    case MenuItemType::StreamingEnabled: { AddSwitch(context, item, mConf.GetStreamingEnabled(), defaultGrayed); break; }
+    case MenuItemType::StreamingIP:  { AddEditor(context, item, String(mConf.GetStreamingIp()), false, defaultGrayed); break; }
+    case MenuItemType::StreamingPort:  { AddEditor(context, item, String(mConf.GetStreamingPort()), false, defaultGrayed); break; }
+    case MenuItemType::StreamingScaleFactor: { AddList<String>(context, item, MenuDataProvider::GetStreamingScaleFactor(), mConf.GetStreamingScaleFactor(), mConf.GetStreamingScaleFactorDefault(), defaultGrayed); break; }
     case MenuItemType::FlattenFolders: { AddSwitch(context, item, mConf.GetSystemFlatFolders(*Context().System()), defaultGrayed); break; }
     case MenuItemType::JumpToLetter: //{ AddAction(context, item, true, defaultGrayed); break; }
     case MenuItemType::SearchInSystem: { AddAction(context, item, true, defaultGrayed); break; }
