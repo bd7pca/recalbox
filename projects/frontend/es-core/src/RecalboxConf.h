@@ -283,6 +283,12 @@ class RecalboxConf: public IniFile, public StaticLifeCycleControler<RecalboxConf
 
     DefineGetterSetter(MusicRemoteEnable, bool, Bool, sMusicDisableRemote, true)
 
+    DefineGetterSetter(StreamingShow, bool, Bool, sStreamingShow, false)
+    DefineGetterSetter(StreamingEnabled, bool, Bool, sStreamingEnabled, false)
+    DefineGetterSetter(StreamingIp, String, String, sStreamingIp, "")
+    DefineGetterSetter(StreamingPort, String, String, sStreamingPort, "8888")
+    DefineGetterSetter(StreamingScaleFactor, String, String, sStreamingScaleFactor, "2")
+
     DefineGetterSetter(ScreenSaverTime, int, Int, sScreenSaverTime, 5)
     DefineGetterSetterEnum(ScreenSaverType, Screensaver, sScreenSaverType, Screensaver)
     DefineListGetterSetter(ScreenSaverSystemList, sScreenSaverSystemList, "")
@@ -580,6 +586,12 @@ class RecalboxConf: public IniFile, public StaticLifeCycleControler<RecalboxConf
     static constexpr const char* sAudioOuput                 = "audio.device";
 
     static constexpr const char* sMusicDisableRemote         = "music.remoteplaylist.enable";
+
+    static constexpr const char* sStreamingEnabled           = "streaming.enable";
+    static constexpr const char* sStreamingShow              = "streaming.show";
+    static constexpr const char* sStreamingIp                = "streaming.ip";
+    static constexpr const char* sStreamingPort              = "streaming.port";
+    static constexpr const char* sStreamingScaleFactor       = "streaming.scalefactor";
 
     static constexpr const char* sScreenSaverTime            = "emulationstation.screensaver.time";
     static constexpr const char* sScreenSaverType            = "emulationstation.screensaver.type";

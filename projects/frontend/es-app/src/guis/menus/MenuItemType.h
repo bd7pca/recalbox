@@ -53,6 +53,7 @@ enum class MenuContainerType
   NetplayHost,
   NetplayClient,
   EmulatorSpecificSettings,
+  Streaming,
 };
 
 enum class MenuItemType
@@ -272,6 +273,10 @@ enum class MenuItemType
   SoundAudioMode,
   SoundAudioOutput,
   SoundBTPairing,
+  StreamingEnabled,
+  StreamingIP,
+  StreamingPort,
+  StreamingScaleFactor,
   FlattenFolders,
   JumpToLetter,
   SearchInSystem,

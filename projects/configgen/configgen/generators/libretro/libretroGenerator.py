@@ -211,7 +211,27 @@ class LibretroGenerator(Generator):
 
         return pre, post
 
-    # Create tate mode configuration
+    @staticmethod
+    def createStreamingConfig(system: Emulator):
+        if system.StreamingEnabled:
+            streamingSettings = keyValueSettings("", True)
+            streamingSettings.changeSettingsFile(recalboxFiles.retroarchStreaming)
+            streamingSettings.loadFile()
+            streamingSettings.setString("vcodec", "libx264")
+            streamingSettings.setString("acodec", "aac")
+            streamingSettings.setString("pix_fmt", "yuv420p")
+            streamingSettings.setString("scale_factor", "2" if system.HDGame else "4")
+            streamingSettings.setString("threads", "8")
+            streamingSettings.setString("video_crf", "25")
+            streamingSettings.setString("video_preset", "ultrafast")
+            streamingSettings.setString("video_tune", "zerolatency")
+            streamingSettings.setString("audio_global_quality", "75")
+            streamingSettings.setString("sample_rate", "44100")
+            streamingSettings.setString("format", "mpegts")
+            streamingSettings.saveFile()
+
+
+# Create tate mode configuration
     @staticmethod
     def createTateModeConfiguration(system: Emulator) -> (Dict[str, Any], Dict[str, Any]):
         config = {
@@ -582,6 +602,8 @@ class LibretroGenerator(Generator):
             coreConfig.setString(option[0], option[1])
         coreConfig.saveFile()
 
+        LibretroGenerator.createStreamingConfig(system)
+
         # Supergameboy config, core is selected by ES. Overlays are processed after that so there is a specific rule in it
         LibretroGenerator.createSuperGameBoyConfiguration(system, retroarchConfig, coreConfig)
 
@@ -650,7 +672,7 @@ class LibretroGenerator(Generator):
 
         retroarchConfig.saveFile()
 
-        commandArgs = configuration.getCommandLineArguments(retroarchConfig, coreConfig)
+        commandArgs = configuration.getCommandLineArguments(retroarchConfig, system)
 
         return configuration.getRetroarchConfigurationFileName(), \
             configuration.getRetroarchOverridesFileName(), \

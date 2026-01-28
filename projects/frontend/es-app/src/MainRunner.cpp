@@ -100,8 +100,9 @@ MainRunner::ExitState MainRunner::Run()
     // Shut-up joysticks :)
     SDL_JoystickEventState(SDL_DISABLE);
 
+    FFMPEGStreaming streaming(mConfiguration);
     SystemManager systemManager(*this, *this);
-    GameRunner gameRunner(nullptr, systemManager, *this);
+    GameRunner gameRunner(nullptr, systemManager, *this, streaming);
     InputManager inputManager(this);
     inputManager.Initialize();
 
@@ -221,6 +222,10 @@ MainRunner::ExitState MainRunner::Run()
     ExitState exitState = ExitState::Quit;
     try
     {
+
+      { LOG(LogDebug) << "[MainRunner] Start streaming"; }
+      streaming.Stream();
+
       // Bios (must be created before the webmanager starts)
       BiosManager biosManager;
       biosManager.LoadFromFile();
@@ -291,6 +296,7 @@ MainRunner::ExitState MainRunner::Run()
     }
 
     // Exit
+    streaming.Stop();
     audioManager.StopAll();
     mNotificationManager.Notify(Notification::Stop, String(mRunCount));
     window.GoToQuitScreen();

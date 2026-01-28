@@ -408,6 +408,15 @@
 		<menu id="Controllers" icon="Controllers" caption="CONTROLLER SETTINGS" if="!menu.bartop" help="Add and configure all your controllers.">
 		</menu>
 		<!--
+			STREAM SETTINGS
+		-->
+		<menu id="Streaming" icon="Streaming" caption="STREAMING SETTINGS" help="Configure your streaming options" if="feature.showstreaming">
+			<item id="StreamingEnabled" caption="STREAMING ENABLED" help="Streaming enabled." />
+			<item id="StreamingIP" caption="STREAMING IP/HOSTNAME" help="Ip or hostname to send the video. If you use OBS, it is the IP of your computer." />
+			<item id="StreamingPort" caption="STREAMING PORT" help="Port to send to. If this port is 8888, you will have to add a Media Source like: 'udp://localhost:8888' in OBS" />
+			<item id="StreamingScaleFactor" caption="STREAMING VIDEO SCALE FACTOR" help="Scale the video by this factor. The integer scale keeps the pixel perfect." />
+		</menu>
+		<!--
 			SOUND SETTINGS
 		-->
 		<menu id="Sound" icon="Sound" caption="SOUND SETTINGS" help="Configure the sound options of your recalbox.">

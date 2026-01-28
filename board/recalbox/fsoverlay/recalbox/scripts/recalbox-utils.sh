@@ -345,6 +345,17 @@ function getCurrentCrtDriDevice() {
   return 1
 }
 
+function getCurrentConnectedDriDevice() {
+  for card in /sys/class/drm/*; do
+    if [ -n "$card" ] &&  [ -f "$card"/status ] && grep -q "^connected" "$card"/status && [ -f "$card"/device/uevent ]; then
+      dev="/dev/$(grep DEVNAME "$card"/device/uevent | awk -F= '{print $2}')"
+      echo "${dev}"
+      return 0
+    fi
+  done
+  return 1
+}
+
 autoRunEnabled() {
   local systemsetting="recalbox_settings"
   autorun="$($systemsetting -command load -key autorun.enabled -source /boot/recalbox-backup.conf -default 1)"

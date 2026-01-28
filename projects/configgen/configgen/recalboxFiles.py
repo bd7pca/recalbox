@@ -67,6 +67,7 @@ recalboxBins =\
 
 retroarchRoot = CONF + '/retroarch'
 retroarchCustom = retroarchRoot + '/retroarchcustom.cfg'
+retroarchStreaming = retroarchRoot + '/streaming.conf'
 retroarchCustomOrigin = retroarchRoot + "/retroarchcustom.cfg.origin"
 retroarchCoreCustom = retroarchRoot + "/cores/retroarch-core-options.cfg"
 retroarchInitCustomOrigin = HOME_INIT + "configs/retroarch/retroarchcustom.cfg.origin"
