@@ -462,7 +462,6 @@ void NotificationManager::RunProcess(const Path& target, const String::List& arg
   if      (ext == ".sh")  { command = "/bin/sh";          args.push_back(command.data()); }
   else if (ext == ".ash") { command = "/bin/ash";         args.push_back(command.data()); }
   else if (ext == ".py")  { command = "/usr/bin/python";  args.push_back(command.data()); args.push_back("-u"); }
-  else if (ext == ".py2") { command = "/usr/bin/python2"; args.push_back(command.data()); args.push_back("-u"); }
   else if (ext == ".py3") { command = "/usr/bin/python3"; args.push_back(command.data()); args.push_back("-u"); }
   else { command = target.ToString(); }
 
@@ -610,7 +609,6 @@ bool NotificationManager::HasValidExtension(const Path& path)
          (ext == ".sh" ) ||
          (ext == ".ash") ||
          (ext == ".py" ) ||
-         (ext == ".py2") ||
          (ext == ".py3");
 }
 
