@@ -65,7 +65,9 @@ void MappingConfiguration::Load(const Path& path, bool folder)
 
   // Line loop
   int start = 0;
-  while(start < (int)content.length())
+  content.Remove('\r').Replace("\\n", '\n');
+  int length = (int)content.length();
+  while(start < length)
   {
     int end = (int)content.find('\n', start);
     if (end < 0) end = (int)content.length();
@@ -77,14 +79,14 @@ void MappingConfiguration::Load(const Path& path, bool folder)
       String value = content.SubString(equal + 1, end - (equal + 1)).Trim();
       // Extract comment if any
       String comment;
-      int commentPos = (int)value.Find(";;");
+      int commentPos = value.Find(";;");
       if (commentPos >= 0)
       {
         comment = value.SubString(commentPos + 2).Trim();
         value = value.SubString(0, commentPos).Trim();
       }
       // Store mapping
-      if (key.length() > 0)
+      if (!key.empty())
         if (key[0] != '#' && key[0] != ';')
           AssignMapping(key.LowerCase(), value.LowerCase(), comment);
     }
