@@ -111,6 +111,9 @@
 			<setting caption="AC3" core="xemu" file="$configs/xemu/eeprom_config.ini" fileType="sini" key="audio/ac3" type="nbool" default="0" help="Choose to enable Dolby Digital (AC3) on Xbox." />
 			<setting caption="DTS" core="xemu" file="$configs/xemu/eeprom_config.ini" fileType="sini" key="audio/dts" type="nbool" default="0" help="Choose to enable Dolby Surround (DTS) on Xbox." />
 		</menu>
+		<menu id="auto" caption="PUAE Settings" include="true">
+			<setting caption="WHDLoad Splash Screen" core="libretro:puae" file="$configs/retroarch/cores/retroarch-core-options.cfg" fileType="ini" key="puae_use_whdload_prefs" type="list" values="disabled:Disabled|config:Config|splash:Splash|both:Both" default="disabled" help="Showing popup config, Splash or both before start ROM" />
+		</menu>
 	</menu>
 	<!--
 		QUIT MENU
