@@ -17,13 +17,14 @@ case "$ARCH" in
     *)
         if currentVideoOnCRT; then
             card=$(getCurrentCrtDriDevice)
-            if [ "$card" = "/dev/dri/card2" ]; then
-                res="720×480"
+            res="720:-1,setsar=4/3"
+            # since some time the plane is bgra in ES and still bgr0 on games
+            if grep -q "Action=run" /tmp/es_state.inf; then
+              /usr/bin/ffmpeg -device $card -f kmsgrab -i - -vf 'hwdownload,format=bgr0' -framerate 1 -frames:v 1 "$2"
             else
-                res="320:240"
+              /usr/bin/ffmpeg -device $card -f kmsgrab -i - -vf 'hwdownload,format=bgra' -framerate 1 -frames:v 1 "$2"
             fi
-            /usr/bin/ffmpeg -device $card -f kmsgrab -i - -vf 'hwdownload,format=bgr0' -framerate 1 -frames:v 1 "$2"
-            /usr/bin/ffmpeg -i "$2" -vf scale=$res /tmp/temp.png && mv -f /tmp/temp.png "$2"
+            /usr/bin/ffmpeg -i "$2" -vf scale="$res" /tmp/temp.png && mv -f /tmp/temp.png "$2"
         elif useWayland; then
             grim "$2"
         else
