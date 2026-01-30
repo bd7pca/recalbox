@@ -103,11 +103,10 @@ String Files::LoadFile(const Path& path, long long from, long long size)
     int fd = open(path.ToChars(), O_RDONLY);
     if (fd >= 0)
     {
-      long l = lseek(fd, from, SEEK_END);
+      long l = lseek(fd, from, SEEK_SET);
       if (l > 0)
       {
         result.resize(size, 0);
-        lseek(fd, 0, SEEK_SET);
         l = read(fd, (void*)result.data(), size);
         if (l < 0) l = 0; // Return empty string on error
         result.resize(l);
