@@ -18,6 +18,9 @@ const (
 var (
 	lastCardUID []byte
 	cardMutex   sync.Mutex
+	udpConn     *net.UDPConn
+	udpConnOnce sync.Once
+	udpAddr     *net.UDPAddr
 )
 
 //
@@ -164,24 +167,37 @@ func handleCard(ctx *scard.Context, reader string) {
 // ================= UDP =================
 //
 
-func startGame(data string) {
+
+func initUDPConnection() error {
+	var err error
+	udpAddr, err = net.ResolveUDPAddr("udp", fmt.Sprintf("%s:%d", UDP_IP, UDP_PORT))
+	if err != nil {
+		return fmt.Errorf("UDP resolve error: %w", err)
+	}
+	udpConn, err = net.DialUDP("udp", nil, udpAddr)
+	if err != nil {
+		return fmt.Errorf("UDP dial error: %w", err)
+	}
+	return nil
+}
+
+func startGame(data string) error {
+	// Initialiser la connexion une seule fois
+	var initErr error
+	udpConnOnce.Do(func() {
+		initErr = initUDPConnection()
+	})
+	if initErr != nil {
+		return initErr
+	}
+
 	msg := fmt.Sprintf("START|%s", data)
-
-	addr, err := net.ResolveUDPAddr("udp", fmt.Sprintf("%s:%d", UDP_IP, UDP_PORT))
+	_, err := udpConn.Write([]byte(msg))
 	if err != nil {
-		fmt.Println("UDP resolve error:", err)
-		return
+		return fmt.Errorf("UDP write error: %w", err)
 	}
-
-	conn, err := net.DialUDP("udp", nil, addr)
-	if err != nil {
-		fmt.Println("UDP dial error:", err)
-		return
-	}
-	defer conn.Close()
-
-	conn.Write([]byte(msg))
-	fmt.Println("ROM sent :", msg)
+	fmt.Println("ROM sent:", msg)
+	return nil
 }
 
 //
