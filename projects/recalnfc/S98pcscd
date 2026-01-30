@@ -1,0 +1,34 @@
+#!/bin/sh
+
+systemsetting="recalbox_settings"
+DAEMON=/usr/sbin/pcscd
+PIDFILE=/var/run/pcscd.pid
+NAME=pcscd
+DAEMON_ARGS=""
+
+start() {
+  if [ "$($systemsetting -command load -key system.nfc.enabled -default 0)" -eq 1 ]; then
+    echo -n "Starting pcscd: "
+    start-stop-daemon --start --exec $DAEMON -- $DAEMON_ARGS 
+    echo "OK"
+  fi
+}
+
+stop() {
+  echo -n "Stopping pcscd: "
+  start-stop-daemon --stop --exec $DAEMON
+  echo "OK"
+}
+
+case "$1" in
+  start) start ;;
+  stop) stop ;;
+  restart|reload)
+    stop
+    sleep 1
+    start
+  ;;
+  *)
+    echo "Usage: $0 {start|stop|restart}"
+    exit 1
+esac

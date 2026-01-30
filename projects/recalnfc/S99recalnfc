@@ -1,0 +1,35 @@
+#!/bin/sh
+
+set -x
+systemsetting="recalbox_settings"
+DAEMON=/usr/bin/recalbox-nfc
+PIDFILE=/var/run/recalnfc.pid
+NAME=recalbox-nfc
+DAEMON_ARGS=""
+
+start() {
+  if [ "$($systemsetting -command load -key system.nfc.enabled -default 0)" -eq 1 ]; then
+    echo -n "Starting recalbox nfc: "
+    start-stop-daemon --start -m -p $PIDFILE --exec $DAEMON -- $DAEMON_ARGS 
+    echo "OK"
+  fi
+}
+
+stop() {
+  echo -n "Stopping recalbox-nfc: "
+  start-stop-daemon -K -q -p $PIDFILE
+  echo "OK"
+}
+
+case "$1" in
+  start) start ;;
+  stop) stop ;;
+  restart|reload)
+    stop
+    sleep 1
+    start
+  ;;
+  *)
+    echo "Usage: $0 {start|stop|restart}"
+    exit 1
+esac
