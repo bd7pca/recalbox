@@ -21,13 +21,27 @@ var (
 	udpConn     *net.UDPConn
 	udpConnOnce sync.Once
 	udpAddr     *net.UDPAddr
+	
+	// Cache pour les clés d'authentification réussies
+	successfulKeys = make(map[string]keyCache)
+	keyCacheMutex  sync.RWMutex
 )
+
+type keyCache struct {
+	keyIndex int
+	mode     byte
+}
 
 //
 // ================= MAIN =================
 //
 
 func main() {
+	// Initialiser la connexion UDP au démarrage
+	if err := initUDPConnection(); err != nil {
+		fmt.Println("Warning: UDP connection failed:", err)
+	}
+
 	for {
 		if err := runCardReader(); err != nil {
 			fmt.Println("Restarting card reader in 2 seconds...")
@@ -51,7 +65,6 @@ func runCardReader() error {
 	reader := readers[0]
 	fmt.Println("Waiting NFC card...")
 
-	// Utiliser StateUnaware pour la première itération
 	currentState := scard.StateUnaware
 	errorCount := 0
 	maxErrors := 5
@@ -64,38 +77,34 @@ func runCardReader() error {
 			},
 		}
 
-		// Timeout plus court mais avec gestion d'erreur
-		err = ctx.GetStatusChange(rs, -1) // Bloquant infini
+		err = ctx.GetStatusChange(rs, -1)
 
 		if err != nil {
 			errorCount++
 			fmt.Printf("Error (%d/%d): %v\n", errorCount, maxErrors, err)
 
-			// Si trop d'erreurs consécutives, redémarrer le contexte
 			if errorCount >= maxErrors {
 				fmt.Println("Too many errors, restarting context...")
 				return fmt.Errorf("too many errors")
 			}
 
 			time.Sleep(500 * time.Millisecond)
-			// Réinitialiser l'état
 			currentState = scard.StateUnaware
 			continue
 		}
 
-		// Réinitialiser le compteur d'erreurs en cas de succès
 		errorCount = 0
 
 		// Carte insérée
 		if rs[0].EventState&scard.StatePresent != 0 &&
-		currentState&scard.StatePresent == 0 {
+			currentState&scard.StatePresent == 0 {
 
 			handleCard(ctx, reader)
 		}
 
 		// Carte retirée
 		if rs[0].EventState&scard.StateEmpty != 0 &&
-		currentState&scard.StateEmpty == 0 {
+			currentState&scard.StateEmpty == 0 {
 
 			cardMutex.Lock()
 			lastCardUID = nil
@@ -113,16 +122,17 @@ func runCardReader() error {
 //
 
 func handleCard(ctx *scard.Context, reader string) {
-	// Retry de connexion en cas d'échec
+	// Connexion plus agressive avec timeout court
 	var card *scard.Card
 	var err error
 
-	for i := 0; i < 3; i++ {
+	// Réduire le nombre de retries et le délai
+	for i := 0; i < 2; i++ {
 		card, err = ctx.Connect(reader, scard.ShareShared, scard.ProtocolAny)
 		if err == nil {
 			break
 		}
-		time.Sleep(100 * time.Millisecond)
+		time.Sleep(50 * time.Millisecond) // Réduit de 100ms à 50ms
 	}
 
 	if err != nil {
@@ -131,33 +141,81 @@ func handleCard(ctx *scard.Context, reader string) {
 	}
 	defer card.Disconnect(scard.LeaveCard)
 
-	// Vérifier l'UID pour éviter les lectures multiples
+	// Lire l'UID en premier pour déduplication
 	uid := readUID(card)
 	if uid != nil {
 		cardMutex.Lock()
-		if bytes.Equal(uid, lastCardUID) {
-			cardMutex.Unlock()
+		isDuplicate := bytes.Equal(uid, lastCardUID)
+		if !isDuplicate {
+			lastCardUID = make([]byte, len(uid))
+			copy(lastCardUID, uid)
+		}
+		cardMutex.Unlock()
+		
+		if isDuplicate {
 			return // Carte déjà traitée
 		}
-		lastCardUID = make([]byte, len(uid))
-		copy(lastCardUID, uid)
-		cardMutex.Unlock()
 	}
 
-	// Essayer d'abord Ultralight (plus rapide)
-	if ndef, err := readUltralightNDEF(card); err == nil && len(ndef) > 0 {
-		if text, ok := parseNDEF(ndef); ok {
-			startGame(text)
+	// Lire les deux types de cartes EN PARALLÈLE pour gagner du temps
+	type result struct {
+		text string
+		ok   bool
+	}
+	
+	resultChan := make(chan result, 2)
+	var wg sync.WaitGroup
+	wg.Add(2)
+
+	// Goroutine 1: Ultralight
+	go func() {
+		defer wg.Done()
+		if ndef, err := readUltralightNDEF(card); err == nil && len(ndef) > 0 {
+			if text, ok := parseNDEF(ndef); ok {
+				select {
+				case resultChan <- result{text, true}:
+				default:
+				}
+			}
+		}
+	}()
+
+	// Goroutine 2: Mifare Classic
+	go func() {
+		defer wg.Done()
+		if ndef, err := readMifareClassicNDEF(card); err == nil && len(ndef) > 0 {
+			if text, ok := parseNDEF(ndef); ok {
+				select {
+				case resultChan <- result{text, true}:
+				default:
+				}
+			}
+		}
+	}()
+
+	// Attendre le premier résultat ou timeout
+	select {
+	case res := <-resultChan:
+		if res.ok {
+			startGame(res.text)
+			// Ne pas attendre la fin des autres goroutines
 			return
 		}
+	case <-time.After(500 * time.Millisecond):
+		fmt.Println("Timeout reading card")
 	}
 
-	// Ensuite Mifare Classic (plus lent)
-	if ndef, err := readMifareClassicNDEF(card); err == nil && len(ndef) > 0 {
-		if text, ok := parseNDEF(ndef); ok {
-			startGame(text)
+	// Attendre que toutes les goroutines se terminent
+	wg.Wait()
+	
+	// Si aucun résultat reçu
+	select {
+	case res := <-resultChan:
+		if res.ok {
+			startGame(res.text)
 			return
 		}
+	default:
 	}
 
 	fmt.Println("Error can't read card")
@@ -166,7 +224,6 @@ func handleCard(ctx *scard.Context, reader string) {
 //
 // ================= UDP =================
 //
-
 
 func initUDPConnection() error {
 	var err error
@@ -191,7 +248,8 @@ func startGame(data string) error {
 		return initErr
 	}
 
-	msg := fmt.Sprintf("START|%s", data)
+	// Construction optimisée du message
+	msg := "START|" + data
 	_, err := udpConn.Write([]byte(msg))
 	if err != nil {
 		return fmt.Errorf("UDP write error: %w", err)
@@ -217,25 +275,15 @@ func readUID(card *scard.Card) []byte {
 //
 
 func readUltralightNDEF(card *scard.Card) ([]byte, error) {
-	data := make([]byte, 0, 144) // Pré-allocation de la capacité
+	data := make([]byte, 0, 144)
 
-	// Lire jusqu'à trouver la fin des données NDEF ou atteindre la limite
+	// Lecture optimisée : lire par blocs de 16 bytes au lieu de 4
 	for page := 4; page < 40; page += 4 {
 		resp, err := card.Transmit([]byte{
 			0xFF, 0xB0, 0x00, byte(page), 0x10,
 		})
 
-		// Gestion d'erreur plus permissive
-		if err != nil {
-			// Si erreur après avoir lu des données, on essaie d'extraire ce qu'on a
-			if len(data) > 0 {
-				break
-			}
-			return nil, fmt.Errorf("No NTAG")
-		}
-
-		if len(resp) < 2 || resp[len(resp)-2] != 0x90 {
-			// Si erreur après avoir lu des données, on essaie d'extraire ce qu'on a
+		if err != nil || len(resp) < 2 || resp[len(resp)-2] != 0x90 {
 			if len(data) > 0 {
 				break
 			}
@@ -245,7 +293,7 @@ func readUltralightNDEF(card *scard.Card) ([]byte, error) {
 		chunk := resp[:len(resp)-2]
 		data = append(data, chunk...)
 
-		// Arrêt anticipé si on détecte la fin des données NDEF (0xFE)
+		// Arrêt anticipé si on détecte la fin (0xFE)
 		if bytes.Contains(chunk, []byte{0xFE}) {
 			break
 		}
@@ -268,7 +316,23 @@ var keys = [][]byte{
 	{0xB0, 0xB1, 0xB2, 0xB3, 0xB4, 0xB5},
 }
 
-func authenticate(card *scard.Card, block byte) bool {
+func authenticate(card *scard.Card, block byte, uid []byte) bool {
+	// Créer une clé de cache basée sur l'UID
+	cacheKey := fmt.Sprintf("%x-%d", uid, block/4)
+	
+	// Vérifier le cache en premier
+	keyCacheMutex.RLock()
+	cached, found := successfulKeys[cacheKey]
+	keyCacheMutex.RUnlock()
+	
+	if found {
+		// Utiliser la clé en cache
+		if authenticateWithKey(card, block, cached.keyIndex, cached.mode) {
+			return true
+		}
+	}
+
+	// Sinon, essayer toutes les clés
 	for slot, key := range keys {
 		load := append([]byte{
 			0xFF, 0x82, 0x00, byte(slot), 0x06,
@@ -281,12 +345,11 @@ func authenticate(card *scard.Card, block byte) bool {
 
 		// Essayer d'abord le mode 0x60 (Key A) qui est le plus courant
 		for _, mode := range []byte{0x60, 0x61} {
-			apdu := []byte{
-				0xFF, 0x86, 0x00, 0x00, 0x05,
-				0x01, 0x00, block, mode, byte(slot),
-			}
-			resp, _ := card.Transmit(apdu)
-			if resp != nil && len(resp) >= 2 && resp[len(resp)-2] == 0x90 {
+			if authenticateWithKey(card, block, slot, mode) {
+				// Sauvegarder dans le cache
+				keyCacheMutex.Lock()
+				successfulKeys[cacheKey] = keyCache{keyIndex: slot, mode: mode}
+				keyCacheMutex.Unlock()
 				return true
 			}
 		}
@@ -294,10 +357,20 @@ func authenticate(card *scard.Card, block byte) bool {
 	return false
 }
 
-func readMifareClassicNDEF(card *scard.Card) ([]byte, error) {
-	data := make([]byte, 0, 768) // Pré-allocation
+func authenticateWithKey(card *scard.Card, block byte, slot int, mode byte) bool {
+	apdu := []byte{
+		0xFF, 0x86, 0x00, 0x00, 0x05,
+		0x01, 0x00, block, mode, byte(slot),
+	}
+	resp, _ := card.Transmit(apdu)
+	return resp != nil && len(resp) >= 2 && resp[len(resp)-2] == 0x90
+}
 
-	// Cache d'authentification par secteur
+func readMifareClassicNDEF(card *scard.Card) ([]byte, error) {
+	// Lire l'UID pour le cache
+	uid := readUID(card)
+	
+	data := make([]byte, 0, 768)
 	authenticatedSectors := make(map[byte]bool)
 
 	for block := byte(4); block < 64; block++ {
@@ -310,8 +383,7 @@ func readMifareClassicNDEF(card *scard.Card) ([]byte, error) {
 
 		// Authentifier une seule fois par secteur
 		if !authenticatedSectors[sector] {
-			if !authenticate(card, block) {
-				// Si l'authentification échoue et qu'on a déjà des données, on arrête
+			if !authenticate(card, block, uid) {
 				if len(data) > 0 {
 					break
 				}
@@ -324,16 +396,7 @@ func readMifareClassicNDEF(card *scard.Card) ([]byte, error) {
 			0xFF, 0xB0, 0x00, block, 0x10,
 		})
 
-		if err != nil {
-			// Si erreur mais données déjà lues, on essaie d'extraire
-			if len(data) > 0 {
-				break
-			}
-			return nil, fmt.Errorf("Read error: %v", err)
-		}
-
-		if len(resp) < 18 || resp[len(resp)-2] != 0x90 {
-			// Si erreur mais données déjà lues, on essaie d'extraire
+		if err != nil || len(resp) < 18 || resp[len(resp)-2] != 0x90 {
 			if len(data) > 0 {
 				break
 			}
@@ -343,7 +406,7 @@ func readMifareClassicNDEF(card *scard.Card) ([]byte, error) {
 		chunk := resp[:16]
 		data = append(data, chunk...)
 
-		// Arrêt anticipé si on détecte la fin des données NDEF (0xFE)
+		// Arrêt anticipé si on détecte la fin (0xFE)
 		if bytes.Contains(chunk, []byte{0xFE}) {
 			break
 		}
@@ -361,10 +424,12 @@ func readMifareClassicNDEF(card *scard.Card) ([]byte, error) {
 //
 
 func extractNDEF(data []byte) []byte {
-	for i := 0; i < len(data)-2; i++ {
+	// Optimisation : recherche plus efficace
+	dataLen := len(data)
+	for i := 0; i < dataLen-2; i++ {
 		if data[i] == 0x03 {
 			l := int(data[i+1])
-			if l > 0 && i+2+l <= len(data) {
+			if l > 0 && i+2+l <= dataLen {
 				return data[i+2 : i+2+l]
 			}
 		}
