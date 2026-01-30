@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"encoding/hex"
 	"fmt"
 	"net"
 	"sync"
@@ -21,10 +22,11 @@ var (
 	udpConn     *net.UDPConn
 	udpConnOnce sync.Once
 	udpAddr     *net.UDPAddr
-	
-	// Cache pour les clés d'authentification réussies
+
 	successfulKeys = make(map[string]keyCache)
 	keyCacheMutex  sync.RWMutex
+
+	ndefQueue = make(chan NDEFJob, 16)
 )
 
 type keyCache struct {
@@ -32,12 +34,19 @@ type keyCache struct {
 	mode     byte
 }
 
+type NDEFJob struct {
+	UID  []byte
+	Raw  []byte
+	Type string
+}
+
 //
 // ================= MAIN =================
 //
 
 func main() {
-	// Initialiser la connexion UDP au démarrage
+	go ndefWorker()
+
 	if err := initUDPConnection(); err != nil {
 		fmt.Println("Warning: UDP connection failed:", err)
 	}
@@ -49,6 +58,32 @@ func main() {
 		}
 	}
 }
+
+//
+// ================= WORKER ASYNC =================
+//
+
+func ndefWorker() {
+	for job := range ndefQueue {
+		fmt.Printf(
+			"\n📦 NDEF DUMP [%s]\nUID=%s\nLEN=%d\nRAW=%s\n",
+			job.Type,
+			hex.EncodeToString(job.UID),
+			len(job.Raw),
+			hex.EncodeToString(job.Raw),
+		)
+
+		records := parseAllNDEF(job.Raw)
+
+		for _, r := range records {
+			startGame(r)
+		}
+	}
+}
+
+//
+// ================= CARD LOOP =================
+//
 
 func runCardReader() error {
 	ctx, err := scard.EstablishContext()
@@ -66,51 +101,29 @@ func runCardReader() error {
 	fmt.Println("Waiting NFC card...")
 
 	currentState := scard.StateUnaware
-	errorCount := 0
-	maxErrors := 5
 
 	for {
-		rs := []scard.ReaderState{
-			{
-				Reader:       reader,
-				CurrentState: currentState,
-			},
-		}
+		rs := []scard.ReaderState{{
+			Reader:       reader,
+			CurrentState: currentState,
+		}}
 
-		err = ctx.GetStatusChange(rs, -1)
-
-		if err != nil {
-			errorCount++
-			fmt.Printf("Error (%d/%d): %v\n", errorCount, maxErrors, err)
-
-			if errorCount >= maxErrors {
-				fmt.Println("Too many errors, restarting context...")
-				return fmt.Errorf("too many errors")
-			}
-
-			time.Sleep(500 * time.Millisecond)
+		if err := ctx.GetStatusChange(rs, -1); err != nil {
 			currentState = scard.StateUnaware
 			continue
 		}
 
-		errorCount = 0
-
-		// Carte insérée
 		if rs[0].EventState&scard.StatePresent != 0 &&
 			currentState&scard.StatePresent == 0 {
-
 			handleCard(ctx, reader)
 		}
 
-		// Carte retirée
 		if rs[0].EventState&scard.StateEmpty != 0 &&
 			currentState&scard.StateEmpty == 0 {
-
 			cardMutex.Lock()
 			lastCardUID = nil
 			cardMutex.Unlock()
 			fmt.Println("Card removed")
-			fmt.Println("Waiting NFC card...")
 		}
 
 		currentState = rs[0].EventState
@@ -118,107 +131,38 @@ func runCardReader() error {
 }
 
 //
-// ================= CARTE =================
+// ================= CARD =================
 //
 
 func handleCard(ctx *scard.Context, reader string) {
-	// Connexion plus agressive avec timeout court
-	var card *scard.Card
-	var err error
-
-	// Réduire le nombre de retries et le délai
-	for i := 0; i < 2; i++ {
-		card, err = ctx.Connect(reader, scard.ShareShared, scard.ProtocolAny)
-		if err == nil {
-			break
-		}
-		time.Sleep(50 * time.Millisecond) // Réduit de 100ms à 50ms
-	}
-
+	card, err := ctx.Connect(reader, scard.ShareShared, scard.ProtocolAny)
 	if err != nil {
-		fmt.Println("Erreur connexion carte:", err)
 		return
 	}
 	defer card.Disconnect(scard.LeaveCard)
 
-	// Lire l'UID en premier pour déduplication
 	uid := readUID(card)
-	if uid != nil {
-		cardMutex.Lock()
-		isDuplicate := bytes.Equal(uid, lastCardUID)
-		if !isDuplicate {
-			lastCardUID = make([]byte, len(uid))
-			copy(lastCardUID, uid)
-		}
+	if uid == nil {
+		return
+	}
+
+	cardMutex.Lock()
+	if bytes.Equal(uid, lastCardUID) {
 		cardMutex.Unlock()
-		
-		if isDuplicate {
-			return // Carte déjà traitée
-		}
+		return
+	}
+	lastCardUID = append([]byte{}, uid...)
+	cardMutex.Unlock()
+
+	// NTAG
+	if ndef, err := readUltralightNDEF(card); err == nil {
+		ndefQueue <- NDEFJob{UID: uid, Raw: ndef, Type: "NTAG"}
 	}
 
-	// Lire les deux types de cartes EN PARALLÈLE pour gagner du temps
-	type result struct {
-		text string
-		ok   bool
+	// MIFARE
+	if ndef, err := readMifareClassicNDEF(card); err == nil {
+		ndefQueue <- NDEFJob{UID: uid, Raw: ndef, Type: "MIFARE"}
 	}
-	
-	resultChan := make(chan result, 2)
-	var wg sync.WaitGroup
-	wg.Add(2)
-
-	// Goroutine 1: Ultralight
-	go func() {
-		defer wg.Done()
-		if ndef, err := readUltralightNDEF(card); err == nil && len(ndef) > 0 {
-			if text, ok := parseNDEF(ndef); ok {
-				select {
-				case resultChan <- result{text, true}:
-				default:
-				}
-			}
-		}
-	}()
-
-	// Goroutine 2: Mifare Classic
-	go func() {
-		defer wg.Done()
-		if ndef, err := readMifareClassicNDEF(card); err == nil && len(ndef) > 0 {
-			if text, ok := parseNDEF(ndef); ok {
-				select {
-				case resultChan <- result{text, true}:
-				default:
-				}
-			}
-		}
-	}()
-
-	// Attendre le premier résultat ou timeout
-	select {
-	case res := <-resultChan:
-		if res.ok {
-			startGame(res.text)
-			// Ne pas attendre la fin des autres goroutines
-			return
-		}
-	case <-time.After(500 * time.Millisecond):
-		fmt.Println("Timeout reading card")
-	}
-
-	// Attendre que toutes les goroutines se terminent
-	wg.Wait()
-	
-	// Si aucun résultat reçu
-	select {
-	case res := <-resultChan:
-		if res.ok {
-			startGame(res.text)
-			return
-		}
-	default:
-	}
-
-	fmt.Println("Error can't read card")
 }
 
 //
@@ -229,33 +173,18 @@ func initUDPConnection() error {
 	var err error
 	udpAddr, err = net.ResolveUDPAddr("udp", fmt.Sprintf("%s:%d", UDP_IP, UDP_PORT))
 	if err != nil {
-		return fmt.Errorf("UDP resolve error: %w", err)
+		return err
 	}
 	udpConn, err = net.DialUDP("udp", nil, udpAddr)
-	if err != nil {
-		return fmt.Errorf("UDP dial error: %w", err)
-	}
-	return nil
+	return err
 }
 
-func startGame(data string) error {
-	// Initialiser la connexion une seule fois
-	var initErr error
+func startGame(data string) {
 	udpConnOnce.Do(func() {
-		initErr = initUDPConnection()
+		_ = initUDPConnection()
 	})
-	if initErr != nil {
-		return initErr
-	}
-
-	// Construction optimisée du message
-	msg := "START|" + data
-	_, err := udpConn.Write([]byte(msg))
-	if err != nil {
-		return fmt.Errorf("UDP write error: %w", err)
-	}
-	fmt.Println("ROM sent:", msg)
-	return nil
+	udpConn.Write([]byte("START|" + data))
+	fmt.Println("🎮 START:", data)
 }
 
 //
@@ -268,6 +197,59 @@ func readUID(card *scard.Card) []byte {
 		return nil
 	}
 	return resp[:len(resp)-2]
+}
+
+//
+// ================= NDEF =================
+//
+
+func extractNDEF(data []byte) []byte {
+	for i := 0; i < len(data)-2; i++ {
+		if data[i] == 0x03 {
+			l := int(data[i+1])
+			if i+2+l <= len(data) {
+				return data[i+2 : i+2+l]
+			}
+		}
+	}
+	return nil
+}
+
+func parseAllNDEF(data []byte) []string {
+	var results []string
+	buf := bytes.NewBuffer(data)
+
+	for buf.Len() > 0 {
+		if buf.Len() < 3 {
+			break
+		}
+
+		header, _ := buf.ReadByte()
+		typeLen, _ := buf.ReadByte()
+		payloadLen, _ := buf.ReadByte()
+
+		if int(typeLen)+int(payloadLen) > buf.Len() {
+			break
+		}
+
+		t := make([]byte, typeLen)
+		buf.Read(t)
+
+		p := make([]byte, payloadLen)
+		buf.Read(p)
+
+		if string(t) == "T" && len(p) > 1 {
+			lang := int(p[0])
+			if 1+lang < len(p) {
+				results = append(results, string(p[1+lang:]))
+			}
+		}
+
+		if header&0x40 != 0 {
+			break
+		}
+	}
+	return results
 }
 
 //
@@ -423,19 +405,6 @@ func readMifareClassicNDEF(card *scard.Card) ([]byte, error) {
 // ================= NDEF =================
 //
 
-func extractNDEF(data []byte) []byte {
-	// Optimisation : recherche plus efficace
-	dataLen := len(data)
-	for i := 0; i < dataLen-2; i++ {
-		if data[i] == 0x03 {
-			l := int(data[i+1])
-			if l > 0 && i+2+l <= dataLen {
-				return data[i+2 : i+2+l]
-			}
-		}
-	}
-	return nil
-}
 
 func parseNDEF(data []byte) (string, bool) {
 	if len(data) < 3 {
