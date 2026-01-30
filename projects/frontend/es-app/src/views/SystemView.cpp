@@ -58,6 +58,10 @@ void SystemView::AlignComponent(CarouselType carouselType, ::Alignment alignment
 
 void SystemView::AssignSystemLogo(const SystemData& system, const ThemeData& theme, Entry& entry)
 {
+  // Reset previous logo/text
+  entry.data.logo.reset();
+  entry.data.logotext.reset();
+
   // make logo
   const ThemeElement* logoElement = theme.Element("system", "logo", ThemeElementType::Image, ThemeElementType::None);
   bool hasLogo = logoElement != nullptr && logoElement->HasProperty(ThemePropertyName::Path);
