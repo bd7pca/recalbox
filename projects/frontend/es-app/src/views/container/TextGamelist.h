@@ -68,7 +68,7 @@ class TextGamelist : public TextListComponent<TypedFileData>
      */
     FileData::List GetGameArray() final
     {
-      Array<FileData*> result;
+      FileData::List result;
       for(const TypedFileData& data : TextListComponent<TypedFileData>::getObjectsArray())
         result.Add(data.mData);
       return result;

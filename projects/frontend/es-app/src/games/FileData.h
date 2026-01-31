@@ -8,6 +8,7 @@
 #include "ItemType.h"
 #include "utils/cplusplus/Bitflags.h"
 #include <utils/storage/Set.h>
+#include <algorithm>
 
 // Usefull macros
 #define LockedStatement(fileData, executor) do{ (fileData).Lock(); executor; (fileData).Unlock(); }while(false)
@@ -23,7 +24,25 @@ class FileData
 {
   public:
     typedef HashMap<String, FileData*> StringMap;
+#ifndef DEBUG_FILE_TREE
     typedef Array<FileData*> List;
+#else
+    class List : public std::vector<FileData*>
+    {
+      public:
+        void Add(FileData* f) { push_back(f); }
+        [[nodiscard]] int Count() const { return (int)size(); }
+        void Clear() { clear(); }
+        [[nodiscard]] bool Empty() const { return empty(); }
+        bool Remove(FileData* f) { int c = Count(); erase(std::remove(begin(), end(), f), end()); return c != Count(); }
+        void Insert(FileData* f, int p) { insert(begin() + p, f); }
+        void Reserve(int i) { reserve(i); }
+        void Swap(int i, int j) { std::swap(operator[](i), operator[](j)); }
+        FileData*& operator()(int index) { return (*this)[index]; }
+        void CopyFrom(const List& other) { insert(end(), other.begin(), other.end()); }
+        bool Contains(const FileData* f) { return std::find(begin(), end(), f) != end(); }
+    };
+#endif
     typedef Array<const FileData*> ConstList;
 
     enum class TopLevelFilter
