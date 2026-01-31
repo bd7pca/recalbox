@@ -638,7 +638,7 @@ int FolderData::getItems(FileData::List& to, Filter includes, Filter excludes, b
       {
         FileData* item = folder->FirstChild();
         if (item->IsGame())
-          if (IsFiltered(fd, includes, excludes))
+          if (IsFiltered(item, includes, excludes))
             isolatedFile = item;
       }
       folder->Unlock();

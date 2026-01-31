@@ -191,18 +191,21 @@ bool ISimpleGameListView::CollectHelpItems(Help& help)
 
   help.Set(Help::Valid(), _("LAUNCH"));
 
-  if (Gamelist().GetSelectedGame()->System().Descriptor().HasNetPlayCores() && MenuFilter::ShouldEnableFeature(MenuFilter::Netplay))
-    help.Set(HelpType::X, _("NETPLAY"));
-  else
+  if (Gamelist().HasGame())
   {
-    if (HasCurrentGameP2K() && MenuFilter::ShouldEnableFeature(MenuFilter::P2K))
-      help.Set(HelpType::X, _("P2K CONTROLS"));
+    if (Gamelist().GetSelectedGame()->System().Descriptor().HasNetPlayCores() && MenuFilter::ShouldEnableFeature(MenuFilter::Netplay))
+      help.Set(HelpType::X, _("NETPLAY"));
+    else
+    {
+      if (HasCurrentGameP2K() && MenuFilter::ShouldEnableFeature(MenuFilter::P2K))
+        help.Set(HelpType::X, _("P2K CONTROLS"));
+    }
+    FileData* fd = Gamelist().GetSelectedGame();
+    if ((!fd->TopAncestor().ReadOnly() || fd->TopAncestor().PreInstalled())
+        && MenuFilter::ShouldEnableFeature(MenuFilter::Favorites)
+        && RecalboxConf::Instance().GetEnableEditFavorites())
+      help.Set(HelpType::Y, IsFavoriteSystem() ? _("Remove from favorite") : _("Favorite"));
   }
-  FileData* fd = Gamelist().GetSelectedGame();
-  if ((!fd->TopAncestor().ReadOnly() || fd->TopAncestor().PreInstalled())
-      && MenuFilter::ShouldEnableFeature(MenuFilter::Favorites)
-      && RecalboxConf::Instance().GetEnableEditFavorites())
-    help.Set(HelpType::Y, IsFavoriteSystem() ? _("Remove from favorite") : _("Favorite"));
 
   if (!hideSystemView)
     help.Set(Help::Cancel(), _("BACK"));

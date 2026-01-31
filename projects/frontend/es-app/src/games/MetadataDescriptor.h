@@ -113,7 +113,7 @@ class MetadataDescriptor
 
     /*!
      * Return the first static internal field descriptor reference
-     * @param Type ObjectType from which to retrieve
+     * @param type ObjectType from which to retrieve
      * @param count Number of actual field descriptor available
      * @return first static internal field descriptor reference
      */

@@ -818,10 +818,6 @@ void DetailedGameListView::BuildList(FileData* target)
     }
   }
 
-  // Tate flag
-  bool onlyTate = RecalboxConf::Instance().GetShowOnlyTateGames();
-  bool onlyYoko = RecalboxConf::Instance().GetShowOnlyYokoGames();
-
   // Region filtering?
   Regions::GameRegions currentRegion = Regions::Clamp(RecalboxConf::Instance().GetSystemRegionFilter(mSystem));
   bool activeRegionFiltering = false;
@@ -849,10 +845,6 @@ void DetailedGameListView::BuildList(FileData* target)
     if (activeRegionFiltering)
       if (!Regions::IsIn4Regions(item->Metadata().Region().Pack, currentRegion))
         colorIndexOffset = HighlightColor;
-    // Tate filtering
-    if (onlyTate && !RotationUtils::IsTate(item->Metadata().Rotation())) continue;
-    // Yoko filtering
-    if (onlyYoko && RotationUtils::IsTate(item->Metadata().Rotation())) continue;
     // Header?
     if (item->IsGame())
       if (HeaderData* header = NeedHeader(previous, item, hasTopFavorites); header != nullptr)
