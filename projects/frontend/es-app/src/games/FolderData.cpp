@@ -634,7 +634,7 @@ int FolderData::getItems(FileData::List& to, Filter includes, Filter excludes, b
         folder = subFolder;
         folder->Lock();
       }
-      if (folder->ChildrenCount() == 1)
+      if (folder->ChildrenCount() == 1 && mTopAncestor.RootSystem().VirtualType() != VirtualSystemType::Collections)
       {
         FileData* item = folder->FirstChild();
         if (item->IsGame())

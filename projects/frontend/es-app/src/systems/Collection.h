@@ -11,7 +11,6 @@ class Collection : public IFilter
 {
   struct Game
   {
-    String mSystem;
     String mPath;
   };
 

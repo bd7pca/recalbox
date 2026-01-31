@@ -39,19 +39,21 @@ Collection::Collection(XmlNode& collection)
 
   XmlNode filters = collection.child("filters");
   mNameFilter = Xml::AsString(filters, "nameFilter", String::Empty);
-  mLicenceFilter = Xml::AsString(filters, "nameFilter", String::Empty);
+  mLicenceFilter = Xml::AsString(filters, "licenceFilter", String::Empty);
   mDescriptionFilter = Xml::AsString(filters, "descriptionFilter", String::Empty);
   mPlatformFilter = Xml::AsString(filters, "platformFilter", String::Empty);
   mRegionFilter = Xml::AsString(filters, "regionFilter", String::Empty);
   mSort = FileSorts::Sorts::SystemAscending;
 
 
-
-    for (XmlNode& game: collection.children("game"))
+    XmlNode games = collection.child("games");
+    for (XmlNode pathNode: games.children("path"))
     {
-      String system = Xml::AsString(game, "system", String::Empty);
-      String path = Xml::AsString(game, "path", String::Empty);
-      mGames.Add(new Game(system, path));
+     // String system = Xml::AsString(game, "system", String::Empty);
+      const String path = pathNode.text().as_string();
+
+
+      mGames.Add(new Game( path));
     }
 
 
@@ -67,7 +69,7 @@ bool Collection::ApplyFilter(const FileData& file)
 
   for (auto& game : mGames)
   {
-    if (file.System().Name() == game->mSystem && file.RomPath().Filename() == game->mPath)
+    if (file.RomPath().ToString() == game->mPath)
       return true;
   }
 
@@ -83,10 +85,12 @@ bool Collection::ApplyFilter(const FileData& file)
       if(file.Name().ToLowerCase().Contains(name.ToLowerCase()))
         return true;
 
-//  for(auto& licenceFilter : mLicenceFilter.Split(','))
-//    for (auto& gameLicence : file.Metadata().Licences())
-//    if(String(gameLicence).ToLowerCase().Contains(licenceFilter.ToLowerCase()))
-//      nameMatch = true;
+  if(!mLicenceFilter.empty() && !file.Metadata().Licences().empty())
+  for(auto& licenceFilter : mLicenceFilter.Split(','))
+    for (auto& gameLicence : file.Metadata().Licences().Split('|'))
+    if(String(gameLicence).ToLowerCase().ToTrim().Contains(licenceFilter.ToLowerCase().ToTrim()))
+      return  true;
+
 //  if(mLicenceFilter == String::Empty) licenceMatch = true;
 //
 //

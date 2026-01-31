@@ -808,7 +808,7 @@ void SystemManager::PopulateCollectionsSystem(SystemData* system)
         for (const RootFolderData* root : regular->MasterRoot().SubRoots())
           if (!root->Virtual())
           {
-            FileData::List list = root->GetFilteredItemsRecursively(filter, true);
+            FileData::List list = root->GetFilteredItemsRecursively(filter, true, true);
             allGames.CopyFrom(list);
           }
         // doppleganger must be built using file only
