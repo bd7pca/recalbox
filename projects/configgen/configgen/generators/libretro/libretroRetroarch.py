@@ -54,7 +54,6 @@ class LibretroRetroarch:
         'gamecube',
         'intellivision',
         'jaguar',
-        'mame',
         'n64',
         'naomi',
         'naomi2',
