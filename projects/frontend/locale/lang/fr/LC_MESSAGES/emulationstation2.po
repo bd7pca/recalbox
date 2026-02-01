@@ -5133,7 +5133,7 @@ msgid "SYSTEM-LIST & GAMELIST SETTINGS"
 msgstr "OPTIONS DES LISTE DES SYSTÈMES & JEUX"
 
 msgid "Configure system and gamelist filters and options"
-msgstr "Configure les filtres et options des liste des systèmes et jeux."
+msgstr "Configure les filtres et options des listes des systèmes et jeux."
 
 msgid "SYSTEM LISTS"
 msgstr "LISTES DE SYSTÈME"
