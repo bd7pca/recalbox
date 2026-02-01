@@ -402,9 +402,11 @@ class LibretroGenerator(Generator):
         if system.Core in glCores or system.HasShaderFile:
             retroarchConfig.setString("video_driver", "gl")
         elif Vulkan.vulkanAvailable() and system.Core in vulkanCores and system.VulkanDriver and not naomi2OnPi5:
+            retroarchConfig.setString("video_driver", "vulkan")
             if system.CRTEnabled and system.Core == "dolphin":
                 createCrtDesktopRes(getCrtResolution(system), system)
-            retroarchConfig.setString("video_driver", "vulkan")
+            if system.CRTEnabled and system.Core == "flycast-next":
+                retroarchConfig.setString("video_driver", "glcore")
         else:
             retroarchConfig.setString("video_driver", "glcore")
         retroarchConfig.saveFile()
