@@ -304,8 +304,8 @@ static int cardreader_probe(struct i2c_client *client) {
   int firmware_to_check = hw_version == 1 ? recalbox_card_reader_proto_bin_version : (hw_version == 0xf ? recalbox_card_reader_1_1_bin_version : recalbox_card_reader_bin_version);
 
   int firmare_version = i2c_smbus_read_byte_data(card_client, FIRMWARE_VERSION_COMMAND);
-  if(firmare_version < 0) {
-    dev_info(&client->dev, "cardreader_probe: Unable to get firmware version on card reader reader. Must be a proto.\n");
+  if(firmare_version <= 0) {
+    dev_info(&client->dev, "cardreader_probe: Unable to get firmware version on card reader reader.\n");
     return 0;
   }
 
