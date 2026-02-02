@@ -55,6 +55,7 @@ static int cardreader_read(int command, enum DataType dtype)
       break;
     }
   }
+  usleep_range(20000, 40000);
   mutex_unlock(&process_mutex);
   return res;
 }
@@ -115,6 +116,7 @@ static ssize_t cardreader_reset_store(struct  kobject *kobj, struct kobj_attribu
   unsigned char cmd = RESET_ASSOCIATION;
   mutex_lock(&process_mutex);
   int err = i2c_master_send(card_client, &cmd, 1);
+  usleep_range(20000, 40000);
   mutex_unlock(&process_mutex);
   if(err < 0) {
     dev_err(&card_client->dev, "cardreader_reset_store: Unable to reset association on card reader.\n");
@@ -148,6 +150,7 @@ static ssize_t cardreader_association_store(struct  kobject *kobj, struct kobj_a
 
   mutex_lock(&process_mutex);
   int err = i2c_master_send(card_client, message, count+1);
+  usleep_range(20000, 40000);
   mutex_unlock(&process_mutex);
   if(err < 0) {
     kfree(message);
@@ -164,6 +167,7 @@ static ssize_t cardreader_association_show(struct kobject *kobj, struct kobj_att
   char command = GET_GAME_FOR_CARD_LEN;
   mutex_lock(&process_mutex);
   int err = i2c_master_send(card_client, &command , 1);
+  usleep_range(20000, 40000);
 
   if(err < 0){
     dev_err(&card_client->dev, "cardreader_association_show: Could not request association\n");
@@ -172,6 +176,7 @@ static ssize_t cardreader_association_show(struct kobject *kobj, struct kobj_att
   }
   // Read len
   err = i2c_master_recv(card_client, size, 2);
+  usleep_range(20000, 40000);
   if(err != 2){
     dev_err(&card_client->dev, "cardreader_association_show: Could not read association string len\n");
     mutex_unlock(&process_mutex);
@@ -189,7 +194,9 @@ static ssize_t cardreader_association_show(struct kobject *kobj, struct kobj_att
   command = GET_GAME_FOR_CARD;
   char received[4096] = {};
   err = i2c_master_send(card_client, &command , 1);
+  usleep_range(20000, 40000);
   err = i2c_master_recv(card_client, received, toRead);
+  usleep_range(20000, 40000);
   mutex_unlock(&process_mutex);
 
   if(err != toRead){
