@@ -13,8 +13,10 @@
 #include "sdl2/ISdl2EventNotifier.h"
 #include "systems/LightGunDatabase.h"
 
+class ResolutionAdapter;
+
 class GameRunner : public StaticLifeCycleControler<GameRunner>
-                 , public IScraperEngineFreezer
+                   , public IScraperEngineFreezer
 {
   public:
     /*!
@@ -32,15 +34,17 @@ class GameRunner : public StaticLifeCycleControler<GameRunner>
 
     /*!
      * @brief Run game
+     * @param resolutionAdapter Resolution adapter instance
      * @param game Game to run
      * @param emulator Emulator data
-     * @param netplay Netplay data
+     * @param data Game related information
      * @return True if the game ran fine, false otherwise
      */
-    bool RunGame(FileData& game, const EmulatorData& emulator, const GameLinkedData& data);
+    bool RunGame(ResolutionAdapter& resolutionAdapter, FileData& game, const EmulatorData& emulator, const GameLinkedData& data);
 
     /*!
      * @brief Create basic command line for starting a game
+     * @param resolutionAdapter Resolution adapter instance
      * @param game Game to run
      * @param emulator Emulator data
      * @param core the core to run
@@ -50,7 +54,7 @@ class GameRunner : public StaticLifeCycleControler<GameRunner>
      * @param demo is it for a demo ?
      * @return The command line
      */
-    String CreateCommandLine(const FileData& game, const EmulatorData& emulator, const String& core, const GameLinkedData& data,const InputMapper& mapper, bool debug, bool demo);
+    String CreateCommandLine(ResolutionAdapter& resolutionAdapter, const FileData& game, const EmulatorData& emulator, const String& core, const GameLinkedData& data,const InputMapper& mapper, bool debug, bool demo);
 
     /*!
      * @brief Initialize demo launching
@@ -65,13 +69,14 @@ class GameRunner : public StaticLifeCycleControler<GameRunner>
 
     /*!
      * @brief Run a game demo
+     * @param resolutionAdapter Resolution adapter instance
      * @param game Game to run
      * @param emulator Emulator data
      * @param duration Duraction in second
      * @param infoscreenduration Info screen duration in second
      * @return True if the demo exited on user request
      */
-    bool DemoRunGame(const FileData& game, const EmulatorData& emulator, int duration, int infoscreenduration);
+    bool DemoRunGame(ResolutionAdapter& resolutionAdapter, const FileData& game, const EmulatorData& emulator, int duration, int infoscreenduration);
 
     /*!
      * @brief Run kodi

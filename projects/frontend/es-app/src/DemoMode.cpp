@@ -6,6 +6,7 @@
 #include "utils/Log.h"
 #include "systems/SystemManager.h"
 #include "MainRunner.h"
+#include "ResolutionAdapter.h"
 
 DemoMode::DemoMode(WindowManager& window, SystemManager& systemManager)
   : mWindow(window)
@@ -32,6 +33,9 @@ void DemoMode::runDemo()
   (void)shouldStop.Delete();
   { LOG(LogDebug) << "[DemoMode] Starting demo mode"; }
 
+  ResolutionAdapter resolutionAdapter;
+  resolutionAdapter.Initialize(true);
+
   for(FileData* game = mGameSelector.NextGame();
       game != nullptr;
       game = mGameSelector.NextGame())
@@ -46,7 +50,7 @@ void DemoMode::runDemo()
     int duration = RecalboxConf::Instance().GetSystemDemoDuration(game->System());
     // Run game
     EmulatorData emulator = EmulatorManager::GetGameEmulator(*game);
-    if (GameRunner::Instance().DemoRunGame(*game, emulator, duration, mInfoScreenDuration) || shouldStop.Exists())
+    if (GameRunner::Instance().DemoRunGame(resolutionAdapter, *game, emulator, duration, mInfoScreenDuration) || shouldStop.Exists())
     {
       { LOG(LogDebug) << "[DemoMode] Stopping demo mode"; }
       mWindow.DoWake();

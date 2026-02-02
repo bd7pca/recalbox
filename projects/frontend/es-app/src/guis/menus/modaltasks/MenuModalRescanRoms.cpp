@@ -54,7 +54,7 @@ void MenuModalRescanRoms::TaskComplete(const bool& result)
                    (_F(_N("{0} game has been removed from your gamelists", "{0} games have been removed from your gamelists", mTotalRemoved)) / mTotalRemoved)()).Append(String::CRLF)
            .Append(mTotalAdded == 0 ? _("No game has been added to your gamelists") :
                    (_F(_N("{0} game has been added to your gamelists", "{0} games have been added to your gamelists", mTotalAdded)) / mTotalAdded)());
-  if (mTotalAdded != 0)
+  if (mTotalAdded != 0 && PatronInfo::Instance().IsPatron())
     modalText.Append(String::CRLF).Append(String::CRLF)
              .Append(_("Would you like to scrape newly added games now, using your current scraper configuration?"));
 

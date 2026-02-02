@@ -47,6 +47,7 @@ HttpClient::~HttpClient()
 
 bool HttpClient::GetFileSize(const String& url, int& size)
 {
+  size = -1;
   if (mHandle != nullptr)
   {
     curl_easy_setopt(mHandle, CURLOPT_HEADER, 1);
@@ -61,11 +62,10 @@ bool HttpClient::GetFileSize(const String& url, int& size)
       curl_off_t cl;
       curl_easy_getinfo(mHandle, CURLINFO_CONTENT_LENGTH_DOWNLOAD_T, &cl);
       size = (int)cl;
+      return true;
     }
-    else size = -1;
   }
   return false;
-
 }
 
 bool HttpClient::Execute(const String& url, String& output, bool autoResume, int tries)

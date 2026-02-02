@@ -796,7 +796,7 @@ void DetailedGameListView::BuildList(FileData* target)
 {
   // Reorder favorites
   bool hasTopFavorites = false;
-  if (!IsFavoriteSystem() && RecalboxConf::Instance().GetFavoritesFirst())
+  if (!mSystem.IsFavorite() && !mSystem.IsLastPlayed() && RecalboxConf::Instance().GetFavoritesFirst())
   {
     // Has any favorite?
     for(int t = mGamelist.Count() - 1, i = (mGamelist.Count() + 1) / 2; --i >= 0; )
@@ -817,10 +817,6 @@ void DetailedGameListView::BuildList(FileData* target)
       for(int i = favoriteCount; --i >= 0; ) mGamelist.Swap(i, favoriteBase + i);
     }
   }
-
-  // Tate flag
-  bool onlyTate = RecalboxConf::Instance().GetShowOnlyTateGames();
-  bool onlyYoko = RecalboxConf::Instance().GetShowOnlyYokoGames();
 
   // Region filtering?
   Regions::GameRegions currentRegion = Regions::Clamp(RecalboxConf::Instance().GetSystemRegionFilter(mSystem));
@@ -849,10 +845,6 @@ void DetailedGameListView::BuildList(FileData* target)
     if (activeRegionFiltering)
       if (!Regions::IsIn4Regions(item->Metadata().Region().Pack, currentRegion))
         colorIndexOffset = HighlightColor;
-    // Tate filtering
-    if (onlyTate && !RotationUtils::IsTate(item->Metadata().Rotation())) continue;
-    // Yoko filtering
-    if (onlyYoko && RotationUtils::IsTate(item->Metadata().Rotation())) continue;
     // Header?
     if (item->IsGame())
       if (HeaderData* header = NeedHeader(previous, item, hasTopFavorites); header != nullptr)
@@ -1249,7 +1241,7 @@ String DetailedGameListView::GetSimplifiedElapsedTime(const TimeSpan& span)
 {
   if (span.TotalDays() > (365 * 20)) return _("Never played");
   if (span.TotalDays() > 365) return (_F(_("{0} Years ago...")) / (span.TotalDays() / 365))();
-  if (span.TotalDays() >= 30) return (_F(_("{0} Month ago...")) / (span.TotalDays() / 30))();
+  if (span.TotalDays() >= 31) return (_F(_("{0} Month ago...")) / (int)((float)span.TotalDays() / 30.5f))();
   if (span.TotalDays() > 0) return (_F(_("{0} Days ago...")) / span.TotalDays())();
   if (span.TotalHours() > 0) return (_F(_("{0} Hours ago...")) / span.TotalHours())();
   return _("A short while ago");

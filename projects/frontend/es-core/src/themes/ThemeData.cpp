@@ -10,7 +10,7 @@
 HashSet<String> ThemeData::mNoProcessAttributes;
 
 // helper
-unsigned int ThemeData::getHexColor(const char* str)
+unsigned int ThemeData::getHexColor(const char* str, const pugi::xml_node& node)
 {
   if(str == nullptr)
   {
@@ -22,7 +22,7 @@ unsigned int ThemeData::getHexColor(const char* str)
   string.Append(str);
   int val = 0;
   if ((string.Count() != 7 && string.Count() != 9) || !string.TryAsInt(val))
-    { LOGT(LogError) << "[Theme] " << FileList() << "Invalid color (bad length, \"" + String(str) + "\" - must be 6 or 8)"; }
+    { LOGT(LogError) << "[Theme] " << FileList(node) << "Invalid color (bad length, \"" + String(str) + "\" - must be 6 or 8)"; }
 
   if (string.Count() == 7) val = (val << 8) | 0xFF;
   return (unsigned int)val;
@@ -181,10 +181,10 @@ void ThemeData::parseVariables(const pugi::xml_node& root)
         {
           pugi::xml_attribute nameAttribute = var.attribute("name");
           pugi::xml_attribute valueAttribute = var.attribute("value");
-          if (!nameAttribute || !valueAttribute) { LOGT(LogError) << "[Theme] " << FileList() << " Variable missing name or value attribute!"; continue; }
+          if (!nameAttribute || !valueAttribute) { LOGT(LogError) << "[Theme] " << FileList(var) << " Variable missing name or value attribute!"; continue; }
           String name = nameAttribute.as_string();
           String value = valueAttribute.as_string();
-          if (name.empty()) { LOGT(LogError) << "[Theme] " << FileList() << " Variable has empty name!"; continue; }
+          if (name.empty()) { LOGT(LogError) << "[Theme] " << FileList(var) << " Variable has empty name!"; continue; }
           mVariables.Add(name, value);
           found = true;
         }
@@ -221,10 +221,10 @@ void ThemeData::parseIncludes(const pugi::xml_node& root, bool mainTheme)
 
           pugi::xml_document includeDoc;
           pugi::xml_parse_result result = includeDoc.load_string(mCache.File(path).data());
-          if(!result) { LOGT(LogError) << "[Theme] " << FileList() << errorString + "Error parsing file: \n    " + result.description(); }
+          if(!result) { LOGT(LogError) << "[Theme] " << FileList(node) << errorString + "Error parsing file: \n    " + result.description(); }
 
           pugi::xml_node newRoot = includeDoc.child("theme");
-          if(!newRoot) { LOGT(LogError) << "[Theme] " << FileList() << errorString + "Missing <theme> tag!"; }
+          if(!newRoot) { LOGT(LogError) << "[Theme] " << FileList(node) << errorString + "Missing <theme> tag!"; }
 
           parseIncludes(newRoot, mainTheme);
           parseViews(newRoot);
@@ -260,7 +260,7 @@ void ThemeData::parseFeatures(const pugi::xml_node& root)
   for (pugi::xml_node node = root.child("feature"); node != nullptr; node = node.next_sibling("feature"))
   {
     if(!node.attribute("supported"))
-    { LOGT(LogError) << "[Theme] " << FileList() << "Feature missing \"supported\" attribute!"; continue; }
+    { LOGT(LogError) << "[Theme] " << FileList(node) << "Feature missing \"supported\" attribute!"; continue; }
 
     const String supportedAttr = mVariables.Resolve(node.attribute("supported").as_string());
     if (ThemeSupport::SupportedFeatures().contains(supportedAttr))
@@ -273,7 +273,7 @@ void ThemeData::parseViews(const pugi::xml_node& root)
   // parse views
   for (pugi::xml_node node = root.child("view"); node != nullptr; node = node.next_sibling("view"))
   {
-    if(!node.attribute("name")) { LOGT(LogError) << "[Theme] " << FileList() << "View missing \"name\" attribute!"; continue; }
+    if(!node.attribute("name")) { LOGT(LogError) << "[Theme] " << FileList(node) << "View missing \"name\" attribute!"; continue; }
     if (!Condition(node)) continue;
     for(String& viewName : mVariables.Resolve(node.attribute("name").as_string()).LowerCase().Split(','))
     {
@@ -318,14 +318,14 @@ void ThemeData::parseView(const pugi::xml_node& root, ThemeView& view, bool forc
     }
 
     if (!node.attribute("name"))
-    { LOGT(LogError) << "[Theme] " << FileList() << "Element of type \"" << typeString << R"(" missing "name" attribute!)"; continue; }
+    { LOGT(LogError) << "[Theme] " << FileList(node) << "Element of type \"" << typeString << R"(" missing "name" attribute!)"; continue; }
     if (!IsMatchingLocaleOrRegionOrNeutral(typeString)) continue;
 
     // Process normal item type
     ThemeElementType* type = ThemeSupport::ElementType().try_get(typeString);
-    if (type == nullptr) { LOGT(LogError) << "[Theme] " << FileList() << "Unknown element of type \"" << typeString << "\"!"; continue; }
+    if (type == nullptr) { LOGT(LogError) << "[Theme] " << FileList(node) << "Unknown element of type \"" << typeString << "\"!"; continue; }
     const ThemePropertyNameBits* properties = ThemeSupport::ElementMap().try_get(*type);
-    if (properties == nullptr) { LOGT(LogError) << "[Theme] " << FileList() << " Cannot get properties of element of type \"" << typeString << "\"!"; continue; }
+    if (properties == nullptr) { LOGT(LogError) << "[Theme] " << FileList(node) << " Cannot get properties of element of type \"" << typeString << "\"!"; continue; }
 
     if (IsMatchingRegionOldTag(node))
     {
@@ -384,11 +384,11 @@ void ThemeData::parseElement(const pugi::xml_node& root, const ThemePropertyName
     // Check object property
     if (property == nullptr || !typeList.IsSet(*property))
     {
-      { LOGT(LogError) << "[Theme] " << FileList() << "Unknown property type \"" + name + "\" (for element " << elementNode << " of type " << root.name() << ")."; }
+      { LOGT(LogError) << "[Theme] " << FileList(root) << "Unknown property type \"" + name + "\" (for element " << elementNode << " of type " << root.name() << ")."; }
       continue;
     }
     // Process
-    parseProperty(elementNode, *property, mVariables.Resolve(attribute.as_string()).Trim(), element);
+    parseProperty(root, elementNode, *property, mVariables.Resolve(attribute.as_string()).Trim(), element);
     if (localized && element.HasProperty(*property)) element.SetLocalized(*property); // Match!
   }
   // Process sub nodes
@@ -402,7 +402,7 @@ void ThemeData::parseElement(const pugi::xml_node& root, const ThemePropertyName
     // Check object property
     if (property == nullptr || !typeList.IsSet(*property))
     {
-      { LOGT(LogError) << "[Theme] " << FileList() << "Unknown property type \"" + name + "\" (for element " << elementNode << " of type " << root.name() << ")."; }
+      { LOGT(LogError) << "[Theme] " << FileList(node) << "Unknown property type \"" + name + "\" (for element " << elementNode << " of type " << root.name() << ")."; }
       continue;
     }
     // Get value from attribute or text
@@ -410,7 +410,7 @@ void ThemeData::parseElement(const pugi::xml_node& root, const ThemePropertyName
     // Process
     if (Condition(node))
     {
-      parseProperty(elementNode, *property, value.Trim(), element);
+      parseProperty(node, elementNode, *property, value.Trim(), element);
       if (localized && element.HasProperty(*property)) element.SetLocalized(*property); // Match!
     }
   }
@@ -440,7 +440,7 @@ bool ThemeData::IsPropertyMatchingLocaleOrRegionOrNeutral(ThemeElement& element,
   return true;
 }
 
-void ThemeData::parseProperty(const String& elementName, ThemePropertyName propertyName, String& value, ThemeElement& element)
+void ThemeData::parseProperty(const pugi::xml_node& node, const String& elementName, ThemePropertyName propertyName, String& value, ThemeElement& element)
 {
   // Check variables
   ThemeContexts context = mResolver.AnalyseContextualVariables(value);
@@ -454,7 +454,7 @@ void ThemeData::parseProperty(const String& elementName, ThemePropertyName prope
       if (ThemeElement::ConvertPair(value, x, y))
         element.AddVectorProperty(propertyName, x, y);
       else
-        { LOGT(LogError) << "[Theme] " << FileList() << "invalid normalized pair (property \"" << ThemeSupport::ReversePropertyName(propertyName) << "\", value \"" << value << "\")"; }
+        { LOGT(LogError) << "[Theme] " << FileList(node) << "invalid normalized pair (property \"" << ThemeSupport::ReversePropertyName(propertyName) << "\", value \"" << value << "\")"; }
       break;
     }
     case ThemePropertyType::String:
@@ -475,14 +475,14 @@ void ThemeData::parseProperty(const String& elementName, ThemePropertyName prope
     }
     case ThemePropertyType::Color:
     {
-      element.AddIntProperty(propertyName, (int) getHexColor(value.c_str()));
+      element.AddIntProperty(propertyName, (int) getHexColor(value.c_str(), node));
       break;
     }
     case ThemePropertyType::Float:
     {
       float floatVal = 0;
       if (!value.TryAsFloat(floatVal))
-      { LOGT(LogError) << "[Theme] " << FileList() << "invalid float value (property \"" << ThemeSupport::ReversePropertyName(propertyName) << "\", value \"" + value + "\")"; }
+      { LOGT(LogError) << "[Theme] " << FileList(node) << "invalid float value (property \"" << ThemeSupport::ReversePropertyName(propertyName) << "\", value \"" + value + "\")"; }
       element.AddFloatProperty(propertyName, floatVal);
       break;
     }
@@ -494,7 +494,7 @@ void ThemeData::parseProperty(const String& elementName, ThemePropertyName prope
       break;
     }
     default:
-    { LOGT(LogError) << "[Theme] " << FileList() << "Unknown ThemeSupport::ElementPropertyType for \"" << elementName << "\", property " << ThemeSupport::ReversePropertyName(propertyName); }
+    { LOGT(LogError) << "[Theme] " << FileList(node) << "Unknown ThemeSupport::ElementPropertyType for \"" << elementName << "\", property " << ThemeSupport::ReversePropertyName(propertyName); }
   }
 }
 
@@ -671,11 +671,18 @@ bool ThemeData::isFolderHandled() const
 
 String ThemeData::FileList()
 {
-  String result;
-  result = "from theme \"" + mIncludePathStack.front().ToString() + "\"\n";
+  String result = "from theme \"" + mIncludePathStack.front().ToString() + "\"\n";
   for (auto it = mIncludePathStack.begin() + 1; it != mIncludePathStack.end(); it++)
     result += "  (from included file \"" + (*it).ToString() + "\")\n";
   result += "    ";
+  return result;
+}
+
+String ThemeData::FileList(const pugi::xml_node& node)
+{
+  String result = String("Path : ").Append((node.path('/')))
+                                            .Append(String::CRLF)
+                                            .Append(FileList());
   return result;
 }
 
@@ -744,7 +751,7 @@ void ThemeData::PickRandomPath(String& value, String& randomPath)
   value.Replace(sRandomMethod + args + ')', randomPath);
 }
 
-int ThemeData::ExtractLocalizedCode(String& name) const
+int ThemeData::ExtractLocalizedCode(String& name)
 {
   if (int pos = name.Find('.'); pos > 0 && pos < (int)name.size() - 2)
   {

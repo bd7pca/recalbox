@@ -21,7 +21,8 @@ class Texture
     explicit Texture(TextureHolder* textureHolder)
       : mTexture(textureHolder)
     {
-      mTexture->IncReference();
+      if (mTexture != nullptr)
+        mTexture->IncReference();
     }
 
     friend TextureManager;

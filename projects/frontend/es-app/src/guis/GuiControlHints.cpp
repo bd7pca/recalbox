@@ -18,6 +18,8 @@
 #include <themes/ThemeManager.h>
 #include <WindowManager.h>
 
+#include "components/PictureComponent.h"
+
 static const char* IconPathMap(PadItems padItems)
 {
   static const HashMap<PadItems, const char*> sIconPathMap =
@@ -158,10 +160,10 @@ GuiControlHints::GuiControlHints(WindowManager& window, const Path& romPath)
   mBackground.setCenterColor(menuTheme.Background().color);
   mBackground.setEdgeColor(menuTheme.Background().color);
 
-  NewFont* font = mWindow.HelpBar().TextFont();;
+  NewFont* font = mWindow.HelpBar().TextFont();
 
   // Keep in sync with HelpComponent to avoid rasterized svg to be stretched
-  const float height = Math::round(font->Height() * 1.75f);
+  const float height = Math::round((float)font->Height() * 1.75f);
 
   // Some calculation to adapt row/column regarding the number of items
   float windowWidth = Renderer::Instance().DisplayWidthAsFloat() * 0.60f;
@@ -173,7 +175,7 @@ GuiControlHints::GuiControlHints(WindowManager& window, const Path& romPath)
     mColumns = 2;
     windowWidth = Renderer::Instance().DisplayWidthAsFloat() * 0.90f;
   }
-  mGrid.SetGridDimensions({ mColumns * 5 + 2, mRows + 3 });
+  mGrid.SetGridDimensions({ (mColumns * 5) + 2, mRows + 3 });
 
   mGrid.SetRowHighlight(true, 2, mRows + 1);
   mGrid.SetColumnHighlight(false, 1, mColumns * 5);
@@ -185,6 +187,7 @@ GuiControlHints::GuiControlHints(WindowManager& window, const Path& romPath)
   int currentRow = 0;
   int currentCol = 0;
   String defaultComment = _("No comment available");
+  float margin = Renderer::Instance().DisplayHeightAsFloat() * 0.005f;
   for(const auto& hint : mapping.HintList())
   {
     int padNumber = hint.first.first;
@@ -194,17 +197,17 @@ GuiControlHints::GuiControlHints(WindowManager& window, const Path& romPath)
       comment = &defaultComment;
 
     std::shared_ptr<TextComponent> padIndex = std::make_shared<TextComponent>(window, IconTextMap(item, padNumber), font, menuTheme.Text().color, ::Alignment::CenterRight);
-    mGrid.setEntry(padIndex, { currentCol * 5 + 1, currentRow + 2 }, false, true, { 1, 1});
+    mGrid.setEntry(padIndex, { (currentCol * 5) + 1, currentRow + 2 }, false, true, { 1, 1});
 
     Path iconPath(IconPathMap(item));
-    std::shared_ptr<ImageComponent> icon = std::make_shared<ImageComponent>(window);
-    icon->setImage(iconPath, false);
-    icon->setResize(0, height);
-    icon->setColorShift(menuTheme.Text().color);
-    mGrid.setEntry(icon, { currentCol * 5 + 3, currentRow + 2}, false, false, { 1, 1});
+
+    std::shared_ptr<PictureComponent> icon = std::make_shared<PictureComponent>(window, iconPath, ImgProps::NoCache | ImgProps::KeepRatio, margin, margin);
+    //icon->setResize(0, height);
+    icon->setColor(menuTheme.Text().color);
+    mGrid.setEntry(icon, { (currentCol * 5) + 3, currentRow + 2}, false, true, { 1, 1});
 
     std::shared_ptr<TextScrollComponent> text = std::make_shared<TextScrollComponent>(window, *comment, menuTheme.Text().font, menuTheme.Text().color, ::Alignment::CenterLeft);
-    mGrid.setEntry(text, { currentCol * 5 + 5, currentRow + 2}, false, true, { 1, 1});
+    mGrid.setEntry(text, { (currentCol * 5) + 5, currentRow + 2}, false, true, { 1, 1});
 
     if (++currentRow >= mRows)
     {
@@ -214,8 +217,8 @@ GuiControlHints::GuiControlHints(WindowManager& window, const Path& romPath)
   }
 
   // Set Window position/size
-  float titleHeight = mTitle->getFont()->Height() * 2.6f;
-  setSize(windowWidth, (float)mRows * (font->Height() * 2.25f) + titleHeight + Renderer::Instance().DisplayHeightAsFloat() * 0.04f);
+  float titleHeight = (float)mTitle->getFont()->Height() * 2.6f;
+  setSize(windowWidth, ((float)mRows * ((float)font->Height() * 2.25f)) + titleHeight + (Renderer::Instance().DisplayHeightAsFloat() * 0.04f));
   setPosition((Renderer::Instance().DisplayWidthAsFloat() - mSize.x()) / 2, (Renderer::Instance().DisplayHeightAsFloat() - mSize.y()) / 2);
 }
 
@@ -224,7 +227,7 @@ void GuiControlHints::onSizeChanged()
   mBackground.fitTo(mSize, Vector3f::Zero(), Vector2f(-32, -32));
 
   // Title height
-  float titlePercent = (mTitle->getFont()->Height() * 2.6f) / mSize.y();
+  float titlePercent = ((float)mTitle->getFont()->Height() * 2.6f) / mSize.y();
 
   // Set rows
   mGrid.setRowHeightPerc(0, 0.02, false);
@@ -233,20 +236,20 @@ void GuiControlHints::onSizeChanged()
   for(int i = mRows; --i >= 0; )
     mGrid.setRowHeightPerc(i + 2, 0, false);
 
-  // icon/padnumber width
+  // icon/pad number width
   NewFont* font = mWindow.HelpBar().TextFont();
-  const float iconPercent = Math::round(font->Height() * 2.0f) / mSize.x();
+  const float iconPercent = Math::round((float)font->Height() * 2.0f) / mSize.x();
 
   //  Set columns
   mGrid.setColWidthPerc(0, 0.02, false);
-  mGrid.setColWidthPerc(mColumns * 5 + 1, 0.02, false);
+  mGrid.setColWidthPerc((mColumns * 5) + 1, 0.02, false);
   for(int i = mColumns; --i >= 0; )
   {
-    mGrid.setColWidthPerc(i * 5 + 1, iconPercent * 3, false);
-    mGrid.setColWidthPerc(i * 5 + 2, 0.02, false);
-    mGrid.setColWidthPerc(i * 5 + 3, iconPercent, false);
-    mGrid.setColWidthPerc(i * 5 + 4, 0.02, false);
-    mGrid.setColWidthPerc(i * 5 + 5, 0, false);
+    mGrid.setColWidthPerc((i * 5) + 1, iconPercent * 3, false);
+    mGrid.setColWidthPerc((i * 5) + 2, 0.02, false);
+    mGrid.setColWidthPerc((i * 5) + 3, iconPercent, false);
+    mGrid.setColWidthPerc((i * 5) + 4, 0.02, false);
+    mGrid.setColWidthPerc((i * 5) + 5, 0, false);
   }
 
   mGrid.setSize(mSize);
