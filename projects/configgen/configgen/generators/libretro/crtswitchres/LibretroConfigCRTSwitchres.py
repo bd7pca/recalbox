@@ -261,9 +261,12 @@ class LibretroConfigCRTSwitchres:
             if system.CRTAdapter == CRTAdapter.RECALBOXRGBJAMMA:
                 system.CRTVideoStandard = CRTVideoStandard.NTSC
 
-        if system.Name == "scummvm":
+        if system.Name == "scummvm" or system.Name == "dos":
             if ( CRTScreenType.kHz15 and system.CRTResolutionType == CRTResolutionType.Force480) or system.CRTResolutionType == CRTResolutionType.Force480i:
                 switchres_config = {"monitor": "generic_15", "user_mode": "0x480", "interlace": "1"}
+                self.create_switchres_ini(system, config, switchres_config)
+            if ( CRTScreenType.kHz15 and system.CRTResolutionType == CRTResolutionType.Force240):
+                switchres_config = {"monitor": "generic_15", "user_mode": "0x200", "interlace": "0"}
                 self.create_switchres_ini(system, config, switchres_config)
 
         if system.Rotation.isTate():
