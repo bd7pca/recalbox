@@ -26,9 +26,18 @@ class LibretroCores:
     def configureMAME2003plus(coreSettings: keyValueSettings):
         coreSettings.setString("mame2003-plus_analog", '"digital"')
 
-    @staticmethod
-    def configureMAME(coreSettings: keyValueSettings):
+    def configureMAME(self, coreSettings: keyValueSettings):
         coreSettings.setString("mame_read_config", '"enabled"')
+        coreSettings.setString("mame_mouse_enable", '"enabled"')
+        import shutil
+        import configgen.recalboxFiles as recalboxFiles
+        from pathlib import Path
+        Path(recalboxFiles.mameConfigFolder).mkdir(parents=True, exist_ok=True)
+        if self.system.CRTAdapter == CRTAdapter.RECALBOXRGBJAMMA:
+            mameControllerSettings = "/jamma.cfg"
+        else:
+            mameControllerSettings = "/keyboard.cfg"
+        shutil.copyfile(recalboxFiles.mameDefaultFolder + mameControllerSettings, recalboxFiles.mameSettingsFile)
 
     @staticmethod
     def configureOpera(coreSettings: keyValueSettings):
@@ -466,7 +475,9 @@ class LibretroCores:
             "bluemsx" : LibretroCores.configureBlueMSX,
             "dolphin": LibretroCores.configureDolphin,
             "mame2003_plus": LibretroCores.configureMAME2003plus,
-            "mame": LibretroCores.configureMAME,
+            "mame": self.configureMAME,
+            "mame0258": self.configureMAME,
+            "mame0278": self.configureMAME,
             "mupen64plus_nx" : LibretroCores.configureMUPEN64,
             "opera": LibretroCores.configureOpera,
             "parallel_n64": LibretroCores.configurePARALLELN64,
