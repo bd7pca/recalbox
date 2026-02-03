@@ -28,15 +28,17 @@ CardReader::CardReader(CardReaderListener* listener) :
     StaticLifeCycleControler<CardReader>("CardReader"),
     mListener(listener), updating(false), mLastAvailable(IsAvailable()), mLastCardPlugged(IsCardPlugged()), mSender(*this)
 {
-  systemUUID = CurrentCardSystemUUID();
-  romPath = CurrentCardRomPath();
-  if (mLastAvailable)
+
+  if (Path(FILE_DIR).IsDirectory())
   {
+    const Association asso = CurrentAssociation();
+    systemUUID = asso.systemUUID;
+    romPath = asso.game;
     {
       const RecalboxConf* conf = &RecalboxConf::Instance();
-      LOG(LogInfo) << "[CardReader] CardReader available, firmware version(" << GetCardReaderVersion() << "), plugged("
+      LOG(LogInfo) << "[CardReader] CardReader available("<< mLastAvailable << "), firmware version(" << GetCardReaderVersion() << "), plugged("
       << (IsCardPlugged() ? "true" : "false") << "), card uuid(" << GetCardUUIDString()
-      << "), card association(" << CurrentAssociation().systemUUID << "||" << CurrentAssociation().game
+      << "), card association(" << systemUUID << "||" << romPath
       << "), will boot on game(" << (ShouldBootOnGame() ? "true" : "false")
       << "), ConsoleMode(" << (conf->GetCRConsoleMode() ? "true" : "false")
       << "), ConsoleModeExit(" << conf->GetCRConsoleModeExit()
@@ -46,7 +48,7 @@ CardReader::CardReader(CardReaderListener* listener) :
     }
     Start("cardReader");
   }
-  else LOG(LogInfo) << "[CardReader] CardReader not available, not starting thread";
+  else LOG(LogInfo) << "[CardReader] CardReader not installed, not starting thread";
 }
 
 void CardReader::Run()
