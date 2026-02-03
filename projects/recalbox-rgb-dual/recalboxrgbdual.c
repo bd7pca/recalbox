@@ -584,12 +584,12 @@ static int dpidac_load_config(const char *configfile) {
           for(modeId = 0; modeId < ModeCount; modeId++){
             sprintf(optionbuffer, "mode.offset.%s.verticaloffset", ModeNames[modeId]);
             if (strcmp(optionname, optionbuffer) == 0) {
-              printk(KERN_INFO "[RECALBOXRGBDUAL]: setting %s to %d\n", optionbuffer, optionvalue);
+              //printk(KERN_INFO "[RECALBOXRGBDUAL]: setting %s to %d\n", optionbuffer, optionvalue);
               modeconfigs[modeId].voffset = optionvalue;
             }
             sprintf(optionbuffer, "mode.offset.%s.horizontaloffset", ModeNames[modeId]);
             if (strcmp(optionname, optionbuffer) == 0) {
-              printk(KERN_INFO "[RECALBOXRGBDUAL]: setting %s to %d\n", optionbuffer, optionvalue);
+              //printk(KERN_INFO "[RECALBOXRGBDUAL]: setting %s to %d\n", optionbuffer, optionvalue);
               modeconfigs[modeId].hoffset = optionvalue;
             }
           }
