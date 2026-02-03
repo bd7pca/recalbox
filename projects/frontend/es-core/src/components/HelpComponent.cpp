@@ -263,29 +263,43 @@ void HelpComponent::OnApplyThemeElement(const ThemeElement& element, ThemeProper
 
   mTextColor = (element.HasProperty(ThemePropertyName::TextColor)) ? (unsigned int)element.AsInt(ThemePropertyName::TextColor) : 0x777777FF;
   mIconColor = (element.HasProperty(ThemePropertyName::IconColor)) ? (unsigned int)element.AsInt(ThemePropertyName::IconColor) : 0x777777FF;
+  mFont = &FontManager::Instance().FromDefault(FONT_SIZE_SMALL, false);
   if(element.HasProperty(ThemePropertyName::FontSize) || element.HasProperty(ThemePropertyName::FontPath))
     mFont = &FontManager::Instance().FromTheme(element, ThemePropertyCategory::All, mFont);
 
   for(int i=Help::TypeCount(); --i>=0; )
     mImagesPath[i] = Path(IconPathMap().get_or_return_default(Help::TypeFromIndex(i)));
-  if(element.HasProperty(ThemePropertyName::IconUpDown))          mImagesPath[(int)HelpType::UpDown]        = Path(element.AsString(ThemePropertyName::IconUpDown));
-  if(element.HasProperty(ThemePropertyName::IconLeftRight))       mImagesPath[(int)HelpType::LeftRight]     = Path(element.AsString(ThemePropertyName::IconLeftRight));
-  if(element.HasProperty(ThemePropertyName::IconUpDownLeftRight)) mImagesPath[(int)HelpType::AllDirections] = Path(element.AsString(ThemePropertyName::IconUpDownLeftRight));
-  if(element.HasProperty(ThemePropertyName::IconA))               mImagesPath[(int)HelpType::A]             = Path(element.AsString(ThemePropertyName::IconA));
-  if(element.HasProperty(ThemePropertyName::IconB))               mImagesPath[(int)HelpType::B]             = Path(element.AsString(ThemePropertyName::IconB));
-  if(element.HasProperty(ThemePropertyName::IconX))               mImagesPath[(int)HelpType::X]             = Path(element.AsString(ThemePropertyName::IconX));
-  if(element.HasProperty(ThemePropertyName::IconY))               mImagesPath[(int)HelpType::Y]             = Path(element.AsString(ThemePropertyName::IconY));
-  if(element.HasProperty(ThemePropertyName::IconL))               mImagesPath[(int)HelpType::L]             = Path(element.AsString(ThemePropertyName::IconL));
-  if(element.HasProperty(ThemePropertyName::IconR))               mImagesPath[(int)HelpType::R]             = Path(element.AsString(ThemePropertyName::IconR));
-  if(element.HasProperty(ThemePropertyName::IconL2))              mImagesPath[(int)HelpType::L2]            = Path(element.AsString(ThemePropertyName::IconL2));
-  if(element.HasProperty(ThemePropertyName::IconR2))              mImagesPath[(int)HelpType::R2]            = Path(element.AsString(ThemePropertyName::IconR2));
-  if(element.HasProperty(ThemePropertyName::IconL2R2))            mImagesPath[(int)HelpType::L2R2]          = Path(element.AsString(ThemePropertyName::IconL2R2));
-  if(element.HasProperty(ThemePropertyName::IconL3))              mImagesPath[(int)HelpType::L3]            = Path(element.AsString(ThemePropertyName::IconL3));
-  if(element.HasProperty(ThemePropertyName::IconR3))              mImagesPath[(int)HelpType::R3]            = Path(element.AsString(ThemePropertyName::IconR3));
-  if(element.HasProperty(ThemePropertyName::IconL3R3))            mImagesPath[(int)HelpType::L3R3]          = Path(element.AsString(ThemePropertyName::IconL3R3));
-  if(element.HasProperty(ThemePropertyName::IconStart))           mImagesPath[(int)HelpType::Start]         = Path(element.AsString(ThemePropertyName::IconStart));
-  if(element.HasProperty(ThemePropertyName::IconSelect))          mImagesPath[(int)HelpType::Select]        = Path(element.AsString(ThemePropertyName::IconSelect));
-  if(element.HasProperty(ThemePropertyName::IconHotkey))          mImagesPath[(int)HelpType::HotkeyCombo]   = Path(element.AsString(ThemePropertyName::IconHotkey));
+  if(element.HasProperty(ThemePropertyName::IconUpDown))            mImagesPath[(int)HelpType::UpDown]            = Path(element.AsString(ThemePropertyName::IconUpDown));
+  if(element.HasProperty(ThemePropertyName::IconLeftRight))         mImagesPath[(int)HelpType::LeftRight]         = Path(element.AsString(ThemePropertyName::IconLeftRight));
+  if(element.HasProperty(ThemePropertyName::IconUpDownLeftRight))   mImagesPath[(int)HelpType::AllDirections]     = Path(element.AsString(ThemePropertyName::IconUpDownLeftRight));
+  if(element.HasProperty(ThemePropertyName::IconA))                 mImagesPath[(int)HelpType::A]                 = Path(element.AsString(ThemePropertyName::IconA));
+  if(element.HasProperty(ThemePropertyName::IconB))                 mImagesPath[(int)HelpType::B]                 = Path(element.AsString(ThemePropertyName::IconB));
+  if(element.HasProperty(ThemePropertyName::IconX))                 mImagesPath[(int)HelpType::X]                 = Path(element.AsString(ThemePropertyName::IconX));
+  if(element.HasProperty(ThemePropertyName::IconY))                 mImagesPath[(int)HelpType::Y]                 = Path(element.AsString(ThemePropertyName::IconY));
+  if(element.HasProperty(ThemePropertyName::IconL))                 mImagesPath[(int)HelpType::L]                 = Path(element.AsString(ThemePropertyName::IconL));
+  if(element.HasProperty(ThemePropertyName::IconR))                 mImagesPath[(int)HelpType::R]                 = Path(element.AsString(ThemePropertyName::IconR));
+  if(element.HasProperty(ThemePropertyName::IconLR))                mImagesPath[(int)HelpType::LR]                = Path(element.AsString(ThemePropertyName::IconLR));
+  if(element.HasProperty(ThemePropertyName::IconL2))                mImagesPath[(int)HelpType::L2]                = Path(element.AsString(ThemePropertyName::IconL2));
+  if(element.HasProperty(ThemePropertyName::IconR2))                mImagesPath[(int)HelpType::R2]                = Path(element.AsString(ThemePropertyName::IconR2));
+  if(element.HasProperty(ThemePropertyName::IconL2R2))              mImagesPath[(int)HelpType::L2R2]              = Path(element.AsString(ThemePropertyName::IconL2R2));
+  if(element.HasProperty(ThemePropertyName::IconL3))                mImagesPath[(int)HelpType::L3]                = Path(element.AsString(ThemePropertyName::IconL3));
+  if(element.HasProperty(ThemePropertyName::IconR3))                mImagesPath[(int)HelpType::R3]                = Path(element.AsString(ThemePropertyName::IconR3));
+  if(element.HasProperty(ThemePropertyName::IconL3R3))              mImagesPath[(int)HelpType::L3R3]              = Path(element.AsString(ThemePropertyName::IconL3R3));
+  if(element.HasProperty(ThemePropertyName::IconStart))             mImagesPath[(int)HelpType::Start]             = Path(element.AsString(ThemePropertyName::IconStart));
+  if(element.HasProperty(ThemePropertyName::IconSelect))            mImagesPath[(int)HelpType::Select]            = Path(element.AsString(ThemePropertyName::IconSelect));
+  if(element.HasProperty(ThemePropertyName::IconHotkey))            mImagesPath[(int)HelpType::HotkeyCombo]       = Path(element.AsString(ThemePropertyName::IconHotkey));
+  if(element.HasProperty(ThemePropertyName::IconJ1UpDownLeftRight)) mImagesPath[(int)HelpType::Joy1AllDirections] = Path(element.AsString(ThemePropertyName::IconJ1UpDownLeftRight));
+  if(element.HasProperty(ThemePropertyName::IconJ1UpDown))          mImagesPath[(int)HelpType::Joy1UpDown]        = Path(element.AsString(ThemePropertyName::IconJ1UpDown));
+  if(element.HasProperty(ThemePropertyName::IconJ1LeftRight))       mImagesPath[(int)HelpType::Joy1LeftRight]     = Path(element.AsString(ThemePropertyName::IconJ1LeftRight));
+  if(element.HasProperty(ThemePropertyName::IconJ2UpDownLeftRight)) mImagesPath[(int)HelpType::Joy2AllDirections] = Path(element.AsString(ThemePropertyName::IconJ2UpDownLeftRight));
+  if(element.HasProperty(ThemePropertyName::IconJ2UpDown))          mImagesPath[(int)HelpType::Joy2UpDown]        = Path(element.AsString(ThemePropertyName::IconJ2UpDown));
+  if(element.HasProperty(ThemePropertyName::IconJ2LeftRight))       mImagesPath[(int)HelpType::Joy2LeftRight]     = Path(element.AsString(ThemePropertyName::IconJ2LeftRight));
+  if(element.HasProperty(ThemePropertyName::IconHkA))               mImagesPath[(int)HelpType::HkA]               = Path(element.AsString(ThemePropertyName::IconHkA));
+  if(element.HasProperty(ThemePropertyName::IconHkB))               mImagesPath[(int)HelpType::HkB]               = Path(element.AsString(ThemePropertyName::IconHkB));
+  if(element.HasProperty(ThemePropertyName::IconHkL))               mImagesPath[(int)HelpType::HkL]               = Path(element.AsString(ThemePropertyName::IconHkL));
+  if(element.HasProperty(ThemePropertyName::IconHkR))               mImagesPath[(int)HelpType::HkR]               = Path(element.AsString(ThemePropertyName::IconHkR));
+  if(element.HasProperty(ThemePropertyName::IconHkX))               mImagesPath[(int)HelpType::HkX]               = Path(element.AsString(ThemePropertyName::IconHkX));
+  if(element.HasProperty(ThemePropertyName::IconHkY))               mImagesPath[(int)HelpType::HkY]               = Path(element.AsString(ThemePropertyName::IconHkY));
 
   if (mHelp.IsForcedPosition())
   {
@@ -327,6 +341,9 @@ void HelpComponent::ViewChanged(ViewType currentView, bool hasWindowOver)
     }
   }
   DoApplyThemeElement(*theme, viewName, "help", ThemePropertyCategory::All);
+
+  PurgeCache();
+  Refresh(mHelp, true);
 }
 
 void HelpComponent::PurgeCache()

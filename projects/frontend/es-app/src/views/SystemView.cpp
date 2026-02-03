@@ -58,6 +58,10 @@ void SystemView::AlignComponent(CarouselType carouselType, ::Alignment alignment
 
 void SystemView::AssignSystemLogo(const SystemData& system, const ThemeData& theme, Entry& entry)
 {
+  // Reset previous logo/text
+  entry.data.logo.reset();
+  entry.data.logotext.reset();
+
   // make logo
   const ThemeElement* logoElement = theme.Element("system", "logo", ThemeElementType::Image, ThemeElementType::None);
   bool hasLogo = logoElement != nullptr && logoElement->HasProperty(ThemePropertyName::Path);
@@ -791,6 +795,7 @@ void  SystemView::getDefaultElements()
 
   // System Info Bar
   mSystemInfo.setSize(mSize.x(), mSystemInfo.getFont()->Height()*2.2f);
+  mSystemInfo.setOrigin(0, 0);
   mSystemInfo.setPosition(0, (mCarousel.pos.y() + mCarousel.size.y() - 0.2f));
   mSystemInfo.setBackgroundColor(0xDDDDDDD8);
   mSystemInfo.setFont(&FontManager::Instance().FromDefault(Renderer::Instance().Is480pOrLower() ? FONT_SIZE_MEDIUM : FONT_SIZE_SMALL, false));

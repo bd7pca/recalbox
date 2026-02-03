@@ -48,11 +48,24 @@ void ThemeSupport::InitializeStatics()
       case ThemePropertyName::IconB: sArray[i] = ThemePropertyType::Path; break;
       case ThemePropertyName::IconColor: sArray[i] = ThemePropertyType::Color; break;
       case ThemePropertyName::IconBios:
+      case ThemePropertyName::IconCardReader:
       case ThemePropertyName::IconControllers:
       case ThemePropertyName::IconDownload:
       case ThemePropertyName::IconFastShutdown:
       case ThemePropertyName::IconGames:
+      case ThemePropertyName::IconHkA:
+      case ThemePropertyName::IconHkB:
+      case ThemePropertyName::IconHkL:
+      case ThemePropertyName::IconHkR:
+      case ThemePropertyName::IconHkX:
+      case ThemePropertyName::IconHkY:
       case ThemePropertyName::IconHotkey:
+      case ThemePropertyName::IconJ1LeftRight:
+      case ThemePropertyName::IconJ1UpDown:
+      case ThemePropertyName::IconJ1UpDownLeftRight:
+      case ThemePropertyName::IconJ2LeftRight:
+      case ThemePropertyName::IconJ2UpDown:
+      case ThemePropertyName::IconJ2UpDownLeftRight:
       case ThemePropertyName::IconKodi:
       case ThemePropertyName::IconL:
       case ThemePropertyName::IconL2:
@@ -62,6 +75,7 @@ void ThemeSupport::InitializeStatics()
       case ThemePropertyName::IconLeftRight:
       case ThemePropertyName::IconLicense:
       case ThemePropertyName::IconLists:
+      case ThemePropertyName::IconLR:
       case ThemePropertyName::IconNetwork:
       case ThemePropertyName::IconQuit:
       case ThemePropertyName::IconR:
@@ -76,6 +90,7 @@ void ThemeSupport::InitializeStatics()
       case ThemePropertyName::IconStart:
       case ThemePropertyName::IconSystem:
       case ThemePropertyName::IconTate:
+      case ThemePropertyName::IconThemes:
       case ThemePropertyName::IconUI:
       case ThemePropertyName::IconUpDown:
       case ThemePropertyName::IconUpDownLeftRight:
@@ -379,12 +394,25 @@ HashMap<ThemeElementType, ThemePropertyNameBits>& ThemeSupport::ElementMap()
           ThemePropertyName::IconL2R2,
           ThemePropertyName::IconL3,
           ThemePropertyName::IconL3R3,
+          ThemePropertyName::IconLR,
           ThemePropertyName::IconR,
           ThemePropertyName::IconR2,
           ThemePropertyName::IconR3,
           ThemePropertyName::IconStart,
           ThemePropertyName::IconSelect,
           ThemePropertyName::IconHotkey,
+          ThemePropertyName::IconHkA,
+          ThemePropertyName::IconHkB,
+          ThemePropertyName::IconHkL,
+          ThemePropertyName::IconHkR,
+          ThemePropertyName::IconHkX,
+          ThemePropertyName::IconHkY,
+          ThemePropertyName::IconJ1UpDownLeftRight,
+          ThemePropertyName::IconJ1UpDown,
+          ThemePropertyName::IconJ1LeftRight,
+          ThemePropertyName::IconJ2UpDownLeftRight,
+          ThemePropertyName::IconJ2UpDown,
+          ThemePropertyName::IconJ2LeftRight,
         },
       },
       {
@@ -419,7 +447,6 @@ HashMap<ThemeElementType, ThemePropertyNameBits>& ThemeSupport::ElementMap()
         {
           ThemePropertyName::IconKodi,
           ThemePropertyName::IconSystem,
-          ThemePropertyName::IconSystem,
           ThemePropertyName::IconUpdates,
           ThemePropertyName::IconControllers,
           ThemePropertyName::IconGames,
@@ -439,6 +466,8 @@ HashMap<ThemeElementType, ThemePropertyNameBits>& ThemeSupport::ElementMap()
           ThemePropertyName::IconTate,
           ThemePropertyName::IconArcade,
           ThemePropertyName::IconDownload,
+          ThemePropertyName::IconThemes,
+          ThemePropertyName::IconCardReader,
         },
       },
       {
@@ -568,12 +597,25 @@ HashMap<String, ThemePropertyName>& ThemeSupport::PropertyName()
     { "iconArcade", ThemePropertyName::IconArcade },
     { "iconB", ThemePropertyName::IconB },
     { "iconBios", ThemePropertyName::IconBios },
+    { "iconCardReader", ThemePropertyName::IconCardReader },
     { "iconColor", ThemePropertyName::IconColor },
     { "iconControllers", ThemePropertyName::IconControllers },
     { "iconDownload", ThemePropertyName::IconDownload },
     { "iconFastShutdown", ThemePropertyName::IconFastShutdown },
     { "iconGames", ThemePropertyName::IconGames },
+    { "iconHkA", ThemePropertyName::IconHkA },
+    { "iconHkB", ThemePropertyName::IconHkB },
+    { "iconHkL", ThemePropertyName::IconHkL },
+    { "iconHkR", ThemePropertyName::IconHkR },
+    { "iconHkX", ThemePropertyName::IconHkX },
+    { "iconHkY", ThemePropertyName::IconHkY },
     { "iconHotkey", ThemePropertyName::IconHotkey },
+    { "iconJ1LeftRight", ThemePropertyName::IconJ1LeftRight },
+    { "iconJ1UpDown", ThemePropertyName::IconJ1UpDown },
+    { "iconJ1UpDownLeftRight", ThemePropertyName::IconJ1UpDownLeftRight },
+    { "iconJ2LeftRight", ThemePropertyName::IconJ2LeftRight },
+    { "iconJ2UpDown", ThemePropertyName::IconJ2UpDown },
+    { "iconJ2UpDownLeftRight", ThemePropertyName::IconJ2UpDownLeftRight },
     { "iconKodi", ThemePropertyName::IconKodi },
     { "iconL", ThemePropertyName::IconL },
     { "iconL2", ThemePropertyName::IconL2 },
@@ -583,6 +625,7 @@ HashMap<String, ThemePropertyName>& ThemeSupport::PropertyName()
     { "iconLeftRight", ThemePropertyName::IconLeftRight },
     { "iconLicense", ThemePropertyName::IconLicense },
     { "iconList", ThemePropertyName::IconLists },
+    { "iconLR", ThemePropertyName::IconLR },
     { "iconNetwork", ThemePropertyName::IconNetwork },
     { "iconQuit", ThemePropertyName::IconQuit },
     { "iconR", ThemePropertyName::IconR },
@@ -597,6 +640,7 @@ HashMap<String, ThemePropertyName>& ThemeSupport::PropertyName()
     { "iconStart", ThemePropertyName::IconStart },
     { "iconSystem", ThemePropertyName::IconSystem },
     { "iconTate", ThemePropertyName::IconTate },
+    { "iconThemes", ThemePropertyName::IconThemes },
     { "iconUI", ThemePropertyName::IconUI },
     { "iconUpDown", ThemePropertyName::IconUpDown },
     { "iconUpDownLeftRight", ThemePropertyName::IconUpDownLeftRight },
@@ -679,12 +723,25 @@ String ThemeSupport::ReversePropertyName(ThemePropertyName name)
     { ThemePropertyName::IconArcade, "iconArcade" },
     { ThemePropertyName::IconB, "iconB" },
     { ThemePropertyName::IconBios, "iconBios" },
+    { ThemePropertyName::IconCardReader, "iconCardReader" },
     { ThemePropertyName::IconColor, "iconColor" },
     { ThemePropertyName::IconControllers, "iconControllers" },
     { ThemePropertyName::IconDownload, "iconDownload" },
     { ThemePropertyName::IconFastShutdown, "iconFastShutdown" },
     { ThemePropertyName::IconGames, "iconGames" },
+    { ThemePropertyName::IconHkA, "iconHkA" },
+    { ThemePropertyName::IconHkB, "iconHkB" },
+    { ThemePropertyName::IconHkL, "iconHkL" },
+    { ThemePropertyName::IconHkR, "iconHkR" },
+    { ThemePropertyName::IconHkX, "iconHkX" },
+    { ThemePropertyName::IconHkY, "iconHkY" },
     { ThemePropertyName::IconHotkey, "iconHotkey" },
+    { ThemePropertyName::IconJ1LeftRight, "iconJ1LeftRight"},
+    { ThemePropertyName::IconJ1UpDown, "iconJ1UpDown"},
+    { ThemePropertyName::IconJ1UpDownLeftRight, "iconJ1UpDownLeftRight"},
+    { ThemePropertyName::IconJ2LeftRight, "iconJ2LeftRight"},
+    { ThemePropertyName::IconJ2UpDown, "iconJ2UpDown"},
+    { ThemePropertyName::IconJ2UpDownLeftRight, "iconJ2UpDownLeftRight"},
     { ThemePropertyName::IconKodi, "iconKodi" },
     { ThemePropertyName::IconL, "iconL" },
     { ThemePropertyName::IconL2, "iconL2" },
@@ -694,6 +751,7 @@ String ThemeSupport::ReversePropertyName(ThemePropertyName name)
     { ThemePropertyName::IconLeftRight, "iconLeftRight" },
     { ThemePropertyName::IconLicense, "iconLicense" },
     { ThemePropertyName::IconLists, "iconList" },
+    { ThemePropertyName::IconLR, "iconLR" },
     { ThemePropertyName::IconNetwork, "iconNetwork" },
     { ThemePropertyName::IconQuit, "iconQuit" },
     { ThemePropertyName::IconR, "iconR" },
@@ -708,6 +766,7 @@ String ThemeSupport::ReversePropertyName(ThemePropertyName name)
     { ThemePropertyName::IconStart, "iconStart" },
     { ThemePropertyName::IconSystem, "iconSystem" },
     { ThemePropertyName::IconTate, "iconTate" },
+    { ThemePropertyName::IconThemes, "iconThemes" },
     { ThemePropertyName::IconUI, "iconUI" },
     { ThemePropertyName::IconUpDown, "iconUpDown" },
     { ThemePropertyName::IconUpDownLeftRight, "iconUpDownLeftRight" },
