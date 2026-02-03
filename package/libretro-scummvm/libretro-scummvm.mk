@@ -63,9 +63,13 @@ define LIBRETRO_SCUMMVM_INSTALL_DATAFILES
 	unzip -o $(@D)/backends/platform/libretro/scummvm.zip \
 		-d $(TARGET_DIR)/recalbox/share_init/bios \
 		scummvm/extra/*
+	cp -r $(TARGET_DIR)/recalbox/share_init/bios/scummvm/extra/* $(TARGET_DIR)/recalbox/share_init/bios/scummvm/
+	rm -Rf $(TARGET_DIR)/recalbox/share_init/bios/scummvm/extra
 	unzip -o $(@D)/backends/platform/libretro/scummvm.zip \
 		-d $(TARGET_DIR)/recalbox/share_upgrade/bios \
 		scummvm/extra/*
+	cp -r $(TARGET_DIR)/recalbox/share_upgrade/bios/scummvm/extra/* $(TARGET_DIR)/recalbox/share_init/bios/scummvm/
+	rm -Rf $(TARGET_DIR)/recalbox/share_upgrade/bios/scummvm/extra
 endef
 
 define LIBRETRO_SCUMMVM_INSTALL_THEMES
