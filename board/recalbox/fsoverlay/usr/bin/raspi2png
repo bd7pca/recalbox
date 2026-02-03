@@ -17,7 +17,7 @@ case "$ARCH" in
     *)
         if currentVideoOnCRT; then
             card=$(getCurrentCrtDriDevice)
-            res="scale=ih*4/3:ih"
+            res="ih*4/3:ih"
             # since some time the plane is bgra in ES and still bgr0 on games
             if grep -q "Action=run" /tmp/es_state.inf; then
               /usr/bin/ffmpeg -device $card -f kmsgrab -i - -vf 'hwdownload,format=bgr0' -framerate 1 -frames:v 1 "$2"
