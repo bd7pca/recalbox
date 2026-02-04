@@ -19,4 +19,20 @@
     <image>./media/images/liftoff.png</image>
     <genreid>256</genreid>
   </game>
+  <game source="Recalbox">
+    <hash>70E91F75</hash>
+    <genre>Puzzle-Game</genre>
+    <publisher>Retro Programmers United for Obscure Systems</publisher>
+    <developer>Baptiste BIDEAUX</developer>
+    <releasedate>20230101T000000</releasedate>
+    <image>./media/images/mabool.png</image>
+    <desc>Mabool, a spherical adventurer, finds himself locked in a dark castle. In order to escape, he will have to leave each of the rooms of this gloomy building, picking up all the stars and keys present, which will open the exit door.
+
+      But be careful, Mabool is spherical in shape, and once launched, it can only stop if it encounters an obstacle (wall, star or another object...). So be careful not to fall into the void. Each trip will have to be carefully considered... To help him, he will find on his way very useful objects.</desc>
+    <rating>0.00</rating>
+    <players>1</players>
+    <aliases>Mabool(ss)</aliases>
+    <name>Mabool</name>
+    <path>MABOOL-THOMSON-R1 (MO5).k7</path>
+  </game>
 </gameList>

@@ -21,6 +21,7 @@ as release notes for end user on a Recalbox upgrade.
 
 ### News
 - Add Mabool game on VG5000, by Baptiste BIDEAUX from the Retro Programmers United for Obscure Systems group
+- Add Mabool game on Thomson, by Baptiste BIDEAUX from the Retro Programmers United for Obscure Systems group
 - Add Theme Manager ! Install, uninstall & update themes from our online theme repository
 - New menus design, better, faster, stronger !
 - Add extension check when launching games to prevent running emulators on incompatible file extensions
@@ -71,18 +72,11 @@ as release notes for end user on a Recalbox upgrade.
 - Add libretro-ps2
 - Remove Linapple (obsolete Apple II emulator)
 - Add "reset emulator settings" option that makes all emulators returning to their factory defaults
-- Add offical lexaloffle pico8 core
-- Add Mohkey in GBC pre-installed games
 
 ### Improvements
 - New original system logos in the Frontend !
 - Add "Quick jump option" to jump in large gamelists (replace "Jump to letter")
 - Add option to disable ultra-fast scrolling in gamelists
-- Add gamelist decoration on the right side: regions flags, genre, players, support number & sypport types
-- Add script for support of Retroflag GPI Case 2 (at boot only) 
-  - unset in-case pad when HDMI is connected
-  - audio switching between in-case and HDMI
-  - Switch to recalbox-next theme when docked
 - Add sort by playing time & sort by regions
 - Remove overscan option in frontend
 - Add automatic multitap support on snes
@@ -121,7 +115,7 @@ as release notes for end user on a Recalbox upgrade.
   - No longer requires frontend reboot
   - Initial gamelist loading automatically removes deleted games 
   - The frontend detects file changes in rom folders and prompts for updating gamelists
-  - The frontend new detects external changes on gamelist.xml and prompts for reload
+  - The frontend new detects external changes on gamelistxml and prompts for reload
   - Updating gamelists detects added games and prompt for immediate scraping of new games ion background
 - Better support for newer rg353m (no more downclock needed)
 - Libretro Scummvm
@@ -147,17 +141,16 @@ as release notes for end user on a Recalbox upgrade.
   - Smoother interface, especially for slow media or NAS
   - Fixes issues with image-rich themes
 - Lots of improvements in themes:
-  - New variables (global, contextual and user)
+  - New variables (global, copntextual and user)
   - Free options: define your own options
   - New simplified writing style (use attributes instead of node)
   - Localizable text/image
   - Default logos available for all themes
   - ... and much more. Check the wiki for additional information
-- Debounce buttons & hats in frontend to avoid double clicks with zero-delay controllers
+- Debounce buttons & hats in frontend to avoid double clicks with zero-delay controlers
 - Make multiline texts scrollable using right joystick in system list (information) and gamelist (game synopsis)
 - Add menu entry (in System menu) to display current version's release notes
 - Show raspberry's amount of memory in System menu
-- Disable FBNEO rewind by default to avoid performance issues. Can be reenabled in advanced emulator settings.
 
 ### Fixes
 - Fix hidden and/or empty being shown after some user operations
@@ -175,7 +168,6 @@ as release notes for end user on a Recalbox upgrade.
 - Fix bios paths for libretro-mgba
 - fix force 480i for 240p scummvm games when 480i is selected in resolution popup
 - Fix disable service menu in fbneo for others players in netplay
-- Fix go to game from search and gameclip
 - Fix tate filtering
 - Fix non-working overlays in demo mode
 - Fix freezes and crashes in search windows
@@ -187,12 +179,10 @@ as release notes for end user on a Recalbox upgrade.
 - Fix UI of scraping window in low resolutions
 - Fixed display of A/B buttons in help when inversion is enabled
 - Fix some crashes in sound management
-- Fix fatal error in scraper (ignore the faulty game & continue)
+- Fix fatal error in scraper (ignore the faultly game & continue)
 - Fix resolutions in demo mode (Makes overlay working)
 - Fix P2K files & P2K Hint window
 - Fix multiple issues in TATE filtering
-- Fix controllers support with mupen64plus
-- Fix user overlays prevents games from working on 4/3 screen (for handled cases with dock)
 
 ### Bumps
 - Bump retroarch to 1.19.1
@@ -234,12 +224,6 @@ as release notes for end user on a Recalbox upgrade.
 - Bump RetroArch cheats
 - Bump kodi netflix plugin
 - Bump libretro-quasi88
-- Bump libretro-mednafen-saturn
-- Bump libretro-gearsystem
-- Bump libretro-genesisplusgx
-- Bump libretro-genesisplusgxwide
-- Bump libretro-desmume
-- Bump libretro-melonds
 
 ## Version 9.2.3-Pulstar
 
