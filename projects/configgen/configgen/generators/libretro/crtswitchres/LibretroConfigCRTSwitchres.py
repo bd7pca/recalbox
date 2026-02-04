@@ -133,7 +133,7 @@ class LibretroConfigCRTSwitchres:
 
         # RGB
         else:
-            if not system.CRTAdapter.supportsInterlaced() or system.CRTAvoidInterlaced:
+            if not system.CRTAdapter.supportsInterlaced() or system.CRTAvoidInterlaced or system.Name == "n64":
                 print("[CRTSwitchres]: will avoid interlaced")
                 config["crt_switch_resolution_no_interlaced"] = 1
 
