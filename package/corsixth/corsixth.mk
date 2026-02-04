@@ -4,8 +4,8 @@
 #
 ################################################################################
 
-# Commit of 2025/02/21
-CORSIXTH_VERSION = 82273234a003e8c2ebebd57f037136257a9a36fe
+# Commit of 2025/12/21
+CORSIXTH_VERSION = 0f3353488f13dd7ef9511277bb81ecac6036b6cc
 CORSIXTH_SITE = $(call github,CorsixTH,CorsixTH,$(CORSIXTH_VERSION))
 CORSIXTH_LICENSE = GPL-2.1
 CORSIXTH_LICENSE_FILES = License.txt
