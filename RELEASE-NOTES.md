@@ -28,6 +28,9 @@ as release notes for end user on a Recalbox upgrade.
 - Reintroduced Favorites on top of gamelist as an option
 - Add new menu to hide systems individually
 - Add user script menu to run scripts from the interface
+- Add detection of copied/modifier/removed roms in rom folder
+  - Rescan modified rom folders to detected added/removed games
+  - Option to scrape newly added roms (PATREON Only)
 - Add Hyper Neo-Geo 64 virtual system
 - Add VVVVVV port
 - Add support customize iso from Raspberry Pi Imager (add sshkey, wifi, hostname and password)
@@ -35,9 +38,12 @@ as release notes for end user on a Recalbox upgrade.
 - Add NetPlay support for cores libretro-gpsp and libretro-dosbox-pure
 - Add original xbox emulator (xemu)
 - Add new search by aliases or licences
-- Add new One Game One Rom (1G1R) feature
+- Add gamelist optional decoration on the right side: regions flags, genre, players, support number & support types
+- Add new One Game One Rom (1G1R)
+  - Choose your priority regions
+  - Also work on multidisc/multi-disk/multi-tape roms
 - Add new Atari core, HatariB set as new default emulator for Atari ST(E)/Mega ST(E)/TT/Falcon
-- Add AppleWin libretro core in Apple II system
+- Add AppleWin libretro core in Apple II system (up to date w/ standalone version)
 - Add libretro dolphin
 - Add Dolphin standalone for rpi4 and rpi5
 - Add guncon2 support for CRT tvs
@@ -58,15 +64,17 @@ as release notes for end user on a Recalbox upgrade.
 - Add Kodi Crunchyroll plugin
 - Add Orange PVR plugin
 - Add Model 3 (supermodel) in Pi5
+  - Add model3 games to the lightgun game list
 - Add Geargrafx core
-- Add Kodi PLEX plugin
-- Remove Linapple
 - Add Holani core (Atari Lynx)
 - Add libretro-ps2
+- Remove Linapple (obsolete Apple II emulator)
+- Add "reset emulator settings" option that makes all emulators returning to their factory defaults
 
 ### Improvements
 - New original system logos in the Frontend !
-- Add gamelist decoration on the right side: regions flags, genre, players, support number & sypport types
+- Add "Quick jump option" to jump in large gamelists (replace "Jump to letter")
+- Add option to disable ultra-fast scrolling in gamelists
 - Add sort by playing time & sort by regions
 - Remove overscan option in frontend
 - Add automatic multitap support on snes
@@ -117,10 +125,30 @@ as release notes for end user on a Recalbox upgrade.
 - Added auto-detection of Gamecube/Wii game to get correct inputs
 - Added Xbox eeprom auto-configuration from frontend options
 - Add gearsystem for CRT
-- Add support of softpatching for geargrafx
-- Add support of softpatching for gearsystem
+- Add support of softpatching for geargrafx & gearsystem
 - Auto selection right shader for handheld when you use shadersets
 - Auto configuration multitap for psx and saturn
+- WIFI and WIFI connection are now separate.
+- WIFI hotspot scan works when WIFI is enabled in network menu
+- Update readme (and localized readme) in rom folders when recalbox is updated
+- Automatic creation of missing directories/files on share/external:
+  - Missing roms directories
+  - Missing readme files (.txt)
+  - Pad-2-Keyboard global files (.p2k.cfg)
+- Switch to new texture manager:
+  - Smoother interface, especially for slow media or NAS
+  - Fixes issues with image-rich themes
+- Lots of improvements in themes:
+  - New variables (global, copntextual and user)
+  - Free options: define your own options
+  - New simplified writing style (use attributes instead of node)
+  - Localizable text/image
+  - Default logos available for all themes
+  - ... and much more. Check the wiki for additional information
+- Debounce buttons & hats in frontend to avoid double clicks with zero-delay controlers
+- Make multiline texts scrollable using right joystick in system list (information) and gamelist (game synopsis)
+- Add menu entry (in System menu) to display current version's release notes
+- Show raspberry's amount of memory in System menu
 
 ### Fixes
 - Fix hidden and/or empty being shown after some user operations
@@ -131,7 +159,6 @@ as release notes for end user on a Recalbox upgrade.
 - Fix moonlight embedded script
 - Fix arcade joysticks gpio on RPi4
 - Fix webmanager on Raspberry Pi 3
-- Remove the keyboard layout option for pi5 as the option is not applied
 - Fix rg353m v2 support
 - Fix demo mode by adding default image when there is no image from scrap to display
 - Set default emulator to libretro-puae for all Amiga systems in RPi5 and PC
@@ -141,6 +168,19 @@ as release notes for end user on a Recalbox upgrade.
 - Fix disable service menu in fbneo for others players in netplay
 - Fix tate filtering
 - Fix non-working overlays in demo mode
+- Fix freezes and crashes in search windows
+- Fix netplay by recreating the retroarch.corenames files on each upgrade
+- Fix crash when using unrecognized roms only in arcade systems (naomi2 issues in patron channel)
+- Fix softpatching work with uppercase extension letters
+- Fix OSD fonts in low resolutions
+- Fix UI of single game scraping window
+- Fix UI of scraping window in low resolutions
+- Fixed display of A/B buttons in help when inversion is enabled
+- Fix some crashes in sound management
+- Fix fatal error in scraper (ignore the faultly game & continue)
+- Fix resolutions in demo mode (Makes overlay working)
+- Fix P2K files & P2K Hint window
+- Fix multiple issues in TATE filtering
 
 ### Bumps
 - Bump retroarch to 1.19.1
