@@ -776,3 +776,11 @@ def test_given_15khz_and_nolowresmode_should_not_enable_switchrez_57hz_mode_on_h
     config_lines, core_config, pre, post = LibretroConfigCRTSwitchres().createConfigFor(emulator, "Mario.smc")
 
     assert config_lines["crt_switch_resolution"] == RetroarchScreenTypeIndex.kHz15.value
+
+def test_given_15khz_and_n64_should_disable_interlaced():
+    emulator = configureForCrt(
+        Emulator(name='n64', videoMode='1920x1080', ratio='auto', emulator='libretro', core='parallel_n64'),
+        crtresolutiontype="auto", crtscreentype="kHz15", crtadaptor="recalboxrgbdual", avoid_low_freq_modes=True, hdgame=True)
+    config_lines, core_config, pre, post = LibretroConfigCRTSwitchres().createConfigFor(emulator, "Mario64.zip")
+
+    assert config_lines["crt_switch_resolution_no_interlaced"] == 1
