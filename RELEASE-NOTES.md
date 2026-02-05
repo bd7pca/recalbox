@@ -185,6 +185,7 @@ as release notes for end user on a Recalbox upgrade.
 - Fix P2K files & P2K Hint window
 - Fix multiple issues in TATE filtering
 - Fix controllers support with mupen64plus
+- Fix user overlays prevents games from working on 4/3 screen (for handled cases with dock)
 
 ### Bumps
 - Bump retroarch to 1.19.1
