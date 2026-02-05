@@ -71,6 +71,7 @@ as release notes for end user on a Recalbox upgrade.
 - Remove Linapple (obsolete Apple II emulator)
 - Add "reset emulator settings" option that makes all emulators returning to their factory defaults
 - Add offical lexaloffle pico8 core
+- Add Mohkey in GBC pre-installed games
 
 ### Improvements
 - New original system logos in the Frontend !
