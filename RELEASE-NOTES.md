@@ -70,6 +70,7 @@ as release notes for end user on a Recalbox upgrade.
 - Add libretro-ps2
 - Remove Linapple (obsolete Apple II emulator)
 - Add "reset emulator settings" option that makes all emulators returning to their factory defaults
+- Add offical lexaloffle pico8 core
 
 ### Improvements
 - New original system logos in the Frontend !
