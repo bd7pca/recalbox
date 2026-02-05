@@ -151,6 +151,7 @@ as release notes for end user on a Recalbox upgrade.
 - Make multiline texts scrollable using right joystick in system list (information) and gamelist (game synopsis)
 - Add menu entry (in System menu) to display current version's release notes
 - Show raspberry's amount of memory in System menu
+- Disable FBNEO rewind by default to avoid performance issues. Can be reenabled in advanced emulator settings.
 
 ### Fixes
 - Fix hidden and/or empty being shown after some user operations
