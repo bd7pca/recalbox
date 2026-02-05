@@ -21,15 +21,6 @@ clean_boot_update() {
   mount -o remount,ro /boot
 }
 
-displayImage() {
-  #fbv2 -k -i "$IMAGE_PATH/offline-install-0.jpg"
-  killall mpv
-  findConnectedConnectors |while read -r conn; do
-    rotate_option=$(getRotation "$conn")
-    mpv $(getCrtMpvOptions) --image-display-duration="${2}" --video-rotate="${rotate_option}" "${1}" &
-  done
-}
-
 failed_clean_exit() {
   clean_boot_update
   touch /overlay/.upgrade_failed
