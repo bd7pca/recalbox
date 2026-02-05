@@ -24,7 +24,7 @@ class RequestHandlerTools
      * @brief Get supported system list
      * @return Systems' short names list
      */
-    static const String::List& GetSupportedSystemList(SystemManager& manager);
+    static HashMap<String, String> GetSupportedSystemList(const SystemManager& manager);
 
     static HashMap<String, String> GetArcadeManufacturerList();
 
@@ -36,7 +36,7 @@ class RequestHandlerTools
 
     static HashMap<String, String> GetAvailableFrontEndResolutions();
 
-    static HashMap<String, String> GetScraperRegions();
+    static String::List GetRegionEntries(bool allowNone);
 
     static HashMap<String, String> GetScraperLanguages();
 
@@ -48,9 +48,19 @@ class RequestHandlerTools
 
     static HashMap<String, String> GetAvailableScreensavers();
 
+    static HashMap<String, String> GetAvailableScreens();
+
     static HashMap<String, String> GetUpdateTypeEntries();
 
     static HashMap<String, String> GetAvailableScrapers();
+
+    static String::List GetOneGameOneRomPreferedFallback();
+
+    static HashMap<String, String> GetCRConsoleModeExit();
+
+    // static HashMap<String, String> GetCRConsoleModeVideo();
+
+    static HashMap<String, String> GetCRConsoleModeSound();
 
     static HashMap<String, String> GetAvailableKeyboardLayout();
 
@@ -66,7 +76,7 @@ class RequestHandlerTools
 
     static String::List GetAvailableShaders();
 
-    static String::List GetAvailableThemes();
+    static HashMap<String, String> GetAvailableThemes();
 
     static void SetHeaders(Pistache::Http::ResponseWriter& response);
 
@@ -85,9 +95,9 @@ class RequestHandlerTools
     //! Configuration file template
     static constexpr const char* sConfigurationTemplate = "/recalbox/share_init/system/recalbox.conf";
     //! Region-based System resource path
-    static constexpr const char* sSystemResourceRegionPath = "/recalbox/share_init/system/.emulationstation/themes/recalbox-next/%SYSTEM%/data/%REGION%/%FILE%";
+    static constexpr const char* sSystemResourceRegionPath = "/recalbox/share_init/system/.emulationstation/themes/recalbox-next/data/arts/systems_assets/%SYSTEM%-%REGION%-%FILE%";
     //! Basic System resource path
-    static constexpr const char* sSystemResourceBasePath = "/recalbox/share_init/system/.emulationstation/themes/recalbox-next/%SYSTEM%/data/%FILE%";
+    static constexpr const char* sSystemResourceBasePath = "/recalbox/share_init/system/.emulationstation/themes/recalbox-next/data/arts/systems_assets/%SYSTEM%-%FILE%";
     //! Logo path
     static constexpr const char* sLogoPath = "/recalbox/system/resources/logos/%SYSTEM%.svg";
     //! Key option for theme
@@ -111,8 +121,9 @@ class RequestHandlerTools
       String Bus;            //!< Device bus
       String Type;           //!< Device type
       String Model;          //!< Device Model name
-      long long Size;             //!< Total space in byte
-      long long Used;             //!< Used space
+      long long Size;        //!< Total space in byte
+      long long Used;        //!< Used space
+      String Label;          //!< Device label
 
       //! Constructor - Store info from df command
       DeviceInfo(const String& mount, const String& filesystem, const String& filesystemtype,
@@ -321,7 +332,7 @@ class RequestHandlerTools
      * @param system System short name
      * @return True if the given system is in the supported system list, false otherwise
      */
-    static bool IsValidSystem(const String& system, SystemManager& manager);
+    static bool IsValidSystem(const String& system, const SystemManager& manager);
 
     /*!
      * @brief Basic but efficient file extractor
@@ -420,7 +431,7 @@ class RequestHandlerTools
       return "Unknown";
     }
 
-    static String ConvertEmulatorCompatibility(EmulatorDescriptor::Compatibility compatibility)
+    static String ConvertEmulatorCompatibility(const EmulatorDescriptor::Compatibility compatibility)
     {
       switch(compatibility)
       {
@@ -435,7 +446,7 @@ class RequestHandlerTools
       return "Unknown";
     }
 
-    static String ConvertEmulatorSpeed(EmulatorDescriptor::Speed speed)
+    static String ConvertEmulatorSpeed(const EmulatorDescriptor::Speed speed)
     {
       switch(speed)
       {

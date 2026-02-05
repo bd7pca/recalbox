@@ -344,7 +344,7 @@ class SystemData : private INoCopy
     //! Is this system virtual?
     [[nodiscard]] bool IsVirtual() const;
 
-    //! Is this system selt sorted
+    //! Is this system self sorted
     [[nodiscard]] bool IsSelfSorted() const;
 
     //! Is this system always flat?
