@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 from typing import Dict
 from configgen.controllers.controller import InputItem, Controller, ControllerPerPlayer
 from configgen.settings.iniSettings import IniSettings
@@ -8,7 +8,7 @@ import configgen.recalboxFiles as recalboxFiles
 # http://mupen64plus.org/wiki/index.php?title=Mupen64Plus_Plugin_Parameters
 
 # Mupen doesn't like to have 2 buttons mapped for N64 pad entry. That's why r2 is commented for now. 1 axis and 1 button is ok
-mupenHatToAxis = { 1: 'Up', 2: 'Right', 4: 'Down', 8: 'Left'}
+mupenHatToAxis = {1: 'Up', 2: 'Right', 4: 'Down', 8: 'Left'}
 mupenDoubleAxis = {0: 'X Axis', 1: 'Y Axis'}
 
 def getMupenMappingFile() -> str:
@@ -31,20 +31,21 @@ def getMupenMapping() -> Dict[str, str]:
     return dictio
 
 # Write a configuration for a specified controller
-def writeControllersConfig(controllers: ControllerPerPlayer):
-    # Do not load previous file
-    padConfig = IniSettings(recalboxFiles.mupenInput)
-    padConfig.loadFile(True) \
-             .defineBool('True', 'False')
+def writeControllersConfig(controllers: ControllerPerPlayer, mupenSettings: IniSettings) -> None:
+    # Disable all 4 controller slots first
+    for playerIndex in range(1, 5):
+        section = f"Input-SDL-Control{playerIndex}"
+        mupenSettings.setInt(section, 'mode', 2)  # Fully automatic (will find nothing and stay unplugged)
+        mupenSettings.setBool(section, 'plugged', False)
+        mupenSettings.setInt(section, 'device', -1)
 
-    for controller in controllers:
-        player = controllers[controller]
+    # Configure active controllers
+    for playerIndex in controllers:
+        player = controllers[playerIndex]
         # Dynamic controller bindings
         config = defineControllerKeys(player)
-        # Write to file
-        writeToIni(player, config, padConfig)
-
-    padConfig.saveFile()
+        # Write to file using fixed section names with device index
+        writeToIni(player, playerIndex, config, mupenSettings)
 
 def defineControllerKeys(controller: Controller) -> Dict[str, str]:
     mupenmapping: Dict[str, str] = getMupenMapping()
@@ -91,7 +92,6 @@ def defineControllerKeys(controller: Controller) -> Dict[str, str]:
         config['C Button R'] = "button(2)"
     return config
 
-
 def setControllerLine(_, item: InputItem, mupenSettingName: str) -> str:
     value = ''
     if item.IsButton:
@@ -110,21 +110,26 @@ def setControllerLine(_, item: InputItem, mupenSettingName: str) -> str:
             else:              value = "axis({}-)".format(item.Id)
     return value
 
-
-def writeToIni(controller: Controller, config: Dict[str, str], padConfig: IniSettings):
-    section = controller.DeviceName
+def writeToIni(controller: Controller, playerIndex: int, config: Dict[str, str], mupenSettings: IniSettings) -> None:
+    # Use fixed section names Input-SDL-Control1 to Input-SDL-Control4
+    # This ensures proper player ordering regardless of SDL detection order
+    section = f"Input-SDL-Control{playerIndex}"
 
     # Write static config
-    padConfig.setBool(section, 'plugged', True)
-    padConfig.setInt(section, 'plugin', 2)
-    padConfig.setString(section, 'AnalogDeadzone', config['AnalogDeadzone'])
-    padConfig.setString(section, 'AnalogPeak', "32768,32768")
-    padConfig.setString(section, 'Mempak switch', "")
-    padConfig.setString(section, 'Rumblepak switch', "")
-    padConfig.setBool(section, 'mouse', False)
-    # Config.set(section, 'name', controller.RealName)
-    # Config.set(section, 'device', controller.index)
+    # mode 0 = Fully manual: use device index, ignore InputAutoCfg.ini
+    mupenSettings.setInt(section, 'mode', 0)
+    mupenSettings.setBool(section, 'plugged', True)
+    mupenSettings.setInt(section, 'plugin', 2)
+    # Force the specific SDL device index to ensure correct controller mapping
+    mupenSettings.setInt(section, 'device', controller.SdlIndex)
+    # Set the controller name for identification
+    mupenSettings.setString(section, 'name', f'"{controller.DeviceName}"')
+    mupenSettings.setString(section, 'AnalogDeadzone', config['AnalogDeadzone'])
+    mupenSettings.setString(section, 'AnalogPeak', "32768,32768")
+    mupenSettings.setString(section, 'Mempak switch', "")
+    mupenSettings.setString(section, 'Rumblepak switch', "")
+    mupenSettings.setBool(section, 'mouse', False)
 
-    # Write dynamic config
+    # Write dynamic config (button mappings)
     for inputName in sorted(config):
-        padConfig.setString(section, inputName, config[inputName])
+        mupenSettings.setString(section, inputName, config[inputName])

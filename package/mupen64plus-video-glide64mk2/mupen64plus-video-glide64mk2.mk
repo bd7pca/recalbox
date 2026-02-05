@@ -4,8 +4,8 @@
 #
 ################################################################################
 
-# Commit of 2024/09/14
-MUPEN64PLUS_VIDEO_GLIDE64MK2_VERSION = 39a8c11e8a041e16bcc6d67ebc2281b8632ba5ed
+# Commit of 2025/06/21
+MUPEN64PLUS_VIDEO_GLIDE64MK2_VERSION = d82d5715111bc50cf6dd8066e531e9cc6fbb9eab
 MUPEN64PLUS_VIDEO_GLIDE64MK2_SITE = $(call github,mupen64plus,mupen64plus-video-glide64mk2,$(MUPEN64PLUS_VIDEO_GLIDE64MK2_VERSION))
 
 MUPEN64PLUS_VIDEO_GLIDE64MK2_LICENSE = MIT

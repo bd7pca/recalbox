@@ -13,7 +13,9 @@ esInputs = recalboxFiles.esInputs
 
 
 def getControllerIndex(node_path: str) -> int:
-    '''return the position of the named joystick, the retroarch way'''
+    """
+    return the position of the named joystick, the retroarch way
+    """
     try:
         context = pyudev.Context()
     except Exception as e:
@@ -38,11 +40,11 @@ class Controller:
         self.__type: str = typeName
         self.__deviceName: str = deviceName
         self.__guid: str = guid
-        self.__sdlIndex: int = sdlIndex       # SDL index - starting from 0
-        self.__udevIndex: int = udevIndex     # udev index - starting from 0
-        self.__playerIndex: int = playerIndex # Player index - starting from 1
-        self.__naturalIndex: int = 0          # Natural index - starting from 0
-        self.__devicePath:str = devicePath
+        self.__sdlIndex: int = sdlIndex        # SDL index - starting from 0
+        self.__udevIndex: int = udevIndex      # udev index - starting from 0
+        self.__playerIndex: int = playerIndex  # Player index - starting from 1
+        self.__naturalIndex: int = 0           # Natural index - starting from 0
+        self.__devicePath: str = devicePath
         self.__axesCount: int = axesCount
         self.__hatsCount: int = hatsCount
         self.__buttonsCount: int = buttonCount

@@ -4,8 +4,8 @@
 #
 ################################################################################
 
-# Commit of 2024/07/15
-MUPEN64PLUS_VIDEO_RICE_VERSION = fcf00779f08a9503ef30d26422f6b0350684820d
+# Commit of 2025/06/21
+MUPEN64PLUS_VIDEO_RICE_VERSION = 50be36007f26500bd48d4b2c1574bb977af9e2e4
 MUPEN64PLUS_VIDEO_RICE_SITE = $(call github,mupen64plus,mupen64plus-video-rice,$(MUPEN64PLUS_VIDEO_RICE_VERSION))
 MUPEN64PLUS_VIDEO_RICE_LICENSE = MIT
 MUPEN64PLUS_VIDEO_RICE_DEPENDENCIES = sdl2 alsa-lib mupen64plus-core
