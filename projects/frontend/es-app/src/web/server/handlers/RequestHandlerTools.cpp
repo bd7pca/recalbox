@@ -642,6 +642,7 @@ const HashMap<String, Validator>& RequestHandlerTools::SelectConfigurationKeySet
         { "retroachievements.hardcore", Validator(true) },
         { "retroachievements.username", Validator() },
         { "retroachievements.password", Validator() },
+        { "retroachievements.sounds"  , Validator(true) },
         { "inputdriver"               , Validator(false, { "auto", "udev", "sdl2"}) },
         { "demo.systemlist"           , Validator(GetSupportedSystemList(manager), true) },
         { "demo.duration"             , Validator(30, 600) },

@@ -84,6 +84,7 @@ class Emulator:
         self._retroachievementsHardcore: bool = False
         self._retroachievementsNickname: str = ""
         self._retroachievementsPassword: str = ""
+        self._retroachievementsSounds: bool = False
         self._recalboxexperimental: str = ""
         self._updatestype : str = "stable"
 
@@ -179,6 +180,7 @@ class Emulator:
         self._retroachievementsHardcore = recalboxOptions.getBool('global.retroachievements.hardcore', self._retroachievementsHardcore)
         self._retroachievementsNickname = recalboxOptions.getString('global.retroachievements.username', self._retroachievementsNickname)
         self._retroachievementsPassword = recalboxOptions.getString('global.retroachievements.password', self._retroachievementsPassword)
+        self._retroachievementsSounds   = recalboxOptions.getString('global.retroachievements.sounds', self._retroachievementsSounds)
         self._recalboxexperimental      = recalboxOptions.getString('global.experimental', self._recalboxexperimental)
         self._updatestype               = recalboxOptions.getString('updates.type', self._updatestype)
 
@@ -367,6 +369,9 @@ class Emulator:
 
     @property
     def RetroachievementsPassword(self) -> str: return self._retroachievementsPassword
+
+    @property
+    def RetroachievementsSounds(self) -> bool: return self._retroachievementsSounds
 
     @property
     def QuitTwice(self) -> bool: return self._quitTwice

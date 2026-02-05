@@ -118,6 +118,7 @@ static const HashMap<String, MenuItemType> sStringToItemType
   { "RetroachievementsHardcore",    MenuItemType::RetroachievementsHardcore },
   { "RetroachievementsUsername",    MenuItemType::RetroachievementsUsername },
   { "RetroachievementsPassword",    MenuItemType::RetroachievementsPassword },
+  { "RetroachievementsSounds",      MenuItemType::RetroachievementsSounds },
   { "Netplay",                      MenuItemType::Netplay },
   { "NetplayNickname",              MenuItemType::NetplayNickname },
   { "NetplayPort",                  MenuItemType::NetplayPort },

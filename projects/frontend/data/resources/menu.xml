@@ -300,6 +300,7 @@
 			<item id="RetroachievementsHardcore" caption="HARDCORE MODE" help="Hardcore mode disables *all* savestate and rewind functions within the emulator: you will not be able to save and reload at any time. You will have to complete the game and get the achievements first time, just like on the original console. In reward for this, you will earn both the standard and the hardcore achievement, in effect earning double points! A regular game worth 400 points, is now worth 800 if you complete it on hardcore! For example: if you complete the game for 400 points, you then have the opportunity to earn another 400 on hardcore." />
 			<item id="RetroachievementsUsername" caption="USERNAME" help="Retroachievements user name." />
 			<item id="RetroachievementsPassword" caption="PASSWORD" help="Retroachievements password." />
+			<item id="RetroachievementsSounds" caption="ENABLE SOUNDS" help="Enable Retroachievements sounds." />
 			<header caption="NETPLAY SETTINGS" />
 			<item id="Netplay" caption="NETPLAY" help="Enable or disable Netplay in games." />
 			<item id="NetplayNickname" caption="NICKNAME" help="Netplay user name. Do not use special characters!" />
