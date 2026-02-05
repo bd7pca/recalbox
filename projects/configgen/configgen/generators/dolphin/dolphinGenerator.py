@@ -386,7 +386,9 @@ class DolphinGenerator(Generator):
 
             if Architecture().isPi5:
                 if (system.CRTAdapter != "none" and system.Core == "dolphin") or (
-                        self.canVulkan(system) and gameid not in self.game_force_opengl):
+                        self.canVulkan(system) and gameid not in self.game_force_opengl) or (
+                        system.CRTAdapter != "none" and system.Core == "dolphin-gui" and
+                        gameid in ["GZLP01", "GZLE01", "GZLJ01"]):
                     video_driver = "Vulkan"
 
         # Configure crtdesktop

@@ -15,6 +15,7 @@ import configgen.generators.libretro.libretroConfigurations as libretroConfigura
 from configgen.utils.Vulkan import Vulkan
 from configgen.utils.architecture import Architecture
 from configgen.utils.resolutions import ResolutionParser
+from configgen.utils.videoMode import createCrtDesktopRes, getCrtResolution
 
 
 class LibretroGenerator(Generator):
@@ -396,12 +397,16 @@ class LibretroGenerator(Generator):
     @staticmethod
     def createVideoDriverConfiguration(system: Emulator, retroarchConfig: keyValueSettings):
         glCores = []
-        vulkanCores = ["flycast-next", "ppsspp"]
+        vulkanCores = ["dolphin", "flycast-next", "ppsspp"]
         naomi2OnPi5 = system.Name == "naomi2" and Architecture().isPi5
         if system.Core in glCores or system.HasShaderFile:
             retroarchConfig.setString("video_driver", "gl")
         elif Vulkan.vulkanAvailable() and system.Core in vulkanCores and system.VulkanDriver and not naomi2OnPi5:
             retroarchConfig.setString("video_driver", "vulkan")
+            if system.CRTEnabled and system.Core == "dolphin":
+                createCrtDesktopRes(getCrtResolution(system), system)
+            if system.CRTEnabled and system.Core == "flycast-next":
+                retroarchConfig.setString("video_driver", "glcore")
         else:
             retroarchConfig.setString("video_driver", "glcore")
         retroarchConfig.saveFile()
