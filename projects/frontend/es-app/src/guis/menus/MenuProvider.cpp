@@ -36,6 +36,7 @@
 #include "guis/GuiSearch.h"
 #include "guis/GuiDownloader.h"
 #include "guis/GuiSaveStates.h"
+#include "guis/GuiAddToCollection.h"
 #include "games/GameFilesUtils.h"
 #include "guis/menus/modaltasks/MenuModalEmulatorsReset.h"
 #include "netplay/DefaultPasswords.h"
@@ -507,6 +508,7 @@ void MenuProvider::MenuActionTriggered(ItemAction& item, int id)
       }
       break;
     }
+    case MenuItemType::AddToCollection: { assert(item.Context().HasGame() && "No game context"); mWindow.pushGui(new GuiAddToCollection(mWindow, mSystemManager, *item.Context().Game(), nullptr, true)); break; }
     case MenuItemType::RunSaveStates: { assert(item.Context().HasGame() && "No game context"); mWindow.pushGui(new GuiSaveStates(mWindow, mSystemManager, *item.Context().Game(), nullptr, true)); break; }
     case MenuItemType::DeleteGame:
     {
