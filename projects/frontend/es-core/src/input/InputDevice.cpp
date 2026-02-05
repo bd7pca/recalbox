@@ -172,10 +172,10 @@ String::Unicode InputDevice::BatteryLevelIcon()
   if (mBatteryCharging) return 0xF1b4; // in charge
   int level = BatteryLevel();
   if (level <    0) return 0;      // Unknown / Wired
-  if (level == 100) return 0xF1ba; // Max
-  if (level >   80) return 0xF1b7; // Full
-  if (level >   40) return 0xF1b8; // Medium
-  if (level >   15) return 0xF1b1; // Low
+  if (level >= 100) return 0xF1B7; // Max
+  if (level >   80) return 0xF1BA; // Full
+  if (level >   40) return 0xF1B8; // Medium
+  if (level >   15) return 0xF1B1; // Low
   return 0xF1b5;                   // Empty!
 }
 

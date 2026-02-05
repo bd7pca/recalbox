@@ -128,8 +128,8 @@ String InputMapper::GetDecoratedName(int position)
 
   String result(pad.mName);
   if (count > 0) result.Append(LEGACY_STRING(" #")).Append(count + 1);
-  if (String batteryIcon = pad.LookupPowerLevel(); !batteryIcon.empty())
-    result.Append(' ').Append(batteryIcon);
+  if (int batteryIcon = pad.LookupPowerLevel(); batteryIcon != 0)
+    result.Append(' ').AppendUTF8(batteryIcon);
   result.Insert(0, pad.mIndex < 0 ? "\u26aa" : "\u26ab")
         .Append(pad.mIndex < 0 ? "\u26aa" : "\u26ab");
   return pad.IsConnected() ? result : String::Empty;
@@ -213,8 +213,8 @@ void InputMapper::AssignPositions()
     mPads[i].mPosition = i;
 }
 
-String InputMapper::Pad::LookupPowerLevel() const
+int InputMapper::Pad::LookupPowerLevel() const
 {
-  if (mIndex >= 0) return String((String::Unicode )InputManager::Instance().GetDeviceConfigurationFromIndex(mIndex).BatteryLevelIcon(), 1);
-  return "";
+  if (mIndex >= 0) return InputManager::Instance().GetDeviceConfigurationFromIndex(mIndex).BatteryLevelIcon();
+  return 0;
 }
