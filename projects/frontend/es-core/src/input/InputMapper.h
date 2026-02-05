@@ -59,7 +59,7 @@ class InputMapper : public IInputChange
         mPosition = -1;
       }
 
-      [[nodiscard]] String LookupPowerLevel() const;
+      [[nodiscard]] int LookupPowerLevel() const;
 
       [[nodiscard]] bool IsValid() const { return !mName.empty() && !mUUID.empty(); }
 
@@ -110,7 +110,6 @@ class InputMapper : public IInputChange
 
     /*!
      * @brief Compose numbered name at the given index, by counting same pads' name/uuid with lower indexes
-     * @param padArray Pad array
      * @param index Index of the pad to get name from
      * @return Name or numbered name
      */
