@@ -14,6 +14,7 @@ MODULES = {
     "installers.raspberrypi-touch-display.install": (cases.RPITOUCHDISPLAY,),
     "installers.steamdecklcd.install": (cases.STEAMDECKLCD,),
     "installers.steamdeckoled.install": (cases.STEAMDECKOLED,),
+    "installers.picade.install": (cases.PICADE,),
 }
 
 def processHardware(install, case, previousCase):

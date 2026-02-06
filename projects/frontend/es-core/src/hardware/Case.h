@@ -44,6 +44,7 @@ class Case
       RecalboxRGBDualOrRGBHat,
       SteamDeckLCD,
       SteamDeckOLED,
+      Picade,
       None,
     };
 
