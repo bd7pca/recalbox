@@ -29,27 +29,35 @@ class Collection : public IFilter
       return mSystemLists.empty() ||  mSystemLists.contains(system.Name());
     }
 
-    String Identifier() const { return mIdentifier; }
+    [[nodiscard]] String Identifier() const { return mIdentifier; }
 
-    String FullName() const { return mFullName; }
+    [[nodiscard]] String FullName() const { return mFullName; }
 
-    String NameFilter() const { return  mNameFilter; }
+    [[nodiscard]] String NameFilter() const { return  mNameFilter; }
 
-    String DescriptionFilter() const { return mDescriptionFilter; }
+    [[nodiscard]] String DescriptionFilter() const { return mDescriptionFilter; }
 
-    String PlatformFilter() const { return mPlatformFilter; }
+    [[nodiscard]] String PlatformFilter() const { return mPlatformFilter; }
 
-    String EditorFilter() const { return  mEditorFilter; }
+    [[nodiscard]] String EditorFilter() const { return  mEditorFilter; }
 
-    String RegionFilter() const { return mRegionFilter; }
+    [[nodiscard]] String RegionFilter() const { return mRegionFilter; }
 
-    FileSorts::Sorts Sort() const { return mSort; }
+    [[nodiscard]] FileSorts::Sorts Sort() const { return mSort; }
 
-    GameList Games() const { return mGames; }
+    [[nodiscard]] GameList Games() const { return mGames; }
 
     static CollectionList GetCollections();
 
-  private:
+    static bool CreateCollection(String name);
+    static bool DeleteCollection(const String& collectionName);
+    static bool ToogleToCollection(const String& collectionName, const Path& gameRomPath);
+    static bool IsGameInCollection(const String& collectionName, const Path& gameRomPath);
+
+  static bool AddToCollection(const String& collectionName, const Path& gameRomPath);
+    static bool RemoveFromCollection(const String& collectionName, const Path& gameRomPath);
+
+private:
 
     String mIdentifier;
     String mFullName;

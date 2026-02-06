@@ -143,7 +143,7 @@ class MenuDataProvider
     //! Get the list of available patches for the given game
     static SelectorEntry<Path>::List GetPatchEntries(FileData& game);
     //! Get the list of collections
-    static SelectorEntry<String>::List GetCollections();
+    static SelectorEntry<String>::List GetCollections(FileData& game);
     //! Get game file list of the given game
     static SelectorEntry<Path>::List GetGameFilesToDelete(FileData& game);
     //! Get media file list associatd to the gstatic iven game

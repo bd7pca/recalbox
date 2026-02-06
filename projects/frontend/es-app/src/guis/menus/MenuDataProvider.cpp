@@ -841,24 +841,17 @@ SelectorEntry<Path>::List MenuDataProvider::GetPatchEntries(FileData& game)
   return list;
 }
 
-SelectorEntry<String>::List MenuDataProvider::GetCollections()
+SelectorEntry<String>::List MenuDataProvider::GetCollections(FileData& game)
 {
-
   SelectorEntry<String>::List list;
-
-  list.push_back({ _("NEW COLLECTION"), _("NEW COLLECTION") });
   for(auto& collection : Collection::GetCollections())
   {
 
-    list.push_back({ collection->FullName(), collection->FullName() });
+    list.push_back({ collection->FullName(), collection->FullName(), Collection::IsGameInCollection(collection->FullName(), game.RomPath()) });
   }
+
   return list;
-
-
-
 }
-
-
 
 SelectorEntry<Path>::List MenuDataProvider::GetGameFilesToDelete(FileData& game)
 {

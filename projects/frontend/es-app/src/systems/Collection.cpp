@@ -149,3 +149,265 @@ Collection::CollectionList Collection::GetCollections()
 
   return collectionList;
 }
+
+ bool Collection::CreateCollection(String name)
+{
+  // Vérifier si la collection existe déjà
+  for (auto& collection : GetCollections()) {
+    if (collection->FullName() == name)
+      return false;
+  }
+
+  // Charger le fichier XML principal
+  XmlDocument document;
+  Path xmlFilePath("/recalbox/share/collections/collections.xml");
+
+  // Si le fichier n'existe pas, créer un nouveau document
+  XmlResult result = document.load_file(xmlFilePath.ToString().c_str());
+
+  XmlNode collections;
+  if (!result) {
+    // Créer la structure de base si le fichier n'existe pas
+    collections = document.append_child("collections");
+  } else {
+    collections = document.child("collections");
+    if (collections == nullptr) {
+      collections = document.append_child("collections");
+    }
+  }
+
+  // Créer un nouveau nœud collection
+  XmlNode newCollection = collections.append_child("collection");
+
+  // Ajouter les attributs/éléments nécessaires
+  // Adaptez selon votre structure XML
+  newCollection.append_attribute("identifier").set_value(name.c_str());
+  newCollection.append_attribute("fullname").set_value(name.c_str());
+  // Ajoutez d'autres attributs selon votre besoin, par exemple:
+  // newCollection.append_attribute("id").set_value(generateId().c_str());
+
+  // Sauvegarder le fichier
+  bool saved = document.save_file(xmlFilePath.ToString().c_str());
+
+  if (!saved) {
+    LOG(LogError) << "[CreateCollection] Could not save " << xmlFilePath.ToString() << " file!";
+    return false;
+  }
+
+  return true;
+}
+
+bool Collection::DeleteCollection(const String& collectionName)
+{
+    // Charger le fichier XML
+    XmlDocument document;
+    Path xmlFilePath("/recalbox/share/collections/collections.xml");
+
+    XmlResult result = document.load_file(xmlFilePath.ToString().c_str());
+    if (!result) {
+        LOG(LogError) << "[DeleteCollection] Could not load " << xmlFilePath.ToString() << " file!";
+        return false;
+    }
+
+    // Trouver le nœud collections
+    XmlNode collections = document.child("collections");
+    if (collections == nullptr) {
+        LOG(LogError) << "[DeleteCollection] No collections node found!";
+        return false;
+    }
+
+    // Chercher la collection par son identifier ou fullname
+    XmlNode targetCollection ;
+    for (XmlNode collectionNode : collections.children("collection")) {
+        XmlAttribute identifier = collectionNode.attribute("identifier");
+        XmlAttribute fullname = collectionNode.attribute("fullname");
+
+        if ((identifier && String(identifier.value()) == collectionName) ||
+            (fullname && String(fullname.value()) == collectionName)) {
+            targetCollection = collectionNode;
+            break;
+            }
+    }
+
+    if (targetCollection == nullptr) {
+        LOG(LogWarning) << "[DeleteCollection] Collection '" << collectionName << "' not found!";
+        return false;
+    }
+
+    // Supprimer la collection
+    collections.remove_child(targetCollection);
+
+    // Sauvegarder le fichier
+    if (!document.save_file(xmlFilePath.ToString().c_str())) {
+        LOG(LogError) << "[DeleteCollection] Could not save " << xmlFilePath.ToString() << " file!";
+        return false;
+    }
+
+    LOG(LogInfo) << "[DeleteCollection] Collection '" << collectionName << "' deleted successfully";
+    return true;
+}
+bool Collection::ToogleToCollection(const String& collectionName, const Path& gameRomPath)
+{
+    if (IsGameInCollection(collectionName, gameRomPath))
+    {
+        RemoveFromCollection(collectionName, gameRomPath);
+        return false;
+    }
+
+    AddToCollection(collectionName, gameRomPath);
+
+    return false;
+}
+
+bool Collection::IsGameInCollection(const String& collectionName, const Path& gameRomPath)
+{
+    for (auto& collection: GetCollections())
+    {
+        if (collection->FullName() != collectionName)
+            continue;
+        if (collection->Games().Empty())
+            return false;
+        for (auto& game: collection->Games())
+        {
+            if (gameRomPath == game->mPath)
+                return true;
+        }
+    }
+    return false;
+}
+
+
+bool Collection::AddToCollection(const String& collectionName, const Path& gameRomPath)
+{
+    // Charger le fichier XML
+    XmlDocument document;
+  Path xmlFilePath("/recalbox/share/collections/collections.xml");
+
+    XmlResult result = document.load_file(xmlFilePath.ToString().c_str());
+    if (!result) {
+        LOG(LogError) << "[AddToCollection] Could not load " << xmlFilePath.ToString() << " file!";
+        return false;
+    }
+
+    // Trouver le nœud collections
+    XmlNode collections = document.child("collections");
+    if (collections == nullptr) {
+        LOG(LogError) << "[AddToCollection] No collections node found!";
+        return false;
+    }
+
+    // Chercher la collection par son identifier ou fullname
+    XmlNode targetCollection;
+    for (XmlNode collectionNode : collections.children("collection")) {
+        XmlAttribute identifier = collectionNode.attribute("identifier");
+        XmlAttribute fullname = collectionNode.attribute("fullname");
+
+        if ((identifier && String(identifier.value()) == collectionName) ||
+            (fullname && String(fullname.value()) == collectionName)) {
+            targetCollection = collectionNode;
+            break;
+        }
+    }
+
+    if (targetCollection == nullptr) {
+        LOG(LogError) << "[AddToCollection] Collection '" << collectionName << "' not found!";
+        return false;
+    }
+
+    // Chercher ou créer le nœud <games>
+    XmlNode gamesNode = targetCollection.child("games");
+    if (gamesNode == nullptr) {
+        gamesNode = targetCollection.append_child("games");
+    }
+
+    // Vérifier si le path existe déjà (éviter les doublons)
+    String pathStr = gameRomPath.ToString();
+    for (XmlNode pathNode : gamesNode.children("path")) {
+        if (pathNode.text().get() == pathStr) {
+            LOG(LogWarning) << "[AddToCollection] Path already exists in collection: " << pathStr;
+            return false; // ou return true si vous voulez ignorer silencieusement
+        }
+    }
+
+    // Ajouter le nouveau path
+    XmlNode newPath = gamesNode.append_child("path");
+    newPath.text().set(pathStr.c_str());
+
+    // Sauvegarder le fichier
+    if (!document.save_file(xmlFilePath.ToString().c_str())) {
+        LOG(LogError) << "[AddToCollection] Could not save " << xmlFilePath.ToString() << " file!";
+        return false;
+    }
+
+    return true;
+}
+
+bool Collection::RemoveFromCollection(const String& collectionName, const Path& gameRomPath)
+{
+    // Charger le fichier XML
+    XmlDocument document;
+    Path xmlFilePath("/recalbox/share/collections/collections.xml");
+
+    XmlResult result = document.load_file(xmlFilePath.ToString().c_str());
+    if (!result) {
+        LOG(LogError) << "[RemoveFromCollection] Could not load " << xmlFilePath.ToString() << " file!";
+        return false;
+    }
+
+    // Trouver le nœud collections
+    XmlNode collections = document.child("collections");
+    if (collections == nullptr) {
+        LOG(LogError) << "[RemoveFromCollection] No collections node found!";
+        return false;
+    }
+
+    // Chercher la collection par son identifier ou fullname
+    XmlNode targetCollection;
+    for (XmlNode collectionNode : collections.children("collection")) {
+        XmlAttribute identifier = collectionNode.attribute("identifier");
+        XmlAttribute fullname = collectionNode.attribute("fullname");
+
+        if ((identifier && String(identifier.value()) == collectionName) ||
+            (fullname && String(fullname.value()) == collectionName)) {
+            targetCollection = collectionNode;
+            break;
+        }
+    }
+
+    if (targetCollection == nullptr) {
+        LOG(LogError) << "[RemoveFromCollection] Collection '" << collectionName << "' not found!";
+        return false;
+    }
+
+    // Chercher le nœud <games>
+    XmlNode gamesNode = targetCollection.child("games");
+    if (gamesNode == nullptr) {
+        LOG(LogWarning) << "[RemoveFromCollection] No games node in collection '" << collectionName << "'";
+        return false;
+    }
+
+    // Chercher et supprimer le path
+    String pathStr = gameRomPath.ToString();
+    bool found = false;
+
+    for (XmlNode pathNode : gamesNode.children("path")) {
+        if (String(pathNode.text().get()) == pathStr) {
+            gamesNode.remove_child(pathNode);
+            found = true;
+            break;
+        }
+    }
+
+    if (!found) {
+        LOG(LogWarning) << "[RemoveFromCollection] Path not found in collection: " << pathStr;
+        return false;
+    }
+
+    // Sauvegarder le fichier
+    if (!document.save_file(xmlFilePath.ToString().c_str())) {
+        LOG(LogError) << "[RemoveFromCollection] Could not save " << xmlFilePath.ToString() << " file!";
+        return false;
+    }
+
+    return true;
+}

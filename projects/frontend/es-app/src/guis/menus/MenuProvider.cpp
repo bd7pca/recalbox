@@ -57,6 +57,7 @@
 #include <audio/AudioController.h>
 #include <scraping/ScraperSeamless.h>
 #include "guis/menus/modaltasks/MenuModalUserScript.h"
+#include "systems/Collection.h"
 
 void MenuProvider::BuildMenu(MenuContainerType identifier, const InheritableContext& context, const ItemBase* itemParent)
 {
@@ -508,7 +509,6 @@ void MenuProvider::MenuActionTriggered(ItemAction& item, int id)
       }
       break;
     }
-    case MenuItemType::AddToCollection: { assert(item.Context().HasGame() && "No game context"); mWindow.pushGui(new GuiAddToCollection(mWindow, mSystemManager, *item.Context().Game(), nullptr, true)); break; }
     case MenuItemType::RunSaveStates: { assert(item.Context().HasGame() && "No game context"); mWindow.pushGui(new GuiSaveStates(mWindow, mSystemManager, *item.Context().Game(), nullptr, true)); break; }
     case MenuItemType::DeleteGame:
     {
@@ -1177,6 +1177,20 @@ void MenuProvider::MenuMultiChanged(const ItemSelectorBase<String>& item, int id
   (void)index;
   switch((MenuItemType)id)
   {
+  case MenuItemType::AddToCollection:
+    if (value.size() > 1)
+      for (auto& collection: value)
+        Collection::AddToCollection(collection, item.Context().Game()->RomPath());
+
+    else if (value.size() == 0)
+      for (auto& collection: Collection::GetCollections())
+        Collection::RemoveFromCollection(collection->FullName(), item.Context().Game()->RomPath());
+
+    else
+      Collection::ToogleToCollection(item.SelectedValue(), item.Context().Game()->RomPath());
+
+      //todo  update collections folders
+      break;
     case MenuItemType::ScreensaverSystems: mConf.SetScreenSaverSystemList(value).Save(); break;
     case MenuItemType::ArcadeManufacturerSystems: mConf.SetCollectionArcadeManufacturers(value).Save(); break;
     default:
