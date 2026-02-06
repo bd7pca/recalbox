@@ -39,6 +39,7 @@ recalboxBins =\
     'julius'      : '/usr/bin/julius',
     'kodi'        : '/recalbox/scripts/kodilauncher.sh',
     'libretro'    : '/usr/bin/retroarch',
+    'love'        : '/usr/bin/love',
     'moonlight'   : '/usr/bin/moonlight',
     'mupen64plus' : '/usr/bin/mupen64plus',
     'openbor'     : '/usr/bin/OpenBOR',

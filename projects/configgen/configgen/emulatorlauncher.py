@@ -128,6 +128,9 @@ def getGenerator(emulator):
     elif emulator == "pico8":
         module = __import__("configgen.generators.pico8.pico8Generator", fromlist=["Pico8Generator"])
         generatorClass = getattr(module, "Pico8Generator")
+    elif emulator == "love":
+        module = __import__("configgen.generators.love.loveGenerator", fromlist=["LoveGenerator"])
+        generatorClass = getattr(module, "LoveGenerator")
     else:
         print("Missing generator for {}".format(emulator))
         raise ValueError

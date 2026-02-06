@@ -1,0 +1,22 @@
+config BR2_PACKAGE_LOVE
+	bool "love"
+	depends on BR2_INSTALL_LIBSTDCPP
+	select BR2_PACKAGE_SDL2
+	select BR2_PACKAGE_LUAJIT
+	select BR2_PACKAGE_FREETYPE
+	select BR2_PACKAGE_ZLIB
+	select BR2_PACKAGE_PHYSFS
+	select BR2_PACKAGE_OPENAL
+	select BR2_PACKAGE_LIBOGG
+	select BR2_PACKAGE_LIBMODPLUG
+	select BR2_PACKAGE_LIBVORBIS
+	select BR2_PACKAGE_LIBTHEORA
+	select BR2_PACKAGE_FLAC
+	select BR2_PACKAGE_MPG123
+	help
+	  LOVE is a framework for creating 2D games in Lua.
+
+	  https://github.com/love2d/love
+
+comment "LOVE needs a toolchain w/ C++ and SDL2"
+	depends on !BR2_INSTALL_LIBSTDCPP || !BR2_PACKAGE_SDL2
