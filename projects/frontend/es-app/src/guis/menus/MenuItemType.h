@@ -278,6 +278,7 @@ enum class MenuItemType
   SearchOtherVersions,
   SearchByLicence,
   AddToCollection,
+  Collections,
   SortGames,
   DecorateGames,
   HighlightRegion,

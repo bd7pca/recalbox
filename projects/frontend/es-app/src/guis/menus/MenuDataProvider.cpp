@@ -351,9 +351,16 @@ SelectorEntry<String>::List MenuDataProvider::GetSystemListAsString()
   SelectorEntry<String>::List list;
 
   for (const SystemData* system : mSystemManager.AllSystems())
-    if (system->HasGame() && !system->Descriptor().IsPort())
-      list.push_back({ system->FullName(), system->Name(), mConf.IsInScreenSaverSystemList(system->Name()) });
+  {
+    String systemName = system->Name();
+    { LOG(LogInfo) << "System "<< systemName; }
 
+    if (system->HasGame() && !system->Descriptor().IsPort() && system->Descriptor().FullName() != "Collections")
+    {
+      String fullName = system->FullName();
+      list.push_back({ system->VirtualType() == VirtualSystemType::Collections ? fullName.Append(" (collection)") : fullName, system->Name(), mConf.IsInScreenSaverSystemList(system->Name()) });
+    }
+  }
   return list;
 }
 

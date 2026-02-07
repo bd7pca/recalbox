@@ -43,6 +43,7 @@ class SystemData : private INoCopy
       Searchable = 32, //!< We can search games in this system
       GameInPng  = 64, //!< Game is its image and vice-versa :)
       ScreenShots = 128, //! < This system is the special "Screenshots" system
+      Collections = 256, //! < This system is the special "Screenshots" system
     };
 
 	private:
@@ -343,6 +344,9 @@ class SystemData : private INoCopy
 
     //! Is this system virtual?
     [[nodiscard]] bool IsVirtual() const;
+
+    //! Is this system collection?
+    [[nodiscard]] bool IsCollection() const;
 
     //! Is this system self sorted
     [[nodiscard]] bool IsSelfSorted() const;

@@ -809,8 +809,9 @@ void MenuBuilder::AddItem(const InheritableContext& context, const ItemDefinitio
     case MenuItemType::DecorateGames: { AddMultiList<RecalboxConf::GamelistDecoration>(context, item, mDataProvider.GetDecorationEntries(*Context().System()), defaultGrayed); break; }
     case MenuItemType::HighlightRegion: { AddList<Regions::GameRegions>(context, item, MenuDataProvider::GetRegionEntries(*Context().System()), Regions::Clamp(mConf.GetSystemRegionFilter(*Context().System())), Regions::GameRegions::Unknown, defaultGrayed); break; }
     case MenuItemType::SearchOtherVersions: //{ AddAction(context, item, true, defaultGrayed); break; }
-    case MenuItemType::SearchByLicence: //{ AddAction(context, item, true, defaultGrayed); break; }
+    case MenuItemType::SearchByLicence: { AddAction(context, item, true, defaultGrayed); break; }
     case MenuItemType::AddToCollection: { AddMultiList<String>(context, item, MenuDataProvider::GetCollections(*Context().Game()), defaultGrayed); break; }
+    case MenuItemType::Collections: //{ AddAction(context, item, true, defaultGrayed); break; }
     case MenuItemType::RunSaveStates: { AddAction(context, item, true, defaultGrayed); break; }
     case MenuItemType::SetGameToBootOn: { AddSwitch(context, item, Context().Game()->RomPath().ToString() == mConf.GetBootOnGameGamePath(), defaultGrayed); break; }
     case MenuItemType::SetGameForCard: { AddSwitch(context, item, Context().Game()->RomPath().ToString() == CardReader::Instance().CurrentCardRomPath(), defaultGrayed); break; }

@@ -26,7 +26,7 @@ void GameRandomSelector::InitializeSystems()
   // A system with 5000 games will appear 9 times in the list
   mSystemArray.Clear();
   DefaultFilter filter;
-  for(const SystemData* system : mSystemManager.VisibleSystemList())
+  for(const SystemData* system : mSystemManager.AllSystems())
   {
     // Demo system?
     if (!RecalboxConf::Instance().isInList("global.demo.systemlist", system->Name()) &&

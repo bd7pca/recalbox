@@ -437,6 +437,11 @@ bool SystemData::IsVirtual() const
   return (mProperties & Properties::Virtual) != 0;
 }
 
+bool SystemData::IsCollection() const
+{
+  return (mProperties & Properties::Collections) != 0;
+}
+
 bool SystemData::IsSelfSorted() const
 {
   return (mProperties & Properties::FixedSort) != 0;

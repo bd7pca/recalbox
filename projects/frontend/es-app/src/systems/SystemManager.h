@@ -225,6 +225,12 @@ class SystemManager : private INoCopy // No copy allowed
     SystemData* CreatePortsSystem();
 
     /*!
+    * @brief Create Collections systems
+    * @return New Collection system list
+    */
+    SystemData* CreateCollectionsSystem();
+
+    /*!
      * @brief Create Last played system
      * @return New Last played system
      */
@@ -273,12 +279,6 @@ class SystemManager : private INoCopy // No copy allowed
     SystemData* CreateArcadeManufacturersSystem(const String& manufacturer);
 
     /*!
-    * @brief Create Collections systems
-    * @return New Collection system list
-    */
-    SystemData* CreateCollectionsSystem();
-
-    /*!
      * @brief Manager hiden ports' sub-systems
      */
     void ManagePortsVirtualSystem();
@@ -316,6 +316,12 @@ class SystemManager : private INoCopy // No copy allowed
      * @param systemPorts Ports system
      */
     void PopulatePortsSystem(SystemData* systemPorts);
+
+    /*!
+    * @brief Populate Collections system
+    * @param systemPorts Arcade Manufacturers system
+    */
+    void PopulateCollectionsSystem(SystemData* systemArcade);
 
     /*!
      * @brief Populate last played system
@@ -366,12 +372,6 @@ class SystemManager : private INoCopy // No copy allowed
     void PopulateArcadeManufacturersSystem(SystemData* systemArcade);
 
     /*!
-    * @brief Populate Collections system
-    * @param systemPorts Arcade Manufacturers system
-    */
-    void PopulateCollectionsSystem(SystemData* systemArcade);
-
-    /*!
      * @brief Generic method to pupulate a virtual system using contents from a list of regular systems
      * @param target system to populate
      * @param systems System list to populate the target system with
@@ -379,6 +379,15 @@ class SystemManager : private INoCopy // No copy allowed
      * @param includesubfolder True to include subfolder, false to include only top level
      */
     static void PopulateVirtualSystemWithSystem(SystemData* system, const List & systems, FileData::StringMap& doppelganger, bool includesubfolder);
+
+     /*!
+     * @brief Generic method to pupulate the collections system using contents from a list of regular systems. One folder by system
+     * @param target system to populate
+     * @param systems System list to populate the target system with
+     * @param doppelganger Pre-build doppelganger
+     * @param includesubfolder True to include subfolder, false to include only top level
+     */
+    static void PopulateCollectionSystemWithSystem(SystemData* system, const List & systems, FileData::StringMap& doppelganger, bool includesubfolder);
 
     /*!
      * @brief Generic method to pupulate a virtual system using contents from a list of games
