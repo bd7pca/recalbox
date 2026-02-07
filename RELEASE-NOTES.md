@@ -4,6 +4,132 @@ This file will be processed and will be distributed with Recalbox Releases.
 The text, located between the first `## Version XXX` and the second one, will appear
 as release notes for end user on a Recalbox upgrade.
 
+## Version 10.0-patron-6-alpha-6
+
+__Français__ :
+- Correction du mode boot sur kodi
+- Correction des ports vitaquake3 et vitavoyager lorsque les shaders sont activés sur PC
+
+__English__:
+- Fix boot on kodi
+- Fix vitaquake3 and vitavoyager when shaders enabled on PC
+
+**Version 10.0-patron-6-alpha-5**
+
+__Français__ :
+- Correction des ports Quake 3 et Star Trek Voyager sur PC
+- Correction du niveau de batterie sur le nom des pads
+- Correction de la n64 sur crt: force le progressif
+- Remplacement des notes système par de simples étoiles
+- Ajout des visuels du systeme Dice
+- Ajout  des descriptions systèmes manquantes 
+
+__English__:
+- Fix Quake 3 & Star Trek ports on PC
+- Fix battery icon in pad lists
+- CRT: force progressive modes for n64
+- Replaced system ratings with simple stars
+- Added visuals of the Dice system
+- Added missing system descriptions
+
+**Version 10.0-patron-6-alpha-4**
+
+__Français__ :
+- Correction du CardReader
+- Désactivation du rewind sur mame et fbneo par defaut (réactivable dans les options avancés des emulateurs) 
+- Correction des manettes sur les émulateurs standalones N64
+
+__English__:
+- Fix CardReader
+- Disable rewind for mame and fbneo by default  (can be reactivated in the advanced options of emulators) 
+- Fix controllers on standalones N64 emulators
+
+**Version 10.0-patron-6-alpha-3**
+
+__Français__ :
+- Theme recalbox-next-2025 : Fix de l'ombre du logo shadow en 240p + retrait du macaron favoris sur le système Favoris + élargissement de la zone  description du système en TATE.
+- Corrige les favoris en haut dans le système LastPlayed
+- Ajustement des calculs de temps dans le système LastPlayed
+- Corrige les résolutions en mode démo (Les overlay refonctionnent en mode demo)
+- Corrige la fenêtre P2K & P2K Hint
+- Corrige plusieurs problèmes dans le filtrage TATE
+- Complète personnalisation des boutons dans la helpbar
+- Ajout d'une origine par défaut dans les thèmes pour systemInfo quand le thème n'a pas de définition systemInfo
+- Correction du texte du logo quand on passe d'un thème sans logo vers un thème avec logo (superposition de texte + logo)
+- Mise à jour des langues
+- Correction des screenshots sur crt
+- Correction du mode TATE sur les devices avec panel avec rotation
+
+__English__:
+- Theme recalbox-next-2025: fix logo shadow on 240p + remove favorite label on Favorite system + enlargement system description on TATE.
+- Fix favorite first in LastPlayed system
+- Adjust times calculation in LastPlayed system
+- Fix resolutions in demo mode (Makes overlay working)
+- Fix P2K & P2K Hint window
+- Fix multiple issues in TATE filtering
+- Complete customization of buttons in the helpbar
+- Addition of a default origin in themes for systemInfo when the theme does not have a systemInfo definition
+- Correction of logo text when switching from a theme without a logo to a theme with a logo (overlay of text + logo)
+- Language updates
+- Fix screenshots on CRT
+- Fix TATE mode on devices with panel rotation
+
+
+**Version 10.0-patron-6-alpha-2**
+
+__Français__ :
+- Correction d'émulateurs sur Pi3
+  - libretro-flycast (Dreamcast / Naomi / Naomi GD)
+  - libretro-flycast-next (Dreamcast / Naomi / Naomi GD)
+- Retour du mode HD sur N64
+- Corrections CardReader
+- Correction du message de fin de détection des rom quand on est pas patron (Scraping ciblé réservé aux patrons)
+- Fix d'un crash potentiel dans les textures
+- Ajouts de nouvelles infos de débug dans les logs thème (XPATH du noeud XML)
+- Désactive les favoris en haut dans le système "Last played"
+- Corrige un souci d'affichage des mois dans le tri par date de dernière partie
+
+
+__English__:
+- Emulators fixed on Pi3
+  - libretro-flycast (Dreamcast / Naomi / Naomi GD)
+  - libretro-flycast-next (Dreamcast / Naomi / Naomi GD)
+- HD mode is back on N64
+- CardReader fixes
+- Fix message shown at the end of ROM detection when you are not Patron (targeted scraping reserved for Patrons)
+- Fix potential crash in textures
+- Add new debug information to theme logs (XPATH of the XML node)
+- Disable favorites on top in "Last played" system
+- Fix issue in displaying month in sort by "last played" date
+
+**Version 10.0-patron-6-alpha-1**
+
+__Français__ :
+- Reset correctement la position du scrolling des Markdown quand le texte change
+- Corrige le "rating" quand on edite un jeu. Droite/gauche modifie la note, X la positionne a 50%
+- Corrige la variable "port" dans l'évaluateur des thèmes (if="...")
+- Correction de libretro-dolphin (Gamecube)
+- Ajout du calibrage pour le frontend sur CRT
+- Correction de la position de la Helpbar sur console potable
+- Changement des quelques couleurs Flashy sur CRT
+- Ajout du logo system du jeu sélectionné sur les systemes virtuel
+- Ajout de descriptions de systemes
+- Fix du son sur PPSSPP
+- Fix des couleurs auto pour la gameboy
+
+__English__:
+- Property reset scrolling positition in Markdown components when text changes
+- Fix "rating" in game edition menu. Left/right change the rating, X set it to 50%
+- Fix "port" variable in theme evluator (if="...")
+- Fix libretro-dolphin (Gamecube)
+- Add frontend calibration for CRT
+- Fix: Helpbar position for Hanlheld
+- Fix:  Flashy systems colors for CRT
+- Feat : Added the system logo of the selected game to the virtual system
+- Feat : add some systems informations
+- Fix cracking sound on PPSSPP
+- Fix force auto colorization for GB
+
 ## Version 10
 
 ### Hardware
