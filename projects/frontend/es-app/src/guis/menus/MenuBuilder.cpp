@@ -177,6 +177,7 @@ bool MenuBuilder::EvaluateIdentifier(const String& identifier)
     { "game.system.isengine"   , [](MenuBuilder* This) { return This->Context().HasGame() && This->Context().Game()->System().Descriptor().Type() == SystemDescriptor::SystemType::Engine; } },
     { "menu.bartop"            , [](MenuBuilder* This) { return This->mResolver.IsBartopModeOrHigher(); } },
     { "menu.nomenu"            , [](MenuBuilder* This) { return This->mResolver.IsNoMenuMode(); } },
+    { "menu.debug"             , [](MenuBuilder* This) { return This->mConf.GetDebugMenus(); } },
     { "feature.wifi"           , [](MenuBuilder* This) { return This->mConf.GetWifiEnabled(); } },
     { "feature.editfavorite"   , [](MenuBuilder* This) { return This->mConf.GetEnableEditFavorites(); } },
     { "feature.bootongame"     , [](MenuBuilder* This) { return This->mConf.GetBootOnGameEnabled(); } },
