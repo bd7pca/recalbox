@@ -313,7 +313,8 @@ GameRunner::DemoRunGame(ResolutionAdapter& resolutionAdapter, const FileData& ga
     { LOG(LogInfo) << "[Run] Demo exit code :	" << exitCode; }
 
     // Ensure no font has been created during GL context shutdown
-    FontManager::Instance().ClearFontCaches();
+    if (FontManager::Available())
+      FontManager::Instance().ClearFontCaches();
 
     // Configgen returns an exitcode 0x33 when the user interact with any pad/mouse
     if (exitCode == 0x33)
@@ -427,7 +428,8 @@ bool GameRunner::RunKodi()
   }
 
   // Ensure no font has been created during GL context shutdown
-  FontManager::Instance().ClearFontCaches();
+  if (FontManager::Available())
+    FontManager::Instance().ClearFontCaches();
 
   return exitCode == 0;
 }
