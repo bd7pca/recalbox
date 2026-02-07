@@ -1,0 +1,6 @@
+config BR2_PACKAGE_RECALBOX_NFC
+	bool "recalbox-nfc"
+	select BR2_PACKAGE_PCSC_LITE
+	select BR2_PACKAGE_CCID
+	help
+	  Recalbox NFC reader
