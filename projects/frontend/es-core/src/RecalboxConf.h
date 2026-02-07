@@ -457,6 +457,7 @@ class RecalboxConf: public IniFile, public StaticLifeCycleControler<RecalboxConf
     DefineGetterSetter(CRConsoleModeVideo, String, String, sCRConsoleModeVideo, "Bios1")
     DefineGetterSetter(CRConsoleModeSound, String, String, sCRConsoleModeSound, "bios")
 
+    DefineGetterSetter(DebugMenus, bool, Bool, sDebugMenus, false)
 
     /*
      * System
@@ -740,6 +741,9 @@ class RecalboxConf: public IniFile, public StaticLifeCycleControler<RecalboxConf
     static constexpr const char* sCRConsoleModeExit            = "cardreader.consolemodeexit";
     static constexpr const char* sCRConsoleModeVideo           = "cardreader.consolemodevideo";
     static constexpr const char* sCRConsoleModeSound           = "cardreader.consolemodesound";
+
+    static constexpr const char* sDebugMenus                   = "es.menu.debug";
+
 
     /*
      * Public enumeration getter/setter

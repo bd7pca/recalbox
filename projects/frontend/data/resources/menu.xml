@@ -206,7 +206,7 @@
 		<!--
 			JAMMA
 		-->
-		<menu id="RGBJAMMA" icon="RRGBD" caption="RECALBOX RGB JAMMA SETTINGS" if="!menu.bartop and hardware.rrgbj" help="Recalbox RGB Jamma options and configuration.">
+		<menu id="RGBJAMMA" icon="RRGBD" caption="RECALBOX RGB JAMMA SETTINGS" if="(!menu.bartop and hardware.rrgbj) or menu.debug" help="Recalbox RGB Jamma options and configuration.">
 			<item id="CrtMenuResolution" caption="MENU RESOLUTION" help="Select Recalbox's interface resolution. 480i is recommended for better details." />
 			<item id="CrtScreenType" caption="SCREEN TYPE" help="Select the type of your screen. If you don't know what you are doing, do not change this value." />
 			<item id="CrtHDMIPriority" caption="PRIORITY TO HDMI" help="When a HDMI cable is connected, use HDMI output in priority." />
@@ -239,7 +239,7 @@
 		<!--
 			Recalbox Card Reader
 		-->
-		<menu id="CardReader" icon="CardReader" caption="RECALCARDS SETTINGS" if="hardware.cardreader.available and !menu.bartop" help="Recalbox Card Reader options and configuration.">
+		<menu id="CardReader" icon="CardReader" caption="RECALCARDS SETTINGS" if="(hardware.cardreader.available and !menu.bartop) or menu.debug" help="Recalbox Card Reader options and configuration.">
 			<item id="CRVersion" caption="CARD READER" help="Card Reader Version and status." />
 			<item id="AllowBootOnGame" caption="BOOT ON CARD" help="Boot on the card when inserted at Recalbox boot." />
 			<item id="BootShowVideo" caption="RECALBOX BOOT VIDEOS" help="Enable or disable recalbox videos on boot." />
@@ -251,7 +251,7 @@
 		<!--
 			RGB DUAL 2
 		-->
-		<menu id="RGBDual2" icon="RRGBD" caption="RECALBOX RGB DUAL 2 SETTINGS" if="hardware.rrgbd2 and !menu.bartop" help="Recalbox RGB Dual 2 options and configuration.">
+		<menu id="RGBDual2" icon="RRGBD" caption="RECALBOX RGB DUAL 2 SETTINGS" if="(hardware.rrgbd2 and !menu.bartop) or menu.debug" help="Recalbox RGB Dual 2 options and configuration.">
 			<item id="CrtMenuResolution" relaunch="true" caption="MENU RESOLUTION" help="Select Recalbox's interface resolution." />
 			<item id="CrtScreenType" reboot="true" caption="SCREEN TYPE" help="Select the type of your screen. If you don't know what you are doing, do not change this value." />
 			<item id="CrtForceComposite" reboot="true" caption="FORCE COMPOSITE" help="Force composite output (On SCART, RCA and JACK)." />
