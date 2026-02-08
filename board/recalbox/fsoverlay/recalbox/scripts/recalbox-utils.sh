@@ -310,14 +310,17 @@ function isRecalboxRGBDUAL2Force50Hz {
 # * 0, 90 180 or 270
 getRotation() {
   local conn="$1"
-  local panel_orientation
-  #panel_orientation=$(recalbox-drm-info -d | grep "$conn" | cut -d : -f 4)
+
+  local panel_orientation="0"
+  if [ -f "/usr/bin/recalbox-drm-info" ]; then
+    panel_orientation=$(recalbox-drm-info -d | grep "$conn" | cut -d : -f 4)
+  fi
   local panel_rotation=""
   case "$panel_orientation" in
     "Right Side Up") panel_rotation="90";;
     "Left Side Up") panel_rotation="270";;
     "Upside Down") panel_rotation="180";;
-   *) panel_rotation=0;;
+   *) panel_rotation="0";;
   esac
   # No we should add tate rotation
   tate_rotation=$(getRotationAngle)
