@@ -541,7 +541,7 @@ void MenuBuilder::AddItem(const InheritableContext& context, const ItemDefinitio
     {
       // Storage device
       int currentIndex = 0;
-      SelectorEntry<StorageDevices::Device>::List list = MenuDataProvider::GetStorageEntries(currentIndex);
+      SelectorEntry<StorageDevices::Device>::List list = MenuDataProvider::GetShareEntries(currentIndex);
       if (!list.empty())
         AddList<StorageDevices::Device>(context, item, list, list[currentIndex].mValue, list[currentIndex].mValue, false);
       break;

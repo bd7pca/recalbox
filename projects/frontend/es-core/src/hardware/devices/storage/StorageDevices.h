@@ -90,7 +90,7 @@ class StorageDevices : public StaticLifeCycleControler<StorageDevices>
         if (result.empty()) result = DisplayName;
         if (result.empty()) result = Path(DevicePath).Filename();
         if (Size != 0) result.Append(' ').Append(HumanSize());
-        result.Append(" (").Append(FileSystem).Append(')');
+        if (!FileSystem.empty()) result.Append(" (").Append(FileSystem).Append(')');
         return result;
       }
 
