@@ -112,7 +112,7 @@ class QuickJumpItemHolder
       else
       {
         int position = 0;
-        String::Unicode c = displayAs.ReadUTF8(position);
+        String::Unicode c = String::UnicodeUppercase(displayAs.ReadUTF8(position));
         if (c != mFirstInitial)
         {
           mFirstInitial = c; mSecondInitial = 0;
