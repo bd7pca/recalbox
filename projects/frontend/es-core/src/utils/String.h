@@ -2703,6 +2703,19 @@ class String : public std::string
      */
     [[nodiscard]] String ToUpperCase(int from, int length) const { return String(*this).DoUpperCase(from, length); }
 
+    /*!
+     * @brief Uppercase a single unicode char
+     * @param c Char to uppercase
+     * @return Uppercase'd char
+     */
+    static Unicode UnicodeUppercase(Unicode c) { return sSmallToCapital[c & 0xFFFF]; }
+    /*!
+     * @brief Lowercase a single unicode char
+     * @param c Char to lowercase
+     * @return Lowercase'd char
+     */
+    static Unicode UnicodeLowercase(Unicode c) { return sCapitalToSmall[c & 0xFFFF]; }
+
     /*
      * Split & Join
      */
