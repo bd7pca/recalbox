@@ -4,6 +4,7 @@
 #
 ################################################################################
 
+# Commit of 2023/08/07
 HATARI_VERSION = a3e4b6da1cdd75e74532ed79050b920a6df94301
 HATARI_SITE = https://github.com/hatari/hatari.git
 HATARI_SITE_METHOD = git
