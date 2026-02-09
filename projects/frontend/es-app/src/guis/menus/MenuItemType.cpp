@@ -41,6 +41,8 @@ MenuContainerType MenuConverters::MenuFromString(const String& type)
     { "Scraper",                       MenuContainerType::Scraper },
     { "Download",                      MenuContainerType::Download },
     { "Gamelist",                      MenuContainerType::Gamelist },
+    { "Collectionlist",                MenuContainerType::Collectionlist },
+    { "CreateCollection",              MenuContainerType::CreateCollection },
     { "Quit",                          MenuContainerType::Quit },
     { "ChooseKodiLobby",               MenuContainerType::ChooseKodiLobby },
     { "AdvancedSingleEmulatorOptions", MenuContainerType::AdvancedSingleEmulatorOptions},

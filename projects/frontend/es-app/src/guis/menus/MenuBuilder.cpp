@@ -369,6 +369,8 @@ bool MenuBuilder::AddCustomSubMenu(const InheritableContext& itemContext, const 
     case MenuContainerType::Network:
     case MenuContainerType::Scraper:
     case MenuContainerType::Gamelist:
+    case MenuContainerType::Collectionlist:
+    case MenuContainerType::CreateCollection:
     case MenuContainerType::Quit:
     case MenuContainerType::ChooseKodiLobby:
     case MenuContainerType::UserScripts:

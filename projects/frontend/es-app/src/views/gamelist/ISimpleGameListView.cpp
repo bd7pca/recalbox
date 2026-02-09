@@ -176,6 +176,11 @@ bool ISimpleGameListView::ProcessInput(const InputCompactEvent& event)
   if (event.StartReleased() && MenuFilter::ShouldDisplayMenu(MenuFilter::Menu::GamelistOptions))
   {
     clean();
+    if (mSystem.VirtualType() == VirtualSystemType::Collections)
+    {
+      MenuProvider::ShowMenu(MenuContainerType::Collectionlist, InheritableContext(&mSystem, Gamelist().GetSelectedGame()));
+      return true;
+    }
     MenuProvider::ShowMenu(MenuContainerType::Gamelist, InheritableContext(&mSystem, Gamelist().GetSelectedGame()));
     return true;
   }

@@ -355,7 +355,7 @@ SelectorEntry<String>::List MenuDataProvider::GetSystemListAsString()
     String systemName = system->Name();
     { LOG(LogInfo) << "System "<< systemName; }
 
-    if (system->HasGame() && !system->Descriptor().IsPort() && system->Descriptor().FullName() != "Collections")
+    if (system->HasGame() && !system->Descriptor().IsPort())
     {
       String fullName = system->FullName();
       list.push_back({ system->VirtualType() == VirtualSystemType::Collections ? fullName.Append(" (collection)") : fullName, system->Name(), mConf.IsInScreenSaverSystemList(system->Name()) });

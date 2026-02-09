@@ -1178,18 +1178,65 @@ void MenuProvider::MenuMultiChanged(const ItemSelectorBase<String>& item, int id
   switch((MenuItemType)id)
   {
   case MenuItemType::AddToCollection:
-    if (value.size() > 1)
-      for (auto& collection: value)
-        Collection::AddToCollection(collection, item.Context().Game()->RomPath());
+    // single action
+    if (value.size() < 2)
+    {
+      String selectedValue = item.SelectedValue();
+      bool toDelete = false;
+      for (auto& value : item.AllUnselectedValues())
+      {
+        if (value == selectedValue)
+          toDelete = true;
+      }
+      if (toDelete) Collection::RemoveFromCollection(selectedValue, item.Context().Game()->RomPath());
+      else       Collection::AddToCollection(selectedValue, item.Context().Game()->RomPath());
 
-    else if (value.size() == 0)
-      for (auto& collection: Collection::GetCollections())
-        Collection::RemoveFromCollection(collection->FullName(), item.Context().Game()->RomPath());
+      mSystemManager.UpdateCollections(item.Context().Game(), selectedValue, toDelete);
+      return;
+    }
 
-    else
-      Collection::ToogleToCollection(item.SelectedValue(), item.Context().Game()->RomPath());
+    // batch actions select ALL, select NONE, unselect
+    for (const String& collectionName: item.AllSelectedValues())
+    {
+      Collection::AddToCollection(collectionName, item.Context().Game()->RomPath());
+      mSystemManager.UpdateCollections(item.Context().Game(), collectionName, false);
+
+    }
+    for (const String& collectionName: item.AllUnselectedValues())
+    {
+      Collection::RemoveFromCollection(collectionName, item.Context().Game()->RomPath());
+      mSystemManager.UpdateCollections(item.Context().Game(), collectionName, true);
+
+    }
+
+
+
+
+    // if (value.size() > 1)
+    //   for (auto& collection: value)
+    //   {
+    //     Collection::AddToCollection(collection, item.Context().Game()->RomPath());
+    //     mSystemManager.UpdateCollections(item.Context().Game(), collection, false);
+    //
+    //   }
+    //
+    // else if (value.size() == 0)
+    //   for (auto& collection: Collection::GetCollections())
+    //   {
+    //     Collection::RemoveFromCollection(collection->FullName(), item.Context().Game()->RomPath());
+    //     mSystemManager.UpdateCollections(item.Context().Game(), collection->FullName(), false);
+    //
+    //   }
+    //
+    // else
+    // {
+    //   bool added = Collection::ToogleToCollection(item.SelectedValue(), item.Context().Game()->RomPath());
+    //   mSystemManager.UpdateCollections(item.Context().Game(), item.SelectedValue(), !added);
+    // }
+
 
       //todo  update collections folders
+
       break;
     case MenuItemType::ScreensaverSystems: mConf.SetScreenSaverSystemList(value).Save(); break;
     case MenuItemType::ArcadeManufacturerSystems: mConf.SetCollectionArcadeManufacturers(value).Save(); break;

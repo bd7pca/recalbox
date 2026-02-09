@@ -878,6 +878,15 @@ class SystemManager : private INoCopy // No copy allowed
      */
     void UpdateSystemsOnGameChange(FileData* target, MetadataType changes, bool deleted);
 
+      /*!
+     * @brief Called when something moved, either in games metadata or in gamelist (game removed)
+     * This method update internal systems and provide the caller with a liste of added or removed systems
+     * @param target Game whose metadata have been modified or game deleted. May be nullptr is more than one game changed
+     * @param changes Metadata changes
+     * @param deleted True if the game has been deleted
+     */
+    void UpdateCollections(FileData* target, const String& collectionName, bool deleted);
+
     /*!
      * @brief Top level filter component has been updated
      * All systems must check if they are becoming visible or invisible or just updated

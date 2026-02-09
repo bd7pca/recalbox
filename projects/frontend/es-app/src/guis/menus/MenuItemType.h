@@ -42,6 +42,8 @@ enum class MenuContainerType
   Scraper,
   Download,
   Gamelist,
+  Collectionlist,
+  CreateCollection,
   Quit,
   ChooseKodiLobby,
   AdvancedSingleEmulatorOptions,

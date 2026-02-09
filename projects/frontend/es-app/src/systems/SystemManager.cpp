@@ -582,25 +582,26 @@ void SystemManager::PopulateCollectionsSystem(SystemData* systemCollections)
     FileData::StringMap doppelganger;
     for(auto& filter : Collection::GetCollections())
     {
-      SystemData::DynamicVisibilityType isVisible = []{ return true; };
+      SystemData::DynamicVisibilityType isVisible = []{ return false; };
       SystemData::DynamicBelongingType belonging = [](const FileData* game) { (void)game; return false; };
 
       SystemDescriptor descriptor;
       descriptor.SetSystemInformation("dd9778d2-2a2e-4549-9f75-eaf1a67f13f3", filter->Identifier(), filter->FullName())
                 .SetPropertiesInformation("virtual", "no", "no", "no", "2020-01-01", "None", false, false, false, "")
                 .SetDescriptorInformation("", "", "", String("auto-").Append(filter->FullName()), "", "", false, false, false);
-      SystemData* subCollection = new SystemData(*this, descriptor, isVisible, belonging, SystemData::Properties::Virtual, MetadataType::None, VirtualSystemType::Collections);
+      SystemData* subCollection = new SystemData(*this, descriptor, isVisible, belonging, SystemData::Properties::Virtual | SystemData::Properties::Collections, MetadataType::None, VirtualSystemType::Collections);
       mAllSystems.Add(subCollection);
 
       String collectionName = filter->FullName();
 
-      FileData::List allGames;
       RootFolderData& root = subCollection->CreateRootFolder(Path(), RootFolderData::Ownership::FolderOnly, RootFolderData::Types::Virtual);
       auto* folder = new FolderData(Path(collectionName), subCollection->MasterRoot());
 
       for (SystemData* regular : mAllSystems)
         if (!regular->IsVirtual())
         {
+          FileData::List allGames;
+
           for (const RootFolderData* root : regular->MasterRoot().SubRoots())
             if (!root->Virtual())
             {
@@ -613,12 +614,9 @@ void SystemManager::PopulateCollectionsSystem(SystemData* systemCollections)
           {
             FolderData::Sort(allGames, FileSorts::compareSystemName, true);
             regular->BuildDoppelgangerMap(doppelganger, false);
-            { LOG(LogWarning) << "[System] Add " << allGames.Count() << " games into " << subCollection->FullName(); }
+            { LOG(LogWarning) << "[System] Add " << allGames.Count() << " games into " << subCollection->FullName() << " from system " << regular->FullName(); }
             for (auto* fd : allGames)
-            {
               subCollection->LookupOrCreateGame(root, fd->TopAncestor().RomPath(), fd->RomPath(), fd->Type(), doppelganger, folder);
-            }
-
           }
         }
 
@@ -630,55 +628,9 @@ void SystemManager::PopulateCollectionsSystem(SystemData* systemCollections)
 
       // Not empty?
       if (!collections.Empty())
-      {
-        // Remove port systems from the visible list and add to the hidden list
-        for (SystemData* collection: collections) MakeSystemInvisible(collection);
         // Create meta-system
         PopulateCollectionSystemWithSystem(systemCollections, collections, doppelganger, true);
-      }
     }
-
-    // FileData::StringMap doppelganger;
-    // HashMap<String, FolderData*> folderMap;
-    //
-    // for(auto& filter : Collection::GetCollections())
-    // {
-    //   String collectionName = filter->FullName();
-    //   FileData::List allGames;
-    //   auto* folder = new FolderData(Path(collectionName), systemCollections->MasterRoot());
-    //
-    //   SystemData::DynamicVisibilityType isVisible = []{ return true; };
-    //   SystemData::DynamicBelongingType belonging = [](const FileData* game) { (void)game; return false; };
-    //   SystemDescriptor descriptor;
-    //   descriptor.SetSystemInformation("dd9778d2-2a2e-4549-9f75-eaf1a67f13f3", filter->Identifier(), filter->FullName())
-    //             .SetPropertiesInformation("virtual", "no", "no", "no", "2020-01-01", "None", false, false, false, "")
-    //             .SetDescriptorInformation("", "", "", String("auto-").Append(filter->FullName()), "", "", false, false, false);
-    //   SystemData* subCollection = new SystemData(*this, descriptor, isVisible, belonging, SystemData::Properties::Virtual, MetadataType::None, VirtualSystemType::Collections);
-    //
-    //   mAllSystems.Add(subCollection);
-    //
-    //   for (SystemData* regular : mAllSystems)
-    //     if (!regular->IsVirtual())
-    //     {
-    //       for (const RootFolderData* root : regular->MasterRoot().SubRoots())
-    //         if (!root->Virtual())
-    //         {
-    //           FileData::List list = root->GetFilteredItemsRecursively(filter, true, true);
-    //           allGames.CopyFrom(list);
-    //         }
-    //       // doppleganger must be built using file only
-    //       // Let the virtual system re-create all intermediate folder and destroy them properly
-    //       if (!allGames.Empty())
-    //       {
-    //         FolderData::Sort(allGames, FileSorts::compareSystemName, true);
-    //         regular->BuildDoppelgangerMap(doppelganger, false);
-    //         RootFolderData& root = systemCollections->CreateRootFolder(Path(), RootFolderData::Ownership::FolderOnly, RootFolderData::Types::Virtual);
-    //         { LOG(LogWarning) << "[System] Add " << allGames.Count() << " games into " << systemCollections->FullName(); }
-    //         for (auto* fd : allGames)
-    //           systemCollections->LookupOrCreateGame(root, fd->TopAncestor().RomPath(), fd->RomPath(), fd->Type(), doppelganger, folder);
-    //       }
-    //     }
-    // }
 }
 
 void SystemManager::PopulateLastPlayedSystem(SystemData* systemLastPlayed)
@@ -959,10 +911,10 @@ void SystemManager::PopulateCollectionSystemWithSystem(SystemData* system, const
     if (system->FullName() == "Collections")
       if (FileData::List all = includesubfolder ? source->getAllGames() : source->getTopGamesAndFolders(); !all.Empty())
       {
-        { LOG(LogWarning) << "[System] Add games from " << source->Name() << " into " << system->FullName(); }
         auto* folder = new FolderData(Path(source->FullName()), system->MasterRoot());
         for (auto* fd : all)
         {
+          { LOG(LogDebug) << "[System] Add games " << fd->RomPath() << " from " << source->Name() << " into " << system->FullName(); }
           system->LookupOrCreateGame(root, fd->TopAncestor().RomPath(), fd->RomPath(), fd->Type(), doppelganger, folder);
         }
       }
@@ -1053,7 +1005,7 @@ SystemData* SystemManager::CreateCollectionsSystem()
   descriptor.SetSystemInformation("dd9778d2-2a2e-4549-9f75-eaf1a67f13f3", "collections", "Collections")
             .SetPropertiesInformation("virtual", "no", "no", "no", "2020-01-01", "None", false, false, false, "")
             .SetDescriptorInformation("", "", "", String("auto-").Append("collections"), "", "", false, false, false);
-  SystemData* result = new SystemData(*this, descriptor, isVisible, belonging, SystemData::Properties::Virtual , MetadataType::None, VirtualSystemType::Collections);
+  SystemData* result = new SystemData(*this, descriptor, isVisible, belonging, SystemData::Properties::Virtual, MetadataType::None, VirtualSystemType::Collections);
 
   return result;
 }
@@ -1999,6 +1951,73 @@ void SystemManager::UpdateSystemsOnGameChange(FileData* target, MetadataType cha
     return;
   }
   { LOG(LogError) << "[SystemManager] UpdateSystem called w/o any changes!"; }
+}
+
+void SystemManager::UpdateCollections(FileData* target, const String& collectionName, bool deleted)
+{
+  if (deleted)
+  {
+    List removedSystems;
+    List modifiedSystems;
+    // remove FD from global collections system and each hidden collections
+    for(SystemData* system : mAllSystems)
+      if (system->VirtualType() == VirtualSystemType::Collections and (system->FullName() == "Collections" || system->FullName() == collectionName))
+      {
+        if (system->MasterRoot().RemoveChildRecursively(target))
+        {
+          { LOG(LogDebug) << "[SystemManager] game " << target->RomPath() << " deleted from collection " << system->FullName(); }
+          // Add to removed or modified system
+          if (!system->HasVisibleGame()) removedSystems.Add(system);
+          else modifiedSystems.Add(system);
+        }
+      }
+    ApplySystemChanges(nullptr, &removedSystems, &modifiedSystems, false);
+    return;
+  }
+    List addedSystems;
+    List removedSystems;
+    List modifiedSystems;
+    for(SystemData* system : mAllSystems)
+      if (system->VirtualType() == VirtualSystemType::Collections)
+      {
+        if (system->FullName() == "Collections")
+        {
+          if (!system->HasVisibleGame()) addedSystems.Add(system);
+          else modifiedSystems.Add(system);
+
+          // Create a one-file reverse doppleganger
+          FileData::StringMap doppelganger; doppelganger[target->RomPath().ToString()] = target;
+          // Get unique virtual root of virtual systems
+          RootFolderData& root = system->LookupOrCreateRootFolder(Path(), RootFolderData::Ownership::FolderOnly, RootFolderData::Types::Virtual);
+          // Add games
+          FolderData* collectionfolder = nullptr;
+          for (FileData* f: root.GetAllFolders())
+          {
+            auto folder = static_cast<FolderData*>(f);
+            if (folder->Name() == collectionName)
+             collectionfolder = folder;
+          }
+          if (collectionfolder == nullptr)
+            collectionfolder= new FolderData(Path(collectionName), system->MasterRoot());
+
+          system->LookupOrCreateGame(root, target->TopAncestor().RomPath(), target->RomPath(), target->Type(), doppelganger, collectionfolder);
+
+        }
+        // ok
+        if (system->FullName() == collectionName)
+        {
+          if (!system->HasVisibleGame()) addedSystems.Add(system);
+          else modifiedSystems.Add(system);
+
+          // Create a one-file reverse doppleganger
+          FileData::StringMap doppelganger; doppelganger[target->RomPath().ToString()] = target;
+          // Get unique virtual root of virtual systems
+          RootFolderData& root = system->LookupOrCreateRootFolder(Path(), RootFolderData::Ownership::FolderOnly, RootFolderData::Types::Virtual);
+          // Add games
+          system->LookupOrCreateGame(root, target->TopAncestor().RomPath(), target->RomPath(), target->Type(), doppelganger);
+        }
+      }
+    ApplySystemChanges(&addedSystems, &removedSystems, &modifiedSystems, false);
 }
 
 bool SystemManager::UpdateSystemsOnGameDeletion(FileData* target, List& removedSystems, List& modifiedSystems)

@@ -635,5 +635,21 @@
 		<header caption="{THEME.NAME} CONFIGURATION" />
 		<item id="ThemeOptions" foreach="theme.options" caption="Select {THEME.OPTION.NAME}" help="{THEME.OPTION.HELP}" />
 	</menu>
+	<!--
+		CREATE COLLECTION
+	-->
+	<menu id="CreateCollection" caption="CREATE COLLECTION">
+		<header caption="CREATE COLLECTION" />
+	</menu>
+	<!--
+    COLLECTION LIST MENU
+	-->
+	<menu id="Collectionlist" caption="CONTEXTUAL OPTIONS">
+		<item id="AddToCollection" caption="ADD TO COLLECTION" caption2="COLLECTION" if="game.isgame" help="Add this game to a collection." />
+		<!--		<menuref id="ManageCollection" if="menu.nomenu" />-->
+		<menuref id="CreateCollection" if="!game.isgame" />
+		<menuref id="Main" if="!menu.nomenu" />
+		<menuref id="Quit" if="!menu.nomenu" />
+	</menu>
 </menus>
 

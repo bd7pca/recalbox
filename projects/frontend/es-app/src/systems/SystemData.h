@@ -43,7 +43,7 @@ class SystemData : private INoCopy
       Searchable = 32, //!< We can search games in this system
       GameInPng  = 64, //!< Game is its image and vice-versa :)
       ScreenShots = 128, //! < This system is the special "Screenshots" system
-      Collections = 256, //! < This system is the special "Screenshots" system
+      Collections = 256, //! < This system is the special "Collections" system
     };
 
 	private:

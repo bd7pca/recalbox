@@ -256,7 +256,7 @@ bool Collection::ToogleToCollection(const String& collectionName, const Path& ga
 
     AddToCollection(collectionName, gameRomPath);
 
-    return false;
+    return true;
 }
 
 bool Collection::IsGameInCollection(const String& collectionName, const Path& gameRomPath)
