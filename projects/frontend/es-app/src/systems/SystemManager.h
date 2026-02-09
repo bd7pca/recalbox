@@ -380,15 +380,6 @@ class SystemManager : private INoCopy // No copy allowed
      */
     static void PopulateVirtualSystemWithSystem(SystemData* system, const List & systems, FileData::StringMap& doppelganger, bool includesubfolder);
 
-     /*!
-     * @brief Generic method to pupulate the collections system using contents from a list of regular systems. One folder by system
-     * @param target system to populate
-     * @param systems System list to populate the target system with
-     * @param doppelganger Pre-build doppelganger
-     * @param includesubfolder True to include subfolder, false to include only top level
-     */
-    static void PopulateCollectionSystemWithSystem(SystemData* system, const List & systems, FileData::StringMap& doppelganger, bool includesubfolder);
-
     /*!
      * @brief Generic method to pupulate a virtual system using contents from a list of games
      * @param target system to populate
