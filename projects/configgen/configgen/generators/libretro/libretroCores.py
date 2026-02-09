@@ -511,6 +511,14 @@ class LibretroCores:
         if len(self.controllers) > 5:
             coreSettings.setString("beetle_psx_enable_multitap_port2", '"enabled"')
 
+    def configureGambatte(self, coreSettings: keyValueSettings):
+        if self.system.Name == "gb":
+            coreSettings.setString('gambatte_gb_colorization', '"internal"')
+            coreSettings.setString('gambatte_gb_internal_palette', '"GB - DMG"')
+        elif self.system.Name == "gbc":
+            coreSettings.setString('gambatte_gb_colorization', '"GBC"')
+            coreSettings.setString('gambatte_gb_internal_palette', '""')
+
     @staticmethod
     def touchscreen() -> bool:
         import pyudev
@@ -553,6 +561,7 @@ class LibretroCores:
             "pcsx_rearmed": self.configurePCSXRearmed,
             "mednafen_psx_hw": self.configureBeetlePSX,
             "mednafen_psx": self.configureBeetlePSX,
+            "gambatte": self.configureGambatte,
         }
 
         # Get handler and execute
