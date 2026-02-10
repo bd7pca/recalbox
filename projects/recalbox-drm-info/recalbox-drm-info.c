@@ -1,3 +1,4 @@
+#include <errno.h>
 #include <fcntl.h>
 #include <unistd.h>
 #include <string.h>
@@ -26,7 +27,7 @@ struct _drm_connector {
   int card_id;
   long unsigned connector_id;
   char *connector_name;
-  long unsigned panel_orientation;
+  uint64_t panel_orientation;
 };
 typedef struct _drm_connector drm_connector_t;
 
@@ -70,13 +71,13 @@ const char *drm_get_connector_name(uint32_t type) {
 }
 
 // translate drm rotation to text
-const char* get_orientation(long unsigned rotation) {
+const char* get_orientation(uint64_t rotation) {
   switch (rotation) {
-    case DRM_MODE_ROTATE_0:   return "Normal";
-    case DRM_MODE_ROTATE_90:  return "Left Side Up";
-    case DRM_MODE_ROTATE_180: return "Upside Down";
-    case DRM_MODE_ROTATE_270: return "Right Side Up";
-    default:                  return "Unknown";
+    case 0:  return "Normal";
+    case 1:  return "Upside Down";
+    case 2:  return "Left Side Up";
+    case 3:  return "Right Side Up";
+    default: return "Unknown";
   }
 }
 
@@ -101,7 +102,11 @@ x11_xrandr_t * get_x11_screens() {
 
   Display *dpy = XOpenDisplay(NULL);
   x11_xrandr_t *x11_xrandr;
-  x11_xrandr_t *x11_xrandr_prev=calloc(1, sizeof(x11_xrandr_t));
+  x11_xrandr_t *x11_xrandr_prev = calloc(1, sizeof(x11_xrandr_t));
+  if (!x11_xrandr_prev) {
+    error("Can't allocate x11 structure, bailing out");
+    exit(1);
+  }
   x11_xrandr_t *x11_xrandr_first = x11_xrandr_prev;;
 
   if (dpy == NULL) {
@@ -126,6 +131,10 @@ x11_xrandr_t * get_x11_screens() {
     XRROutputInfo *output_info = XRRGetOutputInfo(dpy, screen_res, screen_res->outputs[i]);
     if (output_info) {
       x11_xrandr = calloc(1, sizeof(x11_xrandr_t));
+      if (!x11_xrandr) {
+        error("Can't allocate x11 structure, bailing out");
+        exit(1);
+      }
       x11_xrandr->screen_name = strdup(output_info->name);
 
       int nprops;
@@ -137,7 +146,7 @@ x11_xrandr_t * get_x11_screens() {
               AnyPropertyType, &actual_type, &actual_format,
               &nitems, &bytes_after, &prop);
           if (nitems > 0) {
-            x11_xrandr->panel_orientation = get_xrandr_property_value (dpy, prop);
+            x11_xrandr->panel_orientation = get_xrandr_property_value(dpy, prop);
           }
 
           XFree(prop);
@@ -169,7 +178,6 @@ x11_xrandr_t * get_x11_screens() {
 
 // create the linked lists of drm_connectors_t
 drm_connector_t * get_drm_connectors() {
-  int fd;
   drmModeRes *resources;
   drmModeConnector *connector;
   drmModePropertyPtr property;
@@ -179,19 +187,23 @@ drm_connector_t * get_drm_connectors() {
   char *card_name;
   drm_connector_t * connector_list;
   drm_connector_t * connector_prev = calloc(1, sizeof(drm_connector_t));;
-  drm_connector_t * connector_first = connector_prev;
+  if (!connector_prev) {
+    error("Can't allocate drm structure, bailing out");
+    exit(1);
+  }
+  const drm_connector_t * connector_first = connector_prev;
 
   while(true) {
-    // Ouvrir le périphérique DRM
+    // open drm
     verbose("Testing card %d\n", card);
     int len = asprintf(&card_name, "/dev/dri/card%d", card);
-    fd = open(card_name, O_RDWR | O_CLOEXEC);
+    int fd = open(card_name, O_RDWR | O_CLOEXEC);
     if (fd < 0) {
-      verbose("Can't open %s: %s", card_name);
+      verbose("Can't open %s: %s\n", card_name, strerror(errno));
       break;
     }
 
-    // Récupérer les ressources DRM
+    // get drm resources
     resources = drmModeGetResources(fd);
     if (!resources) {
       error("drmModeGetResources failed for fd %d (%s)\n", fd, card_name);
@@ -199,7 +211,7 @@ drm_connector_t * get_drm_connectors() {
       continue;
     }
 
-    // Parcourir les connecteurs
+    // browse connectors
     for (i = 0; i < resources->count_connectors; i++) {
       connector = drmModeGetConnector(fd, resources->connectors[i]);
       if (!connector) {
@@ -207,7 +219,7 @@ drm_connector_t * get_drm_connectors() {
         continue;
       }
 
-      // Récupérer les propriétés du connecteur
+      // fetch connector's properties
       props = drmModeObjectGetProperties(fd, connector->connector_id, DRM_MODE_OBJECT_CONNECTOR);
       if (!props) {
         error("drmModeObjectGetProperties failed\n");
@@ -216,6 +228,10 @@ drm_connector_t * get_drm_connectors() {
       }
 
       connector_list = calloc(1, sizeof(drm_connector_t));
+      if (!connector_list) {
+        error("Can't allocate drm structure, bailing out");
+        exit(1);
+      }
       connector_list->card_id = card;
       connector_list->connector_id = connector->connector_id;
       int len = asprintf(&connector_list->connector_name, "%s-%d", drm_get_connector_name(connector->connector_type), connector->connector_type_id);
@@ -229,6 +245,7 @@ drm_connector_t * get_drm_connectors() {
         }
         if (strcmp(property->name, "panel orientation") == 0) {
           connector_list->panel_orientation = props->prop_values[j];
+          verbose("Found panel orientation property with value %ld\n", connector_list->panel_orientation);
         }
         drmModeFreeProperty(property);
       }
@@ -242,29 +259,10 @@ drm_connector_t * get_drm_connectors() {
   return connector_first->next;
 }
 
-// Those 2 functions used to link x11 <-> drm information
-//const x11_xrandr_t * get_x11_screen_by_drm_connector_id(const x11_xrandr_t * x11_screen, const int id) {
-//  while (x11_screen) {
-//    if (x11_screen->drm_connector_id == id)
-//      return x11_screen;
-//    x11_screen = x11_screen->next;
-//  }
-//  return NULL;
-//}
-//
-//const drm_connector_t * get_connector_by_id(const drm_connector_t * connector, const int id) {
-//  while (connector) {
-//    if (connector->connector_id == id)
-//      return connector;
-//    connector = connector->next;
-//  }
-//  return NULL;
-//}
-
 // dump gathered data
 void dump_drm_connectors(const drm_connector_t * drm_connector) {
   while(drm_connector) {
-    printf("DRM:%d.%s:%u:%s\n", drm_connector->card_id, drm_connector->connector_name, drm_connector->connector_id, get_orientation(1<<drm_connector->panel_orientation));
+    printf("DRM:%d.%s:%u:%s\n", drm_connector->card_id, drm_connector->connector_name, drm_connector->connector_id, get_orientation(drm_connector->panel_orientation));
     drm_connector = drm_connector->next;
   }
 }
