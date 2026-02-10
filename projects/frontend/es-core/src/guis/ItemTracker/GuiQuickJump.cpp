@@ -31,6 +31,7 @@ GuiQuickJump::GuiQuickJump(WindowManager& window, QuickJumpItemHolder& trackedIt
   mList = std::make_shared<TextListComponent<QuickJumpItemHolder::TrackedItem*>>(mWindow);
   mList->SetOverlayInterface(this);
   mList->SetCursorChangedCallback(this);
+  mList->setUseL1R1(true);
 
   mList->setSelectorHeight(mList->EntryHeight());
   mList->setShiftSelectedTextColor(true);

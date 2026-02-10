@@ -33,7 +33,7 @@ class MenuDataProvider
      */
 
     //! Get Storage List
-    static SelectorEntry<StorageDevices::Device>::List GetStorageEntries(int& currentIndex);
+    static SelectorEntry<StorageDevices::Device>::List GetShareEntries(int& currentIndex);
     //! Get Culture List
     static SelectorEntry<String>::List GetCultureEntries();
     //! Get Keyboard List

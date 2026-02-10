@@ -59,12 +59,12 @@ void StorageDevices::Initialize()
   }
 
   // Add Internal
-  mShareDevices.push_back(Device(Types::Internal, "SHARE", "/recalbox/share", sInternal, "RECALBOX", "exfat", _("Internal Share Partition"), current == sInternal, sizeInfos, readOnlyLinks["/recalbox/share"]));
+  mShareDevices.push_back(Device(Types::Internal, "SHARE", "/recalbox/share", sInternal, "INTERNAL", "exfat", _("Internal Share Partition"), current == sInternal, sizeInfos, readOnlyLinks["/recalbox/share"]));
 
   // Network
   if (mBootConfiguration.HasKeyStartingWith("sharenetwork_") || mBootConfiguration.AsString("sharedevice") == "NETWORK")
   {
-    mShareDevices.push_back(Device(Types::Internal, "", "/recalbox/share", sNetwork, "", "", _("Network Share"), current == sNetwork, sizeInfos, readOnlyLinks["/recalbox/share"]));
+    mShareDevices.push_back(Device(Types::Internal, "", "/recalbox/share", sNetwork, "NETWORK", "", _("Network Share"), current == sNetwork, sizeInfos, readOnlyLinks["/recalbox/share"]));
     { LOG(LogDebug) << "[Storage] Network share configuration detected"; }
   }
 

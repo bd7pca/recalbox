@@ -18,11 +18,11 @@
 #include "hardware/cardreader/CardReader.h"
 #include "utils/Files.h"
 
-SelectorEntry<StorageDevices::Device>::List MenuDataProvider::GetStorageEntries(int& currentIndex)
+SelectorEntry<StorageDevices::Device>::List MenuDataProvider::GetShareEntries(int& currentIndex)
 {
   SelectorEntry<StorageDevices::Device>::List list;
   int index = 0;
-  for(const StorageDevices::Device& device : StorageDevices::Instance().Refresh().GetStorageDevices())
+  for(const StorageDevices::Device& device : StorageDevices::Instance().Refresh().GetShareDevices())
   {
     String display = device.DisplayableName();
     if (device.Size != 0)
