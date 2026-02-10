@@ -54,7 +54,6 @@ class Collection : public IFilter
 
     static bool CreateCollection(String name);
     static bool DeleteCollection(const String& collectionName);
-    static bool ToogleToCollection(const String& collectionName, const Path& gameRomPath);
     static bool IsGameInCollection(const String& collectionName, const Path& gameRomPath);
 
   static bool AddToCollection(const String& collectionName, const Path& gameRomPath);
@@ -64,7 +63,6 @@ private:
 
     String mIdentifier;
     String mFullName;
-    String mType = sStatic;
     String mNameFilter;
     String mLicenceFilter;
     String mDescriptionFilter;

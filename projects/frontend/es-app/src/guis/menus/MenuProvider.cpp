@@ -1179,35 +1179,31 @@ void MenuProvider::MenuMultiChanged(const ItemSelectorBase<String>& item, int id
   {
   case MenuItemType::AddToCollection:
     // single action
-    if (value.size() < 2)
-    {
-      String selectedValue = item.SelectedValue();
-      bool toDelete = false;
-      for (auto& value : item.AllUnselectedValues())
-      {
-        if (value == selectedValue)
-          toDelete = true;
-      }
-      if (toDelete) Collection::RemoveFromCollection(selectedValue, item.Context().Game()->RomPath());
-      else       Collection::AddToCollection(selectedValue, item.Context().Game()->RomPath());
-
-      mSystemManager.UpdateCollections(item.Context().Game(), selectedValue, toDelete);
-      return;
-    }
+    // if (value.size() < 2)
+    // {
+    //   String selectedValue = item.SelectedValue();
+    //   bool toDelete = false;
+    //   for (auto& value : item.AllUnselectedValues())
+    //   {
+    //     if (value == selectedValue)
+    //       toDelete = true;
+    //   }
+    //   if (toDelete) Collection::RemoveFromCollection(selectedValue, item.Context().Game()->RomPath());
+    //   else       Collection::AddToCollection(selectedValue, item.Context().Game()->RomPath());
+    //
+    //   mSystemManager.UpdateCollections(item.Context().Game(), selectedValue, toDelete);
+    // }
 
     // batch actions select ALL, select NONE, unselect
     for (const String& collectionName: item.AllSelectedValues())
     {
       Collection::AddToCollection(collectionName, item.Context().Game()->RomPath());
-      mSystemManager.UpdateCollections(item.Context().Game(), collectionName, false);
-
     }
     for (const String& collectionName: item.AllUnselectedValues())
     {
       Collection::RemoveFromCollection(collectionName, item.Context().Game()->RomPath());
-      mSystemManager.UpdateCollections(item.Context().Game(), collectionName, true);
-
     }
+    mSystemManager.UpdateMultiCollections(item.Context().Game(), item.AllSelectedValues(), item.AllUnselectedValues());
 
 
 

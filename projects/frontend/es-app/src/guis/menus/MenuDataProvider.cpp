@@ -848,12 +848,22 @@ SelectorEntry<Path>::List MenuDataProvider::GetPatchEntries(FileData& game)
   return list;
 }
 
-SelectorEntry<String>::List MenuDataProvider::GetCollections(FileData& game)
+SelectorEntry<String>::List MenuDataProvider::GetCollections(FileData& game) const
 {
   SelectorEntry<String>::List list;
-  for(auto& collection : Collection::GetCollections())
-    list.push_back({ collection->FullName(), collection->FullName(), Collection::IsGameInCollection(collection->FullName(), game.RomPath()) });
-
+  for(auto& collection : mSystemManager.CollectionSystems())
+  {
+    bool selected = false;
+    for (auto& fd: collection->getAllGames())
+    {
+      if (game.RomPath() == fd->RomPath())
+      {
+        selected = true;
+        break;
+      }
+    }
+    list.push_back({ collection->FullName(), collection->FullName(), selected });
+  }
   return list;
 }
 

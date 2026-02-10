@@ -136,6 +136,8 @@ class SystemManager : private INoCopy // No copy allowed
     List mVisibleSystems;
     //! ALL systems, visible and hidden
     List mAllSystems;
+    //! collection systems
+    List mCollectionsSystem;
     //! Original of all system (copy)
     List mOriginalOrderedSystems;
 
@@ -773,6 +775,12 @@ class SystemManager : private INoCopy // No copy allowed
     [[nodiscard]] const List& VisibleSystemList() const { return mVisibleSystems; }
 
     /*!
+   * @brief Get collection system list
+   * @return System list
+   */
+    [[nodiscard]] const List& CollectionSystems() const { return mCollectionsSystem; }
+
+    /*!
      * @brief Get next system to the given system
      * @param to Reference system
      * @return Next system
@@ -876,7 +884,8 @@ class SystemManager : private INoCopy // No copy allowed
      * @param changes Metadata changes
      * @param deleted True if the game has been deleted
      */
-    void UpdateCollections(FileData* target, const String& collectionName, bool deleted);
+    void UpdateMultiCollections(FileData* target, std::vector<String> selectedCollecion,
+                                std::vector<String> unselectedCollecion);
 
     /*!
      * @brief Top level filter component has been updated

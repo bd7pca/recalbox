@@ -37,7 +37,6 @@ Collection::Collection(XmlNode& collection)
 
   mIdentifier = Xml::AttributeAsString(collection, "identifier", "");
   mFullName = Xml::AttributeAsString(collection, "fullname", "");
-  mType = Xml::AttributeAsString(collection, "type", sStatic);
 
   XmlNode filters = collection.child("filters");
   mNameFilter = Xml::AsString(filters, "nameFilter", String::Empty);
@@ -176,7 +175,6 @@ Collection::CollectionList Collection::GetCollections()
   // Adaptez selon votre structure XML
   newCollection.append_attribute("identifier").set_value(name.c_str());
   newCollection.append_attribute("fullname").set_value(name.c_str());
-  newCollection.append_attribute("type").set_value("static");
 
   // Ajoutez d'autres attributs selon votre besoin, par exemple:
   // newCollection.append_attribute("id").set_value(generateId().c_str());
@@ -214,8 +212,6 @@ bool Collection::DeleteCollection(const String& collectionName)
     for (XmlNode collectionNode : collections.children("collection")) {
         XmlAttribute identifier = collectionNode.attribute("identifier");
         XmlAttribute fullname = collectionNode.attribute("fullname");
-        XmlAttribute type = collectionNode.attribute("type");
-        assert(type.value() == "static" || type.value() == "dynamic");
 
 
         if ((identifier && String(identifier.value()) == collectionName) ||
@@ -240,18 +236,6 @@ bool Collection::DeleteCollection(const String& collectionName)
     }
 
     LOG(LogInfo) << "[DeleteCollection] Collection '" << collectionName << "' deleted successfully";
-    return true;
-}
-bool Collection::ToogleToCollection(const String& collectionName, const Path& gameRomPath)
-{
-    if (IsGameInCollection(collectionName, gameRomPath))
-    {
-        RemoveFromCollection(collectionName, gameRomPath);
-        return false;
-    }
-
-    AddToCollection(collectionName, gameRomPath);
-
     return true;
 }
 
@@ -295,6 +279,7 @@ bool Collection::AddToCollection(const String& collectionName, const Path& gameR
     for (XmlNode collectionNode : collections.children("collection")) {
         XmlAttribute identifier = collectionNode.attribute("identifier");
         XmlAttribute fullname = collectionNode.attribute("fullname");
+
 
         if ((identifier && String(identifier.value()) == collectionName) ||
             (fullname && String(fullname.value()) == collectionName)) {

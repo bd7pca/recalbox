@@ -26,6 +26,7 @@ void GameRandomSelector::InitializeSystems()
   // A system with 5000 games will appear 9 times in the list
   mSystemArray.Clear();
   DefaultFilter filter;
+  mGamesMap.clear();
   for(const SystemData* system : mSystemManager.AllSystems())
   {
     // Demo system?

@@ -13,6 +13,7 @@
 #include "hardware/crt/ICrtInterface.h"
 #include "hardware/Overclocking.h"
 #include "ResolutionAdapter.h"
+#include "systems/Collection.h"
 #include "systems/SystemManager.h"
 
 class MenuDataProvider
@@ -143,7 +144,7 @@ class MenuDataProvider
     //! Get the list of available patches for the given game
     static SelectorEntry<Path>::List GetPatchEntries(FileData& game);
     //! Get the list of collections
-    static SelectorEntry<String>::List GetCollections(FileData& game);
+    SelectorEntry<String>::List GetCollections(FileData& game) const;
     //! Get game file list of the given game
     static SelectorEntry<Path>::List GetGameFilesToDelete(FileData& game);
     //! Get media file list associatd to the gstatic iven game

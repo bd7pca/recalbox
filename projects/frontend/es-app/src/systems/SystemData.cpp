@@ -166,16 +166,19 @@ FileData* SystemData::LookupOrCreateGame(RootFolderData& topAncestor, const Path
       return folder;
     }
 
-    // Intermediate path
-    FolderData* folder = (FolderData*) item;
-    if (folder == nullptr)
+    if (mVirtualType != VirtualSystemType::Collections)
     {
-      // Create missing folder in both case, virtual or not
-      folder = new FolderData(Path(key), topAncestor);
-      doppelgangerWatcher[key] = folder;
-      treeNode->AddChild(folder, true);
+      // Intermediate path
+      FolderData* folder = (FolderData*) item;
+      if (folder == nullptr)
+      {
+        // Create missing folder in both case, virtual or not
+        folder = new FolderData(Path(key), topAncestor);
+        doppelgangerWatcher[key] = folder;
+        treeNode->AddChild(folder, true);
+      }
+      treeNode = folder;
     }
-    treeNode = folder;
   }
 
   return nullptr;
