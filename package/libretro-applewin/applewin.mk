@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-# Version: Commits on Jan 26, 2025
+# Commit of 2025/01/26
 LIBRETRO_APPLEWIN_VERSION = 612a87c9773335f5cd2606118d386b4a55dd8242
 LIBRETRO_APPLEWIN_SITE = https://github.com/audetto/AppleWin
 LIBRETRO_APPLEWIN_SITE_METHOD=git

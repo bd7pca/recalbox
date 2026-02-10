@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-# Release version 2.10.0 - Commit version of 05/04/2025
+# Release version 2.10.0 - Commit of 2025/04/05
 LIBRETRO_SCUMMVM_VERSION = 9d31b31c179fd4a43f7cfc383a3435a9070c6aa8
 LIBRETRO_SCUMMVM_SITE = $(call github,libretro,scummvm,$(LIBRETRO_SCUMMVM_VERSION))
 LIBRETRO_SCUMMVM_LICENSE = GPL2
@@ -49,7 +49,8 @@ define LIBRETRO_SCUMMVM_BUILD_CMDS
 		CXXFLAGS="$(TARGET_CXXFLAGS) $(COMPILER_COMMONS_CXXFLAGS_SO)" \
 		LDFLAGS="$(TARGET_LDFLAGS) $(COMPILER_COMMONS_LDFLAGS_SO)" \
 		$(MAKE) CXX="$(TARGET_CXX)" CC="$(TARGET_CC)" -C $(@D)/backends/platform/libretro -f Makefile platform="$(LIBRETRO_SCUMMVM_PLATFORM)" $(LIBRETRO_SCUMMVM_OPTS)
-		$(MAKE) datafiles CXX="$(TARGET_CXX)" CC="$(TARGET_CC)" -C $(@D)/backends/platform/libretro -f Makefile platform="$(LIBRETRO_SCUMMVM_PLATFORM)" $(LIBRETRO_SCUMMVM_OPTS)
+		$(MAKE) datafiles CXX="$(TARGET_CXX)" CC="$(TARGET_CC)" -C $(@D)/backends/platform/libretro -f Makefile platform="$(LIBRETRO_SCUMMVM_PLATFORM)" $(LIBRETRO_SCUMMVM_OPTS) \
+		GIT_VERSION="$(shell echo $(LIBRETRO_SCUMMVM_VERSION) | cut -c 1-8)"
 endef
 
 define LIBRETRO_SCUMMVM_INSTALL_TARGET_CMDS

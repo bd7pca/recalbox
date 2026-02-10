@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-# Updated 2024/10/02
+# Commit of 2024/10/02
 BEEBEM_VERSION = 43e8152aff9c76e49c1123897efd1cfe7ff933a4
 BEEBEM_SITE = $(call gitlab,recalbox,packages/standalone/beebem-recalbox,$(BEEBEM_VERSION))
 BEEBEM_LICENSE = GPL

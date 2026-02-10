@@ -4,8 +4,8 @@
 #
 ################################################################################
 
-# Commit of 2022/12/07
-LIBRETRO_MINIVMAC_VERSION = 45edc82baae906b90b67cce66761557923a6ba75
+# Commit of 2025/04/16
+LIBRETRO_MINIVMAC_VERSION = 2eb65cd5ca80174435867d2453d702390e5aab45
 LIBRETRO_MINIVMAC_SITE = https://github.com/libretro/libretro-minivmac.git
 LIBRETRO_MINIVMAC_SITE_METHOD = git
 LIBRETRO_MINIVMAC_LICENSE = GPL-1.0
