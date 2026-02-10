@@ -852,10 +852,7 @@ SelectorEntry<String>::List MenuDataProvider::GetCollections(FileData& game)
 {
   SelectorEntry<String>::List list;
   for(auto& collection : Collection::GetCollections())
-  {
-
     list.push_back({ collection->FullName(), collection->FullName(), Collection::IsGameInCollection(collection->FullName(), game.RomPath()) });
-  }
 
   return list;
 }

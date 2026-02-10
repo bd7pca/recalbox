@@ -5,6 +5,7 @@
 
 #include "Collection.h"
 
+#include "guis/menus/base/SelectorEntry.h"
 
 /*<collections>
   <collection identifier="zelda" fullname="zelda">
@@ -36,6 +37,7 @@ Collection::Collection(XmlNode& collection)
 
   mIdentifier = Xml::AttributeAsString(collection, "identifier", "");
   mFullName = Xml::AttributeAsString(collection, "fullname", "");
+  mType = Xml::AttributeAsString(collection, "type", sStatic);
 
   XmlNode filters = collection.child("filters");
   mNameFilter = Xml::AsString(filters, "nameFilter", String::Empty);
@@ -122,30 +124,23 @@ bool Collection::ApplyFilter(const FileData& file)
 
 Collection::CollectionList Collection::GetCollections()
 {
-  Collection::CollectionList collectionList;
-  {
-    for (Path& file: Path(sXmlPath).GetDirectoryContent())
-    {
-      XmlDocument document;
-      const String& xlsPath = file.ToString();
-      XmlResult result = document.load_file(xlsPath.c_str());
-      if (!result)
-      {
-        { LOG(LogError) << "[SearchCollection] Could not parse " << xlsPath << " file!"; }
-      }
+  CollectionList collectionList;
 
-      XmlNode collections = document.child("collections");
+    XmlDocument document;
 
-      if (collections != nullptr)
-      {
+    // Si le fichier n'existe pas, créer un nouveau document
+    XmlResult result = document.load_file(sXmlFilePath);
+    if (!result)
+        { LOG(LogError) << "[SearchCollection] Could not parse " << sXmlFilePath << " file!"; }
+
+    XmlNode collections = document.child("collections");
+
+    if (collections != nullptr)
         for (XmlNode& collectionNode: collections.children("collection"))
         {
-          auto*  collection =  new Collection(collectionNode);
-          collectionList.Add(collection);
+            auto*  collection =  new Collection(collectionNode);
+            collectionList.Add(collection);
         }
-      }
-    }
-  }
 
   return collectionList;
 }
@@ -160,10 +155,8 @@ Collection::CollectionList Collection::GetCollections()
 
   // Charger le fichier XML principal
   XmlDocument document;
-  Path xmlFilePath("/recalbox/share/collections/collections.xml");
-
   // Si le fichier n'existe pas, créer un nouveau document
-  XmlResult result = document.load_file(xmlFilePath.ToString().c_str());
+  XmlResult result = document.load_file(sXmlFilePath);
 
   XmlNode collections;
   if (!result) {
@@ -183,14 +176,16 @@ Collection::CollectionList Collection::GetCollections()
   // Adaptez selon votre structure XML
   newCollection.append_attribute("identifier").set_value(name.c_str());
   newCollection.append_attribute("fullname").set_value(name.c_str());
+  newCollection.append_attribute("type").set_value("static");
+
   // Ajoutez d'autres attributs selon votre besoin, par exemple:
   // newCollection.append_attribute("id").set_value(generateId().c_str());
 
   // Sauvegarder le fichier
-  bool saved = document.save_file(xmlFilePath.ToString().c_str());
+  bool saved = document.save_file(sXmlFilePath);
 
   if (!saved) {
-    LOG(LogError) << "[CreateCollection] Could not save " << xmlFilePath.ToString() << " file!";
+    LOG(LogError) << "[CreateCollection] Could not save " << sXmlFilePath << " file!";
     return false;
   }
 
@@ -201,11 +196,9 @@ bool Collection::DeleteCollection(const String& collectionName)
 {
     // Charger le fichier XML
     XmlDocument document;
-    Path xmlFilePath("/recalbox/share/collections/collections.xml");
-
-    XmlResult result = document.load_file(xmlFilePath.ToString().c_str());
+    XmlResult result = document.load_file(sXmlFilePath);
     if (!result) {
-        LOG(LogError) << "[DeleteCollection] Could not load " << xmlFilePath.ToString() << " file!";
+        LOG(LogError) << "[DeleteCollection] Could not load " << sXmlFilePath << " file!";
         return false;
     }
 
@@ -221,6 +214,9 @@ bool Collection::DeleteCollection(const String& collectionName)
     for (XmlNode collectionNode : collections.children("collection")) {
         XmlAttribute identifier = collectionNode.attribute("identifier");
         XmlAttribute fullname = collectionNode.attribute("fullname");
+        XmlAttribute type = collectionNode.attribute("type");
+        assert(type.value() == "static" || type.value() == "dynamic");
+
 
         if ((identifier && String(identifier.value()) == collectionName) ||
             (fullname && String(fullname.value()) == collectionName)) {
@@ -238,8 +234,8 @@ bool Collection::DeleteCollection(const String& collectionName)
     collections.remove_child(targetCollection);
 
     // Sauvegarder le fichier
-    if (!document.save_file(xmlFilePath.ToString().c_str())) {
-        LOG(LogError) << "[DeleteCollection] Could not save " << xmlFilePath.ToString() << " file!";
+    if (!document.save_file(sXmlFilePath)) {
+        LOG(LogError) << "[DeleteCollection] Could not save " << sXmlFilePath << " file!";
         return false;
     }
 
@@ -281,11 +277,9 @@ bool Collection::AddToCollection(const String& collectionName, const Path& gameR
 {
     // Charger le fichier XML
     XmlDocument document;
-  Path xmlFilePath("/recalbox/share/collections/collections.xml");
-
-    XmlResult result = document.load_file(xmlFilePath.ToString().c_str());
+    XmlResult result = document.load_file(sXmlFilePath);
     if (!result) {
-        LOG(LogError) << "[AddToCollection] Could not load " << xmlFilePath.ToString() << " file!";
+        LOG(LogError) << "[AddToCollection] Could not load " << sXmlFilePath << " file!";
         return false;
     }
 
@@ -321,9 +315,9 @@ bool Collection::AddToCollection(const String& collectionName, const Path& gameR
     }
 
     // Vérifier si le path existe déjà (éviter les doublons)
-    String pathStr = gameRomPath.ToString();
+    const String& pathStr = gameRomPath.ToString();
     for (XmlNode pathNode : gamesNode.children("path")) {
-        if (pathNode.text().get() == pathStr) {
+        if (String(pathNode.text().get()) == pathStr) {
             LOG(LogWarning) << "[AddToCollection] Path already exists in collection: " << pathStr;
             return false; // ou return true si vous voulez ignorer silencieusement
         }
@@ -334,8 +328,8 @@ bool Collection::AddToCollection(const String& collectionName, const Path& gameR
     newPath.text().set(pathStr.c_str());
 
     // Sauvegarder le fichier
-    if (!document.save_file(xmlFilePath.ToString().c_str())) {
-        LOG(LogError) << "[AddToCollection] Could not save " << xmlFilePath.ToString() << " file!";
+    if (!document.save_file(sXmlFilePath)) {
+        LOG(LogError) << "[AddToCollection] Could not save " << sXmlFilePath << " file!";
         return false;
     }
 
@@ -346,11 +340,9 @@ bool Collection::RemoveFromCollection(const String& collectionName, const Path& 
 {
     // Charger le fichier XML
     XmlDocument document;
-    Path xmlFilePath("/recalbox/share/collections/collections.xml");
-
-    XmlResult result = document.load_file(xmlFilePath.ToString().c_str());
+    XmlResult result = document.load_file(sXmlFilePath);
     if (!result) {
-        LOG(LogError) << "[RemoveFromCollection] Could not load " << xmlFilePath.ToString() << " file!";
+        LOG(LogError) << "[RemoveFromCollection] Could not load " << sXmlFilePath << " file!";
         return false;
     }
 
@@ -404,8 +396,8 @@ bool Collection::RemoveFromCollection(const String& collectionName, const Path& 
     }
 
     // Sauvegarder le fichier
-    if (!document.save_file(xmlFilePath.ToString().c_str())) {
-        LOG(LogError) << "[RemoveFromCollection] Could not save " << xmlFilePath.ToString() << " file!";
+    if (!document.save_file(sXmlFilePath)) {
+        LOG(LogError) << "[RemoveFromCollection] Could not save " << sXmlFilePath << " file!";
         return false;
     }
 

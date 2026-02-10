@@ -22,7 +22,10 @@ class Collection : public IFilter
     Collection(XmlNode& collection);
 
     //! Xml path
-    static constexpr const char* sXmlPath = "/recalbox/share/collections/";
+    static constexpr const char* sXmlFilePath = "/recalbox/share/collections/collections.xml";
+    static constexpr const char* sStatic = "static";
+    static constexpr const char* sDynamic = "dynamic";
+    static constexpr const char* sSystemCollection = "Collections";
 
     bool ContainsSystem(const SystemData& system) const
     {
@@ -61,6 +64,7 @@ private:
 
     String mIdentifier;
     String mFullName;
+    String mType = sStatic;
     String mNameFilter;
     String mLicenceFilter;
     String mDescriptionFilter;
