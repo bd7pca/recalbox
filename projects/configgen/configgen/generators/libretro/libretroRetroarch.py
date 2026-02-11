@@ -469,7 +469,7 @@ class LibretroRetroarch:
         # We have a few to use by system name - when there are multiple cores with same bios
         amigaSystems = ["amiga600", "amiga1200", "amigacdtv", "amigacd32"]
         if self.system.Name in amigaSystems:
-            settings.setString("system_directory", recalboxFiles.BIOS + "/amiga/bios")
+            settings.setString("system_directory", recalboxFiles.BIOS + "/amiga")
         elif self.system.Name == 'fds':
             settings.setString("system_directory", recalboxFiles.BIOS + "/fds")
         elif self.system.Name == 'lynx':
