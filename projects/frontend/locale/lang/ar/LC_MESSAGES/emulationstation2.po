@@ -1,0 +1,5712 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: recalbox-emulationstation\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: POEditor.com\n"
+"Plural-Forms: nplurals=6; plural= n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 "
+"&& n%100<=10 ? 3 : n%100>=11 ? 4 : 5;\n"
+
+msgid "AN UPDATE IS AVAILABLE FOR YOUR RECALBOX"
+msgstr "هناك تحديث جديد متوفر لجهازك"
+
+msgid "NEW VERSION:"
+msgstr ""
+
+msgid "UPDATE CHANGELOG:"
+msgstr ""
+
+msgid "CANCEL"
+msgstr "إلغاء"
+
+msgid "Rating"
+msgstr "تصنيف"
+
+msgid "Released"
+msgstr "صُدر"
+
+msgid "Developer"
+msgstr "مطوّر"
+
+msgid "Publisher"
+msgstr "ناشر"
+
+msgid "Genre"
+msgstr "نوع"
+
+msgid "Players"
+msgstr "لاعبين"
+
+msgid "SEARCH"
+msgstr "بحث"
+
+msgid "SCRAPING IN PROGRESS"
+msgstr "يتم الأن التجميع"
+
+msgid "SYSTEM"
+msgstr "نظام"
+
+msgid "subtitle text"
+msgstr "ملف ترجمة"
+
+msgid "STOP"
+msgstr "إيقاف"
+
+msgid "stop (progress saved)"
+msgstr "إيقاف (تم حفظ التغييرات)"
+
+msgid "ESTIMATED TIME: "
+msgstr ""
+
+msgid "ELAPSED TIME: "
+msgstr ""
+
+msgid "COMPLETE!"
+msgstr ""
+
+msgid "PLEASE VISIT"
+msgstr ""
+
+msgid "ONLY 1 SCRAPPING ENGINE"
+msgid_plural "%i SCRAPPING ENGINES"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+msgstr[3] ""
+msgstr[4] ""
+msgstr[5] ""
+
+msgid ""
+"Scraping complete! {PROCESSED} games processed.\n"
+"\n"
+"{SUCCESS} game(s) scraped or updated\n"
+"{NOTFOUND} game(s) not found...\n"
+"{ERRORS} request/download errors\n"
+"\n"
+"{TEXTINFO} Text information updated\n"
+"{IMAGES} images and {VIDEOS} videos downloaded\n"
+"{MEDIASIZE} of media saved"
+msgstr ""
+
+msgid ""
+"You reached your daily quota of scraping request.\n"
+"All your today's scrapes have been saved anyway.\n"
+"\n"
+"Start scraping again tomorrow.\n"
+"Dont forget to select 'update' and not 'scrape all'"
+msgstr ""
+
+msgid ""
+"Your share partition is almost full.\n"
+"The scraper stopped automatically.\n"
+"\n"
+"Remove unused games, media, files to make room before running the scraper "
+"again!"
+msgstr ""
+
+msgid "OK"
+msgstr "موافق"
+
+msgid "MORE DETAILS"
+msgstr "تفاصيل أخرى"
+
+msgid "SCRAPE"
+msgstr "بحث بيانات"
+
+msgid "SAVE"
+msgstr "حفظ"
+
+msgid ""
+"THIS WILL DELETE A FILE!\n"
+"ARE YOU SURE?"
+msgstr ""
+"سيتم مسح الملف!\n"
+"هل انت متأكد؟"
+
+msgid "YES"
+msgstr "تعم"
+
+msgid "NO"
+msgstr "لا"
+
+msgid "DELETE"
+msgstr "حذف"
+
+msgid "SAVE CHANGES?"
+msgstr "حفظ التعديلات؟"
+
+msgid "BACK"
+msgstr "العودة"
+
+msgid "CLOSE"
+msgstr "اغلاق"
+
+msgid "MAIN MENU"
+msgstr "القائمة الرئيسية"
+
+msgid "KODI MEDIA CENTER"
+msgstr "كودي ميديا سينتر"
+
+msgid "SYSTEM SETTINGS"
+msgstr "أعدادت النظام"
+
+msgid "VERSION"
+msgstr "الاصدار"
+
+msgid "DISK USAGE (FREE/TOTAL)"
+msgstr ""
+
+msgid "STORAGE DEVICE"
+msgstr "جهاز الخزن"
+
+msgid "LANGUAGE"
+msgstr "اللغة"
+
+msgid "OVERCLOCK"
+msgstr "رفع سرعة المعالج"
+
+msgid "NONE"
+msgstr "لاشيء"
+
+msgid "UPDATES"
+msgstr "تحديث"
+
+msgid "START UPDATE"
+msgstr "بدء التحديث"
+
+msgid "KODI SETTINGS"
+msgstr "اعدادات KODI"
+
+msgid "ENABLE KODI"
+msgstr "تفعيل KODI"
+
+msgid "KODI AT START"
+msgstr "تشغيل KODI كاافتراضي"
+
+msgid "START KODI WITH X"
+msgstr "تشغيل KODI بـX"
+
+msgid "THE SYSTEM WILL NOW REBOOT"
+msgstr "سيتم اعادة تشغيل النظام"
+
+msgid "GAMES SETTINGS"
+msgstr "اعادادت اللعبة"
+
+msgid "GAME RATIO"
+msgstr "تقييم اللعبة"
+
+msgid "SMOOTH GAMES"
+msgstr "أللعاب سلسة"
+
+msgid "REWIND"
+msgstr "ترجيع"
+
+msgid "AUTO SAVE/LOAD"
+msgstr "الحفظ/التحميل اوتو"
+
+msgid "PRESS TWICE TO QUIT GAME"
+msgstr ""
+
+msgid "SHADERS SET"
+msgstr "مجموعة الفلاتر"
+
+msgid "SCANLINES"
+msgstr "خطوط المسح"
+
+msgid "RETRO"
+msgstr "كلاسيكي"
+
+msgid "RETROACHIEVEMENTS SETTINGS"
+msgstr "اعدادت RETROACHIEVEMENTS"
+
+msgid "RETROACHIEVEMENTS"
+msgstr "انجازات RETROACHIEVEMENTS "
+
+msgid "HARDCORE MODE"
+msgstr "الطور الصعب"
+
+msgid "USERNAME"
+msgstr "الاسم"
+
+msgid "PASSWORD"
+msgstr "كلمة السر"
+
+msgid "ADVANCED"
+msgstr "متطور"
+
+msgid "UPDATE GAMES LISTS"
+msgstr "تحديث قوائم الالعاب"
+
+msgid "CONTROLLERS SETTINGS"
+msgstr "اعدادت أيدي التحكم"
+
+msgid "SCREENSAVER AFTER"
+msgstr "اظهار شاشة التوقف بعد"
+
+msgid "CAROUSEL ANIMATION"
+msgstr ""
+
+msgid "SCREENSAVER BEHAVIOR"
+msgstr "اسلوب شاشة التوقف"
+
+msgid "SHOW FRAMERATE"
+msgstr "اظهار معدل الاطار"
+
+msgid "ON-SCREEN HELP"
+msgstr "مساعدات الشاشة"
+
+msgid "QUICK SYSTEM SELECT"
+msgstr "اختيار النظام السريع"
+
+msgid "THEME SET"
+msgstr "اختيار التنسيق"
+
+msgid "THEME CONFIGURATION"
+msgstr ""
+
+msgid "SOUND SETTINGS"
+msgstr "أعدادت الصوت"
+
+msgid "SYSTEM VOLUME"
+msgstr "مستوى صوت النظام"
+
+msgid "OUTPUT DEVICE"
+msgstr "جهاز خرج الصوت"
+
+msgid "AUTO"
+msgstr "أوتو"
+
+msgid "NETWORK SETTINGS"
+msgstr "أعدادت الشبكة"
+
+msgid "CONNECTED"
+msgstr "متصل"
+
+msgid "NOT CONNECTED"
+msgstr "ليس متصل"
+
+msgid "STATUS"
+msgstr "الحالة"
+
+msgid "IP ADDRESS"
+msgstr "عنوان الأي بي"
+
+msgid "HOSTNAME"
+msgstr "أسم المضيف"
+
+msgid "ENABLE WIFI"
+msgstr "تفعيل WIFI"
+
+msgid "WIFI SSID"
+msgstr "عنوان SSID"
+
+msgid "WIFI KEY"
+msgstr "مفتاح WIFI"
+
+msgid "SCRAPER"
+msgstr "بحث البيانات"
+
+msgid "SCRAPE FROM"
+msgstr "بحث من"
+
+msgid "SCRAPE NOW"
+msgstr "بحث الأن"
+
+msgid "QUIT"
+msgstr "خروج"
+
+msgid "REALLY RESTART?"
+msgstr "إعادة تشغيل، متأكد؟"
+
+msgid "REALLY SHUTDOWN?"
+msgstr "إيقاف تشغيل، متأكد؟"
+
+msgid "Emulator"
+msgstr "مُحاكي"
+
+msgid "Core"
+msgstr "النواه"
+
+msgid ""
+"YOU ARE GOING TO CONFIGURE A CONTROLLER. IF YOU HAVE ONLY ONE JOYSTICK, "
+"CONFIGURE THE DIRECTIONS KEYS AND SKIP JOYSTICK CONFIG BY HOLDING A BUTTON. "
+"IF YOU DO NOT HAVE A SPECIAL KEY FOR HOTKEY, CHOOSE THE SELECT BUTTON. SKIP "
+"ALL BUTTONS YOU DO NOT HAVE BY HOLDING A KEY. BUTTONS NAMES ARE BASED ON THE "
+"SNES CONTROLLER."
+msgstr ""
+"سوف تقوم بإعداد يد التحكم. اذا لديك يد واحدة فقط، قم بإعداد الازرار في يد "
+"التحكم وذلك بالضغط على اي زر. اذا لايوجد لديك اي زر مميز لأعداده كـ(Hot "
+"Key)، قم بإختيار زر (select).  قم بتخطي الازار التي لاتملكها وذلك بالاستمرار "
+"الضغط على اي زر. اسماء الازرار تم تعيينها وفق يد تحكم سوبر ننتندو (SNES)."
+
+msgid "CONFIGURE A CONTROLLER"
+msgstr "إعداد يد التحكم"
+
+msgid "CONTROLLER PAIRED"
+msgstr "تم اقتران يد التحكم"
+
+msgid "UNABLE TO PAIR CONTROLLER"
+msgstr "فشل اقتران يد التحكم"
+
+msgid "NO CONTROLLERS FOUND"
+msgstr "لم يتم العثور على اي يد تحكم"
+
+msgid "CONTROLLERS LINKS HAVE BEEN DELETED."
+msgstr "تم حذف جميع ايدي التحكم المقترنة بالبلوتوث"
+
+msgid "FORGET BLUETOOTH CONTROLLERS"
+msgstr "حذف جميع ايدي التحكم المقترنة بالبلوتوث"
+
+msgid "INPUT P%i"
+msgstr "ادخال P%i"
+
+msgid "CHOOSE"
+msgstr "اختار"
+
+msgid "SELECT"
+msgstr "اختار"
+
+msgid "OPTIONS"
+msgstr "اعدادات"
+
+msgid "JUMP TO LETTER"
+msgstr "القفز إلى حرف"
+
+msgid "SORT GAMES BY"
+msgstr "ترتيب الالعاب حسب"
+
+msgid "All Games"
+msgstr "جميع الالعاب"
+
+msgid "Only missing image"
+msgstr "فقط الصور المفقودة"
+
+msgid "FILTER"
+msgstr "فلتر"
+
+msgid "SYSTEMS"
+msgstr "انظمة"
+
+msgid "START"
+msgstr "البدء"
+
+msgid "Ratio"
+msgstr "النسبة"
+
+msgid "Name"
+msgstr "الاسم"
+
+msgid "Description"
+msgstr "الوصف"
+
+msgid "Image"
+msgstr "الصورة"
+
+msgid "Thumbnail"
+msgstr "صورة مصغرة"
+
+msgid "Favorite"
+msgstr "المفضلة"
+
+msgid "Region"
+msgstr "المنطقة"
+
+msgid "Hidden"
+msgstr "مخفي"
+
+msgid "Last played"
+msgstr "اخر مره تم لعبها"
+
+msgid "%i GAME AVAILABLE"
+msgid_plural "%i GAMES AVAILABLE"
+msgstr[0] "%i لعبة متوفرة"
+msgstr[1] "%i لعبة متوفرة"
+msgstr[2] "%i لعبة متوفرة"
+msgstr[3] "%i لعبة متوفرة"
+msgstr[4] "%i لعبة متوفرة"
+msgstr[5] "%i لعب متوفرة"
+
+msgid "%i FAVORITE"
+msgid_plural "%i FAVORITES"
+msgstr[0] "%i مفضلة"
+msgstr[1] "%i مفضلة"
+msgstr[2] "%i مفضلة"
+msgstr[3] "%i مفضلة"
+msgstr[4] "%i مفضلة"
+msgstr[5] "%i مفضلات"
+
+msgid "LAUNCH"
+msgstr "تشغيل"
+
+msgid "Times played"
+msgstr "مرات اللعب"
+
+msgid "MENU"
+msgstr "قائمة"
+
+msgid "START KODI"
+msgstr ""
+
+msgid "WORKING..."
+msgstr "تشغيل..."
+
+msgid "CHANGE"
+msgstr "تغيير"
+
+msgid "never"
+msgstr "ابداً"
+
+msgid "just now"
+msgstr "اللأن"
+
+msgid "%i sec ago"
+msgid_plural "%i secs ago"
+msgstr[0] "%i ثواني مضت"
+msgstr[1] "%i ثانية مضت"
+msgstr[2] "%i ثواني مضت"
+msgstr[3] "%i ثواني مضت"
+msgstr[4] "%i ثواني مضت"
+msgstr[5] "%i ثواني مضت"
+
+msgid "%i min ago"
+msgid_plural "%i mins ago"
+msgstr[0] "%i دقيقة مضت"
+msgstr[1] "%i دقيقة مضت"
+msgstr[2] "%i دقيقة مضت"
+msgstr[3] "%i دقيقة مضت"
+msgstr[4] "%i دقيقة مضت"
+msgstr[5] "%i دقائق مضت"
+
+msgid "%i hour ago"
+msgid_plural "%i hours ago"
+msgstr[0] "%i ساعة مضت"
+msgstr[1] "%i ساعة مضت"
+msgstr[2] "%i ساعة مضت"
+msgstr[3] "%i ساعة مضت"
+msgstr[4] "%i ساعة مضت"
+msgstr[5] "%i ساعات مضت"
+
+msgid "%i day ago"
+msgid_plural "%i days ago"
+msgstr[0] "%i يوم مضت"
+msgstr[1] "%i يوم مضت"
+msgstr[2] "%i يوم مضت"
+msgstr[3] "%i يوم مضت"
+msgstr[4] "%i يوم مضت"
+msgstr[5] "%i ايام مضت"
+
+msgid "unknown"
+msgstr "غير معروف"
+
+msgid "SELECT ALL"
+msgstr "اختيار الكل"
+
+msgid "SELECT NONE"
+msgstr "الغاء الاختيار"
+
+msgid "%i SELECTED"
+msgid_plural "%i SELECTED"
+msgstr[0] "%i تم اختياره"
+msgstr[1] "%i تم اختياره"
+msgstr[2] "%i تم اختياره"
+msgstr[3] "%i تم اختياره"
+msgstr[4] "%i تم اختياره"
+msgstr[5] "%i تم اختياره"
+
+msgid "UP"
+msgstr "فوق"
+
+msgid "DOWN"
+msgstr "تحت"
+
+msgid "LEFT"
+msgstr "يسار"
+
+msgid "RIGHT"
+msgstr "يمين"
+
+msgid "JOYSTICK 1 UP"
+msgstr "يد تحكم 1 فوق"
+
+msgid "JOYSTICK 1 LEFT"
+msgstr "يد تحكم 1 يسار"
+
+msgid "JOYSTICK 2 UP"
+msgstr "يد تحكم 2 فوق"
+
+msgid "JOYSTICK 2 LEFT"
+msgstr "يد تحكم 2 يسار"
+
+msgid "HOTKEY"
+msgstr "زر مميز (HOTKEY)"
+
+msgid "CONFIGURING"
+msgstr "إعداد"
+
+msgid "KEYBOARD"
+msgstr "لوحة المفاتيح"
+
+msgid "GAMEPAD %i"
+msgstr "يد تحكم %i"
+
+msgid "INPUT REQUIRED"
+msgstr ""
+
+msgid "(skipped)"
+msgstr ""
+
+msgid "UP/DOWN TO SKIP"
+msgstr ""
+
+msgid "A TO UNSET"
+msgstr ""
+
+msgid "PRESS ANYTHING"
+msgstr "اضغط اي زر"
+
+msgid "ALREADY TAKEN"
+msgstr "معرّف مسبقاً"
+
+msgid "DISCARD CHANGES"
+msgstr "الغاء التعديلات"
+
+msgid "WELCOME"
+msgstr "اهلاً وسهلاً"
+
+msgid "CONFIGURE INPUT"
+msgstr "إعداد الادخال"
+
+msgid "%i GAMEPAD DETECTED"
+msgid_plural "%i GAMEPADS DETECTED"
+msgstr[0] "تم التعرف على %i يد تحكم "
+msgstr[1] "تم التعرف على %i يد تحكم "
+msgstr[2] "تم التعرف على %i يد تحكم "
+msgstr[3] "تم التعرف على %i يد تحكم "
+msgstr[4] "تم التعرف على %i يد تحكم "
+msgstr[5] "تم التعرف على %i ايدي تحكم "
+
+msgid "NO GAMEPADS DETECTED"
+msgstr "لم يتم التعرف على ايدي تحكم"
+
+msgid "HOLD A BUTTON ON YOUR DEVICE TO CONFIGURE IT."
+msgstr "اضغط زر (A) في يد التحكم ليتم اعدادها"
+
+msgid "PRESS ESC OR THE HOTKEY TO CANCEL."
+msgstr "اضغط (ESC) او الزر المميز (HOTKEY) للإلغاء"
+
+msgid "LOADING..."
+msgstr "جاري التحميل..."
+
+msgid "PLEASE WAIT..."
+msgstr "الرجاء الانتظار..."
+
+msgid "REALLY SHUTDOWN WITHOUT SAVING METADATAS?"
+msgstr "متاكد من ايقاف التشغيل من دون حفظ الـMETADATAS؟"
+
+msgid "SHIFTS FOR UPPER,LOWER, AND SPECIAL"
+msgstr "ازرار SHIFTS للأعلى، للأسفل، والمميز"
+
+msgid "SPACE"
+msgstr "مسافة"
+
+msgid "DELETE A CHAR"
+msgstr "حذف حرف"
+
+msgid "SHIFT"
+msgstr "زر الانتقال"
+
+msgid "STOP EDITING"
+msgstr "ايقاف التعديل"
+
+msgid "MOVE CURSOR"
+msgstr "تحريك المؤشر"
+
+msgid "EDIT"
+msgstr "تعديل"
+
+msgid "FILENAME"
+msgstr "اسم الملف"
+
+msgid "RATING"
+msgstr "تقييم"
+
+msgid "TIMES PLAYED"
+msgstr "مرات اللعب"
+
+msgid "LAST PLAYED"
+msgstr "اخر لعب"
+
+msgid "NUMBER OF PLAYERS"
+msgstr "عدد اللاعبين"
+
+msgid "DEVELOPER"
+msgstr "المطور"
+
+msgid "GENRE"
+msgstr "نوع"
+
+msgid ""
+"TURBO AND EXTREM OVERCLOCK PRESETS MAY CAUSE SYSTEM UNSTABILITIES, SO USE "
+"THEM AT YOUR OWN RISK.\n"
+"IF YOU CONTINUE, THE SYSTEM WILL REBOOT NOW."
+msgstr ""
+"التعديل لخيار التربو او القصوى قد يجعل النظام غير مستقر. قم باستخدامهم على "
+"مسئوليتك. اذا استمريت سيتم اعادة التشغيل."
+
+msgid "Start kodi media player."
+msgstr "بدء تشغيل برنامج kodi"
+
+msgid ""
+"Select the language for your recalbox, select an external drive to store "
+"your games and configurations, check your current version and the free space "
+"on your drive"
+msgstr ""
+"قم باختيار اللغة للواجهات. قم باختيار قرص خارجي لحفظ اللعابك واعداداتك، افحص "
+"الاصدار والمساحة المتوفرة في القرص. "
+
+msgid "Shows your current recalboxOS version."
+msgstr "عرض الاصدار الحالي من النظام"
+
+msgid ""
+"Show how much space is used on your SHARE partition, located either on the "
+"SDCARD or on an external drive. The information shows how much GB are used "
+"and how much GB your storage has overall (example 13GB/26GB)."
+msgstr ""
+"عرض المساحة المتوفرة في جزء المشاركة. موجودة في الذاكرة او في قرص خارجي. "
+"البيانات تظهر كمية البيانات المستخدمة والمساحة الاجمالية بالجيجابايت."
+
+msgid ""
+"Select an external drive to store your roms, saves, configurations etc.\n"
+"Use a FAT32 formatted drive. The system does not format the drive. On first "
+"boot, with this option enabled, recalbox will create a '/recalbox' folder "
+"with all system files inside."
+msgstr ""
+"قم باختيار القرص الخارجي لحفظ العابك، ملفات الخزن، الاعدادت...الخ.\n"
+"قم باختيار نظام FAT32. النظام لا يعمل تهيئة للقرص. سيتم فقط انشاء ملف باسم "
+"racalbox والذي سيتم استخدامة من النظام."
+
+msgid ""
+"Select your language. A reboot is needed to set this configuration active."
+msgstr "قم باختيار اللغة. يجب اعادة التشغيل لتفعيل هذه الاعدادات."
+
+msgid ""
+"Manage your recalbox updates. Select the update type. Activate update check."
+msgstr "ادارة تحديثات النظام. قم باختيار نوع التحديث. تشغيل فحص التحديثات."
+
+msgid "Check if an update is available, and start the update process."
+msgstr "تأكد من وجود تحديث وابدأ العملية."
+
+msgid ""
+"Configure games display, ratio, filters (shaders), auto save and load and "
+"retroachievement account."
+msgstr ""
+
+msgid ""
+"The game ratio is the ratio between image width and image height. Use AUTO "
+"to let the emulator choose the original game ratio, that will give you the "
+"best retrogaming experience."
+msgstr ""
+
+msgid ""
+"Smooth the game image. This option makes the image smoother, using bilinear "
+"filtering."
+msgstr ""
+
+msgid ""
+"This option allows you to rewind the game if you get killed by a monster, or "
+"if you make any other mistake. Use the HOTKEY + LEFT command within the game "
+"to rewind."
+msgstr ""
+
+msgid ""
+"Auto save the state when you quit a game, and auto load last saved state "
+"when you start a game."
+msgstr ""
+
+msgid "Press twice the buttons to end the game and go back to main menu."
+msgstr ""
+
+msgid ""
+"Integer scaling is scaling by a factor of a whole number, such as 2x, 3x, "
+"4x, etc. This option scales the image up to the greatest integer scale below "
+"the set resolution. So for instance, if you set your fullscreen resolution "
+"to 1920x1080 and enable integer scaling, it will only scale a 320x240 image "
+"up to 1280x960, and leave black borders all around. This is to maintain a "
+"1:1 pixel ratio with the original source image, so that pixels are not "
+"unevenly duplicated."
+msgstr ""
+
+msgid ""
+"Shaders are like filters for the game rendering. You can select a shader set "
+"here, which is a collection of shaders selected for each system. You can "
+"also change the shader within the game with HOTKEY + L2 or HOTKEY + R2."
+msgstr ""
+
+msgid "Enable or disable RetroAchievements in games."
+msgstr ""
+
+msgid ""
+"Hardcore mode disables *all* savestate and rewind functions within the "
+"emulator: you will not be able to save and reload at any time. You will have "
+"to complete the game and get the achievements first time, just like on the "
+"original console. In reward for this, you will earn both the standard and "
+"the hardcore achievement, in effect earning double points! A regular game "
+"worth 400 points, is now worth 800 if you complete it on hardcore! For "
+"example: if you complete the game for 400 points, you then have the "
+"opportunity to earn another 400 on hardcore."
+msgstr ""
+
+msgid ""
+"Configure an associated controller. Your controller has to be associated / "
+"plugged before."
+msgstr ""
+
+msgid ""
+"Pair a bluetooth controller with your recalbox. Your controller must be in "
+"pairing mode."
+msgstr ""
+
+msgid ""
+"Forget all paired bluetooth controllers. You will have to pair your "
+"controllers again, but this option can help if you have issues to reconnect "
+"a controller, which is already paired."
+msgstr ""
+
+msgid ""
+"Configure your EmulationStation experience. Select transition types, help "
+"prompts, screensaver behavior. You can also deactivate the onscreen keyboard "
+"if you have a real keyboard plugged into your recalbox.\n"
+"If you've added games since the last boot, you can also refresh the gamelist "
+"from this menu."
+msgstr ""
+
+msgid "Configure screensaver"
+msgstr ""
+
+msgid "Start the screensaver after N minutes."
+msgstr ""
+
+msgid ""
+"Set the screensaver behavior. DIM will reduce the screen light, BLACK will "
+"turn the screen black, DEMO will launch demo mode."
+msgstr ""
+
+msgid ""
+"Shows a help at the bottom of the screen which displays commands you can use."
+msgstr ""
+
+msgid ""
+"When enabled, you can switch between systems while browsing a gamelist by "
+"pressing LEFT or RIGHT."
+msgstr ""
+
+msgid "Choose if carousel will be animated or not during transitions"
+msgstr ""
+
+msgid "Select a theme for your recalbox."
+msgstr ""
+
+msgid "Updates the gamelists, if you added games since the last boot."
+msgstr ""
+
+msgid "Configure the sound options of your recalbox."
+msgstr ""
+
+msgid "Set the volume of the sound output for the frontend and the games."
+msgstr ""
+
+msgid "Select your output device. Only HDMI and JACK are supported."
+msgstr ""
+
+msgid ""
+"Configure the network options of your recalbox.\n"
+"Check your network status and IP address, set the hostname and configure the "
+"WIFI."
+msgstr ""
+
+msgid ""
+"Displays CONNECTED, if you are connected, by checking if your recalbox can "
+"access the recalbox.com update server."
+msgstr ""
+
+msgid "The IP address of your recalbox within your local network."
+msgstr ""
+
+msgid ""
+"Enable or disable WIFI.\n"
+"If you disable WIFI, the SSID and the WIFI passwords are saved and can be "
+"used when you reactivate it"
+msgstr ""
+
+msgid "The name of your recalbox in your local network"
+msgstr ""
+
+msgid "SSID (WIFI Name) of your network."
+msgstr ""
+
+msgid "Private key of your WIFI network."
+msgstr ""
+
+msgid ""
+"Get informations and visual for your games. The scraper downloads metadata "
+"and visuals for your games from different servers and enhances the user "
+"experience in EmulationStation completely."
+msgstr ""
+
+msgid ""
+"Select a server to scrape from. The SCREENSCRAPER server is recommended and "
+"is based on www.screenscraper.fr and scrapes game data in your language, if "
+"available."
+msgstr ""
+
+msgid ""
+"Advanced settings. Please make sure you really know what you're doing, "
+"before changing any values in this menu."
+msgstr ""
+
+msgid ""
+"Overclock your board to increase the performance.\n"
+"Overclock settings are tested and validated by the community. Keep in mind "
+"that overclocking your board can void your warranty."
+msgstr ""
+
+msgid ""
+"Select which system to show when the recalbox frontend starts. The default "
+"value is 'favorites'."
+msgstr ""
+
+msgid ""
+"On boot, recalbox will show the list of games of the selected system rather "
+"than the system view."
+msgstr ""
+
+msgid ""
+"Override global options like emulator, core, ratio and more for each "
+"available system in your recalbox."
+msgstr ""
+
+msgid ""
+"Configure boot options that make your recalbox boot straight into a system "
+"or into Kodi, lock a user to a single system, or directly show the gamelist."
+msgstr ""
+
+msgid ""
+"Enable or disable Kodi. If kodi is disabled, you won't be able to start it "
+"with the X button, or start it automatically at boot. The menu entry will be "
+"removed as well."
+msgstr ""
+
+msgid "Use the X button to start Kodi."
+msgstr ""
+
+msgid "Automatically start into Kodi on boot."
+msgstr ""
+
+msgid "Show the framerate in EmulationStation and in game."
+msgstr ""
+
+msgid ""
+"Enable or disable the Recalbox Manager.\n"
+"The Recalbox Manager is a web application available on http://recalbox , if "
+"you are on windows, http://recalbox.local , if you are on Linux or Mac, or "
+"directly with your recalbox IP : http://192.168.1.XX.\n"
+"You can configure many options from within the manager, and even manage "
+"games, saves, and scrapes!"
+msgstr ""
+
+msgid "Select which emulator to use when you start a game for this system."
+msgstr ""
+
+msgid ""
+"Switch between seing or not only the favorites games. To add a game in the "
+"favorite list, select the game and toggle its state using 'Y'."
+msgstr ""
+
+msgid ""
+"Switch between seing or not the hidden games. To hide a game, edit its data "
+"and select 'Hide'."
+msgstr ""
+
+msgid ""
+"Switch between seeing the folders structure and seeing all games in a "
+"flatten top level."
+msgstr ""
+
+msgid "UPDATE TYPE"
+msgstr ""
+
+msgid "INTEGER SCALE (PIXEL PERFECT)"
+msgstr ""
+
+msgid "ADVANCED SETTINGS"
+msgstr "الاعدادات المتقدمة"
+
+msgid "BOOT SETTINGS"
+msgstr "إعدادات التمهيد"
+
+msgid "BOOT ON SYSTEM"
+msgstr ""
+
+msgid "BOOT ON GAMELIST"
+msgstr ""
+
+msgid "HIDE SYSTEM VIEW"
+msgstr ""
+
+msgid "ADVANCED EMULATOR CONFIGURATION"
+msgstr "أعدادات المحاكاة المتقدمة"
+
+msgid "HELP"
+msgstr "مساعدة"
+
+msgid "THE SYSTEM IS UP TO DATE"
+msgstr ""
+
+msgid "Now playing"
+msgstr "يعمل الآن"
+
+msgid "Set duration of help popups, 0 means no popup."
+msgstr ""
+
+msgid "HELP POPUP DURATION"
+msgstr ""
+
+msgid "POPUP SETTINGS"
+msgstr ""
+
+msgid "Set position and duration of popups."
+msgstr ""
+
+msgid "NETPLAY"
+msgstr ""
+
+msgid "NETPLAY SETTINGS"
+msgstr ""
+
+msgid "NETPLAY LOBBY"
+msgstr ""
+
+msgid "Enable or disable Netplay in games."
+msgstr ""
+
+msgid "PORT"
+msgstr ""
+
+msgid "NICKNAME"
+msgstr ""
+
+msgid "Enable or disable connections throught relay servers."
+msgstr ""
+
+msgid "KODI/NETPLAY"
+msgstr ""
+
+msgid "NO GAMES OR NO CONNECTION"
+msgstr ""
+
+msgid ""
+"Add hash of roms in your gamelists to have more accurate results in Netplay."
+msgstr ""
+
+msgid "HASH ROMS"
+msgstr ""
+
+msgid "Username"
+msgstr ""
+
+msgid "Country"
+msgstr ""
+
+msgid "Latency"
+msgstr ""
+
+msgid "Host arch."
+msgstr ""
+
+msgid "Core ver."
+msgstr ""
+
+msgid "RA ver."
+msgstr ""
+
+msgid "Can join"
+msgstr ""
+
+msgid "Rom and core match"
+msgstr ""
+
+msgid "Rom, hash and core match"
+msgstr ""
+
+msgid "No rom match"
+msgstr ""
+
+msgid "No core match"
+msgstr ""
+
+msgid "Match"
+msgstr ""
+
+msgid "No Match"
+msgstr ""
+
+msgid "Rom file"
+msgstr ""
+
+msgid "Rom hash"
+msgstr ""
+
+msgid "good"
+msgstr ""
+
+msgid "bad"
+msgstr ""
+
+msgid "medium"
+msgstr ""
+
+msgid "Player"
+msgstr ""
+
+msgid "Game"
+msgstr ""
+
+msgid "A Recalbox friend has started a Netplay game!"
+msgstr ""
+
+msgid "EMPTY LIST"
+msgstr ""
+
+msgid "Auto"
+msgstr ""
+
+msgid "Square pixel"
+msgstr ""
+
+msgid "Retroarch Config"
+msgstr ""
+
+msgid "Retroarch Custom"
+msgstr ""
+
+msgid "Core provided"
+msgstr ""
+
+msgid "Do not set"
+msgstr ""
+
+msgid "BIOS CHECKING"
+msgstr ""
+
+msgid ""
+"Scan and check all your BIOS files and report everything in a comprehensive "
+"way."
+msgstr ""
+
+msgid "RESCAN"
+msgstr ""
+
+msgid ""
+"EMULATOR %s MAY NOT WORK PROPERLY UNTIL ALL REQUIRED BIOS ARE MADE AVAILABLE!"
+msgstr ""
+
+msgid ""
+"%i EMULATORS MAY NOT WORK PROPERLY UNTIL ALL REQUIRED BIOS ARE MADE "
+"AVAILABLE!"
+msgstr ""
+
+msgid "CONGRATULATIONS! ALL EMULATORS SHOULD WORK PROPERLY!"
+msgstr ""
+
+msgid "%i BIOS NOT FOUND"
+msgstr ""
+
+msgid "%i NON-MATCHING BIOS FOUND"
+msgstr ""
+
+msgid "%i GOOD BIOS FOUND!"
+msgstr ""
+
+msgid "File Path"
+msgstr ""
+
+msgid "Mandatory"
+msgstr ""
+
+msgid "Must match MD5"
+msgstr ""
+
+msgid "File found ?"
+msgstr ""
+
+msgid "Matching MD5 ?"
+msgstr ""
+
+msgid "NOTE"
+msgstr ""
+
+msgid ""
+"This bios is required in order to run the emulator properly. You won't be "
+"able to run any games with the emulator/core above."
+msgstr ""
+
+msgid ""
+"This bios is not mandatory in most cases. The emulator will run properly "
+"unless you want to use features requiring this particular bios file."
+msgstr ""
+
+msgid ""
+"Your bios file does not match any known MD5. However, there are chances of "
+"getting the emulator running fine."
+msgstr ""
+
+msgid ""
+"Your bios file does not match any known MD5 but this is not required. So "
+"there are strong chances of getting everything running fine."
+msgstr ""
+
+msgid ""
+"Your bios file does match one of the known MD5. Everything will run fine!"
+msgstr ""
+
+msgid "MD5 LIST"
+msgstr ""
+
+msgid "Congratulation, all cores/emulators listed below will work flawlessly!"
+msgstr ""
+
+msgid ""
+"Cores/emulators listed below won't probably work until required bios are "
+"made available."
+msgstr ""
+
+msgid ""
+"Cores/emulators listed below may work in most cases, unless you use features "
+"requiring special bios."
+msgstr ""
+
+msgid "BIOS OK"
+msgstr ""
+
+msgid "BIOS UNSAFE"
+msgstr ""
+
+msgid "BIOS KO"
+msgstr ""
+
+msgid "BIOS NOT FOUND"
+msgstr ""
+
+msgid "MD5 OK"
+msgstr ""
+
+msgid "MD5 NOT OK"
+msgstr ""
+
+msgid "BROWSE"
+msgstr ""
+
+msgid "Your bios' MD5"
+msgstr ""
+
+msgid "Known MD5 List"
+msgstr ""
+
+msgid "MY SYSTEMS"
+msgstr ""
+
+msgid "ALL SYSTEMS"
+msgstr ""
+
+msgid ""
+"EmulationStation has detected external changes on a gamelist file.\n"
+"To avoid loss of data, EmulationStation is about to relaunch and reload all "
+"files."
+msgstr ""
+
+msgid ""
+"EmulationStation has detected external changes on a theme file.\n"
+"To avoid loss of data, EmulationStation is about to relaunch and reload all "
+"files."
+msgstr ""
+
+msgid "VIRTUAL SYSTEMS"
+msgstr ""
+
+msgid "SHOW ALL-GAMES SYSTEM"
+msgstr ""
+
+msgid "SHOW MULTIPLAYER SYSTEM"
+msgstr ""
+
+msgid "SHOW LAST-PLAYED SYSTEM"
+msgstr ""
+
+msgid "VIRTUAL SYSTEMS PER GENRE"
+msgstr ""
+
+msgid "Show a 'all-games' system with all games from all systems."
+msgstr ""
+
+msgid "Show multiplayer games (all games playable by two or more players)."
+msgstr ""
+
+msgid "Show last played games."
+msgstr ""
+
+msgid "Select virtual systems per genre to show."
+msgstr ""
+
+msgid "HIGHLIGHT GAMES OF REGION..."
+msgstr ""
+
+msgid ""
+"Select the source of your game name. Trust the scraping database or get them "
+"from filename, raw or undecorated (without decoration in () or [] )."
+msgstr ""
+
+msgid "GET GAME NAME FROM"
+msgstr ""
+
+msgid "Scraper results"
+msgstr ""
+
+msgid "Raw filename"
+msgstr ""
+
+msgid "Undecorated filename"
+msgstr ""
+
+msgid "OPEN-SOURCE LICENSE"
+msgstr ""
+
+msgid "SELECT IMAGE TYPE"
+msgstr ""
+
+msgid "In-game screenshot"
+msgstr ""
+
+msgid "Title screenshot"
+msgstr ""
+
+msgid "Clear logo"
+msgstr ""
+
+msgid "Marquee"
+msgstr ""
+
+msgid "ScreenScraper Mix V1"
+msgstr ""
+
+msgid "ScreenScraper Mix V2"
+msgstr ""
+
+msgid "SELECT THUMBNAIL TYPE"
+msgstr ""
+
+msgid "No thumbnail"
+msgstr ""
+
+msgid "SELECT VIDEO TYPE"
+msgstr ""
+
+msgid "No video"
+msgstr ""
+
+msgid "Original video"
+msgstr ""
+
+msgid "SELECT FAVORITE REGION"
+msgstr ""
+
+msgid "FAVORITE REGION"
+msgstr ""
+
+msgid "SELECT FAVORITE LANGUAGE"
+msgstr ""
+
+msgid "SYSTEM NAME"
+msgstr ""
+
+msgid "PUBLISHER"
+msgstr ""
+
+msgid "DEFAULT"
+msgstr ""
+
+msgid ""
+"It seems that your game didn't start at all!\n"
+"\n"
+"It's most likely due to either:\n"
+"- bad rom\n"
+"- missing/bad mandatory bios files\n"
+"- missing/bad optional BIOS files (but required for this very game)"
+msgstr ""
+
+msgid ""
+"At least one mandatory BIOS is missing for %emulator%!\n"
+"Your game '%game%' will very likely not run at all until required BIOS are "
+"put in the expected folder.\n"
+"\n"
+"Do you want to launch the game anyway?"
+msgstr ""
+
+msgid "BACKSPACE"
+msgstr ""
+
+msgid "FAST WHEEL"
+msgstr ""
+
+msgid "CHANGE CHARSET"
+msgstr ""
+
+msgid "MOVE WHEEL"
+msgstr ""
+
+msgid "DOWNLOAD GAME MANUALS"
+msgstr ""
+
+msgid "DOWNLOAD GAME MAPS"
+msgstr ""
+
+msgid "INSTALL PAD-2-KEYBOARD CONFIGURATIONS"
+msgstr ""
+
+msgid ""
+"You're strongly recommended to update your Recalbox.\n"
+"No support will be provided for older versions!"
+msgstr ""
+
+msgid " has been plugged!"
+msgstr ""
+
+msgid "Ready to play!"
+msgstr ""
+
+msgid "Not configured yet! Press a button to enter the configuration window."
+msgstr ""
+
+msgid " has been unplugged!"
+msgstr ""
+
+msgid "Remove from favorite"
+msgstr ""
+
+msgid "Default output"
+msgstr ""
+
+msgid "ARCADE VIRTUAL SYSTEM"
+msgstr ""
+
+msgid "ENABLE ARCADE VIRTUAL SYSTEM"
+msgstr ""
+
+msgid "HIDE ORIGINAL SYSTEMS"
+msgstr ""
+
+msgid "INCLUDE NEO-GEO"
+msgstr ""
+
+msgid "PREDEFINED PASSWORDS"
+msgstr ""
+
+msgid "VALIDATE"
+msgstr ""
+
+msgid "CHOOSE PLAYER PASSWORD"
+msgstr ""
+
+msgid "SEARCH IN..."
+msgstr ""
+
+msgid "DOWNLOADING UPDATE..."
+msgstr ""
+
+msgid "REBOOT IN %s"
+msgstr ""
+
+msgid "Error downloading Recalbox %s... Please retry later!"
+msgstr ""
+
+msgid "ALL"
+msgstr ""
+
+msgid "TYPE AT LEAST 3 CHARACTERS"
+msgstr ""
+
+msgid "AUTOMATIC WPS CONNECTION"
+msgstr ""
+
+msgid "Connecting to WIFI..."
+msgstr ""
+
+msgid "Disconnecting from WIFI..."
+msgstr ""
+
+msgid "NO WPS CONFIGURATION FOUND!"
+msgstr ""
+
+msgid "Hostname changes will not be effective until next reboot"
+msgstr ""
+
+msgid "Fetching WIFI parameters"
+msgstr ""
+
+msgid "NETPLAY MITM"
+msgstr ""
+
+msgid "Reseting WIFI configuration..."
+msgstr ""
+
+msgid "WPS CONFIGURATION SUCCESSFUL!"
+msgstr ""
+
+msgid "Waiting for IP address... (%is)"
+msgstr ""
+
+msgid "Waiting for WPS configuration..."
+msgstr ""
+
+msgid "SCREENSAVER"
+msgstr ""
+
+msgid "SHADERS"
+msgstr ""
+
+msgid "Saving WIFI configuration"
+msgstr ""
+
+msgid "THEME"
+msgstr ""
+
+msgid ""
+"Shaders are like filters for the game rendering. You can select a raw shader "
+"file here. This setting may be overloaded by shaderset if not definied to "
+"'none'."
+msgstr ""
+
+msgid "Select your keyboard layout."
+msgstr ""
+
+msgid "Mute (no sound)"
+msgstr ""
+
+msgid "Internal Speakers"
+msgstr ""
+
+msgid "Headphone Jack"
+msgstr ""
+
+msgid "Internal Speakers + Headphone Jack"
+msgstr ""
+
+msgid "black"
+msgstr ""
+
+msgid "demo"
+msgstr ""
+
+msgid "dim"
+msgstr ""
+
+msgid "gameclip"
+msgstr ""
+
+msgid "Action (All)"
+msgstr ""
+
+msgid "Action RPG"
+msgstr ""
+
+msgid "Adventure (All)"
+msgstr ""
+
+msgid "Artillery"
+msgstr ""
+
+msgid "Auto-battler"
+msgstr ""
+
+msgid "Battle Royale"
+msgstr ""
+
+msgid "Beat'em All"
+msgstr ""
+
+msgid "Board game"
+msgstr ""
+
+msgid "Build & Management"
+msgstr ""
+
+msgid "Casino"
+msgstr ""
+
+msgid "Casual game"
+msgstr ""
+
+msgid "Competition Sport"
+msgstr ""
+
+msgid "Demo from Demo Screne"
+msgstr ""
+
+msgid "Digital Cards"
+msgstr ""
+
+msgid "Dungeon Crawler"
+msgstr ""
+
+msgid "Educative"
+msgstr ""
+
+msgid "Favorites"
+msgstr ""
+
+msgid "Fighting"
+msgstr ""
+
+msgid "Fighting/Violent Sport"
+msgstr ""
+
+msgid "First Person Shooter"
+msgstr ""
+
+msgid "Fishing & Hunting"
+msgstr ""
+
+msgid "Graphical Adventure"
+msgstr ""
+
+msgid "Infiltration"
+msgstr ""
+
+msgid "Interactive Movie"
+msgstr ""
+
+msgid "JRPG"
+msgstr ""
+
+msgid "Life Simulation"
+msgstr ""
+
+msgid "MMORPG"
+msgstr ""
+
+msgid "Multi Game Compilation"
+msgstr ""
+
+msgid "Multiplayer Online Battle Arena"
+msgstr ""
+
+msgid "Multiplayer Party Game"
+msgstr ""
+
+msgid "Party based RPG"
+msgstr ""
+
+msgid "Pinball"
+msgstr ""
+
+msgid "Platform Shooter"
+msgstr ""
+
+msgid "Platform"
+msgstr ""
+
+msgid "Puzzle & Logic"
+msgstr ""
+
+msgid "RPG (All)"
+msgstr ""
+
+msgid "Racing"
+msgstr ""
+
+msgid "Real Time 3D Adventure"
+msgstr ""
+
+msgid "Real Time Strategy"
+msgstr ""
+
+msgid "Rythm & Music"
+msgstr ""
+
+msgid "Science Fiction Simulation"
+msgstr ""
+
+msgid "Shoot with Gun"
+msgstr ""
+
+msgid "Shoot'em Up"
+msgstr ""
+
+msgid "Simulation (All)"
+msgstr ""
+
+msgid "Sport Simulation"
+msgstr ""
+
+msgid "Sports (All)"
+msgstr ""
+
+msgid "Strategy (All)"
+msgstr ""
+
+msgid "Survival"
+msgstr ""
+
+msgid "Tactical RPG"
+msgstr ""
+
+msgid "Textual Adventure"
+msgstr ""
+
+msgid "Tower Defense"
+msgstr ""
+
+msgid "Trivia"
+msgstr ""
+
+msgid "Turn Based Strategy"
+msgstr ""
+
+msgid "Vehicle Simulation"
+msgstr ""
+
+msgid "Visual Novel"
+msgstr ""
+
+msgid "Wargame"
+msgstr ""
+
+msgid "eXplore, eXpand, eXploit & eXterminate"
+msgstr ""
+
+msgid ""
+"Welcome to RECALBOX for Odroid Go Advance!\n"
+"This little presentation will show you how to use the 6 special buttons "
+"available right under the screen.\n"
+"\n"
+"Press any button to start!"
+msgstr ""
+
+msgid ""
+"The leftmost button is the SELECT button, marked with a 'I', also available "
+"on most modern pads.\n"
+"But it is also the HOTKEY button that you can use in conjunction with other "
+"buttons in most emulators.\n"
+"For example, you can use HOTKEY+START to quit the current game.\n"
+"\n"
+"Press the SELECT button."
+msgstr ""
+
+msgid ""
+"Next to the SELECT button is the START button, marked with an 'II'.\n"
+"Use it to open the main menu in the Recalbox interface and use it in-game as "
+"the regular START button available on most consoles.\n"
+"\n"
+"Press this START button please."
+msgstr ""
+
+msgid ""
+"Then, there are 2 buttons marked with a 'III' and a 'IV'.\n"
+"se them to raise or lower the volume at any time in the Recalbox interface "
+"or in-game.\n"
+"\n"
+" Press either volume up or down"
+msgstr ""
+
+msgid ""
+"The last two buttons marked 'V' and 'VI' are useful to make your screen "
+"darker or brighter.\n"
+"Note that the brighter the screen, the more power it consumes!\n"
+"\n"
+"Press either brightness up or down (V/VI)"
+msgstr ""
+
+msgid ""
+"Now you're ready to start your RETROGAMING experience with Recalbox! Press "
+"button B to start... and PLAY AGAIN!"
+msgstr ""
+
+msgid "WELCOME TO RECALBOX!"
+msgstr ""
+
+msgid ""
+"Just a few words about the POWER button.\n"
+"Make a short press, just like a mouse click, and your console will enter "
+"sleep mode. Make another short press and your console will restart instanly! "
+"Work in Recalbox interface and in-game!\n"
+"\n"
+"Press button B to continue."
+msgstr ""
+
+msgid ""
+"If you push the POWER button more than 2 seconds, this will power-off your "
+"console. If you do so in-game, Recalbox will close the current emulator "
+"gracefully.\n"
+"Just in case, holding the POWER button down more than 5s perform an hard "
+"power-off.\n"
+"\n"
+"Press button B to continue."
+msgstr ""
+
+msgid ""
+"One more thing to know: If you plug in or unplug your headphones in the jack "
+"connector, Recalbox will automatically switch the audio output. Convenient.\n"
+"\n"
+"Press button B, as usual."
+msgstr ""
+
+msgid "System"
+msgstr ""
+
+msgid "Added to favorites"
+msgstr ""
+
+msgid "Removed from favorites"
+msgstr ""
+
+msgid "Gameclips cannot be played. No video availabe for your selection"
+msgstr ""
+
+msgid "EmulationStation must relaunch to apply your changes."
+msgstr ""
+
+msgid "PAIRING %s ..."
+msgstr ""
+
+msgid "GAME %s"
+msgstr ""
+
+msgid "RUN WITH"
+msgstr ""
+
+msgid ""
+"Welcome to RECALBOX for Odroid Go Super!\n"
+"This little presentation will show you how to use all the special buttons "
+"available all around the screen.\n"
+"\n"
+"Press any button to start!"
+msgstr ""
+
+msgid ""
+"The top-left black button is the SELECT button, also available on most "
+"modern pads.\n"
+"But it is also the HOTKEY button that you can use in conjunction with other "
+"buttons in most emulators.\n"
+"For example, you can use HOTKEY+START to quit the current game.\n"
+"\n"
+"Press the SELECT button."
+msgstr ""
+
+msgid ""
+"At the opposite side of the SELECT button is the START button.\n"
+"Use it to open the main menu in the Recalbox interface and use it in-game as "
+"the regular START button available on most consoles.\n"
+"\n"
+"Press this START button please."
+msgstr ""
+
+msgid ""
+"Then, on the top of the console, there are 2 buttons marked with a '-' and a "
+"'+'.\n"
+"Use them to raise or lower the volume at any time in the Recalbox interface "
+"or in-game.\n"
+"\n"
+" Press any button to continue"
+msgstr ""
+
+msgid ""
+"The two bottom-left gray buttons control the screen brightness.\n"
+"Note that the brighter the screen, the more power it consumes!\n"
+"\n"
+" Press either brightness up or down button"
+msgstr ""
+
+msgid ""
+"Finally, the two bottom-right gray buttons are third left & right triggers "
+"(L3/R3), only usefull in some emulators or to record videos.\n"
+"\n"
+" Press either L3 or R3"
+msgstr ""
+
+msgid ""
+"Change the driver if your pad is not working at all or not working properly "
+"in-game."
+msgstr ""
+
+msgid "In Memory!"
+msgstr ""
+
+msgid "Internal Share Partition"
+msgstr ""
+
+msgid "Network Share"
+msgstr ""
+
+msgid "Device %d - %l (%f)"
+msgstr ""
+
+msgid "Any External Device"
+msgstr ""
+
+msgid "DETECTED REGION"
+msgstr ""
+
+msgid "SELECT REGION PRIORITY"
+msgstr ""
+
+msgid "LATER"
+msgstr ""
+
+msgid "A reboot is required to apply pending changes."
+msgstr ""
+
+msgid "SHOW LIGHTGUN SYSTEM"
+msgstr ""
+
+msgid "SHOW PORTS SYSTEM"
+msgstr ""
+
+msgid "Show all available games playable with a lightgun."
+msgstr ""
+
+msgid "Show a 'ports' system with all ports in the same place."
+msgstr ""
+
+msgid ""
+"WARNING! This option erase all recalbox and emulator configurations! Use it "
+"carefully!"
+msgstr ""
+
+msgid "RESET TO FACTORY SETTINGS"
+msgstr ""
+
+msgid "WARNING!"
+msgstr ""
+
+msgid ""
+"RESET TO FACTORY SETTINGS\n"
+"\n"
+"YOU'RE ABOUT TO RESET RECALBOX AND EMULATOR SETTINGS TO DEFAULT VALUES.\n"
+"ALL YOUR DATA LIKE GAMES, SAVES, MUSIC, SCREENSHOTS AND SO ON, WILL BE "
+"KEPT.\n"
+"\n"
+"THIS OPERATION CANNOT BE UNDONE!\n"
+"ARE YOU SURE YOU WANT TO RESET ALL YOUR SETTINGS?"
+msgstr ""
+
+msgid ""
+"YOU'RE ONE CLICK AWAY FROM RESETTING YOUR RECALBOX TO FACTORY SETTINGS!\n"
+"\n"
+"ARE YOU REALLY SURE YOU WANT TO DO THIS?"
+msgstr ""
+
+msgid "SWAP VALIDATE/CANCEL BUTTONS"
+msgstr ""
+
+msgid "AUDIO MODE"
+msgstr ""
+
+msgid "Select sound to play. Musics, videos sound, both or none"
+msgstr ""
+
+msgid "Musics or videos sound"
+msgstr ""
+
+msgid "Musics and videos sound"
+msgstr ""
+
+msgid "Musics only"
+msgstr ""
+
+msgid "Videos sound only"
+msgstr ""
+
+msgid "No sound"
+msgstr ""
+
+msgid "BRIGHTNESS -"
+msgstr ""
+
+msgid "BRIGHTNESS +"
+msgstr ""
+
+msgid "Adult"
+msgstr ""
+
+msgid "Waking up!"
+msgstr ""
+
+msgid "LightGun Games"
+msgstr ""
+
+msgid "NEW YORK"
+msgstr ""
+
+msgid "MADRID"
+msgstr ""
+
+msgid "Allow to swap validate button B/X and cancel button B/O"
+msgstr ""
+
+msgid "Select exisiting game clip view options for this theme."
+msgstr ""
+
+msgid "box2D"
+msgstr ""
+
+msgid "box3d"
+msgstr ""
+
+msgid "P2K CONTROLS"
+msgstr ""
+
+msgid "THE UPGRADE HAS FAILED"
+msgstr ""
+
+msgid ""
+"The upgrade process has failed. You are back on Recalbox %s.\n"
+"Please retry to upgrade your Recalbox, and contact the team on https://"
+"forum.recalbox.com if the problem persists."
+msgstr ""
+
+msgid "RECALBOX OVERLAYS"
+msgstr ""
+
+msgid ""
+"On wide screens, display system images that wrap around emulated screen."
+msgstr ""
+
+msgid "No comment available"
+msgstr ""
+
+msgid "UNKNOWN"
+msgstr ""
+
+msgid "GO TO GAME"
+msgstr ""
+
+msgid "MEDIA FILES"
+msgstr ""
+
+msgid "CONFIGURATION AND PATCH FILES"
+msgstr ""
+
+msgid "SAVE FILES"
+msgstr ""
+
+msgid "RELEASE DATE"
+msgstr ""
+
+msgid "TYPE, THEN NAME"
+msgstr ""
+
+msgid "TYPE, THEN RELEASE DATE"
+msgstr ""
+
+msgid "MANUFACTURER, THEN NAME"
+msgstr ""
+
+msgid "MANUFACTURER, THEN RELEASE DATE"
+msgstr ""
+
+msgid "TYPE, THEN MANUFACTURER, THEN NAME"
+msgstr ""
+
+msgid "TYPE, THEN MANUFACTURER, THEN RELEASE DATE"
+msgstr ""
+
+msgid "SYSTEM SORTING"
+msgstr ""
+
+msgid ""
+"Default: use original or custom systemlist.xml order\n"
+"System Type: order by Console/Handheld/Computer/Arcade/Other\n"
+"Release Date: order by release date asc\n"
+"Manufacturer: order by manufacturer (e.g. Sega)\n"
+"Special Blend: Sort by type then Manufacturer then Release Date"
+msgstr ""
+
+msgid "DELETE ALL FILES"
+msgstr ""
+
+msgid "ADVANCED DELETE"
+msgstr ""
+
+msgid "DELETE ALL FILES, CONFIRM?"
+msgstr ""
+
+msgid "DELETE SCREENSHOT, CONFIRM?"
+msgstr ""
+
+msgid ""
+"Global resolution is the resolution used by default when specific "
+"resolutions are undefined."
+msgstr ""
+
+msgid "Select the resolution EmulationStation will use."
+msgstr ""
+
+msgid "RESOLUTIONS"
+msgstr ""
+
+msgid "GLOBAL RESOLUTION"
+msgstr ""
+
+msgid "EMULATIONSTATION RESOLUTION"
+msgstr ""
+
+msgid "USE GLOBAL"
+msgstr ""
+
+msgid "NATIVE"
+msgstr ""
+
+msgid ""
+"No file selected,\n"
+"you must at least choose one."
+msgstr ""
+
+msgid ""
+"The device %NAME% containing roms has been plugged in! EmulationStation must "
+"relaunch to load new games."
+msgstr ""
+
+msgid ""
+"A device containing roms has been unplugged! EmulationStation must relaunch "
+"to remove unavailable games."
+msgstr ""
+
+msgid ""
+"Your USB device has been initialized! You can unplug it and copy your games "
+"on it."
+msgstr ""
+
+msgid ""
+"Initialization failed! Your USB device is full or contains errors. Please "
+"repair or use another device."
+msgstr ""
+
+msgid "DISPLAY BY FILENAME"
+msgstr ""
+
+msgid "SEARCH GAMES HERE"
+msgstr ""
+
+msgid "This game is currently updating its metadata. Retry in a few seconds."
+msgstr ""
+
+msgid "SHOW ONLY LATEST VERSION"
+msgstr ""
+
+msgid "SHOW ONLY FAVORITES"
+msgstr ""
+
+msgid "SHOW HIDDEN GAMES"
+msgstr ""
+
+msgid "Display game by file name instead of game name."
+msgstr ""
+
+msgid "DISABLE"
+msgstr ""
+
+msgid "original"
+msgstr ""
+
+msgid ""
+"A fatal error occured while scraping your game! It may be related to server "
+"issues or bad login/password.\n"
+"\n"
+"Try again in a few moment or fix your credentials if required."
+msgstr ""
+
+msgid "Your scraping session completed!"
+msgstr ""
+
+msgid "Please select one or more systems to scrape!"
+msgstr ""
+
+msgid ""
+"Your system has not enough memory to handle %SYSTEMS% systems. You should "
+"not exceed %MAXSYSTEMS% consoles/computers or you may face stability "
+"issues!\n"
+"\n"
+"You can hide preinstalled games in UI SETTINGS menu to decrease active "
+"systems"
+msgstr ""
+
+msgid ""
+"Your system has not enough memory to handle %GAMES% games. You should not "
+"exceed %MAXGAMES% or you may face stability issues!"
+msgstr ""
+
+msgid "WARNING! SYSTEM OVERLOAD!"
+msgstr ""
+
+msgid ""
+"Welcome back %NAME%!\n"
+"Patron level %LEVEL%\n"
+"You are now connected to your recalbox patron account, and all exclusives "
+"features are available!"
+msgstr ""
+
+msgid ""
+"Hello %NAME%, your private key is linked to a Patreon account which is no "
+"longer a Recalbox Patron.\n"
+"We still hope to see you back soon as a Recalbox Patron!\n"
+"Delete your private key to suppress this message."
+msgstr ""
+
+msgid ""
+"Your private key does not allow to retrieve your Patreon information. Go to "
+"recalbox.com/patreon to generate a new valid key!"
+msgstr ""
+
+msgid ""
+"Sorry we're not able to retrieve your Patron level because no network is "
+"available!"
+msgstr ""
+
+msgid ""
+"We're not able to retrieve your Patron level! Sorry for the inconvenience, "
+"we're already working on a fix!"
+msgstr ""
+
+msgid "CASE MANAGEMENT"
+msgstr ""
+
+msgid ""
+"If you installed a case on your Recalbox, you can install or uninstall it in "
+"this. Some cases are detected automatically and will also be reported here."
+msgstr ""
+
+msgid ""
+"The USB device %NAME% with no rom folder and no share folder has been "
+"plugged in! Would you like to initialize this device?"
+msgstr ""
+
+msgid "• Choose '%INIT%' to create only all the rom folders"
+msgstr ""
+
+msgid ""
+"• Choose '%MOVE%' to copy all the current share to the new device, "
+"automatically switch to this device, and reboot"
+msgstr ""
+
+msgid "• Or just chose '%CANCEL%' to do nothing with this new device"
+msgstr ""
+
+msgid "INITIALIZE"
+msgstr ""
+
+msgid "MOVE SHARE"
+msgstr ""
+
+msgid "Setting up boot device..."
+msgstr ""
+
+msgid ""
+"Your USB device has been initialized! Ready to reboot on your new share "
+"device!"
+msgstr ""
+
+msgid "UPDATING..."
+msgstr ""
+
+msgid "%i file"
+msgid_plural "%i files"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+msgstr[3] ""
+msgstr[4] ""
+msgstr[5] ""
+
+msgid "Video"
+msgstr ""
+
+msgid ""
+"To take advantage of the safe shutdown feature, the SAFE SHUTDOWN switch of "
+"your Retroflag case (located inside the case, on the electronic part) must "
+"be positioned on ON."
+msgstr ""
+
+msgid "MENU RESOLUTION"
+msgstr ""
+
+msgid "SCREEN TYPE"
+msgstr ""
+
+msgid "SELECT GAME REFRESH RATE AT LAUNCH"
+msgstr ""
+
+msgid "Let you choice between 50Hz and 60Hz at launch, for compatible systems."
+msgstr ""
+
+msgid "SELECT GAME RESOLUTION AT LAUNCH"
+msgstr ""
+
+msgid ""
+"Let you choice between 240p, 480i, or 480p at launch, for compatible systems."
+msgstr ""
+
+msgid "Add scanlines when running games in 480p on 31kHz screen."
+msgstr ""
+
+msgid "FORCE SOUND ON JACK"
+msgstr ""
+
+msgid "Force sound on jack. Auto-enabled when 31kHz switch is ON"
+msgstr ""
+
+msgid "MOVE SCREEN"
+msgstr ""
+
+msgid "WIDER"
+msgstr ""
+
+msgid "NARROWER"
+msgstr ""
+
+msgid "Image width:"
+msgstr ""
+
+msgid "Horizontal offset:"
+msgstr ""
+
+msgid "Vertical offset:"
+msgstr ""
+
+msgid "YOUR LIST IS EMPTY. PRESS START TO CHANGE GAME FILTERS."
+msgstr ""
+
+msgid "Select a region to filter out games not matching the selected region."
+msgstr ""
+
+msgid "SOFTPATCHING"
+msgstr ""
+
+msgid "AUTOMATIC SCRAPING"
+msgstr ""
+
+msgid "RUN IN BACKGROUND"
+msgstr ""
+
+msgid "MONTREAL"
+msgstr ""
+
+msgid "SAOPAULO"
+msgstr ""
+
+msgid "%i Known MD5"
+msgstr ""
+
+msgid "Restarting."
+msgstr ""
+
+msgid "Entering standby..."
+msgstr ""
+
+msgid "PAD TO KEYBOARD CONTROLS"
+msgstr ""
+
+msgid "You are about to delete this files, confirm ?"
+msgstr ""
+
+msgid "Preparing Games..."
+msgstr ""
+
+msgid "Free"
+msgstr ""
+
+msgid "FADE"
+msgstr ""
+
+msgid "SLIDE"
+msgstr ""
+
+msgid "INSTANT"
+msgstr ""
+
+msgid "You must have at least %dGB free on 'SHARE' partition!"
+msgstr ""
+
+msgid "60Hz (US)"
+msgstr ""
+
+msgid "60Hz (JP)"
+msgstr ""
+
+msgid "50Hz (EU)"
+msgstr ""
+
+msgid "60Hz"
+msgstr ""
+
+msgid "50Hz"
+msgstr ""
+
+msgid "Recalbox RGB Dual options and configuration."
+msgstr ""
+
+msgid "Select system, frontend and emulator resolutions."
+msgstr ""
+
+msgid "B TO UNSET"
+msgstr ""
+
+msgid "PAIR BLUETOOTH CONTROLLERS"
+msgstr ""
+
+msgid ""
+"The bluetooth pairing will start and run for several minutes.\n"
+"During this time, you just have to apply the pairing procedure on any "
+"bluetooth controller you want to pair.\n"
+"The next window will display all detected bluetooth devices and their status "
+"for information purposes only.\n"
+"You can close it at any time, while continuing to pair your bluetooth "
+"devices for as long as the bluetooth icon is blinking on the top left."
+msgstr ""
+
+msgid "START DOWNLOADING..."
+msgstr ""
+
+msgid ""
+"Pair a bluetooth audio device. Put your device in discovery mode before "
+"starting."
+msgstr ""
+
+msgid "PAIR A BLUETOOTH AUDIO DEVICE"
+msgstr ""
+
+msgid "J1 UP"
+msgstr ""
+
+msgid "J1 DOWN"
+msgstr ""
+
+msgid "J1 LEFT"
+msgstr ""
+
+msgid "J1 RIGHT"
+msgstr ""
+
+msgid "J2 UP"
+msgstr ""
+
+msgid "J2 DOWN"
+msgstr ""
+
+msgid "J2 LEFT"
+msgstr ""
+
+msgid "J2 RIGHT"
+msgstr ""
+
+msgid "Alias: **"
+msgstr ""
+
+msgid "MAC: "
+msgstr ""
+
+msgid "Connected: "
+msgstr ""
+
+msgid "Trusted: "
+msgstr ""
+
+msgid "Paired: "
+msgstr ""
+
+msgid "Blocked: "
+msgstr ""
+
+msgid "NO DEVICE"
+msgstr ""
+
+msgid "SEARCH BY"
+msgstr ""
+
+msgid "NO RESULTS"
+msgstr ""
+
+msgid "PRIORITY TO HDMI"
+msgstr ""
+
+msgid "ON"
+msgstr ""
+
+msgid "OFF"
+msgstr ""
+
+msgid "60Hz Only"
+msgstr ""
+
+msgid "50Hz Only"
+msgstr ""
+
+msgid "DISCOVERING BLUETOOTH AUDIO DEVICES..."
+msgstr ""
+
+msgid "NO AUDIO DEVICE FOUND"
+msgstr ""
+
+msgid "KODI RESOLUTION"
+msgstr ""
+
+msgid "AUDIO DEVICE PAIRED"
+msgstr ""
+
+msgid "UNABLE TO PAIR AUDIO DEVICE"
+msgstr ""
+
+msgid "select a patch"
+msgstr ""
+
+msgid "BRIGHTNESS"
+msgstr ""
+
+msgid "NAME"
+msgstr ""
+
+msgid "suspend"
+msgstr ""
+
+msgid "NEXT RESOLUTION"
+msgstr ""
+
+msgid "Game refresh rate"
+msgstr ""
+
+msgid "Game resolution"
+msgstr ""
+
+msgid "CHANGELOG"
+msgstr ""
+
+msgid "Copying %s folder..."
+msgstr ""
+
+msgid "VOLUME -"
+msgstr ""
+
+msgid "VOLUME +"
+msgstr ""
+
+msgid "B"
+msgstr ""
+
+msgid "KB"
+msgstr ""
+
+msgid "MB"
+msgstr ""
+
+msgid "GB"
+msgstr ""
+
+msgid "TB"
+msgstr ""
+
+msgid "SAVE STATES"
+msgstr ""
+
+msgid "SHOW SAVE STATES ON START"
+msgstr ""
+
+msgid "You are about to delete this state, confirm ?"
+msgstr ""
+
+msgid "DELETE STATE, CONFIRM?"
+msgstr ""
+
+msgid "CHANGE ORDER"
+msgstr ""
+
+msgid "LAUNCH GAME FROM STATE"
+msgstr ""
+
+msgid "DELETE STATE SLOT"
+msgstr ""
+
+msgid ""
+"Show savestates on start will display available save states before launch a "
+"game."
+msgstr ""
+
+msgid "DOWNLOADING GAMES FOR %s"
+msgstr ""
+
+msgid "Downloading WASM4 games from the official site. Please wait..."
+msgstr ""
+
+msgid "Downloading... Estimated time: %s"
+msgstr ""
+
+msgid "Extracting... found %s games"
+msgstr ""
+
+msgid "Updating metadata..."
+msgstr ""
+
+msgid "Refreshing gamelist..."
+msgstr ""
+
+msgid "added to favorites"
+msgstr ""
+
+msgid "removed from favorites"
+msgstr ""
+
+msgid ""
+"Scrap running in background.\n"
+"Return to the scrap menu to get the progression."
+msgstr ""
+
+msgid "ADVANCED SHADERS"
+msgstr ""
+
+msgid "GAME BOY MODE"
+msgstr ""
+
+msgid "GAME BOY"
+msgstr ""
+
+msgid "SUPER GAME BOY"
+msgstr ""
+
+msgid "ASK AT LAUNCH"
+msgstr ""
+
+msgid "CRT CURVED"
+msgstr ""
+
+msgid ""
+"YOU JUST ACTIVATED THE SHADERS FOR ALL SYSTEMS. FOR A BETTER RENDERING, IT "
+"IS ADVISED TO DISABLE GAME SMOOTHING. DO YOU WANT TO CHANGE THIS OPTION "
+"AUTOMATICALLY?"
+msgstr ""
+
+msgid "Optimized video"
+msgstr ""
+
+msgid "RECOMMENDED"
+msgstr ""
+
+msgid "TATE SETTINGS"
+msgstr ""
+
+msgid "ENABLE TATE VIRTUAL SYSTEM"
+msgstr ""
+
+msgid "GAMES ROTATION"
+msgstr ""
+
+msgid "COMPLETE SYSTEM ROTATION"
+msgstr ""
+
+msgid ""
+"Welcome to RECALBOX for Anbernic RG!\n"
+"This little presentation will show you how to use all the special buttons "
+"available all around the screen.\n"
+"\n"
+"Press any button to start!"
+msgstr ""
+
+msgid ""
+"On the left side of the console, there are 2 buttons marked with a '-' and a "
+"'+'.\n"
+"Use them to raise or lower the volume at any time in the Recalbox interface "
+"or in-game.\n"
+"\n"
+"Press button B to continue"
+msgstr ""
+
+msgid ""
+"On the top side of the console, there is a button marked 'F'.\n"
+"This is the Hotkey button\n"
+"To quit a game press both F + START\n"
+"Press button B to continue"
+msgstr ""
+
+msgid ""
+"Use the function F button and a volume button to adjust brightness\n"
+"Press button B to continue"
+msgstr ""
+
+msgid ""
+"Just a few words about the POWER button.\n"
+"Make a short press, just like a mouse click, and your console will enter "
+"sleep mode. Make another short press and your console will restart instanly! "
+"Work in Recalbox interface and in-game!\n"
+"/nPress button B to continue."
+msgstr ""
+
+msgid "GameBoy Mode"
+msgstr ""
+
+msgid "Rotation"
+msgstr ""
+
+msgid "Full Screen"
+msgstr ""
+
+msgid "DOWNLOAD CONTENTS"
+msgstr ""
+
+msgid "Start downloading..."
+msgstr ""
+
+msgid "none"
+msgstr ""
+
+msgid "Games"
+msgstr ""
+
+msgid "Games of licence"
+msgstr ""
+
+msgid "Downloading free games from Recalbox repositories. Please wait..."
+msgstr ""
+
+msgid "Installing %s games"
+msgstr ""
+
+msgid "SLOT"
+msgstr ""
+
+msgid "ENABLE ENHANCED VIEW"
+msgstr ""
+
+msgid "FOLD CLONES BY DEFAULT"
+msgstr ""
+
+msgid "HIDE BIOS"
+msgstr ""
+
+msgid "HIDE NON-WORKING GAMES"
+msgstr ""
+
+msgid "ALWAYS USE OFFICIAL NAMES"
+msgstr ""
+
+msgid "MANUFACTURER VIRTUAL SYSTEMS"
+msgstr ""
+
+msgid "ARCADE ALL-IN-ONE SYSTEM"
+msgstr ""
+
+msgid "HD MODE"
+msgstr ""
+
+msgid "WIDESCREEN (16/9)"
+msgstr ""
+
+msgid "LAUNCH LAST"
+msgstr ""
+
+msgid "BOOTLOADER UPDATE"
+msgstr ""
+
+msgid ""
+"If no configured controller is detected at boot, recalbox will run as usual "
+"and display the system list."
+msgstr ""
+
+msgid "Could not get bootloader status. Something went wrong"
+msgstr ""
+
+msgid "An update is available :\n"
+msgstr ""
+
+msgid "Current version: \n"
+msgstr ""
+
+msgid ""
+"\n"
+"Latest version: \n"
+msgstr ""
+
+msgid "Update success. The bootloader is up to date."
+msgstr ""
+
+msgid ""
+"Your bootloader is up to date.\n"
+"The bootloader version is:\n"
+msgstr ""
+
+msgid "AUTO PAIR ON BOOT"
+msgstr ""
+
+msgid "ALWAYS SHOW PAD OSD"
+msgstr ""
+
+msgid "PAD OSD TYPE"
+msgstr ""
+
+msgid "SCANLINES FOR 240P GAMES IN 480"
+msgstr ""
+
+msgid "REDUCED LATENCY (EXPERIMENTAL)"
+msgstr ""
+
+msgid "RUN AHEAD (EXPERIMENTAL)"
+msgstr ""
+
+msgid "MONO AMP BOOST"
+msgstr ""
+
+msgid "PANEL TYPE"
+msgstr ""
+
+msgid "4 PLAYERS MODE"
+msgstr ""
+
+msgid "START+BTN1 = CREDIT"
+msgstr ""
+
+msgid "START+BTN = HK+BTN"
+msgstr ""
+
+msgid "START 3SEC = EXIT"
+msgstr ""
+
+msgid "START+BTN 5SEC = AUTO FIRE"
+msgstr ""
+
+msgid "PIN E/27 AS GND"
+msgstr ""
+
+msgid "RESET JAMMA CONFIGURATION"
+msgstr ""
+
+msgid ""
+"You will now calibrate different resolutions for your TV. Select the refresh "
+"rate according to what your TV supports.\n"
+"During the calibration, press B to validate, and A to cancel."
+msgstr ""
+
+msgid "Are you sure you want to reset JAMMA configuration?"
+msgstr ""
+
+msgid "BOOT ON THIS GAME"
+msgstr ""
+
+msgid "DOWNLOAD GAMES"
+msgstr ""
+
+msgid "DISPLAY ONLY TATE GAMES IN GAMELISTS"
+msgstr ""
+
+msgid "TIME PLAYED"
+msgstr ""
+
+msgid "DID YOU KNOW?"
+msgstr ""
+
+msgid ""
+"Last operation removed all systems!\n"
+"\n"
+"They have been restored to allow normal operations, regardless of the "
+"current filters."
+msgstr ""
+
+msgid ""
+"{0} reports the emulation status of this game is 'preliminary'. You should "
+"expect issues such as bugs or even crashes!"
+msgstr ""
+
+msgid "Start the game standard Game Boy mode"
+msgstr ""
+
+msgid "Start the game in Super Game Boy mode"
+msgstr ""
+
+msgid "INITIALIZING SYSTEM {0}"
+msgid_plural "INITIALIZING SYSTEMS..."
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+msgstr[3] ""
+msgstr[4] ""
+msgstr[5] ""
+
+msgid "LOADING SYSTEMS..."
+msgstr ""
+
+msgid "LOADING VIRTUAL SYSTEMS..."
+msgstr ""
+
+msgid "INITIALIZING INTERFACE..."
+msgstr ""
+
+msgid ""
+"One or more files are corrupted. You are back on Recalbox %s.\n"
+"Please retry to upgrade your Recalbox, check your Recalbox storage (SD Card, "
+"USB Key or hard drive).\n"
+"Contact the team on https://forum.recalbox.com if the problem persists."
+msgstr ""
+
+msgid "THE UPGRADE IS CORRUPTED"
+msgstr ""
+
+msgid "An undervoltage has been detected, the system may slow down.\n"
+msgstr ""
+
+msgid ""
+"We recommend adjusting your JAMMA cabinet power supply to increase the "
+"voltage to between 5.05V and 5.2V"
+msgstr ""
+
+msgid ""
+"We recommend that you purchase an official USB-C power supply designed for "
+"your Raspberry Pi"
+msgstr ""
+
+msgid ""
+"The temperature of your system is high.\n"
+"The system may slow down. Try cooling your Raspberry Pi with a fan or "
+"disable overclock if it's enabled."
+msgstr ""
+
+msgid ""
+"Choose strategy\n"
+"\n"
+"AUTO: auto apply default patch\n"
+"\n"
+"LAUNCH LAST: always launch the last one (can be modified in edit game menu)\n"
+"\n"
+"SELECT: choose manually which patch to apply. Default one or patches in "
+"[ROM_NAME]-patches directory\n"
+"\n"
+"DISABLED: never apply patch"
+msgstr ""
+
+msgid "Set the Super GameBoy mode for GameBoy games."
+msgstr ""
+
+msgid ""
+"Improves resolution on compatible 3d emulators. May have an impact on "
+"performance. (Dreamcast, Naomi, Atomiswave, Playstation, Saturn)"
+msgstr ""
+
+msgid ""
+"Enables 16:9 hacks for compatible emulators. May have an impact on "
+"performance. (Dreamcast, Naomi, Atomiswave, Snes, Megadrive)"
+msgstr ""
+
+msgid "Always display Pad OSD whether you are in pad menus or not."
+msgstr ""
+
+msgid "Change the icon used to display pad OSD."
+msgstr ""
+
+msgid "Activates Bluetooth pairing automatically each time you boot."
+msgstr ""
+
+msgid "Enabled new arcade view with parent/clones sorted hierarchically."
+msgstr ""
+
+msgid "Hide clones and orphaned games"
+msgstr ""
+
+msgid "Hide bios files"
+msgstr ""
+
+msgid "Hide unknown and non-working games"
+msgstr ""
+
+msgid "Manage screen and game rotation options"
+msgstr ""
+
+msgid "Proceed to a complete screen rotation, for frontend and games."
+msgstr ""
+
+msgid "Configure emulators to reduce latency."
+msgstr ""
+
+msgid ""
+"Use run ahead to reduce latency. Can have undesired effect on some emulators."
+msgstr ""
+
+msgid "When a HDMI cable is connected, use HDMI output in priority."
+msgstr ""
+
+msgid "Superrez can increase image quality depending on your CRT."
+msgstr ""
+
+msgid "Number of button on your arcade cab panel."
+msgstr ""
+
+msgid "Boost mono amp power. Use only if the sound level is too low."
+msgstr ""
+
+msgid "Define the NEOGEO layout when playing NEOGEO games."
+msgstr ""
+
+msgid "Add a credit in game, pressing START + BTN1. Works for all players."
+msgstr ""
+
+msgid ""
+"START + any button will send the HK+BTN event, so you can use special hotkey "
+"controls in emulators."
+msgstr ""
+
+msgid ""
+"Pressing START for 3sec will exit the game. If you disable this option, you "
+"will have to exit the game with SERVICE + TEST."
+msgstr ""
+
+msgid ""
+"Select the type of your screen. If you don't know what you are doing, do not "
+"change this value."
+msgstr ""
+
+msgid "4 player mode, with player 2 and 3 on CPS2 kickharness."
+msgstr ""
+
+msgid "Set auto fire for a button by pressing START + a button for 5 seconds"
+msgstr ""
+
+msgid ""
+"On some cabs, the pins E/27 of the JAMMA are the common ground for controls. "
+"Enable this option if you have this configuration."
+msgstr ""
+
+msgid "Refreshing systems..."
+msgstr ""
+
+msgid "Your scraping session completed. Press OK to show the results."
+msgstr ""
+
+msgid ""
+"There is no game to show after this filter is changed! No change recorded."
+msgstr ""
+
+msgid "ENABLE VULKAN DRIVER"
+msgstr ""
+
+msgid "UPDATE"
+msgstr ""
+
+msgid "Could not update bootloader. Something went wrong"
+msgstr ""
+
+msgid "BOOT VIDEOS"
+msgstr ""
+
+msgid "There is no favorite games in any system!"
+msgstr ""
+
+msgid "FORCED"
+msgstr ""
+
+msgid "SYSTEM DEFAULT"
+msgstr ""
+
+msgid "SOUND"
+msgstr ""
+
+msgid "UPSIDEDOWN"
+msgstr ""
+
+msgid "There is no TATE game to show!No change recorded."
+msgstr ""
+
+msgid "REGION"
+msgstr ""
+
+msgid "Europe"
+msgstr ""
+
+msgid "USA"
+msgstr ""
+
+msgid "Japan"
+msgstr ""
+
+msgid "You display {0} is not in the list of this theme's supported displays:"
+msgstr ""
+
+msgid ""
+"You current resolution {0} is not in the list of this theme's supported "
+"resolutions:"
+msgstr ""
+
+msgid "You're in TATE mode and this theme does not seem to support TATE."
+msgstr ""
+
+msgid ""
+"This theme may have one or more compatibility issues with your current "
+"display:\n"
+msgstr ""
+
+msgid "NEXT"
+msgstr ""
+
+msgid "UPDATE NOW"
+msgstr ""
+
+msgid "PAGE UP/DOWN"
+msgstr ""
+
+msgid "{0} reports the emulation status of this game is 'imperfect'."
+msgstr ""
+
+msgid ""
+"System \"{0}\" has no visible game yet!\n"
+"\n"
+"It will show up automatically as soon as it has visible games."
+msgstr ""
+
+msgid ""
+"With regard to the new BIOS folder structure, some of your bios files have "
+"been moved automatically to their new path."
+msgstr ""
+
+msgid "This move is applied only once. No additional operation required."
+msgstr ""
+
+msgid ""
+"However, some files failed to move. You should run the BIOS Checker and move "
+"some files manually."
+msgstr ""
+
+msgid ""
+"However, all files failed to move. You should:\n"
+"- either run the BIOS Checker and move the required files manually.\n"
+"- or if your bios files are on a read-only device or remote share, change it "
+"to read-write, reboot your recalbox, wait until all files are moved, then "
+"protect it again."
+msgstr ""
+
+msgid ""
+"To take advantage of the safe shutdown feature, the SAFE SHUTDOWN switch of "
+"your Retroflag case (located inside the case, on the electronic part)"
+msgstr ""
+
+msgid "Updating current theme..."
+msgstr ""
+
+msgid "Loading new theme {0}"
+msgstr ""
+
+msgid "Shows the Recalbox license."
+msgstr ""
+
+msgid "Shows the quit menu to reboot or shutdown Recalbox."
+msgstr ""
+
+msgid ""
+"Enable vulkan driver when available. Enabled by default on RPi4, RPi5, and "
+"PC. Set on OFF if Dreamcast, Naomi or Atomiswave stop running."
+msgstr ""
+
+msgid "Sets the rating of the game."
+msgstr ""
+
+msgid "Sets the genre of the game."
+msgstr ""
+
+msgid "Sets the description of the game."
+msgstr ""
+
+msgid "Defines the screen rotation of the game for tate usage."
+msgstr ""
+
+msgid "Retroachievements user name."
+msgstr ""
+
+msgid "Retroachievements password."
+msgstr ""
+
+msgid "Netplay user name. Do not use special characters!"
+msgstr ""
+
+msgid ""
+"Local port other players will connect to when hosting a Netplay session."
+msgstr ""
+
+msgid ""
+"List of predefined passwords to use to protect access to your Netplay "
+"sessions."
+msgstr ""
+
+msgid "Choose systems to use for demo and gameclip screensavers."
+msgstr ""
+
+msgid "Select the region for theme supporting regionalized assets or texts"
+msgstr ""
+
+msgid "Shows the Arcade virtual system in the systems list."
+msgstr ""
+
+msgid "Adds the Neo-Geo games into the Arcade virtual system."
+msgstr ""
+
+msgid ""
+"Hides the original arcade systems when the Arcade virtual system is enabled."
+msgstr ""
+
+msgid "Shows the Tate virtual system in the systems list."
+msgstr ""
+
+msgid "Shows only games playable in tate mode in gamelists."
+msgstr ""
+
+msgid "Proceed to a screen rotation in games tate compatible."
+msgstr ""
+
+msgid ""
+"Sets if the auto scraper is available or not. Auto scrap allows you to scrap "
+"games just by moving on them in gamelists."
+msgstr ""
+
+msgid "Allows you to scrap only non-scraped games or to scrap all games."
+msgstr ""
+
+msgid "Allows you to choose which systems you would like to scrap."
+msgstr ""
+
+msgid "Selects the image type to scrap for your games."
+msgstr ""
+
+msgid "Selects the video type to scrap for your games."
+msgstr ""
+
+msgid "Selects the thumbnail to scrap for your games."
+msgstr ""
+
+msgid "Selects the game region to use when you scrap your games."
+msgstr ""
+
+msgid "Selects the prefered region to scrap for your games."
+msgstr ""
+
+msgid "Selects the prefered language to scrap for your games."
+msgstr ""
+
+msgid ""
+"Selects if you would like to download manual with the scrap data if "
+"available."
+msgstr ""
+
+msgid ""
+"Selects if you would like to download maps with the scrap data if available."
+msgstr ""
+
+msgid ""
+"Selects if you would like to download pad2keyboard files with the scrap data "
+"if available."
+msgstr ""
+
+msgid "Enabled or disable videos on boot."
+msgstr ""
+
+msgid ""
+"This option allows you to select the current game to boot on it directly "
+"when you turn on your Recalbox. Don't forget to enable the boot on game "
+"option!"
+msgstr ""
+
+msgid "This option allows you to download games for the current system."
+msgstr ""
+
+msgid ""
+"This option allows you to search games specifically in the current system "
+"only."
+msgstr ""
+
+msgid "Select sound output: JACK/MONO or JACK/JST. Jack always takes priority."
+msgstr ""
+
+msgid "Set the volume of the music in the frontend"
+msgstr ""
+
+msgid "MUSIC VOLUME"
+msgstr ""
+
+msgid ""
+"RECALBOX WILL AUTOMATICALLY SELECT EMULATORS TO RUN ON HD-COMPATIBLE "
+"SYSTEMS. SOME GAMES MAY NOT BE 100% COMPATIBLE, SO DON'T FORGET TO DISABLE "
+"THIS OPTION IF EMULATION OR PERFORMANCE ISSUES APPEAR."
+msgstr ""
+
+msgid ""
+"RECALBOX WILL AUTOMATICALLY SELECT EMULATORS TO RUN ON WIDESCREEN-COMPATIBLE "
+"SYSTEMS. SOME GAMES MAY NOT BE 100% COMPATIBLE, SO DON'T FORGET TO DISABLE "
+"THIS OPTION IF EMULATION OR PERFORMANCE ISSUES APPEAR."
+msgstr ""
+
+msgid "BOOT ON GAME"
+msgstr ""
+
+msgid "Add a menu in game option to boot on a specific game on startup."
+msgstr ""
+
+msgid "SHOW ONLY 3+ PLAYERS GAMES"
+msgstr ""
+
+msgid "Deprecated"
+msgstr ""
+
+msgid "QUICK JUMP"
+msgstr ""
+
+msgid "FOLD/UNFOLD"
+msgstr ""
+
+msgid "FAST MOVE"
+msgstr ""
+
+msgid "BOTTOM"
+msgstr ""
+
+msgid "TOP"
+msgstr ""
+
+msgid "UNFOLD"
+msgstr ""
+
+msgid "ADD CHARACTER"
+msgstr ""
+
+msgid "GAMELIST MODIFIED!"
+msgstr ""
+
+msgid "ROM FOLDERS MODIFIED!"
+msgstr ""
+
+msgid "TOTAL PLAYING TIME"
+msgstr ""
+
+msgid "OPTION NOT AVAILABLE"
+msgstr ""
+
+msgid "Screen calibration only available in YOKO mode."
+msgstr ""
+
+msgid "REALLY UPDATE {0}'S GAME LIST ?"
+msgstr ""
+
+msgid ""
+"REALLY UPDATE ALL GAME LISTS ?\n"
+"\n"
+"IT MAY TAKE A LONG TIME DEPENDING OF YOUR STORAGE SPEED AND THE NUMBER OF "
+"GAMES."
+msgstr ""
+
+msgid "Do you want to enable the 3+ player filter for all the games ?"
+msgstr ""
+
+msgid "Do you want to disable the 3+ player filter for all the games ?"
+msgstr ""
+
+msgid ""
+"Make sure to check the compatibility of your hardware before changing the "
+"recalbox refresh rate. Are you sure you want to switch the display mode to"
+msgstr ""
+
+msgid "PAIR"
+msgstr ""
+
+msgid "JOIN GAME"
+msgstr ""
+
+msgid "RUN"
+msgstr ""
+
+msgid "DON'T DELETE ANYTHING!"
+msgstr ""
+
+msgid "SHOW FAVORITES FIRST"
+msgstr ""
+
+msgid ""
+"Shutdown Recalbox. All pending operations are completed before Recalbox is "
+"switched off"
+msgstr ""
+
+msgid ""
+"Quickly shutdown Recalbox. All pending operations are ignored and no change "
+"is saved!"
+msgstr ""
+
+msgid ""
+"Reboot Recalbox. All pending operations are completed before Recalbox "
+"restarts"
+msgstr ""
+
+msgid "START GAME"
+msgstr ""
+
+msgid "CONNECT"
+msgstr ""
+
+msgid "Run the original, unpatched game"
+msgstr ""
+
+msgid "Run the game, patched with the selected patch"
+msgstr ""
+
+msgid "USER SCRIPTS"
+msgstr ""
+
+msgid "CHECK FOR UPDATE NOW"
+msgstr ""
+
+msgid "Username not required for the selected scraper"
+msgstr ""
+
+msgid "Password not required for the selected scraper"
+msgstr ""
+
+msgid "NEOGEO/PGM LAYOUT P1"
+msgstr ""
+
+msgid "NEOGEO/PGM LAYOUT P2"
+msgstr ""
+
+msgid "START+UP/DOWN = VOLUME"
+msgstr ""
+
+msgid "DUAL JOYSTICKS"
+msgstr ""
+
+msgid "RESET"
+msgstr ""
+
+msgid "SCREEN CALIBRATION (COMING SOON)"
+msgstr ""
+
+msgid "Not implemented yet."
+msgstr ""
+
+msgid "CLOCK OSD"
+msgstr ""
+
+msgid "Script {0} started successfully!"
+msgstr ""
+
+msgid "Running {0}..."
+msgstr ""
+
+msgid "Script execution complete"
+msgstr ""
+
+msgid "Script {0} has failed!"
+msgstr ""
+
+msgid "With the following Error output:"
+msgstr ""
+
+msgid "Script {0} executed successfully!"
+msgstr ""
+
+msgid "With the following output:"
+msgstr ""
+
+msgid "SEARCH OTHER VERSIONS"
+msgstr ""
+
+msgid "SEARCH BY LICENCE"
+msgstr ""
+
+msgid "DECORATIONS"
+msgstr ""
+
+msgid "UNSET"
+msgstr ""
+
+msgid "RUMBLE"
+msgstr ""
+
+msgid "Search games by licence"
+msgstr ""
+
+msgid ""
+"There is no TATE game available in your gamelists. Add TATE games and/or run "
+"the scraper to update TATE information"
+msgstr ""
+
+msgid "ALL YOUR EMULATOR SETTINGS HAVE BEEN RESET TO THEIR FACTORY DEFAULTS."
+msgstr ""
+
+msgid ""
+"SOME ERROR OCCURRED WHILE RESETING ALL YOUR EMULATOR SETTINGS.\n"
+"\n"
+"IF YOU STILL HAVE ISSUES WITH SOME EMULATORS, REBOOT YOUR RECALBOX AND TRY "
+"RESETING EMULATOR SETTINGS AGAIN."
+msgstr ""
+
+msgid "CHECKING UPDATE..."
+msgstr ""
+
+msgid "FACTORY RESET IN PROGRESS"
+msgstr ""
+
+msgid ""
+"YOU'RE ONE CLICK AWAY FROM RESETTING YOUR EMULATOR SETTINGS TO FACTORY "
+"DEFAULTS!\n"
+"\n"
+"ARE YOU REALLY SURE YOU WANT TO DO THIS?"
+msgstr ""
+
+msgid ""
+"RESET EMULATOR SETTINGS\n"
+"\n"
+"YOU'RE ABOUT TO RESET ALL EMULATOR SETTINGS TO THEIR DEFAULT VALUES.\n"
+"YOU RECALBOX SETTINGS AND FILES WON'T BE AFFECTED.\n"
+"\n"
+"THIS OPERATION CANNOT BE UNDONE!\n"
+"ARE YOU SURE YOU WANT TO RESET ALL YOUR EMULATOR SETTINGS?"
+msgstr ""
+
+msgid "EMULATOR SETTINGS RESET IN PROGRESS"
+msgstr ""
+
+msgid "Refreshing gamelists..."
+msgstr ""
+
+msgid "Preparing gamelists..."
+msgstr ""
+
+msgid "Scan completed for system {0}."
+msgstr ""
+
+msgid "Scan completed for all your systems."
+msgstr ""
+
+msgid "No game has been removed from your gamelists"
+msgstr ""
+
+msgid "No game has been added to your gamelists"
+msgstr ""
+
+msgid ""
+"Would you like to scrape newly added games now, using your current scraper "
+"configuration?"
+msgstr ""
+
+msgid "GAMELIST UPDATE COMPLETED"
+msgstr ""
+
+msgid "Scanning {0} - 0 Added  - 0 Removed"
+msgstr ""
+
+msgid "Scanning {0}... {1} Added - {2} Removed"
+msgstr ""
+
+msgid "Saving gamelist for {0}..."
+msgstr ""
+
+msgid "Added games: {0} - Removed games: {1}"
+msgstr ""
+
+msgid "WIFI CONNECTION OK!"
+msgstr ""
+
+msgid "Initializing roms folders on device "
+msgstr ""
+
+msgid "Moving share to device "
+msgstr ""
+
+msgid "A new version {0} is available!"
+msgstr ""
+
+msgid "No new version available yet."
+msgstr ""
+
+msgid "Reloading {0} gamelist..."
+msgstr ""
+
+msgid "Recalbox interface must restart to apply your changes."
+msgstr ""
+
+msgid "TESTING CONNECTION..."
+msgstr ""
+
+msgid "UNAVAILABLE"
+msgstr ""
+
+msgid "NO WIFI ACCESS POINT"
+msgstr ""
+
+msgid "NO ACCESS"
+msgstr ""
+
+msgid "YES, BUT NOT RECOMMENDED"
+msgstr ""
+
+msgid "CANCEL SELECTION"
+msgstr ""
+
+msgid "MOVE"
+msgstr ""
+
+msgid "MIN/MAX"
+msgstr ""
+
+msgid "TOGGLE"
+msgstr ""
+
+msgid "SELECTED"
+msgstr ""
+
+msgid "OPEN"
+msgstr ""
+
+msgid "RECALBOX (DEFAULT)"
+msgstr ""
+
+msgid "VIKU"
+msgstr ""
+
+msgid "LICENCE"
+msgstr ""
+
+msgid "GAME {0} OF {1}"
+msgstr ""
+
+msgid "Saving gamelists..."
+msgstr ""
+
+msgid "DOWNLOADING GAME FOR %s"
+msgstr ""
+
+msgid ""
+"Downloading ThemeHospital demo game from the official site. Please wait..."
+msgstr ""
+
+msgid "Extracting... found 1 game"
+msgstr ""
+
+msgid ""
+"There is no network available.\n"
+"Please connect your recalbox and try again."
+msgstr ""
+
+msgid "In alphabetical order"
+msgstr ""
+
+msgid "RATED {0} / 10"
+msgstr ""
+
+msgid "NOT RATED"
+msgstr ""
+
+msgid "Never played"
+msgstr ""
+
+msgid "Just a few minutes"
+msgstr ""
+
+msgid "Less than an hour"
+msgstr ""
+
+msgid "{0} hours"
+msgstr ""
+
+msgid "One player"
+msgid_plural "{0} Players"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+msgstr[3] ""
+msgstr[4] ""
+msgstr[5] ""
+
+msgid "Unknown developer"
+msgstr ""
+
+msgid "Unknown publisher"
+msgstr ""
+
+msgid "Release date unknown"
+msgstr ""
+
+msgid "Year {0}"
+msgstr ""
+
+msgid "NO REGION"
+msgstr ""
+
+msgid ""
+"Game are now sorted\n"
+"by {0}"
+msgstr ""
+
+msgid "{0} Years ago..."
+msgstr ""
+
+msgid "{0} Month ago..."
+msgstr ""
+
+msgid "{0} Days ago..."
+msgstr ""
+
+msgid "{0} Hours ago..."
+msgstr ""
+
+msgid "A short while ago"
+msgstr ""
+
+msgid ""
+"The emulator selected to launch {0} does not support file '{1}'. Would you "
+"like to run the game anyway, even though there's a high chance it will not "
+"work?"
+msgstr ""
+
+msgid ""
+"The emulator selected to launch {0} does not support zipped files/roms. "
+"Would you like to run the game anyway, even though there's a high chance it "
+"will not work?"
+msgstr ""
+
+msgid ""
+"This zipped game does not contain any file supported by the selected "
+"emulator. Would you like to run the game anyway, even though there's a high "
+"chance it will not work?"
+msgstr ""
+
+msgid ""
+"The emulator selected to launch {0} does not support 7zipped files/roms. "
+"Would you like to run the game anyway, even though there's a high chance it "
+"will not work?"
+msgstr ""
+
+msgid ""
+"This 7zipped game does not contain any file supported by the selected "
+"emulator. Would you like to run the game anyway, even though there's a high "
+"chance it will not work?"
+msgstr ""
+
+msgid ""
+"The emulator selected to launch {0} does not support file extension '{1}'. "
+"Would you like to run the game anyway, even though there's a high chance it "
+"will not work?"
+msgstr ""
+
+msgid "Signal"
+msgstr ""
+
+msgid "MOVE 5 BY 5"
+msgstr ""
+
+msgid ""
+"We're downloading __Recalbox__ version **%s**!\n"
+"\n"
+"Once the download is complete, Recalbox will reboot and start installing the "
+"new version.\n"
+"Typical installations take about 5-10mn. **DO NOT reboot or power off "
+"Recalbox** until the installation is complete."
+msgstr ""
+
+msgid "ZOOM"
+msgstr ""
+
+msgid "SCANNING..."
+msgstr ""
+
+msgid "Ok"
+msgstr ""
+
+msgid "Disabling WIFI..."
+msgstr ""
+
+msgid "Enabling WIFI..."
+msgstr ""
+
+msgid ""
+"CONNECTION ERROR !\n"
+"Please check your SSID and Password."
+msgstr ""
+
+msgid "FAVORITES FIRST"
+msgstr ""
+
+msgid "SUPERREZ MULTIPLIER"
+msgstr ""
+
+msgid "CALIBRATE"
+msgstr ""
+
+msgid "DELETE SELECTED FILES"
+msgstr ""
+
+msgid "**YES**"
+msgstr ""
+
+msgid "There is no network available."
+msgstr ""
+
+msgid "Press any button for 5s to cancel !"
+msgstr ""
+
+msgid "Cancelling..."
+msgstr ""
+
+msgid "CANCELLED! Please release all buttons."
+msgstr ""
+
+msgid "NEVER"
+msgstr ""
+
+msgid "THEME'S COLORSET"
+msgstr ""
+
+msgid "Select a colorset from this theme."
+msgstr ""
+
+msgid "THEME'S ICONSET"
+msgstr ""
+
+msgid "Select an iconset from this theme."
+msgstr ""
+
+msgid "THEME'S MENU STYLE"
+msgstr ""
+
+msgid "Select menu style from this theme."
+msgstr ""
+
+msgid "THEME'S SYSTEMVIEW LAYOUT"
+msgstr ""
+
+msgid "Select system view layout from this theme."
+msgstr ""
+
+msgid "THEME'S GAMELISTVIEW LAYOUT"
+msgstr ""
+
+msgid "Select gamelist view layout from this theme."
+msgstr ""
+
+msgid "THEME'S GAMECLIPVIEW LAYOUT"
+msgstr ""
+
+msgid "Select gameclip view layout from this theme."
+msgstr ""
+
+msgid "Libretro HatariB Settings"
+msgstr ""
+
+msgid "Machine Type"
+msgstr ""
+
+msgid ""
+"Choose the machine model to emulate. STE is a good choice for most games."
+msgstr ""
+
+msgid "Memory Size"
+msgstr ""
+
+msgid "Select the amount of memory. 1 MB is enough for gaming."
+msgstr ""
+
+msgid "Fast Floppy"
+msgstr ""
+
+msgid ""
+"Set ON to accelerate the floppy disc emulation. May cause some games to "
+"fail !"
+msgstr ""
+
+msgid "Libretro Fuse Settings"
+msgstr ""
+
+msgid ""
+"Choose the Sinclair machine (or clone) to emulate. The original Spectrum "
+"128k is a good way to start."
+msgstr ""
+
+msgid "Set ON to accelerate the tape emulation. May cause some games to fail !"
+msgstr ""
+
+msgid "Libretro PX68K Settings"
+msgstr ""
+
+msgid "Model/CPU Speed"
+msgstr ""
+
+msgid ""
+"Choose the CPU frequency to emulate. 10Mhz is the basic machine and will "
+"work for most of the games."
+msgstr ""
+
+msgid "Memory Size (in MB)"
+msgstr ""
+
+msgid ""
+"Choose the amount of memory available. Most of the games will work with 2MB "
+"but some games may require 4MB."
+msgstr ""
+
+msgid "Dolphin / Dolphin-GUI Settings"
+msgstr ""
+
+msgid "Resolution"
+msgstr ""
+
+msgid "Choose the internal resolution."
+msgstr ""
+
+msgid "Dual CPU"
+msgstr ""
+
+msgid ""
+"Choose to enable this option if it may improve the performance of some rare "
+"games, but at the expense of others that are incompatible."
+msgstr ""
+
+msgid "Sync GPU"
+msgstr ""
+
+msgid ""
+"Choose to enable this speed hack for dual core mode to fix some glitches."
+msgstr ""
+
+msgid "Anti-aliasing"
+msgstr ""
+
+msgid "Choose to enable or disable anti-aliasing."
+msgstr ""
+
+msgid "VSync"
+msgstr ""
+
+msgid "Choose to enable this option to enable or disable vsync."
+msgstr ""
+
+msgid "Real Gamecube controllers"
+msgstr ""
+
+msgid "Choose to enable this option to play with real GameCube controllers."
+msgstr ""
+
+msgid "Real Wiimotes"
+msgstr ""
+
+msgid "Choose to enable this option to play with real Wiimotes."
+msgstr ""
+
+msgid "Emulated Wiimote"
+msgstr ""
+
+msgid "Choose to enable to play with emulated Wiimotes."
+msgstr ""
+
+msgid "Dolphinbar position"
+msgstr ""
+
+msgid "Choose the position of the Dolphin bar."
+msgstr ""
+
+msgid "Show on-screen informations"
+msgstr ""
+
+msgid "PPSSPP Settings"
+msgstr ""
+
+msgid "Choose the internal resolution of the PSP."
+msgstr ""
+
+msgid "SCUMMVM Settings"
+msgstr ""
+
+msgid "Subtitles"
+msgstr ""
+
+msgid "Enabled subtitles"
+msgstr ""
+
+msgid "Supermodel Settings - Controllers"
+msgstr ""
+
+msgid "Sensitivity"
+msgstr ""
+
+msgid ""
+"Choose the rate at which analog control values increase/decrease when "
+"controlled by a key, between 1 to 100. Default is 25."
+msgstr ""
+
+msgid "Saturation"
+msgstr ""
+
+msgid ""
+"Choose the position at which the joystick is interpreted as being in its "
+"most extreme position, between 0% to 200%. Default is 100%."
+msgstr ""
+
+msgid "Deadzone"
+msgstr ""
+
+msgid "Choose the dead zone as a percentage, between 0% to 99%. Default is 2%."
+msgstr ""
+
+msgid "Supermodel Settings - Audio"
+msgstr ""
+
+msgid "Sound volume"
+msgstr ""
+
+msgid ""
+"Choose the master volume in percentage, between 0% to 100%. Default is 100%."
+msgstr ""
+
+msgid "Music volume"
+msgstr ""
+
+msgid ""
+"Choose the music volume in percentage, between 0% to 100%. Default is 100%."
+msgstr ""
+
+msgid "Balance"
+msgstr ""
+
+msgid ""
+"Choose the relative front/rear balance in percentage, between 0% to 100%. "
+"Default is 0%."
+msgstr ""
+
+msgid "Channels"
+msgstr ""
+
+msgid "Choose the number of sound channels to use on host. Default is 2."
+msgstr ""
+
+msgid "Flip stereo"
+msgstr ""
+
+msgid "Choose if you swap left and right audio channels."
+msgstr ""
+
+msgid "Sound"
+msgstr ""
+
+msgid ""
+"Choose if you disable sound board emulation sound effects. Default is "
+"disabled."
+msgstr ""
+
+msgid "No Digital Sound Board (DSB)"
+msgstr ""
+
+msgid ""
+"Choose to enable or disable Digital Sound Board MPEG music. Default is "
+"disabled."
+msgstr ""
+
+msgid "Sound engine"
+msgstr ""
+
+msgid ""
+"Choose between the legacy and new sound engines. Default is MAME engine."
+msgstr ""
+
+msgid "Supermodel Settings - Video"
+msgstr ""
+
+msgid "Supersampling"
+msgstr ""
+
+msgid "Supersampling. Not enabled yet. Default is 1."
+msgstr ""
+
+msgid "Upscale"
+msgstr ""
+
+msgid "Choose the 2D layer upscaling filter mode. default is 0."
+msgstr ""
+
+msgid "Disable no throttle"
+msgstr ""
+
+msgid ""
+"Choose if you prefer to enable or disable 60Hz frame rate lock. Default is "
+"disabled."
+msgstr ""
+
+msgid "Choose to lock the vertical refresh rate. Default is enabled."
+msgstr ""
+
+msgid "True Hz"
+msgstr ""
+
+msgid ""
+"Choose to use true Model 3 refresh rate of 57,524 Hz. Default is disabled."
+msgstr ""
+
+msgid "Crosshairs"
+msgstr ""
+
+msgid "Choose if you prefer to show crosshairs. Default is disabled."
+msgstr ""
+
+msgid "Multi texture"
+msgstr ""
+
+msgid ""
+"Choose if you prefer to use 8 texture maps for decoding. default is disabled."
+msgstr ""
+
+msgid "Quad rendering"
+msgstr ""
+
+msgid ""
+"Choose if you prefer to enable proper quad rendering. Default is disabled."
+msgstr ""
+
+msgid "Supermodel Settings - Core"
+msgstr ""
+
+msgid "GPU multi threading"
+msgstr ""
+
+msgid ""
+"Choose if you prefer to set graphics muti threadering in GPU or CPU. Default "
+"is enabled."
+msgstr ""
+
+msgid "PPC Frequency"
+msgstr ""
+
+msgid "Choose the PowerPC frequency in MHz, between 1 to 1000. Default is 70."
+msgstr ""
+
+msgid "Service button"
+msgstr ""
+
+msgid ""
+"Choose to enable or disable the service menu on games (L3 = test, R3 = "
+"service). Default is enabled."
+msgstr ""
+
+msgid "Log level"
+msgstr ""
+
+msgid "Choose the level of informations in log file. Default is informations."
+msgstr ""
+
+msgid "Xemu Settings"
+msgstr ""
+
+msgid "Choose the internal resolution of the Xbox."
+msgstr ""
+
+msgid "Show menu bar"
+msgstr ""
+
+msgid "Choose if you would like to show the menu bar."
+msgstr ""
+
+msgid "Skip boot animation"
+msgstr ""
+
+msgid "Choose if you would like to skip the boot animation."
+msgstr ""
+
+msgid "Show notifications"
+msgstr ""
+
+msgid ""
+"Choose if you would like to hide notifications visible on the top-right "
+"corner of the screen."
+msgstr ""
+
+msgid "Display mode"
+msgstr ""
+
+msgid "Choose how the framebuffer should fit or scale."
+msgstr ""
+
+msgid "Aspect Ratio"
+msgstr ""
+
+msgid "Choose the aspect ratio of the Xbox."
+msgstr ""
+
+msgid "Xemu - EEPROM General Settings"
+msgstr ""
+
+msgid "Choose the region to use on Xbox."
+msgstr ""
+
+msgid "Video Standard"
+msgstr ""
+
+msgid "Choose the video standard to use on Xbox."
+msgstr ""
+
+msgid "Timezone"
+msgstr ""
+
+msgid ""
+"Choose the timezone to use on Xbox. If your country is using DST, don't take "
+"it into account when you are setting this."
+msgstr ""
+
+msgid "Disable automatic daylight saving time"
+msgstr ""
+
+msgid "Choose if you want to disable automatic daylight saving time."
+msgstr ""
+
+msgid "DVD Zone"
+msgstr ""
+
+msgid "Choose the DVD zone to use on Xbox."
+msgstr ""
+
+msgid "Language"
+msgstr ""
+
+msgid "Choose the language to use on Xbox."
+msgstr ""
+
+msgid "Xemu - EEPROM Video Settings"
+msgstr ""
+
+msgid "Choose to enable 480p resolution on Xbox."
+msgstr ""
+
+msgid "720p"
+msgstr ""
+
+msgid "Choose to enable 720p resolution on Xbox."
+msgstr ""
+
+msgid "1080i"
+msgstr ""
+
+msgid "Choose to enable 1080i resolution on Xbox."
+msgstr ""
+
+msgid "Video Mode"
+msgstr ""
+
+msgid "Choose the video mode to use on Xbox."
+msgstr ""
+
+msgid "Refresh rate"
+msgstr ""
+
+msgid "Choose to enable refresh rate to 60Hz on Xbox."
+msgstr ""
+
+msgid "Xemu - EEPROM Audio Settings"
+msgstr ""
+
+msgid "Audio Output"
+msgstr ""
+
+msgid "Choose the audio output to use on Xbox."
+msgstr ""
+
+msgid "AC3"
+msgstr ""
+
+msgid "Choose to enable Dolby Digital (AC3) on Xbox."
+msgstr ""
+
+msgid "DTS"
+msgstr ""
+
+msgid "Choose to enable Dolby Surround (DTS) on Xbox."
+msgstr ""
+
+msgid "SHUTDOWN RECALBOX"
+msgstr ""
+
+msgid "FAST SHUTDOWN RECALBOX"
+msgstr ""
+
+msgid "RESTART RECALBOX"
+msgstr ""
+
+msgid "EDIT NETPLAY PASSWORDS"
+msgstr ""
+
+msgid "PASSWORD #{INDEX}"
+msgstr ""
+
+msgid "SHARE USAGE"
+msgstr ""
+
+msgid "SHARE PARTITION"
+msgstr ""
+
+msgid "Exit the password edition."
+msgstr ""
+
+msgid "AVAILABLE STORAGES"
+msgstr ""
+
+msgid ""
+"Show a list of storage available on your system. Select a storage to access "
+"extra information and available actions."
+msgstr ""
+
+msgid "Get information about {DEVICE.NAME}"
+msgstr ""
+
+msgid "FREE SPACE"
+msgstr ""
+
+msgid "Display free space available on the device"
+msgstr ""
+
+msgid "STORAGE NAME"
+msgstr ""
+
+msgid "Display real device name"
+msgstr ""
+
+msgid "NETWORK ACCESS"
+msgstr ""
+
+msgid "Access to this storage through your window network."
+msgstr ""
+
+msgid "FILE SYSTEM"
+msgstr ""
+
+msgid "FileSystem"
+msgstr ""
+
+msgid "COMPATIBLE WITH RECALBOX?"
+msgstr ""
+
+msgid "Show if this storage is compatible with recalbox"
+msgstr ""
+
+msgid "INSTALL RECALBOX ROM FOLDERS"
+msgstr ""
+
+msgid "INITIALIZE!"
+msgstr ""
+
+msgid ""
+"Create rom structure so that this storage will be used by Recalbox on next "
+"boots."
+msgstr ""
+
+msgid ""
+"You cannot initialize this storage, because either it is already initialized "
+"or it is not compatible."
+msgstr ""
+
+msgid ""
+"Select your language. A reboot is required to set this configuration active."
+msgstr ""
+
+msgid "TIMEZONE"
+msgstr ""
+
+msgid ""
+"Allow to select the timezone to display dates and times in their local "
+"format."
+msgstr ""
+
+msgid "Shows available update version."
+msgstr ""
+
+msgid "CHECK UPDATES PERIODICALLY"
+msgstr ""
+
+msgid ""
+"Automatically check if an update is available. If so, it notifies you with a "
+"message."
+msgstr ""
+
+msgid "Select update type"
+msgstr ""
+
+msgid "CHECK"
+msgstr ""
+
+msgid "Check if an update is available, right now."
+msgstr ""
+
+msgid "SHOW NEW VERSION CHANGELOG"
+msgstr ""
+
+msgid "SHOW"
+msgstr ""
+
+msgid "Shows available update changelog."
+msgstr ""
+
+msgid "DOWNLOAD AND UPDATE MY RECALBOX"
+msgstr ""
+
+msgid "GO!"
+msgstr ""
+
+msgid "No update available yet."
+msgstr ""
+
+msgid "RECALBOX RGB DUAL SETTINGS"
+msgstr ""
+
+msgid ""
+"Select Recalbox's interface resolution. 480i is recommended for better "
+"details."
+msgstr ""
+
+msgid "AVOID INTERLACED MODES"
+msgstr ""
+
+msgid "Avoid interlaced mode for all games."
+msgstr ""
+
+msgid "AVOID INTERLACED MODES FOR TATE GAMES ON YOKO AND HANDHELDS"
+msgstr ""
+
+msgid "31 KHZ"
+msgstr ""
+
+msgid "You're not in 31khz mode"
+msgstr ""
+
+msgid "RUN DEMOS AND AUTOBOOT GAMES IN 240P@120"
+msgstr ""
+
+msgid ""
+"Run the demos and autoboot games in 240p resolution on you 31kHz monitor."
+msgstr ""
+
+msgid "EXPERIMENTAL"
+msgstr ""
+
+msgid "Calibrate horizontal geometry (experimental feature)"
+msgstr ""
+
+msgid "RECALBOX RGB JAMMA SETTINGS"
+msgstr ""
+
+msgid "Recalbox RGB Jamma options and configuration."
+msgstr ""
+
+msgid ""
+"Avoid interlaced mode for tate (vertical) games on yoko (horizontal) "
+"screens, and for handhelds consoles."
+msgstr ""
+
+msgid "JAMMA OPTIONS"
+msgstr ""
+
+msgid "START + UP and DOWN change the volume in frontend and in games."
+msgstr ""
+
+msgid "Load the dual joystick configuration on compatible games !"
+msgstr ""
+
+msgid "Reset all previous options to their default values"
+msgstr ""
+
+msgid "RECALBOX RGB DUAL 2 SETTINGS"
+msgstr ""
+
+msgid "Recalbox RGB Dual 2 options and configuration."
+msgstr ""
+
+msgid "Select Recalbox's interface resolution."
+msgstr ""
+
+msgid "FORCE COMPOSITE"
+msgstr ""
+
+msgid "Force composite output (On SCART, RCA and JACK)."
+msgstr ""
+
+msgid "COMPOSITE SIGNAL STANDARD"
+msgstr ""
+
+msgid ""
+"When using composite, selects the composite signal standard for your region."
+msgstr ""
+
+msgid "16/9 CRT TV"
+msgstr ""
+
+msgid "Check if you have 16/9 CRT TV."
+msgstr ""
+
+msgid "SELECT SIGNAL (RGB/COMPOSITE) AT LAUNCH"
+msgstr ""
+
+msgid ""
+"Let you choice between RGB Signal and composite signal at launch, for "
+"compatible systems."
+msgstr ""
+
+msgid "DIP SWITCHES"
+msgstr ""
+
+msgid "FORCED 50HZ DIP SWITCH"
+msgstr ""
+
+msgid "FORCED 31kHz/MULTISYNC DIP SWITCH"
+msgstr ""
+
+msgid "FORCED COMPOSITE DIP SWITCH"
+msgstr ""
+
+msgid "IN-GAME SETTINGS"
+msgstr ""
+
+msgid "FEATURES"
+msgstr ""
+
+msgid "GAMES RENDERING"
+msgstr ""
+
+msgid "AUTO BLITTER (FBNEO/MAME)"
+msgstr ""
+
+msgid ""
+"Enables automatic blitter and CPU settings for fbneo and mame games. Can "
+"enhance emulation precision on game like Cave."
+msgstr ""
+
+msgid "SYSTEM-LIST & GAMELIST SETTINGS"
+msgstr ""
+
+msgid "Configure system and gamelist filters and options"
+msgstr ""
+
+msgid "SYSTEM LISTS"
+msgstr ""
+
+msgid "SHOW SYSTEMS"
+msgstr ""
+
+msgid "Show or hide systems individually"
+msgstr ""
+
+msgid "GAMES"
+msgstr ""
+
+msgid "ENABLE ADDING/REMOVING FAVORITES"
+msgstr ""
+
+msgid ""
+"Enable or disable adding/removing favorites in gamelist, search and other "
+"various places."
+msgstr ""
+
+msgid ""
+"Show only favorites. May hide all systems with no favorite at all until you "
+"switch off this option."
+msgstr ""
+
+msgid "Display all favorites at the top of the game list."
+msgstr ""
+
+msgid "Force hidden game to show in gamelists."
+msgstr ""
+
+msgid "SHOW MAHJONG AND CASINO GAMES"
+msgstr ""
+
+msgid ""
+"Show or hide asian casino and mahjong games. You must scrape your game for "
+"this option to work."
+msgstr ""
+
+msgid "SHOW ADULT GAMES"
+msgstr ""
+
+msgid ""
+"Show or hide adult games. You must scrape your game for this option to work."
+msgstr ""
+
+msgid "SHOW PREINSTALLED GAMES"
+msgstr ""
+
+msgid ""
+"Show or hide games distributed with Recalbox. But you don't want to do this: "
+"they are all excellent games!"
+msgstr ""
+
+msgid "Show only games playable with 3 or more players"
+msgstr ""
+
+msgid "SHOW ONLY YOKO (HORIZONTAL) GAMES"
+msgstr ""
+
+msgid ""
+"Show only YOKO (horizontal) games. Mutually exclusive with the option to "
+"show only TATE games."
+msgstr ""
+
+msgid "SHOW ONLY TATE (VERTICAL) GAMES"
+msgstr ""
+
+msgid ""
+"Show only TATE (vertical) games. Mutually exclusive with the option to show "
+"only YOKO games."
+msgstr ""
+
+msgid "SHOW ROMS MARKED AS NON-GAMES"
+msgstr ""
+
+msgid ""
+"Show or hide roms that are explicitly marked as non-game (application, "
+"utilities, ...). You must scrape your game for this option to work."
+msgstr ""
+
+msgid "ENABLE ONE GAME ONE ROM (1G1R)"
+msgstr ""
+
+msgid "Display only one rom|disk image for a game from your preferred region."
+msgstr ""
+
+msgid "PRIORITY REGION (1G1R)"
+msgstr ""
+
+msgid "Choose you preferred region for 1G1R filtering"
+msgstr ""
+
+msgid "SECOND PRIORITY REGION (1G1R)"
+msgstr ""
+
+msgid "Choose you second preferred region for 1G1R filtering"
+msgstr ""
+
+msgid "THIRD PRIORITY REGIONS (1G1R)"
+msgstr ""
+
+msgid ""
+"Choose your preferred regions priority when there is no match with first and "
+"second regions"
+msgstr ""
+
+msgid "ARCADE SYSTEMS"
+msgstr ""
+
+msgid "ENABLE AGGREGATED ARCADE SYSTEM"
+msgstr ""
+
+msgid "Available only when aggregated arcade system is on"
+msgstr ""
+
+msgid ""
+"Select manufacturer virtual system to show in the system view (like "
+"CPS1/2/3, SEGA, TAITO, ...)"
+msgstr ""
+
+msgid "ARCADE GAMES"
+msgstr ""
+
+msgid ""
+"Always use arcade names from official databases. Overwrite manual edition & "
+"scraper results."
+msgstr ""
+
+msgid "USER INTERFACE SETTINGS"
+msgstr ""
+
+msgid "SYSTEMS TO SHOW IN DEMO/GAMECLIP"
+msgstr ""
+
+msgid "Adjust the screen brightness"
+msgstr ""
+
+msgid "Change the look of your Recalbox!"
+msgstr ""
+
+msgid "DEFAULT TRANSITION STYLE"
+msgstr ""
+
+msgid ""
+"Select the type of transition between system. INSTANT will do nothing, FADE "
+"will fade to dark, and SLIDE will slide the entire screen"
+msgstr ""
+
+msgid "Select {THEME.OPTION.NAME}"
+msgstr ""
+
+msgid "GAME LAUNCH TRANSITION STYLE"
+msgstr ""
+
+msgid ""
+"Select the type of transition when you launch a game. INSTANT will do "
+"nothing, FADE will fade to dark, and SLIDE will zoom and on the game cover."
+msgstr ""
+
+msgid "ENABLE FAST MOVE IN GAMELIST"
+msgstr ""
+
+msgid ""
+"When enabled, keep up/down for some seconds makes the list to scroll very "
+"fast"
+msgstr ""
+
+msgid "Display the current time in a corner of the screen."
+msgstr ""
+
+msgid "SHOW MUSIC POPUPS"
+msgstr ""
+
+msgid "When enabled, show music information every time a new music starts."
+msgstr ""
+
+msgid "SHOW NETPLAY POPUPS"
+msgstr ""
+
+msgid ""
+"When enabled, show netplay information every time a user starts a new game "
+"over internet."
+msgstr ""
+
+msgid "CONTROLLER SETTINGS"
+msgstr ""
+
+msgid "Add and configure all your controllers."
+msgstr ""
+
+msgid "WIFI"
+msgstr ""
+
+msgid "CONNECT AUTOMATICALLY"
+msgstr ""
+
+msgid ""
+"Automatically connect on startup if the WIFI network is available and "
+"properly configured !"
+msgstr ""
+
+msgid "WIFI is disabled!"
+msgstr ""
+
+msgid "SELECT SSID"
+msgstr ""
+
+msgid "Select an available SSID."
+msgstr ""
+
+msgid "If your Internet box has a WPS system, activate it and then click here!"
+msgstr ""
+
+msgid ""
+"Run the scraper! The operation may take a while, however you can make it a "
+"background task and keep using Recalbox."
+msgstr ""
+
+msgid "PATRON OPTIONS"
+msgstr ""
+
+msgid "user name for the selected scraper"
+msgstr ""
+
+msgid "password for the selected scraper"
+msgstr ""
+
+msgid "Download various free games and free contents!"
+msgstr ""
+
+msgid "Download games for {SYSTEM.NAME}"
+msgstr ""
+
+msgid ""
+"Download a pack of free games, game demos and homebrew for {SYSTEM.NAME}"
+msgstr ""
+
+msgid "No content available yet for {SYSTEM.NAME}!"
+msgstr ""
+
+msgid "ACTIVATE DEBUG/VERBOSE LOGS"
+msgstr ""
+
+msgid "Activate debug and verbose logs in Recalbox and Emulators."
+msgstr ""
+
+msgid "Tou cannot setup Kodi on boot when Kodi is disabled."
+msgstr ""
+
+msgid "DO NOT SCAN NEW GAMES"
+msgstr ""
+
+msgid ""
+"Formerly called 'GAMELIST ONLY', it can highly speed up boot time by not "
+"scanning new files. Use it if your romsets are rarely updated."
+msgstr ""
+
+msgid "ALLOW BOOT ON GAME"
+msgstr ""
+
+msgid ""
+"When activated, Recalbox boot on gamelist and goes not allow to move back to "
+"the system list."
+msgstr ""
+
+msgid "SYSTEM SPECIFIC RESOLUTIONS"
+msgstr ""
+
+msgid "FOR {SYSTEM.NAME}"
+msgstr ""
+
+msgid "Select the resolution used by the emulator '{SYSTEM.NAME}'."
+msgstr ""
+
+msgid "Set options for system {SYSTEM.NAME}"
+msgstr ""
+
+msgid "Set the way you want to use Kodi mediaplayer."
+msgstr ""
+
+msgid "RUN KODI ON STARTUP"
+msgstr ""
+
+msgid "START KODI WITH X BUTTON"
+msgstr ""
+
+msgid "Run your own scripts in shell or python"
+msgstr ""
+
+msgid "Run custom script {SCRIPT.NAME}"
+msgstr ""
+
+msgid "ENABLE WEB MANAGER"
+msgstr ""
+
+msgid "RESET EMULATOR SETTINGS"
+msgstr ""
+
+msgid "RESET!"
+msgstr ""
+
+msgid ""
+"This option reset all emulator settings to their factory default. It does "
+"not affect any Recalbox setting."
+msgstr ""
+
+msgid "HARDWARE"
+msgstr ""
+
+msgid "UPDATE!"
+msgstr ""
+
+msgid "Update Pi4 / Pi400 or Pi5 bootloader if required."
+msgstr ""
+
+msgid "Recalbox does not support overclocking for your board."
+msgstr ""
+
+msgid "CONTEXTUAL OPTIONS"
+msgstr ""
+
+msgid "EDIT GAME {GAME.NAME}"
+msgstr ""
+
+msgid "Show options related to {GAME.NAME} and allow editing game metadata."
+msgstr ""
+
+msgid ""
+"You cannot edit this game because it is a pre-installed game or it is stored "
+"on a read-only device"
+msgstr ""
+
+msgid "Select the emulator to use to run {GAME.NAME}"
+msgstr ""
+
+msgid "SET PATCH"
+msgstr ""
+
+msgid "Select patch to use when running an emulator supporting softpatching."
+msgstr ""
+
+msgid ""
+"Either the game has no patch or the emulator selected to run this game is "
+"not supporting softpatching."
+msgstr ""
+
+msgid "Sets the name of the game or folder."
+msgstr ""
+
+msgid "Set this game as favorite or not."
+msgstr ""
+
+msgid "Editing favorites is not enabled."
+msgstr ""
+
+msgid "Hide or show this game."
+msgstr ""
+
+msgid "Defines this game as an adult game or not."
+msgstr ""
+
+msgid "Lightgun Luminosity"
+msgstr ""
+
+msgid "Adapt game luminosity for a better accuracy with lightguns."
+msgstr ""
+
+msgid "Scraping"
+msgstr ""
+
+msgid "Scrape this game and fill in all metadata at once!"
+msgstr ""
+
+msgid "Statistics"
+msgstr ""
+
+msgid "Show the total time you played this game"
+msgstr ""
+
+msgid "PLAY COUNT"
+msgstr ""
+
+msgid "Show the number of times you played this game"
+msgstr ""
+
+msgid "Show the last date/time you played this game"
+msgstr ""
+
+msgid "DELETE GAME {GAME.NAME}"
+msgstr ""
+
+msgid "DELETE {ICON.WARNING}"
+msgstr ""
+
+msgid ""
+"Delete game or screenshot physically on the storage. Allow keeping save, "
+"metadata and other related files individually."
+msgstr ""
+
+msgid ""
+"You cannot delete this game because it is a pre-installed game or it is "
+"stored on a read-only device or it is a folder."
+msgstr ""
+
+msgid ""
+"Boot on game is not enabled. To set a game to boot on, enable the "
+"appropriate option first."
+msgstr ""
+
+msgid "RUN SAVE STATE"
+msgstr ""
+
+msgid "Select, restore and run game in the selected save state."
+msgstr ""
+
+msgid ""
+"No save state have been detected for the current selected game, or the "
+"current selected item is not a game."
+msgstr ""
+
+msgid "JUMP"
+msgstr ""
+
+msgid "Open the Quick Jump selector."
+msgstr ""
+
+msgid "This option allows search other versions of a game."
+msgstr ""
+
+msgid "This option allows search others games with the same licence."
+msgstr ""
+
+msgid ""
+"Select the way the game list is sorted (alphabetically, by notation...)."
+msgstr ""
+
+msgid "This list has a natural order and can't be sorted."
+msgstr ""
+
+msgid ""
+"Select what kind of information you want to see on the right of your "
+"gamelist: regions flags, players or game genre."
+msgstr ""
+
+msgid "FLATTEN FOLDERS"
+msgstr ""
+
+msgid "This system is either always flattened or cannot be flattened!"
+msgstr ""
+
+msgid "You can't hide favorites in the Favorite system!"
+msgstr ""
+
+msgid "Display favorites at the top of gamelists."
+msgstr ""
+
+msgid "Favorites are always fist in the Favorite system!"
+msgstr ""
+
+msgid "Virtual systems cannot be updated. Update real systems instead."
+msgstr ""
+
+msgid "Advanced system settings"
+msgstr ""
+
+msgid "Set advanced settings for system {SYSTEM.NAME}"
+msgstr ""
+
+msgid "DELETE {GAME.NAME}"
+msgstr ""
+
+msgid "GAME FILES (ROM, DISK IMAGE, TAPE, ...)"
+msgstr ""
+
+msgid "Number of game files that are to be deleted."
+msgstr ""
+
+msgid ""
+"Number of media files (images, video, ...) that will be deleted along with "
+"game files."
+msgstr ""
+
+msgid "There is no media file associated to this game"
+msgstr ""
+
+msgid ""
+"Number of extra files associated to this game: configurations, overrides, "
+"patches, ..."
+msgstr ""
+
+msgid "This is no extra file associated to this game"
+msgstr ""
+
+msgid "Number of save games and save states of {GAME.NAME}"
+msgstr ""
+
+msgid "This is no save game nor save state for this game"
+msgstr ""
+
+msgid "Select files to delete one by one."
+msgstr ""
+
+msgid "Select game files that are to be deleted one by one."
+msgstr ""
+
+msgid ""
+"Select media files (images, video, ...) that will be deleted along with game "
+"files."
+msgstr ""
+
+msgid "Select extra files to delete: configurations, overrides, patches, ..."
+msgstr ""
+
+msgid "Select save games and save states of {GAME.NAME} to delete"
+msgstr ""
+
+msgid "Delete all files selected below"
+msgstr ""
+
+msgid "Cancel operation. Do not delete anything"
+msgstr ""
+
+msgid "Delete all files listed below"
+msgstr ""
+
+msgid "SOFTPATCHING {GAME.NAME}"
+msgstr ""
+
+msgid "ORIGINAL GAME"
+msgstr ""
+
+msgid "PATCHED GAME"
+msgstr ""
+
+msgid "SELECT PATCH TO APPLY"
+msgstr ""
+
+msgid "Select the path to apply"
+msgstr ""
+
+msgid "INITIATE {GAME.NAME} NETPLAY GAME"
+msgstr ""
+
+msgid "Launch the game and wait for other player to join"
+msgstr ""
+
+msgid "Select password other player will have to use to join the game"
+msgstr ""
+
+msgid "CHOOSE VIEWER PASSWORD"
+msgstr ""
+
+msgid "Select password other player will have to use to watch the game"
+msgstr ""
+
+msgid "Do not initiate this game."
+msgstr ""
+
+msgid "JOIN {GAME.NAME} NETPLAY GAME"
+msgstr ""
+
+msgid "JOIN AS PLAYER"
+msgstr ""
+
+msgid "JOIN"
+msgstr ""
+
+msgid "Join the game as a player."
+msgstr ""
+
+msgid "JOIN AS A PLAYER"
+msgstr ""
+
+msgid "WATCH"
+msgstr ""
+
+msgid "Join the game as a viewer. You can watch the game, but not participate."
+msgstr ""
+
+msgid "USE PASSWORD"
+msgstr ""
+
+msgid "Use the selected password to join the game."
+msgstr ""
+
+msgid "Do not join this game."
+msgstr ""
+
+msgid "{0} free of {1}"
+msgstr ""
+
+msgid "{0} FREE"
+msgstr ""
+
+msgid "No vulkan driver is available on your hardware."
+msgstr ""
+
+msgid "Enable rumble with compatible controllers."
+msgstr ""
+
+msgid "{DEVICE.NAME}"
+msgstr ""
+
+msgid "{SYSTEM.NAME} - {SYSTEM.DEFAULTEMULATOR}"
+msgstr ""
+
+msgid "{SCRIPT.NAME}"
+msgstr ""
+
+msgid "EDIT FOLDER {GAME.NAME}"
+msgstr ""
+
+msgid "<NO TITLE>"
+msgstr ""
+
+msgid "%i MINUTE"
+msgid_plural "%i MINUTES"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+msgstr[3] ""
+msgstr[4] ""
+msgstr[5] ""
+
+msgid "%i TIME"
+msgid_plural "%i TIMES"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+msgstr[3] ""
+msgstr[4] ""
+msgstr[5] ""
+
+msgid ""
+"Show only the very latest version of a given game, hiding all previous "
+"version/release. Particularly useful in TOSEC romsets."
+msgstr ""
+
+msgid "{THEME.OPTION.HELP}"
+msgstr ""
+
+msgid "Fast Tape"
+msgstr ""
+
+msgid "LIGHT"
+msgstr ""
+
+msgid "MEDIUM"
+msgstr ""
+
+msgid "HEAVY"
+msgstr ""
+
+msgid "X6 (DEFAULT)"
+msgstr ""
+
+msgid "Region flags"
+msgstr ""
+
+msgid "Genres"
+msgstr ""
+
+msgid "Support numbers"
+msgstr ""
+
+msgid "Support types"
+msgstr ""
+
+msgid "{0} file"
+msgid_plural "{0} files"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+msgstr[3] ""
+msgstr[4] ""
+msgstr[5] ""
+
+msgid "THEME MANAGER"
+msgstr ""
+
+msgid "LOADING THEME LIST..."
+msgstr ""
+
+msgid "Loading theme list..."
+msgstr ""
+
+msgid "Unexpected error while retrieving theme list ! Please retry later."
+msgstr ""
+
+msgid "Installed"
+msgstr ""
+
+msgid "Not Installed"
+msgstr ""
+
+msgid "Author"
+msgstr ""
+
+msgid "Version"
+msgstr ""
+
+msgid "Compatible with"
+msgstr ""
+
+msgid "Download Size"
+msgstr ""
+
+msgid "BROWSE PREVIEWS"
+msgstr ""
+
+msgid "BROWSE THEMES"
+msgstr ""
+
+msgid "INSTALL"
+msgstr ""
+
+msgid "Please confirm. Do you want to update the theme {0}?"
+msgstr ""
+
+msgid "Please confirm. Do you want to install the theme {0}?"
+msgstr ""
+
+msgid "Please confirm. Do you really want to delete the theme {0}?"
+msgstr ""
+
+msgid "Preparing theme installation..."
+msgstr ""
+
+msgid "Downloading theme {0}"
+msgstr ""
+
+msgid "Installing theme {0}"
+msgstr ""
+
+msgid "Installed {0}%"
+msgstr ""
+
+msgid "Cleaning..."
+msgstr ""
+
+msgid ""
+"Error installing theme {0}\n"
+"Reason: {1}"
+msgstr ""
+
+msgid "Do you want to switch to the newly installed theme {0} ?"
+msgstr ""
+
+msgid "Failed to download theme file. Please check your internet connection."
+msgstr ""
+
+msgid ""
+"Failed to install required files. Please check you've enough free space on "
+"your storage !"
+msgstr ""
+
+msgid "Unknown failure."
+msgstr ""
+
+msgid "Downloaded {0}%"
+msgstr ""
+
+msgid ""
+"Browse, download, install, update or remove themes from Recalbox's theme "
+"repository !"
+msgstr ""
+
+msgid "Loading theme information..."
+msgstr ""
+
+msgid "{THEME.NAME}"
+msgstr ""
+
+msgid "SWITCH TO"
+msgstr ""
+
+msgid "DESCRIPTION"
+msgstr ""
+
+msgid "and later versions"
+msgstr ""
+
+msgid "The theme version is too old and the theme may not work properly."
+msgstr ""
+
+msgid "REGIONS"
+msgstr ""
+
+msgid "SET THIS GAME FOR THE CURRENT CARTRIDGE"
+msgstr ""
+
+msgid ""
+"This option allows you to select the current game for the current cartridge."
+msgstr ""
+
+msgid ""
+"A gamelist file has been altered manually or by an application external to "
+"Recalbox.\n"
+"\n"
+"In order not to lose any data, this file will be reloaded as soon as you "
+"click on the 'update' button.\n"
+"If several files have been modified when you click on 'update', all the "
+"systems concerned will be updated. No reboot is required."
+msgstr ""
+
+msgid ""
+"Changes have been detected in a roms directory on system {0}.\n"
+"\n"
+"Wait for your file operations to finish, then click on the 'update' button "
+"to update your roms in Recalbox.\n"
+"No restart is required, and if you've added roms, you'll be able to scrape "
+"them at the end of the update.\n"
+"\n"
+"If you add roms to several systems, they will all be updated when you click "
+"on the 'update' button."
+msgstr ""
+
+msgid "Powering off."
+msgstr ""
+
+msgid "{0} game has been removed from your gamelists"
+msgid_plural "{0} games have been removed from your gamelists"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+msgstr[3] ""
+msgstr[4] ""
+msgstr[5] ""
+
+msgid "{0} game has been added to your gamelists"
+msgid_plural "{0} games have been added to your gamelists"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+msgstr[3] ""
+msgstr[4] ""
+msgstr[5] ""
+
+msgid "FULLSCREEN"
+msgstr ""
+
+msgid "ORIGINAL"
+msgstr ""
+
+msgid "Unable to start on the card game, no controllers found."
+msgstr ""
+
+msgid ""
+"The card could not be read.\n"
+"This problem can probably be fixed by blowing on the card's contacts!"
+msgstr ""
+
+msgid ""
+"A card has been detected but is not yet associated with a game. Use START "
+"menu on a game to associate."
+msgstr ""
+
+msgid "Arcade"
+msgstr ""
+
+msgid ""
+"The Recalbox team thanks you for your trust!\n"
+"\n"
+"Let's take advantage of this first launch to discover together how to use:\n"
+"- your Recalbox"
+msgstr ""
+
+msgid " and its Recaltower"
+msgstr ""
+
+msgid ""
+"\n"
+"- your controller"
+msgstr ""
+
+msgid ""
+"\n"
+"- your Recalbox RGB DUAL 2"
+msgstr ""
+
+msgid ""
+"\n"
+"- your Recalbox RGB JAMMA 2"
+msgstr ""
+
+msgid ""
+"\n"
+"- your Recalbox Card Reader"
+msgstr ""
+
+msgid ""
+"\n"
+"\n"
+"Please connect your controller via USB and press X to continue."
+msgstr ""
+
+msgid "Controller"
+msgstr ""
+
+msgid ""
+"You can navigate through the menus using the directional pad, **select a "
+"system**, or start a game with the **B button**. The **A button** allows you "
+"to exit a menu or game list.\n"
+"\n"
+"Access the **main menu** using the **START button**.\n"
+"To exit a game, press the SELECT and START buttons simultaneously."
+msgstr ""
+
+msgid "RGB JAMMA 2"
+msgstr ""
+
+msgid ""
+"You can navigate through the menus using the joystick, **select a system**, "
+"or start a game with the **button 1**. The **button 2** allows you to exit a "
+"menu or game list.\n"
+"\n"
+"Access the **main menu** using the **START button**.\n"
+"To **exit a game**, **press and hold START** for 4 seconds and release."
+msgstr ""
+
+msgid "RGB DUAL 2"
+msgstr ""
+
+msgid ""
+"Your Recalbox RGB DUAL 2 has been detected and installed automatically! You "
+"can now enjoy **all your games** on Recalbox with **perfect pixels and "
+"frequency**!"
+msgstr ""
+
+msgid ""
+"\n"
+"\n"
+"Consider this: you can automatically switch back to **HDMI mode** by "
+"connecting an HDMI cable and restarting Recalbox!"
+msgstr ""
+
+msgid ""
+"\n"
+"\n"
+"An HDMI cable has been detected and the “HDMI priority” mode is enabled in "
+"the options. To switch back to CRT mode, disconnect the HDMI cable and "
+"restart, or disable the HDMI priority option in the Recalbox RGB DUAL 2 "
+"(START) menu options."
+msgstr ""
+
+msgid "Recalbox Card Reader"
+msgstr ""
+
+msgid ""
+"Your Recalbox Card Reader has been detected and **installed automatically!"
+"**\n"
+"\n"
+"You can start using it right away by **inserting a card** into the reader "
+"and going to the game of your choice to **associate the game and card** "
+"using the **menu** available with the **START** button."
+msgstr ""
+
+msgid "Add games"
+msgstr ""
+
+msgid ""
+"Recalbox shares its ROM, BIOS, and save files folders on the local network. "
+"Adding your ROMs couldn't be easier: on your computer, search for your "
+"“recalbox” in the network shares.\n"
+"Go to the ROMs folder, then copy your game to the folder corresponding to "
+"its system. For example, to add a “NES” game, copy it to the ‘roms/nes’ "
+"folder."
+msgstr ""
+
+msgid ""
+"You are currently using the *Lite* version of Recalbox. **Upgrade to the "
+"full version of the system for free** by connecting your Recalbox to the "
+"internet and enjoy all the emulators and features!\n"
+"\n"
+msgstr ""
+
+msgid ""
+"Remember to connect your Recalbox to the internet to enjoy all its "
+"features!\n"
+msgstr ""
+
+msgid ""
+"Updates will be offered to you automatically.\n"
+"\n"
+"Find useful information and tutorials at recalbox.com, or on the recalbox "
+"wiki by scanning the QR code."
+msgstr ""
+
+msgid "Update"
+msgstr ""
+
+msgid "Are you sure to activate this theme?"
+msgstr ""
+
+msgid "Can't write game to share!"
+msgid_plural "Can't write games to share!"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+msgstr[3] ""
+msgstr[4] ""
+msgstr[5] ""
+
+msgid "Error downloading game! Retry later."
+msgid_plural "Error downloading games! Retry later."
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+msgstr[3] ""
+msgstr[4] ""
+msgstr[5] ""
+
+msgid "Button "
+msgstr ""
+
+msgid "Axis "
+msgstr ""
+
+msgid "pressed"
+msgstr ""
+
+msgid "released"
+msgstr ""
+
+msgid " {0} Fps ({1}%) "
+msgstr ""
+
+msgid ""
+"Scraping game %VALUE%/%TOTAL%\n"
+"%SYSTEM%\n"
+"%NAME%"
+msgstr ""
+
+msgid "Scraper starting..."
+msgstr ""
+
+msgid "Scraping completed!"
+msgstr ""
+
+msgid "All games scraped successfully."
+msgstr ""
+
+msgid "You reached your daily quota. Retry tomorrow."
+msgstr ""
+
+msgid "Your disk is full Pleas make room before trying again."
+msgstr ""
+
+msgid ""
+"Errors occurred and prevented some games to get their metadata. Retry later."
+msgstr ""
+
+msgid ""
+"Scraping game... %COUNT% yet to go.\n"
+"%SYSTEM%\n"
+"%NAME%"
+msgstr ""
+
+msgid "Starting background scraper..."
+msgstr ""
+
+msgid " by "
+msgstr ""
+
+msgid ""
+"Your filters preferences hide all your games !\n"
+"The filters will be reset and recalbox will be reloaded."
+msgstr ""
+
+msgid ""
+"Your filters preferences hide all your games !\n"
+"All filters have been reset."
+msgstr ""
+
+msgid ""
+"Free space on device %NAME% has gone under %LIMIT%!\n"
+"You should try to free some space quickly!"
+msgstr ""
+
+msgid "Running script..."
+msgstr ""
+
+msgid "Passwords cannot be empty ! Replaced with default value."
+msgstr ""
+
+msgid "%i SECOND"
+msgid_plural "%i SECONDS"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+msgstr[3] ""
+msgstr[4] ""
+msgstr[5] ""
+
+msgid "%i HOUR"
+msgid_plural "%i HOURS"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+msgstr[3] ""
+msgstr[4] ""
+msgstr[5] ""
+
+msgid ""
+"\n"
+"WARNING: You device may not have been properly unplugged and has consistency "
+"errors. As a result, it's been mounted as read-only. You should plug your "
+"device in a Window PC and use the repair tool."
+msgstr ""
+
+msgid "{THEME.NAME} CONFIGURATION"
+msgstr ""
+
+msgid "ENABLE SIDE NAVIGATION IN GAME LISTS"
+msgstr ""
+
+msgid "JOIN AS VIEWER"
+msgstr ""
+
+msgid "RECALCARDS SETTINGS"
+msgstr ""
+
+msgid "Recalbox Card Reader options and configuration."
+msgstr ""
+
+msgid "CARD READER"
+msgstr ""
+
+msgid "Card Reader Version and status."
+msgstr ""
+
+msgid "BOOT ON CARD"
+msgstr ""
+
+msgid "Boot on the card when inserted at Recalbox boot."
+msgstr ""
+
+msgid "RECALBOX BOOT VIDEOS"
+msgstr ""
+
+msgid "Enable or disable recalbox videos on boot."
+msgstr ""
+
+msgid "Console Mode (cards only)"
+msgstr ""
+
+msgid "Start Recalbox in console mode, where only cards can be played."
+msgstr ""
+
+msgid "Console Mode exit buttons"
+msgstr ""
+
+msgid "Select how to exit console mode."
+msgstr ""
+
+msgid "Console Mode video"
+msgstr ""
+
+msgid "Select the video to run in console mode."
+msgstr ""
+
+msgid "Console Mode sound"
+msgstr ""
+
+msgid "Switch between recalbox music and bios sound."
+msgstr ""
+
+msgid " AVAILABLE)"
+msgstr ""
+
+msgid "UP TO DATE"
+msgstr ""
+
+msgid ""
+"The game associated with the card was not found on your Recalbox, the card "
+"association has been cleared."
+msgstr ""
+
+msgid "Unable to start on the game, could not find the game."
+msgstr ""
+
+msgid "Unable to start on the game, no controllers found."
+msgstr ""
+
+msgid "GLOBAL CONFIGURATION"
+msgstr ""
+
+msgid "Board"
+msgstr ""
+
+msgid "Shows your current board."
+msgstr ""
+
+msgid "Show release notes"
+msgstr ""
+
+msgid "Shows current version's release notes."
+msgstr ""
+
+msgid "RELEASE NOTES"
+msgstr ""
+
+msgid "Scroll manually"
+msgstr ""
+
+msgid "AVAILABLE UPDATE"
+msgstr ""
+
+msgid "DOWNLOAD"
+msgstr ""
+
+msgid "Libretro Geolith Settings"
+msgstr ""
+
+msgid "System Type"
+msgstr ""
+
+msgid "Specify the System Type: AES, MVS or Universe BIOS System."
+msgstr ""
+
+msgid "480p"
+msgstr ""
+
+msgid "Select the resolution for Kodi interface and videos"
+msgstr ""

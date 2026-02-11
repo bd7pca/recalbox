@@ -1,0 +1,87 @@
+name: Recalbox ARM64 Build
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+      with:
+        submodules: false # Do not use actions/checkout's submodule handling, we do it explicitly
+
+    - name: Verify build context on Runner
+      run: |
+        echo "--- Contents of repository root on Runner before Docker build ---"
+        ls -F .
+        echo "--- Cloning buildroot repository ---"
+        rm -rf buildroot/ # Ensure clean state before cloning
+        git clone https://github.com/buildroot/buildroot.git buildroot
+        echo "--- Checking out Buildroot version 2023.02.1 ---"
+        cd buildroot
+        git checkout 2023.02.1
+        cd ..
+        echo "--- Contents of buildroot/ on Runner after cloning and checkout ---"
+        ls -F buildroot/ || echo "buildroot/ is not present on runner."
+        echo "--- Recursive listing of buildroot/ on Runner after cloning and checkout ---"
+        ls -R buildroot/ || echo "buildroot/ is not present on runner for recursive listing."
+
+    - name: Set up Docker Buildx
+      uses: docker/setup-buildx-action@v3
+
+    - name: Run Build Logic (now embedded for clarity)
+      run: |
+        export ARCH="rpi5_64"
+        export RECALBOX_VERSION="development"
+        export CI_PIPELINE_ID="local-build-$(date +%Y%m%d%H%M%S)"
+
+        WORKDIR="$(pwd)"
+        OUTPUTDIR="${WORKDIR}/output"
+        DL_DIR="${WORKDIR}/dl"
+        CCACHE="true"
+        CCACHE_DIR="/var/tmp/recalbox-ccache"
+
+        mkdir -p "${OUTPUTDIR}" "${DL_DIR}" "${CCACHE_DIR}"
+
+        # Build the docker image. This should COPY the entire project, including populated submodules.
+        docker build -t "recalbox-${ARCH}" .
+
+        echo "--- Executing commands inside Docker container ---"
+        docker run --rm --tmpfs /tmp:exec --security-opt seccomp=unconfined \
+            -w /work \
+            -v "${OUTPUTDIR}:/work/output" \
+            -v "${DL_DIR}:/share/dl" \
+            -v "${CCACHE_DIR}:/share/ccache" \
+            -e "ARCH=${ARCH}" \
+            -e "PACKAGE=${PACKAGE}" \
+            -e "RECALBOX_VERSION=${RECALBOX_VERSION}" \
+            -e "RECALBOX_CCACHE_ENABLED=${CCACHE}" \
+            -e "FORCE_UNSAFE_CONFIGURE=1" \
+            "recalbox-${ARCH}" \
+            /bin/bash -c " \
+                set -x; \
+                echo '>>> Contents of /work/buildroot/ inside container (after COPY):'; \
+                ls -F /work/buildroot/; \
+                echo '>>> Contents of /work/buildroot/package/ inside container (after COPY):'; \
+                ls -F /work/buildroot/package/; \
+                echo '>>> Making recalbox-${ARCH}_defconfig'; \
+                make -f /work/Makefile BR2_DL_DIR=/share/dl recalbox-${ARCH}_defconfig; \
+                echo '>>> Running main make command'; \
+                make -f /work/Makefile BR2_DL_DIR=/share/dl; \
+                echo '>>> Listing contents of /work/output/images/recalbox/ inside container:'; \
+                ls -F /work/output/images/recalbox/; \
+            "
+
+    - name: List contents of output/images/recalbox/ on Runner (after Docker exits)
+      run: ls -F output/images/recalbox/
+
+    - name: Upload Recalbox Image
+      uses: actions/upload-artifact@v4
+      with:
+        name: recalbox-rpi5_64-image
+        path: output/images/recalbox/recalbox-rpi5_64.img
