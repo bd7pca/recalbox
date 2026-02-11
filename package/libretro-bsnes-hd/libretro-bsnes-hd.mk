@@ -4,7 +4,8 @@
 #
 ################################################################################
 
-LIBRETRO_BSNES_HD_VERSION = f46b6d6368ea93943a30b5d4e79e8ed51c2da5e8
+# Commit of 2025/12/05
+LIBRETRO_BSNES_HD_VERSION = fc26b25ea236f0f877f0265d2a2c37dfd93dfde9
 LIBRETRO_BSNES_HD_SITE = $(call github,DerKoun,bsnes-hd,$(LIBRETRO_BSNES_HD_VERSION))
 LIBRETRO_BSNES_HD_LICENSE = COPYRIGHT
 LIBRETRO_BSNES_HD_LICENSE_FILES = LICENSE
