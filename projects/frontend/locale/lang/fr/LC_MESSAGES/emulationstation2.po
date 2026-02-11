@@ -4564,7 +4564,7 @@ msgstr "Vérifie si une mise à jour est disponible maintenant."
 
 #: 
 msgid "SHOW NEW VERSION CHANGELOG"
-msgstr "VOIR LE CHANGELOG DE LA NOUVELLE VERSION"
+msgstr "VOIR LES NOUVEAUTÉS DE LA MISE À JOUR"
 
 #: 
 msgid "SHOW"
@@ -5792,7 +5792,7 @@ msgstr "Sortie composite forcée (sur SCART, RCA et JACK)."
 
 #: 
 msgid "COMPOSITE SIGNAL STANDARD"
-msgstr "SIGNAL COMPOSITE STANDARD"
+msgstr "STANDARD DU FORMAT COMPOSITE"
 
 #: 
 msgid "When using composite, selects the composite signal standard for your region."
@@ -6745,7 +6745,7 @@ msgstr "Affiche la plate-forme actuelle."
 
 #: 
 msgid "Show release notes"
-msgstr "Afficher les notes de sortie"
+msgstr "Afficher les nouveautés de la version"
 
 #: 
 msgid "Shows current version's release notes."
@@ -7023,7 +7023,7 @@ msgstr "Activez si vous avez un téléviseur CRT 16/9."
 
 #: 
 msgid "AVOID LOW FREQUENCY MODES"
-msgstr "ÉVITEZ LES MODES À BASSE FRÉQUENCE"
+msgstr "ÉVITER LES MODES À BASSE FRÉQUENCE"
 
 #: 
 msgid "Avoid modes under 57Hz for non compatible TV."
@@ -7031,7 +7031,7 @@ msgstr "Évite les modes inférieurs à 57 Hz pour les téléviseurs non compati
 
 #: 
 msgid "HANDHELDS RATIO"
-msgstr "RATIO DES PORTABLES"
+msgstr "RATIO DES CONSOLES PORTABLES"
 
 #: 
 msgid "Video ratio on CRT for handhelds consoles. Select FULLSCREEN to get a full image, or ORIGINAL to get original and pixel perfect resolution."
