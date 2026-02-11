@@ -44,7 +44,7 @@ check_safeboot() {
     if test -e "${safeboot}" ; then
         safebootvalue=`cat "${safeboot}"`
         let safebootvalue++
-            if test "${safebootvalue}" -gt 3 ; then
+        if test "${safebootvalue}" -gt 6 ; then
             return 1
         else
             echo "${safebootvalue}" > "${safeboot}"
@@ -94,7 +94,7 @@ do_clean_update() {
     [ -f /boot_root/boot.lst ] && rm /boot_root/boot.lst
     [ -f /boot_root/boot.md5 ] && rm /boot_root/boot.md5
     [ -f /boot_root/pre-upgrade.sh ] && rm /boot_root/pre-upgrade.sh
-    [ -d /boot_root/boot/bootloader ] && rm -rf /boot_root/boot/bootloader
+    [ -d /boot_root/boot/bootloader ] && rm -rf /boot_root/boot/bootloader
 }
 
 do_update() {
@@ -261,11 +261,12 @@ do_root() {
         reboot -f
     fi
 
-    # Clean overlay and case setting after 3 unsuccessfull boot attempts
+    # Clean overlay and case setting after X unsuccessfull boot attempts
     if ! check_safeboot ; then
         do_clean_overlay
         do_clean_case
         do_clean_safeboot
+        echo "Cleaned overlay and case after multiple unsuccessful boots" >> /boot_root/update.log
     fi
 
     # Create overlay folders and user video folder

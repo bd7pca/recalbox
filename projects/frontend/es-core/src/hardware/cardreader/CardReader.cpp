@@ -26,29 +26,33 @@ const CardReader::Association CardReader::Association::Empty = Association("",""
 
 CardReader::CardReader(CardReaderListener* listener) :
     StaticLifeCycleControler<CardReader>("CardReader"),
-    mMutex(), mListener(listener), updating(false), mLastAvailable(IsAvailable()), mLastCardPlugged(IsCardPlugged()), mSender(*this)
+    mListener(listener), updating(false), mLastAvailable(IsAvailable()), mLastCardPlugged(IsCardPlugged()), mSender(*this)
 {
-  systemUUID = CurrentCardSystemUUID();
-  romPath = CurrentCardRomPath();
-  if (mLastAvailable)
+
+  if (Path(FILE_DIR).IsDirectory())
+  {
+    const Association asso = CurrentAssociation();
+    systemUUID = asso.systemUUID;
+    romPath = asso.game;
+    {
+      const RecalboxConf* conf = &RecalboxConf::Instance();
+      LOG(LogInfo) << "[CardReader] CardReader available("<< mLastAvailable << "), firmware version(" << GetCardReaderVersion() << "), plugged("
+      << (IsCardPlugged() ? "true" : "false") << "), card uuid(" << GetCardUUIDString()
+      << "), card association(" << systemUUID << "||" << romPath
+      << "), will boot on game(" << (ShouldBootOnGame() ? "true" : "false")
+      << "), ConsoleMode(" << (conf->GetCRConsoleMode() ? "true" : "false")
+      << "), ConsoleModeExit(" << conf->GetCRConsoleModeExit()
+      << "), ConsoleModeVideo(" << conf->GetCRConsoleModeVideo()
+      << "), ConsoleModeSound(" << conf->GetCRConsoleModeSound()
+      << "), ";
+    }
     Start("cardReader");
+  }
+  else LOG(LogInfo) << "[CardReader] CardReader not installed, not starting thread";
 }
 
 void CardReader::Run()
 {
-  {
-    RecalboxConf* conf = &RecalboxConf::Instance();
-    LOG(LogInfo) << "[CardReader] CardReader available, firmware version(" << GetCardReaderVersion() << "), plugged("
-    << (IsCardPlugged() ? "true" : "false") << "), card uuid(" << GetCardUUIDString()
-    << "), card association(" << CurrentAssociation().systemUUID << "||" << CurrentAssociation().game
-    << "), will boot on game(" << (ShouldBootOnGame() ? "true" : "false")
-    << "), ConsoleMode(" << (conf->GetCRConsoleMode() ? "true" : "false")
-    << "), ConsoleModeExit(" << conf->GetCRConsoleModeExit()
-    << "), ConsoleModeVideo(" << conf->GetCRConsoleModeVideo()
-    << "), ConsoleModeSound(" << conf->GetCRConsoleModeSound()
-    << "), ";
-  }
-
   while (IsRunning())
   {
     Sleep(1000);
@@ -206,7 +210,8 @@ void CardReader::SetGameForCard(const String& gamePath, const String& systemUUID
 
 bool CardReader::ShouldBootOnGame()
 {
-  return !CurrentCardSystemUUID().empty() && !CurrentCardRomPath().empty();
+  Association association = CurrentAssociation();
+  return !association.game.empty() && !association.systemUUID.empty();
 }
 
 String CardReader::GetCardReaderVersion()
