@@ -5,7 +5,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "X-Generator: POEditor.com\n"
 "Project-Id-Version: recalbox-emulationstation\n"
-"Language: en_gb\n"
+"Language: en-gb\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 #: 
@@ -4045,10 +4045,6 @@ msgid "RESET"
 msgstr "RESET"
 
 #: 
-msgid "Not implemented yet."
-msgstr "Not implemented yet."
-
-#: 
 msgid "CLOCK OSD"
 msgstr "CLOCK OSD"
 
@@ -5739,10 +5735,6 @@ msgid "EXPERIMENTAL"
 msgstr "EXPERIMENTAL"
 
 #: 
-msgid "Calibrate horizontal geometry (experimental feature)"
-msgstr "Calibrate horizontal geometry (experimental feature)"
-
-#: 
 msgid "RECALBOX RGB JAMMA SETTINGS"
 msgstr "RECALBOX RGB JAMMA SETTINGS"
 
@@ -5801,10 +5793,6 @@ msgstr "When using composite, selects the composite signal standard for your reg
 #: 
 msgid "16/9 CRT TV"
 msgstr "16/9 CRT TV"
-
-#: 
-msgid "Check if you have 16/9 CRT TV."
-msgstr "Check if you have 16/9 CRT TV."
 
 #: 
 msgid "SELECT SIGNAL (RGB/COMPOSITE) AT LAUNCH"
@@ -6818,10 +6806,6 @@ msgstr "You will now calibrate different resolutions for the frontend. Select th
 "During the calibration, press B to validate, and A to cancel."
 
 #: 
-msgid "SCREEN CALIBRATION"
-msgstr "SCREEN CALIBRATION"
-
-#: 
 msgid "Touch Mode"
 msgstr "Touch Mode"
 
@@ -7024,4 +7008,32 @@ msgstr "Downloading Tomb Raider demo game from the official site. Please wait...
 #: 
 msgid "Downloading Theme Hospital demo game from the official site. Please wait..."
 msgstr "Downloading Theme Hospital demo game from the official site. Please wait..."
+
+#: 
+msgid "Activate if you have a 16/9 CRT TV."
+msgstr "Activate if you have a 16/9 CRT TV."
+
+#: 
+msgid "AVOID LOW FREQUENCY MODES"
+msgstr "AVOID LOW FREQUENCY MODES"
+
+#: 
+msgid "Avoid modes under 57Hz for non compatible TV."
+msgstr "Avoid modes under 57Hz for non compatible TV."
+
+#: 
+msgid "HANDHELDS RATIO"
+msgstr "HANDHELDS RATIO"
+
+#: 
+msgid "Video ratio on CRT for handhelds consoles. Select FULLSCREEN to get a full image, or ORIGINAL to get original and pixel perfect resolution."
+msgstr "Video ratio on CRT for handhelds consoles. Select FULLSCREEN to get a full image, or ORIGINAL to get original and pixel perfect resolution."
+
+#: 
+msgid "FRONTEND SCREEN CALIBRATION"
+msgstr "FRONTEND SCREEN CALIBRATION"
+
+#: 
+msgid "Calibrate screen on frontend."
+msgstr "Calibrate screen on frontend."
 

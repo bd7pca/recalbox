@@ -4049,10 +4049,6 @@ msgid "RESET"
 msgstr ""
 
 #: 
-msgid "Not implemented yet."
-msgstr ""
-
-#: 
 msgid "CLOCK OSD"
 msgstr ""
 
@@ -5726,10 +5722,6 @@ msgid "EXPERIMENTAL"
 msgstr ""
 
 #: 
-msgid "Calibrate horizontal geometry (experimental feature)"
-msgstr ""
-
-#: 
 msgid "RECALBOX RGB JAMMA SETTINGS"
 msgstr ""
 
@@ -5787,10 +5779,6 @@ msgstr ""
 
 #: 
 msgid "16/9 CRT TV"
-msgstr ""
-
-#: 
-msgid "Check if you have 16/9 CRT TV."
 msgstr ""
 
 #: 
@@ -6752,10 +6740,6 @@ msgstr "您正在為顯示器調整不同的解析度。請根據您顯示器支
 "調整過程中，按 B 確認，按 A 取消。"
 
 #: 
-msgid "SCREEN CALIBRATION"
-msgstr ""
-
-#: 
 msgid "Touch Mode"
 msgstr ""
 
@@ -6951,5 +6935,33 @@ msgstr ""
 
 #: 
 msgid "Downloading Theme Hospital demo game from the official site. Please wait..."
+msgstr ""
+
+#: 
+msgid "Activate if you have a 16/9 CRT TV."
+msgstr ""
+
+#: 
+msgid "AVOID LOW FREQUENCY MODES"
+msgstr ""
+
+#: 
+msgid "Avoid modes under 57Hz for non compatible TV."
+msgstr ""
+
+#: 
+msgid "HANDHELDS RATIO"
+msgstr ""
+
+#: 
+msgid "Video ratio on CRT for handhelds consoles. Select FULLSCREEN to get a full image, or ORIGINAL to get original and pixel perfect resolution."
+msgstr ""
+
+#: 
+msgid "FRONTEND SCREEN CALIBRATION"
+msgstr ""
+
+#: 
+msgid "Calibrate screen on frontend."
 msgstr ""
 
