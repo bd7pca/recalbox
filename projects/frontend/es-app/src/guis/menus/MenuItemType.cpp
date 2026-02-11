@@ -104,6 +104,7 @@ static const HashMap<String, MenuItemType> sStringToItemType
   { "AutoSave",                     MenuItemType::AutoSave },
   { "PressTwice",                   MenuItemType::PressTwice },
   { "SuperGameboyMode",             MenuItemType::SuperGameboyMode },
+  { "SuperGameboyCore",             MenuItemType::SuperGameboyCore },
   { "GameRatio",                    MenuItemType::GameRatio },
   { "RecalboxOverlays",             MenuItemType::RecalboxOverlays },
   { "Smooth",                       MenuItemType::Smooth },

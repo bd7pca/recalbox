@@ -261,6 +261,18 @@ SelectorEntry<String>::List& MenuDataProvider::GetSuperGameBoyEntries()
   return list;
 }
 
+SelectorEntry<String>::List& MenuDataProvider::GetSuperGameBoyCoreEntries()
+{
+  static SelectorEntry<String>::List list
+    {
+      { _("mGBA"), "mgba" },
+      { _("SameBoy"), "sameboy" },
+    };
+  if (Board::Instance().GetBoardType() == BoardType::Pi5 || Board::Instance().GetBoardType() == BoardType::PCx64)
+    list.push_back({ _("BSNES"), "bsnes" });
+  return list;
+}
+
 SelectorEntry<String>::List MenuDataProvider::GetRatioEntries()
 {
   SelectorEntry<String>::List list;

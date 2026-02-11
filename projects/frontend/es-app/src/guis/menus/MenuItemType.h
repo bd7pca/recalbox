@@ -104,6 +104,7 @@ enum class MenuItemType
   AutoSave,
   PressTwice,
   SuperGameboyMode,
+  SuperGameboyCore,
   GameRatio,
   RecalboxOverlays,
   Smooth,

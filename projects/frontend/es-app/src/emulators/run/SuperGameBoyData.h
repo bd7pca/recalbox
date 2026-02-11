@@ -6,6 +6,7 @@
 
 
 #include "RecalboxConf.h"
+#include <hardware/Board.h>
 #include "systems/SystemData.h"
 #include "systems/SystemManager.h"
 
@@ -22,7 +23,7 @@ class SuperGameBoyData
     {
       // Change to mgba if user did not overload the core for gameboy
       if (!EmulatorManager::ConfigOverloaded(game))
-        return "mgba";
+        return RecalboxConf::Instance().GetSuperGameBoyCore();
       else
         return defaultCore;
     }
