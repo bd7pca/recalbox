@@ -26,6 +26,8 @@ jobs:
         cd buildroot
         git checkout 2020.02
         cd ..
+        echo "--- Searching for QT6_SITE definitions in buildroot (2020.02) ---"
+        grep -r "QT6_SITE =" buildroot/ || echo "QT6_SITE not found or empty."
         echo "--- Contents of buildroot/ on Runner after cloning and checkout ---"
         ls -F buildroot/ || echo "buildroot/ is not present on runner."
         echo "--- Recursive listing of buildroot/ on Runner after cloning and checkout ---"
