@@ -524,11 +524,11 @@ class LibretroControllers:
                 if mouse.get("ID_MODEL") in self.SPINNER:
                     if self.system.Core == "fbneo":
                         remapConfig.setInt("input_libretro_device_p{}".format(playerIndex), 773)
-                        self.coreSettings.setString("fbneo-analog-speed", '"25%"')
                 elif mouse.get("ID_MODEL") in self.SPINNER_WITH_FIVE_BTN:
                     if self.system.Core == "fbneo":
                         remapConfig.setInt("input_libretro_device_p{}".format(playerIndex), 514)
-                        self.coreSettings.setString("fbneo-analog-speed", '"25%"')
+                        if mouse.get("ID_MODEL") != "Arduino_Leonardo":
+                            self.coreSettings.setString("fbneo-analog-speed", '"25%"')
                     settings.setString("input_player{}_start_mbtn".format(playerIndex), '"5"')
                     settings.setString("input_player{}_select_mbtn".format(playerIndex), '"4"')
                     settings.setString("input_enable_hotkey_mbtn".format(playerIndex), '"3"')
