@@ -4,8 +4,8 @@
 #
 ################################################################################
 
-# Commit of 2024/10/21
-LIBRETRO_VICE_VERSION = 8afb6a3a407e5ee40d48df45031c615507dd094e
+# Commit of 2025/07/30
+LIBRETRO_VICE_VERSION = e9f8ac034ddef3025f0567768f7af8219f7cfdb8
 LIBRETRO_VICE_SITE = $(call github,libretro,vice-libretro,$(LIBRETRO_VICE_VERSION))
 LIBRETRO_VICE_LICENSE = GPL-2.0
 LIBRETRO_VICE_LICENSE_FILES = COPYING
@@ -25,7 +25,8 @@ define LIBRETRO_VICE_BUILD_EMULATOR
 		CXXFLAGS="$(TARGET_CXXFLAGS) $(COMPILER_COMMONS_CXXFLAGS_NOLTO)" \
 		LDFLAGS="$(TARGET_LDFLAGS) $(COMPILER_COMMONS_LDFLAGS_NOLTO)" \
 		SHARED="$(TARGET_SHARED)" \
-		$(MAKE) CXX="$(TARGET_CXX)" CC="$(TARGET_CC)" -C $(@D)/ -f Makefile platform="$(LIBRETRO_VICE_PLATFORM)" EMUTYPE=$(strip $(1));
+		$(MAKE) CXX="$(TARGET_CXX)" CC="$(TARGET_CC)" -C $(@D)/ -f Makefile platform="$(LIBRETRO_VICE_PLATFORM)" EMUTYPE=$(strip $(1)); \
+		GIT_VERSION="$(shell echo $(LIBRETRO_VICE_VERSION) | cut -c 1-8)"
 endef
 
 define LIBRETRO_VICE_BUILD_CMDS
