@@ -31,6 +31,13 @@ jobs:
         echo "--- Recursive listing of buildroot/ on Runner after cloning and checkout ---"
         ls -R buildroot/ || echo "buildroot/ is not present on runner for recursive listing."
 
+    - name: Generate custom/list.hash
+      run: |
+        echo "--- Generating custom/list.hash with current buildroot ---"
+        ./scripts/linux/generateCustom.sh
+        echo "--- Verifying custom/list.hash creation ---"
+        ls -l custom/list.hash
+
     - name: Set up Docker Buildx
       uses: docker/setup-buildx-action@v3
 
