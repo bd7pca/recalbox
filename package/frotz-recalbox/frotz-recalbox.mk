@@ -4,8 +4,8 @@
 #
 ################################################################################
 
-# Commit of 2023/09/24
-FROTZ_RECALBOX_VERSION = 2f17d64f23f3d6e68cd676d35c9d1789e17bc9fc
+# Commit of 2025/12/07
+FROTZ_RECALBOX_VERSION = dc6b7a7413a753e4b1583094a94a17590d393152
 FROTZ_RECALBOX_SITE = $(call gitlab,DavidGriffith,frotz,$(FROTZ_RECALBOX_VERSION))
 FROTZ_RECALBOX_DEPENDENCIES = host-pkgconf libpng jpeg sdl2 freetype zlib libao sdl2_mixer
 FROTZ_RECALBOX_LICENSE = GPL-2.0+

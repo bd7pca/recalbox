@@ -4,8 +4,8 @@
 #
 ################################################################################
 
-# Commit of 2023/08/14
-LIBRETRO_MOJOZORK_VERSION = 89832e31d9d05c4e81908286b99db21924f3ba1a
+# Commit of 2025/11/29
+LIBRETRO_MOJOZORK_VERSION = 517ccff5ad6a811f948fadc0489b45c32f177c42
 LIBRETRO_MOJOZORK_SITE = $(call github,icculus,mojozork,$(LIBRETRO_MOJOZORK_VERSION))
 LIBRETRO_MOJOZORK_LICENSE = zlib
 LIBRETRO_MOJOZORK_LICENSE_FILE = LICENSE.txt
