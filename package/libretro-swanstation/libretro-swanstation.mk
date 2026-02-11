@@ -4,8 +4,8 @@
 #
 ################################################################################
 
-# Commit of 2023/10/01
-LIBRETRO_SWANSTATION_VERSION = afb6bc73c7ce522190b19ec3e3c8a14eb264bdeb
+# Commit of 2025/08/02
+LIBRETRO_SWANSTATION_VERSION = 4d309c05fd7bdc503d91d267bd542edb8d192b09
 LIBRETRO_SWANSTATION_SITE = $(call github,libretro,swanstation,$(LIBRETRO_SWANSTATION_VERSION))
 LIBRETRO_SWANSTATION_LICENSE = GPL-3.0
 LIBRETRO_SWANSTATION_LICENSE_FILES = LICENSE
