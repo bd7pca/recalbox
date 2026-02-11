@@ -45,15 +45,13 @@ as release notes for end user on a Recalbox upgrade.
   - Also work on multidisc/multi-disk/multi-tape roms
 - Add new Atari core, HatariB set as new default emulator for Atari ST(E)/Mega ST(E)/TT/Falcon
 - Add AppleWin libretro core in Apple II system (up to date w/ standalone version)
-- Add libretro dolphin
-- Add Dolphin standalone for rpi4 and rpi5
+- Add libretro dolphin for rpi5
+- Add Dolphin standalone for rpi5
 - Add guncon2 support for CRT tvs
 - Add libretro-b2 for BBC Micro system
-- Add mednafen for ST-V system
 - Add Plex plugin for Kodi
 - Fix highscore for lr-mame and add access to dip switch for RGB JAMMA
 - Change lr-hatari to lr-hatariB
-- Bump dolphin-emu and lr-dolphin with new version of vulkan 
 - Fix MSU support for libretro-genesisplusgx
 - Add new port Corsix-TH (port of Theme Hospital)
 - Add new port Julius (port of Caesar III)
@@ -73,22 +71,25 @@ as release notes for end user on a Recalbox upgrade.
 - Add "reset emulator settings" option that makes all emulators returning to their factory defaults
 - Add offical lexaloffle pico8 core
 - Add Mohkey in GBC pre-installed games
+- Add new port The Powder Toy
+- Add new port vitaQuake3 (port of Quake 3)
+- Add new port vitaVoyager (port of Star Trek Voyager Elite Force)
 
 ### Improvements
 - New original system logos in the Frontend !
 - Add "Quick jump option" to jump in large gamelists (replace "Jump to letter")
 - Add option to disable ultra-fast scrolling in gamelists
-- Add gamelist decoration on the right side: regions flags, genre, players, support number & sypport types
+- Add gamelist decoration on the right side: regions flags, genre, players, support number & support types
 - Add script for support of Retroflag GPI Case 2 (at boot only) 
-  - unset in-case pad when HDMI is connected
-  - audio switching between in-case and HDMI
+  - Unset in-case pad when HDMI is connected
+  - Audio switching between in-case and HDMI
   - Switch to recalbox-next theme when docked
 - Add sort by playing time & sort by regions
 - Remove overscan option in frontend
 - Add automatic multitap support on snes
 - User data in gamelists are now saved separately, allowing to:
-  - use external scraper w/o loosing your favorites, emulators configurations, etc.
-  - add preinstalled game in favorite list or even hide them individually
+  - Use external scraper w/o loosing your favorites, emulators configurations, etc.
+  - Add preinstalled game in favorite list or even hide them individually
 - Add support of WiiWares games
 - Move L2/R2 buttons to L1/R1 on Dreamcast if controller doesn't have L2/R2
 - RGB Dual/Jamma
@@ -98,8 +99,8 @@ as release notes for end user on a Recalbox upgrade.
   - Add priority to HDMI on Recalbox RGB DUAL and JAMMA
 - Added options into configgen for Amiga systems
 - Improved removable/internal disk support (SATA/NVME, USB, MMC).
-  - better network share naming
-  - all external storages are now shared on the network (was only first USB key before)
+  - Better network share naming
+  - All external storages are now shared on the network (was only first USB key before)
 - Force analog mode on Naomi, Naomi GD and Naomi 2
 - Add rumble option in frontend
 - Move Amiga bios automatically into its directory
@@ -111,12 +112,18 @@ as release notes for end user on a Recalbox upgrade.
   - Access to service mode for rgb jamma
 - Improve bluetooth, automatic reconnection of sound and game controllers on reboot
 - Add medium preset for overclocking for rpi5 (2600 Mhz)
-- Set flycastnext core as default core for dreamcast, naomi, atomis on RPi5
+- Set flycastnext core as default core for dreamcast, naomi, atomiswave on RPi5
 - Added emulator options in frontend for systems:
   - PSP (PPSSPP)
   - Gamecube/Wii (Dolphin)
   - Xbox (Xemu)
   - Neo-Geo (Libretro-Geolith)
+  - Atari ST (Libretro-HatariB)
+  - ZX Spectrum (Libretro-Fuse)
+  - Nintendo DS (Libretro-MelonDS)
+  - x68000 (Libretro-Px68k)
+  - SCUMMVM (SCUMMVM)
+  - Model 3 (Supermodel)
 - Lots of improvements in Gamelist updates:
   - No longer requires frontend reboot
   - Initial gamelist loading automatically removes deleted games 
@@ -170,7 +177,7 @@ as release notes for end user on a Recalbox upgrade.
 - Fix webmanager on Raspberry Pi 3
 - Fix rg353m v2 support
 - Fix demo mode by adding default image when there is no image from scrap to display
-- Set default emulator to libretro-puae for all Amiga systems in RPi5 and PC
+- Fix default emulator to libretro-puae for all Amiga systems in RPi5 and PC
 - Fix zip loading with libretro-quasi88
 - Fix bios paths for libretro-mgba
 - fix force 480i for 240p scummvm games when 480i is selected in resolution popup
@@ -185,7 +192,7 @@ as release notes for end user on a Recalbox upgrade.
 - Fix OSD fonts in low resolutions
 - Fix UI of single game scraping window
 - Fix UI of scraping window in low resolutions
-- Fixed display of A/B buttons in help when inversion is enabled
+- Fix display of A/B buttons in help when inversion is enabled
 - Fix some crashes in sound management
 - Fix fatal error in scraper (ignore the faulty game & continue)
 - Fix resolutions in demo mode (Makes overlay working)
@@ -195,7 +202,7 @@ as release notes for end user on a Recalbox upgrade.
 - Fix user overlays prevents games from working on 4/3 screen (for handled cases with dock)
 
 ### Bumps
-- Bump retroarch to 1.19.1
+- Bump retroarch to 1.21.0
 - Bump xone (xbox joystick driver)
 - Bump nvidia drivers
 - Bump libretro-mame2000
@@ -232,7 +239,6 @@ as release notes for end user on a Recalbox upgrade.
 - Bump Mesa3D to 25.1.0 for rpi4 and rpi5
 - Bump libretro-dolphin
 - Bump RetroArch cheats
-- Bump kodi netflix plugin
 - Bump libretro-quasi88
 - Bump libretro-mednafen-saturn
 - Bump libretro-gearsystem

@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-#Commit version 02/09/2025
+# Commit of 2025/02/09
 LIBRETRO_B2_VERSION = 3aa42677817ece64ef26a09faacdfacb30d098f4
 LIBRETRO_B2_SITE = $(call github,zoltanvb,b2-libretro,$(LIBRETRO_B2_VERSION))
 LIBRETRO_B2_LICENSE = GPL-3.0

@@ -4,6 +4,7 @@
 #
 ################################################################################
 
+# Commit of 2025/04/20
 LIBRETRO_DICE_VERSION = beb422a68dbb7f78d73b1fd6cd0807288a6613c6
 LIBRETRO_DICE_SITE = $(call github,mittonk,dice-libretro,$(LIBRETRO_DICE_VERSION))
 LIBRETRO_DICE_LICENSE = GPL-3.0

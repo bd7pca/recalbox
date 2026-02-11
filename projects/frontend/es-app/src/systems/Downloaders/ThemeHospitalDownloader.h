@@ -41,7 +41,7 @@ class ThemeHospitalDownloader : public BaseSystemDownloader
      * @param currentSize downloaded bytes
      * @param expectedSize total expected bytes
      */
-     void DownloadProgress(const HttpClient& http, long long currentSize, long long expectedSize) override;
+    void DownloadProgress(const HttpClient& http, long long currentSize, long long expectedSize) override;
 
   private:
     //! Game fetching URL
@@ -56,7 +56,7 @@ class ThemeHospitalDownloader : public BaseSystemDownloader
     //! Time reference
     DateTime mTimeReference;
 
-    //! ThemeHospital system reference
+    //! Theme Hospital system reference
     SystemData& mSystem;
 
     //! File length

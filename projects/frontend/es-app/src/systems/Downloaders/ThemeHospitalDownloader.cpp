@@ -154,7 +154,7 @@ void ThemeHospitalDownloader::ReceiveSyncMessage(const ThemeHospitalDownloadingG
     {
       String title(_("DOWNLOADING GAME FOR %s"));
       mUpdater.UpdateTitleText(title.Replace("%s", mSystem.FullName()));
-      mUpdater.UpdateMainText(_("Downloading ThemeHospital demo game from the official site. Please wait..."));
+      mUpdater.UpdateMainText(_("Downloading Theme Hospital demo game from the official site. Please wait..."));
       break;
     }
     case ThemeHospitalDownloadingGameState::Downloading:
