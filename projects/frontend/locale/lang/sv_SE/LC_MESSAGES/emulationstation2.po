@@ -3941,7 +3941,6 @@ msgid "OPTION NOT AVAILABLE"
 msgstr "ALTERNATIV INTE TILLGÄNGLIGT"
 
 #: 
-#, fuzzy
 msgid "Screen calibration only available in YOKO mode."
 msgstr "Skärmkalibrering endast tillgänglig i YOKO-läge."
 
@@ -4066,11 +4065,6 @@ msgstr "DUBBLA JOYSTICKS"
 #: 
 msgid "RESET"
 msgstr "ÅTERSTÄLL"
-
-#: 
-#, fuzzy
-msgid "Not implemented yet."
-msgstr "Inte implementerat ännu."
 
 #: 
 #, fuzzy
@@ -6040,11 +6034,6 @@ msgstr "EXPERIMENTELL"
 
 #: 
 #, fuzzy
-msgid "Calibrate horizontal geometry (experimental feature)"
-msgstr "Kalibrera horisontell geometri (experimentell funktion)"
-
-#: 
-#, fuzzy
 msgid "RECALBOX RGB JAMMA SETTINGS"
 msgstr "RECALBOX RGB JAMMA-INSTÄLLNINGAR"
 
@@ -6115,11 +6104,6 @@ msgstr "När du använder komposit, välj kompositsignalstandarden för din regi
 #: 
 msgid "16/9 CRT TV"
 msgstr "16/9 CRT TV"
-
-#: 
-#, fuzzy
-msgid "Check if you have 16/9 CRT TV."
-msgstr "Kontrollera om du har en 16/9 CRT-TV."
 
 #: 
 msgid "SELECT SIGNAL (RGB/COMPOSITE) AT LAUNCH"
@@ -7215,10 +7199,6 @@ msgstr "Nu ska du kalibrera olika upplösningar för frontend. Välj uppdatering
 "Under kalibreringen trycker du på B för att bekräfta och på A för att avbryta."
 
 #: 
-msgid "SCREEN CALIBRATION"
-msgstr "SKÄRMPÅSTÄLLNING"
-
-#: 
 msgid "Touch Mode"
 msgstr "Touch-läge"
 
@@ -7421,4 +7401,32 @@ msgstr "Hämtar Tomb Raider-demospel från den officiella webbplatsen. Vänta...
 #: 
 msgid "Downloading Theme Hospital demo game from the official site. Please wait..."
 msgstr "Hämtar Theme Hospital-demospel från den officiella webbplatsen. Vänta..."
+
+#: 
+msgid "Activate if you have a 16/9 CRT TV."
+msgstr "Aktivera om du har en 16/9 CRT-TV."
+
+#: 
+msgid "AVOID LOW FREQUENCY MODES"
+msgstr "UNDVIK LÅGFREKVENSlägen"
+
+#: 
+msgid "Avoid modes under 57Hz for non compatible TV."
+msgstr "Undvik lägen under 57 Hz för icke-kompatibla TV-apparater."
+
+#: 
+msgid "HANDHELDS RATIO"
+msgstr "HANDHÅLLNA ENHETER"
+
+#: 
+msgid "Video ratio on CRT for handhelds consoles. Select FULLSCREEN to get a full image, or ORIGINAL to get original and pixel perfect resolution."
+msgstr "Videoformat på CRT för handhållna konsoler. Välj FULLSCREEN för att få en helbild eller ORIGINAL för att få originalupplösning och pixelperfekt upplösning."
+
+#: 
+msgid "FRONTEND SCREEN CALIBRATION"
+msgstr "KALIBRERING AV FRONTEND-SKÄRM"
+
+#: 
+msgid "Calibrate screen on frontend."
+msgstr "Kalibrera skärmen på frontend."
 

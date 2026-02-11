@@ -4051,10 +4051,6 @@ msgid "RESET"
 msgstr "REINICIAR"
 
 #: 
-msgid "Not implemented yet."
-msgstr "Falta por implementar."
-
-#: 
 msgid "CLOCK OSD"
 msgstr "RELOJ OSD"
 
@@ -4846,7 +4842,7 @@ msgstr "NO BUSCAR NUEVOS JUEGOS"
 
 #: 
 msgid "Formerly called 'GAMELIST ONLY', it can highly speed up boot time by not scanning new files. Use it if your romsets are rarely updated."
-msgstr "Anteriormente conocido como «GAMELIST ONLY», mejora el tiempo de arranque porque no trata de buscar nuevas roms. Es útil cuando vuestras roms se actualizan pocas veces."
+msgstr "Anteriormente conocido como 'SOLO LISTA DE JUEGOS', mejora el tiempo de arranque porque no trata de buscar nuevas roms. Es útil cuando vuestras roms se actualizan pocas veces."
 
 #: 
 msgid "ALLOW BOOT ON GAME"
@@ -5745,10 +5741,6 @@ msgid "EXPERIMENTAL"
 msgstr "EXPERIMENTAL"
 
 #: 
-msgid "Calibrate horizontal geometry (experimental feature)"
-msgstr "Calibrar la geometría horizontal (función experimental)"
-
-#: 
 msgid "RECALBOX RGB JAMMA SETTINGS"
 msgstr "CONFIGURACION RECALBOX RGB JAMMA"
 
@@ -5807,10 +5799,6 @@ msgstr "Cuando utilices vídeo compuesto, selecciona la señal estándar de vide
 #: 
 msgid "16/9 CRT TV"
 msgstr "16/9 CRT TV"
-
-#: 
-msgid "Check if you have 16/9 CRT TV."
-msgstr "Actívalo si tienes una televisión CRT 16/9."
 
 #: 
 msgid "SELECT SIGNAL (RGB/COMPOSITE) AT LAUNCH"
@@ -6102,7 +6090,7 @@ msgstr[1] "%i VECES"
 
 #: 
 msgid "Show only the very latest version of a given game, hiding all previous version/release. Particularly useful in TOSEC romsets."
-msgstr "%i VECES"
+msgstr "Muestra solo la última versión de un juego, ocultando todas las versiones/lanzamientos anteriores. Especialmente útil en romsets TOSEC."
 
 #: 
 msgid "{THEME.OPTION.HELP}"
@@ -6824,10 +6812,6 @@ msgstr "Ahora calibrará las diferentes resoluciones para la interfaz. Elige el 
 "Durante la calibración, pulsa B para validar o A para cancelar."
 
 #: 
-msgid "SCREEN CALIBRATION"
-msgstr "SCREEN CALIBRATION"
-
-#: 
 msgid "Touch Mode"
 msgstr "Modo táctil"
 
@@ -7030,4 +7014,32 @@ msgstr "Descargando la demo del juego Tomb Raider desde el sitio web oficial. Po
 #: 
 msgid "Downloading Theme Hospital demo game from the official site. Please wait..."
 msgstr "Descargando la demo del juego Theme Hospital desde el sitio web oficial. Por favor, espere..."
+
+#: 
+msgid "Activate if you have a 16/9 CRT TV."
+msgstr "Actívelo si tienes una televisión CRT 16/9."
+
+#: 
+msgid "AVOID LOW FREQUENCY MODES"
+msgstr "EVITE LOS MODOS DE BAJA FRECUENCIA"
+
+#: 
+msgid "Avoid modes under 57Hz for non compatible TV."
+msgstr "Evite los modos por debajo de 57 Hz para televisores no compatibles."
+
+#: 
+msgid "HANDHELDS RATIO"
+msgstr "PROPORCIÓN DE DISPOSITIVOS MÓVILES"
+
+#: 
+msgid "Video ratio on CRT for handhelds consoles. Select FULLSCREEN to get a full image, or ORIGINAL to get original and pixel perfect resolution."
+msgstr "Relación de vídeo en CRT para consolas portátiles. Selecciona PANTALLA COMPLETA para obtener una imagen completa, u ORIGINAL para obtener la resolución original y perfecta en píxeles."
+
+#: 
+msgid "FRONTEND SCREEN CALIBRATION"
+msgstr "FRONTEND SCREEN CALIBRATION"
+
+#: 
+msgid "Calibrate screen on frontend."
+msgstr "Calibrar la pantalla en la interfaz."
 

@@ -2646,7 +2646,7 @@ msgstr "Vidéo"
 
 #: 
 msgid "MENU RESOLUTION"
-msgstr "MENU RÉSOLUTION"
+msgstr "RÉSOLUTION DE L'INTERFACE"
 
 #: 
 msgid "SCREEN TYPE"
@@ -4051,10 +4051,6 @@ msgstr "DOUBLE JOYSTICK"
 #: 
 msgid "RESET"
 msgstr "RÉINITIALISER"
-
-#: 
-msgid "Not implemented yet."
-msgstr "Pas encore implémenté"
 
 #: 
 msgid "CLOCK OSD"
@@ -5724,7 +5720,7 @@ msgstr "Évite le mode entrelacé pour tous les jeux."
 
 #: 
 msgid "AVOID INTERLACED MODES FOR TATE GAMES ON YOKO AND HANDHELDS"
-msgstr "ÉVITE LES MODES ENTRELACÉS POUR LES JEUX TATE SUR YOKO ET LES PORTABLES"
+msgstr "ÉVITER LES MODES ENTRELACÉS POUR LES JEUX TATE SUR YOKO ET LES PORTABLES"
 
 #: 
 msgid "31 KHZ"
@@ -5747,12 +5743,8 @@ msgid "EXPERIMENTAL"
 msgstr "EXPÉRIMENTAL"
 
 #: 
-msgid "Calibrate horizontal geometry (experimental feature)"
-msgstr "Calibrer la géométrie horizontale (fonctionnalité expérimentale)."
-
-#: 
 msgid "RECALBOX RGB JAMMA SETTINGS"
-msgstr "OPTION RECALBOX RGB JAMMA"
+msgstr "OPTIONS RECALBOX RGB JAMMA"
 
 #: 
 msgid "Recalbox RGB Jamma options and configuration."
@@ -5809,10 +5801,6 @@ msgstr "Lorsque vous utilisez le mode composite, sélectionnez la norme de signa
 #: 
 msgid "16/9 CRT TV"
 msgstr "TV CRT 16/9"
-
-#: 
-msgid "Check if you have 16/9 CRT TV."
-msgstr "Vérifie si vous avez un téléviseur CRT 16/9."
 
 #: 
 msgid "SELECT SIGNAL (RGB/COMPOSITE) AT LAUNCH"
@@ -6826,10 +6814,6 @@ msgstr "Vous allez maintenant calibrer différentes résolutions pour l'interfac
 "Pendant la calibration, validez avec B et annulez avec A."
 
 #: 
-msgid "SCREEN CALIBRATION"
-msgstr "CALIBRATION D'ÉCRAN"
-
-#: 
 msgid "Touch Mode"
 msgstr "Mode toucher"
 
@@ -7032,4 +7016,32 @@ msgstr "Téléchargement de la demo du jeu Tomb Raider en cours. Merci de patien
 #: 
 msgid "Downloading Theme Hospital demo game from the official site. Please wait..."
 msgstr "Téléchargement de la demo du jeu Theme Hospital en cours. Merci de patienter..."
+
+#: 
+msgid "Activate if you have a 16/9 CRT TV."
+msgstr "Activez si vous avez un téléviseur CRT 16/9."
+
+#: 
+msgid "AVOID LOW FREQUENCY MODES"
+msgstr "ÉVITEZ LES MODES À BASSE FRÉQUENCE"
+
+#: 
+msgid "Avoid modes under 57Hz for non compatible TV."
+msgstr "Évite les modes inférieurs à 57 Hz pour les téléviseurs non compatibles."
+
+#: 
+msgid "HANDHELDS RATIO"
+msgstr "RATIO DES PORTABLES"
+
+#: 
+msgid "Video ratio on CRT for handhelds consoles. Select FULLSCREEN to get a full image, or ORIGINAL to get original and pixel perfect resolution."
+msgstr "Format vidéo sur CRT pour consoles portables. Sélectionnez PLEIN ÉCRAN pour obtenir une image complète, ou ORIGINAL pour obtenir une résolution originale et parfaite au pixel près."
+
+#: 
+msgid "FRONTEND SCREEN CALIBRATION"
+msgstr "CALIBRATION D'ÉCRAN DE L'INTERFACE"
+
+#: 
+msgid "Calibrate screen on frontend."
+msgstr "Calibre l'écran de l'interface."
 

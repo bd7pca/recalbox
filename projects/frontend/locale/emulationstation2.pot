@@ -4109,11 +4109,11 @@ msgid "RESET"
 msgstr ""
 
 #:
-msgid "SCREEN CALIBRATION"
+msgid "FRONTEND SCREEN CALIBRATION"
 msgstr ""
 
 #:
-msgid "Not implemented yet."
+msgid "Calibrate screen on frontend."
 msgstr ""
 
 #:
@@ -5364,10 +5364,6 @@ msgid "EXPERIMENTAL"
 msgstr ""
 
 #:
-msgid "Calibrate horizontal geometry (experimental feature)"
-msgstr ""
-
-#:
 msgid "RECALBOX RGB JAMMA SETTINGS"
 msgstr ""
 
@@ -5430,7 +5426,7 @@ msgid "16/9 CRT TV"
 msgstr ""
 
 #:
-msgid "Check if you have 16/9 CRT TV."
+msgid "Activate if you have a 16/9 CRT TV."
 msgstr ""
 
 #:
@@ -7097,4 +7093,23 @@ msgstr ""
 
 #:
 msgid "Downloading Tomb Raider demo game from the official site. Please wait..."
+msgstr ""
+
+#:
+msgid "AVOID LOW FREQUENCY MODES"
+msgstr ""
+
+#:
+msgid "Avoid modes under 57Hz for non compatible TV."
+msgstr ""
+
+#:
+
+msgid "HANDHELDS RATIO"
+msgstr ""
+
+#:
+
+msgid "Video ratio on CRT for handhelds consoles. Select FULLSCREEN to get a full "
+"image, or ORIGINAL to get original and pixel perfect resolution."
 msgstr ""

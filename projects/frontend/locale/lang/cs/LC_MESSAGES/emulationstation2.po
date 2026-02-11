@@ -4052,10 +4052,6 @@ msgid "RESET"
 msgstr "RESET"
 
 #: 
-msgid "Not implemented yet."
-msgstr "Není implementováno."
-
-#: 
 msgid "CLOCK OSD"
 msgstr "OSD HODINY"
 
@@ -5747,10 +5743,6 @@ msgid "EXPERIMENTAL"
 msgstr "EXPERIMENTÁLNÍ"
 
 #: 
-msgid "Calibrate horizontal geometry (experimental feature)"
-msgstr "Kalibrace horizontální geometrie (experimentální funkce)"
-
-#: 
 msgid "RECALBOX RGB JAMMA SETTINGS"
 msgstr "NASTAVENÍ RECALBOX RGB JAMMA"
 
@@ -5809,10 +5801,6 @@ msgstr "Při použití kompozitního signálu vyberte standard kompozitního sig
 #: 
 msgid "16/9 CRT TV"
 msgstr "16/9 CRT TV"
-
-#: 
-msgid "Check if you have 16/9 CRT TV."
-msgstr "Zkontrolujte, zda máte televizor CRT s poměrem stran 16:9."
 
 #: 
 msgid "SELECT SIGNAL (RGB/COMPOSITE) AT LAUNCH"
@@ -6837,10 +6825,6 @@ msgstr "Nyní budete kalibrovat různá rozlišení pro frontend. Vyberte obnovo
 "Během kalibrace stiskněte tlačítko B pro potvrzení a tlačítko A pro zrušení."
 
 #: 
-msgid "SCREEN CALIBRATION"
-msgstr "KALIBRACE OBRAZOVKY"
-
-#: 
 msgid "Touch Mode"
 msgstr "Dotykový režim"
 
@@ -7043,4 +7027,32 @@ msgstr "Stahování demo verze hry Tomb Raider z oficiálních stránek. Prosím
 #: 
 msgid "Downloading Theme Hospital demo game from the official site. Please wait..."
 msgstr "Stahování demo verze hry Theme Hospital z oficiálních stránek. Prosím, vyčkejte..."
+
+#: 
+msgid "Activate if you have a 16/9 CRT TV."
+msgstr "Aktivujte, pokud máte televizor CRT s poměrem stran 16:9."
+
+#: 
+msgid "AVOID LOW FREQUENCY MODES"
+msgstr "VYHÝBEJTE SE NÍZKOFREKVENČNÍM REŽIMŮM"
+
+#: 
+msgid "Avoid modes under 57Hz for non compatible TV."
+msgstr "U nekompatibilních televizorů se vyhněte režimům pod 57 Hz."
+
+#: 
+msgid "HANDHELDS RATIO"
+msgstr "POMĚR RUČNÍCH ZAŘÍZENÍ"
+
+#: 
+msgid "Video ratio on CRT for handhelds consoles. Select FULLSCREEN to get a full image, or ORIGINAL to get original and pixel perfect resolution."
+msgstr "Poměr stran videa na CRT pro přenosné konzole. Vyberte možnost FULLSCREEN pro zobrazení celého obrazu nebo ORIGINAL pro původní rozlišení s dokonalými pixely."
+
+#: 
+msgid "FRONTEND SCREEN CALIBRATION"
+msgstr "KALIBRACE PŘEDNÍ OBRAZOVKY"
+
+#: 
+msgid "Calibrate screen on frontend."
+msgstr "Kalibrace obrazovky na přední straně."
 

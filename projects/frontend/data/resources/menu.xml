@@ -234,7 +234,7 @@
 			<header caption="EXPERIMENTAL" />
 			<item id="CrtReducedLantency" caption="REDUCED LATENCY (EXPERIMENTAL)" help="Configure emulators to reduce latency." />
 			<item id="CrtRunAhead" caption="RUN AHEAD (EXPERIMENTAL)" help="Use run ahead to reduce latency. Can have undesired effect on some emulators." />
-			<item id="CrtScreenCalibration" caption="SCREEN CALIBRATION" caption2="CALIBRATE" help="Calibrate horizontal geometry (experimental feature)" />
+			<item id="CrtScreenCalibration" caption="FRONTEND SCREEN CALIBRATION" caption2="CALIBRATE" help="Calibrate screen on frontend." />
 		</menu>
 		<!--
 			Recalbox Card Reader

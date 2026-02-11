@@ -4046,10 +4046,6 @@ msgid "RESET"
 msgstr "ZURÜCKSETZEN"
 
 #: 
-msgid "Not implemented yet."
-msgstr "Noch nicht implementiert."
-
-#: 
 msgid "CLOCK OSD"
 msgstr "UHR OSD"
 
@@ -5743,10 +5739,6 @@ msgid "EXPERIMENTAL"
 msgstr "EXPERIMENTELL"
 
 #: 
-msgid "Calibrate horizontal geometry (experimental feature)"
-msgstr "Horizontale Geometrie kalibrieren (experimentelle Funktion)"
-
-#: 
 msgid "RECALBOX RGB JAMMA SETTINGS"
 msgstr "RECALBOX RGB JAMMA EINSTELLUNGEN"
 
@@ -5805,10 +5797,6 @@ msgstr "Sofern du Composite verwendest, wähle den Composite-Signalstandard für
 #: 
 msgid "16/9 CRT TV"
 msgstr "16/9 RÖHREN-TV"
-
-#: 
-msgid "Check if you have 16/9 CRT TV."
-msgstr "Aktiviere dies, wenn Du einen 16/9 CRT TV hast."
 
 #: 
 msgid "SELECT SIGNAL (RGB/COMPOSITE) AT LAUNCH"
@@ -6823,10 +6811,6 @@ msgstr "Sie kalibrieren nun verschiedene Auflösungen für das Frontend. Wählen
 "Drücken Sie während der Kalibrierung die Taste B, um zu bestätigen, und die Taste A, um abzubrechen."
 
 #: 
-msgid "SCREEN CALIBRATION"
-msgstr "BILDSCHIRMKALIBRIERUNG"
-
-#: 
 msgid "Touch Mode"
 msgstr "Touch Modus"
 
@@ -7029,4 +7013,32 @@ msgstr "Demo von Tomb Raider wird von der offiziellen Website heruntergeladen. B
 #: 
 msgid "Downloading Theme Hospital demo game from the official site. Please wait..."
 msgstr "Demo von Theme Hospital wird von der offiziellen Website heruntergeladen. Bitte warten..."
+
+#: 
+msgid "Activate if you have a 16/9 CRT TV."
+msgstr "Aktiviere dies, wenn Du einen 16/9 CRT TV hast."
+
+#: 
+msgid "AVOID LOW FREQUENCY MODES"
+msgstr "VERMEIDEN SIE NIEDRIGFREQUENZMODI"
+
+#: 
+msgid "Avoid modes under 57Hz for non compatible TV."
+msgstr "Vermeiden Sie Modi unter 57 Hz für nicht kompatible Fernseher."
+
+#: 
+msgid "HANDHELDS RATIO"
+msgstr "HANDGERÄTE-VERHÄLTNIS"
+
+#: 
+msgid "Video ratio on CRT for handhelds consoles. Select FULLSCREEN to get a full image, or ORIGINAL to get original and pixel perfect resolution."
+msgstr "Videoformat auf CRT für Handheld-Konsolen. Wählen Sie „FULLSCREEN“, um ein Vollbild zu erhalten, oder „ORIGINAL“, um die ursprüngliche und pixelgenaue Auflösung zu erhalten."
+
+#: 
+msgid "FRONTEND SCREEN CALIBRATION"
+msgstr "FRONTEND-BILDSCHIRMKALIBRIERUNG"
+
+#: 
+msgid "Calibrate screen on frontend."
+msgstr "Bildschirm auf Frontend kalibrieren."
 
