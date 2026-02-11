@@ -285,6 +285,7 @@ if [ "$RECALBOX_VERSION" != "$SHARE_VERSION" ] ; then
     # clean cache
     recallog -s "${INIT_SCRIPT}" -t "POPULATE" "[7.11] - Clear cache"
     [ -d "/recalbox/share/system/.cache" ] &&  rm -Rf /recalbox/share/system/.cache
+    [ -d "/recalbox/share/system/.local/share/xemu" ] &&  rm -Rf /recalbox/share/system/.local/share/xemu
 fi
 
 # directories to force directories exists
