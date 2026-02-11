@@ -1,27 +1,356 @@
---- a/taito_pt.c	2025-05-10 00:02:52.000000000 +0200
-+++ b/taito_pt.c	2025-06-06 10:46:59.207604987 +0200
-@@ -47,10 +47,10 @@
+diff --git a/taito_pt.c b/taito_pt.c
+index 5edeaed..1e3cbb4 100644
+--- a/taito_pt.c
++++ b/taito_pt.c
+@@ -1,3 +1,15 @@
++/*
++ * TAITO USB Paddle & Trackball Controller Driver
++ * Enhanced version with game profiles and sensitivity settings
++ *
++ * Based on original driver by (RTA) <ruben.tomas.alonso@gmail.com>
++ * Enhanced with arcade spinner features by Adrien Beudin
++ *
++ * This program is free software; you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License version 2 as
++ * published by the Free Software Foundation.
++ */
++
+ #include <linux/module.h>
+ #include <linux/usb.h>
+ #include <linux/hid.h>
+@@ -6,6 +18,90 @@
+ #define USB_TAITO_VENDOR_ID 0x0ae4
+ #define USB_TAITO_PRODUCT_ID 0x0701
+ 
++#define DRIVER_VERSION "2.0"
++#define DRIVER_AUTHOR "RTA, Adrien Beudin"
++#define DRIVER_DESC "TAITO USB Paddle & Trackball Controller (Enhanced)"
++
++///////////////// Customizable settings /////////////////////////
++
++/*
++ * Game Profiles - Based on original arcade hardware PPR
++ *
++ * Common arcade game PPR values:
++ *   64  - Omega Race, Tac/Scan, Zektor, Star Trek (Sega standard)
++ *   72  - Tempest, Super Sprint (Atari vector standard)
++ *   128 - Tron, Disks of Tron
++ *   144 - 720 Degrees
++ *   288 - Blasteroids
++ *   486 - Arkanoid, Puchi Carat (geared, very sensitive)
++ *
++ * Sensitivity = base_multiplier adjusted by profile
++ * Lower PPR value = less sensitive, Higher PPR value = more sensitive
++ */
++
++#define NUM_PROFILES 5
++#define DEFAULT_PROFILE 4
++
++static const unsigned int game_ppr[NUM_PROFILES] = {
++    64,   /* Profile 0: Omega Race / Sega */
++    72,   /* Profile 1: Tempest / Atari */
++    128,  /* Profile 2: Tron */
++    288,  /* Profile 3: Blasteroids */
++    486   /* Profile 4: Arkanoid / Puchi Carat */
++};
++
++/* Sensitivity multiplier (10 = 1.0x, 5 = 0.5x, 20 = 2.0x) */
++static int sensitivity_multiplier = 10;
++module_param(sensitivity_multiplier, int, 0644);
++MODULE_PARM_DESC(sensitivity_multiplier, "Sensitivity multiplier (10 = 1.0x, 5 = 0.5x, 20 = 2.0x)");
++
++/* Dead zone - ignores small movements (0 = disabled, 1-3 recommended) */
++static int dead_zone = 0;
++module_param(dead_zone, int, 0644);
++MODULE_PARM_DESC(dead_zone, "Dead zone for noise filtering (0 = disabled, 1-3 = recommended)");
++
++/* Current profile index */
++static int current_profile = DEFAULT_PROFILE;
++module_param(current_profile, int, 0644);
++MODULE_PARM_DESC(current_profile, "Current game profile (0-4)");
++
++/* Acceleration curve (0 = disabled, 1 = mild, 2 = medium, 3 = strong) */
++static int acceleration_curve = 0;
++module_param(acceleration_curve, int, 0644);
++MODULE_PARM_DESC(acceleration_curve, "Acceleration curve (0 = off, 1-3 = strength)");
++
++/* Acceleration threshold */
++static int accel_threshold = 2;
++module_param(accel_threshold, int, 0644);
++MODULE_PARM_DESC(accel_threshold, "Movements at or below this are not accelerated");
++
++/* Invert paddle direction */
++static bool invert_paddle = false;
++module_param(invert_paddle, bool, 0644);
++MODULE_PARM_DESC(invert_paddle, "Invert paddle direction");
++
++/* Invert trackball X direction */
++static bool invert_trackball_x = false;
++module_param(invert_trackball_x, bool, 0644);
++MODULE_PARM_DESC(invert_trackball_x, "Invert trackball X direction");
++
++/* Invert trackball Y direction */
++static bool invert_trackball_y = false;
++module_param(invert_trackball_y, bool, 0644);
++MODULE_PARM_DESC(invert_trackball_y, "Invert trackball Y direction");
++
++/* Enable scroll wheel output (for paddle) */
++static bool enable_scroll = true;
++module_param(enable_scroll, bool, 0644);
++MODULE_PARM_DESC(enable_scroll, "Enable scroll wheel output for paddle");
++
++/* Scroll sensitivity */
++static int scroll_sensitivity = 400;
++module_param(scroll_sensitivity, int, 0644);
++MODULE_PARM_DESC(scroll_sensitivity, "Scroll wheel sensitivity (higher = less sensitive)");
++
++/////////////////////////////////////////////////////////////////
++
+ static struct usb_device_id taito_table[] = {
+     { USB_DEVICE(USB_TAITO_VENDOR_ID, USB_TAITO_PRODUCT_ID) },
+     { }
+@@ -19,38 +115,143 @@ struct taito_device {
+     unsigned char *data;
+     dma_addr_t data_dma;
+     struct urb *irq;
++    /* Accumulator for scroll position */
++    int scroll_accum;
+ };
+ 
+-static void taito_irq(struct urb *urb) {
++/* Get sensitivity divisor based on current profile */
++static inline int get_sensitivity(void)
++{
++    int ppr;
++    if (current_profile < 0 || current_profile >= NUM_PROFILES)
++        current_profile = DEFAULT_PROFILE;
++    ppr = game_ppr[current_profile];
++    /* Base calculation: higher PPR = more sensitive = lower divisor */
++    return (486 * 10) / (ppr * sensitivity_multiplier);
++}
++
++/* Apply dead zone filtering */
++static inline int apply_dead_zone(int value)
++{
++    if (dead_zone > 0) {
++        if (value > -dead_zone && value < dead_zone)
++            return 0;
++    }
++    return value;
++}
++
++/* Apply acceleration curve */
++static inline int apply_acceleration(int delta)
++{
++    int abs_delta, sign, excess, accelerated;
++
++    if (acceleration_curve <= 0 || delta == 0)
++        return delta;
++
++    sign = (delta > 0) ? 1 : -1;
++    abs_delta = (delta > 0) ? delta : -delta;
++
++    /* Below threshold: no acceleration */
++    if (abs_delta <= accel_threshold)
++        return delta;
++
++    /* Above threshold: apply acceleration */
++    excess = abs_delta - accel_threshold;
++    accelerated = accel_threshold + (excess * (10 + acceleration_curve * 5)) / 10;
++
++    /* Clamp to prevent overflow */
++    if (accelerated > 127)
++        accelerated = 127;
++
++    return accelerated * sign;
++}
++
++/* Process movement value with all adjustments */
++static inline int process_movement(int raw_value, bool invert)
++{
++    int value = raw_value;
++    int sensitivity;
++
++    /* Apply inversion if needed */
++    if (invert)
++        value = -value;
++
++    /* Apply sensitivity based on profile */
++    sensitivity = get_sensitivity();
++    if (sensitivity > 0)
++        value = (value * 10) / sensitivity;
++
++    /* Apply dead zone */
++    value = apply_dead_zone(value);
++
++    /* Apply acceleration */
++    value = apply_acceleration(value);
++
++    return value;
++}
++
++static void taito_irq(struct urb *urb)
++{
+     struct taito_device *taito = urb->context;
+     unsigned char *data = taito->data;
+     struct input_dev *input = taito->input;
+     int retval;
++    int paddle_raw, trackball_x_raw, trackball_y_raw;
++    int paddle_processed, trackball_x, trackball_y;
++    int scroll_delta;
+ 
+     switch (urb->status) {
+         case 0:
+-            // Success
++            /* Success */
+             break;
+         case -ECONNRESET:
+         case -ENOENT:
+         case -ESHUTDOWN:
+-            // Unplugged
++            /* Unplugged */
+             return;
+         default:
+             goto resubmit;
+     }
+ 
+-    // Report buttons
++    /* Report buttons */
+     input_report_key(input, BTN_LEFT, data[0] & 0x80);
+     input_report_key(input, BTN_RIGHT, data[1] & 0x01);
+     input_report_key(input, BTN_MIDDLE, data[0] & 0x10);
      input_report_key(input, BTN_SIDE, data[0] & 0x02);
      input_report_key(input, BTN_EXTRA, data[0] & 0x04);
-     // Report trackball
+-    // Report trackball
 -    input_report_rel(input, REL_HWHEEL, (signed char)data[2] * 16);
 -    input_report_rel(input, REL_WHEEL, (signed char)data[3] * 16);
-+    input_report_rel(input, REL_X, (signed char)data[2] * 4);
-+    input_report_rel(input, REL_Y, (signed char)data[3] * 4);
-     // Report paddle
+-    // Report paddle
 -    input_report_rel(input, REL_HWHEEL, -(signed char)data[4] * 8);
-+    input_report_rel(input, REL_X, -(signed char)data[4] * 1);
++
++    /* Get raw values */
++    trackball_x_raw = (signed char)data[2];
++    trackball_y_raw = (signed char)data[3];
++    paddle_raw = (signed char)data[4];
++
++    /* Process trackball with adjustments */
++    trackball_x = process_movement(trackball_x_raw, invert_trackball_x);
++    trackball_y = process_movement(trackball_y_raw, invert_trackball_y);
++
++    /* Process paddle with adjustments */
++    paddle_processed = process_movement(paddle_raw, invert_paddle);
++
++    /* Report trackball as horizontal wheel (for RePlay OS compatibility) */
++    if (trackball_x != 0 || trackball_y != 0) {
++        input_report_rel(input, REL_HWHEEL, trackball_x);
++        input_report_rel(input, REL_WHEEL, trackball_y);
++    }
++
++    /* Report paddle as horizontal movement */
++    if (paddle_processed != 0) {
++        input_report_rel(input, REL_X, paddle_processed);
++
++        /* Also report as scroll if enabled */
++        if (enable_scroll && scroll_sensitivity > 0) {
++            taito->scroll_accum += paddle_raw;
++            scroll_delta = taito->scroll_accum / (scroll_sensitivity / 10);
++            if (scroll_delta != 0) {
++                taito->scroll_accum -= scroll_delta * (scroll_sensitivity / 10);
++                input_report_rel(input, REL_HWHEEL, -scroll_delta);
++            }
++        }
++    }
  
      input_sync(input);
  
-@@ -107,8 +107,8 @@
+@@ -60,7 +261,8 @@ resubmit:
+         dev_err(&taito->interface->dev, "usb_submit_urb failed with result %d\n", retval);
+ }
+ 
+-static int taito_open(struct input_dev *input) {
++static int taito_open(struct input_dev *input)
++{
+     struct taito_device *taito = input_get_drvdata(input);
+     taito->irq->dev = taito->udev;
+     if (usb_submit_urb(taito->irq, GFP_KERNEL))
+@@ -68,12 +270,14 @@ static int taito_open(struct input_dev *input) {
+     return 0;
+ }
+ 
+-static void taito_close(struct input_dev *input) {
++static void taito_close(struct input_dev *input)
++{
+     struct taito_device *taito = input_get_drvdata(input);
+     usb_kill_urb(taito->irq);
+ }
+ 
+-static int taito_probe(struct usb_interface *interface, const struct usb_device_id *id) {
++static int taito_probe(struct usb_interface *interface, const struct usb_device_id *id)
++{
+     struct usb_device *udev = interface_to_usbdev(interface);
+     struct taito_device *taito;
+     struct input_dev *input;
+@@ -88,25 +292,31 @@ static int taito_probe(struct usb_interface *interface, const struct usb_device_
+     taito->udev = udev;
+     taito->interface = interface;
+     taito->input = input;
++    taito->scroll_accum = 0;
+ 
+     input_set_drvdata(input, taito);
+ 
+-    input->name = "TAITO USB Paddle & Trackball Controller";
++    input->name = "TAITO USB Paddle & Trackball Controller (Enhanced)";
+     input->phys = "taito_pt/usb/input0";
+     input->id.bustype = BUS_USB;
+     input->id.vendor = USB_TAITO_VENDOR_ID;
+     input->id.product = USB_TAITO_PRODUCT_ID;
+-    input->id.version = 0x0100;
++    input->id.version = 0x0200;
+     input->dev.parent = &interface->dev;
+ 
+     input->open = taito_open;
+     input->close = taito_close;
+ 
++    /* Button capabilities */
+     input_set_capability(input, EV_KEY, BTN_LEFT);
+     input_set_capability(input, EV_KEY, BTN_RIGHT);
      input_set_capability(input, EV_KEY, BTN_MIDDLE);
      input_set_capability(input, EV_KEY, BTN_SIDE);
      input_set_capability(input, EV_KEY, BTN_EXTRA);
--    input_set_capability(input, EV_REL, REL_WHEEL);
--    input_set_capability(input, EV_REL, REL_HWHEEL);
++
++    /* Relative movement capabilities */
 +    input_set_capability(input, EV_REL, REL_X);
 +    input_set_capability(input, EV_REL, REL_Y);
+     input_set_capability(input, EV_REL, REL_WHEEL);
+     input_set_capability(input, EV_REL, REL_HWHEEL);
  
-     taito->data = usb_alloc_coherent(udev, 8, GFP_ATOMIC, &taito->data_dma);
-     if (!taito->data)
+@@ -131,7 +341,10 @@ static int taito_probe(struct usb_interface *interface, const struct usb_device_
+ 
+     usb_set_intfdata(interface, taito);
+ 
+-    pr_info("TAITO USB Paddle & Trackball Controller plugged\n");
++    pr_info("TAITO USB Paddle & Trackball Controller (Enhanced v%s) connected\n", DRIVER_VERSION);
++    pr_info("  Profile: %d (PPR: %d), Sensitivity: %d%%, Dead zone: %d\n",
++            current_profile, game_ppr[current_profile], sensitivity_multiplier * 10, dead_zone);
++
+     return 0;
+ 
+ fail4:
+@@ -145,7 +358,8 @@ fail1:
+     return error;
+ }
+ 
+-static void taito_disconnect(struct usb_interface *interface) {
++static void taito_disconnect(struct usb_interface *interface)
++{
+     struct taito_device *taito = usb_get_intfdata(interface);
+ 
+     usb_set_intfdata(interface, NULL);
+@@ -170,5 +384,6 @@ static struct usb_driver taito_pt = {
+ module_usb_driver(taito_pt);
+ 
+ MODULE_LICENSE("GPL v2");
+-MODULE_AUTHOR("(RTA) <ruben.tomas.alonso@gmail.com>");
+-MODULE_DESCRIPTION("TAITO USB Paddle & Trackball Controller");
++MODULE_AUTHOR(DRIVER_AUTHOR);
++MODULE_DESCRIPTION(DRIVER_DESC);
++MODULE_VERSION(DRIVER_VERSION);
