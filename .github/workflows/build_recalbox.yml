@@ -24,7 +24,7 @@ jobs:
         git clone https://github.com/buildroot/buildroot.git buildroot
         echo "--- Checking out Buildroot version 2023.02.1 ---"
         cd buildroot
-        git checkout 2023.02.1
+        git checkout 2020.02
         cd ..
         echo "--- Contents of buildroot/ on Runner after cloning and checkout ---"
         ls -F buildroot/ || echo "buildroot/ is not present on runner."
