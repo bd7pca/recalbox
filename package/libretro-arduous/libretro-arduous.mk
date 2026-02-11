@@ -4,8 +4,8 @@
 #
 ################################################################################
 
-# Commit version of 2022/05/24
-LIBRETRO_ARDUOUS_VERSION = aed50506962df6f965748e888b3fe7027ddb410d
+# Commit of 2024/10/10
+LIBRETRO_ARDUOUS_VERSION = 2273b485628790a2ce954941341b5b071c3fb30e
 LIBRETRO_ARDUOUS_SITE = https://github.com/libretro/arduous.git
 LIBRETRO_ARDUOUS_SITE_METHOD = git
 LIBRETRO_ARDUOUS_GIT_SUBMODULES = YES

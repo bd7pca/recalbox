@@ -1,0 +1,10 @@
+--- a/lutro.c
++++ b/lutro.c
+@@ -523,6 +523,7 @@ int lutro_load(const char *path)
+    {
+       fill_pathname(gamedir, mainfile, "/", sizeof(gamedir));
+       fill_pathname(gamedir, conffile, "/", sizeof(gamedir));
++      strncpy(gamedir, "/tmp/lutro", sizeof(gamedir));
+       lutro_unzip(mainfile, gamedir);
+    }
+ 

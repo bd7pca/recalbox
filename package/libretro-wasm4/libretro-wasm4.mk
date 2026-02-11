@@ -4,8 +4,8 @@
 #
 ################################################################################
 
-# Commit of 2023/10/14
-LIBRETRO_WASM4_VERSION = e39d89d827ea6b5ae74e682a594d44d938966958
+# Commit of 2025/11/02
+LIBRETRO_WASM4_VERSION = 68cbe429fcbab3e80537282d2c21566f5ea216ea
 LIBRETRO_WASM4_SITE = https://github.com/aduros/wasm4.git
 LIBRETRO_WASM4_SITE_METHOD = git
 LIBRETRO_WASM4_GIT_SUBMODULES = YES

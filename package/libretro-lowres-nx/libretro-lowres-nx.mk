@@ -4,8 +4,8 @@
 #
 ################################################################################
 
-# Commit of 2023/03/23
-LIBRETRO_LOWRES_NX_VERSION = 10a48e309ac5284724010eea56372fbc72b9f975
+# Commit of 2024/10/21
+LIBRETRO_LOWRES_NX_VERSION = 85c80181d26bb5c2147ebc76bfc48bce9f8d73a8
 LIBRETRO_LOWRES_NX_SITE = $(call github,timoinutilis,lowres-nx,$(LIBRETRO_LOWRES_NX_VERSION))
 LIBRETRO_LOWRES_NX_LICENSE = ZLIB
 LIBRETRO_LOWRES_NX_LICENSE_FILES = LICENSE
