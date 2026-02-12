@@ -10,28 +10,10 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-    - name: Checkout repository
+    - name: Checkout repository and submodules
       uses: actions/checkout@v4
       with:
-        submodules: false # Do not use actions/checkout's submodule handling, we do it explicitly
-
-    - name: Verify build context on Runner
-      run: |
-        echo "--- Contents of repository root on Runner before Docker build ---"
-        ls -F .
-        echo "--- Cloning buildroot repository ---"
-        rm -rf buildroot/ # Ensure clean state before cloning
-        git clone https://github.com/buildroot/buildroot.git buildroot
-        echo "--- Checking out Buildroot version 2023.02.1 ---"
-        cd buildroot
-        git checkout 2022.02.1
-        cd ..
-        echo "--- Searching for QT6_SITE definitions in buildroot (2020.02) ---"
-        grep -r "QT6_SITE =" buildroot/ || echo "QT6_SITE not found or empty."
-        echo "--- Contents of buildroot/ on Runner after cloning and checkout ---"
-        ls -F buildroot/ || echo "buildroot/ is not present on runner."
-        echo "--- Recursive listing of buildroot/ on Runner after cloning and checkout ---"
-        ls -R buildroot/ || echo "buildroot/ is not present on runner for recursive listing."
+        submodules: recursive # Correctly initialize and update submodules
 
     - name: Generate custom/list.hash
       run: |
@@ -43,7 +25,7 @@ jobs:
     - name: Set up Docker Buildx
       uses: docker/setup-buildx-action@v3
 
-    - name: Run Build Logic (now embedded for clarity)
+    - name: Run Recalbox Build Logic
       run: |
         export ARCH="rpi5_64"
         export RECALBOX_VERSION="development"
@@ -57,10 +39,8 @@ jobs:
 
         mkdir -p "${OUTPUTDIR}" "${DL_DIR}" "${CCACHE_DIR}"
 
-        # Build the docker image. This should COPY the entire project, including populated submodules.
         docker build -t "recalbox-${ARCH}" .
 
-        echo "--- Executing commands inside Docker container ---"
         docker run --rm --tmpfs /tmp:exec --security-opt seccomp=unconfined \
             -w /work \
             -v "${OUTPUTDIR}:/work/output" \
@@ -74,10 +54,6 @@ jobs:
             "recalbox-${ARCH}" \
             /bin/bash -c " \
                 set -x; \
-                echo '>>> Contents of /work/buildroot/ inside container (after COPY):'; \
-                ls -F /work/buildroot/; \
-                echo '>>> Contents of /work/buildroot/package/ inside container (after COPY):'; \
-                ls -F /work/buildroot/package/; \
                 echo '>>> Making recalbox-${ARCH}_defconfig'; \
                 make -f /work/Makefile BR2_DL_DIR=/share/dl recalbox-${ARCH}_defconfig; \
                 echo '>>> Running main make command'; \
