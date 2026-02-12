@@ -297,7 +297,7 @@ int FolderData::getAllFoldersRecursively(FileData::List& to) const
     if (fd->IsFolder())
     {
       int position = to.Count(); // TOOD: Check if the insert is necessary
-      if (CastFolder(fd)->getAllFoldersRecursively(to) > 1 || System().VirtualType() == VirtualSystemType::Collections) // ignore for collections for create virtual folder is only one game
+      if (CastFolder(fd)->getAllFoldersRecursively(to) > 1 )
         to.Insert(fd, position); // Include folders iif it contains more than one game.
     }
     else if (fd->IsGame()) ++gameCount;

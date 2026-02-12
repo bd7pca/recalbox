@@ -662,6 +662,18 @@ class SystemManager : private INoCopy // No copy allowed
     SystemData* FavoriteSystem();
 
     /*!
+   * @brief Get Collections system
+   * @return Collections system of nullptr if there is no favorite system
+   */
+    SystemData* CollectionsSystem();
+
+    /*!
+   * @brief Get sub collection system
+   * @param name sub collection name
+   * @return sub collection system of nullptr if there is no favorite system
+   */
+    SystemData* SubCollectionsSystem(const String& name);
+    /*!
      * @brief Get system by (short) name
      * @param name Short name
      * @return System instance of nullptr if not found
