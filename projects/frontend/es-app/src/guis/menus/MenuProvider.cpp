@@ -1195,6 +1195,8 @@ void MenuProvider::MenuMultiChanged(const ItemSelectorBase<String>& item, int id
     // }
 
     // batch actions select ALL, select NONE, unselect
+
+    assert(item.Context().Game()->Type() == ItemType::Game);
     for (const String& collectionName: item.AllSelectedValues())
     {
       Collection::AddToCollection(collectionName, item.Context().Game()->RomPath());
