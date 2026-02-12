@@ -88,8 +88,7 @@ class LibretroConfiguration:
 
         return retroarchOverrides
 
-    @staticmethod
-    def getCommandLineArguments(retroarchConfig: keyValueSettings, _):
+    def getCommandLineArguments(self, retroarchConfig: keyValueSettings, _):
         # No result yet
         result = []
 
@@ -99,11 +98,15 @@ class LibretroConfiguration:
         # That way the users can use both system:
         # - Internal Retroarch configuration/override
         # - Recalbox configuration and overrides
-        if retroarchConfig.hasOption("video_shader"):
+        shader = ""
+        retroarchOverrides = self.loadRetroarchOverrides()
+        if retroarchOverrides.hasOption("video_shader"):
+            shader = retroarchOverrides.getString("video_shader", "")
+        elif retroarchConfig.hasOption("video_shader"):
             shader = retroarchConfig.getString("video_shader", "")
-            if len(shader) != 0:
-                result.append("--set-shader")
-                result.append(shader)
+        if len(shader) != 0:
+            result.append("--set-shader")
+            result.append(shader)
 
         return result
 
